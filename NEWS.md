@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chaijamorn 2018 cefepime ([doi:10.1186/s40560-018-0330-8](https://doi.org/10.1186/s40560-018-0330-8)) -- critically ill anuric adults with acute kidney injury receiving continuous renal replacement therapy.
+- Add de Witte 2018 dopamine D2 receptor antagonist competitive-binding and cAMP/PDE signal-transduction QSP model ([doi:10.1111/bph.14456](https://doi.org/10.1111/bph.14456)) -- in vitro CHO/hD2 cells across 17 D2 antagonists (registers the canonical `cyclic_amp` PD state and output).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

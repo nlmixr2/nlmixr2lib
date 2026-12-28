@@ -1,0 +1,767 @@
+---
+title: "Dopamine D2 receptor antagonist cAMP signalling QSP (de Witte 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dopamine D2 receptor antagonist cAMP signalling QSP (de Witte 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("deWitte_2018_dopamineD2_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("deWitte_2018_dopamineD2_qsp"))$description`
+* Article: [Br J Pharmacol 2018;175(21):4121-4136](https://doi.org/10.1111/bph.14456)
+* Open-access full text: [PMC6177617](https://pmc.ncbi.nlm.nih.gov/articles/PMC6177617/)
+
+# Biological context and experimental system
+
+de Witte et al. (2018) combined homogeneous time-resolved fluorescence energy
+transfer (TR-FRET) target-binding assays with real-time intracellular cyclic
+AMP (cAMP) biosensor kinetics to evaluate how dopamine D2 receptor antagonist
+dissociation rate constants (`koff`) govern the cellular response to both
+in vitro antagonist challenges and fluctuating endogenous dopamine
+concentrations.
+
+Binding kinetics (`kon`, `koff`, and `KD`) were measured by equilibrium and
+kinetic probe competition assays (ePCA and kPCA) using Tag-lite terbium-labelled
+D2 receptors and a fast PPHT-based red agonist fluorescent tracer at room
+temperature and at 37 C (`N = 2`, `n = 2`; Table 1 and Supporting Information
+Tables S1-S2). Functional signal-transduction kinetics were measured at room
+temperature in Chinese hamster ovary cells stably transfected with the long
+isoform of the human dopamine D2 receptor (CHO/hD2, RRID:CVCL_VL22) transiently
+transfected with the non-lytic pGloSensor-22F cAMP luminescence biosensor
+(15,000 cells per 50 uL well in 384-well plates). Cells were pre-treated with
+3 uM forskolin to activate adenylyl cyclase, pre-incubated with 15 nM dopamine
+for 20 min to suppress cAMP, and then exposed to a 10-point 1:4 serial dilution
+(0.0381 to 10,000 nM) of each of 17 D2 receptor antagonists in triplicate, with
+luminescence recorded every 2 min for 60 min and normalized to the pre-antagonist
+baseline (17 antagonists x 10 concentrations = 170 conditions).
+
+The same metadata is available programmatically from the packaged model:
+
+```{r population-meta}
+mod_ui <- rxode2::rxode(readModelDb("deWitte_2018_dopamineD2_qsp"))
+str(mod_ui$population)
+```
+
+# Source trace and dimensional analysis
+
+Model 1 (the selected final model; Table 2, OFV = 62,404) couples competitive
+binding of dopamine (`DA`) and an antagonist (`L`) to a conserved D2 receptor
+pool (`R = Rtot - RL - RDA`) with dopamine-complex recycling (`RR`),
+antagonist inverse agonism (`k0max`, `LFR50`), dopamine inhibition of cAMP
+synthesis (`DAFR50`), and negative feedback via cAMP-stimulated active
+phosphodiesterase (`PDE`) turnover (Supporting Information Data S3, Eqs. 1-7).
+All 17 antagonists were fitted simultaneously in NONMEM v7.3 (ADVAN9) with
+room-temperature kPCA `koff` values fixed as inputs.
+
+## System-specific parameters and model equations
+
+| Equation / parameter | Value | Status (RSE) | Units | Source location |
+|---|---|---|---|---|
+| `kd_da` (`KD dopamine`) | `10.3` | Estimated (4.0% / 3.90%) | `nM` | Table 3; Table S3 |
+| `koff_da` (`koff dopamine`) | `1.69` | Fixed input | `1/min` | Table 3; Table S3 (from Table 1 kPCA `2.82e-2 1/s * 60`) |
+| `dafr50` (`DAFR50`) | `2.25` | Estimated (2.4% / 2.40%) | `unitless` | Table 3; Table S3 |
+| `rtot` (`Rtot`) | `1.74` | Estimated (1.3% / 1.30%) | `nM` | Table 3; Table S3 |
+| `rr` (`RR`, receptor turnover) | `0.238` | Estimated (2.2% / 2.20%) | `1/min` | Table 3; Table S3 |
+| `k0max` | `20.5` | Estimated (0.50%) | `AU/min` | Table 3; Table S3 |
+| `k1` | `4.12` | Estimated (0.80%) | `AU/min` | Table 3; Table S3 |
+| `k2` | `0.0334` | Estimated (11% / 10.80%) | `1/min` | Table 3; Table S3 |
+| `k3` | `0.00882` | Estimated (0.20%) | `1/(nM*min)` | Table S3 (`nM^-1 min^-1`; Table 3 misprints `nM*min^-1`) |
+| `k4` | `= k3` (`0.00882`) | Constrained equal to `k3` | `1/min` | Table 3; Table S3 footnote a |
+| `k5` | `0.0005` | Fixed input | `1/min` | Table 3; Table S3; Results (Model selection) |
+| `hill` (`h`, `n`) | `1.77` | Estimated (0.40%) | `unitless` | Table 3; Table S3 |
+| `koff_ant` (default: sertindole) | `0.141` | Fixed input | `1/min` | Table S3 (`koff Sertindole`) |
+| `kd_ant` (default: sertindole) | `6.89` | Estimated (2%) | `nM` | Table S3 (`KD Sertindole`) |
+| `lfr50_ant` (default: sertindole) | `1.02` | Estimated (0.50%) | `unitless` | Table S3 (`LFR50 Sertindole`) |
+| `propSd` | `sqrt(0.01) = 0.10` | Estimated (0.30% on variance) | `fraction` | Table S3 (`Proportional error = 0.01`, NONMEM `$SIGMA` variance) |
+| `d/dt(antagonist)` | `-kon_ant*r_free*antagonist + koff_ant*rl` | ODE | `nM/min` | Supplement S3 Eq. 1 |
+| `d/dt(dopamine)` | `-kon_da*r_free*dopamine + (koff_da + rr)*rda` | ODE | `nM/min` | Supplement S3 Eq. 2 |
+| `d/dt(rl)` | `kon_ant*r_free*antagonist - koff_ant*rl` | ODE | `nM/min` | Supplement S3 Eq. 3 |
+| `d/dt(rda)` | `kon_da*r_free*dopamine - (koff_da + rr)*rda` | ODE | `nM/min` | Supplement S3 Eq. 4 |
+| `r_free` | `rtot - rl - rda` | Algebraic | `nM` | Supplement S3 Eq. 5 |
+| `d/dt(cyclic_amp)` | `(k1 + k0max*rl^hill/(ec50_rl^hill + rl^hill))*(1 - rda^hill/(ic50_rda^hill + rda^hill)) - k2*cyclic_amp - k3*cyclic_amp*pde` | ODE | `AU/min` | Supplement S3 Eq. 6 |
+| `d/dt(pde)` | `k4*cyclic_amp - k5*pde` | ODE | `AU/min` (paper `nM/min`) | Supplement S3 Eq. 7 |
+
+## Full 17-antagonist parameter table (Supporting Information Table S3)
+
+The packaged model defaults the three antagonist-specific parameters
+(`koff_ant`, `kd_ant`, `lfr50_ant`) to sertindole; all 17 simultaneously fitted
+antagonists from Table S3 are collected below and simulated in the Figure 4
+replication.
+
+```{r antagonist-table}
+antagonist_params <- tibble::tribble(
+  ~antagonist,     ~koff_ant, ~kd_ant, ~kd_rse_pct, ~lfr50_ant, ~lfr50_rse_pct,
+  "Bromperidol",      0.235,    2.04,        2.0,       1.54,          0.60,
+  "Clozapine",        3.08,   440.0,         2.1,       0.504,         0.70,
+  "Domperidone",      0.0322,   1.72,        2.1,       1.71,          0.60,
+  "JNJ-39269646",    10.7,    104.0,         1.9,       0.856,         0.50,
+  "JNJ-37822681",     0.573,   19.5,         1.9,       0.823,         0.40,
+  "Haloperidol",      0.269,    1.72,        2.4,       0.699,         0.50,
+  "Nemonapride",      0.0326,   0.454,       2.2,       2.47,          1.10,
+  "Olanzapine",       0.600,   22.7,         2.3,       0.628,         0.60,
+  "Paliperidone",     0.211,    1.61,        2.4,       0.657,         0.50,
+  "Pimozide",         0.0042, 291.0,         2.8,     618.0,           1.90,
+  "Quetiapine",       1.01,   942.0,         2.2,       0.827,         0.90,
+  "Raclopride",       0.0358,   8.29,        2.2,       2.68,          1.20,
+  "Remoxipride",      1.89,   118.0,         2.7,       1.95,          1.40,
+  "Risperidone",      0.199,   10.5,         4.6,       5.37,          3.60,
+  "Sertindole",       0.141,    6.89,        2.0,       1.02,          0.50,
+  "Spiperone",        0.0582,   0.19,        2.5,       1.56,          0.60,
+  "Ziprasidone",      0.1,      3.56,        1.8,       0.959,         0.40
+)
+
+antagonist_params |>
+  dplyr::rename(
+    "Antagonist"        = antagonist,
+    "koff (1/min)"      = koff_ant,
+    "KD (nM)"           = kd_ant,
+    "KD RSE (%)"        = kd_rse_pct,
+    "LFR50 (unitless)"  = lfr50_ant,
+    "LFR50 RSE (%)"     = lfr50_rse_pct
+  ) |>
+  knitr::kable(
+    caption = "Antagonist-specific parameters from de Witte et al. (2018) Supporting Information Table S3. All koff values were fixed inputs from room-temperature kPCA."
+  )
+```
+
+## Dimensional analysis
+
+Every ODE right-hand side is checked term-by-term below:
+
+| State (`[state]/[time]`) | Term | Factor units | Resulting units | Notes |
+|---|---|---|---|---|
+| `antagonist` (`nM/min`) | `-kon_ant * r_free * antagonist` | `(1/(nM*min)) * nM * nM` | `nM/min` | `kon_ant = koff_ant / kd_ant` |
+| `antagonist` (`nM/min`) | `+koff_ant * rl` | `(1/min) * nM` | `nM/min` | Exact match |
+| `dopamine` (`nM/min`) | `-kon_da * r_free * dopamine` | `(1/(nM*min)) * nM * nM` | `nM/min` | `kon_da = koff_da / kd_da` |
+| `dopamine` (`nM/min`) | `+(koff_da + rr) * rda` | `(1/min) * nM` | `nM/min` | Exact match |
+| `rl`, `rda` (`nM/min`) | Binding / dissociation / recycling | Opposite signs of above | `nM/min` | Conserves `antagonist + rl` and `dopamine + rda` |
+| `cyclic_amp` (`AU/min`) | `(k1 + k0max * Hill_RL) * (1 - Hill_RDA)` | `(AU/min) * unitless` | `AU/min` | `ec50_rl = rtot / lfr50_ant` (`nM`), `ic50_rda = rtot / dafr50` (`nM`) |
+| `cyclic_amp` (`AU/min`) | `-k2 * cyclic_amp` | `(1/min) * AU` | `AU/min` | Exact match |
+| `cyclic_amp` (`AU/min`) | `-k3 * cyclic_amp * pde` | `(1/(AU*min)) * AU * AU` | `AU/min` | See unit scaling note below |
+| `pde` (`AU/min`) | `k4 * cyclic_amp - k5 * pde` | `(1/min) * AU - (1/min) * AU` | `AU/min` | `k4 = k3` numerically for structural identifiability |
+
+**Dimensional scaling note on `k3`, `k4`, and `pde`:** Because intracellular
+cAMP is measured in arbitrary biosensor luminescence units (`AU`) and active
+PDE is an unobserved latent state, only the product `k3 * k4` is structurally
+identifiable from cAMP data alone (as the authors verify in Supporting
+Information Figure S9). The authors constrained `k4 = k3 = 0.00882` numerically.
+Table S3 prints `k3` in `nM^-1 min^-1` (and Table 3 misprints `nM*min^-1`) while
+`k4` is in `min^-1`; with `cyclic_amp` in `AU`, `d/dt(pde) = k4 * cyclic_amp - k5 * pde`
+places `pde` on the same arbitrary `AU` scale as `cyclic_amp`, making the
+effective unit of `k3` `AU^-1 min^-1`. No numerical rescaling is applied so the
+packaged model reproduces the published ODEs and estimates verbatim.
+
+# Steady-state hold, perturbation recovery, and mass-balance checks
+
+Because Model 1 is a closed-well mechanistic QSP system without systemic PK
+clearance, we validate it with the four mechanistic checks: exact steady-state
+hold, perturbation recovery, mass-balance / flux cancellation, and dimensional
+analysis (above), before replicating the published figures.
+
+```{r mechanistic-checks}
+mod <- readModelDb("deWitte_2018_dopamineD2_qsp")
+th <- rxode2::rxode(mod)$theta
+
+# Helper computing the exact steady state of Eqs. 1-7 for fixed total
+# antagonist concentration L_tot and total dopamine concentration DA_tot.
+compute_ss <- function(L_tot, DA_tot, p) {
+  kon_da <- p[["koff_da"]] / p[["kd_da"]]
+  kon_ant <- p[["koff_ant"]] / p[["kd_ant"]]
+  kd_da_eff <- (p[["koff_da"]] + p[["rr"]]) / kon_da
+  kd_ant <- p[["kd_ant"]]
+  rtot <- p[["rtot"]]
+
+  # Exact nonlinear fixed point for R_free via 1D root finding on
+  # R_free + RL(R_free) + RDA(R_free) = Rtot, where
+  # RL = L_tot * R_free / (kd_ant + R_free) and
+  # RDA = DA_tot * R_free / (kd_da_eff + R_free).
+  f_r <- function(r) {
+    r + L_tot * r / (kd_ant + r) + DA_tot * r / (kd_da_eff + r) - rtot
+  }
+  r_ss <- uniroot(f_r, interval = c(0, rtot), tol = 1e-14)$root
+  rl_ss <- L_tot * r_ss / (kd_ant + r_ss)
+  rda_ss <- DA_tot * r_ss / (kd_da_eff + r_ss)
+  l_ss <- L_tot - rl_ss
+  da_ss <- DA_tot - rda_ss
+
+  ec50_rl <- rtot / p[["lfr50_ant"]]
+  ic50_rda <- rtot / p[["dafr50"]]
+  h <- p[["hill"]]
+  syn_ss <- (p[["k1"]] + p[["k0max"]] * rl_ss^h / (ec50_rl^h + rl_ss^h)) *
+    (1 - rda_ss^h / (ic50_rda^h + rda_ss^h))
+
+  # At steady state: pde_ss = (k4 / k5) * camp_ss, with k4 = k3, so
+  # (k3^2 / k5) * camp_ss^2 + k2 * camp_ss - syn_ss = 0.
+  a_q <- p[["k3"]] * p[["k3"]] / p[["k5"]]
+  b_q <- p[["k2"]]
+  c_q <- -syn_ss
+  camp_ss <- (-b_q + sqrt(b_q^2 - 4 * a_q * c_q)) / (2 * a_q)
+  pde_ss <- (p[["k3"]] / p[["k5"]]) * camp_ss
+
+  c(
+    antagonist = l_ss,
+    dopamine = da_ss,
+    rl = rl_ss,
+    rda = rda_ss,
+    cyclic_amp = camp_ss,
+    pde = pde_ss
+  )
+}
+
+# 1. Exact steady state under FRA-like exposure (L_tot = 14 nM, DA_tot = 20 nM)
+ss <- compute_ss(L_tot = 14, DA_tot = 20, p = th)
+
+# Verify symbolic / numerical flux cancellation at ss (all 6 derivatives == 0)
+kon_da <- th[["koff_da"]] / th[["kd_da"]]
+kon_ant <- th[["koff_ant"]] / th[["kd_ant"]]
+r_free_ss <- th[["rtot"]] - ss[["rl"]] - ss[["rda"]]
+ec50_rl <- th[["rtot"]] / th[["lfr50_ant"]]
+ic50_rda <- th[["rtot"]] / th[["dafr50"]]
+h <- th[["hill"]]
+syn_ss <- (th[["k1"]] + th[["k0max"]] * ss[["rl"]]^h / (ec50_rl^h + ss[["rl"]]^h)) *
+  (1 - ss[["rda"]]^h / (ic50_rda^h + ss[["rda"]]^h))
+
+fluxes_ss <- c(
+  d_antagonist = -kon_ant * r_free_ss * ss[["antagonist"]] + th[["koff_ant"]] * ss[["rl"]],
+  d_dopamine = -kon_da * r_free_ss * ss[["dopamine"]] + (th[["koff_da"]] + th[["rr"]]) * ss[["rda"]],
+  d_rl = kon_ant * r_free_ss * ss[["antagonist"]] - th[["koff_ant"]] * ss[["rl"]],
+  d_rda = kon_da * r_free_ss * ss[["dopamine"]] - (th[["koff_da"]] + th[["rr"]]) * ss[["rda"]],
+  d_cyclic_amp = syn_ss - th[["k2"]] * ss[["cyclic_amp"]] - th[["k3"]] * ss[["cyclic_amp"]] * ss[["pde"]],
+  d_pde = th[["k3"]] * ss[["cyclic_amp"]] - th[["k5"]] * ss[["pde"]]
+)
+stopifnot(max(abs(fluxes_ss)) < 1e-12)
+
+# 2. Steady-state hold simulation over 10,000 min (~5x slowest relaxation 1/k5 = 2000 min)
+ev_ss <- et(time = seq(0, 10000, by = 100), cmt = "cyclic_amp")
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = ev_ss,
+  inits = ss,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+ss_rel_drift <- max(
+  abs(sim_ss$cyclic_amp / ss[["cyclic_amp"]] - 1),
+  abs(sim_ss$pde / ss[["pde"]] - 1),
+  abs(sim_ss$rl / ss[["rl"]] - 1),
+  abs(sim_ss$rda / ss[["rda"]] - 1)
+)
+# Mass conservation along the trajectory
+mass_err_ant <- max(abs((sim_ss$antagonist + sim_ss$rl) - 14))
+mass_err_da <- max(abs((sim_ss$dopamine + sim_ss$rda) - 20))
+
+stopifnot(ss_rel_drift < 1e-7)
+stopifnot(mass_err_ant < 1e-8, mass_err_da < 1e-8)
+
+# 3. Perturbation recovery: displace cyclic_amp and pde to 0.5x and 2x steady state
+ev_rec <- et(time = c(seq(0, 200, by = 5), seq(250, 10000, by = 250)), cmt = "cyclic_amp")
+sim_low <- rxode2::rxSolve(
+  mod,
+  events = ev_rec,
+  inits = replace(ss, c("cyclic_amp", "pde"), c(0.5 * ss[["cyclic_amp"]], 0.5 * ss[["pde"]])),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(perturbation = "0.5x steady state")
+
+sim_high <- rxode2::rxSolve(
+  mod,
+  events = ev_rec,
+  inits = replace(ss, c("cyclic_amp", "pde"), c(2.0 * ss[["cyclic_amp"]], 2.0 * ss[["pde"]])),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(perturbation = "2.0x steady state")
+
+rec_err_low <- abs(tail(sim_low$cyclic_amp, 1) / ss[["cyclic_amp"]] - 1)
+rec_err_high <- abs(tail(sim_high$cyclic_amp, 1) / ss[["cyclic_amp"]] - 1)
+stopifnot(rec_err_low < 1e-3, rec_err_high < 1e-3)
+
+tibble::tibble(
+  Check = c(
+    "Max |d/dt| at analytical steady state",
+    "Steady-state hold relative drift over 10,000 min",
+    "Antagonist mass-balance error |L + RL - 14 nM|",
+    "Dopamine mass-balance error |DA + RDA - 20 nM|",
+    "Perturbation recovery from 0.5x SS at t = 10,000 min",
+    "Perturbation recovery from 2.0x SS at t = 10,000 min"
+  ),
+  Value = c(
+    sprintf("%.2e", max(abs(fluxes_ss))),
+    sprintf("%.2e", ss_rel_drift),
+    sprintf("%.2e nM", mass_err_ant),
+    sprintf("%.2e nM", mass_err_da),
+    sprintf("%.3f%% from SS (%.3f vs %.3f AU)", 100 * rec_err_low, tail(sim_low$cyclic_amp, 1), ss[["cyclic_amp"]]),
+    sprintf("%.3f%% from SS (%.3f vs %.3f AU)", 100 * rec_err_high, tail(sim_high$cyclic_amp, 1), ss[["cyclic_amp"]])
+  )
+) |>
+  knitr::kable(caption = "Mechanistic verification summary for deWitte_2018_dopamineD2_qsp (sertindole default, L_tot = 14 nM, DA_tot = 20 nM).")
+```
+
+```{r perturbation-plot, fig.cap = "Perturbation-recovery trajectories of intracellular cAMP after displacing cAMP and active PDE to 0.5x and 2.0x steady state (dashed line). Both trajectories return to the steady-state attractor."}
+dplyr::bind_rows(sim_low, sim_high) |>
+  ggplot(aes(x = time, y = cyclic_amp, colour = perturbation)) +
+  geom_hline(yintercept = ss[["cyclic_amp"]], linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (min)",
+    y = "cAMP (AU)",
+    colour = "Initial state",
+    title = "Perturbation recovery to steady state"
+  ) +
+  theme_bw()
+```
+
+# Replicate Figure 4 -- In vitro cAMP time courses for all 17 D2 antagonists
+
+The experimental sequence in Figure 4 consists of three sequential phases:
+(1) forskolin-stimulated cAMP accumulation from `t = 0` to `40 min` (starting
+from zero initial states); (2) addition of `15 nM` dopamine at `t = 40 min`
+(`evid = 1, cmt = "dopamine", amt = 15`), depressing cAMP over `40-60 min`; and
+(3) addition of a 10-point 1:4 serial dilution of antagonist (`10000 / 4^(0:9)`
+nM, i.e., `10000` down to `0.0381 nM`) at `t = 60 min` (`evid = 1, cmt =
+"antagonist"`), monitored over `60-120 min`.
+
+```{r figure-4, fig.width = 9, fig.height = 10, fig.cap = "Replicates Figure 4 of de Witte et al. (2018): model-predicted cAMP concentration-time curves for the forskolin/dopamine pre-incubation phase (top-left, 0-60 min) and all 17 D2 receptor antagonists across 10 concentrations (60-120 min). Panel labels report the compound name and fixed room-temperature kPCA koff (1/min)."}
+concs <- 10000 / 4^(0:9)
+conc_labels <- vapply(
+  concs,
+  function(x) {
+    if (x >= 100) sprintf("%.0f", x)
+    else if (x >= 1) sprintf("%.2g", x)
+    else sprintf("%.3g", x)
+  },
+  character(1)
+)
+conc_levels <- rev(conc_labels)
+
+# Build one 10-condition event table (reused for each antagonist via params=)
+obs_grid <- seq(0, 120, by = 1)
+ev_assay <- dplyr::bind_rows(lapply(seq_along(concs), function(j) {
+  doses <- tibble::tibble(
+    id = j,
+    time = c(40, 60),
+    amt = c(15, concs[j]),
+    evid = c(1L, 1L),
+    cmt = c("dopamine", "antagonist"),
+    conc_nM = concs[j],
+    conc_label = conc_labels[j]
+  )
+  obs <- tibble::tibble(
+    id = j,
+    time = obs_grid,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "cyclic_amp",
+    conc_nM = concs[j],
+    conc_label = conc_labels[j]
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}))
+
+stopifnot(!anyDuplicated(ev_assay[, c("id", "time", "evid", "cmt")]))
+
+# Solve all 17 antagonists by overriding koff_ant, kd_ant, lfr50_ant
+sim_fig4_list <- lapply(seq_len(nrow(antagonist_params)), function(i) {
+  row <- antagonist_params[i, ]
+  p_i <- c(
+    koff_ant = row$koff_ant,
+    kd_ant = row$kd_ant,
+    lfr50_ant = row$lfr50_ant
+  )
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev_assay,
+    params = p_i,
+    keep = c("conc_nM", "conc_label"),
+    rtol = 1e-8,
+    atol = 1e-10,
+    returnType = "data.frame"
+  )
+  out$antagonist_name <- row$antagonist
+  out$panel <- sprintf("%s (%.3g)", row$antagonist, row$koff_ant)
+  out
+})
+sim_fig4 <- dplyr::bind_rows(sim_fig4_list)
+
+# Verify non-negativity and pre-antagonist trajectory (0-60 min)
+stopifnot(all(sim_fig4$cyclic_amp >= -1e-6 * max(sim_fig4$cyclic_amp)))
+pre_phase <- sim_fig4 |>
+  dplyr::filter(antagonist_name == "Sertindole", id == 1L, time <= 60)
+peak_forsk <- max(pre_phase$cyclic_amp)
+camp_t60 <- pre_phase$cyclic_amp[pre_phase$time == 60]
+stopifnot(peak_forsk > 45 && peak_forsk < 52)
+stopifnot(camp_t60 > 9 && camp_t60 < 13)
+
+# Verify slow-off vs fast-off Tmax shift at intermediate concentrations
+# (pimozide koff = 0.0042 vs JNJ-39269646 koff = 10.7 at 156 nM and 10000 nM)
+peak_summary <- sim_fig4 |>
+  dplyr::filter(time >= 60) |>
+  dplyr::group_by(antagonist_name, conc_nM) |>
+  dplyr::summarise(
+    cmax = max(cyclic_amp),
+    tmax = time[which.max(cyclic_amp)],
+    .groups = "drop"
+  )
+
+tmax_pim_hi <- peak_summary$tmax[peak_summary$antagonist_name == "Pimozide" & abs(peak_summary$conc_nM - 10000) < 1]
+tmax_jnj_hi <- peak_summary$tmax[peak_summary$antagonist_name == "JNJ-39269646" & abs(peak_summary$conc_nM - 10000) < 1]
+stopifnot(length(tmax_pim_hi) == 1L, length(tmax_jnj_hi) == 1L, tmax_pim_hi > tmax_jnj_hi)
+
+# Plot panel 1 (Forskolin + Dopamine 0-60 min) alongside the 17 antagonist panels (60-120 min)
+df_forsk <- pre_phase |>
+  dplyr::mutate(
+    panel = "Forskolin, Dopamine",
+    conc_label = factor("10000", levels = conc_levels)
+  )
+
+df_ant <- sim_fig4 |>
+  dplyr::filter(time >= 60) |>
+  dplyr::mutate(conc_label = factor(conc_label, levels = conc_levels))
+
+panel_levels <- c(
+  "Forskolin, Dopamine",
+  unique(sim_fig4$panel)
+)
+df_plot4 <- dplyr::bind_rows(
+  df_forsk |> dplyr::select(panel, time, cyclic_amp, conc_label),
+  df_ant |> dplyr::select(panel, time, cyclic_amp, conc_label)
+) |>
+  dplyr::mutate(panel = factor(panel, levels = panel_levels))
+
+ggplot(df_plot4, aes(x = time, y = cyclic_amp, colour = conc_label, group = conc_label)) +
+  geom_line(linewidth = 0.65) +
+  facet_wrap(~panel, scales = "free_x", ncol = 4) +
+  coord_cartesian(ylim = c(0, 115)) +
+  labs(
+    x = "Time (min)",
+    y = "cAMP (AU)",
+    colour = "Concentration (nM)",
+    title = "Figure 4 replication -- Model-predicted cAMP responses for 17 D2 antagonists",
+    caption = "Replicates Figure 4 of de Witte et al. (2018). Panel titles list antagonist and fixed kPCA koff (1/min)."
+  ) +
+  theme_bw(base_size = 9) +
+  theme(legend.position = "right")
+```
+
+```{r fig4-summary-table}
+peak_summary |>
+  dplyr::filter(abs(conc_nM - 10000) < 1) |>
+  dplyr::left_join(
+    antagonist_params |> dplyr::select(antagonist, koff_ant, kd_ant, lfr50_ant),
+    by = c("antagonist_name" = "antagonist")
+  ) |>
+  dplyr::mutate(
+    cmax = round(cmax, 1),
+    tmax_after_add = round(tmax - 60, 1)
+  ) |>
+  dplyr::select(antagonist_name, koff_ant, kd_ant, lfr50_ant, cmax, tmax_after_add) |>
+  dplyr::rename(
+    "Antagonist" = antagonist_name,
+    "koff (1/min)" = koff_ant,
+    "KD (nM)" = kd_ant,
+    "LFR50" = lfr50_ant,
+    "Peak cAMP at 10 uM (AU)" = cmax,
+    "Tmax post-addition (min)" = tmax_after_add
+  ) |>
+  knitr::kable(
+    caption = "Simulated peak cAMP and time to peak at the highest concentration (10,000 nM) across all 17 D2 antagonists."
+  )
+```
+
+# Replicate Figures 5, 6, and 7 -- Frequency response analysis (FRA)
+
+In the paper's frequency response analysis (Methods, "Frequency response
+analysis"), free dopamine oscillates as a sine wave with mean `20 nM` and
+amplitude `10 nM` (`DA(t) = 20 + 10 * sin(2 * pi * f * t)`) across 14
+physiologically relevant frequencies from `2e-6` to `7 min^-1`, in the presence
+of `14 nM` antagonist (`KD = 6.9 nM`, `LFR50 = 1.03`, and five `koff` values:
+`0.004, 0.02, 0.1, 0.5, 2.5 min^-1`, varying `kon = koff / KD` to hold `KD`
+constant). The cAMP gain (Equation 1 of de Witte 2018) is the ratio of the
+relative cAMP fluctuation amplitude to the relative dopamine fluctuation
+amplitude:
+
+$$\text{Gain}_{\text{cAMP}} = \frac{\text{amplitude}_{\text{cAMP}} / \text{mean}_{\text{cAMP}}}{\text{amplitude}_{\text{DA}} / \text{mean}_{\text{DA}}}.$$
+
+To drive an exact exogenous free-dopamine sine wave directly on the packaged
+model without adding non-Model-1 parameters to `ini()`, we pipe the forcing
+derivative `d/dt(dopamine) <- 2 * pi * freq_da * amp_da * cos(2 * pi * freq_da * time)`
+onto `readModelDb("deWitte_2018_dopamineD2_qsp")` with initial `dopamine(0) = 20`.
+
+```{r fra-sim}
+# Pipe exact sinusoidal free-dopamine forcing onto the packaged Model 1
+mod_fra <- mod |>
+  rxode2::model({
+    d/dt(dopamine) <- 2 * pi * freq_da * amp_da * cos(2 * pi * freq_da * time)
+  }) |>
+  rxode2::ini(freq_da <- fixed(2e-5), amp_da <- fixed(10))
+
+# Exact constant-free-DA steady state for initialising the FRA simulations
+compute_ss_free_da <- function(L_tot, DA_free, p) {
+  kon_da <- p[["koff_da"]] / p[["kd_da"]]
+  kd_da_eff <- (p[["koff_da"]] + p[["rr"]]) / kon_da
+  kd_ant <- p[["kd_ant"]]
+  rtot <- p[["rtot"]]
+  # Solve R + L_tot * R / (kd_ant + R) + R * DA_free / kd_da_eff = rtot
+  f_r <- function(r) r * (1 + DA_free / kd_da_eff) + L_tot * r / (kd_ant + r) - rtot
+  r_ss <- uniroot(f_r, interval = c(0, rtot), tol = 1e-14)$root
+  rl_ss <- L_tot * r_ss / (kd_ant + r_ss)
+  rda_ss <- r_ss * DA_free / kd_da_eff
+  l_ss <- L_tot - rl_ss
+
+  ec50_rl <- rtot / p[["lfr50_ant"]]
+  ic50_rda <- rtot / p[["dafr50"]]
+  h <- p[["hill"]]
+  syn_ss <- (p[["k1"]] + p[["k0max"]] * rl_ss^h / (ec50_rl^h + rl_ss^h)) *
+    (1 - rda_ss^h / (ic50_rda^h + rda_ss^h))
+
+  a_q <- p[["k3"]] * p[["k3"]] / p[["k5"]]
+  b_q <- p[["k2"]]
+  c_q <- -syn_ss
+  camp_ss <- (-b_q + sqrt(b_q^2 - 4 * a_q * c_q)) / (2 * a_q)
+  pde_ss <- (p[["k3"]] / p[["k5"]]) * camp_ss
+
+  c(
+    antagonist = l_ss,
+    dopamine = DA_free,
+    rl = rl_ss,
+    rda = rda_ss,
+    cyclic_amp = camp_ss,
+    pde = pde_ss
+  )
+}
+
+run_fra_point <- function(freq, koff_val, return_series = FALSE) {
+  p_fra <- th
+  p_fra[["kd_ant"]] <- 6.9
+  p_fra[["lfr50_ant"]] <- 1.03
+  p_fra[["koff_ant"]] <- koff_val
+  inits <- compute_ss_free_da(L_tot = 14, DA_free = 20, p = p_fra)
+
+  per <- 1 / freq
+  # Run long enough for both the slowest relaxation (1/k5 = 2000 min, where
+  # needed) and >= 25 periods to reach periodic steady state.
+  n_warmup_per <- max(15, ceiling(min(6000, 6 / th[["k5"]]) / per))
+  # For high frequencies (per <= 10 min), starting at the exact DA = 20 nM
+  # steady state reaches the periodic limit cycle within 25 periods because
+  # PDE responds only to mean cAMP (which barely shifts at high frequency).
+  if (freq >= 0.05) {
+    n_warmup_per <- 25
+  }
+  t_start_obs <- n_warmup_per * per
+  t_end <- (n_warmup_per + 5) * per
+  t_obs <- c(0, seq(t_start_obs, t_end, length.out = 401))
+
+  ev <- et(time = t_obs, cmt = "cyclic_amp")
+  sim <- rxode2::rxSolve(
+    mod_fra,
+    events = ev,
+    inits = inits,
+    params = c(
+      kd_ant = 6.9,
+      lfr50_ant = 1.03,
+      koff_ant = koff_val,
+      freq_da = freq,
+      amp_da = 10
+    ),
+    hmax = if (freq > 0.2) per / 100 else NULL,
+    rtol = 1e-7,
+    atol = 1e-9,
+    maxsteps = 1e6,
+    returnType = "data.frame"
+  )
+  tail_df <- sim[sim$time >= t_start_obs, , drop = FALSE]
+  ca <- tail_df$cyclic_amp
+  da <- tail_df$dopamine
+  mean_ca <- (max(ca) + min(ca)) / 2
+  amp_ca <- (max(ca) - min(ca)) / 2
+  mean_da <- (max(da) + min(da)) / 2
+  amp_da_obs <- (max(da) - min(da)) / 2
+  gain <- (amp_ca / mean_ca) / (amp_da_obs / mean_da)
+
+  if (return_series) {
+    tail_df$time_rel <- tail_df$time - t_start_obs
+    tail_df$mean_ca <- mean_ca
+    tail_df$mean_da <- mean_da
+    tail_df$rel_da <- (da - mean_da) / mean_da
+    tail_df$rel_ca <- (ca - mean_ca) / mean_ca
+    return(list(gain = gain, mean_ca = mean_ca, series = tail_df))
+  }
+  tibble::tibble(freq = freq, koff = koff_val, mean_ca = mean_ca, gain = gain)
+}
+
+# Figures 5 and 6: koff = 2.5 min^-1 at freq = 2e-5 and 2 min^-1
+fra_low <- run_fra_point(2e-5, 2.5, return_series = TRUE)
+fra_high <- run_fra_point(2, 2.5, return_series = TRUE)
+
+# Quantitative gate against the paper's exact reported gains:
+# Results text: "at a frequency of 2 x 10^-5 min^-1 and 2 min^-1, the cAMP
+# gain is 0.36 and 0.0080 respectively."
+stopifnot(abs(fra_low$gain - 0.36) / 0.36 < 0.05)
+stopifnot(abs(fra_high$gain - 0.0080) / 0.0080 < 0.05)
+
+tibble::tibble(
+  Frequency_per_min = c("2e-5", "2"),
+  Published_gain = c(0.36, 0.0080),
+  Simulated_gain = c(round(fra_low$gain, 4), round(fra_high$gain, 5)),
+  Simulated_mean_cAMP_AU = c(round(fra_low$mean_ca, 2), round(fra_high$mean_ca, 2))
+) |>
+  dplyr::rename(
+    "Dopamine frequency (1/min)" = Frequency_per_min,
+    "Published cAMP gain" = Published_gain,
+    "Simulated cAMP gain" = Simulated_gain,
+    "Mean steady-state cAMP (AU)" = Simulated_mean_cAMP_AU
+  ) |>
+  knitr::kable(caption = "Quantitative comparison against de Witte et al. (2018) Figures 5-6 (antagonist koff = 2.5 1/min, KD = 6.9 nM, L = 14 nM).")
+```
+
+```{r figure-5-6, fig.width = 8, fig.height = 5.5, fig.cap = "Replicates Figures 5 and 6 of de Witte et al. (2018): absolute (top) and steady-state-normalized (bottom) dopamine and cAMP oscillations at low (2e-5 1/min, left) and high (2 1/min, right) frequencies for an antagonist with koff = 2.5 1/min."}
+df_f56 <- dplyr::bind_rows(
+  fra_low$series |> dplyr::mutate(freq_label = "Frequency = 2e-5 (1/min)"),
+  fra_high$series |> dplyr::mutate(freq_label = "Frequency = 2 (1/min)")
+) |>
+  dplyr::mutate(
+    freq_label = factor(freq_label, levels = c("Frequency = 2e-5 (1/min)", "Frequency = 2 (1/min)"))
+  )
+
+df_f56_long <- dplyr::bind_rows(
+  df_f56 |> dplyr::transmute(freq_label, time_rel, panel = "Dopamine (nM)", value = dopamine, ref = mean_da),
+  df_f56 |> dplyr::transmute(freq_label, time_rel, panel = "cAMP (AU)", value = cyclic_amp, ref = mean_ca),
+  df_f56 |> dplyr::transmute(freq_label, time_rel, panel = "Relative delta cAMP", value = rel_ca, ref = 0)
+) |>
+  dplyr::mutate(
+    panel = factor(panel, levels = c("Dopamine (nM)", "cAMP (AU)", "Relative delta cAMP"))
+  )
+
+ggplot(df_f56_long, aes(x = time_rel, y = value)) +
+  geom_hline(aes(yintercept = ref), linetype = "dashed", colour = "grey45") +
+  geom_line(linewidth = 0.7) +
+  facet_grid(panel ~ freq_label, scales = "free") +
+  labs(
+    x = "Time over 5 steady-state periods (min)",
+    y = NULL,
+    title = "Figures 5-6 replication -- Dopamine and cAMP oscillations (koff = 2.5 1/min)",
+    caption = "Replicates Figures 5 and 6 of de Witte et al. (2018)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-7, fig.width = 7.5, fig.height = 5, fig.cap = "Replicates Figure 7 of de Witte et al. (2018): frequency response analysis of cAMP gain across 14 dopamine fluctuation frequencies (2e-6 to 7 1/min) and five antagonist dissociation rate constants (koff = 0.004 to 2.5 1/min; KD = 6.9 nM, L = 14 nM)."}
+freqs <- c(0.002, 0.007, 0.02, 0.07, 0.2, 0.7, 2, 7, 20, 70, 200, 700, 2000, 7000) * 1e-3
+koffs <- c(0.004, 0.02, 0.1, 0.5, 2.5)
+
+fra_grid <- tidyr::crossing(freq = freqs, koff = koffs)
+fra_res <- dplyr::bind_rows(lapply(seq_len(nrow(fra_grid)), function(k) {
+  run_fra_point(fra_grid$freq[k], fra_grid$koff[k])
+}))
+
+# Verify the paper's key qualitative findings on Figure 7:
+# 1. At very low frequency (2e-6 1/min), gain is independent of koff.
+low_f <- fra_res |> dplyr::filter(freq == min(freqs))
+stopifnot((max(low_f$gain) - min(low_f$gain)) / mean(low_f$gain) < 0.02)
+
+# 2. At intermediate frequency (0.02 1/min), slower koff markedly reduces gain
+#    compared to fast koff (2.5 1/min), and gain for koff = 2.5 exceeds its
+#    low-frequency plateau (reduced PDE negative feedback above cf1).
+mid_f <- fra_res |> dplyr::filter(abs(freq - 0.02) < 1e-9)
+g_slow <- mid_f$gain[mid_f$koff == 0.004]
+g_fast <- mid_f$gain[mid_f$koff == 2.5]
+stopifnot(length(g_slow) == 1L, length(g_fast) == 1L)
+stopifnot(g_fast > 1.5 * g_slow)
+stopifnot(g_fast > low_f$gain[low_f$koff == 2.5])
+
+# 3. At high frequency (7 1/min), gain drops steeply below 1e-2 regardless of koff.
+hi_f <- fra_res |> dplyr::filter(freq == max(freqs))
+stopifnot(all(hi_f$gain < 1e-2))
+
+fra_res |>
+  dplyr::mutate(koff_label = factor(koff, levels = rev(koffs))) |>
+  ggplot(aes(x = freq, y = gain, colour = koff_label)) +
+  geom_vline(xintercept = c(1e-4, 3e-3, 0.3), linetype = "dashed", colour = "grey55") +
+  geom_line(linewidth = 0.85) +
+  scale_x_log10() +
+  scale_y_log10(limits = c(1e-4, 2)) +
+  labs(
+    x = "Frequency (1/min)",
+    y = "Gain cAMP",
+    colour = "Antagonist koff (1/min)",
+    title = "Figure 7 replication -- Frequency response analysis of cAMP gain",
+    caption = "Replicates Figure 7 of de Witte et al. (2018). Dashed lines mark the approximate characteristic frequencies cf1, cf2 (koff = 0.004 1/min), and cf3."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+- **Single model file with default antagonist parameters:** All 17 D2 receptor
+  antagonists were fitted simultaneously to the shared Model 1 ODE structure in
+  NONMEM v7.3 (Supporting Information Table S3). The packaged model sets the
+  three antagonist-specific parameters (`koff_ant`, `kd_ant`, `lfr50_ant`) to
+  sertindole (`0.141 1/min`, `6.89 nM`, `1.02`) as defaults because sertindole
+  is a Table S3 fitted compound whose `KD` and `LFR50` closely match the
+  paper's frequency-response reference compound (`KD = 6.9 nM`, `LFR50 = 1.03`).
+  Any of the other 16 Table S3 antagonists (tabulated above) or hypothetical
+  ligands are simulated by overriding `koff_ant`, `kd_ant`, and `lfr50_ant` via
+  `rxSolve(..., params = ...)`.
+- **Proportional residual error scale:** Table S3 reports
+  `Proportional error = 0.01` (RSE 0.30%). In NONMEM, proportional error in
+  `$SIGMA` is estimated on the variance scale (`sigma^2 = 0.01`, corresponding
+  to `propSd = sqrt(0.01) = 0.10`, or 10% CV). This interpretation is confirmed
+  both by the replicate scatter around the predicted curves in Figure 4 and by
+  the reported Model 1 objective function value (`OFV = 62,404` across
+  ~15,810 observations).
+- **Supplement S3 Eq. 6 vs. Supplement S5 steady-state formula `c`:** In
+  Supplement S3 Eq. 6 and Figure 1, dopamine-receptor occupancy inhibits both
+  baseline (`k1`) and antagonist-induced (`k0`) cAMP synthesis via
+  `(k1 + k0max * RL^h / (EC50^h + RL^h)) * (1 - RDA^h / (IC50^h + RDA^h))`,
+  where `EC50 = Rtot / LFR50` and `IC50 = Rtot / DAFR50` per the Table 3 and
+  Table S3 definitions. The auxiliary formula printed for `c` on page 1 of
+  Supplement S5 omits the `(1 - ...)` factor on `k0max` and writes
+  `LFR50 * Rtot` / `DAFR50 * Rtot` without inversion or exponent `h`. Numerical
+  verification against Figures 4, 5, 6, 7, and S9 confirms that Supplement S3
+  Eq. 6 with `EC50 = Rtot / LFR50` and `IC50 = Rtot / DAFR50` is the exact
+  implemented equation (reproducing both reported cAMP gains `0.36` and
+  `0.0080` and the direction of all Figure S9 sensitivity shifts).
+- **Unit typographical discrepancy for `k3` and identifiability constraint on `k4`:**
+  Table 3 prints `k3 = 0.00882 (nM*min^-1)`, whereas Table S3 prints
+  `0.00882 (nM^-1 min^-1)` (second-order rate constant); `k4` is constrained
+  identical to `k3` inside `model()` per Table 3 and Table S3 footnote a.
+  Because `cyclic_amp` is in arbitrary luminescence units (`AU`), `pde` sits on
+  the same arbitrary scale (see Dimensional analysis above).
+- **Non-negative guard for Hill exponentiation:** Inside `model()`, `rl` and
+  `rda` are floored at zero (`max(rl, 0)`, `max(rda, 0)`) before raising to the
+  non-integer Hill exponent `hill = 1.77`, preventing `NaN` values from tiny
+  floating-point undershoot during numerical integration without altering any
+  physical trajectory.
+- **Canonical PD output name:** The maintainers registered `cyclic_amp` in
+  `inst/references/compartment-names.md` as the canonical intracellular cAMP
+  PD state and observation variable; the other five mechanistic states
+  (`antagonist`, `dopamine`, `rl`, `rda`, `pde`) are declared in
+  `paper_specific_compartments`.
+- **Correction / erratum check:** The open-access PMC JATS XML (version 1,
+  November 2018) carries no correction, erratum, or retraction notice in its
+  article metadata; no separate online literature check was performed during
+  offline builds.
