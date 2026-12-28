@@ -1,0 +1,16 @@
+names:
+- susceptible
+role: Susceptible (potential-case) population pool in a compartmental SIR-type epidemic
+  model, depleted at rate `kin * susceptible` as individuals transition into the `infectious`
+  pool.
+source_aliases:
+- alias: A
+  note: '`A` (PSIP CPS, potential symptomatic influenza population cases per sentinel)
+    -- used in `Otani_2022_influenza.R` (Figure 1, Table 1, Supplementary Material
+    1).'
+  from: bullet
+example_models: Otani_2022_influenza.R
+notes: Ratified by the maintainers 2026-12-07. Distinct from `S`, which denotes a
+  susceptible bacterial subpopulation in in-vitro time-kill PK/PD models.
+gloss: canonical epidemic susceptible population pool
+section: Epidemic population (SIR) states

@@ -1,0 +1,20 @@
+names:
+- INFLUENZA_SEROPOSITIVE_FRACTION_H1N1PDM09
+type: continuous
+scope: specific
+units: (fraction)
+description: Preseasonal population proportion (0 to 1) seropositive for hemagglutination-inhibition
+  (HI; printed as H1 in Otani 2022) antibody titer against pandemic influenza A/H1N1/09
+  (A/H1pdm09). Time-fixed per season (and age stratum when stratified).
+source_aliases:
+- alias: PositiveAb_1
+  note: '`PositiveAb_1` -- Otani 2022 text, Figure 1, Table 1, and Supplementary Material
+    1 Phoenix NLME model text.'
+  from: bullet
+example_models: Otani_2022_influenza.R
+notes: 'Reference: None (continuous, 0 to 1). Ratified by the maintainers 2026-12-07.
+  Population-level seropositivity proportion, distinct from subject-level binary serostatus
+  indicators such as `SARS_SEROPOS`.'
+gloss: canonical for preseasonal seropositive antibody fraction against influenza
+  A/H1pdm09
+section: Infectious disease

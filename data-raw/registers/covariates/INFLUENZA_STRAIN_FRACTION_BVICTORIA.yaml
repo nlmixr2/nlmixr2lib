@@ -1,0 +1,21 @@
+names:
+- INFLUENZA_STRAIN_FRACTION_BVICTORIA
+type: continuous
+scope: specific
+units: (fraction)
+description: Season-level proportion (0 to 1) of isolated seasonal influenza viruses
+  belonging to influenza B/Victoria lineage. Together with the other three strain
+  fractions, the four fractions sum to 1 for each season. Time-fixed per season.
+source_aliases:
+- alias: VirusFrac_3
+  note: '`VirusFrac_3` -- Otani 2022 text, Figure 1, and Table 1.'
+  from: bullet
+- alias: BacFraction_3
+  note: '`BacFraction_3` -- Otani 2022 Supplementary Material 1 Phoenix NLME model
+    text.'
+  from: bullet
+example_models: Otani_2022_influenza.R
+notes: 'Reference: None (continuous, 0 to 1). Ratified by the maintainers 2026-12-07.
+  Influenza-specific epidemic surveillance covariate.'
+gloss: canonical for seasonal circulating fraction of influenza B/Victoria virus
+section: Infectious disease

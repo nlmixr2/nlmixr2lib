@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Momin 2022 intratumoral collagen-binding IL-2 fusion protein QSP model `Momin_2022_il2_mouse_qsp` ([doi:10.1038/s41467-021-27390-6](https://doi.org/10.1038/s41467-021-27390-6)) -- preclinical C57BL/6 mice bearing subcutaneous B16F10 melanoma flank tumors.
+- Add Otani 2022 seasonal influenza SIR-plus-vaccination epidemic model ([doi:10.1002/psp4.12732](https://doi.org/10.1002/psp4.12732)) -- Tokyo sentinel surveillance data across 2010/2011-2018/2019 (registers epidemic compartments `susceptible` / `infectious`, parameters `lbeta_trans` / `lrbase_susceptible` / `lvacc_pow_*`, and the eight `INFLUENZA_STRAIN_FRACTION_*` / `INFLUENZA_SEROPOSITIVE_FRACTION_*` covariates; published `Slope` and `omega^2` values encoded verbatim and flagged in Errata as unusable for prospective prediction).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
