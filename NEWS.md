@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kovar 2022 caffeine and diclofenac 16HBE lung-barrier permeation, static and fluidic systems ([doi:10.3390/ph15020250](https://doi.org/10.3390/ph15020250)) -- in vitro (16HBE human bronchial epithelial cell line).
+- Add Johnson 2020 multiple moving plug GI dissolution and motility PK ([doi:10.5599/admet.829](https://doi.org/10.5599/admet.829)) -- mechanistic 3-plug simulation framework for a hypothetical nifedipine-like oral drug in a 70 kg adult.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
