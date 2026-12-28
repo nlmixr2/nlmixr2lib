@@ -1,0 +1,20 @@
+names:
+- rate_lung
+- rate_lesion
+- rate_lesion_outer
+- rate_lesion_inner
+- rate_caseum
+- rate_caseum_outer
+- rate_caseum_inner
+type: bare-pk
+role: Bare counterparts of the `lrate_<cmt>` family. First-order penetration rate
+  constant (1 / time) inside `model()` for lung, cellular lesion, and caseum site-of-action
+  compartments.
+example_models:
+- Karakitsios_2024_rifampicin_rabbit_pbpk.R
+- Karakitsios_2024_moxifloxacin_rabbit_pbpk.R
+- Karakitsios_2024_pyrazinamide_mouse_pbpk.R
+- Strydom_2024_tbi223_combination.R
+- Strydom_2024_linezolid_combination.R
+gloss: canonical bare plasma-to-site penetration rate constants
+section: Bare structural PK parameters

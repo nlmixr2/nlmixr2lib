@@ -1,0 +1,504 @@
+---
+title: "Lysergide (LSD) base and tartrate, oral and intravenous (Arikci 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lysergide (LSD) base and tartrate, oral and intravenous (Arikci 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lysergic acid diethylamide (LSD, INN lysergide) is a serotonin 5-HT2A agonist
+psychedelic used in clinical research both as the free base and as the
+tartrate salt. Arikci 2025 gave 20 healthy adults about 80 ug LSD base
+equivalent in five double-blind, double-dummy crossover periods: an ethanolic
+drinking solution of LSD base (the bioequivalence reference), an aqueous
+drinking solution of LSD tartrate, a rapid dissolvable tablet (RDT) of LSD
+base, the same tartrate solution intravenously, and placebo. Plasma LSD and
+the visual analog scale (VAS) 'any drug effect' were measured for 24 hours.
+
+Besides the noncompartmental bioequivalence analysis, the authors fitted every
+subject and formulation **individually** in Phoenix WinNonlin: a
+one-compartment model with first-order absorption and no lag time for each
+oral formulation, a two-compartment micro-constant model for the intravenous
+dose, and, with the individual predicted concentrations as input, the classic
+PK/PD link model (an effect compartment with first-order equilibration rate
+constant ke0 and a sigmoid Emax model) for 'any drug effect'. The supplement
+reports geometric means of the individual PK estimates (Table S1) and
+arithmetic means of the PD estimates (Table S2), separately for each
+formulation. Each formulation was fitted on its own, so the paper contributes
+one model file per formulation, each carrying its PK and its PK-PD layer.
+
+```{r models}
+formulations <- c(
+  "Base solution (oral)" = "Arikci_2025_lysergide_base_solution",
+  "Tartrate solution (oral)" = "Arikci_2025_lysergide_tartrate_solution",
+  "Base RDT (oral)" = "Arikci_2025_lysergide_base_rdt",
+  "Tartrate (i.v.)" = "Arikci_2025_lysergide_tartrate_iv"
+)
+form_lab <- names(formulations)
+mods <- lapply(stats::setNames(formulations, form_lab), function(m) {
+  rxode2::rxode(readModelDb(m))
+})
+```
+
+* Citation: `r mods[[1]]$reference`
+* Article: [Clin Pharmacol Ther 2025;118(3):735-743](https://doi.org/10.1002/cpt.3726) (open access)
+* Supplement: Supporting Information (Figures S1-S9, Tables S1-S9). Tables S1
+  and S2 hold the compartmental and PK-PD estimates; they are embedded in the
+  Word file as vector pictures, and their values were read from the text
+  drawn in those pictures.
+
+```{r description}
+for (f in form_lab) {
+  cat(f, ":\n", sep = "")
+  cat(strwrap(mods[[f]]$description, 76), sep = "\n")
+  cat("\n")
+}
+```
+
+# Population
+
+Twenty healthy adults completed all five periods (Methods, Participants): 10
+men and 10 women, age 37 +/- 11 years (25-57), body weight 70 +/- 12 kg
+(50-93). Eleven had used a psychedelic before. Washout between periods was at
+least 10 days, and the authors found no order or tolerance effects. The
+compartmental PK was fitted in 19-20 participants per formulation (Table S1)
+and the PK-PD model in 15-17 (Table S2).
+
+```{r population}
+str(mods[[1]]$population)
+```
+
+# Source trace
+
+Every `ini()` value carries its source location as an in-file comment.
+
+| Parameter / equation | Base solution | Tartrate solution | Base RDT | Tartrate i.v. | Source |
+|---|---|---|---|---|---|
+| Dose (ug LSD base) | 83 | 81 | 81 | 81 | Table 1 / Table S1 row labels |
+| `lka` (k01, 1/h) | 1.0 | 1.1 | 0.79 | | Table S1 geometric mean |
+| `lcl` (CL/F, L/h) | 6.1 | 5.8 | 5.9 | | Table S1 geometric mean |
+| `lvc` (Vz/F or V1, L) | 34 | 30 | 29 | 5.3 | Table S1 geometric mean |
+| `lkel` (k10, 1/h) | | | | 0.79 | Table S1 geometric mean |
+| `lk12`, `lk21` (1/h) | | | | 2.5, 1.3 | Table S1 geometric mean |
+| `emax` (% of VAS) | 87 | 78 | 95 | 95 | Table S2 mean |
+| `lec50` (EC50, ng/mL) | 1.0 | 1.1 | 1.1 | 2.3 | Table S2 mean |
+| `lhill` (gamma) | 6.6 | 14 | 7.0 | 8.8 | Table S2 mean |
+| `lke0` (keo, 1/h) | 14 | 61 | 136 | 1.5 | Table S2 mean |
+| `propSd`, `addSd_anydrugeffectvas` | 0 (fixed) | 0 (fixed) | 0 (fixed) | 0 (fixed) | not reported |
+| One compartment, first-order absorption, no lag | x | x | x | | Methods, Pharmacokinetic analyses |
+| Two-compartment micro-constant model | | | | x | Methods, Pharmacokinetic analyses |
+| `d/dt(effect) <- ke0 * (Cc - effect)`; `E = Emax Ce^gamma / (EC50^gamma + Ce^gamma)` | x | x | x | x | Methods (PK-PD link, sigmoid Emax) |
+
+The packaged values reproduce Tables S1 and S2:
+
+```{r trace-gate}
+th <- function(f, p) unname(mods[[f]]$theta[p])
+pk_tab <- data.frame(
+  formulation = form_lab,
+  ka = c(sapply(form_lab[1:3], function(f) exp(th(f, "lka"))), NA),
+  cl = c(sapply(form_lab[1:3], function(f) exp(th(f, "lcl"))), NA),
+  vc = sapply(form_lab, function(f) exp(th(f, "lvc"))),
+  row.names = NULL
+)
+pd_tab <- data.frame(
+  formulation = form_lab,
+  Emax = sapply(form_lab, th, p = "emax"),
+  EC50 = sapply(form_lab, function(f) exp(th(f, "lec50"))),
+  gamma = sapply(form_lab, function(f) exp(th(f, "lhill"))),
+  ke0 = sapply(form_lab, function(f) exp(th(f, "lke0"))),
+  row.names = NULL
+)
+iv_micro <- exp(mods[[4]]$theta[c("lkel", "lk12", "lk21")])
+stopifnot(
+  all(abs(pk_tab$ka[1:3] - c(1.0, 1.1, 0.79)) < 1e-9),
+  all(abs(pk_tab$cl[1:3] - c(6.1, 5.8, 5.9)) < 1e-9),
+  all(abs(pk_tab$vc - c(34, 30, 29, 5.3)) < 1e-9),
+  all(abs(iv_micro - c(0.79, 2.5, 1.3)) < 1e-9),
+  all(abs(pd_tab$Emax - c(87, 78, 95, 95)) < 1e-9),
+  all(abs(pd_tab$EC50 - c(1.0, 1.1, 1.1, 2.3)) < 1e-9),
+  all(abs(pd_tab$gamma - c(6.6, 14, 7.0, 8.8)) < 1e-9),
+  all(abs(pd_tab$ke0 - c(14, 61, 136, 1.5)) < 1e-9)
+)
+pd_tab |>
+  dplyr::rename(
+    "Formulation" = formulation, "Emax (%)" = Emax, "EC50 (ng/mL)" = EC50,
+    "gamma" = gamma, "ke0 (1/h)" = ke0
+  ) |>
+  knitr::kable(digits = 2, caption = "PD parameters as packaged (Table S2 means).")
+```
+
+# Dosing
+
+Doses are ug of LSD base and plasma concentrations come out in ng/mL (ug/L);
+Table 1 reports pg/mL, so simulated values are multiplied by 1000 where they
+are compared with it. Each formulation is dosed at its own analytically
+determined mean dose (83, 81, 81 and 81 ug). The intravenous dose was injected
+as four portions of about 20 ug every 3 minutes over 9 minutes (Methods, Study
+drugs), entered here as four boluses of 81 / 4 ug at 0, 3, 6 and 9 minutes.
+Times below run from the start of each administration. The models carry no
+between-subject variability, so every simulation is a typical-value solve.
+
+```{r events}
+dose_ug <- c(83, 81, 81, 81)
+times <- sort(unique(c(seq(0, 1, by = 1 / 120), seq(1, 24, by = 1 / 12))))
+
+make_events <- function(i) {
+  if (i == 4) {
+    dose <- data.frame(
+      time = c(0, 3, 6, 9) / 60, amt = dose_ug[i] / 4, cmt = "central"
+    )
+  } else {
+    dose <- data.frame(time = 0, amt = dose_ug[i], cmt = "depot")
+  }
+  # Observation rows sit on the `central` state with dvid = 1: each file has
+  # two outputs (Cc and anydrugeffectvas), returned together at every row.
+  dplyr::bind_rows(
+    dplyr::mutate(dose, id = i, evid = 1L, dvid = NA_integer_),
+    data.frame(id = i, time = times, amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  )
+}
+
+sim <- dplyr::bind_rows(lapply(seq_along(form_lab), function(i) {
+  s <- rxode2::rxSolve(mods[[i]], make_events(i))
+  as.data.frame(s) |>
+    dplyr::mutate(formulation = factor(form_lab[i], levels = form_lab)) |>
+    dplyr::select(formulation, time, Cc, effect, anydrugeffectvas)
+}))
+```
+
+# Pharmacokinetics
+
+## Closed-form checks against Table S1
+
+Table S1 also lists the Cmax, tmax, half-life and AUC derived from each
+individual fit. For the one-compartment models AUC = Dose / CL and
+t1/2 = ln 2 x V / CL exactly; for the intravenous model AUC = Dose / (k10 x V1)
+and the half-lives follow from the eigenvalues of the micro-constants.
+
+```{r closed-form}
+k <- unname(iv_micro)
+a <- sum(k)
+disc <- sqrt(a^2 - 4 * k[1] * k[3])
+lambda <- c(alpha = (a + disc) / 2, beta = (a - disc) / 2)
+cf <- data.frame(
+  formulation = form_lab,
+  auc = dose_ug / c(pk_tab$cl[1:3], k[1] * pk_tab$vc[4]),
+  half.life = c(log(2) * pk_tab$vc[1:3] / pk_tab$cl[1:3], log(2) / lambda[["beta"]]),
+  tableS1_auc = c(14, 14, 14, 19),
+  tableS1_half.life = c(3.8, 3.3, 3.4, 3.5)
+)
+knitr::kable(
+  cf |>
+    dplyr::rename(
+      "Formulation" = formulation, "AUCinf (ng*h/mL)" = auc,
+      "t1/2 (h)" = half.life, "Table S1 AUCinf" = tableS1_auc,
+      "Table S1 t1/2" = tableS1_half.life
+    ),
+  digits = 2
+)
+log(2) / lambda
+stopifnot(
+  all(abs(cf$auc / cf$tableS1_auc - 1) < 0.03),
+  all(abs(cf$half.life[c(1, 3)] / cf$tableS1_half.life[c(1, 3)] - 1) < 0.03)
+)
+```
+
+AUC matches Table S1 for all four formulations, and so does the oral half-life
+for the base solution and the RDT. Two values do not:
+
+* The tartrate solution's half-life from its Table S1 lambda z (0.19 1/h) is
+  ln 2 / 0.19 = 3.6 h, which also lies at the centre of its printed 95% CI
+  (3.2-4.1 h), while the printed geometric mean is 3.3 h. Because the
+  geometric mean of individual half-lives equals ln 2 over the geometric mean
+  of individual lambda z exactly, the printed 3.3 h appears to be a
+  misprint for about 3.6-3.7 h; the model follows CL/F and Vz/F.
+* The intravenous terminal half-life implied by the geometric-mean
+  micro-constants is 2.9 h, against a geometric mean of the individual
+  terminal half-lives of 3.5 h (Table S1) and 3.8 h by NCA (Table 1). Unlike
+  the one-compartment case, the half-lives of a two-compartment model are
+  nonlinear in the micro-constants, and the individual estimates are very
+  widely spread (k10 0.27-23 1/h, V1 0.01-22 L), so the curve at the
+  geometric means does not reproduce the geometric mean of the individual
+  half-lives.
+
+## Typical-value NCA against Table S1 (PKNCA)
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = as.integer(formulation)) |>
+  dplyr::select(id, formulation, time, Cc)
+conc <- dplyr::bind_rows(
+  conc,
+  conc |> dplyr::distinct(id, formulation) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, formulation, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+dose_df <- data.frame(
+  id = seq_along(form_lab),
+  formulation = factor(form_lab, levels = form_lab),
+  time = 0, amt = dose_ug
+)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | formulation + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | formulation + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+tabS1 <- data.frame(
+  formulation = form_lab,
+  cmax = c(1.7, 1.8, 1.7, NA),
+  tmax = c(2.1, 1.9, 2.3, NA),
+  aucinf.obs = c(14, 14, 14, 19),
+  half.life = c(3.8, 3.3, 3.4, 3.5)
+)
+cmp_s1 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = tabS1,
+  by = "formulation",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "h*ng/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_s1,
+  caption = paste(
+    "Typical-value model vs Table S1 geometric means of the values derived",
+    "from the individual compartmental fits (Table S1 gives no Cmax or tmax",
+    "for the intravenous model). * differs from the reference by more than 20%."
+  )
+)
+```
+
+```{r pknca-gate}
+nca_df <- as.data.frame(nca) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::mutate(formulation = as.character(formulation)) |>
+  dplyr::select(formulation, PPTESTCD, PPORRES) |>
+  dplyr::left_join(
+    tidyr::pivot_longer(tabS1, -formulation, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("formulation", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / ref - 1))
+oral <- nca_df$formulation != "Tartrate (i.v.)"
+# The oral Cmax and tmax of the curve at the geometric-mean parameters land
+# within 10% of the geometric means of the individual values; AUC within 3%
+# everywhere. The half-life gaps are discussed above.
+stopifnot(
+  all(abs(nca_df$pct_diff[oral & nca_df$PPTESTCD %in% c("cmax", "tmax")]) < 10),
+  all(abs(nca_df$pct_diff[nca_df$PPTESTCD == "aucinf.obs"]) < 3)
+)
+```
+
+## Bioavailability and the noncompartmental results (Table 1)
+
+The paper's absolute bioavailability (80-81%) is the ratio of the
+noncompartmental AUCinf after oral and intravenous dosing. The compartmental
+fits imply a lower value, the ratio of the intravenous clearance to the
+apparent oral clearances (dose-normalised AUC ratio):
+
+```{r bioavailability}
+cl_iv <- k[1] * pk_tab$vc[4]
+f_model <- cl_iv / pk_tab$cl[1:3]
+f_tab <- data.frame(
+  formulation = form_lab[1:3],
+  model = f_model,
+  table1 = c(0.80, 0.80, 0.81)
+)
+knitr::kable(
+  f_tab |>
+    dplyr::rename(
+      "Formulation" = formulation, "F implied by the models" = model,
+      "F, Table 1 (NCA)" = table1
+    ),
+  digits = 2
+)
+stopifnot(all(f_model > 0.65 & f_model < 0.75))
+```
+
+The difference comes from the intravenous arm: the compartmental AUC (19
+ng\*h/mL, Table S1) exceeds the noncompartmental one (17.2 ng\*h/mL, Table 1),
+while the oral compartmental and noncompartmental AUCs agree (14 vs 13.8-14.1
+ng\*h/mL). The packaged oral models are apparent-clearance models, so each
+gives its own formulation's exposure correctly; F is not a parameter of any
+file.
+
+```{r table1}
+tab1 <- data.frame(
+  formulation = form_lab,
+  cmax = c(1760, 1880, 1760, 5940) / 1000,
+  aucinf.obs = c(14100, 13900, 13800, 17200) / 1000,
+  half.life = c(4.0, 3.9, 3.9, 3.8)
+)
+cmp_t1 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = tab1,
+  by = "formulation",
+  units = c(cmax = "ng/mL", aucinf.obs = "h*ng/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_t1,
+  caption = paste(
+    "Typical-value model vs Table 1 noncompartmental geometric means",
+    "(converted from pg/mL to ng/mL). * differs by more than 20%."
+  )
+)
+```
+
+The intravenous Cmax row compares unlike quantities: the model's dense-grid
+peak falls at the end of the 9-minute injection, while the first plasma sample
+was drawn about 14 minutes after the injection started. Sampled at that time
+the typical intravenous curve gives the value below, still well above the
+Table 1 geometric mean (5.94 ng/mL) and the mean in Figure 1 (about 6.5 ng/mL).
+The geometric mean V1 of 5.3 L sits in an individual range of 0.01-22 L, and
+the early phase of the typical curve inherits that spread; from about 4 hours
+on, the typical curve lies close to the Figure 1 means.
+
+```{r iv-first-sample}
+iv_first <- sim |>
+  dplyr::filter(formulation == "Tartrate (i.v.)") |>
+  dplyr::slice_min(abs(time - (0.25 - 1 / 60)), n = 1)
+iv_first$Cc
+stopifnot(iv_first$Cc > 5.94)
+```
+
+## Concentration-time profiles (Figure 1 and Figure S4)
+
+```{r fig1, fig.cap = "Replicates Figure 1 and the lower row of Figure S4 of Arikci 2025: typical-value plasma LSD by formulation. The published figure shows the observed mean +/- SD; the oral formulations overlap with peaks of about 1.7-1.9 ng/mL near 2 h, and the intravenous mean is about 6.5 ng/mL at the first sample."}
+sim |>
+  ggplot(aes(time, 1000 * Cc, colour = formulation)) +
+  geom_line() +
+  coord_cartesian(ylim = c(0, 10000)) +
+  labs(x = "Time after start of administration (h)", y = "LSD (pg/mL)", colour = NULL) +
+  theme_bw()
+```
+
+# Pharmacodynamics
+
+## 'Any drug effect' over time (Figure 2 and Figure S6)
+
+```{r fig2, fig.cap = "Replicates the 'any drug effect' panel of Figure 2 and the lower row of Figure S6 of Arikci 2025: typical-value VAS rating by formulation. The published means peak at about 80% near 2.5-3 h after the oral formulations and about 90% near 1-1.5 h after intravenous dosing."}
+sim |>
+  dplyr::filter(time <= 16) |>
+  ggplot(aes(time, anydrugeffectvas, colour = formulation)) +
+  geom_line() +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = "Time after start of administration (h)", y = "Any drug effect (%)", colour = NULL) +
+  theme_bw()
+```
+
+## Effect-time parameters against Table 2
+
+Table 2 summarises the individual observed 'any drug effect' curves (mean of
+individual values): maximal effect, time to maximal effect, and onset and
+offset at 10% of the scale. The same quantities from the typical curves:
+
+```{r table2}
+pd_sum <- sim |>
+  dplyr::group_by(formulation) |>
+  dplyr::summarise(
+    emax_obs = max(anydrugeffectvas),
+    tmax_eff = time[which.max(anydrugeffectvas)],
+    onset = min(time[anydrugeffectvas >= 10]),
+    offset = max(time[anydrugeffectvas >= 10]),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    table2_emax = c(85, 79, 82, 94),
+    table2_tmax = c(2.4, 2.6, 2.5, 1.2),
+    table2_onset = c(0.7, 0.7, 0.8, 0.04),
+    table2_offset = c(8.9, 8.3, 9.1, 8.1)
+  )
+pd_sum |>
+  dplyr::select(
+    formulation, emax_obs, table2_emax, tmax_eff, table2_tmax,
+    onset, table2_onset, offset, table2_offset
+  ) |>
+  dplyr::rename(
+    "Formulation" = formulation,
+    "Peak (%)" = emax_obs, "Table 2 maximal effect (%)" = table2_emax,
+    "Time of peak (h)" = tmax_eff, "Table 2 time to max (h)" = table2_tmax,
+    "Onset (h)" = onset, "Table 2 onset (h)" = table2_onset,
+    "Offset (h)" = offset, "Table 2 offset (h)" = table2_offset
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+```{r pd-gate}
+stopifnot(
+  # Peak height: the typical curves reach the observed mean maxima.
+  all(abs(pd_sum$emax_obs / pd_sum$table2_emax - 1) < 0.15),
+  # The intravenous effect peaks earlier than every oral formulation.
+  all(pd_sum$tmax_eff[4] < pd_sum$tmax_eff[1:3]),
+  # The effect peaks no earlier than plasma for the oral formulations.
+  all(pd_sum$tmax_eff[1:3] >= nca_df$PPORRES[oral & nca_df$PPTESTCD == "tmax"] - 1e-9)
+)
+```
+
+The typical curves reproduce the maximal effects and the ordering of the
+formulations, but they are shorter than the observed effects: offset falls
+6-8 hours after the oral doses (observed 8-9 h) and 4 hours after the
+intravenous dose (observed 8 h), and the typical intravenous effect starts
+later (0.2 h, observed 0.04 h) because of its slow mean ke0 (1.5 1/h). The steep mean Hill coefficients (6.6-14)
+switch the typical effect off as soon as the effect-site concentration drops
+below EC50, while the mean of individual curves with widely spread EC50 and
+gamma declines gradually. The intravenous EC50 (2.3 +/- 4.0 ng/mL) is
+dominated by a few large individual values, which is why the typical
+intravenous effect ends earliest. The very large mean ke0 values of the oral
+formulations (14, 61 and 136 1/h, each with an SD several times its mean)
+make the effect site follow plasma almost without delay, so the typical oral
+effect peaks with plasma, while the paper notes a delay of about 1 hour
+between the plasma and effect peaks.
+
+# Assumptions and deviations
+
+* **Two-stage source, typical values only.** Arikci 2025 fitted each subject
+  and formulation individually and reported summaries of the individual
+  estimates, so the models carry no between-subject variability. PK
+  parameters are the Table S1 geometric means and PD parameters the Table S2
+  arithmetic means. The confidence intervals, ranges and standard deviations
+  of the individual estimates were not converted into between-subject
+  variances: an individual-fit spread mixes true variability with estimation
+  error and is not a population-model omega.
+* **One file per formulation.** The paper gives a separate parameter set for
+  each formulation and no pooled estimate, and the intravenous structure
+  differs from the oral one, so each formulation is its own file rather than
+  a level of a formulation covariate.
+* **Choice of PK parameters.** For the oral models the files carry k01, CL/F
+  and Vz/F; for the intravenous model k10, k12, k21 and V1, as printed. The
+  derived quantities in Table S1 (lambda z, Cl, half-lives, Cmax, tmax, AUC)
+  are used as checks above.
+* **Doses.** The doses are the analytically determined mean LSD base contents
+  (83 ug for the base solution, 81 ug for the tartrate solution, and the
+  mean estimated 81 ug for the RDT, whose content declined over the study;
+  Methods, Study drugs). The intravenous injection schedule (four portions over
+  9 minutes) is the physical administration described in the Methods; how the
+  dose was entered in the compartmental fit is not stated.
+* **Residual errors fixed at zero.** The paper does not describe the residual
+  error models; `propSd` and `addSd_anydrugeffectvas` are fixed-at-zero
+  placeholders.
+* **VAS output.** 'Any drug effect' was rated on a 100-mm line read as 0-100%,
+  the unit of the model output; the PK-PD fits used absolute ratings with no
+  baseline parameter (Table S2), so each model has a zero baseline.
+* **Sample sizes.** The PK-PD fits used 16, 16, 15 and 17 participants for the
+  base solution, tartrate solution, RDT and intravenous formulations (Table
+  S2); the Figure S6 caption gives 16 for the RDT.
+* **Table S1 tartrate half-life.** See the closed-form section: the printed
+  3.3 h is inconsistent with the printed lambda z and its own confidence
+  interval; the model follows CL/F and Vz/F.

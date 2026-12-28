@@ -75,8 +75,8 @@ collects them in one place for review.
 | IIV Vc/F (omega^2)   | `log(1+0.5657^2)` = 0.27764 | Table 3: IIV Vc/F = 56.57% CV           |
 | IIV C0 (omega^2)     | `log(1+0.3647^2)` = 0.12487 | Table 3: IIV C0 = 36.47% CV             |
 | cov(CL,Vc) on log    | `0.469 * sqrt(om_cl * om_vc)` = 0.10743 | Table 3: corr(CL/F, Vc/F) = 0.469 |
-| `expSdPKU004`        | `0.211`          | Table 3 (theta8): PKU-004 residual = 21.1% CV (LTBS) |
-| `expSdPKU015`        | `0.302`          | Table 3 (theta9): PKU-015 residual = 30.2% CV (LTBS) |
+| `expSd_pku004`        | `0.211`          | Table 3 (theta8): PKU-004 residual = 21.1% CV (LTBS) |
+| `expSd_pku015`        | `0.302`          | Table 3 (theta9): PKU-015 residual = 30.2% CV (LTBS) |
 | Equation: CL/F       | `theta1 * (WT/70)^theta6 * exp(eta1)` | Eq. 6                       |
 | Equation: Vc/F       | `theta2 * (WT/70)^theta7 * exp(eta2)` | Eq. 6                       |
 | Equation: C0         | `theta5 * exp(eta3)`                  | Eq. 6                       |

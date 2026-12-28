@@ -60,6 +60,8 @@ ncaParamLabel <- function(code, units = NULL) {
     lambda.z.n.points = "\u03bbz n points",
     cl.obs = "CL/F",
     cl.pred = "CL/F",
+    cl.last = "CL/F (last)",
+    cl.all = "CL/F (all)",
     vss.obs = "Vss/F",
     vss.pred = "Vss/F",
     # IV-infusion variants: PKNCA's *.iv.* parameters subtract half the
@@ -86,7 +88,7 @@ ncaParamLabel <- function(code, units = NULL) {
     aumclast = "AUMC0-t",
     mrtinf.obs = "MRT0-\u221e (obs)",
     mrtinf.pred = "MRT0-\u221e (pred)",
-    mrtlast = "MRT0-t",
+    mrt.last = "MRT0-t",
     mrt.iv.obs = "MRTiv (obs)",
     mrt.iv.pred = "MRTiv (pred)",
     thalf.eff.obs = "t\u00bd,eff",

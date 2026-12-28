@@ -1,0 +1,20 @@
+names:
+- depot_td_pad
+role: Skin-surface (vulvar) reservoir holding the volatile organic compound resident
+  in a menstrual pad, draining by first-order penetration across the skin at `Kp/l`
+  into the systemic blood pool. Member of the `depot_td_<source>` sub-family of `depot_td`.
+source_aliases:
+- alias: M_product_pad
+  note: '`M_product_pad` -- Lin 2025 (published R code, `PBTK_model`; `dM_product_pad
+    <- -K_p/l*M_product_pad`).'
+  from: bullet
+example_models: Lin_2025_pcymene_pbtk.R
+notes: 'Registered alongside `depot_td_wash`, `depot_td_wipe` and `depot_td_moisturizer`
+  (Lin 2025, PMC12180445) because the four vulvar feminine-hygiene products cannot
+  be collapsed into one state: they carry different per-use amounts and different
+  use schedules (pad and wipe are replaced every 4 h, wash is washed off after 6 min,
+  moisturizer stays on for 23.9 h). The vaginal-mucosal tampon reservoir is the separate
+  `depot_vaginal` (10-fold permeability). Source-named form preferred over a numbered
+  depot, matching `depot_td_thermalpaper` / `depot_td_personalcare`.'
+gloss: canonical transdermal skin-surface depot, menstrual-pad source
+section: Depot dosing-route compartments

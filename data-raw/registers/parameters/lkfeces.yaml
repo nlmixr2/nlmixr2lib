@@ -1,0 +1,27 @@
+names:
+- lkfeces
+type: log-transformed-pk
+role: First-order rate constant for unabsorbed drug leaving the intestinal lumen as
+  faeces, competing with absorption out of the same compartment (1 / time). The bare
+  counterpart inside `model` is `kfeces`.
+source_aliases:
+- alias: ke
+  note: '`ke` -- used in `Yang_2025_matrine_pig_pbpk.R`.'
+  from: bullet
+- alias: Kgut
+  note: '`Kgut`, `kgut`, `kint`, `kF`, `k_e` -- generic spellings; note that `Kgut`
+    / `kint` name the compartment or the interval, not the process.'
+  from: bullet
+example_models:
+- Yang_2025_matrine_pig_pbpk.R
+- Maskawa_2025_vancomycin_mouse.R
+notes: '`lkfeces` was chosen over the alternative `lkgut` because it names the **process**
+  -- excretion out of the gut lumen to faeces -- rather than the compartment; `lkgut`
+  would read to a later user as a general gut-transit rate and could be misapplied
+  to the absorption or the emptying step. `lkgut` remains in `Yang_2023_diclazuril_chicken_pbpk.R`
+  and `Ai_2024_ractopamine_goat_pbpk.R` as an unregistered legacy spelling that predates
+  this entry; use `lkfeces` in new models. Do **not** mint a gut-specific absorption
+  name for the competing route out of the same compartment -- that remains the ordinary
+  canonical `lka`.'
+gloss: canonical log-transformed faecal excretion rate constant
+section: Log-transformed structural PK parameters

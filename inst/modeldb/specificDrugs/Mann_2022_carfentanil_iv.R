@@ -70,7 +70,6 @@ Mann_2022_carfentanil_iv <- function() {
       description = "Total cardiac output Qb + Qt feeding the FDA delaymymod.c lines 358-368 shock-state Q_Scale feedback that concentrates the opioid in the biophase compartment as hyperperfusion raises Q above baseline.",
       units = "L/min",
       type = "continuous",
-      reference_category = "4.87 (baseline; gives Q_Scale ~ 1, no amplification)",
       notes = paste(
         "Same semantics as the Mann_2022_fentanyl_iv Q_TOTAL_LPM",
         "covariate. Standalone: pass 4.87 to keep Q_Scale = 1.",
@@ -78,7 +77,8 @@ Mann_2022_carfentanil_iv <- function() {
         "physiology's Q_total so that during carfentanil-induced",
         "hyperperfusion Q_Scale saturates at 2 and the effective",
         "central volume halves, doubling the effect-site",
-        "concentration in line with FDA delaymymod.c."
+        "concentration in line with FDA delaymymod.c.",
+        "Reference: 4.87 (baseline; gives Q_Scale ~ 1, no amplification)."
       ),
       source_name = "(none; new canonical covariate registered for this model)"
     )

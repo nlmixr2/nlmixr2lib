@@ -1,0 +1,8 @@
+names:
+- inos
+role: Inducible nitric-oxide-synthase (iNOS) expression state (relative to the t =
+  0 control) produced from the lag-delayed TNF-alpha signal; elimination held at zero
+  per source to match the post-12.5 h plateau.
+example_models: Xiang_2018_baicalein.R
+gloss: canonical iNOS-expression indirect-response state
+section: Inflammatory-mediator PD states

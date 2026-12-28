@@ -1,0 +1,40 @@
+names:
+- ROMAX
+type: continuous
+scope: specific
+units: '%'
+description: 'Maximum model-predicted receptor occupancy of the modelled drug on its
+  target, in percent (0-100), over a time window stated per model, supplied as a data
+  column. The target-engagement counterpart of `CMAX`: used when an exposure-safety
+  or exposure-biomarker model is driven by peak occupancy rather than by a concentration
+  or AUC -- typically for acute, target-engagement-driven events such as cytokine
+  release syndrome after a T-cell-engaging bispecific antibody. Like `CMAX` and `CAV`,
+  it is an input the user supplies (usually derived from an upstream PK / binding
+  model), not a quantity the model computes. Units: percent occupancy, 0-100; document
+  per model via `covariateData[[ROMAX]]$units`.'
+example_models:
+- Li_2025_mosunetuzumab_crs_groupa_astct.R
+- Li_2025_mosunetuzumab_crs_groupa_lee.R
+- Li_2025_mosunetuzumab_crs_groupb_astct.R
+- Li_2025_mosunetuzumab_crs_groupb_lee.R
+- Li_2025_mosunetuzumab_crs_cov.R
+- Li_2025_mosunetuzumab_crs_stepup1.R
+- Li_2025_mosunetuzumab_crs_stepup2.R
+- Li_2025_mosunetuzumab_crs_fulldose1.R
+notes: 'Reference: enters a logistic regression linearly and uncentred, per percentage
+  point. Reference distribution (Li 2025 Table S11, R/R NHL safety population, window
+  days 0-42): median 12.9 percent overall (range 0.0294-64.3), 0.809 in fixed-dose
+  Group A, 7.5 in step-up cohorts B1-B10, 36 in cohort B11 (1/2/60/30 mg). Generic
+  name with the window stated per model, the maintainers'' ruling over a drug-suffixed
+  (`ROMAX_<DRUG>`) or window-suffixed (`ROMAX_0_42`) name: one column serves both
+  the two-cycle and the per-dosing-window models of the founding paper. Each model''s
+  `covariateData[[ROMAX]]$notes` must therefore state (a) the window over which the
+  maximum is taken, (b) the target and the occupancy model that produced it, including
+  any competing ligand it accounts for, and (c) the units (percent, not fraction).
+  Two `ROMAX` columns from different windows are NOT interchangeable -- Li 2025''s
+  per-dose-window curves shift strongly to the right with successive doses. Distinct
+  from an average-occupancy metric (Li 2025 Table S10 ''Average receptor occupancy
+  (42 day, %)''), which would need its own canonical.'
+gloss: canonical for maximum model-predicted target receptor occupancy over a stated
+  window, supplied as a data column
+section: Receptor-binding ligand selection and pharmacological-chain inputs

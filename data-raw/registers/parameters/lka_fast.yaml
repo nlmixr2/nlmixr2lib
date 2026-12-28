@@ -1,0 +1,35 @@
+names:
+- lka_fast
+- lka_slow
+type: log-transformed-pk
+role: First-order rate constants (1 / time) of the fast and the slow route of a **simultaneous**
+  (parallel) two-route release input function, in which a bolus is split across two
+  depot compartments that empty at the same time at different rates. Bare forms inside
+  `model()` are `ka_fast` and `ka_slow`; the dose split between them is `frel` / `logitfrel`.
+  Both routes are active from the first dose onward -- this is the defining difference
+  from the registered `lka_early` / `lka_late` pair, which is a **sequential** switch
+  in which one rate replaces the other at a breakpoint `tkacut`.
+source_aliases:
+- alias: Ka1
+  note: '`Ka1`, `Ka2` -- Snelder 2019 Tables 2 and S1.2 (the paper''s positional numbering
+    of the fast and slow routes).'
+  from: bullet
+- alias: KAFAST
+  note: '`KAFAST`, `KASLOW`, `lkafast`, `lkaslow` -- Tornoe 2006 degarelix notation,
+    an unregistered spelling of the same concept.'
+  from: bullet
+example_models:
+- Snelder_2019_leuprorelin.R
+- Snelder_2019_leuprorelin_4m.R
+notes: Ratified 2026-09-02 alongside the Snelder 2019 leuprorelin extraction (PMC6533438;
+  ratified by the maintainers). The symmetric underscored pair was chosen over a positional
+  `lka1` / `lka2`, which carries no mechanism, and over "bare `lka` for the fast route
+  plus `lka_slow` for the slow one", which is exactly the "none keeps the bare canonical"
+  ambiguity the stratum-suffix rule warns against. Reserve bare `lka` for genuine
+  single-route absorption. `Tornoe_2006_degarelix.R` shipped `lkafast` / `lkaslow`
+  before this entry existed and is a candidate for migration onto the canonical. A
+  third parallel route named by its kinetics rather than its speed (a linearly ramping
+  one, say) takes its own name -- see `lka_slope`. A third speed tier FASTER than
+  `lka_fast` -- an initial burst / rapid-release pathway -- is `lka_burst` (below).
+gloss: canonical log-transformed rate constants of a PARALLEL two-route depot release
+section: Bare structural PK parameters

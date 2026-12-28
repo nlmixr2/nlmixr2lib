@@ -242,7 +242,7 @@ Kurosawa_2021_bedaquiline <- function() {
     # equation 2) = lognormal error on the linear scale.
     # ==================================================================
     expSd         <- fixed(0.206); label("Log-scale residual SD, all studies except C208 / C209; log units (unitless)")  # Table S1: RUV = 20.6 CV%
-    expSdC208C209 <- fixed(0.277); label("Log-scale residual SD, studies C208 / C209; log units (unitless)")            # Table S1: 'RUV on TiDP13-C208 or TiDP13-C209' = 27.7 CV%
+    expSd_c208c209 <- fixed(0.277); label("Log-scale residual SD, studies C208 / C209; log units (unitless)")            # Table S1: 'RUV on TiDP13-C208 or TiDP13-C209' = 27.7 CV%
   })
   model({
     # 1. Individual parameters (McLeay 2014 equations 1 and 5; Kurosawa
@@ -309,7 +309,7 @@ Kurosawa_2021_bedaquiline <- function() {
     # 5. Observation: mg / L. Log-transform-both-sides residual error,
     #    larger in the phase IIb studies C208 / C209.
     Cc <- central / vc
-    w_rv <- expSd * (1 - STUDY_BDQ_C208_C209) + expSdC208C209 * STUDY_BDQ_C208_C209
+    w_rv <- expSd * (1 - STUDY_BDQ_C208_C209) + expSd_c208c209 * STUDY_BDQ_C208_C209
     Cc ~ lnorm(w_rv)
   })
 }
