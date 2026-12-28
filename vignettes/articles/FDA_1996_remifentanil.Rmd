@@ -1,0 +1,298 @@
+---
+title: "Remifentanil (FDA 1996)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Remifentanil (FDA 1996)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_1996_remifentanil"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_1996_remifentanil"))$description`
+* Source: [Drugs@FDA review, NDA 20-630 (remifentanil, Ultiva)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/pre96/020630Orig1s000rev.pdf)
+
+This model was fitted by the **sponsor** (Glaxo Wellcome; investigator
+D.R. Stanski, Stanford University) and reviewed by the FDA in the Clinical
+Pharmacology and Biopharmaceutics Review supporting the 1996 approval of
+remifentanil. It is a classic effect-site PK/PD model: a three-compartment
+disposition model for arterial remifentanil, linked through a first-order
+effect compartment to an inhibitory sigmoid Emax (Hill) model for the opioid
+effect on the EEG spectral edge (the frequency below which 95% of the EEG
+power lies). The same underlying volunteer data were later published as
+Minto et al. (Anesthesiology 1997;86:10-23) and are distributed as
+`nlme::Remifentanil`; a Monolix re-analysis of that published data set is
+`modellib("Traynard_2020_remifentanil")` (PK only). The model here adds the
+EEG spectral-edge pharmacodynamic layer from the regulatory review.
+
+The structural PK and concentration-effect parameters (IC50, keo, gamma) are
+the geometric means and means of the individual fits from study **USA-104**
+(reviewer pages 19-20 and 77-78). The baseline (E0) and maximal (Emax)
+spectral-edge values, which USA-104 did not tabulate, are the middle-aged-male
+geometric means from the integrated age/sex study **USA-216** (reviewer
+Tables 63 and 64).
+
+# Population
+
+The disposition and concentration-effect parameters come from USA-104, an
+open-label EEG spectral-edge PK/PD study in healthy adult volunteers. Part I
+was a dose-ranging study in 10 healthy young men receiving remifentanil
+infusions of 1, 1.5, 2, 4 and 8 ug/kg/min for 20 min; Part II compared
+remifentanil (2-3 ug/kg/min) with alfentanil in healthy men; Part III studied
+women. Remifentanil produced the classic mu-opioid EEG change from a
+high-frequency, low-amplitude waveform to a low-frequency, high-amplitude
+(delta) waveform, with rapid blood-brain equilibration (effect-site
+equilibration half-time of roughly 1 min). The review found no clinically
+relevant sex difference in remifentanil PK (only a modest lower central
+volume in women) or PD.
+
+The baseline and maximal spectral-edge values are taken from USA-216, an
+integrated PK/PD study in 50 middle-aged (40-65 years) and elderly (>65 years)
+volunteers (29 male, 21 female; investigator D.R. Stanski). That study found
+clearance, volumes, IC50 and keo all decrease with age, which underlies the
+label recommendation to halve the initial remifentanil dose in patients over
+65 years and titrate to effect. The model here represents a typical healthy
+adult and does not encode the age effect, which the review reports only as
+discrete regression-predicted values at 30, 50 and 75 years rather than as a
+covariate equation.
+
+The same information is available programmatically via the model's
+`population` metadata
+(`readModelDb("FDA_1996_remifentanil")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/FDA_1996_remifentanil.R`. The disposition
+micro-constants and the PD table were read from the scanned review page images
+(the machine OCR of these tables is unreliable). The table below collects the
+provenance in one place.
+
+| Equation / parameter | Value (per kg / scaled) | Source location |
+|----------------------|-------------------------|-----------------|
+| `lvc` (V1)           | 97.3 mL/kg -> 6.811 L   | USA-104 Part II Table 88 (reviewer p77-78), G Mean central volume |
+| `lcl` (CL)           | 35.5 mL/min/kg -> 2.485 L/min | USA-104 Part II Table 88, G Mean clearance (= k10 0.365 x Vc) |
+| `lq` (Q2)            | k12 0.203 /min -> 1.383 L/min | USA-104 Part II Table 88, G Mean k12 x Vc |
+| `lvp` (V2)           | 108.5 mL/kg -> 7.597 L  | derived Q2 / k21 (k21 0.182 /min) |
+| `lq2` (Q3)           | k13 0.0170 /min -> 0.1158 L/min | USA-104 Part II Table 88, G Mean k13 x Vc |
+| `lvp2` (V3)          | 86.6 mL/kg -> 6.062 L   | derived Q3 / k31 (k31 0.0191 /min) |
+| `lic50` (IC50)       | 20 ng/mL                | USA-104 PD table (reviewer p20), Phase II-Remifentanil |
+| `lke0` (keo)         | 0.866 /min              | USA-104 PD table (reviewer p20), T-half-keo 0.8 min -> log(2)/0.8 |
+| `hill` (gamma)       | 4.8                     | USA-104 PD table (reviewer p20), Phase II-Remifentanil |
+| `lrbase` (E0)        | 22.68 Hz                | USA-216 Table 64 (reviewer), middle-aged-male geometric mean |
+| `lemax` (Emax)       | 17.26 Hz                | USA-216 Table 63 (reviewer), middle-aged-male geometric mean |
+| `E(t) = E0 - Emax Ce^g / (IC50^g + Ce^g)` | n/a | PD model equation, reviewer page 19 |
+| `d/dt(effect) = ke0 (Cc - effect)` | n/a | effect-site link, reviewer page 19-20 |
+
+# Simulation: a typical adult EEG time course
+
+A typical 70 kg adult receives a 3 ug/kg/min remifentanil infusion for 10 min
+(210 ug/min), mirroring the representative subject shown on reviewer page 18.
+Because the published model carries no random effects (the review reports
+individual two-stage fits, not a population error model), the simulation is of
+a single typical individual.
+
+```{r timecourse}
+mod <- readModelDb("FDA_1996_remifentanil")
+
+inf_rate <- 210 # ug/min = 3 ug/kg/min x 70 kg
+inf_dur <- 10 # min
+dose_tot <- inf_rate * inf_dur
+
+# The model has two endpoints (Cc and spectral_edge), so observation rows
+# carry the ODE state name `cmt = "central"` plus `dvid = 1L` to select the
+# Cc endpoint; rxode2 returns every algebraic variable (Cc, ce,
+# spectral_edge) as a column at those times.
+obs <- data.frame(
+  time = seq(0, 40, by = 0.25),
+  amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central", dvid = 1L
+)
+dose <- data.frame(
+  time = 0, amt = dose_tot, rate = inf_rate, evid = 1L,
+  cmt = "central", dvid = NA_integer_
+)
+ev <- dplyr::bind_rows(dose, obs)
+
+sim <- rxSolve(mod, ev, returnType = "data.frame")
+
+ggplot(sim, aes(time)) +
+  geom_line(aes(y = Cc, colour = "Arterial Cc")) +
+  geom_line(aes(y = ce, colour = "Effect-site Ce")) +
+  labs(
+    x = "Time (min)", y = "Remifentanil concentration (ng/mL)",
+    colour = NULL,
+    title = "Arterial and effect-site remifentanil (3 ug/kg/min for 10 min)"
+  ) +
+  theme_bw()
+
+ggplot(sim, aes(time, spectral_edge)) +
+  geom_line() +
+  labs(
+    x = "Time (min)", y = "EEG spectral edge (Hz)",
+    title = "EEG spectral-edge suppression and recovery"
+  ) +
+  theme_bw()
+```
+
+The concentration-effect relationship collapses the hysteresis loop once
+arterial concentration is replaced by effect-site concentration, as on
+reviewer page 20:
+
+```{r hysteresis}
+ggplot(sim, aes(ce, spectral_edge)) +
+  geom_path() +
+  labs(
+    x = "Effect-site concentration (ng/mL)",
+    y = "EEG spectral edge (Hz)",
+    title = "Collapsed concentration-effect curve"
+  ) +
+  theme_bw()
+```
+
+# Pharmacodynamic checks
+
+The sigmoid Emax model has closed-form landmarks that the simulation must
+reproduce exactly (this is a deterministic typical-value model, so these are
+numerical identities, not statistical envelopes):
+
+* at zero concentration the spectral edge equals the baseline `E0` (22.68 Hz);
+* at effect-site concentrations far above `IC50` the spectral edge approaches
+  `E0 - Emax` = 22.68 - 17.26 = 5.42 Hz (full suppression into the delta range);
+* at `Ce = IC50` the spectral edge is exactly `E0 - Emax/2`.
+
+```{r pd-checks}
+pars <- as.list(rxode2::rxode(mod)$theta)
+E0 <- exp(pars$lrbase)
+Emax <- exp(pars$lemax)
+IC50 <- exp(pars$lic50)
+
+# spectral edge as a direct function of effect-site concentration
+se_fun <- function(ce, hill = pars$hill) {
+  E0 - Emax * ce^hill / (IC50^hill + ce^hill)
+}
+
+baseline_se <- sim$spectral_edge[sim$time == 0]
+min_se <- min(sim$spectral_edge)
+
+stopifnot(
+  # Baseline recovered to E0.
+  abs(baseline_se - E0) < 1e-6,
+  # Deep suppression approaches E0 - Emax from above.
+  min_se > (E0 - Emax) - 1e-6,
+  min_se < (E0 - Emax) + 1.0,
+  # Half-maximal identity at Ce = IC50.
+  abs(se_fun(IC50) - (E0 - Emax / 2)) < 1e-6
+)
+
+data.frame(
+  quantity = c("E0 (Hz)", "Emax (Hz)", "E0 - Emax (Hz)", "IC50 (ng/mL)"),
+  value = round(c(E0, Emax, E0 - Emax, IC50), 2)
+)
+```
+
+# PKNCA validation: clearance recovered from the simulated profile
+
+For a linear disposition model, non-compartmental analysis of a single dose
+recovers the clearance as `Dose / AUC(0-inf)`. A short (2 min) infusion is
+simulated densely and `AUC(0-inf)` extrapolated with `PKNCA`; the recovered
+clearance must match the model's `CL` of 2.485 L/min (2485 mL/min).
+
+```{r pknca}
+nca_rate <- 1000 # ug/min
+nca_dur <- 2 # min
+nca_dose <- nca_rate * nca_dur # 2000 ug
+
+obs_nca <- data.frame(
+  time = c(seq(0, 20, by = 0.1), seq(21, 240, by = 1)),
+  amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central", dvid = 1L
+)
+dose_nca <- data.frame(
+  time = 0, amt = nca_dose, rate = nca_rate, evid = 1L,
+  cmt = "central", dvid = NA_integer_
+)
+ev_nca <- dplyr::bind_rows(dose_nca, obs_nca)
+conc <- rxSolve(mod, ev_nca, returnType = "data.frame")
+conc$id <- 1L
+
+# Keep only non-missing concentrations (a time-zero record is present).
+conc <- conc |>
+  dplyr::filter(!is.na(Cc))
+
+o_conc <- PKNCAconc(conc, Cc ~ time | id)
+o_dose <- PKNCAdose(
+  data.frame(id = 1L, time = 0, dose = nca_dose),
+  dose ~ time | id
+)
+o_data <- PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE)
+)
+res <- suppressWarnings(as.data.frame(pk.nca(o_data)))
+
+aucinf <- res$PPORRES[res$PPTESTCD == "aucinf.obs"] # ug*min/L (ng/mL * min)
+cl_nca <- nca_dose / aucinf # ug / (ug*min/L) = L/min
+cl_model <- exp(pars$lcl)
+
+tibble::tibble(
+  Quantity = c("AUC(0-inf) (ng/mL*min)", "CL from NCA (L/min)", "CL in model (L/min)"),
+  Value = round(c(aucinf, cl_nca, cl_model), 3)
+) |>
+  dplyr::rename("NCA check" = Quantity, "Value" = Value) |>
+  knitr::kable()
+
+stopifnot(
+  # NCA-recovered clearance matches the structural CL within numerical error.
+  abs(cl_nca - cl_model) / cl_model < 0.02
+)
+```
+
+# Assumptions and deviations
+
+* **Two-study parameterisation.** The disposition (V1, CL, Q2, V2, Q3, V3) and
+  the concentration-effect parameters (IC50, keo, gamma) are from USA-104
+  Part II (healthy adult men, remifentanil 2-3 ug/kg/min). The baseline (E0)
+  and maximal (Emax) spectral-edge values were estimated in USA-104 but not
+  tabulated in the review, so they are taken from the USA-216 middle-aged-male
+  geometric means (reviewer Tables 63 and 64). Both studies are in the same
+  FDA review, used the same EEG spectral-edge endpoint and the same
+  investigator (D.R. Stanski).
+* **Reference weight.** The review reports disposition per kilogram
+  (mL/kg, mL/min/kg); it notes PK correlates better with ideal than total body
+  weight. The parameters are scaled here to a 70 kg reference adult. Users who
+  wish to reproduce the per-kilogram values can divide the volumes and
+  clearances by 70.
+* **Peripheral parameters derived from micro-constants.** The review tabulates
+  the central volume, clearance and the micro rate constants k10, k12, k21,
+  k13 and k31; the peripheral clearances and volumes used here are derived
+  from them (Q2 = k12 V1, V2 = Q2 / k21, Q3 = k13 V1, V3 = Q3 / k31). Because
+  geometric means of per-subject micro-constants do not exactly reconstruct the
+  geometric-mean steady-state volume, the implied Vss (about 292 mL/kg) is a
+  few percent above the tabulated geometric-mean Vss (272 mL/kg); this is an
+  artefact of averaging and not a transcription difference.
+* **No random effects or residual error.** The review reports individual
+  two-stage compartmental / PC-Nonlin fits with between-subject CV%, not a
+  fitted population variance model, so no IIV and no SIGMA are encoded; both
+  residual-error terms are fixed at zero. The assay precision (blood
+  remifentanil CV 4.4-8.7% over the calibration range, USA-216 summary) is the
+  nearest available precision estimate but is not a model residual.
+* **keo convention.** `keo` is derived from the reported effect-site
+  equilibration half-time (T-half-keo 0.8 min for USA-104 Part II) as
+  `log(2) / 0.8` = 0.866/min. The review's overall statement of a roughly 90 s
+  blood-brain equilibration half-time reflects the combined/older cohorts;
+  Part II (young men) equilibrated faster.
+* **Age effect not encoded.** The review documents an age-related decline in
+  CL, volumes, IC50 and keo (and recommends halving the initial dose above
+  65 years), but reports it as regression-predicted values at 30, 50 and
+  75 years rather than as a covariate equation, so it is described here but not
+  parameterised.

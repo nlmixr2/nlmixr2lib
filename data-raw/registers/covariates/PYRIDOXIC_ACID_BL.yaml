@@ -1,0 +1,36 @@
+names:
+- PYRIDOXIC_ACID_BL
+type: continuous
+scope: general
+units: ng/mL
+description: Per-subject plasma concentration of 4-pyridoxic acid (PDA), the major
+  catabolite of vitamin B6, measured before the first dose and carried as a time-fixed
+  column. PDA is eliminated almost entirely by active proximal-tubular secretion through
+  the organic anion transporters OAT1 (SLC22A6) and OAT3 (SLC22A8), so its plasma
+  level rises as OAT function falls; it is used as an endogenous probe of tubular
+  secretion capacity, complementary to creatinine-based estimates of glomerular filtration.
+  Enters popPK models as a covariate on the clearance of OAT-substrate drugs.
+source_aliases:
+- alias: PDA
+  note: '`PDA` -- the abbreviation used throughout Lei 2026 (Eq. 3, Table 1 row ''Pyridoxic
+    acid, ng mL-1''); same quantity and units, no transformation. Not adopted as the
+    canonical because the paper coins it, and PDA conventionally abbreviates patent
+    ductus arteriosus.'
+  from: bullet
+example_models: Lei_2026_meropenem.R
+notes: 'Reference: continuous. In the founding model it enters as a piecewise-linear
+  (hinge) term with an estimated knot, not as a centred ratio, so no reference value
+  applies. Papers reporting molar units must be converted (1 ng/mL = 5.46 nmol/L;
+  molar mass 183.16 g/mol) and the conversion recorded in `covariateData[[PYRIDOXIC_ACID_BL]]$notes`.
+  Member of the `<ANALYTE>_BL` baseline-concentration family (`D25OH_BL`, `FERRITIN_BL`,
+  `HGB_BL`, `INS_BL`). Lei 2026 measured PDA only in the pre-dose sample, which is
+  why the canonical carries the baseline suffix; a future model fitting PDA as a time-varying
+  covariate should ratify the bare analyte name rather than reuse this one. Distinct
+  from `CRCL` (glomerular filtration estimated from creatinine) and from `TER_MAG3`
+  (tubular extraction of an exogenous tracer): PDA is an endogenous substance and
+  needs no tracer administration. Not to be confused with the modelled endogenous
+  PDA state of `Ahmad_2021_pyridoxicAcid.R`, where PDA is the simulated analyte rather
+  than a data column.'
+gloss: canonical for baseline plasma 4-pyridoxic acid concentration, an endogenous
+  OAT1/OAT3 biomarker
+section: Renal / hepatic function

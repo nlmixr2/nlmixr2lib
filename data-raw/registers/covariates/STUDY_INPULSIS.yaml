@@ -1,0 +1,30 @@
+names:
+- STUDY_INPULSIS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in either of the replicate nintedanib phase III
+  trials in idiopathic pulmonary fibrosis INPULSIS-1 (BI 1199.32) or INPULSIS-2 (BI
+  1199.34), 150 mg twice daily versus placebo over 52 weeks; 0 = any other study.
+  Subject-level (time-fixed).
+reference_category: 0 (in the founding model, TOMORROW is the reference study).
+source_aliases:
+- alias: STUDYIDN
+  note: derived from the study identifier (`STUDYIDN` 11990032 / 11990034; `STUDYN32`
+    / `STUDYN34`).
+  from: header
+- alias: STUDYN32
+  note: derived from the study identifier (`STUDYIDN` 11990032 / 11990034; `STUDYN32`
+    / `STUDYN34`).
+  from: header
+- alias: STUDYN34
+  note: derived from the study identifier (`STUDYIDN` 11990032 / 11990034; `STUDYN32`
+    / `STUDYN34`).
+  from: header
+example_models: Hartmann_2026_nintedanib_adult.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family; one indicator
+  covers both replicate trials because the model gives them a single shared effect,
+  as `STUDY_25220_28117` does.
+gloss: canonical for the INPULSIS-1 / INPULSIS-2 nintedanib IPF phase III studies
+  indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

@@ -1,0 +1,34 @@
+names:
+- NTARGET
+type: continuous
+scope: general
+scope_qualifier: oncology
+units: (count)
+description: Count of target lesions identified at baseline per RECIST 1.1 (RECIST
+  1.1 permits at most five target lesions, at most two per organ). Time-fixed per
+  subject. Captures lesion multiplicity / disease spread, which is distinct from the
+  tumour-burden magnitude carried by `TUM_SLD` (the sum of those lesions' longest
+  diameters, in mm). Carry the raw count here; apply any dichotomisation the source
+  model uses inside `model()`, or use the pre-dichotomised `NTARGET_GE3` when the
+  source itself only reports a binary split.
+source_aliases:
+- alias: NTARGET
+  note: '`NTARGET` -- NONMEM input column name in both Chatterjee 2017 and Struemper
+    2025.'
+  from: bullet
+example_models: Chatterjee_2017_pembrolizumab_mixture.R
+notes: 'Reference: enters as a normalised power term `(NTARGET / ref)^exponent`, or
+  linearly. Reference value observed: 3 (Chatterjee 2017, the denominator in the source
+  control stream; 3 is also the reference centring in Struemper 2025). Register entry
+  added because a power (or any other continuous) functional form on the lesion count
+  cannot be recovered from the binary `NTARGET_GE3`; the two columns are complementary,
+  not competing, and `NTARGET_GE3` remains the right column for a source whose own
+  model dichotomises. A source that maps a missing count to a covariate multiplier
+  of 1 -- as Chatterjee 2017 does via `IF(NTARGET.EQ.-99) BAS1NTARGET = 1` -- is reproduced
+  without any missingness column by carrying the reference count itself (`NTARGET
+  = 3`), which makes the normalised power term exactly 1; document that substitution
+  in `covariateData[[NTARGET]]$notes`. Never carry the source sentinel (`-99`) into
+  the column: a power term would return `NaN` or a wildly wrong multiplier and the
+  failure is silent.'
+gloss: canonical for baseline number of target lesions
+section: Oncology

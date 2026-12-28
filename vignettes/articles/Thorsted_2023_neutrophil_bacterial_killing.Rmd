@@ -424,10 +424,10 @@ this rate implies at the "critical neutrophil concentration" range of 0.3 and
 
 ```{r closed-form}
 p_v <- with(as.list(ui_vitro$theta), list(
-  kgrowth = exp(lkgrowth), kdeath = exp(lkdeath), knmax = exp(lkn_max),
+  kgrowth = exp(lkgrow), kdeath = exp(lkdeath), knmax = exp(lkn_max),
   n50 = exp(ln50_phag), pn50 = exp(lpn50), klag = exp(lklag)))
 p_m <- with(as.list(ui_mouse$theta), list(
-  kgrowth = exp(lkgrowth), kdeath = exp(lkdeath), knmax = exp(lkn_max),
+  kgrowth = exp(lkgrow), kdeath = exp(lkdeath), knmax = exp(lkn_max),
   n50 = exp(ln50_phag), kmkill = exp(lkm_kill), kmloss = exp(lkm_loss)))
 net_vitro <- function(n) p_v$kgrowth - p_v$kdeath - p_v$knmax * n / (p_v$n50 + n)
 net_mouse <- function(n) p_m$kgrowth - p_m$kdeath - p_m$knmax * n / (p_m$n50 + n) - p_m$kmkill

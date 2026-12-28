@@ -1,0 +1,11 @@
+names:
+- kpro
+type: paper-named-param
+role: Zero-order production rate constant for a paper-mechanistic synthesis term.
+source_aliases:
+- alias: kprod
+  note: '`kprod` -- Clark 2026 Supplementary Table S5, IL-2 production rate per capsule.'
+  from: bullet
+example_models: Clark_2026_avb001.R
+gloss: canonical production rate constant
+section: Paper-named mechanistic parameters
