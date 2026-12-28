@@ -15,6 +15,8 @@ example_models:
 - Comisar_2025a_rimegepant.R
 - Comisar_2025b_rimegepant.R
 - Yun_2025_voriconazole.R
+- FDA_2014_esomeprazole_oral.R
+- FDA_2014_esomeprazole_iv_hepatic.R
 notes: Use this column when a model dichotomizes severe hepatic impairment as a separate
   indicator from milder categories. The classification scheme (NCI ODWG vs Child-Pugh
   vs other) is paper-specific and must be documented per-model. For composite "moderate-or-severe"

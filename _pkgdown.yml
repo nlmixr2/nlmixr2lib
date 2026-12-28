@@ -5658,6 +5658,12 @@ navbar:
         href: articles/Gidal_2018_eslicarbazepine_exposure_response.html
       - text: "Eslicarbazepine weekly seizures (Gidal 2018)"
         href: articles/Gidal_2018_eslicarbazepine_exposure_response.html
+      - text: "Esomeprazole iv (FDA 2014)"
+        href: articles/FDA_2014_esomeprazole.html
+      - text: "Esomeprazole iv hepatic (FDA 2014)"
+        href: articles/FDA_2014_esomeprazole.html
+      - text: "Esomeprazole oral (FDA 2014)"
+        href: articles/FDA_2014_esomeprazole.html
       - text: "Esomeprazole reviewer (FDA 2009)"
         href: articles/FDA_2009_esomeprazole.html
       - text: "Estradiol (FDA 2002)"
@@ -18117,6 +18123,7 @@ articles:
   - articles/FDA_2013_rabeprazole
   - articles/FDA_2013_ustekinumab
   - articles/FDA_2013_vigabatrin
+  - articles/FDA_2014_esomeprazole
   - articles/FDA_2014_palonosetron
   - articles/FDA_2015_degludec
   - articles/FDA_2015_eltrombopag

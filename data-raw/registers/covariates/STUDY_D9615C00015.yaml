@@ -1,0 +1,17 @@
+names:
+- STUDY_D9615C00015
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from Study D9615C00015, the randomised five-period crossover
+  of intravenous esomeprazole regimens (40-120 mg loading infusion followed by 4-8
+  mg/h for 23.5 h) in 26 healthy H. pylori-negative Caucasian volunteers; 0 = Study
+  D961DC00004, the two-way esomeprazole / omeprazole crossover (80 mg + 8 mg/h) in
+  healthy volunteers pooled into the same IV fit. Subject-level (time-fixed).
+reference_category: 0 (Study D961DC00004).
+example_models: FDA_2014_esomeprazole_iv.R
+notes: Auto-approved member of the `STUDY_<id>` family. The stratum level used in
+  parameter names is the paper-local `study015` / `study004`.
+gloss: canonical for the AstraZeneca esomeprazole IV dose-ranging crossover study
+  D9615C00015 indicator
+section: In-vitro signaling-network perturbation inputs

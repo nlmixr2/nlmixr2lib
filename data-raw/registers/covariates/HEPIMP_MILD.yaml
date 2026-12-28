@@ -20,6 +20,8 @@ example_models:
 - Desai_2016_isavuconazole.R
 - Nguyen_2019_cabozantinib_liver_dysfunction.R
 - Nguyen_2019_cabozantinib.R
+- FDA_2014_esomeprazole_oral.R
+- FDA_2014_esomeprazole_iv_hepatic.R
 notes: Use this column when a model dichotomizes hepatic-impairment status as "mild
   vs. others" (i.e., normal + the rare moderate/severe cases pooled into the reference).
   For models that test moderate or severe as separate categories, register additional
