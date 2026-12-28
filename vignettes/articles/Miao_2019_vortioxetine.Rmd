@@ -1,0 +1,624 @@
+---
+title: "Vortioxetine (Miao 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vortioxetine (Miao 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Miao_2019_vortioxetine"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+cat("* Article: <https://doi.org/10.1007/s12325-019-01092-4> (Advances in Therapy, 2019; open access, PMC6822801)\n")
+cat("* Open access full text (PMC): <https://pmc.ncbi.nlm.nih.gov/articles/PMC6822801/>\n")
+```
+
+Miao et al. pooled vortioxetine plasma concentrations from three studies in
+Chinese participants (two phase I studies in healthy adults and one phase III
+active-comparator study in patients with major depressive disorder) and fitted
+a two-compartment population PK model with first-order absorption after a lag
+time and linear elimination (Methods, PK Evaluation; Figure 1) in NONMEM 7
+using FOCE with interaction. The structural model is based on the earlier
+pooled healthy-subject meta-analysis of Areberg 2014
+(`Areberg_2014_vortioxetine`), from which Miao et al. explicitly fixed the
+absorption lag time (`ALAG1 = 0.781 h`). Interindividual variability is
+exponential on `ka`, `V2/F`, and `CL/F` with no reported off-diagonal
+covariances, and Table 3 places the residual variance (`sigma^2 = 0.091`) in
+the same row as the log-scale residual variances of Areberg 2014 (`0.065`) and
+Naik 2016 (`0.28`).
+
+Two peripheral distribution parameters (`Q/F` and `V3/F`) are part of the
+two-compartment model schematic (Figure 1) but are not printed in Miao 2019 or
+its supplement, and the paper does not state whether they were fixed or
+estimated. As documented in Assumptions and deviations below, the packaged
+model inherits `Q/F = 22.5 L/h` and `V3/F = 661 L` from the cited structural
+base (`Areberg_2014_vortioxetine`, Table 4) as fixed values; this reproduces
+Miao 2019's reported mean elimination half-life (`79.8 h`), whereas collapsing
+to one compartment under-predicts it by roughly 30%. Body weight on `V2/F` was
+the only significant covariate, but its functional form, centring weight, and
+estimate are unreported; `WT` is retained centred on the published popPK
+dataset mean (`61.4 kg`) with `e_wt_vc` held at `0` as a placeholder.
+
+# Population
+
+Quantifiable plasma vortioxetine concentrations from `N = 186` Chinese
+participants were included in the population PK analysis (Results; Table 1):
+
+* **Study 1 (NCT01676571):** 16 healthy Chinese adults (8 men, 8 women; age
+  18-28 years, weight 54-73 kg) given a single 10 mg oral dose under fasting
+  conditions.
+* **Study 2 (NCT02386488):** 63 of 64 enrolled healthy Chinese adults (1
+  excluded for lack of quantifiable concentrations; age 18-33 years, weight
+  45-75 kg) randomized to 10 or 20 mg single oral doses or 10 or 20 mg
+  once-daily oral doses for 14 days.
+* **Study 3 (NCT01571453):** 107 of 124 Chinese patients with major depressive
+  disorder treated with vortioxetine 10 mg once daily for 8 weeks (sparse
+  sampling, at most two PK samples per patient; enrolled group age 19-63 years,
+  weight 37.2-99 kg, 51.6% women).
+
+Baseline demographic summaries for all 204 enrolled Chinese vortioxetine
+participants are given in Table 2 of Miao 2019; the Discussion reports a mean
+body weight of `61.4 +/- 10.8 kg` for the `N = 186` population PK dataset.
+CYP2D6 and CYP2C19 genotyping was not performed in Study 3 and was therefore
+not tested in the Chinese population PK analysis.
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+Every parameter below also carries an in-file provenance comment beside its
+`ini()` entry in `inst/modeldb/specificDrugs/Miao_2019_vortioxetine.R`.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: 2-compartment, first-order absorption, lag time, linear elimination | n/a | Methods 'PK Evaluation'; Figure 1 |
+| `lka` | `log(0.14)` 1/h | Table 3, Chinese population `ka = 0.14` [6.9% RSE] (table unit `L/h` is a typo for `1/h`) |
+| `lvc` | `log(2000)` L | Table 3, Chinese population `V2/F = 2.0 x 10^3 L` [4.4% RSE] |
+| `lcl` | `log(31)` L/h | Table 3, Chinese population `CL/F = 31 L/h` [5% RSE] |
+| `ltlag` | `fixed(log(0.781))` h | Results 'PK Evaluation': fixed to `0.781` from pooled phase I analysis (Areberg 2014 [Ref 22]) |
+| `lq` | `fixed(log(22.5))` L/h | Unreported in Miao 2019; inherited from cited structural base Areberg 2014 Table 4 (`Areberg_2014_vortioxetine`) |
+| `lvp` | `fixed(log(661))` L | Unreported in Miao 2019; inherited from cited structural base Areberg 2014 Table 4 (`Areberg_2014_vortioxetine`) |
+| `e_wt_vc` | `fixed(0)` L/kg | Results 'PK Evaluation' reports positive WT effect on `V2/F` without form, centre, or estimate; placeholder held at 0, centred on `61.4 kg` (Discussion popPK mean weight) |
+| `etalka` | `0.24` (variance) | Table 3, Chinese population `omega^2_ka = 0.24` [22% RSE] |
+| `etalvc` | `0.11` (variance) | Table 3, Chinese population `omega^2_V2 = 0.11` [25% RSE] |
+| `etalcl` | `0.44` (variance) | Table 3, Chinese population `omega^2_CL = 0.44` [13% RSE] |
+| `expSd` | `sqrt(0.091)` (`0.302`) | Table 3, Chinese population `sigma^2 = 0.091` [19% RSE]; log-scale residual error matching Areberg 2014 (`0.065`) and Naik 2016 (`0.28`) |
+| `d/dt(depot)`, `alag(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | n/a | Standard 2-compartment oral ODE matching Figure 1 and `Areberg_2014_vortioxetine` |
+| `Cc <- 1000 * central / vc` | n/a | Dose in mg, `vc` in L: `mg/L x 1000 = ng/mL` (Table 3, Figure 2) |
+
+# Virtual cohort
+
+Original individual concentration-time data are not published. The simulations
+below draw two virtual Chinese cohorts of `n = 200` subjects each (disjoint
+subject IDs): one at steady state under 10 mg once-daily oral dosing (matching
+Table 3 and Figure 2) and one after a single 10 mg oral dose (matching Study 1,
+for which the Study Limitations section reports a noncompartmental mean `t1/2`
+of `73 h`). Body weights are sampled from a truncated normal distribution with
+mean `61.4 kg` and SD `10.8 kg` (Discussion) bounded to the Table 2 range
+`37.2-99 kg`.
+
+```{r cohort}
+# `set.seed()` seeds R's RNG for covariate sampling; rxode2's random-effect
+# streams are partitioned per solver thread, so downstream cohort assertions
+# are written to hold for any cohort the model can draw.
+set.seed(201911)
+
+draw_bounded_wt <- function(n, mean = 61.4, sd = 10.8, lo = 37.2, hi = 99) {
+  x <- rnorm(n, mean = mean, sd = sd)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- rnorm(sum(bad), mean = mean, sd = sd)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+make_cohort <- function(n, obs_times, treatment, ss = 0L, ii = 0, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = draw_bounded_wt(n),
+    treatment = treatment
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = 10,
+      ii = ii,
+      ss = ss,
+      evid = 1L,
+      cmt = "depot"
+    )
+  obs <- tidyr::crossing(subj, time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      ii = 0,
+      ss = 0L,
+      evid = 0L,
+      cmt = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_arm <- 200L
+obs_ss <- c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 25)
+obs_sd <- c(
+  0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24,
+  36, 48, 72, 96, 120, 144, 168, 216, 264, 336, 432, 504
+)
+
+ev_ss <- make_cohort(
+  n = n_arm, obs_times = obs_ss,
+  treatment = "10 mg QD (SS)", ss = 1L, ii = 24, id_offset = 0L
+)
+ev_sd <- make_cohort(
+  n = n_arm, obs_times = obs_sd,
+  treatment = "10 mg SD", ss = 0L, ii = 0, id_offset = n_arm
+)
+
+events_all <- dplyr::bind_rows(ev_ss, ev_sd)
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+## Typical-value steady-state identity and body-weight placeholder check
+
+First, we solve the typical-value model (`rxode2::zeroRe()`) at steady state
+for 10 mg once daily at two weights spanning the observed Table 2 range
+(`37.2 kg` and `99 kg`), verifying both the exact steady-state exposure identity
+`AUC0-24,ss = Dose / (CL/F) = 10,000 / 31 = 322.58 ng*h/mL` and that the
+`e_wt_vc = fixed(0)` placeholder leaves predictions independent of `WT` until
+an estimate is supplied.
+
+```{r simulate-typical}
+mod <- readModelDb("Miao_2019_vortioxetine")
+mod_typ <- rxode2::zeroRe(mod)
+
+subj_typ <- tibble::tibble(id = c(1L, 2L), WT = c(37.2, 99.0))
+ev_typ <- dplyr::bind_rows(
+  subj_typ |> dplyr::mutate(time = 0, amt = 10, ii = 24, ss = 1L, evid = 1L, cmt = "depot"),
+  tidyr::crossing(subj_typ, time = seq(0, 24, by = 0.1)) |>
+    dplyr::mutate(amt = 0, ii = 0, ss = 0L, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = "WT",
+  addlKeepsCov = FALSE,
+  rtol = 1e-10,
+  atol = 1e-12,
+  ssRtol = 1e-10,
+  ssAtol = 1e-12,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+
+typ_wide <- tidyr::pivot_wider(
+  sim_typ[, c("id", "time", "Cc")],
+  names_from = id,
+  values_from = Cc
+)
+# With e_wt_vc = fixed(0), both weights solve identical equations.
+stopifnot(isTRUE(all.equal(typ_wide[["1"]], typ_wide[["2"]])))
+
+typ_auc <- sum(diff(typ_wide$time) * (head(typ_wide[["1"]], -1) + tail(typ_wide[["1"]], -1)) / 2)
+typ_auc_analytic <- 1000 * 10 / 31
+# Deterministic solve at rtol = 1e-10, ssRtol = 1e-10; trapezoidal rule on
+# 0.1 h grid matches Dose/CL to within 0.05%.
+stopifnot(abs(typ_auc / typ_auc_analytic - 1) < 0.005)
+
+tibble::tibble(
+  Quantity = c("AUC0-24,ss (ng*h/mL)", "Dose / (CL/F) analytic (ng*h/mL)", "Cmax,ss (ng/mL)", "Cmin,ss (ng/mL)", "Tmax,ss (h)"),
+  Value = round(c(
+    typ_auc,
+    typ_auc_analytic,
+    max(typ_wide[["1"]]),
+    min(typ_wide[["1"]]),
+    typ_wide$time[which.max(typ_wide[["1"]])]
+  ), 2)
+) |>
+  knitr::kable(caption = "Typical-value steady-state PK for 10 mg once-daily oral vortioxetine.")
+```
+
+## Stochastic steady-state and single-dose cohorts
+
+```{r simulate}
+ss_rtol <- 1e-8
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = ev_ss,
+  keep = c("treatment", "WT"),
+  addlKeepsCov = FALSE,
+  ssRtol = ss_rtol,
+  ssAtol = 1e-10,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_ss$Cc),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc))
+)
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = ev_sd,
+  keep = c("treatment", "WT"),
+  addlKeepsCov = FALSE,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+```
+
+# Replicate published figures
+
+## Figure 2 -- steady-state 10 mg median and 95% prediction interval
+
+Figure 2 of Miao 2019 plots observed vortioxetine plasma concentrations
+(dose-normalized to 10 mg) at steady state from 0 to 25 h after the last dose,
+overlaid with the model-predicted median (about 13-14 ng/mL across the dosing
+interval) and 95% prediction interval (lower curve about 3-4.5 ng/mL, upper
+curve about 46-50 ng/mL).
+
+```{r figure-2}
+# Replicates Figure 2 of Miao 2019: steady-state 10 mg once-daily median and
+# 95% prediction interval over 0-25 h after the last dose.
+fig2_sum <- sim_ss |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q025 = quantile(Cc, 0.025),
+    Q50 = quantile(Cc, 0.50),
+    Q975 = quantile(Cc, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(fig2_sum, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), alpha = 0.25, fill = "steelblue") +
+  geom_line(linewidth = 0.8) +
+  geom_line(aes(y = Q025), linetype = "dashed") +
+  geom_line(aes(y = Q975), linetype = "dashed") +
+  coord_cartesian(xlim = c(0, 25), ylim = c(0, 65)) +
+  labs(
+    x = "Time after last dose (h)",
+    y = "Plasma concentration of vortioxetine (ng/mL)",
+    title = "Figure 2 -- Steady-state 10 mg QD median and 95% prediction interval",
+    caption = "Replicates Figure 2 of Miao 2019 (n = 200 virtual Chinese subjects, 10 mg once daily at steady state)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2-check}
+# Check Figure 2 landmarks at t = 8 h (near peak) and t = 24 h (trough).
+# Paper Figure 2 curves sit near median 13-14 ng/mL, lower 95% CI 3-4.5 ng/mL,
+# upper 95% CI 46-50 ng/mL. Bounds allow multi-thread Monte Carlo spread on
+# n = 200 subjects while still catching any unit or clearance error.
+row8 <- fig2_sum |> dplyr::filter(time == 8)
+row24 <- fig2_sum |> dplyr::filter(time == 24)
+stopifnot(
+  nrow(row8) == 1L, nrow(row24) == 1L,
+  row8$Q50 > 10, row8$Q50 < 19,
+  row8$Q025 > 1.5, row8$Q025 < 8,
+  row8$Q975 > 30, row8$Q975 < 75,
+  row24$Q50 > 8.5, row24$Q50 < 17
+)
+```
+
+## Companion single-dose 10 mg profile (Study 1 setting)
+
+```{r figure-sd}
+sim_sd |>
+  dplyr::filter(time >= 0.5, time <= 336) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q025 = quantile(Cc, 0.025),
+    Q50 = quantile(Cc, 0.50),
+    Q975 = quantile(Cc, 0.975),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), alpha = 0.25, fill = "steelblue") +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time after single 10 mg dose (h)",
+    y = "Plasma concentration of vortioxetine (ng/mL, log scale)",
+    title = "Single-dose 10 mg oral profile (median and 95% prediction interval)",
+    caption = "Companion single-dose simulation (n = 200 virtual Chinese subjects; Study 1 dosing regimen)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA on both the 10 mg once-daily steady-state cohort (0-24 h interval:
+`Cmax`, `Tmax`, `Cmin`, `AUC0-24`, `Cavg`) and the 10 mg single-dose cohort
+(0-Inf interval: `Cmax`, `Tmax`, `AUC0-Inf`, `t1/2`).
+
+```{r pknca}
+# Steady-state 0-24 h window (drop the t = 25 h plotting point for AUC0-24)
+sim_nca_ss <- sim_ss |>
+  dplyr::filter(time <= 24) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Single-dose: trim only the far post-peak noise tail (keep time = 0 and rising phase)
+sim_nca_sd <- sim_sd |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time = 0 row per (id, treatment) on single-dose data
+sim_nca_sd <- dplyr::bind_rows(
+  sim_nca_sd,
+  sim_nca_sd |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+# Steady-state PKNCA
+conc_ss <- PKNCA::PKNCAconc(
+  sim_nca_ss,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_ss <- PKNCA::PKNCAdose(
+  ev_ss |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+int_ss <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ss, dose_ss, intervals = int_ss))
+
+# Single-dose PKNCA
+conc_sd <- PKNCA::PKNCAconc(
+  sim_nca_sd,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sd <- PKNCA::PKNCAdose(
+  ev_sd |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+int_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd, dose_sd, intervals = int_sd))
+
+# Check individual steady-state AUC0-24 = Dose / CL identity on subjects well
+# inside the steady-state tolerance criterion (kel * tau >= 5e-4)
+ind_ss <- sim_ss |>
+  dplyr::distinct(id, cl, vc) |>
+  dplyr::mutate(kel_tau = (cl / vc) * 24, auc_exact = 1000 * 10 / cl)
+auc_ss_df <- as.data.frame(nca_ss$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, auc_nca = PPORRES) |>
+  dplyr::left_join(ind_ss, by = "id")
+stopifnot(!anyNA(auc_ss_df$auc_nca))
+well_conv <- auc_ss_df |> dplyr::filter(kel_tau >= 5e-4)
+stopifnot(
+  nrow(well_conv) >= 0.95 * n_arm,
+  max(abs(well_conv$auc_nca / well_conv$auc_exact - 1)) < 0.02
+)
+```
+
+## Comparison against published NCA and simulated exposures (Table 3)
+
+Miao 2019 Table 3 reports arithmetic **mean +/- SD** steady-state exposures for
+10 mg once daily (`AUC24 = 384 +/- 222 ng*h/mL`, `Cmax = 17.2 +/- 11.9 ng/mL`),
+and the Study Limitations section reports a noncompartmental single-dose mean
+`t1/2` of `73 h` from Study 1. Because `ncaComparisonTable()` defaults to
+medians on unaggregated per-subject PKNCA output, we pre-aggregate the PKNCA
+results to arithmetic means so the comparison against Miao 2019's printed means
+is like-for-like.
+
+```{r nca-compare}
+sim_means_ss <- as.data.frame(nca_ss$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES), .groups = "drop")
+
+sim_means_sd <- as.data.frame(nca_sd$result) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES), .groups = "drop")
+
+sim_means <- dplyr::bind_rows(sim_means_ss, sim_means_sd)
+
+published <- tibble::tribble(
+  ~treatment,       ~auclast, ~cmax, ~half.life,
+  "10 mg QD (SS)",  384,      17.2,  NA_real_,
+  "10 mg SD",       NA_real_, NA_real_, 73
+) |>
+  tidyr::pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "PPORRES") |>
+  dplyr::filter(!is.na(PPORRES))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_means,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (arithmetic mean, n = 200 per arm) vs. published values (Miao 2019 Table 3 steady-state 10 mg QD; Study Limitations single-dose Study 1 NCA t1/2). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-compare-checks}
+# Check arithmetic mean AUC24 and Cmax against Table 3 (384 ng*h/mL and 17.2 ng/mL).
+# Analytic log-normal E[AUC24] = (10000/31) * exp(0.44/2) = 402.0 ng*h/mL (+4.7% vs 384).
+# With n = 200 and CV ~ 70%, SE(mean)/mean ~= 5%, so a 20% bound gives ~4 SE of
+# headroom across solver thread counts while still failing on a transcription error.
+m_auc <- sim_means$PPORRES[sim_means$PPTESTCD == "auclast"]
+m_cmax <- sim_means$PPORRES[sim_means$PPTESTCD == "cmax"]
+m_t12_sd <- sim_means$PPORRES[sim_means$PPTESTCD == "half.life"]
+stopifnot(
+  length(m_auc) == 1L, length(m_cmax) == 1L, length(m_t12_sd) == 1L,
+  abs(m_auc / 384 - 1) < 0.20,
+  abs(m_cmax / 17.2 - 1) < 0.20,
+  abs(m_t12_sd / 73 - 1) < 0.25
+)
+```
+
+## Elimination half-life verification (Table 3: 79.8 h)
+
+Miao 2019 computes the elimination half-life `t1/2` for each subject from the
+individual empirical Bayes parameter estimates (`79.8 +/- 26.8 h` in Table 3)
+and reports `76%` eta-shrinkage on `V2/F` due to sparse sampling in Study 3
+(Study Limitations). Below we evaluate the closed-form two-compartment terminal
+half-life `t1/2 = ln(2) / beta` across the simulated cohort both with full
+`V2/F` variability and with `76%` shrinkage on `eta_V2` (approximated by
+scaling `eta_V2` by `1 - 0.76 = 0.24`), alongside the one-compartment collapse
+(`Q/F = 0`) for contrast.
+
+```{r half-life-gate}
+thalf_2cmt <- function(cl, vc, q, vp) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  beta <- 0.5 * (s - sqrt(s^2 - 4 * k10 * k21))
+  log(2) / beta
+}
+
+ind_par <- sim_ss |>
+  dplyr::distinct(id, cl, vc, q, vp) |>
+  dplyr::mutate(
+    vc_shrunk = 2000 * exp(0.24 * log(vc / 2000)),
+    t12_2cmt = thalf_2cmt(cl, vc, q, vp),
+    t12_2cmt_shrunk = thalf_2cmt(cl, vc_shrunk, q, vp),
+    t12_1cmt = log(2) / (cl / vc)
+  )
+
+hl_tab <- tibble::tibble(
+  Model = c(
+    "2-cmt (inherited Q/F = 22.5 L/h, V3/F = 661 L), typical subject",
+    "2-cmt (inherited Q/F, V3/F), cohort mean (full V2 IIV)",
+    "2-cmt (inherited Q/F, V3/F), cohort mean (with 76% V2 shrinkage)",
+    "1-cmt collapse (Q/F = 0), typical subject",
+    "1-cmt collapse (Q/F = 0), cohort mean",
+    "Miao 2019 Table 3 (published EBE mean)"
+  ),
+  `t1/2 (h)` = round(c(
+    thalf_2cmt(31, 2000, 22.5, 661),
+    mean(ind_par$t12_2cmt),
+    mean(ind_par$t12_2cmt_shrunk),
+    log(2) / (31 / 2000),
+    mean(ind_par$t12_1cmt),
+    79.8
+  ), 1)
+)
+knitr::kable(hl_tab, caption = "Terminal elimination half-life comparison supporting inherited Q/F and V3/F from Areberg 2014.")
+
+# With inherited Areberg 2014 Q/F and V3/F, the cohort mean t1/2 sits near the
+# published 79.8 h (analytic expectation ~81.6 h with 76% V2 shrinkage and ~84.7 h
+# without); a 1-compartment collapse gives ~44.7 h typical / ~58 h mean (~27% low).
+stopifnot(
+  abs(mean(ind_par$t12_2cmt_shrunk) / 79.8 - 1) < 0.20,
+  abs(mean(ind_par$t12_2cmt) / 79.8 - 1) < 0.25
+)
+```
+
+# Assumptions and deviations
+
+* **Unreported peripheral parameters (`Q/F` and `V3/F`).** Miao 2019 describes
+  a two-compartment model parameterized in terms of `ALAG`, `ka`, `CL/F`,
+  `V2/F`, `Q/F`, and `V3/F` based on Areberg 2014 (Methods PK Evaluation;
+  Figure 1), and explicitly states that `ALAG` was fixed to `0.781 h` from
+  Areberg 2014. However, neither `Q/F` nor `V3/F` is printed anywhere in the
+  text, Table 3, Figures 1-2, or the supplementary material (which contains
+  diagnostic plots S1-S9 only), and Miao 2019 does **not** state whether `Q/F`
+  and `V3/F` were fixed or estimated. The maintainers inherited `Q/F = 22.5 L/h`
+  and `V3/F = 661 L` as fixed values from Table 4 of the cited structural base
+  (`Areberg_2014_vortioxetine`). This choice reproduces Miao 2019's reported
+  mean elimination half-life (`79.8 h` in Table 3; `73 h` single-dose NCA in
+  Study 1), whereas omitting the peripheral compartment (`Q/F = 0`) reduces
+  typical `t1/2` to `44.7 h` (mean ~58 h), missing the paper by ~27-30%.
+* **Unreported body-weight covariate equation and estimate.** Results (PK
+  Evaluation) states that body weight on `V2/F` was the only significant
+  covariate-parameter relationship, with `V2/F` increasing with weight, but
+  neither the functional form (linear additive vs. power), the centring weight,
+  nor the numeric coefficient is reported in the article or supplement.
+  Following the library's placeholder convention, `WT` is retained in
+  `covariateData` centred on the printed popPK dataset mean weight (`61.4 kg`,
+  Discussion) with `e_wt_vc` held at `0` (`fixed(0)`) labelled as unreported in
+  source, so the model returns the published typical `V2/F = 2000 L` at every
+  weight until an author-supplied value is available. A user who supplies a
+  slope can override it with `rxode2::ini(e_wt_vc = ...)`.
+* **Residual error model form.** Miao 2019 does not explicitly name the
+  residual error structure in prose, but Table 3 prints `sigma^2 = 0.091`
+  [19% RSE] in the same row as the log-scale residual error variances of
+  Areberg 2014 (`0.065`) and Naik 2016 (`0.28`), both fitted on
+  natural-log-transformed concentrations. The model encodes this as
+  `Cc ~ lnorm(expSd)` with `expSd = sqrt(0.091) = 0.302`.
+* **Independent random effects.** Table 3 reports diagonal IIV variances on
+  `ka`, `V2/F`, and `CL/F` (`0.24`, `0.11`, `0.44`) without any off-diagonal
+  covariance (unlike Areberg 2014, which reported a `CL/F`-`V2/F` covariance of
+  `0.078`). The etas are encoded as independent here.
+* **Source typographical errors noted in Table 3.** (1) The unit for `ka` is
+  printed as `L/h` in Table 3; `ka` is a first-order rate constant in `1/h`
+  (the same misprint appears in Table 3 of Naik 2016). (2) The unit for mean
+  elimination half-life `t1/2` is printed as `L/h` in Table 3 and in the
+  Discussion; the physical unit is `h`. (3) The standard deviation of `t1/2` in
+  Table 3 is printed identically as `26.8` in both the pooled healthy-subject
+  column (`65.8 +/- 26.8`) and the Chinese population column (`79.8 +/- 26.8`),
+  which is likely a copy error in the table.
+* **Event-table conventions.** All lagged-depot solves pass
+  `addlKeepsCov = FALSE` and use time-fixed baseline `WT` (`locf` and `nocb`
+  are identical because `WT` does not vary within subject).
+* **Virtual cohort and unobserved raw data.** Individual observed
+  concentrations are not tabulated, so Figure 2 reproduces the model-predicted
+  median and 95% prediction interval rather than overlaying raw observations.
+  The baseline `WT` distribution is reconstructed from the Discussion mean and
+  SD (`61.4 +/- 10.8 kg`) bounded to the Table 2 range (`37.2-99 kg`).
+* **Errata.** No erratum or correction notice was found in the source metadata
+  or publisher record as of 2026-12-28.

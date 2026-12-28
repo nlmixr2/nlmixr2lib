@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Miao 2019 vortioxetine ([doi:10.1007/s12325-019-01092-4](https://doi.org/10.1007/s12325-019-01092-4)) -- healthy Chinese adults and Chinese patients with major depressive disorder (inherits unreported Q/F and V3/F from Areberg 2014 and carries body weight on V2/F as a placeholder held at 0).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
