@@ -2286,6 +2286,8 @@ navbar:
         href: articles/Rhee_2017_busulfan.html
       - text: "Busulfan (Salinger 2010)"
         href: articles/Salinger_2010_busulfan.html
+      - text: "Busulfan (Salvaris 2022)"
+        href: articles/Salvaris_2022_busulfan.html
       - text: "Busulfan (Schreib 2024)"
         href: articles/Schreib_2024_busulfan.html
       - text: "Busulfan (Shukla 2020)"
@@ -20570,6 +20572,7 @@ articles:
   - articles/Salinger_2010_busulfan
   - articles/Salinger_2013_magnesiumSulfate
   - articles/Salinger_2019_pretomanid
+  - articles/Salvaris_2022_busulfan
   - articles/Sam_2017_metformin
   - articles/Samant_2017_desipramine_pbpk
   - articles/Samant_2018_ribociclib
