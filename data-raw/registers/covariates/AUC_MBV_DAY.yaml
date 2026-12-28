@@ -1,0 +1,44 @@
+names:
+- AUC_MBV_DAY
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Area under the maribavir plasma concentration-time curve over the 24
+  h of the calendar day on which a treatment-emergent adverse event occurred, used
+  as the drug-exposure covariate in exposure-safety logistic regressions. For subjects
+  who never experienced the event, the source analysis uses the exposure over the
+  corresponding on-treatment day; where a subject had more than one event of the same
+  type, the exposure on the day of the **most severe** event was retained (Sun 2025
+  Methods 2.4). Derived per subject from the empirical-Bayes individual parameters
+  of a maribavir population PK model, so this column is supplied as data. Units: equivalent
+  to mg*h/L`. Sun 2025 estimates every coefficient **per increment of 10 `ug*h/mL`**,
+  so a model using this column divides by 10 at the call site.'
+example_models:
+- Sun_2025_maribavir_dysgeusia.R
+- Sun_2025_maribavir_nausea.R
+- Sun_2025_maribavir_vomiting.R
+- Sun_2025_maribavir_diarrhea.R
+- Sun_2025_maribavir_neutropenia.R
+- Sun_2025_maribavir_immunosuppressant_increase.R
+- Sun_2025_maribavir_infection.R
+- Sun_2025_maribavir_gvhd.R
+- Sun_2025_maribavir_renal_disorder.R
+- Sun_2025_maribavir_anemia.R
+- Sun_2025_maribavir_pyrexia.R
+- Sun_2025_maribavir_headache.R
+- Sun_2025_maribavir_thrombocytopenia.R
+- Sun_2025_maribavir_sae.R
+notes: 'Reference: enters as an uncentred linear regressor on the logit, `slope *
+  (AUC_MBV_DAY / 10)`. Calibration: the Figure S3 quartile boundaries across the fourteen
+  panels run from roughly `[0, 116)`, `[116, 201)`, `[201, 313)` to `[313, 951]` `ug*h/mL`,
+  so the observed range spans about an order of magnitude. **Distinct from `AUC_MBV_SS`**
+  -- see that entry. Note the apparent tension with the paper''s own abstract, which
+  reports that steady-state exposures were "not significantly associated with any
+  adverse events other than nausea and vomiting": that statement is about `AUC_MBV_SS`
+  (main-paper Figure 4), whereas all fourteen `AUC_MBV_DAY` relationships in Figure
+  S3 are significant. The two metrics answer different questions -- a day-of-event
+  AUC is partly a consequence of when in the treatment course the event happened,
+  so it is the weaker causal claim of the two. Follows the `AUC_<DRUG>` sibling family
+  with a metric qualifier.'
+gloss: canonical for maribavir AUC on the calendar day of an adverse event
+section: Drug exposure metrics

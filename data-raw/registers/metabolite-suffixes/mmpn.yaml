@@ -1,0 +1,18 @@
+names:
+- mmpn
+role: 6-methylmercaptopurine nucleotides (6-mMPN), the methylated metabolites of 6-mercaptopurine
+  (6MP) formed by thiopurine S-methyltransferase (TPMT). 6-mMPN is associated with
+  hepatotoxicity rather than the antileukemic effect; the TPMT-governed split between
+  6-TGN (see `tgn`) and 6-mMPN formation sets the efficacy/toxicity balance of thiopurine
+  therapy. Carried as an apparent central metabolite compartment `central_mmpn` (with
+  `Cc_mmpn`, `lcl_mmpn`, `lvc_mmpn`, `etalcl_mmpn`, `addSd_mmpn`).
+source_aliases:
+- alias: mMPN
+  note: '`6-mMPN`, `6-mMPNs`, `mMPN`, `MeMP`.'
+  from: header
+- alias: MeMP
+  note: '`6-mMPN`, `6-mMPNs`, `mMPN`, `MeMP`.'
+  from: header
+example_models: Hawwa_2008_mercaptopurine.R
+gloss: canonical 6-methylmercaptopurine-nucleotide suffix
+section: Metabolite / sibling-drug / payload suffixes

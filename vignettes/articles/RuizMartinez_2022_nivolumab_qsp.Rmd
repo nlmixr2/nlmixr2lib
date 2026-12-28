@@ -214,19 +214,19 @@ Table 4 prints its growth-rate cases as ratios; the per-case values in S2
 Table must reproduce them.
 
 ```{r table4}
-k_treg <- p_rm[["k_Treg"]]
+k_treg <- p_rm[["k_treg"]]
 cases <- data.frame(
   case = c("Slow", "Medium", "Fast"),
-  k_C1_growth = c(0.005, 0.01, 0.015),
-  k_C_T1 = c(0.7, 1.4, 1.4),
-  k_T1 = c(0.134, 0.27, 0.27),
-  Treg_max = c(9e5, 2e6, 2e6) # cells/mL
+  k_c1_growth = c(0.005, 0.01, 0.015),
+  k_c_t1 = c(0.7, 1.4, 1.4),
+  k_t1 = c(0.134, 0.27, 0.27),
+  treg_max = c(9e5, 2e6, 2e6) # cells/mL
 )
-cases <- mutate(cases, growth_kill = k_C1_growth / k_C_T1, t1_treg = k_T1 / k_treg)
+cases <- mutate(cases, growth_kill = k_c1_growth / k_c_t1, t1_treg = k_t1 / k_treg)
 cases |>
   dplyr::rename(
-    "Case" = case, "k_C1,growth (1/day)" = k_C1_growth, "k_C,T1 (1/day)" = k_C_T1,
-    "k_T1 (1/day)" = k_T1, "Treg,max (cells/mL)" = Treg_max,
+    "Case" = case, "k_C1,growth (1/day)" = k_c1_growth, "k_C,T1 (1/day)" = k_c_t1,
+    "k_T1 (1/day)" = k_t1, "Treg,max (cells/mL)" = treg_max,
     "k_C1,growth / k_C,T1" = growth_kill, "k_T1 / k_Treg" = t1_treg
   ) |>
   knitr::kable(digits = 4, caption = "S2 Table per-case values and the ratios they imply; Table 4 prints 7e-3 / 7e-3 / 1.1e-2 and 0.56 / 1.12 / 1.12.")
@@ -385,8 +385,8 @@ behaviour for each case.
 ```{r cases}
 case_runs <- bind_rows(lapply(seq_len(nrow(cases)), function(i) {
   p <- c(
-    k_C1_growth = cases$k_C1_growth[i], k_C_T1 = cases$k_C_T1[i], k_T1 = cases$k_T1[i],
-    Treg_max = cases$Treg_max[i] * 1000 # cells/mL -> cells/L
+    k_c1_growth = cases$k_c1_growth[i], k_c_t1 = cases$k_c_t1[i], k_t1 = cases$k_t1[i],
+    treg_max = cases$treg_max[i] * 1000 # cells/mL -> cells/L
   )
   mutate(run_case(p, days = 180), case = cases$case[i])
 }))
@@ -495,20 +495,20 @@ stopifnot(max(abs(pd1_tot / pd1_0 - 1)) < 1e-4)
 * **Parameter set.** The S2 Table "QSP default parameters" sheet is used; it
   agrees with every point value of S1 Table. Twenty-nine of the default values are
   single draws inside the S1 Table sampling ranges (for example
-  `n_T1_clones` = 61.36 in a log-normal range around 63), so the default set
+  `n_t1_clones` = 61.36 in a log-normal range around 63), so the default set
   is one virtual patient, not a population median. The code deposit's
   parameter file carries the "fast growth" case values of Table 4
   (`k_C1_growth` 0.015, `k_C_T1` 1.4, `k_T1` 0.27, `Treg_max` 2e6 cells/mL);
   every other value in it agrees with the S2 Table default, six of them at
-  higher precision than S2 Table prints (for example `k_Treg` 0.244055 against
-  0.244, `k_C1_death` 3.00518e-5 against 3e-5, all within 0.3 percent). The
+  higher precision than S2 Table prints (for example `k_treg` 0.244055 against
+  0.244, `k_c1_death` 3.00518e-5 against 3e-5, all within 0.3 percent). The
   printed S2 Table values are used.
 * **Virtual population not re-simulated.** S1 and S2 Figs show 100 virtual
   patients sampled from the S1 Table ranges; the ranges are printed as
   "log normal [a, b]" or "log unif [a, b]" without stating whether `a` is a
   mean or a median or what `b` scales, and the figures have no summary
   statistics to compare with, so the population is not regenerated here.
-* **Units printed in S2 Table.** `q_P_durv`, `q_T_durv`, `q_LN_durv` and
+* **Units printed in S2 Table.** `q_P_durv`, `q_T_durv`, `q_lymph_node_durv` and
   `k_cl_durv` are printed in 1/second, which is inconsistent with their rate
   laws; the SBML-deposit units (as in Wang 2020) are used. Durvalumab is not
   dosed. S1 Table prints the initial lymph-node IL-2 and antigen

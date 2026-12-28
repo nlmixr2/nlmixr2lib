@@ -1,0 +1,21 @@
+names:
+- AUC_IRINOTECAN
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Per-course (time-fixed within a course) area under the total (lactone
+  + carboxylate) irinotecan plasma concentration-time curve after an intravenous dose,
+  estimated from a population PK model''s individual parameters and supplied as a
+  static exposure column to an exposure-response model that carries no PK compartments.
+  The integration window is model-specific and stated in `covariateData[[AUC_IRINOTECAN]]$notes`.
+  Units: Document per-model via `covariateData[[AUC_IRINOTECAN]]$units`.'
+example_models: Xie_2002_irinotecan_diarrhea_irinotecan.R
+notes: 'Reference: enters uncentred, linearly on the logit scale, in the founding
+  model. Member of the `AUC_<DRUG>` family, spelled out per the maintainers'' preference.
+  The window is not encoded in the name: the same column name serves any irinotecan
+  AUC, with the window recorded per model. Plasma exposure of conventional (non-liposomal)
+  irinotecan; do not supply liposomal-irinotecan exposures (`Brendel_2021_irinotecan_liposomal_*`
+  uses `CAV`) under this name. The metabolite exposures have their own columns (`AUC_SN38G`).'
+gloss: canonical for course-specific irinotecan plasma AUC used as an exposure-response
+  predictor
+section: Drug exposure metrics

@@ -183,7 +183,7 @@ Johnston_2021_empagliflozin_popPK <- function() {
     lvp   <- log(82.2);  label("Apparent peripheral volume V3/F for the reference subject (renamed V3 -> vp per canonical convention) (L)") # Table S2 theta_4 = 82.2 L
     lka   <- log(0.233); label("First-order absorption rate constant ka for the reference subject (1/h)")     # Table S2 theta_5 = 0.233 1/h
     ld1   <- log(0.623); label("Duration of zero-order input into the depot D1 (h)")                          # Table S2 theta_6 = 0.623 h
-    lalag <- log(0.135); label("Absorption lag time on the depot compartment ALAG (h)")                       # Table S2 theta_7 = 0.135 h
+    ltlag <- log(0.135); label("Absorption lag time on the depot compartment ALAG (h)")                       # Table S2 theta_7 = 0.135 h
 
     # ---- Categorical (multiplicative) covariate effects (Table S2) ----
     cl_female         <- 0.892;  label("Multiplicative effect of female sex on CL/F; theta_8; ref = male (unitless)")           # Table S2 theta_8 = 0.892
@@ -287,7 +287,7 @@ Johnston_2021_empagliflozin_popPK <- function() {
           (AGE / ref_age)^e_age_ka
 
     d1        <- exp(ld1)
-    alag_dpt  <- exp(lalag)
+    alag_dpt  <- exp(ltlag)
 
     # ---- Micro-rate constants (two-compartment linear) ----
     kel <- cl / vc

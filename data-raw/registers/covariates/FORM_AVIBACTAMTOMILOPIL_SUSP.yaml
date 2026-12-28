@@ -1,0 +1,21 @@
+names:
+- FORM_AVIBACTAMTOMILOPIL_SUSP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = avibactam tomilopil given as the oral suspension, 0 = given as a
+  capsule or as the ceftibuten-avibactam tomilopil fixed-dose tablet.
+reference_category: 0 (capsule or tablet).
+source_aliases:
+- alias: SUSP
+  note: '`SUSP` -- Sahasrabudhe 2026 Table S12 / S15 rows ''SUSP on Ktr-AVI'' and
+    ''SUSP on rBA-AVI''.'
+  from: bullet
+example_models:
+- Sahasrabudhe_2026_ceftibuten_avibactam.R
+- Sahasrabudhe_2026_ceftibuten_avibactam_crcl.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. The suspension
+  was used only in the single-agent study C4691002, so it is confounded with `CONMED_CEFTIBUTEN
+  = 0`.
+gloss: canonical for the avibactam tomilopil oral suspension indicator
+section: Formulation / assay / study

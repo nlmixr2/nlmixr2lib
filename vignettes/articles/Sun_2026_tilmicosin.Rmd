@@ -289,7 +289,7 @@ and nothing else.
 base_pars <- c(
   lkp_liver = log(20), lkp_kidney = log(23), lkp_lung = log(2.2),
   lkp_muscle = log(1.8), lkt_duodenum = log(2.2), lka_duodenum = log(0.8),
-  lcl_renal = log(0.002), lcl_nonren = log(0.126)
+  lcl_renal = log(0.002), lcl_nonrenal = log(0.126)
 )
 
 # The SI code's own scenario: 40 mg/kg once daily for three days.
@@ -328,7 +328,7 @@ published_s9 <- tibble::tribble(
   "lkt_duodenum",  -0.92, -0.92, -0.92, -0.92, -0.92,
   "lka_duodenum",   0.93,  0.93,  0.93,  0.93,  0.93,
   "lcl_renal",     -0.57, -0.57, -0.61, -0.55, -0.57,
-  "lcl_nonren",    -0.39, -0.39, -0.39, -0.39, -0.39
+  "lcl_nonrenal",    -0.39, -0.39, -0.39, -0.39, -0.39
 )
 
 cmp_s9 <- as.data.frame(nsc) |>
@@ -373,7 +373,7 @@ stopifnot(
   # The two elimination rows do NOT reproduce; see Errata E3. Assert the
   # ordering the paper's own prose requires (biliary >> renal), which is the
   # opposite of what Table S9 prints.
-  all(abs(nsc["lcl_nonren", ]) > abs(nsc["lcl_renal", ]))
+  all(abs(nsc["lcl_nonrenal", ]) > abs(nsc["lcl_renal", ]))
 )
 ```
 
@@ -386,7 +386,7 @@ absorption).
 
 The two **elimination** rows do not reproduce, and this is diagnostic rather
 than a transcription failure. Under the shipped assignment, hepatobiliary
-clearance dominates (NSC `r nsc["lcl_nonren", "AUCCV"]`) and renal clearance is
+clearance dominates (NSC `r nsc["lcl_nonrenal", "AUCCV"]`) and renal clearance is
 negligible (`r nsc["lcl_renal", "AUCCV"]`) -- exactly the ordering the paper's
 own prose describes. Table S9 prints the opposite ordering (-0.39 biliary,
 -0.57 renal), and swapping the two values back to the SI code's assignment does

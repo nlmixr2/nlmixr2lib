@@ -90,7 +90,7 @@ Sikma_2020_tacrolimus_unbound_plasma <- function() {
     # vignette Assumptions and deviations.
     lbmax    <- log(2700)        ; label("Maximum erythrocyte binding capacity Bmax; whole blood equivalent; Sikma 2020 Table 3 label pg/mL (ng/mL)")    # Sikma 2020 Table 3 Bmax = 2700 (95% CI 1750-3835)
     lkd      <- log(0.142)       ; label("Erythrocyte binding dissociation constant Kd; whole blood equivalent; Sikma 2020 Table 3 label pg/mL (ng/mL)") # Sikma 2020 Table 3 Kd = 0.142 (95% CI 0.087-0.195)
-    lnplasma <- log(137)         ; label("Linear non-specific binding constant Nplasma = TPC / UPC (unitless)")                                    # Sikma 2020 Table 3 Nplasma = 137 (95% CI 120-152)
+    lkns <- log(137)         ; label("Linear non-specific binding constant Nplasma = TPC / UPC (unitless)")                                    # Sikma 2020 Table 3 Nplasma = 137 (95% CI 120-152)
 
     # ---- Inter-individual variability ---------------------------------------
     # Source paper reports IIV as %CV; converted to log-scale variance via
@@ -113,7 +113,7 @@ Sikma_2020_tacrolimus_unbound_plasma <- function() {
     etalfdepot  ~ fixed(0.00995)                                # Sikma 2020 Table 3 IIV F = 10%
     etalbmax    ~ log(1 + 0.27^2)  # Sikma 2020 Table 3 IIV Bmax = 27% (95% CI 19-36)
     etalkd      ~ fixed(log(1 + 0.03^2))  # Sikma 2020 Table 3 IIV Kd = 3%
-    etalnplasma ~ log(1 + 0.29^2)  # Sikma 2020 Table 3 IIV Nplasma = 29% (95% CI 22-41)
+    etalkns ~ log(1 + 0.29^2)  # Sikma 2020 Table 3 IIV Nplasma = 29% (95% CI 22-41)
 
     # ---- Residual error (Sikma 2020 Table 3) --------------------------------
     # Proportional residual on the linear concentration scale, separate per
@@ -138,7 +138,7 @@ Sikma_2020_tacrolimus_unbound_plasma <- function() {
     fdepot  <- exp(lfdepot  + etalfdepot)
     bmax    <- exp(lbmax    + etalbmax)
     kd      <- exp(lkd      + etalkd)
-    nplasma <- exp(lnplasma + etalnplasma)
+    kns <- exp(lkns + etalkns)
 
     # Micro-constants for the two-compartment disposition
     kel <- cl / vc
@@ -168,7 +168,7 @@ Sikma_2020_tacrolimus_unbound_plasma <- function() {
     #       pg/mL.
     Cc   <- central / vc * 1000
     Cupc <- Cc * kd / (bmax * HCT - Cc) * 1000
-    Ctpc <- nplasma * Cupc
+    Ctpc <- kns * Cupc
 
     Cc   ~ prop(propSd)
     Cupc ~ prop(propSd_Cupc)

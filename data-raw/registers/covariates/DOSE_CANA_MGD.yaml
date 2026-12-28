@@ -1,0 +1,19 @@
+names:
+- DOSE_CANA_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily canagliflozin dose, in mg/day. Set to 0 mg/day for placebo
+  arms and for arms given a different SGLT2 inhibitor.
+example_models:
+- Sato_2024_sglt2_hba1c_mbma.R
+- Goeyvaerts_2026_canagliflozin.R
+notes: 'Reference: divided by the drug''s UGE reference dose to form the dimensionless
+  normalized dose that drives the class-level sigmoid Emax. Sibling of `DOSE_EMPA_MGD`
+  in the `DOSE_<DRUG>_<UNITS>` auto-approve family, registered as that entry''s Notes
+  anticipated. Canagliflozin is dosed in flat mg/day. In `Sato_2024_sglt2_hba1c_mbma.R`
+  this is a study-arm mean rather than an individual''s dose; exactly one of the six
+  SGLT2-inhibitor dose columns is non-zero on any active arm, and a placebo arm sets
+  all six to 0.'
+gloss: canonical for daily canagliflozin dose
+section: Drug exposure metrics
