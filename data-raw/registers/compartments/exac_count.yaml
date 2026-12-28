@@ -1,0 +1,26 @@
+names:
+- exac_count
+role: Per-interval asthma exacerbation count PD output for count-outcome exposure-response
+  models in asthma. The state holds the Poisson mean for the interval being observed;
+  the observation model is `exac_count ~ pois(exac_count)`.
+source_aliases:
+- alias: EXAC
+  note: '`EXAC` (Jin 2025 Resource 3, ''the total number of exacerbations within the
+    follow-up time'').'
+  from: header
+example_models: Jin_2025_benralizumab_aaer.R
+notes: Member of the per-interval event-count PD-output family; siblings are `hae_attacks`,
+  `seizure_count`, `ms_headache_days`, `migraine_days`, `cel_count`, and `score`.
+  **Differs from `seizure_count` in how the interval count is formed.** The `seizure_count`
+  entry directs a model tabulating counts over a longer interval to multiply a daily
+  rate by the interval length (an `NDAYS`-style covariate) rather than register a
+  separate canonical; that shortcut is exact only when the drug effect is effectively
+  constant within the interval. `Jin_2025_benralizumab_aaer` instead integrates a
+  time-varying instantaneous rate across the interval, because its source prints the
+  Poisson mean as an explicit integral, `lambda_j(a,b) = integral_a^b exp(...) dt`,
+  over an every-8-weeks dosing interval across which the predicted concentration swings
+  roughly eightfold. Use the paired-accumulator form (`cumhaz_exac` + `exac_count`)
+  whenever the source writes the interval mean as an integral; use the rate-times-interval
+  form when the source writes it as a product.
+gloss: canonical per-interval asthma-exacerbation-count PD output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,648 @@
+---
+title: "Efavirenz (Csajka 2003)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Efavirenz (Csajka 2003)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Csajka_2003_efavirenz"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Csajka_2003_efavirenz"))$description`
+* Article: [Clin Pharmacol Ther 2003;73(1):20-30](https://doi.org/10.1067/mcp.2003.22)
+
+# Population
+
+Csajka et al. (2003) analysed 719 steady-state plasma efavirenz concentrations
+collected over 28 months from 235 HIV-positive adults followed at the University
+Hospital, Lausanne, and University Hospital, Zurich (Switzerland). Of the 235
+patients, 170 (72%) were men and 65 (28%) were women; median age was 38 years
+(range 18-75 years), median body weight was 66 kg (range 41-114 kg), and median
+height was 172 cm (range 144-198 cm). Self-reported ethnicity was 193 White
+(82%), 30 Black (13%), 8 Hispanic (3.4%), and 4 Asian (1.7%). Among 195 patients
+with immunologic and virologic counts, median CD4 lymphocyte count was 354
+cells/mm^3 (range 6-1,428; 73% >= 200 cells/mm^3) and median HIV viral load was
+30 copies/mm^3 (range 20-400,000; 64% < 400 copies/mm^3). Baseline demographics
+and concomitant antiretroviral/CYP-interacting medications are detailed in
+Csajka 2003 Table I.
+
+All patients received oral efavirenz once daily at bedtime under steady-state
+conditions (unchanged dosage for at least 1 month): 233 patients received 600 mg
+once daily and 2 patients received 800 mg once daily, in combination with other
+antiretroviral agents. Most blood samples were collected sparsely at 1- to
+3-month outpatient visits between 8 and 20 hours postdose (median 2 samples per
+patient, range 1-12), supplemented by 10-sample intensive profiles (0.3-20 hours
+postdose) in 7 patients. Plasma concentrations were assayed by reversed-phase
+HPLC (limit of detection 250 ug/L; retained range 295-11,705 ug/L after
+excluding 13 undetectable occasions and 1 extreme outlier).
+
+The same metadata are available programmatically via
+`readModelDb("Csajka_2003_efavirenz")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Csajka_2003_efavirenz.R`. The table
+below collects all parameters and structural equations in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL/F) | `log(9.4)` (9.4 L/h; SE 3.9%, 95% CI 8.7-10.3 L/h) | Csajka 2003 Table III (p. 26); Results (p. 25) |
+| `lvc` (Vd/F) | `log(252)` (252 L; SE 14%, 95% CI 200-326 L) | Csajka 2003 Table III (p. 26); Results (p. 25-26) |
+| `lka` (ka) | `log(0.30)` (0.30 1/h; SE 31%) | Csajka 2003 Table III (p. 26) |
+| `lfdepot` (F) | `fixed(log(1.0))` (1.0, fixed; no IV data) | Csajka 2003 Table III footnote (p. 26); Methods (p. 23) |
+| `etalfdepot` (IIV on F) | `log(1 + 0.546^2)` = 0.2609 (54.6% CV; SE 39.2%) | Csajka 2003 Table III (p. 26); Methods (p. 23); Results (p. 24) |
+| `expSd` (residual sigma) | `sqrt(log(1 + 0.260^2))` = 0.2558 (26.0% CV; SE 47.3%) | Csajka 2003 Table III (p. 26); Methods (p. 23-24); Appendix Eq (6) |
+| 1-cmt first-order absorption ODEs (`depot`, `central`) | n/a | Csajka 2003 Methods (p. 23, NONMEM ADVAN2 TRANS2); Results (p. 24) |
+| `f(depot) <- exp(lfdepot + etalfdepot)` | n/a | Csajka 2003 Results (p. 24, 27): all IIV assigned to relative F |
+| `Cc <- central / vc` and `Cc ~ lnorm(expSd)` | n/a | Csajka 2003 Methods (p. 23-24); Appendix Eq (6) (p. 29) |
+| Steady-state Bateman equation `Cpred1` | n/a | Csajka 2003 Eq (3) (p. 27) and Appendix Eq (5) (p. 29) |
+| Analytical Bayesian `Find` equation | n/a | Csajka 2003 Eq (2) (p. 27) and Appendix Eq (9) (p. 30) |
+
+# Virtual cohort
+
+Original individual patient concentration data are not publicly available. The
+final model retains no covariates, so virtual subjects are parameterized by
+dosing regimen alone. We construct two steady-state oral once-daily cohorts
+mirroring the enrolled dose levels (600 mg once daily, representing 233/235
+patients, and 800 mg once daily, representing 2/235 patients) with 200 virtual
+participants per arm and disjoint subject IDs.
+
+```{r cohort}
+set.seed(20030115L)
+n_per_arm <- 200L
+obs_times_ss <- seq(0, 24, by = 0.25)
+
+make_ss_cohort <- function(n, dose_mg, label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    evid = 1L,
+    amt = dose_mg,
+    cmt = "depot",
+    ss = 1L,
+    ii = 24
+  )
+
+  obs <- tidyr::crossing(id = ids, time = obs_times_ss) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = 0,
+      cmt = "central",
+      ss = 0L,
+      ii = 0
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::mutate(
+      treatment = label,
+      dose_mg = dose_mg
+    )
+}
+
+events_ss <- dplyr::bind_rows(
+  make_ss_cohort(n_per_arm, dose_mg = 600, label = "600 mg QD", id_offset = 0L),
+  make_ss_cohort(n_per_arm, dose_mg = 800, label = "800 mg QD", id_offset = n_per_arm)
+)
+
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We run three simulations from the packaged model:
+
+1. A stochastic steady-state simulation (`n = 200` per arm) with between-subject
+   variability on relative bioavailability (`etalfdepot`) and exponential
+   residual variability (`expSd`), used to replicate the Figure 1 prediction
+   interval and summarize steady-state NCA across virtual patients.
+2. A deterministic typical-value steady-state simulation (`rxode2::zeroRe()`)
+   over one 24 h dosing interval for 600 mg QD and 800 mg QD.
+3. A deterministic typical-value single-dose simulation (600 mg over 0-168 h)
+   so PKNCA can recover the terminal elimination half-life directly from the
+   concentration-time profile.
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Csajka_2003_efavirenz"))
+
+# 1. Stochastic steady-state simulation (IIV + exponential residual error)
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = events_ss,
+  keep = c("treatment", "dose_mg"),
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::as_tibble()
+
+# 2. Deterministic typical-value steady-state simulation (one subject per call)
+mod_typical <- rxode2::zeroRe(mod)
+
+solve_typ_ss <- function(dose_mg, label, id_val) {
+  ev <- make_ss_cohort(1L, dose_mg = dose_mg, label = label, id_offset = id_val - 1L)
+  out <- rxode2::rxSolve(
+    mod_typical,
+    events = ev,
+    keep = c("treatment", "dose_mg"),
+    rtol = 1e-10,
+    atol = 1e-12,
+    ssRtol = 1e-10,
+    ssAtol = 1e-12,
+    maxsteps = 1e6
+  ) |>
+    as.data.frame() |>
+    dplyr::as_tibble()
+  if (!("id" %in% names(out))) {
+    out$id <- id_val
+  }
+  out
+}
+
+events_typ_ss <- dplyr::bind_rows(
+  make_ss_cohort(1L, dose_mg = 600, label = "600 mg QD", id_offset = 0L),
+  make_ss_cohort(1L, dose_mg = 800, label = "800 mg QD", id_offset = 1L)
+)
+stopifnot(!anyDuplicated(unique(events_typ_ss[, c("id", "time", "evid")])))
+
+sim_typ_ss <- dplyr::bind_rows(
+  solve_typ_ss(dose_mg = 600, label = "600 mg QD", id_val = 1L),
+  solve_typ_ss(dose_mg = 800, label = "800 mg QD", id_val = 2L)
+)
+
+# 3. Deterministic typical-value single-dose simulation (600 mg, 0-168 h)
+obs_times_sd <- sort(unique(c(seq(0, 24, by = 0.25), seq(24, 168, by = 1))))
+events_typ_sd <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = 0, evid = 1L, amt = 600, cmt = "depot"
+  ),
+  tibble::tibble(
+    id = 1L, time = obs_times_sd, evid = 0L, amt = 0, cmt = "central"
+  )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::mutate(treatment = "600 mg QD", dose_mg = 600)
+
+sim_typ_sd <- rxode2::rxSolve(
+  mod_typical,
+  events = events_typ_sd,
+  keep = c("treatment", "dose_mg"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::as_tibble()
+
+if (!("id" %in% names(sim_typ_sd))) {
+  sim_typ_sd$id <- 1L
+}
+
+# Verify numeric ODE steady-state profile against Csajka 2003 Eq (3) (Bateman)
+bateman_ss <- function(t, dose_mg = 600, cl = 9.4, vd = 252, ka = 0.30, tau = 24) {
+  lz <- cl / vd
+  (dose_mg * ka / (vd * (ka - lz))) * (
+    exp(-lz * t) / (1 - exp(-lz * tau)) - exp(-ka * t) / (1 - exp(-ka * tau))
+  )
+}
+
+typ_600 <- sim_typ_ss |>
+  dplyr::filter(treatment == "600 mg QD")
+bateman_ref <- bateman_ss(typ_600$time, dose_mg = 600)
+max_rel_err <- max(abs(typ_600$Cc / bateman_ref - 1))
+stopifnot(max_rel_err < 1e-6) # measured ~1e-10 with tight numeric tolerances
+```
+
+The numeric steady-state solution for 600 mg once daily matches Csajka 2003
+Equation (3) across the 24-hour interval (maximum relative error
+`r signif(max_rel_err, 2)`), reproducing the published typical trough
+concentration of 1,876 ug/L (`r round(typ_600$Cc[typ_600$time == 24] * 1000, 1)`
+ug/L) and peak concentration of
+`r round(max(typ_600$Cc) * 1000, 1)` ug/L at
+`r typ_600$time[which.max(typ_600$Cc)]` h.
+
+# Replicate published figures
+
+## Figure 1: Steady-state efavirenz concentration profile and 95% prediction interval
+
+Csajka 2003 Figure 1 (page 23) plots observed steady-state plasma efavirenz
+concentrations over 0-24 hours following 600 mg once daily, overlaid with the
+typical population prediction (solid line) and the 95% prediction interval
+(2.5th and 97.5th percentiles, broken lines) on a log10 concentration scale.
+Below, we replicate Figure 1 using the typical-value prediction (`Cc * 1000` in
+ug/L) and the 2.5th/97.5th percentiles of simulated observations (`sim * 1000`,
+which include both interindividual variability in `F` and exponential residual
+variability), together with the 1,000-4,000 ug/L therapeutic window cited in the
+paper.
+
+```{r figure-1, fig.cap = "Replicates Figure 1 of Csajka et al. (2003): steady-state plasma efavirenz population prediction (solid line) and 95% prediction interval (broken lines; 2.5th-97.5th percentiles including IIV and exponential residual error) for 600 mg once daily. Shaded band shows the 1,000-4,000 ug/L therapeutic target window."}
+vpc_600 <- sim_ss |>
+  dplyr::filter(treatment == "600 mg QD", !is.na(sim)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(sim * 1000, 0.025, na.rm = TRUE),
+    Q500 = stats::quantile(sim * 1000, 0.500, na.rm = TRUE),
+    Q975 = stats::quantile(sim * 1000, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+typ_600_plot <- typ_600 |>
+  dplyr::mutate(Cc_ugL = Cc * 1000)
+
+ggplot() +
+  annotate(
+    "rect",
+    xmin = 0, xmax = 24, ymin = 1000, ymax = 4000,
+    fill = "grey85", alpha = 0.5
+  ) +
+  geom_ribbon(
+    data = vpc_600,
+    aes(x = time, ymin = Q025, ymax = Q975),
+    fill = "steelblue", alpha = 0.15
+  ) +
+  geom_line(
+    data = vpc_600,
+    aes(x = time, y = Q025),
+    linetype = "dashed", colour = "steelblue4"
+  ) +
+  geom_line(
+    data = vpc_600,
+    aes(x = time, y = Q975),
+    linetype = "dashed", colour = "steelblue4"
+  ) +
+  geom_line(
+    data = typ_600_plot,
+    aes(x = time, y = Cc_ugL),
+    linewidth = 0.9, colour = "black"
+  ) +
+  scale_x_continuous(breaks = seq(0, 24, by = 6), limits = c(0, 24)) +
+  scale_y_log10(
+    breaks = c(100, 1000, 10000),
+    labels = c("100", "1000", "10000")
+  ) +
+  coord_cartesian(ylim = c(100, 15000)) +
+  labs(
+    x = "Time (h)",
+    y = "Efavirenz concentration (ug/L)",
+    title = "Figure 1 - Steady-state efavirenz 600 mg QD population prediction and 95% PI",
+    caption = "Replicates Figure 1 of Csajka 2003. Shaded grey band: 1,000-4,000 ug/L therapeutic window."
+  ) +
+  theme_bw()
+```
+
+The simulated 95% prediction interval peaks near 10,000 ug/L (upper bound) and
+1,000 ug/L (lower bound) around 6 hours postdose, and declines to roughly
+600-5,800 ug/L at the 24-hour trough, matching the envelope shown in Figure 1 of
+Csajka 2003.
+
+## Figure 3: Bayesian dosage-adaptation nomogram
+
+Because all interindividual variability is assigned to relative bioavailability
+`F`, Csajka 2003 derives a closed-form maximum a posteriori estimator (Equation 2,
+page 27; Appendix Equations 4-9, pages 29-30) for the individual-to-population
+bioavailability ratio `Find / Fpop` from a single plasma concentration `Cobs`
+measured at postdose time `tobs`:
+
+$$
+\frac{F_{\text{ind}}}{F_{\text{pop}}} = \exp\left(
+  \frac{\omega^2 \cdot \log(C_{\text{obs}} / C_{\text{pred1}}(t_{\text{obs}}))}
+       {\sigma^2 + \omega^2}
+\right)
+$$
+
+where `Cpred1(tobs)` is the model's steady-state population prediction at
+`Fpop = 1` for 600 mg once daily, `omega^2 = log(1 + 0.546^2)` is the variance
+of `etalfdepot`, and `sigma^2 = log(1 + 0.260^2)` is the exponential residual
+variance (`expSd^2`).
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Csajka et al. (2003): Bayesian nomogram of Find/Fpop versus observed efavirenz concentration Cobs at 6, 12, 18, and 24 hours after 600 mg once daily."}
+omega2 <- log(1 + 0.546^2)
+sigma2 <- log(1 + 0.260^2)
+bayes_weight <- omega2 / (omega2 + sigma2)
+
+cpred1_lookup <- typ_600 |>
+  dplyr::filter(time %in% c(6, 12, 18, 24)) |>
+  dplyr::transmute(
+    tobs = time,
+    tobs_label = paste0(time, " h"),
+    cpred1_ugL = Cc * 1000
+  )
+
+nomogram_df <- tidyr::crossing(
+  cpred1_lookup,
+  Cobs_ugL = 10^seq(log10(100), log10(15000), length.out = 100)
+) |>
+  dplyr::mutate(
+    Find_ratio = exp(bayes_weight * log(Cobs_ugL / cpred1_ugL)),
+    tobs_label = factor(tobs_label, levels = c("24 h", "18 h", "12 h", "6 h"))
+  )
+
+# Check Csajka 2003 Fig 3 caption example: Cobs = 4000 ug/L at tobs = 12 h
+cpred1_12 <- cpred1_lookup$cpred1_ugL[cpred1_lookup$tobs == 12]
+find_example <- exp(bayes_weight * log(4000 / cpred1_12))
+
+ggplot(nomogram_df, aes(x = Cobs_ugL, y = Find_ratio, colour = tobs_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(
+    data = tibble::tibble(Cobs_ugL = 4000, Find_ratio = find_example, tobs_label = "12 h"),
+    size = 2.5, colour = "black"
+  ) +
+  scale_x_log10(
+    breaks = c(100, 1000, 10000),
+    labels = c("100", "1000", "10000")
+  ) +
+  scale_y_log10(
+    breaks = c(0.1, 1, 2, 4),
+    labels = c("0.1", "1", "2", "4")
+  ) +
+  coord_cartesian(xlim = c(100, 15000), ylim = c(0.1, 4.5)) +
+  labs(
+    x = "Observed efavirenz concentration Cobs (ug/L)",
+    y = "Find / Fpop",
+    colour = "Postdose time (tobs)",
+    title = "Figure 3 - Bayesian dosage-adaptation nomogram (600 mg QD)",
+    caption = paste0(
+      "Replicates Figure 3 of Csajka 2003. Black point: caption example ",
+      "(Cobs = 4,000 ug/L at 12 h -> Find/Fpop = ", round(find_example, 2), ")."
+    )
+  ) +
+  theme_bw()
+```
+
+At the Figure 3 caption worked example (`Cobs = 4,000 ug/L`, `tobs = 12 h`,
+`Cpred1 =` `r round(cpred1_12, 1)` ug/L), Equation (2) gives
+`Find / Fpop =` `r round(find_example, 2)` (implying a dose reduction from
+600 mg/day to `r round(600 / find_example)` mg/day, compared with the caption's
+visual nomogram reading of `Find = 1.4` and 428 mg/day; see Assumptions and
+deviations).
+
+# PKNCA validation
+
+We compute steady-state NCA over `[0, 24]` h for both dosing arms (`600 mg QD`
+and `800 mg QD`) on the deterministic typical-value profiles and on the 200-per-arm
+stochastic virtual cohort, plus single-dose NCA (`0-Inf` h) on the 600 mg
+typical-value profile to obtain the model-predicted terminal half-life via
+PKNCA.
+
+```{r pknca}
+# Steady-state NCA on the deterministic typical-value profiles
+stopifnot(all(sim_typ_ss$Cc >= -1e-6 * max(sim_typ_ss$Cc, na.rm = TRUE), na.rm = TRUE))
+
+nca_typ_ss_conc <- sim_typ_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+nca_typ_ss_dose <- events_typ_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_typ_ss <- PKNCA::PKNCAconc(
+  nca_typ_ss_conc,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_typ_ss <- PKNCA::PKNCAdose(
+  nca_typ_ss_dose,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  ctrough = TRUE,
+  cav = TRUE,
+  auclast = TRUE
+)
+
+nca_typ_ss_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ_ss, dose_typ_ss, intervals = intervals_ss)
+)
+
+# Single-dose NCA (600 mg typical-value profile, 0-168 h) for terminal half-life
+stopifnot(all(sim_typ_sd$Cc >= -1e-6 * max(sim_typ_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+nca_typ_sd_conc <- sim_typ_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee for extravascular single-dose AUC0-inf
+nca_typ_sd_conc <- dplyr::bind_rows(
+  nca_typ_sd_conc,
+  nca_typ_sd_conc |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+nca_typ_sd_dose <- events_typ_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_typ_sd <- PKNCA::PKNCAconc(
+  nca_typ_sd_conc,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_typ_sd <- PKNCA::PKNCAdose(
+  nca_typ_sd_dose,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_typ_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ_sd, dose_typ_sd, intervals = intervals_sd)
+)
+
+# Stochastic steady-state NCA across the 200-per-arm virtual cohort (using IPRED Cc)
+stopifnot(all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc, na.rm = TRUE), na.rm = TRUE))
+
+nca_stoch_conc <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+nca_stoch_dose <- events_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_stoch <- PKNCA::PKNCAconc(
+  nca_stoch_conc,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_stoch <- PKNCA::PKNCAdose(
+  nca_stoch_dose,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+nca_stoch_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_stoch, dose_stoch, intervals = intervals_ss)
+)
+
+stoch_summary <- as.data.frame(nca_stoch_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "cav", "auclast")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    summary_val = sprintf(
+      "%.2f (%.2f-%.2f)",
+      stats::median(PPORRES, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+      stats::quantile(PPORRES, 0.95, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_val) |>
+  dplyr::select(treatment, cmax, cav, cmin, auclast)
+
+stoch_summary |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax,ss (mg/L)" = cmax,
+    "Cavg,ss (mg/L)" = cav,
+    "Cmin,ss (mg/L)" = cmin,
+    "AUC0-24,ss (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "Simulated steady-state NCA across the virtual cohort (median and 5th-95th percentiles, n = 200 per arm)."
+  )
+```
+
+## Comparison against published NCA
+
+Csajka 2003 reports three key typical-value summary PK quantities for the
+standard 600 mg once-daily regimen:
+
+* Steady-state trough concentration (`Ctrough`): 1,876 ug/L = 1.876 mg/L
+  (Results, "Dosage regimen adaptation", page 27).
+* Steady-state average concentration (`Cavg = Dose * F / (CL * tau)`):
+  `600 mg / (9.4 L/h * 24 h) = 2.660 mg/L` (2,660 ug/L; Methods equation,
+  page 23, and Table III).
+* Derived elimination half-life (`t1/2`): 19 hours (95% CI, 13.2 to 24.2 hours;
+  Results, page 25; exact value `log(2) * 252 / 9.4 = 18.58 h`).
+
+The paper also reports an absorption half-life of 2.3 hours (`log(2) / 0.30 =
+2.31 h`, Results, page 25). The table below combines the PKNCA-derived typical
+steady-state and single-dose results against the paper's published reference
+values.
+
+```{r nca-compare}
+sim_combined <- dplyr::bind_rows(
+  as.data.frame(nca_typ_ss_res$result) |>
+    dplyr::filter(treatment == "600 mg QD", PPTESTCD %in% c("ctrough", "cav")),
+  as.data.frame(nca_typ_sd_res$result) |>
+    dplyr::filter(treatment == "600 mg QD", PPTESTCD == "half.life")
+)
+
+published <- tibble::tribble(
+  ~treatment,  ~ctrough, ~cav,  ~half.life,
+  "600 mg QD", 1.876,    2.660, 19.0
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_combined,
+  reference = published,
+  by = "treatment",
+  units = c(ctrough = "mg/L", cav = "mg/L", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA summary values for efavirenz 600 mg once daily. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic sanity assertions against published 600 mg QD reference values
+sim_ctrough <- sim_combined$PPORRES[sim_combined$PPTESTCD == "ctrough"]
+sim_cav <- sim_combined$PPORRES[sim_combined$PPTESTCD == "cav"]
+sim_thalf <- sim_combined$PPORRES[sim_combined$PPTESTCD == "half.life"]
+stopifnot(
+  abs(sim_ctrough / 1.876 - 1) < 0.01,
+  abs(sim_cav / 2.660 - 1) < 0.01,
+  abs(sim_thalf / 19.0 - 1) < 0.05
+)
+```
+
+All three metrics agree closely with Csajka 2003 (within 2.2% across all rows;
+the -2.2% difference in `t1/2` reflects the paper rounding `log(2) * 252 / 9.4 =
+18.58 h` to 19 hours).
+
+# Assumptions and deviations
+
+* **Concentration units.** Csajka 2003 displays concentrations in ug/L; the
+  packaged model uses `mg` dosing and `L` volumes, giving `Cc` in `mg/L`
+  (`1 mg/L = 1,000 ug/L`) without an internal unit-conversion factor. Figures 1
+  and 3 multiply `Cc` by 1,000 to display ug/L directly against the published
+  axes.
+* **Exponential IIV and residual error parameterization.** Csajka 2003 specifies
+  exponential error models for both interindividual variability in relative `F`
+  (`CV = 54.6%`) and residual intraindividual variability (`CV = 26.0%`), and
+  enters log-transformed parameters and concentrations in the Bayesian objective
+  function (Appendix Equation 6). The packaged model uses exact log-normal
+  conversions (`etalfdepot ~ log(1 + 0.546^2)` = 0.2609 and
+  `expSd = sqrt(log(1 + 0.260^2))` = 0.2558 with `Cc ~ lnorm(expSd)`). Under
+  NONMEM's first-order (FO) linear approximation (`omega^2 = CV^2 = 0.2981`,
+  `sigma^2 = 0.0676`), the Bayesian weight `omega^2 / (omega^2 + sigma^2)` is
+  0.815 versus 0.800 here, shifting `Find / Fpop` at the Figure 3 worked example
+  by less than 0.6% (1.313 vs 1.306).
+* **Covariates screened but excluded.** Consistent with the authors' final model
+  selection (Results, page 25; Table III), none of the covariates screened in
+  Table II (body weight, height, age, sex, ethnicity, concomitant protease
+  inhibitors, nucleoside reverse transcriptase inhibitors, or CYP3A4
+  inhibitors/inducers) nor the exploratory 33-patient *MDR1* 3435 / *CYP2D6* /
+  *CYP2C19* genotyping subgroup are included in `model()`. Screened demographic
+  covariates are documented in `covariatesDataExcluded` for provenance.
+* **Exploratory exposure-response regressions omitted.** Csajka 2003 explored
+  post-hoc linear and logistic regressions of viral load, CD4 count, and CNS
+  toxicity against individual `Cav` in Statistix 7.0 (Figure 2), reporting
+  p-values and correlation coefficients without publishing regression
+  parameters. Those exploratory regressions are therefore not encoded as a
+  pharmacodynamic submodel.
+* **Figure 1 caption sample-size typo.** The caption of Figure 1 prints "253
+  patients", whereas the Abstract, Study population (page 21), and Table I
+  (page 22) consistently report 235 patients. The model metadata record `235L`.
+* **Figure 3 caption worked example.** For `Cobs = 4,000 ug/L` at `tobs = 12 h`,
+  the exact evaluation of Csajka 2003 Equation (2) using Table III parameters
+  yields `Find / Fpop = 1.31` (suggested dose 459 mg/day), slightly lower than
+  the visual nomogram reading of `1.4` (428 mg/day) noted in the Figure 3
+  caption.
+* **Erratum check.** No erratum or corrigendum was supplied with the journal
+  article; all parameter values and equations are transcribed directly from the
+  published January 2003 text, Tables I-III, and Appendix.

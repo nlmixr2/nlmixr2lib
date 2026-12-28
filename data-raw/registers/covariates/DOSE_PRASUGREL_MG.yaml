@@ -1,0 +1,21 @@
+names:
+- DOSE_PRASUGREL_MG
+type: continuous
+scope: general
+units: mg
+description: Milligram prasugrel amount of the current oral administration, carried
+  as a per-dose-record covariate because the prasugrel PK parameters depend linearly
+  on dose. Time-varying when a 60 mg loading dose is followed by 10 mg maintenance
+  dosing; 0 on the records of subjects given no prasugrel.
+source_aliases:
+- alias: PrDose
+  note: '`PrDose` / `DOSEPR` / `MDPR` -- Henrich 2021 Supplementary Material Monolix
+    code (dose used in the PK equations; loading dose; maintenance dose).'
+  from: bullet
+example_models: Henrich_2021_selatogrel.R
+notes: 'Reference: `Henrich_2021_selatogrel.R`: active-metabolite clearance `169 -
+  0.334 * DOSE_PRASUGREL_MG` L/h and precursor formation rate constant `3.86 - 0.0123
+  * DOSE_PRASUGREL_MG` 1/h. Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family.
+  Should equal the amount dosed into the prasugrel depot.'
+gloss: canonical for the prasugrel amount of the current administration in milligrams
+section: Drug exposure metrics

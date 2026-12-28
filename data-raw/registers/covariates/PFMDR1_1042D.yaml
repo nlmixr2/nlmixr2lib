@@ -1,0 +1,27 @@
+names:
+- PFMDR1_1042D
+type: binary
+scope: specific
+units: (binary)
+description: Plasmodium falciparum pfmdr1 codon-1042 aspartate mutant indicator (1
+  = single-copy pfmdr1 with the 1042D mutation, Simpson 2013 Genotype 3; 0 = otherwise).
+  Time-fixed per parasite isolate. Parasite-genome indicator (not host pharmacogenetics).
+reference_category: 0 = Simpson 2013 Genotype 1 single-copy wild-type 86N/1042N (when
+  all four PFMDR1 indicators are 0). Mutually exclusive with the other three PFMDR1
+  indicators.
+source_aliases:
+- alias: X2
+  note: '`X2` -- used in `Simpson_2013_artesunate.R`, `Simpson_2013_chloroquine.R`,
+    `Simpson_2013_lumefantrine.R`, `Simpson_2013_mefloquine.R` (per-isolate Genotype-3
+    indicator).'
+  from: bullet
+example_models:
+- Simpson_2013_artesunate.R
+- Simpson_2013_chloroquine.R
+- Simpson_2013_lumefantrine.R
+- Simpson_2013_mefloquine.R
+notes: Specific scope. Distinct from the human `ABCB1_*` canonicals (see `PFMDR1_86Y`
+  notes). Member of the four-member mutually-exclusive `PFMDR1_*` Simpson 2013 genotype
+  set with single-copy WT as the all-zero reference.
+gloss: canonical for P. falciparum pfmdr1 codon-1042 aspartate mutant indicator
+section: Pharmacogenomic SNPs

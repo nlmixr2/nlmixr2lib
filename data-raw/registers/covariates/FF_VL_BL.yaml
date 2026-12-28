@@ -1,0 +1,34 @@
+names:
+- FF_VL_BL
+type: continuous
+scope: specific
+units: (fraction)
+description: 'The subject''s own vastus lateralis muscle fat fraction at the baseline
+  visit, measured by MR spectroscopy as fat / (fat + water) peak area, supplied as
+  a time-fixed covariate column to a model whose output state is the same fat fraction
+  (`ff_vl`). A member of the `<MEASURE>_BL` family named after the output canonical
+  uppercased. Units: 0-1.'
+source_aliases:
+- alias: BSFFVL
+  note: '`BSFFVL`, `BSFFVLYOUNG`, `BSFFVLOLD` -- Kim 2023 Supplement 2 Monolix columns
+    (split by baseline-age group; derive the group from `AGE_BASE`).'
+  from: bullet
+- alias: BSVL
+  note: '`BSVL`, `BSVLYOUNG`, `BSVLOLD` -- Park 2026 Supplement S2 Monolix column
+    naming.'
+  from: bullet
+example_models:
+- Kim_2023_DMD_6MWD_FFVL.R
+- Park_2026_DMD_TMW_FFVL.R
+- Park_2026_DMD_STS_FFVL.R
+- Park_2026_DMD_CFS_FFVL.R
+notes: 'Reference: entered as a power term `(FF_VL_BL / ref)^beta`. Reference values
+  observed: 0.04 (Kim 2023, boys younger than 7 years at baseline) and 0.17 (older
+  boys); Park 2026 used the same split, and its unprinted centring values recovered
+  from its Figure 4 are also 0.04 and 0.17. A fraction, not a percentage: a source
+  reporting percent fat must be divided by 100. MR spectroscopy (single-voxel) and
+  imaging-based (Dixon) fat fractions of the same muscle are not interchangeable;
+  record the method per model. Distinct from `FF_SOL_BL` (soleus).'
+gloss: canonical for the subject's own baseline vastus lateralis fat fraction supplied
+  as a covariate to a model whose output is that fat fraction
+section: Disease severity scores

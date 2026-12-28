@@ -80,8 +80,8 @@ str(mod()$population)
 |---|---|---|
 | `e2 = E2min + (E2max - E2min) / (1 + exp(slope * DailyDose))` | -- | Stodtmann 2021 equation 3 |
 | `e2slope` | 0.00894 per mg/day | Table 2 'Slope' |
-| `lE2max` | 5.20 (E2max = 181.3 pg/mL) | Table 2 'Log(E2max)' |
-| `lE2min` | 2.14 (E2min = 8.50 pg/mL) | Table 2 'Log(E2min)' |
+| `le2max` | 5.20 (E2max = 181.3 pg/mL) | Table 2 'Log(E2max)' |
+| `le2min` | 2.14 (E2min = 8.50 pg/mL) | Table 2 'Log(E2min)' |
 | Untreated E2 = (E2max + E2min) / 2 = 94.9 pg/mL | -- | Table 2 footnote |
 
 ## Estrogen coupling (Riggs 2012, applied unchanged)
@@ -90,14 +90,14 @@ str(mod()$population)
 |---|---|---|
 | `E2frac = e2 / E2ref` | `E2ref` = 100 pg/mL | Riggs 2012 p 2, "assuming a typical baseline E2 of ~100 pg/ml" |
 | `E = E2frac^2.1 / (E2frac^2.1 + 0.15^2.1)` | `E2gam` = 2.1, `E2frac50` = 0.15 | Riggs 2012 equation 6 |
-| Latent TGF-beta production `* (1/E)^tgfbGAM` | `tgfbGAM` = 0.075 | Riggs 2012 equation 2 and p 4 |
-| Latent-to-active TGF-beta conversion `* E^tgfbactGAM` | `tgfbactGAM` = 0.045 | Riggs 2012 equations 2-3 and p 4 |
-| Responding-osteoblast production `* (1/E)^robGAM` | `robGAM` = 0.16 | Riggs 2012 equation 4 and p 4 |
+| Latent TGF-beta production `* (1/E)^tgfb_gam` | `tgfb_gam` = 0.075 | Riggs 2012 equation 2 and p 4 |
+| Latent-to-active TGF-beta conversion `* E^tgfbact_gam` | `tgfbact_gam` = 0.045 | Riggs 2012 equations 2-3 and p 4 |
+| Responding-osteoblast production `* (1/E)^rob_gam` | `rob_gam` = 0.16 | Riggs 2012 equation 4 and p 4 |
 | Active-osteoblast apoptosis `* (1/E)^E2scalePicB1` | `E2scalePicB1` = 0.000012 | Riggs 2012 equation 5 and p 4 |
-| Tubular Ca-reabsorption maximum, linear in E | `maxTmESTkid` = 0.923737 | Riggs 2012 p 4 ("~8% decline ... with a 90% estrogen reduction"); value from OpenBoneMin line 214 |
-| `d(BMD)/dt = kin * (OB/OB0)^gamOB - kout * (OC/OC0)^gamOCls * BMD` | -- | Riggs 2012 equation 7; OpenBoneMin line 679 |
-| `koutBMDls` | 0.000397 /h (0.00953 /day) | Riggs 2012 p 4 (see "Errata"); OpenBoneMin line 170 |
-| `gamOCls` | 0.14 | Riggs 2012 p 4 (see "Errata"); OpenBoneMin line 174 |
+| Tubular Ca-reabsorption maximum, linear in E | `max_tmestkid` = 0.923737 | Riggs 2012 p 4 ("~8% decline ... with a 90% estrogen reduction"); value from OpenBoneMin line 214 |
+| `d(BMD)/dt = kin * (OB/OB0)^gamOB - kout * (OC/OC0)^gam_ocls * BMD` | -- | Riggs 2012 equation 7; OpenBoneMin line 679 |
+| `kout_bmdls` | 0.000397 /h (0.00953 /day) | Riggs 2012 p 4 (see "Errata"); OpenBoneMin line 170 |
+| `gam_ocls` | 0.14 | Riggs 2012 p 4 (see "Errata"); OpenBoneMin line 174 |
 | `gamOB` | 0.0739 | Riggs 2012 p 4 |
 
 ## Calcium / bone backbone (Peterson and Riggs 2010)
@@ -361,10 +361,10 @@ alternatives <- data.frame(
   ),
   rmse = c(
     table3_rmse(),
-    table3_rmse(c(E2ref = (exp(5.20) + exp(2.14)) / 2)),
-    table3_rmse(c(tgfbGAM = 0.0374)),
-    table3_rmse(c(gamOB = 0.0793)),
-    table3_rmse(c(koutBMDls = 0.000145, gamOCls = 0.0679))
+    table3_rmse(c(e2ref = (exp(5.20) + exp(2.14)) / 2)),
+    table3_rmse(c(tgfb_gam = 0.0374)),
+    table3_rmse(c(gam_ob = 0.0793)),
+    table3_rmse(c(kout_bmdls = 0.000145, gam_ocls = 0.0679))
   )
 )
 alternatives |>
@@ -516,9 +516,9 @@ stopifnot(
 * **Printed Riggs 2012 values over code values.** Where Riggs 2012 prints a
   value and OpenBoneMin carries a different one, the printed value is used,
   matching the paper's statement that the model was applied as published:
-  `tgfbGAM` 0.075 (code 0.0374), `tgfbactGAM` 0.045 (code 0.045273),
+  `tgfb_gam` 0.075 (code 0.0374), `tgfbact_gam` 0.045 (code 0.045273),
   `E2scalePicB1` 0.000012 (code 0.0000116832) and `gamOB` 0.0739 (code
-  0.0793). Substituting the code's `tgfbGAM` or `gamOB` worsens the Table 3
+  0.0793). Substituting the code's `tgfb_gam` or `gamOB` worsens the Table 3
   agreement (Check 4).
 * **Deterministic, typical value.** No inter-individual variability and no
   residual error were reported; the paper describes population-level trends.
@@ -552,8 +552,8 @@ stopifnot(
 * **Riggs 2012 BMD parameter labels.** Riggs 2012 p 4 prints "kout,BMD (0.140
   (unitless)) and gammaOC (0.00953 d^-1)". The units show the labels are
   swapped: an exponent is unitless and a rate constant carries 1/day.
-  OpenBoneMin confirms it, with `koutBMDls = 0.000397` /h (= 0.00953 /day) and
-  `gamOCls = 0.14`. The model uses the corrected assignment. The alternative
+  OpenBoneMin confirms it, with `kout_bmdls = 0.000397` /h (= 0.00953 /day) and
+  `gam_ocls = 0.14`. The model uses the corrected assignment. The alternative
   OpenBoneMin set (`koutBMDlsDEN`, `gamOClsDEN`), fitted in the separate CKD
   analysis, reproduces Table 3 an order of magnitude worse (Check 4) and is not
   the set used here.

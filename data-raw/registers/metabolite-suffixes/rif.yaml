@@ -1,0 +1,17 @@
+names:
+- rif
+role: Rifampicin drug suffix, used both in combination TB models and as a perpetrator
+  suffix when a transporter-DDI model carries rifampicin's own PK as coupled ODE states
+  to drive an OATP1B inhibition term (see the "Transporter-DDI perpetrator drug suffixes"
+  section above).
+source_aliases:
+- alias: RIF
+  note: '`RIF` -- used in `Ujihira_2025_glycochenodeoxycholicAcidSulfate.R` (Table
+    2, Figure 2).'
+  from: bullet
+example_models:
+- Chen_2017_TB_MTP_GPDI_mouse.R
+- Clewe_2018_TB_MTP_GPDI_invitro.R
+- Ujihira_2025_glycochenodeoxycholicAcidSulfate.R
+gloss: canonical rifampicin drug suffix
+section: TB-treatment drug suffixes (combination antibiotic)

@@ -1,0 +1,14 @@
+names:
+- PRIOR_INDO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the neonate received indomethacin for intraventricular-hemorrhage
+  (IVH) prophylaxis after birth before the current patent-ductus-arteriosus (PDA)
+  treatment; 0 = PDA treatment only. Time-fixed per subject.
+reference_category: 0 (PDA treatment only).
+example_models: Yeung_2025_indomethacin_pda.R
+notes: Member of the `PRIOR_<class>` prior-therapy family. Names the earlier exposure
+  to the same drug for a different indication, not a drug class.
+gloss: canonical for prior indomethacin IVH-prophylaxis indicator
+section: Concomitant / prior medication

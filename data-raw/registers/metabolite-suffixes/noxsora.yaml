@@ -1,0 +1,19 @@
+names:
+- noxsora
+role: Sorafenib N-oxide (M2), the main circulating oxidative metabolite of sorafenib,
+  formed by CYP3A4. It is pharmacologically active (about 14.6-fold more potent than
+  sorafenib on FLT3-ITD in vitro), so exposure-response models can drive the effect
+  from a potency-adjusted sum of parent and N-oxide. Drives `central_noxsora`, `Cc_noxsora`,
+  `lcl_noxsora`, `lvc_noxsora`, `etalcl_noxsora`, `etalvc_noxsora`, `propSd_noxsora`
+  and `addSd_noxsora`.
+source_aliases:
+- alias: A7
+  note: '`A7` / `V7` / `CLm` / `Cm` -- Liu 2018 Figure 1 and Table 2 metabolite-compartment
+    amount, volume, clearance and concentration symbols.'
+  from: bullet
+example_models: Liu_2018_sorafenib.R
+notes: Parent-qualified on the `noxpeflox` / `noxvori` precedent because the bare
+  `noxide` is registered to roflumilast N-oxide. Distinct from the drug-name suffix
+  `sorafenib`, which names the parent when it is one drug of a combination model.
+gloss: canonical sorafenib N-oxide metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

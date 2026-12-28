@@ -1,0 +1,13 @@
+names:
+- ADOLESCENT
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is an adolescent, 0 = not.
+reference_category: '0.'
+example_models:
+- CarlssonPetri_2021_liraglutide.R
+- Chen_2020_sodiumOxybate.R
+notes: Paired with `CHILD`. Document age cutoffs.
+gloss: canonical for adolescent age-cohort indicator
+section: Demographics
