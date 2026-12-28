@@ -1,0 +1,349 @@
+---
+title: "Doxorubicin and doxorubicin on N-GQDs in MCF-7 cells (Frieler 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Doxorubicin and doxorubicin on N-GQDs in MCF-7 cells (Frieler 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Frieler et al. measured the growth of MCF-7 breast cancer cells in 12-well
+plates for 14 days under a constant medium concentration of doxorubicin, given
+either as the free drug or as a non-covalent complex with nitrogen-doped
+graphene quantum dots (DOX-N-GQD). They described the counts with a logistic
+growth model whose growth rate is reduced by an Emax function of the applied
+concentration (Section 2.7):
+
+$$\frac{dN}{dt} = \lambda (1 - \varepsilon) N \left(1 - \frac{N}{K}\right), \qquad
+\varepsilon = \frac{E_{max} D}{D + IC_{50}}$$
+
+The free-drug and the DOX-N-GQD experiments were fitted separately, each with
+its own control (untreated cells for the free drug, N-GQDs alone for the
+complex), so the library carries one model per formulation:
+
+```{r models}
+mod_dox <- readModelDb("Frieler_2021_doxorubicin_mcf7")
+mod_qd <- readModelDb("Frieler_2021_doxorubicin_ngqd_mcf7")
+ui_dox <- rxode2::rxode(mod_dox)
+ui_qd <- rxode2::rxode(mod_qd)
+tibble::tibble(
+  Formulation = c("Doxorubicin alone", "DOX-N-GQD complex"),
+  Model = c("Frieler_2021_doxorubicin_mcf7", "Frieler_2021_doxorubicin_ngqd_mcf7")
+) |>
+  knitr::kable()
+```
+
+* Citation: `r ui_dox$reference`
+* Article: <https://doi.org/10.3390/nano11010140> (open access)
+
+The concentration `D` enters as the covariate `CONC_DOXORUBICIN_UGML`
+(ug/mL of doxorubicin; for the complex, its doxorubicin content). The initial
+cell number is not a model parameter: it is set by dosing the plated cell count
+into the `cells` state at t = 0.
+
+# Population
+
+In vitro only. MCF-7 cells were plated at 500, 1000 or 2000 cells per well
+in 2 mL DMEM with 10% FBS, the drug was added 24 h later at 0.00005, 0.0005,
+0.005 or 0.05 ug/mL, and triplicate wells were counted with a hemocytometer
+every other day for 14 days (Sections 2.1, 2.2 and 3.3). The parameters were
+estimated by least squares (SciPy Nelder-Mead): lambda and K from the control
+curve, then IC50 and Emax jointly from the treated curves, with 95% confidence
+intervals from 1000 bootstrap replicates (Section 2.7, Figure 5c).
+
+# Source trace
+
+| Quantity | Value (DOX alone) | Value (DOX-N-GQD) | Source |
+|---|---|---|---|
+| Logistic growth, Eq 1 | `d/dt(cells) <- kgrow * (1 - eff) * cells * (1 - cells / cellmax)` | same | Section 2.7 and Eq 1 (Section 3.3) |
+| Drug efficacy | `eff <- imax * D / (D + ic50)` | same | Section 2.7, Emax equation |
+| lambda (`lkgrow`) | 0.652 /day | 0.460 /day | Figure 5c |
+| K (`lcellmax`) | 2.45 x 10^5 cells | 2.19 x 10^5 cells | Figure 5c |
+| IC50 (`lic50`) | 6.06 x 10^-3 ug/mL | 1.12 x 10^-3 ug/mL | Figure 5c |
+| Emax (`limax`) | 0.745 | 0.820 | Figure 5c |
+| Initial cell number | 1000 cells (dose into `cells`) | 1000 cells | Section 2.2 plating density; see Assumptions |
+
+The text corroborates the Figure 5c table: the IC50 of the complex is 5.4 times
+lower and its Emax 1.1 times higher (Discussion), and the IC50 falls by 82%
+(Conclusions).
+
+```{r ratios}
+ini_dox <- ui_dox$theta
+ini_qd <- ui_qd$theta
+ratios <- c(
+  ic50_ratio = exp(ini_dox[["lic50"]] - ini_qd[["lic50"]]),
+  emax_ratio = exp(ini_qd[["limax"]] - ini_dox[["limax"]]),
+  ic50_drop_pct = 100 * (1 - exp(ini_qd[["lic50"]] - ini_dox[["lic50"]]))
+)
+round(ratios, 3)
+stopifnot(
+  abs(ratios[["ic50_ratio"]] - 5.4) < 0.05,
+  abs(ratios[["emax_ratio"]] - 1.1) < 0.01,
+  abs(ratios[["ic50_drop_pct"]] - 82) < 0.5
+)
+```
+
+# Virtual experiment
+
+One "subject" per concentration, 1000 cells at t = 0 and a constant drug
+concentration over 14 days, as in Figure 5.
+
+```{r events}
+conc_levels <- c(0, 0.00005, 0.0005, 0.005, 0.05)
+obs_times <- seq(0, 14, by = 0.25)
+make_events <- function(n0 = 1000, times = obs_times, conc = conc_levels) {
+  ev <- lapply(seq_along(conc), function(i) {
+    rbind(
+      data.frame(id = i, time = 0, evid = 1, amt = n0, cmt = "cells"),
+      data.frame(id = i, time = times, evid = 0, amt = 0, cmt = "cells")
+    ) |>
+      mutate(CONC_DOXORUBICIN_UGML = conc[i])
+  })
+  do.call(rbind, ev)
+}
+ev <- make_events()
+sim_both <- bind_rows(
+  as.data.frame(rxode2::rxSolve(mod_dox, ev, keep = "CONC_DOXORUBICIN_UGML")) |>
+    mutate(formulation = "Doxorubicin alone (Figure 5b)"),
+  as.data.frame(rxode2::rxSolve(mod_qd, ev, keep = "CONC_DOXORUBICIN_UGML")) |>
+    mutate(formulation = "DOX-N-GQD (Figure 5a)")
+) |>
+  mutate(conc = factor(CONC_DOXORUBICIN_UGML, levels = conc_levels))
+```
+
+# Replicate Figure 5
+
+```{r fig5, fig.cap = "Replicates the model curves of Figure 5a (DOX-N-GQD) and Figure 5b (doxorubicin alone) of Frieler 2021."}
+ggplot(sim_both, aes(time, cells, colour = conc)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~formulation) +
+  scale_y_continuous(labels = scales::label_comma()) +
+  labs(x = "Time (day)", y = "Cell count", colour = "Doxorubicin\n(ug/mL)") +
+  theme_bw()
+```
+
+## Comparison with the published curves
+
+The maintainers digitised the drawn model curves of Figure 5 at days 9, 11 and
+13, where no data points or error bars overlap them (values in thousands of
+cells, read to about +/- 2 thousand).
+
+```{r digitised}
+digitised <- tibble::tribble(
+  ~formulation, ~conc, ~time, ~published,
+  "Doxorubicin alone (Figure 5b)", 0, 9, 145,
+  "Doxorubicin alone (Figure 5b)", 0, 11, 206,
+  "Doxorubicin alone (Figure 5b)", 0, 13, 233,
+  "Doxorubicin alone (Figure 5b)", 0.0005, 9, 124,
+  "Doxorubicin alone (Figure 5b)", 0.0005, 11, 191,
+  "Doxorubicin alone (Figure 5b)", 0.0005, 13, 227,
+  "Doxorubicin alone (Figure 5b)", 0.005, 9, 41,
+  "Doxorubicin alone (Figure 5b)", 0.005, 11, 78,
+  "Doxorubicin alone (Figure 5b)", 0.005, 13, 129,
+  "Doxorubicin alone (Figure 5b)", 0.05, 9, 7,
+  "Doxorubicin alone (Figure 5b)", 0.05, 11, 10,
+  "Doxorubicin alone (Figure 5b)", 0.05, 13, 15,
+  "DOX-N-GQD (Figure 5a)", 0, 9, 49,
+  "DOX-N-GQD (Figure 5a)", 0, 11, 93,
+  "DOX-N-GQD (Figure 5a)", 0, 13, 141,
+  "DOX-N-GQD (Figure 5a)", 0.00005, 9, 44,
+  "DOX-N-GQD (Figure 5a)", 0.00005, 11, 75,
+  "DOX-N-GQD (Figure 5a)", 0.00005, 13, 104,
+  "DOX-N-GQD (Figure 5a)", 0.0005, 9, 23,
+  "DOX-N-GQD (Figure 5a)", 0.0005, 11, 31,
+  "DOX-N-GQD (Figure 5a)", 0.0005, 13, 35,
+  "DOX-N-GQD (Figure 5a)", 0.005, 9, 8,
+  "DOX-N-GQD (Figure 5a)", 0.005, 11, 9,
+  "DOX-N-GQD (Figure 5a)", 0.005, 13, 9,
+  "DOX-N-GQD (Figure 5a)", 0.05, 9, 5,
+  "DOX-N-GQD (Figure 5a)", 0.05, 11, 5,
+  "DOX-N-GQD (Figure 5a)", 0.05, 13, 5
+)
+cmp <- digitised |>
+  left_join(
+    sim_both |>
+      transmute(formulation, conc = CONC_DOXORUBICIN_UGML, time, simulated = cells / 1000),
+    by = c("formulation", "conc", "time")
+  ) |>
+  mutate(diff = simulated - published, pct_diff = 100 * diff / published)
+cmp |>
+  mutate(across(c(simulated, diff, pct_diff), \(x) round(x, 1))) |>
+  rename(
+    "Formulation" = formulation, "Doxorubicin (ug/mL)" = conc, "Day" = time,
+    "Published curve (x1000)" = published, "Simulated (x1000)" = simulated,
+    "Difference (x1000)" = diff, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+```
+
+Every free-doxorubicin curve and the N-GQD-only control are reproduced within
+the digitising error. The `0.00005` ug/mL free-drug curve is hidden under the
+control curve in Figure 5b and is not listed.
+
+```{r fig5-check}
+reproduced <- cmp |>
+  filter(formulation == "Doxorubicin alone (Figure 5b)" | conc == 0)
+stopifnot(all(abs(reproduced$diff) < 4))
+```
+
+The treated DOX-N-GQD curves of Figure 5a are **not** reproduced by the
+Figure 5c parameters. At 0.00005 and 0.0005 ug/mL the published curves lie
+below the simulation; at 0.005 and 0.05 ug/mL they lie above it and level
+off at about 9,000 and 5,000 cells from day 9 onward, a plateau that a
+logistic model with K = 2.19 x 10^5 cannot produce at any initial cell
+number. The Figure 5c table
+is internally consistent with the text (the 5.4-fold IC50, 1.1-fold Emax and
+82% IC50 statements above), so the packaged model follows the table; the
+plotted curves of Figure 5a appear to come from a different parameter set or
+curve-specific settings that the paper does not report.
+
+```{r fig5a-mismatch}
+cmp |>
+  filter(formulation == "DOX-N-GQD (Figure 5a)", conc > 0) |>
+  group_by(conc) |>
+  summarise(mean_pct_diff = round(mean(pct_diff), 0), .groups = "drop") |>
+  rename("Doxorubicin (ug/mL)" = conc, "Mean difference vs Figure 5a curve (%)" = mean_pct_diff) |>
+  knitr::kable()
+```
+
+# Closed-form check
+
+With a constant concentration the model has the logistic closed form
+$N(t) = K / (1 + (K - N_0)/N_0 \cdot e^{-\lambda (1 - \varepsilon) t})$. The ODE
+solution must agree with it to solver precision.
+
+```{r closed-form}
+closed_form <- function(theta, conc, t, n0 = 1000) {
+  k <- exp(theta[["lcellmax"]])
+  eff <- exp(theta[["limax"]]) * conc / (conc + exp(theta[["lic50"]]))
+  k / (1 + (k - n0) / n0 * exp(-exp(theta[["lkgrow"]]) * (1 - eff) * t))
+}
+cf <- sim_both |>
+  mutate(
+    exact = ifelse(
+      grepl("alone", formulation),
+      closed_form(ini_dox, CONC_DOXORUBICIN_UGML, time),
+      closed_form(ini_qd, CONC_DOXORUBICIN_UGML, time)
+    ),
+    rel_err = abs(cells - exact) / exact
+  )
+max(cf$rel_err)
+stopifnot(max(cf$rel_err) < 1e-4)
+```
+
+# Simulated MTT assay (Figure 7c)
+
+The authors used the Figure 5c parameters to simulate MTT assays read on days
+2, 4, 6 and 8 (Figure 7). The maintainers reproduce that simulation as percent
+cell death relative to the drug-free control of the same model,
+`100 * (1 - N(D) / N(0))`, for 5000 cells per well (the MTT plating density,
+Section 2.3) with drug added 24 h after plating, so that day `d` is `d - 1`
+days of exposure. The paper does not state these settings.
+
+```{r mtt}
+mtt_conc <- c(0, 0.0005, 0.001, 0.005, 0.01, 0.05, 0.1, 0.2, 0.4, 0.8, 1)
+mtt_days <- c(2, 4, 6, 8)
+ev_mtt <- make_events(n0 = 5000, times = mtt_days - 1, conc = mtt_conc)
+mtt <- bind_rows(
+  as.data.frame(rxode2::rxSolve(mod_dox, ev_mtt, keep = "CONC_DOXORUBICIN_UGML")) |>
+    mutate(formulation = "Doxorubicin alone"),
+  as.data.frame(rxode2::rxSolve(mod_qd, ev_mtt, keep = "CONC_DOXORUBICIN_UGML")) |>
+    mutate(formulation = "DOX-N-GQD"),
+  # DOX-N-GQD Emax and IC50 with the free-drug lambda and K
+  as.data.frame(rxode2::rxSolve(
+    rxode2::ini(ui_qd, lkgrow = ini_dox[["lkgrow"]], lcellmax = ini_dox[["lcellmax"]]),
+    ev_mtt,
+    keep = "CONC_DOXORUBICIN_UGML"
+  )) |>
+    mutate(formulation = "DOX-N-GQD, free-drug lambda and K")
+) |>
+  mutate(day = time + 1) |>
+  group_by(formulation, day) |>
+  mutate(pct_death = 100 * (1 - cells / cells[CONC_DOXORUBICIN_UGML == 0])) |>
+  ungroup()
+```
+
+```{r fig7c, fig.cap = "Replicates Figure 7c of Frieler 2021 (simulated MTT assay; solid = doxorubicin alone, dashed = DOX-N-GQD)."}
+ggplot(filter(mtt, formulation != "DOX-N-GQD, free-drug lambda and K"), aes(CONC_DOXORUBICIN_UGML, pct_death, colour = factor(day), linetype = formulation)) +
+  geom_line() +
+  geom_point() +
+  labs(x = "Drug concentration (ug/mL)", y = "% cell death", colour = "Day", linetype = NULL) +
+  theme_bw()
+```
+
+```{r fig7c-plateau}
+plateau <- mtt |>
+  filter(CONC_DOXORUBICIN_UGML == max(mtt_conc)) |>
+  select(formulation, day, pct_death) |>
+  mutate(pct_death = round(pct_death, 1)) |>
+  pivot_wider(names_from = formulation, values_from = pct_death) |>
+  mutate(
+    `Figure 7c, solid (read)` = c(37, 72, 83, 85),
+    `Figure 7c, dashed (read)` = c(40, 75, 87, 89)
+  )
+plateau |>
+  rename("Day" = day) |>
+  knitr::kable()
+stopifnot(
+  abs(plateau[["Doxorubicin alone"]][1] - 37) < 3,
+  all(plateau[["DOX-N-GQD"]] < plateau[["Doxorubicin alone"]]),
+  all(plateau[["DOX-N-GQD, free-drug lambda and K"]] > plateau[["Doxorubicin alone"]])
+)
+```
+
+The free-drug simulation reproduces the solid Figure 7c curves at day 2 and
+4 and runs a few points high by day 8. The DOX-N-GQD model, run with its own
+slower-growing N-GQD control, gives *less* relative cell death than the free
+drug at every day, whereas the dashed curves of Figure 7c lie above the solid
+ones. The ordering of Figure 7c is recovered when the DOX-N-GQD Emax and IC50
+are combined with the free-drug lambda and K (last model column), which
+suggests the authors' Figure 7 simulation used the free-drug growth parameters
+for both formulations. Figure 7a, the IC50 read
+from those simulated curves, is not reproduced: its day-2 value of 2.2 ug/mL
+cannot be read from curves whose plateau stays below 50%, and the paper does
+not say how it was computed.
+
+# Assumptions and deviations
+
+* **Initial cell number.** The fit's initial count is not reported, and the
+  plating density varied between 500, 1000 and 2000 cells per well by
+  experiment. 1000 cells at t = 0 reproduces the control curves of both
+  panels of Figure 5 and every free-drug curve, so the vignette uses it. Users
+  supply the count as a dose into `cells`.
+* **Time origin.** The model treats the drug as present from t = 0 at a
+  constant concentration; Figure 5 plots time from day 0 and the drug was
+  added 24 h after plating. No drug degradation or uptake is modelled, as in
+  the paper.
+* **Residual error.** The paper fitted by minimising the sum of squared
+  residuals and reports no residual-error magnitude, so the models are
+  deterministic with no error model.
+* **Figure 5a.** The Figure 5c parameters for DOX-N-GQD do not reproduce the
+  treated curves drawn in Figure 5a (see above); the packaged values are the
+  tabulated ones, which the text corroborates.
+* **Figure 7.** The MTT simulation settings (plating, exposure time, the
+  growth parameters used for DOX-N-GQD) are not stated; the reproduction above
+  uses the stated plating density and each model's own parameters.
+* **Covariate.** The applied concentration is the new canonical covariate
+  `CONC_DOXORUBICIN_UGML`, a member of the in vitro `CONC_<drug>_<units>`
+  family. For the complex it is the doxorubicin content, as the paper reports
+  all DOX-N-GQD concentrations.
+* **Parameter names.** The paper's Emax (a maximum fractional reduction of
+  the growth rate) is encoded as `limax` and its IC50 as `lic50`; lambda is
+  `lkgrow` and the carrying capacity K is `lcellmax`, following the
+  doxorubicin cell-growth models of McKenna 2017.
+* **PKNCA.** There is no pharmacokinetic component, so no NCA is performed;
+  the closed-form and digitised-curve checks above replace it.
+* **Errata.** No erratum or correction was found for this article (checked
+  2026-12-26).
