@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhou 2022 danofloxacin IV/IM PK and ex vivo Pasteurella multocida / Haemophilus parasuis PD ([doi:10.3389/fvets.2022.811967](https://doi.org/10.3389/fvets.2022.811967)) -- healthy crossbred piglets.
+- Add Huang 2022 acetylkitasamycin ([doi:10.3390/antibiotics11020283](https://doi.org/10.3390/antibiotics11020283)) -- weaned piglets (pulmonary epithelial lining fluid PK and ex vivo Streptococcus suis PD).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
