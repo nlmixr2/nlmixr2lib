@@ -1,0 +1,29 @@
+names:
+- ERYTHROCYTE_SEDIMENTATION_RATE
+type: continuous
+scope: general
+units: mm/h
+description: Erythrocyte sedimentation rate (Westergren or equivalent), a non-specific
+  marker of systemic inflammation. Covers baseline and time-varying usages; each model's
+  `covariateData[[ERYTHROCYTE_SEDIMENTATION_RATE]]$notes` must state which, and the
+  paper-specific reference value used for power scaling.
+source_aliases:
+- alias: ESR
+  note: '`ESR` -- printed name and NONMEM data column in Xiong 2021 and the Samuels
+    2025 Data S1 code. Used in `Samuels_2025_infliximab.R`. Also the name under which
+    `Zhao_2026_infliximab.R` documents ESR in `covariatesDataExcluded` (screened,
+    not retained).'
+  from: bullet
+example_models:
+- Samuels_2025_infliximab.R
+- Xiong_2021_infliximab.R
+- Bauman_2020_infliximab.R
+notes: 'Reference: used with power scaling `(ERYTHROCYTE_SEDIMENTATION_RATE / ref)^exponent`.
+  Reference values observed: 9 mm/h (Xiong 2021 paediatric Crohn''s disease infliximab
+  model, as carried by Samuels 2025; Bauman 2020 paediatric IBD infliximab model,
+  the cohort median). Spelled out rather than the clinical abbreviation `ESR`, following
+  the standing preference for new covariate canonicals. The power form is undefined
+  at 0 mm/h; models must document how a reported zero is floored. Distinct from [[CRP]],
+  the other routine acute-phase marker, which is a concentration rather than a rate.'
+gloss: canonical for erythrocyte sedimentation rate
+section: Inflammation markers

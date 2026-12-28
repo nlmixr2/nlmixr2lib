@@ -1,0 +1,13 @@
+names:
+- gametocyte_status
+role: 'Observed gametocyte carriage as a binary rxode2 endpoint, `gametocyte_status
+  ~ c(p0_gametocyte)`: category 1 = gametocyte-negative, 2 = gametocyte-positive;
+  the likelihood is Bernoulli on the model probability of positivity.'
+example_models:
+- Bousema_2010_malaria_gametocyte_prevalence_kenya.R
+- Bousema_2010_malaria_gametocyte_prevalence_tanzania.R
+notes: A categorical OUTPUT, built like `ada_status`. A dataset coding positivity
+  as 1 / negativity as 0 must add 1 before fitting. A gametocyte DENSITY endpoint
+  is continuous and is `gametocyte_density`.
+gloss: canonical binary gametocyte-carriage status output
+section: Markov state-occupancy probabilities (`s_<state>` namespace)

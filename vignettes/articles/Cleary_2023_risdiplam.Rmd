@@ -90,8 +90,8 @@ naming its origin. They are collected here for review.
 | `etalcl` | 0.0678 (26.0% CV) | Table 2, Random effects |
 | `etalktr` | 0.272 (52.2% CV) | Table 2, Random effects |
 | `etalvc` | 0.0651 (25.5% CV) | Table 2, Random effects |
-| `propSdVenous` | sqrt(0.0546) = 0.234 | Table 2, "sigma1 proportional-venous (CV) 0.0546 (23.4%)" |
-| `propSdCapillary` | sqrt(0.117) = 0.342 | Table 2, "sigma2 proportional-capillary (CV) 0.117 (34.2%)" |
+| `propSd_venous` | sqrt(0.0546) = 0.234 | Table 2, "sigma1 proportional-venous (CV) 0.0546 (23.4%)" |
+| `propSd_capillary` | sqrt(0.117) = 0.342 | Table 2, "sigma2 proportional-capillary (CV) 0.117 (34.2%)" |
 | Allometric form `[WT/33]^exp` | reference 33 kg | Table 2 footnote |
 | Maturation form `Age/(Age + Age50)` | n/a | Table 2 footnote |
 | Three transit compartments + 2-compartment disposition | n/a | Sect. 2.1; ESM Sect. 2 |

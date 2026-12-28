@@ -1,0 +1,28 @@
+names:
+- lfhair
+type: log-transformed-pk
+role: Log of the unitless fraction of the drug eliminated from the central compartment
+  that is deposited into a non-eliminating `hair` accumulation compartment, `d/dt(hair)
+  <- fhair * kel * central`. The deposited fraction does not reduce plasma elimination
+  (the hair term is a side branch of the elimination flux, not a separate clearance),
+  so mass in `hair` is a running record of exposure. The bare counterpart inside `model`
+  is `fhair`; covariate effects follow the standard `e_<cov>_fhair` shape.
+source_aliases:
+- alias: Frac
+  note: '`Frac` -- Ngara 2020 Equation 3 and Tables 3 / 5 (''amount of drug cleared
+    into the hair as a proportion of the amount of drug in plasma at steady-state
+    troughs'').'
+  from: bullet
+example_models:
+- Ngara_2020_atazanavir.R
+- Ngara_2020_ritonavir.R
+notes: 'Shares its shape with the `f<matrix>` family below (`lf<matrix>`, a secondary-matrix:plasma
+  **concentration ratio** with no kinetics) but is a different quantity: `fhair` multiplies
+  an elimination **flux** into a kinetic state, and the hair concentration is that
+  state divided by `vhair`, not `fhair * Cc`. A paper that instead reports a hair:plasma
+  concentration ratio as a time-invariant scale factor with no hair compartment belongs
+  under `f<matrix>`, not here. Ngara 2020''s own prose calls `Frac` a hair-to-plasma-trough
+  ratio, but its Equation 3 makes it a fraction of the elimination flux, and the equation
+  governs. Ratified by the maintainers with the Ngara 2020 extraction.'
+gloss: canonical log-transformed fraction of plasma elimination deposited in hair
+section: Log-transformed structural PK parameters

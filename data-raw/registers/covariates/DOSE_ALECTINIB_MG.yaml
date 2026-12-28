@@ -1,0 +1,22 @@
+names:
+- DOSE_ALECTINIB_MG
+type: continuous
+scope: specific
+units: mg
+description: The alectinib dose per twice-daily oral administration in force at the
+  time point, in mg (standard 600 mg; reduced 450, 300 or 150 mg; 150 mg capsules).
+  Time-varying within a subject when the dose is adapted.
+source_aliases:
+- alias: dose
+  note: '`dose` -- Lin 2024 JMbayes2 longitudinal sub-model (''alectinib dose at time
+    of plasma sampling''). The paper prints no units or levels; the 150 mg capsule
+    coding is inferred from its own estimates (see the model''s `covariateData` notes).'
+  from: bullet
+example_models: Lin_2024_alectinib.R
+notes: 'Reference: enters a linear effect on the transformed trough concentration
+  as the capsule count `DOSE_ALECTINIB_MG / 150` (Lin 2024 Supplementary Figure S7,
+  coefficient 7.2847 per capsule). Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family. Per ADMINISTRATION, not per day: 600 mg twice daily is `DOSE_ALECTINIB_MG
+  = 600`.'
+gloss: canonical for the alectinib dose per twice-daily administration, in mg
+section: Inflammation markers

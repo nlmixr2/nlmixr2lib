@@ -1,0 +1,13 @@
+names:
+- lkcap
+- lpmod
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lkcap: drug-independent capillary non-esterified fatty acid release rate.
+  lpmod: amplification factor on moderator pool in fatty acid formation.
+example_models:
+- Ahlstrom_2010_nicotinicAcid_rat.R
+- Tapani_2014_nicotinicAcid_rat.R
+gloss: canonical parameters shared by the Ahlstrom 2010 and Tapani 2014 models
+section: Parameters shared within one model lineage

@@ -38,6 +38,8 @@ Liesenfeld_2006_dabigatran_ECT <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lslope0")
+
   compartmentData <- list(
     depot = list(analyte = "dabigatran ECT", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "dabigatran ECT", units = "mg", specimen = "plasma", verified = FALSE),

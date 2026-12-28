@@ -1,0 +1,306 @@
+---
+title: "Clozapine and norclozapine rat brain/plasma PK (Li 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clozapine and norclozapine rat brain/plasma PK (Li 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2014_clozapine_rat"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Li_2014_clozapine_rat"))$description`
+* Article: [J Transl Med 2014;12:203](https://doi.org/10.1186/1479-5876-12-203)
+* Supplement (NONMEM control stream): Additional file 1 of the article.
+
+This model describes unbound clozapine and norclozapine
+(N-desmethylclozapine) concentrations in rat plasma and brain
+extracellular fluid (ECF), the latter sampled by quantitative
+microdialysis in the medial prefrontal cortex. The delayed appearance of
+each species in the brain is captured by a transit-compartment chain from
+plasma to brain (two transit compartments for clozapine, one for
+norclozapine), with the return from brain to plasma modelled as an
+apparent inter-compartmental clearance. Clozapine is converted to
+norclozapine in the plasma compartment through a separate apparent
+formation clearance.
+
+# Population
+
+Nine male Wistar rats (Harlan, Zeist, The Netherlands) were studied: four
+received a single 10 mg/kg subcutaneous dose of clozapine (mean body
+weight 0.35 kg) and five received a single 10 mg/kg subcutaneous dose of
+norclozapine (mean body weight 0.34 kg). Unbound clozapine and
+norclozapine were quantified by LC-MS/MS in plasma (9 sampling times,
+0-480 min) and in brain ECF (18 microdialysis intervals, -30 to 480 min).
+Norclozapine concentrations in brain following clozapine dosing were below
+the limit of quantification, so the clozapine-to-brain-norclozapine
+pathway is informed only by the direct-norclozapine cohort (Li 2014,
+Methods and Figure 4D). The model was fit in NONMEM 7.2 with FOCE-I
+(ADVAN13) and uncertainty obtained from a 1000-replicate non-parametric
+bootstrap (Table 1).
+
+The same information is available programmatically via
+`readModelDb("Li_2014_clozapine_rat")()$population`.
+
+# Source trace
+
+Every parameter carries an in-file comment pointing at Li 2014 Table 1;
+the structural ODEs are transcribed from the NONMEM `$DES` block in
+Additional file 1. The table collects the provenance in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CLclo/F) | 0.5 L/min | Table 1, clozapine |
+| `lcl_form_norcloz` (Clclo-met/F) | 0.055 L/min | Table 1, norclozapine |
+| `lvc` (Vclo-p/F) | 19.4 L | Table 1, clozapine |
+| `lka` (Kaclo) | 0.00801 1/min | Table 1, clozapine |
+| `lq` (Qclo/F) | 2.01 L/min | Table 1, clozapine |
+| `lvecf` (Vclo-b/F) | 0.214 L (fixed) | Table 1, clozapine |
+| `lktr` (Ktr1) | 0.0125 1/min | Table 1, clozapine |
+| `lfdepot` (Fclo) | 1 (fixed) | Table 1, clozapine |
+| `lcl_norcloz` (CLmet/F) | 0.419 L/min | Table 1, norclozapine |
+| `lvc_norcloz` (Vmet-p/F) | 2.95 L | Table 1, norclozapine |
+| `lka_norcloz` (Kamet) | 0.00277 1/min | Table 1, norclozapine |
+| `lq_norcloz` (Qmet/F) | 0.388 L/min | Table 1, norclozapine |
+| `lvecf_norcloz` (Vmet-b/F) | 0.25 L (fixed) | Table 1, norclozapine |
+| `lktr_norcloz` (Ktr2) | 0.00517 1/min | Table 1, norclozapine |
+| `lfdepot_norcloz` (Fmet) | 1 (fixed) | Table 1, norclozapine |
+| BAV (omega SD) Qclo, Fclo, Ktr1, CLmet, Vmet-p, Kamet | 0.193, 0.259, 0.05, 0.111, 0.168, 0.371 | Table 1, "BAV" |
+| Proportional residual (plasma/brain, each species) | 0.109, 0.0367, 0.0762, 0.014 | Table 1, "Residual error" |
+| `d/dt(...)` disposition (9 states) | n/a | Additional file 1, `$MODEL` / `$DES` |
+
+# Virtual cohort and simulation
+
+Original observed data are not publicly available. The figures below use a
+virtual cohort of 200 rats per dosing scenario (ample for a VPC-style
+band), simulated with the between-animal variability of the published
+model. The doses match the study: 3.5 mg clozapine (10 mg/kg x 0.35 kg)
+or 3.4 mg norclozapine (10 mg/kg x 0.34 kg) into the respective
+subcutaneous depot.
+
+```{r cohort}
+set.seed(20141203)
+mod <- readModelDb("Li_2014_clozapine_rat")
+
+n_rat <- 200L
+t_obs <- seq(0, 480, by = 5)
+
+# Build the event table explicitly. Observation rows carry an ODE-state
+# `cmt` ("central") and `dvid = 1L` so rxode2 returns every algebraic
+# observable (Cc, Cecf, Cc_norcloz, Cecf_norcloz) as a column at each
+# observation time; dose rows target the subcutaneous depot.
+make_events <- function(n, dose_amt, dose_cmt) {
+  ids <- seq_len(n)
+  dplyr::bind_rows(
+    tidyr::expand_grid(id = ids, time = 0) |>
+      dplyr::mutate(amt = dose_amt, evid = 1L, cmt = dose_cmt, dvid = NA_integer_),
+    tidyr::expand_grid(id = ids, time = t_obs) |>
+      dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Clozapine-dosing scenario (3.5 mg = 10 mg/kg x 0.35 kg SC).
+ev_clo <- make_events(n_rat, 3.5, "depot")
+# Norclozapine-dosing scenario (3.4 mg = 10 mg/kg x 0.34 kg SC).
+ev_met <- make_events(n_rat, 3.4, "depot_norcloz")
+stopifnot(!anyDuplicated(unique(ev_clo[, c("id", "time", "evid")])))
+
+sim_clo <- rxode2::rxSolve(mod, events = ev_clo) |> as.data.frame()
+sim_met <- rxode2::rxSolve(mod, events = ev_met) |> as.data.frame()
+```
+
+Deterministic typical-value profiles (between-animal variability zeroed)
+are used for the structural checks below.
+
+```{r simulate-typical}
+mod_typ <- mod |> rxode2::zeroRe()
+typ_clo <- rxode2::rxSolve(mod_typ, events = ev_clo[ev_clo$id == 1L, ]) |>
+  as.data.frame()
+typ_met <- rxode2::rxSolve(mod_typ, events = ev_met[ev_met$id == 1L, ]) |>
+  as.data.frame()
+```
+
+# Structural checks
+
+The transit-compartment chain is the central structural feature of the
+model: drug must appear in brain ECF *later* than in plasma, and
+norclozapine (a formed metabolite) must appear only after clozapine. These
+are deterministic consequences of the transcribed ODEs and hold
+independent of the random draw.
+
+```{r structural-checks}
+tmax_of <- function(df, col) df$time[which.max(df[[col]])]
+
+# Clozapine dosing: brain ECF peak must lag the plasma peak (transit delay).
+tmax_plasma <- tmax_of(typ_clo, "Cc")
+tmax_brain <- tmax_of(typ_clo, "Cecf")
+
+# Norclozapine (formed in plasma) must be present and positive.
+max_nor_plasma <- max(typ_clo$Cc_norcloz)
+
+stopifnot(
+  # No NaN/negative concentrations anywhere in either scenario.
+  all(is.finite(typ_clo$Cc)), all(typ_clo$Cc >= 0),
+  all(is.finite(typ_clo$Cecf)), all(typ_clo$Cecf >= 0),
+  all(is.finite(typ_met$Cc_norcloz)), all(typ_met$Cc_norcloz >= 0),
+  all(is.finite(typ_met$Cecf_norcloz)), all(typ_met$Cecf_norcloz >= 0),
+  # Brain peak is delayed relative to plasma (transit-chain signature).
+  tmax_brain > tmax_plasma,
+  # Clozapine is converted to norclozapine in plasma.
+  max_nor_plasma > 0
+)
+
+cat(sprintf(
+  "Clozapine plasma Tmax = %.0f min; brain ECF Tmax = %.0f min (delay = %.0f min).\n",
+  tmax_plasma, tmax_brain, tmax_brain - tmax_plasma
+))
+```
+
+# Replicate published figures
+
+```{r figure-4, fig.cap = "Replicates Figure 4 of Li 2014: clozapine plasma (A) and brain ECF (B) and norclozapine plasma (C) after a 10 mg/kg subcutaneous dose of clozapine."}
+band <- function(df, col, label) {
+  df |>
+    group_by(time) |>
+    summarise(
+      Q05 = quantile(.data[[col]], 0.05, na.rm = TRUE),
+      Q50 = quantile(.data[[col]], 0.50, na.rm = TRUE),
+      Q95 = quantile(.data[[col]], 0.95, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    mutate(panel = label)
+}
+
+fig4 <- bind_rows(
+  band(sim_clo, "Cc", "A: clozapine plasma"),
+  band(sim_clo, "Cecf", "B: clozapine brain ECF"),
+  band(sim_clo, "Cc_norcloz", "C: norclozapine plasma")
+)
+
+ggplot(fig4, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (min)", y = "Unbound concentration (mg/L)",
+    caption = "Replicates Figure 4 of Li 2014 (10 mg/kg SC clozapine)."
+  )
+```
+
+```{r figure-5, fig.cap = "Replicates Figure 5 of Li 2014: norclozapine plasma (A) and brain ECF (B) after a 10 mg/kg subcutaneous dose of norclozapine."}
+fig5 <- bind_rows(
+  band(sim_met, "Cc_norcloz", "A: norclozapine plasma"),
+  band(sim_met, "Cecf_norcloz", "B: norclozapine brain ECF")
+)
+
+ggplot(fig5, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (min)", y = "Unbound concentration (mg/L)",
+    caption = "Replicates Figure 5 of Li 2014 (10 mg/kg SC norclozapine)."
+  )
+```
+
+# PKNCA characterization
+
+Li 2014 reports no non-compartmental summary table, so there is nothing to
+compare against; the block below characterizes the simulated clozapine
+plasma profile (per-animal Cmax, Tmax, AUClast, apparent terminal
+half-life) as a self-consistency check. Absorption is rate-limiting
+(Kaclo = 0.008 1/min is smaller than the plasma elimination rate constant
+0.0286 1/min), so the apparent terminal slope reflects flip-flop kinetics.
+
+```{r pknca}
+sim_nca <- sim_clo |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = "clozapine 3.5 mg SC") |>
+  dplyr::select(id, time, Cc, treatment)
+
+# A time = 0 row (Cc = 0 pre-dose for an extravascular dose) is already in
+# the grid; guarantee it defensively.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- ev_clo |>
+  dplyr::filter(evid == 1) |>
+  dplyr::transmute(id, time, amt = amt, treatment = "clozapine 3.5 mg SC")
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = 480,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+as.data.frame(nca_res$result) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  knitr::kable(caption = "Median simulated clozapine plasma NCA (200 rats, 10 mg/kg SC).")
+```
+
+# Assumptions and deviations
+
+- **Between-animal variability scale.** Table 1 reports the BAV column
+  as the standard deviation of eta (omega), not the variance: the smallest
+  entry, Ktr1 = 0.05, is described in Results as "5% (Ktr1)", and for an
+  exponential model an omega of 0.05 corresponds to a CV of about 5%,
+  whereas a variance of 0.05 would be a CV of about 23%. The model
+  therefore encodes each BAV entry as omega-squared.
+- **Clozapine clearance decomposition.** `lcl` (CLclo/F) is clozapine's
+  non-metabolic elimination clearance and `lcl_form_norcloz` (Clclo-met/F)
+  is the separate metabolic formation clearance; both leave the clozapine
+  plasma compartment. The Discussion's statement that the formation arm is
+  9.91% of total clozapine clearance (0.055 / (0.5 + 0.055)) confirms this
+  reading.
+- **Inter-compartmental clearance asymmetry.** In the NONMEM `$DES` code
+  (Additional file 1) the clozapine brain-to-plasma return divides the
+  apparent clearance Qclo by the brain volume on the brain-loss side
+  (Qclo/Vclo-b) and by the plasma volume on the plasma-gain side
+  (Qclo/Vclo-p); the two differ. The model reproduces the as-run code
+  exactly rather than symmetrizing it. For norclozapine both sides use
+  Qmet/Vmet-b, as in the code.
+- **Molar conversion.** Clozapine-to-norclozapine conversion is modelled
+  as a direct mass/mass transfer with no molecular-weight factor, matching
+  the control stream. Clozapine (326.8 g/mol) and norclozapine
+  (312.8 g/mol) differ by about 4%, which is absorbed into the apparent
+  norclozapine clearance and volume.
+- **Brain volumes fixed.** Vclo-b/F and Vmet-b/F were fixed to previously
+  published values because estimating them gave very poor precision
+  (Results).
+- **Units.** Clearances and rate constants are reported in L/min and
+  1/min, so time is minutes. Measured plasma and brain values are unbound
+  concentrations, so amount divided by apparent volume yields an unbound
+  concentration in mg/L.
+- **Human translation and receptor occupancy not packaged.** Li 2014 goes
+  on to scale this rat framework allometrically (exponents 0.75 on
+  clearance, 1 on volume, 0.25 on rate constants), couple it with
+  published human plasma PK, and predict human brain ECF concentrations
+  and receptor occupancy at six receptors. That human projection depends
+  on published human plasma PK and on receptor equilibrium dissociation
+  constants that are not reported in this article (they are cited to other
+  publications), so it is described here for context but is not packaged as
+  a model; this file is the rat plasma-brain PK model as fitted in Table 1.
+- **No correction notice** for this article was found as of 2026-12-24.

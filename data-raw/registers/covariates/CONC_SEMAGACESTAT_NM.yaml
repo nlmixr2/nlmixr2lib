@@ -1,0 +1,21 @@
+names:
+- CONC_SEMAGACESTAT_NM
+type: continuous
+scope: specific
+units: nM
+description: Applied (time-invariant) concentration of the gamma-secretase inhibitor
+  semagacestat (LY450139) in the medium of an in-vitro cell culture, supplied as an
+  exogenous covariate that inhibits gamma-secretase cleavage of the APP C-terminal
+  fragments C83 and C99. Applied experimental concentration in the in-vitro matrix;
+  distinct from a state-derived plasma concentration (`Cc`) and from the `CP_<drug>`
+  plasma-PD-driver family.
+example_models: Ortega_2013_semagacestat_shsy5y_invitro.R
+notes: 'Reference: enters the competitive gamma-secretase rate laws of Ortega 2013
+  Table 2 (uncompetitive constants reported as ''Large'') as `X`; set to 0 for the
+  drug-free control incubation. Specific scope because the value is bound to semagacestat
+  and to the in-vitro culture design. The in-vivo sibling `Ortega_2013_semagacestat_qsp.R`
+  derives the inhibitor concentration from the plasma state instead. Member of the
+  in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM sibling `CONC_DAPT_NM`).'
+gloss: canonical for static in-vitro semagacestat concentration driving a gamma-secretase
+  inhibition model
+section: Drug exposure metrics

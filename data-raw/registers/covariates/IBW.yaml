@@ -1,0 +1,58 @@
+names:
+- IBW
+type: continuous
+scope: general
+units: kg
+description: Ideal body weight in kg, derived from height (and usually sex) by the
+  Devine formula or its variants, or by the BMI method (the weight at a reference
+  body-mass index for the subject's height, `IBW = BMI_ref * (HT/100)^2`; in children
+  and adolescents BMI_ref is a BMI-for-age percentile for age and sex from a growth
+  reference). Some obesity-PK papers call the BMI-method value 'standard weight'.
+  Time-fixed at baseline unless the source paper states otherwise. Used in size-normalisation
+  of clearance / dose-rate in adult popPK models where the source paper reports IBW
+  as the preferred size descriptor over total body weight (e.g., when overweight subjects
+  pull clearance scaling away from the typical pattern).
+source_aliases:
+- alias: IBW
+  note: '`IBW` -- standard abbreviation used directly in Holford 1992.'
+  from: bullet
+- alias: WTstandard
+  note: '`WTstandard`, `WTstandard_adol`, `WTstandard_adu` -- ''standard weight''
+    of Zhang 2023 (Eqs. 1 and 2), a BMI-method IBW, after the excess-weight covariate
+    model of van Rongen et al.'
+  from: bullet
+example_models:
+- Holford_1992_tacrine.R
+- VanWart_2004_garenoxacin.R
+- Shoji_2011_pregabalin.R
+- Dirks_2008_cetuximab.R
+- Stoschus_2025_phenobarbital.R
+- GarciaHervalejo_2026_teicoplanin.R
+- Garreau_2021_vancomycin.R
+- Periclou_2021_cariprazine_initial.R
+- Duong_2022_gentamicin_hodiamont2017ijaa.R
+- Carral_2023_levofloxacin.R
+- Moes_2014_everolimus.R
+- FDA_2017_buprenorphine.R
+- Greppmair_2026_piperacillin.R
+- Goutelle_2025_rifampicin.R
+- Zhang_2023_vancomycin_separate.R
+- vanMoort_2021_factorviii.R
+notes: 'Reference: used with a linear ratio `(IBW / ref)` for clearance / dose-rate
+  normalisation. Reference values observed: 60 kg (Holford 1992 tacrine adult Alzheimer''s
+  population mean IBW). Specific scope until a second adult-popPK model ratifies the
+  name; at that point promote to `general`. Per-model `covariateData[[IBW]]$notes`
+  should record the formula the source paper used. The Holford-Peace 1992 variant
+  is: men IBW (kg) = 52 + 0.75 * (height_cm - 152); women IBW (kg) = 49 + 0.67 * (height_cm
+  - 152). The classic Devine 1974 formula is: men 50 + 2.3 * (height_in - 60); women
+  45.5 + 2.3 * (height_in - 60). Other variants (Robinson 1983, Miller 1983, Hamwi
+  1964) exist; the per-paper choice should be recorded so a user simulating against
+  IBW can match the source''s derivation. When the source dataset supplies IBW pre-computed,
+  the column name is typically `IBW` directly. When only `HT` + `SEXF` are provided,
+  the user must compute IBW externally using the source-paper formula before passing
+  it to the model. Other variants (Robinson 1983, Miller 1983, Hamwi 1964) exist,
+  as does the BMI method: adults `22 * (HT/100)^2` (Lemmens 2005), children and adolescents
+  a BMI-for-age percentile times `(HT/100)^2`, which needs a growth-reference lookup
+  and so is always computed outside the model;'
+gloss: canonical for ideal body weight
+section: Demographics

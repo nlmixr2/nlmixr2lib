@@ -1,0 +1,29 @@
+names:
+- IL10
+type: continuous
+scope: general
+units: pg/mL
+description: 'Serum (or plasma) interleukin-10 (IL-10) concentration. Anti-inflammatory
+  cytokine produced by monocytes / macrophages, regulatory T cells and B cells (including
+  malignant B cells, so baseline levels are often raised in B-cell lymphoma); it down-regulates
+  pro-inflammatory cytokine production and antigen presentation. Both baseline and
+  time-varying usages are covered; document per-model in `covariateData[[IL10]]$notes`
+  whether the column is baseline-only or time-varying. Units: equivalent to ng/L;
+  the two labels are numerically equivalent.'
+source_aliases:
+- alias: IL10BL
+  note: '`IL10BL`, `BLIL10`, `IL10_BASE` -- baseline IL-10 in NONMEM `$INPUT` columns
+    (the canonical drops the `B` / `BL` prefix per the `IL6` / `IL8` / `IL22` convention,
+    with baseline-vs-time-varying status documented in per-model notes).'
+  from: bullet
+example_models: BravoPadros_2026_odronextamab.R
+notes: 'Reference: used with power scaling `(IL10 / ref)^exponent`. Reference values
+  observed: 3.01 ng/L (Bravo Padros 2026, the median baseline IL-10 of the ELM-1 /
+  ELM-2 B-NHL cohort). Direct sibling of the registered `IL6`, `IL8`, `IL22` and `IFNG`
+  serum-cytokine canonicals but a biologically distinct, anti-inflammatory mediator,
+  NOT an alias of any of them; the cytokines are measured on separate assays and can
+  move independently. Bravo Padros 2026 reports that the interleukins were correlated
+  but that IL-10 was the most predictive of odronextamab clearance and the others
+  added nothing beyond it.'
+gloss: canonical for serum interleukin-10 concentration
+section: Inflammation markers

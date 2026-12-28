@@ -1,0 +1,22 @@
+names:
+- PRIOR_RADIATION
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received any prior radiotherapy (external-beam, brachytherapy,
+  or radionuclide-targeted) before the start of the analyzed treatment; 0 = radiotherapy-naive.
+  Time-fixed per subject.
+reference_category: 0 (radiotherapy-naive).
+example_models:
+- Lu_2017_polatuzumab_neuropathy.R
+- Medhora_2021_lisinopril_rat.R
+notes: 'Sibling of `PRIOR_ANTICANCER` (the broader any-modality indicator) and `PRIOR_VINCA`
+  / `PRIOR_PLATIN` (chemotherapy-class-specific siblings). Use this canonical when
+  the source paper distinguishes radiotherapy as a separate covariate from prior chemotherapy
+  / hormonal / immunotherapy exposure. Pre-authorized as a parallel-sibling canonical
+  in the `PRIOR_ANTICANCER` notes. Also covers experimental irradiation of animals
+  before the analysed dose (Medhora 2021: partial-body irradiation 35 days earlier);
+  record the radiation dose, field and interval in `covariateData[[PRIOR_RADIATION]]$notes`,
+  since the effect of irradiation on PK depends on the time since exposure.'
+gloss: canonical for prior radiotherapy exposure indicator
+section: Concomitant / prior medication

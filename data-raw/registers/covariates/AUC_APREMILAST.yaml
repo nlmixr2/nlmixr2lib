@@ -1,0 +1,25 @@
+names:
+- AUC_APREMILAST
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Per-subject (time-fixed) area under the apremilast plasma concentration-time
+  curve over the 12 h twice-daily dosing interval at steady state (AUCtau,ss), predicted
+  from a population PK model and supplied as a static exposure column to a sequentially
+  fitted exposure-response model that carries no PK compartments. Units: Document
+  per-model via `covariateData[[AUC_APREMILAST]]$units`. Must be on the same scale
+  as the `auc50` the consuming model carries.'
+example_models:
+- Okubo_2021_apremilast_pasi75.R
+- Okubo_2021_apremilast_pasi50.R
+- Okubo_2021_apremilast_spga.R
+notes: 'Reference: enters through an Emax term `emax * AUC / (auc50 + AUC)`. Set to
+  0 for placebo; the drug term then vanishes exactly. Okubo 2021 median week-16 values:
+  1065.4 (10 mg BID), 2030.6 (20 mg BID) and 3169.2 (30 mg BID) ng*h/mL. Member of
+  the `AUC_<DRUG>` family. Compute it from `modellib(''Okubo_2021_apremilast'')` as
+  individual `dose / cl` (dose in mg times 1000 for ng*h/mL with CL in L/h), or by
+  integrating `Cc` over one 12 h interval at steady state. A once-daily-equivalent
+  (24 h) apremilast AUC is twice this value and should not be supplied under this
+  name.'
+gloss: canonical for steady-state dosing-interval AUC of apremilast
+section: Drug exposure metrics

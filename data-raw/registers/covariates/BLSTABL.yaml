@@ -1,0 +1,32 @@
+names:
+- BLSTABL
+type: continuous
+scope: general
+units: 10^9 counts/L
+description: 'Baseline absolute count of blasts (immature lymphoid/myeloid precursor
+  cells) circulating in peripheral blood. Time-fixed baseline value. Units: equivalently
+  10^9 counts; reported as "x 10^9 counts" in Wu 2024 Table 2.'
+source_aliases:
+- alias: BLSTABL
+  note: '`BLSTABL` -- used in `Wu_2024_inotuzumab.R`, `Chen_2021_inotuzumabOzogamicin_crcri_trt.R`,
+    and `Chen_2021_inotuzumabOzogamicin_mrd_trt.R`.'
+  from: bullet
+example_models:
+- Wu_2024_inotuzumab.R
+- Chen_2021_inotuzumabOzogamicin_crcri_trt.R
+- Chen_2021_inotuzumabOzogamicin_mrd_trt.R
+notes: 'Reference: used with power scaling `(BLSTABL / <ref>)^exponent` or log-linear
+  scaling. Reference value observed: 0.352 x 10^9 counts/L (Wu 2024 Table 3, pooled
+  BCP-ALL median; 0.82 x 10^9 counts/L in adult BCP-ALL). Distinct from blasts in
+  bone marrow (different specimen) and from `BLSTPB` (percentage of blasts in peripheral
+  blood, used by the predecessor `Garrett_2019_inotuzumab.R` adult model -- a different
+  quantity on a different scale; do not interconvert or alias the two). Not applicable
+  for B-cell NHL patients in pooled BCP-ALL + NHL analyses (Wu 2024 retains the effect
+  only in BCP-ALL patients via the DIS_BCPALL gate). When supplying BLSTABL for an
+  NHL subject, set the value to the BCP-ALL reference (0.352) so the gated power term
+  evaluates to 1 numerically. In Chen 2021, the logistic regressions were fitted on
+  `log(BLSTABL)` in raw `cells/L` (Figure 2 x-axis 0-30, non-zero observations 17-27,
+  zero blasts at 0), so those models convert the canonical `10^9 counts/L` input inline
+  via `log(BLSTABL * 1e9 + 1)`. Scope promoted to `general` upon reuse by Chen 2021.'
+gloss: canonical for baseline absolute blast counts in peripheral blood
+section: Oncology
