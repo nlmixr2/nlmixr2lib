@@ -27866,6 +27866,28 @@ Each model MUST document the protocol name and the phase-to-column mapping in `c
   - `Minichmayr_2021_irinotecan.R` -- see `SNP_UGT1A1_RS8175347_HET`.
 - **Notes:** Companion to `SNP_UGT1A1_RS8175347_HET`. **Activity-ratio provenance caveat:** Toshimoto 2017 Supplementary Table 2A footnote a states that the 60.2 / 32.2 percent activity ratios assigned to \*28 were in fact measured for the *UGT1A1 \*6* polymorphism (Yamamoto 1998) and borrowed. A future extraction that needs a \*28-specific in vitro activity ratio must not take these numbers as \*28 measurements. The column itself is unaffected -- it encodes genotype, not activity -- but any model reusing it should carry its own sourced ratio.
 
+### SNP_UGT1A1_RS887829_HET (**canonical for UGT1A1 rs887829 C/T heterozygote indicator**)
+- **Description:** Binary genotype indicator for the *UGT1A1* promoter polymorphism rs887829 (c.-364C>T, in strong linkage disequilibrium with the *UGT1A1* \*28 promoter (TA)n repeat rs8175347). 1 = subject carries the heterozygous C/T genotype (one decreased-function T allele); 0 = otherwise (the union of C/C wild-type homozygotes and T/T homozygous-variant carriers, the latter flagged by the paired `SNP_UGT1A1_RS887829_HOM`). Time-fixed per subject (germline genotype).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (C/C wild-type homozygote, when paired with `SNP_UGT1A1_RS887829_HOM` = 0).
+- **Source aliases:**
+  - `UGT1A1 rs887829` (heterozygous C/T) -- Cindi 2022 Results and Supplementary Table S1.
+- **Example models:** `Cindi_2022_dolutegravir.R` (reduces apparent oral dolutegravir clearance by 10.8% relative to C/C, i.e. `cl *= (1 + e_ugt1a1_het_cl * SNP_UGT1A1_RS887829_HET + e_ugt1a1_hom_cl * SNP_UGT1A1_RS887829_HOM)` with `e_ugt1a1_het_cl = -0.108`; Cindi 2022 Supplementary Table S1).
+- **Notes:** Auto-approved member of the `SNP_<GENE>_RS<rsid>` family, paired with `SNP_UGT1A1_RS887829_HOM`. Although rs887829 is in strong linkage disequilibrium with *UGT1A1* \*28 (rs8175347), it is a distinct assayed SNP (MAF = 0.41 in the Southern African ADVANCE cohort of Cindi 2022) and must be kept separate from `SNP_UGT1A1_RS8175347_HET` / `SNP_UGT1A1_RS8175347_HOM`.
+
+### SNP_UGT1A1_RS887829_HOM (**canonical for UGT1A1 rs887829 T/T homozygous-variant indicator**)
+- **Description:** Binary genotype indicator for the *UGT1A1* promoter polymorphism rs887829 (c.-364C>T, in strong linkage disequilibrium with the *UGT1A1* \*28 promoter (TA)n repeat rs8175347). 1 = subject carries the homozygous-variant T/T genotype (two decreased-function T alleles); 0 = otherwise (the union of C/C wild-type homozygotes and C/T heterozygotes, the latter flagged by the paired `SNP_UGT1A1_RS887829_HET`). Time-fixed per subject (germline genotype).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** general
+- **Reference category:** 0 (C/C wild-type homozygote, when paired with `SNP_UGT1A1_RS887829_HET` = 0).
+- **Source aliases:**
+  - `UGT1A1 rs887829` (homozygous T/T) -- Cindi 2022 Results and Supplementary Table S1.
+- **Example models:** `Cindi_2022_dolutegravir.R` (reduces apparent oral dolutegravir clearance by 25.9% relative to C/C, i.e. `e_ugt1a1_hom_cl = -0.259`; Cindi 2022 Supplementary Table S1).
+- **Notes:** Auto-approved member of the `SNP_<GENE>_RS<rsid>` family, companion to `SNP_UGT1A1_RS887829_HET`. Distinct from `SNP_UGT1A1_RS8175347_HOM` (*UGT1A1* \*28).
+
 ### SNP_SLCO1B1_RS4149056_HET (**canonical for SLCO1B1 c.521T>C heterozygous (521T/C) indicator**)
 - **Description:** Binary genotype indicator for the *SLCO1B1* (OATP1B1 hepatic uptake transporter) c.521T>C polymorphism (rs4149056, V174A / p.Val174Ala): 1 = subject carries the heterozygous (521T/C) genotype; 0 = otherwise (the paired `SNP_SLCO1B1_RS4149056_HOM` flags the other variant stratum). Time-fixed per subject (germline genotype).
 - **Units:** (binary)

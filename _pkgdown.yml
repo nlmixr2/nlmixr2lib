@@ -4560,6 +4560,8 @@ navbar:
         href: articles/Chandasana_2024_abacavir_dolutegravir_lamivudine_pediatric.html
       - text: "Dolutegravir (Chanruang 2026)"
         href: articles/Chanruang_2026_dolutegravir.html
+      - text: "Dolutegravir (Cindi 2022)"
+        href: articles/Cindi_2022_dolutegravir.html
       - text: "Dolutegravir (Dickinson 2021)"
         href: articles/Dickinson_2021_dolutegravir.html
       - text: "Dolutegravir (Dickinson 2026)"
@@ -17718,6 +17720,7 @@ articles:
   - articles/Chuphan_2022_vancomycin
   - articles/Chupradit_2023_abacavir
   - articles/Chykharivska_2025_levetiracetam
+  - articles/Cindi_2022_dolutegravir
   - articles/Cirincione_2017_exenatide
   - articles/Cirincione_2017_exenatide_er
   - articles/Cirincione_2017_exenatide_qt
