@@ -1,0 +1,670 @@
+---
+title: "Ustekinumab (Pan 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ustekinumab (Pan 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Pan_2020_ustekinumab"))$reference`
+* Description (final mixture model): `r rxode2::rxode(readModelDb("Pan_2020_ustekinumab"))$description`
+* Description (single-population model): `r rxode2::rxode(readModelDb("Pan_2020_ustekinumab_single"))$description`
+* Article: <https://doi.org/10.1111/cts.12725> (open access; PMC7070790)
+* Supplementary Materials (Figures S1-S7, Table S1, NONMEM Code S1-S3):
+  available from the article landing page.
+
+Pan 2020 fitted a one-compartment population PK model for subcutaneous
+ustekinumab to real-world UK psoriasis data, then fitted an indirect-response
+turnover model of the Psoriasis Area and Severity Index (PASI) sequentially on
+the individual PK parameters. Ustekinumab inhibits the formation of psoriatic
+lesions through an Imax relationship. Table 3 reports two fits of the same PD
+data: a single-population model with one EC50, and the final model, in which a
+NONMEM `$MIXTURE` splits patients into a low-EC50 group (76.2%) and a high-EC50
+group (23.8%). Both are packaged, each joined to the same PK layer, as two
+model files:
+
+* `Pan_2020_ustekinumab` -- the final mixture model (Table 3, mixture column;
+  Code S3). The mixture class is the covariate `MIX_LOW_EC50`.
+* `Pan_2020_ustekinumab_single` -- the single-population model (Table 3,
+  single column; Code S2).
+
+```{r load-model}
+mod_mix <- rxode2::rxode(readModelDb("Pan_2020_ustekinumab"))
+mod_single <- rxode2::rxode(readModelDb("Pan_2020_ustekinumab_single"))
+```
+
+# Population
+
+The cohort comes from BSTOP (Biomarkers of Systemic Treatment Outcomes in
+Psoriasis), a prospective observational study at 60 UK dermatology centres,
+and its nested PSORT-D study, both drawn from the BADBIR registry. 491 adults on
+ustekinumab monotherapy contributed 797 serum samples (drug level and anti-drug
+antibodies) and 1590 PASI measurements in the first year of treatment. Samples
+were collected during routine care without regard to time since dose.
+
+Table 1 describes a typical biologic-treated psoriasis population: 65.2% men,
+median age 45.5 years (range 18.9-81.2), median weight 91.8 kg (48.2-174),
+median waist 104 cm (65-161), median serum creatinine 78 umol/L (46-403),
+85.7% white, 63.3% drinkers, 40.9% biologic-naive and median baseline PASI 12.1.
+57.4% received 45 mg and 42.6% received 90 mg (the label switches to 90 mg above
+100 kg), at weeks 0 and 4 and then every 12 weeks. The PK model used all 491
+patients. The PD model used the 348 with baseline PASI >= 10, the UK threshold
+for biologic therapy, and their 1136 PASI measurements.
+
+```{r population}
+str(readModelDb("Pan_2020_ustekinumab")()$population)
+```
+
+# Source trace
+
+Every `ini()` entry in the two model files carries an in-file comment naming
+its origin. They are collected here.
+
+Code S1 (the PK control stream) is the output of the PsN stepwise covariate
+search. Its values agree with Table 2 to rounding for most parameters, but not
+for all: `CLCREATININE1` is -0.354595 against -0.36 in Table 2, and `CLALCO1`
+is 0.144836 against 0.15. The Table 2 values are therefore used. Codes S2 and
+S3 print only initial estimates, so every PD value comes from Table 3.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` | 0.23 /day | Table 2 `ka` (RSE 16.1%) |
+| `lcl` | 0.44 L/day | Table 2 CL/F (RSE 6.7%) |
+| `lvc` | 10.2 L | Table 2 V/F (RSE 8.2%) |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Table 2 "(fix)"; Methods; Code S1 `TVCL`, `TVV` |
+| `e_bionaive_cl` | -0.13 | Table 2 "coeffbionaive on CL" (RSE 34.1%); Code S1 `THETA(4)` |
+| `e_creat_cl` | -0.36 | Table 2 "coeffcreatinine on CL" (RSE 35.5%); Code S1 `THETA(5)`, `(CREATININE/78)**THETA(5)` |
+| `e_waist_cl` | 0.84 | Table 2 "coeffwaist on CL" (RSE 18.0%); Code S1 `THETA(6)`, `(WAIST/104)**THETA(6)` |
+| `e_alcohol_use_cl` | 0.15, applied when `ALCOHOL_USE = 0` | Table 2 "coeffalcohol on CL" (RSE 42.7%); Code S1 `THETA(7)`, `IF(ALCO.EQ.0) CLALCO = (1 + THETA(7))` |
+| `etalcl`, `etalvc` block | 0.199809, 0.0603674, 0.133225 | Table 2 BSV 44.7% / 36.5%, corr 0.37; `(BSV/100)^2` |
+| `propSd` | 0.613 | Table 2 proportional error 61.3% |
+| `addSd` | 0.007 ug/mL | Table 2 additive error (SD) |
+| `lrbase` | 15.8 (mixture) / 15.5 (single) | Table 3 "Baseline PASI" |
+| `lkout` | 0.02 /day (both) | Table 3 `kout` |
+| `limax` | 1 (fixed) | Table 3 "Emax 1 (fix)"; Codes S2/S3 `1 FIX` |
+| `lic50_mix1`, `lic50_mix2` | 0.07, 1.21 ug/mL | Table 3 mixture "EC50 Mixture 1 / Mixture 2"; Code S3 `THETA(4)`, `THETA(5)` |
+| `lic50` (single) | 0.14 ug/mL | Table 3 single "EC50" |
+| `etalrbase` | 0.171396 / 0.190096 | Table 3 BSV on baseline 41.4% / 43.6% |
+| `etalkout` | 0.447561 / 0.440896 | Table 3 BSV on kout 66.9% / 66.4% |
+| `etalic50` | 0.182329 / 2.199289 | Table 3 BSV on EC50 42.7% / 148.3% |
+| `addSd_pasi` | 3.3 (both) | Table 3 additive error (SD) |
+| Mixture proportion 0.762 | `covariateData$MIX_LOW_EC50` notes | Results; Code S3 `$MIX P(1) = THETA(6)` |
+| Reference values 70 kg / 104 cm / 78 umol/L | n/a | Code S1 `$PK` |
+| ODEs, `pasi(0) <- rbase`, `kin <- rbase * kout`, Imax inhibition of `kin` | n/a | Codes S2/S3 `$PK` and `$DES`; Figure S1 |
+| Combined proportional + additive PK error | n/a | Code S1 `$ERROR` |
+| Additive PD error on PASI | n/a | Codes S2/S3 `$ERROR` |
+
+# Structural verification
+
+These checks use the typical-value model with no random effects, so they are
+exact and their bounds are tight.
+
+```{r helpers}
+# Observation rows name the ODE state `central` and carry dvid = 1; rxSolve
+# returns both Cc and pasi on them. useLinCmt = FALSE keeps the three-state
+# ODE system (the model has two outputs).
+ref_cov <- list(WT = 70, WAIST = 104, CREAT = 78, PRIOR_BIO = 1,
+                ALCOHOL_USE = 1, MIX_LOW_EC50 = 1)
+
+build_events <- function(dose_times, dose_amts, obs_times, cov, etas = NULL,
+                         id = 1L) {
+  dose <- data.frame(time = dose_times, amt = dose_amts, evid = 1L,
+                     cmt = "depot", dvid = NA_integer_)
+  obs <- data.frame(time = obs_times, amt = NA_real_, evid = 0L,
+                    cmt = "central", dvid = 1L)
+  d <- rbind(dose, obs)
+  d <- d[order(d$time, d$evid == 0L), ]
+  d$id <- id
+  for (nm in names(cov)) d[[nm]] <- cov[[nm]]
+  if (!is.null(etas)) for (nm in names(etas)) d[[nm]] <- etas[[nm]]
+  d
+}
+
+solve_typical <- function(model, events) {
+  rxode2::rxSolve(model, events, omega = NA, sigma = NA, useLinCmt = FALSE,
+                  returnType = "data.frame")
+}
+
+cl_at <- function(...) {
+  cov <- modifyList(ref_cov, list(...))
+  unique(solve_typical(mod_mix, build_events(0, 45, c(0, 14), cov))$cl)
+}
+```
+
+## Typical values and the covariate model
+
+```{r structural-typical}
+tv <- solve_typical(mod_mix, build_events(0, 45, c(0, 14), ref_cov))
+tv_s <- solve_typical(mod_single, build_events(0, 45, c(0, 14), ref_cov))
+
+stopifnot(
+  isTRUE(all.equal(unique(tv$cl), 0.44, tolerance = 1e-10)),
+  isTRUE(all.equal(unique(tv$vc), 10.2, tolerance = 1e-10)),
+  isTRUE(all.equal(tv$pasi[1], 15.8, tolerance = 1e-10)),
+  isTRUE(all.equal(tv_s$pasi[1], 15.5, tolerance = 1e-10)),
+  isTRUE(all.equal(unique(tv$ic50), 0.07, tolerance = 1e-10)),
+  isTRUE(all.equal(unique(tv_s$ic50), 0.14, tolerance = 1e-10)),
+  isTRUE(all.equal(unique(tv$kin), 15.8 * 0.02, tolerance = 1e-10))
+)
+ic50_grp2 <- unique(solve_typical(
+  mod_mix, build_events(0, 45, c(0, 14), modifyList(ref_cov, list(MIX_LOW_EC50 = 0)))
+)$ic50)
+stopifnot(isTRUE(all.equal(ic50_grp2, 1.21, tolerance = 1e-10)))
+```
+
+Each covariate multiplier is checked against the Code S1 `$PK` form.
+
+```{r structural-covariates}
+cov_check <- tibble::tribble(
+  ~Scenario,                               ~Model,                     ~Expected,
+  "Biologic-naive (PRIOR_BIO = 0)",        cl_at(PRIOR_BIO = 0),       0.44 * (1 - 0.13),
+  "No alcohol use (ALCOHOL_USE = 0)",      cl_at(ALCOHOL_USE = 0),     0.44 * (1 + 0.15),
+  "Weight 91.8 kg (cohort median)",        cl_at(WT = 91.8),           0.44 * (91.8 / 70)^0.75,
+  "Waist 120 cm",                          cl_at(WAIST = 120),         0.44 * (120 / 104)^0.84,
+  "Creatinine 120 umol/L",                 cl_at(CREAT = 120),         0.44 * (120 / 78)^-0.36
+)
+stopifnot(all(abs(cov_check$Model - cov_check$Expected) < 1e-10))
+
+cov_check |>
+  mutate(across(c(Model, Expected), \(x) round(x, 5))) |>
+  dplyr::rename("CL/F, model (L/day)" = Model,
+                "CL/F, expected (L/day)" = Expected) |>
+  knitr::kable()
+```
+
+## Drug-free steady state and lesion turnover
+
+With no drug the PASI state must stay at its baseline, because `kin` is pinned
+to `rbase * kout`. The Discussion quotes a lesion turnover half-life of 34.7
+days; `log(2) / 0.02` gives 34.66 days, so the Table 3 value of 0.02 /day is
+consistent with it.
+
+```{r structural-steady-state}
+undosed <- solve_typical(mod_mix, build_events(0, 0, seq(0, 364, by = 7), ref_cov))
+stopifnot(max(abs(undosed$pasi - 15.8)) < 1e-6)
+stopifnot(abs(log(2) / 0.02 - 34.7) < 0.05)
+```
+
+# PKNCA validation of the PK layer
+
+For a one-compartment model with first-order absorption and `F` folded into
+the apparent parameters, `AUC(0-inf)` after one dose equals `dose / (CL/F)`. A
+non-compartmental analysis of the typical-value profile must therefore recover
+CL/F. Both sides use the same parameters, so the bound is tight.
+
+```{r pknca}
+nca_times <- sort(unique(c(seq(0, 30, by = 0.25), seq(31, 250, by = 1))))
+nca_sim <- solve_typical(mod_mix, build_events(0, 45, nca_times, ref_cov))
+
+conc_df <- nca_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = 1L, treatment = "45 mg single dose", time = time, Cc = Cc)
+stopifnot(all(conc_df$Cc >= 0), any(conc_df$time == 0))
+
+dose_df <- data.frame(id = 1L, treatment = "45 mg single dose", time = 0, amt = 45)
+
+o_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id,
+                           concu = "ug/mL", timeu = "day")
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca <- as.data.frame(res$result)
+get_nca <- function(param) {
+  v <- nca$PPORRES[nca$PPTESTCD == param]
+  if (length(v) != 1L) stop("no unique NCA result for '", param, "'")
+  v
+}
+
+kel_tv <- 0.44 / 10.2
+tmax_expected <- log(0.23 / kel_tv) / (0.23 - kel_tv)
+cmax_expected <- (45 / 10.2) * (kel_tv / 0.23)^(kel_tv / (0.23 - kel_tv))
+cl_nca <- 45 / get_nca("aucinf.obs")
+
+stopifnot(
+  abs(cl_nca - 0.44) / 0.44 < 0.005,
+  abs(get_nca("half.life") - log(2) / kel_tv) / (log(2) / kel_tv) < 0.02,
+  abs(get_nca("cmax") - cmax_expected) / cmax_expected < 0.005
+)
+
+data.frame(
+  Parameter = c("AUC(0-inf) (ug*day/mL)", "CL/F from AUC (L/day)",
+                "Terminal half-life (day)", "Tmax (day)", "Cmax (ug/mL)"),
+  Simulated = c(get_nca("aucinf.obs"), cl_nca, get_nca("half.life"),
+                get_nca("tmax"), get_nca("cmax")),
+  Expected = c(45 / 0.44, 0.44, log(2) / kel_tv, tmax_expected, cmax_expected)
+) |>
+  mutate(across(c(Simulated, Expected), \(x) round(x, 3))) |>
+  dplyr::rename("NCA parameter" = Parameter) |>
+  knitr::kable()
+```
+
+Pan 2020 does not report NCA results. The Results compare the PK estimates to
+the phase III model of Zhu et al. (ka 0.35 /day, CL 0.47 L/day, V 15.7 L); the
+half-life implied here, about 16 days, is shorter than the roughly 3 weeks
+usually quoted for ustekinumab because V/F is smaller (10.2 L against 15.7 L).
+
+# Virtual cohort
+
+Patient-level data are not public, so the cohort is simulated to approximate
+Table 1. Covariates and random effects are drawn with R's own random number
+generator and passed to `rxSolve()` as data columns with `omega = NA`. The
+cohort is then the same on every machine and thread count, and every regimen
+below is applied to the same subjects.
+
+The label dose depends on weight, so there are two cohorts of 200: patients up
+to 100 kg (45 mg) and patients above 100 kg (90 mg).
+
+```{r cohort}
+set.seed(20200212)
+n_per_arm <- 200
+
+draw_weight <- function(n, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- rlnorm(4 * n, log(91.8), 0.22)
+    out <- c(out, w[w > lo & w <= hi])
+  }
+  out[seq_len(n)]
+}
+
+om_pk <- matrix(c(0.199809, 0.0603674, 0.0603674, 0.133225), 2)
+
+draw_cohort <- function(n, lo, hi, dose_grp) {
+  wt <- draw_weight(n, lo, hi)
+  eta_pk <- matrix(rnorm(2 * n), n) %*% chol(om_pk)
+  tibble::tibble(
+    WT = wt,
+    # Waist tracks weight (assumed relation; Table 1 gives only the marginal
+    # median 104 cm and range 65-161 cm).
+    WAIST = pmin(pmax(104 * (wt / 91.8)^0.6 * exp(rnorm(n, 0, 0.08)), 65), 161),
+    CREAT = pmin(pmax(rlnorm(n, log(78), 0.2), 46), 403),
+    PRIOR_BIO = rbinom(n, 1, 0.591),
+    ALCOHOL_USE = rbinom(n, 1, 0.633),
+    etalcl = eta_pk[, 1],
+    etalvc = eta_pk[, 2],
+    etalrbase = rnorm(n, 0, 1),
+    etalkout = rnorm(n, 0, 1),
+    etalic50 = rnorm(n, 0, 1),
+    MIX_LOW_EC50 = rbinom(n, 1, 0.762),
+    dose_grp = dose_grp
+  )
+}
+
+cohort <- bind_rows(
+  draw_cohort(n_per_arm, 48.2, 100, "45 mg"),
+  draw_cohort(n_per_arm, 100, 174, "90 mg")
+) |>
+  mutate(id = row_number())
+
+# The PD etas are stored as standard normal draws and scaled per model, so the
+# mixture and single-population models see the same underlying subjects.
+pd_sd <- list(
+  mix = c(etalrbase = sqrt(0.171396), etalkout = sqrt(0.447561), etalic50 = sqrt(0.182329)),
+  single = c(etalrbase = sqrt(0.190096), etalkout = sqrt(0.440896), etalic50 = sqrt(2.199289))
+)
+
+cohort |>
+  group_by(dose_grp) |>
+  summarise(n = n(), median_WT = median(WT), median_WAIST = median(WAIST),
+            pct_mix1 = 100 * mean(MIX_LOW_EC50), .groups = "drop") |>
+  knitr::kable(digits = 1)
+```
+
+```{r cohort-builder}
+# Standard regimen: weeks 0 and 4, then every 12 weeks. After week 16 the
+# interval can be changed to 8 or 16 weeks (Methods "Simulation of dose
+# adjustment").
+schedule <- function(interval_wk = 12) {
+  c(0, 28, 112, seq(112 + 7 * interval_wk, 364, by = 7 * interval_wk))
+}
+
+build_cohort <- function(subj, model_key, dose, interval_wk, obs_times,
+                         mix = NULL) {
+  sds <- pd_sd[[model_key]]
+  rows <- lapply(seq_len(nrow(subj)), function(i) {
+    s <- subj[i, ]
+    etas <- list(etalcl = s$etalcl, etalvc = s$etalvc,
+                 etalrbase = s$etalrbase * sds[["etalrbase"]],
+                 etalkout = s$etalkout * sds[["etalkout"]],
+                 etalic50 = s$etalic50 * sds[["etalic50"]])
+    cov <- list(WT = s$WT, WAIST = s$WAIST, CREAT = s$CREAT,
+                PRIOR_BIO = s$PRIOR_BIO, ALCOHOL_USE = s$ALCOHOL_USE,
+                MIX_LOW_EC50 = if (is.null(mix)) s$MIX_LOW_EC50 else mix)
+    days <- schedule(interval_wk)
+    build_events(days, rep(dose, length(days)), obs_times, cov, etas, id = s$id)
+  })
+  do.call(rbind, rows)
+}
+
+solve_cohort <- function(model, events) {
+  rxode2::rxSolve(model, events, omega = NA, sigma = NA, useLinCmt = FALSE,
+                  returnType = "data.frame")
+}
+```
+
+# Replication of Figure 1 (visual predictive check)
+
+Figure 1 shows a VPC of serum ustekinumab against time after dose (left) and of
+PASI against time (right). The packaged model is simulated over the first year
+of the standard regimen for the whole cohort (label dose by weight), with the
+mixture class drawn at 76.2% and residual error added in R from the `ini()`
+values. The PASI panel is restricted, as the PD fit was, to subjects whose
+baseline is at least 10.
+
+```{r fig1, fig.height = 4}
+obs_grid <- sort(unique(c(seq(0, 364, by = 7), 1:13)))
+dose_of <- c("45 mg" = 45, "90 mg" = 90)
+
+std <- bind_rows(lapply(names(dose_of), function(g) {
+  solve_cohort(mod_mix, build_cohort(filter(cohort, dose_grp == g), "mix",
+                                     dose_of[[g]], 12, obs_grid)) |>
+    mutate(dose_grp = g)
+}))
+stopifnot(!anyNA(std$Cc), !anyNA(std$pasi))
+
+set.seed(7070790)
+std <- std |>
+  mutate(Cc_obs = Cc * (1 + rnorm(n(), 0, 0.613)) + rnorm(n(), 0, 0.007),
+         pasi_obs = pasi + rnorm(n(), 0, 3.3))
+
+pk_vpc <- std |>
+  group_by(time) |>
+  summarise(p025 = quantile(Cc_obs, 0.025), p50 = median(Cc_obs),
+            p975 = quantile(Cc_obs, 0.975), .groups = "drop") |>
+  mutate(panel = "Ustekinumab (ug/mL)")
+pd_vpc <- std |>
+  filter(rbase >= 10) |>
+  group_by(time) |>
+  summarise(p025 = quantile(pasi_obs, 0.025), p50 = median(pasi_obs),
+            p975 = quantile(pasi_obs, 0.975), .groups = "drop") |>
+  mutate(panel = "PASI")
+
+ggplot(bind_rows(pk_vpc, pd_vpc), aes(time)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), fill = "grey85") +
+  geom_line(aes(y = p50), colour = "steelblue", linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Time since first dose (day)", y = NULL,
+       caption = "Replicates Figure 1 of Pan 2020 (2.5th, 50th and 97.5th percentiles).")
+```
+
+The published VPC plots concentration against time *after the most recent
+dose*, pooling all doses, so its shape is one absorption-elimination profile
+peaking near 3.5 ug/mL at about a week; the simulation above runs on calendar
+time and shows the full regimen. The PASI panel matches the published
+right-hand panel: a median falling from about 15 to about 3 by day 100 and
+staying there, with an upper percentile that stays high because of the
+non-responders in mixture group 2.
+
+# Replication of Figure 3 (alternative dosing intervals)
+
+Figure 3 gives the probability of reaching PASI75 (a 75% fall from the
+patient's own baseline) under the standard 12-weekly interval and under
+8-weekly or 16-weekly intervals from week 16. It does this for the 45 mg group,
+for the 90 mg group, and for the 45 mg group given 90 mg, separately for
+mixture groups 1 and 2. Each scenario is simulated here on the same 200
+subjects with the class fixed to the group shown. PASI75 is read from the
+individual prediction (no residual error) at the times plotted in Figure 3.
+
+```{r fig3-sim}
+fig3_times <- c(0, 28, 112, 168, 196, 224, 280, 336, 364)
+scenarios <- tidyr::expand_grid(
+  panel = c("45 mg", "90 mg", "45 to 90 mg"),
+  mix_group = c(1L, 2L),
+  interval_wk = c(8, 12, 16)
+)
+
+run_scenario <- function(panel, mix_group, interval_wk) {
+  subj <- filter(cohort, dose_grp == if (panel == "90 mg") "90 mg" else "45 mg")
+  dose <- if (panel == "45 mg") 45 else 90
+  ev <- build_cohort(subj, "mix", dose, interval_wk, fig3_times,
+                     mix = as.integer(mix_group == 1L))
+  solve_cohort(mod_mix, ev) |>
+    group_by(time) |>
+    summarise(p_pasi75 = mean(1 - pasi / rbase >= 0.75), .groups = "drop") |>
+    mutate(panel = panel, mix_group = mix_group, interval_wk = interval_wk)
+}
+
+fig3 <- bind_rows(Map(run_scenario, scenarios$panel, scenarios$mix_group,
+                      scenarios$interval_wk))
+```
+
+```{r fig3-plot, fig.height = 7}
+# Plot each regimen at the time points Figure 3 shows for it.
+plotted <- function(interval_wk, time) {
+  mapply(function(iv, t) {
+    t %in% (7 * c(0, 4, 16, seq(16 + iv, 52, by = iv)))
+  }, interval_wk, time)
+}
+fig3 |>
+  filter(plotted(interval_wk, time)) |>
+  mutate(panel = factor(paste0("Group ", mix_group, " (", panel, ")"),
+                        levels = paste0("Group ", rep(1:2, 3), " (",
+                                        rep(c("45 mg", "90 mg", "45 to 90 mg"), each = 2), ")")),
+         interval = factor(paste0("q", interval_wk, "wk"))) |>
+  ggplot(aes(time / 7, p_pasi75, linetype = interval, shape = interval)) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~panel, ncol = 2) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "Time (week)", y = "Probability of achieving PASI75",
+       linetype = "Dose freq", shape = "Dose freq",
+       caption = "Replicates Figure 3 of Pan 2020.")
+```
+
+The table compares the simulation with values read by the maintainers from
+Figure 3 (to about +/- 0.03).
+
+```{r fig3-compare}
+published <- tibble::tribble(
+  ~panel,        ~mix_group, ~interval_wk, ~week, ~published,
+  "45 mg",       1L,         12,           16,    0.56,
+  "45 mg",       1L,         8,            48,    0.94,
+  "45 mg",       1L,         12,           52,    0.73,
+  "45 mg",       1L,         16,           48,    0.48,
+  "45 mg",       2L,         8,            48,    0.06,
+  "45 mg",       2L,         12,           52,    0.03,
+  "90 mg",       1L,         12,           16,    0.68,
+  "90 mg",       1L,         8,            48,    0.97,
+  "90 mg",       1L,         12,           52,    0.85,
+  "90 mg",       1L,         16,           48,    0.67,
+  "90 mg",       2L,         8,            48,    0.20,
+  "90 mg",       2L,         12,           52,    0.06,
+  "45 to 90 mg", 1L,         12,           16,    0.68,
+  "45 to 90 mg", 1L,         8,            48,    0.97,
+  "45 to 90 mg", 1L,         12,           52,    0.85,
+  "45 to 90 mg", 1L,         16,           48,    0.63,
+  "45 to 90 mg", 2L,         8,            48,    0.26,
+  "45 to 90 mg", 2L,         12,           52,    0.09
+)
+cmp <- published |>
+  left_join(fig3 |> mutate(week = time / 7) |> select(-time),
+            by = c("panel", "mix_group", "interval_wk", "week")) |>
+  mutate(difference = p_pasi75 - published)
+stopifnot(!anyNA(cmp$p_pasi75))
+
+cmp |>
+  mutate(regimen = paste0("q", interval_wk, "wk")) |>
+  select(panel, mix_group, regimen, week, published, p_pasi75, difference) |>
+  dplyr::rename("Dose group" = panel, "Mixture group" = mix_group,
+                "Interval" = regimen, "Week" = week,
+                "Figure 3" = published, "Simulated" = p_pasi75,
+                "Simulated - published" = difference) |>
+  knitr::kable(digits = 2)
+```
+
+```{r fig3-assert}
+g1 <- filter(cmp, mix_group == 1L)
+g2 <- filter(cmp, mix_group == 2L)
+at <- function(df, p, iv, wk) df$p_pasi75[df$panel == p & df$interval_wk == iv & df$week == wk]
+stopifnot(
+  # Mixture group 1 responds and mixture group 2 hardly does; an IC50 off by
+  # an order of magnitude would swap or merge these.
+  median(g1$p_pasi75[g1$week > 16]) > 0.6,
+  max(g2$p_pasi75) < 0.45,
+  # The central result of the paper: in group 1 a shorter interval raises,
+  # and a longer one lowers, the probability of PASI75.
+  all(vapply(c("45 mg", "90 mg", "45 to 90 mg"), function(p) {
+    at(g1, p, 8, 48) > at(g1, p, 12, 52) && at(g1, p, 12, 52) > at(g1, p, 16, 48)
+  }, logical(1))),
+  # Agreement with the digitised values in group 1 after week 16.
+  median(abs(g1$difference[g1$week > 16])) < 0.15
+)
+```
+
+The simulation reproduces the qualitative findings: in mixture group 1,
+8-weekly dosing brings PASI75 close to 100% and 16-weekly dosing lowers it; in
+mixture group 2, no regimen does much, and only the 8-weekly 90 mg schedules
+lift PASI75 noticeably. For the 45 mg group, and for the 45 mg group given
+90 mg, the simulated values are within about 0.05 of Figure 3 from week 28 on,
+and slightly lower at week 16
+(`r round(at(g1, "45 mg", 12, 16), 2)` against 0.56 for 45 mg).
+
+The 90 mg group is simulated lower than Figure 3 (for example
+`r round(at(g1, "90 mg", 12, 52), 2)` against 0.85 at week 52). Here every
+90 mg subject weighs more than 100 kg, as the label requires, and so has a high
+clearance through weight and waist. In Figure 3 the 90 mg curves almost
+coincide with the "45 to 90 mg" curves, which suggests that the authors' 90 mg
+group (the patients who actually received 90 mg, 42.6% of the cohort, more
+than the share above 100 kg) had covariates closer to those of the 45 mg group.
+The paper does not give the covariates of its simulated groups, nor how PASI75
+was computed in the simulation (with or without residual error, against the
+model baseline or a simulated observed one). Early response is the most
+sensitive to these choices, through the large variability in `kout`.
+
+# Single versus mixture model (Figure S4)
+
+Figure S4 contrasts the typical PASI time course under the single-model EC50
+(0.14 ug/mL) with the two mixture EC50s (0.07 and 1.21 ug/mL), for one
+standard-regimen 45 mg patient at the reference covariates.
+
+```{r figS4}
+t_grid <- seq(0, 364, by = 2)
+ty <- function(model, mix, label) {
+  solve_typical(model, build_events(schedule(12), rep(45, length(schedule(12))), t_grid,
+                                    modifyList(ref_cov, list(MIX_LOW_EC50 = mix)))) |>
+    mutate(curve = label)
+}
+s4 <- bind_rows(
+  ty(mod_single, 1L, "Single model, EC50 0.14 ug/mL"),
+  ty(mod_mix, 1L, "Mixture group 1, EC50 0.07 ug/mL"),
+  ty(mod_mix, 0L, "Mixture group 2, EC50 1.21 ug/mL")
+)
+s4 |>
+  select(time, curve, `Ustekinumab (ug/mL)` = Cc, PASI = pasi) |>
+  pivot_longer(c(`Ustekinumab (ug/mL)`, PASI)) |>
+  ggplot(aes(time, value, colour = curve)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time (day)", y = NULL, colour = NULL,
+       caption = "Replicates Figure S4 of Pan 2020 (typical patient, 45 mg).") +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+
+final_pasi <- s4 |> filter(time == 364) |> select(curve, pasi)
+stopifnot(
+  final_pasi$pasi[final_pasi$curve == "Mixture group 1, EC50 0.07 ug/mL"] <
+    final_pasi$pasi[final_pasi$curve == "Single model, EC50 0.14 ug/mL"],
+  final_pasi$pasi[final_pasi$curve == "Single model, EC50 0.14 ug/mL"] <
+    final_pasi$pasi[final_pasi$curve == "Mixture group 2, EC50 1.21 ug/mL"]
+)
+```
+
+# Week-4 trough concentration (Figure 4)
+
+The authors proposed a week-4 trough of 1.4 ug/mL (expected range 0.4-3.4
+ug/mL) as the median concentration that projects an 80% probability of PASI75
+at 6 months in mixture group 1. The simulated week-4 troughs of the standard
+regimen are shown for context; the dose-titration simulation behind the 1.4
+ug/mL target is not reproduced. The 45 mg distribution nonetheless comes out
+close to the published target and range.
+
+```{r fig4}
+trough_wk4 <- std |>
+  filter(time == 28) |>
+  group_by(dose_grp) |>
+  summarise(median = median(Cc), p025 = quantile(Cc, 0.025),
+            p975 = quantile(Cc, 0.975), .groups = "drop")
+# The median 45 mg trough sits near the published 1.4 ug/mL; a wrong CL/F,
+# V/F or ka moves it by far more than this band.
+stopifnot(abs(trough_wk4$median[trough_wk4$dose_grp == "45 mg"] - 1.4) < 0.4)
+
+trough_wk4 |>
+  dplyr::rename("Dose group" = dose_grp, "Median week-4 trough (ug/mL)" = median,
+                "2.5th percentile" = p025, "97.5th percentile" = p975) |>
+  knitr::kable(digits = 2)
+```
+
+# Sensitivity: the all-patients PD fit (Table S1)
+
+Table S1 refits both PD models to all 491 patients regardless of baseline PASI.
+It is not packaged; the values are listed here for comparison with Table 3.
+
+| Parameter | Single (n = 348) | Single (n = 491) | Mixture (n = 348) | Mixture (n = 491) |
+|---|---|---|---|---|
+| Baseline PASI | 15.5 | 12.9 | 15.8 | 13.0 |
+| kout (/day) | 0.02 | 0.02 | 0.02 | 0.02 |
+| EC50 (ug/mL) | 0.14 | 0.20 | 0.07 / 1.21 | 0.07 / 1.1 |
+| BSV baseline (%) | 43.6 | 51.4 | 41.4 | 50.9 |
+| BSV kout (%) | 66.4 | 68.3 | 66.9 | 68.1 |
+| BSV EC50 (%) | 148.3 | 143.9 | 42.7 | 69.4 |
+| Additive error | 3.3 (SD) | 303.5 ("%") | 3.3 (SD) | 303.8 ("%") |
+| delta OBJV | -- | -- | -12.2 | -12.6 |
+
+Table S1 labels its additive error "(%)" with values near 300, which cannot be a
+PASI-unit SD; it is reproduced as printed.
+
+# Assumptions and deviations
+
+* **Alcohol direction follows the control stream, not the prose.** Code S1 makes
+  drinkers (`ALCO = 1`, 63.3%, the most common level) the reference and applies
+  `1 + 0.15` to non-drinkers. The Results say alcohol consumption was
+  associated with *increased* clearance, which is the opposite reading. The
+  published code is what was fitted, so it is followed:
+  `cl * (1 + 0.15 * (1 - ALCOHOL_USE))`. For a model in which drinkers clear
+  ustekinumab faster, the sign would have to be reversed.
+* **Biologic-naive status is stored as its complement.** The canonical column
+  `PRIOR_BIO` is 1 for prior biologic exposure; the model derives
+  `bio_naive <- 1 - PRIOR_BIO` and keeps the published coefficient -0.13.
+  The typical CL/F of 0.44 L/day therefore belongs to a biologic-experienced
+  drinker at 70 kg, 104 cm waist and 78 umol/L creatinine.
+* **Missing covariates.** Code S1 gives a missing waist, creatinine or alcohol
+  status (`-99`) a factor of 1. The packaged model has no `-99` branch; supply
+  104 cm, 78 umol/L or `ALCOHOL_USE = 1` to reproduce it. Missing weight was
+  imputed to the median (91.8 kg) by the authors.
+* **Between-subject variability.** Table 2 BSV percentages are `sqrt(omega^2)
+  x 100`: the final `$OMEGA` in Code S1 (0.200201, 0.132511) gives 44.7% and
+  36.4%, while the log-normal CV would give 47.1% and 37.6%. The same
+  convention is applied to the Table 3 PD percentages, for which the control
+  streams print only initial values.
+* **Sequential fit.** The PD model was fitted with the individual PK
+  parameters fixed (`IKA`, `ICL`, `IV` in Codes S2/S3). The packaged model
+  joins the two layers, so a population simulation draws the PK random effects
+  as well. The PD layer was fitted only to patients with baseline PASI >= 10.
+* **Mixture class.** `MIX_LOW_EC50` is a latent class with no predictive
+  covariate. Draw it as Bernoulli(0.762) for a population simulation. The IC50
+  random effect is shared by the two classes, as in Code S3.
+* **Anti-drug antibodies.** 16 patients (3.3%) had measurable antibodies, with
+  higher clearance (Figure S2), but antibodies are not in the final model.
+* **Virtual cohort.** Weight is log-normal around the 91.8 kg median, split at
+  100 kg for the label dose; waist is tied to weight by an assumed power
+  relation; creatinine is log-normal around 78 umol/L; biologic and alcohol
+  status follow the Table 1 proportions. None of these joint distributions is
+  published.
+* **Figure 3 values** were read from the published figure by the maintainers
+  and are approximate. PASI75 in the simulation is computed from the individual
+  prediction against the individual baseline `rbase`.
+* **Errata.** No erratum or correction for this article was found in the PMC
+  record (checked 2026-12-26).

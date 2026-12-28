@@ -1,5 +1,4 @@
-names:
-- CREAT
+names: CREAT
 type: continuous
 scope: general
 units: (model-specific)
@@ -31,6 +30,8 @@ example_models:
 - Leroux_2021_vancomycin_creatinine.R
 - Yang_2026_voriconazole.R
 - Vora_2021_oxypurinol.R
+- Pan_2020_ustekinumab.R
+- Pan_2020_ustekinumab_single.R
 notes: 'Reference: used with power scaling `(CREAT / ref)^exponent`. `CREAT` chosen
   over the shorter `CRE`/`SCR` as the NONMEM/clinical-PK convention that is unambiguous.
   Per-model reference values must be documented in `covariateData[[CREAT]]$notes`.'

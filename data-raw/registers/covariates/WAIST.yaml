@@ -10,7 +10,10 @@ source_aliases:
 - alias: WAIST
   note: '`WAIST` -- Pan 2026 NONMEM `$INPUT` (Data S1 Code S1).'
   from: bullet
-example_models: Pan_2026_adalimumab.R
+example_models:
+- Pan_2026_adalimumab.R
+- Pan_2020_ustekinumab.R
+- Pan_2020_ustekinumab_single.R
 notes: 'Reference: normalised power. Reference value observed: 101 cm (Pan 2026, the
   cohort median from Table 1). Distinct from [[MUAC]] (mid-upper arm circumference),
   a nutritional-status proxy measured on the arm and stored in millimetres, used chiefly

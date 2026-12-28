@@ -16034,6 +16034,8 @@ navbar:
         href: articles/FDA_2013_ustekinumab.html
       - text: "Ustekinumab (Marcantonio 2022)"
         href: articles/Marcantonio_2022_efa.html
+      - text: "Ustekinumab (Pan 2020)"
+        href: articles/Pan_2020_ustekinumab.html
       - text: "Ustekinumab (Straatmijer 2023)"
         href: articles/Straatmijer_2023_ustekinumab.html
       - text: "Ustekinumab (Wang 2022)"
@@ -16064,6 +16066,8 @@ navbar:
         href: articles/Konishi_2026_ustekinumab.html
       - text: "Ustekinumab pasicfb w12 (Konishi 2026)"
         href: articles/Konishi_2026_ustekinumab.html
+      - text: "Ustekinumab single (Pan 2020)"
+        href: articles/Pan_2020_ustekinumab.html
       - text: "Ustekinumab w16 biorem w24 (Straatmijer 2023)"
         href: articles/Straatmijer_2023_ustekinumab.html
       - text: "Ustekinumab w8 biorem w12 (Straatmijer 2023)"
@@ -20583,6 +20587,7 @@ articles:
   - articles/Pan_2015_Hu714MuXHu_cyno
   - articles/Pan_2019_fentanyl_lumping
   - articles/Pan_2019_rituximab
+  - articles/Pan_2020_ustekinumab
   - articles/Pan_2026_adalimumab
   - articles/Panday_2025_sert_tremor_mbma
   - articles/Pandey_2023_hydroxyurea
