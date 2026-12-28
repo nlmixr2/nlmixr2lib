@@ -159,6 +159,8 @@
 
 - Add Mallikaarjun 2020 delamanid AUC0-24/MIC exposure-response models and hollow-fiber PK ([doi:10.1128/AAC.01207-20](https://doi.org/10.1128/AAC.01207-20)) -- *M. tuberculosis*-infected mice, the hollow fiber system model of tuberculosis, and adults with drug-susceptible pulmonary tuberculosis in early bactericidal activity trials.
 
+- Add Hu 2021 glucose minimal model of glucose effectiveness ([doi:10.3389/fendo.2021.641713](https://doi.org/10.3389/fendo.2021.641713)) -- children, adolescents and adults with or without type 2 diabetes undergoing an IVGTT or insulin-modified IVGTT.
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.

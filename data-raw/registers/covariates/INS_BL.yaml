@@ -1,5 +1,4 @@
-names:
-- INS_BL
+names: INS_BL
 type: continuous
 scope: specific
 units: pmol/L
@@ -25,6 +24,7 @@ example_models:
 - Liu_2026_dorzagliatinEmpagliflozin_glucose.R
 - Liu_2026_dorzagliatin_glucose.R
 - Jauslin_2007_glucose_insulin.R
+- Hu_2021_glucoseMinimal.R
 notes: Distinct from `INS` (time-varying regressor); `INS_BL` is a per-subject baseline-state
   anchor used in initial conditions and steady-state derived quantities, not the dynamic
   regressor itself. Specific scope because the conversion factor (1/6.945) and the
