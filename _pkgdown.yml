@@ -13448,6 +13448,10 @@ navbar:
         href: articles/Bilal_2024_rifampicin.html
       - text: "Rifampicin survival (Svensson 2020)"
         href: articles/Svensson_2020_rifampicin.html
+      - text: "Rifampicin tolerability auc (TeBrake 2021)"
+        href: articles/TeBrake_2021_rifampicin_tolerability.html
+      - text: "Rifampicin tolerability dose (TeBrake 2021)"
+        href: articles/TeBrake_2021_rifampicin_tolerability.html
       - text: "Rifampicin ttp (AyounAlsoud 2023)"
         href: articles/AyounAlsoud_2023_rifampicin.html
       - text: "Rifampicin ttp (Gewitz 2021)"
@@ -21909,6 +21913,7 @@ articles:
   - articles/Taylor_2021_navtemadlin_QTcF
   - articles/Taylor_2026_methotrexate
   - articles/Tchaparian_2016_lumefantrine
+  - articles/TeBrake_2021_rifampicin_tolerability
   - articles/Teixeira_2026_meloxicam_dog
   - articles/TeixeiradaSilva_2022_valproic_acid
   - articles/Temmerman_2021_enrofloxacin_chicken

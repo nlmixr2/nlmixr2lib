@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bauer 2021 CGM097 PK, thrombocytopenia and GDF-15 ([doi:10.1038/s41416-021-01444-4](https://doi.org/10.1038/s41416-021-01444-4)) -- adults with advanced TP53 wild-type solid tumours.
+- Add te Brake 2021 rifampicin dose- and exposure-tolerability ordered-categorical models ([doi:10.1183/13993003.00955-2020](https://doi.org/10.1183/13993003.00955-2020)) -- adults with drug-susceptible pulmonary tuberculosis on 10-50 mg/kg rifampicin monotherapy (registers the covariate `DOSE_RIFAMPICIN_MGKG` and the outputs `tolae` / `prob_tolae*`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
