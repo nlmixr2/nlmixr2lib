@@ -1,0 +1,32 @@
+names:
+- STUDY_NMV_PHASE23
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the observation record originates from the phase II/III EPIC-HR study
+  (NCT04960202; 1087 nonhospitalized symptomatic adults with COVID-19, sparse outpatient
+  PK sampling); 0 = the observation record originates from one of the seven phase
+  I studies in the pooled analysis (150 participants, serial in-clinic sampling).
+  Used to switch the proportional residual-error magnitude per study phase.
+reference_category: 0 (phase I study observation).
+source_aliases:
+- alias: PROT
+  note: '`PROT` (protocol number; the phase II/III study is protocol 1005) -- used
+    in `Chan_2023_nirmatrelvir.R` (Chan 2023 Data S1 `$ERROR`: `IF (PROT.EQ.1005)
+    W = SQRT(THETA(12)**2 + THETA(7)**2/IPRED**2)`).'
+  from: bullet
+example_models: Chan_2023_nirmatrelvir.R
+notes: 'A record-level study-design property, not a subject-level covariate: it captures
+  the sparse outpatient sampling scheme of EPIC-HR (Chan 2023 Discussion attributes
+  the roughly fourfold higher residual variability to sparse sampling, the outpatient
+  setting, and dosing-time compliance). Collinear with `DIS_COVID19` in the Chan 2023
+  data set -- every phase II/III participant has COVID-19 -- but the two enter different
+  parts of the model (`DIS_COVID19` is a structural covariate on CL; `STUDY_NMV_PHASE23`
+  only selects a residual-error magnitude), so both are carried. Follows the paper-specific
+  `STUDY_<drug>_<phase>` convention established by `STUDY_NIPOCALIMAB_PHASE1`, `STUDY_FARLETUZUMAB_PHASE2`,
+  `STUDY_POSA_PHASE3`, `STUDY_SULDUR_PHASE2` and `STUDY_SULDUR_PHASE3`; a generic
+  `PHASE23` name is deliberately avoided because different papers pick opposite reference
+  categories.'
+gloss: canonical for phase II/III study cohort indicator in the Chan 2023 nirmatrelvir
+  pooled analysis
+section: Formulation / assay / study

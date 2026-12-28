@@ -1,0 +1,45 @@
+names:
+- egfr
+- egfrObs
+role: Estimated glomerular filtration rate PD output / disease-progression state,
+  in mL/min/1.73 m^2. Used in longitudinal renal-function-decline models where eGFR
+  is integrated as a state carrying a chronic decline slope, an approach to a low-eGFR
+  stabilisation point, and acute reversible haemodynamic drug effects. Distinct from
+  the covariate column `CRCL`, which is the time-fixed observed BASELINE renal function
+  used to scale parameters; this compartment is the modelled time course. `egfrObs`
+  is the canonical sibling name for the **observed / model-predicted** eGFR when a
+  model separates it from the integrated state; see the `uacr` / `uacrObs` entry for
+  the rationale.
+source_aliases:
+- alias: eGFR
+  note: '`eGFR`, `EGFR`, `EGFREPI`, `A(1)` (Goulooze 2022 eGFR control stream, `COMP=(PROGR)`)
+    -- translate to `egfr`. `IPRED` of the eGFR control stream -- translate to `egfrObs`.'
+  from: header
+- alias: EGFR
+  note: '`eGFR`, `EGFR`, `EGFREPI`, `A(1)` (Goulooze 2022 eGFR control stream, `COMP=(PROGR)`)
+    -- translate to `egfr`. `IPRED` of the eGFR control stream -- translate to `egfrObs`.'
+  from: header
+- alias: EGFREPI
+  note: '`eGFR`, `EGFR`, `EGFREPI`, `A(1)` (Goulooze 2022 eGFR control stream, `COMP=(PROGR)`)
+    -- translate to `egfr`. `IPRED` of the eGFR control stream -- translate to `egfrObs`.'
+  from: header
+- alias: egfr
+  note: '`eGFR`, `EGFR`, `EGFREPI`, `A(1)` (Goulooze 2022 eGFR control stream, `COMP=(PROGR)`)
+    -- translate to `egfr`. `IPRED` of the eGFR control stream -- translate to `egfrObs`.'
+  from: header
+- alias: IPRED
+  note: '`eGFR`, `EGFR`, `EGFREPI`, `A(1)` (Goulooze 2022 eGFR control stream, `COMP=(PROGR)`)
+    -- translate to `egfr`. `IPRED` of the eGFR control stream -- translate to `egfrObs`.'
+  from: header
+- alias: egfrObs
+  note: '`eGFR`, `EGFR`, `EGFREPI`, `A(1)` (Goulooze 2022 eGFR control stream, `COMP=(PROGR)`)
+    -- translate to `egfr`. `IPRED` of the eGFR control stream -- translate to `egfrObs`.'
+  from: header
+example_models:
+- Goulooze_2022_finerenone_egfr.R
+- Aziz_2025_T2DM_egfr.R
+notes: In the founding example the acute finerenone effect and the acute SGLT2 inhibitor
+  effect are applied to `egfr` at the observation rather than inside `d/dt(egfr)`,
+  which is precisely what makes the acute eGFR decline fully reversible on discontinuation.
+gloss: canonical estimated glomerular filtration rate
+section: Standard clinical PD-output biomarkers

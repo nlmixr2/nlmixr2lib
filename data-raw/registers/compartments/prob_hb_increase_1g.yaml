@@ -1,0 +1,19 @@
+names:
+- prob_hb_increase_1g
+role: Probability (0..1) that a patient achieves an increase of at least 1 g/dL from
+  baseline in trough hemoglobin at a fixed landmark after the start of treatment,
+  in a static landmark exposure-response logistic model. An erythroid-efficacy endpoint
+  for anemia treatments.
+example_models: Chen_2021_luspatercept_hb_response.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape, validated
+  by `conv$probOutputRegex`; this entry documents what the endpoint means. The landmark
+  time is a per-paper definition and is NOT encoded in the name -- record it in the
+  model's `units$concentration` and description. Distinct from the `hb` hemoglobin
+  concentration state and from the change-from-baseline output `d_hb` (a continuous
+  value, not a threshold crossing), and opposite in clinical direction to `prob_anemia`
+  (a laboratory-graded hemoglobin FALL). Because hemoglobin in transfusion-dependent
+  patients is dominated by transfusions, the founding source counted only values more
+  than 14 days after a transfusion; a model fitted without such a restriction is measuring
+  a different quantity.
+gloss: canonical probability of a >= 1 g/dL hemoglobin increase output
+section: MBMA placebo / drug arm output compartments

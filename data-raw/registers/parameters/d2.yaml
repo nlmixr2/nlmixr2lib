@@ -1,0 +1,21 @@
+names:
+- d2
+type: bare-pk
+role: Bare counterpart of `ld2`. Duration of the zero-order input rate of the second
+  process of a multi-phase zero-order release input function; applied via `dur(depot2)
+  <- d2` or `dur(central) <- d2`.
+source_aliases:
+- alias: D2
+  note: '`D2` -- NONMEM / paper notation.'
+  from: bullet
+- alias: dT2
+  note: '`dT2` -- Gasthuys 2023 paper notation.'
+  from: bullet
+example_models:
+- Gasthuys_2023_paracetamol_human.R
+- Jeon_2013_interferonAlfa2a.R
+- Kim_2017_fimasartan.R
+- Wang_2024_risperidone_consta.R
+- Laffont_2024_nalmefene.R
+gloss: canonical bare second-process zero-order absorption duration
+section: Bare structural PK parameters

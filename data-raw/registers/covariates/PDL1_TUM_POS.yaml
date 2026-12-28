@@ -1,0 +1,38 @@
+names:
+- PDL1_TUM_POS
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: Binary indicator of baseline tumor PD-L1 positivity as called by the
+  source study's own immunohistochemistry assay and threshold. 1 = PD-L1-positive
+  tumor, 0 = PD-L1-negative tumor. Companion to the continuous `PDL1_TUM` (tumor proportion
+  score, percent) for the many exposure-response papers that report only a dichotomised
+  positive / negative call, and to `PDL1_TUM_MISSING` for papers that additionally
+  fit a distinct coefficient for the unassignable stratum.
+reference_category: study-specific -- do NOT assume the negative level is the reference.
+  The source's "most frequent category" rule can make PD-L1-POSITIVE the reference,
+  as it does in Chatterjee 2017 (739 of 1366 positive, 54.1%), which flips the sign
+  convention of every PD-L1 coefficient in that model. Record the reference level
+  in `covariateData[[PDL1_TUM_POS]]$reference_category`.
+source_aliases:
+- alias: PDL1
+  note: '`PDL1` coded 1 = positive / 0 = negative / 6 = unknown -- Chatterjee 2017
+    NONMEM input column; the indicator is `PDL1_TUM_POS = as.integer(PDL1 == 1)` with
+    `PDL1_TUM_MISSING = as.integer(PDL1 == 6)`.'
+  from: bullet
+example_models: Chatterjee_2017_pembrolizumab_consolidated.R
+notes: 'Use this column, not a threshold derived from `PDL1_TUM`, whenever the source
+  paper dichotomises PD-L1 without printing the percent cut-point or the assay clone
+  -- deriving a binary from the continuous column would require inventing a threshold
+  the source never states. Chatterjee 2017 is exactly that case: it says only "PD-L1
+  expression level grouped into two categories (positive and negative)". Conversely,
+  when the source reports a TPS percentage, carry `PDL1_TUM` and derive the strata
+  inside `model()` so the cut-point is auditable. The two columns may coexist in a
+  dataset assembled for several models. Assay comparability is the usual confounder
+  across studies (22C3, 73-10, SP142, SP263 clones, and melanoma-era prototype assays
+  scoring tumor nests and stromal bands rather than a pure tumor proportion score),
+  so record the assay per model. Gate this indicator off (set it to 0) whenever `PDL1_TUM_MISSING
+  == 1`, so an unknown-status subject receives only its own coefficient.'
+gloss: canonical for tumor PD-L1 positivity indicator
+section: Oncology

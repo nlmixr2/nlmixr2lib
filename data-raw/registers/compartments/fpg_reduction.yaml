@@ -1,0 +1,32 @@
+names:
+- fpg_reduction
+role: Percent (0-100) reduction in fasting plasma glucose relative to the time-matched
+  mean of a concurrent reference group, as a single-arm PD output; positive values
+  mean lower glucose than the reference. Computed per the source as `(FPG_reference
+  - FPG_treated) / FPG_reference * 100`. Typically an algebraic direct effect of drug
+  exposure with no ODE state, and it can be nonzero at zero concentration when the
+  fitted baseline is. The `_reduction` suffix is a role suffix on the analyte `fpg`,
+  read the same way as `fpg_placebo` / `fpg_drug` / `glucose_mean`.
+source_aliases:
+- alias: dFPG
+  note: '`dFPG`, `E` -- used in `Jin_2025_dorzagliatin.R` (Jin 2025 Eq. 5, "dFPG =
+    (FPGcontrol - FPGexp)/FPGcontrol x 100%"; Eq. 6 calls the same quantity E, "the
+    mean percent blood glucose reduction").'
+  from: header
+- alias: E
+  note: '`dFPG`, `E` -- used in `Jin_2025_dorzagliatin.R` (Jin 2025 Eq. 5, "dFPG =
+    (FPGcontrol - FPGexp)/FPGcontrol x 100%"; Eq. 6 calls the same quantity E, "the
+    mean percent blood glucose reduction").'
+  from: header
+example_models:
+- Jin_2025_dorzagliatin.R
+- Jin_2025_dorzagliatin_wx390.R
+- Jin_2025_dorzagliatin_alpelisib.R
+notes: Ratified by the maintainers on 2026-11-06 with the Jin 2025 dorzagliatin extraction.
+  The reference is a concurrent control group, not the subject's own baseline; a percent
+  reduction from the subject's own baseline is a different quantity and should register
+  a sibling name rather than reuse this one. Distinct from `fpg` (absolute fasting
+  plasma glucose, mmol/L) and from the `<state>cfb` / `d_<name>` change-from-baseline
+  outputs.
+gloss: canonical percent reduction in fasting plasma glucose versus a reference group
+section: Endogenous metabolic species

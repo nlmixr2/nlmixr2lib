@@ -1,0 +1,626 @@
+---
+title: "Cholesterol biosynthesis mevalonate pathway QSP (Benson 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cholesterol biosynthesis mevalonate pathway QSP (Benson 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.4
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- rxode2::rxode(readModelDb("Benson_2017_cholesterol_qsp"))
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: <https://doi.org/10.1111/bph.14037> (open access, PMC5715582)
+* SBML deposit: [BioModels MODEL1506220000](https://www.ebi.ac.uk/biomodels/MODEL1506220000) (includes all 8 competitive inhibitors; Supporting Information File S2 carries the inhibitor-free pathway)
+* Upstream framework: [Watterson et al. (2013), Biochimie 95(3):613-621](https://doi.org/10.1016/j.biochi.2012.05.024) (PMC3585962)
+
+Benson et al. (2017) constructed a deterministic quantitative systems
+pharmacology (QSP) ODE model of the mevalonate arm of the mammalian cholesterol
+biosynthesis pathway to evaluate multi-drug combination interventions that
+suppress flux toward squalene and cholesterol synthesis (on-target) while
+preserving flux toward geranylgeranyl diphosphate (GGPP) and protein
+prenylation (off-target). The pathway spans 14 metabolites, 10 enzymes, and 12
+enzymatic reactions from acetyl-CoA and acetoacetyl-CoA to trans-squalene and
+GGPP. Eight of the ten enzymes are targeted by curated small-molecule
+competitive inhibitors (IDI1 and IDI2 have no reported Ki).
+
+Because every rate constant, Michaelis constant, inhibition constant, and
+normalized enzyme level is curated from enzymology databases (BRENDA, ChEMBL,
+GtoPdb) and primary literature rather than fitted to clinical subjects, the
+model is purely deterministic with no inter-individual variability (IIV) and no
+residual error. Default `ini()` values represent the untreated wild-type
+steady state (`inh_* = 0` nM).
+
+# Population and biological context
+
+```{r population, echo = FALSE}
+pop <- mod$population
+tibble::tibble(
+  Field = names(pop),
+  Value = vapply(pop, paste, character(1), collapse = " ")
+) |>
+  knitr::kable(caption = "Model biological context and metadata from population list.")
+```
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Benson_2017_cholesterol_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+Per-parameter provenance comments are recorded inline in
+`inst/modeldb/endogenous/Benson_2017_cholesterol_qsp.R`. The tables below
+summarize every structural parameter, reaction equation, and unit check.
+
+## Parameter provenance
+
+| Parameter group | Model parameter(s) | Value(s) | Units | Source location |
+|---|---|---|---|---|
+| Pathway input & competing fraction | `j_in`, `f_comp` | `0.5`, `0.01` | `1/s`, `fraction` | Benson 2017 Fig 2A cone 1 & Fig S1 rosuvastatin IC10-IC90 (`j_in`); Watterson 2013 Sec 2.2 (`f_comp = 1/100`) |
+| Terminal efflux constants | `k_squal_out`, `k_ggpp_out` | `1`, `1` | `1/s` | Watterson 2013 Sec 2.2 / Benson 2017 Fig 1 (terminal sinks equal production at steady state) |
+| Enzyme levels (Table 2) | `enz_hmgcs1`, `enz_hmgcr`, `enz_mvk`, `enz_pmvk`, `enz_mvd`, `enz_idi1`, `enz_fdps`, `enz_ggps1`, `enz_fdft1` | `1441`, `258`, `76`, `874`, `111`, `2707`, `7029`, `86`, `3425` | `unitless` | Benson 2017 Table 2 (normalized macrophage microarray levels from Watterson 2013) |
+| Unmeasured IDI2 level | `enz_idi2` | `2707` | `unitless` | Table 2 prints `-`; set equal to paralogue `IDI1` (`2707`), present in SBML `re10` and matching Fig 2B wild-type off-target flux (`1.09e-6 1/s`) |
+| Known `kcat` | `kcat_hmgcr`, `kcat_mvk`, `kcat_mvd`, `kcat_ggps1_ggpp` | `0.0023`, `21.9`, `4.5`, `0.204` | `1/s` | Benson 2017 Table 1 & BioModels `MODEL1506220000` (`kc2/kc3`, `kc4`, `kc6`, `kc13`) |
+| Substituted mean `kcat` | `kcat_hmgcs1`, `kcat_pmvk`, `kcat_idi`, `kcat_fdps`, `kcat_ggps1_fpp`, `kcat_fdft1` | `6.651575` | `1/s` | Benson 2017 Table 1 (mean of four known `kcat`s; rounded to `6.65` in SBML `MODEL1506220000`) |
+| Known `Km` | `km_hmgcs1`, `km_hmgcr`, `km_mvk`, `km_pmvk`, `km_mvd`, `km_idi`, `km_ggps1_ggpp`, `km_fdft1` | `0.0785`, `0.0765`, `0.0337`, `0.034`, `0.0262`, `0.0279`, `0.0027`, `0.0016` | `mM` | Benson 2017 Table 1 & BioModels `MODEL1506220000` |
+| Substituted mean `Km` | `km_fdps` | `0.0351375` | `mM` | Benson 2017 Table 1 (mean of eight known `Km`s; rounded to `0.0351` in SBML `MODEL1506220000`) |
+| Competitive `Ki` | `ki_l659699`, `ki_rosuvastatin`, `ki_ftdp`, `ki_cinnamic`, `ki_fmvpp`, `ki_zoledronic`, `ki_bph628`, `ki_zaragozic` | `53.7`, `2.3`, `29`, `2480000`, `62`, `0.07`, `20`, `0.25` | `nM` | Benson 2017 Table 3 & BioModels `MODEL1506220000` (`ki14`, `ki15/16`, `ki7`, `ki8`, `ki9`, `ki11/12`, `ki11b/12b/13`, `ki17/18`) |
+| Inhibitor concentrations | `inh_l659699` ... `inh_zaragozic` | `0` (default wild-type) | `nM` | Benson 2017 Table S3 Solution 1 (multi-drug), Results (rosuvastatin `362` nM), Fig S1 caption (IC10-IC90) |
+| Initial states | `bl_acoa` ... `bl_ggpp` | exact wild-type SS | `mM` | Computed from exact untreated equilibrium of the ODE system (`t = 1000` s) |
+
+## Equations and dimensional analysis
+
+| Model term | Expression | Reported / effective units | Source & dimensional note |
+|---|---|---|---|
+| Competitive factor `alpha_*` | `1 + inh / ki` | `nM / nM = unitless` | BioModels `MODEL1506220000` |
+| Unimolecular MM flux (`re15`, `re16`, `re7`, `re8`, `re9`, `re18`) | `kcat * enz * S / (Km * alpha + S)` | `(1/s) * 1 * mM / mM = 1/s` | Benson 2017 Methods & `MODEL1506220000`; `enz` is unscaled normalized level |
+| Bimolecular MM flux (`re14`, HMGCS1) | `kcat * enz * A * B / ((Km * alpha + B) * (Km * alpha + A))` | `(1/s) * 1 * mM^2 / mM^2 = 1/s` | BioModels `MODEL1506220000` `re14` |
+| Mass-action fluxes consuming IPP or forming GGPP / PSPP (`re10`, `re11`, `re12`, `re13`, `re17`) | Low-substrate limit of `MODEL1506220000` MM law (`Km * alpha >> S`) | `1/s` | Benson 2017 Methods ("interactions consuming isopentenyl diphosphate and producing geranylgeranyl diphosphate and pre-squalene diphosphate ... mass action kinetics") |
+| Competing sinks (`vc_*`) | `f_comp * k_wt * substrate(s)` | `1/s` | Watterson 2013 Sec 2.2 (`f_comp = 1/100` of wild-type low-substrate mass-action rate) |
+| State derivatives `d/dt(state)` | `v_in - v_out - vc` | `1/s` (paper scale; see note) | **Dimensional note**: Watterson 2013 converted normalized enzyme levels to mM via `8.3e-4 mM / 1279.2`, giving fluxes in `mM/s`. Benson 2017 retained raw dimensionless Table 2 levels (`enz_hmgcr = 258`, giving `Vmax = 0.5934 1/s`) and plotted Figure 2B fluxes directly in `s^-1`. The packaged model preserves Benson 2017's published unscaled formulation so fluxes match Figures 2A-2B directly. |
+
+# Steady-state verification
+
+Solving the default untreated wild-type model over 1000 s confirms that all 14
+metabolite pools and both terminal branch fluxes remain at equilibrium to high
+numerical precision.
+
+```{r steady-state}
+ev_ss <- rxode2::et(c(0, 10, 100, 1000))
+sim_ss <- as.data.frame(
+  rxode2::rxSolve(mod, ev_ss, rtol = 1e-11, atol = 1e-15, maxsteps = 1e6)
+)
+
+state_names <- c(
+  "acoa", "aacoa", "hmgcoa", "mevaldyl_coa", "mevalonate", "mevalonate_p",
+  "mevalonate_pp", "ipp", "dmapp", "gpp", "fpp", "pspp", "squalene", "ggpp"
+)
+out_names <- c(state_names, "flux_cholesterol", "flux_prenylation")
+
+ss_tbl <- tibble::tibble(
+  Variable = out_names,
+  t0 = as.numeric(sim_ss[1, out_names]),
+  t1000 = as.numeric(sim_ss[nrow(sim_ss), out_names])
+) |>
+  mutate(Rel_drift = abs(t1000 - t0) / pmax(abs(t1000), 1e-30))
+
+ss_tbl |>
+  rename(
+    "State / flux" = Variable,
+    "Value at t = 0 s" = t0,
+    "Value at t = 1000 s" = t1000,
+    "Relative drift" = Rel_drift
+  ) |>
+  knitr::kable(
+    digits = 10,
+    caption = "Wild-type steady-state hold over 1000 s across all 14 states and both branch outputs."
+  )
+
+stopifnot(max(ss_tbl$Rel_drift) < 1e-8)
+```
+
+# Perturbation-recovery check
+
+Displacing all 14 metabolite states simultaneously to 0.5x and 2.0x their
+wild-type steady-state values tests global stability of the equilibrium. All
+states and both branch fluxes converge back to the wild-type steady state.
+
+```{r perturbation-recovery}
+bl_vals <- stats::setNames(
+  as.numeric(sim_ss[1, state_names]),
+  state_names
+)
+ev_pert <- rxode2::et(seq(0, 20, by = 0.25))
+
+sim_low <- as.data.frame(
+  rxode2::rxSolve(
+    mod, ev_pert,
+    inits = 0.5 * bl_vals,
+    rtol = 1e-10, atol = 1e-14, maxsteps = 1e6
+  )
+) |>
+  mutate(Scenario = "0.5x baseline")
+
+sim_high <- as.data.frame(
+  rxode2::rxSolve(
+    mod, ev_pert,
+    inits = 2.0 * bl_vals,
+    rtol = 1e-10, atol = 1e-14, maxsteps = 1e6
+  )
+) |>
+  mutate(Scenario = "2.0x baseline")
+
+pert_df <- bind_rows(sim_low, sim_high) |>
+  select(time, Scenario, hmgcoa, squalene, flux_cholesterol, flux_prenylation) |>
+  pivot_longer(
+    cols = c(hmgcoa, squalene, flux_cholesterol, flux_prenylation),
+    names_to = "Quantity",
+    values_to = "Value"
+  )
+
+wt_ref <- tibble::tibble(
+  Quantity = c("hmgcoa", "squalene", "flux_cholesterol", "flux_prenylation"),
+  WT = c(
+    sim_ss$hmgcoa[1], sim_ss$squalene[1],
+    sim_ss$flux_cholesterol[1], sim_ss$flux_prenylation[1]
+  )
+)
+
+ggplot(pert_df, aes(x = time, y = Value, colour = Scenario)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(
+    data = wt_ref,
+    aes(yintercept = WT),
+    linetype = "dashed",
+    colour = "grey30"
+  ) +
+  facet_wrap(~Quantity, scales = "free_y") +
+  labs(
+    x = "Time (s)",
+    y = "Concentration (mM) or flux (1/s)",
+    title = "Perturbation recovery to wild-type steady state",
+    caption = "Dashed lines mark the wild-type steady state; both 0.5x and 2.0x displacements converge."
+  ) +
+  theme_bw()
+
+# Verify terminal convergence at t = 200 s for both displacements
+ev_conv <- rxode2::et(c(0, 200))
+end_low <- as.data.frame(
+  rxode2::rxSolve(mod, ev_conv, inits = 0.5 * bl_vals, rtol = 1e-10, atol = 1e-14, maxsteps = 1e6)
+)[2, state_names]
+end_high <- as.data.frame(
+  rxode2::rxSolve(mod, ev_conv, inits = 2.0 * bl_vals, rtol = 1e-10, atol = 1e-14, maxsteps = 1e6)
+)[2, state_names]
+
+err_low <- max(abs(as.numeric(end_low) / as.numeric(bl_vals) - 1))
+err_high <- max(abs(as.numeric(end_high) / as.numeric(bl_vals) - 1))
+stopifnot(err_low < 1e-6, err_high < 1e-6)
+```
+
+At `t = 200 s`, the maximum relative deviation from the wild-type steady state
+across all 14 states is `r signif(err_low, 3)` (0.5x start) and
+`r signif(err_high, 3)` (2.0x start).
+
+# Mass-balance and flux verification
+
+At wild-type steady state, production and consumption fluxes must cancel at
+every metabolite node in the pathway.
+
+```{r mass-balance}
+ss1 <- sim_ss[nrow(sim_ss), ]
+mb <- tibble::tibble(
+  Metabolite = state_names,
+  Inflow = c(
+    0.5,
+    0.5,
+    ss1$v_hmgcs1,
+    ss1$v_hmgcr1,
+    ss1$v_hmgcr2,
+    ss1$v_mvk,
+    ss1$v_pmvk,
+    ss1$v_mvd,
+    ss1$v_idi,
+    ss1$v_gpp,
+    ss1$v_fpp,
+    ss1$v_pspp,
+    ss1$v_squal,
+    ss1$v_ggpp
+  ),
+  Outflow = c(
+    ss1$v_hmgcs1 + ss1$vc_hmgcs1,
+    ss1$v_hmgcs1 + ss1$vc_hmgcs1,
+    ss1$v_hmgcr1 + ss1$vc_hmgcr1,
+    ss1$v_hmgcr2 + ss1$vc_hmgcr2,
+    ss1$v_mvk + ss1$vc_mvk,
+    ss1$v_pmvk + ss1$vc_pmvk,
+    ss1$v_mvd + ss1$vc_mvd,
+    ss1$v_idi + ss1$vc_idi + ss1$v_gpp + ss1$vc_gpp + ss1$v_fpp + ss1$vc_fpp + ss1$v_ggpp,
+    ss1$v_gpp + ss1$vc_gpp,
+    ss1$v_fpp + ss1$vc_fpp,
+    ss1$v_pspp + ss1$vc_pspp + ss1$v_ggpp,
+    ss1$v_squal + ss1$vc_squal,
+    ss1$v_chol,
+    ss1$v_prenyl
+  )
+) |>
+  mutate(Rel_residual = abs(Inflow - Outflow) / pmax(abs(Inflow), 1e-30))
+
+mb |>
+  rename(
+    "Metabolite" = Metabolite,
+    "Inflow (1/s)" = Inflow,
+    "Outflow (1/s)" = Outflow,
+    "Relative residual" = Rel_residual
+  ) |>
+  knitr::kable(
+    digits = 10,
+    caption = "Wild-type steady-state mass balance across all 14 metabolites."
+  )
+
+stopifnot(max(mb$Rel_residual) < 1e-8)
+```
+
+# Replication of published figures
+
+## Figure 2A and Figure 2B: wild-type, multi-drug, and rosuvastatin scenarios
+
+We simulate steady state (`t = 1000 s`) for the three scenarios compared in
+Benson et al. (2017) Figure 2A and 2B:
+
+1. **Wild-type**: no inhibitors (`inh_* = 0` nM).
+2. **Multi-drug intervention** (Table S3 Solution 1, total 19.3 nM):
+   L-659,699 = 0.029447 nM, rosuvastatin = 2.600692 nM, farnesyl
+   thiodiphosphate = 0.034037 nM, cinnamic acid = 0.001042 nM,
+   6-fluoromevalonate 5-diphosphate = 0.021293 nM, zoledronic acid = 9.966505 nM,
+   BPH-628 = 5.861416 nM, zaragozic acid A = 0.755219 nM.
+3. **Single-drug rosuvastatin**: 362 nM alone.
+
+```{r figure-2}
+solve_ss <- function(params = NULL) {
+  ev <- rxode2::et(c(0, 1000))
+  out <- if (is.null(params)) {
+    rxode2::rxSolve(mod, ev, rtol = 1e-10, atol = 1e-14, maxsteps = 1e6)
+  } else {
+    rxode2::rxSolve(mod, ev, params = params, rtol = 1e-10, atol = 1e-14, maxsteps = 1e6)
+  }
+  as.data.frame(out)[2, ]
+}
+
+multi_params <- c(
+  inh_l659699 = 0.029447,
+  inh_rosuvastatin = 2.600692,
+  inh_ftdp = 0.034037,
+  inh_cinnamic = 0.001042,
+  inh_fmvpp = 0.021293,
+  inh_zoledronic = 9.966505,
+  inh_bph628 = 5.861416,
+  inh_zaragozic = 0.755219
+)
+rosu_params <- c(inh_rosuvastatin = 362)
+
+ss_wt <- solve_ss()
+ss_multi <- solve_ss(multi_params)
+ss_rosu <- solve_ss(rosu_params)
+
+# Figure 2A: step-wise flux profile along the 12 cholesterol-branch steps
+step_labels <- c(
+  "1: Input", "2: HMG-CoA", "3: Mevaldyl-CoA", "4: Mevalonate",
+  "5: Mevalonate-P", "6: Mevalonate-PP", "7: IPP", "8: DMAPP",
+  "9: GPP", "10: FPP", "11: Presqualene-PP", "12: Squalene"
+)
+extract_profile <- function(row, scen) {
+  tibble::tibble(
+    Scenario = scen,
+    Step = factor(step_labels, levels = rev(step_labels)),
+    Step_num = seq_along(step_labels),
+    Flux = c(
+      0.5, row$v_hmgcs1, row$v_hmgcr1, row$v_hmgcr2, row$v_mvk,
+      row$v_pmvk, row$v_mvd, row$v_idi, row$v_gpp, row$v_fpp,
+      row$v_pspp, row$v_squal
+    )
+  )
+}
+
+prof_df <- bind_rows(
+  extract_profile(ss_wt, "Wild-type"),
+  extract_profile(ss_multi, "Multi-drug"),
+  extract_profile(ss_rosu, "Rosuvastatin (362 nM)")
+) |>
+  mutate(Scenario = factor(Scenario, levels = c("Wild-type", "Multi-drug", "Rosuvastatin (362 nM)")))
+
+ggplot(prof_df, aes(x = Step_num, y = Flux, colour = Scenario)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  scale_x_continuous(breaks = seq_along(step_labels), labels = step_labels) +
+  labs(
+    x = NULL,
+    y = "Steady-state flux (1/s)",
+    title = "Figure 2A replication: pathway flux profile across scenarios",
+    caption = "Replicates Figure 2A of Benson et al. (2017). Rosuvastatin suppresses upstream flux at HMGCR (steps 3-4); multi-drug acts downstream at FDPS/GGPS1 and FDFT1 (steps 9-12)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 35, hjust = 1))
+```
+
+```{r figure-2b}
+# Figure 2B: endpoint fluxes (on-target squalene vs off-target GGPP)
+fig2b_df <- tibble::tibble(
+  Scenario = factor(
+    c("Wild-type", "Multi-drug", "Rosuvastatin (362 nM)"),
+    levels = c("Wild-type", "Multi-drug", "Rosuvastatin (362 nM)")
+  ),
+  On_target = c(ss_wt$flux_cholesterol, ss_multi$flux_cholesterol, ss_rosu$flux_cholesterol),
+  Off_target = c(ss_wt$flux_prenylation, ss_multi$flux_prenylation, ss_rosu$flux_prenylation)
+)
+
+fig2b_long <- fig2b_df |>
+  pivot_longer(
+    cols = c(On_target, Off_target),
+    names_to = "Branch",
+    values_to = "Flux"
+  ) |>
+  mutate(
+    Branch = ifelse(
+      Branch == "On_target",
+      "On-target: squalene -> cholesterol (1/s)",
+      "Off-target: GGPP -> prenylation (1/s)"
+    )
+  )
+
+ggplot(fig2b_long, aes(x = Scenario, y = Flux, fill = Branch)) +
+  geom_col(width = 0.6, show.legend = FALSE) +
+  facet_wrap(~Branch, scales = "free_y") +
+  labs(
+    x = NULL,
+    y = "Steady-state flux (1/s)",
+    title = "Figure 2B replication: on-target vs off-target branch fluxes",
+    caption = "Replicates Figure 2B of Benson et al. (2017). Multi-drug suppresses cholesterol flux while maintaining prenylation flux near wild-type; rosuvastatin suppresses both branches."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+
+# Quantitative comparison against digitised Figure 2B bars
+fig2b_cmp <- fig2b_df |>
+  mutate(
+    Published_on_target = c(0.140, 0.0175, 0.0175),
+    Published_off_target = c(1.09e-6, 1.11e-6, 4.6e-8),
+    On_target_pct_WT = 100 * On_target / On_target[1],
+    Off_target_pct_WT = 100 * Off_target / Off_target[1]
+  )
+
+fig2b_cmp |>
+  rename(
+    "Scenario" = Scenario,
+    "Simulated on-target (1/s)" = On_target,
+    "Digitised Fig 2B on-target (1/s)" = Published_on_target,
+    "Simulated off-target (1/s)" = Off_target,
+    "Digitised Fig 2B off-target (1/s)" = Published_off_target,
+    "On-target (% WT)" = On_target_pct_WT,
+    "Off-target (% WT)" = Off_target_pct_WT
+  ) |>
+  knitr::kable(
+    digits = 8,
+    caption = "Comparison of simulated endpoint fluxes against values digitised by the maintainers from Figure 2B of Benson et al. (2017)."
+  )
+
+# Assertions on wild-type and rosuvastatin agreement and qualitative multi-drug selectivity
+stopifnot(
+  abs(ss_wt$flux_cholesterol / 0.140 - 1) < 0.02,
+  abs(ss_wt$flux_prenylation / 1.09e-6 - 1) < 0.02,
+  abs(ss_rosu$flux_cholesterol / 0.0175 - 1) < 0.05,
+  ss_multi$flux_cholesterol < 0.20 * ss_wt$flux_cholesterol,
+  ss_multi$flux_prenylation > 0.80 * ss_wt$flux_prenylation,
+  ss_rosu$flux_prenylation < 0.10 * ss_wt$flux_prenylation
+)
+```
+
+## Supplementary Figure S1: single-drug IC10-IC90 verification and pairwise heatmaps
+
+The caption of Supporting Information Figure S1 reports the exact single-drug
+concentrations producing 10% to 90% inhibition (`D = 1 - IF / WTF`) of endpoint
+flux for four inhibitors: rosuvastatin, farnesyl thiodiphosphate, cinnamic
+acid, and zaragozic acid A. Checking all 36 reported concentrations provides a
+high-precision test of the pathway rate laws, inhibition constants, and
+competing-reaction structure.
+
+```{r figure-s1-ic-check}
+ic_levels <- seq(0.1, 0.9, by = 0.1)
+ic_table <- tibble::tibble(
+  Drug = rep(
+    c("Rosuvastatin", "Farnesyl thiodiphosphate", "Cinnamic acid", "Zaragozic acid A"),
+    each = 9
+  ),
+  Param = rep(
+    c("inh_rosuvastatin", "inh_ftdp", "inh_cinnamic", "inh_zaragozic"),
+    each = 9
+  ),
+  Target_D = rep(ic_levels, times = 4),
+  Conc_nM = c(
+    4.2, 10.9, 20.7, 35.1, 56.1, 87.7, 138.0, 228.3, 442.7,
+    325.4, 732.1, 1255, 1952, 2929, 4393, 6833, 11716, 26360,
+    27829629.8, 62617146.82, 107344511.7, 166981644.3, 250474415.3,
+    375714567.5, 584449515.1, 1001921461, 2254341919,
+    0.5, 0.9, 1.3, 1.7, 2.1, 2.6, 3.3, 4.3, 6.4
+  )
+)
+
+eval_single_drug <- function(param_name, conc) {
+  p <- stats::setNames(conc, param_name)
+  ss <- solve_ss(p)
+  1 - ss$flux_cholesterol / ss_wt$flux_cholesterol
+}
+
+ic_table$Simulated_D <- mapply(eval_single_drug, ic_table$Param, ic_table$Conc_nM)
+ic_table$Abs_error <- abs(ic_table$Simulated_D - ic_table$Target_D)
+
+ic_summary <- ic_table |>
+  group_by(Drug) |>
+  summarise(
+    N_points = n(),
+    Max_abs_error = max(Abs_error),
+    Mean_abs_error = mean(Abs_error),
+    .groups = "drop"
+  )
+
+ic_summary |>
+  rename(
+    "Inhibitor" = Drug,
+    "Points checked" = N_points,
+    "Max |Simulated D - Target D|" = Max_abs_error,
+    "Mean |Simulated D - Target D|" = Mean_abs_error
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "Verification of all 36 single-drug IC10-IC90 concentrations reported in Supplementary Figure S1 caption."
+  )
+
+# Zaragozic acid A concentrations in the caption are rounded to 0.1 nM (<= 0.01 error in D)
+stopifnot(max(ic_table$Abs_error) < 0.015)
+```
+
+Using those same IC10-IC90 concentrations on a 9 x 9 grid reproduces the six
+pairwise combination heatmaps of Supplementary Figure S1A-F.
+
+```{r figure-s1-heatmaps, fig.height = 6.2}
+ic_vecs <- list(
+  inh_rosuvastatin = c(4.2, 10.9, 20.7, 35.1, 56.1, 87.7, 138.0, 228.3, 442.7),
+  inh_ftdp = c(325.4, 732.1, 1255, 1952, 2929, 4393, 6833, 11716, 26360),
+  inh_cinnamic = c(
+    27829629.8, 62617146.82, 107344511.7, 166981644.3, 250474415.3,
+    375714567.5, 584449515.1, 1001921461, 2254341919
+  ),
+  inh_zaragozic = c(0.5, 0.9, 1.3, 1.7, 2.1, 2.6, 3.3, 4.3, 6.4)
+)
+
+theta_base <- mod$theta
+
+eval_pair_grid <- function(px, py) {
+  grid <- expand.grid(ix = 1:9, iy = 1:9)
+  n_grid <- nrow(grid)
+  # Vectorized multi-subject parameter table (81 subjects, t = 1000 s)
+  p_df <- as.data.frame(
+    matrix(rep(theta_base, each = n_grid), nrow = n_grid)
+  )
+  names(p_df) <- names(theta_base)
+  p_df[[px]] <- ic_vecs[[px]][grid$ix]
+  p_df[[py]] <- ic_vecs[[py]][grid$iy]
+  ev_grid <- rxode2::et(c(0, 1000)) |>
+    rxode2::et(id = seq_len(n_grid))
+  sim_g <- as.data.frame(
+    rxode2::rxSolve(
+      mod, ev_grid,
+      params = p_df,
+      rtol = 1e-8, atol = 1e-12, maxsteps = 1e6
+    )
+  ) |>
+    filter(time == 1000) |>
+    arrange(id)
+  grid$D_chol <- 1 - sim_g$flux_cholesterol / ss_wt$flux_cholesterol
+  grid$D_prenyl <- 1 - sim_g$flux_prenylation / ss_wt$flux_prenylation
+  grid
+}
+
+g_rf <- eval_pair_grid("inh_ftdp", "inh_rosuvastatin")
+g_rz <- eval_pair_grid("inh_zaragozic", "inh_rosuvastatin")
+g_fc <- eval_pair_grid("inh_cinnamic", "inh_ftdp")
+g_fz <- eval_pair_grid("inh_zaragozic", "inh_ftdp")
+
+hm_df <- bind_rows(
+  g_rf |> transmute(Panel = "A) Cholesterol: Rosu vs FTDP", ix, iy, D = pmax(0, pmin(1, D_chol))),
+  g_rz |> transmute(Panel = "B) Cholesterol: Rosu vs Zara", ix, iy, D = pmax(0, pmin(1, D_chol))),
+  g_rf |> transmute(Panel = "C) Prenylation: Rosu vs FTDP", ix, iy, D = pmax(0, pmin(1, D_prenyl))),
+  g_fc |> transmute(Panel = "D) Prenylation: FTDP vs Cinn", ix, iy, D = pmax(0, pmin(1, D_prenyl))),
+  g_rz |> transmute(Panel = "E) Prenylation: Rosu vs Zara", ix, iy, D = pmax(0, pmin(1, D_prenyl))),
+  g_fz |> transmute(Panel = "F) Prenylation: FTDP vs Zara", ix, iy, D = pmax(0, pmin(1, D_prenyl)))
+)
+
+ggplot(hm_df, aes(x = ix, y = iy, fill = D)) +
+  geom_tile() +
+  facet_wrap(~Panel, ncol = 2) +
+  scale_x_continuous(breaks = c(1, 5, 9), labels = c("IC10", "IC50", "IC90")) +
+  scale_y_continuous(breaks = c(1, 5, 9), labels = c("IC10", "IC50", "IC90")) +
+  scale_fill_gradient2(
+    low = "#00cc00", mid = "#111111", high = "#ff1100",
+    midpoint = 0.5, limits = c(0, 1), name = "D = 1 - IF/WTF"
+  ) +
+  labs(
+    x = "Horizontal inhibitor concentration (IC10-IC90)",
+    y = "Vertical inhibitor concentration (IC10-IC90)",
+    title = "Supplementary Figure S1 replication: pairwise drug-combination inhibition",
+    caption = "Replicates Supporting Information Figure S1A-F of Benson et al. (2017). Pairs combining an upstream inhibitor (rosuvastatin or FTDP) with downstream FDFT1 inhibition (zaragozic acid A) suppress cholesterol flux (B) while preserving prenylation flux (E, F)."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+- **SBML deposits vs. Table 1 precision**: Supporting Information File S2
+  (`Supplementary_Mevalonate_Pathway.sbml`) encodes the 12 pathway reactions
+  without inhibitors, whereas the authors' BioModels deposit
+  (`MODEL1506220000`) includes all eight competitive inhibitors and their
+  exact `Ki` values (`ki14 = 53.7`, `ki15/16 = 2.3`, `ki7 = 29`,
+  `ki8 = 2480000`, `ki9 = 62`, `ki11/12 = 0.07`, `ki11b/12b/13 = 20`,
+  `ki17/18 = 0.25` nM). Both SBML files round the substituted mean `kcat` and
+  `Km` to three significant figures (`6.65 1/s`, `0.0351 mM`), whereas Table 1
+  prints the exact means (`6.651575 1/s`, `0.0351375 mM`); the packaged model
+  uses the exact Table 1 means (the numerical difference from the 3-sig-fig
+  SBML values is `< 0.05%`).
+- **Mass-action steps and competing sinks**: Following Benson et al. (2017)
+  Methods, reactions consuming isopentenyl-PP (`re10`, `re11`, `re12`, `re13`)
+  and producing GGPP (`re13`) or presqualene-PP (`re17`) are written in their
+  mass-action (low-substrate Michaelis-Menten) form, while upstream steps
+  (`re14`, `re15`, `re16`, `re7`, `re8`, `re9`) and `re18` retain full
+  Michaelis-Menten kinetics. Competing degradation sinks follow Watterson et
+  al. (2013) Section 2.2 (`f_comp = 1/100` of each wild-type low-substrate
+  mass-action rate constant). The stoichiometry of `re17` (`1 fpp -> 1 pspp`
+  with quadratic FPP rate law) follows both SBML files verbatim and reproduces
+  the wild-type on-target flux (`0.1408 1/s` vs. `0.140 1/s` in Figure 2B) and
+  all nine zaragozic acid A IC10-IC90 concentrations in Figure S1.
+- **Input flux (`j_in = 0.5 1/s`) and unmeasured `IDI2` level (`2707`)**:
+  Neither the input flux nor the `IDI2` enzyme level is printed as a standalone
+  number in the main text (`Table 2` lists `IDI2 = -`). `j_in = 0.5 1/s` is
+  uniquely pinned by Figure 2A cone 1 (`~0.5 1/s`), Figure 2B wild-type
+  on-target flux (`0.140 1/s`), and all nine rosuvastatin IC10-IC90 values in
+  Figure S1 (which depend nonlinearly on `j_in / Vmax_HMGCR` and match to
+  `0.001`). Setting `enz_idi2 = 2707` (equal to its paralogue `IDI1`, which
+  shares `re10` in both SBML deposits) reproduces Figure 2B wild-type
+  off-target flux (`1.092e-6 1/s` vs. `1.09e-6 1/s`) and rosuvastatin 362 nM
+  off-target flux (`4.88e-8 1/s` vs. `4.6e-8 1/s`).
+- **Dimensional note on normalized enzyme levels**: As detailed in the
+  dimensional analysis table, Benson et al. (2017) used unscaled dimensionless
+  Table 2 enzyme levels rather than multiplying by Watterson et al. (2013)'s
+  `8.3e-4 mM / 1279.2` concentration scale, producing fluxes in `1/s` that
+  match Figures 2A and 2B directly.
+- **Multi-drug Solution 1 quantitative residual and Table 3 vs. Table S3**:
+  Table 3 prints a different set of multidrug concentrations (`L-659,699 0.215`,
+  `rosuvastatin 5.48`, `FTDP 0.0500`, `cinnamic acid 0.0240`, `6-FMV-PP 0.0500`,
+  `zoledronic acid 12.7`, `BPH-628 13.5`, `zaragozic acid A 4.79` nM) than the
+  Results prose and Supporting Information Table S3 Solution 1 (`total 19.3 nM`,
+  used above). With Table S3 Solution 1 and uniform `f_comp = 0.01`, the model
+  reproduces the qualitative selectivity and step-wise flux pattern of Figures
+  2A and 2B (`82.4%` suppression of cholesterol synthesis with preserved
+  prenylation), while giving a modestly higher on-target flux (`0.0248` vs.
+  `~0.0175 1/s`) and off-target flux (`1.29e-6` vs. `~1.11e-6 1/s`) than Figure
+  2B; the authors' MATLAB optimization script is not published, so small
+  implementation differences in the competing-sink specification on the
+  dual-enzyme `FDPS`/`GGPS1` reactions cannot be ruled out.
+- **Erratum check**: PubMed (PMID 28910500) and Europe PMC (PMC5715582) were
+  checked on 2026-12-25; no erratum or corrigendum has been published.

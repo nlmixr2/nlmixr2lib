@@ -68,7 +68,7 @@ Ahmad_2021_homovanillicAcid <- function() {
     label("HVA renal clearance CLr (L/h)")
     # Table 1, HVA row 'CL r, L/h' = 20.4 (SE 14%).
 
-    lcl_nonren <- log(1.29)
+    lcl_nonrenal <- log(1.29)
     label("HVA nonrenal clearance CLnr (L/h)")
     # Table 1, HVA row 'CL nr, L/h' = 1.29 (SE 69%). CLr / (CLr + CLnr) =
     # 20.4 / 21.69 = 94%, the renal fraction stated in the Results.
@@ -149,7 +149,7 @@ Ahmad_2021_homovanillicAcid <- function() {
     ksyn <- exp(lksyn + etalksyn)
     vc <- exp(lvc)
     cl_renal <- exp(lcl_renal + etalcl_renal + iov_cl_renal)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     ki_oat13 <- exp(lki_oat13)
 
     ka_prob <- exp(lka_prob)
@@ -169,14 +169,14 @@ Ahmad_2021_homovanillicAcid <- function() {
     # ODE declaration order sets compartment numbering: biomarker
     # states first (central = 1, urine = 2), then the perpetrator
     # (depot_prob = 3, central_prob = 4).
-    d/dt(central) <- ksyn - (cl_renal_eff + cl_nonren) * Cc
+    d/dt(central) <- ksyn - (cl_renal_eff + cl_nonrenal) * Cc
     d/dt(urine) <- cl_renal_eff * Cc
     d/dt(depot_prob) <- -ka_prob * depot_prob
     d/dt(central_prob) <- ka_prob * depot_prob - cl_prob / vc_prob * central_prob
 
     # Inhibitor-free steady-state baseline, Eq. 2 with dC/dt = 0:
     # Css = ksyn / (CLr + CLnr); typical 212 / 21.69 = 9.77 ug/L.
-    central(0) <- ksyn / (cl_renal + cl_nonren) * vc
+    central(0) <- ksyn / (cl_renal + cl_nonrenal) * vc
 
     # --- Outputs ----------------------------------------------------
     # Uhva is the cumulative amount excreted since time 0; an observed

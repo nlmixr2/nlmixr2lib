@@ -1,0 +1,18 @@
+names:
+- rdens_kidney
+- rdens_tumor1
+- rdens_tumor2
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  rdens_kidney: PSMA binding-site density in kidneys.
+  rdens_tumor1: PSMA binding-site density in tumour lesion 1.
+  rdens_tumor2: PSMA binding-site density in tumour lesion 2.
+example_models:
+- FeleParanj_2024_lu177psma_pbpk.R
+- Golzaryan_2025_lu177psmaIT_pbpk.R
+- Kletting_2016_lu177psmaIT_pbpk.R
+- vanderGaag_2026_piflufolastat_pbpk.R
+gloss: canonical parameters shared by the FeleParanj 2024, Golzaryan 2025, Kletting
+  2016, vanderGaag 2026 models
+section: Parameters shared within one model lineage

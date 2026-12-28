@@ -1,0 +1,26 @@
+names:
+- DIS_PROTEIN_C_DEFICIENCY_CONGENITAL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = severe congenital protein C deficiency (SCPCD; homozygous or compound
+  heterozygous); 0 = severe acquired protein C deficiency (SAPCD, e.g. secondary to
+  sepsis-associated purpura fulminans or meningococcal septic shock). Time-fixed per
+  subject.
+reference_category: 0 (severe acquired protein C deficiency). The complement is defined
+  only within a population of patients with severe protein C deficiency; it does not
+  stand for healthy subjects.
+source_aliases:
+- alias: SAPCD
+  note: '`SAPCD` / `acquired` -- the reference group; from an indication column `DIS_PROTEIN_C_DEFICIENCY_CONGENITAL
+    = as.integer(indication == "congenital")`.'
+  from: bullet
+example_models: Li_2025a_proteinC.R
+notes: 'Member of the `DIS_<CONDITION>` family, spelled out rather than the paper
+  acronyms (`DIS_SCPCD`, `DIS_PCD_CONGENITAL`), with the qualifier last as in `DIS_HEART_CONGENITAL_ACQUIRED`.
+  Encodes the aetiology of a severe deficiency, not its severity; both groups are
+  severe by construction. Covariate-effect parameter form `e_dis_protein_c_deficiency_congenital_<param>`.
+  Scope: specific because the reference category is defined only within a severe protein
+  C deficiency population.'
+gloss: canonical for severe congenital (vs severe acquired) protein C deficiency indicator
+section: Coagulation / hemostasis biomarkers

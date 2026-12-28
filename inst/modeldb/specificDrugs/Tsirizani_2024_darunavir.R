@@ -131,7 +131,7 @@ Tsirizani_2024_darunavir <- function() {
 
     # Absorption: Savic transit chain into an absorption compartment.
     lmtt <- log(0.763); label("Mean absorption transit time MTT (h)")                                # Table 3 'Mean absorption transit time: MTT (h) 0.763 (0.655-0.910)'
-    lnn <- log(11.6); label("Number of absorption transit compartments NN (count)")                 # Table 3 'Number of absorption transit compartments: NN (n) 11.6 (5.03-23.8)'
+    lntr <- log(11.6); label("Number of absorption transit compartments NN (count)")                 # Table 3 'Number of absorption transit compartments: NN (n) 11.6 (5.03-23.8)'
     lka <- log(0.551); label("First-order absorption rate constant ka (1/h)")                       # Table 3 'First-order absorption rate constant: Ka (1/h) 0.551 (0.437-0.696)'
 
     # Allometric exponents, fixed (Methods: 'a fixed exponent of 0.75 and 1').
@@ -177,11 +177,11 @@ Tsirizani_2024_darunavir <- function() {
 
     fdepot <- exp(lfdepot + iov_fdepot)
     mtt <- exp(lmtt + iov_mtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     ka <- exp(lka + iov_ka)
 
     # Savic 2007 transit chain: ktr = (NN + 1) / MTT.
-    ktr <- (nn + 1) / mtt
+    ktr <- (ntr + 1) / mtt
 
     kel <- cl / vc
     k12 <- q / vc
@@ -193,8 +193,8 @@ Tsirizani_2024_darunavir <- function() {
     # fdepot) expands to, written out because podo(depot) is not reduced by
     # f(depot) whereas transit()'s internal dose lookup is.
     d/dt(depot) <- exp(
-      log(fdepot * podo(depot)) + log(ktr) + nn * log(ktr * tad(depot)) -
-        ktr * tad(depot) - lgamma(nn + 1)
+      log(fdepot * podo(depot)) + log(ktr) + ntr * log(ktr * tad(depot)) -
+        ktr * tad(depot) - lgamma(ntr + 1)
     ) -
       ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1

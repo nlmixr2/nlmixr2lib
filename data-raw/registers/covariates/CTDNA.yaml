@@ -1,0 +1,39 @@
+names:
+- CTDNA
+type: continuous
+scope: general
+units: MMPM
+description: 'Baseline (pre-treatment, cycle 1 day 1) circulating tumor DNA burden
+  in plasma, quantified by next-generation sequencing as the average number of mutant
+  tumor molecules per millilitre of plasma (MMPM). ctDNA is shed into the circulation
+  when tumor cells die by apoptosis or necrosis, so MMPM acts as a liquid-biopsy surrogate
+  for total tumor burden that is independent of the RECIST target-lesion selection
+  captured by `TUM_SLD`. Units: mutant molecules per mL of plasma.'
+source_aliases:
+- alias: y0
+  note: '`y0` (Ribba 2022 Eq. 1 symbol for the observed baseline used as a Monolix
+    regressor).'
+  from: bullet
+- alias: ctDNA0
+  note: '`ctDNA0` (Ribba 2022 Eq. 2 symbol for the same quantity in the joint ctDNA
+    / SLD model).'
+  from: bullet
+example_models:
+- Ribba_2022_ctdna.R
+- Ribba_2022_ctdna_sld_joint.R
+notes: 'Reference: used as the per-subject regressor / ODE initial-condition input
+  rather than as a covariate effect coefficient. Models that fit ctDNA on the base-10
+  logarithmic scale (the common convention, because raw MMPM spans several orders
+  of magnitude) derive the state initial condition inside `model` as `rbase_ctdna
+  <- log10(CTDNA)`; the register stores the untransformed MMPM value so the transformation
+  is visible at the call site. Deliberately NOT pooled with variant-allele-frequency
+  (VAF) or ctDNA-tumor-fraction (cTF) readouts: MMPM is an absolute concentration
+  of mutant molecules whereas VAF and cTF are dimensionless ratios of mutant to wild-type
+  (or aneuploidy-derived) signal, so the two are not interconvertible without the
+  wild-type denominator. VAF readouts use the separate `CTDNA_VAF` canonical; a ctDNA-tumor-fraction
+  (cTF) canonical should likewise be registered separately rather than aliased onto
+  `CTDNA`. The assay platform matters for cross-study pooling -- Ribba 2022 used the
+  Roche AVENIO panel for the MMPM cohorts (Weber 2021 and OAK) and the FMI panel for
+  the cTF cohort (IMspire170) -- so record the panel in the per-model `covariateData[[CTDNA]]$notes`.'
+gloss: canonical for baseline circulating tumor DNA burden
+section: Oncology

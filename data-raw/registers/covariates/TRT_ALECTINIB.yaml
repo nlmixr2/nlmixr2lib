@@ -1,0 +1,15 @@
+names:
+- TRT_ALECTINIB
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary randomized treatment-arm indicator: 1 = alectinib arm (300 mg
+  twice daily in J-ALEX, 600 mg twice daily in ALEX and ALESIA), 0 = crizotinib 250
+  mg twice daily comparator arm. A per-subject property of the randomization, independent
+  of the alectinib dose actually taken.'
+reference_category: 0 (crizotinib 250 mg twice daily).
+example_models: Hsu_2021_alectinib_pfs.R
+notes: Well-formed member of the `TRT_<INN>` family with the active = 1 orientation
+  (same active-vs-comparator TKI pattern as `TRT_GEFITINIB`).
+gloss: canonical for alectinib treatment-arm indicator
+section: Formulation / assay / study

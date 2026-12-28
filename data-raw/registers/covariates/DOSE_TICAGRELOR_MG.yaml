@@ -1,0 +1,20 @@
+names:
+- DOSE_TICAGRELOR_MG
+type: continuous
+scope: specific
+units: mg
+description: Nominal administered ticagrelor dose per record in milligrams (10 mg
+  per oral sustained-release tablet in Song 2026; 0 on records that bypass tablet
+  dissolution, such as an intravenous dose). Used to set the bioavailable Michaelis-Menten
+  dissolution pool Fabs*Dose.
+source_aliases:
+- alias: Dose
+  note: '`Dose` -- Song 2026 Eqs 3-4 and Table 1.'
+  from: bullet
+example_models: Song_2026_ticagrelor.R
+notes: Member of the `DOSE_<drug>_<units>` auto-approve family. Carries the tablet
+  strength only on the oral dissolution records; intravenous records set it to 0 because
+  they dose the central compartment directly and do not pass through the dissolution
+  pool.
+gloss: canonical for the administered ticagrelor dose in milligrams
+section: In-vitro signaling-network perturbation inputs

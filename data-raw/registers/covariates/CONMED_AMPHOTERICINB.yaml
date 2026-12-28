@@ -1,0 +1,21 @@
+names:
+- CONMED_AMPHOTERICINB
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject co-administered amphotericin B (liposomal amphotericin B,
+  LAmB, in the founding model) during the observation/treatment period; 0 = no concomitant
+  amphotericin B. Used when a combination-regimen popPK analysis estimates a drug-drug
+  interaction of co-administered amphotericin B on a partner drug.
+reference_category: 0 (no concomitant amphotericin B).
+source_aliases:
+- alias: LAmB
+  note: '`LAmB` -- used in `Chu_2024_miltefosine.R` (liposomal amphotericin B 5 mg/kg/day
+    IV on days 1, 3, 5, and 7 in the PKDL LAmB/MF arm; Table 5 `COVF,LAmB` and Supplement
+    S4 Eq. 3).'
+  from: bullet
+example_models: Chu_2024_miltefosine.R
+notes: Auto-approved member of the `CONMED_<INN>` family (INN = amphotericin B). Per-model
+  `notes` should record the formulation (liposomal vs deoxycholate) and dosing schedule.
+gloss: canonical for concomitant amphotericin B coadministration indicator
+section: Concomitant / prior medication

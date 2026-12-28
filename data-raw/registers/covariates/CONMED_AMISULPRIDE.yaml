@@ -1,0 +1,23 @@
+names:
+- CONMED_AMISULPRIDE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is coadministered amisulpride (substituted-benzamide second-generation
+  antipsychotic, excreted largely unchanged in urine and a P-glycoprotein substrate)
+  at the pharmacokinetic observation, 0 = no concomitant amisulpride. Time-fixed per
+  subject in sources that record comedication only as a per-patient flag.
+reference_category: 0 (no concomitant amisulpride).
+source_aliases:
+- alias: amisulpride
+  note: '`amisulpride` -- Wang 2022 Table 2 row labels (''theta amisulpride on CL/F'',
+    ''theta amisulpride on CLM/F'').'
+  from: header
+example_models: Wang_2022_venlafaxine.R
+notes: Named-drug member of the `CONMED_<INN>` family. Amisulpride is minimally metabolised
+  and is not a CYP inhibitor or inducer, so it should not be folded into any `CONMED_CYP*`
+  class indicator; the source paper speculates a P-glycoprotein-mediated mechanism.
+  Distinct from the `FORM_SEP4199_*` indicators, which identify formulations of the
+  nonracemic amisulpride entity SEP-4199 when it is the administered drug.
+gloss: canonical for concomitant amisulpride coadministration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs
