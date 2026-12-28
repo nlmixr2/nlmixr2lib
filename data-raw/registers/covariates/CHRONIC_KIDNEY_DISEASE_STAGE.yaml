@@ -1,0 +1,29 @@
+names:
+- CHRONIC_KIDNEY_DISEASE_STAGE
+type: continuous
+scope: specific
+units: (categorical)
+description: 'Subject''s chronic kidney disease stage at baseline, coded as an ordinal
+  number and used as a continuous regressor. Stages 1-5 follow the KDIGO eGFR bands
+  (CKD-EPI): >= 90, 60-89, 30-59, 15-29 and < 15 mL/min/1.73 m^2. Time-fixed. Units:
+  stage.'
+source_aliases:
+- alias: STAGE
+  note: '`STAGE` -- Mahar 2025 control stream (`BLSTAG = (STAGE/medStage)**THETA(11)`).
+    Mahar 2025 Table S2 adds a stage 6 for dialysis-dependent subjects (eGFR < 15
+    mL/min/1.73 m^2 and on HD or PD) to separate them from stage-5 non-dialysis subjects.'
+  from: bullet
+example_models:
+- Mahar_2025_daprodustat.R
+- Takita_2022_coproporphyrin_I_rifampicin_pbpk.R
+- Takita_2022_pitavastatin_pbpk.R
+notes: 'Reference: used with a normalized power form `(CHRONIC_KIDNEY_DISEASE_STAGE
+  / ref)^exponent`. Reference observed: 5 (Mahar 2025 control stream `medStage`).
+  Any extension of the 1-5 scale (such as Mahar 2025''s stage 6) is paper-specific
+  and must be recorded in each model''s `covariateData[[CHRONIC_KIDNEY_DISEASE_STAGE]]$notes`.
+  Distinct from the binary `RENALIMP_*` severity indicators and from the measured
+  `CRCL` / eGFR covariates. Name ratified 2026-11-06 in the spelled-out form (the
+  abbreviation `CKD_STAGE` was declined under the standing preference for spelled-out
+  new canonicals).'
+gloss: canonical for chronic-kidney-disease stage as an ordinal number
+section: Renal-replacement-therapy (RRT) family -- section-header policy

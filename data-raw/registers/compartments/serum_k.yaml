@@ -1,0 +1,33 @@
+names:
+- serum_k
+role: Serum potassium concentration PD output / turnover-state, in mmol/L. Used as
+  the observation variable in indirect-response / turnover models of drug-induced
+  potassium shifts (mineralocorticoid-receptor antagonists, potassium-sparing diuretics,
+  RAAS inhibitors). Standard clinical-laboratory biomarker reported on essentially
+  every comprehensive metabolic panel; KDIGO and ESC thresholds for hyperkalemia are
+  at 5.5 and 6.0 mmol/L. Distinct from any drug-PK central compartment because the
+  modelled species is the endogenous electrolyte rather than the dosed drug.
+source_aliases:
+- alias: K
+  note: '`K`, `K+`, `serum_K`, `POTAS` -- translate to `serum_k` when assembling input
+    data; document the source-paper symbol in the model file''s `description`.'
+  from: header
+- alias: serum_K
+  note: '`K`, `K+`, `serum_K`, `POTAS` -- translate to `serum_k` when assembling input
+    data; document the source-paper symbol in the model file''s `description`.'
+  from: header
+- alias: POTAS
+  note: '`K`, `K+`, `serum_K`, `POTAS` -- translate to `serum_k` when assembling input
+    data; document the source-paper symbol in the model file''s `description`.'
+  from: header
+- alias: serum_k
+  note: '`K`, `K+`, `serum_K`, `POTAS` -- translate to `serum_k` when assembling input
+    data; document the source-paper symbol in the model file''s `description`.'
+  from: header
+- alias: description
+  note: '`K`, `K+`, `serum_K`, `POTAS` -- translate to `serum_k` when assembling input
+    data; document the source-paper symbol in the model file''s `description`.'
+  from: header
+example_models: Goulooze_2022_finerenone.R
+gloss: canonical serum potassium
+section: Standard clinical PD-output biomarkers

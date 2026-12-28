@@ -1,0 +1,29 @@
+names:
+- REGION_WESTERNEUROPE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site in Western Europe, 0 = study site elsewhere. A geographical
+  sub-region of `REGION_EUROPE`, and the western counterpart of the already-registered
+  `REGION_EASTEUROPE`.
+reference_category: 0; the specific reference set varies per model and must be documented
+  per model. See the caution under `REGION_NORTHAMERICA`.
+source_aliases:
+- alias: WEU_i
+  note: '`WEU_i` -- Gidal 2018 Appendix S1 Equations E-8, E-9, E-10, E-11 and E-12.
+    The paper abbreviates the group "WE" in its main text and figure legends.'
+  from: bullet
+example_models:
+- Gidal_2018_eslicarbazepine_ssf.R
+- Gidal_2018_eslicarbazepine_response.R
+- Gidal_2018_eslicarbazepine_weekly_seizures.R
+notes: 'Deliberately a SEPARATE canonical from `REGION_EUROPE` rather than an alias
+  of it, on the same footing as the already-registered `REGION_EASTEUROPE`: a paper
+  that splits Europe into east and west assigns its eastern sites to a different group
+  (usually the residual `REGION_ROW`), so silently mapping a Western Europe column
+  onto the whole-continent indicator would put those patients in the wrong stratum.
+  Use `REGION_EUROPE` when the paper treats the continent as one block and this member
+  only when it names Western Europe specifically. Pair with the other `REGION_*` indicators;
+  the group with every indicator at 0 is the reference.'
+gloss: canonical for Western Europe study-site indicator
+section: Pediatric comorbidities

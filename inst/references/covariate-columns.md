@@ -2962,7 +2962,7 @@ All RRT-related canonicals follow the `RRT_<MODALITY>_<KIND>` shape, where `MODA
 - **Reference category:** n/a -- used with a normalized power form `(CHRONIC_KIDNEY_DISEASE_STAGE / ref)^exponent`. Reference observed: 5 (Mahar 2025 control stream `medStage`).
 - **Source aliases:**
   - `STAGE` -- Mahar 2025 control stream (`BLSTAG = (STAGE/medStage)**THETA(11)`). Mahar 2025 Table S2 adds a stage 6 for dialysis-dependent subjects (eGFR < 15 mL/min/1.73 m^2 and on HD or PD) to separate them from stage-5 non-dialysis subjects.
-- **Example models:** `Mahar_2025_daprodustat.R` (founding example; doi:10.1002/cpt.3544. Power exponent -0.107 on the hemoglobin baselines), `Takita_2022_coproporphyrin_I_rifampicin_pbpk.R` and `Takita_2022_pitavastatin_pbpk.R` (KDIGO stages 1-4 used categorically to gate the CKD effects on hepatic active uptake and, for coproporphyrin I, synthesis; doi:10.1002/cpt.2672).
+- **Example models:** `Mahar_2025_daprodustat.R` (founding example; doi:10.1002/cpt.3544. Power exponent -0.107 on the hemoglobin baselines).
 - **Notes:** Any extension of the 1-5 scale (such as Mahar 2025's stage 6) is paper-specific and must be recorded in each model's `covariateData[[CHRONIC_KIDNEY_DISEASE_STAGE]]$notes`. Distinct from the binary `RENALIMP_*` severity indicators and from the measured `CRCL` / eGFR covariates. Name ratified 2026-11-06 in the spelled-out form (the abbreviation `CKD_STAGE` was declined under the standing preference for spelled-out new canonicals).
 
 ### RENALIMP (**canonical for renal-impairment indicator (any degree)**)

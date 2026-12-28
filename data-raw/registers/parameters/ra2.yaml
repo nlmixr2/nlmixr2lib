@@ -1,0 +1,14 @@
+names:
+- ra2
+type: bare-pk
+role: Bare counterpart of `lra2`. Rate-scaling parameter of the second Weibull process
+  in a multi-phase release input function (1 / time). Used inside `model` after being
+  exponentiated from `lra2`, and after any covariate effect on the release TIME has
+  been applied on the reciprocal.
+source_aliases:
+- alias: TD1
+  note: '`TD1` / `TD1_0` -- the reciprocal release time; `RA2` -- NONMEM convention.'
+  from: bullet
+example_models: Perlstein_2026_olanzapine_lai.R
+gloss: canonical bare second-process Weibull release rate-scaling parameter
+section: Bare structural PK parameters

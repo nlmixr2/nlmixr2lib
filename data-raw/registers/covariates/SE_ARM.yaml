@@ -1,0 +1,35 @@
+names:
+- SE_ARM
+type: continuous
+scope: general
+units: (unitless)
+description: 'Standard error of the aggregate (arm-mean or arm-proportion) value of
+  one study arm, expressed on the scale the model works on -- for a logit-transformed
+  healing or response rate, the SE of the logit of the arm''s pooled rate. A **study-design
+  / precision quantity** supplied per observation row, not a patient characteristic
+  and not estimated. MBMA models that weight by precision rather than by arm size
+  multiply their random-effect and residual SDs by it. Units: logit scale.'
+source_aliases:
+- alias: EEHR_SE
+  note: '`EEHR_SE` -- Howden 2025 NONMEM `$INPUT` column (SE of the arm''s pooled
+    erosive esophagitis healing rate on the logit scale, from a DerSimonian-Laird
+    random-intercept logit meta-analysis of the arm''s trials).'
+  from: bullet
+- alias: SE
+  note: '`SE`, `SE_ARM`, `SEM` -- common MBMA dataset column variants; map directly
+    after confirming the scale.'
+  from: bullet
+example_models:
+- Howden_2025_antisecretory_mbma.R
+- Nakamura_2026_migraine_mbma.R
+notes: 'Reference: continuous. Must be strictly positive. The units entry above is
+  the founding model''s scale; a model whose outcome is modelled on a different scale
+  states that scale in its `covariateData` units and notes. MBMA / trial-design covariate,
+  general-scope sibling of `N_ARM`. Registered as an explicit column for the same
+  reason as `N_ARM`: the SE scales a RANDOM-EFFECT term inside `model()`, which no
+  post-hoc rescaling of a single `rxSolve()` output can reproduce. Use `N_ARM` instead
+  when a source weights by the arm size and derives the SE from it; use `SE_ARM` when
+  the source supplies the SE itself.'
+gloss: canonical for the standard error of a study-arm-level aggregate observation
+  on the model's modelled scale
+section: Formulation / assay / study

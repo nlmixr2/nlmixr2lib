@@ -1,0 +1,19 @@
+names:
+- noxpeflox
+role: Pefloxacin N-oxide, the second of the two main metabolites of pefloxacin. Drives
+  `urine_noxpeflox`, `Aurine_noxpeflox`, `logitfm_noxpeflox` and `addSd_Aurine_noxpeflox`.
+source_aliases:
+- alias: NOX
+  note: '`NOX` / `FM_NOX` / `URIDE` -- Bulitta 2019 Table 3 row labels and supplementary
+    Figure S3 SADAPT-TRAN state and parameter names.'
+  from: bullet
+example_models: Bulitta_2019_pefloxacin.R
+notes: A parent-qualified name is required because the bare `noxide` is already registered,
+  scoped to **roflumilast** N-oxide. An N-oxide suffix is only interpretable when
+  it names the moiety that was oxidised, so this family takes the `<modifier><parent-stem>`
+  shape already used by `ohcla` (14-(R)-hydroxy-clarithromycin) and `norfluox` (norfluoxetine)
+  rather than extending `noxide` with a second meaning. As with the sibling `norflox`,
+  plasma concentrations of this metabolite were not measured in the founding example,
+  so the suffix appears only on urinary-excretion states and the formation fraction.
+gloss: canonical pefloxacin N-oxide metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes
