@@ -1,0 +1,476 @@
+---
+title: "Aflibercept, brolucizumab and ranibizumab vitreous VEGF suppression (Eissing 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aflibercept, brolucizumab and ranibizumab vitreous VEGF suppression (Eissing 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta}
+model_name <- "Eissing_2021_aflibercept_brolucizumab_ranibizumab"
+mod <- readModelDb(model_name)
+mod_ui <- rxode2::rxode2(mod)
+```
+
+* Citation: `r mod_ui$meta$reference`
+* Description: `r mod_ui$meta$description`
+* Article: <https://doi.org/10.1167/tvst.10.4.9>
+
+Eissing 2021 compares how long three intravitreal anti-VEGF agents keep
+intraocular VEGF suppressed. Each agent is described by a linear
+one-compartment model of the vitreous humour,
+
+$$C_{\text{vit}}(t) = \frac{\text{Dose}}{MW \cdot V_{\text{vit}}}\, e^{-k_{el} t},
+\qquad k_{el} = \frac{\ln 2}{t_{1/2}},$$
+
+with multiple doses superposed. The vitreous half-lives are not estimated:
+they are taken from aqueous-humour (aflibercept, ranibizumab) or serum
+(brolucizumab) concentration-time data, on the assumption that the drug's exit
+from the vitreous is the rate-limiting ("flip-flop") step.
+
+The pharmacodynamics are a hard threshold. VEGF is taken to be suppressed while
+the molar vitreous concentration is at or above an agent-specific
+VEGF-suppression threshold. For aflibercept and ranibizumab the threshold is
+the simulated concentration at the end of the published aqueous
+VEGF-suppression duration (71 and 36 days). Brolucizumab has no published
+suppression duration, so its threshold is interpolated between the other two,
+weighted by VEGF165 binding affinity:
+
+$$\text{Thr}_{\text{BRO}} = \frac{AR \cdot \text{Thr}_{\text{RAN}} + \text{Thr}_{\text{AFL}}}{1 + AR},
+\qquad AR = \frac{K_{D,\text{BRO}} - K_{D,\text{AFL}}}{K_{D,\text{RAN}} - K_{D,\text{BRO}}}.$$
+
+The model returns the molar vitreous concentration of each agent in nmol/L
+(`C_vitreous_<drug>`) and a 0/1 indicator of VEGF suppression
+(`vegf_supp_<drug>`). The three agents are independent states in one model
+because the brolucizumab threshold depends on the other two. Dose each agent
+into its own compartment (`vitreous_aflibercept`, `vitreous_brolucizumab`,
+`vitreous_ranibizumab`).
+
+# Population
+
+The model is not fitted to patient data. It describes intravitreal treatment of
+neovascular age-related macular degeneration (nAMD) at the labelled doses
+(aflibercept 2 mg, brolucizumab 6 mg, ranibizumab 0.5 mg). The paper overlays
+its multiple-dose simulations on the OSPREY trial (phase 2, 89 treatment-naive
+nAMD patients, brolucizumab 6 mg vs aflibercept 2 mg) and the HAWK and HARRIER
+trials (phase 3, 1817 patients). The same information is available from
+`readModelDb(model_name)()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lv_vitreous` | log(0.004 L) | Methods, Model Development: vitreous volume 4 mL |
+| `lkel_aflibercept` | log(log(2) / 9.1 day) | Table 1 'Representative vitreous half-life used in the model'; Table 2 |
+| `lkel_brolucizumab` | log(log(2) / 5.1 day) | Table 1; Table 2 |
+| `lkel_ranibizumab` | log(log(2) / 7.2 day) | Table 1; Table 2 |
+| `mw_aflibercept` / `mw_brolucizumab` / `mw_ranibizumab` | 115000 / 26000 / 48000 g/mol | Table 1 'Molecular weight, kDa' |
+| `kd_aflibercept` / `kd_brolucizumab` / `kd_ranibizumab` | 0.00057 / 0.288 / 0.467 nmol/L | Table 1 'VEGF165 binding affinity (KD), pM' |
+| `lcthres_aflibercept` | log(19.48 nmol/L) | Derived from Table 1 (C0 4.348e-6 mol/L, t1/2 9.1 days, suppression duration 71 days); Methods paragraph after Table 1; Figure 1 |
+| `lcthres_ranibizumab` | log(81.38 nmol/L) | Derived from Table 1 (C0 2.604e-6 mol/L, t1/2 7.2 days, suppression duration 36 days); Figure 1 |
+| `cthres_brolucizumab` (model) | n/a | Methods equation for the brolucizumab threshold and the aspect ratio AR |
+| `d/dt(vitreous_<drug>)` | n/a | Methods: linear one-compartment model, first-order elimination, superposition for multiple doses |
+
+# Simulation helpers
+
+```{r helpers}
+drugs <- c("aflibercept", "brolucizumab", "ranibizumab")
+labelled_dose <- c(aflibercept = 2, brolucizumab = 6, ranibizumab = 0.5)
+drug_colours <- c(
+  aflibercept = "#7b2d8e",
+  brolucizumab = "#2eb82e",
+  ranibizumab = "#d9b8c4"
+)
+
+# One subject per agent; `dose_days` lists that agent's injection days.
+make_events <- function(dose_days, obs_times) {
+  dosed <- which(lengths(dose_days[drugs]) > 0)
+  rows <- lapply(dosed, function(i) {
+    d <- drugs[i]
+    doses <- data.frame(
+      id = i, time = dose_days[[d]], evid = 1L,
+      amt = labelled_dose[[d]], cmt = paste0("vitreous_", d)
+    )
+    obs <- data.frame(
+      id = i, time = obs_times, evid = 0L,
+      amt = 0, cmt = paste0("vitreous_", d)
+    )
+    dplyr::bind_rows(doses, obs) |> dplyr::mutate(drug = d)
+  })
+  dplyr::bind_rows(rows) |> dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Long form: one row per agent and time, with its own concentration,
+# threshold and suppression flag.
+tidy_sim <- function(sim) {
+  sim <- as.data.frame(sim)
+  dplyr::bind_rows(lapply(intersect(drugs, unique(sim$drug)), function(d) {
+    sim |>
+      dplyr::filter(drug == d) |>
+      dplyr::transmute(
+        drug = d, time,
+        conc_nM = .data[[paste0("C_vitreous_", d)]],
+        thres_nM = .data[[paste0("cthres_", d)]],
+        supp = .data[[paste0("vegf_supp_", d)]]
+      )
+  }))
+}
+
+solve_tidy <- function(model, events) {
+  tidy_sim(rxode2::rxSolve(model, events, keep = "drug", returnType = "data.frame"))
+}
+```
+
+# Single-dose simulation (Figure 1)
+
+```{r single-dose}
+grid <- seq(0, 100, by = 0.01)
+single_days <- list(aflibercept = 0, brolucizumab = 0, ranibizumab = 0)
+ev_single <- make_events(single_days, grid)
+sd <- solve_tidy(mod, ev_single)
+
+thresholds <- sd |>
+  dplyr::group_by(drug) |>
+  dplyr::summarise(threshold_nM = dplyr::first(thres_nM), .groups = "drop")
+knitr::kable(
+  thresholds |>
+    dplyr::mutate(
+      threshold_molL = sprintf("%.3e", threshold_nM * 1e-9),
+      threshold_nM = sprintf("%.2f", threshold_nM)
+    ) |>
+    dplyr::rename(
+      "Agent" = drug,
+      "VEGF-suppression threshold (nmol/L)" = threshold_nM,
+      "VEGF-suppression threshold (mol/L)" = threshold_molL
+    ),
+  caption = "VEGF-suppression thresholds used in the model."
+)
+```
+
+```{r figure-1, fig.cap = "Replicates Figure 1 of Eissing 2021: molar vitreous concentrations after a single labelled dose (solid), VEGF-suppression thresholds (dashed) and VEGF165 KD (dotted)."}
+kd <- c(aflibercept = 0.57e-12, brolucizumab = 288e-12, ranibizumab = 467e-12)
+ggplot(sd |> dplyr::filter(time <= 90), aes(time, conc_nM * 1e-9, colour = drug)) +
+  geom_line(linewidth = 1) +
+  geom_hline(
+    data = thresholds, aes(yintercept = threshold_nM * 1e-9, colour = drug),
+    linetype = "dashed"
+  ) +
+  geom_hline(
+    data = data.frame(drug = names(kd), kd = kd), aes(yintercept = kd, colour = drug),
+    linetype = "dotted"
+  ) +
+  scale_y_log10(limits = c(1e-13, 1e-4)) +
+  scale_colour_manual(values = drug_colours) +
+  labs(x = "Time (days)", y = "Molar vitreous concentration (mol/L)", colour = NULL) +
+  theme_bw()
+```
+
+## Checks against the published single-dose results
+
+Every check below is deterministic: the model has no random effects, so these
+are exact comparisons with the numbers in the paper's text and Table 1.
+
+```{r single-dose-checks}
+# Day of the last simulated time at which VEGF is still suppressed.
+supp_duration <- function(x) max(x$time[x$supp == 1])
+durations <- sd |>
+  dplyr::group_by(drug) |>
+  dplyr::group_modify(~ data.frame(duration_day = supp_duration(.x))) |>
+  dplyr::ungroup()
+
+# Crossing day of two agents' concentration curves.
+crossing_day <- function(a, b) {
+  wa <- sd |> dplyr::filter(drug == a, time > 1)
+  wb <- sd |> dplyr::filter(drug == b, time > 1)
+  wa$time[which(diff(sign(wa$conc_nM - wb$conc_nM)) != 0)[1]]
+}
+
+c0 <- sd |>
+  dplyr::filter(time == 0) |>
+  dplyr::select(drug, conc_nM)
+
+checks <- data.frame(
+  quantity = c(
+    "Initial concentration, aflibercept (mol/L)",
+    "Initial concentration, brolucizumab (mol/L)",
+    "Initial concentration, ranibizumab (mol/L)",
+    "VEGF-suppression duration, aflibercept (days)",
+    "VEGF-suppression duration, ranibizumab (days)",
+    "VEGF-suppression duration, brolucizumab (days)",
+    "Brolucizumab = aflibercept concentration (day)",
+    "Ranibizumab overtakes brolucizumab (day)"
+  ),
+  published = c(4.348e-6, 5.770e-5, 2.604e-6, 71, 36, 51, 43, 78),
+  model = c(
+    c0$conc_nM[c0$drug == "aflibercept"] * 1e-9,
+    c0$conc_nM[c0$drug == "brolucizumab"] * 1e-9,
+    c0$conc_nM[c0$drug == "ranibizumab"] * 1e-9,
+    durations$duration_day[durations$drug == "aflibercept"],
+    durations$duration_day[durations$drug == "ranibizumab"],
+    durations$duration_day[durations$drug == "brolucizumab"],
+    crossing_day("brolucizumab", "aflibercept"),
+    crossing_day("brolucizumab", "ranibizumab")
+  )
+)
+knitr::kable(
+  checks |>
+    dplyr::mutate(
+      published = vapply(published, format, "", digits = 4),
+      model = vapply(model, format, "", digits = 4)
+    ) |>
+    dplyr::rename("Quantity" = quantity, "Published" = published, "Model" = model),
+  caption = "Single-dose model output against Table 1 and the Results text."
+)
+
+stopifnot(
+  # Table 1 prints the initial concentrations to four significant figures.
+  all(abs(checks$model[1:3] / checks$published[1:3] - 1) < 5e-4),
+  # Durations and crossing days are printed as whole days.
+  all(abs(checks$model[4:8] - checks$published[4:8]) < 0.5)
+)
+```
+
+## Sensitivity of the brolucizumab duration (Figure 2 and Discussion)
+
+The paper bounds the brolucizumab suppression duration by moving its threshold
+to the aflibercept (lower) or ranibizumab (upper) threshold, and by using the
+4.4-day half-life from the prescribing information instead of 5.1 days. The
+widest range combines the 4.4-day brolucizumab half-life with the upper
+ranibizumab threshold computed from the 9-day ranibizumab half-life of Xu 2013
+(Table 2), the upper end of the ranibizumab half-life range in Figure 2C.
+
+```{r figure-2-sensitivity}
+c0_nM <- labelled_dose / c(aflibercept = 115000, brolucizumab = 26000, ranibizumab = 48000) /
+  0.004 * 1e6
+thr_from <- function(drug, thalf, duration) {
+  c0_nM[[drug]] * exp(-log(2) / thalf * duration)
+}
+
+# Duration of brolucizumab suppression for a given half-life and threshold,
+# read from a model solve rather than the closed form.
+bro_duration <- function(thalf_bro, thr_afl, thr_ran, bro_threshold = c("weighted", "afl", "ran")) {
+  bro_threshold <- match.arg(bro_threshold)
+  m <- mod |>
+    rxode2::ini(
+      lkel_brolucizumab = fixed(log(log(2) / thalf_bro)),
+      lcthres_aflibercept = fixed(log(thr_afl)),
+      lcthres_ranibizumab = fixed(log(thr_ran))
+    )
+  out <- solve_tidy(m, ev_single) |> dplyr::filter(drug == "brolucizumab")
+  thr <- switch(bro_threshold,
+    weighted = out$thres_nM[1],
+    afl = thr_afl,
+    ran = thr_ran
+  )
+  max(out$time[out$conc_nM >= thr])
+}
+
+thr_afl <- thr_from("aflibercept", 9.1, 71)
+thr_ran <- thr_from("ranibizumab", 7.2, 36)
+thr_ran_9 <- thr_from("ranibizumab", 9, 36)
+
+sens <- data.frame(
+  scenario = c(
+    "Representative (t1/2 5.1 d, weighted threshold)",
+    "Threshold at the ranibizumab value (minimum)",
+    "Threshold at the aflibercept value (maximum)",
+    "Label half-life 4.4 d, weighted threshold",
+    "Label half-life 4.4 d, ranibizumab threshold at t1/2 9 d"
+  ),
+  published = c(51, 48, 59, 44, 37),
+  model = c(
+    bro_duration(5.1, thr_afl, thr_ran),
+    bro_duration(5.1, thr_afl, thr_ran, "ran"),
+    bro_duration(5.1, thr_afl, thr_ran, "afl"),
+    bro_duration(4.4, thr_afl, thr_ran),
+    bro_duration(4.4, thr_afl, thr_ran_9, "ran")
+  )
+)
+knitr::kable(
+  sens |> dplyr::rename("Scenario" = scenario, "Published (days)" = published, "Model (days)" = model),
+  caption = "Brolucizumab VEGF-suppression duration: Results (Figure 2B) and Discussion."
+)
+stopifnot(all(abs(sens$model - sens$published) < 0.5))
+```
+
+# Multiple-dose simulations
+
+Injection schedules follow the paper's Supplementary Figure; a month is four
+weeks.
+
+```{r multiple-dose}
+wk <- 7
+grid_md <- seq(0, 96 * wk, by = 0.05)
+osprey_days <- list(
+  aflibercept = c(0, 4, 8, 16, 24, 32, 40, 48) * wk,
+  brolucizumab = c(0, 4, 8, 16, 24, 32, 44) * wk,
+  ranibizumab = numeric(0)
+)
+matched_days <- list(
+  aflibercept = c(0, 4, 8, 16, 24, 32, 44) * wk,
+  brolucizumab = c(0, 4, 8, 16, 24, 32, 44) * wk,
+  ranibizumab = numeric(0)
+)
+hawk_days <- list(
+  aflibercept = c(0, 4, 8, seq(16, 88, by = 8)) * wk,
+  brolucizumab = c(0, 4, 8, seq(20, 92, by = 12)) * wk,
+  ranibizumab = numeric(0)
+)
+
+run_md <- function(days, tmax) {
+  ev <- make_events(days, grid_md[grid_md <= tmax])
+  solve_tidy(mod, ev) |> dplyr::mutate(week = time / wk)
+}
+osprey <- run_md(osprey_days, 56 * wk)
+matched <- run_md(matched_days, 56 * wk)
+hawk <- run_md(hawk_days, 96 * wk)
+
+plot_md <- function(sim, title) {
+  thr <- sim |> dplyr::distinct(drug, thres_nM)
+  ggplot(sim, aes(week, conc_nM * 1e-9, colour = drug)) +
+    geom_line() +
+    geom_hline(data = thr, aes(yintercept = thres_nM * 1e-9, colour = drug), linetype = "dashed") +
+    scale_y_log10(limits = c(1e-10, 1e-4)) +
+    scale_colour_manual(values = drug_colours) +
+    labs(x = "Time (weeks)", y = "Molar vitreous concentration (mol/L)", colour = NULL, title = title) +
+    theme_bw()
+}
+```
+
+```{r figure-3a, fig.cap = "Replicates Figure 3A of Eissing 2021: OSPREY dosing (aflibercept q8w after three monthly doses; brolucizumab q12w from week 32)."}
+plot_md(osprey, "OSPREY")
+```
+
+```{r figure-3d, fig.cap = "Replicates Figure 3D of Eissing 2021: matched q12w dosing of both agents after week 32."}
+plot_md(matched, "Matched q12w after week 32")
+```
+
+```{r figure-4, fig.cap = "Replicates Figure 4 of Eissing 2021: HAWK/HARRIER dosing (aflibercept q8w, brolucizumab q12w after three monthly doses)."}
+plot_md(hawk, "HAWK / HARRIER")
+```
+
+## Checks against the published multiple-dose statements
+
+```{r multiple-dose-checks}
+days_below <- function(sim, d, from_wk, to_wk) {
+  x <- sim |> dplyr::filter(drug == d, week >= from_wk, week < to_wk)
+  sum(x$supp == 0) * 0.05
+}
+md_checks <- data.frame(
+  statement = c(
+    "OSPREY: aflibercept above threshold to week 56 (days below)",
+    "OSPREY: brolucizumab below threshold in the q12w phase, weeks 32-56 (days below)",
+    "OSPREY: brolucizumab below threshold at the end of q8w intervals, weeks 8-32 (days below)",
+    "Matched q12w, weeks 32-56: aflibercept (days below)",
+    "Matched q12w, weeks 32-56: brolucizumab (days below)",
+    "HAWK/HARRIER: aflibercept above threshold to week 96 (days below)",
+    "HAWK/HARRIER: brolucizumab below threshold in the q12w phase, weeks 8-96 (days below)"
+  ),
+  model = c(
+    days_below(osprey, "aflibercept", 0, 56),
+    days_below(osprey, "brolucizumab", 32, 56),
+    days_below(osprey, "brolucizumab", 8, 32),
+    days_below(matched, "aflibercept", 32, 56),
+    days_below(matched, "brolucizumab", 32, 56),
+    days_below(hawk, "aflibercept", 0, 96),
+    days_below(hawk, "brolucizumab", 8, 96)
+  )
+)
+knitr::kable(
+  md_checks |> dplyr::rename("Statement" = statement, "Model (days below threshold)" = model),
+  digits = 1,
+  caption = "Days below the VEGF-suppression threshold in the multiple-dose simulations."
+)
+stopifnot(
+  md_checks$model[1] == 0,
+  md_checks$model[2] > 0,
+  md_checks$model[3] > 0,
+  # 'more than two times longer' for brolucizumab under matched q12w dosing
+  md_checks$model[5] > 2 * md_checks$model[4],
+  md_checks$model[6] == 0,
+  md_checks$model[7] > 0
+)
+```
+
+# PKNCA validation
+
+A non-compartmental analysis of the single-dose simulation recovers the
+initial concentration and the half-life fixed in the model.
+
+```{r pknca}
+conc <- sd |>
+  dplyr::filter(!is.na(conc_nM), time %in% seq(0, 100, by = 1)) |>
+  dplyr::transmute(id = match(drug, drugs), treatment = drug, time, Cc = conc_nM)
+dose <- data.frame(
+  id = seq_along(drugs), treatment = drugs, time = 0,
+  amt = unname(labelled_dose[drugs])
+)
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published_nca <- data.frame(
+  treatment = drugs,
+  cmax = c(4.348e-6, 5.770e-5, 2.604e-6) * 1e9,
+  half.life = c(9.1, 5.1, 7.2)
+)
+nca_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = published_nca,
+  by = "treatment",
+  params = c("cmax", "half.life"),
+  units = c(cmax = "nmol/L", half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(nca_cmp, caption = "Simulated NCA against Table 1 (initial molar concentration and representative vitreous half-life).")
+```
+
+# Assumptions and deviations
+
+* **Thresholds as derived constants.** The paper reads the aflibercept and
+  ranibizumab thresholds off its simulated curves at the published suppression
+  durations and does not print them. The model fixes them at the values that
+  this derivation gives from the Table 1 inputs (19.48 and 81.38 nmol/L), which
+  agree with Figure 1 (about 2e-8 and 8e-8 mol/L). The brolucizumab threshold
+  is computed inside the model from the printed equation, so it updates when
+  the aflibercept or ranibizumab thresholds change. Changing a half-life does
+  not move the aflibercept or ranibizumab threshold by itself: re-derive it as
+  in the sensitivity section above.
+* **Reading of the threshold equation.** The printed equation ends in
+  `/1+AR`; it is read as `/(1 + AR)`. That is the only reading that keeps the
+  brolucizumab threshold between the aflibercept and ranibizumab thresholds as
+  the Methods state, and it reproduces the 51-day representative duration.
+* **Units.** Concentrations are returned in nmol/L; the paper plots mol/L.
+  The y-axis of the paper's Figure 3 is labelled mmol/L, but its values match
+  the mol/L scale of Figures 1 and 4 and of Table 1, so the label is taken as a
+  typographical error.
+* **Scope.** The model has no between-subject variability, residual error,
+  systemic compartment or target-mediated disposition, as in the paper. The
+  OSPREY visual-acuity data in Figures 3B-C are observations overlaid on the
+  simulations, not a model output, and are not reproduced.
+* **The 37-day lower bound.** The Results give a 37-59 day range for
+  brolucizumab when its half-life spans 4.4-5.1 days. The 37-day end is
+  reproduced by combining the 4.4-day half-life with the ranibizumab threshold
+  derived from the 9-day ranibizumab half-life (Table 2, Xu 2013; Figure 2C
+  range); the paper does not name this combination explicitly.

@@ -1,0 +1,12 @@
+names:
+- aflibercept
+role: Aflibercept drug-name suffix for comparative models of several intravitreal
+  anti-VEGF agents in which no agent can claim the bare names, covering its vitreous
+  state (`vitreous_aflibercept`), its parameters (`lkel_aflibercept`, `mw_aflibercept`,
+  `kd_aflibercept`, `lcthres_aflibercept`) and outputs (`C_vitreous_aflibercept`,
+  `vegf_supp_aflibercept`).
+example_models: Eissing_2021_aflibercept_brolucizumab_ranibizumab.R
+notes: Full INN name (lowercase). The standalone aflibercept models (`Thai_2011_aflibercept.R`,
+  `Bihorel_2026_aflibercept.R`) use bare canonical names and must not be retrofitted.
+gloss: canonical aflibercept sibling-drug suffix
+section: K-PD virtual drug compartments

@@ -380,6 +380,8 @@ navbar:
         href: articles/Bihorel_2026_aflibercept.html
       - text: "Aflibercept (Thai 2011)"
         href: articles/Thai_2011_aflibercept.html
+      - text: "Aflibercept brolucizumab ranibizumab (Eissing 2021)"
+        href: articles/Eissing_2021_aflibercept_brolucizumab_ranibizumab.html
       - text: "Aflibercept ranibizumab (Hermes 2025)"
         href: articles/Hermes_2025_aflibercept_ranibizumab.html
       - text: "Agomelatine (Xie 2019)"
@@ -18557,6 +18559,7 @@ articles:
   - articles/Egbelowo_2021_SQ109_rabbit
   - articles/Eichler_2023_cannabidiol_horse
   - articles/Eigenmann_2017_erlotinib_gefitinib_mouse
+  - articles/Eissing_2021_aflibercept_brolucizumab_ranibizumab
   - articles/Eissing_2024_finerenone
   - articles/Eissing_2027_finerenone
   - articles/Ekhart_2008_carboplatin
