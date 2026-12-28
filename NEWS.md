@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Ji 2023 sugammadex ([doi:10.1111/cts.13429](https://doi.org/10.1111/cts.13429)) -- Korean children reversing rocuronium-induced intense neuromuscular blockade.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

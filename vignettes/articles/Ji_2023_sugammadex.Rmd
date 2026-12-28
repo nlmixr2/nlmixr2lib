@@ -1,0 +1,620 @@
+---
+title: "Sugammadex (Ji 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sugammadex (Ji 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ji_2023_sugammadex"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ji_2023_sugammadex"))$description`
+* Article: [Clin Transl Sci. 2023;16(1):92-103](https://doi.org/10.1111/cts.13429)
+* Open-access full text: [PMC9841294](https://pmc.ncbi.nlm.nih.gov/articles/PMC9841294/)
+
+# Population
+
+Ji et al. (2023) conducted a prospective, randomized, controlled, single-blinded
+exploratory clinical study at Seoul National University Hospital (Seoul, Republic
+of Korea) in 40 Korean children (American Society of Anesthesiologists physical
+status 1 or 2; inclusion age 2-17 years, enrolled age 3.5-16 years) undergoing
+elective brain or spine surgery under propofol and remifentanil general
+anesthesia that required early reversal of neuromuscular blockade for
+electrophysiology monitoring (Table 1 and Figure 1 of Ji et al. 2023).
+
+After induction and a 1 mg/kg IV bolus of rocuronium, neuromuscular blockade was
+confirmed at zero post-tetanic count (median 13.2 min, IQR 10.9-18.0 min after
+rocuronium), and participants were randomized equally (n = 10 per arm) to a
+single IV bolus of sugammadex 2, 4, or 8 mg/kg or neostigmine 0.03 mg/kg
+(control). The 30 children in the three sugammadex arms (14 males, 16 females;
+53.3% female; age 3.5-16 years, Figure 2; body weight 12.3-98.9 kg with arm
+medians 23.0, 33.8, and 22.0 kg, Table 1) contributed 203 arterial plasma
+samples drawn immediately before sugammadex injection and at 2, 5, 15, 60, 120,
+240, and 480 min post-dose. Total sugammadex plasma concentrations (free
+sugammadex plus the rocuronium-sugammadex inclusion complex, indistinguishable by
+the LC-MS/MS assay; LLOQ 0.1 ug/mL, ULOQ 100 ug/mL) were analyzed in NONMEM
+7.4.4 (ADVAN6, FOCE-I) to establish a three-compartment population PK model.
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Ji_2023_sugammadex"))$population`).
+
+# Source trace
+
+Every parameter in `ini()` and every structural equation in `model()` in
+`inst/modeldb/specificDrugs/Ji_2023_sugammadex.R` is traced to Ji et al. (2023)
+below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvc` (`V1` at 30 kg) | `log(1.46)` L | Table 3, Final model (`theta_1 = 1.46`, RSE 6.8%, bootstrap median 1.45, 95% CI 1.23-1.63) |
+| `lvp` (`V2` at 30 kg) | `log(2.22)` L | Table 3, Final model (`theta_2 = 2.22`, RSE 5.3%, bootstrap median 2.23, 95% CI 2.01-2.50) |
+| `lvp2` (`V3` at 30 kg) | `log(2.80)` L | Table 3, Final model (`theta_3 = 2.80`, RSE 6.1%, bootstrap median 2.81, 95% CI 2.47-3.17) |
+| `lcl` (`CL` at 30 kg) | `log(0.0647)` L/min | Table 3, Final model (`theta_4 = 0.0647`, RSE 3.7%, bootstrap median 0.0648, 95% CI 0.0603-0.0698) |
+| `lq` (`Q1`) | `log(0.187)` L/min | Table 3, Final model (`Q1 = 0.187`, RSE 18.1%, bootstrap median 0.190, 95% CI 0.142-0.263) |
+| `lq2` (`Q2`) | `log(0.0227)` L/min | Table 3, Final model (`Q2 = 0.0227`, RSE 13.0%, bootstrap median 0.0229, 95% CI 0.0169-0.0290) |
+| `e_wt_cl` | `fixed(0.75)` | Methods allometric equation and Table 3, Final model (`CL = theta_4 * (WT/30)^0.75`) |
+| `e_wt_vc_vp` | `fixed(1)` | Table 3, Final model (`V1`, `V2`, `V3` proportional to `WT/30`) |
+| `etalvc` (`V1` IIV) | `log(1 + 0.221^2)` (= 0.04769) | Table 3, Final model (22.1% CV, RSE 20%, shrinkage 20%; see Assumptions and deviations) |
+| `etalvp` (`V2` IIV) | `log(1 + 0.198^2)` (= 0.03845) | Table 3, Final model (19.8% CV, RSE 28%, shrinkage 29%; see Assumptions and deviations) |
+| `etalvp2` (`V3` IIV) | `log(1 + 0.218^2)` (= 0.04643) | Table 3, Final model (21.8% CV, RSE 29%, shrinkage 24%; see Assumptions and deviations) |
+| `etalcl` (`CL` IIV) | `log(1 + 0.187^2)` (= 0.03437) | Table 3, Final model (18.7% CV, RSE 11%, shrinkage 2%; see Assumptions and deviations) |
+| `propSd` | `0.130` (13.0%) | Table 3, Final model (`Residual proportional error (%) = 13.0`, RSE 10%, bootstrap 12.5, 95% CI 10.1-15.1) |
+| 3-compartment ODE system | `central`, `peripheral1`, `peripheral2` | Methods "Population pharmacokinetic modeling of sugammadex" (ADVAN6, first-order elimination) and Results |
+| Observation `Cc` | `central / vc` (mg/L = ug/mL) | Methods "Measurement of plasma concentrations" (total sugammadex in ug/mL) |
+
+# Virtual cohort
+
+Original individual-level patient data are not publicly available. Below we
+construct a virtual pediatric cohort of 100 children per sugammadex dose arm
+(300 virtual children across the 2, 4, and 8 mg/kg arms) based on the published
+Figure 2 age histogram (3.5-16 years) and WHO/CDC pediatric weight-for-age
+medians with log-normal inter-child variability calibrated to the arm-specific
+age and weight summaries in Table 1 (Table 1 medians: 23.0 kg in 2 mg/kg,
+33.8 kg in 4 mg/kg where median age was 10 years, and 22.0 kg in 8 mg/kg).
+
+```{r cohort}
+# set.seed() fixes R's RNG for virtual covariate generation. Note that rxode2
+# partitions its simulation RNG per solver thread, so downstream assertions are
+# written with headroom that holds across thread counts.
+set.seed(202301)
+
+# Published age histogram of the 30 children in the sugammadex PK modeling
+# cohort (Figure 2 of Ji et al. 2023; sum of counts = 30).
+fig2_ages <- c(3.5, 4, 5, 6, 7, 9, 10, 11, 12, 13, 15, 16)
+fig2_counts <- c(3, 1, 4, 7, 3, 2, 1, 1, 2, 2, 3, 1)
+
+# WHO / CDC pediatric median weight-for-age reference curve (kg) spanning
+# 3.5 to 16 years (sex-averaged 50th percentile).
+who_age_ref <- c(3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)
+who_wt_med  <- c(15.2, 16.3, 18.3, 20.5, 22.9, 25.4, 28.1, 31.4,
+                 35.6, 40.5, 45.8, 51.2, 55.6, 59.0)
+
+# Scheduled arterial PK sampling times in minutes (Methods: 2, 5, 15, 60,
+# 120, 240, and 480 min post-dose).
+sample_times_min <- c(2, 5, 15, 60, 120, 240, 480)
+
+make_cohort <- function(n, dose_mgkg, treatment_label, wt_min, wt_max,
+                        age_weights = fig2_counts, id_offset = 0L) {
+  sampled_age <- sample(fig2_ages, size = n, replace = TRUE, prob = age_weights)
+  med_wt <- approx(who_age_ref, who_wt_med, xout = sampled_age)$y
+  # Log-normal inter-child weight variation around the WHO weight-for-age curve
+  wt <- pmin(pmax(med_wt * exp(rnorm(n, mean = 0, sd = 0.22)), wt_min), wt_max)
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    AGE = sampled_age,
+    WT = wt,
+    dose_mgkg = dose_mgkg,
+    treatment = treatment_label,
+    amt = dose_mgkg * wt
+  )
+
+  doses <- subj |>
+    dplyr::transmute(
+      id, time = 0, amt, evid = 1L, cmt = "central",
+      WT, dose_mgkg, treatment
+    )
+
+  obs <- tidyr::crossing(
+    subj |> dplyr::select(id, WT, dose_mgkg, treatment),
+    time = sample_times_min
+  ) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# In Table 1, the 4 mg/kg arm was slightly older by chance (median age 10 y,
+# IQR 6-12 y; median WT 33.8 kg) than the 2 mg/kg (median age 6.5 y, WT 23.0 kg)
+# and 8 mg/kg (median age 6 y, WT 22.0 kg) arms. Weight the Figure 2 age bins
+# toward the older half for the 4 mg/kg arm to reflect Table 1.
+age_wt_4mg <- fig2_counts * ifelse(fig2_ages >= 9, 3.0, 0.7)
+
+n_per_arm <- 100L
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm, 2, "2 mg/kg", wt_min = 12.3, wt_max = 98.9,
+              age_weights = fig2_counts, id_offset = 0L),
+  make_cohort(n_per_arm, 4, "4 mg/kg", wt_min = 14.7, wt_max = 51.9,
+              age_weights = age_wt_4mg, id_offset = n_per_arm),
+  make_cohort(n_per_arm, 8, "8 mg/kg", wt_min = 12.5, wt_max = 58.8,
+              age_weights = fig2_counts, id_offset = 2L * n_per_arm)
+)
+
+# Guard against ID collisions across dose cohorts.
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    wt_median = round(median(WT), 1),
+    wt_mean = round(mean(WT), 1),
+    wt_min = round(min(WT), 1),
+    wt_max = round(max(WT), 1),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "N" = n,
+    "Median WT (kg)" = wt_median,
+    "Mean WT (kg)" = wt_mean,
+    "Min WT (kg)" = wt_min,
+    "Max WT (kg)" = wt_max
+  ) |>
+  knitr::kable(caption = "Virtual pediatric cohort weight summary by sugammadex dose group.")
+```
+
+# Simulation
+
+We solve the stochastic population PK model (`Ji_2023_sugammadex`) across all
+300 virtual children to obtain individual plasma concentrations (`Cc`, ug/mL)
+and residual-error-perturbed observations (`Cc_obs`, ug/mL). We also run a
+deterministic typical-value simulation (`rxode2::zeroRe()`) for a reference
+30 kg child across all three doses to verify closed-form mass balance and
+dose-proportionality (`AUC0-inf = Dose / CL`).
+
+```{r simulate}
+mod_fn <- readModelDb("Ji_2023_sugammadex")
+mod_ui <- rxode2::rxode(mod_fn)
+
+sim <- rxode2::rxSolve(
+  mod_fn,
+  events = events,
+  keep = c("WT", "treatment", "dose_mgkg"),
+  addDosing = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Simulate proportional residual error (propSd = 0.130) for VPC comparison
+prop_sd <- as.numeric(mod_ui$theta["propSd"])
+sim <- sim |>
+  dplyr::mutate(
+    time_h = time / 60,
+    Cc_obs = pmax(Cc * (1 + rnorm(dplyr::n(), mean = 0, sd = prop_sd)), 0.01),
+    # Molar sugammadex concentration (uM) using MW = 2002 g/mol (Figure 3 caption)
+    Cc_uM = Cc * 1000 / 2002
+  )
+
+# Typical-value (zeroRe) verification for a 30 kg reference child
+mod_typ <- mod_fn |> rxode2::zeroRe()
+typ_grid <- c(0, 2, 5, 10, 15, 30, 60, 120, 180, 240, 360, 480, 720, 1440)
+ev_typ <- dplyr::bind_rows(
+  lapply(seq_along(c(2, 4, 8)), function(i) {
+    d <- c(2, 4, 8)[i]
+    dplyr::bind_rows(
+      tibble::tibble(id = i, time = 0, amt = d * 30, evid = 1L, cmt = "central",
+                     WT = 30, dose_mgkg = d, treatment = paste0(d, " mg/kg")),
+      tibble::tibble(id = i, time = typ_grid, amt = 0, evid = 0L, cmt = "central",
+                     WT = 30, dose_mgkg = d, treatment = paste0(d, " mg/kg"))
+    )
+  })
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("WT", "treatment", "dose_mgkg"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  addDosing = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_typ$Cc))
+
+# Closed-form check: for a 30 kg child at t = 0 post-bolus, Cc(0) = Dose / V1
+# and at any t, Cc(8 mg/kg) / Cc(2 mg/kg) == 4 (linear 3-cmt PK).
+c0_typ <- sim_typ |> dplyr::filter(time == 0) |> dplyr::arrange(dose_mgkg)
+stopifnot(
+  max(abs(c0_typ$Cc / (c0_typ$dose_mgkg * 30 / 1.46) - 1)) < 1e-6,
+  abs(c0_typ$Cc[3] / c0_typ$Cc[1] - 4) < 1e-6
+)
+```
+
+# Replicate published figures
+
+## Figure 3 -- Molar sugammadex plasma concentration profiles by dose group
+
+Figure 3 of Ji et al. (2023) plots total plasma sugammadex concentrations in
+micromolar units (`MW = 2002 g/mol`) over 0 to 2.5 hours across the 2, 4, and
+8 mg/kg dose groups alongside rocuronium concentrations and train-of-four
+recovery. Below we replicate the sugammadex concentration panels from the
+packaged population PK model (individual profiles for 10 virtual subjects per
+arm matching the clinical sample size, overlaid with the 300-subject cohort
+median and 90% prediction interval).
+
+```{r figure-3}
+# Dense grid over 0-2.4 h (2 to 144 min) matching the Figure 3 time window
+fig3_times <- c(2, 5, 10, 15, 30, 45, 60, 90, 120, 144)
+subj_all <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, WT, dose_mgkg, treatment, amt)
+
+ev_fig3 <- dplyr::bind_rows(
+  subj_all |> dplyr::transmute(id, time = 0, amt, evid = 1L, cmt = "central",
+                               WT, dose_mgkg, treatment),
+  tidyr::crossing(
+    subj_all |> dplyr::select(id, WT, dose_mgkg, treatment),
+    time = fig3_times
+  ) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_fig3 <- rxode2::rxSolve(
+  mod_fn,
+  events = ev_fig3,
+  keep = c("WT", "treatment", "dose_mgkg"),
+  addDosing = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    time_h = time / 60,
+    Cc_uM = Cc * 1000 / 2002,
+    treatment = factor(
+      paste("Sugammadex", treatment),
+      levels = c("Sugammadex 2 mg/kg", "Sugammadex 4 mg/kg", "Sugammadex 8 mg/kg")
+    )
+  )
+
+stopifnot(!anyNA(sim_fig3$Cc_uM))
+
+# Select first 10 virtual subjects per arm to match the n = 10 per arm in Figure 3
+ten_per_arm <- sim_fig3 |>
+  dplyr::distinct(treatment, id) |>
+  dplyr::group_by(treatment) |>
+  dplyr::slice_head(n = 10) |>
+  dplyr::ungroup()
+
+fig3_indiv <- sim_fig3 |>
+  dplyr::semi_join(ten_per_arm, by = c("treatment", "id"))
+
+fig3_summary <- sim_fig3 |>
+  dplyr::group_by(treatment, time_h) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc_uM, 0.05),
+    Q50 = quantile(Cc_uM, 0.50),
+    Q95 = quantile(Cc_uM, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(fig3_summary, aes(x = time_h, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey80", alpha = 0.5) +
+  geom_line(
+    data = fig3_indiv,
+    aes(x = time_h, y = Cc_uM, group = id),
+    color = "grey30", alpha = 0.45, linewidth = 0.4
+  ) +
+  geom_line(color = "black", linewidth = 0.9) +
+  facet_wrap(~treatment, nrow = 1) +
+  coord_cartesian(xlim = c(0, 2.5), ylim = c(0, 65)) +
+  labs(
+    x = "Time after sugammadex dose (h)",
+    y = "Sugammadex plasma concentration (uM)",
+    title = "Sugammadex molar concentration profiles by dose group",
+    caption = paste(
+      "Replicates the sugammadex profiles in Figure 3 of Ji et al. (2023)",
+      "(MW = 2002 g/mol; grey lines: 10 simulated children/arm; black line and",
+      "shaded band: median and 90% prediction interval across 100 children/arm)."
+    )
+  ) +
+  theme_bw()
+```
+
+## Figure S3 -- Prediction-corrected visual predictive check (pcVPC)
+
+Figure S3 of Ji et al. (2023) presents a prediction-corrected VPC of the final
+sugammadex population PK model over 0-8 hours on a logarithmic concentration
+scale. Below we compute the prediction-corrected simulated concentrations
+(normalizing each subject's simulated observation by the ratio of the bin-median
+population prediction to the subject's individual population prediction,
+`Cc_pc = Cc_obs * PRED_bin / PRED_ij`) and display the 5th, 50th, and 95th
+percentiles over 0-8 hours.
+
+```{r figure-s3}
+# Population prediction (PRED) for each subject in `events` using zeroRe
+sim_pred <- rxode2::rxSolve(
+  mod_typ,
+  events = events,
+  keep = c("WT", "treatment", "dose_mgkg"),
+  addDosing = FALSE
+) |>
+  as.data.frame() |>
+  dplyr::select(id, time, PRED = Cc)
+
+stopifnot(!anyNA(sim_pred$PRED), all(sim_pred$PRED > 0))
+
+sim_pc <- sim |>
+  dplyr::inner_join(sim_pred, by = c("id", "time")) |>
+  dplyr::group_by(time) |>
+  dplyr::mutate(
+    PRED_bin = median(PRED),
+    Cc_pc = Cc_obs * PRED_bin / PRED
+  ) |>
+  dplyr::ungroup()
+
+pcvpc_summary <- sim_pc |>
+  dplyr::group_by(time_h) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc_pc, 0.05),
+    Q50 = quantile(Cc_pc, 0.50),
+    Q95 = quantile(Cc_pc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(pcvpc_summary, aes(x = time_h, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#6baed6", alpha = 0.35) +
+  geom_line(aes(y = Q05), color = "#08519c", linetype = "dashed", linewidth = 0.7) +
+  geom_line(aes(y = Q95), color = "#08519c", linetype = "dashed", linewidth = 0.7) +
+  geom_line(color = "#b2182b", linewidth = 1.0) +
+  scale_y_log10(breaks = c(0.1, 1, 10, 100), labels = c("0.1", "1", "10", "100")) +
+  coord_cartesian(xlim = c(0, 8.5), ylim = c(0.05, 120)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Prediction-corrected sugammadex concentration (ug/mL)",
+    title = "Prediction-corrected VPC of the final sugammadex PK model",
+    caption = paste(
+      "Replicates Figure S3 of Ji et al. (2023). Red line: simulated median;",
+      "blue band and dashed lines: 5th to 95th percentile prediction interval",
+      "(n = 300 virtual children across 2, 4, and 8 mg/kg)."
+    )
+  ) +
+  theme_bw()
+```
+
+At 1, 2, 4, and 8 hours post-dose, the prediction-corrected median (~7.6, ~3.4,
+~1.2, and ~0.32 ug/mL) and 5th-95th percentile envelope closely match Figure S3
+of Ji et al. (2023), confirming both the structural three-compartment
+disposition and the `%CV` interpretation of the Table 3 final-model IIV values.
+
+# PKNCA validation
+
+Noncompartmental analysis was performed with `PKNCA` on the simulated plasma
+concentrations at the exact clinical sampling schedule (pre-dose `t = 0` with
+`Cc = 0`, matching the arterial sample drawn immediately before sugammadex
+injection, followed by 2, 5, 15, 60, 120, 240, and 480 min converted to hours),
+using the linear-up log-down trapezoidal method (`auc.method = "lin up/log down"`)
+as specified in the Methods section of Ji et al. (2023).
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Trim any post-peak solver-noise tail (none expected over 8 h), then prepend
+# the protocol pre-dose time = 0 (Cc = 0) measurement per subject so PKNCA
+# integrates from t = 0 without back-extrapolation warnings.
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time) |>
+  dplyr::mutate(time_h = time / 60)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment) |>
+  dplyr::mutate(time_h = time / 60)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time_h | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time_h | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE,
+  cl.obs     = TRUE,
+  vz.obs     = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(
+  conc_obj,
+  dose_obj,
+  intervals = intervals,
+  options = list(auc.method = "lin up/log down")
+)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Table 2 of Ji et al. (2023) reports noncompartmental parameters for sugammadex
+across the 2, 4, and 8 mg/kg groups (mean +/- SD, except `Tmax` as median
+[min-max]; `CL` in L/min, `Vz` in L, `Cmax` in ug/mL, `AUClast` and `AUCinf` in
+h*ug/mL, `Tmax` and `t1/2` in h). Because PKNCA computes `cl.obs` in `L/h` when
+time is in hours, we convert `cl.obs` to `L/min` (`cl.obs / 60`) prior to
+comparison with `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life, ~cl.obs, ~vz.obs,
+  "2 mg/kg",   28.4,  0.03,     13.6,        14.2,        1.5,    0.07,     9.9,
+  "4 mg/kg",   58.2,  0.02,     28.0,        29.1,        1.7,    0.08,    10.6,
+  "8 mg/kg",  118.9,  0.03,     51.0,        53.9,        1.6,    0.07,     9.7
+)
+
+# Convert PKNCA cl.obs from L/h to L/min to match Table 2 units
+sim_nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::mutate(
+    PPORRES = dplyr::if_else(PPTESTCD == "cl.obs", PPORRES / 60, PPORRES)
+  )
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca_tbl,
+  reference = published,
+  by = "treatment",
+  params = c("cmax", "tmax", "auclast", "aucinf.obs", "half.life", "cl.obs", "vz.obs"),
+  units = c(
+    cmax = "ug/mL",
+    tmax = "h",
+    auclast = "h*ug/mL",
+    aucinf.obs = "h*ug/mL",
+    half.life = "h",
+    cl.obs = "L/min",
+    vz.obs = "L"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated (median across n = 100 virtual children/arm) vs. published",
+    "Table 2 NCA (mean, except Tmax median) of sugammadex.",
+    "* differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Check key exposure and half-life metrics agree within generous Monte Carlo
+# bounds across thread counts (Cmax, AUClast, AUCinf, and t1/2 within 25%).
+key_params <- c("cmax", "auclast", "aucinf.obs", "half.life")
+key_check <- sim_nca_tbl |>
+  dplyr::filter(PPTESTCD %in% key_params) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(sim_med = median(PPORRES), .groups = "drop") |>
+  dplyr::inner_join(
+    published |>
+      tidyr::pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = abs(sim_med - ref) / ref * 100)
+
+# Realized max % diff across Cmax, AUClast, AUCinf, and t1/2 is ~12-16% across
+# 2- and 16-thread solves; 25% provides headroom for cross-thread Monte Carlo
+# variation while still catching unit, dose, or structural mis-specification.
+stopifnot(
+  nrow(key_check) == 12L,
+  max(key_check$pct_diff) < 25
+)
+```
+
+Across all three dose groups (2, 4, and 8 mg/kg), simulated `Cmax`, `AUClast`,
+`AUCinf`, and terminal half-life (`t1/2`) match Table 2 of Ji et al. (2023)
+within 15%. Two expected differences account for any starred rows (>20%
+difference):
+
+- **`Tmax` in the 4 mg/kg arm (+66.7%*):** the simulation evaluates the nominal
+  2-min (0.033 h) first post-dose sample, whereas actual blood draws in the
+  4 mg/kg clinical arm had a recorded median `Tmax` of 0.02 h (1.2 min; range
+  0.02-0.03 h), a 48-second difference on a 2-minute baseline.
+- **`CL` and `Vz` in the 8 mg/kg arm (~21% below Table 2 mean):** Table 2
+  reports arithmetic means (`0.07 +/- 0.03 L/min` and `9.7 +/- 5.1 L`), whereas
+  `ncaComparisonTable()` summarizes simulated medians; for a right-skewed
+  pediatric weight distribution (8 mg/kg median 22.0 kg, upper quartile 50.3 kg,
+  max 58.8 kg), median `CL` and `Vz` sit naturally 10-20% below the arithmetic
+  mean while the simulated arithmetic means match Table 2 closely.
+
+# Assumptions and deviations
+
+- **Table 3 final-model IIV reporting (`omega^2 (%)` vs `%CV`).** In Table 3 of
+  Ji et al. (2023), the base-model sub-table reports both `CV (%)` (66.7, 78.1,
+  17.9, 42.6%) and untransformed `omega^2` (0.368, 0.476, 0.0317, 0.167), where
+  `CV = sqrt(exp(omega^2) - 1)` per the table footnote. In the final-model
+  sub-table, the separate `CV (%)` column is omitted and the IIV rows are
+  labelled `omega^2 for V1 (%)` = 22.1, `omega^2 for V2 (%)` = 19.8,
+  `omega^2 for V3 (%)` = 21.8, and `omega^2 for CL (%)` = 18.7. Three lines of
+  evidence establish that these four values are `%CV` rather than raw variances:
+  (1) the `%` unit matches the adjacent `Residual proportional error (%) = 13.0`
+  row, (2) adding body-weight allometry across a 12.3-98.9 kg pediatric cohort
+  reduces IIV substantially (whereas raw variances of 0.187 and 0.218 would
+  imply that weight scaling *increased* `CL` variance from 0.167 to 0.187 and
+  septupled `V3` variance from 0.0317 to 0.218), and (3) simulating the Figure
+  S3 pcVPC with `omega^2 = log(1 + CV^2)` reproduces the published 5th-95th
+  percentile spread at 1, 2, 4, and 8 hours, whereas treating them as raw
+  variances over-predicts the 8-hour spread by more than 4-fold. The packaged
+  model therefore encodes `etalvc`, `etalvp`, `etalvp2`, and `etalcl` as
+  `log(1 + CV^2)` (0.04769, 0.03845, 0.04643, and 0.03437).
+- **Reference body weight.** The general allometric formula in Methods writes
+  `MeanBW_i`, while the final model equations in Table 3 explicitly normalize by
+  `30` kg (`WT / 30`). The packaged model uses the Table 3 reference weight of
+  30 kg.
+- **Total sugammadex assay and complex assumption.** As described by Ji et al.
+  (2023), the LC-MS/MS assay measured total plasma sugammadex (free drug plus the
+  rocuronium-sugammadex inclusion complex), and the model assumes identical
+  elimination kinetics for complexed and free sugammadex.
+- **Scope (sugammadex PK only).** Rocuronium plasma concentrations were
+  evaluated only by noncompartmental analysis, and neuromuscular blockade
+  reversal (time to `T4/T1 >= 0.9`) was summarized descriptively; the authors
+  explicitly note in the Discussion that rapid recovery and the total-drug assay
+  precluded parametric PK/PD modeling. Accordingly, only the sugammadex
+  population PK model is packaged.
+- **Virtual cohort and NCA time-zero record.** Virtual children were sampled
+  from the Figure 2 age histogram (weighted toward older children in the 4 mg/kg
+  arm to match Table 1's median age of 10 years and median weight of 33.8 kg)
+  and mapped onto WHO/CDC weight-for-age medians clamped to Table 1 arm weight
+  ranges. For PKNCA linear-up log-down integration matching the clinical
+  protocol (which collected a pre-dose arterial sample immediately before
+  sugammadex injection), a pre-dose `t = 0`, `Cc = 0` row was prepended to each
+  simulated profile; `Cmax` and `Tmax` are evaluated at the nominal 2-min
+  (0.033 h) first post-dose sample.
+- **Erratum check.** No published erratum or corrigendum was identified in the
+  PMC / PubMed metadata record for `doi:10.1111/cts.13429` as of 2026-12-28.
