@@ -1,0 +1,19 @@
+names:
+- prob_irae
+role: Expected proportion (0..1) of a trial cohort experiencing an immune-related
+  adverse event of any CTCAE grade, output by a study-level logit meta-regression;
+  or, in a patient-level exposure-safety logistic model, the probability (0..1) that
+  one patient experiences such an event. Algebraic; no ODE state. Each model's description
+  says which reading applies.
+example_models:
+- Zhang_2022_ici_irae_mbma.R
+- Masters_2026_sasanlimab_irae.R
+notes: 'In the Zhang 2022 MBMA a cohort-level PROPORTION, not an individual-patient
+  probability; Masters 2026 uses the name for the patient-level probability. "Immune-related"
+  is the source''s attribution: a cohort contributed the rate of events reported as
+  ''irAE'', ''selected treatment-related AE'' or ''AE of special interest'', and the
+  highest single potential irAE incidence when no overall rate was given, so the endpoint
+  is narrower than all treatment-related AEs and is likely an underestimate. `prob_irae_grade3`
+  is its grade >= 3 subset.'
+gloss: canonical cohort any-grade immune-related adverse-event proportion output
+section: Survival / dropout cumulative-hazard compartments

@@ -65,7 +65,7 @@ Zhang_2022_ormutivimab <- function() {
     # ET50 are constrained positive; the additive HRIG -> rHRIG shift is
     # applied in linear space inside model() per the paper's equation.
     lemax <- log(3.6);    label("Typical maximum vaccine-induced RVNA effect emax at the HRIG-arm baseline (IU/mL)")  # Zhang 2022 Table 3: emax 3.6 IU/mL (RSE 15.1%)
-    lET50 <- log(10.5);   label("Typical time to half-maximum vaccine-induced RVNA effect ET50 at the HRIG-arm baseline (day)")  # Zhang 2022 Table 3: ET50 10.5 day (RSE 8.4%)
+    let50 <- log(10.5);   label("Typical time to half-maximum vaccine-induced RVNA effect ET50 at the HRIG-arm baseline (day)")  # Zhang 2022 Table 3: ET50 10.5 day (RSE 8.4%)
 
     # Categorical-covariate shifts (additive on the linear-scale typical
     # value). theta1 raises emax in the rHRIG arm by 0.143 IU/mL; theta2
@@ -114,7 +114,7 @@ Zhang_2022_ormutivimab <- function() {
     # linear scale before IIV is multiplied in (paper Eq. 1: P_i = P_TV
     # * exp(eta_i)).
     emax_tv <- exp(lemax) + e_drug_ormu_emax * DRUG_ORMU
-    ET50_tv <- exp(lET50) + e_drug_ormu_ET50 * DRUG_ORMU
+    ET50_tv <- exp(let50) + e_drug_ormu_ET50 * DRUG_ORMU
 
     # Individual parameters - log-normal IIV on emax and hill; ET50 and e0
     # carry only the typical value (no eta in final model per Table 3).

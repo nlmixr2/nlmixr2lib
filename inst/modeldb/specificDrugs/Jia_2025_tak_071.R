@@ -57,6 +57,8 @@ Jia_2025_tak_071 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logitfslow")
+
   compartmentData <- list(
     depot = list(analyte = "TAK-071", units = "mg", specimen = "administration site", verified = TRUE),
     transit1 = list(analyte = "TAK-071", units = "mg", specimen = "administration site", verified = TRUE),

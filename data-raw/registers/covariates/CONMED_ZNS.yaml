@@ -1,0 +1,32 @@
+names:
+- CONMED_ZNS
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is taking zonisamide (ZNS) as a concomitant antiepileptic
+  drug at the PK observation, 0 = no concomitant zonisamide. Zonisamide is a sulfonamide
+  antiseizure drug cleared largely by CYP3A4-mediated reduction and by glucuronidation;
+  unlike the classical enzyme-inducing antiseizure medications it is a *victim* rather
+  than a perpetrator of induction, and is not itself an appreciable inducer or inhibitor
+  at therapeutic concentrations. It therefore belongs in a model as a tested-and-usually-null
+  comedication indicator, which is exactly how the founding source uses it. Time-varying
+  when zonisamide starts / stops within the observation window; time-fixed when the
+  source paper analyses chronic-maintenance cohorts whose antiseizure therapy is stable
+  across the analysis window.
+reference_category: 0 (no concomitant zonisamide).
+example_models: Munana_2018_levetiracetam_dog.R
+notes: 'Drug-specific `CONMED_*` indicator in the family anticipated by the [[CONMED_AED]]
+  notes; use it when a paper estimates a zonisamide effect separately rather than
+  pooling it into [[CONMED_AED]]. Zonisamide is **not** an enzyme-inducing antiseizure
+  medication, so a dataset that carries this column must not set [[CONMED_EIAED]]
+  on the strength of it; the drug-specific inducer canonicals are [[CONMED_CBZ]],
+  [[CONMED_PB]], [[CONMED_OXC]], [[CONMED_PHT]] and [[CONMED_VPA]]. The founding effect
+  size is **exactly zero** and that is a published result, not a placeholder: Munana
+  2018 retained the three-level treatment factor on V/F and its zonisamide level reproduced
+  the reference volume to the two significant figures Table 1 prints, against a 2.58-fold
+  rise on phenobarbital in the same fit. Reading the null as "the covariate was dropped"
+  would lose the paper''s stated conclusion that "coadministration of zonisamide was
+  not shown to contribute to the variability". Founding use is veterinary (dog); nothing
+  about the column is species-specific.'
+gloss: canonical for concomitant zonisamide coadministration indicator
+section: Concomitant / prior medication

@@ -1,0 +1,27 @@
+names:
+- mdar
+type: paper-named-param
+role: Mean number of payload molecules per antibody in the administered ADC drug product
+  (unitless). Scales the conjugated-payload amount at dosing, or the payload released
+  per unit of ADC eliminated. In a time-varying DAR model it is the value the ratio
+  resets to at each dose (see [[kdar]]). Carried on the linear scale; usually `fixed()`
+  because it is a measured product attribute rather than an estimate.
+source_aliases:
+- alias: DAR0
+  note: '`DAR0`, `DAR` -- Rathi 2021 cys-mcMMAF control stream (`DAR0=DAR`, read from
+    a dataset column; no value printed).'
+  from: bullet
+- alias: mDAR
+  note: '`mDAR` -- Lu 2016 Figure 2 legend (3.585, hydrophobic interaction chromatography).'
+  from: bullet
+example_models:
+- Rathi_2021_belantamab.R
+- Lu_2016_pinatuzumab_polatuzumab.R
+notes: 'Floored DAR: `Gibiansky_2022_tisotumab.R` writes `dar <- 1 + dar0 * exp(-kdar
+  * tad)` with `dar0 <- fixed(3)`, the EXCESS of DAR over a floor of 1 (drug-product
+  DAR 4). `dar0` is kept as a paper-named parameter (operator ruling 2026-12-02, sidecar
+  maint-mab-canonical-renames q4 option B); it is not `mdar`, which would be 4. Its
+  `mwratio` (MMAE/ADC molecular-weight ratio x 1000, an output unit factor) is likewise
+  paper-named.'
+gloss: canonical drug-product mean drug-to-antibody ratio
+section: Paper-named mechanistic parameters

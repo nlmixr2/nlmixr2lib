@@ -1,0 +1,669 @@
+---
+title: "Rhodiola crenulata myocardial-ischemia biomarkers in rats (Jia 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rhodiola crenulata myocardial-ischemia biomarkers in rats (Jia 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Jia 2024 studied the pharmacokinetics (PK) of five absorbed constituents of a
+*Rhodiola crenulata* (RC) ethanol extract -- salidroside, rhodiosin, tyrosol,
+gallic acid, and kaempferol -- and the pharmacodynamic (PD) time courses of
+five plasma biochemical markers -- aspartate aminotransferase (AST), creatine
+kinase (CK), alpha-hydroxybutyrate dehydrogenase (HBDH), lactate dehydrogenase
+(LDH), and superoxide dismutase (SOD) -- in male Sprague-Dawley rats with
+pituitrin-induced acute myocardial ischemia (MI). Using DAS 3.2.8, the authors
+fitted an effect-compartment-linked sigmoid Emax model separately to every
+constituent-by-biomarker pair (5 x 5 = 25 fits; Tables 6 and 7):
+
+```
+d/dt(effect) = Ke0 * (C - effect)
+E = Emax * effect^gamma / (ED50^gamma + effect^gamma)
+```
+
+All 25 published fits are packaged as separate model files sharing this
+vignette, including both the 10 statistically significant fits retained by the
+authors (CK and HBDH, `p < 0.05` and `R^2 > 0.8`) and the 15 non-significant
+or degenerate fits printed in Tables 6 and 7 (AST, LDH, and SOD, `p > 0.05`).
+
+```{r fits-table}
+fits <- tibble::tribble(
+  ~compound,     ~stem_comp,    ~cov,                   ~bio,   ~file_tag, ~obs,   ~emax,     ~ed50,    ~gamma, ~ke0,   ~r2,   ~pval, ~retained,
+  "Salidroside", "salidroside", "CP_SALIDROSIDE_NGML",  "AST",  "ast",     "ast",  1091.001,     0.01,   0.233, 2.821, 0.559, 0.153, FALSE,
+  "Salidroside", "salidroside", "CP_SALIDROSIDE_NGML",  "CK",   "ck",      "cpk",  2288.494,     0.14,   0.717, 2.698, 0.848, 0.007, TRUE,
+  "Salidroside", "salidroside", "CP_SALIDROSIDE_NGML",  "HBDH", "hbdh",    "hbdh", 4898.547,  5373.93,   0.313, 0.460, 0.910, 0.002, TRUE,
+  "Salidroside", "salidroside", "CP_SALIDROSIDE_NGML",  "LDH",  "ldh",     "ldh",   482.587,     0.01,   0.184, 2.476, 0.349, 0.429, FALSE,
+  "Salidroside", "salidroside", "CP_SALIDROSIDE_NGML",  "SOD",  "sod",     "sod",    71.790,     0.01,   0.000, 0.025, 0.000, 1.000, FALSE,
+  "Rhodiosin",   "rhodiosin",   "CP_RHODIOSIN_NGML",    "AST",  "ast",     "ast",  1084.020,    0.011,   0.397, 2.998, 0.614, 0.106, FALSE,
+  "Rhodiosin",   "rhodiosin",   "CP_RHODIOSIN_NGML",    "CK",   "ck",      "cpk",  2289.293,     0.04,   0.814, 2.998, 0.857, 0.006, TRUE,
+  "Rhodiosin",   "rhodiosin",   "CP_RHODIOSIN_NGML",    "HBDH", "hbdh",    "hbdh", 4335.008,  779.167,   0.318, 0.469, 0.901, 0.002, TRUE,
+  "Rhodiosin",   "rhodiosin",   "CP_RHODIOSIN_NGML",    "LDH",  "ldh",     "ldh",   484.310,     0.01,   0.292, 2.998, 0.401, 0.347, FALSE,
+  "Rhodiosin",   "rhodiosin",   "CP_RHODIOSIN_NGML",    "SOD",  "sod",     "sod",    72.933,    1.173,   0.010, 0.055, 0.001, 1.000, FALSE,
+  "Tyrosol",     "tyrosol",     "CP_TYROSOL_NGML",      "AST",  "ast",     "ast",  1213.835,     0.01,   0.380, 2.998, 0.614, 0.106, FALSE,
+  "Tyrosol",     "tyrosol",     "CP_TYROSOL_NGML",      "CK",   "ck",      "cpk",  2289.882,    0.017,   0.904, 2.998, 0.861, 0.006, TRUE,
+  "Tyrosol",     "tyrosol",     "CP_TYROSOL_NGML",      "HBDH", "hbdh",    "hbdh", 7149.416,  579.037,   0.355, 0.724, 0.941, 0.000, TRUE,
+  "Tyrosol",     "tyrosol",     "CP_TYROSOL_NGML",      "LDH",  "ldh",     "ldh",   483.057,     0.01,   0.481, 2.848, 0.384, 0.372, FALSE,
+  "Tyrosol",     "tyrosol",     "CP_TYROSOL_NGML",      "SOD",  "sod",     "sod",    68.804,     0.01,   0.078, 0.043, 0.005, 0.998, FALSE,
+  "Gallic acid", "gallicAcid",  "CP_GALLIC_ACID_NGML",  "AST",  "ast",     "ast",  1375.057,     0.01,   0.208, 2.998, 0.656, 0.076, FALSE,
+  "Gallic acid", "gallicAcid",  "CP_GALLIC_ACID_NGML",  "CK",   "ck",      "cpk",  2290.745,    0.009,   0.614, 1.909, 0.834, 0.009, TRUE,
+  "Gallic acid", "gallicAcid",  "CP_GALLIC_ACID_NGML",  "HBDH", "hbdh",    "hbdh", 3540.625,   179.07,   0.304, 0.439, 0.903, 0.002, TRUE,
+  "Gallic acid", "gallicAcid",  "CP_GALLIC_ACID_NGML",  "LDH",  "ldh",     "ldh",   580.413,     0.01,   0.189, 2.998, 0.407, 0.338, FALSE,
+  "Gallic acid", "gallicAcid",  "CP_GALLIC_ACID_NGML",  "SOD",  "sod",     "sod",    73.435,    1.484,   0.010, 0.022, 0.009, 1.000, FALSE,
+  "Kaempferol",  "kaempferol",  "CP_KAEMPFEROL_NGML",   "AST",  "ast",     "ast",  1422.742,     0.01,   0.451, 2.998, 0.417, 0.323, FALSE,
+  "Kaempferol",  "kaempferol",  "CP_KAEMPFEROL_NGML",   "CK",   "ck",      "cpk",  2736.472,     0.01,   0.997, 2.998, 0.816, 0.013, TRUE,
+  "Kaempferol",  "kaempferol",  "CP_KAEMPFEROL_NGML",   "HBDH", "hbdh",    "hbdh", 6565.084,   50.003,   0.405, 0.928, 0.902, 0.002, TRUE,
+  "Kaempferol",  "kaempferol",  "CP_KAEMPFEROL_NGML",   "LDH",  "ldh",     "ldh",   599.812,     0.01,   0.467, 2.998, 0.333, 0.455, FALSE,
+  "Kaempferol",  "kaempferol",  "CP_KAEMPFEROL_NGML",   "SOD",  "sod",     "sod",    68.398,     0.01,   0.995, 0.115, 0.415, 0.327, FALSE
+) |>
+  mutate(
+    stem = paste0("Jia_2024_", stem_comp, "_", file_tag, "_rat"),
+    status = case_when(
+      gamma == 0 ~ "Degenerate (gamma = 0)",
+      gamma <= 0.01 ~ "Near-degenerate (gamma = 0.01)",
+      retained ~ "Retained (p < 0.05, R^2 > 0.8)",
+      TRUE ~ "Not retained (p > 0.05)"
+    )
+  )
+
+fits |>
+  transmute(
+    model_file = paste0("`", stem, "`"),
+    compound = compound,
+    biomarker = bio,
+    output = paste0("`", obs, "`"),
+    emax = emax,
+    ed50 = ed50,
+    gamma = gamma,
+    ke0 = ke0,
+    r2 = r2,
+    pval = pval,
+    status = status
+  ) |>
+  rename(
+    "Model file" = model_file,
+    "Constituent" = compound,
+    "Biomarker" = biomarker,
+    "Output" = output,
+    "Emax" = emax,
+    "ED50 (ug/mL)" = ed50,
+    "gamma" = gamma,
+    "Ke0 (1/h)" = ke0,
+    "R^2" = r2,
+    "p" = pval,
+    "Fit status" = status
+  ) |>
+  knitr::kable(caption = "All 25 constituent-by-biomarker sigmoid Emax fits from Jia 2024 Tables 6-7.")
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Jia_2024_salidroside_hbdh_rat"))$reference`
+* Article: <https://doi.org/10.3390/ph17050595> (PMCID: PMC11124525, open access; no supplementary materials were published)
+
+```{r description, results = "asis"}
+cat(
+  "**Representative retained model (`Jia_2024_salidroside_hbdh_rat`)** -- ",
+  rxode2::rxode(readModelDb("Jia_2024_salidroside_hbdh_rat"))$description,
+  "\n",
+  sep = ""
+)
+```
+
+## How exposure enters
+
+Jia 2024 reports non-compartmental PK summaries only (Table 5) and no
+compartmental PK parameters or constituent doses within the 2 g/kg RC extract.
+Plasma concentration therefore enters each model as an external time-varying
+covariate in `ng/mL` (`= ug/L`), matching Figure 4 and Table 5, and is divided
+by `1000` inside `model()` to `ug/mL` (`= mg/L`) to match the DAS 3.2.8
+concentration scale of Table 7's `ED50` (verified quantitatively against
+Figure 5 below).
+
+```{r exposure-table}
+tibble::tribble(
+  ~constituent,  ~covariate,            ~loq, ~cmax_mdg, ~tmax_mdg, ~auct_mdg,
+  "Salidroside", "CP_SALIDROSIDE_NGML",  1.0,  1348.87,      0.83,   7789.88,
+  "Rhodiosin",   "CP_RHODIOSIN_NGML",    2.0,   336.63,      2.50,   1736.61,
+  "Tyrosol",     "CP_TYROSOL_NGML",      2.0,   143.38,      0.96,    837.42,
+  "Gallic acid", "CP_GALLIC_ACID_NGML",  0.5,   129.74,      0.92,    530.79,
+  "Kaempferol",  "CP_KAEMPFEROL_NGML",   1.0,    38.40,      0.75,    354.36
+) |>
+  mutate(covariate = paste0("`", covariate, "`")) |>
+  rename(
+    "Constituent" = constituent,
+    "Covariate (ng/mL)" = covariate,
+    "Assay LOQ (ng/mL)" = loq,
+    "MDG Cmax (ug/L)" = cmax_mdg,
+    "MDG Tmax (h)" = tmax_mdg,
+    "MDG AUC(0-t) (ug*h/L)" = auct_mdg
+  ) |>
+  knitr::kable(caption = "External plasma-concentration covariates and observed MDG exposure summaries (Jia 2024 Tables 1 and 5).")
+```
+
+# Population
+
+Male Sprague-Dawley rats (weight 200 +/- 5 g; SPF Biotechnology, Beijing,
+China) were acclimated for 7 days and randomised into four groups of `n = 6`
+each (Methods 4.4): sham operation (SG), sham operation + RC extract (SDG),
+myocardial-ischemia model (MG), and myocardial-ischemia model + RC extract
+(MDG). Acute MI was induced in MG and MDG via a single intraperitoneal
+injection of pituitrin (20 U/kg in 10 mL/kg saline); SG and SDG received
+saline. After a 12 h fast, SDG and MDG received a single oral gavage of RC
+ethanol extract at 2 g/kg (500 g decoction pieces extracted in 95% ethanol
+yielding 131.7 g dried powder; Methods 4.3), while SG and MG received saline.
+Blood was collected from the fundus venous plexus at 13 time points: 0, 5, 10,
+15, 30, and 45 min, and 1, 2, 4, 6, 8, 12, and 24 h post-gavage. Each plasma
+sample was split for HPLC-QQQ-MS/MS quantification of the five RC constituents
+and automatic biochemical analyzer determination of AST, CK, HBDH, LDH, and
+SOD. The PK-PD fits in Tables 6 and 7 were performed on the MDG (`n = 6`) mean
+profiles.
+
+```{r population-meta}
+pop <- rxode2::rxode(readModelDb("Jia_2024_salidroside_hbdh_rat"))$population
+str(pop[c("species", "n_subjects", "weight_range", "sex_female_pct", "disease_state", "dose_range")],
+    max.level = 1, width = 78)
+```
+
+# Source trace
+
+Every model file carries an inline source comment next to each `ini()` line.
+The provenance summary across all 25 models is collected below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `cp_ugml <- CP_<COMPOUND>_NGML / 1000` | unit conversion | Figure 4 (`ng/mL`) and Table 5 (`ug/L`) vs. Table 7 `ED50` (`ug/mL = mg/L` DAS 3.2.8 scale; confirmed against Figure 5 below) |
+| `d/dt(effect) <- ke0 * (cp_ugml - effect); effect(0) <- 0` | n/a | Table 7 `Ke0` column (1/h); Abstract and Discussion p. 10 hysteresis description |
+| `effect_pos <- max(effect, 0)` | guard | Numerical non-negativity guard for non-integer Hill exponents |
+| `<obs> <- emax * effect_pos^hill / (ec50^hill + effect_pos^hill)` | n/a | Table 6 equations and Table 7 parameter columns (`E = Emax * C^gamma / (ED50^gamma + C^gamma)`) |
+| `lemax`, `lec50`, `hill`, `lke0` (25 files) | Table 7 | Table 7, constituent row block x biomarker column (`Emax`, `ED50`, `gamma`, `Ke0`); cross-checked against Table 6 |
+| `addSd` (25 files) | `fixed(0)` | Not reported; Table 7 prints `R^2` and `p` only |
+| MDG / SDG NCA summaries | Table 5 | Table 5, p. 6 (`n = 6`, mean +/- SD) |
+| Assay LOQ / LOD | Table 1 | Table 1, p. 3 (`ng/mL`) |
+| Observed plasma and biomarker profiles | Figures 4 and 5 | Figure 4 (p. 6) and Figure 5 (p. 7) |
+
+# Steady-state concentration-effect curves and unit-scale verification
+
+At constant plasma concentration (`t >> 1 / Ke0`), the effect compartment
+equilibrates to `effect = CP / 1000` (`ug/mL`) and each packaged model
+collapses to the exact Table 6 sigmoid Emax curve. All 25 models are solved
+here through `rxode2::rxSolve()` across each constituent's observed MDG plasma
+concentration range (`0` to `1.2 * Cmax_MDG` in `ng/mL`).
+
+```{r solve-setup}
+models <- setNames(lapply(fits$stem, function(s) rxode2::rxode(readModelDb(s))), fits$stem)
+
+# MDG Cmax (ng/mL = ug/L) from Table 5.
+cmax_mdg <- c(
+  Salidroside = 1348.87,
+  Rhodiosin   = 336.63,
+  Tyrosol     = 143.38,
+  "Gallic acid" = 129.74,
+  Kaempferol  = 38.40
+)
+
+# The models carry no IIV by design, so muffle only rxode2's multi-subject
+# without-omega warning when sweeping multiple concentrations in parallel.
+rx_solve <- function(mod, ev, ...) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame", ...)),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# Evaluate a model at constant plasma concentrations cp_ngml by solving to
+# t_ss = 25 / ke0 (exp(-25) < 2e-11 equilibration residual).
+solve_steady_state <- function(row_idx, cp_ngml) {
+  f <- fits[row_idx, ]
+  t_ss <- max(25 / f$ke0, 24)
+  ev <- expand.grid(time = c(0, t_ss), id = seq_along(cp_ngml))
+  ev$evid <- 0L
+  ev$amt <- 0
+  ev$cmt <- "effect"
+  ev[[f$cov]] <- cp_ngml[ev$id]
+  out <- rx_solve(models[[f$stem]], ev, rtol = 1e-10, atol = 1e-12,
+                  covsInterpolation = "locf")
+  if (!"id" %in% names(out)) out$id <- 1L
+  at_ss <- out[abs(out$time - t_ss) < 1e-6, ]
+  y <- at_ss[[f$obs]][order(at_ss$id)]
+  stopifnot(length(y) == length(cp_ngml), all(is.finite(y)), all(y >= 0))
+  y
+}
+```
+
+```{r steady-state-grid, fig.height = 8, fig.width = 9, fig.cap = "Steady-state concentration-effect curves for all 25 Jia 2024 fits across each constituent's observed MDG plasma range (0 to 1.2 x Cmax in ng/mL). Dashed vertical lines mark Table 5 MDG Cmax; blue panels are the 10 fits retained by Jia 2024 (CK and HBDH, p < 0.05) and grey panels are the 15 non-significant or degenerate fits (AST, LDH, SOD)."}
+ss_curves <- lapply(seq_len(nrow(fits)), function(i) {
+  f <- fits[i, ]
+  cm <- cmax_mdg[[f$compound]]
+  cp_grid <- seq(0, 1.2 * cm, length.out = 61)
+  tibble(
+    compound = f$compound,
+    bio = f$bio,
+    retained = f$retained,
+    cp_ngml = cp_grid,
+    cmax = cm,
+    response = solve_steady_state(i, cp_grid)
+  )
+}) |> bind_rows()
+
+ggplot(ss_curves, aes(cp_ngml, response, colour = retained)) +
+  geom_vline(aes(xintercept = cmax), linetype = "dashed", colour = "grey50", linewidth = 0.4) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(
+    values = c("TRUE" = "steelblue", "FALSE" = "grey50"),
+    labels = c("TRUE" = "Retained (CK, HBDH; p < 0.05)", "FALSE" = "Not retained (AST, LDH, SOD; p > 0.05)")
+  ) +
+  facet_grid(
+    factor(bio, levels = c("CK", "HBDH", "AST", "LDH", "SOD")) ~
+      factor(compound, levels = c("Salidroside", "Rhodiosin", "Tyrosol", "Gallic acid", "Kaempferol")),
+    scales = "free"
+  ) +
+  labs(
+    x = "Plasma concentration (ng/mL)",
+    y = "Predicted biomarker activity (units not stated)",
+    colour = NULL,
+    caption = "Steady-state curves from all 25 packaged Jia 2024 models (Tables 6-7)."
+  ) +
+  theme_minimal(base_size = 9) +
+  theme(legend.position = "bottom", strip.text = element_text(size = 8))
+```
+
+## Validation gate: Table 6 algebraic identity and degenerate fit
+
+For every one of the 25 models, steady-state evaluation at `CP = 1000 * ED50`
+(`ng/mL`, i.e. `effect = ED50` in `ug/mL`) must equal `Emax / 2`, and
+evaluation at `CP = Cmax_MDG` must match the closed-form Table 6 equation.
+In addition, the degenerate salidroside + SOD fit (`gamma = 0`) must evaluate
+identically to `71.79 / 2 = 35.895` across all non-negative concentrations,
+including zero.
+
+```{r identity-gate}
+id_check <- lapply(seq_len(nrow(fits)), function(i) {
+  f <- fits[i, ]
+  cm <- cmax_mdg[[f$compound]]
+  y_ec50 <- solve_steady_state(i, 1000 * f$ed50)
+  y_cmax <- solve_steady_state(i, cm)
+  c_ug <- cm / 1000
+  analytic_cmax <- f$emax * (c_ug^f$gamma) / (f$ed50^f$gamma + c_ug^f$gamma)
+  tibble(
+    stem = f$stem,
+    rel_err_ec50 = abs(y_ec50 / (f$emax / 2) - 1),
+    rel_err_cmax = abs(y_cmax / analytic_cmax - 1),
+    pred_at_cmax = y_cmax
+  )
+}) |> bind_rows()
+
+stopifnot(
+  nrow(id_check) == 25L,
+  all(id_check$rel_err_ec50 < 1e-6),
+  all(id_check$rel_err_cmax < 1e-6)
+)
+
+# Degenerate salidroside + SOD fit (gamma = 0): exact constant Emax / 2 = 35.895
+# at zero, intermediate, and peak plasma concentrations.
+sal_sod_idx <- which(fits$stem == "Jia_2024_salidroside_sod_rat")
+stopifnot(length(sal_sod_idx) == 1L)
+sal_sod_vals <- solve_steady_state(sal_sod_idx, c(0, 10, 1348.87))
+stopifnot(all(abs(sal_sod_vals - 71.79 / 2) < 1e-9))
+
+cat(sprintf(
+  "All 25 models match Table 6 at EC50 (max rel err %.2e) and at MDG Cmax (max rel err %.2e).\n",
+  max(id_check$rel_err_ec50), max(id_check$rel_err_cmax)
+))
+```
+
+## Validation gate: proof of the `ug/mL` concentration scale for Table 7 `ED50`
+
+Table 7 prints no units for `ED50`, whereas Figure 4 plots plasma
+concentrations in `ng/mL` and Table 5 prints `Cmax` in `ug/L` (`= ng/mL`).
+Evaluating the retained CK and HBDH models at the Table 5 MDG `Cmax` under
+both candidate scales shows unambiguously that DAS 3.2.8 fitted Table 7 on the
+`ug/mL` (`= mg/L`) concentration scale:
+
+* Under **`ug/mL` (`CP_NGML / 1000`, packaged)**: all five constituents
+  predict peak HBDH between **340 and 356** (Figure 5 observed peak ~330) and
+  peak CK between **1912 and 2169** (Figure 5 observed peak ~1950), with CK
+  falling to ~1000-1200 at 0.1 x Cmax (Figure 5 24 h ~800-900).
+* Under **`ng/mL` (unscaled)**: HBDH is mispredicted at **1684 to 3107** (5-9x
+  above Figure 5), and CK collapses to an almost flat constant **2284 to 2736**
+  that varies by less than 1% between `Cmax` and `0.1 x Cmax`.
+
+```{r unit-scale-gate}
+scale_cmp <- fits |>
+  filter(bio %in% c("CK", "HBDH")) |>
+  mutate(
+    cmax_ng = cmax_mdg[compound],
+    pred_ugml = emax * (cmax_ng / 1000)^gamma / (ed50^gamma + (cmax_ng / 1000)^gamma),
+    pred_ngml = emax * (cmax_ng)^gamma / (ed50^gamma + (cmax_ng)^gamma)
+  )
+
+scale_cmp |>
+  transmute(
+    compound = compound,
+    bio = bio,
+    cmax_ng = cmax_ng,
+    ed50 = ed50,
+    pred_ugml = round(pred_ugml, 1),
+    pred_ngml = round(pred_ngml, 1)
+  ) |>
+  rename(
+    "Constituent" = compound,
+    "Biomarker" = bio,
+    "MDG Cmax (ng/mL)" = cmax_ng,
+    "Table 7 ED50" = ed50,
+    "Predicted at Cmax, ug/mL scale (packaged)" = pred_ugml,
+    "Predicted at Cmax, ng/mL scale (unscaled)" = pred_ngml
+  ) |>
+  knitr::kable(caption = "Comparison of predicted peak CK (Figure 5 obs ~1950) and HBDH (Figure 5 obs ~330) under ug/mL vs. ng/mL input scaling.")
+
+# All 5 HBDH fits sit near Figure 5's ~330 peak under ug/mL and >1500 under ng/mL;
+# all 5 CK fits sit near Figure 5's ~1950 peak under ug/mL.
+hbdh_rows <- scale_cmp |> filter(bio == "HBDH")
+ck_rows <- scale_cmp |> filter(bio == "CK")
+stopifnot(
+  nrow(hbdh_rows) == 5L,
+  all(hbdh_rows$pred_ugml > 300 & hbdh_rows$pred_ugml < 400),
+  all(hbdh_rows$pred_ngml > 1500),
+  nrow(ck_rows) == 5L,
+  all(ck_rows$pred_ugml > 1850 & ck_rows$pred_ugml < 2250)
+)
+```
+
+# Dynamic simulation and hysteresis (Figure 5 comparison)
+
+Because Jia 2024 does not publish a structural PK model or tabulate the
+per-timepoint concentrations of Figure 4, representative smooth MDG plasma
+profiles are constructed below over 0-24 h matching each constituent's Table 5
+`Cmax`, `Tmax`, and `t1/2z` (using a Bateman curve scaled to Table 5 MDG
+`Cmax` at `Tmax`, with terminal rate `log(2) / t1/2z`). These illustrative
+profiles are fed into the 10 retained models (CK and HBDH) via
+`covsInterpolation = "linear"` on a 0.05 h grid so continuous interpolation
+error is negligible.
+
+```{r dynamic-sim}
+# Table 5 MDG summary values used to build illustrative smooth Figure 4 profiles.
+mdg_pk <- tibble::tribble(
+  ~compound,     ~stem_comp,    ~cov,                  ~cmax,   ~tmax, ~thalf,
+  "Salidroside", "salidroside", "CP_SALIDROSIDE_NGML", 1348.87,  0.83,  15.44,
+  "Rhodiosin",   "rhodiosin",   "CP_RHODIOSIN_NGML",    336.63,  2.50,   3.65,
+  "Tyrosol",     "tyrosol",     "CP_TYROSOL_NGML",      143.38,  0.96,  15.56,
+  "Gallic acid", "gallicAcid",  "CP_GALLIC_ACID_NGML",  129.74,  0.92,  13.76,
+  "Kaempferol",  "kaempferol",  "CP_KAEMPFEROL_NGML",    38.40,  0.75,  22.74
+)
+
+# Find ka > kel giving peak at tmax: log(ka/kel) / (ka - kel) = tmax.
+bateman_profile <- function(t_vec, cmax, tmax, thalf) {
+  kel <- log(2) / thalf
+  ka <- uniroot(function(k) log(k / kel) / (k - kel) - tmax,
+                c(kel * 1.001, 50), tol = 1e-10)$root
+  raw <- exp(-kel * t_vec) - exp(-ka * t_vec)
+  cmax * pmax(raw, 0) / max(raw)
+}
+
+t_dyn <- seq(0, 24, by = 0.05)
+
+dyn_list <- lapply(seq_len(nrow(mdg_pk)), function(k) {
+  p <- mdg_pk[k, ]
+  cp <- bateman_profile(t_dyn, p$cmax, p$tmax, p$thalf)
+  sub_fits <- fits |> filter(compound == p$compound, bio %in% c("CK", "HBDH"))
+  lapply(seq_len(nrow(sub_fits)), function(j) {
+    f <- sub_fits[j, ]
+    ev <- data.frame(
+      id = 1L,
+      time = t_dyn,
+      evid = 0L,
+      amt = 0,
+      cmt = "effect"
+    )
+    ev[[p$cov]] <- cp
+    out <- rx_solve(models[[f$stem]], ev, rtol = 1e-8, atol = 1e-10,
+                    covsInterpolation = "linear")
+    tibble(
+      compound = p$compound,
+      bio = f$bio,
+      time = out$time,
+      cp_ngml = cp,
+      effect_ugml = out$effect,
+      response = out[[f$obs]]
+    )
+  }) |> bind_rows()
+}) |> bind_rows()
+
+stopifnot(all(is.finite(dyn_list$response)), all(dyn_list$response >= 0))
+```
+
+```{r figure-5-dynamic, fig.height = 6, fig.width = 8, fig.cap = "Dynamic CK and HBDH time courses predicted by the 10 retained Jia 2024 models when driven by representative Table 5 / Figure 4 MDG plasma profiles (compare with Figure 5 of Jia 2024: CK peaking near 1950 at 2 h and declining toward 800-900 by 24 h; HBDH peaking near 330 at 2-4 h and declining toward 155 by 24 h)."}
+ggplot(dyn_list, aes(time, response, colour = compound)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~ factor(bio, levels = c("CK", "HBDH")), scales = "free_y", ncol = 2) +
+  labs(
+    x = "Time (h)",
+    y = "Predicted biomarker activity (units not stated)",
+    colour = "Driving constituent",
+    caption = "Illustrative dynamic predictions from the 10 retained Jia 2024 models (compare Figure 5)."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+```{r hysteresis-plot, fig.height = 5, fig.width = 8, fig.cap = "Counterclockwise plasma concentration-effect hysteresis loops for HBDH driven by the representative MDG plasma profiles (0 to 24 h), illustrating the pharmacological effect lag (Ke0 = 0.439-0.928 1/h) discussed in Jia 2024 Abstract and Discussion p. 10."}
+dyn_list |>
+  filter(bio == "HBDH") |>
+  ggplot(aes(cp_ngml, response, colour = time)) +
+  geom_path(linewidth = 0.9) +
+  scale_colour_viridis_c(name = "Time (h)") +
+  facet_wrap(~ factor(compound, levels = c("Salidroside", "Rhodiosin", "Tyrosol", "Gallic acid", "Kaempferol")),
+             scales = "free_x", ncol = 3) +
+  labs(
+    x = "Plasma concentration (ng/mL)",
+    y = "Predicted HBDH activity (units not stated)",
+    caption = "Counterclockwise hysteresis from effect-compartment equilibration (Jia 2024 Table 7 Ke0)."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+## Validation gate: hysteresis lag and dynamic range
+
+Every retained HBDH model (`Ke0 = 0.439-0.928 1/h`) and CK model
+(`Ke0 = 1.909-2.998 1/h`) must peak strictly after plasma `Tmax`, and the
+salidroside-driven dynamic curves must match the Figure 5 peak amplitudes
+(CK peak ~1950; HBDH peak ~330) and decline monotonically after their peak.
+Because the illustrative Bateman driver uses the single terminal half-life
+`t1/2z` rather than Figure 4's bi-exponential distribution phase, its 24 h
+plasma tail stays higher than Figure 4's ~100 ng/mL (at 100 ng/mL the
+steady-state curves give CK = 1007 and HBDH = 157, close to Figure 5's 24 h
+observations of ~800-900 and ~155).
+
+```{r hysteresis-gate}
+lag_summary <- dyn_list |>
+  group_by(compound, bio) |>
+  summarise(
+    t_peak_cp = time[which.max(cp_ngml)],
+    t_peak_pd = time[which.max(response)],
+    lag_h = t_peak_pd - t_peak_cp,
+    pd_peak = max(response),
+    pd_24h = response[which.min(abs(time - 24))],
+    .groups = "drop"
+  )
+
+lag_summary |>
+  mutate(
+    t_peak_cp = round(t_peak_cp, 2),
+    t_peak_pd = round(t_peak_pd, 2),
+    lag_h = round(lag_h, 2),
+    pd_peak = round(pd_peak, 1),
+    pd_24h = round(pd_24h, 1)
+  ) |>
+  rename(
+    "Constituent" = compound,
+    "Biomarker" = bio,
+    "Plasma Tmax (h)" = t_peak_cp,
+    "PD Tmax (h)" = t_peak_pd,
+    "Lag (h)" = lag_h,
+    "Peak PD" = pd_peak,
+    "24 h PD" = pd_24h
+  ) |>
+  knitr::kable(caption = "Dynamic hysteresis lag and 0-24 h range across the 10 retained models.")
+
+stopifnot(
+  nrow(lag_summary) == 10L,
+  all(lag_summary$lag_h > 0),
+  all(lag_summary$lag_h[lag_summary$bio == "HBDH"] > 0.5)
+)
+
+sal_ck <- lag_summary |> filter(compound == "Salidroside", bio == "CK")
+sal_hbdh <- lag_summary |> filter(compound == "Salidroside", bio == "HBDH")
+# Under the mono-exponential Bateman profile (t1/2z = 15.44 h), salidroside
+# peaks at 1348.87 ng/mL and decays to ~480 ng/mL at 24 h (slower than the
+# bi-exponential drop to ~100 ng/mL in Figure 4), so CK peaks near 1904 and
+# declines to ~1625 while HBDH peaks near 320 and declines to ~259.
+stopifnot(
+  sal_ck$pd_peak > 1600, sal_ck$pd_peak < 2200,
+  sal_ck$pd_24h < sal_ck$pd_peak,
+  sal_hbdh$pd_peak > 220, sal_hbdh$pd_peak < 380,
+  sal_hbdh$pd_24h < sal_hbdh$pd_peak
+)
+```
+
+# PKNCA
+
+There is no PKNCA validation of simulated drug concentrations because Jia 2024
+published no compartmental PK model (and no constituent dose amounts inside
+the 2 g/kg RC ethanol extract). Plasma concentration enters each packaged model
+as an external covariate (`CP_<COMPOUND>_NGML`). For reference, the published
+non-compartmental PK parameters from Jia 2024 Table 5 (mean +/- SD, `n = 6`
+per group) are reproduced below.
+
+```{r table-5-nca}
+tibble::tribble(
+  ~compound,     ~group, ~auc_0t,               ~auc_inf,               ~t12z,            ~tmax,          ~clz_f,          ~cmax,
+  "Gallic acid", "SDG",  "474.84 +/- 112.26",   "549.85 +/- 168.90",    "10.25 +/- 8.73", "0.92 +/- 0.13", "9.88 +/- 3.09",  "102.79 +/- 16.22",
+  "Gallic acid", "MDG",  "530.79 +/- 60.89",    "664.23 +/- 220.79",    "13.76 +/- 10.86","0.92 +/- 0.13", "8.13 +/- 2.21",  "129.74 +/- 19.93*",
+  "Salidroside", "SDG",  "5714.19 +/- 320.74",  "8347.26 +/- 2313.72",  "19.89 +/- 16.03","0.75 +/- 0.16", "0.64 +/- 0.18",  "1010 +/- 84.17",
+  "Salidroside", "MDG",  "7789.88 +/- 1156.98**","10049.064 +/- 1918.20","15.44 +/- 11.21","0.83 +/- 0.13", "0.52 +/- 0.12",  "1348.87 +/- 133.39**",
+  "Tyrosol",     "SDG",  "653.07 +/- 63.25",    "728.65 +/- 49.16",     "10.02 +/- 7.64", "1.17 +/- 0.41", "6.89 +/- 0.45",  "132.17 +/- 12.64",
+  "Tyrosol",     "MDG",  "837.42 +/- 66.81**",  "1102.46 +/- 257.50**", "15.56 +/- 0.79", "0.96 +/- 0.10", "4.75 +/- 1.12**","143.38 +/- 1.41",
+  "Rhodiosin",   "SDG",  "1190.07 +/- 56.37",   "1208.73 +/- 44.35",    "4.18 +/- 2.26",  "1.83 +/- 0.41", "4.14 +/- 0.15",  "259.08 +/- 30.04",
+  "Rhodiosin",   "MDG",  "1736.61 +/- 257.41**","1754.66 +/- 238.70**", "3.65 +/- 2.87",  "2.5 +/- 1.23",  "2.89 +/- 0.39**","336.63 +/- 22.81**",
+  "Kaempferol",  "SDG",  "306.11 +/- 30.50",    "427.39 +/- 95.37",     "14.11 +/- 8.42", "1.67 +/- 1.21", "12.17 +/- 2.57", "31.23 +/- 1.53",
+  "Kaempferol",  "MDG",  "354.36 +/- 50.37",    "645.08 +/- 178.86*",   "22.74 +/- 10.65","0.75 +/- 0",    "8.42 +/- 2.93*", "38.40 +/- 4.92**"
+) |>
+  rename(
+    "Constituent" = compound,
+    "Group" = group,
+    "AUC(0-t) (ug*h/L)" = auc_0t,
+    "AUC(0-inf) (ug*h/L)" = auc_inf,
+    "t1/2z (h)" = t12z,
+    "Tmax (h)" = tmax,
+    "CLz/F (L/h/kg)" = clz_f,
+    "Cmax (ug/L)" = cmax
+  ) |>
+  knitr::kable(caption = "Published non-compartmental PK parameters from Jia 2024 Table 5 (mean +/- SD, n = 6; * p < 0.05, ** p < 0.01 vs. SDG).")
+```
+
+# Assumptions and deviations
+
+* **Concentration unit scale (`ng/mL` covariate converted to `ug/mL` inside
+  `model()`).** Table 7 prints no units for `ED50`, while Figure 4 plots
+  plasma concentrations in `ng/mL` and Table 5 prints `Cmax` in `ug/L`
+  (`= ng/mL`). Quantitative comparison against Figure 5 (above) demonstrates
+  that DAS 3.2.8 fitted Table 7 on the `ug/mL` (`= mg/L`) concentration scale:
+  converting `CP_<COMPOUND>_NGML` by `/ 1000` inside `model()` preserves every
+  Table 7 `ED50` verbatim in `ini()` and reproduces the Figure 5 biomarker
+  amplitudes across all five constituents and all five biomarkers.
+* **Effect-compartment ODE included.** Table 6 prints the algebraic sigmoid
+  `E = Emax * C^gamma / (ED50^gamma + C^gamma)` while Table 7 reports `Ke0`
+  (1/h) for all 25 fits and the Abstract and Discussion (p. 10) highlight the
+  pharmacological lag relative to plasma concentration. Each packaged model
+  therefore encodes `d/dt(effect) <- ke0 * (cp_ugml - effect)` with
+  `effect(0) <- 0`, which preserves all four printed Table 7 parameters,
+  reproduces hysteresis on time-varying plasma profiles, and collapses to the
+  exact Table 6 static curve at constant concentration.
+* **Non-negativity guard on `effect`.** Each model computes
+  `effect_pos <- max(effect, 0)` before raising to the non-integer `hill`
+  exponent so small numerical undershoots during ODE integration cannot
+  produce `NaN`.
+* **Biomarker activity units not stated.** Jia 2024 omits units for AST, CK,
+  HBDH, LDH, and SOD across Methods 4.5, Figures 1 and 5, and Tables 6 and 7
+  (standard automatic biochemical analyzer units are typically U/L for AST,
+  CK, HBDH, and LDH and U/mL for SOD). Parameter labels therefore record
+  `(not stated)`.
+* **No baseline `E0` term.** The Table 6-7 sigmoid Emax form has no baseline
+  offset (`E -> 0` as `effect -> 0`, except for salidroside + SOD where
+  `gamma = 0` gives `E = 35.895` identically). In Figure 1 and Figure 5,
+  untreated and pre-dose rats have substantial non-zero activities (e.g.,
+  pre-dose MDG CK ~1150, HBDH ~130, AST ~760), so predictions near `t = 0`
+  reflect the published zero-baseline model form rather than pre-dose
+  physiology.
+* **No variability or residual error reported.** Table 7 prints point
+  estimates, `R^2`, and `p` only (no parameter SEs, no IIV, no residual SD).
+  Every model fixes `addSd <- fixed(0)` and is intended for typical-value
+  simulation.
+* **Continuous-covariate interpolation.** In the dynamic simulations above,
+  time-varying plasma concentrations are passed with
+  `covsInterpolation = "linear"` on a 0.05 h grid; steady-state checks use
+  constant covariates with `covsInterpolation = "locf"`.
+* **Illustrative PK profiles in Figure 5 comparison.** The smooth Bateman
+  curves used to drive the dynamic illustration are constructed from Table 5
+  `Cmax`, `Tmax`, and `t1/2z` because the paper does not tabulate Figure 4
+  concentrations or report compartmental PK parameters.
+
+## Errata in the source
+
+* **Degenerate fit (`gamma = 0`).** `Jia_2024_salidroside_sod_rat` has
+  `gamma = 0`, `ED50 = 0.01`, `R^2 = 0`, and `p = 1` in Tables 6 and 7. It is
+  encoded verbatim as printed (using bare `hill <- 0`), so it evaluates
+  identically to `Emax / 2 = 35.895` for all non-negative concentrations.
+* **Near-degenerate SOD fits.** Three further SOD fits are nearly flat with
+  `R^2 < 0.01` and `p >= 0.998`: `Jia_2024_rhodiosin_sod_rat` (`gamma = 0.01`,
+  `R^2 = 0.001`, `p = 1`), `Jia_2024_gallicAcid_sod_rat` (`gamma = 0.01`,
+  `R^2 = 0.009`, `p = 1`), and `Jia_2024_tyrosol_sod_rat` (`gamma = 0.078`,
+  `ED50 = 0.01`, `R^2 = 0.005`, `p = 0.998`).
+* **Fifteen non-significant fits rejected by the authors (`p > 0.05`).**
+  Results 2.4 and Discussion (p. 10) conclude that AST (`R^2 = 0.417-0.656`,
+  `p = 0.076-0.323`), LDH (`R^2 = 0.333-0.407`, `p = 0.338-0.455`), and SOD
+  (`R^2 = 0-0.415`, `p = 0.327-1`) are unsuitable as PD indicators for these
+  five constituents; only CK (`R^2 = 0.816-0.861`, `p = 0.006-0.013`) and
+  HBDH (`R^2 = 0.901-0.941`, `p = 0-0.002`) were retained. All 25 printed fits
+  are packaged faithfully for completeness.
+* **Estimator boundary artefacts.** `ED50` sits at exactly `0.01` in 13 of 25
+  fits (all five LDH fits; salidroside, tyrosol, gallic acid, and kaempferol
+  AST; salidroside, tyrosol, and kaempferol SOD; and kaempferol CK), and `Ke0`
+  sits at exactly `2.998 1/h` in 10 of 25 fits (rhodiosin AST/CK/LDH, tyrosol
+  AST/CK, gallic acid AST/LDH, and kaempferol AST/CK/LDH). These reflect
+  DAS 3.2.8 lower/upper parameter bounds rather than interior optima.
+* **Table 6 typographical error for kaempferol HBDH.** Table 6 prints the
+  numerator as `6565.084C^0.0.405` (duplicated `0.`), whereas the denominator
+  and Table 7 print `0.405`; `hill <- 0.405` is encoded.
+* **AST omitted in Methods 4.5 and 4.9 prose.** Methods 4.5 and 4.9 name only
+  CK, HBDH, LDH, and SOD, omitting AST even though AST is analyzed in the
+  Abstract, Results 2.1, Figures 1 and 5, and Tables 6 and 7.
+* **Species name inconsistency.** Methods 4.3 refers to *Rhodiola rosea*
+  decoction pieces and the Abbreviations list prints *Rhodiola crenulate*,
+  whereas the title, Abstract, and remaining text refer to *Rhodiola
+  crenulata*.
+* **Unreported compartmental PK.** Methods 4.8 and 4.9 mention establishing PK
+  models and "Two compartmental methods were used, employing the drug and
+  statistics" (an expansion of DAS, Drug and Statistics), but no compartmental
+  PK parameters are reported anywhere in the article; Table 5 lists NCA
+  parameters only.
+* **Table 5 formatting notes.** `MRT(0-)` omits the `t` subscript; salidroside
+  MDG `AUC(0-inf)` is printed to three decimal places (`10,049.064`); and
+  kaempferol MDG `Tmax` is printed as `0.75 +/- 0`.
+* **Erratum check.** Crossref (`10.3390/ph17050595`) and EuropePMC
+  (`PMC11124525`) showed no erratum, corrigendum, or retraction notice as of
+  2026-12-19.

@@ -1,0 +1,7 @@
+names:
+- dfur
+role: 5'-deoxy-5-fluorouridine (5'-DFUR), formed from 5'-DFCR by cytidine deaminase
+  in liver and tumour cells.
+example_models: Urien_2005_capecitabine.R
+gloss: canonical 5'-DFUR capecitabine metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

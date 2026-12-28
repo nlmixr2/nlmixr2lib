@@ -1,0 +1,756 @@
+---
+title: "Tocilizumab IL-6-mediated CSC-driven HNSCC tumor growth QSP (Nazari 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tocilizumab IL-6-mediated CSC-driven HNSCC tumor growth QSP (Nazari 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod <- readModelDb("Nazari_2018_tocilizumab_mouse_qsp")
+ui  <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1371/journal.pcbi.1005920>
+* Supplement (S1 Appendix: full TCZ treatment ODE system and Table S2 binding parameters): <https://doi.org/10.1371/journal.pcbi.1005920.s001>
+
+Nazari et al. (2018) formulate a multi-scale quantitative systems pharmacology
+(QSP) model linking molecular interleukin-6 (IL-6) / IL-6 receptor (IL-6R)
+binding kinetics to cellular head and neck squamous cell carcinoma (HNSCC)
+tumor growth driven by cancer stem cells (CSCs). The tumor comprises three
+hierarchical pools -- CSCs (`csc`, paper variable `S`), transient-amplifying
+progenitor cells (`progenitor`, `E`), and terminally differentiated cells
+(`differentiated`, `D`) -- which all secrete IL-6 (`il6`, `L`) and express
+membrane-bound IL-6R (`RS`, `RE`, `RD`). IL-6 binding forms signaling
+complexes (`il6_csc`, `il6_progenitor`, `il6_differentiated`) whose per-cell
+fractional occupancies (`phi_s`, `phi_e`, `phi_d`) reduce the death rates of
+all three cell populations and raise the minimum CSC self-renewal probability
+(`p_s`).
+
+The authors extend the pre-treatment model to evaluate targeted therapy with
+the humanized anti-IL-6R monoclonal antibody tocilizumab (TCZ). Systemic TCZ
+follows a two-compartment pharmacokinetic model (`central`, `peripheral1`)
+coupled to a tumor free-drug compartment (`tumor`, `I`) that competes with
+IL-6 for cell-surface IL-6R across all three cell types (`tcz_csc`,
+`tcz_progenitor`, `tcz_differentiated`). When no drug is administered, the
+packaged model reduces identically to the pre-treatment xenograft growth
+model.
+
+```{r description, echo = FALSE, results = "asis"}
+cat(strwrap(ui$description, width = 78), sep = "\n")
+```
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- ui$population
+data.frame(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(as.character(x), collapse = "; "), character(1)),
+  row.names = NULL
+) |>
+  knitr::kable(caption = "Study population recorded in the model's `population` metadata.")
+```
+
+Tumor-growth calibration relied on scaffold-free primary human HNSCC xenograft
+data from Krishnamurthy et al. (2014; redrawn in Nazari 2018 Figure 3), in
+which 1,000 primary human ALDH-high CD44-high CSCs were transplanted into
+severe combined immunodeficient (SCID) IL-6+/+ mice without human endothelial
+cells, and mean tumor volumes were tracked across 24 time points from day 50
+to day 121. Systemic TCZ pharmacokinetics were calibrated separately against
+single-dose 1 mg/kg IV plasma profiles in normal mice from Igawa et al. (2010;
+Nazari 2018 Figure 4 and Table 5).
+
+# Source trace
+
+Every `ini()` parameter in
+`inst/modeldb/specificDrugs/Nazari_2018_tocilizumab_mouse_qsp.R` carries an
+in-file source-trace comment. The tables below collect all parameters,
+equations, and state dimensions in one place for review.
+
+## Parameters
+
+| Parameter | Paper symbol | Value (natural scale) | Units | Status | Source location |
+|---|---|---|---|---|---|
+| `lk12` | `k12` | `14.30` | `1/day` | Estimated | Table 5 |
+| `lk21` | `k21` | `5.55` | `1/day` | Estimated | Table 5 |
+| `lkel` | `kel` | `0.004` | `1/day` | Estimated | Table 5 |
+| `lkf_tcz` | `kfI * VolT` | `8.5` | `uL/fmol/day` | Fixed (literature) | S1 Appendix Table S2 |
+| `lkr_tcz` | `krI` | `21.6` | `1/day` | Fixed (literature) | S1 Appendix Table S2 |
+| `a_out` | `Aout` | `2` | `unitless` | Fixed (literature) | Table 2 |
+| `la_in` | `Ain` | `2` | `unitless` | Estimated (best fit) | Table 3 |
+| `lalpha_s` | `alphaS` | `0.6` | `1/day` | Fixed (literature) | Table 2 |
+| `lalpha_e` | `alphaE` | `log(2) / 1.04` (`0.6665`) | `1/day` | Fixed (literature) | Table 2 |
+| `ldelta_s` | `deltaS` | `1.5 * 0.6 * 0.014` (`0.0126`) | `1/day` | Fixed (assumed) | Table 3 |
+| `ldelta_e` | `deltaE` | `0.0612` | `1/day` | Fixed (assumed = `deltaD`) | Table 3 |
+| `ldelta_d` | `deltaD` | `0.0612` | `1/day` | Fixed (literature range) | Table 3 |
+| `ps_min_star` | `PSmin*` | `0.014` | `fraction` | Fixed (literature) | Table 2 |
+| `ps_max` | `PSmax` | `0.90` | `fraction` | Fixed (literature) | Table 2 |
+| `lp_ns` | `PNs` | `728455` | `unitless` | Estimated (best fit) | Table 3 |
+| `hill_niche` | `n` | `2.6` | `unitless` | Fixed (assumed) | Table 3 |
+| `lmu_s` | `mu` (`muS`) | `0.04` | `unitless` | Estimated (best fit) | Table 3 |
+| `lgamma_il6` | `gamma_i` | `2.38` | `unitless` | Estimated (best fit) | Table 3 |
+| `lkf_il6` | `kf` | `2.35` | `1/fmol/day` | Fixed (literature) | Table 2 |
+| `lkr_il6` | `kr` | `2.24` | `1/day` | Fixed (literature) | Table 2 |
+| `llambda_il6` | `lambda` (`lambda_L`) | `0.4152` | `1/day` | Fixed (literature) | Table 2 |
+| `rho_il6` | `rho` | `7e-7` | `fmol/cell/day` | Fixed (literature) | Table 2 |
+| `lkp_il6` | `kp` | `24.95` | `1/day` | Estimated (best fit) | Table 3 |
+| `lrt_s` | `RTS` | `1.66e-6` | `fmol/cell` | Fixed (literature) | Table 2 |
+| `lrt_e` | `RTE` | `1.66e-6 / 8` (`2.075e-7`) | `fmol/cell` | Fixed (literature) | Table 2 |
+| `lrt_d` | `RTD` | `1.66e-6 / 8` (`2.075e-7`) | `fmol/cell` | Fixed (literature) | Table 2 |
+| `s_init` | `S(0)` | `1000` | `cells` | Fixed (experimental) | Methods, p. 8 |
+| `propSd_tumor_vol` | n/a | `0` | `fraction` | Fixed (deterministic) | Not fitted in source |
+
+## Equations and dimensional analysis
+
+| Model state / quantity | Paper symbol | Units | Derivative / formula units | Source location |
+|---|---|---|---|---|
+| `central` | `Is` | `fmol` | `fmol/day` (`k12*Is`, `k21*Ip`, `kel*Is`) | Eq (23), Table 4 |
+| `peripheral1` | `Ip` | `fmol` | `fmol/day` (`k12*Is`, `k21*Ip`) | Eq (23), Table 4 |
+| `tumor` | `I` | `fmol` | `fmol/day` (`(uL/fmol/day)/uL * fmol * fmol`, `krI*C^I`, `k12*Is`, `k21*I`) | Eq (24), S1 Appendix |
+| `csc` | `S` | `cells` | `cells/day` (`alphaS*PS*S - deltaS/(1 + gamma*phiS)*S`) | Eq (1), Table 1 |
+| `progenitor` | `E` | `cells` | `cells/day` (`Ain*alphaS*(1-PS)*S - alphaE*E - deltaE/(1+gamma*phiE)*E`) | Eq (3), Table 1 |
+| `differentiated` | `D` | `cells` | `cells/day` (`Aout*alphaE*E - deltaD/(1+gamma*phiD)*D`) | Eq (4), Table 1 |
+| `il6` | `L` | `fmol` | `fmol/day` (`kf*L*R`, `kr*C`, `lambda*L`, `rho*(S+E+D)`) | Eq (7), S1 Appendix |
+| `il6_csc`, `il6_progenitor`, `il6_differentiated` | `CS`, `CE`, `CD` | `fmol` | `fmol/day` (`kf*L*R - (kr + kp + kdeath)*C`) | Eqs (11)-(13), S1 Appendix |
+| `tcz_csc`, `tcz_progenitor`, `tcz_differentiated` | `CSI`, `CEI`, `CDI` | `fmol` | `fmol/day` (`kfI*I*R - (krI + kdeath)*C^I`) | S1 Appendix |
+| `rs_free`, `re_free`, `rd_free` | `RS`, `RE`, `RD` | `fmol` | `fmol` (`RT*cell - C - C^I`, exact receptor conservation) | Eqs (20)-(22), S1 Appendix |
+| `vol_t` (`tumor_vol`) | `VolT` (`TV`) | `mm^3` (`uL`) | `(S + E + D) * 1e-6` (`1e6 cells = 1 mm^3 = 1 uL`) | Results p. 11, Table S2 |
+| `phi_s`, `phi_s_tcz` | `phiS`, `phiS^I` | `fraction` | `CS / (RTS * S)`, `CSI / (RTS * S)` | Eq (2), Fig 11 |
+| `p_s` | `PS(S, phiS)` | `fraction` | Hill function of `S` with IL-6-modulated `PSmin(phiS)` | Eqs (5)-(6) |
+
+# Mechanistic verification and conservation checks
+
+Before replicating the published figures, we verify three mathematical
+invariants of the packaged ODE system:
+
+1. **Receptor conservation**: `RS + CS + CSI = RTS * S`, `RE + CE + CEI = RTE * E`,
+   and `RD + CD + CDI = RTD * D` hold identically at every time point under
+   both pre-treatment and TCZ-treated conditions.
+2. **IL-6 mass balance**: at late pre-treatment times, tumor IL-6 secretion
+   `rho * (S + E + D)` is balanced by receptor internalization
+   `kp * (CS + CE + CD)` plus natural decay `lambda * L`.
+3. **Non-negativity**: all cell counts, molecular pools, and occupancies remain
+   non-negative throughout 260-day simulations.
+
+```{r conservation-check}
+# Dose conversion: 1 mg/kg in a 25 g mouse = 25 ug; at MW 148 kDa,
+# 25e-6 g / 148000 g/mol = 1.689189e-10 mol = 1.689189e5 fmol.
+dose_1mgkg_fmol <- 25e-6 / 148000 * 1e15
+
+ev_pre <- et(seq(0, 125, by = 1))
+sim_pre <- rxode2::rxSolve(mod, events = ev_pre, method = "lsoda",
+                           rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+# First integer day tumor volume reaches 125 mm^3 (trigger for TCZ therapy)
+t_treat_start <- sim_pre$time[which(sim_pre$tumor_vol >= 125)[1]]
+
+ev_1mg <- et(seq(0, t_treat_start + 50, by = 1)) |>
+  et(amt = dose_1mgkg_fmol, cmt = "central", time = t_treat_start, ii = 7, addl = 6)
+sim_1mg <- rxode2::rxSolve(mod, events = ev_1mg, method = "lsoda",
+                           rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+# 1. Exact receptor conservation on all three cell types (treated arm)
+rt_s <- 1.66e-6
+rt_e <- rt_s / 8
+rt_d <- rt_s / 8
+res_s <- max(abs((sim_1mg$rs_free + sim_1mg$il6_csc + sim_1mg$tcz_csc) - rt_s * sim_1mg$csc))
+res_e <- max(abs((sim_1mg$re_free + sim_1mg$il6_progenitor + sim_1mg$tcz_progenitor) - rt_e * sim_1mg$progenitor))
+res_d <- max(abs((sim_1mg$rd_free + sim_1mg$il6_differentiated + sim_1mg$tcz_differentiated) - rt_d * sim_1mg$differentiated))
+
+# 2. Pre-treatment IL-6 quasi-steady-state flux balance at day 125
+d125 <- sim_pre[sim_pre$time == 125, ]
+il6_prod <- 7e-7 * (d125$csc + d125$progenitor + d125$differentiated)
+il6_loss <- 0.4152 * d125$il6 + 24.95 * (d125$il6_csc + d125$il6_progenitor + d125$il6_differentiated)
+il6_flux_rel_diff <- abs(il6_prod - il6_loss) / il6_prod
+
+# 3. Non-negativity across states (tolerating ODE integration noise <= 1e-9)
+state_cols <- c("csc", "progenitor", "differentiated", "il6", "tumor",
+                "il6_csc", "il6_progenitor", "il6_differentiated",
+                "tcz_csc", "tcz_progenitor", "tcz_differentiated", "tumor_vol")
+min_state_val <- min(as.matrix(sim_1mg[, state_cols]))
+
+stopifnot(
+  res_s < 1e-10,
+  res_e < 1e-10,
+  res_d < 1e-10,
+  il6_flux_rel_diff < 0.01,
+  min_state_val >= -1e-9
+)
+
+tibble::tibble(
+  check = c(
+    "CSC IL-6R conservation max residual (fmol)",
+    "Progenitor IL-6R conservation max residual (fmol)",
+    "Differentiated IL-6R conservation max residual (fmol)",
+    "Day-125 pre-treatment IL-6 production vs loss relative diff",
+    "Minimum value across all ODE states and tumor_vol"
+  ),
+  value = c(
+    sprintf("%.2e", res_s),
+    sprintf("%.2e", res_e),
+    sprintf("%.2e", res_d),
+    sprintf("%.4f", il6_flux_rel_diff),
+    sprintf("%.2e", min_state_val)
+  )
+) |>
+  dplyr::rename(
+    "Invariant check" = check,
+    "Observed value"  = value
+  ) |>
+  knitr::kable(caption = "Mathematical conservation and flux-balance checks.")
+```
+
+# Replicate published figures
+
+## Figure 5 -- Pre-treatment tumor growth, CSC percentage, and IL-6R occupancy
+
+We simulate pre-treatment xenograft growth from `S(0) = 1000` cells over days
+0 to 125 at the baseline IL-6 secretion rate (`rho = 7e-7 fmol/cell/day`) and
+with IL-6 secretion abolished (`rho = 0`). To replicate Figure 5B, the CSC
+percentage on day 121 is normalized by the paper's assumed primary human HNSCC
+baseline CSC percentage of `2.1%` (S1 Appendix).
+
+```{r figure-5, fig.height = 6.5}
+# Replicates Figure 5 of Nazari 2018: pre-treatment tumor volume (rho = 7e-7 vs 0),
+# normalized CSC% at day 121, IL-6R fractional occupancy phi_s, and CSC fraction.
+sim_pre_no_il6 <- rxode2::rxSolve(
+  mod,
+  events = ev_pre,
+  params = c(rho_il6 = 0),
+  method = "lsoda",
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+fig5a_df <- dplyr::bind_rows(
+  sim_pre |> dplyr::mutate(scenario = "Baseline IL-6 (rho = 7e-7)"),
+  sim_pre_no_il6 |> dplyr::mutate(scenario = "No IL-6 (rho = 0)")
+)
+
+ggplot(fig5a_df, aes(x = time, y = tumor_vol, color = scenario)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Days after implantation",
+    y = "Tumor volume (mm^3)",
+    color = NULL,
+    title = "Figure 5A -- Pre-treatment HNSCC xenograft tumor growth",
+    caption = "Replicates Figure 5A of Nazari et al. (2018)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+# Figure 5C and 5D combined view
+fig5cd_df <- dplyr::bind_rows(
+  sim_pre |> dplyr::transmute(time, value = phi_s, panel = "Fig 5C: IL-6R fractional occupancy on CSCs (phi_s)"),
+  sim_pre |> dplyr::transmute(time, value = csc_pct / 100, panel = "Fig 5D: CSC fraction (S / (S + E + D))")
+)
+
+ggplot(fig5cd_df, aes(x = time, y = value)) +
+  geom_line(color = "#b22222", linewidth = 1) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Days after implantation",
+    y = "Value",
+    title = "Figure 5C-D -- Pre-treatment IL-6R occupancy and CSC fraction",
+    caption = "Replicates Figures 5C and 5D of Nazari et al. (2018)."
+  ) +
+  theme_bw()
+
+day121 <- sim_pre[sim_pre$time == 121, ]
+csc_norm_day121 <- day121$csc_pct / 2.1
+```
+
+On day 121, the model predicts a tumor volume of `r round(day121$tumor_vol, 1)`
+mm^3 (`r round(sim_pre_no_il6$tumor_vol[sim_pre_no_il6$time == 125], 1)` mm^3
+at day 125 when `rho = 0`), a CSC percentage of `r round(day121$csc_pct, 2)`%
+(normalized ratio `r round(csc_norm_day121, 2)` relative to the 2.1% primary
+tumor baseline, matching the red bar of `~1.10` in Figure 5B), and an IL-6R
+fractional occupancy on CSCs of `r round(day121$phi_s, 3)` (~12%).
+
+## Figure 6 -- Sensitivity of IL-6R fractional occupancy to IL-6 secretion rate
+
+```{r figure-6}
+# Replicates Figure 6 of Nazari 2018: phi_s across rho = 0, 7e-7, 2e-6, 4e-6, 5e-6.
+rho_grid <- c(0, 7e-7, 2e-6, 4e-6, 5e-6)
+fig6_df <- dplyr::bind_rows(lapply(rho_grid, function(r) {
+  rxode2::rxSolve(
+    mod,
+    events = ev_pre,
+    params = c(rho_il6 = r),
+    method = "lsoda",
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(rho_label = sprintf("rho = %.1e", r))
+}))
+
+ggplot(fig6_df, aes(x = time, y = phi_s, color = rho_label)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Days after implantation",
+    y = "Fractional occupancy of IL-6R on CSCs (phi_s)",
+    color = "IL-6 secretion",
+    title = "Figure 6 -- IL-6R occupancy on CSCs vs. IL-6 secretion rate",
+    caption = "Replicates Figure 6 of Nazari et al. (2018)."
+  ) +
+  theme_bw()
+```
+
+## Figures 10, 11, and 12 -- Weekly tocilizumab therapy (1 mg/kg and 5 mg/kg)
+
+Treatment starts once the pre-treatment tumor reaches 125 mm^3 (day
+`r t_treat_start`, tumor volume `r round(sim_pre$tumor_vol[sim_pre$time == t_treat_start], 1)` mm^3),
+with 7 weekly doses administered into `central` (`Is`). We simulate control
+(no TCZ), 1 mg/kg (`1.689e5 fmol`), and 5 mg/kg (`8.446e5 fmol`) over 50 days
+of treatment follow-up.
+
+```{r figures-10-11-12}
+# Multi-arm event table with disjoint subject IDs and arm labels carried via `keep`.
+make_tcz_arm <- function(id, dose_fmol, arm_label, t0 = t_treat_start,
+                         n_doses = 7L, ii_days = 7, follow_days = 50) {
+  obs <- tibble::tibble(
+    id = as.integer(id),
+    time = seq(0, t0 + follow_days, by = 1),
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "csc",
+    arm = arm_label
+  )
+  if (dose_fmol > 0) {
+    doses <- tibble::tibble(
+      id = as.integer(id),
+      time = t0 + (seq_len(n_doses) - 1L) * ii_days,
+      evid = 1L,
+      amt = dose_fmol,
+      cmt = "central",
+      arm = arm_label
+    )
+    dplyr::bind_rows(doses, obs) |>
+      dplyr::arrange(id, time, dplyr::desc(evid))
+  } else {
+    obs
+  }
+}
+
+ev_tcz_arms <- dplyr::bind_rows(
+  make_tcz_arm(1L, 0, "Without TCZ"),
+  make_tcz_arm(2L, dose_1mgkg_fmol, "1 mg/kg TCZ"),
+  make_tcz_arm(3L, 5 * dose_1mgkg_fmol, "5 mg/kg TCZ")
+)
+stopifnot(!anyDuplicated(ev_tcz_arms[, c("id", "time", "evid")]))
+
+sim_tcz <- rxode2::rxSolve(
+  mod,
+  events = ev_tcz_arms,
+  keep = "arm",
+  method = "lsoda",
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::filter(time >= t_treat_start) |>
+  dplyr::mutate(
+    days_after_tx = time - t_treat_start + 1,
+    arm = factor(arm, levels = c("Without TCZ", "1 mg/kg TCZ", "5 mg/kg TCZ"))
+  )
+
+# Figure 10A: TCZ in tumor (fmol)
+sim_tcz |>
+  dplyr::filter(arm != "Without TCZ") |>
+  ggplot(aes(x = days_after_tx, y = tcz_tumor / 1e6, color = arm)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Days after treatment",
+    y = "TCZ in the tumor (10^6 fmol)",
+    color = NULL,
+    title = "Figure 10A -- Intratumoral free TCZ during 7 weekly doses",
+    caption = "Replicates Figure 10A of Nazari et al. (2018)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+# Figure 10B: Tumor volume vs time
+ggplot(sim_tcz, aes(x = days_after_tx, y = tumor_vol, color = arm)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Days after treatment",
+    y = "Tumor volume (mm^3)",
+    color = NULL,
+    title = "Figure 10B -- Tumor volume reduction under weekly TCZ",
+    caption = "Replicates Figure 10B of Nazari et al. (2018)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+# Figure 11A-B: IL-6 and TCZ fractional receptor occupancies on CSCs
+fig11_df <- dplyr::bind_rows(
+  sim_tcz |> dplyr::transmute(days_after_tx, arm, value = phi_s, panel = "Fig 11A: IL-6 occupancy (phi_s)"),
+  sim_tcz |>
+    dplyr::filter(arm != "Without TCZ") |>
+    dplyr::transmute(days_after_tx, arm, value = phi_s_tcz, panel = "Fig 11B: TCZ occupancy (phi_s_tcz)")
+)
+
+ggplot(fig11_df, aes(x = days_after_tx, y = value, color = arm)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Days after treatment",
+    y = "Fractional occupancy",
+    color = NULL,
+    title = "Figure 11 -- Competitive IL-6R occupancy on CSCs post-treatment",
+    caption = "Replicates Figures 11A and 11B of Nazari et al. (2018)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+# Figure 12A-C: CSC death rate, self-renewal probability, and CSC percentage
+fig12_df <- dplyr::bind_rows(
+  sim_tcz |> dplyr::transmute(days_after_tx, arm, value = kdeath_s, panel = "Fig 12A: CSC death rate (1/day)"),
+  sim_tcz |> dplyr::transmute(days_after_tx, arm, value = p_s, panel = "Fig 12B: CSC self-renewal prob (p_s)"),
+  sim_tcz |> dplyr::transmute(days_after_tx, arm, value = csc_pct, panel = "Fig 12C: CSC percentage (%)")
+)
+
+ggplot(fig12_df, aes(x = days_after_tx, y = value, color = arm)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free_y", ncol = 3) +
+  labs(
+    x = "Days after treatment",
+    y = NULL,
+    color = NULL,
+    title = "Figure 12 -- TCZ impact on CSC death rate, self-renewal, and percentage",
+    caption = "Replicates Figures 12A-C of Nazari et al. (2018)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 14 -- Dosing frequency comparison (q7d, q14d, q21d, q28d)
+
+```{r figure-14}
+# Replicates Figure 14 of Nazari 2018: 7 doses of 1 mg/kg TCZ every 7, 14, 21, or 28 days.
+ev_freq <- dplyr::bind_rows(
+  make_tcz_arm(11L, dose_1mgkg_fmol, "1 mg/kg every 7 days",  ii_days = 7,  follow_days = 200),
+  make_tcz_arm(12L, dose_1mgkg_fmol, "1 mg/kg every 14 days", ii_days = 14, follow_days = 200),
+  make_tcz_arm(13L, dose_1mgkg_fmol, "1 mg/kg every 21 days", ii_days = 21, follow_days = 200),
+  make_tcz_arm(14L, dose_1mgkg_fmol, "1 mg/kg every 28 days", ii_days = 28, follow_days = 200)
+)
+stopifnot(!anyDuplicated(ev_freq[, c("id", "time", "evid")]))
+
+sim_freq <- rxode2::rxSolve(
+  mod,
+  events = ev_freq,
+  keep = "arm",
+  method = "lsoda",
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::filter(time >= t_treat_start) |>
+  dplyr::mutate(
+    days_after_tx = time - t_treat_start + 1,
+    arm = factor(
+      arm,
+      levels = c(
+        "1 mg/kg every 7 days",
+        "1 mg/kg every 14 days",
+        "1 mg/kg every 21 days",
+        "1 mg/kg every 28 days"
+      )
+    )
+  )
+
+ggplot(sim_freq, aes(x = days_after_tx, y = tumor_vol, color = arm)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Days after treatment",
+    y = "Tumor volume (mm^3)",
+    color = NULL,
+    title = "Figure 14 -- Tumor volume across TCZ dosing frequencies",
+    caption = "Replicates Figure 14 of Nazari et al. (2018)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# PKNCA validation of systemic TCZ pharmacokinetics
+
+The two-compartment systemic PK module (Equation 23, Table 5) is linear and
+decoupled from tumor binding (the tumor volume is assumed negligible relative
+to mouse body volume). We validate the systemic PK profile with PKNCA after a
+single IV bolus of 1 mg/kg (`1.689e5 fmol`) and 5 mg/kg (`8.446e5 fmol`) over
+1,500 days (spanning >2 terminal half-lives), confirming exact 5-fold dose
+proportionality and matching the analytical two-compartment AUC0-inf
+(`Dose / kel`) and terminal half-life (`log(2) / beta`).
+
+```{r pknca}
+# Dense early sampling for the rapid alpha phase (< 1 day) plus extended tail for beta phase.
+pk_times <- sort(unique(c(
+  0,
+  seq(0.01, 0.5, by = 0.01),
+  seq(0.6, 5, by = 0.2),
+  seq(6, 50, by = 2),
+  seq(60, 1500, by = 20)
+)))
+
+make_pk_arm <- function(id, dose_fmol, treatment_label) {
+  doses <- tibble::tibble(
+    id = as.integer(id),
+    time = 0,
+    evid = 1L,
+    amt = dose_fmol,
+    cmt = "central",
+    treatment = treatment_label
+  )
+  obs <- tibble::tibble(
+    id = as.integer(id),
+    time = pk_times,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "central",
+    treatment = treatment_label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_pk <- dplyr::bind_rows(
+  make_pk_arm(1L, dose_1mgkg_fmol, "1 mg/kg IV"),
+  make_pk_arm(2L, 5 * dose_1mgkg_fmol, "5 mg/kg IV")
+)
+stopifnot(!anyDuplicated(ev_pk[, c("id", "time", "evid")]))
+
+# Normal-mouse PK (s_init = 0, matching Figure 4 / Igawa 2010 [53])
+sim_pk <- rxode2::rxSolve(
+  mod,
+  events = ev_pk,
+  params = c(s_init = 0),
+  keep = "treatment",
+  method = "lsoda",
+  rtol = 1e-10,
+  atol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_pk$tcz_plasma >= -1e-6 * max(sim_pk$tcz_plasma, na.rm = TRUE)))
+
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(tcz_plasma)) |>
+  dplyr::transmute(
+    id = id,
+    time = time,
+    Cc = pmax(tcz_plasma, 0),
+    treatment = as.character(treatment)
+  ) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- ev_pk |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+# Analytical two-compartment benchmarks from Table 5 (k12 = 14.30, k21 = 5.55, kel = 0.004 /day)
+k12_v <- 14.30
+k21_v <- 5.55
+kel_v <- 0.004
+k_sum <- k12_v + k21_v + kel_v
+beta_exact <- 0.5 * (k_sum - sqrt(k_sum^2 - 4 * kel_v * k21_v))
+thalf_beta_exact <- log(2) / beta_exact
+
+published_pk_analytical <- tibble::tribble(
+  ~treatment,   ~cmax,                ~aucinf.obs,                 ~half.life,
+  "1 mg/kg IV", dose_1mgkg_fmol,      dose_1mgkg_fmol / kel_v,     thalf_beta_exact,
+  "5 mg/kg IV", 5 * dose_1mgkg_fmol,  5 * dose_1mgkg_fmol / kel_v, thalf_beta_exact
+)
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_pk_analytical,
+  by        = "treatment",
+  units     = c(cmax = "fmol", aucinf.obs = "fmol*day", half.life = "day"),
+  tolerance_pct = 2
+)
+
+knitr::kable(
+  cmp_pk,
+  caption = "Simulated vs. analytical two-compartment systemic TCZ NCA (Table 5 parameters).",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Assert tight agreement (< 1%) between PKNCA and analytical two-compartment solution
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+ref_1 <- nca_wide[nca_wide$treatment == "1 mg/kg IV", ]
+ref_5 <- nca_wide[nca_wide$treatment == "5 mg/kg IV", ]
+stopifnot(
+  abs(ref_1$aucinf.obs / (dose_1mgkg_fmol / kel_v) - 1) < 0.01,
+  abs(ref_1$half.life / thalf_beta_exact - 1) < 0.01,
+  abs((ref_5$aucinf.obs / ref_1$aucinf.obs) - 5) < 1e-4
+)
+```
+
+# Quantitative verification against published paper claims
+
+We verify the model's deterministic predictions directly against the
+quantitative benchmarks reported in the Results section and Figures 5, 10, 11,
+12, and 14 of Nazari et al. (2018).
+
+```{r verification-table}
+tx50 <- sim_tcz[sim_tcz$days_after_tx == 50, ]
+ctrl50 <- tx50[tx50$arm == "Without TCZ", ]
+arm1_50 <- tx50[tx50$arm == "1 mg/kg TCZ", ]
+arm5_50 <- tx50[tx50$arm == "5 mg/kg TCZ", ]
+
+red_tv_1 <- 100 * (1 - arm1_50$tumor_vol / ctrl50$tumor_vol)
+red_tv_5 <- 100 * (1 - arm5_50$tumor_vol / ctrl50$tumor_vol)
+red_csc_1 <- 100 * (1 - arm1_50$csc / ctrl50$csc)
+red_phis_1 <- 100 * (1 - arm1_50$phi_s / ctrl50$phi_s)
+inc_death_1 <- 100 * (arm1_50$kdeath_s / ctrl50$kdeath_s - 1)
+inc_death_5 <- 100 * (arm5_50$kdeath_s / ctrl50$kdeath_s - 1)
+
+# Early (day 2 of treatment) vs late (day 50) decrease in CSC self-renewal probability
+tx2 <- sim_tcz[sim_tcz$days_after_tx == 2, ]
+red_ps_early_5 <- 100 * (1 - tx2$p_s[tx2$arm == "5 mg/kg TCZ"] / tx2$p_s[tx2$arm == "Without TCZ"])
+red_ps_late_1 <- 100 * (1 - arm1_50$p_s / ctrl50$p_s)
+
+# Deterministic assertions matching paper claims
+stopifnot(
+  abs(red_tv_1 - 25) < 1.5,
+  abs(red_tv_5 - 28) < 1.5,
+  red_csc_1 > 12 && red_csc_1 < 18,
+  red_ps_early_5 > 10 && red_ps_early_5 < 15,
+  red_phis_1 >= 80,
+  inc_death_1 >= 22 && inc_death_1 <= 29,
+  inc_death_5 >= 24 && inc_death_5 <= 30,
+  abs(arm1_50$tcz_tumor / 1e6 - 0.83) < 0.03,
+  abs(arm5_50$tcz_tumor / 1e6 - 4.14) < 0.05,
+  abs(csc_norm_day121 - 1.10) < 0.05
+)
+
+tibble::tibble(
+  endpoint = c(
+    "Day-121 pre-treatment normalized CSC% (Fig 5B)",
+    "Day-125 pre-treatment IL-6R occupancy phi_s (Fig 5C)",
+    "Day-50 intratumoral TCZ, 1 mg/kg q7d (Fig 10A)",
+    "Day-50 intratumoral TCZ, 5 mg/kg q7d (Fig 10A)",
+    "Day-50 tumor volume reduction, 1 mg/kg q7d (Fig 10B)",
+    "Day-50 tumor volume reduction, 5 mg/kg q7d (Fig 10B)",
+    "Day-50 phi_s reduction, 1 mg/kg q7d (Fig 11A)",
+    "Day-50 CSC death rate increase, 1 mg/kg / 5 mg/kg (Fig 12A)",
+    "Early (day 2) / late (day 50) p_s decrease (Fig 12B)",
+    "Day-50 CSC count reduction, 1 mg/kg q7d (Results)"
+  ),
+  published = c(
+    "~1.10 (normalized to 2.1%)",
+    "~12% (0.122)",
+    "~0.83 x 10^6 fmol",
+    "~4.14 x 10^6 fmol",
+    "25%",
+    "28%",
+    "80-90% (to ~0.010)",
+    "24-27%",
+    "12-13% early / 2-4% late",
+    "~20% (prose; ~15% from Figs 10B & 12C)"
+  ),
+  simulated = c(
+    sprintf("%.2f (%.2f%% raw)", csc_norm_day121, day121$csc_pct),
+    sprintf("%.1f%% (%.4f)", 100 * d125$phi_s, d125$phi_s),
+    sprintf("%.2f x 10^6 fmol", arm1_50$tcz_tumor / 1e6),
+    sprintf("%.2f x 10^6 fmol", arm5_50$tcz_tumor / 1e6),
+    sprintf("%.1f%%", red_tv_1),
+    sprintf("%.1f%%", red_tv_5),
+    sprintf("%.1f%% (to %.4f)", red_phis_1, arm1_50$phi_s),
+    sprintf("%.1f%% / %.1f%%", inc_death_1, inc_death_5),
+    sprintf("%.1f%% / %.1f%%", red_ps_early_5, red_ps_late_1),
+    sprintf("%.1f%%", red_csc_1)
+  )
+) |>
+  dplyr::rename(
+    "Published benchmark" = endpoint,
+    "Paper value"         = published,
+    "Model simulation"    = simulated
+  ) |>
+  knitr::kable(caption = "Quantitative comparison between Nazari et al. (2018) and the packaged model.")
+```
+
+# Assumptions and deviations
+
+- **Dose conversion from mg/kg to fmol**: Nazari et al. (2018) specify TCZ
+  doses as 1 mg/kg and 5 mg/kg while formulating all PK and tumor molecular
+  states in `fmol` (Tables 4 and S1), without tabulating the mouse body weight
+  or antibody molecular weight used for conversion. Using a standard 25 g mouse
+  weight and 148 kDa molecular weight for tocilizumab gives `25 ug / 148 kDa =
+  1.689e5 fmol` for 1 mg/kg (`8.446e5 fmol` for 5 mg/kg), which reproduces the
+  published intratumoral TCZ trajectories in Figure 10A (`0.83 x 10^6` and
+  `4.14 x 10^6 fmol` after 7 weekly doses) to within 0.5%.
+- **Discrepancy between Figure 4 and Table 5 for `kel`**: Table 5 reports
+  `kel = 0.004 day^-1`, and the Results section ("The frequency of dosing does
+  not significantly impact tumor response to TCZ") explicitly cites a very slow
+  elimination corresponding to a half-life on the order of months. All
+  therapeutic simulations in Figures 10--14 (including the nearly flat weekly
+  intratumoral plateaus of Figure 10A and the dosing-interval insensitivity of
+  Figure 14) use `kel = 0.004 day^-1`. In contrast, the single-dose plasma curve
+  plotted in Figure 4 against Igawa et al. (2010) decays from `~1.2 x 10^5` to
+  `~4.8 x 10^4 fmol` between days 1 and 35 (an apparent terminal slope of
+  `~0.027 day^-1`, corresponding to `kel ~= 0.096 day^-1`, or `0.004 h^-1`
+  converted to days). The packaged model implements the tabulated Table 5 value
+  `kel = 0.004 day^-1` verbatim so that all treatment predictions in Figures
+  10--14 are reproduced faithfully.
+- **Exact algebraic receptor conservation**: Equations (20)--(22) and S1
+  Appendix prove that the 16-ODE system conserves total receptors per cell
+  (`RS = RTS * S - CS - CSI`, `RE = RTE * E - CE - CEI`, `RD = RTD * D - CD -
+  CDI`). Implementing `rs_free`, `re_free`, and `rd_free` algebraically and
+  canceling `RS + CS + CSI = RTS * S` in the complex cell-death loss terms is
+  mathematically identical to integrating the three free-receptor ODEs while
+  preventing numerical conservation drift and eliminating `0/0` singularities at
+  `t = 0` when `E(0) = D(0) = 0`.
+- **Baseline IL-6R fractional occupancy (`phi_s`)**: Integrating the exact
+  published parameters from Tables 2 and 3 yields a day-125 pre-treatment
+  `phi_s` of `0.116` (11.6%), compared with `~0.122` (12.2%) shown in Figure 5C
+  (a ~5% relative difference that also appears uniformly across Figure 6). All
+  parameters are kept strictly at their printed Table 2 and Table 3 values
+  without tuning.
+- **Deterministic model**: The source paper performs deterministic simulations
+  and global sensitivity analysis (LHS-PRCC) with no fitted between-subject
+  variability or residual error model; `propSd_tumor_vol` is fixed to `0`.
+- **Errata check**: No erratum or correction notice accompanied the PMC5792033
+  open-access archive at the time of extraction (2026-12-25).

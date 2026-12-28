@@ -1,0 +1,33 @@
+names: DIS_RA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = adult rheumatoid arthritis patient, 0 = non-RA subject (e.g., healthy
+  volunteer, Crohn's disease, systemic lupus erythematosus, or other indication).
+  Time-fixed per subject.
+reference_category: 0 (non-RA subject; the complement group is paper-defined -- the
+  union of other cohorts pooled in the source analysis).
+example_models:
+- Li_2018_PF04236921.R
+- Wojciechowski_2023_ritlecitinib_base.R
+- Wojciechowski_2023_ritlecitinib_updated.R
+- Klunder_2019_upadacitinib.R
+- PonceBobadilla_2023_upadacitinib.R
+- Purohit_2023_ritlecitinib.R
+- Mohamed_2020_upadacitinib.R
+- Namour_2015_filgotinib.R
+- Passot_2016_infliximab.R
+- Meng_2022_tirabrutinib.R
+notes: 'Use when a population PK model pools adult RA patients with a non-RA reference
+  population and RA disease status is retained as a covariate distinct from CD / SLE
+  / other indications. Distinct from `DIS_PJIA` (polyarticular juvenile idiopathic
+  arthritis, a pediatric-cohort sibling indicator). Scope: specific because the disease-pooling
+  reference category is paper-defined. Note that the other two upadacitinib models
+  in the library carry an RA-vs-healthy contrast under the COMPLEMENTARY `DIS_HEALTHY`
+  column rather than this one, and should not be added to the Example models list
+  above: the Klunder 2017 predecessor gates paired healthy/RA structural means and
+  random effects rather than applying a single multiplier, and the Bhatnagar 2024
+  successor studies axial spondyloarthritis, so its patient level is not an RA cohort
+  at all.'
+gloss: canonical for rheumatoid arthritis disease-state indicator
+section: Disease state (cross-population indicators)

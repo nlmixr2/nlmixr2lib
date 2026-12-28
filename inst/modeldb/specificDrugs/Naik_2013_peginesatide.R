@@ -9,6 +9,8 @@ Naik_2013_peginesatide <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lcf")
+
   compartmentData <- list(
     depot = list(analyte = "peginesatide", units = "ug", specimen = "administration site", verified = FALSE),
     central = list(analyte = "peginesatide", units = "ug", specimen = "plasma", verified = FALSE),

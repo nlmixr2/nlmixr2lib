@@ -1,0 +1,23 @@
+names:
+- ribo
+role: Free (unbound, available-for-translation) ribosome concentration per cell in
+  single-cell mRNA-transfection / reporter-translation assays with ribosomal rate-limited
+  translation. Used by Frohlich 2018 model (ii) and (iv) (ribosomal-binding extensions
+  of the standard two-stage gene-expression model). The bound mRNA-ribosome complex
+  is the conservation residual `fracr0_m0 - ribo` (total ribosomes = free + bound
+  = R0/m0 normalised), so no separate `complex` state is required.
+source_aliases:
+- alias: RIBO
+  note: '`RIBO` -- uppercase in `transfection_ribo_syms.m` (Frohlich 2018 Zenodo deposit).'
+  from: bullet
+- alias: R
+  note: '`R` -- the paper''s symbol for ribosome abundance.'
+  from: bullet
+example_models: Frohlich_2018_mRNA_translation.R
+notes: Dimensionless normalised ribosome count (m0 units). Initial condition is the
+  per-cell free-ribosome / m0 ratio `fracr0_m0` (paper parameter `R0/m0`). Used jointly
+  with the `mrna` and `gfp` states; the three-state system `(mrna, gfp, ribo)` describes
+  one cohort. Distinct from `bact_<phenotype>` bacterial subpopulation states (different
+  mechanism) and from `enzyme` / `enz_pool` (autoinduction reservoirs).
+gloss: canonical free ribosome state (single-cell mRNA-translation models)
+section: In-vitro single-cell mRNA-translation states (Frohlich 2018 QSP)
