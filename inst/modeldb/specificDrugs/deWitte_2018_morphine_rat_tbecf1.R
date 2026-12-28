@@ -64,6 +64,11 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lkefflux_bbb",
+    "lnstar_max"
+  )
+
   compartmentData <- list(
     central = list(analyte = "morphine", units = "nmol", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "morphine", units = "nmol", specimen = "plasma", verified = TRUE),
@@ -127,7 +132,7 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     # ------------------------------------------------------------------
     lkdiff_bbb <- log(0.0025); label("Passive diffusion rate constant between plasma and brain ECF, kdiff (1/min)") # Table S2: kdiff = 0.0025 /min (CV 17%)
     lkefflux_bbb <- log(0.020); label("First-order efflux rate constant from brain ECF, keff (1/min)") # Table S2: keff = 0.020 /min (CV 11%)
-    lNstarMax <- log(2.6); label("Maximal saturable active influx rate into brain ECF, Nmax (nM/min)") # Table S2: Nmax = 2.6 nM/min (CV 21%)
+    lnstar_max <- log(2.6); label("Maximal saturable active influx rate into brain ECF, Nmax (nM/min)") # Table S2: Nmax = 2.6 nM/min (CV 21%)
     # NOT REPORTED in de Witte 2018 (no table, text, figure or supplement
     # value). Fixed to Groenendaal 2007 Table 3, C50 = 9.92 ng/mL (same rat
     # dataset, same ECF structure, which S1 calls 'the original one
@@ -148,7 +153,7 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     lrtot <- fixed(log(1)); label("Total target concentration, Rtot (nM)") # TBPL text and Tables 5-6: Rtot = 1 FIX nM (assumed for TBECF1, see vignette)
     le0 <- log(48.9); label("Baseline EEG delta amplitude at t = 0, E0 (uV)") # Table 7: E0 = 48.9 uV (CV 6%)
     lemax <- log(32.7); label("EEG amplitude increase at full target occupancy, Emax (uV)") # Table 7: Emax = 32.7 uV (CV 17%)
-    drift <- -0.0400; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 7: slope = -0.0400 uV/min (CV 17%)
+    slope_time <- -0.0400; label("Linear change of the EEG amplitude per minute of experiment time, slope (uV/min)") # Table 7: slope = -0.0400 uV/min (CV 17%)
 
     # ------------------------------------------------------------------
     # Inter-animal variability, log-normal (paper eqs 1-2); the table rows
@@ -159,7 +164,7 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     etalq ~ 0.62 # Table S1: omega^2 Q1 = 0.62 (CV 33%)
     etalvp ~ 0.66 # Table S1: omega^2 V2 = 0.66 (CV 28%)
     etalkdiff_bbb ~ 0.36 # Table S2: omega^2 kdiff = 0.36 (CV 39%)
-    etalNstarMax ~ 0.42 # Table S2: omega^2 Nmax = 0.42 (CV 55%); omega^2 keff = 0 FIX, so keff has no eta
+    etalnstar_max ~ 0.42 # Table S2: omega^2 Nmax = 0.42 (CV 55%); omega^2 keff = 0 FIX, so keff has no eta
     etale0 ~ 0.0668 # Table 7: omega^2 E0 = 0.0668 (CV 26%)
 
     # ------------------------------------------------------------------
@@ -202,7 +207,7 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     # so nothing feeds back into d/dt(central).
     kdiff_bbb <- exp(lkdiff_bbb + etalkdiff_bbb)
     kefflux_bbb <- exp(lkefflux_bbb)
-    NstarMax <- exp(lNstarMax + etalNstarMax)
+    NstarMax <- exp(lnstar_max + etalnstar_max)
     c50 <- exp(lc50)
 
     d/dt(brain_ecf) <- kdiff_bbb * (Cc - brain_ecf) +
@@ -226,7 +231,7 @@ deWitte_2018_morphine_rat_tbecf1 <- function() {
     # ---- EEG amplitude, linear in occupancy (Supplement S1 eq 17) ----
     e0 <- exp(le0 + etale0)
     emax <- exp(lemax)
-    eeg <- e0 + drift * t + emax * complex / rtot
+    eeg <- e0 + slope_time * t + emax * complex / rtot
 
     Cc ~ prop(propSd)
     Cbrain_ecf ~ prop(propSd_Cbrain_ecf)

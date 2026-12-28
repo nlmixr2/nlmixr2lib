@@ -1,0 +1,14 @@
+names:
+- ed50
+type: paper-named-param
+role: Bare counterpart of `led50`; the half-maximal-response administered dose on
+  the linear scale, for use inside `model()`.
+source_aliases:
+- alias: D50
+  note: '`D50` -- Kastrissios 2006 notation.'
+  from: bullet
+example_models:
+- Kastrissios_2006_apricoxib.R
+- Goryanin_2026_semaglutide_aging_qsp.R
+gloss: canonical bare half-maximal DOSE
+section: Paper-named mechanistic parameters

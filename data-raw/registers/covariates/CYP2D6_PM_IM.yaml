@@ -1,0 +1,46 @@
+names:
+- CYP2D6_PM_IM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is a CYP2D6 poor metabolizer OR intermediate metabolizer,
+  pooled because the source paper tested the pooling and could not reject it; 0 =
+  subject is an extensive metabolizer OR an ultrarapid metabolizer, likewise pooled.
+  Time-fixed per subject (germline genotype-derived phenotype). This is the four-into-two
+  collapse of the PM / IM / EM / UM phenotype onto a single binary axis carrying a
+  single covariate coefficient.
+reference_category: 0 (extensive OR ultrarapid metabolizer -- the pooled high-activity
+  stratum).
+source_aliases:
+- alias: CYPD
+  note: '`CYPD` -- Kastrissios 2006 equation 7 ("CYPD is an indicator variable taking
+    the value 0 for subjects with the extensive/ultrafast CYP 2D6 phenotype and the
+    value 1 for subjects with the poor/intermediate phenotype"); the paper''s Table
+    II phenotype codes are 1 = extensive, 2 = intermediate, 3 = poor, 4 = ultrafast,
+    so `CYP2D6_PM_IM = 1` for codes 2 and 3 and `0` for codes 1 and 4.'
+  from: bullet
+example_models: Kastrissios_2006_apricoxib.R
+notes: 'Exact name-for-name mirror of the already-ratified `CYP2C9_PM_IM` into the
+  `CYP2D6_<phenotype>` binary-indicator family (`CYP2D6_PM`, `CYP2D6_EM`, `CYP2D6_IM`),
+  registered because that family previously covered only the two pairings the `CYP2D6_IM`
+  Notes enumerate -- `CYP2D6_PM` + `CYP2D6_EM` with IM as the implicit reference (Sherwin
+  2012), and `CYP2D6_PM` + `CYP2D6_IM` with EM + UM as the pooled reference (Nguyen
+  2025). Kastrissios 2006 needs a third arrangement, PM and IM pooled INTO the 1-level,
+  which neither pairing expresses with a single coefficient. Prefer this canonical
+  over reusing `CYP2D6_PM` + `CYP2D6_IM` with a shared coefficient whenever the source
+  paper estimated ONE theta for the pooled group: the pair would force a data assembler
+  to split a group the paper deliberately never resolved, would admit the nonsensical
+  state of both indicators = 1 (doubling the effect), and would misrepresent one estimated
+  theta as two columns. Conversely, a source that estimates separate PM and IM effects
+  must use the pair, not this canonical. The pooling in the founding paper is an explicitly
+  tested modelling decision rather than a reporting accident: Kastrissios 2006 Table
+  III run 12 "combine poor and intermediate CYP 2D6 status... Objective function not
+  significantly different... indicating that poor and intermediate CYP 2D6 status
+  can be combined" and run 17 "combine extensive and ultrafast CYP 2D6 status... not
+  significantly different", motivated by the Discussion''s note that intermediate
+  and ultrafast metabolizers were fewer than 4% of treated subjects so their separate
+  estimates "may have been unreliable". Distinct from the continuous `CYP2D6` activity-score
+  canonical, which is the right choice when a source reports a probe-derived activity
+  number.'
+gloss: canonical for pooled CYP2D6 poor-or-intermediate-metabolizer phenotype indicator
+section: Concomitant / prior medication

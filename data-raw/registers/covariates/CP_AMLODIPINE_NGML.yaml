@@ -1,0 +1,39 @@
+names:
+- CP_AMLODIPINE_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of amlodipine (a dihydropyridine calcium-channel
+  blocker) supplied directly as a time-varying covariate column rather than computed
+  from a coupled PK model. Used in cardiovascular-systems (CVS) hemodynamic models
+  that take antihypertensive exposure as an external input to an Emax inhibition of
+  the total-peripheral-resistance production rate.
+source_aliases:
+- alias: C
+  note: '`C` (Snelder 2013 Equation 6 and Snelder 2014 Equations 6 and 7; values in
+    ng/mL).'
+  from: bullet
+example_models:
+- Snelder_2013_cardiovascular_rat.R
+- Snelder_2014_cardiovascular_rat.R
+notes: 'Reference: enters as the Hill term of an Emax inhibition expression `EFF =
+  -emax * CP_AMLODIPINE_NGML / (ec50 + CP_AMLODIPINE_NGML)` inside the TPR production
+  term (Snelder 2013 Equations 4 and 6; Snelder 2014 Equations 6 and 7). Set to 0
+  outside the exposure window. Reference values observed: the fitted potency in conscious
+  spontaneously hypertensive rats is IC50 = 185 ng/mL in the Snelder 2013 basic CVS
+  model and EC50 = 82.8 ng/mL in the Snelder 2014 extended CVS model, over doses of
+  0.3-10 mg/kg p.o. Specific scope; amlodipine-specific. Follows the established `CP_<drug>_<units>`
+  precedent. Both Snelder papers built the amlodipine profile from a one-compartment
+  model whose absorption rate constant was back-derived in Berkeley Madonna from the
+  half-life, Vd, F and Tmax reported by Stopher et al. 1988 (Sprague-Dawley rats);
+  neither publishes PK parameter values and no amlodipine PK model exists in the nlmixr2lib
+  registry, so downstream users must supply this column externally. Amlodipine is
+  load-bearing in both papers: in Snelder 2013 it is the one compound whose omission
+  materially changes a system parameter (FB1 moves from 0.00379 to 0.00454 1/mmHg;
+  Figure 5), and in Snelder 2014 it is the paradigm compound for the HR-and-MAP-only
+  site-of-action analysis, where re-fitting to HR and MAP alone with the system parameters
+  fixed recovered EC50 = 84.9 ng/mL (95% CI 75.4-94.4), indistinguishable from the
+  full-data value.'
+gloss: canonical for instantaneous amlodipine plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

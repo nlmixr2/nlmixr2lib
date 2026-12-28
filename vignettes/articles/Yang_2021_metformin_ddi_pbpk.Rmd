@@ -207,7 +207,7 @@ auc250 <- function(over = NULL) {
   trap_auc(s$time, s$Cc)
 }
 ctrl <- auc250()
-ko <- c(OCT3 = "vmax_oct3", PMAT = "vmax_pmat", OCT1 = "clint_up_oct1", OCT2 = "clint_up_oct2", MATE = "clint_eff_mate")
+ko <- c(OCT3 = "vmax_oct3", PMAT = "vmax_pmat", OCT1 = "clint_hepatic_oct1_uptake", OCT2 = "clint_renal_oct2_uptake", MATE = "clint_renal_mate_efflux")
 paper_pct <- c(OCT3 = -35.94, PMAT = -12.06, OCT1 = 15.67, OCT2 = 160.30, MATE = 159.80)
 contrib <- data.frame(
   Transporter = names(ko),

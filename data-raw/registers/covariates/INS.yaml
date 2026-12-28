@@ -1,0 +1,36 @@
+names: INS
+type: continuous
+scope: specific
+units: pmol/L
+description: Plasma insulin concentration as a time-varying *regressor* input that
+  drives a mechanistic glucose-kinetics model. Not a covariate that modifies a parameter;
+  the model integrates `INS` directly through a smoothing filter into a site-of-action
+  insulin variable.
+source_aliases:
+- alias: iins
+  note: '`iins` (insulin at the current row time) -- used in the DDMORE bundle''s
+    `Simulated_glucoseKinetics.csv` for `DDMODEL00000227`. Rename `iins` -> `INS`
+    before passing to `rxSolve`.'
+  from: bullet
+- alias: INSU
+  note: '`INSU` -- used in the DDMORE bundle''s `Simulated_ddmoremockdata2.txt` for
+    `DDMODEL00000228`. Rename `INSU` -> `INS` before passing to `rxSolve`.'
+  from: bullet
+example_models:
+- Bizzotto_2016_glucose.R
+- NA_NA_paracetamol.R
+- Denti_2010_glucoseMinimal.R
+- Liu_2026_empagliflozin_glucose.R
+- Liu_2026_dorzagliatinEmpagliflozin_glucose.R
+- Liu_2026_dorzagliatin_glucose.R
+- Hu_2021_glucoseMinimal.R
+notes: 'Reference: used as a time-varying regressor. The model declares `linear(INS)`
+  so rxode2 linearly interpolates `INS` between dataset rows. Specific scope because
+  `INS` is meaningful only for glucose-kinetics or insulin-PD models that take plasma
+  insulin as an exogenous regressor. For drugs that *modify* circulating insulin as
+  a downstream effect, use a different mechanism-specific name. The DDMORE bundle''s
+  hand-rolled piecewise-linear interpolation (`I = (t-T1)/(TOBS-T1)*(INS-INS1)+INS1`
+  with bracketing columns `iins / insn / td / tn`) is replaced in nlmixr2 by `linear(INS)`
+  declared in `model`; the bracketing columns are not required.'
+gloss: canonical for plasma insulin time-course regressor
+section: Drug exposure metrics

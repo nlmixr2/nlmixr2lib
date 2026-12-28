@@ -1,0 +1,37 @@
+names:
+- QBL
+- QEFF
+type: continuous
+scope: specific
+units: L/h
+description: Renal-replacement-therapy clearance terms used in hemodialysis (HD) /
+  continuous renal replacement therapy (CRRT) popPK models for renally cleared drugs.
+source_aliases:
+- alias: QBL
+  note: '`QBL` = baseline (off-HD / off-CRRT) renal Q (L/h); the typical patient''s
+    residual renal clearance.'
+  from: bullet
+- alias: QEFF
+  note: '`QEFF` = effective on-HD/CRRT renal Q (L/h); the apparent dialysis-augmented
+    clearance during a session (including the effective renal Q plus the dialyser/filter
+    clearance, depending on the paper''s parameterisation).'
+  from: bullet
+example_models:
+- LeuppiTaegtmeyer_2019_colistin.R
+- Zhang_2025_fluconazole.R
+- Peng_2025_meropenem.R
+- He_2022_gentamicin.R
+- Por_2021_imipenem.R
+- Soraluce_2020_linezolid.R
+- Selig_2022_piperacillin_mbma.R
+- Selig_2022_tazobactam_mbma.R
+- Qiao_2026_imipenem.R
+notes: 'Reference: none (continuous). Specific scope because the on-/off- HD/CRRT
+  splitting is paper-specific. Future renal-replacement popPK extractions should reuse
+  the QBL/QEFF pair. Note that the pair need not be used together: `QEFF` alone is
+  correct when the paper supplies the extracorporeal clearance per record and estimates
+  residual body clearance as a structural parameter (Zhang 2025), whereas the `QBL`/`QEFF`
+  pair is used when both the off- and on-therapy renal Q are covariate-supplied (Leuppi-Taegtmeyer
+  2019).'
+gloss: canonical for baseline / effective renal Q in HD/CRRT renal-replacement models
+section: Formulation / assay / study

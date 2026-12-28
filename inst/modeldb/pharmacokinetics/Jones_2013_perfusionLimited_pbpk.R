@@ -119,7 +119,7 @@ Jones_2013_perfusionLimited_pbpk <- function() {
     # of 1 kg/L is implied throughout: volumes in L are computed directly
     # as bw * fractional volume.
     bw <- fixed(70);     label("Body weight (kg)")                    # suppl {SPECIES SPECIFIC PARAMETERS} `BW = 70 ; BW (kg)`
-    co <- fixed(108.33); label("Cardiac output (mL/s)")               # suppl {Total tissue blood flows - L/hr} `CO = 108.33 ; cardiac output (ml/s)`
+    qc_ml_per_s <- fixed(108.33); label("Cardiac output (mL/s)")               # suppl {Total tissue blood flows - L/hr} `CO = 108.33 ; cardiac output (ml/s)`
 
     # Fractional tissue volumes (fraction of body weight). The fifteen
     # compartment fractions sum to exactly 1.000000; fvol_plasma and
@@ -180,8 +180,8 @@ Jones_2013_perfusionLimited_pbpk <- function() {
     kp_testes  <- fixed(1); label("Tissue-to-plasma partition coefficient, testes (unitless)")         # suppl `Kpte = 1 ; testes`
     kp_other   <- fixed(1); label("Tissue-to-plasma partition coefficient, rest of body (unitless)")   # suppl `Kpre = 1 ; rest of body`
 
-    fup   <- fixed(1); label("Fraction unbound in plasma (fraction)")                                  # suppl {In vitro binding data} `fup = 1 ; fraction unbound in plasma`
-    bp    <- fixed(1); label("Blood-to-plasma concentration ratio (unitless)")                          # suppl {In vitro binding data} `BP = 1 ; blood to plasma ratio`
+    fu   <- fixed(1); label("Fraction unbound in plasma (fraction)")                                  # suppl {In vitro binding data} `fup = 1 ; fraction unbound in plasma`
+    bpr    <- fixed(1); label("Blood-to-plasma concentration ratio (unitless)")                          # suppl {In vitro binding data} `BP = 1 ; blood to plasma ratio`
     fumic <- fixed(1); label("Fraction unbound in liver microsomes (fraction)")                         # suppl {In vitro binding data} `fumic = 1 ; fraction unbound in microsomes`
 
     mppgl    <- fixed(45); label("Microsomal protein per gram of liver (mg/g)")              # suppl {Clearance calculations} `MPPGL = 45 ; mg microsomal protein per g liver`
@@ -195,7 +195,7 @@ Jones_2013_perfusionLimited_pbpk <- function() {
   model({
     # ================= Derived system physiology =================
     # Cardiac output, mL/s -> L/h.
-    qc <- co / 1000 * 60 * 60  # suppl `QC = CO/1000*60*60 ; cardiac output (L/hr)`
+    qc <- qc_ml_per_s / 1000 * 60 * 60  # suppl `QC = CO/1000*60*60 ; cardiac output (L/hr)`
 
     # Tissue volumes (L). suppl {Total tissue volumes - L}: Vx = BW*FVx.
     v_adipose      <- bw * fvol_adipose
@@ -260,7 +260,7 @@ Jones_2013_perfusionLimited_pbpk <- function() {
     c_other    <- other / v_other
 
     # Venous plasma concentration - the model's observable.
-    c_venous_plasma <- c_venous / bp  # suppl `Cplasmavenous = Cvenous/BP ; venous plasma`
+    c_venous_plasma <- c_venous / bpr  # suppl `Cplasmavenous = Cvenous/BP ; venous plasma`
 
     # Free concentrations driving the two elimination arms. Transcribed
     # exactly as the deposited code writes them (total tissue
@@ -268,8 +268,8 @@ Jones_2013_perfusionLimited_pbpk <- function() {
     # drives elimination with the free concentration in the emergent
     # venous blood, C_T/(Kp/BP)*fup, which coincides with this only
     # because the template sets Kp = BP = 1.
-    cu_liver  <- c_liver * fup    # suppl {Calculation of free concentrations - mg/L} `Cliverfree = Cliver*fup`
-    cu_kidney <- c_kidney * fup   # suppl `Ckidneyfree = Ckidney*fup`
+    cu_liver  <- c_liver * fu    # suppl {Calculation of free concentrations - mg/L} `Cliverfree = Cliver*fup`
+    cu_kidney <- c_kidney * fu   # suppl `Ckidneyfree = Ckidney*fup`
 
     # ================= Clearance and absorption =================
     # Microsomal scaling, main-text Eq 3. The factor 60/1000 is
@@ -282,41 +282,41 @@ Jones_2013_perfusionLimited_pbpk <- function() {
     # because they drain into the liver; the liver returns the whole
     # splanchnic bed at q_hepatic. suppl `Venous = ...`.
     venous_return <-
-      q_adipose * (c_adipose / kp_adipose * bp) +
-      q_bone * (c_bone / kp_bone * bp) +
-      q_brain * (c_brain / kp_brain * bp) +
-      q_heart * (c_heart / kp_heart * bp) +
-      q_kidney * (c_kidney / kp_kidney * bp) +
-      q_hepatic * (c_liver / kp_liver * bp) +
-      q_muscle * (c_muscle / kp_muscle * bp) +
-      q_skin * (c_skin / kp_skin * bp) +
-      q_testes * (c_testes / kp_testes * bp) +
-      q_other * (c_other / kp_other * bp)
+      q_adipose * (c_adipose / kp_adipose * bpr) +
+      q_bone * (c_bone / kp_bone * bpr) +
+      q_brain * (c_brain / kp_brain * bpr) +
+      q_heart * (c_heart / kp_heart * bpr) +
+      q_kidney * (c_kidney / kp_kidney * bpr) +
+      q_hepatic * (c_liver / kp_liver * bpr) +
+      q_muscle * (c_muscle / kp_muscle * bpr) +
+      q_skin * (c_skin / kp_skin * bpr) +
+      q_testes * (c_testes / kp_testes * bpr) +
+      q_other * (c_other / kp_other * bpr)
 
     # ================= Mass balance (mg/h) =================
     # suppl {Differential equations - mg/hr}. Non-eliminating tissues
     # follow main-text Eq 1; liver and kidney follow Eq 2.
     d/dt(depot)    <- -absorption                                                      # suppl `d/dt(D) = - Absorption ; oral dosing`
-    d/dt(adipose)  <- q_adipose * (c_arterial - c_adipose / kp_adipose * bp)           # suppl `d/dt(Aad) = Qad*(Carterial - Cadipose/Kpad*BP)`
-    d/dt(bone)     <- q_bone * (c_arterial - c_bone / kp_bone * bp)                    # suppl `d/dt(Abo) = Qbo*(Carterial - Cbone/Kpbo*BP)`
-    d/dt(brain)    <- q_brain * (c_arterial - c_brain / kp_brain * bp)                 # suppl `d/dt(Abr) = Qbr*(Carterial - Cbrain/Kpbr*BP)`
-    d/dt(gut)      <- absorption + q_gut * (c_arterial - c_gut / kp_gut * bp)          # suppl `d/dt(Agu) = Absorption + Qgu*(Carterial - Cgut/Kpgu*BP)`
-    d/dt(heart)    <- q_heart * (c_arterial - c_heart / kp_heart * bp)                 # suppl `d/dt(Ahe) = Qhe*(Carterial - Cheart/Kphe*BP)`
-    d/dt(kidney)   <- q_kidney * (c_arterial - c_kidney / kp_kidney * bp) -
+    d/dt(adipose)  <- q_adipose * (c_arterial - c_adipose / kp_adipose * bpr)           # suppl `d/dt(Aad) = Qad*(Carterial - Cadipose/Kpad*BP)`
+    d/dt(bone)     <- q_bone * (c_arterial - c_bone / kp_bone * bpr)                    # suppl `d/dt(Abo) = Qbo*(Carterial - Cbone/Kpbo*BP)`
+    d/dt(brain)    <- q_brain * (c_arterial - c_brain / kp_brain * bpr)                 # suppl `d/dt(Abr) = Qbr*(Carterial - Cbrain/Kpbr*BP)`
+    d/dt(gut)      <- absorption + q_gut * (c_arterial - c_gut / kp_gut * bpr)          # suppl `d/dt(Agu) = Absorption + Qgu*(Carterial - Cgut/Kpgu*BP)`
+    d/dt(heart)    <- q_heart * (c_arterial - c_heart / kp_heart * bpr)                 # suppl `d/dt(Ahe) = Qhe*(Carterial - Cheart/Kphe*BP)`
+    d/dt(kidney)   <- q_kidney * (c_arterial - c_kidney / kp_kidney * bpr) -
       cl_renal * cu_kidney                                                             # suppl `d/dt(Aki) = Qki*(Carterial - Ckidney/Kpki*BP) - CLrenal*Ckidneyfree`
     d/dt(liver)    <- q_ha * c_arterial +
-      q_gut * (c_gut / kp_gut * bp) +
-      q_spleen * (c_spleen / kp_spleen * bp) -
-      q_hepatic * (c_liver / kp_liver * bp) -
+      q_gut * (c_gut / kp_gut * bpr) +
+      q_spleen * (c_spleen / kp_spleen * bpr) -
+      q_hepatic * (c_liver / kp_liver * bpr) -
       cu_liver * cl_met                                                                # suppl `d/dt(Ali)= Qha*Carterial + Qgu*(Cgut/Kpgu*BP) + Qsp*(Cspleen/Kpsp*BP) - Qh*(Cliver/Kpli*BP) - Cliverfree*CLmet`
-    d/dt(lung)     <- q_lung * c_venous - q_lung * (c_lung / kp_lung * bp)             # suppl `d/dt(Alu) = Qlu*Cvenous - Qlu*(Clung/Kplu*BP)`
-    d/dt(muscle)   <- q_muscle * (c_arterial - c_muscle / kp_muscle * bp)              # suppl `d/dt(Amu) = Qmu*(Carterial - Cmuscle/Kpmu*BP)`
-    d/dt(skin)     <- q_skin * (c_arterial - c_skin / kp_skin * bp)                    # suppl `d/dt(Ask) = Qsk*(Carterial - Cskin/Kpsk*BP)`
-    d/dt(spleen)   <- q_spleen * (c_arterial - c_spleen / kp_spleen * bp)              # suppl `d/dt(Asp) = Qsp*(Carterial - Cspleen/Kpsp*BP)`
-    d/dt(testes)   <- q_testes * (c_arterial - c_testes / kp_testes * bp)              # suppl `d/dt(Ate) = Qte*(Carterial - Ctestes/Kpte*BP)`
+    d/dt(lung)     <- q_lung * c_venous - q_lung * (c_lung / kp_lung * bpr)             # suppl `d/dt(Alu) = Qlu*Cvenous - Qlu*(Clung/Kplu*BP)`
+    d/dt(muscle)   <- q_muscle * (c_arterial - c_muscle / kp_muscle * bpr)              # suppl `d/dt(Amu) = Qmu*(Carterial - Cmuscle/Kpmu*BP)`
+    d/dt(skin)     <- q_skin * (c_arterial - c_skin / kp_skin * bpr)                    # suppl `d/dt(Ask) = Qsk*(Carterial - Cskin/Kpsk*BP)`
+    d/dt(spleen)   <- q_spleen * (c_arterial - c_spleen / kp_spleen * bpr)              # suppl `d/dt(Asp) = Qsp*(Carterial - Cspleen/Kpsp*BP)`
+    d/dt(testes)   <- q_testes * (c_arterial - c_testes / kp_testes * bpr)              # suppl `d/dt(Ate) = Qte*(Carterial - Ctestes/Kpte*BP)`
     d/dt(venous)   <- venous_return - q_lung * c_venous                                # suppl `d/dt(Ave) = Venous - Qlu*Cvenous`
-    d/dt(arterial) <- q_lung * (c_lung / kp_lung * bp) - q_lung * c_arterial           # suppl `d/dt(Aar) = Qlu*(Clung/Kplu*BP) - Qlu*Carterial`
-    d/dt(other)    <- q_other * (c_arterial - c_other / kp_other * bp)                 # suppl `d/dt(Are) = Qre*(Carterial - Crest/Kpre*BP)`
+    d/dt(arterial) <- q_lung * (c_lung / kp_lung * bpr) - q_lung * c_arterial           # suppl `d/dt(Aar) = Qlu*(Clung/Kplu*BP) - Qlu*Carterial`
+    d/dt(other)    <- q_other * (c_arterial - c_other / kp_other * bpr)                 # suppl `d/dt(Are) = Qre*(Carterial - Crest/Kpre*BP)`
 
     # ================= Observation =================
     # Venous plasma concentration. The source reports no residual-error
