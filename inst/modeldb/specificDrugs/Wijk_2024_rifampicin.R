@@ -189,9 +189,9 @@ Wijk_2024_rifampicin <- function() {
     # fat-free mass). The control stream also carries FU = 0.2 FIX as
     # THETA(11) but never uses it: Table 2 footnote c reports CLint and fu
     # only as their product, which is the estimated parameter above.
-    lqh <- fixed(log(90))
+    lq_liver <- fixed(log(90))
     label("Hepatic blood flow at the reference fat-free mass of 56.1 kg (L/h)") # Table 2 QH 73.9 L/h held constant with footnote d (90 L/h at 56.1 kg FFM); control stream THETA(10) = 90 FIX
-    lvh <- fixed(log(1))
+    lv_liver <- fixed(log(1))
     label("Liver compartment volume at the reference fat-free mass of 56.1 kg (L)") # Table 2 VH 0.77 L held constant with footnote d (1 L at 56.1 kg FFM); control stream THETA(12) = 1 FIX
 
     e_ffm_cl <- fixed(0.75)
@@ -238,8 +238,8 @@ Wijk_2024_rifampicin <- function() {
     # disposition parameters, 56.1 kg for the fixed hepatic physiology.
     clint_max <- exp(lclint_max + etalclint_max) * (FFM / 43.4)^e_ffm_cl
     vc <- exp(lvc) * (FFM / 43.4)^e_ffm_vc
-    qh <- exp(lqh) * (FFM / 56.1)^e_ffm_cl
-    vh <- exp(lvh) * (FFM / 56.1)^e_ffm_vc
+    q_liver <- exp(lq_liver) * (FFM / 56.1)^e_ffm_cl
+    v_liver <- exp(lv_liver) * (FFM / 56.1)^e_ffm_vc
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
@@ -269,13 +269,13 @@ Wijk_2024_rifampicin <- function() {
     # EH = SAT_CL_FU / (SAT_CL_FU + QH); K20 = QH*EH/VH; K23 = QH*FH/VH;
     # K32 = QH/V. clint_max is already the unbound product CLint,max * fu.
     vmax <- clint_max * km
-    c_liver <- liver / vh
+    c_liver <- liver / v_liver
     clint <- vmax / (c_liver + km)
-    eh <- clint / (clint + qh)
+    eh <- clint / (clint + q_liver)
     fh <- 1 - eh
-    kliver_el <- qh * eh / vh
-    kliver_c <- qh * fh / vh
-    kc_liver <- qh / vc
+    kliver_el <- q_liver * eh / v_liver
+    kliver_c <- q_liver * fh / v_liver
+    kc_liver <- q_liver / vc
 
     d/dt(depot) <- trin - ka * depot
     d/dt(liver) <- ka * depot - kliver_el * liver - kliver_c * liver + kc_liver * central

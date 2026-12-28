@@ -1,0 +1,43 @@
+names:
+- DIS_TB_MDR
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject''s *Mycobacterium tuberculosis* isolate is resistant to
+  at least isoniazid + rifampicin, i.e. multidrug-resistant (MDR) TB or any stratum
+  beyond it -- treatment-intolerant MDR, non-responsive MDR, pre-XDR and extensively-drug-resistant
+  (XDR) TB; 0 = drug-susceptible TB, or a healthy subject in a pooled healthy-plus-patient
+  analysis. Time-fixed per subject (one drug-susceptibility profile from baseline
+  sputum culture). This is the *inclusive* resistance indicator: it is deliberately
+  TRUE for XDR subjects, so a model that also needs an XDR-specific contrast pairs
+  it with `DIS_TB_XDR_STRICT` and forms the MDR-but-not-XDR stratum as `DIS_TB_MDR
+  * (1 - DIS_TB_XDR_STRICT)`.'
+reference_category: 0 (drug-susceptible tuberculosis; in pooled analyses that also
+  enrol healthy subjects, the healthy cohort is additionally flagged by `DIS_HEALTHY`,
+  so the three levels are mutually distinguishable).
+source_aliases:
+- alias: MDR
+  note: '`MDR` combined with `NIXPT` -- Salinger 2019 supplemental Table S3 carries
+    a baseline `MDR` column plus a three-level `NIXPT` column (1 = treatment-intolerant
+    MDR, 2 = non-responsive MDR, 3 = XDR) for the Nix-TB sub-study, and reconstructs
+    the inclusive indicator in `$PK` as the expression `(MDR - NIX + MDRIT + MDRNR
+    + MDRXDR)`, which evaluates to 1 for every drug-resistant subject whether or not
+    they were enrolled in Nix-TB. A data assembler derives `DIS_TB_MDR = as.integer(MDR
+    == 1 | NIXPT %in% 1:3)`.'
+  from: bullet
+example_models:
+- Kurosawa_2021_bedaquiline.R
+- Salinger_2019_pretomanid.R
+notes: 'The inclusive sibling anticipated in the `DIS_TB_XDR` Notes, which directed
+  future TB drug-resistance models to register siblings rather than overload that
+  name. The three registered members now cover the usual contrasts: `DIS_TB_MDR` (any
+  isoniazid + rifampicin resistance, XDR included), `DIS_TB_XDR` (pre-XDR + XDR pooled
+  against MDR), and `DIS_TB_XDR_STRICT` (XDR alone, pre-XDR in the reference). Read
+  the source''s own contrast wording before choosing -- Salinger 2019 tabulates its
+  clearance effect as "CL ~ MDR, TI/NR MDR, or XDR", which is the inclusive reading,
+  while its volume effects separate "V2 ~ MDR or TI/NR MDR" from "V2 ~ XDR". Distinct
+  from `TB_POS` (active tuberculosis as a *co-infection* in a non-TB primary indication)
+  and from `HIV_POS` (a comorbidity flag, not a resistance stratum).'
+gloss: canonical for rifampicin-and-isoniazid-resistant (MDR or worse) tuberculosis
+  indicator
+section: Infectious disease

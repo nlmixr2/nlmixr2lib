@@ -90,14 +90,14 @@ Bulitta_2024_contezolid <- function() {
       description = "Administered oral contezolid dose (mg)",
       units = "mg",
       type = "continuous",
-      reference_category = "800 mg (the reference dose of Table 2)",
       notes = paste(
         "Time-varying per dose record. Used only to pick the relative",
         "bioavailability row of Table 2, which the paper estimated for",
         "the three studied dose levels: values below 600 mg use the",
         "400 mg row, 600-1000 mg use the 800 mg row and above 1000 mg",
         "use the 1200 mg row. The paper gives no interpolation rule;",
-        "the band edges are the midpoints between studied doses."
+        "the band edges are the midpoints between studied doses.",
+        "Reference: 800 mg (the reference dose of Table 2)."
       ),
       source_name = "dose level"
     ),

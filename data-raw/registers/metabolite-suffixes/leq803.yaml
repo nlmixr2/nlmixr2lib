@@ -1,0 +1,21 @@
+names:
+- leq803
+role: LEQ803 (N-desmethyl ribociclib), the major circulating metabolite of the CDK4/6
+  inhibitor ribociclib, formed predominantly by hepatic CYP3A4 N-demethylation of
+  the dimethylamide. Carries `central_leq803`, the `lvc_leq803` / `lcl_leq803` parameters,
+  the `Cc_leq803` observation and the `addSd_leq803` / `propSd_leq803` residuals in
+  joint ribociclib + LEQ803 popPK models.
+source_aliases:
+- alias: LEQ803
+  note: '`LEQ803`, `Vm`, `CLm` -- Wickramasinghe 2026 text, Table 2 and Figure 1.'
+  from: bullet
+- alias: M4
+  note: '`M4` -- the ribociclib metabolite designation (Wickramasinghe 2026 Introduction).'
+  from: bullet
+example_models: Wickramasinghe_2026_ribociclib.R
+notes: 'Same token-construction rule as [[thrx195518]]: the sponsor development code
+  lowercased. Preferred over the generic [[m4]] suffix because the source names the
+  metabolite LEQ803 throughout and uses `M4` only once; `M<n>` designations carry
+  no cross-paper chemical meaning, whereas the development code identifies the entity.'
+gloss: canonical LEQ803 ribociclib metabolite suffix
+section: Miscellaneous metabolite suffixes

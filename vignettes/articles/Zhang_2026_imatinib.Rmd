@@ -1,0 +1,433 @@
+---
+title: "Imatinib (Zhang 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Imatinib (Zhang 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zhang_2026_imatinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zhang_2026_imatinib"))$description`
+* Article: <https://doi.org/10.2147/DDDT.S655694>
+
+Zhang 2026 is an open-access article in *Drug Design, Development and Therapy*
+(PMC13786648). It has two parts: an external evaluation of five published
+imatinib population PK models (Judson 2005, Delbaldo 2006, Petain 2008, Haouala
+2013, Jiang 2023) against real-world therapeutic drug monitoring data, and the
+development of a **center-specific** model from the same data. Only the
+center-specific model is new, and it is the model packaged here. The published
+models it evaluated are reproduced from their primary papers elsewhere in
+nlmixr2lib (for example `Judson_2005_imatinib`, `Petain_2008_imatinib`,
+`Jiang_2023_imatinib`).
+
+The supplementary Word file (Tables S1-S3, Figure S1) holds sensitivity
+analyses in which ka or V/F was fixed at alternative values and the model
+re-fitted. Those are robustness checks, not the final model, and are not
+packaged; Table S3 (reference-model target-attainment probabilities) is used
+below as a validation target. No erratum was found (checked 2026-12-24).
+
+# Population
+
+150 adults with gastrointestinal stromal tumours (GIST) on oral imatinib,
+followed at the multidisciplinary pharmacy-medical clinic of Chongqing
+University Cancer Hospital (China) between April 2021 and December 2025
+(Zhang 2026 Table 3): 75 male / 75 female; median age 58.0 years (21.0-84.0);
+median body weight 61.1 kg (40.0-98.0). Most patients received 400 mg once
+daily (88.0%); 200, 300 and 600 mg were given to 4.0%, 6.0% and 2.0%. Samples
+were sparse routine troughs, mostly at steady state (at least 29 days of
+treatment); the median trough was 1520 ng/mL (546-5980). *ABCG2* rs2231142
+genotypes were GG 74 (49.3%), GT 63 (42.0%), TT 13 (8.7%).
+
+The same information is available programmatically via
+`readModelDb("Zhang_2026_imatinib")()$population`.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure | 1-compartment, first-order absorption and elimination | Results, Center-Specific PopPK Model |
+| `lka` | log(1.22) fixed | Table 5; Methods, Structural Model Development (from Jiang 2023) |
+| `lcl` | log(9.77) L/h | Table 5; Abstract; final-model equation |
+| `lvc` | log(229) L fixed | Table 5; equation 'V/F (L) = 229' |
+| `e_wt_cl` | 0.942, reference 60 kg | Table 5; final-model equation `(WT/60)^0.942` |
+| `e_abcg2_het_cl` | 0.775 | Table 5; final-model equation `0.775^GT` |
+| `e_abcg2_hom_cl` | 0.886 | Table 5; final-model equation `0.886^TT` |
+| `etalcl` | 0.1308 = log(1 + 0.374^2) | Table 5, 'IIV CL/F 37.4%' |
+| `propSd` | 0.282 | Table 5, proportional residual error |
+| Concentration units | ng/mL (`1000 * central / vc`) | Methods, Bioanalytical Method; Table 3 |
+
+```{r model}
+mod <- readModelDb("Zhang_2026_imatinib")
+ui <- rxode2::rxode(mod)
+mod_typ <- rxode2::zeroRe(ui)
+```
+
+# Typical-value steady-state trough against the closed form
+
+The paper's dosing simulations use the trough after 30 days of once-daily
+dosing. For a one-compartment model with first-order absorption, the
+steady-state trough has a closed form, so the packaged ODE model can be checked
+exactly against it for each genotype at the reference weight.
+
+```{r closed-form}
+ctrough_ss <- function(dose, cl, v = 229, ka = 1.22, tau = 24) {
+  k <- cl / v
+  1000 * dose * ka / (v * (ka - k)) *
+    (exp(-k * tau) / (1 - exp(-k * tau)) - exp(-ka * tau) / (1 - exp(-ka * tau)))
+}
+
+genotypes <- tibble(
+  genotype = c("GG", "GT", "TT"),
+  SNP_ABCG2_RS2231142_HET = c(0L, 1L, 0L),
+  SNP_ABCG2_RS2231142_HOM = c(0L, 0L, 1L),
+  gfac = c(1, 0.775, 0.886)
+)
+
+# 30 once-daily 400 mg doses at t = 0, 24, ..., 696 h; trough at t = 720 h.
+make_ss_events <- function(id, dose, wt, het, hom) {
+  doses <- data.frame(id = id, time = seq(0, 696, by = 24), amt = dose,
+                      evid = 1L, cmt = "depot")
+  obs <- data.frame(id = id, time = c(0, 720), amt = 0, evid = 0L,
+                    cmt = "central")
+  bind_rows(doses, obs) |>
+    mutate(WT = wt, SNP_ABCG2_RS2231142_HET = het,
+           SNP_ABCG2_RS2231142_HOM = hom) |>
+    arrange(time, desc(evid))
+}
+
+ev_typ <- bind_rows(lapply(seq_len(nrow(genotypes)), function(i) {
+  make_ss_events(i, 400, 60, genotypes$SNP_ABCG2_RS2231142_HET[i],
+                 genotypes$SNP_ABCG2_RS2231142_HOM[i])
+}))
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, returnType = "data.frame")
+
+chk_typ <- sim_typ |>
+  filter(time == 720) |>
+  mutate(genotype = genotypes$genotype[id],
+         closed_form = ctrough_ss(400, 9.77 * genotypes$gfac[id]),
+         pct_diff = 100 * (Cc - closed_form) / closed_form) |>
+  select(genotype, ode = Cc, closed_form, pct_diff)
+knitr::kable(chk_typ, digits = 2)
+
+# Same parameters on both sides: the difference is numerical error only, so a
+# tight bound on every row is correct here. After 30 days (about 45
+# half-lives) the residual approach to steady state is negligible.
+stopifnot(all(abs(chk_typ$pct_diff) < 0.1))
+```
+
+At the reference weight (60 kg) and 400 mg once daily, the typical trough is
+`r round(chk_typ$ode[1])` ng/mL for GG, `r round(chk_typ$ode[2])` ng/mL for GT
+and `r round(chk_typ$ode[3])` ng/mL for TT.
+
+# Virtual cohort
+
+The paper does not state how body weights were generated for its Monte Carlo
+dosing simulations, only that subjects were stratified into <60, 60-90 and
+>90 kg. The cohort here draws weights uniformly within each band (40-60, 60-90
+and 90-120 kg) by construction, so no clamping is needed. Each band x genotype
+arm has 200 subjects; subjects receive 400 mg once daily for 30 days, and other
+doses are obtained by linear scaling (the model is linear in dose).
+
+```{r cohort}
+rxode2::rxSetSeed(20261224)
+n_per_arm <- 200L
+bands <- tibble(
+  band = factor(c("<60 kg", "60-90 kg", ">90 kg"),
+                levels = c("<60 kg", "60-90 kg", ">90 kg")),
+  wt_lo = c(40, 60, 90), wt_hi = c(60, 90, 120)
+)
+arms <- tidyr::crossing(bands, genotypes) |>
+  mutate(arm = row_number())
+
+cohort <- arms |>
+  tidyr::uncount(n_per_arm) |>
+  mutate(id = row_number(),
+         WT = runif(n(), wt_lo, wt_hi))
+
+ev_cohort <- bind_rows(lapply(seq_len(nrow(cohort)), function(i) {
+  make_ss_events(cohort$id[i], 400, cohort$WT[i],
+                 cohort$SNP_ABCG2_RS2231142_HET[i],
+                 cohort$SNP_ABCG2_RS2231142_HOM[i])
+}))
+stopifnot(length(unique(ev_cohort$id)) == nrow(cohort))
+```
+
+# Simulation
+
+Trough concentrations are simulated with inter-individual variability on CL/F
+and without residual error (the paper's simulations report steady-state
+troughs, not observations).
+
+```{r simulate}
+sim_iiv <- rxode2::rxSolve(ui, events = ev_cohort, returnType = "data.frame")
+# rxSolve() simulates residual error into the `sim` column only; `Cc` is the
+# prediction including the subject's eta.
+trough400 <- sim_iiv |>
+  filter(time == 720) |>
+  select(id, Cc) |>
+  left_join(cohort |> select(id, band, genotype, WT), by = "id")
+
+trough_all <- tidyr::crossing(trough400, dose = c(200, 300, 400, 500, 600)) |>
+  mutate(Ctrough = Cc * dose / 400)
+```
+
+# Replicate published figures
+
+## Figure 4 - steady-state trough by dose, weight band and genotype
+
+```{r fig4, fig.width = 8, fig.height = 4.5}
+# Replicates Figure 4 of Zhang 2026: simulated steady-state trough by daily
+# dose, body-weight band and ABCG2 rs2231142 genotype. Dashed line: 1100 ng/mL.
+ggplot(trough_all, aes(factor(dose), Ctrough, colour = genotype)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_hline(yintercept = 1100, linetype = "dashed") +
+  facet_wrap(~band, scales = "free_y") +
+  scale_colour_manual(values = c(GG = "#4daf4a", GT = "#e41a1c", TT = "#377eb8")) +
+  labs(x = "Dose (mg once daily)", y = "Steady-state trough (ng/mL)",
+       colour = "Genotype") +
+  theme_bw()
+```
+
+## Table S3 - probability of target attainment
+
+The packaged model's target attainment (trough >= 1100 ng/mL) is computed here
+without Monte Carlo noise: with one eta on CL/F, a subject reaches the target
+exactly when its CL/F is below the clearance that gives a 1100 ng/mL trough, so
+for a given weight the probability is a normal CDF, which is then averaged over
+the uniform weight band by numerical integration.
+
+```{r pta}
+pta_paper <- tibble::tribble(
+  ~band, ~genotype, ~dose, ~pta_paper,
+  "<60 kg", "GG", 200, 14.8, "<60 kg", "GG", 300, 52.8, "<60 kg", "GG", 400, 77.5,
+  "<60 kg", "GG", 500, 89.3, "<60 kg", "GG", 600, 95.1,
+  "<60 kg", "GT", 200, 50.3, "<60 kg", "GT", 300, 83.4, "<60 kg", "GT", 400, 93.7,
+  "<60 kg", "GT", 500, 97.5, "<60 kg", "GT", 600, 98.6,
+  "<60 kg", "TT", 200, 30.3, "<60 kg", "TT", 300, 71.4, "<60 kg", "TT", 400, 88.4,
+  "<60 kg", "TT", 500, 95.1, "<60 kg", "TT", 600, 97.4,
+  "60-90 kg", "GG", 200, 5.8, "60-90 kg", "GG", 300, 34.0, "60-90 kg", "GG", 400, 61.0,
+  "60-90 kg", "GG", 500, 79.6, "60-90 kg", "GG", 600, 87.8,
+  "60-90 kg", "GT", 200, 24.7, "60-90 kg", "GT", 300, 66.2, "60-90 kg", "GT", 400, 85.6,
+  "60-90 kg", "GT", 500, 93.3, "60-90 kg", "GT", 600, 96.7,
+  "60-90 kg", "TT", 200, 12.6, "60-90 kg", "TT", 300, 48.6, "60-90 kg", "TT", 400, 74.7,
+  "60-90 kg", "TT", 500, 87.7, "60-90 kg", "TT", 600, 92.8,
+  ">90 kg", "GG", 200, 1.4, ">90 kg", "GG", 300, 15.6, ">90 kg", "GG", 400, 39.8,
+  ">90 kg", "GG", 500, 61.4, ">90 kg", "GG", 600, 75.7,
+  ">90 kg", "GT", 200, 12.8, ">90 kg", "GT", 300, 48.8, ">90 kg", "GT", 400, 75.7,
+  ">90 kg", "GT", 500, 88.1, ">90 kg", "GT", 600, 93.9,
+  ">90 kg", "TT", 200, 4.1, ">90 kg", "TT", 300, 28.8, ">90 kg", "TT", 400, 57.1,
+  ">90 kg", "TT", 500, 76.4, ">90 kg", "TT", 600, 86.2
+)
+
+omega_cl <- sqrt(0.1308)
+cl_threshold <- function(dose) {
+  uniroot(function(cl) ctrough_ss(dose, cl) - 1100, c(0.1, 200))$root
+}
+pta_band <- function(dose, gfac, wt_lo, wt_hi) {
+  thr <- log(cl_threshold(dose))
+  f <- function(wt) pnorm((thr - log(9.77 * (wt / 60)^0.942 * gfac)) / omega_cl)
+  100 * integrate(f, wt_lo, wt_hi)$value / (wt_hi - wt_lo)
+}
+
+pta_cmp <- pta_paper |>
+  left_join(bands |> mutate(band = as.character(band)), by = "band") |>
+  left_join(genotypes |> select(genotype, gfac), by = "genotype") |>
+  rowwise() |>
+  mutate(pta_model = pta_band(dose, gfac, wt_lo, wt_hi)) |>
+  ungroup() |>
+  mutate(cl_thr = vapply(dose, cl_threshold, numeric(1)))
+pta_at <- function(b, g, d) {
+  round(pta_cmp$pta_model[pta_cmp$band == b & pta_cmp$genotype == g &
+                            pta_cmp$dose == d], 1)
+}
+
+pta_cmp |>
+  select(band, genotype, dose, pta_paper, pta_model) |>
+  tidyr::pivot_wider(names_from = dose, values_from = c(pta_paper, pta_model)) |>
+  knitr::kable(digits = 1)
+```
+
+The packaged model reproduces the paper's ordering (GT > TT > GG within each
+band and dose, target attainment falling with weight and rising with dose), but
+**not** its levels: Table S3 is markedly more optimistic in the 60-90 and >90 kg
+bands. For example, for >90 kg GG at 400 mg the paper reports 39.8%, against
+`r pta_at(">90 kg", "GG", 400)`% here; for <60 kg GG at 400 mg, 77.5% against
+`r pta_at("<60 kg", "GG", 400)`%.
+
+The size of the gap does not depend on the weight assumption above. Inverting
+the paper's own Table S3 through the same closed form (the clearance threshold
+for each dose, probit-transformed attainment) gives the clearance distribution
+its simulations must have used: a single weight per band on the printed
+`(WT/60)^0.942` relationship, and a spread (SD) in log CL/F. The table below
+shows the result. The effective weights are far below the band limits and the
+spread is smaller than the printed inter-individual variability, which no
+choice of weights inside a band can produce, because spreading the weights
+only widens the clearance distribution. The same inversion recovers the
+genotype factors almost exactly.
+
+```{r pta-inversion}
+inv <- pta_cmp |>
+  filter(pta_paper > 1, pta_paper < 99) |>
+  mutate(y = log(cl_thr), z = qnorm(pta_paper / 100),
+         band = factor(band, levels = levels(bands$band)),
+         genotype = factor(genotype, levels = c("GG", "GT", "TT")))
+fit_inv <- lm(y ~ z + band + genotype, data = inv)
+implied <- c(GT = unname(exp(coef(fit_inv)["genotypeGT"])),
+             TT = unname(exp(coef(fit_inv)["genotypeTT"])))
+# Effective single weight per band: the band's log CL/F intercept for GG,
+# mapped back through 9.77 x (WT/60)^0.942.
+cf <- coef(fit_inv)
+band_int <- c(
+  "<60 kg" = unname(cf["(Intercept)"]),
+  "60-90 kg" = unname(cf["(Intercept)"] + cf["band60-90 kg"]),
+  ">90 kg" = unname(cf["(Intercept)"] + cf["band>90 kg"])
+)
+wt_eff <- 60 * exp((band_int - log(9.77)) / 0.942)
+spread <- unname(cf["z"])
+tibble(
+  quantity = c("GT factor", "TT factor", "spread (SD) in log CL/F",
+               paste("effective weight,", names(wt_eff), "(kg)")),
+  implied = c(implied, spread, wt_eff),
+  printed_model = c(0.775, 0.886, omega_cl, NA, NA, NA)
+) |>
+  dplyr::rename("Quantity" = quantity, "Implied by Table S3" = implied,
+                "Printed model" = printed_model) |>
+  knitr::kable(digits = 3)
+
+# The genotype factors used in the paper's simulations match the printed
+# Table 5 values to within a few percent, which confirms the indicator
+# encoding (GG reference, separate GT and TT factors) and the direction.
+stopifnot(
+  abs(implied[["GT"]] / 0.775 - 1) < 0.05,
+  abs(implied[["TT"]] / 0.886 - 1) < 0.05
+)
+# The level and spread mismatches described above.
+stopifnot(
+  spread < omega_cl,
+  wt_eff[[">90 kg"]] < 90,
+  wt_eff[["60-90 kg"]] < 60
+)
+gap <- pta_cmp |>
+  group_by(band) |>
+  summarise(median_gap = median(pta_paper - pta_model), .groups = "drop")
+stopifnot(all(gap$median_gap[gap$band != "<60 kg"] > 10))
+```
+
+The packaged model's ordering checks:
+
+```{r pta-ordering}
+ord <- pta_cmp |>
+  select(band, genotype, dose, pta_model) |>
+  tidyr::pivot_wider(names_from = genotype, values_from = pta_model)
+stopifnot(all(ord$GT > ord$TT), all(ord$TT > ord$GG))
+```
+
+# PKNCA validation
+
+Single 400 mg doses in typical subjects at the reference weight (60 kg), one
+per genotype, sampled densely to 240 h.
+
+```{r pknca}
+obs_times <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72,
+               96, 120, 144, 168, 192, 216, 240)
+ev_sd <- bind_rows(lapply(seq_len(nrow(genotypes)), function(i) {
+  bind_rows(
+    data.frame(id = i, time = 0, amt = 400, evid = 1L, cmt = "depot"),
+    data.frame(id = i, time = obs_times, amt = 0, evid = 0L, cmt = "central")
+  ) |>
+    mutate(WT = 60,
+           SNP_ABCG2_RS2231142_HET = genotypes$SNP_ABCG2_RS2231142_HET[i],
+           SNP_ABCG2_RS2231142_HOM = genotypes$SNP_ABCG2_RS2231142_HOM[i])
+}))
+sim_sd <- rxode2::rxSolve(mod_typ, events = ev_sd, returnType = "data.frame") |>
+  mutate(treatment = genotypes$genotype[id])
+
+conc <- sim_sd |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- ev_sd |>
+  filter(evid == 1) |>
+  mutate(treatment = genotypes$genotype[id]) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+nca_wide <- nca_res |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_wide |>
+  dplyr::rename("Genotype" = treatment, "Cmax (ng/mL)" = cmax,
+                "Tmax (h)" = tmax, "AUC0-inf (ng*h/mL)" = aucinf.obs,
+                "t1/2 (h)" = half.life) |>
+  knitr::kable(digits = 2)
+```
+
+## Comparison against the published structural parameters
+
+Zhang 2026 reports no NCA, so the NCA results are checked against the
+published parameters instead: CL/F = dose / AUC0-inf (with the factor 1000 for
+ng/mL) and t1/2 = log(2) x V/F / CL/F.
+
+```{r nca-check}
+nca_chk <- nca_wide |>
+  left_join(genotypes |> select(treatment = genotype, gfac), by = "treatment") |>
+  mutate(cl_nca = 1000 * 400 / aucinf.obs,
+         cl_pub = 9.77 * gfac,
+         thalf_pub = log(2) * 229 / cl_pub,
+         cl_pct = 100 * (cl_nca - cl_pub) / cl_pub,
+         thalf_pct = 100 * (half.life - thalf_pub) / thalf_pub)
+nca_chk |>
+  select(treatment, cl_nca, cl_pub, cl_pct, half.life, thalf_pub, thalf_pct) |>
+  dplyr::rename("Genotype" = treatment, "CL/F from NCA (L/h)" = cl_nca,
+                "CL/F published (L/h)" = cl_pub, "CL/F diff (%)" = cl_pct,
+                "t1/2 NCA (h)" = half.life, "t1/2 published (h)" = thalf_pub,
+                "t1/2 diff (%)" = thalf_pct) |>
+  knitr::kable(digits = 2)
+
+# Typical-value solves: AUC0-inf extrapolation and trapezoidal error only.
+stopifnot(all(abs(nca_chk$cl_pct) < 2), all(abs(nca_chk$thalf_pct) < 2))
+```
+
+# Assumptions and deviations
+
+* **IIV scale.** Table 5 reports the inter-individual variability on CL/F as
+  37.4% without saying whether that is the SD of eta or the coefficient of
+  variation. It is read as a CV%, giving omega^2 = log(1 + 0.374^2) = 0.1308;
+  the SD reading (0.1399) differs by 7% in variance.
+* **Fixed ka and V/F.** Both are fixed to the Jiang 2023 imatinib values by the
+  authors because the data were sparse troughs; they are fixed here too.
+* **Simulation cohort.** The paper does not describe how weights were drawn
+  within its <60, 60-90 and >90 kg bands. Weights here are uniform within
+  40-60, 60-90 and 90-120 kg; the paper's simulations do not include residual
+  error as far as can be determined, and neither do these.
+* **Table S3 / Figure 4 levels not reproduced.** As shown above, the paper's
+  target-attainment probabilities imply lower clearances in the heavier bands
+  and a narrower spread than the printed final model gives, for any weight
+  distribution within the bands. The printed values (9.77 L/h, 0.942, 0.775,
+  0.886, 229 L, 1.22 1/h, 37.4%, 0.282) agree across the Abstract, Results
+  text, Table 5 and the final-model equation, so the model is packaged as
+  printed and the difference is attributed to unreported details of the
+  authors' simulation set-up. The genotype factors implied by Table S3 match
+  the printed ones.
+* **Screened covariates.** Age, sex, albumin, hemoglobin, red blood cell count
+  and the CYP3A4/CYP3A5 SNPs were screened and not retained; they are listed in
+  `covariatesDataExcluded`.

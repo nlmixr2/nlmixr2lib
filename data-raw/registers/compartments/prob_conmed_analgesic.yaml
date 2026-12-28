@@ -1,0 +1,11 @@
+names:
+- prob_conmed_analgesic
+role: Probability (0..1) that a patient used a concomitant analgesic for at least
+  a defined fraction of the treatment duration (at least 20% in the founding example),
+  as a landmark per-subject outcome of an exposure-response logistic regression. In
+  HAE it is a marker of attack-symptom burden.
+example_models: Wang_2020_lanadelumab_conmed_analgesic.R
+notes: Follows the `prob_<endpoint>` shape. The use threshold (fraction of treatment
+  duration) is part of the endpoint definition; record it in the model description.
+gloss: canonical probability of concomitant analgesic use output
+section: Paper-specific PD-endpoint output states

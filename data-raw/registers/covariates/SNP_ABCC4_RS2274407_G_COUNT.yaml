@@ -1,0 +1,26 @@
+names:
+- SNP_ABCC4_RS2274407_G_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level count of *ABCC4* rs2274407 variant alleles
+  as defined on the T>G orientation: 0 = TT wild-type homozygote, 1 = TG heterozygote,
+  2 = GG variant homozygote. Time-invariant (germline genotype). *ABCC4* encodes multidrug-resistance
+  protein 4 (MRP4), an ATP-binding-cassette C-subfamily efflux transporter expressed
+  across many tissues and tumours. The variant sits at the 3'' splice acceptor site
+  of exon 8; the cited functional work reports that it does not alter MRP4 transport
+  activity directly but may disrupt normal splicing of *ABCC4* pre-mRNA. Units: 0/1/2
+  alleles per subject.'
+example_models: Wei_2025_methotrexate_genotype.R
+notes: 'Reference: (continuous). A count of 0 (TT wild-type homozygote) is the natural
+  reference. Auto-approved member of the `SNP_<GENE>_RS<rsid>_<allele>_COUNT` family.
+  Direction of effect in the founding paper: the G (variant) allele is associated
+  with REDUCED methotrexate clearance -- the Wei 2025 Discussion states the converse,
+  that "the T allele was associated with increased MTX clearance", which is the same
+  statement under the T>G definition the same paper gives in Results 3.2. Because
+  this variant is reported under two mutually inverted nomenclatures in the founding
+  paper itself, a future extraction MUST confirm which orientation its source uses
+  before reusing this column; a silent mis-assignment flips the sign of the effect.
+  Distinct from `SNP_ABCC2_*` and `SNP_ABCB1_*` columns (different transporter genes).'
+gloss: canonical for ABCC4 rs2274407 variant G-allele count
+section: Pharmacogenomic SNPs

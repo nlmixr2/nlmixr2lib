@@ -1,0 +1,16 @@
+names:
+- dxor
+role: Dextrorphan (DXO) metabolite suffix. Dextrorphan is the CYP2D6 O-demethylation
+  product of dextromethorphan (CHEBI:29133). Used for whole-body states of the metabolite
+  (`liver_dxor`, `venous_dxor`, `urine_dxor`, ...) and for its central-compartment
+  concentration in compartmental models (`central_dxor`).
+source_aliases:
+- alias: DXO
+  note: '`DXO`, `dor` -- Grzegorzewski 2022 and its model archive (the archive renamed
+    `dor` to `dxo`).'
+  from: bullet
+example_models:
+- Grzegorzewski_2022_dextromethorphan_pbpk.R
+- TerHeine_2014_dextromethorphan.R
+gloss: canonical dextrorphan metabolite suffix
+section: Per-paper additions (2026-05-28 naming audit)

@@ -1,0 +1,28 @@
+names:
+- DISEXT_EP
+type: binary
+scope: general
+units: (binary)
+description: 1 = extensive colitis or pancolitis disease extension, 0 = otherwise
+  (any non-extensive disease extension, e.g. left-sided colitis or proctitis).
+reference_category: 0. In papers that decompose the disease-extension categorical
+  into both `DISEXT_EP` and `DISEXT_OTHER`, `DISEXT_EP = 0 AND DISEXT_OTHER = 0` corresponds
+  to the left-sided-colitis reference group; in papers that use a single binary indicator
+  for extensive colitis, the reference is pooled non-extensive (left-sided + any other
+  extension).
+source_aliases:
+- alias: EXTCOL
+  note: '`EXTCOL` -- used in `Faelens_2021_infliximab.R` (binary 0/1 for extensive
+    colitis at baseline; no separate "other" category).'
+  from: bullet
+example_models:
+- Moein_2022_etrolizumab.R
+- Faelens_2021_infliximab.R
+notes: 'Optionally paired with `DISEXT_OTHER` when the source paper decomposes a three-level
+  disease-extension categorical (left-sided / extensive-pancolitis / other) into two
+  indicators; the pairing is paper-specific and not required. Promoted from scope:
+  specific to scope: general on 2026-04-27 because the binary "extensive colitis vs
+  not" semantics generalize across UC popPK papers regardless of whether the original
+  dataset additionally distinguished an "other" disease-extension category.'
+gloss: canonical for extensive colitis / pancolitis indicator
+section: Disease / treatment history

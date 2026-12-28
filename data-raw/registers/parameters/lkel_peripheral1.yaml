@@ -1,0 +1,23 @@
+names:
+- lkel_peripheral1
+- kel_peripheral1
+type: paper-named-param
+role: 'First-order rate constant (1 / time) for IRREVERSIBLE loss of drug out of `peripheral1`,
+  i.e. elimination from the tissue compartment rather than return to `central`: `d/dt(peripheral1)
+  <- k12 * central - kel_peripheral1 * peripheral1` (plus `- k21 * peripheral1` when
+  the model also has redistribution). `lkel_peripheral1` is the log-transformed `ini()`
+  primary and `kel_peripheral1` the bare form used inside `model()`.'
+source_aliases:
+- alias: kd
+  note: '`kd` -- Shenoy 2024 Annexures 1 and 2 (MATLAB script, `kd = 3E-6 * mw`).'
+  from: bullet
+example_models:
+- Shenoy_2024_morphine.R
+- Shenoy_2024_fentanyl.R
+notes: 'A compartment-suffixed member of the `kel_<compartment>` pattern documented
+  under `lkel_saliva`. Not interchangeable with `k21`: `k21` returns drug to `central`,
+  `kel_peripheral1` removes it from the system. Generalises to `kel_peripheral2` for
+  loss out of a second peripheral compartment.'
+gloss: canonical irreversible elimination rate constant from the first peripheral
+  compartment
+section: Paper-named mechanistic parameters

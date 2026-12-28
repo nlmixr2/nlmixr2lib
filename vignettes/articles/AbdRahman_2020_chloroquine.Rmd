@@ -151,6 +151,13 @@ sim_wb <- rxode2::rxSolve(mod_wb, events = events, useLinCmt = FALSE) |>
   as.data.frame() |>
   mutate(matrix = "whole blood")
 sim <- bind_rows(sim_plasma, sim_wb)
+# A subject whose ODE solve fails stops the render, but NaN in an algebraic
+# output (a non-integer power of a negative value) does not; check every
+# simulated column used below.
+stopifnot(
+  all(is.finite(sim$Cc)),
+  all(is.finite(sim$Cc_dcq))
+)
 ```
 
 Typical-value profiles (no between-subject variability) for the figure
@@ -184,6 +191,13 @@ typ_wb <- rxode2::rxSolve(
   ),
   omega = NA, useLinCmt = FALSE
 ) |> as.data.frame()
+# Simulated columns used below are finite.
+stopifnot(
+  all(is.finite(typ_plasma$parasitemia_log10)),
+  all(is.finite(typ_plasma$effect)),
+  all(is.finite(typ_wb$parasitemia_log10)),
+  all(is.finite(typ_wb$effect))
+)
 ```
 
 # Replicate published figures
@@ -203,9 +217,9 @@ sim |>
   ) |>
   group_by(matrix, analyte, time) |>
   summarise(
-    Q05 = quantile(conc, 0.05, na.rm = TRUE),
-    Q50 = quantile(conc, 0.50, na.rm = TRUE),
-    Q95 = quantile(conc, 0.95, na.rm = TRUE),
+    Q05 = quantile(conc, 0.05),
+    Q50 = quantile(conc, 0.50),
+    Q95 = quantile(conc, 0.95),
     .groups = "drop"
   ) |>
   filter(Q50 > 0) |>
@@ -255,7 +269,6 @@ per-analyte Cmax, Tmax, AUC0-inf and terminal half-life and compare the cohort
 run_nca <- function(simdf, conc_col) {
   nca_in <- simdf |>
     rename(conc = all_of(conc_col)) |>
-    filter(!is.na(conc)) |>
     select(id, time, conc)
   # Guarantee a time=0 row per subject (extravascular pre-dose conc = 0).
   nca_in <- bind_rows(

@@ -1,0 +1,21 @@
+names:
+- map
+role: Mean arterial pressure (mmHg) PD output; the mean-pressure sibling of `sbp`
+  and `dbp`. May be an indirect-response turnover state, or -- as in Dings 2026 --
+  an algebraic Emax output computed from an upstream effect-delay cascade and an at-diagnosis
+  baseline anchor.
+source_aliases:
+- alias: MAP
+  note: '`MAP` -- the near-universal clinical abbreviation; used directly in Dings
+    2026 Eq. A13.'
+  from: bullet
+example_models:
+- Dings_2026_cafedrine_theodrenaline_ephedrine.R
+- Hallik_2020_dobutamine_map.R
+- GarrazaObaldia_2024_propofol_remifentanil.R
+notes: 'Holds a blood-pressure value (mmHg), not a drug concentration. Distinct from
+  the raw absolute-value *covariate* anchors `MEAN_ARTERIAL_PRESSURE_PRESURG` / `MEAN_ARTERIAL_PRESSURE_BL`
+  in `covariate-columns.md`: those are pre-treatment data values used to centre and
+  anchor the model, whereas `map` is the model''s predicted output at any time.'
+gloss: canonical mean arterial pressure PD state
+section: Paper-specific PD-endpoint output states

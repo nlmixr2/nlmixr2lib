@@ -1,0 +1,25 @@
+names:
+- linieff
+- inieff
+type: paper-named-param
+role: Dimensionless fraction of the turnover baseline (`rbase`) at which a turnover
+  or maturation chain is initialised when the observation record starts DURING ongoing
+  therapy rather than at drug-free baseline. The terminal state is initialised at
+  `inieff * rbase` and the upstream chain states at the steady-state values implied
+  by that terminal value, so the chain begins at a treatment steady state carrying
+  an unobserved historical drug effect rather than at the untreated baseline.
+source_aliases:
+- alias: inieff
+  note: '`inieff` -- used in `Gebhard_2023_mercaptopurine_anc.R` (Gebhard 2023 main
+    text: "we assume to have reached a treatment steady state with an additional parameter
+    `inieff` describing the drug effect at the initial time point and `X_ma(0) = inieff
+    * base`").'
+  from: bullet
+example_models: Gebhard_2023_mercaptopurine_anc.R
+notes: 'Estimated with IIV in Gebhard 2023, which is what distinguishes it from a
+  fixed initialisation convention: it absorbs the between-patient spread in how suppressed
+  each patient''s ANC already was when their record began. A value of 1 recovers the
+  ordinary drug-free-baseline initialisation. Distinct from `rbase`, which is the
+  untreated baseline itself.'
+gloss: canonical mid-therapy initialisation fraction for a turnover / maturation chain
+section: Paper-named mechanistic parameters

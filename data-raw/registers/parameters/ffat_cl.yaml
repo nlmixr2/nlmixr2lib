@@ -1,0 +1,10 @@
+names:
+- ffat_cl
+type: paper-named-param
+role: Fraction of fat mass contributing to normal fat mass for clearance.
+example_models:
+- Cao_2025_busulfan.R
+- Du_2022_busulfan.R
+- Huang_2026_busulfan.R
+gloss: canonical fraction of fat mass contributing to normal fat mass for clearance
+section: Paper-named mechanistic parameters

@@ -1,0 +1,23 @@
+names:
+- STUDY_LEC101
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the lecanemab phase 1 Study 101 (NCT01230853;
+  single ascending doses 0.1-15 mg/kg and multiple ascending doses 0.3-10 mg/kg intravenously
+  in mild-to-moderate Alzheimer's disease); 0 = otherwise. Time-fixed per subject.
+reference_category: 0. In the founding model the reference is lecanemab Study 201
+  (both `STUDY_LEC101` and `STUDY_LEC104` = 0).
+source_aliases:
+- alias: STUD
+  note: '`STUD` -- the study column in Hayato 2022 supplement Model S1 (`$ERROR` selects
+    `ERR(1)` when neither `STUD.EQ.104` nor `STUD.EQ.201`).'
+  from: bullet
+example_models: Hayato_2022_lecanemab.R
+notes: 'Sibling of `STUDY_LEC104` and `STUDY_LEC201`; the `LEC` token pins the generic
+  sponsor protocol number to the lecanemab programme (see `STUDY_LEC201`). Note the
+  different reference category from `STUDY_LEC201`, whose 0-level is Clarity AD /
+  Study 301: the Hayato 2022 PK pool contains studies 101, 104 and 201 only, so there
+  Study 201 is the reference and is encoded by both 101/104 indicators being 0.'
+gloss: canonical for lecanemab phase 1 Study 101 cohort indicator
+section: Formulation / assay / study
