@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cortes-Rios 2022 circadian chronopharmacology PK-PD models for ten first-line antihypertensives (amlodipine, nifedipine, valsartan, olmesartan, telmisartan, lisinopril, ramipril, enalapril, spirapril, perindopril) ([doi:10.1371/journal.pcbi.1010711](https://doi.org/10.1371/journal.pcbi.1010711)) -- adults with grade I-II essential hypertension.
+- Add Haraya 2023 FcRn-engineered monoclonal antibodies ([doi:10.1007/s40259-022-00566-2](https://doi.org/10.1007/s40259-022-00566-2)) -- nine YTE/LS-mutated anti-viral IgG1 antibodies as cynomolgus monkey two-compartment models with optimised allometric projection to humans.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
