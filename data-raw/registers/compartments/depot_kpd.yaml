@@ -1,0 +1,26 @@
+names:
+- depot_kpd
+role: Single hypothetical body-amount compartment used in K-PD models. Receives dose
+  events; decays at first-order rate `kel`. The effect is driven directly by `depot_kpd`
+  (or by `depot_kpd / vc` when a derived "drug-delivery rate concentration" is used).
+source_aliases:
+- alias: kpdConc
+  note: '`kpdConc` -- used in `Mazzocco_2015_temozolomide.R`.'
+  from: bullet
+- alias: depot
+  note: '`depot` (when the model has no extravascular absorption depot and the lone
+    depot serves as the K-PD virtual drug compartment) -- used in `Shoji_2017_fosdagrocorat_oc.R`,
+    `Shoji_2017_fosdagrocorat_p1np.R`, `vanHasselt_2015_eribulin.R`, `Xia_2024_warfarin.R`.'
+  from: bullet
+example_models:
+- Mazzocco_2015_temozolomide.R
+- Shoji_2017_fosdagrocorat_oc.R
+- Shoji_2017_fosdagrocorat_p1np.R
+- vanHasselt_2015_eribulin.R
+- Xia_2024_warfarin.R
+notes: Drug-suffixed variants `depot_kpd_<drug>` are accepted for combination K-PD
+  models via the metabolite-suffix mechanism, where `<drug>` is a registered drug-name
+  suffix below (e.g., `depot_kpd_sunitinib`, `depot_kpd_irinotecan` in Wilson 2015).
+  Canonical `depot_kpd` adopted 2026-05-30 per the K-PD canonical-name retrofit.
+gloss: canonical K-PD virtual drug compartment
+section: K-PD virtual drug compartments

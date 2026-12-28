@@ -58,7 +58,7 @@ The same information is available programmatically via
 | `lk21` (KPC) | log(0.08) 1/h | Table 2, KPC mean (SD 0.09; median 0.03; CV 120%) |
 | `etalcl`, `etalvc`, `etalk12`, `etalk21` | log(1 + CV^2) = 0.1283, 0.1625, 0.0168, 0.8920 | Table 2, %CV column |
 | `addSd`, `propSd` (assay SD polynomial C0, C1) | 1 mg/L, 0.1 | Section 2: 'gamma * (1 + 0.1*concentration)'; section 4.3 step (ii) |
-| `gammaSd` | 5 | Section 2: 'value = 5' |
+| `gamma_sd` | 5 | Section 2: 'value = 5' |
 | Residual: `SD = gamma * (C0 + C1 * C)` | n/a | Section 4.3 step (ii): 'error = SD.gamma' |
 
 # Deterministic checks of the encoding
@@ -462,7 +462,7 @@ stopifnot(drop_q8 > 10)
   MIC distribution for *P. aeruginosa*, which is not given in the paper.
 - **Residual error.** Pmetrics weights each observation by `SD * gamma` with
   `SD = C0 + C1 * Y`, a linear sum. Here that is `5 * (1 + 0.1 * Y)` mg/L,
-  encoded as `add(sdCc)` with `sdCc = gammaSd * (addSd + propSd * Cc)`.
+  encoded as `add(sdCc)` with `sdCc = gamma_sd * (addSd + propSd * Cc)`.
   Pmetrics evaluates the polynomial on the observed concentration, whereas
   nlmixr2 evaluates it on the prediction. The PTA simulations above exclude
   residual error.

@@ -1,0 +1,12 @@
+names:
+- lkm_plt
+- km_plt
+type: paper-named-param
+role: Amount of drug in the platelet pool `plt_<analyte>` at which the uptake rate
+  falls to half of its maximum. It saturates the uptake in the accumulated pool, not
+  in the plasma concentration.
+example_models: Bihorel_2026_aflibercept.R
+notes: Paired with `lvmax_plt`; both are meaningless alone. Not a Michaelis constant
+  on the driving concentration, unlike `km_rbc` and the bare `km`.
+gloss: canonical half-saturation amount of the platelet analyte pool
+section: Paper-named mechanistic parameters

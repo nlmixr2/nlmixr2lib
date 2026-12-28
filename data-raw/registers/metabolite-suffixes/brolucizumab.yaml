@@ -1,0 +1,11 @@
+names:
+- brolucizumab
+role: Brolucizumab drug-name suffix for comparative models of several intravitreal
+  anti-VEGF agents, covering its vitreous state (`vitreous_brolucizumab`), its parameters
+  (`lkel_brolucizumab`, `mw_brolucizumab`, `kd_brolucizumab`) and its derived threshold
+  and outputs (`cthres_brolucizumab`, `C_vitreous_brolucizumab`, `vegf_supp_brolucizumab`).
+example_models: Eissing_2021_aflibercept_brolucizumab_ranibizumab.R
+notes: Full INN name (lowercase); see the `aflibercept` entry. A standalone brolucizumab
+  model would use bare canonical names.
+gloss: canonical brolucizumab sibling-drug suffix
+section: K-PD virtual drug compartments

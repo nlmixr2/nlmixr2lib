@@ -1,0 +1,31 @@
+names:
+- POT
+type: continuous
+scope: general
+units: mmol/L
+description: 'Serum (or plasma) potassium concentration. Most commonly captured at
+  study entry as a baseline biochemistry value, but can be time-varying when serial
+  electrolytes are recorded. Central to mineralocorticoid-receptor-antagonist, potassium-sparing-diuretic
+  and RAAS-inhibitor programmes, where hyperkalaemia is the dose-limiting toxicity
+  and drives titration and discontinuation rules; KDIGO and ESC hyperkalaemia thresholds
+  are 5.5 and 6.0 mmol/L. Direct sibling of `SOD` (serum sodium). Distinct from the
+  `serum_k` COMPARTMENT, which is the modelled potassium time course when potassium
+  is the PD output rather than an explanatory covariate. Units: equivalent to mEq/L
+  for potassium.'
+source_aliases:
+- alias: K0
+  note: '`K0` -- Goulooze 2022 convention for observed baseline serum potassium (the
+    `0` suffix denotes the baseline / pre-randomisation value).'
+  from: bullet
+- alias: K
+  note: '`K`, `K+`, `POTAS`, `SERUM_K` -- common source-paper printed forms.'
+  from: bullet
+example_models: Goulooze_2022_finerenone_egfr.R
+notes: 'Reference: used with power scaling `(POT / ref)^exponent` or linear centring
+  `(1 + slope * (POT - ref))`. Reference values observed: 4.4 mmol/L (Goulooze 2022
+  FIDELIO-DKD, the cohort median). General scope because serum potassium is a universally
+  applicable serum-electrolyte covariate, matching the scope granted to `SOD`. Reference
+  value is paper-specific (cohort median); future models should document their own
+  reference in `covariateData[[POT]]$notes`.'
+gloss: canonical for serum potassium concentration
+section: Renal / hepatic function

@@ -1,0 +1,19 @@
+names:
+- CONMED_MEROPENEM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is coadministered meropenem (carbapenem beta-lactam, eliminated
+  predominantly by renal filtration and tubular secretion with partial hydrolysis
+  by dehydropeptidase-I) at the pharmacokinetic observation, 0 = no concomitant meropenem.
+  Time-varying when comedication start / stop events are captured; time-fixed at the
+  analysis baseline in sources that record comedication only as a per-record flag.
+reference_category: 0 (no concomitant meropenem).
+example_models: Shen_2024_vancomycin.R
+notes: Named-drug member of the `CONMED_<INN>` family. Relevant to renally cleared
+  antibacterial popPK models as a potential competitor for tubular secretion. Register
+  sibling named canonicals for other antibacterials screened by name rather than reusing
+  this one; use the class-level [[CONMED_CARBAPENEM]] for sources that pool the carbapenems,
+  or `CONMED_ABX` for sources that pool all other antibacterials.
+gloss: canonical for concomitant meropenem coadministration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

@@ -1,0 +1,21 @@
+names:
+- kf_prasint
+- lk_cumulative
+- lkon_h4
+- lkon_prasam
+- lkon_ticagrelor
+- logitf_receptor50
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  kf_prasint: zero-dose intercept of prasugrel precursor formation rate constant.
+  lk_cumulative: log-transformed rate constant of the cumulative-effect state.
+  lkon_h4: log-transformed clopidogrel active-metabolite binding rate constant.
+  lkon_prasam: log-transformed prasugrel active-metabolite binding rate constant.
+  lkon_ticagrelor: log-transformed ticagrelor allosteric binding rate constant.
+  logitf_receptor50: logit free-receptor fraction giving half-maximal PRU signal.
+example_models:
+- Henrich_2021_selatogrel.R
+- Hsin_2023_selatogrel.R
+gloss: canonical parameters shared by the Henrich 2021 and Hsin 2023 models
+section: Parameters shared within one model lineage

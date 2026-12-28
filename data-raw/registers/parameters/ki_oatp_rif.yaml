@@ -1,0 +1,9 @@
+names:
+- ki_oatp_rif
+type: paper-named-param
+role: Inhibitory potency constant for OATP1B-mediated hepatic uptake.
+example_models:
+- Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
+- Melillo_2023_gadoxetate_rat_pbpk.R
+gloss: canonical inhibitory potency constant for OATP1B-mediated hepatic uptake
+section: Paper-named mechanistic parameters

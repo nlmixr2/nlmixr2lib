@@ -1,0 +1,36 @@
+names:
+- MIX_MONO_SLOW
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: 'Per-subject latent mixture-model class indicator from a four-class longitudinal
+  tumour-size (TGI) mixture model. 1 = subject classified to the "monophasic slow"
+  class, whose target-lesion burden declines steadily at the base first-order kill
+  rate with no static residual; 0 = otherwise. One assignment per subject, time-fixed.
+  Not a measured clinical covariate -- the assignment is a posterior latent-class
+  index from a NONMEM `$MIX` block. Used together with `MIX_BIPHASIC` and `MIX_MONO_FAST`:
+  exactly one of the three may be 1, and all three 0 denotes the reference "escape"
+  (progressor) class.'
+reference_category: 0; the model-wide reference class is "escape" (all three of `MIX_MONO_SLOW`,
+  `MIX_BIPHASIC`, `MIX_MONO_FAST` equal to 0).
+source_aliases:
+- alias: EST
+  note: '`MIXNUM = 2` / `EST = 2` -- Chatterjee 2017 NONMEM `$MIX` class index and
+    the `EST` column of its output table; the indicator is `MIX_MONO_SLOW = as.integer(MIXNUM
+    == 2)`.'
+  from: header
+example_models: Chatterjee_2017_pembrolizumab_mixture.R
+notes: A four-level latent class is carried as three binary indicators rather than
+  one integer class index, per the library's decomposed-indicator convention for categorical
+  covariates. The three indicators are mutually exclusive; a data assembler that sets
+  two of them to 1 will silently produce a nonsense kill-rate multiplier, so validate
+  the sum (0 or 1) when building a dataset. For simulation, draw the class from the
+  model's own multinomial probability outputs (`prob_escape`, `prob_monophasic_slow`,
+  `prob_biphasic`, `prob_monophasic_fast`), which Chatterjee 2017 fits as a second
+  stage on the class logits. General scope because four-pattern response mixtures
+  (progressor / slow responder / fast responder / biphasic responder) recur across
+  immuno-oncology TGI analyses.
+gloss: 'canonical for binary mixture-model class indicator: monophasic-slow tumour-shrinkage
+  subpopulation'
+section: Occasion / period (IOV)

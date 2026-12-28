@@ -1,0 +1,521 @@
+---
+title: "Belimumab in Chinese paediatric SLE (Wu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Belimumab in Chinese paediatric SLE (Wu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Wu J, Dimelow R, Marshall S, Zhou X. Population Pharmacokinetics
+  of Intravenous and Subcutaneous Belimumab, and Clinical Response Prediction
+  in Chinese Pediatric Patients with Systemic Lupus Erythematosus. *Drugs R D.*
+  2026.
+* Article (open access): <https://doi.org/10.1007/s40268-026-00549-6>
+* Final PK parameters: main-text Table 2. Study designs (Table S2), the
+  covariate search (Tables S3, S6) and the candidate base models (Table S5)
+  are in the Electronic Supplementary Material.
+
+Wu 2026 updates the global paediatric belimumab population PK model with data
+from a Chinese paediatric IV study and its SC extension, in which the same
+patients switched from 10 mg/kg IV every 4 weeks to weight-banded 200 mg SC.
+The model is a two-compartment model with first-order SC absorption, a fixed
+lag time and SC bioavailability; body weight scales clearances and volumes,
+baseline IgG and albumin act on CL, and concentrations measured in the two
+mainland Chinese studies are 34% lower than predicted for the global studies.
+The paper then simulates steady-state average concentrations (`Cavg_ss`) for
+the IV regimen and two SC regimens in a virtual Chinese paediatric population
+and predicts the SLE Responder Index (SRI) response with the exposure-response
+(E-R) model of Wu 2025, which is packaged separately as
+`Wu_2025_belimumab_sri`.
+
+```{r load-models}
+mod <- readModelDb("Wu_2026_belimumab")
+ui <- rxode2::rxode(mod)
+ini_pk <- stats::setNames(ui$iniDf$est, ui$iniDf$name)
+ui_er <- rxode2::rxode(readModelDb("Wu_2025_belimumab_sri"))
+ini_er <- stats::setNames(ui_er$iniDf$est, ui_er$iniDf$name)
+```
+
+# Population
+
+The PK analysis pooled 1003 concentrations from 120 paediatric patients with
+SLE in four studies (Table 1): PLUTO IV (53), PLUTO SC (25), the Chinese
+paediatric IV study (26) and the Chinese paediatric SC study (16, the same
+patients after switching from IV). Median age was 14.0 years (range 6-18),
+median body weight 53.15 kg (17.0-85.5), median IgG 12.52 g/L (3.79-31.20) and
+median albumin 44.0 g/L (24-53); 83.3% were female. IV dosing was 10 mg/kg
+every 2 weeks for three doses and every 4 weeks thereafter; SC dosing was
+200 mg weekly for at least 50 kg, every 10 days for 30 to under 50 kg and every
+2 weeks for 15 to under 30 kg (Table S2). The same information is in the
+`population` metadata of the model file.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | Two-compartment, first-order SC absorption with lag, first-order elimination | Methods 'Population PK Model Development' |
+| CL (reference patient) | 158 mL/day | Table 2 |
+| Vc | 1930 mL | Table 2 |
+| Q | 695 mL/day | Table 2 |
+| Vp | 2000 mL | Table 2 |
+| Ka | 0.34 1/day | Table 2 |
+| Alag | 0.179 day (fixed) | Table 2 |
+| Fsc | 77.9% | Table 2 |
+| Body-weight exponent on CL and Q | 0.434, reference 53.1 kg | Table 2 |
+| Body-weight exponent on Vc and Vp | 0.747, reference 53.1 kg | Table 2 |
+| IgG exponent on CL | 0.405, reference 12.53 g/L | Table 2 |
+| Albumin exponent on CL | -0.889, reference 43 g/L | Table 2 |
+| Mainland-Chinese-study factor on IPRED | 0.66 | Table 2 |
+| omega^2 CL, Cov(CL, Vc), Vc, Vp | 0.0645, 0.0326, 0.0575, 0.249 | Table 2 |
+| sigma^2 proportional, IV / SC datasets | 0.0833 / 0.0325 | Table 2 |
+| sigma^2 additive | 0.01 (fixed; SD = LLOQ 0.1 ug/mL) | Table 2, Methods |
+| Residual model | y = f + f * eps_prop + eps_add | Table 2 footnote |
+| Covariate form | theta * (cov / median)^beta | Methods 'Population PK Model Development' |
+
+The published values are in mL and mL/day; the model file stores them in L and
+L/day, so `central / vc` is in mg/L = ug/mL.
+
+```{r reference-checks}
+# Reference patient (Table 2 footnote / Results): CL 158 mL/day,
+# Vss = Vc + Vp = 3930 mL.
+stopifnot(
+  abs(exp(ini_pk[["lcl"]]) * 1000 - 158) < 1e-6,
+  abs((exp(ini_pk[["lvc"]]) + exp(ini_pk[["lvp"]])) * 1000 - 3930) < 1e-6
+)
+```
+
+# Typical-value Cavg_ss at the Table 3 weight-band medians
+
+`Cavg_ss` is `F * Dose / (CL * tau)` for SC and `10 mg/kg * WT / (CL * tau)`
+for IV (Methods 'Exposure Metrics'), times 0.66 for a mainland Chinese patient.
+At the median weight, albumin (43 g/L) and IgG (12.6 g/L) of each Table 3
+weight band, the typical-patient value lands close to the simulated median the
+paper reports for that band.
+
+```{r typical-cavg}
+cavg_typ <- function(wt, route, tau) {
+  cl <- exp(ini_pk[["lcl"]]) * (wt / 53.1)^ini_pk[["e_wt_cl"]] *
+    (12.6 / 12.53)^ini_pk[["e_igg_cl"]] * (43 / 43)^ini_pk[["e_alb_cl"]]
+  dose <- if (route == "IV") 10 * wt else exp(ini_pk[["lfdepot"]]) * 200
+  dose / (cl * tau) * ini_pk[["e_region_china_cc"]]
+}
+typ <- tibble::tribble(
+  ~band, ~wt, ~tau_sc, ~iv_paper, ~sc_paper,
+  "Three bands: 15-<30 kg", 22.53, 14, 47.48, 66.88,
+  "Three bands: 30-<50 kg", 40.63, 10, 66.17, 72.28,
+  "Three bands: >=50 kg", 60.12, 7, 85.81, 84.12,
+  "Two bands: 15-<40 kg", 25.49, 14, 51.64, 62.64,
+  "Two bands: >=40 kg", 53.16, 7, 79.37, 89.51
+) |>
+  mutate(
+    iv_typ = cavg_typ(wt, "IV", 28),
+    sc_typ = cavg_typ(wt, "SC", tau_sc)
+  )
+typ |>
+  mutate(across(c(iv_typ, sc_typ), \(x) round(x, 1))) |>
+  select(band, wt, iv_typ, iv_paper, sc_typ, sc_paper) |>
+  rename(
+    "Weight band" = band, "Median WT (kg)" = wt,
+    "IV typical" = iv_typ, "IV Table 3 median" = iv_paper,
+    "SC typical" = sc_typ, "SC Table 3 median" = sc_paper
+  ) |>
+  knitr::kable(caption = "Typical-patient Cavg_ss (ug/mL, mainland Chinese) against the Table 3 simulated medians.")
+
+stopifnot(
+  all(abs(typ$iv_typ / typ$iv_paper - 1) < 0.10),
+  all(abs(typ$sc_typ / typ$sc_paper - 1) < 0.10)
+)
+```
+
+# Virtual Chinese paediatric cohort (Table 3)
+
+The paper sampled 100 000 children aged 5-17 years from NHANES 2017-2020 with
+SLE-specific body-size corrections and resampled albumin and IgG from PLUTO IV.
+Those individual records are not available, so the cohort here is rebuilt from
+the Table 3 summaries: body weight log-normal with the overall median
+(38.37 kg) and 90% interval (17.57-77.00 kg), sampled within each weight band;
+IgG log-normal (median 12.6 g/L, 90% interval 6.79-24.10); albumin normal
+(median 43 g/L, SD 5 g/L, truncated to 24-53 g/L). Each weight band has 100
+patients per regimen. All patients carry `REGION_CHINA = 1`, as in the paper's
+simulations.
+
+```{r cohort}
+set.seed(2026)
+n_band <- 100
+wt_meanlog <- log(38.37)
+wt_sdlog <- log(77.00 / 17.57) / (2 * qnorm(0.95))
+draw_wt <- function(n, lo, hi) {
+  p <- runif(n, plnorm(lo, wt_meanlog, wt_sdlog), plnorm(hi, wt_meanlog, wt_sdlog))
+  qlnorm(p, wt_meanlog, wt_sdlog)
+}
+bands <- tibble::tribble(
+  ~scheme, ~band, ~lo, ~hi, ~tau_sc,
+  "Three bands", "15-<30 kg", 15, 30, 14,
+  "Three bands", "30-<50 kg", 30, 50, 10,
+  "Three bands", ">=50 kg", 50, 130, 7,
+  "Two bands", "15-<40 kg", 15, 40, 14,
+  "Two bands", ">=40 kg", 40, 130, 7
+)
+patients <- bands |>
+  rowwise() |>
+  reframe(
+    scheme = scheme, band = band, tau_sc = tau_sc,
+    WT = draw_wt(n_band, lo, hi)
+  ) |>
+  mutate(
+    IGG = rlnorm(n(), log(12.6), log(24.10 / 6.79) / (2 * qnorm(0.95))),
+    ALB = pmin(pmax(rnorm(n(), 43, 5), 24), 53),
+    REGION_CHINA = 1L
+  )
+cohort <- bind_rows(
+  mutate(patients, route = "IV"),
+  mutate(patients, route = "SC")
+) |>
+  mutate(
+    id = row_number(),
+    arm = paste(scheme, band, route, sep = " | "),
+    ROUTE_IV = as.integer(route == "IV")
+  )
+```
+
+Dosing runs for a year so that patients with a large peripheral volume (and so
+a long terminal half-life) also reach steady state: IV 10 mg/kg as a 1-hour
+infusion on days 0, 14 and 28 and then every 4 weeks to day 336; SC 200 mg at
+the weight-band interval up to day 357 (weekly), 350 (every 10 days or every
+2 weeks). `Cavg_ss` is taken over one dosing interval after the final dose.
+
+```{r simulate-cohort}
+make_doses <- function(d) {
+  if (d$route[1] == "IV") {
+    times <- c(0, 14, seq(28, 336, by = 28))
+    tibble::tibble(time = times, amt = 10 * d$WT[1], rate = 10 * d$WT[1] * 24, cmt = "central")
+  } else {
+    times <- seq(0, 364 - d$tau_sc[1], by = d$tau_sc[1])
+    tibble::tibble(time = times, amt = 200, rate = 0, cmt = "depot")
+  }
+}
+dose_df <- cohort |>
+  group_by(id) |>
+  group_modify(\(d, k) make_doses(d)) |>
+  ungroup() |>
+  mutate(evid = 1L)
+last_dose <- dose_df |>
+  group_by(id) |>
+  summarise(start = max(time), .groups = "drop")
+obs_df <- cohort |>
+  select(id) |>
+  tidyr::crossing(time = sort(unique(c(0, seq(322, 364, by = 0.5), 336 + 1 / 24)))) |>
+  mutate(amt = NA_real_, rate = NA_real_, cmt = "central", evid = 0L)
+covs <- cohort |> select(id, WT, IGG, ALB, REGION_CHINA, ROUTE_IV, arm)
+events <- bind_rows(dose_df, obs_df) |>
+  left_join(covs, by = "id") |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20260549)
+sim <- rxode2::rxSolve(ui, events, keep = "arm", returnType = "data.frame")
+stopifnot(!anyNA(sim$Cc))
+```
+
+## PKNCA: Cavg_ss over the last dosing interval
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, arm)
+dose_nca <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, arm)
+intervals <- last_dose |>
+  left_join(distinct(cohort, id, arm, route, tau_sc), by = "id") |>
+  mutate(end = start + ifelse(route == "IV", 28, tau_sc), cav = TRUE, cmax = TRUE, cmin = TRUE) |>
+  select(id, arm, start, end, cav, cmax, cmin)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_df, Cc ~ time | arm + id, concu = "ug/mL", timeu = "day"),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | arm + id, doseu = "mg"),
+  intervals = intervals
+))
+nca_tbl <- as.data.frame(nca_res$result)
+```
+
+The NCA `Cavg_ss` should equal the analytic `F * Dose / (CL * tau)` computed
+from each simulated patient's own clearance. Both use the same drawn
+parameters, so the remaining difference is trapezoidal error plus, for the few
+patients with a very large peripheral volume, a residual approach to steady
+state; the check bounds the median tightly and the 90th percentile loosely.
+
+```{r analytic-check}
+cl_ind <- sim |>
+  group_by(id) |>
+  summarise(cl = first(cl), .groups = "drop") |>
+  left_join(cohort, by = "id") |>
+  mutate(
+    tau = ifelse(route == "IV", 28, tau_sc),
+    dose = ifelse(route == "IV", 10 * WT, exp(ini_pk[["lfdepot"]]) * 200),
+    cav_analytic = dose / (cl * tau) * ini_pk[["e_region_china_cc"]]
+  )
+chk <- nca_tbl |>
+  filter(PPTESTCD == "cav") |>
+  left_join(select(cl_ind, id, cav_analytic), by = "id") |>
+  mutate(pct_diff = 100 * (PPORRES - cav_analytic) / cav_analytic)
+stopifnot(
+  abs(median(chk$pct_diff)) < 0.5,
+  quantile(abs(chk$pct_diff), 0.9) < 1.5
+)
+```
+
+```{r nca-compare}
+reference <- tibble::tribble(
+  ~arm, ~cav,
+  "Three bands | 15-<30 kg | IV", 47.48,
+  "Three bands | 15-<30 kg | SC", 66.88,
+  "Three bands | 30-<50 kg | IV", 66.17,
+  "Three bands | 30-<50 kg | SC", 72.28,
+  "Three bands | >=50 kg | IV", 85.81,
+  "Three bands | >=50 kg | SC", 84.12,
+  "Two bands | 15-<40 kg | IV", 51.64,
+  "Two bands | 15-<40 kg | SC", 62.64,
+  "Two bands | >=40 kg | IV", 79.37,
+  "Two bands | >=40 kg | SC", 89.51
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = filter(nca_tbl, PPTESTCD == "cav"),
+  reference = reference,
+  by = "arm",
+  units = c(cav = "ug/mL")
+)
+knitr::kable(cmp, caption = "Median Cavg_ss: simulated (PKNCA, 100 per arm) against Wu 2026 Table 3 (35 000 to 52 000 per band).")
+
+cav_chk <- nca_tbl |>
+  filter(PPTESTCD == "cav") |>
+  group_by(arm) |>
+  summarise(med = median(PPORRES), .groups = "drop") |>
+  left_join(reference, by = "arm") |>
+  mutate(pct = 100 * (med - cav) / cav)
+stopifnot(all(abs(cav_chk$pct) < 15))
+```
+
+Every simulated median is within 15% of Table 3, and the differences are
+typically a few percent. The remaining gap is expected from the reconstructed covariate distributions: the
+paper's NHANES-based weights and resampled albumin and IgG cannot be recovered
+from medians and 90% ranges.
+
+```{r gmr}
+gmr <- nca_tbl |>
+  filter(PPTESTCD == "cav") |>
+  left_join(distinct(cohort, id, scheme, band, route), by = "id") |>
+  group_by(scheme, band, route) |>
+  summarise(gm = exp(mean(log(PPORRES))), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = route, values_from = gm) |>
+  mutate(gmr = SC / IV)
+gmr |>
+  mutate(paper = c(1.41, 1.09, 0.97, 1.21, 1.12)[match(
+    paste(scheme, band),
+    c(
+      "Three bands 15-<30 kg", "Three bands 30-<50 kg", "Three bands >=50 kg",
+      "Two bands 15-<40 kg", "Two bands >=40 kg"
+    )
+  )]) |>
+  mutate(across(c(IV, SC, gmr), \(x) signif(x, 3))) |>
+  rename(
+    "Scheme" = scheme, "Weight band" = band, "IV geomean" = IV,
+    "SC geomean" = SC, "SC/IV ratio" = gmr, "Paper ratio (Fig. 3)" = paper
+  ) |>
+  knitr::kable(caption = "Geometric-mean SC/IV Cavg_ss ratio by weight band; the paper's acceptance range is 0.5-2.0.")
+stopifnot(all(gmr$gmr > 0.5 & gmr$gmr < 2))
+```
+
+```{r cav-box, fig.cap = "Simulated Cavg_ss by weight band and route; compare Wu 2026 Figure 3."}
+nca_tbl |>
+  filter(PPTESTCD == "cav") |>
+  left_join(distinct(cohort, id, scheme, band, route), by = "id") |>
+  ggplot(aes(band, PPORRES, fill = route)) +
+  geom_boxplot(outlier.size = 0.5) +
+  facet_wrap(~scheme, scales = "free_x") +
+  labs(x = "Weight band", y = "Cavg_ss (ug/mL)", fill = "Route")
+```
+
+# Concentration-time profiles (Figure 1)
+
+Figure 1 is a visual predictive check stratified by study. The panels below
+simulate three of its designs with 200 patients each: PLUTO IV (global,
+10 mg/kg IV), PLUTO SC at least 50 kg (global, 200 mg weekly) and the Chinese
+paediatric IV-to-SC switch at least 50 kg (IV to week 48, then 200 mg SC weekly
+for 12 weeks from day 364). Body weight is log-normal around each study's
+Table 1 median; IgG and albumin are drawn as above around the study medians.
+The bands show between-subject variability only, as in Figure 1.
+
+```{r vpc-sim}
+set.seed(11)
+draw_study <- function(n, wt_med, lo, hi, igg_med, alb_med, china) {
+  ml <- log(wt_med)
+  p <- runif(n, plnorm(lo, ml, 0.3), plnorm(hi, ml, 0.3))
+  tibble::tibble(
+    WT = qlnorm(p, ml, 0.3),
+    IGG = rlnorm(n, log(igg_med), 0.385),
+    ALB = pmin(pmax(rnorm(n, alb_med, 5), 24), 53),
+    REGION_CHINA = china
+  )
+}
+vpc_pat <- bind_rows(
+  mutate(draw_study(200, 52.30, 17, 85.5, 14.50, 43, 0L), study = "PLUTO IV"),
+  mutate(draw_study(200, 60, 50, 78.5, 10.97, 44, 0L), study = "PLUTO SC >=50 kg"),
+  mutate(draw_study(200, 58, 50, 77.5, 10.92, 42.5, 1L), study = "Chinese IV then SC >=50 kg")
+) |>
+  mutate(id = row_number())
+
+iv_sched <- c(0, 14, seq(28, 336, by = 28))
+vpc_dose <- vpc_pat |>
+  group_by(id) |>
+  group_modify(\(d, k) {
+    if (d$study == "PLUTO SC >=50 kg") {
+      tibble::tibble(time = seq(0, 364, by = 7), amt = 200, rate = 0, cmt = "depot", ROUTE_IV = 0L)
+    } else {
+      iv <- tibble::tibble(
+        time = if (d$study == "PLUTO IV") seq(0, 364, by = 28) |> c(14) |> sort() else iv_sched,
+        amt = 10 * d$WT, rate = 10 * d$WT * 24, cmt = "central", ROUTE_IV = 1L
+      )
+      if (d$study == "PLUTO IV") {
+        iv
+      } else {
+        bind_rows(iv, tibble::tibble(
+          time = seq(364, 441, by = 7), amt = 200, rate = 0, cmt = "depot", ROUTE_IV = 0L
+        ))
+      }
+    }
+  }) |>
+  ungroup() |>
+  mutate(evid = 1L)
+vpc_obs <- vpc_pat |>
+  select(id, study) |>
+  tidyr::crossing(time = sort(unique(c(seq(0, 448, by = 1), 1 / 24)))) |>
+  mutate(
+    amt = NA_real_, rate = NA_real_, cmt = "central", evid = 0L,
+    ROUTE_IV = as.integer(!(study == "PLUTO SC >=50 kg" | (study != "PLUTO IV" & time >= 364)))
+  ) |>
+  select(-study)
+vpc_events <- bind_rows(vpc_dose, vpc_obs) |>
+  left_join(select(vpc_pat, id, study, WT, IGG, ALB, REGION_CHINA), by = "id") |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20260101)
+vpc <- rxode2::rxSolve(ui, vpc_events, keep = "study", returnType = "data.frame")
+```
+
+```{r vpc-plot, fig.cap = "Simulated belimumab concentrations (median and 90% interval of between-subject variability); compare Wu 2026 Figure 1."}
+vpc_sum <- vpc |>
+  group_by(study, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc_sum, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4") +
+  facet_wrap(~study, scales = "free_y") +
+  labs(x = "Time (day)", y = "Belimumab concentration (ug/mL)")
+```
+
+The PLUTO SC at least 50 kg panel of Figure 1 plateaus at a median of about
+130 ug/mL (read by the maintainers from the figure between days 100 and 365).
+
+```{r vpc-check}
+plateau <- vpc_sum |>
+  filter(study == "PLUTO SC >=50 kg", time >= 100, time <= 365) |>
+  summarise(m = median(p50)) |>
+  pull(m)
+plateau
+stopifnot(abs(plateau / 130 - 1) < 0.20)
+```
+
+# Exposure-response: the plateau of the SRI curve
+
+Table 4 and Figure 4 feed the simulated `Cavg_ss` into 1000 bootstrapped
+parameter sets of the Wu 2025 E-R model with SELENA-SLEDAI scores resampled
+from the paediatric studies; neither the bootstrap sets nor the sampled scores
+are published, so the predicted response rates are not reproduced exactly.
+The paper's conclusion, that every regimen reaches the plateau of the E-R
+curve, can be checked with the point estimates of `Wu_2025_belimumab_sri`
+(EC50 `r signif(exp(ini_er[["lec50"]]), 3)` ug/mL): the fraction of the maximal
+drug effect `Cavg / (Cavg + EC50)` is above 0.8 for the median patient of
+every weight band and regimen.
+
+```{r er}
+ec50 <- exp(ini_er[["lec50"]])
+er <- nca_tbl |>
+  filter(PPTESTCD == "cav") |>
+  left_join(distinct(cohort, id, scheme, band, route), by = "id") |>
+  mutate(frac = PPORRES / (PPORRES + ec50))
+er_sum <- er |>
+  group_by(scheme, band, route) |>
+  summarise(
+    median_frac = median(frac),
+    p10_frac = quantile(frac, 0.1),
+    .groups = "drop"
+  )
+knitr::kable(er_sum, digits = 3, caption = "Fraction of the maximal E-R drug effect reached by simulated patients.")
+stopifnot(all(er_sum$median_frac > 0.8))
+
+# SRI response probability for an illustrative patient (SELENA-SLEDAI 10 or
+# more, neither Black nor Hawaiian/Native American, not study BEL112341).
+d <- tibble::tibble(
+  id = 1:3, time = 0, evid = 0L, amt = NA_real_,
+  CAV = c(0, median(filter(er, route == "IV")$PPORRES), median(filter(er, route == "SC")$PPORRES)),
+  SCORE_SLEDAI = 12, STUDY_BEL112341 = 0L, RACE_BLACK = 0L,
+  RACE_NATIVE_AMERICAN_HAWAIIAN = 0L
+)
+sri <- rxode2::rxSolve(rxode2::zeroRe(ui_er), d, returnType = "data.frame")
+tibble::tibble(
+  Exposure = c("Placebo", "IV median Cavg_ss", "SC median Cavg_ss"),
+  `Cavg_ss (ug/mL)` = round(d$CAV, 1),
+  `P(SRI response), %` = round(100 * sri$prob_sri, 1)
+) |>
+  knitr::kable(caption = "Illustrative SRI response probabilities from the point estimates of Wu 2025.")
+```
+
+# Assumptions and deviations
+
+* **Units.** Table 2 reports CL, Q, Vc and Vp in mL/day and mL; the model
+  stores them in L/day and L so that `Cc` is in ug/mL.
+* **Mainland-Chinese-study factor.** The source applies the 0.66 factor to the
+  individual prediction (`IPRED x theta_REGCN`), and the residual error to the
+  scaled prediction; the model does the same through `REGION_CHINA`. The paper
+  does not attribute the shift to a physiological cause, so it does not change
+  CL, the volumes or the half-life. Set `REGION_CHINA = 0` for a prediction of
+  the concentrations measured in the global studies.
+* **Route-specific residual error.** The proportional SD differs between the
+  IV and SC datasets (Table 2). The column `ROUTE_IV` selects it per record,
+  because the Chinese paediatric patients contributed IV records first and SC
+  records after the switch. It does not change any structural parameter.
+* **Per-study baselines.** The source re-baselined body weight and IgG at the
+  start of the Chinese paediatric SC study (`WTBLPS`, `IGGBLPS`); albumin is the
+  pre-treatment value. The packaged model takes the baseline values as
+  supplied; the simulations here hold them constant within a patient.
+* **Infusion duration.** Not stated in the paper; IV doses are simulated as
+  1-hour infusions, which only affects the peak, not `Cavg_ss`.
+* **Virtual population.** The NHANES-based population of Table 3 cannot be
+  rebuilt from the paper, so body weight, IgG and albumin are drawn from
+  distributions matching the Table 3 medians and 90% intervals (log-normal
+  weight sampled within band, log-normal IgG, normal albumin with an assumed
+  SD of 5 g/L truncated to the observed 24-53 g/L range). Age and sex are not
+  model covariates and are not simulated.
+* **Figure 1 designs.** Weight spread (log-scale SD 0.3), IgG spread and
+  albumin spread for the three study panels are assumptions around the
+  Table 1 medians; the Chinese SC switch is placed at day 364 following the
+  study design (48 weeks of IV, then 12 weeks of SC).
+* **E-R prediction.** Table 4 uses 1000 bootstrapped E-R parameter sets and
+  resampled paediatric SELENA-SLEDAI scores, neither of which is published;
+  the check here uses the point estimates of `Wu_2025_belimumab_sri` and
+  tests the plateau claim, not the response rates.

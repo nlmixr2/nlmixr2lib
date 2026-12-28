@@ -110,17 +110,17 @@ Brussee_2018_midazolam_pbpk <- function() {
     lka            <- fixed(log(10));   label("Midazolam absorption rate constant (1/h)")                                   # Brussee 2018 Methods (Eq. 4 paragraph; Table 1 K_a = 10 1/h)
 
     # Midazolam intrinsic hepatic clearance.
-    lcl_int_h      <- log(6.7);         label("Midazolam intrinsic hepatic clearance; unbound-blood basis (L/h)")           # Brussee 2018 Table 2 (CL_H,int = 6.7 L/h, RSE 10%)
+    lclint_hepatic      <- log(6.7);         label("Midazolam intrinsic hepatic clearance; unbound-blood basis (L/h)")           # Brussee 2018 Table 2 (CL_H,int = 6.7 L/h, RSE 10%)
 
     # Midazolam intrinsic gut wall clearance. Table 2 reports 19.6 mL/h
     # (RSE 178%); 19.6 mL/h = 0.0196 L/h.
-    lcl_int_g      <- log(0.0196);      label("Midazolam intrinsic gut wall clearance; unbound basis (L/h)")                # Brussee 2018 Table 2 (CL_G,int = 19.6 mL/h = 0.0196 L/h, RSE 178%)
+    lclint_gut      <- log(0.0196);      label("Midazolam intrinsic gut wall clearance; unbound basis (L/h)")                # Brussee 2018 Table 2 (CL_G,int = 19.6 mL/h = 0.0196 L/h, RSE 178%)
 
     # Midazolam apparent volume of distribution (empirical central in blood).
     lvc            <- log(3.0);         label("Midazolam apparent volume of distribution; blood basis (L)")                 # Brussee 2018 Table 2 (V = 3.0 L, RSE 11%)
 
     # 1-OH-midazolam intrinsic hepatic clearance.
-    lcl_int_h_1ohm <- log(8.9);         label("1-OH-midazolam intrinsic hepatic clearance; unbound-blood basis (L/h)")      # Brussee 2018 Table 2 (CL_H,int,M = 8.9 L/h, RSE 22%)
+    lclint_hepatic_1ohm <- log(8.9);         label("1-OH-midazolam intrinsic hepatic clearance; unbound-blood basis (L/h)")      # Brussee 2018 Table 2 (CL_H,int,M = 8.9 L/h, RSE 22%)
 
     # 1-OH-midazolam apparent volume of distribution.
     lvc_1ohm       <- log(2.7);         label("1-OH-midazolam apparent volume of distribution; blood basis (L)")            # Brussee 2018 Table 2 (V_M = 2.7 L, RSE 43%)
@@ -128,9 +128,9 @@ Brussee_2018_midazolam_pbpk <- function() {
     # IIV. Brussee 2018 Table 2 reports omega^2 variances directly on the
     # log-eta scale (paper Eq. 9 lognormal individual-parameter model).
     # No IIV was reported on CL_G,int (Table 2 shows "-" for that row).
-    etalcl_int_h       ~ 0.887                                                                                              # Brussee 2018 Table 2 (omega^2_CL_H,int = 0.887, RSE 26%)
+    etalclint_hepatic       ~ 0.887                                                                                              # Brussee 2018 Table 2 (omega^2_CL_H,int = 0.887, RSE 26%)
     etalvc             ~ 0.603                                                                                              # Brussee 2018 Table 2 (omega^2_V = 0.603, RSE 26%)
-    etalcl_int_h_1ohm  ~ 0.832                                                                                              # Brussee 2018 Table 2 (omega^2_CL_H,int,M = 0.832, RSE 42%)
+    etalclint_hepatic_1ohm  ~ 0.832                                                                                              # Brussee 2018 Table 2 (omega^2_CL_H,int,M = 0.832, RSE 42%)
     etalvc_1ohm        ~ 0.887                                                                                              # Brussee 2018 Table 2 (omega^2_V_M = 0.887, RSE 48%)
 
     # Residual error -- combined additive + proportional on the linear scale
@@ -207,23 +207,23 @@ Brussee_2018_midazolam_pbpk <- function() {
 
     # ===== Individual PK parameters =====
     ka              <- exp(lka)
-    cl_int_h        <- exp(lcl_int_h + etalcl_int_h)
-    cl_int_g        <- exp(lcl_int_g)
+    clint_hepatic        <- exp(lclint_hepatic + etalclint_hepatic)
+    clint_gut        <- exp(lclint_gut)
     vc              <- exp(lvc + etalvc)
-    cl_int_h_1ohm   <- exp(lcl_int_h_1ohm + etalcl_int_h_1ohm)
+    clint_hepatic_1ohm   <- exp(lclint_hepatic_1ohm + etalclint_hepatic_1ohm)
     vc_1ohm         <- exp(lvc_1ohm + etalvc_1ohm)
 
     # ===== Extraction ratios =====
     # Gut wall extraction (Brussee 2018 Eq. 2; Yang 2007 Qgut model).
-    eg <- (fu_g * cl_int_g) / (fu_g * cl_int_g + q_gut)
+    eg <- (fu_g * clint_gut) / (fu_g * clint_gut + q_gut)
 
     # Hepatic extraction of parent (Brussee 2018 Eq. 1; well-stirred model).
-    eh <- (fu_b * cl_int_h) / (fu_b * cl_int_h + q_h)
+    eh <- (fu_b * clint_hepatic) / (fu_b * clint_hepatic + q_h)
 
     # Hepatic extraction of 1-OH-midazolam (Brussee 2018; same well-stirred
     # formulation applied to the metabolite).
-    eh_1ohm <- (fu_b_1ohm * cl_int_h_1ohm) /
-               (fu_b_1ohm * cl_int_h_1ohm + q_h)
+    eh_1ohm <- (fu_b_1ohm * clint_hepatic_1ohm) /
+               (fu_b_1ohm * clint_hepatic_1ohm + q_h)
 
     # Bioavailabilities (Brussee 2018 Eq. 5 with F_a = 1, Gorski 1994 ref 10).
     fg <- 1 - eg

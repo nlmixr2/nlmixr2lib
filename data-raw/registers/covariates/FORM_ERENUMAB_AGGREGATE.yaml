@@ -1,0 +1,17 @@
+names:
+- FORM_ERENUMAB_AGGREGATE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the administered erenumab dose was aggregated antibody; 0 = monomeric
+  erenumab. Per-dose-record indicator.
+reference_category: 0 (monomeric erenumab).
+example_models: Gupta_2025_erenumab_rat.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` family. Protein aggregation
+  is a drug-product quality attribute rather than a dosage form, but it is recorded
+  per dose like the other `FORM_` indicators. Confounded with `STUDY_ERENUMAB_S2`
+  in the founding data set (aggregates were given only in Study 2, and at a 10-fold
+  lower dose than the monomer), so the aggregate effects also absorb any study-level
+  difference in typical values.
+gloss: canonical for the aggregated-erenumab versus monomeric-erenumab dose indicator
+section: Formulation / assay / study

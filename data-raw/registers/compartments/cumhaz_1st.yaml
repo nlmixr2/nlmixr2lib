@@ -1,0 +1,13 @@
+names:
+- cumhaz_1st
+role: Cumulative-hazard state for the time-to-first-event Weibull sub-model in repeated-time-to-event
+  models with distinct first-event and subsequent-event hazard sub-models (Abrantes
+  2010 / Lindauer 2017 parameterisation). Integrates the first-event hazard from t
+  = 0 so the first-event survivor function is `sur = exp(-cumhaz_1st)` (the paper's
+  `sur` for "time to first seizure"). Paired with `cumhaz_2nd` for the subsequent-event
+  sub-model.
+example_models: Lindauer_2017_lacosamide_seizure.R
+notes: Member of the `cumhaz_<type>` multi-hazard family alongside `cumhaz`, `cumhaz_os`,
+  `cumhaz_drop`, and `cumhaz_cens`. The paired 2nd-event canonical is `cumhaz_2nd`.
+gloss: canonical first-event cumulative-hazard (repeated-time-to-event sub-model)
+section: Survival / dropout cumulative-hazard compartments
