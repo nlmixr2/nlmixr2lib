@@ -6802,6 +6802,8 @@ navbar:
         href: articles/Huppe_2023_fosfomycin.html
       - text: "Fosfomycin (Kane 2021)"
         href: articles/Kane_2021_fosfomycin.html
+      - text: "Fosfomycin (Kuiper 2020)"
+        href: articles/Kuiper_2020_fosfomycin.html
       - text: "Fosfomycin adult (Kane 2021)"
         href: articles/Kane_2021_fosfomycin.html
       - text: "Fosfomycin horse (Kuroda 2024)"
@@ -20415,6 +20417,7 @@ articles:
   - articles/Kuchimanchi_2024_dostarlimab
   - articles/Kudryashova_2024_nsclc_survival_mbma
   - articles/Kuester_2008_matuzumab
+  - articles/Kuiper_2020_fosfomycin
   - articles/Kumar_2024_mAb_popPBPK
   - articles/Kumar_2025_upifitamabRilsodotin
   - articles/Kumar_2026_csx1004
