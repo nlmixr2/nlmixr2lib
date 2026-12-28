@@ -1,0 +1,24 @@
+names:
+- SEXF_PCT
+type: continuous
+scope: general
+units: '%'
+description: Study-arm-level percentage (0-100) of the enrolled cohort who are female,
+  matching the individual-level `SEXF` canonical. Continuous covariate scaled in percent
+  (not fraction).
+source_aliases:
+- alias: MaleP
+  note: '`MaleP` -- Zou 2026 Monolix column (percentage male; `SEXF_PCT = 100 - MaleP`).'
+  from: bullet
+example_models:
+- Leil_2021_rheumatoidArthritis_das28_mbma.R
+- Zou_2026_pembrolizumab_qol_mbma.R
+- Li_2017_nhl_pfs_mbma.R
+notes: 'Reference: continuous; a paper that reports the percentage MALE maps as `SEXF_PCT
+  = 100 - percent male`. MBMA study-arm-level covariate in the `<CONCEPT>_PCT` family
+  (percent 0-100, divided by 100 inside `model()` when used as a fraction). Distinct
+  from the per-subject binary `SEXF`. When the source dichotomises the percentage,
+  keep the column continuous and derive the indicator in `model()` so the cut point
+  stays visible.'
+gloss: canonical for female cohort prevalence percentage
+section: Formulation / assay / study

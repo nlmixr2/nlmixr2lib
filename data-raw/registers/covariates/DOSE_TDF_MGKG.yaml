@@ -1,0 +1,22 @@
+names:
+- DOSE_TDF_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Daily systemic tenofovir disoproxil fumarate (TDF) dose that a subject
+  received, in mg of TDF per kg body weight, used as the exposure driver of a landmark
+  dose-response model rather than as a record-level dosing amount. A per-subject (per-cohort)
+  constant that selects where the subject sits on the protection dose-response curve.
+example_models: Wahl_2017_tenofovir_dose.R
+notes: 'Reference: enters the sigmoidal Hill dose-response `prob_protection = E0 +
+  (Emax - E0) * DOSE^H / (EC50^H + DOSE^H)`; 0 is an untreated control, giving `prob_protection
+  = E0`. Member of the `DOSE_<DRUG>_<UNITS>` auto-approve family. `TDF` is tenofovir
+  disoproxil fumarate, the orally-dosed prodrug of tenofovir (TFV); distinct from
+  `DOSE_TAF_MG`, which is the alafenamide prodrug, and the unit basis differs (mg/kg
+  body-weight-normalized here versus total mg there). This is the only member of the
+  family reported per kg body weight because the founding study is a preclinical mouse
+  model dosed on a mg/kg basis; a future clinical TDF model with a fixed mg dose should
+  register `DOSE_TDF_MG` rather than reuse this name, so the unit basis stays unambiguous.'
+gloss: canonical for the body-weight-normalized tenofovir disoproxil fumarate dose
+  in mg/kg
+section: Drug exposure metrics

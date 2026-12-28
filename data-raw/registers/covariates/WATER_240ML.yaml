@@ -1,0 +1,17 @@
+names:
+- WATER_240ML
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the oral dose was swallowed with 240 mL of water; 0 = with up to
+  120 mL of water. Per-dose-record covariate.
+reference_category: 0 (up to 120 mL of water; the founding paper studied 50 mL and
+  120 mL and did not distinguish them in the final model).
+example_models: Overgaard_2021_semaglutide.R
+notes: '`240ML` is a level token naming the contrasted volume, in the manner of `MEAL_PREDOSE_2H`,
+  not a units suffix. Specific scope: the binary cut reflects the founding paper''s
+  design (50 vs 120 vs 240 mL, with 50 vs 120 mL removed by backward elimination);
+  a paper that models water volume continuously should register a continuous column
+  rather than reuse this indicator. Distinct from `FLUID_IN_24H` (daily fluid intake).'
+gloss: canonical for oral dose taken with 240 mL of water indicator
+section: Formulation / assay / study

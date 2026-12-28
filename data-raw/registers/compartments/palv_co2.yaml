@@ -1,0 +1,8 @@
+names:
+- palv_co2
+role: Alveolar / arterial CO2 partial pressure (mmHg) gas-exchange state; balances
+  minute-ventilation washout against mixed-venous CO2 delivery (Magosso / Ursino gas-exchange
+  ODE).
+example_models: Mann_2022_respiratory_physiology.R
+gloss: canonical alveolar / arterial CO2 partial pressure
+section: Mann 2022 respiratory / cerebrovascular physiology states

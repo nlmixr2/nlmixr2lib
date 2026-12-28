@@ -1,0 +1,23 @@
+names:
+- CONMED_FC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the regimen includes the FC backbone (fludarabine plus cyclophosphamide),
+  0 = otherwise.
+reference_category: 0 (no FC backbone; in Jamois 2019 the reference is obinutuzumab
+  without chemotherapy).
+source_aliases:
+- alias: FC
+  note: '`FC` (Jamois 2019 Table S1 row `k_des,FC`, Table S2 row ''FC Administered'').'
+  from: bullet
+example_models:
+- Jamois_2019_obinutuzumab.R
+- Gibiansky_2019_obinutuzumab.R
+notes: A regimen-composite indicator in the `CONMED_<regimen>` sub-family alongside
+  `CONMED_CHOP`, `CONMED_AVD` and `CONMED_EOX`, not a single-INN column. Distinct
+  from single-drug `CONMED_<INN>` columns; a paper that codes fludarabine or cyclophosphamide
+  alone should register those single-INN canonicals instead.
+gloss: canonical for concomitant fludarabine + cyclophosphamide (FC) chemotherapy
+  backbone indicator
+section: Concomitant / prior medication

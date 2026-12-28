@@ -1,0 +1,22 @@
+names:
+- prol
+role: Self-renewing proliferating-progenitor pool at the head of a Friberg-Karlsson
+  myelosuppression chain (`prol` -> `transit1`... `transitN` -> `circ`). The drug
+  effect and the `(circ0 / circ)^gamma` rebound-feedback term act on the proliferation
+  rate of this state.
+example_models:
+- Hansson_2013_sunitinib_myelosuppression.R
+- Fukae_2024_valemetostat.R
+notes: 'Names the proliferating head state explicitly when the source model separates
+  proliferation from a numbered `transit1..N` maturation chain feeding the canonical
+  `circ` circulating pool (some library models instead use the `precursor1..N` chain
+  form documented under `circ`). Distinct from `cycling_cells` (the Simeoni 2004 oncology
+  TGI proliferating pool); `prol` is the hematopoietic stem/progenitor pool of the
+  neutrophil / platelet / leukocyte maturation cascade. Numbered variants `prol1`,
+  `prol2`, ... are accepted via `compartmentRegex` when a modified Friberg model splits
+  the proliferating pool into parallel sub-pools of different drug sensitivity that
+  feed a common transit chain (`Fukae_2024_valemetostat.R`: `prol1` inhibited through
+  an `effect` compartment, `prol2` inhibited directly by the central unbound concentration,
+  both feeding `transit1`); a model with a single pool uses the bare canonical `prol`.'
+gloss: canonical Friberg proliferating-cell pool
+section: Friberg myelosuppression chains

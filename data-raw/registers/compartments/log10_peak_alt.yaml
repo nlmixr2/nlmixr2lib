@@ -1,0 +1,14 @@
+names:
+- log10_peak_alt
+- log10_peak_ast
+role: 'Per-subject scalar endpoint: base-10 logarithm of the highest serum alanine
+  (ALT) or aspartate (AST) aminotransferase activity observed after the start of treatment,
+  with the activity in U/L. Observation variable of an exposure-response model of
+  drug-induced liver injury; one value per subject, no ODE state.'
+example_models: Watson_2019_fexinidazole.R
+notes: 'Kept on the log10 scale the source modelled, like `log10_viral_load`, so the
+  sigmoid parameters keep their published meaning; `10^log10_peak_alt` gives U/L.
+  Distinct from the registered time-varying transaminase states and from `lnalt` (a
+  natural-log ALT time course): this is a per-subject peak.'
+gloss: canonical log10 peak liver transaminase
+section: Standard clinical PD-output biomarkers

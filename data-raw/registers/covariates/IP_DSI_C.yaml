@@ -1,0 +1,18 @@
+names:
+- IP_DSI_C
+type: continuous
+scope: specific
+units: h
+description: Individual inflection-point time (h) at which the sigmoid step function
+  governing tablet movement from the distal small intestine to the colon equals 0.5.
+  Not fed / fasted stratified in the Henin 2012 GITT framework. Sampled per subject
+  as `IP_DSI_C = MRT_dsi * exp(eta)` with MRT_dsi = 1.22 h, VRT_dsi = 1.48 h^2 (CV
+  58%) per Table II.
+example_models:
+- Henin_2012_felodipine.R
+- Henin_2012_diclofenac.R
+notes: 'Reference: NULL -- continuous per-subject residence time. Specific scope.
+  Time-zero-referenced; effective DSI residence time is IP_DSI_C - IP_PSI_DSI.'
+gloss: canonical for tablet-transit inflection-point time from distal small intestine
+  to colon
+section: Receptor-binding ligand selection and pharmacological-chain inputs

@@ -1,0 +1,24 @@
+names:
+- WT_COTYLEDON
+type: continuous
+scope: general
+units: g
+description: Wet weight of the single placental cotyledon perfused in an ex vivo dual-side
+  placenta perfusion experiment, measured after the experiment. A per-experiment physiologic
+  input used to scale the cotyledon's tissue sub-volumes (maternal intervillous space,
+  placental barrier, fetal vascular space), and the transfer clearances when the source
+  estimates them per unit of tissue, from a typical cotyledon to the one actually
+  perfused.
+example_models:
+- Bukkems_2022_doravirine_placentaperfusion.R
+- Bukkems_2022_doravirine_placentaperfusion_closedopen.R
+notes: 'Reference: enters as the ratio `WT_COTYLEDON / <reference weight>`. Reference
+  value observed: 42 g, taken as 44.02 mL (Bukkems 2022 Table 1 and Table 2 footnote
+  a). General scope: cotyledon size varies roughly threefold between perfusions and
+  is the natural normaliser for any mechanistic cotyledon model. Kept separate from
+  `WT_BIRTH` (neonate birth weight), with which a name lookup can confuse it; the
+  two are different quantities and are often both tabulated in the same placenta-characteristics
+  table. Not a placental weight: a whole term placenta weighs roughly 500 g, and a
+  whole-placenta weight would need its own canonical.'
+gloss: canonical for the wet weight of a perfused placental cotyledon
+section: Formulation / assay / study
