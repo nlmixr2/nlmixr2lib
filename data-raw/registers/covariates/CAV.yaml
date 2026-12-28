@@ -315,8 +315,18 @@ example_models:
 - Yin_2021b_trastuzumabDeruxtecan_orr.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia_grade3.R
-- RuizGarcia_2021_glasdegib_qt_prolonged.R
-- Lin_2020_glasdegib.R
+- Gupta_2022b_mobocertinib_orr.R
+- Gupta_2022b_mobocertinib_teae_grade3.R
+- Gupta_2022b_mobocertinib_trae_grade3.R
+- Gupta_2022b_mobocertinib_sae.R
+- Gupta_2022b_mobocertinib_diarrhea.R
+- Gupta_2022b_mobocertinib_nausea.R
+- Gupta_2022b_mobocertinib_paronychia.R
+- Gupta_2022b_mobocertinib_rash.R
+- Gupta_2022b_mobocertinib_stomatitis.R
+- Gupta_2022b_mobocertinib_vomiting.R
+- Gupta_2022b_mobocertinib_dose_reduction.R
+- Gupta_2022b_mobocertinib_visit_response.R
 notes: 'Reference: used in Emax/EC50 (e.g., `Emax * CAV / (EC50 + CAV)`) or power
   (e.g., `(CAV / CavMedian)^exponent`) drug-effect terms. Set to 0 for placebo periods.
   Specific scope because the value is intrinsically tied to the modelled drug -- there

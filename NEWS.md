@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Klopp-Schulze 2022 enpatoran (M5049) population PK and direct-response ex vivo IL-6 / IFN-alpha PD model ([doi:10.1002/cpt.2606](https://doi.org/10.1002/cpt.2606)) -- healthy adult volunteers (phase I study NCT03676322).
+- Add Gupta 2022b mobocertinib exposure-response ([doi:10.1002/cpt.2622](https://doi.org/10.1002/cpt.2622)) -- adults with platinum-pretreated EGFR exon 20 insertion-positive metastatic NSCLC on mobocertinib 160 mg once daily; 11 logistic, proportional-odds and repeated-measures response and safety models and a Cox dose-reduction relative-hazard model.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
