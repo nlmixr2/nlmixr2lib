@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hekman 2021 oxytetracycline whole-body PBPK models for young steer calves (100-200 kg BW) and older steers (>200 kg BW) ([doi:10.3389/fvets.2021.821005](https://doi.org/10.3389/fvets.2021.821005)) -- beef cattle with body-weight-dependent renal clearance and a bone-forming tissue compartment (registers `lkp_bone`).
+- Add Zhou 2022 danofloxacin IV/IM PK and ex vivo Pasteurella multocida / Haemophilus parasuis PD ([doi:10.3389/fvets.2022.811967](https://doi.org/10.3389/fvets.2022.811967)) -- healthy crossbred piglets.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -4102,6 +4102,10 @@ navbar:
         href: articles/Chen_2026_danicopan.html
       - text: "Danirixin (LlanosPaez 2021)"
         href: articles/LlanosPaez_2021_danirixin.html
+      - text: "Danofloxacin Hparasuis (Zhou 2022)"
+        href: articles/Zhou_2022_danofloxacin_piglet.html
+      - text: "Danofloxacin Pmultocida (Zhou 2022)"
+        href: articles/Zhou_2022_danofloxacin_piglet.html
       - text: "Danofloxacin aucmic (Wang 2024)"
         href: articles/Wang_2024_danofloxacin.html
       - text: "Danofloxacin carp (Song 2022)"
@@ -4118,10 +4122,10 @@ navbar:
         href: articles/Wang_2024_danofloxacin.html
       - text: "Danofloxacin killrate 1to3h (Wang 2024)"
         href: articles/Wang_2024_danofloxacin.html
-      - text: "Danofloxacin pig ileum aucmic (Yang 2021)"
-        href: articles/Yang_2021_danofloxacin_pig.html
-      - text: "Danofloxacin pig ileum cmaxmic (Yang 2021)"
-        href: articles/Yang_2021_danofloxacin_pig.html
+      - text: "Danofloxacin piglet im (Zhou 2022)"
+        href: articles/Zhou_2022_danofloxacin_piglet.html
+      - text: "Danofloxacin piglet iv (Zhou 2022)"
+        href: articles/Zhou_2022_danofloxacin_piglet.html
       - text: "Danofloxacin plasma pig (Xu 2021)"
         href: articles/Xu_2021_danofloxacin_pig.html
       - text: "Danofloxacin rabbit blood (Xiao 2018)"
@@ -23019,6 +23023,7 @@ articles:
   - articles/Zhou_2021a_enrofloxacin_pig_pbpk
   - articles/Zhou_2021b_enrofloxacin_pig_pbpk
   - articles/Zhou_2022_alisertib
+  - articles/Zhou_2022_danofloxacin_piglet
   - articles/Zhou_2022_simurosertib
   - articles/Zhou_2024_HER2breastCancer_qsp
   - articles/Zhou_2024_cetagliptin
