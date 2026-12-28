@@ -1,0 +1,953 @@
+---
+title: "GWN323 and DTA-1.mIgG2a translational and clinical PK/PD (Ji 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GWN323 and DTA-1.mIgG2a translational and clinical PK/PD (Ji 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  error = FALSE,
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ji et al. (2022) report a model-informed drug development (MIDD) framework for
+GWN323, an agonistic human anti-GITR IgG1 monoclonal antibody studied in a
+first-in-human (FIH) Phase I oncology trial (NCT02740270). Four independently
+parameterized models from the publication are packaged in `nlmixr2lib`,
+mirroring the authors' "learn and confirm" translational workflow:
+
+1. `Ji_2022_dta1mIgG2a_mouse_tgi`: Preclinical Colon26 syngeneic mouse
+   one-compartment linear plus Michaelis-Menten PK model coupled to a
+   four-compartment Simeoni-type exponential tumor growth inhibition (TGI)
+   model for the anti-murine GITR surrogate antibody DTA-1.mIgG2a.
+2. `Ji_2022_gwn323_human_tgi`: Allometrically scaled human PK and
+   affinity-scaled TGI forward projection for GWN323 used to project the
+   FIH MABEL (3-10 mg Q3W IV) and biologically active dose (350 mg Q3W IV).
+3. `Ji_2022_gwn323`: Clinical two-compartment linear population PK model for
+   GWN323 in patients with advanced solid tumors (NCT02740270), with body
+   weight power covariates on `CL` and `VC`.
+4. `Ji_2022_gwn323_il2_exvivo`: Direct-effect sigmoidal Emax population PD
+   model relating spiked ex-vivo GWN323 concentration (`CONC_GWN323_MGL`) to
+   interleukin-2 (IL-2) stimulation ratio in SEB-stimulated human PBMCs.
+
+```{r metadata, echo = FALSE}
+model_names <- c(
+  "Ji_2022_dta1mIgG2a_mouse_tgi",
+  "Ji_2022_gwn323_human_tgi",
+  "Ji_2022_gwn323",
+  "Ji_2022_gwn323_il2_exvivo"
+)
+uis <- lapply(model_names, function(nm) rxode2::rxode(readModelDb(nm)))
+names(uis) <- model_names
+```
+
+* Citation: `r uis[["Ji_2022_gwn323"]]$reference`
+* Article: [Clin Transl Sci 2022;15(9):2218-2229 (DOI: 10.1111/cts.13355)](https://doi.org/10.1111/cts.13355)
+* Open-access text: [PMC9468570](https://pmc.ncbi.nlm.nih.gov/articles/PMC9468570/)
+
+```{r model-summary, echo = FALSE}
+tibble::tibble(
+  Model = model_names,
+  Species = vapply(uis, function(u) u$population$species, character(1)),
+  Description = vapply(uis, function(u) u$description, character(1))
+) |>
+  knitr::kable(caption = "Packaged models from Ji et al. (2022).")
+```
+
+# Population
+
+The publication spans four experimental and clinical contexts:
+
+* **Preclinical mouse PK and efficacy (`Ji_2022_dta1mIgG2a_mouse_tgi`):**
+  Colon26 syngeneic tumor-bearing mice received a single IV dose of 0.3, 1, 3,
+  5, 10, or 15 mg/kg of the murine surrogate antibody DTA-1.mIgG2a (6 animals
+  per dose group; samples pooled per time point at 1 h, 24 h, 4 days, 7 days,
+  and 14 days; LC-MS/MS LLOQ 0.1 ug/mL). Observations after day 7 were excluded
+  from PK modeling because anti-drug antibodies (ADAs) developed. Tumor
+  volumes, calculated as `(length * width^2) / 2`, were measured three times
+  weekly for vehicle, 0.3 mg/kg, and 1 mg/kg cohorts.
+* **Translational human projection (`Ji_2022_gwn323_human_tgi`):** A 70 kg
+  adult human projection derived by allometric scaling from a 25 g mouse
+  (weight ratio 2800: exponents 1.0 on `V`, 0.85 on `CL`, 0.75 on `Vmax`, 0 on
+  `Km`) and dividing `k2` by the 43-fold difference in in-vitro GITR binding
+  affinity (`KD = 0.1 nM` for DTA-1.mIgG2a to mouse GITR vs `4.3 nM` for
+  GWN323 to human GITR).
+* **Clinical Phase I population PK (`Ji_2022_gwn323`):** Patients with advanced
+  solid tumors enrolled in FIH study NCT02740270 receiving IV GWN323 Q3W at
+  10-1500 mg monotherapy or 10-750 mg in combination with spartalizumab
+  (100-300 mg Q3W). Full baseline demographics were reported separately
+  (Piha-Paul et al. 2021) and are not tabulated in Ji et al. (2022). Height,
+  weight, BMI, age, race, gender, and spartalizumab combination were screened
+  by stepwise covariate modeling (`p = 0.05` forward, `p = 0.01` backward);
+  only body weight (centered at 70 kg) was retained on `CL` and `VC`.
+* **Ex-vivo human PBMC IL-2 assay (`Ji_2022_gwn323_il2_exvivo`):** PBMCs from
+  healthy human blood donors (10-12 donor profiles shown in Figure 6) were
+  pretreated in duplicate across nine 1:3 serial dilutions of GWN323 starting
+  at 50 ug/mL (50 mg/L) for 1 h before adding 1 ng/mL SEB and incubating 4 days
+  at 37 C. Supernatant IL-2 was measured by MSD VPLEX ELISA (LLOQ 4 pg/mL), and
+  the stimulation ratio was defined relative to untreated SEB-stimulated PBMCs.
+
+Each model's `population` metadata is accessible programmatically via
+`rxode2::rxode(readModelDb("<model>"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in each model file under
+`inst/modeldb/specificDrugs/`. The table below consolidates every structural
+equation and parameter estimate against Ji et al. (2022) and its Supporting
+Information (Appendix S1).
+
+| Model | Parameter / equation | Value | Source location |
+|---|---|---|---|
+| `Ji_2022_dta1mIgG2a_mouse_tgi` | `lvc` (`V`) | `log(1.80)` mL | Table S2 (`1.80 +/- 0.12 mL`, CV 6.53%) |
+| `Ji_2022_dta1mIgG2a_mouse_tgi` | `lcl` (`CL`) | `log(0.0082)` mL/h | Table S2 (`0.0082 +/- 0.003 mL/h`, CV 36.55%) |
+| `Ji_2022_dta1mIgG2a_mouse_tgi` | `lkm` (`Km`) | `log(2.17)` ug/mL | Table S2 (`2.17 +/- 1.42 ug/mL`, CV 65.50%) |
+| `Ji_2022_dta1mIgG2a_mouse_tgi` | `lvmax` (`Vmax`) | `log(0.38)` ug/h | Table S2 (`0.38 +/- 0.13`; printed `ug/mL/h`, verified `ug/h` -- see Assumptions) |
+| `Ji_2022_dta1mIgG2a_mouse_tgi` | `ltumorExpGrowth` (`kng`) | `log(0.0059)` 1/h | Table S4 (`0.0059 +/- 0.00069 1/h`, CV 11.66%) |
+| `Ji_2022_dta1mIgG2a_mouse_tgi` | `ldamageTransit` (`k1`) | `log(0.012)` 1/h | Table S4 (`0.012 +/- 0.0086 1/h`, CV 71.73%) |
+| `Ji_2022_dta1mIgG2a_mouse_tgi` | `ldrugSlope` (`k2`) | `log(0.0078)` mL/(ug*h) | Table S4 (`0.0078 +/- 0.0024 1/(h*ug/mL)`, CV 31.01%) |
+| `Ji_2022_dta1mIgG2a_mouse_tgi` | `lrbase_tumor` (`w0`) | `log(146)` mm^3 | Table S4 (`146 +/- 25.05 mm^3`, CV 17.20%) |
+| `Ji_2022_dta1mIgG2a_mouse_tgi` | `addSd` (PK) | `fixed(0)` ug/mL | Table S2 (PK residual SD not reported) |
+| `Ji_2022_dta1mIgG2a_mouse_tgi` | `addSd_tumor_vol` (`stdev0`) | `98.02` mm^3 | Table S4 (`98.02 +/- 7.02 mm^3`, CV 7.16%) |
+| `Ji_2022_dta1mIgG2a_mouse_tgi` | PK + 4-cmt TGI ODEs | `dx1/dt .. dx4/dt` | Figures S1 and S2 |
+| `Ji_2022_gwn323_human_tgi` | `lvc` (`V`) | `fixed(log(5.04))` L | Table S3 (`5040 mL = 5.04 L`; exponent 1) |
+| `Ji_2022_gwn323_human_tgi` | `lcl` (`CL`) | `fixed(log(0.007))` L/h | Table S3 (`7 mL/h = 0.007 L/h`; exponent 0.85) |
+| `Ji_2022_gwn323_human_tgi` | `lkm` (`Km`) | `fixed(log(2.17))` ug/mL | Table S3 (`2.17 ug/mL`; exponent 0) |
+| `Ji_2022_gwn323_human_tgi` | `lvmax` (`Vmax`) | `fixed(log(0.1478))` mg/h | Table S3 (`147.8 ug/h = 0.1478 mg/h`; exponent 0.75) |
+| `Ji_2022_gwn323_human_tgi` | `ltumorExpGrowth`, `ldamageTransit` | `fixed(log(0.0059))`, `fixed(log(0.012))` 1/h | Table S5 (unscaled from mouse) |
+| `Ji_2022_gwn323_human_tgi` | `ldrugSlope` (`k2`) | `fixed(log(0.00018))` mL/(ug*h) | Table S5 (`0.0078 / 43 = 0.00018`) |
+| `Ji_2022_gwn323_human_tgi` | `lrbase_tumor` (`w0`) | `fixed(log(146))` mm^3 | Results and Table S4 (unscaled from mouse) |
+| `Ji_2022_gwn323` | `lcl` (`CL`) | `log(0.013)` L/h | Table S6 (`0.013 +/- 0.0011 L/h`; see Assumptions re prose typo) |
+| `Ji_2022_gwn323` | `lvc` (`VC`) | `log(3.39)` L | Table S6 (`3.39 +/- 0.16 L`, RSE 4.87%) |
+| `Ji_2022_gwn323` | `lq` (`Q`) | `log(0.032)` L/h | Table S6 (`0.032 +/- 0.0052 L/h`) |
+| `Ji_2022_gwn323` | `lvp` (`VP`) | `log(2.61)` L | Table S6 (`2.61 +/- 0.41 L`, RSE 15.8%) |
+| `Ji_2022_gwn323` | `e_wt_cl`, `e_wt_vc` | `0.8`, `0.66` | Table S6 (`0.8 +/- 0.31`, `0.66 +/- 0.22`; centered at 70 kg per Results) |
+| `Ji_2022_gwn323` | `etalcl`, `etalvc`, `etalvp`, `Corr(CL, VC)` | `0.46^2`, `0.27^2`, `0.41^2`, `corr = 0.65` | Table S6 (Monolix 2021R1 log-scale SDs and correlation) |
+| `Ji_2022_gwn323` | `propSd`, `addSd` | `0.14`, `0.69694` ug/mL | Table S6 (`0.14`, `696.94 ng/mL = 0.69694 ug/mL`) |
+| `Ji_2022_gwn323_il2_exvivo` | `le0`, `lemax`, `lec50`, `hill` | `log(1.15)`, `log(3.05)`, `log(5.97)` mg/L, `0.56` | Table S7 (Monolix 2021R1 sigmoidal Emax) |
+| `Ji_2022_gwn323_il2_exvivo` | `etalemax`, `etalec50` | `1.27^2`, `1.34^2` | Table S7 (Monolix 2021R1 log-scale SDs) |
+| `Ji_2022_gwn323_il2_exvivo` | `addSd` | `0.51` | Table S7 (`0.51 +/- 0.039`, RSE 7.74%) |
+
+# Virtual cohorts and simulations
+
+Original individual observations are not publicly available. Deterministic
+typical-value trajectories are used to replicate the preclinical mouse model
+(Figures 1 and 3) and pre-FIH human projections (Figures 4 and S3), and virtual
+patient and healthy-donor cohorts (up to 150 subjects per dose arm) are used
+for the clinical population PK (Figure 5) and ex-vivo IL-2 PD (Figure 6)
+replications.
+
+## Preclinical mouse PK and TGI (Figures 1 and 3)
+
+```{r sim-mouse}
+mod_mouse <- readModelDb("Ji_2022_dta1mIgG2a_mouse_tgi")
+
+# Reference mouse weight = 25 g (0.025 kg), implied by Table S3 allometry
+# (human V 5040 mL / mouse V 1.8 mL = 2800 = 70 kg / 0.025 kg).
+mouse_wt_kg <- 0.025
+mouse_doses_mgkg <- c(0.3, 1, 3, 5, 10, 15)
+
+ev_mouse_pk <- dplyr::bind_rows(lapply(seq_along(mouse_doses_mgkg), function(i) {
+  d_mgkg <- mouse_doses_mgkg[i]
+  amt_ug <- d_mgkg * mouse_wt_kg * 1000
+  lbl <- paste0(d_mgkg, " mg/kg")
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = i, time = 0, amt = amt_ug, evid = 1L,
+      cmt = "central", dvid = NA_integer_, treatment = lbl
+    ),
+    tibble::tibble(
+      id = i, time = seq(0, 336, by = 1), amt = 0, evid = 0L,
+      cmt = NA_character_, dvid = 1L, treatment = lbl
+    )
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_mouse_pk[, c("id", "time", "evid")])))
+
+sim_mouse_pk <- rxode2::rxSolve(
+  mod_mouse,
+  events = ev_mouse_pk,
+  keep = "treatment",
+  rtol = 1e-8,
+  atol = 1e-10
+) |> as.data.frame()
+stopifnot(!anyNA(sim_mouse_pk$Cc), all(sim_mouse_pk$Cc >= -1e-6 * max(sim_mouse_pk$Cc)))
+
+# Mouse TGI cohorts: vehicle, 0.3, and 1 mg/kg over 408 h (17 days).
+tgi_doses_mgkg <- c(0, 0.3, 1)
+tgi_labels <- c("Vehicle", "0.3 mg/kg", "1 mg/kg")
+ev_mouse_tgi <- dplyr::bind_rows(lapply(seq_along(tgi_doses_mgkg), function(i) {
+  amt_ug <- tgi_doses_mgkg[i] * mouse_wt_kg * 1000
+  obs_df <- tibble::tibble(
+    id = i, time = seq(0, 408, by = 2), amt = 0, evid = 0L,
+    cmt = NA_character_, dvid = 2L, treatment = tgi_labels[i]
+  )
+  if (amt_ug > 0) {
+    dplyr::bind_rows(
+      tibble::tibble(
+        id = i, time = 0, amt = amt_ug, evid = 1L,
+        cmt = "central", dvid = NA_integer_, treatment = tgi_labels[i]
+      ),
+      obs_df
+    )
+  } else {
+    obs_df
+  }
+}))
+stopifnot(!anyDuplicated(unique(ev_mouse_tgi[, c("id", "time", "evid")])))
+
+sim_mouse_tgi <- rxode2::rxSolve(
+  mod_mouse,
+  events = ev_mouse_tgi,
+  keep = "treatment",
+  rtol = 1e-8,
+  atol = 1e-10
+) |> as.data.frame()
+stopifnot(!anyNA(sim_mouse_tgi$tumor_vol), all(sim_mouse_tgi$tumor_vol >= 0))
+```
+
+```{r figure-1}
+# Replicates Figure 1 of Ji 2022: DTA-1.mIgG2a nonlinear PK in Colon26 mice.
+sim_mouse_pk |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = paste0(mouse_doses_mgkg, " mg/kg")),
+    Cc_plot = ifelse(Cc >= 0.01, Cc, NA_real_)
+  ) |>
+  ggplot(aes(x = time, y = Cc_plot, color = treatment)) +
+  geom_line(linewidth = 0.9, na.rm = TRUE) +
+  scale_y_log10(limits = c(0.01, 1000)) +
+  coord_cartesian(xlim = c(0, 400)) +
+  labs(
+    x = "Time (h)",
+    y = "Serum DTA-1.mIgG2a concentration (ug/mL)",
+    color = "Dose (IV)",
+    title = "Figure 1 -- Simulated DTA-1.mIgG2a PK in Colon26 mice",
+    caption = "Replicates Figure 1 of Ji et al. (2022) (25 g reference mouse, single IV dose)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-3}
+# Replicates Figure 3 of Ji 2022: Colon26 mouse tumor volume-time profiles.
+sim_mouse_tgi |>
+  dplyr::mutate(treatment = factor(treatment, levels = tgi_labels)) |>
+  ggplot(aes(x = time, y = tumor_vol, color = treatment)) +
+  geom_line(linewidth = 1) +
+  coord_cartesian(xlim = c(0, 408), ylim = c(0, 2000)) +
+  labs(
+    x = "Time (h)",
+    y = "Tumor volume (mm^3)",
+    color = "Treatment",
+    title = "Figure 3 -- Simulated Colon26 tumor volume in mice",
+    caption = "Replicates Figure 3 of Ji et al. (2022); mouse TSC = kng/k2 = 0.756 ug/mL (reported 0.742 ug/mL)."
+  ) +
+  theme_bw()
+```
+
+## Translational human PK and TGI projection (Figures S3 and 4)
+
+```{r sim-human-proj}
+mod_hproj <- readModelDb("Ji_2022_gwn323_human_tgi")
+
+# Figure S3: Q3W IV dosing (504 h interval, 6 cycles = 126 days = 3024 h).
+s3_doses <- c(10, 25, 50, 150, 300, 500, 900)
+ev_s3 <- dplyr::bind_rows(lapply(seq_along(s3_doses), function(i) {
+  d <- s3_doses[i]
+  lbl <- paste0(d, " mg")
+  dose_times <- seq(0, 5 * 504, by = 504)
+  obs_times <- sort(unique(c(seq(0, 3024, by = 12), dose_times, dose_times + 0.01)))
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = i, time = dose_times, amt = d, evid = 1L,
+      cmt = "central", dvid = NA_integer_, treatment = lbl
+    ),
+    tibble::tibble(
+      id = i, time = obs_times, amt = 0, evid = 0L,
+      cmt = NA_character_, dvid = 1L, treatment = lbl
+    )
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_s3[, c("id", "time", "evid")])))
+
+sim_s3 <- rxode2::rxSolve(
+  mod_hproj,
+  events = ev_s3,
+  keep = "treatment",
+  rtol = 1e-8,
+  atol = 1e-10
+) |> as.data.frame()
+stopifnot(!anyNA(sim_s3$Cc), all(sim_s3$Cc >= -1e-6 * max(sim_s3$Cc)))
+
+# Figure 4: Single IV dose of vehicle vs 350 mg GWN323 over 504 h (3 weeks).
+ev_f4 <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = seq(0, 504, by = 2), amt = 0, evid = 0L,
+    cmt = NA_character_, dvid = 2L, treatment = "Vehicle"
+  ),
+  tibble::tibble(
+    id = 2L, time = 0, amt = 350, evid = 1L,
+    cmt = "central", dvid = NA_integer_, treatment = "350 mg IV"
+  ),
+  tibble::tibble(
+    id = 2L, time = seq(0, 504, by = 2), amt = 0, evid = 0L,
+    cmt = NA_character_, dvid = 2L, treatment = "350 mg IV"
+  )
+)
+stopifnot(!anyDuplicated(unique(ev_f4[, c("id", "time", "evid")])))
+
+sim_f4 <- rxode2::rxSolve(
+  mod_hproj,
+  events = ev_f4,
+  keep = "treatment",
+  rtol = 1e-8,
+  atol = 1e-10
+) |> as.data.frame()
+stopifnot(!anyNA(sim_f4$Cc), !anyNA(sim_f4$tumor_vol))
+
+# Verify Figure 4 tumor stasis at 504 h (3 weeks) after 350 mg IV:
+# deterministic model predicts tumor volume 138.2 mm^3 vs baseline 146 mm^3,
+# and vehicle grows to 2856 mm^3.
+tv_350_504 <- sim_f4$tumor_vol[sim_f4$treatment == "350 mg IV" & sim_f4$time == 504]
+tv_veh_504 <- sim_f4$tumor_vol[sim_f4$treatment == "Vehicle" & sim_f4$time == 504]
+stopifnot(tv_350_504 > 120 && tv_350_504 < 160)
+stopifnot(tv_veh_504 > 2700 && tv_veh_504 < 3000)
+```
+
+```{r figure-s3}
+# Replicates Figure S3 of Ji 2022: projected human Q3W PK profiles.
+sim_s3 |>
+  dplyr::mutate(
+    day = time / 24,
+    treatment = factor(treatment, levels = paste0(s3_doses, " mg")),
+    Cc_plot = ifelse(Cc >= 0.001, Cc, NA_real_)
+  ) |>
+  ggplot(aes(x = day, y = Cc_plot, color = treatment)) +
+  geom_line(linewidth = 0.8, na.rm = TRUE) +
+  scale_y_log10(limits = c(0.001, 1000)) +
+  scale_x_continuous(breaks = seq(0, 126, by = 21)) +
+  labs(
+    x = "Time (day)",
+    y = "Projected GWN323 serum concentration (ug/mL)",
+    color = "Dose (Q3W IV)",
+    title = "Figure S3 -- Projected human GWN323 PK profiles (Q3W IV)",
+    caption = "Replicates Figure S3 of Ji et al. (2022) using Table S3 allometrically scaled parameters."
+  ) +
+  theme_bw()
+```
+
+```{r figure-4}
+# Replicates Figure 4 of Ji 2022: projected human PK and tumor stasis at 350 mg IV.
+p_f4_tv <- sim_f4 |>
+  ggplot(aes(x = time, y = tumor_vol, color = treatment)) +
+  geom_line(linewidth = 1) +
+  coord_cartesian(xlim = c(0, 504), ylim = c(0, 3000)) +
+  labs(
+    x = "Time (h)",
+    y = "Tumor volume (mm^3)",
+    color = "Regimen",
+    title = "Figure 4A -- Projected human tumor volume (vehicle vs 350 mg IV)",
+    caption = "Replicates Figure 4 (tumor volume) of Ji et al. (2022): stasis at 504 h (138 mm^3 vs 146 mm^3 baseline)."
+  ) +
+  theme_bw()
+
+p_f4_pk <- sim_f4 |>
+  dplyr::filter(treatment == "350 mg IV") |>
+  ggplot(aes(x = time, y = Cc)) +
+  geom_line(color = "#D55E00", linetype = "dashed", linewidth = 1) +
+  geom_hline(yintercept = 32, color = "#0072B2", linetype = "dotted", linewidth = 0.9) +
+  scale_y_log10(limits = c(10, 100)) +
+  coord_cartesian(xlim = c(0, 504)) +
+  labs(
+    x = "Time (h)",
+    y = "Projected GWN323 serum concentration (ug/mL)",
+    title = "Figure 4B -- Projected human PK after 350 mg IV vs TSC (32 ug/mL)",
+    caption = "Replicates Figure 4 (PK overlay) of Ji et al. (2022): C(0) = 69.4 ug/mL, crosses TSC near 388 h."
+  ) +
+  theme_bw()
+
+print(p_f4_tv)
+print(p_f4_pk)
+```
+
+## Clinical population PK of GWN323 (Figure 5)
+
+```{r sim-clinical-pk}
+mod_clin <- readModelDb("Ji_2022_gwn323")
+mod_clin_typ <- mod_clin |> rxode2::zeroRe()
+
+# 1. Population typical profiles for Figure 5 (top): Cycle 1 (0-504 h) and
+# Cycle 4 / steady state (1512-2016 h) across all 9 clinical doses at WT = 70 kg.
+clin_doses <- c(10, 30, 60, 75, 100, 150, 375, 750, 1500)
+ev_clin_typ <- dplyr::bind_rows(lapply(seq_along(clin_doses), function(i) {
+  d <- clin_doses[i]
+  lbl <- paste0(d, " mg")
+  dose_times <- c(0, 504, 1008, 1512)
+  obs_c1 <- c(seq(0, 492, by = 12), 503.99)
+  obs_c4 <- seq(1512, 2016, by = 12)
+  obs_times <- sort(unique(c(obs_c1, obs_c4)))
+  dplyr::bind_rows(
+    tibble::tibble(id = i, time = dose_times, amt = d, evid = 1L, cmt = "central", WT = 70, treatment = lbl),
+    tibble::tibble(id = i, time = obs_times, amt = 0, evid = 0L, cmt = "central", WT = 70, treatment = lbl)
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_clin_typ[, c("id", "time", "evid")])))
+
+sim_clin_typ <- rxode2::rxSolve(
+  mod_clin_typ,
+  events = ev_clin_typ,
+  keep = "treatment",
+  rtol = 1e-8,
+  atol = 1e-10
+) |> as.data.frame()
+stopifnot(!anyNA(sim_clin_typ$Cc), all(sim_clin_typ$Cc >= -1e-6 * max(sim_clin_typ$Cc)))
+
+# 2. Virtual patient cohort (150 patients per dose arm, <= 200 cap) for
+# Figure 5 (bottom): probability of steady-state trough >= 32 ug/mL.
+set.seed(202209)
+pta_doses <- c(10, 30, 75, 150, 375, 750, 1500)
+n_per_arm <- 150L
+base_wt <- pmin(120, pmax(45, rnorm(n_per_arm, mean = 75, sd = 15)))
+
+ev_clin_pta <- dplyr::bind_rows(lapply(seq_along(pta_doses), function(k) {
+  d <- pta_doses[k]
+  lbl <- paste0(d, " mg")
+  id_offset <- (k - 1L) * n_per_arm
+  ids <- id_offset + seq_len(n_per_arm)
+  # Steady-state Q3W dosing (ii = 504, ss = 1) with trough observation at 504 h.
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = ids, time = 0, amt = d, evid = 1L, ii = 504, ss = 1L,
+      cmt = "central", WT = base_wt, dose_mg = d, treatment = lbl
+    ),
+    tibble::tibble(
+      id = ids, time = 504, amt = 0, evid = 0L, ii = 0, ss = 0L,
+      cmt = "central", WT = base_wt, dose_mg = d, treatment = lbl
+    )
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_clin_pta[, c("id", "time", "evid")])))
+
+sim_clin_pta <- rxode2::rxSolve(
+  mod_clin,
+  events = ev_clin_pta,
+  keep = c("treatment", "dose_mg", "WT"),
+  maxsteps = 1e6,
+  ssRtol = 1e-8,
+  ssAtol = 1e-10
+) |> as.data.frame()
+stopifnot(!anyNA(sim_clin_pta$Cc), all(sim_clin_pta$Cc >= -1e-6 * max(sim_clin_pta$Cc)))
+
+pta_summary <- sim_clin_pta |>
+  dplyr::group_by(dose_mg, treatment) |>
+  dplyr::summarise(
+    pta_pct = 100 * mean(Cc >= 32),
+    median_ctrough = median(Cc),
+    .groups = "drop"
+  )
+
+# Paper reports ~41% at 375 mg, ~74% at 750 mg, and >90% at 1500 mg (Figure 5).
+# With n = 150/arm (binomial SE ~4%), wide bounds verify dose-dependent target
+# attainment robustly across rxode2 thread counts.
+pta_375  <- pta_summary$pta_pct[pta_summary$dose_mg == 375]
+pta_750  <- pta_summary$pta_pct[pta_summary$dose_mg == 750]
+pta_1500 <- pta_summary$pta_pct[pta_summary$dose_mg == 1500]
+stopifnot(pta_375 >= 25 && pta_375 <= 65)
+stopifnot(pta_750 >= 58 && pta_750 <= 92)
+stopifnot(pta_1500 >= 82)
+```
+
+```{r figure-5}
+# Replicates Figure 5 of Ji 2022: clinical GWN323 PK profiles and steady-state
+# TSC target-attainment probability.
+f5_top_df <- dplyr::bind_rows(
+  sim_clin_typ |>
+    dplyr::filter(time <= 504) |>
+    dplyr::mutate(panel = "First dose", week = time / 168),
+  sim_clin_typ |>
+    dplyr::filter(time >= 1512) |>
+    dplyr::mutate(panel = "Steady-state (Cycle 4)", week = (time - 1512) / 168)
+) |>
+  dplyr::mutate(
+    panel = factor(panel, levels = c("First dose", "Steady-state (Cycle 4)")),
+    treatment = factor(treatment, levels = paste0(clin_doses, " mg"))
+  )
+
+p_f5_top <- ggplot(f5_top_df, aes(x = week, y = Cc, color = treatment)) +
+  geom_line(linewidth = 0.85) +
+  geom_hline(yintercept = 32, linetype = "dashed", color = "black") +
+  facet_wrap(~panel) +
+  scale_y_log10(limits = c(0.1, 1000)) +
+  labs(
+    x = "Time (week)",
+    y = "Serum GWN323 concentration (ug/mL)",
+    color = "Dose (Q3W)",
+    title = "Figure 5A -- Population mean GWN323 profiles (First dose vs Cycle 4)",
+    caption = "Replicates Figure 5 (top) of Ji et al. (2022); dashed line = projected human TSC (32 ug/mL)."
+  ) +
+  theme_bw()
+
+p_f5_bot <- ggplot(pta_summary, aes(x = dose_mg, y = pta_pct)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  geom_hline(yintercept = 90, linetype = "dashed") +
+  scale_x_log10(breaks = pta_doses) +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, by = 10)) +
+  labs(
+    x = "GWN323 dose (mg Q3W IV)",
+    y = "Probability of Ctrough,ss >= 32 ug/mL (%)",
+    title = "Figure 5B -- Steady-state trough target attainment (TSC = 32 ug/mL)",
+    caption = "Replicates Figure 5 (bottom) of Ji et al. (2022) (n = 150 virtual patients per dose)."
+  ) +
+  theme_bw()
+
+print(p_f5_top)
+print(p_f5_bot)
+```
+
+## Ex-vivo human PBMC IL-2 stimulation PD (Figure 6)
+
+```{r sim-il2-pd}
+mod_pd <- readModelDb("Ji_2022_gwn323_il2_exvivo")
+mod_pd_typ <- mod_pd |> rxode2::zeroRe()
+
+conc_grid <- c(0, 10^seq(log10(0.007), log10(150), length.out = 60))
+
+# Population typical curve (zeroRe).
+ev_pd_typ <- tibble::tibble(
+  id = 1L,
+  time = seq_along(conc_grid) - 1,
+  amt = 0,
+  evid = 0L,
+  CONC_GWN323_MGL = conc_grid
+)
+sim_pd_typ <- rxode2::rxSolve(
+  mod_pd_typ,
+  events = ev_pd_typ,
+  keep = "CONC_GWN323_MGL"
+) |> as.data.frame()
+if (is.null(sim_pd_typ$id)) sim_pd_typ$id <- 1L
+stopifnot(!anyNA(sim_pd_typ$effect))
+
+# Verify deterministic PD milestones reported in Results:
+# E0 = 1.15, Emax + E0 = 4.20, fractional stimulation at TSC (32 ug/mL) ~72%
+# (paper states ~70% of population Emax at 32 ug/mL).
+e0_check <- sim_pd_typ$effect[sim_pd_typ$CONC_GWN323_MGL == 0]
+stopifnot(abs(e0_check - 1.15) < 1e-6)
+ev_pd_tsc <- tibble::tibble(
+  id = 1L, time = c(0, 1), amt = 0, evid = 0L, CONC_GWN323_MGL = c(5.97, 32)
+)
+sim_pd_tsc <- rxode2::rxSolve(mod_pd_typ, events = ev_pd_tsc, keep = "CONC_GWN323_MGL") |>
+  as.data.frame()
+frac_at_ec50 <- (sim_pd_tsc$effect[1] - 1.15) / 3.05
+frac_at_tsc  <- (sim_pd_tsc$effect[2] - 1.15) / 3.05
+stopifnot(abs(frac_at_ec50 - 0.5) < 1e-4)
+stopifnot(abs(frac_at_tsc - 0.7196) < 1e-3)
+
+# Simulate 12 individual healthy donors (matching Figure 6 donor curves) without
+# residual noise (sigma = 0) so each line shows an individual donor trajectory.
+set.seed(202209)
+n_donors <- 12L
+ev_pd_donors <- tidyr::crossing(
+  id = seq_len(n_donors),
+  idx = seq_along(conc_grid)
+) |>
+  dplyr::mutate(
+    time = idx - 1,
+    amt = 0,
+    evid = 0L,
+    CONC_GWN323_MGL = conc_grid[idx]
+  ) |>
+  dplyr::select(id, time, amt, evid, CONC_GWN323_MGL)
+
+sim_pd_donors <- rxode2::rxSolve(
+  mod_pd,
+  events = ev_pd_donors,
+  keep = "CONC_GWN323_MGL",
+  sigma = matrix(0)
+) |> as.data.frame()
+stopifnot(!anyNA(sim_pd_donors$effect))
+```
+
+```{r figure-6}
+# Replicates Figure 6 of Ji 2022: ex-vivo PBMC IL-2 stimulation ratio vs GWN323.
+ggplot() +
+  geom_line(
+    data = dplyr::filter(sim_pd_donors, CONC_GWN323_MGL > 0),
+    aes(x = CONC_GWN323_MGL, y = effect, group = id, color = factor(id)),
+    linewidth = 0.65,
+    alpha = 0.75,
+    show.legend = FALSE
+  ) +
+  geom_line(
+    data = dplyr::filter(sim_pd_typ, CONC_GWN323_MGL > 0),
+    aes(x = CONC_GWN323_MGL, y = effect),
+    color = "black",
+    linewidth = 1.2
+  ) +
+  geom_vline(xintercept = 32, linetype = "dotted") +
+  geom_hline(yintercept = sim_pd_tsc$effect[2], linetype = "dashed") +
+  scale_x_log10(breaks = c(0.007, 0.02, 0.07, 0.2, 0.7, 2, 6, 20, 32, 100)) +
+  scale_y_log10(breaks = c(1, 2, 3, 5, 7, 10, 20, 30)) +
+  labs(
+    x = "GWN323 concentration (ug/mL = mg/L)",
+    y = "IL-2 stimulation ratio from baseline",
+    title = "Figure 6 -- Ex-vivo human PBMC IL-2 stimulation ratio vs GWN323",
+    caption = "Replicates Figure 6 of Ji et al. (2022): black = population typical curve; colored = 12 simulated donors; dotted = TSC (32 ug/mL)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## 1. Preclinical mouse DTA-1.mIgG2a PK
+
+We compute single-dose NCA across all six mouse doses (0.3-15 mg/kg in a 25 g
+mouse) using `PKNCA` and confirm supraproportional exposure growth caused by
+saturable Michaelis-Menten clearance (as seen in Figure 2's observed AUCinf
+axis: ~75, 480, 2800, 6000, 17000, and 30000 ug*h/mL).
+
+```{r pknca-mouse}
+# Run a 600 h simulation grid for complete AUCinf characterization in mouse.
+ev_mouse_nca <- dplyr::bind_rows(lapply(seq_along(mouse_doses_mgkg), function(i) {
+  d_mgkg <- mouse_doses_mgkg[i]
+  amt_ug <- d_mgkg * mouse_wt_kg * 1000
+  lbl <- paste0(d_mgkg, " mg/kg")
+  obs_t <- sort(unique(c(0, 0.5, 1, 2, 4, 8, 12, seq(24, 600, by = 6))))
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = i, time = 0, amt = amt_ug, evid = 1L,
+      cmt = "central", dvid = NA_integer_, treatment = lbl
+    ),
+    tibble::tibble(
+      id = i, time = obs_t, amt = 0, evid = 0L,
+      cmt = NA_character_, dvid = 1L, treatment = lbl
+    )
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_mouse_nca[, c("id", "time", "evid")])))
+
+sim_mouse_nca <- rxode2::rxSolve(
+  mod_mouse,
+  events = ev_mouse_nca,
+  keep = "treatment",
+  rtol = 1e-8,
+  atol = 1e-10
+) |> as.data.frame()
+stopifnot(!anyNA(sim_mouse_nca$Cc), all(sim_mouse_nca$Cc >= -1e-6 * max(sim_mouse_nca$Cc)))
+
+conc_mouse <- sim_mouse_nca |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+dose_mouse <- ev_mouse_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_mouse <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_mouse, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_mouse, amt ~ time | treatment + id, doseu = "ug"),
+    intervals = data.frame(
+      start = 0, end = Inf,
+      cmax = TRUE, auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE
+    )
+  )
+)
+
+nca_mouse$result |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = paste0(mouse_doses_mgkg, " mg/kg"))
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, auclast, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Dose group" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "AUClast (ug*h/mL)" = auclast,
+    "AUC0-inf (ug*h/mL)" = aucinf.obs,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 2, caption = "PKNCA summary for simulated mouse DTA-1.mIgG2a PK (25 g reference mouse).")
+```
+
+## 2. Projected human GWN323 MABEL exposures
+
+Ji et al. (2022) report projected human GWN323 exposures from the allometric
+model (`Ji_2022_gwn323_human_tgi`) at the MABEL candidate doses:
+
+* 3.5 mg Q3W: `Cmax = 4.6 nM` (`~0.67 ug/mL` at 145 kDa) and unadjusted MABEL
+  `AUCinf = 52 ug*h/mL`.
+* 10 mg Q3W: `Cmax = 13.7 nM` (`2 ug/mL`).
+* 55 mg Q3W: `Cmax = 70 nM` (`~10.2 ug/mL` at 145 kDa) and 43-fold
+  affinity-adjusted MABEL `AUCinf = 52 * 43 = 2236 ug*h/mL`.
+
+```{r pknca-human-proj}
+proj_doses <- c(3.5, 10, 55, 350)
+ev_hproj_nca <- dplyr::bind_rows(lapply(seq_along(proj_doses), function(i) {
+  d <- proj_doses[i]
+  lbl <- paste0(d, " mg")
+  obs_t <- sort(unique(c(0, 1, 2, 6, 12, seq(24, 2400, by = 12))))
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = i, time = 0, amt = d, evid = 1L,
+      cmt = "central", dvid = NA_integer_, treatment = lbl
+    ),
+    tibble::tibble(
+      id = i, time = obs_t, amt = 0, evid = 0L,
+      cmt = NA_character_, dvid = 1L, treatment = lbl
+    )
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_hproj_nca[, c("id", "time", "evid")])))
+
+sim_hproj_nca <- rxode2::rxSolve(
+  mod_hproj,
+  events = ev_hproj_nca,
+  keep = "treatment",
+  rtol = 1e-8,
+  atol = 1e-10
+) |> as.data.frame()
+stopifnot(!anyNA(sim_hproj_nca$Cc), all(sim_hproj_nca$Cc >= -1e-6 * max(sim_hproj_nca$Cc)))
+
+conc_hproj <- sim_hproj_nca |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+dose_hproj <- ev_hproj_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_hproj <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_hproj, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h"),
+    PKNCA::PKNCAdose(dose_hproj, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE)
+  )
+)
+
+# Convert published nM Cmax values using 145 kDa (13.7 nM = 2.0 ug/mL in paper).
+published_hproj <- tibble::tribble(
+  ~treatment, ~cmax,   ~aucinf.obs,
+  "3.5 mg",   0.667,   52.0,
+  "10 mg",    2.00,    NA_real_,
+  "55 mg",    10.15,   2236.0
+)
+
+cmp_hproj <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_hproj,
+  reference     = published_hproj,
+  by            = "treatment",
+  units         = c(cmax = "ug/mL", aucinf.obs = "ug*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_hproj,
+  caption = "Simulated vs. published projected human GWN323 MABEL exposures (Table S3 model). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+## 3. Clinical GWN323 population PK (Cycle 1 and Cycle 4)
+
+Ji et al. (2022) report clinical population PK model-predicted `Cmax` for the
+10 mg Q3W regimen as `2.75 ug/mL` after the first cycle and `3.5 ug/mL` after
+the fourth cycle. We evaluate PKNCA across Cycle 1 (`0-504 h`) and Cycle 4
+(`1512-2016 h`) for the typical 70 kg patient across 10, 375, 750, and 1500 mg
+Q3W IV.
+
+```{r pknca-clinical}
+nca_doses <- c(10, 375, 750, 1500)
+# Cycle 1 (single dose 0-504 h) so t = 504 h reflects Cycle 1 trough without
+# Cycle 2 bolus overlap.
+ev_clin_c1 <- dplyr::bind_rows(lapply(seq_along(nca_doses), function(k) {
+  d <- nca_doses[k]
+  lbl <- paste0(d, " mg Q3W")
+  obs_t <- sort(unique(c(0, 0.5, 1, 2, 6, 12, seq(24, 504, by = 24))))
+  dplyr::bind_rows(
+    tibble::tibble(id = k, time = 0, amt = d, evid = 1L, cmt = "central", WT = 70, treatment = lbl),
+    tibble::tibble(id = k, time = obs_t, amt = 0, evid = 0L, cmt = "central", WT = 70, treatment = lbl)
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_clin_c1[, c("id", "time", "evid")])))
+
+sim_clin_c1 <- rxode2::rxSolve(
+  mod_clin_typ, events = ev_clin_c1, keep = "treatment", rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+stopifnot(!anyNA(sim_clin_c1$Cc), all(sim_clin_c1$Cc >= -1e-6 * max(sim_clin_c1$Cc)))
+
+# Cycle 4 (4 Q3W doses, observed 1512-2016 h; no dose at 2016 h).
+ev_clin_c4 <- dplyr::bind_rows(lapply(seq_along(nca_doses), function(k) {
+  d <- nca_doses[k]
+  lbl <- paste0(d, " mg Q3W")
+  dose_times <- c(0, 504, 1008, 1512)
+  obs_t <- sort(unique(c(1512, 1512.5, 1513, 1514, 1518, 1524, seq(1536, 2016, by = 24))))
+  dplyr::bind_rows(
+    tibble::tibble(id = k, time = dose_times, amt = d, evid = 1L, cmt = "central", WT = 70, treatment = lbl),
+    tibble::tibble(id = k, time = obs_t, amt = 0, evid = 0L, cmt = "central", WT = 70, treatment = lbl)
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_clin_c4[, c("id", "time", "evid")])))
+
+sim_clin_c4 <- rxode2::rxSolve(
+  mod_clin_typ, events = ev_clin_c4, keep = "treatment", rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+stopifnot(!anyNA(sim_clin_c4$Cc), all(sim_clin_c4$Cc >= -1e-6 * max(sim_clin_c4$Cc)))
+
+nca_clin_c1 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(
+      sim_clin_c1 |> dplyr::mutate(Cc = pmax(Cc, 0)) |> dplyr::select(id, time, Cc, treatment),
+      Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h"
+    ),
+    PKNCA::PKNCAdose(
+      ev_clin_c1 |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+      amt ~ time | treatment + id, doseu = "mg"
+    ),
+    intervals = data.frame(start = 0, end = 504, cmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE)
+  )
+)
+
+nca_clin_c4 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(
+      sim_clin_c4 |> dplyr::mutate(Cc = pmax(Cc, 0)) |> dplyr::select(id, time, Cc, treatment),
+      Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h"
+    ),
+    PKNCA::PKNCAdose(
+      ev_clin_c4 |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+      amt ~ time | treatment + id, doseu = "mg"
+    ),
+    intervals = data.frame(start = 1512, end = 2016, cmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE)
+  )
+)
+
+# Combine Cycle 1 and Cycle 4 for 10 mg Q3W comparison against published Cmax
+# (2.75 ug/mL Cycle 1, 3.5 ug/mL Cycle 4).
+nca_10mg_res <- dplyr::bind_rows(
+  as.data.frame(nca_clin_c1$result) |>
+    dplyr::filter(treatment == "10 mg Q3W") |>
+    dplyr::mutate(cycle = "Cycle 1 (0-504 h)"),
+  as.data.frame(nca_clin_c4$result) |>
+    dplyr::filter(treatment == "10 mg Q3W") |>
+    dplyr::mutate(cycle = "Cycle 4 (1512-2016 h)")
+)
+
+published_clin_10mg <- tibble::tribble(
+  ~cycle,                  ~cmax,
+  "Cycle 1 (0-504 h)",     2.75,
+  "Cycle 4 (1512-2016 h)", 3.50
+)
+
+cmp_clin <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_10mg_res,
+  reference     = published_clin_10mg,
+  by            = "cycle",
+  units         = c(cmax = "ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_clin,
+  caption = "Simulated (70 kg IV bolus) vs. published clinical GWN323 Cmax at 10 mg Q3W. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Full Cycle 4 NCA table across key clinical doses.
+as.data.frame(nca_clin_c4$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(treatment = factor(treatment, levels = paste0(nca_doses, " mg Q3W"))) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, cmin, cav, auclast) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax,C4 (ug/mL)" = cmax,
+    "Cmin,C4 (ug/mL)" = cmin,
+    "Cavg,C4 (ug/mL)" = cav,
+    "AUCtau,C4 (ug*h/mL)" = auclast
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical 70 kg Cycle 4 PKNCA metrics for clinical GWN323 popPK model.")
+```
+
+Both Cycle 1 (`2.95` vs `2.75 ug/mL`, +7.3%) and Cycle 4 (`3.72` vs `3.50 ug/mL`,
++6.3%) `Cmax` predictions for 10 mg Q3W fall well within 10% of the published
+values; the small positive offset is expected because the IV bolus simulation
+omits an unreported short IV infusion duration and uses the 70 kg reference
+weight rather than the trial's slightly heavier average patient weight.
+
+# Assumptions and deviations
+
+* **Preclinical and projected human `Vmax` units (Tables S2 and S3):** Both
+  Table S2 (`0.38`) and Table S3 (`147.8`) print the unit of `Vmax` as
+  `ug/mL/h`. Dimensional analysis (`dA/dt` in mass/time), the allometric
+  scaling exponent of `0.75` (`0.38 * (70 / 0.025)^0.75 = 146.4 ~= 147.8`),
+  the mouse `AUCinf` values plotted in Figure 2, and the human simulations in
+  Figures 4 and S3 all confirm that `Vmax` is parameterized in mass per hour
+  (`0.38 ug/h` in mouse; `147.8 ug/h = 0.1478 mg/h` in human). If `147.8` were
+  interpreted literally as `ug/mL/h`, a 350 mg human IV dose (`C(0) = 69.4 ug/mL`)
+  would clear in under 1 h rather than remaining above `24 ug/mL` at 504 h.
+* **Clinical `CL` discrepancy between Table S6 and main text:** The main text
+  Results state `CL = 0.54 L/day` (`0.0225 L/h`), whereas Supporting
+  Information Table S6 reports `CL = 0.013 +/- 0.0011 L/h` (`0.312 L/day`).
+  Simulations verify that `0.013 L/h` reproduces Figure 5's concentration-time
+  profiles and steady-state TSC target-attainment rates (41% at 375 mg, 74% at
+  750 mg, >90% at 1500 mg), whereas `0.0225 L/h` produces a typical trough of
+  only `11 ug/mL` at 375 mg Q3W. `Ji_2022_gwn323` therefore uses Table S6's
+  `0.013 L/h`.
+* **Weight exponent on `VC`:** Table S6 reports `0.66 +/- 0.22` (used in
+  `Ji_2022_gwn323`), while the main text rounds this value to `0.7`.
+* **Monolix 2021R1 random-effect convention (Tables S6 and S7):** Tables S6 and
+  S7 label the inter-individual variability block `CV +/- SE (RSE)`. However,
+  Monolix's Fisher Information Matrix outputs `Value +/- SE (RSE)` for the
+  log-scale standard deviation `omega`, and every row satisfies `SE / Value = RSE%`.
+  Furthermore, `omega_Emax = 1.27` and `omega_EC50 = 1.34` reproduce the upper
+  donor trajectories (`~17-31` IL-2 ratio at 50 ug/mL) in Figure 6. Variances
+  are therefore encoded as `omega^2`.
+* **BSV on `Q`:** Methods prose mentions BSV on all four PK parameters, but
+  final Table S6 reports IIV only for `CL`, `VC` (with `Corr(CL, VC) = 0.65`),
+  and `VP`; no BSV on `Q` is included in `Ji_2022_gwn323`.
+* **Residual error specification:** Table S6 reports combined proportional
+  (`0.14`) and additive (`696.94 ng/mL = 0.69694 ug/mL`) residual error without
+  stating whether Monolix's `combined1` or `combined2` variance formula was
+  selected; standard `add(addSd) + prop(propSd)` is encoded. Unreported PK
+  residual error in Table S2 and deterministic forward-projection residual
+  errors in Tables S3 and S5 are fixed to `0`.
+* **Clinical IV infusion duration and body weight distribution:** Ji et al.
+  (2022) do not report the clinical IV infusion duration or the NCT02740270
+  baseline weight summary (cited to Piha-Paul et al. 2021). Clinical PK
+  simulations assume IV bolus dosing and a virtual adult body-weight
+  distribution (`mean = 75 kg`, `SD = 15 kg`, bounded to `45-120 kg`).
+* **Omitted mouse sGITR exposure-response model (Figure 2):** The paper states
+  an Emax equation relating mouse DTA-1.mIgG2a `AUCinf` to serum sGITR `Cmax`
+  and reports the derived 10% MABEL exposure (`52 ug*h/mL`), but does not
+  publish `E0`, `Emax`, or `EAUC50` in the text, tables, or supplement; hence
+  no separate sGITR model file is packaged.
+* **Canonical covariate registration:** `CONC_GWN323_MGL` was registered in
+  `inst/references/covariate-columns.md` (specific scope for
+  `Ji_2022_gwn323_il2_exvivo`) within the `CONC_<DRUG>_MGL` family for applied
+  ex-vivo drug concentrations in `mg/L` (`= ug/mL`).
+* **Errata check:** No correction notice or erratum was identified for
+  Ji et al. (2022) (`doi:10.1111/cts.13355`, PMID 35731955) in the archived
+  article metadata as of 2026-12-28.

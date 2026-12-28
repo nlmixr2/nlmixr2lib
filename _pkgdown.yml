@@ -5202,8 +5202,8 @@ navbar:
         href: articles/CherkaouiRbati_2023_dsm265.html
       - text: "Dsm265 (McCarthy 2017)"
         href: articles/McCarthy_2017_dsm265.html
-      - text: "Dtpa pbpk (Levitt 2004)"
-        href: articles/Levitt_2004_arterial_antecubital_pbpk.html
+      - text: "Dta1mIgG2a mouse tgi (Ji 2022)"
+        href: articles/Ji_2022_gwn323.html
       - text: "Dulaglutide cyno (Zheng 2023)"
         href: articles/Zheng_2023_gdf15_obesity.html
       - text: "Dupilumab (FDA 2022)"
@@ -7496,6 +7496,12 @@ navbar:
         href: articles/Iwaki_2021_guselkumab.html
       - text: "Guselkumab (Yao 2018)"
         href: articles/Yao_2018_guselkumab.html
+      - text: "Gwn323 (Ji 2022)"
+        href: articles/Ji_2022_gwn323.html
+      - text: "Gwn323 human tgi (Ji 2022)"
+        href: articles/Ji_2022_gwn323.html
+      - text: "Gwn323 il2 exvivo (Ji 2022)"
+        href: articles/Ji_2022_gwn323.html
       - text: "H56ic31 human qsp (Rhodes 2018)"
         href: articles/Rhodes_2018_h56ic31_qsp.html
       - text: "H56ic31 mouse qsp (Rhodes 2018)"
@@ -20171,7 +20177,7 @@ articles:
   - articles/Ji_2017_vancomycin
   - articles/Ji_2018_tacrolimus
   - articles/Ji_2020_benapenem
-  - articles/Ji_2022_cefoperazone_sulbactam
+  - articles/Ji_2022_gwn323
   - articles/Ji_2022_pemigatinib
   - articles/Ji_2025_TDI01
   - articles/Ji_2025_eravacycline

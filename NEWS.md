@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jamois 2022 rituximab ([doi:10.1111/cts.13351](https://doi.org/10.1111/cts.13351)) -- pediatric and adult patients with granulomatosis with polyangiitis or microscopic polyangiitis.
+- Add Ji 2022 GWN323 and DTA-1.mIgG2a translational and clinical PK/PD models ([doi:10.1111/cts.13355](https://doi.org/10.1111/cts.13355)) -- preclinical Colon26 mouse PK/TGI, allometrically scaled human PK/TGI projection, Phase I clinical two-compartment popPK in advanced solid tumors, and ex-vivo human PBMC IL-2 stimulation sigmoidal Emax PD (registers `CONC_GWN323_MGL`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

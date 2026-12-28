@@ -1,0 +1,27 @@
+names:
+- CONC_GWN323_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Static (time-invariant) GWN323 concentration applied to human peripheral
+  blood mononuclear cells (PBMCs) in an ex-vivo staphylococcal enterotoxin B (SEB)
+  stimulation assay, supplied as an exogenous covariate that drives the direct-effect
+  sigmoidal Emax interleukin-2 (IL-2) stimulation ratio model. Distinct from a state-derived
+  serum concentration (`Cc`) and from the `CP_<DRUG>` systemic-plasma family: this
+  is the spiked experimental antibody concentration in the ex-vivo PBMC assay.'
+source_aliases:
+- alias: C
+  note: '`GWN323 concentration`, `C` (Ji 2022 Methods, Table S7, and Figure 6, where
+    concentration is expressed in mg/L = ug/mL).'
+  from: header
+example_models: Ji_2022_gwn323_il2_exvivo.R
+notes: 'Reference: 0 mg/L is the untreated SEB-alone control (IL-2 stimulation ratio
+  = E0). Ji 2022 assayed nine 1:3 serial dilutions starting at 50 mg/L (50 ug/mL)
+  down to approximately 0.0076 mg/L. Specific scope because the value is bound to
+  GWN323 and the ex-vivo PBMC stimulation assay design. Member of the applied in-vitro
+  / ex-vivo drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_DORIPENEM_MGL`,
+  `CONC_MEROPENEM_MGL`, `CONC_POLYMYXINB_MGL`, `CONC_VANCOMYCIN_MGL`). Units are mg/L
+  (numerically identical to ug/mL).'
+gloss: canonical for static ex-vivo GWN323 concentration driving an IL-2 stimulation
+  PD model
+section: In-vitro signaling-network perturbation inputs
