@@ -1,0 +1,25 @@
+names:
+- FORM_SORAFENIB_SYO1644
+type: binary
+scope: specific
+units: (binary)
+description: 1 = sorafenib given as SYO-1644, a sorafenib-loaded nanoparticle made
+  by Samyang Biopharmaceuticals' Nanoparticulation Using Fat and Supercritical Fluid
+  (NUFS) technology to improve solubility; 0 = sorafenib given as the reference Nexavar
+  tablet. Per-dose-record indicator.
+reference_category: 0 (Nexavar; the bioavailability reference of Huh 2021 Table 2).
+source_aliases:
+- alias: Nexavar
+  note: treatment group `SYO-1644` vs `Nexavar` -- Huh 2021 Table 2 row 'Relative
+    bioavailability (SYO-1644 to Nexavar)'.
+  from: header
+example_models: Huh_2021_sorafenib.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` canonical family. Named
+  for the product code rather than a generic `_NANO` token because the effect estimate
+  is specific to this product; a different sorafenib nanoformulation would need its
+  own indicator. In the founding study each subject took the same assigned formulation
+  in both periods, so the indicator is constant within a subject there, but nothing
+  in the model requires that.
+gloss: canonical for the SYO-1644 nanoparticulated sorafenib vs Nexavar formulation
+  indicator
+section: Formulation / assay / study

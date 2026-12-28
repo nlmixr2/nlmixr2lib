@@ -1,0 +1,15 @@
+names:
+- tfvmp
+role: Tenofovir monophosphate, the intracellular intermediate formed from tenofovir
+  by adenylate kinase and phosphorylated on to tenofovir diphosphate ([[tfvdp]]) by
+  nucleoside diphosphate kinase. Used as the metabolite suffix on a matrix-qualified
+  intracellular state (`pbmc_tfvmp`) and its observation (`Cpbmc_tfvmp`).
+example_models:
+- Madrasi_2014_tenofovir_qsp.R
+- Srinivasula_2023_tenofovir_kinase_monkey_pbpk.R
+- Srinivasula_2023_tenofovir_lnmcuptake_monkey_pbpk.R
+notes: Follows the `tfvdp` pattern (parent token plus phosphorylation state) and its
+  advice to qualify the state with the cell type, because the monophosphate is cell-type
+  specific in the same way the diphosphate is.
+gloss: canonical tenofovir monophosphate suffix
+section: Per-paper additions (2026-05-28 naming audit)

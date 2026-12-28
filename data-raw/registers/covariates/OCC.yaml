@@ -1,0 +1,64 @@
+names:
+- OCC
+type: categorical
+scope: general
+units: (count)
+description: Integer-valued occasion / period indicator for inter-occasion-variability
+  (IOV) modelling. Values `1`, `2`,..., `N` identify the occasion to which each observation
+  belongs (typically a dosing visit, study period, or sampling occasion). Time-varying
+  within subject; constant within an occasion.
+reference_category: n/a -- `OCC` is decomposed inside `model()` into mutually-exclusive
+  binary indicators, e.g., `oc1 <- (OCC == 1)`, `oc2 <- (OCC == 2)`,..., that are
+  then multiplied against per-occasion `eta*` slots.
+source_aliases:
+- alias: OCC
+  note: '`OCC` -- used in `Jonsson_2011_ethambutol.R` (DDMODEL00000220 NMTRAN `$INPUT`
+    column; values 1..4).'
+  from: bullet
+- alias: OCC
+  note: '`OCC` -- also used in `Wu_2023_mezigdomide.R` (one occasion per single-dose
+    period, values 1..4; carries Monolix occasion-level etas on ka and Tlag).'
+  from: bullet
+example_models:
+- Jonsson_2011_ethambutol.R
+- Aregbe_2012_alvespimycin.R
+- Oosten_2016_fentanyl.R
+- Jonsson_2011_ethambutol_ddmore.R
+- Chen_2023_nemonoxacin.R
+- Waterhouse_2024_vedolizumab.R
+- Stoschus_2025_phenobarbital.R
+- Mascarenhas_2015_pentadecanoic_triheptadecanoic.R
+- Leeds_2013_tecovirimat_cyno.R
+- Ding_2026_vancomycin.R
+- Bihorel_2023_molnupiravir.R
+- Tsirizani_2025_ritonavir.R
+- Hong_2013_glucose_insulin_HGC.R
+- Hong_2013_glucose_insulin_MTT.R
+- Assmus_2022_emodepside.R
+- Sasaki_2022_delamanid.R
+- Francis_2020_lumefantrine.R
+- Zou_2022_pretomanid.R
+- vanEijk_2022_paclitaxel.R
+- Alihodzic_2022_ciprofloxacin.R
+- Huh_2021_sorafenib.R
+- Ndzamba_2025_ethambutol.R
+- Glerum_2018_gabapentin.R
+- Shenkoya_2026_enoxaparin.R
+- Gengiah_2012_efavirenz.R
+- Lagishetty_2020_temsavir.R
+- Budiansah_2026_lu177psma617.R
+- Kang_2026_abacavir.R
+- Weber_2025_meropenem.R
+- Higashiyama_2026_pembrolizumab.R
+- Chigutsa_2020_abemaciclib.R
+- Chigutsa_2020_abemaciclib_updated.R
+- Jacobs_2019_capecitabine.R
+- Guan_2020_oxitriptan.R
+- Tanneau_2020_bedaquiline.R
+- vanEsdonk_2020_bim23b065_gh.R
+- Chen_2022_omeprazole.R
+notes: '`OCC` is the recommended canonical for new IOV-using models -- the binary
+  `OOC1..OOCN` indicators below remain canonical for legacy / pre-existing models
+  that ship the data already-decomposed.'
+gloss: canonical for the integer-valued occasion / period column
+section: Occasion / period (IOV)

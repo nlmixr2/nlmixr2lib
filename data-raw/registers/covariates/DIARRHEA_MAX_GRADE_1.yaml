@@ -1,0 +1,33 @@
+names:
+- DIARRHEA_MAX_GRADE_1
+type: binary
+scope: general
+scope_qualifier: diarrhea severity grading is not drug- or disease-specific, and a
+  summary severity grade over the dosing period is a natural covariate on oral bioavailability
+  for any drug given to patients with diarrheal disease.
+units: (binary)
+description: '1 = the highest diarrhea severity grade recorded for the participant
+  over all stool assessments of the study (the "overall maximum diarrhea grade") is
+  grade 1 (mild diarrhea); 0 = otherwise (overall maximum grade 0 or grade 2). Subject-level
+  and time-fixed: it summarises the whole assessment window, so a participant who
+  was diarrhea-free on day 1 and graded 1 on day 3 carries 1 on every record. Paired
+  with `DIARRHEA_MAX_GRADE_2` to reproduce the three-level grade (0 = no diarrhea
+  at any assessment, 1 = mild, 2 = severe) with two mutually exclusive level indicators;
+  overall maximum grade 0 is the reference level (both indicators = 0).'
+reference_category: 0; family reference level is overall maximum grade 0 (`DIARRHEA_MAX_GRADE_1`
+  = 0 and `DIARRHEA_MAX_GRADE_2` = 0).
+example_models: Zhang_2024_clofazimine.R
+notes: Level indicators, NOT cumulative thresholds -- the same encoding as the `TBM_GRADE_II`
+  / `TBM_GRADE_III` and `ISS_II` / `ISS_III` pairs; a grade-2 participant has `DIARRHEA_MAX_GRADE_1`
+  = 0. Distinct from `AE_DIARRHEA`, which is an ungraded, per-record, time-varying
+  flag for *treatment-emergent* diarrhea at the time of the record; this entry is
+  a graded subject-level maximum and, in the founding model, describes disease-driven
+  (cryptosporidiosis-associated) diarrhea present before treatment. Distinct also
+  from a *daily* maximum grade (the highest grade within one study day), which is
+  time-varying and was screened but not retained by Zhang 2024 (Table 1, models 10-12);
+  a model that uses the daily form needs its own per-record column. The grading scale
+  is the source study's own two-step severity scale (mild / severe); record in each
+  model's `covariateData[[DIARRHEA_MAX_GRADE_1]]$notes` how the grade was assessed
+  and over which window the maximum was taken.
+gloss: canonical for overall-maximum diarrhea grade 1 (mild) indicator
+section: Infectious disease

@@ -1,0 +1,25 @@
+names:
+- DOSE_APOMORPHINE_SL_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Apomorphine sublingual film (APL, KYNMOBI) dose in mg of the current
+  administration, supplied as a data column so the dose-dependent sublingual bioavailability
+  can be evaluated inside `model`. rxode2 model code cannot read the `amt` of the
+  dose record it scales, and a model that carries both the sublingual film and subcutaneous
+  apomorphine must scale only the sublingual depot, which is why the name is route-qualified.
+  Units: per sublingual administration.'
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- Agbo 2021 Table 3 row "Dose of sublingual apomorphine on F1"; the
+    source NMTRAN column name is not reported.'
+  from: bullet
+example_models: Agbo_2021_apomorphine.R
+notes: 'Reference: used with power scaling normalised to a 20 mg reference dose: `F1
+  = Biosl * Biorsc * (DOSE_APOMORPHINE_SL_MG / 20)^-0.206`. Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family, with a route qualifier between the drug and unit tokens on
+  the precedent of `DOSE_BPN_SL_MG`. Distinct from the generic `DOSE` canonical, which
+  is unqualified and therefore ambiguous in a model that carries two routes. Founded
+  alongside the Agbo 2021 apomorphine extraction.'
+gloss: canonical for administered apomorphine sublingual film dose
+section: Drug exposure metrics

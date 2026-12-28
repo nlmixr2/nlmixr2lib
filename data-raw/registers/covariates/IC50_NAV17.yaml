@@ -1,0 +1,32 @@
+names:
+- IC50_NAV17
+type: continuous
+scope: general
+units: umol/L
+description: 'Intrinsic in vitro half-maximal inhibitory concentration of the drug
+  against the voltage-gated sodium channel NaV1.7 (`SCN9A`), measured by automated
+  patch clamp (Ballard 2020: recombinant rhesus NaV1.7 on the QUBE, 4-parameter logistic
+  fit of percent sodium-current inhibition). Supplied as a per-record (per-compound)
+  data column so that one translational model can span many NaV1.7 inhibitors. Used
+  as the denominator of a dimensionless translational exposure metric, `x = Cp * fu
+  / IC50_NAV17`, that normalizes the unbound plasma concentration to intrinsic target
+  potency.'
+source_aliases:
+- alias: IC50
+  note: '`IC50`, `in vitro IC50`, `NaV1.7 IC50` -- Ballard 2020 Table I and Eq. 5;
+    same orientation as the canonical.'
+  from: bullet
+example_models: Ballard_2020_nav17_pooled_rhesus.R
+notes: 'Reference: enters as the denominator of a target-normalized exposure ratio.
+  Member of the `IC50_<TARGET>` family (siblings `IC50_SERT`, `IC50_CTLA4`, `IC50_NEURAMINIDASE`,
+  `IC50_VIABILITY` is NOT a member -- it names an assay readout, not a target), where
+  `<TARGET>` is the upper-case common abbreviation of the molecular target; registered
+  as a sibling without a fresh naming decision per the founding `IC50_SERT` note.
+  Values must be on a free-drug basis before use; where the founding assay contained
+  no plasma or serum, the measured potency is already the free potency and is used
+  directly (Ballard 2020). Where several literature values exist for one drug, follow
+  the established convention of using their geometric mean. nM is also common in the
+  source literature and must be converted to umol/L.'
+gloss: canonical for in vitro voltage-gated-sodium-channel NaV1.7 inhibitory potency
+  supplied as a data column
+section: Receptor-binding ligand selection and pharmacological-chain inputs

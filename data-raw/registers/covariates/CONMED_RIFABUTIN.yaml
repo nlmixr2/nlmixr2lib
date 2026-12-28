@@ -1,0 +1,28 @@
+names:
+- CONMED_RIFABUTIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered rifabutin during the observation interval
+  (typically 300 mg once daily oral), 0 = no concomitant rifabutin. Rifabutin is the
+  FDA index **moderate** CYP3A4 inducer and, like rifampicin, also induces UGT and
+  P-glycoprotein, so per-model `notes` should record which pathway the source attributes
+  the effect to. As with the rest of the rifamycin family the indicator is time-varying
+  with a multi-day induction onset and offset when a source models the time course
+  explicitly, and time-fixed in fixed-sequence DDI arms that dose to steady-state
+  induction before the sampling visit.
+reference_category: 0 (no concomitant rifabutin).
+example_models: Kawuma_2023_dolutegravir.R
+notes: 'Auto-approved member of the `CONMED_<INN>` family (INN = rifabutin). Registered
+  separately from [[CONMED_RIFAMPICIN]] and [[CONMED_RPT]] (rifapentine) rather than
+  under a pooled rifamycin-class or [[CONMED_CYP3A4_IND]] canonical, for the same
+  reason the moderate and strong CYP3A4 *inhibitor* probes are kept apart: the whole
+  point of a rifabutin arm is that it is a *less potent* inducer than rifampicin and
+  is being assessed as a substitute for it, so a study that runs both arms is designed
+  to measure exactly the contrast a pooled indicator would erase. In the founding
+  model the two indicators do not even land on the same parameter -- rifampicin acts
+  on clearance and rifabutin on central volume. Use the class-level [[CONMED_CYP3A4_IND]]
+  or [[CONMED_CYP3A4_IND_MOD]] only when the source itself pools inducers.'
+gloss: canonical for concomitant rifabutin (moderate CYP3A4 inducer) coadministration
+  indicator
+section: Concomitant / prior medication

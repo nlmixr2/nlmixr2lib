@@ -1,0 +1,21 @@
+names:
+- CONMED_H2RA
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient on concomitant histamine H2-receptor-antagonist therapy (e.g.,
+  ranitidine, famotidine), 0 = no CONMED_H2RA use. Captures another class of gastric-pH-modifying
+  co-medication that may reduce bioavailability of pH-sensitive orally administered
+  drugs.
+reference_category: 0 (no CONMED_H2RA use).
+source_aliases:
+- alias: H2
+  note: '`H2` -- used in `Goel_2016_Sonidegib.R` (Goel 2016 dataset; defined as "significant"
+    CONMED_H2RA use, i.e. duration of CONMED_H2RA use >= 80% of the PK assessment
+    phase).'
+  from: bullet
+example_models: Goel_2016_Sonidegib.R
+notes: 'Per-model `covariateData[[CONMED_H2RA]]$notes` must document the operational
+  definition (Goel 2016: >= 80% of PK assessment phase). Distinct from `CONMED_PPI`.'
+gloss: canonical for concomitant H2-receptor-antagonist use
+section: Concomitant / prior medication
