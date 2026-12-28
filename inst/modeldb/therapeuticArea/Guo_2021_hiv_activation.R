@@ -177,7 +177,7 @@ Guo_2021_hiv_activation <- function() {
   )
 
   ini({
-    llambda <- fixed(log(1e4)); label("Generation rate of uninfected CD4+ T cells lambda (cells/mL/day)") # Table 1 and Section 5.1: lambda = 10^6 x 0.01 = 10^4 ml-1 day-1
+    llambda_t <- fixed(log(1e4)); label("Generation rate of uninfected CD4+ T cells lambda (cells/mL/day)") # Table 1 and Section 5.1: lambda = 10^6 x 0.01 = 10^4 ml-1 day-1
     lkdeath <- fixed(log(0.01)); label("Death rate of uninfected CD4+ T cells c (1/day)") # Table 1: c = 0.01 day-1 (Perelson et al. 1993)
     lkel_virus <- fixed(log(23)); label("Viral clearance rate d (1/day)") # Table 1: d = 23 day-1 (Rong and Perelson 2009b)
     lkfree <- fixed(log(2.4e-8)); label("Infection rate by cell-free virus k2 (mL/copies/day)") # Table 1: k2 = 2.4 x 10^-8 ml/day (Rong and Perelson 2009b)
@@ -194,7 +194,7 @@ Guo_2021_hiv_activation <- function() {
   })
 
   model({
-    lambda <- exp(llambda)
+    lambda <- exp(llambda_t)
     kdeath <- exp(lkdeath)
     kel_virus <- exp(lkel_virus)
     kcell <- exp(lkcell)

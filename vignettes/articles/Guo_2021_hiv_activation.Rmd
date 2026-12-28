@@ -172,7 +172,7 @@ epsLin <- function(x, b) pmax(1 - b * x, 0)
 # from it.
 th <- setNames(ui1$iniDf$est, ui1$iniDf$name)
 par <- list(
-  lambda = exp(th[["llambda"]]), kdeath = exp(th[["lkdeath"]]),
+  lambda = exp(th[["llambda_t"]]), kdeath = exp(th[["lkdeath"]]),
   kel_virus = exp(th[["lkel_virus"]]), kcell = exp(th[["lkcell"]])
 )
 g20 <- guoGrid(20)
@@ -186,7 +186,7 @@ Every value is `fixed()` in the model files, because none was estimated.
 
 | Parameter | Value | Source location |
 |---|---|---|
-| `llambda` (`lambda`) | `log(1e4)` cells/mL/day | Table 1; Section 5.1 (`10^6 x 0.01`) |
+| `llambda_t` (`lambda`) | `log(1e4)` cells/mL/day | Table 1; Section 5.1 (`10^6 x 0.01`) |
 | `lkdeath` (`c`) | `log(0.01)` 1/day | Table 1 (Perelson et al. 1993) |
 | `lkel_virus` (`d`) | `log(23)` 1/day | Table 1 (Rong and Perelson 2009b) |
 | `lkfree` (`k2`) | `log(2.4e-8)` mL/copies/day | Table 1 (Rong and Perelson 2009b) |
