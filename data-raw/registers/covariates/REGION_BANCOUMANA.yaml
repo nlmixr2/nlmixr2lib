@@ -1,0 +1,15 @@
+names:
+- REGION_BANCOUMANA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site is Bancoumana, Mali, 0 = otherwise. Sub-country study-site
+  indicator.
+reference_category: 0 (non-Bancoumana sites; in de Kock 2018 the pyrimethamine reference
+  group is Magude, Mpumalanga, Boane and Chileka).
+example_models: deKock_2018_sulfadoxinePyrimethamine.R
+notes: The sole site of the Tekete et al. trial (n = 114) in the de Kock 2018 pool,
+  and the only Malian site; a model needing the country contrast can use this column
+  directly.
+gloss: canonical for the Bancoumana (Mali) study-site indicator
+section: Geographic / enrollment-country indicators

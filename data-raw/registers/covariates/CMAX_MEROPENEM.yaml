@@ -1,0 +1,33 @@
+names:
+- CMAX_MEROPENEM
+type: continuous
+scope: specific
+units: mg/L
+description: 'Free (unbound) meropenem maximum concentration (fCmax), supplied as
+  a static exposure covariate to an antibacterial PK/PD-index model that divides it
+  by `MIC` inside `model()` to form the fCmax/MIC index. Member of the `CMAX_<DRUG>`
+  family with the full generic INN `MEROPENEM` (matching `CONC_MEROPENEM_MGL` and
+  `MIC_MEROPENEM`). In Huang 2024, concentrations were measured in protein-free broth
+  in an in vitro dynamic infection model simulating human free plasma PK (target Cmax
+  23.0 mg/L per 1 g over a 2-h infusion), and fCmax was determined non-compartmentally
+  in Phoenix WinNonlin. Units: mg/L (equivalently ug/mL). Document per-model via `covariateData[[CMAX_MEROPENEM]]$units`
+  if a different concentration unit or matrix is used.'
+source_aliases:
+- alias: fCmax
+  note: '`fCmax` (numerator of `fCmax/MIC`) -- Huang 2024 Methods (''In vitro PK simulation'',
+    ''PK and PK/PD analyses''), Table 3 and Figure 5B x-axis (23.0 mg/L per 1 g over
+    2 h gives fCmax 23, 34.5, 46, 69 and 138 mg/L for 1, 1.5, 2, 3 and 6 g infusions;
+    dividing by Table 2 MICs of 0.06-1 mg/L reproduces Figure 5B x-coordinates up
+    to 2300).'
+  from: bullet
+example_models: Huang_2024_pralurbactam_meropenem_cmaxmic.R
+notes: 'Reference: set to 0 for drug-free growth controls so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to `e0`. Specific scope --
+  meropenem-specific. Split (`CMAX_MEROPENEM / MIC`) following the `AUCMIC_TYLO` split
+  rule and `AUCMIC_TILM` reconstruction test: dividing the Table 1 target Cmax values
+  (23.0 mg/L per gram) by the Table 2 isolate MICs with 4 mg/L FL058 reproduces every
+  x-coordinate in Figure 5B (e.g., 138 / 0.06 = 2300, 69 / 0.06 = 1150, 46 / 0.06
+  = 767, 34.5 / 0.06 = 575).'
+gloss: canonical for free meropenem peak concentration as the numerator of a fCmax/MIC
+  PK/PD index
+section: Drug exposure metrics

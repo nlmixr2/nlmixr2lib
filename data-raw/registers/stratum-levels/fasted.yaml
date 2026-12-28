@@ -1,0 +1,43 @@
+names:
+- fasted
+- fed
+type_qualifier: feeding
+role: Subgroup of a parameter estimated separately for doses taken fasted (`FED` =
+  0) and with food (`FED` = 1), usually the absorption rate constant, mean transit
+  time or lag time.
+source_aliases:
+- alias: _fasted
+  note: '`_fasted` / `_fed` suffixes; `Ka_fasted` / `Ka_fed`, `Tlag_fasted` / `Tlag_fed`
+    (Chan 2021 Table 4).'
+  from: header
+- alias: _fed
+  note: '`_fasted` / `_fed` suffixes; `Ka_fasted` / `Ka_fed`, `Tlag_fasted` / `Tlag_fed`
+    (Chan 2021 Table 4).'
+  from: header
+- alias: Ka_fasted
+  note: '`_fasted` / `_fed` suffixes; `Ka_fasted` / `Ka_fed`, `Tlag_fasted` / `Tlag_fed`
+    (Chan 2021 Table 4).'
+  from: header
+- alias: Ka_fed
+  note: '`_fasted` / `_fed` suffixes; `Ka_fasted` / `Ka_fed`, `Tlag_fasted` / `Tlag_fed`
+    (Chan 2021 Table 4).'
+  from: header
+- alias: Tlag_fasted
+  note: '`_fasted` / `_fed` suffixes; `Ka_fasted` / `Ka_fed`, `Tlag_fasted` / `Tlag_fed`
+    (Chan 2021 Table 4).'
+  from: header
+- alias: Tlag_fed
+  note: '`_fasted` / `_fed` suffixes; `Ka_fasted` / `Ka_fed`, `Tlag_fasted` / `Tlag_fed`
+    (Chan 2021 Table 4).'
+  from: header
+example_models:
+- FDA_2017_amphetamine_d.R
+- FDA_2017_amphetamine_l.R
+- Chan_2021_gdc0334.R
+- Hong_2016_pregabalin.R
+notes: Ratified 2026-12-07. A fed-state *multiplier* on a fasted value is a covariate
+  effect `e_fed_<param>` (`e_fed_fdepot`), not a level. Meal types (high-fat, low-fat)
+  pooled into one fed level take `fed`; a model that estimates them separately needs
+  a further ruling.
+gloss: feeding-state stratum levels
+section: Stratum-suffixed parameters

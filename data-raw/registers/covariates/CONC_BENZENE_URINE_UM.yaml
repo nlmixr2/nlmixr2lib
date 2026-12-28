@@ -1,0 +1,24 @@
+names:
+- CONC_BENZENE_URINE_UM
+type: continuous
+scope: specific
+units: uM
+description: Urinary benzene concentration, the measured internal dose of benzene
+  (independent of inhalation, ingestion or dermal route), supplied as the sole exposure
+  driver of a static urinary-metabolite exposure-response model. Enters the Michaelis-Menten-like
+  prediction of urinary E,E-muconic acid; there is no dosing event and no PK layer.
+example_models:
+- Thomas_2025_benzene_femaleNonsmoker.R
+- Thomas_2025_benzene_maleNonsmoker.R
+- Thomas_2025_benzene_maleSmoker.R
+notes: 'Reference: `CONC_BENZENE_URINE_UM = 0` is the non-benzene reference and yields
+  only the background metabolite level. Member of the applied-concentration `CONC_<analyte>_<matrix>_<units>`
+  family (`CONC_TFV_CVL_NGML`, `CONC_HCN_PPM`, `CONC_VORI_NGML`), here naming a urinary
+  biomarker used as a model input rather than an in-vitro medium or an inhaled-gas
+  concentration. It is an internal-dose biomarker, not an administered dose: Thomas
+  2025 uses urinary benzene precisely because it integrates exposure across routes.
+  A future benzene model expressing the driver as an air concentration should register
+  a sibling (`CONC_BENZENE_AIR_PPM`) rather than overloading this uM column.'
+gloss: canonical for urinary benzene concentration as the exposure driver of a benzene
+  metabolism model
+section: Drug exposure metrics

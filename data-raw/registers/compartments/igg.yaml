@@ -1,0 +1,9 @@
+names:
+- igg
+role: IgG endogenous turnover compartment, or a serum IgG level of a stated specificity
+  whose time course a model carries as a state.
+example_models:
+- igg_kim_2006.R
+- Liao_2026_tozinameran_igg.R
+gloss: canonical IgG endogenous turnover compartment
+section: Lab values and endogenous biomarker compartments

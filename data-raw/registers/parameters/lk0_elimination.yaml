@@ -1,0 +1,21 @@
+names:
+- lk0_elimination
+type: log-transformed-pk
+role: Log of a constant-rate (zero-order) ELIMINATION from the central compartment
+  (amount / time), entering the central ODE as `- k0_elimination` beside any linear
+  or saturable clearance. The elimination counterpart of the zero-order INPUT rates
+  `lr_<cmt>`, and the zero-order limit of `lvmax` (a Michaelis-Menten arm far above
+  its `km`). IIV is `etalk0_elimination`.
+source_aliases:
+- alias: K0
+  note: '`K0`, `k0` -- Grisic 2020 Table 2 / Equation 6 ("0.EL", zero-order elimination).'
+  from: bullet
+example_models: Grisic_2020_cetuximab_lcl_zo.R
+notes: Registered 2026-12-08 (sidecar oasweep_PMC7679074 request-001, operator ratification
+  2026-12-07). The spelled-out `_elimination` suffix keeps it clear of the zero-order
+  input rates `lr_<cmt>` (whose source aliases also include `K0`) and of `lk0` in
+  the PFOS / F-53B PBPK models, which is a first-order stomach absorption rate constant.
+  A constant-rate sink has no guard as the amount approaches zero; encode it as the
+  source printed it and say so in the vignette.
+gloss: canonical log-transformed zero-order elimination rate
+section: Log-transformed structural PK parameters

@@ -1,0 +1,20 @@
+names:
+- STUDY_93NNBT007
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from study 93NNBT007, in which nicotine microtablets were
+  swallowed whole as a single dose; 0 = study 92NNBT005, in which the microtablets
+  were chewed before swallowing and dosed repeatedly. Subject-level (time-fixed).
+reference_category: 0 (study 92NNBT005).
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` (`STUDY.EQ.6`; `STUDY.EQ.5` is 92NNBT005) -- Olsson Gisleskog 2021
+    ESM oral control stream.'
+  from: bullet
+example_models: OlssonGisleskog_2021_nicotine_oral.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. The paper attributes
+  the difference to how the tablets were taken (whole vs chewed), but the model keys
+  it on the study, so the study label is kept.
+gloss: canonical for the 93NNBT007 single-dose oral nicotine microtablet study indicator
+section: Formulation / assay / study

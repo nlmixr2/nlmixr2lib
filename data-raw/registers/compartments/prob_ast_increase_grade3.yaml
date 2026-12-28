@@ -1,0 +1,17 @@
+names:
+- prob_ast_increase_grade3
+role: Probability (0..1) that a patient experiences a grade >= 3 adverse event of
+  increased ASPARTATE AMINOTRANSFERASE under CTCAE v4.03, all causality, in a static
+  landmark exposure-safety logistic model.
+example_models:
+- Gupta_2022_brigatinib_ast_grade3.R
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `_grade2` / `_grade3` suffix means grade 2 / grade 3 OR WORSE, as for `prob_hyperglycemia_grade2`.
+  The severity-qualified sibling of `prob_ast_increase` (treatment-related, any grade)
+  and of `prob_ast_increase_grade2`; the thresholds are cumulative on one ordinal
+  scale, so the grade 3 endpoint is a subset of the grade 2 endpoint and the two must
+  not be treated as competing risks.
+gloss: canonical grade >= 3 aspartate-aminotransferase-increase probability output
+section: Paper-specific PD-endpoint output states

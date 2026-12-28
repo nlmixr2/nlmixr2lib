@@ -31,6 +31,10 @@ Yamaguchi_2026_s531011_human <- function() {
     "complex2_peripheral1",
     "complex2_tumor"
   )
+  paper_specific_parameters <- c(
+    "dens",
+    "lpdist"
+  )
 
   compartmentData <- list(
     central = list(analyte = "S-531011 (free)", units = "mg", specimen = "serum", verified = TRUE),
@@ -94,7 +98,7 @@ Yamaguchi_2026_s531011_human <- function() {
     lvp <- log(2.99); label("Volume of the peripheral compartment (L)") # Table 1 Vper 2.99 L; Table S5 Human Vper (CV 49.7%)
 
     # --- Tumor distribution (literature and mouse values) ---
-    lvtumor <- fixed(log(0.01)); label("Volume of the tumor compartment (L)") # Table 1 Vtum 0.01 L; Methods 'assumed to be a typical value [16]'
+    lv_tumor <- fixed(log(0.01)); label("Volume of the tumor compartment (L)") # Table 1 Vtum 0.01 L; Methods 'assumed to be a typical value [16]'
     lpdist <- fixed(log(0.61)); label("Tumor-to-serum concentration ratio of S-531011, Pdist (unitless)") # Results 'mean concentration ratio ... in the tumor to serum ... was 0.61'; Data S1 parameter 29 Pdist 0.61
     lfint <- fixed(log(0.55)); label("Fraction of interstitial space volume in the tumor, fint (unitless)") # Methods 'the value of fint (0.55) for mice was reported [17]'; Data S1 parameter 30 fint 0.55
 
@@ -138,7 +142,7 @@ Yamaguchi_2026_s531011_human <- function() {
     etalfint ~ fixed(0.2231) # Methods Simulation: 50 percent CV on fint
     etalkd ~ fixed(0.2231) # Methods Simulation: 50 percent CV on Kd
     etalthalf_cpx ~ fixed(0.2231) # Methods Simulation: 50 percent CV on Thalf,CPX
-    etalvtumor ~ fixed(0.2231) # Methods Simulation: 50 percent CV on Vtum
+    etalv_tumor ~ fixed(0.2231) # Methods Simulation: 50 percent CV on Vtum
 
     # --- Residual error: none in the source (mean-data fit, simulation model) ---
     propSd <- fixed(0); label("Proportional residual error on serum S-531011; not reported in the source (fraction)") # not reported
@@ -155,7 +159,7 @@ Yamaguchi_2026_s531011_human <- function() {
     k21 <- exp(lk21)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
-    vtumor <- exp(lvtumor + etalvtumor)
+    v_tumor <- exp(lv_tumor + etalv_tumor)
     pdist <- exp(lpdist + etalpdist)
     fint <- exp(lfint + etalfint)
     kon <- exp(lkon + etalkon)
@@ -164,8 +168,8 @@ Yamaguchi_2026_s531011_human <- function() {
 
     # Derived constants (Table S2; Data S1 initial assignments 1-19)
     tdist <- ln2c / k12
-    k13 <- (ln2c / tdist) * (pdist / fint) / ((pdist / fint) + vc / (fint * vtumor))
-    k31 <- (ln2c / tdist) / (1 + (pdist / fint) * (fint * vtumor) / vc)
+    k13 <- (ln2c / tdist) * (pdist / fint) / ((pdist / fint) + vc / (fint * v_tumor))
+    k31 <- (ln2c / tdist) / (1 + (pdist / fint) * (fint * v_tumor) / vc)
     koff <- kd * fadj * kon
     kdeg <- ln2c / thalf_cpx
 
@@ -187,7 +191,7 @@ Yamaguchi_2026_s531011_human <- function() {
     ccr8_per_int <- (exp_treg_per * n_treg_per + exp_tconv_per * n_tconv_per + exp_cd8_per * n_cd8_per) *
       (1 / (funit * dens)) * (vp * 1e6) / avogadro * 1e9
     ccr8_tum_int <- (exp_treg_tum * n_treg_tum + exp_tconv_tum * n_tconv_tum + exp_cd8_tum * n_cd8_tum) *
-      (1 / (funit * dens)) * (vtumor * 1e6) / avogadro * 1e9
+      (1 / (funit * dens)) * (v_tumor * 1e6) / avogadro * 1e9
 
     # CCR8 is at steady state before dosing
     ksyn_cen <- kdeg * ccr8_cen_int
@@ -206,8 +210,8 @@ Yamaguchi_2026_s531011_human <- function() {
     bind2_cen <- kon / vc * target * complex - koff * complex2
     bind1_per <- kon / vp * target_peripheral1 * drug_per_nmol - koff * complex_peripheral1
     bind2_per <- kon / vp * target_peripheral1 * complex_peripheral1 - koff * complex2_peripheral1
-    bind1_tum <- kon / vtumor * target_tumor * drug_tum_nmol - koff * complex_tumor
-    bind2_tum <- kon / vtumor * target_tumor * complex_tumor - koff * complex2_tumor
+    bind1_tum <- kon / v_tumor * target_tumor * drug_tum_nmol - koff * complex_tumor
+    bind2_tum <- kon / v_tumor * target_tumor * complex_tumor - koff * complex2_tumor
 
     target(0) <- ccr8_cen_int
     target_peripheral1(0) <- ccr8_per_int
