@@ -1,0 +1,440 @@
+---
+title: "Vortioxetine (Areberg 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vortioxetine (Areberg 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Areberg_2014_vortioxetine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Areberg_2014_vortioxetine"))$description`
+* Article: <https://doi.org/10.1111/bcpt.12256> (Basic & Clinical Pharmacology & Toxicology, 2014; open access, PMC4257570)
+
+Areberg et al. pooled rich-sampling vortioxetine plasma concentrations from 26
+clinical pharmacology studies in healthy individuals and fitted a
+two-compartment model with first-order absorption after a lag time and linear
+elimination (Figure 1 of the paper) in NONMEM 7.1, on natural-log-transformed
+concentrations. Interindividual variability is exponential on ka, CL/F and
+V2/F, with a CL/F-V2/F covariance. The final covariate model has four
+CYP2D6-inferred-metabolic-status-specific typical values of CL/F, a linear
+age effect on CL/F, and a linear height effect on V2/F:
+
+$$CL/F = \left(\theta_{CL,\,CYP2D6} - 0.277\,(AGE - 40)\right)\, e^{\eta_{CL}}, \qquad
+V2/F = \left(1970 + 17.4\,(HT - 175)\right)\, e^{\eta_{V2}}$$
+
+The patient model of Naik 2016 (`Naik_2016_vortioxetine`) fixes ka, Q/F and
+V3/F at the values estimated here.
+
+# Population
+
+887 healthy adults (627 men, 260 women) contributed 21,758 quantifiable
+concentrations after single oral doses of 2.5-75 mg or once-daily doses of
+2.5-60 mg (Table 1). Age was 18-78 years (median 30, mean 33.7), weight
+45.2-112 kg (median 73.3), height 144-203 cm (median 173). Inferred CYP2D6
+metabolic status was UM 21, EM 540, IM 276, PM 38, with 12 missing imputed as
+EM. 657 subjects were White, 98 Black or African American and 129 Asian;
+subjects were enrolled in the EU (327), USA (444) and Japan (116) (Table 2).
+
+```{r population}
+str(readModelDb("Areberg_2014_vortioxetine")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: 2-compartment, first-order absorption, lag time, linear elimination | n/a | Methods 'Population pharmacokinetic analysis'; Figure 1 |
+| `lka` | log(0.142) 1/h | Table 4, ka estimate |
+| `lcl` (EM) | log(34.1) L/h | Table 4, CL/F estimate (EM) |
+| `e_cyp2d6_um_cl` | log(52.9/34.1) | Table 4, CL/F estimate (UM) = 52.9 L/h |
+| `e_cyp2d6_im_cl` | log(26.6/34.1) | Table 4, CL/F estimate (IM) = 26.6 L/h |
+| `e_cyp2d6_pm_cl` | log(18.1/34.1) | Table 4, CL/F estimate (PM) = 18.1 L/h |
+| `e_age_cl` | 0.277 L/h/year | Table 4, 'Age on CL/F'; Results 'CL/F decreased with age by 0.28 L/hr for every year' |
+| `lvc` | log(1970) L | Table 4, V2/F estimate 1.97 x 10^3 L |
+| `e_ht_vc` | 17.4 L/cm | Table 4, 'Height on V2/F' |
+| `lvp` | log(661) L | Table 4, V3/F estimate 6.61 x 10^2 L |
+| `lq` | log(22.5) L/h | Table 4, Q/F estimate |
+| `ltlag` | log(0.781) h | Table 4, ALAG estimate |
+| `etalka` | 0.26 | Table 5 (IIV 51%, Table 4) |
+| `etalvc`, `etalcl` block | 0.094, 0.078, 0.18 | Table 5 (IIV 31% / 42%, correlation 0.61, Table 4) |
+| `expSd` | sqrt(0.0654) | Table 4 residual error 0.0654 (26% = 100 x sqrt(0.0654)); proportional error on ln-transformed data |
+| Age centre 40 years, height centre 175 cm | n/a | Not printed; the paper's 'typical subject' (Results, Simulations). See Assumptions |
+
+# Typical-subject covariate effects (Results, Simulations)
+
+The paper simulated steady state at 20 mg once daily for a typical subject
+(175 cm, 40 years) and for subjects at the extremes, and reported the
+percentage change in Cmax and AUC0-24. The model is solved at steady state
+(`ss = 1`) with the random effects removed. Only extensive metabolisers are
+considered; the paper does not say otherwise for the typical subject.
+
+```{r typical-subject}
+mod <- readModelDb("Areberg_2014_vortioxetine")
+mod_typ <- rxode2::zeroRe(mod)
+
+subj <- tibble::tribble(
+  ~label, ~AGE, ~HT,
+  "typical (40 y, 175 cm)", 40, 175,
+  "short (155 cm)", 40, 155,
+  "tall (187 cm)", 40, 187,
+  "young (18 y)", 18, 175,
+  "old (75 y)", 75, 175
+) |>
+  mutate(id = row_number(), CYP2D6_UM = 0, CYP2D6_IM = 0, CYP2D6_PM = 0)
+
+ev_ss <- bind_rows(
+  subj |> mutate(time = 0, amt = 20, ii = 24, ss = 1, evid = 1, cmt = "depot"),
+  tidyr::crossing(subj, time = seq(0, 24, by = 0.05)) |>
+    mutate(amt = 0, ii = 0, ss = 0, evid = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_ss, keep = "label",
+                           returnType = "data.frame")
+
+typ_nca <- sim_typ |>
+  group_by(id, label) |>
+  summarise(
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    cmax = max(Cc),
+    cl = cl[1],
+    .groups = "drop"
+  ) |>
+  mutate(
+    pct_auc = 100 * (auc / auc[id == 1] - 1),
+    pct_cmax = 100 * (cmax / cmax[id == 1] - 1)
+  )
+
+paper_typ <- tibble::tibble(
+  label = subj$label,
+  paper_auc = c(0, 5, -4, -15, 40),
+  paper_cmax = c(0, 5, -4, -14, 38)
+)
+
+typ_tab <- typ_nca |>
+  left_join(paper_typ, by = "label") |>
+  mutate(across(c(auc, cmax, pct_auc, pct_cmax), \(x) round(x, 1)))
+
+typ_tab |>
+  dplyr::select(
+    Subject = label,
+    "AUC0-24,ss (ng*h/mL)" = auc,
+    "Cmax,ss (ng/mL)" = cmax,
+    "AUC change (%)" = pct_auc,
+    "AUC change, paper (%)" = paper_auc,
+    "Cmax change (%)" = pct_cmax,
+    "Cmax change, paper (%)" = paper_cmax
+  ) |>
+  knitr::kable()
+```
+
+```{r typical-subject-checks}
+# A solve against its own closed form: at steady state AUC0-24 = Dose / CL.
+stopifnot(all(abs(typ_nca$auc / (1000 * 20 / typ_nca$cl) - 1) < 0.005))
+# The age shifts are what fix the (unprinted) age centre at 40 years: they
+# reproduce all four printed values to within rounding.
+age_rows <- typ_tab |> filter(label %in% c("young (18 y)", "old (75 y)"))
+stopifnot(
+  all(abs(age_rows$pct_auc - age_rows$paper_auc) < 1),
+  all(abs(age_rows$pct_cmax - age_rows$paper_cmax) < 1)
+)
+```
+
+The age rows match the paper. The height rows do not, and cannot: height acts
+only on V2/F, and at steady state AUC0-24 = F x Dose / CL does not depend on
+any volume, so a 4-5% AUC shift for a tall or short subject is not produced by
+this (or any linear) model at true steady state. The paper's height numbers
+were presumably taken from profiles not yet at steady state; the model
+reproduces the paper's conclusion that the height effect is small.
+
+# Elimination half-life by CYP2D6 status
+
+The paper derived t1/2 = ln(2)/beta from the empirical Bayes estimates and
+reported mean values of 42, 60, 73 and 104 h for UM, EM, IM and PM (overall
+mean 65.8 h). The typical-value half-lives at the covariate centre are
+computed below from the closed-form beta (the equation images of the paper).
+
+```{r half-life}
+thalf <- function(cl, vc, q = 22.5, vp = 661) {
+  k20 <- cl / vc; k23 <- q / vc; k32 <- q / vp
+  s <- k20 + k23 + k32
+  beta <- (s - sqrt(s^2 - 4 * k32 * k20)) / 2
+  log(2) / beta
+}
+hl <- tibble::tibble(
+  status = c("UM", "EM", "IM", "PM"),
+  cl = c(52.9, 34.1, 26.6, 18.1),
+  paper_mean_thalf = c(42, 60, 73, 104)
+) |>
+  mutate(
+    model_typical_thalf = thalf(cl, 1970),
+    pct_diff = 100 * (model_typical_thalf / paper_mean_thalf - 1)
+  )
+knitr::kable(hl, digits = 1)
+# Typical values at age 40 vs EBE means over a younger cohort (median 30 y,
+# higher CL/F): agreement within a few percent confirms the disposition terms.
+stopifnot(all(abs(hl$pct_diff) < 5))
+```
+
+# Virtual cohort
+
+The healthy-volunteer cohort approximates Table 2: age right-skewed from 18
+years (a shifted log-normal with median 30 and SD about 13 years, redrawn
+outside 18-78), height normal with mean 172 and SD 9 cm (redrawn outside
+144-203), and CYP2D6 status drawn with the observed frequencies (UM 21, EM 552
+including the 12 imputed, IM 276, PM 38). 200 subjects per dose arm.
+
+```{r cohort}
+set.seed(2014)
+draw_bounded <- function(n, rfun, lo, hi) {
+  x <- rfun(n)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- rfun(sum(bad))
+    bad <- x < lo | x > hi
+  }
+  x
+}
+make_cohort <- function(n, id_offset = 0L) {
+  status <- sample(c("UM", "EM", "IM", "PM"), n, replace = TRUE,
+                   prob = c(21, 552, 276, 38))
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    AGE = draw_bounded(n, \(k) 18 + exp(log(12) + 0.733 * rnorm(k)), 18, 78),
+    HT = draw_bounded(n, \(k) rnorm(k, 172, 9), 144, 203),
+    CYP2D6 = factor(status, levels = c("UM", "EM", "IM", "PM")),
+    CYP2D6_UM = as.integer(status == "UM"),
+    CYP2D6_IM = as.integer(status == "IM"),
+    CYP2D6_PM = as.integer(status == "PM")
+  )
+}
+n_arm <- 200L
+doses_ss <- c(5, 10, 15, 20)
+cohort_ss <- bind_rows(lapply(seq_along(doses_ss), function(i) {
+  make_cohort(n_arm, id_offset = (i - 1L) * n_arm) |> mutate(dose = doses_ss[i])
+}))
+cohort_sd <- make_cohort(n_arm, id_offset = length(doses_ss) * n_arm) |>
+  mutate(dose = 10)
+```
+
+# Steady state at 5-20 mg once daily (Tables 6 and 7)
+
+```{r simulate-ss}
+ev_cohort_ss <- bind_rows(
+  cohort_ss |> mutate(time = 0, amt = dose, ii = 24, ss = 1, evid = 1, cmt = "depot"),
+  tidyr::crossing(cohort_ss, time = c(0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 20, 24)) |>
+    mutate(amt = 0, ii = 0, ss = 0, evid = 0, cmt = "central")
+) |>
+  mutate(treatment = paste(dose, "mg QD")) |>
+  arrange(id, time, desc(evid))
+
+sim_ss <- rxode2::rxSolve(mod, events = ev_cohort_ss,
+                          keep = c("treatment", "dose", "CYP2D6"),
+                          returnType = "data.frame")
+```
+
+```{r pknca-ss}
+conc_ss <- sim_ss |>
+  filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_ss <- ev_cohort_ss |>
+  filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_ss, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_ss, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE)
+))
+
+ref_ss <- data.frame(
+  treatment = paste(doses_ss, "mg QD"),
+  auclast = c(161, 323, 484, 645),
+  cmax = c(7.1, 14.2, 21.4, 28.5)
+)
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  nca_ss, ref_ss, by = "treatment",
+  units = c(auclast = "ng*h/mL", cmax = "ng/mL")
+)
+knitr::kable(cmp_ss, caption = "Simulated vs. published steady-state medians (AUC0-24 from Table 6, Cmax from Table 7).")
+```
+
+```{r pknca-ss-checks}
+ss_res <- as.data.frame(nca_ss$result) |>
+  filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim_median = median(PPORRES), .groups = "drop") |>
+  left_join(
+    tidyr::pivot_longer(ref_ss, -treatment, names_to = "PPTESTCD", values_to = "paper"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  mutate(pct_diff = 100 * (sim_median / paper - 1))
+# Medians of a 200-subject arm: a mis-transcribed clearance or unit moves them
+# by tens of percent; sampling noise and the approximated cohort do not.
+stopifnot(all(abs(ss_res$pct_diff) < 20))
+```
+
+Simulated medians sit below the published ones, by about 5-11% (dose
+proportionality is exact, so the arm-to-arm spread is sampling noise). The
+published values come from the covariates of the 887 analysed subjects,
+whereas the cohort here is reconstructed from Table 2 summaries, and the
+linear age term moves CL/F by 0.277 L/h for every year the cohort sits below
+the centre. A centre nearer the cohort mean (33.7 years) would close most of
+this gap but contradicts the paper's typical-subject simulation (see
+Assumptions and deviations); the difference between the two readings is
+about 5% of CL/F.
+
+```{r figure-ss}
+sim_ss |>
+  filter(!is.na(Cc)) |>
+  group_by(treatment, time) |>
+  summarise(
+    Q025 = quantile(Cc, 0.025), Q50 = median(Cc), Q975 = quantile(Cc, 0.975),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(x = "Time after dose at steady state (h)", y = "Vortioxetine (ng/mL)",
+       caption = "Median and 95% prediction interval; the setting of Tables 6 and 7 of Areberg 2014.")
+```
+
+# Single 10 mg dose (Figure 5)
+
+Figure 5 of the paper is a VPC of dose-normalised (to 10 mg) single-dose data.
+
+```{r simulate-sd}
+obs_t <- c(0, 0.5, 1, 1.5, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 20, 24, 36, 48, 72,
+           96, 120, 144, 168, 216, 264, 336)
+ev_sd <- bind_rows(
+  cohort_sd |> mutate(time = 0, amt = dose, evid = 1, cmt = "depot"),
+  tidyr::crossing(cohort_sd, time = obs_t) |> mutate(amt = 0, evid = 0, cmt = "central")
+) |>
+  mutate(treatment = "10 mg SD") |>
+  arrange(id, time, desc(evid))
+sim_sd <- rxode2::rxSolve(mod, events = ev_sd, keep = c("treatment", "CYP2D6"),
+                          returnType = "data.frame")
+
+sim_sd |>
+  filter(!is.na(Cc)) |>
+  group_by(time) |>
+  summarise(Q025 = quantile(Cc, 0.025), Q50 = median(Cc), Q975 = quantile(Cc, 0.975)) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), alpha = 0.25) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Vortioxetine (ng/mL)",
+       caption = "Replicates the layout of Figure 5 of Areberg 2014 (median and 95% PI, 10 mg single dose).")
+```
+
+```{r pknca-sd}
+conc_sd <- sim_sd |> filter(!is.na(Cc)) |> dplyr::select(id, time, Cc, treatment)
+dose_sd <- ev_sd |> filter(evid == 1) |> dplyr::select(id, time, amt, treatment)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_sd, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_sd, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+))
+summary(nca_sd)
+```
+
+The paper reports no single-dose NCA of its own; the NCA half-life above can
+be compared with the mean of 65.8 h (SD 26.8 h) the paper derived from its
+empirical Bayes estimates. The model-based individual half-lives are checked
+against that summary in the Figure 4 section.
+
+# CL/F by CYP2D6 status (Figure 3)
+
+```{r figure-3}
+cl_ind <- sim_ss |>
+  distinct(id, CYP2D6, cl) |>
+  bind_rows(sim_sd |> distinct(id, CYP2D6, cl))
+ggplot(cl_ind, aes(CYP2D6, cl)) +
+  geom_boxplot() +
+  coord_cartesian(ylim = c(0, 150)) +
+  labs(x = "CYP2D6-inferred metabolic status", y = "CL/F (L/h)",
+       caption = "Replicates Figure 3 of Areberg 2014 (published group means 53, 34, 27, 18 L/h).")
+cl_ind |> group_by(CYP2D6) |> summarise(n = n(), mean_cl = mean(cl), median_cl = median(cl)) |>
+  knitr::kable(digits = 1)
+```
+
+The published group means equal the Table 4 typical values. The simulated
+means are higher because the mean of a log-normal CL/F exceeds its typical
+value (by exp(0.18/2), about 9%) and because the cohort is younger than the
+40-year centre.
+
+# Time to 90% of steady state (Figure 4)
+
+The paper multiplied each individual half-life by 3.3 to obtain the time to
+90% of steady state and plotted the fraction of subjects that had reached it
+against days of dosing.
+
+```{r figure-4}
+ind_par <- sim_ss |> distinct(id, cl, vc)
+ind_par <- ind_par |> mutate(thalf = thalf(cl, vc), days90 = 3.3 * thalf / 24)
+ggplot(ind_par, aes(days90)) +
+  stat_ecdf() +
+  labs(x = "Days of dosing", y = "Fraction of subjects at 90% steady state",
+       caption = "Replicates Figure 4 of Areberg 2014.")
+summary(ind_par$thalf)
+# Results: mean 65.8 h, median 61.3 h over the 887 empirical Bayes estimates.
+# Centre-of-distribution checks only; the tails depend on the drawn cohort.
+stopifnot(
+  abs(median(ind_par$thalf) / 61.3 - 1) < 0.1,
+  abs(mean(ind_par$thalf) / 65.8 - 1) < 0.1
+)
+```
+
+The simulated individual half-lives reproduce the published mean and median
+(65.8 and 61.3 h).
+
+# Assumptions and deviations
+
+* **Covariate centring values.** The paper states that continuous covariates
+  were centred but does not print the centres. The model uses age 40 years and
+  height 175 cm, the paper's own 'typical subject'. The age centre is pinned
+  by the paper: centring at 40 years reproduces all four reported typical-
+  subject shifts (AUC +40% / -15%, Cmax +38% / -14% for 75 and 18 years),
+  while the median (30 years) gives +45% / -16% and the 44 years quoted in
+  the Discussion gives +38% / -15%. This identification assumes the
+  paper's typical-subject profiles were at true steady state, as the text
+  says; if they had been read after about three weeks of dosing instead, a
+  centre near the cohort mean (33.7 years) would fit those four numbers
+  too. The population medians of Tables 6 and 7 lean towards the lower
+  centre (the simulated medians here are 5-11% low), while the individual
+  half-lives match the published mean and median closely at 40 years. The
+  two readings differ by about 1.8 L/h (5%) in typical CL/F. The height
+  centre cannot be checked the same way (see the typical-subject section);
+  a 2 cm difference in centre changes V2/F by 35 L (under 2%).
+* **Discussion age of 44 years.** The Discussion refers to a 'population mean
+  of 44 years', whereas Table 2 gives a mean of 33.7 years. The model follows
+  the typical-subject back-solve above.
+* **Height effect on exposure.** The paper's +5% / -4% AUC0-24 shifts for
+  short and tall subjects are not reproducible at steady state by a model in
+  which height acts only on V2/F; see the typical-subject section.
+* **CYP2D6 parameterisation.** The paper estimated four typical CL/F values.
+  They are encoded as the EM value plus log-ratio effects for UM, IM and PM, so
+  `exp(lcl + e_cyp2d6_<status>_cl)` equals each published value exactly.
+  Subjects with missing genotype were imputed as EM in the analysis.
+* **Residual error.** The paper's 'proportional' error was fitted on
+  ln-transformed concentrations, i.e. additive on the log scale; it is encoded
+  as `lnorm(expSd)` with expSd = sqrt(0.0654) = 0.256.
+* **Virtual cohort.** Reconstructed from the Table 2 summaries (no individual
+  data); race, sex and region are not covariates of the final model and are
+  not simulated.
+* **Errata.** No erratum or correction was found for this article (checked
+  2026-12-24).

@@ -1,0 +1,26 @@
+names:
+- ITEM_MDSUPDRS
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Item of the Movement Disorder Society-sponsored revision of the Unified
+  Parkinson''s Disease Rating Scale (MDS-UPDRS) scored on the observation row, numbered
+  1-68 in questionnaire order: 1-13 Part I (non-motor experiences of daily living),
+  14-26 Part II (motor experiences of daily living), 27-59 the Part III motor-examination
+  items (sided items right before left), 60 ''were dyskinesias present'', 61 ''did
+  these movements interfere with ratings'', 62 Hoehn and Yahr stage, 63-68 Part IV
+  (motor complications).'
+reference_category: n/a -- selects per-item discrimination / difficulty parameters
+  rather than acting as a reference contrast.
+source_aliases:
+- alias: j
+  note: item `j` -- Gottipati 2017 ESM Appendix I 'Item -j'.
+  from: header
+example_models: Gottipati_2017_parkinson_irt.R
+notes: The `ITEM_<instrument>` form anticipated by the `ITEM` entry, whose integer
+  coding belongs to the Valitalo 2017 pain-assessment dataset. Items 60 and 61 are
+  binary, item 62 has six categories (0-5) and every other item five (0-4). A later
+  MDS-UPDRS IRT model that numbers the items differently must say so here or register
+  its own coding.
+gloss: canonical for MDS-UPDRS item identifier in item-level IRT models
+section: Count / Markov-feedback PD covariates

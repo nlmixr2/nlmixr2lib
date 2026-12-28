@@ -133,7 +133,7 @@ Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse <- function() {
     # --- Literature / assumed constants (Table 2, not estimated) ---
     rbase_rim <- fixed(2.4); label("Initial proliferating-rim depth P0 (mm)") # Table 2 P0 = 2.4 (ref 36); Code S1 A_0(1) = 2.4
     kcap_rim <- fixed(2.4); label("Rim carrying capacity K (mm)") # Table 2 K = 2.4 (ref 36)
-    kpt <- fixed(0.001); label("CD8 killing rate in the rim KPT (1/(cell*day))") # Table 2 KPT = 0.001 (ref 21)
+    kkill_cd8 <- fixed(0.001); label("CD8 killing rate in the rim KPT (1/(cell*day))") # Table 2 KPT = 0.001 (ref 21)
     kptq <- fixed(0.001); label("CD8-driven transfer of core into rim KPTQ (1/(cell*day))") # Table 2 KPTQ = 0.001 (ref 21)
     kr <- fixed(0.1); label("Affinity of core-to-rim transfer KR (mm)") # Table 2 KR = 0.1 (assumed, footnote b)
     kin_apc_cells <- fixed(0.001); label("Baseline APC influx K_phiA (cells/(mm*day))") # Table 2 K_phiA = 0.001 (assumed, footnote a)
@@ -184,7 +184,7 @@ Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse <- function() {
 
     # Equation 1: logistic proliferating rim P and quiescent core Q
     fq <- core / (kr + core)
-    d/dt(rim) <- lambda * rim * (1 - rim / kcap_rim) + kptq * rim * cd8_cells * fq - kpt * rim * cd8_cells
+    d/dt(rim) <- lambda * rim * (1 - rim / kcap_rim) + kptq * rim * cd8_cells * fq - kkill_cd8 * rim * cd8_cells
     d/dt(core) <- lambda * rim^2 / kcap_rim - kptq * rim * cd8_cells * fq
     # Equation 2: APCs recruited by RT-induced cell death in the rim
     d/dt(apc_cells) <- kin_apc_cells + alpha_rt * rim * rt - kout_apc_cells * apc_cells

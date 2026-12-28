@@ -1,0 +1,29 @@
+names:
+- CONMED_CLOFAZIMINE
+type: binary
+scope: general
+units: (binary)
+description: 1 = clofazimine coadministered with the victim drug, 0 = no concomitant
+  clofazimine. Clofazimine is a riminophenazine used in drug-resistant tuberculosis
+  and leprosy regimens; it inhibits P-glycoprotein and BCRP in vitro and has a very
+  long terminal half-life (weeks), so a clinical clofazimine-on/off contrast is usually
+  a before/after (study-period) comparison rather than a cross-over.
+reference_category: 0 (no concomitant clofazimine).
+source_aliases:
+- alias: CFZ
+  note: '`CFZ` -- the clofazimine indicator column name in `Salinger_2019_pretomanid.R`
+    (control-stream column) and the abbreviation Kengo 2024 uses throughout.'
+  from: bullet
+example_models:
+- Kengo_2024_levofloxacin.R
+- Kengo_2024_isoniazid.R
+- Kengo_2024_linezolid.R
+- Salinger_2019_pretomanid.R
+- Nyangwa_2026_pretomanid.R
+notes: Auto-approved member of the `CONMED_<INN>` family. Record per-model the clofazimine
+  dose and how long it had been given before the victim-drug sampling, since clofazimine
+  accumulates over weeks; a before/after design cannot separate a clofazimine effect
+  from other changes between the two periods (e.g. clinical improvement), which the
+  model's `notes` should say when it applies.
+gloss: canonical for concomitant clofazimine coadministration indicator
+section: Concomitant / prior medication

@@ -1,0 +1,37 @@
+names:
+- CMAX_NEMONOXACIN
+type: continuous
+scope: specific
+units: mg/L
+description: 'Nemonoxacin peak concentration in the medium of an in vitro dynamic
+  (dilution) infection model, used as the numerator of the Cmax/MIC PK/PD index. Qi
+  2026 read it non-compartmentally (Phoenix WinNonlin) from LC-MS/MS concentrations
+  in the central flask of a one-compartment urinary-tract-infection model; the PD
+  models consume it directly as a covariate and divide it by the isolate MIC (`MIC`
+  or `MIC_SYNTHETIC_URINE`). Units: equivalently `ug/mL`.'
+source_aliases:
+- alias: Cmax
+  note: '`Cmax` -- printed name in Li 2021 Methods (Pharmacokinetics) and Figure 1;
+    the paper''s index is `fCmax/MIC`.'
+  from: bullet
+- alias: Cmax
+  note: '`Cmax` -- printed name in Qi 2026 Methods (PK/PD index and targets) and Table
+    2 (indices `Cmax/MIC` and `Cmax/MICSHU`). The simulated urine profile''s 0-2 h
+    interval concentration is 150.76 mg/L (Table 1 minimum, low exposure) and 535.34
+    mg/L (Table 1 median, high exposure).'
+  from: bullet
+example_models:
+- Qi_2026_nemonoxacin_camhb_cmaxmic_dlogcfu.R
+- Qi_2026_nemonoxacin_camhb_cmaxmic_aubkc.R
+- Qi_2026_nemonoxacin_shu_cmaxmic_dlogcfu.R
+- Qi_2026_nemonoxacin_shu_cmaxmic_aubkc.R
+- Qi_2026_nemonoxacin_shu_cmaxmicshu_dlogcfu.R
+- Qi_2026_nemonoxacin_shu_cmaxmicshu_aubkc.R
+- Li_2021_nemonoxacin_mouse_cmaxmic.R
+notes: 'Reference: set to 0 for drug-free growth controls so the sigmoid term vanishes
+  and the prediction reduces to `E0`. Specific scope -- nemonoxacin-specific. Peak-concentration
+  twin of `AUC_NEMONOXACIN`; member of the `CMAX_<DRUG>` family founded by `CMAX_APTM`.
+  Name ratified by the maintainers alongside the Qi 2026 extraction.'
+gloss: canonical for peak nemonoxacin concentration as the numerator of a Cmax/MIC
+  PK/PD index
+section: Drug exposure metrics

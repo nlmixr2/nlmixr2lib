@@ -1,0 +1,31 @@
+names:
+- JOINT_SMALL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the primary TGCT tumor is located in a small joint (e.g., hand /
+  wrist / foot / ankle), 0 = the tumor is located in a large joint (e.g., knee / hip
+  / shoulder / elbow; reference category). Time-fixed per subject; the anatomic joint-size
+  classification is investigator-assigned per patient in TGCT trials. Small-joint
+  TGCT is associated with lower baseline tumor size and greater response to CSF1R
+  inhibition.
+reference_category: 0 (large joint; the reference joint-size category in Yin 2021
+  Figure 2 caption reference patient).
+source_aliases:
+- alias: JOINT_SIZE
+  note: '`JOINT_SIZE` (with values `small` / `large`) -- decompose into `JOINT_SMALL
+    = as.integer(JOINT_SIZE == "small")` (Yin 2021 codes joint size as a binary categorical
+    stratifier without publishing the raw column name).'
+  from: bullet
+example_models: Yin_2021_pexidartinib.R
+notes: Specific scope because the small-vs-large joint-size stratifier is tied to
+  musculoskeletal-oncology (TGCT) analyses; future TGCT popPK / popPD papers using
+  the same dichotomisation should extend this entry's example list rather than register
+  a new canonical. The paper does not enumerate which anatomic joints are pooled as
+  `small` vs `large`; this is an investigator-assigned per-patient classification.
+  Distinct from `SWOL_28JOINT` (rheumatoid-arthritis 28-joint swollen-joint count
+  from the DAS28 composite; integer 0-28) and from `NTARGET_GE3` (RECIST target-lesion
+  count binarised at 3).
+gloss: canonical for small-joint tenosynovial giant cell tumor (TGCT) involvement
+  indicator
+section: Oncology

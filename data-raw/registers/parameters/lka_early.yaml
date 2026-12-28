@@ -1,0 +1,24 @@
+names:
+- lka_early
+type: log-transformed-pk
+role: Log-scale first-order absorption rate constant applying from the dose until
+  the sequential-absorption switch time `tkacut` (1/time).
+source_aliases:
+- alias: Ka1
+  note: '`Ka1` -- used in `vanSchaick_2016_prucalopride_pediatric.R` (van Schaick
+    2016 Table 3; the paper''s "absorption rate at time less than MTIME").'
+  from: bullet
+example_models: vanSchaick_2016_prucalopride_pediatric.R
+notes: 'Paired with `lka_late` and `tkacut` for papers describing absorption as two
+  *sequential* first-order processes. The window suffix names the window, not the
+  paper''s ordinal symbol: `lka1` / `lka2` are deliberately NOT canonical here, because
+  a bare ordinal encodes only sequence and not which time window the rate belongs
+  to, and `lka2` already denotes an IV-conversion rate in `Kumpulainen_2010_flurbiprofen.R`.
+  A second PARALLEL path is named for the compartment it drains (`lka_depot2`). When
+  a paper reports three or more stages whose boundaries are study-design windows rather
+  than a reported parameter, prefer the boundary-labelled form used by `Othman_2007_carvedilol.R`
+  (`lka_cr_0to2` / `lka_cr_2to4` / `lka_cr_gt4`, boundaries as literals in `model()`)
+  and omit `tkacut`.'
+gloss: canonical log-transformed absorption rate constant before a sequential-absorption
+  switch
+section: Log-transformed structural PK parameters

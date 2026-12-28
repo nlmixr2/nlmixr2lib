@@ -1,0 +1,32 @@
+names:
+- DOSE_3MG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject or dose record is in the 3 mg dose-level cohort, 0 = any
+  other dose level. Route-neutral; per-record or per-subject depending on the source
+  design (subject-level for Fimbo 2023, a single-dose study in which each participant
+  belongs to exactly one height-assigned dose pool).
+reference_category: 0 (any non-3 mg dose level in the source study; for Fimbo 2023
+  ivermectin the reference is the pooled 6 / 9 / 12 mg dose pools).
+source_aliases:
+- alias: DOSE3MG
+  note: '`DOSE3MG` -- derived in the Fimbo 2023 NONMEM control stream (Data S3) from
+    the dose-pool column: `DOSE3MG=0 / IF(DOSEGRP.EQ.3) DOSE3MG=1`.'
+  from: bullet
+example_models: Fimbo_2023_ivermectin.R
+notes: 'Sibling of `DOSE_1P8MG`, `DOSE_10MG`, `DOSE_20MG`, `DOSE_50MG`, `DOSE_70MG`,
+  `DOSE_130MG`, `DOSE_260MG` and `DOSE_400MG`; member of the `DOSE_<N>MG` family of
+  dose-level indicators. Fimbo 2023 treated dose as a CATEGORICAL rather than continuous
+  covariate because the ETA_F1-vs-DOSE plot showed a step function: the medians for
+  the 6, 9 and 12 mg pools lie on a horizontal line and only the 3 mg pool sits above
+  it (Fimbo 2023 Results, "Population pharmacokinetic model"). Because ivermectin
+  MDA dosing is by height pole, the 3 mg pool is also the lightest (mean 19.9 kg)
+  and youngest (mean 6.4 years) stratum, so the dose indicator is strongly confounded
+  with body weight; the model carries allometric weight scaling on CL/F and Vc/F concurrently,
+  and the retained dose effect is the residual bioavailability difference after that
+  scaling. Only 12 of 468 subjects are in the 3 mg pool, hence the 40% RSE and the
+  wide bootstrap CI (0.06-1.28). For routine-MDA simulation set `DOSE_3MG = 0` unless
+  the smallest-children pool is specifically being reproduced.'
+gloss: canonical for 3 mg dose-level indicator
+section: Formulation / assay / study

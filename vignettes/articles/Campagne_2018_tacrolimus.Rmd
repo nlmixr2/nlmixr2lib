@@ -1,0 +1,368 @@
+---
+title: "Tacrolimus (Campagne 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tacrolimus (Campagne 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+suppressPackageStartupMessages({
+  library(nlmixr2lib)
+  library(PKNCA)
+  library(rxode2)
+  library(dplyr)
+  library(tidyr)
+  library(ggplot2)
+})
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Campagne_2018_tacrolimus"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Campagne_2018_tacrolimus"))$description`
+* Article: <https://doi.org/10.1002/jcph.1118> (NIH author manuscript PMC6105387)
+
+# Population
+
+Campagne 2018 analysed 594 steady-state whole-blood tacrolimus concentrations
+from a 12-hour intensive pharmacokinetic study in 67 clinically stable adult
+kidney transplant recipients, at least 6 months post-transplant, on oral
+tacrolimus and mycophenolic acid at a single US centre (Buffalo, NY). The cohort
+was 38 men and 29 women, 48% White and 52% Black (race documented for two prior
+generations), median age 46 years and median total body weight (TBW) 85.9 kg.
+CYP3A5*3 (rs776746), *6 (rs10264272) and *7 (rs41303343) were genotyped and
+combined into a metabolic composite (Figure 1): 8 extensive (12%, all Black),
+24 intermediate (36%) and 35 poor metabolizers (52%). Mean study doses were
+5.7, 3.9 and 2.5 mg twice daily in the three groups, and mean TBW 89, 90 and
+85 kg (Table 1).
+
+The same information is available programmatically via
+`readModelDb("Campagne_2018_tacrolimus")$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F, composite poor metabolizer) | 19.7 L/h | Table 2, theta_CL/F |
+| `e_cyp3a5_het_cl` (intermediate metabolizer factor on CL/F) | 1.45 | Table 2, theta2 (cIM_CYP3A5) |
+| `e_cyp3a5_hom_cl` (extensive metabolizer factor on CL/F) | 2.25 | Table 2, theta3 (cEM_CYP3A5) |
+| `lvc` (V/F at TBW 85.9 kg) | 234 L | Table 2, theta_V/F |
+| `e_wt_vc` (TBW exponent on V/F) | 1 (fixed) | Results equation for V/Fi; Table 2 footnote; Discussion ("allometric coefficient of 1") |
+| `lq` (CLp/F) | 52.6 L/h | Table 2, theta_CLp/F |
+| `lvp` (Vp/F) | 403 L | Table 2, theta_Vp/F |
+| `lka` (ka) | 4.21 1/h | Table 2, theta_ka |
+| `ltlag` (lag time) | 0.828 h | Table 2, theta_lag |
+| `etalcl` | 37.0% CV, omega^2 = log(1 + 0.370^2) | Table 2, BSV CL/F (eta1) |
+| `etalvc` | 76.7% CV, omega^2 = log(1 + 0.767^2) | Table 2, BSV V/F (eta2) |
+| `etalq` | 48.6% CV, omega^2 = log(1 + 0.486^2) | Table 2, BSV CLp/F (eta3) |
+| `etalka` | 69.4% CV, omega^2 = log(1 + 0.694^2) | Table 2, BSV ka (eta4) |
+| `propSd` | 9.00% | Table 2, proportional error (epsilon1) |
+| CL/Fi = 19.7 x 1.45^H1 x 2.25^H2 x exp(eta_CL) | -- | Results, "Population pharmacokinetic modeling" equation; Table 2 footnote |
+| V/Fi = 234 x (TBW/85.9)^1 x exp(eta_V) | -- | Results equation; Table 2 footnote |
+| Two-compartment, first-order absorption with lag, first-order elimination | -- | Abstract; Results, "Population pharmacokinetic modeling" |
+| No BSV on Vp/F; no correlations between random effects | -- | Results ("BSV was included on ka, CL/F, V/F and CLp/F"; "No correlation between random effects was significant") |
+
+# Virtual cohort
+
+The simulations in Campagne 2018 (Figures 5 and 6) give each metabolizer group
+0.0375 mg/kg every 12 hours. The virtual cohort below has 200 patients per
+composite group, with TBW drawn from a log-normal distribution matching the
+group's Table 1 mean (SD).
+
+```{r cohort}
+set.seed(2018)
+n_per_group <- 200L
+
+groups <- tibble::tribble(
+  ~group,         ~CYP3A5_STAR1_HET, ~CYP3A5_STAR1_HOM, ~wt_mean, ~wt_sd,
+  "Poor",         0L,                0L,                85,       19,
+  "Intermediate", 1L,                0L,                90,       21,
+  "Extensive",    0L,                1L,                89,       22
+)
+
+draw_wt <- function(n, m, s) {
+  sdlog <- sqrt(log(1 + (s / m)^2))
+  exp(rnorm(n, log(m) - sdlog^2 / 2, sdlog))
+}
+
+cohort <- groups |>
+  rowwise() |>
+  reframe(
+    group = group,
+    CYP3A5_STAR1_HET = CYP3A5_STAR1_HET,
+    CYP3A5_STAR1_HOM = CYP3A5_STAR1_HOM,
+    WT = draw_wt(n_per_group, wt_mean, wt_sd)
+  ) |>
+  mutate(
+    id = seq_len(n()),
+    group = factor(group, levels = c("Poor", "Intermediate", "Extensive")),
+    dose_mg = 0.0375 * WT
+  )
+
+cohort |>
+  group_by(group) |>
+  summarise(n = n(), mean_WT = mean(WT), sd_WT = sd(WT), mean_dose_mg = mean(dose_mg)) |>
+  knitr::kable(digits = 1, caption = "Virtual cohort by CYP3A5*3/*6/*7 composite group.")
+```
+
+# Simulation
+
+Twice-daily dosing for 14 days (28 doses) brings every patient to steady state
+(the typical terminal half-life is about 26 h). Observations are taken every
+15 minutes over the last dosing interval (324-336 h) on the `central` state; the
+model returns the whole-blood concentration `Cc` at those rows.
+
+```{r simulate}
+tau <- 12
+n_dose <- 28L
+t_last <- (n_dose - 1L) * tau
+
+doses <- cohort |>
+  transmute(
+    id, time = 0, amt = dose_mg, evid = 1L, cmt = "depot",
+    ii = tau, addl = n_dose - 1L, group, WT, CYP3A5_STAR1_HET, CYP3A5_STAR1_HOM
+  )
+obs <- cohort |>
+  select(id, group, WT, CYP3A5_STAR1_HET, CYP3A5_STAR1_HOM) |>
+  tidyr::crossing(time = seq(t_last, t_last + tau, by = 0.25)) |>
+  mutate(amt = NA_real_, evid = 0L, cmt = "central", ii = NA_real_, addl = NA_integer_)
+events <- bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+
+mod <- rxode2::rxode2(readModelDb("Campagne_2018_tacrolimus"))
+
+rxode2::rxSetSeed(2018)
+sim <- rxode2::rxSolve(mod, events = events, keep = "group", addlKeepsCov = FALSE) |>
+  as.data.frame() |>
+  mutate(group = factor(group, levels = levels(cohort$group)))
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = events |> filter(id %in% c(1L, n_per_group + 1L, 2L * n_per_group + 1L)),
+  keep = "group", addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc), nrow(sim) > 0)
+```
+
+# Replicate published figures
+
+## Figure 5 -- steady-state profiles by metabolizer group
+
+```{r figure-5, fig.cap = "Replicates Figure 5 of Campagne 2018: simulated steady-state whole-blood tacrolimus profiles after 0.0375 mg/kg every 12 hours, mean +/- standard error by CYP3A5*3/*6/*7 composite group."}
+fig5 <- sim |>
+  mutate(tad = time - t_last) |>
+  group_by(group, tad) |>
+  summarise(mean = mean(Cc), se = sd(Cc) / sqrt(n()), .groups = "drop")
+
+ggplot(fig5, aes(tad, mean, colour = group)) +
+  geom_line() +
+  geom_errorbar(aes(ymin = mean - se, ymax = mean + se), width = 0.15, alpha = 0.6) +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  labs(
+    x = "Time after dose (h)", y = "Tacrolimus whole-blood concentration (ng/mL)",
+    colour = "CYP3A5 composite"
+  ) +
+  theme_bw()
+```
+
+## Typical-value profiles
+
+```{r typical, fig.cap = "Typical-value steady-state profiles (random effects set to zero) for the first virtual patient in each group."}
+sim_typ |>
+  mutate(tad = time - t_last) |>
+  ggplot(aes(tad, Cc, colour = group)) +
+  geom_line() +
+  labs(x = "Time after dose (h)", y = "Tacrolimus (ng/mL)", colour = "CYP3A5 composite") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Steady-state NCA over the last dosing interval gives AUCss,0-12h, Cmax,ss and
+the 12-hour trough (`ctrough`) for each simulated patient.
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  transmute(id, time = time - t_last, Cc, treatment = group)
+dose_df <- cohort |>
+  transmute(id, time = 0, amt = dose_mg, treatment = group)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = tau, cmax = TRUE, auclast = TRUE, ctrough = TRUE, cmin = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res$result)
+stopifnot(nrow(nca_tbl) > 0, !anyNA(nca_tbl$PPORRES[nca_tbl$PPTESTCD %in% c("auclast", "ctrough")]))
+```
+
+Campagne 2018 reports group **means** of AUCss,0-12h and the 12-hour trough
+(Results and Figure 5 caption), so the simulated side below is the mean over
+each group's virtual patients rather than the median that
+`ncaComparisonTable()` uses by default.
+
+```{r nca-compare}
+sim_means <- nca_tbl |>
+  filter(PPTESTCD %in% c("auclast", "ctrough")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES), .groups = "drop") |>
+  mutate(treatment = as.character(treatment))
+
+published <- tibble::tribble(
+  ~treatment,     ~auclast, ~ctrough,
+  "Poor",         170,      10.9,
+  "Intermediate", 116,      6.70,
+  "Extensive",    80.8,     4.05
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_means,
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "h*ng/mL", ctrough = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published steady-state exposure after 0.0375 mg/kg every 12 hours (group means; Campagne 2018 Results and Figure 5). * differs from the published value by more than 20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-assert}
+pct <- sim_means |>
+  inner_join(
+    tidyr::pivot_longer(published, -treatment, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  mutate(pct_diff = 100 * (PPORRES - ref) / ref)
+# A mis-transcribed clearance, genotype factor, dose or unit conversion moves
+# a group mean by 30% or more; the residual differences here come from the
+# unreported weight distribution of the authors' virtual cohort and from
+# cohort sampling (standard error of a 200-patient mean is about 3-4%).
+stopifnot(all(abs(pct$pct_diff) < 20))
+```
+
+## Figure 6 -- proportion of patients in the AUC target range
+
+At steady state AUCss,0-12h = dose / (CL/F) (Campagne 2018 Methods), so the
+AUC for the 1.5-fold and 2-fold doses is the 1-fold AUC scaled linearly. The
+table compares the proportion of patients with AUCss,0-12h below, within and
+above the 120-200 h*ng/mL target with the percentages Campagne 2018 quotes in
+the Results.
+
+```{r figure-6}
+auc1 <- nca_tbl |>
+  filter(PPTESTCD == "auclast") |>
+  transmute(id, group = treatment, auc = PPORRES)
+
+target_class <- function(auc) {
+  cut(auc, c(-Inf, 120, 200, Inf), labels = c("below", "within", "above"), right = FALSE)
+}
+
+fig6 <- tidyr::crossing(auc1, scale = c(1, 1.5, 2)) |>
+  filter(!(group == "Poor" & scale > 1)) |>
+  mutate(class = target_class(auc * scale)) |>
+  count(group, scale, class, .drop = FALSE) |>
+  group_by(group, scale) |>
+  mutate(pct = 100 * n / sum(n)) |>
+  ungroup()
+
+fig6_claims <- tibble::tribble(
+  ~claim,                                   ~group,         ~scale, ~class,   ~published,
+  "Poor, 1-fold dose, within range",        "Poor",         1,      "within", 47,
+  "Intermediate, 1-fold dose, below range", "Intermediate", 1,      "below",  62,
+  "Extensive, 1-fold dose, below range",    "Extensive",    1,      "below",  88,
+  "Intermediate, 1.5-fold dose, within",    "Intermediate", 1.5,    "within", 40,
+  "Intermediate, 2-fold dose, above range", "Intermediate", 2,      "above",  52,
+  "Extensive, 2-fold dose, within range",   "Extensive",    2,      "within", 44
+) |>
+  left_join(fig6 |> mutate(group = as.character(group), class = as.character(class)),
+    by = c("group", "scale", "class")
+  ) |>
+  mutate(simulated = round(pct, 1))
+
+fig6_claims |>
+  select(claim, published, simulated) |>
+  dplyr::rename("Claim (Campagne 2018 Results / Figure 6a)" = claim, "Published (%)" = published, "Simulated (%)" = simulated) |>
+  knitr::kable(caption = "Proportion of patients relative to the AUCss,0-12h target of 120-200 h*ng/mL.")
+
+# Proportions of a 200-patient group have a sampling SD of up to 3.5 points;
+# a wrong genotype factor shifts them by 20 points or more.
+stopifnot(abs(median(fig6_claims$simulated - fig6_claims$published)) < 10)
+```
+
+```{r figure-6-plot, fig.cap = "Replicates Figure 6a of Campagne 2018: simulated AUCss,0-12h by CYP3A5 composite group and dose multiple (dose i = 0.0375 mg/kg every 12 hours); dashed lines mark the 120-200 h*ng/mL target."}
+tidyr::crossing(auc1, scale = c(1, 1.5, 2)) |>
+  filter(!(group == "Poor" & scale > 1)) |>
+  mutate(dose = factor(paste0("Dose i x", scale))) |>
+  ggplot(aes(group, auc * scale, fill = dose)) +
+  geom_boxplot(outlier.size = 0.5) +
+  geom_hline(yintercept = c(120, 200), linetype = "dashed") +
+  labs(x = "CYP3A5 composite", y = "AUCss,0-12h (h*ng/mL)", fill = NULL) +
+  theme_bw()
+```
+
+## Figure 7 -- FDA-label dose for Black patients
+
+Campagne 2018 Figure 7 applies the US label dose for Black recipients,
+0.095 mg/kg every 12 hours, to the study's Black patients using their
+individual (post hoc) parameters, and reports that 81% of intermediate and
+100% of poor metabolizers had AUCss,0-12h above 200 h*ng/mL. The individual
+estimates are not published, so the virtual cohort stands in; the AUC is again
+scaled linearly from the 0.0375 mg/kg simulation.
+
+```{r figure-7}
+fig7 <- auc1 |>
+  mutate(auc = auc * 0.095 / 0.0375, class = target_class(auc)) |>
+  count(group, class, .drop = FALSE) |>
+  group_by(group) |>
+  mutate(pct = round(100 * n / sum(n), 1)) |>
+  ungroup() |>
+  select(-n) |>
+  tidyr::pivot_wider(names_from = class, values_from = pct)
+fig7 |>
+  dplyr::rename("CYP3A5 composite" = group, "Below 120 (%)" = below, "Within 120-200 (%)" = within, "Above 200 (%)" = above) |>
+  knitr::kable(caption = "Simulated AUCss,0-12h classes at 0.095 mg/kg every 12 hours (published: 81% of intermediate and 100% of poor metabolizers above the range).")
+```
+
+# Assumptions and deviations
+
+* **Composite genotype columns.** The paper's H1 (intermediate) and H2
+  (extensive metabolizer) indicators map to `CYP3A5_STAR1_HET` and
+  `CYP3A5_STAR1_HOM`, where a "*1" allele is one carrying none of *3, *6 or *7.
+  Double heterozygotes whose cis/trans phase could not be resolved were
+  assigned to the intermediate group by the authors (Figure 1D); code them
+  `CYP3A5_STAR1_HET = 1` to reproduce the published model.
+* **Virtual cohort weights.** The paper does not state the weight
+  distribution of its simulated patients. The cohort here uses each group's
+  Table 1 mean (SD) TBW. With the whole-cohort median (85.9 kg) for every group
+  instead, the expected mean AUCs shift by a few percent; both choices stay
+  within the 20% comparison tolerance.
+* **Group-mean exposure.** The poor-metabolizer means match within about 5%.
+  The simulated intermediate-metabolizer means run about 10% above, and the
+  extensive-metabolizer means about 8% below, the published values. Because
+  AUCss,0-12h = dose / (CL/F) and the dose is per kilogram, the ratio of a
+  group's mean AUC to the poor-metabolizer mean is the reciprocal Table 2
+  factor (1/1.45 = 0.69, 1/2.25 = 0.44) times the ratio of the groups' mean
+  weights. The published ratios are 0.68 and 0.48; the extensive-metabolizer
+  ratio is higher than any equal-weight cohort gives, which points to the
+  authors' unreported simulated cohort (weights and random-effect draws per
+  group). The intermediate-metabolizer gap here comes mostly from using the
+  heavier Table 1 weights for that group (mean 90 vs 85 kg).
+* **Figure 7.** The published analysis uses the post hoc parameters of the
+  study's Black patients; the virtual cohort here is not restricted by race,
+  and only the CYP3A5 composite enters the model, so the comparison is
+  qualitative.
+* **Trough definition.** The paper's "12-hour trough" is taken as the
+  concentration at the end of the steady-state dosing interval (`ctrough`).
+* **Supplement not used.** The Supporting Information (Tables S1-S4,
+  Figures S1-S8) could not be retrieved. It holds the covariate-building
+  steps, demographics by CYP3A5*1/*3 genotype, goodness-of-fit plots and an
+  alternative model using CYP3A5*1/*3 genotype groups only, which the authors
+  report for comparison; the final model packaged here is fully specified in
+  the main text (Results equations and Table 2).
+* **Errata.** No erratum was found (Crossref, checked 2026-12-09).

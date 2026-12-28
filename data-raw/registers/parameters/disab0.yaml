@@ -1,0 +1,25 @@
+names:
+- disab0
+- slope_disab
+type: paper-named-param
+role: Typical baseline value and linear rate of change (1 / time) of the latent disability
+  `D` of an item response theory model, `D_i(t) = disab0 + etadisab0 + (slope_disab
+  + etaslope_disab) * t`. The latent scale is set by fixing the baseline to mean 0
+  and variance 1, so `disab0` is normally `fixed(0)` with `etadisab0 ~ fixed(1)`,
+  and `slope_disab` is in standard deviations of the baseline distribution per unit
+  time. Bare scale; the etas are additive.
+source_aliases:
+- alias: eta_baseline
+  note: '`theta_i,baseline` + `eta_baseline`, `theta_i,slope` + `eta_slope` -- Gottipati
+    2017 Methods ''IRT Latent Variable Model''.'
+  from: header
+- alias: eta_slope
+  note: '`theta_i,baseline` + `eta_baseline`, `theta_i,slope` + `eta_slope` -- Gottipati
+    2017 Methods ''IRT Latent Variable Model''.'
+  from: header
+example_models: Gottipati_2017_parkinson_irt.R
+notes: Distinct from the continuous-score progression slopes (`slope_placebo`, `beta0`
+  in `Lee_2011_parkinson_progression.R`), which are in score units per time. A model
+  with several latent variables suffixes the latent variable (`disab0_<lv>`, `slope_disab_<lv>`).
+gloss: canonical baseline and linear progression rate of an IRT latent disability
+section: Paper-named mechanistic parameters

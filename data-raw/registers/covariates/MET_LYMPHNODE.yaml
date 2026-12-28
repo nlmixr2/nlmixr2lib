@@ -1,0 +1,20 @@
+names:
+- MET_LYMPHNODE
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator of lymph-node metastases at baseline, 1 = present, 0
+  = absent. Time-fixed per subject.
+reference_category: 0 (no lymph-node metastases at baseline).
+source_aliases:
+- alias: LYMMET
+  note: '`LYMMET` -- Cerou 2024 Table S1 (''Presence of lymph node metastasis at baseline'')
+    and Table 3 (beta RE LYMMET yes).'
+  from: bullet
+example_models: Cerou_2024_amcenestrant_ameera12.R
+notes: Site-specific metastasis indicator, sibling of `LMET` (liver). The columns
+  are not mutually exclusive, and both are independent of the metastatic-site count
+  indicators `MET_GE1` ... `MET_GE4`. A future site indicator should take the same
+  spelled-out `MET_<SITE>` form (e.g. `MET_BONE`).
+gloss: canonical for baseline presence of lymph-node metastases
+section: Oncology

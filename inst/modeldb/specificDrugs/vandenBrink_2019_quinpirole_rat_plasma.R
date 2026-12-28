@@ -141,7 +141,7 @@ vandenBrink_2019_quinpirole_rat_plasma <- function() {
     lqin <- log(2.5); label("Plasma-to-brain ECF distribution clearance CL_PL,ECF (L/h)") # vdB 2018 Table 1: CL_PL,ECF = 2.5 L/h (RSE 20%)
     lqout <- log(0.52); label("Brain ECF-to-plasma distribution clearance CL_ECF,PL (L/h)") # vdB 2018 Table 1: CL_ECF,PLASMA = 0.52 L/h (RSE 24%)
     lvc <- log(1.0); label("Plasma (central) volume V_CENTRAL (L)") # vdB 2018 Table 1: V_CENTRAL = 1.0 L (RSE 6%)
-    lvbr <- log(0.12); label("Brain ECF volume V_ECF (L)") # vdB 2018 Table 1: V_ECF = 0.12 L (RSE 13%)
+    lv_brain_ecf <- log(0.12); label("Brain ECF volume V_ECF (L)") # vdB 2018 Table 1: V_ECF = 0.12 L (RSE 13%)
 
     # Cluster 1: Emax turnover with transit-delayed drug effect (Table 3, plasma)
     lemax_c1 <- log(46.5); label("Cluster 1 maximal stimulation Emax; fraction of baseline (fraction)") # Table 3 plasma cluster 1: Emax = 4650% (RSE 41.1%)
@@ -215,7 +215,7 @@ vandenBrink_2019_quinpirole_rat_plasma <- function() {
     qin <- exp(lqin) / 60
     qout <- exp(lqout) / 60
     vc <- exp(lvc)
-    vbr <- exp(lvbr)
+    v_brain_ecf <- exp(lv_brain_ecf)
 
     # PD parameters
     rbase <- exp(lrbase + etalrbase)
@@ -246,7 +246,7 @@ vandenBrink_2019_quinpirole_rat_plasma <- function() {
 
     # Quinpirole concentrations: Cc and Cbrain_striatum in ug/L, cnm in nM
     Cc <- central / vc
-    Cbrain_striatum <- brain_striatum / vbr
+    Cbrain_striatum <- brain_striatum / v_brain_ecf
     cnm <- Cc * 1000 / mw
 
     # Time after the quinpirole dose of the experiment day (Data S2 TIM);
@@ -272,8 +272,8 @@ vandenBrink_2019_quinpirole_rat_plasma <- function() {
     eff_c7 <- 1 - imax_c7 * cnm / (ec50_c37 + cnm)
 
     # Quinpirole PK (van den Brink 2018 Supporting Information Eq. S3a-b)
-    d/dt(central) <- -cl / vc * central - qin / vc * central + qout / vbr * brain_striatum
-    d/dt(brain_striatum) <- qin / vc * central - qout / vbr * brain_striatum
+    d/dt(central) <- -cl / vc * central - qin / vc * central + qout / v_brain_ecf * brain_striatum
+    d/dt(brain_striatum) <- qin / vc * central - qout / v_brain_ecf * brain_striatum
 
     # Turnover clusters: kin = rbase * kout, so the pre-dose steady state is rbase
     d/dt(resp_c1) <- rbase * kout_c1 * eff_c1 - kout_c1 * resp_c1

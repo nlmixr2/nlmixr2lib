@@ -1,0 +1,45 @@
+names:
+- T_PREVOBS
+type: continuous
+scope: general
+units: day
+description: 'Time between the current observation record and that subject''s immediately
+  preceding observation record. A per-record, subject-specific gap length -- NOT time
+  since a fixed study origin. It appears in discrete-transition / Markov disease-progression
+  models, where the probability and magnitude of a score change between two consecutive
+  assessments naturally scale with how long the interval was, and in any analysis
+  whose visit schedule is irregular enough that the transition interval is not implied
+  by the visit number. Units: Document per-model via `covariateData[[T_PREVOBS]]$units`
+  when a paper reports hours, weeks, or cycles.'
+source_aliases:
+- alias: TLS
+  note: '`TLS` -- the NONMEM `$INPUT` name in BOTH Karlsson 2010 control streams.
+    **Read the aliased column, not the paper''s legend**: the Supplement B dataset
+    legend defines `TLS` as "Time since start of study (i.e. time since stroke) in
+    days", and the tabulated data falsify that. In the NIHSS excerpt subject 2 has
+    `DAY 8 -> TLS 7`, `DAY 33 -> TLS 25` (= 33 - 8), `DAY 62 -> TLS 29` (= 62 - 33);
+    in the BI excerpt subject 1 has `DAY 29 -> TLS 22`, `DAY 60 -> TLS 31`, `DAY 89
+    -> TLS 29`, i.e. non-monotonic in `DAY`, which a time-since-stroke clock cannot
+    be.'
+  from: bullet
+example_models:
+- Karlsson_2010_acute_stroke_nihss.R
+- Karlsson_2010_acute_stroke_bi.R
+- Leisegang_2024_satralizumab.R
+notes: 'Reference: entered uncentred in the founding models. At a subject''s first
+  modelled occasion the gap is measured back to the baseline/admission assessment.
+  Member of the `T_<event>` family in the "time since" sense of `T_ECMO` / `T_LASTDOSE`,
+  not the "total duration" sense of `T_CPB` / `T_TRT`. The distinction that matters
+  most in practice is against the study-origin clock: a paper can carry BOTH, and
+  Karlsson 2010 does -- its Barthel Index model puts `T_PREVOBS` on the relative decline
+  and time-since-stroke on the not-maximum probability, and Table II lists "Influence
+  of time since previous observation" and "Influence of time since baseline" as separate
+  rows. Where the study-origin clock coincides with the model''s integration axis
+  (as it does there, the source stream setting `TSS = DAY`), encode it as rxode2''s
+  `time` rather than duplicating it as a covariate column, and reserve `T_PREVOBS`
+  for the gap. Distinct from `T_FIRSTDOSE` and `T_LASTDOSE`, which are keyed to dosing
+  events rather than to observation records, and from `TAD`; a drug-free disease-progression
+  model has no dose events at all yet still needs this covariate. Ratified canonically
+  alongside the Karlsson 2010 acute-stroke disease-progression extraction.'
+gloss: canonical for time elapsed since the subject's previous observation occasion
+section: Occasion / period (IOV)

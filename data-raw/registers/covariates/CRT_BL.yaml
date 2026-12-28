@@ -1,0 +1,39 @@
+names:
+- CRT_BL
+type: continuous
+scope: general
+units: msec
+description: 'Subject''s pre-dose baseline choice reaction time (CRT), a psychomotor
+  latency measured before any study drug is given and carried into the model as a
+  time-fixed per-subject covariate. Choice reaction time is the interval between a
+  stimulus and the correct discriminative motor response; slower (larger) values indicate
+  poorer baseline psychomotor function. Used in CNS-depressant PD models where a subject''s
+  intrinsic psychomotor speed modulates drug sensitivity, entering the potency and/or
+  steepness parameters as a ratio-normalised power term or a centered linear term.
+  Distinct from the model''s own estimated `lrbase` / BASE parameter: `CRT_BL` is
+  an observed data column, whereas BASE is a structural parameter of the same endpoint.
+  Units: document any per-model deviation in `covariateData[[CRT_BL]]$notes`.'
+source_aliases:
+- alias: CRTB1
+  note: '`CRTB1` -- the `$INPUT` column name in the Kim 2026 deposited NONMEM control
+    streams, glossed there as "CRT baseline 1h" because the study''s baseline battery
+    was run at 1 h on Day -1.'
+  from: bullet
+example_models:
+- Kim_2026_zolpidem_crt.R
+- Kim_2026_zolpidem.R
+- Kim_2026_zolpidem_dsst.R
+- Kim_2026_zolpidem_vas.R
+notes: 'Reference: enters either as a ratio power term `(CRT_BL / <ref>)^e_crt_bl_<param>`
+  or as a centered linear term `1 + e_crt_bl_<param> * (CRT_BL - <ref>)`. Reference
+  value observed: 438.5 msec (Kim 2026 cohort median in 30 healthy Korean volunteers).
+  Member of the `_BL` per-subject-baseline suffix family, on the `QTC_BL` precedent
+  -- a derived per-subject instrument readout taken before dosing that enters PD parameters
+  as a centred or ratio-normalised term. The clock time at which the baseline battery
+  was administered is study-specific (1 h on Day -1 in the founding example) and belongs
+  in the per-model `covariateData[[CRT_BL]]$notes`, not in the canonical name; do
+  NOT register parallel canonicals such as `CRT_BL_1H`. The name records the instrument,
+  not the units, so a study reporting CRT in seconds uses the same canonical with
+  `units` documented per-model.'
+gloss: canonical for per-subject baseline choice reaction time
+section: Molecule-level physicochemical / developability attributes
