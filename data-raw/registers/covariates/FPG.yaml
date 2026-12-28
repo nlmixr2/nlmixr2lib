@@ -27,7 +27,7 @@ example_models:
 - Liu_2026_dorzagliatinEmpagliflozin_cpeptide.R
 - Liu_2026_dorzagliatin_cpeptide.R
 - Aziz_2025_T2DM_egfr.R
-- Hu_2021_glucoseMinimal.R
+- Ye_2021_koumine_rat.R
 notes: 'Reference: used with linear-deviation form `1 + theta * (FPG - ref)`. Reference
   values observed: 8.90 mmol/L (Retlich 2015 popPK/PD linagliptin median fasting glucose
   at baseline). Glycemic-control covariate (baseline FPG); routinely reported alongside
