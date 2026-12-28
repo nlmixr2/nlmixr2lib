@@ -1,0 +1,24 @@
+names:
+- AUC_EFAVIRENZ
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Per-subject steady-state area under the efavirenz plasma concentration-time
+  curve over the 24 h once-daily dosing interval (AUC0-24), supplied as a data column
+  to an exposure-response model that has no PK ODE of its own. In the founding model
+  it is the individual AUC0-24 predicted from the empirical Bayes parameters of the
+  companion paediatric population PK model at each PK visit. Units: document per model
+  via `covariateData[[AUC_EFAVIRENZ]]$units`.'
+example_models: Bienczak_2016_efavirenz_virologic_auc_cutoff.R
+notes: 'Reference: a continuous exposure regressor; the source paper''s transform
+  must be reproduced exactly. Reference values observed: treatment-naive medians (IQR)
+  36.8 (13.6-74.0) to 57.8 (45.9-121.8) mg*h/L across virological-response groups
+  in Bienczak 2016 Table 1. Member of the `AUC_<DRUG>` family; INN spelled out, as
+  for `AUC_ETHAMBUTOL` and `AUC_LINEZOLID`. TOTAL plasma efavirenz. The upstream model
+  that generates this column is `modellib(''Bienczak_2016_efavirenz'')`; at steady
+  state AUC0-24 equals dose x F / (CL/F) for that model, so it can be computed in
+  closed form from the individual clearance. A model using a different efavirenz exposure
+  metric uses the drug-agnostic `CMID_INTERVAL` (mid-dose, C12h) or `CTROUGH` (C24h)
+  instead of overloading this entry.'
+gloss: canonical for steady-state efavirenz plasma AUC over the 24 h dosing interval
+section: Drug exposure metrics

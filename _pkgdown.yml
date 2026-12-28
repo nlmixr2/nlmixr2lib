@@ -5102,6 +5102,14 @@ navbar:
         href: articles/Sanche_2017_hiv_virological_failure.html
       - text: "Efavirenz tenofovir emtricitabine qsp tauleap (Sanche 2017)"
         href: articles/Sanche_2017_hiv_virological_failure.html
+      - text: "Efavirenz virologic (Bienczak 2016)"
+        href: articles/Bienczak_2016_efavirenz_virologic.html
+      - text: "Efavirenz virologic auc cutoff (Bienczak 2016)"
+        href: articles/Bienczak_2016_efavirenz_virologic.html
+      - text: "Efavirenz virologic c12h cutoff (Bienczak 2016)"
+        href: articles/Bienczak_2016_efavirenz_virologic.html
+      - text: "Efavirenz virologic c24h cutoff (Bienczak 2016)"
+        href: articles/Bienczak_2016_efavirenz_virologic.html
       - text: "Efavirenz virological failure (Pfister 2003)"
         href: articles/Pfister_2003_efavirenz_nelfinavir_indinavir.html
       - text: "Efineptakin alfa (Jeon 2025)"
@@ -17424,6 +17432,7 @@ articles:
   - articles/Bian_2024_lefamulin
   - articles/Bian_2026_cd19cart_il6kd
   - articles/Bienczak_2016_efavirenz
+  - articles/Bienczak_2016_efavirenz_virologic
   - articles/Bienczak_2016_nevirapine
   - articles/Bienczak_2025_ligelizumab
   - articles/Bienert_2010_propofol_circadian
