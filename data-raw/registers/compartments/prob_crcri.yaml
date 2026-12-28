@@ -1,0 +1,21 @@
+names:
+- prob_crcri
+role: 'Probability (0..1) that an acute lymphoblastic leukemia (ALL) patient achieves
+  complete remission or complete remission with incomplete hematologic recovery (CR/CRi:
+  `< 5%` bone marrow blasts and absence of peripheral-blood leukemic blasts, with
+  or without full neutrophil/platelet recovery) in a static landmark logistic exposure-response
+  or treatment-response model.'
+source_aliases:
+- alias: P
+  note: '`P` (CR/CRi Probability) -- Chen 2021 Results, Tables 3-4, Figures 1a and
+    2.'
+  from: header
+example_models:
+- Chen_2021_inotuzumabOzogamicin_crcri_er.R
+- Chen_2021_inotuzumabOzogamicin_crcri_trt.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape (`conv$probOutputRegex`).
+  Distinct from `prob_cr_central` / `prob_cr_investigator`, which represent strict
+  complete response (without CRi) in solid tumors or lymphomas. The source likelihood
+  is Bernoulli, so each model carries a fixed placeholder additive residual.
+gloss: canonical complete-remission / CRi probability output
+section: MBMA placebo / drug arm output compartments

@@ -1,0 +1,19 @@
+names:
+- DOSE_PROT_G
+type: continuous
+scope: specific
+units: g
+description: Amount of protein in the test meal or test drink given at the dose record,
+  in grams. Per-occasion covariate.
+source_aliases:
+- alias: PROT
+  note: '`PROT` -- Guiastrennec 2018 supplementary NONMEM code (Figure S2), where
+    it is hard-coded per drink in `$PK` rather than read from the data. Same units
+    and orientation.'
+  from: bullet
+example_models: Guiastrennec_2018_bile_acids.R
+notes: 'Reference: enters the meal''s energy content (4 kcal/g) and its fat-equivalent
+  amount (potency Pprot per g) in `Guiastrennec_2018_bile_acids.R`. Well-formed member
+  of the auto-approved `DOSE_<DRUG>_<UNITS>` family; see `DOSE_FAT_G`.'
+gloss: canonical for grams of protein in an ingested test meal or drink
+section: Inflammation markers

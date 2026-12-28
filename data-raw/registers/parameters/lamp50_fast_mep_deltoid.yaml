@@ -1,0 +1,13 @@
+names:
+- lamp50_fast_mep_deltoid
+- lamp50_fast_mep_abductor_pollicis_brevis
+- lamp50_fast_mep_tibialis_anterior
+- lamp50_fast_mep_abductor_hallucis
+type: paper-named-param
+role: Log-transformed characteristic mean MEP amplitude (`mu50,1`, uV) governing decay
+  of the rapid-decline exponential component in a bi-exponential model of within-subject
+  MEP CV versus mean MEP amplitude.
+example_models: Chae_2024_rocuronium_mepcv.R
+notes: Ratified by the maintainers 2026-12-19 with muscle names spelled out.
+gloss: canonical log fast-component characteristic MEP decay amplitudes
+section: Paper-named mechanistic parameters

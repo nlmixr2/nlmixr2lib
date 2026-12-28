@@ -1,0 +1,25 @@
+names:
+- cl_circ_famp_night
+type: paper-named-param
+role: 'Dimensionless signed fractional amplitude of the nighttime half of a piecewise-sine
+  circadian rhythm on clearance, the night-window partner of [[cl_circ_famp_day]]:
+  `cl(t) = cl * (1 - cl_circ_famp_night * sin((tod - interval_day) / interval_night
+  * pi))` over the nighttime window, so the rhythm troughs at `cl * (1 - cl_circ_famp_night)`
+  at the midpoint of the night window. The two amplitudes are separate parameters
+  because published diurnal renal-function rhythms are asymmetric -- the nocturnal
+  fall is larger than the daytime rise.'
+source_aliases:
+- alias: CIR_NIGHT
+  note: '`CIR_NIGHT` / `THETA(14)` -- Chen 2025 NONMEM control-stream token.'
+  from: bullet
+example_models: Chen_2025_iohexol_creatinine.R
+notes: 'The minus sign lives in the model equation, not in the stored value, matching
+  the source: Chen 2025 Table 3 prints both amplitudes as positive percentages and
+  the deposited control stream carries the polarity (`CIR = -SIN((TIME-14)/10*PI)*THETA(14)+1`
+  for the night branch versus `CIR = SIN(...)*THETA(13)+1` for the day branch). Storing
+  the magnitude keeps the extracted value identical to the printed table; a reader
+  who wants the signed form reads it off the `model` block. The function is continuous
+  at both window boundaries because `sin(0) = sin(pi) = 0`, so no solver discontinuity
+  is introduced. See [[cl_circ_famp_day]] for the family rationale.'
+gloss: canonical nighttime circadian fractional amplitude on clearance
+section: Paper-named mechanistic parameters

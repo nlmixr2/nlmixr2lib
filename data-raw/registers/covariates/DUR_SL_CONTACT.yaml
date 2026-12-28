@@ -1,0 +1,19 @@
+names:
+- DUR_SL_CONTACT
+type: continuous
+scope: general
+units: min
+description: Time, in minutes, that a sublingual dosage form (film or tablet) remained
+  in contact with the sublingual mucosa under the tongue before it had dissolved or
+  was removed, as recorded at each sublingual administration. Per-dose-record covariate.
+example_models: Agbo_2021_apomorphine.R
+notes: 'Reference: continuous; the founding model uses power scaling normalised to
+  2 min. A dosing-procedure covariate rather than a formulation indicator: distinct
+  from `FORM_ODT` and the other `FORM_*` columns, which name the dosage form, and
+  from `NTIME` / `TAD`, which are times since dose. General scope because sublingual
+  residence time is a recurring determinant of sublingual absorption across drugs.
+  Named in the `DUR_<event>` duration family (sibling of `DUR_MEAN_ARTERIAL_PRESSURE_BELOW_PRESURG`);
+  the units live in the Units field, not the name, so the column is `DUR_SL_CONTACT`
+  rather than a `_MIN`-suffixed form.'
+gloss: canonical for contact time of a sublingual dosage form under the tongue
+section: Formulation / assay / study

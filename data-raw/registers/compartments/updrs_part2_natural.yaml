@@ -1,0 +1,10 @@
+names:
+- updrs_part2_natural
+role: Untreated natural-history disease-progression ODE state for MDS-UPDRS Part II
+  (points), growing logistically from baseline `rbase` toward carrying capacity `tsmax_updrs_part2`
+  at rate `(log(2) / tprog) * updrs_part2_natural * (tsmax_updrs_part2 - updrs_part2_natural)`.
+example_models: Ribba_2024_parkinson_updrs2.R
+notes: Ratified by the maintainers 2026-12-19. Observed score `updrs_part2` adds the
+  direct symptomatic LEDD offset to this state.
+gloss: canonical natural-history MDS-UPDRS Part II ODE state
+section: Paper-specific PD-endpoint output states

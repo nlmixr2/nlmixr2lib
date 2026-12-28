@@ -1,0 +1,40 @@
+names:
+- RACE_ASIAN
+type: binary
+scope: general
+units: (binary)
+description: 1 = Asian, 0 = other.
+source_aliases:
+- alias: ASIAN
+  note: '`ASIAN` -- used in `Hu_2026_clesrovimab.R`, `Robbie_2012_palivizumab.R`,
+    `Fau_2020_isatuximab.R`. `RAAS` (race-Asian-vs-other indicator as named in Bajaj
+    2017 Table 1) -- used in `Bajaj_2017_nivolumab.R`. `RACEN` (race-numeric indicator
+    as named in Lu 2019 / Shi 2020 NONMEM control stream; ASIAN = 1 if RACEN == 1)
+    -- used in `Lu_2019_polatuzumab.R`.'
+  from: header
+- alias: RAAS
+  note: '`ASIAN` -- used in `Hu_2026_clesrovimab.R`, `Robbie_2012_palivizumab.R`,
+    `Fau_2020_isatuximab.R`. `RAAS` (race-Asian-vs-other indicator as named in Bajaj
+    2017 Table 1) -- used in `Bajaj_2017_nivolumab.R`. `RACEN` (race-numeric indicator
+    as named in Lu 2019 / Shi 2020 NONMEM control stream; ASIAN = 1 if RACEN == 1)
+    -- used in `Lu_2019_polatuzumab.R`.'
+  from: header
+- alias: RACEN
+  note: '`ASIAN` -- used in `Hu_2026_clesrovimab.R`, `Robbie_2012_palivizumab.R`,
+    `Fau_2020_isatuximab.R`. `RAAS` (race-Asian-vs-other indicator as named in Bajaj
+    2017 Table 1) -- used in `Bajaj_2017_nivolumab.R`. `RACEN` (race-numeric indicator
+    as named in Lu 2019 / Shi 2020 NONMEM control stream; ASIAN = 1 if RACEN == 1)
+    -- used in `Lu_2019_polatuzumab.R`.'
+  from: header
+example_models:
+- Zhu_2017_lebrikizumab.R
+- Robbie_2012_palivizumab.R
+- Bajaj_2017_nivolumab.R
+- Fau_2020_isatuximab.R
+- Lu_2019_polatuzumab.R
+- Wada_2023_sparsentan.R
+- Johnson_2024_osimertinib_ild_osimertinib.R
+- Johnson_2024_osimertinib_ild_az5104.R
+- Wade_2015_certolizumab.R
+gloss: canonical for Asian race indicator
+section: Race / ethnicity
