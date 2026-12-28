@@ -1,0 +1,464 @@
+---
+title: "Enrofloxacin in Asian house geckos (Agius 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin in Asian house geckos (Agius 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r citation, echo = FALSE, results = "asis"}
+mod_meta <- rxode2::rxode2(readModelDb("Agius_2020_enrofloxacin_gecko"))
+cat("* Citation: ", mod_meta$reference, "\n", sep = "")
+cat("* Description: ", mod_meta$description, "\n", sep = "")
+```
+
+* Article: [Vet Anim Sci 2020;9:100116](https://doi.org/10.1016/j.vas.2020.100116)
+  (open access; PMC7386737)
+* Supplement 1: individual and mean plasma enrofloxacin and ciprofloxacin
+  concentrations for every gecko (spreadsheet). It contains no PK parameters.
+
+Agius 2020 fitted non-compartmental, one-compartment and two-compartment
+models to the **mean** enrofloxacin profile in PKSolver and selected the
+two-compartment model with first-order absorption (lowest AIC, and two
+distinct slopes on the semi-log plot, Figure 1c). The metabolite
+ciprofloxacin was analysed by NCA only and is not modelled.
+
+# Population
+
+Twenty-four outwardly healthy adult Asian house geckos (*Hemidactylus
+frenatus*; 10 female, 14 male; 3.0-4.5 g, mean 3.4 g) were captured on
+Christmas Island and housed individually at 24-26 degC and 80-85% relative
+humidity with a 12 h photoperiod. They were fasted for three days before
+dosing and throughout the study. Each dosed gecko received a single 10 mg/kg
+oral dose of enrofloxacin (Enrotril 25 mg/mL) placed in the back of the oral
+cavity.
+
+Sampling was **destructive**: geckos were randomised to eight groups of three,
+and one group was euthanised at baseline and at each of 1, 2, 6, 12, 24, 48
+and 72 h after dosing, giving one plasma sample per animal. Plasma
+enrofloxacin was measured by HPLC with fluorescence detection
+(LLOQ 2.53 ng/mL).
+
+The same information is available programmatically via
+`readModelDb("Agius_2020_enrofloxacin_gecko")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lkel` (k10) | 0.33 1/h | Table 3, enrofloxacin column |
+| `lk12` (k12) | 0.37 1/h | Table 3 |
+| `lk21` (k21) | 0.063 1/h | Table 3 |
+| `lvc` (V/F, central volume) | 0.35 L/kg | Table 3 (footnote mislabelled; see Errata) |
+| `lka` (ka) | `fixed(1.00)` 1/h | **Not reported.** Back-solved by the maintainers from Table 3 MRT0-inf and the Supplement 1 mean profile (see "Absorption rate constant" below) |
+| `propSd` | `fixed(0)` | Not reported; naive-pooled fit of mean concentrations (Pharmacokinetic analysis) |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | n/a | Pharmacokinetic analysis: two-compartment model, PKSolver, Riviere 2011 |
+| `Cc = central / vc` | n/a | mg/kg dose / (L/kg) = ug/mL, the unit of Table 2 |
+
+Secondary quantities used as validation targets (all Table 3, enrofloxacin):
+t1/2 alpha 0.95 h, t1/2 beta 24.36 h, CL/F 0.12 L/kg/h, V2/F 2.04 L/kg,
+CL2/F 0.13 L/kg/h, Cmax 12.31 ug/mL, Tmax 1 h, AUC0-24h 60.56 ug.h/mL,
+AUMC0-24h 1303.87 ug.h^2/mL, AUC0-72h 79.66 ug.h/mL, AUC0-inf 86.16 ug.h/mL,
+AUMC0-inf 1861.17 ug.h^2/mL, MRT0-inf 21.60 h.
+
+# Observed data
+
+The individual concentrations below are transcribed from Supplement 1
+(rounded to four decimals); the means and standard errors are Table 2.
+
+```{r observed}
+dose <- 10 # mg/kg, Experimental design
+
+obs_ind <- tibble::tribble(
+  ~time, ~gecko,  ~Cc,
+  1,     "D1",    4.1436,
+  1,     "F6",    4.5828,
+  1,     "G2U2",  28.2129,
+  2,     "P1-6",  4.4442,
+  2,     "P1-7",  23.9658,
+  2,     "P1-8",  4.2826,
+  6,     "P1-4",  2.1446,
+  6,     "P1-5",  2.7223,
+  6,     "D6",    1.7239,
+  12,    "P1-1",  1.0648,
+  12,    "P1-2",  1.0686,
+  12,    "P1-3",  1.1598,
+  24,    "B3",    0.3815,
+  24,    "B4",    0.9424,
+  24,    "B6",    0.6427,
+  48,    "A4",    0.3497,
+  48,    "A5",    0.4605,
+  48,    "G1U2",  0.1285,
+  72,    "A6",    0.3615,
+  72,    "B2",    0.2312,
+  72,    "G1U1",  0.2876
+)
+
+obs_mean <- tibble::tribble(
+  ~time, ~mean, ~se,
+  1,     12.31, 7.95,
+  2,     10.90, 6.53,
+  6,     2.20,  0.29,
+  12,    1.10,  0.03,
+  24,    0.66,  0.16,
+  48,    0.31,  0.10,
+  72,    0.29,  0.04
+)
+
+# The Table 2 means are the means of the Supplement 1 individual values.
+chk_mean <- obs_ind |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(mean_supp = mean(Cc)) |>
+  dplyr::left_join(obs_mean, by = "time")
+stopifnot(max(abs(chk_mean$mean_supp - chk_mean$mean)) < 0.01)
+```
+
+# Typical-value simulation
+
+With no between-animal variability and no residual error, the model is
+deterministic: the typical-value solve is the model prediction.
+
+```{r typical}
+mod <- readModelDb("Agius_2020_enrofloxacin_gecko")
+
+grid <- sort(unique(c(seq(0, 72, by = 0.05), seq(72, 600, by = 0.5))))
+ev <- rxode2::et(amt = dose, cmt = "depot") |>
+  rxode2::et(grid, cmt = "central")
+
+sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame",
+                       atol = 1e-10, rtol = 1e-10)
+stopifnot(all(c("central", "peripheral1") %in% names(sim)))
+```
+
+# Replicate Figure 1
+
+```{r figure-1a, fig.cap = "Replicates Figure 1a of Agius 2020: linear plot of mean (+/- SE) plasma enrofloxacin with individual concentrations, overlaid with the packaged model's prediction."}
+sim_72 <- dplyr::filter(sim, time <= 72)
+
+ggplot() +
+  geom_line(data = sim_72, aes(time, Cc), colour = "firebrick", linewidth = 0.8) +
+  geom_point(data = obs_ind, aes(time, Cc), colour = "black", size = 1.4) +
+  geom_errorbar(data = obs_mean, aes(time, ymin = pmax(mean - se, 0), ymax = mean + se),
+                width = 1.2, colour = "red3") +
+  geom_point(data = obs_mean, aes(time, mean), colour = "red3", size = 2.4) +
+  labs(x = "Time after dose (h)", y = "Plasma enrofloxacin (ug/mL)",
+       caption = "Line: model. Red: Table 2 mean +/- SE. Black: Supplement 1 individual values.")
+```
+
+```{r figure-1c, fig.cap = "Replicates Figure 1c of Agius 2020: semi-logarithmic plot of the same data. The two slopes that motivated the two-compartment model are visible in both the data and the prediction."}
+ggplot() +
+  geom_line(data = sim_72[sim_72$time != 0, ], aes(time, Cc),
+            colour = "firebrick", linewidth = 0.8) +
+  geom_point(data = obs_ind, aes(time, Cc), colour = "black", size = 1.4) +
+  geom_point(data = obs_mean, aes(time, mean), colour = "red3", size = 2.4) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Plasma enrofloxacin (ug/mL, log scale)",
+       caption = "Line: model. Red: Table 2 mean. Black: Supplement 1 individual values.")
+```
+
+```{r figure-assert}
+pred_at_obs <- sim |>
+  dplyr::filter(time %in% obs_mean$time) |>
+  dplyr::select(time, Cc) |>
+  dplyr::left_join(obs_mean, by = "time") |>
+  dplyr::mutate(pct_diff = 100 * (Cc - mean) / mean)
+
+knitr::kable(pred_at_obs |>
+               dplyr::rename("Time (h)" = time, "Model (ug/mL)" = Cc,
+                             "Table 2 mean (ug/mL)" = mean, "SE" = se,
+                             "% diff" = pct_diff),
+             digits = 3,
+             caption = "Model prediction at the sampling times vs. the Table 2 means.")
+
+# Deterministic model, no cohort: these bounds do not vary between machines.
+# Observed: within 0.5% at 1, 2 and 6 h (the absorption and distribution
+# phase that fixes ka), -5% at 12 h. The 24-72 h means sit off the fitted
+# terminal line (+11%, +20%, -35%), which is the PKSolver fit, not a
+# transcription issue: the Table 3 AUC and half-life gates below reproduce.
+stopifnot(
+  max(abs(pred_at_obs$pct_diff[pred_at_obs$time <= 6])) < 2,
+  abs(pred_at_obs$pct_diff[pred_at_obs$time == 12]) < 10
+)
+```
+
+# Closed-form validation gates
+
+The Table 3 secondary parameters are algebraic functions of the micro-constants
+and V/F. These identities would break on any transcription error.
+
+```{r closed-form}
+p <- sim[1, c("kel", "k12", "k21", "vc", "ka")]
+s_sum <- p$kel + p$k12 + p$k21
+alpha <- (s_sum + sqrt(s_sum^2 - 4 * p$kel * p$k21)) / 2
+beta  <- (s_sum - sqrt(s_sum^2 - 4 * p$kel * p$k21)) / 2
+
+closed_form <- tibble::tribble(
+  ~Quantity,                          ~Published, ~Reproduced,
+  "t1/2 alpha (h)",                   0.95,       log(2) / alpha,
+  "t1/2 beta (h)",                    24.36,      log(2) / beta,
+  "CL/F = k10 * V/F (L/kg/h)",        0.12,       p$kel * p$vc,
+  "CL2/F = k12 * V/F (L/kg/h)",       0.13,       p$k12 * p$vc,
+  "V2/F = k12 * V/F / k21 (L/kg)",    2.04,       p$k12 * p$vc / p$k21,
+  "AUC0-inf = Dose / CL/F (ug.h/mL)", 86.16,      dose / (p$kel * p$vc),
+  "MRT0-inf = 1/ka + MRT_iv (h)",     21.60,      1 / p$ka + (alpha + beta - p$kel) / (alpha * beta)
+) |>
+  dplyr::mutate(`% diff` = 100 * (Reproduced - Published) / Published)
+
+knitr::kable(closed_form, digits = 4,
+             caption = "Table 3 secondary parameters vs. the packaged model.")
+
+# Deterministic. Table 3 rounds every value to two significant figures, so
+# the identities close only to that precision. Observed: worst |% diff| 3.8%
+# (CL/F: 0.1155 vs the printed 0.12). A single-digit transcription error in
+# any parameter moves these rows by tens of percent.
+stopifnot(max(abs(closed_form$`% diff`)) < 5)
+```
+
+# Absorption rate constant
+
+Agius 2020 prints the disposition parameters but **not the absorption rate
+constant**: ka (or k01, or an absorption half-life) is absent from Table 3, the
+text, Figure 1 and Supplement 1. A two-compartment model with first-order
+absorption cannot be simulated without it, so the maintainers back-solved it
+from the paper's own numbers and fixed it at 1.00 1/h. Two independent routes
+agree:
+
+1. **Mean residence time.** For a two-compartment model with first-order
+   absorption and no lag, MRT0-inf = 1/ka + (alpha + beta - k10)/(alpha beta).
+   With Table 3 MRT0-inf = 21.60 h, the absorption term is about 1 h, i.e.
+   ka about 1 1/h: 1.02 1/h when MRT_iv is formed from the printed half-lives
+   and k10, and 0.99 1/h when it is formed from V/F, V2/F and
+   CL/F = Dose/AUC0-inf. The subtraction of two ~21 h numbers is sensitive to
+   rounding: forming MRT_iv from the rounded micro-constants alone gives
+   1.29 1/h (the closed-form table above shows that version).
+2. **Least squares against the mean profile**, holding the Table 3 parameters
+   fixed. The chunk below repeats it with the packaged model.
+
+```{r ka-backsolve}
+sse_ka <- function(ka) {
+  s <- rxode2::rxSolve(mod, rxode2::et(amt = dose, cmt = "depot") |>
+                         rxode2::et(obs_mean$time, cmt = "central"),
+                       params = c(lka = log(ka)), returnType = "data.frame",
+                       atol = 1e-10, rtol = 1e-10)
+  s <- s[match(obs_mean$time, s$time), ]
+  sum((s$Cc - obs_mean$mean)^2)
+}
+ka_hat <- stats::optimize(sse_ka, interval = c(0.2, 5))$minimum
+sprintf("Least-squares ka with Table 3 disposition held: %.4f 1/h", ka_hat)
+
+# Deterministic optimisation on fixed data. Observed: 1.0002 1/h.
+stopifnot(abs(ka_hat - 1.00) < 0.02)
+```
+
+```{r ka-sensitivity, fig.cap = "Sensitivity of the early profile to ka. Only the absorption phase depends on it; ka = 1.00 1/h reproduces the 1 h and 2 h means."}
+ka_grid <- c(0.5, 1.0, 2.0)
+sens <- dplyr::bind_rows(lapply(ka_grid, function(k) {
+  rxode2::rxSolve(mod, rxode2::et(amt = dose, cmt = "depot") |>
+                    rxode2::et(seq(0, 24, by = 0.05), cmt = "central"),
+                  params = c(lka = log(k)), returnType = "data.frame") |>
+    dplyr::transmute(time, Cc, ka = sprintf("ka = %.2f 1/h", k))
+}))
+
+ggplot(sens, aes(time, Cc, colour = ka)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = dplyr::filter(obs_mean, time <= 24), aes(time, mean),
+             inherit.aes = FALSE, colour = "black", size = 2.2) +
+  labs(x = "Time after dose (h)", y = "Plasma enrofloxacin (ug/mL)", colour = NULL,
+       caption = "Points: Table 2 means.")
+```
+
+# PKNCA validation
+
+Agius 2020 Table 3 reports NCA quantities computed by PKSolver from the
+two-compartment fit (the bracketed AUC values, computed by the log trapezoidal
+rule from the observed means, are separate). PKNCA is run over the dense
+typical-value profile and compared against them.
+
+```{r pknca}
+nca_input <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = 1L, treatment = "10 mg/kg oral", time, Cc)
+stopifnot(sum(nca_input$time == 0) == 1L)
+
+conc_obj <- PKNCA::PKNCAconc(nca_input, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1L, treatment = "10 mg/kg oral", time = 0, amt = dose)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start      = c(0,    0,    0),
+  end        = c(24,   72,   Inf),
+  auclast    = c(TRUE, TRUE, FALSE),
+  aumclast   = c(TRUE, TRUE, FALSE),
+  cmax       = c(FALSE, FALSE, TRUE),
+  tmax       = c(FALSE, FALSE, TRUE),
+  aucinf.obs = c(FALSE, FALSE, TRUE),
+  aumcinf.obs = c(FALSE, FALSE, TRUE),
+  mrt.obs    = c(FALSE, FALSE, TRUE),
+  half.life  = c(FALSE, FALSE, TRUE)
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+nca_long <- as.data.frame(nca_res) |>
+  dplyr::mutate(interval = dplyr::case_when(
+    end == 24 ~ "0-24 h",
+    end == 72 ~ "0-72 h",
+    TRUE ~ "0-inf"
+  )) |>
+  dplyr::select(treatment, interval, PPTESTCD, PPORRES)
+
+published <- tibble::tribble(
+  ~interval, ~PPTESTCD,     ~PPORRES,
+  "0-24 h",  "auclast",     60.56,
+  "0-72 h",  "auclast",     79.66,
+  "0-inf",   "cmax",        12.31,
+  "0-inf",   "tmax",        1,
+  "0-inf",   "aucinf.obs",  86.16,
+  "0-inf",   "aumcinf.obs", 1861.17,
+  "0-inf",   "mrt.obs",     21.60,
+  "0-inf",   "half.life",   24.36
+) |>
+  dplyr::mutate(treatment = "10 mg/kg oral")
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_long,
+  reference = published,
+  by        = c("treatment", "interval"),
+  units     = c(auclast = "ug*h/mL", aumclast = "ug*h^2/mL", cmax = "ug/mL",
+                tmax = "h", aucinf.obs = "ug*h/mL", aumcinf.obs = "ug*h^2/mL",
+                mrt.obs = "h", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (PKNCA) vs. Agius 2020 Table 3. * differs from reference by >20%.")
+```
+
+```{r nca-assert}
+chk <- published |>
+  dplyr::left_join(nca_long, by = c("treatment", "interval", "PPTESTCD"),
+                   suffix = c("_ref", "_sim")) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES_sim - PPORRES_ref) / PPORRES_ref)
+
+# Deterministic profile, no cohort. Exposure metrics derived from the fitted
+# curve reproduce within rounding of Table 3. Observed: AUC0-24 +0.2%,
+# AUC0-72 +0.3%, AUC0-inf +0.5%, AUMC0-inf +1.5%, MRT0-inf +1.1%,
+# t1/2 +0.4%. AUMC0-24 is not gated; see the next section.
+model_based <- c("auclast", "aucinf.obs", "aumcinf.obs", "mrt.obs", "half.life")
+stopifnot(max(abs(chk$pct_diff[chk$PPTESTCD %in% model_based])) < 5)
+```
+
+Cmax and Tmax in Table 3 are the **observed** values at the 1 h sampling time
+(Pharmacokinetic analysis: "obtained directly from the measured
+concentrations"), whereas PKNCA reads them from the dense model curve, whose
+peak lies between the 1 h and 2 h samples. Those two rows are therefore not
+like-for-like; the model's value at exactly 1 h (12.32 ug/mL) matches the
+observed 12.31 ug/mL (see the Figure 1 table above).
+
+## AUMC0-24h and MRT0-24h
+
+Table 3 prints AUMC0-24h = 1303.87 ug.h^2/mL and MRT0-24h = 16.48 h. These
+cannot both describe the 0-24 h window of a profile whose AUC0-24h is
+60.56 ug.h/mL: AUMC/AUC = 1303.87/60.56 = 21.5 h, not 16.48 h, and for a
+profile that falls from its peak by about 90% within 6 h, MRT over the first
+24 h is about 5-6 h whichever way it is computed. The pair is closer to a
+0-72 h window (1303.87/79.66 = 16.4 h), but the 0-72 h AUMC does not
+reproduce either. The table below sets the printed values beside the model
+and the trapezoidal values from the Table 2 means; neither row is used as a
+validation target (see Errata).
+
+```{r aumc-0-24}
+trap <- function(x, y) sum(diff(x) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
+obs_t <- c(0, obs_mean$time)
+obs_c <- c(0, obs_mean$mean)
+aumc_rows <- lapply(c(24, 72), function(te) {
+  i <- obs_t <= te
+  auc_o <- trap(obs_t[i], obs_c[i])
+  aumc_o <- trap(obs_t[i], obs_t[i] * obs_c[i])
+  sim_te <- nca_long |>
+    dplyr::filter(interval == sprintf("0-%d h", te))
+  auc_m <- sim_te$PPORRES[sim_te$PPTESTCD == "auclast"]
+  aumc_m <- sim_te$PPORRES[sim_te$PPTESTCD == "aumclast"]
+  tibble::tibble(
+    Window = sprintf("0-%d h", te),
+    `AUMC, model` = aumc_m, `MRT, model (h)` = aumc_m / auc_m,
+    `AUMC, observed means` = aumc_o, `MRT, observed means (h)` = aumc_o / auc_o
+  )
+})
+aumc_tbl <- dplyr::bind_rows(aumc_rows) |>
+  dplyr::mutate(`AUMC, Table 3 '0-24h' row` = 1303.87, `MRT, Table 3 '0-24h' row (h)` = 16.48)
+knitr::kable(aumc_tbl, digits = 2,
+             caption = "Partial AUMC (ug.h^2/mL) and MRT against the Table 3 'AUMC0-24h' and 'MRT0-24h' row.")
+
+# Deterministic. The model and the observed means agree with each other on
+# MRT0-24 (observed 5.8 h vs 5.4 h), and both sit far below the printed 16.48 h.
+stopifnot(
+  abs(aumc_tbl$`MRT, model (h)`[1] - aumc_tbl$`MRT, observed means (h)`[1]) < 1,
+  aumc_tbl$`MRT, model (h)`[1] < 10
+)
+```
+
+# Assumptions and deviations
+
+- **ka is not reported and was back-solved.** The paper's two-compartment
+  model has first-order oral absorption, but no absorption rate constant,
+  absorption half-life or lag time is printed anywhere (Table 3, text,
+  Figure 1, Supplement 1). The maintainers fixed `lka` at `log(1.00)`, the value
+  on which a least-squares fit to the Table 2 / Supplement 1 means
+  (1.0002 1/h) and the Table 3 MRT0-inf identity (0.99-1.02 1/h) agree. It is
+  encoded with `fixed()` to mark that it is not a published estimate. No lag
+  time is modelled: allowing one in the least-squares back-solve gives
+  0.007 h, i.e. none. The authors have been asked for the PKSolver value.
+- **No variability and no residual error.** Each gecko contributed one
+  sample, and the model was fitted to the mean of three animals per time point
+  (naive pooling), so the paper has no between-animal variance and reports no
+  error model. `propSd` is `fixed(0)` and no etas are declared. Simulation
+  therefore returns the typical profile; a stochastic VPC cannot be built from
+  the published information. The large between-animal spread at 1 h and 2 h
+  (one gecko in each group about five-fold higher than the other two), which
+  the authors attribute to incomplete swallowing of the oral dose, is not
+  represented.
+- **Micro-constants, not clearances.** Table 3 reports both micro-constants and
+  CL/F, CL2/F. They agree only to two significant figures (for example
+  k10 x V/F = 0.1155 vs CL/F 0.12), so the micro-constants and V/F are encoded
+  and CL/F, V2/F and CL2/F are used as validation targets.
+- **Body-weight normalisation.** The dose is mg/kg and the volumes are L/kg,
+  so the model takes `amt` in mg/kg and has no weight covariate. No covariates
+  were investigated in the paper.
+- **Ciprofloxacin is not modelled.** The metabolite was analysed by NCA
+  (AUC0-24h 3.14 ug.h/mL) and a Lineweaver-Burk half-life (11.06 h) with no Km,
+  Vmax or compartmental parameters reported, so no metabolite model can be
+  built. It accounted for 4.91% of the total fluoroquinolone AUC0-24h.
+
+# Errata
+
+1. **Table 3 footnotes swap the two volumes.** The footnote defines V/F as the
+   "apparent volume of distribution during terminal phase" and V2/F as the
+   "volume of distribution for central compartment". The printed values require
+   the reverse: CL/F / k10 = 0.12 / 0.33 = 0.36, matching V/F = 0.35, and
+   CL2/F / k21 = 0.13 / 0.063 = 2.06, matching V2/F = 2.04. V/F is encoded as
+   the central volume.
+2. **Table 3 prints the units of t1/2 alpha and t1/2 beta as 1/h.** They are
+   half-lives in hours (0.95 h and 24.36 h, as the Highlights and Discussion
+   state).
+3. **Table 3 AUMC0-24h (1303.87 ug.h^2/mL) and MRT0-24h (16.48 h) are
+   inconsistent with the 0-24 h window** (see "AUMC0-24h and MRT0-24h" above):
+   their ratio is 21.5 h, not 16.48 h, and the model and the observed means
+   both give MRT0-24h of about 5-6 h. Neither value enters the model, and
+   neither is used as a validation target. The authors have been asked which
+   window and method they describe.

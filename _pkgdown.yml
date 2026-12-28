@@ -5458,6 +5458,8 @@ navbar:
         href: articles/Ambros_2025_enrofloxacin_ciprofloxacin_goat.html
       - text: "Enrofloxacin cmaxmic (Wei 2023)"
         href: articles/Wei_2023_enrofloxacin_cefquinome.html
+      - text: "Enrofloxacin gecko (Agius 2020)"
+        href: articles/Agius_2020_enrofloxacin_gecko.html
       - text: "Enrofloxacin isf dog (Mag 2026)"
         href: articles/Mag_2026_enrofloxacin_ciprofloxacin_dog.html
       - text: "Enrofloxacin killrate (Wei 2023)"
@@ -17330,6 +17332,7 @@ articles:
   - articles/Agema_2021_oxycodone
   - articles/Agergaard_2025_tacrolimus
   - articles/Agerso_2004_desmopressin
+  - articles/Agius_2020_enrofloxacin_gecko
   - articles/Agoram_2006_darbepoetin_alfa
   - articles/Agoram_2006_darbepoetin_alfa_cia
   - articles/Agudelo_2019_imipenem_mouse
