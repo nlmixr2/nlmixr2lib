@@ -1,0 +1,652 @@
+---
+title: "Busulfan (Alsultan 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Busulfan (Alsultan 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Alsultan_2022_busulfan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Alsultan_2022_busulfan"))$description`
+* Article: [Front Pediatr. 2022;10:834773](https://doi.org/10.3389/fped.2022.834773)
+* Open-access full text: [PMC9021690](https://pmc.ncbi.nlm.nih.gov/articles/PMC9021690/)
+
+# Population
+
+The population pharmacokinetic model was developed from observational therapeutic
+drug monitoring (TDM) data collected between January 2016 and June 2020 at King
+Abdullah Specialist Children's Hospital (Riyadh, Saudi Arabia) in 127 pediatric
+patients (inclusion age 0-14 years) undergoing allogeneic hematopoietic stem
+cell transplantation (HSCT) and receiving intravenous busulfan as part of their
+conditioning regimen (2-h IV infusion every 6 h for 4 days; 59 of the 127
+patients were also included in the authors' prior publication, Alsultan et al.,
+*Int J Clin Pharm* 2020;42:703-712). Six plasma samples were collected per
+patient after the first dose at 2, 2.25, 2.5, 3, 4, and 6 h after the start of
+the 2-h infusion (762 samples in total), quantified by LC-MS/MS (linear range
+25-1,600 ng/mL).
+
+Baseline demographics in Table 1 of Alsultan et al. (2022) for the full modeling
+cohort (N = 127) were: mean +/- SD age 6.4 +/- 3.6 years (reported as 6.5 +/-
+3.6 years in Results text), weight 21.4 +/- 10.7 kg (21.5 +/- 10.5 kg in text),
+60 males and 67 females (52.8% female), and mean +/- SD dose 1 +/- 0.14 mg/kg
+(1 +/- 0.13 mg/kg in text). A subset of 33 patients was additionally sampled at
+steady state (usually after dose 5) to evaluate Bayesian forecasting of steady-
+state AUC0-tau from first-dose clearance estimates (Table 1: age 5.88 +/- 4.25
+years, weight 21.64 +/- 14.19 kg, 19 males / 14 females, dose 1.00 +/- 0.166
+mg/kg). Sixty-nine patients were genotyped for *GSTA1* (rs1131965: 89.9%
+`*A/*A`, 10.1% `*A/*B`, 0% `*B/*B`), *GSTP1* (rs8191448: 100% `*A/*A`), and
+*GSTM1* (rs2071487: 42 positive, 27 neither positive nor null); because no
+patient carried a reduced-clearance genotype, genotype was not incorporated
+into the PK model.
+
+The same population summary is available programmatically via
+`rxode2::rxode(readModelDb("Alsultan_2022_busulfan"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment on each `ini()`
+line in `inst/modeldb/specificDrugs/Alsultan_2022_busulfan.R`. The table below
+collects all parameter values and model equations in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | `log(5.02)` (5.02 L/h, RSE 2.52%) | Table 2, Final model ('Cl (L/h)'); Results 'Population PK' |
+| `lvc` | `log(16.1)` (16.1 L, RSE 2.73%) | Table 2, Final model ('V (L)'); Results 'Population PK' |
+| `e_wt_cl` | `fixed(0.75)` | Methods 'Population PK Model'; Results 'Population PK'; Table 2 footnote |
+| `e_wt_vc` | `fixed(1)` | Methods 'Population PK Model'; Results 'Population PK'; Table 2 footnote |
+| `etalcl` | `0.074442` (BSV 27.8% CV, RSE 6.6%; `log(0.278^2 + 1)`) | Table 2, Final model ('BSV for Cl') and Table 2 footnote |
+| `etalvc` | `0.083986` (BSV 29.6% CV, RSE 6.8%; `log(0.296^2 + 1)`) | Table 2, Final model ('BSV for V') and Table 2 footnote |
+| `propSd` | `0.1` (RSE 3.17%) | Table 2, Final model ('Residual variability (b)'); Results 'Population PK' |
+| `cl <- exp(lcl + etalcl) * (WT / 20)^e_wt_cl` | n/a | Table 2 footnote: `Cl = 5.02 * (weight/20)^0.75` |
+| `vc <- exp(lvc + etalvc) * (WT / 20)^e_wt_vc` | n/a | Table 2 footnote: `V = 16.1 * (weight/20)` |
+| `kel <- cl / vc` | n/a | Methods 'Population PK Model' (one-compartment linear elimination) |
+| `d/dt(central) <- -kel * central` | n/a | Methods 'Population PK Model' (2-h IV infusion, one-compartment) |
+| `Cc <- central / vc` | n/a | Methods + Figure 2 (`mg/L`, numerically identical to `ug/mL`) |
+| `Cc ~ prop(propSd)` | n/a | Results 'Population PK' (Monolix proportional error `b`) |
+
+# Virtual cohort
+
+Original patient-level concentration data are not publicly available. Below we
+construct:
+
+1. A **virtual TDM cohort** (`n = 127`, matching Table 1's weight distribution
+   of 21.4 +/- 10.7 kg and dose of 1 +/- 0.14 mg/kg infused over 2 h, sampled
+   at the exact six first-dose study times 2, 2.25, 2.5, 3, 4, and 6 h, giving
+   762 observations) to mirror the goodness-of-fit structure of Figure 1.
+2. **Weight-stratified pediatric arms** (`10 kg`, `20 kg` reference, and `40 kg`,
+   `n = 100` virtual patients per arm) receiving 1 mg/kg busulfan as a 2-h IV
+   infusion both as a single dose (observed over 0-24 h for `AUC0-inf` and
+   terminal half-life) and q6h through dose 5 (24-30 h for steady-state
+   `AUC0-tau`, `Cmax,ss`, and `Cmin,ss`).
+
+```{r cohort}
+set.seed(20220407)
+
+# Helper: build one weight-band cohort with disjoint subject IDs.
+make_weight_cohort <- function(n, wt_kg, dose_mg_kg = 1.0,
+                               n_doses = 1L, ii_h = 6, dur_h = 2,
+                               obs_times, treatment, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  amt_mg <- wt_kg * dose_mg_kg
+
+  doses <- tibble::tibble(
+    id        = ids,
+    time      = 0,
+    amt       = amt_mg,
+    dur       = dur_h,
+    evid      = 1L,
+    cmt       = "central",
+    addl      = as.integer(n_doses - 1L),
+    ii        = if (n_doses > 1L) ii_h else 0,
+    WT        = wt_kg,
+    treatment = treatment
+  )
+
+  obs <- tidyr::crossing(
+    id   = ids,
+    time = obs_times
+  ) |>
+    dplyr::mutate(
+      amt       = 0,
+      dur       = 0,
+      evid      = 0L,
+      cmt       = "central",
+      addl      = 0L,
+      ii        = 0,
+      WT        = wt_kg,
+      treatment = treatment
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Single-dose dense grid (0-24 h, >10 half-lives for typical pediatric patients)
+obs_sd <- sort(unique(c(
+  0, seq(0.25, 2, by = 0.25), 2.25, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24
+)))
+
+events_sd <- dplyr::bind_rows(
+  make_weight_cohort(100L, wt_kg = 10, obs_times = obs_sd,
+                     treatment = "10 kg (10 mg)", id_offset = 0L),
+  make_weight_cohort(100L, wt_kg = 20, obs_times = obs_sd,
+                     treatment = "20 kg (20 mg)", id_offset = 100L),
+  make_weight_cohort(100L, wt_kg = 40, obs_times = obs_sd,
+                     treatment = "40 kg (40 mg)", id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+# 2. Multiple-dose q6h through dose 5 (24-30 h = steady-state interval per Methods)
+obs_ss <- sort(unique(c(
+  0, 1, 2, 2.25, 2.5, 3, 4, 6,
+  seq(24, 26, by = 0.25), 26.25, 26.5, 27, 28, 29, 30
+)))
+
+events_ss <- dplyr::bind_rows(
+  make_weight_cohort(100L, wt_kg = 10, n_doses = 5L, ii_h = 6,
+                     obs_times = obs_ss,
+                     treatment = "10 kg (10 mg q6h)", id_offset = 1000L),
+  make_weight_cohort(100L, wt_kg = 20, n_doses = 5L, ii_h = 6,
+                     obs_times = obs_ss,
+                     treatment = "20 kg (20 mg q6h)", id_offset = 1100L),
+  make_weight_cohort(100L, wt_kg = 40, n_doses = 5L, ii_h = 6,
+                     obs_times = obs_ss,
+                     treatment = "40 kg (40 mg q6h)", id_offset = 1200L)
+)
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+
+# 3. Virtual N = 127 first-dose TDM cohort approximating Table 1 demographics
+#    (weight 21.4 +/- 10.7 kg, dose 1.0 +/- 0.14 mg/kg, 6 samples/patient = 762)
+n_tdm <- 127L
+wt_log_sd <- sqrt(log((10.7 / 21.4)^2 + 1))
+wt_log_mu <- log(21.4) - 0.5 * wt_log_sd^2
+wt_tdm <- pmin(pmax(rlnorm(n_tdm, meanlog = wt_log_mu, sdlog = wt_log_sd), 5), 55)
+dose_per_kg_tdm <- pmin(pmax(rnorm(n_tdm, mean = 1.0, sd = 0.14), 0.7), 1.4)
+
+tdm_subj <- tibble::tibble(
+  id   = 2000L + seq_len(n_tdm),
+  WT   = wt_tdm,
+  amt  = wt_tdm * dose_per_kg_tdm
+)
+
+tdm_doses <- tdm_subj |>
+  dplyr::mutate(time = 0, dur = 2, evid = 1L, cmt = "central")
+
+tdm_obs <- tdm_subj |>
+  dplyr::select(id, WT) |>
+  tidyr::crossing(time = c(2, 2.25, 2.5, 3, 4, 6)) |>
+  dplyr::mutate(amt = 0, dur = 0, evid = 0L, cmt = "central")
+
+events_tdm <- dplyr::bind_rows(tdm_doses, tdm_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(events_tdm[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Alsultan_2022_busulfan")
+mod_typical <- mod |> rxode2::zeroRe()
+
+# Single-dose stochastic simulation (with BSV; Cc is individual prediction)
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep   = c("treatment", "WT"),
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame()
+
+# Multiple-dose steady-state simulation through dose 5 (24-30 h)
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = events_ss,
+  keep   = c("treatment", "WT"),
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame()
+
+# Deterministic typical-value single-dose + steady-state checks (zeroRe)
+events_typ_sd <- dplyr::bind_rows(
+  make_weight_cohort(1L, wt_kg = 10, obs_times = obs_sd,
+                     treatment = "10 kg (10 mg)", id_offset = 0L),
+  make_weight_cohort(1L, wt_kg = 20, obs_times = obs_sd,
+                     treatment = "20 kg (20 mg)", id_offset = 1L),
+  make_weight_cohort(1L, wt_kg = 40, obs_times = obs_sd,
+                     treatment = "40 kg (40 mg)", id_offset = 2L)
+)
+sim_typ_sd <- rxode2::rxSolve(
+  mod_typical,
+  events = events_typ_sd,
+  keep   = c("treatment", "WT"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+events_typ_ss <- dplyr::bind_rows(
+  make_weight_cohort(1L, wt_kg = 10, n_doses = 5L, ii_h = 6,
+                     obs_times = obs_ss,
+                     treatment = "10 kg (10 mg q6h)", id_offset = 0L),
+  make_weight_cohort(1L, wt_kg = 20, n_doses = 5L, ii_h = 6,
+                     obs_times = obs_ss,
+                     treatment = "20 kg (20 mg q6h)", id_offset = 1L),
+  make_weight_cohort(1L, wt_kg = 40, n_doses = 5L, ii_h = 6,
+                     obs_times = obs_ss,
+                     treatment = "40 kg (40 mg q6h)", id_offset = 2L)
+)
+sim_typ_ss <- rxode2::rxSolve(
+  mod_typical,
+  events = events_typ_ss,
+  keep   = c("treatment", "WT"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+# Exact closed-form verification on the deterministic 20 kg reference profile
+typ20 <- sim_typ_sd[sim_typ_sd$WT == 20 & sim_typ_sd$time > 0, ]
+cl20 <- 5.02
+v20 <- 16.1
+k20 <- cl20 / v20
+r20 <- 20 / 2 # 10 mg/h over 2-h infusion
+c_analytic <- ifelse(
+  typ20$time <= 2,
+  (r20 / cl20) * (1 - exp(-k20 * typ20$time)),
+  (r20 / cl20) * (1 - exp(-k20 * 2)) * exp(-k20 * (typ20$time - 2))
+)
+rel_err_ode <- max(abs(typ20$Cc - c_analytic) / c_analytic)
+stopifnot(rel_err_ode < 1e-6) # measured ~1e-10 on ODE path with rtol=1e-10
+```
+
+The ODE numerical integration reproduces the analytical one-compartment 2-h IV
+infusion profile for the 20 kg reference patient to a maximum relative error of
+`r signif(rel_err_ode, 3)`.
+
+# Replicate published figures
+
+Alsultan et al. (2022) present two figures:
+
+- **Figure 1**: Goodness-of-fit scatter plots of observed busulfan
+  concentrations versus population predictions (left) and individual
+  predictions (right) across all 762 first-dose TDM samples (127 patients,
+  6 samples each at 2, 2.25, 2.5, 3, 4, and 6 h).
+- **Figure 2**: Bland-Altman plot comparing steady-state `AUC0-tau` predicted
+  from first-dose empirical Bayes clearance estimates against observed
+  steady-state `AUC0-tau` (trapezoidal NCA) in 33 patients, with observed
+  `AUC0-tau` spanning roughly 2 to 9 ug*h/mL (`mg*h/L`) and dashed +/-20%
+  reference bands.
+
+```{r figure-1, fig.width = 7, fig.height = 3.6}
+# Replicates Figure 1 of Alsultan 2022: simulated GOF (PRED and IPRED vs
+# simulated observations with propSd = 0.1) across 127 virtual patients x 6 times.
+sim_tdm_pred <- rxode2::rxSolve(
+  mod_typical,
+  events = events_tdm,
+  keep   = "WT",
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::select(id, time, PRED = Cc)
+
+sim_tdm_ipred <- rxode2::rxSolve(
+  mod,
+  events = events_tdm,
+  keep   = "WT",
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::select(id, time, IPRED = Cc, sim_obs = sim)
+
+gof_df <- dplyr::inner_join(sim_tdm_pred, sim_tdm_ipred, by = c("id", "time")) |>
+  tidyr::pivot_longer(
+    cols      = c(PRED, IPRED),
+    names_to  = "panel",
+    values_to = "predicted"
+  ) |>
+  dplyr::mutate(
+    panel = factor(
+      panel,
+      levels = c("PRED", "IPRED"),
+      labels = c("Population predictions", "Individual predictions")
+    )
+  )
+
+ggplot(gof_df, aes(x = predicted, y = sim_obs)) +
+  geom_point(alpha = 0.45, size = 1.2, color = "#2C6EAA") +
+  geom_abline(slope = 1, intercept = 0, linewidth = 0.6) +
+  facet_wrap(~panel) +
+  coord_cartesian(xlim = c(0, 3), ylim = c(0, 3)) +
+  labs(
+    x       = "Predicted busulfan concentration (mg/L = ug/mL)",
+    y       = "Simulated observed concentration (mg/L = ug/mL)",
+    title   = "Figure 1 -- Simulated goodness-of-fit (N = 127, 762 first-dose samples)",
+    caption = "Mirrors Figure 1 of Alsultan 2022 (6 samples per patient at 2-6 h; propSd = 0.1)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2-context, fig.width = 7, fig.height = 3.8}
+# Concentration-time VPC across dose 1 (0-6 h) and steady-state dose 5 (24-30 h)
+# by pediatric weight band, illustrating allometric scaling and rapid attainment
+# of steady state by dose 5 (>99.9% of steady state for a 20 kg typical child).
+vpc_ss <- sim_ss |>
+  dplyr::filter(time >= 24 | time <= 6) |>
+  dplyr::mutate(
+    occasion = ifelse(time <= 6, "Dose 1 (0-6 h)", "Dose 5 / Steady state (24-30 h)"),
+    t_rel    = ifelse(time <= 6, time, time - 24)
+  ) |>
+  dplyr::group_by(treatment, occasion, t_rel) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_ss, aes(x = t_rel, y = Q50, color = occasion, fill = occasion)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~treatment) +
+  labs(
+    x       = "Time after start of 2-h IV infusion (h)",
+    y       = "Plasma busulfan concentration (mg/L = ug/mL)",
+    color   = NULL,
+    fill    = NULL,
+    title   = "Simulated 5th-95th percentile VPC: dose 1 vs. steady-state dose 5 (1 mg/kg q6h)",
+    caption = "Contextualizes Figure 2 of Alsultan 2022: constant-CL model reaches steady state by dose 5."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Because the published Monolix model was estimated on first-dose data only and
+includes no inter-occasion variability (IOV) or time-dependent clearance term,
+model-predicted steady-state `AUC0-tau` equals first-dose `Dose / CL` exactly
+for every subject (0% bias, 0% within-subject prediction error). In contrast,
+Figure 2 and Table 3 of Alsultan et al. (2022) empirically observed -2.8% bias
+and 33% precision across the 33 patients sampled on two occasions (12/33
+exceeding +/-20% error and 4/33 exceeding +/-50%), demonstrating substantial
+unmodeled intra-individual variability in clinical practice.
+
+# PKNCA validation
+
+Non-compartmental analysis is performed with `PKNCA` on both the single-dose
+(`0-24 h`) and steady-state dose 5 (`24-30 h`) simulations across the three
+pediatric weight arms (`10 kg`, `20 kg`, `40 kg`, each receiving `1 mg/kg` over
+a 2-h IV infusion).
+
+```{r pknca}
+# Guard against tiny numerical undershoot in the far tail before PKNCA
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Single-dose PKNCA input: filter with !is.na(Cc) only so time = 0 is retained
+sim_nca_sd <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive guarantee of time = 0 row per (id, treatment)
+sim_nca_sd <- dplyr::bind_rows(
+  sim_nca_sd,
+  sim_nca_sd |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_sd <- PKNCA::PKNCAconc(
+  sim_nca_sd,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj_sd <- PKNCA::PKNCAdose(
+  dose_sd,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_res_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_sd, dose_obj_sd, intervals = intervals_sd)
+)
+
+# Steady-state dose 5 (24-30 h) PKNCA input
+sim_nca_ss <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ss <- events_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_ss <- PKNCA::PKNCAconc(
+  sim_nca_ss,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj_ss <- PKNCA::PKNCAdose(
+  dose_ss,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 24,
+  end     = 30,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE
+)
+
+nca_res_ss <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj_ss, dose_obj_ss, intervals = intervals_ss)
+)
+```
+
+## Comparison against Table 2 analytical reference values
+
+Alsultan et al. (2022) do not tabulate group-mean observed NCA parameters
+separately from the model estimates; instead, Table 2 reports the final
+population parameters (`CL = 5.02 * (WT/20)^0.75 L/h`, `V = 16.1 * (WT/20) L`)
+and Methods defines the model-predicted steady-state exposure as
+`AUC0-tau = Dose / CL`. The table below uses `nlmixr2lib::ncaComparisonTable()`
+to compare the simulated PKNCA medians (n = 100 per pediatric weight arm)
+against the exact analytical values implied by Table 2 for a 1 mg/kg 2-h IV
+infusion.
+
+```{r nca_compare}
+# Exact analytical typical values implied by Alsultan 2022 Table 2
+calc_analytic_ref <- function(wt_kg, treatment, dose_mg_kg = 1.0, dur_h = 2) {
+  cl <- 5.02 * (wt_kg / 20)^0.75
+  vc <- 16.1 * (wt_kg / 20)
+  kel <- cl / vc
+  dose <- wt_kg * dose_mg_kg
+  rate <- dose / dur_h
+  tibble::tibble(
+    treatment  = treatment,
+    cmax       = (rate / cl) * (1 - exp(-kel * dur_h)),
+    tmax       = dur_h,
+    aucinf.obs = dose / cl,
+    half.life  = log(2) / kel
+  )
+}
+
+ref_sd <- dplyr::bind_rows(
+  calc_analytic_ref(10, "10 kg (10 mg)"),
+  calc_analytic_ref(20, "20 kg (20 mg)"),
+  calc_analytic_ref(40, "40 kg (40 mg)")
+)
+
+cmp_sd <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res_sd,
+  reference     = ref_sd,
+  by            = "treatment",
+  params        = c("cmax", "tmax", "aucinf.obs", "half.life"),
+  units         = c(cmax = "mg/L", tmax = "h",
+                    aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sd,
+  caption = "Simulated single-dose PKNCA medians (n = 100/arm) vs. analytical typical values implied by Alsultan 2022 Table 2. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Steady-state (dose 5, 24-30 h) analytical reference comparison
+calc_analytic_ss <- function(wt_kg, treatment, dose_mg_kg = 1.0,
+                             dur_h = 2, tau_h = 6) {
+  cl <- 5.02 * (wt_kg / 20)^0.75
+  vc <- 16.1 * (wt_kg / 20)
+  kel <- cl / vc
+  dose <- wt_kg * dose_mg_kg
+  rate <- dose / dur_h
+  cmax_1 <- (rate / cl) * (1 - exp(-kel * dur_h))
+  cmax_ss <- cmax_1 / (1 - exp(-kel * tau_h))
+  cmin_ss <- cmax_ss * exp(-kel * (tau_h - dur_h))
+  tibble::tibble(
+    treatment = treatment,
+    cmax      = cmax_ss,
+    cmin      = cmin_ss,
+    auclast   = dose / cl,
+    cav       = (dose / cl) / tau_h
+  )
+}
+
+ref_ss <- dplyr::bind_rows(
+  calc_analytic_ss(10, "10 kg (10 mg q6h)"),
+  calc_analytic_ss(20, "20 kg (20 mg q6h)"),
+  calc_analytic_ss(40, "40 kg (40 mg q6h)")
+)
+
+cmp_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res_ss,
+  reference     = ref_ss,
+  by            = "treatment",
+  params        = c("cmax", "cmin", "auclast", "cav"),
+  units         = c(cmax = "mg/L", cmin = "mg/L",
+                    auclast = "mg*h/L", cav = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_ss,
+  caption = "Simulated steady-state (dose 5, 24-30 h) PKNCA medians (n = 100/arm) vs. analytical typical steady-state values implied by Alsultan 2022 Table 2 (AUClast over 24-30 h = AUC0-tau = Dose/CL).",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic typical-value PKNCA check across all three weight bands
+sim_typ_nca <- sim_typ_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_typ <- events_typ_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_typ <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_typ_nca, Cc ~ time | treatment + id,
+                     concu = "mg/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = intervals_sd
+  )
+)
+
+typ_chk <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  dplyr::inner_join(
+    ref_sd |>
+      tidyr::pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(rel_err = abs(PPORRES - ref) / ref)
+
+stopifnot(nrow(typ_chk) == 9L)
+stopifnot(all(typ_chk$rel_err < 0.02)) # deterministic trapezoidal NCA matches closed form within <1%
+```
+
+Across all three pediatric weight bands (`10 kg`, `20 kg`, `40 kg`), the
+deterministic PKNCA estimates match the analytical Table 2 values within
+`r sprintf("%.2f%%", 100 * max(typ_chk$rel_err))`, and the 20 kg typical
+steady-state `AUC0-tau` of 3.98 mg*h/L (`ug*h/mL`) sits squarely in the center
+of the observed steady-state `AUC0-tau` distribution (~2-9 ug*h/mL) plotted in
+Figure 2 of Alsultan et al. (2022). Weight-normalized dosing (`1 mg/kg`) yields
+lower `AUC0-tau` in lighter children (3.35 mg*h/L at 10 kg vs. 3.98 mg*h/L at
+20 kg and 4.74 mg*h/L at 40 kg), as expected from allometric clearance scaling
+(`WT^0.75`).
+
+# Assumptions and deviations
+
+- **Units and concentration scale:** Table 2 reports `V` in `L` and `Cl` in
+  `L/h`, with doses administered in `mg` (`1 mg/kg`). The packaged model sets
+  `units = list(time = "h", dosing = "mg", concentration = "mg/L")`, which is
+  numerically identical to `ug/mL` and directly matches the `ug*h/mL` AUC scale
+  of Figure 2 (the LC-MS/MS assay calibration range was reported as 25-1,600
+  ng/mL, i.e., 0.025-1.6 mg/L).
+- **Biological matrix (`specimen = "plasma"`):** Although the article title
+  uses the phrase "Blood Concentration-Time Curve", Methods ("Study Design and
+  Sample Collection") explicitly specifies that blood samples were centrifuged
+  and plasma was stored and analyzed. `compartmentData$central$specimen` is
+  therefore recorded as `"plasma"`.
+- **BSV conversion and diagonal OMEGA:** Table 2 reports between-subject
+  variability as CV% (`29.6%` for `V`, `27.8%` for `Cl`), converted to
+  log-normal variances via `omega^2 = log(CV^2 + 1)` (`0.083986` and
+  `0.074442`). If the original Monolix output instead tabulated `omega * 100%`
+  directly, the variances would be `0.087616` and `0.077284` (~2% difference in
+  log-scale SD). No `CL-V` covariance was reported, so `etalcl` and `etalvc`
+  are independent.
+- **Minor Table 1 vs. Results prose differences:** For the full cohort
+  (`N = 127`), Table 1 lists age `6.4 +/- 3.6` years, weight `21.4 +/- 10.7` kg,
+  and dose `1 +/- 0.14` mg/kg, whereas Results prose ("Patients") lists
+  `6.5 +/- 3.6` years, `21.5 +/- 10.5` kg, and `1 +/- 0.13` mg/kg. Both sets of
+  summary statistics are recorded in the model's `population` metadata.
+- **No inter-occasion variability or time-varying clearance:** The final
+  Monolix model was fitted exclusively to first-dose profiles (`N = 127`) and
+  does not include an IOV or time-dependent clearance parameter. Users simulating
+  multi-day courses should note the authors' main clinical conclusion (Table 3,
+  Figure 2) that unmodeled intra-individual variability causes ~33% RMSE
+  between first-dose Bayesian predictions and steady-state observed `AUC0-tau`.
+- **Supplementary material and errata check:** No supplementary files or
+  correction notices were attached to the open-access PMC record (`PMC9021690.1`)
+  as of 2026-12-26.

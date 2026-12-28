@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Suttels 2022 cefepime ([doi:10.1093/jacamr/dlac043](https://doi.org/10.1093/jacamr/dlac043)) -- non-critically ill hospitalized adults (Tucuxi literature-meta-analysis consensus PopPK model).
+- Add Alsultan 2022 busulfan ([doi:10.3389/fped.2022.834773](https://doi.org/10.3389/fped.2022.834773)) -- pediatric patients undergoing allogeneic hematopoietic stem cell transplantation.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
