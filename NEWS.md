@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Albrecht 2022 dabrafenib mechanistically coupled PK / QSP model with occupancy-dependent CYP3A4 auto-induction and ketoconazole DDI ([doi:10.3390/pharmaceutics14020310](https://doi.org/10.3390/pharmaceutics14020310)) -- adults with BRAF-mutated solid tumours and fasted adults (four published clinical studies).
+- Add Kovar 2022 caffeine and diclofenac 16HBE lung-barrier permeation, static and fluidic systems ([doi:10.3390/ph15020250](https://doi.org/10.3390/ph15020250)) -- in vitro (16HBE human bronchial epithelial cell line).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
