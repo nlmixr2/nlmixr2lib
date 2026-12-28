@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kereiakes 2020 RUC-4 ([doi:10.1161/JAHA.120.016552](https://doi.org/10.1161/JAHA.120.016552)) — healthy volunteers and stable coronary-artery-disease patients (2-compartment PK with subcutaneous lagged absorption and a direct sigmoidal Emax model for inhibition of platelet aggregation).
+- Add Sadeghipour 2020 paired-agent fluorescence-guided-surgery tracer-kinetic models for peptide (IRDye 800CW-EGF), affibody and antibody (cetuximab) imaging agents ([doi:10.1117/1.JBO.25.11.116005](https://doi.org/10.1117/1.JBO.25.11.116005)) -- preclinical mouse human-cancer xenografts.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

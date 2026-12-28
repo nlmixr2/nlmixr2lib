@@ -1,0 +1,302 @@
+---
+title: "Fluorescence-guided-surgery imaging-agent kinetics (Sadeghipour 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fluorescence-guided-surgery imaging-agent kinetics (Sadeghipour 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Sadeghipour et al. (2020) developed a paired-agent tracer-kinetic framework to
+predict the optimal time after imaging-agent injection to perform
+fluorescence-guided cancer surgery (FGS). A tumour-targeted fluorescent agent is
+co-injected with a chemically similar untargeted *control* agent; the difference
+between the two region-of-interest (ROI) signals isolates the specifically-bound
+targeted agent and so the tumour-to-normal contrast. The framework was validated
+in subcutaneous human-cancer xenograft mice for three agent classes -- a peptide
+(IRDye 800CW-EGF), an antibody-mimetic affibody (IRDye 800CW anti-EGFR
+affibody), and an antibody (IRDye 800CW cetuximab) -- each with its own
+co-injected control.
+
+The package ships one model per agent class, all sharing this vignette:
+
+```{r models}
+mods <- c(
+  peptide = "Sadeghipour_2020_EGF_mouse",
+  affibody = "Sadeghipour_2020_affibody_mouse",
+  antibody = "Sadeghipour_2020_cetuximab_mouse"
+)
+cat(rxode2::rxode2(readModelDb(mods[["peptide"]]))$reference, "\n")
+```
+
+* Article: [J Biomed Opt 25(11):116005](https://doi.org/10.1117/1.JBO.25.11.116005)
+* Supplement (derivations of the analytical time-to-maximum-contrast
+  expressions): <https://doi.org/10.1117/1.JBO.25.11.116005>
+
+```{r descriptions, results = "asis"}
+for (nm in names(mods)) {
+  cat("* **", nm, "** (`", mods[[nm]], "`): ",
+    rxode2::rxode2(readModelDb(mods[[nm]]))$description, "\n\n",
+    sep = ""
+  )
+}
+```
+
+# Structural model
+
+For a tissue region of interest the measured signal is the fractional-plasma-volume
+(`fvp`) weighted plasma signal plus the `(1 - fvp)`-weighted tissue signal
+(Eqs. 1-2 of the paper). The **targeted** agent distributes reversibly between a
+free interstitial space (`tracerFree`) and a specifically-bound space
+(`tracerBound`); the **control** agent occupies only a free space (`controlFree`)
+with the same extravasation/efflux constants (Eqs. 3-5):
+
+```
+Cp(t)            = A*exp(-alpha*t) + B*exp(-beta*t)       # biexponential plasma input
+k3               = kon * Bavail                           # association micro-constant
+d/dt(tracerFree) = kextrav*Cp - (kefflux + k3)*tracerFree + koff*tracerBound
+d/dt(tracerBound)= k3*tracerFree - koff*tracerBound
+d/dt(controlFree)= kextrav*Cp - kefflux*controlFree
+fluorTargeted    = scaleTarget*(fvp*Cp + (1-fvp)*(tracerFree + tracerBound))
+fluorControl     = scaleControl*(fvp*Cp + (1-fvp)*controlFree)
+```
+
+The in-vivo binding potential is `BP = k3/k4 = Bavail/KD`. Under the paper's
+pseudo-equilibrium conditions (Eq. 7) the normalized ROI difference
+`(fluorTargeted - fluorControl)/fluorControl` approaches `BP`. Setting
+`Bavail = 0` makes the targeted agent behave identically to its control (no
+available receptor) -- the model's representation of receptor-free *normal*
+tissue.
+
+The three agent classes differ only in their Table 1 parameter values:
+
+# Source trace
+
+All values are Table 1 of Sadeghipour 2020 (preclinical simulation parameters).
+Amplitudes `A`, `B` are unitless; all rate constants are in 1/min except `kon`
+(1/(nM*min)); `Bavail`, `KD` in nM. `fvp`, `scaleTarget`, `scaleControl` are not
+tabulated (see *Assumptions and deviations*).
+
+| Parameter | Peptide | Affibody | Antibody | Source |
+|-----------|---------|----------|----------|--------|
+| `A` | 0.02 | 0.6 | 0.4 | Table 1, "A" |
+| `alpha` | 0.3 | 0.2 | 0.03 | Table 1, "alpha" |
+| `B` | 2e-3 | 0.4 | 0.5 | Table 1, "B" |
+| `beta` | 6e-4 | 5e-3 | 3e-4 | Table 1, "beta" |
+| `kextrav` (tumour K1) | 0.4 | 0.01 | 2e-4 | Table 1, "Tumor K1" |
+| `kefflux` (tumour k2) | 0.2 | 0.3 | 8e-3 | Table 1, "Tumor k2" |
+| `kon` | 0.1 | 0.04 | 0.16 | Table 1, "kon" |
+| `koff` (= k4) | 0.1 | 0.1 | 0.07 | Table 1, "koff" |
+| `KD` | 1 | 3 | 0.4 | Table 1, "KD" |
+| normal K1 / k2 | 0.1 / 0.02 | 0.01 / 0.3 | 2e-4 / 8e-3 | Table 1, "Normal K1/k2" |
+
+`Bavail` defaults to `KD` in each model (so `BP = 1`), consistent with the
+roughly 2:1 targeted:control equilibrium plateau observed for the U251 peptide
+and affibody groups in Figure 2(a,c); it is the per-tumour quantity a user sets.
+
+# Population
+
+```{r population}
+readModelDb(mods[["peptide"]])()$population[c("species", "n_subjects", "disease_state", "dose_range")]
+```
+
+Twelve SCID mice (U251 and A431 xenografts) for the peptide group, six athymic
+nude mice (U251) for the affibody group, and three SCID mice (U251) for the
+antibody group. Targeted and control agents were co-injected intravenously and
+imaged simultaneously on an Odyssey scanner (peptide/affibody to ~40-60 min;
+antibody to 10 h). Peptide and affibody source data are from the cited prior
+publications; antibody K1/k2 were taken from the references.
+
+# Simulation
+
+A small deterministic solver that returns both ROI signals for a given agent
+class and tissue setting. The models carry only `fixed()` parameters (no random
+effects), so `rxode2::zeroRe()` is applied and every result below is exactly
+reproducible -- the assertions are closed-form structural identities, not
+cohort statistics.
+
+```{r solver}
+solve_roi <- function(model_name, times, params = NULL) {
+  ui <- rxode2::zeroRe(rxode2::rxode2(readModelDb(model_name)))
+  # Observation-only event table. Both ROI signals (fluorTargeted, fluorControl)
+  # are algebraic model outputs returned as columns at every time regardless of
+  # which endpoint the observation row carries, so a single dvid is enough.
+  ev <- as.data.frame(rxode2::et(times))
+  ev$evid <- 0
+  ev$amt <- 0
+  ev$dvid <- 1
+  s <- rxode2::rxSolve(ui, ev, params = params, returnType = "data.frame")
+  tibble::tibble(time = s$time, targeted = s$fluorTargeted, control = s$fluorControl)
+}
+
+# Normal-tissue K1/k2 (Table 1 "Normal" row) and Bavail = 0 (no receptor).
+normal_params <- list(
+  peptide = c(kextrav = 0.1, kefflux = 0.02, Bavail = 0),
+  affibody = c(kextrav = 0.01, kefflux = 0.3, Bavail = 0),
+  antibody = c(kextrav = 2e-4, kefflux = 8e-3, Bavail = 0)
+)
+# Imaging windows roughly matching the experiments (min).
+horizon <- c(peptide = 75, affibody = 40, antibody = 600)
+```
+
+# Replicate Figure 2 -- targeted vs. control dynamics
+
+Figure 2 of Sadeghipour 2020 shows the targeted and control fluorescence in
+tumour (panels a-d) and normal muscle (panels e-h). The packaged models
+reproduce the qualitative dynamics: in tumour the targeted agent sits above its
+control (specific binding), while in normal tissue the two curves coincide (no
+available receptor). Absolute scale is arbitrary (`scaleTarget = scaleControl =
+1`); the shape and the targeted-vs-control separation are what the model pins.
+
+```{r figure-2, fig.height = 6}
+fig2 <- bind_rows(lapply(names(mods), function(cls) {
+  tt <- seq(0, horizon[[cls]], length.out = 200)
+  bind_rows(
+    solve_roi(mods[[cls]], tt) |> mutate(tissue = "tumour"),
+    solve_roi(mods[[cls]], tt, params = normal_params[[cls]]) |> mutate(tissue = "normal")
+  ) |> mutate(agent = cls)
+}))
+
+fig2 |>
+  pivot_longer(c(targeted, control), names_to = "channel", values_to = "signal") |>
+  mutate(agent = factor(agent, levels = names(mods))) |>
+  ggplot(aes(time, signal, colour = channel, linetype = tissue)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~agent, scales = "free") +
+  labs(
+    x = "Time (min)", y = "ROI signal (a.u.)",
+    colour = "Channel", linetype = "Tissue",
+    title = "Figure 2 -- targeted vs. control ROI dynamics",
+    caption = "Reproduces the dynamics of Figure 2 of Sadeghipour 2020 (arbitrary signal scale)."
+  )
+```
+
+# Validation -- structural identities and time-to-maximum contrast
+
+```{r validate}
+# (1) Normal tissue (Bavail = 0): the targeted agent has no available receptor,
+#     so its ROI must equal the control ROI identically (Eqs. 3-5 collapse to the
+#     same equation). This is a closed-form identity -> machine-independent, tight.
+normal_identity <- vapply(names(mods), function(cls) {
+  tt <- seq(0, horizon[[cls]], length.out = 300)
+  s <- solve_roi(mods[[cls]], tt, params = normal_params[[cls]])
+  max(abs(s$targeted - s$control))
+}, numeric(1))
+
+# (2) Tumour: specific binding only ever ADDS signal, so targeted >= control at
+#     all times for every class.
+tumour_monotone <- vapply(names(mods), function(cls) {
+  tt <- seq(0, horizon[[cls]], length.out = 300)
+  s <- solve_roi(mods[[cls]], tt)
+  all(s$targeted >= s$control - 1e-9)
+}, logical(1))
+
+# (3) Time-to-maximum contrast (targeted - control = specifically-bound signal).
+#     The paper's central result: small fast agents peak early, antibodies late
+#     (abstract: peptide/affibody < 200 min, antibodies > 15 h; Table 3).
+tmax_contrast <- vapply(names(mods), function(cls) {
+  tt <- seq(0, 720, by = 0.5) # 12 h, common window
+  s <- solve_roi(mods[[cls]], tt)
+  tt[which.max(s$targeted - s$control)]
+}, numeric(1))
+
+knitr::kable(
+  tibble::tibble(
+    agent = names(mods),
+    `normal |targeted-control| max` = signif(normal_identity, 3),
+    `tumour targeted >= control` = tumour_monotone,
+    `time-to-max contrast (min)` = tmax_contrast
+  ),
+  caption = "Structural identities and time-to-maximum tumour contrast."
+)
+```
+
+```{r assertions}
+stopifnot(
+  # (1) Normal tissue carries no contrast (closed-form identity).
+  all(normal_identity < 1e-9),
+  # (2) Tumour contrast is non-negative everywhere.
+  all(tumour_monotone),
+  # (3) Peptide and affibody reach maximum contrast quickly (< 60 min);
+  #     the antibody is still rising at the 12 h horizon (slow, > 10 h).
+  tmax_contrast[["peptide"]] < 60,
+  tmax_contrast[["affibody"]] < 60,
+  tmax_contrast[["antibody"]] >= 600,
+  # (4) Ordering of the agent classes by speed (peptide fastest, antibody slowest).
+  tmax_contrast[["peptide"]] < tmax_contrast[["affibody"]],
+  tmax_contrast[["affibody"]] < tmax_contrast[["antibody"]]
+)
+```
+
+The peptide reaches maximum tumour contrast in tens of minutes and the antibody
+over many hours, reproducing the central qualitative result of the paper
+(Table 3: peptide `CVR Tmax,SA` ~ 1 min, antibodies ~ 17 h). The absolute
+time-to-maximum here is a single typical-value trajectory and is not expected to
+equal the cohort-mean `CVR Tmax` of Table 3, which is computed from the
+contrast-to-variability ratio across a simulated cohort with a different noise
+model; the robust, machine-independent statements are the structural identities
+and the ordering by agent size.
+
+# Pseudo-equilibrium binding potential (peptide)
+
+For the peptide, whose tissue kinetics are well separated from its slow plasma
+elimination, the normalized ROI difference reaches a plateau close to the
+binding potential `BP = Bavail/KD = 1` (Eq. 7), matching the ~2:1
+targeted:control plateau of Figure 2(a).
+
+```{r bp-peptide}
+tt <- seq(0, 75, by = 0.5)
+s <- solve_roi(mods[["peptide"]], tt)
+bp_plateau <- (s$targeted[tt == 60] - s$control[tt == 60]) / s$control[tt == 60]
+cat(sprintf("peptide plateau (targeted-control)/control at 60 min = %.3f (BP = 1)\n", bp_plateau))
+stopifnot(abs(bp_plateau - 1) < 0.2)
+```
+
+# Assumptions and deviations
+
+- **Arbitrary signal scale.** The signal-weighting constants `eta_T`, `eta_C`
+  (modelled as `scaleTarget`, `scaleControl`) are not identifiable from the
+  paper; the two fluorescence channels were normalized to a common
+  early-time-point scale (Sec 2.4), so the maintainers set both to 1. Only the
+  shape of the ROI curves and the targeted-vs-control separation are validated,
+  not absolute fluorescence magnitude.
+- **Fractional plasma volume `fvp`.** Not tabulated for the preclinical
+  simulation. The maintainers set it to a small nominal value (0.05). Under the
+  paper's long-time-imaging assumption (vp*Cp << free-tissue signal, Sec 2.1
+  assumption 3) this intravascular term is negligible at the imaging times of
+  interest.
+- **Available target concentration `Bavail`.** The experiments report only
+  graphical binding potentials, and the paper converts an experimental `BP` to
+  `Bavail` via `BP = Bavail/KD`. The maintainers default `Bavail = KD` in each
+  model (so `BP = 1`), consistent with the ~2:1 targeted:control equilibrium
+  plateau seen for the U251 peptide and affibody groups (Figure 2a,c).
+  `Bavail` is the quantity a user sets per tumour; `Bavail = 0` reproduces
+  receptor-free normal tissue, and the paper used `Bavail = 150 nM` for its
+  human high-overexpression predictions (Sec 3.2, not reproduced here).
+- **Internalization omitted.** The paper notes that cellular internalization,
+  under first-order kinetics, is mathematically equivalent to adding a constant
+  to `koff` (apparent `koff = koff + k_internalization`); since the literature
+  `koff` values already fold in internalization, no separate internalization
+  term is modelled, matching the paper's own simulations.
+- **Deterministic typical-value model.** No between-subject random effects or
+  residual-error model was reported for the compartmental simulation; the `+/-SD`
+  values in Table 1 are within-group biological variability of the K1/k2 maps,
+  not fitted random effects, and are not encoded as etas. A nominal fixed
+  proportional residual SD (0.1) is attached to each endpoint only so the models
+  carry a valid residual for simulation.
+- **No NCA.** This is a tissue tracer-kinetic / contrast model with no dosing
+  event and an arbitrary-unit signal, so PKNCA (Cmax/AUC/half-life) is not an
+  appropriate validation; the structural identities and the agent-class ordering
+  of time-to-maximum contrast are used instead.
+- No correction or erratum notice was found for this article as of 2026-12-26.

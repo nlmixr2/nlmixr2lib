@@ -362,6 +362,8 @@ navbar:
         href: articles/Bartelink_2022_egfrtki_pbpk.html
       - text: "Afatinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
+      - text: "Affibody mouse (Sadeghipour 2020)"
+        href: articles/Sadeghipour_2020_fluorescence_guided_surgery.html
       - text: "Aficamten (Xu 2025)"
         href: articles/Xu_2025_aficamten.html
       - text: "Aficamten lvef (Lutz 2026)"
@@ -3292,6 +3294,8 @@ navbar:
         href: articles/Grisic_2020_cetuximab.html
       - text: "Cetuximab mmcl lcl (Grisic 2020)"
         href: articles/Grisic_2020_cetuximab.html
+      - text: "Cetuximab mouse (Sadeghipour 2020)"
+        href: articles/Sadeghipour_2020_fluorescence_guided_surgery.html
       - text: "Cetuximab tvarcl (Grisic 2020)"
         href: articles/Grisic_2020_cetuximab.html
       - text: "Chemotherapy gcsf anc (Hughes 2023)"
@@ -5046,6 +5050,8 @@ navbar:
         href: articles/Keizer_2011_E7820.html
       - text: "EGF IFN chimera (DoldanMartelli 2013)"
         href: articles/DoldanMartelli_2013_EGF_IFN_chimera.html
+      - text: "EGF mouse (Sadeghipour 2020)"
+        href: articles/Sadeghipour_2020_fluorescence_guided_surgery.html
       - text: "Ec (Hodges 2023)"
         href: articles/Hodges_2023_green_tea_catechins.html
       - text: "Ec human pbpk (Law 2017)"
@@ -20997,6 +21003,7 @@ articles:
   - articles/Sabo_2021_sirolimus
   - articles/Sabo_2026_hydroxyurea
   - articles/Sadaf_2024_glutamine
+  - articles/Sadeghipour_2020_fluorescence_guided_surgery
   - articles/Sadiq_2017_ciprofloxacin
   - articles/Sadiq_2024_tozorakimab
   - articles/Sadouki_2025_meropenem_gentamicin_ciprofloxacin
