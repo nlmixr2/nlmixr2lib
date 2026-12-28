@@ -1,0 +1,18 @@
+names:
+- prob_siga01_2pt
+role: Probability (0..1) that a patient with psoriasis (including the skin component
+  of psoriatic arthritis) achieves a static Investigator Global Assessment of psoriasis
+  (sIGA) of 0 ('clear') or 1 ('almost clear') together with an improvement of at least
+  2 points from baseline, evaluated in patients whose baseline sIGA was >= 2.
+example_models:
+- Muensterman_2022_upadacitinib_siga01_wk16.R
+- Muensterman_2022_upadacitinib_siga01_wk24.R
+notes: A probability output in `[0, 1]`; regex-validated, so this entry is documentation.
+  The `01` suffix records the responder threshold and `_2pt` the additional 2-point-improvement
+  requirement, which `prob_spga01` and `prob_iga01` both reserve for a separately
+  named endpoint. Distinct from the static Physician Global Assessment (`prob_spga01`)
+  and from the atopic-dermatitis IGA (`prob_iga01`). The visit is encoded in the model
+  file name, not the output name.
+gloss: canonical psoriasis sIGA 0/1 with a 2-point improvement responder-probability
+  output
+section: Survival / dropout cumulative-hazard compartments

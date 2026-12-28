@@ -1,0 +1,11 @@
+names:
+- urine_output_nadir
+role: Lowest urine output rate (mL/kg/h) within a fixed window after a dose -- 12
+  h in the founding example -- predicted by a static per-dose exposure-toxicity regression.
+  A drug-induced oliguria endpoint; 1 and 0.5 mL/kg/h are the clinical concern thresholds
+  in neonates.
+example_models: Yeung_2025_indomethacin_uop.R
+notes: 'A RATE normalised by body weight, not a volume: distinct from `urine_vol`
+  (urine volume) and from the cumulative drug amount in `urine`.'
+gloss: canonical urine-output-rate nadir PD output
+section: PD output and regulatory states

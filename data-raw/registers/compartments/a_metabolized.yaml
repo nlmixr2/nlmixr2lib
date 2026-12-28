@@ -1,0 +1,18 @@
+names:
+- a_metabolized
+role: 'Cumulative amount of parent chemical metabolized, integrating the metabolic
+  rate (`d/dt(a_metabolized) <- r_metab`). Not an anatomical compartment: it is a
+  process accumulator carried so that the model''s mass balance closes and so that
+  cumulative metabolized amount -- the toxicologically relevant dose metric for reactive-metabolite
+  carcinogens -- is available as an output.'
+source_aliases:
+- alias: AM
+  note: '`AM` -- Boone 2025 (Berkeley Madonna listing, `AM'' = RAM;amount metabolized-
+    mg`).'
+  from: bullet
+example_models: Boone_2025_vinylchloride_pbpk.R
+notes: Sits on the same `a_<role>` amount namespace as `a_urine`, which is likewise
+  a sink accumulator rather than an organ. Use this rather than a bare `metabolized`
+  state.
+gloss: canonical PBPK cumulative-metabolism integrator
+section: PBPK organ-amount compartments (a_<organ> namespace)

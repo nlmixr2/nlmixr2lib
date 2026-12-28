@@ -1,0 +1,20 @@
+names:
+- hill_mep_deltoid
+- hill_mep_abductor_pollicis_brevis
+- hill_mep_tibialis_anterior
+- hill_mep_abductor_hallucis
+type: paper-named-param
+role: Bare Hill sigmoidicity exponent (unitless) of the inhibitory Emax curve relating
+  effect-site neuromuscular-blocker concentration to peak-to-peak MEP amplitude in
+  each of the four named muscles. Individual values carry log-normal IIV (`hill_mep_<muscle>_i
+  <- hill_mep_<muscle> * exp(etahill_mep_<muscle>)`).
+source_aliases:
+- alias: gamma_MEP
+  note: '`gamma_MEP`, `Hill Coefficient` (Del, APB, TA, AH) -- Chae 2024 Table 2 and
+    Supplement Eq. S5.'
+  from: bullet
+example_models: Chae_2024_rocuronium.R
+notes: Ratified by the maintainers 2026-12-19 with muscle names spelled out. Kept
+  bare per the 2026-12-01 Hill naming ruling.
+gloss: canonical Hill exponents for muscle MEP suppression
+section: Paper-named mechanistic parameters

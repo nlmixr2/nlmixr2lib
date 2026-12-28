@@ -1,0 +1,20 @@
+names:
+- T_PATCH_WEAR
+type: continuous
+scope: general
+units: h
+description: Time from application to removal of a transdermal patch, in hours, supplied
+  on the patch dose records. A design characteristic of the application, typically
+  16 or 24 h for daily nicotine patches.
+source_aliases:
+- alias: DUR
+  note: '`DUR` (the dataset column `DUR2` renamed `DUR` in `$INPUT`) -- Olsson Gisleskog
+    2021 ESM transdermal control stream (`D5 = DUR - ALAG5`).'
+  from: bullet
+example_models: OlssonGisleskog_2021_nicotine_transdermal.R
+notes: 'Reference: continuous; used structurally rather than as a centred covariate.
+  Auto-approved member of the `T_<event>` family; like `T_CPB` and `T_PEGIFN` the
+  column carries the duration of the event (the application) rather than a time since
+  it. It is not elapsed time on the integration axis.'
+gloss: canonical for transdermal patch application (wear) duration
+section: Disease / treatment history

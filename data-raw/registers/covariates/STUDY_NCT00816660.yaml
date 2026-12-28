@@ -1,0 +1,27 @@
+names:
+- STUDY_NCT00816660
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient from the phase 1 PK, safety and tolerability study of recombinant
+  von Willebrand factor (rVWF:rFVIII) and plasma-derived VWF/FVIII in severe von Willebrand
+  disease type 3 (ClinicalTrials.gov NCT00816660); 0 = patient from another study
+  of the pooled rVWF programme. Time-fixed per patient.
+reference_category: 0 (in `Leebeek_2024_vonicogAlfa.R` the reference study is the
+  phase 3 on-demand study NCT01410227).
+source_aliases:
+- alias: study
+  note: '`study` -- Leebeek 2024 Supplementary Table S5 note (''The CL and Vc of rVWF
+    in study NCT00816660 were 26 and 22% higher than those observed in the on-demand
+    study (NCT01410227)'') and Table S6 note.'
+  from: bullet
+example_models:
+- Leebeek_2024_vonicogAlfa.R
+- Leebeek_2024_vonicogAlfa_bleed.R
+notes: Member of the `STUDY_<id>` auto-approve family, named by the ClinicalTrials.gov
+  identifier because the paper refers to the studies only by NCT number. Every pdVWF/FVIII-treated
+  patient of the pooled analysis was in this study, so it is partly confounded with
+  `TRT_PDFVIII_VWF`; the patients here also received recombinant FVIII with rVWF.
+gloss: canonical for the phase 1 rVWF PK, safety and tolerability study NCT00816660
+  indicator
+section: Formulation / assay / study

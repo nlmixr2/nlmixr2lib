@@ -412,7 +412,7 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     # defined as the clearance 'for a fully matured child' (footnote f), the
     # factor is applied directly and is NOT renormalised to a reference age.
     # =====================================================================
-    pma50_cl <- 8.12
+    tmat50_cl <- 8.12
     label("Sulfadoxine postgestational age at 50% of mature clearance (month)") # Table 2 sulfadoxine: PGA50 = 8.12 mo after conception, RSE 56%
     hill_cl <- 3.20
     label("Sulfadoxine maturation Hill coefficient (unitless)") # Table 2 sulfadoxine: gamma = 3.20, RSE 21%
@@ -536,7 +536,7 @@ deKock_2018_sulfadoxinePyrimethamine <- function() {
     # Sigmoidal maturation of clearance on postgestational age
     # (Materials and Methods: MAT = PGA^gamma / (PGA^gamma + PGA50^gamma)).
     # ------------------------------------------------------------------
-    mat_cl <- PAGE^hill_cl / (PAGE^hill_cl + pma50_cl^hill_cl)
+    mat_cl <- PAGE^hill_cl / (PAGE^hill_cl + tmat50_cl^hill_cl)
     mat_cl_pyra <- PAGE^hill_cl_pyra / (PAGE^hill_cl_pyra + pma50_cl_pyra^hill_cl_pyra)
 
     # ------------------------------------------------------------------

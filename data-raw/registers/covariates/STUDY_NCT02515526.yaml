@@ -1,0 +1,17 @@
+names:
+- STUDY_NCT02515526
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject belongs to Trial I (NCT02515526; Gazzaz et al. 2018,
+  Clin Pharmacol Ther 104:1249-1259, n = 16 healthy Caucasian volunteers), in which
+  a single 0.5 mg oral dose of digoxin was co-administered with midazolam (2 mg PO
+  + 1 mg IV), tolbutamide 125 mg, caffeine 150 mg, omeprazole 20 mg, and dextromethorphan
+  30 mg with or without ethanol; 0 = Trial II (NCT02743260; Trueck et al. 2019, n
+  = 24 healthy Caucasian volunteers; reference). Subject-level (time-fixed).
+reference_category: 0 (Trial II, NCT02743260).
+example_models: Hsin_2020_digoxin.R
+notes: Auto-approved member of the `STUDY_<id>` family.
+gloss: canonical for the Gazzaz 2018 / Hsin 2020 Trial I digoxin cocktail study NCT02515526
+  indicator
+section: In-vitro signaling-network perturbation inputs

@@ -1,0 +1,16 @@
+names:
+- ENDO_ULCER
+type: binary
+scope: general
+units: (binary)
+description: 1 = mucosal ulcerations confirmed at baseline ileocolonoscopy / endoscopy
+  (endoscopically active luminal disease), 0 = no mucosal ulcerations at baseline.
+  Time-fixed (assessed at study entry).
+reference_category: 0 (no mucosal ulcerations at baseline).
+example_models: Aguiar_2021_ustekinumab.R
+notes: IBD-specific structural-disease-activity indicator, distinct from the symptom-driven
+  SCORE_CDAI / SCORE_PMAYO and the biomarker-driven SCORE_CALPRO / CRP. Useful as
+  a covariate on baseline biomarkers (FC, CRP) and as a stratifier for simulations
+  of biochemical remission.
+gloss: canonical for endoscopically active luminal disease at baseline
+section: Inflammatory-bowel-disease disease-activity covariates

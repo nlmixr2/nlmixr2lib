@@ -1,0 +1,19 @@
+names:
+- FORM_ENROFLOXACIN_WATER
+type: binary
+scope: specific
+units: (binary)
+description: 1 = enrofloxacin was given in the medicated drinking water, taken spontaneously
+  by the bird; 0 = a single dose by IV injection or oral gavage. Per-subject indicator
+  used in a veterinary drinking-behaviour PK model that pools individually dosed and
+  group-medicated birds.
+reference_category: 0 (single IV or oral-gavage dose; the gavage bioavailability F
+  applies unscaled).
+example_models: Temmerman_2021_enrofloxacin_chicken.R
+notes: Well-formed member of the auto-approved `FORM_<drug>_<formulation>` family,
+  by analogy with `FORM_DOX_FEED` (drug in the ration rather than in solution). The
+  drug token is spelled out because no shorter enrofloxacin token exists in the register.
+  Ignored for IV doses, which enter `central` directly.
+gloss: canonical for enrofloxacin-in-medicated-drinking-water vs single IV / oral-gavage
+  dose indicator
+section: Formulation / assay / study
