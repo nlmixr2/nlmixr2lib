@@ -1,0 +1,17 @@
+names:
+- absep
+- hep
+- sens
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  absep: hepatocyte BSEP transporter protein abundance.
+  hep: hepatocellularity, hepatocyte count per unit liver mass.
+  sens: empirical bile-acid-pool scaling factor in a bile-acid PBPK model.
+example_models:
+- Wang_2024_deoxynivalenol_gcdca_pbpk.R
+- deBruijn_2022_bileacid_bosentan_pbpk.R
+- deBruijn_2024_bileacid_cyclosporine_pbpk.R
+gloss: canonical parameters shared by the Wang 2024 and deBruijn 2022 and deBruijn
+  2024 models
+section: Parameters shared within one model lineage

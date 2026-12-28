@@ -1,0 +1,26 @@
+names:
+- AUC_IPILIMUMAB_PREOPERATIVE
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Per-subject, time-fixed model-predicted cumulative ipilimumab serum
+  AUC from the first pre-operative (neoadjuvant) dose until surgery, derived from
+  the individual empirical-Bayes parameters of a population PK model. Because the
+  window ends at surgery it depends on the number of cycles actually given and on
+  the interval from the last cycle to resection, not on the dose alone. Units: equivalently
+  ug*h/mL.'
+source_aliases:
+- alias: IPI_AUC
+  note: '`IPI_AUC` -- Zielhuis 2026 control-stream column ("total ipilimumab AUC"
+    in the text and Figure 3C).'
+  from: bullet
+example_models:
+- Zielhuis_2026_ipilimumab_nivolumab_response.R
+- Zielhuis_2026_ipilimumab_nivolumab.R
+notes: 'Reference: continuous exposure regressor. In Zielhuis 2026 it enters relative
+  to the NABUCCO population median (about 33500 mg*h/L, digitised from Figure 3C).
+  Member of the `AUC_<DRUG>` family with a window qualifier, as `AUC_DATODXD_TAU`.
+  Do not substitute a single-dose or dosing-interval AUC: the window is the whole
+  pre-operative period, three cycles 3 weeks apart plus 2-4 weeks to surgery in NABUCCO.'
+gloss: canonical for total ipilimumab serum AUC over the pre-operative treatment period
+section: Drug exposure metrics

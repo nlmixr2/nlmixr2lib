@@ -135,8 +135,8 @@ Jamois_2025_tocilizumab_crs <- function() {
     e_age_ka <- fixed(-0.354390651); label("Power exponent of AGE/50 on ka (unitless)") # Table S6 THETA(15) FIX; Table S1 'ka,AGE' = -0.354
     e_study_25220_28117_ka <- fixed(-0.214487419); label("Log factor on ka for studies 25220/28117 (unitless)") # Table S6 THETA(16) FIX; Table S1 'ka, NA25220' = exp(theta16) = 0.807
     e_sc_inj_group3_lfdepot <- fixed(0.691991210); label("Multiplicative factor on log SC bioavailability for SINJ = 3 (unitless)") # Table S6 THETA(17) FIX; Table S1 'F SC,SJIT3' = 0.692
-    sdL <- fixed(0.998582423); label("Log-scale residual SD at low tocilizumab concentrations SDL (unitless)") # Table S6 THETA(18) FIX; Table S1 'sigma SDL' = 0.999
-    sdH <- fixed(0.116924070); label("Log-scale residual SD at high tocilizumab concentrations SDH (unitless)") # Table S6 THETA(19) FIX; Table S1 'sigma SDH' = 0.117
+    sdl <- fixed(0.998582423); label("Log-scale residual SD at low tocilizumab concentrations SDL (unitless)") # Table S6 THETA(18) FIX; Table S1 'sigma SDL' = 0.999
+    sdh <- fixed(0.116924070); label("Log-scale residual SD at high tocilizumab concentrations SDH (unitless)") # Table S6 THETA(19) FIX; Table S1 'sigma SDH' = 0.117
     sd50 <- fixed(2.189973116); label("Tocilizumab concentration at which the residual SD is midway between SDL and SDH (ug/mL)") # Table S6 THETA(20) FIX; Table S1 'sigma SD50' = 2.19
     e_age_cl <- fixed(0.261574358); label("Maximum fractional reduction of CL at birth (unitless)") # Table S6 THETA(21) FIX; Table S1 'CL maturation' = 0.262
     thalf_age_cl <- fixed(2.440289736); label("Half-life of CL maturation with age (year)") # Table S6 THETA(22) FIX; Table S1 't1/2,matur' = 2.44 years
@@ -225,7 +225,7 @@ Jamois_2025_tocilizumab_crs <- function() {
 
     # ---- Residual error (Table S6 $ERROR) ---------------------------------
     # Tocilizumab: Y = log(C) + W * EPS(1), W = (SDL-(SDL-SDH)*C/(SD50+C))*exp(ETA(13)), SIGMA(1,1) = 1 FIX.
-    W <- (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * exp(etaruv)
+    W <- (sdl - (sdl - sdh) * Cc / (sd50 + Cc)) * exp(etaruv)
     Cc ~ lnorm(W)
     # sIL-6R: Y = log(RTOT) + exp(ETA(14)) * EPS(2).
     W_total_target <- expSd_total_target * exp(etaruv_total_target)

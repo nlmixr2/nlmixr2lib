@@ -1,0 +1,23 @@
+names:
+- CONMED_BENDAMUSTINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the regimen includes bendamustine (a bifunctional alkylating agent
+  with purine-analogue features, used in indolent NHL and CLL), 0 = otherwise.
+reference_category: 0 (no bendamustine).
+source_aliases:
+- alias: Bendamustine
+  note: '`Bendamustine` -- Li 2017 Table 1 `Type of treatment` block and Table S1
+    coefficient row.'
+  from: bullet
+example_models:
+- Jamois_2019_obinutuzumab.R
+- Li_2017_nhl_pfs_mbma.R
+- Gibiansky_2019_obinutuzumab.R
+notes: 'Standard `CONMED_<INN>` member. In the founding model this is the **smallest**
+  treatment stratum (11 of 155 cohorts, 7%), which is why its coefficient is also
+  the least stable: it moves from 1.39 in the final model to 0.526 (RSE 54%) in that
+  paper''s complete-covariate sensitivity analysis. Treat the point estimate accordingly.'
+gloss: canonical for concomitant bendamustine coadministration indicator
+section: Concomitant / prior medication

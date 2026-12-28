@@ -65,7 +65,7 @@ collects the values in one place for review.
 | `lfdepot`            | fixed(log(1)) | Gibbs 2011 Table III footnote a (F1 fixed to 1 at 30 / 100 mg) |
 | `e_dose_low_amg221_fdepot` | log(0.546) | Gibbs 2011 Table III (F1 for 3 mg dose) |
 | `lke0`               | log(0.220 1/h) | Gibbs 2011 Table IV (p. 206), keo |
-| `lkpp`               | log(1.36 mL/g) | Gibbs 2011 Table IV (p. 206), kpp |
+| `ldensity_correction_adipose`               | log(1.36 mL/g) | Gibbs 2011 Table IV (p. 206), kpp |
 | `lrbase`             | log(755 pmol/mg) | Gibbs 2011 Table IV (p. 206), E0 |
 | `limax`              | log(0.975)    | Gibbs 2011 Table IV (p. 206), Imax |
 | `lic50`              | log(1.19 ng/mL) | Gibbs 2011 Table IV (p. 206), IC50 |

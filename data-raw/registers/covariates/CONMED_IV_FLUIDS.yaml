@@ -1,0 +1,19 @@
+names:
+- CONMED_IV_FLUIDS
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received intravenous fluid hydration as co-medication in
+  the window the source paper defines, 0 = not. In the founding model the window is
+  CRS prophylaxis with the first four epcoritamab doses in Cycle 1; time-fixed per
+  subject.
+reference_category: 0 (no IV fluids in the defined window).
+example_models: Li_2026_epcoritamab.R
+notes: 'Class-level member of the `CONMED_` family (like `CONMED_STEROID`): the source
+  does not specify the fluid, volume or rate. A binary indicator, distinct from the
+  volume canonicals `FLUID_IN_24H`, `PFA` and `CUM_FLUID_BAL_PCT`; register a volume-
+  or rate-valued sibling if a paper models the amount of fluid given (`HYDRATION_RATE_BSA`
+  is the BSA-normalised delivered-rate sibling). IV fluids given to manage (rather
+  than prevent) an adverse event were not counted in Li 2026.'
+gloss: canonical for prophylactic intravenous fluid hydration indicator
+section: Concomitant / prior medication

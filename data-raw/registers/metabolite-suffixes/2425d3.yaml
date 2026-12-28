@@ -1,0 +1,18 @@
+names:
+- 2425d3
+role: 24,25-dihydroxyvitamin D3 (24,25(OH)2D3, secalcifediol), the principal catabolic
+  vitamin D metabolite, formed from 25D3 by CYP24A1. Its circulating level is a marker
+  of vitamin D catabolic capacity and is reduced in chronic kidney disease.
+source_aliases:
+- alias: 2425OH2D3
+  note: '`24,25D3`, `24,25(OH)2D3`, `2425OH2D3`, `secalcifediol`.'
+  from: header
+- alias: secalcifediol
+  note: '`24,25D3`, `24,25(OH)2D3`, `2425OH2D3`, `secalcifediol`.'
+  from: header
+example_models: Tuey_2024_cholecalciferol.R
+notes: The comma of the published `24,25` is dropped for the same reason as `125d3`;
+  read `2425d3` as "twenty-four-comma-twenty-five-D-three". Digit-leading, as for
+  `25d3`.
+gloss: canonical 24,25-dihydroxyvitamin D3 suffix
+section: Metabolite / sibling-drug / payload suffixes

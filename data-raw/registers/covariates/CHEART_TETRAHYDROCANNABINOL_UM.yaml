@@ -1,0 +1,34 @@
+names:
+- CHEART_TETRAHYDROCANNABINOL_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Instantaneous TOTAL delta-9-tetrahydrocannabinol (THC) concentration
+  in the heart tissue, supplied directly as a time-varying covariate column rather
+  than computed from a coupled PK model. It is the concentration of the compartment
+  that DRIVES an effect compartment inside the consuming model, not the effect-site
+  concentration itself. Founding use is a heart-rate Emax model whose source analysis
+  took the heart concentration from a whole-body PBPK model the PD publication does
+  not restate. Units: THC MW = 314.46 g/mol, so 1 umol/L = 314.46 ng/mL.'
+source_aliases:
+- alias: C_THC
+  note: '`C_THC` (Qian 2025 Equation 3); `Substrate heart concentration` (Qian 2025
+    supplementary Lua code).'
+  from: bullet
+example_models: Qian_2025_tetrahydrocannabinol.R
+notes: 'Reference: feeds `d/dt(effect) <- k1e * CHEART_TETRAHYDROCANNABINOL_UM - ke0
+  * effect`. Set to 0 for drug-free records. Reference values observed: Qian 2025
+  supplementary Figure S2 shows predicted heart peaks of about 85 ng/mL (0.27 umol/L)
+  after a 53.14 ug/kg intravenous infusion, about 1.2 ng/mL after 7.5 mg oral and
+  up to about 200 ng/mL after an 8 mg inhalation. Specific scope. A tissue-matrix
+  analogue of the `CP_<drug>_<units>` family: the `CHEART_` prefix names the matrix
+  so that a heart-tissue concentration is never fed a plasma profile or vice versa
+  (Qian 2025 tested plasma, brain and heart drivers and kept heart; its predicted
+  heart and plasma THC profiles are close after intravenous and oral dosing but differ
+  after inhalation). Distinct from `CEFFECT` (an effect-site concentration that drives
+  the PD function directly, with no effect compartment in the consuming model). Its
+  metabolite sibling is `CHEART_11OH_TETRAHYDROCANNABINOL_UM`; the two are separate
+  columns because each analyte has its own effect compartment.'
+gloss: canonical for instantaneous total delta-9-tetrahydrocannabinol heart-tissue
+  concentration as a time-varying PD driver
+section: Drug exposure metrics

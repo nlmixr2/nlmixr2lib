@@ -1,0 +1,23 @@
+names:
+- smokingurges
+role: Cigarette-craving output for tobacco-dependence PD models, defined as the mean
+  of the five Smoking Urges Scale items. Each item is an integer 0-100 where 0 is
+  "Not at all" and 100 is "The strongest feeling possible", so the mean is an ABSOLUTE
+  reading bounded on 0-100 and models of it are naturally written on a logit scale
+  bounded by those endpoints (`expit(..., 0, 100)` with a `logitNorm(addSd, 0, 100)`
+  residual). Because the endpoint is the absolute score there is no `cfb` suffix,
+  following `desiretousevas` rather than `druglikingvascfb`; a future model fitting
+  the change from baseline should register a sibling `smokingurgescfb`.
+example_models: Ravva_2015_varenicline.R
+notes: Ratified 2026-09-03 alongside the Ravva 2015 varenicline craving extraction,
+  as a family-conforming member of the clinical-score PD output family (`pasi`, `das28`,
+  `cows`, `desiretousevas`, `tmccfb`) under the maintainers' standing ruling that
+  family-conforming names need no separate ruling and only new-family mints are referred
+  to them. Lowercase run-together instrument name, per that family. Distinct from
+  `desiretousevas`, which is a single-item unipolar VAS for opioid craving; the Smoking
+  Urges Scale is a five-item questionnaire and its endpoint is the item mean. The
+  related Minnesota Nicotine Withdrawal Scale (MNWS) endpoints are NOT covered by
+  this name -- an MNWS model needs its own canonical (the MNWS Question-1 "urge to
+  smoke" item is an ordered category 0-4, not a 0-100 reading).
+gloss: canonical Smoking Urges Scale craving output compartment
+section: Tobacco craving and withdrawal clinical scores

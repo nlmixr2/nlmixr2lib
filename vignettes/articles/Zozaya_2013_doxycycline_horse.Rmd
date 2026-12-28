@@ -1,0 +1,361 @@
+---
+title: "Doxycycline long-acting oral formulations in horses (Zozaya 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Doxycycline long-acting oral formulations in horses (Zozaya 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zozaya_2013_doxycycline_horse_poloxamer"))$reference`
+* Article: <https://doi.org/10.1186/1751-0147-55-21> (open access, PMC3608154)
+* Models:
+  * `Zozaya_2013_doxycycline_horse_poloxamer` -- 20% doxycycline hyclate in a
+    poloxamer 407 paste (Dox-pol)
+  * `Zozaya_2013_doxycycline_horse_cyclodextrin` -- 20% doxycycline
+    hyclate-beta-cyclodextrin complex in a poloxamer 407 paste (Dox-beta)
+
+Zozaya 2013 compared two experimental long-acting oral pastes of
+doxycycline hyclate with a freshly made aqueous solution (Dox-a), each given
+once at 10 mg/kg to ten non-fasted horses in a crossover. Each horse and
+formulation was fitted separately with a curve-stripping program (PK
+Analyst, MicroMath) and Table 1 reports the mean and SD of the individual
+estimates. The two pastes were best described by a one-compartment model
+with first-order absorption and elimination, and each is packaged as its own
+model file because the authors fitted them independently. The aqueous
+solution was fitted with a two-compartment model whose printed parameters
+cannot be reconstructed (see "Assumptions and deviations"), so it is shown
+only as observed data.
+
+# Population
+
+Ten clinically healthy adult Quarter Horses (three mares and seven
+geldings, 450 +/- 22.4 kg) from the School of Veterinary Medicine of the
+National Autonomous University of Mexico were enrolled in a three-period
+crossover with 21-day washouts. Horses were not fasted (oat hay, feed
+concentrate, water ad libitum). Dox-a was given by nasogastric tube; the two
+pastes were placed in the interdental space with a long-tipped syringe.
+Serum was sampled at 0.25 to 48 h and doxycycline was measured by HPLC-UV
+(LOQ 0.1 ug/mL) and by an agar-diffusion bioassay.
+
+```{r population}
+str(readModelDb("Zozaya_2013_doxycycline_horse_poloxamer")()$population)
+```
+
+# Source trace
+
+Table 1 prints no volume, so V/F is derived from the printed AUC and
+elimination half-life. Rate constants are taken from the half-life rows
+(two significant figures); the Kel and Kab rows (one decimal place) agree
+with them within rounding.
+
+| Equation / parameter | Dox-pol | Dox-beta | Source location |
+|----------------------|---------|----------|-----------------|
+| Structure | 1-cmt, first-order in and out | same | Methods, PK analysis paragraph and its one-compartment equation |
+| `lka` | log(ln 2 / 3.5) = log(0.198 1/h) | log(ln 2 / 1.4) = log(0.495 1/h) | Table 1, row 'T1/2ab'; cross-check row 'Kab' (0.2, 0.5) |
+| `lcl` (CL/F) | log(10 / 17.0) = log(0.588 L/kg/h) | log(10 / 1.5) = log(6.67 L/kg/h) | Methods dose 10 mg/kg; Table 1, row 'AUC' |
+| `lvc` (V/F) | log(0.588 / (ln 2 / 4.9)) = log(4.16 L/kg) | log(6.67 / (ln 2 / 4.2)) = log(40.4 L/kg) | CL/F over kel; Table 1, row 'T1/2beta'; cross-check row 'Kel' (0.1, 0.2) |
+| `propSd` | fixed 0 | fixed 0 | not reported (individual least-squares fits) |
+| `Cc <- central / vc` | mg/kg over L/kg = ug/mL | same | Table 1 units |
+
+# Secondary parameters against Table 1
+
+A one-compartment oral model fixes Tmax, MRT and AUC from ka, kel and
+CL/F, so these Table 1 rows check the derivation independently of the rows
+it was built from.
+
+```{r secondary}
+pars <- function(name) {
+  th <- readModelDb(name)()$theta
+  ka <- exp(th[["lka"]])
+  cl <- exp(th[["lcl"]])
+  vc <- exp(th[["lvc"]])
+  kel <- cl / vc
+  data.frame(
+    model = name,
+    ka = ka, kel = kel, cl = cl, vc = vc,
+    auc = 10 / cl,
+    tmax = log(ka / kel) / (ka - kel),
+    mrt = 1 / ka + 1 / kel
+  )
+}
+pk <- dplyr::bind_rows(
+  pars("Zozaya_2013_doxycycline_horse_poloxamer"),
+  pars("Zozaya_2013_doxycycline_horse_cyclodextrin")
+)
+pk$formulation <- c("Dox-pol", "Dox-beta")
+
+table1 <- data.frame(
+  formulation = c("Dox-pol", "Dox-beta"),
+  auc_pub = c(17.0, 1.5),
+  tmax_pub = c(5.9, 3.4),
+  mrt_pub = c(12.2, 8.1),
+  kab_pub = c(0.2, 0.5),
+  kel_pub = c(0.1, 0.2)
+)
+sec <- dplyr::left_join(pk, table1, by = "formulation")
+
+sec |>
+  dplyr::transmute(
+    "Formulation" = formulation,
+    "ka (1/h)" = signif(ka, 3), "Kab, Table 1" = kab_pub,
+    "kel (1/h)" = signif(kel, 3), "Kel, Table 1" = kel_pub,
+    "Tmax (h)" = signif(tmax, 3), "Tmax, Table 1" = tmax_pub,
+    "MRT (h)" = signif(mrt, 3), "MRT, Table 1" = mrt_pub,
+    "V/F (L/kg)" = signif(vc, 3)
+  ) |>
+  knitr::kable(caption = "Closed-form secondary parameters of the packaged models vs. Table 1.")
+
+stopifnot(
+  # The printed one-decimal rate constants round from the derived values.
+  all(round(sec$ka, 1) == sec$kab_pub),
+  all(round(sec$kel, 1) == sec$kel_pub),
+  # Tmax and MRT are not used in the derivation and land within 3%.
+  all(abs(sec$tmax / sec$tmax_pub - 1) < 0.03),
+  all(abs(sec$mrt / sec$mrt_pub - 1) < 0.03)
+)
+```
+
+# Simulation
+
+There is no between-animal variability in a two-stage model, so every
+horse dosed per kg has the same profile and a single typical-value subject
+per formulation is the whole virtual cohort.
+
+```{r simulate}
+obs_times <- sort(unique(c(seq(0, 12, by = 0.1), seq(12.5, 96, by = 0.5))))
+ev <- rbind(
+  data.frame(id = 1L, time = 0, amt = 10, evid = 1L, cmt = "depot"),
+  data.frame(id = 1L, time = obs_times, amt = 0, evid = 0L, cmt = "central")
+)
+
+sim_one <- function(name, label) {
+  mod <- readModelDb(name)
+  s <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame")
+  s$formulation <- label
+  s$id <- 1L
+  s
+}
+sim <- dplyr::bind_rows(
+  sim_one("Zozaya_2013_doxycycline_horse_poloxamer", "Dox-pol"),
+  sim_one("Zozaya_2013_doxycycline_horse_cyclodextrin", "Dox-beta")
+)
+```
+
+# Replicate Figure 1
+
+Mean serum concentrations were digitised by the maintainers from Figure 1
+(mean +/- SD, n = 10). The aqueous solution (Dox-a) is shown as data only.
+
+```{r figure1, fig.width = 7, fig.height = 4.5}
+fig1 <- tibble::tribble(
+  ~formulation, ~time, ~conc,
+  "Dox-pol", 0.5, 0.225,
+  "Dox-pol", 1, 0.257,
+  "Dox-pol", 2, 0.806,
+  "Dox-pol", 4, 0.895,
+  "Dox-pol", 6, 1.069,
+  "Dox-pol", 12, 0.749,
+  "Dox-pol", 24, 0.209,
+  "Dox-pol", 36, 0.117,
+  "Dox-beta", 0.5, 0.0112,
+  "Dox-beta", 1, 0.0922,
+  "Dox-beta", 2, 0.153,
+  "Dox-beta", 4, 0.138,
+  "Dox-beta", 6, 0.112,
+  "Dox-beta", 12, 0.0548,
+  "Dox-beta", 24, 0.0109,
+  "Dox-a", 0.5, 0.122,
+  "Dox-a", 2, 0.356,
+  "Dox-a", 4, 0.232,
+  "Dox-a", 6, 0.154,
+  "Dox-a", 12, 0.106,
+  "Dox-a", 24, 0.0132
+)
+
+ggplot() +
+  geom_line(
+    # The log axis cannot show the pre-dose zero, so the curve starts at 0.1 h.
+    data = sim[sim$time >= 0.1 & sim$time <= 40, ],
+    aes(time, Cc, colour = formulation)
+  ) +
+  geom_point(data = fig1, aes(time, conc, colour = formulation, shape = formulation)) +
+  scale_y_log10(limits = c(0.008, 2)) +
+  labs(
+    x = "Time (h)", y = "Doxycycline (ug/mL)", colour = NULL, shape = NULL,
+    caption = "Replicates Figure 1 of Zozaya 2013. Lines: packaged typical-value models; points: digitised means."
+  ) +
+  theme_bw()
+```
+
+```{r figure1-check}
+pred <- function(form, t) {
+  s <- dplyr::filter(sim, formulation == form)
+  stats::approx(s$time, s$Cc, xout = t)$y
+}
+chk <- fig1 |>
+  dplyr::filter(formulation != "Dox-a") |>
+  dplyr::rowwise() |>
+  dplyr::mutate(model = pred(formulation, time)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(pct_diff = 100 * (model / conc - 1))
+
+chk |>
+  dplyr::mutate(model = signif(model, 3), pct_diff = round(pct_diff)) |>
+  dplyr::rename(
+    "Formulation" = formulation, "Time (h)" = time,
+    "Figure 1 mean (ug/mL)" = conc, "Model (ug/mL)" = model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical-value prediction vs. digitised Figure 1 means.")
+
+post_abs <- dplyr::filter(chk, time >= 4, time <= 24)
+stopifnot(
+  # Post-absorption phase (4-24 h): the model built from Table 1 tracks the
+  # mean profile, which it was not fitted to.
+  abs(median(post_abs$pct_diff)) < 10,
+  max(abs(post_abs$pct_diff)) < 40
+)
+```
+
+From 4 to 24 h the typical-value curves follow the digitised means. Two
+regions differ, and neither is a transcription problem:
+
+* **Absorption phase.** At 1-2 h the Dox-pol mean rises more steeply than a
+  single first-order input allows (the 1 h mean is below, the 2 h mean
+  above the curve), and the Dox-beta mean at 0.5 h is near the assay floor.
+  A mean of individual profiles with different absorption onsets is not
+  itself a one-compartment profile.
+* **Terminal points.** The Dox-pol 36 h point (0.117 ug/mL, no error bar,
+  and 36 h is not one of the scheduled sampling times) and the Dox-beta
+  24 h point (0.011 ug/mL) lie above the curves. Late means taken over the
+  horses that still had quantifiable drug are likely biased upward.
+
+The whole Dox-beta profile lies below the HPLC LOQ (0.1 ug/mL) but above
+the bioassay LOQ (0.01 ug/mL); the paper does not say which assay supplied
+the plotted values.
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::select(id, formulation, time, Cc)
+
+dose_df <- data.frame(
+  id = 1L, formulation = c("Dox-pol", "Dox-beta"), time = 0, amt = 10
+)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | formulation + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | formulation + id, route = "extravascular")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, mrt.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tibble(
+  formulation = c("Dox-pol", "Dox-beta"),
+  cmax = c(1.3, 0.2),
+  tmax = c(5.9, 3.4),
+  aucinf.obs = c(17.0, 1.5),
+  half.life = c(4.9, 4.2),
+  mrt.obs = c(12.2, 8.1)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "formulation",
+  units = c(
+    cmax = "ug/mL", tmax = "h", aucinf.obs = "h*ug/mL",
+    half.life = "h", mrt.obs = "h"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "NCA of the typical-value profiles vs. Table 1 (means of ten individual fits). * differs from reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(formulation, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(pk, by = "formulation")
+
+# Deterministic: NCA of each solved profile recovers the model's own
+# closed-form AUC (the Table 1 AUC it was built from) and terminal half-life.
+stopifnot(
+  all(abs(nca_wide$aucinf.obs / nca_wide$auc - 1) < 0.01),
+  all(abs(nca_wide$half.life / (log(2) / pmin(nca_wide$ka, nca_wide$kel)) - 1) < 0.02)
+)
+```
+
+AUC, Tmax, half-life and MRT agree with Table 1. Cmax is lower than the
+Table 1 mean for both pastes (starred if beyond 20%). Table 1 Cmax is the
+mean of the ten individual maxima, which exceeds the peak of the mean
+profile whenever horses peak at different times; Figure 1 shows the same
+gap, with mean concentrations peaking at about 1.07 (Dox-pol) and 0.15
+(Dox-beta) ug/mL, close to the typical-value peaks of the models. Table 1
+Cmax is also printed to one decimal place (0.2 for Dox-beta covers 0.15 to
+0.25 ug/mL).
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Table 1 reports the mean and
+  SD of ten individual curve-stripping fits per formulation. There are no
+  population typical values, between-animal variances or residual-error
+  magnitudes, so the models carry no etas and a proportional residual SD
+  fixed at 0. The Table 1 SDs describe the spread of individual estimates
+  and are not omegas.
+- **Apparent volume derived.** No volume is printed. V/F is
+  (Dose / AUC) / kel, using the Table 1 'AUC' row and the elimination
+  half-life. Table 1 also prints an 'AUC0-inf' row (16.1 for Dox-pol) that
+  is smaller than the 'AUC' row (17.0), which cannot hold for an AUC to
+  infinity; the Methods call that row "area under the curve to the last
+  time point". The 'AUC' row is used because it reproduces both the printed
+  relative bioavailability (17.0 / 3.1 = 548%, 1.5 / 3.1 = 48%) and, with
+  AUMC, the printed MRT (208.3 / 17.0 = 12.25 h = 1/ka + 1/kel).
+- **Rate constants from half-lives.** The Kel and Kab rows are printed to
+  one decimal place; the half-life rows carry two significant figures and
+  are used instead. Both readings round to the same printed values.
+- **Absorption vs elimination labelling.** The Discussion argues that Dox-pol
+  shows flip-flop kinetics, but Table 1 assigns the faster rate to
+  absorption (T1/2ab 3.5 h, T1/2beta 4.9 h) and the models follow Table 1.
+  For a one-compartment oral model the concentration profile is identical
+  if the two rate constants are swapped (with V/F rescaled to keep
+  CL/F), so this affects only the reported V/F (4.16 L/kg as labelled, 2.97
+  L/kg if swapped), not any predicted concentration.
+- **Bioavailability unknown.** No intravenous arm was run, so CL/F and V/F
+  are apparent values and absolute bioavailability cannot be separated.
+- **Aqueous solution (Dox-a) not packaged.** The authors fitted Dox-a with a
+  two-compartment model with first-order input, but Table 1 does not print
+  the intercepts or volumes, and the printed rates are internally
+  inconsistent: alpha 1.2 1/h is smaller than beta 9.2 1/h (beta must be the
+  slower hybrid constant, and 9.2 1/h would mean a 0.08 h half-life, not the
+  printed 2.8 h); Kab 1.6 1/h disagrees with T1/2ab 1.2 h (ln 2 / 1.6 =
+  0.43 h); and MRT 11.3 h cannot coexist with a terminal half-life of 2.8 h
+  and absorption half-life of about 1 h (for a two-compartment model the
+  MRT cannot exceed 1/ka + 1/beta, about 5.7 h with these values). No
+  two-compartment model is consistent with these rows, so Dox-a appears
+  only as digitised data in the Figure 1 replicate.
+- **Figure 1 digitisation.** Mean concentrations were read by the
+  maintainers from the published raster figure (log axis); expect a few
+  percent of reading error.
+- **Protein binding.** In-vitro plasma protein binding was 80.3 +/- 1.5%
+  (Results). It is recorded in the population notes but not encoded,
+  because the authors modelled and reported total serum concentrations
+  only.
