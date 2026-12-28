@@ -1,0 +1,27 @@
+names:
+- PAIN
+type: continuous
+scope: general
+units: mm
+description: 'Patient-reported global pain on a 100-mm visual analogue scale (PAIN;
+  0 = no pain, 100 = worst imaginable pain). Distinct from `BLPHYVAS` (the *physician*''s
+  global assessment of disease activity). Both baseline and time-varying usages are
+  covered; document per-model in `covariateData[[PAIN]]$notes` whether the column
+  is baseline-only. Units: 0-100 VAS.'
+example_models:
+- Frey_2013_tocilizumab.R
+- Mercier_2014_tramadol_tapentadol_mbma.R
+notes: 'Reference: used with power scaling `(PAIN / ref)^exponent`. Reference value
+  observed: 60 in Frey 2013 (approximate dataset median across OPTION/TOWARD). PAIN
+  can take the value 0 in real cohorts (a patient who reports no pain at the assessment),
+  which makes the bare power form `(PAIN/60)^exp` return 0. Frey 2013 documents an
+  explicit 0.010 floor on PAIN in its Table 2 covariate range; the model file applies
+  the same floor inside `model` so simulation under PAIN = 0 returns a finite BASE
+  rather than collapsing to zero. Canonical name follows the `EOS` / `SCORE_EASI`
+  convention (no `BL` prefix); baseline-vs-time-varying status is per-model. The canonical
+  scale is 0-100 mm VAS; MBMA extractions that pool multiple heterogeneous pain scales
+  (e.g., Mercier 2014) may carry PAIN on a 0-10 normalized scale -- document the scale
+  per-model in `covariateData[[PAIN]]$notes` so downstream users know to rescale before
+  merging with a 0-100 mm cohort.'
+gloss: canonical for patient-reported global pain visual analogue score
+section: Concomitant / prior medication

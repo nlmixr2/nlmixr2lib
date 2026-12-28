@@ -1,0 +1,27 @@
+names:
+- NEUTROPHIL_CD64_RATIO
+type: continuous
+scope: general
+units: (ratio)
+description: Neutrophil surface expression of the Fc-gamma receptor I (CD64), measured
+  by quantitative flow cytometry and reported as the ratio of granulocyte CD64 mean
+  fluorescence intensity to lymphocyte CD64 mean fluorescence intensity. A marker
+  of neutrophil activation in systemic inflammation and infection.
+source_aliases:
+- alias: nCD64
+  note: '`nCD64` -- printed name in Xiong 2021 and Samuels 2025.'
+  from: bullet
+- alias: NCAR_n
+  note: '`NCAR_n` -- NONMEM data column in the Samuels 2025 Data S1 code. Used in
+    `Samuels_2025_infliximab.R`.'
+  from: bullet
+example_models:
+- Samuels_2025_infliximab.R
+- Xiong_2021_infliximab.R
+notes: 'Reference: used with power scaling `(NEUTROPHIL_CD64_RATIO / ref)^exponent`.
+  Reference values observed: 4.6 (Xiong 2021 paediatric Crohn''s disease infliximab
+  model, as carried by Samuels 2025). The older Trillium "CD64 index" (bead-calibrated)
+  is a different scale; Xiong 2021 Figure S1 converts it as nCD64 = 5.37 * index +
+  0.9147. Convert before use rather than entering the index in this column.'
+gloss: canonical for neutrophil CD64 activity ratio (nCD64)
+section: Inflammation markers

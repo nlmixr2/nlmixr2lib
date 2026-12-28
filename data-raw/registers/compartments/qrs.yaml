@@ -1,0 +1,22 @@
+names:
+- qrs
+role: Electrocardiographic QRS interval -- the duration of ventricular depolarisation
+  from the onset of the Q wave to the end of the S wave -- in milliseconds, as a model
+  PD output. Used as the observation variable in concentration-effect models of drug-induced
+  conduction slowing (QRS widening is the sodium-channel-block signature, e.g. after
+  chloroquine or class I antiarrhythmics).
+source_aliases:
+- alias: QRS
+  note: '`QRS`, `QRS interval` -- translate to `qrs`.'
+  from: header
+- alias: qrs
+  note: '`QRS`, `QRS interval` -- translate to `qrs`.'
+  from: header
+example_models: Chan_2023_amodiaquine_QRS.R
+notes: Lowercase bare name, following the absolute ECG-interval PD-output sibling
+  `rr` and the vital-sign family `hr` / `sbp` / `dbp`, not the mixed-case `QTc` family.
+  An absolute interval, on the order of 80-110 ms; a change-from-baseline QRS output
+  would take `qrscfb` by the `<state>cfb` rule. Residual error follows the standard
+  per-output rule (`addSd` single-output, `addSd_qrs` multi-output).
+gloss: canonical absolute QRS interval PD output
+section: Paper-specific PD-endpoint output states

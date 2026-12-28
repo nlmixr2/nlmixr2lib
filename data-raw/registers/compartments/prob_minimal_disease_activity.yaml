@@ -1,0 +1,17 @@
+names:
+- prob_minimal_disease_activity
+role: 'Probability (0..1) that a patient with psoriatic arthritis meets the minimal
+  disease activity (MDA) criteria: at least 5 of 7 domain thresholds met (tender joints,
+  swollen joints, PASI or body surface area, tender entheseal points, HAQ-DI, patient
+  pain VAS, patient global VAS).'
+example_models:
+- Dumortier_2025_secukinumab_psa_w16_mda.R
+- Dumortier_2025_secukinumab_psa_w52_mda.R
+notes: A per-subject landmark probability in `[0, 1]`, evaluated once at a single
+  protocol visit from a scalar exposure metric; not a measured score. Follows the
+  `prob_<endpoint>` output shape. The founding models expose it with a small placeholder
+  additive residual so the nlmixr2 observation machinery accepts the model; the source
+  analysis maximises a Bernoulli likelihood. Spelled out because the bare abbreviation
+  `mda` is already the canonical malondialdehyde PD output.
+gloss: canonical psoriatic-arthritis minimal disease activity probability output
+section: Paper-specific PD-endpoint output states

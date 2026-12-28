@@ -1,0 +1,10 @@
+names:
+- molar_vol
+type: paper-named-param
+role: Ideal-gas molar volume for air-concentration unit conversion.
+example_models:
+- Boone_2025_vinylchloride_pbpk.R
+- Campbell_2023_chloroprene_mouse_pbpk.R
+- Dobrev_2002_tce_perc_mc_pbpk.R
+gloss: canonical ideal-gas molar volume for air-concentration unit conversion
+section: Paper-named mechanistic parameters

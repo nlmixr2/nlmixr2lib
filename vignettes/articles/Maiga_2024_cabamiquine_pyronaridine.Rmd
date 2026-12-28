@@ -1,0 +1,366 @@
+---
+title: "Cabamiquine + pyronaridine antimalarial combination (Maiga 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cabamiquine + pyronaridine antimalarial combination (Maiga 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Maiga_2024_cabamiquine_pyronaridine")()$reference`
+* Description: `r readModelDb("Maiga_2024_cabamiquine_pyronaridine")()$description`
+* Article: [Nat Commun 2024;15:7659](https://doi.org/10.1038/s41467-024-51994-3)
+
+This is the in vitro pharmacodynamic (time-kill) model that Maiga and colleagues
+built from immediate ex vivo *Plasmodium falciparum* field isolates collected
+from Malian patients. The model describes parasite growth and drug-induced
+killing by the eukaryotic elongation factor 2 inhibitor cabamiquine (formerly
+DDD107498 / M5717) and by pyronaridine, both alone and in combination. The
+model is fit assuming each drug is held at a constant concentration in the assay
+well, so the drug exposures are static inputs (carried here as the `cab` and
+`pyr` compartment states in nM, held constant by `d/dt = 0` after a dosing event
+at time 0). It is the model behind Table 1, Figures 2--5 and Equations 1--8 of
+the paper.
+
+The clinical dose-ratio simulations in the paper couple this PD model to
+published population PK models of cabamiquine (Courlet 2023,
+`modellib("Courlet_2023_cabamiquine")`) and pyronaridine (Ayyoub 2016,
+`modellib("Ayyoub_2016_pyronaridine")`), both already in nlmixr2lib. That
+coupling is an application of the model and is not reproduced here; this vignette
+validates the in vitro PD layer against the static-concentration behaviour the
+paper reports.
+
+# Population
+
+The model was fit simultaneously to seven cabamiquine-susceptible wild-type
+*P. falciparum* field isolates (strain IDs EEF210, EFF211, EFF223, EEF209,
+EEF192, EFF204, EFF269) processed immediately ex vivo from Malian patients, in a
+96-well static time-kill (dynamic checkerboard) assay. Parasite viability was
+read by flow cytometry (SYBR Green + MitoTracker Deep Red) at 0, 12, 24, 48 and
+72 h over a concentration grid spanning the EC50, the concentration needed to
+reach Emax, and the clinically relevant range (referenced to the laboratory 3D7
+strain). "Interparasite variability" plays the role of inter-individual
+variability. See Maiga 2024, Results and Methods, and Table 1.
+
+The same information is available programmatically:
+
+```{r population}
+readModelDb("Maiga_2024_cabamiquine_pyronaridine")()$population
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing at its source; they are
+collected here (all from Maiga 2024 Table 1 unless noted).
+
+| Equation / parameter | Value | Source |
+|---|---|---|
+| `N0` (initial assay signal) | 909 (fixed, experimental) | Table 1, footnote a |
+| `kgrowth` | 0.015 /h (CI 0.0082--0.0237) | Table 1 |
+| `Emax` (cabamiquine) | 0.629 /h (fixed from monotherapy) | Table 1, footnote b |
+| `EC50,cabamiquine,t=0` | 0.799 nM (CI 0.33--1.03) | Table 1 |
+| `h` (cabamiquine) | 20 (fixed, on-off) | Table 1, footnote c |
+| `kadapt` | 0.0316 /(nM*h) (CI 0.027--0.035) | Table 1 |
+| `MAXadapt` | 6.38 (CI 2.46--7.74) | Table 1 |
+| `Emax` (pyronaridine) | 0.629 /h (fixed from monotherapy) | Table 1, footnote b |
+| `EC50,Pyr` | 28.3 nM (CI 20.9--42.8) | Table 1 |
+| `h` (pyronaridine) | 2.42 (CI 1.44--2.59) | Table 1 |
+| `Baseline` | 115 (CI 86--214) | Table 1 |
+| omega N0 | 53.1% CV (fixed) | Table 1, footnote a |
+| omega kgrowth | 73.8% CV | Table 1 |
+| omega EC50,cabamiquine,t=0 | 40.6% CV | Table 1 |
+| omega MAXadapt | 88.4% CV | Table 1 |
+| omega EC50,Pyr | 51.4% CV | Table 1 |
+| omega Baseline | 64.8% CV | Table 1 |
+| Proportional residual error | 25.0% | Table 1 |
+| Growth ODE `d/dt(parasite) = (kgrowth - Ecomb)*parasite` | n/a | Eqs. 1, 3, 7 |
+| Adaptive resistance `d/dt(ar_off) = -kadapt*ar_off*C_cab`; `d/dt(ar_on) = +kadapt*ar_off*C_cab` | n/a | Eqs. 4--5 |
+| Time-/conc-dependent EC50 `EC50,cab(t) = EC50,cab,t=0*(1 + ar_on)` | n/a | Eq. 6 |
+| Sigmoidal effects `E = Emax*C^h / (EC50^h + C^h)` | n/a | Eqs. 3, 8 |
+| Bliss Independence `Ecomb = E_cab + E_pyr - E_cab*E_pyr / max(Emax_cab, Emax_pyr)` | n/a | Eq. 8 |
+| Observation `Y = N*(1+eps) + Baseline` | n/a | Eq. 2 |
+
+## Units / dimensional check
+
+| ODE term | Units multiply to |
+|---|---|
+| `(kgrowth - Ecomb)*parasite` | (1/h)*count = count/h |
+| `kadapt*ar_off*cab` | (1/(nM*h))*(unitless)*nM = 1/h |
+| `cab^h / (EC50^h + cab^h)` | (nM^h)/(nM^h) = unitless |
+| `Emax*(unitless)` | (1/h) |
+
+`ar_off` and `ar_on` are dimensionless EC50 shifters; `ar_off + ar_on` is
+conserved at `MAXadapt`, so the cabamiquine EC50 rises from `EC50,cab,t=0`
+(ar_on = 0) to `EC50,cab,t=0*(1 + MAXadapt)` (ar_on = MAXadapt).
+
+# Typical-value model
+
+Most checks below use the typical-value model (random effects zeroed); the
+inter-parasite variability section at the end samples the full model.
+
+```{r model}
+mod  <- readModelDb("Maiga_2024_cabamiquine_pyronaridine")
+modT <- rxode2::zeroRe(mod)
+
+# One static-concentration scenario: dose cab and pyr at t = 0 (amt = nM),
+# then observe over 0-72 h. The compartment state IS the constant well
+# concentration (d/dt = 0).
+obs_times <- seq(0, 72, by = 0.5)
+sim_scn <- function(ccab, cpyr, m = modT) {
+  ev <- rxode2::et(amt = ccab, cmt = "cab", time = 0) |>
+    rxode2::et(amt = cpyr, cmt = "pyr", time = 0) |>
+    rxode2::et(obs_times)
+  as.data.frame(rxode2::rxSolve(m, ev))
+}
+```
+
+# Growth control (no drug)
+
+With no drug the parasite grows exponentially at `kgrowth`, so at 72 h the count
+is `N0 * exp(kgrowth * 72)`. The assay readout adds the baseline offset.
+
+```{r growth}
+g <- sim_scn(0, 0)
+n0 <- 909
+kg <- 0.015
+cat(sprintf("parasite(72) = %.1f   closed form N0*exp(kgrowth*72) = %.1f\n",
+            tail(g$parasite, 1), n0 * exp(kg * 72)))
+cat(sprintf("readout parasites(0) = %.1f   (N0 + Baseline = %.0f)\n",
+            g$parasites[1], 909 + 115))
+
+# Deterministic solve vs its own closed form: tight bound is appropriate.
+stopifnot(
+  abs(tail(g$parasite, 1) - n0 * exp(kg * 72)) < 1e-3,
+  abs(g$parasites[1] - (909 + 115)) < 1e-6
+)
+```
+
+# Figure 2 --- concentration-/time-dependent cabamiquine EC50
+
+Cabamiquine exhibits adaptive resistance: the effective EC50 climbs over time as
+the parasite adapts. The paper reports a typical rise from 0.799 nM to 5.90 nM
+(a 7.38-fold increase) at full adaptation (Maiga 2024 Fig. 2 and text). Here the
+effective `ec50_cab` is simulated at several constant cabamiquine concentrations.
+
+```{r figure-2}
+cab_grid <- c(1, 2, 5, 10, 50)
+ec50_df <- bind_rows(lapply(cab_grid, function(cc) {
+  d <- sim_scn(cc, 0)
+  tibble(time = d$time, ec50_cab = d$ec50_cab, cab_nM = factor(cc))
+}))
+
+ggplot(ec50_df, aes(time, ec50_cab, colour = cab_nM)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 5.90, linetype = "dashed") +
+  labs(x = "Time (h)", y = "Cabamiquine EC50 (nM)",
+       colour = "Cabamiquine (nM)",
+       title = "Figure 2 - adaptive rise of the cabamiquine EC50",
+       caption = "Replicates Figure 2 of Maiga 2024; dashed = fully-adapted 5.90 nM.") +
+  theme_bw()
+
+# At a cabamiquine concentration around the adapted EC50, adaptation completes
+# and the effective EC50 reaches EC50,t=0 * (1 + MAXadapt) = 0.799 * 7.38 = 5.90.
+ec50_full <- tail(sim_scn(50, 0)$ec50_cab, 1)
+cat(sprintf("fully-adapted EC50 = %.3f nM  (paper: 5.90 nM)\n", ec50_full))
+stopifnot(abs(ec50_full - 0.799 * (1 + 6.38)) < 1e-3,
+          abs(ec50_full - 5.90) < 0.05)
+```
+
+# Monotherapy killing
+
+Pyronaridine kills mono-phasically down to the baseline signal (Maiga 2024 Supp.
+Fig. 2). Cabamiquine near its EC50 shows the characteristic biphasic pattern ---
+initial killing followed by regrowth as adaptive resistance develops.
+
+```{r monotherapy}
+mono <- bind_rows(
+  sim_scn(0, 0)   |> transform(scn = "control (no drug)"),
+  sim_scn(2, 0)   |> transform(scn = "cabamiquine 2 nM"),
+  sim_scn(0, 100) |> transform(scn = "pyronaridine 100 nM")
+)
+
+ggplot(mono, aes(time, parasites, colour = scn)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Assay signal (parasites + baseline)",
+       colour = NULL,
+       title = "Monotherapy time-kill",
+       caption = "Cabamiquine (biphasic kill then regrowth) vs pyronaridine (mono-phasic kill).") +
+  theme_bw()
+
+cab2 <- sim_scn(2, 0)
+dip  <- min(cab2$parasite)
+cat(sprintf("cabamiquine 2 nM: N0=%.0f, nadir=%.1f, N(72)=%.1f (regrowth after nadir)\n",
+            cab2$parasite[1], dip, tail(cab2$parasite, 1)))
+# Biphasic: a true interior nadir below both the start and the end value.
+stopifnot(dip < cab2$parasite[1], tail(cab2$parasite, 1) > dip * 1.1)
+
+# Pyronaridine 100 nM (>> EC50 28.3 nM): strong sustained kill toward baseline.
+pyr <- sim_scn(0, 100)
+stopifnot(tail(pyr$parasite, 1) < 0.01 * pyr$parasite[1])
+```
+
+# Combination suppresses adaptive resistance
+
+The paper's central in vitro finding: adding pyronaridine above its EC50
+(28.3 nM) suppresses the cabamiquine regrowth, giving sustained killing where
+cabamiquine alone would rebound (Maiga 2024 Results, Fig. 3).
+
+```{r combination}
+combo <- bind_rows(
+  sim_scn(2, 0)  |> transform(scn = "cabamiquine 2 nM alone"),
+  sim_scn(0, 40) |> transform(scn = "pyronaridine 40 nM alone"),
+  sim_scn(2, 40) |> transform(scn = "cabamiquine 2 + pyronaridine 40 nM")
+)
+
+ggplot(combo, aes(time, parasites, colour = scn)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Assay signal (parasites + baseline)", colour = NULL,
+       title = "Combination suppresses cabamiquine regrowth",
+       caption = "Replicates the Bliss-Independence combination behaviour of Maiga 2024 Fig. 3.") +
+  theme_bw()
+
+cab_alone <- tail(sim_scn(2, 0)$parasite, 1)
+cab_combo <- tail(sim_scn(2, 40)$parasite, 1)
+cat(sprintf("cabamiquine 2 nM alone N(72)=%.1f vs with pyronaridine 40 nM N(72)=%.3f\n",
+            cab_alone, cab_combo))
+# The combination holds the parasite far below the cabamiquine-alone regrowth.
+stopifnot(cab_combo < 0.1 * cab_alone)
+```
+
+# Figure 4 --- apparent killing-rate surface
+
+The paper visualises the apparent killing rate over a cabamiquine x pyronaridine
+grid as a heat map (Maiga 2024 Fig. 4), noting the time-dependence for
+cabamiquine (more active early, decreasing to ~12 h, then stabilising) and the
+stable killing for pyronaridine. Here the combined killing effect `e_comb` is
+read from the solved model at 6 and 72 h over a concentration grid.
+
+```{r figure-4}
+cab_ax <- c(0, 0.5, 1, 2, 5, 10, 20, 50, 100)
+pyr_ax <- c(0, 5, 10, 20, 28.3, 40, 80, 160, 320)
+grid <- expand.grid(cab = cab_ax, pyr = pyr_ax)
+
+kr <- bind_rows(lapply(seq_len(nrow(grid)), function(i) {
+  d <- sim_scn(grid$cab[i], grid$pyr[i])
+  tibble(
+    cab = grid$cab[i], pyr = grid$pyr[i],
+    `6 h`  = d$e_comb[which.min(abs(d$time - 6))],
+    `72 h` = d$e_comb[which.min(abs(d$time - 72))]
+  )
+})) |>
+  pivot_longer(c(`6 h`, `72 h`), names_to = "time", values_to = "kill_rate")
+
+ggplot(kr, aes(factor(round(cab, 1)), factor(round(pyr, 1)), fill = kill_rate)) +
+  geom_tile() +
+  facet_wrap(~time) +
+  scale_fill_viridis_c(option = "C") +
+  labs(x = "Cabamiquine (nM)", y = "Pyronaridine (nM)",
+       fill = "Kill rate (1/h)",
+       title = "Figure 4 - apparent killing-rate surface",
+       caption = "Replicates Figure 4 of Maiga 2024 (time-dependent cabamiquine, stable pyronaridine).") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+# Cabamiquine kill rate falls between 6 h and 72 h at a fixed concentration
+# (adaptive resistance); pyronaridine is stable. Check at cab = 2 nM, pyr = 0.
+e6  <- sim_scn(2, 0)$e_comb[which.min(abs(obs_times - 6))]
+e72 <- sim_scn(2, 0)$e_comb[which.min(abs(obs_times - 72))]
+cat(sprintf("cabamiquine 2 nM kill rate: 6 h = %.3f/h, 72 h = %.3f/h (falls with adaptation)\n",
+            e6, e72))
+stopifnot(e72 < e6)
+```
+
+# Inter-parasite variability
+
+The model carries log-normal inter-parasite variability on `N0`, `kgrowth`,
+`EC50,cabamiquine,t=0`, `MAXadapt`, `EC50,Pyr` and `Baseline`. A modest virtual
+cohort illustrates the spread of the combination response.
+
+```{r iiv}
+# rxode2's simulation RNG is partitioned per solver thread, so this cohort is
+# reproducible on a given machine but not identical across thread counts; the
+# assertions below are written to hold for any such cohort.
+set.seed(2024)
+n_par <- 200L
+ev_pop <- rxode2::et(amt = 2, cmt = "cab", time = 0) |>
+  rxode2::et(amt = 40, cmt = "pyr", time = 0) |>
+  rxode2::et(obs_times) |>
+  rxode2::et(id = seq_len(n_par))
+
+sim_pop <- as.data.frame(rxode2::rxSolve(mod, ev_pop))
+
+sim_pop |>
+  dplyr::filter(time %in% c(0, 12, 24, 48, 72)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(parasites, 0.05),
+    Q50 = quantile(parasites, 0.50),
+    Q95 = quantile(parasites, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::rename("Time (h)" = time, "5%" = Q05, "Median" = Q50, "95%" = Q95) |>
+  knitr::kable(digits = 1, caption = "Cab 2 + Pyr 40 nM: assay-signal percentiles over the cohort.")
+
+# Robust, cohort-independent checks: the combination drives the median parasite
+# signal well down by 72 h, and the signal stays non-negative.
+med72 <- median(sim_pop$parasites[sim_pop$time == 72])
+med0  <- median(sim_pop$parasites[sim_pop$time == 0])
+stopifnot(med72 < 0.5 * med0, all(sim_pop$parasites >= 0, na.rm = TRUE))
+```
+
+# Assumptions and deviations
+
+- **Static drug concentrations.** The in vitro model assumes each drug is held
+  at a constant concentration in the well (Maiga 2024 Methods). The maintainers
+  carry each drug as a compartment (`cab`, `pyr`) whose state is the constant
+  concentration in nM, set by a dosing event at time 0 and held by `d/dt = 0`,
+  following the in vitro convention of the co-author's Wicha 2017 model
+  (`modellib("Wicha_2017_linezolid_meropenem_vancomycin")`).
+
+- **Residual-error placement.** The paper applies the proportional residual
+  error to the parasite count *before* adding the baseline offset
+  (`Y = N*(1+eps) + Baseline`, Eq. 2). The packaged model applies the
+  proportional error to the full readout prediction (`parasites = parasite +
+  baseline`), which is identical except near full kill, where the parasite count
+  is small relative to the baseline. The figure-replication checks use the
+  typical-value model, where this does not arise.
+
+- **Cabamiquine EC50 in Table 2.** Table 2 lists the cabamiquine EC50,t=0 as
+  0.779 nM, whereas Table 1 (the final-model parameter table) and the main text
+  (Fig. 2) give 0.799 nM. The maintainers used the Table 1 / main-text value of
+  0.799 nM.
+
+- **Resistant-isolate models not packaged.** The paper also fits the same
+  structure to two cabamiquine-resistant adapted field isolates (Supp. Table 2):
+  the adaptive-resistance component is dropped and a static cabamiquine EC50 is
+  estimated (961 nM for isolate 1; so high it was not precisely estimable for
+  isolate 2), a lag phase (`klag`) is added, and isolate 1 carries a general
+  pharmacodynamic-interaction (GPDI) synergy term in which inactive cabamiquine
+  lowers the pyronaridine EC50 (INT = -0.9, EC50,INT = 61.6 nM; Eq. 9). The
+  maintainers did not package these two models because the lag-phase equation
+  governing `klag` is not printed in the paper or any of its public supplements
+  (and `klag` is tabulated with inconsistent units, `[-]`); the authors' NONMEM
+  code, which would disambiguate it, is available only on request through the
+  Merck KGaA data-sharing portal. The susceptible wild-type model here is the
+  paper's primary, fully-specified model and drives all of its main-text
+  figures.
+
+- **Clinical dose-ratio simulations.** Figures 5--7 couple this PD model to
+  external population PK models of cabamiquine (Courlet 2023) and pyronaridine
+  (Ayyoub 2016), both already in nlmixr2lib; those simulations are an
+  application of the model and are not reproduced here.
+
+- **No correction notice** for the article was found as of 2026-12-16.

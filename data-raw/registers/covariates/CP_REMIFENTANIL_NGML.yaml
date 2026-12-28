@@ -1,0 +1,26 @@
+names:
+- CP_REMIFENTANIL_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of remifentanil, supplied directly
+  as a time-varying covariate column rather than computed from a coupled PK model.
+  Used in PD-only anaesthesia models fitted against the plasma concentration that
+  a target-controlled-infusion (TCI) controller predicted from its embedded PK model
+  (typically Minto 1997), when remifentanil was never assayed.
+source_aliases:
+- alias: CRemi
+  note: '`CRemi` -- Garraza-Obaldia 2024 Equation (4); the Minto-predicted plasma
+    concentration.'
+  from: bullet
+example_models: GarrazaObaldia_2024_propofol_remifentanil.R
+notes: 'Reference: enters as the concentration argument of a sigmoid Emax expression.
+  Set to 0 before the infusion and after washout. Reference values observed: effect-site
+  TCI targets of about 0.5-4 ng/mL in Garraza-Obaldia 2024 (Table S1), against a fitted
+  C50 of 4.57 ng/mL for inhibition of HR production. Specific scope; follows the `CP_<drug>_<units>`
+  precedent. Distinct from `CEFFECT`. The column is a model prediction, not an assay;
+  record the TCI PK model in `covariateData[[CP_REMIFENTANIL_NGML]]$notes`. Distinct
+  from `CP_REM_NGML`, which is remikiren, not remifentanil.'
+gloss: canonical for instantaneous predicted plasma remifentanil concentration as
+  a time-varying PD driver
+section: Drug exposure metrics

@@ -1,0 +1,13 @@
+names:
+- RACE_MULTI
+type: binary
+scope: general
+units: (binary)
+description: 1 = multiracial, 0 = other.
+source_aliases:
+- alias: MULTIRACIAL
+  note: '`MULTIRACIAL` -- used in `Hu_2026_clesrovimab.R`.'
+  from: header
+example_models: Hu_2026_clesrovimab.R
+gloss: canonical for multiracial indicator
+section: Race / ethnicity

@@ -1,0 +1,13 @@
+names:
+- extravascular
+type_qualifier: route
+role: Subgroup of a parameter estimated once for all non-intravenous routes pooled,
+  beside an `_iv` sibling. Use it only when the source pooled two or more extravascular
+  routes into one estimate; a value for a single route takes that route's own level
+  (`lka_sc`, `lka_oral`).
+example_models: Cloesmeijer_2026_desmopressin.R
+notes: 'Spelled out, matching the register''s own word for non-IV dosing. Not `sc`:
+  `lka_sc` already means a genuinely subcutaneous rate in other models, so reusing
+  it for a pooled value would give it two meanings.'
+gloss: pooled non-IV route stratum level
+section: Stratum-suffixed parameters

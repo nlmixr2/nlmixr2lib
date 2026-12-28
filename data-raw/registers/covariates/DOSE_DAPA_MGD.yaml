@@ -1,0 +1,16 @@
+names:
+- DOSE_DAPA_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily dapagliflozin dose, in mg/day. Set to 0 mg/day for placebo
+  arms and for arms given a different SGLT2 inhibitor.
+example_models:
+- Sato_2024_sglt2_hba1c_mbma.R
+- Koomen_2020_dapagliflozin_fpg.R
+notes: 'Reference: divided by the drug''s UGE reference dose to form the dimensionless
+  normalized dose. Sibling of `DOSE_EMPA_MGD` in the `DOSE_<DRUG>_<UNITS>` auto-approve
+  family, registered as that entry''s Notes anticipated. Distinct from the `Yao_2023_dapagliflozin_mbma.R`
+  PK model, which consumes real rxode2 dose events rather than a dose covariate column.'
+gloss: canonical for daily dapagliflozin dose
+section: Drug exposure metrics
