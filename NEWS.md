@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Chhetri 2022 within-host COVID-19 viral-dynamics QSP model for umifenovir (Arbidol), remdesivir, interferon beta-1a, and lopinavir/ritonavir comparative effectiveness ([doi:10.1007/s10441-022-09440-8](https://doi.org/10.1007/s10441-022-09440-8)) -- 3-state alveolar type II pneumocyte and SARS-CoV-2 viral load ODE model reproducing all 16 Table 9 combinations (registers the covariates `TRT_UMIFENOVIR` and `TRT_LOPINAVIR_RITONAVIR`).
+
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 
 - Add Ueno 2018 daclatasvir + asunaprevir SVR12 exposure-response ([doi:10.1002/jcph.1262](https://doi.org/10.1002/jcph.1262)) -- Japanese adults with chronic HCV genotype 1b infection.

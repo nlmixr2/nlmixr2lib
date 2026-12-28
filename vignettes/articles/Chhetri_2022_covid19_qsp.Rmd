@@ -1,0 +1,641 @@
+---
+title: "COVID-19 within-host antiviral combination therapy (Chhetri 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{COVID-19 within-host antiviral combination therapy (Chhetri 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chhetri_2022_covid19_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Chhetri_2022_covid19_qsp"))$description`
+* Article: [Acta Biotheor 2022;70(2):16](https://doi.org/10.1007/s10441-022-09440-8)
+* Open-access full text: [PMC9118007](https://pmc.ncbi.nlm.nih.gov/articles/PMC9118007/)
+
+# Biological context and population
+
+Chhetri et al. (2022) formulate a three-compartment deterministic within-host
+quantitative systems pharmacology (QSP) model of SARS-CoV-2 infection in human
+alveolar type II pneumocytes. The three states track susceptible type II
+pneumocytes (`target`, $S$, cells/mL), infected type II pneumocytes
+(`infected`, $I$, cells/mL), and free viral load (`virus`, $V$, RNA copies/mL).
+Infected cells and free virions are cleared both naturally ($\mu$, $\mu_1$) and
+through six inflammatory cytokine/chemokine pathways ($d_1$--$d_6$ and
+$b_1$--$b_6$; Table 1 names IL-6, TNF-alpha, CCL5, CXCL8, and CXCL10 alongside
+cytokine/chemokine release).
+
+The model is not fitted to individual patient longitudinal data in this article.
+Instead, the Comparative Effectiveness Study (Section 7, Tables 8 and 9)
+evaluates all $2^4 = 16$ monotherapy and combination regimens of four antiviral
+interventions -- umifenovir (trade name Arbidol), remdesivir, interferon
+beta-1a, and lopinavir/ritonavir -- using fixed literature/assumed viral-kinetic
+constants (Table 8) and constant fractional drug efficacies scaled from clinical
+hazard ratios reported in four published COVID-19 studies (Table 3: Liu et al.
+2020 for Arbidol, HR = 0.183; Grein et al. 2020 for remdesivir, HR = 0.33;
+Davoudi-Monfared et al. 2020 for interferon beta-1a, HR = 0.375; and Li et al.
+2020 for lopinavir/ritonavir, HR = 0.4).
+
+The same metadata are stored on the model object:
+
+```{r population}
+ui <- rxode2::rxode(readModelDb("Chhetri_2022_covid19_qsp"))
+pop <- ui$population
+data.frame(
+  Field = names(pop),
+  Value = vapply(pop, function(x) paste(as.character(x), collapse = ", "), character(1)),
+  stringsAsFactors = FALSE
+) |>
+  knitr::kable(row.names = FALSE, caption = "Population metadata stored in Chhetri_2022_covid19_qsp.")
+```
+
+# Source trace
+
+Every fixed parameter in `inst/modeldb/therapeuticArea/Chhetri_2022_covid19_qsp.R`
+carries an inline provenance comment. The table below consolidates the mapping
+between the published equations/symbols, the model file identifiers, values,
+units, and exact source locations in Chhetri et al. (2022).
+
+| Paper symbol / equation | Model identifier | Value | Units | Source location |
+|---|---|---|---|---|
+| $S(t)$ | `target` | state; $S(0) = \omega/\mu = 1000$ | cells/mL | Table 1; Eq. 7.1; Eq. 7.5 |
+| $I(t)$ | `infected` | state; $I(0) = 0$ | cells/mL | Table 1; Eq. 7.2; Eq. 7.5 |
+| $V(t)$ | `virus` | state; $V(0) = 0$ | RNA copies/mL | Table 1; Eq. 7.3; Eq. 7.5 |
+| $\omega$ | `kin_target` | `10` | cells/mL/day | Table 1 & Table 8 |
+| $\beta$ | `k_infect` | `0.05` | mL/(copies*day) | Table 1 & Table 8 |
+| $\mu$ | `kdeath_target` | `0.01` | 1/day | Table 1, Table 8, Section 7 prose |
+| $\mu_1$ | `kdeath_virus` | `1.1` | 1/day | Table 1 & Table 8 |
+| $\alpha$ | `k_burst` | `0.5` | copies/cell/day (Table 1 prints `1/day`) | Table 1 & Table 8 |
+| $d_1$ | `d_infected1` | `0.027` | 1/day | Table 1 & Table 8 |
+| $d_2$ | `d_infected2` | `0.22` | 1/day | Table 1 & Table 8 |
+| $d_3$ | `d_infected3` | `0.1` | 1/day | Table 1 & Table 8 |
+| $d_4$ | `d_infected4` | `0.428` | 1/day | Table 1 & Table 8 |
+| $d_5$ | `d_infected5` | `0.01` | 1/day | Table 1 & Table 8 |
+| $d_6$ | `d_infected6` | `0.01` | 1/day | Table 1 & Table 8 |
+| $b_1$ | `b_virus1` | `0.1` | 1/day | Table 1 & Table 8 |
+| $b_2$ | `b_virus2` | `0.1` | 1/day | Table 1 & Table 8 |
+| $b_3$ | `b_virus3` | `0.08` | 1/day | Table 1 & Table 8 |
+| $b_4$ | `b_virus4` | `0.11` | 1/day | Table 1 & Table 8 |
+| $b_5$ | `b_virus5` | `0.1` | 1/day | Table 1 & Table 8 |
+| $b_6$ | `b_virus6` | `0.07` | 1/day | Table 1 & Table 8 |
+| $\epsilon_1$ (Arbidol/umifenovir) | `eps_umifenovir` | `0.7` | fraction | Section 7 prose above Table 8 |
+| $\epsilon_2$ (Remdesivir) | `eps_remdesivir` | `0.38` | fraction | Section 7 prose above Table 8 |
+| $\epsilon_3$ (Interferon beta-1a) | `eps_ifnb1a` | `0.334` | fraction | Section 7 prose above Table 8; Table 3 |
+| $\epsilon_4$ (Lopinavir/ritonavir) | `eps_lopinavir_ritonavir` | `0.313` | fraction | Section 7 prose above Table 8 |
+| $\gamma$ (Arbidol binding blockade) | `gamma_umifenovir` | `0.1` | fraction | Table 9 (all 8 Arbidol rows; prose prints `0.3`, see Assumptions) |
+| $\frac{dS}{dt} = \omega - \beta_{\text{eff}} S V - \mu S$ | `d/dt(target)` | ODE | cells/mL/day | Eq. 7.1 with $\beta \to \beta(1 - \gamma)$ |
+| $\frac{dI}{dt} = \beta_{\text{eff}} S V - (\sum d_k + \mu) I$ | `d/dt(infected)` | ODE | cells/mL/day | Eq. 7.2 |
+| $\frac{dV}{dt} = \alpha_{\text{eff}} I - (\sum b_k + \mu_1) V$ | `d/dt(virus)` | ODE | RNA copies/mL/day | Eq. 7.3 with $\alpha \to \alpha \prod (1 - \epsilon_j)$ |
+| $\mathcal{R}_E$ | `R_eff` | derived | unitless | Eq. 7.4 and Section 7 modified $\mathcal{R}_E$ |
+| $\bar{V}_E$ | `V_endemic` | derived | RNA copies/mL | Section 7 modified endemic viral load $\bar{V}_E$ |
+
+# Dimensional analysis
+
+Because this is a mechanistic within-host QSP model without pharmacokinetic
+dosing, dimensional consistency across every ODE term and derived quantity is
+verified explicitly below.
+
+| Expression | Term-by-term units | Resulting units | Matches LHS? |
+|---|---|---|---|
+| `d/dt(target)` = `kin_target` - `beta_eff * target * virus` - `kdeath_target * target` | `cells/mL/day` - `[mL/(copies*day)] * [cells/mL] * [copies/mL]` - `[1/day] * [cells/mL]` | `cells/mL/day` | Yes |
+| `d/dt(infected)` = `beta_eff * target * virus` - `d_total * infected` | `[mL/(copies*day)] * [cells/mL] * [copies/mL]` - `[1/day] * [cells/mL]` | `cells/mL/day` | Yes |
+| `d/dt(virus)` = `alpha_eff * infected` - `b_total * virus` | `[copies/cell/day] * [cells/mL]` - `[1/day] * [copies/mL]` | `copies/mL/day` | Yes (see note on `alpha`) |
+| `target(0)` = `kin_target / kdeath_target` | `[cells/mL/day] / [1/day]` | `cells/mL` | Yes |
+| `R_eff` = `alpha_eff * beta_eff * kin_target / (kdeath_target * b_total * d_total)` | `[copies/cell/day] * [mL/(copies*day)] * [cells/mL/day] / [1/day]^3` | `unitless` | Yes |
+| `V_endemic` = `alpha_eff * kin_target / (b_total * d_total) - kdeath_target / beta_eff` | `[copies/cell/day] * [cells/mL/day] / [1/day]^2` - `[1/day] / [mL/(copies*day)]` | `copies/mL` | Yes |
+
+Note on `k_burst` ($\alpha$): Table 1 of Chhetri et al. (2022) prints the units
+of $\alpha$ as `Day^-1`, treating cell count and viral RNA copy count as
+dimensionless per-mL counts. For `alpha_eff * infected` to carry the units of
+`d/dt(virus)` (`RNA copies/mL/day`) when `infected` is in `cells/mL`, $\alpha$
+dimensionally carries units of `RNA copies/cell/day`, which also makes
+$\mathcal{R}_E$ strictly dimensionless and $\bar{V}_E$ strictly in
+`RNA copies/mL`.
+
+# Steady-state hold
+
+The untreated system has two equilibria (Section 7, Equation 7.5 and the
+endemic equilibrium equations):
+
+* **Disease-free equilibrium (DFE):** $E^0 = (\omega/\mu, 0, 0) = (1000, 0, 0)$.
+* **Untreated endemic equilibrium:** with $\sum d_k + \mu = 0.805\text{ day}^{-1}$
+  and $\sum b_k + \mu_1 = 1.660\text{ day}^{-1}$, $\mathcal{R}_0 = 18.7084 > 1$,
+  giving $\bar{S} = 53.4520$ cells/mL, $\bar{I} = 11.7584$ cells/mL, and
+  $\bar{V} = 3.5417$ RNA copies/mL.
+
+Both equilibria are tested for exact steady-state hold over 365 days. Because
+the model sets `target(0) <- kin_target / kdeath_target`, starting from a
+custom `target` level uses `evid = 5` (compartment replacement at `t = 0`).
+
+```{r steady-state-hold}
+mod <- readModelDb("Chhetri_2022_covid19_qsp")
+
+# Analytical untreated equilibria from Table 8 parameters
+omega <- 10
+beta <- 0.05
+mu <- 0.01
+mu1 <- 1.1
+alpha <- 0.5
+d_tot <- sum(c(0.027, 0.22, 0.1, 0.428, 0.01, 0.01)) + mu
+b_tot <- sum(c(0.1, 0.1, 0.08, 0.11, 0.1, 0.07)) + mu1
+
+S_dfe <- omega / mu
+S_bar <- b_tot * d_tot / (alpha * beta)
+I_bar <- (alpha * beta * omega - mu * b_tot * d_tot) / (alpha * beta * d_tot)
+V_bar <- (alpha * beta * omega - mu * b_tot * d_tot) / (beta * b_tot * d_tot)
+
+ev_ss <- data.frame(
+  id = 1L,
+  time = seq(0, 365, by = 5),
+  evid = 0L,
+  amt = NA_real_,
+  cmt = "virus",
+  TRT_UMIFENOVIR = 0,
+  TRT_REMDESIVIR = 0,
+  TRT_IFNB1A = 0,
+  TRT_LOPINAVIR_RITONAVIR = 0
+)
+
+# 1. DFE hold (default initial conditions)
+sim_dfe <- as.data.frame(
+  rxode2::rxSolve(mod, events = ev_ss, rtol = 1e-10, atol = 1e-12)
+)
+stopifnot(
+  !anyNA(sim_dfe$target),
+  !anyNA(sim_dfe$infected),
+  !anyNA(sim_dfe$virus),
+  max(abs(sim_dfe$target - S_dfe)) < 1e-8,
+  max(abs(sim_dfe$infected)) < 1e-10,
+  max(abs(sim_dfe$virus)) < 1e-10
+)
+
+# 2. Untreated endemic equilibrium hold (replace states at t = 0 via evid = 5)
+rep_end <- data.frame(
+  id = 1L,
+  time = 0,
+  evid = 5L,
+  amt = c(S_bar, I_bar, V_bar),
+  cmt = c("target", "infected", "virus"),
+  TRT_UMIFENOVIR = 0,
+  TRT_REMDESIVIR = 0,
+  TRT_IFNB1A = 0,
+  TRT_LOPINAVIR_RITONAVIR = 0
+)
+ev_end <- dplyr::bind_rows(rep_end, ev_ss)
+
+sim_end <- as.data.frame(
+  rxode2::rxSolve(mod, events = ev_end, rtol = 1e-10, atol = 1e-12)
+)
+stopifnot(
+  !anyNA(sim_end$target),
+  !anyNA(sim_end$infected),
+  !anyNA(sim_end$virus),
+  max(abs(sim_end$target - S_bar)) < 1e-8,
+  max(abs(sim_end$infected - I_bar)) < 1e-8,
+  max(abs(sim_end$virus - V_bar)) < 1e-8
+)
+
+tibble::tibble(
+  Equilibrium = c("Disease-free (E0)", "Untreated endemic (E*)"),
+  Target_ref = c(S_dfe, S_bar),
+  Target_max_abs_err = c(max(abs(sim_dfe$target - S_dfe)), max(abs(sim_end$target - S_bar))),
+  Infected_ref = c(0, I_bar),
+  Infected_max_abs_err = c(max(abs(sim_dfe$infected)), max(abs(sim_end$infected - I_bar))),
+  Virus_ref = c(0, V_bar),
+  Virus_max_abs_err = c(max(abs(sim_dfe$virus)), max(abs(sim_end$virus - V_bar)))
+) |>
+  dplyr::rename(
+    "Target ref (cells/mL)" = Target_ref,
+    "Target max |err|" = Target_max_abs_err,
+    "Infected ref (cells/mL)" = Infected_ref,
+    "Infected max |err|" = Infected_max_abs_err,
+    "Virus ref (copies/mL)" = Virus_ref,
+    "Virus max |err|" = Virus_max_abs_err
+  ) |>
+  knitr::kable(digits = 6, caption = "Steady-state hold verification over 365 days.")
+```
+
+# Mass-balance and flux check
+
+At any equilibrium $(S^*, I^*, V^*)$, production and clearance fluxes in each
+ODE must cancel identically. Below we check the untreated endemic equilibrium,
+umifenovir monotherapy, and the four-drug combination endemic equilibrium
+symbolically and numerically.
+
+```{r mass-balance}
+check_fluxes <- function(label, u, r, i_trt, l) {
+  a_eff <- alpha * (1 - 0.7 * u) * (1 - 0.38 * r) * (1 - 0.334 * i_trt) * (1 - 0.313 * l)
+  b_eff <- beta * (1 - 0.1 * u)
+  S_eq <- b_tot * d_tot / (a_eff * b_eff)
+  I_eq <- (a_eff * b_eff * omega - mu * b_tot * d_tot) / (a_eff * b_eff * d_tot)
+  V_eq <- a_eff * omega / (b_tot * d_tot) - mu / b_eff
+
+  flux_S <- omega - b_eff * S_eq * V_eq - mu * S_eq
+  flux_I <- b_eff * S_eq * V_eq - d_tot * I_eq
+  flux_V <- a_eff * I_eq - b_tot * V_eq
+
+  stopifnot(
+    abs(flux_S) < 1e-12,
+    abs(flux_I) < 1e-12,
+    abs(flux_V) < 1e-12
+  )
+
+  tibble::tibble(
+    Regimen = label,
+    S_eq = S_eq,
+    I_eq = I_eq,
+    V_eq = V_eq,
+    dS_dt = flux_S,
+    dI_dt = flux_I,
+    dV_dt = flux_V
+  )
+}
+
+flux_tbl <- dplyr::bind_rows(
+  check_fluxes("Untreated (Table 9 Row 1)", 0, 0, 0, 0),
+  check_fluxes("Umifenovir alone (Row 2)", 1, 0, 0, 0),
+  check_fluxes("All 4 drugs (Row 16)", 1, 1, 1, 1)
+)
+
+flux_tbl |>
+  dplyr::rename(
+    "S* (cells/mL)" = S_eq,
+    "I* (cells/mL)" = I_eq,
+    "V* (copies/mL)" = V_eq,
+    "dS/dt residual" = dS_dt,
+    "dI/dt residual" = dI_dt,
+    "dV/dt residual" = dV_dt
+  ) |>
+  knitr::kable(digits = 4, caption = "Endemic equilibrium flux-balance verification (all residuals < 1e-12).")
+```
+
+# Perturbation recovery
+
+Because $\mathcal{R}_0 = 18.71 > 1$, the untreated endemic equilibrium
+$(\bar{S}, \bar{I}, \bar{V}) = (53.45, 11.76, 3.54)$ is a locally and globally
+asymptotically stable attractor for any positive viral seed. Below we displace
+the untreated system from three distinct initial states -- half the endemic
+equilibrium, twice the endemic equilibrium, and the disease-free state seeded
+with an acute viral challenge of $V(0) = 5$ RNA copies/mL -- and confirm that
+all three converge to $(\bar{S}, \bar{I}, \bar{V})$.
+
+```{r perturbation-recovery, fig.width = 7, fig.height = 4.5}
+times_pert <- seq(0, 150, by = 0.5)
+
+make_pert_ev <- function(id_val, label, s0, i0, v0) {
+  rep_df <- data.frame(
+    id = id_val,
+    time = 0,
+    evid = 5L,
+    amt = c(s0, i0, v0),
+    cmt = c("target", "infected", "virus"),
+    scenario = label,
+    TRT_UMIFENOVIR = 0,
+    TRT_REMDESIVIR = 0,
+    TRT_IFNB1A = 0,
+    TRT_LOPINAVIR_RITONAVIR = 0,
+    stringsAsFactors = FALSE
+  )
+  obs_df <- data.frame(
+    id = id_val,
+    time = times_pert,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "virus",
+    scenario = label,
+    TRT_UMIFENOVIR = 0,
+    TRT_REMDESIVIR = 0,
+    TRT_IFNB1A = 0,
+    TRT_LOPINAVIR_RITONAVIR = 0,
+    stringsAsFactors = FALSE
+  )
+  dplyr::bind_rows(rep_df, obs_df)
+}
+
+ev_pert <- dplyr::bind_rows(
+  make_pert_ev(1L, "0.5x endemic", 0.5 * S_bar, 0.5 * I_bar, 0.5 * V_bar),
+  make_pert_ev(2L, "2.0x endemic", 2.0 * S_bar, 2.0 * I_bar, 2.0 * V_bar),
+  make_pert_ev(3L, "DFE + V(0) = 5", S_dfe, 0, 5)
+)
+
+sim_pert <- as.data.frame(
+  rxode2::rxSolve(
+    mod,
+    events = ev_pert,
+    keep = "scenario",
+    rtol = 1e-10,
+    atol = 1e-12
+  )
+)
+
+stopifnot(
+  !anyNA(sim_pert$target),
+  !anyNA(sim_pert$infected),
+  !anyNA(sim_pert$virus),
+  all(sim_pert$target >= -1e-6 * max(sim_pert$target)),
+  all(sim_pert$infected >= -1e-6 * max(sim_pert$infected)),
+  all(sim_pert$virus >= -1e-6 * max(sim_pert$virus))
+)
+
+end_pert <- sim_pert |> dplyr::filter(time == max(times_pert))
+stopifnot(
+  nrow(end_pert) == 3L,
+  max(abs(end_pert$target - S_bar) / S_bar) < 1e-4,
+  max(abs(end_pert$infected - I_bar) / I_bar) < 1e-4,
+  max(abs(end_pert$virus - V_bar) / V_bar) < 1e-4
+)
+
+ref_lines <- tibble::tibble(
+  state = factor(
+    c("target", "infected", "virus"),
+    levels = c("target", "infected", "virus"),
+    labels = c("Susceptible cells S (cells/mL)", "Infected cells I (cells/mL)", "Viral load V (RNA copies/mL)")
+  ),
+  eq = c(S_bar, I_bar, V_bar)
+)
+
+sim_pert |>
+  dplyr::select(time, scenario, target, infected, virus) |>
+  tidyr::pivot_longer(cols = c(target, infected, virus), names_to = "state", values_to = "value") |>
+  dplyr::mutate(
+    state = factor(
+      state,
+      levels = c("target", "infected", "virus"),
+      labels = c("Susceptible cells S (cells/mL)", "Infected cells I (cells/mL)", "Viral load V (RNA copies/mL)")
+    )
+  ) |>
+  ggplot(aes(x = time, y = value, colour = scenario)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(data = ref_lines, aes(yintercept = eq), linetype = "dashed", colour = "grey30") +
+  facet_wrap(~state, scales = "free_y") +
+  scale_y_continuous(trans = "log1p") +
+  labs(
+    x = "Time (day)",
+    y = "State value (log1p scale)",
+    colour = "Initial state",
+    title = "Perturbation recovery to the untreated endemic equilibrium",
+    caption = "Dashed horizontal lines show the analytical endemic equilibrium (S*, I*, V*) = (53.45, 11.76, 3.54)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Replication of Table 9 (Comparative Effectiveness Study)
+
+Chhetri et al. (2022) Table 9 evaluates all 16 combinations of the four drugs by
+calculating the percentage reduction in the basic reproduction number
+$\mathcal{R}_0$ and the endemic viral load $\bar{V}$ relative to the untreated
+baseline (Row 1), and ranking the 16 regimens from 1 (lowest effectiveness) to
+16 (highest effectiveness).
+
+Below we simulate all 16 combinations in a single multi-arm `rxSolve()` call
+(disjoint IDs 1--16, each initiated at the disease-free state with a viral
+challenge bolus of `amt = 5` RNA copies/mL into `virus` at `t = 0`), integrate
+to `t = 4000` days so every regimen reaches its endemic steady state, and
+compare both the ODE steady state and the model's analytical `R_eff` /
+`V_endemic` outputs directly against Table 9.
+
+```{r table-9-replication}
+table9_ref <- tibble::tribble(
+  ~row, ~regimen, ~n_drugs, ~TRT_UMIFENOVIR, ~TRT_REMDESIVIR, ~TRT_IFNB1A, ~TRT_LOPINAVIR_RITONAVIR, ~pub_R0_pct, ~pub_R0_rank, ~pub_V_pct, ~pub_V_rank,
+   1L, "Nil",                        0L, 0, 0, 0, 0,  0.00,  1L,  0.00,  1L,
+   2L, "UMI",                        1L, 1, 0, 0, 0, 73.00,  9L, 74.61,  8L,
+   3L, "REM",                        1L, 0, 1, 0, 0, 38.00,  4L, 40.16,  4L,
+   4L, "IFNB",                       1L, 0, 0, 1, 0, 33.40,  3L, 35.30,  3L,
+   5L, "LPV/r",                      1L, 0, 0, 0, 1, 31.30,  2L, 33.08,  2L,
+   6L, "REM + UMI",                  2L, 1, 1, 0, 0, 83.26, 12L, 86.66, 12L,
+   7L, "IFNB + UMI",                 2L, 1, 0, 1, 0, 82.02, 11L, 85.20, 11L,
+   8L, "LPV/r + UMI",                2L, 1, 0, 0, 1, 81.45, 10L, 84.53, 10L,
+   9L, "REM + IFNB",                 2L, 0, 1, 1, 0, 58.71,  7L, 62.05,  7L,
+  10L, "REM + LPV/r",                2L, 0, 1, 0, 1, 57.41,  6L, 60.67,  6L,
+  11L, "IFNB + LPV/r",               2L, 0, 0, 1, 1, 54.25,  5L, 57.33,  5L,
+  12L, "REM + LPV/r + UMI",          3L, 1, 1, 0, 1, 88.50, 14L, 92.81, 14L,
+  13L, "REM + IFNB + UMI",           3L, 1, 1, 1, 0, 88.85, 15L, 93.22, 15L,
+  14L, "IFNB + LPV/r + UMI",         3L, 1, 0, 1, 1, 87.65, 13L, 91.81, 13L,
+  15L, "REM + IFNB + LPV/r",         3L, 0, 1, 1, 1, 71.63,  8L, 75.70,  9L,
+  16L, "UMI + REM + IFNB + LPV/r",   4L, 1, 1, 1, 1, 92.34, 16L, 97.32, 16L
+)
+
+# Build event table with disjoint IDs (1..16): bolus viral challenge into 'virus'
+# at t = 0 plus observations through t = 4000 days.
+obs_times <- c(seq(0, 200, by = 2), 500, 1000, 2000, 4000)
+
+doses_16 <- table9_ref |>
+  dplyr::mutate(id = row, time = 0, evid = 1L, amt = 5, cmt = "virus")
+
+obs_16 <- table9_ref |>
+  tidyr::crossing(time = obs_times) |>
+  dplyr::mutate(id = row, evid = 0L, amt = NA_real_, cmt = "virus")
+
+ev_16 <- dplyr::bind_rows(doses_16, obs_16) |>
+  dplyr::select(
+    id, time, evid, amt, cmt, regimen, n_drugs,
+    TRT_UMIFENOVIR, TRT_REMDESIVIR, TRT_IFNB1A, TRT_LOPINAVIR_RITONAVIR
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(ev_16[, c("id", "time", "evid")]))
+
+sim_16 <- as.data.frame(
+  rxode2::rxSolve(
+    mod,
+    events = ev_16,
+    keep = c("regimen", "n_drugs"),
+    rtol = 1e-10,
+    atol = 1e-12,
+    maxsteps = 1e5
+  )
+)
+
+stopifnot(
+  !anyNA(sim_16$target),
+  !anyNA(sim_16$infected),
+  !anyNA(sim_16$virus),
+  all(sim_16$virus >= -1e-6 * max(sim_16$virus))
+)
+
+ss_16 <- sim_16 |>
+  dplyr::filter(time == 4000) |>
+  dplyr::arrange(id)
+
+stopifnot(
+  nrow(ss_16) == 16L,
+  max(abs(ss_16$virus - ss_16$V_endemic)) < 1e-7
+)
+
+R0_nil <- ss_16$R_eff[ss_16$id == 1L]
+V_nil <- ss_16$virus[ss_16$id == 1L]
+
+cmp_table9 <- table9_ref |>
+  dplyr::left_join(
+    ss_16 |> dplyr::select(row = id, R_eff, V_ode = virus, V_endemic),
+    by = "row"
+  ) |>
+  dplyr::mutate(
+    sim_R0_pct = (R0_nil - R_eff) / R0_nil * 100,
+    sim_R0_rank = as.integer(rank(sim_R0_pct)),
+    sim_V_pct = (V_nil - V_ode) / V_nil * 100,
+    sim_V_rank = as.integer(rank(sim_V_pct)),
+    diff_R0_pct = sim_R0_pct - pub_R0_pct,
+    diff_V_pct = sim_V_pct - pub_V_pct
+  )
+
+# Exact replication assertions against Table 9
+stopifnot(
+  max(abs(cmp_table9$diff_R0_pct)) < 0.01,
+  max(abs(cmp_table9$diff_V_pct)) < 0.05,
+  all(cmp_table9$sim_R0_rank == cmp_table9$pub_R0_rank),
+  all(cmp_table9$sim_V_rank == cmp_table9$pub_V_rank)
+)
+
+cmp_table9 |>
+  dplyr::select(
+    row, regimen, R_eff, sim_R0_pct, pub_R0_pct, sim_R0_rank,
+    V_ode, sim_V_pct, pub_V_pct, sim_V_rank
+  ) |>
+  dplyr::rename(
+    "Row" = row,
+    "Regimen" = regimen,
+    "R_E" = R_eff,
+    "Sim % red. R0" = sim_R0_pct,
+    "Pub % red. R0" = pub_R0_pct,
+    "Rank (R0)" = sim_R0_rank,
+    "Sim Vbar_E" = V_ode,
+    "Sim % red. Vbar" = sim_V_pct,
+    "Pub % red. Vbar" = pub_V_pct,
+    "Rank (Vbar)" = sim_V_rank
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = paste(
+      "Replication of Chhetri et al. (2022) Table 9 across all 16 antiviral",
+      "combinations (UMI = umifenovir/Arbidol, REM = remdesivir,",
+      "IFNB = interferon beta-1a, LPV/r = lopinavir/ritonavir).",
+      "All 16 R0 ranks and all 16 Vbar ranks match Table 9 identically."
+    )
+  )
+```
+
+```{r table-9-plot, fig.width = 7.5, fig.height = 5}
+plot_df <- cmp_table9 |>
+  dplyr::mutate(
+    regimen = factor(regimen, levels = regimen[order(sim_V_pct)])
+  ) |>
+  dplyr::select(regimen, sim_R0_pct, pub_R0_pct, sim_V_pct, pub_V_pct) |>
+  tidyr::pivot_longer(
+    cols = c(sim_R0_pct, pub_R0_pct, sim_V_pct, pub_V_pct),
+    names_to = c("source", "metric"),
+    names_pattern = "(sim|pub)_(R0|V)_pct",
+    values_to = "pct_red"
+  ) |>
+  dplyr::mutate(
+    source = ifelse(source == "sim", "Simulated ODE", "Published Table 9"),
+    metric = ifelse(metric == "R0", "% reduction in R0", "% reduction in endemic viral load Vbar")
+  )
+
+ggplot(plot_df, aes(x = pct_red, y = regimen, colour = source, shape = source)) +
+  geom_point(size = 2.6, alpha = 0.9) +
+  facet_wrap(~metric) +
+  scale_shape_manual(values = c("Published Table 9" = 1, "Simulated ODE" = 16)) +
+  labs(
+    x = "Percentage reduction relative to untreated baseline (%)",
+    y = "Antiviral regimen",
+    colour = NULL,
+    shape = NULL,
+    title = "Comparative effectiveness across all 16 combinations (Table 9)",
+    caption = "Replicates Table 9 of Chhetri et al. (2022) with gamma = 0.1."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r trajectory-comparison, fig.width = 7, fig.height = 4.2}
+# Compare optimal regimen at each combination size (0, 1, 2, 3, 4 drugs) over
+# the first 200 days following an initial viral challenge of V(0) = 5 copies/mL.
+best_rows <- c(
+  "Nil",
+  "UMI",
+  "REM + UMI",
+  "REM + IFNB + UMI",
+  "UMI + REM + IFNB + LPV/r"
+)
+
+sim_16 |>
+  dplyr::filter(regimen %in% best_rows, time <= 200) |>
+  dplyr::mutate(regimen = factor(regimen, levels = best_rows)) |>
+  ggplot(aes(x = time, y = virus, colour = regimen)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)",
+    y = "Viral load V (RNA copies/mL, log10 scale)",
+    colour = "Best regimen by count",
+    title = "Within-host viral trajectories for the top regimen at each drug count",
+    caption = "Initial condition: disease-free pneumocyte pool S(0) = 1000 cells/mL with bolus V(0) = 5 RNA copies/mL."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **Optimal-control problem (Sections 3--6) not encoded.** The first half of
+  Chhetri et al. (2022) (Equations 3.1--3.7, 5.1--5.2, Tables 2--7,
+  Figures 1--14) formulates a Pontryagin Maximum Principle optimal-control
+  problem solved in MATLAB by Forward-Backward Sweep (forward state ODEs
+  coupled to backward adjoint ODEs $\lambda_1$--$\lambda_3$ with terminal
+  transversality conditions $\lambda_i(T) = 0$). A two-point boundary-value
+  problem cannot be expressed natively as a forward-time initial-value problem
+  in `rxode2`/`nlmixr2`. In addition, the nine control upper bounds
+  ($U_{1\max}$--$U_{4\max}$) are not reported, and the Section "Optimal Drug
+  Regimen" states *"All the parameter values used for simulation are taken from
+  Chhetri et al. (2021) and are listed below"* without printing any list (neither
+  Table 8 nor Chhetri et al. 2021 reproduces the reported 5-day untreated state
+  $(3.4971 \times 10^5, 176, 25)$ from $(3.5 \times 10^5, 0, 5)$). The packaged
+  model therefore implements the fully specified Comparative Effectiveness Study
+  ODE system (Section 7, Tables 8 and 9).
+* **Prose vs. Table 9 discrepancy on umifenovir binding-blockade efficacy
+  $\gamma$.** The sentence immediately above Table 8 states *"The efficacy of
+  the drug Arbidol blocking virus binding to susceptible cells is taken to be
+  0.3."* However, all eight Arbidol-containing rows of Table 9 (rows 2, 6, 7, 8,
+  12, 13, 14, and 16) match $\gamma = 0.1$ to 0.00% on $\mathcal{R}_0$ reduction
+  (for example, Row 2: $1 - (1 - 0.7)(1 - 0.1) = 73.00\%$ vs. printed `73`, and
+  Row 16: `92.34%` vs. printed `92.34`) and to $\le 0.04$ percentage points on
+  $\bar{V}$ reduction, whereas $\gamma = 0.3$ yields `79.00%` for Row 2 and
+  `94.04%` for Row 16. Following the paper's published Table 9 evidence, the
+  maintainers encoded `gamma_umifenovir = 0.1` and documented the `0.3` prose
+  value as an apparent misprint pending author clarification.
+* **Sub-0.04 percentage-point offset in Table 9 $\bar{V}$ reductions.** Exact
+  Table 8 arithmetic gives untreated $\bar{V} = 3.541675$ RNA copies/mL; using a
+  two-decimal rounded baseline of $3.54$ in the denominator accounts for the
+  uniform 0.012--0.037 percentage-point difference across Table 9 rows 2--16.
+  All 16 $\mathcal{R}_0$ ranks and all 16 $\bar{V}$ ranks match Table 9
+  identically.
+* **Units of viral burst rate $\alpha$ (`k_burst`).** Table 1 prints `Day^-1`
+  for $\alpha$, whereas `infected` is in `cells/mL` and `virus` in
+  `RNA copies/mL`; dimensionally $\alpha$ has units `RNA copies/cell/day`,
+  making `d/dt(virus)`, $\mathcal{R}_E$, and $\bar{V}_E$ dimensionally
+  consistent.
+* **Covariate names and INN mapping.** Binary covariates `TRT_UMIFENOVIR`,
+  `TRT_REMDESIVIR`, `TRT_IFNB1A`, and `TRT_LOPINAVIR_RITONAVIR` toggle the four
+  interventions across all 16 combinations. The WHO INN `UMIFENOVIR` is used for
+  Arbidol, and "Interferon (INF)" is mapped to `TRT_IFNB1A` based on Table 3's
+  citation of Davoudi-Monfared et al. (2020) (interferon beta-1a).
+* **Default initial conditions.** The model initializes at the disease-free
+  equilibrium $E^0 = (\omega/\mu, 0, 0) = (1000, 0, 0)$ (Equation 7.5). To
+  simulate active infection from $E^0$, supply a viral challenge bolus into
+  `virus` (`evid = 1`, `cmt = "virus"`); to start from a custom `target` cell
+  count, use `evid = 5` replacement events at `t = 0`.
+* **Errata check.** PubMed (PMID 35588019), PMC (PMC9118007), and the journal
+  record (`doi:10.1007/s10441-022-09440-8`) were checked on 2026-12-28; no
+  erratum or corrigendum was found.

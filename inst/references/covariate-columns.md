@@ -25680,8 +25680,30 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Reference category:** 0 (no remdesivir; standard of care).
 - **Source aliases:**
   - `SoC + remdesivir` arm -- Neant 2023 (DisCoVeRy trial) treatment arm; remdesivir 200 mg IV on Day 1 then 100 mg once daily for up to 10 days, started at randomisation.
-- **Example models:** `Neant_2023_covid19_news2.R`, `Neant_2023_covid19_news2_highvl.R`, `Neant_2023_covid19_news2_lowvl.R` (multiplies the viral production rate p by `1 - eps * TRT_REMDESIVIR`, where eps is the estimated fractional antiviral efficacy).
+- **Example models:** `Neant_2023_covid19_news2.R`, `Neant_2023_covid19_news2_highvl.R`, `Neant_2023_covid19_news2_lowvl.R` (multiplies the viral production rate p by `1 - eps * TRT_REMDESIVIR`, where eps is the estimated fractional antiviral efficacy), `Chhetri_2022_covid19_qsp.R` (multiplies the viral burst rate `alpha` by `1 - eps_remdesivir * TRT_REMDESIVIR` with `eps_remdesivir = 0.38` in the 16-combination comparative effectiveness model).
 - **Notes:** Specific scope. Well-formed member of the `TRT_<INN>` family (see `TRT_EPHEDRINE`, `TRT_RIFAMPICIN`): the study treatment under investigation, as opposed to `CONMED_<INN>` background co-medication. Unlike the time-fixed arm indicators of that family it switches on at the first dose, because the antiviral effect acts on an infection that started about two weeks before randomisation; supplying a time-fixed 1 for the whole remdesivir arm would apply the effect from infection onward and overstate it. The models carry no remdesivir PK -- the effect is a constant fractional inhibition while the indicator is 1 -- so the same indicator column can represent any antiviral of assumed efficacy by overriding eps, as the source paper does for its 80-99.9% efficacy scenarios.
+
+### TRT_UMIFENOVIR (**canonical for umifenovir (Arbidol) treatment indicator**)
+- **Description:** Binary umifenovir (trade name Arbidol) treatment indicator: 1 = receiving umifenovir, 0 = not. In `Chhetri_2022_covid19_qsp.R` it toggles both umifenovir mechanisms in the within-host COVID-19 viral-dynamics model: fractional inhibition of viral replication (`1 - eps_umifenovir * TRT_UMIFENOVIR`) and fractional blockade of viral binding to susceptible type II pneumocytes (`1 - gamma_umifenovir * TRT_UMIFENOVIR`).
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (no umifenovir / Arbidol).
+- **Source aliases:**
+  - `Arbidol`, `eps1`, `gamma` -- Chhetri 2022 (doi:10.1007/s10441-022-09440-8) Section 'Comparative Effectiveness Study' and Table 9 (rows 2, 6-8, 12-14, 16).
+- **Example models:** `Chhetri_2022_covid19_qsp.R` (reduces viral burst rate `alpha` by `1 - 0.7 * TRT_UMIFENOVIR` and infection rate `beta` by `1 - 0.1 * TRT_UMIFENOVIR`).
+- **Notes:** Specific scope. Uses the WHO INN `UMIFENOVIR` rather than the trade name Arbidol, following the `TRT_<INN>` convention (see `TRT_REMDESIVIR`).
+
+### TRT_LOPINAVIR_RITONAVIR (**canonical for lopinavir/ritonavir treatment indicator**)
+- **Description:** Binary lopinavir/ritonavir fixed-combination antiviral treatment indicator: 1 = receiving lopinavir/ritonavir, 0 = not.
+- **Units:** (binary)
+- **Type:** binary
+- **Scope:** specific
+- **Reference category:** 0 (no lopinavir/ritonavir).
+- **Source aliases:**
+  - `Lopinavir/Ritonavir`, `Lop/Rit`, `eps4` -- Chhetri 2022 (doi:10.1007/s10441-022-09440-8) Section 'Comparative Effectiveness Study' and Table 9 (rows 5, 8, 10-12, 14-16).
+- **Example models:** `Chhetri_2022_covid19_qsp.R` (reduces viral burst rate `alpha` by `1 - 0.313 * TRT_LOPINAVIR_RITONAVIR`).
+- **Notes:** Specific scope. Follows the `TRT_<INN1>_<INN2>` combination-treatment naming pattern of `TRT_CAFEDRINE_THEODRENALINE`. Distinct from `CONMED_LOPINAVIR`, which flags lopinavir as a background co-medication rather than a primary study intervention.
 
 ### TRT_CAFEDRINE_THEODRENALINE (**canonical for cafedrine/theodrenaline treatment-arm indicator**)
 - **Description:** Binary treatment-arm indicator: 1 = the subject received the 20:1 fixed combination of cafedrine and theodrenaline, 0 = the subject did not. A patient-level indicator.
@@ -28286,7 +28308,7 @@ All `ROUTE_<TARGET>` canonicals follow the same shape: a binary indicator where 
 - **Reference category:** 0 (not randomised to interferon beta-1a).
 - **Source aliases:**
   - `PLNDOSE = 30` -- Lee 2013 supplement SAS code, where the planned-dose column codes the interferon beta-1a arm as 30 (ug) alongside 0 (placebo) and 0.5 / 1.25 (mg fingolimod).
-- **Example models:** `Lee_2013_fingolimod_lymphocytes.R` (switches the fractional reduction of the steady-state lymphocyte count from the fingolimod-phosphate sigmoid to the constant `e_trt_ifnb1a_rbase = 0.04`; founding example).
+- **Example models:** `Lee_2013_fingolimod_lymphocytes.R` (switches the fractional reduction of the steady-state lymphocyte count from the fingolimod-phosphate sigmoid to the constant `e_trt_ifnb1a_rbase = 0.04`; founding example), `Chhetri_2022_covid19_qsp.R` (multiplies the viral burst rate `alpha` by `1 - eps_ifnb1a * TRT_IFNB1A` with `eps_ifnb1a = 0.334` in the 16-combination comparative effectiveness model, where the source paper cites Davoudi-Monfared et al. 2020 for interferon beta-1a).
 - **Notes:** Specific scope. Follows the `TRT_<INN>` convention (see `TRT_BENRALIZUMAB`): `TRT_<INN>` when the drug is a randomised study treatment, including an active comparator, and `CONMED_<INN>` when it is background co-medication. Distinct from `CONMED_IFNB1A`, which flags interferon beta-1a given together with the modelled drug (Savic 2017 cladribine); the `IFNB1A` token is kept identical so the two read as a pair.
 
 ### TRT_ABATACEPT, TRT_BARICITINIB, TRT_BELIMUMAB, TRT_GUSELKUMAB, TRT_INEBILIZUMAB, TRT_NINTEDANIB, TRT_RITUXIMAB, TRT_TOCILIZUMAB, TRT_TOFACITINIB (**canonical for per-drug MBMA treatment-arm indicators of targeted therapies**)
