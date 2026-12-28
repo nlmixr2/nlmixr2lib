@@ -1,0 +1,26 @@
+names:
+- deep
+role: Deep-bound / sequestered pool inside the named organ.
+source_aliases:
+- alias: x_t
+  note: '`x_t` (''trap'' compartment) -- Ynineb 2025 Eq. 7d, where it is attached
+    to `peripheral2`.'
+  from: header
+- alias: peripheral2
+  note: '`x_t` (''trap'' compartment) -- Ynineb 2025 Eq. 7d, where it is attached
+    to `peripheral2`.'
+  from: header
+example_models:
+- Ayyar_2024_givosiran.R
+- Pan_2019_fentanyl_pbpk.R
+- Ynineb_2025_propofol_remifentanil.R
+- Sou_2019_SEN001_rat.R
+- Sou_2019_SEN032_rat.R
+notes: 'Also attaches to a compartmental-model peripheral state when the source sub-divides
+  that peripheral compartment into a catenary sequestered pool that exchanges ONLY
+  with it, never with `central`: `Ynineb_2025_propofol_remifentanil.R` uses `peripheral2_deep`
+  for the drug trapped inside the fat compartment (`peripheral2`) of a three-compartment
+  model. A deep pool that exchanges with `central` is an ordinary extra peripheral
+  compartment (`peripheral3`), not `_deep`.'
+gloss: canonical deep-bound pool suffix
+section: PBPK organ sub-compartment suffixes (Ayyar 2024)

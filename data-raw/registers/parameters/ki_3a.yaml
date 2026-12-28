@@ -1,0 +1,9 @@
+names:
+- ki_3a
+type: paper-named-param
+role: Reversible pooled CYP3A inhibition constant.
+example_models:
+- He_2022_schizandrolB_cyp3a.R
+- Zhang_2018_schisandrinA_cyp3a.R
+gloss: canonical reversible pooled CYP3A inhibition constant
+section: Paper-named mechanistic parameters

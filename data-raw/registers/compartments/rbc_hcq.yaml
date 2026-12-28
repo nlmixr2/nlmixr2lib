@@ -1,0 +1,21 @@
+names:
+- rbc_hcq
+role: Hydroxychloroquine associated with red blood cells, carried as an AMOUNT with
+  its own apparent volume `v_rbc`. It is filled by a transfer from `central` that
+  saturates in the central amount (`vmax_rbc`, `km_rbc`) and drained by first-order
+  return to `central` (`keff_rbc`). The whole-blood concentration is `rbc_hcq / v_rbc
+  + central / vc`.
+source_aliases:
+- alias: A3
+  note: '`A3` -- Liu 2020 Equations 3 and 7 ("blood compartment"; Figure 2 labels
+    its volume the red blood cell volume of distribution).'
+  from: bullet
+example_models: Liu_2020_hydroxychloroquine_monkey.R
+notes: '**Units** differ from `rbc_mtx` / `rbc_tgn`: this state is an amount (mg),
+  not a concentration, because the source writes its ODEs in amounts and fits an apparent
+  red-cell volume. As with `rbc_ghb`, the deviation from the family''s usual units
+  is recorded in `compartmentData`. Chloroquine-class drugs accumulate strongly in
+  blood cells, so whole-blood and plasma concentrations differ by an order of magnitude
+  and a separate red-cell state is needed to fit both matrices jointly.'
+gloss: canonical red-cell hydroxychloroquine pool
+section: Cell populations and lymphoid tissues

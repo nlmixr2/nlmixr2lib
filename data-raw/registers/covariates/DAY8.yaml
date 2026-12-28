@@ -1,0 +1,24 @@
+names:
+- DAY8
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary within-subject landmark indicator: 1 = the observation falls
+  on day 8 of treatment, 0 = the observation falls on day 1 of treatment. Time-varying
+  within subject -- gates a step change in a typical-value PD parameter between the
+  first dosing day and the second intensive-sampling day of a first-in-human dose-escalation
+  study.'
+reference_category: 0 (day 1 of treatment).
+example_models: Mukker_2026_tuvusertib_HR.R
+notes: 'Specific scope because the day-8 landmark is the DDRiver Solid Tumors 301
+  Part A1 second intensive PK-ECG sampling day, not a mechanistic threshold. Distinct
+  from `DAY4` and `DAY14` (same landmark-indicator family, different cutoffs and different
+  source pharmacology), from `OCC` / `ooc<n>` (which carry per-occasion `eta` slots
+  rather than a typical-value step), and from `CYCLE` (a dose-number counter, not
+  a binary landmark). Note that in the founding model this indicator sits alongside
+  `T_LASTDOSE`, which carries the within-day nominal post-dose hour: `DAY8` distinguishes
+  *which* sampling day an ECG belongs to, `T_LASTDOSE` *where within that day* it
+  falls. Data assemblers can derive `DAY8 = as.integer(treatment_day >= 8)` for a
+  study that samples only the two landmark days.'
+gloss: canonical for day-8-of-treatment landmark indicator
+section: Occasion / period (IOV)

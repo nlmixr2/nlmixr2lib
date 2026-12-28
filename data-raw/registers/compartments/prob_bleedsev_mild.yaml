@@ -1,0 +1,36 @@
+names:
+- prob_bleedsev_mild
+- prob_bleedsev_moderate
+- prob_bleedsev_severe
+- prob_bleedsev_le_moderate
+role: Probabilities (0..1) that a bleed, given that it occurs, is graded mild, moderate
+  or severe on the three-level clinical severity scale recorded in hemophilia trials.
+  `prob_bleedsev_<grade>` is the probability of exactly that grade; `prob_bleedsev_le_moderate`
+  is the cumulative probability of a mild or moderate bleed. Output by the proportional-odds
+  component of a repeated time-to-categorical-event (RTTCE) model, which multiplies
+  the event density of a bleed by the grade probability. The paired ordinal observation
+  `bleedsev ~ c(prob_bleedsev_mild, prob_bleedsev_moderate)` simulates category 1
+  = mild, 2 = moderate, 3 = severe, and is meaningful only on rows where a bleed occurs.
+source_aliases:
+- alias: prob_bleedsev_mild
+  note: '`P mild bleed`, `P moderate bleed`, `P severe bleed` -- Abrantes 2020 Tables
+    2 and 3; the source logits `logit moderate+severe` and `logit severe` (Supplementary
+    Appendix equations 6-7) are the complements of `prob_bleedsev_mild` and `prob_bleedsev_le_moderate`.'
+  from: header
+- alias: prob_bleedsev_le_moderate
+  note: '`P mild bleed`, `P moderate bleed`, `P severe bleed` -- Abrantes 2020 Tables
+    2 and 3; the source logits `logit moderate+severe` and `logit severe` (Supplementary
+    Appendix equations 6-7) are the complements of `prob_bleedsev_mild` and `prob_bleedsev_le_moderate`.'
+  from: header
+example_models:
+- Abrantes_2020_octocogAlfa.R
+- Abrantes_2020_octocogAlfa_jointBleed.R
+notes: 'Members of the `prob_<endpoint>` family, validated by `probOutputRegex`. **`_le_<grade>`
+  is cumulative from the mildest grade, and the bare grade is exact**, matching the
+  `prob_moaas_le<k>` direction. Grades are named, not numbered, because the source
+  scale is verbal. The probabilities are conditional on a bleed and are NOT the probability
+  of bleeding: the bleed itself comes from the hazard and the `cumhaz` / `sur` outputs
+  of the same model. Distinct from any bleed-location or bleed-type (spontaneous /
+  traumatic) classification, which is a different axis of the same event.'
+gloss: canonical bleed-severity category and cumulative probability outputs
+section: Survival / dropout cumulative-hazard compartments

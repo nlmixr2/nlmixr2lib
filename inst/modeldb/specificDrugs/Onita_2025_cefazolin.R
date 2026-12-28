@@ -109,9 +109,9 @@ Onita_2025_cefazolin <- function() {
     # ---- CSF layer (Table 2) ----
     lkp_csf <- fixed(log(0.0525))
     label("CSF-to-plasma partition coefficient (unitless)") # Table 2: KPCSF = thetaKPCSF 0.0525 Fixed; Methods 4.2 mean CSF/serum ratio 0.0525
-    lqcsf <- fixed(log(0.021))
+    lq_csf <- fixed(log(0.021))
     label("CSF flow (L/h)") # Table 2: QCSF (L/h) = thetaQCSF 0.021 Fixed (footnote c, physiological value)
-    lvcsf <- fixed(log(0.092))
+    lv_csf <- fixed(log(0.092))
     label("CSF volume (L)") # Table 2: VCSF (L) = thetaVCSF 0.092 Fixed (footnote c, physiological value)
 
     # ---- Interindividual variability (Table 2, 'exponential error model').
@@ -125,8 +125,8 @@ Onita_2025_cefazolin <- function() {
     etalq ~ fixed(0.437) # Table 2: etaQ 0.437, held constant (from Lanoiselee 2021)
     etalvp ~ fixed(0.01) # Table 2: etaVperipheral 0.01, held constant (from Lanoiselee 2021)
     etalkp_csf ~ 1.39 # Table 2: etaKPCSF 1.39 (RSE 203.0%), SIR 95% CI 0.0188-43.6
-    etalqcsf ~ 1.22 # Table 2: etaQCSF 1.22 (RSE 0.75%), SIR 95% CI 0.00245-172.7
-    etalvcsf ~ 1.22 # Table 2: etaVCSF 1.22 (RSE 0.38%), SIR 95% CI 0.00443-178.4
+    etalq_csf ~ 1.22 # Table 2: etaQCSF 1.22 (RSE 0.75%), SIR 95% CI 0.00245-172.7
+    etalv_csf ~ 1.22 # Table 2: etaVCSF 1.22 (RSE 0.38%), SIR 95% CI 0.00443-178.4
 
     # ---- Residual variability (Table 2, 'proportion error model'). The
     # single epsilon 0.0144 is a variance, so SD = sqrt(0.0144) = 0.12 (the
@@ -146,8 +146,8 @@ Onita_2025_cefazolin <- function() {
     q <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
     kp_csf <- exp(lkp_csf + etalkp_csf)
-    qcsf <- exp(lqcsf + etalqcsf)
-    vcsf <- exp(lvcsf + etalvcsf)
+    q_csf <- exp(lq_csf + etalq_csf)
+    v_csf <- exp(lv_csf + etalv_csf)
 
     # Methods 4.1 display equations, in amounts (mg); the infusion rate Rinf
     # enters central through the dosing records:
@@ -159,10 +159,10 @@ Onita_2025_cefazolin <- function() {
     # exactly that of Lanoiselee 2021. At equilibrium Ccsf = KPCSF x Cc.
     d/dt(central) <- -(cl / vc + q / vc) * central + q * peripheral1 / vp
     d/dt(peripheral1) <- q * central / vc - q * peripheral1 / vp
-    d/dt(csf) <- qcsf * central / vc - qcsf * csf / vcsf / kp_csf
+    d/dt(csf) <- q_csf * central / vc - q_csf * csf / v_csf / kp_csf
 
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     Cc ~ prop(propSd)
     Ccsf ~ prop(propSd_Ccsf)

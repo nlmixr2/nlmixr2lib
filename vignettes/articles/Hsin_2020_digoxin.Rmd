@@ -1,0 +1,579 @@
+---
+title: "Digoxin (Hsin 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Digoxin (Hsin 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Hsin_2020_digoxin")
+mod_ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Sci Rep. 2020;10(1):12457](https://doi.org/10.1038/s41598-020-69326-y)
+* Supplementary Information: Table S1 (literature summary of *ABCB1* genotype/haplotype effects on digoxin PK; contains no additional model code or parameter estimates), available at [doi:10.1038/s41598-020-69326-y](https://doi.org/10.1038/s41598-020-69326-y).
+
+# Population
+
+The model was developed from 2,083 plasma and urine digoxin observations collected up to 24 h post-dose across 40 healthy Caucasian volunteers (22 female, 18 male; mean age 38 years, range 20-68 years; mean height 1.73 m, range 1.54-1.92 m; mean body weight 73.1 kg, range 54.4-97.0 kg) enrolled in two clinical cocktail trials at University Hospital Cologne, Germany (Hsin 2020 Results "Summary of subject demographics" and Tables 1 and 4):
+
+- **Trial I (NCT02515526; Gazzaz 2018):** 16 healthy Caucasian subjects (8 male, 8 female) receiving single oral 0.5 mg doses of digoxin (two 0.25 mg Digacin tablets) co-administered with midazolam (2 mg oral + 1 mg IV), tolbutamide 125 mg, caffeine 150 mg, omeprazole 20 mg, and dextromethorphan 30 mg (reference period) or the same cocktail plus ethanol up to 0.7 per mille Cmax (test period). Plasma was sampled at 28 time points and urine in 5 post-dose intervals (0-6, 6-10, 10-14, 14-18, and 18-24 h).
+- **Trial II (NCT02743260; Trueck 2019):** 24 healthy Caucasian subjects (10 male, 14 female) receiving single oral 0.5 mg doses of digoxin alone (reference period) or co-administered with adefovir 10 mg, metformin 500 mg, pitavastatin 2 mg, and sitagliptin 100 mg (test period). Plasma was sampled at 19 time points and urine in 5 post-dose intervals (0-4, 4-8, 8-12, 12-16, and 16-24 h). One subject in the `CGC/CGT` group was non-compliant in the reference period of Trial II and had that period excluded.
+
+Thirty-eight of 40 subjects carried one of the four evaluated unphased *ABCB1* C1236T / G2677T / C3435T SNP combinations (Table 1): `CGC/CGC` (n = 9; reference), `CGC/CGT` (n = 5), `CGC/TTT` (n = 15), and `TTT/TTT` (n = 9). Two subjects carried rare combinations (`CGT/TTT` and `CGT/CTT`) and were excluded from the genotype covariate evaluation.
+
+The same population summary is available programmatically via `rxode2::rxode(readModelDb("Hsin_2020_digoxin"))$population`.
+
+# Source trace
+
+Every parameter value and structural equation in `inst/modeldb/specificDrugs/Hsin_2020_digoxin.R` traces directly to Hsin 2020 (Table 3, Model 4; Table 1; Table 4; Methods):
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl_nonren` (`CLNR`) | `log(0.254)` L/h (no IIV) | Table 3, row `Non-renal clearance (L/h)` = 0.254 (bootstrap 0.251, 95% CI 0.0232-0.257) |
+| `lcl_renal` (`CLR`) | `log(8.08)` L/h | Table 3, row `Renal clearance (L/h)` = 8.08 (bootstrap 8.00, 95% CI 7.17-8.91) |
+| `lvc` (`V2/F`) | `log(109)` L | Table 3, row `Apparent central volume of distribution (L)` = 109 (bootstrap 107, 95% CI 92.1-121) |
+| `lq` (`Q/F`) | `log(61.1)` L/h | Table 3, row `Intercompartmental clearance (L/h)` = 61.1 (bootstrap 60.1, 95% CI 54.1-67.8) |
+| `lvp` (`V3/F`) | `log(774)` L | Table 3, row `Apparent peripheral volume of distribution (L)` = 774 (bootstrap 765, 95% CI 682-879) |
+| `ld2` (`D2`) | `log(0.536)` h | Table 3, row `Zero-order absorption duration (h)` = 0.536 (bootstrap 0.521, 95% CI 0.464-0.577) |
+| `ltlag2` (`ALAG2`) | `log(0.0955)` h | Table 3, row `Lag time for zero order absorption (h)` = 0.0955 (bootstrap 0.0940, 95% CI 0.0781-0.105) |
+| `lka` (`Ka`) | `log(0.636)` 1/h | Table 3, row `First order absorption rate constant (1/h)` = 0.636 (bootstrap 0.658, 95% CI 0.500-1.04) |
+| `ltlag` (`ALAG1`) | `log(2.43)` h | Table 3, row `Lag time for first order absorption (h)` = 2.43 (bootstrap 2.42, 95% CI 2.20-2.71) |
+| `lffo` (`FF1`) | `log(0.267)` | Table 3, row `Percentage of first order absorption` = 0.267 (bootstrap 0.278, 95% CI 0.217-0.343) |
+| `lfdepot` | `fixed(log(1))` | Structural reference anchor (Trial II, `CGC/CGC`, F = 1) |
+| `e_wt_cl_q`, `e_wt_vc_vp` | `fixed(0.75)`, `fixed(1)` | Methods "Digoxin empirical model" (allometric body-weight scaling; theoretical exponents at 70 kg assumed) |
+| `e_study_nct02515526_fdepot` (`BIO`) | `-0.303` | Table 3, row `BIO` = -0.303 (bootstrap -0.304, 95% CI -0.392 to -0.218) |
+| `e_snp_abcb1_cgc_cgt_fdepot` (`BIOH2`) | `0.350` | Table 3, row `BIOH2` = 0.350 (bootstrap 0.339, 95% CI 0.131 to 0.672) |
+| `e_snp_abcb1_cgc_ttt_fdepot` (`BIOH3`) | `0.0613` | Table 3, row `BIOH3` = 0.0613 (bootstrap 0.0421, 95% CI -0.0757 to 0.203) |
+| `e_snp_abcb1_ttt_ttt_fdepot` (`BIOH4`) | `0.348` | Table 3, row `BIOH4` = 0.348 (bootstrap 0.320, 95% CI 0.167 to 0.490) |
+| `e_study_nct02743260_test_ka` (`KAT`) | `0.201 / 0.636 - 1` (`-0.684`) | Table 3, row `KAT` = 0.201 1/h (bootstrap 0.197, 95% CI 0.155 to 0.263) vs `Ka` = 0.636 1/h |
+| `etalcl_renal`, `etalvc`, `etalq`, `etalvp` | `log(1 + CV^2)` for 32.8%, 15.7%, 10.3%, 17.9% | Table 3 `IIV CV%` column |
+| `etald2`, `etaltlag2`, `etalka`, `etaltlag`, `etalffo`, `etalfdepot` | `log(1 + CV^2)` for 27.8%, 48.0%, 68.5%, 11.8%, 18.4%, 13.1% | Table 3 `IIV CV%` column (`BIO` row carries the 13.1% IIV on apparent bioavailability) |
+| `propSd`, `addSd`, `propSd_Aurine`, `addSd_Aurine` | `fixed(0)` | Methods notes combined proportional + additive error; numeric estimates not published in Table 3 |
+| Two-compartment ODE + parallel zero-/first-order absorption + `urine` state | `depot`, `central`, `peripheral1`, `urine` | Results "Digoxin empirical model", Methods, Figures 2 and 3 |
+| Plasma & urine unit conversion (`1e6 / 780.938`) | MW = 780.938 g/mol | Methods (0.5 mg oral dose; plasma in nmol/L, urine amount in nmol per Figures 2 and 3) |
+
+# Virtual cohort
+
+Original clinical observations are not publicly available. To replicate Figure 2 (pooled plasma and urine VPCs) and evaluate genotype and trial effects, we build two virtual cohorts:
+
+1. **Pooled VPC cohort (`n = 160` subjects, matching the 40-subject study proportions at 4x scale):** 64 subjects in Trial I (`STUDY_NCT02515526 = 1`, `STUDY_NCT02743260_TEST = 0`) and 96 subjects in Trial II (`STUDY_NCT02515526 = 0`, split evenly between reference and test periods), with *ABCB1* 1236/2677/3435 genotype frequencies proportional to Table 1 (`CGC/CGC`, `CGC/CGT`, `CGC/TTT`, `TTT/TTT`) and body weights drawn around the reported mean of 73.1 kg within the published 54.4-97.0 kg range.
+2. **Typical-value reference cohort (70 kg):** one typical subject (`zeroRe()`) for each combination of study period (Trial II Reference, Trial II Test, Trial I) and *ABCB1* SNP combination, used to verify exact bioavailability ratios, renal clearance recovery, and terminal half-life.
+
+Because the model uses parallel first-order (`depot`) and zero-order (`central`, `rate = -2`) absorption, every 0.5 mg oral dose is encoded as two simultaneous dosing records (`amt = 0.5` mg into `depot` with `rate = 0`, and `amt = 0.5` mg into `central` with `rate = -2`).
+
+```{r cohort}
+set.seed(20200727)
+
+genotype_defs <- tibble::tribble(
+  ~genotype,  ~SNP_ABCB1_RS1128503_T_COUNT, ~SNP_ABCB1_RS2032582_T_COUNT, ~SNP_ABCB1_RS1045642_T_COUNT,
+  "CGC/CGC",  0,                            0,                            0,
+  "CGC/CGT",  0,                            0,                            1,
+  "CGC/TTT",  1,                            1,                            1,
+  "TTT/TTT",  2,                            2,                            2
+)
+
+# Sampling schedules matching Table 4 (plus dense early points for Cmax/Tmax)
+times_trial1 <- sort(unique(c(
+  0, 8 / 60, 20 / 60, 0.5, 0.65, 0.75, 1, 1.25, 1.5, 1.75, 2,
+  2 + 5 / 60, 2 + 8 / 60, 2 + 20 / 60, 2.5, 2.75, 3, 3.5, 4, 4.5, 5,
+  6, 8, 10, 12, 14, 16, 18, 24
+)))
+times_trial2 <- sort(unique(c(
+  0, 0.25, 0.5, 0.65, 0.75, 1, 4 / 3, 5 / 3, 2, 7 / 3, 8 / 3,
+  3, 3.5, 4, 5, 6, 8, 12, 16, 24
+)))
+
+make_parallel_events <- function(subj_df, obs_times) {
+  doses_depot <- subj_df |>
+    dplyr::mutate(time = 0, cmt = "depot", amt = 0.5, rate = 0, evid = 1L, dvid = NA_integer_)
+  doses_central <- subj_df |>
+    dplyr::mutate(time = 0, cmt = "central", amt = 0.5, rate = -2, evid = 1L, dvid = NA_integer_)
+  obs <- subj_df |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(cmt = "central", amt = NA_real_, rate = NA_real_, evid = 0L, dvid = 1L)
+  dplyr::bind_rows(doses_depot, doses_central, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Pooled VPC cohort: 64 Trial I + 96 Trial II = 160 subjects (<= 200 cap)
+# Genotype probabilities match Table 1 (Trial I: 3,2,8,3; Trial II: 6,3,7,6)
+n_t1 <- 64L
+n_t2 <- 96L
+
+draw_wt <- function(n) {
+  pmin(pmax(rnorm(n, mean = 73.1, sd = 10.5), 54.4), 97.0)
+}
+
+subj_t1 <- tibble::tibble(
+  id = seq_len(n_t1),
+  WT = draw_wt(n_t1),
+  STUDY_NCT02515526 = 1,
+  STUDY_NCT02743260_TEST = 0,
+  trial = "Trial I",
+  period = "Trial I",
+  genotype = sample(
+    genotype_defs$genotype, n_t1, replace = TRUE,
+    prob = c(3, 2, 8, 3) / 16
+  )
+) |>
+  dplyr::left_join(genotype_defs, by = "genotype") |>
+  dplyr::mutate(treatment = paste(trial, genotype, sep = " - "))
+
+subj_t2 <- tibble::tibble(
+  id = n_t1 + seq_len(n_t2),
+  WT = draw_wt(n_t2),
+  STUDY_NCT02515526 = 0,
+  STUDY_NCT02743260_TEST = rep(c(0, 1), length.out = n_t2),
+  trial = "Trial II",
+  period = ifelse(STUDY_NCT02743260_TEST == 1, "Trial II Test", "Trial II Ref"),
+  genotype = sample(
+    genotype_defs$genotype, n_t2, replace = TRUE,
+    prob = c(6, 3, 7, 6) / 22
+  )
+) |>
+  dplyr::left_join(genotype_defs, by = "genotype") |>
+  dplyr::mutate(treatment = paste(period, genotype, sep = " - "))
+
+events_vpc <- dplyr::bind_rows(
+  make_parallel_events(subj_t1, times_trial1),
+  make_parallel_events(subj_t2, times_trial2)
+)
+stopifnot(!anyDuplicated(events_vpc[events_vpc$evid == 0L, c("id", "time")]))
+
+# Typical-value 70 kg cohort across all 3 study periods x 4 genotypes (12 arms)
+period_defs <- tibble::tribble(
+  ~period,         ~STUDY_NCT02515526, ~STUDY_NCT02743260_TEST,
+  "Trial II Ref",  0,                  0,
+  "Trial II Test", 0,                  1,
+  "Trial I",       1,                  0
+)
+subj_typ <- tidyr::crossing(period_defs, genotype_defs) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    WT = 70,
+    treatment = paste(period, genotype, sep = " - ")
+  )
+
+obs_dense_24 <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 6, by = 0.1), seq(6, 24, by = 0.5))))
+obs_dense_168 <- sort(unique(c(obs_dense_24, seq(24, 168, by = 4))))
+
+events_typ_24  <- make_parallel_events(subj_typ, obs_dense_24)
+events_typ_168 <- make_parallel_events(subj_typ, obs_dense_168)
+```
+
+# Simulation
+
+Every `rxSolve()` call passes `addlKeepsCov = FALSE` and `covsInterpolation = "locf"` explicitly because both dosing compartments (`depot` and `central`) carry lag times (`alag()`).
+
+```{r simulate}
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_vpc,
+  keep = c("trial", "period", "genotype", "treatment", "WT"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+mod_typical <- mod |> rxode2::zeroRe()
+
+sim_typ_24 <- rxode2::rxSolve(
+  mod_typical,
+  events = events_typ_24,
+  keep = c("period", "genotype", "treatment", "WT"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+sim_typ_168 <- rxode2::rxSolve(
+  mod_typical,
+  events = events_typ_168,
+  keep = c("period", "genotype", "treatment", "WT"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(is.finite(sim_vpc$Cc)),
+  all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc, na.rm = TRUE)),
+  all(is.finite(sim_typ_24$Cc)),
+  all(sim_typ_24$Cc >= -1e-6 * max(sim_typ_24$Cc, na.rm = TRUE))
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- Relative bioavailability and renal clearance by *ABCB1* SNP combination
+
+Figure 1 of Hsin 2020 compares apparent bioavailability and renal clearance of `CGC/CGT`, `CGC/TTT`, and `TTT/TTT` against the reference `CGC/CGC` group. In the final model (Model 4), `CGC/CGT` and `TTT/TTT` increase apparent bioavailability by +35.0% and +34.8%, `CGC/TTT` shows a negligible +6.13% shift, and renal clearance (`CLR = 8.08 L/h` at 70 kg) is invariant across genotypes.
+
+```{r figure-1, fig.width = 7, fig.height = 3.5}
+# Replicates Figure 1 of Hsin 2020: genotype effects on apparent bioavailability
+# (verified from simulated typical-value AUC0-24 ratios vs CGC/CGC) and renal
+# clearance (verified from simulated Ae0-24 / AUC0-24).
+typ_t2_ref <- sim_typ_24 |>
+  dplyr::filter(period == "Trial II Ref") |>
+  dplyr::arrange(genotype, time) |>
+  dplyr::group_by(genotype) |>
+  dplyr::summarise(
+    auc24 = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    ae24 = max(Aurine),
+    clr_calc = ae24 / auc24,
+    .groups = "drop"
+  )
+
+ref_auc24 <- typ_t2_ref$auc24[typ_t2_ref$genotype == "CGC/CGC"]
+ref_clr   <- typ_t2_ref$clr_calc[typ_t2_ref$genotype == "CGC/CGC"]
+
+fig1_df <- typ_t2_ref |>
+  dplyr::filter(genotype != "CGC/CGC") |>
+  dplyr::mutate(
+    rel_bio_pct = 100 * (auc24 / ref_auc24 - 1),
+    rel_clr_pct = 100 * (clr_calc / ref_clr - 1)
+  ) |>
+  dplyr::left_join(
+    tibble::tribble(
+      ~genotype, ~ci_lo, ~ci_hi,
+      "CGC/CGT",  13.1,   67.2,
+      "CGC/TTT",  -7.57,  20.3,
+      "TTT/TTT",  16.7,   49.0
+    ),
+    by = "genotype"
+  )
+
+# Exact structural verification against Table 3 BIOH2 / BIOH3 / BIOH4 and CLR
+stopifnot(
+  abs(fig1_df$rel_bio_pct[fig1_df$genotype == "CGC/CGT"] - 35.0) < 0.1,
+  abs(fig1_df$rel_bio_pct[fig1_df$genotype == "CGC/TTT"] - 6.13) < 0.1,
+  abs(fig1_df$rel_bio_pct[fig1_df$genotype == "TTT/TTT"] - 34.8) < 0.1,
+  max(abs(typ_t2_ref$clr_calc - 8.08)) < 0.05
+)
+
+fig1_plot <- dplyr::bind_rows(
+  fig1_df |>
+    dplyr::transmute(
+      genotype,
+      panel = "A) Apparent bioavailability",
+      est = rel_bio_pct,
+      lo = ci_lo,
+      hi = ci_hi
+    ),
+  fig1_df |>
+    dplyr::transmute(
+      genotype,
+      panel = "B) Renal clearance (final model)",
+      est = rel_clr_pct,
+      lo = NA_real_,
+      hi = NA_real_
+    )
+) |>
+  dplyr::mutate(genotype = factor(genotype, levels = c("CGC/CGT", "CGC/TTT", "TTT/TTT")))
+
+ggplot(fig1_plot, aes(x = est, y = genotype)) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0.2, na.rm = TRUE) +
+  geom_point(size = 2.5) +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = "Relative difference vs CGC/CGC (%)",
+    y = "ABCB1 SNP combination",
+    title = "Figure 1 -- Relative bioavailability and renal clearance vs CGC/CGC",
+    caption = "Replicates Figure 1 of Hsin 2020. Points show model estimates; error bars show Table 3 bootstrap 95% CIs for bioavailability."
+  ) +
+  theme_bw()
+```
+
+## Figure 2A -- Plasma visual predictive check
+
+```{r figure-2a, fig.width = 7, fig.height = 4}
+# Replicates Figure 2A of Hsin 2020: pooled plasma VPC (0-24 h) across Trials I and II.
+vpc_plasma <- sim_vpc |>
+  dplyr::mutate(time_bin = round(time, 2)) |>
+  dplyr::group_by(time_bin) |>
+  dplyr::filter(dplyr::n() >= 20L) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_plasma, aes(x = time_bin)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#E69F00", alpha = 0.25) +
+  geom_line(aes(y = Q05), linetype = "dashed", color = "#333333") +
+  geom_line(aes(y = Q95), linetype = "dashed", color = "#333333") +
+  geom_line(aes(y = Q50), linewidth = 0.9, color = "#0072B2") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Digoxin plasma concentration (nmol/L)",
+    title = "Figure 2A -- Pooled plasma VPC (0.5 mg oral digoxin)",
+    caption = "Replicates Figure 2A of Hsin 2020 (5th, 50th, and 95th percentiles across Trials I and II; residual error fixed at 0)."
+  ) +
+  theme_bw()
+```
+
+The simulated pooled median peaks near ~3.0-3.5 nmol/L around 0.65 h (end of the zero-order input), exhibits the secondary shoulder around 3-5 h from the lagged first-order absorption arm (`ALAG1 = 2.43 h`), and settles around ~0.45-0.55 nmol/L from 12 to 24 h -- closely tracking Figure 2A of Hsin 2020.
+
+## Figure 2B -- Urine interval excretion visual predictive check
+
+In Hsin 2020 Figure 2B, urinary digoxin is plotted as the amount excreted during each collection interval (`nmol`): 0-4, 4-8, 8-12, 12-16, and 16-24 h in Trial II, and 0-6, 6-10, 10-14, 14-18, and 18-24 h in Trial I. Because `Aurine` tracks cumulative excretion since `t = 0`, interval amounts are obtained by taking first differences across each trial's collection boundaries.
+
+```{r figure-2b, fig.width = 7, fig.height = 4}
+# Replicates Figure 2B of Hsin 2020: amount of digoxin excreted per urine collection interval.
+urine_t1_times <- c(0, 6, 10, 14, 18, 24)
+urine_t2_times <- c(0, 4, 8, 12, 16, 24)
+
+urine_intervals <- dplyr::bind_rows(
+  sim_vpc |>
+    dplyr::filter(trial == "Trial I", time %in% urine_t1_times) |>
+    dplyr::arrange(id, time) |>
+    dplyr::group_by(id, trial) |>
+    dplyr::mutate(ae_interval = Aurine - dplyr::lag(Aurine)) |>
+    dplyr::filter(!is.na(ae_interval)) |>
+    dplyr::ungroup(),
+  sim_vpc |>
+    dplyr::filter(trial == "Trial II", time %in% urine_t2_times) |>
+    dplyr::arrange(id, time) |>
+    dplyr::group_by(id, trial) |>
+    dplyr::mutate(ae_interval = Aurine - dplyr::lag(Aurine)) |>
+    dplyr::filter(!is.na(ae_interval)) |>
+    dplyr::ungroup()
+)
+
+vpc_urine <- urine_intervals |>
+  dplyr::group_by(trial, time) |>
+  dplyr::summarise(
+    Q05 = quantile(ae_interval, 0.05, na.rm = TRUE),
+    Q50 = quantile(ae_interval, 0.50, na.rm = TRUE),
+    Q95 = quantile(ae_interval, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_urine, aes(x = time, y = Q50, color = trial, fill = trial)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, color = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  labs(
+    x = "End of urine collection interval (h)",
+    y = "Amount of digoxin excreted in collection period (nmol)",
+    color = "Trial",
+    fill = "Trial",
+    title = "Figure 2B -- Urinary excretion per collection interval",
+    caption = "Replicates Figure 2B of Hsin 2020 (Trial II: 4/4/4/4/8 h intervals; Trial I: 6/4/4/4/6 h intervals)."
+  ) +
+  theme_bw()
+```
+
+The simulated interval medians reproduce the alternating pattern in Figure 2B: higher amounts in Trial II (0-4 h ~65-75 nmol, 16-24 h ~35-40 nmol) than in Trial I (0-6 h ~55-65 nmol, 18-24 h ~18-22 nmol) due to Trial I's -30.3% relative bioavailability and different collection-interval lengths.
+
+## Typical-value absorption and genotype profiles
+
+```{r figure-typical, fig.width = 7, fig.height = 4}
+ggplot(sim_typ_24, aes(x = time, y = Cc, color = genotype)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~period) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Digoxin plasma concentration (nmol/L)",
+    color = "ABCB1 genotype",
+    title = "Typical-value (70 kg) plasma profiles across study periods and ABCB1 genotypes",
+    caption = "Illustrates the early zero-order peak (~0.63 h), lagged first-order secondary peak (>2.43 h), slower Ka in Trial II Test, and lower F in Trial I."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA on both the stochastic pooled cohort (`0-24 h`, matching the paper's 24 h sampling horizon) and the typical-value 70 kg cohort extended to 168 h to evaluate `AUC0-inf` and terminal half-life. Note that `PKNCAdose` receives one 0.5 mg dose record per subject at `time = 0` (the total administered oral dose, rather than both parallel-input dosing rows).
+
+```{r pknca}
+# 1. Stochastic cohort PKNCA (0-24 h, stratified by trial/period and genotype)
+sim_nca <- sim_vpc |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, period, genotype)
+
+# Defensive time-zero guarantee (pre-dose Cc = 0 for extravascular oral dosing)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, period, genotype) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, period, genotype, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, period, genotype, time)
+
+dose_vpc <- events_vpc |>
+  dplyr::filter(evid == 1L, cmt == "depot") |>
+  dplyr::select(id, time, amt, period, genotype)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | period + genotype + id,
+  concu = "nmol/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_vpc,
+  amt ~ time | period + genotype + id,
+  doseu = "mg"
+)
+
+intervals_24 <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_vpc_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_24)
+)
+
+nca_vpc_summary <- as.data.frame(nca_vpc_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::group_by(period, genotype, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(period, genotype, cmax, tmax, auclast)
+
+# Join simulated median 0-24 h cumulative urinary excretion
+ae24_summary <- sim_vpc |>
+  dplyr::filter(time == 24) |>
+  dplyr::group_by(period, genotype) |>
+  dplyr::summarise(ae24_med = median(Aurine, na.rm = TRUE), .groups = "drop")
+
+nca_vpc_summary <- nca_vpc_summary |>
+  dplyr::left_join(ae24_summary, by = c("period", "genotype"))
+
+nca_vpc_summary |>
+  dplyr::rename(
+    "Period" = period,
+    "ABCB1 genotype" = genotype,
+    "Median Cmax (nmol/L)" = cmax,
+    "Median Tmax (h)" = tmax,
+    "Median AUC0-24 (nmol*h/L)" = auclast,
+    "Median Ae0-24 (nmol)" = ae24_med
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated cohort (n = 160) median PKNCA exposure and 24 h urinary excretion after 0.5 mg oral digoxin."
+  )
+```
+
+```{r pknca-typical-168}
+# 2. Typical-value 70 kg PKNCA (0-168 h) to verify AUC0-inf, mass balance, and half-life
+sim_typ_nca <- sim_typ_168 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_typ_nca <- dplyr::bind_rows(
+  sim_typ_nca,
+  sim_typ_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_typ <- events_typ_168 |>
+  dplyr::filter(evid == 1L, cmt == "depot") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_typ_obj <- PKNCA::PKNCAconc(
+  sim_typ_nca,
+  Cc ~ time | treatment + id,
+  concu = "nmol/L",
+  timeu = "h"
+)
+dose_typ_obj <- PKNCA::PKNCAdose(
+  dose_typ,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_inf <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_typ_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ_obj, dose_typ_obj, intervals = intervals_inf)
+)
+
+nca_typ_tbl <- as.data.frame(nca_typ_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+# Verify closed-form mass balance for Trial II Ref CGC/CGC:
+# Dose = 0.5 mg = 640.256 nmol; CL_total = 8.08 + 0.254 = 8.334 L/h -> AUC_inf = 76.82 nmol*h/L
+auc_expected <- (0.5 * 1e6 / 780.938) / (8.08 + 0.254)
+auc_sim_ref  <- nca_typ_tbl$aucinf.obs[nca_typ_tbl$treatment == "Trial II Ref - CGC/CGC"]
+stopifnot(length(auc_sim_ref) == 1L, abs(auc_sim_ref / auc_expected - 1) < 0.02)
+
+nca_typ_tbl |>
+  dplyr::rename(
+    "Arm" = treatment,
+    "Cmax (nmol/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (nmol*h/L)" = aucinf.obs,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-value (70 kg) PKNCA summary over 0-168 h after 0.5 mg oral digoxin."
+  )
+```
+
+## Comparison against published exposure benchmarks
+
+Hsin 2020 does not tabulate observed NCA metrics for the pooled cohort (the original NCA results were published separately in Trueck 2019 and Gazzaz 2018), so there is no per-group observed NCA table to pass to `ncaComparisonTable()`. Instead, three quantitative checks confirm fidelity to the published model:
+
+1. **Exact bioavailability and renal clearance checks:** Simulated typical-value `AUC0-24` ratios relative to `CGC/CGC` recover `+35.0%` (`CGC/CGT`), `+6.13%` (`CGC/TTT`), and `+34.8%` (`TTT/TTT`), while `Ae0-24 / AUC0-24` recovers `CLR = 8.08 L/h` identically across all genotypes.
+2. **Closed-form mass balance:** For the 70 kg `Trial II Ref - CGC/CGC` reference subject, PKNCA `AUC0-inf` agrees within 2% of `Dose / (CLR + CLNR) = 640.26 nmol / 8.334 L/h = 76.82 nmol*h/L` (with terminal half-life ~81 h, consistent with Hsin 2020 Discussion noting that the 24 h sampling window covers less than one elimination half-life of digoxin).
+3. **Literature 0.5 mg single-dose digoxin exposure (Supplement Table S1):** In Trial II Reference (`CGC/CGC` to `TTT/TTT`), simulated typical/median plasma `Cmax` is `3.4-4.7 nmol/L` (`2.7-3.7 ng/mL`), `AUC0-24` is `20-27 nmol*h/L` (`16-21 ng*h/mL`), and `Ae0-24` is `160-215 nmol` (`0.125-0.168 mg`), matching both Figure 2A/2B of Hsin 2020 and the 0.5 mg single-dose healthy-volunteer studies summarized in Supplementary Table S1 (e.g., Ref. [29] `Cmax = 2.44-2.96 ng/mL`, `AUC0-24 = 14.9-17.9 ng*h/mL`; Ref. [36] `Cmax = 2.7-3.3 ng/mL`, `AUC0-24 = 16.8-20.2 ng*h/mL`, `Ae0-24 = 0.16 mg`).
+
+# Assumptions and deviations
+
+- **Unreported residual unexplained variability (RUV):** Methods ("Digoxin empirical model") states that a combined proportional and additive residual error model was applied to plasma and urine data, but numeric residual error estimates are not published in Table 3 or the text. Rather than inventing variance values, `propSd`, `addSd`, `propSd_Aurine`, and `addSd_Aurine` are encoded as `fixed(0)` in `ini()`.
+- **Unreported between-occasion variability (BOV):** Methods mentions that BOV was evaluated on PK parameters, but no BOV variance estimates are reported in Table 3 or the text; only the reported IIV CV% values from Table 3 are encoded (converted to log-normal variances via `omega^2 = log(1 + CV^2)`).
+- **Allometric body-weight scaling:** Methods states that clearance and volume parameters were scaled allometrically with body weight without reporting custom exponents or a reference weight. The maintainers encoded standard theoretical fixed exponents (`0.75` on `CLNR`, `CLR`, and `Q/F`; `1.0` on `V2/F` and `V3/F`) centered at 70 kg.
+- **Parallel absorption dosing convention and lagged-dose covariates:** Each oral digoxin dose is supplied as two simultaneous records with the same `amt` (in mg): a bolus into `cmt = "depot"` (`rate = 0`, fraction `fdepot * ffo`, lag `ALAG1 = 2.43 h`, rate `Ka`) and a zero-order infusion into `cmt = "central"` (`rate = -2`, fraction `fdepot * (1 - ffo)`, duration `D2 = 0.536 h`, lag `ALAG2 = 0.0955 h`). Because both compartments carry `alag()`, event tables are constructed with each dose's covariates carried forward across all observations in its interval under `covsInterpolation = "locf"`, and all `rxSolve()` calls pass `addlKeepsCov = FALSE` explicitly.
+- **Combination of trial and *ABCB1* bioavailability effects and `KAT` IIV:** Trial I (`BIO = -0.303`) and *ABCB1* SNP-combination (`BIOH2`, `BIOH3`, `BIOH4`) relative bioavailability differences are combined multiplicatively on `fdepot`, matching the paper's framing of trial-independent genotype effects. The 13.1% IIV printed on the `BIO` row of Table 3 is applied to `lfdepot` (`etalfdepot`), and the 68.5% IIV printed on `Ka` is shared by the Trial II test-period absorption rate (`KAT = 0.201 1/h`).
+- **Molecular weight conversion:** Clinical doses are entered in mg (0.5 mg per dose) and ODE states carry amounts in mg; `Cc` (`nmol/L`) and `Aurine` (`nmol`) convert via digoxin molecular weight `780.938 g/mol` (`1e6 / 780.938 nmol/mg`).
+- **Unphased three-SNP genotype composition:** Because Hsin 2020 defined the four *ABCB1* groups directly from unphased C1236T / G2677T / C3435T genotypes (Table 1) without haplotype phasing, the model takes the three canonical allele-count covariates (`SNP_ABCB1_RS1128503_T_COUNT`, `SNP_ABCB1_RS2032582_T_COUNT`, `SNP_ABCB1_RS1045642_T_COUNT`) and composes the exact `CGC/CGT`, `CGC/TTT`, and `TTT/TTT` indicators inside `model()`. Rare combinations excluded from Hsin 2020's covariate evaluation (`CGT/TTT`, `CGT/CTT`) evaluate to 0 on all three indicators (reference `CGC/CGC` bioavailability).
+- **Errata check:** CrossRef and EuropePMC were checked on 2026-12-25 for errata or corrigenda to `doi:10.1038/s41598-020-69326-y`; none were found.

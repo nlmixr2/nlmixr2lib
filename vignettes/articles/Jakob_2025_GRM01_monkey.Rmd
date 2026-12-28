@@ -1,0 +1,522 @@
+---
+title: "GRM-01 in cynomolgus monkeys (Jakob 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GRM-01 in cynomolgus monkeys (Jakob 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jakob_2025_GRM01_monkey"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Jakob_2025_GRM01_monkey"))$description`
+* Article: [Front Pharmacol. 2025;16:1542351](https://doi.org/10.3389/fphar.2025.1542351)
+* Supplement: [Supplementary Material](https://www.frontiersin.org/articles/10.3389/fphar.2025.1542351/full#supplementary-material)
+
+# Population
+
+The PK/PD turnover model was fitted to an exploratory, non-blinded single-dose
+study in six healthy male cynomolgus monkeys (*Macaca fascicularis*; body weight
+4.6--5.6 kg, obtained from Hainan Jingang Biotechnology Co. Ltd. and studied at
+ChemPartner Co., Ltd., Shanghai, China; Methods, "Effect of GRM-01 on plasma
+cortisol levels in cynomolgus monkeys", and Supplementary Material Section
+1.2.2.1). Animals were allocated to two independent dose groups of three monkeys
+each receiving a single nasogastric oral dose of GRM-01 at 1 mg/kg or 10 mg/kg
+formulated as a homogeneous suspension in 1% HPMC and 0.5% Tween 80 in water
+(5 mL/kg) after an overnight fast, with feeding resumed 4 h post-dose.
+
+Blood samples were collected at -96 and -48 h pre-dose (to establish baseline
+plasma cortisol) and at 0, 0.25, 0.5, 1, 2, 4, 8, 12, 24, 48, 96, 144, 192,
+240, 288, 336, 384, 432, and 480 h post-dose. Both GRM-01 and plasma cortisol
+concentrations were quantified by LC-MS/MS. The unbound fraction of GRM-01 in
+cynomolgus monkey plasma is `fu = 0.0488` (Table 3 footnote).
+
+The same metadata are available programmatically via
+`readModelDb("Jakob_2025_GRM01_monkey")()$population`.
+
+# Source trace
+
+Every `ini()` parameter and structural equation in
+`inst/modeldb/specificDrugs/Jakob_2025_GRM01_monkey.R` carries an inline
+source comment. The table below collects the complete provenance in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (`Ka`) | `log(0.329)` (0.329 +/- 0.069 1/h, RSE 21%) | Jakob 2025 Table 3, row `tv Ka (1/h)` |
+| `lvc` (`V/f`) | `log(5.43)` (5.43 +/- 0.18 L/kg, RSE 3%) | Jakob 2025 Table 3, row `tv V/f (L/kg)` |
+| `lcl` (`CL/f`) | `log(0.0947)` (0.0947 +/- 0.0045 L/kg*h, RSE 5%) | Jakob 2025 Table 3, row `tv CL/f (L/kg*h)` |
+| `lkin` (`Kin`) | `log(33.2)` (33.2 +/- 6.8 ng/mL*h, RSE 21%) | Jakob 2025 Table 3, row `tv Kin (ng/mL*h)` |
+| `lkout` (`Kout`) | `log(0.190)` (0.190 +/- 0.037 1/h, RSE 20%) | Jakob 2025 Table 3, row `tv Kout (1/h)` |
+| `limax` (`Imax`) | `log(1.03)` (1.03 +/- 0.04, RSE 4%) | Jakob 2025 Table 3, row `tv Imax` |
+| `lec50` (`IC50`) | `log(211)` (211 +/- 81 nmol/L, RSE 38%; `IC50,free` = 10 +/- 3.8 nmol/L with `fu = 0.0488`) | Jakob 2025 Table 3, rows `tv IC50 (nmol/L)` and `tv IC50,free (nmol/L)` |
+| `propSd` | `fixed(0)` | Not reported in Jakob 2025 or supplement (deterministic placeholder) |
+| `addSd_cortisol` | `fixed(0)` | Not reported in Jakob 2025 or supplement (deterministic placeholder) |
+| `kel <- cl / vc` | Derived (`0.01744 1/h`, `t1/2 = 39.74 h`) | Methods: 1-compartment oral model |
+| `d/dt(depot) <- -ka * depot` | ODE | Methods: 1-compartment oral model (Phoenix NLME v8.1) |
+| `d/dt(central) <- ka * depot - kel * central` | ODE | Methods: 1-compartment oral model (Phoenix NLME v8.1) |
+| `Cc <- central / vc` | nmol/L (`= nM`) | Table 3 (`V/f` in L/kg, `IC50` in nmol/L); dosing in nmol/kg |
+| `effect(0) <- kin / kout` | Derived baseline (`174.74 ng/mL`) | Steady-state baseline of IDR Model I (`d/dt(effect) = 0` at `Cc = 0`) |
+| `d/dt(effect) <- kin * (1 - imax * cpos / (ec50 + cpos)) - kout * effect` | ODE | Methods: indirect response model with simple inhibitory Emax effect on cortisol production rate |
+| `cortisol <- effect` | ng/mL | Table 3 (`Kin` in ng/mL*h, `Kout` in 1/h) and Figure 4 right y-axis |
+
+# Virtual cohort and simulation
+
+Jakob et al. (2025) report only typical-value (`tv`) structural parameter
+estimates with standard errors and RSEs in Table 3; no inter-individual
+variability (omega) or residual-error estimates are published. Simulations
+below therefore represent deterministic typical-value trajectories for the
+studied 1 mg/kg and 10 mg/kg oral dose levels.
+
+The model carries drug amounts in `nmol/kg` and apparent volume in `L/kg`, so
+`Cc = central / vc` is directly in `nmol/L` (`= nM`), matching `IC50 = 211 nmol/L`
+without baking an unprinted molecular weight into the model equations. Jakob et
+al. (2025) do not print the molecular weight of GRM-01 directly, but the
+individual intravenous dog clearance and AUC values in Table 4 determine it
+precisely via `MW = (Dose / CL) / AUC`:
+
+* Beagle dog 1 (0.1 mg/kg IV): `CL = 0.396 mL/min/kg = 0.02376 L/h/kg`, `AUC = 8.83 h*umol/L` -> `MW = 476.6 g/mol`.
+* Beagle dog 2 (0.1 mg/kg IV): `CL = 0.373 mL/min/kg = 0.02238 L/h/kg`, `AUC = 9.39 h*umol/L` -> `MW = 475.9 g/mol`.
+* Mean implied molecular weight: `MW = 476.2 g/mol` (CD-1 mice IV mean gives `474.6 g/mol`).
+
+Using `MW = 476.2 g/mol`, the 1 mg/kg and 10 mg/kg oral doses correspond to
+`2100.0` and `20999.6 nmol/kg` (`2.10` and `21.00 umol/kg`).
+
+Because the model declares two observation endpoints (`Cc` and `cortisol`),
+observation rows carry the ODE state `cmt = "central"` together with
+`dvid = 1L`; `rxSolve()` returns both `Cc` and `cortisol` on every observation
+row.
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Jakob_2025_GRM01_monkey"))
+
+mw_grm01 <- 476.2  # g/mol, implied by Table 4 individual dog IV CL and AUC
+mg_kg_to_nmol_kg <- function(mg_kg) mg_kg * 1e6 / mw_grm01
+
+# Helper to build a single-subject event table for one dose arm
+build_arm <- function(id, dose_mg_kg, dose_time, obs_times, treatment) {
+  dose_row <- data.frame(
+    id = id,
+    time = dose_time,
+    amt = mg_kg_to_nmol_kg(dose_mg_kg),
+    evid = 1L,
+    cmt = "depot",
+    dvid = NA_integer_,
+    treatment = treatment
+  )
+  obs_rows <- data.frame(
+    id = id,
+    time = obs_times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    dvid = 1L,
+    treatment = treatment
+  )
+  dplyr::bind_rows(dose_row, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+solve_single <- function(ev) {
+  out <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep = "treatment",
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  if (is.null(out$id)) {
+    out$id <- unique(ev$id)[1L]
+  }
+  out
+}
+
+# 1. Study-time simulation replicating Figure 4 (pre-dose 0-96 h, dose at 96 h,
+#    follow-up through 576 h = 480 h post-dose)
+study_times <- sort(unique(c(
+  seq(0, 96, by = 6),
+  96 + seq(0, 24, by = 0.25),
+  96 + seq(24, 480, by = 2),
+  96 + c(0.25, 0.5, 1, 2, 4, 8, 12, 24, 48, 96, 144, 192, 240, 288, 336, 384, 432, 480)
+)))
+
+ev_fig4_1  <- build_arm(1L, dose_mg_kg = 1,  dose_time = 96, obs_times = study_times, treatment = "1 mg/kg")
+ev_fig4_10 <- build_arm(2L, dose_mg_kg = 10, dose_time = 96, obs_times = study_times, treatment = "10 mg/kg")
+
+sim_fig4 <- dplyr::bind_rows(
+  solve_single(ev_fig4_1),
+  solve_single(ev_fig4_10)
+) |>
+  dplyr::mutate(
+    Cc_umol = Cc / 1000,
+    treatment = factor(treatment, levels = c("1 mg/kg", "10 mg/kg"))
+  )
+
+# 2. Single-dose t = 0..480 h simulation for PKNCA validation
+nca_times <- sort(unique(c(
+  seq(0, 24, by = 0.25),
+  seq(24, 480, by = 2),
+  c(0, 0.25, 0.5, 1, 2, 4, 8, 12, 24, 48, 96, 144, 192, 240, 288, 336, 384, 432, 480)
+)))
+
+ev_nca_1  <- build_arm(1L, dose_mg_kg = 1,  dose_time = 0, obs_times = nca_times, treatment = "1 mg/kg")
+ev_nca_10 <- build_arm(2L, dose_mg_kg = 10, dose_time = 0, obs_times = nca_times, treatment = "10 mg/kg")
+events_nca <- dplyr::bind_rows(ev_nca_1, ev_nca_10)
+stopifnot(!anyDuplicated(unique(events_nca[, c("id", "time", "evid")])))
+
+sim_nca_raw <- dplyr::bind_rows(
+  solve_single(ev_nca_1),
+  solve_single(ev_nca_10)
+)
+```
+
+## Deterministic structural verification
+
+Before comparing against published figures and NCA summaries, verify that the
+numerical ODE solution satisfies the model's exact mathematical properties:
+pre-dose baseline cortisol steady state (`Kin / Kout = 174.74 ng/mL`),
+non-negativity of concentrations and cortisol over the full dosing range,
+closed-form 1-compartment PK accuracy, and dose-dependent cortisol suppression
+and recovery.
+
+```{r verify-structure}
+# Closed-form PK reference values from Table 3
+ka_ref  <- 0.329
+vc_ref  <- 5.43
+cl_ref  <- 0.0947
+ke_ref  <- cl_ref / vc_ref
+kin_ref <- 33.2
+kout_ref <- 0.190
+r0_ref  <- kin_ref / kout_ref
+tmax_ref <- log(ka_ref / ke_ref) / (ka_ref - ke_ref)
+thalf_ref <- log(2) / ke_ref
+
+# 1. Pre-dose steady-state cortisol hold (0-96 h prior to dosing)
+predose <- sim_fig4 |> dplyr::filter(time <= 96)
+ss_rel_err <- max(abs(predose$cortisol / r0_ref - 1))
+stopifnot(ss_rel_err < 1e-8)
+
+# 2. Non-negativity across both dose arms (numeric floor guard on Cc, strict
+#    positivity of cortisol confirming Imax = 1.03 stays well below 100%
+#    inhibition at observed exposures)
+stopifnot(all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc)))
+stopifnot(all(sim_nca_raw$cortisol > 0))
+
+# 3. Closed-form 1-compartment PK profile match at 10 mg/kg
+sim10 <- sim_nca_raw |> dplyr::filter(treatment == "10 mg/kg")
+dose10 <- mg_kg_to_nmol_kg(10)
+cc_analytic <- (dose10 * ka_ref / (vc_ref * (ka_ref - ke_ref))) *
+  (exp(-ke_ref * sim10$time) - exp(-ka_ref * sim10$time))
+pk_rel_err <- max(abs(sim10$Cc - cc_analytic)) / max(cc_analytic)
+stopifnot(pk_rel_err < 1e-7)
+
+# 4. Cortisol suppression and recovery at 10 mg/kg vs limited suppression at 1 mg/kg
+nadir_10 <- min(sim10$cortisol)
+nadir_1  <- min(sim_nca_raw$cortisol[sim_nca_raw$treatment == "1 mg/kg"])
+recov_10_480 <- sim10$cortisol[sim10$time == 480]
+stopifnot(nadir_10 < 15)               # >91% suppression from 174.7 ng/mL baseline
+stopifnot(nadir_1 > 50)                # limited suppression at 1 mg/kg
+stopifnot(recov_10_480 > 0.99 * r0_ref) # full recovery by 480 h post-dose
+
+summary_checks <- tibble::tibble(
+  Check = c(
+    "Pre-dose baseline cortisol (Kin / Kout)",
+    "Pre-dose steady-state hold max relative error",
+    "1-compartment PK max relative error vs closed form",
+    "Analytical elimination half-life (ln(2) * V/CL)",
+    "Analytical Tmax",
+    "1 mg/kg cortisol nadir (% suppression)",
+    "10 mg/kg cortisol nadir (% suppression)",
+    "10 mg/kg cortisol at 480 h post-dose (% of baseline)"
+  ),
+  Value = c(
+    sprintf("%.2f ng/mL", r0_ref),
+    sprintf("%.2e", ss_rel_err),
+    sprintf("%.2e", pk_rel_err),
+    sprintf("%.2f h", thalf_ref),
+    sprintf("%.2f h", tmax_ref),
+    sprintf("%.1f ng/mL (%.1f%%)", nadir_1, 100 * (1 - nadir_1 / r0_ref)),
+    sprintf("%.1f ng/mL (%.1f%%)", nadir_10, 100 * (1 - nadir_10 / r0_ref)),
+    sprintf("%.1f ng/mL (%.1f%%)", recov_10_480, 100 * recov_10_480 / r0_ref)
+  )
+)
+
+knitr::kable(summary_checks, caption = "Deterministic structural verification checks.")
+```
+
+# Replicate published figures
+
+## Figure 4: GRM-01 plasma concentration and cortisol suppression (10 mg/kg)
+
+Figure 4 of Jakob et al. (2025) displays overlay plots of GRM-01 plasma
+concentration (left axis, logarithmic scale from 0.001 to 10 umol/L, red) and
+plasma cortisol concentration (right axis, linear scale from 0 to 300 ng/mL,
+blue) after a single oral dose of 10 mg/kg administered at study time 96 h,
+with a horizontal black reference line at `IC50 = 211 nM` (`0.211 umol/L`).
+
+```{r figure-4, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 4 of Jakob 2025: typical-value overlay of GRM-01 plasma
+# concentration (log10 umol/L) and plasma cortisol (ng/mL) after a single
+# 10 mg/kg oral dose at study time 96 h.
+df_fig4 <- sim_fig4 |>
+  dplyr::filter(treatment == "10 mg/kg")
+
+# Map cortisol [0, 300] ng/mL onto the log10(Cc_umol) range [-3, 1] for a
+# dual-axis overlay matching Figure 4 of Jakob 2025.
+cort_to_logc <- function(y) -3 + 4 * (y / 300)
+logc_to_cort <- function(z) 300 * (z + 3) / 4
+
+df_pk_plot <- df_fig4 |>
+  dplyr::filter(time >= 96, Cc_umol >= 0.0005) |>
+  dplyr::mutate(y_logc = log10(Cc_umol))
+
+df_pd_plot <- df_fig4 |>
+  dplyr::mutate(y_logc = cort_to_logc(cortisol))
+
+ggplot() +
+  geom_hline(yintercept = log10(0.211), color = "black", linewidth = 0.5) +
+  annotate(
+    "text",
+    x = 560, y = log10(0.211) + 0.16,
+    label = "IC50 = 211 nM",
+    hjust = 1, size = 3.2
+  ) +
+  geom_line(
+    data = df_pk_plot,
+    aes(x = time, y = y_logc, color = "GRM-01 (umol/L)"),
+    linewidth = 0.9
+  ) +
+  geom_line(
+    data = df_pd_plot,
+    aes(x = time, y = y_logc, color = "Cortisol (ng/mL)"),
+    linewidth = 0.9
+  ) +
+  scale_color_manual(
+    name = NULL,
+    values = c("GRM-01 (umol/L)" = "#D62728", "Cortisol (ng/mL)" = "#1F77B4")
+  ) +
+  scale_x_continuous(breaks = seq(0, 576, by = 96), limits = c(0, 576)) +
+  scale_y_continuous(
+    name = "GRM-01 concentration (umol/L)",
+    limits = c(-3, 1),
+    breaks = -3:1,
+    labels = c("0.001", "0.01", "0.1", "1", "10"),
+    sec.axis = sec_axis(
+      ~ logc_to_cort(.),
+      name = "Cortisol level (ng/mL)",
+      breaks = seq(0, 300, by = 100)
+    )
+  ) +
+  labs(
+    x = "Study time (h)",
+    title = "Figure 4 replication -- 10 mg/kg single oral GRM-01 in cynomolgus monkeys",
+    caption = paste(
+      "Replicates Figure 4 of Jakob 2025 (typical-value PK/PD fit; dose at 96 h,",
+      "implied MW = 476.2 g/mol)."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Dose-response comparison across 1 mg/kg and 10 mg/kg
+
+Jakob et al. (2025) note that the 1 mg/kg oral dose produced only limited
+cortisol suppression (data not shown in Figure 4), whereas 10 mg/kg produced
+strong, sustained suppression recovering over 6--12 days. The faceted plot
+below shows the typical-value trajectories for both studied doses.
+
+```{r dose-comparison, fig.width = 7, fig.height = 4.2}
+df_panels <- dplyr::bind_rows(
+  sim_fig4 |>
+    dplyr::filter(time >= 96) |>
+    dplyr::transmute(
+      time = time - 96,
+      treatment,
+      panel = "GRM-01 concentration (umol/L)",
+      value = Cc_umol
+    ),
+  sim_fig4 |>
+    dplyr::filter(time >= 96) |>
+    dplyr::transmute(
+      time = time - 96,
+      treatment,
+      panel = "Plasma cortisol (ng/mL)",
+      value = cortisol
+    )
+)
+
+ggplot(df_panels, aes(x = time, y = value, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~ panel, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 480, by = 96)) +
+  labs(
+    x = "Time post-dose (h)",
+    y = NULL,
+    color = "Oral dose",
+    title = "Typical-value GRM-01 PK and plasma cortisol suppression by dose",
+    caption = "Comparison of the 1 mg/kg and 10 mg/kg single-dose arms from Jakob 2025."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# PKNCA validation
+
+Noncompartmental pharmacokinetic parameters for the 1 mg/kg and 10 mg/kg oral
+doses are computed from the simulated `Cc` trajectories (converted from `nmol/L`
+to `umol/L` to match Supplementary Table S4) using `PKNCA`.
+
+```{r pknca}
+# Keep only !is.na(Cc) and guarantee a time = 0, Cc = 0 row per (id, treatment)
+sim_pknca <- sim_nca_raw |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0) / 1000) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_pknca <- dplyr::bind_rows(
+  sim_pknca,
+  sim_pknca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_pknca <- events_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(amt = amt / 1000) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_pknca,
+  Cc ~ time | treatment + id,
+  concu = "umol/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_pknca,
+  amt ~ time | treatment + id,
+  doseu = "umol/kg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+Supplementary Table S4 of Jakob et al. (2025) reports mean +/- SD single-dose
+oral NCA parameters for male cynomolgus monkeys at 1 mg/kg (`n = 3`) and
+10 mg/kg (`n = 3`). Note that Supplementary Table S4 prints `umol/mL` and
+`h*umol/mL`, which is a typographical error for `umol/L` and `h*umol/L` as
+confirmed by Figure 4's y-axis (`umol/L`) and Table 4's `Cmax` units
+(`umol/L`).
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "1 mg/kg",  0.423, 6.00,  22.4,     22.5,        38.9,
+  "10 mg/kg", 3.53,  9.33,  250,      250,         40.1
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "umol/L",
+    tmax = "h",
+    auclast = "h*umol/L",
+    aucinf.obs = "h*umol/L",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated typical-value NCA vs. published mean NCA (Jakob 2025",
+    "Supplementary Table S4, using implied MW = 476.2 g/mol).",
+    "* differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All five NCA metrics for the 10 mg/kg group (`Cmax`, `Tmax`, `AUClast`,
+`AUC0-inf`, and `t1/2`) and the exposure and elimination metrics for the
+1 mg/kg group (`AUClast`, `AUC0-inf`, and `t1/2`) agree with Supplementary Table
+S4 within 1--11%. Two rows at 1 mg/kg exceed the 20% flag:
+
+* `Tmax` at 1 mg/kg (`+58.3%`, simulated 9.5 h vs. published mean `6.00 +/- 5.29 h`):
+  the 1 mg/kg cohort contained only three monkeys sampled on a coarse schedule
+  (`2, 4, 8, 12 h`) with a large SD (`5.29 h`), whereas the pooled linear
+  1-compartment model uses a single `Ka = 0.329 1/h` across both doses, giving
+  a dose-invariant analytical `Tmax = 9.43 h` that matches the 10 mg/kg cohort
+  (`9.33 +/- 2.31 h`) within 2%.
+* `Cmax` at 1 mg/kg (`-22.4%`, simulated 0.328 vs. published mean
+  `0.423 +/- 0.0311 umol/L`): observed `Cmax` increased 8.3-fold between the
+  independent 1 mg/kg and 10 mg/kg cohorts while `AUC0-inf` increased 11.1-fold;
+  the linear 1-compartment fit scales strictly 10-fold between doses and matches
+  `AUC0-inf` at 1 mg/kg within `-1.4%`.
+
+# Assumptions and deviations
+
+* **Unreported inter-individual variability and residual error.** Figure 4 of
+  Jakob et al. (2025) displays individual animal model fits in Phoenix NLME v8.1,
+  indicating that random effects were estimated, but Table 3 reports only the
+  typical values (`tv`) with SE and RSE and omits all OMEGA and residual-error
+  estimates. No variance parameters were invented; the packaged model carries no
+  `eta` terms and encodes `propSd` and `addSd_cortisol` as `fixed(0)`
+  placeholders.
+* **Molar dosing units and implied molecular weight.** To keep the model
+  equations free of an unprinted constant, `depot` and `central` carry amounts
+  in `nmol/kg` so `central / vc` directly yields `nmol/L` (`= nM`), matching
+  `tv IC50 = 211 nmol/L`. Converting the paper's 1 and 10 mg/kg oral doses for
+  validation uses `MW = 476.2 g/mol`, derived from the individual beagle dog IV
+  `CL` and `AUC` entries in Table 4 (`476.6` and `475.9 g/mol`).
+* **Typographical concentration unit in Table 4 and Supplementary Table S4.**
+  Supplementary Table S4 prints `Cmax` as `umol/mL` and `AUC` as `h*umol/mL`
+  (and Table 4 prints `AUC` as `h*umol/mL` while printing `Cmax` as `umol/L`).
+  Figure 4 (`GRM-01 concentration (umol/L)`, peaking near `3.5 umol/L` after
+  10 mg/kg) and mass balance confirm that the true units are `umol/L` and
+  `h*umol/L`.
+* **Unconstrained `Imax = 1.03`.** Table 3 estimates `tv Imax = 1.03 +/- 0.04`
+  without clamping at 1.0. Because `imax * Cc / (ec50 + Cc)` reaches at most
+  `0.967` at the 10 mg/kg peak (`3.28 umol/L`), cortisol production remains
+  strictly positive over the entire studied dose range. Users simulating doses
+  that produce `Cc > 7033 nmol/L` (`~7.0 umol/L`, above ~33 mg/kg) should note
+  that the linear inhibition factor `1 - imax * Cc / (ec50 + Cc)` becomes
+  negative beyond that concentration.
+* **Human 2-compartment allometric PK model not extracted.** Jakob et al. (2025)
+  also describe a NONMEM 7.4 allometric 2-compartment popPK model pooling four
+  animal species across eight preclinical studies, but report only predicted
+  human summary `CL` (`0.25 mL/min/kg` = `1.05 L/h` in a 70-kg human), `Vss`
+  (`2.124 L/kg` = `149 L`), and `t1/2` (`~98 h`). Because `Vc`, `Vp`, `Q`, `Ka`,
+  `F`, IIV, and residual error are not reported, that model cannot be
+  reconstructed from the publication.
+* **Erratum check.** The published PMC full-text article (version 1, 2025)
+  contains no erratum or correction notice; live publisher erratum feeds were
+  not queried in this offline environment.
