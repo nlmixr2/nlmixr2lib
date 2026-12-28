@@ -1,0 +1,297 @@
+---
+title: "Intravascular triggered drug delivery (Ten Hagen 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Intravascular triggered drug delivery (Ten Hagen 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("TenHagen_2021_carboxyfluorescein_qsp")()$reference`
+* Description: `r readModelDb("TenHagen_2021_carboxyfluorescein_qsp")()$description`
+* Article: [Commun Biol 4:920 (2021)](https://doi.org/10.1038/s42003-021-02428-z)
+
+Ten Hagen and colleagues developed an in vivo-parameterised computational model
+for **intravascular triggered drug delivery systems (IV-DDS)**: nanoparticles
+(here temperature-sensitive liposomes, TSL) that carry a non-bioavailable drug
+through the circulation and release it only inside a target region once a trigger
+(here mild hyperthermia) is applied. The model couples a *vascular
+concentration-gradient model* along the tumour microvasculature to a
+*multi-compartment model* of systemic plasma, systemic tissue and tumour
+interstitium (extravascular-extracellular space, EES). Carboxyfluorescein (CF),
+a fluorescent dye with negligible cellular uptake, serves as the model drug so
+that fluorescence converts directly to concentration.
+
+## Structural model and the closed-form gradient reduction
+
+The gradient model (Eqs 9-10) is a pair of ordinary differential equations in
+the **normalised capillary coordinate** `x` (0 at the supplying artery, 1 at the
+draining vein), solved at each time step of the compartmental model. Because both
+equations are *linear in `x`* with coefficients that are constant in `x` at a
+given time, they have an exact closed-form solution, which the packaged model
+uses so that the whole system becomes four time-ODEs that `rxode2` can integrate
+directly:
+
+* encapsulated drug falls linearly along the capillary (Eq 10), so the fraction
+  released over the full transit is `min(1, TT/trel)`, where `TT` is the tissue
+  transit time and `trel` the IV-DDS release time;
+* free (released) drug follows a linear ODE in `x` with a constant release source
+  (Eq 9); its outlet concentration `cpt_out = cpT(x=1)` has a two-region
+  exponential closed form;
+* the amount extracted by tissue over the capillary (Eq 11) is obtained by mass
+  balance along `x`: `cextr_out = released - (cpt_out - cp_sys)`, which for free
+  drug reduces to `(cp_sys - ce_ees) * EF` with the first-pass extraction
+  fraction `EF = 1 - exp(-PS/Fp)` (Eq 6).
+
+The four states are tumour EES free drug (`ce_ees`), systemic plasma free drug
+(`cp_sys`), systemic tissue free drug (`ct_sys`) and systemic plasma
+encapsulated drug (`cpdds_sys`). The full derivation is documented inline in
+`inst/modeldb/therapeuticArea/TenHagen_2021_carboxyfluorescein_qsp.R`.
+
+# Population
+
+The parameters were measured in male C57BL/6 mice (~12 weeks, ~20 g) bearing
+subcutaneous Lewis lung carcinoma (LLC) implanted in a dorsal skin-fold window
+chamber and imaged by intravital confocal microscopy ~1 week after implantation
+(n = 9 across the free-dye, fast-TSL and slow-TSL arms, n = 3 each). Tumour
+transport parameters (plasma/extravascular volume fractions, permeability-surface
+area product, transit time) come from the intravital imaging; systemic PK
+parameters (initial distribution volume, distribution and elimination rate
+constants) come from serial blood sampling after free-dye injection (Table 1,
+Supplementary Table S2). The dye dose for the window-chamber studies was
+8 umol/kg (60 ug in a 20 g mouse).
+
+The population metadata is available programmatically via
+`readModelDb("TenHagen_2021_carboxyfluorescein_qsp")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source; the table
+collects them.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `PS` (permeability-surface area product) | 0.012 1/s | Table 1 / Table S2; SD Table S4 (0.012 +/- 0.005) |
+| `TT` (tissue transit time) | 5.0 s | Table 1 / Table S2; SD Table S4 (5.0 +/- 0.5) |
+| `vp` (tumour plasma volume fraction, imaging window) | 0.23 | Table 1 / Table S2; SD Table S4 (0.23 +/- 0.07) |
+| `ve` (tumour extravascular volume fraction) | 0.71 | Table S2; SD Table S4 (0.71 +/- 0.09) |
+| `VD` (initial volume of distribution, free drug) | 8.99 mL | Table 1 / Table S2; SD Table S4 (8.99 +/- 0.58) |
+| `kp` (plasma -> tissue rate constant) | 1.29e-3 1/s | Table 1 / Table S2; SD Table S4 |
+| `kt` (tissue -> plasma rate constant) | 0.90e-3 1/s | Table 1 / Table S2; SD Table S4 |
+| `ke` (elimination rate constant) | 0.80e-3 1/s | Table 1 / Table S2; SD Table S4 |
+| `trel` (IV-DDS release time at 42 C) | 8.2 s (fTSL) / 63.0 s (sTSL) | Table 2 / Table S2 / Table S3; SD Table S4 |
+| `VpS` (systemic plasma volume = IV-DDS Vd) | 1120 uL | Table S2 (20 g animal) |
+| `VpT` (tumour plasma volume) | 0.16 uL | Table S2 (= VT * vp^T) |
+| `ID` (injected dose) | 60 ug | Table S2 (8 umol/kg, 20 g) |
+| `Fp = vp / TT` | 0.047 mL/(mL*s) | Eq 5 / Eq 18 |
+| `EF = 1 - exp(-PS/Fp)` | 0.22 | Eq 6 / Table 2 |
+| gradient ODEs (Eqs 9-11) | n/a | Methods "Vascular gradient model" |
+| compartment ODEs (Eqs 12-15) | n/a | Methods "Compartmental model" (images Equ14-17) |
+
+```{r load}
+mod <- readModelDb("TenHagen_2021_carboxyfluorescein_qsp")
+# Deterministic typical-value model for the published-figure replications.
+mod_typ <- rxode2::zeroRe(mod)
+
+ID <- 60 # ug injected dye (Table S2)
+VD <- 8.99 # mL, free-drug initial Vd
+VpS <- 1.120 # mL, systemic plasma volume = IV-DDS Vd
+```
+
+# Free (unencapsulated) drug - replicates Figure 2
+
+A free-drug bolus distributes immediately into the systemic plasma volume
+(`cp_sys(0) = ID/VD`); the dye is extracted into the tumour EES and cleared
+systemically. This reproduces the free-dye delivery kinetics of Figure 2c, d.
+
+```{r figure-2}
+ev_free <- rxode2::et(amt = ID / VD, cmt = "cp_sys", time = 0) |>
+  rxode2::et(seq(0, 1200, by = 4)) # 0-20 min, 4 s grid (imaging cadence)
+
+sim_free <- rxode2::rxSolve(mod_typ, ev_free, returnType = "data.frame")
+
+sim_free |>
+  dplyr::select(time, `Tumour EES` = ce_ees, `Systemic plasma` = cp_sys) |>
+  tidyr::pivot_longer(-time, names_to = "compartment", values_to = "conc") |>
+  ggplot(aes(time / 60, conc, colour = compartment)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (min)", y = "CF concentration (ug/mL)", colour = NULL,
+    title = "Figure 2 - free (unencapsulated) dye delivery kinetics",
+    caption = "Replicates Figure 2c, d of Ten Hagen 2021."
+  )
+```
+
+```{r figure-2-metrics}
+peak_free <- max(sim_free$ce_ees)
+# AUC of EES concentration over 0-20 min (time in s -> min)
+auc_free <- with(
+  sim_free,
+  sum(diff(time) * (head(ce_ees, -1) + tail(ce_ees, -1)) / 2) / 60
+)
+EF <- sim_free$EF[1]
+tibble::tibble(
+  Quantity = c("Peak EES conc (ug/mL)", "AUC EES 0-20 min (ug/mL*min)", "Extraction fraction EF"),
+  Simulated = round(c(peak_free, auc_free, EF), 2),
+  `Ten Hagen 2021` = c("5.7 (model) / 5.4 in vivo", "58.2 (model) / 56.9 in vivo", "0.22")
+) |>
+  knitr::kable(caption = "Free-drug validation against Table S1 / Table 2.")
+```
+
+The simulated peak EES concentration, AUC and extraction fraction reproduce the
+paper's computer-model and in vivo values (Table S1, `EF` in Table 2).
+
+# IV-DDS: fast vs slow TSL - replicates Figure 4
+
+For the TSL studies the encapsulated dye is distributed in systemic plasma
+(`cpdds_sys(0) = ID/VpS`) before triggered release. During hyperthermia the
+release time `trel` controls how much drug is released during each microvascular
+transit; the faster fTSL (`trel = 8.2 s`) achieves a much higher EES plateau
+than the slower sTSL (`trel = 63 s`). This reproduces Figure 4c, d.
+
+```{r figure-4}
+ev_tsl <- rxode2::et(amt = ID / VpS, cmt = "cpdds_sys", time = 0) |>
+  rxode2::et(seq(0, 1200, by = 10)) # 0-20 min, 10 s grid (TSL imaging cadence)
+
+sim_ftsl <- rxode2::rxSolve(mod_typ, ev_tsl, returnType = "data.frame") |>
+  dplyr::mutate(formulation = "fTSL (trel = 8.2 s)")
+sim_stsl <- rxode2::rxSolve(mod_typ, ev_tsl,
+  params = c(ltrel = log(63)), returnType = "data.frame"
+) |>
+  dplyr::mutate(formulation = "sTSL (trel = 63 s)")
+
+dplyr::bind_rows(sim_ftsl, sim_stsl) |>
+  ggplot(aes(time / 60, ce_ees, colour = formulation)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (min)", y = "Tumour EES CF concentration (ug/mL)", colour = NULL,
+    title = "Figure 4 - IV-DDS (TSL) delivery kinetics",
+    caption = "Replicates Figure 4c, d of Ten Hagen 2021 (constant 42 C release time)."
+  )
+```
+
+```{r figure-4-metrics}
+plateau_ftsl <- max(sim_ftsl$ce_ees)
+plateau_stsl <- max(sim_stsl$ce_ees)
+tibble::tibble(
+  Quantity = c(
+    "fTSL plateau EES (ug/mL)", "sTSL plateau EES (ug/mL)",
+    "fTSL / sTSL plateau ratio"
+  ),
+  Simulated = round(c(plateau_ftsl, plateau_stsl, plateau_ftsl / plateau_stsl), 2),
+  `Ten Hagen 2021` = c("18.2 (model) / 25.9 in vivo", "2.5 (model) / 2.5 in vivo", "~10")
+) |>
+  knitr::kable(caption = "IV-DDS validation against Table S1.")
+```
+
+The model reproduces the central finding: the fast-releasing fTSL delivers an
+order of magnitude more drug to the tumour EES than the slow-releasing sTSL. The
+plateau magnitudes are slightly below the paper's values because the published
+simulations used the measured time-varying tumour temperature (Figure 4a), under
+which `trel` ramps down as the tumour heats, whereas the replication here holds
+`trel` at its 42 C value throughout (see Assumptions and deviations).
+
+# Parameter uncertainty (reproduces the Figure 2d error bands)
+
+The paper propagates the measured parameter uncertainty (Table S4) through a
+Monte-Carlo simulation, drawing every non-derived input from an independent
+log-normal distribution; the resulting spread is shown as error bars in
+Figures 2d and 4d. The packaged model encodes exactly those distributions as its
+IIV blocks, so a stochastic `rxSolve` reproduces the uncertainty band.
+
+```{r uncertainty}
+rxode2::rxSetSeed(20211)
+n_mc <- 200L # uncertainty replicates (<= 200 per arm)
+ev_mc <- rxode2::et(amt = ID / VD, cmt = "cp_sys", time = 0) |>
+  rxode2::et(seq(0, 1200, by = 20))
+
+sim_mc <- rxode2::rxSolve(mod, ev_mc, nSub = n_mc, returnType = "data.frame")
+
+sim_mc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    lo = quantile(ce_ees, 0.05, na.rm = TRUE),
+    mid = quantile(ce_ees, 0.50, na.rm = TRUE),
+    hi = quantile(ce_ees, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 60, mid)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (min)", y = "Tumour EES CF concentration (ug/mL)",
+    title = "Free-drug EES delivery with parameter uncertainty",
+    caption = "Median and 5th-95th percentile band (Table S4 Monte-Carlo inputs)."
+  )
+```
+
+# Validation assertions
+
+These deterministic checks (typical-value model, so reproducible across machines)
+pin the structural behaviour against the paper. Bounds are set around the paper's
+reported values with headroom, not at exact matches.
+
+```{r assertions}
+stopifnot(
+  # Free drug: peak EES, AUC and extraction fraction near Table S1 / Table 2.
+  peak_free > 4 && peak_free < 7, # paper model 5.7, in vivo 5.4
+  auc_free > 50 && auc_free < 65, # paper model 58.2, in vivo 56.9
+  EF > 0.20 && EF < 0.25, # paper 0.22
+  # IV-DDS: fTSL far outperforms sTSL; plateaus bracket the paper values.
+  plateau_ftsl > 10 && plateau_ftsl < 25, # paper model 18.2
+  plateau_stsl > 1 && plateau_stsl < 4, # paper model 2.5
+  plateau_ftsl / plateau_stsl > 3 # paper ~10x; robust lower bound
+)
+```
+
+# Assumptions and deviations
+
+- **Vascular-gradient reduction.** The spatial gradient equations (Eqs 9-11) are
+  solved in exact closed form rather than numerically along `x`; because they are
+  linear in `x`, this is an algebraic identity, not an approximation. The extraction
+  term uses the mass-balance identity `cextr_out = released - (cpt_out - cp_sys)`
+  (Eq 11 integrated over `x`).
+- **Plasma volume fraction in `Fp`.** The maintainers compute `Fp = vp / TT` with
+  the imaging-window plasma volume fraction `vp = 0.23` (Eq 5 / Eq 18;
+  `0.23 / 5 = 0.047`, matching the tabulated `Fp`). Supplementary Table S4's note
+  writes `Fp = vp^T / TT` with the whole-tumour fraction, but that would give
+  `0.16 / 5 = 0.032`, not the tabulated `0.047`; the imaging-window `vp` is used
+  because it reproduces the table.
+- **`ve` in the EES equation.** Eq 12 (image Equ14) divides by the total tumour
+  extravascular volume fraction `ve = 0.71` as written; the available fraction
+  `ve,av = 0.28` and `kav` appear only in the fluorescence-to-concentration
+  calibration (Eq 4), not in the forward concentration ODEs, and so are not used
+  here.
+- **TSL release time held constant.** The published TSL simulations use the
+  measured time-varying tumour temperature (Figure 4a) mapped through the in vitro
+  temperature-release relationship (Table S3) to a time-varying `trel`. The
+  replication here holds `trel` at its 42 C value (8.2 s for fTSL, 63 s for sTSL),
+  which gives EES plateaus slightly below the paper's (fTSL ~17 vs 18.2; sTSL ~2.2
+  vs 2.5) and a fast/slow ratio of ~8 rather than ~10. A user can supply any
+  `trel` (constant per solve) to explore other temperatures or formulations.
+- **Multiple IV-DDS passes neglected.** The main-text model (reproduced here)
+  assigns a single release time per solve. The paper's Supplementary Note 2 shows
+  that neglecting the altered release of liposomes recirculating for a second or
+  third tumour pass introduces <= 2.7% error for fTSL and <= 0.9% for sTSL under
+  the experimental conditions, so the simplification is retained.
+- **Parameter uncertainty encoded as IIV.** The log-normal IIV blocks reproduce
+  the paper's Monte-Carlo parameter-uncertainty inputs (Table S4), drawn as
+  independent log-normal distributions; they represent measurement uncertainty in
+  the fixed in vivo parameters, **not** between-subject variability. `zeroRe()`
+  gives the deterministic typical-value model used for the figure replications.
+  Derived parameters (`Fp`, `VpT`, `ve,av`) are not given their own uncertainty,
+  matching the paper's exclusion of derived quantities from the Monte-Carlo set.
+- **Deterministic transport core.** Ten Hagen 2021 reports no residual-error model
+  and no between-subject random effects; none are encoded.
+- No correction notice for this article was found as of 2026-12-26.

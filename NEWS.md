@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chen 2021 whole-body circulatory neutrophil QSP model ([doi:10.1002/psp4.12620](https://doi.org/10.1002/psp4.12620)) -- healthy adult volunteers (111In-labeled neutrophil tracer kinetics, pegfilgrastim and filgrastim PK/PD) and adults with advanced solid malignancies on paclitaxel plus carboplatin.
+- Add Ten Hagen 2021 carboxyfluorescein intravascular triggered drug delivery QSP model ([doi:10.1038/s42003-021-02428-z](https://doi.org/10.1038/s42003-021-02428-z)) -- Lewis lung carcinoma tumour-bearing mice.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
