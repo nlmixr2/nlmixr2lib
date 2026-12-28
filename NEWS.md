@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Krishna 2018 donepezil ([doi:10.1039/c8ra03379j](https://doi.org/10.1039/c8ra03379j)) -- preclinical healthy male Wistar rats.
+- Add Olofsen 2022 buprenorphine and fentanyl competitive mu-opioid receptor respiratory-depression PK/PD model ([doi:10.1172/jci.insight.156973](https://doi.org/10.1172/jci.insight.156973)) -- opioid-naive volunteers and individuals with chronic high-dose opioid use.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
