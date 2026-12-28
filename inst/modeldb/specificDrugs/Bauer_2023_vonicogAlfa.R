@@ -36,6 +36,7 @@ Bauer_2023_vonicogAlfa <- function() {
   # production / removal balance rather than an abstract effect site, so it is
   # declared as a paper-specific compartment rather than reusing `effect`.
   paper_specific_compartments <- c("fviii")
+  paper_specific_parameters <- c("bl_vwf")
 
   units <- list(
     time = "h",

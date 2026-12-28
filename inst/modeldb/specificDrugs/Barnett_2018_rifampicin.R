@@ -60,7 +60,7 @@ Barnett_2018_rifampicin <- function() {
     lcl  <- log(3.97);  label("Apparent oral clearance CL/F (L/h)")                       # Table 1, RIF row 'CL (L/h)' = 3.97
     lvc  <- log(24.7);  label("Apparent central volume of distribution V/F (L)")          # Table 1, RIF row 'V (L)' = 24.7
     lmtt <- log(0.74);  label("Mean transit time MTT through the absorption chain (h)")   # Table 1, RIF row 'MTT (h)' = 0.74
-    lnn  <- log(8.63);  label("Number of transit compartments NN, estimated on a continuous scale (unitless)") # Table 1, RIF row 'n' = 8.63
+    lntr  <- log(8.63);  label("Number of transit compartments NN, estimated on a continuous scale (unitless)") # Table 1, RIF row 'n' = 8.63
 
     # IIV -- log-normal variances computed from Table 1 IIV CV% column
     # via the standard omega^2 = log(1 + CV^2) conversion.
@@ -68,7 +68,7 @@ Barnett_2018_rifampicin <- function() {
     etalcl  ~ log(1 + 0.307^2)  # Table 1, RIF IIV CL  = 30.7% CV
     etalvc  ~ log(1 + 0.195^2)  # Table 1, RIF IIV V   = 19.5% CV
     etalmtt ~ log(1 + 0.691^2)  # Table 1, RIF IIV MTT = 69.1% CV
-    etalnn  ~ log(1 + 0.243^2)  # Table 1, RIF IIV n   = 24.3% CV
+    etalntr  ~ log(1 + 0.243^2)  # Table 1, RIF IIV n   = 24.3% CV
 
     # IOV -- Barnett 2018 reports a single shared IOV variance per
     # parameter (ka, V, MTT) across study occasions. Encoded with the
@@ -107,7 +107,7 @@ Barnett_2018_rifampicin <- function() {
     cl  <- exp(lcl  + etalcl)
     vc  <- exp(lvc  + etalvc  + iov_vc)
     mtt <- exp(lmtt + etalmtt + iov_mtt)
-    nn  <- exp(lnn  + etalnn)
+    ntr  <- exp(lntr  + etalntr)
 
     kel <- cl / vc
 
@@ -116,7 +116,7 @@ Barnett_2018_rifampicin <- function() {
     # function delivers the closed-form gamma-PDF input to depot;
     # bioavailability on depot is set to 0 so that the bolus content
     # does not enter and only the transit-chain rate drives absorption.
-    d/dt(depot)   <- transit(nn, mtt) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt) - ka * depot
     d/dt(central) <-                    ka * depot - kel * central
 
     f(depot) <- 0

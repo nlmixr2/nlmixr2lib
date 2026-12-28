@@ -1,0 +1,336 @@
+---
+title: "Imatinib (Park 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Imatinib (Park 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Park_2016_imatinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Park_2016_imatinib"))$description`
+* Article: <https://doi.org/10.12793/tcp.2016.24.2.96>
+
+Park et al. pooled the reference-formulation (Gleevec) periods of three
+bioequivalence studies of imatinib mesylate in healthy Korean men and fitted a
+two-compartment model in NONMEM 7.3 (FOCE-I). Absorption is a first-order
+process whose rate constant rises with time after the dose along a Weibull
+curve, `ka(t) = 1 - exp(-(KA1 * t)^GAMMA)`. Age was the only covariate
+retained, as a power effect on Vc/F and Q/F.
+
+# Population
+
+112 healthy Korean male volunteers aged 20-45 years (mean 25.6) and weighing
+52.8-85.9 kg (mean 67.1) contributed 1,773 plasma concentrations (Park 2016
+Table 1). Each received one oral dose of the reference formulation: 100 mg in
+study 3 (n = 36, sampled to 60 h) or 400 mg in studies 1 and 2 (n = 76,
+sampled to 72 h). Plasma imatinib was measured by HPLC-MS/MS with an LLOQ of
+3 ng/mL (100 mg study) or 5 ng/mL (400 mg studies) (Table 2).
+
+The same information is available programmatically via
+`readModelDb("Park_2016_imatinib")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F) | 13.6 L/h | Table 5, theta1 |
+| `lvc` (Vc/F at age 24) | 153 L | Table 5, theta2 |
+| `lvp` (Vp/F) | 64 L | Table 5, theta3 |
+| `lq` (Q/F at age 24) | 8.64 L/h | Table 5, theta4 |
+| `lra` (KA1, Weibull scale) | 0.998 1/h | Table 5, theta5 |
+| `lgam1` (GAMMA, Weibull shape) | 2.24 | Table 5, theta6 |
+| `lkamax` | 1 1/h, fixed | Implicit unit coefficient of the p. 98 equation and Figure 1 |
+| `e_age_vc` | 0.312 | Table 5, theta9; `Vc = theta2 * (Age/24)^theta9` |
+| `e_age_q` | 0.531 | Table 5, theta10; `Q = theta4 * (Age/24)^theta10` |
+| `etalcl`, `etalvc` block | 0.0548, 0.0519, 0.0852 | Table 5, omega11, omega12, omega22 |
+| `etalvp`, `etalq` block | 0.129, 0.212, 0.448 | Table 5, omega33, omega34, omega44 |
+| `etalra` | 0.362 | Table 5, omega55 |
+| `etalgam1` | 0.483 | Table 5, omega66 |
+| `propSd` | sqrt(0.108) = 0.329 | Table 5, sigma2^2 (proportional part) |
+| `addSd` | sqrt(0.0001) = 0.01 ng/mL, fixed | Table 5, sigma1^2 (additive part, fixed) |
+| `ka(t) = 1 - exp(-(KA1 * t)^GAMMA)` | n/a | Methods p. 98 equation; Figure 1 |
+| `Pj = TVP * exp(eta_j)` | n/a | Methods p. 98 |
+| `DV = IPRED * (1 + eps_prop) + eps_add` | n/a | Methods p. 98 |
+| Two-compartment disposition, first-order elimination | n/a | Results p. 98; Figure 1 |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The cohort below has 200
+subjects per dose group. Age is drawn from a right-skewed distribution on the
+studied 20-45 year range with a mean near the reported 25.6 years; values
+outside the range are redrawn rather than clamped.
+
+```{r cohort}
+set.seed(2016)
+rxode2::rxSetSeed(2016)
+
+draw_age <- function(n) {
+  age <- 20 + rgamma(n, shape = 1.2, scale = 4.6)
+  bad <- age > 45
+  while (any(bad)) {
+    age[bad] <- 20 + rgamma(sum(bad), shape = 1.2, scale = 4.6)
+    bad <- age > 45
+  }
+  age
+}
+
+obs_times <- sort(unique(c(seq(0, 12, by = 0.25), seq(13, 72, by = 1))))
+
+make_cohort <- function(n, dose, id_offset = 0L) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    AGE = draw_age(n),
+    treatment = paste(dose, "mg")
+  )
+  dose_rows <- subj |>
+    mutate(time = 0, evid = 1L, amt = dose, cmt = "depot")
+  obs_rows <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+  bind_rows(dose_rows, obs_rows) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_cohort(200, 100, id_offset = 0L),
+  make_cohort(200, 400, id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+summary(distinct(events, id, AGE)$AGE)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Park_2016_imatinib")
+sim <- rxode2::rxSolve(mod, events = events, keep = c("treatment", "AGE")) |>
+  as.data.frame()
+
+# Typical-value solve at the reference age of 24 years.
+mod_typical <- mod |> rxode2::zeroRe()
+typ_events <- bind_rows(
+  make_cohort(1, 100, id_offset = 0L),
+  make_cohort(1, 400, id_offset = 1L)
+) |>
+  mutate(AGE = 24)
+typ <- rxode2::rxSolve(mod_typical, events = typ_events, keep = "treatment") |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 4: visual predictive check by dose
+
+The red median curves of Figure 4 were digitised by the maintainers from the
+figure image (axes calibrated on the tick marks).
+
+```{r figure-4}
+digitised_median <- tibble::tribble(
+  ~treatment, ~time, ~Cc_paper,
+  "100 mg",   1,     204,
+  "100 mg",   2,     386,
+  "100 mg",   3.25,  440,
+  "100 mg",   6,     359,
+  "100 mg",   12,    210,
+  "100 mg",   24,    96,
+  "100 mg",   48,    27,
+  "400 mg",   1,     699,
+  "400 mg",   2,     1463,
+  "400 mg",   3.25,  1731,
+  "400 mg",   6,     1432,
+  "400 mg",   12,    831,
+  "400 mg",   24,    389,
+  "400 mg",   48,    108
+)
+
+vpc <- sim |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "red") +
+  geom_point(data = digitised_median, aes(time, Cc_paper), shape = 1) +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Imatinib concentration (ng/mL)",
+    caption = paste(
+      "Replicates Figure 4 of Park 2016: simulated median (red) and",
+      "5th-95th percentiles; open circles are the digitised published median."
+    )
+  )
+```
+
+```{r figure-4-check}
+chk <- vpc |>
+  inner_join(digitised_median, by = c("treatment", "time")) |>
+  mutate(pct_diff = 100 * (Q50 - Cc_paper) / Cc_paper)
+knitr::kable(chk |> select(treatment, time, Cc_paper, Q50, pct_diff),
+  digits = 1,
+  caption = "Simulated median vs the digitised Figure 4 median."
+)
+# The 1 h points lie on the near-vertical rising limb, where a one-pixel
+# error in the digitised curve is worth tens of percent; they are shown but
+# not gated. From 2 h on, the simulated median sat within 7% of the figure.
+chk_gate <- dplyr::filter(chk, time >= 2)
+stopifnot(
+  # A mis-transcribed CL, volume, dose or unit shifts every time point by
+  # tens of percent.
+  abs(median(chk_gate$pct_diff)) < 10,
+  quantile(abs(chk_gate$pct_diff), 0.9) < 15
+)
+```
+
+From 2 h onwards the simulated median follows the published one closely at
+both doses. At 1 h the simulated median is lower than the digitised curve
+(by roughly 20-40%). On that limb the curve climbs about 200 ng/mL per
+0.25 h at 100 mg, and the simulated median reaches the digitised 1 h value
+about 0.25 h later, which is a little over one pixel at the figure's
+resolution (about 4.9 pixels per hour). The digitised curve also reads about
+20 ng/mL at time zero, the width of the plotted line, so the early points
+carry an upward bias of that size.
+
+## Absorption form
+
+The published median peaks at about 3.1-3.25 h for both doses. Read literally,
+`ka(t) = 1 - exp(-(KA1 * t)^GAMMA)` is a rate constant that starts at zero and
+rises to 1 1/h, which places the typical peak at 3.25 h. Reading the same
+expression as a Weibull cumulative fraction absorbed (rate constant equal to
+the Weibull hazard `GAMMA * KA1 * (KA1 * t)^(GAMMA - 1)`) moves the peak to
+1.8 h, outside the figure. The literal reading, printed both in the Methods
+and in Figure 1, is the one packaged.
+
+```{r absorption-check}
+typ_peak <- typ |>
+  group_by(treatment) |>
+  summarise(cmax = max(Cc), tmax = time[which.max(Cc)], .groups = "drop")
+knitr::kable(typ_peak, digits = 2, caption = "Typical-value (age 24) peak.")
+stopifnot(all(typ_peak$tmax >= 2.75 & typ_peak$tmax <= 3.75))
+```
+
+# Mass balance and linearity
+
+With no random effects and AGE = 24, `CL/F * AUC(0-inf)` must return the
+dose, and the 400 mg profile must be exactly four times the 100 mg profile.
+
+```{r mass-balance}
+long_events <- typ_events |>
+  filter(evid == 1) |>
+  bind_rows(
+    typ_events |> distinct(id, AGE, treatment) |>
+      tidyr::crossing(time = seq(0, 600, by = 0.05)) |>
+      mutate(evid = 0L, amt = 0, cmt = "central")
+  ) |>
+  arrange(id, time, desc(evid))
+typ_long <- rxode2::rxSolve(mod_typical, events = long_events,
+  keep = "treatment", atol = 1e-12, rtol = 1e-10
+) |>
+  as.data.frame()
+auc <- typ_long |>
+  group_by(treatment) |>
+  summarise(
+    auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  mutate(dose = c(100, 400), recovered = 13.6 * auc / 1000)
+knitr::kable(auc, digits = 3)
+stopifnot(all(abs(auc$recovered / auc$dose - 1) < 0.005))
+
+ratio <- typ |>
+  select(id, time, Cc) |>
+  tidyr::pivot_wider(names_from = id, values_from = Cc, names_prefix = "id")
+ratio <- ratio[ratio$id1 > 0, ]
+stopifnot(all(abs(ratio$id2 / ratio$id1 - 4) < 1e-4))
+```
+
+# PKNCA validation
+
+The paper reports no NCA table, so the simulated per-dose NCA is shown for
+reference only.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_summary |>
+  dplyr::rename(
+    "Dose" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 1, caption = "Median simulated NCA parameters by dose.")
+```
+
+# Assumptions and deviations
+
+- **Absorption equation.** The Methods equation and Figure 1 both print
+  `ka(t) = 1 - exp(-(k * t)^gamma)` with no multiplier, so the asymptotic rate
+  constant is 1 1/h. It is encoded as a fixed `kamax = 1` 1/h to make the unit
+  explicit; this is not a parameter estimated by the authors. The time `t` is
+  time since the oral dose (`tad(depot)`); the fitted data were all single
+  doses, so the choice of restarting the rise at each dose of a repeated
+  regimen is an extrapolation beyond the data.
+- **IIV assignment of Vp and Q.** Table 5 assigns omega33 = 0.129 to Vp/F and
+  omega44 = 0.448 to Q/F. The abstract lists "Q/F ... 8.64 L/h (35.9%) and
+  Vp/F ... 64 L (67%)", which pairs the same two variances the other way round
+  (sqrt(0.129) = 35.9%, sqrt(0.448) = 67%). The table, which labels each
+  omega element explicitly, is followed.
+- **Residual error scale.** Table 5 labels the residual terms sigma^2, and
+  the Methods describe them as variances, so the proportional SD is
+  sqrt(0.108) = 0.329 and the fixed additive SD is sqrt(0.0001) = 0.01 ng/mL.
+  The two epsilons are independent (`DV = IPRED * (1 + eps_prop) + eps_add`),
+  which corresponds to nlmixr2's default combined (`combined2`) form.
+- **Bootstrap columns.** The bootstrap medians reported for the two
+  covariance elements (0.5837, 0.8028) are on a correlation scale, and some
+  bootstrap 95% intervals in Table 5 do not contain their medians. Only the
+  final-model point estimates are used.
+- **Cohort.** All subjects are men; the age distribution is a skewed draw on
+  20-45 years approximating the reported mean of 25.6 years. Body weight is
+  not a model covariate and is not simulated.
+- **Reference age.** The covariate equations use 24 years, as printed in
+  Table 5, not the cohort mean.
+- **Errata.** No erratum or correction notice was found for this article as
+  of 2026-12-23.

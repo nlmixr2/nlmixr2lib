@@ -1,0 +1,23 @@
+names:
+- DOSE_LOW_AMG221
+type: binary
+scope: specific
+units: (binary)
+description: '1 = dose record is the 3 mg oral AMG 221 dose in the Gibbs 2011 phase
+  1 study; 0 = the 30 or 100 mg oral AMG 221 dose. Sibling of `DOSE_HIGH_EFL`: same
+  drug-suffixed dose-level indicator family, opposite direction of effect (the reduced-bioavailability
+  tier is the flagged tier).'
+reference_category: 0 (30 or 100 mg oral AMG 221, where F1 = 1).
+example_models: Gibbs_2011_amg221.R
+notes: Specific scope because the threshold (3 mg vs 30/100 mg oral AMG 221 as a suspension
+  in healthy obese adults) and the -45.4% bioavailability shift are intrinsically
+  tied to the Gibbs 2011 dose-design and are not transferable to other drugs. Gibbs
+  2011 Discussion attributes the reduced 3 mg bioavailability to a possible high-affinity
+  intestinal-metabolism / transport process saturating at higher doses (Caco-2 permeability
+  plus in vitro CYP3A metabolism with Km > 100 uM, so a 30 mg dose is expected to
+  produce intestinal concentrations high enough to saturate intestinal metabolism);
+  the paper flags an alternative Michaelis-Menten dose-F structure that was not fit
+  because only three discrete dose levels were tested. Per-dose-record indicator;
+  observation rows inherit the indicator from the preceding dose.
+gloss: canonical for low-dose AMG 221 indicator
+section: Formulation / assay / study

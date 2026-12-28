@@ -1,0 +1,27 @@
+names:
+- ALT
+type: continuous
+scope: general
+units: U/L
+description: 'Serum alanine aminotransferase activity (baseline or time-varying).
+  Units: SI; canonical as of 2026-06-19; IU/L is used interchangeably. Document per-model
+  via `covariateData[[ALT]]$units`.'
+source_aliases:
+- alias: SGPT
+  note: '`SGPT` (serum glutamic-pyruvic transaminase; the legacy clinical-chemistry
+    name for ALT, paralleling `SGOT` -> `AST`) -- used in `NA_NA_lidocaine.R` (DDMODEL00000281;
+    binarised at threshold 11 with `SGPT_HIGH = as.integer(SGPT > 11)`).'
+  from: bullet
+example_models:
+- Nikanjam_2019_siltuximab.R
+- Melhem_2022_dostarlimab.R
+- NA_NA_lidocaine.R
+- Nguyen_2022_cemiplimab.R
+- Xie_2022_colistinSulfate.R
+- Yang_2025_axatilimab_irr.R
+- Hughes_2025_ervogastat_clesacostat_liverfat.R
+notes: 'Reference: used with power scaling `(ALT / ref)^exponent`. Hepatic-function
+  marker. Commonly reported alongside `AST` and `TBILI`. `SGPT` is the older lab-reporting
+  name; values and units are identical to `ALT`.'
+gloss: canonical for alanine aminotransferase
+section: Renal-replacement-therapy (RRT) family -- section-header policy

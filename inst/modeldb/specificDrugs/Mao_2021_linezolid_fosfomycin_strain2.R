@@ -14,6 +14,8 @@ Mao_2021_linezolid_fosfomycin_strain2 <- function() {
   # concentration in mg/L.
   dosing <- c("central", "lzd")
 
+  paper_specific_parameters <- c("inter")
+
   compartmentData <- list(
     central = list(analyte = "fosfomycin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "fosfomycin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -61,8 +63,8 @@ Mao_2021_linezolid_fosfomycin_strain2 <- function() {
 
     # ---- Bacterial growth (Table 3, column No. 2) ---------------------
     lkgrow <- log(0.557); label("Net bacterial growth rate constant (1/h)") # Table 3: Kg = 0.557 h-1
-    log10cfumax <- 8.45; label("Bacterial count in the stationary phase (log10 CFU/mL)") # Table 3: Bmax = 8.45 log10 CFU/mL
-    log10cfu0 <- fixed(6); label("Initial inoculum (log10 CFU/mL)") # Methods, In vitro PK/PD model: 'the initial inoculation amount of bacteria was ~1 x 10^6 CFU/mL'; not estimated
+    log10_cfumax <- 8.45; label("Bacterial count in the stationary phase (log10 CFU/mL)") # Table 3: Bmax = 8.45 log10 CFU/mL
+    log10_cfu0 <- fixed(6); label("Initial inoculum (log10 CFU/mL)") # Methods, In vitro PK/PD model: 'the initial inoculation amount of bacteria was ~1 x 10^6 CFU/mL'; not estimated
 
     # ---- Linezolid drug effect (Table 3) -----------------------------------
     lemax_lzd <- log(0.236); label("Maximum kill rate constant of linezolid (1/h)") # Table 3: Emax-LZD = 0.236 h-1
@@ -142,8 +144,8 @@ Mao_2021_linezolid_fosfomycin_strain2 <- function() {
 
     # ---- 6. Bacterial count (Equations 1-2) --------------------------------
     # B is the log10 viable count: Bmax is reported in log10 CFU/mL.
-    log_cfu(0) <- log10cfu0
-    d/dt(log_cfu) <- (kgrow * (1 - log_cfu / log10cfumax) - ekill) * log_cfu
+    log_cfu(0) <- log10_cfu0
+    d/dt(log_cfu) <- (kgrow * (1 - log_cfu / log10_cfumax) - ekill) * log_cfu
 
     log_cfu ~ add(addSd)
   })

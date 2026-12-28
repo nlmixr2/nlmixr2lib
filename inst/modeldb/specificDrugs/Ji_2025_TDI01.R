@@ -33,6 +33,11 @@ Ji_2025_TDI01 <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "ldgb",
+    "ltgb"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "TDI01", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "TDI01", units = "mg", specimen = "plasma", verified = FALSE),

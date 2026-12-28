@@ -1,0 +1,376 @@
+---
+title: "Ropivacaine and bupivacaine epidural for caesarean section (FDA 1996)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ropivacaine and bupivacaine epidural for caesarean section (FDA 1996)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation (ropivacaine): `r rxode2::rxode(readModelDb("FDA_1996_ropivacaine"))$reference`
+* Description (ropivacaine): `r rxode2::rxode(readModelDb("FDA_1996_ropivacaine"))$description`
+* Description (bupivacaine): `r rxode2::rxode(readModelDb("FDA_1996_bupivacaine"))$description`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/nda/pre96/020533Orig1s000rev.pdf>
+
+The FDA approved ropivacaine (Naropin, Astra USA) under NDA 020533 on
+24 September 1996. The Clinical Pharmacology and Biopharmaceutics review
+(within the scanned review document above) summarises a population
+pharmacokinetic analysis of the sponsor's Study I18 (Astra study 90R033), a
+comparison of epidural ropivacaine and bupivacaine for elective caesarean
+section.
+
+**Who fitted the model.** The sponsor fitted the model: the population
+analysis was run in NONMEM at the University of Uppsala, Sweden, for Astra.
+The FDA reviewer did not receive the data sets, did not refit the model and
+reported the sponsor's estimates as submitted (review page 68: "Data sets were
+not provided along with this study report and no attempt was made by this
+reviewer to reanalyze the data ... instead results of the NONMEM analysis were
+reviewed"). The reviewer judged that the analysis "did not contribute
+significant information or reliable estimates" and noted that the binding
+parameters had standard errors of 30-40%.
+
+**Structure.** One analysis covered both drugs, each with its own estimates
+(the two drugs were given to parallel groups):
+
+* a one-compartment model with two parallel first-order absorption routes from
+  the epidural space and first-order disposition, written in terms of the
+  unbound concentration (unbound clearance and unbound volume);
+* a protein-binding submodel relating unbound, total and alpha-1-acid
+  glycoprotein (AAG) concentrations, saturable for ropivacaine and linear for
+  bupivacaine.
+
+Two model files result. `FDA_1996_ropivacaine` carries the full model and
+returns the total (`Cc`) and unbound (`Cu`) plasma concentrations.
+`FDA_1996_bupivacaine` carries the absorption and unbound disposition; the
+review does not print the coefficient of the linear bupivacaine binding
+relationship, so this model's `Cc` is the **unbound** bupivacaine
+concentration.
+
+**Related library models.** Other ropivacaine models in nlmixr2lib
+(`Ollier_2015_ropivacaine`, `Ling_2025_ropivacaine`) describe different
+populations, routes and structures; none shares these estimates. No
+publication of this NONMEM analysis was found among the abstracts screened.
+
+# Population
+
+Study I18 (review pages 66-67) enrolled healthy women at term scheduled for
+elective caesarean section. Part I was an open pilot in 5 women (mean weight
+74 kg) given 150 mg ropivacaine, sampled before dosing, at 30 minutes and at
+delivery. Part II was a randomised, double-blind, parallel-group comparison in
+60 women (mean age 32 years): 29 received 30 mL of 0.5% ropivacaine (150 mg)
+and 30 received 30 mL of 0.5% bupivacaine (150 mg) epidurally. In 10 women per
+group maternal venous blood was sampled before dosing, at the end of
+injection, at 5, 10, 20, 30 and 60 minutes and at 2, 4, 6, 8, 12 and 24 hours;
+in all 60, maternal vein, umbilical vein and umbilical artery blood was
+sampled at delivery for total drug, unbound drug and AAG. The review does not
+say whether the Part I pilot entered the population analysis.
+
+```{r population}
+str(rxode2::rxode(readModelDb("FDA_1996_ropivacaine"))$population)
+```
+
+# Source trace
+
+All values are on review page 68 (PDF page 217), in the study-level
+"NONMEM ANALYSIS" paragraph, and are repeated in the summary paragraph on
+review page 11 (PDF page 159). The review prints half-lives; the model
+carries rate constants, `ka = log(2) / t1/2`, with time in hours.
+
+| Model | Parameter | Value in the model | Review value |
+|-------|-----------|--------------------|--------------|
+| ropivacaine | `lka_fast` | log(5.40 /h) | fast absorption half-life 7.7 min |
+| ropivacaine | `lka_slow` | log(0.107 /h) | slow absorption half-life 6.5 h |
+| ropivacaine | `logitfrel` | logit(0.20) | 80% absorbed by the slow route |
+| ropivacaine | `lcl` | log(198 L/h) | unbound clearance 3.3 L/min |
+| ropivacaine | `lvc` | log(192 L) | unbound volume of distribution 192 L |
+| ropivacaine | `lkd` | log(0.29 mg/L) | Kd for binding to AAG 0.29 mg/L |
+| ropivacaine | `lbs_aag` | log(1) | number of binding sites 1 |
+| ropivacaine | (derived) | 40.3 min | disposition half-life 41 min |
+| bupivacaine | `lka_fast` | log(7.85 /h) | fast absorption half-life 5.3 min |
+| bupivacaine | `lka_slow` | log(0.0673 /h) | slow absorption half-life 10.3 h |
+| bupivacaine | `logitfrel` | logit(0.14) | 86% absorbed by the slow route |
+| bupivacaine | `lcl` | log(252 L/h) | unbound clearance 4.2 L/min |
+| bupivacaine | `lvc` | log(212 L) | unbound volume of distribution 212 L |
+| both | `propSd`, `propSd_Cu` | fixed(0) | not reported |
+
+Equations, all from the review's description on page 68:
+
+* `d/dt(depot) = -ka_fast * depot`, `d/dt(depot2) = -ka_slow * depot2`,
+  `d/dt(central) = ka_fast * depot + ka_slow * depot2 - (CLu / Vu) * central`,
+  with `f(depot) = frel` and `f(depot2) = 1 - frel` ("two parallel
+  first-order absorption rates and a first order disposition constant").
+* `Cu = central / Vu` (disposition parameters are unbound clearance and
+  unbound volume).
+* Ropivacaine only: `Cc = Cu + N * [AAG] * Cu / (Kd + Cu)`, the single-class
+  saturable binding implied by a dissociation constant Kd and a number of
+  binding sites N per AAG molecule, with [AAG] converted to ropivacaine mass
+  units (see Assumptions).
+
+# Closed-form check of the encoding
+
+The model is linear in the unbound amount, so the unbound concentration has a
+closed form: the sum of two Bateman functions. Solving the packaged model and
+the closed form with the same parameters must agree to numerical precision.
+The derived disposition half-life must also match the review's 41 minutes
+within the rounding of the printed CLu and Vu.
+
+```{r closed-form}
+mod_r <- readModelDb("FDA_1996_ropivacaine")
+mod_b <- readModelDb("FDA_1996_bupivacaine")
+
+tobs <- c(seq(0, 2, by = 1 / 12), seq(2.5, 24, by = 0.5))
+dose <- 150
+aag_typ <- 0.60 # g/L; derivation in the next section
+
+ev_r <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = dose, evid = 1L, cmt = c("depot", "depot2"), dvid = NA_integer_),
+  data.frame(id = 1L, time = tobs, amt = 0, evid = 0L, cmt = NA_character_, dvid = 1L)
+) |>
+  dplyr::mutate(AAG = aag_typ)
+sim_r <- as.data.frame(rxode2::rxSolve(mod_r, events = ev_r, returnType = "data.frame"))
+
+ev_b <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = dose, evid = 1L, cmt = c("depot", "depot2")),
+  data.frame(id = 1L, time = tobs, amt = 0, evid = 0L, cmt = "central")
+)
+sim_b <- as.data.frame(rxode2::rxSolve(mod_b, events = ev_b, returnType = "data.frame"))
+
+bateman <- function(t, dose, f, ka, k, v) {
+  f * dose * ka / (v * (ka - k)) * (exp(-k * t) - exp(-ka * t))
+}
+closed_cu <- function(t, ka_fast_h, ka_slow_h, frel, cl, v) {
+  k <- cl / v
+  bateman(t, dose, frel, ka_fast_h, k, v) + bateman(t, dose, 1 - frel, ka_slow_h, k, v)
+}
+cu_r <- closed_cu(sim_r$time, log(2) / (7.7 / 60), log(2) / 6.5, 0.20, 3.3 * 60, 192)
+cu_b <- closed_cu(sim_b$time, log(2) / (5.3 / 60), log(2) / 10.3, 0.14, 4.2 * 60, 212)
+
+t_half_disp_min <- log(2) * 192 / (3.3 * 60) * 60
+c(
+  max_rel_err_ropivacaine = max(abs(sim_r$Cu - cu_r) / pmax(cu_r, 1e-6)),
+  max_rel_err_bupivacaine = max(abs(sim_b$Cc - cu_b) / pmax(cu_b, 1e-6)),
+  disposition_half_life_min = t_half_disp_min
+)
+stopifnot(
+  max(abs(sim_r$Cu - cu_r)) < 1e-5,
+  max(abs(sim_b$Cc - cu_b)) < 1e-5,
+  abs(t_half_disp_min - 41) < 1
+)
+```
+
+# AAG for the typical patient
+
+The ropivacaine total concentration depends on AAG, which the review does not
+summarise for this study. The typical AAG used below is back-calculated from
+the mean maternal concentrations at delivery that the review does print
+(review page 70, Table 2): total 1.1 mg/L and unbound 0.099 mg/L (Table 2 gives a mean unbound fraction of 0.092). With the
+model's binding equation, the bound concentration `Cc - Cu` fixes the binding
+capacity and hence AAG:
+
+```{r aag}
+kd <- 0.29
+c_tot <- 1.1
+c_u <- 0.099
+mg_per_l_per_g_per_l <- 1e6 / 42000 * 274.43 / 1000 # AAG g/L -> ropivacaine-equivalent mg/L at N = 1
+bmax <- (c_tot - c_u) * (kd + c_u) / c_u
+aag_backsolved <- bmax / mg_per_l_per_g_per_l
+c(bmax_mg_per_L = bmax, AAG_g_per_L = aag_backsolved, fu = c_u / c_tot)
+stopifnot(abs(aag_backsolved - aag_typ) < 0.01)
+```
+
+0.60 g/L (about 14 umol/L) lies in the range expected for AAG at term
+pregnancy, which is lower than in non-pregnant adults; the review notes that
+the unbound fraction at term (about 0.09) is higher than in non-pregnant
+patients (0.03-0.10, review page 20).
+
+# Typical concentration-time profiles
+
+```{r profiles, fig.width = 7, fig.height = 4}
+prof <- dplyr::bind_rows(
+  sim_r |> dplyr::transmute(time, value = Cc, series = "Ropivacaine, total"),
+  sim_r |> dplyr::transmute(time, value = Cu, series = "Ropivacaine, unbound"),
+  sim_b |> dplyr::transmute(time, value = Cc, series = "Bupivacaine, unbound")
+)
+ggplot(prof, aes(time, value, colour = series)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10() +
+  labs(
+    x = "Time after epidural injection (h)", y = "Plasma concentration (mg/L)",
+    colour = NULL,
+    title = "Typical maternal profiles after 150 mg epidural",
+    caption = "Ropivacaine total at AAG 0.60 g/L. The review prints no concentration-time figure for this study."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The unbound ropivacaine concentration is about twice the unbound bupivacaine
+concentration over most of the profile, as the review states for the observed
+data ("The unbound concentrations of ropivacaine were twice as high as the
+unbound concentrations of bupivacaine", review page 68).
+
+## Effect of AAG on total ropivacaine
+
+AAG changes the total concentration and the unbound fraction, not the unbound
+concentration, because the unbound clearance and volume do not depend on it.
+
+```{r aag-sensitivity, fig.width = 7, fig.height = 4}
+aag_levels <- c(0.4, 0.6, 0.9)
+ev_aag <- lapply(seq_along(aag_levels), function(i) {
+  ev_r |> dplyr::mutate(id = i, AAG = aag_levels[i])
+}) |>
+  dplyr::bind_rows()
+sim_aag <- as.data.frame(rxode2::rxSolve(mod_r, events = ev_aag, keep = "AAG", returnType = "data.frame"))
+sim_aag |>
+  dplyr::mutate(AAG = paste(AAG, "g/L")) |>
+  ggplot(aes(time, Cc, colour = AAG)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (h)", y = "Total ropivacaine (mg/L)", colour = "AAG") +
+  theme_bw()
+fu_at_1h <- sim_aag |>
+  dplyr::filter(time == 1) |>
+  dplyr::transmute(AAG, Cu, Cc, fu = Cu / Cc)
+knitr::kable(fu_at_1h, digits = 3, caption = "Unbound fraction 1 h after dosing by AAG.")
+stopifnot(
+  max(abs(diff(fu_at_1h$Cu))) < 1e-8,
+  all(diff(fu_at_1h$fu) < 0)
+)
+```
+
+# PKNCA validation
+
+The review's Table 1 (review page 69) gives mean (%CV) NCA values from the 10
+intensively sampled women per drug. The table title says 140 mg; the study
+design (review page 67) and the tabulated AUC and clearance (150 mg /
+256 mL/min = 9.8 mg*h/L) both give 150 mg, which is simulated here. Tabulated
+total-drug values are compared with the ropivacaine total concentration;
+unbound clearance (dose / unbound AUC) is compared for both drugs. Clearances
+are converted to L/h for the comparison: 256 mL/min = 15.36 L/h,
+2.8 L/min = 168 L/h and 4.8 L/min = 288 L/h.
+
+```{r pknca}
+nca_conc <- dplyr::bind_rows(
+  sim_r |> dplyr::transmute(id = 1L, time, conc = Cc, treatment = "Ropivacaine, total"),
+  sim_r |> dplyr::transmute(id = 1L, time, conc = Cu, treatment = "Ropivacaine, unbound"),
+  sim_b |> dplyr::transmute(id = 1L, time, conc = Cc, treatment = "Bupivacaine, unbound")
+) |>
+  dplyr::filter(!is.na(conc))
+nca_conc <- dplyr::bind_rows(
+  nca_conc,
+  nca_conc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, conc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+
+nca_dose <- nca_conc |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = dose)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, conc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment,             ~cmax, ~tmax, ~aucinf.obs, ~half.life, ~cl.obs,
+  "Ropivacaine, total",   1.3,   0.71,  9.8,         5.2,        15.36,
+  "Ropivacaine, unbound", NA,    NA,    NA,          NA,         168,
+  "Bupivacaine, unbound", NA,    NA,    NA,          NA,         288
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = c("cmax", "tmax", "aucinf.obs", "half.life", "cl.obs"),
+  units = c(cmax = "mg/L", tmax = "h", aucinf.obs = "mg*h/L", half.life = "h", cl.obs = "L/h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Typical-value simulation vs. review Table 1 (mean of 10 patients per drug). * differs from the reference by more than 20%."
+)
+```
+
+```{r nca-asserts}
+res <- as.data.frame(nca_res)
+get_p <- function(trt, p) res$PPORRES[res$treatment == trt & res$PPTESTCD == p]
+stopifnot(
+  abs(get_p("Ropivacaine, total", "cmax") / 1.3 - 1) < 0.15,
+  abs(get_p("Ropivacaine, total", "aucinf.obs") / 9.8 - 1) < 0.15
+)
+```
+
+Cmax, AUC and total clearance of ropivacaine reproduce the tabulated means
+within about 2%. The remaining rows are expected to differ:
+
+* **tmax** is earlier in the typical simulation than the mean of individual
+  tmax values (0.71 h, CV 37%). With a fast route carrying only 20% of the
+  dose, the profile has a broad peak, so individual tmax values spread later
+  than the typical curve's.
+* **Half-life.** After the first hours the decline reflects the slow
+  absorption route (half-life 6.5 h) because disposition (41 min) is much
+  faster; NCA over 24 h of sampling in the study gave 5.2 h (CV 37%). The
+  review notes that the slow-route fraction was 50% in healthy men (Study I2)
+  against 80% here and attributes the difference to sparse sampling during
+  absorption.
+* **Unbound clearance.** The model's 3.3 L/min (ropivacaine) and 4.2 L/min
+  (bupivacaine) are compared against NCA means of 2.8 L/min (CV 100%) and
+  4.8 L/min (CV 106%). With CVs of this size, a mean of 10 patients is not
+  expected to match a typical value closely.
+
+# Assumptions and deviations
+
+- **Typical values only.** The review prints neither the between-subject
+  variability nor the residual error. Both models carry no random effects, and
+  the residual errors are `fixed(0)` placeholders.
+- **Attribution of the ropivacaine absorption half-lives.** The study-level
+  paragraph (review page 68) attributes "7.7 minutes and 6.5 hours" to
+  bupivacaine, then gives bupivacaine its own half-lives in the next sentence.
+  The summary paragraph (review page 11) attributes 7.7 minutes and 6.5 hours
+  to ropivacaine. They are encoded as the ropivacaine values.
+- **Binding equation.** The review names the binding parameters (a
+  dissociation constant Kd = 0.29 mg/L and a number of binding sites N = 1)
+  but does not print the equation. The model uses the standard single-class
+  saturable form `Cbound = N * [AAG] * Cu / (Kd + Cu)`, with Kd in the units of
+  the unbound concentration.
+- **AAG units.** The sponsor's assay reported AAG in umol/L (review page 86).
+  The model takes AAG in the library's canonical unit, g/L, and converts it
+  with an AAG molecular weight of 42000 g/mol. The review does not print the
+  molecular weight; published values range from about 41 to 44 kDa, so the
+  binding capacity carries an uncertainty of about 5% from this conversion,
+  which is small next to the 30-40% standard error of N. The binding capacity
+  is converted to ropivacaine mass with the base molecular weight 274.43
+  (review page 83).
+- **Typical AAG of 0.60 g/L** was back-calculated from the mean maternal total
+  and unbound concentrations at delivery (above); it is an input for the
+  simulations here, not a model parameter.
+- **Bupivacaine binding.** The review states that a linear unbound-total-AAG
+  relationship described bupivacaine but prints no coefficient, so the
+  bupivacaine model cannot predict the total concentration. Its output `Cc` is
+  the unbound concentration, and the total-drug rows of Table 1 are not used
+  for bupivacaine.
+- **Dose.** Review Table 1's title says 140 mg; the study design and the
+  tabulated AUC and clearance give 150 mg, which is used.
+- **Subjects.** `n_subjects` counts the Part II ropivacaine (29) and
+  bupivacaine (30) groups. The review does not say whether the 5 Part I pilot
+  patients were included, and the summary section gives 31 for the
+  bupivacaine group.
+- **Bioavailability.** The two route fractions sum to 1, so all of the dose
+  reaches the circulation, matching the review's NCA "assuming 100%
+  bioavailability" (review page 67).
