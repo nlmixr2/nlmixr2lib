@@ -90,14 +90,14 @@ Assmus_2022_emodepside <- function() {
       description = "Daily emodepside dose per kg body weight",
       units = "mg/kg/day",
       type = "continuous",
-      reference_category = "0.08 mg/kg/day (centring value)",
       notes = paste(
         "Linear effect on the mean transit time centred at 0.08 mg/kg/day",
         "(S1 Code COV4 = 1+THETA(16)*(DOSE_KG - 0.08)): +105% per",
         "mg/kg/day (Table 3). Compute as total daily dose (mg) divided by",
         "body weight (kg); twice-daily 10 mg in a 75 kg adult is",
         "20/75 = 0.267 mg/kg/day. Observed range in the pooled data",
-        "0.012-0.667 mg/kg/day (Discussion)."
+        "0.012-0.667 mg/kg/day (Discussion).",
+        "Reference: 0.08 mg/kg/day (centring value)."
       ),
       source_name = "DOSE_KG"
     ),

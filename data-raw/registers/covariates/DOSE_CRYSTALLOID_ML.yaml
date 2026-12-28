@@ -1,0 +1,33 @@
+names:
+- DOSE_CRYSTALLOID_ML
+type: continuous
+units: mL
+description: 'Total volume of isotonic crystalloid fluid (Ringer''s acetate/lactate
+  or 0.9% saline) infused in a volume-kinetic experiment, in millilitres. In a volume-kinetic
+  model the infused fluid is the "dose", so this is both the amount delivered into
+  the central (plasma) space and a covariate on the structural parameters: larger
+  infused volumes modestly slow the return flow of distributed fluid (`k21`) and urinary
+  elimination (`k10`) and enlarge the apparent central fluid space (`Vc`).'
+source_aliases:
+- alias: Vol_in
+  note: '`Vol_in` -- used in `Hahn_2025_ringers.R` (Hahn 2025 Supplementary File 2
+    data column; the `Volin` covariate of the Supplementary File 1 program code, mean
+    1647 mL).'
+  from: bullet
+example_models: Hahn_2025_ringers.R
+notes: 'Reference: entered as a power term normalised to a paper-specific reference
+  volume. `Hahn_2025_ringers.R` uses the 1647 mL cohort mean: `(DOSE_CRYSTALLOID_ML
+  / 1647)^exponent` on `k21`, `k10` and `Vc`. Record the reference in `covariateData[["DOSE_CRYSTALLOID_ML"]]$notes`.
+  Well-formed member of the auto-approved `DOSE_<drug>_<units>` family with a crystalloid
+  solution in the drug slot: in a volume-kinetic analysis the infused fluid is the
+  administered substance and the delivered volume is its dose. A dedicated column
+  rather than the general `DOSE` canonical because rxode2''s `etTrans` consumes a
+  column literally named `DOSE` and never exposes it to `model()`, and the covariate
+  effects need the amount inside `model()`. Distinct from `PFA` (total intra-operative
+  resuscitation fluid summed over a surgical procedure, a body-composition covariate)
+  and from `FLUID_IN_24H` (total daily fluid intake): this column is the volume of
+  the single studied crystalloid infusion that the volume-kinetic model itself disposes
+  of. Pairs with `FORM_CRYSTALLOID_SALINE`, which distinguishes 0.9% saline from Ringer''s
+  within the same infusion.'
+gloss: canonical for infused crystalloid (Ringer's / saline) fluid volume
+section: Drug exposure metrics

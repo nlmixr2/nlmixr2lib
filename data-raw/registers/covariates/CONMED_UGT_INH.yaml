@@ -1,0 +1,33 @@
+names:
+- CONMED_UGT_INH
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving at least one drug the source paper classifies
+  as a UGT (uridine 5'-diphospho-glucuronosyltransferase) inhibitor at the PK observation,
+  0 = not on any such drug. Class-level pool paralleling `CONMED_EIAED` (pooled enzyme-inducing
+  antiepileptic drugs); used when a paper aggregates multiple mechanism-related UGT-inhibiting
+  comedications into a single indicator because per-drug sample sizes are too small
+  to identify separate effects. Time-varying in principle; time-fixed for chronic-maintenance
+  cohorts.
+reference_category: 0 (no concomitant UGT inhibitor).
+source_aliases:
+- alias: Inh
+  note: '`Inh` / `Inhibitors` -- used in `Milosheska_2016_lamotrigine.R` (paper Table
+    4 footnote `*Valproic acid or sertraline (Inh)`; the paper pools valproic acid
+    (n = 13) and sertraline (n = 2) because both were hypothesised to act via UGT2B7
+    competitive inhibition and the per-drug sample sizes were too small to estimate
+    distinct effects).'
+  from: bullet
+example_models: Milosheska_2016_lamotrigine.R
+notes: The per-paper list of drugs counted as UGT inhibitors MUST be documented in
+  `covariateData[[CONMED_UGT_INH]]$notes` because the pooling criterion varies across
+  studies (Milosheska 2016 pools valproic acid + sertraline; a future paper might
+  pool valproic acid + probenecid + sertraline + fluvoxamine). Distinct from the drug-specific
+  canonical `CONMED_VPA` (concomitant valproate alone). When a paper reports enough
+  per-drug data to identify separate effects, use the drug-specific canonicals (`CONMED_VPA`,
+  `CONMED_SERTRALINE`,...) rather than collapsing into `CONMED_UGT_INH`. Analogous
+  to `CONMED_EIAED` (pooled enzyme-inducing AEDs) which serves the same role for the
+  inducer side.
+gloss: canonical for concomitant UGT-inhibitor coadministration indicator (pooled)
+section: Concomitant / prior medication

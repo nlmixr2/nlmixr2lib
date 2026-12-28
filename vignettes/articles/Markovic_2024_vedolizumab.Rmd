@@ -1,0 +1,609 @@
+---
+title: "Vedolizumab (Markovic 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vedolizumab (Markovic 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, include = FALSE}
+ui <- rxode2::rxode(readModelDb("Markovic_2024_vedolizumab"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Pharmaceutics 2024;16(12):1629](https://doi.org/10.3390/pharmaceutics16121629) ([PMC11677246](https://pmc.ncbi.nlm.nih.gov/articles/PMC11677246/))
+* Supplement: [MDPI Supplementary Material (Table S1, Figures S1-S5)](https://www.mdpi.com/article/10.3390/pharmaceutics16121629/s1)
+
+# Population
+
+The population pharmacokinetic (PopPK) model was developed from a single-centre
+retrospective real-world therapeutic drug monitoring (TDM) cohort of 106 adult
+patients with inflammatory bowel disease (IBD) treated with intravenous
+vedolizumab between October 2021 and August 2022 at University Medical Center
+"Zvezdara" in Belgrade, Serbia (Markovic et al. 2024, Table 1 and Table S1).
+The cohort comprised 62 patients (58.5%) with ulcerative colitis (UC) and 44
+patients (41.5%) with Crohn's disease (CD), with a mean age of 49.76 years
+(SD 17.43; range 21-78 years), mean body weight of 71.94 kg (SD 12.76; range
+44-110 kg), and 51 female patients (48.1%). Mean baseline serum albumin was
+39.77 g/L (SD 5.92; range 26-52 g/L; 42 missing), mean C-reactive protein was
+16.31 mg/L (SD 34.10), and mean faecal calprotectin was 582.24 ug/g (SD
+583.17). Prior anti-TNF-alpha therapy was recorded in 44 patients (41.5%:
+37.1% of UC and 47.7% of CD), and 86 patients (81.1%) received concomitant
+immunomodulatory drugs.
+
+All patients received vedolizumab 300 mg as a 30-minute intravenous infusion at
+weeks 0, 2, and 6 during induction, followed by maintenance infusions of 300 mg
+every 4 weeks (n = 56), every 6 weeks (n = 14), or every 8 weeks (n = 36). A
+total of 114 pre-dose trough serum concentrations (mean 1.08 samples/patient)
+were assayed by ELISA (measurement range 1-50 ug/mL) and analysed in NONMEM 7.5
+using informative `$PRIOR` priors from Rosario et al. (2015) for `Vc`, `Q`,
+`Vp`, and `IIV` on `Vc`.
+
+The same population summary is available programmatically via
+`rxode2::rxode(readModelDb("Markovic_2024_vedolizumab"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Markovic_2024_vedolizumab.R`. The
+table below collects every parameter and structural equation in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL`, anti-TNF-naive) | `log(0.159)` L/day (RSE 4.8%; bootstrap 0.160, 95% CI 0.143-0.177) | Table 2, row `CL (L/day)`; Equation (1) |
+| `lvc` (`Vc`) | `log(3.19)` L (RSE 1%; bootstrap 3.19, 95% CI 3.191-3.192) | Table 2, row `Vc (L)` (informative `$PRIOR` from Rosario 2015) |
+| `lq` (`Q`) | `log(0.120)` L/day (RSE 3.8%; bootstrap 0.120, 95% CI 0.119-0.120) | Table 2, row `Q (L/day)` (informative `$PRIOR` from Rosario 2015) |
+| `lvp` (`Vp`) | `log(1.66)` L (RSE 1.8%; bootstrap 1.66, 95% CI 1.65-1.66) | Table 2, row `Vp (L)` (informative `$PRIOR` from Rosario 2015) |
+| `e_prior_tnf_cl` (`ATNF` on `CL`) | `0.264` (RSE 28.3%; bootstrap 0.263, 95% CI 0.105-0.453; 95% Wald CI 0.117-0.411) | Table 2, row `ATNF`; Equation (1); Results Section 3 |
+| `etalcl` (`IIVCL`) | `0.026541` (`log(0.164^2 + 1)` from 16.4% CV; RSE 25.3%; bootstrap 15.9%, 95% CI 7.91-32.3%) | Table 2, row `IIVCL (%)`; Methods Section 2.4 |
+| `etalvc` (`IIVVc`) | `0.035098` (`log(0.189^2 + 1)` from 18.9% CV; RSE 2.8%; bootstrap 18.9%, 95% CI 18.9-18.9%) | Table 2, row `IIVVc (%)` (informative `$PRIOR` from Rosario 2015) |
+| `propSd` | `0.458` fraction (RSE 11.1%; bootstrap 0.453, 95% CI 0.226-0.520) | Table 2, row `Proportional residual error`; Results Section 3 |
+| `cl <- exp(lcl + etalcl) * (1 + e_prior_tnf_cl * PRIOR_TNF)` | Fractional shift on `CL` | Equation (1): `TVCL = 0.159 * (1 + 0.264 * ATNF)`; Methods Section 2.4 |
+| Two-compartment linear ODEs (`central`, `peripheral1`) | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Methods Section 2.4 (bi-exponential linear model; non-linear CL omitted) |
+| `Cc <- central / vc` | `mg / L = ug / mL` | Methods Section 2.2 (300 mg 30-min IV infusion; serum ELISA in ug/mL) |
+
+# Virtual cohort
+
+Original patient-level observations are not publicly available. To replicate
+Figure S2 and Table 3 of Markovic et al. (2024), we construct a virtual cohort
+across all four dosing regimens and both prior anti-TNF-alpha strata
+(`PRIOR_TNF = 0` and `PRIOR_TNF = 1`), with 150 virtual subjects per arm
+(below the 200/arm cap; 1,200 subjects total) followed through week 38 (266
+days) after 300 mg 30-minute IV infusions (`dur = 30 / (60 * 24)` days). We
+also build a single-dose 300 mg cohort (150 subjects per prior anti-TNF-alpha
+stratum, followed to day 168) to evaluate single-dose NCA metrics including
+terminal half-life and `AUC0-inf`.
+
+```{r cohort}
+set.seed(20241223)
+
+dur_day <- 30 / (60 * 24) # 30-minute IV infusion in days
+n_per_arm <- 150L
+
+# Dosing times (days) for the four regimens shown in Figure S2 and Table 3
+regimen_doses <- list(
+  "0-2-6w + 10w + q4w" = c(0, 2, 6, 10, 14, 18, 22, 26, 30, 34) * 7,
+  "0-2-6w + 14w + q6w" = c(0, 2, 6, 14, 20, 26, 32) * 7,
+  "0-2-6w + q8w" = c(0, 2, 6, 14, 22, 30) * 7,
+  "0-2-6w + 10w + q8w" = c(0, 2, 6, 10, 18, 26, 34) * 7
+)
+
+make_regimen_arm <- function(n, regimen, dtimes, prior_tnf, id_offset) {
+  obs_times <- sort(unique(c(
+    0,
+    seq(0, 266, by = 2),
+    dtimes,
+    dtimes + dur_day,
+    dtimes + 0.25,
+    dtimes + 1,
+    266
+  )))
+  obs_times <- obs_times[obs_times <= 266]
+  tnf_lbl <- if (prior_tnf == 0L) "no" else "yes"
+  trt_lbl <- paste0(regimen, " | prior anti-TNF: ", tnf_lbl)
+  ids <- id_offset + seq_len(n)
+
+  doses <- tidyr::crossing(id = ids, time = dtimes) |>
+    dplyr::mutate(
+      amt = 300,
+      dur = dur_day,
+      evid = 1L,
+      cmt = "central",
+      PRIOR_TNF = prior_tnf,
+      regimen = regimen,
+      prior_tnf_label = tnf_lbl,
+      treatment = trt_lbl
+    )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      PRIOR_TNF = prior_tnf,
+      regimen = regimen,
+      prior_tnf_label = tnf_lbl,
+      treatment = trt_lbl
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+arms <- list()
+offset <- 0L
+for (rname in names(regimen_doses)) {
+  for (tnf in c(0L, 1L)) {
+    arms[[length(arms) + 1L]] <- make_regimen_arm(
+      n = n_per_arm,
+      regimen = rname,
+      dtimes = regimen_doses[[rname]],
+      prior_tnf = tnf,
+      id_offset = offset
+    )
+    offset <- offset + n_per_arm
+  }
+}
+events_regimens <- dplyr::bind_rows(arms)
+stopifnot(!anyDuplicated(events_regimens[, c("id", "time", "evid")]))
+
+# Single-dose cohort (300 mg 30-min IV infusion, followed for 168 days)
+make_sd_arm <- function(n, prior_tnf, id_offset) {
+  obs_times <- sort(unique(c(
+    0,
+    dur_day,
+    0.25,
+    0.5,
+    1,
+    2,
+    4,
+    seq(7, 168, by = 7)
+  )))
+  tnf_lbl <- if (prior_tnf == 0L) "Prior anti-TNF: no" else "Prior anti-TNF: yes"
+  ids <- id_offset + seq_len(n)
+
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = 300,
+    dur = dur_day,
+    evid = 1L,
+    cmt = "central",
+    PRIOR_TNF = prior_tnf,
+    treatment = tnf_lbl
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      PRIOR_TNF = prior_tnf,
+      treatment = tnf_lbl
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_sd <- dplyr::bind_rows(
+  make_sd_arm(n_per_arm, prior_tnf = 0L, id_offset = 0L),
+  make_sd_arm(n_per_arm, prior_tnf = 1L, id_offset = n_per_arm)
+)
+stopifnot(!anyDuplicated(events_sd[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+We solve both the multi-dose regimen cohort (with interindividual variability,
+matching Figure S2 and Table 3) and the single-dose cohort, and verify
+deterministic two-compartment identities (`zeroRe()`).
+
+```{r simulate}
+mod <- readModelDb("Markovic_2024_vedolizumab")
+
+sim_regimens <- rxode2::rxSolve(
+  mod,
+  events = events_regimens,
+  keep = c("treatment", "regimen", "prior_tnf_label", "PRIOR_TNF")
+) |>
+  as.data.frame()
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("treatment", "PRIOR_TNF")
+) |>
+  as.data.frame()
+
+# Numeric-path non-negativity guard (no large negative undershoots)
+stopifnot(
+  all(sim_regimens$Cc >= -1e-6 * max(sim_regimens$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+
+# Deterministic check with zeroed random effects
+mod_typ <- mod |> rxode2::zeroRe()
+ev_typ <- dplyr::bind_rows(
+  make_sd_arm(1L, prior_tnf = 0L, id_offset = 0L),
+  make_sd_arm(1L, prior_tnf = 1L, id_offset = 1L)
+)
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("treatment", "PRIOR_TNF"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Analytical two-compartment terminal half-life and CL ratio checks
+cl0 <- 0.159
+cl1 <- 0.159 * (1 + 0.264)
+vc0 <- 3.19
+q0 <- 0.120
+vp0 <- 1.66
+calc_t12_beta <- function(cl, vc, q, vp) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  ksum <- k10 + k12 + k21
+  beta <- 0.5 * (ksum - sqrt(ksum^2 - 4 * k10 * k21))
+  log(2) / beta
+}
+t12_naive <- calc_t12_beta(cl0, vc0, q0, vp0)
+t12_prior <- calc_t12_beta(cl1, vc0, q0, vp0)
+
+typ_cl <- sim_typ |>
+  dplyr::group_by(PRIOR_TNF) |>
+  dplyr::summarise(cl = dplyr::first(cl), .groups = "drop")
+stopifnot(
+  abs(typ_cl$cl[typ_cl$PRIOR_TNF == 0L] - cl0) < 1e-8,
+  abs(typ_cl$cl[typ_cl$PRIOR_TNF == 1L] - cl1) < 1e-8
+)
+```
+
+For a typical patient, the linear two-compartment parameters yield a terminal
+half-life of `r round(t12_naive, 1)` days in anti-TNF-naive patients
+(`CL = 0.159 L/day`) and `r round(t12_prior, 1)` days in prior anti-TNF-treated
+patients (`CL = 0.201 L/day`), closely matching the 15-25.5 day terminal
+half-life range cited in the paper's Introduction.
+
+# Replicate published figures
+
+## Figure S2 -- Simulated concentration-time profiles across four dosing regimens
+
+```{r figure-s2, fig.width = 9, fig.height = 4.5}
+# Replicates Figure S2 of Markovic 2024: simulated concentration-time profiles
+# by prior anti-TNF-alpha treatment across four dosing regimens (median and 5-95% CI).
+regimen_levels <- names(regimen_doses)
+
+fig_s2_df <- sim_regimens |>
+  dplyr::mutate(
+    week = time / 7,
+    regimen = factor(regimen, levels = regimen_levels),
+    ATNF = factor(PRIOR_TNF, levels = c(0L, 1L), labels = c("0 (no)", "1 (yes)"))
+  ) |>
+  dplyr::group_by(regimen, ATNF, week) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig_s2_df, aes(x = week, y = Q50, colour = ATNF, fill = ATNF)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, colour = NA) +
+  geom_line(linewidth = 0.6) +
+  facet_wrap(~regimen, nrow = 1) +
+  scale_x_continuous(breaks = seq(0, 36, by = 8)) +
+  labs(
+    x = "Time (week)",
+    y = "Vedolizumab concentration (ug/mL)",
+    colour = "Prior anti-TNF (ATNF)",
+    fill = "Prior anti-TNF (ATNF)",
+    title = "Figure S2 replication -- Simulated concentration-time profiles",
+    caption = "Replicates Figure S2 of Markovic et al. (2024): median and 5-95% CI across four dosing regimens."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 2 -- Distribution of individual vedolizumab clearance by prior anti-TNF-alpha therapy
+
+```{r figure-2, fig.width = 5.5, fig.height = 4.5}
+# Replicates Figure 2 of Markovic 2024: individual vedolizumab CL stratified by
+# prior anti-TNF-alpha therapy.
+cl_ind <- sim_sd |>
+  dplyr::group_by(id, PRIOR_TNF) |>
+  dplyr::summarise(cl = dplyr::first(cl), .groups = "drop") |>
+  dplyr::mutate(
+    prior_tnf = factor(PRIOR_TNF, levels = c(0L, 1L), labels = c("no", "yes"))
+  )
+
+cl_means <- cl_ind |>
+  dplyr::group_by(prior_tnf) |>
+  dplyr::summarise(mean_cl = mean(cl), .groups = "drop")
+
+ggplot(cl_ind, aes(x = prior_tnf, y = cl, fill = prior_tnf)) +
+  geom_boxplot(alpha = 0.7, outlier.size = 1.2) +
+  geom_point(
+    data = cl_means,
+    aes(x = prior_tnf, y = mean_cl),
+    shape = 16,
+    size = 2.5,
+    colour = "black"
+  ) +
+  geom_text(
+    data = cl_means,
+    aes(x = prior_tnf, y = mean_cl + 0.012, label = sprintf("%.3f", mean_cl)),
+    colour = "black",
+    size = 3.5
+  ) +
+  labs(
+    x = "Prior anti-TNF-alpha treatment",
+    y = "CL (L/day)",
+    title = "Figure 2 replication -- Individual clearance by prior anti-TNF-alpha",
+    caption = "Replicates Figure 2 of Markovic et al. (2024). Dots show group means (published means: 0.162 vs 0.203 L/day)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+# PKNCA validation
+
+## Multi-dose regimens (0-38 weeks, Table 3 validation)
+
+We compute `AUClast` (cumulative exposure over days 0-266, i.e. weeks 0-38) and
+`Clast` (concentration at week 38, day 266) with `PKNCA` for each of the eight
+regimen by prior anti-TNF-alpha arms.
+
+```{r pknca-regimens}
+sim_reg_nca <- sim_regimens |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (pre-infusion Cc = 0)
+sim_reg_nca <- dplyr::bind_rows(
+  sim_reg_nca,
+  sim_reg_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_reg_obj <- PKNCA::PKNCAconc(
+  sim_reg_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+
+dose_reg_df <- events_regimens |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_reg_obj <- PKNCA::PKNCAdose(
+  dose_reg_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_reg <- data.frame(
+  start = 0,
+  end = 266,
+  auclast = TRUE,
+  clast.obs = TRUE
+)
+
+nca_reg_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_reg_obj, dose_reg_obj, intervals = intervals_reg)
+)
+```
+
+## Single-dose 300 mg IV infusion NCA
+
+```{r pknca-sd}
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "day"
+)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+
+sd_summary <- as.data.frame(nca_sd_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    q05 = stats::quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = stats::quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary = sprintf("%.2f (%.2f-%.2f)", med, q05, q95)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+sd_summary |>
+  dplyr::rename(
+    "Group" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (day)" = tmax,
+    "AUC0-inf (ug*day/mL)" = aucinf.obs,
+    "Half-life (day)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose (300 mg 30-min IV infusion) NCA summary: median (5th-95th percentile)."
+  )
+```
+
+## Comparison against published NCA
+
+Table 3 of Markovic et al. (2024) reports simulated medians (5-95% CI) for
+`Ctrough` and cumulative `AUC0-last` across all four dosing regimens stratified
+by prior anti-TNF-alpha therapy. As documented in Assumptions and deviations
+below, the printed Table 3 header `[ng/mL]` / `[ng*day/mL]` is a unit typo for
+`ug/mL` / `ug*day/mL`.
+
+```{r nca-compare}
+published_t3 <- tibble::tribble(
+  ~treatment,                                    ~clast.obs, ~auclast,
+  "0-2-6w + 10w + q4w | prior anti-TNF: no",     36.6,       16534,
+  "0-2-6w + 10w + q4w | prior anti-TNF: yes",    25.7,       13851,
+  "0-2-6w + 14w + q6w | prior anti-TNF: no",     20.5,       12925,
+  "0-2-6w + 14w + q6w | prior anti-TNF: yes",    13.4,       10236,
+  "0-2-6w + q8w | prior anti-TNF: no",           11.6,       10860,
+  "0-2-6w + q8w | prior anti-TNF: yes",           6.82,       8531,
+  "0-2-6w + 10w + q8w | prior anti-TNF: no",     26.4,       11816,
+  "0-2-6w + 10w + q8w | prior anti-TNF: yes",    18.2,        9879
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_reg_res,
+  reference = published_t3,
+  by = "treatment",
+  units = c(clast.obs = "ug/mL", auclast = "ug*day/mL"),
+  tolerance_pct = 20
+)
+
+# Sanity checks that hold across thread counts: all rows finite, positive, and
+# prior anti-TNF increases CL so simulated median AUClast is lower in every
+# regimen when PRIOR_TNF = 1.
+reg_med <- as.data.frame(nca_reg_res$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med_auc = stats::median(PPORRES, na.rm = TRUE), .groups = "drop")
+stopifnot(nrow(reg_med) == 8L, all(is.finite(reg_med$med_auc)), all(reg_med$med_auc > 0))
+for (rname in names(regimen_doses)) {
+  a_no <- reg_med$med_auc[reg_med$treatment == paste0(rname, " | prior anti-TNF: no")]
+  a_yes <- reg_med$med_auc[reg_med$treatment == paste0(rname, " | prior anti-TNF: yes")]
+  stopifnot(length(a_no) == 1L, length(a_yes) == 1L, a_yes < a_no)
+}
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NCA (Markovic et al. 2024, Table 3). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+All eight dosing regimen by prior anti-TNF-alpha strata closely reproduce the
+published Table 3 medians for both week-38 concentration (`Clast`, matching the
+paper's `Ctrough`) and cumulative 0-38 week exposure (`AUClast`), confirming
+both the structural parameterisation and the 26.4% clearance increase in
+patients with prior anti-TNF-alpha therapy.
+
+# Assumptions and deviations
+
+- **Concentration unit typo in Table 3, Table 4, and Figure S2:** The assay
+  section (Methods 2.2, ELISA range 1-50 ug/mL), Results and Discussion prose
+  (e.g., 23.42 vs 18.66 ug/mL; typical maintenance troughs of 12 and 36 ug/mL),
+  Figure 1 y-axis (`VDZ trough concentration (ug/mL)`), and dimensional
+  consistency (`300 mg / 3.19 L = 94.04 mg/L = 94.04 ug/mL`) all establish that
+  vedolizumab concentrations are in `ug/mL` (= `mg/L`). Table 3, Table 4, and
+  Figure S2 mislabel the unit as `ng/mL` (and `ng*day/mL` for AUC). The
+  packaged model and this article use the dimensionally consistent units
+  `ug/mL` and `ug*day/mL`.
+- **38-week simulation horizon in Figure S2 and Table 3:** Visual inspection of
+  Figure S2 and comparison against Table 3 establish that all four simulated
+  regimens ran from week 0 through week 38 (day 266):
+  - `0-2-6w + 10w + q4w`: doses at weeks 0, 2, 6, 10, 14, 18, 22, 26, 30, 34
+    (week 38 is 4 weeks post-dose, a steady-state q4w trough).
+  - `0-2-6w + 14w + q6w`: doses at weeks 0, 2, 6, 14, 20, 26, 32 (week 38 is 6
+    weeks post-dose, a steady-state q6w trough).
+  - `0-2-6w + q8w`: doses at weeks 0, 2, 6, 14, 22, 30 (week 38 is 8 weeks
+    post-dose, a steady-state q8w trough).
+  - `0-2-6w + 10w + q8w`: doses at weeks 0, 2, 6, 10, 18, 26, 34 (week 38 is 4
+    weeks after the week-34 dose, matching Table 3's 26.4 and 18.2 ug/mL values
+    rather than an 8-week trough of ~11.5 and ~6.8 ug/mL).
+- **Informative `$PRIOR` parameters encoded as estimated, not `fixed()`:**
+  Although `Vc`, `Q`, `Vp`, and `IIVVc` used informative NONMEM `$PRIOR` priors
+  from Rosario et al. (2015), Table 2 reports updated point estimates, non-zero
+  %RSEs (1-3.8%), and bootstrap intervals for every parameter (`Vp` shifted from
+  1.65 to 1.66 L and `IIVVc` from 19.1% to 18.9%). None are wrapped in
+  `fixed()`.
+- **Interindividual variability encoding:** Table 2 reports `IIVCL` (16.4%) and
+  `IIVVc` (18.9%) as %CV and does not report any off-diagonal covariance
+  between `CL` and `Vc`. The packaged model converts %CV to diagonal log-normal
+  variances via `omega^2 = log(CV^2 + 1)` (`0.026541` and `0.035098`).
+- **Proportional residual error scale:** Table 2 reports `0.458` (RSE 11.1%)
+  without a `%` or variance symbol. This is encoded on the SD (fraction) scale
+  (`propSd = 0.458`, i.e., 45.8% CV), which is consistent with the CWRES and
+  predicted-vs-observed spreads in Figure S1 and with the reporting convention
+  of the same Belgrade pharmacometrics group in other publications.
+- **Minor cohort-count discrepancies in the published text:** The Abstract
+  states 61 UC / 45 CD patients and 116 trough samples, and Results paragraph 1
+  states 62 UC / 45 CD (which sums to 107). Both Table 1 and Table S1
+  consistently report N = 106 (62 UC, 44 CD; 51 female, 48.1%), and Results
+  paragraph 2 reports 114 trough samples (1.08 samples/patient). The `population`
+  metadata uses the Table 1 / Table S1 counts.
+- **Standalone statistical analyses not encoded:** The univariate and
+  multivariate logistic regression and Cox proportional-hazards remission
+  analyses (Table 4, Figures 3-4) are empirical post-hoc statistical analyses
+  of individual empirical Bayes `CL` estimates and faecal calprotectin without
+  published structural PD regression equations; only the PopPK model is
+  packaged.
+- **Errata check:** Crossref and EuropePMC records for
+  `doi:10.3390/pharmaceutics16121629` (PMID 39771608) were checked on
+  2026-12-20; no published errata or corrigenda were found.

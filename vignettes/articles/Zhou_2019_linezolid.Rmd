@@ -1,0 +1,345 @@
+---
+title: "Linezolid-rifampicin in vitro potency against cfr-positive and -negative MRSA (Zhou 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid-rifampicin in vitro potency against cfr-positive and -negative MRSA (Zhou 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zhou 2019 studied whether rifampicin potentiates linezolid against
+methicillin-resistant *Staphylococcus aureus* (MRSA), including isolates
+carrying the oxazolidinone-resistance gene *cfr*. The quantitative model is an
+in vitro **concentration-effect** (sigmoidal Hill) fit: ten MRSA isolates were
+exposed for 16 h to a two-fold dilution series of linezolid, with and without a
+fixed 0.5 x MIC concentration of rifampicin, and bacterial growth normalised to
+the no-drug control was fitted to the inhibitory Hill equation in GraphPad
+Prism. The packaged model reproduces the 20 per-strain fits of Supplementary
+Table S1.
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Zhou_2019_linezolid_invitro"))
+```
+
+* Citation: `r mod$reference`
+* Article (open access): <https://doi.org/10.3389/fmicb.2019.03080>
+* PubMed Central: <https://pmc.ncbi.nlm.nih.gov/articles/PMC6971047/>
+
+## Structure
+
+There is no pharmacokinetic layer and no time dynamics. The single state
+`linezolid` holds the static in vitro bath concentration `C` (mg/L), and
+normalised bacterial growth is the algebraic observable
+
+$$\text{growth}(\%) = \frac{E_0}{1 + (C/\mathrm{EC_{50}})^N}$$
+
+with the no-drug control growth `E0` fixed to 100% (the normalisation anchor),
+`EC50` the linezolid concentration giving 50% of the maximal killing effect, and
+`N` the Hill slope. The maximal effect is full growth inhibition (the plateau is
+0%), so no separate Emax parameter is estimated. This is algebraically identical
+to the paper's printed form
+`E = Emax + (E0 - Emax)/(1 + 10^((logEC50 - log10 C) * N))` once the no-drug top
+is set to 100% and the full-kill plateau to 0%, so growth is exactly 50% at
+`C = EC50`.
+
+`EC50` and `N` are switched per strain by `BACT` (ten isolates, codes 1-10 in
+Supplementary Table S1 row order; 1-6 *cfr*-positive, 7-10 *cfr*-negative) and
+per condition by `CONMED_RIFAMPICIN` (0 = linezolid alone, 1 = linezolid +
+0.5 x MIC rifampicin). *cfr* status is a property of each strain and is
+documented in the `BACT` covariate notes rather than carried as a separate
+column; the *cfr*-positive and -negative group means of Table 2 are the averages
+of the corresponding per-strain values.
+
+# Population
+
+```{r population}
+str(mod$population, max.level = 1)
+```
+
+Ten well-characterised MRSA isolates were used: six *cfr*-positive (161402,
+161494, N50, 6Y2C, HYP6, N4-2) and four *cfr*-negative (161400, 161813, HYXC4,
+2B3), spanning MLST types ST764, ST398 and ST9. Four were human clinical
+pulmonary-infection isolates and six were of animal origin. Each strain was
+grown to 10^6 CFU/mL in cation-adjusted Mueller Hinton broth and exposed to
+linezolid from 0.015 to 32 mg/L (two-fold dilutions) with or without 0.5 x the
+strain's rifampicin MIC, for 16 h at 37 C; growth was read as absorbance at
+OD600 and normalised to the no-drug control.
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment naming its source location; the
+tables below collect them for review.
+
+| Element | Source location |
+|---|---|
+| Inhibitory Hill equation `E = Emax + (E0 - Emax)/(1 + 10^((logEC50 - C) * N))` | Materials and Methods, "In vitro Concentration-Effect Relationship" |
+| Normalisation to the no-drug control (`E0` = 100%) | Materials and Methods: absorbance "normalized with the no drug control" |
+| Per-strain `EC50`, `N` (and `R^2`) for linezolid alone and + 0.5 x MIC rifampicin | Supplementary Table S1 |
+| *cfr*-positive / *cfr*-negative group means of `EC50` and `N` | Table 2 |
+| Group concentration-effect curves (validation targets) | Figure 1B (*cfr*-negative), Figure 1C (*cfr*-positive) |
+| Strain genotypes (MLST, spa type, MICs) | Table 1 |
+
+```{r source-trace-table}
+th <- mod$theta
+strain_tbl <- tibble::tribble(
+  ~Code, ~Strain,  ~cfr,  ~EC50_alone, ~N_alone, ~EC50_combo, ~N_combo,
+  1L,  "161402", "+", th[["ec50Alone1"]],  th[["hillAlone1"]],  th[["ec50Combo1"]],  th[["hillCombo1"]],
+  2L,  "161494", "+", th[["ec50Alone2"]],  th[["hillAlone2"]],  th[["ec50Combo2"]],  th[["hillCombo2"]],
+  3L,  "N50",    "+", th[["ec50Alone3"]],  th[["hillAlone3"]],  th[["ec50Combo3"]],  th[["hillCombo3"]],
+  4L,  "6Y2C",   "+", th[["ec50Alone4"]],  th[["hillAlone4"]],  th[["ec50Combo4"]],  th[["hillCombo4"]],
+  5L,  "HYP6",   "+", th[["ec50Alone5"]],  th[["hillAlone5"]],  th[["ec50Combo5"]],  th[["hillCombo5"]],
+  6L,  "N4-2",   "+", th[["ec50Alone6"]],  th[["hillAlone6"]],  th[["ec50Combo6"]],  th[["hillCombo6"]],
+  7L,  "161400", "-", th[["ec50Alone7"]],  th[["hillAlone7"]],  th[["ec50Combo7"]],  th[["hillCombo7"]],
+  8L,  "161813", "-", th[["ec50Alone8"]],  th[["hillAlone8"]],  th[["ec50Combo8"]],  th[["hillCombo8"]],
+  9L,  "HYXC4",  "-", th[["ec50Alone9"]],  th[["hillAlone9"]],  th[["ec50Combo9"]],  th[["hillCombo9"]],
+  10L, "2B3",    "-", th[["ec50Alone10"]], th[["hillAlone10"]], th[["ec50Combo10"]], th[["hillCombo10"]]
+)
+strain_tbl |>
+  dplyr::rename(
+    "EC50 alone (mg/L)" = EC50_alone, "N alone" = N_alone,
+    "EC50 +RIF (mg/L)" = EC50_combo, "N +RIF" = N_combo
+  ) |>
+  knitr::kable(digits = 2,
+               caption = "Packaged per-strain linezolid EC50 and Hill slope N (Supplementary Table S1).")
+```
+
+# Simulation
+
+Each curve point is one solve: linezolid is dosed into the `linezolid` state at
+a design concentration and growth is read back. Because the system is static, a
+single observation time suffices.
+
+```{r sim-helper}
+# The model carries no etas, so a plain rxSolve is a typical-value solve.
+growth_at <- function(bact, rif, conc) {
+  ev <- lapply(seq_along(conc), function(i) {
+    data.frame(
+      id = i, time = c(0, 1), evid = c(1L, 0L),
+      amt = c(conc[i], 0), cmt = "linezolid",
+      BACT = bact, CONMED_RIFAMPICIN = rif
+    )
+  })
+  ev <- do.call(rbind, ev)
+  s <- as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+  # rxSolve orders output by id then time and omits the id column for a
+  # single-subject solve, so read the time == 1 rows directly: they are in
+  # input (concentration) order.
+  s$growth[s$time == 1]
+}
+
+conc_grid <- c(0, signif(10^seq(log10(0.0075), log10(40), length.out = 120), 4))
+
+sim <- strain_tbl |>
+  dplyr::select(Code, Strain, cfr) |>
+  tidyr::expand_grid(condition = c("Linezolid alone", "+ 0.5x MIC rifampicin")) |>
+  dplyr::mutate(rif = as.integer(condition == "+ 0.5x MIC rifampicin")) |>
+  purrr::pmap_dfr(function(Code, Strain, cfr, condition, rif) {
+    data.frame(
+      Code = Code, Strain = Strain, cfr = cfr, condition = condition,
+      conc = conc_grid, growth = growth_at(Code, rif, conc_grid)
+    )
+  })
+```
+
+## Replicates Figure 1B (cfr-negative) and 1C (cfr-positive)
+
+Figures 1B and 1C plot the *group* concentration-effect curves (mean of each
+*cfr* group) for linezolid alone (black) and with 0.5 x MIC rifampicin (red).
+Below, the thin lines are the packaged per-strain model curves and the thick
+lines are the published **group** curves computed from the Table 2 group-mean
+`EC50` and `N`. The per-strain curves bracket the published group fit, and the
+rifampicin arm (red) sits uniformly to the left of the alone arm (black) in both
+groups.
+
+```{r group-curves}
+# Published group means (Table 2): EC50 and N for each cfr group and condition.
+group_par <- tibble::tribble(
+  ~cfr, ~condition,                ~EC50, ~N,
+  "+",  "Linezolid alone",          2.01, 3.95,
+  "+",  "+ 0.5x MIC rifampicin",    0.34, 4.22,
+  "-",  "Linezolid alone",          0.71, 3.53,
+  "-",  "+ 0.5x MIC rifampicin",    0.21, 3.66
+)
+group_curve <- group_par |>
+  tidyr::expand_grid(conc = conc_grid) |>
+  dplyr::mutate(growth = 100 / (1 + (conc / EC50)^N))
+```
+
+```{r fig1, fig.height = 6, fig.cap = "Replicates Figure 1B (cfr-negative) and 1C (cfr-positive) of Zhou 2019: linezolid concentration-effect curves with and without 0.5 x MIC rifampicin. Thin lines, packaged per-strain model fits; thick lines, published group-mean fits (Table 2)."}
+grp_labels <- c("-" = "cfr-negative (Fig 1B)", "+" = "cfr-positive (Fig 1C)")
+ggplot(dplyr::filter(sim, conc > 0),
+       aes(conc, growth, colour = condition)) +
+  geom_line(aes(group = interaction(Strain, condition)),
+            linewidth = 0.35, alpha = 0.5) +
+  geom_line(data = dplyr::filter(group_curve, conc > 0),
+            aes(group = condition), linewidth = 1.2) +
+  geom_hline(yintercept = 50, linetype = "dashed", colour = "grey50") +
+  facet_wrap(~cfr, ncol = 1, labeller = labeller(cfr = grp_labels)) +
+  scale_x_log10() +
+  scale_colour_manual(values = c("Linezolid alone" = "black",
+                                 "+ 0.5x MIC rifampicin" = "red")) +
+  labs(x = "Linezolid (mg/L)", y = "MRSA growth (% of no-drug control)",
+       colour = NULL) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "top")
+```
+
+# Validation
+
+## Structural identity: growth is exactly 50% at C = EC50
+
+The defining property of the model is that growth equals 50% of the no-drug
+control at `C = EC50` for every strain and condition, and 100% at zero drug.
+This pins the packaged `EC50` values against the Hill structure exactly.
+
+```{r check-ec50}
+ec50_check <- strain_tbl |>
+  dplyr::transmute(
+    Code, Strain,
+    alone_at_ec50 = purrr::map2_dbl(Code, EC50_alone, ~ growth_at(.x, 0L, .y)),
+    combo_at_ec50 = purrr::map2_dbl(Code, EC50_combo, ~ growth_at(.x, 1L, .y)),
+    at_zero = purrr::map_dbl(Code, ~ growth_at(.x, 0L, 0))
+  )
+
+stopifnot(
+  nrow(ec50_check) == 10L,
+  max(abs(ec50_check$alone_at_ec50 - 50)) < 1e-6,
+  max(abs(ec50_check$combo_at_ec50 - 50)) < 1e-6,
+  max(abs(ec50_check$at_zero - 100)) < 1e-9
+)
+
+# Growth is strictly monotone decreasing in concentration (each strain, each arm).
+mono <- sim |>
+  dplyr::filter(conc > 0) |>
+  dplyr::group_by(Strain, condition) |>
+  dplyr::arrange(conc, .by_group = TRUE) |>
+  dplyr::summarise(decreasing = all(diff(growth) <= 1e-9), .groups = "drop")
+stopifnot(nrow(mono) == 20L, all(mono$decreasing))
+```
+
+## Group means reproduce Table 2
+
+The *cfr*-positive and -negative group means of `EC50` and `N` are the averages
+of the per-strain values, so a mis-transcribed per-strain entry would move the
+group mean off the published Table 2 value.
+
+```{r check-group-means}
+group_means <- strain_tbl |>
+  dplyr::group_by(cfr) |>
+  dplyr::summarise(
+    `EC50 alone` = mean(EC50_alone), `N alone` = mean(N_alone),
+    `EC50 +RIF` = mean(EC50_combo), `N +RIF` = mean(N_combo),
+    .groups = "drop"
+  )
+
+# Table 2 printed group means.
+table2 <- tibble::tribble(
+  ~cfr, ~EC50_alone, ~N_alone, ~EC50_combo, ~N_combo,
+  "+",  2.01, 3.95, 0.34, 4.22,
+  "-",  0.71, 3.53, 0.21, 3.66
+)
+gm <- dplyr::arrange(group_means, cfr)
+t2 <- dplyr::arrange(table2, cfr)
+stopifnot(
+  max(abs(gm$`EC50 alone` - t2$EC50_alone)) < 0.02,
+  max(abs(gm$`N alone`    - t2$N_alone))    < 0.02,
+  max(abs(gm$`EC50 +RIF`  - t2$EC50_combo)) < 0.02,
+  max(abs(gm$`N +RIF`     - t2$N_combo))    < 0.02
+)
+
+group_means |>
+  dplyr::mutate(cfr = ifelse(cfr == "+", "cfr-positive", "cfr-negative")) |>
+  dplyr::rename("Group" = cfr, "EC50 alone (mg/L)" = `EC50 alone`,
+                "EC50 +RIF (mg/L)" = `EC50 +RIF`) |>
+  knitr::kable(digits = 2,
+               caption = "Model group means (per-strain averages) versus Table 2 (2.01 / 3.95 / 0.34 / 4.22 for cfr+, 0.71 / 3.53 / 0.21 / 3.66 for cfr-).")
+```
+
+## Rifampicin potentiation
+
+The paper's headline result is that 0.5 x MIC rifampicin lowers the linezolid
+EC50: the abstract states the EC50 "decreased 6-fold in the presence of
+rifampicin" (the *cfr*-positive group, 2.01 -> 0.34), and the Results give a
+3.4-fold decrease for the *cfr*-negative group (0.71 -> 0.21).
+
+```{r check-fold}
+fold <- group_means |>
+  dplyr::transmute(
+    Group = ifelse(cfr == "+", "cfr-positive", "cfr-negative"),
+    `EC50 alone (mg/L)` = `EC50 alone`,
+    `EC50 +RIF (mg/L)` = `EC50 +RIF`,
+    `Fold reduction` = `EC50 alone` / `EC50 +RIF`
+  )
+
+fold_pos <- fold$`Fold reduction`[fold$Group == "cfr-positive"]
+fold_neg <- fold$`Fold reduction`[fold$Group == "cfr-negative"]
+# cfr-positive ~6-fold (abstract), cfr-negative ~3.4-fold (Results).
+stopifnot(abs(fold_pos - 5.9) < 0.3, abs(fold_neg - 3.4) < 0.2)
+# Rifampicin lowers the EC50 for every individual strain, not just on average.
+stopifnot(all(strain_tbl$EC50_combo < strain_tbl$EC50_alone))
+
+knitr::kable(fold, digits = 2,
+             caption = "Rifampicin lowered the linezolid EC50 roughly 6-fold (cfr-positive) and 3.4-fold (cfr-negative).")
+```
+
+# Assumptions and deviations
+
+* **No pharmacokinetic layer and no dynamics.** The source model is a static
+  16 h-endpoint concentration-effect curve fitted in GraphPad Prism, not a
+  time-kill ODE or a PK/PD model. The `linezolid` state therefore holds the
+  bath concentration with `d/dt = 0`, and growth is a purely algebraic readout.
+  There is accordingly no NCA / PKNCA validation; the validation above is the
+  structural concentration-effect identity (growth = 50% at EC50), the
+  reproduction of the Table 2 group means, and the rifampicin fold-reductions.
+
+* **E0 and the maximal-effect plateau are fixed by the normalisation, not
+  estimated.** Growth was normalised to the no-drug control, so `E0` = 100% by
+  construction and the full-kill plateau is 0% (Figures 1B and 1C show both
+  arms reaching ~0% at the top concentrations). The paper reports only `EC50`
+  and `N`; no separate Emax or bottom value is given or needed.
+
+* **No inter-strain random effect and no residual error.** Table 2 reports a
+  between-strain SD for `EC50` and `N`, but this is the descriptive spread of
+  ten independent per-strain GraphPad fits, not a fitted mixed-effects variance,
+  so it is not encoded as IIV. The packaged model carries the per-strain point
+  estimates (Supplementary Table S1) as typical values. No residual-error
+  magnitude is reported for the normalised-growth readout, so `addSd_growth` is
+  fixed to 0 rather than invented; a user who wants observation noise must
+  supply a value.
+
+* **Rifampicin is a pharmacodynamic combination partner, not a PK perpetrator.**
+  `CONMED_RIFAMPICIN` here indicates that linezolid was tested in the presence
+  of 0.5 x MIC rifampicin in vitro; the potentiation is already embedded in the
+  fitted combination `EC50` and `N`. The 0.5 x MIC rifampicin concentration is
+  strain-specific (each strain's rifampicin MIC differs, Table 1) and is not a
+  model input.
+
+* **cfr status is documented, not a model covariate.** Because *cfr* is a
+  property of each strain, the six *cfr*-positive and four *cfr*-negative
+  isolates are distinguished by their `BACT` codes (1-6 vs 7-10) and in the
+  `BACT` notes; the Table 2 group comparison is recovered as the average of the
+  corresponding per-strain values.
+
+# Errata and unresolved discrepancies
+
+* **Group-mean rounding.** The *cfr*-positive combination EC50 recomputes as the
+  mean of the six per-strain values, 0.333 mg/L, against the printed Table 2
+  value of 0.34; the 0.007 difference is rounding of the per-strain entries.
+  All other group means reproduce Table 2 to the printed two decimals.
+
+# Session information
+
+```{r session}
+sessionInfo()
+```
