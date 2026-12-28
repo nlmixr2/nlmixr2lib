@@ -139,7 +139,7 @@ Tan_2021_cefadroxil_mouse_pbpk <- function() {
     lkp_yellow_marrow <- fixed(log(0.25)); label("Log yellow-marrow-to-plasma partition coefficient (unitless)") # Table 3 row 'Yellow marrow' = 0.25
     lkp_other <- fixed(log(0.5)); label("Log rest-of-body-to-plasma partition coefficient (unitless)") # Table 3 row 'Rest of body' = 0.5
 
-    bp <- fixed(1); label("Blood-to-plasma concentration ratio (unitless)") # Table 2 row 'Blood/plasma conc. ratio' = 1
+    bpr <- fixed(1); label("Blood-to-plasma concentration ratio (unitless)") # Table 2 row 'Blood/plasma conc. ratio' = 1
 
     # Renal clearance optimised against the observed profiles (Discussion,
     # Model Calibration); it acts on the arterial plasma perfusing the kidney.
@@ -217,22 +217,22 @@ Tan_2021_cefadroxil_mouse_pbpk <- function() {
 
     # Plasma concentration of the blood leaving the kidney, the renal clearance
     # driver: arterial plasma.
-    cp_arterial <- c_arterial / bp
+    cp_arterial <- c_arterial / bpr
 
     # Venous-blood concentration leaving each perfusion-limited tissue.
-    cout_lung <- c_lung / kp_lung * bp
-    cout_adipose <- c_adipose / kp_adipose * bp
-    cout_muscle <- c_muscle / kp_muscle * bp
-    cout_liver <- c_liver / kp_liver * bp
-    cout_spleen <- c_spleen / kp_spleen * bp
-    cout_heart <- c_heart / kp_heart * bp
-    cout_brain <- c_brain / kp_brain * bp
-    cout_kidney <- c_kidney / kp_kidney * bp
-    cout_skin <- c_skin / kp_skin * bp
-    cout_reproductive_organ <- c_reproductive_organ / kp_reproductive_organ * bp
-    cout_red_marrow <- c_red_marrow / kp_red_marrow * bp
-    cout_yellow_marrow <- c_yellow_marrow / kp_yellow_marrow * bp
-    cout_other <- c_other / kp_other * bp
+    cout_lung <- c_lung / kp_lung * bpr
+    cout_adipose <- c_adipose / kp_adipose * bpr
+    cout_muscle <- c_muscle / kp_muscle * bpr
+    cout_liver <- c_liver / kp_liver * bpr
+    cout_spleen <- c_spleen / kp_spleen * bpr
+    cout_heart <- c_heart / kp_heart * bpr
+    cout_brain <- c_brain / kp_brain * bpr
+    cout_kidney <- c_kidney / kp_kidney * bpr
+    cout_skin <- c_skin / kp_skin * bpr
+    cout_reproductive_organ <- c_reproductive_organ / kp_reproductive_organ * bpr
+    cout_red_marrow <- c_red_marrow / kp_red_marrow * bpr
+    cout_yellow_marrow <- c_yellow_marrow / kp_yellow_marrow * bpr
+    cout_other <- c_other / kp_other * bpr
 
     d/dt(venous) <- ql_adipose * cout_adipose + ql_muscle * cout_muscle +
       ql_liver * cout_liver + ql_heart * cout_heart + ql_brain * cout_brain +
@@ -261,6 +261,6 @@ Tan_2021_cefadroxil_mouse_pbpk <- function() {
 
     # Venous plasma concentration (GastroPlus 'plasma'). Deterministic: the
     # paper reports no residual-error model.
-    Cc <- c_venous / bp
+    Cc <- c_venous / bpr
   })
 }

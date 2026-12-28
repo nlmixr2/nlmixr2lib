@@ -194,7 +194,7 @@ Kim_2016_tazobactam <- function() {
     # lcl_nonren (intercept) and lcl_renal (slope), following the additive
     # renal-plus-non-renal precedent in Bulitta_2011_cefpirome.R and
     # Tong_2026_vancomycin_carreno.R.
-    lcl_nonren <- log(1.76)
+    lcl_nonrenal <- log(1.76)
     label("Non-renal clearance intercept (L/h)")
     # Table 2 theta1 = 1.76 L/h (RSE 51.82%; bootstrap 1.72, 95% CI 0.01-3.67)
     lcl_renal <- log(4.81)
@@ -259,9 +259,9 @@ Kim_2016_tazobactam <- function() {
     # ----- Individual PK parameters (Kim 2016 Results section 3 equations) ----
     # TVCL (L/h) = 1.76 + 4.81 * CLcr/47, with a single log-normal eta on the
     # total, matching Table 2's one 'omega CL' row.
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal <- exp(lcl_renal) * CRCL / crcl_ref
-    cl <- (cl_nonren + cl_renal) * exp(etalcl)
+    cl <- (cl_nonrenal + cl_renal) * exp(etalcl)
 
     # TVV1 (L) = 22.6 * weight/60.
     vc <- exp(lvc + etalvc) * (WT / wt_ref)

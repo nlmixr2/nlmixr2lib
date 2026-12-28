@@ -1,0 +1,28 @@
+names:
+- ICU_ADM_POLYTRAUMA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject's ICU admission etiology is polytrauma (severe multi-system
+  blunt or penetrating trauma); 0 = otherwise. One of three mutually-exclusive ICU
+  admission etiology indicators (`ICU_ADM_POLYTRAUMA + ICU_ADM_POSTSURG + ICU_ADM_MEDICAL
+  = 1` for every subject). Time-fixed per subject (the admission category is recorded
+  once at ICU entry). Used as a categorical-stratum covariate on PK distribution parameters
+  that differ between trauma-induced fluid shifts and elective surgical or medical
+  patient profiles.
+reference_category: 0 (other admission etiology -- ICU_ADM_POSTSURG = 1 or ICU_ADM_MEDICAL
+  = 1).
+example_models: Georges_2009_ceftazidime.R
+notes: Specific scope because the polytrauma stratum definition is cohort-dependent
+  (Georges 2009 partitions polytrauma vs postsurgical vs medical-reason at the time
+  of ICU admission per Toulouse-cohort criteria; other ICU populations may use different
+  boundaries -- e.g., trauma + sepsis combination, isolated head injury, burns separated
+  from polytrauma). The three ICU_ADM_* indicators must be mutually exclusive in the
+  input data; the canonical mapping convention is that exactly one of them is 1 per
+  subject. Distinct from `MORTRISK_HIGH` (severity score), `SAPS_II` (continuous severity),
+  and `ORG_FAIL_COUNT` (organ-failure count) -- all of which describe critical-illness
+  severity rather than admission etiology. Future adult-ICU popPK papers that retain
+  the same three-stratum etiology partition can extend the `Example models` list and
+  the scope may be promoted to general after a second corroborating paper.
+gloss: 'canonical for ICU admission etiology indicator: polytrauma'
+section: Critical-illness severity

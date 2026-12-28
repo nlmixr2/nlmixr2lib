@@ -1,0 +1,11 @@
+names:
+- quad_sd
+type: paper-named-param
+role: Quadratic coefficient of a polynomial assay-error standard-deviation model.
+example_models:
+- Asberg_2020_iohexol.R
+- Gomes_2017_gentamicin_endocarditis.R
+- Westra_2019_vancomycin.R
+gloss: canonical quadratic coefficient of a polynomial assay-error standard-deviation
+  model
+section: Paper-named mechanistic parameters

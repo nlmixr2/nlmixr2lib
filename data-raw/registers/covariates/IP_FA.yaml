@@ -1,0 +1,32 @@
+names:
+- IP_FA
+type: continuous
+scope: specific
+units: h
+description: 'Individual inflection-point time (h) at which the sigmoid step function
+  governing tablet movement from the fundus to the antrum equals 0.5 (paper Equation
+  1 form: `STEP(t) = 1 / (1 + exp(-SIG * (t - IP)))`). Used in the Gastro-Intestinal
+  Transit Time (GITT) absorption model of Henin 2012 to drive per-subject tablet residence
+  time in the fundus. The paper samples IP per subject from a fixed log-normal distribution
+  `IP = MRT * exp(eta)` with `eta ~ N(0, VRT)` and MRT / VRT taken from the upstream
+  Bergstrand 2009 Markov-chain fit (Table II of Henin 2012): MRT_fundus = 0.4 h (fasted)
+  / 1.04 h (fed), VRT_fundus = 0.46 / 1.09 h^2 (CV 100%).'
+source_aliases:
+- alias: IP_F_A
+  note: '`IP_F_A` -- used directly in the Henin 2012 model file annotations for the
+    fundus-to-antrum inflection point.'
+  from: bullet
+example_models: Henin_2012_felodipine.R
+notes: 'Reference: NULL -- IP_FA is a continuous per-subject residence time; the sigmoid
+  step is centred at IP_FA regardless of whether the subject is fed or fasted, but
+  the sampling distribution is fed / fasted stratified. Specific scope because the
+  canonical name is tied to the GITT / MMM-derived semi-mechanistic absorption modelling
+  framework where the tablet position is modelled by sigmoid STEP functions with per-subject
+  inflection points. Only the "no return to fundus" subpopulation is encoded in the
+  Henin 2012 extraction (7/12 felodipine subjects per the paper); the paper''s 3-component
+  mixture with 0 / 1 / 2 antrum-to-fundus returns is documented as a deviation in
+  the vignette. Future GITT-family extractions (Bergstrand 2009 upstream, or 2020+
+  mechanistic-absorption papers extending the same STEP-function idiom) should reuse
+  this canonical.'
+gloss: canonical for tablet-transit inflection-point time from fundus to antrum
+section: Receptor-binding ligand selection and pharmacological-chain inputs

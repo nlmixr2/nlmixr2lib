@@ -1,0 +1,22 @@
+names:
+- LMET
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator of radiologically documented liver metastases at baseline,
+  1 = liver metastases present, 0 = no liver metastases.
+reference_category: 0 (no liver metastases at baseline).
+example_models:
+- Quartino_2019_trastuzumab.R
+- Cerou_2024_amcenestrant.R
+- Cerou_2024_amcenestrant_ameera12.R
+- Netterberg_2019_atezolizumab_il18_tgi.R
+- Biesdorf_2026_cofetuzumabPelidotin_aur0101.R
+- Nassar_2023_paclitaxel_os.R
+notes: 'Liver metastases are associated with hepatic protein-synthesis impairment
+  and altered IgG catabolism, making `LMET` a commonly tested covariate in oncology
+  mAb population PK analyses. Scope: general so future oncology papers can reuse the
+  canonical column. Time-fixed baseline indicator; if a source paper treats it as
+  time-varying (progression during treatment), document in `covariateData[[LMET]]$notes`.'
+gloss: canonical for baseline presence of liver metastases
+section: Oncology
