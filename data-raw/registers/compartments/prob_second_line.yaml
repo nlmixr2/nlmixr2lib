@@ -1,0 +1,19 @@
+names:
+- prob_second_line
+role: Marginal probability of occupying, at time `t`, the state of having started
+  second-line anticancer treatment after progressing on the first-line therapy. Entered
+  only from progression and left only by death.
+source_aliases:
+- alias: P_4
+  note: '`P_4` -- Krishnan 2021 (doi:10.1002/psp4.12693) Supplementary S3 control
+    stream ($ERROR block; state ''SECOND LINE'').'
+  from: header
+example_models: Krishnan_2021_docetaxel_multistate.R
+notes: 'A probability output in `[0, 1]` and a state occupancy, not a cumulative incidence:
+  a patient who started second-line treatment and then died has left the state, so
+  the cumulative probability of starting second-line treatment is the integral of
+  the inflow. Distinct from `prob_mix_second_line`, the time-invariant probability
+  of belonging to the subpopulation that would start second-line treatment after progression.'
+gloss: canonical second-line-treatment-state occupancy probability output of an oncology
+  multistate model
+section: Survival / dropout cumulative-hazard compartments

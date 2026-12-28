@@ -1,0 +1,25 @@
+names:
+- prob_asas20
+role: Probability that a patient with axial spondyloarthritis meets the Assessment
+  of SpondyloArthritis International Society 20% (ASAS20) response criterion at a
+  single protocol-specified assessment visit. A per-subject binary efficacy outcome
+  modelled by logistic regression, not a longitudinal responder trajectory.
+example_models:
+- Bhatnagar_2024_upadacitinib_asas20_as.R
+- Bhatnagar_2024_upadacitinib_asas20_nraxspa.R
+- Dumortier_2025_secukinumab_as_w16_asas20.R
+- Dumortier_2025_secukinumab_as_w52_asas20.R
+notes: 'A probability output in `[0, 1]`, not a concentration or an amount. Follows
+  the `prob_<endpoint>` output-naming shape founded by `prob_roc`. Sibling of `prob_asas40`,
+  registered alongside it from the same source paper. Constant in `time`: the source
+  models a single visit''s binary outcome, so the output carries no time dimension
+  even though the underlying clinical criterion is a change from baseline. Unlike
+  most members of this family the founding models carry NO exposure term at all --
+  the source selected a pooled treatment-effect model over linear and nonlinear exposure
+  models on AIC -- so a user simulating this output drives it with the treatment indicator
+  rather than with a concentration or AUC. The founding models expose the output with
+  a small placeholder additive residual so the nlmixr2 likelihood machinery accepts
+  the forward-simulation model; the source analysis maximises a Bernoulli likelihood
+  on the observed 0/1 indicator.'
+gloss: canonical ASAS20 response probability output
+section: Paper-specific PD-endpoint output states

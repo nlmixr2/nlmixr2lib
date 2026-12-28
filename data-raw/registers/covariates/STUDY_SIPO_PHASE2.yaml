@@ -1,0 +1,28 @@
+names:
+- STUDY_SIPO_PHASE2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the observation belongs to the pooled phase II type-2-diabetes patient
+  studies (EC201 and EC202) of the Stringer 2013 sipoglitazar analysis; 0 = the observation
+  belongs to the phase I healthy-volunteer study (006), which is the reference stratum.
+  Used to switch the proportional residual-error magnitude between the two populations
+  and to switch on the inter-individual variability that Stringer 2013 places on the
+  phase II residual error.
+reference_category: 0 (phase I healthy-volunteer study 006, dense single-dose sampling).
+example_models:
+- Stringer_2013_sipoglitazar.R
+- Stringer_2013_sipoglitazar_mixture.R
+notes: 'Specific scope because the contrast is tied to the Stringer 2013 pooled analysis.
+  Member of the `STUDY_<DRUG>_PHASE<N>` family alongside `STUDY_AZTAVI_PHASE2` / `STUDY_AZTAVI_PHASE3`
+  (Xie 2025), `STUDY_SULDUR_PHASE2` / `STUDY_SULDUR_PHASE3` (Cammarata 2024), `STUDY_LEFAMULIN_PHASE1`
+  / `STUDY_LEFAMULIN_PHASE2` (Bian 2024) and `STUDY_NIPOCALIMAB_PHASE1` (Valenzuela
+  2025). Only one indicator is needed here because the analysis has exactly two residual-error
+  strata. Stringer 2013 explains the split in its supplementary methods: the phase
+  II samples were all intended as troughs but the actual time after dose was never
+  recorded, so the phase II residual carries both assay error and an unrecorded-time
+  component, and an IIV term on that residual dropped the objective function by 508
+  points and the residual error from 131% to 24%.'
+gloss: canonical for Stringer 2013 sipoglitazar phase II patient-study residual-error
+  stratum indicator
+section: Formulation / assay / study

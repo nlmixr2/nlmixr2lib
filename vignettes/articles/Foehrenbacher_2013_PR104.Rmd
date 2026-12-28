@@ -1,0 +1,546 @@
+---
+title: "PR-104 hypoxia-activated prodrug cellular PK/PD (Foehrenbacher 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PR-104 hypoxia-activated prodrug cellular PK/PD (Foehrenbacher 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Foehrenbacher_2013_PR104_cellular")()$reference`
+* Article: <https://doi.org/10.3389/fonc.2013.00263>
+* Supplement (derivation of equations, Table S1, Figures S1-S4):
+  <https://europepmc.org/article/PMC/PMC3791487>
+
+PR-104 is a phosphate-ester pre-prodrug that is dephosphorylated systemically to
+the hypoxia-activated prodrug PR-104A. One-electron reduction of PR-104A's
+2-nitro group by cellular reductases is reversed by molecular oxygen, so the
+prodrug is reduced to its cytotoxic metabolites -- the hydroxylamine PR-104H and
+the amine PR-104M, both DNA-crosslinking nitrogen mustards -- predominantly where
+oxygen is scarce. A separate, oxygen-insensitive two-electron route via AKR1C3
+operates in aerobic cells.
+
+The question Foehrenbacher 2013 asks is how much of PR-104's antitumour activity
+comes from a **bystander effect**: active metabolites generated inside a hypoxic
+cell diffusing out and killing neighbouring, better-oxygenated cells that the
+prodrug itself cannot reach. The answer is quantified by building a cellular
+PK/PD model, measuring its transport and potency parameters in vitro, and solving
+it over real tumour microvascular geometry; bystander effects are estimated to
+contribute ~30% of activity in SiHa tumours and ~50% in HCT116 tumours. This
+paper is the methodological predecessor of the evofosfamide model
+`Hong_2019_evofosfamide_cellular` and shares its equation set.
+
+# What this model file contains, and what it does not
+
+The source contains three nested modelling layers. Only the innermost is
+expressible in `rxode2`, and that is what
+`Foehrenbacher_2013_PR104_cellular` packages.
+
+| Layer | Source | Portable to rxode2? |
+|---|---|---|
+| Cellular reaction kinetics: 3 species x 2 subcellular compartments, oxygen-inhibited activation, two cell-kill readouts | Equations (1)-(5), Table S1 | **Yes -- this file**, in the well-mixed (no-gradient) limit |
+| 1-D reaction-diffusion across a multicellular layer (donor / support membrane / MCL / receiver) | Supplementary Methods; MatLab `nlinfit` | No -- a partial differential equation in one spatial dimension |
+| 3-D steady-state Green's-function solve over a digitized FaDu microvascular network | Methods, "The PR-104 SR-PK/PD model"; Visual C++ | No -- requires the network geometry, which was not available when this model was built |
+
+Equations (1) and (2) carry a Laplacian diffusion term `D * del^2(Ce)` on the
+extracellular species. Setting that term to zero -- the well-mixed limit -- is
+what turns the paper's partial differential equations into the ordinary
+differential equations this file solves. The tissue diffusion coefficients are
+therefore **not** parameters of the model file: carrying them would advertise a
+spatial capability it does not have. They are recorded here for completeness
+(Table S1): SiHa `DA` = 4.42e-7, `DH` = 6.24e-7, `DM` = 4.29e-7 cm^2/s; HCT116
+`DN` = 1.44e-7 cm^2/s for all three.
+
+The consequence for validation is specific: any published result whose value
+depends on a **concentration gradient** is out of scope, and this vignette does
+not claim to reproduce it. That includes the whole-microregion log cell kill of
+Figures 8-9, the bystander-contribution percentages (30% / 50%), and the
+receiver-compartment MCL curves of Figures 5-6. What *is* in scope is every
+relationship that holds pointwise: the subcellular partition ratios, the oxygen
+dependence of activation, the metabolite cascade, and the exposure-to-kill
+mapping.
+
+# Population
+
+This is not a patient model. Cellular PK parameters were fitted to single-cell
+suspensions of SiHa human cervical carcinoma and HCT116 human colon carcinoma
+cells (the latter high and low in the aerobic reductase AKR1C3 respectively),
+plus an engineered POR-overexpressing HCT116/sPOR#6 subline. Transport
+(diffusion) parameters and the tumour-tissue intracellular volume fraction were
+then fitted to multicellular-layer data. The in vivo data are SiHa xenografts in
+CD-1 nude mice and HCT116 xenografts in NIH-III nude mice, dosed
+intraperitoneally at 562 umol/kg PR-104.
+
+```{r population}
+str(readModelDb("Foehrenbacher_2013_PR104_cellular")()$population)
+```
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment naming its source location. They
+are collected here for review, with the SiHa defaults alongside the HCT116
+alternates. All rate constants are printed by the source in **inverse seconds**;
+the model file keeps those printed values and converts to inverse hours with an
+explicit `* 3600` in `model()`, so each number in `ini()` is a literal
+transcription. `AUC10` is printed in uM*h and the time unit is h, so the PD
+equations need no conversion.
+
+| Parameter | SiHa (default) | HCT116/WT | Units | Source location |
+|---|---|---|---|---|
+| `phicell` | 0.313 | 0.465 | unitless | Table S1 `phi_i` |
+| `ko2` | 0.126 | 0.126 | uM | Table S1 `KO2` |
+| `kmetamax` | 0.0159 | 9.00e-4 | 1/s | Table S1 `kmetA,max` (HCT116/sPOR#6 = 1.8e-2) |
+| `kmetamin` | 9.70e-4 | 2.07e-5 | 1/s | Table S1 `kmetA,min` (SiHa = 0.061 x `kmetA,max`) |
+| `kmeth` | 5.17e-3 | 1.5e-2 | 1/s | Table S1 `kmetH` |
+| `kmetm` | 0.0120 | 3.0e-3 | 1/s | Table S1 `kmetM` |
+| `kinstab_pr104a` | 1.83e-5 | 1.83e-5 | 1/s | Table S1 `kinstabA` |
+| `kinstab_pr104h` | 9.33e-4 | 9.33e-4 | 1/s | Table S1 `kinstabH` |
+| `kinstab_pr104m` | 1.67e-3 | 1.67e-3 | 1/s | Table S1 `kinstabM` |
+| `kmemin_pr104a` / `kmemout_pr104a` | 0.0348 / 0.0348 | 5.0e-2 / 1.0e-2 | 1/s | Table S1 `keiA` / `kieA` |
+| `kmemin_pr104h` / `kmemout_pr104h` | 0.0160 / 0.0160 | 1.5e-2 / 5.0e-3 | 1/s | Table S1 `keiH` / `kieH` |
+| `kmemin_pr104m` / `kmemout_pr104m` | 0.0160 / 0.0160 | 1.5e-2 / 5.0e-3 | 1/s | Table S1 `keiM` / `kieM` |
+| `auc10_metab` | 9.20 | 7.64 | uM*h | Table S1 `AUC10 H+M` (equation 4) |
+| `auc10_pr104a` | 9.67 | 76.9 | uM*h | Table S1 `AUC10 A` (equation 5) |
+| Extracellular mass balance | n/a | n/a | n/a | Equation (1) |
+| Intracellular mass balance | n/a | n/a | n/a | Equation (2) |
+| Oxygen inhibition of activation | n/a | n/a | n/a | Equation (3) |
+| "Bystander" cell kill | n/a | n/a | n/a | Equation (4) |
+| "No bystander" cell kill | n/a | n/a | n/a | Equation (5) |
+
+```{r hct116-params}
+# The HCT116/WT alternate parameter set, for the cell-line comparisons below.
+# HCT116/sPOR#6 is this set with kmetamax raised 20.4-fold to 1.8e-2 (main text).
+hct116 <- list(
+  phicell = 0.465, kmetamax = 9.00e-4, kmetamin = 2.07e-5,
+  kmeth = 1.5e-2, kmetm = 3.0e-3,
+  kmemin_pr104a = 5.0e-2, kmemout_pr104a = 1.0e-2,
+  kmemin_pr104h = 1.5e-2, kmemout_pr104h = 5.0e-3,
+  kmemin_pr104m = 1.5e-2, kmemout_pr104m = 5.0e-3,
+  auc10_metab = 7.64, auc10_pr104a = 76.9
+)
+```
+
+## Dimensional analysis
+
+Mechanistic models mix phase-volume fractions, concentrations and fractional
+rate constants, so every ODE term is checked term by term. States are
+concentrations (uM) and the model time unit is hours.
+
+| Term | Units | Note |
+|---|---|---|
+| `d/dt(<species>_ec)`, `d/dt(<species>_ic)` | uM/h | state / time |
+| `phiRatio * (kmIn * C_ec - kmOut * C_ic)` | 1 * (1/h * uM) = uM/h | `phiRatio` is unitless |
+| `kmetA * pr104a_ic` | 1/h * uM = uM/h | `kmetA` carries the `* 3600` conversion |
+| `kdeg* * C`, `kmet*r * C` | 1/h * uM = uM/h | after `* sPerH` |
+| `ko2 / (ko2 + STIM_OXYGEN_UM)` | uM/uM = unitless | equation (3) |
+| `d/dt(auc_*_ic)` | uM | integrating uM over h gives uM*h |
+| `auc_metab_ic / auc10_metab` | uM*h / uM*h = unitless | log cell kill, equation (4) |
+
+The asymmetric `phiRatio` factor deserves a note because it is the one place a
+transcription slip would be invisible. In the source, equation (1) is multiplied
+through by `phi_e` and equation (2) by `phi_i`, and **both** carry the membrane
+flux term scaled by `phi_i`. Dividing each equation by its own prefactor
+therefore leaves the extracellular side scaled by `phi_i / phi_e` and the
+intracellular side unscaled. That asymmetry is exactly what conserves mass, and
+it is verified numerically below.
+
+```{r model}
+mod <- readModelDb("Foehrenbacher_2013_PR104_cellular")
+mod
+```
+
+```{r helper}
+# One helper used throughout: solve the cellular model at a given oxygen
+# concentration and (optionally) an alternate parameter set. `amt` sets the
+# initial EXTRACELLULAR concentration (uM) of the dosed species, because the
+# states are concentrations rather than amounts.
+simulate_cells <- function(o2, pars = NULL, amt = 60, cmt = "pr104a_ec",
+                            tmax = 6, by = 0.002) {
+  m <- mod
+  if (!is.null(pars)) m <- do.call(rxode2::ini, c(list(m), pars))
+  ev <- rxode2::et(rxode2::et(amt = amt, cmt = cmt), seq(0, tmax, by = by))
+  rxode2::rxSolve(m, ev, params = c(STIM_OXYGEN_UM = o2), returnType = "data.frame")
+}
+```
+
+# Validation
+
+There is no dose-concentration-time profile to integrate and no NCA table in the
+source, so the PKNCA validation used for population-PK extractions does not
+apply. The checks below are the mechanistic-model equivalents: closed-form
+partition identities, an oxygen-dependence identity, a mass balance with a
+mutation control, a definitional check on the PD parameter, and the paper's own
+subcellular-trapping and bystander findings.
+
+All of these are deterministic. The model carries no IIV and no residual error,
+and nothing here draws a random number, so every assertion is a tight bound on
+numerical error rather than a tolerance on a sampled cohort.
+
+## 1. Subcellular partition ratio of the prodrug (closed form)
+
+The steady-state intracellular/extracellular ratio of PR-104A is set by its
+membrane rate constants against its intracellular losses. Under full oxygenation
+the activation rate falls to `kmetamin`, and the quasi-steady ratio approaches
+the closed form `keiA / (kieA + kmetamin + kinstabA)`. For the SiHa default
+(symmetric membrane, `keiA` = `kieA`) that is ~0.97, and the source reports a
+PR-104A ratio of "~1 in SiHa". For HCT116 the membrane is asymmetric
+(`keiA:kieA` = 5:1) and the ratio rises to ~5, inside the source's observed
+"3-7 in the HCT116 cell lines". A sign slip or a misplaced `phiRatio` breaks
+both.
+
+```{r partition}
+oxic_siha <- simulate_cells(o2 = 1e6, tmax = 20, by = 0.01)
+ratio_siha <- tail(oxic_siha$pr104a_ic, 1) / tail(oxic_siha$pr104a_ec, 1)
+
+oxic_hct <- simulate_cells(o2 = 1e6, pars = hct116, tmax = 20, by = 0.01)
+ratio_hct <- tail(oxic_hct$pr104a_ic, 1) / tail(oxic_hct$pr104a_ec, 1)
+
+cf_siha <- 0.0348 / (0.0348 + 9.70e-4 + 1.83e-5)
+cf_hct <- 5.0e-2 / (1.0e-2 + 2.07e-5 + 1.83e-5)
+
+data.frame(
+  Cell_line = c("SiHa", "HCT116/WT"),
+  Simulated = round(c(ratio_siha, ratio_hct), 3),
+  `Closed form` = round(c(cf_siha, cf_hct), 3),
+  `Paper (text)` = c("~1", "3-7"),
+  check.names = FALSE
+)
+
+stopifnot(
+  abs(ratio_siha - cf_siha) / cf_siha < 0.02, # quasi-steady, prodrug slowly depleting
+  abs(ratio_hct - cf_hct) / cf_hct < 0.02,
+  ratio_siha > 0.9, ratio_siha < 1.05, # the source's "~1 in SiHa"
+  ratio_hct > 3, ratio_hct < 7 # the source's "3-7 in the HCT116 cell lines"
+)
+```
+
+## 2. Oxygen dependence of activation
+
+Equation (3) makes PR-104A activation hyperbolic in oxygen, interpolating
+between an anoxic maximum `kmetamax` and an aerobic minimum `kmetamin`. The ratio
+`kmetamin / kmetamax` is the oxygen-insensitive fraction of activation, and for
+SiHa the source fixed it at exactly 0.061 (`kmetA,min` was "assumed to be
+0.061 x kmetA,max"). That is a pure identity on the `ini()` values.
+
+```{r o2-identity}
+insensitive_fraction <- 9.70e-4 / 0.0159
+c(oxygen_insensitive_fraction = round(insensitive_fraction, 4),
+  source_value = 0.061)
+stopifnot(abs(insensitive_fraction - 0.061) < 5e-4)
+```
+
+```{r o2curve, fig.cap = "Oxygen inhibition of PR-104A bioreductive activation, equation (3), for the SiHa parameter set. The dashed line marks the source's 1 uM definition of the tumour hypoxic fraction; the dotted line marks KO2 = 0.126 uM."}
+ko2 <- 0.126
+kmetamax <- 0.0159
+kmetamin <- 9.70e-4
+o2_grid <- 10^seq(-3, 2.5, length.out = 400)
+frac <- (kmetamin + (kmetamax - kmetamin) * ko2 / (ko2 + o2_grid)) / kmetamax
+ggplot(data.frame(o2 = o2_grid, frac = frac), aes(o2, frac)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey40") +
+  geom_vline(xintercept = ko2, linetype = "dotted", colour = "grey40") +
+  scale_x_log10() +
+  labs(x = "Oxygen concentration (uM)",
+       y = "kmetA / kmetamax (fraction of anoxic activation)") +
+  theme_bw()
+```
+
+## 3. The PD parameter is self-consistent
+
+`AUC10` is defined as the intracellular exposure giving 10% clonogenic survival.
+Equations (4) and (5) express log cell kill as `AUC / AUC10`, so when the
+accumulated intracellular PR-104H + PR-104M exposure reaches `auc10_metab` the
+model must report exactly 1 log of kill and a surviving fraction of exactly 0.1.
+This catches a reciprocal, a base-10 / base-e confusion, or the two `AUC10`
+values being swapped between the bystander and no-bystander readouts.
+
+```{r pd-definition}
+anox <- simulate_cells(o2 = 0, amt = 300, tmax = 6, by = 0.002)
+auc10_metab <- 9.20
+
+# Log cell kill is LINEAR in accumulated AUC, so interpolating it to the exact
+# crossing is exact; the surviving fraction is recovered from the interpolated
+# log kill rather than interpolated directly.
+lck_at <- approx(anox$auc_metab_ic, anox$lck_bystander, xout = auc10_metab)$y
+sf_at <- 10^(-lck_at)
+c(lck_at_AUC10 = round(lck_at, 8), sf_at_AUC10 = round(sf_at, 8))
+
+stopifnot(
+  abs(lck_at - 1) < 1e-8,
+  abs(sf_at - 0.1) < 1e-8,
+  # ...and the model's own surviving-fraction output is that transform of its
+  # own log cell kill at every time point, for both readouts.
+  max(abs(anox$sf_bystander - 10^(-anox$lck_bystander))) < 1e-12,
+  max(abs(anox$sf_nobystander - 10^(-anox$lck_nobystander))) < 1e-12
+)
+```
+
+## 4. Mass balance of the activation cascade
+
+This is the check that catches the `phiRatio` asymmetry being applied to the
+wrong side of the membrane -- a slip that is otherwise invisible, because both
+readings produce smooth, plausible-looking curves. The phase-weighted total of
+all three tracked species, plus everything lost to untracked downstream products
+(PR-104M metabolism and the non-enzymatic instability of all three species in
+both phases), must equal the dose for all time. The terminal-sink integral is
+recovered by the trapezoid rule, so the worst-case tolerance is quadrature-
+limited while the endpoint, where the signed quadrature error cancels, is held
+far tighter.
+
+```{r mass-balance}
+phi <- 0.313
+mb <- simulate_cells(o2 = 0, amt = 60, tmax = 2, by = 0.0005)
+sPerH <- 3600
+kdegA <- 1.83e-5 * sPerH
+kdegH <- 9.33e-4 * sPerH
+kdegM <- 1.67e-3 * sPerH
+kmetMr <- 0.0120 * sPerH
+
+tracked <-
+  (1 - phi) * (mb$pr104a_ec + mb$pr104h_ec + mb$pr104m_ec) +
+  phi * (mb$pr104a_ic + mb$pr104h_ic + mb$pr104m_ic)
+
+# Untracked downstream loss: non-enzymatic instability of every species in both
+# phases, plus intracellular metabolism of PR-104M to products past the cascade.
+sink_rate <-
+  (1 - phi) * (kdegA * mb$pr104a_ec + kdegH * mb$pr104h_ec + kdegM * mb$pr104m_ec) +
+  phi * (kdegA * mb$pr104a_ic + kdegH * mb$pr104h_ic + (kdegM + kmetMr) * mb$pr104m_ic)
+sink_cum <- c(0, cumsum(diff(mb$time) *
+  (head(sink_rate, -1) + tail(sink_rate, -1)) / 2))
+
+closure <- (tracked + sink_cum) / tracked[1]
+
+c(start = round(tracked[1], 3),
+  worst_rel_error = signif(max(abs(closure - 1)), 3),
+  endpoint_rel_error = signif(abs(tail(closure, 1) - 1), 3))
+
+stopifnot(
+  max(abs(closure - 1)) < 1e-5, # quadrature-limited
+  abs(tail(closure, 1) - 1) < 1e-7 # model-limited
+)
+```
+
+To show that this is a discriminating test rather than a vacuous one, the same
+quantity is computed for a model in which `phiRatio` has been moved to the
+intracellular side -- the single most plausible transcription slip in
+equations (1) and (2):
+
+```{r mass-balance-mutation}
+mutated <- rxode2::rxode2({
+  kIn <- 0.0348 * 3600
+  kOut <- 0.0348 * 3600
+  phiR <- 0.313 / (1 - 0.313)
+  d/dt(ec) <- -(kIn * ec - kOut * ic)
+  d/dt(ic) <- phiR * (kIn * ec - kOut * ic)
+})
+ev_mut <- rxode2::et(rxode2::et(amt = 60, cmt = "ec"), seq(0, 2, by = 0.0005))
+s_mut <- rxode2::rxSolve(mutated, ev_mut, returnType = "data.frame")
+tot_mut <- (1 - phi) * s_mut$ec + phi * s_mut$ic
+
+c(correct_model = signif(max(abs(closure - 1)), 3),
+  phiRatio_on_wrong_side = signif(max(abs(tot_mut / tot_mut[1] - 1)), 3))
+
+stopifnot(max(abs(tot_mut / tot_mut[1] - 1)) > 0.1)
+```
+
+## 5. Membrane trapping of the reduced metabolites
+
+The paper's central mechanistic observation is that PR-104H and PR-104M "reached
+much higher concentrations within cells than in the extracellular medium", with
+steady-state intracellular/extracellular ratios in anoxic SiHa single-cell
+suspensions of 56 (PR-104H) and 19 (PR-104M) -- evidence that "cell membranes may
+act as a barrier to the diffusion of PR-104H + M after their intracellular
+formation from PR-104A". A metabolite produced inside a cell and effluxed into
+the surrounding medium is diluted by the extracellular-to-intracellular volume
+ratio, so the ratio rises sharply as the suspension becomes more dilute (as
+`phi_i` falls). The model reproduces this: at the tumour/MCL `phi_i` of 0.313 the
+ratio is near 1, but as `phi_i` falls toward the value of a dilute single-cell
+suspension the intracellular trapping grows by one to two orders of magnitude and
+brackets the measured values.
+
+The exact single-cell-suspension `phi_i` is not tabulated -- the source computed
+it per experiment from cell number and median cell volume -- so this is a
+direction-and-magnitude check rather than an exact-value replication, and the
+absolute SiHa numbers (56 and 19) additionally depend on a global fit across
+single-cell and MCL datasets.
+
+```{r trapping}
+phi_levels <- c(0.313, 0.03, 0.01, 0.003, 0.001)
+trap <- lapply(phi_levels, function(p) {
+  s <- simulate_cells(o2 = 0, pars = list(phicell = p), amt = 60, tmax = 3, by = 0.005)
+  w <- s$time >= 0.5 # the 30-180 min steady-state window of the source
+  data.frame(phi_i = p,
+             PR104H = mean(s$pr104h_ic[w] / s$pr104h_ec[w]),
+             PR104M = mean(s$pr104m_ic[w] / s$pr104m_ec[w]))
+}) |> bind_rows()
+
+trap |>
+  mutate(across(c(PR104H, PR104M), \(x) round(x, 1))) |>
+  rename("Intracellular volume fraction" = phi_i,
+         "PR-104H ic/ec" = PR104H, "PR-104M ic/ec" = PR104M) |>
+  knitr::kable(caption = "Anoxic intracellular/extracellular ratio versus suspension cell volume fraction.")
+
+stopifnot(
+  # The barrier behaviour: trapping grows monotonically as the suspension is
+  # diluted (phi_i falls). `phi_levels` is in decreasing-phi order, so the
+  # ratio increases down the rows for both metabolites.
+  all(diff(trap$PR104H) > 0), all(diff(trap$PR104M) > 0),
+  # Near 1 at the tumour/MCL phi_i; one to two orders of magnitude in a dilute
+  # suspension, bracketing the source's measured 56 (PR-104H) and 19 (PR-104M).
+  trap$PR104H[1] < 2, trap$PR104M[1] < 2,
+  max(trap$PR104H) > 30, max(trap$PR104M) > 30
+)
+```
+
+## 6. The paper's central claim: bystander versus no bystander
+
+The two cell-kill readouts are computed side by side from the same solve. The
+"bystander" model (equation 4) counts intracellular PR-104H + PR-104M exposure,
+which in a real tissue would include any cytotoxin that diffused in from a
+neighbour. The "no bystander" model (equation 5) counts only intracellular
+prodrug exposure scaled by the oxygen-dependent rate of its own reduction,
+confining kill to the cell that performed the activation.
+
+In the well-mixed limit there is no neighbour to receive anything, so the
+bystander-contribution percentages of Figure 9 (30% SiHa, 50% HCT116) -- which
+are whole-microregion averages over a solved concentration field -- are out of
+scope. What this reproduces is the oxygen dependence of the two readouts at
+equal delivered dose: both fall monotonically as oxygen rises, but only
+modestly. The modest well-mixed selectivity is itself informative. Equation (3)
+cuts the activation rate ~16-fold from anoxia to 20% oxygen, yet the
+prodrug-driven "no bystander" readout falls by only ~1.2-fold, because as
+activation slows more PR-104A survives unmetabolised and its intracellular AUC
+rises -- the two effects very nearly cancel. That prodrug-sparing cancellation
+is exactly the mechanism the paper invokes for PR-104's ability to kill
+moderately oxygenated cells, and it leaves the well-mixed single-cell readouts
+only weakly oxygen-dependent. The strong whole-tumour hypoxia selectivity the
+paper reports is a gradient effect (hypoxic cells see far more prodrug once
+diffusion and consumption are solved spatially) and is out of scope here.
+
+```{r bystander}
+o2_levels <- c(0, 0.1, 0.3, 1, 3, 10, 30, 100, 180)
+lck <- lapply(o2_levels, function(o2) {
+  s <- simulate_cells(o2 = o2, amt = 300, tmax = 2, by = 0.002)
+  data.frame(o2 = o2,
+             bystander = tail(s$lck_bystander, 1),
+             no_bystander = tail(s$lck_nobystander, 1))
+}) |> bind_rows()
+
+lck |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  rename("Oxygen (uM)" = o2,
+         "Log cell kill, bystander" = bystander,
+         "Log cell kill, no bystander" = no_bystander) |>
+  knitr::kable()
+
+lck |>
+  pivot_longer(-o2, names_to = "model", values_to = "lck") |>
+  ggplot(aes(o2 + 1e-3, lck, colour = model)) +
+  geom_line(linewidth = 0.9) +
+  geom_point() +
+  scale_x_log10() +
+  labs(x = "Oxygen concentration (uM) (shifted by 1e-3 for the log axis)",
+       y = "Log cell kill after 2 h at 300 uM PR-104A", colour = NULL) +
+  theme_bw()
+```
+
+```{r bystander-gates}
+n <- nrow(lck)
+sel_bystander <- lck$bystander[1] / lck$bystander[n]
+sel_nobystander <- lck$no_bystander[1] / lck$no_bystander[n]
+# The oxygen-insensitive-fraction-corrected drop in the activation rate itself,
+# for comparison: f([O2]) falls ~16-fold over 0 -> 180 uM.
+f_drop <- (0.0159) / (9.70e-4 + (0.0159 - 9.70e-4) * 0.126 / (0.126 + 180))
+
+c(selectivity_bystander = round(sel_bystander, 2),
+  selectivity_no_bystander = round(sel_nobystander, 2),
+  activation_rate_drop = round(f_drop, 1))
+
+stopifnot(
+  # Both readouts are non-increasing in oxygen.
+  all(diff(lck$bystander) <= 0),
+  all(diff(lck$no_bystander) <= 0),
+  # Both fall only modestly (~1.2-fold) over 0 -> 180 uM, far less than the
+  # ~16-fold drop in the activation RATE, because slower activation is offset by
+  # greater prodrug survival -- the prodrug-sparing cancellation.
+  sel_bystander > 1, sel_bystander < 1.5,
+  sel_nobystander > 1, sel_nobystander < 1.5,
+  f_drop > 10
+)
+```
+
+# Assumptions and deviations
+
+## Scope deviations
+
+* **Diffusion is dropped.** This file solves equations (1) and (2) with the
+  Laplacian term set to zero. The paper's headline results -- the
+  bystander-contribution percentages and the whole-microregion cell kill of
+  Figures 8 and 9, and the multicellular-layer receiver curves of Figures 5-6 --
+  are averages over a solved concentration field and are not reproducible here.
+  Tissue diffusion coefficients are consequently absent from `ini()`.
+* **Defaults are the SiHa parameter set.** Table S1 gives complete cellular
+  parameter sets for SiHa and HCT116; the model file defaults to SiHa and this
+  vignette carries the HCT116/WT set as `hct116`. HCT116/sPOR#6 is the HCT116/WT
+  set with `kmetamax` raised 20.4-fold to 1.8e-2 (main text), representing POR
+  overexpression; it is not packaged as a separate file because it differs in a
+  single constant.
+* **The single-cell-suspension cell volume fraction is not tabulated.** The
+  anoxic metabolite trapping ratios the source quotes (SiHa 56 / 19, HCT116
+  160 / 140) were measured in dilute single-cell suspensions whose `phi_i` was
+  computed per experiment from cell number and median cell volume and not
+  reported. Section 5 therefore validates the trapping qualitatively (direction
+  and order of magnitude) rather than reproducing the exact ratios; the packaged
+  `phicell` is the tumour/MCL value of 0.313 from Table S1.
+* **No IIV and no residual error.** The cellular PK parameters were fitted by
+  NONMEM with between- and within-experiment variability (reported RUV 24% SiHa,
+  16.5% HCT116), but the source propagated only the population means into the
+  SR-PK/PD model with no random effects; the packaged model follows the
+  SR-PK/PD model and carries none.
+* **Systemic inflow AUCs are not carried.** Table S1's inflow rows (PR-104A/H/M
+  unbound AUC in plasma) are boundary values for the Green's-function spatial
+  solve, not parameters of the cellular equations, and are recorded here rather
+  than in `ini()`.
+
+## Equation reading
+
+* **`kmetA,min` for SiHa is a derived value.** Table S1 reports it as
+  9.70e-4 /s but notes it "was assumed to be 0.061 x kmetA,max", i.e. the
+  oxygen-insensitive fraction of PR-104A cytotoxicity measured in SiHa cell
+  suspensions. The printed point estimate is transcribed as-is; section 2 checks
+  the 0.061 identity.
+* **The intermediate chloro-substitution species are not modelled.** Unlike the
+  evofosfamide predecessor model, PR-104A reduction is treated as a two-species
+  cascade (PR-104A to PR-104H to PR-104M) with no notional intermediate pool,
+  matching equations (1)-(2) and the rate constants of Table S1. PR-104H and
+  PR-104M are taken as equally potent (equation 4), as the source assumes from
+  their similar antiproliferative activity.
+
+## Naming
+
+* The six species states use the `paper_specific_compartments` mechanism with
+  `_ec` / `_ic` suffixes, following the sibling `Hong_2019_evofosfamide_cellular`
+  of which this paper is the predecessor. They are a chemical cascade in two
+  subcellular spaces, which no canonical PK compartment role describes.
+* The membrane transfer constants are named `kmemin_*` / `kmemout_*` rather than
+  following the source's `kei` / `kie`, because canonical `kin` / `kout` in this
+  library are indirect-response turnover constants -- a zero-order production
+  rate into a pool and a first-order loss from it -- which would be misleading
+  for a plasma-membrane transfer rate. `kmemin` is the extracellular-to-
+  intracellular constant `keiN`; `kmemout` is the reverse `kieN`.
+* `STIM_OXYGEN_UM` was promoted from model-specific to general scope on this,
+  the second hypoxia-activated-prodrug extraction; it is the applied oxygen
+  concentration driving equation (3), a member of the applied-stimulus
+  `STIM_<agent>_<units>` covariate family.
+```
