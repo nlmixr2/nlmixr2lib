@@ -16778,6 +16778,16 @@ navbar:
         href: articles/Martin_2018_zorifertinib.html
       - text: "Zorifertinib sc mouse (Martin 2018)"
         href: articles/Martin_2018_zorifertinib.html
+      - text: "Zunsemetinib il1b (Gordon 2021)"
+        href: articles/Gordon_2021_zunsemetinib.html
+      - text: "Zunsemetinib il6 (Gordon 2021)"
+        href: articles/Gordon_2021_zunsemetinib.html
+      - text: "Zunsemetinib il8 (Gordon 2021)"
+        href: articles/Gordon_2021_zunsemetinib.html
+      - text: "Zunsemetinib phsp27 (Gordon 2021)"
+        href: articles/Gordon_2021_zunsemetinib.html
+      - text: "Zunsemetinib tnf (Gordon 2021)"
+        href: articles/Gordon_2021_zunsemetinib.html
       # AUTOGEN:specific_drugs:END
     ddmore:
       text: DDMoRe models
@@ -18407,6 +18417,7 @@ articles:
   - articles/GonzalezSales_2015_testosterone
   - articles/GonzalezSales_2024_imetelstat
   - articles/Gordon_1998_chloroform
+  - articles/Gordon_2021_zunsemetinib
   - articles/Goryanin_2026_semaglutide_aging_qsp
   - articles/Gosselin_2015_motesanib
   - articles/Goteti_2024_SLE_mbma

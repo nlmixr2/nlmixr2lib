@@ -1,0 +1,26 @@
+names:
+- CP_ZUNSEMETINIB_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Zunsemetinib (ATI-450) plasma concentration supplied per record as a time-varying
+  covariate (observed and time-matched to the ex vivo pharmacodynamic sample, or predicted
+  by an upstream PK model), driving the inhibitory Imax concentration-response models
+  for ex vivo LPS-stimulated cytokine and p-HSP27 inhibition.
+source_aliases:
+- alias: ATI-450 plasma concentration
+  note: '`ATI-450 plasma concentration` -- Gordon 2021 Methods ''Pharmacodynamics''
+    (observed plasma concentration paired with the PD sample). ATI-450 is the development
+    code for the INN zunsemetinib.'
+  from: header
+example_models:
+- Gordon_2021_zunsemetinib_tnf.R
+- Gordon_2021_zunsemetinib_phsp27.R
+- Gordon_2021_zunsemetinib_il1b.R
+- Gordon_2021_zunsemetinib_il6.R
+- Gordon_2021_zunsemetinib_il8.R
+notes: 'Set to 0 for drug-free records. INN spelled out per the generic-over-development-code
+  naming policy; source alias ATI-450. Member of the `CP_<DRUG>_<UNITS>` pattern (siblings
+  [[CP_BRIGATINIB_NGML]], [[CP_IPTACOPAN_NGML]]).'
+gloss: canonical for instantaneous zunsemetinib (ATI-450) plasma concentration as a PD driver
+section: Drug exposure metrics
