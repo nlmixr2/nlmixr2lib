@@ -1,0 +1,14 @@
+names:
+- ko516
+role: KO-516, one of the two active minor metabolites of the menin inhibitor ziftomenib
+  (Kura Oncology development-code compound designation). Formed via CYP3A4-mediated
+  biotransformation of ziftomenib in parallel with KO-739; reported to be less than
+  10% of total drug-related exposure in plasma. Used in parent + metabolite joint
+  popPK extractions of ziftomenib.
+example_models: Mitra_2026_ziftomenib.R
+notes: Follows the paper-named metabolite suffix convention established by `m1` /
+  `m2` / `m3` / `m8`. Kura development-code compound designation retained instead
+  of a chemical-name shorthand because the paper does not disclose the chemical identity
+  of the metabolite.
+gloss: canonical KO-516 ziftomenib active metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

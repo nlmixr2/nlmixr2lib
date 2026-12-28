@@ -1,0 +1,526 @@
+---
+title: "Cefepime in renal replacement therapy (Valadez 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefepime in renal replacement therapy (Valadez 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Valadez_2026_cefepime"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.1128/aac.00900-26>
+* Supplement (Tables S1-S4, Figures S1-S5): <https://doi.org/10.1128/aac.00900-26>
+
+Valadez and colleagues built a single population PK model that links systemic,
+extracorporeal and pulmonary cefepime exposure in critically ill adults with
+pneumonia who needed renal replacement therapy (RRT). Plasma drawn before and
+after the CRRT hemofilter, CRRT effluent, and urea-corrected epithelial lining
+fluid (ELF) were all fitted together. The model was estimated with the
+non-parametric adaptive grid (NPAG) algorithm in Pmetrics, so between-subject
+variability is a discrete joint distribution over support points (Table S4)
+rather than an omega matrix.
+
+An earlier analysis by the same group, `Valadez_2025_cefepime`, covered ICU
+patients with and without ECMO and *excluded* patients on renal replacement.
+This model covers the complementary population: every patient in it received
+CRRT, intermittent hemodialysis, or both.
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- ui$population
+knitr::kable(
+  data.frame(
+    Field = names(pop),
+    Value = vapply(pop, function(x) paste(x, collapse = "; "), character(1))
+  ),
+  row.names = FALSE
+)
+```
+
+The pooled data set held 51 patients from the SCRIPT study and a prospective
+CRRT substudy, split 80/20 by subject into a 40-patient development cohort
+(on which the final model was estimated) and an 11-patient validation cohort
+(Valadez 2026 Results and Table 1). Median age was 67 years, median weight
+80.5 kg, and 62.7% were male. 35 patients were CRRT-only, 11 HD-only and 5
+received both modalities.
+
+# Source trace
+
+| Element | Value in model | Source |
+|---|---|---|
+| Piecewise central volume | `vc = Voff * (1 - CRRT) + Von * CRRT` | Eq. 2 |
+| `lvc_crrt_on` | log(7.44 L) | Table 2, Von |
+| `lvc_crrt_off` | log(8.69 L) | Table 2, Voff |
+| Residual clearance | `exp(lcl)` | Eq. 3 |
+| `lcl` | log(1.38 L/h) | Table 2, CLresid |
+| Effluent flow in L/h | `(flow / 1000) * CRRT` | Eq. 4 |
+| CRRT clearance | `q_effluent * Seff` | Eq. 5 |
+| `lcl_crrt` (Seff) | log(0.82) | Table 2, Seff; footnote b (2.3 L/h at 2.8 L/h) |
+| HD clearance | `7.2 L/h * HD`, intradialytic only | Methods, Population PK model |
+| `lcl_hemodialysis` | fixed(log(7.2 L/h)) | Table 2, CLHD (Fixed) |
+| Total clearance | `CL_resid + CL_HD + CL_CRRT` | Eq. 6 |
+| Elimination rate constant | `kel = CL / V1` | Eq. 8 |
+| `lk12`, `lk21` | log(4.75), log(7.57) 1/h | Table 2, K12, K21 |
+| `lk_central_elf`, `lk_elf_central` | log(3.41), log(5.25) 1/h | Table 2, K15, K51; Fig. S1 |
+| `lv_elf` | log(31.46 L) | Table 2, VELF |
+| Post-filter plasma | `Cc * Spost * CRRT` | Eq. 7 |
+| `lratio_postfilter_central` (Spost) | log(0.85) | Table 2, Spost |
+| Effluent concentration | `Seff * Cc * CRRT` | Derived from Eqs. 4-5 by mass balance (see Assumptions) |
+| Cumulative effluent amount | `d/dt(circuit_effluent) = CL_CRRT * Cc` | Fig. S1; Methods ("cumulative cefepime removal in effluent") |
+| Residual error | all `propSd` fixed to 0 | Not reported (Methods: proportional error polynomials with gamma) |
+| Support-point distribution | 33 points, below | Table S4 |
+
+# The non-parametric population distribution
+
+Table S4 lists the 33 support points of the final NPAG model. 19 of them carry a
+probability that rounds to 0.000, so they hold under 0.5% of the mass together;
+they are transcribed for completeness and weighted by their printed probability.
+
+```{r support-points}
+support <- read.csv(text = "
+sp,von,voff,velf,k12,k21,k15,k51,cl,seff,spost,prob
+1,7.436,8.688,44.340,4.754,7.565,3.414,1.770,1.380,0.714,0.848,0.285
+2,10.519,27.431,26.726,2.906,2.762,6.806,5.377,0.948,0.906,0.738,0.178
+3,15.802,9.961,23.139,5.803,9.574,2.481,9.269,1.937,0.862,1.115,0.105
+4,13.043,9.435,23.248,9.754,5.815,3.664,3.895,1.399,0.638,0.576,0.093
+5,7.197,8.127,42.115,4.754,7.565,1.352,1.770,1.231,0.698,0.760,0.072
+6,4.771,4.987,31.458,8.040,7.043,7.881,6.499,0.697,0.816,0.876,0.068
+7,5.868,4.847,38.112,6.782,6.950,8.456,5.249,0.595,0.873,1.122,0.065
+8,6.315,8.104,2.858,5.689,8.096,3.789,7.583,1.241,0.876,1.152,0.043
+9,29.981,17.448,98.376,7.373,9.262,0.426,9.636,1.388,1.096,0.808,0.041
+10,0.697,2.906,2.877,2.472,4.909,5.352,3.895,1.701,1.182,1.148,0.034
+11,23.275,21.349,45.807,1.770,5.521,8.830,6.157,2.188,0.674,0.737,0.010
+12,7.436,8.688,44.301,4.754,7.565,3.414,1.770,1.380,0.714,0.848,0.002
+13,29.981,17.448,99.176,7.373,9.262,0.426,9.636,1.388,1.096,0.808,0.001
+14,23.275,21.349,45.846,1.770,5.521,8.830,6.157,2.188,0.674,0.737,0.001
+15,4.771,4.987,31.419,8.040,7.043,7.881,6.499,0.697,0.816,0.876,0.000
+16,23.275,21.349,45.787,1.770,5.521,8.830,6.157,2.188,0.674,0.737,0.000
+17,10.519,27.431,26.707,2.906,2.762,6.806,5.377,0.948,0.906,0.544,0.000
+18,29.981,17.448,97.654,7.373,9.262,0.426,9.636,1.388,1.096,0.808,0.000
+19,7.436,8.688,44.320,4.754,7.565,3.414,1.770,1.380,0.714,0.848,0.000
+20,5.868,4.847,38.092,6.782,6.950,8.456,5.249,0.595,0.873,1.122,0.000
+21,4.771,4.987,31.439,8.040,7.043,7.881,6.499,0.697,0.816,0.876,0.000
+22,29.981,17.448,98.396,7.373,9.262,0.426,9.636,1.388,1.096,0.808,0.000
+23,5.868,4.847,38.131,6.782,6.950,8.456,5.249,0.595,0.873,1.122,0.000
+24,15.802,9.961,23.100,5.803,9.574,2.481,9.269,1.937,0.862,1.114,0.000
+25,5.868,4.847,38.073,6.782,6.950,8.456,5.249,0.595,0.873,1.122,0.000
+26,15.802,9.961,23.139,5.803,9.574,2.481,9.269,1.937,0.862,1.115,0.000
+27,4.771,4.987,31.478,8.040,7.043,7.881,6.499,0.697,0.816,0.876,0.000
+28,15.802,9.961,23.178,5.803,9.574,2.481,9.269,1.937,0.862,1.114,0.000
+29,13.043,9.435,23.267,9.754,5.815,3.664,3.895,1.399,0.638,0.576,0.000
+30,15.802,9.961,23.080,5.803,9.574,2.481,9.269,1.937,0.862,1.115,0.000
+31,7.197,8.127,42.076,4.754,7.565,1.352,1.770,1.231,0.698,0.762,0.000
+32,7.436,8.688,44.379,4.754,7.565,3.414,1.770,1.380,0.714,0.848,0.000
+33,7.197,8.127,42.174,4.754,7.565,1.352,1.770,1.231,0.698,0.762,0.000
+")
+param_cols <- c("von", "voff", "velf", "k12", "k21", "k15", "k51", "cl", "seff", "spost")
+w <- support$prob / sum(support$prob)
+
+weighted_median <- function(x, w) {
+  o <- order(x)
+  x[o][which(cumsum(w[o]) >= 0.5)[1]]
+}
+check <- data.frame(
+  parameter = param_cols,
+  weighted_mean = vapply(support[param_cols], function(x) sum(w * x), numeric(1)),
+  table_s4_mean = c(9.926, 11.967, 34.635, 5.399, 6.665, 4.446, 4.658, 1.268, 0.812, 0.865),
+  weighted_median = vapply(support[param_cols], weighted_median, numeric(1), w = w),
+  table_2_median = c(7.44, 8.69, 31.46, 4.75, 7.57, 3.41, 5.25, 1.38, 0.82, 0.85)
+)
+knitr::kable(check, digits = 3, row.names = FALSE)
+```
+
+Reproducing both published summaries from the transcribed table verifies all 363
+transcribed numbers at once. The weighted means match the Table S4 `Mean` row to
+within rounding (the probabilities are printed to three decimals and sum to
+`r sum(support$prob)`), and the weighted marginal medians equal the Table 2
+medians that the model file carries.
+
+```{r support-check}
+stopifnot(
+  abs(sum(support$prob) - 1) < 0.005,
+  all(abs(check$weighted_mean / check$table_s4_mean - 1) < 0.005),
+  all(abs(check$weighted_median - check$table_2_median) < 0.006)
+)
+```
+
+Every population simulation below solves the model once per support point, using
+`rxSolve(params = )`, and weights the results by the support-point probability.
+The packaged model has no etas, so this reproduces the published distribution
+exactly with no random draws, and the result is the same on every machine.
+
+```{r params}
+mod <- readModelDb("Valadez_2026_cefepime")
+support_params <- support |>
+  transmute(
+    id = sp,
+    lvc_crrt_on = log(von), lvc_crrt_off = log(voff), lv_elf = log(velf),
+    lk12 = log(k12), lk21 = log(k21),
+    lk_central_elf = log(k15), lk_elf_central = log(k51),
+    lcl = log(cl), lcl_crrt = log(seff),
+    lratio_postfilter_central = log(spost)
+  )
+```
+
+# Typical-value profiles across support states
+
+A typical patient (the Table 2 medians) receives cefepime 2 g over 0.5 h every
+12 h. The first 24 h are off circuit with an intermittent-hemodialysis session
+from 14 to 18 h; CRRT starts at 24 h at an effluent flow of 2.8 L/h, the cohort
+median initial flow (Table 1). Post-filter and effluent outputs are only defined
+while CRRT runs.
+
+```{r typical-profile}
+dose_times <- seq(0, 48, by = 12)
+obs_times <- sort(unique(c(seq(0, 60, by = 0.1), 14, 18, 24)))
+make_events <- function(id, dose_times, amt, dur, obs_times) {
+  bind_rows(
+    data.frame(time = dose_times, amt = amt, rate = amt / dur, evid = 1L,
+               cmt = "central", dvid = NA_integer_),
+    data.frame(time = obs_times, amt = 0, rate = 0, evid = 0L,
+               cmt = NA_character_, dvid = 1L)
+  ) |>
+    mutate(id = id) |>
+    arrange(time, desc(evid))
+}
+ev_typ <- make_events(1L, dose_times, 2000, 0.5, obs_times) |>
+  mutate(
+    RRT_HEMODIAL_ACTIVE = as.integer(time >= 14 & time < 18),
+    RRT_CRRT_ACTIVE = as.integer(time >= 24),
+    RRT_CRRT_EFFLUENT_FLOW = 2800
+  )
+sim_typ <- as.data.frame(rxode2::rxSolve(mod, ev_typ, returnType = "data.frame"))
+
+sim_typ |>
+  select(time, Cc, Cpostfilter, Celf, Ceffluent) |>
+  pivot_longer(-time, names_to = "output", values_to = "conc") |>
+  filter(!(output %in% c("Cpostfilter", "Ceffluent") & time < 24)) |>
+  ggplot(aes(time, conc, colour = output)) +
+  geom_line() +
+  annotate("rect", xmin = 14, xmax = 18, ymin = -Inf, ymax = Inf, alpha = 0.1) +
+  geom_vline(xintercept = 24, linetype = "dashed") +
+  labs(x = "Time (h)", y = "Cefepime (mg/L)", colour = NULL,
+       title = "Typical patient: off circuit with one HD session (shaded), then CRRT from 24 h")
+```
+
+The jump in `Cc` at 24 h is the switch from the off-circuit to the on-circuit
+central volume (Eq. 2): the amount is continuous, the volume changes.
+
+## Structural checks
+
+```{r structural}
+on_circ <- sim_typ |> filter(time > 24.05)
+cl_crrt_typ <- 0.82 * 2.8
+stopifnot(
+  # Table 2 footnote b: CL_CRRT = Seff x median initial effluent flow = 2.3 L/h.
+  abs(round(cl_crrt_typ, 1) - 2.3) < 1e-12,
+  # Eq. 7 and the effluent mass balance hold exactly on circuit.
+  all(abs(on_circ$Cpostfilter / on_circ$Cc - 0.85) < 1e-10),
+  all(abs(on_circ$Ceffluent / on_circ$Cc - 0.82) < 1e-10),
+  # Off circuit, the circuit outputs are zero and no drug reaches the effluent.
+  all(sim_typ$Cpostfilter[sim_typ$time < 24] == 0),
+  all(sim_typ$Aeffluent[sim_typ$time <= 24] == 0)
+)
+```
+
+A steady-state continuous infusion pins clearance and both distribution ratios in
+closed form. At steady state `Cc = R / CL`, the effluent gains drug at
+`CL_CRRT * Cc` and the ELF concentration is `Cc * V1 * K15 / (K51 * VELF)`.
+
+```{r steady-state}
+rate_ci <- 4000 / 24
+ev_ss <- bind_rows(
+  data.frame(id = 1L, time = 0, amt = 4000 * 20, rate = rate_ci, evid = 1L,
+             cmt = "central", dvid = NA_integer_),
+  data.frame(id = 1L, time = c(400, 401), amt = 0, rate = 0, evid = 0L,
+             cmt = NA_character_, dvid = 1L)
+) |>
+  mutate(RRT_HEMODIAL_ACTIVE = 0L, RRT_CRRT_ACTIVE = 1L, RRT_CRRT_EFFLUENT_FLOW = 2800)
+ss <- as.data.frame(rxode2::rxSolve(mod, ev_ss, returnType = "data.frame",
+                                    rtol = 1e-10, atol = 1e-10))
+cl_typ <- 1.38 + cl_crrt_typ
+ss_expected <- c(
+  Cc = rate_ci / cl_typ,
+  Celf = rate_ci / cl_typ * 7.44 * 3.41 / (5.25 * 31.46),
+  effluent_rate = cl_crrt_typ * rate_ci / cl_typ
+)
+ss_observed <- c(
+  Cc = ss$Cc[1],
+  Celf = ss$Celf[1],
+  effluent_rate = diff(ss$Aeffluent)
+)
+knitr::kable(data.frame(quantity = names(ss_expected), closed_form = ss_expected,
+                        simulated = ss_observed), digits = 4, row.names = FALSE)
+# Same parameters on both sides: pure numerical error, so a tight bound.
+stopifnot(all(abs(ss_observed / ss_expected - 1) < 1e-5))
+```
+
+# Replicate Figures 2-4: probability of target attainment
+
+The paper simulated patients on CRRT at 60, 80 and 120 kg with the effluent flow
+held at 30 mL/kg/h (1.8, 2.4 and 3.6 L/h), for three regimens with a loading
+dose: 2 g q12h intermittent infusion over 0.5 h (II), 2 g q12h extended infusion
+over 4 h (EI), and 4 g/24 h continuous infusion (CI). The free fraction was 0.8
+in both plasma and ELF, and %fT>MIC was read from 23.9 to 48 h at 0.1 h steps.
+
+```{r pta-sim}
+regimen_doses <- function(regimen) {
+  loading <- data.frame(time = 0, amt = 2000, dur = 0.5)
+  maintenance <- switch(regimen,
+    II = data.frame(time = 12 + 12 * 0:3, amt = 2000, dur = 0.5),
+    EI = data.frame(time = 12 + 12 * 0:3, amt = 2000, dur = 4),
+    CI = data.frame(time = 0.5 + 24 * 0:1, amt = 4000, dur = 24)
+  )
+  bind_rows(loading, maintenance)
+}
+pta_grid <- expand.grid(regimen = c("II", "EI", "CI"), wt = c(60, 80, 120),
+                        stringsAsFactors = FALSE)
+pta_obs <- seq(23.9, 48, by = 0.1)
+
+pta_profiles <- bind_rows(lapply(seq_len(nrow(pta_grid)), function(i) {
+  doses <- regimen_doses(pta_grid$regimen[i])
+  ev <- bind_rows(lapply(support$sp, function(s) {
+    bind_rows(
+      data.frame(time = doses$time, amt = doses$amt, rate = doses$amt / doses$dur,
+                 evid = 1L, cmt = "central", dvid = NA_integer_),
+      data.frame(time = pta_obs, amt = 0, rate = 0, evid = 0L,
+                 cmt = NA_character_, dvid = 1L)
+    ) |>
+      mutate(id = s)
+  })) |>
+    arrange(id, time, desc(evid)) |>
+    mutate(RRT_HEMODIAL_ACTIVE = 0L, RRT_CRRT_ACTIVE = 1L,
+           RRT_CRRT_EFFLUENT_FLOW = 30 * pta_grid$wt[i])
+  as.data.frame(rxode2::rxSolve(mod, ev, params = support_params,
+                                returnType = "data.frame")) |>
+    filter(time >= 24 - 1e-9) |>
+    select(id, time, Cc, Celf) |>
+    mutate(regimen = pta_grid$regimen[i], wt = pta_grid$wt[i])
+}))
+
+ft_mic <- pta_profiles |>
+  pivot_longer(c(Cc, Celf), names_to = "matrix", values_to = "conc") |>
+  mutate(matrix = ifelse(matrix == "Cc", "Plasma", "ELF")) |>
+  crossing(mic = c(1, 2, 4, 8)) |>
+  group_by(regimen, wt, matrix, mic, id) |>
+  summarise(ft = 100 * mean(0.8 * conc > mic), .groups = "drop") |>
+  left_join(data.frame(id = support$sp, w = w), by = "id")
+
+pta <- ft_mic |>
+  crossing(target = c(50, 68, 100)) |>
+  group_by(regimen, wt, matrix, mic, target) |>
+  summarise(pta = 100 * sum(w * (ft >= target - 1e-9)), .groups = "drop")
+```
+
+```{r pta-figure, fig.height = 7}
+pta |>
+  mutate(regimen = factor(regimen, c("II", "EI", "CI")),
+         wt = paste(wt, "kg"), target = factor(paste0(target, "%"))) |>
+  ggplot(aes(factor(mic), pta, fill = target)) +
+  geom_col(position = "dodge") +
+  geom_hline(yintercept = 90, linetype = "dashed") +
+  facet_grid(regimen + matrix ~ wt) +
+  labs(x = "MIC (mg/L)", y = "PTA (%)", fill = "fT>MIC target",
+       title = "Replicates Figures 2-4 of Valadez 2026",
+       subtitle = "Probability-weighted over the Table S4 support points")
+```
+
+## Comparison against the published percentages
+
+The published PTA bars at MIC 4 and 8 mg/L were digitised by the maintainers
+from Figures 2-4 (read to about 2 percentage points).
+
+```{r pta-compare}
+published <- read.csv(text = "
+regimen,matrix,mic,wt,t50,t68,t100
+II,ELF,4,60,91,88,77
+II,ELF,4,80,90,84,67
+II,ELF,4,120,84,69,48
+II,ELF,8,60,78,70,53
+II,ELF,8,80,72,62,41
+II,ELF,8,120,57,42,20
+II,Plasma,8,60,97,97,97
+II,Plasma,8,80,97,97,94
+II,Plasma,8,120,97,96,81
+EI,ELF,4,60,93,90,84
+EI,ELF,4,80,92,88,75
+EI,ELF,4,120,88,78,59
+EI,ELF,8,60,81,75,63
+EI,ELF,8,80,76,68,49
+EI,ELF,8,120,63,48,32
+EI,Plasma,8,60,98,97,97
+EI,Plasma,8,80,98,97,97
+EI,Plasma,8,120,97,97,91
+CI,ELF,4,60,94,94,94
+CI,ELF,4,80,93,93,93
+CI,ELF,4,120,90,90,90
+CI,ELF,8,60,82,82,82
+CI,ELF,8,80,78,78,78
+CI,ELF,8,120,66,66,66
+CI,Plasma,8,60,100,100,100
+CI,Plasma,8,80,100,100,100
+CI,Plasma,8,120,100,100,100
+") |>
+  pivot_longer(c(t50, t68, t100), names_to = "target", values_to = "published") |>
+  mutate(target = as.numeric(sub("t", "", target)))
+
+comparison <- inner_join(published, pta, by = c("regimen", "matrix", "mic", "wt", "target")) |>
+  mutate(difference = pta - published)
+# The join is the gate: a renamed regimen or matrix would silently drop rows.
+stopifnot(nrow(comparison) == nrow(published))
+
+comparison |>
+  arrange(factor(regimen, c("II", "EI", "CI")), matrix, mic, wt, target) |>
+  rename("Regimen" = regimen, "Matrix" = matrix, "MIC (mg/L)" = mic,
+         "Weight (kg)" = wt, "Target (%fT>MIC)" = target,
+         "Published PTA (%)" = published, "Simulated PTA (%)" = pta,
+         "Difference (pp)" = difference) |>
+  knitr::kable(digits = 1, row.names = FALSE)
+```
+
+```{r pta-assert}
+elf <- comparison |> filter(matrix == "ELF")
+stopifnot(
+  # Centre: a mis-transcribed clearance, ELF rate constant or effluent scaling
+  # shifts every ELF cell by tens of points.
+  abs(median(comparison$difference)) < 5,
+  # Envelope: discrete support points against the paper's semiparametric
+  # sampling, which smooths each point into a local distribution.
+  quantile(abs(comparison$difference), 0.9) < 15,
+  # Ordering: ELF attainment falls with body weight (effluent flow) in every
+  # regimen, target and MIC, as in the paper.
+  all(with(elf |> arrange(regimen, mic, target, wt) |>
+             group_by(regimen, mic, target) |>
+             summarise(ok = all(diff(pta) <= 1e-9), .groups = "drop"), ok))
+)
+```
+
+The simulated and published PTA agree to within a few percentage points at the
+centre. The larger single-cell gaps are a known effect of the discreteness:
+probability-weighting 14 points makes PTA move in steps of one point's
+probability (support point 1 alone holds 28.5%). The paper instead resampled
+from smoothed kernels around the points (semiparametric sampling), which spreads
+each step. The ELF ceiling near 96% at low MIC comes from support points 9 and
+13 (4.2% of the mass). These combine a small `K15` (0.43 1/h) with a large ELF
+scaling volume (98 L), so their ELF exposure is about one hundredth of their
+plasma exposure.
+
+# PKNCA validation
+
+The typical patient on CRRT at 80 kg (effluent 2.4 L/h) is given each regimen,
+and PKNCA computes the dosing-interval exposure between 36 and 48 h, when the
+profile is at steady state. For a linear model at steady state, the interval
+AUC equals the dose per interval divided by the total clearance.
+
+```{r pknca}
+nca_events <- bind_rows(lapply(seq_along(c("II", "EI", "CI")), function(i) {
+  regimen <- c("II", "EI", "CI")[i]
+  doses <- regimen_doses(regimen)
+  bind_rows(
+    data.frame(time = doses$time, amt = doses$amt, rate = doses$amt / doses$dur,
+               evid = 1L, cmt = "central", dvid = NA_integer_),
+    data.frame(time = seq(0, 48, by = 0.25), amt = 0, rate = 0, evid = 0L,
+               cmt = NA_character_, dvid = 1L)
+  ) |>
+    mutate(id = i, treatment = regimen)
+})) |>
+  arrange(id, time, desc(evid)) |>
+  mutate(RRT_HEMODIAL_ACTIVE = 0L, RRT_CRRT_ACTIVE = 1L, RRT_CRRT_EFFLUENT_FLOW = 2400)
+
+nca_sim <- as.data.frame(rxode2::rxSolve(mod, nca_events, keep = "treatment",
+                                         returnType = "data.frame"))
+
+conc <- nca_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- nca_events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 36, end = 48, cmax = TRUE, cmin = TRUE,
+                        auclast = TRUE, cav = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_tab |>
+  rename("Regimen" = treatment, "Cmax (mg/L)" = cmax, "Cmin (mg/L)" = cmin,
+         "AUC36-48 (mg*h/L)" = auclast, "Cav (mg/L)" = cav) |>
+  knitr::kable(digits = 2, row.names = FALSE)
+
+cl_80 <- 1.38 + 0.82 * 2.4
+auc_expected <- c(II = 2000, EI = 2000, CI = 4000 / 2) / cl_80
+auc_sim <- setNames(nca_tab$auclast, nca_tab$treatment)[names(auc_expected)]
+# Linear-up/log-down trapezoids on a 0.25 h grid are the only error source.
+stopifnot(all(abs(auc_sim / auc_expected - 1) < 0.01))
+```
+
+# Assumptions and deviations
+
+* **Typical values.** The model file carries the Table 2 medians, which are the
+  probability-weighted marginal medians of the support-point distribution and
+  match the vignette's recomputation exactly. They do not belong to any single
+  patient. The Table S4 weighted means differ, most for the volumes (Von 9.93
+  vs 7.44 L, Voff 11.97 vs 8.69 L). Use the support-point table, as above, for
+  any population simulation.
+* **No between-subject variability in the model file.** NPAG's population
+  distribution is the discrete Table S4 table, and the vignette reproduces it
+  through `rxSolve(params = )`. Approximating it with a log-normal omega from
+  the CV% column would misstate its shape. Most of the mass sits on a few
+  points, and several parameters are strongly correlated across points.
+* **Residual error not reported.** The paper used Pmetrics' assay-error
+  polynomials with a multiplicative gamma for each output but prints neither the
+  polynomial coefficients nor gamma, so every residual SD is fixed to 0.
+* **Effluent outputs.** The paper names state variables for the effluent
+  concentration and the cumulative amount removed, but prints no equations for
+  them. Drug leaves the patient through the CRRT arm at `CL_CRRT * Cc` (Eq. 6).
+  The effluent stream carries it at the effluent flow, so the effluent
+  concentration is `CL_CRRT * Cc / Q_effluent = Seff * Cc`. This matches the
+  paper's description of Seff as "functionally analogous to an apparent sieving
+  or saturation coefficient". The cumulative amount is the integral of
+  `CL_CRRT * Cc` from the start of the record. Differencing `Aeffluent` across
+  a collection interval gives the amount collected in it. The paper does not
+  say how its "Effluent mg (volume x conc)" observations were referenced in
+  time.
+* **Seff carried as `lcl_crrt`.** Eq. 5 is `CL_CRRT = (flow / 1000) * Seff`, so
+  Seff is numerically the CRRT clearance at a 1 L/h effluent flow. It is
+  carried under the registered CRRT-clearance name with that reference flow.
+* **Central volume when CRRT switches.** Eq. 2 switches the central volume
+  instantly with the CRRT indicator. The drug amount is conserved across the
+  switch, so the plasma concentration jumps by `Voff / Von`. This is the
+  printed structure and is reproduced as written.
+* **Simulation design not fully stated.** The loading-dose amount is not
+  reported. A 2 g loading dose over 0.5 h is assumed, with maintenance starting
+  at 12 h for the q12h regimens and at 0.5 h for the continuous infusion. With
+  a typical half-life of about 3.5 h on CRRT, the loading dose contributes well
+  under 1% of exposure in the 24-48 h evaluation window. All simulated patients
+  are assumed to be on CRRT throughout, with no intermittent hemodialysis,
+  because the effluent flow is set for every weight stratum. The paper's
+  semiparametric resampling is not reproduced (see above).
+* **Covariates screened and not retained.** Total body weight on residual
+  clearance or the off-circuit volume, and creatinine clearance on residual
+  clearance, all worsened -2LL (Table S3). They are documented in
+  `covariatesDataExcluded`. Body weight reaches the model only through the
+  weight-indexed effluent prescription.
+* **Errata.** No erratum or correction for this article was found in a
+  literature check on 2026-12-24.

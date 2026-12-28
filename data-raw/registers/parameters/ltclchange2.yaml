@@ -1,0 +1,26 @@
+names:
+- ltclchange2
+type: log-transformed-pk
+role: Log-scale time, measured from treatment initiation, of the SECOND breakpoint
+  of a piecewise-constant clearance that steps more than once (time). Numbered extension
+  of `ltclchange`, following the registry's established numbering idiom for repeated
+  roles (`lq` / `lq2` / `lq3`, `lvp` / `lvp2`).
+source_aliases:
+- alias: SSWK6
+  note: '`SSWK6` -- Salinger 2019 supplemental Table S3, where the indicator is formed
+    as `IF(STUDYNO.EQ.201.AND.STWEEK.GE.6) SSWK6 = 1`.'
+  from: bullet
+example_models: Salinger_2019_pretomanid.R
+notes: 'Use only for a genuine THIRD constant arm, i.e. a clearance with two breakpoints
+  and three levels; a single breakpoint remains `ltclchange` alone. The arms stay
+  asymmetric in the same way `ltclchange` documents: the earliest arm is the plain
+  `lcl`, the first post-breakpoint arm is `lcl_late`, and the second is `lcl_late2`.
+  A breakpoint that applies to only part of the population is gated by multiplying
+  the step indicator by the relevant covariate rather than by introducing a stratum-suffixed
+  name -- Salinger 2019 writes `clStep2 <- STUDY_NIXTB * (tafdNow >= tclchange2)`.
+  Breakpoints are usually structural (fixed from the source''s own `MTIME` / study-day
+  conditional) rather than estimated, so expect `fixed()`. Distinct from `lcl_t50`,
+  which is the half-time of a SMOOTH sigmoidal transition rather than a step, and
+  from the additive `lcl_ss` / `lcl_time` decomposition.'
+gloss: canonical log-transformed second clearance-step breakpoint time
+section: Log-transformed structural PK parameters

@@ -1,0 +1,19 @@
+names:
+- TRT_GENTAMICIN
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator that the subject received gentamicin, in a PK analysis
+  that pools gentamicin with other aminoglycosides: 1 = gentamicin, 0 = another pooled
+  aminoglycoside. A per-subject property of the treatment.'
+reference_category: 0 (the other pooled aminoglycoside(s)).
+source_aliases:
+- alias: GENTA
+  note: '`GENTA` -- Tong 2026 NONMEM `$INPUT` column (1 = gentamicin).'
+  from: bullet
+example_models: Tong_2026_amikacin_gentamicin_tobramycin.R
+notes: Specific scope. Member of the `TRT_<INN>` family; sibling of `TRT_TOBRAMYCIN`
+  and `TRT_AMIKACIN`. Two-drug gentamicin + tobramycin models (Alikhani 2025) carry
+  only `TRT_TOBRAMYCIN`, with gentamicin as its reference level.
+gloss: canonical for gentamicin drug indicator in a pooled aminoglycoside analysis
+section: Formulation / assay / study

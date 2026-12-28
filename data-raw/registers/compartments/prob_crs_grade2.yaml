@@ -1,0 +1,25 @@
+names:
+- prob_crs_grade2
+role: Probability (0..1) that a patient has at least one cytokine release syndrome
+  (CRS) event of grade 2 or higher over a stated multi-cycle window (in the founding
+  paper the first two 21-day cycles), in a static landmark exposure-safety logistic
+  model. The grading scale (ASTCT consensus or Lee 2014) is stated per model.
+example_models:
+- Li_2025_mosunetuzumab_crs_groupa_astct.R
+- Li_2025_mosunetuzumab_crs_groupa_lee.R
+- Li_2025_mosunetuzumab_crs_groupb_astct.R
+- Li_2025_mosunetuzumab_crs_groupb_lee.R
+- Li_2025_mosunetuzumab_crs_cov.R
+- Sinnollareddy_2026_epcoritamab_bnhl_crs_grade2.R
+- Sinnollareddy_2026_epcoritamab_fl_crs_grade2.R
+- Sinnollareddy_2026_epcoritamab_3step_crs_grade2_auc.R
+notes: 'A probability output in `[0, 1]`; regex-validated, so this entry is documentation
+  rather than a gate. Scored over the whole window, not per dose event: the per-dose-event
+  endpoints are `prob_crs_stepup1_grade2`, `prob_crs_stepup2_grade2` and `prob_crs_fulldose1_grade2`
+  (and the any-grade `prob_crs_stepup1`), which must not be pooled with this one.
+  ASTCT and Lee 2014 grades of the same patient can differ, so models fitted under
+  different scales are different endpoints even though they share this output name;
+  the model description names the scale.'
+gloss: canonical grade >= 2 cytokine-release-syndrome probability output over a multi-cycle
+  window
+section: MBMA placebo / drug arm output compartments

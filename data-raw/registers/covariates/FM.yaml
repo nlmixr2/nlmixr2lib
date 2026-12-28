@@ -1,0 +1,36 @@
+names:
+- FM
+type: continuous
+scope: general
+units: kg
+description: Fat mass in kg derived as the complement of fat-free mass, FM = TBW -
+  FFM, where FFM is computed by the Janmahasatian et al. (2005) formula (or, equivalently,
+  by direct measurement via bioelectrical-impedance analysis / DXA when the source
+  paper specifies it). Time-fixed at baseline.
+source_aliases:
+- alias: FAT
+  note: '`FAT`, `FATMASS`, `BF` ("body fat" in kg, Anliker-Ort 2023, computed as body
+    weight minus the Hume lean body mass).'
+  from: header
+- alias: FATMASS
+  note: '`FAT`, `FATMASS`, `BF` ("body fat" in kg, Anliker-Ort 2023, computed as body
+    weight minus the Hume lean body mass).'
+  from: header
+- alias: BF
+  note: '`FAT`, `FATMASS`, `BF` ("body fat" in kg, Anliker-Ort 2023, computed as body
+    weight minus the Hume lean body mass).'
+  from: header
+example_models:
+- Robarge_2017_efavirenz.R
+- Krause_2023_daridorexant.R
+- Busse_2021_piperacillin.R
+- AnlikerOrt_2023_ACT10146470.R
+notes: 'Reference: used with power scaling `(FM / ref)^exponent`. Reference values
+  observed: 19 kg (Robarge 2017 efavirenz; cohort median calculated FM). Natural complement
+  of `FFM`. Use both in the same model when the paper scales different disposition
+  parameters by FFM vs FM (e.g., Robarge 2017 efavirenz: CL/F by FFM, V_p/F by FM,
+  motivated by lipophilic partitioning into adipose tissue). When the source paper
+  reports the body-composition formula it used (Janmahasatian for FFM is the most
+  common; direct DXA / BIA also acceptable), record it in `covariateData[[FM]]$notes`.'
+gloss: canonical for fat mass
+section: Demographics

@@ -1,0 +1,18 @@
+names:
+- TRT_ZIRITAXESTAT
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator: 1 = the subject is receiving ziritaxestat (GLPG1690,
+  an autotaxin inhibitor), 0 = the subject is receiving placebo. May be time-varying:
+  in a double-blind phase it is the randomised arm, and a subject who switches to
+  open-label ziritaxestat changes from 0 to 1 at the switch.'
+reference_category: 0 (placebo).
+example_models: Neve_2024_ziritaxestat.R
+notes: Well-formed member of the `TRT_<INN>` family (see `TRT_RIFAMPICIN`, `TRT_REMDESIVIR`
+  for the time-varying on-treatment form). The indicator is needed because the source
+  could identify no exposure-response relationship at its single 600 mg dose, so the
+  drug effect is not driven by concentration; the model therefore does not extrapolate
+  to other doses.
+gloss: canonical for ziritaxestat on-treatment indicator
+section: Formulation / assay / study

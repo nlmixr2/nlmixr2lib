@@ -1,0 +1,7 @@
+names:
+- dfcr
+role: 5'-deoxy-5-fluorocytidine (5'-DFCR), formed in the liver by carboxylesterase
+  from capecitabine.
+example_models: Urien_2005_capecitabine.R
+gloss: canonical 5'-DFCR capecitabine metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

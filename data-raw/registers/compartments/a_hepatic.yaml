@@ -1,0 +1,8 @@
+names:
+- a_hepatic
+role: Hepatic intermediate metabolite pool. Distinct from `a_liver`; Zurlinden treats
+  hepatic metabolite formation as a separate compartment from the liver organ for
+  the APAP-sulfate and APAP-glucuronide species.
+example_models: Zurlinden_2016_paracetamol.R
+gloss: canonical PBPK hepatic metabolite pool
+section: PBPK organ-amount compartments (a_<organ> namespace)

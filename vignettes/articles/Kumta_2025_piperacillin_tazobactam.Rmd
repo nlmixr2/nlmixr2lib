@@ -84,11 +84,11 @@ section "Pharmacokinetic model".
 | Piperacillin | `lvc` | `log(13.4)` L | Table 3, V1 (%RSE 15.0) |
 | Piperacillin | `lq` | `log(7.25)` L/h | Table 3, Q (%RSE 3.41) |
 | Piperacillin | `lvp` | `log(4.99)` L | Table 3, V2 (%RSE 28.5) |
-| Piperacillin | `lqcsf` | `log(0.00024)` L/h | Table 3, Q3 (%RSE 85.3) |
-| Piperacillin | `lvcsf` | `log(0.16)` L | Table 3, V3 (%RSE 80.2) |
+| Piperacillin | `lq_csf` | `log(0.00024)` L/h | Table 3, Q3 (%RSE 85.3) |
+| Piperacillin | `lv_csf` | `log(0.16)` L | Table 3, V3 (%RSE 80.2) |
 | Piperacillin | `etalcl` | `0.083445` | Table 3, BSV_Cl 29.5% -> `log(0.295^2 + 1)` |
 | Piperacillin | `etalvc` | `0.070365` | Table 3, BSV_V1 27.0% -> `log(0.270^2 + 1)` |
-| Piperacillin | `etalqcsf` | `0.556622` | Table 3, BSV_Q3 86.3% -> `log(0.863^2 + 1)` |
+| Piperacillin | `etalq_csf` | `0.556622` | Table 3, BSV_Q3 86.3% -> `log(0.863^2 + 1)` |
 | Piperacillin | `addSd` | `2.10` mg/L | Table 3, Additive residual_plasma (%RSE 31.7) |
 | Piperacillin | `propSd` | `0.08` | Table 3, Proportional_plasma (%RSE 31.1) |
 | Piperacillin | `propSd_Ccsf` | `0.30` | Table 3, Proportional_CSF (%RSE 16.3) |

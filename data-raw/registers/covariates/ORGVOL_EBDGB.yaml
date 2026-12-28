@@ -1,0 +1,23 @@
+names:
+- ORGVOL_EBDGB
+type: continuous
+scope: specific
+units: mL
+description: Volume of the region of interest drawn over the extrahepatic bile duct
+  and gall bladder (eBD/GB) on PET or MR images, in which biliary-excreted tracer
+  accumulates during a hepatobiliary PET scan.
+example_models:
+- HernandezLozano_2019_erlotinib_3c_aif.R
+- HernandezLozano_2019_erlotinib_3c_dif.R
+- HernandezLozano_2019_erlotinib_4c_aif.R
+- HernandezLozano_2019_erlotinib_4c_dif.R
+notes: 'Reference: used directly as the volume that converts the eBD/GB tracer amount
+  into the observed eBD/GB concentration; not a covariate-effect coefficient. Member
+  of the `ORGVOL_<ORGAN>` family (see `ORGVOL_KIDNEY`); the "organ" here is the combined
+  extrahepatic bile duct and gall bladder region, which hepatobiliary PET analyses
+  delineate as one ROI because the two cannot be separated reliably. A region-of-interest
+  volume, so it depends on the delineation (bile duct ROI drawn on early images, gall
+  bladder on late images in the founding paper) and is not a physiological gall-bladder
+  volume.'
+gloss: canonical for extrahepatic bile duct / gall bladder region-of-interest volume
+section: Oncology
