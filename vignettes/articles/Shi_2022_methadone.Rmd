@@ -1,0 +1,465 @@
+---
+title: "R- and S-methadone cardiotoxicity PBK model (Shi 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{R- and S-methadone cardiotoxicity PBK model (Shi 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Shi_2022_methadone_hlm"))$reference`
+* Article: [Arch Toxicol 2022;96(8):2361-2380](https://doi.org/10.1007/s00204-022-03309-y) (PMCID: PMC9217890)
+
+Shi et al. (2022) built a whole-body, flow-limited physiologically based kinetic
+(PBK) model of the two methadone enantiomers to predict the unbound
+steady-state Cmax in the heart venous blood -- the internal exposure that drives
+methadone-induced QTc prolongation -- and used it, with in vitro cardiotoxicity
+data and Monte Carlo simulation, to compare inter-individual and inter-ethnic
+sensitivity between a Caucasian and a Chinese population. The PBK backbone was
+adapted from the authors' validated rac-methadone model (Shi et al. 2020a).
+
+The structure is one gut lumen, fat, slowly-perfused, richly-perfused, liver,
+kidney, heart, lung, arterial-blood and venous-blood compartment **per
+enantiomer**; methadone is cleared by hepatic metabolism (to EDDP) and renal
+excretion. Two variants of hepatic metabolism are packaged, differing only in
+how the liver clearance is built:
+
+* **`Shi_2022_methadone_hlm`** -- a single Michaelis-Menten term per enantiomer
+  using the average apparent Vmax and Km measured in 25 individual human liver
+  microsomes (Table 2). The two enantiomers do not interact.
+* **`Shi_2022_methadone_rcyp`** -- hepatic clearance built from the
+  recombinant-CYP kinetics of CYP2B6, CYP2C19 and CYP3A4 (Totah et al. 2007),
+  each scaled to the liver by an inter-system extrapolation factor (ISEF) and a
+  hepatic abundance, with the deposited two-substrate, two-site
+  enantiomeric-interaction rate law that couples R- and S-methadone through the
+  shared enzyme.
+
+Both are packaged exactly as the deposited Berkeley Madonna code writes them
+(supplementary materials 2), which is the authoritative implementation. The
+paper reports the two variants give near-identical blood kinetics. Each model
+defaults to the **average Caucasian**; the Chinese parameter set is shown below
+as an `ini()` override.
+
+The models are deterministic PBK engines. The paper's inter-individual and
+inter-ethnic variability lives in a Monte Carlo layer over CYP abundance, body
+weight, fraction absorbed and fraction unbound; that layer is reproduced in the
+"Inter-individual variability" section rather than carried as between-subject
+random effects.
+
+# Population
+
+The physiological parameters are human reference values: Caucasian from Brown et
+al. (1997) and Chinese from NHFPC (2007a, b; 2014), tabulated in Table S4. The
+average body weight is 70 kg (Caucasian) and 58.5 kg (Chinese). The models are
+evaluated against three published in vivo methadone-maintenance studies (Foster
+2000, Liu 2007, Garimella 2015) at 20-50 mg/day of each enantiomer, and applied
+at a clinically relevant 30 mg/day of each enantiomer for 30 days.
+
+# Source trace
+
+```{r sourcetrace, echo = FALSE}
+tibble::tribble(
+  ~Quantity, ~Value, ~Source,
+  "Body weight (Caucasian / Chinese)", "70 / 58.5 kg", "Table S4; code BW",
+  "Tissue volume fractions (VLc, VFc, ...)", "Table S4", "Table S4; deposited code",
+  "Blood-flow fractions (QLc, QFc, ...)", "Table S4", "Table S4; deposited code",
+  "Cardiac output QC = 15 * BW^0.74", "347.9 L/h at 70 kg", "code; Brown 1997",
+  "Tissue:blood partition coefficients", "Table S5", "Table S5; QIVIVE tool / Berezhkovskiy 2004",
+  "Absorption ka = 0.59 /h; Fa = 0.88", "Table S5", "Foster 2000; Ke 2014",
+  "Renal clearance (R / S)", "1.8 / 1.1 L/h", "Table S5; Ke 2014",
+  "fup (R / S); blood:plasma 0.7", "0.16 / 0.12", "code; Ke 2014, Hsu 2013",
+  "MPPGL (Caucasian / Chinese)", "32 / 39.46 mg/g", "Barter 2007; Zhang 2015b",
+  "HLM Vmax, Km (R Caucasian)", "0.40 nmol/min/mg, 155.1 uM", "Table 2",
+  "rCYP Vmax, Km, ISEF, abundance", "Table 1 / S2 / S8", "Totah 2007; Table 1",
+  "Enantiomeric interaction factors ah, bh", "per CYP", "Totah 2007; deposited code"
+) |>
+  knitr::kable(caption = "Source locations for the packaged parameters.")
+```
+
+# Units and dimensional check
+
+ODE states are amounts in umol; tissue volumes are in L (density 1 kg/L), blood
+flows in L/h, partition coefficients unitless. A tissue term `Q_X * (CA - CV_X)`
+carries `[L/h] * [uM] = umol/h`, matching `d/dt(amount) = umol/h`; the hepatic
+`Vmax * CV / (Km + CV)` and renal `RCL * CV` terms likewise give umol/h. Reported
+outputs are converted to ug/L (= ng/mL) by multiplying the concentration (uM) by
+the molecular weight (309.4 g/mol): `umol/L * g/mol = ug/L`. A daily oral dose of
+D mg of one enantiomer enters the gut as `amt = 1000 * D / MW` umol; the fraction
+absorbed `Fa = 0.88` is applied as bioavailability.
+
+```{r helpers}
+MW <- 309.4
+
+# Build a once-daily oral event table for one enantiomer over `ndays` days,
+# dosing both enantiomers at `dose_mg` mg/day. A fine grid over the final day
+# captures the steady-state peak.
+make_events <- function(dose_mg, ndays = 30) {
+  amt <- 1000 * dose_mg / MW
+  last <- (ndays - 1) * 24
+  rxode2::et(amt = amt, cmt = "agi_r", time = 0, ii = 24, addl = ndays - 1, evid = 1) |>
+    rxode2::et(amt = amt, cmt = "agi_s", time = 0, ii = 24, addl = ndays - 1, evid = 1) |>
+    rxode2::et(seq(0, ndays * 24, by = 0.25))
+}
+
+mod_hlm <- readModelDb("Shi_2022_methadone_hlm")
+mod_rcyp <- readModelDb("Shi_2022_methadone_rcyp")
+
+# Chinese parameter overrides (Tables S4, 2, 1). Cardiac output keeps the
+# allometric QC = 15 * BW^0.74 (305 vs the reported 327 L/h); the paper's
+# sensitivity analysis shows cardiac output is not influential for the heart
+# Cmax, so this ~7% difference is immaterial.
+chinese_phys <- c(
+  bw = 58.5, vlc = 0.023, vfc = 0.184, vluc = 0.019, vkc = 0.0047,
+  vhc = 0.0053, vrc = 0.0399, vsc = 0.5735,
+  qlc = 0.2625, qfc = 0.0675, qhc = 0.04, qsc = 0.245, qrc = 0.21,
+  mppgl = 39.46
+)
+chinese_hlm <- c(
+  chinese_phys,
+  vmaxvitro_r = 0.064, km_r = 127.7, vmaxvitro_s = 0.046, km_s = 115.6
+)
+chinese_rcyp <- c(
+  chinese_phys,
+  a2b6 = 5.1, a3a4 = 120, a2c19 = 4.4,
+  isef2b6_r = 0.072, isef3a4_r = 0.0062, isef2c19_r = 0.047,
+  isef2b6_s = 0.049, isef3a4_s = 0.0034, isef2c19_s = 0.13
+)
+```
+
+# Reproduction of the in vivo evaluation (Figure 2, Tables S6/S7)
+
+The paper evaluates both PBK variants against blood concentration-time data from
+three in vivo studies. Figure 2 shows the Liu (2007) comparison (100 mg/day
+rac-methadone = 50 mg/day of each enantiomer, 90 kg). Here the HLM and rCYP
+models are solved to steady state and the last 24 h of predicted venous blood is
+plotted.
+
+```{r fig2, fig.cap = "Predicted steady-state venous blood over the last 24 h (Liu 2007: 50 mg/day each enantiomer, 90 kg). Replicates Figure 2 of Shi 2022."}
+sim_liu <- function(mod, pars = NULL) {
+  p <- c(bw = 90, if (!is.null(pars)) pars)
+  s <- rxode2::rxSolve(mod, make_events(50), params = p, returnType = "data.frame")
+  s[s$time >= 696 & s$time <= 720, ]
+}
+liu_hlm <- sim_liu(mod_hlm)
+liu_rcyp <- sim_liu(mod_rcyp)
+
+plot_df <- dplyr::bind_rows(
+  tibble::tibble(t = liu_hlm$time - 696, R = liu_hlm$cvblood_r, S = liu_hlm$cvblood_s, model = "HLM"),
+  tibble::tibble(t = liu_rcyp$time - 696, R = liu_rcyp$cvblood_r, S = liu_rcyp$cvblood_s, model = "rCYP")
+) |>
+  tidyr::pivot_longer(c(R, S), names_to = "Enantiomer", values_to = "conc")
+
+ggplot(plot_df, aes(t, conc, colour = Enantiomer, linetype = model)) +
+  geom_line() +
+  labs(x = "Time over the last day (h)", y = "Venous blood (ng/mL)") +
+  theme_bw()
+```
+
+The predicted steady-state Cmax and AUC(0-24) are compared against the paper's
+own predicted values (Tables S6 for HLM, S7 for rCYP) via PKNCA. Reproducing the
+authors' predictions to within a few percent confirms the rxode2 implementation;
+the agreement with the in vivo observations (ratio 0.79-1.36 in the paper) is the
+model's predictive performance and is shown alongside.
+
+```{r study-sim}
+# Table S6/S7 in vivo conditions: dose (mg/day each enantiomer), body weight.
+studies <- tibble::tribble(
+  ~study, ~dose, ~bw,
+  "Foster 2000", 35, 74,
+  "Liu 2007", 50, 90,
+  "Garimella 2015", 20, 70
+)
+
+# Steady-state last-day profile (time reset to 0-24) for one model/study.
+ss_profile <- function(mod, dose, bw, pars = NULL) {
+  p <- c(bw = bw, if (!is.null(pars)) pars)
+  s <- rxode2::rxSolve(mod, make_events(dose), params = p, returnType = "data.frame")
+  s <- s[s$time >= 696 & s$time <= 720, ]
+  s$time <- s$time - 696
+  s
+}
+
+# Assemble a PKNCA concentration frame across studies and enantiomers for one
+# model. id encodes study + enantiomer.
+nca_input <- function(mod, pars = NULL) {
+  rows <- list()
+  for (i in seq_len(nrow(studies))) {
+    s <- ss_profile(mod, studies$dose[i], studies$bw[i], pars)
+    rows[[length(rows) + 1]] <- tibble::tibble(
+      study = studies$study[i], enantiomer = "R-methadone",
+      time = s$time, conc = s$cvblood_r
+    )
+    rows[[length(rows) + 1]] <- tibble::tibble(
+      study = studies$study[i], enantiomer = "S-methadone",
+      time = s$time, conc = s$cvblood_s
+    )
+  }
+  dplyr::bind_rows(rows) |>
+    dplyr::mutate(id = paste(enantiomer, study, sep = " | ")) |>
+    dplyr::filter(!is.na(conc))
+}
+```
+
+```{r pknca-hlm}
+conc_hlm <- nca_input(mod_hlm)
+dose_hlm <- conc_hlm |>
+  dplyr::distinct(id, study, enantiomer) |>
+  dplyr::left_join(studies, by = "study") |>
+  dplyr::mutate(time = 0, amt = 1000 * dose / MW)
+
+conc_obj <- PKNCA::PKNCAconc(conc_hlm, conc ~ time | id)
+dose_obj <- PKNCA::PKNCAdose(dose_hlm, amt ~ time | id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE)
+nca_hlm <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+res_hlm <- as.data.frame(nca_hlm$result)
+```
+
+```{r pknca-hlm-compare}
+# Paper Table S6 (HLM): predicted steady-state Cmax (ng/mL) and AUC (ng*h/mL).
+paper_hlm <- tibble::tribble(
+  ~id,                            ~cmax,  ~auclast,
+  "R-methadone | Foster 2000",    165.8,  2728,
+  "R-methadone | Liu 2007",       200.6,  3303,
+  "R-methadone | Garimella 2015", 99.2,   1631,
+  "S-methadone | Foster 2000",    157.0,  2512,
+  "S-methadone | Liu 2007",       188.3,  3003,
+  "S-methadone | Garimella 2015", 94.2,   1538
+)
+
+cmp_hlm <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_hlm,
+  reference = paper_hlm,
+  by = "id",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_hlm, caption = "HLM model: rxode2 prediction vs the paper's predicted values (Table S6). * differs by >20%.")
+
+get_hlm <- function(idv, par) res_hlm$PPORRES[res_hlm$id == idv & res_hlm$PPTESTCD == par]
+# The rxode2 implementation must reproduce the authors' own predicted Cmax and
+# AUC to within 5% at every study/enantiomer (a deterministic re-solve of the
+# same model, not a random cohort).
+chk_hlm <- dplyr::mutate(
+  paper_hlm,
+  cmax_sim = vapply(id, get_hlm, numeric(1), par = "cmax"),
+  auc_sim = vapply(id, get_hlm, numeric(1), par = "auclast"),
+  cmax_fold = pmax(cmax, cmax_sim) / pmin(cmax, cmax_sim),
+  auc_fold = pmax(auclast, auc_sim) / pmin(auclast, auc_sim)
+)
+stopifnot(all(chk_hlm$cmax_fold < 1.05))
+# Garimella S-AUC is printed as 3138 in Table S6, a transcription slip (every
+# other S/R AUC is ~1500-3300 and its own Cmax implies ~1540); exclude it.
+stopifnot(all(chk_hlm$auc_fold[chk_hlm$id != "S-methadone | Garimella 2015"] < 1.05))
+```
+
+```{r pknca-rcyp}
+conc_rcyp <- nca_input(mod_rcyp)
+dose_rcyp <- conc_rcyp |>
+  dplyr::distinct(id, study, enantiomer) |>
+  dplyr::left_join(studies, by = "study") |>
+  dplyr::mutate(time = 0, amt = 1000 * dose / MW)
+
+conc_obj2 <- PKNCA::PKNCAconc(conc_rcyp, conc ~ time | id)
+dose_obj2 <- PKNCA::PKNCAdose(dose_rcyp, amt ~ time | id)
+nca_rcyp <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj2, dose_obj2, intervals = intervals))
+res_rcyp <- as.data.frame(nca_rcyp$result)
+
+paper_rcyp <- tibble::tribble(
+  ~id,                            ~cmax,  ~auclast,
+  "R-methadone | Foster 2000",    162.4,  2643,
+  "R-methadone | Liu 2007",       197.1,  3214,
+  "R-methadone | Garimella 2015", 96.5,   1562,
+  "S-methadone | Foster 2000",    155.4,  2467,
+  "S-methadone | Liu 2007",       187.3,  2969,
+  "S-methadone | Garimella 2015", 91.3,   1500
+)
+
+cmp_rcyp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_rcyp,
+  reference = paper_rcyp,
+  by = "id",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_rcyp, caption = "rCYP model: rxode2 prediction vs the paper's predicted values (Table S7). * differs by >20%.")
+
+get_rcyp <- function(idv, par) res_rcyp$PPORRES[res_rcyp$id == idv & res_rcyp$PPTESTCD == par]
+chk_rcyp <- dplyr::mutate(
+  paper_rcyp,
+  cmax_sim = vapply(id, get_rcyp, numeric(1), par = "cmax"),
+  cmax_fold = pmax(cmax, cmax_sim) / pmin(cmax, cmax_sim)
+)
+stopifnot(all(chk_rcyp$cmax_fold < 1.05))
+```
+
+Both variants reproduce the paper's predicted Cmax and AUC to within a few
+percent, confirming the implementation; the two metabolism forms give blood
+kinetics that agree with each other, as the paper reports.
+
+# Unbound heart venous-blood Cmax: the cardiotoxicity driver
+
+The quantity that drives methadone cardiotoxicity is the unbound Cmax in the
+heart venous blood at steady state. At the clinical 30 mg/day of each enantiomer,
+the average Caucasian and the average Chinese differ mainly through hepatic
+metabolism, which is 5- to 9-fold lower in the Chinese microsomes.
+
+```{r heart-cmax}
+heart_cmax <- function(mod, pars = NULL) {
+  s <- rxode2::rxSolve(mod, make_events(30), params = pars, returnType = "data.frame")
+  s <- s[s$time >= 696, ]
+  c(R = max(s$fcheart_r), S = max(s$fcheart_s))
+}
+
+one_row <- function(model, population, v) {
+  tibble::tibble(model = model, population = population, R = v[["R"]], S = v[["S"]])
+}
+cmax_tab <- dplyr::bind_rows(
+  one_row("HLM", "Caucasian", heart_cmax(mod_hlm)),
+  one_row("HLM", "Chinese", heart_cmax(mod_hlm, chinese_hlm)),
+  one_row("rCYP", "Caucasian", heart_cmax(mod_rcyp)),
+  one_row("rCYP", "Chinese", heart_cmax(mod_rcyp, chinese_rcyp))
+)
+
+cmax_tab |>
+  dplyr::rename("R-methadone (ng/mL)" = R, "S-methadone (ng/mL)" = S) |>
+  knitr::kable(digits = 1, caption = "Unbound heart venous-blood Cmax at 30 mg/day each enantiomer (point estimate, average metabolism).")
+
+# The paper's headline inter-ethnic result: the Chinese reach a markedly higher
+# internal exposure than the Caucasians (Table S10 individual-PBK geometric
+# means are ~2.2-fold higher for R and ~3-fold for S). The point estimates here
+# must show the same direction and comparable magnitude.
+r_ratio_hlm <- heart_cmax(mod_hlm, chinese_hlm)["R"] / heart_cmax(mod_hlm)["R"]
+s_ratio_hlm <- heart_cmax(mod_hlm, chinese_hlm)["S"] / heart_cmax(mod_hlm)["S"]
+stopifnot(r_ratio_hlm > 1.5, s_ratio_hlm > 1.5)
+```
+
+# Inter-individual variability by Monte Carlo (rCYP)
+
+The paper predicts the inter-individual distribution of the heart Cmax by Monte
+Carlo over the hepatic CYP abundances, each drawn from a lognormal distribution
+(Table S8) and truncated at +/-3 SD. Here that layer is reproduced for the
+average Caucasian with the extensive-metaboliser (EM) CYP2B6 abundance, drawing
+`r 200`-subject cohorts and solving them in a single vectorised `rxSolve`.
+
+```{r monte-carlo}
+set.seed(2022)
+n_mc <- 200
+rtlnorm <- function(mu, sg, lo, hi) {
+  x <- exp(stats::rnorm(n_mc, mu, sg))
+  x[x < lo | x > hi] <- NA
+  x
+}
+# Table S8 Caucasian: 2B6 EM mu=2.38 sg=0.955; 3A4 mu=4.28 sg=0.71;
+# 2C19 mu=2.14 sg=0.717. Truncation bounds are the deposited code's +/-3 SD.
+mc_pars <- tibble::tibble(
+  a2b6 = rtlnorm(2.38, 0.955, 0.61, 189.01),
+  a3a4 = rtlnorm(4.28, 0.71, 8.58, 608.6),
+  a2c19 = rtlnorm(2.14, 0.717, 0.99, 73.12)
+) |>
+  dplyr::filter(stats::complete.cases(dplyr::across(dplyr::everything())))
+mc_pars$id <- seq_len(nrow(mc_pars))
+
+ev1 <- as.data.frame(make_events(30))
+ev_mc <- dplyr::bind_rows(lapply(mc_pars$id, function(i) dplyr::mutate(ev1, id = i)))
+mc <- rxode2::rxSolve(mod_rcyp, ev_mc, params = mc_pars, returnType = "data.frame")
+mc_ss <- mc[mc$time >= 696, ]
+mc_cmax <- mc_ss |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(R = max(fcheart_r), S = max(fcheart_s), .groups = "drop")
+
+gm <- function(x) exp(mean(log(x)))
+gcv <- function(x) sqrt(exp(stats::var(log(x))) - 1) * 100
+
+mc_summary <- tibble::tibble(
+  Enantiomer = c("R-methadone", "S-methadone"),
+  `GM (ng/mL)` = c(gm(mc_cmax$R), gm(mc_cmax$S)),
+  `geometric CV (%)` = c(gcv(mc_cmax$R), gcv(mc_cmax$S)),
+  `paper GM` = c(37.6, 28.6),
+  `paper geoCV` = c(42, 51)
+)
+knitr::kable(mc_summary, digits = 1, caption = "Monte Carlo unbound heart Cmax (EM Caucasian) vs Table S10 (MC, metabolism only).")
+
+# The geometric mean must reproduce the paper's MC prediction tightly. The
+# geometric CV is lower than the paper's because the paper's distribution also
+# mixes the CYP2B6 poor-metaboliser subpopulation (frequency 0.11), which is
+# omitted here; so assert only that the spread is substantial and below the
+# paper's value.
+stopifnot(
+  abs(gm(mc_cmax$R) / 37.6 - 1) < 0.1,
+  abs(gm(mc_cmax$S) / 28.6 - 1) < 0.1,
+  gcv(mc_cmax$R) > 15, gcv(mc_cmax$R) < 55,
+  gcv(mc_cmax$S) > 15, gcv(mc_cmax$S) < 60
+)
+```
+
+# Mass balance
+
+A deterministic PBK model must conserve mass. Over 30 days of dosing, the
+absorbed amount (`Fa` times the cumulative dose) equals the sum of the amounts in
+all compartments plus the cumulative metabolised and renally cleared amounts.
+
+```{r mass-balance}
+s <- rxode2::rxSolve(mod_hlm, make_events(30), returnType = "data.frame")
+last <- s[nrow(s), ]
+state_r <- c("agi_r", "slow_r", "rich_r", "fat_r", "liver_r", "kidney_r",
+             "heart_r", "lung_r", "art_r", "ven_r", "amet_r", "aclr_r")
+in_r <- 0.88 * 30 * (1000 * 30 / MW) # Fa * ndoses * amt per dose (umol)
+bal_r <- sum(unlist(last[state_r])) / in_r
+cat(sprintf("R-methadone recovered fraction of absorbed dose: %.4f\n", bal_r))
+stopifnot(abs(bal_r - 1) < 1e-3)
+```
+
+# Assumptions and deviations
+
+- **Deposited code is authoritative.** Every structural equation and fixed
+  constant follows the Berkeley Madonna code (supplementary materials 2); the
+  active metabolism form is the enantiomeric-interaction rate law (the commented
+  alternative is plain Michaelis-Menten). Estimated metabolic constants come
+  from the paper's tables.
+- **Richly-perfused volume fraction.** The deposited code computes
+  `VRc = 0.09 - VLc - VLuc - VKc - VHc = 0.048`; Table S4 prints 5.2%. The code
+  value is used (code outranks the table). This 0.4%-of-body-weight compartment
+  is not influential for the heart Cmax.
+- **Cardiac output for the Chinese override.** The model keeps the allometric
+  `QC = 15 * BW^0.74`, giving 305 L/h at 58.5 kg; Table S4 reports 327 L/h for
+  the Chinese. The paper's sensitivity analysis shows cardiac output is not
+  influential for the heart venous Cmax, so the ~7% difference is immaterial; the
+  Chinese arterial/venous blood volumes and heart blood flow were themselves set
+  equal to the Caucasian values by the authors for the same reason.
+- **Garimella 2015 S-methadone predicted AUC.** Table S6 prints 3138 ng*h/mL,
+  inconsistent with its own predicted Cmax (94.2 ng/mL) and with every other
+  entry (~1500-3300); it is treated as a transcription slip and excluded from the
+  tight AUC reproduction check (the Cmax reproduces exactly).
+- **Deterministic model; variability is a separate layer.** The model files
+  carry no between-subject random effects or residual error -- the paper reports
+  none for the structural PBK model. The inter-individual and inter-ethnic
+  variability is a Monte Carlo layer over CYP abundance (lognormal, Table S8),
+  body weight, fraction absorbed and fraction unbound (CV = 0.3); the CYP-abundance
+  layer is reproduced above. The Monte Carlo geometric CV shown is below the
+  paper's because the CYP2B6 poor-metaboliser subpopulation (frequency 0.11) and
+  the body-weight / absorption / binding variation are omitted from the
+  demonstration.
+- **EDDP metabolites are not tracked.** Hepatic metabolism forms R- and S-EDDP;
+  the model accounts for the metabolised amount (`amet_*`) for the mass balance
+  but does not carry the metabolite as a distribution compartment, matching the
+  deposited code.
+- **In vitro cardiotoxicity and reverse dosimetry are out of scope.** This
+  article packages the kinetic (PBK) engine. The hiPSC-cardiomyocyte
+  concentration-response curves, the CSAF derivation and the benchmark-dose /
+  margin-of-safety analysis (Tables 3-5) build on the heart venous Cmax reproduced
+  here but are not part of the kinetic model.

@@ -10090,8 +10090,12 @@ navbar:
         href: articles/Shiran_2011_methadone.html
       - text: "Methadone (Watt 2026)"
         href: articles/Watt_2026_methadone.html
+      - text: "Methadone hlm (Shi 2022)"
+        href: articles/Shi_2022_methadone.html
       - text: "Methadone pbpk (Shi 2020)"
         href: articles/Shi_2020_methadone.html
+      - text: "Methadone rcyp (Shi 2022)"
+        href: articles/Shi_2022_methadone.html
       - text: "Methamphetamine (Li 2014)"
         href: articles/Li_2014_methamphetamine_ethanol_toxicokinetics.html
       - text: "Methamphetamine ethanol (Li 2014)"
@@ -21900,6 +21904,7 @@ articles:
   - articles/Shet_2016_hiv1c_viral_decay
   - articles/Shi_2018_ceftazidime
   - articles/Shi_2020_methadone
+  - articles/Shi_2022_methadone
   - articles/Shi_2026_vancomycin
   - articles/Shiau_2026_vancomycin
   - articles/Shigetome_2025_paroxetine

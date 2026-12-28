@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Julg 2022 PGDM1400, PGT121, and VRC07-523LS ([doi:10.1038/s41591-022-01815-1](https://doi.org/10.1038/s41591-022-01815-1)) -- HIV-uninfected adults and viremic adults living with HIV-1 not on antiretroviral therapy.
+- Add Shi 2022 R- and S-methadone cardiotoxicity PBK ([doi:10.1007/s00204-022-03309-y](https://doi.org/10.1007/s00204-022-03309-y)) -- human whole-body model (HLM and recombinant-CYP metabolism variants) for Caucasian and Chinese adults.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
