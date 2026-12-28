@@ -1,0 +1,358 @@
+---
+title: "Diazinon PBK model and acetylcholinesterase inhibition (Zhao 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Diazinon PBK model and acetylcholinesterase inhibition (Zhao 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Zhao_2021_diazinon_rat_pbpk"))$reference`
+* Article: [Arch Toxicol 2021;95(4):1281-1296](https://doi.org/10.1007/s00204-021-03015-1)
+
+Zhao et al. 2021 developed a physiologically based kinetic (PBK) model for the
+organophosphate insecticide diazinon (DZN) coupled to a submodel for its active
+oxon metabolite diazoxon (DZO), and used it with quantitative in vitro to in
+vivo extrapolation (QIVIVE) and reverse dosimetry to predict in vivo red blood
+cell (RBC) acetylcholinesterase (AChE) inhibition in rat and human. The same
+model structure was parameterised separately for each species; this package
+ships one model file per species:
+
+```{r models}
+rat <- readModelDb("Zhao_2021_diazinon_rat_pbpk")
+human <- readModelDb("Zhao_2021_diazinon_human_pbpk")
+rUi <- rxode2::rxode2(rat)
+hUi <- rxode2::rxode2(human)
+```
+
+# Model structure and population
+
+DZN disposition is a flow-limited whole-body PBK model: liver, fat, richly
+perfused and slowly perfused tissue and a single blood pool, with a parallel
+submodel of the same five compartments for DZO (Supplementary data II, Fig 2).
+Oral dose enters a two-compartment gut (stomach + intestine) and is absorbed
+into the liver; intravenous dose enters the blood pool. In the liver, CYP450
+bioactivates DZN to DZO and detoxifies DZN to the pyrimidinol IMHP; the PON1
+A-esterase detoxifies DZO to IMHP in both liver and blood. All four conversions
+are Michaelis-Menten and act on the free venous concentration. The urinary
+metabolites IMHP and DAP (the dialkylphosphates DEP + DETP) are tracked as
+cumulative excreted amounts.
+
+The toxicodynamic layer uses a toxic equivalency factor (TEF). Because both DZN
+and DZO inhibit AChE, their free blood concentrations are combined into DZO
+equivalents (`Cdzoteq`, Eq 3): `DZOTEQ = fu_dzn * TEF_dzn * [DZN] + fu_dzo *
+TEF_dzo * [DZO]`, with `TEF_dzo = 1` and `TEF_dzn = IC50_dzo / IC50_dzn` (Eq 4).
+The in vitro DZO concentration-response curve (a four-parameter variable-slope
+Hill curve, Fig 4) evaluated at `DZOTEQ` gives the predicted RBC-AChE activity
+and inhibition. The model is deterministic: the publication reports no
+between-subject variability and no residual error.
+
+```{r population}
+rat()$population$species
+human()$population$species
+```
+
+The in vitro metabolic constants were measured in pooled rat and human liver
+microsomes and plasma; the apparent in vitro Km was used directly as the in vivo
+Km, and the in vitro Vmax (nmol/min/mg protein) was scaled to the whole organ
+with the reported microsomal (35 rat / 32 human mg/g liver) and plasma (60 rat /
+77 human mg/mL) protein yields (plasma volume = 55% of blood volume). Partition
+coefficients were estimated from LogKow (DeJongh et al. 1997). The free
+fractions in vivo (fu_dzn = 0.329, fu_dzo = 0.302) were predicted with pkCSM and
+are species-independent. The blood:plasma ratio was assumed 1, so blood and
+plasma concentrations are equal.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its location in the
+source. Representative entries (rat file):
+
+| Equation / parameter | Value (rat) | Source location |
+|----------------------|-------------|-----------------|
+| Body weight `bw` | 0.25 kg | Table 1, Body weight |
+| Liver volume `fv_liver` | 3.4% bw | Table 1, Liver |
+| Cardiac output `qc_coef` | 15.0 L/h/kg^0.74 | Table 1, Cardiac output |
+| Liver blood flow `fq_liver` | 25.0% CO | Table 1, Liver |
+| DZN fat:blood partition `pc_fat_dzn` | 211.0 | Table 1, DZN Fat |
+| DZO fat:blood partition `pc_fat_dzo` | 89.6 | Table 1, DZO Fat |
+| DZN->DZO `vmax1c` / `km1` | 0.288 nmol/min/mg / 4.745 uM | Table 2, Liver DZN to DZO |
+| DZN->IMHP `vmax2c` / `km2` | 1.098 / 1.764 | Table 2, Liver DZN to IMHP |
+| DZO->IMHP liver `vmax3c` / `km3` | 691.1 / 668.0 | Table 2, Liver DZO to IMHP |
+| DZO->IMHP plasma `vmax4c` / `km4` | 431.4 / 535.6 | Table 2, Plasma DZO to IMHP |
+| Fraction absorbed `fa` | 0.8 | Methods (Poet et al. 2004) |
+| Absorption `kas` / `ksi` / `kai` | 0.1 / 0.48 / 0.59 /h | Methods (Poet et al. 2004) |
+| Urinary elimination `ke_imhp/dep/detp` | 0.29 /h | Methods (Poet et al. 2004) |
+| Free fraction `fu_dzn` / `fu_dzo` | 0.329 / 0.302 | Results (pkCSM) |
+| DZO / DZN IC50 | 0.0515 / 14.66 uM | Fig 4 and text |
+| DZO Hill slope `hillslope_dzo` | -1.1240 | text |
+| Mass-balance ODEs | n/a | Supplementary data II |
+| DZOTEQ / TEF | Eq 3 / Eq 4 | Methods |
+
+## Units (dimensional check)
+
+Amounts are in umol, concentrations umol/L, volumes L, flows L/h, time h; the
+AChE readout is a percentage. The Michaelis-Menten term `Vmax [umol/h] * cvf
+[umol/L] / (Km [uM] + cvf [umol/L])` has units umol/h, matching
+`d/dt(amount) [umol/h]` (uM = umol/L). In vitro Vmax scaling to umol/h:
+`Vmaxc [nmol/min/mg] * mpl [mg/g] * (VL*1000) [g] * 60 [min/h] / 1000 [nmol/umol]`.
+
+# Rat DZN pharmacokinetics (replicates Figure 5a-d)
+
+The rat model was evaluated against reported plasma DZN time courses after
+intravenous (Wu et al. 1996; Lu et al. 2003) and oral (Wu et al. 1996; Poet et
+al. 2004) dosing. Diazinon plasma concentration is reported as mass (mg/L), so
+the model output `Cc_mass` is used.
+
+```{r rat-pk}
+mw_dzn <- rUi$theta[["mw_dzn"]]
+bw_rat <- rUi$theta[["bw"]]
+to_umol <- function(mgkg, bw) mgkg * bw * 1000 / mw_dzn
+
+solve_dzn <- function(ui, bw, mgkg, route, tmax) {
+  cmt <- if (route == "oral") "a_stomach" else "a_blood_dzn"
+  ev <- rxode2::et(amt = to_umol(mgkg, bw), cmt = cmt, time = 0) |>
+    rxode2::et(seq(0, tmax, length.out = 400))
+  d <- as.data.frame(rxode2::rxSolve(ui, ev, atol = 1e-10, rtol = 1e-10))
+  data.frame(time = d$time, dzn_mgL = d$Cc_mass,
+             scenario = paste0(mgkg, " mg/kg ", route))
+}
+
+rat_pk <- dplyr::bind_rows(
+  solve_dzn(rUi, bw_rat, 1, "iv", 12),
+  solve_dzn(rUi, bw_rat, 10, "iv", 12),
+  solve_dzn(rUi, bw_rat, 50, "oral", 24),
+  solve_dzn(rUi, bw_rat, 80, "oral", 24),
+  solve_dzn(rUi, bw_rat, 100, "oral", 24)
+)
+
+ggplot(rat_pk, aes(time, dzn_mgL, colour = scenario)) +
+  geom_line(linewidth = 0.7) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma DZN (mg/L, log scale)", colour = NULL,
+    title = "Rat plasma diazinon after iv and oral dosing",
+    caption = "Replicates Figure 5a-d of Zhao 2021 (in vivo data not redistributed here)."
+  )
+```
+
+```{r rat-pk-features}
+# The paper reports the oral 80 mg/kg peak (Wu 1996) was matched within the
+# WHO 0.8-2 fold band; the model peak is sub-mg/L to low-mg/L, and higher oral
+# doses give proportionally higher exposure.
+cmax_oral <- rat_pk |>
+  dplyr::filter(grepl("oral", scenario)) |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(cmax = max(dzn_mgL), .groups = "drop")
+cmax_oral
+stopifnot(
+  !anyNA(rat_pk$dzn_mgL),
+  # oral exposure increases with dose
+  cmax_oral$cmax[cmax_oral$scenario == "100 mg/kg oral"] >
+    cmax_oral$cmax[cmax_oral$scenario == "50 mg/kg oral"]
+)
+```
+
+# Reverse dosimetry: AChE inhibition dose-response (replicates Figure 8)
+
+The maximum `DZOTEQ` reached over the time course drives the in vitro
+DZO-based AChE inhibition curve; sweeping the oral DZN dose reproduces the
+predicted in vivo dose-response for RBC-AChE inhibition in each species.
+
+```{r dose-response}
+bw_human <- hUi$theta[["bw"]]
+max_inhib <- function(ui, bw, mgkg, tmax = 72) {
+  ev <- rxode2::et(amt = to_umol(mgkg, bw), cmt = "a_stomach", time = 0) |>
+    rxode2::et(seq(0, tmax, length.out = 400))
+  max(as.data.frame(rxode2::rxSolve(ui, ev, atol = 1e-9, rtol = 1e-9))$ache_pct_inhibition)
+}
+doses <- 10^seq(-0.5, log10(300), length.out = 40)
+dr <- data.frame(
+  dose = doses,
+  rat = vapply(doses, function(d) max_inhib(rUi, bw_rat, d), numeric(1)),
+  human = vapply(doses, function(d) max_inhib(hUi, bw_human, d), numeric(1))
+)
+
+dr |>
+  tidyr::pivot_longer(c(rat, human), names_to = "species", values_to = "inhibition") |>
+  ggplot(aes(dose, inhibition, colour = species)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_log10() +
+  labs(
+    x = "Oral DZN dose (mg/kg bw, log scale)",
+    y = "Predicted RBC-AChE inhibition (%)", colour = NULL,
+    title = "Predicted in vivo AChE inhibition dose-response",
+    caption = "Replicates Figure 8 of Zhao 2021. Human is predicted more sensitive than rat."
+  )
+```
+
+```{r dose-response-features}
+# Humans are predicted more sensitive than rats at every dose (Fig 8), and the
+# dose for a given low-level response is ~6-fold lower in human than rat
+# (paper BMDL10 ratio 12.6 rat / 2.1 human = 6).
+ed <- function(ui, bw, target = 5) {
+  dd <- 10^seq(-1, log10(400), length.out = 120)
+  inh <- vapply(dd, function(d) max_inhib(ui, bw, d), numeric(1))
+  approx(inh, dd, target)$y
+}
+ed_rat <- ed(rUi, bw_rat)
+ed_human <- ed(hUi, bw_human)
+round(c(ED5_rat = ed_rat, ED5_human = ed_human, ratio = ed_rat / ed_human), 2)
+stopifnot(
+  all(dr$human >= dr$rat - 1e-8), # human at least as sensitive at every dose
+  ed_rat > ed_human, # human reaches 5% inhibition at a lower dose
+  ed_rat / ed_human > 3, ed_rat / ed_human < 12 # ~6-fold inter-species difference
+)
+```
+
+# Relative contribution of DZN and DZO to DZOTEQ (replicates Figure 7)
+
+The paper reports that although DZO is the far more potent inhibitor, DZN
+contributes substantially to the DZO-equivalent blood concentration, and that
+above 240 mg/kg (rat) and 50 mg/kg (human) the DZN contribution exceeds that of
+DZO.
+
+```{r contribution}
+tef_dzn_rat <- rUi$theta[["ic50_dzo"]] / rUi$theta[["ic50_dzn"]]
+tef_dzn_hum <- hUi$theta[["ic50_dzo"]] / hUi$theta[["ic50_dzn"]]
+
+contrib <- function(ui, bw, tef_dzn, mgkg) {
+  ev <- rxode2::et(amt = to_umol(mgkg, bw), cmt = "a_stomach", time = 0) |>
+    rxode2::et(seq(0, 72, length.out = 400))
+  s <- as.data.frame(rxode2::rxSolve(ui, ev, atol = 1e-9, rtol = 1e-9))
+  i <- which.max(s$Cdzoteq)
+  c(dzn = s$Cc[i] * 0.329 * tef_dzn, dzo = s$Cdzo[i] * 0.302)
+}
+crossover <- function(ui, bw, tef_dzn) {
+  dd <- seq(1, 300, by = 1)
+  diffc <- vapply(dd, function(d) {
+    cc <- contrib(ui, bw, tef_dzn, d)
+    cc[["dzn"]] - cc[["dzo"]]
+  }, numeric(1))
+  dd[which(diff(sign(diffc)) > 0)[1]]
+}
+cross_rat <- crossover(rUi, bw_rat, tef_dzn_rat)
+cross_human <- crossover(hUi, bw_human, tef_dzn_hum)
+c(crossover_rat_mgkg = cross_rat, crossover_human_mgkg = cross_human)
+# These reproduce the paper's reported crossover doses (rat ~240, human ~50)
+# almost exactly, and the rat crossover is far higher than the human.
+stopifnot(
+  cross_rat > 220, cross_rat < 260,
+  cross_human > 40, cross_human < 60,
+  cross_rat > cross_human
+)
+```
+
+# Human urinary DAP excretion (replicates Figure 5e)
+
+The human model was evaluated against urinary dialkylphosphate (DAP) excretion
+after an oral DZN dose of 0.011 mg/kg bw (Garfitt et al. 2002).
+
+```{r human-dap}
+dose_h <- to_umol(0.011, bw_human)
+evh <- rxode2::et(amt = dose_h, cmt = "a_stomach", time = 0) |>
+  rxode2::et(seq(0, 72, length.out = 600))
+sh <- as.data.frame(rxode2::rxSolve(hUi, evh, atol = 1e-10, rtol = 1e-10))
+
+ggplot(sh, aes(time, a_dap_urine)) +
+  geom_line(linewidth = 0.7, colour = "steelblue") +
+  labs(
+    x = "Time (h)", y = "Cumulative urinary DAP (umol)",
+    title = "Human cumulative urinary DAP after oral DZN 0.011 mg/kg bw",
+    caption = "Replicates Figure 5e of Zhao 2021."
+  )
+```
+
+```{r human-dap-features}
+# With the fast human urinary elimination (ke = 12 /h), DAP excretion plateaus
+# well within a day. The molar fraction of the absorbed dose recovered as DAP
+# is a stable, dose-independent number here.
+dap_recovery <- tail(sh$a_dap_urine, 1) / dose_h
+round(c(dap_umol = tail(sh$a_dap_urine, 1), frac_of_dose = dap_recovery), 3)
+stopifnot(!anyNA(sh$a_dap_urine), dap_recovery > 0.3, dap_recovery < 0.8)
+```
+
+# Mass balance (known-answer check)
+
+The pyrimidinol ring is conserved: every absorbed DZN molecule ends as DZN, DZO
+or IMHP, so the sum of all ring-bearing compartments must equal the absorbed
+dose (`dose * fa`) at all times. Independently, each hydrolysis/oxidation that
+makes one IMHP also makes one dialkylphosphate, so total DAP formed must equal
+total IMHP formed.
+
+```{r mass-balance}
+ring_cols <- c(
+  "a_stomach", "a_intestine", "a_liver_dzn", "a_fat_dzn", "a_rich_dzn",
+  "a_slow_dzn", "a_blood_dzn", "a_liver_dzo", "a_fat_dzo", "a_rich_dzo",
+  "a_slow_dzo", "a_blood_dzo", "a_imhp", "a_imhp_urine"
+)
+ev_mb <- rxode2::et(amt = to_umol(80, bw_rat), cmt = "a_stomach", time = 0) |>
+  rxode2::et(seq(0, 96, length.out = 500))
+mb <- as.data.frame(rxode2::rxSolve(rUi, ev_mb, atol = 1e-10, rtol = 1e-10))
+absorbed <- to_umol(80, bw_rat) * rUi$theta[["fa"]]
+ring_total <- rowSums(mb[, ring_cols])
+dap_formed <- mb$a_detp + mb$a_dep + mb$a_dap_urine
+imhp_formed <- mb$a_imhp + mb$a_imhp_urine
+err_ring <- max(abs(ring_total - absorbed)) / absorbed
+err_dap <- max(abs(dap_formed - imhp_formed)) / max(imhp_formed)
+signif(c(ring_rel_err = err_ring, dap_vs_imhp_rel_err = err_dap), 3)
+stopifnot(err_ring < 1e-8, err_dap < 1e-8)
+```
+
+# Assumptions and deviations
+
+- **In vivo evaluation data not redistributed.** The rat plasma DZN time
+  courses (Figures 5a-d) and the digitised AChE and urinary DAP points come
+  from third-party studies (Wu 1996, Lu 2003, Poet 2004, Garfitt 2002, JMPR
+  2016, USEPA 2016). This vignette shows the model predictions and reproduces
+  the paper's reported quantitative features (crossover doses, inter-species
+  ordering) rather than overlaying those data points.
+- **Intravenous dosing is a direct blood bolus.** The published Berkeley Madonna
+  code releases the iv dose from a "needle" compartment at a first-order rate
+  `kn` that is not tabulated anywhere in the paper or supplement. The model
+  therefore administers iv dose directly into the DZN blood pool (the
+  `kn -> infinity` bolus limit); the early distribution phase of the iv
+  validation (Figures 5a,b) depends on this untabulated rate.
+- **DZO formation term corrected for a transcription typo.** In Supplementary
+  data II the DZO liver formation term is printed as
+  `Vmax1 * CLDZO/PLDZO * fuDZN / (Km1 + CLDZO/PLDZO * fuDZN)`, driving DZO
+  formation off the DZO concentration. This violates mass balance (it does not
+  match the DZN loss term) and the reaction definition (Vmax1/Km1 are "DZN to
+  DZO"); the model uses the liver DZN concentration so that DZO formation
+  exactly equals the DZN Vmax1 loss, as the chemistry requires.
+- **In vitro to in vivo Vmax scaling block reconstructed.** The supplement lists
+  the differential equations but not the parameter-assignment block that scales
+  the per-mg-protein in vitro Vmax to the whole-organ umol/h value. The standard
+  scaling is reconstructed from the units and the scaling factors given in
+  Methods (microsomal/plasma protein yields, plasma = 55% of blood, 60 min/h).
+  This is a dimensional unit conversion, not a fitted value.
+- **Metabolite volumes of distribution omitted.** The supplement defines
+  concentration outputs `CBIMHP`, `CBDAP`, etc. using volumes `VdIMHP`,
+  `VdDETP`, `VdDEP` that are not tabulated. Those concentrations are not used in
+  any differential equation; the human validation (Figure 5e) uses the
+  cumulative excreted DAP amount, so the model tracks amounts and omits the
+  unreported Vd-based concentrations. The redundant in-body DAP accumulator
+  (exactly DETP + DEP) is likewise omitted; urinary DAP is tracked directly.
+- **BMDL10 derivation not reproduced.** The points of departure (BMDL10 = 12.6
+  mg/kg rat, 2.1 mg/kg human; Table 3) were derived from the predicted
+  dose-response curves with external USEPA Benchmark Dose Software (BMR = Std
+  Dev). This vignette reproduces the dose-response curves and the 6-fold
+  inter-species sensitivity difference, not the BMDS fitting step.
+- **Deterministic.** The publication reports no between-subject variability and
+  no residual error; the models carry none, so the vignette uses typical-value
+  solves.
+- **Correction notices.** No erratum or correction notice for this article was
+  found as of 2026-12-26.
+```

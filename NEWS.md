@@ -177,6 +177,8 @@
 
 - Add Pariser 2021 topical glycopyrronium anticholinergic adverse-event exposure-response ([doi:10.1007/s40262-020-00975-y](https://doi.org/10.1007/s40262-020-00975-y)) -- adults with primary axillary hyperhidrosis.
 
+- Add Zhao 2021 diazinon PBK model with acetylcholinesterase inhibition ([doi:10.1007/s00204-021-03015-1](https://doi.org/10.1007/s00204-021-03015-1)) -- rat and human organophosphate toxicokinetic risk assessment.
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.
