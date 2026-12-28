@@ -1,0 +1,331 @@
+---
+title: "Pneumococcal lung infection, immune response and barrier function (Schirm 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pneumococcal lung infection, immune response and barrier function (Schirm 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Schirm 2020 is a deterministic quantitative systems pharmacology (QSP) model of
+*Streptococcus pneumoniae* lung infection in mice. Twenty-three ordinary
+differential equations describe the pneumococcal population in the alveolar
+space and the bloodstream, the epithelial/endothelial barrier, three lines of
+innate immune defense (alveolar macrophages, neutrophils, monocyte-derived
+inflammatory macrophages), and a cytokine/chemokine network (IL-6, IL-10,
+TNF-alpha, CCL2, CXCL1, CXCL5), together with a histologic debris score. Two
+therapies act on the system: the antibiotic ampicillin and the anti-C5a
+Spiegelmer NOX-D19.
+
+The model is a typical-value mechanism: no between-subject variability and no
+residual error are reported, so every parameter is encoded with `fixed()`. The
+paper fitted 50 of the 75 parameters by (1+3)-evolutionary strategies against
+murine time-series data; the rest were set to known or steady-state values.
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Schirm_2020_pneumococcus_mouse_qsp"))
+```
+
+* Citation: `r mod$reference[1]`
+* Article: <https://doi.org/10.1371/journal.pone.0243147>
+* PubMed Central: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7714238/>
+
+All parameter values come from the supplement ("S1 File", Tables S1--S4); all
+equations come from the Methods ("Model equations and assumptions", Eqs 1--27).
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- mod$meta$population
+tibble::tibble(Field = names(pop), Value = unlist(lapply(pop, as.character))) |>
+  knitr::kable()
+```
+
+The data are pooled time series from mice infected transnasally with
+`5e6` CFU of *S. pneumoniae* (serotype 3, strain PN36), with close-meshed early
+sampling at 2, 6, 12, 24 and 48 h.
+
+# Source trace
+
+Every structural equation and every parameter is traced to its location in
+Schirm 2020. Equations are in the Methods; parameters are in the supplement
+Tables S1--S4.
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~Component, ~Source,
+  "Pneumococci in lung (pneumo), logistic growth + saturable killing + migration + antibiotic", "Eqs 2, 5",
+  "Infection seeding (bolus into pneumo, f = effinf)", "Eq 1",
+  "Antibiotic effect A(t): injections -> two delays -> effect (abx_del1/2, abx_eff)", "Eqs 3, 4, 5",
+  "Epithelial barrier EU -> EA damage flux, NOX-D19 modulation", "Eqs 6--10, 17, 18",
+  "NOX-D19 sigmoidal barrier protection (zd19)", "Eq 8",
+  "Bacterial migration to blood (cfub via two delays)", "Eqs 11, 12",
+  "Neutrophils (neut)", "Eqs 13, 24 (image)",
+  "Monocytes (mono), differentiation delay (mono_del), inflammatory macrophages (im)", "Eqs 14--16, 25 (image)",
+  "IL-6 (il6) + macrophage-production delay (il6_del)", "Eq 17",
+  "IL-10 (il10) and its suppression function (zil10)", "Eqs 18, 19",
+  "TNF-alpha (tnfa) + delay (tnfa_del)", "Eqs 20, 21",
+  "CCL2 / MCP-1 (ccl2)", "Eqs 22, 39 (image)",
+  "CXCL1 / GROa (cxcl1) + delay (cxcl1_del)", "Eqs 23, 24",
+  "CXCL5 / LIX (cxcl5)", "Eq 25",
+  "Debris / histologic score (debris)", "Eq 26",
+  "Initial conditions / baselines (p0, eu0, ..., d0)", "Table S1",
+  "Cell-kinetic parameters (kp, kcfub_p, de, dn, dmono, dim, ...)", "Table S2",
+  "Cytokine/chemokine parameters (kil6_*, dccl2, zil10*, kcxcl1_*, ...)", "Table S3",
+  "Intervention parameters (kabio, dabio, zd19*)", "Table S4"
+) |>
+  knitr::kable()
+```
+
+# Helper: solve a scenario
+
+The model carries no variability, so each scenario is a single deterministic
+solve. Infection enters `pneumo` as a bolus of applied CFU (scaled to CFU/uL by
+`effinf`); ampicillin enters `abx_del1` as a bolus every 12 h (scaled by
+`kabio`); NOX-D19 is set by the `d19dose` parameter over the active window
+[0, 48] h (its two 0 h and 24 h applications, each active 24 h).
+
+```{r helper}
+solve_scenario <- function(d19 = 0, abx_start = NA, times = seq(0, 48, by = 0.5),
+                            inoculum = 5e6) {
+  ev <- rxode2::et(amt = inoculum, cmt = "pneumo", time = 0)
+  if (!is.na(abx_start)) {
+    ev <- ev |> rxode2::et(amt = 0.4, cmt = "abx_del1", time = abx_start,
+                           ii = 12, addl = 7)
+  }
+  ev <- ev |> rxode2::et(times)
+  rxode2::rxSolve(mod, ev, params = c(d19dose = d19), atol = 1e-9, rtol = 1e-9)
+}
+```
+
+# Disease-free steady state (known-answer check)
+
+With no infection, the baseline values of Table S1 must hold exactly for all
+compartments: the authors chose the production terms `P_*` so the disease-free
+state is a fixed point. This is the strongest structural check on the
+steady-state algebra.
+
+```{r steady-state}
+s_rest <- rxode2::rxSolve(mod, rxode2::et(seq(0, 48, by = 4)),
+                          atol = 1e-10, rtol = 1e-10)
+# The non-trivial-baseline states (everything except pneumo, whose baseline is
+# a negligible 1e-6) must hold their Table S1 value to numerical precision.
+rest_states <- c("epi_a", "neut", "im", "mono", "il6", "il10",
+                 "tnfa", "cxcl1", "cxcl5", "debris")
+rest_base <- c(0.193, 351, 188, 0.201, 1.18, 0.21, 1.64, 7.05, 50.2, 1)
+rest_dev <- vapply(seq_along(rest_states), function(i) {
+  max(abs(s_rest[[rest_states[i]]] - rest_base[i])) / rest_base[i]
+}, numeric(1))
+names(rest_dev) <- rest_states
+print(signif(rest_dev, 4))
+
+stopifnot(
+  # Every baseline state holds its Table S1 value to numerical precision.
+  all(rest_dev < 1e-6),
+  # pneumo (baseline ~0) does not grow without an infection.
+  max(s_rest$pneumo) < 1e-3
+)
+```
+
+# Infection without treatment (replicates Figure 4)
+
+Infection with `5e6` CFU overwhelms the immune system: bacteria persist at a
+high level, immune cells and cytokines rise, the barrier deteriorates, and
+bacteremia develops. This replicates Figure 4 of Schirm 2020.
+
+```{r fig4, fig.height = 6}
+s_notx <- solve_scenario()
+panels <- tibble::tribble(
+  ~state,    ~lab,
+  "pneumo",  "P (BAL) [CFU/uL]",
+  "cfub",    "CFUB (blood) [CFU/uL]",
+  "neut",    "Neutrophils [1/mL]",
+  "im",      "Infl. macrophages [1/mL]",
+  "epi_a",   "Barrier EA [%]",
+  "debris",  "Debris score",
+  "tnfa",    "TNF-alpha [pg/mL]",
+  "il6",     "IL-6 [pg/mL]",
+  "ccl2",    "CCL2 [pg/mL]",
+  "il10",    "IL-10 [pg/mL]",
+  "cxcl1",   "CXCL1 [pg/mL]",
+  "cxcl5",   "CXCL5 [pg/mL]"
+)
+plot_df <- do.call(rbind, lapply(seq_len(nrow(panels)), function(i) {
+  data.frame(time = s_notx$time, value = s_notx[[panels$state[i]]],
+             panel = factor(panels$lab[i], levels = panels$lab))
+}))
+ggplot(plot_df, aes(time, value)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~panel, scales = "free_y", ncol = 3) +
+  labs(x = "Time [h]", y = NULL) +
+  theme_bw(base_size = 9)
+```
+
+# Antibiotic treatment (replicates Figures 5 and 6)
+
+Ampicillin 0.4 mg/mouse every 12 h, starting at 24 h or 48 h, eradicates
+bacteria from the lung and blood and lets immune cells and cytokines normalize.
+
+```{r fig5-6}
+s_abx24 <- solve_scenario(abx_start = 24, times = seq(0, 168, by = 2))
+s_abx48 <- solve_scenario(abx_start = 48, times = seq(0, 168, by = 2))
+
+abx_df <- rbind(
+  data.frame(time = s_abx24$time, pneumo = s_abx24$pneumo,
+             cfub = s_abx24$cfub, arm = "ampicillin from 24 h"),
+  data.frame(time = s_abx48$time, pneumo = s_abx48$pneumo,
+             cfub = s_abx48$cfub, arm = "ampicillin from 48 h")
+) |>
+  tidyr::pivot_longer(c(pneumo, cfub), names_to = "state", values_to = "value")
+
+ggplot(abx_df, aes(time, value + 1e-3, colour = arm)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~state, scales = "free_y",
+             labeller = as_labeller(c(pneumo = "P (BAL) [CFU/uL]",
+                                      cfub = "CFUB (blood) [CFU/uL]"))) +
+  scale_y_log10() +
+  labs(x = "Time [h]", y = NULL, colour = NULL) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "top")
+
+# Bacteria are driven to essentially zero within a few days under treatment.
+stopifnot(
+  tail(s_abx24$pneumo, 1) < 1e-3,
+  tail(s_abx24$cfub, 1) < 1e-3,
+  tail(s_abx48$pneumo, 1) < 1e-3
+)
+```
+
+# NOX-D19 treatment (replicates Figures 7 and 8)
+
+NOX-D19 alone does not eradicate the infection but stabilizes the barrier: the
+affected-epithelial (barrier impairment) state is lower than without treatment,
+more so at the higher dose. The bacterial load in the lung is slightly higher,
+because a protected barrier lets fewer bacteria escape to the blood.
+
+```{r fig7-8}
+s_d2 <- solve_scenario(d19 = 2)
+s_d20 <- solve_scenario(d19 = 20)
+bar_df <- rbind(
+  data.frame(time = s_notx$time, epi_a = s_notx$epi_a, arm = "no treatment"),
+  data.frame(time = s_d2$time,  epi_a = s_d2$epi_a,  arm = "NOX-D19 2 mg/kg"),
+  data.frame(time = s_d20$time, epi_a = s_d20$epi_a, arm = "NOX-D19 20 mg/kg")
+)
+ggplot(bar_df, aes(time, epi_a, colour = arm)) +
+  geom_line(linewidth = 0.7) +
+  labs(x = "Time [h]", y = "Barrier EA [%]", colour = NULL) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "top")
+
+# Higher NOX-D19 dose gives a lower peak barrier impairment.
+stopifnot(
+  max(s_d20$epi_a) < max(s_d2$epi_a),
+  max(s_d2$epi_a) < max(s_notx$epi_a)
+)
+```
+
+# Quantitative reproduction of Table S5
+
+Table S5 reports, for each therapy scenario, the simulated maximum pneumococcal
+population in BAL, the maximum bacteremia, and the maximum barrier impairment
+within the first 48 h. We reproduce all seven scenarios. The maximum for the
+BAL population is taken over `t >= 2 h` (the first measurement time) to exclude
+the instantaneous infection-seeding transient (see "Assumptions and
+deviations").
+
+```{r table-s5}
+scen_max <- function(d19 = 0, abx_start = NA) {
+  s <- solve_scenario(d19 = d19, abx_start = abx_start)
+  w <- s$time >= 2
+  c(BALF = max(s$pneumo[w]), blood = max(s$cfub), barrier = max(s$epi_a))
+}
+sim <- rbind(
+  scen_max(0, NA), scen_max(2, NA), scen_max(20, NA),
+  scen_max(0, 24), scen_max(20, 24), scen_max(0, 48), scen_max(20, 48)
+)
+ref <- rbind(
+  c(3390, 49.6, 0.550), c(3590, 50.5, 0.412), c(3730, 45.8, 0.304),
+  c(3390, 41.8, 0.498), c(3730, 37.1, 0.294), c(3390, 49.6, 0.550),
+  c(3730, 45.8, 0.304)
+)
+scen_names <- c("without therapy", "NOX-D19 2 mg/kg", "NOX-D19 20 mg/kg",
+                "ampicillin 24 h", "ampicillin 24 h + D19 20 mg/kg",
+                "ampicillin 48 h", "ampicillin 48 h + D19 20 mg/kg")
+cmp <- tibble::tibble(
+  Scenario = scen_names,
+  `BALF sim` = round(sim[, 1]), `BALF Table S5` = ref[, 1],
+  `Blood sim` = round(sim[, 2], 1), `Blood Table S5` = ref[, 2],
+  `Barrier sim` = round(sim[, 3], 3), `Barrier Table S5` = ref[, 3]
+)
+knitr::kable(cmp)
+
+pct <- 100 * (sim - ref) / ref
+stopifnot(
+  # Bacteremia and barrier impairment -- which carry the antibiotic and
+  # NOX-D19 treatment effects -- reproduce the paper to within a few percent.
+  all(abs(pct[, "blood"]) < 5),
+  all(abs(pct[, "barrier"]) < 5),
+  # The BAL bacterial maximum reproduces within ~6%; the small positive bias
+  # is the bolus-vs-finite-pulse seeding difference (see below).
+  all(abs(pct[, "BALF"]) < 10)
+)
+```
+
+# Assumptions and deviations
+
+* **No variability or residual error.** Schirm 2020 reports a single
+  typical-value fit (no between-subject variability, no residual error model),
+  so every `ini()` parameter is `fixed()` and the model is intended for
+  deterministic simulation.
+
+* **Infection seeding as a bolus.** The paper injects bacteria through a source
+  term `PneuStart` that delivers `effinf * dose_pneu` over a 1-minute window
+  (Eq 1). Because the `1/tPneu` normalization over a `tPneu`-wide pulse
+  integrates to a bolus, infection is encoded as a bolus into `pneumo` with
+  bioavailability `f = effinf`. This is numerically robust (the exact dose is
+  delivered regardless of solver stepping), but it reaches the full seeded value
+  instantaneously rather than ramping over the 1-minute pulse. The maximum BAL
+  population is therefore taken over `t >= 2 h`; it runs about 3--6% above the
+  Table S5 values, which is the only visible consequence of the bolus
+  simplification. Bacteremia and barrier impairment, which the paper also
+  tabulates, match to within 1--2%. The injection-duration constants `tPneu`
+  (1 min) and `tABIO` (0.1 h) are not carried as parameters because the bolus
+  encoding makes them implicit.
+
+* **Ampicillin as a bolus into the delay chain.** Likewise, the antibiotic
+  injection term `ABIOinj` (Eq 3) integrates to `doseABIO * kABIO` per
+  injection, so each ampicillin dose is a bolus into `abx_del1` with
+  bioavailability `f = kabio`. The repeating every-12 h schedule is set by the
+  event table (`ii = 12`, `addl = 7`).
+
+* **NOX-D19 active window.** NOX-D19 is applied at 0 h and 24 h, each dose
+  active for 24 h (text below Eq 8), giving a continuous active window
+  [0, 48] h. This is encoded as the parameters `d19dose` (mg/kg), `d19_tstart`
+  (0 h) and `d19_tend` (48 h); the model computes the active dose as
+  `d19 = d19dose * (t >= d19_tstart) * (t < d19_tend)`. Set `d19dose` to the
+  scenario dose (2 or 20 mg/kg) and leave it at its default of 0 for untreated
+  simulations.
+
+* **Alveolar macrophages held constant.** Following the paper, alveolar
+  macrophages are not an ODE state but a constant `am0`.
+
+* **Delay-compartment initial conditions.** The monocyte-differentiation delay
+  `mono_del` starts at the paper's "IMsv" value, which equals
+  `kmono_im_il6 * il60 * mono0 / kmono_delay` (`= 1.07e-6`) and is computed in
+  `model()`. All other delay compartments start at 0, because their fluxes
+  vanish at the disease-free baseline.
+
+* **Equations read from images.** Several equations are supplied by the journal
+  only as images; Eqs 5, 8, 16, 18, 24, 25, 36 and 39 were transcribed from
+  those images and cross-checked against the surrounding text.

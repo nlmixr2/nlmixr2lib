@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van Wijk 2020 isoniazid ([doi:10.1111/bph.15247](https://doi.org/10.1111/bph.15247)) — a fitted PK/PD model in *Mycobacterium marinum*-infected zebrafish larvae and its translation to humans with pulmonary tuberculosis.
+- Add Schirm 2020 pneumococcal lung infection immune-response QSP model ([doi:10.1371/journal.pone.0243147](https://doi.org/10.1371/journal.pone.0243147)) -- mice with *Streptococcus pneumoniae* lung infection, with ampicillin and NOX-D19 therapy.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
