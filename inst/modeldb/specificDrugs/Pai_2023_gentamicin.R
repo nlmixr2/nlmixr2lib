@@ -1,0 +1,148 @@
+Pai_2023_gentamicin <- function() {
+  description <- "One-compartment population PK model for intravenous gentamicin in 600 hospitalised adults from routine therapeutic drug monitoring at a single US academic centre (Pai 2023). Volume of distribution scales as a power of total body weight (reference 80 kg) and clearance as a power of the race-free 2021 CKD-EPI creatinine eGFR de-indexed from body surface area to absolute mL/min (reference 90 mL/min), the covariate model the authors present as final. Log-normal between-subject variability on V and CL and a combined additive plus proportional residual error."
+  reference <- "Pai MP, Sitaruno S, Abdelnabi M. Removing race and body surface area indexation for estimated kidney function based drug dosing: Aminoglycosides as justification of these principles. Pharmacotherapy. 2023;43(1):35-42. doi:10.1002/phar.2746"
+  vignette <- "Pai_2023_aminoglycosides"
+  units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+
+  compartmentData <- list(
+    central = list(
+      analyte = "gentamicin",
+      units = "mg",
+      specimen = "serum",
+      verified = TRUE,
+      notes = "Intravenous gentamicin is given into the single central compartment (Methods 'Pharmacokinetic and statistical analyses': one-compartment model with linear clearance)."
+    )
+  )
+
+  covariateData <- list(
+    WT = list(
+      description = "Total body weight",
+      units = "kg",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Power function on V centred at 80 kg (Table 3 footnote: V = V_pop x (Weight/80)^Theta1). Gentamicin cohort median 81.0 kg, 5th-95th percentile 50.6-134 kg (Table 1).",
+      source_name = "Weight"
+    ),
+    CRCL = list(
+      description = "Estimated glomerular filtration rate by the 2021 race-free creatinine CKD-EPI equation, de-indexed from body surface area to absolute mL/min (NOT normalised to 1.73 m^2)",
+      units = "mL/min",
+      type = "continuous",
+      reference_category = NULL,
+      notes = paste(
+        "Source name '2021 CKD-EPI eGFRcr (ml/min)'. Methods 'Alternate body",
+        "size and kidney function estimates': the CKD-EPI values were also",
+        "'transformed and tested as BSA-deindexed values', BSA by Mosteller, so",
+        "the column is eGFR (mL/min/1.73 m^2) x BSA_Mosteller / 1.73. Power",
+        "function on CL centred at 90 mL/min (Table 3 footnote). Gentamicin",
+        "cohort median 110 mL/min, 5th-95th percentile 46.0-169 (Table 1).",
+        "Supplying the BSA-indexed value (Table 1 median 100 mL/min/1.73 m^2)",
+        "under-predicts clearance in a typical patient, whose BSA (median",
+        "1.95 m^2) exceeds 1.73 m^2."
+      ),
+      source_name = "2021 CKD-EPI eGFRcr (ml/min)"
+    )
+  )
+
+  # Screened against the random effects of V and CL (Supplementary Tables S1
+  # and S2) or tested as alternative covariates, but not part of the final
+  # covariate model; no coefficient was published.
+  covariatesDataExcluded <- list(
+    RACE_BLACK = list(
+      description = "Self-identified African American race (1 = African American, 0 = other)",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (all other self-identified races)",
+      notes = "Results 'Pharmacokinetic analyses': 'Race was not a significant categorical covariate of either pharmacokinetic (PK) parameter for gentamicin or tobramycin' (ANOVA on eta_V p = 0.33 and on eta_CL p = 0.51, Supplementary Tables S1-S2). 10.7% of the gentamicin cohort (Table 1)."
+    ),
+    SEXF = list(
+      description = "Sex (1 = female)",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (male)",
+      notes = "Screened against eta_V and eta_CL (Supplementary Tables S1-S2); not retained. 51% female (Table 1)."
+    ),
+    AGE = list(
+      description = "Age",
+      units = "years",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Screened against eta_V and eta_CL (Supplementary Tables S1-S2); not retained. Median 50 years, 5th-95th 19-78 (Table 1)."
+    ),
+    HT = list(
+      description = "Height",
+      units = "cm",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Screened against eta_V and eta_CL (Supplementary Tables S1-S2); not retained. Median 170 cm, 5th-95th 152-188 (Table 1)."
+    ),
+    BSA = list(
+      description = "Body surface area (Mosteller)",
+      units = "m^2",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Tested as an alternative body-size scalar on V (Methods); total body weight retained. Median 1.95 m^2, 5th-95th 1.50-2.55 (Table 1)."
+    )
+  )
+
+  population <- list(
+    species = "human",
+    n_subjects = 600L,
+    n_studies = 1L,
+    age_range = "5th-95th percentile 19-78 years (all > 18 years)",
+    age_median = "50 years",
+    weight_range = "5th-95th percentile 50.6-134 kg",
+    weight_median = "81.0 kg",
+    sex_female_pct = 51,
+    race_ethnicity = c(
+      Caucasian = 83.0,
+      `African American` = 10.7,
+      Asian = 2.5,
+      `American Indian or Alaska Native` = 0.17,
+      Other = 1.83,
+      Unknown = 1.83
+    ),
+    disease_state = "Hospitalised adults treated with intravenous gentamicin with measured gentamicin concentrations; patients on any renal replacement therapy were excluded.",
+    dose_range = "Clinical intravenous gentamicin dosing as recorded in the medical record; regimens not tabulated.",
+    regions = "United States (University of Michigan, Michigan Medicine)",
+    renal_function = "2021 CKD-EPI eGFR median 110 mL/min (5th-95th 46.0-169), 100 mL/min/1.73 m^2 BSA-indexed; Cockcroft-Gault eCLcr median 100 mL/min; serum creatinine median 0.80 mg/dL (Table 1).",
+    notes = paste(
+      "Retrospective electronic-health-record cohort, January 2009 to January",
+      "2022, typically two concentrations per course; first course of therapy.",
+      "Gentamicin was fitted separately from the tobramycin cohort",
+      "(Pai_2023_tobramycin). Estimation by SAEM in Monolix 2021R1.",
+      "Demographics: Table 1."
+    )
+  )
+
+  ini({
+    # Final covariate model: Table 3, column '2021 CKD-EPI eGFRcr (ml/min)'
+    # (no race factor, no BSA indexation). Figure 1 labels this column the
+    # final model.
+    lvc <- log(23.83); label("Volume of distribution at 80 kg (L)") # Table 3, 2021 CKD-EPI (ml/min): V_pop = 23.83 L (RSE 2.34%)
+    e_wt_vc <- 0.72; label("Power exponent of total body weight (reference 80 kg) on V (unitless)") # Table 3, 2021 CKD-EPI (ml/min): Theta1 - V = 0.72 (RSE 10.8%)
+    lcl <- log(3.22); label("Clearance at eGFR 90 mL/min (L/h)") # Table 3, 2021 CKD-EPI (ml/min): CL_pop = 3.22 L/h (RSE 1.80%)
+    e_crcl_cl <- 0.86; label("Power exponent of absolute 2021 CKD-EPI eGFR (reference 90 mL/min) on CL (unitless)") # Table 3, 2021 CKD-EPI (ml/min): Theta2 - CL = 0.86 (RSE 4.68%)
+
+    # Table 3 reports the 'Standard deviation of the random effects' (Monolix
+    # omega on the log scale); squared here to the variance nlmixr2 uses.
+    etalvc ~ 0.0625 # Table 3, 2021 CKD-EPI (ml/min): Omega - V = 0.25 (RSE 11.6%) -> 0.25^2
+    etalcl ~ 0.1024 # Table 3, 2021 CKD-EPI (ml/min): Omega - CL = 0.32 (RSE 4.34%) -> 0.32^2
+
+    # Combined additive (mg/L) + proportional residual error; Monolix
+    # 'combined1' form, standard deviation a + b*f.
+    addSd <- 0.14; label("Additive residual error (mg/L)") # Table 3, 2021 CKD-EPI (ml/min): Additive = 0.14 (RSE 10.8%)
+    propSd <- 0.26; label("Proportional residual error (fraction)") # Table 3, 2021 CKD-EPI (ml/min): Proportional = 0.26 (RSE 5.04%)
+  })
+
+  model({
+    # Table 3 footnote covariate equations
+    vc <- exp(lvc + etalvc) * (WT / 80)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 90)^e_crcl_cl
+
+    kel <- cl / vc
+    d/dt(central) <- -kel * central
+
+    Cc <- central / vc
+    Cc ~ add(addSd) + prop(propSd) + combined1()
+  })
+}

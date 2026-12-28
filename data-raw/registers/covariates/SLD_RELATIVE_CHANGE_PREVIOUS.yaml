@@ -1,0 +1,24 @@
+names:
+- SLD_RELATIVE_CHANGE_PREVIOUS
+type: continuous
+scope: general
+units: (fraction)
+description: 'Relative (fractional) change in tumor size between the two most recent
+  tumor assessments, `(SLD_k - SLD_k-1) / SLD_k-1`, where `SLD_k` is the observed
+  RECIST sum of target-lesion diameters at assessment `k`. Positive values are growth
+  since the previous assessment. TIME-VARYING: 0 from baseline until the first post-baseline
+  assessment (where it equals `RCFB_SLD`), then carried forward from each assessment
+  until the next one. An OBSERVED quantity taken from the data. Units: fraction of
+  the previous SLD.'
+source_aliases:
+- alias: DSLD
+  note: '`DSLD` -- Krishnan 2021 (doi:10.1002/psp4.12693) Supplementary S3 example
+    data set column (''change in SLD''); `dSLD` in Figure 1 and Table 3 (`betadSLDo`).'
+  from: bullet
+example_models: Krishnan_2021_docetaxel_multistate.R
+notes: 'Reference: enters a log-hazard linearly. Spelled out because no existing family
+  token covers the change since the previous assessment. Distinct from `RCFB_SLD`
+  (change from baseline) and from a change from nadir.'
+gloss: canonical for the time-varying past-observed relative change in tumor sum-of-longest-diameters
+  between the two most recent assessments
+section: Oncology

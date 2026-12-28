@@ -1,0 +1,385 @@
+---
+title: "PSMA-targeted J591 antibody tumor immunokinetics (Fung 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PSMA-targeted J591 antibody tumor immunokinetics (Fung 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  error = FALSE
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+rxode2::rxSetSeed(20261224)
+```
+
+## The paper
+
+Fung *et al.* (2016), *EJNMMI Res* **6**:7,
+[doi:10.1186/s13550-016-0164-0](https://doi.org/10.1186/s13550-016-0164-0),
+model the tumor uptake and turnover of the humanized anti-PSMA monoclonal
+antibody **J591** in subcutaneous LNCaP human prostate-cancer xenografts in nude
+mice, imaged by serial small-animal PET up to 96 h after a single intravenous
+injection. Two radiolabelled forms of the same antibody are compared: the
+residualizing positron emitter <sup>89</sup>Zr and the non-residualizing emitter
+<sup>124</sup>I.
+
+The quantitative model (Fig 1) is a **non-linear, antigen-saturable
+immunokinetic model driven by a measured plasma input forcing function**, fitted
+with the SAAM II software. Three compartments:
+
+* `q1` -- free antibody in plasma, measured directly from a heart (left
+  ventricle) region of interest and used as the input function (here the
+  covariate `CP_J591_M`);
+* `q2` -- surface-bound antibody-antigen complex (the canonical `complex`);
+* `q3` -- internalized antibody-antigen complex (`complex_internalized`).
+
+Binding of plasma antibody to the free surface antigen is a **bimolecular,
+saturable** process,
+$\text{rate} = k_\text{on}\,[\text{Ab}]_\text{plasma}\,([\text{Ag}]_\text{total}-[\text{Ab{-}Ag}])$,
+so as the finite antigen pool is consumed the binding rate falls. The surface
+complex internalizes first-order ($k_\text{int}$), and the internalized
+radiolabel effluxes first-order from the cell, and thus the tumor
+($k_\text{efflux}$). Reverse rates (dissociation from the surface; return of
+internalized antibody in intact radiolabelled form) are assumed negligible.
+
+The paper's two central findings are structural and are reproduced below:
+
+1. the **targeting index** (tumor-to-plasma integrated-activity ratio) *decreases
+   with antibody dose* because the antigen saturates -- a conventional *linear*
+   binding model instead predicts a dose-independent targeting index (Fig 5);
+2. the <sup>124</sup>I (non-residualizing) label effluxes about **ninefold**
+   faster than the <sup>89</sup>Zr (residualizing) label (Fig 4), so the
+   internalized <sup>124</sup>I activity peaks and declines while the
+   <sup>89</sup>Zr activity keeps accumulating (Fig 6).
+
+The two tracers were fitted separately and are packaged as two files sharing this
+vignette:
+
+```{r models}
+i124 <- rxode2::rxode(readModelDb("Fung_2016_J591_i124_mouse"))
+zr89 <- rxode2::rxode(readModelDb("Fung_2016_J591_zr89_mouse"))
+```
+
+* <sup>124</sup>I description: `r i124$description`
+* <sup>89</sup>Zr description: `r zr89$description`
+
+## Population
+
+Male athymic nude mice (4-6 weeks old) bearing established (100-700 mm^3)
+subcutaneous LNCaP flank tumors, imaged by microPET at five or more time points
+from 4 to 96 h after a single IV tail-vein injection of radiolabelled J591. The
+kinetic-comparison groups were <sup>124</sup>I-J591 (n = 7; 45 ug / n = 5 and
+180 ug / n = 2 carrier mass) and <sup>89</sup>Zr-J591 (n = 5; 60 ug / n = 3 and
+180 ug / n = 2). A separate <sup>89</sup>Zr dose-escalation series (58, 180, 240,
+1000, 2000 ug) supports the targeting-index simulations. The LNCaP antigen
+density Bmax is 600,000-800,000 sites/cell with an in-vitro Kd of 1.83 nM
+(ref 24).
+
+## Source trace
+
+Every fitted parameter is held `fixed()` in the packaged models. The association
+rate constant and total antigen concentration are the Results-section point
+estimates; the efflux rates are digitized from Fig 4; the internalization rate is
+the physically-stated fractional rate (see Assumptions and deviations for why the
+parameter table's printed units are not used); the blood-pool fraction is the
+Methods assumption.
+
+```{r sourcetrace, echo = FALSE}
+st <- tibble::tribble(
+  ~Tracer, ~Symbol, ~Meaning, ~Value, ~Source,
+  "124I", "kon", "association rate constant (1/(M*h))", "7.0e7", "Results (ka = 7.0 +/- 1.5 x10^7)",
+  "124I", "agtot", "total tumor PSMA antigen (M)", "1.3e-6", "Results ([Ag]total = 1.3 +/- 0.2 uM)",
+  "124I", "kint", "surface -> internalized (1/h)", "0.2", "Results/Abstract (20% per hour)",
+  "124I", "kefflux", "internalized -> tumor exit (1/h)", "0.0205", "Fig 4 (digitized)",
+  "89Zr", "kon", "association rate constant (1/(M*h))", "4.4e7", "Results (ka = 4.4 +/- 1.9 x10^7)",
+  "89Zr", "agtot", "total tumor PSMA antigen (M)", "1.2e-6", "Results ([Ag]total = 1.2 +/- 0.2 uM)",
+  "89Zr", "kint", "surface -> internalized (1/h)", "0.2", "Results/Abstract (20% per hour)",
+  "89Zr", "kefflux", "internalized -> tumor exit (1/h)", "0.0023", "Fig 4 (digitized; ~1/9 of 124I)",
+  "both", "fvb", "tumor blood-pool fraction", "0.08", "Methods (blood component 8% of plasma)"
+)
+knitr::kable(st)
+```
+
+## The plasma input forcing function
+
+Both models read the plasma free-antibody curve as a time-varying regressor
+`CP_J591_M` (declared `linear(CP_J591_M)` so `rxode2` interpolates linearly
+between rows). The paper derives this curve from the heart VOI but **does not
+tabulate it in molar units**, so for this illustration we use a representative
+bi-exponential plasma antibody profile whose **amplitude scales with the injected
+antibody dose** (antibody plasma PK is approximately dose-linear over this
+range). The binding is non-linear in `CP_J591_M`, so the profile must be supplied
+in genuine molar units; the reference 180 ug dose is calibrated to a ~1 uM peak,
+consistent with 1.2 nmol of antibody in a ~1.5 mL mouse plasma volume. Users with
+their own PET data should supply the measured heart-VOI antibody curve.
+
+```{r cpprofile}
+# Representative plasma free-antibody profile (mol/L) over the 96 h scan window.
+# Fast distribution phase + slow terminal (~48 h) tail; peak amplitude scales
+# linearly with the injected carrier-mass dose. Illustrative, not digitized.
+tgrid <- seq(0, 96, by = 0.5)
+cp_profile <- function(dose_ug) {
+  amp <- 1.0e-6 * dose_ug / 180 # peak plasma molar antibody at the 180 ug reference
+  cp <- amp * (0.45 * exp(-log(2) / 6 * tgrid) + 0.55 * exp(-log(2) / 48 * tgrid))
+  data.frame(time = tgrid, CP_J591_M = cp)
+}
+
+ggplot(cp_profile(180), aes(time, CP_J591_M * 1e6)) +
+  geom_line(colour = "#b8860b") +
+  labs(x = "Time (h)", y = "Plasma J591 (uM, illustrative; 180 ug dose)") +
+  theme_bw()
+```
+
+```{r solver}
+# Solve a packaged tracer model under a given plasma forcing function. Observation
+# rows point at an ODE state (`complex`); rxode2 returns every observable (Cc)
+# plus both compartments. zeroRe() drops the nominal residual for a typical-value
+# solve.
+solve_tracer <- function(mod, cp) {
+  ev <- data.frame(
+    id = 1L, time = cp$time, evid = 0L,
+    cmt = "complex", CP_J591_M = cp$CP_J591_M
+  )
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev,
+    covsInterpolation = "linear", returnType = "data.frame"
+  )
+  tibble::tibble(
+    time = s$time, tumor = s$Cc,
+    surface = s$complex, internalized = s$complex_internalized
+  )
+}
+
+agtot_124 <- as.numeric(i124$theta[["agtot"]])
+agtot_89 <- as.numeric(zr89$theta[["agtot"]])
+```
+
+## Surface vs internalized decomposition (Fig 6)
+
+At the reference 180 ug dose, high-affinity binding keeps the surface complex
+near saturation while the internalized pool governs the sustained tumor signal.
+Because the <sup>124</sup>I label effluxes ~ninefold faster, its internalized
+activity saturates toward an efflux-limited plateau and (with the real,
+faster-declining plasma curve of Fig 6) peaks and declines; the residualizing
+<sup>89</sup>Zr label instead keeps accumulating to 96 h and well beyond.
+
+```{r fig6}
+cp180 <- cp_profile(180)
+s124 <- solve_tracer(i124, cp180)
+s89 <- solve_tracer(zr89, cp180)
+
+bind_rows(
+  mutate(s124, tracer = "124I"),
+  mutate(s89, tracer = "89Zr")
+) |>
+  pivot_longer(c(surface, internalized),
+    names_to = "pool", values_to = "conc"
+  ) |>
+  ggplot(aes(time, conc * 1e6, colour = tracer, linetype = pool)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Tumor complex (uM)",
+    colour = "Tracer", linetype = "Pool",
+    caption = "Reproduces the surface/internalized split of Fung 2016 Fig 6 (180 ug)."
+  ) +
+  theme_bw()
+```
+
+```{r fig6_checks}
+# Because plasma antibody (uM) stays far above the binding Kd (kint/kon ~ 3 nM),
+# the surface is saturated and the internalized pool is fed at a near-constant
+# rate kint*agtot; it therefore approaches an efflux-limited plateau
+# kint*agtot/kefflux. The fast-efflux 124I label approaches that ceiling within
+# the scan (flattening), while the slow-efflux, residualizing 89Zr label is still
+# far below its (much higher) ceiling and keeps climbing.
+kint <- 0.2
+ceil124 <- kint * agtot_124 / as.numeric(i124$theta[["kefflux"]])
+ceil89 <- kint * agtot_89 / as.numeric(zr89$theta[["kefflux"]])
+frac124 <- s124$internalized[nrow(s124)] / ceil124
+frac89 <- s89$internalized[nrow(s89)] / ceil89
+peak89 <- which.max(s89$internalized)
+ratio_96h <- s89$internalized[nrow(s89)] / s124$internalized[nrow(s124)]
+growth124 <- s124$internalized[nrow(s124)] / s124$internalized[s124$time == 48]
+growth89 <- s89$internalized[nrow(s89)] / s89$internalized[s89$time == 48]
+
+c(
+  i124_frac_of_plateau = round(frac124, 2),
+  zr89_frac_of_plateau = round(frac89, 2),
+  i124_growth_48_96 = round(growth124, 2),
+  zr89_growth_48_96 = round(growth89, 2),
+  zr89_over_i124_at_96h = round(ratio_96h, 2)
+)
+
+stopifnot(
+  # 124I internalized is approaching its efflux-limited plateau by 96 h (fast
+  # efflux caps the residence), ...
+  frac124 > 0.5, frac124 <= 1 + 1e-9,
+  # ... while 89Zr is still far below its (much higher) plateau and climbing.
+  frac89 < 0.4,
+  peak89 == nrow(s89),
+  growth89 > growth124,
+  # At 96 h the residualizing 89Zr internalized activity is well above the 124I
+  # (paper: ~2.7-fold higher).
+  ratio_96h > 1.5,
+  # Surface complex can never exceed the finite antigen pool (structural bound).
+  max(s124$surface) <= agtot_124 + 1e-12,
+  max(s89$surface) <= agtot_89 + 1e-12
+)
+```
+
+## Targeting index is dose-dependent: the non-linearity (Fig 5)
+
+The targeting index is the ratio of the time-integrated tumor activity to the
+time-integrated plasma activity. Because the antigen pool is finite, higher
+antibody doses saturate binding and the tumor cannot take up a proportional
+amount, so the targeting index falls with dose. We reproduce this with the
+packaged (saturable) <sup>89</sup>Zr model and contrast it with a *linear*
+binding model (association independent of the bound fraction), which -- being
+linear in the plasma amplitude -- predicts a dose-independent targeting index.
+
+```{r targetingindex}
+trap <- function(x, y) sum(diff(x) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
+targeting_index <- function(s, cp) trap(s$time, s$tumor) / trap(cp$time, cp$CP_J591_M)
+
+# Linear comparator: binding = kon * agtot * CP (no (agtot - complex) saturation),
+# otherwise identical to the packaged 89Zr model.
+lin_mod <- rxode2::rxode({
+  linear(CP_J591_M)
+  d / dt(complex) <- kon * agtot * CP_J591_M - kint * complex
+  d / dt(complex_internalized) <- kint * complex - kefflux * complex_internalized
+  complex(0) <- 0
+  complex_internalized(0) <- 0
+  Cc <- fvb * CP_J591_M + complex + complex_internalized
+})
+lin_pars <- c(kon = 4.4e7, agtot = 1.2e-6, kint = 0.2, kefflux = 0.0023, fvb = 0.08)
+
+doses <- c(60, 180, 240, 1000, 2000)
+ti <- vapply(doses, function(d) {
+  cp <- cp_profile(d)
+  targeting_index(solve_tracer(zr89, cp), cp)
+}, numeric(1))
+
+ti_lin <- vapply(doses, function(d) {
+  cp <- cp_profile(d)
+  ev <- data.frame(id = 1L, time = cp$time, evid = 0L, cmt = "complex", CP_J591_M = cp$CP_J591_M)
+  s <- rxode2::rxSolve(lin_mod, lin_pars, ev, covsInterpolation = "linear", returnType = "data.frame")
+  trap(s$time, s$Cc) / trap(cp$time, cp$CP_J591_M)
+}, numeric(1))
+
+ti_tbl <- tibble::tibble(
+  `Dose (ug)` = doses,
+  `Targeting index (non-linear)` = round(ti, 3),
+  `Targeting index (linear)` = round(ti_lin, 3)
+)
+knitr::kable(ti_tbl)
+```
+
+```{r fig5}
+ti_tbl |>
+  pivot_longer(-`Dose (ug)`, names_to = "model", values_to = "TI") |>
+  ggplot(aes(`Dose (ug)`, TI, colour = model)) +
+  geom_line() +
+  geom_point() +
+  scale_x_log10() +
+  labs(
+    x = "Antibody dose (ug, log scale)", y = "Targeting index", colour = NULL,
+    caption = "Reproduces Fung 2016 Fig 5: saturable model TI falls with dose; linear model is flat."
+  ) +
+  theme_bw()
+```
+
+```{r fig5_checks}
+stopifnot(
+  # Non-linear model: targeting index decreases monotonically with dose, and the
+  # low-dose value is much higher than the saturating high-dose value (paper:
+  # ~3.4 at 60 ug down to ~0.8 at 2000 ug).
+  all(diff(ti) < 0),
+  ti[1] / ti[length(ti)] > 2,
+  # Linear model: targeting index is essentially dose-independent (flat), which is
+  # exactly the behaviour the paper shows the conventional model gives.
+  max(ti_lin) / min(ti_lin) < 1.01
+)
+```
+
+## Antigen saturation at high dose
+
+A direct check of the mechanism driving the dose-dependence: at a saturating dose
+the surface complex rises to and plateaus at the total antigen concentration, and
+never exceeds it.
+
+```{r saturation}
+cp_hi <- cp_profile(2000)
+s_hi <- solve_tracer(zr89, cp_hi)
+sat_frac <- max(s_hi$surface) / agtot_89
+c(high_dose_surface_fraction_of_agtot = round(sat_frac, 3))
+
+stopifnot(
+  sat_frac > 0.9, # near-complete saturation at 2000 ug
+  sat_frac <= 1 + 1e-9 # never exceeds the antigen pool
+)
+```
+
+## Assumptions and deviations
+
+* **Species.** Preclinical model; `population$species = "mouse (athymic nude,
+  male)"`, LNCaP xenograft. Each packaged `description` is prefixed
+  "Preclinical (mouse)".
+* **Drug.** The agent is the humanized anti-PSMA monoclonal antibody J591; the
+  paper uses the clone name with no separate INN, so the file stem and the
+  forcing-function covariate (`CP_J591_M`) use `J591`.
+* **Two tracers, one paper.** The <sup>124</sup>I and <sup>89</sup>Zr fits are
+  separate SAAM II fits of the same structural model to separate animal groups,
+  packaged as two files (`Fung_2016_J591_i124_mouse`,
+  `Fung_2016_J591_zr89_mouse`) and this one vignette.
+* **Internalization rate `kint`.** The Results parameter table prints the
+  internalization rate as "242 +/- 125 M^-1 h^-1" (<sup>124</sup>I) and
+  "270 +/- 148 M^-1 h^-1" (<sup>89</sup>Zr). Those units (M^-1 h^-1) are those of
+  a second-order rate constant and are inconsistent with the first-order
+  internalization term `k(3,2) * q2` of the Fig 1 model; a first-order rate of
+  242-270 /h would also be physically impossible (near-instant internalization),
+  which contradicts the sustained surface pool the paper plots in Fig 6. The
+  paper's own physically-stated rate -- "20% of receptors internalized per hour"
+  (Abstract and Results), i.e. 0.2 /h -- is used for both tracers; the paper
+  states the internalization rates did not differ significantly between the
+  tracers, so a common value is faithful. The printed table values appear to be a
+  units misprint and are not used.
+* **Efflux rates `kefflux`.** Not tabulated numerically; digitized from the Fig 4
+  bar chart (<sup>124</sup>I ~0.0205 /h, <sup>89</sup>Zr ~0.0023 /h), consistent
+  with the stated ~ninefold difference and the residualizing-vs-non-residualizing
+  mechanism.
+* **Plasma input forcing function (`CP_J591_M`).** The heart-VOI antibody curve
+  used in the original fits is not tabulated in molar units. The bi-exponential
+  profile used here is **illustrative** (peak calibrated to ~1 uM at the 180 ug
+  reference dose, with amplitude scaled linearly with dose), supplied only to
+  demonstrate the structural behaviour. Absolute targeting-index magnitudes
+  therefore depend on this illustrative profile; the *dose-dependence* of the
+  targeting index, the linear-vs-non-linear contrast, the surface/internalized
+  split, and the antigen-saturation ceiling depend only on the fitted parameters
+  and are reproducible. The reported absolute targeting indices (3.4 at 60 ug,
+  0.80 predicted vs 0.78 observed at 2000 ug) are not reproduced here because they
+  require the authors' digitized plasma and tumor curves.
+* **Observation output `Cc`.** Each model's single output is the tumor VOI
+  concentration, named `Cc` per the single-output convention with
+  `units$concentration = "M"`; there is no plasma central compartment
+  (`Cc = fvb * CP_J591_M + complex + complex_internalized`).
+* **No IIV / residual error.** The paper reports no between-subject random effects
+  and no residual-error model for the compartmental fit (Poisson-weighted least
+  squares; RMSE 0.31-1.14 %ID/g for <sup>124</sup>I, 1.06-7.18 %ID/g for
+  <sup>89</sup>Zr). A nominal fixed `propSd = 0.1` is supplied only so each model
+  carries a valid residual endpoint; use `zeroRe()` for typical-value solves, as
+  above.
+```

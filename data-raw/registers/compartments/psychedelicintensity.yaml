@@ -1,0 +1,17 @@
+names:
+- psychedelicintensity
+role: Subjective intensity of the psychedelic experience, self-rated by the participant
+  on a 0-10 numeric scale where 0 is no effect and 10 is the most intense experience
+  imaginable, collected repeatedly (e.g. every minute) after dosing. The reading is
+  ABSOLUTE and bounded on 0-10, so models of it are naturally written with a `logitNorm(addSd,
+  0, 10)` residual so that predictions stay inside the scale.
+example_models: Eckernas_2022_dimethyltryptamine.R
+notes: Family-conforming member of the clinical-score PD output family (`pasi`, `cows`,
+  `smokingurges`, `desiretousevas`), lowercase run-together. Named for the psychedelic
+  experience rather than the bare `intensityrating`, so it is not confused with the
+  0-10 pain-intensity numeric rating scales used in analgesic PD models, which need
+  their own canonical. Questionnaire-based psychedelic endpoints (e.g. the 5D-ASC
+  or Mystical Experience Questionnaire dimensions) are multi-item instruments and
+  are NOT covered by this name.
+gloss: canonical subjective psychedelic-intensity rating output compartment
+section: Psychedelic subjective-effect scores

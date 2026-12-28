@@ -1,0 +1,27 @@
+names:
+- BSA_BASE
+type: continuous
+scope: specific
+units: m^2
+description: Per-subject baseline body surface area, time-fixed. Used when a source
+  paper enters the subject's baseline BSA as a constant alongside a time-varying BSA
+  column under Wahlby 2004's extended covariate-model decomposition (Br J Clin Pharmacol
+  2004;58(4):367-377). Time-fixed at the subject's first observation.
+source_aliases:
+- alias: BBSA
+  note: '`BBSA` (baseline BSA) -- Wahlby 2004 source-column convention; used in `Wahlby_2004_gentamicin.R`
+    and `Garrett_2019_inotuzumab.R`.'
+  from: bullet
+example_models:
+- Wahlby_2004_gentamicin.R
+- Garrett_2019_inotuzumab.R
+notes: 'Reference: typically used as a linear scaling factor on a volume parameter.
+  Specific scope because the BCOV/DCOV split is a paper-defined modelling choice (Wahlby
+  2004 demonstrated that BBSA was the relevant predictor for gentamicin V1 because
+  delta-BSA was uninformative). Garrett 2019 ratifies the same baseline-BSA column
+  with consistent semantics in a second, unrelated therapeutic area (oncology ADC
+  popPK), and is a reminder that the functional form attached to this covariate is
+  not always a power model -- read the source equation rather than assuming `(BSA_BASE
+  / ref)^theta`. Promote to `general` if a third paper ratifies it.'
+gloss: canonical for per-subject baseline body surface area (time-fixed)
+section: Demographics

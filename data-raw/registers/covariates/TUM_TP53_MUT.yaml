@@ -1,0 +1,23 @@
+names:
+- TUM_TP53_MUT
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator of tumour-cell TP53 mutational status as assessed in
+  the source paper. 1 = TP53 mutant tumour (typically a missense mutation detected
+  by sequencing, or p53 protein overexpression by immunohistochemistry used as a surrogate
+  for TP53 missense mutation per Gillet et al. J Neurooncol 2014); 0 = TP53 wild-type
+  tumour. Time-fixed per subject (a somatic tumour-genotype call made at diagnosis,
+  not a germline genotype).
+reference_category: 0 (TP53 wild-type).
+example_models: Mazzocco_2015_temozolomide.R
+notes: Specific scope because the column encodes a somatic tumour-genotype call (mechanism
+  = altered DNA-damage response in tumour cells) rather than a germline pharmacogenomic
+  variant. Distinct from the `SNP_<GENE>_<RSID>` family, which encodes inherited host
+  germline genotypes affecting drug PK; `TUM_TP53_MUT` encodes a tumour-cell mutation
+  and only makes mechanistic sense for drugs whose effect depends on a functional
+  p53 pathway in the tumour. The Mazzocco 2015 cohort assayed p53 status by IHC overexpression;
+  future extractions that use direct TP53 sequencing should still record their values
+  under this canonical and document the assay method in `covariateData[[TUM_TP53_MUT]]$notes`.
+gloss: canonical for tumour TP53 / p53 mutation indicator
+section: Oncology

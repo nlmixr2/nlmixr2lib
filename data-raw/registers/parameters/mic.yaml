@@ -1,0 +1,56 @@
+names:
+- mic
+type: paper-named-param
+role: 'Minimum inhibitory concentration of the drug against the target pathogen, in
+  the model''s concentration units (note that mg/L and ug/mL are numerically identical,
+  which is why antimicrobial papers move between them freely). Used as the denominator
+  of the PK/PD indices that drive antimicrobial PK/PD-integration, probability-of-target-attainment
+  and PK/PD-cutoff models: `AUC/MIC`, `fAUC/MIC`, `Cmax/MIC`, and as the threshold
+  for `T>MIC` / `fT>MIC`. Normally held `fixed()`, because it is a measured property
+  of the isolate (CLSI / EUCAST broth microdilution) rather than an estimated model
+  parameter; papers that sweep a range of MICs expose it so the user can override
+  it per simulation.'
+source_aliases:
+- alias: MIC
+  note: '`MIC` -- the near-universal paper symbol.'
+  from: bullet
+- alias: MIC50
+  note: '`MIC50`, `MIC90` -- population-distribution percentiles; use `mic` only for
+    a single organism''s own MIC, and record which percentile the value is in the
+    `label` and the source-trace comment.'
+  from: bullet
+- alias: MEC
+  note: '`MEC` -- minimum effective concentration, the echinocandin/mould analogue
+    of the MIC, reported for filamentous fungi.'
+  from: bullet
+- alias: IC90
+  note: '`IC90`, `IC90,plasma`, `IC50` -- the in vitro inhibitory-concentration analogue
+    reported for intracellular protozoa and other organisms for which broth microdilution
+    is not applicable, and which are assayed by image-based percent-inhibition readouts
+    instead. Functionally identical in the model: a measured in vitro potency held
+    `fixed()` and used as the threshold of a `T>threshold` index. Record the percent-inhibition
+    level, the strain, the host-cell line, and any protein-binding correction in the
+    `label()` and the source-trace comment, because an in vitro IC90 read in assay
+    medium is not the same number as the plasma-equivalent threshold. Used in `Assmus_2025_benznidazole_mouse.R`
+    (6.427 ug/mL: in vitro IC90 against *Trypanosoma cruzi* amastigotes, Tulahuen
+    strain, in 3T3 host cells, corrected for protein binding to assay medium and mouse
+    plasma).'
+  from: bullet
+example_models:
+- Chen_2023_tilmicosin.R
+- Lallemand_2023_benzylpenicillin_horse.R
+- Beredaki_2023_micafungin_clsi.R
+- Beredaki_2023_micafungin_eucast.R
+notes: 'Keep the bare lower-case name -- do NOT log-transform (an `lmic` would imply
+  the MIC is being estimated) and do NOT rename to a generic `thres` / `ec50`, which
+  would lose the microbiological meaning and collide with the sigmoidal-PD canonicals.
+  Distinct from `ec50` / `lec50`: `ec50` is the *fitted* index value producing half-maximal
+  effect (and in an `AUC/MIC`-indexed model is unitless, or has units of time), whereas
+  `mic` is a *measured* concentration used to form the index in the first place. Pair
+  with `fu` when the index is defined on free rather than total drug: apply the unbound
+  fraction to the exposure numerator and leave `mic` on the total-drug scale the susceptibility
+  method actually reports, since the free-drug index `fu * Cc` against `mic` is equivalent
+  to total `Cc` against `mic / fu`. For models that carry more than one pathogen or
+  isolate, suffix per analyte in the usual way (`mic_<organism>`).'
+gloss: canonical minimum inhibitory concentration
+section: Paper-named mechanistic parameters

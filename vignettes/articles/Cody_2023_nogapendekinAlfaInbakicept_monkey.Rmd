@@ -1,0 +1,669 @@
+---
+title: "N-803 (nogapendekin alfa inbakicept) in SIV-infected rhesus macaques QSP (Cody 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{N-803 (nogapendekin alfa inbakicept) in SIV-infected rhesus macaques QSP (Cody 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Cody_2023_nogapendekinAlfaInbakicept_monkey")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1371/journal.pcbi.1011425>
+* Authors' MATLAB code, data and posterior sample:
+  <https://github.itap.purdue.edu/ElsjePienaarGroup/N803_SIV_Model/releases/tag/v2.0>
+  (linked from S1 Text)
+
+`r ui$description`
+
+N-803 is an IL-15 superagonist (IL-15 N72D mutein bound to an IL-15Ralpha-Fc
+fusion; INN nogapendekin alfa inbakicept). Cody et al. extended their earlier
+model of N-803 treatment of SIV by splitting CD8+ T cells into SIV-specific and
+non-SIV-specific, resting and active pools, and by adding a delayed regulatory
+counter-response. One set of model constants is calibrated simultaneously to
+two macaque cohorts; the cohorts differ only in their pre-treatment steady
+state, and the model explains why N-803 transiently suppressed virus in the
+low-viral-load cohort but not in the high-viral-load cohort: regulation
+inhibits the killing by the (expanded) cytotoxic cells much more strongly at
+high viral load.
+
+The model is deterministic. The paper gives fitting ranges (Tables 1-2) and a
+Bayesian posterior (S1 Fig) rather than point estimates, and all of its figures
+show 95% credible bands. The packaged parameters are one set of the authors'
+deposited posterior sample (see "Parameter set" below), so this article checks
+the package against the deposited credible bands, the pre-treatment values
+quoted in the Results text, the steady-state construction, and the closed-form
+N-803 PK.
+
+# Population
+
+Table 3 of the paper. All animals were Indian-origin rhesus macaques
+(*Macaca mulatta*) in the chronic phase of SIV infection and received 0.1 mg/kg
+N-803 subcutaneously.
+
+* **Cohort 1 (low viral load; Ellis-Connell 2018).** 4 macaques infected with
+  SIVmac239 1.5-3 years earlier, all vaccinated before infection, with a
+  history of temporary viral control (3 Mamu-B\*08+, 1 Mamu-A\*01+). Viral load
+  about 3-4 log CEQ/mL at the start of N-803. Weekly doses for four weeks, a
+  one-week pause, four more weekly doses, a 29-week pause and four more weekly
+  doses (days 0-21, 35-56 and 259-280). 135 plasma viral loads and 93 blood
+  CD8+ T cell counts.
+* **Cohort 2 (high viral load; Ellis-Connell 2022).** 12 of 15 Mamu-A\*01+
+  macaques infected with barcoded SIVmac239M 6 months earlier (7 of 12
+  vaccinated); 3 animals with viral load near or below the detection limit were
+  excluded. Viral load about 5-7 log CEQ/mL. Three doses every two weeks
+  (days 0, 14, 28). 217 viral loads and 108 CD8+ T cell counts.
+
+The cohort is selected with `STUDY_ELLISCONNELL2022` (0 = Cohort 1, 1 =
+Cohort 2). `DIS_HEALTHY = 1` gives the SIV-naive scenario used for external
+comparison (S4 Fig).
+
+# Source trace
+
+| Element | Source | Value / form |
+|---|---|---|
+| Virus, Eq. 1 | Article Eq. 1 | `V' = qV - g * sum(S1..S8) / (1 + lambda R2) * V` |
+| Resting SIV-specific CD8+, Eq. 2 | Article Eq. 2 | proliferation `p S50/(S50 + S) (1 + rho Ce)/(1 + phi R2)`, death `d`, activation `aS V/(V + V50,S) (1 + alphaS Ce)/(1 + zetaS R2)`, reversion `mS S8` |
+| Active SIV-specific CD8+, Eq. 3-5 | Article Eq. 3-5 | activation doubles (`2 aS ...`); 7 more divisions at `pA`; death `dA`; reversion `mS` from S8 |
+| Non-SIV-specific CD8+, Eq. 6-7 | Article Eq. 6-7 | as above with additive activation `V/(V + V50,N) + alphaN Ce`, one division, reversion `mN` |
+| N-803 PK, Eq. 8-9 | Article Eq. 8-9 | `X' = -ka X`; `C' = ka X/(vd/F) - ke C`; packaged as amount `central = C * vd/F` |
+| Regulation, Eq. 10-11 | Article Eq. 10-11 | `R1' = sS V/(V + V50,S)(1 + alphaS Ce) + sN (V/(V + V50,N) + alphaN Ce) - dR R1`; `R2' = dR (R1 - R2)` |
+| `Ce = C/(C50 + C)` | Article PK/PD section; `N803_model_2.m` | N-803 effect |
+| `S50`, `N50` | S1 Text Eq. S32-S33 | `(S50 + N50)` times Cohort 1 SIV-specific fraction |
+| `rho` | Table 2 (`rho*p` sampled) | `rho = (rho*p)/p` |
+| `sS`, `sN`, Cohort 2 regulation | S1 Text Eq. S34-S36 | Cohort 1 regulation normalised to 1 |
+| `aS`, `aN`, `zetaS`, `zetaN` | S1 Text Eq. S37-S41 | from both cohorts' steady states |
+| `lambda`, `g` | S1 Text Eq. S42-S43 | from both cohorts' steady states |
+| Initial conditions S0-S8, N0, N1 | S1 Text "Initial conditions for CD8+ T cell subgroups"; `N803_shared_2.m` | steady state of the chosen cohort |
+| SIV-naive initial state | S1 Text Eq. S45; `N803_model_2_naive.m` | `N0 = N50 (p/d - 1)`, everything else 0 |
+| `ka` = 0.80 /day, `ke` = 2.1 /day, `vd/F` = 1.3 L/kg | Table 2 | fixed |
+| Dose 0.1 mg/kg = 880 pmol/kg | Table 1 (X); S1 Text (MW 114 kDa) | bolus into `depot` |
+| Fitted constants and pre-treatment values | Table 1-2 ranges; deposited posterior row 8317 | see `ini()` comments |
+| Outputs | Article Fig 3-4; `N803_model_2.m` | `log10_viral_load` (log10 CEQ/mL), `cd8_total` (cells/uL), `frac_act_siv` = sum(S1..S8)/sum(S0..S8) |
+
+# Parameter set
+
+```{r params}
+ini_df <- ui$iniDf
+ini_df |>
+  dplyr::filter(!is.na(ntheta)) |>
+  dplyr::mutate(value = signif(exp(est), 6), fixed = fix) |>
+  dplyr::select(Parameter = name, Description = label, Value = value, Fixed = fixed) |>
+  knitr::kable(caption = "Packaged parameters (back-transformed).")
+```
+
+The posterior sample deposited with the code (10,000 sets thinned from a
+parallel-tempering MCMC chain) carries every constant and initial condition of
+both cohorts. The maintainers recomputed the paper's cost function (Eq. 12,
+the concentrated negative log-likelihood of log10 viral load and of CD8+ T
+cells in cells/nL for each cohort) for every set against the deposited
+calibration data and selected, by a rule fixed before looking at any figure,
+the set with the lowest cost among those whose every constant and initial
+condition lies inside its central 95% posterior interval: row 8317, cost
+403.52. The chain's first set (the authors' best multi-start fit, cost 401.11)
+was not used because it sits on a ridge where the killing regulation factor
+`lambda` is 1.6e8 against a posterior median of 3.4; it fits only 2.4 cost
+units better. The free values are kept to 6 significant figures because
+`lambda`, `zetaS` and `zetaN` are differences of nearly equal steady-state
+quantities; at that precision the packaged model's cost is still 403.52.
+
+```{r derived}
+# The constants the model computes from the two steady states, against the
+# values stored for row 8317 in the deposited sample (C(1).ParSample).
+stored <- c(
+  kkill = 0.0434047, kact_s = 0.0206527, kact_n = 0.186121, s50 = 271.024,
+  n50 = 1432.52, rho = 2.06017, ks_reg = 0.328771, kn_reg = 1.65897,
+  lambda_reg = 2.74031, zeta_s = 0.886558, zeta_n = 5.75111, reg0_2 = 4.05675
+)
+one <- rxode2::rxSolve(
+  mod,
+  rxode2::et(0),
+  params = c(STUDY_ELLISCONNELL2022 = 0, DIS_HEALTHY = 0),
+  returnType = "data.frame"
+)
+derived <- unlist(one[1, names(stored)])
+knitr::kable(
+  data.frame(constant = names(stored), packaged = signif(derived, 6), deposited = stored),
+  row.names = FALSE,
+  caption = "Steady-state-derived constants: packaged model vs deposited posterior row 8317."
+)
+stopifnot(all(abs(derived / stored - 1) < 1e-3))
+```
+
+# Pre-treatment steady state
+
+Both cohorts start at steady state by construction. Without N-803 the model
+must therefore stay flat, and its starting values must fall inside the 95%
+credible ranges quoted in the Results text (Fig 3 and Fig 4 paragraphs).
+
+```{r steady}
+ss_events <- function(cohort) {
+  ev <- as.data.frame(rxode2::et(seq(0, 365, by = 5)))
+  ev$STUDY_ELLISCONNELL2022 <- cohort
+  ev$DIS_HEALTHY <- 0
+  ev
+}
+ss <- dplyr::bind_rows(
+  rxode2::rxSolve(mod, ss_events(0), returnType = "data.frame") |> dplyr::mutate(cohort = "Cohort 1"),
+  rxode2::rxSolve(mod, ss_events(1), returnType = "data.frame") |> dplyr::mutate(cohort = "Cohort 2")
+)
+drift <- ss |>
+  dplyr::group_by(cohort) |>
+  dplyr::summarise(
+    vl_drift = max(abs(log10_viral_load - log10_viral_load[1])),
+    cd8_drift = max(abs(cd8_total / cd8_total[1] - 1)),
+    reg_drift = max(abs(reg2 / reg2[1] - 1))
+  )
+drift
+stopifnot(all(drift$vl_drift < 1e-6), all(drift$cd8_drift < 1e-6), all(drift$reg_drift < 1e-6))
+
+start <- ss |>
+  dplyr::filter(time == 0) |>
+  dplyr::select(cohort, log10_viral_load, cd8_total, frac_act_siv, reg2)
+paper_ranges <- data.frame(
+  cohort = c("Cohort 1", "Cohort 2"),
+  vl_lo = c(3.5, 5.6), vl_hi = c(3.8, 5.8),
+  cd8_lo = c(470, 250), cd8_hi = c(640, 320),
+  act_lo = c(0.07, 0.47), act_hi = c(0.21, 0.70)
+)
+chk <- dplyr::left_join(start, paper_ranges, by = "cohort")
+chk |>
+  dplyr::transmute(
+    cohort,
+    `log10 VL` = round(log10_viral_load, 2), `VL range (text)` = paste(vl_lo, vl_hi, sep = "-"),
+    `CD8 (cells/uL)` = round(cd8_total), `CD8 range (text)` = paste(cd8_lo, cd8_hi, sep = "-"),
+    `active fraction` = round(frac_act_siv, 3), `fraction range (text)` = paste(act_lo, act_hi, sep = "-"),
+    `R2 (regulation)` = round(reg2, 2)
+  ) |>
+  knitr::kable(caption = "Pre-treatment values vs the 95% credible ranges quoted in the Results.")
+stopifnot(
+  with(chk, all(log10_viral_load >= vl_lo & log10_viral_load <= vl_hi)),
+  with(chk, all(cd8_total >= cd8_lo & cd8_total <= cd8_hi)),
+  with(chk, all(frac_act_siv >= act_lo & frac_act_siv <= act_hi))
+)
+```
+
+# Simulation of the calibration regimens
+
+```{r sim}
+regimen <- function(dose_days, tmax, cohort, dt = 0.25) {
+  ev <- rxode2::et(amt = 880, time = dose_days, cmt = "depot") |>
+    rxode2::et(seq(0, tmax, by = dt))
+  ev <- as.data.frame(ev)
+  ev$STUDY_ELLISCONNELL2022 <- cohort
+  ev$DIS_HEALTHY <- 0
+  ev
+}
+dose_c1 <- 7 * c(0:3, 5:8, 37:40)
+dose_c2 <- 7 * c(0, 2, 4)
+sim <- dplyr::bind_rows(
+  rxode2::rxSolve(mod, regimen(dose_c1, 308, 0), returnType = "data.frame") |>
+    dplyr::mutate(cohort = "Cohort 1"),
+  rxode2::rxSolve(mod, regimen(dose_c2, 70, 1), returnType = "data.frame") |>
+    dplyr::mutate(cohort = "Cohort 2")
+)
+stopifnot(all(is.finite(sim$log10_viral_load)), all(is.finite(sim$cd8_total)))
+```
+
+# Replicate Figures 3 and 4
+
+The shaded bands are the 95% credible bands of the authors' posterior
+(deposited `N803_ForPlots.mat`, panels 3A/3B/4A and 3D/3E/4C), tabulated below
+twice weekly; the line is the packaged parameter set. Before day 0 the model is
+at steady state, so the packaged value at day 0 is drawn for the earlier times.
+
+```{r bands, echo = FALSE}
+bands <- data.frame(
+  panel = rep(c("log10_viral_load", "cd8_total", "frac_act_siv",
+    "log10_viral_load", "cd8_total", "frac_act_siv", "cd8_total",
+    "log10_viral_load", "cd8_total"), c(93, 93, 93, 43, 43, 43, 36, 20,
+    20)),
+  cohort = rep(c("Cohort 1", "Cohort 2", "SIV-naive IV", "SIV-infected IV"), c(279,
+    129, 36, 40)),
+  time = c(
+    -28, -21, -14, -7, 0, 3.5, 7, 10.5, 14, 17.5, 21, 24.5, 28, 31.5, 35,
+    38.5, 42, 45.5, 49, 52.5, 56, 59.5, 63, 66.5, 70, 73.5, 77, 80.5, 84,
+    87.5, 91, 94.5, 98, 101.5, 105, 108.5, 112, 115.5, 119, 122.5, 126,
+    129.5, 133, 136.5, 140, 143.5, 147, 150.5, 154, 157.5, 161, 164.5, 168,
+    171.5, 175, 178.5, 182, 185.5, 189, 192.5, 196, 199.5, 203, 206.5, 210,
+    213.5, 217, 220.5, 224, 227.5, 231, 234.5, 238, 241.5, 245, 248.5, 252,
+    255.5, 259, 262.5, 266, 269.5, 273, 276.5, 280, 283.5, 287, 290.5, 294,
+    297.5, 301, 304.5, 308, -28, -21, -14, -7, 0, 3.5, 7, 10.5, 14, 17.5,
+    21, 24.5, 28, 31.5, 35, 38.5, 42, 45.5, 49, 52.5, 56, 59.5, 63, 66.5,
+    70, 73.5, 77, 80.5, 84, 87.5, 91, 94.5, 98, 101.5, 105, 108.5, 112,
+    115.5, 119, 122.5, 126, 129.5, 133, 136.5, 140, 143.5, 147, 150.5, 154,
+    157.5, 161, 164.5, 168, 171.5, 175, 178.5, 182, 185.5, 189, 192.5, 196,
+    199.5, 203, 206.5, 210, 213.5, 217, 220.5, 224, 227.5, 231, 234.5, 238,
+    241.5, 245, 248.5, 252, 255.5, 259, 262.5, 266, 269.5, 273, 276.5, 280,
+    283.5, 287, 290.5, 294, 297.5, 301, 304.5, 308, -28, -21, -14, -7, 0,
+    3.5, 7, 10.5, 14, 17.5, 21, 24.5, 28, 31.5, 35, 38.5, 42, 45.5, 49,
+    52.5, 56, 59.5, 63, 66.5, 70, 73.5, 77, 80.5, 84, 87.5, 91, 94.5, 98,
+    101.5, 105, 108.5, 112, 115.5, 119, 122.5, 126, 129.5, 133, 136.5, 140,
+    143.5, 147, 150.5, 154, 157.5, 161, 164.5, 168, 171.5, 175, 178.5, 182,
+    185.5, 189, 192.5, 196, 199.5, 203, 206.5, 210, 213.5, 217, 220.5, 224,
+    227.5, 231, 234.5, 238, 241.5, 245, 248.5, 252, 255.5, 259, 262.5, 266,
+    269.5, 273, 276.5, 280, 283.5, 287, 290.5, 294, 297.5, 301, 304.5, 308,
+    -154, -147, -140, -133, -126, -119, -112, -105, -98, -91, -84, -77,
+    -70, -63, -56, -49, -42, -35, -28, -21, -14, -7, 0, 3.5, 7, 10.5, 14,
+    17.5, 21, 24.5, 28, 31.5, 35, 38.5, 42, 45.5, 49, 52.5, 56, 59.5, 63,
+    66.5, 70, -154, -147, -140, -133, -126, -119, -112, -105, -98, -91,
+    -84, -77, -70, -63, -56, -49, -42, -35, -28, -21, -14, -7, 0, 3.5, 7,
+    10.5, 14, 17.5, 21, 24.5, 28, 31.5, 35, 38.5, 42, 45.5, 49, 52.5, 56,
+    59.5, 63, 66.5, 70, -154, -147, -140, -133, -126, -119, -112, -105,
+    -98, -91, -84, -77, -70, -63, -56, -49, -42, -35, -28, -21, -14, -7, 0,
+    3.5, 7, 10.5, 14, 17.5, 21, 24.5, 28, 31.5, 35, 38.5, 42, 45.5, 49,
+    52.5, 56, 59.5, 63, 66.5, 70, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3,
+    4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+    23, 24, 25, 26, 27, 28, -7, 0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70,
+    77, 84, 91, 98, 105, 112, 119, 126, -7, 0, 7, 14, 21, 28, 35, 42, 49,
+    56, 63, 70, 77, 84, 91, 98, 105, 112, 119, 126
+  ),
+  lo95 = c(
+    3.5654, 3.5654, 3.5654, 3.5654, 3.5654, 3.2697, 2.4387, 2.0107, 2.005,
+    2.1231, 2.3102, 2.5036, 2.6736, 2.8013, 2.9355, 2.9949, 2.8245, 2.6553,
+    2.6977, 2.8035, 2.9039, 2.9857, 3.0164, 3.0138, 3.0066, 2.9664, 2.937,
+    2.9421, 2.964, 2.9902, 3.0082, 3.0156, 3.009, 3.0022, 2.9951, 2.9918,
+    2.9872, 2.9867, 2.9844, 2.9848, 2.9864, 2.9893, 2.9918, 2.9932, 2.9953,
+    2.998, 2.9997, 3.0021, 3.0055, 3.0075, 3.0095, 3.012, 3.0145, 3.0162,
+    3.017, 3.0197, 3.0218, 3.0222, 3.024, 3.0256, 3.0264, 3.0277, 3.0285,
+    3.0299, 3.0306, 3.0318, 3.0323, 3.0325, 3.0328, 3.0334, 3.0333, 3.0334,
+    3.0338, 3.034, 3.0341, 3.034, 3.0342, 3.034, 3.0345, 2.9033, 2.4288,
+    2.1985, 2.2469, 2.3768, 2.5323, 2.6839, 2.7966, 2.8916, 2.9878, 3.0213,
+    3.0052, 2.9982, 3.0017, 478.41, 478.41, 478.41, 478.41, 478.41, 837.08,
+    894.45, 730.9, 619.64, 638.28, 611.33, 666.15, 651.56, 623.85, 606.83,
+    793.4, 814.11, 810.99, 758.08, 797.57, 772.15, 833.57, 819.14, 745.19,
+    697.99, 677.68, 668.49, 663.36, 660.83, 657.78, 654.79, 652.08, 649.05,
+    646.33, 643.24, 640.43, 637.61, 634.64, 631.91, 628.32, 625.44, 622.45,
+    619.78, 617.35, 614.84, 612.62, 609.96, 607.63, 604.99, 602.1, 599.47,
+    596.67, 593.79, 591.18, 588.27, 585.43, 582.77, 580.32, 577.91, 575.67,
+    573.51, 570.97, 568.8, 567.08, 565.2, 563.31, 561.44, 559.56, 558.15,
+    556.63, 555.06, 553.43, 552.04, 550.67, 549.32, 548.09, 547.66, 546.47,
+    545.32, 789.87, 813.84, 761.34, 689.7, 729.09, 700.46, 768.09, 749.23,
+    699.46, 671.45, 659.31, 654.25, 651.52, 648.66, 0.07616, 0.07616,
+    0.07616, 0.07616, 0.07616, 0.7724, 0.8033, 0.6044, 0.3711, 0.1923,
+    0.1253, 0.1181, 0.1501, 0.09013, 0.04051, 0.4263, 0.5213, 0.4158,
+    0.3438, 0.2777, 0.2878, 0.305, 0.357, 0.2182, 0.09833, 0.04518,
+    0.02905, 0.02479, 0.02246, 0.02184, 0.0224, 0.02329, 0.0239, 0.02402,
+    0.02393, 0.02381, 0.02382, 0.02382, 0.02399, 0.02414, 0.02428, 0.02444,
+    0.02458, 0.02477, 0.02494, 0.0251, 0.02519, 0.02538, 0.02551, 0.02569,
+    0.02589, 0.02596, 0.02612, 0.02633, 0.02644, 0.02655, 0.02676, 0.02691,
+    0.02704, 0.02712, 0.02732, 0.02746, 0.02758, 0.02772, 0.02785, 0.02797,
+    0.02812, 0.02826, 0.02838, 0.02837, 0.02844, 0.02854, 0.02869, 0.02882,
+    0.02894, 0.02903, 0.02914, 0.02923, 0.02936, 0.5783, 0.6321, 0.4454,
+    0.2933, 0.1845, 0.1628, 0.1754, 0.2287, 0.142, 0.06406, 0.03311,
+    0.02722, 0.02727, 0.0252, 5.667, 5.667, 5.667, 5.667, 5.667, 5.667,
+    5.667, 5.667, 5.667, 5.667, 5.667, 5.667, 5.667, 5.667, 5.667, 5.667,
+    5.667, 5.667, 5.667, 5.667, 5.667, 5.667, 5.667, 5.6522, 5.5975,
+    5.6124, 5.6553, 5.7056, 5.6767, 5.6786, 5.7051, 5.7322, 5.6537, 5.6034,
+    5.5684, 5.5204, 5.4651, 5.3812, 5.2351, 5.0733, 4.9084, 4.7714, 4.663,
+    254.08, 254.08, 254.08, 254.08, 254.08, 254.08, 254.08, 254.08, 254.08,
+    254.08, 254.08, 254.08, 254.08, 254.08, 254.08, 254.08, 254.08, 254.08,
+    254.08, 254.08, 254.08, 254.08, 254.08, 989.68, 989.98, 509.37, 313.87,
+    804.12, 998.4, 528.65, 311.36, 897, 1102.2, 562.08, 315.34, 229.83,
+    206.41, 202.08, 201.89, 201.61, 201.08, 199.75, 197.83, 0.4734, 0.4734,
+    0.4734, 0.4734, 0.4734, 0.4734, 0.4734, 0.4734, 0.4734, 0.4734, 0.4734,
+    0.4734, 0.4734, 0.4734, 0.4734, 0.4734, 0.4734, 0.4734, 0.4734, 0.4734,
+    0.4734, 0.4734, 0.4734, 0.9737, 0.9473, 0.8551, 0.6742, 0.9357, 0.9329,
+    0.8396, 0.6548, 0.9359, 0.9331, 0.8397, 0.6551, 0.4477, 0.3558, 0.3844,
+    0.4281, 0.4415, 0.4312, 0.4077, 0.3798, 405.14, 405.14, 405.14, 405.14,
+    405.14, 405.14, 405.14, 405.14, 504.82, 500.81, 481.14, 467.2, 457.49,
+    450.8, 446.8, 444.11, 442.34, 440.64, 439.52, 438.47, 437.67, 437.04,
+    436.65, 436.32, 435.74, 435.37, 434.98, 434.52, 434.09, 433.7, 433.39,
+    433.15, 432.91, 432.64, 432.44, 432.18, 3.5654, 3.5654, 1.8718, 1.0011,
+    1.2666, 1.6682, 2.0983, 2.508, 2.7887, 2.5052, 1.6094, 1.0531, 1.2505,
+    1.7608, 2.2684, 2.6484, 2.8559, 2.9195, 2.9569, 2.9762, 478.41, 478.41,
+    855.75, 585.93, 573.85, 550.97, 546.23, 545.48, 545.08, 789.67, 622.87,
+    592.2, 586.14, 583.27, 580.71, 578.38, 575.96, 572.74, 569.29, 565.59
+  ),
+  hi95 = c(
+    3.8147, 3.8147, 3.8147, 3.8147, 3.8147, 3.5624, 2.8511, 2.4862, 2.4634,
+    2.5531, 2.696, 2.8708, 3.0348, 3.1586, 3.2663, 3.2777, 3.0667, 2.9866,
+    3.018, 3.0896, 3.1751, 3.259, 3.3153, 3.3074, 3.2959, 3.3486, 3.4224,
+    3.4729, 3.4802, 3.4583, 3.4334, 3.4122, 3.3981, 3.3888, 3.3807, 3.3742,
+    3.3704, 3.3681, 3.3667, 3.3662, 3.3673, 3.3656, 3.3649, 3.3646, 3.3649,
+    3.3662, 3.3667, 3.368, 3.3694, 3.3713, 3.3735, 3.3747, 3.3781, 3.3794,
+    3.3816, 3.3836, 3.3851, 3.387, 3.3893, 3.3909, 3.3932, 3.3951, 3.3975,
+    3.4006, 3.4028, 3.4053, 3.408, 3.4104, 3.4135, 3.4164, 3.4196, 3.4224,
+    3.4251, 3.4278, 3.4302, 3.4326, 3.4346, 3.4372, 3.4391, 3.25, 2.8171,
+    2.6799, 2.7296, 2.8313, 2.9521, 3.0804, 3.173, 3.2269, 3.2759, 3.3605,
+    3.4509, 3.4981, 3.4891, 642.89, 642.89, 642.89, 642.89, 642.89, 1398.5,
+    1266.6, 994.37, 819.23, 861.45, 799.46, 905.59, 860.29, 796.51, 767,
+    1112.8, 1101.9, 1116, 1011.4, 1113.4, 1043.7, 1173.4, 1118.6, 1019.5,
+    955.11, 925.02, 909.1, 899.41, 891.22, 881.55, 872.56, 863.48, 854.1,
+    845.84, 838.35, 831.45, 825.17, 819.68, 814.23, 808.59, 803.58, 799.04,
+    794.58, 790.19, 785.63, 781.35, 778.39, 775.03, 772.16, 769.62, 767.01,
+    764.63, 761.94, 760.05, 758.48, 756.41, 754.6, 753.2, 751.72, 750.15,
+    749.05, 748.28, 747.08, 746, 745.5, 744.39, 743.44, 743.39, 742.44,
+    742.04, 741.58, 741.33, 740.81, 740.22, 740.02, 739.5, 739.17, 738.93,
+    738.75, 1256.5, 1158.3, 1057.6, 924.48, 1007.8, 942.88, 1061.5, 1018.9,
+    944.84, 898.17, 877.83, 868.36, 862.96, 856.97, 0.2112, 0.2112, 0.2112,
+    0.2112, 0.2112, 0.9212, 0.9038, 0.7856, 0.615, 0.4328, 0.3471, 0.3563,
+    0.3993, 0.2694, 0.1444, 0.7523, 0.7746, 0.6752, 0.6029, 0.5642, 0.566,
+    0.6005, 0.6281, 0.4706, 0.2818, 0.1511, 0.1018, 0.1039, 0.119, 0.129,
+    0.1297, 0.1266, 0.1237, 0.121, 0.1202, 0.1194, 0.1204, 0.1204, 0.1212,
+    0.1217, 0.1214, 0.1211, 0.1212, 0.121, 0.1216, 0.1215, 0.1215, 0.1213,
+    0.1216, 0.1213, 0.1213, 0.1216, 0.1218, 0.1216, 0.1217, 0.1224, 0.1226,
+    0.1227, 0.123, 0.123, 0.1232, 0.1231, 0.1229, 0.1231, 0.1232, 0.1233,
+    0.1233, 0.1234, 0.1235, 0.1236, 0.1238, 0.124, 0.1241, 0.1241, 0.1243,
+    0.1245, 0.1247, 0.1247, 0.125, 0.8599, 0.8543, 0.713, 0.5536, 0.4419,
+    0.4218, 0.4676, 0.5136, 0.3655, 0.2055, 0.112, 0.08853, 0.1056, 0.1262,
+    5.7924, 5.7924, 5.7924, 5.7924, 5.7924, 5.7924, 5.7924, 5.7924, 5.7924,
+    5.7924, 5.7924, 5.7924, 5.7924, 5.7924, 5.7924, 5.7924, 5.7924, 5.7924,
+    5.7924, 5.7924, 5.7924, 5.7924, 5.7924, 5.7827, 5.7464, 5.7625, 5.8023,
+    5.8722, 5.8732, 5.8927, 5.9292, 5.9842, 5.9644, 5.9736, 6.0049, 6.0624,
+    6.1275, 6.1493, 6.1072, 6.0177, 5.9361, 5.8586, 5.7625, 318.69, 318.69,
+    318.69, 318.69, 318.69, 318.69, 318.69, 318.69, 318.69, 318.69, 318.69,
+    318.69, 318.69, 318.69, 318.69, 318.69, 318.69, 318.69, 318.69, 318.69,
+    318.69, 318.69, 318.69, 1651.5, 1200, 653.41, 398.97, 1389.9, 1188.5,
+    680.58, 401.44, 1563.5, 1372, 774.79, 433.08, 298.77, 275.06, 283.4,
+    294.56, 299.63, 299.36, 294.66, 289.1, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7,
+    0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7, 0.7,
+    0.7, 0.7, 0.7, 0.9935, 0.976, 0.9288, 0.8329, 0.987, 0.9729, 0.9244,
+    0.8262, 0.9871, 0.9729, 0.9246, 0.8266, 0.6929, 0.6276, 0.6457, 0.6748,
+    0.6916, 0.697, 0.694, 0.6868, 657.68, 657.68, 657.68, 657.68, 657.68,
+    657.68, 657.68, 657.68, 883.7, 857.73, 806.96, 765.69, 738.4, 719.27,
+    707.18, 699.04, 692.67, 688.54, 685.66, 683.46, 681.75, 680.62, 679.75,
+    679.1, 678.58, 678.16, 677.74, 677.31, 676.94, 676.66, 676.17, 675.96,
+    675.7, 675.42, 675.22, 675.03, 3.8147, 3.8147, 2.5246, 2.1219, 2.3316,
+    2.6024, 2.9228, 3.1576, 3.2783, 2.8952, 2.6754, 2.6904, 2.7989, 2.9285,
+    3.0444, 3.1515, 3.2298, 3.2792, 3.3161, 3.3358, 642.89, 642.89, 1154.5,
+    740.83, 710.4, 682.29, 684.05, 689.49, 696.3, 1153.9, 776.8, 737.75,
+    734.36, 736.16, 739.16, 742.48, 744.73, 745.68, 745.78, 745.48
+  )
+)
+```
+
+```{r fig3, fig.height = 7}
+pre <- function(d, tt) {
+  # value at time t; the model is at steady state for t < 0
+  approx(d$time, d$value, xout = pmax(tt, 0), ties = "ordered")$y
+}
+long <- sim |>
+  dplyr::select(cohort, time, log10_viral_load, cd8_total, frac_act_siv) |>
+  tidyr::pivot_longer(c(log10_viral_load, cd8_total, frac_act_siv), names_to = "panel")
+cal_bands <- bands |>
+  dplyr::filter(cohort %in% c("Cohort 1", "Cohort 2")) |>
+  dplyr::group_by(cohort, panel) |>
+  dplyr::group_modify(function(b, key) {
+    d <- long |> dplyr::filter(cohort == key$cohort, panel == key$panel)
+    dplyr::mutate(b, model = pre(d, time))
+  }) |>
+  dplyr::ungroup()
+
+panel_lab <- c(
+  log10_viral_load = "SIV RNA (log10 CEQ/mL)",
+  cd8_total = "CD8+ T cells (cells/uL)",
+  frac_act_siv = "Active fraction of SIV-specific CD8+"
+)
+ggplot(cal_bands, aes(time)) +
+  geom_ribbon(aes(ymin = lo95, ymax = hi95, fill = cohort), alpha = 0.3) +
+  geom_line(aes(y = model, colour = cohort)) +
+  facet_grid(panel ~ cohort, scales = "free", labeller = labeller(panel = panel_lab)) +
+  scale_fill_manual(values = c("Cohort 1" = "#E69F00", "Cohort 2" = "#0072B2")) +
+  scale_colour_manual(values = c("Cohort 1" = "#E69F00", "Cohort 2" = "#0072B2")) +
+  labs(
+    x = "Days after first N-803 dose", y = NULL,
+    caption = "Replicates Figure 3 (A, B, D, E) and Figure 4 (A, C) of Cody 2023."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+
+coverage <- cal_bands |>
+  dplyr::group_by(cohort, panel) |>
+  dplyr::summarise(
+    points = dplyr::n(),
+    inside = mean(model >= lo95 & model <= hi95),
+    .groups = "drop"
+  )
+knitr::kable(coverage, digits = 3, caption = "Share of tabulated times at which the packaged trajectory lies inside the published 95% credible band.")
+stopifnot(all(coverage$inside >= 0.95))
+```
+
+The Results text quotes the simulated range of the cytotoxic (active) fraction
+of SIV-specific CD8+ T cells three days after the first dose: 72-90% in
+Cohort 1 and 97-99% in Cohort 2. The simulated CD8+ T cell peak after the
+first dose was 960-1500 cells/uL (Cohort 1) and 1200-1700 cells/uL
+(Cohort 2).
+
+```{r fig4text}
+day3 <- sim |>
+  dplyr::filter(time == 3) |>
+  dplyr::select(cohort, frac_act_siv)
+peak1 <- sim |>
+  dplyr::filter(time <= 7) |>
+  dplyr::group_by(cohort) |>
+  dplyr::summarise(cd8_peak = max(cd8_total))
+txt <- dplyr::left_join(day3, peak1, by = "cohort") |>
+  dplyr::mutate(
+    frac_range = c("0.72-0.90", "0.97-0.99"),
+    peak_range = c("960-1500", "1200-1700")
+  )
+knitr::kable(txt, digits = 3, caption = "Day-3 active fraction and first-week CD8+ peak vs the Results text.")
+stopifnot(
+  txt$frac_act_siv[1] >= 0.72, txt$frac_act_siv[1] <= 0.90,
+  txt$frac_act_siv[2] >= 0.97, txt$frac_act_siv[2] <= 0.99,
+  txt$cd8_peak[1] >= 960, txt$cd8_peak[1] <= 1500,
+  txt$cd8_peak[2] >= 1200, txt$cd8_peak[2] <= 1700
+)
+```
+
+# Mechanism: regulation of killing (Figure 5C)
+
+The inhibition of killing, `1/(1 + lambda R2)`, normalised to its Cohort 1
+pre-treatment value, is the quantity the paper uses to explain the lack of
+viral suppression in Cohort 2: it starts lower in Cohort 2 and falls further
+with each dose.
+
+```{r fig5c}
+k0 <- sim |>
+  dplyr::filter(cohort == "Cohort 1", time == 0) |>
+  dplyr::pull(killing_inhibition)
+sim |>
+  dplyr::filter(time <= 70) |>
+  dplyr::mutate(rel = log10(killing_inhibition / k0)) |>
+  ggplot(aes(time, rel, colour = cohort)) +
+  geom_line() +
+  scale_colour_manual(values = c("Cohort 1" = "#E69F00", "Cohort 2" = "#0072B2")) +
+  labs(
+    x = "Days after first N-803 dose", y = "log10 change in killing (vs Cohort 1 baseline)",
+    caption = "Replicates the typical course of Figure 5C of Cody 2023."
+  ) +
+  theme_bw()
+start_k <- sim |>
+  dplyr::filter(time == 0) |>
+  dplyr::pull(killing_inhibition)
+stopifnot(start_k[2] < start_k[1])
+```
+
+# Alternative regimens for the high-viral-load cohort (Figure 6)
+
+Figure 6 projects three doses 2, 3 or 4 weeks apart, and 48 weeks of dosing at
+the same intervals, for Cohort 2. The paper summarises it over 1000 posterior
+sets (2.0%, 12.9% and 23.1% of sets below 4 log CEQ/mL 24 weeks after the first
+of three doses), which a single parameter set cannot reproduce; the typical
+courses are shown.
+
+```{r fig6, fig.height = 5}
+alt <- list()
+for (gap in c(2, 3, 4)) {
+  for (len in c("3 doses", "48 weeks")) {
+    days <- if (len == "3 doses") 7 * gap * (0:2) else 7 * seq(0, 48, by = gap)
+    tmax <- if (len == "3 doses") 168 else 364
+    alt[[paste(gap, len)]] <- rxode2::rxSolve(mod, regimen(days, tmax, 1, dt = 1), returnType = "data.frame") |>
+      dplyr::mutate(interval = paste(gap, "weeks"), length = len)
+  }
+}
+alt <- dplyr::bind_rows(alt)
+stopifnot(all(is.finite(alt$log10_viral_load)))
+ggplot(alt, aes(time / 7, log10_viral_load, colour = interval)) +
+  geom_line() +
+  geom_hline(yintercept = 2, linetype = "dotted") +
+  geom_hline(yintercept = 4, linetype = "dashed") +
+  facet_wrap(~length, scales = "free_x") +
+  labs(
+    x = "Weeks after first N-803 dose", y = "SIV RNA (log10 CEQ/mL)", colour = "Dose interval",
+    caption = "Typical courses for Figure 6 of Cody 2023 (Cohort 2)."
+  ) +
+  theme_bw()
+```
+
+# Comparison with intravenous N-803 cohorts (S4 Fig)
+
+S1 Text compares the calibrated model with SIV-naive and SIV-infected macaques
+given intravenous N-803 (Webb 2018). An intravenous dose enters the
+bioavailable compartment directly. The deposited code (`N803_collector_2.m`)
+gives these doses as `880 * [0.06, 0.06, 0.06, 1] / 0.03` pmol/kg into the
+compartment of Eq. 9, i.e. 1760 pmol/kg for each of the first three doses and
+29333 pmol/kg for the dose at week 7, and the SIV-infected scenario starts from
+the Cohort 1 steady state. These amounts are used unchanged below (see
+Assumptions).
+
+```{r s4}
+iv_events <- function(days, amts, tmax, healthy) {
+  ev <- rxode2::et(amt = amts, time = days, cmt = "central") |>
+    rxode2::et(seq(0, tmax, by = 0.5))
+  ev <- as.data.frame(ev)
+  ev$STUDY_ELLISCONNELL2022 <- 0
+  ev$DIS_HEALTHY <- healthy
+  ev
+}
+iv_naive <- rxode2::rxSolve(mod, iv_events(0, 1760, 28, 1), returnType = "data.frame") |>
+  dplyr::mutate(cohort = "SIV-naive IV")
+iv_siv <- rxode2::rxSolve(
+  mod, iv_events(c(0, 7, 14, 49), c(1760, 1760, 1760, 880 / 0.03), 126, 0),
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(cohort = "SIV-infected IV")
+iv_long <- dplyr::bind_rows(iv_naive, iv_siv) |>
+  dplyr::select(cohort, time, log10_viral_load, cd8_total) |>
+  tidyr::pivot_longer(c(log10_viral_load, cd8_total), names_to = "panel")
+iv_bands <- bands |>
+  dplyr::filter(cohort %in% c("SIV-naive IV", "SIV-infected IV")) |>
+  dplyr::group_by(cohort, panel) |>
+  dplyr::group_modify(function(b, key) {
+    d <- iv_long |> dplyr::filter(cohort == key$cohort, panel == key$panel)
+    dplyr::mutate(b, model = pre(d, time))
+  }) |>
+  dplyr::ungroup()
+ggplot(iv_bands, aes(time)) +
+  geom_ribbon(aes(ymin = lo95, ymax = hi95), fill = "grey60", alpha = 0.4) +
+  geom_line(aes(y = model)) +
+  facet_wrap(cohort ~ panel, scales = "free", labeller = labeller(panel = panel_lab)) +
+  labs(x = "Days after first N-803 dose", y = NULL, caption = "Replicates S4 Fig (A, C, D) of Cody 2023.") +
+  theme_bw()
+iv_cov <- iv_bands |>
+  dplyr::group_by(cohort, panel) |>
+  dplyr::summarise(points = dplyr::n(), inside = mean(model >= lo95 & model <= hi95), .groups = "drop")
+knitr::kable(iv_cov, digits = 3, caption = "Share of tabulated times inside the published 95% band (S4 Fig).")
+stopifnot(all(iv_cov$inside >= 0.9))
+```
+
+# N-803 pharmacokinetics (PKNCA)
+
+The N-803 part of the model is a one-compartment model with first-order
+absorption whose constants are fixed in Table 2, so a single 0.1 mg/kg dose has
+a closed-form profile: `AUC0-inf = Dose / (vd/F * ke)`, `tmax = ln(ka/ke) /
+(ka - ke)` and, because `ka < ke` (flip-flop kinetics), a terminal half-life of
+`ln(2)/ka`. The paper reports no NCA, so PKNCA is checked against these.
+
+```{r pknca}
+pk_ev <- dplyr::bind_rows(
+  regimen(0, 14, 0, dt = 0.05) |> dplyr::mutate(id = 1L, treatment = "0.1 mg/kg SC, Cohort 1"),
+  regimen(0, 14, 1, dt = 0.05) |> dplyr::mutate(id = 2L, treatment = "0.1 mg/kg SC, Cohort 2")
+)
+pk_sim <- rxode2::rxSolve(mod, pk_ev, keep = "treatment", returnType = "data.frame")
+sim_nca <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- pk_ev |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+
+ka <- 0.8
+ke <- 2.1
+vdf <- 1.3
+closed <- c(
+  cmax = 880 / vdf * ka / (ka - ke) * (exp(-ke * log(ka / ke) / (ka - ke)) - exp(-ka * log(ka / ke) / (ka - ke))),
+  tmax = log(ka / ke) / (ka - ke),
+  aucinf.obs = 880 / (vdf * ke),
+  half.life = log(2) / ka
+)
+nca_cmp <- nca_tab |>
+  dplyr::mutate(closed_form = closed[PPTESTCD], pct_diff = 100 * (PPORRES / closed_form - 1))
+nca_cmp |>
+  dplyr::rename(Group = treatment, `NCA parameter` = PPTESTCD, PKNCA = PPORRES, `Closed form` = closed_form, `% difference` = pct_diff) |>
+  knitr::kable(digits = 3, caption = "N-803 single-dose NCA (pM, day) vs the closed-form one-compartment values.")
+stopifnot(all(abs(nca_cmp$pct_diff) < 2))
+```
+
+# Assumptions and deviations
+
+* **Point estimates are one posterior set, not printed values.** The paper
+  reports only fitting ranges and posterior histograms. The packaged values are
+  row 8317 of the deposited posterior sample, chosen as described under
+  "Parameter set"; any other posterior set is an equally valid realisation, and
+  the paper's own figures summarise all 10,000. Population-level statements of
+  the paper (for example the percentages of Figure 6) are posterior summaries
+  and are not reproduced by a single set.
+* **Viral load units.** Table 1 and Table 2 give virus and `V50` in CEQ/uL; the
+  deposited code works in CEQ/mL (bounds 1000-15000 and 1e5-4e6 CEQ/mL for the
+  initial viral loads, 1e4-1e6 CEQ/mL for `V50`). The package follows the code,
+  so `virus` is in CEQ/mL and `log10_viral_load` matches the log10 CEQ/mL axis of
+  Figure 3. The two forms are the same numbers on a 1000-fold scale.
+* **N-803 amount state.** Eq. 9 is written for the concentration `C` (pM). The
+  package carries the bioavailable amount per kg in `central` and computes
+  `Cc = central / (vd/F)`, which is the same system because `vd/F` is constant.
+* **Intravenous doses.** For the S4 Fig comparison the deposited code adds
+  `880 * dose / 0.03` pmol/kg to the bioavailable compartment, with `dose` =
+  0.06 for the first three doses and 1 for the last. The figure caption gives
+  6 mg/kg and 100 mg/kg, and Table 1 converts 0.1 mg/kg to 880 pmol/kg; neither
+  conversion gives the code's amounts (the divisor 0.03 instead of 0.1 is
+  consistent with dividing by a bioavailability of 0.3, which the paper does
+  not print). The code's amounts are used as they are, since they produced the
+  published bands. An intravenous dose of the package goes into `central` in
+  the same `vd/F`-scaled pmol/kg units.
+* **Censoring.** The authors' calibration dropped no data and did not treat
+  values below the 100 CEQ/mL detection limit as censored; the recomputed cost
+  follows the code.
+* **Cohort covariate.** The two calibration cohorts come from two separate
+  studies; the indicator is named after the high-viral-load study
+  (`STUDY_ELLISCONNELL2022`). Both cohorts' pre-treatment values are model
+  parameters whichever cohort is simulated, because the shared constants are
+  computed from the two steady states together. A new cohort cannot be
+  simulated by changing only its starting viral load: the model would no longer
+  start at steady state.
+* **SIV-naive scenario.** `DIS_HEALTHY = 1` reproduces the code's SIV-naive
+  variant (no virus, no SIV-specific cells, no regulation, resting
+  non-SIV-specific cells at `N50 (p/d - 1)`); `log10_viral_load` is then minus
+  infinity and `frac_act_siv` is undefined.
+* **No variability.** The model has no between-animal variability and no
+  residual error: the authors fit pooled cohort data with a concentrated
+  likelihood whose residual variances are not reported.

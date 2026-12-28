@@ -1,0 +1,49 @@
+names:
+- CONC_POLYMYXINB_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Static (time-invariant) TOTAL polymyxin B concentration applied to the
+  medium of an in-vitro bacterial experiment, supplied as an exogenous covariate that
+  drives bacterial kill. Distinct from a state-derived plasma concentration (`Cc`)
+  and from the `CP_<DRUG>` plasma-PD-driver family: this is an applied experimental
+  concentration in the in-vitro matrix. Where the medium binds the drug, this covariate
+  carries the TOTAL concentration and the model derives the unbound concentration
+  internally.'
+source_aliases:
+- alias: CONC_PMB_MGL
+  note: '`CONC_PMB_MGL` (former canonical name, renamed to the spelled-out drug token
+    to match `AUC_POLYMYXINB`); Lacroix 2025 writes `C` in Eq 1 and `C_T` in Fig.
+    S2.'
+  from: header
+- alias: AUC_POLYMYXINB
+  note: '`CONC_PMB_MGL` (former canonical name, renamed to the spelled-out drug token
+    to match `AUC_POLYMYXINB`); Lacroix 2025 writes `C` in Eq 1 and `C_T` in Fig.
+    S2.'
+  from: header
+- alias: C
+  note: '`CONC_PMB_MGL` (former canonical name, renamed to the spelled-out drug token
+    to match `AUC_POLYMYXINB`); Lacroix 2025 writes `C` in Eq 1 and `C_T` in Fig.
+    S2.'
+  from: header
+- alias: C_T
+  note: '`CONC_PMB_MGL` (former canonical name, renamed to the spelled-out drug token
+    to match `AUC_POLYMYXINB`); Lacroix 2025 writes `C` in Eq 1 and `C_T` in Fig.
+    S2.'
+  from: header
+example_models:
+- Lacroix_2025_polymyxinB_AB121D0.R
+- Lacroix_2025_polymyxinB_AB122D12.R
+- Soeorg_2026_meropenem_colistin_polymyxinB.R
+notes: 'Reference: 0 mg/L is the drug-free growth control. Lacroix 2025 studied total
+  PMB 0.5 to 128 mg/L for A. baumannii AB121-D0 and 8 to 512 mg/L for AB122-D12. Specific
+  scope because the value is bound to polymyxin B and to the in-vitro time-kill assay
+  design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family
+  (siblings `CONC_DORIPENEM_MGL`, `CONC_MEROPENEM_MGL`, `CONC_RIFAMPICIN_MGL`, `CONC_ISONIAZID_MGL`,
+  `CONC_IMIPENEM_MGL`, `CONC_TOB_MGL`). PMB was shown stable over the 30-h time-kill
+  experiment, so the concentration is genuinely time-invariant and needs no PK ODE
+  state. Pairs with `MUCIN_PRESENT`, which selects whether the medium binds PMB at
+  all.'
+gloss: canonical for static in-vitro polymyxin B concentration driving an antibacterial
+  PD model
+section: Receptor-binding ligand selection and pharmacological-chain inputs

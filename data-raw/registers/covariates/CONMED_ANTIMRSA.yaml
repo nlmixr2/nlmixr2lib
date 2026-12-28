@@ -1,0 +1,36 @@
+names:
+- CONMED_ANTIMRSA
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving a concomitant antibacterial active against methicillin-resistant
+  *Staphylococcus aureus* / Gram-positive pathogens (e.g. vancomycin, teicoplanin,
+  linezolid, daptomycin, ceftaroline, ceftobiprole, dalbavancin) alongside the modelled
+  antibacterial, 0 = no concomitant anti-MRSA agent. Composite class indicator following
+  the `CONMED_CARBAPENEM` / `CONMED_ANTIPLATELET` pooled-class pattern rather than
+  the `CONMED_<INN>` per-drug pattern. **The agents pooled into the indicator are
+  paper-specific and SHOULD be enumerated in `covariateData[[CONMED_ANTIMRSA]]$notes`
+  per model, or the absence of that enumeration stated.**
+reference_category: 0 (modelled antibacterial without a concomitant anti-MRSA agent).
+source_aliases:
+- alias: DRUG
+  note: '`DRUG` -- Troisi 2024 ESM covariate equation `IC50 = IC50pop x e^(beta_MIC
+    x MIC) x e^(beta_DRUG x DRUG)` and Results; 1 = Group B of Fig. 2 (''meropenem
+    + an anti-Gram positive agent'', given EMPIRICALLY with no documented Gram-positive
+    pathogen), 0 = Group A (meropenem monotherapy). Table 3 prints the coefficient
+    as ''Group on IC50''.'
+  from: bullet
+example_models: Troisi_2024_meropenem.R
+notes: 'Distinct from `CONMED_ABX` (any other antibiotic, whatever its spectrum):
+  a model built on this indicator should not be given 1 for an unrelated co-antibiotic
+  such as an aminoglycoside or fosfomycin. In the founding model the flag marks EMPIRICAL
+  co-therapy only; Troisi 2024 excluded from the PD fit both patients on a second
+  anti-Gram-negative agent (Group C) and patients on TARGETED anti-MRSA therapy for
+  a documented Gram-positive co-infection (Group D), and does not name the individual
+  agents. The effect there is read by the authors as a marker of possible unrecognised
+  Gram-positive involvement in the C-reactive protein response, not as a drug-drug
+  interaction. Use the per-INN canonicals (e.g. `CONMED_VANCOMYCIN`) when a source
+  names the agents and estimates agent-specific effects.'
+gloss: canonical for concomitant anti-MRSA (anti-Gram-positive) antibacterial indicator;
+  class composition is paper-specific
+section: Concomitant / prior medication

@@ -223,7 +223,7 @@ Upton_2025_clofazimine <- function() {
     # ke0 = log(2) / 55.4 = 0.0125 1/h, the S1 CSF $THETA 4 value.
     lke0 <- log(log(2) / 55.4)
     label("Plasma-to-CSF equilibration rate constant (1/h)")                   # Table S3 t1/2 Plasma-CSF 55.4 h (22.3-321); S1 CSF $THETA 4 KE0_CSF = 0.0125
-    lppc <- log(0.0013)
+    lkp_csf <- log(0.0013)
     label("CSF-to-plasma pseudo-partition coefficient (fraction)")             # Table S3 PPC CSF-Plasma 1.30x10-3 (1.13x10-3 to 1.47x10-3); S1 CSF $THETA 3 = 0.0013
 
     # --- Between-subject and between-occasion variability, all fixed
@@ -286,7 +286,7 @@ Upton_2025_clofazimine <- function() {
     ntr <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot + iov_fdepot)
     ke0 <- exp(lke0)
-    ppc <- exp(lppc)
+    kp_csf <- exp(lkp_csf)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -302,7 +302,7 @@ Upton_2025_clofazimine <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(peripheral2) <- k13 * central - k31 * peripheral2
     Cc <- central / vc
-    d/dt(csf) <- ke0 * (ppc * Cc - csf)
+    d/dt(csf) <- ke0 * (kp_csf * Cc - csf)
     f(depot) <- 0
 
     # 4. Observations.

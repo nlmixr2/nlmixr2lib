@@ -1,0 +1,22 @@
+names:
+- STUDY_EMPA_A
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient enrolled in study A of the pooled empagliflozin analyses
+  of Riggs 2013 / Riggs 2014 (EudraCT 2007-000654-32; phase I, randomised, double-blind,
+  placebo-controlled, 8 days, 2.5 / 10 / 25 / 100 mg once daily or placebo, n = 48,
+  Germany); 0 = otherwise. Subject-level (time-fixed).
+reference_category: 0. One of the mutually exclusive five-member set `STUDY_EMPA_A`..
+  `STUDY_EMPA_E`; exactly one is 1 per subject.
+example_models: Riggs_2014_empagliflozin.R
+notes: Follows the auto-approved `STUDY_<id>` canonical family. The five members are
+  named for the drug rather than for the letter alone because the letters A-E are
+  generic and would collide with any other paper that labels its cohorts the same
+  way. Study A contributed no HbA1c to the Riggs 2014 exposure-response analysis (Table
+  1 footnote), so no baseline-HbA1c theta exists for it. The identical five-study
+  set underlies the companion population PK analysis (Riggs 2013 J Clin Pharmacol
+  53:1028-1038), so a future extraction of that paper should reuse these five canonicals
+  rather than register siblings.
+gloss: canonical for Riggs empagliflozin study A cohort indicator
+section: Molecule-level physicochemical / developability attributes

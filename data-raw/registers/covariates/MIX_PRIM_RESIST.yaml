@@ -1,0 +1,49 @@
+names:
+- MIX_PRIM_RESIST
+type: binary
+scope: general
+units: (binary)
+description: Per-subject latent mixture-model class indicator for primary (intrinsic)
+  resistance in a tumor-size dynamics model. 1 = subject classified to the primary-resistant
+  subpopulation, in which the drug-induced tumor decay (kill) rate is structurally
+  zero, so the tumor only grows; 0 = subject classified to the primary-sensitive subpopulation,
+  in which the drug-induced decay rate is estimated. Not a measured clinical covariate
+  -- the assignment is the per-subject latent-class index from a NONMEM `$MIXTURE`
+  block. Time-fixed per subject.
+reference_category: 0 (primary-sensitive subpopulation; the majority class in the
+  founding paper).
+source_aliases:
+- alias: MIXNUM
+  note: '`MIXNUM` -- NONMEM mixture sub-population index. In Tan 2025 sub-population
+    2 is the resistant class (`IF(MIXNUM.EQ.2) KD = THETA(2)` with `THETA(2) = 0 FIX`),
+    so `MIX_PRIM_RESIST = as.integer(MIXNUM == 2)`. The paper labels the classes `SLD_r`
+    (resistant) and `SLD_s` (sensitive).'
+  from: header
+- alias: SLD_r
+  note: '`MIXNUM` -- NONMEM mixture sub-population index. In Tan 2025 sub-population
+    2 is the resistant class (`IF(MIXNUM.EQ.2) KD = THETA(2)` with `THETA(2) = 0 FIX`),
+    so `MIX_PRIM_RESIST = as.integer(MIXNUM == 2)`. The paper labels the classes `SLD_r`
+    (resistant) and `SLD_s` (sensitive).'
+  from: header
+- alias: SLD_s
+  note: '`MIXNUM` -- NONMEM mixture sub-population index. In Tan 2025 sub-population
+    2 is the resistant class (`IF(MIXNUM.EQ.2) KD = THETA(2)` with `THETA(2) = 0 FIX`),
+    so `MIX_PRIM_RESIST = as.integer(MIXNUM == 2)`. The paper labels the classes `SLD_r`
+    (resistant) and `SLD_s` (sensitive).'
+  from: header
+example_models:
+- Tan_2025_pazopanib_tumor_mrcc.R
+- Tan_2025_pazopanib_tumor_sts.R
+notes: Population probability of `MIX_PRIM_RESIST = 1` is recorded per model in `covariateData[[MIX_PRIM_RESIST]]$notes`;
+  for population simulation draw `MIX_PRIM_RESIST ~ Bernoulli(p)` per subject. The
+  structural signature is that the drug-kill term is zeroed while growth and any acquired-resistance
+  term are shared by both classes, which distinguishes primary resistance (no response
+  from the start) from acquired resistance (a response that wanes over time, usually
+  a separate `res` rate in the same model). General scope because a non-responding
+  class with no drug effect is a recurring feature of mixture tumor-growth-inhibition
+  models. Distinct from `MIX_NO_GROW` (growth fixed to zero, decay to a plateau) and
+  from `MIX_VAC_RELAPSE` (cure-vs-relapse after a single-dose vaccine, gating a signal-degradation
+  rate).
+gloss: 'canonical for binary mixture-model class indicator: primary-resistant (no
+  drug-induced tumor decay) vs primary-sensitive subpopulation'
+section: Occasion / period (IOV)
