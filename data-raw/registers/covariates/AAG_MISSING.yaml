@@ -1,0 +1,26 @@
+names:
+- AAG_MISSING
+type: binary
+scope: general
+units: (binary)
+description: 1 = baseline alpha-1-acid glycoprotein was not measured for this subject
+  and a population value was imputed; 0 = AAG measured. Time-fixed per subject.
+reference_category: 0 (AAG measured). Pairs with `AAG`, which carries the measured-or-imputed
+  value on the same record.
+source_aliases:
+- alias: A1AGLP_MISS
+  note: '`A1AGLP_MISS` -- used in `Yin_2024_soticlestat.R` (NONMEM $INPUT block).'
+  from: bullet
+example_models: Yin_2024_soticlestat.R
+notes: 'Member of the established `<COV>_MISSING` missing-indicator family (`ADA_MISSING`,
+  `CYP2C9_MISSING`, `SNP_CYP2C19_RS3814637_MISSING`, `SNP_CYP3A4_RS2242480_MISSING`):
+  a binary flag that distinguishes "value imputed because unmeasured" from a measured
+  value, so the imputed subjects are not silently treated as exchangeable with measured
+  ones. General scope because whole-trial AAG imputation recurs whenever a pooled
+  analysis spans trials that did not all collect the acute-phase protein panel (Yin
+  2024: four of eight trials). Note the two distinct modelling roles this family takes
+  -- a shift of the typical value (`ADA_MISSING` on clearance in `Suri_2018_brentuximab.R`)
+  versus a shift of the between-subject VARIANCE only (`AAG_MISSING` here); document
+  which applies in `covariateData[[AAG_MISSING]]$notes`.'
+gloss: canonical for alpha-1-acid-glycoprotein-result-missing indicator
+section: Inflammation markers

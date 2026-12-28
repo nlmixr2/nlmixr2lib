@@ -1,0 +1,491 @@
+---
+title: "Cefquinome PK/PD against Staphylococcus aureus in cattle (Ahmad 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome PK/PD against Staphylococcus aureus in cattle (Ahmad 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Ahmad 2015 is a veterinary PK/PD study of **cefquinome**, a fourth-generation
+cephalosporin, against *Staphylococcus aureus* for the treatment of septicemia
+in cattle. Six calves received 1 mg/kg intravenously; their serum was assayed
+for cefquinome and was also incubated *ex vivo* with *S. aureus* ATCC 12598 to
+build time-kill curves. The paper has two quantitative models, and this package
+carries one file for each:
+
+* `Ahmad_2015_cefquinome` -- a two-compartment PK model (Table 1) coupled to a
+  mechanism-based bacterial growth-and-kill model whose parameters were fitted
+  to the ex vivo time-kill curves (Results, Figure 3). The authors combined the
+  two to simulate dosing regimens (Figures 4 and 5).
+* `Ahmad_2015_cefquinome_pkpd_index` -- the inhibitory sigmoid Emax model of
+  the 24 h change in bacterial count against AUC24h/MIC (Table 5).
+
+* Article: <https://doi.org/10.3389/fmicb.2015.00588>
+
+```{r models}
+mod_pkpd <- readModelDb("Ahmad_2015_cefquinome")
+mod_idx <- readModelDb("Ahmad_2015_cefquinome_pkpd_index")
+ui_pkpd <- rxode2::rxode(mod_pkpd)
+ui_idx <- rxode2::rxode(mod_idx)
+cat(ui_pkpd$reference, "\n")
+```
+
+# Population
+
+Six healthy calves aged 6-10 months, body weight 185 +/- 10 kg, housed in
+Hubei, China, each received a single 1 mg/kg intravenous bolus of cefquinome
+sulfate into the jugular vein (Materials and methods, "Animals" and "Drug
+administration and sample collection"). Serum was sampled at 0.25, 0.5, 1, 2,
+3, 4, 6, 8, 12 and 24 h and assayed by HPLC-UV (LOQ 0.04 ug/mL). The challenge
+organism for the PD work is *S. aureus* ATCC 12598, a septic-arthritis isolate;
+its cefquinome MIC is 0.25 ug/mL and its MBC 0.5 ug/mL in both Mueller-Hinton
+broth and serum (Table 2). The MIC90 of 30 bovine isolates was also
+0.25 ug/mL. The model carries no covariates: all PK quantities are per kg of
+body weight.
+
+```{r population}
+str(ui_pkpd$population)
+```
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| `lvc` (V1) | 0.18 L/kg | Table 1 |
+| `lkel` (K10) | 0.67 1/h | Table 1 (unit printed 'l/h') |
+| `lk12` (K12) | 0.39 1/h | Table 1 |
+| `lk21` (K21) | 0.69 1/h | Table 1 |
+| `lkgrow` (knet) | 0.6915 1/h | Results, "In vitro and ex-vivo antimicrobial activity" |
+| `lbmax` (Bmax) | 10^9.25 CFU/mL | same paragraph, "(10E9.25)" |
+| `lkmax` (Emax) | 1.67 1/h | same paragraph |
+| `lec50` (EC50) | 0.06 ug/mL | same paragraph |
+| `lhill` (gamma) | 0.70 | same paragraph |
+| `linoc` | 10^6 CFU/mL, fixed | Materials and methods, ex vivo killing curves; Figures 4-5 start at 6 |
+| Bacterial ODE | `dB/dt = knet (1 - B/Bmax) B - Emax C^g/(EC50^g + C^g) B` | Materials and methods, first time-kill equation |
+| `e0` | +2.93 log10 CFU/mL | Table 5, 'E0' |
+| `emax` | -5.33 log10 CFU/mL | Table 5, 'EMAX' |
+| `lec50` (index model) | 36.96 h | Table 5, 'AUC24 h/MIC EC50' |
+| `lhill` (index model) | 2.74 | Table 5, 'Slope (N)' |
+| `mic` | 0.25 ug/mL, fixed | Table 2, serum MIC of ATCC 12598 |
+| Index equation | `E = e0 - (e0 - emax) C^N/(C^N + EC50^N)` | Materials and methods (printed with E0 and Emax swapped; see below) |
+| `addSd`, `addSd_log_cfu` | 0, fixed | not reported |
+
+# Part 1 - Pharmacokinetics
+
+## Secondary parameters of Table 1
+
+Table 1 reports the four micro-constant parameters alongside the secondary
+quantities WinNonlin derives from them. The packaged values must reproduce
+those to the precision printed.
+
+```{r pk-secondary}
+th <- ui_pkpd$theta
+v1 <- exp(th[["lvc"]]); k10 <- exp(th[["lkel"]])
+k12 <- exp(th[["lk12"]]); k21 <- exp(th[["lk21"]])
+s <- k10 + k12 + k21
+alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+beta <- k10 * k21 / alpha
+sec <- tibble::tibble(
+  Quantity = c("T1/2 alpha (h)", "T1/2 beta (h)", "CL (L/h/kg)", "Vss (L/kg)", "MRT (h)", "AUC0-inf (ug*h/mL)"),
+  Model = c(log(2) / alpha, log(2) / beta, k10 * v1, v1 * (1 + k12 / k21),
+            v1 * (1 + k12 / k21) / (k10 * v1), 1 / (k10 * v1)),
+  `Table 1` = c(0.48, 2.10, 0.12, 0.28, 2.30, 8.04)
+) |>
+  dplyr::mutate(`% diff` = 100 * (Model - `Table 1`) / `Table 1`)
+knitr::kable(sec, digits = 3, caption = "Secondary PK parameters implied by the packaged micro-constants versus Ahmad 2015 Table 1.")
+stopifnot(max(abs(sec$`% diff`)) < 5)
+```
+
+All six agree to within about 3%. AUC is the largest difference (8.29 versus
+8.04 h\*ug/mL): Table 1 averages the per-calf results, and the AUC implied by
+the averaged K10 and V1 need not equal the average AUC.
+
+## Replicating Figure 1 and the Figure 3 legend concentrations
+
+The legend of Figure 3 prints the mean serum cefquinome concentration at each
+sampling time after 1 mg/kg IV; these are the points of Figure 1.
+
+```{r pk-sim}
+obs_t <- c(0.25, 0.5, 1, 2, 4, 6, 8, 12)
+obs_c <- c(4.18, 3.35, 2.16, 1.1, 0.59, 0.21, 0.1, 0.03)
+grid <- sort(unique(c(seq(0, 24, by = 0.05), obs_t, 3, 24)))
+pk_events <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 1, evid = 1L, cmt = "central"),
+  data.frame(id = 1L, time = grid, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  dplyr::mutate(treatment = "1 mg/kg IV")
+pk_sim <- rxode2::rxSolve(mod_pkpd, events = pk_events, keep = "treatment") |>
+  as.data.frame()
+
+pk_chk <- data.frame(time = obs_t, observed = obs_c) |>
+  dplyr::mutate(
+    model = pk_sim$Cc[match(time, pk_sim$time)],
+    pct_diff = 100 * (model - observed) / observed
+  )
+knitr::kable(pk_chk, digits = 3, caption = "Typical-value serum cefquinome versus the mean concentrations printed in the Figure 3 legend.")
+stopifnot(
+  abs(median(abs(pk_chk$pct_diff))) < 12,
+  max(abs(pk_chk$pct_diff)) < 45
+)
+```
+
+```{r fig1, fig.cap = "Replicates Figure 1 of Ahmad 2015: serum cefquinome after 1 mg/kg IV (line: packaged model; points: the mean concentrations printed in the Figure 3 legend)."}
+ggplot(dplyr::filter(pk_sim, time > 0, time <= 12), aes(time, Cc)) +
+  geom_line(colour = "firebrick") +
+  geom_point(data = pk_chk, aes(time, observed), shape = 1, size = 2.5) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Cefquinome (ug/mL)")
+```
+
+The model tracks the 0.25-2 h points to within about 7%, underpredicts the
+4 h point by 12% and overpredicts the 6-12 h points by 26-38%. The terminal slope is right (the observed 6-12 h
+points imply a half-life of 2.14 h, the model's beta half-life is 2.14 h); the
+offset in the tail reflects that the parameters are averages of six per-calf
+fits rather than a fit to the mean profile.
+
+## PKNCA validation against Table 1
+
+```{r pknca}
+# Solve on the paper's sampling grid (0.25-24 h) plus the dose time.
+nca_events <- dplyr::bind_rows(
+  dplyr::filter(pk_events, evid == 1L),
+  data.frame(id = 1L, time = c(0, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, 24), amt = NA_real_,
+             evid = 0L, cmt = "central", dvid = 1L, treatment = "1 mg/kg IV")
+)
+nca_in <- rxode2::rxSolve(mod_pkpd, events = nca_events, keep = "treatment") |>
+  as.data.frame() |>
+  # rxSolve() omits the id column for a single subject.
+  dplyr::mutate(id = 1L) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+# The time-zero record of an IV bolus is the post-dose C0 = Dose / V1, which
+# anchors AUC0-inf; check it is present instead of adding a zero row.
+stopifnot(abs(nca_in$Cc[nca_in$time == 0] - 1 / v1) < 1e-6)
+
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  dplyr::filter(pk_events, evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  route = "intravascular"
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE, vss.obs = TRUE, mrt.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~aucinf.obs, ~half.life, ~cl.obs, ~vss.obs, ~mrt.obs,
+  "1 mg/kg IV", 8.04, 2.10, 0.12, 0.28, 2.30
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(aucinf.obs = "h*ug/mL", half.life = "h", cl.obs = "L/h/kg", vss.obs = "L/kg", mrt.obs = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "PKNCA on the simulated 1 mg/kg IV profile (paper sampling times) versus Ahmad 2015 Table 1. * differs by >20%.")
+```
+
+No row differs by more than 20%.
+
+# Part 2 - Mechanism-based PK/PD model
+
+## Replicating the ex vivo fit (Figure 3)
+
+The authors incubated about 10^6 CFU/mL of *S. aureus* ATCC 12598 for 24 h in
+serum sampled at each time after dosing, and fitted the bacterial ODE to the
+counts under the assumption that cefquinome in each tube decays at
+0.15 1/h during the incubation (Results). Setting the packaged model's PK to
+that static-tube situation -- no peripheral exchange, elimination 0.15 1/h,
+starting concentration equal to the serum sample's -- must therefore reproduce
+the simulated curves of Figure 3. The starting count, 10^6.33 CFU/mL, is read
+from the figure.
+
+```{r exvivo}
+mod_tube <- mod_pkpd |>
+  rxode2::ini(lkel = log(0.15), lk12 = log(1e-9), linoc = log(10^6.33))
+
+tubes <- data.frame(
+  sample = c("Control", "T=0.25 h", "T=0.5 h", "T=1 h", "T=2 h", "T=4 h", "T=6 h", "T=8 h", "T=12 h"),
+  conc = c(0, 4.18, 3.35, 2.16, 1.1, 0.59, 0.21, 0.1, 0.03)
+)
+tgrid <- seq(0, 24, by = 0.25)
+tube_events <- dplyr::bind_rows(lapply(seq_len(nrow(tubes)), function(i) {
+  dplyr::bind_rows(
+    data.frame(id = i, time = 0, amt = tubes$conc[i] * v1, evid = 1L, cmt = "central"),
+    data.frame(id = i, time = tgrid, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  )
+})) |>
+  dplyr::filter(!(evid == 1L & amt == 0))
+tube_sim <- rxode2::rxSolve(mod_tube, events = tube_events) |>
+  as.data.frame() |>
+  dplyr::mutate(sample = factor(tubes$sample[id], levels = tubes$sample))
+# Every tube starts from the same inoculum.
+stopifnot(all(abs(tube_sim$log_cfu[tube_sim$time == 0] - 6.33) < 1e-6))
+
+# Values read from the simulated curves of Figure 3 by the maintainers.
+fig3 <- tibble::tribble(
+  ~sample, ~time, ~paper,
+  "Control", 12, 9.15,
+  "Control", 24, 9.25,
+  "T=0.25 h", 12, 2.05,
+  "T=2 h", 12, 3.00,
+  "T=4 h", 24, 3.55,
+  "T=6 h", 12, 5.10,
+  "T=6 h", 24, 6.28,
+  "T=8 h", 6, 5.93,
+  "T=8 h", 24, 8.07,
+  "T=12 h", 24, 9.18
+)
+fig3_chk <- fig3 |>
+  dplyr::left_join(dplyr::select(tube_sim, sample, time, log_cfu) |>
+                     dplyr::mutate(sample = as.character(sample)), by = c("sample", "time")) |>
+  dplyr::mutate(diff = log_cfu - paper)
+knitr::kable(fig3_chk, digits = 2, caption = "Packaged model in the ex vivo set-up versus the simulated curves of Figure 3 (log10 CFU/mL).")
+stopifnot(max(abs(fig3_chk$diff)) < 0.2)
+```
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Ahmad 2015: ex vivo time-kill curves of S. aureus ATCC 12598 in serum sampled at the times shown after 1 mg/kg IV."}
+ggplot(tube_sim, aes(time, log_cfu, colour = sample)) +
+  geom_line() +
+  coord_cartesian(ylim = c(2, 10)) +
+  labs(x = "Incubation time (h)", y = "log10 CFU/mL", colour = "Serum sample")
+```
+
+Every curve agrees with the paper's to within the reading precision of the
+figure, which confirms the transcription of all five PD parameters and of the
+equation without the natural-death term (see Assumptions and deviations).
+
+## Dosing simulations (Figures 4 and 5)
+
+```{r regimens}
+sim_regimen <- function(dose, tau, n, label, tend) {
+  dose_t <- seq(0, by = tau, length.out = n)
+  dplyr::bind_rows(
+    data.frame(time = dose_t, amt = dose, evid = 1L),
+    data.frame(time = seq(0, tend, by = 0.25), amt = NA_real_, evid = 0L, dvid = 1L)
+  ) |>
+    dplyr::mutate(regimen = label, cmt = "central")
+}
+fig4_doses <- c(0.5, 1, 2, 2.5, 5)
+fig4_ev <- dplyr::bind_rows(lapply(seq_along(fig4_doses), function(i) {
+  sim_regimen(fig4_doses[i], 24, 1, paste(fig4_doses[i], "mg/kg"), 48) |> dplyr::mutate(id = i)
+}))
+fig4_sim <- rxode2::rxSolve(mod_pkpd, events = fig4_ev, keep = "regimen") |> as.data.frame()
+
+fig4_tab <- fig4_sim |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    C0 = max(Cc),
+    `nadir (model)` = min(log_cfu),
+    `time of nadir (model, h)` = time[which.min(log_cfu)],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    dose = as.numeric(sub(" mg/kg", "", regimen)),
+    `nadir (Figure 4)` = c(5.77, 5.47, 4.87, 4.60, 3.60)[match(dose, fig4_doses)],
+    `time of nadir (Figure 4, h)` = c(2.5, 5, 10, 10.5, 15)[match(dose, fig4_doses)]
+  ) |>
+  dplyr::arrange(dose) |>
+  dplyr::select(-dose)
+knitr::kable(fig4_tab, digits = 2, caption = "Single-dose simulations: packaged model versus the curves of Figure 4 (log10 CFU/mL).")
+```
+
+```{r fig4, fig.cap = "Single intravenous doses (doses identified from the Figure 4 peak concentrations): log10 CFU/mL from the packaged model."}
+ggplot(fig4_sim, aes(time, log_cfu, colour = regimen)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "log10 CFU/mL", colour = "Dose")
+```
+
+```{r fig5, fig.cap = "Replicates the regimens of Figure 5 of Ahmad 2015 over 3 days with the packaged model."}
+fig5_def <- tibble::tribble(
+  ~dose, ~tau, ~n, ~label,
+  1, 12, 6, "1 mg/kg q12h",
+  1, 24, 3, "1 mg/kg q24h",
+  2, 24, 3, "2 mg/kg q24h",
+  2, 12, 6, "2 mg/kg q12h",
+  5, 24, 3, "5 mg/kg q24h"
+)
+fig5_ev <- dplyr::bind_rows(lapply(seq_len(nrow(fig5_def)), function(i) {
+  sim_regimen(fig5_def$dose[i], fig5_def$tau[i], fig5_def$n[i], fig5_def$label[i], 96) |>
+    dplyr::mutate(id = i)
+}))
+fig5_sim <- rxode2::rxSolve(mod_pkpd, events = fig5_ev, keep = "regimen") |> as.data.frame()
+stopifnot(all(abs(fig5_sim$log_cfu[fig5_sim$time == 0] - 6) < 1e-6))
+ggplot(fig5_sim, aes(time, log_cfu, colour = regimen)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "log10 CFU/mL", colour = "Regimen")
+
+fig5_72 <- fig5_sim |>
+  dplyr::filter(time == 72) |>
+  dplyr::select(regimen, log_cfu)
+knitr::kable(fig5_72, digits = 2, caption = "log10 CFU/mL at 72 h.")
+# The paper's conclusion: 2 mg/kg every 12 h for 3 days is bactericidal
+# (at least a 3 log10 reduction from the 10^6 CFU/mL start).
+stopifnot(fig5_72$log_cfu[fig5_72$regimen == "2 mg/kg q12h"] < 3)
+```
+
+The packaged model kills far faster than the authors' own regimen simulations.
+After a single 1 mg/kg dose it reaches 3.3 log10 CFU/mL at 12 h, where
+Figure 4 shows a nadir of about 5.5. The difference cannot be fixed by
+re-reading any one value, because no kill rate that depends only on the
+plotted serum concentration can produce Figure 4. At each curve's nadir the
+net rate is zero, so the kill rate equals the growth rate there, and the same
+kill rate requires the same concentration. Figure 4 puts the nadirs at about
+2.5 h after 0.5 mg/kg and 15 h after 5 mg/kg, where the serum concentrations
+differ more than six-fold:
+
+```{r zero-net}
+nadir_conc <- fig4_sim |>
+  dplyr::mutate(dose = as.numeric(sub(" mg/kg", "", regimen))) |>
+  dplyr::inner_join(
+    data.frame(dose = fig4_doses, time = c(2.5, 5, 10, 10.5, 15)),
+    by = c("dose", "time")
+  ) |>
+  dplyr::select(dose, `Figure 4 nadir time (h)` = time, `serum Cc at that time (ug/mL)` = Cc)
+knitr::kable(nadir_conc, digits = 3)
+stopifnot(max(nadir_conc[[3]]) / min(nadir_conc[[3]]) > 5)
+```
+
+The parameters printed in the text, and the ex vivo curves they reproduce
+exactly, are what this package carries. The simulations of Figures 4 and 5
+were run in mlxplore with code that was not published. Their plateau is also
+10^8 rather than 10^9.25 CFU/mL, so they did not use the printed parameter
+set. The paper's conclusion that 2 mg/kg every 12 h for 3 days is bactericidal
+holds under the packaged model. The packaged model also makes 1 mg/kg every
+12 h bactericidal, where Figure 5 shows that regimen failing. Values of log_cfu below 0 mean fewer than one
+CFU/mL on average; the ODE has no extinction threshold, and the 72 h values
+for the q12h regimens sit at or near the -12 floor of the observation.
+
+# Part 3 - AUC24h/MIC sigmoid Emax model (Table 5)
+
+## Back-solving the published targets
+
+```{r targets}
+thi <- ui_idx$theta
+e0 <- thi[["e0"]]; emax <- thi[["emax"]]
+ec50 <- exp(thi[["lec50"]]); hill <- exp(thi[["lhill"]])
+mic <- thi[["mic"]]
+effect_of <- function(ce) e0 - (e0 - emax) * ce^hill / (ce^hill + ec50^hill)
+index_for <- function(E) ec50 * ((e0 - E) / (E - emax))^(1 / hill)
+tg <- tibble::tibble(
+  Target = c("Bacteriostatic (E = 0)", "Bactericidal, 99.9% (E = -3)", "Eradication, 99.99% (E = -4)"),
+  E = c(0, -3, -4),
+  `Table 5 AUC24h/MIC (h)` = c(29.71, 51.97, 67.51)
+) |>
+  dplyr::mutate(`Model AUC24h/MIC (h)` = index_for(E))
+knitr::kable(tg, digits = 2)
+stopifnot(max(abs(tg$`Model AUC24h/MIC (h)` - tg$`Table 5 AUC24h/MIC (h)`)) < 0.05)
+```
+
+Read literally, the printed equation starts at Table 5's EMAX (-5.33) at zero
+exposure and rises towards E0 (+2.93), so bacteria would grow more as exposure
+increases. That reading puts E = 0 at an AUC24h/MIC of
+`r round(ec50 * ((0 - emax) / (e0 - 0))^(1 / hill), 1)` h rather than 29.71 h.
+Only the reading in which E0 is the zero-exposure value, as the paper's own
+definitions state, reproduces the three targets.
+
+```{r fig-sigmoid, fig.cap = "Inhibitory sigmoid Emax relationship of Table 5 (24 h change in log10 CFU/mL against AUC24h/MIC)."}
+ce_grid <- 10^seq(0, 3, length.out = 200)
+ggplot(data.frame(ce = ce_grid, E = effect_of(ce_grid)), aes(ce, E)) +
+  geom_line() +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dotted") +
+  scale_x_log10() +
+  labs(x = "AUC24h/MIC (h)", y = "Change in log10 CFU/mL over 24 h")
+```
+
+## The packaged ODE reproduces the per-interval change
+
+```{r idx-ode}
+levels_ce <- c(0, 10, 29.71, 51.97, 67.51, 200)
+idx_events <- dplyr::bind_rows(lapply(seq_along(levels_ce), function(i) {
+  data.frame(id = i, time = c(0, 24), amt = NA_real_, evid = 0L, cmt = "bact",
+             AUC_CEFQ = levels_ce[i] * mic, ce_level = levels_ce[i])
+}))
+idx_sim <- rxode2::rxSolve(mod_idx, events = idx_events, keep = "ce_level") |> as.data.frame()
+idx_chk <- idx_sim |>
+  dplyr::group_by(ce_level) |>
+  dplyr::summarise(`Delta log10 (state)` = log10(bact[time == 24]) - log10(bact[time == 0]), .groups = "drop") |>
+  dplyr::mutate(`Sigmoid E` = effect_of(ce_level), `abs diff` = abs(`Delta log10 (state)` - `Sigmoid E`))
+knitr::kable(idx_chk, digits = 4)
+stopifnot(max(idx_chk$`abs diff`) < 1e-5)
+```
+
+## Dose and T>MIC calculations
+
+The paper converts the targets into once-daily doses with
+`Dose = (AUC24h/MIC) * MIC * CL / (fu * F)` and reports the fraction of the
+interval above the MIC with `T>MIC = ln(D / (Vd * MIC)) * T1/2beta / ln(2) * 100 / 24`.
+
+```{r dose}
+dose_tab <- tibble::tibble(
+  Target = c("Bacteriostatic", "Bactericidal", "Eradication"),
+  `AUC24h/MIC (h)` = c(29.71, 51.97, 67.51),
+  `Printed dose (mg/kg)` = c(3.6, 6.4, 8.3),
+  `Dose at MIC 0.25, CL 0.12, fu = F = 1` = `AUC24h/MIC (h)` * 0.25 * 0.12,
+  `Printed T>MIC (%)` = c(50, 57, 60),
+  `T>MIC from printed dose (%)` = log(`Printed dose (mg/kg)` / (0.28 * 0.25)) * 2.10 / log(2) * 100 / 24
+)
+knitr::kable(dose_tab, digits = 2)
+stopifnot(max(abs(dose_tab$`T>MIC from printed dose (%)` - dose_tab$`Printed T>MIC (%)`)) < 1)
+```
+
+The T>MIC values follow from the printed doses with Vss = 0.28 L/kg, T1/2beta =
+2.10 h and MIC = 0.25 ug/mL. The printed doses themselves are about four times
+what the dose equation gives with the paper's MIC and clearance, and they are
+close to what it gives with the MIC set to 1 ug/mL. The paper does not report
+the protein binding or bioavailability it used, so this cannot be settled from
+the text. The packaged models do not depend on these doses.
+
+# Assumptions and deviations
+
+* **Natural-death term.** The paper prints two forms of the bacterial ODE, the
+  second with an extra `- kdeath * B` term, and reports "the net killing rate
+  was 0.95 h-1" alongside the fitted values. The packaged model uses the first
+  form, the one the paper states was fitted to the ex vivo curves. With it the
+  printed knet, Bmax, Emax, EC50 and gamma reproduce Figure 3, including its
+  drug-free control (above). Subtracting 0.95 1/h of natural death from a net
+  growth rate of 0.69 1/h would make the drug-free control decline, which
+  Figure 3 contradicts.
+* **In vitro serum decay.** The 0.15 1/h decay of cefquinome in the incubation
+  tubes is part of the ex vivo experiment, not of the animal. It is therefore
+  not in the packaged model; the vignette applies it by overriding the PK
+  parameters for the Figure 3 replication only.
+* **Inoculum.** `linoc` is fixed at the paper's nominal 10^6 CFU/mL, the
+  starting value of Figures 4 and 5; Figure 3 starts at about 10^6.33 CFU/mL,
+  which the replication above uses.
+* **Figures 4 and 5 are not reproduced.** See "Dosing simulations" above. The
+  Figure 4 caption and text list doses of 0.5, 1, 2.5, 5 and 7.5 mg/kg, but the
+  peak concentrations plotted (about 2.8, 5.6, 11, 14 and 28 ug/mL, equal to
+  dose / 0.18 L/kg) correspond to 0.5, 1, 2, 2.5 and 5 mg/kg, which is what
+  is simulated here.
+* **Total concentration.** The kill rate is driven by total serum cefquinome,
+  as in the paper, which measured both PK and the ex vivo effect in serum and
+  reports no protein binding.
+* **Index model.** The Table 5 sigmoid is written with the canonical roles
+  (`e0` the zero-exposure value, `emax` the maximal effect); see "Back-solving
+  the published targets". AUC24h/MIC is not divided by 24 h. The 24 h change is
+  spread uniformly over the interval, so only the values at multiples of 24 h
+  correspond to what the paper measured.
+* **Variability.** The paper fitted no population model: Table 1 lists mean +/-
+  SD of six per-calf fits and the PD fits report point estimates only. Both
+  models are typical-value models with residual SDs fixed at 0.
+* **K10 unit.** Table 1 prints the unit of K10 as 'l/h'; it is a first-order
+  rate constant in 1/h (CL = K10 * V1 = 0.12 L/h/kg, as Table 1 also reports).
+* **Errata.** A search of Europe PMC on 2026-12-24 found no erratum or
+  correction for this article.

@@ -1,0 +1,17 @@
+names:
+- qdia
+type: paper-named-param
+role: Countercurrent dialysate flow rate through a hemofilter or dialyser. Enters
+  the effluent flow, `qeff = qdia + qfil`.
+source_aliases:
+- alias: Q_DIA
+  note: '`Q_DIA`, `DIA`, `dialysate flow rate`'
+  from: header
+- alias: DIA
+  note: '`Q_DIA`, `DIA`, `dialysate flow rate`'
+  from: header
+example_models: McKnite_2026_midazolam_crrt.R
+notes: Zero for a pure hemofiltration (CVVH) prescription; non-zero for CVVHD and
+  CVVHDF.
+gloss: canonical dialysate flow rate
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

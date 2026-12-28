@@ -1,0 +1,23 @@
+names:
+- DOSE_1P8MG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject or dose record is in the 1.8 mg dose-level cohort, 0 = any
+  other dose level. Route-neutral (SC / IV / oral); typically per-subject in fixed-arm
+  randomizations (e.g., Overgaard 2016's SCALE Diabetes trial arm assignment 1.8 mg
+  vs 3.0 mg liraglutide). "P" is the decimal-point token used across the `DOSE_<N>MG`
+  family for fractional doses (analogous to `1P2`, `2P4` if those siblings are added
+  in future).
+reference_category: 0 (any non-1.8 mg dose level in the source study; for Overgaard
+  2016 the reference is the 3.0 mg liraglutide arm).
+example_models: Overgaard_2016_liraglutide.R
+notes: Sibling of `DOSE_50MG`, `DOSE_70MG`, `DOSE_130MG`, `DOSE_260MG`, `DOSE_400MG`;
+  member of the `DOSE_<N>MG` family of dose-level indicators. The `1P8` token spells
+  the decimal 1.8 with `P` = period; if a future paper adds a `DOSE_2P4MG` or `DOSE_0P6MG`
+  sibling, follow the same convention. In Overgaard 2016 the indicator marks the SCALE
+  Diabetes 1.8 mg-arm subjects vs the 3.0 mg reference so the paper can quantify (and
+  formally rule out) a dose-linearity break within the SCALE-Diabetes cohort; the
+  estimated log-scale coefficient of +0.02 (95% CI -0.03 to 0.08) confirms dose proportionality.
+gloss: canonical for 1.8 mg dose-level indicator
+section: Formulation / assay / study

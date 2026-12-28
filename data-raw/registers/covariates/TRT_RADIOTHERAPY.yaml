@@ -1,0 +1,26 @@
+names:
+- TRT_RADIOTHERAPY
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-arm indicator: 1 = the subject''s regimen includes
+  external-beam radiotherapy, given on the schedule fixed by the source study design;
+  0 = no radiotherapy. Time-fixed per subject. The radiation dose and fractionation
+  are not carried by this column -- a model that uses it encodes the schedule itself
+  (dose per fraction, treatment window) as fixed design parameters, so a different
+  schedule is simulated by overriding those parameters, not this indicator.'
+reference_category: 0 (no radiotherapy; in `Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse.R`
+  the untreated control cohort).
+source_aliases:
+- alias: RT1
+  note: '`RT1` -- Hodson 2023 NONMEM Code S1 flag, derived from the treatment-cohort
+    code (`TRT > 1` -> 1; every fitted cohort other than the control received radiotherapy).'
+  from: bullet
+example_models: Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse.R
+notes: 'Specific scope. A non-drug member of the `TRT_` treatment-arm family, alongside
+  `TRT_PBT` and `TRT_WATCHFUL_WAITING`: radiotherapy has no INN, so the modality is
+  spelled out. Distinct from `PRIOR_RADIATION`, which flags radiotherapy received
+  *before* the analysed treatment as a baseline characteristic; here radiotherapy
+  is part of the modelled treatment.'
+gloss: canonical for radiotherapy treatment-arm indicator
+section: Formulation / assay / study

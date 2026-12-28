@@ -1,0 +1,19 @@
+names:
+- SNP_ABCC4_1497CT_CARRIER
+type: binary
+scope: specific
+units: (binary)
+description: Binary carrier indicator for the ABCC4 (MRP4) c.1497C>T variant. 1 =
+  subject carries at least one 1497T allele (heterozygous CT or homozygous TT); 0
+  = homozygous 1497CC wild-type. In the Sanchez 2011 cohort no 1497TT homozygotes
+  were observed, so the indicator is effectively a heterozygous-vs-wild-type indicator
+  in this dataset.
+reference_category: 0 (homozygous 1497CC wild-type)
+example_models: Sanchez_2011_efavirenz.R
+notes: 'Time-fixed per subject (germline genotype). Sanchez 2011 Table 2 reports 121
+  (96.80%) CC wild-type, 4 (3.20%) CT heterozygous, 0 (0.00%) TT homozygous out of
+  n = 125 successfully genotyped patients. Multiplicative factor 0.793 on CL/F for
+  1497CT carriers (Discussion paragraph 8: ''EFV CL/F decreased by a factor of 0.79
+  for patients with a heterozygous genotype, possibly due to a decreased protein expression'').'
+gloss: canonical for binary carrier indicator for the ABCC4 c.1497C>T variant
+section: Pharmacogenomic SNPs

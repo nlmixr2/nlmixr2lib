@@ -1,0 +1,11 @@
+names:
+- 5oh
+role: '5-hydroxy metabolite of the parent drug: 5-hydroxyomeprazole for omeprazole,
+  5-hydroxyflunixin for flunixin. Member of the positional-hydroxy family (`3oh` /
+  `5oh` / `7oh` / ...); the parent drug of the model disambiguates.'
+example_models:
+- Zhao_2018_omeprazole.R
+- Chou_2022_flunixin_cattle_pbpk.R
+- Chou_2022_flunixin_swine_pbpk.R
+gloss: canonical 5-hydroxy metabolite suffix
+section: Per-paper additions (2026-05-28 naming audit)
