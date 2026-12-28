@@ -1,0 +1,34 @@
+names:
+- CP_J591_M
+type: continuous
+scope: specific
+units: M
+description: 'Molar concentration of free (unbound) humanized anti-PSMA monoclonal
+  antibody J591 in plasma, supplied directly as a time-varying covariate column (the
+  measured blood input function of a tumor tissue-kinetic model) rather than computed
+  from a coupled PK model. The model reads it as the antibody presented to the tumor
+  cell surface -- it drives the non-linear, antigen-saturable binding term `kon *
+  CP_J591_M * (agtot - complex)` and also contributes a fixed blood-pool fraction
+  to the observed tumor region-of-interest signal. The plasma pool is assumed not
+  depleted by tumor binding (one-way coupling). Values must be interpolated linearly
+  between the supplied times. Units: mol/L (the model''s binding, antigen and tumor
+  states are all molar, matching the fitted `kon` in M^-1 h^-1 and total antigen concentration
+  in M).'
+example_models:
+- Fung_2016_J591_i124_mouse.R
+- Fung_2016_J591_zr89_mouse.R
+notes: 'Reference: used as a time-varying regressor declared `linear(CP_J591_M)`,
+  so rxode2 interpolates linearly between scans; 0 before injection. Specific scope;
+  J591-specific. Follows the `CP_<DRUG>_<UNITS>` precedent (`CP_RIF_UM`, `CP_ERLOTINIB_KBQML`,
+  `CP_ABEMACICLIB_UM`), using the antibody clone name J591 as the drug token (the
+  humanized anti-PSMA mAb has no separate INN in the source). Distinct in role from
+  the perpetrator-drug members of the family that enter a competitive-inhibition denominator:
+  this one is a physiological input function, so a downstream user who substitutes
+  their own plasma antibody profile changes the model''s driving exposure. The per-animal
+  heart-VOI curve is not tabulated in molar units in Fung 2016, so users supply the
+  observed or an assumed plasma antibody profile. The binding is non-linear in `CP_J591_M`
+  (saturable antigen), so the supplied concentration must be in genuine molar units,
+  not an arbitrarily scaled surrogate.'
+gloss: canonical for the plasma free J591 antibody concentration as the input function
+  of a tumor immunokinetic model
+section: Receptor-binding ligand selection and pharmacological-chain inputs

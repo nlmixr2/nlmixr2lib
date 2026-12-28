@@ -12,6 +12,8 @@ Sheng_2020_mycophenolic_acid <- function() {
   vignette <- "Sheng_2020_mycophenolic_acid"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c("lehcp")
+
   compartmentData <- list(
     depot = list(
       analyte = "mycophenolate mofetil (MMF), plus recycled MPA expressed as MMF-mass equivalents",

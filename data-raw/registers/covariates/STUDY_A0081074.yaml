@@ -1,0 +1,16 @@
+names:
+- STUDY_A0081074
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from Pfizer study A0081074, the phase I pharmacokinetic study
+  of pregabalin in pediatric patients aged 1 month to 16 years with focal (partial)
+  onset seizures; 0 = any other study in the Chan 2021 pooled pediatric + adult population
+  PK analysis.
+reference_category: 0 (the adult studies and the phase III pediatric study A0081041).
+example_models: Chan_2021_pregabalin.R
+notes: Member of the `STUDY_<id>` family, named for the sponsor protocol number the
+  control stream branches on. Pairs with `STUDY_A0081041`; at most one of the two
+  is 1 per record.
+gloss: canonical for the pregabalin phase I pediatric PK study A0081074 cohort indicator
+section: Formulation / assay / study

@@ -1,0 +1,24 @@
+names:
+- SCORE_CDAI_DELTA
+type: continuous
+scope: general
+units: (score)
+description: 'Signed change in the Crohn''s Disease Activity Index from the subject''s
+  baseline, `SCORE_CDAI_DELTA = CDAI(t) - CDAI(baseline)`. **Negative values are improvement**
+  (a CDAI-70 clinical response is `SCORE_CDAI_DELTA <= -70`, a CDAI-100 response `<=
+  -100`). The assessment time is not part of the name and must be recorded per model
+  in `covariateData[[SCORE_CDAI_DELTA]]$notes`. Units: CDAI points.'
+source_aliases:
+- alias: CEOICDAI
+  note: '`CEOICDAI` -- Moein 2026 control-stream column, "CDAI change at the end of
+    induction".'
+  from: bullet
+example_models: Moein_2026_crohns_sescd.R
+notes: 'Reference: entered uncentred as a linear term on a logit; `SCORE_CDAI_DELTA
+  = 0` (no change from baseline) is the anchor at which the intercept is defined.
+  The sign and suffix follow the `LDLC_DELTA` / `PGE2_DELTA` signed-change family.
+  Distinct from `SCORE_CDAI`, which carries the score itself (usually the baseline);
+  a model that needs both supplies both columns. Defined only for Crohn''s disease
+  patients.'
+gloss: canonical for change in Crohn's Disease Activity Index from baseline
+section: Inflammatory-bowel-disease disease-activity covariates

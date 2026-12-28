@@ -1,0 +1,316 @@
+---
+title: "Vincristine in dogs with transmissible venereal tumour (Hantrakul 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vincristine in dogs with transmissible venereal tumour (Hantrakul 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Hantrakul_2014_vincristine_dog")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1292/jvms.14-0180>
+* Model: `Hantrakul_2014_vincristine_dog`
+
+> `r ui$description`
+
+Hantrakul and colleagues gave six crossbred dogs with naturally occurring
+canine transmissible venereal tumour (TVT) vincristine sulfate 0.7 mg/m2 as an
+intravenous dose, measured plasma vincristine by LC-MS/MS, and characterised
+each dog's profile with a two-compartment model in PK Solutions 2.0. Table 3
+reports the mean +/- SD of the six individual estimates. There is no
+population (mixed-effects) model, so the packaged model carries the means as
+typical values with no between-animal variability.
+
+# Population
+
+Six crossbred dogs (three male, three female), 2-5 years old and weighing
+11-29 kg, with TVT confirmed by cytology and histology (Materials and methods,
+Animals). Blood was drawn from the cephalic vein at 0, 5, 10, 15, 30 and 45
+min and 1, 2, 4, 6, 8, 12, 24 and 48 h after the first dose; vincristine was
+quantifiable only up to 120 min (Results, Pharmacokinetic analysis). The assay
+LLOQ was 0.5 ng/mL. The same dose was repeated weekly, 3-8 times, until the
+tumour disappeared; five of six dogs reached complete remission, which the
+paper reports descriptively without an exposure-response model.
+
+Because clearance and volume are per kilogram, the model needs no body-weight
+covariate: doses are entered in ug/kg and `Cc` is returned in ng/mL.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure: two-compartment, IV bolus, first-order elimination from central | -- | Abstract; Methods, Pharmacokinetic study; Discussion |
+| `lcl` | log(0.010) L/min/kg | Table 3, Cl 0.010 +/- 0.001 L/min/kg |
+| `lvc` | log(0.010 x 2349 / 119) = log(0.1974) L/kg | Derived: Table 3 Cl, AUC 2349 +/- 317 ng.min/mL, Cp0 119 +/- 18.0 ng/mL (Vc = CL x AUC / Cp0) |
+| `lk12` | log(0.094) 1/min | Table 3, K12 0.094 +/- 0.035 1/min |
+| `lk21` | log(0.029) 1/min | Table 3, K21 0.029 +/- 0.012 1/min |
+| `kel <- cl / vc` | 0.0507 1/min = Cp0 / AUC | Derived |
+| Residual error | `propSd` fixed 0 (not reported) | -- |
+| `Cc <- central / vc` | ug/kg / (L/kg) = ng/mL | Table 3 units; Figure 1 axis |
+| Dose | 0.7 mg/m2 IV; 23.5 ug/kg used here (= CL x AUC) | Methods, Drug administration; Table 3 |
+
+# Dose per kilogram
+
+The dose was given per square metre of body surface area, but Table 3 is per
+kilogram. The dose per kilogram that the Table 3 means imply is CL x AUC =
+0.010 L/min/kg x 2349 ng.min/mL = 23.5 ug/kg. The conventional canine
+body-surface-area formula, BSA (m2) = 0.101 x WT^(2/3), gives 0.7 mg/m2 as
+31.8 ug/kg for an 11 kg dog and 23.0 ug/kg for a 29 kg dog, so 23.5 ug/kg lies
+inside the range the study weights produce. It is used for every simulation
+below.
+
+```{r dose}
+dose_per_kg <- function(wt) 700 * 0.101 * wt^(2 / 3) / wt
+round(dose_per_kg(c(11, 20, 29)), 1)
+dose <- 0.010 * 2349
+dose
+stopifnot(dose > dose_per_kg(29), dose < dose_per_kg(11))
+```
+
+# Typical-value simulation
+
+```{r sim}
+obs_times <- sort(unique(c(seq(0, 10, by = 0.1), seq(10, 120, by = 0.5), seq(120, 1440, by = 5))))
+events <- bind_rows(
+  data.frame(id = 1L, time = 0, amt = dose, evid = 1L, cmt = "central"),
+  data.frame(id = 1L, time = obs_times, amt = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(time, desc(evid))
+
+sim <- rxode2::rxSolve(mod, events, returnType = "data.frame",
+                       atol = 1e-12, rtol = 1e-10)
+sim <- sim |> mutate(id = 1L, treatment = "0.7 mg/m2 IV (23.5 ug/kg)")
+```
+
+## Check against the closed-form two-compartment solution
+
+The ODE solve is checked against the analytical bolus solution built from the
+same four parameters. Both sides use identical parameter values, so the only
+difference is numerical error and a tight bound is appropriate.
+
+```{r closed-form}
+cl <- 0.010; vc <- 0.010 * 2349 / 119; k12 <- 0.094; k21 <- 0.029
+kel <- cl / vc
+s <- kel + k12 + k21
+alpha <- (s + sqrt(s^2 - 4 * kel * k21)) / 2
+beta <- (s - sqrt(s^2 - 4 * kel * k21)) / 2
+A <- dose / vc * (alpha - k21) / (alpha - beta)
+B <- dose / vc * (k21 - beta) / (alpha - beta)
+closed_form <- function(t) A * exp(-alpha * t) + B * exp(-beta * t)
+
+chk <- sim |> filter(time > 0) |> mutate(cf = closed_form(time), rel = Cc / cf - 1)
+max(abs(chk$rel))
+stopifnot(max(abs(chk$rel)) < 1e-5)
+```
+
+# Replicate Figure 1
+
+Figure 1 shows the mean +/- SD plasma concentrations of the six dogs. The
+means below were digitised by the maintainers from the marker centres of the
+published figure (log axis calibrated on the 1, 10 and 100 ng/mL gridlines,
+time axis on the 20-min ticks).
+
+```{r fig1-data}
+fig1 <- data.frame(
+  time = c(5, 10, 15, 30, 45, 60, 120),
+  obs_mean = c(92.1, 31.4, 16.2, 10.0, 6.20, 4.97, 3.31)
+)
+```
+
+```{r fig1, fig.cap = "Replicates Figure 1 of Hantrakul 2014: typical-value prediction (line) against the digitised mean concentrations (points)."}
+ggplot(sim |> filter(time <= 180, time > 0), aes(time, Cc)) +
+  geom_line(colour = "steelblue", linewidth = 1) +
+  geom_point(data = fig1, aes(time, obs_mean), shape = 8, size = 2.5) +
+  scale_y_log10(limits = c(1, 150)) +
+  scale_x_continuous(breaks = seq(0, 180, by = 20)) +
+  labs(x = "Time (minutes)", y = "Plasma vincristine (ng/mL)")
+```
+
+```{r fig1-compare}
+fig_cmp <- fig1 |>
+  mutate(model = closed_form(time), ratio = model / obs_mean)
+fig_cmp |>
+  dplyr::rename(
+    "Time (min)" = time, "Figure 1 mean (ng/mL)" = obs_mean,
+    "Model (ng/mL)" = model, "Model / Figure 1" = ratio
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value prediction vs digitised Figure 1 means.")
+stopifnot(
+  # Distribution phase (10-30 min) is reproduced within 40%.
+  all(abs(fig_cmp$ratio[fig_cmp$time %in% c(10, 15, 30)] - 1) < 0.4),
+  # Terminal phase sits 1.6-1.8x above the figure means (see Assumptions).
+  all(fig_cmp$ratio[fig_cmp$time >= 45] > 1.4),
+  all(fig_cmp$ratio[fig_cmp$time >= 45] < 2.0)
+)
+```
+
+The model reproduces the steep fall over the first 15 minutes and the
+concentrations at 10-30 minutes within about 40%. It sits 35% below the
+5-minute mean and 1.6-1.8-fold above the means from 45 to 120 minutes, because
+the mean micro-rate constants put more of the dose in the slow phase than the
+mean curve shows. Means of individual-fit parameters do not in general
+reproduce the mean concentration curve, and here Table 3 is also internally
+inconsistent (next section), so this mismatch was not tuned away.
+
+# Table 3: implied vs printed secondary parameters
+
+```{r table3}
+derived <- tibble::tribble(
+  ~parameter, ~units, ~model, ~table3,
+  "Cp0", "ng/mL", dose / vc, 119,
+  "AUC", "ng.min/mL", dose / cl, 2349,
+  "t1/2 alpha", "min", log(2) / alpha, 21.5,
+  "t1/2 beta", "min", log(2) / beta, 47.6,
+  "Vd (area) = CL / beta", "L/kg", cl / beta, 0.660,
+  "MRT = Vss / CL", "min", vc * (1 + k12 / k21) / cl, 55.9
+) |>
+  mutate(pct_diff = 100 * (model / table3 - 1))
+derived |>
+  dplyr::rename(
+    "Parameter" = parameter, "Units" = units,
+    "Implied by packaged model" = model, "Table 3 mean" = table3,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Secondary parameters implied by the packaged model vs the printed Table 3 means.")
+stopifnot(
+  abs(derived$pct_diff[derived$parameter == "Cp0"]) < 0.1,
+  abs(derived$pct_diff[derived$parameter == "AUC"]) < 0.1
+)
+```
+
+Cp0 and AUC are reproduced exactly because they define Vc. The half-lives,
+Vd(area) and MRT are not, and no choice of two-compartment parameters could
+reproduce them together with Cp0 and AUC. For any biexponential
+C(t) = A exp(-alpha t) + B exp(-beta t) with A + B = Cp0 and both exponents no
+faster than alpha, AUC = A / alpha + B / beta is at least Cp0 / alpha. With the
+printed Cp0 = 119 ng/mL and t1/2 alpha = 21.5 min that lower bound is
+`r round(119 * 21.5 / log(2))` ng.min/mL, 57% above the printed AUC of
+2349 ng.min/mL:
+
+```{r impossibility}
+auc_floor <- 119 * 21.5 / log(2)
+auc_floor
+stopifnot(auc_floor > 1.5 * 2349)
+```
+
+The printed half-lives are also inconsistent with the printed K12 and K21:
+alpha + beta = K12 + K21 + K10 would need K10 = `r round(log(2) / 21.5 + log(2) / 47.6 - 0.094 - 0.029, 3)` 1/min,
+which is negative. The digitised Figure 1 means fall by a factor of 3 in the
+first 5 minutes (5 to 10 min), a half-life of about 3 minutes, which is close
+to the model's `r round(log(2) / alpha, 1)` min and far from the printed
+21.5 min. The packaged model therefore keeps the mutually consistent rows
+(K12, K21, CL, AUC, Cp0) and reports the half-life rows only as checks.
+
+# Noncompartmental analysis (PKNCA)
+
+The paper reports compartmental estimates only. PKNCA on the typical-value
+profile recovers the printed AUC and clearance, confirming the per-kilogram
+units and the dose basis.
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- data.frame(id = 1L, time = 0, dose = dose,
+                      treatment = unique(conc_df$treatment))
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cl.obs = TRUE,
+                        half.life = TRUE, c0 = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+nca_res |> select(PPTESTCD, PPORRES) |> knitr::kable(digits = 4)
+```
+
+```{r nca-compare}
+c0_sim <- nca_res$PPORRES[nca_res$PPTESTCD == "c0"]
+c0_sim
+sim_nca <- nca_res |>
+  filter(PPTESTCD %in% c("aucinf.obs", "cl.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+ref_nca <- data.frame(
+  treatment = unique(sim_nca$treatment),
+  aucinf.obs = 2349,
+  cl.obs = 0.010,
+  half.life = 47.6
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca,
+  reference = ref_nca,
+  by = "treatment",
+  units = c(aucinf.obs = "ng.min/mL", cl.obs = "L/min/kg", half.life = "min"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "PKNCA on the typical-value profile vs Table 3 means (AUC, Cl, t1/2 beta). * marks rows differing by >20%.")
+
+stopifnot(
+  abs(sim_nca$aucinf.obs / 2349 - 1) < 0.01,
+  abs(sim_nca$cl.obs / 0.010 - 1) < 0.01,
+  abs(c0_sim / 119 - 1) < 0.05
+)
+```
+
+AUC, clearance and the back-extrapolated C0 (`r round(c0_sim, 1)` ng/mL vs Cp0 119 ng/mL) agree with Table 3. The terminal
+half-life (`r round(sim_nca$half.life, 1)` min) is starred: it is the model's
+beta phase, about 63% longer than the printed t1/2 beta of 47.6 min, for the
+reasons set out above. The comparison helper labels clearance "CL/F"; for this
+intravenous dose it is systemic clearance (F = 1).
+
+# Assumptions and deviations
+
+* **Two-stage, not a population model.** Each dog was fitted separately in
+  PK Solutions 2.0. The typical values are the Table 3 means of the six
+  individual estimates; the SDs are the spread of individual estimates, not a
+  between-animal variance, so no `eta` terms are included.
+* **Residual error not reported.** `propSd` is fixed to 0 and simulations are
+  deterministic.
+* **Central volume derived.** Table 3 does not print a central volume. It is
+  derived as Vc = CL x AUC / Cp0 = 0.1974 L/kg, which is the volume that
+  reproduces both the printed Cp0 and the printed AUC (AUC = Cp0 / K10 for an
+  IV bolus). It does not depend on the dose.
+* **Table 3 is internally inconsistent.** No two-compartment model can match
+  Cp0, AUC and the printed distribution half-life together (the AUC lower
+  bound is 57% above the printed AUC), and the printed half-lives imply a
+  negative K10 with the printed K12 and K21. The packaged model keeps the
+  micro-rate constants, clearance, AUC and Cp0, which agree with one another
+  and with the 10-30 minute means of Figure 1; the printed t1/2 alpha (21.5 min),
+  t1/2 beta (47.6 min), Vd(area) (0.660 L/kg) and MRT (55.9 min) are not
+  reproduced (model: `r round(log(2) / alpha, 1)` min,
+  `r round(log(2) / beta, 1)` min, `r round(cl / beta, 3)` L/kg and
+  `r round(vc * (1 + k12 / k21) / cl, 1)` min).
+* **Terminal phase above Figure 1.** From 45 to 120 minutes the typical-value
+  curve is 1.6-1.8-fold above the digitised Figure 1 means. Part of this is the
+  difference between a mean of individual parameters and the mean curve; part
+  is the Table 3 inconsistency above. Values were not tuned to the figure.
+* **Dose per kilogram.** The 0.7 mg/m2 dose is entered as 23.5 ug/kg, the dose
+  implied by CL x AUC from Table 3; it lies within the 23.0-31.8 ug/kg the
+  canine body-surface-area formula gives for the 11-29 kg study dogs. Users
+  dosing a specific dog should convert 0.7 mg/m2 with that dog's BSA and
+  weight. The labelled dose is of vincristine sulfate; the paper does not
+  distinguish salt and base, so the model treats the dose as given.
+* **Repeated weekly dosing and tumour response not modelled.** Only the
+  first-dose PK profile was characterised; the tumour response and adverse
+  events were summarised descriptively and no PK/PD model was fitted.
+* **Errata.** A search of Europe PMC on 2026-12-24 found no erratum or
+  correction for this article.

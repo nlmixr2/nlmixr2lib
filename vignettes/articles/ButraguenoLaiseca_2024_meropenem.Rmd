@@ -94,7 +94,7 @@ collects them in one place for review.
 | `lvp` (theta_VT) | 10.7 L | Table 4 (RSE 41%; SIR 95% CI 6.6-17.6) |
 | `lq` (theta_CLD) | 0.28 L/h | Table 4 (RSE 25%; SIR 95% CI 0.22-0.39) |
 | `etalcl_renal` | 30% CV | Table 4 IPV column (RSE 60%; SIR 95% CI 12-51; eta-shrinkage 43%) |
-| `etalcl_nonren` | 86% CV | Table 4 IPV column (RSE 59%; SIR 95% CI 60-122; eta-shrinkage 18%) |
+| `etalcl_nonrenal` | 86% CV | Table 4 IPV column (RSE 59%; SIR 95% CI 60-122; eta-shrinkage 18%) |
 | `etalvc` | 48% CV | Table 4 IPV column (RSE 30%; SIR 95% CI 33-62; eta-shrinkage 14%) |
 | omega^2 = log(1 + CV^2) | n/a | Table 4 footnote (CV% = sqrt(exp(omega^2) - 1) x 100) |
 | No IIV on CLCKRT / CLD / V2; no eta covariance | n/a | Table 4 ("NS"); Results, Base population model |
@@ -124,7 +124,7 @@ th <- ui$theta
 theta_clr      <- exp(th[["lcl_renal"]])
 theta_50       <- exp(th[["tm50_cl_renal"]])
 theta_clr_ckrt <- th[["e_rrt_crrt_active_cl_renal"]]
-theta_clm      <- exp(th[["lcl_nonren"]])
+theta_clm      <- exp(th[["lcl_nonrenal"]])
 theta_clckrt   <- exp(th[["lcl_hemodialysis"]])
 theta_v1       <- exp(th[["lvc"]])
 theta_v2       <- exp(th[["lvp"]])

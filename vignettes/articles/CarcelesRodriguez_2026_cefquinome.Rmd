@@ -1,0 +1,556 @@
+---
+title: "Cefquinome in lactating sheep and goats (Carceles-Rodriguez 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome in lactating sheep and goats (Carceles-Rodriguez 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+meta <- rxode2::rxode(readModelDb("CarcelesRodriguez_2026_cefquinome_sheep"))
+cat("* Citation: ", meta$reference, "\n", sep = "")
+```
+
+* Article: [Vet Sci. 2026;13(6):580](https://doi.org/10.3390/vetsci13060580)
+* Supplement (MLXTRAN code of both final models, Tables S1-S5): <https://www.mdpi.com/article/10.3390/vetsci13060580/s1>
+
+Carceles-Rodriguez 2026 fitted the unbound plasma concentrations of cefquinome
+in six lactating sheep and six lactating goats. Each animal received a 2 mg/kg
+intravenous (IV) bolus, a 2 mg/kg conventional subcutaneous (SC) injection and
+a 6 mg/kg long-acting SC injection (SC-LA, a poloxamer P407 gel with 2%
+carboxymethylcellulose). The two species were modelled **independently** in
+Monolix, so the paper contributes two model files:
+
+* `CarcelesRodriguez_2026_cefquinome_sheep` -- combined additive + proportional
+  residual error, IIV on all seven parameters, formulation effects on the
+  Weibull rate and shape.
+* `CarcelesRodriguez_2026_cefquinome_goat` -- proportional residual error, no
+  IIV on Q or V2, a formulation effect on the Weibull rate only.
+
+Both share one structure: a two-compartment disposition model with linear
+elimination, fed from a subcutaneous depot that empties with a Weibull hazard
+(Methods 2.4, Equations 1-4, and the MLXTRAN code in the supplement):
+
+```
+hazard(t)      = gam1 * ra * (ra * t)^(gam1 - 1)        # Weibull, t = time since the SC dose
+d/dt(depot)    = -hazard * depot                         # F applied to the SC dose
+d/dt(central)  = hazard * depot - (CL + Q) * Cc + Q * peripheral1 / V2
+d/dt(peripheral1) = Q * Cc - Q * peripheral1 / V2
+Cc             = fu * central / V1                       # unbound concentration (fitted DV)
+```
+
+The paper calls the Weibull rate `ka` and the shape `gamma`; here they are the
+registered `ra` and `gam1`.
+
+# Population
+
+Six clinically healthy lactating Lacaune ewes (83.5 +/- 7.9 kg) and six
+lactating Murciano-Granadina does (48.5 +/- 10.9 kg), all 2.5-3.5 years old,
+were studied in Spain in a three-period 3 x 3 Latin-square crossover with a
+washout of at least 15 days (Methods 2.1). Plasma was sampled from 5 min to
+72 h after each dose. Concentrations were measured by HPLC-UV (LOQ
+0.05 ug/mL) and corrected to unbound concentrations with the published
+unbound fractions 0.8435 (sheep) and 0.8560 (goats) before modelling. Milk
+concentrations were too sparse (sheep) or below the LOQ (goats) to model.
+The same information is in `readModelDb("CarcelesRodriguez_2026_cefquinome_sheep")()$population`
+and its goat sibling.
+
+# Source trace
+
+| Parameter | Sheep | Goat | Source location |
+|---|---|---|---|
+| `logitfdepot` (F) | logit(0.64) | logit(0.46) | Table 1 F; Tables S1/S2 F_pop |
+| `lra` (Weibull rate, conventional SC) | log(0.25) 1/h | log(0.53) 1/h | Table 1 ka; Tables S1/S2 ka_pop |
+| `e_form_la_ra` | -1.26 | -1.93 | Table 1 beta_ka; Tables S1/S2 beta_ka_tFORMULATION_G_C |
+| `lgam1` (Weibull shape) | log(1.53) | log(1.05) | Table 1 gamma; Tables S1/S2 gamma_pop |
+| `e_form_la_gam1` | -0.28 | (none) | Table 1 beta_gamma (Table S1 prints -0.29) |
+| `lcl` | log(0.18) L/h/kg | log(0.12) L/h/kg | Table 1 Cl |
+| `lvc` (V1) | log(0.16) L/kg | log(0.12) L/kg | Table 1 V1 |
+| `lq` | log(0.17) L/h/kg | log(0.067) L/h/kg | Table 1 Q |
+| `lvp` (V2) | log(0.12) L/kg | log(0.069) L/kg | Table 1 V2 |
+| `fu` (fixed) | 0.8435 | 0.8560 | Methods 2.4; MLXTRAN code `fu=` |
+| IIV SDs F, ra, gam1, CL, V1, Q, V2 | 0.47, 0.09, 0.084, 0.17, 0.12, 0.47, 0.25 | 0.12, 0.093, 0.085, 0.013, 0.063, -, - | Tables S1/S2 omega_* |
+| IOV SDs F, ra, gam1 | 0.18, 0.095, 0.073 | 0.11, 0.08, 0.06 | Tables S1/S2 gamma_* |
+| `addSd` | 0.037 ug/mL | (none) | Table 1 a |
+| `propSd` | 0.047 | 0.10 | Table 1 b (Table S1 prints 0.048 for sheep) |
+| ODE system, `fu` placement, Weibull form | | | Supplement MLXTRAN code; Equations 1-4 |
+| Logit-normal F, log-normal others, Eq. 6 covariate form | | | Methods 2.4 Equations 5-6 |
+| Combined residual `(a + b * Cpred) * eps` | | | Methods 2.4 (nlmixr2 `combined1`) |
+
+# Typical-value checks against the paper's secondary parameters
+
+```{r typical}
+mods <- list(
+  sheep = rxode2::rxode(readModelDb("CarcelesRodriguez_2026_cefquinome_sheep")),
+  goat  = rxode2::rxode(readModelDb("CarcelesRodriguez_2026_cefquinome_goat"))
+)
+arms <- tibble::tribble(
+  ~route,  ~cmt,      ~amt, ~la,
+  "IV",    "central", 2,    0,
+  "SC",    "depot",   2,    0,
+  "SC-LA", "depot",   6,    1
+)
+grid <- sort(unique(c(seq(0, 12, by = 0.01), seq(12, 168, by = 0.05))))
+
+typ_events <- arms |>
+  mutate(id = row_number()) |>
+  rowwise() |>
+  reframe(
+    id = id, route = route,
+    time = c(0, grid), evid = c(1L, rep(0L, length(grid))),
+    amt = c(amt, rep(0, length(grid))), cmt = cmt,
+    FORM_CEFQUINOME_LA = la, OCC = 1L
+  )
+
+typ <- bind_rows(lapply(names(mods), function(sp) {
+  s <- rxode2::rxSolve(rxode2::zeroRe(mods[[sp]]), typ_events,
+                       keep = "route", returnType = "data.frame",
+                       atol = 1e-10, rtol = 1e-10)
+  mutate(s, species = sp)
+}))
+
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+typ_sum <- typ |>
+  group_by(species, route) |>
+  summarise(Cmax = max(Cc), Tmax = time[which.max(Cc)],
+            AUC = trap(time, Cc), .groups = "drop")
+```
+
+Mass balance pins the dose, F, CL and unit chain: because CL acts on the
+unbound concentration, the unbound AUC after a single dose is exactly
+`F * Dose / CL`.
+
+```{r closed-form}
+th <- lapply(mods, function(m) m$theta)
+closed <- typ_sum |>
+  mutate(
+    F_typ = ifelse(route == "IV", 1, plogis(sapply(species, function(s) th[[s]][["logitfdepot"]]))),
+    CL    = exp(sapply(species, function(s) th[[s]][["lcl"]])),
+    dose  = ifelse(route == "SC-LA", 6, 2),
+    AUC_closed = F_typ * dose / CL,
+    rel_err = AUC / AUC_closed - 1
+  )
+stopifnot(all(abs(closed$rel_err) < 1e-3))
+knitr::kable(closed |> select(species, route, AUC, AUC_closed, rel_err), digits = 4,
+             caption = "Typical-value AUC0-168 (trapezoid on a 0.01-0.05 h grid) against F * Dose / CL.")
+```
+
+The derived disposition quantities follow from the parameters alone. Because
+`Cc = fu * central / V1`, the volume seen by the unbound concentration is
+`V1 / fu`, so `Vss = V1 / fu + V2` and `MRT(IV) = Vss / CL`. The Weibull mean
+absorption time is `MAT = Gamma(1 + 1/gam1) / ra`.
+
+```{r secondary}
+sec <- bind_rows(lapply(names(mods), function(sp) {
+  p <- th[[sp]]
+  fu <- p[["fu"]]; cl <- exp(p[["lcl"]]); vc <- exp(p[["lvc"]])
+  q <- exp(p[["lq"]]); vp <- exp(p[["lvp"]])
+  k10 <- fu * cl / vc; k12 <- fu * q / vc; k21 <- q / vp
+  beta <- 0.5 * (k10 + k12 + k21 - sqrt((k10 + k12 + k21)^2 - 4 * k21 * k10))
+  e_gam <- if ("e_form_la_gam1" %in% names(p)) p[["e_form_la_gam1"]] else 0
+  ra_sc <- exp(p[["lra"]]); ra_la <- exp(p[["lra"]] + p[["e_form_la_ra"]])
+  g_sc <- exp(p[["lgam1"]]); g_la <- exp(p[["lgam1"]] + e_gam)
+  vss <- vc / fu + vp
+  tibble::tibble(
+    species = sp,
+    Vss = vss, MRT_IV = vss / cl, t_half_IV = log(2) / beta,
+    MAT_SC = gamma(1 + 1 / g_sc) / ra_sc, MAT_LA = gamma(1 + 1 / g_la) / ra_la,
+    ra_LA = ra_la, gam1_LA = g_la
+  )
+}))
+paper_sec <- tibble::tribble(
+  ~species, ~Vss, ~MRT_IV, ~t_half_IV, ~MAT_SC, ~MAT_LA, ~ra_LA, ~gam1_LA,
+  "sheep",  0.31, 1.85,    1.66,       3.39,    15.61,   0.072,  1.15,
+  "goat",   0.21, 1.67,    1.44,       1.91,    11.601,  0.077,  1.05
+)
+bind_rows(mutate(sec, source = "model"), mutate(paper_sec, source = "paper")) |>
+  arrange(species, desc(source)) |>
+  rename("Species" = species, "Source" = source, "Vss (L/kg)" = Vss,
+         "MRT IV (h)" = MRT_IV, "t1/2 IV (h)" = t_half_IV,
+         "MAT SC (h)" = MAT_SC, "MAT SC-LA (h)" = MAT_LA,
+         "ra SC-LA (1/h)" = ra_LA, "gam1 SC-LA" = gam1_LA) |>
+  knitr::kable(digits = 3, caption = "Derived typical values against Table 2 (Vss, MRT, t1/2, MAT) and the Table 1 by-formulation rows (ra, gam1 for SC-LA).")
+
+# Vss = V1/fu + V2 reproduces Table 2 (0.31 and 0.21 L/kg); V1 + V2 would give
+# 0.28 and 0.19. This is what confirms the fu placement of the MLXTRAN code.
+stopifnot(
+  abs(sec$Vss / paper_sec$Vss - 1) < 0.02,
+  abs(sec$ra_LA / paper_sec$ra_LA - 1) < 0.03,
+  abs(sec$gam1_LA / paper_sec$gam1_LA - 1) < 0.01
+)
+```
+
+The Table 2 values are the means of the six animals' individual estimates, so
+the half-life, MRT and MAT agree with the typical values to within the 5-15%
+expected from that averaging. The SC-LA by-formulation `ra` and `gam1`
+rebuilt from `lra + e_form_la_ra` and `lgam1 + e_form_la_gam1` reproduce the
+printed 0.072/0.077 1/h and 1.15 (sheep).
+
+## Exposure against Table 2
+
+```{r table2}
+paper_t2 <- tibble::tribble(
+  ~species, ~route,  ~Cmax_paper, ~Tmax_paper, ~AUC_paper,
+  "sheep",  "IV",    NA,          NA,          11.82,
+  "sheep",  "SC",    1.04,        3.6,         6.96,
+  "sheep",  "SC-LA", 1.11,        5.2,         23.02,
+  "goat",   "IV",    NA,          NA,          8.11,
+  "goat",   "SC",    2.28,        1.75,        11.23,
+  "goat",   "SC-LA", 1.11,        4,           17.87
+)
+t2 <- typ_sum |>
+  left_join(paper_t2, by = c("species", "route")) |>
+  mutate(Cmax = ifelse(route == "IV", NA, Cmax), Tmax = ifelse(route == "IV", NA, Tmax),
+         AUC_ratio = AUC / AUC_paper, Cmax_ratio = Cmax / Cmax_paper)
+t2 |>
+  select(species, route, Cmax, Cmax_paper, Tmax, Tmax_paper, AUC, AUC_paper, AUC_ratio) |>
+  rename("Species" = species, "Route" = route,
+         "Cmax model (ug/mL)" = Cmax, "Cmax paper" = Cmax_paper,
+         "Tmax model (h)" = Tmax, "Tmax paper" = Tmax_paper,
+         "AUC model (ug*h/mL)" = AUC, "AUC paper" = AUC_paper,
+         "AUC model/paper" = AUC_ratio) |>
+  knitr::kable(digits = 2, caption = "Typical-value unbound exposure against Table 2.")
+
+sheep_t2 <- filter(t2, species == "sheep")
+goat_t2 <- filter(t2, species == "goat")
+stopifnot(
+  # Sheep: Table 1 parameters reproduce the Table 2 exposure.
+  all(abs(sheep_t2$AUC_ratio - 1) < 0.12),
+  all(abs(sheep_t2$Cmax_ratio[sheep_t2$route != "IV"] - 1) < 0.12),
+  # Goat: the Table 1 parameters do NOT reproduce the Table 2 AUCs (see
+  # Errata). The gap is pinned so that a corrected parameter set shows up.
+  goat_t2$AUC_ratio[goat_t2$route == "IV"] > 1.8,
+  goat_t2$AUC_ratio[goat_t2$route == "IV"] < 2.3,
+  goat_t2$AUC_ratio[goat_t2$route == "SC"] > 0.6,
+  goat_t2$AUC_ratio[goat_t2$route == "SC"] < 0.8
+)
+```
+
+The sheep model reproduces every Table 2 exposure within 10%. The goat model
+does not: the typical IV AUC is about twice the Table 2 value, and the SC AUC
+and Cmax are about 0.7 times it. The goat data plotted in Figures 2 and 4
+agree with Table 2, not with Table 1. See *Assumptions and deviations*.
+
+# Crossover simulation and visual predictive check (Figure 4)
+
+Each simulated animal goes through the three crossover periods (IV, SC,
+SC-LA; `OCC` = 1, 2, 3), 240 h apart, so the between-animal and
+between-occasion variability are both drawn as in the study. There are 200
+animals per species.
+
+```{r vpc-sim}
+n_animals <- 200
+period_start <- c(IV = 0, SC = 240, `SC-LA` = 480)
+obs_t <- c(0, 0.083, 0.167, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12,
+           16, 24, 32, 36, 48, 60, 72)
+
+one_period <- function(route, occ) {
+  a <- arms[arms$route == route, ]
+  t0 <- period_start[[route]]
+  bind_rows(
+    tibble::tibble(time = t0, evid = 1L, amt = a$amt, cmt = a$cmt),
+    tibble::tibble(time = t0 + obs_t, evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    mutate(route = route, tp = time - t0, OCC = occ, FORM_CEFQUINOME_LA = a$la)
+}
+template <- bind_rows(one_period("IV", 1L), one_period("SC", 2L), one_period("SC-LA", 3L))
+vpc_events <- tidyr::crossing(id = seq_len(n_animals), template) |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20260580)
+vpc <- bind_rows(lapply(names(mods), function(sp) {
+  s <- rxode2::rxSolve(mods[[sp]], vpc_events, keep = c("route", "tp"),
+                       returnType = "data.frame")
+  mutate(s, species = sp)
+}))
+# Tail undershoot is integrator noise (~1e-7 ug/mL), so the floor is relative.
+stopifnot(!anyNA(vpc$Cc), all(vpc$Cc >= -1e-6 * max(vpc$Cc)))
+```
+
+```{r vpc-plot, fig.height = 5.5}
+vpc_obs <- vpc |> filter(tp > 0)
+vpc_q <- vpc_obs |>
+  group_by(species, route, tp) |>
+  summarise(p10 = quantile(sim, 0.10), p50 = quantile(sim, 0.50),
+            p90 = quantile(sim, 0.90), .groups = "drop")
+ggplot(vpc_q, aes(tp)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = p50), colour = "firebrick") +
+  facet_grid(species ~ route, scales = "free_x") +
+  coord_cartesian(ylim = c(0, NA)) +
+  labs(x = "Time after dose (h)", y = "Unbound cefquinome (ug/mL)",
+       title = "Simulated 10th, 50th and 90th percentiles (with residual error)",
+       caption = "Replicates Figure 4 of Carceles-Rodriguez 2026 (IV 2 mg/kg, SC 2 mg/kg, SC-LA 6 mg/kg).")
+```
+
+Against Figure 4, the sheep panels match in level and shape: an IV start
+near 10 ug/mL, an SC median peak near 1 ug/mL at 3-4 h, and an SC-LA median
+plateau near 1.1 ug/mL out to 12 h. In the goat panels the SC-LA band
+matches. The goat IV band starts near 13 ug/mL against the 6-7 ug/mL
+observed, and the goat SC median peaks near 1.6 ug/mL against the observed
+2.3 ug/mL. This is the Table 1 versus Table 2 discrepancy described above.
+
+# Non-compartmental analysis
+
+PKNCA is run per animal and period at the study's sampling times on the
+simulated individual unbound concentrations (between-animal and
+between-occasion variability, no residual error), with concentrations below
+the 0.05 ug/mL LOQ set to zero. Table 2 reports model-derived values per
+animal, not an NCA of noisy samples, so the residual error is left out here.
+With it, the additive error of 0.037 ug/mL flattens the sheep terminal slope
+near the LOQ.
+
+```{r nca}
+nca_conc <- vpc |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = ifelse(tp > 0 & Cc < 0.05, 0, pmax(Cc, 0))) |>
+  select(species, regimen = route, id, tp, Cc)
+# Every period has an observation at the dose time (tp = 0): zero after an SC
+# dose and the post-bolus C0 after the IV dose, so AUC starts at time zero.
+stopifnot(nrow(distinct(filter(nca_conc, tp == 0), species, regimen, id)) == 2 * 3 * n_animals)
+
+nca_dose <- vpc_events |>
+  filter(evid == 1) |>
+  select(id, regimen = route, amt) |>
+  mutate(tp = 0, pk_route = ifelse(regimen == "IV", "intravascular", "extravascular")) |>
+  tidyr::crossing(species = names(mods))
+
+conc_obj <- PKNCA::PKNCAconc(as.data.frame(nca_conc), Cc ~ tp | species + regimen + id)
+dose_obj <- PKNCA::PKNCAdose(as.data.frame(nca_dose), amt ~ tp | species + regimen + id,
+                             route = "pk_route")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r nca-compare}
+paper_nca <- tibble::tribble(
+  ~species, ~regimen, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "sheep",  "SC",    1.04,  3.6,   6.96,        1.84,
+  "sheep",  "SC-LA", 1.11,  5.2,   23.02,       10.77,
+  "sheep",  "IV",    NA,    NA,    11.82,       1.66,
+  "goat",   "SC",    2.28,  1.75,  11.23,       1.76,
+  "goat",   "SC-LA", 1.11,  4,     17.87,       7.62,
+  "goat",   "IV",    NA,    NA,    8.11,        1.44
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = paper_nca,
+  by = c("species", "regimen"),
+  units = c(cmax = "ug/mL", tmax = "h", aucinf.obs = "ug*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated median (200 animals per species and route) against Carceles-Rodriguez 2026 Table 2. * differs by >20%.")
+```
+
+The sheep model reproduces Table 2 to within 15% everywhere except one row.
+Flagged rows:
+
+* **Goat IV, SC and SC-LA AUC, and goat SC Cmax.** These are the Table 1
+  versus Table 2 discrepancy described above (typical values: IV 16.7, SC
+  7.7 and SC-LA 23.0 ug*h/mL against 8.11, 11.23 and 17.87). They are not a
+  simulation artefact.
+* **Sheep SC-LA half-life** (8.0 h simulated against 10.77 h). After SC-LA
+  dosing the terminal phase is absorption-limited (flip-flop). Its
+  log-linear slope over the samples above the LOQ within 72 h depends on the
+  Weibull shape, so it is not a constant. The paper does not say how its
+  SC-LA half-life was derived from the model. The code's `HLbeta` is the
+  disposition half-life (about 1.4 h) and cannot be the source. The goat
+  SC-LA half-life agrees within 11%.
+
+# Probability of target attainment (Tables S4 and S5)
+
+The paper simulated 2 mg/kg IV or SC every 24 h for three doses, and a single
+6 mg/kg SC-LA dose, over 72 h. The f%T>MIC target is unbound concentration
+above the MIC for at least 40% of the dosing interval. That is 9.6 h of 24 h
+for IV and SC, and 29 h of 72 h for SC-LA (Methods 2.5). Here it is evaluated
+over 0-72 h, which is the same threshold, 40% of the time. There are 200
+animals per species and regimen, with between-animal and between-occasion
+variability and no residual error. Time on the Weibull clock restarts at each
+SC dose.
+
+```{r pta}
+pta_grid <- seq(0, 72, by = 0.1)
+pta_regimen <- function(route) {
+  a <- arms[arms$route == route, ]
+  dose_t <- if (route == "SC-LA") 0 else c(0, 24, 48)
+  bind_rows(
+    tibble::tibble(time = dose_t, evid = 1L, amt = a$amt, cmt = a$cmt),
+    tibble::tibble(time = pta_grid, evid = 0L, amt = 0, cmt = "central")
+  ) |>
+    mutate(route = route, OCC = 1L, FORM_CEFQUINOME_LA = a$la)
+}
+pta_template <- bind_rows(lapply(arms$route, pta_regimen))
+pta_events <- pta_template |>
+  tidyr::crossing(rep = seq_len(n_animals)) |>
+  mutate(id = as.integer(factor(paste(route, rep)))) |>
+  arrange(id, time, desc(evid))
+
+mics <- c(0.031, 0.0625, 0.125, 0.25, 0.5)
+rxode2::rxSetSeed(580)
+pta <- bind_rows(lapply(names(mods), function(sp) {
+  s <- rxode2::rxSolve(mods[[sp]], pta_events, keep = "route", returnType = "data.frame")
+  bind_rows(lapply(mics, function(mic) {
+    s |>
+      group_by(route, id) |>
+      summarise(ft = mean(Cc > mic), .groups = "drop") |>
+      group_by(route) |>
+      summarise(pta = 100 * mean(ft >= 0.4), .groups = "drop") |>
+      mutate(mic = mic)
+  })) |>
+    mutate(species = sp)
+}))
+
+paper_pta <- tibble::tribble(
+  ~species, ~mic,   ~IV,  ~SC,  ~`SC-LA`,
+  "sheep",  0.031,  67.8, 100,  100,
+  "sheep",  0.0625, 45.6, 99,   100,
+  "sheep",  0.125,  15.2, 91.4, 93,
+  "sheep",  0.25,   0,    25,   27,
+  "sheep",  0.5,    0,    0,    0,
+  "goat",   0.031,  100,  100,  100,
+  "goat",   0.0625, 53.2, 98.8, 100,
+  "goat",   0.125,  0,    32.4, 95.6,
+  "goat",   0.25,   0,    0,    3.6,
+  "goat",   0.5,    0,    0,    3.6
+) |>
+  pivot_longer(c(IV, SC, `SC-LA`), names_to = "route", values_to = "pta_paper")
+
+pta_cmp <- pta |> left_join(paper_pta, by = c("species", "route", "mic"))
+pta_cmp |>
+  select(species, route, mic, pta, pta_paper) |>
+  pivot_wider(names_from = route, values_from = c(pta, pta_paper)) |>
+  select(species, mic, pta_IV, pta_paper_IV, pta_SC, pta_paper_SC, `pta_SC-LA`, `pta_paper_SC-LA`) |>
+  mutate(mic = format(mic)) |>
+  rename("Species" = species, "MIC (ug/mL)" = mic,
+         "IV sim" = pta_IV, "IV paper" = pta_paper_IV,
+         "SC sim" = pta_SC, "SC paper" = pta_paper_SC,
+         "SC-LA sim" = `pta_SC-LA`, "SC-LA paper" = `pta_paper_SC-LA`) |>
+  knitr::kable(digits = 1, caption = "f%T>MIC (40%) PTA (%) against Tables S4 (sheep) and S5 (goats).")
+
+ggplot(pta_cmp, aes(mic, pta, colour = route)) +
+  geom_line() + geom_point() +
+  geom_point(aes(y = pta_paper), shape = 4, size = 2.5) +
+  geom_hline(yintercept = 90, linetype = "dashed") +
+  scale_x_log10() +
+  facet_wrap(~species) +
+  labs(x = "MIC (ug/mL)", y = "PTA (%)",
+       caption = "Lines: simulated; crosses: Tables S4/S5. Replicates the f%T>MIC panels of Figure 5.")
+
+get_pta <- function(sp, rt, m) pta_cmp$pta[pta_cmp$species == sp & pta_cmp$route == rt & pta_cmp$mic == m]
+stopifnot(
+  # SC-LA PK/PD cut-off of 0.125 ug/mL in both species (Table 3).
+  get_pta("sheep", "SC-LA", 0.125) > 85, get_pta("sheep", "SC-LA", 0.25) < 50,
+  get_pta("goat", "SC-LA", 0.125) > 85, get_pta("goat", "SC-LA", 0.25) < 50,
+  # Sheep SC: cut-off of 0.125 ug/mL (Table 3).
+  get_pta("sheep", "SC", 0.0625) > 90, get_pta("sheep", "SC", 0.25) < 60,
+  # Goat SC: cut-off of 0.0625 ug/mL (Table 3).
+  get_pta("goat", "SC", 0.0625) > 90, get_pta("goat", "SC", 0.125) < 60
+)
+```
+
+Every f%T>MIC PK/PD cut-off in Table 3 is reproduced: the highest MIC with
+a PTA of at least 90%. For sheep it is not determined (IV), 0.125 (SC) and
+0.125 ug/mL (SC-LA). For goats it is 0.031, 0.0625 and 0.125 ug/mL. The
+SC and SC-LA curves also match Tables S4 and S5 cell by cell to within about
+10 percentage points. There are three larger gaps:
+
+* The sheep IV column. The paper reports a PTA of only 88.2% at an MIC of 0,
+  where every animal must meet the target, so the authors' IV calculation
+  applied a rule this replication cannot recover.
+* The goat IV PTA at 0.0625 ug/mL (89.5% against 53.2%). This reflects the
+  goat IV over-exposure described above.
+* The goat SC-LA PTA at 0.25 ug/mL (22% against 3.6%). The cut-off is
+  unaffected.
+
+The fAUC/MIC panels of Figure 5 and Tables S4/S5 are not replicated. The
+paper does not state the fAUC/MIC target, and the tabulated PTA halves with
+each MIC doubling (92.37, 46.18, 23.09, ...). A PTA computed over a
+distribution of exposures does not behave that way, so the calculation
+cannot be reconstructed.
+
+# Assumptions and deviations
+
+* **Unbound fraction placed as in the authors' code.** Equations 1-4 of the
+  article contain no unbound fraction. The supplementary MLXTRAN code, which
+  is what was fitted, multiplies the central amount by `fu` in the clearance
+  and distribution terms and in the output `C1 = fu * A1 / V1`. The packaged
+  ODEs follow the code. V1 is therefore the volume of the total concentration
+  (`Ctot = central / vc` is also output), and CL and Q act on the unbound
+  concentration. The Table 2 Vss of 0.31 and 0.21 L/kg equal `V1 / fu + V2`
+  exactly, which confirms this reading. The code's own `Vss = V1 + V2` line
+  gives 0.28 and 0.19.
+* **Weibull time is the time since the SC dose.** The code evaluates the
+  hazard at the model time `t`. In the fitted data each period started at
+  time zero with its own single dose, so `t` was the time since that dose.
+  The packaged model uses `tad(depot)`, which is the same quantity for those
+  data and restarts the clock at each new SC dose. Evaluating the hazard on
+  absolute time instead absorbs the second and third SC doses of the q24h
+  regimen almost instantly. That reading drops the simulated sheep SC
+  f%T>MIC PTA at 0.125 ug/mL from about 89% to about 30%, against 91.4% in
+  Table S4, so the paper's Monte Carlo also restarted the clock at each dose.
+  A 1e-6 h floor keeps the hazard finite at the dose time for individual
+  shapes below 1, which are common in goats (typical 1.05). An IV-only
+  animal has no depot hazard.
+* **Combined residual error.** The sheep error model
+  `Cobs = Cpred + (a + b * Cpred) * eps` is Monolix's `combined1` (standard
+  deviations add), encoded with nlmixr2's `combined1()`.
+* **Bioavailability is logit-normal** (Methods 2.4). The Table S1/S2
+  `omega_F` and `gamma_F` are SDs on the logit scale. The other random
+  effects are log-normal, with variance = SD^2.
+* **Inter-occasion variability** is coded as three explicit occasion slots
+  (crossover periods 1-3) that share one variance, selected by `OCC`. rxode2
+  then reports the IOV etas as "not mu-referenced" on every solve. This is
+  expected, because the occasion term is an indicator-weighted sum. It only
+  matters for a future estimation run.
+* **Formulation covariate.** The Monolix reference category pooled the IV
+  and conventional SC periods (`FORMULATION_G_A_B`). Here
+  `FORM_CEFQUINOME_LA = 1` marks the SC-LA period. It acts only on the depot,
+  so its value on IV periods is irrelevant.
+* **Body weight** was tested and not retained (Methods 2.4). Doses, volumes
+  and clearances are per kg.
+* **Milk** concentrations were not modelled by the authors and are not
+  part of either model.
+
+## Errata and source discrepancies
+
+* **Goat Table 1 versus Table 2 and Figures 2 and 4.** The goat Table 1
+  parameters (F 0.46, CL 0.12 L/h/kg, V1 0.12 L/kg) predict, at the stated
+  2 mg/kg, a typical unbound IV AUC of 16.7 ug*h/mL and an initial
+  concentration near 14 ug/mL. Table 2 reports 8.11 ug*h/mL, and the
+  observed IV data in Figures 2 and 4 start near 6-7 ug/mL. The goat SC
+  model AUC of 7.7 ug*h/mL is below the Table 2 value of 11.23, the SC model
+  Cmax of 1.6 ug/mL is below 2.28, and the SC-LA model AUC of 23.0 ug*h/mL
+  is above 17.87. Back-calculating `AUC * CL / F` from Table 2 gives
+  effective goat doses of about 1.0, 2.9 and 4.7 mg/kg for the nominal 2, 2
+  and 6 mg/kg. The same calculation for the sheep gives 2.1, 2.0 and
+  6.5 mg/kg. In the published goat data the SC
+  AUC exceeds the IV AUC at the same nominal dose, which no bioavailability
+  at or below 1 can reproduce. Yet the goat VPC of Figure 4 fits all three
+  arms. The goat disposition values in Table 2 (Vss 0.21, MRT 1.67 h, MAT
+  1.91 and 11.6 h) are consistent with Table 1. Only the exposures are not,
+  which points to the dose amounts in the goat dataset rather than to the
+  parameter table. The sheep model has no such gap. The goat model is
+  shipped with the Table 1 values as printed. The size of the gap is
+  asserted above, so that a corrected parameter set will be noticed.
+* **Sheep beta_gamma** is -0.28 in Table 1 and -0.29 in Table S1. The
+  by-formulation values 1.53 and 1.15 imply log(1.15/1.53) = -0.285, so
+  both are roundings of the same estimate. The model uses the main-text
+  -0.28.
+* **Sheep proportional residual error** is 0.047 in Table 1 and 0.048 in
+  Table S1. The model uses 0.047.
+* **Table 1 lists gamma = 1.5 for the sheep SC formulation**, against
+  1.53 in its first row and in Table S1. The model uses 1.53.

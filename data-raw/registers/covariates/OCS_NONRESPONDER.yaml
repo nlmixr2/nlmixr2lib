@@ -1,0 +1,24 @@
+names:
+- OCS_NONRESPONDER
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the trial enrolled ONLY patients documented not to respond to oral
+  corticosteroids, 0 = an unselected study population. A study-level design covariate.
+reference_category: 0 (unselected study population).
+source_aliases:
+- alias: OCNR
+  note: '`OCNR` -- the derived flag in the Yang 2026 combined control stream, set
+    by `IF (REF.EQ.636) OCNR = 1` with the comment "only non-responders to OCS are
+    included, virtually zero effect".'
+  from: bullet
+example_models: Yang_2026_copd_fev1_adipd_mbma.R
+notes: Carries no estimated parameter of its own; it is a pure structural switch,
+  which is why it is a covariate rather than a fitted effect. Selecting on oral-corticosteroid
+  non-response is an enrichment strategy that predicts near-zero inhaled-corticosteroid
+  benefit, so a meta-analysis pooling such a trial with unselected trials must exclude
+  it from the steroid effect or the steroid Emax is biased downward. Distinct from
+  `INCL_EXAC_REQUIRED`, the other study-level entry-criterion covariate registered
+  here, which DOES carry an estimated effect.
+gloss: canonical for the oral-corticosteroid-non-responder-only study-population indicator
+section: COPD FEV1 meta-analysis columns

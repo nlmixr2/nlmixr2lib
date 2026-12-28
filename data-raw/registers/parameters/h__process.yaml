@@ -1,0 +1,42 @@
+kind: pattern
+pattern:
+- h_<process>
+type: paper-named-param
+role: 'Heterogeneity (fractal) exponent of a Kopelman fractal-kinetics rate, in which
+  a constant first-order rate constant is replaced by the time-dependent *instantaneous
+  rate coefficient* `rate(t) = q / t^h`. Unitless and conventionally bounded in `[0,
+  1]`, with `h = 0` recovering ordinary Fick / constant-rate kinetics and larger `h`
+  giving a rate that decays faster with elapsed time. The `<process>` suffix names
+  the process whose rate is made fractal, so a model may carry more than one: `h_abs`
+  for an absorption / release rate, `h_caseum` for anomalous diffusion into a granuloma
+  caseous core. Because `h` scales a rate coefficient rather than being one, it is
+  written bare (no `l` prefix) even when the paper estimates it on a bounded interval.'
+source_aliases:
+- alias: h
+  note: '`h` -- Jung 2023 Eq. (1) and Supplementary Tables S1-S5; `H = THETA(n)` in
+    Codes S3, S5, S7, S9, S11.'
+  from: bullet
+- alias: h
+  note: '`h` -- Karakitsios 2025 equation (S15), Table S13.'
+  from: bullet
+example_models:
+- Karakitsios_2025_bedaquiline_mouse_pbpk.R
+- Karakitsios_2025_bedaquiline_human_pbpk.R
+- Jung_2023_donepezil_singledose.R
+- Jung_2023_im_depot.R
+- Jung_2023_anakinra.R
+notes: 'Registered with the Jung 2023 extraction to formalise a naming pattern the
+  library was already using: `h_caseum` / `tau_caseum` shipped with the Karakitsios
+  2025 bedaquiline models without a register entry, so a later extraction had no way
+  to discover the precedent except by grepping `inst/modeldb/`. The exponent is deliberately
+  NOT folded into `hill`: a Hill coefficient shapes a concentration-response sigmoid,
+  whereas this exponent shapes the *time* dependence of a rate coefficient, so sharing
+  a name would give one canonical two dimensions of meaning -- the pattern rejected
+  for `thres` / `cthres`. Note that a paper may put a random effect on `h`, and the
+  two published forms differ: Jung 2023 Code S11 uses a multiplicative log-normal
+  eta (`H = THETA*EXP(ETA)`) while Code S7 uses an additive one (`H = THETA + ETA`),
+  which can drive individual `h` negative. Reproduce whichever form the source used
+  rather than normalising to the usual `exp(l... + eta)` idiom, and say so in the
+  model file.'
+gloss: canonical fractal-kinetics heterogeneity exponent
+section: Paper-named mechanistic parameters

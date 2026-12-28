@@ -36,6 +36,8 @@ Savic_2010_warfarin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("alpha2")
+
   compartmentData <- list(
     depot = list(analyte = "warfarin", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "warfarin", units = "mg", specimen = "plasma", verified = FALSE),

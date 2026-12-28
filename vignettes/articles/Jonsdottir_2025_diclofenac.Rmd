@@ -1,0 +1,524 @@
+---
+title: "Transdermal diclofenac in a Franz diffusion cell (Jonsdottir 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Transdermal diclofenac in a Franz diffusion cell (Jonsdottir 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui <- rxode2::rxode(readModelDb("Jonsdottir_2025_diclofenac"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Pharmaceutics 2025;17(10):1333](https://doi.org/10.3390/pharmaceutics17101333)
+* Companion experimental study (ref 9): [Pharmaceutics 2022;14(9):1880](https://doi.org/10.3390/pharmaceutics14091880)
+
+Jonsdottir et al. (2025) formulated a one-dimensional four-layer Fickian
+diffusion model of transdermal diclofenac sodium permeation across excised
+porcine ear skin mounted in a Franz diffusion cell. The four domains are the
+well-mixed aqueous donor compartment (DC), the stratum corneum (SC), the
+remaining viable skin (RS: viable epidermis, dermis, and residual subcutaneous
+tissue), and the magnetically stirred PBS receptor compartment (RC). Drug
+transport obeys Fick's second law within each skin layer (Eq 1), with
+quasi-equilibrium partitioning at the DC-SC and SC-RS boundaries (Eq 5,
+`K_1, K_2 -> inf`) and combined partitioning plus finite interfacial mass
+transfer resistance at the RS-RC boundary (Eq 3, `P_3` and `K_3`).
+
+The authors solved the PDE by 1-D linear finite elements with backward Euler
+time integration in MATLAB R2024a and estimated the unknown permeation
+parameters by weighted nonlinear least squares (`lsqnonlin`) against receptor
+concentrations over 51.5 h and endpoint drug masses in the donor, SC (70 tape
+strips), and RS. They reported a reduced three-layer baseline (`Case 1`,
+`P_2 = 1.00`, Table 2) and the full four-layer fit (`Case 2`, all five
+parameters optimized, Table 3). The packaged model carries the Case 2 final
+four-layer estimates as defaults and encodes the 1-D diffusion PDE by the
+method of lines (5 equal SC slabs, 20 equal RS slabs, and well-mixed donor and
+receptor states; 27 ODEs total). Case 1 is reproduced below by updating `ini()`
+with the Table 2 values.
+
+# Population and experimental system
+
+There is no clinical subject cohort: the dataset comes from ex vivo Franz
+diffusion cell experiments using dermatomed porcine ear skin (nominal total
+thickness 1 mm = 0.10 cm) clamped between a 1 mL donor chamber and a 12 mL
+degassed PBS receptor chamber (pH 7.4, 32 +/- 1 degC, magnetically stirred)
+across a 0.9 cm orifice (exposure area 0.64 cm^2; Section 2.1). At `t = 0`,
+1 mL of 5 mg/mL diclofenac sodium solution (5 mg total) was applied to the
+donor chamber and sealed against evaporation. Receptor aliquots (200 uL,
+replaced with fresh PBS) were withdrawn over 51.5 h and assayed by HPLC. At
+51.5 h, 70 sequential adhesive tape strips quantified SC drug mass, followed by
+extraction of the remaining skin (RS) and donor measurement (Section 2.1,
+Table 1). Jonsdottir et al. (2025) report the mean across experimental
+replicates in Table 1 and mean +/- SD receptor concentrations in Figures 3a and
+4a, without stating the replicate count.
+
+The same information is stored in the model's `population` metadata:
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace and dimensional analysis
+
+Every `ini()` parameter carries an in-file trailing comment pointing to its
+source location in `inst/modeldb/specificDrugs/Jonsdottir_2025_diclofenac.R`.
+The table below collects all parameters and structural equations together with
+their units.
+
+| Model element | Value | Units | Source location |
+|---|---|---|---|
+| `ld_sc` (`D_SC`) | `log(1.49e-4)` (`1.49e-4`) | `cm^2/h` | Table 3 (Case 2 final); Table 2 Case 1 uses `1.03e-4` |
+| `lp1` (`P_1`) | `log(4.84)` (`4.84`) | `unitless` | Table 3 (Case 2 final); Table 2 Case 1 uses `4.97` |
+| `lp2` (`P_2`) | `log(0.96)` (`0.96`) | `unitless` | Table 3 (Case 2 final); Table 2 Case 1 fixes `1.00` |
+| `lp3` (`P_3`) | `log(0.111)` (`0.111`) | `unitless` | Table 3 (Case 2 final); Table 2 Case 1 uses `0.102` |
+| `lk3` (`K_3`) | `log(0.043)` (`0.043`) | `cm/h` | Table 3 (Case 2 final); Table 2 Case 1 uses `0.054` |
+| `d_rs` (`D_RS`) | `fixed(1.80e-3)` | `cm^2/h` | Tables 2 and 3 (measured in ref 9) |
+| `area_exp` (`A`) | `fixed(0.64)` | `cm^2` | Section 2.1 (orifice diameter 0.9 cm, area 0.64 cm^2) |
+| `v_donor` (`V_DC`) | `fixed(1.0)` | `cm^3` | Section 2.1 (1 mL donor chamber) |
+| `v_receptor` (`V_RC`) | `fixed(12.0)` | `cm^3` | Section 2.1 (12 mL receptor chamber) |
+| `h_sc` (`h_SC`) | `fixed(0.0035)` | `cm` | Reconstructed from Figs 3b-c & 4b-c and ref 9 (70 strips x 0.5 um = 35 um) |
+| `h_rs` (`h_RS`) | `fixed(0.0965)` | `cm` | Section 2.1 total thickness 1 mm (0.10 cm, Figs 3b & 4b) minus `h_sc` |
+| `d/dt(sc_slab1..5)`, `d/dt(rs_slab1..20)` | 1-D MOL discretization | `mg/h` | Section 2.2 Eq 1 (Fick's second law) |
+| DC-SC and SC-RS interface fluxes | Quasi-equilibrium (`K_1, K_2 -> inf`) | `mg/h` | Section 2.2 Eqs 3-5 (`C_{i+1} = P_i C_i`) |
+| RS-RC interface flux (`f_rs_rc`) | Finite resistance (`K_3`, `P_3`) | `mg/h` | Section 2.2 Eq 3 (`K_3 (C_RS - C_RC / P_3)`) |
+| Initial condition `donor(0) = 5 mg` | `5 mg/cm^3 x 1 cm^3` | `mg` | Section 2.1 & Eq 2 (`C_0 = 5 mg/mL`, all other layers 0) |
+
+## Dimensional analysis
+
+Every ODE state holds drug mass in `mg` and time is in `h`, so every `d/dt(...)`
+right-hand side has units `mg/h`:
+
+| Quantity | Formula | Units check |
+|---|---|---|
+| Slab thickness `dx_sc`, `dx_rs` | `h_sc / 5`, `h_rs / 20` | `cm` |
+| Slab volume `v_sc_slab`, `v_rs_slab` | `area_exp * dx` | `cm^2 * cm = cm^3` |
+| Concentration `C_donor`, `c_sc*`, `c_rs*`, `C_receptor` | `mass / volume` | `mg / cm^3` (= `mg/mL`) |
+| Half-slab resistance `r_sc_half`, `r_rs_half` | `dx / (2 * D)` | `cm / (cm^2/h) = h/cm` |
+| Interface conductance `g_dc_sc`, `g_sc`, `g_sc_rs`, `g_rs`, `g_rs_rc` | `1 / (r_left + r_right / P)` or `1 / (r_rs_half + 1 / K_3)` | `1 / (h/cm) = cm/h` |
+| Mass flux `f_*` | `area_exp * g * delta_C` | `cm^2 * (cm/h) * (mg/cm^3) = mg/h` |
+
+# Simulation
+
+This is a deterministic ex vivo permeation model with no systemic elimination
+or between-sample variability. Rather than PKNCA systemic NCA metrics (which do
+not apply to a closed Franz diffusion cell), validation checks reproduce
+Figures 3 and 4, compare simulated against published endpoint masses and
+boundary concentrations (Table 1 and Figures 3c/4c), and verify mass
+conservation, analytical thermodynamic equilibrium, and method-of-lines grid
+convergence.
+
+```{r simulate}
+mod_case2 <- readModelDb("Jonsdottir_2025_diclofenac")
+mod_case1 <- mod_case2 |>
+  ini(
+    ld_sc = log(1.03e-4),
+    lp1 = log(4.97),
+    lp2 = fixed(log(1.00)),
+    lp3 = log(0.102),
+    lk3 = log(0.054)
+  )
+
+t_grid <- sort(unique(c(seq(0, 51.5, by = 0.25), 51.5)))
+ev <- rxode2::et(amt = 5.0, time = 0, cmt = "donor") |>
+  rxode2::et(t_grid, cmt = "receptor")
+
+sim_case2 <- rxode2::rxSolve(mod_case2, events = ev, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+sim_case1 <- rxode2::rxSolve(mod_case1, events = ev, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+stopifnot(
+  nrow(sim_case2) == length(t_grid),
+  nrow(sim_case1) == length(t_grid),
+  all(is.finite(sim_case2$C_receptor)),
+  all(is.finite(sim_case1$C_receptor)),
+  all(sim_case2$C_receptor >= -1e-9),
+  all(sim_case1$C_receptor >= -1e-9)
+)
+```
+
+# Replicate published figures
+
+## Figure 4: Case 2 (final four-layer model)
+
+```{r figure-4a, fig.width = 6.5, fig.height = 4}
+# Replicates Figure 4a of Jonsdottir 2025: receptor concentration vs time.
+ggplot(sim_case2, aes(x = time, y = C_receptor)) +
+  geom_line(linewidth = 0.9, colour = "#1b4f72") +
+  labs(
+    x = "Time (h)",
+    y = expression("Average " * C[RC] * " (mg/cm"^3 * ")"),
+    title = "Figure 4a -- Simulated receptor concentration (Case 2, four-layer model)",
+    caption = "Replicates Figure 4a of Jonsdottir et al. (2025)."
+  ) +
+  coord_cartesian(xlim = c(0, 55), ylim = c(0, 0.30)) +
+  theme_bw()
+```
+
+```{r figure-4b, fig.width = 7, fig.height = 4.2}
+# Replicates Figure 4b of Jonsdottir 2025: spatial concentration profiles across
+# donor and skin layers at 15 min, 1 h, 5 h, 10 h, 25 h, and 51.5 h.
+build_spatial_profiles <- function(sim_df, h_sc = 0.0035, h_rs = 0.0965) {
+  snap_times <- c(0.25, 1, 5, 10, 25, 51.5)
+  snap_labels <- c("15 min", "1 h", "5 h", "10 h", "25 h", "51.5 h")
+  dx_sc <- h_sc / 5
+  dx_rs <- h_rs / 20
+  x_sc <- (seq_len(5) - 0.5) * dx_sc
+  x_rs <- h_sc + (seq_len(20) - 0.5) * dx_rs
+
+  rows <- lapply(seq_along(snap_times), function(idx) {
+    r <- sim_df[abs(sim_df$time - snap_times[idx]) < 1e-8, , drop = FALSE]
+    stopifnot(nrow(r) == 1L)
+    sc_vals <- as.numeric(r[1, paste0("c_sc", 1:5)])
+    rs_vals <- as.numeric(r[1, paste0("c_rs", 1:20)])
+    # Include donor plateau (-0.02 to 0 cm, not to scale, as in Figs 3b & 4b),
+    # SC entry/exit faces, slab centers, and RS entry/exit faces.
+    tibble::tibble(
+      time_label = factor(snap_labels[idx], levels = snap_labels),
+      x_cm = c(-0.02, 0, 0, x_sc, h_sc, h_sc, x_rs, h_sc + h_rs),
+      conc = c(
+        r$C_donor, r$C_donor,
+        r$C_sc_left, sc_vals, r$C_sc_right,
+        r$C_rs_left, rs_vals, r$C_rs_right
+      )
+    )
+  })
+  dplyr::bind_rows(rows)
+}
+
+prof_case2 <- build_spatial_profiles(sim_case2)
+
+ggplot(prof_case2, aes(x = x_cm, y = conc, colour = time_label)) +
+  geom_vline(xintercept = 0.0035, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Skin depth (cm; donor shown left of 0, not to scale)",
+    y = expression("Average C (mg/cm"^3 * ")"),
+    colour = "Time",
+    title = "Figure 4b -- Spatial concentration profiles across donor and skin (Case 2)",
+    caption = "Replicates Figure 4b of Jonsdottir et al. (2025). Dashed line marks SC thickness (0.0035 cm)."
+  ) +
+  coord_cartesian(xlim = c(-0.02, 0.10), ylim = c(0, 25)) +
+  theme_bw()
+```
+
+## Figure 3: Case 1 (reduced three-layer baseline, `P_2 = 1.00`)
+
+```{r figure-3, fig.width = 7, fig.height = 4.2}
+# Replicates Figure 3b of Jonsdottir 2025 using Table 2 parameters (P_2 = 1.00).
+prof_case1 <- build_spatial_profiles(sim_case1)
+
+ggplot(prof_case1, aes(x = x_cm, y = conc, colour = time_label)) +
+  geom_vline(xintercept = 0.0035, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Skin depth (cm; donor shown left of 0, not to scale)",
+    y = expression("Average C (mg/cm"^3 * ")"),
+    colour = "Time",
+    title = "Figure 3b -- Spatial concentration profiles (Case 1, P_2 = 1.00)",
+    caption = "Replicates Figure 3b of Jonsdottir et al. (2025) by updating ini() with Table 2 estimates."
+  ) +
+  coord_cartesian(xlim = c(-0.02, 0.10), ylim = c(0, 25)) +
+  theme_bw()
+```
+
+## Endpoint comparison against Figures 3c, 4c, and Table 1 (51.5 h)
+
+```{r endpoint-comparison}
+end2 <- sim_case2[abs(sim_case2$time - 51.5) < 1e-8, , drop = FALSE]
+end1 <- sim_case1[abs(sim_case1$time - 51.5) < 1e-8, , drop = FALSE]
+stopifnot(nrow(end2) == 1L, nrow(end1) == 1L)
+
+cmp_end <- tibble::tribble(
+  ~case,               ~metric,                      ~unit,     ~published, ~simulated,
+  "Case 2 (Fig 4c)",   "Donor concentration",        "mg/cm^3", 1.39,       end2$C_donor,
+  "Case 2 (Fig 4c)",   "Donor mass",                 "mg",      1.39,       end2$donor,
+  "Case 2 (Fig 4c)",   "SC entry concentration",     "mg/cm^3", 6.73,       end2$C_sc_left,
+  "Case 2 (Fig 4c)",   "SC exit concentration",      "mg/cm^3", 5.85,       end2$C_sc_right,
+  "Case 2 (Fig 4c)",   "SC mass",                    "mg",      0.014,      end2$M_sc,
+  "Case 2 (Fig 4c)",   "RS entry concentration",     "mg/cm^3", 5.65,       end2$C_rs_left,
+  "Case 2 (Fig 4c)",   "RS exit concentration",      "mg/cm^3", 3.47,       end2$C_rs_right,
+  "Case 2 (Fig 4c)",   "RS mass",                    "mg",      0.28,       end2$M_rs,
+  "Case 2 (Fig 4c)",   "Receptor concentration",     "mg/cm^3", 0.276,      end2$C_receptor,
+  "Case 2 (Fig 4c)",   "Receptor mass",              "mg",      3.31,       end2$receptor,
+  "Case 1 (Fig 3c)",   "Donor concentration",        "mg/cm^3", 1.39,       end1$C_donor,
+  "Case 1 (Fig 3c)",   "SC entry concentration",     "mg/cm^3", 6.93,       end1$C_sc_left,
+  "Case 1 (Fig 3c)",   "SC exit concentration",      "mg/cm^3", 5.64,       end1$C_sc_right,
+  "Case 1 (Fig 3c)",   "SC mass",                    "mg",      0.014,      end1$M_sc,
+  "Case 1 (Fig 3c)",   "RS exit concentration",      "mg/cm^3", 3.48,       end1$C_rs_right,
+  "Case 1 (Fig 3c)",   "RS mass",                    "mg",      0.28,       end1$M_rs,
+  "Case 1 (Fig 3c)",   "Receptor concentration",     "mg/cm^3", 0.276,      end1$C_receptor,
+  "Case 1 (Fig 3c)",   "Receptor mass",              "mg",      3.31,       end1$receptor
+) |>
+  dplyr::mutate(
+    pct_diff = 100 * (simulated - published) / published
+  )
+
+# Every simulated endpoint matches the authors' printed FEM value within 1%
+# (measured worst-case |pct_diff| = 0.64%).
+stopifnot(nrow(cmp_end) == 18L, max(abs(cmp_end$pct_diff)) < 1.0)
+
+cmp_end |>
+  dplyr::mutate(
+    simulated = round(simulated, 4),
+    pct_diff = round(pct_diff, 2)
+  ) |>
+  dplyr::rename(
+    "Model case" = case,
+    "Endpoint at 51.5 h" = metric,
+    "Units" = unit,
+    "Published (Fig 3c/4c)" = published,
+    "Simulated (MOL)" = simulated,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Simulated 51.5 h endpoints versus published values in Figures 3c and 4c."
+  )
+```
+
+Comparison against the experimental endpoint masses in Table 1:
+
+```{r table1-comparison}
+exp_cmp <- tibble::tribble(
+  ~compartment,     ~table1_mg, ~case2_mg,      ~case1_mg,
+  "Donor (DC)",     1.41,       end2$donor,     end1$donor,
+  "SC",             0.0140,     end2$M_sc,      end1$M_sc,
+  "Rest of skin",   0.280,      end2$M_rs,      end1$M_rs,
+  "Receptor (RC)",  3.29,       end2$receptor,  end1$receptor
+) |>
+  dplyr::mutate(
+    case2_pct_err = 100 * (case2_mg - table1_mg) / table1_mg
+  )
+
+stopifnot(max(abs(exp_cmp$case2_pct_err)) < 2.0)
+
+exp_cmp |>
+  dplyr::mutate(
+    case2_mg = round(case2_mg, 4),
+    case1_mg = round(case1_mg, 4),
+    case2_pct_err = round(case2_pct_err, 2)
+  ) |>
+  dplyr::rename(
+    "Compartment" = compartment,
+    "Experimental (Table 1, mg)" = table1_mg,
+    "Simulated Case 2 (mg)" = case2_mg,
+    "Simulated Case 1 (mg)" = case1_mg,
+    "Case 2 vs exp (%)" = case2_pct_err
+  ) |>
+  knitr::kable(
+    caption = "Simulated 51.5 h compartment masses versus Table 1 experimental means."
+  )
+```
+
+# Mechanistic checks
+
+## 1. Mass conservation
+
+Because the outer boundaries of the donor and receptor chambers are zero-flux
+(Figure 2) and all inter-slab and interfacial fluxes telescope across the 27
+states, total drug mass `donor + M_sc + M_rs + receptor` must remain equal to
+the applied 5 mg dose at every time point.
+
+```{r mass-balance}
+mb_err_case2 <- max(abs((sim_case2$donor + sim_case2$M_sc + sim_case2$M_rs + sim_case2$receptor) - 5.0))
+mb_err_case1 <- max(abs((sim_case1$donor + sim_case1$M_sc + sim_case1$M_rs + sim_case1$receptor) - 5.0))
+stopifnot(mb_err_case2 < 1e-10, mb_err_case1 < 1e-10)
+cat(sprintf("Max mass-balance error: Case 2 = %.2e mg, Case 1 = %.2e mg\n", mb_err_case2, mb_err_case1))
+```
+
+## 2. Analytical thermodynamic equilibrium
+
+As `t -> inf`, diffusive fluxes vanish and the four layers must reach partition
+equilibrium: `C_SC = P_1 C_DC`, `C_RS = P_1 P_2 C_DC`, and
+`C_RC = P_1 P_2 P_3 C_DC`, with
+`C_DC,inf = M_0 / (V_DC + P_1 V_SC + P_1 P_2 V_RS + P_1 P_2 P_3 V_RC)`.
+
+```{r equilibrium-check}
+ev_eq <- rxode2::et(amt = 5.0, time = 0, cmt = "donor") |>
+  rxode2::et(c(0, 2000), cmt = "receptor")
+s_eq <- rxode2::rxSolve(mod_case2, events = ev_eq, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+eq_row <- s_eq[nrow(s_eq), ]
+
+P1 <- 4.84; P2 <- 0.96; P3 <- 0.111
+V_dc <- 1.0; V_sc <- 0.64 * 0.0035; V_rs <- 0.64 * 0.0965; V_rc <- 12.0
+C_dc_inf <- 5.0 / (V_dc + P1 * V_sc + P1 * P2 * V_rs + P1 * P2 * P3 * V_rc)
+C_sc_inf <- P1 * C_dc_inf
+C_rs_inf <- P1 * P2 * C_dc_inf
+C_rc_inf <- P1 * P2 * P3 * C_dc_inf
+
+eq_tbl <- tibble::tribble(
+  ~layer,       ~analytic, ~simulated_2000h,
+  "Donor (DC)", C_dc_inf,  eq_row$C_donor,
+  "SC (mean)",  C_sc_inf,  eq_row$C_sc_mean,
+  "RS (mean)",  C_rs_inf,  eq_row$C_rs_mean,
+  "Receptor",   C_rc_inf,  eq_row$C_receptor
+) |>
+  dplyr::mutate(rel_err = abs(simulated_2000h - analytic) / analytic)
+
+stopifnot(max(eq_tbl$rel_err) < 1e-6)
+
+eq_tbl |>
+  dplyr::mutate(
+    analytic = round(analytic, 6),
+    simulated_2000h = round(simulated_2000h, 6),
+    rel_err = signif(rel_err, 3)
+  ) |>
+  dplyr::rename(
+    "Layer" = layer,
+    "Analytic equilibrium (mg/cm^3)" = analytic,
+    "Simulated at 2000 h (mg/cm^3)" = simulated_2000h,
+    "Relative error" = rel_err
+  ) |>
+  knitr::kable(
+    caption = "Long-time (2000 h) simulation versus exact analytical partition equilibrium (Case 2)."
+  )
+```
+
+## 3. Method-of-lines grid convergence
+
+The characteristic diffusion time across the remaining skin layer is
+`h_RS^2 / D_RS = 0.0965^2 / 1.80e-3 = 5.17 h`, which is comparable to the early
+permeation lag and roughly one-tenth of the 51.5 h experiment; spatial
+discretization is therefore load-bearing (the skin is not well mixed during the
+first 10 h). The table below compares the adopted `(N_sc = 5, N_rs = 20)` grid
+against coarser and finer discretizations solved via exact matrix exponential of
+the linear method-of-lines Jacobian.
+
+```{r grid-convergence}
+solve_mol_matrix <- function(N_sc, N_rs) {
+  D_sc <- 1.49e-4; D_rs <- 1.80e-3
+  P1 <- 4.84; P2 <- 0.96; P3 <- 0.111; K3 <- 0.043
+  h_sc <- 0.0035; h_rs <- 0.0965; A <- 0.64; V_dc <- 1.0; V_rc <- 12.0
+  dx_sc <- h_sc / N_sc; dx_rs <- h_rs / N_rs
+  r_sc <- dx_sc / (2 * D_sc); r_rs <- dx_rs / (2 * D_rs)
+  g_dc_sc <- 1 / r_sc; g_sc <- D_sc / dx_sc
+  g_sc_rs <- 1 / (r_sc + r_rs / P2); g_rs <- D_rs / dx_rs
+  g_rs_rc <- 1 / (r_rs + 1 / K3)
+  n <- 2L + N_sc + N_rs
+  M <- matrix(0, n, n)
+  v <- c(V_dc, rep(A * dx_sc, N_sc), rep(A * dx_rs, N_rs), V_rc)
+  f <- A * g_dc_sc
+  M[1, 1] <- M[1, 1] - f * P1 / v[1]; M[1, 2] <- M[1, 2] + f / v[2]
+  M[2, 1] <- M[2, 1] + f * P1 / v[1]; M[2, 2] <- M[2, 2] - f / v[2]
+  for (i in seq_len(N_sc - 1L)) {
+    a <- 1L + i; b <- 2L + i; f <- A * g_sc
+    M[a, a] <- M[a, a] - f / v[a]; M[a, b] <- M[a, b] + f / v[b]
+    M[b, a] <- M[b, a] + f / v[a]; M[b, b] <- M[b, b] - f / v[b]
+  }
+  a <- 1L + N_sc; b <- 2L + N_sc; f <- A * g_sc_rs
+  M[a, a] <- M[a, a] - f / v[a]; M[a, b] <- M[a, b] + f / (P2 * v[b])
+  M[b, a] <- M[b, a] + f / v[a]; M[b, b] <- M[b, b] - f / (P2 * v[b])
+  for (j in seq_len(N_rs - 1L)) {
+    a <- 1L + N_sc + j; b <- 2L + N_sc + j; f <- A * g_rs
+    M[a, a] <- M[a, a] - f / v[a]; M[a, b] <- M[a, b] + f / v[b]
+    M[b, a] <- M[b, a] + f / v[a]; M[b, b] <- M[b, b] - f / v[b]
+  }
+  a <- 1L + N_sc + N_rs; b <- n; f <- A * g_rs_rc
+  M[a, a] <- M[a, a] - f / v[a]; M[a, b] <- M[a, b] + f / (P3 * v[b])
+  M[b, a] <- M[b, a] + f / v[a]; M[b, b] <- M[b, b] - f / (P3 * v[b])
+
+  y0 <- c(5.0, rep(0, n - 1L))
+  y1 <- as.numeric(Matrix::expm(M * 1.0) %*% y0)
+  y5 <- as.numeric(Matrix::expm(M * 5.0) %*% y0)
+  yf <- as.numeric(Matrix::expm(M * 51.5) %*% y0)
+  tibble::tibble(
+    grid = sprintf("N_sc=%d, N_rs=%d (%d states)", N_sc, N_rs, n),
+    C_rc_1h = y1[n] / V_rc,
+    C_rc_5h = y5[n] / V_rc,
+    C_rc_51.5h = yf[n] / V_rc,
+    M_sc_51.5h = sum(yf[2:(1L + N_sc)]),
+    M_rs_51.5h = sum(yf[(2L + N_sc):(1L + N_sc + N_rs)])
+  )
+}
+
+conv_tbl <- dplyr::bind_rows(
+  solve_mol_matrix(3L, 10L),
+  solve_mol_matrix(5L, 15L),
+  solve_mol_matrix(5L, 20L),
+  solve_mol_matrix(10L, 30L),
+  solve_mol_matrix(20L, 60L)
+)
+
+ref_row <- conv_tbl[nrow(conv_tbl), ]
+adopted_row <- conv_tbl[3L, ]
+stopifnot(
+  abs(adopted_row$C_rc_51.5h - ref_row$C_rc_51.5h) / ref_row$C_rc_51.5h < 1e-4,
+  abs(adopted_row$M_rs_51.5h - ref_row$M_rs_51.5h) / ref_row$M_rs_51.5h < 1e-4,
+  abs(adopted_row$C_rc_1h - ref_row$C_rc_1h) / ref_row$C_rc_1h < 0.01
+)
+
+conv_tbl |>
+  dplyr::mutate(
+    C_rc_1h = round(C_rc_1h, 6),
+    C_rc_5h = round(C_rc_5h, 6),
+    C_rc_51.5h = round(C_rc_51.5h, 6),
+    M_sc_51.5h = round(M_sc_51.5h, 6),
+    M_rs_51.5h = round(M_rs_51.5h, 6)
+  ) |>
+  dplyr::rename(
+    "Discretization" = grid,
+    "C_RC at 1 h (mg/cm^3)" = C_rc_1h,
+    "C_RC at 5 h (mg/cm^3)" = C_rc_5h,
+    "C_RC at 51.5 h (mg/cm^3)" = C_rc_51.5h,
+    "M_SC at 51.5 h (mg)" = M_sc_51.5h,
+    "M_RS at 51.5 h (mg)" = M_rs_51.5h
+  ) |>
+  knitr::kable(
+    caption = "Method-of-lines grid convergence (Case 2). N_sc = 5, N_rs = 20 is the adopted grid."
+  )
+```
+
+# Assumptions and deviations
+
+- **Stratum corneum thickness (`h_sc = 0.0035 cm`, `h_rs = 0.0965 cm`).**
+  Jonsdottir et al. (2025) state the nominal total porcine skin thickness
+  (1 mm = 0.10 cm, Section 2.1 and x-axis of Figures 3b and 4b) and that 70
+  tape strips were removed, but do not print the numerical value of `h_sc` in
+  the main text or tables. The maintainers reconstructed `h_sc = 0.0035 cm`
+  (35 um) from the paper's own printed endpoint masses and boundary
+  concentrations in Figures 3c and 4c (`M_SC = 0.014 mg`, mean SC concentration
+  `6.29 mg/cm^3`, exposure area `0.64 cm^2`, yielding `0.00348 cm`), verified
+  against the SC-RS boundary position in Figures 3b and 4b and against the
+  cited companion experimental paper Jonsdottir et al. (2022, ref 9,
+  PMC9505649), which reports 70 tape strips at 0.5-1 um/strip = `0.0035-0.0070 cm`
+  and evaluates the 70-strip SC mass at `0.0035 cm`.
+- **Default parameter set (Case 2 vs Case 1).** The paper presents Case 1
+  (`P_2 = 1.00`, Table 2) as a three-layer starting point and Case 2 (Table 3)
+  as the final four-layer fit. The packaged model uses Case 2 by default; Case
+  1 is reproduced above by updating `ini()` with Table 2 values.
+- **Spatial discretization.** The authors solved the 1-D diffusion PDE by
+  linear finite elements with backward Euler stepping in MATLAB R2024a. Because
+  `rxode2` integrates ODEs, the packaged model uses a conservative finite-volume
+  method-of-lines discretization (5 SC slabs and 20 RS slabs, 27 ODEs total),
+  with exact half-cell interface resistances for Eqs 3-5. Grid convergence
+  against a 20 x 60 slab reference is better than 0.002% on all 51.5 h
+  endpoints and within 0.65% even at `t = 1 h`.
+- **Rounding of published `P_2` in Table 3.** Table 3 reports `P_2 = 0.96` to
+  two decimal places, whereas the printed Figure 4c boundary ratio is
+  `5.65 / 5.85 = 0.9658`. Using the printed Table 3 value `0.96` gives
+  `C_rs_left = 5.62 mg/cm^3` (-0.56% relative to Figure 4c) while matching all
+  other printed endpoints within 0.03-0.64%.
+- **Receptor sample withdrawal.** Section 2.1 notes 200 uL receptor sampling
+  with fresh PBS replacement, but the mathematical formulation (Section 2.2)
+  models a closed zero-flux receptor volume of 12 mL without explicit sampling
+  dilution events; the packaged model matches the paper's equations.
+- **Exposure area.** Section 2.1 reports an orifice diameter of 0.9 cm and an
+  exposure area of `0.64 cm^2` (`pi * 0.45^2 = 0.6362 cm^2`). The packaged model
+  uses the printed `0.64 cm^2`.
+- **No errata located.** A check of Crossref and EuropePMC on 2026-12-25 found
+  no published correction or erratum for doi:10.3390/pharmaceutics17101333.
