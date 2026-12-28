@@ -1,0 +1,29 @@
+names:
+- DOSE_PRETOMANID_MG
+type: continuous
+scope: general
+units: mg
+description: Nominal pretomanid oral dose level on the dose record, in milligrams.
+  Enters popPK models as a power-function covariate on absorption and bioavailability
+  parameters -- pretomanid shows less-than-proportional exposure with increasing dose
+  under fasting conditions -- so it is a dose-record-level covariate rather than only
+  an event-table `amt`.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- Salinger 2019 supplemental Table S3 `$INPUT` column, in mg.'
+  from: bullet
+example_models:
+- Salinger_2019_pretomanid.R
+- Zou_2022_pretomanid.R
+notes: 'Reference: used as a normalised power term `(DOSE_PRETOMANID_MG / 200)^exponent`,
+  where 200 mg is the recommended clinical dose. Well-formed member of the auto-approved
+  `DOSE_<drug>_<units>` canonical family. The dose dependence is genuinely a bioavailability
+  / absorption phenomenon rather than saturable elimination: Salinger 2019''s model
+  is linear in clearance at any given dose, and the dose covariate does not touch
+  CL at all. Because several of the effects are gated on prandial state, a data set
+  must carry `FED` alongside this column for the model to be evaluable. Keep this
+  column consistent with the event table''s `amt` on dose rows; a mismatch silently
+  rescales bioavailability without changing the administered amount. Sibling to `DOSE_TBAJ587_MG`
+  and `DOSE_BEDAQUILINE_MG` in the antitubercular set.'
+gloss: canonical for administered pretomanid oral dose in mg
+section: Drug exposure metrics

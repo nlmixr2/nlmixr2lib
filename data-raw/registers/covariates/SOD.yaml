@@ -1,0 +1,23 @@
+names:
+- SOD
+type: continuous
+scope: general
+units: mmol/L
+description: 'Serum (or plasma) sodium concentration. Most commonly captured at study
+  entry as a baseline biochemistry value, but can be time-varying when serial electrolytes
+  are recorded. Reflects fluid / electrolyte balance; hyponatraemia is common in severe
+  acute illness, severe malnutrition, GI losses, SIADH and adrenal insufficiency,
+  while hypernatraemia accompanies dehydration and excessive sodium intake. Units:
+  equivalent to mEq/L for sodium.'
+example_models: Thuo_2011_ciprofloxacin.R
+notes: 'Reference: used with a centered-linear-deviation form `(1 + e_sod_<param>
+  * (SOD - ref))`. Reference values observed: 136 mmol/L (Thuo 2011 ciprofloxacin;
+  cohort median in Kenyan children with severe malnutrition, normal-range lower bound).
+  General scope because serum sodium is a universally applicable serum-electrolyte
+  covariate. Reference value is paper-specific (cohort median); future models should
+  document their own reference in `covariateData[[SOD]]$notes`. Distinct from any
+  "sodium content of dosed formulation" concept (e.g., sodium-rich oral rehydration
+  solution) -- that would warrant a separate canonical (`DOSE_NA_MGML`, etc.) if a
+  future model retains it.'
+gloss: canonical for serum sodium concentration
+section: Renal / hepatic function

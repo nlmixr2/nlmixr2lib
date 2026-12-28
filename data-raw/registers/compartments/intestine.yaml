@@ -1,0 +1,6 @@
+names:
+- intestine
+role: Bare intestine compartment.
+example_models: Zhang_2011_nutlin3a.R
+gloss: canonical bare intestine compartment
+section: Paper-specific PD-endpoint output states

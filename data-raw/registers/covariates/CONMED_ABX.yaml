@@ -1,0 +1,38 @@
+names:
+- CONMED_ABX
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving at least one concomitant systemic antibiotic
+  other than the antibiotic being modelled at the PK observation, 0 = no other concomitant
+  antibiotic. A composite pooled umbrella indicator for anti-infective popPK analyses
+  in which the source paper records only *whether* additional antibacterial therapy
+  was co-administered and never names the individual agents, so no per-INN indicator
+  can be assigned. Time-varying in principle (co-therapy starts and stops during an
+  admission); time-fixed when the source paper captures the flag once at treatment
+  start.
+reference_category: 0 (no concomitant antibiotic other than the modelled drug).
+source_aliases:
+- alias: COMED
+  note: '`COMED` -- used in `Zieck_2023_ceftazidime.R` (Supplementary File S1 `$INPUT`
+    column; enters `$PK` as `FLAG1` via `IF(COMED.EQ.1)FLAG1=1`). Note that `COMED`
+    is a generic NONMEM column name meaning "co-medication"; map it to `CONMED_ABX`
+    only when the source paper defines it specifically as other-antibiotic use, and
+    to the appropriate per-INN or per-class canonical otherwise.'
+  from: bullet
+example_models: Zieck_2023_ceftazidime.R
+notes: Distinct from the named-agent indicators `CONMED_MER` (meropenem), `CONMED_GEN`
+  (gentamicin), `CONMED_CIP` (ciprofloxacin) and `CONMED_FUSIDIC` (fusidic acid),
+  which model a specific co-administered antibiotic. Use `CONMED_ABX` only when the
+  source paper itself pools all other antibacterials under a single unnamed binary;
+  use the per-INN indicators when the paper identifies and estimates effects for specific
+  agents. Structurally parallel to [[CONMED_IMMUNOMOD]], the register's other "source
+  paper does not separate the individual agents" composite. An `ABX = 1` flag is frequently
+  confounded with infection severity and with the breadth of empiric coverage, so
+  a positive clearance effect should be read as an empirical marker of a sicker /
+  more heavily co-treated subset rather than as a mechanistic drug-drug interaction
+  -- Zieck 2023's Discussion explicitly makes this caveat about its own 1.56 estimate
+  ("we could not find a physiological explanation for this association... it cannot
+  be ruled out that the identification of this association is based on coincidence").
+gloss: canonical for any-other-antibiotic composite coadministration indicator
+section: Concomitant / prior medication

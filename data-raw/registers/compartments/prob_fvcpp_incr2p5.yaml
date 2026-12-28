@@ -1,0 +1,16 @@
+names:
+- prob_fvcpp_incr2p5
+role: Probability (0..1) that a patient's percent-predicted FVC rises by at least
+  2.5% from baseline at the landmark visit, in a static landmark exposure-response
+  logistic model. Walker 2023 calls it the ppFVC minimal clinically important difference,
+  a threshold borrowed from systemic-sclerosis-associated ILD because no validated
+  ppFVC MCID exists for sarcoidosis.
+example_models: Walker_2023_efzofitimod_fvcpp_mcid.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  threshold is spelled into the name (`incr2p5`) because ppFVC responder thresholds
+  vary between indications (2.5%, 5% and 10% are all in use), so a model using another
+  threshold registers its own sibling rather than reusing this one. The source does
+  not say whether the 2.5% is a relative change or 2.5 percentage points; record the
+  reading in each model.
+gloss: canonical probability of a ppFVC increase of at least 2.5% output
+section: MBMA placebo / drug arm output compartments

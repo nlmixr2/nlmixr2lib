@@ -30,6 +30,17 @@ Mohamed_2019_upadacitinib_mtxir <- function() {
     concentration = "ng/mL (Cc); prob_acr20 / prob_acr50 / prob_acr70 are probabilities (0-1)"
   )
 
+  paper_specific_parameters <- c(
+    "llambda01",
+    "llambda0d",
+    "llambda10",
+    "llambda12",
+    "llambda1d",
+    "llambda21",
+    "llambda23",
+    "llambda32"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "upadacitinib", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "upadacitinib", units = "mg", specimen = "plasma", verified = TRUE),

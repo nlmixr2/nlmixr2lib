@@ -1,0 +1,29 @@
+names:
+- STUDY_LEC201
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the lecanemab phase 2 Study 201 (BAN2401-G000-201;
+  dose-finding response-adaptive randomisation across placebo, 2.5 mg/kg biweekly,
+  5 mg/kg monthly, 5 mg/kg biweekly, 10 mg/kg monthly and 10 mg/kg biweekly, with
+  an 18-month Core phase, a 9-59 month off-treatment gap and an open-label extension);
+  0 = subject enrolled in the phase 3 Clarity AD trial (Study 301, NCT03887455). Time-fixed
+  per subject.
+reference_category: 0 (Clarity AD / Study 301).
+source_aliases:
+- alias: Study
+  note: '`Study` -- the covariate label used in Bhagunde 2026 Table 1 and Table S5;
+    the source encodes the phase 2 cohort as the 1-level ("Study 201 on baseline GFAP").'
+  from: bullet
+example_models: Bhagunde_2026_lecanemab_gfap.R
+notes: In the founding model the effect is an assay batch effect rather than a biological
+  one -- Bhagunde 2026 Section 3.2.3 states "The significance of the study effect
+  was likely due to the assay batch effect since GFAP samples from Study 201 and Clarity
+  AD were analyzed at different times." Named `STUDY_LEC201` rather than a bare `STUDY_201`
+  because "Study 201" is a generic sponsor-internal protocol number that would collide
+  across drug programmes; the `LEC` token pins it to the lecanemab programme, following
+  the drug-token convention of `STUDY_DORZA_EARLY`, `STUDY_SULDUR_PHASE2` and `STUDY_PEGCET_PHASE3`.
+  The companion Bhagunde 2026 Abeta42/40 and p-tau181 models pool the same two studies
+  but did not retain a study effect, so they do not carry this covariate.
+gloss: canonical for lecanemab phase 2 Study 201 cohort indicator
+section: Formulation / assay / study

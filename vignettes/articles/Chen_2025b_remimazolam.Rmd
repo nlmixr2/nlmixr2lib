@@ -1,0 +1,743 @@
+---
+title: "Remimazolam in general anesthesia (Chen 2025b)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Remimazolam in general anesthesia (Chen 2025b)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chen_2025b_remimazolam"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Chen_2025b_remimazolam"))$description`
+* Article: <https://doi.org/10.2147/DDDT.S495604>
+
+Chen 2025b (Yueting Chen et al., *Drug Design, Development and Therapy* 2025;
+distinguished by the `b` suffix from `Chen_2025_remimazolam`, Chen J et al.,
+*Front Pharmacol* 2025 in ICU patients) reports a joint population PK/PD model
+of remimazolam arterial plasma concentrations and the bispectral index (BIS) in
+adult surgical patients under general anesthesia. The model combines two linked
+layers in a single simultaneously estimated system (Figure 2, Table 3):
+
+1. a **three-compartment** linear intravenous disposition model for remimazolam
+   with fixed theory-based allometric body-weight scaling (exponents 0.75 on
+   clearances and 1 on volumes, referenced to 60 kg; Equation 6); and
+2. a massless **effect compartment** equilibrating with arterial plasma
+   concentration (`dCe/dt = ke0 * (Cc - Ce)`) and driving an **inhibitory
+   sigmoid Imax** model on BIS (Equation 7).
+
+Because PK and PD parameters were estimated jointly in the final NONMEM 7.5 run
+(Methods, p. 5103; Table 3), the entire system is packaged as one model file.
+
+# Population
+
+The model was developed in 20 Chinese adult patients undergoing elective
+thoracoscopic resection of lung cancer in the lateral decubitus position at
+Shanghai Chest Hospital (ASA physical status I-II, BMI 18-30 kg/m^2, normal
+hepatic, renal, and coagulation function, expected operative duration 1-3 h).
+Ten patients (Part I) received a single 0.2 mg/kg IV bolus of remimazolam for
+anesthetic induction followed by target-controlled propofol maintenance
+(2 ug/mL), and ten patients (Part II) received a 0.25 mg/kg IV bolus of
+remimazolam followed by a continuous IV infusion of 1.2 mg/kg/h for the
+duration of surgery (Table 1). All 20 patients also received sufentanil,
+rocuronium, and intraoperative remifentanil (0.1-0.2 ug/kg/min).
+
+The combined cohort comprised 3 males and 17 females (85% female), median age
+53 years (range 27-69 years), and median body weight 60 kg (range 53-71 kg;
+Table 2). The analysis dataset included 190 intensive arterial plasma
+remimazolam concentrations (UPLC-MS/MS quantification range 2.5-2000 ng/mL,
+sampled up to 240 min post-dose) and 531 BIS values (BIS EEG VISTA, monitored
+up to 4 h post-dosing; surgical target BIS 40-60).
+
+Eleven candidate covariates (age, sex, albumin, total protein, ALT, ALP, AST,
+GGT, total bilirubin, direct bilirubin, and serum creatinine) were screened by
+stepwise forward inclusion and backward elimination on both the PK and PD
+models, and none was retained. Only theory-based allometric body-weight scaling
+on the PK disposition parameters enters the final model. The 11 screened and
+excluded covariates are recorded in the model's `covariatesDataExcluded`
+metadata.
+
+The same information is available programmatically via
+`readModelDb("Chen_2025b_remimazolam")()$population`.
+
+# Source trace
+
+Every `ini()` parameter in
+`inst/modeldb/specificDrugs/Chen_2025b_remimazolam.R` carries a trailing
+in-file source comment. The table below collects all parameters and equations
+for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | 1.33 L/min | Table 3, Typical value (RSE 4%; bootstrap 95% CI 1.20-1.45) |
+| `lvc` (V1) | 6.35 L | Table 3, Typical value (RSE 17%; bootstrap 95% CI 3.74-8.95) |
+| `lvp` (V2) | 28.2 L | Table 3, Typical value (RSE 12%; bootstrap 95% CI 20.44-35.89) |
+| `lq` (Q2) | 0.293 L/min | Table 3, Typical value (RSE 16%; bootstrap 95% CI 0.19-0.39) |
+| `lvp2` (V3) | 10.9 L | Table 3, Typical value (RSE 7%; bootstrap 95% CI 8.86-12.87) |
+| `lq2` (Q3) | 1.09 L/min | Table 3, Typical value (RSE 17%; bootstrap 95% CI 0.46-1.71) |
+| `e_wt_cl_q` | 0.75 (fixed) | Equation (6), p. 5102 ("set to 0.75 for clearance") |
+| `e_wt_vc_vp` | 1 (fixed) | Equation (6), p. 5102 ("and 1 for volume") |
+| Reference weight (`ref_wt`) | 60 kg | Equation (6), p. 5102; cohort median 60 kg (Table 2) |
+| `lrbase` (`BIS_baseline`) | 91.9 | Table 3, Typical value (RSE 1%; bootstrap 95% CI 88.9-94.7) |
+| `limax` (`Imax`) | 80.7 BIS units | Table 3, Typical value (RSE 4%; bootstrap 95% CI 61.30-100) |
+| `lec50` (`IC50`) | 809 ng/mL | Table 3, Typical value (RSE 7%; bootstrap 95% CI 561-1056) |
+| `lke0` (`ke0`) | 0.13 1/min | Table 3, Typical value (RSE 7%; bootstrap 95% CI 0.11-0.15) |
+| `hill` (Hill coefficient) | 1.65 | Table 3, Typical value (RSE 16%; bootstrap 95% CI 1.08-2.22) |
+| `etalcl` (IIV_CL) | 16% (`omega^2 = 0.02528`) | Table 3, IIV block (RSE 18%); `log(0.16^2 + 1)` |
+| `etalvc` (IIV_V1) | 71.1% (`omega^2 = 0.40914`) | Table 3, IIV block (RSE 19%); `log(0.711^2 + 1)` |
+| `etalq` (IIV_Q2) | 61.5% (`omega^2 = 0.32079`) | Table 3, IIV block (RSE 18%); `log(0.615^2 + 1)` |
+| `etalvp` (IIV_V2) | 40.6% (`omega^2 = 0.15258`) | Table 3, IIV block (RSE 24%); `log(0.406^2 + 1)` |
+| `etalq2` (IIV_Q3) | 55.8% (`omega^2 = 0.27107`) | Table 3, IIV block (RSE 30%); `log(0.558^2 + 1)` |
+| `etalec50` (IIV_IC50) | 15% (`omega^2 = 0.02225`) | Table 3, IIV block (RSE 31%); `log(0.15^2 + 1)` |
+| `etalke0` (IIV_ke0) | 12.2% (`omega^2 = 0.01477`) | Table 3, IIV block (RSE 81%); `log(0.122^2 + 1)` |
+| `etahill` (IIV_HILL) | 47.2% (`omega^2 = 0.20113`) | Table 3, IIV block (RSE 24%); `log(0.472^2 + 1)` |
+| `propSd` (PK prop RUV) | 0.161 (16.1%) | Table 3, first `prop RUV (%)` row (RSE 1%; 95% CI 0.133-0.184) |
+| `propSd_BIS` (PD prop RUV) | 0.09 (9.0%) | Table 3, second `prop RUV (%)` row (RSE 0%; 95% CI 0.071-0.11) |
+| Exponential BSV | `T_i = T_hat * exp(eta)` | Equation (1), p. 5102 |
+| Proportional RUV | `Y = F * (1 + eps)` | Equation (2), p. 5102; Results, p. 5104 |
+| Allometric scaling | `T_i = T_hat * (WT / 60)^theta2` | Equation (6), p. 5102 |
+| Sigmoid Imax on BIS | `BIS = BIS_base - Imax * Ce^Hill / (IC50^Hill + Ce^Hill)` | Equation (7), p. 5103 (see Assumptions and deviations) |
+| Compartment topology | 3-cmt PK + effect cmt (`V1`, `V2`, `V3`, `V4`) | Figure 2 schematic, p. 5105 |
+
+# Virtual cohort
+
+Original clinical data are not publicly available. The virtual cohort below
+matches the Table 2 body-weight distribution (median 60 kg, range 53-71 kg) and
+simulates both dosing regimens of Table 1 (`n = 100` virtual patients per arm,
+200 total):
+
+* **Part I (bolus only):** 0.2 mg/kg IV bolus.
+* **Part II (bolus + infusion):** 0.25 mg/kg IV bolus followed immediately by a
+  1.2 mg/kg/h continuous IV infusion for 90 min (consistent with the 1-3 h
+  expected operative duration and the ~90 min peak/washout transition seen in
+  Figure 4).
+
+```{r cohort}
+set.seed(20250616)
+
+n_per_arm <- 100L
+inf_dur_min <- 90
+
+obs_times <- sort(unique(c(
+  0, 1, 2, 5, 7, 8, 10, 15, 20, 25, 30, 40, 50, 60,
+  75, 90, 100, 110, 120, 150, 180, 210, 240
+)))
+
+sample_wt <- function(n) {
+  wt <- rnorm(n, mean = 60, sd = 4.5)
+  pmin(pmax(wt, 53), 71)
+}
+
+make_part1 <- function(n, id_offset = 0L) {
+  subj <- tibble(
+    id        = id_offset + seq_len(n),
+    WT        = sample_wt(n),
+    treatment = "Part I: 0.2 mg/kg IV bolus"
+  )
+  doses <- subj |>
+    mutate(
+      time = 0,
+      amt  = 0.2 * WT,
+      rate = 0,
+      evid = 1L,
+      cmt  = "central"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(
+      amt  = NA_real_,
+      rate = NA_real_,
+      evid = 0L,
+      cmt  = "central",
+      dvid = 1L
+    )
+  bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+}
+
+make_part2 <- function(n, id_offset = 0L) {
+  subj <- tibble(
+    id        = id_offset + seq_len(n),
+    WT        = sample_wt(n),
+    treatment = "Part II: 0.25 mg/kg bolus + 1.2 mg/kg/h x 90 min"
+  )
+  bolus <- subj |>
+    mutate(
+      time = 0,
+      amt  = 0.25 * WT,
+      rate = 0,
+      evid = 1L,
+      cmt  = "central"
+    )
+  infusion <- subj |>
+    mutate(
+      time = 0,
+      amt  = 1.2 * WT * (inf_dur_min / 60),
+      rate = 1.2 * WT / 60,
+      evid = 1L,
+      cmt  = "central"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(
+      amt  = NA_real_,
+      rate = NA_real_,
+      evid = 0L,
+      cmt  = "central",
+      dvid = 1L
+    )
+  bind_rows(bolus, infusion, obs) |> arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_part1(n_per_arm, id_offset = 0L),
+  make_part2(n_per_arm, id_offset = n_per_arm)
+) |>
+  arrange(id, time, desc(evid))
+
+# Disjoint subject IDs across arms (note Part II has two dose rows at t = 0:
+# bolus and infusion start, so check observation-row uniqueness and ID count).
+stopifnot(length(unique(events$id)) == 2L * n_per_arm)
+stopifnot(!anyDuplicated(events |> filter(evid == 0L) |> select(id, time)))
+```
+
+Observation rows use `cmt = "central"` (a declared ODE state) with `dvid = 1L`
+so `rxSolve()` resolves the two-endpoint structure (`Cc` and `BIS`) without
+renumbering compartments; both `Cc` and `BIS` are returned at every observation
+time.
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Chen_2025b_remimazolam")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events    = events,
+  keep      = c("WT", "treatment"),
+  useLinCmt = FALSE
+) |>
+  as.data.frame()
+
+stopifnot(length(unique(sim$id)) == 2L * n_per_arm)
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$BIS))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE)))
+```
+
+# Replicate published figures
+
+## Figure 4 - Visual predictive checks (PK and PD)
+
+Figure 4 of Chen 2025b displays VPCs over 0-240 min for arterial remimazolam
+plasma concentration on a log scale (Figure 4A) and BIS on a linear scale
+(Figure 4B). The panels below reproduce both views from the packaged model
+(5th, 50th, and 95th percentiles) both stratified by study arm and pooled
+across the two arms.
+
+```{r figure-4a}
+# Replicates Figure 4A of Chen 2025b: remimazolam arterial plasma VPC (log scale).
+pk_vpc <- sim |>
+  filter(!is.na(Cc)) |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(pk_vpc, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "firebrick", linewidth = 0.8) +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 240)) +
+  labs(
+    x       = "Time (min)",
+    y       = "Remimazolam concentration (ng/mL)",
+    title   = "Figure 4A - Simulated remimazolam PK VPC by study arm",
+    caption = "Replicates Figure 4A of Chen 2025b. Solid line = median; shaded band = 5th-95th percentile."
+  )
+```
+
+In Part I (0.2 mg/kg bolus), median arterial plasma concentrations start near
+1200-1900 ng/mL in the first minute and decline multi-exponentially to ~2 ng/mL
+at 240 min; in Part II (0.25 mg/kg bolus + 1.2 mg/kg/h infusion), median
+concentrations plateau near 700-850 ng/mL during the infusion and wash out to
+~30 ng/mL at 240 min. These trajectories span the same ~1e0-3e3 ng/mL range and
+bi-modal arm envelope seen in Figure 4A of Chen 2025b.
+
+```{r figure-4b}
+# Replicates Figure 4B of Chen 2025b: BIS PD VPC (linear scale).
+# Include residual variability (sim$sim corresponds to dvid = 1 Cc, so draw
+# BIS observations with propSd_BIS = 0.09 to match the observed-scale VPC).
+set.seed(20250617)
+bis_vpc <- sim |>
+  mutate(BIS_obs = BIS * (1 + rnorm(n(), 0, 0.09))) |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(BIS_obs, 0.05),
+    Q50 = quantile(BIS_obs, 0.50),
+    Q95 = quantile(BIS_obs, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(bis_vpc, aes(time, Q50)) +
+  annotate("rect", xmin = 0, xmax = 240, ymin = 40, ymax = 60,
+           alpha = 0.12, fill = "seagreen") +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "darkorange") +
+  geom_line(colour = "firebrick", linewidth = 0.8) +
+  facet_wrap(~treatment) +
+  coord_cartesian(xlim = c(0, 240), ylim = c(10, 115)) +
+  labs(
+    x       = "Time (min)",
+    y       = "BIS value",
+    title   = "Figure 4B - Simulated BIS PD VPC by study arm",
+    caption = paste(
+      "Replicates Figure 4B of Chen 2025b. Solid line = median; shaded band = 5th-95th",
+      "prediction interval (including 9% proportional RUV); green band = surgical target (BIS 40-60)."
+    )
+  )
+```
+
+During the Part II maintenance infusion, median BIS settles in the 50-58 range
+(inside the 40-60 surgical target band) and recovers to baseline (~91.9) by
+150-240 min. At `t = 0` and full washout (where effect-site concentration is
+negligible and there is no IIV on `BIS_baseline`), the 5th-95th prediction
+interval spans roughly 78-105 (`91.9 +/- 1.645 * 0.09 * 91.9`), matching the
+upper and lower simulated percentiles in Figure 4B of Chen 2025b.
+
+## Dosing-regimen worked example (Dosing Regimen Design, p. 5107)
+
+Under *Dosing Regimen Design* (p. 5107), Chen 2025b describes a web-dashboard
+scenario for a 60 kg, 40-year-old adult undergoing a 2 h (120 min) surgical
+procedure with a target BIS of 40-60. The prose prints the recommended regimen
+as an initial bolus of **1.1 mg/kg** followed by a continuous infusion of
+**0.4 mg/kg/h**, stating that BIS rapidly decreased to 40-60 and remained
+consistent throughout the surgery (Figure S1).
+
+The deterministic typical-value simulation below evaluates that scenario for a
+60 kg patient alongside the transposed regimen (**0.4 mg/kg bolus + 1.1 mg/kg/h
+infusion**) and the Part II clinical regimen (**0.25 mg/kg bolus + 1.2 mg/kg/h
+infusion**).
+
+```{r dashboard-example}
+dash_wt <- 60
+dash_dur <- 120
+dash_times <- sort(unique(c(seq(0, 15, by = 0.25), seq(15, 180, by = 1))))
+
+make_dash_arm <- function(id, label, bolus_mgkg, inf_mgkgh) {
+  doses <- bind_rows(
+    tibble(id = id, time = 0, amt = bolus_mgkg * dash_wt, rate = 0, evid = 1L, cmt = "central"),
+    tibble(
+      id   = id,
+      time = 0,
+      amt  = inf_mgkgh * dash_wt * (dash_dur / 60),
+      rate = inf_mgkgh * dash_wt / 60,
+      evid = 1L,
+      cmt  = "central"
+    )
+  )
+  obs <- tibble(
+    id   = id,
+    time = dash_times,
+    amt  = NA_real_,
+    rate = NA_real_,
+    evid = 0L,
+    cmt  = "central",
+    dvid = 1L
+  )
+  bind_rows(doses, obs) |>
+    mutate(WT = dash_wt, regimen = label) |>
+    arrange(time, desc(evid))
+}
+
+dash_events <- bind_rows(
+  make_dash_arm(1L, "Printed prose: 1.1 mg/kg bolus + 0.4 mg/kg/h", 1.1, 0.4),
+  make_dash_arm(2L, "Transposed: 0.4 mg/kg bolus + 1.1 mg/kg/h", 0.4, 1.1),
+  make_dash_arm(3L, "Study Part II: 0.25 mg/kg bolus + 1.2 mg/kg/h", 0.25, 1.2)
+) |>
+  arrange(id, time, desc(evid))
+
+dash_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events    = dash_events,
+  keep      = c("WT", "regimen"),
+  omega     = NA,
+  sigma     = NA,
+  useLinCmt = FALSE,
+  rtol      = 1e-10,
+  atol      = 1e-12
+) |>
+  as.data.frame()
+
+dash_summary <- dash_sim |>
+  group_by(regimen) |>
+  summarise(
+    onset_min = min(time[BIS <= 60]),
+    bis_min   = min(BIS[time <= dash_dur]),
+    bis_30    = BIS[time == 30],
+    bis_60    = BIS[time == 60],
+    bis_120   = BIS[time == dash_dur],
+    cc_120    = Cc[time == dash_dur],
+    .groups   = "drop"
+  ) |>
+  mutate(across(where(is.numeric), ~ round(.x, 1)))
+
+dash_summary |>
+  dplyr::rename(
+    "Regimen (60 kg, 2 h surgery)" = regimen,
+    "Time to BIS <= 60 (min)"      = onset_min,
+    "Nadir BIS (0-120 min)"        = bis_min,
+    "BIS at 30 min"                = bis_30,
+    "BIS at 60 min"                = bis_60,
+    "BIS at 120 min"               = bis_120,
+    "Cc at 120 min (ng/mL)"        = cc_120
+  ) |>
+  knitr::kable(
+    caption = "Typical-value (60 kg) BIS trajectories across the 2 h surgical anesthesia regimens."
+  )
+```
+
+```{r dashboard-plot}
+ggplot(dash_sim, aes(time, BIS, colour = regimen)) +
+  annotate("rect", xmin = 0, xmax = 180, ymin = 40, ymax = 60,
+           alpha = 0.14, fill = "seagreen") +
+  geom_vline(xintercept = dash_dur, linetype = "dotted", colour = "grey30") +
+  geom_line(linewidth = 0.85) +
+  labs(
+    x       = "Time (min)",
+    y       = "Typical-value BIS",
+    colour  = "Regimen",
+    title   = "Dosing-regimen comparison for a 60 kg adult (2 h surgery)",
+    caption = "Green band = surgical anesthesia target (BIS 40-60). Dotted line = end of 2 h infusion."
+  ) +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 1))
+```
+
+```{r dashboard-check}
+# Deterministic check: the transposed regimen (0.4 mg/kg bolus + 1.1 mg/kg/h)
+# crosses BIS <= 60 rapidly (~2.1 min) and remains inside 40-60 throughout
+# maintenance (onset to 120 min), whereas the printed prose numbers
+# (1.1 mg/kg bolus + 0.4 mg/kg/h) overshoot below 30 then drift above 75.
+transposed_row <- dash_sim |>
+  filter(regimen == "Transposed: 0.4 mg/kg bolus + 1.1 mg/kg/h")
+transposed_onset <- min(transposed_row$time[transposed_row$BIS <= 60])
+transposed_maint <- transposed_row |> filter(time >= transposed_onset, time <= dash_dur)
+stopifnot(transposed_onset <= 3)
+stopifnot(all(transposed_maint$BIS >= 40 & transposed_maint$BIS <= 60))
+
+printed_row <- dash_sim |>
+  filter(regimen == "Printed prose: 1.1 mg/kg bolus + 0.4 mg/kg/h")
+stopifnot(min(printed_row$BIS) < 30, printed_row$BIS[printed_row$time == dash_dur] > 70)
+```
+
+This deterministic check identifies a clear transposition in the prose of p. 5107:
+at 0.4 mg/kg/h (0.4 mg/min for a 60 kg patient), steady-state plasma
+concentration is `0.4 / 1.33 = 301 ng/mL` (well below `IC50 = 809 ng/mL`,
+yielding BIS ~78), while a 1.1 mg/kg bolus (66 mg) produces an extreme peak of
+>10,000 ng/mL and drives BIS down to 25.8. Conversely, **0.4 mg/kg bolus +
+1.1 mg/kg/h infusion** crosses BIS <= 60 in ~2.1 min and holds BIS tightly at
+50.1-54.8 throughout the entire 2 h surgery, matching the paper's description of
+Figure S1c.
+
+# PKNCA validation
+
+Chen 2025b does not tabulate empirical NCA parameters. We validate the packaged
+PK model in two complementary ways using `PKNCA`:
+
+1. **Deterministic structural identity checks** at the 60 kg reference weight
+   against the closed-form identities implied by Table 3 (`Cmax = Dose / V1`
+   for an IV bolus and `AUC0-inf = Total Dose / CL` for both regimens); and
+2. **Stochastic cohort NCA** across the 200-subject virtual population
+   (summarized by study arm).
+
+```{r pknca-typical}
+typ_times <- sort(unique(c(
+  seq(0, 15, by = 0.25),
+  seq(15, 120, by = 1),
+  seq(120, 720, by = 5)
+)))
+
+typ_p1 <- bind_rows(
+  tibble(id = 1L, time = 0, amt = 0.2 * 60, rate = 0, evid = 1L, cmt = "central"),
+  tibble(id = 1L, time = typ_times, amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  mutate(WT = 60, treatment = "Part I: 0.2 mg/kg IV bolus")
+
+typ_p2 <- bind_rows(
+  tibble(id = 2L, time = 0, amt = 0.25 * 60, rate = 0, evid = 1L, cmt = "central"),
+  tibble(id = 2L, time = 0, amt = 1.2 * 60 * 1.5, rate = 1.2 * 60 / 60, evid = 1L, cmt = "central"),
+  tibble(id = 2L, time = typ_times, amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  mutate(WT = 60, treatment = "Part II: 0.25 mg/kg bolus + 1.2 mg/kg/h x 90 min")
+
+typ_events <- bind_rows(typ_p1, typ_p2) |> arrange(id, time, desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events    = typ_events,
+  keep      = c("WT", "treatment"),
+  omega     = NA,
+  sigma     = NA,
+  useLinCmt = FALSE,
+  rtol      = 1e-10,
+  atol      = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc, na.rm = TRUE)))
+
+conc_typ <- sim_typ |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, treatment)
+
+# Collapse simultaneous t = 0 bolus + infusion into total dose for PKNCAdose
+# (total amount administered at t = 0 for Part I is 12 mg; Part II is 123 mg).
+dose_typ <- typ_events |>
+  filter(evid == 1L) |>
+  group_by(id, treatment, time) |>
+  summarise(amt = sum(amt), .groups = "drop")
+
+intervals_typ <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_typ, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "min"),
+  PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = intervals_typ
+))
+```
+
+## Comparison against model-implied analytical identities
+
+```{r nca-compare}
+ref_identities <- tibble::tribble(
+  ~treatment,                                         ~cmax,                ~tmax, ~aucinf.obs,
+  "Part I: 0.2 mg/kg IV bolus",                       12 / 6.35 * 1000,     0,     12 / 1.33 * 1000,
+  "Part II: 0.25 mg/kg bolus + 1.2 mg/kg/h x 90 min", 15 / 6.35 * 1000,     0,     123 / 1.33 * 1000
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_typ,
+  reference     = ref_identities,
+  by            = "treatment",
+  units         = c(cmax = "ng/mL", tmax = "min", aucinf.obs = "ng*min/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Typical-value (60 kg) PKNCA results vs. analytical identities Cmax = Bolus/V1",
+    "and AUC0-inf = Total Dose/CL implied by Chen 2025b Table 3. * marks >20% difference."
+  )
+)
+
+# Verify analytical identities hold to within 1% on the deterministic solve.
+typ_res <- as.data.frame(nca_typ$result)
+auc_p1 <- typ_res$PPORRES[typ_res$treatment == "Part I: 0.2 mg/kg IV bolus" & typ_res$PPTESTCD == "aucinf.obs"]
+auc_p2 <- typ_res$PPORRES[typ_res$treatment == "Part II: 0.25 mg/kg bolus + 1.2 mg/kg/h x 90 min" & typ_res$PPTESTCD == "aucinf.obs"]
+cmax_p1 <- typ_res$PPORRES[typ_res$treatment == "Part I: 0.2 mg/kg IV bolus" & typ_res$PPTESTCD == "cmax"]
+stopifnot(length(auc_p1) == 1L, length(auc_p2) == 1L, length(cmax_p1) == 1L)
+stopifnot(abs(cmax_p1 / (12 / 6.35 * 1000) - 1) < 1e-4)
+stopifnot(abs(auc_p1 / (12 / 1.33 * 1000) - 1) < 0.01)
+stopifnot(abs(auc_p2 / (123 / 1.33 * 1000) - 1) < 0.01)
+```
+
+```{r pknca-cohort}
+# Stochastic cohort NCA over the 0-240 min clinical observation window.
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, treatment)
+
+# Ensure a time = 0 anchor exists for every (id, treatment).
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_cohort <- events |>
+  filter(evid == 1L) |>
+  group_by(id, treatment, time) |>
+  summarise(amt = sum(amt), .groups = "drop")
+
+intervals_cohort <- data.frame(
+  start      = 0,
+  end        = 240,
+  cmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_cohort <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "min"),
+  PKNCA::PKNCAdose(dose_cohort, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = intervals_cohort
+))
+
+cohort_summary <- as.data.frame(nca_cohort$result) |>
+  filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    med_iqr = sprintf(
+      "%.1f (%.1f-%.1f)",
+      median(PPORRES, na.rm = TRUE),
+      quantile(PPORRES, 0.25, na.rm = TRUE),
+      quantile(PPORRES, 0.75, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med_iqr) |>
+  dplyr::select(treatment, cmax, auclast, aucinf.obs, half.life)
+
+cohort_summary |>
+  dplyr::rename(
+    "Treatment arm"                 = treatment,
+    "Cmax (ng/mL)"                  = cmax,
+    "AUC0-240 (ng*min/mL)"          = auclast,
+    "AUC0-inf (ng*min/mL)"          = aucinf.obs,
+    "Terminal t1/2 (min)"           = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated cohort NCA summary (median and IQR, n = 100 virtual patients per arm, 0-240 min)."
+  )
+```
+
+For the typical 60 kg patient simulated over 0-720 min, the model-implied
+terminal half-life is
+`r round(typ_res$PPORRES[typ_res$treatment == "Part I: 0.2 mg/kg IV bolus" & typ_res$PPTESTCD == "half.life"], 1)`
+min (`r round(typ_res$PPORRES[typ_res$treatment == "Part I: 0.2 mg/kg IV bolus" & typ_res$PPTESTCD == "half.life"] / 60, 2)` h),
+reflecting the slow redistribution from the deep peripheral compartment
+(`V2 = 28.2 L`, `Q2 = 0.293 L/min`).
+
+# Assumptions and deviations
+
+## Model filename suffix (`Chen_2025b_remimazolam`)
+
+An earlier 2025 remimazolam popPK model by a different first author with the
+same surname (`Chen_2025_remimazolam`, Chen J et al., *Front Pharmacol*
+2025;16:1526266, ICU sedation) is already registered in `nlmixr2lib`. Per the
+package's year-letter collision convention, this extraction uses the stem
+`Chen_2025b_remimazolam`.
+
+## Equation (7) denominator typesetting error
+
+Chen 2025b prints Equation (7) on p. 5103 as
+
+```
+BIS_{i,j} = BIS_{baseline,i} - (I_{max,i} * CE_{i,j}^Hill) / (IC_{50,i}^Hill * CE_{i,j}^Hill)
+```
+
+with a multiplication sign in the denominator instead of a plus sign. As
+printed, `CE^Hill` cancels identically and BIS becomes independent of
+concentration, contradicting the paper's own definition of `IC50` as the
+concentration eliciting half-maximal effect. The model implements the standard
+summed denominator `IC50^Hill + CE^Hill`, consistent with Figure 4B and with
+the same research group's sibling publication (`Chen_2024_remimazolam`).
+
+## Allometric reference weight (60 kg vs. 70 kg in Discussion)
+
+Equation (6) on p. 5102 explicitly defines allometric body-weight scaling as
+`T_i = T_hat * (WT_i / 60)^theta2` with `theta2 = 0.75` for clearance and `1`
+for volume, matching the cohort median weight of 60 kg in Table 2. On p. 5107,
+the Discussion casually states "a CL of 1.33 L/min/70 kg" when comparing with
+published 70 kg-standardized studies, while Table 3 prints `CL (L/min) = 1.33`.
+Following the explicit printed equation and Table 2 median, `ref_wt = 60` kg is
+encoded here and applied across all six PK disposition parameters (`CL`, `Q2`,
+`Q3` with 0.75; `V1`, `V2`, `V3` with 1).
+
+## Proportional residual errors in Table 3
+
+Table 3 prints two rows both labelled `prop RUV (%)` with estimates `0.161`
+(RSE 1%, bootstrap 95% CI 0.133-0.184) and `0.09` (RSE 0%, bootstrap median
+0.089, 95% CI 0.071-0.11). In every section of Table 3, PK parameters precede
+PD parameters, so `0.161` is encoded as `propSd` (remimazolam arterial plasma)
+and `0.09` as `propSd_BIS` (BIS). Despite the `(%)` header, the numbers are
+decimal proportional SD fractions (16.1% and 9.0% CV), verified directly
+against Figure 3A/3B and Figure 4B (at `Ce = 0`, where `BIS_baseline` has no
+IIV, `91.9 +/- 1.645 * 0.09 * 91.9 = 78.3-105.5`, matching the 5th-95th VPC
+band in Figure 4B; reading 0.09 as a variance would give a 30% SD and a band of
+46-137). The `0%` RSE on `propSd_BIS` reflects integer rounding in Table 3
+rather than a fixed parameter, as confirmed by the non-degenerate bootstrap CI
+(0.071-0.11).
+
+## Natural-scale Hill parameter and IIV CV% conversion
+
+The Hill coefficient (`1.65`, RSE 16%) is encoded on its natural scale as bare
+`hill` with exponential BSV (`hill_i <- hill * exp(etahill)`), matching
+Equation (1) and Table 3 rather than assuming a log-scale fixed effect. All
+eight IIV values reported as percentages in Table 3 are converted to internal
+log-scale variances via `omega^2 = log(CV^2 + 1)`.
+
+## Dosing-regimen prose transposition (p. 5107)
+
+Under *Dosing Regimen Design* (p. 5107), the text reports the dashboard
+recommendation for a 60 kg patient undergoing a 2 h surgery as a `1.1 mg/kg`
+bolus plus `0.4 mg/kg/h` continuous infusion. As demonstrated in the
+*Dosing-regimen worked example* section above, those numbers overshoot BIS to
+25.8 and then drift to 78.0, whereas the transposed values (`0.4 mg/kg` bolus
+plus `1.1 mg/kg/h` infusion) achieve BIS <= 60 in 2.1 min and hold BIS within
+50.1-54.8 throughout the 2 h procedure.
+
+## Minor source reporting discrepancies and supplementary files
+
+* **Study 2 infusion rate:** Table 1 and the Methods text report a `0.25 mg/kg`
+  bolus followed by a `1.2 mg/kg/h` maintenance infusion, whereas Figure 1
+  prints `0.25 mg/kg/min` for maintenance (a typographical error equivalent to
+  15 mg/kg/h); Table 1 is used for the simulation.
+* **Figure 4 axis labels:** Figure 4 labels the x-axis `Time (hrs)` over 0-250
+  (actually minutes, matching Table 1 sampling up to 240 min) and the Figure 4A
+  y-axis `Concentration (mg/dL)` over `1e-01` to `3e+03` (actually `ng/mL`,
+  matching the 2.5-2000 ng/mL bioassay range and `IC50 = 809 ng/mL`).
+* **Figure 2 and Table 3 footnotes:** Figure 2 labels both `V2` and `V3` as
+  "Peripheral shallow"; Table 3's abbreviations list retains `Ktr` and
+  `V5, central volume for CNS 7054` from an earlier parent-metabolite template
+  even though CNS 7054 was not modelled in Chen 2025b.
+* **Table 2 laboratory units:** Table 2 omits units for serum chemistry values;
+  standard SI units consistent with the reported numerical ranges are noted in
+  `covariatesDataExcluded`.
+* **Supplementary material:** The article cites `Table S1` (detailed inclusion
+  and exclusion criteria) and `Figure S1` (screenshots of the Shiny dashboard
+  for the 60 kg scenario). Neither file was supplied with the article PDF;
+  because the paper indicates they contain no parameter estimates, equations,
+  or model code, their absence does not affect model specification.
+* **Errata check:** No published correction notice was available on disk as of
+  2026-12-19; online erratum lookup was not available in the offline build
+  environment.
+
+## Simulation assumptions
+
+* Virtual cohort body weights are drawn from a normal distribution (mean 60 kg,
+  SD 4.5 kg) truncated to the published 53-71 kg range (Table 2).
+* Part II maintenance infusion duration is set to 90 min in the VPC simulation,
+  within the protocol's 1-3 h surgical duration and matching the plateau and
+  recovery timing of Figure 4.
+* Co-administered anesthetics and opioids (propofol in Part I, sufentanil and
+  remifentanil in all patients) are not modelled, as Chen 2025b includes no
+  pharmacodynamic interaction terms.
+* Every model parameter value comes directly from Table 3 and Equation (6) of
+  Chen 2025b; no values were digitised from figures or taken from external
+  sources.

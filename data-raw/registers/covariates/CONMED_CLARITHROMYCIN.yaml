@@ -1,0 +1,24 @@
+names:
+- CONMED_CLARITHROMYCIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = clarithromycin coadministered with the victim drug (at the dosing
+  regimen the source studied), 0 = no concomitant clarithromycin. Clarithromycin is
+  a macrolide antibiotic and a strong mechanism-based CYP3A inhibitor (and P-glycoprotein
+  inhibitor), so its DDI effects are usually placed on the apparent clearance of CYP3A
+  substrates.
+reference_category: 0 (no concomitant clarithromycin).
+source_aliases:
+- alias: CLR
+  note: '`CLR` -- used in `Kurosawa_2021_bedaquiline.R` (Kurosawa 2021 Methods equation
+    `CL/F = CLpop * (1 + theta)^CLRi`, CLRi = 0 no coadministration, 1 coadministration).'
+  from: bullet
+example_models: Kurosawa_2021_bedaquiline.R
+notes: Auto-approved member of the `CONMED_<INN>` family. Record per-model the clarithromycin
+  regimen (dose, interval, whether steady state was reached before the victim dose)
+  and whether the indicator is time-varying. Distinct from `CONMED_AZITHROMYCIN` (a
+  macrolide with little CYP3A inhibition) and `CONMED_ERYTHROMYCIN` (a moderate CYP3A
+  inhibitor), and from the pooled class indicators `CONMED_CYP3A4_INH*`.
+gloss: canonical for concomitant clarithromycin coadministration indicator
+section: Concomitant / prior medication

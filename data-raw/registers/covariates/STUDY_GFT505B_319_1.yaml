@@ -1,0 +1,24 @@
+names:
+- STUDY_GFT505B_319_1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from study GFT505B-319-1 (ELATIVE, NCT04526665), the phase
+  III efficacy and safety trial of elafibranor in primary biliary cholangitis; 0 =
+  record from any other pooled study. Per-record (study-fixed) binary indicator.
+reference_category: 0 (any other of the 17 pooled studies listed in Table S1).
+source_aliases:
+- alias: STUDYIDN
+  note: '`STUDYIDN` -- Ooi 2026 Supplementary Datafiles S1 and S2 `$INPUT`; the study
+    carries code 20, branched as `IF(STUDYIDN.EQ.20)`. Derive `STUDY_GFT505B_319_1
+    = as.integer(STUDYIDN == 20)`.'
+  from: bullet
+example_models:
+- Ooi_2026_elafibranor.R
+- Ooi_2026_elafibranor_gft1007.R
+notes: Member of the `STUDY_<id>` family. Distinct from `STUDY_PHASE3`, which is 1
+  for every phase III study in the pool; the elafibranor analysis included two phase
+  III trials (GFT505B-319-1 in PBC and GFT505-315-1 in MASH) and only the former carries
+  the lag-time override.
+gloss: canonical for the ELATIVE phase III elafibranor study indicator
+section: Formulation / assay / study

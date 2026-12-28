@@ -1,0 +1,20 @@
+names:
+- log_parasites
+role: Logarithm of a protozoan-parasite burden carried as the ODE state itself, for
+  models whose source integrates the log burden directly, `d/dt(log_parasites) = kgrow
+  - kkill`, instead of the count, `d/dt(parasites) = (kgrow - kkill) * parasites`.
+  The two are mathematically the same model, but the log state stays numerically well
+  conditioned when a strong kill drives the burden many orders of magnitude below
+  the cure threshold and regrowth from that depth decides cure or recrudescence; integrating
+  the count there amplifies solver error at values below the absolute tolerance. Also
+  the observed output when the read-out is the log burden.
+source_aliases:
+- alias: PL
+  note: '`PL` -- Lill 2022 (natural-log parasitaemia, parasites/mL).'
+  from: header
+example_models: Lill_2022_oral2cmt_malariaBliss.R
+notes: The log-state sibling of `parasites`, named for the `log_cfu` / `log_car` family
+  shape (`log_<entity>`). The transform base is paper-dependent and documented per
+  model in `compartmentData$log_parasites$units`.
+gloss: canonical log parasite-burden state and PD output
+section: Standard clinical PD-output biomarkers

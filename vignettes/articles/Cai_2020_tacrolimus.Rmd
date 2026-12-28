@@ -1,0 +1,412 @@
+---
+title: "Tacrolimus in lung transplant recipients (Cai 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tacrolimus in lung transplant recipients (Cai 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+# Escape genotype asterisks so markdown tables do not read them as emphasis.
+esc_star <- function(x) gsub("*", "\\*", x, fixed = TRUE)
+```
+
+# Model and source
+
+Cai et al. (2020) built a one-compartment population PK model with
+first-order absorption and elimination from 807 whole-blood tacrolimus troughs
+in 52 Chinese adult lung transplant recipients, and used it to simulate
+starting doses for the first post-transplant week. The final model (Eq 11-12
+of the paper) is
+
+    CL/F = 13.1 x (WT/70)^0.75 x (HCT/30)^-0.868 x (DD/3)^0.616 x (POD/30)^0.0807
+                x 1.3 (CYP3A5*1 carrier) x 0.638 (voriconazole co-therapy)
+    Vd/F = 636 x (WT/70)
+
+with ka fixed at 4.48 1/h, exponential between-subject variability on CL/F
+and Vd/F, and a proportional residual error.
+
+* Citation: `r rxode2::rxode(readModelDb("Cai_2020_tacrolimus"))$reference`
+* Article: <https://doi.org/10.1016/j.ejps.2020.105448>
+* Open-access preprint used for transcription: <https://arxiv.org/abs/2002.03034>
+
+The journal version is paywalled. The values were transcribed from the arXiv
+preprint (version 1), which carries the full final model. Hu et al. (2024,
+PMC10864595) reprint Eq 11 and Eq 12 from the published journal version with
+the same numbers, so the typical-value model is confirmed against the
+published article; the between-subject and residual variability come from the
+preprint only.
+
+# Population
+
+The cohort was 52 adults (37 men, 15 women) receiving a first lung transplant
+at the Affiliated Wuxi People's Hospital of Nanjing Medical University between
+September 2015 and June 2018, for idiopathic pulmonary arterial hypertension,
+COPD or idiopathic pulmonary fibrosis (no cystic fibrosis). Median age was 54
+years (16-78), median weight 55 kg (32-75), median hematocrit 29.3% (18-41.7)
+and median postoperative day at sampling 27 (2-162). Immediate-release
+tacrolimus was started at 0.04 mg/kg every 12 h and titrated to troughs of
+10-15 ng/mL; the daily dose ranged from 0.125 to 13 mg/day (median 3). Half
+of the patients were CYP3A5\*1/\*3 and half \*3/\*3 (no \*1/\*1), and voriconazole
+was co-administered at 285 of the 807 sampling occasions. All patients
+received omeprazole, mycophenolate mofetil and corticosteroids (Cai 2020
+Table 1 and Results 3.1).
+
+The same information is available programmatically via
+`readModelDb("Cai_2020_tacrolimus")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment giving its source.
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~Parameter, ~Value, ~Source,
+  "lka (ka)", "4.48 1/h, fixed", "Methods 2.5.1; Table 2",
+  "lcl (CL/F)", "13.1 L/h", "Table 2; Eq 11",
+  "lvc (Vd/F)", "636 L", "Table 2; Eq 12",
+  "e_wt_cl", "0.75, fixed", "Methods 2.5.2, Eq 5",
+  "e_wt_vc", "1, fixed", "Methods 2.5.2, Eq 5",
+  "e_hct_cl", "-0.868", "Table 2 Haematocrit; Eq 11 (HCT/30)",
+  "e_dose_tac_cl", "0.616", "Table 2 Daily dose; Eq 11 (DD/3)",
+  "e_pod_cl", "0.0807", "Table 2 Postoperative days; Eq 11 (POD/30)",
+  "e_cyp3a5_expr_cl", "0.3", "Table 2 CYP3A5\\*1\\*3; Eq 9 and Eq 11 (x 1.3)",
+  "e_conmed_voriconazole_cl", "-0.362", "Table 2 Voriconazole; Eq 11 (x 0.638)",
+  "etalcl", "20.1% CV -> 0.03961", "Table 2 BSV CL/F; log(CV^2 + 1)",
+  "etalvc", "98.2% CV -> 0.6751", "Table 2 BSV Vd/F; log(CV^2 + 1)",
+  "propSd", "0.329", "Table 2 proportional error 32.9%",
+  "Structure", "1-cmt, first-order absorption", "Methods 2.5.1; Results 3.2",
+  "IIV form", "exponential", "Methods 2.5.1, Eq 1",
+  "Residual form", "proportional", "Methods Eq 3; Results 3.2"
+) |>
+  knitr::kable()
+```
+
+# Covariate effects on typical CL/F
+
+The typical CL/F returned by the model is checked against Eq 11 evaluated by
+hand for a set of covariate combinations. Both sides use the same parameters,
+so they must agree to numerical precision.
+
+```{r typical-cl}
+mod <- readModelDb("Cai_2020_tacrolimus")
+mod_typ <- rxode2::zeroRe(mod)
+
+grid <- tidyr::crossing(
+  WT = c(40, 55, 70),
+  HCT = c(20, 30, 40),
+  DOSE_TAC_MGD = c(1, 3, 8),
+  POD = c(3, 30, 120),
+  CYP3A5_EXPR = 0:1,
+  CONMED_VORICONAZOLE = 0:1
+) |>
+  mutate(id = row_number())
+
+ev_typ <- grid |>
+  mutate(time = 0, evid = 0, amt = 0, cmt = "central")
+sim_typ <- as.data.frame(rxode2::rxSolve(mod_typ, events = ev_typ, keep = c("WT", "HCT", "DOSE_TAC_MGD", "POD", "CYP3A5_EXPR", "CONMED_VORICONAZOLE")))
+
+chk_typ <- sim_typ |>
+  mutate(
+    cl_eq11 = 13.1 * (WT / 70)^0.75 * (HCT / 30)^-0.868 * (DOSE_TAC_MGD / 3)^0.616 *
+      (POD / 30)^0.0807 * ifelse(CYP3A5_EXPR == 1, 1.3, 1) *
+      ifelse(CONMED_VORICONAZOLE == 1, 0.638, 1),
+    vc_eq12 = 636 * WT / 70
+  )
+stopifnot(
+  nrow(chk_typ) == nrow(grid),
+  max(abs(chk_typ$cl / chk_typ$cl_eq11 - 1)) < 1e-10,
+  max(abs(chk_typ$vc / chk_typ$vc_eq12 - 1)) < 1e-10
+)
+
+chk_typ |>
+  filter(WT == 70, HCT == 30, DOSE_TAC_MGD == 3, POD == 30) |>
+  select(CYP3A5_EXPR, CONMED_VORICONAZOLE, cl, vc) |>
+  dplyr::rename(
+    "CYP3A5 expresser" = CYP3A5_EXPR, "Voriconazole" = CONMED_VORICONAZOLE,
+    "CL/F (L/h)" = cl, "Vd/F (L)" = vc
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical CL/F and Vd/F at the reference covariates (70 kg, HCT 30%, 3 mg/day, POD 30).")
+```
+
+The reference \*3/\*3 patient without voriconazole has CL/F = 13.1 L/h; a
+CYP3A5 expresser is 30% faster and voriconazole lowers CL/F by 36.2%, as
+stated in Results 3.2.
+
+# Replication of Figure 4: troughs after one week of dosing
+
+Figure 4 of the paper shows the simulated trough concentration on the 8th day
+after transplant for a 55-kg patient with 30% hematocrit, by CYP3A5 genotype,
+with voriconazole at 0.5-3 mg every 12 h and without it at 1-6 mg every 12 h.
+Each arm here has 200 virtual patients given 14 doses every 12 h from time 0;
+the trough is taken at 168 h, just before the 15th dose. Postoperative day is
+held at 8 and the daily-dose covariate equals twice the per-dose amount.
+
+```{r fig4-sim}
+arms <- bind_rows(
+  tidyr::crossing(CONMED_VORICONAZOLE = 1, dose = c(0.5, 1, 1.5, 2, 2.5, 3), CYP3A5_EXPR = 0:1),
+  tidyr::crossing(CONMED_VORICONAZOLE = 0, dose = 1:6, CYP3A5_EXPR = 0:1)
+) |>
+  mutate(arm = row_number())
+
+n_per_arm <- 200
+subj <- arms |>
+  tidyr::crossing(rep = seq_len(n_per_arm)) |>
+  mutate(id = row_number(), WT = 55, HCT = 30, POD = 8, DOSE_TAC_MGD = 2 * dose)
+
+ev_fig4 <- bind_rows(
+  tidyr::crossing(id = subj$id, time = seq(0, 156, by = 12)) |>
+    mutate(evid = 1, cmt = "depot"),
+  tidyr::crossing(id = subj$id, time = 168) |>
+    mutate(evid = 0, cmt = "central")
+) |>
+  left_join(subj, by = "id") |>
+  mutate(amt = ifelse(evid == 1, dose, 0)) |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20200703)
+sim_fig4 <- as.data.frame(rxode2::rxSolve(
+  mod,
+  events = ev_fig4,
+  keep = c("arm", "dose", "CYP3A5_EXPR", "CONMED_VORICONAZOLE")
+)) |>
+  filter(time == 168) |>
+  mutate(
+    genotype = ifelse(CYP3A5_EXPR == 1, "*1/*3", "*3/*3"),
+    panel = ifelse(CONMED_VORICONAZOLE == 1, "With voriconazole", "Without voriconazole")
+  )
+stopifnot(nrow(sim_fig4) == nrow(subj), !anyNA(sim_fig4$sim))
+```
+
+```{r fig4-plot, fig.width = 8, fig.height = 4.5, fig.cap = "Replicates Figure 4 of Cai 2020: simulated tacrolimus trough on the 8th post-transplant day (with residual error). Dashed lines mark the 10-15 ng/mL target."}
+ggplot(sim_fig4, aes(factor(dose), sim, fill = genotype)) +
+  geom_boxplot(outlier.shape = NA, coef = Inf) +
+  geom_hline(yintercept = c(10, 15), linetype = "dashed") +
+  facet_wrap(~panel, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 25)) +
+  scale_fill_manual(values = c("*3/*3" = "lightblue", "*1/*3" = "lightcoral")) +
+  labs(x = "Tacrolimus dose (mg) every 12 hours", y = "Trough concentration (ng/mL)", fill = "CYP3A5")
+```
+
+The medians in Figure 4 were digitised by the maintainers from the published
+figure (to about 0.3 ng/mL) and are compared with the simulated medians below.
+
+```{r fig4-compare}
+fig4_pub <- tibble::tribble(
+  ~CONMED_VORICONAZOLE, ~dose, ~CYP3A5_EXPR, ~median_pub,
+  1, 0.5, 0, 7.6, 1, 1, 0, 11.2, 1, 1.5, 0, 13.3,
+  1, 2, 0, 14.6, 1, 2.5, 0, 15.7, 1, 3, 0, 16.3,
+  1, 0.5, 1, 6.5, 1, 1, 1, 9.2, 1, 1.5, 1, 10.9,
+  1, 2, 1, 12.2, 1, 2.5, 1, 13.0, 1, 3, 1, 13.6,
+  0, 1, 0, 7.8, 0, 2, 0, 10.2, 0, 3, 0, 11.8,
+  0, 4, 0, 12.4, 0, 5, 0, 12.7, 0, 6, 0, 12.8,
+  0, 1, 1, 6.1, 0, 2, 1, 7.8, 0, 3, 1, 8.8,
+  0, 4, 1, 9.4, 0, 5, 1, 9.7, 0, 6, 1, 9.8
+)
+
+cmp_fig4 <- sim_fig4 |>
+  group_by(CONMED_VORICONAZOLE, dose, CYP3A5_EXPR) |>
+  summarise(median_sim = median(sim), .groups = "drop") |>
+  inner_join(fig4_pub, by = c("CONMED_VORICONAZOLE", "dose", "CYP3A5_EXPR")) |>
+  mutate(pct_diff = 100 * (median_sim / median_pub - 1))
+stopifnot(nrow(cmp_fig4) == 24)
+
+cmp_fig4 |>
+  mutate(
+    CONMED_VORICONAZOLE = ifelse(CONMED_VORICONAZOLE == 1, "yes", "no"),
+    CYP3A5_EXPR = esc_star(ifelse(CYP3A5_EXPR == 1, "*1/*3", "*3/*3"))
+  ) |>
+  dplyr::rename(
+    "Voriconazole" = CONMED_VORICONAZOLE, "Dose (mg q12h)" = dose,
+    "CYP3A5" = CYP3A5_EXPR, "Simulated median (ng/mL)" = median_sim,
+    "Figure 4 median (ng/mL)" = median_pub, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r fig4-check, include = FALSE}
+# Seed-robust check on the centre of the comparison: a mis-transcribed
+# coefficient or reference value shifts every arm by tens of percent.
+FIG4_MEDIAN_TOL <- 15
+stopifnot(abs(median(cmp_fig4$pct_diff)) < FIG4_MEDIAN_TOL)
+```
+
+```{r fig4-summary, echo = FALSE}
+fig4_lo <- cmp_fig4 |> filter(median_pub < 12)
+```
+
+Across the 24 arms the simulated medians differ from the digitised ones by a
+median of `r round(median(cmp_fig4$pct_diff), 1)`%; in the arms whose
+published median is below 12 ng/mL the median difference is
+`r round(median(fig4_lo$pct_diff), 1)`%. The published medians rise more
+slowly with dose in the arms that reach high concentrations. Figure 4's
+whiskers stop at 25 ng/mL in almost every arm, which suggests that values
+above the axis limit were removed before the boxes were drawn; that would
+pull the published medians down most in the arms with the highest troughs.
+The figure also does not state whether postoperative day was held at 8 or
+advanced day by day over the simulated week. Neither reading was used to
+adjust the comparison.
+
+The paper's qualitative conclusions are reproduced: with the current starting
+dose of 0.04 mg/kg every 12 h (2.2 mg for 55 kg), the median trough is in or
+near the 10-15 ng/mL window with voriconazole for both genotypes, but below it
+for CYP3A5\*1/\*3 patients without voriconazole, and more than half of the
+simulated patients fall outside the target range in every arm.
+
+```{r start-dose}
+start <- sim_fig4 |>
+  filter(dose %in% c(2, 2.5)) |>
+  group_by(panel, genotype, dose) |>
+  summarise(
+    median_trough = median(sim),
+    pct_in_target = 100 * mean(sim >= 10 & sim <= 15),
+    .groups = "drop"
+  )
+start |>
+  mutate(genotype = esc_star(genotype)) |>
+  dplyr::rename(
+    "Panel" = panel, "CYP3A5" = genotype, "Dose (mg q12h)" = dose,
+    "Median trough (ng/mL)" = median_trough, "In 10-15 ng/mL (%)" = pct_in_target
+  ) |>
+  knitr::kable(digits = 1)
+stopifnot(all(start$pct_in_target < 50))
+```
+
+# PKNCA: steady-state exposure for the reference patient
+
+The paper sampled troughs only and reports no NCA. PKNCA is used here to check
+internal consistency: at steady state the AUC over a dosing interval equals the
+dose divided by CL/F. The reference patients (70 kg, HCT 30%, POD 30) receive
+1.5 mg every 12 h (3 mg/day, the reference daily dose) for 60 days, by
+genotype and voriconazole status.
+
+```{r pknca}
+nca_arms <- tidyr::crossing(CYP3A5_EXPR = 0:1, CONMED_VORICONAZOLE = 0:1) |>
+  mutate(
+    treatment = paste0(
+      ifelse(CYP3A5_EXPR == 1, "*1/*3", "*3/*3"),
+      ifelse(CONMED_VORICONAZOLE == 1, " + voriconazole", "")
+    )
+  )
+subj_nca <- nca_arms |>
+  tidyr::crossing(rep = seq_len(100)) |>
+  mutate(id = row_number(), WT = 70, HCT = 30, POD = 30, DOSE_TAC_MGD = 3)
+
+ev_nca <- bind_rows(
+  tidyr::crossing(id = subj_nca$id, time = seq(0, 1428, by = 12)) |>
+    mutate(evid = 1, cmt = "depot", amt = 1.5),
+  tidyr::crossing(id = subj_nca$id, time = seq(1428, 1440, by = 0.25)) |>
+    mutate(evid = 0, cmt = "central", amt = 0)
+) |>
+  left_join(subj_nca, by = "id") |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20200704)
+sim_nca <- as.data.frame(rxode2::rxSolve(mod, events = ev_nca, keep = "treatment"))
+
+conc_df <- sim_nca |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- ev_nca |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 1428, end = 1440,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+cl_ind <- sim_nca |>
+  filter(time == 1440) |>
+  select(id, cl)
+chk_nca <- nca_wide |>
+  left_join(cl_ind, by = "id") |>
+  mutate(auc_ss = 1000 * 1.5 / cl, pct_diff = 100 * (auclast / auc_ss - 1))
+summary(chk_nca$pct_diff)
+stopifnot(
+  nrow(chk_nca) == nrow(subj_nca),
+  # Trapezoidal AUC on a 0.25 h grid against Dose/CL. Subjects with a large
+  # Vd/F are still approaching steady state after 60 days, so assert on the
+  # centre and a robust quantile rather than the extremes.
+  abs(median(chk_nca$pct_diff)) < 2,
+  quantile(abs(chk_nca$pct_diff), 0.9) < 10
+)
+```
+
+The typical-value expectation for each group is Dose/CL for AUC0-12 and
+Dose/(CL x 12) for the average concentration, using the Eq 11 typical CL/F.
+
+```{r nca-compare}
+ref_nca <- nca_arms |>
+  mutate(
+    cl_typ = 13.1 * ifelse(CYP3A5_EXPR == 1, 1.3, 1) * ifelse(CONMED_VORICONAZOLE == 1, 0.638, 1),
+    auclast = 1000 * 1.5 / cl_typ,
+    cav = auclast / 12
+  ) |>
+  select(treatment, auclast, cav)
+
+nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = ref_nca,
+  by = "treatment",
+  params = c("auclast", "cav"),
+  units = c(auclast = "ng*h/mL", cav = "ng/mL")
+) |>
+  mutate(treatment = esc_star(treatment)) |>
+  knitr::kable(caption = "Simulated steady-state NCA (median across subjects) against the Eq 11 typical-value expectation.")
+```
+
+The simulated median AUC0-12 includes between-subject variability in CL/F, so
+it sits within a few percent of the typical-value Dose/CL.
+
+# Assumptions and deviations
+
+* **Source version.** Values were transcribed from the arXiv preprint
+  2002.03034v1 (the submitted manuscript). The typical-value equations (Eq 11
+  and Eq 12) match the reprint of the published journal version in Hu et al.
+  (2024); the between-subject variability (20.1% on CL/F, 98.2% on Vd/F) and
+  residual error (32.9%) are from the preprint and have not been checked
+  against the journal version.
+* **Variability scale.** Table 2 reports between-subject variability as a
+  percentage. It is read as a coefficient of variation of a log-normal
+  distribution and converted with omega^2 = log(CV^2 + 1), the convention
+  used for the same group's Cai 2022 tacrolimus model.
+* **Reference values.** Eq 11 normalises postoperative day by 30 days, not by
+  the Table 1 median of 27, and body weight by 70 kg. The Discussion
+  describes 13.1 L/h as the CL/F of a "typical 55-kg patient" with "a median
+  of 27 postoperative days"; this conflicts with the equation, and the printed
+  equation is followed.
+* **Daily dose covariate.** `DOSE_TAC_MGD` is the patient's total daily dose
+  and must be kept consistent with the dosing records (twice the per-dose
+  amount for every-12-h dosing). The authors interpret its effect as
+  nonlinear kinetics; in a trough-titrated monitoring dataset it is also
+  confounded by dose adjustment.
+* **CYP3A5 genotype.** No \*1/\*1 patient was observed; Eq 9 applies the
+  expresser effect to \*1/\*1 and \*1/\*3 alike. Methods 2.4 genotyped the
+  recipients; Appendix S1 of the preprint mentions "liver transplant
+  recipients and their corresponding donors", which appears to be text
+  carried over from another study.
+* **Postoperative day.** CL/F tends to 0 as POD tends to 0 under the power
+  model, so POD should be at least 1 day. The Figure 4 replication holds POD
+  at 8 throughout the simulated week; the paper does not say how POD was
+  handled in its simulation.
+* **Figure 4 medians** were digitised by the maintainers and carry about
+  0.3 ng/mL reading error.
+* **Supporting information.** Table S1 (covariate selection) and Appendix S1
+  are included in the preprint; no other supplement is announced.
