@@ -2158,6 +2158,8 @@ navbar:
         href: articles/Maleki_2024b_brepocitinib.html
       - text: "Brepocitinib (Tsamandouras 2024)"
         href: articles/Tsamandouras_2024_brepocitinib.html
+      - text: "Brexanolone (Hernandez 2020)"
+        href: articles/Hernandez_2020_brexanolone.html
       - text: "Brexanolone (Wald 2022)"
         href: articles/Wald_2022_brexanolone.html
       - text: "Brexpiprazole (Frederiksen 2023)"
@@ -19084,6 +19086,7 @@ articles:
   - articles/Hermes_2025_aflibercept_ranibizumab
   - articles/HernandezLozano_2019_erlotinib
   - articles/HernandezLozano_2025_apramycin
+  - articles/Hernandez_2020_brexanolone
   - articles/Herrgardh_2023_insulin_resistance_digital_twin
   - articles/Heuberger_2018_salbutamol
   - articles/Hibma_2023_DMD_NSAA
