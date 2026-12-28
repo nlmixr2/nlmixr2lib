@@ -57,7 +57,7 @@ table below collects them in one place for review.
 | `vp` (VT)                      | 0.99 L                 | Table 1                      |
 | `tlag`                         | 0.06 h                 | Table 1                      |
 | `imax_frel`                    | 0.67                   | Table 1                      |
-| `d50_frel`                     | 4.3 mg/kg              | Table 1                      |
+| `fdepot_dose50`                     | 4.3 mg/kg              | Table 1                      |
 | `lfrel` IIV anchor             | fixed at log(1)        | Table 1 IIV row              |
 | `ks_cox2_saline` (saline-only) | 0.21 COX-2/h           | Table 3 footnote a (p. 183)  |
 | `a_cox2` (gamma amplitude)     | 1.42                   | Table 3 'Experiment I and II' |
@@ -375,7 +375,7 @@ knitr::kable(
   nlmixr2lib convention that every IIV `etalfrel` pair with a fixed-effect
   parameter `lfrel`, an `lfrel <- fixed(log(1))` anchor is introduced and the
   dose-dependent reduction is applied as a multiplicative derived factor:
-  `frel = exp(lfrel + etalfrel) * (1 - imax_frel * DOSE / (d50_frel + DOSE))`.
+  `frel = exp(lfrel + etalfrel) * (1 - imax_frel * DOSE / (fdepot_dose50 + DOSE))`.
   This is mathematically equivalent to the paper's specification and is the
   same pattern as `Ide_2009_pravastatin.R` in this package.
 

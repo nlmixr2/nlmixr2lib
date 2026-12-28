@@ -1,0 +1,7 @@
+names:
+- a_liver
+role: 'Liver organ compartment in mass-balance PBPK extractions. Mass balance: `Q_L
+  * (CA - CVL)`.'
+example_models: Zurlinden_2016_paracetamol.R
+gloss: canonical PBPK liver-amount compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

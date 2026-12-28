@@ -1,0 +1,17 @@
+names:
+- FORM_AL_SC_AHSITU
+type: binary
+scope: specific
+scope_qualifier: see `FORM_AL_IM_AH`.
+units: (binary)
+description: 1 = the aluminium-adjuvant dose was a subcutaneous aluminium hydroxide
+  formulation prepared in situ; 0 = any other adjuvant formulation. Per-dose-record
+  indicator selecting the zero-order release duration `Tk0`. Member of the `FORM_<drug>_<formulation>`
+  one-hot family.
+reference_category: 0 (subcutaneous aluminium hydroxide gel; `Tk0 = 9652.51 h`).
+example_models: Hartung_2025_aluminium_pbpk.R
+notes: Mutually exclusive with `FORM_AL_IM_AH` and `FORM_AL_IM_AP`; see `FORM_AL_IM_AH`
+  Notes.
+gloss: canonical for the subcutaneous in-situ aluminium hydroxide adjuvant formulation
+  indicator
+section: In-vitro signaling-network perturbation inputs

@@ -172,7 +172,7 @@ Nayak_2021_rivipansel <- function() {
     # Structural parameters -- Nayak 2021 Table 3 (NONMEM estimates).
     lcl_renal <- log(1.15)
     label("Renal clearance at CRCL = 119 mL/min, non-SCD-VOC (L/h)") # Table 3: CL (renal) = 1.15 L/h (RSE 1.91%)
-    lcl_nonren <- log(0.0718)
+    lcl_nonrenal <- log(0.0718)
     label("Non-renal clearance (L/h)") # Table 3: CLn = 0.0718 L/h (RSE 22.2%)
     lvc <- log(6.75)
     label("Central volume at WT = 75 kg (L)") # Table 3: Vc = 6.75 L (RSE 2.56%)
@@ -196,7 +196,7 @@ Nayak_2021_rivipansel <- function() {
     etalcl_renal + etalvc ~ c(0.0400, 0.0333450, 0.105625) # Table 3: IIV CL 20.0 %, IIV Vc 32.5 %, correlation CL-Vc 0.513
     etalq ~ 0.061504 # Table 3: IIV Q 24.8 %
     etalvp ~ 0.050176 # Table 3: IIV Vp 22.4 %
-    etalcl_nonren ~ 0.682276 # Table 3: IIV CLn 82.6 %
+    etalcl_nonrenal ~ 0.682276 # Table 3: IIV CLn 82.6 %
 
     # Residual error. Stream: Y = IPRED + SQRT(IPRED**2 + THETA**2) * ERR,
     # so the proportional SD is sqrt(sigma) (Table 3 'sigma ... (CV%)') and
@@ -222,8 +222,8 @@ Nayak_2021_rivipansel <- function() {
     crcl_exponent <- e_crcl_cl_renal + e_crcl_cl_renal_lt60 * (CRCL < 60)
     cl_renal <- exp(lcl_renal + etalcl_renal) * (CRCL / 119)^crcl_exponent *
       (1 + e_study_riv201_cl * STUDY_RIV201)
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
-    cl <- cl_renal + cl_nonren
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
+    cl <- cl_renal + cl_nonrenal
 
     vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc_vp
     q <- exp(lq + etalq)

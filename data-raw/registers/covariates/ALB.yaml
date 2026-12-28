@@ -1,0 +1,59 @@
+names:
+- ALB
+type: continuous
+scope: general
+units: g/L
+description: 'Serum albumin concentration. Units: SI; canonical as of 2026-06-19.
+  US-convention papers report in g/dL; convert via `ALB_gL = ALB_gdL * 10` on data
+  ingestion. Models calibrated to g/dL values must apply an inline conversion in `model()`
+  (e.g., `alb_gdL <- ALB * 0.1 # SI g/L -> US-convention g/dL`) so the structural
+  coefficients stay aligned with their original calibration.'
+source_aliases:
+- alias: BALB
+  note: '`BALB` (baseline albumin) -- used in `Zhou_2021_belimumab.R`. Maps directly
+    to `ALB`; baseline-vs-time-varying status documented in per-model notes.'
+  from: bullet
+- alias: HSA
+  note: '`HSA` (human serum albumin) -- used in `Fauchet_2015_lopinavir_unbound.R`
+    where the column name follows the paper''s protein-binding-equation notation distinguishing
+    serum albumin from alpha-1 acid glycoprotein. Maps directly to canonical `ALB`;
+    no value transformation. Reported in g/L; converted to umol/L inside `model()`
+    via molecular weight 66500 g/mol for the K_HSA linear-binding term.'
+  from: bullet
+example_models:
+- Fasanmade_2009_infliximab.R
+- Thakre_2022_risankizumab.R
+- Chua_2025_mirikizumab.R
+- Moein_2022_etrolizumab.R
+- Tiraboschi_2025_amlitelimab.R
+- Yamada_2025_zolbetuximab.R
+- Li_2019_abatacept.R
+- Quartino_2019_trastuzumab.R
+- Wang_2020_ontamalimab.R
+- Zhou_2021_belimumab.R
+- Okada_2025_rocatinlimab.R
+- Xu_2020_daratumumab.R
+- Struemper_2017_belimumab.R
+- Fauchet_2015_lopinavir_unbound.R
+- Roepcke_2023_rezafungin.R
+- Zhang_2025_abemaciclib_qsp.R
+- Bi_2018_testosteroneCypionate.R
+- Jiang_2021_ivosidenib.R
+- KhanAsa_2020_voriconazole.R
+- Mohlmann_2026_prednisolone.R
+- Yang_2025_axatilimab_sae.R
+- Kong_2025_rosuvastatin.R
+- Kenmotsu_2017_docetaxel.R
+- Kenmotsu_2017_docetaxel_anc.R
+- Busse_2021_levofloxacin_integral.R
+- Busse_2021_levofloxacin_midpoint.R
+- LarrosaGarcia_2025_rituximab.R
+notes: 'Reference: used with power scaling `(ALB / ref)^exponent`. Canonical units
+  standardized to **g/L (SI)** on 2026-06-19. The per-model `covariateData[[ALB]]$units`
+  field is load-bearing for model-file source-trace; effect-coefficient magnitude
+  is meaningless without the unit. Per-model conversion to US-convention g/dL (where
+  the structural coefficients were calibrated) is required in `model()` via an inline
+  `alb_gdL <- ALB * 0.1` line - see the per-model `notes` for the conversion factor
+  used. Conversion factor: 1 g/dL = 10 g/L.'
+gloss: canonical for serum albumin
+section: Renal-replacement-therapy (RRT) family -- section-header policy

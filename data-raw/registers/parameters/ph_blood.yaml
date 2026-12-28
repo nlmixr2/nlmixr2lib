@@ -1,0 +1,10 @@
+names:
+- ph_blood
+type: paper-named-param
+role: PH of blood or plasma.
+example_models:
+- Gaohua_2015_lung_pbpk_ethambutol.R
+- Humphries_2021_kanamycin.R
+- Scotcher_2020_creatinine_bidirectionalOCT2.R
+gloss: canonical pH of blood or plasma
+section: Paper-named mechanistic parameters

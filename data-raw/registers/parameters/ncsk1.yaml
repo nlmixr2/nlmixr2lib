@@ -1,0 +1,26 @@
+names:
+- ncsk1
+- ncsk2
+- ncskmax
+- ncsy1
+- ncsy2
+- ncsymax
+type: paper-named-param
+role: An empirical pharmacodynamic function `fd(C)` represented as an interpolating
+  natural cubic spline (second derivative zero at the boundary knots, linear beyond
+  them) through `(0, 0)`, `(ncsk1, ncsy1)`, `(ncsk2, ncsy2)` and `(ncskmax, ncsymax)`.
+  `ncsk<j>` are the internal knot positions and `ncskmax` the upper boundary knot,
+  in the units of the driving concentration; `ncsy<j>` and `ncsymax` are the spline's
+  values at those knots, in the units of the scale the effect enters (logit for a
+  drug effect on cumulative logits). Bare names in `ini()` and `model()`; the spline
+  itself is evaluated in `model()` from the knots and values.
+example_models: Sheiner_1994_bromfenac.R
+notes: Ratified by the maintainers 2026-12-24. The `ncs` prefix keeps the knot names
+  clear of the PK micro-rate-constant namespace (`k12`, `k21`), the same reason the
+  Royston-Parmar survival spline uses `rpk*_<sub>` / `rpg*_<sub>`; unlike that family
+  this spline is in concentration, not log time, and is parameterised by values at
+  the knots rather than by basis coefficients. A model with a single spline drops
+  any suffix; a model with several should append `_<sub>` as `rpk*_<sub>` does. Extend
+  the internal knots as `ncsk3` / `ncsy3`.
+gloss: canonical knots and knot values of a natural cubic spline drug-effect function
+section: Paper-named mechanistic parameters

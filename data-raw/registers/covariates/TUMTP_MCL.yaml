@@ -1,0 +1,30 @@
+names:
+- TUMTP_MCL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = mantle cell lymphoma (MCL), 0 = other tumor types. Time-fixed per
+  subject.
+reference_category: 0 = all other tumor types (in Gibiansky 2014 the implicit reference
+  is CLL when paired with `TUMTP_BCL` and `TUMTP_DLBCL` all = 0).
+source_aliases:
+- alias: DIS
+  note: '`DIS` (Gibiansky 2014; integer code with `DIS == 4` flagging MCL) -- decompose
+    into `TUMTP_MCL = as.integer(DIS == 4)`.'
+  from: bullet
+example_models:
+- Gibiansky_2014_obinutuzumab.R
+- Jamois_2019_obinutuzumab.R
+- McLaughlin_2026_axicabtagene_brexucabtagene.R
+- Gibiansky_2019_obinutuzumab.R
+notes: 'Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` decomposition
+  pattern. Distinct from `TUMTP_LYMPH` (broader lymphoma pool). The Gibiansky 2014
+  cohort had only 20 MCL patients (2.9%); the paper reports the highest obinutuzumab
+  CL among the four B-cell-malignancy histologies for MCL, consistent with the highest
+  CD20 expression density on MCL B-cells relative to the other histologies. In Mc
+  Laughlin 2026 every brexucabtagene autoleucel patient had MCL and no axicabtagene
+  ciloleucel patient did, so the effect is an inseparable product-type / disease-type
+  composite: `TUMTP_MCL = 1` simulates brexu-cel in MCL, and the model cannot predict
+  either product in the other disease.'
+gloss: canonical for mantle cell lymphoma indicator
+section: Oncology
