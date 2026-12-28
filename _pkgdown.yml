@@ -8876,6 +8876,8 @@ navbar:
         href: articles/Reinecke_2018_levonorgestrel_contraceptives.html
       - text: "Levosimendan (Bertin 2026)"
         href: articles/Bertin_2026_levosimendan.html
+      - text: "Levothyroxine (Koch 2021)"
+        href: articles/Koch_2021_levothyroxine.html
       - text: "Lidocaine (Bursi 2017)"
         href: articles/Bursi_2017_lidocaine.html
       - text: "Lidocaine (Favie 2020)"
@@ -19918,6 +19920,7 @@ articles:
   - articles/Kobuchi_2021_oxaliplatin_rat
   - articles/Kobuchi_2025_dapagliflozin
   - articles/Kobylinski_2017_ivermectin
+  - articles/Koch_2021_levothyroxine
   - articles/Koele_2024_tb_bacterialload
   - articles/Koele_2025_bedaquiline_QTc
   - articles/Koele_2025_btz043

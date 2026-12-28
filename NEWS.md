@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Le 2021 methotrexate, doxorubicin, and cisplatin (MAP) osteosarcoma tumor-microenvironment QSP models across three TARGET immune clusters ([doi:10.3390/cells10082009](https://doi.org/10.3390/cells10082009)) -- patients with primary osteosarcoma (Clusters 1-3, n = 88).
+- Add Koch 2021 levothyroxine (LT4) and endogenous thyroxine (T4) model predicting normalized free thyroxine (FT4) ([doi:10.1007/s10928-021-09765-w](https://doi.org/10.1007/s10928-021-09765-w)) -- newborns and infants with primary congenital hypothyroidism.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

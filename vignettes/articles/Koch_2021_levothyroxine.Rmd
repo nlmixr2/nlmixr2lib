@@ -1,0 +1,618 @@
+---
+title: "Levothyroxine (Koch 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levothyroxine (Koch 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, include = FALSE}
+ui <- rxode2::rxode(readModelDb("Koch_2021_levothyroxine"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [J Pharmacokinet Pharmacodyn 2021;48(5):711-723](https://doi.org/10.1007/s10928-021-09765-w)
+* Open-access text: [PMC8405503](https://pmc.ncbi.nlm.nih.gov/articles/PMC8405503/)
+
+# Population
+
+Koch et al. (2021) analyzed a retrospective multi-center cohort of **61 newborns
+and infants** (70% female) with confirmed primary (thyroidal) congenital
+hypothyroidism (CH) treated at four Swiss pediatric hospitals (Basel, Bern,
+Zurich, and St. Gallen) between January 1990 and August 2018. Seventy-one
+eligible patients met inclusion criteria; 61 with more than 2 months of oral
+levothyroxine (LT4) treatment were included in the pharmacometric analysis.
+
+Baseline demographics and follow-up characteristics are reported in Table 1 of
+Koch et al. (2021):
+
+* **Gestational age at birth**: median 40.5 weeks (IQR 38.0-41.3, range
+  28.3-42.9; 13 missing).
+* **Postnatal age (PNA)**: median 7 days (IQR 6-9, range 3-231) at treatment
+  start; median 602 days (IQR 362-708, range 98-769) at last available FT4
+  follow-up (up to roughly 2 years of age).
+* **Body weight**: median 3.3 kg (IQR 2.9-3.8, range 0.95-8.07) at treatment
+  start; median 11.3 kg (IQR 9.4-12.7, range 4.3-15.0) at last follow-up (474
+  measurements total; daily values imputed by non-linear interpolation).
+* **Disease severity at diagnosis** (by baseline non-normalized FT4): 18 severe
+  (FT4 < 5 pmol/L), 17 moderate (5 <= FT4 < 10 pmol/L), 21 mild (FT4 >= 10
+  pmol/L), and 5 without a pre-treatment FT4 measurement.
+* **Oral LT4 daily dose**: median 25 ug/day (IQR 25-37.5, range 10-50; median
+  8.8 ug/kg/day) at treatment start; median 50 ug/day (IQR 37.5-50, range
+  15-75; median 3.8 ug/kg/day) at last follow-up.
+* **Observations**: 505 FT4 measurements (mean 8 per patient, range 4-14)
+  normalized across 34 postnatal-age- and assay-specific laboratory reference
+  ranges using a time-dependent scale/location-scale transformation, together
+  with 510 TSH measurements.
+
+The same metadata are accessible programmatically via
+`readModelDb("Koch_2021_levothyroxine")()$population`.
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Koch_2021_levothyroxine.R` carries
+an inline source-location comment. The table below consolidates the full trace
+for all parameters, equations, and structural constants.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`ka`, fixed) | `log(20)` (20 1/day) | Table 4 (`ka = 20 fix`); Results p. 717 |
+| `lkel` (`kel`, fixed) | `log(0.1)` (0.1 1/day) | Table 4 (`kel = 0.1 fix`); Results p. 717 (T4 half-life ~7 days) |
+| `lfdepot` (`F`, fixed) | `log(0.6)` (0.6 fraction) | Results p. 717, Eq. (4) (`F = 0.6`, DrugBank range 40-80%) |
+| `lvc` (`fV`) | `log(4.96)` (4.96 L, RSE 3.7%) | Table 4 (`fV = 4.96 l`), Eq. (7) |
+| `e_wt_vc` (`beta_W`) | `0.753` (RSE 6.6%) | Table 4 (`beta_W = 0.753`), Eq. (7) |
+| `lksyn` (`k_endo`) | `log(3.66)` (3.66 nmol/day, RSE 15.7%) | Table 4 (`k_endo = 3.66 nmol/day`), Eq. (5) |
+| `etalvc` (`omega_fV^2`) | `0.249^2 = 0.062001` (SD 0.249, RSE 11.9%) | Table 4 (Monolix random-effect SD squared to variance) |
+| `etae_wt_vc` (`omega_betaW^2`) | `0.404^2 = 0.163216` (SD 0.404, RSE 15.8%) | Table 4; log-normal IIV on `beta_W` (Results p. 717) |
+| `etalksyn` (`omega_kendo^2`) | `1.12^2 = 1.2544` (SD 1.12, RSE 11.1%) | Table 4 (Monolix random-effect SD squared to variance) |
+| `propSd` | `0.228` (RSE 4.2%) | Table 4 (`Prop. residual error = 0.228`) |
+| Dose conversion factor | `1.29` nmol/ug | Methods Part I, p. 715 (MW thyroxine = 776.9 g/mol) |
+| FT4 scaling factor | `0.3` pmol/L per (nmol/L) | Methods Part III, Eq. (6) (0.03% free T4 x 1000 pmol/nmol) |
+| Reference body weight (`W_Ref`) | `8.5` kg | Eq. (7) defines `W_Ref` as population median WT without a number; back-solved by maintainers (see below) |
+| `d/dt(depot)` | `-ka * depot` | Methods Part I, Eq. (4) (`A_B`, initial value 0) |
+| `d/dt(central)` | `ka * depot + ksyn - kel * central` | Methods Part II, Eq. (5) (`A_C`) |
+| `central(0)` | `ksyn / kel` | Methods Part II, Eq. (5) (untreated endogenous equilibrium) |
+| `vc` | `exp(lvc + etalvc) * (WT / 8.5)^(e_wt_vc * exp(etae_wt_vc))` | Methods Part III, Eq. (7) |
+| `Cc` | `0.3 * central / vc` | Methods Part III, Eq. (6) (normalized FT4, pmol/L) |
+
+## Dimensional analysis
+
+Because oral LT4 doses are given in micrograms (`ug`), internal T4 amounts are
+tracked in nanomoles (`nmol`), and FT4 observations are reported in `pmol/L`,
+every model term was verified for dimensional consistency:
+
+| Model expression | Component units | Resulting units | Role |
+|---|---|---|---|
+| `f(depot) <- exp(lfdepot) * 1.29` | `(fraction) * (nmol / ug)` | `nmol / ug` | Converts `ug` oral LT4 dose into bioavailable `nmol` in `depot` |
+| `d/dt(depot) <- -ka * depot` | `(1/day) * nmol` | `nmol/day` | Absorption flux from gut depot |
+| `d/dt(central) <- ka * depot + ksyn - kel * central` | `nmol/day + nmol/day - (1/day) * nmol` | `nmol/day` | Net rate of change of total T4 in central compartment |
+| `central(0) <- ksyn / kel` | `(nmol/day) / (1/day)` | `nmol` | Pre-treatment endogenous equilibrium T4 mass |
+| `vc <- exp(lvc + etalvc) * (WT / 8.5)^beta_wt` | `L * (kg / kg)^unitless` | `L` | Time-varying central volume of distribution |
+| `Cc <- 0.3 * central / vc` | `(0.0003 * 1000 pmol/nmol) * (nmol / L)` | `pmol/L` | Free T4 (0.03% of total T4) concentration |
+
+# Endogenous equilibrium, washout, and reference body weight
+
+This model combines a zero-order endogenous T4 synthesis rate (`ksyn`) with
+exogenous oral LT4 substitution. We verify its mechanistic properties before
+simulating longitudinal dosing.
+
+```{r mechanistic-checks}
+mod <- readModelDb("Koch_2021_levothyroxine")
+mod_typ <- mod |> rxode2::zeroRe()
+
+# 1. Untreated steady-state hold at baseline median weight (WT = 3.3 kg)
+ev_eq <- tibble::tibble(
+  id   = 1L,
+  time = seq(0, 60, by = 1),
+  amt  = 0,
+  evid = 0L,
+  cmt  = "central",
+  WT   = 3.3
+)
+sim_eq <- rxode2::rxSolve(mod_typ, events = ev_eq, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+cc_eq_expected <- 0.3 * (3.66 / 0.1) / (4.96 * (3.3 / 8.5)^0.753)
+eq_max_rel_err <- max(abs(sim_eq$Cc / cc_eq_expected - 1))
+stopifnot(eq_max_rel_err < 1e-8)
+
+# 2. Single-dose Tmax verification (analytical log(ka/kel)/(ka - kel) = 0.2662 day = 6.39 h)
+ev_sd <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 25, evid = 1L, cmt = "depot", WT = 3.3),
+  tibble::tibble(id = 1L, time = seq(0, 2, by = 0.005), amt = NA_real_,
+                 evid = 0L, cmt = "central", WT = 3.3)
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+sim_sd <- rxode2::rxSolve(mod_typ, events = ev_sd, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+tmax_anal <- log(20 / 0.1) / (20 - 0.1)
+tmax_sim  <- sim_sd$time[which.max(sim_sd$Cc)]
+stopifnot(abs(tmax_sim - tmax_anal) < 0.01)
+
+# 3. Washout recovery: 60 days of 25 ug/day followed by 90 days untreated
+ev_wash <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0:59, amt = 25, evid = 1L, cmt = "depot", WT = 3.3),
+  tibble::tibble(id = 1L, time = seq(0, 150, by = 0.5), amt = NA_real_,
+                 evid = 0L, cmt = "central", WT = 3.3)
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+sim_wash <- rxode2::rxSolve(mod_typ, events = ev_wash, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+wash_end_rel_err <- abs(sim_wash$Cc[sim_wash$time == 150] / cc_eq_expected - 1)
+stopifnot(wash_end_rel_err < 0.005)
+```
+
+* **Untreated steady-state hold** (`WT = 3.3 kg`, 60 days): `central` remains
+  at `ksyn / kel = 36.6 nmol` and `Cc` holds at `r sprintf("%.3f", cc_eq_expected)`
+  pmol/L with maximum relative error `r sprintf("%.2e", eq_max_rel_err)`.
+* **Single-dose peak timing**: with `ka = 20 /day` and `kel = 0.1 /day`, the
+  exact one-compartment peak occurs at `log(ka/kel)/(ka - kel) = 0.266 day`
+  (`6.39 h`; simulated `r sprintf("%.2f h", tmax_sim * 24)`). Koch et al. note
+  that `ka = 20 /day` produces rapid absorption with near-maximal FT4 by ~2 h
+  (`85%` of peak increment).
+* **Washout recovery**: after 60 days of `25 ug/day` oral LT4 at `3.3 kg`
+  (reaching `r sprintf("%.1f", max(sim_wash$Cc))` pmol/L), stopping therapy
+  returns FT4 monotonically to `r sprintf("%.3f", sim_wash$Cc[sim_wash$time == 150])`
+  pmol/L by day 150 (within `r sprintf("%.2f%%", 100 * wash_end_rel_err)` of
+  the untreated equilibrium `r sprintf("%.3f", cc_eq_expected)` pmol/L,
+  confirming Eq. 5 of Koch et al.).
+
+```{r washout-plot, fig.width = 6.5, fig.height = 3.6}
+ggplot(sim_wash, aes(x = time, y = Cc)) +
+  geom_line(color = "#1f78b4", linewidth = 0.8) +
+  geom_hline(yintercept = cc_eq_expected, linetype = "dashed", color = "grey40") +
+  geom_vline(xintercept = 60, linetype = "dotted", color = "#e31a1c") +
+  labs(
+    x = "Time (day)",
+    y = "Normalized FT4 (pmol/L)",
+    title = "Typical-value LT4 treatment and washout (25 ug/day at 3.3 kg)",
+    caption = "Dashed line: untreated equilibrium (4.51 pmol/L). Dotted line: last dose (day 59)."
+  ) +
+  theme_bw()
+```
+
+## Reference body weight (`W_Ref`) anchor check
+
+Equation (7) defines `V(W) = fV * (W(t) / W_Ref)^beta_W` where `W_Ref` is the
+median body weight of the underlying population, but Koch et al. (2021) do not
+print a numerical value for `W_Ref`. Because `fV` and `W_Ref` are confounded in
+Eq. (7), every FT4 prediction scales as `W_Ref^0.753`. Two independent anchors
+from Tables 1 and 3 bracket `W_Ref`:
+
+1. **Untreated baseline anchor**: at `t = 0`, median `WT = 3.3 kg` (Table 1) and
+   normalized FT4 median is `5.2 pmol/L` (Table 3). Solving
+   `0.3 * (3.66 / 0.1) / (4.96 * (3.3 / W_Ref)^0.753) = 5.2` yields
+   `W_Ref = 10.26 kg`.
+2. **Steady-state follow-up anchor**: at last follow-up, median `WT = 11.3 kg`,
+   median dose is `50 ug/day` (Table 1), and normalized FT4 median is
+   `18.0 pmol/L` (Table 3). Solving
+   `0.3 * ((0.6 * 1.29 * 50 + 3.66) / 0.1) / (4.96 * (11.3 / W_Ref)^0.753) = 18.0`
+   yields `W_Ref = 7.07 kg`.
+
+Their geometric mean is `sqrt(10.26 * 7.07) = 8.52 kg` (`8.5 kg`), which also
+matches the WHO-growth median body weight integrated over the cohort's
+follow-up person-days (postnatal days ~7 to 602, 70% female). The packaged
+model uses `W_Ref = 8.5 kg`.
+
+```{r wref-table}
+calc_ft4 <- function(wref, dose_ug, wt) {
+  vc <- 4.96 * (wt / wref)^0.753
+  ac_ss <- (0.6 * 1.29 * dose_ug + 3.66) / 0.1
+  0.3 * ac_ss / vc
+}
+
+wref_tbl <- tibble::tibble(
+  wref_kg   = c(7.07, 8.5, 10.26),
+  basis     = c(
+    "Follow-up steady-state anchor",
+    "Geometric mean (packaged model)",
+    "Untreated baseline anchor"
+  ),
+  ft4_base  = round(calc_ft4(wref_kg, 0,  3.3),  2),
+  ft4_last  = round(calc_ft4(wref_kg, 50, 11.3), 2)
+)
+
+wref_tbl |>
+  dplyr::rename(
+    "W_Ref (kg)"                             = wref_kg,
+    "Derivation"                             = basis,
+    "Predicted baseline FT4 at 3.3 kg (pmol/L)" = ft4_base,
+    "Predicted follow-up FT4 at 11.3 kg, 50 ug/day (pmol/L)" = ft4_last
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Typical-value FT4 predictions across candidate W_Ref values.",
+      "Observed Table 3 normalized medians: 5.2 [IQR 2.4-10.4] pmol/L at",
+      "baseline and 18.0 [IQR 16.0-22.7] pmol/L at last follow-up."
+    )
+  )
+```
+
+# PKNCA validation
+
+Koch et al. (2021) do not report non-compartmental analysis (NCA) tables. To
+validate the packaged ODE implementation against exact closed-form steady-state
+mass balance via PKNCA, we simulate six daily oral LT4 dosing regimens spanning
+the cohort's weight and dose range to steady state (120 daily doses, ~17
+half-lives) and compare PKNCA steady-state `AUClast` (`AUC0-24h`) and `Cavg`
+over the final 1-day dosing interval (`[119, 120]`) against the analytical
+steady-state average FT4 concentration:
+
+$$C_{\mathrm{FT4,av,ss}} = 0.3 \cdot \frac{(F \cdot 1.29 \cdot \mathrm{Dose} / \tau + k_{\mathrm{endo}}) / k_{\mathrm{el}}}{f_V \cdot (WT / 8.5)^{\beta_W}}$$
+
+```{r pknca}
+arms <- tibble::tribble(
+  ~id, ~treatment,              ~dose_ug, ~WT,
+  1L,  "25 ug/day, 3.3 kg",     25,       3.3,
+  2L,  "37.5 ug/day, 3.3 kg",   37.5,     3.3,
+  3L,  "25 ug/day, 6.0 kg",     25,       6.0,
+  4L,  "37.5 ug/day, 8.5 kg",   37.5,     8.5,
+  5L,  "50 ug/day, 8.5 kg",     50,       8.5,
+  6L,  "50 ug/day, 11.3 kg",    50,       11.3
+)
+
+doses_ss <- arms |>
+  tidyr::crossing(time = 0:119) |>
+  dplyr::mutate(amt = dose_ug, evid = 1L, cmt = "depot")
+
+obs_ss <- arms |>
+  tidyr::crossing(time = c(0, seq(119, 120, by = 0.01))) |>
+  dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+
+events_ss <- dplyr::bind_rows(doses_ss, obs_ss) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+
+sim_ss <- rxode2::rxSolve(
+  mod_typ,
+  events = events_ss,
+  keep   = c("treatment", "dose_ug", "WT"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_ss$Cc >= 0, na.rm = TRUE))
+
+sim_nca <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_nca <- doses_ss |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "pmol/L",
+  timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals_ss <- data.frame(
+  start   = 119,
+  end     = 120,
+  auclast = TRUE,
+  cav     = TRUE,
+  cmax    = TRUE,
+  cmin    = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss))
+```
+
+## Comparison against analytical steady-state solution
+
+```{r nca-compare}
+ref_ss <- arms |>
+  dplyr::mutate(
+    vc      = 4.96 * (WT / 8.5)^0.753,
+    cav     = 0.3 * ((0.6 * 1.29 * dose_ug + 3.66) / 0.1) / vc,
+    auclast = cav * 1
+  ) |>
+  dplyr::select(treatment, cav, auclast)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = ref_ss,
+  by            = "treatment",
+  units         = c(cav = "pmol/L", auclast = "pmol*day/L"),
+  tolerance_pct = 1
+)
+
+# Assert PKNCA steady-state Cav and AUClast match analytical mass balance (< 0.5%)
+nca_check <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cav", "auclast")) |>
+  dplyr::left_join(
+    ref_ss |> tidyr::pivot_longer(c(cav, auclast), names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(rel_err = abs(PPORRES / ref - 1))
+stopifnot(nrow(nca_check) == 12L, max(nca_check$rel_err) < 0.005)
+
+knitr::kable(
+  cmp,
+  caption = "PKNCA steady-state FT4 (day 119-120) vs. exact closed-form solution. * differs by >1%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+Every regimen matches the analytical steady-state average concentration and
+daily AUC to within `r sprintf("%.3f%%", 100 * max(nca_check$rel_err))`.
+
+# Virtual cohort
+
+Original individual-level patient records from the Swiss centers are not
+publicly available. We construct a virtual cohort of `n = 150` infants followed
+for 700 days of daily oral LT4 therapy:
+
+* **Time-varying body weight (`WT`)**: a WHO-shaped median infant growth curve
+  anchored at Table 1's baseline median (`3.3 kg` at day 0) and last follow-up
+  median (`11.3 kg` at day 602), multiplied per subject by a truncated
+  log-normal individual size factor (`sd = 0.16`, clipped to `[0.55, 1.45]`)
+  to reproduce Table 1's interquartile spreads (`[2.9, 3.8] kg` at start and
+  `[9.4, 12.7] kg` at day 602).
+* **Oral LT4 dosing schedule**: daily dosing stepped along Table 1's absolute
+  dose medians (`25 ug/day` for days 0-149, `37.5 ug/day` for days 150-449,
+  and `50 ug/day` for days 450-700).
+
+```{r cohort}
+set.seed(2021)
+n_subj <- 150L
+
+who_days <- c(0,   30,  60,  90, 120, 180, 270, 365, 500, 602, 740)
+who_wt   <- c(3.3, 4.3, 5.2, 6.0, 6.6, 7.5, 8.5, 9.4, 10.6, 11.3, 12.1)
+
+days_grid <- 0:700
+wt_median_curve <- stats::approx(who_days, who_wt, xout = days_grid, rule = 2)$y
+
+wt_mult <- pmin(pmax(exp(stats::rnorm(n_subj, mean = 0, sd = 0.16)), 0.55), 1.45)
+subj_df <- tibble::tibble(id = seq_len(n_subj), wt_mult = wt_mult)
+
+doses_cohort <- subj_df |>
+  tidyr::crossing(time = days_grid) |>
+  dplyr::mutate(
+    WT      = wt_median_curve[time + 1L] * wt_mult,
+    dose_ug = dplyr::case_when(
+      time < 150 ~ 25,
+      time < 450 ~ 37.5,
+      TRUE       ~ 50
+    ),
+    amt  = dose_ug,
+    evid = 1L,
+    cmt  = "depot"
+  )
+
+obs_times <- sort(unique(c(
+  0,
+  seq(5, 50, by = 5),
+  seq(60, 150, by = 10),
+  seq(175, 700, by = 25),
+  602
+)))
+
+obs_cohort <- subj_df |>
+  tidyr::crossing(time = obs_times) |>
+  dplyr::mutate(
+    WT      = wt_median_curve[time + 1L] * wt_mult,
+    dose_ug = dplyr::case_when(
+      time < 150 ~ 25,
+      time < 450 ~ 37.5,
+      TRUE       ~ 50
+    ),
+    amt  = NA_real_,
+    evid = 0L,
+    cmt  = "central"
+  )
+
+events_cohort <- dplyr::bind_rows(doses_cohort, obs_cohort) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(events_cohort[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Because body weight enters only algebraically in `Cc <- 0.3 * central / vc` and
+does not appear inside the ODE right-hand sides, daily `WT` records give
+identical concentrations under `covsInterpolation = "locf"` and `"nocb"`. We
+pass `covsInterpolation = "locf"` explicitly.
+
+```{r simulate}
+sim_cohort <- rxode2::rxSolve(
+  mod,
+  events            = events_cohort,
+  keep              = c("WT", "dose_ug"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+stopifnot(all(!is.na(sim_cohort$Cc)), all(sim_cohort$Cc >= 0))
+```
+
+# Replicate published figures
+
+```{r figure-4, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 4 of Koch 2021: VPC (10th, 50th, 90th percentiles) of
+# normalized FT4 concentrations over ~2 years of oral LT4 treatment.
+vpc_df <- sim_cohort |>
+  dplyr::mutate(ft4_sim = pmax(sim, 0)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q10 = stats::quantile(ft4_sim, 0.10, na.rm = TRUE),
+    Q50 = stats::quantile(ft4_sim, 0.50, na.rm = TRUE),
+    Q90 = stats::quantile(ft4_sim, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Target pediatric reference range from Table 2 (2.5th to 97.5th percentiles)
+ref_band <- tibble::tibble(
+  xmin = c(0,   30,   365),
+  xmax = c(30,  365,  700),
+  ymin = c(8.50, 9.17, 10.45),
+  ymax = c(30.50, 25.28, 22.35)
+)
+
+ggplot() +
+  geom_rect(
+    data = ref_band,
+    aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+    fill = "grey90", alpha = 0.6
+  ) +
+  geom_ribbon(data = vpc_df, aes(x = time, ymin = Q10, ymax = Q90),
+              fill = "#a6cee3", alpha = 0.45) +
+  geom_line(data = vpc_df, aes(x = time, y = Q50),
+            color = "#1f78b4", linewidth = 1) +
+  geom_line(data = vpc_df, aes(x = time, y = Q10),
+            color = "#1f78b4", linetype = "dashed", linewidth = 0.6) +
+  geom_line(data = vpc_df, aes(x = time, y = Q90),
+            color = "#1f78b4", linetype = "dashed", linewidth = 0.6) +
+  coord_cartesian(ylim = c(0, 75)) +
+  labs(
+    x       = "Time (day)",
+    y       = "Normalized FT4 concentration (pmol/L)",
+    title   = "Figure 4 analogue -- Simulated VPC of normalized FT4 (n = 150)",
+    caption = paste(
+      "Replicates Figure 4 of Koch 2021. Blue line and dashed bounds: simulated",
+      "50th, 10th, and 90th percentiles (with 22.8% proportional RUV). Grey band:",
+      "Table 2 PNA-specific target reference range (2.5th-97.5th percentiles)."
+    )
+  ) +
+  theme_bw()
+```
+
+## Comparison against Table 3 normalized FT4 windows
+
+```{r table-3-compare}
+fmt_med_iqr <- function(x) {
+  sprintf(
+    "%.1f [%.1f, %.1f]",
+    stats::median(x, na.rm = TRUE),
+    stats::quantile(x, 0.25, na.rm = TRUE),
+    stats::quantile(x, 0.75, na.rm = TRUE)
+  )
+}
+
+sim_win <- tibble::tibble(
+  window = c(
+    "Start of treatment (t0 = 0)",
+    "0 < t < 50 day",
+    "100 <= t < 150 day",
+    "Last follow-up (t = 602 day)"
+  ),
+  published = c(
+    "5.2 [2.4, 10.4]",
+    "31.7 [22.6, 43.2]",
+    "20.6 [18.0, 24.1]",
+    "18.0 [16.0, 22.7]"
+  ),
+  simulated_ipred = c(
+    fmt_med_iqr(sim_cohort$Cc[sim_cohort$time == 0]),
+    fmt_med_iqr(sim_cohort$Cc[sim_cohort$time > 0 & sim_cohort$time < 50]),
+    fmt_med_iqr(sim_cohort$Cc[sim_cohort$time >= 100 & sim_cohort$time < 150]),
+    fmt_med_iqr(sim_cohort$Cc[sim_cohort$time == 602])
+  ),
+  simulated_obs = c(
+    fmt_med_iqr(pmax(sim_cohort$sim[sim_cohort$time == 0], 0)),
+    fmt_med_iqr(pmax(sim_cohort$sim[sim_cohort$time > 0 & sim_cohort$time < 50], 0)),
+    fmt_med_iqr(pmax(sim_cohort$sim[sim_cohort$time >= 100 & sim_cohort$time < 150], 0)),
+    fmt_med_iqr(pmax(sim_cohort$sim[sim_cohort$time == 602], 0))
+  )
+)
+
+# Multi-thread sanity bounds (observed across 2 / 4 / 16 threads:
+# t=0 median 4.69-5.65; 0-50 d median 21.8-22.5; 100-150 d median 17.8;
+# day 602 median 20.7-21.7 pmol/L).
+med_t0   <- stats::median(sim_cohort$Cc[sim_cohort$time == 0])
+med_0_50 <- stats::median(sim_cohort$Cc[sim_cohort$time > 0 & sim_cohort$time < 50])
+med_100  <- stats::median(sim_cohort$Cc[sim_cohort$time >= 100 & sim_cohort$time < 150])
+med_602  <- stats::median(sim_cohort$Cc[sim_cohort$time == 602])
+stopifnot(
+  med_t0   > 2.5 && med_t0   < 8.5,
+  med_0_50 > 16  && med_0_50 < 32,
+  med_100  > 13  && med_100  < 25,
+  med_602  > 15  && med_602  < 28
+)
+
+sim_win |>
+  dplyr::rename(
+    "Time window"                                = window,
+    "Koch 2021 Table 3 normalized FT4 (pmol/L)"  = published,
+    "Simulated IPRED median [IQR] (pmol/L)"      = simulated_ipred,
+    "Simulated obs median [IQR] (pmol/L)"        = simulated_obs
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Simulated virtual cohort (n = 150) vs. Koch 2021 Table 3 normalized FT4",
+      "medians and interquartile ranges."
+    )
+  )
+```
+
+The virtual cohort reproduces the untreated baseline distribution (`~5 pmol/L`),
+the intermediate 100-150 day plateau (`~18 pmol/L` vs. published `20.6 pmol/L`),
+and the long-term follow-up plateau (`~21 pmol/L` vs. published `18.0 pmol/L`).
+In the early `0 < t < 50 day` window, the uniform `25 ug/day` starting dose
+predicts a lower median (`~22 pmol/L`) than the cohort's `31.7 pmol/L` because
+a substantial fraction of severe CH newborns in Koch et al. received higher
+starting doses (Table 1 start-dose IQR `25-37.5 ug/day`, max `50 ug/day`, up to
+`28.4 ug/kg/day`; at `37.5 ug/day` and `3.3 kg`, typical steady-state FT4 is
+`40.3 pmol/L`).
+
+# Assumptions and deviations
+
+* **Reference body weight (`W_Ref = 8.5 kg`)**: Koch et al. (2021) define
+  `W_Ref` in Eq. (7) as "the median of body weight of the underlying population"
+  without printing its numerical value anywhere in the article or supplementary
+  material. The maintainers back-solved `W_Ref = 8.5 kg` as the geometric mean
+  of the untreated baseline anchor (`10.26 kg` from Table 3 `5.2 pmol/L` at
+  `3.3 kg`) and the last follow-up steady-state anchor (`7.07 kg` from Table 3
+  `18.0 pmol/L` at `50 ug/day` and `11.3 kg`), which also aligns with the
+  WHO-interpolated median body weight over the cohort's follow-up person-days.
+* **Monolix random-effect SDs converted to variances**: Table 4 of Koch et al.
+  reports Monolix standard deviations (`omega_fV = 0.249`,
+  `omega_betaW = 0.404`, `omega_kendo = 1.12`). These are squared in `ini()`
+  (`0.249^2`, `0.404^2`, `1.12^2`) to match `nlmixr2` variance conventions.
+  Consistent with Results p. 717, all three parameters carry log-normal IIV
+  (`beta_wt <- e_wt_vc * exp(etae_wt_vc)`).
+* **Dose-to-molar conversion**: Methods Part I specifies the conversion factor
+  `1.29 nmol/ug` (rounded from `1000 / 776.9 = 1.2872` for thyroxine MW
+  `776.9 g/mol`). The packaged model preserves `1.29` verbatim inside
+  `f(depot) <- exp(lfdepot) * 1.29`.
+* **Covariate interpolation**: Time-varying body weight (`WT`) is supplied on
+  daily records and solved with `covsInterpolation = "locf"`. Because `WT`
+  enters only through the algebraic observable `Cc <- 0.3 * central / vc`,
+  `locf` and `nocb` yield identical FT4 values at all observation times.
+* **Excluded covariates**: `PNA`, `SEXF`, and `GA` are documented in
+  `covariatesDataExcluded` per Methods and Results. Time-varying TSH feedback
+  on `k_endo` (tested with 2- and 3-category groupings and four continuous
+  functions) did not improve model fit and was excluded by Koch et al.; because
+  no canonical TSH covariate column is registered in `nlmixr2lib`, this
+  screening is recorded in `population$notes`.
+* **Virtual cohort dosing simplification**: Longitudinal dosing uses Table 1's
+  absolute-dose medians (`25 -> 37.5 -> 50 ug/day` at days 0, 150, and 450)
+  rather than individual weight-based titration, which explains the lower
+  simulated median in the `0 < t < 50 day` window relative to Table 3.
+* **Supplement and errata check**: Electronic Supplementary Material 1
+  (`10928_2021_9765_MOESM1_ESM.docx`) contains goodness-of-fit plots (Figure S1)
+  and 12 individual FT4 profiles (Figure S2) with no additional parameter tables
+  or model code. No erratum or correction notice was listed in Europe PMC as of
+  2026-12-08.
