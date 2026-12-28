@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Choi 2020 amlodipine ([doi:10.2147/DDDT.S236701](https://doi.org/10.2147/DDDT.S236701)) -- adult participants in a single-dose human pharmacology study (NCT02205151).
+- Add Zhou 2020 gamithromycin ex vivo PK/PD against *Haemophilus parasuis* ([doi:10.1186/s12917-020-02300-y](https://doi.org/10.1186/s12917-020-02300-y)) -- serum from healthy piglets after 6 mg/kg intramuscular dosing (registers the covariate `AUC_GAMITHROMYCIN`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

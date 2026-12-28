@@ -6692,6 +6692,8 @@ navbar:
         href: articles/Yang_2019_gamithromycin_mouse.html
       - text: "Gamithromycin pkpd index (Wei 2024)"
         href: articles/Wei_2024_gamithromycin.html
+      - text: "Gamithromycin pkpd serum (Zhou 2020)"
+        href: articles/Zhou_2020_gamithromycin.html
       - text: "Gamithromycin serum (Yang 2025)"
         href: articles/Yang_2025_gamithromycin.html
       - text: "Gamithromycin transudate (Yang 2025)"
@@ -22372,6 +22374,7 @@ articles:
   - articles/Zhou_2019_acalabrutinib
   - articles/Zhou_2019_linezolid
   - articles/Zhou_2019_vancomycin
+  - articles/Zhou_2020_gamithromycin
   - articles/Zhou_2020_paclitaxel_liposomal
   - articles/Zhou_2021_belimumab
   - articles/Zhou_2021_remimazolam
