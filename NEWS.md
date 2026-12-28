@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shi 2022 R- and S-methadone cardiotoxicity PBK ([doi:10.1007/s00204-022-03309-y](https://doi.org/10.1007/s00204-022-03309-y)) -- human whole-body model (HLM and recombinant-CYP metabolism variants) for Caucasian and Chinese adults.
+- Add Lee 2022 IDP-73152 interspecies whole-body PBPK ([doi:10.3390/pharmaceutics14061157](https://doi.org/10.3390/pharmaceutics14061157)) -- mouse, rat, beagle dog and human (forward oral prediction).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
