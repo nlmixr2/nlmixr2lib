@@ -1,0 +1,365 @@
+---
+title: "Posaconazole trough exposure-response (Jia 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Posaconazole trough exposure-response (Jia 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", error = FALSE,
+  fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Jia et al. (2020) collected 285 steady-state posaconazole trough
+concentrations (Cmin) from 81 Chinese adults with hematological disorders who
+took the oral suspension for prophylaxis or treatment of invasive fungal
+infection, and related the trough to clinical outcome with logistic
+regression (Methods, Eq. 1-2):
+
+$$\lambda_i = \theta_1 + \theta_2 \times \mathrm{exposure}, \qquad
+p_i = \frac{1}{1 + e^{-\lambda_i}}$$
+
+Two regressions were fitted, one in the prophylaxis analysis set and one in
+the treatment analysis set, and both are drawn in Figure 4. They are packaged
+as two files tied together by this article:
+
+```{r models}
+mod_proph <- readModelDb("Jia_2020_posaconazole_prophylaxis_success")
+mod_treat <- readModelDb("Jia_2020_posaconazole_clinical_success")
+```
+
+- Jia MM, Zhang QW, Qin ZF, Lu RQ, Tian XK, Yang J, Zhang XJ. Deciphering the
+  Relationship Between the Trough Concentration of Posaconazole and Its
+  Efficacy and Safety in Chinese Patients With Hematological Disorders.
+  *Front Pharmacol.* 2020;11:575463. doi:10.3389/fphar.2020.575463.
+
+**The paper prints the equation but not the coefficients.** Neither
+$\theta_1$ nor $\theta_2$ appears in the text, the tables or the figure.
+The maintainers digitised both curves of Figure 4 (method below) and checked
+the result against the two model predictions the paper does print:
+
+- Results: "PCZ Cmin values of 0.76 ug/mL was associated with a >80%
+  probability of successful response" (prophylaxis);
+- Discussion: a Cmin of 1.0 ug/mL "was associated with a probability of
+  successful response of 80.5%" (treatment).
+
+The paper also reports a multiple linear regression for the dose-normalised
+trough and a test of trough against hepatotoxicity; neither is packaged (see
+Assumptions and deviations).
+
+# Population
+
+Retrospective single-centre study at The First Affiliated Hospital of
+Zhengzhou University, June 2018 to December 2019 (Methods; Table 1). Of 113
+screened patients, 81 were included (52 male); 46 took posaconazole for
+prophylaxis (190 samples, median trough 1.11 ug/mL, range 0.10-5.78) and 35
+for treatment of proven or probable invasive fungal infection (95 samples,
+median 0.94 ug/mL, range 0.15-2.87). Underlying conditions were mainly acute
+myeloid leukaemia (22), acute lymphoblastic leukaemia (19), myelodysplastic
+syndrome (9) and non-Hodgkin lymphoma (8). Starting doses were 600 or
+800 mg/day of the oral suspension. Steady state was assumed after at least 7
+days of dosing and the trough was measured by UPLC-MS/MS.
+
+Only patients treated for more than 14 days entered the efficacy analyses: 36
+prophylaxis patients (30 without breakthrough proven or probable infection)
+and 27 treatment patients (21 successes, success requiring clinical,
+radiological and microbiological improvement at the end of treatment).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model form, both files | `expit(logit_ref + e_ctrough_logit * CTROUGH)` | Methods, Eq. 1-2 |
+| Exposure | untransformed steady-state Cmin, ug/mL | Methods; Figure 4 x-axis |
+| Prophylaxis `logit_ref` | -0.64 | digitised from Figure 4 (prophylaxis curve) |
+| Prophylaxis `e_ctrough_logit` | 2.73 per ug/mL | digitised from Figure 4 (prophylaxis curve) |
+| Treatment `logit_ref` | -2.31 | digitised from Figure 4 (treatment curve), constrained through Discussion "80.5%" at 1.0 ug/mL |
+| Treatment `e_ctrough_logit` | 3.73 per ug/mL | digitised from Figure 4 (treatment curve) |
+| Placeholder residual SDs | 0.001, fixed | not from source (Bernoulli likelihood) |
+| Prophylaxis answer key | p(0.76 ug/mL) > 0.80 | Results, prophylaxis section |
+| Treatment answer key | p(1.0 ug/mL) = 0.805 | Discussion, second paragraph |
+| Quartile outcomes | Table 2 | Results |
+
+# Digitisation of Figure 4
+
+Figure 4 is an XY chart with linear axes: probability of response (0-100 %)
+against trough concentration, the horizontal axis running from 0.1 ug/mL at
+the origin in steps of 1 ug/mL. Axis calibration used the tick labels of both
+axes. The centre of each coloured curve was traced in every pixel column (109
+columns for prophylaxis between 0.1 and 1.25 ug/mL, 134 for treatment between
+0.1 and 1.5 ug/mL; the flat region above 97 % was excluded because the two
+curves overlap there) and Eq. 1-2 was fitted by least squares on the
+probability scale. The prophylaxis fit is unconstrained (RMSE 0.005). The
+treatment fit was constrained so that the printed 80.5 % at 1.0 ug/mL holds
+exactly, `logit_ref = logit(0.805) - e_ctrough_logit`; the RMSE is 0.009,
+against 0.008 for the unconstrained fit (-2.29, 3.68), so the constraint
+costs nothing visible.
+
+A subset of the traced points is reproduced below so the packaged curves can
+be checked against the figure without the image.
+
+```{r digitised-points}
+digitised <- rbind(
+  data.frame(
+    analysis = "prophylaxis",
+    ctrough = c(0.116, 0.303, 0.501, 0.698, 0.896, 1.104),
+    p_figure = c(0.415, 0.553, 0.670, 0.781, 0.853, 0.916)
+  ),
+  data.frame(
+    analysis = "treatment",
+    ctrough = c(0.116, 0.303, 0.501, 0.698, 0.896, 1.104, 1.301),
+    p_figure = c(0.131, 0.239, 0.384, 0.577, 0.721, 0.856, 0.933)
+  )
+)
+```
+
+# Evaluating the static models
+
+The models have no time dimension and no dose: the trough enters as the
+`CTROUGH` data column. One observation row per trough value on a single
+subject evaluates the curve.
+
+```{r er-eval}
+# The models carry no random effects, so rxSolve emits a "no omega
+# parameters" notice on every call; it is suppressed for that reason only.
+er_eval <- function(model, output, ctrough) {
+  ev <- data.frame(
+    id = 1L, time = seq_along(ctrough), amt = 0, evid = 0L,
+    CTROUGH = ctrough
+  )
+  s <- suppressMessages(suppressWarnings(as.data.frame(rxode2::rxSolve(
+    model,
+    events = ev, returnType = "data.frame"
+  ))))
+  stopifnot(nrow(s) == length(ctrough))
+  s[[output]]
+}
+
+digitised <- digitised |>
+  group_by(analysis) |>
+  mutate(
+    p_model = if (first(analysis) == "prophylaxis") {
+      er_eval(mod_proph, "prob_prophylaxis_success", ctrough)
+    } else {
+      er_eval(mod_treat, "prob_clinical_success", ctrough)
+    }
+  ) |>
+  ungroup()
+
+digitised |>
+  dplyr::rename(
+    "Analysis" = analysis, "Cmin (ug/mL)" = ctrough,
+    "Figure 4 (traced)" = p_figure, "Packaged model" = p_model
+  ) |>
+  knitr::kable(digits = 3)
+
+# Deterministic curves against points traced from the same figure: the
+# difference is digitisation error only (one pixel is about 0.0024 in
+# probability), so a tight bound is correct.
+stopifnot(max(abs(digitised$p_model - digitised$p_figure)) < 0.02)
+```
+
+# Replicate Figure 4
+
+```{r figure-4}
+grid <- seq(0.1, 5.1, by = 0.01)
+curves <- rbind(
+  data.frame(
+    analysis = "prophylaxis", ctrough = grid,
+    prob = er_eval(mod_proph, "prob_prophylaxis_success", grid)
+  ),
+  data.frame(
+    analysis = "treatment", ctrough = grid,
+    prob = er_eval(mod_treat, "prob_clinical_success", grid)
+  )
+)
+
+ggplot(curves, aes(ctrough, 100 * prob, colour = analysis)) +
+  geom_line(linewidth = 1) +
+  geom_point(
+    data = digitised, aes(ctrough, 100 * p_figure),
+    shape = 1, size = 2.5
+  ) +
+  geom_vline(xintercept = c(0.76, 1.0), linetype = "dashed", colour = "grey40") +
+  geom_hline(yintercept = 80, linetype = "dotted", colour = "grey40") +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(
+    x = "Posaconazole trough concentration (ug/mL)",
+    y = "Probability of response (%)",
+    colour = NULL,
+    caption = paste(
+      "Replicates Figure 4 of Jia 2020. Lines: packaged models; open",
+      "circles: points traced from the published figure. Dashed lines mark",
+      "the 0.76 and 1.0 ug/mL targets, dotted line 80 %."
+    )
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Checks against the printed predictions
+
+```{r printed-checks}
+p_proph_076 <- er_eval(mod_proph, "prob_prophylaxis_success", 0.76)
+p_treat_100 <- er_eval(mod_treat, "prob_clinical_success", 1.0)
+c80_proph <- (qlogis(0.8) - (-0.64)) / 2.73
+c80_treat <- (qlogis(0.8) - (-2.31)) / 3.73
+
+data.frame(
+  check = c(
+    "Prophylaxis: p at 0.76 ug/mL (printed: > 80%)",
+    "Prophylaxis: trough giving 80% (ug/mL)",
+    "Treatment: p at 1.0 ug/mL (printed: 80.5%)",
+    "Treatment: trough giving 80% (ug/mL)"
+  ),
+  value = c(p_proph_076, c80_proph, p_treat_100, c80_treat)
+) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # Printed as an inequality; the 80% crossing must fall at or below 0.76.
+  p_proph_076 > 0.80,
+  c80_proph <= 0.76,
+  # Printed to three significant figures; the fit was constrained through it.
+  abs(p_treat_100 - 0.805) < 0.0006,
+  # Printed as ">80% probability" at 1.0 ug/mL.
+  c80_treat <= 1.0
+)
+```
+
+Both printed statements hold. The prophylaxis curve crosses 80 % at
+`r sprintf("%.2f", c80_proph)` ug/mL, a little below 0.76 ug/mL. Figure 4
+plots fitted probabilities at the observed troughs, so the authors most
+likely reported the lowest observed trough whose fitted probability exceeded
+80 %, which is what the wording "associated with a >80% probability" says.
+
+# Check against the observed outcomes (Table 2)
+
+A logistic regression with an intercept fitted by maximum likelihood
+reproduces the observed number of successes exactly when its fitted
+probabilities are summed over the analysis set. The individual troughs are
+not published, but Table 2 gives the trough range and the outcome counts of
+each quartile, so the expected number of successes can be approximated by
+averaging the packaged curve uniformly over each quartile's range.
+
+```{r table-2}
+quartiles <- data.frame(
+  analysis = rep(c("prophylaxis", "treatment"), each = 4),
+  quartile = rep(paste0("Q", 1:4), 2),
+  lo = c(0.33, 0.74, 1.11, 1.90, 0.22, 0.75, 1.06, 1.55),
+  hi = c(0.73, 1.10, 1.89, 4.57, 0.74, 1.05, 1.54, 2.87),
+  success = c(6, 7, 8, 9, 3, 6, 5, 7),
+  failure = c(3, 2, 1, 0, 3, 1, 2, 0)
+)
+
+mean_prob <- function(model, output, lo, hi) {
+  x <- seq(lo, hi, length.out = 201)
+  mean(er_eval(model, output, x))
+}
+
+quartiles$p_model <- vapply(seq_len(nrow(quartiles)), function(i) {
+  if (quartiles$analysis[i] == "prophylaxis") {
+    mean_prob(mod_proph, "prob_prophylaxis_success", quartiles$lo[i], quartiles$hi[i])
+  } else {
+    mean_prob(mod_treat, "prob_clinical_success", quartiles$lo[i], quartiles$hi[i])
+  }
+}, numeric(1))
+quartiles <- quartiles |>
+  mutate(
+    n = success + failure,
+    p_observed = success / n,
+    expected_success = p_model * n
+  )
+
+quartiles |>
+  mutate(range = sprintf("%.2f-%.2f", lo, hi)) |>
+  select(analysis, quartile, range, n, success, p_observed, p_model) |>
+  dplyr::rename(
+    "Analysis" = analysis, "Quartile" = quartile, "Cmin range (ug/mL)" = range,
+    "n" = n, "Successes" = success, "Observed" = p_observed,
+    "Model (quartile average)" = p_model
+  ) |>
+  knitr::kable(digits = 3)
+
+totals <- quartiles |>
+  group_by(analysis) |>
+  summarise(
+    observed = sum(success), expected = sum(expected_success),
+    .groups = "drop"
+  )
+knitr::kable(totals, digits = 1)
+
+# The uniform-within-quartile average is only an approximation of the
+# per-patient sum, so the tolerance is three successes out of 27-36.
+stopifnot(all(abs(totals$expected - totals$observed) < 3))
+```
+
+The expected totals land within two successes of the observed 30 of 36 and
+21 of 27, which supports the digitised coefficients independently of the
+figure. In the treatment set the observed Q2 and Q3 rates are inverted
+relative to the curve (6 of 7 against 5 of 7), which is sampling noise at
+seven patients per quartile.
+
+# PKNCA
+
+Not applicable. Both models are static exposure-response relationships with
+no PK layer, no dose and no time course; the trough is an input. The
+deterministic checks above replace the NCA comparison.
+
+# Assumptions and deviations
+
+- **Coefficients digitised, not printed.** Jia 2020 prints Eq. 1-2 but no
+  estimate of $\theta_1$ or $\theta_2$, no standard error and no confidence
+  interval. All four values were obtained by tracing Figure 4. They reproduce
+  the two printed model predictions and the Table 2 outcome totals, but they
+  carry digitisation error of roughly 0.01-0.02 in the intercept and 0.03 in
+  the slope.
+- **Treatment fit constrained through the printed 80.5 %.** The printed
+  probability at 1.0 ug/mL is a model output stated to three significant
+  figures, which is more precise than the figure, so the treatment curve was
+  forced through it. The prophylaxis statement is an inequality (">80%" at
+  0.76 ug/mL) and was used as a check only.
+- **Exposure definition.** The text calls the regressor Cmin; the Table 2
+  heading calls it the "steady-state average plasma concentration". Patients
+  contributed several troughs each (mean 4.2 in prophylaxis, 2.7 in
+  treatment), so the regressor is most likely the per-patient mean of the
+  measured steady-state troughs. The paper does not say.
+- **Figure 4 inconsistencies that do not affect the curves.** The treatment
+  markers run to about 4.2 ug/mL although Table 1 gives a maximum treatment
+  trough of 2.87 ug/mL, and the prophylaxis markers stop near 1.35 ug/mL
+  although Table 2 puts the prophylaxis Q4 range at 1.90-4.57 ug/mL. Every
+  marker lies on its fitted curve, so the curve shape is unaffected; only the
+  traced region below 97 % was used.
+- **Placeholder residual error.** The source likelihood is Bernoulli; each
+  model carries a fixed additive SD of 0.001 on the probability only because
+  rxode2 needs an observation declaration.
+- **Not packaged: dose-normalised trough regression (Table 4).** The multiple
+  linear regression of Cmin/dose on gender (-0.629), albumin (0.058 per g/L)
+  and proton pump inhibitor co-medication (-0.828) prints no intercept and
+  does not state the coding of gender (the Discussion says female patients
+  had higher concentrations), so it cannot be reproduced.
+- **Not packaged: hepatotoxicity.** The paper found no association between
+  trough and hepatotoxicity (P = 0.07) and reports no model for it.
+- **Population details.** Methods state that adults aged 18 or over were
+  enrolled, but Table 1 gives minimum ages of 16 (prophylaxis) and 17
+  (treatment). The sex split of the two efficacy analysis sets is not
+  reported; the population metadata use the sex split of the full
+  prophylaxis (46) and treatment (35) groups.
+- **Literature check.** Europe PMC lists no erratum or correction for this
+  article (checked 2026-12-26).
+
+# Session information
+
+```{r session-info}
+sessionInfo()
+```
