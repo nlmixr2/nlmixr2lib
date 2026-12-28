@@ -1,0 +1,15 @@
+names:
+- csol
+type: paper-named-param
+role: Solubility `cs` (maximum dissolved concentration, mg/mL) that bounds a non-sink
+  dissolution equation (see `kdiss_nonsink`). Log form `lcsol`; formulation-suffixed
+  log members `lcsol_<formulation>`.
+source_aliases:
+- alias: cs
+  note: '`cs` -- Coutinho 2025 Eq. 2 and Table V (''taken as the highest drug concentration
+    from the dissolution model'').'
+  from: bullet
+example_models: Coutinho_2025_itraconazole_ivivc.R
+notes: Ratified by the maintainers 2026-12-24.
+gloss: canonical drug solubility in a dissolution medium
+section: Paper-named mechanistic parameters

@@ -1,0 +1,14 @@
+names:
+- DOSE_RETATRUTIDE_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Assigned retatrutide (LY3437943, a GLP-1/GIP/glucagon TRIPLE agonist)
+  dose in mg per once-weekly subcutaneous injection; 0 when the arm/subject did not
+  receive retatrutide. Units: per once-weekly injection.'
+example_models: Guo_2025_glp1ReceptorAgonists_mbma.R
+notes: 'Reference: 0 means "this arm did not receive retatrutide". Enters an Emax-in-dose
+  term with ED50 = 4 mg in the founding model. Follows the `DOSE_<DRUG>_<UNITS>` auto-approve
+  family. Founded alongside the Guo 2025 GLP-1RA weight-reduction MBMA extraction.'
+gloss: canonical for per-arm assigned retatrutide dose
+section: Drug exposure metrics

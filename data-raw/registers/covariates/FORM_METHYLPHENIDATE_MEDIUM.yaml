@@ -1,0 +1,21 @@
+names:
+- FORM_METHYLPHENIDATE_MEDIUM
+- FORM_METHYLPHENIDATE_FAST
+type: binary
+scope: specific
+units: (binary)
+description: '`FORM_METHYLPHENIDATE_MEDIUM` = 1 when the dose is the medium-release
+  Ritalin LA (bimodal extended-release capsule) formulation; `FORM_METHYLPHENIDATE_FAST`
+  = 1 when it is the fast-release formulation. Both 0 = the slow-release formulation.
+  The three formulations differ only in their in vitro dissolution rate (Wang 2004
+  Biopharm Drug Dispos 25:91).'
+reference_category: 0 for both (slow-release formulation).
+example_models: Gomeni_2019_methylphenidate_ivivc.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family, with the drug
+  token spelled out (`METHYLPHENIDATE`, not `MPH`) per the maintainers' ruling of
+  2026-11-25. Setting both indicators to 1 is not a valid formulation. A new methylphenidate
+  formulation is better modelled by overriding the slow set's values than by adding
+  an indicator.
+gloss: canonical for the medium- and fast-release Ritalin LA methylphenidate formulation
+  indicators
+section: Formulation / assay / study

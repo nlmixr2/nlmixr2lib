@@ -1,0 +1,18 @@
+names:
+- lcl_residual
+type: log-transformed-pk
+role: 'The patient''s own clearance that persists while an extracorporeal circuit
+  is running, in a model that carries circuit removal as explicit structure (the `circuit_*`
+  states and the `k_<from>_<to>` circuit constants) rather than as an additive clearance
+  arm. Replaces the off-therapy body clearance `lcl` while the gate is on: `cl <-
+  cl_off * (1 - RRT_CRRT_ACTIVE) + cl_residual * RRT_CRRT_ACTIVE`.'
+example_models: Reed_2025_meropenem_vaborbactam.R
+notes: 'Ratified by the maintainers 2026-09-11 (PMC12217465). Deliberately NOT `lcl_crrt`,
+  which names the extracorporeal clearance ARM itself (`Zurawska_2026_piperacillin.R`)
+  -- here the circuit clearance lives in the ODE states, so `lcl_crrt` would name
+  the opposite quantity. Also not `lcl_nonrenal`: the residual clearance includes
+  whatever native renal function remains. Distinct from `cl_other`, which is a subtraction
+  residue of a route-decomposed total clearance, not a gated replacement for the body
+  clearance.'
+gloss: canonical log-transformed residual body clearance during extracorporeal therapy
+section: Log-transformed structural PK parameters

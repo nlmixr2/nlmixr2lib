@@ -1,0 +1,35 @@
+names:
+- SPDL1
+type: continuous
+scope: specific
+units: pg/mL
+description: Baseline (or time-varying) serum concentration of soluble programmed
+  death-ligand 1 (sPD-L1). Serves as a circulating biomarker of target burden and
+  immune activation for anti-PD-1/PD-L1 antibodies.
+source_aliases:
+- alias: TTYPE3
+  note: '`TTYPE3` (Wang 2024; level 3 of a five-level tumor-type factor labelled "Other"
+    in the source) -- decompose into `TUMTP_OTHER = as.integer(TTYPE3 == 1)`.'
+  from: bullet
+example_models:
+- Ogasawara_2020_durvalumab.R
+- Baverel_2018_durvalumab.R
+- Baverel_2018_durvalumab_timeinvariant.R
+- Baverel_2018_durvalumab_empirical.R
+- Quartino_2019_trastuzumab.R
+- Wang_2024_sugemalimab.R
+- deVries_2025_durvalumab.R
+notes: 'Reference: used with power scaling `(SPDL1 / ref)^exponent`. Reference value
+  observed: 173.8 pg/mL (study-population median in Ogasawara 2020). Scope: specific
+  because sPD-L1 is meaningful only for drugs targeting the PD-1/PD-L1 pathway. For
+  other checkpoint biomarkers (e.g., soluble CTLA-4, soluble LAG-3) register new dedicated
+  canonicals rather than reusing this one. Scope: specific because the set of histologies
+  collapsed into "Others" is defined by the analysis plan of the source paper; two
+  papers'' `TUMTP_OTHER` columns are not interchangeable. Document the exact per-paper
+  composition (e.g., "NSCLC + prostate + ovarian + other, n = 107 in Quartino 2019";
+  "miscellaneous solid tumors excluding NSCLC, lymphoma, GCGEJ, and ESCC, n = 174
+  in Wang 2024") in `covariateData[[TUMTP_OTHER]]$notes`. A given subject can have
+  at most one of the `TUMTP_<GROUP>` indicators (including `TUMTP_OTHER`) set to 1;
+  all-zero means the reference group.'
+gloss: canonical for soluble PD-L1 concentration
+section: Oncology

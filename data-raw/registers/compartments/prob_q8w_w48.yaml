@@ -1,0 +1,12 @@
+names:
+- prob_q8w_w48
+role: Probability (0..1) that a patient with neovascular age-related macular degeneration
+  (nAMD) on a disease-activity-guided faricimab dosing algorithm remains on an every-8-week
+  (Q8W) dosing interval at Week 48 rather than extending to Q12W or Q16W, in a static
+  landmark exposure-durability logistic regression.
+example_models: Diack_2024_faricimab_namd_q8w.R
+notes: A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>`
+  family. Source likelihood is Bernoulli; the model carries a fixed placeholder additive
+  residual.
+gloss: canonical probability of Q8W dosing regimen at week 48 output
+section: MBMA placebo / drug arm output compartments

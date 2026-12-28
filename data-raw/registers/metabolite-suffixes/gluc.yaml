@@ -1,0 +1,6 @@
+names:
+- gluc
+role: Phase-II glucuronide conjugate suffix (Allegaert 2015 paracetamol-glucuronide).
+example_models: Allegaert_2015_paracetamol.R
+gloss: canonical glucuronide phase-II conjugate suffix
+section: Metabolite / sibling-drug / payload suffixes
