@@ -1,0 +1,18 @@
+names:
+- pppasi
+role: 'Palmoplantar Pustulosis Area and Severity Index (PPPASI) score output for palmoplantar
+  pustulosis PD models. Holds the ABSOLUTE score on its 0-72 clinical scale in 0.1-point
+  steps. In the founding model it is not an ODE state but the name of a custom-likelihood
+  endpoint, `ll(pppasi) ~ ...`: the score is a bounded outcome score whose 721 values
+  are ordered categories, each with the probability of an interval of a beta distribution,
+  and the observed score is read from `DV`.'
+source_aliases:
+- alias: PPPASI
+  note: '`PPPASI` -- Iwaki 2021 paper notation.'
+  from: header
+example_models: Iwaki_2021_guselkumab.R
+notes: The palmoplantar sibling of `pasi`, spelled the same lowercase run-together
+  way. A model that fits the change from baseline should register a companion `pppasicfb`,
+  as `das28` and `das28cfb` are separated.
+gloss: canonical PPPASI score output
+section: PASI psoriasis-severity score

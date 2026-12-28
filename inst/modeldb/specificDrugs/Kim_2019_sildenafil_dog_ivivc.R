@@ -67,6 +67,12 @@ Kim_2019_sildenafil_dog_ivivc <- function() {
   # the Table 4 BSV of that in vivo rate, one per formulation.
   paper_specific_etas <- c("etalvmax", "etalvmax_srfast", "etalvmax_srmedium", "etalvmax_srslow")
 
+  paper_specific_parameters <- c(
+    "lam50",
+    "lklag",
+    "ltget"
+  )
+
   compartmentData <- list(
     depot = list(
       analyte = "sildenafil (undissolved, in the tablet)",

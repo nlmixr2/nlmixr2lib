@@ -47,6 +47,21 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
     "sunitinib_vegf_vr2",
     "bevacizumab_vegf"
   )
+  paper_specific_parameters <- c(
+    "lk17",
+    "lk19",
+    "lk1f",
+    "lk25",
+    "lk26",
+    "lk2r",
+    "lk32",
+    "lk7",
+    "lk8",
+    "lk9",
+    "lkdeg2",
+    "lkh",
+    "nf1"
+  )
 
   units <- list(
     time = "min",
@@ -223,7 +238,7 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
     lk27f <- fixed(log(0.06)); label("Grb2-Sos binding to phosphorylated dimer k27f (1/(nM*min))") # mat k(56) = 0.06; Table S1 rxn 27 k27f = 6.0x10-2
     lk27r <- fixed(log(2.7)); label("Grb2-Sos unbinding from phosphorylated dimer k27r (1/min)") # mat k(57) = 2.7; Table S1 k27r = 2.7
     lkm28 <- fixed(log(200)); label("Km of Ras-GDP activation by Sos and RasGRP Km28 (nM)") # mat k(58) = 200; Table S1 prints Km28 = 2.56 (code value used)
-    lk28 <- fixed(log(15)); label("Sos / RasGRP catalysed Ras activation kcat k28 (1/min)") # mat k(59) = 15; Table S1 rxn 28 k28 = 1.5x10^1
+    lkcat_ras_activation <- fixed(log(15)); label("Sos / RasGRP catalysed Ras activation kcat k28 (1/min)") # mat k(59) = 15; Table S1 rxn 28 k28 = 1.5x10^1
     lk29 <- fixed(log(130)); label("NF1 (GAP) catalysed Ras-GTP inactivation kcat k29 (1/min)") # mat k(60) = 130; Table S1 prints k29 = 1.0x10-2 (code value used)
     lkm29 <- fixed(log(259)); label("Km of Ras-GTP inactivation Km29 (nM)") # mat k(61) = 259; Table S1 Km29 = 2.6x10^2
     lk32 <- fixed(log(2000)); label("Akt-P catalysed PI3K inactivation kcat k32 (1/min)") # mat k(62) = 2000; Table S1 rxn 32 k32 = 2.0x10^3
@@ -345,7 +360,7 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
     k27f <- exp(lk27f)
     k27r <- exp(lk27r)
     km28 <- exp(lkm28)
-    k28 <- exp(lk28)
+    kcat_ras_activation <- exp(lkcat_ras_activation)
     k29 <- exp(lk29)
     km29 <- exp(lkm29)
     k32 <- exp(lk32)
@@ -450,7 +465,7 @@ Zhang_2014_sunitinib_vegfr_qsp <- function() {
     v26 <- k26 * rsk_p
     v27f <- k27f * vegf_vr2_p * grb2sos
     v27r <- k27r * vegf_vr2_p_grb2sos
-    v28 <- k28 * (vegf_vr2_p_grb2sos + dag_rasgrp) * ras_gdp / (km28 + ras_gdp)
+    v28 <- kcat_ras_activation * (vegf_vr2_p_grb2sos + dag_rasgrp) * ras_gdp / (km28 + ras_gdp)
     v29 <- k29 * nf1 * ras_gtp / (km29 + ras_gtp)
     v30 <- k30 * rsk_p * raf / (km30 + raf)
     v31 <- vm31 * raf_i / (km31 + raf_i)

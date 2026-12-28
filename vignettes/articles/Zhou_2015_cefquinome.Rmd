@@ -1,0 +1,522 @@
+---
+title: "Cefquinome PK/PD against Staphylococcus aureus catheter biofilm in mice (Zhou 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome PK/PD against Staphylococcus aureus catheter biofilm in mice (Zhou 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zhou 2015 studied **cefquinome**, a fourth-generation veterinary
+cephalosporin, against *Staphylococcus aureus* growing as planktonic cells and
+as biofilm in a mouse model of catheter-associated infection. Teflon catheter
+segments colonised in vitro were implanted under the skin of female ICR mice
+and treatment started 24 h later. The paper has two layers:
+
+1. **Plasma pharmacokinetics.** Single intramuscular doses of 2 to 256 mg/kg,
+   each dose group fitted separately in WinNonlin with a one-compartment model
+   with first-order absorption (Table 2).
+2. **PK/PD integration.** Once- and twice-daily regimens (2 to 512 mg/kg/day
+   for 24 h) were related to the 24 h change in bacterial count with an
+   inhibitory sigmoid Emax model,
+   E = E0 + Emax Ce^N / (EC50^N + Ce^N), where E0 is the change in untreated
+   mice, Emax the (negative) maximal drug effect added to it and Ce the PK/PD
+   index. Parameters are reported for T > MIC (planktonic and biofilm) and
+   T > MBIC (biofilm) for each of four isolates (Table 5 for MRSA M4,
+   Supplementary Table 1 for MRSA M21, MSSA S45 and MSSA F27), and for
+   AUC24h/MBIC with the four isolates pooled (Table 6).
+
+Each fit is packaged as its own model; the index enters as a covariate, as in
+the paper's own analysis:
+
+* `Zhou_2015_cefquinome_mouse_pk` -- plasma PK (Table 2 mean row).
+* `Zhou_2015_cefquinome_<isolate>_planktonic_tmic`,
+  `Zhou_2015_cefquinome_<isolate>_biofilm_tmic`,
+  `Zhou_2015_cefquinome_<isolate>_biofilm_tmbic` for isolates `m4`, `m21`,
+  `s45` and `f27` (12 models).
+* `Zhou_2015_cefquinome_biofilm_aucmbic` -- pooled AUC24h/MBIC fit (Table 6).
+
+Article: <https://doi.org/10.3389/fmicb.2015.01513>
+
+```{r models}
+isolates <- c("m4", "m21", "s45", "f27")
+fit_names <- c(
+  sprintf("Zhou_2015_cefquinome_%s_planktonic_tmic", isolates),
+  sprintf("Zhou_2015_cefquinome_%s_biofilm_tmic", isolates),
+  sprintf("Zhou_2015_cefquinome_%s_biofilm_tmbic", isolates)
+)
+mod_pk <- readModelDb("Zhou_2015_cefquinome_mouse_pk")
+mod_auc <- readModelDb("Zhou_2015_cefquinome_biofilm_aucmbic")
+ui_pk <- rxode2::rxode(mod_pk)
+ui_auc <- rxode2::rxode(mod_auc)
+ui_fits <- lapply(stats::setNames(fit_names, fit_names), function(nm) {
+  rxode2::rxode(readModelDb(nm))
+})
+cat(ui_pk$reference, "\n")
+```
+
+# Population
+
+Six-week-old female ICR mice (24-27 g). PK used six mice per dose group
+(seven groups, 42 mice) infected with MRSA M4; the authors report no PK
+difference from healthy mice or mice infected with the other isolates. Each
+PD regimen used four catheter segments from two mice. All four isolates have a
+cefquinome MIC of 0.5 ug/mL and a minimal biofilm inhibitory concentration
+(MBIC) of 16 ug/mL (Table 1).
+
+```{r population}
+str(ui_pk$population)
+```
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| PK structure: one compartment, first-order absorption | -- | Methods, 'Pharmacokinetics'; Supplementary Figure 1 |
+| `ka` | ln(2)/0.04 = 17.3 1/h | Table 2, mean T1/2Ka |
+| `cl` (CL/F) | 1.20 L/h/kg | Table 2, mean Cl/F |
+| `vc` (V/F) | 0.61 L/kg | Table 2, mean Vd/F |
+| Effect equation | E = E0 + Emax Ce^N / (EC50^N + Ce^N) | Methods, 'PK/PD Modeling and Data Analysis' |
+| M4 fits: `e0`, `emax`, `ec50` | see table below | Table 5 |
+| M21, S45, F27 fits: `e0`, `emax`, `ec50` | see table below | Supplementary Table 1 |
+| Hill `hill` of the 12 per-isolate fits | back-solved | Static / 0.5-log / 1-log targets of Table 5 and Supplementary Table 1 (below) |
+| Pooled AUC24h/MBIC fit: `e0`, `emax`, `ec50`, `hill` | 1.95, -3.31, 20.3 h, 3.92 | Table 6 |
+| MIC, MBIC | 0.5, 16 ug/mL | Table 1 |
+| `log10_cfu0` | log10(5 x 10^5) = 5.70 | Methods, catheter model ('~5 x 10^5 CFU/catheter') |
+| Index window | 24 h treatment period | Methods, 'PD Parameter Determination' |
+
+```{r fit-table}
+printed <- tibble::tribble(
+  ~isolate, ~cell, ~index, ~emax, ~e0, ~ec50, ~static, ~drop05, ~drop10,
+  "m4", "planktonic", "tmic", -5.64, 3.11, 6.61, 7.25, 8.61, 10.4,
+  "m4", "biofilm", "tmic", -4.40, 2.16, 17.4, 17.6, 19.7, 22.7,
+  "m4", "biofilm", "tmbic", -3.57, 2.13, 5.42, 6.17, 7.35, 8.76,
+  "m21", "planktonic", "tmic", -5.81, 2.95, 7.07, 7.31, 8.57, 10.2,
+  "m21", "biofilm", "tmic", -4.07, 2.06, 16.3, 16.4, 18.3, 20.9,
+  "m21", "biofilm", "tmbic", -3.64, 1.97, 5.39, 5.63, 6.45, 7.68,
+  "s45", "planktonic", "tmic", -5.08, 3.03, 5.93, 6.85, 8.07, 9.81,
+  "s45", "biofilm", "tmic", -3.87, 2.10, 16.8, 17.6, 20.5, 24.8,
+  "s45", "biofilm", "tmbic", -3.07, 1.98, 5.19, 5.98, 7.35, 8.87,
+  "f27", "planktonic", "tmic", -5.94, 2.93, 7.19, 7.05, 8.31, 9.77,
+  "f27", "biofilm", "tmic", -4.13, 1.95, 16.4, 15.9, 17.8, 20.2,
+  "f27", "biofilm", "tmbic", -3.76, 1.87, 5.29, 5.24, 6.03, 7.12
+) |>
+  dplyr::mutate(model = sprintf("Zhou_2015_cefquinome_%s_%s_%s", isolate, cell, index))
+
+# Packaged values, read back from the model files.
+packaged <- dplyr::bind_rows(lapply(names(ui_fits), function(nm) {
+  th <- ui_fits[[nm]]$theta
+  data.frame(
+    model = nm, e0_pkg = th[["e0"]], emax_pkg = th[["emax"]],
+    ec50_pkg = exp(th[["lec50"]]), hill_pkg = exp(th[["lhill"]])
+  )
+}))
+fits <- dplyr::left_join(printed, packaged, by = "model")
+# Every transcribed value matches the printed table.
+stopifnot(
+  isTRUE(all.equal(fits$e0, fits$e0_pkg)),
+  isTRUE(all.equal(fits$emax, fits$emax_pkg)),
+  isTRUE(all.equal(fits$ec50, fits$ec50_pkg))
+)
+```
+
+# Part 1 - Plasma pharmacokinetics
+
+The packaged model is the Table 2 mean row. A consistency check that needs no
+simulation: the mean CL/F and V/F give an elimination rate constant of
+`r signif(1.20 / 0.61, 3)` 1/h and, with ka = 17.3 1/h, a Tmax of
+ln(ka/kel)/(ka - kel) = `r signif(log((log(2)/0.04)/(1.20/0.61))/((log(2)/0.04) - 1.20/0.61), 3)` h,
+matching the Table 2 mean Tmax of 0.14 h.
+
+```{r pk-sim}
+pk_doses <- c(2, 8, 16, 32, 64, 128, 256)
+obs_times <- sort(unique(c(0, seq(0.01, 0.5, by = 0.01), seq(0.6, 12, by = 0.1))))
+ev_pk <- dplyr::bind_rows(lapply(seq_along(pk_doses), function(i) {
+  dplyr::bind_rows(
+    data.frame(id = i, time = 0, evid = 1L, amt = pk_doses[i], cmt = "depot"),
+    data.frame(id = i, time = obs_times, evid = 0L, amt = 0, cmt = "central")
+  )
+}))
+sim_pk <- as.data.frame(rxode2::rxSolve(mod_pk, ev_pk, returnType = "data.frame")) |>
+  dplyr::mutate(dose = pk_doses[id])
+
+ggplot(dplyr::filter(sim_pk, time <= 6), aes(time, Cc, colour = factor(dose))) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = "Plasma cefquinome (ug/mL)", colour = "Dose (mg/kg)",
+    caption = "Typical-value profiles; compare Supplementary Figure 1 of Zhou 2015."
+  )
+```
+
+## PKNCA validation against Table 2
+
+Table 2 reports per-dose-group Cmax, Tmax, AUC and elimination half-life. The
+packaged model carries one set of parameters for all doses, so the comparison
+measures how far the paper's own per-group fits depart from dose
+proportionality rather than the transcription.
+
+```{r pknca}
+conc_pk <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = as.character(dose)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_pk <- ev_pk |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(treatment = as.character(amt)) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_pk <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_pk, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_pk, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+
+published_pk <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "2", 3.02, 0.10, 1.79, 0.33,
+  "8", 10.1, 0.15, 6.25, 0.31,
+  "16", 22.2, 0.16, 11.8, 0.22,
+  "32", 35.6, 0.12, 22.7, 0.35,
+  "64", 67.2, 0.11, 37.9, 0.30,
+  "128", 178.5, 0.17, 165.1, 0.47,
+  "256", 287.6, 0.19, 331.1, 0.48
+)
+
+nlmixr2lib::ncaComparisonTable(
+  simulated = nca_pk,
+  reference = published_pk,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "h", aucinf.obs = "ug*h/mL", half.life = "h")
+) |>
+  dplyr::rename("Dose (mg/kg)" = treatment) |>
+  knitr::kable(
+    caption = paste(
+      "Typical-value Cmax, Tmax, AUC0-inf and half-life versus the per-dose-group",
+      "WinNonlin fits of Zhou 2015 Table 2. * differs by more than 20%."
+    ),
+    digits = 3
+  )
+
+nca_res <- as.data.frame(nca_pk$result)
+auc_sim <- nca_res |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::mutate(dose = as.numeric(treatment))
+# Mass balance: AUC0-inf x CL/F equals the dose for every group.
+stopifnot(all(abs(auc_sim$PPORRES * 1.20 / auc_sim$dose - 1) < 0.01))
+tmax_sim <- nca_res$PPORRES[nca_res$PPTESTCD == "tmax"]
+stopifnot(all(abs(tmax_sim - 0.14) <= 0.011))
+```
+
+At 2-32 mg/kg the per-group AUCs are within about 17% of the mean model. At
+64 mg/kg the paper's CL/F is the highest of all groups (1.69 L/h/kg) and the
+mean model is about 40% above its AUC, while at 128 and 256 mg/kg the paper's
+CL/F falls to 0.78 and 0.75 L/h/kg and its AUC is about 1.5-fold the
+mean-model value. The per-group Tmax values (0.10-0.19 h) scatter around the
+mean of 0.14 h that the model reproduces. That is a property of the
+published per-group fits (the paper notes only "a dose dependency" of Cmax and
+AUC); the paper offers no dose-dependent model, and none is invented here.
+
+## The paper's T > MIC values are not reproducible from Table 2
+
+The time above a threshold of a one-compartment profile follows from Cmax and
+the elimination half-life alone: once absorption is complete, it grows by one
+half-life per doubling of the dose. Table 2 half-lives are 0.22-0.48 h, but
+the T > MIC of Tables 3 and 4 rises by 0.35-2.8 h per dose doubling and
+reaches 11.5 h at 256 mg/kg. The comparison below uses each group's own
+Table 2 Cmax and half-life (a bound that ignores absorption, so it can only
+overstate the time above threshold).
+
+```{r tmic-check}
+tbl2 <- data.frame(
+  dose = pk_doses,
+  cmax = c(3.02, 10.1, 22.2, 35.6, 67.2, 178.5, 287.6),
+  thalf = c(0.33, 0.31, 0.22, 0.35, 0.30, 0.47, 0.48),
+  tmax = c(0.10, 0.15, 0.16, 0.12, 0.11, 0.17, 0.19),
+  tmic_paper = c(1.2, 1.9, 3.1, 4.8, 6.0, 8.7, 11.5),
+  tmbic_paper = c(0, 0, 0.28, 0.47, 0.75, 3.16, 4.38)
+)
+fu <- 1 - 0.074
+time_above <- function(cmax, thalf, tmax, thr) {
+  pmax(0, tmax + log(cmax / thr) * thalf / log(2))
+}
+tbl2 <- tbl2 |>
+  dplyr::mutate(
+    tmic_total = time_above(cmax, thalf, tmax, 0.5),
+    tmic_free = time_above(cmax * fu, thalf, tmax, 0.5),
+    tmbic_total = time_above(cmax, thalf, tmax, 16) * (cmax > 16)
+  )
+tbl2 |>
+  dplyr::select(dose, tmic_paper, tmic_total, tmic_free, tmbic_paper, tmbic_total) |>
+  dplyr::rename(
+    "Dose (mg/kg)" = dose, "T>MIC, Table 4 (h)" = tmic_paper,
+    "T>MIC from Table 2, total (h)" = tmic_total, "T>MIC from Table 2, free (h)" = tmic_free,
+    "T>MBIC, Table 4 (h)" = tmbic_paper, "T>MBIC from Table 2, total (h)" = tmbic_total
+  ) |>
+  knitr::kable(digits = 2, caption = "Single-dose time above threshold: printed versus implied by Table 2.")
+# At the two highest doses the printed index is more than twice the bound.
+stopifnot(all(tbl2$tmic_paper[6:7] > 2 * tbl2$tmic_total[6:7]))
+```
+
+T > MBIC at 16-64 mg/kg, where the concentration exceeds 16 ug/mL only
+around the peak, does agree with Table 2; T > MIC from 16 mg/kg upward and
+T > MBIC at 128-256 mg/kg, which depend on the later part of the profile, do
+not, which suggests the published indices reflect a slower terminal decline
+than the one-compartment fits of Table 2 carry.
+
+The PD models therefore take the index as printed and plotted by the paper
+(as covariates), not as computed from the packaged PK model: chaining the two
+would assign much shorter times above threshold to the regimens the PD was
+fitted on. The Cmax/MIC and AUC/MIC columns of Table 4 do follow from Table 2
+(total drug; e.g. 331.1 / 0.5 = 662.2 h), and AUC24h/MBIC is built the same
+way below.
+
+# Part 2 - Per-isolate T > MIC and T > MBIC models
+
+## Recovering the Hill coefficients
+
+Table 5 and Supplementary Table 1 print E0, Emax and EC50 for each fit but
+not the slope N. Each row also prints the index values at which the fitted
+curve gives stasis (E = 0), a 0.5-log10 drop and a 1-log10 drop, which the
+authors computed from the fitted curve including N. The packaged N is the
+value that best reproduces those three targets, by least squares on the
+effect scale (which down-weights targets close to EC50 or to the asymptote,
+where the curve carries little information about N).
+
+```{r hill-backsolve}
+targets_E <- c(0, -0.5, -1)
+backsolve_hill <- function(e0, emax, ec50, xs) {
+  sse <- function(n) sum((e0 + emax * xs^n / (xs^n + ec50^n) - targets_E)^2)
+  stats::optimize(sse, c(0.3, 20), tol = 1e-8)$minimum
+}
+fits$hill_backsolved <- vapply(seq_len(nrow(fits)), function(i) {
+  backsolve_hill(
+    fits$e0[i], fits$emax[i], fits$ec50[i],
+    c(fits$static[i], fits$drop05[i], fits$drop10[i])
+  )
+}, numeric(1))
+# The packaged values are the back-solved values rounded to two decimals.
+stopifnot(all(abs(fits$hill_pkg - fits$hill_backsolved) < 0.006))
+```
+
+## Reproducing the printed targets
+
+```{r targets}
+# Index at which the packaged curve reaches effect E (h).
+index_at <- function(E, e0, emax, ec50, hill) {
+  f <- (E - e0) / emax
+  ec50 * (f / (1 - f))^(1 / hill)
+}
+tgt <- fits |>
+  dplyr::mutate(
+    static_mod = index_at(0, e0_pkg, emax_pkg, ec50_pkg, hill_pkg),
+    drop05_mod = index_at(-0.5, e0_pkg, emax_pkg, ec50_pkg, hill_pkg),
+    drop10_mod = index_at(-1, e0_pkg, emax_pkg, ec50_pkg, hill_pkg)
+  )
+tgt |>
+  dplyr::transmute(
+    isolate, cell, index, N = hill_pkg,
+    static = sprintf("%.2f / %.2f", static, static_mod),
+    drop05 = sprintf("%.2f / %.2f", drop05, drop05_mod),
+    drop10 = sprintf("%.2f / %.2f", drop10, drop10_mod)
+  ) |>
+  dplyr::rename(
+    "Isolate" = isolate, "Cells" = cell, "Index" = index, "N (back-solved)" = N,
+    "Stasis, printed / model (h)" = static, "0.5-log drop, printed / model (h)" = drop05,
+    "1-log drop, printed / model (h)" = drop10
+  ) |>
+  knitr::kable(digits = 2, caption = "Exposure targets of Table 5 and Supplementary Table 1 versus the packaged curves.")
+
+pct <- with(tgt, 100 * c(
+  static_mod / static - 1, drop05_mod / drop05 - 1, drop10_mod / drop10 - 1
+))
+stopifnot(
+  abs(stats::median(pct)) < 1,
+  stats::quantile(abs(pct), 0.9) < 5
+)
+```
+
+`r sum(abs(pct) < 2.5)` of the 36 targets are reproduced to within 2.5%. The
+exceptions are in the biofilm T > MBIC fits of MRSA M4 (1-log target 8.76 h
+printed, `r sprintf("%.2f", tgt$drop10_mod[tgt$model == "Zhou_2015_cefquinome_m4_biofilm_tmbic"])` h
+modelled) and MSSA S45 (0.5-log target 7.35 h printed,
+`r sprintf("%.2f", tgt$drop05_mod[tgt$model == "Zhou_2015_cefquinome_s45_biofilm_tmbic"])` h
+modelled; 1-log target 8.87 h printed,
+`r sprintf("%.2f", tgt$drop10_mod[tgt$model == "Zhou_2015_cefquinome_s45_biofilm_tmbic"])` h
+modelled). Taken one at a time, the three printed targets of each of these two
+rows imply different slopes (M4: N of 3.0 from stasis, 3.4 from the 0.5-log
+drop and 4.1 from the 1-log drop; S45: 4.2, 4.1 and 6.5), so no single curve
+with the printed E0, Emax and EC50 passes through all three. In the S45 fit
+E0 + Emax = -1.09, so its 1-log10 drop sits at 97% of the maximal effect,
+where the target is extremely sensitive to N.
+
+## Effect versus index, MRSA M4
+
+Regimen indices are built from the single-dose values of Table 4: once daily
+gives the single-dose value and twice daily doubles it (at 256 mg/kg the
+planktonic T > MIC of each dose, 11.5 h, still ends before the next dose).
+This reproduces the x-range of Figure 3 (T > MIC up to about 23 h).
+
+```{r m4-curves}
+single <- data.frame(
+  dose = pk_doses,
+  tmic = c(1.2, 1.9, 3.1, 4.8, 6.0, 8.7, 11.5),
+  tmbic = c(0, 0, 0.28, 0.47, 0.75, 3.16, 4.38),
+  auc = c(1.79, 6.25, 11.8, 22.7, 37.9, 165.1, 331.1)
+)
+regimens <- dplyr::bind_rows(
+  dplyr::mutate(single, n_per_day = 1L),
+  dplyr::mutate(single, n_per_day = 2L)
+) |>
+  dplyr::mutate(
+    daily_dose = dose * n_per_day,
+    tmic_h = tmic * n_per_day,
+    tmbic_h = tmbic * n_per_day,
+    aucmbic = auc * n_per_day / 16
+  )
+stopifnot(max(regimens$tmic_h) <= 24, abs(max(regimens$aucmbic) - 41.39) < 0.01)
+
+grid_h <- seq(0, 24, by = 0.1)
+solve_index <- function(nm, cov, x_h) {
+  ev <- data.frame(id = seq_along(x_h), time = 0, evid = 0L)
+  ev[[cov]] <- 100 * x_h / 24
+  out <- as.data.frame(rxode2::rxSolve(ui_fits[[nm]], ev, returnType = "data.frame"))
+  data.frame(x = x_h, dlog10cfu = out$dlog10cfu, model = nm)
+}
+curves <- dplyr::bind_rows(
+  solve_index("Zhou_2015_cefquinome_m4_planktonic_tmic", "FTMIC_CEFQ", grid_h) |>
+    dplyr::mutate(panel = "T > MIC", cells = "Planktonic"),
+  solve_index("Zhou_2015_cefquinome_m4_biofilm_tmic", "FTMIC_CEFQ", grid_h) |>
+    dplyr::mutate(panel = "T > MIC", cells = "Biofilm"),
+  solve_index("Zhou_2015_cefquinome_m4_biofilm_tmbic", "FTMBIC_CEFQ", seq(0, 9, by = 0.05)) |>
+    dplyr::mutate(panel = "T > MBIC", cells = "Biofilm")
+)
+# At zero index every curve returns its untreated change e0.
+e0_check <- curves |>
+  dplyr::filter(x == 0) |>
+  dplyr::left_join(dplyr::select(fits, model, e0), by = "model")
+stopifnot(isTRUE(all.equal(e0_check$dlog10cfu, e0_check$e0)))
+
+regimen_pts <- dplyr::bind_rows(
+  data.frame(x = regimens$tmic_h, panel = "T > MIC"),
+  data.frame(x = regimens$tmbic_h, panel = "T > MBIC")
+)
+ggplot(curves, aes(x, dlog10cfu, linetype = cells)) +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_line() +
+  geom_rug(data = regimen_pts, aes(x = x), inherit.aes = FALSE, sides = "b") +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = "Index (h of 24 h)", y = "Change in log10 CFU over 24 h", linetype = NULL,
+    caption = paste(
+      "Packaged MRSA M4 curves (Table 5); rug marks are the regimen indices.",
+      "Compare Figure 3A and 3D of Zhou 2015."
+    )
+  )
+```
+
+Figure 3 of the paper overlays its data with second-order polynomial trend
+lines (they turn back up at the right edge), not with the sigmoid fits of
+Table 5, so it is not used as a quantitative gate for these models.
+
+# Part 3 - Pooled AUC24h/MBIC model
+
+The Table 6 curve should pass through the fitted line of Supplementary
+Figure 2: about +2.0 at low exposure, crossing zero near 22 h and reaching
+about -1.2 at the highest regimen (41 h, 256 mg/kg twice daily).
+
+```{r aucmbic}
+x_auc <- c(0, exp(seq(log(0.1), log(64), length.out = 200)))
+ev_auc <- data.frame(id = seq_along(x_auc), time = 0, evid = 0L, AUCMBIC_CEFQ = x_auc)
+sim_auc <- as.data.frame(rxode2::rxSolve(ui_auc, ev_auc, returnType = "data.frame"))
+sim_auc$x <- x_auc
+
+ev_reg <- data.frame(
+  id = seq_len(nrow(regimens)), time = 0, evid = 0L,
+  AUCMBIC_CEFQ = regimens$aucmbic
+)
+pred_reg <- as.data.frame(rxode2::rxSolve(ui_auc, ev_reg, returnType = "data.frame"))
+regimens$dlog10cfu_auc <- pred_reg$dlog10cfu
+
+ggplot(dplyr::filter(sim_auc, x > 0), aes(x, dlog10cfu)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  geom_line() +
+  geom_point(data = regimens, aes(aucmbic, dlog10cfu_auc), shape = 1) +
+  scale_x_log10(breaks = c(0.0625, 0.25, 1, 4, 16, 64)) +
+  labs(
+    x = "AUC24h/MBIC (h)", y = "Change in log10 CFU/mL over 24 h",
+    caption = "Packaged Table 6 curve; points are the regimens. Replicates Supplementary Figure 2 of Zhou 2015."
+  )
+
+th <- ui_auc$theta
+auc_static <- index_at(0, th[["e0"]], th[["emax"]], exp(th[["lec50"]]), exp(th[["lhill"]]))
+auc_cidal <- index_at(-1, th[["e0"]], th[["emax"]], exp(th[["lec50"]]), exp(th[["lhill"]]))
+data.frame(
+  Target = c("Stasis", "1-log10 kill"),
+  "Table 6 mean (h)" = c(22.8, 35.6),
+  "Packaged curve (h)" = c(auc_static, auc_cidal),
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 2, caption = "AUC24h/MBIC targets: Table 6 versus the packaged curve.")
+
+e_top <- regimens$dlog10cfu_auc[which.max(regimens$aucmbic)]
+stopifnot(
+  abs(sim_auc$dlog10cfu[1] - 1.95) < 1e-8,
+  abs(auc_static / 22.8 - 1) < 0.05,
+  abs(auc_cidal / 35.6 - 1) < 0.05,
+  e_top > -1.4, e_top < -1.0
+)
+```
+
+The curve's own targets are 2-3% below the Table 6 means, which average the
+targets of the four per-isolate fits (each with its own N) rather than
+evaluate the averaged curve; the SDs printed beside the targets (1.46 and
+5.74 h) are larger than the gap.
+
+# Assumptions and deviations
+
+* **Hill coefficients of the 12 per-isolate fits are back-solved.** The paper
+  does not print N for Table 5 or Supplementary Table 1; it was recovered from
+  the printed exposure targets of each row (Part 2). In two rows (biofilm T > MBIC
+  of M4 and S45) the three printed targets are not mutually consistent for
+  any single N with the printed E0, Emax and EC50; the packaged N fits all
+  three targets jointly.
+* **PK is the Table 2 mean row.** The paper fitted each dose group separately
+  and its per-group CL/F is dose dependent (0.75-1.69 L/h/kg); the mean model
+  does not capture that. The printed mean elimination half-life (0.38 h) is
+  not the mean of the seven printed group values (0.35 h); the packaged model
+  uses the printed mean CL/F and V/F, whose ratio gives 0.35 h.
+* **Indices are covariates.** The paper's T > MIC and T > MBIC cannot be
+  reproduced from its Table 2 PK (Part 1), so the PD models take the index
+  directly. T > MIC and T > MBIC are supplied in percent of the 24 h treatment
+  period (`FTMIC_CEFQ`, `FTMBIC_CEFQ`) and converted to hours in the model,
+  keeping the printed EC50 in hours. Methods describe the time-based indices as
+  free-drug based (protein binding 7.4%), while the Cmax and AUC ratios of
+  Table 4 are total-drug values.
+* **Starting burden.** `log10_cfu0` = 5.70 is the inoculum stated for the
+  implanted catheters (about 5 x 10^5 CFU per catheter). Figure 1B and 1C show
+  about 5.8 log10 CFU/mL at the start of treatment in the time-course study.
+  It only shifts `log_cfu`; `dlog10cfu` is the modelled 24 h change. The same
+  value is used for the planktonic (tissue fluid) models, for which the paper
+  gives no separate starting count.
+* **Not packaged.** The Cmax/MIC, AUC/MIC, Cmax/MBIC and per-isolate AUC/MBIC
+  relationships (Figure 3B, C, E, F) are reported only as R^2 values with
+  polynomial trend lines, without sigmoid parameters. The in vitro time-kill
+  curves (Figure 1A) and the post-antibiotic effects (Table 3) were not
+  modelled by the paper.
+* **No variability.** Neither between-animal variability nor residual error
+  was reported; all models are typical-value only, with the residual SD fixed
+  at 0.

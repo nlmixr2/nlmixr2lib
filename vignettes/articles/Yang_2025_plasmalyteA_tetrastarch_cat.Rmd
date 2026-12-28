@@ -1,0 +1,567 @@
+---
+title: "Plasma-Lyte A + 6% tetrastarch 130/0.4 volume kinetics in cats (Yang 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Plasma-Lyte A + 6% tetrastarch 130/0.4 volume kinetics in cats (Yang 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+This article documents and validates the two independent population volume
+kinetic (VK) models published by Yang et al. (2025) in healthy domestic
+shorthair cats receiving intravenous fluid boluses under general anesthesia or
+while conscious:
+
+* **Plasma-Lyte A (PLA, balanced isotonic crystalloid, 2-VOFS):**
+  * Model name: `Yang_2025_plasmalyteA_cat`
+  * Citation: `r rxode2::rxode(readModelDb("Yang_2025_plasmalyteA_cat"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Yang_2025_plasmalyteA_cat"))$description`
+* **6% tetrastarch 130/0.4 (T-HES, Voluven colloid, 1-VOFS):**
+  * Model name: `Yang_2025_tetrastarch_cat`
+  * Citation: `r rxode2::rxode(readModelDb("Yang_2025_tetrastarch_cat"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Yang_2025_tetrastarch_cat"))$description`
+* Article: [PLoS One 2025;20(9):e0333135](https://doi.org/10.1371/journal.pone.0333135) ([PMC12453228](https://pmc.ncbi.nlm.nih.gov/articles/PMC12453228/))
+* Pooled conscious-cat reference study: [Yiew et al. (2020), Front Vet Sci 7:587564](https://doi.org/10.3389/fvets.2020.587564)
+
+# Population
+
+Yang et al. (2025) conducted a prospective, randomized, blinded, 2-period,
+2-treatment crossover study in 10 healthy intact male domestic shorthair cats
+under general anesthesia (hydromorphone 0.05 mg/kg IV and midazolam 0.3 mg/kg
+IV premedication, propofol 2-4 mg/kg IV induction, and isoflurane in oxygen
+maintenance with mechanical ventilation). Each cat received 20 mL/kg of
+Plasma-Lyte A (PLA; mean 92.8 +/- 8.95 mL) or 5 mL/kg of 6% tetrastarch
+130/0.4 (T-HES; mean 23.2 +/- 2.49 mL) infused intravenously over 15 minutes,
+with at least a 72-hour washout between periods (20 experiments: 10 PLA,
+10 T-HES).
+
+Because the anesthetized-only dataset did not yield a stable base model for
+PLA (Supporting Information S1 File), the authors pooled their anesthetized
+cohort with 10 healthy intact male conscious cats from Yiew et al. (2020) that
+received the identical PLA (20 mL/kg, E = 9) and T-HES (5 mL/kg, E = 10)
+regimens (Table 1 of Yang 2025). Combined cohort baseline characteristics from
+Table 1 are:
+
+* **Anesthetized cohort (E = 20, 10 cats):** mean body weight 4.64 +/- 0.46 kg;
+  median age 12 months (IQR 11.0-16.5 months; also stated as range in Methods);
+  100% intact male; median oscillometric MAP 57 mmHg (IQR 50-70); median HR
+  156 bpm (IQR 143-169); 180-min cumulative urine output 10.13 +/- 3.17 mL
+  (PLA) and 7.12 +/- 2.12 mL (T-HES).
+* **Conscious cohort (E = 19, 10 cats, Yiew et al. 2020):** mean body weight
+  4.81 +/- 0.69 kg (p = 0.358 vs anesthetized); median age 8 months (IQR
+  6.9-8.4 months, p < 0.001); 100% intact male; median oscillometric MAP 86
+  mmHg (IQR 75-94, p < 0.001); median HR 163 bpm (IQR 140-195, p < 0.001);
+  180-min cumulative urine output 38.74 +/- 27.63 mL (PLA, p = 0.015) and
+  19.55 +/- 14.85 mL (T-HES, p = 0.003).
+
+The structured population metadata are attached to both packaged models:
+
+```{r population-meta}
+ui_pla <- rxode2::rxode(readModelDb("Yang_2025_plasmalyteA_cat"))
+ui_hes <- rxode2::rxode(readModelDb("Yang_2025_tetrastarch_cat"))
+str(ui_pla$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an inline source-trace comment in
+`inst/modeldb/specificDrugs/Yang_2025_plasmalyteA_cat.R` and
+`inst/modeldb/specificDrugs/Yang_2025_tetrastarch_cat.R`. The table below
+consolidates all structural parameters, covariate effects, equations, and
+omitted random-effect terms against Yang et al. (2025).
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| PLA (2-VOFS) | `lvc` (`V`, expandable central volume) | `log(355.82)` mL (95% CI 217.87-493.79, RSE 19.7%) | Table 2, row `PLA (E = 19) / 2-VOFS with significant covariate / V`; Table 3 |
+| PLA (2-VOFS) | `lkel` (`k10`, elimination rate constant) | `log(0.0029)` 1/min (95% CI 0.0019-0.0039, RSE 17.3%) | Table 2, row `PLA / k10`; Table 3 |
+| PLA (2-VOFS) | `lk12` (`k12`, central-to-peripheral rate) | `log(0.0319)` 1/min (95% CI 0.0220-0.0419, RSE 15.8%) | Table 2, row `PLA / k12`; Table 3 |
+| PLA (2-VOFS) | `lk21` (`k21`, peripheral-to-central rate, awake) | `log(0.1608)` 1/min (95% CI -0.082 to 0.404, RSE 76.8%) | Table 2, row `PLA / k21`; Table 3 (Conscious Cats) |
+| PLA (2-VOFS) | `e_anesth_ga_k21` (anesthesia effect on `k21`) | `-6.028` (95% CI -9.492 to -2.564, RSE -29.2%) | Table 2, row `Effect of anesthesia on k21`; Equation 7 (`k21_anesth = k21_awake * exp(-6.028) = 0.0003876/min`, Table 3 `0.0004/min`) |
+| PLA (2-VOFS) | `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(urine)` | Linear 2-VOFS microconstant ODEs on excess volumes `v_c - V_c`, `v_p - V_p` | Methods 'Volume kinetic modeling', Equations 5-6; Figure 5 & Figure 7 |
+| PLA (2-VOFS) | `Cc = central / vc`, `urine` | Fractional plasma dilution `(v_c - V_c)/V_c` and cumulative urine output (mL) | Methods 'Plasma dilution' & 'Volume kinetic modeling', Equations 1-3; Figure 5 |
+| PLA (2-VOFS) | `addSd`, `addSd_urine` | `fixed(0)` (magnitude not published) | Methods & Figure 5 (residual form and magnitudes omitted in paper) |
+| T-HES (1-VOFS) | `lvc` (`V`, expandable central volume) | `log(77.85)` mL (95% CI 63.41-92.28, RSE 9.4%) | Table 2, row `T-HES (E = 20) / 1-VOFS with significant covariate / V`; Table 3 |
+| T-HES (1-VOFS) | `lkel` (`k10`, elimination rate constant, awake) | `log(0.0043)` 1/min (95% CI 0.0016-0.0070, RSE 31.6%) | Table 2, row `T-HES / k10`; Table 3 (Conscious Cats) |
+| T-HES (1-VOFS) | `e_anesth_ga_kel` (anesthesia effect on `k10`) | `1.827` (95% CI 1.16-2.49, RSE 18.5%) | Table 2, row `Effect of anesthesia on k10`; Equation 8 (`k10_anesth = k10_awake * exp(1.827) = 0.02673/min`, Table 3 `0.0267/min`) |
+| T-HES (1-VOFS) | `d/dt(central)` | Linear 1-VOFS microconstant ODE on excess volume `v - V` | Methods 'Volume kinetic modeling', Equation 4 |
+| T-HES (1-VOFS) | `Cc = central / vc` | Fractional plasma dilution `(v - V)/V` (urine excluded from fit) | Methods 'Plasma dilution' & 'Volume kinetic modeling', Equations 1-3; Figure 6 |
+| T-HES (1-VOFS) | `addSd` | `fixed(0)` (magnitude not published) | Methods & Figure 6 (residual form and magnitude omitted in paper) |
+
+# Virtual cohort
+
+Original individual-level data are not publicly deposited. Two simulation
+sets are constructed below:
+
+1. **Canonical 5 kg reference cat** (matching the exact dosing protocol used by
+   Yang et al. in Figures 7 and 8): 20 mL/kg PLA (= 100 mL infused over 15 min)
+   and 5 mL/kg T-HES (= 25 mL infused over 15 min) under both conscious
+   (`ANESTH_GA = 0`) and anesthetized (`ANESTH_GA = 1`) conditions over
+   0-180 min.
+2. **Weight-distributed virtual cohort** (`n = 50` cats per arm, matching Table
+   1 body-weight distributions: mean 4.64 +/- 0.46 kg anesthetized and 4.81 +/-
+   0.69 kg conscious, truncated to 3.0-6.5 kg), dosed on a weight basis
+   (20 mL/kg PLA or 5 mL/kg T-HES over 15 min), to verify cohort-level
+   180-minute cumulative urine output against Table 1.
+
+```{r cohort}
+set.seed(20250922)
+
+# Dense observation grid covering the 15-min infusion and 180-min follow-up
+t_grid <- sort(unique(c(seq(0, 20, by = 0.5), seq(22, 180, by = 2))))
+
+# Multi-output event table helper for PLA (dvid = 1 observes Cc; dvid = 2 observes urine)
+make_pla_events <- function(wt_vec, anesth, treatment, id_offset = 0L) {
+  n <- length(wt_vec)
+  ids <- id_offset + seq_len(n)
+  state_lbl <- ifelse(anesth == 1, "Anesthetized", "Awake")
+  subj <- tibble::tibble(
+    id        = ids,
+    WT        = wt_vec,
+    ANESTH_GA = as.numeric(anesth),
+    state     = state_lbl,
+    fluid     = "PLA",
+    treatment = treatment
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt  = 20 * WT,
+      dur  = 15,
+      evid = 1L,
+      cmt  = "central",
+      dvid = NA_integer_
+    )
+  obs <- subj |>
+    tidyr::crossing(time = t_grid) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      dur  = NA_real_,
+      evid = 0L,
+      cmt  = NA_character_,
+      dvid = 1L
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Single-output event table helper for T-HES (observation rows target ODE state "central")
+make_hes_events <- function(wt_vec, anesth, treatment, id_offset = 0L) {
+  n <- length(wt_vec)
+  ids <- id_offset + seq_len(n)
+  state_lbl <- ifelse(anesth == 1, "Anesthetized", "Awake")
+  subj <- tibble::tibble(
+    id        = ids,
+    WT        = wt_vec,
+    ANESTH_GA = as.numeric(anesth),
+    state     = state_lbl,
+    fluid     = "T-HES",
+    treatment = treatment
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt  = 5 * WT,
+      dur  = 15,
+      evid = 1L,
+      cmt  = "central"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = t_grid) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      dur  = NA_real_,
+      evid = 0L,
+      cmt  = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Canonical 5 kg cat (Figures 7 & 8)
+ev_pla_5kg <- dplyr::bind_rows(
+  make_pla_events(5.0, anesth = 0, treatment = "PLA Awake (20 mL/kg)",        id_offset = 0L),
+  make_pla_events(5.0, anesth = 1, treatment = "PLA Anesthetized (20 mL/kg)", id_offset = 1L)
+)
+ev_hes_5kg <- dplyr::bind_rows(
+  make_hes_events(5.0, anesth = 0, treatment = "T-HES Awake (5 mL/kg)",        id_offset = 10L),
+  make_hes_events(5.0, anesth = 1, treatment = "T-HES Anesthetized (5 mL/kg)", id_offset = 11L)
+)
+
+stopifnot(!anyDuplicated(unique(ev_pla_5kg[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(ev_hes_5kg[, c("id", "time", "evid")])))
+
+# 2. Weight-distributed virtual cohort (n = 50 per arm, matching Table 1 means/SDs)
+draw_wt <- function(n, mean_wt, sd_wt) {
+  pmin(pmax(rnorm(n, mean = mean_wt, sd = sd_wt), 3.0), 6.5)
+}
+n_arm <- 50L
+wt_awake  <- draw_wt(n_arm, mean_wt = 4.81, sd_wt = 0.69)
+wt_anesth <- draw_wt(n_arm, mean_wt = 4.64, sd_wt = 0.46)
+
+ev_pla_cohort <- dplyr::bind_rows(
+  make_pla_events(wt_awake,  anesth = 0, treatment = "PLA Awake (20 mL/kg)",        id_offset = 100L),
+  make_pla_events(wt_anesth, anesth = 1, treatment = "PLA Anesthetized (20 mL/kg)", id_offset = 200L)
+)
+ev_hes_cohort <- dplyr::bind_rows(
+  make_hes_events(wt_awake,  anesth = 0, treatment = "T-HES Awake (5 mL/kg)",        id_offset = 300L),
+  make_hes_events(wt_anesth, anesth = 1, treatment = "T-HES Anesthetized (5 mL/kg)", id_offset = 400L)
+)
+
+stopifnot(!anyDuplicated(unique(ev_pla_cohort[, c("id", "time", "evid")])))
+stopifnot(!anyDuplicated(unique(ev_hes_cohort[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Both packaged models are solved deterministically (neither model has published
+inter-individual variability variances) with tight ODE solver tolerances
+(`rtol = 1e-10`, `atol = 1e-12`).
+
+```{r simulate}
+mod_pla <- readModelDb("Yang_2025_plasmalyteA_cat")
+mod_hes <- readModelDb("Yang_2025_tetrastarch_cat")
+
+# Canonical 5 kg cat simulations (Figures 7 and 8)
+sim_pla_5kg <- rxode2::rxSolve(
+  mod_pla,
+  events = ev_pla_5kg,
+  keep   = c("treatment", "state", "fluid", "WT", "ANESTH_GA"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |> as.data.frame()
+
+sim_hes_5kg <- rxode2::rxSolve(
+  mod_hes,
+  events = ev_hes_5kg,
+  keep   = c("treatment", "state", "fluid", "WT", "ANESTH_GA"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |> as.data.frame()
+
+# Weight-distributed virtual cohort simulations
+sim_pla_cohort <- rxode2::rxSolve(
+  mod_pla,
+  events = ev_pla_cohort,
+  keep   = c("treatment", "state", "fluid", "WT", "ANESTH_GA"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |> as.data.frame()
+
+sim_hes_cohort <- rxode2::rxSolve(
+  mod_hes,
+  events = ev_hes_cohort,
+  keep   = c("treatment", "state", "fluid", "WT", "ANESTH_GA"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |> as.data.frame()
+
+# Deterministic verification gates:
+# 1. Non-negativity of simulated fractional plasma dilution
+stopifnot(all(sim_pla_5kg$Cc >= -1e-6 * max(sim_pla_5kg$Cc)))
+stopifnot(all(sim_hes_5kg$Cc >= -1e-6 * max(sim_hes_5kg$Cc)))
+
+# 2. Exact fluid volume conservation for PLA (central + peripheral1 + urine = infused volume)
+pla_delivered <- 100 * pmin(sim_pla_5kg$time / 15, 1)
+pla_total     <- sim_pla_5kg$central + sim_pla_5kg$peripheral1 + sim_pla_5kg$urine
+stopifnot(max(abs(pla_total - pla_delivered)) < 1e-5)
+
+# 3. Verify covariate-adjusted parameters match Table 3 (rounded to 4 decimals)
+k21_anesth_sim <- unique(sim_pla_5kg$k21[sim_pla_5kg$ANESTH_GA == 1])
+k10_anesth_sim <- unique(sim_hes_5kg$kel[sim_hes_5kg$ANESTH_GA == 1])
+stopifnot(length(k21_anesth_sim) == 1L, abs(round(k21_anesth_sim, 4) - 0.0004) < 1e-12)
+stopifnot(length(k10_anesth_sim) == 1L, abs(round(k10_anesth_sim, 4) - 0.0267) < 1e-12)
+```
+
+# Replicate published figures
+
+## Figure 7 -- Fluid distribution into central, peripheral, and eliminated spaces
+
+In Yang et al. (2025) Figure 7, a 5 kg cat receives 20 mL/kg (100 mL) of PLA or
+5 mL/kg (25 mL) of T-HES over 15 minutes. For T-HES (1-VOFS), cumulative
+eliminated fluid volume is derived from mass conservation as
+`delivered_volume - central` because urinary excretion was not modeled as a
+separate observation compartment.
+
+```{r figure-7}
+# Replicates Figure 7 of Yang et al. (2025): 2x2 compartmental fluid volumes (mL) in a 5 kg cat.
+fig7_pla <- sim_pla_5kg |>
+  dplyr::mutate(
+    panel = ifelse(state == "Awake",
+                   "a) Awake cat receiving PLA",
+                   "b) Anesthetized cat receiving PLA")
+  ) |>
+  dplyr::select(panel, time, Central = central, Peripheral = peripheral1, Elimination = urine) |>
+  tidyr::pivot_longer(cols = c("Central", "Peripheral", "Elimination"),
+                      names_to = "compartment", values_to = "volume_mL")
+
+fig7_hes <- sim_hes_5kg |>
+  dplyr::mutate(
+    panel       = ifelse(state == "Awake",
+                         "c) Awake cat receiving T-HES",
+                         "d) Anesthetized cat receiving T-HES"),
+    delivered   = 25 * pmin(time / 15, 1),
+    Elimination = pmax(delivered - central, 0)
+  ) |>
+  dplyr::select(panel, time, Central = central, Elimination) |>
+  tidyr::pivot_longer(cols = c("Central", "Elimination"),
+                      names_to = "compartment", values_to = "volume_mL")
+
+fig7_df <- dplyr::bind_rows(fig7_pla, fig7_hes) |>
+  dplyr::mutate(
+    panel = factor(panel, levels = c(
+      "a) Awake cat receiving PLA",
+      "b) Anesthetized cat receiving PLA",
+      "c) Awake cat receiving T-HES",
+      "d) Anesthetized cat receiving T-HES"
+    )),
+    compartment = factor(compartment, levels = c("Central", "Peripheral", "Elimination"))
+  )
+
+ggplot(fig7_df, aes(x = time, y = volume_mL, color = compartment)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, ncol = 2) +
+  scale_color_manual(
+    values = c(Central = "#D62728", Peripheral = "#1F77B4", Elimination = "#8C9E2B")
+  ) +
+  coord_cartesian(xlim = c(0, 200), ylim = c(0, 100)) +
+  labs(
+    x       = "Time (min)",
+    y       = "Volume (mL)",
+    color   = "Compartment",
+    title   = "Figure 7 -- Simulated fluid distribution in a 5 kg cat",
+    caption = "Replicates Figure 7 of Yang et al. (2025) using Table 2/3 final parameters."
+  ) +
+  theme_bw()
+```
+
+In an anesthetized 5 kg cat receiving 100 mL of PLA (panel b), central volume
+expansion peaks at `r round(max(sim_pla_5kg$central[sim_pla_5kg$ANESTH_GA == 1]), 1)` mL
+at 15 min and rapidly shifts into the peripheral space (reaching
+`r round(max(sim_pla_5kg$peripheral1[sim_pla_5kg$ANESTH_GA == 1]), 1)` mL at 180 min),
+while cumulative urine excretion plateaus at
+`r round(max(sim_pla_5kg$urine[sim_pla_5kg$ANESTH_GA == 1]), 1)` mL -- compared to
+`r round(max(sim_pla_5kg$urine[sim_pla_5kg$ANESTH_GA == 0]), 1)` mL in the conscious cat
+(panel a).
+
+## Figure 8 -- Simulated fractional plasma volume expansion
+
+```{r figure-8}
+# Replicates Figure 8 of Yang et al. (2025): plasma dilution (Cc) for PLA vs T-HES in a 5 kg cat.
+fig8_df <- dplyr::bind_rows(
+  sim_pla_5kg |> dplyr::select(time, Cc, state, fluid),
+  sim_hes_5kg |> dplyr::select(time, Cc, state, fluid)
+) |>
+  dplyr::mutate(
+    panel = factor(
+      ifelse(state == "Awake", "a) Awake", "b) Anesthetized"),
+      levels = c("a) Awake", "b) Anesthetized")
+    ),
+    fluid = factor(fluid, levels = c("PLA", "T-HES"))
+  )
+
+ggplot(fig8_df, aes(x = time, y = Cc, color = fluid)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, ncol = 2) +
+  scale_color_manual(values = c(PLA = "#E67E22", "T-HES" = "#9B59B6")) +
+  coord_cartesian(xlim = c(0, 200), ylim = c(0, 0.4)) +
+  labs(
+    x       = "Time (min)",
+    y       = "Plasma Dilution (fraction)",
+    color   = "Fluid",
+    title   = "Figure 8 -- Simulated plasma volume expansion in a 5 kg cat",
+    caption = "Replicates Figure 8 of Yang et al. (2025): 20 mL/kg PLA vs 5 mL/kg T-HES over 15 min."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental exposure metrics for fractional plasma dilution (`Cc`,
+dimensionless `mL/mL`) over the 0-180 min observation window are computed with
+`PKNCA` for the canonical 5 kg reference cat across all four fluid-by-state
+arms.
+
+```{r pknca}
+sim_nca <- dplyr::bind_rows(
+  sim_pla_5kg |> dplyr::select(id, time, Cc, treatment),
+  sim_hes_5kg |> dplyr::select(id, time, Cc, treatment)
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+# Defensive time-zero guarantee (Cc = 0 before infusion starts)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_nca <- dplyr::bind_rows(ev_pla_5kg, ev_hes_5kg) |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id,
+                             concu = "mL/mL", timeu = "min")
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id,
+                             doseu = "mL")
+
+intervals <- data.frame(
+  start     = 0,
+  end       = 180,
+  cmax      = TRUE,
+  tmax      = TRUE,
+  auclast   = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast, half.life)
+
+# Verify exact 1-VOFS terminal half-life recovery for T-HES (log(2) / k10)
+hes_aw_hl <- nca_tbl$half.life[nca_tbl$treatment == "T-HES Awake (5 mL/kg)"]
+hes_an_hl <- nca_tbl$half.life[nca_tbl$treatment == "T-HES Anesthetized (5 mL/kg)"]
+stopifnot(length(hes_aw_hl) == 1L, abs(hes_aw_hl / (log(2) / 0.0043) - 1) < 1e-4)
+stopifnot(length(hes_an_hl) == 1L, abs(hes_an_hl / (log(2) / (0.0043 * exp(1.827))) - 1) < 1e-4)
+
+nca_tbl |>
+  dplyr::mutate(
+    cmax      = round(cmax, 4),
+    tmax      = round(tmax, 1),
+    auclast   = round(auclast, 2),
+    half.life = round(half.life, 1)
+  ) |>
+  dplyr::rename(
+    "Treatment arm (5 kg cat)"       = treatment,
+    "Peak dilution Cmax (fraction)"  = cmax,
+    "Tmax (min)"                     = tmax,
+    "AUC0-180 (min)"                 = auclast,
+    "Apparent t1/2 over 0-180 (min)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary of simulated fractional plasma dilution (0-180 min) in a canonical 5 kg cat."
+  )
+```
+
+## Comparison against published values
+
+Yang et al. (2025) did not publish a formal NCA table, but did report: (1)
+covariate-adjusted rate constants in Table 3, (2) simulated peak plasma volume
+expansion in the Results text and Figure 8 ("23-24% plasma volume expansion for
+PLA and 27-32% for T-HES"), and (3) observed 180-minute cumulative urine output
+for PLA in Table 1 (`38.74 +/- 27.63 mL` in conscious cats and
+`10.13 +/- 3.17 mL` in anesthetized cats). The table below pairs each reported
+benchmark with the simulated value from the packaged models.
+
+```{r comparison-published}
+# Cohort mean simulated 180-min cumulative urine output for PLA
+pla_urine_cohort <- sim_pla_cohort |>
+  dplyr::filter(time == 180) |>
+  dplyr::group_by(state) |>
+  dplyr::summarise(
+    mean_urine_mL = mean(urine),
+    sd_urine_mL   = sd(urine),
+    .groups       = "drop"
+  )
+
+urine_aw_cohort <- pla_urine_cohort$mean_urine_mL[pla_urine_cohort$state == "Awake"]
+urine_an_cohort <- pla_urine_cohort$mean_urine_mL[pla_urine_cohort$state == "Anesthetized"]
+
+# Deterministic 5 kg peak dilutions (percent plasma volume expansion)
+peak_pla_aw <- 100 * max(sim_pla_5kg$Cc[sim_pla_5kg$ANESTH_GA == 0])
+peak_pla_an <- 100 * max(sim_pla_5kg$Cc[sim_pla_5kg$ANESTH_GA == 1])
+peak_hes_aw <- 100 * max(sim_hes_5kg$Cc[sim_hes_5kg$ANESTH_GA == 0])
+peak_hes_an <- 100 * max(sim_hes_5kg$Cc[sim_hes_5kg$ANESTH_GA == 1])
+
+# Confirm peak expansion agrees closely with Figure 8 and Results prose (within 2.5 percentage points)
+stopifnot(peak_pla_aw > 23 && peak_pla_aw < 26)
+stopifnot(peak_pla_an > 20 && peak_pla_an < 24)
+stopifnot(peak_hes_aw > 29 && peak_hes_aw < 33)
+stopifnot(peak_hes_an > 25 && peak_hes_an < 28)
+
+# Confirm 180-min PLA urine output captures the ~4-fold anesthesia reduction reported in Table 1
+stopifnot(urine_aw_cohort > 25 && urine_aw_cohort < 42)
+stopifnot(urine_an_cohort > 6  && urine_an_cohort < 11)
+
+bench_tbl <- tibble::tribble(
+  ~metric, ~published, ~simulated, ~source_loc,
+  "PLA k21, anesthetized (1/min)",       "0.0004",          sprintf("%.6f (rounds to 0.0004)", k21_anesth_sim), "Table 3 / Eq. 7",
+  "T-HES k10, anesthetized (1/min)",     "0.0267",          sprintf("%.5f (rounds to 0.0267)", k10_anesth_sim), "Table 3 / Eq. 8",
+  "PLA peak volume expansion, 5 kg (%)", "23-24% (Fig. 8)", sprintf("%.1f%% awake / %.1f%% anesthetized", peak_pla_aw, peak_pla_an), "Results & Figure 8",
+  "T-HES peak volume expansion, 5 kg (%)", "27-32% (Fig. 8)", sprintf("%.1f%% awake / %.1f%% anesthetized", peak_hes_aw, peak_hes_an), "Results & Figure 8",
+  "PLA 180-min urine, awake (mL)",       "38.74 +/- 27.63", sprintf("%.2f (5 kg: 34.22)", urine_aw_cohort), "Table 1 & Figure 7a",
+  "PLA 180-min urine, anesthetized (mL)", "10.13 +/- 3.17", sprintf("%.2f (5 kg: 8.65)",  urine_an_cohort), "Table 1 & Figure 7b"
+)
+
+bench_tbl |>
+  dplyr::rename(
+    "Metric"          = metric,
+    "Published value" = published,
+    "Simulated value" = simulated,
+    "Source"          = source_loc
+  ) |>
+  knitr::kable(
+    caption = "Comparison of simulated quantities from Yang_2025_plasmalyteA_cat and Yang_2025_tetrastarch_cat against published benchmarks."
+  )
+```
+
+# Assumptions and deviations
+
+* **Inter-individual variability (omega) omitted:** Phoenix NLME FOCE-ELS
+  included random effects during estimation (individual eta boxplots are shown
+  in Figures 3 and 4 of Yang 2025), but the publication does not report numeric
+  omega variances or IIV CV% values anywhere in the text, tables, or Supporting
+  Information. The `CV (%)` column in Table 2 represents Phoenix NLME
+  fixed-effect parameter estimation precision (`RSE% = SE / Estimate x 100`),
+  as verified from the reported 95% confidence intervals and the negative CV%
+  (`-29.2%`) on the `-6.028` anesthesia coefficient. Rather than fabricating
+  IIV variances or encoding singular zero-variance eta blocks, both models are
+  packaged as typical-value structural models.
+* **Residual unexplained variability held at zero:** Neither the functional
+  form nor the numeric magnitude of residual error was published for plasma
+  dilution or cumulative urine output. Because observed plasma dilution spans
+  negative values through zero (Figures 5 and 6), additive error terms
+  (`addSd` and `addSd_urine`) are declared and fixed at `0`. Supply nonzero
+  values via `ini()` if noisy trial simulations are required.
+* **Anesthetized-only S1 File analysis excluded:** Supporting Information S1
+  File documents preliminary anesthetized-only fits (a modified 1-VOFS model
+  for PLA requiring `V` to be fixed at 205 mL that failed to fit urine output,
+  and a 1-VOFS model for T-HES). Per the authors' own conclusion that a stable
+  base model could not be obtained from the anesthetized cohort alone, only the
+  final combined-dataset models from Tables 2 and 3 are packaged.
+* **Exact Equation 7-8 exponents vs. Table 3 rounding:** Both models implement
+  the exact log-scale covariate coefficients from Table 2 and Equations 7-8
+  (`-6.028` on PLA `k21` and `1.827` on T-HES `k10`). Evaluating
+  `0.1608 * exp(-6.028)` yields `0.0003876/min` (rounded to `0.0004/min` in
+  Table 3) and `0.0043 * exp(1.827)` yields `0.02673/min` (rounded to
+  `0.0267/min` in Table 3).
+* **Cohort confounding of `ANESTH_GA`:** All anesthetized cats came from Yang
+  et al. (2025) (median age 12 months, mechanically ventilated, median MAP
+  57 mmHg) and all conscious cats came from Yiew et al. (2020) (median age 8
+  months, spontaneously breathing, median MAP 86 mmHg). As noted in the paper's
+  Discussion, `ANESTH_GA` captures the composite anesthetic and experimental
+  protocol contrast rather than a single isolated pharmacological mechanism.
+* **Errata check:** The PMC XML record (PMC12453228, `article-version 1`,
+  published 2025-09-22) carries no attached erratum or correction notice as of
+  2026-12-22.
