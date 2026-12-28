@@ -1,0 +1,21 @@
+names:
+- LINE_2L
+type: binary
+scope: general
+units: (binary)
+description: 1 = the analyzed treatment is the subject's second line of therapy (2L),
+  i.e. the subject received exactly **one** prior anticancer regimen; 0 = otherwise.
+  Time-fixed per subject.
+reference_category: 0. In the founding models the reference is more than one prior
+  regimen (third line or later).
+example_models:
+- Cheng_2022_pomalidomide_mm007_pfs.R
+- Cheng_2022_lenalidomide_mm009_pfs.R
+notes: 'The parallel `LINE_2L` canonical anticipated in the `LINE_1L` Notes. As for
+  `LINE_3L`, the line number is one more than the prior-regimen count: `LINE_2L =
+  as.integer(n_prior_regimens == 1)`. Record the source''s convention in `covariateData[[LINE_2L]]$source_name`.
+  In Cheng 2022 study CC-5013-MM-009 the prior-therapy range starts at 0; a subject
+  with no prior regimen is first line (`LINE_1L`) and falls in that model''s reference
+  level.'
+gloss: canonical for second-line-therapy indicator
+section: Oncology

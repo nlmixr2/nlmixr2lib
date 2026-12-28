@@ -1,0 +1,26 @@
+names:
+- RCFB4_MPROTEIN
+type: continuous
+scope: general
+units: (fraction)
+description: 'Per-subject relative (fractional) change from baseline in serum M-protein
+  at week 4 (day 28), defined as `(M-protein(week 4) - M-protein(0)) / M-protein(0)`.
+  Negative values are M-protein reduction. The early-response predictor of a multiple-myeloma
+  tumor-growth-inhibition-to-survival model, in the role `RCFB6_SLD` plays for solid
+  tumors. Almost always MODEL-DERIVED from the individual predictions of a companion
+  M-protein TGI model. Units: fraction of baseline.'
+example_models:
+- Cheng_2022_pomalidomide_mm003_pfs.R
+- Cheng_2022_pomalidomide_mm007_pfs.R
+- Cheng_2022_lenalidomide_mm009_pfs.R
+notes: 'Reference: enters the log scale of a parametric survival model linearly and
+  uncentred. Sign convention: a more negative value (deeper M-protein reduction) lengthens
+  survival, so the coefficient on a log-time scale is negative. A source that fits
+  the change in percent converts inside `model()` with `100 * RCFB4_MPROTEIN`. Kept
+  separate from the `RCFB<week>_SLD` entries because both the marker (a serum paraprotein,
+  not a lesion diameter) and the landmark time are part of the covariate''s meaning.
+  As with `RCFB6_SLD`, a model that consumes it needs a two-stage simulation: solve
+  the TGI model, take the week-4 fractional change per subject, then bind it as a
+  covariate.'
+gloss: canonical for the week-4 relative change from baseline in serum M-protein
+section: Oncology

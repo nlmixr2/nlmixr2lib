@@ -1,0 +1,505 @@
+---
+title: "Pomalidomide and lenalidomide M-protein tumor growth inhibition and PFS in relapsed/refractory multiple myeloma (Cheng 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pomalidomide and lenalidomide M-protein tumor growth inhibition and PFS in relapsed/refractory multiple myeloma (Cheng 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Cheng 2022 linked serum M-protein dynamics to progression-free survival (PFS)
+in three phase III multiple-myeloma studies and fitted every model separately
+per study, in two sequential steps:
+
+1. a Stein bi-exponential tumor-growth-inhibition (TGI) model of serum
+   M-protein, `y(t) = y0 * (exp(-SR * t) + exp(PR * t) - 1)`, with a
+   treatment-arm shrinkage rate SR1, a control-arm shrinkage rate SR2 and a
+   common growth rate PR (Equation 1, Table 2);
+2. a Weibull parametric PFS model whose log scale `Te` depends on the
+   individual TGI-predicted fractional change in M-protein at week 4 and on
+   baseline disease covariates (Table 3).
+
+That gives six model files, one TGI and one PFS model per study:
+
+| Study | Randomised arms | TGI model | PFS model |
+|---|---|---|---|
+| CC-4047-MM-003 | pomalidomide + low-dose dex vs high-dose dex | `Cheng_2022_pomalidomide_mm003_mprotein` | `Cheng_2022_pomalidomide_mm003_pfs` |
+| CC-4047-MM-007 | pomalidomide + bortezomib + low-dose dex vs bortezomib + low-dose dex | `Cheng_2022_pomalidomide_mm007_mprotein` | `Cheng_2022_pomalidomide_mm007_pfs` |
+| CC-5013-MM-009 | lenalidomide + dex vs placebo + dex | `Cheng_2022_lenalidomide_mm009_mprotein` | `Cheng_2022_lenalidomide_mm009_pfs` |
+
+No drug exposure enters either model: treatment acts only through the
+arm-specific shrinkage rate, and the PFS models see treatment only through the
+week-4 M-protein change. Each TGI model outputs that change as
+`rcfb4_mprotein`; the PFS model takes it as the covariate `RCFB4_MPROTEIN`, so
+reproducing the framework is a two-stage simulation.
+
+* Article: <https://doi.org/10.1002/jha2.494> (open access, PMC9422038)
+* Supplement: Supporting Information (Table S1, model-predicted week-4 change
+  quartiles; Table S2, PFS base model; Figure S1, base-model VPC).
+
+```{r citations}
+mods <- c(
+  mm003_tgi = "Cheng_2022_pomalidomide_mm003_mprotein",
+  mm003_pfs = "Cheng_2022_pomalidomide_mm003_pfs",
+  mm007_tgi = "Cheng_2022_pomalidomide_mm007_mprotein",
+  mm007_pfs = "Cheng_2022_pomalidomide_mm007_pfs",
+  mm009_tgi = "Cheng_2022_lenalidomide_mm009_mprotein",
+  mm009_pfs = "Cheng_2022_lenalidomide_mm009_pfs"
+)
+fun <- lapply(mods, readModelDb)
+cat(fun$mm003_tgi()$reference)
+```
+
+# Population
+
+Cheng 2022 Table 1 summarises the three studies (1367 subjects in total):
+
+* **CC-4047-MM-003** (n = 455; 302 pomalidomide + low-dose dexamethasone, 153
+  high-dose dexamethasone): median age 64 years (35-87), 41.1% female, median
+  5 prior anti-myeloma therapies (2-17), ECOG 0 in 32.1%; baseline
+  beta-2-microglobulin < 3.5 / 3.5 to < 5.5 / >= 5.5 mg/L in 29.9 / 33.0 /
+  32.5% (21 missing). The most heavily pretreated, late-line population.
+* **CC-4047-MM-007** (n = 559; 281 triplet, 278 bortezomib + low-dose
+  dexamethasone): median age 68 years (27-89), 46.0% female, median 2 prior
+  therapies (1-5), ECOG 0 in 51.2%; beta-2-microglobulin < 3.5 / 3.5 to < 5.5
+  / >= 5.5 mg/L in 54.2 / 28.4 / 17.4%.
+* **CC-5013-MM-009** (n = 353; 177 lenalidomide + dexamethasone, 176 placebo
+  + dexamethasone): median age 64 years (36-86), 40.5% female, median 2 prior
+  therapies (0-8), ECOG 0 in 45.0%; beta-2-microglobulin <= 2.5 / > 2.5 mg/L
+  in 29.2 / 70.8%.
+
+1267 of the 1367 subjects (92.7%) had a baseline M-protein and entered the
+TGI fits. Estimation was in Monolix 2019R2 (SAEM).
+
+# Source trace
+
+| Item | Source location | Value(s) |
+|---|---|---|
+| M-protein structural model | Equation 1 | `y(t) = y0 * (exp(-SR t) + exp(PR t) - 1)`, y0 fixed to the observed cycle 1 day 1 value |
+| Week-n change from baseline | Equation 2 | `(y(week n) - y0) / y0` |
+| SR1, SR2, PR (1/day) | Table 2 | MM-003 0.01330, 0.00373, 0.00383; MM-007 0.03000, 0.01500, 0.00095; MM-009 0.03000, 0.00780, 0.00093 |
+| Omega SR1, SR2, PR (SD) | Table 2 | MM-003 1.46, 1.06, 0.77; MM-007 0.65, 0.87, 1.57; MM-009 1.2, 0.6, 1.2 |
+| Residual error A (g/L), B | Table 2 and footnote b (`y = f + (A + B f) e`) | MM-003 0.35, 0.06; MM-007 0.55, 0.10; MM-009 1.2, 0.2 |
+| Weibull Te (week), p | Table 3 | MM-003 12.98, 8.45; MM-007 31.95, 9.30; MM-009 28.03, 7.31 |
+| Week-4 change on log(Te) | Table 3 | MM-003 -1.92; MM-007 -2.05; MM-009 -0.03 (per percent, see below) |
+| Beta-2-microglobulin on log(Te) | Table 3, footnotes a-d | MM-003 >= 5.5: -0.13, < 3.5: 0.21 (ref 3.5 to < 5.5); MM-007 >= 5.5: -0.90, 3.5 to < 5.5: -0.42 (ref < 3.5); MM-009 > 2.5: -0.53 (ref <= 2.5) |
+| ECOG = 0 on log(Te) | Table 3, footnote e (ref ECOG > 0) | MM-003 -0.24; MM-007 -0.31 |
+| Prior regimen = 1 on log(Te) | Table 3, footnote f (ref > 1) | MM-007 -0.32; MM-009 -0.30 |
+| Omega Te, p (SD) | Table 3 | MM-003 0.64, 1.14; MM-007 0.94, 0.98; MM-009 1.2, 0.8 |
+| PFS covariate equations | Table 3 footnotes a, b, c | log(Te_i) = log(Te_pop) + sum(beta * covariate) + eta(Te) |
+| PFS base model | Supplementary Table S2 | Te 15.7, 43.23, 46.87; p 4.6, 4.92, 7.69; omega Te 0.9, 1.23, 1.2; omega p 0.3, 0.56, 0.8 |
+
+# Virtual cohort
+
+Each study is simulated with its randomisation ratio, capped at 200 subjects
+per arm: 200 + 100 for MM-003 (2:1) and 200 + 200 for MM-007 and MM-009.
+Random effects are drawn in base R and passed to `rxSolve()` as data columns
+with `omega = NA`, so the cohort is the same on every machine and every
+rxode2 build. Covariate categories are drawn with the Table 1 proportions.
+The baseline M-protein does not affect the fractional change; it is drawn
+log-normally around 30 g/L only to put the M-protein profiles on a realistic
+scale (Cheng 2022 does not report its distribution).
+
+```{r cohort}
+set.seed(20220829)
+n_arm <- list(mm003 = c(200, 100), mm007 = c(200, 200), mm009 = c(200, 200))
+trt_col <- c(
+  mm003 = "TRT_POMALIDOMIDE", mm007 = "TRT_BORTEZOMIB_POMALIDOMIDE",
+  mm009 = "TRT_LENALIDOMIDE"
+)
+arm_label <- list(
+  mm003 = c("Pom + LD-dex", "HD-dex"),
+  mm007 = c("Pom + BTZ + LD-dex", "BTZ + LD-dex"),
+  mm009 = c("Len + dex", "Placebo + dex")
+)
+# Variances of the TGI random effects, in the ini() order of each model.
+omega_tgi <- lapply(c(mm003 = "mm003_tgi", mm007 = "mm007_tgi", mm009 = "mm009_tgi"), function(k) {
+  ui <- rxode2::rxode2(fun[[k]])
+  diag(ui$omega)
+})
+
+draw_cohort <- function(study) {
+  n <- n_arm[[study]]
+  N <- sum(n)
+  trt <- rep(c(1, 0), n)
+  d <- data.frame(id = seq_len(N), study = study, trt = trt,
+                  arm = rep(arm_label[[study]], n),
+                  MCPROT = 30 * exp(rnorm(N, 0, 0.6)))
+  d[[trt_col[[study]]]] <- trt
+  om <- omega_tgi[[study]]
+  for (nm in names(om)) d[[nm]] <- rnorm(N, 0, sqrt(om[[nm]]))
+  # Standard-normal draws for the PFS random effects (scaled per model later).
+  d$z_te <- rnorm(N)
+  d$z_p <- rnorm(N)
+  if (study == "mm003") {
+    # 21 subjects (4.6%) had no value; they are placed in the reference band.
+    d$B2M <- sample(c(2.5, 4.5, 7.0), N, replace = TRUE, prob = c(0.299, 0.330 + 0.046, 0.325))
+    d$ECOG_GE1 <- rbinom(N, 1, 1 - 0.321)
+    d$LINE_2L <- 0
+  } else if (study == "mm007") {
+    d$B2M <- sample(c(2.5, 4.5, 7.0), N, replace = TRUE, prob = c(0.542, 0.284, 0.174))
+    d$ECOG_GE1 <- rbinom(N, 1, 1 - 0.512)
+    d$LINE_2L <- rbinom(N, 1, 0.40)
+  } else {
+    d$B2M <- sample(c(2.0, 4.0), N, replace = TRUE, prob = c(0.292, 0.708))
+    d$ECOG_GE1 <- rbinom(N, 1, 1 - 0.450)
+    d$LINE_2L <- rbinom(N, 1, 0.40)
+  }
+  d
+}
+cohort <- lapply(names(n_arm), draw_cohort)
+names(cohort) <- names(n_arm)
+sapply(cohort, nrow)
+```
+
+# M-protein time course
+
+```{r tgi-sim}
+tgi_times <- c(0, 7, 14, 21, 28, seq(56, 728, by = 28))
+sim_tgi <- function(study) {
+  d <- cohort[[study]]
+  ev <- merge(d, data.frame(time = tgi_times), by = NULL)
+  ev <- ev[order(ev$id, ev$time), ]
+  ev$evid <- 0
+  ev$cmt <- "growth"
+  mod <- rxode2::rxode2(fun[[paste0(study, "_tgi")]])
+  out <- rxode2::rxSolve(mod, ev, omega = NA, returnType = "data.frame",
+                         keep = c("study", "arm", "trt"))
+  out$y0 <- d$MCPROT[match(out$id, d$id)]
+  out
+}
+tgi <- bind_rows(lapply(names(n_arm), sim_tgi))
+```
+
+The profiles below summarise the individual predictions (no residual error)
+by arm, in the spirit of the Figure 2 visual predictive checks.
+
+```{r fig-mprotein, fig.height = 6}
+tgi %>%
+  group_by(study, arm, time) %>%
+  summarise(
+    p10 = quantile(mprotein, 0.1), p50 = median(mprotein),
+    p90 = quantile(mprotein, 0.9), .groups = "drop"
+  ) %>%
+  ggplot(aes(time, p50, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~study, ncol = 1, scales = "free_y") +
+  coord_cartesian(ylim = c(0, 80)) +
+  labs(x = "Time (day)", y = "Serum M-protein (g/L)", colour = NULL, fill = NULL,
+       caption = "Simulated median and 10th-90th percentiles; compare Cheng 2022 Figure 2.")
+```
+
+## Check: the ODE solution equals Equation 1
+
+The packaged models write Equation 1 as two exponential sub-states. Over the
+same individual parameters, the solved M-protein must equal the closed form;
+the difference is pure numerical error, so a tight bound is correct.
+
+```{r closed-form}
+cf <- tgi %>%
+  mutate(closed = y0 * (exp(-kse * time) + exp(kge * time) - 1),
+         rel_err = abs(mprotein - closed) / closed)
+max(cf$rel_err)
+stopifnot(max(cf$rel_err) < 1e-4)
+```
+
+## Week-4 M-protein change (Figure 3, Table S1)
+
+```{r week4}
+w4 <- tgi %>% filter(time == 28) %>%
+  select(study, id, arm, trt, rcfb4_mprotein)
+w4_summary <- w4 %>%
+  group_by(study) %>%
+  summarise(
+    min = min(rcfb4_mprotein), q25 = quantile(rcfb4_mprotein, 0.25),
+    median = median(rcfb4_mprotein), q75 = quantile(rcfb4_mprotein, 0.75),
+    max = max(rcfb4_mprotein), .groups = "drop"
+  )
+published_w4 <- data.frame(
+  study = c("mm003", "mm007", "mm009"),
+  pub_min = c(-0.99, -0.98, -0.89), pub_q25 = c(-0.36, -0.60, -0.60),
+  pub_median = c(-0.14, -0.44, -0.44), pub_q75 = c(0.03, -0.27, -0.21),
+  pub_max = c(1.28, 0.65, 0.90)
+)
+left_join(w4_summary, published_w4, by = "study") %>%
+  transmute(
+    Study = study,
+    `Simulated Q1 / median / Q3` = sprintf("%.2f / %.2f / %.2f", q25, median, q75),
+    `Table S1 Q1 / median / Q3` = sprintf("%.2f / %.2f / %.2f", pub_q25, pub_median, pub_q75),
+    `Simulated range` = sprintf("%.2f to %.2f", min, max),
+    `Table S1 range` = sprintf("%.2f to %.2f", pub_min, pub_max)
+  ) %>%
+  knitr::kable()
+
+w4 %>% group_by(study, arm) %>%
+  summarise(`median week-4 change` = round(median(rcfb4_mprotein), 3), .groups = "drop") %>%
+  knitr::kable()
+```
+
+The simulated medians reproduce the paper's qualitative finding (Results and
+Discussion): the least M-protein reduction at week 4 in the late-line
+MM-003 study, and deeper reductions in MM-007 and MM-009. MM-007 matches
+Table S1 closely. The MM-003 and MM-009 medians are less negative than Table
+S1 (by about 0.06 and 0.20). Table S1 and Figure 3 summarise the individual
+(empirical Bayes) predictions of the subjects actually fitted, whose
+per-arm composition after exclusions is not reported, whereas the simulation
+draws a randomisation-ratio cohort from the population distribution; the
+paper gives no way to resolve the MM-009 difference further, and the
+parameters are not adjusted to remove it. The simulated ranges also differ
+from Table S1 in both directions, as expected for extremes of a few hundred
+draws from wide random-effect distributions (the MM-007 maximum comes from a
+subject with a very large sampled growth rate).
+
+```{r week4-assert}
+med <- setNames(w4_summary$median, w4_summary$study)
+stopifnot(
+  # Late-line MM-003 has the smallest reduction (Cheng 2022 Figure 3).
+  med[["mm003"]] > med[["mm007"]],
+  med[["mm003"]] > med[["mm009"]],
+  # MM-007 centre agrees with Table S1 (-0.44).
+  abs(med[["mm007"]] - (-0.44)) < 0.10
+)
+```
+
+```{r fig-week4}
+w4 %>% ggplot(aes(study, rcfb4_mprotein)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_point(data = published_w4, aes(study, pub_median), colour = "blue", shape = 15, size = 3) +
+  coord_cartesian(ylim = c(-1, 1.3)) +
+  labs(x = NULL, y = "M-protein change from baseline at week 4",
+       caption = "Boxes: simulated; blue squares: Cheng 2022 Figure 3 / Table S1 medians.")
+```
+
+# Progression-free survival
+
+The week-4 change of each simulated subject is bound to the PFS model of the
+same study. The PFS random effects reuse each subject's standard-normal draws
+scaled by the model's omega.
+
+```{r pfs-sim}
+pfs_times <- seq(0, 208, by = 1)
+pfs_omega <- list(
+  mm003 = c(te = 0.64, p = 1.14), mm007 = c(te = 0.94, p = 0.98),
+  mm009 = c(te = 1.2, p = 0.8)
+)
+sim_pfs <- function(study, rcfb_scale = 1) {
+  d <- cohort[[study]] %>%
+    left_join(w4 %>% filter(study == !!study) %>% select(id, rcfb4_mprotein), by = "id")
+  d$RCFB4_MPROTEIN <- d$rcfb4_mprotein * rcfb_scale
+  d$etalte_haz <- d$z_te * pfs_omega[[study]][["te"]]
+  d$etalalfa_haz <- d$z_p * pfs_omega[[study]][["p"]]
+  keep_cols <- c("id", "study", "arm", "trt", "RCFB4_MPROTEIN", "B2M", "ECOG_GE1",
+                 "LINE_2L", "etalte_haz", "etalalfa_haz")
+  ev <- merge(d[, keep_cols], data.frame(time = pfs_times), by = NULL)
+  ev <- ev[order(ev$id, ev$time), ]
+  ev$evid <- 0
+  mod <- rxode2::rxode2(fun[[paste0(study, "_pfs")]])
+  rxode2::rxSolve(mod, ev, omega = NA, returnType = "data.frame",
+                  keep = c("study", "arm", "trt", "RCFB4_MPROTEIN"))
+}
+pfs <- bind_rows(lapply(names(n_arm), sim_pfs))
+
+# Population (marginal) survival: the mean of the individual survival curves.
+marginal <- pfs %>% group_by(study, arm, trt, time) %>%
+  summarise(S = mean(surv), .groups = "drop")
+median_time <- function(time, S) time[which(S <= 0.5)[1]]
+```
+
+```{r fig-pfs, fig.height = 6}
+ggplot(marginal, aes(time, S, colour = arm)) +
+  geom_line() +
+  facet_wrap(~study, ncol = 1) +
+  labs(x = "Time (week)", y = "Probability of PFS", colour = NULL,
+       caption = "Simulated marginal PFS by arm; compare Cheng 2022 Figure 4.")
+```
+
+## Median PFS against the paper
+
+Cheng 2022 Discussion quotes a median PFS of 4.0 months in CC-4047-MM-003 and
+11.2 months in CC-4047-MM-007; these are the medians of the
+pomalidomide-containing arms reported by the trials. No MM-009 PFS median is
+given.
+
+```{r pfs-median}
+wk_to_month <- 7 / 30.4375
+pfs_med <- marginal %>% group_by(study, arm, trt) %>%
+  summarise(median_wk = median_time(time, S), .groups = "drop") %>%
+  mutate(median_month = median_wk * wk_to_month)
+pfs_med %>% mutate(median_month = round(median_month, 1)) %>%
+  rename(Study = study, Arm = arm, `Median PFS (week)` = median_wk,
+         `Median PFS (month)` = median_month) %>%
+  select(-trt) %>%
+  knitr::kable()
+
+ref_pfs <- data.frame(study = c("mm003", "mm007"), published_month = c(4.0, 11.2))
+cmp <- pfs_med %>% filter(trt == 1) %>% inner_join(ref_pfs, by = "study") %>%
+  mutate(pct_diff = 100 * (median_month - published_month) / published_month)
+cmp %>% transmute(Study = study, Arm = arm,
+                  `Simulated (month)` = round(median_month, 1),
+                  `Cheng 2022 Discussion (month)` = published_month,
+                  `Difference (%)` = round(pct_diff, 1)) %>%
+  knitr::kable()
+# A mis-transcribed Te, shape or covariate effect moves the median by tens of
+# percent; the bound leaves room for cohort noise in the 200-subject arm.
+stopifnot(all(abs(cmp$pct_diff) < 20))
+```
+
+## PFS by week-4 M-protein tertile (Figure 5)
+
+```{r fig-tertile, fig.height = 6}
+tert_bounds <- list(mm003 = c(-0.26, -0.02), mm007 = c(-0.54, -0.32), mm009 = c(-0.55, -0.28))
+pfs_t <- pfs %>%
+  left_join(w4 %>% select(study, id, rcfb4_mprotein), by = c("study", "id")) %>%
+  group_by(study) %>%
+  mutate(tertile = cut(rcfb4_mprotein, c(-Inf, tert_bounds[[unique(study)]], Inf),
+                       labels = c("Third (largest reduction)", "Second", "First (least reduction)"))) %>%
+  ungroup()
+marg_t <- pfs_t %>% group_by(study, tertile, time) %>%
+  summarise(S = mean(surv), .groups = "drop")
+ggplot(marg_t, aes(time, S, colour = tertile)) +
+  geom_line() +
+  facet_wrap(~study, ncol = 1) +
+  labs(x = "Time (week)", y = "Probability of PFS", colour = "Week-4 tertile",
+       caption = "Simulated marginal PFS by the Figure 5 tertile bounds; compare Cheng 2022 Figure 5.")
+marg_t %>% group_by(study, tertile) %>%
+  summarise(median_wk = median_time(time, S), .groups = "drop") %>%
+  pivot_wider(names_from = tertile, values_from = median_wk) %>%
+  knitr::kable(caption = "Simulated median PFS (week) by week-4 tertile.")
+```
+
+## Final against base model, and the MM-009 week-4 coefficient
+
+For MM-009 the printed week-4 coefficient is -0.03 (RSE 8.3%) against -1.92
+and -2.05 in the other two studies. Applied per unit fraction it would make a
+subject with a 90% reduction differ from one with no change by 3% in `Te`,
+and its standard error (0.0025) would be about 70 times smaller than in the
+two larger studies (0.165 and 0.185), which no 353-subject fit can deliver.
+Applied per percentage point it is -3.0 per unit fraction with a standard
+error of 0.25, in line with the sibling studies. The packaged model therefore
+applies it to `100 * RCFB4_MPROTEIN`.
+
+The base model of Table S2 (no covariates) gives an independent check. A
+final model fitted to the same subjects should reproduce the base model's
+pooled population median PFS once its covariates are averaged over the
+cohort. The base-model curves below use the same standard-normal draws as
+the final-model cohort.
+
+```{r base-vs-final}
+base <- data.frame(
+  study = c("mm003", "mm007", "mm009"),
+  te = c(15.7, 43.23, 46.87), p = c(4.6, 4.92, 7.69),
+  om_te = c(0.9, 1.23, 1.2), om_p = c(0.3, 0.56, 0.8)
+)
+base_median <- sapply(names(n_arm), function(s) {
+  d <- cohort[[s]]
+  b <- base[base$study == s, ]
+  te_i <- b$te * exp(b$om_te * d$z_te)
+  p_i <- b$p * exp(b$om_p * d$z_p)
+  S <- sapply(pfs_times, function(tt) mean(exp(-(tt / te_i)^p_i)))
+  median_time(pfs_times, S)
+})
+final_median <- pfs %>% group_by(study, time) %>%
+  summarise(S = mean(surv), .groups = "drop") %>%
+  group_by(study) %>% summarise(m = median_time(time, S)) %>%
+  { setNames(.$m, .$study) }
+# MM-009 with the coefficient applied per unit fraction instead.
+pfs009_frac <- sim_pfs("mm009", rcfb_scale = 1 / 100)
+frac_median <- pfs009_frac %>% group_by(time) %>% summarise(S = mean(surv)) %>%
+  { median_time(.$time, .$S) }
+frac_arms <- pfs009_frac %>% group_by(arm, time) %>% summarise(S = mean(surv), .groups = "drop") %>%
+  group_by(arm) %>% summarise(median_wk = median_time(time, S))
+
+bvf <- data.frame(
+  Study = names(n_arm),
+  `Base model pooled median (week)` = base_median[names(n_arm)],
+  `Final model pooled median (week)` = final_median[names(n_arm)],
+  check.names = FALSE
+)
+bvf$`Difference (%)` <- round(100 * (bvf[[3]] - bvf[[2]]) / bvf[[2]], 1)
+knitr::kable(bvf, row.names = FALSE)
+cat("MM-009 with the week-4 coefficient per unit fraction: pooled median", frac_median,
+    "weeks (", round(100 * (frac_median - base_median[["mm009"]]) / base_median[["mm009"]], 1), "% vs base)\n")
+knitr::kable(frac_arms, caption = "MM-009 per-arm median PFS (week) if the coefficient were per unit fraction.")
+stopifnot(
+  # The final models agree with their own base models ...
+  all(abs(bvf$`Difference (%)`) < 25),
+  # ... and the per-fraction reading of the MM-009 coefficient does not.
+  abs(frac_median - base_median[["mm009"]]) / base_median[["mm009"]] > 0.4
+)
+```
+
+Read per unit fraction, the MM-009 model loses the separation between the
+lenalidomide and placebo arms that the paper's own Figure 5C VPC (separated
+tertile curves) and the paper's Discussion (better clinical efficacy in the
+experimental arms) require, and its pooled median falls far
+below the base model's. Read per percentage point, the final model agrees
+with its base model to within about 20% and separates the arms.
+
+# Assumptions and deviations
+
+* **MM-009 week-4 coefficient applied per percentage point.** Table 3 prints
+  -0.03 for CC-5013-MM-009 while Equation 2 defines the change as a fraction.
+  For the reasons above (standard error, Figure 5C, base-model agreement) the
+  model applies it to `100 * RCFB4_MPROTEIN`. The covariate itself is still
+  supplied as a fraction, like the sibling models. With one significant
+  figure the printed value spans -0.025 to -0.035 per percent.
+* **ECOG and prior-regimen signs encoded as printed.** Table 3 gives "ECOG =
+  0 on Te" as -0.24 (MM-003) and -0.31 (MM-007) with reference ECOG > 0, and
+  "prior anti-myeloma regimen = 1" as -0.32 (MM-007) and -0.30 (MM-009)
+  with reference > 1. Applied as printed these shorten PFS for ECOG 0 and for
+  a single prior regimen, the opposite of the Results and Discussion text
+  ("less severe (ECOG = 0 compared with > 0) and less prior anti-myeloma
+  regimen ... were associated with longer PFS"). The beta-2-microglobulin and
+  week-4 rows agree with the text in sign. The printed table and covariate
+  equations are encoded as they stand; if the labels of these two rows are
+  reversed, the effect belongs on `ECOG_GE1` and on `1 - LINE_2L`. The
+  low-resolution Figure 8 and 9 VPCs cannot settle it, and the median-PFS
+  checks above barely depend on these two effects.
+* **Random-effect scale.** Monolix reports omega as the standard deviation of
+  the log-normal random effect (Table 2 footnote a); the packaged variances
+  are omega squared.
+* **Residual error.** Table 2 footnote b, `y = f + (A + B f) e`, is the
+  Monolix "combined1" model and is encoded with `combined1()`. The footnote
+  calls `e` "the base of the natural logarithm"; that is a misprint for the
+  standard-normal residual.
+* **Arm assignment.** SR1 applies to the treatment arm and SR2 to the control
+  arm (Table 2 note). Each subject carries random effects for both rates; only
+  the one for its own arm enters the prediction, as in a model with separate
+  arm-specific parameters.
+* **Time units.** TGI time is in days (the rates are /day and the Figure 2
+  x-axis is in days); week 4 is day 28. PFS time is in weeks (Figure 4 x-axis;
+  the Te values match the published medians in weeks).
+* **Covariate categories.** Beta-2-microglobulin enters through the study's
+  own stratification bands, formed inside `model()` from the continuous
+  `B2M` (mg/L). How the 21 MM-003 subjects without a value were handled is
+  not reported; the cohort places them in the reference band. The fraction
+  of subjects with exactly one prior regimen is not reported for MM-007 or
+  MM-009; the cohort assumes 40% (both medians are 2). MM-009 includes a few
+  subjects with no prior therapy; the paper does not say how they were coded,
+  and they fall in the reference level here.
+* **Baseline M-protein.** Its distribution is not reported; it only scales
+  the absolute M-protein profiles and does not affect the week-4 change or
+  PFS.
+* **Week-4 change from the population distribution.** The paper fitted the
+  PFS models to individual (empirical Bayes) predictions of the week-4
+  change; this vignette simulates it from the population distribution, which
+  is wider (see the Table S1 comparison).
+* **No PK and no NCA.** Neither model has a drug-concentration input, so no
+  noncompartmental analysis applies; the checks are the closed-form solution,
+  the Table S1 / Figure 3 week-4 change, the published median PFS and the
+  base-versus-final agreement.
+* **Errata.** No erratum or correction for Cheng 2022 was found (literature
+  check, December 2026).
