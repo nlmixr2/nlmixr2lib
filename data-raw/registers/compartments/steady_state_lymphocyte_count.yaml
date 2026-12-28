@@ -1,0 +1,31 @@
+names:
+- steady_state_lymphocyte_count
+role: 'Per-subject scalar endpoint: the patient''s mean absolute peripheral-blood
+  lymphocyte count once the count has reached steady state on treatment, in 10^9 cells/L.
+  Used as the observation variable of exposure-response models that relate one steady-state
+  exposure metric per subject to the lymphocyte sequestration produced by sphingosine-1-phosphate
+  receptor modulators. One observation per subject and no ODE state.'
+source_aliases:
+- alias: Y_i
+  note: '`Y_i` / `lymphocyte counts at SS` (Lee 2013 Model 1); `DV` / `mlym` (Lee
+    2013 supplement SAS code).'
+  from: header
+- alias: DV
+  note: '`Y_i` / `lymphocyte counts at SS` (Lee 2013 Model 1); `DV` / `mlym` (Lee
+    2013 supplement SAS code).'
+  from: header
+- alias: mlym
+  note: '`Y_i` / `lymphocyte counts at SS` (Lee 2013 Model 1); `DV` / `mlym` (Lee
+    2013 supplement SAS code).'
+  from: header
+example_models: Lee_2013_fingolimod_lymphocytes.R
+notes: 'Sibling of `nadir_lymphocyte_count`: same analyte and the same spelled-out
+  `lymphocyte_count` stem, but the steady-state MEAN rather than the post-dose minimum,
+  so the two are not interchangeable (the nadir sits below the steady-state mean).
+  A longitudinal circulating-lymphocyte time course still belongs in `circ` (or `circ_<celltype>`).
+  As an observation it is the absolute count, not a percentage of white cells; the
+  matching covariate column, when a later model consumes the count, is `LYMPH_ABS`.
+  The maintainers ratified the name (2026-11-20) over `ss_lymphocyte_count` and the
+  landmark-free `lymphocyte_count`, keeping the landmark in the name.'
+gloss: canonical steady-state absolute lymphocyte count
+section: Standard clinical PD-output biomarkers

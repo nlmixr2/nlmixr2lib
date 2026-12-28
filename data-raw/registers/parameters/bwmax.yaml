@@ -1,0 +1,22 @@
+names:
+- bwmax
+type: paper-named-param
+role: 'Upper asymptote of a body-weight-versus-age growth curve: the adult weight
+  the curve approaches as age goes to infinity (kg). Inside `model()` the bare name
+  is `bwmax`; the log-transformed `lbwmax` form is used in `ini()` because the weight
+  is strictly positive. Sex-stratified fits take the stratum suffix (`lbwmax_male`,
+  `lbwmax_female`).'
+source_aliases:
+- alias: WMAX
+  note: '`WMAX` -- Guk 2017 notation for the maximum of the sigmoid (Hill) component
+    of its body-weight model.'
+  from: bullet
+example_models:
+- Inauen_2025_richardsGrowth_beefCattle.R
+- Guk_2017_bodyWeight.R
+notes: A growth-curve parameter of a system-physiology layer, not a drug parameter.
+  Distinct from `emax` and the `<x>max` capacity names, which bound a drug effect
+  or a saturable flux. When a curve is fitted to data that stop before maturity, the
+  value is an extrapolation; say so in the model's `population$notes`.
+gloss: canonical mature (asymptotic adult) body weight of a growth curve
+section: Paper-named mechanistic parameters

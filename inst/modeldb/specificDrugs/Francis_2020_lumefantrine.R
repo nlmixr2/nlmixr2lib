@@ -282,7 +282,7 @@ Francis_2020_lumefantrine <- function() {
 
     # ---- Absorption ----------------------------------------------------------
     lmtt <- log(2.86); label("Mean absorption transit time MTT (h)") # Table 3: MTT = 2.86 h (95% CI 2.74-2.94)
-    lnn <- log(7.58); label("Number of hypothetical transit compartments NN (unitless)") # Table 3: NN = 7.58 (95% CI 7.06-8.10)
+    lntr <- log(7.58); label("Number of hypothetical transit compartments NN (unitless)") # Table 3: NN = 7.58 (95% CI 7.06-8.10)
     lka <- log(0.727); label("First-order absorption rate constant ka (1/h)") # Table 3: Ka = 0.727 1/h (95% CI 0.62-0.83)
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F; reference: InterACT/SEACAT evening doses (unitless)") # Table 3: F = 1 FIXED
 
@@ -421,8 +421,8 @@ Francis_2020_lumefantrine <- function() {
     # Absorption. Savic 2007 transit model: ktr = (NN + 1) / MTT, the
     # separately estimated ka empties the absorption compartment (depot).
     mtt <- exp(lmtt + iov_mtt)
-    nn <- exp(lnn)
-    ktr <- (nn + 1) / mtt
+    ntr <- exp(lntr)
+    ktr <- (ntr + 1) / mtt
     ka <- exp(lka + iov_ka) * (1 + e_conmed_lpv_ka * CONMED_LPV)
 
     # Relative bioavailability of the current dose: reference = evening doses
@@ -451,8 +451,8 @@ Francis_2020_lumefantrine <- function() {
     # no mass (asserted in the vignette).
     tdose <- tad(depot) - dly
     if (tdose > 0) {
-      transit_in <- fdepot * exp(log(podo(depot)) + log(ktr) + nn * log(ktr * tdose) -
-        ktr * tdose - lgamma(nn + 1))
+      transit_in <- fdepot * exp(log(podo(depot)) + log(ktr) + ntr * log(ktr * tdose) -
+        ktr * tdose - lgamma(ntr + 1))
     } else {
       transit_in <- 0
     }

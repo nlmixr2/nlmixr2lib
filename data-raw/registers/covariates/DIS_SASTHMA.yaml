@@ -1,0 +1,21 @@
+names:
+- DIS_SASTHMA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = moderate-to-severe asthma patient, 0 = not (e.g., healthy volunteer,
+  mild-to-moderate asthma, or other indication). Time-fixed per subject.
+reference_category: 0 (non-moderate-to-severe-asthma subject; the complement group
+  is defined per-model).
+source_aliases:
+- alias: sAsthma
+  note: '`sAsthma` -- used in `Hua_2015_anrukinzumab.R`.'
+  from: bullet
+example_models: Hua_2015_anrukinzumab.R
+notes: 'The moderate-to-severe vs. mild-to-moderate asthma cutoff is protocol-defined;
+  Hua 2015 uses FEV1 55-80% and ACQ-5 >= 2 for "moderate to severe" (study 4) versus
+  FEV1 > 70% and ACQ-5 <= 1 for "mild to moderate" (study 1). Scope: specific because
+  the severity threshold is tied to a particular analysis plan; future asthma-severity
+  indicators with different thresholds should register as separate canonicals.'
+gloss: canonical for moderate-to-severe asthma disease-state indicator
+section: Disease state (cross-population indicators)

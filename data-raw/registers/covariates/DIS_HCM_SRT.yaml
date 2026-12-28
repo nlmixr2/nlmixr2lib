@@ -1,0 +1,25 @@
+names:
+- DIS_HCM_SRT
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient of the 'SRT' (septal reduction therapy) type within a hypertrophic
+  cardiomyopathy population, 0 = patient with obstructive hypertrophic cardiomyopathy
+  not of that type. Time-fixed per subject.
+reference_category: 0 (obstructive hypertrophic cardiomyopathy). Defined within an
+  HCM population as one level of a three-level patient type (nonobstructive HCM, obstructive
+  HCM, SRT); mutually exclusive with `DIS_HCM_NONOBSTRUCTIVE`.
+source_aliases:
+- alias: SRT
+  note: '`SRT` -- Wu 2025 Table 1 (''Patient type (nHCM, oHCM, and SRT)'') and Table
+    2 (''LVEF0 ~ SRT'', ''Log(kMAVA.REF) ~ SRT''); no value transformation.'
+  from: bullet
+example_models: Wu_2025_mavacamten_lvef.R
+notes: Mirrors the source's undefined 'SRT' patient-type label without asserting whether
+  it means patients referred for (eligible for) septal reduction therapy or patients
+  after it. In the mavacamten programme it most plausibly denotes the VALOR-HCM population
+  (obstructive HCM referred for septal reduction therapy). `DIS_<CONDITION>_<SUBTYPE>`
+  pattern of `DIS_HCM_NONOBSTRUCTIVE`.
+gloss: canonical for septal-reduction-therapy hypertrophic cardiomyopathy patient-type
+  indicator
+section: Disease state (cross-population indicators)

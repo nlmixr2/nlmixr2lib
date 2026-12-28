@@ -74,7 +74,7 @@ collects them in one place for review.
 | `lvp` (V3/F) | 27.0 L | Table 5, row `V3/F` (RSE 1.93%) |
 | `lmtt_fasted` | 0.494 h | Table 5, row `MTT fast` (RSE 9.94%) |
 | `lmtt_fed` | 0.879 h | Table 5, row `MTT fed` (RSE 6.88%) |
-| `lnn` (NN) | 3.61 | Table 5, row `nn` (RSE 5.32%); also Table 4 final-model row |
+| `lntr` (NN) | 3.61 | Table 5, row `ntr` (RSE 5.32%); also Table 4 final-model row |
 | `lka_fasted` | 5.69 1/h | Table 5, row `Ka fast` (RSE 33.57%) |
 | `lka_fed` | 0.713 1/h | Table 5, row `Ka fed` (RSE 1.47%) |
 | `lfdepot` | 1 (fixed) | Not estimated; Table 5 reports only apparent (/F) parameters |
@@ -363,7 +363,7 @@ mtt_fasted <- exp(th[["lmtt_fasted"]])
 mtt_fed <- exp(th[["lmtt_fed"]])
 ka_fasted <- exp(th[["lka_fasted"]])
 ka_fed <- exp(th[["lka_fed"]])
-nn <- exp(th[["lnn"]])
+ntr <- exp(th[["lntr"]])
 
 # Claim 1 is the strongest available: it is non-circular (the value appears in
 # the Discussion, not in Table 5) and it constrains the intercept, the exponent
@@ -384,7 +384,7 @@ claims <- tibble::tribble(
   "Apparent clearance CL/F of the final model (L/h)",
   "Table 4", 6.25, cl_t, 0.005, FALSE,
   "Number of transit compartments of the final model",
-  "Table 4", 3.61, nn, 0.005, FALSE,
+  "Table 4", 3.61, ntr, 0.005, FALSE,
   "Total apparent volume V/F = V2/F + V3/F (L)",
   "Table 4", 44.9, v_total, 0.05, TRUE
 ) |>
@@ -437,8 +437,8 @@ one arrives is a gamma CDF.
 
 ```{r superimposition}
 frac_absorbed_at_tau <- function(mtt, tau = 12) {
-  ktr <- (nn + 1) / mtt
-  pgamma(tau, shape = nn + 1, rate = ktr)
+  ktr <- (ntr + 1) / mtt
+  pgamma(tau, shape = ntr + 1, rate = ktr)
 }
 
 fed_frac <- frac_absorbed_at_tau(mtt_fed) # the slower of the two states

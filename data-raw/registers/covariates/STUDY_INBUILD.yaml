@@ -1,0 +1,21 @@
+names:
+- STUDY_INBUILD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in INBUILD (BI 1199.247), the nintedanib 150 mg
+  twice daily versus placebo phase III trial in progressive fibrosing interstitial
+  lung diseases other than IPF; 0 = any other study. Subject-level (time-fixed).
+reference_category: 0 (any other study).
+source_aliases:
+- alias: STUDYIDN
+  note: derived from the study identifier (`STUDYIDN` 11990247; `STUDYN247`).
+  from: header
+- alias: STUDYN247
+  note: derived from the study identifier (`STUDYIDN` 11990247; `STUDYN247`).
+  from: header
+example_models: Hartmann_2026_nintedanib_adult.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family.
+gloss: canonical for the INBUILD nintedanib progressive fibrosing ILD phase III study
+  indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

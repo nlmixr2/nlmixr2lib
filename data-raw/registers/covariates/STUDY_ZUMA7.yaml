@@ -1,0 +1,16 @@
+names:
+- STUDY_ZUMA7
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from ZUMA-7 (NCT03391466), the randomised phase III trial
+  of axicabtagene ciloleucel versus standard care as second-line therapy for large
+  B-cell lymphoma; 0 = any other study in the same pooled analysis. Subject-level
+  (time-fixed).
+reference_category: 0 (ZUMA-1, ZUMA-2 and ZUMA-5 pooled).
+example_models: McLaughlin_2026_axicabtagene_brexucabtagene.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Acts on the residual
+  error only (the source attributes it to ZUMA-7's very low censoring threshold, 0.0001624
+  cells/uL), so simulations of a new population set it to 0.
+gloss: canonical for the ZUMA-7 axicabtagene ciloleucel phase III study indicator
+section: Formulation / assay / study

@@ -1,0 +1,29 @@
+names:
+- TRT_SB16
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-arm indicator: 1 = the subject received SB16 (a proposed
+  denosumab biosimilar, approved as Obodence / Xbryk in the EU and Ospomyv / Xbryk
+  (denosumab-dssb) in the US), 0 = the subject received reference denosumab. A patient-level
+  randomised-treatment indicator. In Choi 2025 the EU-sourced and US-sourced reference
+  products were pooled into a single reference group, so the 0 level spans both.'
+reference_category: 0 (reference denosumab, EU- and US-sourced pooled). Choi 2025
+  justify pooling the two reference sources because the same pivotal clinical data
+  supported approval of the originator in both regions.
+example_models: Choi_2025_denosumab.R
+notes: Specific scope (a per-product arm indicator). Member of the `TRT_<product>`
+  family; named for the development code rather than the INN because both arms receive
+  denosumab and the INN alone cannot distinguish them -- the same reasoning that gives
+  the anti-HBV siRNA arms their development-code names. **This indicator carries a
+  deliberately non-significant effect.** Choi 2025 found treatment group was not a
+  statistically significant covariate on any PK or PD parameter and excluded it from
+  the covariate-selected model, then re-introduced it on CL/F specifically to drive
+  the comparative biosimilarity simulation (Methods 2.3, Results 3.3). Consumers reproducing
+  the covariate-selected final model should leave `TRT_SB16` at its reference level
+  0; consumers reproducing the paper's Table 5 biosimilarity comparison should vary
+  it. Future biosimilar-vs-reference extractions should ratify a sibling `TRT_<code>`
+  canonical rather than overloading this one, since the effect size is product- and
+  analysis-specific.
+gloss: canonical for SB16 denosumab-biosimilar treatment-arm indicator
+section: Formulation / assay / study

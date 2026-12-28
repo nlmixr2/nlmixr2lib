@@ -1,0 +1,14 @@
+names:
+- a_dermal_eliminated
+role: Cumulative amount of chemical lost back out through the skin, integrating the
+  outward limb of the dermal flux (`d/dt(a_dermal_eliminated) <- r_dermal_out`). Paired
+  with `a_dermal_absorbed` so that gross dermal uptake and gross dermal loss can be
+  inspected separately.
+source_aliases:
+- alias: ASkinOut
+  note: '`ASkinOut` -- Boone 2025 (Berkeley Madonna listing, `ASkinOut'' = (Kp*SA/1000)*(CSk/PSkliq)*SKINH20;rate
+    of loss through skin (mg/hr)`).'
+  from: bullet
+example_models: Boone_2025_vinylchloride_pbpk.R
+gloss: canonical PBPK cumulative-dermal-loss integrator
+section: PBPK organ-amount compartments (a_<organ> namespace)

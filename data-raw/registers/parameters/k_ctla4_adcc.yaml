@@ -1,0 +1,63 @@
+names:
+- k_ctla4_adcc
+- k_cvg
+- k_endo_nabp
+- k_epitope0_deg
+- k_epitope1_deg
+- k_ifng_deg
+- k_ifng_sec
+- k_ifng_thsec
+- k_ifng_tsec
+- k_il10_deg
+- k_il10_sec
+- k_il12_deg
+- k_il12_msec
+- k_il12_sec
+- k_il2_cons
+- k_il2_deg
+- k_il2_sec
+- k_in_pdl1
+- k_k_d
+- k_k_g
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  k_ctla4_adcc: anti-CTLA-4 antibody-dependent cellular cytotoxicity rate constant
+    of regulatory T cells.
+  k_cvg: protease cleavage rate constant of a probody in tumour tissue.
+  k_endo_nabp: drug inhibition rate of maximal tumour carrying capacity in a tumour-immunity
+    systems model.
+  k_epitope0_deg: rate of endosomal epitope degradation.
+  k_epitope1_deg: rate of endosomal epitope degradation.
+  k_ifng_deg: IFN-gamma degradation rate.
+  k_ifng_sec: interferon-gamma secretion rate by helper T cells.
+  k_ifng_thsec: interferon-gamma secretion rate by helper T cells in a tumour-immunity
+    systems model.
+  k_ifng_tsec: interferon-gamma secretion rate by CD8 T cells in a tumour-immunity
+    systems model.
+  k_il10_deg: degradation rate constant of IL-10 in the tumour compartment.
+  k_il10_sec: secretion rate of IL-10 by macrophages in the tumour compartment.
+  k_il12_deg: degradation rate constant of IL-12 in the tumour compartment.
+  k_il12_msec: secretion rate of IL-12 by macrophages in the tumour compartment.
+  k_il12_sec: secretion rate of IL-12 by mAPCs in the tumour compartment.
+  k_il2_cons: rate of IL-2 consumption by T cells.
+  k_il2_deg: rate of IL-2 degradation.
+  k_il2_sec: rate of IL-2 secretion from T cells.
+  k_in_pdl1: PD-L1 degradation rate on tumour cells.
+  k_k_d: tumour vasculature carrying-capacity inhibition rate.
+  k_k_g: tumour vasculature carrying-capacity growth rate.
+example_models:
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+gloss: canonical parameters shared by the tumour-immunity quantitative systems pharmacology
+  models, part 6 of 13
+section: Parameters shared within one model lineage
