@@ -1,0 +1,31 @@
+names:
+- AUC_SULFAMETHOXAZOLE
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Sulfamethoxazole area under the concentration-time curve over a 24 h
+  ex vivo exposure window (AUC0-24h), used as the numerator of the AUC0-24h/MIC index
+  that drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model. In Huang
+  2022''s ex vivo design each pulmonary epithelial lining fluid sample, collected
+  after a single 5/25 mg/kg intramuscular dose of an aditoprim/sulfamethoxazole combination
+  to pigs, holds one fixed concentration C for the whole 24 h incubation, so AUC0-24h
+  = 24 h * C. The matrix is set by the source model and is stated in each model''s
+  `covariateData[[AUC_SULFAMETHOXAZOLE]]` description. Units: equivalently `mg*h/L`.
+  Document per-model via `covariateData[[AUC_SULFAMETHOXAZOLE]]$units` if a different
+  exposure unit is reported.'
+example_models:
+- Huang_2022_sulfamethoxazole_pkpd_healthy.R
+- Huang_2022_sulfamethoxazole_pkpd_infected.R
+notes: 'Reference: set to 0 for drug-free control fluid so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to the drug-free value `e0`.
+  Specific scope -- sulfamethoxazole-specific. Member of the `AUC_<DRUG>` family;
+  the full name is spelled out (`SMZ` is used for both sulfamethoxazole and sulfamethazine
+  in the veterinary literature). `AUC_ADITOPRIM` is the sibling for the other component
+  of the same combination. Follows the `AUCMIC_TYLO` entry''s rule for choosing between
+  the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families: Huang 2022 reports
+  the ex vivo MIC of the combination in the fluid (0.5/2.5 ug/mL ADP/SMZ), and that
+  value reconstructs the paper''s index -- the six SMZ Table 8 doses equal target
+  * 2.5 ug/mL * 0.14 L/h/kg (the Table 5 SMZ CL/F) -- so the absolute-AUC form plus
+  a model `mic` parameter is used.'
+gloss: canonical for the 24 h ex vivo exposure AUC of sulfamethoxazole
+section: Drug exposure metrics
