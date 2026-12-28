@@ -1,0 +1,19 @@
+names:
+- nowsmax
+type: paper-named-param
+role: Multiplicative baseline of the natural neonatal-abstinence-syndrome (NAS) severity-decay-with-postnatal-age
+  term `NOWST = nowsmax * exp(-nowsm * PNA_days)` used inside the Eudy-Byrne 2021
+  buprenorphine indirect-response PD model of MOTHER NAS scores. `nowsmax` is unitless
+  (a multiplier on `kin/kout`) and enters both the ODE production term `kin * (1 +
+  nowst)` and the drug-free quasi-steady-state initial condition `nows(0) = kin *
+  (1 + nowst) / kout`. Log-transformed form is `lnowsmax`.
+source_aliases:
+- alias: NOWSMAX
+  note: '`NOWSMAX` -- Eudy-Byrne 2021 Table S3 notation (all-caps).'
+  from: bullet
+example_models: EudyByrne_2021_buprenorphine.R
+notes: Paired with `nowsm` (natural decay rate) and the canonical PD state / observation
+  `nows`. Distinct from `rbase` (generic IDR baseline) because `nowsmax` multiplies
+  an exponential decay with postnatal age rather than being a fixed steady-state baseline.
+gloss: canonical bare NAS-natural-history maximum-baseline term
+section: Paper-named mechanistic parameters

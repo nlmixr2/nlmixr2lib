@@ -1,0 +1,30 @@
+names:
+- CONMED_NNRTI
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is on at least one concomitant non-nucleoside reverse transcriptase
+  inhibitor (NNRTI) -- typically efavirenz, nevirapine, etravirine, rilpivirine, doravirine,
+  or delavirdine -- at the PK observation; 0 = no concomitant NNRTI. A pooled class
+  indicator used in popPK analyses of CYP3A4 substrates (such as HIV protease inhibitors)
+  where the source paper does not separate the individual NNRTI effects because the
+  included NNRTIs are both PXR-mediated CYP3A4 inducers with a similar net effect
+  on CYP3A4 substrate clearance.
+reference_category: 0 (no concomitant NNRTI).
+source_aliases:
+- alias: NNRTI
+  note: '`NNRTI` -- used in `Kappelhoff_2005_indinavir.R` (Kappelhoff 2005 Table 2
+    footnote: "NNRTI is 1 when efavirenz or nevirapine are administered and 0 when
+    they are not"). Kappelhoff 2005 specifically pooled efavirenz and nevirapine because
+    "inclusion of separate effects for each drug did not improve goodness-of-fit."'
+  from: bullet
+example_models: Kappelhoff_2005_indinavir.R
+notes: 'Distinct from the per-drug indicator `CONMED_EFV` (efavirenz only) -- use
+  `CONMED_EFV` when the source paper estimates the efavirenz effect alone and `CONMED_NNRTI`
+  when the source paper pools the class. Per-model `covariateData[[CONMED_NNRTI]]$notes`
+  should list which specific NNRTIs are counted as "1" in the dataset (Kappelhoff
+  2005: efavirenz and nevirapine; future extractions including rilpivirine / doravirine
+  / etravirine / delavirdine should document each one).'
+gloss: canonical for concomitant NNRTI (any non-nucleoside reverse transcriptase inhibitor)
+  co-administration indicator
+section: Concomitant / prior medication

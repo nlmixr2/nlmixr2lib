@@ -1,0 +1,17 @@
+names:
+- FORM_TERIZIDONE_CRUSHED
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the terizidone dose was given crushed: the capsules were opened
+  and their contents mixed with the other crushed antituberculosis drugs in about
+  200 mL of water; 0 = whole terizidone capsules swallowed. Per-dose record.'
+reference_category: 0 (whole capsules).
+example_models: Chirehwa_2020_cycloserine.R
+notes: 'Follows the auto-approved `FORM_<drug>_<formulation>` family. The drug token
+  is the administered prodrug, terizidone, while the model''s analyte is cycloserine.
+  Distinct from `FORM_CRUSHED_TABLET`, which is a tablet crushed and swallowed dry:
+  here a capsule is opened and its contents are dispersed in water, so the contrast
+  is a dispersed powder against an intact capsule.'
+gloss: canonical for the crushed-terizidone dose indicator
+section: Formulation / assay / study

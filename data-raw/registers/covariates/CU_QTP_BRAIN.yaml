@@ -1,0 +1,27 @@
+names:
+- CU_QTP_BRAIN
+type: continuous
+scope: specific
+units: ng/mL
+description: Unbound quetiapine concentration in medial prefrontal cortex interstitial
+  fluid (ng/mL), supplied externally as a time-varying covariate. This is the driver
+  of the whole PD system.
+source_aliases:
+- alias: CBRAIN
+  note: '`CBRAIN` -- source spelling in `Dias_2024_quetiapine_rat.R`; no value transformation.'
+  from: bullet
+example_models: Dias_2024_quetiapine_rat.R
+notes: 'Reference: continuous; the reference is read from the model equations Time-varying.
+  The paper contains no PK layer: Methods state that ''typical unbound brain QTP concentration
+  profiles for each experimental group were generated from the semimechanistic PK
+  model developed previously (Figure S2) and were used as the drivers of the DA response''.
+  In the NM-TRAN control stream (Supplementary Material S1) the value arrives as the
+  data item CBRAIN and is assigned CB = CBRAIN in $PK, then carried into $DES as CONC.
+  The interpolation block in $PK (LCP / LTM / SLOP) is inert because LCP and LTM are
+  never updated after the first record, so CONC collapses to the record''s CBRAIN
+  value; rxode2''s covariate interpolation supplies the same driver. Profiles for
+  all four experimental groups are plotted in Figure 4a and Figure S2. Source of the
+  profiles: Carreno et al. 2020 JPET, doi:10.1124/jpet.120.000109.'
+gloss: canonical for unbound quetiapine concentration in medial prefrontal cortex
+  interstitial fluid
+section: Drug exposure metrics

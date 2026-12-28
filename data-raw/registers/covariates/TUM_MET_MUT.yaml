@@ -1,0 +1,24 @@
+names:
+- TUM_MET_MUT
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: Binary indicator of tumour-cell MET (mesenchymal-epithelial transition
+  factor; hepatocyte growth factor receptor) mutational status as assessed in the
+  source paper. 1 = MET-mutant tumour (MET exon 14 skipping / deletion); 0 = MET wild-type.
+  Time-fixed per subject. MET exon 14 mutation decreases receptor internalization
+  and degradation and is associated with increased MET gene copy number, raising MET
+  signalling.
+reference_category: 0 (MET wild-type).
+source_aliases:
+- alias: isMETmutated
+  note: '`isMETmutated` -- L''Hostis 2023 deposited `EgfrPathway.ant` clonal-driver
+    flag.'
+  from: bullet
+example_models: LHostis_2023_gefitinib_qsp.R
+notes: Member of the `TUM_<GENE>_MUT` somatic-tumour-genotype family. A driver MET
+  mutation (this column) is distinct from an acquired MET amplification resistance
+  mechanism (`TUM_RES_MET_AMP`), which arises in a clone-0 subclone under treatment.
+gloss: canonical for tumour MET exon-14 mutation indicator
+section: Oncology

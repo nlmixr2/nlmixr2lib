@@ -22,6 +22,11 @@ Thoueille_2026_salmeterol <- function() {
     "Urine: Practical Implications for Doping Control. CPT Pharmacometrics",
     "Syst Pharmacol. 2026;15(2):e70187. doi:10.1002/psp4.70187. Final NONMEM",
     "control stream and data-formatting description in Data S1.",
+    "Also presented as Thoueille P, Danion A, Hostrup M, Petrou M, Deventer K,",
+    "Buclin T, Girardin FR, Mazzoni I, Guidi M. Pharmacometrics-based analysis",
+    "of salmeterol and its metabolite alpha-hydroxysalmeterol in plasma and",
+    "urine: practical implications for doping control. PAGE 32 (2024) Abstr",
+    "10947 [www.page-meeting.org/?abstract=10947].",
     sep = " "
   )
   vignette <- "Thoueille_2026_salmeterol"
@@ -220,11 +225,11 @@ Thoueille_2026_salmeterol <- function() {
     expSd       <- 0.21471; label("Log-normal residual SD for plasma salmeterol (fraction)")                # $SIGMA BLOCK(2) element 1,1 = 0.0461; sqrt = 0.21471 = Table 2 sigma plasma salmeterol 22% (RSE 13%)
     expSd_ohsal <- 0.38079; label("Log-normal residual SD for plasma alpha-hydroxysalmeterol (fraction)")   # $SIGMA BLOCK(2) element 2,2 = 0.145;  sqrt = 0.38079 = Table 2 sigma plasma alpha-hydroxysalmeterol 38% (RSE 13%)
 
-    expSdUrineSalLow    <- 0.29103; label("Log-normal residual SD for urine salmeterol, low-variability studies (fraction)")            # $SIGMA 3 = 0.0847; sqrt = 0.29103 = Table 2 sigma urine salmeterol (low) 29% (RSE 19%); applies to SID 1, 5, 6
-    expSdUrineSalMid    <- 0.40743; label("Log-normal residual SD for urine salmeterol, medium-variability studies (fraction)")         # $SIGMA BLOCK(2) element 1,1 = 0.166; sqrt = 0.40743 = Table 2 sigma urine salmeterol (mid) 41% (RSE 21%); applies to SID 2, 7
-    expSdUrineSalHigh   <- 0.56745; label("Log-normal residual SD for urine salmeterol, high-variability study (fraction)")             # $SIGMA 7 = 0.322; sqrt = 0.56745 = Table 2 sigma urine salmeterol (high) 57% (RSE 26%); applies to SID 4
-    expSdUrineOhsalMid  <- 0.37947; label("Log-normal residual SD for urine alpha-hydroxysalmeterol, medium-variability studies (fraction)") # $SIGMA 4 = 0.144; sqrt = 0.37947 = Table 2 sigma urine alpha-hydroxysalmeterol (mid) 38% (RSE 15%); applies to SID 1, 5, 7
-    expSdUrineOhsalHigh <- 0.51381; label("Log-normal residual SD for urine alpha-hydroxysalmeterol, high-variability study (fraction)")     # $SIGMA BLOCK(2) element 2,2 = 0.264; sqrt = 0.51381 = Table 2 sigma urine alpha-hydroxysalmeterol (high) 51% (RSE 13%); applies to SID 2
+    expSd_urine_sal_low    <- 0.29103; label("Log-normal residual SD for urine salmeterol, low-variability studies (fraction)")            # $SIGMA 3 = 0.0847; sqrt = 0.29103 = Table 2 sigma urine salmeterol (low) 29% (RSE 19%); applies to SID 1, 5, 6
+    expSd_urine_sal_mid    <- 0.40743; label("Log-normal residual SD for urine salmeterol, medium-variability studies (fraction)")         # $SIGMA BLOCK(2) element 1,1 = 0.166; sqrt = 0.40743 = Table 2 sigma urine salmeterol (mid) 41% (RSE 21%); applies to SID 2, 7
+    expSd_urine_sal_high   <- 0.56745; label("Log-normal residual SD for urine salmeterol, high-variability study (fraction)")             # $SIGMA 7 = 0.322; sqrt = 0.56745 = Table 2 sigma urine salmeterol (high) 57% (RSE 26%); applies to SID 4
+    expSd_urine_ohsal_mid  <- 0.37947; label("Log-normal residual SD for urine alpha-hydroxysalmeterol, medium-variability studies (fraction)") # $SIGMA 4 = 0.144; sqrt = 0.37947 = Table 2 sigma urine alpha-hydroxysalmeterol (mid) 38% (RSE 15%); applies to SID 1, 5, 7
+    expSd_urine_ohsal_high <- 0.51381; label("Log-normal residual SD for urine alpha-hydroxysalmeterol, high-variability study (fraction)")     # $SIGMA BLOCK(2) element 2,2 = 0.264; sqrt = 0.51381 = Table 2 sigma urine alpha-hydroxysalmeterol (high) 51% (RSE 13%); applies to SID 2
 
     # Two residual-error correlations reported by the paper are not encoded:
     # the $SIGMA BLOCK(2) off-diagonals 0.0422 (plasma, Jessen 2021,
@@ -307,12 +312,12 @@ Thoueille_2026_salmeterol <- function() {
     # into low / mid / high tiers (Results 3.1.2, Table 2). Written as a
     # sum of indicator products, following Friberg_2012_voriconazole.R.
     sdUrineSal <-
-      expSdUrineSalLow  * ((STUDY_SALM == 1) + (STUDY_SALM == 5) + (STUDY_SALM == 6)) +
-      expSdUrineSalMid  * ((STUDY_SALM == 2) + (STUDY_SALM == 7)) +
-      expSdUrineSalHigh *  (STUDY_SALM == 4)
+      expSd_urine_sal_low  * ((STUDY_SALM == 1) + (STUDY_SALM == 5) + (STUDY_SALM == 6)) +
+      expSd_urine_sal_mid  * ((STUDY_SALM == 2) + (STUDY_SALM == 7)) +
+      expSd_urine_sal_high *  (STUDY_SALM == 4)
     sdUrineOhsal <-
-      expSdUrineOhsalMid  * ((STUDY_SALM == 1) + (STUDY_SALM == 5) + (STUDY_SALM == 7)) +
-      expSdUrineOhsalHigh *  (STUDY_SALM == 2)
+      expSd_urine_ohsal_mid  * ((STUDY_SALM == 1) + (STUDY_SALM == 5) + (STUDY_SALM == 7)) +
+      expSd_urine_ohsal_high *  (STUDY_SALM == 2)
 
     Cc         ~ lnorm(expSd)
     Cc_ohsal   ~ lnorm(expSd_ohsal)
