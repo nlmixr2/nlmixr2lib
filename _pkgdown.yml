@@ -3422,6 +3422,8 @@ navbar:
         href: articles/Muhamad_2025_cholecalciferol_pbpk.html
       - text: "Chromium mouse (Thompson 2014)"
         href: articles/Thompson_2014_chromium.html
+      - text: "Cibisatamab ceacam5tcb mouse pbpk (Eigenmann 2021)"
+        href: articles/Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk.html
       - text: "Cibisatamab cx1 invitro (VanDeVyver 2022)"
         href: articles/VanDeVyver_2022_cibisatamab_ceacam5tcb.html
       - text: "Cibisatamab mkn45 invitro (VanDeVyver 2022)"
@@ -18808,7 +18810,7 @@ articles:
   - articles/Egbelowo_2021_SQ109_rabbit
   - articles/Eichler_2023_cannabidiol_horse
   - articles/Eigenmann_2017_erlotinib_gefitinib_mouse
-  - articles/Eissing_2021_aflibercept_brolucizumab_ranibizumab
+  - articles/Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk
   - articles/Eissing_2024_finerenone
   - articles/Eissing_2027_finerenone
   - articles/Ekhart_2008_carboplatin

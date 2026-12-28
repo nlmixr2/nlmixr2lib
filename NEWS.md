@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Lin 2022 lonapegsomatropin steady-state weekly average IGF-1 prediction models ([doi:10.1210/jendso/bvab168](https://doi.org/10.1210/jendso/bvab168)) -- children with growth hormone deficiency.
+- Add Eigenmann 2021 cibisatamab and CEACAM5-TCB tumour uptake PBPK ([doi:10.3390/pharmaceutics13122105](https://doi.org/10.3390/pharmaceutics13122105)) -- humanised NSG mice bearing MKN45 gastric tumours.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

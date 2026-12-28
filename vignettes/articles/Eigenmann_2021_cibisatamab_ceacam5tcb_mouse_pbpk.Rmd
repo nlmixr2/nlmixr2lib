@@ -1,0 +1,406 @@
+---
+title: "Cibisatamab and CEACAM5-TCB tumour uptake PBPK in mice (Eigenmann 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cibisatamab and CEACAM5-TCB tumour uptake PBPK in mice (Eigenmann 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk"))$reference`
+* Article: [Pharmaceutics 2021;13(12):2105](https://doi.org/10.3390/pharmaceutics13122105) (open access)
+* Tissue parameters: [J Physiol 2017;595(24):7311-7330](https://doi.org/10.1113/JP274819)
+
+Eigenmann and colleagues measured the plasma, total tumour and tumour
+interstitial fluid (TIF) pharmacokinetics of two CEA-targeting 2+1 T-cell
+bispecific antibodies (TCBs) in tumour-bearing humanised mice: cibisatamab
+(monovalent SPR affinity for CEA 16 nM) and the higher-affinity CEACAM5-TCB
+(0.09 nM). TIF was isolated by tissue centrifugation and corrected for
+plasma and intracellular contamination. The mean profiles of both drugs were
+fitted simultaneously with a tumour uptake model linked to a reduced version
+of the authors' earlier antibody PBPK model (Eigenmann 2017). The two drugs
+share every system parameter; only plasma clearance and the CEA binding
+affinity Kd are drug-specific, selected here with the `TRT_CIBISATAMAB`
+covariate (1 = cibisatamab, 0 = CEACAM5-TCB).
+
+```{r load-model}
+mod <- readModelDb("Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk")
+mod_ui <- rxode2::rxode2(mod)
+```
+
+# Population
+
+The biodistribution study used 45 female humanised
+(CD34+ haematopoietic stem cell engrafted) NSG mice, 34 weeks old and
+weighing 17-24 g at engraftment, each bearing a subcutaneous MKN45 human
+gastric tumour (Section 2.3). Once tumours reached about 200 mm^3, mice were
+randomised to vehicle (n = 9), cibisatamab 2.5 mg/kg IV (n = 18) or
+CEACAM5-TCB 2.5 mg/kg IV (n = 18, 17 after mortality). Sampling was terminal,
+three mice per drug at 1, 8, 24, 48, 96 and 240 h (Section 2.6). The model was
+fitted to the mean profiles by least squares in MATLAB / SimBiology, so it
+carries no between-animal or residual variability.
+
+# Model structure
+
+* **Plasma** (`central`, volume Vpla = 1.00 mL): every plasma space of the
+  parent PBPK model is lumped into one compartment and blood flows are
+  removed (Section 2.8, Supplementary Figure S2). Elimination is linear,
+  CL x Cpla (the tissue fractional clearances of the parent model sum to 1).
+* **Seven continuous-capillary tissues** (`is_adipose`, `is_bone`, `is_gut`,
+  `is_heart`, `is_lung`, `is_muscle`, `is_skin`): the antibody enters the
+  interstitium with a distribution flow and returns by lymph flow; all values
+  are fixed to Eigenmann 2017 Table 2. Liver, spleen, kidney and brain have no
+  separate interstitial state (discontinuous capillaries or no access), so
+  their antibody is part of the lumped plasma.
+* **Rest of body** (`other`): first-order uptake and return, estimated.
+* **Tumour interstitium** (`is_tumor`): first-order uptake from the plasma
+  amount, first-order outflow of the free amount, and binding to a constant
+  total pool of cell-surface CEA (270.1 nM). The state holds the total (free
+  plus bound) amount; binding is at rapid equilibrium (see Assumptions and
+  deviations), so the free concentration is the root of the binding
+  quadratic.
+* **Outputs** (Eqs. 4-7): plasma `Cc`; total tumour concentration
+  `Ctumor` = TTC = fVpla x Cpla + fVint x TIC; free `Cisf_tumor` = FIC,
+  bound `Cbound_isf_tumor` = BIC and total `Ctot_isf_tumor` = TIC
+  interstitial concentrations; total tissue concentrations of the seven
+  tissues; and the skin and muscle centrifugate concentrations of the parent
+  model.
+
+Concentrations are in ug/mL (tissues in ug/g) as in Figure 8; Kd and the
+target concentration are converted from nM with the 194 kDa molecular weight.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Plasma volume Vpla | 1.00 mL | Table 1 |
+| kup RoB / kout RoB | 0.019 / 0.007 1/h | Table 1 |
+| kup tumour / kout tumour | 0.019 / 0.539 1/h | Table 1; Section 3.5 |
+| Total target (CEA) | 270.1 nM | Table 1 |
+| Kd cibisatamab / CEACAM5-TCB | 70.5 / 26.4 nM | Table 1; Discussion |
+| CL cibisatamab / CEACAM5-TCB | 0.042 / 0.016 mL/h | Table 1 |
+| fVpla tumour / fVint tumour | 0.0086 / 0.30 (fixed) | Table 1 footnote a |
+| Tumour volume TV | 0.25 mL (fixed) | Section 2.8 |
+| Molecular weight | 194 kDa | Section 1 |
+| Tissue distribution and lymph flows, organ volumes, fVint, fResPla | per tissue | Eigenmann 2017 Table 2 |
+| Accessible fraction, centrifugate plasma fraction (skin, muscle) | 0.634, 0.748; 0.065, 0.056 | Eigenmann 2017 Table 3 |
+| Plasma, rest-of-body and tumour ODEs | -- | Supplementary material S2 |
+| Interstitial volume Vi = organ volume x fVint | -- | Eigenmann 2017 SimBiology project rules |
+| TTC, FIC, BIC, TIC | -- | Eqs. 4-7 |
+
+# Simulation
+
+Both drugs are given as a single 2.5 mg/kg IV bolus to a 20 g mouse (50 ug),
+the middle of the reported 17-24 g body-weight range. The model is
+deterministic, so one typical animal per drug is simulated.
+
+```{r simulate}
+bw_kg <- 0.020
+dose_ug <- 2500 * bw_kg # 2.5 mg/kg = 2500 ug/kg
+obs_times <- sort(unique(c(seq(0, 24, by = 0.25), seq(24, 240, by = 2))))
+
+make_events <- function(trt) {
+  dplyr::bind_rows(
+    data.frame(id = 1L, time = 0, evid = 1L, amt = dose_ug, cmt = "central", dvid = NA_integer_),
+    data.frame(id = 1L, time = obs_times, evid = 0L, amt = 0, cmt = NA_character_, dvid = 1L)
+  ) |>
+    dplyr::mutate(TRT_CIBISATAMAB = trt)
+}
+
+drugs <- data.frame(treatment = c("Cibisatamab", "CEACAM5-TCB"), trt = c(1, 0))
+sim <- dplyr::bind_rows(lapply(seq_len(nrow(drugs)), function(i) {
+  rxode2::rxSolve(mod_ui, events = make_events(drugs$trt[i]), useLinCmt = FALSE,
+                  returnType = "data.frame") |>
+    dplyr::mutate(treatment = drugs$treatment[i])
+}))
+sim$treatment <- factor(sim$treatment, levels = drugs$treatment)
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Cisf_tumor), nrow(sim) == 2 * length(obs_times))
+```
+
+## Replicate Figure 8a-b: model fit of plasma, total tumour and free TIF
+
+The open symbols are the published model curves read by eye from Figure 8a-b
+by the maintainers (a reading aid, not data).
+
+```{r fig8, fig.height = 4.5}
+fig8_read <- tibble::tribble(
+  ~treatment,    ~time, ~output,             ~value,
+  "Cibisatamab",  24,   "Plasma",            11,
+  "Cibisatamab",  48,   "Plasma",            6.5,
+  "Cibisatamab",  96,   "Plasma",            3.2,
+  "Cibisatamab", 240,   "Plasma",            1.25,
+  "Cibisatamab",   8,   "Total tumour",      10,
+  "Cibisatamab",  96,   "Total tumour",      2.5,
+  "Cibisatamab", 240,   "Total tumour",      0.95,
+  "Cibisatamab",   8,   "Free interstitial", 11,
+  "Cibisatamab", 240,   "Free interstitial", 0.8,
+  "CEACAM5-TCB",  24,   "Plasma",            16,
+  "CEACAM5-TCB",  48,   "Plasma",            11,
+  "CEACAM5-TCB",  96,   "Plasma",            6.8,
+  "CEACAM5-TCB", 240,   "Plasma",            3.8,
+  "CEACAM5-TCB",  10,   "Total tumour",      13,
+  "CEACAM5-TCB",  96,   "Total tumour",      8,
+  "CEACAM5-TCB", 240,   "Total tumour",      5.2,
+  "CEACAM5-TCB",  10,   "Free interstitial", 11,
+  "CEACAM5-TCB",  96,   "Free interstitial", 4.3,
+  "CEACAM5-TCB", 240,   "Free interstitial", 2.3
+)
+fig8_read$treatment <- factor(fig8_read$treatment, levels = drugs$treatment)
+
+sim_long <- sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::select(treatment, time, Plasma = Cc, `Total tumour` = Ctumor,
+                `Free interstitial` = Cisf_tumor) |>
+  tidyr::pivot_longer(-c(treatment, time), names_to = "output", values_to = "value")
+
+ggplot(sim_long, aes(time, value, colour = output)) +
+  geom_line() +
+  geom_point(data = fig8_read, shape = 1, size = 2.5) +
+  facet_wrap(~treatment) +
+  scale_y_log10(limits = c(0.1, 100)) +
+  scale_x_continuous(breaks = seq(0, 240, 48)) +
+  labs(x = "Time (h)", y = "Concentration (ug/mL; tumour ug/g)", colour = NULL,
+       caption = "Replicates Figure 8a-b of Eigenmann 2021 (lines: packaged model; circles: published curves).") +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+```{r fig8-table}
+cmp8 <- fig8_read |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    simulated = {
+      col <- c(Plasma = "Cc", `Total tumour` = "Ctumor", `Free interstitial` = "Cisf_tumor")[[output]]
+      s <- sim[sim$treatment == treatment & sim$time == time, col]
+      stopifnot(length(s) == 1L)
+      s
+    }
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(pct_diff = 100 * (simulated - value) / value)
+cmp8 |>
+  dplyr::rename("Drug" = treatment, "Time (h)" = time, "Output" = output,
+                "Figure 8 (read)" = value, "Simulated" = simulated, "% diff" = pct_diff) |>
+  knitr::kable(digits = c(0, 0, 0, 2, 2, 0))
+stopifnot(
+  # Plasma and total tumour follow the published fit; a mis-transcribed CL,
+  # Vpla or tumour rate would move these by far more.
+  abs(median(cmp8$pct_diff[cmp8$output == "Plasma"])) < 20,
+  abs(median(cmp8$pct_diff[cmp8$output == "Total tumour"])) < 30
+)
+```
+
+Plasma follows the published curves to within 10% through 48 h for both
+drugs and through 96 h for CEACAM5-TCB, and total tumour concentrations to
+within about 10% near their peak. The packaged model runs lower late in the
+profile (plasma -36% for cibisatamab and -15% for CEACAM5-TCB at 240 h) and
+for the free interstitial concentration throughout (-21% to -51%). Every
+difference has the same sign for both drugs, which points to a system-level
+difference between the printed equations and the authors' (unpublished) 2021
+SimBiology implementation rather than to a drug-specific value; see
+Assumptions and deviations.
+
+## Tumour readouts: bound fraction, TIC and interstitial-to-plasma ratios
+
+The paper derives from the observed data that about 65% (cibisatamab) and 80%
+(CEACAM5-TCB) of the interstitial antibody is target-bound, that the total
+interstitial:plasma ratio is about 3-fold and 5-fold, and that the observed
+TIC Cmax is 208 nM and 288 nM (Sections 3.2 and 4). Model simulations in the
+paper indicate a total interstitial:plasma ratio of about 0.5 without target
+binding.
+
+```{r tumour-readouts}
+mw_kda <- 194
+readouts <- sim |>
+  dplyr::filter(time >= 24) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    bound_pct = 100 * median(Cbound_isf_tumor / Ctot_isf_tumor),
+    tic_plasma = median(Ctot_isf_tumor / Cc),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    sim |>
+      dplyr::group_by(treatment) |>
+      dplyr::summarise(tic_cmax_nM = max(Ctot_isf_tumor) / mw_kda * 1000, .groups = "drop"),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    paper_bound_pct = c(65, 80),
+    paper_tic_plasma = c(3, 5),
+    paper_tic_cmax_nM = c(208, 288)
+  )
+readouts |>
+  dplyr::select(treatment, bound_pct, paper_bound_pct, tic_plasma, paper_tic_plasma,
+                tic_cmax_nM, paper_tic_cmax_nM) |>
+  dplyr::rename("Drug" = treatment, "Bound % (sim)" = bound_pct,
+                "Bound % (paper, data)" = paper_bound_pct,
+                "TIC:plasma (sim)" = tic_plasma, "TIC:plasma (paper, data)" = paper_tic_plasma,
+                "TIC Cmax nM (sim)" = tic_cmax_nM, "TIC Cmax nM (paper, observed)" = paper_tic_cmax_nM) |>
+  knitr::kable(digits = 1)
+
+# Without target binding the tumour interstitium equilibrates near
+# kup * Vpla / (kout * Vi) = 0.019 / (0.539 * 0.075) = 0.47 of plasma.
+ev_nb <- make_events(1)
+sim_nb <- rxode2::rxSolve(mod_ui, events = ev_nb, params = c(r0_tumor = 0),
+                          useLinCmt = FALSE, returnType = "data.frame")
+ratio_nb <- with(sim_nb[sim_nb$time >= 24, ], median(Ctot_isf_tumor / Cc))
+ratio_nb
+stopifnot(
+  abs(ratio_nb - 0.5) < 0.05,
+  # Higher affinity binds a larger fraction and accumulates more.
+  readouts$bound_pct[2] > readouts$bound_pct[1],
+  readouts$tic_plasma[2] > readouts$tic_plasma[1]
+)
+```
+
+The no-binding ratio of about 0.5 reproduces the paper's model statement,
+and the ordering of the two drugs agrees for every readout. The simulated
+bound fractions (about 78% and 87%) are somewhat above the 65% and 80% the
+paper derives from the observed data, and the TIC:plasma ratios (about 2.3
+and 3.9) and TIC Cmax are below the observed values, consistent with the
+lower free interstitial concentration shown above. These paper values are
+derived from observations, not from the fitted model.
+
+## Healthy-tissue predictions
+
+The linked PBPK model predicts total tissue concentrations in the seven
+tissues with an interstitial state (Eigenmann 2017 rule
+Ctis = (Ai + V x fResPla x Cpla) / V).
+
+```{r tissues, fig.height = 4.5}
+sim |>
+  dplyr::filter(time > 0) |>
+  dplyr::select(treatment, time, Adipose = Cadipose, Bone = Cbone, Gut = Cgut,
+                Heart = Cheart, Lung = Clung, Muscle = Cmuscle, Skin = Cskin) |>
+  tidyr::pivot_longer(-c(treatment, time), names_to = "tissue", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = tissue)) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Total tissue concentration (ug/g)", colour = NULL) +
+  theme_bw()
+```
+
+# PKNCA: plasma and tumour interstitium
+
+Section 3.2 reports plasma clearances of 0.043 mL/h (cibisatamab) and
+0.015 mL/h (CEACAM5-TCB) from the measured plasma PK, and Section 4 the
+observed TIC Cmax. The model is linear in plasma, so Dose / AUCinf returns
+the Table 1 clearance (0.042 and 0.016 mL/h). The slow return from the rest of
+body gives a long terminal phase, so the NCA runs to 3000 h to keep the
+extrapolated AUC small; TIC Cmax is taken over the same profile.
+
+```{r pknca}
+nca_times <- sort(unique(c(obs_times, seq(240, 3000, by = 24))))
+sim_nca <- dplyr::bind_rows(lapply(seq_len(nrow(drugs)), function(i) {
+  ev <- make_events(drugs$trt[i]) |> dplyr::filter(evid == 1L)
+  ev <- dplyr::bind_rows(
+    ev,
+    data.frame(id = 1L, time = nca_times, evid = 0L, amt = 0, cmt = NA_character_,
+               dvid = 1L, TRT_CIBISATAMAB = drugs$trt[i])
+  )
+  rxode2::rxSolve(mod_ui, events = ev, useLinCmt = FALSE, returnType = "data.frame") |>
+    dplyr::mutate(treatment = drugs$treatment[i])
+}))
+nca_conc <- dplyr::bind_rows(
+  sim_nca |> dplyr::transmute(id = 1L, treatment, analyte = "Plasma", time, conc = Cc),
+  sim_nca |> dplyr::transmute(id = 1L, treatment, analyte = "TIC", time,
+                          conc = Ctot_isf_tumor / mw_kda * 1000)
+) |>
+  dplyr::filter(!is.na(conc))
+nca_dose <- data.frame(id = 1L, treatment = drugs$treatment, time = 0, amt = dose_ug)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, conc ~ time | treatment + id / analyte)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE,
+                        cl.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res$result)
+
+sim_cl <- nca_df |>
+  dplyr::filter(analyte == "Plasma", PPTESTCD == "cl.obs") |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+sim_tic <- nca_df |>
+  dplyr::filter(analyte == "TIC", PPTESTCD == "cmax") |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+
+ref <- data.frame(treatment = drugs$treatment, cl.obs = c(0.043, 0.015), cmax = c(208, 288))
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = dplyr::bind_rows(sim_cl, sim_tic),
+  reference = ref,
+  by = "treatment",
+  units = c(cl.obs = "mL/h", cmax = "nM, TIC")
+)
+knitr::kable(cmp)
+
+cl_sim <- setNames(sim_cl$PPORRES, as.character(sim_cl$treatment))
+stopifnot(
+  # Linear plasma elimination: Dose / AUCinf equals Table 1 CL.
+  abs(cl_sim[["Cibisatamab"]] / 0.042 - 1) < 0.05,
+  abs(cl_sim[["CEACAM5-TCB"]] / 0.016 - 1) < 0.05
+)
+```
+
+The clearances agree with the measured values (within 7%). The simulated TIC
+Cmax is 25-28% below the observed maxima (starred), for the reason given in
+the previous section.
+
+# Assumptions and deviations
+
+* **Target binding at rapid equilibrium.** Supplementary material S2 writes
+  CEA binding in the tumour interstitium with on- and off-rates (kon, koff),
+  but only Kd = koff / kon is reported (Table 1), and the local sensitivity
+  analysis (Figure 8e) lists Kd, not kon. The packaged model therefore
+  carries the total interstitial amount as the state and solves the binding
+  equilibrium algebraically. This is exact in the limit of fast binding; for
+  any antibody on-rate of 1e4 /M/s or faster, kon x 270 nM exceeds the
+  0.539 1/h outflow rate by more than tenfold. At the Figure 8 peak the
+  published curves imply a bound:free ratio of about 2 for cibisatamab, which
+  is the equilibrium value R / (Kd + free).
+* **Tissue parameters inherited.** The seven continuous-capillary tissues use
+  the Eigenmann 2017 J Physiol Table 2 and Table 3 values (anti-IL-17 IgG in
+  FVB mice, organ volumes scaled to a 25 g mouse), as Section 2.8 states. The
+  interstitial volume is organ volume x fVint, as in the Eigenmann 2017
+  SimBiology project. The fractional contributions of the tissues to
+  clearance sum to 1, so plasma elimination is CL x Cpla.
+* **Lumped plasma.** Liver, spleen, kidney and brain have no interstitial
+  state in the reduced model; their total tissue concentrations are not
+  output.
+* **Dose and body weight.** The body weight used to convert 2.5 mg/kg into
+  an amount is not reported. The vignette uses 20 g (50 ug), the middle of
+  the 17-24 g range at engraftment. The published curves in Figure 8 start
+  near 40 ug/mL with Vpla = 1 mL, which would correspond to a lighter mouse;
+  doses scale all outputs linearly.
+* **Difference from the published fit.** Late plasma (cibisatamab) and the
+  free interstitial concentration (both drugs) run about 20-50% below the
+  published Figure 8 curves, in the same direction for both drugs. All
+  printed values and equations were rechecked; dividing the lymph return by
+  organ rather than interstitial volume made the agreement worse, and no
+  other reading of Supplementary material S2 was found that improves it
+  without changing a reported value. The authors' 2021 model code is not
+  published.
+* **Kd assignment.** Section 3.5 names 70.5 nM and 26.4 nM as the values for
+  CEACAM5-TCB and cibisatamab respectively. Table 1 and the Discussion assign
+  70.5 nM to cibisatamab and 26.4 nM to CEACAM5-TCB, which is also the order
+  of the FRET affinities quoted in the Discussion (48.6 and 13.1 nM). The
+  model follows Table 1.
+* **Clearance values.** Table 1 lists the estimated clearances (0.042 and
+  0.016 mL/h). The 0.043 and 0.015 mL/h of Section 3.2 are from the measured
+  plasma PK and are used only as the comparison values above.
+* **No variability.** The model was fitted to mean profiles by least
+  squares; there is no between-animal or residual variability, and the
+  residual-error parameters are fixed to zero.
+* **Tumour volume constant.** The tumour volume is fixed at 250 uL; tumour
+  growth inhibition and the cytokine data of the paper are not modelled.
