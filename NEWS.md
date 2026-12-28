@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sun 2020 ceftiofur PK and ex vivo PK/PD models ([doi:10.1186/s12917-020-02589-9](https://doi.org/10.1186/s12917-020-02589-9)) -- healthy crossbred piglets (plasma desfuroylceftiofur PK and ex vivo *Actinobacillus pleuropneumoniae* BW39 killing in serum).
+- Add Barranco-Garduno 2020 pirfenidone ([doi:10.1016/j.heliyon.2020.e05279](https://doi.org/10.1016/j.heliyon.2020.e05279)) -- adults with idiopathic pulmonary fibrosis or chronic hypersensitivity pneumonitis receiving immediate- or extended-release pirfenidone.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
