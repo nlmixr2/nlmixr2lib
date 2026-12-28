@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Selig 2022 meropenem ([doi:10.1111/bcp.15138](https://doi.org/10.1111/bcp.15138)) -- critically ill adults with or without burn injury treated with or without continuous veno-venous haemofiltration (CVVH).
+- Add Chelcea 2022 zebrafish PBTK models for bisphenol A (+ BPA-GA), bisphenol AF (+ BPAF-GA), bisphenol Z, and tetrabromobisphenol A ([doi:10.1021/acs.est.2c01292](https://doi.org/10.1021/acs.est.2c01292)) -- adult female and male zebrafish (*Danio rerio*) with maternal egg-transfer subcompartment, DEB growth, and rainbow trout liver S9 metabolic clearance.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

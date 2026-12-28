@@ -2054,10 +2054,14 @@ navbar:
         href: articles/Sturm_2020_bisphenolA_sheep.html
       - text: "BisphenolA total sheep (Sturm 2020)"
         href: articles/Sturm_2020_bisphenolA_sheep.html
+      - text: "BisphenolA zebrafish pbpk (Chelcea 2022)"
+        href: articles/Chelcea_2022_bisphenols_zebrafish_pbpk.html
       - text: "BisphenolAF pbpk (Bigonne 2025)"
         href: articles/Bigonne_2025_bisphenols_pbpk.html
       - text: "BisphenolAF pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
+      - text: "BisphenolAF zebrafish pbpk (Chelcea 2022)"
+        href: articles/Chelcea_2022_bisphenols_zebrafish_pbpk.html
       - text: "BisphenolB pbpk (Bigonne 2025)"
         href: articles/Bigonne_2025_bisphenols_pbpk.html
       - text: "BisphenolE pbpk (Bigonne 2025)"
@@ -2072,8 +2076,8 @@ navbar:
         href: articles/Bigonne_2025_bisphenols_pbpk.html
       - text: "BisphenolS pbpk (Karrer 2018)"
         href: articles/Karrer_2018_bisphenols_pbpk.html
-      - text: "BisphenolS rabbit (Gayrard 2021)"
-        href: articles/Gayrard_2021_environmental_contaminants_rabbit.html
+      - text: "BisphenolZ zebrafish pbpk (Chelcea 2022)"
+        href: articles/Chelcea_2022_bisphenols_zebrafish_pbpk.html
       - text: "Bitopertin (Rognas 2025)"
         href: articles/Rognas_2025_bitopertin.html
       - text: "Bivalent mab mpbpk (Spinosa 2026)"
@@ -15730,6 +15734,8 @@ navbar:
         href: articles/Vogiatzi_2023_testosteroneEnanthate.html
       - text: "TestosteroneUndecanoate (Pastuszak 2021)"
         href: articles/Pastuszak_2021_testosteroneUndecanoate.html
+      - text: "TetrabromobisphenolA zebrafish pbpk (Chelcea 2022)"
+        href: articles/Chelcea_2022_bisphenols_zebrafish_pbpk.html
       - text: "Tetracosactide (Wang 2021)"
         href: articles/Wang_2021_tetracosactide.html
       - text: "Tetrahydrocannabinol (Hansen 2024)"
@@ -18610,6 +18616,7 @@ articles:
   - articles/Cheah_2016_polymyxin_Abaumannii_dynamics
   - articles/Checchio_2017_psoriasis_systemic_agents
   - articles/Cheeti_2013_oncology_physiology
+  - articles/Chelcea_2022_bisphenols_zebrafish_pbpk
   - articles/Chelle_2019_factorviii_fanhdi
   - articles/Chen_2014_adalimumab_immunogenicity_qsp
   - articles/Chen_2014_immunogenicity_qsp
