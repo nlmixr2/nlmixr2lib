@@ -2,6 +2,8 @@
 
 # development version
 
+- Add van der Hoek 2022 oral telmisartan ([doi:10.1002/cpt.2744](https://doi.org/10.1002/cpt.2744)) -- adult patients with type 2 diabetes and albuminuria (ROTATE-2 PK substudy).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

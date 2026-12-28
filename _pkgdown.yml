@@ -14732,6 +14732,8 @@ navbar:
         href: articles/Babel_2026_telisotuzumab.html
       - text: "Telisotuzumab teae (Babel 2026)"
         href: articles/Babel_2026_telisotuzumab.html
+      - text: "Telmisartan (vanderHoek 2022)"
+        href: articles/vanderHoek_2022_telmisartan.html
       - text: "Telmisartan pbpk (Tsuchitani 2024)"
         href: articles/Tsuchitani_2024_telmisartan_pbpk.html
       - text: "Temocapril pbpk (Luo 2024)"
@@ -22114,6 +22116,7 @@ articles:
   - articles/vanderGaag_2025_osimertinib_pbpk
   - articles/vanderGaag_2026_piflufolastat_pbpk
   - articles/vanderHeijden_2023_alectinib
+  - articles/vanderHoek_2022_telmisartan
   - articles/vanderLaan_2021_lamivudine_abacavir
   - articles/vanderLaan_2023_levofloxacin
   - articles/vanderMeijden_2023_polymyxinB

@@ -1,0 +1,700 @@
+---
+title: "Telmisartan (van der Hoek 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Telmisartan (van der Hoek 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("vanderHoek_2022_telmisartan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("vanderHoek_2022_telmisartan"))$description`
+* Article: [Clin Pharmacol Ther 2022;112(6):1264-1270](https://doi.org/10.1002/cpt.2744)
+* Open-access full text: [PMC9827889](https://pmc.ncbi.nlm.nih.gov/articles/PMC9827889/)
+
+The publication reports two clinical investigations of telmisartan in patients
+with type 2 diabetes:
+
+1. **ROTATE-2 PK substudy (packaged here):** A population pharmacokinetic model
+   of oral telmisartan (80 mg once daily) fitted in NONMEM v7.3.0 (FOCE-I,
+   ADVAN13) to 79 plasma concentrations from 10 patients with type 2 diabetes
+   and albuminuria, followed by a linear regression relating individual
+   post hoc `AUC0-inf` to 4-week change in urinary albumin-to-creatinine ratio
+   (UACR).
+2. **GUMDROPS `[11C]Telmisartan` PET feasibility study (not packaged):** An
+   imaging trial in 5 patients with type 2 diabetes that fitted a reversible
+   one-tissue compartment model (`dC1/dt = K1 * Cp(t) - k2 * C1(t)`) in PMOD
+   separately to each individual PET scan using measured radial-artery input
+   functions, without a population mixed-effects model.
+
+# Population
+
+The packaged population PK model was developed from the telmisartan arm of the
+PK substudy of ROTATE-2 (Dutch Trial Register NL5459), a 48-week multicenter
+crossover study in adults with type 2 diabetes, MDRD eGFR > 45 mL/min/1.73 m^2,
+and elevated albuminuria (screening UACR > 30 and <= 500 mg/g). Baseline
+characteristics of the 10 PK substudy participants (Table 1 of van der Hoek et
+al. 2022; full ROTATE-2 cohort n = 37) were:
+
+* **Age:** mean 66 years (SD 9)
+* **Sex:** 70% male (7/10), 30% female (3/10)
+* **Body mass index:** mean 32.7 kg/m^2 (SD 2.7)
+* **Blood pressure:** mean systolic 139 mmHg (SD 11), mean diastolic 74 mmHg (SD 10)
+* **Renal function (MDRD eGFR):** mean 76 mL/min/1.73 m^2 (SD 26)
+* **Glycemic control (HbA1c):** mean 62 mmol/mol (SD 13)
+* **Baseline albuminuria (UACR):** median 297 mg/g (IQR 139-742)
+
+Participants received 80 mg oral telmisartan once daily for 4 weeks. Intensive
+plasma PK samples were collected on day 1 at predose and 0.25, 0.5, 0.75, 1,
+1.5, 2, 4 or 6, and 24 hours post-dose (79 measurable concentrations in total;
+LC-MS/MS calibration range 0.500-1000 ng/mL, LLOQ 0.500 ng/mL; pre-Tmax BLQ
+points set to zero). Demographic (age, sex, BMI) and clinical laboratory
+variables (eGFR, blood pressure, albumin, bilirubin, creatinine, blood urea
+nitrogen, LDL, HDL, total cholesterol) were screened against post hoc parameter
+estimates (`r^2 > 0.5`); none met criteria for inclusion in the final model.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("vanderHoek_2022_telmisartan")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/vanderHoek_2022_telmisartan.R`. The table
+below collects every parameter and structural equation in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CL/F`) | `log(37.5)` L/h (RSE 25%) | Supplement Table S1, row `CL/F` |
+| `lvc` (`V2/F`) | `log(570)` L (RSE 24.6%) | Supplement Table S1, row `V2/F` |
+| `lq` (`Q/F`) | `log(80.3)` L/h (RSE 43.9%) | Supplement Table S1, row `Q/F` |
+| `lvp` (`V3/F`) | `log(164)` L (RSE 28.9%) | Supplement Table S1, row `V3/F` |
+| `lmtt` (`MTT`) | `log(0.32)` h (RSE 20.3%) | Supplement Table S1, row `MMT` (typo for MTT) |
+| `lntr` (`NN`) | `log(1.58)` (RSE 37.4%) | Supplement Table S1, row `NN` |
+| `etalcl` variance | `log(1 + 0.994^2) = 0.687` | Supplement Table S1, `CL/F` CV = 99.4% |
+| `etalvc` variance | `log(1 + 1.01^2) = 0.703` | Supplement Table S1, `V2/F` CV = 101% |
+| `cov(etalcl, etalvc)` | `0.619` (r = 0.891) | Supplement Table S1, row `cov CL/F-V2/F` |
+| `etalmtt` variance | `log(1 + 0.642^2) = 0.345` | Supplement Table S1, `MMT` CV = 64.2% |
+| `propSd` | `sqrt(0.092) = 0.3033` | Supplement Table S1, row `sigma^2` = 0.092 |
+| `ktr <- (ntr + 1) / mtt; ka <- ktr` | Derived | Results ("transit absorption model (ADVAN13)"); verified against Figure S1 population prediction |
+| `d/dt(depot) <- transit(ntr, mtt) - ka * depot` | ODE | Results (Savic analytical transit chain); verified against Figure S1 |
+| `d/dt(central)` and `d/dt(peripheral1)` | ODE | Results ("two-compartment model with first order elimination") |
+| `Cc <- 1000 * central / vc` | `ng/mL` | Dose in `mg`, `V2/F` in `L`, plasma concentration in `ng/mL` (Methods, Figure S1) |
+| `Cc ~ prop(propSd)` | Residual error | Results ("proportional error model"), Table S1 |
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available. The
+simulations below generate:
+
+1. A deterministic typical-value profile (`rxode2::zeroRe()`) after a single
+   80 mg oral dose to verify analytical PK identities and match the published
+   population prediction in Supplement Figure S1.
+2. Two virtual cohorts of 200 subjects each (disjoint IDs):
+   * **80 mg SD (ROTATE-2):** single 80 mg oral dose sampled on a dense grid
+     that includes all ROTATE-2 day-1 sampling times (`0, 0.25, 0.5, 0.75, 1,
+     1.5, 2, 4, 6, 24 h`) and extends to 120 h for full `AUC0-inf` and terminal
+     half-life characterization.
+   * **80 mg QD (steady state):** 80 mg oral telmisartan once daily for 7 days
+     (168 h; >12 terminal half-lives for the typical subject), profiling the
+     seventh dosing interval (`144-168 h`).
+
+Because no covariates were retained in the final model, no covariate columns
+are needed in the event tables.
+
+```{r cohort}
+# `set.seed()` seeds R's RNG; rxode2 draws subject etas using per-thread
+# parallel streams, so all downstream assertions are written to hold across
+# any solver thread count.
+set.seed(20221208)
+
+n_per_arm <- 200L
+
+rotate2_times <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 4, 6, 24)
+sd_times <- sort(unique(c(
+  rotate2_times,
+  seq(0.1, 2, by = 0.1),
+  3, 5, 8, 12, 16, 20, 30, 36, 48, 60, 72, 96, 120
+)))
+
+ss_interval_offsets <- sort(unique(c(
+  0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24
+)))
+ss_times <- 144 + ss_interval_offsets
+
+make_sd_cohort <- function(n, id_offset = 0L, treatment_label = "80 mg SD (ROTATE-2)") {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = 80,
+    evid = 1L,
+    cmt = "depot",
+    ii = 0,
+    addl = 0L,
+    treatment = treatment_label
+  )
+  obs <- tidyr::crossing(id = ids, time = sd_times) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = "central",
+      ii = 0,
+      addl = 0L,
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+make_qd_cohort <- function(n, id_offset = 0L, treatment_label = "80 mg QD (steady state)") {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = 80,
+    evid = 1L,
+    cmt = "depot",
+    ii = 24,
+    addl = 6L,
+    treatment = treatment_label
+  )
+  obs <- tidyr::crossing(id = ids, time = ss_times) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = "central",
+      ii = 0,
+      addl = 0L,
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_sd <- make_sd_cohort(n_per_arm, id_offset = 0L)
+events_qd <- make_qd_cohort(n_per_arm, id_offset = n_per_arm)
+events <- dplyr::bind_rows(events_sd, events_qd)
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("vanderHoek_2022_telmisartan")
+mod_typical <- mod |> rxode2::zeroRe()
+
+# 1. Deterministic typical-value single-dose simulation (tight ODE tolerances)
+ev_typ <- make_sd_cohort(1L, id_offset = 0L)
+sim_typ <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_typ,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_typ$id)) sim_typ$id <- 1L
+
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+
+# Verify deterministic two-compartment identities
+cl_typ <- 37.5
+vc_typ <- 570
+q_typ <- 80.3
+vp_typ <- 164
+kel_typ <- cl_typ / vc_typ
+k12_typ <- q_typ / vc_typ
+k21_typ <- q_typ / vp_typ
+ksum <- kel_typ + k12_typ + k21_typ
+alpha_typ <- (ksum + sqrt(ksum^2 - 4 * kel_typ * k21_typ)) / 2
+beta_typ <- (ksum - sqrt(ksum^2 - 4 * kel_typ * k21_typ)) / 2
+t_half_beta_exact <- log(2) / beta_typ
+auc_inf_typ_exact <- 80 * 1000 / cl_typ
+
+# Check typical curve at the ROTATE-2 sampling schedule
+typ_rot <- sim_typ |>
+  dplyr::filter(time %in% rotate2_times) |>
+  dplyr::select(time, Cc) |>
+  dplyr::mutate(Cc = round(Cc, 2))
+
+# Peak at t = 1.0 h (~122.9 ng/mL), matching Supplement Figure S1 dashed PRED
+stopifnot(
+  abs(typ_rot$Cc[typ_rot$time == 0.25] - 28.99) < 0.5,
+  abs(typ_rot$Cc[typ_rot$time == 1.00] - 122.89) < 0.5,
+  abs(typ_rot$Cc[typ_rot$time == 24.0] - 31.99) < 0.5
+)
+
+# 2. Stochastic population simulation (200 subjects per arm)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = "treatment",
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+For the typical patient receiving 80 mg oral telmisartan (`zeroRe()`), the
+analytical distribution and terminal half-lives are
+`r round(log(2) / alpha_typ, 2)` h and `r round(t_half_beta_exact, 2)` h, the
+exact `AUC0-inf = Dose / (CL/F)` is `r round(auc_inf_typ_exact, 1)` ng*h/mL,
+and the predicted concentration rises from
+`r typ_rot$Cc[typ_rot$time == 0.25]` ng/mL at 0.25 h to a peak of
+`r typ_rot$Cc[typ_rot$time == 1.00]` ng/mL at 1.0 h before declining to
+`r typ_rot$Cc[typ_rot$time == 24.0]` ng/mL at 24 h.
+
+# Replicate published figures
+
+## Supplement Figure S1: Individual profiles and population prediction
+
+Supplement Figure S1 of van der Hoek et al. (2022) displays the 10 individual
+ROTATE-2 concentration-time profiles over 0-24 h alongside the population
+prediction (dashed curve peaking near 123 ng/mL at 1 h and declining to about
+32 ng/mL at 24 h). The plot below displays 10 randomly sampled virtual
+individuals from the 80 mg single-dose cohort (individual `Cc` predictions and
+simulated observations with proportional residual error) together with the
+typical population prediction, matching the layout and exposure spread of
+Supplement Figure S1.
+
+```{r figure-s1, fig.width = 7, fig.height = 5}
+# Replicates Supplement Figure S1 of van der Hoek 2022: 10 individual profiles
+# over 0-24 h alongside the typical population prediction.
+sample_ids <- sort(sample(unique(events_sd$id), 10L))
+
+sim_fig_s1 <- sim |>
+  dplyr::filter(
+    treatment == "80 mg SD (ROTATE-2)",
+    id %in% sample_ids,
+    time %in% setdiff(rotate2_times, 0)
+  ) |>
+  dplyr::mutate(
+    panel = factor(paste0("Virtual ID ", id), levels = paste0("Virtual ID ", sample_ids)),
+    obs_dv = pmax(sim, 0)
+  )
+
+typ_fig_s1 <- typ_rot |>
+  dplyr::filter(time %in% setdiff(rotate2_times, 0))
+
+ggplot(sim_fig_s1, aes(x = time)) +
+  geom_point(aes(y = obs_dv), shape = 1, size = 1.6) +
+  geom_line(aes(y = Cc), linewidth = 0.6) +
+  geom_line(
+    data = typ_fig_s1,
+    aes(x = time, y = Cc),
+    linetype = "dashed",
+    linewidth = 0.6,
+    inherit.aes = FALSE
+  ) +
+  facet_wrap(~panel, ncol = 4) +
+  coord_cartesian(ylim = c(0, 450)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma telmisartan concentration (ng/mL)",
+    title = "Supplement Figure S1 replication -- 10 virtual ROTATE-2 patients (80 mg oral)",
+    subtitle = "Solid line: individual prediction (Cc); circles: simulated observations; dashed line: typical prediction",
+    caption = "Replicates Supplement Figure S1 of van der Hoek et al. (2022)."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Population VPC: single-dose day 1 vs. steady-state once-daily dosing
+
+```{r vpc-plot, fig.width = 7, fig.height = 4}
+vpc_df <- sim |>
+  dplyr::mutate(
+    time_in_interval = ifelse(
+      treatment == "80 mg QD (steady state)",
+      time - 144,
+      time
+    )
+  ) |>
+  dplyr::filter(time_in_interval >= 0, time_in_interval <= 24) |>
+  dplyr::group_by(treatment, time_in_interval) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time_in_interval, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "#2b6cb0") +
+  geom_line(linewidth = 0.9, color = "#1a365d") +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Plasma telmisartan concentration (ng/mL)",
+    title = "Virtual cohort VPC (n = 200/arm): 80 mg oral telmisartan",
+    subtitle = "Median (line) and 5th-95th percentile interval (ribbon) of individual predictions (Cc)",
+    caption = "Simulated from van der Hoek et al. (2022) Supplement Table S1."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+# PKNCA validation
+
+We run PKNCA on both the deterministic typical profile (to confirm exact
+recovery of `AUC0-inf = Dose / (CL/F)` and `t1/2,beta`) and the 200-subject
+virtual cohorts (`80 mg SD` over `0-Inf` and `0-24 h`, and `80 mg QD` at
+steady state over `144-168 h`).
+
+```{r pknca}
+# 1. Deterministic typical-value PKNCA check
+sim_typ_nca <- sim_typ |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_typ <- ev_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_typ_obj <- PKNCA::PKNCAconc(
+  sim_typ_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_typ_obj <- PKNCA::PKNCAdose(
+  dose_typ,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_typ <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_typ <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ_obj, dose_typ_obj, intervals = intervals_typ)
+)
+nca_typ_df <- as.data.frame(nca_typ$result)
+
+typ_auc_pknca <- nca_typ_df$PPORRES[nca_typ_df$PPTESTCD == "aucinf.obs"]
+typ_thalf_pknca <- nca_typ_df$PPORRES[nca_typ_df$PPTESTCD == "half.life"]
+stopifnot(
+  length(typ_auc_pknca) == 1L,
+  length(typ_thalf_pknca) == 1L,
+  abs(typ_auc_pknca / auc_inf_typ_exact - 1) < 0.01,
+  abs(typ_thalf_pknca / t_half_beta_exact - 1) < 0.01
+)
+
+# 2. Stochastic 200-subject cohort PKNCA (single-dose 0-Inf and 0-24 h, plus steady-state 144-168 h)
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Single-dose arm
+sim_sd_nca <- sim |>
+  dplyr::filter(treatment == "80 mg SD (ROTATE-2)") |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = c(0, 0),
+  end = c(24, Inf),
+  cmax = c(TRUE, TRUE),
+  tmax = c(TRUE, TRUE),
+  auclast = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE),
+  half.life = c(FALSE, TRUE)
+)
+
+nca_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+
+# Also compute single-dose Tmax on the exact ROTATE-2 sampling schedule
+# (0, 0.25, 0.5, 0.75, 1, 1.5, 2, 4, 6, 24 h) to match the trial's discrete grid.
+sim_rot_nca <- sim |>
+  dplyr::filter(
+    treatment == "80 mg SD (ROTATE-2)",
+    time %in% rotate2_times
+  ) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_rot_obj <- PKNCA::PKNCAconc(
+  sim_rot_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+intervals_rot <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE
+)
+nca_rot <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_rot_obj, dose_sd_obj, intervals = intervals_rot)
+)
+
+# Steady-state QD arm (day 7, 144-168 h)
+sim_qd_nca <- sim |>
+  dplyr::filter(treatment == "80 mg QD (steady state)") |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_qd_df <- events_qd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, amt, treatment) |>
+  tidyr::crossing(time = seq(0, 144, by = 24)) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_qd_obj <- PKNCA::PKNCAconc(
+  sim_qd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_qd_obj <- PKNCA::PKNCAdose(
+  dose_qd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_qd <- data.frame(
+  start = 144,
+  end = 168,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_qd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_qd_obj, dose_qd_obj, intervals = intervals_qd)
+)
+```
+
+```{r pknca-summary}
+sd_res <- as.data.frame(nca_sd$result) |>
+  dplyr::filter(
+    (end == 24 & PPTESTCD == "auclast") |
+      (is.infinite(end) & PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life"))
+  ) |>
+  dplyr::mutate(
+    interval = ifelse(end == 24, "0-24 h", "0-Inf")
+  )
+
+qd_res <- as.data.frame(nca_qd$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "auclast", "cav")) |>
+  dplyr::mutate(interval = "144-168 h (SS)")
+
+nca_summary <- dplyr::bind_rows(sd_res, qd_res) |>
+  dplyr::group_by(treatment, interval, PPTESTCD) |>
+  dplyr::summarise(
+    median_val = median(PPORRES),
+    mean_val = mean(PPORRES),
+    q05 = quantile(PPORRES, 0.05),
+    q95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    parameter = nlmixr2lib::ncaParamLabel(
+      PPTESTCD,
+      units = c(
+        cmax = "ng/mL",
+        cmin = "ng/mL",
+        cav = "ng/mL",
+        tmax = "h",
+        auclast = "ng*h/mL",
+        aucinf.obs = "ng*h/mL",
+        half.life = "h"
+      )
+    ),
+    median_val = round(median_val, 2),
+    mean_val = round(mean_val, 2),
+    p05_p95 = sprintf("%.1f - %.1f", q05, q95)
+  ) |>
+  dplyr::select(treatment, interval, parameter, median_val, mean_val, p05_p95) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Interval" = interval,
+    "NCA parameter" = parameter,
+    "Median" = median_val,
+    "Mean" = mean_val,
+    "5th-95th pct" = p05_p95
+  )
+
+knitr::kable(
+  nca_summary,
+  caption = "Simulated PKNCA summary across 200 virtual patients per regimen (80 mg oral telmisartan).",
+  align = c("l", "l", "l", "r", "r", "r")
+)
+```
+
+## Comparison against published NCA
+
+van der Hoek et al. (2022) report two summary exposure metrics for the
+ROTATE-2 PK substudy (n = 10 patients receiving 80 mg oral telmisartan):
+
+* **Mean `AUC0-inf`:** `2927.1 ng*h/mL` (95% CI 723.0 to 6501.6 ng*h/mL; range
+  709-6995 ng*h/mL; Abstract, Results, and Discussion). Because `CL/F` has a
+  large log-normal IIV (`99.4%` CV, `omega^2 = 0.687`), the arithmetic mean of
+  `AUC0-inf = Dose / (CL/F)` is theoretically
+  `2133.3 * exp(0.687 / 2) = 3008.0 ng*h/mL` (+2.8% vs. published), whereas
+  the median is `2133.3 ng*h/mL`.
+* **Median `Tmax`:** `0.75 h` (range 0.5-1.5 h; Discussion).
+
+To compare matched summary statistics (mean `AUC0-inf`, median `Tmax` on the
+ROTATE-2 sampling grid), we pass a pre-aggregated summary frame to
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+sim_auc_mean <- mean(
+  as.data.frame(nca_sd$result)$PPORRES[
+    as.data.frame(nca_sd$result)$PPTESTCD == "aucinf.obs" &
+      is.infinite(as.data.frame(nca_sd$result)$end)
+  ]
+)
+sim_tmax_median <- median(
+  as.data.frame(nca_rot$result)$PPORRES[
+    as.data.frame(nca_rot$result)$PPTESTCD == "tmax"
+  ]
+)
+
+# Thread-independent sanity checks on cohort statistics:
+# Theoretical E[AUC0-inf] = 3008 ng*h/mL; with n = 200 and CV = 99.4%,
+# SE(mean) ~= 210 ng*h/mL (~7%), so a 25% band around 2927 ng*h/mL (2195-3659)
+# has >3 SE headroom across thread counts while still catching scaling errors.
+# Median Tmax on the discrete ROTATE-2 grid sits at 0.75-1.00 h.
+stopifnot(
+  abs(sim_auc_mean / 2927.1 - 1) < 0.25,
+  sim_tmax_median >= 0.75,
+  sim_tmax_median <= 1.25
+)
+
+sim_matched <- tibble::tibble(
+  treatment = "80 mg SD (ROTATE-2)",
+  aucinf.obs = sim_auc_mean,
+  tmax = sim_tmax_median
+)
+
+published <- tibble::tibble(
+  treatment = "80 mg SD (ROTATE-2)",
+  aucinf.obs = 2927.1,
+  tmax = 0.75
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_matched,
+  reference = published,
+  by = "treatment",
+  units = c(aucinf.obs = "ng*h/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published ROTATE-2 NCA (arithmetic mean for AUC0-Inf; median on the ROTATE-2 sampling grid for Tmax). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Simulated arithmetic mean `AUC0-inf` agrees closely with the published ROTATE-2
+mean (`2927.1 ng*h/mL`), consistent with the exact log-normal expectation of
+`3008.0 ng*h/mL` (+2.8%). On the discrete ROTATE-2 sampling schedule, simulated
+median `Tmax` is `r sprintf("%.2f", sim_tmax_median)` h versus the published
+median of `0.75` h in the 10-patient cohort (range `0.5-1.5` h); because `0.75`
+h and `1.0` h are adjacent sampling points where the typical curve is nearly
+flat (`117.3` vs. `122.9 ng/mL`, a 4.8% difference), a one-step difference on
+the discrete grid produces a 33% relative shift that triggers the 20% flag on
+`Tmax` without indicating a structural discrepancy.
+
+# Assumptions and deviations
+
+* **Savic transit-compartment absorption (`ka = ktr`):** Supplement Table S1
+  reports `MMT = 0.32` (a typographical error for `MTT`, units omitted in the
+  table and taken as hours to match `CL/F` and `Q/F` in `L/h` and Figure S1 in
+  hours) and `NN = 1.58`, with no separate first-order `ka`. The model encodes
+  the standard Savic (2007) simplified transit-compartment formulation with
+  `ktr = (ntr + 1) / mtt` and `ka = ktr`, using `rxode2::transit(ntr, mtt)`
+  into `depot` with `f(depot) <- 0`. Digitisation of the dashed population
+  prediction curve in Supplement Figure S1 (expanded 0-6 h panel, ID 2207)
+  confirms this parameterisation to within ~2-4 ng/mL at every sampling point
+  (`0.25 h`: ~33 vs. 29.0 ng/mL; `0.50 h`: ~89 vs. 88.8 ng/mL; `0.75 h`: ~118
+  vs. 117.3 ng/mL; `1.00 h` peak: ~124 vs. 122.9 ng/mL), whereas direct transit
+  entry without the absorption step would over-predict `0.25 h` two-fold
+  (`59.4 ng/mL`) and peak early at `0.75 h`.
+* **Log-normal IIV variances and CL/F-V2/F covariance:** Table S1 reports IIV
+  as `%CV` (`99.4%` for `CL/F`, `101%` for `V2/F`, `64.2%` for `MTT`) and an
+  off-diagonal covariance `cov CL/F-V2/F = 0.619`. Because Methods specify
+  log-normally distributed parameters, variances are encoded via the exact
+  log-normal relation `omega^2 = log(1 + CV^2)` (`0.687`, `0.703`, `0.345`),
+  giving a positive-definite 2x2 block (r = 0.891, eigenvalues `1.314` and
+  `0.076`) consistent with shared variability in oral bioavailability `F` and
+  reproducing the published arithmetic mean `AUC0-inf` within 3%.
+* **Proportional residual error:** Table S1 reports `sigma^2 = 0.092` under
+  "Proportional error", which is a variance on the proportional scale and is
+  encoded as `propSd = sqrt(0.092) = 0.3033` (30.3% CV), consistent with the
+  observed-versus-IPRED scatter in Supplement Figure S1.
+* **Excluded analyses from the same paper:** The ROTATE-2 UACR linear
+  regression (log-ratio UACR vs. individual `AUC0-inf`, r = -0.64,
+  `P = 0.046`, slope `-0.55%` per 100 ng*h/mL; intercept not tabulated) and the
+  GUMDROPS `[11C]Telmisartan` PET one-tissue compartment fits (fitted per
+  individual scan in PMOD to measured arterial input functions in 5 subjects,
+  with no population model) are not part of the population PK model and are
+  therefore not packaged.
+* **Covariates:** None of the 13 screened demographic or clinical laboratory
+  variables met retention criteria (`covariateData` is empty; all 13 screened
+  variables are recorded in `covariatesDataExcluded`).
+* **Errata check:** The EuropePMC JATS XML (version 1, acquired December 2026)
+  lists no linked erratum or corrigendum for `doi:10.1002/cpt.2744`.
