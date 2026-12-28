@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Personne 2021 cis- and trans-permethrin gestational PBPK ([doi:10.3389/fped.2021.730383](https://doi.org/10.3389/fped.2021.730383)) -- pregnant Sprague-Dawley rats and fetuses.
+- Add Haraya 2021 generic monoclonal antibody linear IV PK ([doi:10.1007/s40262-021-01023-z](https://doi.org/10.1007/s40262-021-01023-z)) -- meta-analysis of 147 human therapeutic IgG1/IgG2/IgG4 mAbs.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
