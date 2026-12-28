@@ -1,0 +1,28 @@
+names:
+- BICARBONATE
+type: continuous
+scope: general
+units: mmol/L
+description: 'Plasma (serum) bicarbonate concentration, as reported in the blood-gas
+  or clinical-chemistry panel. A routine acid-base marker: raised in metabolic alkalosis
+  and compensated respiratory acidosis, lowered in metabolic acidosis. Document whether
+  the source used a baseline or a time-varying value in `covariateData[[BICARBONATE]]$notes`
+  per model. Units: numerically equal to mEq/L.'
+source_aliases:
+- alias: BICARB
+  note: '`BICARB` -- Alihodzic 2022 Equation 1 and Table 2 (`COV_CL_BICARB`).'
+  from: bullet
+- alias: HCO3
+  note: '`HCO3`, `HCO3-` -- the analyte symbol printed on blood-gas reports.'
+  from: bullet
+example_models: Alihodzic_2022_ciprofloxacin.R
+notes: 'Reference: used with linear centring `(1 + slope * (BICARBONATE - ref))`.
+  Reference value observed: 25.7 mmol/L (Alihodzic 2022, the centring value printed
+  in the covariate equation; the Table 1 per-patient median is 26.6 mmol/L). Spelled
+  out rather than using the `HCO3` analyte symbol or the paper''s truncated `BICARB`,
+  per the maintainers'' preference for spelled-out canonical names. Companion to `PACO2`
+  in acid-base covariate panels. General scope because bicarbonate is a routinely
+  measured laboratory value relevant to any drug whose renal secretion or ionisation
+  depends on acid-base status.'
+gloss: canonical for plasma / serum bicarbonate concentration
+section: Vital signs

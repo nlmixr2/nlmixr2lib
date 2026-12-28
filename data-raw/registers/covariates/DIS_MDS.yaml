@@ -1,0 +1,17 @@
+names:
+- DIS_MDS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with myelodysplastic syndrome (MDS), 0 = non-MDS subject
+  (the complement group in a pooled multi-indication PK analysis). Time-fixed per
+  subject.
+reference_category: 0 (non-MDS subject; the complement group is paper-defined -- for
+  Xu 2023 the reference is patients with advanced solid tumors, alongside the parallel
+  `DIS_AML` and `DIS_CMML` indicators).
+example_models: Xu_2023_MBG453.R
+notes: 'Use `DIS_MDS` (rather than the combined `DIS_MDS_AML`) when the source paper
+  separates MDS from AML as distinct indicators. Scope: specific because the disease-pooling
+  reference category is paper-defined.'
+gloss: canonical for myelodysplastic syndrome disease-state indicator
+section: Disease state (cross-population indicators)

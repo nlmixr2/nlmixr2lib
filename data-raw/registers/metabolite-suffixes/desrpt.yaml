@@ -1,0 +1,20 @@
+names:
+- desrpt
+role: 25-O-desacetyl rifapentine (25-DRFP), primary active metabolite of rifapentine,
+  formed by enzymatic deacetylation; microbiologically active against Mycobacterium
+  tuberculosis. Parallel naming to the registered `desrbn` (25-O-desacetyl rifabutin)
+  suffix.
+source_aliases:
+- alias: 25DRFP
+  note: '`25-DRFP` / `25DRFP` / `metabolite_M` (paper narrative in Zvada 2010 Methods
+    and Figure 1 caption).'
+  from: header
+- alias: metabolite_M
+  note: '`25-DRFP` / `25DRFP` / `metabolite_M` (paper narrative in Zvada 2010 Methods
+    and Figure 1 caption).'
+  from: header
+example_models:
+- Zvada_2010_rifapentine.R
+- Savic_2017_rifapentine.R
+gloss: canonical 25-O-desacetyl rifapentine suffix
+section: Metabolite / sibling-drug / payload suffixes

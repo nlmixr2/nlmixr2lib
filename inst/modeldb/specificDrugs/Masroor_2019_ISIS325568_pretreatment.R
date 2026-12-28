@@ -37,6 +37,7 @@ Masroor_2019_ISIS325568_pretreatment <- function() {
     "target_gcgr_liver",
     "complex_gcgr_liver"
   )
+  paper_specific_parameters <- c("lkrec")
 
   # The three challenge infusions (Table 3) are dosed into these states.
   dosing <- c("glucose", "insulin", "glucagon")
@@ -113,7 +114,7 @@ Masroor_2019_ISIS325568_pretreatment <- function() {
     lkdeg_insulin <- log(30.5); label("Insulin degradation rate constant kdegI (1/h)") # Table 4 'kdegI' Before average = 30.5 (SD 8.27)
     lkdeg_glucagon <- log(5.73); label("Glucagon degradation rate constant kdegE (1/h)") # Table 4 'kdegE' Before average = 5.73 (SD 1.84)
     lkint <- log(21.5); label("Internalization rate constant of the glucagon-bound receptor kin (1/h)") # Table 4 'kin' Before average = 21.5 (SD 15.2)
-    lvh <- log(4.65); label("Apparent volume of the hepatic interstitial space Vh (L)") # Table 4 'Vh' Before average = 4.65 (SD 2.28)
+    lv_liver_interstitial <- log(4.65); label("Apparent volume of the hepatic interstitial space Vh (L)") # Table 4 'Vh' Before average = 4.65 (SD 2.28)
 
     # Literature constants held equal for all subjects
     lkon <- fixed(log(0.0036)); label("Glucagon-receptor association rate constant kon (1/pmol/h)") # Table 2 'kon' = 3.6e-3; supplement Table 7 footnote 6e-5 1/pmol/min
@@ -142,7 +143,7 @@ Masroor_2019_ISIS325568_pretreatment <- function() {
     kdeg_insulin <- exp(lkdeg_insulin)
     kdeg_glucagon <- exp(lkdeg_glucagon)
     kint <- exp(lkint)
-    vh <- exp(lvh)
+    v_liver_interstitial <- exp(lv_liver_interstitial)
     kon <- exp(lkon)
     koff <- exp(lkoff)
     krec <- exp(lkrec)
@@ -152,7 +153,7 @@ Masroor_2019_ISIS325568_pretreatment <- function() {
 
     # Pre-challenge steady state of the receptor sub-model at E = bl_glucagon
     # (Eq 6 / Eq 7d-7e).
-    kbind0 <- kon * vh * bl_glucagon
+    kbind0 <- kon * v_liver_interstitial * bl_glucagon
     r0 <- krec * (koff + kint) /
       ((kint_free + krec) * (koff + kint) + (kint + krec) * kbind0)
     re0 <- kbind0 * r0 / (koff + kint)
@@ -187,10 +188,10 @@ Masroor_2019_ISIS325568_pretreatment <- function() {
       vmax_id * Ic * Gc / (km_id + Gc))
     d/dt(insulin) <- -kdeg_insulin * insulin
     d/dt(glucagon) <- -kdeg_glucagon * glucagon
-    d/dt(target_gcgr_liver) <- -kon * vh * GNc * target_gcgr_liver +
+    d/dt(target_gcgr_liver) <- -kon * v_liver_interstitial * GNc * target_gcgr_liver +
       koff * complex_gcgr_liver - kint_free * target_gcgr_liver +
       krec * (1 - target_gcgr_liver - complex_gcgr_liver)
-    d/dt(complex_gcgr_liver) <- kon * vh * GNc * target_gcgr_liver -
+    d/dt(complex_gcgr_liver) <- kon * v_liver_interstitial * GNc * target_gcgr_liver -
       (koff + kint) * complex_gcgr_liver
 
     r_free <- target_gcgr_liver

@@ -1,0 +1,20 @@
+names:
+- CONMED_BACLOFEN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient is receiving concomitant baclofen during the observation
+  interval, 0 = no concomitant baclofen. Baclofen is a renally eliminated GABA-B receptor
+  agonist and substrate of the renal efflux transporter MRP4 that can compete with
+  other renally cleared MRP4 substrates such as sulbactam.
+reference_category: 0 (no concomitant baclofen).
+source_aliases:
+- alias: baclofen
+  note: '`baclofen` -- Zhou 2022 Table 2 (`theta_baclofen on Q = 2.54`, `Q = 2.91
+    * 2.54 (if taking baclofen)`).'
+  from: bullet
+example_models: Zhou_2022_sulbactam.R
+notes: Well-formed member of the `CONMED_<INN>` family using the full INN. Specific
+  scope until a second model reuses the indicator.
+gloss: canonical for concomitant baclofen coadministration indicator
+section: Concomitant / prior medication

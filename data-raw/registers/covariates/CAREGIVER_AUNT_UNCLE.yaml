@@ -1,0 +1,13 @@
+names:
+- CAREGIVER_AUNT_UNCLE
+type: binary
+scope: general
+units: (binary)
+description: 1 = the participant's primary caregiver is an aunt or uncle; 0 = otherwise.
+  Member of the `CAREGIVER_` indicator set.
+reference_category: 0 (reference caregiver, when the other `CAREGIVER_` indicators
+  are also 0).
+example_models: Ngara_2020_atazanavir.R
+notes: See `CAREGIVER_PARENT`.
+gloss: canonical for aunt-or-uncle-as-primary-caregiver indicator
+section: Lifestyle / medical history

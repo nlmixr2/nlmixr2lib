@@ -1,0 +1,24 @@
+names:
+- depot_ip
+role: Intraperitoneal depot used in parallel-route preclinical PK models, typically
+  alongside `depot_sc`. Each route carries its own absorption rate constant (`lka_ip`
+  / `ka_ip`).
+source_aliases:
+- alias: A1
+  note: '`A1` -- Fan 2025 notation for the IP amount in eq 1.'
+  from: bullet
+example_models:
+- Fan_2025_nb457trimer_mouse.R
+- Fan_2025_ibalizumab_mouse.R
+- Fan_2025_nb457trimer_human.R
+- Fan_2025_ibalizumab_human.R
+- DeBonis_2025_il12_ip_qsp.R
+- DeBonis_2025_il12_iplocal_qsp.R
+- Lindemalm_2005_cladribine.R
+- Clark_2026_avb001.R
+notes: 'Deliberately preferred over the numbered `depot1` / `depot2` form because
+  the route is load-bearing: the two depots in a parallel-route model are not interchangeable,
+  they carry route-specific absorption rate constants, and a study arm selects exactly
+  one of them.'
+gloss: canonical intraperitoneal depot
+section: Depot dosing-route compartments

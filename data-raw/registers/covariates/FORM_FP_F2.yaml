@@ -1,0 +1,22 @@
+names:
+- FORM_FP_F2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the dose was fluticasone propionate HFA by metered-dose inhaler,
+  formulation 2 (the 'T' input of the authors' ADAPT code), 0 = formulation 1 (the
+  'R' input, the relative-bioavailability anchor). Per-dose-record indicator -- in
+  the two-way crossover the same subject carries 0 on one period's dose rows and 1
+  on the other's.
+reference_category: 0 (formulation 1), whose bioavailability is the F = 1 anchor for
+  the estimated relative bioavailability Frel of formulation 2.
+example_models: Rebello_2026_fluticasone.R
+notes: 'Follows the `FORM_<drug>_<formulation>` family. The paper does not name the
+  products: both are FP HFA MDIs with comparable fine-particle mass that differ mainly
+  in the source of the active ingredient, so the contrast is a product difference,
+  not a dosage-form or device difference. Distinct from `FORM_WIXELA_INHUB`, which
+  contrasts two named dry-powder inhalers of the fluticasone propionate / salmeterol
+  combination.'
+gloss: canonical for the second of two fluticasone propionate HFA metered-dose-inhaler
+  formulations compared in a crossover
+section: Envenomation / venom source

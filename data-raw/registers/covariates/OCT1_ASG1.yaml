@@ -1,0 +1,28 @@
+names:
+- OCT1_ASG1
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject carries exactly one active (fully functional) *SLC22A1*
+  (OCT1) allele; 0 = otherwise. Time-fixed per subject (germline genotype). One of
+  a pair with `OCT1_ASG2` encoding a three-level grouping by number of active OCT1
+  alleles: G0 = no active allele (the implicit reference with both indicators 0),
+  G1 = one active allele (this indicator), G2 = two active alleles (`OCT1_ASG2`).'
+reference_category: 0 together with `OCT1_ASG2 = 0` (group G0, no active OCT1 allele).
+source_aliases:
+- alias: OCT
+  note: '`OCT` = 1 -- Healy 2025 control-stream dataset column `OCT` (values 0 / 1
+    / 2 for groups G0 / G1 / G2; Table 2 ''OCT1 ... 0 active / 1 active / 2 active'').
+    `OCT1_ASG1 = (OCT == 1)`.'
+  from: bullet
+example_models:
+- Healy_2025_tramadol.R
+- Fukuda_2013_morphine.R
+notes: A composite OCT1 activity grouping (number of active alleles across the loss-of-function
+  *SLC22A1* variants), distinct from the single-SNP `SNP_SLC22A1_RS628031_HOM`, `SNP_SLC22A1_RS683369`
+  and `SNP_SLC22A1_RS2282143` indicators. Two independent indicators are required
+  rather than an active-allele count because the founding source's effect is non-monotonic
+  across the three groups (CLMO 57.7 / 78.7 / 62.2 for 0 / 1 / 2 active alleles).
+  Encoded on the paired-indicator pattern of `CYP2D6_ASG2` / `CYP2D6_ASG3`.
+gloss: canonical for OCT1 (SLC22A1) activity group 1 indicator, one active allele
+section: Pharmacogenomic SNPs

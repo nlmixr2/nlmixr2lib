@@ -1,0 +1,18 @@
+names:
+- lkel_plt
+- kel_plt
+type: paper-named-param
+role: First-order rate constant (1 / time) for irreversible loss of drug out of the
+  platelet pool `plt_<analyte>`; nothing returns to plasma. `lkel_plt` is the log-transformed
+  `ini()` primary and `kel_plt` the bare form inside `model()`.
+source_aliases:
+- alias: K70
+  note: '`K70` -- Bihorel 2026 Table 1 (''K70: Elimination rate constant from platelet'')
+    and Figure 1 ODEs.'
+  from: bullet
+example_models: Bihorel_2026_aflibercept.R
+notes: A compartment-suffixed member of the `kel_<suffix>` pattern (`kel_saliva`).
+  Use `keff_plt` instead for a return flux to plasma, following `keff_rbc`.
+gloss: canonical irreversible elimination rate constant from the platelet analyte
+  pool
+section: Paper-named mechanistic parameters

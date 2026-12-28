@@ -1,0 +1,541 @@
+---
+title: "Paclitaxel and trastuzumab in vitro combination QSP (Jarrett 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Paclitaxel and trastuzumab in vitro combination QSP (Jarrett 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod_fn <- readModelDb("Jarrett_2019_paclitaxel_trastuzumab_qsp")
+ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Sci Rep. 2019;9:12830](https://doi.org/10.1038/s41598-019-49073-5)
+* Official MATLAB code: [OncologyModelingGroup/InVitroPacandTmAbSynergy](https://github.com/OncologyModelingGroup/InVitroPacandTmAbSynergy)
+
+# Population and experimental system
+
+Jarrett et al. (2019) studied BT474 human HER2-positive breast cancer cells
+grown in 96-well plates (well surface area 0.32 cm^2, 100 uL culture media
+containing 10% FBS, penicillin-streptomycin, plasmocin, fungizone, and insulin;
+initial seeding density 3.5 x 10^4 cells/well; average BT474 cell radius
+1.25 x 10^-3 cm, corresponding to 65,190 cells at 100% confluence; assigned
+HER2 expression 1.94 x 10^6 receptors/cell). Longitudinal phase-contrast
+confluence was recorded every 3 hours over 4 days using an Incucyte Zoom system
+across 8 replicates per treatment condition (Methods and Table 1).
+
+Cells grew untreated during the first 24 hours (day 0 to day 1) before 24-hour
+drug exposures were applied (with media washout removing free drug after 24
+hours):
+
+* Untreated controls: 7 independent control sets (Table S.1).
+* Paclitaxel monotherapy: 10, 25, 50, 100, 250, and 500 nM on day 1 for 24 h
+  (Tables 3 and S.2).
+* Trastuzumab monotherapy: 10, 25, and 50 ug/mL on day 1 for 24 h (Tables 3
+  and S.3).
+* Combination regimens (Table 1): trastuzumab 25 ug/mL combined with paclitaxel
+  25 nM or 100 nM given either sequentially (trastuzumab day 1 -> paclitaxel
+  day 2, or paclitaxel day 1 -> trastuzumab day 2) or simultaneously on day 1
+  for 24 h (Tables 4, 5, and S.4-S.7).
+
+The same metadata is available programmatically from the model function:
+
+```{r population-meta}
+pop <- mod_fn()$population
+str(pop)
+```
+
+# Source trace and dimensional analysis
+
+The packaged model implements the collective three-state ODE system (Equations
+5-7 of Jarrett 2019) following the authors' published MATLAB implementation
+(`rhsinvitro.m`), which includes explicit cell-number and numerical scaling
+factors not printed in the manuscript text. Table 2 of Jarrett 2019 reports the
+median calibrated values across the single-agent and control sets; those serve
+as the default `ini()` values, while individual condition calibrations (Tables
+S.1-S.3 and Table 5) are passed via `rxSolve(params = ...)`.
+
+## Parameter and equation provenance
+
+| Symbol / equation | Default value | Units (stored) | Source location |
+|---|---|---|---|
+| `kgrowth` (`k`) | `0.83` | `1/day` | Table 2 & Table S.1 median (7 control sets, range 0.36-1.12) |
+| `theta_cc` (`theta`) | `0.67` | `fraction` | Table 2 & Table S.1 median (range 0.44-0.91); scaled by `cell_num_convert` in `rhsinvitro.m` |
+| `eta_a` (`eta_A`) | `2.51` | `unitless` | Table 2 & Table S.3 median (25 ug/mL; range 1.82-4.29); multiplied by `100 / her2_exp` in `rhsinvitro.m` |
+| `t_delay_a` (`t_A*`) | `1.93` | `day` | Table 2 & Table S.3 median (50 ug/mL; range 1.80-1.99) |
+| `beta_a` (`beta_A`) | `8.78` | `1/day` | Table 2 & Table S.3 median (25 ug/mL; range 6.62-9.26); scaled by `1e-19` in `rhsinvitro.m` |
+| `delta_p` (`delta_P`) | `23` | `1/pmol` | Table 2 median (`0.23 x 10^2`; Table S.2 range `0.04e2-1.36e2`) |
+| `gamma_p` (`gamma_P`) | `6.35` | `1/day` | Table 2 & Table S.2 median (range 5.37-9.63) |
+| `t_delay_p` (`t_P*`) | `1.48` | `day` | Table 2 & Table S.2 median (range 1.38-1.58) |
+| `alpha_p` (`alpha_P`) | `0.68` | `1/day` | Table 2 & Table S.2 median (range 0.58-0.75) |
+| `syn` (`S`, `S1`) | `1` | `unitless` | Table 2 nominal (monotherapy / no synergy); Table 5 calibrated 0.09-1.47 |
+| `her2_exp` (`HER2_exp`) | `1.94e6` | `receptors/cell` | Table 2 (assigned) & `rhsinvitro.m` `ExpressionPerCell` |
+| `r_cell` | `0.00125` | `cm` | Methods (`1.25 x 10^-3 cm`) & `rhsinvitro.m` `cellradius` |
+| `area_well` | `0.32` | `cm^2` | Methods (`0.32 cm^2`) & `rhsinvitro.m` `areaofdish` |
+| `t0_cells` | `3.5e4` | `cells` | Methods seeding density (`3.5 x 10^4` cells/well); user-overridable |
+| `af_free`, `t_start_a` | `0`, `1` | `molecules`, `day` | Default control; `invitroMultiGuessTmAbOnly.m` & `rhsinvitro.m` `af` |
+| `pf_free`, `t_start_p` | `0`, `1` | `pmol`, `day` | Default control; `rhsinvitro.m` `pf` |
+| `d/dt(tumor)` | n/a | `cells/day` | Equation 5 & `rhsinvitro.m` lines 107, 113 |
+| `d/dt(bound_trastuzumab)` | n/a | `molecules/day` | Equations 2, 6 & `rhsinvitro.m` lines 109, 114 |
+| `d/dt(internalized_paclitaxel)` | n/a | `pmol/day` | Equations 4, 7 & `rhsinvitro.m` lines 111, 115 |
+
+## Dimensional analysis of ODE terms
+
+| Expression | Term-by-term units | Resulting units |
+|---|---|---|
+| `cell_num_convert = area_well / (pi * r_cell^2)` | `cm^2 / (cm^2 / cell)` | `cells` (`65189.86 cells` at 100% confluence) |
+| `ab_adjust = 1 - I(t >= t_A* + t_start_a - 1) * eta_a * 100 * Ab / her2_exp` | `1 - (unitless) * (molecules / (receptors/cell))` (scaled in `rhsinvitro.m`) | `unitless` |
+| `pi_effect = delta_p * (exp(-gamma_p * (t - (t_P* + t_start_p - 1))) + syn) * Pi` | `(1/pmol) * (unitless) * pmol` | `fraction` (confluence reduction) |
+| `pi_adjust = (theta_cc - pi_effect) * cell_num_convert` | `(fraction) * cells` | `cells` (effective carrying capacity) |
+| `d/dt(tumor) = kgrowth * eff_ab_adjust * (1 - tumor / pi_adjust) * tumor` | `(1/day) * (unitless) * (unitless) * cells` | `cells/day` |
+| `d/dt(bound_trastuzumab) = beta_a * 1e-19 * (Af - Ab) * (T * her2_exp - Ab) * a_on` | `(1 / (molecules * day)) * molecules * receptors` (1:1 stoichiometry) | `molecules/day` |
+| `d/dt(internalized_paclitaxel) = alpha_p * (Pf - Pi) * (T / cell_num_convert) * p_on` | `(1/day) * pmol * fraction` | `pmol/day` |
+| `confluence = tumor / cell_num_convert` | `cells / cells` | `fraction` |
+
+# Mechanistic validation checks
+
+Because this is a deterministic in-vitro cellular QSP model with no systemic PK
+compartment or plasma concentration-time profile, PKNCA is not applicable.
+Instead, we verify steady-state invariance, perturbation recovery, flux
+balance, and washout conservation before replicating the published figures and
+tables.
+
+## 1. Steady-state check
+
+In the absence of drug (`af_free = 0`, `pf_free = 0`), the logistic growth ODE
+has a stable equilibrium at `tumor = K = theta_cc * cell_num_convert`
+(`confluence = theta_cc = 0.67`). Initializing at `K` must hold `tumor` and
+`confluence` constant over 30 days.
+
+```{r steady-state}
+cell_num_convert <- 0.32 / (pi * 0.00125^2)
+K_default <- 0.67 * cell_num_convert
+
+ev_ss <- rxode2::et(seq(0, 30, by = 0.5))
+sim_ss <- rxode2::rxSolve(
+  ui,
+  events = ev_ss,
+  params = c(t0_cells = K_default),
+  rtol = 1e-10,
+  atol = 1e-12
+)
+
+max_drift_conf <- max(abs(sim_ss$confluence - 0.67))
+max_drift_ab <- max(abs(sim_ss$bound_trastuzumab))
+max_drift_pi <- max(abs(sim_ss$internalized_paclitaxel))
+
+stopifnot(max_drift_conf < 1e-8)
+stopifnot(max_drift_ab < 1e-12)
+stopifnot(max_drift_pi < 1e-12)
+
+tibble::tibble(
+  metric = c("Max |confluence - 0.67|", "Max |bound_trastuzumab|", "Max |internalized_paclitaxel|"),
+  value = c(max_drift_conf, max_drift_ab, max_drift_pi)
+) |>
+  dplyr::rename("Diagnostic" = metric, "Observed value" = value) |>
+  knitr::kable(digits = 12, caption = "Steady-state invariance check over 30 days (no drug).")
+```
+
+## 2. Perturbation-recovery check
+
+Displacing the initial tumor cell count to `0.5 * K` (below carrying capacity)
+and `1.5 * K` (above carrying capacity) must produce monotonic convergence back
+to `confluence = 0.67`.
+
+```{r perturbation-recovery}
+sim_low <- rxode2::rxSolve(
+  ui, events = ev_ss, params = c(t0_cells = 0.5 * K_default),
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(scenario = "0.5 x K (below)")
+
+sim_high <- rxode2::rxSolve(
+  ui, events = ev_ss, params = c(t0_cells = 1.5 * K_default),
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(scenario = "1.5 x K (above)")
+
+stopifnot(all(diff(sim_low$confluence) >= -1e-10))
+stopifnot(all(diff(sim_high$confluence) <= 1e-10))
+stopifnot(abs(tail(sim_low$confluence, 1) - 0.67) < 1e-5)
+stopifnot(abs(tail(sim_high$confluence, 1) - 0.67) < 1e-5)
+
+dplyr::bind_rows(sim_low, sim_high) |>
+  ggplot(aes(time, confluence, color = scenario)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.67, linetype = "dashed", color = "grey40") +
+  labs(
+    x = "Time (days)",
+    y = "Cell confluence (fraction)",
+    color = "Initial state",
+    title = "Perturbation-recovery convergence to carrying capacity (theta = 0.67)"
+  ) +
+  theme_minimal()
+```
+
+## 3. Flux balance and post-washout conservation
+
+At equilibrium (`tumor = K`, `af_free = 0`, `pf_free = 0`), every right-hand
+side is identically zero:
+
+* `d/dt(tumor) = kgrowth * 1 * (1 - K / K) * K = 0`
+* `d/dt(bound_trastuzumab) = 0` (`a_on = 0`)
+* `d/dt(internalized_paclitaxel) = 0` (`p_on = 0`)
+
+Under active drug exposure on day 1 (`t_start = 1`), the model removes free
+drug after 24 hours (`t >= 2`), after which `d/dt(bound_trastuzumab) = 0` and
+`d/dt(internalized_paclitaxel) = 0` (no drug efflux or degradation per Methods).
+We verify this numerically over `t in [2.05, 4]`.
+
+```{r washout-conservation}
+# Exact trastuzumab dose-to-molecules conversion from invitroMultiGuessTmAbOnly.m
+tmab_ugmL_to_af <- function(dose_ugmL) {
+  tmab_mw <- 145531.5 # g/mol
+  avo <- 6.02e23      # molecules/mol
+  tmab_wt_ug <- (tmab_mw / avo) * 1e6
+  adose_vol <- 0.003125 # mL (invitroMultiGuessTmAbOnly.m line 55)
+  dose_ugmL * adose_vol / tmab_wt_ug
+}
+
+# Paclitaxel bath concentration (nM) to rhsinvitro.m pf(1) input (see Assumptions)
+pac_nM_to_pf <- function(dose_nM) {
+  dose_nM * 0.001
+}
+
+ev_4d <- rxode2::et(seq(0, 4, by = 0.05))
+sim_wash <- rxode2::rxSolve(
+  ui,
+  events = ev_4d,
+  params = c(
+    t0_cells = 2.0e4,
+    af_free = tmab_ugmL_to_af(25),
+    t_start_a = 1,
+    pf_free = pac_nM_to_pf(25),
+    t_start_p = 1
+  ),
+  rtol = 1e-10,
+  atol = 1e-12
+)
+
+post_wash <- sim_wash[sim_wash$time >= 2.05, ]
+ab_post_spread <- diff(range(post_wash$bound_trastuzumab))
+pi_post_spread <- diff(range(post_wash$internalized_paclitaxel))
+
+stopifnot(max(post_wash$bound_trastuzumab) > 0)
+stopifnot(max(post_wash$internalized_paclitaxel) > 0)
+stopifnot(ab_post_spread < 1e-6 * max(post_wash$bound_trastuzumab))
+stopifnot(pi_post_spread < 1e-6 * max(post_wash$internalized_paclitaxel))
+
+tibble::tibble(
+  state = c("bound_trastuzumab (molecules)", "internalized_paclitaxel (pmol)"),
+  post_wash_level = c(post_wash$bound_trastuzumab[1], post_wash$internalized_paclitaxel[1]),
+  post_wash_range = c(ab_post_spread, pi_post_spread)
+) |>
+  dplyr::rename(
+    "State" = state,
+    "Level at t = 2.05 d" = post_wash_level,
+    "Max drift over t in [2.05, 4] d" = post_wash_range
+  ) |>
+  knitr::kable(digits = 8, caption = "Post-washout conservation of bound trastuzumab and internalized paclitaxel.")
+```
+
+# Replication of published figures and tables
+
+## Single-agent fits (Figure 5 and Table 3)
+
+Using the single-dose calibrations from Supplement Tables S.2 (paclitaxel) and
+S.3 (trastuzumab), we replicate Figure 5 of Jarrett et al. (2019) -- panel a:
+paclitaxel 25 nM (`k = 0.84`, `theta = 0.91`, `delta_P = 93`, `gamma_P = 6.68`,
+`t_P* = 1.48`, `alpha_P = 0.67`); panel b: trastuzumab 25 ug/mL (`k = 0.79`,
+`theta = 0.71`, `eta_A = 2.51`, `t_A* = 1.99`, `beta_A = 8.78`) -- with the
+dashed 80% confluence reference line (`0.8 * 65189.86 = 52,152` cells).
+
+```{r figure-5}
+ev_dense <- rxode2::et(seq(0, 4, by = 0.02))
+
+# Panel a: Paclitaxel 25 nM (Table S.2 row 2; Fig 5a starts at ~1.6e4 cells)
+sim_fig5a <- rxode2::rxSolve(
+  ui,
+  events = ev_dense,
+  params = c(
+    kgrowth = 0.84, theta_cc = 0.91,
+    delta_p = 93, gamma_p = 6.68, t_delay_p = 1.48, alpha_p = 0.67,
+    t0_cells = 1.6e4, af_free = 0, pf_free = pac_nM_to_pf(25), t_start_p = 1, syn = 1
+  )
+) |>
+  as.data.frame() |>
+  dplyr::mutate(panel = "a: Paclitaxel 25 nM")
+
+# Panel b: Trastuzumab 25 ug/mL (Table S.3 row 2; Fig 5b reaches ~2.9e4 at day 2, ~1.8e4 at day 4)
+sim_fig5b <- rxode2::rxSolve(
+  ui,
+  events = ev_dense,
+  params = c(
+    kgrowth = 0.79, theta_cc = 0.71,
+    eta_a = 2.51, t_delay_a = 1.99, beta_a = 8.78,
+    t0_cells = 1.5e4, af_free = tmab_ugmL_to_af(25), t_start_a = 1, pf_free = 0
+  )
+) |>
+  as.data.frame() |>
+  dplyr::mutate(panel = "b: Trastuzumab 25 ug/mL")
+
+# Verify key qualitative features of Figure 5:
+# (1) Paclitaxel 25 nM shows an immediate toxic dip after day 1 followed by regrowth to ~3.0e4 cells
+pac_t1 <- sim_fig5a$tumor_cells[which.min(abs(sim_fig5a$time - 1))]
+pac_dip <- min(sim_fig5a$tumor_cells[sim_fig5a$time >= 1 & sim_fig5a$time <= 1.6])
+pac_t4 <- tail(sim_fig5a$tumor_cells, 1)
+stopifnot(pac_dip < pac_t1)
+stopifnot(pac_t4 > pac_dip)
+stopifnot(abs(pac_t4 / cell_num_convert - 0.46) < 0.05)
+
+# (2) Trastuzumab 25 ug/mL continues growing during day 1-2 (before t_A* = 1.99 d) then declines
+tmab_t1 <- sim_fig5b$tumor_cells[which.min(abs(sim_fig5b$time - 1))]
+tmab_t2 <- sim_fig5b$tumor_cells[which.min(abs(sim_fig5b$time - 2))]
+tmab_t4 <- tail(sim_fig5b$tumor_cells, 1)
+stopifnot(tmab_t2 > tmab_t1)
+stopifnot(tmab_t4 < tmab_t2)
+
+dplyr::bind_rows(sim_fig5a, sim_fig5b) |>
+  ggplot(aes(time, tumor_cells)) +
+  geom_line(color = "#cc00aa", linewidth = 1) +
+  geom_hline(yintercept = 0.8 * cell_num_convert, linetype = "dashed", color = "red") +
+  facet_wrap(~panel) +
+  scale_y_continuous(limits = c(0, 6e4)) +
+  labs(
+    x = "Time (days)",
+    y = "Tumor cells (cells)",
+    title = "Figure 5 -- Single-agent model trajectories (24 h exposure on day 1)",
+    caption = "Replicates Figure 5 of Jarrett 2019 (dashed line = 80% confluence, 52,152 cells)."
+  ) +
+  theme_minimal()
+```
+
+### Day 4 single-agent confluence comparison (Table 3 and Tables S.1-S.3)
+
+The table below compares simulated day 4 fractionated confluence against the
+observed day 4 means and 95% confidence intervals reported in Table 3 across
+the control (median parameters from Table S.1) and all six paclitaxel single
+doses (Table S.2, initialized at day 1 confluence from Figure 3b).
+
+```{r table-3-comparison}
+pac_sets <- tibble::tribble(
+  ~regimen,           ~dose_nM, ~k,   ~theta, ~dP, ~gP,  ~tP,  ~aP,  ~t0_conf, ~obs_d4, ~ci_str,
+  "Control (median)",        0, 0.83,   0.67,   0, 6.35, 1.48, 0.68,     0.20,    0.61, "[0.55, 0.67]",
+  "Paclitaxel 10 nM",       10, 1.12,   0.72, 136, 9.63, 1.38, 0.75,     0.22,    0.45, "[0.41, 0.49]",
+  "Paclitaxel 25 nM",       25, 0.84,   0.91,  93, 6.68, 1.48, 0.67,     0.24,    0.46, "[0.43, 0.49]",
+  "Paclitaxel 50 nM",       50, 1.12,   0.49,   8, 6.03, 1.58, 0.73,     0.21,    0.38, "[0.35, 0.40]",
+  "Paclitaxel 100 nM",     100, 0.82,   0.91,  35, 5.43, 1.46, 0.66,     0.25,    0.33, "[0.32, 0.34]",
+  "Paclitaxel 250 nM",     250, 1.12,   0.45,   4, 6.67, 1.48, 0.68,     0.22,    0.30, "[0.27, 0.33]",
+  "Paclitaxel 500 nM",     500, 0.54,   0.91,  12, 5.37, 1.49, 0.58,     0.18,    0.25, "[0.21, 0.29]"
+)
+
+sim_d4 <- vapply(seq_len(nrow(pac_sets)), function(i) {
+  r <- pac_sets[i, ]
+  s <- rxode2::rxSolve(
+    ui,
+    events = ev_4d,
+    params = c(
+      kgrowth = r$k, theta_cc = r$theta,
+      delta_p = r$dP, gamma_p = r$gP, t_delay_p = r$tP, alpha_p = r$aP,
+      t0_cells = r$t0_conf * cell_num_convert,
+      af_free = 0, pf_free = pac_nM_to_pf(r$dose_nM), t_start_p = 1, syn = 1
+    )
+  )
+  tail(s$confluence, 1)
+}, numeric(1))
+
+tbl3_cmp <- pac_sets |>
+  dplyr::mutate(
+    sim_d4 = round(sim_d4, 3),
+    pct_diff = round(100 * (sim_d4 - obs_d4) / obs_d4, 1)
+  ) |>
+  dplyr::select(regimen, obs_d4, ci_str, sim_d4, pct_diff)
+
+stopifnot(all(abs(tbl3_cmp$pct_diff) < 15))
+
+tbl3_cmp |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Observed day 4 confluence" = obs_d4,
+    "Published 95% CI" = ci_str,
+    "Simulated day 4 confluence" = sim_d4,
+    "Relative difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Simulated vs. published (Table 3) day 4 fractionated confluence for control and paclitaxel monotherapy.")
+```
+
+## Sequence-dependent combination synergy (Figure 6 and Tables 4-5)
+
+Jarrett et al. (2019) showed that administering trastuzumab on day 1 followed
+by paclitaxel on day 2 (`TmAb -> Pac`) yields significantly lower day 4 tumor
+cell confluence than the reverse sequence (`Pac -> TmAb`) or simultaneous
+delivery, corresponding to calibrated synergy values `S > 1` (`S = 1.47` for
+25 nM paclitaxel + 25 ug/mL trastuzumab) versus `0 < S < 1` for `Pac -> TmAb`
+(`S = 0.09`) and simultaneous exposure (`S = 0.13`) (Table 5).
+
+Below we simulate the 25 nM paclitaxel + 25 ug/mL trastuzumab combination
+regimens with (`S` from Table 5) and without (`S = 1`) synergy, using single-agent
+drug parameters from Tables S.2 and S.3 and a representative baseline growth
+trajectory from Control Set 1 (`k = 0.36`, `theta = 0.91`, Table S.1) that
+matches the mild day 0-1 growth in Figure 6.
+
+```{r figure-6}
+combo_specs <- tibble::tribble(
+  ~regimen,            ~curve,                 ~t_start_a, ~t_start_p, ~syn,
+  "Pac -> TmAb",       "Without synergy (S=1)",         2,          1, 1.00,
+  "Pac -> TmAb",       "With synergy (Table 5)",        2,          1, 0.09,
+  "Simultaneous",      "Without synergy (S=1)",         1,          1, 1.00,
+  "Simultaneous",      "With synergy (Table 5)",        1,          1, 0.13,
+  "TmAb -> Pac",       "Without synergy (S=1)",         1,          2, 1.00,
+  "TmAb -> Pac",       "With synergy (Table 5)",        1,          2, 1.47
+)
+
+sim_combo <- dplyr::bind_rows(lapply(seq_len(nrow(combo_specs)), function(i) {
+  r <- combo_specs[i, ]
+  rxode2::rxSolve(
+    ui,
+    events = ev_dense,
+    params = c(
+      kgrowth = 0.36, theta_cc = 0.91,
+      eta_a = 2.51, t_delay_a = 1.99, beta_a = 8.78,
+      delta_p = 93, gamma_p = 6.68, t_delay_p = 1.48, alpha_p = 0.67,
+      t0_cells = 1.8e4,
+      af_free = tmab_ugmL_to_af(25),
+      pf_free = pac_nM_to_pf(25),
+      t_start_a = r$t_start_a,
+      t_start_p = r$t_start_p,
+      syn = r$syn
+    )
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(regimen = r$regimen, curve = r$curve)
+}))
+
+# Verify the headline ordering of Jarrett 2019 (Table 4 & Fig 6):
+# With Table 5 synergy, TmAb -> Pac achieves the lowest day 4 cell count,
+# followed by Simultaneous, then Pac -> TmAb.
+d4_syn <- sim_combo |>
+  dplyr::filter(curve == "With synergy (Table 5)", abs(time - 4) < 1e-9)
+
+c_tp <- d4_syn$confluence[d4_syn$regimen == "TmAb -> Pac"]
+c_sim <- d4_syn$confluence[d4_syn$regimen == "Simultaneous"]
+c_pt <- d4_syn$confluence[d4_syn$regimen == "Pac -> TmAb"]
+stopifnot(length(c_tp) == 1L, length(c_sim) == 1L, length(c_pt) == 1L)
+stopifnot(c_tp < c_sim, c_sim < c_pt)
+
+sim_combo |>
+  dplyr::filter(regimen != "Simultaneous") |>
+  ggplot(aes(time, tumor_cells, color = curve, linetype = curve)) +
+  geom_line(linewidth = 0.95) +
+  geom_hline(yintercept = 0.8 * cell_num_convert, linetype = "dashed", color = "red") +
+  facet_wrap(~regimen) +
+  scale_y_continuous(limits = c(0, 6e4)) +
+  scale_color_manual(values = c("Without synergy (S=1)" = "#cc00aa", "With synergy (Table 5)" = "#111111")) +
+  scale_linetype_manual(values = c("Without synergy (S=1)" = "solid", "With synergy (Table 5)" = "dashed")) +
+  labs(
+    x = "Time (days)",
+    y = "Tumor cells (cells)",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 6 -- Sequential paclitaxel 25 nM and trastuzumab 25 ug/mL",
+    caption = "Replicates Figure 6 of Jarrett 2019 (dashed red line = 80% confluence)."
+  ) +
+  theme_minimal()
+```
+
+```{r table-4-summary}
+combo_tbl <- d4_syn |>
+  dplyr::select(regimen, confluence) |>
+  dplyr::left_join(
+    tibble::tribble(
+      ~regimen,       ~syn_val, ~obs_d4, ~ci_str,
+      "Pac -> TmAb",      0.09,    0.33, "[0.31, 0.35]",
+      "Simultaneous",     0.13,    0.24, "[0.23, 0.25]",
+      "TmAb -> Pac",      1.47,    0.19, "[0.18, 0.20]"
+    ),
+    by = "regimen"
+  ) |>
+  dplyr::mutate(confluence = round(confluence, 3))
+
+combo_tbl |>
+  dplyr::rename(
+    "Sequence (Pac 25 nM, TmAb 25 ug/mL)" = regimen,
+    "Simulated day 4 confluence" = confluence,
+    "Calibrated S (Table 5)" = syn_val,
+    "Observed day 4 confluence (Table 4)" = obs_d4,
+    "Published 95% CI" = ci_str
+  ) |>
+  knitr::kable(caption = "Sequence-dependent day 4 confluence for paclitaxel 25 nM + trastuzumab 25 ug/mL (order preserved: TmAb -> Pac < Simultaneous < Pac -> TmAb).")
+```
+
+# Assumptions and deviations
+
+* **Paper equations vs. authors' published MATLAB code (`rhsinvitro.m` and
+  `invitroMultiGuessTmAbOnly.m`).** Following package policy, where the printed
+  equations (Equations 1-7 and Table 2) omit numerical scaling factors or
+  differ from the authors' published code, the code's implementation is used:
+  1. **Carrying capacity units (`theta_cc`).** Table 2 lists `theta` with units
+     `cells` (`0.67`), whereas `rhsinvitro.m` treats `theta` as fractionated
+     confluence and multiplies `(theta - h(Pi, t))` by `CellNumConvert =
+     areaofdish / (pi * cellradius^2) = 65189.86` cells.
+  2. **Trastuzumab scaling factors.** `rhsinvitro.m` scales `eta_A * Ab` by
+     `100 / ExpressionPerCell` (`100 / 1.94e6`) inside `Abadjust` and scales
+     `beta_A` by `1e-19` inside `d/dt(Ab)`.
+  3. **Paclitaxel uptake scaling.** `rhsinvitro.m` divides `T` by
+     `CellNumConvert` inside `d/dt(Pi)` (so uptake scales with fractional
+     confluence rather than raw cell count).
+  4. **Numerical guards.** `rhsinvitro.m` floors `Piadjust` at `1` cell if it
+     becomes negative, and replaces `Abadjust` with `abs(Abadjust)` when both
+     `Abadjust < 0` and `(1 - T / Piadjust) < 0` so two negative factors cannot
+     produce spurious positive tumor growth.
+  5. **Variable typo in uploaded `rhsinvitro.m`.** Lines 107 and 113 of the
+     GitHub copy of `rhsinvitro.m` reference `g0` where `k = params(1)` is
+     assigned on line 37; `kgrowth` (`k`) is used here.
+  6. **Trastuzumab dose volume (`Adosevolume`).** Although Methods specifies
+     100 uL media per well, `invitroMultiGuessTmAbOnly.m` converts trastuzumab
+     concentration (`ug/mL`) to free antibody molecules using `Adosevolume =
+     0.003125 mL` (`3.125 uL`), `TmAbmolweight = 145531.5 g/mol`, and `AvoNum =
+     6.02e23`. The vignette uses this exact conversion.
+* **Paclitaxel free-drug input scaling (`pf_free`).** The public GitHub
+  repository contains the ODE right-hand side (`rhsinvitro.m`) and the control
+  and trastuzumab driver scripts, but omits the paclitaxel driver script
+  (`invitroMultiGuessPacOnly.m`). Table 2 reports `Pf` in `pmol`, and a literal
+  100 uL well volume gives `0.1 * Dose_nM` pmol (`2.5 pmol` at 25 nM), which is
+  100-fold larger than compatible with Table 2 / Table S.2 `delta_P` values
+  (`0.04 x 10^2` to `1.36 x 10^2`) in `rhsinvitro.m` (causing `Piadjust` to
+  collapse negative). The model file accepts `pf_free` directly as `rhsinvitro.m`
+  does; in the vignette simulations, `pf_free = 0.001 * Dose_nM` (100-fold
+  scaled `pmol` matching `delta_P`'s `10^2` scaling, numerically equal to bath
+  concentration in uM) reproduces all six Table 3 paclitaxel single-agent arms
+  within 4-10%.
+* **Sequential media-wash re-initialization.** In `invitroMultiGuessTmAbOnly.m`,
+  the post-treatment ODE segment is re-initialized at the first observed time
+  point after the day 1 media wash (`datatimes(a+2)`), and plate-specific `(k,
+  theta)` values are calibrated for each combination experiment (not tabulated
+  separately in the supplement). The vignette simulates continuous trajectories
+  from `t = 0` using published Table S.1-S.3 parameters, which preserves the
+  qualitative dynamics of Figures 5 and 6 and the strict efficacy ordering of
+  Table 4 (`TmAb -> Pac` < `Simultaneous` < `Pac -> TmAb`).
+* **No stochastic variability or residual error.** Jarrett 2019 is a
+  deterministic ODE calibration to replicate-mean microscopy data with no IIV
+  or residual-error model; none is added.
+* **Errata check.** CrossRef (`doi:10.1038/s41598-019-49073-5`) and PubMed
+  (PMID `31492947`) were checked as of 2026-12-25; no erratum or correction
+  notice was found.

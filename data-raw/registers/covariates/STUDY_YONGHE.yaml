@@ -1,0 +1,19 @@
+names:
+- STUDY_YONGHE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = observation from Yonghe Branch Hospital (Shanghai, China); 0 = observation
+  from Huashan Hospital affiliated with Fudan University (Shanghai, China) in the
+  two-center prospective trial ChiCTR-OPN-16008848 (Zhou 2022). Subject-level (time-fixed).
+reference_category: 0 (Huashan Hospital affiliated with Fudan University).
+example_models:
+- Zhou_2022_cefoperazone.R
+- Zhou_2022_sulbactam.R
+notes: Auto-approved member of the `STUDY_<id>` family; named after the branch site
+  to avoid colliding with `STUDY_HUASHAN` (Chen 2021 tacrolimus). Both sites enrolled
+  adult HAP/VAP patients under the same protocol (Section 4.1); separate site-specific
+  proportional residual errors significantly improved the fit (Delta OFV = -25.1,
+  p < 0.001 for cefoperazone).
+gloss: canonical for the Yonghe Branch Hospital clinical study-site indicator
+section: In-vitro signaling-network perturbation inputs

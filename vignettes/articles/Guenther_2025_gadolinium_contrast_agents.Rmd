@@ -1,0 +1,425 @@
+---
+title: "Macrocyclic gadolinium-based contrast agents in cynomolgus monkeys (Guenther 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Macrocyclic gadolinium-based contrast agents in cynomolgus monkeys (Guenther 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+# The study
+
+Guenther 2025 characterises the plasma pharmacokinetics, excretion and organ
+distribution of **gadoquatrane**, a tetrameric macrocyclic gadolinium-based MRI
+contrast agent (GBCA) carrying four Gd(3+) ions per molecule, in female
+cynomolgus monkeys. A single intravenous bolus of a mixture of three
+macrocyclic GBCAs was given to the same animals so that the three compounds
+could be compared intra-individually:
+
+* **Gadoquatrane** (the investigational agent),
+* **Dy-butrol**, the dysprosium analog of gadobutrol, and
+* **Tb-DOTA**, the terbium analog of gadoterate (Gd-DOTA).
+
+The Gd(3+) ion of each comparator was replaced by a chemically similar
+lanthanide so that inductively coupled plasma mass spectrometry (ICP-MS) could
+distinguish the three co-injected compounds. Each compound was dosed at the
+same lanthanide dose, 0.1 mmol lanthanide/kg body weight. All concentrations
+and doses in this vignette are in **lanthanide (Gd, Dy or Tb) molar units**;
+because gadoquatrane carries four Gd per molecule, its Gd-molar values are four
+times the molecule-molar values.
+
+Plasma concentrations of all three compounds fell in three clearly separated
+log-linear phases (a fast distribution alpha-phase, a major elimination
+beta-phase and a slow terminal gamma-phase), so the data were fitted to a
+three-compartment model in WinNonlin. Gadoquatrane was almost exclusively
+renally excreted (about 97% of dose in urine within 24 h) and metabolically
+stable (more than 99% unchanged in plasma).
+
+```{r models}
+mods <- c(
+  "Gadoquatrane" = "Guenther_2025_gadoquatrane_cyno",
+  "Dy-butrol"    = "Guenther_2025_dybutrol_cyno",
+  "Tb-DOTA"      = "Guenther_2025_tbdota_cyno"
+)
+ui_gq <- rxode2::rxode(readModelDb(mods[["Gadoquatrane"]]))
+```
+
+* Citation: `r ui_gq$reference`
+* Article: <https://doi.org/10.1097/RLI.0000000000001211>
+  (open access, <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12588650/>)
+
+# Population
+
+The three-animal PK group were female cynomolgus monkeys (*Macaca
+fascicularis*), aged 7.5 to 10.5 years, weighing 3.1 to 6.2 kg across the eight
+study animals, confirmed healthy before the study. Each received a single IV
+bolus (< 30 s) of the three-compound mixture at 0.1 mmol of each lanthanide per
+kg. Plasma was sampled predose and at 0.033, 0.167, 0.333, 0.677, 2, 5, 8, 24,
+32, 48 h and 57-58 d; the PK parameters were derived from the concentrations up
+to 48 h. Because the parameters are reported per kilogram of body weight
+(clearance in L/h/kg, volume in L/kg), the models here are expressed per
+kilogram and carry no weight covariate.
+
+# What the paper reports, and how the model is built
+
+The paper does **not** tabulate the three-compartment micro-constants or the
+individual compartment volumes. Table 2 reports, for each compound, only the
+macro-parameters of the WinNonlin fit: total clearance (CL), steady-state
+volume of distribution (Vss), the three phase half-lives (alpha, beta, gamma),
+the total AUC, and the fraction of AUC contributed by the terminal gamma-phase.
+
+For a three-compartment intravenous model those six independent quantities
+(CL, Vss, the three disposition exponents implied by the half-lives, and the
+gamma-AUC fraction) **uniquely determine** the six model parameters
+(central volume, two peripheral volumes and two intercompartmental
+clearances). The packaged models therefore recover the clearances and volumes
+by closed-form inversion of the Table 2 macro-parameters -- this is exact
+algebra, not fitting. The reconstruction below reproduces every Table 2 value,
+and the chunk that follows confirms it against the packaged model files.
+
+```{r table2}
+tab2 <- tibble::tibble(
+  treatment = c("Gadoquatrane", "Dy-butrol", "Tb-DOTA"),
+  AUC       = c(874, 911, 866),      # umol*h/L, Table 2
+  CL        = c(0.114, 0.110, 0.115), # L/h/kg
+  Vss       = c(0.169, 0.192, 0.186), # L/kg
+  tA_min    = c(3.39, 1.97, 2.83),    # alpha half-life, min
+  tB_min    = c(61.6, 65.2, 61.8),    # beta half-life, min
+  tG_h      = c(25.3, 25.5, 25.6),    # gamma half-life, h
+  fg_pct    = c(0.459, 0.719, 0.619), # gamma-phase % of AUC
+  geoCL     = c(1.34, 1.30, 1.32),    # Geo.SD of CL
+  geoVss    = c(1.18, 1.15, 1.16)     # Geo.SD of Vss
+)
+tab2 |>
+  dplyr::select(treatment, CL, Vss, tA_min, tB_min, tG_h, fg_pct) |>
+  dplyr::rename(
+    "Compound" = treatment, "CL (L/h/kg)" = CL, "Vss (L/kg)" = Vss,
+    "alpha t1/2 (min)" = tA_min, "beta t1/2 (min)" = tB_min,
+    "gamma t1/2 (h)" = tG_h, "gamma-AUC (%)" = fg_pct
+  ) |>
+  knitr::kable(caption = "Guenther 2025 Table 2 macro-parameters used to build the models.")
+```
+
+## Closed-form reconstruction
+
+Given the dose `D` (100 umol/kg), the three disposition exponents
+(`alpha`, `beta`, `gamma` from the half-lives), `CL`, `Vss` and the gamma-AUC
+fraction `fg`, the sum-of-exponentials coefficients follow from the AUC
+(`= D/CL`), the AUMC (implied by `Vss = CL * AUMC / AUC`) and the gamma-AUC
+fraction; the coefficients convert to micro-constants and then to CL/V/Q by the
+standard mammillary relations.
+
+```{r reconstruct}
+reconstruct_3cmt <- function(tA_min, tB_min, tG_h, CL, Vss, fg_pct) {
+  ln2 <- log(2)
+  a_ex <- ln2 / (tA_min / 60)
+  b_ex <- ln2 / (tB_min / 60)
+  g_ex <- ln2 / tG_h
+  fg <- fg_pct / 100
+  cc <- g_ex * fg / CL
+  r1 <- 1 / CL - cc / g_ex
+  r2 <- Vss / CL^2 - cc / g_ex^2
+  M <- matrix(c(1 / a_ex, 1 / b_ex, 1 / a_ex^2, 1 / b_ex^2), nrow = 2, byrow = TRUE)
+  ab <- solve(M, c(r1, r2))
+  a <- ab[1]
+  b <- ab[2]
+  Vc <- 1 / (a + b + cc)
+  s <- a + b + cc
+  S <- (a * (b_ex + g_ex) + b * (a_ex + g_ex) + cc * (a_ex + b_ex)) / s
+  P <- (a * b_ex * g_ex + b * a_ex * g_ex + cc * a_ex * b_ex) / s
+  k21 <- (S + sqrt(S^2 - 4 * P)) / 2
+  k31 <- (S - sqrt(S^2 - 4 * P)) / 2
+  k10 <- a_ex * b_ex * g_ex / (k21 * k31)
+  sum1x <- (a_ex + b_ex + g_ex) - k10 - k21 - k31
+  rhs <- (a_ex * b_ex + b_ex * g_ex + a_ex * g_ex) - k10 * (k21 + k31) - k21 * k31
+  k <- solve(matrix(c(1, 1, k31, k21), nrow = 2, byrow = TRUE), c(sum1x, rhs))
+  k12 <- k[1]
+  k13 <- k[2]
+  c(
+    CL = k10 * Vc, Vc = Vc,
+    Q2 = k12 * Vc, Vp1 = k12 * Vc / k21,
+    Q3 = k13 * Vc, Vp2 = k13 * Vc / k31
+  )
+}
+
+recon <- tab2 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    p = list(reconstruct_3cmt(tA_min, tB_min, tG_h, CL, Vss, fg_pct))
+  ) |>
+  dplyr::reframe(treatment = treatment, param = names(p), value = unname(p))
+
+recon |>
+  tidyr::pivot_wider(names_from = param, values_from = value) |>
+  dplyr::rename("Compound" = treatment) |>
+  knitr::kable(
+    digits = 5,
+    caption = "Reconstructed three-compartment parameters (per kg). CL and Vc are the central clearance and volume; Q2/Vp1 the fast peripheral; Q3/Vp2 the deep (gamma) peripheral."
+  )
+```
+
+The reconstructed values match the clearances and volumes written into the
+packaged model files:
+
+```{r check-against-files}
+file_params <- function(nm) {
+  ini <- rxode2::rxode(readModelDb(nm))$iniDf
+  g <- function(p) exp(ini$est[ini$name == p])
+  c(
+    CL = g("lcl"), Vc = g("lvc"), Q2 = g("lq"),
+    Vp1 = g("lvp"), Q3 = g("lq2"), Vp2 = g("lvp2")
+  )
+}
+fp <- vapply(mods, file_params, numeric(6))
+rp <- recon |>
+  tidyr::pivot_wider(names_from = param, values_from = value) |>
+  tibble::column_to_rownames("treatment")
+# align columns and compare
+reldiff <- max(abs(t(fp)[names(mods), ] / as.matrix(rp[names(mods), colnames(t(fp))]) - 1))
+stopifnot(reldiff < 1e-3)
+cat(sprintf("Max relative difference, packaged file vs in-vignette reconstruction: %.2e\n", reldiff))
+```
+
+## The reconstruction reproduces Table 2
+
+The disposition exponents of the reconstructed model are the eigenvalues of its
+rate matrix, so the three phase half-lives, Vss and CL can be read straight
+back and compared with Table 2.
+
+```{r verify-table2}
+verify <- function(p, tA_min, tB_min, tG_h, CL, Vss) {
+  k10 <- p[["CL"]] / p[["Vc"]]
+  k12 <- p[["Q2"]] / p[["Vc"]]
+  k21 <- p[["Q2"]] / p[["Vp1"]]
+  k13 <- p[["Q3"]] / p[["Vc"]]
+  k31 <- p[["Q3"]] / p[["Vp2"]]
+  A <- matrix(c(
+    -(k10 + k12 + k13), k21, k31,
+    k12, -k21, 0,
+    k13, 0, -k31
+  ), nrow = 3, byrow = TRUE)
+  ev <- sort(-Re(eigen(A)$values), decreasing = TRUE)
+  th <- log(2) / ev
+  c(
+    tA_min = th[1] * 60, tB_min = th[2] * 60, tG_h = th[3],
+    Vss = sum(p[c("Vc", "Vp1", "Vp2")]), CL = k10 * p[["Vc"]]
+  )
+}
+chk <- tab2 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    v = list(verify(
+      reconstruct_3cmt(tA_min, tB_min, tG_h, CL, Vss, fg_pct),
+      tA_min, tB_min, tG_h, CL, Vss
+    )),
+    pct_tA = 100 * (v[["tA_min"]] / tA_min - 1),
+    pct_tB = 100 * (v[["tB_min"]] / tB_min - 1),
+    pct_tG = 100 * (v[["tG_h"]] / tG_h - 1),
+    pct_Vss = 100 * (v[["Vss"]] / Vss - 1),
+    pct_CL = 100 * (v[["CL"]] / CL - 1)
+  ) |>
+  dplyr::ungroup()
+
+# The reconstruction is exact algebra; the residual is pure floating point.
+stopifnot(with(chk, max(abs(c(pct_tA, pct_tB, pct_tG, pct_Vss, pct_CL))) < 1e-6))
+
+chk |>
+  dplyr::transmute(
+    Compound = treatment,
+    "alpha t1/2 err %" = pct_tA, "beta t1/2 err %" = pct_tB,
+    "gamma t1/2 err %" = pct_tG, "Vss err %" = pct_Vss, "CL err %" = pct_CL
+  ) |>
+  knitr::kable(digits = 8, caption = "Reconstructed model vs Table 2: per cent error (all essentially zero).")
+```
+
+# Typical-value plasma profiles (replicates Figure 2)
+
+Simulating each packaged model with its random effects zeroed reproduces the
+three-phase decline of Figure 2. The dose is a single 100 umol/kg IV bolus into
+the central compartment.
+
+```{r typical-sim}
+grid <- sort(unique(c(
+  seq(0, 2, by = 1 / 600), seq(2, 48, by = 0.05), seq(48, 240, by = 0.5)
+)))
+
+sim_typical <- function(nm) {
+  mod <- rxode2::zeroRe(rxode2::rxode(readModelDb(nm)))
+  ev <- rxode2::et(amt = 100, cmt = "central")
+  ev <- rxode2::et(ev, grid)
+  rxode2::rxSolve(mod, ev, returnType = "data.frame")[, c("time", "Cc")]
+}
+
+typ <- dplyr::bind_rows(lapply(names(mods), function(tr) {
+  cbind(treatment = tr, sim_typical(mods[[tr]]))
+}))
+
+ggplot(dplyr::filter(typ, time <= 48, Cc > 0), aes(time, Cc, colour = treatment)) +
+  geom_line(linewidth = 0.7) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (umol Ln/L)", colour = NULL,
+    title = "Typical-value profiles over 48 h (replicates Figure 2)"
+  ) +
+  theme_bw()
+```
+
+At 24 h the gadoquatrane typical concentration is below 0.1 umol Gd/L, as the
+paper reports:
+
+```{r c24}
+c24 <- typ |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(Cc_24h = approx(time, Cc, 24)$y, .groups = "drop")
+stopifnot(c24$Cc_24h[c24$treatment == "Gadoquatrane"] < 0.1)
+knitr::kable(c24, digits = 4, caption = "Typical plasma concentration at 24 h (umol Ln/L).")
+```
+
+# Between-animal variability
+
+Inter-individual variability is carried from the reported geometric SDs of CL
+and Vss across the three PK-group animals (omega SD on the log scale =
+ln(geometric SD)), applied to clearance and the central volume. A small virtual
+cohort shows the resulting spread.
+
+```{r cohort, fig.height = 4}
+set.seed(1234)
+rxode2::rxSetSeed(1234)
+n_sub <- 100L
+
+sim_cohort <- function(nm) {
+  mod <- rxode2::rxode(readModelDb(nm))
+  ev <- rxode2::et(amt = 100, cmt = "central")
+  ev <- rxode2::et(ev, seq(0, 48, by = 0.1))
+  rxode2::rxSolve(mod, ev, nSub = n_sub, returnType = "data.frame")
+}
+
+coh <- dplyr::bind_rows(lapply(names(mods), function(tr) {
+  cbind(treatment = tr, sim_cohort(mods[[tr]]))
+}))
+
+band <- coh |>
+  dplyr::filter(Cc > 0, time > 0) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    gmean = exp(mean(log(Cc))),
+    lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(band, aes(time, gmean, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 0.6) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (umol Ln/L)",
+    colour = NULL, fill = NULL,
+    title = "Virtual cohort: geometric mean and 5th-95th percentiles (N = 100 per compound)"
+  ) +
+  theme_bw()
+```
+
+# PKNCA check against the reported exposure
+
+Non-compartmental analysis of the typical-value profiles recovers the AUC,
+clearance and terminal half-life, which are compared with the Table 2 values.
+Because the models were built from those same macro-parameters, this is an
+implementation check (encoding, units, dose) rather than an independent
+estimate; it confirms the packaged ODE system behaves as intended.
+
+```{r pknca}
+conc <- typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(treatment, id = 1L, time, conc = Cc)
+dose <- tibble::tibble(treatment = names(mods), id = 1L, time = 0, amt = 100)
+
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, conc ~ time | treatment + id, concu = "umol/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose, amt ~ time | treatment + id, doseu = "umol"),
+  intervals = data.frame(
+    start = 0, end = Inf,
+    cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+  )
+))
+nca <- as.data.frame(res$result)
+
+ref <- tab2 |>
+  dplyr::transmute(treatment, aucinf.obs = AUC)
+cmp_auc <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = ref,
+  by = "treatment",
+  params = "aucinf.obs",
+  units = c(aucinf.obs = "umol*h/L"),
+  tolerance_pct = 3
+)
+knitr::kable(cmp_auc, caption = "AUC0-inf: PKNCA on the packaged model (Simulated) against Table 2 (Reference).")
+```
+
+```{r pknca-gate}
+wide <- nca |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(tab2, by = "treatment") |>
+  dplyr::mutate(
+    pct_auc = 100 * (aucinf.obs / AUC - 1),
+    pct_cl = 100 * (cl.obs / CL - 1),
+    pct_thalf = 100 * (half.life / tG_h - 1)
+  )
+# AUC and CL carry only trapezoid/extrapolation error; the terminal half-life
+# is the gamma phase read back from the fit.
+stopifnot(
+  max(abs(wide$pct_auc)) < 3,
+  max(abs(wide$pct_cl)) < 3,
+  max(abs(wide$pct_thalf)) < 3
+)
+wide |>
+  dplyr::transmute(
+    Compound = treatment,
+    "AUC err %" = pct_auc, "CL err %" = pct_cl, "Terminal t1/2 err %" = pct_thalf
+  ) |>
+  knitr::kable(digits = 3, caption = "PKNCA on the packaged model vs Table 2: per cent error.")
+```
+
+# Assumptions and deviations
+
+* **Micro-parameters recovered by closed-form inversion.** Guenther 2025
+  Table 2 reports only macro-parameters (CL, Vss, the three phase half-lives,
+  AUC and the gamma-AUC fraction). Those six quantities uniquely determine the
+  three-compartment model, so the compartment volumes and intercompartmental
+  clearances were recovered algebraically, not fitted. The reconstruction
+  reproduces every Table 2 value exactly (verification table above).
+* **Per-kilogram parameterisation; no weight covariate.** Table 2 reports CL in
+  L/h/kg and Vss in L/kg, so the models are expressed per kilogram of body
+  weight and body weight (3.1-6.2 kg) is not carried as a covariate.
+* **Lanthanide molar units.** Concentrations and doses are in lanthanide
+  (Gd, Dy, Tb) molar units, as measured by ICP-MS. Gadoquatrane carries four
+  Gd per molecule, so Gd-molar values are four times the molecule-molar values.
+* **IIV attached to CL and the central volume.** The reported geometric SDs of
+  CL and Vss (Table 2) are the only variability information; they are mapped to
+  log-scale omega SDs (ln of the geometric SD) on clearance and the central
+  volume. The Vss variability is attached to the central volume because the
+  paper does not resolve variability of the individual peripheral volumes. The
+  peripheral clearances and volumes carry no IIV.
+* **No residual-error model.** The paper presents plasma data as geometric
+  means with no residual-error model, so the proportional residual SD is fixed
+  at zero rather than invented. The spread in the virtual cohort comes from the
+  IIV on CL and the central volume.
+* **Comparator compounds are lanthanide analogs.** Dy-butrol and Tb-DOTA are
+  the dysprosium and terbium analogs of gadobutrol and gadoterate, used so the
+  three co-injected compounds could be distinguished analytically; the authors
+  expect them to behave pharmacokinetically like the Gd versions.
+* **Uncertain phase half-lives.** The alpha-phase half-lives were poorly
+  determined by sparse early sampling (reported geometric SDs up to 5.62) and
+  the gamma-phase half-life (~25 h) is described as a rough estimate because
+  sampling extended only to 48 h. The reconstruction faithfully reproduces the
+  reported point estimates regardless.

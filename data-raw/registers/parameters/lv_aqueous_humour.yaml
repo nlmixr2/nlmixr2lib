@@ -1,0 +1,24 @@
+names:
+- lv_aqueous_humour
+type: log-transformed-pk
+role: Volume of distribution of the anterior-chamber aqueous humour (`aqueous_humour`
+  compartment, volume). The bare form `v_aqueous_humour` is used inside `model()`.
+source_aliases:
+- alias: V4
+  note: '`V4` -- Djebli 2017 Table 1 (''V4 (uL)'', rabbit anterior-segment ocular
+    PK).'
+  from: bullet
+- alias: VAq
+  note: '`VAq` -- Toffoletto 2023 Table II (rabbit ocular PK, bare fixed form `v_aqueous_humour`).'
+  from: bullet
+- alias: VA
+  note: '`VA` -- Diack 2024 Figure 1 and Table 3 (''VA (mL)'' = 0.253 mL = 0.000253
+    L).'
+  from: bullet
+example_models:
+- Djebli_2017_FV60165_rabbit.R
+- Diack_2024_faricimab.R
+notes: Sibling of `lv_vitreous` in the `lv_<compartment>` ocular-anatomy family; British
+  spelling matches the canonical compartment name `aqueous_humour`.
+gloss: canonical log-transformed aqueous-humour volume
+section: Paper-named mechanistic parameters

@@ -139,7 +139,7 @@ knitr::kable(ini_tab, caption = "ini() values. Log-scale entries back-transform 
 
 | Parameter | Table 1 value | Model entry |
 |---|---|---|
-| kgrowth | 1.10 /h (fixed) | `lkgrowth` |
+| kgrowth | 1.10 /h (fixed) | `lkgrow` |
 | kdeath | 0.179 /h (fixed) | `lkdeath` |
 | Bmax vitro / vivo | 9.86 log10 CFU/mL / 9.08 log10 CFU/g (fixed) | `lbmax`, `lbmax_thigh` |
 | RES vitro / vivo | 0.877 / 0.555 log10 | `addSd_log_cfu_invitro`, `addSd_log_cfu_thigh` |

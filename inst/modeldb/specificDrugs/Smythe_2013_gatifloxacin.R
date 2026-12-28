@@ -177,11 +177,11 @@ Smythe_2013_gatifloxacin <- function() {
     # (a typical 70-kg male with median CLCR 94 mL/min and FFM 55 kg).
 
     lclgfr  <- log(6.17);   label("Typical GFR-mediated oral clearance (CL/F_GFR)_STD at the reference patient (L/h)")    # Smythe 2013 Table 2: (CL/F_GFR)_STD = 6.17 L/h (RSE 9.7%)
-    lclother<- log(5.11);   label("Typical non-GFR oral clearance (CL/F_Other)_STD at the reference patient (L/h)")        # Smythe 2013 Table 2: (CL/F_Other)_STD = 5.11 L/h (RSE 15.4%)
+    lcl_other<- log(5.11);   label("Typical non-GFR oral clearance (CL/F_Other)_STD at the reference patient (L/h)")        # Smythe 2013 Table 2: (CL/F_Other)_STD = 5.11 L/h (RSE 15.4%)
     lvc     <- log(141);    label("Typical apparent volume of distribution (V/F)_STD at the reference patient (L)")        # Smythe 2013 Table 2: (V/F)_STD = 141 L (RSE 2.7%)
     lka     <- log(4.13);   label("Absorption rate constant ka from the final transit compartment to central (1/h)")       # Smythe 2013 Table 2: ka = 4.13 1/h (RSE 13.5%)
     lmtt    <- log(0.65);   label("Mean transit time of the Savic transit-absorption chain (h)")                            # Smythe 2013 Table 2: MTT = 0.65 h (RSE 8.1%)
-    lnn     <- log(12.6);   label("Number of transit compartments N (Savic chain, non-integer allowed) (unitless)")        # Smythe 2013 Table 2: N = 12.6 (RSE 19.7%)
+    lntr     <- log(12.6);   label("Number of transit compartments N (Savic chain, non-integer allowed) (unitless)")        # Smythe 2013 Table 2: N = 12.6 (RSE 19.7%)
 
     # Bioavailability: first-dose F is fixed at 1 (Table 2: 'F first dose
     # = 1 FIX'); steady-state F is reduced by 11.7% relative to first dose.
@@ -249,7 +249,7 @@ Smythe_2013_gatifloxacin <- function() {
     # (the FFM of the reference 70-kg male per Table 2 footnote). The IIV
     # eta etalcl and the IOV eta iov_cl ride on this arm so total CL/F
     # variability inherits the published 33% CV IIV and 33% CV IOV.
-    cl_other <- exp(lclother + etalcl + iov_cl) * (FFM / 55)^0.75
+    cl_other <- exp(lcl_other + etalcl + iov_cl) * (FFM / 55)^0.75
     cl       <- cl_gfr + cl_other
     # Apparent volume: linear in FFM, reference 55 kg. IIV + IOV.
     vc       <- exp(lvc + etalvc + iov_vc) * (FFM / 55)
@@ -261,10 +261,10 @@ Smythe_2013_gatifloxacin <- function() {
     # Mean transit time and chain length. ktr derived as (N + 1)/MTT per
     # Smythe 2013 equation 1.
     mtt      <- exp(lmtt + iov_mtt)
-    nn       <- exp(lnn)
+    ntr       <- exp(lntr)
     # ktr is the per-transit-compartment first-order rate; consumed
     # internally by rxode2's analytical transit() function.
-    ktr      <- (nn + 1) / mtt
+    ktr      <- (ntr + 1) / mtt
 
     # 4. Bioavailability. First-dose occasion gets the fixed F = 1; the
     # steady-state occasion gets F = 1 * (1 - 0.117) = 0.883. Encoded as
@@ -279,7 +279,7 @@ Smythe_2013_gatifloxacin <- function() {
     # input rate (the same pattern as Wilkins 2008 / Vinnard 2017 /
     # vanderWalt 2013 transit-absorption models in nlmixr2lib).
     kel <- cl / vc
-    d/dt(depot)   <- transit(nn, mtt, fbio) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fbio) - ka * depot
     d/dt(central) <-                          ka * depot - kel * central
     f(depot) <- 0
 

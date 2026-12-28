@@ -55,6 +55,11 @@ Mann_2022_respiratory_physiology <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "p2",
+    "w_baseline"
+  )
+
   compartmentData <- list(
     palv_co2 = list(
       analyte = "CO2 partial pressure in alveoli",
@@ -278,7 +283,7 @@ Mann_2022_respiratory_physiology <- function() {
     # b_max and applied at the alveolar gas ODE site.
 
     # ===== Alveolar / gas-exchange parameters =====
-    v_a         <- fixed(3.28)
+    v_alveolar         <- fixed(3.28)
     label("Alveolar volume V_A (L)")                                                         # FDA delaypars.R: V_A = 3.28
     p_i_co2     <- fixed(0.0)
     label("Inspired CO2 partial pressure P_I_co2; room-air = 0 (mmHg)")                     # FDA delaypars.R: P_I_co2 = 0
@@ -324,7 +329,7 @@ Mann_2022_respiratory_physiology <- function() {
     label("Spencer CO2-asymptote C2Spencer (not stated)")                                               # FDA delaypars.R: C2Spencer = 86.11
 
     # ===== Brain and tissue physiology =====
-    qb0_lmin    <- fixed(0.75)
+    q_brain    <- fixed(0.75)
     label("Baseline cerebral blood flow Qb0 (L/min)")                                       # FDA delaypars.R: Qb0 = 0.75/60 L/s = 0.75 L/min
     qt0_lmin    <- fixed(4.25)
     label("Baseline non-brain (peripheral tissue) blood flow Qt0 (L/min)")                  # FDA delaypars.R: Qt0 = 4.25/60 L/s = 4.25 L/min
@@ -536,7 +541,7 @@ Mann_2022_respiratory_physiology <- function() {
     # ===== Blood flow control (Magosso / Ursino with Mann cardiac-arrest decay) =====
     # Baseline blood flows are modulated by chemoreflex states yco2, yo2.
     # The Mann cardiac-arrest decay enters as im_arrest (multiplier 0..1).
-    qb <- qb0_lmin * (1 + (yco2 + yo2)) * im_arrest
+    qb <- q_brain * (1 + (yco2 + yo2)) * im_arrest
     qt <- qt0_lmin * (1 + rou_factor * yo2) * im_arrest
     q_total <- qb + qt
 
@@ -580,7 +585,7 @@ Mann_2022_respiratory_physiology <- function() {
     # drops out and the same formula gives identical dimensionless
     # values.
     psai_co2 <- ((aco2_drive + bco2_drive / (1 + exp(-(p_a_co2 - cco2_drive) / dco2_drive))) *
-                 1500 / 100 / 1000 + qb0_lmin) / qb0_lmin - 1
+                 1500 / 100 / 1000 + q_brain) / q_brain - 1
 
     # psai_o2: O2 exponential input to peripheral chemoreflex.
     psai_o2_raw <- c1o2_drive * (exp(-p_a_o2 / c2o2_drive) -
@@ -659,9 +664,9 @@ Mann_2022_respiratory_physiology <- function() {
     # operating point and over-stressing the chemoreflex when opioid hits.
     venti_alveolar <- venti * b_max
     d/dt(palv_co2) <- (venti_alveolar * (p_i_co2 - palv_co2) +
-                      lumbda * q_total * (1 - s1_shunt) * (c_v_co2 - c_e_co2)) / v_a
+                      lumbda * q_total * (1 - s1_shunt) * (c_v_co2 - c_e_co2)) / v_alveolar
     d/dt(palv_o2)  <- (venti_alveolar * (p_i_o2_init - palv_o2) +
-                      lumbda * q_total * (1 - s1_shunt) * (c_v_o2 - c_e_o2)) / v_a
+                      lumbda * q_total * (1 - s1_shunt) * (c_v_o2 - c_e_o2)) / v_alveolar
 
     # Brain blood-gas concentrations (FDA lines 599-600). Metabolism
     # terms multiplied by safety clamp m_o2_safety_brain so both CO2

@@ -1,0 +1,30 @@
+names:
+- PRIOR_ANTICANCER
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received any prior anticancer therapy (cytotoxic chemotherapy,
+  radiotherapy, hormonal therapy, targeted therapy, immunotherapy, or surgical debulking
+  with adjuvant intent) before the start of the analyzed treatment, 0 = treatment-naive.
+  Broader than `LINE_1L`, which is specifically a treatment-line indicator restricted
+  to systemic drug therapy lines. `PRIOR_ANTICANCER` captures the full clinical concept
+  of prior cancer treatment exposure as used in cytotoxic-chemotherapy myelosuppression
+  analyses, where any prior anticancer modality may have depleted the bone-marrow
+  proliferating pool and therefore affects baseline ANC.
+reference_category: 0 (treatment-naive; no prior anticancer therapy of any modality).
+source_aliases:
+- alias: PC
+  note: '`PC` (Kloft 2006 / Netterberg 2017 NM-TRAN convention for "previous anticancer
+    therapy"; values 0 = naive, 1 = had prior anticancer therapy) -- used in `Netterberg_2017_docetaxel.R`.'
+  from: bullet
+example_models: Netterberg_2017_docetaxel.R
+notes: 'Distinct from `LINE_1L` (which is the inverse semantics for systemic-drug
+  therapy lines only) and `PRIOR_TNF` / `PRIOR_BIO` (which are modality-specific to
+  anti-TNF / biologic exposure in inflammatory-disease cohorts). Use `PRIOR_ANTICANCER`
+  when the source paper''s covariate counts any anticancer modality (including radiotherapy
+  and surgery) as prior exposure. When a future paper restricts the indicator to cytotoxic
+  chemotherapy alone, use `LINE_1L` (with values inverted: paper''s `PRIOR_CHEMO =
+  1 - LINE_1L`). When a paper distinguishes prior chemotherapy from prior radiotherapy,
+  register a parallel `PRIOR_RADIATION` canonical.'
+gloss: canonical for prior anticancer therapy of any modality
+section: Concomitant / prior medication
