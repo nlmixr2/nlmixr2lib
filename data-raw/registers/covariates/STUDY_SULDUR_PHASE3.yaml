@@ -1,0 +1,18 @@
+names:
+- STUDY_SULDUR_PHASE3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the Phase 3 study CS2514-2017-0004 (infections
+  caused by *Acinetobacter baumannii-calcoaceticus* complex) of the Cammarata 2024
+  pooled sulbactam-durlobactam popPK analysis; 0 = otherwise. Paired with `STUDY_SULDUR_PHASE2`;
+  both indicators 0 selects the six Phase 1 studies.
+reference_category: 0 with `STUDY_SULDUR_PHASE2` also 0 (Phase 1 studies).
+example_models:
+- Cammarata_2024_sulbactam_durlobactam.R
+- Larson_2026_sulbactam_durlobactam_pediatric_allometry.R
+- Larson_2026_sulbactam_durlobactam_pediatric_allometry_crcl.R
+notes: Specific scope; see `STUDY_SULDUR_PHASE2` for the full family rationale and
+  the pair-of-indicators convention.
+gloss: canonical for Cammarata 2024 sulbactam-durlobactam phase 3 study cohort indicator
+section: Formulation / assay / study

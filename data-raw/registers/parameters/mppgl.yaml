@@ -1,0 +1,10 @@
+names:
+- mppgl
+type: paper-named-param
+role: Microsomal protein per gram of liver.
+example_models:
+- AbdullahKoolmees_2024_voriconazole_pbpk.R
+- Freriksen_2020_dolutegravir_pregnancy_pbpk.R
+- Jones_2013_perfusionLimited_pbpk.R
+gloss: canonical microsomal protein per gram of liver
+section: Paper-named mechanistic parameters

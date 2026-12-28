@@ -121,7 +121,7 @@ Moein_2024_apitolisib_mouse <- function() {
     #   ks = kmax * I^gamma2 / (ki50^gamma2 + I^gamma2),  I = 100 - %pAkt
     # ------------------------------------------------------------------
     lp       <- log(0.0057); label("Net tumor growth rate constant p; Kg in the paper (1/h)")                                       # Table 3: Kg = 0.0057 1/h (RSE 3.9%)
-    lkmax     <- log(0.0194); label("Maximum tumor shrinkage rate constant kmax (1/h)")                              # Table 3: Kmax = 0.0194 1/h (RSE 43.2%)
+    lkkill     <- log(0.0194); label("Maximum tumor shrinkage rate constant kmax (1/h)")                              # Table 3: Kmax = 0.0194 1/h (RSE 43.2%)
     lki50     <- log(67.2);   label("Percent pAkt inhibition giving 50% of kmax, ki50 (%)")          # Table 3: KI50 = 67.2 %pAkt inhibition (RSE 12.6%)
     lhill_ks  <- log(9.4);    label("Sigmoidicity factor of the pAkt-inhibition/shrinkage curve, gamma2 (unitless)") # Table 3: gamma2 = 9.4 (RSE 208.5%)
 
@@ -144,7 +144,7 @@ Moein_2024_apitolisib_mouse <- function() {
     # values are variances and not SDs.
     # ------------------------------------------------------------------
     etalp   ~ 0.0276  # Table 3: IIV Kg variance = 0.0276 (RSE 29.6%, Variability 16.6%, shrinkage 22.6%)
-    etalkmax ~ 0.0529  # Table 3: IIV Kmax variance = 0.0529 (RSE 54.6%, Variability 23.0%, shrinkage 45.8%)
+    etalkkill ~ 0.0529  # Table 3: IIV Kmax variance = 0.0529 (RSE 54.6%, Variability 23.0%, shrinkage 45.8%)
 
     # ------------------------------------------------------------------
     # Residual error.
@@ -170,7 +170,7 @@ Moein_2024_apitolisib_mouse <- function() {
     kin          <- exp(lkin)
     hill_pakt    <- exp(lhill_pakt)
     p            <- exp(lp + etalp)
-    kmax         <- exp(lkmax + etalkmax)
+    kmax         <- exp(lkkill + etalkkill)
     ki50         <- exp(lki50)
     hill_ks      <- exp(lhill_ks)
     rbase_tumor  <- exp(lrbase_tumor)

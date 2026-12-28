@@ -52,7 +52,7 @@ Each model has:
 * a sigmoidal Emax kill by each drug, whose Emax falls in proportion to the
   fraction of bacteria in an "adapted" state (`aron_caz`, `aron_col`) --
   an empirical two-state adaptive-resistance model per drug, switched on only
-  while that drug is present, with no reversal (`koff = 0`);
+  while that drug is present, with no reversal (`k_resistance_off = 0`);
 * Bliss independence as the additivity criterion, with each kill rate
   normalised by the larger of the two mono-drug Emax values (Code S2);
 * a general pharmacodynamic interaction (GPDI) term through which colistin
@@ -91,10 +91,10 @@ lower limit of quantification of 200 CFU/mL (2.3 log10 CFU/mL).
 | Element | Source location | Value(s) in the files |
 |---|---|---|
 | Sigmoidal Emax kill | Eq 1 | `emax_*`, `ec50_*`, `hill_*` |
-| Two-state adaptive resistance | Eqs 2-3; Code S2 `DADT(4)`-`DADT(7)` | `aron_*` / `aroff_*`, `kon_*`, `koff` |
+| Two-state adaptive resistance | Eqs 2-3; Code S2 `DADT(4)`-`DADT(7)` | `aron_*` / `aroff_*`, `kon_*`, `k_resistance_off` |
 | Emax reduced by the adapted fraction | Eq 4; Code S2 `E_ADAPT_CZA = AR_CZA*A(4)` | `armax_*` |
 | Adaptation only while the drug is present | Code S2 `IF(A(1).GT.0) ADAPT_CZA=KON_CZA` | `kon_*_i <- kon_* * (CONC > 0)` |
-| Logistic growth on the linear CFU scale | Eq 5; Code S2 `DADT(3)`, `A_0(3)=10**INOC` | `kg`, `log10bmax`, `log10inoc` |
+| Logistic growth on the linear CFU scale | Eq 5; Code S2 `DADT(3)`, `A_0(3)=10**INOC` | `kgrow`, `log10_cfumax`, `log10_cfu0` |
 | Bliss independence, normalised by max Emax | Code S2 `E_COMB` | `emax_norm`, `kill_comb` |
 | GPDI interaction | Eq 6; Code S2 `INTERACTION` | `int_col_caz`, `ec50int_col_caz`, `hillint_col_caz` |
 | Victim parameter (EC50 vs Emax) | Table 2 rows `INT_EC50` / `INT_Emax`; Results | EC50 for NARA1295/1584/1182, Emax for NARA864 |
@@ -135,9 +135,9 @@ RES_ADD,1.74,1.01,1.44,2.25
 file_values <- function(m) {
   th <- m$theta
   c(
-    INOC = th[["log10inoc"]], KG = th[["kg"]], Bmax = th[["log10bmax"]],
+    INOC = th[["log10_cfu0"]], KG = th[["kgrow"]], Bmax = th[["log10_cfumax"]],
     Emax_CZA = th[["emax_caz"]], EC50_CZA = th[["ec50_caz"]],
-    gamma_CZA = th[["hill_caz"]], KON_CZA = th[["kon_caz"]], KOFF = th[["koff"]],
+    gamma_CZA = th[["hill_caz"]], KON_CZA = th[["kon_caz"]], KOFF = th[["k_resistance_off"]],
     ARmax_CZA = 100 * th[["armax_caz"]],
     Emax_CST = th[["emax_col"]], EC50_CST = th[["ec50_col"]],
     gamma_CST = th[["hill_col"]], KON_CST = th[["kon_col"]],
@@ -199,7 +199,7 @@ solve_typical <- function(mod, panels, times = seq(0, 30, by = 0.25)) {
 # Carrying capacity and inoculum
 
 With no drug the model is a pure logistic growth curve: it starts at
-`10^INOC` and settles at `10^Bmax`. A mis-transcribed `log10bmax` or a missed
+`10^INOC` and settles at `10^Bmax`. A mis-transcribed `log10_cfumax` or a missed
 `10^` back-transform shows up here immediately.
 
 ```{r growth-control}
@@ -211,8 +211,8 @@ gc_chk <- gc |>
   select(isolate, time, log_cfu) |>
   pivot_wider(names_from = time, values_from = log_cfu, names_prefix = "t") |>
   mutate(
-    inoc = vapply(isolate, function(i) mods[[i]]$theta[["log10inoc"]], numeric(1)),
-    bmax = vapply(isolate, function(i) mods[[i]]$theta[["log10bmax"]], numeric(1))
+    inoc = vapply(isolate, function(i) mods[[i]]$theta[["log10_cfu0"]], numeric(1)),
+    bmax = vapply(isolate, function(i) mods[[i]]$theta[["log10_cfumax"]], numeric(1))
   )
 knitr::kable(gc_chk, digits = 3)
 stopifnot(

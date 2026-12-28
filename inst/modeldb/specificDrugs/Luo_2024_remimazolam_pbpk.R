@@ -124,7 +124,7 @@ Luo_2024_remimazolam_pbpk <- function() {
   ini({
     # ================= REMIMAZOLAM =================
     # Luo 2024 Table 2. Clearances converted mL/min -> L/min.
-    lcl_int_h            <- fixed(log(79.21296));     label("remimazolam hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 79,212.96 mL/min (footnote c, recalculated from CL_L,b); CLb 1180 mL/min [ref 75]
+    lclint_hepatic            <- fixed(log(79.21296));     label("remimazolam hepatic CES1 intrinsic clearance (L/min)")  # Table 2: CLint 79,212.96 mL/min (footnote c, recalculated from CL_L,b); CLb 1180 mL/min [ref 75]
     lvc                  <- fixed(log(15.0768));      label("remimazolam systemic apparent volume of distribution (L)")  # Table 2: Vsys 15.0768 L [ref 76] (footnote f)
     lk12                 <- fixed(log(0.01638));      label("remimazolam central -> peripheral1 rate K12 (1/min)")  # Table 2: K12 0.01638 1/min [ref 76] (footnote f)
     lk21                 <- fixed(log(0.000476));     label("remimazolam peripheral1 -> central rate K21 (1/min)")  # Table 2: K21 0.000476 1/min [ref 76] (footnote f)
@@ -198,7 +198,7 @@ Luo_2024_remimazolam_pbpk <- function() {
     fu_p_i   <- 1 / (1 + (1 - fu_p) * r_alb / fu_p)
     fu_b_i   <- fu_p_i / bpr
     v_sys    <- exp(lvc) * (fu_p_i / fu_p)
-    cl_int_h <- exp(lcl_int_h) * f_ces1 * f_liver
+    clint_hepatic <- exp(lclint_hepatic) * f_ces1 * f_liver
     k12 <- exp(lk12)
     k21 <- exp(lk21)
     k13 <- exp(lk13)
@@ -223,7 +223,7 @@ Luo_2024_remimazolam_pbpk <- function() {
 
     # Hepatic CES1 hydrolysis flux (mg/min): Eq S7 loss term for the parent
     # only; CES1 inactivates this drug so no active metabolite is formed.
-    hydrolysis <- cl_int_h * fu_b_i * eff_liver
+    hydrolysis <- clint_hepatic * fu_b_i * eff_liver
 
     # ============================================================
     # 6. ODE system (Luo 2024 Supplementary Material).

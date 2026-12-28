@@ -1,0 +1,36 @@
+names:
+- CONMED_RIFAMPICIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered rifampicin (rifampin) during the observation
+  interval (typically 600 mg once daily oral), 0 = no concomitant rifampicin. Rifampicin
+  is the FDA index **strong** CYP3A4 inducer and also induces CYP2C9 / CYP2C19 / UGT
+  and P-glycoprotein, so per-model `notes` should record which pathways the source
+  attributes the effect to. Because induction requires enzyme turnover, the indicator
+  is time-varying with a multi-day onset and offset when a source models the induction
+  time course explicitly; time-fixed in fixed-sequence DDI arms that dose to steady-state
+  induction before the victim dose. Distinct from [[CONMED_RPT]] (rifapentine at full
+  CYP3A4 induction) and from the class-level [[CONMED_CYP3A4_IND]].
+reference_category: 0 (no concomitant rifampicin).
+source_aliases:
+- alias: rifampicin
+  note: '`rifampicin` / `rifampin` -- both spellings appear in source manuscripts
+    (INN is rifampicin, USAN is rifampin); standardize the column name to `CONMED_RIFAMPICIN`.
+    Used in `Jaiswal_2025_dordaviprone.R` (Jaiswal 2025 Figure 3 forest plot arm,
+    rifampicin 600 mg once daily).'
+  from: bullet
+example_models:
+- Jaiswal_2025_dordaviprone.R
+- Huth_2019_siponimod.R
+- Nassar_2022_midazolam.R
+- Naidoo_2025_dolutegravir.R
+- Kawuma_2022_dolutegravir.R
+- Kawuma_2023_dolutegravir.R
+- Huth_2022_remibrutinib.R
+notes: Auto-approved member of the `CONMED_<INN>` family (INN = rifampicin). Sources
+  that model the induction onset / washout time course should carry the covariate
+  as time-varying rather than registering a separate steady-state-induction canonical.
+gloss: canonical for concomitant rifampicin (strong CYP3A4 inducer) coadministration
+  indicator
+section: Concomitant / prior medication

@@ -1,0 +1,12 @@
+names:
+- vp_adipose
+role: Vascular concentration in adipose tissue.
+source_aliases:
+- alias: vp_ad
+  note: '`vp_ad` -- deprecated.'
+  from: bullet
+example_models:
+- Parhiz_2024_mRNALNP.R
+- Shah_2012_mAb_PBPK.R
+gloss: canonical PBPK adipose vascular concentration
+section: PBPK vascular-concentration compartments (vp_<organ> namespace)

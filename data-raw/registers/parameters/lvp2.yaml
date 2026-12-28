@@ -1,0 +1,8 @@
+names:
+- lvp2
+type: log-transformed-pk
+role: Apparent volume of the second peripheral compartment in 3-compartment models
+  (volume).
+notes: Pairs with `peripheral2` compartment and inter-compartmental clearance `lq2`.
+gloss: canonical log-transformed second peripheral volume
+section: Log-transformed structural PK parameters

@@ -1,0 +1,27 @@
+names:
+- ADA_SIGNAL_TO_NOISE
+type: continuous
+scope: general
+units: (ratio)
+description: Continuous anti-drug antibody (ADA) immunoassay signal-to-negative-control
+  ratio (S/N), defined as the sample assay signal divided by the signal of pooled
+  drug-naive negative-control plasma (time-varying; matched in time to the PK sample).
+  Strictly positive and measured in every sample regardless of ADA positivity status,
+  with ADA-negative samples taking values near 1 (around the assay screening cut point
+  factor, e.g. S/N = 1.05 in the founding assay) and strongly positive samples reaching
+  >1000. Uncalibrated and specific to the originating assay platform; never pool numerically
+  across assays.
+example_models: Ding_2024_adalimumab.R
+notes: 'Reference: strictly positive (~1 when ADA-negative); enters with power scaling
+  `(ADA_SIGNAL_TO_NOISE / ref)^exponent` (reference 30 in `Ding_2024_adalimumab.R`).
+  Distinct from [[ADA_TITER]] (a reciprocal dilution factor whose load-bearing semantic
+  is a 0- or 1-encoding for negatives, whereas S/N is an observed continuous ratio
+  on every sample), from [[CONC_ADA_NGML]] and [[CONC_ADA_AUML]] (calibrated concentrations
+  against a mass or in-house arbitrary-unit standard; S/N is uncalibrated and assay-dependent),
+  and from [[ADA_POS]] (binary positivity). Ding 2024 Supplementary Table S4 abbreviates
+  the column as `ADA` in the equation `(ADA/30)^0.292` (footnoted `ADA: ADA-S/N value`);
+  bare `ADA` is deliberately left aliased to [[ADA_POS]] rather than listed here so
+  binary-ADA alias resolution is preserved. Spelled-out name ratified by the maintainers
+  2026-12-19 (`ADA_SN` was rejected in favour of the unambiguous full form).'
+gloss: canonical for anti-drug antibody immunoassay signal-to-negative-control ratio
+section: Concomitant / prior medication

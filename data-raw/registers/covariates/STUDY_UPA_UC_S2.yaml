@@ -1,0 +1,21 @@
+names:
+- STUDY_UPA_UC_S2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient enrolled in Study 2 of the Ponce-Bobadilla 2023 upadacitinib
+  ulcerative colitis analysis, the phase 3 8-week induction substudy of NCT02819635
+  (upadacitinib 45 mg once daily versus placebo); 0 = any other study. Time-fixed
+  per subject.
+reference_category: 0. Study 1 (the phase 2b dose-ranging induction substudy of NCT02819635)
+  is the reference for both `STUDY_UPA_UC_S2` and `STUDY_UPA_UC_S4`.
+example_models:
+- PonceBobadilla_2023_upadacitinib_induction_clinrem.R
+- PonceBobadilla_2023_upadacitinib_induction_clinresp.R
+- PonceBobadilla_2023_upadacitinib_induction_endoimp.R
+- PonceBobadilla_2023_upadacitinib_induction_endorem.R
+notes: Member of the `STUDY_<id>` family. Named after the paper's own study numbering
+  because the induction substudies share one NCT number; see `STUDY_UPA_UC_S4` for
+  the sibling.
+gloss: canonical for upadacitinib ulcerative colitis induction Study 2 indicator
+section: Formulation / assay / study

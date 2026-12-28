@@ -66,7 +66,7 @@ The same information is available programmatically via
 | `ld1_inf2h` (D1, 2-h infusion) | log(2.14) h | Table S2 |
 | `e_wt_cl` | 0.75 (fixed) | Table S2 footnote; Section 2.2 |
 | `e_wt_vc_q_vp_q2_vp2` | 1 (fixed) | Table S2 footnote |
-| `pma_tm50` | 52.2 weeks (fixed) | Section 2.2.2 |
+| `tmat50` | 52.2 weeks (fixed) | Section 2.2.2 |
 | `pma_hill` | 3.43 (fixed) | Section 2.2.2 |
 | `etalcl` | 0.0302 (17.5 CV%) | Table S2 |
 | `etalvc` | 0.3727 (67.2 CV%) | Table S2 |

@@ -1,0 +1,14 @@
+names:
+- frel2
+type: bare-pk
+role: Bare counterpart of `logitfrel2`. Nested share of the non-first portion of the
+  dose entering the second of three parallel release processes.
+source_aliases:
+- alias: Fr2
+  note: '`Fr2` -- Snelder 2019 Table S1.2.'
+  from: bullet
+example_models: Snelder_2019_leuprorelin_4m.R
+notes: See the `logitfrel2` entry; the share is nested, not a fraction of the whole
+  dose.
+gloss: canonical bare second release-process fraction
+section: Paper-named mechanistic parameters

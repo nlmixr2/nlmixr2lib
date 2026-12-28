@@ -1,0 +1,604 @@
+---
+title: "Trofinetide exposure-response efficacy in Rett syndrome (Darwish 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Trofinetide exposure-response efficacy in Rett syndrome (Darwish 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, message = FALSE)
+options(knitr.kable.NA = "")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Darwish et al. (2024) related trofinetide exposure to efficacy in girls and
+young women with Rett syndrome, pooling the phase 2 study Neu-2566-Rett-002 and
+the phase 3 LAVENDER study. Each endpoint was fitted as a separate NONMEM model,
+and each is a separate file in nlmixr2lib:
+
+| Model | Endpoint | Form | Exposure driver |
+|-------|----------|------|-----------------|
+| `Darwish_2024_trofinetide_rsbq` | RSBQ total score (0-90, lower is better) | `BL + SLOPE * day` | average daily AUC0-12 (`AUC_TROFINETIDE`) and baseline weight on SLOPE |
+| `Darwish_2024_trofinetide_csbs` | CSBS-DP-IT Social Composite (0-26, higher is better) | `BL * exp(RATE * day)` | average daily Cmax (`CMAX`) on RATE |
+| `Darwish_2024_trofinetide_rttcomc` | RTT-COMC (0-7, lower is better) | proportional odds, 6 categories | `exp(0.00366 * CMAX)` on the cumulative logit |
+
+A fourth endpoint, the Clinical Global Impression-Improvement (CGI-I), was
+analysed but no exposure measure gave an acceptable fit, and no model was
+reported (Darwish 2024 Results), so there is nothing to package for it.
+
+* Citation: `r rxode2::rxode(readModelDb("Darwish_2024_trofinetide_rsbq"))$reference`
+* Article: <https://doi.org/10.1007/s12325-024-02796-y> (open access; PMC10960884)
+
+The exposures are inputs, not model states. Each efficacy record carries the
+average of the daily AUC0-12 or Cmax since the previous visit, predicted from
+the individual parameters of the trofinetide population PK model (Darwish 2024
+Methods, reference 9). That model was later published as Darwish 2025 and is
+packaged as `Darwish_2025a_trofinetide`; this article uses it to derive the
+exposures for the LAVENDER weight bands.
+
+```{r load-models}
+# Expected rxSolve() warnings, and only those: typical-value solves of several
+# subjects run with the random effects removed, and the ordinal model has no
+# residual-error parameter.
+solve_quiet <- function(ui, data, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(ui, data, ...),
+    warning = function(w) {
+      if (grepl("No sigma parameters|multi-subject simulation without", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+rsbq_ui <- rxode2::rxode(readModelDb("Darwish_2024_trofinetide_rsbq"))
+csbs_ui <- rxode2::rxode(readModelDb("Darwish_2024_trofinetide_csbs"))
+comc_ui <- rxode2::rxode(readModelDb("Darwish_2024_trofinetide_rttcomc"))
+pk_ui <- rxode2::rxode(readModelDb("Darwish_2025a_trofinetide"))
+```
+
+# Population
+
+All participants were females with Rett syndrome. The analysis datasets are
+summarised in Darwish 2024 Table 1:
+
+| Dataset | N | Studies | Age, years (median, range) | Weight, kg (median, range) | Baseline score (mean, SD) |
+|---------|---|---------|----------------------------|----------------------------|---------------------------|
+| RSBQ | 264 (117 placebo, 147 trofinetide); 1022 scores | Rett-002, LAVENDER | 10.0 (5-20) | 26.00 (13.3-78.2) | 43.31 (11.88) |
+| CSBS-DP-IT | 182; 679 scores | LAVENDER | 10.0 (5-20) | 27.95 (13.3-78.2) | 8.79 (3.28) |
+| RTT-COMC | 181; 672 scores | LAVENDER | 10.0 (5-20) | 27.90 (13.3-78.2) | 3.4 (1.7) |
+
+Rett-002 gave 50, 100 or 200 mg/kg twice daily (BID) for 42 days; LAVENDER gave
+weight-banded doses of 6 g (12 to < 20 kg), 8 g (20 to < 35 kg), 10 g (35 to <
+50 kg) or 12 g (>= 50 kg) BID, or placebo, for 12 weeks (Supplementary Tables
+S1-S2). Efficacy data cover up to 12 weeks after randomization. Placebo
+records carry an exposure of 0.
+
+```{r population}
+str(rsbq_ui$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| RSBQ structure `RSBQ = BL + SLOPE * DAY` | n/a | Eq. 1 |
+| RSBQ slope `SLOPE = -0.00908 - 0.00004147 * AUC - 0.002369 * (WTKG - 26)` | n/a | Eq. 2 |
+| `e0` (RSBQ) | 41.61 | Table 2, RSBQ 'BL' |
+| `slope_placebo` (RSBQ) | -0.00908 /day, FIXED | Table 2, RSBQ 'SLP Slope for time' |
+| `slope_drug` (RSBQ) | -4.147E-05 | Table 2, RSBQ 'Slope for AVGAUCT on SLP' |
+| `e_wt_slope_placebo` | -0.002369 | Table 2, RSBQ 'Slope of (WTKG - 26) on SLP' |
+| `etae0` (RSBQ) | 10.74 SD | Table 2, RSBQ 'BL' variability |
+| `etaslope_placebo` (RSBQ) | 0.05211 SD | Table 2, RSBQ 'SLP' variability |
+| `addSd` (RSBQ) | 26.68 variance = 5.165 SD | Table 2, RSBQ 'Additive residual error' |
+| CSBS structure `CSBS = 8.67 * exp(RATE * DAY)`, `RATE = -0.0016 + 0.00000777 * Cmax` | n/a | Results, CSBS-DP-IT equations |
+| `e0` (CSBS) | 8.67 | Table 2, CSBS-DP-IT 'BL' |
+| `slope_placebo` (CSBS) | -0.00160 /day, FIXED | Table 2, CSBS-DP-IT 'RATE ... for time' |
+| `slope_drug` (CSBS) | 7.77E-06 | Table 2, CSBS-DP-IT 'Slope for AVGCMAX on RATE' |
+| `etae0` (CSBS) | 2.96 SD | Table 2, CSBS-DP-IT 'BL' variability |
+| `etaslope_placebo` (CSBS) | 0.00199 SD | Table 2, CSBS-DP-IT 'RATE' variability |
+| `addSd` (CSBS) | 1.95 variance = 1.40 SD | Table 2, CSBS-DP-IT 'Additive residual error' |
+| RTT-COMC structure `logit P(Y <= m) = sum B_k + f_drug + eta`, `f_drug = exp(0.00366 * Cmax)` | n/a | Results, RTT-COMC equations |
+| `logite0` | -5.07 | Table 2, 'LG01' (score 0 or 1) |
+| `logitstep1` .. `logitstep4` | 1.99, 1.96, 2.72, 3.55 | Table 2, 'LG2' .. 'LG5' |
+| `e_cmax_rttcomc` | 0.00366 | Table 2, 'RATE Exponent for AVGCMAX' |
+| `etalogite0` | 4.20 SD | Table 2, RTT-COMC variability |
+| Additive form of every eta | n/a | Supplementary Methods 1.1.2 (additive IIV reported as SD) |
+
+```{r params}
+dplyr::bind_rows(
+  rsbq = rsbq_ui$iniDf, csbs = csbs_ui$iniDf, rttcomc = comc_ui$iniDf,
+  .id = "model"
+) |>
+  dplyr::select(model, name, est, fix) |>
+  dplyr::rename("Model" = model, "Parameter" = name, "Estimate" = est, "Fixed" = fix) |>
+  knitr::kable(digits = 8, caption = "Packaged parameters (etas and residual errors as variances / SDs as stored).")
+```
+
+# Exposure inputs from the population PK model
+
+The LAVENDER exposures are derived with the companion population PK model for
+a typical girl with Rett syndrome at a representative weight in each band. A
+steady-state BID dose record gives one dosing interval; PKNCA computes AUC0-12
+and Cmax over it. These two numbers are the exposure inputs of the efficacy
+models. Darwish 2024 sets the target AUC0-12 range at 800-1200 ug*h/mL.
+
+```{r pk-exposure}
+tau <- 12 # h, BID interval
+bands <- tibble::tribble(
+  ~band,      ~WT,  ~dose_g,
+  "12-20 kg", 16.0,  6,
+  "20-35 kg", 27.5,  8,
+  "35-50 kg", 42.5, 10,
+  ">=50 kg",  60.0, 12
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    # Age for weight, the same assumed mapping as the Darwish 2025 article.
+    AGE = stats::approx(c(12, 20, 30, 40, 50, 80), c(5, 7, 10, 13, 16, 20), xout = WT, rule = 2)$y,
+    CRCL = 124, DIS_RETT = 1, DIS_TBI = 0, DIS_FXS = 0,
+    FED = 0, AE_DIARRHEA = 0, DOSE_18G = 0, DOSE_24G = 0
+  )
+
+pk_events <- dplyr::bind_rows(
+  bands |> dplyr::mutate(time = 0, amt = dose_g * 1000, evid = 1L, cmt = "depot", ii = tau, ss = 1L),
+  bands |>
+    tidyr::crossing(time = seq(0, tau, by = 0.25)) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", ii = 0, ss = 0L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+pk_sim <- solve_quiet(rxode2::zeroRe(pk_ui), pk_events, keep = "band", maxsteps = 1e6) |>
+  as.data.frame() |>
+  dplyr::mutate(band = as.character(band))
+
+conc <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, band, time, Cc)
+doses <- pk_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, band, time, amt)
+
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, Cc ~ time | band + id),
+  PKNCA::PKNCAdose(doses, amt ~ time | band + id),
+  intervals = data.frame(start = 0, end = tau, auclast = TRUE, cmax = TRUE)
+))
+
+exposure <- as.data.frame(nca) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::select(band, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(dplyr::select(bands, band, WT, dose_g), by = "band") |>
+  dplyr::arrange(WT)
+
+stopifnot(nrow(exposure) == 4, !anyNA(exposure$auclast), !anyNA(exposure$cmax))
+
+exposure |>
+  dplyr::select(band, WT, dose_g, auclast, cmax) |>
+  dplyr::rename(
+    "Weight band" = band, "Weight (kg)" = WT, "Dose (g BID)" = dose_g,
+    "AUC0-12 (ug*h/mL)" = auclast, "Cmax (ug/mL)" = cmax
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical-subject steady-state trofinetide exposure by LAVENDER weight band (PKNCA on the Darwish 2025 population PK model).")
+```
+
+Every band lands inside the 800-1200 ug*h/mL target window, and the Cmax
+values bracket the analysis median of 147 ug/mL that Darwish 2024 uses for its
+CSBS-DP-IT and RTT-COMC predictions. These are single typical subjects at
+assumed weights and ages, so their ordering across bands need not match the
+cohort medians: Darwish 2024 (Discussion) notes that the lowest band had
+slightly higher AUC0-12 in the population PK analysis.
+
+```{r pk-exposure-check}
+stopifnot(
+  all(exposure$auclast > 600 & exposure$auclast < 1400),
+  all(exposure$cmax > 80 & exposure$cmax < 250)
+)
+```
+
+# RSBQ total score
+
+## Week-12 change versus AUC0-12 (Figure 1c)
+
+With no random effects, `RSBQ(84) - RSBQ(0) = 84 * SLOPE`. Darwish 2024 reports
+week-12 reductions of 0.76 on placebo and 3.55 and 4.94 at AUC0-12 of 800 and
+1200 ug*h/mL. Those numbers are reproduced at the reference weight of 26 kg,
+where the weight term vanishes, which is how Figure 1c is drawn.
+
+```{r rsbq-gate}
+rsbq_grid <- tibble::tibble(AUC_TROFINETIDE = seq(0, 1600, by = 50)) |>
+  dplyr::mutate(id = dplyr::row_number(), WT = 26) |>
+  tidyr::crossing(time = c(0, 84))
+
+rsbq_typ <- solve_quiet(rxode2::zeroRe(rsbq_ui), rsbq_grid, keep = "AUC_TROFINETIDE") |>
+  as.data.frame() |>
+  dplyr::group_by(id, AUC_TROFINETIDE) |>
+  dplyr::summarise(cfb = rsbq[time == 84] - rsbq[time == 0], .groups = "drop")
+
+rsbq_check <- tibble::tibble(
+  AUC_TROFINETIDE = c(0, 800, 1200),
+  published = c(-0.76, -3.55, -4.94)
+) |>
+  dplyr::left_join(rsbq_typ, by = "AUC_TROFINETIDE")
+
+rsbq_check |>
+  dplyr::select(AUC_TROFINETIDE, published, cfb) |>
+  dplyr::rename(
+    "AUC0-12 (ug*h/mL)" = AUC_TROFINETIDE,
+    "Published change at week 12" = published,
+    "Packaged model" = cfb
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical change in RSBQ total score at week 12 (day 84), weight 26 kg (Darwish 2024 Results).")
+
+# Typical-value solve against the paper's own closed-form numbers: the only
+# difference is the rounding of the printed changes to 0.01.
+stopifnot(all(abs(rsbq_check$cfb - rsbq_check$published) < 0.006))
+```
+
+```{r rsbq-fig1c, fig.cap = "Replicates Figure 1c of Darwish 2024: typical change in RSBQ total score from baseline at week 12 versus trofinetide average AUC0-12. Vertical lines mark the 800-1200 ug*h/mL target range."}
+ggplot(rsbq_typ, aes(AUC_TROFINETIDE, cfb)) +
+  geom_line(colour = "#2b5aa8", linewidth = 1) +
+  geom_vline(xintercept = c(800, 1200), colour = "grey60") +
+  coord_cartesian(ylim = c(-10, 10)) +
+  labs(x = "Trofinetide average AUC0-12 (ug*h/mL)", y = "Change in RSBQ total score from baseline") +
+  theme_bw()
+```
+
+## Body weight and age group
+
+Baseline weight also steepens the slope (heavier participants improve more).
+Darwish 2024 gives week-12 reductions by LAVENDER age group (< 12, 12-17, >= 17
+years) of 3.1, 6.1 and 7.1 on trofinetide and 0.3, 3.1 and 3.1 on placebo, at
+the median weight and AUC0-12 of each group. Those medians are not printed, but
+the placebo values imply the weights: `-0.3 / 84 = -0.00908 - 0.002369 * (WT -
+26)` gives about 23.7 kg for the youngest group and 37.7 kg for the two older
+groups. With those weights the trofinetide values imply AUC0-12 of about 800,
+860 and 1150 ug*h/mL, all inside the target window, so the age-group results are
+consistent with the packaged model.
+
+```{r rsbq-age}
+age_grp <- tibble::tibble(
+  group = c("< 12 years", "12-17 years", ">= 17 years"),
+  placebo = c(-0.3, -3.1, -3.1),
+  trofinetide = c(-3.1, -6.1, -7.1)
+) |>
+  dplyr::mutate(
+    WT_implied = 26 + (placebo / 84 + 0.00908) / -0.002369,
+    AUC_implied = (trofinetide - placebo) / 84 / -4.147e-05
+  )
+knitr::kable(
+  dplyr::rename(age_grp,
+    "Age group" = group, "Placebo change" = placebo, "Trofinetide change" = trofinetide,
+    "Implied weight (kg)" = WT_implied, "Implied AUC0-12 (ug*h/mL)" = AUC_implied
+  ),
+  digits = 1, caption = "Weights and exposures implied by the age-group predictions of Darwish 2024 Results."
+)
+```
+
+## Change over 12 weeks by LAVENDER dose (Figure 1d)
+
+Figure 1d plots the typical change by dose level at the median AUC0-12 of each
+dose. The weight used there is not stated; the curves below use the band weight
+and the PKNCA exposure derived above, so they are a demonstration of the
+approved regimen rather than a digitised replication.
+
+```{r rsbq-fig1d, fig.cap = "Typical change in RSBQ total score over 12 weeks for each LAVENDER weight band (band weight and PKNCA AUC0-12 from the population PK model), and placebo at 26 kg. Compare Figure 1d of Darwish 2024."}
+rsbq_band_ev <- dplyr::bind_rows(
+  exposure |> dplyr::transmute(arm = paste0(band, ", ", dose_g, " g BID"), AUC_TROFINETIDE = auclast, WT),
+  tibble::tibble(arm = "Placebo (26 kg)", AUC_TROFINETIDE = 0, WT = 26)
+) |>
+  dplyr::mutate(id = dplyr::row_number()) |>
+  tidyr::crossing(time = seq(0, 84, by = 7))
+
+rsbq_band <- solve_quiet(rxode2::zeroRe(rsbq_ui), rsbq_band_ev, keep = "arm") |>
+  as.data.frame() |>
+  dplyr::group_by(id) |>
+  dplyr::mutate(cfb = rsbq - rsbq[time == 0]) |>
+  dplyr::ungroup()
+
+ggplot(rsbq_band, aes(time / 7, cfb, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Weeks since first dose", y = "Change in RSBQ total score from baseline", colour = NULL) +
+  theme_bw()
+```
+
+## Stochastic check
+
+A cohort of 200 placebo and 200 trofinetide participants (AUC0-12 fixed at 1000
+ug*h/mL, the centre of the target window) is simulated with the published
+between-subject variability, observed at the LAVENDER visits (baseline and
+weeks 2, 6 and 12). Weights are drawn from a log-normal centred on the 26 kg
+dataset median and redrawn when outside the 13.3-78.2 kg analysis range.
+
+```{r rsbq-cohort}
+rxode2::rxSetSeed(20240216)
+set.seed(20240216)
+n_arm <- 200L
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    w <- stats::rlnorm(n, log(26), 0.38)
+    out <- c(out, w[w >= 13.3 & w <= 78.2])
+  }
+  out[seq_len(n)]
+}
+cohort <- tibble::tibble(
+  id = seq_len(2 * n_arm),
+  arm = rep(c("Placebo", "Trofinetide"), each = n_arm),
+  WT = draw_wt(2 * n_arm)
+) |>
+  dplyr::mutate(AUC_TROFINETIDE = ifelse(arm == "Placebo", 0, 1000))
+
+cohort_ev <- cohort |> tidyr::crossing(time = c(0, 14, 42, 84))
+rsbq_sim <- rxode2::rxSolve(rsbq_ui, cohort_ev, keep = c("arm", "WT")) |>
+  as.data.frame()
+
+rsbq_cfb <- rsbq_sim |>
+  dplyr::group_by(id, arm, WT) |>
+  dplyr::summarise(cfb84 = rsbq[time == 84] - rsbq[time == 0], .groups = "drop") |>
+  dplyr::mutate(typical = 84 * (-0.00908 - 4.147e-05 * ifelse(arm == "Placebo", 0, 1000) -
+    0.002369 * (WT - 26)))
+
+rsbq_cfb |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    `Median simulated change` = stats::median(cfb84),
+    `Median typical change at own weight` = stats::median(typical),
+    `5th percentile` = stats::quantile(cfb84, 0.05),
+    `95th percentile` = stats::quantile(cfb84, 0.95)
+  ) |>
+  dplyr::rename("Arm" = arm) |>
+  knitr::kable(digits = 2, caption = "Simulated individual-prediction change in RSBQ total score at week 12 (n = 200 per arm).")
+
+# Centre of the distribution only: the slope eta is additive with SD
+# 0.05211/day (4.4 points over 84 days), so the median of 200 subjects sits
+# within about 0.4 points of the typical value; 1.5 points is ~4 SE.
+med <- rsbq_cfb |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(d = stats::median(cfb84) - stats::median(typical))
+stopifnot(all(abs(med$d) < 1.5))
+```
+
+# CSBS-DP-IT Social Composite score
+
+## Week-12 change versus Cmax (Figure 4a-b)
+
+Without random effects, `CSBS(84) - CSBS(0) = 8.67 * (exp(84 * RATE) - 1)`.
+Darwish 2024 reports a week-12 reduction of 1.09 on placebo and 0.33 at the
+median Cmax of 147 ug/mL: trofinetide slows the deterioration.
+
+```{r csbs-gate}
+csbs_grid <- tibble::tibble(CMAX = c(seq(0, 300, by = 10), 147)) |>
+  dplyr::mutate(id = dplyr::row_number()) |>
+  tidyr::crossing(time = c(0, 84))
+
+csbs_typ <- solve_quiet(rxode2::zeroRe(csbs_ui), csbs_grid, keep = "CMAX") |>
+  as.data.frame() |>
+  dplyr::group_by(id, CMAX) |>
+  dplyr::summarise(cfb = csbs[time == 84] - csbs[time == 0], .groups = "drop")
+
+csbs_check <- tibble::tibble(CMAX = c(0, 147), published = c(-1.09, -0.33)) |>
+  dplyr::left_join(csbs_typ, by = "CMAX")
+
+csbs_check |>
+  dplyr::rename(
+    "Cmax (ug/mL)" = CMAX, "Published change at week 12" = published,
+    "Packaged model" = cfb
+  ) |>
+  dplyr::select(-id) |>
+  knitr::kable(digits = 3, caption = "Typical change in CSBS-DP-IT Social Composite score at week 12 (Darwish 2024 Results).")
+
+stopifnot(all(abs(csbs_check$cfb - csbs_check$published) < 0.006))
+```
+
+```{r csbs-fig4b, fig.cap = "Replicates Figure 4b of Darwish 2024: typical change in CSBS-DP-IT Social Composite score at week 12 versus trofinetide Cmax. The dashed vertical line is the median Cmax of 147 ug/mL; the LAVENDER band Cmax values from the population PK model are shown as points."}
+csbs_band <- solve_quiet(
+  rxode2::zeroRe(csbs_ui),
+  exposure |> dplyr::transmute(id = dplyr::row_number(), band, CMAX = cmax) |> tidyr::crossing(time = c(0, 84)),
+  keep = "band"
+) |>
+  as.data.frame() |>
+  dplyr::group_by(id, band, CMAX) |>
+  dplyr::summarise(cfb = csbs[time == 84] - csbs[time == 0], .groups = "drop")
+
+ggplot(dplyr::filter(csbs_typ, CMAX %% 10 == 0), aes(CMAX, cfb)) +
+  geom_line(colour = "#2b5aa8", linewidth = 1) +
+  geom_point(data = csbs_band, aes(colour = band), size = 2.5) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_vline(xintercept = 147, linetype = "dashed", colour = "grey50") +
+  labs(x = "Trofinetide average Cmax (ug/mL)", y = "Change in CSBS-DP-IT Social Composite score", colour = "Weight band") +
+  theme_bw()
+```
+
+# RTT-COMC score
+
+## Population-averaged cumulative probabilities (Figure 6)
+
+The between-subject SD of 4.20 on the logit is large, so the typical-subject
+probabilities (eta = 0) are much more extreme than the population averages.
+Darwish 2024 reports the population averages: the cumulative probability of a
+score <= 3 is 0.49 on placebo and 0.55 at the median Cmax of 147 ug/mL, and
+Figure 6 plots all five cumulative curves. The averages below integrate the
+packaged model over the eta distribution by solving it at 400 equally weighted
+normal quantiles of `etalogite0` (SD 4.20), supplied as per-subject parameters.
+
+```{r comc-marginal}
+n_q <- 400L
+eta_nodes <- stats::qnorm((seq_len(n_q) - 0.5) / n_q) * sqrt(comc_ui$omega["etalogite0", "etalogite0"])
+cmax_grid <- c(seq(0, 250, by = 10), 147)
+
+comc_ev <- tidyr::expand_grid(CMAX = cmax_grid, node = seq_len(n_q)) |>
+  dplyr::mutate(id = dplyr::row_number(), time = 0)
+comc_par <- data.frame(id = comc_ev$id, etalogite0 = eta_nodes[comc_ev$node])
+
+comc_q <- solve_quiet(comc_ui, dplyr::select(comc_ev, id, time, CMAX), params = comc_par, keep = "CMAX") |>
+  as.data.frame()
+
+# The supplied etas must have been used: every node gives its own probability.
+stopifnot(dplyr::n_distinct(signif(comc_q$p0[comc_q$CMAX == 0], 10)) == n_q)
+
+cum_levels <- c("P(score 0-1)", "P(score <= 2)", "P(score <= 3)", "P(score <= 4)", "P(score <= 5)")
+comc_marg <- comc_q |>
+  dplyr::group_by(CMAX) |>
+  dplyr::summarise(
+    `P(score 0-1)` = mean(p0),
+    `P(score <= 2)` = mean(p0 + p1),
+    `P(score <= 3)` = mean(p0 + p1 + p2),
+    `P(score <= 4)` = mean(p0 + p1 + p2 + p3),
+    `P(score <= 5)` = mean(p0 + p1 + p2 + p3 + p4),
+    .groups = "drop"
+  )
+
+comc_typ <- solve_quiet(
+  rxode2::zeroRe(comc_ui),
+  data.frame(id = 1:2, time = 0, CMAX = c(0, 147)),
+  keep = "CMAX"
+) |>
+  as.data.frame() |>
+  dplyr::transmute(CMAX, typical = p0 + p1 + p2)
+
+comc_check <- tibble::tibble(CMAX = c(0, 147), published = c(0.49, 0.55)) |>
+  dplyr::left_join(dplyr::select(comc_marg, CMAX, marginal = `P(score <= 3)`), by = "CMAX") |>
+  dplyr::left_join(comc_typ, by = "CMAX")
+
+comc_check |>
+  dplyr::rename(
+    "Cmax (ug/mL)" = CMAX, "Published P(score <= 3)" = published,
+    "Packaged model, population average" = marginal, "Packaged model, typical subject (eta = 0)" = typical
+  ) |>
+  knitr::kable(digits = 3, caption = "Cumulative probability of an RTT-COMC score <= 3 (Darwish 2024 Results).")
+
+# A quadrature of the packaged model against two-decimal published values.
+stopifnot(all(abs(comc_check$marginal - comc_check$published) < 0.006))
+```
+
+The printed drug term `exp(0.00366 * Cmax)` equals 1 at Cmax = 0. Read that way,
+the model reproduces the placebo value of 0.49; a drug term of 0 on placebo
+would give `r sprintf("%.2f", mean(plogis(-5.07 + 1.99 + 1.96 + eta_nodes)))`
+instead, so the published numbers confirm the printed form.
+
+The values read from Figure 6 at Cmax = 0 and 250 ug/mL agree with the
+population averages to within the reading precision of the figure:
+
+```{r comc-fig6-table}
+fig6 <- tibble::tribble(
+  ~CMAX, ~curve,          ~fig6,
+  0,     "P(score 0-1)",  0.183,
+  0,     "P(score <= 2)", 0.321,
+  0,     "P(score <= 3)", 0.490,
+  0,     "P(score <= 4)", 0.715,
+  0,     "P(score <= 5)", 0.915,
+  250,   "P(score 0-1)",  0.282,
+  250,   "P(score <= 2)", 0.446,
+  250,   "P(score <= 3)", 0.617,
+  250,   "P(score <= 4)", 0.816,
+  250,   "P(score <= 5)", 0.955
+)
+fig6_cmp <- comc_marg |>
+  tidyr::pivot_longer(-CMAX, names_to = "curve", values_to = "model") |>
+  dplyr::inner_join(fig6, by = c("CMAX", "curve")) |>
+  dplyr::mutate(diff_pct_points = 100 * (model - fig6))
+
+fig6_cmp |>
+  dplyr::rename(
+    "Cmax (ug/mL)" = CMAX, "Curve" = curve, "Figure 6 (read)" = fig6,
+    "Packaged model" = model, "Difference (percentage points)" = diff_pct_points
+  ) |>
+  knitr::kable(digits = 3, caption = "Population-averaged cumulative probabilities against values read from Darwish 2024 Figure 6.")
+
+# Figure reading is good to about one percentage point on this axis.
+stopifnot(all(abs(fig6_cmp$diff_pct_points) < 1.5))
+```
+
+```{r comc-fig6, fig.cap = "Replicates Figure 6 of Darwish 2024: population-averaged cumulative probability of RTT-COMC scores versus trofinetide average Cmax. Grey vertical lines mark the LAVENDER band Cmax values from the population PK model."}
+comc_marg |>
+  dplyr::filter(CMAX %% 10 == 0) |>
+  tidyr::pivot_longer(-CMAX, names_to = "curve", values_to = "p") |>
+  dplyr::mutate(curve = factor(curve, levels = cum_levels)) |>
+  ggplot(aes(CMAX, 100 * p, colour = curve)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = exposure$cmax, colour = "grey70") +
+  labs(x = "Trofinetide average Cmax (ug/mL)", y = "Cumulative percentage of RTT-COMC scores", colour = NULL) +
+  coord_cartesian(ylim = c(10, 100)) +
+  theme_bw()
+```
+
+## Stochastic check
+
+Two arms of 200 participants each, at Cmax 0 (placebo) and 147 ug/mL, are
+simulated with the ordinal endpoint. The simulated category `k` is score `k` for
+k = 2-5, score 0-1 for k = 1 and score 6-7 for k = 6, so a score <= 3 is a
+category <= 3.
+
+```{r comc-sim}
+rxode2::rxSetSeed(20240217)
+comc_cohort <- tibble::tibble(
+  id = seq_len(2 * n_arm),
+  arm = rep(c("Placebo", "Trofinetide, Cmax 147 ug/mL"), each = n_arm),
+  CMAX = rep(c(0, 147), each = n_arm),
+  time = 84
+)
+comc_sim <- solve_quiet(comc_ui, comc_cohort, keep = c("arm", "CMAX")) |>
+  as.data.frame()
+
+comc_sum <- comc_sim |>
+  dplyr::group_by(arm, CMAX) |>
+  dplyr::summarise(simulated = mean(sim <= 3), .groups = "drop") |>
+  dplyr::left_join(dplyr::select(comc_check, CMAX, published), by = "CMAX")
+
+comc_sum |>
+  dplyr::select(-CMAX) |>
+  dplyr::rename("Arm" = arm, "Simulated fraction with score <= 3" = simulated, "Published" = published) |>
+  knitr::kable(digits = 3, caption = "Simulated RTT-COMC outcomes (n = 200 per arm).")
+
+# Binomial SE with n = 200 is about 0.035; 0.12 is ~3.4 SE.
+stopifnot(all(abs(comc_sum$simulated - comc_sum$published) < 0.12))
+```
+
+# Assumptions and deviations
+
+* **Exposure is an input.** The three models take the average daily AUC0-12
+  (`AUC_TROFINETIDE`) or Cmax (`CMAX`) between visits as data columns, as in the
+  source. They do not compute exposure from doses. The exposures in this article
+  come from typical-subject steady-state solves of `Darwish_2025a_trofinetide`
+  for an assumed weight per LAVENDER band (16, 27.5, 42.5 and 60 kg), with age
+  assigned from weight by the same assumed mapping as the Darwish 2025 article,
+  GFR 124 mL/min/1.73 m^2 and fasted dosing. Darwish 2024 cites the population
+  PK model as a 2023 conference poster (reference 9); the packaged Darwish 2025
+  model is its full publication, from the same authors and the same 13 studies.
+* **Time.** `t` is days since the start of double-blind treatment (`DAY` in the
+  source). In Rett-002 all participants received placebo for the first 14 days
+  and treatment baseline was day 14 (Supplementary Table S2, footnote a).
+* **Random effects are additive.** Table 2 reports every between-subject term
+  as an SD, which Supplementary Methods 1.1.2 uses for additive etas. The
+  variances in `ini()` are the squares of the printed SDs. The RSBQ slope and the
+  CSBS rate each carry one eta on the whole slope, repeated across the Table 2
+  rows that share it.
+* **Residual error.** Table 2 prints the additive residual variance (26.68 and
+  1.95) with its SD (5.165 and 1.40); the models use the printed SDs.
+* **RTT-COMC categories.** Five thresholds give six categories. The lowest is
+  score 0 or 1 (Table 2 'LG01'), and the top one is score 6 or 7, as the Figure 6
+  legend 'P(RTT-COMC <= 6/7)' at 100% implies; the Results text's 'k = 1, ..., 6'
+  counts the categories, not the thresholds.
+* **The RTT-COMC drug term is not zero on placebo.** `exp(0.00366 * Cmax)` is 1
+  at Cmax = 0. This is kept as printed because the published placebo
+  probability (0.49) and Figure 6 are reproduced only with it.
+* **Names.** The CSBS-DP-IT `RATE` is a linear slope of log(CSBS) on time, so it
+  uses the `slope_placebo` / `slope_drug` names. The observation names `rsbq`,
+  `csbs` and `rttcomc` are not registered output names; the convention checker
+  warns about them, and they will be registered when a second model of one of
+  these scores is added.
+* **Not packaged.** The CGI-I analysis produced no acceptable exposure-response
+  model, and none was reported.
+* **Literature check.** No erratum or correction for Darwish 2024 was found in
+  Europe PMC (searched December 2026).

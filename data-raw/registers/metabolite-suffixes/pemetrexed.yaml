@@ -1,0 +1,19 @@
+names:
+- pemetrexed
+role: Pemetrexed drug-name suffix for multi-drug combination models in which no single
+  agent is the parent, covering its PK cascade (`central_pemetrexed`, `peripheral1_pemetrexed`),
+  its cumulative-exposure accumulator `auc_central_pemetrexed` and the associated
+  parameters (`lcl_pemetrexed`, `lvc_pemetrexed`, `Cc_pemetrexed`, drug-effect weight
+  `lw_pemetrexed`, resistance rate `lres_pemetrexed`).
+source_aliases:
+- alias: pem
+  note: '`pem` (deposited Mlxtran code: `cc_pem`, `cl_pem`, `v1_pem`, `q_pem`, `v2_pem`,
+    `w_pem`, `L_pem`).'
+  from: bullet
+example_models: Schneider_2025_bevacizumab_nsclc_tgi.R
+notes: Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `capecitabine` / `docetaxel` / `olaparib` for whole co-administered agents in
+  oncology combination models. A standalone model of this drug keeps the bare canonical
+  names.
+gloss: canonical pemetrexed sibling-drug suffix
+section: K-PD virtual drug compartments
