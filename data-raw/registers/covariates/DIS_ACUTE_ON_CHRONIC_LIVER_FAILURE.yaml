@@ -1,0 +1,27 @@
+names:
+- DIS_ACUTE_ON_CHRONIC_LIVER_FAILURE
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject has acute-on-chronic liver failure (ACLF): an acute decompensation
+  of chronic liver disease (usually cirrhosis) with organ failure(s), as defined by
+  the EASL Chronic Liver Failure (CLIF) consortium criteria; 0 = subject does not.
+  Time-fixed per subject over a typical ICU PK study.'
+reference_category: 0 (no liver failure).
+source_aliases:
+- alias: ACLF
+  note: '`ACLF` -- Tikiso 2023 group label (the comparator group is labelled `NLF`,
+    "no liver failure").'
+  from: bullet
+example_models: Tikiso_2023_linezolid.R
+notes: Distinct from `DIS_CIRRHOSIS`, which records the cirrhosis diagnosis and in
+  its existing uses is restricted to *compensated* cirrhosis; ACLF is a decompensated,
+  organ-failure syndrome with far larger PK consequences, so pooling the two would
+  carry a compensated-cirrhosis coefficient into ACLF patients or vice versa. Every
+  ACLF patient also has chronic liver disease, but a cirrhotic patient without the
+  acute decompensation is ACLF = 0. Distinct from `DIS_HF_OR_LF_SEV` (a pooled severe
+  heart- or liver-failure indicator) and from the graded hepatic-impairment indicators
+  (`HEPIMP_*`). The spelled-out name follows the 2026-11-25 ruling that new covariate
+  columns are spelled out; the clinical abbreviation `ACLF` is the source alias.
+gloss: canonical for acute-on-chronic liver failure disease-state indicator
+section: Disease state (cross-population indicators)

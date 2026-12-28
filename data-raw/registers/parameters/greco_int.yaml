@@ -1,0 +1,24 @@
+names:
+- greco_int
+type: paper-named-param
+role: 'Signed, dimensionless interaction parameter `alpha` of Greco''s universal-response-surface
+  model of two-drug interaction. It multiplies the cross-term of the response surface:
+  positive values indicate synergy, zero indicates additivity (Loewe), and negative
+  values indicate antagonism. Carried on the natural (signed) scale -- it is not log-transformed,
+  because it can be negative.'
+source_aliases:
+- alias: alpha
+  note: '`alpha` -- Darlow 2025 Table 1 and Eq 6d (posaconazole-olorofim interaction;
+    negative = antagonism).'
+  from: bullet
+example_models:
+- Bienert_2020_propofol_fentanyl.R
+- Ynineb_2025_propofol_remifentanil.R
+- Darlow_2025_posaconazole_olorofim_nih4215_mouse.R
+- Darlow_2025_posaconazole_olorofim_11628_mouse.R
+notes: Registered 2026-12-24; the name had been in live use in the two propofol-opioid
+  models without a register entry. Distinct from the `ddi_*` drug-drug-interaction
+  clearance multipliers, which scale a specific PK rate constant rather than a pharmacodynamic
+  response-surface cross-term.
+gloss: canonical Greco interaction (synergy / antagonism) term
+section: Paper-named mechanistic parameters

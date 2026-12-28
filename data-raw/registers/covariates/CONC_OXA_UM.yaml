@@ -1,0 +1,22 @@
+names:
+- CONC_OXA_UM
+type: continuous
+scope: specific
+units: uM
+description: Static (time-invariant) oxaliplatin concentration applied to the culture
+  medium of a patient-derived tumour-organoid (PDTO) drug-sensitivity assay, supplied
+  as an exogenous covariate that drives the sigmoidal Emax killing term. Applied experimental
+  concentration in the in-vitro matrix; distinct from a state-derived plasma concentration
+  (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+example_models: Zhu_2023_oxaliplatin_organoid.R
+notes: 'Reference: enters the Hill killing term `Emax * C^hill / (EC50^hill + C^hill)`;
+  set to 0 for the vehicle-control organoid. Zhu 2023 does not tabulate the tested
+  concentration grid; Figure 2A spans roughly 1-1000 umol/L, bracketing the estimated
+  EC50 range of 246-622 umol/L (Table 2). Specific scope because the value is bound
+  to oxaliplatin and to the in-vitro organoid assay design. Member of the in-vitro
+  applied-drug-concentration `CONC_<drug>_<units>` family; the unit suffix is load-bearing
+  because sibling entries such as `CONC_RIFAMPICIN_MGL` are reported in mg/L while
+  the organoid assays are reported in umol/L.'
+gloss: canonical for static in-vitro oxaliplatin concentration driving a tumour-organoid
+  cytotoxicity PD model
+section: Drug exposure metrics

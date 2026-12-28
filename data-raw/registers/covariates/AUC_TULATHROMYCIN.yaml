@@ -1,0 +1,30 @@
+names:
+- AUC_TULATHROMYCIN
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Tulathromycin serum area under the concentration-time curve over a 24
+  h exposure window (AUC0-24h), used as the numerator of the AUC0-24h/MIC index that
+  drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model. In Zhao 2018''s
+  ex vivo design each serum sample, taken after a single 1 or 10 mg/kg intramuscular
+  dose to *Haemophilus parasuis*-infected neutropenic guinea pigs, holds one fixed
+  concentration C for the whole 24 h incubation, so AUC0-24h = 24 h * C; the paper''s
+  Figure 7 confirms it, its AUC0-24h/MIC axis being 24 times its Cmax/MIC axis point
+  for point. Units: equivalently `mg*h/L`. Document per-model via `covariateData[[AUC_TULATHROMYCIN]]$units`
+  if a different exposure unit is reported.'
+example_models:
+- Zhao_2018_tulathromycin_pkpd_1mgkg.R
+- Zhao_2018_tulathromycin_pkpd_10mgkg.R
+notes: 'Reference: set to 0 for drug-free control serum so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to the control value `e0`.
+  Specific scope -- tulathromycin-specific. Member of the `AUC_<DRUG>` family; spelled
+  out (as in `AUC_CEFTIOFUR`) per the standing preference for new canonicals, since
+  short forms such as `TUL` or `TULA` are not recognisable beside the other macrolide
+  abbreviations (`AUCMIC_TILM`, `AUCMIC_TYLO`). Follows the `AUCMIC_TYLO` entry''s
+  rule for choosing between the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families:
+  Zhao 2018 reports the challenge strain''s serum MIC (0.03 ug/mL), and that MIC reproduces
+  the paper''s own Table 5 ratios from its Table 2 exposures (AUC0-168h 11.0196 h*ug/mL
+  / 0.03 = 367.3 h), so the absolute-AUC form plus a model `mic` parameter is used.
+  As with `AUC_CEFTIOFUR`, the index is **not** divided by 24 h.'
+gloss: canonical for the 24 h ex vivo serum exposure AUC of tulathromycin
+section: Drug exposure metrics

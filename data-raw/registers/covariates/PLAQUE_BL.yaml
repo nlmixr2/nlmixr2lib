@@ -1,0 +1,35 @@
+names:
+- PLAQUE_BL
+type: continuous
+scope: specific
+units: CL
+description: 'Per-subject pre-treatment amyloid plaque burden on the Centiloid scale,
+  used as the initial condition for a plaque state variable in indirect-response amyloid
+  plaque turnover models. Parallel to `HGB_BL` (per-subject baseline haemoglobin as
+  an initial condition for haemoglobin turnover models): `PLAQUE_BL` is a static per-subject
+  baseline that supplies the plaque state''s initial value at t = 0 so the trajectory
+  is anchored to the observed baseline before any drug effect starts perturbing it.
+  van Maanen 2025 Supplement Section ''Further details on the exposure-response model''
+  specifies this pattern: ''Individual participant "observed" baseline amyloid plaque
+  burden (before the first dose) was an initial condition at time 0. No additional
+  interindividual variability was included.'' Units: Centiloid; 0 = amyloid-negative,
+  100 = typical AD plaque burden per Klunk 2015 Centiloid consensus. Document per-model
+  via `covariateData[[PLAQUE_BL]]$units`.'
+source_aliases:
+- alias: Baseline_Plaque
+  note: '`Baseline_Plaque` -- printed name in van Maanen 2025 Eq 5 (initial condition
+    line `Plaque_{t=0} = Baseline_Plaque`).'
+  from: bullet
+example_models: vanMaanen_2025_amyloid.R
+notes: 'Reference: subject-level baseline supplied as a covariate column. Reference
+  values observed: 70-104 CL across the van Maanen 2025 modelling cohorts (Table S2);
+  71.2 CL median in the APECS individual analysis dataset. Amyloid-positivity threshold
+  used in the van Maanen 2025 ADNI external validation was > 24 CL. Specific scope
+  because the initial-condition idiom is paper-defined (van Maanen 2025 specifies
+  per-subject baseline rather than estimating a typical plaque baseline). Promote
+  to `general` if a second paper ratifies the same baseline-plaque-as-initial-condition
+  pattern (e.g., an amyloid-plaque or biomarker turnover model in an independent Alzheimer''s
+  disease programme).'
+gloss: canonical for per-subject baseline amyloid plaque burden (initial-condition
+  use)
+section: Drug exposure metrics

@@ -1,0 +1,35 @@
+names:
+- T_LASTDOSE
+type: continuous
+scope: general
+units: h
+description: Nominal (protocol-scheduled) time elapsed since the subject's most recent
+  administration of the modelled drug. Resets to 0 at each dosing event, in contrast
+  to `T_FIRSTDOSE`, which measures time since the start of the treatment course and
+  never resets. Exists for **PD-only models that carry no dosing records** -- an algebraic
+  exposure-response model driven by an externally supplied concentration column has
+  no dose events for rxode2's native `tad` to key off, so the time-after-dose clock
+  has to be supplied as a covariate. Models that DO carry dosing records must use
+  `tad` and must not duplicate it into this column.
+example_models:
+- Mukker_2026_tuvusertib_QTcF.R
+- Mukker_2026_tuvusertib_HR.R
+- Jolling_2019_tanimilast_QTcF.R
+- Budiansah_2026_lu177psma617.R
+notes: 'Reference: may enter continuously, or (as in the founding model) be decomposed
+  inside `model` into a set of mutually exclusive nominal-timepoint class effects
+  when the source paper estimates a separate intercept shift at each scheduled sampling
+  time. General scope because time since the most recent dose is a paper-independent
+  quantity. Carried in **hours** to match the `units$time = "h"` library convention,
+  like its `T_<event>` siblings `T_FIRSTDOSE`, `T_ECMO` and `T_POST_HEMODIAL`. Carries
+  the **nominal** scheduled time, not the actual elapsed time, whenever the source
+  paper estimates class effects at nominal timepoints -- the two differ by protocol-window
+  slippage and the class-effect model is defined on the nominal grid. Distinct from
+  `T_FIRSTDOSE` (treatment-course clock, monotonically increasing, does not reset),
+  from `TCLOCK` (wall-clock hour of day feeding a 24-hour periodic function -- note
+  that a nominal-timepoint class effect may be *interpreted* by its authors as capturing
+  diurnal variation, as in Mukker 2026, without being a periodic function of clock
+  time), and from `OCC` / `ooc<n>` (which decompose multi-occasion sampling for IOV
+  and carry per-occasion `eta` slots rather than typical-value intercept shifts).'
+gloss: canonical for nominal time elapsed since the most recent dose
+section: Occasion / period (IOV)

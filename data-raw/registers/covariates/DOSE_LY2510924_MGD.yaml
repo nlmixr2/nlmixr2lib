@@ -1,0 +1,33 @@
+names:
+- DOSE_LY2510924_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: 'Patient''s assigned once-daily subcutaneous LY2510924 dose, in mg/day.
+  This is the DOSE LEVEL as a covariate rather than the amount of the current dosing
+  record: apparent clearance is a function of the daily dose the patient is assigned
+  to, so the column is constant within a dosing regimen and changes only if the assigned
+  daily dose changes. Set to 0 mg/day for the control arms of Studies CXAB and CXAC,
+  which received standard of care only.'
+source_aliases:
+- alias: dose
+  note: '`dose` -- the daily-dose symbol of Bihorel 2017 Eq. 1 ("the LY2510924 dose
+    at which CL/F reaches half of its possible range"). Studied levels are 1, 2.5,
+    5, 10, 20 and 30 mg/day in the Study CXAA dose-escalation phase, 2.5 or 20 mg/day
+    in its dose-confirmation phase, and 20 mg/day in Studies CXAB and CXAC.'
+  from: bullet
+example_models: Bihorel_2017_LY2510924.R
+notes: 'Reference: enters the decreasing-sigmoid dose dependence of apparent elimination
+  clearance, `CL/F = (WT/80.1)^bCL * (CLmin/F + CLdelta/F - CLdelta/F*(dose-1)/((dose50-1)+(dose-1)))`,
+  which is truncated at 1 mg so doses at or below 1 mg/day all take the maximum clearance
+  `CLmin/F + CLdelta/F`. Member of the `DOSE_<DRUG>_<UNITS>` auto-approve family.
+  LY2510924 has no INN, so the drug token is the development code. Distinct from every
+  other member of the family in what it does: the sibling `DOSE_*_MGD` columns feed
+  an exposure metric that drives a PD effect, whereas this one modifies a PK disposition
+  parameter directly. A dose-dependent clearance is a genuine structural nonlinearity
+  that happens to be parameterised on the dose axis rather than the concentration
+  axis; the authors chose it over a Michaelis-Menten elimination because the phase
+  1 noncompartmental analysis showed clearance falling with dose while distribution
+  volumes stayed flat.'
+gloss: canonical for the administered daily LY2510924 dose
+section: In-vitro signaling-network perturbation inputs

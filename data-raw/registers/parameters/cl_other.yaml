@@ -1,0 +1,19 @@
+names:
+- cl_other
+type: bare-pk
+role: 'The part of total clearance not attributed to any named arm in a route-decomposed
+  clearance model, formed inside `model()` as the total minus the named arms. Untouched
+  by the covariates and perpetrators that scale the named arms, so it is what bounds
+  the attainable interaction magnitude: a complete inhibitor of one route can at most
+  raise exposure by the reciprocal of the remaining share.'
+example_models:
+- Huth_2019_siponimod.R
+- Smythe_2013_gatifloxacin.R
+- Franken_2015_morphine.R
+notes: Registered 2026-09-24 as a backfill of a name already shipping bare in two
+  models. Matches the singular `_other` member registered for `fm_other` and `lkp_other`;
+  a plural `cl_others` is not a permitted alias. Keep it a derived `model()` quantity
+  formed by subtraction rather than an `ini()` parameter, so the arms provably sum
+  to the total.
+gloss: canonical bare residual clearance arm
+section: Bare structural PK parameters
