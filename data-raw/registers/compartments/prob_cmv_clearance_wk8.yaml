@@ -1,0 +1,21 @@
+names:
+- prob_cmv_clearance_wk8
+role: Probability (0..1) that a transplant recipient achieves confirmed clearance
+  of plasma cytomegalovirus DNA at week 8 of antiviral treatment, in a static landmark
+  exposure-efficacy logistic model. Confirmed clearance means two consecutive undetectable
+  plasma CMV DNA measurements; it is the registrational primary endpoint of the maribavir
+  phase 3 programme.
+example_models:
+- Sun_2025_maribavir_cmv_clearance_wk8.R
+- Song_2024_maribavir_cmv_clearance_wk8.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
+  on first sighting as a well-formed member of the explicitly extensible adverse-event-term
+  family, not as a new modelling concept. An EFFICACY probability, so its exposure
+  slope is expected to be positive or flat, unlike the safety members of the family.
+  Paired with `prob_cmv_clearance_wk16`, the maintained-response endpoint, which is
+  a STRICTER nested criterion: every week-16 responder is also a week-8 responder,
+  so the two must not be treated as independent outcomes. Distinct from a modelled
+  viral-load state in a semi-mechanistic CMV kinetics model: this is the probability
+  of crossing a categorical response definition, not a DNA concentration.'
+gloss: canonical confirmed-CMV-clearance-at-week-8 probability output
+section: Paper-specific PD-endpoint output states

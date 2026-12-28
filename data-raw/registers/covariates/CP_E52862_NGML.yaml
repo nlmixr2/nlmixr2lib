@@ -1,0 +1,31 @@
+names:
+- CP_E52862_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous **total** plasma concentration of unchanged E-52862 (S1RA;
+  an investigational oral sigma-1 receptor antagonist), supplied directly as a time-varying
+  covariate column rather than computed from a coupled PK model. Used in the PD-only
+  linear mixed-effects concentration-QTc models of Taubel 2015, which take E-52862
+  exposure as an external input to a concentration-DeltaDeltaQTc or concentration-DeltaQTc
+  equation.
+example_models:
+- Taubel_2015_E52862_ddQTcI.R
+- Taubel_2015_E52862_ddQTcF.R
+- Taubel_2015_E52862_dQTcI.R
+- Taubel_2015_E52862_dQTcF.R
+notes: 'Reference: enters as the linear term `slope * CP_E52862_NGML` (Taubel 2015
+  Tables 4 and 5 report the slopes in ms per ng/mL, so no in-model unit rescaling
+  is needed). Set to 0 for placebo, as the paper did. Reference values observed: Cmax
+  mean (SD) 3938.5 (791.6), 4357.9 (709.5) and 5580.1 (1177.2) ng/mL after single
+  500, 600 and 800 mg oral doses (Taubel 2015 Table 3); geometric-mean Cmax 3859.6,
+  4302.4 and 5464.0 ng/mL (Table 6). Specific scope; plasma matrix; parent compound
+  only. The paper fitted the same models to each of five metabolites (M1-M5) but reports
+  their results only qualitatively, so no metabolite column exists. Drug-specific
+  naming follows the `CP_<drug>_<units>` family (`CP_SAPANISERTIB_NGML`, `CP_ABROCITINIB_NGML`);
+  the development code is written without its hyphen. Taubel 2015 develops no population
+  PK model (NCA only), and no E-52862 popPK model exists in the registry, so a user
+  must supply the concentration trajectory.'
+gloss: canonical for instantaneous E-52862 plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

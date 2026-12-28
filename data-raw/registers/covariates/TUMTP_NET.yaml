@@ -1,0 +1,26 @@
+names:
+- TUMTP_NET
+type: binary
+scope: specific
+units: (binary)
+description: 1 = neuroendocrine tumour (NET, including metastasised gastroenteropancreatic
+  and other well-differentiated NETs), 0 = other tumour types (per-source-paper reference
+  cohort). Time-fixed per subject.
+reference_category: 0 = other tumour types (paper-defined; in the Budiansah 2025 cohort
+  the complement is meningioma, the other somatostatin-receptor-positive tumour type
+  enrolled for peptide receptor radionuclide therapy).
+source_aliases:
+- alias: Net
+  note: '`Net` / `NETs` -- Kletting 2016 J Nucl Med Table 1 ''Disease'' column, whose
+    two levels are `Net` and `Men` (meningioma); decompose into `TUMTP_NET = as.integer(Disease
+    == "Net")`.'
+  from: bullet
+example_models: Budiansah_2025_dotatate_pbpk.R
+notes: Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` decomposition
+  pattern. Distinct from `TUMTP_MTC` (medullary thyroid carcinoma), which is a specific
+  neuroendocrine histology that a paper pooling all NETs would subsume; register the
+  finer-grained canonical alongside when a source resolves NET subtypes. In radioligand-therapy
+  papers the tumour type usually enters as a physiologic switch (perfusion, permeability,
+  interstitial fraction) rather than as a covariate-effect coefficient on a PK parameter.
+gloss: canonical for neuroendocrine-tumour tumor-type indicator
+section: Oncology

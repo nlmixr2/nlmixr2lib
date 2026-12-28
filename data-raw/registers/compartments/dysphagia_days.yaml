@@ -1,0 +1,19 @@
+names:
+- dysphagia_days
+role: 'Number of days with dysphagia symptoms out of the `NDAYS` evaluable days of
+  a patient diary window (nominally 14 days) in eosinophilic esophagitis. In the founding
+  model it is not an ODE state but the name of a custom-likelihood endpoint, `ll(dysphagia_days)
+  ~ ...`: the count follows a combined uniform-binomial (CUB) distribution, `pi *
+  Binomial(k | NDAYS, xi) + (1 - pi) / (NDAYS + 1)`, with the daily dysphagia probability
+  `xi` driven by a latent disease variable on the logit scale, and the observed count
+  is read from `DV`.'
+source_aliases:
+- alias: DD
+  note: '`DD`, `dysphagia days` -- Du 2026 paper notation.'
+  from: header
+example_models: Du_2026_cendakimab.R
+notes: Member of the `<symptom>_days` count family with `migraine_days` and `ms_headache_days`.
+  Unlike those monthly counts, the window length varies by record with diary completion,
+  so the binomial size is the `NDAYS` covariate rather than a constant.
+gloss: canonical dysphagia-day count in a diary window
+section: Paper-specific PD-endpoint output states

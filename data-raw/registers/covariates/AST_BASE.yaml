@@ -1,0 +1,39 @@
+names:
+- AST_BASE
+type: continuous
+scope: specific
+units: U/L
+description: 'Per-subject baseline serum aspartate aminotransferase activity, time-fixed.
+  Used when a source paper enters the subject''s baseline AST as a separate constant
+  column alongside the time-varying `AST` column, so that the two can carry distinct
+  effects on the same structural parameter. Operationally equal to `AST` at the subject''s
+  first observation and constant thereafter. Units: SI; IU/L is used interchangeably.
+  Match the units of the paired `AST` column and document per-model via `covariateData[[AST_BASE]]$units`.'
+source_aliases:
+- alias: BAST
+  note: '`BAST` (baseline aspartate aminotransferase) -- Osawa 2018 source-column
+    convention, defined in the Table 2 footnote as "BAST, baseline aspartate aminotransferase"
+    against "AST, aspartate aminotransferase at each time".'
+  from: bullet
+example_models:
+- Garrett_2023_bosutinib_ast_increase.R
+- Osawa_2018_asunaprevir.R
+notes: 'Reference: used as the ratio `(AST_BASE / ref)` inside a power function, or
+  as a centred linear deviation `(AST_BASE - ref)`, where `ref` is the cohort median
+  baseline AST. Reference value observed: 52 U/L (Osawa 2018, the asunaprevir cohort
+  median). The hepatic-transaminase member of the baseline-snapshot family alongside
+  `WT_BASE`, `BSA_BASE`, `CRCL_BASE`, `TBILI_BASE` and `ALP_BASE`, and registered
+  for the same reason: the split between a baseline value and a time-varying value
+  is a modelling choice the source authors made deliberately, and collapsing the two
+  loses it. Osawa 2018 is explicit that the split earned its place -- adding the time-varying
+  AST term to a model already carrying baseline AST dropped the objective function
+  by a further 139.192 units. One feature to watch when transcribing this family:
+  Osawa 2018 normalises the time-varying term by `BASTref` as well, so a single reference
+  constant serves both terms and a subject whose AST never moves carries the SUM of
+  the two exponents. Do not assume a separate reference for the time-varying column
+  without checking the printed equation. Specific scope because the baseline/time-varying
+  decomposition is paper-defined; promote to `general` if a second paper ratifies
+  the column with consistent semantics. Distinct from `AST`, which is the time-varying
+  (or single-value) transaminase column.'
+gloss: canonical for per-subject baseline aspartate aminotransferase (time-fixed)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

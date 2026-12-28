@@ -84,8 +84,8 @@ Every parameter carries a trailing in-file comment in `inst/modeldb/specificDrug
 | Plasma popPK | `lvp` | 2.25 L | Table S1 row V2 (population estimate) |
 | Plasma popPK | `lclsat` | 0.0489 L/h | Table S1 row CL_SAT (population estimate) |
 | Plasma popPK | `lc50` | 14.497 nM | Table S1 row C50 = 2160 ug/L, converted with MW |
-| Tumor tissue | `f_v_es`, `f_v_is`, `f_v_vs` | 0.005, 0.55, 0.07 | Table S1 rows V_es,per / V_is,per / V_vs,per (% of TV) |
-| Tumor tissue | `plq_norm` | 12.7 L/h/L | Table S1 row PLQ_rel |
+| Tumor tissue | `fvol_tumor_endosomal`, `fvol_tumor_interstitial`, `fvol_tumor_vascular` | 0.005, 0.55, 0.07 | Table S1 rows V_es,per / V_is,per / V_vs,per (% of TV) |
+| Tumor tissue | `q_tumor_per_volume` | 12.7 L/h/L | Table S1 row PLQ_rel |
 | Tumor tissue | `f_lymph` | 0.002 | Table S1 row L_per = 0.20% of PLQ |
 | Tumor tissue | `clup_norm` | 0.0366 L/h/L | Appendix S1 param `CLup_rel` (Table S1 quotes the rounded 0.04) |
 | Tumor tissue | `kdeg_endo` | 42.9 1/h | Table S1 row K_deg |
@@ -97,7 +97,7 @@ Every parameter carries a trailing in-file comment in `inst/modeldb/specificDrug
 | Two-pore | `r_pore_l`, `r_pore_s` | 22.85, 4.44 nm | Appendix S1 params `r_L`, `r_S` (Li & Shah 2019) |
 | Two-pore | `alpha_l`, `alpha_s` | 0.042, 0.958 | Appendix S1 params `alpha_L`, `alpha_S` |
 | Two-pore | `sigma_alb_l`, `sigma_alb_s` | 0.108, 0.95 | Appendix S1 params `sigma_alb_L`, `sigma_alb_S` |
-| Two-pore | `delta_p`, `st_force`, `rgas`, `temp_k` | 10 mmHg, 1 mmHg, 62.363, 310 K | Appendix S1 params `delta_P`, `St_force`, `Rgas`, `Temp` |
+| Two-pore | `delta_p`, `st_force`, `gas_constant`, `temp_k` | 10 mmHg, 1 mmHg, 62.363, 310 K | Appendix S1 params `delta_P`, `St_force`, `Rgas`, `Temp` |
 | Binding | `kon_lag3`, `koff_lag3` | 5.2 1/(nM h), 0.144 1/h | Table S1 rows K_on,LAG-3 / K_off,LAG-3 |
 | Binding | `kout_lag3` | 0.00246 1/h | Table S1 row K_deg,LAG-3; Appendix S3 sets K_out = K_deg,LAG-3 |
 | Final (Table 2) | `n_tcell` | 6430 | Table 2, final average two-pore model |
@@ -118,7 +118,7 @@ The paper makes two precise, checkable claims about the two-pore formalism (Resu
 
 ```{r twopore}
 mw <- 149000; av <- 6.0221415e23
-r_l <- 22.85; r_s <- 4.44; rgas <- 62.363; temp_k <- 310; st <- 1
+r_l <- 22.85; r_s <- 4.44; gas_constant <- 62.363; temp_k <- 310; st <- 1
 al <- 0.042; as_ <- 0.958; dp <- 10; sal_l <- 0.108; sal_s <- 0.95
 
 a_e     <- 0.0483 * mw^0.386
@@ -126,7 +126,7 @@ sigma_s <- 1 - 0.8489 * exp(-0.00004 * mw)
 sigma_l <- 0.000035 * mw^0.717
 a_ao_s  <- 0.2352 * exp(-0.00008295 * mw) + 0.7767 * exp(-0.00053095 * mw)
 a_ao_l  <- 0.3429 * exp(-0.00012175 * mw) + 0.6571 * exp(-0.00000421 * mw)
-xp      <- (rgas * temp_k / (6 * pi * av)) * (8 / st) * 1e24
+xp      <- (gas_constant * temp_k / (6 * pi * av)) * (8 / st) * 1e24
 xp_s    <- xp * a_ao_s * as_ / (a_e * r_s^2)
 xp_l    <- xp * a_ao_l * al  / (a_e * r_l^2)
 xj      <- al * as_ * (sal_s - sal_l) * dp / st

@@ -1,0 +1,305 @@
+---
+title: "Whole-body PBPK of domperidone in P-glycoprotein knockout mice (Fenneteau 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Whole-body PBPK of domperidone in P-glycoprotein knockout mice (Fenneteau 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Fenneteau_2009_domperidone_pbpk"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Fenneteau_2009_domperidone_pbpk"))$description`
+* Article (open access): [Theor Biol Med Model 2009;6:2](https://doi.org/10.1186/1742-4682-6-2)
+
+Fenneteau et al. (2009) built a whole-body physiologically based pharmacokinetic
+(PBPK) model of the P-glycoprotein (P-gp) substrate **domperidone** in the mouse
+to study how P-gp activity shapes drug distribution into the two protected
+tissues, brain and heart. The model was built *prior to* the in vivo data, from
+in vitro-in vivo extrapolation of Caco-2 and brain-endothelial permeability, and
+only one parameter (the additional brain efflux clearance `CLout,OT`) was fitted
+to the measured brain concentrations.
+
+The structure is a flow-limited (well-stirred) whole-body model: arterial blood,
+venous blood, lung, and the well-stirred non-eliminating tissues adipose, bone
+(+ rest of body), gut, kidney, muscle, skin and spleen; an eliminating liver
+(hepatic metabolism derived from mouse microsomal Michaelis-Menten CYP450
+kinetics); and the two protected tissues brain and heart, each refined into a
+**mechanistic transport-based (MTB)** tissue model. Each MTB tissue is split into
+a vascular-blood and an extravascular-tissue sub-compartment separated by a
+capillary membrane, across which the unbound drug undergoes apparent passive
+diffusion (permeability-surface-area product `PSA`), apparent P-gp-mediated
+efflux (`CLPgp`), and, for brain, an additional fitted efflux (`CLout,OT`). The
+gut and spleen drain into the liver (portal), and all other tissues return to
+venous blood.
+
+The paper develops the model in stages: first a well-stirred (WS) model for every
+tissue, which reproduces liver and plasma well but overpredicts brain by more than
+two orders of magnitude (peak 8.5 mg/L predicted versus a measured maximum below
+0.03 mg/L in wild-type and 0.22 mg/L in knockout mice); then the MTB refinement
+for brain and heart. **The model packaged here is the retained final model**: MTB
+for brain and heart (brain with the additional efflux transporter), and WS for all
+other tissues. The WS precursor is narrated below but not separately packaged.
+
+P-gp activity is switched off in the mdr1a/1b (-/-) double-knockout mouse through
+the binary covariate `STRAIN_ABCB1A_ABCB1B_KO`, which zeroes the brain and heart
+P-gp efflux clearances via `(1 - STRAIN_ABCB1A_ABCB1B_KO)`.
+
+# Population
+
+The model is defined for a 30 g adult male mouse with average physiologic
+parameters. It is **deterministic**: it was built prior to the in vivo data from
+in vitro-in vivo extrapolation, so the paper reports no between-subject
+variability and no residual error, and the packaged model has neither. Tissue
+concentrations of 3H-domperidone after a 5 mg/kg IV bolus were measured in adult
+male FVB wild-type and FVB mdr1a/1b (-/-) knockout mice: blood, plasma, brain and
+heart at 4 and 120 min, and wild-type liver at 4, 7, 15, 30, 60 and 120 min.
+
+The full population metadata is available programmatically via
+`readModelDb("Fenneteau_2009_domperidone_pbpk")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Fenneteau_2009_domperidone_pbpk.R`. Key
+items:
+
+| Equation / parameter | Source location |
+|----------------------|-----------------|
+| Non-eliminating tissue mass balance `d/dt` | Equation 4 |
+| Eliminating liver mass balance | Equation 5 |
+| Arterial blood / venous blood / lung | Equations 6-8 |
+| Effluent-blood concentration `Cv = C * BP / Ptp` | Equation 9 |
+| MTB extravascular tissue / vascular blood | Equations 16-17 |
+| Intrinsic clearance `CLint = Vmax/Km * NCYP450` | Equation 2 |
+| Microsomal unbound fraction `fumic` | Equation 3 |
+| Tissue composition, blood flows, volumes, `Ptp`, `fut` | Table 1 |
+| MTB `Vbl`, `PSA`, `CLPgp`, `CLout,OT` (brain, heart) | Table 3 |
+| Domperidone MW, `fup`, `BP`, `LogP` | Table 4 |
+| Metabolic `Vmax` (4.6), `Km` (130 uM), `NCYP450` (14 nmol) | Results ("Estimation of metabolic parameters") |
+
+# Units and dimensional check
+
+The ODE states are amounts of domperidone in mg. Tissue volumes are in L (density
+1 kg/L, so a volume fraction of body weight in kg gives L); blood flows are in
+L/min; clearances (`CLint`, `CLPgp`, `CLout,OT`, `PSA`) are in L/min; partition
+coefficients, `BP`, `fup` and `fut` are unitless. A flow-limited tissue term
+`Q * (Cab - Cv)` carries `[L/min] * [mg/L] = mg/min`, matching
+`d/dt(amount) = mg/min`. The hepatic loss `(fup/fumic) * CLint * Cv,li` carries
+`[L/min] * [mg/L] = mg/min`. In the metabolic clearance, `Vmax/Km * NCYP450`
+has units `(nmol/nmolP450/min) / uM * nmol = nmol/(uM*min)`; since
+`1 nmol / 1 uM = 1e-3 L`, the `* 1e-3` converts it to L/min. Output plasma
+concentration is the venous blood concentration divided by `BP`, and is also
+exposed in uM as `1000 * C[mg/L] / MW[g/mol]`.
+
+```{r events}
+mod <- readModelDb("Fenneteau_2009_domperidone_pbpk")
+
+# A single 5 mg/kg IV bolus to a 30 g mouse = 0.15 mg into venous blood.
+# One solve per strain: wild-type (P-gp active) and mdr1a/1b (-/-) knockout.
+solve_strain <- function(ko) {
+  ev <- rxode2::et(amt = 0.15, cmt = "venous")
+  ev <- rxode2::et(ev, seq(0, 140, by = 0.25))
+  ev <- as.data.frame(ev)
+  ev$STRAIN_ABCB1A_ABCB1B_KO <- ko
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame",
+                       atol = 1e-10, rtol = 1e-8)
+  s$strain <- if (ko == 0) "wild-type" else "mdr1a/1b (-/-) KO"
+  s
+}
+
+wt <- solve_strain(0)
+ko <- solve_strain(1)
+stopifnot(!anyNA(wt), !anyNA(ko))
+
+at_time <- function(s, t) s[which.min(abs(s$time - t)), ]
+```
+
+# Reproduction of the published tissue concentrations
+
+The brain and heart outputs (`c_brain`, `c_heart`) are the **extravascular**
+tissue concentrations of the MTB model (the quantity the paper plots and compares
+with the measured tissue data). The homogenate-equivalent totals that also include
+the vascular-blood sub-compartment are exposed separately as `c_brain_total` and
+`c_heart_total`.
+
+The anchor values below were digitised by the maintainers from Figures 5
+(liver, plasma), 6 (heart) and 7 (brain). They are approximate, and the paper
+itself notes gaps between model and data (for example the model does not capture
+the 2 min brain point); the comparison is therefore asserted inside a loose
+envelope, while the simulated values themselves are locked tightly because a
+deterministic PBPK solve is exactly reproducible.
+
+```{r reproduce}
+cmp <- tibble::tribble(
+  ~tissue,  ~strain,      ~time, ~measured, ~simulated,
+  "Liver",  "wild-type",  4,     14.0,      at_time(wt, 4)$c_liver,
+  "Plasma", "wild-type",  4,     2.0,       at_time(wt, 4)$c_plasma,
+  "Heart",  "wild-type",  4,     10.0,      at_time(wt, 4)$c_heart,
+  "Heart",  "KO",         4,     12.5,      at_time(ko, 4)$c_heart,
+  "Brain",  "KO",         4,     0.22,      at_time(ko, 4)$c_brain,
+  "Brain",  "KO",         120,   0.10,      at_time(ko, 120)$c_brain,
+  "Brain",  "wild-type",  120,   0.03,      at_time(wt, 120)$c_brain
+) |>
+  dplyr::mutate(
+    fold = round(pmax(simulated, measured) / pmin(simulated, measured), 2),
+    simulated = round(simulated, 3)
+  )
+
+cmp |>
+  dplyr::rename(
+    "Tissue" = tissue,
+    "Strain" = strain,
+    "Time (min)" = time,
+    "Measured (mg/L, digitised)" = measured,
+    "This model (mg/L)" = simulated,
+    "Fold vs measured" = fold
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Packaged MTB/WS model vs values digitised from Fenneteau 2009",
+      "Figures 5-7. 'Fold vs measured' is the ratio to the digitised point."
+    ),
+    align = c("l", "l", "r", "r", "r", "r")
+  )
+```
+
+```{r reproduce-assert}
+# Deterministic regression lock on the model's own output (machine-independent).
+stopifnot(
+  abs(at_time(wt, 4)$c_liver - 14.1) < 1.0,     # Fig 5 liver peak ~14 mg/L
+  abs(at_time(wt, 4)$c_plasma - 2.09) < 0.3,    # Fig 5 plasma ~2 mg/L
+  abs(at_time(wt, 4)$c_heart - 8.9) < 1.0,      # Fig 6 heart WT peak
+  abs(at_time(ko, 4)$c_heart - 10.2) < 1.0      # Fig 6 heart KO peak
+)
+
+# Paper's central claim: P-gp protects brain, so wild-type brain stays below the
+# knockout brain at every time. The KO/WT ratio is largest in the terminal phase.
+stopifnot(all(wt$c_brain <= ko$c_brain + 1e-9))
+stopifnot(at_time(ko, 120)$c_brain > at_time(wt, 120)$c_brain)
+
+# The MTB refinement collapses the brain concentration far below the WS model's
+# 8.5 mg/L overprediction (Results, "WS Model").
+stopifnot(max(wt$c_brain) < 1.0, max(ko$c_brain) < 1.0)
+
+# Every digitised anchor is reproduced within a factor of 3.5 (the loosest point
+# is the near-BLQ wild-type / knockout brain, where the paper also shows a gap).
+stopifnot(all(cmp$fold <= 3.5))
+```
+
+All anchor points are reproduced within a factor of a few, the well-characterised
+liver and plasma profiles match closely, and the brain shows the paper's central
+result: P-gp protects the wild-type brain, so the knockout brain concentration
+exceeds the wild-type at every time, while the MTB model keeps both far below the
+well-stirred model's gross overprediction.
+
+## Concentration-time profiles
+
+```{r profile-liver-plasma, fig.cap="Wild-type liver and plasma concentration-time profiles after a 5 mg/kg IV bolus. Replicates the liver and plasma panels of Figure 5 of Fenneteau 2009 (the well-stirred tissues are identical in the WS and final models)."}
+wt |>
+  dplyr::select(time, Liver = c_liver, Plasma = c_plasma) |>
+  tidyr::pivot_longer(-time, names_to = "tissue", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = tissue)) +
+  geom_line() +
+  labs(x = "Time (min)", y = "Concentration (mg/L)", colour = NULL,
+       title = "Domperidone in liver and plasma (wild-type)") +
+  theme(legend.position = "bottom")
+```
+
+```{r profile-heart, fig.cap="Heart extravascular tissue concentration in wild-type and knockout mice. Replicates the heart panel of Figure 6 of Fenneteau 2009 (MTB model, passive diffusion + P-gp efflux)."}
+dplyr::bind_rows(wt, ko) |>
+  ggplot(aes(time, c_heart, colour = strain)) +
+  geom_line() +
+  labs(x = "Time (min)", y = "Heart concentration (mg/L)", colour = NULL,
+       title = "Domperidone in heart tissue (MTB model)") +
+  theme(legend.position = "bottom")
+```
+
+```{r profile-brain, fig.cap="Brain extravascular tissue concentration in wild-type and knockout mice. Replicates Figure 7 of Fenneteau 2009 (MTB model, passive diffusion + P-gp efflux + additional efflux transporter). The gap between the strains is the modelled protective effect of P-gp at the blood-brain barrier."}
+dplyr::bind_rows(wt, ko) |>
+  ggplot(aes(time, c_brain, colour = strain)) +
+  geom_line() +
+  labs(x = "Time (min)", y = "Brain concentration (mg/L)", colour = NULL,
+       title = "Domperidone in brain tissue (MTB + additional efflux)") +
+  theme(legend.position = "bottom")
+```
+
+# Mass balance
+
+The only route out of the body is hepatic metabolism, at rate
+`(fup/fumic) * CLint * Cv,li = clh * cv_liver`. Every other ODE term is an
+internal transfer that appears with opposite signs in a paired compartment. So at
+any time the dosed amount must equal the total body burden plus the cumulative
+amount metabolised. The whole-body flow series carries `0.873 * Qco` (the sum of
+the Table-1 tissue flows once the splanchnic portal flow is counted once rather
+than double-counted), which is the mass-conserving reading of Equations 6-8; the
+check below confirms no mass is created or lost.
+
+```{r mass-balance}
+states <- c("arterial", "venous", "lung", "adipose", "bone", "gut", "kidney",
+            "liver", "muscle", "skin", "spleen", "brain_tissue", "brain_blood",
+            "heart_tissue", "heart_blood")
+
+# Cumulative hepatic elimination = integral of clh * cv_liver dt (trapezoid).
+clh <- wt$clh[1]
+cumtrap <- function(t, y) {
+  c(0, cumsum((y[-1] + y[-length(y)]) / 2 * diff(t)))
+}
+body_burden <- rowSums(wt[, states])
+eliminated <- cumtrap(wt$time, clh * wt$cv_liver)
+pct_err <- (0.15 - (body_burden + eliminated)) / 0.15 * 100
+
+cat(sprintf("Body burden never exceeds the dose: max = %.5f mg (dose 0.15)\n",
+            max(body_burden)))
+cat(sprintf("At t = 140 min: body burden %.4f + eliminated %.4f = %.4f mg\n",
+            body_burden[nrow(wt)], eliminated[length(eliminated)],
+            body_burden[nrow(wt)] + eliminated[length(eliminated)]))
+cat(sprintf("Max mass-balance error over the trajectory = %.4g%%\n",
+            max(abs(pct_err))))
+
+stopifnot(max(body_burden) <= 0.15 + 1e-9)   # nothing created
+stopifnot(max(abs(pct_err)) < 0.5)           # trapezoid integration error only
+```
+
+# Assumptions and deviations
+
+* **Whole-body flow series = `0.873 * Qco`, not `Qco`.** The Table-1 fractional
+  blood flows sum to 0.873 of the allometric cardiac output `Qco` once the
+  splanchnic (gut + spleen) portal flow, which re-enters the circulation through
+  the liver's 0.161 fraction, is counted once rather than double-counted. The
+  authors state they enforced whole-body mass conservation; that holds only if
+  the arterial / lung / venous series carries the sum of the tissue flows
+  (`0.873 * Qco`) rather than `Qco` literally. The model implements this as
+  `q_series`, and the mass-balance check above confirms it. Using `Qco` literally
+  in Equations 6-8 would drain the arterial pool faster than the tissues return
+  to it and would violate the mass conservation the paper reports.
+* **Brain and heart outputs are the extravascular tissue concentrations** of the
+  MTB model (Equation 16), which is what the paper plots and compares against the
+  measured tissue data (Figures 6-7). The homogenate-equivalent totals that also
+  include the vascular-blood sub-compartment (brain 2%, heart 20% of tissue
+  volume) are exposed separately as `c_brain_total` and `c_heart_total`.
+* **Only `CLout,OT` for brain was fitted** (2.8e-4 L/min, Table 3 footnote f);
+  every other transport parameter came from the in vitro-in vivo extrapolation.
+  The heart has no additional efflux and no influx transporters, and the brain
+  has no influx transporter (`CLin,OT = 0` for both, per the Methods).
+* **The brain vascular-blood volume** is given in Table 3 as 2 mL per 100 g of
+  tissue and the heart's as 20 mL per 100 g; with a tissue density of 1 kg/L
+  these are fractions 0.02 and 0.20 of the tissue volume.
+* **Deterministic model, no variability.** The paper reports no between-subject
+  variability and no residual error (the model was built prior to the in vivo
+  data), so the packaged model has neither. There is therefore no NCA / VPC; the
+  validation is figure reproduction, mass balance, and the dimensional check
+  above.
+* **The well-stirred precursor is not separately packaged.** Figure 5's brain
+  overprediction (peak 8.5 mg/L) is the development base, narrated here; the
+  retained final model (MTB brain/heart) is the one packaged.

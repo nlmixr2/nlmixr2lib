@@ -1,0 +1,29 @@
+names:
+- STUDY_WAGH_2
+type: binary
+scope: specific
+units: (binary)
+description: '1 = BALB/c mouse cohort enrolled in study 2 of the Wagh 2021 spectinamide
+  1810 dose ranging / dose fractionation efficacy program (Wagh 2021 Table 5: study
+  2 used 4-arm dosing regimens of 50 BID, 100 QD, 166 TIW, 200 BID, and 333 TIW with
+  a 5.37 log CFU baseline at start of treatment); 0 = study 1 (Wagh 2021 Table 4:
+  24-arm dose-fractionation schedule with a 7.08 log CFU baseline at start of treatment).
+  Used to switch K_kill_max from the study 1 typical value to the 1.15-fold higher
+  study 2 value in the integrated PK/PD model.'
+reference_category: '0 (Wagh 2021 study 1: 7.08 log CFU initial bacterial load; the
+  reference K_kill_max = 0.0374 1/h applies).'
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` -- the Wagh 2021 NONMEM dataset''s study identifier column (1 / 2
+    in the source; mapped to 0 / 1 in this binary indicator).'
+  from: bullet
+example_models: Wagh_2021_spectinamide_1810_mouse.R
+notes: Specific scope because the contrast is tied to the Wagh 2021 study 1 vs study
+  2 difference in inoculum-induced baseline bacterial load and a downstream effect
+  on observed efficacy. Subject-level / time-fixed; set once per mouse from the source-study
+  identifier on each animal record. Per the paper Discussion, the higher K_kill_max
+  in study 2 (1.15x) is plausibly explained by the lower baseline bacterial load (5.37
+  vs 7.08 log CFU); see vignette Assumptions and deviations for the per-study residual-error
+  treatment.
+gloss: canonical for Wagh 2021 spectinamide 1810 mouse TB study 2 indicator
+section: Formulation / assay / study

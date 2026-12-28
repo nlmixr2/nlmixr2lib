@@ -1,0 +1,17 @@
+names:
+- prob_new_lesion
+role: Probability (0..1) that a scheduled tumor scan identifies a new (non-target)
+  lesion, from a per-scan logistic model. It is the conditional probability at that
+  scan, not the cumulative probability of having developed a new lesion by time t;
+  the cumulative curve is built by simulating Bernoulli events scan by scan.
+source_aliases:
+- alias: P
+  note: '`P` -- Krishnan 2021 Equation 5 (new lesion appearance).'
+  from: header
+example_models: Krishnan_2021_docetaxel_newlesion.R
+notes: A probability output in `[0, 1]`, with a placeholder additive residual because
+  the source likelihood is Bernoulli. A new lesion is one of the two RECIST progression
+  criteria; the other, the SLD criterion, is the covariate `PROGRESSION_SLD`. Once
+  a new lesion is seen the patient's `NEW_LESION` covariate turns 1.
+gloss: canonical probability that a tumor scan shows a new lesion
+section: Survival / dropout cumulative-hazard compartments
