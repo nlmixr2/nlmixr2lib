@@ -1,0 +1,23 @@
+names:
+- ibr
+role: Ibrutinib, the first-in-class covalent Bruton tyrosine kinase inhibitor. Sibling-drug
+  suffix in multi-inhibitor models; paired with `pci` for its active dihydrodiol metabolite
+  PCI-45227. Drives `gut_ibr` / `depot_ibr` / `central_ibr` / `peripheral1_ibr` compartments,
+  the `lcl_ibr` / `lvc_ibr` / `lvp_ibr` / `ld1_ibr` / `lclmet_ibr` PK parameters,
+  and the `Cc_ibr` observation.
+source_aliases:
+- alias: IBR
+  note: '`IBR` (used by Demin 2025 in `IBR_pls`, `CL_ibr`, `Kd_ibr_btk`).'
+  from: header
+- alias: IBR_pls
+  note: '`IBR` (used by Demin 2025 in `IBR_pls`, `CL_ibr`, `Kd_ibr_btk`).'
+  from: header
+- alias: CL_ibr
+  note: '`IBR` (used by Demin 2025 in `IBR_pls`, `CL_ibr`, `Kd_ibr_btk`).'
+  from: header
+- alias: Kd_ibr_btk
+  note: '`IBR` (used by Demin 2025 in `IBR_pls`, `CL_ibr`, `Kd_ibr_btk`).'
+  from: header
+example_models: Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp.R
+gloss: canonical ibrutinib sibling-drug suffix
+section: Per-paper additions (2026-05-28 naming audit)

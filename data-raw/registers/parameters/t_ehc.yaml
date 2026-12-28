@@ -1,0 +1,9 @@
+names:
+- t_ehc
+type: paper-named-param
+role: Time after dose at which enterohepatic recirculation starts.
+example_models:
+- Yamamoto_2017_acetaminophen_rat_pbpk.R
+- Yamamoto_2017b_acetaminophen_rat.R
+gloss: canonical time after dose at which enterohepatic recirculation starts
+section: Paper-named mechanistic parameters

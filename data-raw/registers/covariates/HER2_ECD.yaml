@@ -1,0 +1,28 @@
+names:
+- HER2_ECD
+type: continuous
+scope: specific
+units: ng/mL
+description: Baseline serum concentration of the shed extracellular domain of human
+  epidermal growth factor receptor 2 (HER2). Serves as a soluble-antigen biomarker
+  of HER2-mediated target-mediated drug disposition for HER2-directed mAbs / ADCs.
+source_aliases:
+- alias: ECD
+  note: '`ECD` -- used in `Lu_2014_trastuzumabemtansine.R` and `Bruno_2005_trastuzumab.R`.'
+  from: bullet
+example_models:
+- Betts_2020_trastuzumabEmtansine_human_tmdd.R
+- Betts_2020_PF06804103_human_tmdd.R
+- Lu_2014_trastuzumabemtansine.R
+- Bruno_2005_trastuzumab.R
+- deVriesSchultink_2018_trastuzumab_LVEF.R
+notes: 'Reference: used with power scaling `(HER2_ECD / ref)^exponent` in the empirical
+  popPK models, or directly as the baseline serum ECD concentration in mechanistic
+  TMDD models (Betts 2020). Reference 25 ng/mL used in Lu 2014; reference 8.23 ng/mL
+  (population median) used in Bruno 2005, with a 200 ng/mL plateau cap. Scoped specific
+  because the covariate is meaningful only for HER2-targeted agents; if a non-HER2
+  paper uses a shed-antigen analog for a different target, register a target-specific
+  canonical (e.g., `EGFR_ECD`) rather than reusing this one. Disambiguated from the
+  covariate-columns register by the explicit `HER2_` prefix.'
+gloss: canonical for HER2 shed extracellular domain concentration
+section: Oncology

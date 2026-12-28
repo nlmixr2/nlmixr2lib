@@ -1,0 +1,21 @@
+names:
+- MOMENT
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Procedural state at the time of the pain / distress assessment in invasive-ventilation
+  studies, used to select between separate pre-procedure / intra-procedure / post-procedure
+  baseline parameters. Coded 1 = before suctioning, 2 = during suctioning, 3 = after
+  suctioning. Units: 3 levels.'
+reference_category: 1 (before suctioning).
+source_aliases:
+- alias: MOMENT
+  note: '`MOMENT` -- used in the Valitalo 2017 IRT morphine PD model (DDMODEL00000247).'
+  from: header
+example_models: Valitalo_2017_morphine.R
+notes: Specific scope because the column's meaning is tied to a particular study procedure
+  (endotracheal suctioning during mechanical ventilation in neonates). The Simons
+  2003 cohort that Valitalo 2017 re-analysed scheduled pain assessments around suctioning
+  events, so MOMENT changes within-subject at each scheduled assessment.
+gloss: canonical for endotracheal suctioning procedural state
+section: Count / Markov-feedback PD covariates

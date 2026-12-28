@@ -1,0 +1,36 @@
+names:
+- lmaxpc
+- lmaxpc_m2
+- lmaxpc_m3
+type: paper-named-param
+role: Log-scale numerator of a spatially-declining tissue-to-plasma partition coefficient,
+  `PC = exp(MAXPC) / (DIST + d)^HILL`, where `DIST` is distance into the tissue, `d`
+  a fixed offset that avoids a singularity at the edge, and `HILL` the decay exponent
+  (the registered `hill` family). The partition coefficient is the gain of a site-of-action
+  effect compartment (`d/dt(caseum) = ke0 * (PC * Cc - caseum)`), so `exp(MAXPC)`
+  sets the near-edge extent of partitioning and the `(DIST + d)^HILL` denominator
+  makes it fall off deeper into the tissue. The parent carries the bare `lmaxpc`;
+  metabolites use the standard metabolite suffix (`lmaxpc_m2`, `lmaxpc_m3`). The leading
+  `l` is the register's log-transform prefix and the paper reports the value already
+  on the log scale, so `ini()` holds the printed number directly (e.g. `lmaxpc <-
+  8.40`) and `model()` applies `exp(lmaxpc)`.
+source_aliases:
+- alias: MAXPC
+  note: '`MAXPC` -- Bustion 2025 Table 2 and equation 2 (`PClesion = exp(MAXPC) /
+    (DIST + d)^HILL`).'
+  from: bullet
+example_models:
+- Bustion_2025_bedaquiline_rabbit.R
+- Bustion_2025_tbaj587_rabbit.R
+- Bustion_2025_tbaj876_rabbit.R
+notes: 'Ratified by the maintainers 2026-12-24 with the Bustion 2025 tuberculous-caseum
+  diffusion extraction. Deliberately NOT the constant-tissue-partition family `Kp_<organ>`
+  / `lkp_<tissue>`: those name a single equilibrium tissue:plasma concentration ratio,
+  whereas `exp(MAXPC)` is the numerator of an inverse-power spatial law `PC x (DIST
+  + d)^HILL` and is dimensionally distinct (it is a partition coefficient only after
+  division by the distance term). Pairs with the registered `hill` decay exponent
+  and the `caseum` site-of-action compartment; the `DIST` covariate is the registered
+  `CASEUM_DIST`.'
+gloss: canonical log maximum tissue-partition-coefficient numerator of an inverse-power
+  spatial-decay law
+section: Paper-named mechanistic parameters

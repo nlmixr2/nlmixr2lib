@@ -1,0 +1,315 @@
+---
+title: "Posaconazole against Aspergillus fumigatus in a neutropenic murine pulmonary aspergillosis model (Lepak 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Posaconazole against Aspergillus fumigatus in a neutropenic murine pulmonary aspergillosis model (Lepak 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lepak 2026 infected neutropenic, corticosteroid-immunosuppressed ICR mice
+intranasally with *Aspergillus fumigatus*, treated them by oral gavage with
+posaconazole from 2 h after inoculation, and measured lung fungal burden by
+FKS1 qPCR after 96 h. The net change in burden from the start of therapy was
+related to the free-drug plasma 96 h AUC/MIC with a sigmoid Emax model
+(Figure 2B),
+
+effect = E0 + (Emax - E0) * X^gamma / (X^gamma + EC50^gamma),
+
+where `effect` is the 96 h change in lung burden (log10 conidial equivalents
+per lung; positive = net growth, 0 = stasis, negative = net kill) and
+`X = fu * AUC / MIC` is the free-drug 96 h AUC/MIC. Eight clinical isolates
+spanning posaconazole MIC 0.25-1 mg/L and the common Cyp51 resistance
+mutations were pooled into the one fit (R^2 = 0.84).
+
+```{r model-meta, results = "asis"}
+mod <- rxode2::rxode(readModelDb("Lepak_2026_posaconazole_mouse"))
+cat("* Citation: ", mod$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.1128/aac.01643-25> (PMCID: PMC12959153, open access)\n")
+cat("\n**`Lepak_2026_posaconazole_mouse`** -- ", mod$description, "\n", sep = "")
+```
+
+## How exposure enters
+
+Lepak 2026 analysed mouse plasma non-compartmentally and published no structural
+PK model, so the packaged model has no PK component; exposure enters as
+covariates.
+
+| Index | Covariates | Formed in `model()` as |
+|---|---|---|
+| 96 h fAUC/MIC | `AUC_POSACONAZOLE` (total plasma, mg*h/L), `MIC` (mg/L) | `fu * AUC_POSACONAZOLE / MIC` |
+
+`fu = 0.006` is fixed from the measured mouse serum protein binding of 99.4%.
+The output `effect` is the 96 h change in lung burden and is the observed
+variable.
+
+# Population
+
+```{r population}
+p <- readModelDb("Lepak_2026_posaconazole_mouse")()$population
+str(p[c("species", "age_range", "weight_range", "organism", "dose_range")],
+  max.level = 1, width = 78
+)
+```
+
+Single-dose plasma PK was measured at 2.5, 10, 40 and 160 mg/kg (three mice per
+time point, seven times 1-36 h); the plasma AUC0-inf was linear over the first
+three dose levels and ranged 15.17-1448 mg*h/L (Figure 1, Table S1). The mouse
+dose approximating the humanized posaconazole delayed-release-tablet 300 mg/day
+exposure (human AUC0-24 37.9 mg*h/L) was 7 mg/kg/day.
+
+```{r strains}
+# Lepak 2026 Table 1 (MIC, Cyp51, control growth) and Table 2 (static-effect
+# dose and AUC/MIC targets). Static dose = dose giving net stasis over 96 h.
+strains <- tibble::tribble(
+  ~strain,    ~cyp51,        ~mic,  ~growth, ~static_dose, ~total_auc, ~total_aucmic, ~free_aucmic,
+  "1070650",  "A9T",         0.25,  1.72,    3.16,         74.35,      297.41,        1.78,
+  "1072954",  "WT",          0.25,  2.21,    3.62,         84.76,      339.05,        2.03,
+  "1053216",  "I242V",       0.50,  2.75,    4.33,         100.80,     201.60,        1.21,
+  "1072941",  "WT",          0.50,  1.91,    1.68,         39.85,      79.70,         0.48,
+  "1077395",  "TR34/L98H",   1.00,  1.92,    12.21,        268.01,     268.01,        1.61,
+  "1100802",  "TR34/L98H",   1.00,  1.98,    5.81,         134.04,     134.04,        0.80,
+  "F16216",   "TR34/L98H",   1.00,  2.37,    12.86,        279.55,     279.55,        1.68,
+  "F13747",   "G434C",       1.00,  1.94,    4.47,         103.85,     103.85,        0.62
+)
+strains |>
+  select(strain, cyp51, mic, growth) |>
+  rename(
+    Isolate = strain, `Cyp51 genotype` = cyp51, `MIC (mg/L)` = mic,
+    `Control growth, 96 h (log10 CE/lung)` = growth
+  ) |>
+  knitr::kable(caption = "Lepak 2026 Table 1.")
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `effect = e0 + (emax - e0) * X^hill / (X^hill + ec50^hill)` | n/a | Methods (sigmoid Emax); Figure 2B |
+| `e0`, `emax`, `lec50`, `lhill` | 1.62, -3.53, 2.35, 1.51 | Digitised from the Figure 2B fitted curve (see below) |
+| `fu` | 0.006 | Results, Pharmacokinetics: mouse serum binding 99.4% (Table S2) |
+| `addSd` | 0 (fixed) | Not reported; only R^2 = 0.84 is given |
+| `MIC` | 0.25-1 mg/L | Table 1 |
+| `AUC_POSACONAZOLE` (96 h total plasma) | 39.85-279.55 mg*h/L | Table 2 |
+| Single-dose plasma AUC by dose | 15.17-1448 mg*h/L | Results; Figure 1; Table S1 |
+| Median static dose and 96 h fAUC/MIC | 4.40 mg/kg/24 h; 1.41 | Table 2 |
+
+```{r solve-helper}
+# The model has no between-animal variability, so rxode2's "without 'omega'"
+# warning for a multi-subject solve is expected; muffle only it.
+rx_solve <- function(mod, ev) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+# Solve the model at a vector of free AUC/MIC values x and return effect. MIC is
+# set to 1 mg/L and the total AUC to x / fu, so the model's free index equals x.
+fu <- 0.006
+solve_index <- function(x) {
+  ev <- data.frame(
+    id = seq_along(x), time = 96, evid = 0, amt = 0,
+    MIC = 1, AUC_POSACONAZOLE = x / fu
+  )
+  out <- rx_solve(mod, ev)
+  if (!"id" %in% names(out)) out$id <- 1L
+  y <- out$effect[order(out$id)]
+  stopifnot(length(y) == length(x), !anyNA(y))
+  y
+}
+```
+
+# Reproducing Table 2: the free-fraction correction
+
+Table 2 gives, per isolate, the 96 h total plasma AUC, the MIC, the total
+AUC/MIC and the free AUC/MIC at the static dose. The free column is the total
+column times the unbound fraction, and the total AUC/MIC is the AUC divided by
+the MIC. Both are the arithmetic the packaged model performs on its covariates,
+so reconstructing them confirms the `fu = 0.006` and the MIC denominator
+independently of any curve fit.
+
+```{r table2}
+tab2 <- strains |>
+  mutate(
+    recon_total_aucmic = total_auc / mic,
+    recon_free_aucmic = fu * total_auc / mic,
+    pct_diff = 100 * (recon_free_aucmic - free_aucmic) / free_aucmic
+  )
+
+tab2 |>
+  mutate(
+    recon_total_aucmic = round(recon_total_aucmic, 1),
+    recon_free_aucmic = round(recon_free_aucmic, 2),
+    pct_diff = round(pct_diff, 1)
+  ) |>
+  select(strain, mic, total_auc, total_aucmic, recon_total_aucmic, free_aucmic, recon_free_aucmic, pct_diff) |>
+  rename(
+    Isolate = strain, `MIC (mg/L)` = mic, `Total AUC (mg*h/L)` = total_auc,
+    `Table 2 total AUC/MIC` = total_aucmic, Reconstructed = recon_total_aucmic,
+    `Table 2 free AUC/MIC` = free_aucmic, `Reconstructed ` = recon_free_aucmic,
+    `% diff (free)` = pct_diff
+  ) |>
+  knitr::kable()
+
+# Deterministic: both sides are transcribed numbers. Using total instead of
+# free AUC (fu = 1) would move every free-column row by a factor of ~167.
+stopifnot(
+  max(abs(tab2$recon_total_aucmic - tab2$total_aucmic)) < 0.5,
+  max(abs(tab2$pct_diff)) < 2
+)
+```
+
+# Replicating Figure 2B
+
+The Figure 2B curve has no printed parameters (the paper reports only
+R^2 = 0.84), so they were obtained by digitising the curve and refitting the
+sigmoid Emax model. The packaged model must pass back through the digitised
+curve.
+
+```{r fig2b-digitised}
+# Digitised from the Figure 2B fitted curve (x = free AUC/MIC, y = change in
+# log10 CE/lung). The far-left plateau markers (the black F16216 circles at
+# free AUC/MIC < 0.03, which sit above the curve) were excluded.
+fig2b_curve_pts <- matrix(c(
+  0.0327, 1.680,
+  0.0437, 1.680,
+  0.0603, 1.640,
+  0.0781, 1.640,
+  0.1078, 1.600,
+  0.1489, 1.520,
+  0.1991, 1.480,
+  0.2662, 1.400,
+  0.3676, 1.240,
+  0.4916, 1.080,
+  0.6573, 0.900,
+  0.9077, 0.600,
+  1.2137, 0.280,
+  1.5713, 0.260,
+  8.1511, -3.200,
+  9.8930, -3.100,
+  13.6620, -3.080,
+  18.2676, -3.120
+), ncol = 2, byrow = TRUE, dimnames = list(NULL, c("index", "effect")))
+
+# Known answer: the packaged model must reproduce the digitised curve it was
+# fitted to. The y-axis resolution is about 0.04 log10 per pixel; the right
+# plateau (free AUC/MIC > 8) carries extra marker scatter, so the structural
+# body of the curve is held tight and the plateau to a looser envelope.
+dev <- solve_index(fig2b_curve_pts[, "index"]) - fig2b_curve_pts[, "effect"]
+summary(dev)
+stopifnot(
+  median(abs(dev)) < 0.1,
+  max(abs(dev)) < 0.5
+)
+```
+
+```{r fig2b}
+x2 <- 10^seq(log10(0.02), log10(30), length.out = 150)
+fig2b <- data.frame(x = x2, y = solve_index(x2))
+ggplot(fig2b, aes(x, y)) +
+  geom_line() +
+  geom_point(
+    data = as.data.frame(fig2b_curve_pts), aes(index, effect),
+    shape = 1, colour = "steelblue"
+  ) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(-4, 3)) +
+  labs(
+    x = "Posaconazole 96 h fAUC/MIC",
+    y = "Change in lung burden (log10 CE/lung)",
+    caption = paste(
+      "Replicates the fitted curve of Figure 2B of Lepak 2026",
+      "(line: packaged model; circles: digitised curve)."
+    )
+  ) +
+  theme_bw()
+```
+
+# The stasis target
+
+Solving the fitted curve for `effect = 0` gives the free AUC/MIC associated with
+net fungal stasis. It should reproduce the paper's independently reported median
+stasis target of 1.41 (Table 2), and the eight per-isolate static targets, fed
+through the pooled model, should scatter around stasis.
+
+```{r stasis}
+ini <- mod$iniDf
+par <- setNames(ini$est, ini$name)
+# effect = 0 => index0 = (-e0 * ec50^hill / emax)^(1/hill)
+e0 <- par[["e0"]]
+emax <- par[["emax"]]
+ec50 <- exp(par[["lec50"]])
+hill <- exp(par[["lhill"]])
+index0 <- (-e0 * ec50^hill / emax)^(1 / hill)
+cat(sprintf("Stasis free AUC/MIC (effect = 0): %.2f\n", index0))
+cat(sprintf("Lepak 2026 Table 2 median: 1.41\n"))
+
+# The curve crosses stasis within one pixel of the reported median.
+stopifnot(abs(index0 - 1.41) < 0.1)
+
+# Feed the eight per-isolate static free AUC/MIC targets to the pooled model.
+static_effect <- solve_index(strains$free_aucmic)
+cat(sprintf(
+  "Model effect at the eight static targets: median %.2f, range %.2f to %.2f\n",
+  median(static_effect), min(static_effect), max(static_effect)
+))
+# The per-isolate targets come from separate per-isolate dose-response fits, so
+# they scatter around the pooled curve; their median sits near stasis.
+stopifnot(abs(median(static_effect)) < 0.5)
+```
+
+# PKNCA
+
+There is no PKNCA section. Lepak 2026 published no compartmental PK estimates,
+so the packaged model contains no concentration-time component to run an NCA on;
+the Figure 1 / Table 2 exposures enter only through the covariates, and the
+Table 2 reconstruction above checks them.
+
+# Assumptions and deviations
+
+* **Figure 2B parameters are digitised.** Lepak 2026 drew the pooled
+  dose-response curve (R^2 = 0.84) but printed none of its parameters (the figure
+  legend names Emax, ED50, slope N and R^2, but the rendered panel does not show
+  the first three). The maintainers digitised the Figure 2B curve over free
+  AUC/MIC 0.03-18 and least-squares fitted the sigmoid Emax model (R^2 of the fit
+  to the digitised curve 0.996). As an external check, the fit crosses stasis at
+  a free AUC/MIC of 1.41, matching the paper's independently reported median
+  stasis target of 1.41 (Table 2).
+* **Left-plateau markers excluded.** The black F16216 data markers near
+  free AUC/MIC 0.02 sit above the fitted curve; those pixels were excluded from
+  the digitisation so that `e0` tracks the curve, not the markers.
+* **`fu = 0.006`** is `1 - 0.994`, the mean mouse serum protein binding of
+  99.4% over 1-25 mg/L (Table S2); the Table 2 reconstruction above confirms the
+  paper used this value. The human target-attainment simulation used a separate
+  98.7% human binding estimate, which does not enter this murine model.
+* **Burden unit.** The qPCR endpoint is conidial equivalents (CE) per lung; a
+  change in log10 CE is dimensionless. The model outputs the change directly, so
+  no absolute start-of-therapy burden is needed or assumed.
+* **No variability or residual error.** Only R^2 is reported, so `addSd` is fixed
+  at 0 and there are no etas.
+* **Per-isolate dose-response fits are not packaged.** Table 2's per-isolate
+  static and 1-log-kill targets (and Table S3's 1-log targets) come from separate
+  per-isolate fits whose parameters are not printed, so only the pooled Figure 2B
+  curve is packaged.
+* **The human PK/PD target-attainment analysis is not reproduced.** The clinical
+  simulations (Tables 3-4, Figure 3) used the separate Iwasa et al. 2023
+  posaconazole population PK model (not developed in this paper and not reported
+  here) together with this model's murine stasis target; that population PK model
+  is a candidate for separate extraction.
+```

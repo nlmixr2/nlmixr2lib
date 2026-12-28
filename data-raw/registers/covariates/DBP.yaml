@@ -1,0 +1,33 @@
+names:
+- DBP
+type: continuous
+scope: general
+units: mmHg
+description: Subject diastolic blood pressure, in mmHg. Captured at baseline or serially
+  during a study. The diastolic sibling of `SBP`, completing the covariate pair that
+  mirrors the `dbp` / `sbp` PD-state pair in `compartment-names.md`. Used where hemodynamic
+  state is a covariate on a non-PK endpoint (blood-pressure exposure-response, disease
+  progression, survival) or on clearance. Document baseline-vs-time-varying status
+  per model in `covariateData[[DBP]]$notes`.
+source_aliases:
+- alias: SeDBP
+  note: '`SeDBP` -- seated trough diastolic blood pressure, the Song 2013 measurement
+    convention.'
+  from: bullet
+- alias: DBP
+  note: '`DBP` -- source-paper column name; same orientation, no value transformation.'
+  from: bullet
+example_models: Song_2013_olmesartan_amlodipine_hydrochlorothiazide_dbp.R
+notes: 'Reference: used with power scaling `(DBP / ref)^exponent`, linear-deviation
+  forms `(1 + e * (DBP - ref))`, or additive-log forms `beta * log(DBP)`. Reference
+  values observed: 102 mmHg (Song 2013 Table 2 pooled-Phase-III mean baseline seated
+  trough diastolic pressure in treated hypertensive patients); 80 mmHg is the population-adult
+  clinical normal midpoint. Keep the two as separate columns rather than a single
+  `BP` column with a type flag: papers routinely fit systolic and diastolic responses
+  as independent models with different covariate sets (Song 2013 retains an age effect
+  on the olmesartan effect for diastolic only, and a sex effect on the amlodipine
+  effect for systolic only), so a downstream dataset must be able to carry both simultaneously.
+  Distinct from `DBP_REL`, which carries a drug-induced *relative* change from baseline
+  rather than an absolute pressure.'
+gloss: canonical for diastolic blood pressure
+section: Receptor-binding ligand selection and pharmacological-chain inputs

@@ -1,0 +1,10 @@
+names:
+- cl_3a4
+type: bare-pk
+role: Bare counterpart of `lcl_3a4`. CYP3A4-mediated metabolic clearance arm; multiplied
+  by a coadministered CYP3A4 perpetrator's relative activity, which in an oral model
+  simultaneously rescales gut-wall and hepatic first-pass extraction through the well-stirred
+  relation.
+example_models: Huth_2019_siponimod.R
+gloss: canonical bare CYP3A4-mediated clearance arm
+section: Bare structural PK parameters

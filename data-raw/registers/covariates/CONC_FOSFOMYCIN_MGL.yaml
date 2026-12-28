@@ -1,0 +1,33 @@
+names:
+- CONC_FOSFOMYCIN_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Static (time-invariant) fosfomycin concentration applied to the medium
+  of an in-vitro bacterial experiment, supplied as an exogenous covariate that drives
+  target-receptor binding or bacterial kill. Distinct from a state-derived plasma
+  concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an
+  applied experimental concentration in the in-vitro matrix.'
+source_aliases:
+- alias: CONC_FOF_MGL
+  note: '`CONC_FOF_MGL` (former canonical name, renamed to the spelled-out drug token);
+    `FOF` (Kroemer 2024).'
+  from: header
+- alias: FOF
+  note: '`CONC_FOF_MGL` (former canonical name, renamed to the spelled-out drug token);
+    `FOF` (Kroemer 2024).'
+  from: header
+example_models: Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc.R
+notes: 'Reference: 0 mg/L is the drug-free growth control. Specific scope because
+  the value is bound to fosfomycin and to the in-vitro assay design. Member of the
+  in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_CEFTAZIDIME_MGL`,
+  `CONC_AVIBACTAM_MGL`, `CONC_RIFAMPICIN_MGL`, `CONC_ISONIAZID_MGL`, `CONC_ETHAMBUTOL_MGL`,
+  `CONC_IMIPENEM_MGL`, `CONC_TOB_MGL`). Fosfomycin susceptibility testing and time-kill
+  media are supplemented with 25 mg/L glucose-6-phosphate per EUCAST recommendations;
+  the covariate carries the fosfomycin concentration only, not the glucose-6-phosphate.
+  The dynamic sibling model `Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim.R`
+  carries fosfomycin as a dosable ODE state (`conc_fof`) instead, because the hollow
+  fiber concentrations are time-varying.'
+gloss: canonical for static in-vitro fosfomycin concentration driving a receptor-binding
+  or antibacterial PD model
+section: Drug exposure metrics

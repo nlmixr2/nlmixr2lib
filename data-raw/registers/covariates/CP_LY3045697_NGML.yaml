@@ -1,0 +1,38 @@
+names:
+- CP_LY3045697_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of LY3045697 (a selective aldosterone
+  synthase / CYP11B2 inhibitor; no INN assigned, so the development code is the only
+  name) supplied per record as a time-varying covariate -- the time-matched observed
+  concentration, or a value imputed from an upstream population PK model -- driving
+  the direct-effect (hyperbolic Imax / Emax) concentration-response models for plasma
+  aldosterone concentration (PAC) and serum potassium.
+source_aliases:
+- alias: C_ij
+  note: '`C_ij` -- Sloan-Lancaster 2017 Supplementary Material, "Concentration Response
+    Modeling Methods" (the time-matched LY3045697 plasma concentration in the hyperbolic
+    Imax / Emax equations).'
+  from: bullet
+example_models:
+- SloanLancaster_2017_ly3045697_basal_single.R
+- SloanLancaster_2017_ly3045697_basal_multiple.R
+- SloanLancaster_2017_ly3045697_stimulated.R
+- SloanLancaster_2017_ly3045697.R
+notes: 'Reference: enters as a hyperbolic term, `CP_LY3045697_NGML / (CP_LY3045697_NGML
+  + C50)`, inhibitory for PAC and stimulatory for serum K+. Set to 0 for placebo and
+  spironolactone (active comparator) records so the drug term vanishes and the prediction
+  reduces to the placebo (plus comparator) baseline. Reference values: single-dose
+  peak plasma concentrations rose roughly dose-proportionally from about 0.32 ng/mL
+  at 0.1 mg to 951 ng/mL at 300 mg; the fitted PAC IC50 was 0.60 ng/mL after a single
+  dose and 28 ng/mL after multiple dosing (Sloan-Lancaster 2017 Table 1 and Table
+  2). Specific scope; LY3045697-specific, named by the development code because the
+  compound has no INN. Member of the `CP_<DRUG>_<UNITS>` pattern (siblings [[CP_SEMBRAGILINE_NGML]],
+  [[CP_TUVUSERTIB_NGML]], [[CP_BRIGATINIB_NGML]]). The source imputed unmeasured concentrations
+  (e.g. aldosterone was measured on Day 7 of study ASEB when no concentration was
+  drawn, so the Day 8 time-matched concentration was used at steady state), and values
+  below the 0.05 ng/mL quantitation limit were set to 0.01 ng/mL.'
+gloss: canonical for instantaneous LY3045697 plasma concentration as a time-varying
+  concentration-response driver
+section: Drug exposure metrics
