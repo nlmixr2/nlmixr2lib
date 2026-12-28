@@ -1,0 +1,6 @@
+names:
+- k21
+type: bare-pk
+role: First-order distribution rate constant from `peripheral1` to central (1 / time).
+gloss: canonical bare first-peripheral-to-central rate constant
+section: Bare structural PK parameters

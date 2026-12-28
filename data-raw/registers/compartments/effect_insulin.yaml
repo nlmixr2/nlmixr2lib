@@ -1,0 +1,20 @@
+names:
+- effect_insulin
+role: 'Effect compartment for plasma insulin in integrated glucose-insulin (IGI) models:
+  a delayed insulin concentration, `d/dt(effect_insulin) = ke0_insulin * (insulin
+  / vi - effect_insulin)`, that drives insulin-dependent glucose elimination `clgi
+  * effect_insulin`. Holds an insulin concentration (pmol/L or mU/L), starting at
+  the fasting baseline.'
+source_aliases:
+- alias: I_E
+  note: '`I_E` / `IE` -- Silber 2007, Jauslin 2007, Jauslin 2011 Appendix Eq 12.'
+  from: bullet
+- alias: effect_ins
+  note: '`effect_ins` -- `NA_NA_paracetamol.R` (abbreviated, paper-specific form).'
+  from: bullet
+example_models: Jauslin_2011_glucose_insulin.R
+notes: Partner of `effect_glucose`; see that entry. `Hong_2013_glucose_insulin_HGC.R`
+  / `Hong_2013_glucose_insulin_MTT.R` use the generic `effect` for the same state
+  because they have only one effect compartment.
+gloss: canonical insulin effect compartment
+section: Endogenous metabolic species

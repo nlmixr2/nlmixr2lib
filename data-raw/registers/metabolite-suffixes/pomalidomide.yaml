@@ -1,0 +1,14 @@
+names:
+- pomalidomide
+role: Pomalidomide drug-name suffix covering its K-PD or PK compartments (`depot_kpd_pomalidomide`,
+  `depot_pomalidomide`, `central_pomalidomide`), parameters (`lkel_pomalidomide`,
+  `lslope_pomalidomide`), and outputs when co-administered alongside a primary agent
+  such as isatuximab.
+source_aliases:
+- alias: Pom
+  note: '`Pom`, `KDEp`, `KD_pom`, `kPom` -- Pitoy 2024 pomalidomide K-PD notation
+    (`Ap`, `Cp`, `CpM`).'
+  from: bullet
+example_models: Pitoy_2024_isatuximab.R
+gloss: canonical pomalidomide drug-name suffix
+section: Immunomodulatory sibling-drug suffixes

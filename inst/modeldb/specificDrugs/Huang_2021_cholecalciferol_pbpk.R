@@ -34,6 +34,8 @@ Huang_2021_cholecalciferol_pbpk <- function() {
     concentration = "nmol/L"
   )
 
+  paper_specific_parameters <- c("lmclh")
+
   compartmentData <- list(
     depot = list(
       analyte = "cholecalciferol",

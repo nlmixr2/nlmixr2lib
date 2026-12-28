@@ -67,7 +67,7 @@ Kovalenko_2020_dupilumab <- function() {
     lvc <- log(2.48); label("central volume (L)")
     lkel <- log(0.0534); label("elimination rate (1/day)")
     lk12 <- log(0.213); label("central-to-peripheral rate (1/day)")
-    Mpc <- 0.686; label("ratio of k12 and k21; k21 is peripheral to central rate with units of 1/d (unitless)")
+    mpc <- 0.686; label("ratio of k12 and k21; k21 is peripheral to central rate with units of 1/d (unitless)")
     lka <- log(0.256); label("absorption rate (1/day)")
     lmtt <- log(0.105); label("mean transit time (day)")
     lvmax <- log(1.07); label("Maximum target-mediated rate of elimination Vmax (mg/L/day)")
@@ -105,7 +105,7 @@ Kovalenko_2020_dupilumab <- function() {
     vmax <- exp(lvmax + etalvmax)
 
     # Derived parameters
-    k21 <- k12/Mpc
+    k21 <- k12/mpc
     ktr <- (3 + 1)/MTT
 
     d/dt(depot) <- -ktr*depot

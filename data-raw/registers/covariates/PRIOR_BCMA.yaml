@@ -1,0 +1,33 @@
+names:
+- PRIOR_BCMA
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received a B-cell maturation antigen (BCMA)-directed therapy
+  -- a BCMA-directed antibody-drug conjugate such as belantamab mafodotin, or a BCMA-directed
+  CAR T-cell therapy such as idecabtagene vicleucel or ciltacabtagene autoleucel;
+  approved or investigational -- before the start of the current treatment, 0 = BCMA-therapy-naive.
+  Time-fixed per subject.
+reference_category: 0 (no prior BCMA-directed therapy).
+source_aliases:
+- alias: PBCMAF
+  note: '`PBCMAF` -- Lon 2025 Figure 7B strata (PBCMAF = 1 indicates prior BCMA therapy);
+    printed in Tables 1 and 3 and Supplementary Table 3 as ''With prior BCMA therapy''.
+    Same orientation; no value transformation.'
+  from: bullet
+example_models:
+- Lon_2025_elranatamab_orr.R
+- Lon_2025_elranatamab_orr_event.R
+- Lon_2025_elranatamab_pfs.R
+notes: 'Member of the `PRIOR_<class>` prior-therapy family, named by drug target as
+  `PRIOR_TNF` and `PRIOR_IL17` are: the founding definition pools two modalities (antibody-drug
+  conjugate and CAR T) that share the target. Not an alias of `PRIOR_CART`, which
+  counts CAR T products of any target and excludes antibody-drug conjugates; a patient
+  previously given belantamab mafodotin is `PRIOR_BCMA = 1` and `PRIOR_CART = 0`.
+  Where a source restricts the definition to one modality, say so in the model''s
+  `covariateData` notes. In Lon 2025 these patients (MagnetisMM-3 cohort B by design)
+  also had more prior lines and more penta-drug-refractory disease (correlation 0.39
+  with five or more prior lines, Lon 2025 Figure 8), so the effect partly stands in
+  for treatment history.'
+gloss: canonical for prior BCMA-directed therapy indicator
+section: Concomitant / prior medication

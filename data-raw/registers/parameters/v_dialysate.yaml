@@ -1,0 +1,21 @@
+names:
+- v_dialysate
+type: paper-named-param
+role: Dialysate-side volume of a hemofilter or dialyser; the volume of the `circuit_dialysate`
+  state.
+source_aliases:
+- alias: VEffluent
+  note: '`dialysate volume`, `filter prime volume`, `VEffluent` (Adamiszak 2025 Table
+    2; see the `circuit_dialysate` entry for why that paper''s "effluent" volume belongs
+    here)'
+  from: header
+- alias: circuit_dialysate
+  note: '`dialysate volume`, `filter prime volume`, `VEffluent` (Adamiszak 2025 Table
+    2; see the `circuit_dialysate` entry for why that paper''s "effluent" volume belongs
+    here)'
+  from: header
+example_models:
+- McKnite_2026_midazolam_crrt.R
+- Adamiszak_2025_ceftaroline.R
+gloss: canonical hemofilter dialysate-side volume
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

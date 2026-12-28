@@ -97,7 +97,7 @@ the dose size.
 
 ```{r table2-sim}
 base_pk <- pleural_ui |>
-  rxode2::ini(kon = 0, lkg = log(1e-12)) # non-binding cells, no tumor growth
+  rxode2::ini(kon = 0, lkgrow = log(1e-12)) # non-binding cells, no tumor growth
 
 grid <- seq(0, 72, by = 0.05)
 base_sim <- dplyr::bind_rows(lapply(c("a_venous", "pleural_space"), function(cmt) {
@@ -257,7 +257,7 @@ stopifnot(
 # hurts i.v. delivery (Fig. 8a vs 8b). Nominal flow is ~10% of liver flow.
 flow_scan <- function(route, fac) {
   mm <- liver_ui |> rxode2::ini(
-    q_tumor_ha = 2 / fac, q_tumor_pv_gi = 14.5 / fac, q_tumor_pv_spleen = 1.5 / fac
+    q_tumor_ha = 2 / fac, q_tumor_pv_gut = 14.5 / fac, q_tumor_pv_spleen = 1.5 / fac
   )
   ev <- if (route == "i.v.") {
     rxode2::et(amt = 3e6, cmt = "a_venous")

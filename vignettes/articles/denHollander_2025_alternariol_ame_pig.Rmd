@@ -1,0 +1,547 @@
+---
+title: "Alternariol and alternariol monomethyl ether in pigs (den Hollander 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Alternariol and alternariol monomethyl ether in pigs (den Hollander 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article covers the two independent intravenous toxicokinetic models
+reported in den Hollander et al. (2025) for the *Alternaria* mycotoxins
+alternariol (AOH) and alternariol monomethyl ether (AME) in pigs:
+
+* Citation: `r rxode2::rxode(readModelDb("denHollander_2025_alternariol_pig"))$reference`
+* Article: <https://doi.org/10.1007/s00204-025-04050-y>
+* AOH model (`denHollander_2025_alternariol_pig`): `r rxode2::rxode(readModelDb("denHollander_2025_alternariol_pig"))$description`
+* AME model (`denHollander_2025_alternariolMonomethylEther_pig`): `r rxode2::rxode(readModelDb("denHollander_2025_alternariolMonomethylEther_pig"))$description`
+
+The authors fitted the jugular plasma profiles after intravenous (IV) dosing in
+Phoenix 8.1 using a two-compartment model with first-order elimination for AOH
+and a one-compartment model with first-order elimination for AME. Oral (PO)
+profiles were analysed non-compartmentally only ("No model fitting was possible
+on the data derived from PO administration", Methods), yielding low absolute
+oral bioavailabilities of 15% (AOH) and 9% (AME). Accordingly, both packaged
+models represent the intravenous compartmental structures exactly as fitted by
+the authors.
+
+# Population
+
+Two separate animal trials (one for AME, one for AOH) were conducted at Ghent
+University, each using 6 active piglets (3 males, 3 females) plus 2 spare
+piglets from a cohort of 16 clinically healthy 4-week-old Seghers Hybrid
+piglets (mean +/- SD body weight at arrival: 7.3 +/- 1.4 kg; Methods, "Animal
+experiments"). After a 5-day acclimatization period, all 6 active piglets in
+each trial received a double-lumen jugular catheter (and the 3 females also
+received a portal vein catheter to assess presystemic gut vs. hepatic
+biotransformation), followed by 2 days of recovery with preventive ceftiofur
+and meloxicam.
+
+In each trial, piglets received a single 2 mg/kg b.w. (2000 ug/kg) dose of AOH
+or AME via IV bolus and PO gastric gavage in a two-way crossover design with a
+72 h washout (fasted 12 h before to 4 h after dosing). Blood was collected at
+0, 5, 15, 30, 60, 90, 120 min and 3, 4, 6, 8, 12, 24, 36, and 48 h post
+administration and assayed by UPLC-MS/MS (plasma LOQ 1.0 ng/mL; LOD 0.02 ng/mL
+for AOH and 0.01 ng/mL for AME; Supplementary Table S1). Total urine was
+collected from the 3 male piglets over 0-48 h (unchanged urinary fraction
+`fe = 3.79 +/- 1.44%` for AOH and `9.74 +/- 6.24%` for AME, Table 2).
+
+```{r population}
+str(readModelDb("denHollander_2025_alternariol_pig")()$population)
+str(readModelDb("denHollander_2025_alternariolMonomethylEther_pig")()$population)
+```
+
+# Source trace
+
+Every `ini()` value and structural equation is traced below to den Hollander et
+al. (2025). The supplementary DOCX (Supplementary file 1) contains only
+analytical method validation (Tables S1-S2) and qualitative LC-HRMS metabolite
+identification (Table S3), with no toxicokinetic model parameters or code.
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| AOH (`denHollander_2025_alternariol_pig`) | `lcl` (CL) | `log(12.9)` L/h/kg | Table 2, AOH IV row `CL` = 12.9 +/- 4.83 L/(h*kg) |
+| AOH | `lvc` (Vc) | `log(2.2146)` L/kg | Derived from Table 2 AOH IV: `Dose / C0 = 2000 ug/kg / 903.1 ng/mL` |
+| AOH | `lvp` (Vp) | `log(2.7554)` L/kg | Derived from Table 2 AOH IV: `Vd(ss) - Vc = 4.97 - 2.2146 L/kg` |
+| AOH | `lq` (Q) | `log(3.60)` L/h/kg | Maintainer-recovered from digitised Figure 2a IV jugularis mean profile (0.083-2.0 h, log-scale fit; CL, Vc, Vp anchored to Table 2) |
+| AOH | `propSd` | `fixed(0)` | Residual error not reported (Phoenix 8.1 individual fits summarised as mean +/- SD) |
+| AOH | Two-compartment ODE (`central`, `peripheral1`) | IV bolus into `central`, first-order elimination | Methods, "Toxicokinetic modeling" |
+| AME (`denHollander_2025_alternariolMonomethylEther_pig`) | `lcl` (CL) | `log(16.8)` L/h/kg | Table 2, AME IV row `CL` = 16.8 +/- 7.05 L/(h*kg) |
+| AME | `lvc` (Vc) | `log(5.15)` L/kg | Table 2, AME IV row `Vd` = 5.15 +/- 2.71 L/kg |
+| AME | `propSd` | `fixed(0)` | Residual error not reported (Phoenix 8.1 individual fits summarised as mean +/- SD) |
+| AME | One-compartment ODE (`central`) | IV bolus into `central`, first-order elimination | Methods, "Toxicokinetic modeling" |
+| Both | Dose and units | 2000 ug/kg (= 2 mg/kg), time in h, `Cc` in ng/mL (= ug/L) | Methods, "Animal experiments"; Table 2 |
+
+# Recovery of AOH intercompartmental clearance (Figure 2a)
+
+Table 2 reports three of the four structural quantities needed to define the
+two-compartment AOH model: total clearance `CL = 12.9 L/(h*kg)`, steady-state
+distribution volume `Vd = 4.97 L/kg`, and back-extrapolated initial
+concentration `C0 = 903.1 ng/mL` (which pins `Vc = Dose / C0 = 2.2146 L/kg`
+and `Vp = Vd - Vc = 2.7554 L/kg`). Intercompartmental clearance `Q` (or
+equivalently `k12`, `k21`, `alpha`, `beta`) is not printed anywhere in the
+article or supplement.
+
+To preserve the authors' two-compartment structure without altering the printed
+Table 2 anchors, the maintainers digitised the Figure 2a IV jugularis mean
+profile (`n = 6` piglets; exact sampling times 5, 15, 30, 60, 90, 120 min, 3
+and 4 h) directly from the publisher image and fitted `Q` by log-scale
+nonlinear least squares with `CL`, `Vc`, and `Vp` held at their Table 2 values.
+The 3 h (2.91 ng/mL) and 4 h (1.66 ng/mL) points approach the 1.0 ng/mL assay
+LOQ and flatten noticeably; they were excluded from the fit window. Over the
+well-quantified `0.083-2.0 h` window (6 points from 521.6 down to 6.31 ng/mL,
+all >= 6x LOQ), `Q` is sharply pinned at `3.60 L/(h*kg)`. Using only the first
+three points (`0.083-0.5 h`) does not identify `Q` because the inflection
+between the rapid distribution phase and the slower terminal phase occurs
+between 0.5 and 1.5 h; fitting `0.083-1.5 h` gives nearly the identical estimate
+(`3.58 L/(h*kg)`).
+
+```{r recover-q-aoh}
+fig2a_aoh <- tibble::tribble(
+  ~time,  ~conc_obs, ~fit_window,
+  5 / 60,  521.59,    TRUE,
+  15 / 60, 213.09,    TRUE,
+  30 / 60,  63.10,    TRUE,
+  1.0,      18.48,    TRUE,
+  1.5,       8.03,    TRUE,
+  2.0,       6.31,    TRUE,
+  3.0,       2.91,    FALSE,
+  4.0,       1.66,    FALSE
+)
+
+pred_2cmt_iv <- function(t, q, cl = 12.9, vc = 2000 / 903.1,
+                         vp = 4.97 - 2000 / 903.1, dose = 2000) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  disc <- sqrt(s^2 - 4 * k10 * k21)
+  alpha <- (s + disc) / 2
+  beta <- (s - disc) / 2
+  A <- (dose / vc) * (alpha - k21) / (alpha - beta)
+  B <- (dose / vc) * (k21 - beta) / (alpha - beta)
+  A * exp(-alpha * t) + B * exp(-beta * t)
+}
+
+fit_window_q <- function(idx) {
+  opt <- optimize(
+    function(lq) {
+      pr <- pred_2cmt_iv(fig2a_aoh$time[idx], exp(lq))
+      sum((log(fig2a_aoh$conc_obs[idx]) - log(pr))^2)
+    },
+    interval = log(c(0.05, 100))
+  )
+  q_hat <- exp(opt$minimum)
+  k10 <- 12.9 / (2000 / 903.1)
+  k12 <- q_hat / (2000 / 903.1)
+  k21 <- q_hat / (4.97 - 2000 / 903.1)
+  s <- k10 + k12 + k21
+  disc <- sqrt(s^2 - 4 * k10 * k21)
+  alpha <- (s + disc) / 2
+  beta <- (s - disc) / 2
+  tibble::tibble(
+    Q = q_hat,
+    t12_alpha = log(2) / alpha,
+    t12_beta = log(2) / beta,
+    log_rmse = sqrt(opt$objective / length(idx))
+  )
+}
+
+q_sens <- dplyr::bind_rows(
+  fit_window_q(1:4) |> dplyr::mutate(window = "0.083-1.0 h (4 pts, >=18.5 ng/mL)"),
+  fit_window_q(1:5) |> dplyr::mutate(window = "0.083-1.5 h (5 pts, >=8.0 ng/mL)"),
+  fit_window_q(1:6) |> dplyr::mutate(window = "0.083-2.0 h (6 pts, >=6.3 ng/mL; used)"),
+  fit_window_q(1:8) |> dplyr::mutate(window = "0.083-4.0 h (all 8 pts, incl. near-LOQ tail)")
+) |>
+  dplyr::select(window, Q, t12_alpha, t12_beta, log_rmse)
+
+q_sens |>
+  dplyr::mutate(
+    Q = round(Q, 2),
+    t12_alpha = round(t12_alpha, 3),
+    t12_beta = round(t12_beta, 3),
+    log_rmse = round(log_rmse, 3)
+  ) |>
+  dplyr::rename(
+    "Fit window" = window,
+    "Q (L/h/kg)" = Q,
+    "t1/2,alpha (h)" = t12_alpha,
+    "t1/2,beta (h)" = t12_beta,
+    "Log-scale RMSE" = log_rmse
+  ) |>
+  knitr::kable(
+    caption = "Sensitivity of the back-solved AOH intercompartmental clearance Q to the Figure 2a fitting window (CL = 12.9 L/h/kg, Vc = 2.2146 L/kg, Vp = 2.7554 L/kg anchored to Table 2)."
+  )
+
+# Confirm the packaged Q = 3.60 L/h/kg matches the 0.083-2.0 h optimum.
+stopifnot(abs(q_sens$Q[3] - 3.60) < 0.02)
+```
+
+# Simulation
+
+Both models are deterministic typical-value representations (no between-animal
+random-effects or residual-error model was estimated by the authors' individual
+Phoenix 8.1 fits). Each model is solved for a single `2 mg/kg` (`2000 ug/kg`)
+intravenous bolus into `central` using tight numeric tolerances.
+
+```{r simulate}
+mod_aoh <- readModelDb("denHollander_2025_alternariol_pig")
+mod_ame <- readModelDb("denHollander_2025_alternariolMonomethylEther_pig")
+
+t_grid <- sort(unique(c(
+  0,
+  seq(0.01, 0.5, by = 0.01),
+  seq(0.5, 4.0, by = 0.05),
+  seq(4.0, 12.0, by = 0.25),
+  5 / 60, 15 / 60, 30 / 60, 1, 1.5, 2, 3, 4
+)))
+
+ev_iv <- rxode2::et(amt = 2000, cmt = "central") |>
+  rxode2::et(t_grid, cmt = "central")
+
+sim_aoh <- rxode2::rxSolve(mod_aoh, events = ev_iv, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+if (is.null(sim_aoh$id)) sim_aoh$id <- 1L
+
+sim_ame <- rxode2::rxSolve(mod_ame, events = ev_iv, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+if (is.null(sim_ame$id)) sim_ame$id <- 1L
+
+# Numeric ODE solver check against closed-form analytical expressions
+cf_aoh <- pred_2cmt_iv(sim_aoh$time, q = 3.60, cl = 12.9, vc = 2.2146, vp = 2.7554)
+cf_ame <- (2000 / 5.15) * exp(-(16.8 / 5.15) * sim_ame$time)
+
+# Compare where concentrations are well above numerical noise (> 1e-4 ng/mL)
+idx_aoh <- sim_aoh$Cc > 1e-4
+idx_ame <- sim_ame$Cc > 1e-4
+stopifnot(
+  all(sim_aoh$Cc >= -1e-6 * max(sim_aoh$Cc)),
+  all(sim_ame$Cc >= -1e-6 * max(sim_ame$Cc)),
+  max(abs(sim_aoh$Cc[idx_aoh] / cf_aoh[idx_aoh] - 1)) < 1e-6,
+  max(abs(sim_ame$Cc[idx_ame] / cf_ame[idx_ame] - 1)) < 1e-6
+)
+```
+
+# Replicate published figures
+
+## Figure 2a: Alternariol (AOH) IV plasma profile
+
+```{r figure-2a}
+sim_aoh_4h <- sim_aoh |> dplyr::filter(time <= 4)
+
+ggplot() +
+  geom_hline(yintercept = 1.0, linetype = "dashed", colour = "grey50") +
+  geom_line(data = sim_aoh_4h, aes(time, Cc), colour = "#B22222", linewidth = 0.9) +
+  geom_point(
+    data = fig2a_aoh,
+    aes(time, conc_obs, shape = fit_window),
+    size = 2.8, colour = "black"
+  ) +
+  scale_shape_manual(
+    values = c(`TRUE` = 16, `FALSE` = 1),
+    labels = c(`TRUE` = "Digitised Fig 2a (0.083-2.0 h fit window)",
+               `FALSE` = "Digitised Fig 2a (3-4 h near-LOQ tail, excluded)")
+  ) +
+  scale_y_log10(limits = c(0.5, 1100)) +
+  labs(
+    x = "Time post administration (h)",
+    y = "AOH plasma concentration (ng/mL)",
+    shape = NULL,
+    title = "Figure 2a - Alternariol (AOH) 2 mg/kg IV jugular plasma profile",
+    caption = "Replicates Figure 2a (IV jugularis) of den Hollander et al. (2025). Dashed line: plasma LOQ (1.0 ng/mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+aoh_at_obs <- sim_aoh |>
+  dplyr::filter(time %in% fig2a_aoh$time) |>
+  dplyr::select(time, Cc)
+aoh_cmp <- dplyr::inner_join(fig2a_aoh, aoh_at_obs, by = "time") |>
+  dplyr::mutate(pct_diff = 100 * (Cc / conc_obs - 1))
+stopifnot(nrow(aoh_cmp) == nrow(fig2a_aoh))
+
+aoh_cmp |>
+  dplyr::mutate(
+    time = round(time, 4),
+    conc_obs = round(conc_obs, 2),
+    Cc = round(Cc, 2),
+    pct_diff = round(pct_diff, 1),
+    status = ifelse(fit_window, "Fit window", "Excluded (near LOQ)")
+  ) |>
+  dplyr::select(time, conc_obs, Cc, pct_diff, status) |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Digitised Fig 2a mean (ng/mL)" = conc_obs,
+    "Model prediction (ng/mL)" = Cc,
+    "Difference (%)" = pct_diff,
+    "Role" = status
+  ) |>
+  knitr::kable(caption = "AOH two-compartment typical-value predictions vs. digitised Figure 2a IV jugularis means.")
+
+# Verify typical-value predictions track the 0.083-2.0 h fit window closely
+stopifnot(median(abs(aoh_cmp$pct_diff[aoh_cmp$fit_window])) < 25)
+```
+
+## Figure 3a: Alternariol monomethyl ether (AME) IV plasma profile
+
+```{r figure-3a}
+# Digitised Figure 3a IV jugularis mean points (0.083-3.0 h; at 4 h the IV and
+# PO symbols overlap near the 1.0 ng/mL LOQ at approximately 1.1 ng/mL).
+fig3a_ame <- tibble::tribble(
+  ~time,  ~conc_obs,
+  5 / 60,  350.21,
+  15 / 60, 186.21,
+  30 / 60,  93.57,
+  1.0,      28.17,
+  1.5,       9.95,
+  2.0,       4.10,
+  3.0,       1.58
+)
+
+sim_ame_4h <- sim_ame |> dplyr::filter(time <= 4, Cc >= 0.05)
+
+ggplot() +
+  geom_hline(yintercept = 1.0, linetype = "dashed", colour = "grey50") +
+  geom_line(data = sim_ame_4h, aes(time, Cc), colour = "#1F4E79", linewidth = 0.9) +
+  geom_point(data = fig3a_ame, aes(time, conc_obs), size = 2.8, colour = "black") +
+  scale_y_log10(limits = c(0.1, 1000)) +
+  labs(
+    x = "Time post administration (h)",
+    y = "AME plasma concentration (ng/mL)",
+    title = "Figure 3a - Alternariol monomethyl ether (AME) 2 mg/kg IV jugular plasma profile",
+    caption = "Replicates Figure 3a (IV jugularis) of den Hollander et al. (2025). Dashed line: plasma LOQ (1.0 ng/mL)."
+  ) +
+  theme_bw()
+
+ame_at_obs <- sim_ame |>
+  dplyr::filter(time %in% fig3a_ame$time) |>
+  dplyr::select(time, Cc)
+ame_cmp <- dplyr::inner_join(fig3a_ame, ame_at_obs, by = "time") |>
+  dplyr::mutate(pct_diff = 100 * (Cc / conc_obs - 1))
+stopifnot(nrow(ame_cmp) == nrow(fig3a_ame))
+
+ame_cmp |>
+  dplyr::mutate(
+    time = round(time, 4),
+    conc_obs = round(conc_obs, 2),
+    Cc = round(Cc, 2),
+    pct_diff = round(pct_diff, 1)
+  ) |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Digitised Fig 3a mean (ng/mL)" = conc_obs,
+    "Model prediction (ng/mL)" = Cc,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "AME one-compartment typical-value predictions vs. digitised Figure 3a IV jugularis means.")
+```
+
+Over the main elimination phase (`0.083-0.5 h`), the AME one-compartment
+prediction matches the Figure 3a mean closely (-15% to -19%). At later times
+(`1.0-3.0 h`), the arithmetic mean of six individual piglet profiles sits
+progressively above the single typical-value exponential (`388.3 * exp(-3.26 * t)`).
+This upward curvature of a mean curve on a log plot is expected under Jensen's
+inequality whenever individual elimination rate constants vary widely
+(`ke = 3.61 +/- 1.31 1/h`, CV 36% across n = 6 piglets): slower-eliminating
+piglets dominate the arithmetic mean at later times.
+
+# PKNCA validation
+
+Non-compartmental analysis is performed on the deterministic typical-value
+profiles for both compounds using PKNCA (`route = "intravascular"`, `dose = 2000 ug/kg`),
+including the `time = 0` row and dropping only numerically negligible tail points
+below `1e-6 * max(Cc)` so the terminal slope does not sample solver noise.
+
+```{r pknca}
+prep_nca <- function(sim_df, trt) {
+  sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0), treatment = trt) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::select(id, treatment, time, Cc)
+}
+
+sim_nca <- dplyr::bind_rows(
+  prep_nca(sim_aoh, "AOH 2 mg/kg IV") |> dplyr::mutate(id = 1L),
+  prep_nca(sim_ame, "AME 2 mg/kg IV") |> dplyr::mutate(id = 2L)
+)
+
+dose_df <- tibble::tibble(
+  id = c(1L, 2L),
+  treatment = c("AOH 2 mg/kg IV", "AME 2 mg/kg IV"),
+  time = c(0, 0),
+  amt = c(2000, 2000)
+)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  doseu = "ug/kg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  c0 = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  cl.obs = TRUE,
+  vss.obs = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,        ~c0,   ~aucinf.obs, ~half.life, ~cl.obs, ~vss.obs,
+  "AOH 2 mg/kg IV",  903.1, 125.6,       0.16,       12.9,    4.97,
+  "AME 2 mg/kg IV",  487.8, 132.8,       0.21,       16.8,    5.15
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    c0 = "ng/mL",
+    aucinf.obs = "ng*h/mL",
+    half.life = "h",
+    cl.obs = "L/(h*kg)",
+    vss.obs = "L/kg"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated typical-value PKNCA parameters vs. Table 2 of den Hollander et al. (2025). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic self-consistency gates: PKNCA must recover each model's own
+# exact theoretical CL, Vss, C0, AUC0-inf (= Dose/CL), and terminal half-life.
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+row_aoh <- nca_wide |> dplyr::filter(treatment == "AOH 2 mg/kg IV")
+row_ame <- nca_wide |> dplyr::filter(treatment == "AME 2 mg/kg IV")
+stopifnot(nrow(row_aoh) == 1L, nrow(row_ame) == 1L)
+
+# Theoretical terminal half-life of AOH 2-cmt at Q = 3.60 L/h/kg
+k10_aoh <- 12.9 / 2.2146
+k12_aoh <- 3.60 / 2.2146
+k21_aoh <- 3.60 / 2.7554
+s_aoh <- k10_aoh + k12_aoh + k21_aoh
+beta_aoh <- (s_aoh - sqrt(s_aoh^2 - 4 * k10_aoh * k21_aoh)) / 2
+t12_beta_aoh <- log(2) / beta_aoh
+
+stopifnot(
+  # AOH internal consistency
+  abs(row_aoh$c0 / 903.1 - 1) < 0.01,
+  abs(row_aoh$cl.obs / 12.9 - 1) < 0.01,
+  abs(row_aoh$vss.obs / 4.97 - 1) < 0.02,
+  abs(row_aoh$aucinf.obs / (2000 / 12.9) - 1) < 0.01,
+  abs(row_aoh$half.life / t12_beta_aoh - 1) < 0.02,
+  # AME internal consistency and Table 2 match
+  abs(row_ame$cl.obs / 16.8 - 1) < 0.01,
+  abs(row_ame$vss.obs / 5.15 - 1) < 0.01,
+  abs(row_ame$aucinf.obs / (2000 / 16.8) - 1) < 0.01,
+  abs(row_ame$half.life / 0.21 - 1) < 0.05,
+  abs(row_ame$aucinf.obs / 132.8 - 1) < 0.15
+)
+```
+
+Every disposition anchor (`CL`, `Vss`, and AOH `C0`) is reproduced exactly, and
+AME `AUC0-inf` (-10.4%) and `t1/2` (+1.2%) agree closely with Table 2. Three
+starred rows reflect known structural and summary-statistic differences between
+the paper's Table 2 entries and a single deterministic curve:
+
+1. **AOH `half.life` (0.71 h simulated vs. 0.16 h in Table 2).** Table 2
+   reports `ke = 5.07 +/- 2.19 1/h` and `t1/2el = 0.16 +/- 0.06 h`, which
+   correspond to the central elimination rate constant `k10` (`ln(2) / 5.07 = 0.14 h`;
+   the packaged model gives `k10 = CL / Vc = 5.83 1/h`, `ln(2) / k10 = 0.12 h`,
+   and distribution half-life `t1/2,alpha = 0.089 h`). In contrast, PKNCA fits
+   the terminal log-linear tail of the two-compartment curve, recovering
+   `t1/2,beta = 0.71 h`, which is visible in Figure 2a between 1 and 2 h.
+2. **AOH `AUC0-inf` (155.0 vs. 125.6 ng*h/mL, +23.4%).** In den Hollander et
+   al. (2025), `AUC0-inf` was computed by linear-up/log-down non-compartmental
+   analysis (Methods) whereas `CL = 12.9 L/(h*kg)` came from the two-compartment
+   model fit; a compartmental model with `CL = 12.9 L/(h*kg)` necessarily has
+   `AUC0-inf = Dose / CL = 2000 / 12.9 = 155.0 ng*h/mL`.
+3. **AME `C0` (388.3 vs. 487.8 ng/mL, -20.4%).** Table 2 reports arithmetic
+   means of six individual fits (`Vd = 5.15 +/- 2.71 L/kg`, CV 53%;
+   `C0 = 487.8 +/- 266.9 ng/mL`). By Jensen's inequality, `mean(Dose / Vd_i)`
+   systematically exceeds `Dose / mean(Vd_i)` when individual volumes vary
+   widely.
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Individual piglet IV profiles
+  were fitted separately in Phoenix 8.1 and reported only as arithmetic mean
+  +/- SD across `n = 6` piglets (Table 2). Neither an inter-individual
+  covariance matrix (`OMEGA`) nor a residual-error magnitude (`SIGMA`) was
+  estimated. Both models are therefore packaged without random effects and with
+  `propSd = fixed(0)`. Table 2 SDs are documented in comments and metadata but
+  are not encoded as NLME variances.
+- **Maintainer-recovered AOH intercompartmental clearance (`Q`).** The paper
+  and its supplementary DOCX do not report `Q`, `k12`, `k21`, `alpha`, or
+  `beta` for the two-compartment AOH model. With `CL = 12.9 L/(h*kg)`,
+  `Vc = Dose / C0 = 2.2146 L/kg`, and `Vp = Vd(ss) - Vc = 2.7554 L/kg` anchored
+  to Table 2, `Q = 3.60 L/(h*kg)` was recovered by the maintainers via
+  log-scale least squares against the digitised Figure 2a IV jugularis mean
+  profile over `0.083-2.0 h` (6 points, 521.6 down to 6.31 ng/mL, all well
+  above the 1.0 ng/mL plasma LOQ). The `3-4 h` tail (2.91 and 1.66 ng/mL) was
+  excluded because it flattens near the 1.0 ng/mL LOQ and may reflect assay
+  floor effects or metabolite interconversion rather than parent terminal
+  clearance. Restricting to `0.083-0.5 h` alone cannot separate `Q` from `k10`
+  because the bi-exponential bend occurs between 0.5 and 1.5 h; fitting
+  `0.083-1.5 h` yields a nearly identical `Q = 3.58 L/(h*kg)` (and `0.083-1.0 h`
+  gives `4.35 L/(h*kg)`). An author correspondence query has been logged to
+  confirm the original Phoenix 8.1 two-compartment distribution parameters.
+- **Ratio-of-means vs. mean-of-ratios discrepancies.** Because Table 2 reports
+  arithmetic means of individual estimates, secondary quantities derived from
+  the means differ slightly from the means of individual secondary parameters
+  (e.g., AME `Dose / Vd = 388.3` vs. mean `C0 = 487.8 ng/mL`; AME
+  `CL / Vd = 3.26 1/h` vs. mean `ke = 3.61 1/h`; AOH `CL / Vc = 5.83 1/h` vs.
+  mean `ke = 5.07 1/h`; AOH `Dose / CL = 155.0` vs. NCA
+  `AUC0-inf = 125.6 ng*h/mL`). All primary Table 2 values are preserved without
+  tuning.
+- **Oral (PO) data not packaged.** The authors explicitly declined to fit a
+  compartmental model to the PO profiles ("No model fitting was possible on the
+  data derived from PO administration", Methods) because concentrations stayed
+  low and flat near the 1.0 ng/mL LOQ (1.7-4.0 ng/mL). Both models therefore
+  implement the IV route only; PO NCA summary parameters (`F = 15%` for AOH,
+  `9%` for AME) are recorded in `population$notes`.
+- **Per-kg parameterisation.** All clearances and volumes are reported per kg
+  body weight (`L/(h*kg)`, `L/kg`), so dosing is in `ug/kg` (`2 mg/kg = 2000 ug/kg`)
+  and `central / vc` directly yields `ng/mL` (`= ug/L`). No body-weight
+  covariate is carried.
+- **Supplement contents.** Supplementary file 1 (`DOCX`, 29 KB) contains
+  UPLC-MS/MS linearity/LOD/LOQ (Table S1), accuracy/precision (Table S2), and
+  LC-HRMS exact-mass metabolite identifications (Table S3); it contains no
+  toxicokinetic parameters or model code.
+- **Errata.** No correction notice or related erratum article is recorded in
+  the archived PMC JATS XML metadata (checked 2026-12-24).

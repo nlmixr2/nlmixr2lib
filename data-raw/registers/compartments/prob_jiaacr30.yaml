@@ -1,0 +1,13 @@
+names:
+- prob_jiaacr30
+role: Cumulative probability (0..1) that a pediatric patient with polyarticular juvenile
+  idiopathic arthritis (pJIA) meets the American College of Rheumatology Pediatric
+  30% improvement criteria (ACR Pedi 30 / JIAACR30) at a landmark assessment (Month
+  4 / Day 113) in a static exposure-response proportional-odds model.
+example_models: FDA_2017_abatacept_jiaacr.R
+notes: Distinct from adult `prob_acr20` / `prob_acr50` / `prob_acr70` because pediatric
+  JIA uses the ACR Pediatric core set and starts at the 30% threshold (JIAACR30, 50,
+  70, 100). A probability, not a measured score; carries a placeholder additive residual
+  because the source likelihood is ordered-categorical (multinomial).
+gloss: canonical landmark JIAACR30 responder probability output
+section: Paper-specific PD-endpoint output states

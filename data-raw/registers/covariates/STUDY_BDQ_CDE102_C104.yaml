@@ -1,0 +1,20 @@
+names:
+- STUDY_BDQ_CDE102_C104
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject from the bedaquiline phase 1 healthy-volunteer multiple-dose
+  oral-solution studies R207910-CDE102 or TMC207-TiDP13-C104; 0 = subject from any
+  other study. Subject-level (time-fixed).
+reference_category: 0 (any other study).
+source_aliases:
+- alias: study
+  note: '`study` -- McLeay 2014 Table 3 row ''Study R207910-CDE102 or TiDP13-C104
+    on F''; reprinted in Kurosawa 2021 Table S1.'
+  from: bullet
+example_models: Kurosawa_2021_bedaquiline.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Sibling of `STUDY_BDQ_C208_C209`
+  from the same McLeay 2014 pooled analysis; the two are mutually exclusive.
+gloss: canonical for the bedaquiline phase 1 oral-solution studies R207910-CDE102
+  / TMC207-TiDP13-C104 indicator
+section: Formulation / assay / study
