@@ -1,0 +1,35 @@
+names:
+- T_MOTORCOMPL
+type: continuous
+scope: specific
+units: year
+description: Elapsed time since the onset of levodopa-related motor response complications
+  (wearing-off, ON-OFF fluctuations, dyskinesia) in a patient with Parkinson disease.
+  A joint measure of disease duration and disease severity, distinct from time since
+  diagnosis and from time since starting levodopa because complications emerge only
+  after a period of successful levodopa treatment.
+source_aliases:
+- alias: TOMC
+  note: '`TOMC` -- printed name in Knebel 2012 (individual-parameter equations and
+    Table II row labels, e.g. `*(TOMC/2.8)^theta7`).'
+  from: bullet
+example_models: Knebel_2012_istradefylline_offtime.R
+notes: 'Reference: enters as the normalised power term `(T_MOTORCOMPL / 2.8)^exponent`.
+  The normalising constant 2.8 is the rounded cohort median (Knebel 2012 Table I:
+  mean 3.74, median 2.76, range 0.04-29.9 years). Specific scope. Member of the `T_<EVENT>`
+  elapsed-time family (`T_DIAG_CANCER`, `T_DIAG_DIAB`, `T_ENTRY`, `T_FIRSTDOSE`, `T_CPB`,
+  `T_ECMO`, `T_NUT_SUPP`, `T_POST_ECMO`, `T_POST_HEMODIAL`, `T_PUMP`); `T_DIAG_DIAB`
+  is the closest analogue, being likewise a disease-duration covariate in years. Units
+  are years here rather than the days used by `T_DIAG_CANCER`, because the founding
+  model''s normalising constant (2.8) and its published cohort statistics are all
+  in years and rewriting them in days would misstate the source; record the unit per
+  model via `covariateData[[T_MOTORCOMPL]]$units`. Knebel 2012 retained this covariate
+  in preference to two collinear alternatives -- time since diagnosis of Parkinson
+  disease (`TPD`) and time since start of levodopa therapy (`LYRS`), which had pairwise
+  correlations of at least 0.64 with it and gave similar estimates but a higher objective
+  function. Those two are documented in the founding model''s `covariatesDataExcluded`
+  rather than registered here, because Knebel 2012 publishes no effect estimate for
+  either; a future Parkinson model that does estimate them should register `T_DIAG_PD`
+  and `T_LEVODOPA` as siblings at that point.'
+gloss: canonical for time since onset of levodopa-related motor response complications
+section: Disease / treatment history

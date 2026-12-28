@@ -1,0 +1,28 @@
+names:
+- AMYL
+type: continuous
+scope: general
+units: U/L
+description: 'Blood (serum or plasma) total amylase activity (baseline or time-varying).
+  Routine clinical-chemistry enzyme, conventionally read as a pancreatic / salivary
+  marker, but amylase is also cleared renally and therefore accumulates as glomerular
+  filtration falls. In population PK analyses of renally-impaired cohorts it is used
+  in the latter role -- as a surrogate for uremic burden rather than for pancreatic
+  disease -- so the direction of any effect should be interpreted against the paper''s
+  stated mechanism, not assumed to be pancreatic. Units: SI; canonical, matching the
+  `AST` / `ALT` / `ALP` / `GGT` / `LDH` enzyme family; IU/L is used interchangeably.
+  Document per-model via `covariateData[[AMYL]]$units`.'
+source_aliases:
+- alias: Amyl
+  note: '`Amyl` -- Kim 2025 Table 1 / Table 2 and NONMEM `$INPUT` column abbreviation.'
+  from: bullet
+example_models: Kim_2025_evogliptin.R
+notes: 'Reference: used with power scaling `(AMYL / ref)^exponent`. Reference values
+  observed: 59.5 IU/L (Kim 2025 healthy-subject median). Routine clinical-chemistry
+  covariate; follows the bare-abbreviation naming of the established enzyme canonicals
+  `AST`, `ALT`, `ALP`, `GGT`, and `LDH`. Distinct from lipase, which is the companion
+  pancreatic enzyme and was recorded but not tested in Kim 2025 -- see `LIPASE`. Because
+  amylase can move for either pancreatic or renal reasons, `covariateData[[AMYL]]$notes`
+  should state which interpretation the source paper intends.'
+gloss: canonical for blood amylase activity
+section: Renal-replacement-therapy (RRT) family -- section-header policy

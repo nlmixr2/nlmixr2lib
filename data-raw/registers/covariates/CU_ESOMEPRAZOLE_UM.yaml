@@ -1,0 +1,41 @@
+names:
+- CU_ESOMEPRAZOLE_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Time-varying unbound plasma concentration of the proton-pump inhibitor
+  esomeprazole, supplied directly as a per-observation covariate column rather than
+  computed from a coupled PK model. Used as the inhibitory driver of an indirect-response
+  gastric-pH model, where it suppresses the zero-order production of pOH (negative
+  log hydroxide molarity). Supplied externally because the source''s esomeprazole
+  PK is a Simcyp whole-body PBPK model built from the vendor''s reference compound
+  file, which is not reproducible from the publication. Units: esomeprazole MW 345.42
+  g/mol, so 1 umol/L = 345.42 ng/mL; multiply an unbound concentration in ng/mL by
+  1/345.42 to obtain umol/L.'
+source_aliases:
+- alias: Cp
+  note: '`Cp` (unbound) -- Kim 2022 Results 3.2 and Figure 1E (''incorporated the
+    unbound plasma concentration from the Simcyp PBPK model''; the esomeprazole PD
+    model response was pOH converted to pH by pH + pOH = 14).'
+  from: bullet
+example_models: Kim_2022_esomeprazole.R
+notes: 'Reference: enters a sigmoid-Imax inhibition term `1 - Imax * Cu / (IC50 +
+  Cu)` with `IC50 = 0.0388 umol/L` (unbound). Set to 0 for placebo periods or any
+  time outside the esomeprazole-exposure window, where the term collapses to no inhibition.
+  Reference magnitude: the founding paper reports a literature esomeprazole typical
+  Cmax of 1220 ng/mL (3.53 umol/L total) after 40 mg once daily (Sostek 2003); the
+  unbound driver is roughly 3% of that at fu about 0.03. Specific scope; esomeprazole-specific.
+  A family-conforming sibling of `CU_DABIGATRAN_UM` / `CU_ASP8232`, whose Notes prescribe
+  a drug-specific `CU_<DRUG>` canonical for the pattern of a PD-only model that inherits
+  its PK from a companion source as an external unbound-concentration column; the
+  `_UM` unit suffix follows the `CP_<DRUG>_<UNITS>` convention. **Unbound, not total.**
+  The Simcyp esomeprazole PK is not reproducible from the publication, so downstream
+  users must supply their own esomeprazole concentration trajectory (their own popPK/PBPK
+  output, or a crude one-compartment fit to the literature `CL/F` of 14.6 L/h and
+  `Cmax` of 1220 ng/mL reported in Kim 2022 Results 3.1) and treat the resulting pH
+  excursion as conditional on that choice. Distinct from `CP_OMEPRAZOLE_NGML` (the
+  sibling omeprazole plasma driver used by `Soliman_2025_omeprazole.R`), which is
+  a different drug and a total ng/mL concentration.'
+gloss: canonical for time-varying unbound esomeprazole plasma concentration as a gastric-pH
+  PD driver
+section: Drug exposure metrics

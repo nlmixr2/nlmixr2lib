@@ -1,0 +1,15 @@
+names:
+- STUDY_1407_0033
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the bevurogant phase I absolute-bioavailability study
+  1407-0033 in healthy men (50 mg oral with a 100 ug IV microtracer); 0 = record from
+  another study of the pooled analysis. Per-record (study-fixed) binary indicator.
+reference_category: 0 (the other studies; all `STUDY_1407_*` at 0 with `DIS_PSORIASIS
+  = 1` is the phase II patient study 1407-0030).
+example_models: Ooi_2023_bevurogant.R
+notes: Auto-approved member of the `STUDY_<id>` family; simulations of the patient
+  population set every `STUDY_1407_*` to 0.
+gloss: canonical for the bevurogant study 1407-0033 indicator
+section: Formulation / assay / study

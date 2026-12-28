@@ -1,0 +1,33 @@
+names:
+- T_PEGIFN
+type: continuous
+scope: general
+units: week
+description: 'Planned (protocol-specified) duration of the pegylated-interferon-alpha
+  (Peg-IFNalpha) treatment course, in weeks. A design characteristic of the treatment
+  arm rather than a patient attribute: it is the length of the course the arm was
+  assigned, which in chronic hepatitis B ranges from the standard 48 weeks up to extended
+  96-week regimens and down to shortened 24-week ones. Time-fixed.'
+example_models:
+- Hanan_2026_peginterferon_alfa_eot_mbma.R
+- Hanan_2026_peginterferon_alfa_24wk_mbma.R
+notes: 'Reference: continuous, entered as a centred deviation `(T_PEGIFN - ref)`.
+  Reference values observed: 48 weeks (Hanan 2026, the standard Peg-IFNalpha regimen
+  and the reference stated in Table 2). Record the centring value in the model''s
+  `covariateData[["T_PEGIFN"]]$notes` rather than assuming a library-wide default.
+  Auto-approved member of the `T_<event>` canonical family, alongside `T_CPB` (cardiopulmonary-bypass
+  run duration) and `T_PUMP` (breast-milk expression session duration): the `T_` prefix
+  denotes a procedure- or treatment-related time covariate and, as in those siblings,
+  the "event" is the Peg-IFNalpha course itself and the column carries its *duration*
+  -- not a time since or until it. **It is not elapsed time on the model integration
+  axis** and it is not a time-varying covariate; both founding models are cross-sectional
+  and have no time axis at all. In particular, in the founding paper''s 24-week post-treatment
+  model, `T_PEGIFN` is the treatment-course length and is emphatically *not* the fixed
+  24-week post-cessation follow-up interval, which is part of the endpoint definition
+  rather than a covariate. Units are **weeks**, matching how interferon regimens are
+  universally prescribed and reported; convert to weeks rather than registering a
+  day-scaled sibling. Drug-specific by design (Peg-IFNalpha), following the same convention
+  as the `DOSE_<drug>_<units>` family -- a different agent''s course duration should
+  be registered as its own `T_<drug>` canonical rather than overloading this one.'
+gloss: canonical for planned pegylated-interferon-alpha treatment-course duration
+section: Disease / treatment history

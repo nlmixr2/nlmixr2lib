@@ -1,0 +1,20 @@
+names:
+- DOSE_MRK560_UMOLKG
+type: continuous
+scope: specific
+units: umol/kg
+description: The MRK-560 dose administered on the current dose record, expressed in
+  umol/kg. Per-dose-record covariate.
+example_models: Parkinson_2013_MRK560.R
+notes: 'Reference: enters the vehicle-1 oral dose-dependent bioavailability `F = theta1
+  + theta2 * DOSE^theta3` (Parkinson 2013 Eq. 1 and Table 2, `theta2 = 0.22`, `theta3
+  = 0.5`, `theta1` study-specific in 0.0001-0.2). Mouse dose range 0.5-70 umol/kg.
+  Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_CARBOPLATIN_MGKG`,
+  `DOSE_MTX_MGM2`), so no separate ratification was required. A dedicated column rather
+  than the general `DOSE` canonical because the published bioavailability function
+  is a non-linear function of the dose level itself (`DOSE^0.5`), so the dose must
+  be readable as a covariate on each record; set it equal to the `amt` (umol/kg) of
+  the dose record. Applies to vehicle-1 oral dosing only; the paper used a constant
+  relative bioavailability for vehicles 2 and 3 and for the s.c. route.'
+gloss: canonical for administered MRK-560 dose per kilogram of body weight
+section: Inflammation markers

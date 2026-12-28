@@ -1,0 +1,21 @@
+names:
+- FORM_DRL17822_ASD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the dose record is the amorphous solid dispersion (ASD) oral formulation
+  of the CETP inhibitor DRL-17822, 0 = the nanocrystal (NC) oral formulation. Time-varying
+  per dose record, because the food-by-formulation crossover (Goulooze 2020 study
+  4, parts A and B) gave both formulations to the same subjects.
+reference_category: 0 (nanocrystal formulation).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- the `$INPUT` column of the Goulooze 2020 supplement control stream
+    (0 = nanocrystal, 1 = ASD).'
+  from: bullet
+example_models: Goulooze_2020_DRL17822.R
+notes: Follows the `FORM_<drug>_<formulation>` family. Specific scope because the
+  contrast is between two particular products of one development compound. A future
+  ASD formulation of another drug should register its own `FORM_<INN>_ASD` entry.
+gloss: canonical for the DRL-17822 amorphous solid dispersion formulation indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

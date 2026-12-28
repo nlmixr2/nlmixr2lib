@@ -1,0 +1,24 @@
+names:
+- AUC_SAVOLITINIB
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Per-subject steady-state AUC of savolitinib over 24 h (AUC24,ss; two
+  dosing intervals for twice-daily dosing), from the individual empirical Bayes estimates
+  of a savolitinib population PK model at the patient''s most prevalent dose, supplied
+  as a static exposure column to exposure-response models that carry no PK layer.
+  Units: From a model returning CL/F in L/h and a daily dose in mg: `AUC_SAVOLITINIB
+  = daily_dose_mg / cl * 1000`.'
+source_aliases:
+- alias: AUC24ss
+  note: '`AUC24ss`, `AUC24,ss` -- Shahraz 2026 Methods, figure axes and the `plotreg.AUC24ss.*`
+    regression footnotes of Figures S11-S31.'
+  from: bullet
+example_models: Shahraz_2026_savolitinib_safety_auc.R
+notes: 'Reference: enters the founding models linearly and uncentred (one regression
+  on the natural-log scale). Shahraz 2026 Table S4 medians: 8829 (300 mg once daily),
+  16220 (300 mg twice daily), 18354 (600 mg once daily) ng*h/mL. Member of the `AUC_<DRUG>`
+  family, with the INN spelled out (as `AUC_OSIMERTINIB`). The companion peak and
+  trough metrics of the same paper use the generic `CMAX` and `CTROUGH` columns.'
+gloss: canonical for steady-state savolitinib AUC over 24 h
+section: Drug exposure metrics

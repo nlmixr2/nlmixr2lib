@@ -1,0 +1,37 @@
+names:
+- kon_placebo
+- koff_placebo
+type: paper-named-param
+role: 'The two first-order rate constants (1 / time) of a hypothetical placebo "kinetic"
+  system: `kon_placebo` moves a dimensionless dummy dose out of `depot_placebo` into
+  `central_placebo`, and `koff_placebo` removes it from `central_placebo` (see the
+  `depot_placebo` / `central_placebo` pair in `compartment-names.md`). Together they
+  set the time-course -- onset, peak and washout -- of the placebo term of the effect
+  model, whose magnitude is set separately by `slope_placebo`. Strictly positive,
+  so `ini()` normally carries the log-transformed `lkon_placebo` / `lkoff_placebo`
+  form; use it whenever the source reports the IIV as a percent CV.'
+source_aliases:
+- alias: k_on
+  note: '`k_on`, `KON` -- "rate constant for onset of placebo response" (Ravva 2015
+    Supplementary Table S1).'
+  from: bullet
+- alias: k_off
+  note: '`k_off`, `KOFF` -- "rate constant for offset of placebo response" (Ravva
+    2015 Supplementary Table S1).'
+  from: bullet
+example_models: Ravva_2015_varenicline.R
+notes: Ratified 2026-09-03 alongside the Ravva 2015 varenicline craving extraction
+  (PMC4832970; ratified by the maintainers), spelled with the full `placebo` token
+  to match `fpg_placebo` / `hba1c_placebo` / `skit_pla`; no `_pbo` suffix exists in
+  these registers. The `_placebo` qualifier is what keeps these clear of the register's
+  deliberate refusal to canonicalise a bare `kon` (see "Why `kon` is NOT canonicalised"
+  below) -- these two carry exactly one dimensionality, 1 / time, because the driven
+  quantity is a dimensionless dummy amount. Distinct from `k1` / `k2`, which are the
+  association and dissociation rate constants of a real reversible binding reaction
+  and whose association member is second-order. Distinct from `lkplacebo` in `Johnston_2019_empagliflozin.R`
+  and `kpbo` in `Nguyen_2025_valbenazine_tmc.R`, which are single onset-rate constants
+  of an *algebraic* asymptotic-exponential placebo term with no kinetic states behind
+  them; use `kon_placebo` / `koff_placebo` only when the paper actually builds the
+  two-state dummy-dose system, because only then does the rise-and-fall shape exist.
+gloss: canonical placebo kinetic-system onset and offset rate constants
+section: Paper-named mechanistic parameters

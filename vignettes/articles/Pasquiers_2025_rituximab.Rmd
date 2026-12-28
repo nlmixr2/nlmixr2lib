@@ -1,0 +1,492 @@
+---
+title: "Rituximab PK/PD in ANCA-associated vasculitis (Pasquiers 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rituximab PK/PD in ANCA-associated vasculitis (Pasquiers 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Pasquiers_2025_rituximab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Pasquiers_2025_rituximab"))$description`
+* Article: <https://doi.org/10.1016/j.ebiom.2025.105989> (EBioMedicine 2025;121:105989, open access)
+
+Pasquiers et al. built an integrated population PK/PD model of rituximab in
+121 real-world adults with ANCA-associated vasculitis (AAV). A two-compartment
+linear IV PK model drives two pharmacodynamic endpoints that the authors use as
+surrogate markers of efficacy and safety:
+
+* **serum gammaglobulins** (total gamma-globulin fraction by serum protein
+  electrophoresis, g/L) by an indirect-response model in which rituximab
+  inhibits zero-order synthesis - the safety readout (hypogammaglobulinaemia
+  cutoffs 6 and 4 g/L); and
+* **serum ANCA** (MPO- or PR3-ANCA titre, U/mL) by the two-compartment
+  production-and-circulation model of Bensalem et al. (the RAVE-trial model),
+  with a power-law negative feedback from the circulating pool on production -
+  the efficacy readout (serological remission cutoff 20 U/mL).
+
+# Population
+
+The model was developed from a single-centre retrospective cohort of 121 adults
+with AAV treated with rituximab at Cochin University Hospital (Paris, France)
+between January 2019 and January 2023 (Table 1). The cohort is 55% female with a
+median age of 59 years [IQR 40-72] and median body weight 69 kg [58-75]. Disease
+diagnoses were granulomatosis with polyangiitis (78%), microscopic polyangiitis
+(16%), eosinophilic granulomatosis with polyangiitis (1%) and cryoglobulinaemic
+vasculitis (5%, PK model only). Among the 115 AAV patients, ANCA serotype was
+PR3 in 58%, MPO in 31% and negative in 11%. The analysis used 296 plasma
+rituximab concentrations, 559 gammaglobulin levels and 439 ANCA measurements
+(122 MPO-ANCA, 317 PR3-ANCA). Ethnicity was not collected, in accordance with
+French regulations.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Pasquiers_2025_rituximab")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Pasquiers_2025_rituximab.R`. All structural
+and statistical parameters are the mean estimates of Table 2; the covariate
+equations are from Supplementary Material S5; the structural equations are from
+Supplementary Material S2.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | 0.15 L/day | Table 2 |
+| `e_age_cl` (power of AGE/52 on CL) | -0.33 | Table 2; Supplement S5 |
+| `e_sexf_cl` (female effect on CL) | -0.23 | Table 2; Supplement S5 |
+| `lvc` (V1) | 2.61 L | Table 2 |
+| `e_wt_vc` (power of WT/68 on V1) | 0.71 | Table 2; Supplement S5 |
+| `lvp` (V2) | 3.01 L | Table 2 |
+| `lq` (Q) | 0.52 L/day | Table 2 |
+| `lrbase_gammaglobulin` (BASEGG) | 9.35 g/L | Table 2 |
+| `lkout_gammaglobulin` (koutGG) | 0.0034 1/day | Table 2 |
+| `lic50_gammaglobulin` (IC50GG) | 41.8 mg/L | Table 2 |
+| `lrbase_anca` (BASEANCA) | 75.6 U/mL | Table 2 |
+| `e_crp_rbase_anca` (power of CRP/11 on BASEANCA) | 0.21 | Table 2; Supplement S5 |
+| `lmtt_anca` (MTTANCA) | 31.9 day | Table 2 |
+| `lgamma_anca` (GammaANCA) | 0.03 | Table 2 |
+| `lic50_anca` (IC50ANCA, MPO reference) | 264 mg/L | Table 2 |
+| `e_pr3_anca_pos_ic50_anca` (PR3 effect on IC50ANCA) | -0.96 | Table 2; Supplement S5 |
+| IIV omega_CL, omega_V1 | 0.38, 0.15 | Table 2 |
+| IIV omega_BASE,GG | 0.29 | Table 2 |
+| IIV omega_BASE,ANCA, omega_MTT,ANCA, omega_IC50,ANCA | 1.06, 0.66, 0.80 | Table 2 |
+| Residual (prop) rituximab / GG / ANCA | 0.21 / 0.17 / 0.40 | Table 2 |
+| `d/dt(central)`, `d/dt(peripheral1)` (2-cmt PK) | n/a | Supplement S2; Fig. 1 |
+| `d/dt(gammaglobulin)` (indirect response, Imax=1) | n/a | Supplement S2 |
+| `d/dt(anca_production)`, `d/dt(anca_blood)` (Bensalem, Imax=1) | n/a | Supplement S2; Fig. 1 |
+
+Monolix reports `omega` as the standard deviation of the random effect, so each
+`ini()` variance is `omega^2` (e.g. `etalcl ~ 0.38^2 = 0.1444`).
+
+# Virtual cohort
+
+Original observed data are not publicly available. The figures below use virtual
+populations whose covariate distributions approximate the published trial
+demographics (Table 1). Age, body weight and CRP are drawn log-normally from the
+published medians; sex and ANCA serotype are drawn from the published
+proportions. The cohort size is 200 per arm.
+
+```{r cohort}
+# set.seed() seeds R's RNG for the covariate draws below. Each simulation draws
+# its etas in base R (see the Simulation section) and passes them through
+# rxSolve(params=), so the simulated cohort is identical on every machine
+# regardless of solver thread count -- no assertion here relies on rxode2's
+# internal RNG.
+set.seed(20251224)
+
+n_arm <- 200L
+
+draw_covariates <- function(n, id_offset = 0L) {
+  # Log-normal draws matched to Table 1 medians / IQRs.
+  age <- round(rlnorm(n, log(59), 0.33))
+  age <- pmax(18, age)
+  wt <- round(rlnorm(n, log(69), 0.22), 1)
+  crp <- round(rlnorm(n, log(1.8), 1.1), 2)
+  bsa <- round(rlnorm(n, log(1.78), 0.09), 3)
+  sexf <- rbinom(n, 1L, 0.55)
+  # Among ANCA-positive AAV patients, 67 PR3 : 35 MPO (Table 1) -> 65.7% PR3.
+  pr3 <- rbinom(n, 1L, 67 / (67 + 35))
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    AGE = age, WT = wt, CRP = crp, BSA = bsa,
+    SEXF = sexf, PR3_ANCA_POS = pr3
+  )
+}
+
+cohort <- draw_covariates(n_arm)
+```
+
+# Simulation
+
+```{r simulate-helpers}
+mod <- readModelDb("Pasquiers_2025_rituximab")
+ui <- rxode2::rxode(mod)
+
+# Draw the six subject-level etas in base R (zero-centred, covariances all
+# zero per Table 2) so the cohort is machine-independent, then solve with the
+# random effects switched off and the etas supplied as parameters.
+eta_names <- c(
+  "etalcl", "etalvc", "etalrbase_gammaglobulin",
+  "etalrbase_anca", "etalmtt_anca", "etalic50_anca"
+)
+eta_sd <- c(0.38, 0.15, 0.29, 1.06, 0.66, 0.80)
+
+draw_etas <- function(ids) {
+  m <- sapply(eta_sd, function(s) rnorm(length(ids), 0, s))
+  colnames(m) <- eta_names
+  as.data.frame(cbind(id = ids, m))
+}
+
+# Observation grid: observe on an ODE state (cmt = "central") with dvid = 1 so
+# rxode2 returns every algebraic observable (Cc, gammaglobulin, anca_blood) as
+# a column without injecting a cmt() slot for the observables.
+obs_grid <- function(ids, times) {
+  g <- expand.grid(id = ids, time = times, KEEP.OUT.ATTRS = FALSE)
+  g$amt <- NA_real_
+  g$evid <- 0L
+  g$cmt <- "central"
+  g$dvid <- 1L
+  g
+}
+
+# Induction dosing event tables. Time base is days.
+dose_1000_d0d14 <- function(ids) {
+  d <- expand.grid(id = ids, time = c(0, 14), KEEP.OUT.ATTRS = FALSE)
+  d$amt <- 1000
+  d$evid <- 1L
+  d$cmt <- "central"
+  d$dur <- 1 / 24 # 1-hour infusion
+  d$dvid <- NA_integer_
+  d
+}
+
+dose_375_q1w <- function(ids, bsa_by_id) {
+  d <- expand.grid(id = ids, time = c(0, 7, 14, 21), KEEP.OUT.ATTRS = FALSE)
+  d$amt <- 375 * bsa_by_id[as.character(d$id)]
+  d$evid <- 1L
+  d$cmt <- "central"
+  d$dur <- 1 / 24
+  d$dvid <- NA_integer_
+  d
+}
+
+simulate_arm <- function(covs, dose_df, times) {
+  ids <- covs$id
+  ev <- dplyr::bind_rows(dose_df, obs_grid(ids, times))
+  ev <- dplyr::left_join(ev, covs, by = "id")
+  ev <- dplyr::arrange(ev, id, time, dplyr::desc(evid)) # doses first at ties
+  etas <- draw_etas(ids)
+  params <- dplyr::left_join(dplyr::distinct(covs, id), etas, by = "id")
+  s <- rxode2::rxSolve(
+    rxode2::zeroRe(ui), ev,
+    params = params, returnType = "data.frame",
+    addDosing = FALSE
+  )
+  dplyr::as_tibble(s)
+}
+```
+
+```{r simulate}
+times <- seq(0, 183, by = 1)
+bsa_by_id <- setNames(cohort$BSA, as.character(cohort$id))
+
+sim_1000 <- simulate_arm(cohort, dose_1000_d0d14(cohort$id), times) |>
+  dplyr::mutate(regimen = "1000 mg D0-D14")
+sim_375 <- simulate_arm(cohort, dose_375_q1w(cohort$id, bsa_by_id), times) |>
+  dplyr::mutate(regimen = "375 mg/m2 Q1W")
+
+# attach serotype label for ANCA stratification
+sero <- cohort |>
+  dplyr::transmute(id, serotype = ifelse(PR3_ANCA_POS == 1, "PR3-ANCA", "MPO-ANCA"))
+sim_1000 <- dplyr::left_join(sim_1000, sero, by = "id")
+sim_375 <- dplyr::left_join(sim_375, sero, by = "id")
+sim_ind <- dplyr::bind_rows(sim_1000, sim_375)
+```
+
+# Replicate published figures
+
+## Figure 3 - induction-regimen simulations
+
+```{r figure-3-pk}
+# Replicates Figure 3A of Pasquiers 2025: plasma rituximab vs time for the two
+# induction regimens. Median and 10th-90th percentile envelope.
+sim_ind |>
+  dplyr::group_by(regimen, time) |>
+  dplyr::summarise(
+    Q10 = quantile(Cc, 0.10), Q50 = median(Cc), Q90 = quantile(Cc, 0.90),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 4, linetype = "dashed", colour = "red") +
+  labs(
+    x = "Time since first induction dose (days)", y = "Plasma rituximab (mg/L)",
+    title = "Figure 3A - rituximab plasma concentrations (induction)",
+    caption = "Replicates Figure 3A of Pasquiers 2025."
+  )
+```
+
+```{r figure-3-anca}
+# Replicates Figure 3B: MPO- and PR3-ANCA vs time (1000 mg D0-D14 shown).
+sim_1000 |>
+  dplyr::group_by(serotype, time) |>
+  dplyr::summarise(
+    Q10 = quantile(anca_blood, 0.10), Q50 = median(anca_blood),
+    Q90 = quantile(anca_blood, 0.90), .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50, colour = serotype, fill = serotype)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 20, linetype = "dashed", colour = "red") +
+  labs(
+    x = "Time since first induction dose (days)", y = "Serum ANCA (U/mL)",
+    title = "Figure 3B - ANCA by serotype (1000 mg D0-D14)",
+    caption = "Replicates Figure 3B of Pasquiers 2025. Cutoff 20 U/mL."
+  )
+```
+
+```{r figure-3-gg}
+# Replicates Figure 3C: serum gammaglobulins vs time for the two regimens.
+sim_ind |>
+  dplyr::group_by(regimen, time) |>
+  dplyr::summarise(
+    Q10 = quantile(gammaglobulin, 0.10), Q50 = median(gammaglobulin),
+    Q90 = quantile(gammaglobulin, 0.90), .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.2, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 6, linetype = "dashed", colour = "red") +
+  labs(
+    x = "Time since first induction dose (days)", y = "Serum gammaglobulins (g/L)",
+    title = "Figure 3C - gammaglobulins (induction)",
+    caption = "Replicates Figure 3C of Pasquiers 2025. Cutoff 6 g/L."
+  )
+```
+
+## Quantitative comparison against Table 3 (1000 mg D0-D14)
+
+```{r table-3-compare}
+at_time <- function(df, t) df[df$time == t, ]
+
+m4 <- at_time(sim_1000, 120)
+m6 <- at_time(sim_1000, 180)
+
+summ <- tibble::tibble(
+  Quantity = c(
+    "Median rituximab at 4 months (mg/L)",
+    "Median rituximab at 6 months (mg/L)",
+    "MPO-ANCA < 20 U/mL at 6 months (%)",
+    "PR3-ANCA < 20 U/mL at 6 months (%)",
+    "Gammaglobulins < 6 g/L at 6 months (%)"
+  ),
+  Simulated = c(
+    round(median(m4$Cc), 1),
+    round(median(m6$Cc), 2),
+    round(100 * mean(m6$anca_blood[m6$serotype == "MPO-ANCA"] < 20), 0),
+    round(100 * mean(m6$anca_blood[m6$serotype == "PR3-ANCA"] < 20), 0),
+    round(100 * mean(m6$gammaglobulin < 6), 0)
+  ),
+  Published = c(25.4, 6.78, 55, 42, 34)
+)
+knitr::kable(summ, caption = "Simulated vs. Pasquiers 2025 Table 3 (1000 mg D0-D14 induction).")
+```
+
+```{r table-3-gate}
+# Structural gate: a mis-transcribed clearance, dose or volume moves the whole
+# distribution by tens of percent. Robust bands (not extremes), because the
+# virtual cohort here is 200 subjects drawn from approximate demographics while
+# the paper simulated 1000 by resampling its own cohort (see the serotype note
+# in Assumptions and deviations).
+med_ritux_4mo <- median(m4$Cc)
+med_ritux_6mo <- median(m6$Cc)
+pct_mpo <- 100 * mean(m6$anca_blood[m6$serotype == "MPO-ANCA"] < 20)
+pct_pr3 <- 100 * mean(m6$anca_blood[m6$serotype == "PR3-ANCA"] < 20)
+pct_gg <- 100 * mean(m6$gammaglobulin < 6)
+
+stopifnot(
+  # rituximab exposure tracks the published medians (structural: driven by
+  # CL / V1 / Q / V2 and the dose).
+  abs(med_ritux_4mo - 25.4) / 25.4 < 0.40,
+  abs(med_ritux_6mo - 6.78) / 6.78 < 0.60,
+  # hypogammaglobulinaemia fraction within 20 percentage points of Table 3.
+  abs(pct_gg - 34) < 20,
+  # A substantial but not complete fraction of each serotype reaches
+  # serological remission. These bands are deliberately wide: the exact
+  # Table 3 split (MPO 55%, PR3 42%) is not reproducible from the population
+  # parameters alone (see Assumptions and deviations), so the gate only guards
+  # against a gross structural error, not the authors' cohort-specific split.
+  pct_mpo > 30, pct_mpo < 90,
+  pct_pr3 > 30, pct_pr3 < 90
+)
+```
+
+## Gammaglobulin decline (Discussion cross-check)
+
+Pasquiers 2025 report that for the 375 mg/m2 Q1W regimen the median
+gammaglobulin value fell from 9.3 g/L at baseline to 7.0 g/L at 6 months, a 25%
+decrease (consistent with Liberatore et al.).
+
+```{r gg-decline}
+gg0 <- median(at_time(sim_375, 0)$gammaglobulin)
+gg6 <- median(at_time(sim_375, 180)$gammaglobulin)
+decline_pct <- 100 * (gg0 - gg6) / gg0
+cat(sprintf(
+  "375 mg/m2 Q1W: median GG %.1f -> %.1f g/L at 6 months (%.0f%% decrease)\n",
+  gg0, gg6, decline_pct
+))
+# The cohort median baseline is a sample median of 200 log-normal draws
+# (omega 0.29, standard error about 0.24 g/L), so it is checked against the
+# typical BASEGG within 10% rather than to a tight absolute bound.
+stopifnot(abs(gg0 / 9.35 - 1) < 0.10, decline_pct > 10, decline_pct < 40)
+```
+
+# PKNCA validation
+
+The paper does not tabulate a classical NCA profile for rituximab but states
+that the mean elimination half-life derived from the model was 28 days. The
+disposition half-life of the two-compartment structure is a structural property
+of CL / V1 / Q / V2, so it is checked here on the typical-value model (random
+effects zeroed) after a single 1000 mg IV dose, with the concentration grid run
+out far enough to resolve the terminal phase.
+
+```{r pknca}
+typ <- cohort[1, ] # a single typical subject for the structural half-life
+typ_ev <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 1000, evid = 1L, cmt = "central", dur = 1 / 24, dvid = NA_integer_),
+  tibble::tibble(id = 1L, time = seq(0, 240, by = 0.5), amt = NA_real_, evid = 0L, cmt = "central", dur = NA_real_, dvid = 1L)
+)
+typ_ev <- dplyr::mutate(typ_ev, AGE = 59, SEXF = 0L, WT = 69, CRP = 1.8, PR3_ANCA_POS = 1L)
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(ui), typ_ev, returnType = "data.frame", addDosing = FALSE)
+
+sim_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id = 1L, time, Cc, treatment = "1000 mg IV")
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = 1000, treatment = "1000 mg IV")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against the published half-life
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,    ~half.life,
+  "1000 mg IV",  28.0
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated typical-value disposition half-life vs. the model-derived 28-day half-life reported by Pasquiers 2025. * differs by >20%.",
+  align = c("l", "r")
+)
+```
+
+```{r nca-gate}
+hl <- as.data.frame(nca_res$result)
+hl <- hl$PPORRES[hl$PPTESTCD == "half.life"]
+stopifnot(abs(hl - 28) / 28 < 0.15)
+```
+
+The simulated terminal half-life reproduces the paper's 28 days, confirming the
+disposition parameters were transcribed correctly.
+
+# Assumptions and deviations
+
+- **Monolix omega is a standard deviation.** Each `ini()` IIV variance is the
+  square of the Table 2 `omega` (e.g. `etalcl ~ 0.38^2`). The maintainers
+  encoded the off-diagonal covariances as zero because Table 2 reports no
+  correlations and the paper describes diagonal random effects only.
+- **No IIV on V2 or Q.** The authors could not reliably estimate between-subject
+  variability on these and fixed it to 0 (Results; Table 2); the model therefore
+  carries no eta on `vp` or `q`.
+- **Imax fixed to 1.** Both drug effects use the Imax function with Imax fixed to
+  1 (Supplement S2), so each effect reduces to `Cc / (IC50 + Cc)`; this is
+  written inline in `model()` rather than as a free parameter.
+- **Feedback exponent applies to the feedback ratio only.** As typeset in
+  Supplement S2, the brace under the `Gamma_ANCA` exponent spans
+  `ANCA_prod * (1 - E_drug) * (ANCA_blood_0 / ANCA_blood)`. Read literally,
+  production at baseline would be `kprod * BASE^Gamma`, which does not balance
+  `ktr * BASE` when `kprod = ktr`, so the model could not start at the
+  steady state `ANCA_prod(0) = ANCA_blood(0) = BASE_ANCA` that the same
+  supplement specifies. The maintainers applied the exponent to the feedback
+  ratio only, which is the Friberg / Bensalem form the paper says it adopts
+  and the only reading that holds baseline when no drug is present.
+- **MPO- and PR3-ANCA share all parameters except IC50.** Attempts to fit the
+  two serotypes separately were unstable, so only the rituximab IC50 on ANCA
+  production differs by serotype (264 mg/L for MPO-ANCA, 101 mg/L for PR3-ANCA
+  via `exp(-0.96 * PR3_ANCA_POS)`); everything else is shared (Results;
+  Supplement S5).
+- **Serotype remission split is not reproducible from population parameters
+  alone.** Pasquiers 2025 Table 3 reports a *lower* 6-month remission rate for
+  PR3-ANCA (42%) than MPO-ANCA (55%). In the published model, however, PR3-ANCA
+  has the *lower* IC50 (101 vs 264 mg/L), so per subject it is inhibited more
+  strongly and reaches remission more readily - which is what a cohort whose
+  baseline ANCA is drawn independently of serotype produces (the comparison
+  table above). A plausible explanation, which the paper does not state, is
+  that the authors' 1000-patient simulation drew covariates and baselines from
+  their own cohort, in which PR3-ANCA patients may carry higher baseline titres
+  (the RAVE-trial analysis the paper cites estimated 138 U/mL for PR3-ANCA
+  against 95.6 U/mL for MPO-ANCA), so more of them stay above 20 U/mL despite
+  stronger suppression. Because the packaged model carries a single shared
+  `BASEANCA` (75.6 U/mL) with serotype entering only through IC50, that
+  baseline-serotype coupling is not recoverable from the population parameters,
+  and the maintainers did not add a serotype effect on baseline that the paper
+  did not estimate. The validation therefore gates the serotype remission rates
+  within wide plausibility bands rather than against the exact Table 3 split.
+- **Rituximab medians run above Table 3.** For 1000 mg on days 0 and 14 the
+  virtual cohort gives median plasma rituximab about 20% above the published
+  value at 4 months and about 30% above it at 6 months, while the
+  typical-value half-life matches the paper's 28 days within 6%. The paper
+  does not say which covariate distribution, infusion duration or exact day
+  for "4 months" and "6 months" it used; the maintainers took days 120 and
+  180 and drew covariates from the Table 1 medians and IQRs (median age 59
+  years, above the 52-year CL reference). The structural gate therefore
+  allows a 40% (4 months) and 60% (6 months) band on these medians.
+- **Covariate reference values.** The reference values in the covariate
+  equations (AGE 52 years, WT 68 kg, CRP 11 mg/L) are the population weighted
+  means given in Supplement S5, not the Table 1 medians.
+- **Virtual cohort.** The observed data are not public. The maintainers drew age,
+  weight and CRP log-normally from the Table 1 medians / IQRs, sex and ANCA
+  serotype from the Table 1 proportions, and body surface area (for the
+  375 mg/m2 dose) log-normally around the Table 1 median of 1.78 m2. The
+  BLOQ/ULOQ left-censoring used in the original fit is not reproduced; the
+  packaged model is for typical-value and IIV simulation.
+- **Robust validation bounds.** The Table 3 cross-check asserts on medians and
+  group fractions within tolerance bands, not on cohort extremes, because the
+  extreme of a 200-subject virtual cohort drawn from approximate demographics is
+  not expected to match a 1000-subject simulation on a different covariate draw.
+  The disposition half-life, being a structural property with the random effects
+  zeroed, is gated tightly.
+- No correction or erratum notice for this article was found as of 2026-12-24.
