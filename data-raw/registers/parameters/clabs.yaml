@@ -1,0 +1,12 @@
+names:
+- clabs
+type: bare-pk
+role: Bare counterpart of `lclabs`. Absorption clearance (volume / time) out of a
+  luminal segment; the per-segment rate is `clabs / v_lumen`.
+source_aliases:
+- alias: Ka
+  note: '`Ka` -- Prado-Velasco 2020 Table 3 (mL/h).'
+  from: bullet
+example_models: PradoVelasco_2020_tacrolimus.R
+gloss: canonical bare absorption clearance from a luminal segment
+section: Bare structural PK parameters

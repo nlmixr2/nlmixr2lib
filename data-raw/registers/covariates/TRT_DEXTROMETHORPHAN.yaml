@@ -1,0 +1,26 @@
+names:
+- TRT_DEXTROMETHORPHAN
+- TRT_DEXTRORPHAN
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-period indicators of a three-period crossover: `TRT_DEXTROMETHORPHAN`
+  = 1 in the period in which the subject received oral dextromethorphan hydrobromide;
+  `TRT_DEXTRORPHAN` = 1 in the period in which the subject received oral dextrorphan
+  (the dextromethorphan metabolite) on its own. Both are 0 in the placebo period;
+  the two are mutually exclusive within a period.'
+reference_category: 0 for both (placebo period).
+source_aliases:
+- alias: DEX
+  note: '`DEX`, `DOR`, `Placebo` -- the arm labels of Rezaee 2025 (doi:10.1002/jcph.70049)
+    Tables 2 and 3, e.g. ''Proportional (DOR)'', ''Additive(DEX)''.'
+  from: bullet
+example_models: Rezaee_2025_dextromethorphan.R
+notes: Specific scope. Well-formed members of the `TRT_<INN>` family established by
+  `TRT_EPHEDRINE`. The cough-suppression drug effect is concentration-driven and switches
+  itself off in the placebo period, so in the founding model the indicators carry
+  no drug effect; they exist because the authors fitted period-specific disposition
+  and residual-error terms. A metabolite given as a study treatment in its own right
+  takes `TRT_<metabolite INN>`, as here.
+gloss: canonical for dextromethorphan / dextrorphan crossover treatment-period indicators
+section: Formulation / assay / study

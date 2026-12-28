@@ -1,0 +1,16 @@
+names:
+- SCORE_QMFT
+type: continuous
+scope: general
+units: (score)
+description: 'Quick Motor Function Test (QMFT) total raw score: sum of 16 Pompe-disease-specific
+  motor items each scored 0-4 on an ordinal scale. Range 0-64; higher values = better
+  motor function.'
+example_models: Rachedi_2025_avalglucosidaseAlfa_qmft.R
+notes: 'Reference: continuous; Rachedi 2025 enters it as a linear deviation from the
+  population median, 24 (infantile-onset Pompe disease) or 41 (late-onset Pompe disease).
+  Raw total, not a percent of maximum. Baseline-only in the founding model; following
+  the `SCORE_MGADL` / `SCORE_EASI` convention the canonical carries no `BL` marker.
+  The paired change-from-baseline OUTPUT is the `qmftcfb` compartment in `compartment-names.md`.'
+gloss: canonical for Quick Motor Function Test total raw score
+section: Disease severity scores

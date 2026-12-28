@@ -1,0 +1,21 @@
+names:
+- FTMIC_CEFTIOFUR_LUNG
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of the final dosing interval before an efficacy endpoint
+  during which the lung-homogenate concentration of total ceftiofur equivalents exceeds
+  the MIC of the challenge strain (%T > MIC), supplied to an in vivo inhibitory sigmoid
+  Emax PK/PD-index model. On the PERCENT scale (0-100), not the 0-1 fraction scale.
+  Units: 0-100. Document per-model via `covariateData[[FTMIC_CEFTIOFUR_LUNG]]$units`
+  if a source reports the fraction.'
+example_models: Zhang_2026_ceftiofur_lung_tmic.R
+notes: 'Reference: set to 0 for the untreated control so the sigmoid term vanishes
+  and the prediction reduces to the zero-exposure value `e0`. Specific scope -- ceftiofur-specific,
+  lung-homogenate matrix, final dosing interval (24 h once daily, 12 h twice daily).
+  Member of the `FTMIC_<DRUG>` family; see the `FTMIC_CEFQ` entry for why this index
+  is carried whole rather than split into an exposure and a `mic` parameter. Matrix
+  suffix as in `AUC_CEFTIOFUR_LUNG`; the founding threshold is the GZJC2922 MIC of
+  0.5 ug/mL on total (not unbound) lung concentrations.'
+gloss: canonical for the ceftiofur lung percentage-of-interval-above-MIC PK/PD index
+section: Drug exposure metrics

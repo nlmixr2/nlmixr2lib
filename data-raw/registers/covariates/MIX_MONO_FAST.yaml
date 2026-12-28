@@ -1,0 +1,25 @@
+names:
+- MIX_MONO_FAST
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: Per-subject latent mixture-model class indicator from a four-class longitudinal
+  tumour-size (TGI) mixture model. 1 = subject classified to the "monophasic fast"
+  class, whose target-lesion burden declines at an accelerated first-order kill rate
+  with no static residual; 0 = otherwise. One assignment per subject, time-fixed.
+  Companion to `MIX_MONO_SLOW` and `MIX_BIPHASIC`; all three 0 denotes the reference
+  "escape" (progressor) class.
+reference_category: 0; the model-wide reference class is "escape" (all three mixture
+  indicators 0).
+example_models: Chatterjee_2017_pembrolizumab_mixture.R
+notes: The rarest of the four classes in the founding cohort (about 6%), which is
+  why the source paper's Discussion notes that distinguishing mixture categories from
+  sparse tumour-size data (some subjects contributed only two or three measurements)
+  is difficult and was one of the reasons the authors later moved to a continuous-parameter
+  "consolidated" structure (`Chatterjee_2017_pembrolizumab_consolidated.R`). Treat
+  a per-subject class assignment from such a model as an uncertain posterior, not
+  a phenotype.
+gloss: 'canonical for binary mixture-model class indicator: monophasic-fast tumour-shrinkage
+  subpopulation'
+section: Occasion / period (IOV)

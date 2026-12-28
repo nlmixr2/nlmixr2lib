@@ -1,0 +1,28 @@
+names:
+- CMID_INTERVAL
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Plasma concentration of the modelled drug at the MIDDLE of a dosing
+  interval, supplied as a data column. A drug-agnostic member of the exposure-metric
+  set alongside `CMAX` (peak), `CTROUGH` (trough) and `CAV` (interval average): use
+  `CMID_INTERVAL` when the model''s exposure-response driver is a single concentration
+  drawn halfway through the interval. As with its siblings, the value is an input
+  the user supplies (a measured TDM sample or a popPK prediction at the same landmark),
+  not a quantity the model derives. Units: document per model via `covariateData[[CMID_INTERVAL]]$units`.'
+example_models: Wang_2023_polymyxinB_aki_cmid.R
+notes: 'Reference: a continuous exposure regressor; the source paper''s transform
+  must be reproduced exactly. Reference values observed: mean +/- SD 3.6 +/- 1.3 ug/mL,
+  range 1.438-7.030 ug/mL, for total polymyxin B at steady state on 100-200 mg/day
+  given as two q12h doses in Wang 2023. Specific scope for the same reason as `CMAX`
+  and `CTROUGH`: the value is tied to the modelled drug. Each model''s `covariateData[[CMID_INTERVAL]]$notes`
+  must state (a) total or unbound, (b) the exact landmark -- hours after the START
+  or the END of the infusion, the dosing interval, and whether at steady state --
+  because "mid-interval" is ambiguous when infusions of different lengths are pooled,
+  and (c) whether it is measured or predicted. Wang 2023 samples 6 h after administration
+  of a q12h dose; its own AUC estimator places that sample 5 h after the end of a
+  1 h infusion. Named with the spelled-out `_INTERVAL` suffix rather than a bare `CMID`
+  so it does not read as a mid-range or a midpoint of something else.'
+gloss: canonical for mid-dosing-interval drug plasma concentration supplied as a data
+  column
+section: Receptor-binding ligand selection and pharmacological-chain inputs
