@@ -7918,6 +7918,8 @@ navbar:
         href: articles/Li_2026_isoniazid.html
       - text: "Isoniazid 6h (Li 2026)"
         href: articles/Li_2026_isoniazid.html
+      - text: "Isoniazid human (vanWijk 2020)"
+        href: articles/vanWijk_2020_isoniazid.html
       - text: "Isoniazid human fromMouse pbpk (Karakitsios 2024)"
         href: articles/Karakitsios_2024_antitubercular_lung_pbpk.html
       - text: "Isoniazid mouse (Ernest 2023)"
@@ -7934,6 +7936,8 @@ navbar:
         href: articles/Cordes_2016_isoniazid.html
       - text: "Isoniazid rabbit (Ernest 2026)"
         href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
+      - text: "Isoniazid zebrafish (vanWijk 2020)"
+        href: articles/vanWijk_2020_isoniazid.html
       - text: "Isopaynantheine (Tanna 2022)"
         href: articles/Tanna_2022_kratom.html
       - text: "Isoprenaline rat (vanSteeg 2007)"
@@ -22099,6 +22103,7 @@ articles:
   - articles/vanValkengoed_2025_leicns_pk34_brain_pgp
   - articles/vanValkengoed_2026_pgp
   - articles/vanWijk_2019_paracetamol
+  - articles/vanWijk_2020_isoniazid
   - articles/vandeKreeke_2026_antibiotic_immune_bacteremia
   - articles/vandeVelde_2020_vincristine
   - articles/vandenBerg_2021_finerenone

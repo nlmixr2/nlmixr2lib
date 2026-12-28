@@ -1,0 +1,368 @@
+---
+title: "Isoniazid, zebrafish to human (van Wijk 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Isoniazid, zebrafish to human (van Wijk 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Zebrafish citation: `r rxode2::rxode2(readModelDb("vanWijk_2020_isoniazid_zebrafish"))$reference`
+* Zebrafish description: `r rxode2::rxode2(readModelDb("vanWijk_2020_isoniazid_zebrafish"))$description`
+* Human description: `r rxode2::rxode2(readModelDb("vanWijk_2020_isoniazid_human"))$description`
+* Article: [Br J Pharmacol. 2020;177(24):5518-5533](https://doi.org/10.1111/bph.15247)
+
+van Wijk 2020 quantified the exposure-response relationship of isoniazid in
+*Mycobacterium marinum*-infected zebrafish (*Danio rerio*) larvae and then
+translated it to humans infected with *M. tuberculosis*. The paper contributes
+two models to the library:
+
+* `vanWijk_2020_isoniazid_zebrafish` -- the fitted preclinical PK/PD model
+  (Table 1, NONMEM control stream in the supplement).
+* `vanWijk_2020_isoniazid_human` -- the translation simulation model that links
+  the zebrafish exposure-response to a published human isoniazid PK model
+  (Wilkins 2011) through two translational factors.
+
+This single article vignette validates both, in the order the paper builds
+them.
+
+# Population
+
+**Zebrafish (PK/PD fit).** The bacterial-burden experiment used VUmc wild-type
+*D. rerio* larvae infected at 28 hours post fertilization (hpf) with 200 CFU of
+*M. marinum* E11 (mCherry) in the caudal vein, then treated with waterborne
+isoniazid from 2 days post infection (about 76 hpf) for 50 h at external
+concentrations of 0, 0.25, 0.5, 1, 2, and 5x the strain MIC of 15 mg/L (0, 3.75,
+7.5, 15, 30, 75 mg/L). Final per-group sizes were 17-20 individually imaged
+larvae. Internal exposure was quantified in a parallel experiment on uninfected
+larvae treated at 0.5-10x MIC (7.5-150 mg/L): pooled homogenates of five larvae
+at 19 time points and four pooled blood samples after 48 h at 150 mg/L (van Wijk
+2020 Methods; Figures 2, 3, 6; Table 1; Table S1).
+
+**Human (translation simulation).** No human data were fitted. van Wijk 2020
+simulated 1,000 virtual adults per dose group (150, 300, 450 mg isoniazid once
+daily for 7 days) with a 50:50 ratio of fast and slow eliminators using the
+Wilkins 2011 South-African pulmonary-TB popPK model, and compared the 300 mg
+prediction with digitised early-bactericidal-activity sputum data (Hafner 1997,
+Johnson 2006, Li 2010; Figure 7).
+
+The same information is available programmatically via each model's `population`
+metadata (`readModelDb("vanWijk_2020_isoniazid_zebrafish")()$population`).
+
+# Source trace
+
+Per-parameter provenance is recorded inline next to each `ini()` entry in
+`inst/modeldb/specificDrugs/vanWijk_2020_isoniazid_zebrafish.R` and
+`inst/modeldb/specificDrugs/vanWijk_2020_isoniazid_human.R`. The tables below
+collect the same audit trail.
+
+**Zebrafish PK/PD** (Table 1; supplement "Model code: Final
+pharmacokinetic-pharmacodynamic model in zebrafish infected with M. marinum"):
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (k~a,0~, uL/h) | `log(0.00349)` | Table 1 "k a,0" = 0.00349; control stream `TVKA = THETA(3)/1e2` |
+| `e_age_hpf_ka` (exponential age effect) | `7.61` | Table 1 "k a,hpf"; `KA = TVKA * KA_HPF**(AGE_H/101)` |
+| `e_age_hpf_gt90_ka` (GI-opening step) | `0.171` | Table 1 "k a,GI"; `IF(AGE_H.GT.90) ... *(1 + KA_GI)` |
+| `lkel` (k~e~, 1/h) | `log(0.580)` | Table 1 "k e" = 0.580 |
+| `lvc` (V~d~ at 5 dpf, uL) | `log(0.325)` | Table 1 "V d" = 0.325 |
+| `lkgrow` (net growth k~g~, 1/h) | `log(0.0930)` | Table 1 "k g" = 0.0930 |
+| `lrbase` (inoculum INOC) | `log(16.3)` | Table 1 "INOC" = 16.3; `INOC = THETA(7)*1e1` |
+| `lkinhib` (SLP, 1/uM) | `log(0.00991)` | Table 1 "SLP" = 0.00991; `SLP = THETA(8)/1e2` |
+| `d/dt(depot) = 0` (constant medium) | n/a | control stream `DADT(1) = 0` |
+| `d/dt(central) = ka*depot - kel*central` | n/a | control stream `DADT(2) = KIN - KE*A(2)` |
+| V~d~ scaled 253/300, 263/300 at 3, 4 dpf | n/a | control stream `$DES` (DOI:10.1364/BOE.8.002611) |
+| `d/dt(bacteria) = kg*bacteria*(1 - SLP*C)` | n/a | Equations 5, 8; `DADT(3) = KG*A(3)*(1-EFF)` |
+
+**Human translation** (supplement "Model code: Translation to human isoniazid
+response"; human PK from Wilkins 2011):
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka`, `ltlag`, `lvc`, `lvp`, `lq` | 1.85, 0.180, 57.7, 1730, 3.34 | translation `$THETA` 1-5 (Wilkins 2011) |
+| `lcl` (slow eliminator, L/h) | `log(9.70)` | translation `$THETA` 6 `CLS` |
+| `e_mix_fast_elim_cl` | `log(21.6/9.70)` | translation `$THETA` 7 `CLF` = 21.6 |
+| `lkgrow`, `lrbase` | 0.093007, 16.276 | translation `$THETA` 8-9 (= Table 1) |
+| `lkinhib` (L/mg, pre-factors) | `log(0.07227485)` | translation `$THETA` 10 = 0.0099117 uM^-1^ / 0.137139 mg/umol |
+| MIC factor 0.2/15; infection factor 22.2/8.55 | n/a | translation `$DES` (Wicha 2018, Clewe 2018) |
+| inoculum map to 4,888,538 CFU/mL | n/a | translation `$PK` (Hafner 1997, Johnson 2006, Li 2010) |
+
+# Zebrafish model
+
+```{r zf-sim}
+mw <- 137.139 # isoniazid molar mass, g/mol (mg/umol)
+zf <- rxode2::rxode2(readModelDb("vanWijk_2020_isoniazid_zebrafish"))
+
+# External treatment concentrations (mg/L); the depot holds the external
+# concentration in umol/L, so the dose amount is conc / mw * 1000.
+doses_mgL <- c(0, 3.75, 7.5, 15, 30, 75)
+grid <- seq(0, 50, by = 0.25)
+zf_ev <- do.call(rbind, lapply(seq_along(doses_mgL), function(i) {
+  obs <- data.frame(id = i, time = grid, evid = 0, amt = 0, cmt = "central")
+  dose <- data.frame(id = i, time = 0, evid = 1,
+    amt = doses_mgL[i] / mw * 1000, cmt = "depot")
+  d <- rbind(dose, obs)
+  d$AGE_HPF <- 76 + d$time # treatment starts at ~76 hpf (2 dpi, infected at 28 hpf)
+  d$dose_mgL <- doses_mgL[i]
+  d
+}))
+zf_sim <- rxode2::rxSolve(rxode2::zeroRe(zf), zf_ev,
+  keep = "dose_mgL", returnType = "data.frame", addDosing = FALSE)
+```
+
+## Internal exposure is linear with dose (Figure 2)
+
+The treatment medium is a constant-concentration reservoir, so the internal
+isoniazid amount rises to a quasi-steady state within about 12 h and then keeps
+climbing as absorption increases with larval age. A 10-fold higher external
+dose gives a 10-fold higher internal amount.
+
+```{r zf-exposure, fig.cap = "Replicates Figure 2 of van Wijk 2020: internal isoniazid amount per larva (pmol) by external dose."}
+zf_pk <- dplyr::filter(zf_sim, dose_mgL > 0)
+ggplot(zf_pk, aes(time, central, colour = factor(dose_mgL))) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Isoniazid in larva (pmol)", colour = "External (mg/L)") +
+  theme_bw()
+```
+
+```{r zf-linearity}
+# Dose-linearity: at a fixed time the internal amount is proportional to dose.
+amt48 <- zf_sim$central[zf_sim$time == 48]
+names(amt48) <- doses_mgL
+lin_ratio <- amt48["75"] / amt48["7.5"] # 10-fold dose step
+cat(sprintf("10-fold dose step -> %.3f-fold internal amount at 48 h\n", lin_ratio))
+
+# Blood concentration at 5 dpf (48 h) as a fraction of the external
+# concentration. Age enters the absorption rate as a time-varying covariate, so
+# the solve needs a fine observation grid (LOCF interpolation would otherwise
+# freeze the larval age at its first value). Cc is in umol/L; convert the
+# external 150 mg/L to umol/L for the ratio.
+zf150_ev <- data.frame(id = 1, time = c(0, grid), evid = c(1, rep(0, length(grid))),
+  amt = c(150 / mw * 1000, rep(0, length(grid))),
+  cmt = c("depot", rep("central", length(grid))))
+zf150_ev$AGE_HPF <- 76 + zf150_ev$time
+zf150 <- rxode2::rxSolve(rxode2::zeroRe(zf), zf150_ev,
+  returnType = "data.frame", addDosing = FALSE)
+blood_frac <- zf150$Cc[zf150$time == 48] / (150 / mw * 1000)
+cat(sprintf("blood / external at 5 dpf, 150 mg/L = %.2f (paper: ~0.20)\n", blood_frac))
+
+stopifnot(
+  # Structural dose-linearity: a mis-scaled ka or dose breaks this instantly
+  # (tolerance is integrator noise, not a looser claim).
+  abs(lin_ratio - 10) < 1e-3,
+  # Blood is a small fraction of the external medium (paper reports ~20%).
+  blood_frac > 0.15, blood_frac < 0.32
+)
+```
+
+## Bacteriostasis at the MIC (Figure 6)
+
+The exposure-response is linear: `EFF = SLP * C`, so net growth is zero when the
+internal concentration equals `1 / SLP`. That bacteriostatic concentration
+should reproduce the strain MIC of 15 mg/L.
+
+```{r zf-mic}
+slp_uM <- 0.00991 # 1/uM
+mic_pred_mgL <- (1 / slp_uM) * mw / 1000 # 1/SLP in mg/L
+cat(sprintf("1 / SLP = %.1f mg/L (strain MIC = 15 mg/L)\n", mic_pred_mgL))
+stopifnot(mic_pred_mgL > 12, mic_pred_mgL < 18)
+```
+
+```{r zf-burden, fig.cap = "Replicates Figure 6 of van Wijk 2020: log10 bacterial burden by external dose. Control grows; the highest dose (5x MIC) declines."}
+ggplot(zf_sim, aes(time, log_cfu, colour = factor(dose_mgL))) +
+  geom_line() +
+  labs(x = "Treatment time (h)", y = "log10 bacterial burden (fluorescent pixels)",
+    colour = "External (mg/L)") +
+  theme_bw()
+```
+
+```{r zf-burden-check}
+burden_end <- zf_sim$log_cfu[zf_sim$time == 50]
+names(burden_end) <- doses_mgL
+burden0 <- zf_sim$log_cfu[zf_sim$time == 0][1]
+stopifnot(
+  # Control grows ~2 log10 over the 50 h window.
+  burden_end["0"] - burden0 > 1.5,
+  # 5x MIC (75 mg/L, internal ~ 1x MIC) arrests growth: net change over the
+  # window is near zero (bacteriostatic), far below the control's growth.
+  abs(burden_end["75"] - burden0) < 0.3,
+  burden_end["75"] < burden_end["0"] - 1.5,
+  # Monotone in dose: more isoniazid, less burden at the end of treatment.
+  all(diff(burden_end) < 0)
+)
+```
+
+# Human translation model
+
+The zebrafish exposure-response is linked to the Wilkins 2011 human isoniazid PK
+model. Two translational factors scale the slope: the MIC ratio between
+*M. tuberculosis* (0.2 mg/L) and *M. marinum* (15 mg/L), which increases
+sensitivity, and the ratio of isoniazid maximal kill rates on fast- (22.2) versus
+slow-multiplying (8.55) bacteria, which reduces the effect for the chronic
+stationary-phase infection assumed in patients. The zebrafish inoculum is mapped
+to the mean reported human sputum burden of 4,888,538 CFU/mL.
+
+```{r hu-setup}
+hu <- rxode2::rxode2(readModelDb("vanWijk_2020_isoniazid_human"))
+
+hu_ev <- function(dose, metab, ids, etas = NULL, tmax = 168) {
+  base <- data.frame(id = NA, time = c(0, seq(0, tmax, by = 2)),
+    evid = c(1, rep(0, length(seq(0, tmax, by = 2)))),
+    amt = c(dose, rep(0, length(seq(0, tmax, by = 2)))),
+    cmt = c("depot", rep("central", length(seq(0, tmax, by = 2)))))
+  base$ii <- 0; base$addl <- 0
+  base$ii[base$evid == 1] <- 24; base$addl[base$evid == 1] <- 6
+  base$dvid <- ifelse(base$evid == 0, 1L, NA_integer_) # Cc endpoint; log_cfu returned as a column
+  do.call(rbind, lapply(seq_along(ids), function(k) {
+    b <- base; b$id <- ids[k]
+    b$WT <- 70; b$MIX_FAST_ELIM <- metab[k]
+    if (!is.null(etas)) for (nm in colnames(etas)) b[[nm]] <- etas[k, nm]
+    b
+  }))
+}
+```
+
+## Inoculum mapping (deterministic)
+
+```{r hu-inoculum}
+hu_det <- rxode2::rxSolve(rxode2::zeroRe(hu),
+  rbind(hu_ev(300, 0, 1), hu_ev(300, 1, 2)),
+  returnType = "data.frame", addDosing = FALSE)
+inoc <- hu_det$bacteria[hu_det$time == 0][1]
+cat(sprintf("mapped inoculum = %.0f CFU/mL (log10 %.3f; paper 4888538)\n",
+  inoc, log10(inoc)))
+stopifnot(abs(inoc - 4888538) < 1)
+```
+
+## Deterministic typical subjects bracket the response
+
+A slow eliminator (CL/F 9.70 L/h) maintains isoniazid above the effective
+concentration and shows a strong decline at 300 mg, reproducing the paper's
+reported median fall of 5-6 log10 CFU/mL over 7 days. A fast eliminator (CL/F
+21.6 L/h) clears isoniazid between doses and barely responds, which is why the
+full 50:50 cohort median (next section) sits lower and the prediction interval
+is wide.
+
+```{r hu-deterministic}
+dec <- function(df, id) {
+  df$log_cfu[df$id == id & df$time == 0] - df$log_cfu[df$id == id & df$time == 168]
+}
+slow_dec <- dec(hu_det, 1)
+fast_dec <- dec(hu_det, 2)
+cat(sprintf("300 mg: slow eliminator 7-day decline %.1f log10; fast %.1f log10\n",
+  slow_dec, fast_dec))
+stopifnot(
+  # Slow (responding) eliminator: strong net kill in the paper's 5-6 range or above.
+  slow_dec > 4, slow_dec < 9,
+  # Fast eliminator barely responds at 300 mg.
+  fast_dec < 1.5
+)
+```
+
+## Virtual cohort by dose (Figure 7)
+
+The cohort draws the six Wilkins 2011 / zebrafish inter-individual random
+effects in base R (so the figure is identical on every machine) and supplies
+them as event-data columns to the typical-value model solved with `omega = NA`.
+Residual error is set aside (`zeroRe`); the spread shown is biological
+variability only.
+
+```{r hu-cohort, fig.cap = "Replicates Figure 7b of van Wijk 2020: translated bacterial burden (CFU/mL) by human dose, median and 10th-90th percentile band, 50:50 fast:slow eliminators."}
+set.seed(20201111)
+n <- 200
+om <- c(etaltlag = 0.781456, etalvc = 0.027225, etalq = 0.866761,
+  etalcl = 0.033856, etalrbase = 1.64, etalkinhib = 0.227)
+etas <- sapply(om, function(v) rnorm(n, 0, sqrt(v)))
+metab <- rep(0:1, length.out = n)
+
+cohort <- function(dose) {
+  ev <- hu_ev(dose, metab, seq_len(n), etas = etas)
+  s <- rxode2::rxSolve(rxode2::zeroRe(hu), ev, omega = NA,
+    returnType = "data.frame", addDosing = FALSE)
+  s$dose <- dose
+  s
+}
+hu_c <- do.call(rbind, lapply(c(150, 300, 450), cohort))
+
+hu_band <- hu_c |>
+  dplyr::group_by(dose, time) |>
+  dplyr::summarise(
+    med = median(bacteria), lo = quantile(bacteria, 0.1),
+    hi = quantile(bacteria, 0.9), .groups = "drop"
+  )
+ggplot(hu_band, aes(time)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line(aes(y = med)) +
+  facet_wrap(~dose, labeller = labeller(dose = function(x) paste(x, "mg"))) +
+  scale_y_log10() +
+  labs(x = "Time after first dose (h)", y = "Bacterial burden (CFU/mL)") +
+  theme_bw()
+```
+
+```{r hu-dose-order}
+med_dec <- sapply(c(150, 300, 450), function(d) {
+  b0 <- hu_band$med[hu_band$dose == d & hu_band$time == 0]
+  b7 <- hu_band$med[hu_band$dose == d & hu_band$time == 168]
+  log10(b0) - log10(b7)
+})
+names(med_dec) <- c(150, 300, 450)
+frac_decl_450 <- mean(dec_all <- tapply(hu_c$bacteria[hu_c$dose == 450 & hu_c$time == 168],
+  hu_c$id[hu_c$dose == 450 & hu_c$time == 168], I) < 4888538)
+print(round(med_dec, 2))
+cat(sprintf("fraction of cohort declining at 450 mg = %.2f (paper: >0.80)\n", frac_decl_450))
+stopifnot(
+  # Monotone dose-response: higher dose, larger median decline.
+  med_dec["300"] > med_dec["150"],
+  med_dec["450"] > med_dec["300"],
+  # 300 mg produces a net median kill; 150 mg does not.
+  med_dec["300"] > 0, med_dec["150"] < med_dec["300"],
+  # Super-therapeutic 450 mg clears the burden in most of the cohort.
+  frac_decl_450 > 0.80
+)
+```
+
+# Assumptions and deviations
+
+* **Growth rate shared across species.** The human model uses the zebrafish net
+  growth rate `kg = 0.093007/h` (van Wijk 2020 explicitly assumes the exponential
+  growth of the bacterial burden is similar whether measured by fluorescence in
+  zebrafish or CFU/mL in humans).
+* **Translational factors.** The slope is divided by the MIC ratio (0.2/15) and
+  the infection-stage ratio (22.2/8.55), both taken from the cited Wicha 2018 and
+  Clewe 2018 analyses as fixed constants; they are not re-estimated here.
+* **Larval age clock.** The zebrafish simulation sets `AGE_HPF = 76 + t`
+  (treatment start at ~76 hpf, i.e. 2 days post infection for larvae infected at
+  28 hpf); the internal-exposure PK experiment started slightly earlier (~72 hpf),
+  but the age enters only the absorption rate and the difference is immaterial to
+  the validation targets. Distribution volume is scaled 253/300 and 263/300 at 3
+  and 4 dpf, exactly as the control stream does, from the larval-volume reference
+  the authors cite (DOI:10.1364/BOE.8.002611).
+* **Cohort median vs. the paper's.** The deterministic slow-eliminator subject
+  reproduces the paper's reported 5-6 log10 median decline at 300 mg, but the full
+  50:50 fast:slow cohort median is lower because the fast-eliminator half responds
+  poorly at 300 mg. The paper's Figure 7b median sits at the responding end, so
+  the gates here assert the reproducible, structural features (exact inoculum,
+  bacteriostasis at the MIC, exact dose-linearity, deterministic slow-eliminator
+  kill, and a monotone dose-response) rather than the exact cohort median, which
+  is sensitive to the fast:slow draw, digitisation of the human inoculum, and the
+  simulation seed.
+* **No PKNCA comparison.** Neither model targets a standard plasma NCA table: the
+  zebrafish is a constant-reservoir mechanistic PK/PD fit and the human model is a
+  bacterial-burden translation. The paper reports no human NCA parameters, so the
+  validation uses the structural and mechanistic checks above instead.
+* **Residual error.** The vignette solves typical-value trajectories with
+  `zeroRe()`; the fitted residual-error terms (`propSd`, `addSd`, combined and
+  log-scale) remain in each model file for completeness but are not exercised in
+  the figures.

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add van Wijk 2020 isoniazid ([doi:10.1111/bph.15247](https://doi.org/10.1111/bph.15247)) — a fitted PK/PD model in *Mycobacterium marinum*-infected zebrafish larvae and its translation to humans with pulmonary tuberculosis.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

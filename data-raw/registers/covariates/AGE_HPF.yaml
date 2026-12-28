@@ -1,0 +1,29 @@
+names:
+- AGE_HPF
+type: continuous
+scope: specific
+units: h
+description: 'Age of a zebrafish (Danio rerio) embryo or larva in hours post fertilization
+  (hpf). Continuous and time-varying: in a continuous waterborne-exposure study the
+  same larva (or pooled sample) ages through the observation window, so each record
+  carries the age at that record''s time. Units: hours post fertilization (hpf).'
+source_aliases:
+- alias: AGE_H
+  note: '`AGE_H` -- van Wijk 2020 NONMEM `$INPUT` column (''AGE_H age in hpf''). Same
+    orientation and units, no value transformation.'
+  from: bullet
+example_models:
+- vanWijk_2020_isoniazid_zebrafish.R
+notes: 'In van Wijk 2020 isoniazid it enters the absorption rate constant in two ways:
+  an exponential-in-age term `ka = ka_0 * e_age_hpf_ka^(AGE_HPF / 101)` (101 hpf =
+  median age in the data set) and a step `* (1 + e_age_hpf_gt90_ka)` once `AGE_HPF
+  > 90` (opening of the gastrointestinal tract between 3 and 4 dpf). The model also
+  derives the integer day post fertilization from it (`AGE_HPF < 96` = 3 dpf, `< 120`
+  = 4 dpf, otherwise 5 dpf) to scale the distribution volume to larval size. Distinct
+  from `AGE_DPF`, which is days post fertilization. A model that needs both the continuous
+  hpf clock and the integer dpf label should carry `AGE_HPF` and derive the day inside
+  `model()` rather than carry a second age column, so the two cannot disagree. Hours,
+  not days, because hpf is the developmental clock zebrafish papers print and because
+  the age effects in the founding model are written per hpf.'
+gloss: canonical for zebrafish-larval age in hours post fertilization
+section: Pediatric / maturation
