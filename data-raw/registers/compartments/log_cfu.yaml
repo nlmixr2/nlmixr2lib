@@ -1,0 +1,15 @@
+names:
+- log_cfu
+role: Log-transformed sputum / culture CFU output. Universal TB-PK/PD endpoint.
+example_models:
+- Khan_2015_ciprofloxacin.R
+- Mohamed_2016_colistin_meropenem.R
+- Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R
+- Svensson_2016_rifampicin.R
+- Wicha_2018_rifampicin.R
+- Thorsted_2020_cefuroxime_endotoxin.R
+- AranzanaCliment_2024_colistin_meropenem.R
+notes: Transform base (ln vs log10) is paper-dependent and documented in each source
+  file.
+gloss: canonical log CFU PD output
+section: Standard clinical PD-output biomarkers

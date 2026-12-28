@@ -1,0 +1,19 @@
+names:
+- seizweek
+role: Mean number of seizures per week -- the rate parameter lambda of a Poisson (here
+  zero-inflated Poisson) count model for seizure diary data collected in weekly epochs.
+  Natural count scale, not log-transformed.
+source_aliases:
+- alias: lambda_ij
+  note: '`lambda_ij` -- Gidal 2018 Appendix S1 Eqs. E-11 and E-12.'
+  from: header
+example_models: Gidal_2018_eslicarbazepine_weekly_seizures.R
+notes: Names the Poisson RATE, so a model carrying zero inflation must say which of
+  the rate and the marginal expectation it is reporting -- the founding model exposes
+  both and flags the ambiguity in its vignette. Distinct from `lnssf`, which is the
+  same clinical signal on a 28-day basis and a logarithmic scale under an additive
+  residual; a paper may fit both and Gidal 2018 does. Because the source likelihood
+  is Poisson and estimates no residual error, the founding model exposes a small placeholder
+  additive residual so the nlmixr2 observation machinery accepts the model.
+gloss: canonical mean weekly seizure count PD output
+section: Paper-specific PD-endpoint output states

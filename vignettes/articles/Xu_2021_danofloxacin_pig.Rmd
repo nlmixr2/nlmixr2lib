@@ -1,0 +1,385 @@
+---
+title: "Danofloxacin plasma and PELF PK/PD in pigs (Xu 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Danofloxacin plasma and PELF PK/PD in pigs (Xu 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Xu_2021_danofloxacin_plasma_pig"))$reference`
+* Article: [Antibiotics (Basel) 2021;10(7):808](https://doi.org/10.3390/antibiotics10070808) (open access, PMC8300709)
+* Supplementary materials (Figures S1-S9, Tables S1-S2): <https://www.mdpi.com/article/10.3390/antibiotics10070808/s1>
+
+Xu and colleagues set the clinical breakpoint of danofloxacin against the swine
+respiratory pathogen *Glaesserella parasuis* from three cutoffs: an
+epidemiological cutoff (from the MIC distribution of 347 isolates), a PK/PD
+cutoff (COPD) and a clinical cutoff. The PK/PD cutoff rests on the models
+packaged here. Healthy pigs received a single 2.5 mg/kg intramuscular dose;
+danofloxacin was measured in plasma and in pulmonary epithelial lining fluid
+(PELF, by urea-corrected bronchoalveolar lavage), and each matrix was fitted
+separately with a two-compartment model with first-order absorption in
+WinNonlin. PELF samples were also incubated for 24 h with *G. parasuis* H80, and
+the 24 h change in bacterial count was related to the ex vivo AUIC
+(AUC24/MIC) with a sigmoid model.
+
+The paper contributes two models, one per matrix:
+
+| Model | Matrix | Content |
+|---|---|---|
+| `Xu_2021_danofloxacin_plasma_pig` | plasma | two-compartment PK (Table 1, Plasma) |
+| `Xu_2021_danofloxacin_elf_pig` | PELF | two-compartment PK (Table 1, PELF) + ex vivo sigmoid Imax (Table 2) |
+
+The PELF model is an apparent model: PELF is treated as the central
+compartment of its own oral two-compartment fit, exactly as the authors did. It
+does not link PELF to plasma.
+
+No erratum or correction was found for this article (MDPI article page,
+PubMed and a web search, checked 2026-12-03).
+
+# Population
+
+Six-week-old healthy crossbred pigs (Duroc x Large White x Landrace), 20 +/- 2 kg,
+from the Huazhong Agricultural University breeding farm, acclimatised for 7 days
+(Section 2.2). Twelve pigs received the single 2.5 mg/kg intramuscular dose
+(Section 2.4.3); Table 1 and Table S2 report n = 6 per matrix, consistent with
+six pigs sampled for plasma and six for PELF. Sex was not reported. The
+challenge strain for the PK/PD work, *G. parasuis* H80 (serotype 5), has a
+danofloxacin MIC of 4 ug/mL in broth and 2 ug/mL in PELF (Section 3.2.2).
+
+```{r population}
+str(rxode2::rxode(readModelDb("Xu_2021_danofloxacin_elf_pig"))$population)
+```
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure: 2-compartment, first-order absorption, per matrix | -- | Section 2.4.5; Table 1 |
+| Plasma `ka` (K01) | 25.04 1/h | Table 1, Plasma |
+| Plasma `vc` (Vd/F) | 3531.73 mL/kg = 3.53173 L/kg | Table 1, Plasma |
+| Plasma `kel` (K10) | 0.13 1/h | Table 1, Plasma |
+| Plasma `k12` (K12) | 0.12 1/h | Table 1, Plasma |
+| Plasma `k21` (K21) | 0.13 1/h | Table 1, Plasma |
+| PELF `ka` (K01) | 1.41 1/h | Table 1, PELF |
+| PELF `vc` (Vd/F) | 435.04 mL/kg = 0.43504 L/kg | Table 1, PELF |
+| PELF `kel` (K10) | 0.10 1/h | Table 1, PELF |
+| PELF `k12` (K12) | 0.17 1/h | Table 1, PELF |
+| PELF `k21` (K21) | 0.02 1/h | Table 1, PELF |
+| Sigmoid equation `E = E0 - PDmax X^g / (X^g + EC50^g)` | -- | Section 2.4.5 |
+| `e0` (E0) | 3.62 log10 CFU/mL | Table 2 |
+| `imax` (PDmax) | 8.67 log10 CFU/mL | Table 2 |
+| `ec50` (EC50) | 15.24 h | Table 2 |
+| `hill` (gamma) | 1.85 | Table 2 |
+| `mic` (H80 in PELF) | 2 ug/mL | Section 3.2.2; Table 2 (AUIC = 24 Cvivo / 2) |
+| `propSd` | 0 (fixed) | not reported |
+
+# Typical-value simulation against the observed means
+
+Neither model has between-animal variability, so a plain `rxSolve()` is the
+typical-value prediction (no `zeroRe()` is needed). Supplementary Table S2
+lists the observed mean concentrations that Figure 3 plots.
+
+```{r observed}
+obs <- bind_rows(
+  data.frame(
+    matrix = "Plasma",
+    time = c(0.08, 0.167, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 24),
+    conc = c(0.59, 0.62, 0.67, 0.64, 0.59, 0.52, 0.47, 0.41, 0.35, 0.30, 0.24, 0.17, 0.12, 0.09, 0.07),
+    sd = c(0.04, 0.02, 0.02, 0.02, 0.02, 0.04, 0.05, 0.04, 0.04, 0.05, 0.05, 0.03, 0.02, 0.01, 0.02)
+  ),
+  data.frame(
+    matrix = "PELF",
+    time = c(0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 24),
+    conc = c(2.11, 3.13, 3.89, 3.51, 3.02, 2.23, 1.56, 1.02, 0.69, 0.38, 0.27),
+    sd = c(0.37, 0.35, 0.11, 0.33, 0.21, 0.25, 0.45, 0.23, 0.19, 0.16, 0.03)
+  )
+)
+```
+
+```{r simulate}
+mod_plasma <- readModelDb("Xu_2021_danofloxacin_plasma_pig")
+mod_elf <- readModelDb("Xu_2021_danofloxacin_elf_pig")
+
+# Single 2.5 mg/kg IM dose into the depot; observe on the central state.
+grid <- sort(unique(c(seq(0, 48, by = 0.05), obs$time)))
+ev <- rbind(
+  data.frame(id = 1L, time = 0, amt = 2.5, evid = 1L, cmt = "depot"),
+  data.frame(id = 1L, time = grid, amt = 0, evid = 0L, cmt = "central")
+)
+
+sim <- bind_rows(
+  as.data.frame(rxSolve(mod_plasma, ev, returnType = "data.frame")) |>
+    mutate(matrix = "Plasma"),
+  as.data.frame(rxSolve(mod_elf, ev, returnType = "data.frame")) |>
+    mutate(matrix = "PELF")
+) |>
+  select(matrix, time, Cc)
+```
+
+```{r figure3, fig.cap = "Replicates Figure 3 of Xu 2021: mean danofloxacin concentrations (points, +/- SD, Table S2) and the packaged typical-value predictions (lines) after a single 2.5 mg/kg IM dose."}
+ggplot() +
+  geom_line(data = filter(sim, time > 0, time <= 24), aes(time, Cc, colour = matrix)) +
+  geom_pointrange(
+    data = obs,
+    aes(time, conc, ymin = pmax(conc - sd, 1e-3), ymax = conc + sd, colour = matrix)
+  ) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Danofloxacin (ug/mL)", colour = NULL) +
+  theme_bw()
+```
+
+```{r obs-check}
+chk <- obs |>
+  left_join(sim, by = c("matrix", "time")) |>
+  mutate(pct_diff = 100 * (Cc - conc) / conc)
+chk |>
+  mutate(across(c(Cc, pct_diff), \(x) round(x, 2))) |>
+  rename("Matrix" = matrix, "Time (h)" = time, "Observed mean" = conc,
+         "Observed SD" = sd, "Predicted" = Cc, "% diff" = pct_diff) |>
+  knitr::kable()
+
+# Deterministic typical-value solve against the published means. A
+# mis-transcribed volume or rate constant moves the whole profile by tens of
+# percent. Individual points still differ by up to ~30% because the packaged
+# values are means of per-animal fits, not a fit to the mean profile (see
+# Assumptions), so the check is on the centre and the 90th percentile.
+stopifnot(
+  abs(median(chk$pct_diff[chk$matrix == "Plasma"])) < 10,
+  abs(median(chk$pct_diff[chk$matrix == "PELF"])) < 10,
+  quantile(abs(chk$pct_diff[chk$time <= 12]), 0.9) < 25
+)
+```
+
+# NCA against Table 1
+
+Table 1 reports Tmax, Cmax and AUC24 as means of the six per-animal fits. The
+packaged models are solved once (typical animal) and analysed with PKNCA over
+0-24 h.
+
+```{r pknca}
+nca_conc <- sim |>
+  filter(!is.na(Cc), time <= 24) |>
+  mutate(id = 1L, treatment = matrix)
+nca_dose <- data.frame(id = 1L, treatment = c("Plasma", "PELF"), time = 0, dose = 2.5)
+
+conc_obj <- PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCAdose(nca_dose, dose ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(
+  treatment = c("Plasma", "PELF"),
+  cmax = c(0.67, 3.67),
+  tmax = c(0.23, 1.61),
+  auclast = c(4.47, 24.28)
+)
+tbl <- ncaComparisonTable(
+  nca_res, reference,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "h", auclast = "h*ug/mL")
+)
+knitr::kable(tbl, caption = attr(tbl, "footnote"))
+```
+
+Cmax and AUC0-24 agree with Table 1 within about 6%, and no parameter exceeds
+the 20% flag. Tmax is 10-13% earlier than reported in both matrices (0.20
+against 0.23 h in plasma, 1.45 against 1.61 h in PELF). The reported Tmax is
+the mean of six individual Tmax values, which the mean of the individual K01
+estimates (25.04 +/- 32.21 1/h in plasma) need not reproduce; the observed
+mean PELF peak is at the 1.5 h sample (Table S2).
+
+# Ex vivo PK/PD (Table 2)
+
+Each PELF sample was incubated for 24 h at its own concentration, so its index
+is AUIC = 24 x Cvivo / MIC with the PELF MIC of 2 ug/mL; the model computes the
+same quantity from its predicted PELF concentration and returns the predicted
+24 h change in log10 CFU/mL as `dlog10cfu`.
+
+```{r table2}
+table2 <- data.frame(
+  time = c(0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 24),
+  cvivo = c(2.11, 3.13, 3.89, 3.51, 3.02, 2.23, 1.56, 1.02, 0.69, 0.38, 0.27),
+  auic_paper = c(25.34, 37.54, 46.70, 42.15, 36.28, 26.81, 18.72, 12.28, 8.31, 4.56, 3.24),
+  e_obs = c(-3.12, -5.05, -5.05, -5.05, -5.05, -3.59, -1.84, -1.07, 1.49, 3.24, 3.34)
+)
+
+# Table 2's AUIC column is 24 * Cvivo / 2, which pins MIC = 2. Cvivo is
+# printed to 0.01, so the recomputed AUIC can differ by up to 12 * 0.005.
+stopifnot(max(abs(table2$auic_paper - 24 * table2$cvivo / 2)) <= 0.06 + 1e-9)
+
+sim_elf <- as.data.frame(rxSolve(mod_elf, ev, returnType = "data.frame"))
+pd_chk <- table2 |>
+  left_join(select(sim_elf, time, Cc, auic, dlog10cfu), by = "time")
+pd_chk |>
+  mutate(across(c(Cc, auic, dlog10cfu), \(x) round(x, 2))) |>
+  rename("Time (h)" = time, "Cvivo (obs)" = cvivo, "AUIC (paper)" = auic_paper,
+         "E observed" = e_obs, "Cc (model)" = Cc, "AUIC (model)" = auic,
+         "dlog10cfu (model)" = dlog10cfu) |>
+  knitr::kable()
+```
+
+```{r emax-curve, fig.cap = "Ex vivo sigmoid model (Table 2 parameters) with the observed 24 h changes of Table 2 plotted against their AUIC. Values of -5.05 are at the limit of detection."}
+curve_df <- data.frame(auic = exp(seq(log(0.5), log(100), length.out = 200)))
+p <- rxode2::rxode(mod_elf)$ini
+pd_par <- setNames(p$est, p$name)
+emax_fun <- function(x) {
+  pd_par[["e0"]] - exp(pd_par[["limax"]]) * x^pd_par[["hill"]] /
+    (x^pd_par[["hill"]] + exp(pd_par[["lec50"]])^pd_par[["hill"]])
+}
+curve_df$E <- emax_fun(curve_df$auic)
+ggplot() +
+  geom_line(data = curve_df, aes(auic, E)) +
+  geom_point(data = table2, aes(auic_paper, e_obs), colour = "firebrick") +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dotted") +
+  scale_x_log10() +
+  labs(x = "Ex vivo AUIC (h)", y = "24 h change (log10 CFU/mL)") +
+  theme_bw()
+```
+
+The paper's PD targets are the AUIC at which E = 0 (bacteriostasis), -3
+(bactericidal) and -4 (eradication): 12.73, 28.68 and 44.38 h. Evaluating the
+packaged sigmoid at those printed values returns the intended effect levels,
+which confirms the sign convention and the parameter transcription; the
+small offsets at -3 and -4 come from the rounding of the printed parameters.
+
+```{r targets}
+targets <- data.frame(level = c("E = 0", "E = -3", "E = -4"),
+                      E_target = c(0, -3, -4),
+                      auic_paper = c(12.73, 28.68, 44.38))
+targets$E_at_paper_auic <- emax_fun(targets$auic_paper)
+targets$auic_model <- vapply(
+  targets$E_target,
+  function(e) uniroot(function(x) emax_fun(x) - e, c(1e-3, 1e3), tol = 1e-10)$root,
+  numeric(1)
+)
+knitr::kable(mutate(targets, across(where(is.numeric), \(x) round(x, 3))))
+stopifnot(max(abs(targets$E_at_paper_auic - targets$E_target)) < 0.05)
+```
+
+# Dose equation (Section 2.4.5 and Section 3.3)
+
+The paper derives daily doses from `Dose = MIC x AUIC x CL/F (/ fu)`. The printed
+doses of 4.58, 10.32 and 15.97 mg/kg are reproduced exactly with the H80 broth
+MIC of 4 ug/mL and the PELF CL/F of 89.98 mL/h/kg (Table 1), without the
+fraction unbound of 0.8974 that the equation lists.
+
+```{r dose-eq}
+dose_chk <- targets |>
+  mutate(dose_paper = c(4.58, 10.32, 15.97),
+         dose_recalc = 4 * auic_paper * 89.98 / 1000)
+knitr::kable(select(dose_chk, level, auic_paper, dose_paper, dose_recalc), digits = 3)
+stopifnot(max(abs(dose_chk$dose_recalc - dose_chk$dose_paper)) < 0.01)
+```
+
+# Probability of target attainment and COPD (Table 3)
+
+The paper simulated 10,000 animals in Crystal Ball with a log-normal AUC
+(mean +/- SD from Table 1: 24.28 +/- 2.70 h*ug/mL in PELF and 4.47 +/- 0.51 in
+plasma) and the PELF-derived targets above, and defined the COPD as the highest
+MIC with PTA >= 90%. The same calculation in closed form, using the targets
+recovered from the packaged sigmoid, gives the PTA below and the paper's COPDs
+exactly. The PTA itself differs by up to about 4 percentage points in the
+transition cells (for example 31.4% against 29.95% in PELF at MIC 2, E = 0,
+and 76.9% against 80.97% at MIC 0.5, E = -4). The paper does not say how the
+log-normal was parameterised in Crystal Ball, and a 10,000-animal simulation
+carries Monte Carlo error of up to 0.5 percentage points, so differences of
+this size are expected.
+
+```{r pta}
+mic_grid <- c(0.015, 0.03, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32)
+auc_stats <- data.frame(matrix = c("PELF", "Plasma"), mean = c(24.28, 4.47), sd = c(2.70, 0.51))
+pta <- tidyr::expand_grid(auc_stats, mic = mic_grid, targets[, c("level", "auic_model")]) |>
+  mutate(
+    sdlog = sqrt(log(1 + (sd / mean)^2)),
+    meanlog = log(mean) - sdlog^2 / 2,
+    pta = 100 * plnorm(auic_model * mic, meanlog, sdlog, lower.tail = FALSE)
+  )
+
+table3 <- data.frame(
+  mic = mic_grid,
+  PELF_E0 = c(100, 100, 100, 100, 100, 100, 29.95, 0, 0, 0, 0),
+  PELF_E3 = c(100, 100, 100, 100, 100, 3.81, 0, 0, 0, 0, 0),
+  PELF_E4 = c(100, 100, 100, 100, 80.97, 0, 0, 0, 0, 0, 0),
+  Plasma_E0 = c(100, 100, 100, 99.94, 0.04, 0, 0, 0, 0, 0, 0),
+  Plasma_E3 = c(100, 100, 98.46, 0, 0, 0, 0, 0, 0, 0, 0),
+  Plasma_E4 = c(100, 100, 1.24, 0, 0, 0, 0, 0, 0, 0, 0)
+) |>
+  pivot_longer(-mic, names_to = c("matrix", "level"), names_sep = "_", values_to = "pta_paper") |>
+  mutate(level = unname(c(E0 = "E = 0", E3 = "E = -3", E4 = "E = -4")[level]))
+
+pta_cmp <- pta |>
+  select(matrix, level, mic, pta) |>
+  left_join(table3, by = c("matrix", "level", "mic"))
+pta_cmp |>
+  mutate(pta = round(pta, 2)) |>
+  pivot_wider(names_from = level, values_from = c(pta, pta_paper)) |>
+  knitr::kable()
+
+copd <- pta_cmp |>
+  mutate(level = factor(level, levels = targets$level)) |>
+  group_by(matrix, level) |>
+  summarise(
+    copd_recalc = max(mic[pta >= 90]),
+    copd_paper = max(mic[pta_paper >= 90]),
+    .groups = "drop"
+  )
+knitr::kable(copd)
+stopifnot(
+  all(copd$copd_recalc == copd$copd_paper),
+  # Section 3.2.5 values
+  copd$copd_paper[copd$matrix == "PELF"] == c(1, 0.5, 0.25),
+  copd$copd_paper[copd$matrix == "Plasma"] == c(0.25, 0.125, 0.03),
+  max(abs(pta_cmp$pta - pta_cmp$pta_paper)) < 5
+)
+```
+
+# Assumptions and deviations
+
+* **Two-stage parameters.** Table 1 gives the means (+/- SD) of six per-animal
+  WinNonlin fits in each matrix. The means are packaged as typical values and
+  the SDs are not converted into between-animal variability, so both models are
+  deterministic (no etas). Residual error was not reported; `propSd` is fixed
+  at 0.
+* **`Vd/F` is the central volume.** The Table 1 footnote calls Vd/F the
+  "apparent volume of distribution based on the terminal elimination phase",
+  but with K01, K10, K12 and K21 it reproduces the observed mean profile only
+  when read as WinNonlin's primary central volume V/F (Cmax 0.68 vs 0.67 ug/mL in
+  plasma, 3.89 vs 3.67 in PELF). It is encoded as `vc`.
+* **Mean-of-fits inconsistencies.** Because each tabulated value is a mean of
+  individual estimates, the secondary parameters in Table 1 are not the values
+  implied by the mean primary parameters: CL/F = 571.49 mL/h/kg against
+  V/F x K10 = 459 in plasma (89.98 against 43.5 in PELF), and the alpha and beta
+  of Table 1 (0.40 and 0.14 1/h in plasma) against 0.33 and 0.051 1/h from the
+  mean micro-constants. The packaged models follow the primary parameters, so
+  their AUC0-inf (Dose / (V/F x K10): 5.4 h*ug/mL in plasma, 57 in PELF) is
+  larger than Dose / (CL/F) from Table 1 (4.4 and 27.8). Within the sampled
+  0-24 h window the two agree (AUC0-24 within 4% of Table 1, above); beyond
+  24 h, where no drug was detected (36 and 48 h, Table S2), the packaged
+  terminal phase is not supported by data. The macro-constants (A, B, alpha,
+  beta) are not used.
+* **Ex vivo PK/PD only in PELF.** The sigmoid model was fitted to the PELF ex
+  vivo time-kill data and is packaged in the PELF model. The paper applied the
+  same AUIC targets to the plasma AUC for the plasma COPD; that use is shown in
+  the PTA section above and needs no separate model.
+* **Bacterial growth forecast not packaged.** Figure S7 shows a growth forecast
+  of *G. parasuis* under six dosing regimens simulated in Mlxplore, and Section
+  3.3 recommends 12.49 mg/kg twice daily from it. The model behind that forecast
+  and its parameters are not reported, so it cannot be reproduced here.
+* **Dose units.** Doses are in mg/kg and volumes in L/kg (Table 1 values in mL/kg
+  divided by 1000), so concentrations are in ug/mL.
+* **Dose equation.** The printed doses follow from MIC 4 ug/mL x AUIC x PELF
+  CL/F without the fraction unbound that the equation names; this is recorded,
+  not corrected.

@@ -1,0 +1,39 @@
+names:
+- MBL_END
+type: continuous
+scope: specific
+units: (count)
+description: 'Per-subject model-derived mycobacterial load (MBL) at the end of the
+  investigational anti-tuberculosis treatment period, on the natural (untransformed)
+  scale, in number of bacteria per sample inoculum. A *model-derived* covariate read
+  out of an upstream longitudinal mycobacterial-load PK-PD model; the source describes
+  it as "a composite of disease severity at baseline and on-treatment response throughout
+  the whole treatment period", because the upstream model integrates baseline burden,
+  resistance profile and the full longitudinal individual drug exposure. Time-fixed
+  per subject. Units: n bacteria per sample inoculum.'
+source_aliases:
+- alias: MMBLend
+  note: '`MMBLend` (Lin 2024 paper symbol and data column; "model-derived Mycobacterial
+    Load at end of treatment") -- used in `Lin_2024_TB_multistate.R`.'
+  from: bullet
+example_models: Lin_2024_TB_multistate.R
+notes: 'Reference: used as a natural-log deviation `exp(beta * (log(MBL_END) - log(ref)))`.
+  Reference value observed: 5.5726e-05 bacteria per inoculum (Lin 2024 cohort median,
+  hardcoded in the source NONMEM control stream as `LOG(0.000055726)`); `log10(5.5726e-05)
+  = -4.25`, matching the "-4.3 log10(MMBLend)" reference individual of Lin 2024 Figure
+  3. **Store on the NATURAL scale and let `model` take the log** -- the coefficient
+  is per unit of *natural* log, so a per-log10-unit hazard ratio is `exp(beta * ln(10))`
+  (for Lin 2024, `exp(0.0371081 * ln(10)) = 1.089`). Confusing the natural-log and
+  log10 conventions is the obvious failure mode here because the source paper''s figures
+  are labelled in `log10(MMBLend)` while the control stream uses `LOG` (natural log).
+  Must be **strictly positive**: `log(0)` is undefined and would propagate `NaN` through
+  the entire ODE solve even at times before the gate opens, since `0 * -Inf` is `NaN`.
+  Units match the mycobacterial-load state of `modellib(''Svensson_2017_bedaquiline'')`
+  (n bacteria per sample inoculum, typical starting `MBL_0 = 2.14e3`), so that model''s
+  `mbl` state at the end of treatment can be supplied directly. Paired with `MBL_HL_WK2`
+  (see that entry for the shared `MBL_` family rationale). Specific scope because
+  both the cohort-median reference and the "end of treatment" timepoint (24 weeks
+  in Lin 2024) are study-design-dependent; models reusing this canonical should document
+  their own reference value and end-of-treatment definition in `covariateData[[MBL_END]]$notes`.'
+gloss: canonical for model-derived mycobacterial load at the end of treatment
+section: Infectious disease

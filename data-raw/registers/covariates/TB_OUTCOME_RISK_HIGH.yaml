@@ -1,0 +1,16 @@
+names:
+- TB_OUTCOME_RISK_HIGH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is in the high-risk group of a baseline risk score for unfavourable
+  tuberculosis treatment outcomes; 0 = low or moderate risk. Paired with `TB_OUTCOME_RISK_LOW`;
+  moderate risk is both indicators 0, and the two are never both 1. Baseline, time-fixed.
+reference_category: 0 (low or moderate risk). See `TB_OUTCOME_RISK_LOW` for the stratum-selection
+  use.
+example_models: Solans_2023_TB_ttp.R
+notes: Same score and cohort-quartile grouping as `TB_OUTCOME_RISK_LOW` (high = fourth
+  quartile). The count/ordinal policy decomposes the three-level group into these
+  two binary indicators.
+gloss: canonical for high-risk group of a tuberculosis-outcome risk score
+section: Infectious disease

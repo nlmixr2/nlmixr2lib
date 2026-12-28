@@ -73,7 +73,7 @@ The same information is available programmatically via
 | `lvp` (Vp/F at 30 kg) | 2.00 L | Table S3 "Peripheral distribution volume (L)", 1.45-2.71 |
 | `lka` | 0.950 1/h | Table S3 "Absorption rate constant (h-1)", 0.704-1.31 |
 | `lmtt` | 1.08 h | Table S3 "Mean transit time (h)", 0.837-1.33 |
-| `lnn` | 10.1 | Table S3 "Number of transit compartments", 7.66-14.5 |
+| `lntr` | 10.1 | Table S3 "Number of transit compartments", 7.66-14.5 |
 | `lfdepot` | 1, fixed | Table S3 "Relative bioavailability [F] = 1 fixed"; `$THETA(4) (1) FIX` |
 | `e_wt_cl`, `e_wt_vc` | 0.75, 1.0, fixed | Supplementary Methods para. 2; `$PK ALLMCL_WT`, `ALLMV_WT` |
 | Reference weight | 30 kg | Table S3 footnote b; `$PK TVWT = 30` |

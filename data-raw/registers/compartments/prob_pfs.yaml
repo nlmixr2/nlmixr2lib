@@ -1,0 +1,17 @@
+names:
+- prob_pfs
+role: Time-varying probability (0..1) that a patient (or, in an MBMA, a study arm's
+  typical cohort) is alive and free of disease progression at time `t`, evaluated
+  from a parametric survival model such as `1 - pnorm((log(t) - mu) / sigma)` or `exp(-H(t))`.
+source_aliases:
+- alias: PFS
+  note: '`S(t)`, `PFS` (Gao 2021 Eqs. 5 and 7).'
+  from: header
+example_models: Gao_2021_parpi_roc_pfs_mbma.R
+notes: A probability output in `[0, 1]` following the shape-validated `prob_<endpoint>`
+  family. Distinct from `prob_pfs_12mo`, which is a static landmark probability valid
+  only at 12 months from a non-parametric Cox baseline hazard; `prob_pfs` is a full
+  survivor function `S(t)` evaluated across time. Distinct from `cumhaz` / `cumhazard_pfs`,
+  which carries the cumulative hazard `-log(S(t))` on `[0, Inf)`.
+gloss: canonical progression-free-survival probability output
+section: MBMA placebo / drug arm output compartments

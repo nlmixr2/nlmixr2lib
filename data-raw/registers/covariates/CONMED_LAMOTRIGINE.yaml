@@ -1,0 +1,21 @@
+names:
+- CONMED_LAMOTRIGINE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is coadministered lamotrigine (phenyltriazine antiepileptic
+  and mood stabiliser, cleared predominantly by UGT1A4 glucuronidation) at the pharmacokinetic
+  observation, 0 = no concomitant lamotrigine. Time-varying when comedication start
+  / stop events are captured; time-fixed at the analysis baseline in sources that
+  record comedication only as a per-record flag.
+reference_category: 0 (no concomitant lamotrigine).
+example_models: Zhang_2024_sertraline.R
+notes: 'Named-drug member of the `CONMED_<INN>` family. Distinct from the class-level
+  `CONMED_AED` (any antiepileptic) and `CONMED_EIAED` (enzyme-INDUCING antiepileptic):
+  lamotrigine is not a clinically meaningful CYP inducer, so a model that pools it
+  into `CONMED_EIAED` would be mis-specified. Also distinct from `CONMED_UGT_INH`,
+  which is the pooled UGT-inhibitor indicator -- lamotrigine is a UGT substrate rather
+  than a UGT inhibitor. Use the named indicator when the source paper screens lamotrigine
+  specifically, and the class indicator when the source pools antiepileptics.'
+gloss: canonical for concomitant lamotrigine coadministration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

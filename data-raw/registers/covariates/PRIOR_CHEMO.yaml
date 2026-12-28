@@ -1,0 +1,18 @@
+names:
+- PRIOR_CHEMO
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received any cytotoxic chemotherapy before the start of the
+  analyzed treatment; 0 = chemotherapy-naive. Time-fixed per subject.
+reference_category: 0 (no prior chemotherapy). A model whose reference patient HAD
+  prior chemotherapy applies its shift as `coef * (1 - PRIOR_CHEMO)` and says so in
+  `covariateData[[PRIOR_CHEMO]]$reference_category`.
+example_models: Li_2025_patritumabDeruxtecan_orr.R
+notes: 'Narrower than `PRIOR_SYSTEMIC` and `PRIOR_ANTICANCER`: in the founding cohort
+  every patient had received a prior EGFR tyrosine kinase inhibitor (systemic therapy),
+  so only cytotoxic chemotherapy distinguished them. Broader than the single-class
+  siblings `PRIOR_PLATIN` and `PRIOR_TAXANE`. Ratified by the maintainers on 2026-11-06
+  with the Li 2025 patritumab deruxtecan extraction.'
+gloss: canonical for prior chemotherapy indicator
+section: Concomitant / prior medication
