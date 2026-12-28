@@ -1,0 +1,428 @@
+---
+title: "Etravirine pediatric (FDA 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Etravirine pediatric (FDA 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+options(cli.progress_show_after = Inf)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2018_etravirine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2018_etravirine"))$description`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/299_22187S24-etravirine-clinpharm-bpca.pdf>
+
+The model comes from the FDA Office of Clinical Pharmacology review of
+supplement 24 to NDA 022187 (Intelence, etravirine), which extended the
+pediatric indication down to children aged 2 to less than 6 years who weigh
+at least 10 kg (study TMC125-C234 / IMPAACT P1090, cohort I).
+
+**Who fitted the model.** The population PK model was developed and fitted
+by the Applicant (Janssen), in NONMEM 7.4.1 with FOCE followed by importance
+sampling. The FDA reviewer re-ran it: the review states that "the submitted
+final population PK model was reproducible", and the parameter table
+(Table 13, p. 16) is headed "FDA analysis". The estimates are therefore the
+Applicant's estimates as reproduced by the FDA.
+
+No publication of this pediatric model was found. The other etravirine
+population PK model in the literature, Lubomirov 2013 (pharmacogenetics of
+etravirine in HIV-1 infected adults, doi:10.1097/fpc.0b013e32835ade82), was
+fitted to adults and is a different model. No other etravirine model is in
+nlmixr2lib.
+
+# Population
+
+The analysis pooled three pediatric studies (review Tables 11 and 12):
+TMC125-C126 (ages 6 to <18 years, rich sampling, 41 subjects), TMC125-C213
+(PIANO, ages 6 to <18 years, sparse sampling, 60 subjects) and P1090
+(ages 1 to <6 years, rich and sparse sampling, 23 subjects): 124 HIV-1
+infected, antiretroviral-experienced children and adolescents with 980
+concentrations (74 rich profiles and 396 sparse samples). Age ranged from
+1.6 to 18.0 years (median 11.1) and body weight from 8.3 to 77.5 kg (median
+33.0). Doses were 75 to 200 mg twice daily by weight band, taken after a
+meal; tablets were swallowed whole or dispersed in liquid. Sex and race were
+not tabulated in the review.
+
+The same information is in the model's `population` metadata:
+
+```{r population}
+str(readModelDb("FDA_2018_etravirine")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them. All page numbers refer to the review PDF.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL/F, 70 kg) | log(61.6 L/h) | Table 13, p. 16 |
+| `lvc` (V/F, 70 kg) | log(867 L) | Table 13 |
+| `lka` (KA) | log(1.2 1/h) | Table 13 |
+| `ld1` (D1, zero-order input duration) | log(2.29 h) | Table 13 |
+| `ltlag` (TLAG) | log(0.292 h) | Table 13 |
+| `lfdepot` (F1, whole tablet) | log(1), fixed | reference level; "assumed a bioavailability of 1", p. 18 |
+| `e_wt_cl` | 0.75, fixed | Table 13 'Allometric exponent: WT on CL/F' |
+| `e_wt_vc` | 1, fixed | Table 13 'Allometric exponent: WT on V/F' |
+| reference weight 70 kg | n/a | AUC equation, p. 16: CL x (WT/70)^0.75 |
+| `e_form_dispersed_fdepot` | log(0.63) | Table 13 'Dispersed F1 relative to swallowed whole (%)' = 63 |
+| `etalcl` | 0.0940 | Table 13 IIV 'CL/F (%)' = 31.4 |
+| `etalka` | 0.9478 | Table 13 IIV 'KA (%)' = 125.7 |
+| `etalfdepot` | 0.1646 | Table 13 IIV 'F1 (%)' = 42.3 |
+| `etaiov_lfdepot` (by `OCC`) | 0.1799 | Table 13 IOV 'F1 (%)' = 44.4 |
+| `expSd_Cc_intensive` | sqrt(0.0348) | Table 13 additive residual error 'Rich sampling' |
+| `expSd_Cc_sparse` | sqrt(0.19) | Table 13 additive residual error 'Sparse sampling' |
+| one compartment, first-order elimination | n/a | Table 13 lists CL/F and V/F only |
+| zero-order input over D1 into the depot, then KA | n/a | Table 13 (D1 and KA both estimated); see Assumptions |
+| log-transformed data, additive error | n/a | Section 6 Methods, p. 15 |
+| AUC = F1(FORM) x DOSE / (CL x (WT/70)^0.75) x exp(eta_F)/exp(eta_CL) | n/a | AUC equation, p. 16 |
+
+# Typical-value check against the review's AUC equation
+
+The review's AUC equation is the steady-state identity AUC_tau = F x Dose /
+CL. A typical-value solve at steady state must reproduce it for every weight
+band of the recommended dosing (Table 3). Both sides use the same parameters,
+so the difference is numerical error only and the tolerance is tight.
+
+```{r helpers}
+mod <- readModelDb("FDA_2018_etravirine")
+
+tau <- 12
+n_dose <- 27 # 13.5 days of twice-daily dosing; PK on day 14 (Table 11)
+t_pk <- (n_dose - 1) * tau # 312 h, the last (week-2 PK) dose
+
+# Recommended dosing for 2 to <6 years by weight band (review Table 3)
+dose_for_wt <- function(wt) {
+  dplyr::case_when(
+    wt < 20 ~ 100,
+    wt < 25 ~ 125,
+    wt < 30 ~ 150,
+    TRUE ~ 200
+  )
+}
+
+# One subject's records. Each dose (rate = -2: duration from dur(depot))
+# opens an interval; occasion 1 covers the run-in doses and occasion 2 the
+# week-2 PK dose and its samples. Records are sorted dose-first and filled
+# down so every record carries the occasion of the dose that opened its
+# interval (rxSolve with covsInterpolation = "locf").
+make_subject <- function(id, wt, form, obs_times) {
+  doses <- tibble(
+    id = id, time = (seq_len(n_dose) - 1) * tau, evid = 1L, cmt = "depot",
+    amt = dose_for_wt(wt), rate = -2,
+    OCC = ifelse(time >= t_pk, 2L, 1L)
+  )
+  obs <- tibble(
+    id = id, time = t_pk + obs_times, evid = 0L, cmt = "central",
+    amt = 0, rate = 0, OCC = NA_integer_
+  )
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    tidyr::fill(OCC, .direction = "down") |>
+    mutate(WT = wt, FORM_ETRAVIRINE_DISPERSED = form, SAMPLE_INTENSIVE = 1L)
+}
+```
+
+```{r typical-check}
+band_wt <- c(10, 15, 19.9, 22, 27, 35)
+ev_typ <- bind_rows(lapply(seq_along(band_wt), function(i) {
+  make_subject(i, band_wt[i], 0L, seq(0, tau, by = 0.05))
+}))
+typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), ev_typ,
+  addlKeepsCov = FALSE, covsInterpolation = "locf", returnType = "data.frame"
+)
+typ_auc <- typ |>
+  filter(time >= t_pk) |>
+  distinct(id, time, .keep_all = TRUE) |>
+  group_by(id) |>
+  summarise(
+    WT = first(WT),
+    auc_sim = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  mutate(
+    dose = dose_for_wt(WT),
+    auc_eq = 1000 * dose / (61.6 * (WT / 70)^0.75),
+    pct_diff = 100 * (auc_sim / auc_eq - 1)
+  )
+knitr::kable(
+  typ_auc |>
+    select(WT, dose, auc_sim, auc_eq, pct_diff) |>
+    rename(
+      "Weight (kg)" = WT, "Dose (mg BID)" = dose,
+      "Simulated AUC12h (ng*h/mL)" = auc_sim,
+      "F x Dose / CL (ng*h/mL)" = auc_eq, "% diff" = pct_diff
+    ),
+  digits = 2,
+  caption = "Typical-value steady-state AUC12h versus the review's AUC equation (swallowed whole, F1 = 1)."
+)
+# Same parameters on both sides; the trapezoid on a 0.05 h grid and the
+# residual approach to steady state after 27 doses are the only differences.
+stopifnot(all(abs(typ_auc$pct_diff) < 0.5))
+```
+
+# Virtual P1090 cohort at the week-2 PK visit
+
+P1090 cohort I enrolled children aged 2 to <6 years; the 23 P1090 subjects in
+the analysis weighed 8.3 to 24.3 kg (mean 15.1, SD 4.10; Table 12). The
+recommended dosing starts at 10 kg, so weights are drawn from a normal
+distribution with that mean and SD, truncated to 10 to 24.3 kg. The review
+does not say how many of the 14 children with week-2 PK took the tablets
+dispersed, only that most of the low exposures were in children who did, so
+the cohort is simulated twice: once with all tablets swallowed whole and once
+with all dispersed. Each arm has 150 subjects.
+
+```{r cohort}
+set.seed(2018)
+n_arm <- 150
+draw_wt <- function(n) {
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    w <- rnorm(n, 15.1, 4.10)
+    wt <- c(wt, w[w >= 10 & w <= 24.3])
+  }
+  wt[seq_len(n)]
+}
+wt_cohort <- draw_wt(n_arm)
+obs_grid <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 9, 10, 12)
+
+events <- bind_rows(
+  bind_rows(lapply(seq_len(n_arm), function(i) {
+    make_subject(i, wt_cohort[i], 0L, obs_grid)
+  })) |> mutate(arm = "Swallowed whole"),
+  bind_rows(lapply(seq_len(n_arm), function(i) {
+    make_subject(n_arm + i, wt_cohort[i], 1L, obs_grid)
+  })) |> mutate(arm = "Dispersed")
+)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+table(dose_mg = dose_for_wt(wt_cohort))
+```
+
+```{r simulate}
+rxode2::rxSetSeed(2018)
+sim <- rxode2::rxSolve(
+  mod, events,
+  keep = c("arm"),
+  addlKeepsCov = FALSE, covsInterpolation = "locf", returnType = "data.frame"
+)
+# Each subject carries occasions 1 and 2, so the occasion effect on F1 must
+# be drawn per subject and occasion.
+nlmixr2lib:::assertDrawsPerLevel(sim, eta = "etaiov_lfdepot", by = "OCC")
+sim_pk <- sim |>
+  filter(time >= t_pk) |>
+  distinct(id, time, .keep_all = TRUE) |>
+  mutate(tad = time - t_pk)
+```
+
+## Week-2 steady-state profiles
+
+```{r figure-profiles, fig.height = 4.5, fig.width = 7}
+sim_pk |>
+  group_by(arm, tad) |>
+  summarise(
+    q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, q50, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after the week-2 dose (h)", y = "Etravirine concentration (ng/mL)",
+    colour = NULL, fill = NULL,
+    caption = "Median and 90% prediction interval of the individual predictions; recommended dosing (Table 3), 10 to 24.3 kg."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+## NCA with PKNCA
+
+```{r pknca}
+conc <- sim_pk |>
+  filter(!is.na(Cc)) |>
+  select(id, arm, time, Cc)
+dose <- events |>
+  filter(evid == 1, time == t_pk) |>
+  select(id, arm, time, amt)
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(dose, amt ~ time | arm + id)
+intervals <- data.frame(
+  start = t_pk, end = t_pk + tau,
+  auclast = TRUE, cmax = TRUE, cmin = TRUE, tmax = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+```
+
+The review reports the observed week-2 NCA for the 14 children on the
+recommended dosage (Table 8, Applicant; Table 9, FDA re-analysis). The
+observed cohort mixed swallowed and dispersed administration in unreported
+proportions, so the observed medians are expected to fall between the two
+simulated arms. `cmin` is the minimum over the dosing interval, compared with
+the observed pre-dose concentration C0h.
+
+```{r nca-compare}
+observed <- tibble(
+  arm = c("Swallowed whole", "Dispersed"),
+  auclast = 3579.19, cmax = 441.95, cmin = 161.80
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res |> filter(PPTESTCD %in% c("auclast", "cmax", "cmin")),
+  reference = observed,
+  by = "arm",
+  units = c(auclast = "ng*h/mL", cmax = "ng/mL", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated median week-2 NCA by arm versus the observed medians of review",
+  "Table 8 (14 children, mixed administration).",
+  "* differs from the reference by > 20%."
+))
+```
+
+The observed medians (AUC12h 3579 ng*h/mL, Cmax 442 ng/mL, C0h 162 ng/mL)
+are close to the simulated dispersed arm and 25% to 30% below the
+swallowed-whole arm. That agrees with the review's note that the low
+exposures were mostly in children who took the tablets dispersed; with 14
+children and an unknown mix of administration methods, the comparison is a
+check on location, not a fit.
+
+The structural check below uses typical values only (no random draws): for
+the virtual cohort's weights and doses, the geometric mean of F x Dose / CL
+must bracket the observed geometric mean AUC12h of Table 8 (3504.40
+ng*h/mL), with the dispersed arm below it and the swallowed-whole arm above.
+The geometric mean of a log-normal exposure equals its typical value, so the
+comparison does not depend on the simulated draws.
+
+```{r bracket-check}
+auc_typ <- 1000 * dose_for_wt(wt_cohort) / (61.6 * (wt_cohort / 70)^0.75)
+gm_whole <- exp(mean(log(auc_typ)))
+gm_dispersed <- exp(mean(log(0.63 * auc_typ)))
+c(gm_dispersed = gm_dispersed, observed_gm = 3504.40, gm_whole = gm_whole)
+stopifnot(gm_dispersed < 3504.40, 3504.40 < gm_whole)
+
+# Centre of the stochastic simulation: the median AUC of each arm is near its
+# typical value (IIV and IOV on F1 and CL are log-normal and centred on 0).
+med_auc <- nca_res |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(arm) |>
+  summarise(med = median(PPORRES), .groups = "drop")
+typ_med <- c("Swallowed whole" = median(auc_typ), "Dispersed" = median(0.63 * auc_typ))
+stopifnot(all(abs(med_auc$med / typ_med[med_auc$arm] - 1) < 0.25))
+```
+
+# Dose selection: AUC12h by body weight
+
+Replicates the right panel of Figure 4 (swallowed whole, F1 = 1) and Figure 5
+(dispersed, F1 = 0.63) of the review: the typical AUC12h as a function of body
+weight under the recommended dosing, with the 90% prediction interval from the
+review's AUC equation (between-subject variability of CL and F1; the
+occasion variability is not part of that equation). The shaded band is 80% to
+150% of the geometric mean AUC12h of adults in the DUET trials (4522.39
+ng*h/mL, Table 8).
+
+```{r figure-4-5, fig.height = 4.5, fig.width = 7}
+omega_cl <- 0.0940
+omega_f <- 0.1646
+set.seed(41)
+eta_cl <- rnorm(2000, 0, sqrt(omega_cl))
+eta_f <- rnorm(2000, 0, sqrt(omega_f))
+wt_grid <- seq(10, 45, by = 0.25)
+auc_wt <- expand_grid(WT = wt_grid, f1 = c(1, 0.63)) |>
+  rowwise() |>
+  mutate(
+    dose = dose_for_wt(WT),
+    typical = f1 * 1000 * dose / (61.6 * (WT / 70)^0.75),
+    lo = quantile(typical * exp(eta_f - eta_cl), 0.05),
+    hi = quantile(typical * exp(eta_f - eta_cl), 0.95)
+  ) |>
+  ungroup() |>
+  mutate(administration = ifelse(f1 == 1, "Swallowed whole (F1 = 1)", "Dispersed (F1 = 0.63)"))
+adult_gm <- 4522.39
+ggplot(auc_wt, aes(WT, typical, colour = administration, fill = administration)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 0.8 * adult_gm, ymax = 1.5 * adult_gm, alpha = 0.12) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = adult_gm, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Body weight (kg)", y = "AUC12h (ng*h/mL)", colour = NULL, fill = NULL,
+    caption = "Replicates review Figure 4 (right) and Figure 5. Dashed line: adult geometric mean; band: 80-150% of it."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+The review states that, with the dispersed formulation, the typical AUC12h
+falls below 80% of the adult geometric mean for body weights above about
+12 kg. The packaged model gives the same crossing in the 100 mg band:
+
+```{r dispersed-crossing}
+disp100 <- auc_wt |> filter(f1 == 0.63, dose == 100)
+crossing <- min(disp100$WT[disp100$typical < 0.8 * adult_gm])
+crossing
+stopifnot(crossing > 12, crossing < 14)
+```
+
+# Assumptions and deviations
+
+* **Absorption structure.** The review prints both D1 (2.29 h) and KA
+  (1.2 1/h) with a lag time but no structural equations. The model is encoded
+  as the standard NONMEM ADVAN2 form with D1 on the depot: after the lag, each
+  dose enters the depot at a constant rate over D1 and is then absorbed by
+  first-order kinetics. Dose records carry `rate = -2` so that `dur(depot)`
+  applies.
+* **One compartment.** Table 13 lists only CL/F and V/F, so the disposition is
+  one-compartment.
+* **Residual error values are variances.** The data were log-transformed with
+  an additive error. Table 13 prints 0.0348 (rich) and 0.19 (sparse) with a
+  "(ng/ml)" label. Read as standard deviations, 0.0348 would be a 3.5%
+  residual error on rich profiles, below the precision of the bioanalytical
+  assay. The DV-versus-IPRED panel of the goodness-of-fit figure (Figure 2B,
+  p. 17) shows many P1090 points (three quarters of them from rich profiles)
+  0.3 to 0.4 log units from the identity line, and C126 points (all rich)
+  up to 0.9 log units away: 10 to 25 standard deviations under that reading,
+  but 2 to 5 under the variance reading (SD 0.187), and individual
+  predictions pulled towards the data make the visible spread smaller than
+  the residual error, not larger. The values are therefore taken as NONMEM
+  $SIGMA variances and the model uses their square roots.
+* **IIV and IOV percentages.** Table 13 prints the variability as "%". The
+  review does not say how the percentages were derived; they are converted
+  as the exact log-normal CV, omega^2 = log(1 + CV^2). Under the alternative
+  omega^2 = CV^2 the variances would be 0.0986 (CL/F), 1.58 (KA), 0.179 (F1)
+  and 0.197 (IOV on F1). Only the KA variance differs materially, and it does
+  not enter AUC.
+* **Occasions.** The review does not define an occasion. The article uses
+  occasion 1 for the run-in doses and occasion 2 for the week-2 PK dose and
+  its samples. Every event table carries at least two occasion levels,
+  because rxode2 needs both to simulate an `| OCC` random effect. Records
+  are built by dose interval (each record carries the occasion of the dose
+  that opened its interval), solved with `addlKeepsCov = FALSE` and
+  `covsInterpolation = "locf"`.
+* **Age.** The Applicant tested a sigmoid age function on top of allometric
+  weight scaling (Section 6 Methods). No age parameter appears in Table 13,
+  so the final model has none; it is recorded in `covariatesDataExcluded`.
+* **Bioavailability reference.** F1 = 1 for tablets swallowed whole, as the
+  review's dose-selection analysis assumes; IIV and IOV act on F1 on the log
+  scale, matching the exp(eta_F) term of the AUC equation.
+* **Subject counts.** Table 11 lists 41 / 101 / 24 subjects with PK data for
+  C126 / C213 / P1090, Table 12 lists 41 / 60 / 23 in the analysis dataset
+  (124 in total). The `population` metadata uses Table 12.
+* **Virtual cohort.** Weights are drawn from a truncated normal distribution
+  matching the P1090 summary in Table 12; the proportion of children who took
+  dispersed tablets is not reported, so both administrations are simulated
+  in full.
+* **Adult 10th percentile.** Figures 4 and 5 of the review also show the 10th
+  percentile of the adult AUC; its value is not printed, so it is not drawn.

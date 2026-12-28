@@ -40,6 +40,8 @@
 
 - Add FDA 2012 temsirolimus and active-metabolite sirolimus population PK models ([FDA review of NDA 022088/S-014](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/022088_temsirolimus_clinpharm_bpca.pdf)) -- pediatric patients aged 28 days to 21 years with relapsed or refractory solid tumors (Study 3066K1-139-US).
 
+- Add FDA 2018 (NDA 022187 S-024) etravirine pediatric population PK model fitted by the Applicant ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/299_22187S24-etravirine-clinpharm-bpca.pdf)) -- HIV-1 infected, treatment-experienced children and adolescents aged 1.6-18 years.
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.

@@ -1,0 +1,23 @@
+names:
+- FORM_ETRAVIRINE_DISPERSED
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the etravirine (Intelence) tablet(s) were dispersed in water or another
+  liquid before intake; 0 = the same tablet(s) swallowed whole. Per-dose record.
+reference_category: 0 (tablet swallowed whole, F1 = 1).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- the `F1(FORM)` term of the AUC equation in the FDA NDA 022187 S-024
+    pediatric clinical pharmacology review (p. 16); Table 13 row ''Dispersed F1 relative
+    to swallowed whole (%)''.'
+  from: bullet
+example_models: FDA_2018_etravirine.R
+notes: 'Follows the auto-approved `FORM_<drug>_<formulation>` family. Distinct from
+  the dispersible-tablet indicators (`FORM_DELAMANID_DT`, `FORM_PRETOMANID_DT`, `FORM_DTG_DT`):
+  there is a single etravirine tablet, and the contrast is the method of administration,
+  not a separate pediatric product. Distinct from `FORM_CRUSHED_TABLET` (crushed and
+  taken dry) and `FORM_SUSPENSION` (an extemporaneous suspension prepared from crushed
+  tablets).'
+gloss: canonical for the etravirine tablet-dispersed-in-liquid administration indicator
+section: Formulation / assay / study
