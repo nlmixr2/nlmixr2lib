@@ -1,0 +1,466 @@
+---
+title: "Intra-articular isoflupredone in horses with LPS-induced synovitis (Knych 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Intra-articular isoflupredone in horses with LPS-induced synovitis (Knych 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Knych_2022_isoflupredone_horse"))$reference`
+* Article: <https://doi.org/10.1186/s12917-022-03537-5>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9746120/>
+
+Isoflupredone acetate is a corticosteroid ester injected into the joints of
+performance horses to treat joint inflammation. Knych 2022 gave a single 8 mg
+intra-articular dose into the right antebrachiocarpal joint 12 h after an
+intra-articular lipopolysaccharide (LPS) injection that induces an acute
+synovitis, and measured isoflupredone in plasma and synovial fluid. The plasma
+data were pooled with those of an earlier study by the same group in which the
+same dose was given into a non-inflamed joint (Knych 2016, Drug Test Anal,
+doi:10.1002/dta.1834), and both matrices were fitted together in Phoenix NLME.
+
+The final model (Methods, "Pharmacokinetic modeling"; Figure 1; Table 3) has
+one synovial-fluid compartment that receives the dose and one plasma
+compartment. Drug leaves the joint by an irreversible first-order transfer to
+plasma (Kap) and by a clearance to a sink (CLsyn), and is cleared from plasma
+(Cl). LPS raises Kap through an exponential covariate effect and has no effect
+on either clearance. Both matrices carry a multiplicative residual error.
+
+```{r model}
+mod <- readModelDb("Knych_2022_isoflupredone_horse")
+ui <- rxode2::rxode(mod)
+
+# Typical values read back from the packaged model (printed units: mL, mL/h,
+# 1/h), so the checks below follow the ini() block.
+tv <- setNames(ui$iniDf$est, ui$iniDf$name)
+TV <- list(
+  vc_mL = exp(tv[["lvc"]]),
+  cl_mLh = exp(tv[["lcl"]]),
+  vsyn_mL = exp(tv[["lv_synovial"]]),
+  clsyn_mLh = exp(tv[["lcl_synovial"]]),
+  kap = exp(tv[["lk_synovial_central"]]),
+  e_lps = tv[["e_lipopolysaccharide_challenge_k_synovial_central"]]
+)
+str(TV)
+
+# The model is solved by ODE, not by rxode2's analytic kernel.
+stopifnot(is.null(ui$linCmt))
+
+dose_mg <- 8
+```
+
+# Population
+
+The current study used 16 healthy, exercised, university-owned Thoroughbred
+horses aged 4-7 years (8 mares, 8 geldings; Methods, "Animals"). Eight received
+isoflupredone acetate (Predef 2X) and eight received saline as pharmacodynamic
+controls; only the eight dosed horses contribute concentrations. Plasma was
+sampled from 0.25 to 72 h and synovial fluid from the dosed joint at 24, 48, 72
+and 96 h; the assay's limit of quantitation was 0.05 ng/mL. The twelve horses
+of the earlier non-inflamed-joint study contribute plasma data with the LPS
+indicator set to 0. Body weights are not reported and the parameters are not
+weight-normalised, so the virtual horses below need only the LPS indicator.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure: synovial fluid and plasma compartments, irreversible Kap, CLsyn and Cl | -- | Figure 1; Methods "Pharmacokinetic modeling"; Supplementary Material |
+| `lvc` (tvVplasma) | 423,442.6 mL | Table 3 |
+| `lcl` (tvCl) | 337,682.9 mL/h | Table 3 (unit printed as 'ng*h/mL'; see Assumptions) |
+| `lv_synovial` (tvVsyn) | 557.5 mL | Table 3 |
+| `lcl_synovial` (tvCLsyn) | 22.5 mL/h | Table 3 (unit printed as 'ng*h/mL') |
+| `lk_synovial_central` (tvKap) | 0.077 1/h | Table 3; Results text |
+| `e_lipopolysaccharide_challenge_k_synovial_central` (dKapdLPS1) | 0.333 | Table 3; Methods "exponential function" |
+| `propSd` (stdev0, plasma) | 0.249 | Table 3; Methods "Multiplicative residual error" |
+| `propSd_Csynovial` (stdev1, synovial fluid) | 0.584 | Table 3 |
+| Dosing: 8 mg into `synovial` | isoflupredone acetate | Methods "Instrumentation and drug administration" |
+| Unit conversion: volumes / 1000, clearances / 1000 | mL to L, mL/h to L/h | Table 3 units |
+| `Cc`, `Csynovial` = 1000 * amount / volume | mg/L to ng/mL | Table 2 units |
+| Secondary parameters used as checks | HLplasma, Kap_HL, Syn_HL, Kap_LPS, Kap_LPS_HL | Table 3 |
+| Mean (SD) plasma and synovial concentrations | -- | Table 2; Figure 2 |
+| Plasma Cmax and Tmax (mean and range) | 2.50 ng/mL; 2.50 h | Results text after Table 2 |
+
+# Secondary parameters of the model
+
+Table 3 lists half-lives and the LPS value of Kap derived from the typical
+values. Reproducing them confirms the transcription, the exponential form of
+the LPS effect and the units of the clearances.
+
+```{r secondary}
+kap_lps <- TV$kap * exp(TV$e_lps)
+secondary <- data.frame(
+  Parameter = c("HLplasma (h)", "Kap_HL (h)", "Syn_HL (h)", "Kap_LPS (1/h)", "Kap_LPS_HL (h)"),
+  Table3 = c(0.869, 9.03, 17.1, 0.107, 6.47),
+  Model = c(
+    log(2) * TV$vc_mL / TV$cl_mLh,
+    log(2) / TV$kap,
+    log(2) * TV$vsyn_mL / TV$clsyn_mLh,
+    kap_lps,
+    log(2) / kap_lps
+  )
+) |>
+  mutate(`% diff` = round(100 * (Model - Table3) / Table3, 2), Model = signif(Model, 4))
+knitr::kable(secondary, caption = "Secondary parameters recomputed from the packaged typical values against Knych 2022 Table 3.")
+
+# Table 3 prints three significant figures; every value agrees to rounding.
+stopifnot(all(abs(secondary$`% diff`) < 1))
+```
+
+Syn_HL in Table 3 is `ln(2) * Vsyn / CLsyn`, the half-life of the clearance
+route alone. Because drug also leaves the joint through Kap, the half-life of
+isoflupredone in synovial fluid in the model is shorter:
+`r round(log(2) / (kap_lps + TV$clsyn_mLh / TV$vsyn_mL), 1)` h with LPS and
+`r round(log(2) / (TV$kap + TV$clsyn_mLh / TV$vsyn_mL), 1)` h without.
+
+# Solve against the closed form
+
+With an irreversible transfer the synovial compartment decays mono-exponentially
+and plasma follows the Bateman function. Both sides use the same parameters,
+so the difference is numerical error only and the bound is tight.
+
+```{r closed-form}
+mod_typ <- rxode2::zeroRe(mod)
+t_dense <- seq(0, 96, by = 0.1)
+
+# The model declares two error endpoints (Cc, Csynovial), so every observation
+# row nominates one with `dvid` (1 = Cc, 2 = Csynovial); both observables come
+# back as columns whichever is nominated.
+make_events <- function(times, lps, ids = 1L, dvid = 1L) {
+  one <- rbind(
+    data.frame(time = 0, amt = dose_mg, evid = 1L, cmt = "synovial", dvid = NA_integer_),
+    data.frame(time = times, amt = 0, evid = 0L, cmt = NA_character_, dvid = dvid)
+  )
+  ev <- do.call(rbind, lapply(ids, function(i) cbind(id = i, one)))
+  ev$LIPOPOLYSACCHARIDE_CHALLENGE <- lps
+  ev
+}
+
+closed_form <- function(t, lps) {
+  kap <- TV$kap * exp(TV$e_lps * lps)
+  ksyn <- kap + TV$clsyn_mLh / TV$vsyn_mL
+  kel <- TV$cl_mLh / TV$vc_mL
+  data.frame(
+    time = t,
+    Csyn = 1e6 * dose_mg / TV$vsyn_mL * exp(-ksyn * t),
+    Cp = 1e6 * dose_mg * kap / TV$vc_mL * (exp(-ksyn * t) - exp(-kel * t)) / (kel - ksyn)
+  )
+}
+
+sim_dense <- bind_rows(lapply(c(0, 1), function(lps) {
+  rxode2::rxSolve(mod_typ, make_events(t_dense, lps), returnType = "data.frame") |>
+    mutate(LPS = lps)
+}))
+stopifnot(!anyNA(sim_dense$Cc), !anyNA(sim_dense$Csynovial))
+
+cf <- bind_rows(lapply(c(0, 1), function(lps) mutate(closed_form(t_dense, lps), LPS = lps)))
+cmp <- inner_join(sim_dense, cf, by = c("time", "LPS")) |>
+  filter(Cp > 1e-3, Csyn > 1e-3)
+stopifnot(
+  max(abs(cmp$Cc - cmp$Cp) / cmp$Cp) < 1e-4,
+  max(abs(cmp$Csynovial - cmp$Csyn) / cmp$Csyn) < 1e-4
+)
+
+peaks <- sim_dense |>
+  group_by(LPS) |>
+  slice_max(Cc, n = 1) |>
+  select(LPS, time, Cc)
+knitr::kable(
+  peaks |> rename("LPS challenge" = LPS, "Tmax (h)" = time, "Cmax (ng/mL)" = Cc),
+  digits = 3,
+  caption = "Typical plasma peak with and without LPS challenge."
+)
+```
+
+# Typical profiles against the observed means (Figure 2, Table 2)
+
+The table below compares the LPS typical-value predictions with the Table 2
+means of the eight LPS horses. Synovial-fluid means are for the dosed right
+antebrachiocarpal joint.
+
+```{r fig2}
+table2 <- bind_rows(
+  data.frame(
+    matrix = "plasma",
+    time = c(0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 12, 18, 24, 36),
+    mean = c(0.37, 0.66, 0.79, 0.81, 0.87, 1.16, 1.25, 1.46, 1.59, 1.59, 1.29, 1.07, 0.49, 0.19, 0.09),
+    sd = c(0.15, 0.29, 0.32, 0.40, 0.34, 0.44, 0.48, 0.52, 0.47, 0.35, 0.36, 0.26, 0.13, 0.04, 0.03)
+  ),
+  data.frame(
+    matrix = "synovial fluid",
+    time = c(24, 48, 72),
+    mean = c(828.9, 14.2, 0.68),
+    sd = c(608.4, 10.8, 0.20)
+  )
+)
+
+typ_obs <- rxode2::rxSolve(
+  mod_typ, make_events(sort(unique(table2$time)), 1),
+  returnType = "data.frame"
+)
+table2 <- table2 |>
+  left_join(typ_obs |> select(time, Cc, Csynovial), by = "time") |>
+  mutate(typical = ifelse(matrix == "plasma", Cc, Csynovial), ratio = typical / mean) |>
+  select(-Cc, -Csynovial)
+
+knitr::kable(
+  table2 |>
+    mutate(typical = signif(typical, 3), ratio = round(ratio, 2)) |>
+    rename(
+      "Matrix" = matrix, "Time (h)" = time, "Observed mean (ng/mL)" = mean,
+      "Observed SD" = sd, "Typical prediction (ng/mL)" = typical, "Prediction / mean" = ratio
+    ),
+  caption = "LPS typical-value predictions against the Knych 2022 Table 2 means (n = 8)."
+)
+
+ratio_plasma <- table2$ratio[table2$matrix == "plasma"]
+ratio_syn <- table2$ratio[table2$matrix == "synovial fluid"]
+# Structural gate: a mis-transcribed volume, clearance, dose or unit moves
+# every ratio by a large factor.
+stopifnot(
+  median(ratio_plasma) > 0.5, median(ratio_plasma) < 1.5,
+  median(ratio_syn) > 0.3, median(ratio_syn) < 1.5
+)
+
+plot_typ <- sim_dense |>
+  filter(time > 0) |>
+  select(time, LPS, plasma = Cc, `synovial fluid` = Csynovial) |>
+  pivot_longer(c(plasma, `synovial fluid`), names_to = "matrix", values_to = "conc") |>
+  filter(conc > 1e-3) |>
+  mutate(LPS = factor(LPS, c(0, 1), c("no LPS", "LPS")))
+
+ggplot() +
+  geom_line(data = plot_typ, aes(time, conc, colour = LPS)) +
+  geom_pointrange(
+    data = table2,
+    aes(time, mean, ymin = pmax(mean - sd, 1e-3), ymax = mean + sd)
+  ) +
+  facet_wrap(~matrix, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x = "Time after intra-articular dose (h)", y = "Isoflupredone (ng/mL)", colour = NULL,
+    caption = "Replicates Figure 2 of Knych 2022: lines = typical-value predictions; points = Table 2 mean +/- SD (LPS horses, n = 8)."
+  )
+```
+
+```{r fig2-summary}
+plasma_tab <- table2[table2$matrix == "plasma", ]
+rise <- plasma_tab$time >= 0.75 & plasma_tab$time <= 2.5
+late <- plasma_tab$time >= 12 & plasma_tab$time <= 24
+# Observed log-linear decline of the plasma means between 12 and 24 h, against
+# the model's exit rate from the joint with LPS (flip-flop terminal slope).
+obs_slope <- log(plasma_tab$mean[plasma_tab$time == 12] / plasma_tab$mean[plasma_tab$time == 24]) / 12
+k_exit_lps <- kap_lps + TV$clsyn_mLh / TV$vsyn_mL
+```
+
+The median prediction-to-mean ratio is `r round(median(ratio_plasma), 2)` in
+plasma and `r round(median(ratio_syn), 2)` in synovial fluid. In plasma the
+typical curve rises faster than the observed means and lies above them by up
+to `r round(max(plasma_tab$ratio[rise]), 1)`-fold between 0.75 and 2.5 h; it
+peaks at about `r round(peaks$time[peaks$LPS == 1], 1)` h, whereas the mean
+profile is flat between 4 and 6 h. From 12 to 24 h the typical curve is
+`r round(min(plasma_tab$ratio[late]), 2)`-`r round(max(plasma_tab$ratio[late]), 2)`
+times the means. The offset there is in level, not slope: the means decline
+at `r signif(obs_slope, 2)` 1/h between 12 and 24 h and the model's terminal
+plasma slope, set by the exit rate from the joint (flip-flop kinetics, as the
+paper discusses), is `r signif(k_exit_lps, 2)` 1/h. At 36 h the mean
+(0.09 ng/mL) is close to the 0.05 ng/mL limit of quantitation and the ratio
+falls to `r round(plasma_tab$ratio[plasma_tab$time == 36], 2)`. In synovial
+fluid the typical prediction is `r round(min(ratio_syn), 2)`-`r round(max(ratio_syn), 2)`
+times the means, against between-horse SDs of up to
+`r round(100 * max(table2$sd[table2$matrix == "synovial fluid"] / table2$mean[table2$matrix == "synovial fluid"]))`%
+of the mean. Means of
+eight horses sit above the typical (median) profile of a log-normal
+population, and the between-horse variances are not published (see
+Assumptions and deviations). The model reproduces its own Table 3 exactly, so
+the values were not adjusted.
+
+# Simulated cohort with residual error
+
+No between-horse variances are published, so a simulated cohort varies only
+through the multiplicative residual error. The interval below is an
+observation-level interval around the typical curve for 200 LPS horses, not a
+full visual predictive check. The synovial-fluid residual SD is 0.584, and a
+proportional error is normal on the linear scale, so the lower synovial
+percentiles fall below zero; those values are clipped on the log-scale plot.
+
+```{r vpc}
+rxode2::rxSetSeed(20221213)
+n_sub <- 200
+# One solve per endpoint, so each `sim` column belongs to one matrix.
+sim_vpc <- bind_rows(
+  rxode2::rxSolve(
+    mod, make_events(table2$time[table2$matrix == "plasma"], 1, ids = seq_len(n_sub), dvid = 1L),
+    returnType = "data.frame"
+  ) |> mutate(matrix = "plasma"),
+  rxode2::rxSolve(
+    mod, make_events(table2$time[table2$matrix == "synovial fluid"], 1, ids = seq_len(n_sub), dvid = 2L),
+    returnType = "data.frame"
+  ) |> mutate(matrix = "synovial fluid")
+)
+stopifnot(!anyNA(sim_vpc$sim))
+# Each solve's `sim` follows its own endpoint's typical value.
+stopifnot(
+  with(subset(sim_vpc, matrix == "plasma"), median(sim / Cc)) > 0.9,
+  with(subset(sim_vpc, matrix == "synovial fluid"), median(sim / Csynovial)) > 0.9
+)
+
+vpc_sum <- sim_vpc |>
+  filter(time > 0) |>
+  group_by(matrix, time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.5), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+vpc_sum
+```
+
+```{r vpc-plot}
+vpc_plot <- vpc_sum |>
+  semi_join(table2, by = c("matrix", "time"))
+ggplot(vpc_plot, aes(time)) +
+  geom_ribbon(aes(ymin = pmax(p05, 1e-3), ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue") +
+  geom_pointrange(
+    data = table2,
+    aes(time, mean, ymin = pmax(mean - sd, 1e-3), ymax = mean + sd)
+  ) +
+  facet_wrap(~matrix, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x = "Time after intra-articular dose (h)", y = "Isoflupredone (ng/mL)",
+    caption = "Simulated 5th-95th percentiles (residual error only, 200 LPS horses) with Table 2 mean +/- SD."
+  )
+
+# The median of a residual-only cohort is the typical curve; the
+# multiplicative error is symmetric, so this holds to sampling error.
+vpc_chk <- vpc_plot |>
+  left_join(table2 |> select(matrix, time, typical), by = c("matrix", "time")) |>
+  mutate(pct = 100 * (p50 - typical) / typical)
+stopifnot(abs(median(vpc_chk$pct)) < 10)
+```
+
+# Non-compartmental analysis
+
+PKNCA is run on the typical plasma profiles, sampled at the study's plasma
+sampling times, for the LPS and non-LPS conditions. The paper reports the
+mean plasma Cmax and Tmax of the LPS horses (Results), and its Discussion
+quotes Cmax 1.53 ng/mL and Tmax 3.34 h for the earlier non-inflamed-joint
+study; the paper reports no plasma AUC or half-life.
+
+```{r nca}
+t_plasma <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 12, 18, 24, 36, 48, 72)
+conc_nca <- bind_rows(lapply(c(0, 1), function(lps) {
+  rxode2::rxSolve(mod_typ, make_events(t_plasma, lps), returnType = "data.frame") |>
+    transmute(id = 1L, time, Cc, treatment = ifelse(lps == 1, "LPS synovitis", "non-inflamed joint"))
+})) |>
+  bind_rows(data.frame(
+    id = 1L, time = 0, Cc = 0,
+    treatment = c("LPS synovitis", "non-inflamed joint")
+  )) |>
+  distinct(treatment, id, time, .keep_all = TRUE) |>
+  arrange(treatment, time)
+stopifnot(!anyNA(conc_nca$Cc), all(conc_nca$Cc >= -1e-6 * max(conc_nca$Cc)))
+dose_nca <- data.frame(
+  id = 1L, time = 0, amt = dose_mg,
+  treatment = c("LPS synovitis", "non-inflamed joint")
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id, concu = "ng/mL", timeu = "h"),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE)
+))
+
+reference <- data.frame(
+  treatment = c("LPS synovitis", "non-inflamed joint"),
+  cmax = c(2.50, 1.53),
+  tmax = c(2.50, 3.34)
+)
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  params = c("cmax", "tmax"),
+  units = c(cmax = "ng/mL", tmax = "h")
+)
+knitr::kable(
+  cmp_nca,
+  caption = "PKNCA on the typical-value plasma profiles (Simulated) against the Knych 2022 Results and Discussion (Reference)."
+)
+
+nca_long <- as.data.frame(nca_res$result)
+cmax_sim <- setNames(
+  nca_long$PPORRES[nca_long$PPTESTCD == "cmax"],
+  nca_long$treatment[nca_long$PPTESTCD == "cmax"]
+)
+# The LPS condition raises the typical Cmax, as the paper reports.
+stopifnot(cmax_sim[["LPS synovitis"]] > cmax_sim[["non-inflamed joint"]])
+```
+
+Both typical Cmax values fall below the reported means, by
+`r round(100 * (1 - cmax_sim[["LPS synovitis"]] / 2.50))`% with LPS and
+`r round(100 * (1 - cmax_sim[["non-inflamed joint"]] / 1.53))`% without. The
+reported values are means of individual Cmax, which lie above the Cmax of the
+typical profile when parameters and residuals vary between horses; for the LPS
+horses the individual range is 1.67-3.43 ng/mL, while the highest Table 2 mean
+is only 1.59 ng/mL, and the typical value
+(`r round(cmax_sim[["LPS synovitis"]], 2)` ng/mL) sits between the two
+summaries. The typical Tmax, read at the sampling times, matches the reported
+mean with LPS and is slightly earlier without. The LPS effect on Kap raises
+the typical Cmax by
+`r round(100 * (cmax_sim[["LPS synovitis"]] / cmax_sim[["non-inflamed joint"]] - 1))`%;
+the reported means differ by `r round(100 * (2.50 / 1.53 - 1))`%, but they come
+from two studies in different horses summarised separately.
+
+# Assumptions and deviations
+
+* **No between-horse variability.** The Supplementary Material states that the
+  final model included random effects on all fixed effects, but no variances
+  are reported. The CV% column of Table 3 is the precision of each estimate
+  (it is printed for the residual SDs and for derived half-lives too), not
+  between-horse variability. No random effects are packaged, not even fixed at
+  zero; the model is typical-value only and stochastic simulations vary
+  through residual error alone.
+* **Clearance units.** Table 3 prints tvCl and tvCLsyn in 'ng*h/mL'. Only
+  mL/h (the volumes are in mL and time in h) reproduces the Table 3
+  half-lives HLplasma = 0.869 h and Syn_HL = 17.1 h, so mL/h is used. The
+  `ini()` values are kept in the printed mL and mL/h and converted to L and
+  L/h in `model()`.
+* **Dose basis.** Doses are entered as mg of isoflupredone acetate, the
+  amount the paper reports injecting (8 mg); concentrations are isoflupredone.
+  The paper does not say whether the dose in the fitted data set was
+  converted to the isoflupredone base (molecular-weight ratio about 0.90); if
+  it was, the predicted concentrations here are about 11% too high.
+* **LPS covariate.** `LIPOPOLYSACCHARIDE_CHALLENGE` is 1 for the eight horses
+  of the current study (intra-articular LPS 12 h before dosing) and 0 for the
+  twelve horses of the earlier study dosed into a non-inflamed joint. It is
+  time-fixed per horse; the later LPS injections on days 4 and 9 fall after
+  the last quantifiable concentration and are not modelled.
+* **Synovial-fluid sampling.** The synovial-fluid data begin at 24 h, so the
+  synovial volume and initial joint concentrations rest on the Kap and CLsyn
+  estimates rather than on early measurements. The volume of 557.5 mL is an
+  apparent volume and is much larger than the physical joint volume.
+* **Residual error.** "Multiplicative" in Phoenix NLME is C * (1 + eps),
+  encoded as proportional errors with SD = stdev0 = 0.249 (plasma) and
+  stdev1 = 0.584 (synovial fluid).
+* **Middle carpal joint, urine and pharmacodynamics not modelled.** The
+  middle carpal joint concentrations (Table 2), urine concentrations (Table 4)
+  and joint circumference, flexion and lameness (Figures 4-6) are not part of
+  the published model; the paper states that the sparse synovial sampling
+  precluded a PK/PD model.
+* **Errata.** A Europe PMC search on 2026-12-28 found no erratum or
+  correction for this article.
