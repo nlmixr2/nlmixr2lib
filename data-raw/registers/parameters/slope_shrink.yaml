@@ -1,0 +1,26 @@
+names:
+- slope_shrink
+- slope_regrow
+type: paper-named-param
+role: 'The two arms of a piecewise-linear tumour-size time course in which a lesion
+  diameter falls at a constant rate under treatment and, after a switch time `tregrow`,
+  rises at a constant rate as resistance emerges (tumour-size units / time, e.g. mm/day).
+  Kept on the bare, untransformed scale: the source fits them with additive (normal)
+  random effects and places no sign restriction on them, so an individual lesion may
+  shrink with a positive `slope_shrink` or keep shrinking with a negative `slope_regrow`.
+  Inside `model()` the individual values are `slope_shrink_i` / `slope_regrow_i`.'
+source_aliases:
+- alias: d
+  note: '`d` ("decay rate"), `g` ("re-growth rate") -- Mistry 2018 notation.'
+  from: bullet
+example_models:
+- Mistry_2018_vemurafenib_tumor.R
+- Mistry_2018_dabrafenib_tumor.R
+- Mistry_2018_trametinib_tumor.R
+notes: Zero-order (linear-in-time) slopes, distinct from the first-order Stein rate
+  constants `kse` / `kge` (1/time), which act on an exponential. The linear form follows
+  from Mayneord's argument that a tumour grows from a thin proliferating rim, so its
+  radius, not its volume, changes linearly in time.
+gloss: canonical linear shrinkage and regrowth slopes of a piecewise-linear tumour-size
+  model
+section: Paper-named mechanistic parameters

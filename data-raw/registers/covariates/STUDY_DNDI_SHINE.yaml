@@ -1,0 +1,23 @@
+names:
+- STUDY_DNDI_SHINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from either (i) the Drugs for Neglected Diseases initiative
+  (DNDi) study of lopinavir super-boosted with additional ritonavir (4:4) in infants
+  and young children co-infected with HIV and TB, or (ii) the SHINE trial (Shorter
+  treatment for minimal TB in children; 4 vs 6 months of first-line treatment with
+  WHO fixed-dose combinations); 0 = record from the DATiC study (Optimal Dosing of
+  1st Line Antituberculosis and Antiretroviral Drugs in Children; South Africa and
+  Malawi). Subject-level (study-fixed) binary indicator.
+reference_category: 0 (DATiC).
+example_models: Tikiso_2022_ethambutol.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. The two studies
+  share one indicator because the source model estimates a single shared effect for
+  both relative to DATiC; the paper attributes it to differences in assay, sampling
+  schedule and formulation between studies rather than to a population difference.
+  A future model that separates DNDi from SHINE should register `STUDY_DNDI` and `STUDY_SHINE`
+  as siblings rather than re-orient this indicator.
+gloss: canonical for the DNDi super-boosted lopinavir / SHINE paediatric TB study
+  indicator
+section: Formulation / assay / study

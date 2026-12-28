@@ -1,0 +1,828 @@
+---
+title: "Irinotecan GI toxicity (Yoneyama 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Irinotecan GI toxicity (Yoneyama 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Yoneyama and colleagues developed a translational population quantitative
+system toxicology (QST) model linking irinotecan (CPT-11) and its active
+metabolite SN-38 to intestinal crypt-villus epithelial cell dynamics and
+circulating plasma citrulline as a noninvasive biomarker of gastrointestinal
+(GI) adverse events. The model was estimated sequentially from serial
+toxicokinetic (TK) and plasma citrulline toxicodynamic (TD) measurements in
+Sprague-Dawley rats across single- and multiple-dose regimens, and then
+translated to humans by substituting a published human PK model (Klein et al.
+2002) and human intestinal turnover parameters to predict clinical diarrhea
+dynamics and dose-scheduling effects.
+
+Because the rat population QST model and the human translated QST model differ
+in PK topology, progenitor transit chain length (`nPPC = 4` vs. `5`), tolerance
+structure, and random-effects specification, the package provides two
+self-contained model objects:
+
+```{r models}
+rat <- rxode2::rxode(readModelDb("Yoneyama_2019_irinotecan_rat_qsp"))
+human <- rxode2::rxode(readModelDb("Yoneyama_2019_irinotecan_human_qsp"))
+```
+
+* Citation: `r rat$reference`
+* Article: [CPT Pharmacometrics Syst Pharmacol 2019;8(12):951-961](https://doi.org/10.1002/psp4.12475)
+* Open-access archive and supplements: <https://pmc.ncbi.nlm.nih.gov/articles/PMC6930863/>
+
+```{r descriptions, echo = FALSE, results = "asis"}
+cat("**Rat QST model.** ", rat$description, "\n\n", sep = "")
+cat("**Human QST model.** ", human$description, "\n", sep = "")
+```
+
+## Structural comparison between rat and human models
+
+| Feature | Rat (`Yoneyama_2019_irinotecan_rat_qsp`) | Human (`Yoneyama_2019_irinotecan_human_qsp`) |
+| --- | --- | --- |
+| Irinotecan PK/TK | IP depot (`ka`), 2-cmt with saturable presystemic loss (`Dmaxp`, `Dmp`), Michaelis-Menten (`Vmax`, `km`) + linear (`CL`) elimination | IV infusion into `central`, 3-cmt linear (`ke`, `k12`, `k21`, `k13`, `k31`; Klein 2002) |
+| SN-38 PK/TK | Presystemic depot (`kam`, `Dmaxm`, `Dmm`) + systemic MM & linear formation (`fm,lin`), 1-cmt (`CLm`, `Vm`) | Formed from all irinotecan elimination (`ke`), 2-cmt apparent volume (`kem`, `Vm`, `mk12`, `mk21`; Klein 2002) |
+| Crypt progenitor transit stages (`nPPC`) | 4 (`ppc1` to `ppc4`, `2^4 = 16`) | 5 (`ppc1` to `ppc5`, `2^5 = 32`) |
+| Villus enterocyte migration stages | 5 (`ent1` to `ent5`) | 5 (`ent1` to `ent5`) |
+| Tolerance development | 4-stage transit chain (`moderator1` to `moderator4`; `kt`, `tol`) | Removed |
+| Baseline citrulline / `kout` | `90,100 nM` / `8.52 1/day` | `40,000 nM` / `18.6 1/day` |
+| Cytotoxicity `kkill` / feedback `gamma` | `12.6 1/uM/day` / `0.602` | `11.0 1/uM/day` / `0.301` |
+| Variability | IIV on `Dmaxp`, `Vmax`, `CLm` (with `Cov(Vmax, CLm)`), `BL`; proportional RUV on `Cc`, `Cc_sn38`, `citrulline` | Deterministic typical-value projection (no IIV, no RUV) |
+
+# Population
+
+**Preclinical rat study.** Twenty-four Sprague-Dawley rats (n = 3 per dose
+group across 8 groups) received intraperitoneal irinotecan formulated in 5%
+dextrose: single doses of 12.5, 25, 50, or 100 mg/kg on day 1; twice-weekly
+(BIW) doses of 6.25 or 25 mg/kg on days 1 and 4; or once-daily (QD) doses of
+1.8 or 7.2 mg/kg for 7 days (Materials and Methods). Serial blood samples were
+collected from the same animals for irinotecan and SN-38 TK (0.5, 1, 3, 7, and
+24 h on day 1, plus day 4 in multiple-dose groups) and for plasma citrulline
+TD (predose, 7 h on day 1, and days 2-9, 11, 13, 15, and 17). The 1.8 mg/kg QD
+group was excluded from the citrulline TD fit (`IGNORE (GRP.EQ.7)` in
+Supplement 6), leaving 21 rats in Figure 3. Parameters were estimated
+sequentially in NONMEM VI (FOCE-I).
+
+**Human translational model.** No individual human clinical PK/TD dataset was
+fitted. Human PK parameters were fixed to the Klein et al. (2002) population
+model (Table 2; Figure S1B), human intestinal cell dynamics to Shankaran et al.
+(2018), and human plasma citrulline turnover to Crenn et al. (2008) and Moinard
+et al. (2008). Only `kkill` was calibrated against published mean duodenal
+villus area loss after cancer chemotherapy (Keefe et al. 2000), and `gamma` was
+set to half the rat estimate (`0.602 / 2 = 0.301`) to reflect slower human
+enterocyte proliferation. Predictions were evaluated against clinical diarrhea
+time courses for 125 mg/m^2 weekly (4 weeks on / 2 weeks off; Shankaran et al.
+2018) and schedule comparisons of 350 mg/m^2 Q3W vs. 175 mg/m^2 BI3W (Fuchs et
+al. 2003).
+
+Programmatic metadata are accessible via `readModelDb("Yoneyama_2019_irinotecan_rat_qsp")()$population`
+and `readModelDb("Yoneyama_2019_irinotecan_human_qsp")()$population`.
+
+# Source trace
+
+All per-parameter origins are recorded as inline comments in
+`inst/modeldb/specificDrugs/Yoneyama_2019_irinotecan_rat_qsp.R` and
+`inst/modeldb/specificDrugs/Yoneyama_2019_irinotecan_human_qsp.R`.
+
+## Rat model parameters and equations
+
+| Parameter / equation | Value (stored) | Published value | Source location |
+| --- | --- | --- | --- |
+| `lvmax` | `log(20.6 * 24)` (`494.4 nmol/day/kg`) | `20.6 nmol/hour/kg` (23.3% RSE) | Table 1 (Irinotecan TK) |
+| `lkm` | `log(91.5)` (`91.5 nM`) | `91.5 nM` (26.4% RSE) | Table 1 (Irinotecan TK) |
+| `lcl` | `log(0.178 * 24)` (`4.272 L/day/kg`) | `0.178 L/hour/kg` (14.2% RSE) | Table 1; Supp 6 `TH9 = 4.27` |
+| `lvc` | `log(0.499)` (`0.499 L/kg`) | `0.499 L/kg` (14.2% RSE) | Table 1; Supp 6 `TH2` |
+| `lq` | `log(0.0614 * 24)` (`1.4736 L/day/kg`) | `0.0614 L/hour/kg` (16.6% RSE) | Table 1; Supp 6 `TH4 = 1.47` |
+| `lvp` | `log(0.229)` (`0.229 L/kg`) | `0.229 L/kg` (14.2% RSE) | Table 1; Supp 6 `TH5` |
+| `lka` | `fixed(log(10 * 24))` (`240 1/day`) | `10 1/hour` (NA) | Table 1; Supp 6 `TH3 = 240 FIX` |
+| `ldmaxp` | `log(430)` (`430 mg/kg`) | `430 mg/kg` (20.0% RSE) | Table 1 (Irinotecan TK) |
+| `ldmp` | `log(458)` (`458 mg/kg`) | `458 mg/kg` (19.1% RSE) | Table 1; Supp 6 `TH8` |
+| `lcl_sn38` | `log(0.464 * 24)` (`11.136 L/day/kg`) | `0.464 L/hour/kg` (4.6% RSE) | Table 1 (SN-38 TK) |
+| `lvc_sn38` | `fixed(log(0.01))` (`0.01 L/kg`) | `0.01 L/kg` (NA) | Table 1; Supp 6 `TH11 = 0.01 FIX` |
+| `lfm_sn38` | `log(0.00275)` (`0.00275`) | `0.00275` (19.5% RSE) | Table 1 (SN-38 TK) |
+| `lka_sn38` | `log(1.47 * 24)` (`35.28 1/day`) | `1.47 1/hour` (18.0% RSE) | Table 1 (SN-38 TK) |
+| `ldmaxm` | `log(0.021)` (`0.021 mg/kg`) | `0.021 mg/kg` (21.2% RSE) | Table 1 (SN-38 TK) |
+| `ldmm` | `log(4.16)` (`4.16 mg/kg`) | `4.16 mg/kg` (38.5% RSE) | Table 1 (SN-38 TK) |
+| `lsc_ss`, `lk_sc`, `lk_ppc`, `lk_ent`, `cv_ratio` | `fixed`: `10`, `1.5`, `2`, `2.25`, `7` | `10`, `1.5`, `2`, `2.25`, `7` (NA) | Table 1; Supp 6 `TH16-TH20 FIX` |
+| `lkkill` | `log(12.6)` (`12.6 1/uM/day`) | `12.6 1/day/uM` (5.3% RSE) | Table 1 (TD) |
+| `lgamma` | `log(0.602)` (`0.602`) | `0.602` (30.6% RSE) | Table 1 (TD) |
+| `hill` | `fixed(1)` | `1` (NA) | Table 1; Supp 6 `TH27 = 1 FIX` |
+| `lrbase` | `log(90100)` (`90,100 nM`) | `90,100 nM` (1.4% RSE) | Table 1 (TD) |
+| `lkout`, `lktol`, `ltol_coef` | `fixed`: `8.52`, `0.256`, `34,400` | `8.52`, `0.256`, `34,400` (NA) | Table 1; Supp 6 `TH24-TH26 FIX` |
+| `etaldmaxp` | `0.000121` | `0.000121` (47.4% RSE) | Table 1 (SN-38 TK joint fit) |
+| `etalvmax + etalcl_sn38` | `c(0.195, 0.103, 0.0706)` | `0.195`, `0.103`, `0.0706` | Table 1 (SN-38 TK joint fit) |
+| `etalrbase` | `0.0119` | `0.0119` (60.0% RSE) | Table 1 (TD) |
+| `propSd`, `propSd_sn38`, `propSd_citrulline` | `sqrt(0.038)`, `sqrt(0.0511)`, `sqrt(0.028)` | `0.038`, `0.0511`, `0.028` (var) | Table 1; Supp 6 `$ERROR` |
+| TK ODEs and bioavailabilities | 5 states (`depot`, `central`, `peripheral1`, `depot_sn38`, `central_sn38`) | Eqs. 1-7 | Supplement 7 & Supplement 6 |
+| Crypt-villus, citrulline, tolerance ODEs | 15 states (`stem`, `ppc1-4`, `ent1-5`, `citrulline`, `moderator1-4`) | Eqs. 8-25 | Supplement 7 & Supplement 6 |
+
+## Human model parameters and equations
+
+| Parameter / equation | Value (stored) | Published value | Source location |
+| --- | --- | --- | --- |
+| `lkel`, `lk12`, `lk21`, `lk13`, `lk31` | `fixed(log(val * 24))` (`1/day`) | `4.56`, `57.8`, `2.58`, `1.96`, `0.0812 1/h` | Table 2; Figure S1B (Klein 2002) |
+| `lvc`, `lvc_sn38` | `fixed(log(5.52))`, `fixed(log(200))` (`L`) | `5.52 L`, `200 L` | Table 2 (Klein 2002) |
+| `lkel_sn38`, `lk12_sn38`, `lk21_sn38` | `fixed(log(val * 24))` (`1/day`) | `2.52`, `2.6`, `0.0584 1/h` | Table 2; Figure S1B (Klein 2002) |
+| `lsc_ss`, `lk_sc`, `lk_ppc`, `lk_ent`, `cv_ratio` | `fixed`: `10`, `0.333`, `0.75`, `1.25`, `7` | `10`, `0.333`, `0.75`, `1.25`, `7` | Table 2 (Shankaran 2018) |
+| `lkkill` | `log(11.0)` (`11.0 1/uM/day`) | `11.0 1/day/uM` (`0.0328`) | Table 2; calibrated to Keefe 2000 |
+| `lgamma` | `fixed(log(0.301))` | `0.301` | Table 2 (`0.602 / 2`) |
+| `hill`, `lrbase`, `lkout` | `fixed`: `1`, `40,000 nM`, `18.6 1/day` | `1`, `40,000 nM`, `18.6 1/day` | Table 2 |
+| Human PK + crypt-villus + citrulline ODEs | 17 states (`nPPC = 5`, tolerance removed) | Supplement 7 lines 47-51 | Supplement 7 & Figure S1B |
+
+## Dimensional analysis
+
+Every ODE right-hand side is dimensionally consistent on the `day` time base:
+
+| State | State units (Rat / Human) | Representative RHS term | Term units |
+| --- | --- | --- | --- |
+| `central` | `umol/kg` / `umol` | `(vmax / (km + Cc) + cl) * central / vc` | `((nmol/day/kg)/(nmol/L) + L/day/kg) * (umol/kg)/(L/kg) = umol/kg/day` |
+| `central_sn38` | `umol/kg` / `umol` | `ka_sn38 * depot_sn38 - (cl_sn38 / vc_sn38) * central_sn38` | `(1/day) * (umol/kg) = umol/kg/day` |
+| `stem`, `ppc1..5` | `cells` | `kl_tadc * stem * (sc_ss / stem)^hill` | `(1/uM/day) * (uM) * cells * 1 = cells/day` |
+| `ent1..5` | `cells` | `2 * cv_ratio * k_ppc * ppc4 - k_ent * ent1` | `(crypt/villus) * (1/day) * (cells/crypt) = cells/villus/day` |
+| `citrulline` | `nM` | `ent_res_frac * (rbase * kout) - kout * citrulline` | `1 * nM * (1/day) = nM/day` |
+| `moderator1..4` (rat) | `umol/kg` | `ktol * (central_sn38 - moderator1)`; `tol_coef * moderator4 / vc_sn38` | `(1/day) * (umol/kg)`; `(1/uM) * (umol/kg)/(L/kg) = unitless` |
+
+# Steady-state hold, flux balance, and perturbation recovery
+
+Because the epithelial turnover and plasma citrulline cascade is an endogenous
+homeostatic system, we first verify that both models hold their analytical
+steady states with zero drift in the absence of drug, that all steady-state
+fluxes cancel symbolically, and that an acute enterocyte depletion elicits the
+feedback overshoot and returns to baseline.
+
+```{r steady-state-check}
+# 1. Rat steady-state hold (no dose, DOSE = 0, typical values)
+ev_rat_ss <- tibble::tibble(
+  id = 1L,
+  time = seq(0, 30, by = 0.5),
+  amt = NA_real_,
+  evid = 0L,
+  cmt = "citrulline",
+  DOSE = 0
+)
+sim_rat_ss <- rxode2::rxSolve(
+  rat,
+  events = ev_rat_ss,
+  omega = NA,
+  sigma = NA,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+rat_enbl <- 16 * 10 * (1.5 / 2.25) * 7
+rat_ss_err <- c(
+  stem = max(abs(sim_rat_ss$stem / 10 - 1)),
+  ppc1 = max(abs(sim_rat_ss$ppc1 / (10 * 1.5 / 2) - 1)),
+  ppc4 = max(abs(sim_rat_ss$ppc4 / (8 * 10 * 1.5 / 2) - 1)),
+  ent5 = max(abs(sim_rat_ss$ent5 / rat_enbl - 1)),
+  citrulline = max(abs(sim_rat_ss$citrulline / 90100 - 1))
+)
+stopifnot(all(rat_ss_err < 1e-8))
+
+# 2. Human steady-state hold (no dose)
+ev_hum_ss <- tibble::tibble(
+  id = 1L,
+  time = seq(0, 30, by = 0.5),
+  amt = NA_real_,
+  evid = 0L,
+  cmt = "citrulline"
+)
+sim_hum_ss <- rxode2::rxSolve(
+  human,
+  events = ev_hum_ss,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+hum_enbl <- 32 * 10 * (0.333 / 1.25) * 7
+hum_ss_err <- c(
+  stem = max(abs(sim_hum_ss$stem / 10 - 1)),
+  ppc1 = max(abs(sim_hum_ss$ppc1 / (10 * 0.333 / 0.75) - 1)),
+  ppc5 = max(abs(sim_hum_ss$ppc5 / (16 * 10 * 0.333 / 0.75) - 1)),
+  ent5 = max(abs(sim_hum_ss$ent5 / hum_enbl - 1)),
+  citrulline = max(abs(sim_hum_ss$citrulline / 40000 - 1))
+)
+stopifnot(all(hum_ss_err < 1e-8))
+
+# 3. Perturbation-recovery check: use evid = 5 (state replacement) at t = 0.01
+#    day to displace human enterocytes and citrulline to 50% of baseline
+#    (inits = is overridden by model() initial-condition lines).
+ev_hum_pert <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L,
+    time = 0.01,
+    amt = c(rep(0.5 * hum_enbl, 5), 0.5 * 40000),
+    evid = 5L,
+    cmt = c("ent1", "ent2", "ent3", "ent4", "ent5", "citrulline")
+  ),
+  tibble::tibble(
+    id = 1L,
+    time = seq(0, 40, by = 0.25),
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "citrulline"
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_hum_pert <- rxode2::rxSolve(
+  human,
+  events = ev_hum_pert,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Confirm acute drop to 50%, feedback overshoot (> 40,000 nM), and return within 2% by day 40
+stopifnot(min(sim_hum_pert$citrulline) < 25000)
+stopifnot(max(sim_hum_pert$citrulline) > 40500)
+stopifnot(abs(tail(sim_hum_pert$citrulline, 1) / 40000 - 1) < 0.02)
+
+tibble::tibble(
+  Model = c("Rat QST (30-day hold)", "Human QST (30-day hold)"),
+  Max_rel_drift_stem = c(rat_ss_err[["stem"]], hum_ss_err[["stem"]]),
+  Max_rel_drift_ent5 = c(rat_ss_err[["ent5"]], hum_ss_err[["ent5"]]),
+  Max_rel_drift_citrulline = c(rat_ss_err[["citrulline"]], hum_ss_err[["citrulline"]])
+) |>
+  dplyr::rename(
+    "Max rel. drift (stem)" = Max_rel_drift_stem,
+    "Max rel. drift (ent5)" = Max_rel_drift_ent5,
+    "Max rel. drift (citrulline)" = Max_rel_drift_citrulline
+  ) |>
+  knitr::kable(digits = 12, caption = "Steady-state hold verification over 30 days with zero drug input.")
+```
+
+# Rat TK and QST validation (Figures 2, 3, and S4)
+
+All rat event tables convert nominal mg/kg doses to umol/kg using the
+irinotecan free-base molar mass (`586.68 g/mol`), dose identically into both
+`depot` and `depot_sn38` (matching Supplement 6 compartments 2 and 6), and
+place `id, time, amt, evid, cmt` ahead of `DOSE` so `rxode2::rxSolve()` keeps
+`DOSE` as a covariate.
+
+## Replicate Figure 2: Rat irinotecan and SN-38 toxicokinetics
+
+```{r figure-2, fig.height = 6.5}
+mw_cpt11 <- 586.68
+
+make_rat_events <- function(dose_mgkg, dose_times, obs_times, regimen, n_sub = 1L, id_offset = 0L) {
+  amt_umol <- dose_mgkg * 1000 / mw_cpt11
+  ids <- id_offset + seq_len(n_sub)
+  doses <- tidyr::crossing(id = ids, time = dose_times, cmt = c("depot", "depot_sn38")) |>
+    dplyr::mutate(amt = amt_umol, evid = 1L, DOSE = dose_mgkg, regimen = regimen)
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "citrulline", DOSE = dose_mgkg, regimen = regimen)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::select(id, time, amt, evid, cmt, DOSE, regimen) |>
+    dplyr::arrange(id, time, dplyr::desc(evid), cmt)
+}
+
+sd_obs_d <- seq(0.25, 24, by = 0.25) / 24
+md_obs_d <- seq(0.25, 96, by = 0.25) / 24
+
+ev_fig2_sd <- dplyr::bind_rows(
+  make_rat_events(12.5, 0, sd_obs_d, "12.5 mg/kg SD", id_offset = 0L),
+  make_rat_events(25, 0, sd_obs_d, "25 mg/kg SD", id_offset = 1L),
+  make_rat_events(50, 0, sd_obs_d, "50 mg/kg SD", id_offset = 2L),
+  make_rat_events(100, 0, sd_obs_d, "100 mg/kg SD", id_offset = 3L)
+)
+ev_fig2_md <- dplyr::bind_rows(
+  make_rat_events(6.25, c(0, 3), md_obs_d, "6.25 mg/kg BIW", id_offset = 10L),
+  make_rat_events(25, c(0, 3), md_obs_d, "25 mg/kg BIW", id_offset = 11L),
+  make_rat_events(1.8, 0:6, md_obs_d, "1.8 mg/kg QD", id_offset = 12L),
+  make_rat_events(7.2, 0:6, md_obs_d, "7.2 mg/kg QD", id_offset = 13L)
+)
+
+sim_fig2_sd <- rxode2::rxSolve(
+  rat,
+  events = ev_fig2_sd,
+  omega = NA,
+  sigma = NA,
+  keep = c("DOSE", "regimen"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(time_h = time * 24, panel_group = "Single dose")
+
+sim_fig2_md <- rxode2::rxSolve(
+  rat,
+  events = ev_fig2_md,
+  omega = NA,
+  sigma = NA,
+  keep = c("DOSE", "regimen"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(time_h = time * 24, panel_group = "Multiple doses")
+
+# Verify non-negativity and strong supraproportional irinotecan Cmax (12.5 -> 100 mg/kg)
+stopifnot(all(sim_fig2_sd$Cc >= -1e-6 * max(sim_fig2_sd$Cc)))
+stopifnot(all(sim_fig2_sd$Cc_sn38 >= -1e-6 * max(sim_fig2_sd$Cc_sn38)))
+cmax_12 <- max(sim_fig2_sd$Cc[sim_fig2_sd$DOSE == 12.5])
+cmax_100 <- max(sim_fig2_sd$Cc[sim_fig2_sd$DOSE == 100])
+sn38_12 <- max(sim_fig2_sd$Cc_sn38[sim_fig2_sd$DOSE == 12.5])
+sn38_100 <- max(sim_fig2_sd$Cc_sn38[sim_fig2_sd$DOSE == 100])
+# 8-fold dose increase yields > 15-fold irinotecan Cmax (CES saturation) but < 2.5-fold SN-38 Cmax
+stopifnot(cmax_100 / cmax_12 > 15)
+stopifnot(sn38_100 / sn38_12 < 2.5)
+
+fig2_long <- dplyr::bind_rows(sim_fig2_sd, sim_fig2_md) |>
+  dplyr::select(time_h, regimen, panel_group, Irinotecan = Cc, `SN-38` = Cc_sn38) |>
+  tidyr::pivot_longer(
+    cols = c(Irinotecan, `SN-38`),
+    names_to = "analyte",
+    values_to = "conc_nM"
+  ) |>
+  dplyr::filter(conc_nM >= 0.1)
+
+ggplot(fig2_long, aes(x = time_h, y = conc_nM, colour = regimen)) +
+  geom_line(linewidth = 0.8) +
+  facet_grid(analyte ~ panel_group, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (nM)",
+    colour = "Regimen",
+    title = "Figure 2 -- Simulated rat irinotecan and SN-38 toxicokinetics",
+    caption = "Replicates Figure 2(a)-(d) of Yoneyama et al. (2019); typical-value predictions."
+  ) +
+  theme_bw()
+```
+
+## Replicate Figure 3: Rat plasma citrulline visual predictive check
+
+We simulate 100 virtual Sprague-Dawley rats per arm (7 arms matching the 7
+panels of Figure 3; 700 subjects total, disjoint IDs) with full IIV on `Dmaxp`,
+`Vmax`, `CLm` (correlated with `Vmax`, r = 0.878), and `BL`, and summarize
+the population mean and 5th-95th percentiles of individual predicted citrulline
+profiles (`sigma = NA`, matching Figure 3's caption).
+
+```{r figure-3, fig.height = 6.5}
+set.seed(201912)
+n_vpc <- 100L
+cit_obs_d <- seq(0, 16, by = 0.25)
+
+rat_td_arms <- tibble::tribble(
+  ~regimen,          ~dose_mgkg, ~dose_times,
+  "7.2 mg/kg QD",    7.2,        list(0:6),
+  "6.25 mg/kg BIW",  6.25,       list(c(0, 3)),
+  "25 mg/kg BIW",    25.0,       list(c(0, 3)),
+  "50 mg/kg single", 50.0,       list(0),
+  "100 mg/kg single", 100.0,     list(0),
+  "12.5 mg/kg single", 12.5,     list(0),
+  "25 mg/kg single", 25.0,       list(0)
+)
+
+ev_fig3 <- lapply(seq_len(nrow(rat_td_arms)), function(i) {
+  make_rat_events(
+    dose_mgkg = rat_td_arms$dose_mgkg[i],
+    dose_times = as.numeric(unlist(rat_td_arms$dose_times[[i]])),
+    obs_times = cit_obs_d,
+    regimen = rat_td_arms$regimen[i],
+    n_sub = n_vpc,
+    id_offset = (i - 1L) * n_vpc
+  )
+}) |>
+  dplyr::bind_rows()
+
+stopifnot(!anyDuplicated(unique(ev_fig3[, c("id", "time", "evid", "cmt")])))
+
+sim_fig3 <- rxode2::rxSolve(
+  rat,
+  events = ev_fig3,
+  sigma = NA,
+  keep = "regimen",
+  rtol = 1e-7,
+  atol = 1e-9
+) |>
+  as.data.frame()
+
+# Day 1 in Figure 3 corresponds to t = 0 (first dose day)
+fig3_sum <- sim_fig3 |>
+  dplyr::group_by(regimen, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(citrulline, 0.05, na.rm = TRUE),
+    Mean = mean(citrulline, na.rm = TRUE),
+    Q95 = stats::quantile(citrulline, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    day = time + 1,
+    regimen = factor(regimen, levels = rat_td_arms$regimen)
+  )
+
+# Robust trend checks (hold across any RNG thread count): 100 mg/kg single
+# produces a deeper citrulline nadir than 12.5 mg/kg single and an overshoot
+# above the 90,100 nM baseline.
+nadir_100 <- min(fig3_sum$Mean[fig3_sum$regimen == "100 mg/kg single"])
+nadir_12 <- min(fig3_sum$Mean[fig3_sum$regimen == "12.5 mg/kg single"])
+peak_100 <- max(fig3_sum$Mean[fig3_sum$regimen == "100 mg/kg single"])
+stopifnot(nadir_100 < 58000, nadir_100 < nadir_12 - 15000, peak_100 > 100000)
+
+ggplot(fig3_sum, aes(x = day, y = Mean)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey70", alpha = 0.5) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~regimen, ncol = 2) +
+  scale_x_continuous(breaks = c(1, 5, 9, 13, 17)) +
+  labs(
+    x = "Time (day)",
+    y = "Plasma citrulline concentration (nM)",
+    title = "Figure 3 -- Rat plasma citrulline VPC across single and multiple doses",
+    caption = "Replicates Figure 3 of Yoneyama et al. (2019); solid line = population mean, shaded band = 5th-95th percentiles of individual predictions (n = 100/arm)."
+  ) +
+  theme_bw()
+```
+
+## Replicate Figure S4: Effect of tolerance development on multiple-dose citrulline
+
+Removing tolerance (`ltol_coef = log(1e-12)`, reducing `tol_coef` to near zero)
+produces markedly deeper citrulline depletion during 7-day daily dosing (`7.2 mg/kg QD`)
+and twice-weekly dosing (`25 mg/kg BIW`), confirming the role of the four-stage
+`moderator1-4` chain.
+
+```{r figure-s4, fig.height = 5}
+ev_s4 <- dplyr::bind_rows(
+  make_rat_events(25.0, c(0, 3), seq(0, 19, by = 0.25), "25 mg/kg BIW", id_offset = 0L),
+  make_rat_events(7.2, 0:6, seq(0, 19, by = 0.25), "7.2 mg/kg QD", id_offset = 1L)
+)
+
+sim_s4_with <- rxode2::rxSolve(
+  rat,
+  events = ev_s4,
+  omega = NA,
+  sigma = NA,
+  keep = "regimen",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(tolerance = "A) With tolerance")
+
+sim_s4_without <- rxode2::rxSolve(
+  rat,
+  events = ev_s4,
+  params = c(ltol_coef = log(1e-12)),
+  omega = NA,
+  sigma = NA,
+  keep = "regimen",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(tolerance = "B) Without tolerance")
+
+s4_df <- dplyr::bind_rows(sim_s4_with, sim_s4_without) |>
+  dplyr::mutate(day = time + 1)
+
+# Verify that removing tolerance deepens the 7.2 mg/kg QD nadir substantially
+qd_with_min <- min(sim_s4_with$citrulline[sim_s4_with$regimen == "7.2 mg/kg QD"])
+qd_without_min <- min(sim_s4_without$citrulline[sim_s4_without$regimen == "7.2 mg/kg QD"])
+stopifnot(qd_with_min - qd_without_min > 10000)
+
+ggplot(s4_df, aes(x = day, y = citrulline, colour = regimen)) +
+  geom_line(linewidth = 0.9) +
+  facet_grid(regimen ~ tolerance) +
+  ylim(0, 150000) +
+  labs(
+    x = "Time (day)",
+    y = "Plasma citrulline concentration (nM)",
+    title = "Figure S4 -- Impact of tolerance development on multiple-dose citrulline profiles",
+    caption = "Replicates Figure S4 of Yoneyama et al. (2019); typical-value predictions."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+# PKNCA exposure summary
+
+The source publication does not tabulate numerical NCA parameters, so we
+summarize model-derived single-dose PKNCA metrics (`Cmax`, `Tmax`, `AUC0-24h`)
+for rat irinotecan and SN-38 across the four single-dose cohorts to document
+the supraproportional parent exposure and saturable metabolite formation.
+
+```{r pknca}
+# Build a clean single-dose rat grid (0 to 1 day = 24 h) with explicit t = 0
+ev_nca_rat <- dplyr::bind_rows(
+  make_rat_events(12.5, 0, seq(0, 1, by = 0.01), "12.5 mg/kg", id_offset = 0L),
+  make_rat_events(25.0, 0, seq(0, 1, by = 0.01), "25 mg/kg", id_offset = 1L),
+  make_rat_events(50.0, 0, seq(0, 1, by = 0.01), "50 mg/kg", id_offset = 2L),
+  make_rat_events(100.0, 0, seq(0, 1, by = 0.01), "100 mg/kg", id_offset = 3L)
+)
+
+sim_nca_rat <- rxode2::rxSolve(
+  rat,
+  events = ev_nca_rat,
+  omega = NA,
+  sigma = NA,
+  keep = "regimen",
+  rtol = 1e-9,
+  atol = 1e-11
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    time_h = time * 24,
+    Cc = pmax(Cc, 0),
+    Cc_sn38 = pmax(Cc_sn38, 0)
+  )
+
+# Guarantee a single t = 0 row per (id, regimen) with conc = 0
+add_t0 <- function(df, conc_col) {
+  out <- df |>
+    dplyr::filter(!is.na(.data[[conc_col]])) |>
+    dplyr::select(id, time = time_h, Cc = dplyr::all_of(conc_col), treatment = regimen)
+  dplyr::bind_rows(
+    out,
+    out |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+}
+
+dose_nca_df <- ev_nca_rat |>
+  dplyr::filter(evid == 1, cmt == "depot") |>
+  dplyr::transmute(id, time = time * 24, amt, treatment = regimen)
+
+run_nca_24h <- function(conc_df, label) {
+  conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_nca_df, amt ~ time | treatment + id)
+  intervals <- data.frame(
+    start = 0,
+    end = 24,
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE
+  )
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+  as.data.frame(res) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+    dplyr::mutate(Analyte = label)
+}
+
+nca_tab <- dplyr::bind_rows(
+  run_nca_24h(add_t0(sim_nca_rat, "Cc"), "Irinotecan"),
+  run_nca_24h(add_t0(sim_nca_rat, "Cc_sn38"), "SN-38")
+) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c("12.5 mg/kg", "25 mg/kg", "50 mg/kg", "100 mg/kg"))
+  ) |>
+  dplyr::arrange(Analyte, treatment) |>
+  dplyr::select(Analyte, treatment, cmax, tmax, auclast)
+
+# Check supraproportional irinotecan AUC0-24h and subproportional SN-38 AUC0-24h
+auc_iri_12 <- nca_tab$auclast[nca_tab$Analyte == "Irinotecan" & nca_tab$treatment == "12.5 mg/kg"]
+auc_iri_100 <- nca_tab$auclast[nca_tab$Analyte == "Irinotecan" & nca_tab$treatment == "100 mg/kg"]
+auc_sn_12 <- nca_tab$auclast[nca_tab$Analyte == "SN-38" & nca_tab$treatment == "12.5 mg/kg"]
+auc_sn_100 <- nca_tab$auclast[nca_tab$Analyte == "SN-38" & nca_tab$treatment == "100 mg/kg"]
+stopifnot(auc_iri_100 / auc_iri_12 > 20)
+stopifnot(auc_sn_100 / auc_sn_12 < 3)
+
+nca_tab |>
+  dplyr::rename(
+    "Dose" = treatment,
+    "Cmax (nM)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-24h (nM*h)" = auclast
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-value PKNCA exposure summary for rat single-dose IP irinotecan and SN-38 (0-24 h)."
+  )
+```
+
+# Human translational QST validation (Figures 4 and 5)
+
+To convert clinical body-surface-area doses (`mg/m^2`) into molar intravenous
+amounts (`umol`) for the Klein et al. (2002) human PK model, we use a typical
+adult oncology body surface area of `1.85 m^2` and irinotecan free-base molar
+mass `586.68 g/mol`, with 90-minute intravenous infusions (`dur = 1.5 / 24`
+day) into `central`.
+
+## Replicate Figure 4: Single-dose calibration and weekly multiple-dose dynamics
+
+```{r figure-4, fig.height = 4.5}
+bsa_ref <- 1.85
+
+make_human_events <- function(dose_mgm2, dose_times, obs_times, regimen, id = 1L) {
+  amt_umol <- dose_mgm2 * bsa_ref * 1000 / mw_cpt11
+  doses <- tibble::tibble(
+    id = id,
+    time = dose_times,
+    amt = amt_umol,
+    dur = 1.5 / 24,
+    evid = 1L,
+    cmt = "central",
+    regimen = regimen
+  )
+  obs <- tibble::tibble(
+    id = id,
+    time = obs_times,
+    amt = NA_real_,
+    dur = 0,
+    evid = 0L,
+    cmt = "citrulline",
+    regimen = regimen
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Figure 4a: 125 mg/m^2 single dose, 0-20 days
+ev_4a <- make_human_events(125, 0, seq(0, 20, by = 0.1), "125 mg/m2 single")
+sim_4a <- rxode2::rxSolve(human, events = ev_4a, rtol = 1e-9, atol = 1e-11) |>
+  as.data.frame()
+
+# Verify Figure 4a nadir (~ -30% at day 7) and close tracking between enterocyte loss and citrulline
+nadir_4a <- min(sim_4a$pct_cit_change)
+t_nadir_4a <- sim_4a$time[which.min(sim_4a$pct_cit_change)]
+stopifnot(abs(nadir_4a - (-30)) < 2, abs(t_nadir_4a - 7) < 0.5)
+stopifnot(max(abs(sim_4a$pct_ent_loss - (-sim_4a$pct_cit_change))) < 1.5)
+
+# Figure 4b: 125 mg/m^2 QW, 4 weeks on / 2 weeks off (two 6-week cycles)
+ev_4b <- make_human_events(
+  125,
+  c(0, 7, 14, 21, 42, 49, 56, 63),
+  seq(0, 84, by = 0.1),
+  "125 mg/m2 QW 4on/2off"
+)
+sim_4b <- rxode2::rxSolve(human, events = ev_4b, rtol = 1e-9, atol = 1e-11) |>
+  as.data.frame()
+
+nadir_4b <- min(sim_4b$pct_cit_change)
+stopifnot(nadir_4b < -40, nadir_4b > -50)
+
+fig4_df <- dplyr::bind_rows(
+  sim_4a |>
+    dplyr::transmute(
+      time,
+      panel = "(a) Single dose: 125 mg/m2",
+      `Citrulline change (%)` = pct_cit_change,
+      `Enterocyte change (%)` = -pct_ent_loss
+    ) |>
+    tidyr::pivot_longer(
+      cols = c(`Citrulline change (%)`, `Enterocyte change (%)`),
+      names_to = "series",
+      values_to = "pct_change"
+    ),
+  sim_4b |>
+    dplyr::transmute(
+      time,
+      panel = "(b) Multiple doses: 125 mg/m2 QW (4on/2off)",
+      series = "Citrulline change (%)",
+      pct_change = pct_cit_change
+    )
+)
+
+ggplot(fig4_df, aes(x = time, y = pct_change, colour = series, linetype = series)) +
+  geom_hline(yintercept = -30, linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.9) +
+  scale_y_reverse() +
+  facet_wrap(~panel, scales = "free_x") +
+  labs(
+    x = "Time (day)",
+    y = "Percent change from baseline (%)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Figure 4 -- Human single- and multiple-dose citrulline and enterocyte predictions",
+    caption = "Replicates Figure 4(a)-(b) of Yoneyama et al. (2019); y-axis inverted to match the paper, dashed line = -30% threshold."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Replicate Figure 5: Dose-scheduling comparison (Q3W vs. BI3W)
+
+```{r figure-5, fig.height = 4.5}
+ev_q3w <- make_human_events(
+  350,
+  c(0, 21, 42, 63),
+  seq(0, 84, by = 0.05),
+  "350 mg/m2 Q3W",
+  id = 1L
+)
+ev_bi3w <- make_human_events(
+  175,
+  c(0, 9, 21, 30, 42, 51, 63, 72),
+  seq(0, 84, by = 0.05),
+  "175 mg/m2 BI3W",
+  id = 2L
+)
+
+sim_5 <- rxode2::rxSolve(
+  human,
+  events = dplyr::bind_rows(ev_q3w, ev_bi3w),
+  keep = "regimen",
+  rtol = 1e-9,
+  atol = 1e-11
+) |>
+  as.data.frame()
+
+sched_sum <- sim_5 |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    Peak_reduction_pct = min(pct_cit_change),
+    Cycle1_above_thresh_pct = mean(pct_cit_change[time <= 21] < -30) * 100,
+    Overall_above_thresh_pct = mean(pct_cit_change < -30) * 100,
+    .groups = "drop"
+  )
+
+# Verify the key translational finding of Figure 5: Q3W has a deeper peak
+# reduction (~ -84% vs -49%), whereas BI3W spends a larger fraction of the
+# cycle beyond the -30% threshold (~ 70% vs 50%).
+q3w_row <- sched_sum[sched_sum$regimen == "350 mg/m2 Q3W", ]
+bi3w_row <- sched_sum[sched_sum$regimen == "175 mg/m2 BI3W", ]
+stopifnot(q3w_row$Peak_reduction_pct < -75, bi3w_row$Peak_reduction_pct > -55)
+stopifnot(bi3w_row$Cycle1_above_thresh_pct > q3w_row$Cycle1_above_thresh_pct + 15)
+stopifnot(abs(q3w_row$Cycle1_above_thresh_pct - 50.4) < 3)
+stopifnot(abs(bi3w_row$Cycle1_above_thresh_pct - 70.5) < 3)
+
+sched_sum |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Peak citrulline change (%)" = Peak_reduction_pct,
+    "Cycle 1 time < -30% (%)" = Cycle1_above_thresh_pct,
+    "4-cycle time < -30% (%)" = Overall_above_thresh_pct
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Comparison of peak citrulline depletion and percent cycle time beyond the -30% threshold (Figure 5)."
+  )
+
+ggplot(sim_5, aes(x = time, y = pct_cit_change, colour = regimen, linetype = regimen)) +
+  geom_hline(yintercept = -30, linetype = "dashed", colour = "red") +
+  geom_line(linewidth = 0.9) +
+  scale_y_reverse() +
+  scale_x_continuous(breaks = seq(0, 84, by = 14)) +
+  labs(
+    x = "Time (day)",
+    y = "Percent citrulline change (%)",
+    colour = "Schedule",
+    linetype = "Schedule",
+    title = "Figure 5(a) -- Simulated human citrulline time course under Q3W vs. BI3W schedules",
+    caption = "Replicates Figure 5(a) of Yoneyama et al. (2019); y-axis inverted, dashed red line = -30% threshold."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+- **Unified time base (`day`).** Tables 1 and 2 print PK/TK rates in `1/hour`
+  or `L/hour/kg` and crypt-villus / citrulline rates in `1/day`, whereas the
+  authors' NONMEM control stream (Supplement 6) runs the coupled system on a
+  `day` time base. Both packaged models use `units$time = "day"` and preserve
+  each published hourly constant visibly inside `log(<hourly> * 24)`.
+- **Table 1 final estimates vs. Supplement 6 control stream.** In Supplement 6,
+  several fixed TK parameters (`kam = 27.4 /day`, `Dmaxm = 0.0285 mg/kg`,
+  `Dmm = 3.5 mg/kg`, `fm,lin = 0.00357`, and commented `Vmax = 556`,
+  `Dmaxp = 398`) reflect an earlier TK iteration, whereas Table 1 reports the
+  final estimates (`kam = 1.47 /h`, `Dmaxm = 0.021 mg/kg`, `Dmm = 4.16 mg/kg`,
+  `fm,lin = 0.00275`, `Vmax = 20.6 nmol/h/kg`, `Dmaxp = 430 mg/kg`). Per
+  package convention, equations follow Supplement 6 and point estimates follow
+  Table 1 (confirmed by Figure 2 and Figure S3).
+- **Tolerance concentration scaling (Supplement 6 vs. Supplement 7 Eq. 18).**
+  Supplement 7 Eq. (18) prints `killPPC = kkill * B3/Vm/1000 / (1 + Tol4/Vm*tol)`,
+  dividing `B3` by 1000 without applying the same factor to `Tol4`. Supplement 6
+  (the executed NONMEM control stream, line 100) carries both `A(3)` and `A(25)`
+  in `umol/kg`, so `C3 = A(3)/Vm` and `A(25)/Vm` are both in `uM` and
+  `klTADC = kkill * C3 / (1 + ktol * A(25)/Vm)` is dimensionally consistent.
+  The Supplement 6 equation is implemented and reproduces Figures 3 and S4.
+- **Rat TK IIV block.** Table 1 lists `IIV on Dmaxp` and `IIV on Vmax` twice
+  (the step-1 irinotecan-only fit and the step-2 simultaneous irinotecan +
+  SN-38 fit). Methods specify that the final TK random effects and `Cov(Vmax,
+  CLm)` came from the simultaneous fit; those values (`0.000121`, `0.195`,
+  `0.0706`, `cov = 0.103`) are encoded in `Yoneyama_2019_irinotecan_rat_qsp`.
+- **Proportional residual error scale.** Table 1 reports NONMEM `$SIGMA`
+  variances (`0.038`, `0.0511`, `0.028`) for `Y = IPRE * (1 + ERR(1))`
+  (Supplement 6); these are converted to standard deviations (`sqrt(variance)`)
+  for nlmixr2's `prop()` error specification.
+- **Inactive compartments omitted.** Supplement 6 declares five dummy
+  compartments (`liv` and `X1` through `X4`) with `DADT = 0`; these are
+  omitted, leaving the 20 active ODE states described in Supplement 7.
+- **Molar mass and BSA conversions in vignette simulations.** The paper does
+  not print the molar mass or adult body surface area used to convert nominal
+  `mg/kg` and `mg/m^2` doses to molar amounts. Simulations here use irinotecan
+  free-base molar mass (`586.68 g/mol`) and a typical adult BSA of `1.85 m^2`
+  in the event tables (not hardcoded in `ini()`), which reproduce Figures 2,
+  4, and 5 closely.
+- **Errata check.** No correction notice is present in the PMC archive
+  metadata for `PMC6930863` as of 2026-12-25 (checked offline).

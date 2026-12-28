@@ -1,0 +1,551 @@
+---
+title: "Aztreonam and nacubactam murine thigh-infection PK (Igarashi 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aztreonam and nacubactam murine thigh-infection PK (Igarashi 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod_nac <- rxode2::rxode(readModelDb("Igarashi_2023_nacubactam_mouse"))
+mod_azt <- rxode2::rxode(readModelDb("Igarashi_2023_aztreonam_mouse"))
+```
+
+* Article: [J Antimicrob Chemother 2023;78(4):991-999](https://doi.org/10.1093/jac/dkad033)
+* Open-access text: <https://pmc.ncbi.nlm.nih.gov/articles/PMC10068424/>
+* Citation: `r mod_nac$reference`
+
+This paper evaluates the beta-lactam / diazabicyclooctane beta-lactamase
+inhibitor combination aztreonam/nacubactam against carbapenemase-producing
+*Klebsiella pneumoniae* in a neutropenic murine thigh infection model and
+introduces an instantaneous-MIC exposure index (`%fT>MICi`). The authors fitted
+two independent two-compartment subcutaneous pharmacokinetic models in Phoenix
+WinNonlin v8.0 -- one for nacubactam (`Igarashi_2023_nacubactam_mouse`) and one
+for aztreonam (`Igarashi_2023_aztreonam_mouse`) -- with no drug-drug PK
+interaction term. Both models are packaged separately here to mirror the
+authors' independent-fit structure.
+
+* **Nacubactam (`Igarashi_2023_nacubactam_mouse`):** `r mod_nac$description`
+* **Aztreonam (`Igarashi_2023_aztreonam_mouse`):** `r mod_azt$description`
+
+The empirical chequerboard MIC-response curve (Equation 1) and the 24 h
+`%fT>MICi` inhibitory sigmoid Imax curve (Equation 2) do not report fitted
+parameter values (`E0`, `Imax`, `IC50`, or Hill coefficient) anywhere in the
+article, supplementary data, or figure panels; only `R^2` and the derived
+`%fT>MICi` targets (22% for stasis, 38% for 1-log10 kill, 75% for 2-log10 kill)
+are reported. Accordingly, only the two compartmental PK models are packaged,
+providing the free plasma concentration trajectories (`Cu`) needed to compute
+`%fT>MICi`, `%fT>CT`, `fAUC24`, and `fCmax` for any dosing regimen.
+
+# Population
+
+Male ICR mice (Sankyo Labo Service, Shizuoka, Japan) were acclimatized for
+1 week under a 12 h light/dark cycle and studied at 5 weeks of age (Methods,
+"Animals"). Mice were rendered neutropenic with intraperitoneal
+cyclophosphamide at 150 mg/kg 4 days before and 100 mg/kg 1 day before the
+experiment. For the pharmacokinetic study, subcutaneous doses of nacubactam
+(20, 50, 100 and 200 mg/kg; Figure 3a and Supplementary Figure S2) and
+aztreonam (20, 50, 100, 200 and 400 mg/kg; Figure 3b and Supplementary
+Figure S2) were administered, and blood was collected by destructive cardiac
+puncture at 5, 15, 30, 60, 120, 240 and 300 min after dosing (n = 3 mice per
+timepoint; Methods, "PK analysis"). Plasma drug concentrations were measured by
+a validated LC-MS/MS assay (quantitative range 10 to 2500 ng/mL; Supplementary
+Table S1), and murine plasma protein binding was measured by ultrafiltration at
+1, 10 and 400 mg/L (n = 3 per concentration), averaging 3.87% for nacubactam
+and 57.09% (57.1% in text) for aztreonam (Supplementary Table S3). Companion
+in vivo pharmacodynamic studies infected neutropenic mice intramuscularly in
+the left thigh with three carbapenemase-producing *K. pneumoniae* strains
+(Table 1: ATCC BAA-2473 NDM-1, MSC 21664 IMP-6/CTX-M-2, and MSC 21444 OXA-48).
+
+```{r population}
+str(mod_nac$population)
+str(mod_azt$population)
+```
+
+# Source trace
+
+The per-parameter provenance is recorded inline beside every `ini()` entry in
+`inst/modeldb/specificDrugs/Igarashi_2023_nacubactam_mouse.R` and
+`inst/modeldb/specificDrugs/Igarashi_2023_aztreonam_mouse.R`. The table below
+collects all parameters and equations in one place.
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| Nacubactam | `lka` (`ka`) | 7.35 1/h (SD 3.64) | Supplementary Table S2, row "Nacubactam", column `ka (h-1)` |
+| Nacubactam | `lcl` (`CLtot/F`) | 1.14 L/h/kg (SD 0.13) | Supplementary Table S2, row "Nacubactam", column `CLtot/F (L/h/kg)` |
+| Nacubactam | `lvc` (`V1/F`) | 0.29 L/kg (SD 0.10) | Supplementary Table S2, row "Nacubactam", column `V1/F (L/kg)` |
+| Nacubactam | `lk12` (`k12`) | 0.28 1/h (SD 0.11) | Supplementary Table S2, row "Nacubactam", column `k12 (h-1)` |
+| Nacubactam | `lk21` (`k21`) | 0.39 1/h (SD 0.28) | Supplementary Table S2, row "Nacubactam", column `k21 (h-1)` |
+| Nacubactam | `fu` | `fixed(0.9613)` | Results "PK analysis" and Supplementary Table S3: mean protein binding 3.87% (`1 - 0.0387`) |
+| Nacubactam | `propSd` | `fixed(0)` | Not reported for Phoenix WinNonlin naive-pooled fit (Methods "PK analysis") |
+| Aztreonam | `lka` (`ka`) | 6.00 1/h (SD 2.61) | Supplementary Table S2, row "Aztreonam", column `ka (h-1)` |
+| Aztreonam | `lcl` (`CLtot/F`) | 1.35 L/h/kg (SD 0.18) | Supplementary Table S2, row "Aztreonam", column `CLtot/F (L/h/kg)` |
+| Aztreonam | `lvc` (`V1/F`) | 0.40 L/kg (SD 0.21) | Supplementary Table S2, row "Aztreonam", column `V1/F (L/kg)` |
+| Aztreonam | `lk12` (`k12`) | 0.05 1/h (SD 0.04) | Supplementary Table S2, row "Aztreonam", column `k12 (h-1)` |
+| Aztreonam | `lk21` (`k21`) | 0.25 1/h (SD 0.30) | Supplementary Table S2, row "Aztreonam", column `k21 (h-1)` |
+| Aztreonam | `fu` | `fixed(0.4291)` | Supplementary Table S3: mean protein binding 57.09% (57.1% in Results; `1 - 0.5709`) |
+| Aztreonam | `propSd` | `fixed(0)` | Not reported for Phoenix WinNonlin naive-pooled fit (Methods "PK analysis") |
+| Both | `kel <- cl / vc` | Derived | Preserves reported `CLtot/F` and Figure S2 AUC (see Assumptions and deviations) |
+| Both | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | n/a | Results "PK analysis": "best fitted the two-compartment model"; subcutaneous dosing |
+| Both | `Cu <- central / vc`, `Cc <- Cu / fu` | n/a | Methods "PK analysis": "compartmental model analysis of free plasma nacubactam and aztreonam concentrations" |
+
+# Virtual cohort
+
+Because PK blood sampling was destructive (n = 3 mice euthanized per timepoint)
+and fitted in Phoenix WinNonlin without random effects, neither model carries
+inter-individual variability (`eta`) terms. All simulations below are therefore
+deterministic typical-value profiles with one simulated mouse per dose level.
+
+```{r cohort}
+nac_doses <- c(20, 50, 100, 200)
+azt_doses <- c(20, 50, 100, 200, 400)
+samp_times <- c(5, 15, 30, 60, 120, 240, 300) / 60
+
+# Dense grid over 0-5 h (covering the PK sampling window and resolving Tmax),
+# plus a tail grid through 24 h so single-dose AUC0-24 and AUC0-inf are clean.
+obs_grid <- sort(unique(c(
+  seq(0, 5, by = 0.01),
+  samp_times,
+  seq(5.1, 24, by = 0.1)
+)))
+
+make_single_dose_events <- function(doses, id_offset = 0L) {
+  ev <- dplyr::bind_rows(lapply(seq_along(doses), function(i) {
+    d <- doses[[i]]
+    lbl <- paste0(d, " mg/kg")
+    rxode2::et(amt = d, time = 0, cmt = "depot") |>
+      rxode2::et(obs_grid, cmt = "central") |>
+      as.data.frame() |>
+      dplyr::mutate(
+        id = as.integer(id_offset + i),
+        dose_mgkg = d,
+        treatment = lbl
+      )
+  }))
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+  ev
+}
+
+events_nac <- make_single_dose_events(nac_doses, id_offset = 0L)
+events_azt <- make_single_dose_events(azt_doses, id_offset = 100L)
+```
+
+# Simulation
+
+```{r simulate}
+sim_nac <- rxode2::rxSolve(
+  mod_nac,
+  events = events_nac,
+  keep = c("treatment", "dose_mgkg"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+sim_azt <- rxode2::rxSolve(
+  mod_azt,
+  events = events_azt,
+  keep = c("treatment", "dose_mgkg"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+stopifnot(
+  all(c("Cc", "Cu") %in% names(sim_nac)),
+  all(c("Cc", "Cu") %in% names(sim_azt)),
+  all(!is.na(sim_nac$Cu)),
+  all(!is.na(sim_azt$Cu)),
+  all(sim_nac$Cu >= -1e-6 * max(sim_nac$Cu)),
+  all(sim_azt$Cu >= -1e-6 * max(sim_azt$Cu))
+)
+```
+
+# Replicate published figures
+
+## Figure 3: free plasma PK profiles in neutropenic mice
+
+Figure 3 of Igarashi 2023 displays the free plasma concentration-time profiles
+of nacubactam (a: 20, 50, 100 and 200 mg/kg) and aztreonam (b: 20, 50, 100, 200
+and 400 mg/kg) over 0 to 5 h after a single subcutaneous injection. Points mark
+the experimental sampling times (5, 15, 30, 60, 120, 240 and 300 min).
+
+```{r figure3, fig.height = 4.5, fig.width = 7.5}
+fig3_df <- dplyr::bind_rows(
+  sim_nac |>
+    dplyr::filter(time <= 5, Cu >= 0.005) |>
+    dplyr::mutate(drug = "(a) Nacubactam"),
+  sim_azt |>
+    dplyr::filter(time <= 5, Cu >= 0.005) |>
+    dplyr::mutate(drug = "(b) Aztreonam")
+) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("400 mg/kg", "200 mg/kg", "100 mg/kg", "50 mg/kg", "20 mg/kg")
+    )
+  )
+
+fig3_pts <- fig3_df |>
+  dplyr::filter(vapply(time, function(t) min(abs(t - samp_times)) < 1e-6, logical(1)))
+
+ggplot(fig3_df, aes(time, Cu, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = fig3_pts, size = 2) +
+  facet_wrap(~drug, scales = "free_y") +
+  scale_y_log10(limits = c(0.005, 1000)) +
+  scale_x_continuous(breaks = 0:5, limits = c(0, 5)) +
+  labs(
+    x = "Time (h)",
+    y = "Free plasma concentration (mg/L)",
+    colour = "SC dose",
+    title = "Simulated murine free plasma PK profiles",
+    caption = "Replicates Figure 3 of Igarashi 2023 (typical-value two-compartment models)."
+  ) +
+  theme_bw()
+```
+
+## Supplementary Figure S2: dose linearity of Cmax and AUC0-24
+
+Supplementary Figure S2 plots single-dose `Cmax` and `AUC24` against dose for
+nacubactam (20-200 mg/kg) and aztreonam (20-400 mg/kg), demonstrating dose
+proportionality across the tested ranges (`R^2 = 0.966-0.994`). Both models are
+linear, so simulated `Cmax` and `AUC0-24` scale strictly proportionally with
+dose.
+
+# PKNCA validation
+
+PKNCA is run separately on the free plasma concentration (`Cu`) for each drug,
+grouped by dose level (`treatment + id`). Because single-dose profiles decline
+rapidly during the first 2 h (`kel` = 3.93 1/h for nacubactam and 3.38 1/h for
+aztreonam), `auclast` over 0 to 24 h captures > 99.5% of `aucinf.obs`.
+
+```{r pknca}
+run_pknca <- function(sim_df, ev_df) {
+  conc_df <- sim_df |>
+    dplyr::filter(!is.na(Cu)) |>
+    dplyr::mutate(Cu = pmax(Cu, 0)) |>
+    dplyr::select(id, time, Cu, treatment)
+
+  # Guarantee a time-zero row (pre-dose extravascular concentration is zero).
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cu = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df, Cu ~ time | treatment + id,
+    concu = "mg/L", timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df, amt ~ time | treatment + id,
+    doseu = "mg/kg"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = 24,
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE,
+    aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_nac <- run_pknca(sim_nac, events_nac)
+nca_azt <- run_pknca(sim_azt, events_azt)
+```
+
+```{r figure-s2, fig.height = 5, fig.width = 7.5}
+extract_nca_wide <- function(nca_obj, drug_label) {
+  as.data.frame(nca_obj$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs", "tmax", "half.life")) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+    dplyr::mutate(
+      drug = drug_label,
+      dose_mgkg = as.numeric(sub(" mg/kg$", "", treatment))
+    ) |>
+    dplyr::arrange(dose_mgkg)
+}
+
+nca_nac_wide <- extract_nca_wide(nca_nac, "Nacubactam")
+nca_azt_wide <- extract_nca_wide(nca_azt, "Aztreonam")
+
+# Reference Cmax and AUC24 points digitised by the maintainers from
+# Supplementary Figure S2 (plot-axis gridline readings, approx. +/-5% precision).
+ref_s2_nac <- tibble::tribble(
+  ~treatment,   ~dose_mgkg, ~cmax, ~auclast,
+  "20 mg/kg",   20,          27,    18,
+  "50 mg/kg",   50,          72,    50,
+  "100 mg/kg",  100,        165,   130,
+  "200 mg/kg",  200,        268,   168
+)
+ref_s2_azt <- tibble::tribble(
+  ~treatment,   ~dose_mgkg, ~cmax, ~auclast,
+  "20 mg/kg",   20,          28,    15,
+  "50 mg/kg",   50,          52,    30,
+  "100 mg/kg",  100,        155,    90,
+  "200 mg/kg",  200,        190,   135,
+  "400 mg/kg",  400,        415,   318
+)
+
+s2_plot_df <- dplyr::bind_rows(
+  nca_nac_wide |> dplyr::mutate(source = "Model"),
+  nca_azt_wide |> dplyr::mutate(source = "Model"),
+  ref_s2_nac |> dplyr::mutate(drug = "Nacubactam", source = "Figure S2 (digitised)"),
+  ref_s2_azt |> dplyr::mutate(drug = "Aztreonam", source = "Figure S2 (digitised)")
+) |>
+  tidyr::pivot_longer(c(cmax, auclast), names_to = "metric", values_to = "value") |>
+  dplyr::mutate(
+    metric = dplyr::recode(metric,
+      cmax = "Cmax (mg/L)",
+      auclast = "AUC0-24 (mg*h/L)"
+    )
+  )
+
+ggplot(s2_plot_df, aes(dose_mgkg, value, colour = source, shape = source)) +
+  geom_line(data = dplyr::filter(s2_plot_df, source == "Model"), linewidth = 0.8) +
+  geom_point(size = 2.4) +
+  facet_grid(drug ~ metric, scales = "free") +
+  labs(
+    x = "Subcutaneous dose (mg/kg)",
+    y = "Exposure",
+    colour = NULL,
+    shape = NULL,
+    title = "Dose proportionality of free plasma Cmax and AUC0-24",
+    caption = "Replicates Supplementary Figure S2 of Igarashi 2023."
+  ) +
+  theme_bw()
+```
+
+## Comparison against published NCA
+
+Igarashi 2023 does not print a tabular NCA summary; it reports the fitted
+apparent clearance `CLtot/F` and `t1/2` in Supplementary Table S2 and plots
+single-dose `Cmax` and `AUC24` in Supplementary Figure S2. First, we verify the
+exact model clearance identity (`Dose / AUCinf = CLtot/F`):
+
+```{r cl-identity}
+cl_check <- dplyr::bind_rows(
+  nca_nac_wide |> dplyr::mutate(reported_cl = 1.14),
+  nca_azt_wide |> dplyr::mutate(reported_cl = 1.35)
+) |>
+  dplyr::mutate(
+    sim_cl = dose_mgkg / aucinf.obs,
+    pct_diff = 100 * (sim_cl / reported_cl - 1)
+  )
+
+stopifnot(max(abs(cl_check$pct_diff)) < 1.0)
+
+cl_check |>
+  dplyr::transmute(
+    drug,
+    treatment,
+    cmax = round(cmax, 2),
+    tmax = round(tmax, 2),
+    auclast = round(auclast, 2),
+    aucinf.obs = round(aucinf.obs, 2),
+    sim_cl = round(sim_cl, 3),
+    reported_cl,
+    pct_diff = round(pct_diff, 2)
+  ) |>
+  dplyr::rename(
+    "Drug" = drug,
+    "SC dose" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-24 (mg*h/L)" = auclast,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Simulated CL/F (L/h/kg)" = sim_cl,
+    "Table S2 CLtot/F (L/h/kg)" = reported_cl,
+    "CL/F diff (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "PKNCA single-dose free plasma exposure and recovery of Table S2 CLtot/F.")
+```
+
+Next, we compare the PKNCA-derived `Cmax` and `AUC0-24` against the values
+digitised from Supplementary Figure S2 using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare-nac}
+cmp_nac <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_nac,
+  reference = ref_s2_nac |> dplyr::select(treatment, cmax, auclast),
+  by = "treatment",
+  units = c(cmax = "mg/L", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_nac,
+  caption = "Nacubactam: simulated vs Supplementary Figure S2 (digitised) free Cmax and AUC0-24. * differs by >20%."
+)
+attr(cmp_nac, "footnote")
+```
+
+```{r nca-compare-azt}
+cmp_azt <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_azt,
+  reference = ref_s2_azt |> dplyr::select(treatment, cmax, auclast),
+  by = "treatment",
+  units = c(cmax = "mg/L", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_azt,
+  caption = "Aztreonam: simulated vs Supplementary Figure S2 (digitised) free Cmax and AUC0-24. * differs by >20%."
+)
+attr(cmp_azt, "footnote")
+```
+
+For nacubactam, 5 of 8 dose-metric rows agree within 20% of the digitised
+Supplementary Figure S2 points. The three starred rows reflect experimental
+scatter in the naive-pooled data rather than a model error: in Figure S2, the
+100 mg/kg point lies noticeably above the linear regression line (`AUC24` ~130
+vs linear expectation ~88 mg*h/L; `R^2 = 0.966`), and at 200 mg/kg the
+simulated peak at `Tmax = 0.17 h` (10 min, 327 mg/L) sits between the 5 min and
+15 min sampling times (simulated 15 min concentration is 307 mg/L vs observed
+~270 mg/L). Similarly, for aztreonam, 6 of 10 rows agree within 20%, and the
+remaining rows sit at 23-25% where the individual dose-level observations
+scatter around the Figure S2 regression line (for instance, the 100 mg/kg point
+sits above the regression line at 155 mg/L while 200 mg/kg sits below it at
+190 mg/L).
+
+## Multiple-dose exposure check and parameterization comparison
+
+Table S2 reports arithmetic means across separately fitted profiles for both
+micro-constants (`ke`, `k12`, `k21`, `V1/F`) and macro/clearance parameters
+(`CLtot/F`, `V2/F`, `t1/2`). Because `ke` and `V1/F` vary across fits with
+negative covariance, the product of their means exceeds the mean clearance
+(`E[ke] * E[V1/F]` = 1.24 vs `CLtot/F` = 1.14 L/h/kg for nacubactam, and
+1.91 vs 1.35 L/h/kg for aztreonam -- a 41% discrepancy). The packaged models
+therefore parameterize elimination with `CLtot/F` and `V1/F` (`kel = cl / vc`).
+
+The table below compares single-dose 400 mg/kg aztreonam exposure and
+multiple-dose `q2h` aztreonam monotherapy `%fT>MIC` against *K. pneumoniae*
+MSC 21664 (`MIC = 32 mg/L`, Table 1; Figure S6B shows `%fT>MICi` of roughly
+35%, 45% and 55% at 1200, 2400 and 4800 mg/kg/day q2h) under both
+parameterizations.
+
+```{r param-sensitivity}
+sim_q2h_ft <- function(kel_val) {
+  mod_tmp <- rxode2::rxode({
+    d/dt(depot) <- -6.00 * depot
+    d/dt(central) <- 6.00 * depot - kel_val * central - 0.05 * central + 0.25 * peripheral1
+    d/dt(peripheral1) <- 0.05 * central - 0.25 * peripheral1
+    Cu <- central / 0.40
+  })
+  vapply(c(100, 200, 400), function(d) {
+    ev <- rxode2::et(amt = d, ii = 2, addl = 11, cmt = "depot") |>
+      rxode2::et(seq(0, 24, by = 0.005), cmt = "central")
+    out <- rxode2::rxSolve(mod_tmp, c(kel_val = kel_val), ev,
+                           rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+    100 * mean(out$Cu > 32)
+  }, numeric(1))
+}
+
+ft_cl <- sim_q2h_ft(1.35 / 0.40)
+ft_ke <- sim_q2h_ft(4.77)
+
+sens_tbl <- tibble::tibble(
+  param = c(
+    "Packaged: kel = CLtot/F / V1/F (3.375 1/h)",
+    "Raw Table S2 mean ke (4.77 1/h)"
+  ),
+  auc_400 = c(400 / 1.35, 400 / (4.77 * 0.40)),
+  t12_dist = c(log(2) / (1.35 / 0.40), log(2) / 4.77),
+  ft_1200 = c(ft_cl[1], ft_ke[1]),
+  ft_2400 = c(ft_cl[2], ft_ke[2]),
+  ft_4800 = c(ft_cl[3], ft_ke[3])
+) |>
+  dplyr::mutate(dplyr::across(-param, ~ round(.x, 2)))
+
+sens_tbl |>
+  dplyr::rename(
+    "Aztreonam parameterization" = param,
+    "400 mg/kg AUC0-inf (mg*h/L; Fig S2 ~318)" = auc_400,
+    "ln(2)/kel (h; Table S2 0.20)" = t12_dist,
+    "%fT>32, 1200 mg/kg/d" = ft_1200,
+    "%fT>32, 2400 mg/kg/d" = ft_2400,
+    "%fT>32, 4800 mg/kg/d" = ft_4800
+  ) |>
+  knitr::kable(caption = "Aztreonam sensitivity comparison: CLtot/F-derived kel vs raw Table S2 mean ke.")
+```
+
+Using `kel = CLtot/F / V1/F` reproduces both the Figure S2 `AUC` (~296 vs
+~318 mg*h/L at 400 mg/kg) and the Table S2 elimination half-life (`0.205 h` vs
+`0.20 h`), whereas raw `ke = 4.77 1/h` underpredicts `AUC` by 34% (`210` vs
+`318 mg*h/L`) and underpredicts `t1/2` by 27% (`0.145` vs `0.20 h`). Both
+parameterizations bracket the Figure S6B `%fT>MIC` points for MSC 21664
+monotherapy (~35%, ~45%, ~55%).
+
+# Assumptions and deviations
+
+* **Free plasma concentration parameterization.** Methods ("PK analysis") state
+  that "PK parameters were calculated by compartmental model analysis of free
+  plasma nacubactam and aztreonam concentrations using Phoenix WinNonlin". This
+  is independently confirmed by three checks: (i) Table S2 `CLtot/F` reproduces
+  Figure S2 `AUC24` directly without a protein-binding factor (`400 / 1.35 = 296`
+  vs ~318 mg*h/L for aztreonam), (ii) Figure 3b shows aztreonam 20 mg/kg
+  concentrations of 0.008 and 0.006 mg/L (6-8 ng/mL) at 4-5 h despite an
+  LC-MS/MS quantitative limit of 10 ng/mL (Table S1), consistent with total
+  plasma concentrations >= 14 ng/mL multiplied by `fu = 0.4291`, and
+  (iii) applying `fu = 0.4291` a second time would drop aztreonam monotherapy
+  `%fT>MIC` against MSC 21664 well below Figure S6B. Accordingly, `central / vc`
+  directly represents unbound plasma concentration `Cu`, and `Cc = Cu / fu`
+  recovers total plasma concentration.
+* **Resolving over-specified Table S2 means.** Supplementary Table S2 lists
+  arithmetic means (SD) of seven structural parameters (`ka`, `ke`, `k12`,
+  `k21`, `V1/F`, `V2/F`, `CLtot/F`) plus `t1/2` for a five-parameter
+  two-compartment linear model. Because the means of ratios and products do not
+  satisfy `CLtot/F = ke * V1/F` or `V2/F = V1/F * k12 / k21`, the models retain
+  `ka`, `CLtot/F`, `V1/F`, `k12`, and `k21` verbatim from Table S2 and derive
+  `kel = cl / vc` (3.93 1/h for nacubactam, 3.375 1/h for aztreonam; implied
+  `V2/F = vc * k12 / k21` = 0.21 L/kg and 0.08 L/kg). This choice preserves
+  the tightly estimated `CLtot/F` (CV 11-13%), Figure S2 `AUC`, and Table S2
+  `t1/2` (0.176 vs 0.18 h for nacubactam; 0.205 vs 0.20 h for aztreonam), while
+  avoiding the 41% aztreonam clearance inflation from multiplying `E[ke] * E[V1/F]`
+  and avoiding a 30-fold overprediction of 4-5 h aztreonam tail concentrations
+  that would occur if `Q = k21 * V2/F` were imposed.
+* **Plasma protein binding.** Unbound fractions are fixed to the Table S3
+  overall means: `fu = 1 - 0.0387 = 0.9613` for nacubactam and
+  `fu = 1 - 0.5709 = 0.4291` for aztreonam (main text rounds 57.09% to 57.1%).
+  Protein binding was concentration-independent over 1-400 mg/L.
+* **No between-subject variability or residual error.** Destructive cardiac
+  puncture sampling (n = 3 per timepoint) yields naive-pooled profiles rather
+  than longitudinal individual trajectories, and the paper reports no random
+  effects or residual error model. Both models therefore declare no `eta`s and
+  set `propSd = fixed(0)`; they are intended for typical-value simulation.
+* **Subcutaneous bioavailability.** Only subcutaneous dosing was studied, so
+  absolute bioavailability `F` is not separately identifiable and is absorbed
+  into apparent `CLtot/F` and `V1/F`.
+* **Exposure-response curves not packaged.** Equations 1 (chequerboard
+  `log2(MIC)` vs nacubactam concentration) and 2 (24 h change in
+  `log10 cfu/thigh` vs `%fT>MICi`) are static empirical curves whose fitted
+  parameters (`E0`, `Imax`, `IC50`, Hill coefficient) are not published in the
+  paper, supplement, or figure panels. They are therefore not packaged; users
+  can compute `%fT>MICi`, `%fT>CT`, `fAUC24`, and `fCmax` directly from the
+  simulated `Cu` trajectories of the two PK models.
+* **Figure S2 reference points.** Because no tabular NCA summary appears in the
+  source, the `Cmax` and `AUC0-24` reference values in the NCA comparison
+  tables were digitised by the maintainers from Supplementary Figure S2.
+* **Errata check.** No erratum or corrigendum was listed on the PMC record as
+  of December 2026.

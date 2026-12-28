@@ -1,0 +1,50 @@
+names:
+- AUC_ATEZO
+type: continuous
+scope: specific
+units: ug*day/mL
+description: 'Per-subject, time-fixed model-predicted atezolizumab serum AUC from
+  day 0 to day 21 following the first dose (Cycle 1), used as the exposure regressor
+  in exposure-response analyses. Not an observed quantity: it is derived from the
+  individual empirical-Bayes parameters of a population PK model, which is precisely
+  why it exists as a canonical column -- Chan 2025 used it as a **co-primary endpoint
+  of a registrational phase III study**, the first population-PK-derived measure to
+  serve that role in a pivotal PK non-inferiority trial. The 21-day window is the
+  Q3W dosing interval; do not substitute a steady-state AUC (`AUCss`) or an AUC over
+  a different interval, because the exposure-response coefficients are calibrated
+  to the Cycle-1 value and the two differ by roughly a factor of two under Q3W accumulation.
+  Units: equivalently mg*day/L. Document per-model via `covariateData[[AUC_ATEZO]]$units`.
+  Note that the source exposure-response tables rescale it by 1000 when reporting
+  coefficients ("Increase by 1000 ug*day/mL"); that rescaling belongs in `model()`,
+  not in the column.'
+example_models:
+- Chan_2025_atezolizumab_aeg35.R
+- Chan_2025_atezolizumab_isr.R
+- Chan_2025_atezolizumab_os.R
+- Chan_2025_atezolizumab.R
+- Shemesh_2020_atezolizumab_orr_auc.R
+- Shemesh_2020_atezolizumab_aeg34_auc.R
+- Shemesh_2020_atezolizumab_aesi_auc.R
+- Yagishita_2024_atezolizumab_aesi_auc.R
+- Morrissey_2019_atezolizumab_orr_auc.R
+- Morrissey_2019_atezolizumab_aeg35_auc.R
+- Morrissey_2019_atezolizumab_aesi_auc.R
+notes: 'Reference: a continuous exposure regressor entering linearly and **uncentred**,
+  so the companion model intercept is the value at `AUC_ATEZO = 0`, outside the observed
+  range. Reference distribution (Chan 2025 Table S5B, subcutaneous 1875 mg Q3W, N
+  = 246): geometric mean 2907 ug*day/mL (geoCV 35.9 percent), median 2974, range 666-6572.
+  The intravenous 1200 mg Q3W comparator arm (N = 122) gives geometric mean 3328 (geoCV
+  19.4 percent), i.e. a subcutaneous-to-intravenous geometric mean ratio of 0.87 (90
+  percent CI 0.83-0.92). Specific scope because the column meaning is tied to a particular
+  drug and a particular Cycle-1 21-day averaging window. Sibling exposure metrics
+  from the same analysis use the general canonicals [[CMAX]] and [[CTROUGH]] rather
+  than drug-suffixed columns, because those two are already registered as generic
+  user-supplied exposure regressors; `AUC_ATEZO` is drug-suffixed instead because
+  it follows the established `AUC_<DRUG>` family (`AUC_ADU`, `AUC_LEC`, `AUC_LEN`,
+  `AUC_IBRU`, ...) and there is no generic bare `AUC` canonical. Chan 2025 selected,
+  per endpoint, whichever exposure metric gave the lowest p-value, so a single paper
+  legitimately carries all three columns across its companion models; every one of
+  the resulting exposure coefficients was non-significant.'
+gloss: canonical for Cycle-1 atezolizumab serum AUC over the day 0 to day 21 dosing
+  interval
+section: Drug exposure metrics

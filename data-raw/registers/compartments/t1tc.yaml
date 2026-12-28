@@ -1,0 +1,14 @@
+names:
+- t1tc
+role: Ratio of the first evoked electromyographic twitch response to train-of-four
+  (TOF) peripheral nerve stimulation (`T1`) to the pre-neuromuscular-blocker control
+  twitch height (`Tc`), expressed as a dimensionless fraction (`0` = complete neuromuscular
+  blockade, `1` = full recovery / no blockade). Algebraic PD output driven by effect-site
+  neuromuscular-blocker concentration via an inhibitory sigmoid Emax curve (`t1tc
+  = 1 / (1 + (effect / ec50_t1tc)^hill_t1tc)`).
+example_models: Chae_2024_rocuronium.R
+notes: Ratified by the maintainers 2026-12-19. A fraction in `[0, 1]`, distinct from
+  the T4/T1 train-of-four ratio (`NMB` on the x100 scale in `Kleijn_2011_sugammadex_rocuronium.R`).
+  Paired with `lec50_t1tc` and `hill_t1tc` in `parameter-names.md`.
+gloss: canonical train-of-four first-twitch-to-control-twitch ratio PD output
+section: Paper-specific PD-endpoint output states

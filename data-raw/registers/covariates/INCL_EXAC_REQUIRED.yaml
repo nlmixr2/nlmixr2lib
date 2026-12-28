@@ -1,0 +1,25 @@
+names:
+- INCL_EXAC_REQUIRED
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the trial's inclusion criteria required a documented history of disease
+  exacerbations for enrolment, 0 = no such requirement. A study-level design covariate
+  marking trials enriched for exacerbating patients.
+reference_category: 0 (no exacerbation-history entry requirement).
+source_aliases:
+- alias: INCL
+  note: '`INCL` -- the `$INPUT` column in the Yang 2026 control streams.'
+  from: bullet
+example_models: Yang_2026_copd_fev1_adipd_mbma.R
+notes: 'A STUDY DESIGN attribute, not a patient characteristic: it describes who the
+  trial was willing to enrol, and is therefore constant within a study. Distinct from
+  `NEXAC12M`, which is a per-patient count of exacerbations in the previous 12 months;
+  a trial can require an exacerbation history without any patient-level count being
+  reported, which is the common case in published aggregated data. Patients meeting
+  an exacerbation-history criterion have lower lung function, so a meta-analysis pooling
+  enriched and unenriched trials needs this term or the enriched trials'' baselines
+  look anomalously low. In `Yang_2026_copd_fev1_adipd_mbma` it is 0 on every individual-patient
+  record, because neither individual-patient trial applied the criterion.'
+gloss: canonical for the exacerbation-history trial entry-criterion indicator
+section: COPD FEV1 meta-analysis columns

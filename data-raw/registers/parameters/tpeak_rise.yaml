@@ -1,0 +1,19 @@
+names:
+- tpeak_rise
+type: paper-named-param
+role: Time (after each immunity-conferring event) for which an exponential immunodynamic
+  model grows at `kgrow_prim` / `kgrow_sub` before switching to decay, so the peak
+  falls at `phi_m + tpeak_rise`. Log-transformed primary `ltpeak_rise`; eta `etaltpeak_rise`.
+source_aliases:
+- alias: tau
+  note: '`tau` -- Liao 2026 Eq. 1 and Supplementary Table S2 (''Peak timing after
+    each immunity-conferring event''), shared by all events.'
+  from: bullet
+example_models:
+- Liao_2026_tozinameran_igg.R
+- Liao_2026_tozinameran_nab.R
+notes: A switch time of a piecewise growth/decay law, not the peak time of an absorption
+  input density (`ltpeak_invgauss1`) and not an observed Tmax. Ratified by the maintainers
+  with the Liao 2026 extraction (PMC13196138).
+gloss: canonical duration of the rising phase of an event-driven immune response
+section: Paper-named mechanistic parameters

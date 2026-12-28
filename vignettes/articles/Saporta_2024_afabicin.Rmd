@@ -143,7 +143,7 @@ Every `ini()` entry carries an in-file comment naming its source location.
 
 | Parameter | In vitro file | Joint file | Source location |
 |---|---|---|---|
-| `lkgrowth` | log(1.13) FIXED | log(1.10) FIXED | Table 1 `kgrowth`; footnote a (fixed from the growth-control fit) |
+| `lkgrow` | log(1.13) FIXED | log(1.10) FIXED | Table 1 `kgrowth`; footnote a (fixed from the growth-control fit) |
 | `lkdeath` | log(0.179) FIXED | log(0.179) FIXED | Table 1 `kdeath`; literature value, Nielsen 2007 |
 | `lbmax` | log(10^9.85) FIXED | log(10^9.86) FIXED | Table 1 `Bmax vitro`; footnote a |
 | `lbmax_thigh` | -- | log(10^9.08) FIXED | Table 1 `Bmax vivo`; footnote a |
