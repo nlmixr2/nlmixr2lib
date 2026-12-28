@@ -16358,6 +16358,10 @@ navbar:
         href: articles/Franco_2023_uv4b_eidd1931.html
       - text: "V937 (ParraGuillen 2025)"
         href: articles/ParraGuillen_2025_v937.html
+      - text: "V937 invitro (ParraGuillen 2021)"
+        href: articles/ParraGuillen_2021_V937.html
+      - text: "V937 invivo (ParraGuillen 2021)"
+        href: articles/ParraGuillen_2021_V937.html
       - text: "VRC01 (Mayer 2024)"
         href: articles/Mayer_2024_hiv_bnab_ls.html
       - text: "VRC01LS (Mayer 2024)"
@@ -20990,6 +20994,7 @@ articles:
   - articles/Parmar_2023_spectinamides_pbpk
   - articles/ParraGuillen_2012_interferon_apolipoprotein
   - articles/ParraGuillen_2013_tumor_immunotherapy
+  - articles/ParraGuillen_2021_V937
   - articles/ParraGuillen_2025_v937
   - articles/Parrot_2025_silica_nanoparticles
   - articles/Parsley_2019_voriconazole_penguin

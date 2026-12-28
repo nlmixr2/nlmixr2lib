@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ten Hagen 2021 carboxyfluorescein intravascular triggered drug delivery QSP model ([doi:10.1038/s42003-021-02428-z](https://doi.org/10.1038/s42003-021-02428-z)) -- Lewis lung carcinoma tumour-bearing mice.
+- Add Parra-Guillen 2021 oncolytic virus V937 in vitro and in vivo mechanistic QSP models ([doi:10.3389/fphar.2021.705443](https://doi.org/10.3389/fphar.2021.705443)) -- in vitro human tumour cell lines and immunodeficient mouse SK-Mel-28 xenografts (intratumoral and intravenous).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

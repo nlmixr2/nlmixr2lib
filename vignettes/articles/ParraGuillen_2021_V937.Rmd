@@ -1,0 +1,342 @@
+---
+title: "Oncolytic virus V937 viral kinetics and tumour dynamics (Parra-Guillen 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Oncolytic virus V937 viral kinetics and tumour dynamics (Parra-Guillen 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Parra-Guillen et al. (2021) built a sequential, integrative mechanistic model for
+the oncolytic Coxsackievirus A21 strain V937 (CAVATAK), linking in vitro viral
+replication, in vivo viral kinetics and distribution to tumour, and tumour-growth
+inhibition in immunodeficient mouse xenografts. Two models are packaged, one per
+experimental scale:
+
+* `ParraGuillen_2021_V937_invitro` - in vitro viral-dynamic model (eqs 1-3)
+  describing V937 replication in cultured tumour cells.
+* `ParraGuillen_2021_V937_invivo` - in vivo semi-physiological viral-kinetic,
+  viral-dynamic and tumour-growth model (eqs 4-7) describing both intratumoral
+  (i.t.) and intravenous (i.v.) administration.
+
+The in vivo model fixes viral infectivity (`beta`) and replication (`alpha`) to
+the in vitro estimates.
+
+* Citation: `r rxode2::rxode(readModelDb("ParraGuillen_2021_V937_invivo"))$reference`
+* Article: <https://doi.org/10.3389/fphar.2021.705443>
+
+```{r load-models}
+m_invitro <- readModelDb("ParraGuillen_2021_V937_invitro")
+m_invivo <- readModelDb("ParraGuillen_2021_V937_invivo")
+```
+
+# Population
+
+The model integrates data from six preclinical studies (Table 1 of the source):
+in vitro V937 replication in two human melanoma cell lines (SK-Mel-28, ME4405)
+and an ICAM-1-transfected rhabdomyosarcoma line (RD-ICAM-1), extracted from
+Au et al. (2005); in-house in vivo viral-kinetic data in SCID mice bearing
+SK-Mel-28 xenografts dosed i.v. with 1e4 or 1e7 TCID50; and tumour-growth data
+from Shafren et al. (2004) and Au et al. (2005) spanning single V937 doses of
+10 to 1e5 TCID50 given i.t. or i.v., with PBS controls. Tumour volume was
+converted to cell counts assuming 1e6 cells/mm3; vascular volume was fixed at 7%
+of baseline tumour volume and serum volume at 0.974 mL.
+
+```{r population}
+m_invivo()$population
+```
+
+# Source trace
+
+Every parameter's origin is recorded as an in-file comment next to its `ini()`
+entry. The table collects the structural equations and key parameters.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| in vitro `d/dt(uTC/iTC/VLEC)` | n/a | Eqs 1-3 |
+| in vivo `d/dt(VLS/VLVAS/uTC/iTC)` | n/a | Eqs 4-7 |
+| `alpha` (virions/infected cell) | 208 | Table 2 |
+| `beta` (infectivity) | 0.489e-8 1/TCID50/h | Table 2 (fixed in vivo, converted to 1/day) |
+| `delta` in vitro | 55 1/h (SK-Mel-28, RD-ICAM-1); 332 1/h (ME4405) | Table 2 |
+| `delta` in vivo | 0.17 1/day (54.6% CV) | Table 2 |
+| `kvir` in vivo | 232 1/day (t1/2 ~ 4.3 min) | Table 2 |
+| `qtum` / `vs` / `fvas` | 144 mL/day / 0.974 mL / 0.07 | Table 2 (fixed, literature) |
+| `rf` (retention factor) | 623 | Table 2 |
+| `ratio` / `rnavol` | 170 copies/TCID50 / 1580 | Table 2 |
+| `lambda` (growth) | 0.0601 1/day (primary); 0.129 (secondary) | Table 2 |
+| `tc0` (baseline tumour) | 256 mm3 (62.5% CV; primary); 148 (secondary) | Table 2 |
+| `moi50` | 1e-6 | Methods (Model Exploration) |
+
+# In vitro viral replication (Figure 3A)
+
+The in vitro model is initialised with the administered dose in the extracellular
+viral compartment (VLEC) and the seeded cell count (1.2e6 cells) in uTC. Total
+measured viral load is `(VLEC + alpha * iTC)` per 3 mL well volume. We reproduce
+the typical-value curves for the two distinct death rates (SK-Mel-28/RD-ICAM-1
+`delta` = 55 1/h; ME4405 `delta` = 332 1/h).
+
+```{r invitro-sim}
+mod_iv <- rxode2::zeroRe(rxode2::rxode2(m_invitro))
+
+sim_invitro <- function(delta) {
+  ev <- rxode2::et(amt = 1e6, cmt = "VLEC", time = 0)
+  ev <- rxode2::et(ev, seq(0.01, 48, length.out = 200))
+  as.data.frame(rxode2::rxSolve(mod_iv, ev, params = c(delta = delta),
+                                atol = 1e-12, rtol = 1e-10,
+                                returnType = "data.frame"))
+}
+
+invitro <- dplyr::bind_rows(
+  dplyr::mutate(sim_invitro(55), cell_line = "SK-Mel-28 / RD-ICAM-1"),
+  dplyr::mutate(sim_invitro(332), cell_line = "ME4405")
+)
+```
+
+```{r figure-3a}
+ggplot(invitro, aes(time, viral_load, colour = cell_line)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Viral load (TCID50/mL)",
+       colour = "Cell line",
+       title = "Figure 3A - in vitro V937 replication",
+       caption = "Replicates Figure 3A of Parra-Guillen 2021.")
+```
+
+The plateau (~1e8 TCID50/mL) equals `alpha * uTC0 / well_volume` =
+208 * 1.2e6 / 3, independent of the death rate, matching the reported data.
+
+# In vivo model exploration (Figure 4)
+
+At a single 1e4 TCID50 dose, the model predicts rapid serum/vasculature
+equilibration, near-complete infection of tumour cells within about a day, and
+sustained viral production. The in vivo model carries four observation endpoints,
+so observation records are tagged with `dvid = 1`; `rxSolve` returns every
+algebraic quantity as a column.
+
+```{r invivo-helpers}
+mod_vivo_typ <- rxode2::zeroRe(rxode2::rxode2(m_invivo))
+
+sim_invivo <- function(dose, route, tmax = 20, nt = 300, model = mod_vivo_typ,
+                       params = NULL) {
+  cmt_dose <- if (route == "iv") "VLS" else "VLVAS"
+  ev <- rxode2::et(amt = dose, cmt = cmt_dose, time = 0)
+  ev <- rxode2::et(ev, seq(0.001, tmax, length.out = nt))
+  df <- as.data.frame(ev)
+  df$dvid[df$evid == 0] <- 1
+  args <- list(model, df, atol = 1e-10, rtol = 1e-8, returnType = "data.frame")
+  if (!is.null(params)) args$params <- params
+  s <- do.call(rxode2::rxSolve, args)
+  dplyr::mutate(s, route = route, dose = dose)
+}
+
+fig4 <- dplyr::bind_rows(
+  sim_invivo(1e4, "iv"),
+  sim_invivo(1e4, "it")
+)
+fig4$Route <- ifelse(fig4$route == "iv", "i.v.", "i.t.")
+```
+
+```{r figure-4}
+fig4_long <- fig4 |>
+  dplyr::transmute(
+    time, Route,
+    `VLS [TCID50/mL]` = serum_tcid,
+    `VLVAS [TCID50/mL]` = vas_tcid,
+    `uTC [cells]` = uTC,
+    `iTC [cells]` = pmax(iTC, 1e-3)
+  ) |>
+  tidyr::pivot_longer(cols = -c(time, Route), names_to = "entity",
+                      values_to = "value")
+
+ggplot(fig4_long, aes(time, value, linetype = Route)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~entity, scales = "free_y") +
+  scale_x_log10() +
+  scale_y_log10() +
+  labs(x = "Time (d)", y = "Level",
+       title = "Figure 4 - model entities at 1e4 TCID50",
+       caption = "Replicates Figure 4 of Parra-Guillen 2021 (log-log).")
+```
+
+# In vivo serum viral kinetics (Figure 3B)
+
+Despite a 3-log10 difference in dose, serum viral load converges to a similar
+plateau, reflecting in vivo replication rather than input.
+
+```{r figure-3b}
+pk <- dplyr::bind_rows(
+  sim_invivo(1e4, "iv", tmax = 17),
+  sim_invivo(1e7, "iv", tmax = 17)
+)
+pk$Dose <- factor(pk$dose, labels = c("1e4 TCID50", "1e7 TCID50"))
+
+ggplot(dplyr::filter(pk, time > 0.05),
+       aes(time, serum_tcid, colour = Dose)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(x = "Time (d)", y = "Serum viral load (TCID50/mL)",
+       title = "Figure 3B - serum viral kinetics (i.v.)",
+       caption = "Replicates the serum PK panel of Figure 3B of Parra-Guillen 2021.")
+```
+
+# Tumour-growth inhibition (Figure 3C)
+
+PBS controls grow exponentially at `lambda`; a single V937 dose drives tumour
+shrinkage once cells are infected. We show typical primary-lesion profiles plus a
+between-animal band (exponential IIV on baseline tumour size and infected-cell
+death rate).
+
+```{r figure-3c-typical}
+# Control: no virus, uTC grows at lambda; treated: 1e4 TCID50 i.v.
+ctrl_ev <- as.data.frame(rxode2::et(seq(0.001, 35, length.out = 150)))
+ctrl_ev$dvid[ctrl_ev$evid == 0] <- 1
+ctrl <- rxode2::rxSolve(mod_vivo_typ, ctrl_ev, atol = 1e-10, rtol = 1e-8,
+                        returnType = "data.frame")
+ctrl$Arm <- "PBS control"
+
+trt <- sim_invivo(1e4, "iv", tmax = 35, nt = 150)
+trt$Arm <- "V937 1e4 TCID50 i.v."
+
+tg_typ <- dplyr::bind_rows(
+  dplyr::select(ctrl, time, tumor_size, Arm),
+  dplyr::select(trt, time, tumor_size, Arm)
+)
+
+ggplot(tg_typ, aes(time, pmax(tumor_size, 1), colour = Arm)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(x = "Time (d)", y = "Tumour size (mm3)",
+       title = "Figure 3C - tumour-growth inhibition (typical)",
+       caption = "Reproduces the control vs treated tumour-size behaviour of Figure 3C.")
+```
+
+```{r figure-3c-vpc}
+set.seed(20211)
+mod_vivo <- rxode2::rxode2(m_invivo)
+
+sim_vpc <- function(dose, route, n = 60, tmax = 35, id_offset = 0L) {
+  cmt_dose <- if (route == "iv") "VLS" else "VLVAS"
+  obs_t <- seq(1, tmax, by = 1)
+  per_id <- function(i) {
+    d <- rxode2::et(amt = dose, cmt = cmt_dose, time = 0)
+    d <- rxode2::et(d, obs_t)
+    df <- as.data.frame(d)
+    df$dvid[df$evid == 0] <- 1
+    df$id <- id_offset + i
+    df
+  }
+  ev <- do.call(rbind, lapply(seq_len(n), per_id))
+  s <- rxode2::rxSolve(mod_vivo, ev, atol = 1e-9, rtol = 1e-7,
+                       returnType = "data.frame")
+  dplyr::mutate(s, Arm = sprintf("%g TCID50 %s", dose, route))
+}
+
+vpc <- sim_vpc(1e4, "iv")
+vpc_band <- vpc |>
+  dplyr::filter(time > 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    lo = quantile(tumor_size, 0.1, na.rm = TRUE),
+    mid = median(tumor_size, na.rm = TRUE),
+    hi = quantile(tumor_size, 0.9, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_band, aes(time, pmax(mid, 1))) +
+  geom_ribbon(aes(ymin = pmax(lo, 1), ymax = pmax(hi, 1)), alpha = 0.25) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(x = "Time (d)", y = "Tumour size (mm3)",
+       title = "Tumour size after 1e4 TCID50 i.v. (median, 10-90%)",
+       caption = "Between-animal variability on baseline tumour size and infected-cell death rate.")
+```
+
+# Mechanistic validation checks
+
+Because viral load rises through replication rather than first-order input,
+non-compartmental analysis (NCA) is not meaningful here; validation instead
+targets the mechanistic quantities the paper reports.
+
+```{r validation}
+# 1. Serum elimination half-life = ln(2)/KVIR ~ 4.3 min (Table 2 / abstract).
+kvir <- m_invivo()$theta[["kvir"]]
+t_half_min <- log(2) / kvir * 24 * 60
+stopifnot(abs(t_half_min - 4.3) < 0.5)
+
+# 2. In vitro plateau = alpha * uTC0 / well_volume ~ 1e8 TCID50/mL (Figure 3A).
+plateau <- tail(sim_invitro(55)$viral_load, 1)
+stopifnot(abs(log10(plateau) - log10(208 * 1.2e6 / 3)) < 0.05)
+
+# 3. In vivo peak vascular viral load reaches ~1e10-1e11 TCID50/mL (Figure 4).
+peak_vlvas <- max(fig4$vas_tcid)
+stopifnot(peak_vlvas > 1e10, peak_vlvas < 1e12)
+
+# 4. Tumour cells are eradicated (uTC crashes) within ~1 day at 1e4 TCID50
+#    (Figure 4, lower-left panel).
+iv_only <- dplyr::filter(fig4, route == "iv")
+crash_day <- iv_only$time[which(iv_only$uTC < 1)[1]]
+stopifnot(crash_day > 0.5, crash_day < 2)
+
+# 5. Dose-independence of the in vivo plateau: a 1000-fold dose increase moves
+#    the serum plateau by less than one log10 (Results / Figure 3B).
+plat_lo <- max(dplyr::filter(pk, dose == 1e4, time > 10)$serum_tcid)
+plat_hi <- max(dplyr::filter(pk, dose == 1e7, time > 10)$serum_tcid)
+stopifnot(abs(log10(plat_hi) - log10(plat_lo)) < 1)
+
+cat(sprintf("serum t1/2 = %.2f min; in vitro plateau = %.2e; peak VLVAS = %.2e; uTC crash day = %.2f\n",
+            t_half_min, plateau, peak_vlvas, crash_day))
+```
+
+# Assumptions and deviations
+
+- **In vitro infectivity rate converted to daily units in vivo.** `beta` is
+  reported in Table 2 in units of 1/TCID50/h (from the in vitro fit, which runs
+  in hours) and is fixed into the in vivo model, which runs in days. The
+  maintainers converted it by a factor of 24 (0.489e-8 1/h -> 1.174e-7 1/day).
+  The converted value reproduces Figure 4 (uninfected tumour cells eradicated at
+  ~0.85 day at 1e4 TCID50, vascular viral-load peak ~6e10 TCID50/mL); the
+  unconverted value delays eradication to ~day 8, contradicting the figure, which
+  confirms the conversion.
+- **Infected-cell death rate and baseline tumour size variability.** Table 2
+  reports these as "Variability %" (54.6% and 62.5%). The maintainers interpreted
+  them as coefficients of variation on an exponential (log-normal) between-animal
+  distribution and encoded the variances as log(1 + CV^2).
+- **Residual error on the log scale.** The source fitted log-transformed data
+  with additive error. The in vivo errors (Table 2, reported on the log10 scale:
+  0.757, 0.807, 1.29, 0.227) were converted to the natural-log scale (x ln10) for
+  the `lnorm()` error model. The in vitro error (reported as "log") was applied
+  directly as a natural-log additive SD.
+- **Tumour viral-load (copies/ug RNA) normalization.** The predicted tumour viral
+  load is `(VLVAS + alpha * iTC)` scaled by `RATIO` and divided by the estimated
+  `RNAVOL` factor. The exact normalization (the published units string
+  "copies x ug RNA/TCID50/mL" and whether a tumour-volume or RNA-mass term
+  enters) is not fully specified in the available text, so the absolute scale of
+  the `tumor_rna` output is approximate; the serum viral-load and tumour-size
+  outputs are the quantitatively validated endpoints.
+- **Cell-line death rate.** The in vitro `delta` defaults to the
+  SK-Mel-28 / RD-ICAM-1 value (55 1/h), the line carried into the in vivo model;
+  override `delta` to 332 1/h to reproduce the ME4405 curve. `alpha` and `beta`
+  did not differ across cell lines.
+- **Lesion-specific parameters.** The in vivo defaults reproduce the primary
+  lesion (`lambda` = 0.0601 1/day, `tc0` = 256 mm3). Override `lambda` to 0.129
+  and `tc0` to 148 to simulate the secondary lesion. The abscopal two-lesion
+  model couples two tumour sub-systems through a shared serum compartment and is
+  not packaged here; each lesion can be simulated independently with the core
+  model.
+- **FMOI infection gate.** The multiplicity-of-infection factor
+  `FMOI = MOI / (MOI + MOI50)` with `MOI50` fixed to 1e-6 (introduced by the
+  authors for simulation) is included to stabilise behaviour at negligible viral
+  levels; at `MOI50 = 1e-6` it is approximately 1 throughout the dynamic range.
+- No correction notice for this article was found as of 2026-12-26.
+```
