@@ -14800,6 +14800,10 @@ navbar:
         href: articles/Parasrampuria_2025_temsavir.html
       - text: "Temsavir resp1log day8 (Parasrampuria 2025)"
         href: articles/Parasrampuria_2025_temsavir.html
+      - text: "Temsirolimus (FDA 2012)"
+        href: articles/FDA_2012_temsirolimus.html
+      - text: "Temsirolimus sirolimus (FDA 2012)"
+        href: articles/FDA_2012_temsirolimus.html
       - text: "Tenecteplase (Tang 2023)"
         href: articles/Tang_2023_tenecteplase.html
       - text: "Tenofovir (Baheti 2011)"
@@ -18146,6 +18150,7 @@ articles:
   - articles/FDA_2012_fosamprenavir
   - articles/FDA_2012_perampanel
   - articles/FDA_2012_saquinavir
+  - articles/FDA_2012_temsirolimus
   - articles/FDA_2013_rabeprazole
   - articles/FDA_2013_ustekinumab
   - articles/FDA_2013_vigabatrin

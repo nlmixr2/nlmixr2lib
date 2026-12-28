@@ -38,6 +38,8 @@
 
 - Add FDA 2011 ixabepilone ([FDA pediatric pharmacometric review, NDA 22-065 S-006](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/22065_ixabepilone_clinpharm_BPCA.pdf)) -- children and adolescents (2-18 years) with refractory solid tumours.
 
+- Add FDA 2012 temsirolimus and active-metabolite sirolimus population PK models ([FDA review of NDA 022088/S-014](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/022088_temsirolimus_clinpharm_bpca.pdf)) -- pediatric patients aged 28 days to 21 years with relapsed or refractory solid tumors (Study 3066K1-139-US).
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.

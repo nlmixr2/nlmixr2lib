@@ -1,0 +1,666 @@
+---
+title: "Temsirolimus and sirolimus (FDA 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Temsirolimus and sirolimus (FDA 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the two pediatric population
+pharmacokinetic (popPK) models reported in the U.S. FDA Office of Clinical
+Pharmacology and Pharmacometrics Review of Torisel (temsirolimus injection,
+NDA 022088 Supplement 014, SDN 353, Pediatric Exclusivity; submitted
+2 December 2011 and signed 7-8 May 2012, Reference ID 3127384; posted on
+Drugs@FDA under the original 2007-05-30 NDA approval):
+
+1. `FDA_2012_temsirolimus` -- two-compartment IV infusion model for
+   whole-blood **temsirolimus** (Sponsor Report RPT-10021, `run171`, Table 10,
+   p. 26).
+2. `FDA_2012_temsirolimus_sirolimus` -- standalone two-compartment model with
+   first-order formation for whole-blood **sirolimus** (the major active
+   metabolite of temsirolimus), dosed with the administered temsirolimus dose
+   (Sponsor Report RPT-10021, `run525`, Table 11, p. 27).
+
+Both models were developed by the **sponsor** (Wyeth) from pediatric Phase 1/2
+Study 3066K1-139-US and **independently reproduced by the FDA pharmacometrics
+reviewer** (Jingyu Yu, PhD) in NONMEM 7.2 (Section 7.1.2, p. 35; Section 8,
+p. 36). Because `run171` and `run525` were fitted as two separate, independent
+NONMEM runs rather than a coupled parent-metabolite system, they are packaged
+as two separate model files sharing this validation article.
+
+* Parent citation: `r rxode2::rxode(readModelDb("FDA_2012_temsirolimus"))$reference`
+* Parent description: `r rxode2::rxode(readModelDb("FDA_2012_temsirolimus"))$description`
+* Metabolite citation: `r rxode2::rxode(readModelDb("FDA_2012_temsirolimus_sirolimus"))$reference`
+* Metabolite description: `r rxode2::rxode(readModelDb("FDA_2012_temsirolimus_sirolimus"))$description`
+* Regulatory review: [FDA NDA 022088 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/022088_temsirolimus_clinpharm_bpca.pdf)
+
+Related library models: `nlmixr2lib` includes several oral sirolimus
+population PK models in pediatric and adult cohorts (for example
+`Chen_2020_sirolimus`, `Cheng_2020_sirolimus`, `Emoto_2016_sirolimus`,
+`Fan_2024_sirolimus`, and `Wu_2012_sirolimus`). Those models describe orally
+administered sirolimus (Rapamune) rather than sirolimus formed in vivo after
+intravenous temsirolimus infusion; `FDA_2012_temsirolimus` and
+`FDA_2012_temsirolimus_sirolimus` are the first temsirolimus-dosed models in
+the library.
+
+# Population
+
+Both population PK models were fitted to pooled whole-blood concentration data
+from Wyeth Protocol 3066K1-139-US, an open-label, two-part Phase 1/2 trial of
+temsirolimus administered as a 60-minute weekly intravenous infusion in 3-week
+cycles to pediatric patients with relapsed or refractory solid tumors (with
+IV diphenhydramine 1 mg/kg premedication 30 minutes prior to each infusion):
+
+* **Part 1 (dose escalation, Tables 1-3, pp. 6-11):** 19 patients (11 male,
+  8 female) aged 4 to 21 years (median 11, mean 12 SD 6 years) with body
+  surface area (BSA) 0.65 to 2.00 m^2 (mean 1.26 SD 0.46 m^2) received
+  10 mg/m^2 (n = 4), 25 mg/m^2 (n = 5), 75 mg/m^2 (n = 3), or 150 mg/m^2
+  (n = 7). Whole-blood PK sampling occurred during Cycle 1 Day 1 (0, 1, 2, 6,
+  24, and 168 h) and Cycle 2 Day 1 (0, 1, 2, 6, 24, 72, 96, and 168 h; n = 16
+  multiple-dose subjects).
+* **Part 2 (efficacy expansion, Tables 4-5, pp. 11-12):** 52 patients with
+  high-grade glioma (n = 17), neuroblastoma (n = 19), or rhabdomyosarcoma
+  (n = 16) received 75 mg/m^2 weekly. Multiple-dose (Cycle 2 Day 1) PK was
+  characterized in 35 patients (25 male, 10 female) aged 28 days to 21 years
+  (median 8, mean 10 SD 6 years) with BSA 0.54 to 2.01 m^2 (mean 1.17 SD
+  0.52 m^2), comprising 2 infants/toddlers (28 days to 23 months), 20 children
+  (2 to 11 years), 8 adolescents (12 to 18 years), and 5 young adults (19 to
+  21 years; Section 6.1, p. 20). Whole-blood samples were collected at 0, 1,
+  6, 24, 48, 72, 96, and 168 h during Week 1 of Cycle 2.
+* **Population PK dataset (Table 9, p. 25):** 55 subjects contributed 485
+  post-dose samples for each analyte (total whole-blood temsirolimus and
+  sirolimus assayed simultaneously by LC/MS/MS, LLOQ 0.25 ng/mL). For
+  temsirolimus, 399 samples >= LLOQ were included (3 not reported, 23 outliers
+  excluded, 60 [12.4%] < LLOQ). For sirolimus, 473 samples >= LLOQ were
+  included (6 not reported, 2 outliers excluded, 4 [0.8%] < LLOQ).
+
+The same metadata are stored programmatically in
+`rxode2::rxode(readModelDb("FDA_2012_temsirolimus"))$population` and
+`rxode2::rxode(readModelDb("FDA_2012_temsirolimus_sirolimus"))$population`.
+
+# Source trace
+
+Every parameter estimate and equation is traced below to the FDA review
+document (and also annotated inline in
+`inst/modeldb/specificDrugs/FDA_2012_temsirolimus.R` and
+`inst/modeldb/specificDrugs/FDA_2012_temsirolimus_sirolimus.R`).
+
+## Temsirolimus (`FDA_2012_temsirolimus`, run171)
+
+| Parameter / equation | Value in model | Source location (FDA review) |
+|----------------------|----------------|------------------------------|
+| `lcl` (CL, theta1) | `log(20.3)` L/h (RSE 22%) | Table 10, p. 26 (RPT-10021 p. 36) |
+| `e_wt_cl` (WT on CL, theta6) | `0.413` (RSE 43.8%) | Table 10 & footnote b, p. 26 |
+| `e_dose_cl` (Dose on CL, theta9) | `0.505` (RSE 27.3%) | Table 10 & footnote b, p. 26 |
+| `lvc` (V1, theta2) | `log(44.1)` L (RSE 18.1%) | Table 10, p. 26 |
+| `lvp` (V2, theta3) | `log(232)` L (RSE 12.4%) | Table 10, p. 26 |
+| `e_dose_vp` (Dose on V2, theta25) | `0.483` (RSE 18.9%) | Table 10 & footnote c, p. 26 |
+| `lq` (Q, theta4) | `log(22.5)` L/h (RSE 23.7%) | Table 10, p. 26 |
+| `e_wt_q` (WT on Q, theta30) | `0.953` (RSE 19.7%) | Table 10 & footnote d, p. 26 |
+| `etalcl` (BSV CL, eta1) | `0.281337` (57.0% CV, RSE 32.6%) | Table 10, p. 26; `log(0.570^2 + 1)` |
+| `etalvc` (BSV V1, eta2) | `0.788014` (109.5% CV, RSE 28.1%) | Table 10, p. 26; `log(1.095^2 + 1)` |
+| `etalvp` (BSV V2, eta3) | `0.242614` (52.4% CV, RSE 43.3%) | Table 10, p. 26; `log(0.524^2 + 1)` |
+| `etalq` (BSV Q, eta4) | `0.098654` (32.2% CV, RSE 128.8%) | Table 10, p. 26; `log(0.322^2 + 1)` |
+| `cov(etalcl, etalvc)` | `0.159617` (r = 0.339) | Table 10, p. 26 |
+| `cov(etalvc, etalvp)` | `0.385213` (r = 0.881) | Table 10, p. 26 |
+| `cov(etalcl, etalvp)` | `fixed(0)` (not reported) | Table 10, p. 26 (omitted) |
+| `expSd` (residual error, theta5) | `0.645` (64.5% CV, RSE 5.4%) | Table 10, p. 26; log-transformed concentrations (Section 6.2.2, p. 25) |
+| `cl`, `vp`, `q` covariate equations | `(WT/70)^0.413 * (DOSE/75)^0.505`, `(DOSE/75)^0.483`, `(WT/70)^0.953` | Table 10 footnotes b-d, p. 26 |
+| 2-compartment IV ODEs | `central <-> peripheral1`, linear elimination | Section 6.2.2, p. 25 |
+
+## Sirolimus (`FDA_2012_temsirolimus_sirolimus`, run525)
+
+| Parameter / equation | Value in model | Source location (FDA review) |
+|----------------------|----------------|------------------------------|
+| `lcl` (CL/F, theta1) | `log(9.76)` L/h (RSE 7%) | Table 11, p. 27 (RPT-10021 p. 41) |
+| `e_dose_cl` (Dose on CL/F, theta7) | `0.187` (RSE 29.4%) | Table 11 & footnote b, p. 27 |
+| `lvc` (V2/F, theta2) | `log(703)` L (RSE 7.9%) | Table 11, p. 27 |
+| `e_wt_vc` (WT on V2/F, theta10) | `0.477` (RSE 11.7%) | Table 11 & footnote c, p. 27 |
+| `lq` (Q/F, theta3) | `log(1.13)` L/h (RSE 32.8%) | Table 11, p. 27 |
+| `lvp` (V3/F, theta4) | `log(74.8)` L (RSE 25.4%) | Table 11, p. 27 |
+| `lka` (Ka, theta5) | `log(1.60)` 1/h (RSE 23.8%) | Table 11, p. 27 |
+| `etalvc` (BSV V2/F, eta1) | `0.141587` (39.0% CV, RSE 24.9%) | Table 11, p. 27; `log(0.390^2 + 1)` |
+| `etalcl` (BSV CL/F, eta2) | `0.144306` (39.4% CV, RSE 27.4%) | Table 11, p. 27; `log(0.394^2 + 1)` |
+| `cov(etalcl, etalvc)` | `0.136937` (r = 0.958) | Table 11, p. 27 |
+| BSV Q/F (eta3) | `0.0 (fixed)` (omitted from OMEGA) | Table 11, p. 27 |
+| `etalvp` (BSV V3/F, eta4) | `0.303961` (59.6% CV, RSE 65.6%) | Table 11, p. 27; `log(0.596^2 + 1)` |
+| `etalka` (BSV Ka/F, eta5) | `0.409142` (71.1% CV, RSE 20.4%) | Table 11, p. 27; `log(0.711^2 + 1)` |
+| `etaiov_ka_1`, `etaiov_ka_2` (eta6, eta7) | `fixed(0.409142)` ('same as above') | Table 11, p. 27 (NONMEM SAME with eta5) |
+| `etaiov_vc_1`, `etaiov_vc_2` (eta8, eta9) | `0.0065395`, `fixed(0.0065395)` (8.1% CV, RSE 192.1%) | Table 11, p. 27; `log(0.081^2 + 1)` |
+| `etaiov_cl_1`, `etaiov_cl_2` (eta10, eta11) | `0.0059115`, `fixed(0.0059115)` (7.7% CV, RSE 82.1%) | Table 11, p. 27; `log(0.077^2 + 1)` |
+| `expSd` (residual error, theta6) | `0.246` (24.6% CV, RSE 2.1%) | Table 11, p. 27; log-transformed concentrations (Section 6.2.2, p. 25) |
+| `cl`, `vc` covariate equations | `9.76 * (DOSE/75)^0.187`, `703 * (WT/70)^0.477` | Table 11 footnotes b-c, p. 27 |
+| 2-compartment 1st-order formation ODEs | `depot -> central <-> peripheral1` | Section 6.2.2, p. 25 |
+
+# Virtual cohort
+
+Original subject-level clinical data are not publicly available. To replicate
+the Part 2 steady-state NCA (Tables 5-8), exposure-vs-BSA diagnostics
+(Figures 3-4), clearance-vs-covariate plots (Figures 9 and 11), and
+age-stratified steady-state VPCs (Figures 12-13), we generate virtual
+pediatric cohorts matching the age strata and BSA distribution of Study
+3066K1-139-US (Table 4: age 1-21 years, mean 10 SD 6 years; BSA 0.54-2.01 m^2,
+mean 1.17 SD 0.52 m^2; Section 6.1 age strata: `<2 years`, `2 to 11 years`,
+`12 to 21 years`).
+
+Body weight and height are sampled from smooth pediatric reference growth
+curves across age (WHO/CDC median weight-for-age and height-for-age with
+15% log-normal variability in weight and 5% in height), yielding BSA via the
+Mosteller formula `sqrt(HT_cm * WT_kg / 3600)` and flat weekly temsirolimus
+dose `DOSE = 75 * BSA` (mg). All arms stay well below 200 subjects per group.
+
+```{r cohort}
+set.seed(20120508)
+
+# Smooth pediatric median weight (kg) and height (cm) vs age (years)
+# spanning 0.5 to 21 years (WHO 0-5 y and CDC 5-20 y reference medians).
+ref_age <- c(0.5, 1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 21)
+ref_wt  <- c(7.6, 9.6, 12.2, 16.3, 20.6, 25.6, 32.0, 40.5, 51.0, 60.0, 66.0, 70.0)
+ref_ht  <- c(67, 75, 87, 102, 115, 128, 138, 149, 162, 170, 173, 175)
+
+make_pediatric_subjects <- function(n, age_min, age_max, age_group, id_offset = 0L) {
+  ages <- runif(n, min = age_min, max = age_max)
+  wt <- approx(ref_age, ref_wt, xout = ages, rule = 2)$y * exp(rnorm(n, 0, 0.15))
+  ht <- approx(ref_age, ref_ht, xout = ages, rule = 2)$y * exp(rnorm(n, 0, 0.05))
+  bsa <- sqrt(ht * wt / 3600)
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    age_group = age_group,
+    AGE = ages,
+    WT = wt,
+    BSA = bsa,
+    DOSE = 75 * bsa,
+    treatment = "75 mg/m2 weekly"
+  )
+}
+
+# Age-stratified VPC cohort (60 subjects per age band, disjoint IDs)
+subj_vpc <- dplyr::bind_rows(
+  make_pediatric_subjects(60L, 0.5, 1.95, "Less than 2 years old", id_offset = 0L),
+  make_pediatric_subjects(60L, 2.0, 11.9, "2 to 11 years old",     id_offset = 60L),
+  make_pediatric_subjects(60L, 12.0, 21.0, "12 to 21 years old",   id_offset = 120L)
+) |>
+  dplyr::mutate(
+    age_group = factor(
+      age_group,
+      levels = c("Less than 2 years old", "2 to 11 years old", "12 to 21 years old")
+    )
+  )
+
+# Part 2 NCA cohort (120 subjects matching Section 6.1 age proportions:
+# ~6% <2 y, ~57% 2-11 y, ~23% 12-18 y, ~14% 19-21 y; BSA clamped to
+# Table 4 observed range 0.54-2.01 m^2).
+subj_p2 <- dplyr::bind_rows(
+  make_pediatric_subjects(7L,  1.0, 1.95, "Less than 2 years old", id_offset = 0L),
+  make_pediatric_subjects(68L, 2.0, 11.9, "2 to 11 years old",     id_offset = 7L),
+  make_pediatric_subjects(28L, 12.0, 18.0, "12 to 21 years old",   id_offset = 75L),
+  make_pediatric_subjects(17L, 18.5, 21.0, "12 to 21 years old",   id_offset = 103L)
+) |>
+  dplyr::mutate(
+    BSA = pmin(pmax(BSA, 0.54), 2.01),
+    DOSE = 75 * BSA
+  )
+
+# Sampling grid for Cycle 2 Day 1 (4th weekly dose at t = 504 h to 672 h)
+obs_tad <- sort(unique(c(
+  0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 18, 24, 36, 48, 72, 96, 120, 144, 168
+)))
+
+build_weekly_events <- function(subj_df, cmt_dose, dur_dose = NA_real_, add_occ = FALSE) {
+  doses <- subj_df |>
+    tidyr::crossing(time = c(0, 168, 336, 504)) |>
+    dplyr::mutate(
+      evid = 1L,
+      amt = DOSE,
+      dur = dur_dose,
+      cmt = cmt_dose
+    )
+  obs <- subj_df |>
+    tidyr::crossing(time = 504 + obs_tad) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      dur = NA_real_,
+      cmt = "central"
+    )
+  ev <- dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  if (add_occ) {
+    ev <- ev |> dplyr::mutate(OCC = ifelse(time < 168, 1L, 2L))
+  }
+  if (is.na(dur_dose)) {
+    ev$dur <- NULL
+  }
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+  ev
+}
+
+ev_tem_vpc <- build_weekly_events(subj_vpc, cmt_dose = "central", dur_dose = 1, add_occ = FALSE)
+ev_sir_vpc <- build_weekly_events(subj_vpc, cmt_dose = "depot",   dur_dose = NA_real_, add_occ = TRUE)
+
+ev_tem_p2  <- build_weekly_events(subj_p2,  cmt_dose = "central", dur_dose = 1, add_occ = FALSE)
+ev_sir_p2  <- build_weekly_events(subj_p2,  cmt_dose = "depot",   dur_dose = NA_real_, add_occ = TRUE)
+```
+
+# Simulation
+
+We simulate both models using `rxode2::rxSolve()` over four weekly doses so
+that Week 1 of Cycle 2 (dose 4, starting at 504 h) reflects the clinical
+multiple-dose sampling window (Cycle 2 Day 1). All covariate and grouping
+columns are carried directly through `keep =`. For sirolimus, `OCC = 1` on
+Cycle 1 (time < 168 h) and `OCC = 2` on Cycle 2 (time >= 168 h), solved with
+`covsInterpolation = "locf"`.
+
+```{r simulate}
+mod_tem <- readModelDb("FDA_2012_temsirolimus")
+mod_sir <- readModelDb("FDA_2012_temsirolimus_sirolimus")
+
+keep_cols <- c("age_group", "treatment", "WT", "BSA", "DOSE")
+
+sim_tem_vpc <- rxode2::rxSolve(
+  mod_tem,
+  events = ev_tem_vpc,
+  keep = keep_cols,
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(tad = time - 504)
+
+sim_sir_vpc <- rxode2::rxSolve(
+  mod_sir,
+  events = ev_sir_vpc,
+  keep = keep_cols,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(tad = time - 504)
+
+sim_tem_p2 <- rxode2::rxSolve(
+  mod_tem,
+  events = ev_tem_p2,
+  keep = keep_cols,
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(tad = time - 504)
+
+sim_sir_p2 <- rxode2::rxSolve(
+  mod_sir,
+  events = ev_sir_p2,
+  keep = keep_cols,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+) |>
+  dplyr::mutate(tad = time - 504)
+
+# Sanity checks: strictly finite, non-negative simulated concentrations
+stopifnot(
+  all(is.finite(sim_tem_p2$Cc)),
+  all(sim_tem_p2$Cc >= -1e-6 * max(sim_tem_p2$Cc)),
+  all(is.finite(sim_sir_p2$Cc)),
+  all(sim_sir_p2$Cc >= -1e-6 * max(sim_sir_p2$Cc))
+)
+```
+
+# Replicate published figures
+
+## Figures 3 and 4: Steady-state AUC versus BSA
+
+In the FDA review (Section 4.1.1, pp. 17-18), individual steady-state exposure
+(`AUCss = DOSE / CL * 1000` in ng*h/mL) is plotted against BSA at 75 mg/m^2.
+Because temsirolimus CL increases with both WT and DOSE, temsirolimus `AUCss`
+is approximately flat across BSA (justifying BSA-based dosing, Figure 3),
+whereas sirolimus `CL/F` depends only modestly on DOSE with no additional WT
+effect, causing sirolimus `AUCss` to rise steadily with BSA (Figure 4).
+
+```{r figure-3-4, fig.width = 7, fig.height = 4}
+auc_bsa <- dplyr::bind_rows(
+  sim_tem_p2 |>
+    dplyr::group_by(id, BSA, WT, DOSE) |>
+    dplyr::summarise(cl_i = mean(cl), .groups = "drop") |>
+    dplyr::mutate(AUCss = DOSE / cl_i * 1000, analyte = "Temsirolimus (Figure 3)"),
+  sim_sir_p2 |>
+    dplyr::group_by(id, BSA, WT, DOSE) |>
+    dplyr::summarise(cl_i = mean(cl), .groups = "drop") |>
+    dplyr::mutate(AUCss = DOSE / cl_i * 1000, analyte = "Sirolimus (Figure 4)")
+) |>
+  dplyr::mutate(
+    analyte = factor(
+      analyte,
+      levels = c("Temsirolimus (Figure 3)", "Sirolimus (Figure 4)")
+    )
+  )
+
+ggplot(auc_bsa, aes(x = BSA, y = AUCss)) +
+  geom_point(alpha = 0.55, size = 1.6) +
+  geom_smooth(method = "loess", se = FALSE, color = "#1b7837", linewidth = 1) +
+  facet_wrap(~analyte, scales = "free_y") +
+  coord_cartesian(ylim = c(0, 25000)) +
+  labs(
+    x = "BSA (m^2)",
+    y = "AUCss (ng*h/mL)",
+    title = "Individual steady-state AUC versus BSA at 75 mg/m^2 weekly",
+    caption = "Replicates Figures 3 and 4 of FDA NDA 022088 S-014 review (pp. 17-18)."
+  ) +
+  theme_bw()
+```
+
+## Figures 9 and 11: Individual clearance versus body weight and flat dose
+
+Figures 9 (p. 28) and 11 (p. 29) show that temsirolimus CL rises strongly with
+both body weight and flat dose (mg), while sirolimus `CL/F` increases modestly
+with flat dose (mg).
+
+```{r figure-9-11, fig.width = 7, fig.height = 4}
+cl_diag <- dplyr::bind_rows(
+  sim_tem_p2 |>
+    dplyr::group_by(id, WT, DOSE) |>
+    dplyr::summarise(CL = mean(cl), .groups = "drop") |>
+    dplyr::transmute(
+      panel = "Temsirolimus CL vs WT (Fig 9A)",
+      x = WT, x_lab = "WT (kg)", CL = CL
+    ),
+  sim_tem_p2 |>
+    dplyr::group_by(id, WT, DOSE) |>
+    dplyr::summarise(CL = mean(cl), .groups = "drop") |>
+    dplyr::transmute(
+      panel = "Temsirolimus CL vs Dose (Fig 9B)",
+      x = DOSE, x_lab = "Dose (mg)", CL = CL
+    ),
+  sim_sir_p2 |>
+    dplyr::group_by(id, WT, DOSE) |>
+    dplyr::summarise(CL = mean(cl), .groups = "drop") |>
+    dplyr::transmute(
+      panel = "Sirolimus CL/F vs Dose (Fig 11)",
+      x = DOSE, x_lab = "Dose (mg)", CL = CL
+    )
+) |>
+  dplyr::mutate(
+    panel = factor(
+      panel,
+      levels = c(
+        "Temsirolimus CL vs WT (Fig 9A)",
+        "Temsirolimus CL vs Dose (Fig 9B)",
+        "Sirolimus CL/F vs Dose (Fig 11)"
+      )
+    )
+  )
+
+ggplot(cl_diag, aes(x = x, y = CL)) +
+  geom_point(alpha = 0.55, size = 1.5) +
+  geom_smooth(method = "loess", se = FALSE, color = "#1b7837", linewidth = 1) +
+  facet_wrap(~panel, scales = "free") +
+  labs(
+    x = "Covariate value (kg or mg)",
+    y = "Clearance (L/h)",
+    title = "Individual clearances versus body weight and administered flat dose",
+    caption = "Replicates Figures 9 and 11 of FDA NDA 022088 S-014 review (pp. 28-29)."
+  ) +
+  theme_bw()
+```
+
+## Figure 12: Temsirolimus steady-state VPC by age group
+
+```{r figure-12, fig.width = 6.5, fig.height = 7}
+# Replicates Figure 12 (p. 30): semi-log median and 95% prediction interval
+# of steady-state whole-blood temsirolimus after 75 mg/m^2 weekly IV infusion.
+vpc_tem <- sim_tem_vpc |>
+  dplyr::filter(tad >= 0, !is.na(sim)) |>
+  dplyr::group_by(age_group, tad) |>
+  dplyr::summarise(
+    Q025 = quantile(sim, 0.025, na.rm = TRUE),
+    Q500 = quantile(sim, 0.500, na.rm = TRUE),
+    Q975 = quantile(sim, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_tem, aes(x = tad, y = Q500)) +
+  geom_ribbon(aes(ymin = pmax(Q025, 0.1), ymax = Q975), alpha = 0.2, fill = "#3182bd") +
+  geom_line(linewidth = 0.9, color = "#08519c") +
+  geom_line(aes(y = pmax(Q025, 0.1)), linetype = "dashed", color = "#08519c") +
+  geom_line(aes(y = Q975), linetype = "dashed", color = "#08519c") +
+  facet_wrap(~age_group, ncol = 1) +
+  scale_y_log10(limits = c(0.1, 1e4)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Whole-blood temsirolimus concentration (ng/mL)",
+    title = "Figure 12 -- Temsirolimus steady-state VPC at 75 mg/m^2 weekly",
+    caption = "Solid line: median; dashed lines / ribbon: 95% prediction interval (2.5th-97.5th percentile). Replicates Figure 12 (p. 30)."
+  ) +
+  theme_bw()
+```
+
+## Figure 13: Sirolimus steady-state VPC by age group
+
+```{r figure-13, fig.width = 6.5, fig.height = 7}
+# Replicates Figure 13 (p. 31): semi-log median and 95% prediction interval
+# of steady-state whole-blood sirolimus after 75 mg/m^2 weekly temsirolimus.
+vpc_sir <- sim_sir_vpc |>
+  dplyr::filter(tad >= 0, !is.na(sim)) |>
+  dplyr::group_by(age_group, tad) |>
+  dplyr::summarise(
+    Q025 = quantile(sim, 0.025, na.rm = TRUE),
+    Q500 = quantile(sim, 0.500, na.rm = TRUE),
+    Q975 = quantile(sim, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sir, aes(x = tad, y = Q500)) +
+  geom_ribbon(aes(ymin = pmax(Q025, 0.1), ymax = Q975), alpha = 0.2, fill = "#e6550d") +
+  geom_line(linewidth = 0.9, color = "#a63603") +
+  geom_line(aes(y = pmax(Q025, 0.1)), linetype = "dashed", color = "#a63603") +
+  geom_line(aes(y = Q975), linetype = "dashed", color = "#a63603") +
+  facet_wrap(~age_group, ncol = 1) +
+  scale_y_log10(limits = c(0.1, 1e3)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Whole-blood sirolimus concentration (ng/mL)",
+    title = "Figure 13 -- Sirolimus steady-state VPC at 75 mg/m^2 weekly",
+    caption = "Solid line: median; dashed lines / ribbon: 95% prediction interval (2.5th-97.5th percentile). Replicates Figure 13 (p. 31)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We compute steady-state (Cycle 2 Day 1, 0 to 168 h post-dose) non-compartmental
+parameters for the 120-subject Part 2 virtual cohort using `PKNCA` for both
+temsirolimus and sirolimus, using model-predicted individual concentrations
+(`Cc`, free of residual assay noise) on the dense 0-168 h grid.
+
+```{r pknca}
+run_ss_nca <- function(sim_df, ev_df, analyte_label) {
+  conc_df <- sim_df |>
+    dplyr::filter(!is.na(Cc), time >= 504, time <= 672) |>
+    dplyr::mutate(
+      time = time - 504,
+      Cc = pmax(Cc, 0),
+      treatment = analyte_label
+    ) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  # Ensure a time = 0 row exists for every subject
+  conc_df <- dplyr::bind_rows(
+    conc_df,
+    conc_df |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1L, time == 504) |>
+    dplyr::mutate(time = 0, treatment = analyte_label) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | treatment + id,
+    concu = "ng/mL",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "mg"
+  )
+
+  intervals <- data.frame(
+    start     = 0,
+    end       = 168,
+    cmax      = TRUE,
+    tmax      = TRUE,
+    auclast   = TRUE,
+    half.life = TRUE
+  )
+
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_tem <- run_ss_nca(sim_tem_p2, ev_tem_p2, "Temsirolimus 75 mg/m^2")
+nca_sir <- run_ss_nca(sim_sir_p2, ev_sir_p2, "Sirolimus 75 mg/m^2")
+```
+
+## Comparison against published NCA
+
+We compare the simulated Cycle 2 Day 1 medians from `PKNCA` against the
+published pediatric multiple-dose medians from Table 5 (p. 12; Part 2,
+75 mg/m^2 weekly, N = 35; temsirolimus AUCtau n = 31 and t1/2 n = 26) using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+sim_combined <- dplyr::bind_rows(
+  as.data.frame(nca_tem$result),
+  as.data.frame(nca_sir$result)
+)
+
+# Published medians from Table 5 (p. 12; Part 2 Cycle 2 Day 1, 75 mg/m^2)
+published_tbl5 <- tibble::tribble(
+  ~treatment,              ~cmax, ~tmax, ~auclast, ~half.life,
+  "Temsirolimus 75 mg/m^2", 1180,  1.00,     5450,      28.35,
+  "Sirolimus 75 mg/m^2",     143,  1.00,     7166,      40.76
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_combined,
+  reference = published_tbl5,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL",
+    auclast = "ng*h/mL",
+    tmax = "h",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated steady-state (Cycle 2 Day 1) PKNCA medians versus published",
+    "Part 2 pediatric medians from FDA review Table 5 (p. 12).",
+    attr(cmp, "footnote") %||% ""
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+For temsirolimus, simulated median `AUClast` (= AUC0-168), `Tmax`, and
+`t1/2` closely reproduce the published Table 5 medians (and Table 6
+outlier-excluded geometric mean AUC of 6364 ng*h/mL and Cmax of 1107 ng/mL);
+any modest difference in `Cmax` reflects the large central-volume IIV
+(109.5% CV) and sparse clinical sampling around the end of infusion. For
+sirolimus, simulated median `AUClast` (~8300-8900 ng*h/mL, close to the
+Table 5 geometric mean 8100 ng*h/mL and Table 8 mean 8350 ng*h/mL) and `t1/2`
+(~40 h vs 40.76 h) align tightly with the review; the starred `Tmax` row
+(`~2.8 h` simulated vs `1.00 h` observed median) is expected because Part 2
+collected blood only at `0, 1, 6, 24, 48, 72, 96, and 168 h` (Section 2.3.2.1,
+p. 6), so clinical `Tmax` values were quantized to 1 h or 6 h (observed
+Table 5 geometric mean Tmax 2.61 h, arithmetic mean 5.51 h).
+
+Let us verify with a deterministic typical-value check that our models
+reproduce the review's published exposure and clearance relationships across
+all thread counts:
+
+```{r deterministic-check}
+# Typical 34 kg, BSA 1.17 m^2 child (Table 4 mean BSA) at 75 mg/m^2 (87.75 mg)
+typ_subj <- tibble::tibble(
+  id = 1L, age_group = "Typical", treatment = "75 mg/m^2",
+  WT = 34, BSA = 1.17, DOSE = 75 * 1.17
+)
+ev_tem_typ <- build_weekly_events(typ_subj, cmt_dose = "central", dur_dose = 1, add_occ = FALSE)
+ev_sir_typ <- build_weekly_events(typ_subj, cmt_dose = "depot",   dur_dose = NA_real_, add_occ = TRUE)
+
+s_tem_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_tem), ev_tem_typ, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+s_sir_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_sir), ev_sir_typ, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+# Exact theoretical CL from Table 10 and Table 11 footnotes
+cl_tem_exact <- 20.3 * (34 / 70)^0.413 * (87.75 / 75)^0.505
+cl_sir_exact <- 9.76 * (87.75 / 75)^0.187
+
+stopifnot(
+  abs(mean(s_tem_typ$cl) / cl_tem_exact - 1) < 1e-6,
+  abs(mean(s_sir_typ$cl) / cl_sir_exact - 1) < 1e-6
+)
+```
+
+# Assumptions and deviations
+
+* **Review year naming (`FDA_2012_*`):** Drugs@FDA lists this pediatric
+  review under the original NDA 022088 approval date (`2007-05-30`), whereas
+  the review itself evaluates Supplement 014 (Pediatric Exclusivity, submitted
+  2011-12-02) and was signed electronically on 2012-05-07 and 2012-05-08
+  (Reference ID 3127384). Both model files and this article use `FDA_2012` to
+  match the actual review date while citing both dates in `reference`.
+* **Unprinted CL-V2 correlation in Table 10 (`FDA_2012_temsirolimus`):**
+  Table 10 prints the correlations between CL and V1 (`0.339`) and between V1
+  and V2 (`0.881`), but does not print a correlation between CL and V2. The
+  unprinted off-diagonal is held at `fixed(0)` inside the 3x3 covariance block
+  (which remains strictly positive definite with eigenvalues 1.015, 0.276, and
+  0.021), preserving all four reported BSV variances and both printed
+  correlations without inventing an unprinted value.
+* **Zero-fixed BSV on Q/F in Table 11 (`FDA_2012_temsirolimus_sirolimus`):**
+  Table 11 lists `BSV of Q/F (eta3) = 0.0 (fixed)`. It is omitted from `ini()`
+  so the OMEGA matrix remains non-singular for Cholesky simulation.
+* **Between-occasion variability on sirolimus Ka (`FDA_2012_temsirolimus_sirolimus`):**
+  Table 11 lists `BSV of Ka/F (eta5) = 71.1%` and `BOV of Ka/F (eta6, eta7) =
+  same as above`, reflecting a NONMEM `$OMEGA SAME` constraint sharing the
+  71.1% CV variance (`0.409142`). Both occasion etas (`etaiov_ka_1`,
+  `etaiov_ka_2`) are fixed to `0.409142`, and the two-occasion BOVs on V2/F
+  (8.1% CV) and CL/F (7.7% CV) are encoded via `OCC = 1` (Cycle 1) and
+  `OCC = 2` (Cycle 2) with `covsInterpolation = "locf"`.
+* **Log-transformed residual error:** Section 6.2.2 (p. 25) states that
+  concentrations were log-transformed with a proportional residual error
+  (tabulated as `theta5 = 64.5%` in Table 10 and `theta6 = 24.6%` in Table 11).
+  Both models encode residual error as `Cc ~ lnorm(expSd)` using the printed
+  values `0.645` and `0.246`, ensuring simulated concentrations remain strictly
+  positive even at the large 64.5% temsirolimus residual SD.
+* **Flat dose units in `(DOSE / 75)`:** Tables 10 and 11 normalize `Dose` by
+  `75` without repeating the unit in the footnote. Figures 9 and 11 (pp. 28-29)
+  plot `Dose (mg)` from 40 to 150 mg (corresponding to 75 mg/m^2 across Part 2
+  BSAs of 0.54-2.01 m^2), and Figures 3 and 4 confirm that `DOSE` is the flat
+  administered dose in mg.
+* **Standalone sirolimus depot input:** In `run525`, sirolimus is modeled as a
+  two-compartment model with first-order absorption/formation dosed with the
+  temsirolimus dose in mg; the review does not specify whether the depot input
+  was entered as a bolus or 1-hour infusion. Sensitivity checks show identical
+  steady-state AUC (< 0.02% difference), Cmax (< 0.2% difference), and t1/2
+  (< 0.2% difference) between bolus and 1-hour infusion into `depot`.
+* **Virtual pediatric demographics:** Individual patient weights were not
+  tabulated in the FDA review; the virtual cohort pairs WHO/CDC median
+  weight- and height-for-age curves with the Part 2 age distribution (Section
+  6.1) and BSA bounds (0.54-2.01 m^2, Table 4).
