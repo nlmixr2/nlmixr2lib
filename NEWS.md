@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chia 2022 anifrolumab ([doi:10.1002/jcph.2054](https://doi.org/10.1002/jcph.2054)) -- adults with moderate to severe systemic lupus erythematosus.
+- Add Chalmers 2022 brensocatib ([doi:10.1007/s40262-022-01147-w](https://doi.org/10.1007/s40262-022-01147-w)) -- healthy adults and adults with non-cystic fibrosis bronchiectasis (phase 2 WILLOW).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

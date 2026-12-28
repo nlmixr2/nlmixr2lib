@@ -1,0 +1,596 @@
+---
+title: "Brensocatib (Chalmers 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Brensocatib (Chalmers 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+mod <- rxode2::rxode2(readModelDb("Chalmers_2022_brensocatib"))
+
+# Solves of several subjects with zeroRe() report a simulation 'without
+# omega'; only that message is muffled.
+muffle_no_omega <- function(w) {
+  if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+    invokeRestart("muffleWarning")
+  }
+}
+```
+
+# Model and source
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: <https://doi.org/10.1007/s40262-022-01147-w> (open access; the
+  electronic supplementary material holds the model diagram, goodness-of-fit
+  plots and the exposure-safety table)
+
+Brensocatib is an oral, reversible inhibitor of dipeptidyl peptidase 1 (DPP1),
+the enzyme that activates the neutrophil serine proteases (neutrophil elastase,
+cathepsin G, proteinase 3). Chalmers 2022 built the first population PK model
+of brensocatib from a phase 1 bridging study in healthy adults and the phase 2
+WILLOW trial in non-cystic fibrosis bronchiectasis, and used the model's
+exposure estimates to examine exposure-efficacy and exposure-safety
+relationships and to choose the 10 and 25 mg once-daily doses for the phase 3
+ASPEN trial. A later, larger pooled analysis of the same drug is packaged as
+`Usansky_2026_brensocatib`.
+
+# Population
+
+The model was fit to 1284 steady-state plasma concentrations from 225
+individuals (Chalmers 2022 Methods and Table 1):
+
+* **Phase 1 (n = 68 healthy adults, 50% Japanese, 50% White).** Part A gave
+  10, 25 or 40 mg once daily on days 4-30 after a single dose on day 1, fasted,
+  with intensive sampling; Part B gave 40 mg single doses fasted and after a
+  high-fat, high-calorie breakfast in a two-period crossover. Mean age 36.2
+  years (range 20-49), mean weight 68.3 kg, mean BSA-normalised CLcr 98.3
+  mL/min/1.73 m^2; 44.1% female.
+* **Phase 2 WILLOW (n = 157 patients with non-cystic fibrosis
+  bronchiectasis).** 10 or 25 mg once daily for 24 weeks; 20 patients with
+  intensive sampling at week 4 and 137 with sparse troughs. Mean age 64.1
+  years (range 22-83), mean weight 71.0 kg (range 40.4-155), mean CLcr 67.6
+  mL/min/1.73 m^2 (range 26.7-129); 71.3% female, 90.4% White.
+
+First-dose concentrations were excluded because the pooled first-dose and
+steady-state data could not be fit together, so the model describes steady
+state. The same information is in `mod$population`.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| `lcl` (CL/F, 70 kg, CLcr 75.2) | 6.23 L/h | Table 2 'CL/F, L/h/70 kg' |
+| `lvc` (Vc/F, 70 kg, 60 years) | 196 L | Table 2 'Vc/F, L/70 kg' |
+| `lq` (CLd/F) | 6.26 L/h | Table 2 'CLd/F, L/h' |
+| `lvp` (Vp/F, 70 kg) | 80.6 L | Table 2 'Vp/F, L/70 kg' |
+| `lktr_fasted` | 11.7 1/h | Table 2 'ktr,fasted' |
+| `lktr_fed` | 9.96 1/h | Table 2 'ktr,fed' |
+| `e_crcl_cl` | 0.276 | Table 2 'CL/F: CLcr, power'; Results '(CLcr/75.2)^0.276' |
+| `e_age_vc` | 0.396 | Table 2 'Vc/F: age, power'; Results '(age/60)^0.396' |
+| `e_wt_cl_q` | 0.75 (fixed) | Simulation equation '(WTKG/70)^0.75' on CL/F; assumed for CLd/F (see Assumptions) |
+| `e_wt_vc_vp` | 1 (fixed) | Assumed standard allometric exponent; Table 2 units 'L/70 kg' |
+| `etalcl`, `etalvc`, covariance | 0.139, 0.193, 0.0464 | Table 2 'IIV_CL/F', 'IIV_Vc/F', 'IIV_CL/F, IIV_VC/F' |
+| `etalktr` | 0.0921 | Table 2 'IIV_ktr' |
+| `propSd` | 0 (fixed) | Proportional error named in the Table 2 footnote (shrinkage 5.17%); estimate not reported |
+| depot -> 6 transits -> central, all at ktr | n/a | Results; Supplementary Fig. 1 |
+| Two-compartment disposition, linear CL | n/a | Results; Supplementary Fig. 1 |
+| `Cc = 1000 * central / vc` | mg/L to ng/mL | Dose in mg, assay in ng/mL (Methods) |
+
+# Typical-value checks
+
+The helpers below dose once daily for 28 days (more than ten terminal
+half-lives of about 35 h) and observe for 72 h after the last dose; NCA uses
+the final 24-hour dosing interval.
+
+```{r helpers}
+tau <- 24
+n_days <- 28
+t_ss <- (n_days - 1) * tau
+obs_after_last <- c(seq(0, 4, by = 0.1), seq(4.5, 24, by = 0.5), seq(25, 72, by = 1))
+
+make_ss_events <- function(subjects, dose) {
+  doses <- tidyr::expand_grid(subjects, time = seq(0, t_ss, by = tau)) |>
+    dplyr::mutate(amt = dose, evid = 1L, cmt = "depot")
+  obs <- tidyr::expand_grid(subjects, time = t_ss + obs_after_last) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(DOSE = dose) |>
+    dplyr::select(id, time, amt, evid, cmt, dplyr::everything()) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ss_nca <- function(sim, events, group) {
+  stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+  conc <- sim |>
+    dplyr::filter(time <= t_ss + tau) |>
+    dplyr::select(id, time, Cc, dplyr::all_of(group))
+  dose <- events |>
+    dplyr::filter(evid == 1) |>
+    dplyr::select(id, time, amt, dplyr::all_of(group))
+  fml_c <- stats::as.formula(paste("Cc ~ time |", group, "+ id"))
+  fml_d <- stats::as.formula(paste("amt ~ time |", group, "+ id"))
+  intervals <- data.frame(
+    start = t_ss, end = t_ss + tau,
+    auclast = TRUE, cmax = TRUE, tmax = TRUE, cmin = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc, fml_c),
+    PKNCA::PKNCAdose(dose, fml_d),
+    intervals = intervals
+  ))
+}
+
+# Disposition half-lives from the individual micro-constants.
+add_half_lives <- function(d) {
+  a <- d$kel + d$k12 + d$k21
+  r <- sqrt(a^2 - 4 * d$kel * d$k21)
+  d$thalf_alpha <- log(2) / ((a + r) / 2)
+  d$thalf_beta <- log(2) / ((a - r) / 2)
+  d
+}
+```
+
+Four typical subjects are solved without random effects: the model reference
+(70 kg, 60 years, CLcr 75.2, fasted), the same subject fed, and the mean
+phase 1 and phase 2 participants of Table 1.
+
+```{r typical}
+typical_subjects <- tibble::tribble(
+  ~subject,               ~WT,  ~AGE, ~CRCL, ~FED,
+  "Reference, fasted",   70.0,  60.0,  75.2,    0,
+  "Reference, fed",      70.0,  60.0,  75.2,    1,
+  "Mean phase 1",        68.3,  36.2,  98.3,    0,
+  "Mean phase 2",        71.0,  64.1,  67.6,    0
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+mod_typical <- rxode2::zeroRe(mod)
+ev_typ <- make_ss_events(typical_subjects, dose = 10)
+sim_typ <- withCallingHandlers(
+  rxode2::rxSolve(
+    mod_typical, events = ev_typ, keep = "subject",
+    atol = 1e-10, rtol = 1e-10, addlKeepsCov = FALSE
+  ),
+  warning = muffle_no_omega
+) |>
+  as.data.frame()
+
+nca_typ <- ss_nca(sim_typ, ev_typ, "subject")
+typ <- as.data.frame(nca_typ) |>
+  dplyr::select(subject, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    sim_typ |>
+      dplyr::filter(time == t_ss) |>
+      add_half_lives() |>
+      dplyr::select(subject, cl, vc, thalf_alpha, thalf_beta),
+    by = "subject"
+  ) |>
+  dplyr::mutate(auc_closed = 1000 * 10 / cl)
+
+# Linear model, F = 1: AUCtau at steady state equals dose / CL exactly. Both
+# sides use the same parameters, so only trapezoid and solver error remain.
+stopifnot(all(abs(typ$auclast / typ$auc_closed - 1) < 0.005))
+
+typ |>
+  dplyr::select(subject, auclast, auc_closed, cmax, tmax, cmin, cl, vc,
+                thalf_alpha, thalf_beta) |>
+  dplyr::rename(
+    "Subject" = subject,
+    "AUCtau (ng*h/mL)" = auclast,
+    "Dose/CL (ng*h/mL)" = auc_closed,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin (ng/mL)" = cmin,
+    "CL/F (L/h)" = cl,
+    "Vc/F (L)" = vc,
+    "t1/2 alpha (h)" = thalf_alpha,
+    "t1/2 beta (h)" = thalf_beta
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value steady state after 10 mg once daily.")
+```
+
+The mean phase 2 patient has t1/2 alpha `r round(typ$thalf_alpha[typ$subject == "Mean phase 2"], 2)` h
+against the 5.83 and 5.74 h means of Table 3, and Vc/F
+`r round(typ$vc[typ$subject == "Mean phase 2"])` L against 207 and 203 L. Food
+lowers ktr by 15% (11.7 to 9.96 1/h), which delays Tmax by about 0.15 h and
+leaves AUC unchanged; Table 3 Tmax lies between 1.13 and 1.27 h in every group.
+
+```{r typical-assert}
+typ_p2 <- typ[typ$subject == "Mean phase 2", ]
+typ_ref <- typ[typ$subject == "Reference, fasted", ]
+typ_fed <- typ[typ$subject == "Reference, fed", ]
+stopifnot(
+  abs(typ_p2$thalf_alpha / 5.83 - 1) < 0.05,
+  abs(typ_p2$vc / 205 - 1) < 0.05,
+  typ_ref$tmax > 1.1, typ_ref$tmax < 1.35,
+  typ_fed$tmax > typ_ref$tmax,
+  abs(typ_fed$auclast / typ_ref$auclast - 1) < 0.005
+)
+```
+
+# Virtual cohorts
+
+Table 3 reports individual steady-state predictions (empirical Bayes estimates)
+for five groups. The cohorts below have 200 subjects per arm. Weight and CLcr are log-normal and age normal, each with the
+Table 1 mean and CV of its study and redrawn when outside the Table 1 range.
+The three covariates are drawn independently. All doses are fasted.
+
+The random effects are drawn in base R from the `ini()` variances and passed
+to the typical-value model as data columns, so the cohort is the same on every
+machine and rxode2 version.
+
+```{r cohort}
+set.seed(20221010)
+draw_in_range <- function(n, mean, cv, lo, hi, log_normal) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    if (log_normal) {
+      sdlog <- sqrt(log(1 + cv^2))
+      x <- stats::rlnorm(n, log(mean) - sdlog^2 / 2, sdlog)
+    } else {
+      x <- stats::rnorm(n, mean, mean * cv)
+    }
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+make_cohort <- function(n, study) {
+  if (study == "Phase 1") {
+    tibble::tibble(
+      AGE = draw_in_range(n, 36.2, 0.227, 20, 49, FALSE),
+      WT = draw_in_range(n, 68.3, 0.167, 49.5, 95.9, TRUE),
+      CRCL = draw_in_range(n, 98.3, 0.167, 65.4, 149, TRUE)
+    )
+  } else {
+    tibble::tibble(
+      AGE = draw_in_range(n, 64.1, 0.198, 22, 83, FALSE),
+      WT = draw_in_range(n, 71.0, 0.239, 40.4, 155, TRUE),
+      CRCL = draw_in_range(n, 67.6, 0.286, 26.7, 129, TRUE)
+    )
+  }
+}
+
+arms <- tibble::tribble(
+  ~group,              ~study,    ~dose,   ~n,
+  "Phase 1, 10 mg",    "Phase 1",    10,  200,
+  "Phase 1, 25 mg",    "Phase 1",    25,  200,
+  "Phase 1, 40 mg",    "Phase 1",    40,  200,
+  "Phase 2, 10 mg",    "Phase 2",    10,  200,
+  "Phase 2, 25 mg",    "Phase 2",    25,  200
+)
+
+omega <- mod$omega
+omega_clvc <- omega[c("etalcl", "etalvc"), c("etalcl", "etalvc")]
+draw_etas <- function(n) {
+  z <- matrix(stats::rnorm(2 * n), ncol = 2) %*% chol(omega_clvc)
+  tibble::tibble(
+    etalcl = z[, 1],
+    etalvc = z[, 2],
+    etalktr = stats::rnorm(n, 0, sqrt(omega["etalktr", "etalktr"]))
+  )
+}
+
+id_offset <- 0
+ev_list <- vector("list", nrow(arms))
+for (i in seq_len(nrow(arms))) {
+  subjects <- make_cohort(arms$n[i], arms$study[i]) |>
+    dplyr::bind_cols(draw_etas(arms$n[i])) |>
+    dplyr::mutate(
+      id = id_offset + dplyr::row_number(),
+      FED = 0,
+      group = arms$group[i]
+    )
+  id_offset <- id_offset + arms$n[i]
+  ev_list[[i]] <- make_ss_events(subjects, dose = arms$dose[i])
+}
+ev_cohort <- dplyr::bind_rows(ev_list)
+
+sim <- withCallingHandlers(
+  rxode2::rxSolve(
+    mod_typical, events = ev_cohort, keep = c("group", "DOSE"),
+    omega = NA, addlKeepsCov = FALSE
+  ),
+  warning = muffle_no_omega
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+# The drawn etas reached the solve: CL/F with covariates removed has the
+# variance of etalcl.
+eta_cl <- with(
+  sim[sim$time == t_ss, ],
+  log(cl / ((WT / 70)^0.75 * (CRCL / 75.2)^0.276)) - log(6.23)
+)
+stopifnot(abs(stats::sd(eta_cl) / sqrt(omega["etalcl", "etalcl"]) - 1) < 0.1)
+```
+
+## Steady-state concentration-time profiles
+
+The 5th, 50th and 95th percentiles of the simulated concentrations after the
+last dose, by group. Residual error is not part of the model (see Assumptions),
+so the bands show between-subject variability only. Compare with the
+prediction-corrected VPC of Chalmers 2022 Figure 2.
+
+```{r fig2, fig.width = 7, fig.height = 5}
+sim |>
+  dplyr::mutate(tad = time - t_ss) |>
+  dplyr::group_by(group, tad) |>
+  dplyr::summarise(
+    p05 = stats::quantile(Cc, 0.05),
+    p50 = stats::median(Cc),
+    p95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25, fill = "steelblue") +
+  geom_line() +
+  facet_wrap(~group, nrow = 2) +
+  scale_y_log10() +
+  scale_x_continuous(breaks = c(0, 12, 24, 36, 48, 72)) +
+  labs(
+    x = "Time since previous dose (h)",
+    y = "Brensocatib concentration (ng/mL)",
+    caption = "Replicates the layout of Chalmers 2022 Figure 2 (simulated median and 90% interval)."
+  )
+```
+
+# PKNCA against Table 3
+
+```{r nca}
+nca_cohort <- ss_nca(sim, ev_cohort, "group")
+nca_res <- as.data.frame(nca_cohort)
+stopifnot(!anyNA(nca_res$PPORRES))
+
+sim_mean <- nca_res |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "tmax", "cmin")) |>
+  dplyr::group_by(group, PPTESTCD) |>
+  dplyr::summarise(value = mean(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = value)
+
+table3 <- tibble::tribble(
+  ~group,             ~auclast, ~cmax, ~tmax, ~cmin,
+  "Phase 1, 10 mg",       1110,  76.2,  1.13,  27.7,
+  "Phase 1, 25 mg",       3660,   257,  1.26,  93.1,
+  "Phase 1, 40 mg",       5420,   401,  1.27,   131,
+  "Phase 2, 10 mg",       1760,   101,  1.27,  54.4,
+  "Phase 2, 25 mg",       4540,   260,  1.27,   140
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_mean,
+  reference = table3,
+  by = "group",
+  units = c(auclast = "ng*h/mL", cmax = "ng/mL", tmax = "h", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. Chalmers 2022 Table 3 steady-state means (AUCtau, Cmax, Tmax, Cmin). * differs by >20%."
+)
+```
+
+The individual parameters behind Table 3 compare the same way. In every
+group of Table 3, CL/F equals the dose divided by the mean AUCtau (for example
+10000 / 5.68 = 1760 ng*h/mL), so the model CL/F below is computed the same
+way, as the harmonic mean of the individual values.
+
+```{r params}
+param_mean <- sim |>
+  dplyr::filter(time == t_ss) |>
+  add_half_lives() |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    cl_model = 1 / mean(1 / cl),
+    vc_model = mean(vc),
+    ta_model = mean(thalf_alpha),
+    tb_model = mean(thalf_beta),
+    .groups = "drop"
+  ) |>
+  dplyr::inner_join(
+    tibble::tribble(
+      ~group,           ~cl_pub, ~vc_pub, ~ta_pub, ~tb_pub,
+      "Phase 1, 10 mg",    9.05,     197,    5.20,    24.3,
+      "Phase 1, 25 mg",    6.83,     141,    4.58,    26.0,
+      "Phase 1, 40 mg",    7.38,     139,    4.54,    25.3,
+      "Phase 2, 10 mg",    5.68,     207,    5.83,    38.5,
+      "Phase 2, 25 mg",    5.51,     203,    5.74,    39.1
+    ),
+    by = "group"
+  )
+
+param_mean |>
+  dplyr::rename(
+    "Group" = group,
+    "CL/F model (L/h)" = cl_model,
+    "CL/F Table 3" = cl_pub,
+    "Vc/F model (L)" = vc_model,
+    "Vc/F Table 3" = vc_pub,
+    "t1/2 alpha model (h)" = ta_model,
+    "t1/2 alpha Table 3" = ta_pub,
+    "t1/2 beta model (h)" = tb_model,
+    "t1/2 beta Table 3" = tb_pub
+  ) |>
+  knitr::kable(digits = 2, caption = "Mean individual parameters against Chalmers 2022 Table 3.")
+```
+
+The phase 2 groups, which hold 157 of the 225 participants, reproduce Table 3:
+AUCtau and Cmin within 2%, Cmax within 6%, and Tmax, CL/F, t1/2 alpha and
+t1/2 beta closely. The simulated mean Vc/F (225-233 L) is about 10% above
+Table 3 (203-207 L). With 36.6% shrinkage on Vc/F, the individual estimates
+behind Table 3 are pulled towards the typical value, while the simulated cohort
+carries the full between-subject variance; the arithmetic mean of a log-normal
+with variance 0.193 is exp(0.193 / 2) = 1.10 times its median.
+
+In the phase 1 groups the model predicts 15-25% higher AUCtau at 25 and 40 mg
+and 30-45% higher Cmin than Table 3, with CL/F of about 5.9 L/h against 6.8-7.4
+L/h and a longer terminal half-life (31-32 h against 25-26 h). Table 3
+summarises the individual estimates of 68 intensively sampled healthy
+participants, which follow their own data. The population model explains the
+difference between healthy participants and patients only through CLcr (on
+CL/F), age (on Vc/F) and weight: it predicts 8% higher CL/F and a 23% smaller
+Vc/F for the mean phase 1 participant than for the mean patient, where Table 3
+shows about 25% higher CL/F and a 30% smaller Vc/F. The paper's dose-selection
+simulations used the phase 2 population, where the model and Table 3 agree.
+
+The phase 1 10 mg group differs further: the paper notes that its
+dose-normalised concentrations were lower than in every other group (Figure 1),
+and its 16 individual estimates average CL/F 9.05 L/h against 6.83 and 7.38 L/h
+at 25 and 40 mg. The model has no dose effect, so it predicts the same CL/F
+for all three phase 1 doses.
+
+```{r nca-assert}
+chk <- sim_mean |>
+  dplyr::inner_join(table3, by = "group", suffix = c("_sim", "_pub"))
+p2 <- chk[grepl("Phase 2", chk$group), ]
+p1_hi <- chk[chk$group %in% c("Phase 1, 25 mg", "Phase 1, 40 mg"), ]
+stopifnot(
+  # Phase 2, the bulk of the data: the expected difference from Table 3 is a
+  # few percent; 20% leaves room for the sampling error of a 200-subject mean
+  # of a quantity with about 45% CV.
+  all(abs(p2$auclast_sim / p2$auclast_pub - 1) < 0.20),
+  all(abs(p2$cmax_sim / p2$cmax_pub - 1) < 0.20),
+  all(abs(p2$cmin_sim / p2$cmin_pub - 1) < 0.20),
+  all(abs(p2$tmax_sim / p2$tmax_pub - 1) < 0.10),
+  # Phase 1 at 25 and 40 mg: the population model sits 10-20% above the
+  # individual estimates of Table 3 (see text); a transcription or unit error
+  # would move these by far more.
+  all(abs(p1_hi$auclast_sim / p1_hi$auclast_pub - 1) < 0.35),
+  all(abs(p1_hi$cmax_sim / p1_hi$cmax_pub - 1) < 0.35)
+)
+```
+
+# Dose-selection simulation
+
+Chalmers 2022 resampled weight and CLcr from the phase 2 population, assigned
+each virtual patient a CL/F with between-subject variability, and computed the
+steady-state exposure as AUCtau = Dose / (CL/F) for 2.5 to 40 mg once daily.
+At 5 mg or lower about 78% of patients fell below the minimum AUCtau of 1150
+ng*h/mL, a threshold identified by recursive partitioning for attaining sputum
+neutrophil elastase below the limit of quantification; at 10 mg or higher more
+than 77% reached it. The paper's simulation equation used the resampled median
+of the CLcr exponent (0.394) rather than the final estimate (0.276); both are
+shown. The individual CL/F values come from the phase 2 arms simulated above.
+The model reproduces both statements: about 80% of patients fall below the
+threshold at 5 mg and about 79% reach it at 10 mg.
+
+```{r dose-selection}
+cl_p2 <- sim |>
+  dplyr::filter(time == t_ss, grepl("Phase 2", group)) |>
+  dplyr::mutate(
+    # Same individual eta on CL/F, with the CLcr exponent of the paper's
+    # simulation equation instead of the final estimate.
+    cl_sim_eq = cl * (CRCL / 75.2)^(0.394 - 0.276)
+  )
+
+dose_levels <- c(2.5, 5, 10, 25, 40)
+dose_tab <- tidyr::expand_grid(dose = dose_levels, cl_p2) |>
+  dplyr::mutate(
+    auc_final = 1000 * dose / cl,
+    auc_sim_eq = 1000 * dose / cl_sim_eq
+  ) |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(
+    median_auc = stats::median(auc_final),
+    pct_below_final = 100 * mean(auc_final < 1150),
+    pct_below_sim_eq = 100 * mean(auc_sim_eq < 1150),
+    pct_above_3810 = 100 * mean(auc_final > 3810),
+    .groups = "drop"
+  )
+
+dose_tab |>
+  dplyr::rename(
+    "Dose (mg QD)" = dose,
+    "Median AUCtau (ng*h/mL)" = median_auc,
+    "% below 1150 (final model)" = pct_below_final,
+    "% below 1150 (CLcr exponent 0.394)" = pct_below_sim_eq,
+    "% above 3810 (final model)" = pct_above_3810
+  ) |>
+  knitr::kable(digits = 1, caption = "Predicted steady-state AUCtau against the exposure thresholds of Chalmers 2022.")
+
+stopifnot(
+  # 5 mg: 'the majority (78%)' below 1150 ng*h/mL.
+  abs(dose_tab$pct_below_final[dose_tab$dose == 5] - 78) < 10,
+  # 10 mg or higher: '> 77%' reach 1150 ng*h/mL.
+  all(100 - dose_tab$pct_below_final[dose_tab$dose >= 10] > 70)
+)
+```
+
+# Exposure-response analyses not packaged
+
+The PK/PD part of Chalmers 2022 is exploratory and is not part of this model:
+
+* The sputum neutrophil elastase endpoint is related to exposure through two
+  AUCtau thresholds found by classification-and-regression-tree partitioning
+  (1150 and 3811 ng*h/mL, with 50%, 72.7% and 86.4% of patients attaining
+  levels below quantification) and through exposure quartiles (Table 4). This
+  is a data-driven partition of the observed patients, not a fitted
+  exposure-response function with estimated parameters.
+* Attaining neutrophil elastase below quantification was associated with a
+  longer time to first pulmonary exacerbation (hazard ratio 0.32, 95% CI
+  0.21-0.48, all patients; 0.29 in brensocatib-treated patients; Figure 3).
+  These are two-group comparisons of a biomarker category with no baseline
+  hazard and no exposure term; exacerbation incidence itself showed no trend
+  with AUCtau (Table 4).
+* The paper's dose-selection outcome probabilities were obtained by
+  bootstrapping the observed outcomes, not from a parametric model.
+* No relationship was found between exposure and adverse events of special
+  interest (Figure 4, Supplementary Table 1).
+
+The thresholds are reproduced in the dose-selection table above so the model's
+exposures can be read against them.
+
+# Assumptions and deviations
+
+* **Residual error.** The footnote of Table 2 reports a shrinkage of 5.17% for
+  a proportional residual error, but its estimate is not printed in the paper
+  or the supplement. `propSd` is fixed to 0; simulations show between-subject
+  variability only, and a user who needs observation noise must supply a
+  value.
+* **Allometric exponents.** The paper states that all parameters depended on
+  body weight by allometric principles but prints no exponents. 0.75 on CL/F
+  is confirmed by the paper's simulation equation; 0.75 on CLd/F and 1 on Vc/F
+  and Vp/F are the standard values. Table 2 gives CLd/F in 'L/h' without the
+  '/70 kg' that labels CL/F, Vc/F and Vp/F; it is scaled here because the text
+  says all parameters were. CLd/F shapes only the distribution phase, so the
+  choice does not change AUCtau. ktr is not scaled (Table 2 unit '1/h').
+* **Random-effect scale.** Table 2 lists 0.139, 0.193 and 0.0921 for the IIV
+  of CL/F, Vc/F and ktr without a unit, and heads the covariance row
+  'Covariance, CV%'. They are taken as variances of log-normal etas: as
+  variances they give CVs of 39% (CL/F) and 47% (Vc/F), consistent with the
+  27-42% CVs of the individual CL/F estimates in Table 3 at a CL/F shrinkage
+  below 1%. 0.0464 is the CL/F-Vc/F covariance (correlation 0.28).
+* **One eta on ktr.** Table 2 reports a single 'IIV_ktr' (shrinkage reported
+  for ktr,fasted); it is applied to both the fasted and the fed rate constant.
+* **Final estimates, not resampling medians.** Table 2 also reports the
+  sampling-importance-resampling statistics, whose medians differ from the
+  final estimates for the covariate exponents (CLcr 0.394 vs 0.276, age 0.540
+  vs 0.396) and IIV of ktr (0.160 vs 0.0921). The resampling 95% intervals
+  exclude the final estimates of Vc/F (198.3-205.4 vs 196 L), CLd/F
+  (6.277-6.423 vs 6.26 L/h) and IIV of ktr (0.134-0.181 vs 0.0921), and only
+  just include those of the two exponents. The Results text states the final
+  values for both covariate relationships, so they are used here. The model uses the final
+  estimates; the dose-selection section shows the effect of the 0.394 CLcr
+  exponent that the paper used in its own simulation equation.
+* **Fed state.** The only fed doses were in phase 1 Part B (high-fat,
+  high-calorie breakfast). The paper does not state how the phase 2 doses were
+  coded; the cohorts above are fasted.
+* **Steady state only.** First-dose data were excluded from the fit, so the
+  model is intended for steady-state predictions; single-dose predictions are
+  an extrapolation.
+* **Covariate cohort.** Age, weight and CLcr are drawn independently from the
+  Table 1 summaries, although CLcr (Cockcroft-Gault) depends on age and weight.
+  This affects the spread of the virtual cohorts, not the model.
+* No erratum or correction to Chalmers 2022 was found in Europe PMC
+  (checked 2026-12-27).
