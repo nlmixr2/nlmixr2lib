@@ -1,0 +1,28 @@
+names:
+- CONC_DOXORUBICIN_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Doxorubicin concentration applied to the medium of an in-vitro cell culture
+  and held constant over the experiment, supplied as an exogenous covariate that drives
+  the drug effect on cell growth. For a nanocarrier formulation it is the doxorubicin
+  content of the complex, not the carrier concentration.
+source_aliases:
+- alias: D
+  note: '`D` -- Frieler 2021 Section 2.7 (Emax drug-efficacy equation).'
+  from: bullet
+example_models:
+- Frieler_2021_doxorubicin_mcf7.R
+- Frieler_2021_doxorubicin_ngqd_mcf7.R
+notes: 'Reference: the driver `D` of the growth-rate reduction `eps = imax * D / (D
+  + ic50)`; 0 for untreated (or carrier-only) control wells. Founding values: 0.00005,
+  0.0005, 0.005 and 0.05 ug/mL over 14 days. Specific scope because the value is bound
+  to doxorubicin and to the in-vitro culture design. Member of the in-vitro applied-drug-concentration
+  `CONC_<drug>_<units>` family. Distinct from `CONC_DNA_BOUND_MAX_DOXORUBICIN_NM`,
+  which is a summary of the simulated DNA-bound intracellular concentration, not the
+  applied medium concentration. Mody 2023 uses an unregistered `CONC_DOXORUBICIN`
+  column in uM for the same concept; convert with the molecular weight of the salt
+  the source used.'
+gloss: canonical for static in-vitro doxorubicin concentration applied to a cancer-cell
+  culture
+section: Drug exposure metrics

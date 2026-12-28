@@ -1,0 +1,375 @@
+---
+title: "Cyclophosphamide (Veal 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cyclophosphamide (Veal 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Veal_2016_cyclophosphamide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Veal_2016_cyclophosphamide"))$description`
+* Article: <https://doi.org/10.1016/j.ejca.2015.12.007> (open access, CC BY)
+* Allometric-scaling method cited by the article: Hill CR et al. 2014,
+  <https://doi.org/10.1007/s40262-014-0153-2>
+
+# Population
+
+Veal 2016 enrolled 49 children and adolescents with B-cell non-Hodgkin's
+lymphoma (Burkitt's lymphoma 86%, diffuse large B-cell lymphoma 14%) at nine
+UK centres. Median age was 11.7 years (range 3.5-18.7), median body weight
+39.2 kg (16.3-138) and median body surface area (BSA) 1.25 m^2 (0.69-2.2);
+42 were male and 7 female, and 86% were White British (Table 1).
+Cyclophosphamide 250 mg/m^2 was given as a 15-min intravenous infusion twice
+daily on days 2, 3 and 4 of the COPADM regimen (six doses). Plasma was sampled
+around the first dose on day 2 (dose 1) and the first dose on day 4 (dose 5):
+before the infusion, at its end, and at 1, 2, 4, 6 and 12 h after its start.
+The NONMEM 7.2 analysis (FOCE with interaction) used 644 samples from 48
+patients on day 2 and 46 on day 4.
+
+The same information is available programmatically via
+`readModelDb("Veal_2016_cyclophosphamide")()$population`.
+
+# Source trace
+
+All values are from the Results section 'Pharmacokinetics' of Veal 2016 unless
+stated otherwise.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: two compartments, IV infusion into central | n/a | Abstract; Results 'Pharmacokinetics' ('two compartment model') |
+| `lcl` (CL at 1.4 m^2, day 2) | log(2.2) L/h | 'CL 2.2 (37%) L/h/1.4 m2' |
+| `lvc` (V1 at 1.4 m^2) | log(18.4) L | 'V1 18.4 (25%) L/1.4 m2' |
+| `lq` (Q at 1.4 m^2) | log(5.2) L/h | 'Q 5.2 (69%) L/h/1.4 m2' |
+| `lvp` (V2 at 1.4 m^2) | log(21.8) L | 'V2 21.8 (19%) L/1.4 m2' |
+| BSA reference | 1.4 m^2 | 'scaled to a standard body surface area of 1.4 m2' |
+| `e_bsa_cl_q`, `e_bsa_vc_vp` | 0.75, 1 (fixed) | Methods 'Pharmacokinetic analysis' ('the same as that used in a previously published analysis [16]'); Hill 2014 Methods ('exponents were fixed to 0.75 and 1.0, for clearances and volumes') |
+| `e_occ2_cl` (day-4 CL fold change) | 2.1 | 'on average CL increased by a factor of 2.1' (OFV change 116); 'No change was apparent for V1' |
+| `etalcl`, `etalvc`, `etalq`, `etalvp` | 37%, 25%, 69%, 19% CV | Mean (coefficient of variation) sentence; omega^2 = log(CV^2 + 1) |
+| `etaiov_cl_1/2`, `etaiov_vc_1/2` | 18%, 21% CV | 'Estimates of IOV were CL 18% and V1 21%' |
+| `addSd` | 0.1 ug/mL | 'composite intra-subject error model were 0.1 ug/ml and 14%' |
+| `propSd` | 0.14 | as above |
+| `Cc <- central / vc` | ug/mL | mg dose / L volume |
+
+# Virtual cohort
+
+The paper's individual data are not public. The cohort below draws BSA from a
+log-normal distribution with median 1.25 m^2 and a log-scale SD of 0.3 (Table 2
+reports BSA 1.24 +/- 0.38 m^2), redrawing values outside the observed range
+0.69-2.2 m^2. Each subject receives 250 mg/m^2 (Table 2: mean dose 314 mg).
+
+```{r cohort}
+set.seed(20160301)
+rxode2::rxSetSeed(20160301)
+
+n_sub <- 200
+draw_bsa <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- exp(rnorm(n, log(1.25), 0.3))
+    out <- c(out, x[x >= 0.69 & x <= 2.2])
+  }
+  out[seq_len(n)]
+}
+subjects <- tibble(id = seq_len(n_sub), BSA = draw_bsa(n_sub)) |>
+  mutate(amt = 250 * BSA)
+summary(subjects$BSA)
+```
+
+The two sampled doses are simulated as separate single-dose profiles in the
+same subject: dose 1 (occasion 1) at time 0 and dose 5 (occasion 2) at 240 h,
+far enough apart that dose 1 has washed out. This separation is an analysis
+device that gives each occasion a clean single-dose AUC from 0 to infinity,
+which is how the paper's empirical-Bayes AUC per dose is defined (dose / CL
+for a linear model).
+
+```{r events}
+t_d5 <- 240
+obs_grid <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72)
+
+doses <- subjects |>
+  tidyr::crossing(occ = 1:2) |>
+  mutate(
+    time = ifelse(occ == 1, 0, t_d5),
+    evid = 1L,
+    cmt = "central",
+    rate = amt / 0.25
+  )
+obs <- subjects |>
+  tidyr::crossing(occ = 1:2, tad = obs_grid) |>
+  mutate(
+    time = ifelse(occ == 1, 0, t_d5) + tad,
+    evid = 0L,
+    cmt = "central",
+    amt = 0,
+    rate = 0
+  ) |>
+  select(-tad)
+events <- bind_rows(doses, obs) |>
+  mutate(OCC = occ) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, rate, cmt, BSA, OCC)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Veal_2016_cyclophosphamide")
+sim <- rxode2::rxSolve(mod, events = events, keep = c("BSA", "OCC")) |>
+  as.data.frame() |>
+  mutate(
+    occasion = ifelse(time < t_d5, "Dose 1", "Dose 5"),
+    tad = ifelse(time < t_d5, time, time - t_d5)
+  )
+```
+
+# Concentration-time profiles
+
+The paper shows no concentration-time figure (Figure 1 plots clearance by
+genotype and Figure 2 progression-free survival). The plot below shows the
+simulated median and 5th-95th percentiles after doses 1 and 5 at the paper's
+sampling window. The paper reports observed Cmax ranges of 9.8-114.6 ug/mL
+after dose 1 and 8.53-53.7 ug/mL after dose 5.
+
+```{r profile-plot, fig.width = 7, fig.height = 4}
+sim |>
+  filter(tad <= 12) |>
+  group_by(occasion, tad) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.5),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~occasion) +
+  scale_y_log10() +
+  labs(
+    x = "Time after start of infusion (h)",
+    y = "Cyclophosphamide (ug/mL)",
+    caption = "Median and 5th-95th percentiles of individual predictions (no residual error)."
+  )
+```
+
+```{r cmax-range}
+sim |>
+  filter(tad <= 12) |>
+  group_by(occasion, id) |>
+  summarise(cmax = max(Cc), .groups = "drop") |>
+  group_by(occasion) |>
+  summarise(
+    `Median Cmax (ug/mL)` = median(cmax),
+    `5th percentile` = quantile(cmax, 0.05),
+    `95th percentile` = quantile(cmax, 0.95),
+    .groups = "drop"
+  ) |>
+  rename(Dose = occasion) |>
+  knitr::kable(digits = 1, caption = "Simulated Cmax from individual predictions (no residual error).")
+```
+
+# Empirical Bayes summaries (Table 2)
+
+Table 2 summarises the empirical Bayes estimates of CL (per m^2 of BSA), V1 and
+AUC by dose as mean +/- SD. The simulated cohort's individual parameters are
+summarised the same way. Empirical Bayes estimates shrink towards the typical
+value, so the simulated SDs are expected to be somewhat wider than the
+published ones; the means are the comparison.
+
+```{r table2}
+indiv <- sim |>
+  filter(tad == 0.25) |>
+  mutate(cl_m2 = cl / BSA) |>
+  select(id, occasion, BSA, cl, cl_m2, vc)
+indiv <- indiv |>
+  left_join(subjects |> select(id, amt), by = "id") |>
+  mutate(auc_mgmlmin = amt / cl * 60 / 1000) # ug*h/mL -> mg/mL*min
+
+published_t2 <- tibble::tribble(
+  ~occasion, ~cl_m2_mean, ~cl_m2_sd, ~vc_mean, ~vc_sd, ~auc_mean, ~auc_sd,
+  "Dose 1", 1.83, 1.07, 17.3, 8.2, 10.3, 5.3,
+  "Dose 5", 3.68, 1.43, 17.4, 7.9, 4.7, 1.7
+)
+sim_t2 <- indiv |>
+  group_by(occasion) |>
+  summarise(
+    cl_m2_mean = mean(cl_m2), cl_m2_sd = sd(cl_m2),
+    vc_mean = mean(vc), vc_sd = sd(vc),
+    auc_mean = mean(auc_mgmlmin), auc_sd = sd(auc_mgmlmin),
+    .groups = "drop"
+  )
+cmp_t2 <- bind_rows(
+  published_t2 |> mutate(source = "Veal 2016 Table 2"),
+  sim_t2 |> mutate(source = "Simulated")
+) |>
+  mutate(
+    `CL (L/h/m^2)` = sprintf("%.2f +/- %.2f", cl_m2_mean, cl_m2_sd),
+    `V1 (L)` = sprintf("%.1f +/- %.1f", vc_mean, vc_sd),
+    `AUC (mg/mL*min)` = sprintf("%.1f +/- %.1f", auc_mean, auc_sd)
+  ) |>
+  select(Dose = occasion, Source = source, `CL (L/h/m^2)`, `V1 (L)`, `AUC (mg/mL*min)`) |>
+  arrange(Dose, Source)
+knitr::kable(cmp_t2, caption = "Mean +/- SD of individual parameters: simulated vs. Table 2.")
+
+pct <- function(sim, ref) 100 * (sim - ref) / ref
+chk <- sim_t2 |> left_join(published_t2, by = "occasion", suffix = c("_sim", "_pub"))
+stopifnot(
+  # Structural: a mis-transcribed CL, V1, BSA reference or exponent moves these
+  # means by tens of percent.
+  all(abs(pct(chk$cl_m2_mean_sim, chk$cl_m2_mean_pub)) < 20),
+  all(abs(pct(chk$vc_mean_sim, chk$vc_mean_pub)) < 20),
+  all(abs(pct(chk$auc_mean_sim, chk$auc_mean_pub)) < 25)
+)
+# Within-subject day-4 / day-2 clearance ratio: the published means give
+# 3.68 / 1.83 = 2.01; the model's fixed effect is 2.1, spread by the IOV draws.
+ratio <- indiv |>
+  select(id, occasion, cl) |>
+  tidyr::pivot_wider(names_from = occasion, values_from = cl) |>
+  mutate(r = `Dose 5` / `Dose 1`)
+median(ratio$r)
+stopifnot(abs(median(ratio$r) - 2.1) / 2.1 < 0.1)
+```
+
+# PKNCA validation
+
+PKNCA computes the single-dose AUC from 0 to infinity for each occasion. For a
+linear model this must equal dose / CL, which is how the paper's AUC is
+derived from the empirical Bayes CL.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, occasion, time = tad, Cc)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, occasion) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, occasion, time, .keep_all = TRUE) |>
+  arrange(id, occasion, time)
+
+dose_df <- subjects |>
+  tidyr::crossing(occasion = c("Dose 1", "Dose 5")) |>
+  mutate(time = 0) |>
+  select(id, occasion, time, amt)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | occasion + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | occasion + id, route = "intravascular", duration = 0.25)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r nca-compare}
+nca_auc <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, occasion, aucinf = PPORRES)
+
+# Paper AUC is in mg/mL*min; 1 mg/mL*min = 1000/60 ug*h/mL.
+published_nca <- tibble::tribble(
+  ~occasion, ~aucinf.obs,
+  "Dose 1", 10.3 * 1000 / 60,
+  "Dose 5", 4.7 * 1000 / 60
+)
+# Table 2 reports means, so compare the simulated mean.
+sim_nca_mean <- nca_auc |>
+  group_by(occasion) |>
+  summarise(aucinf.obs = mean(aucinf), .groups = "drop")
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca_mean,
+  reference = published_nca,
+  by = "occasion",
+  units = c(aucinf.obs = "ug*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Mean AUC0-inf: simulated (PKNCA) vs. Table 2. * differs by >20%.")
+
+# PKNCA AUC against dose / CL from the same simulated subjects. The two sides
+# share the drawn parameters, so the difference is numerical (trapezoid and
+# extrapolation) error only.
+auc_check <- nca_auc |>
+  left_join(indiv |> select(id, occasion, cl), by = c("id", "occasion")) |>
+  left_join(subjects |> select(id, amt), by = "id") |>
+  mutate(pct_diff = 100 * (aucinf - amt / cl) / (amt / cl))
+summary(auc_check$pct_diff)
+stopifnot(
+  abs(median(auc_check$pct_diff)) < 3,
+  quantile(abs(auc_check$pct_diff), 0.9) < 6
+)
+```
+
+# Typical-value check
+
+For a typical subject at the 1.4 m^2 reference (350 mg), the deterministic
+clearance is 2.2 L/h on day 2 and 2.2 x 2.1 = 4.62 L/h on day 4, so AUC0-inf is
+350 / 2.2 = 159 ug*h/mL and 350 / 4.62 = 75.8 ug*h/mL.
+
+```{r typical}
+ev_typ <- events |>
+  filter(id == 1) |>
+  mutate(BSA = 1.4, amt = ifelse(evid == 1, 350, 0), rate = ifelse(evid == 1, 350 / 0.25, 0))
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_typ) |>
+  as.data.frame()
+cl_typ <- c(sim_typ$cl[sim_typ$time == 0.25], sim_typ$cl[sim_typ$time == t_d5 + 0.25])
+cl_typ
+stopifnot(
+  abs(cl_typ[1] - 2.2) < 1e-8,
+  abs(cl_typ[2] - 2.2 * 2.1) < 1e-8
+)
+```
+
+# Assumptions and deviations
+
+- **Allometric exponents.** Veal 2016 states that parameters are scaled to a
+  standard BSA of 1.4 m^2 and that "the approach taken to this scaling was the
+  same as that used in a previously published analysis" (Hill 2014). Hill 2014
+  fixes the exponents at 0.75 for clearances and 1.0 for volumes (with body
+  weight as the size descriptor). The maintainers apply those fixed exponents
+  to BSA. The alternative reading, linear BSA scaling of every parameter
+  (suggested by the per-m^2 units), changes the typical clearance by at most
+  about 19% at the extremes of the observed BSA range (0.69 and 2.2 m^2) and by
+  less than 5% near the cohort median; the Table 2 means cannot separate the
+  two readings.
+- **CYP2B6\*6 and creatinine.** The paper reports that CYP2B6\*1/\*1 patients
+  had a 34% higher CL than carriers of a \*6 allele (OFV change 7.7) and that
+  CL fell as creatinine rose (OFV change 10.6). It does not say whether the
+  printed parameter set includes these effects, gives no coefficient or
+  functional form for creatinine, and its pharmacogenetic comparisons are made
+  on the empirical Bayes CL outside the model. Neither effect is encoded; both
+  are listed in `covariatesDataExcluded`.
+- **CL-V1 correlation.** The model allowed a correlation between the CL and V1
+  random effects, but its value is not reported, so the IIV block is diagonal.
+- **IIV and IOV scale.** CVs are converted with omega^2 = log(CV^2 + 1), the
+  convention used for the cited Hill 2014 analysis.
+- **Pre-dose concentrations on day 4.** Because the timing of the doses between
+  the two sampled occasions was not recorded, the authors initialised the
+  compartments on day 4 with a steady-state zero-order input whose rate varied
+  between patients. This is a data-handling device for the fit and its rate is
+  not reported; it is not part of the packaged model. Simulate the actual
+  dosing history instead.
+- **Day 3 and the second daily dose.** Only dose 1 (day 2, occasion 1) and
+  dose 5 (day 4, occasion 2) were sampled. The model defines clearance on those
+  two occasions only; `OCC` values other than 1 and 2 are outside the fitted
+  model. A user simulating the full six-dose course must choose an occasion for
+  doses 2-4 and 6 (for example occasion 1 for days 2-3 and occasion 2 for
+  day 4), which is an assumption about the time course of the induction.
+- **Analysis device.** The validation places dose 5 at 240 h, instead of 48 h,
+  so that each occasion yields a single-dose AUC0-inf comparable with Table 2.
+- **Residual error.** The composite error is encoded as nlmixr2's combined
+  additive + proportional model with the printed SDs.
+- **Virtual cohort.** BSA is drawn log-normal around the Table 1 median; the
+  BSA formula used by the authors is not stated.
+- No erratum or correction notice was found for this article as of
+  2026-12-24.

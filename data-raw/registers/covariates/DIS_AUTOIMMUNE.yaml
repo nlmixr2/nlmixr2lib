@@ -1,0 +1,38 @@
+names:
+- DIS_AUTOIMMUNE
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the treatment indication is an autoimmune disease,
+  pooled across the specific autoimmune diagnoses present in the cohort, contrasted
+  against a non-autoimmune indication. 1 = autoimmune-disease indication; 0 = non-autoimmune
+  indication (the complement is paper-defined; in `Fromage_2025_mycophenolic_acid.R`
+  it is transplantation). Time-fixed per subject. Use this only when the source pools
+  two or more distinct autoimmune diagnoses into a single estimated level and reports
+  no per-diagnosis effect; when the source names a single autoimmune disease, use
+  that disease's own canonical instead.
+reference_category: 0 (non-autoimmune indication; the complement group is paper-defined
+  -- renal or hepatic transplantation in Fromage 2025).
+source_aliases:
+- alias: AID
+  note: '`AID` -- the abbreviation used in the Fromage 2025 Abstract.'
+  from: bullet
+- alias: Indication
+  note: '`Indication` -- pooled categorical column; decompose into binary `DIS_AUTOIMMUNE
+    = as.integer(Indication == "autoimmune disease")` and document the decomposition
+    in `covariateData[[DIS_AUTOIMMUNE]]$notes`.'
+  from: bullet
+example_models: Fromage_2025_mycophenolic_acid.R
+notes: 'Distinct from the single-disease canonicals `DIS_SLE`, `DIS_RA`, `DIS_UC`,
+  `DIS_PBC`, `DIS_ALOPECIA_AREATA`, `DIS_VITILIGO` and the like: those identify one
+  named diagnosis, whereas `DIS_AUTOIMMUNE` deliberately pools several. Prefer the
+  single-disease canonical whenever the source resolves the diagnosis; `DIS_AUTOIMMUNE`
+  exists because some sources (Fromage 2025 among them, whose autoimmune group holds
+  only 13 patients) have too few subjects per diagnosis to estimate separate effects
+  and therefore pool lupus, lupus nephritis and nephrotic syndrome into one level.
+  A dataset may legitimately carry both `DIS_AUTOIMMUNE = 1` and `DIS_SLE = 1` for
+  the same subject; `DIS_AUTOIMMUNE` must NOT be inferred from the absence of the
+  single-disease indicators, because an autoimmune diagnosis outside the registered
+  set would then be missed. Scope: specific, because the reference complement is paper-defined.'
+gloss: canonical for pooled autoimmune-disease indication indicator
+section: Surgical history / disease state

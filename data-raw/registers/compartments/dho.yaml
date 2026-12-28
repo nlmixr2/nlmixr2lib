@@ -1,0 +1,31 @@
+names:
+- dho
+role: 'Plasma dihydroorotate (DHO), the substrate of dihydroorotate dehydrogenase
+  (DHODH) and the class pharmacodynamic biomarker for DHODH inhibitors. Carried as
+  an indirect-response turnover pool whose first-order degradation rate (`kout`, the
+  DHODH-catalysed oxidation of DHO to orotate) is inhibited by drug, so DHO *accumulates*
+  under inhibition rather than being depleted. State holds a concentration (umol/L).
+  Initialised at the drug-free steady state: `dho(0) <- rbase` with `kin = rbase *
+  kout`.'
+source_aliases:
+- alias: DHO
+  note: '`DHO` -- universal abbreviation in the DHODH-inhibitor literature.'
+  from: bullet
+- alias: dihydroorotate
+  note: '`dihydroorotate` -- expanded form used in figure axes and assay descriptions.'
+  from: bullet
+- alias: R
+  note: '`R` -- the generic response symbol used in the printed indirect-response
+    equation of the founding paper.'
+  from: bullet
+example_models:
+- Na_2025_hosu53_dog.R
+- Na_2025_hosu53_mouse.R
+notes: Because inhibition *blocks* DHO consumption, the steady-state relation under
+  a held drug concentration is `dho_ss = rbase * (1 + (Cc/ic50)^hill)`, i.e. DHO rises
+  to a plateau; do not encode a DHODH inhibitor as a production-inhibition (`kin`-suppression)
+  model. Distinct from the `DHODH_HAP2` and `DHODH_RS3213422` covariate columns of
+  `Hopkins_2015_leflunomide.R`, which are host *genotypes*, not a biomarker state.
+  `DHO` is the canonical UPPERCASE observation-output sibling (next entry).
+gloss: canonical plasma dihydroorotate turnover pool
+section: Endogenous metabolic species

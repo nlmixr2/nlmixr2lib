@@ -1,0 +1,43 @@
+names:
+- kdeath
+type: paper-named-param
+role: 'Constitutive, drug-independent first-order death / loss rate of a cell or bacterial
+  population (1 / time): a tumour state, an immune-cell pool, or bacteria dying naturally
+  in a pathogen-kill model. Covariate effects on it are ordinary `e_<cov>_kdeath`
+  terms, as the adjuvant `e_conmed_mpla_kdeath_lung` in `Franck_2021_amoxicillin_mpla_mouse.R`.
+  Founding use: the `- kd * V` loss term of the von Bertalanffy growth law `dV/dt
+  = p * V^(2/3) - kdeath * V`, which is what makes an untreated tumor plateau at the
+  finite carrying volume `(p / kdeath)^3`. Inside `model` the bare name is `kdeath`;
+  the log-transformed `lkdeath` form is used in `ini` because the rate is strictly
+  positive.'
+source_aliases:
+- alias: kd
+  note: '`kd` -- Yates 2023 notation for the von Bertalanffy natural cell-death rate.'
+  from: bullet
+- alias: kk
+  note: '`kk` -- Cardilin 2022 notation for the natural kill rate, when no drug or
+    radiation term modulates it.'
+  from: bullet
+example_models:
+- Yates_2023_tgi_bertalanffy.R
+- tgi_sat_VonBertalanffy.R
+- tgi_sat_genVonBertalanffy.R
+- Nielsen_2007_semimechanistic_antibiotic_pd.R
+- Franck_2021_amoxicillin_mpla_mouse.R
+- Cardilin_2022_radiation_radiosensitizer_mouse.R
+notes: '**Deliberately not named `kd`, and deliberately not merged into `kk`.** The
+  bare `kd` is already this register''s canonical for the mechanistic *dissociation*
+  rate constant and is in live use with that meaning (`Kleijn_2011_sugammadex_rocuronium.R`,
+  `Hayashi_2007_omalizumab.R`, `Lowe_2009_omalizumab.R`, `Anbari_2023`); overloading
+  it would give one canonical two incompatible roles. The templates `tgi_sat_VonBertalanffy.R`
+  and `tgi_sat_genVonBertalanffy.R` originally used `lkd` for this concept -- they
+  predated the register and were the collision, not the precedent; both were retrofitted
+  to `lkdeath` / `kdeath` on 2026-08-06, so no model in the library now uses `kd`
+  for a cell-death rate. Note that `lkd` is still correct, and widely used, for the
+  *dissociation* constant (~18 models). Distinct also from Cardilin 2018''s `kk`,
+  which is a *drug- or radiation-modulated* kill rate rather than the constitutive
+  loss term encoded here, and from `kdeg` (first-order degradation of a turnover pool,
+  a synthesis/degradation-balance concept rather than a growth-law loss term). Paired
+  with `p`.'
+gloss: canonical constitutive cell-death / loss rate
+section: Paper-named mechanistic parameters

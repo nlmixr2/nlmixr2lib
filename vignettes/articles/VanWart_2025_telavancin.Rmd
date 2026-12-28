@@ -146,7 +146,7 @@ supplement `AAC01382-24-s0001.pdf`.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lcl_nonren` | 0.407 L/h | Table 2, CL block, CL_NR |
+| `lcl_nonrenal` | 0.407 L/h | Table 2, CL block, CL_NR |
 | `lcl_renal` | 1.04 L/h | Table 2, CL block, CL_R,max |
 | `crcl50_cl_renal` | 68.3 mL/min/1.73 m^2 | Table 2, CL block, Baseline CLcr50 |
 | `hill_cl_renal` | 1.88 | Table 2, CL block, Hill coefficient |
