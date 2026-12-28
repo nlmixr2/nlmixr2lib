@@ -1,0 +1,14 @@
+names:
+- STUDY_MS200095_0028
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from study MS200095-0028 (NCT03546608), the phase 1 single-dose
+  (500 mg TF2, fed) study in 6 healthy participants and 12 participants with Child-Pugh
+  A or B hepatic impairment; 0 = record from any of the other 11 studies in the pooled
+  tepotinib analysis.
+reference_category: 0 (all other studies).
+example_models: Xiong_2022_tepotinib.R
+notes: Study-level nuisance effect; set to 0 when simulating new patients.
+gloss: canonical for the tepotinib hepatic impairment study MS200095-0028 indicator
+section: Formulation / assay / study

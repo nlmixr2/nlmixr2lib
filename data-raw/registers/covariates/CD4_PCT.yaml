@@ -1,0 +1,25 @@
+names:
+- CD4_PCT
+type: continuous
+scope: general
+scope_qualifier: CD4 percentage is a standard HIV immunology readout that future HIV,
+  anti-CD4 and immunology extractions are expected to reuse.
+units: '%'
+description: CD4+ T lymphocytes as a percentage of total peripheral-blood lymphocytes,
+  measured by clinical flow cytometry. Baseline or time-varying; document the time
+  resolution per model via `covariateData[[CD4_PCT]]$notes`. An HIV immune-status
+  biomarker that is less sensitive than the absolute count to fluctuations in the
+  total lymphocyte count, and the usual CD4 measure in paediatric HIV cohorts.
+source_aliases:
+- alias: CD4pct
+  note: '`CD4pct` -- Theodore 2026 Table 3 (''beta_Cl,log(CD4pct)'').'
+  from: bullet
+example_models: Theodore_2026_10E8iMab_plwh.R
+notes: 'Reference: typically enters as a centred power term `(CD4_PCT / ref)^exponent`
+  against the cohort median. Document the form and reference value in each model''s
+  `covariateData[[CD4_PCT]]$notes`. Distinct from [[CD4_ABS]] (absolute CD4+ count
+  in cells/mm^3); the two are related through the total lymphocyte count and are not
+  interchangeable. Distinct from [[LYMPH_PCT]], which is lymphocytes as a percentage
+  of total leukocytes rather than CD4+ cells as a percentage of lymphocytes.'
+gloss: canonical for CD4+ T-lymphocyte percentage of total lymphocytes
+section: Infectious disease

@@ -1,0 +1,19 @@
+names:
+- rectum
+role: Rectal mucosal tissue as a sampled drug-distribution compartment (biopsy homogenate).
+  Holds parent drug; the anabolite in the same tissue is `rectum_<metab>`. The observation
+  is `Crectum` (`Crectum_<metab>`). In the founding example it receives drug both
+  from plasma and, through `ka_rectum`, from the end of a gut-transit chain of unabsorbed
+  drug.
+source_aliases:
+- alias: Vr
+  note: '`Vr` (parent) / `Vrtp` (metabolite) -- Leung 2023 Figure 1 and control-stream
+    compartments 6 and 9.'
+  from: bullet
+example_models:
+- Leung_2023_tenofovir.R
+- Leung_2023_emtricitabine.R
+notes: 'See `vagina`. The mucosa, not the large-intestine lumen: the luminal GI segments
+  are `cecum` / `colon` and the transit stages `transit<n>`.'
+gloss: canonical rectal mucosal-tissue compartment
+section: Semi-physiological organ states

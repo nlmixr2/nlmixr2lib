@@ -1,0 +1,546 @@
+---
+title: "Upadacitinib in psoriatic arthritis (Muensterman 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Upadacitinib in psoriatic arthritis (Muensterman 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Muensterman 2022 updates the upadacitinib population PK model with data from
+the two phase III SELECT-PsA trials in psoriatic arthritis (PsA), and fits
+logistic exposure-response models for the efficacy and safety endpoints that
+showed a significant exposure effect. Following the package's policy of
+replicating the authors' structure, each model is its own file and all eight
+share this vignette.
+
+| Model | Endpoint | Structure | Source |
+|---|---|---|---|
+| `Muensterman_2022_upadacitinib` | plasma concentration | 2-compartment, parallel zero-order + first-order absorption with lag | Table S3, NONMEM control stream |
+| `Muensterman_2022_upadacitinib_acr50` | P(ACR50 at week 12) | Emax logistic in Cavg; hsCRP on Emax; age, BMI, population on intercept | Table S4, R code |
+| `Muensterman_2022_upadacitinib_acr70` | P(ACR70 at week 12) | Emax logistic in Cavg; hsCRP on Emax; age, sex, population on intercept | Table S4, R code |
+| `Muensterman_2022_upadacitinib_siga01_wk16` | P(sIGA 0/1 at week 16) | Emax logistic in Cavg | Table S4, R code |
+| `Muensterman_2022_upadacitinib_siga01_wk24` | P(sIGA 0/1 at week 24) | Emax logistic in Cavg | Table S4, R code |
+| `Muensterman_2022_upadacitinib_serious_infection` | P(serious infection to week 24) | linear logistic in Cavg; age on intercept | Table S5 |
+| `Muensterman_2022_upadacitinib_hb_decrease` | P(Hb fall > 2 g/dL at week 24) | Emax logistic in Cavg; age on EC50, baseline Hb on intercept | Table S5 |
+| `Muensterman_2022_upadacitinib_hb_decrease_lln` | P(Hb fall > 2 g/dL and below normal at week 24) | Emax logistic in Cavg; age on EC50 | Table S5 |
+
+* Citation: `r rxode2::rxode(readModelDb("Muensterman_2022_upadacitinib"))$reference`
+* Article: <https://doi.org/10.1111/cts.13146> (open access, with Tables S1-S6,
+  Supplementary Methods, the NONMEM control stream and the R code of the
+  efficacy models)
+
+ACR20 (weeks 12 and 24), ACR50 and ACR70 at week 24 and PASI75 had a
+significant treatment effect but no significant exposure effect; the paper
+fitted no exposure-response model for them and reports no coefficients, so
+there is nothing to package. The same holds for pneumonia, herpes zoster,
+hemoglobin below 8 g/dL, lymphopenia and neutropenia.
+
+```{r load-models}
+# The phase-stratified etas are gated by an indicator, which rxode2 notes as
+# not mu-referenced when parsing; that note is expected for this structure.
+mod_pk <- withCallingHandlers(
+  rxode2::rxode(readModelDb("Muensterman_2022_upadacitinib")),
+  warning = function(w) {
+    if (grepl("mu-referenced", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
+  }
+)
+er_names <- c("acr50", "acr70", "siga01_wk16", "siga01_wk24",
+              "serious_infection", "hb_decrease", "hb_decrease_lln")
+mod_er <- setNames(
+  lapply(er_names, function(nm) rxode2::rxode(readModelDb(paste0("Muensterman_2022_upadacitinib_", nm)))),
+  er_names
+)
+```
+
+# Population
+
+`r mod_pk$population$n_subjects` patients contributed to the population PK
+analysis (Table S1) and 1916 to the exposure-response analyses (Table S2):
+median age 52 years (range 19-83), median weight 84.6 kg, 54% female, 89%
+White and 8% Asian. Two thirds had an inadequate response to non-biologic
+DMARDs (SELECT-PsA 1) and one third to biologic DMARDs (SELECT-PsA 2). Median
+baseline hsCRP was 5.84 mg/L. Patients received placebo or upadacitinib 15 or
+30 mg once daily as the extended-release tablet through week 24.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| CL/F (healthy, IR basis) | 41.3 L/h | Table S3 |
+| Vc/F | 156 L | Table S3 |
+| Q/F, Vp/F | 3.22 L/h, 67.4 L | Table S3 |
+| ER Ka, lag | 0.0539 1/h, 0.153 h | Table S3 |
+| ER zero-order fraction, duration | 73.1%, 3.32 h | Table S3 |
+| ER relative bioavailability | 76.0% | Table S3 |
+| IR Ka, lag | 2.75 1/h, 0.200 h | Table S3 |
+| Patient/healthy CL/F ratio | 0.756 | Table S3 |
+| CrCL, WT exponents on CL/F; WT on Vc/F | 0.258, 0.123; 0.864 | Table S3 |
+| Reference CrCL, WT | 108.7 mL/min, 74 kg | control stream; Table S3 footnote b |
+| ISV CL/F, Vc/F phase I | 20.5%, 24.2% | Table S3 |
+| ISV CL/F, Vc/F phase II/III | 36.3%, 60.7% | Table S3 |
+| ISV ER Ka | 63.8% | Table S3 |
+| Proportional error phase I, II/III; additive | 0.345, 0.559; 0.0809 ng/mL | Table S3 |
+| Absorption / dosing structure | F1, F2, D2, ALAG1 = ALAG2 | control stream `$PK` |
+| Cavg = Dose x Frel / (CL/F x 24 h) | | Supplementary Methods Eq. 6 |
+| ACR50: intercept, Emax, EC50 | -2.42, 2.41, 6.79 ng/mL | Table S4 |
+| ACR50: hsCRP on Emax, BMI, population, age | 0.15, -0.04, 0.38, -0.02 | Table S4 |
+| ACR70: intercept, Emax, EC50 | -4.83, 3.53, 8.50 ng/mL | Table S4 |
+| ACR70: hsCRP on Emax, male, age, DMARD-IR | 0.10, 0.63, -0.02, 0.53 | Table S4 |
+| ACR centring: hsCRP, BMI, age | 5.835 mg/L, 29.60 kg/m^2, 52 years | R code |
+| ACR covariate forms | `exp(Emax)*((CRP/MED)^eff)*CAVG/(CAVG+exp(EC50))` + linear terms | R code |
+| sIGA week 16: intercept, Emax, EC50 | -2.17, 2.83, 9.37 ng/mL | Table S4 |
+| sIGA week 24: intercept, Emax, EC50 | -2.08, 2.57, 7.43 ng/mL | Table S4 |
+| Serious infection: intercept, slope, age | -5.19, 0.04 per ng/mL, 0.07 | Table S5 |
+| Hb > 2 g/dL: intercept, Emax, EC50, age on EC50, baseline Hb | -4.97, 6.84, 102 ng/mL, -2.51, 0.50 | Table S5 |
+| Hb > 2 g/dL and below normal: intercept, Emax, EC50, age on EC50 | -5.79, 6.95, 86.5 ng/mL, -2.82 | Table S5 |
+| Logistic forms (linear, Emax) | | Supplementary Methods Eq. 7-9 |
+
+# Population PK
+
+## Virtual cohort
+
+Weight follows a log-normal distribution fitted to the Table S1 mean (86.8 kg)
+and SD (20.8 kg), truncated at the observed range. Creatinine clearance is not
+tabulated for the PsA cohort; a log-normal with median 108.7 mL/min (the model
+reference) and a 25% coefficient of variation is assumed. Every subject is a
+patient (`DIS_HEALTHY = 0`) in the phase II/III stratum (`STUDY_UPA_PHASE1 =
+0`) taking the extended-release tablet (`FORM_UPA_ER = 1`).
+
+The random effects are drawn in R with `set.seed()` and passed as data columns
+to `zeroRe(mod_pk)`, so the cohort does not depend on the rxode2 random number
+stream (which differs across rxode2 builds and thread counts).
+
+```{r cohort}
+N_ARM <- 200
+om <- diag(mod_pk$omega)
+
+set.seed(20220101)
+make_cohort <- function(n, dose, id_offset) {
+  tibble(
+    id = id_offset + seq_len(n),
+    dose = dose,
+    WT = pmin(pmax(exp(rnorm(n, log(84.6), 0.236)), 41), 188),
+    CRCL = pmin(pmax(exp(rnorm(n, log(108.7), 0.25)), 30), 250),
+    DIS_HEALTHY = 0L, STUDY_UPA_PHASE1 = 0L, FORM_UPA_ER = 1L,
+    etalcl_ph23 = rnorm(n, 0, sqrt(om[["etalcl_ph23"]])),
+    etalvc_ph23 = rnorm(n, 0, sqrt(om[["etalvc_ph23"]])),
+    etalka_er = rnorm(n, 0, sqrt(om[["etalka_er"]]))
+  )
+}
+subjects <- bind_rows(make_cohort(N_ARM, 15, 0), make_cohort(N_ARM, 30, N_ARM))
+summary(subjects[, c("WT", "CRCL")])
+```
+
+## Event table
+
+Each extended-release administration is two dose records at the same time:
+one into `depot` (first-order arm) and one into `central` with `rate = -2`
+(the zero-order arm over the modelled `dur(central)`). Observations sit on the
+`central` state. Steady state is reached well within 10 days (terminal
+half-life about 8-14 h).
+
+```{r events}
+DOSE_TIMES <- seq(0, 216, by = 24)
+OBS_TIMES <- seq(216, 240, by = 0.25)
+expand_rows <- function(df, times) df[rep(seq_len(nrow(df)), each = length(times)), ]
+
+depot_doses <- expand_rows(subjects, DOSE_TIMES) |>
+  mutate(time = rep(DOSE_TIMES, nrow(subjects)), amt = dose, evid = 1L,
+         cmt = "depot", rate = 0)
+central_doses <- depot_doses |> mutate(cmt = "central", rate = -2)
+observations <- expand_rows(subjects, OBS_TIMES) |>
+  mutate(time = rep(OBS_TIMES, nrow(subjects)), amt = NA_real_, evid = 0L,
+         cmt = "central", rate = 0)
+
+# rxSolve() would read a column named `dose`; keep it as `treatment` instead.
+events <- bind_rows(depot_doses, central_doses, observations) |>
+  mutate(treatment = paste(dose, "mg QD")) |>
+  dplyr::select(-dose) |>
+  arrange(id, time, desc(evid))
+stopifnot(length(unique(events$id)) == 2 * N_ARM)
+```
+
+## Simulation
+
+```{r simulate}
+# zeroRe() removes omega and sigma on purpose: the etas come from the data
+# columns, and Cc is the individual prediction. rxode2 notes both the missing
+# omega and the indicator-gated (non-mu-referenced) etas; both are expected.
+sim <- withCallingHandlers(
+  rxode2::rxSolve(rxode2::zeroRe(mod_pk), events, keep = "treatment",
+                  addlKeepsCov = FALSE),
+  warning = function(w) {
+    if (grepl("omega|mu-referenced", conditionMessage(w))) invokeRestart("muffleWarning")
+  }
+) |>
+  as.data.frame()
+stopifnot(nrow(sim) == 2 * N_ARM * length(OBS_TIMES), !anyNA(sim$Cc))
+```
+
+```{r eta-columns-used}
+# The eta data columns must reach the model: individual CL/F has to vary.
+cl_subj <- sim |> group_by(id) |> summarise(cl = first(cl), .groups = "drop")
+stopifnot(sd(log(cl_subj$cl)) > 0.25)
+```
+
+## Replicate Figure 1e-f
+
+```{r figure-1}
+# Replicates the shape of Figure 1e-f of Muensterman 2022 (VPC of
+# concentration versus time since last dose). Simulated individual
+# predictions only; the published VPC adds residual error.
+sim |>
+  mutate(tsld = time - max(DOSE_TIMES)) |>
+  group_by(treatment, tsld) |>
+  summarise(Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+            .groups = "drop") |>
+  ggplot(aes(tsld, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~treatment) +
+  labs(x = "Time since last dose (h)", y = "Upadacitinib concentration (ng/mL)",
+       caption = "Median and 5th-95th percentiles of the simulated cohort at steady state.")
+```
+
+## PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events |>
+  dplyr::filter(evid == 1, cmt == "depot") |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 216, end = 240, cmax = TRUE, cmin = TRUE,
+                        tmax = TRUE, cav = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_long <- as.data.frame(nca_res)[, c("treatment", "id", "PPTESTCD", "PPORRES")]
+stopifnot(!anyNA(nca_long$PPORRES))
+
+nca_long |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = signif(median(PPORRES), 3),
+            p05 = signif(quantile(PPORRES, 0.05), 3),
+            p95 = signif(quantile(PPORRES, 0.95), 3), .groups = "drop") |>
+  dplyr::rename("Treatment" = treatment, "Parameter" = PPTESTCD, "Median" = median,
+                "5th pctile" = p05, "95th pctile" = p95) |>
+  knitr::kable(caption = "Simulated steady-state NCA (dosing interval 216-240 h).")
+```
+
+## Comparison against Table 1
+
+Table 1 gives model-estimated steady-state exposures in PsA as median (5th to
+95th percentile).
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,  ~cav, ~cmax, ~cmin,
+  "15 mg QD",  15.2,  37.6,  4.24,
+  "30 mg QD",  28.9,  74.0,  8.06
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = dplyr::filter(nca_long, PPTESTCD %in% c("cav", "cmax", "cmin")),
+  reference = published,
+  by = "treatment",
+  units = c(cav = "ng/mL", cmax = "ng/mL", cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs. Muensterman 2022 Table 1. * differs from reference by >20%.")
+```
+
+```{r nca-gate}
+# Gate on the centre: a mis-transcribed clearance, bioavailability, dose or
+# unit moves every median by tens of percent.
+gate <- nca_long |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  dplyr::inner_join(tidyr::pivot_longer(published, -treatment, names_to = "PPTESTCD", values_to = "pub"),
+                    by = c("treatment", "PPTESTCD")) |>
+  mutate(pct = 100 * (sim / pub - 1))
+stopifnot(all(abs(gate$pct[gate$PPTESTCD %in% c("cav", "cmax")]) < 15))
+gate
+```
+
+All medians are within 15% of Table 1. Cmin, the exposure most sensitive to
+the tails of the extended-release Ka and Vc/F distributions, is 12-14% above
+the published value. Table 1 summarises individual post hoc estimates in the
+real cohort, whose creatinine clearance distribution is not reported and whose
+sparse sampling shrinks the 60.7% Vc/F and 63.8% Ka variability; this cohort
+assumes the former and draws the latter in full.
+
+## Cavg, the exposure metric of the exposure-response models
+
+Supplementary Methods Equation 6 defines Cavg as Dose x F_rel / (CL/F x 24 h)
+with CL/F on the immediate-release basis. The model returns `cl` and `frel`,
+so the same quantity is available per subject; it equals the NCA `cav` up to
+the trapezoidal error.
+
+```{r cavg}
+cav_subj <- sim |>
+  group_by(id, treatment) |>
+  summarise(CAV = first(frel) * as.numeric(sub(" mg QD", "", first(treatment))) * 1000 /
+              (first(cl) * 24), .groups = "drop")
+chk <- nca_long |>
+  dplyr::filter(PPTESTCD == "cav") |>
+  dplyr::inner_join(cav_subj, by = c("id", "treatment"))
+# Equation 6 is the steady-state identity. After 10 days the few subjects
+# with the slowest extended-release Ka (absorption half-life beyond a day) are
+# still accumulating drug in the depot, so the check is on the centre and a
+# robust quantile rather than on every subject.
+ratio <- chk$PPORRES / chk$CAV
+stopifnot(abs(median(ratio) - 1) < 0.001, quantile(abs(ratio - 1), 0.9) < 0.005)
+
+cav_subj |>
+  group_by(treatment) |>
+  summarise(median = signif(median(CAV), 3), p05 = signif(quantile(CAV, 0.05), 3),
+            p95 = signif(quantile(CAV, 0.95), 3), .groups = "drop") |>
+  mutate(published = c("15.2 (9.59-28.7)", "28.9 (19.1-54.9)")) |>
+  dplyr::rename("Treatment" = treatment, "Median" = median, "5th pctile" = p05,
+                "95th pctile" = p95, "Table 1 median (5th-95th)" = published) |>
+  knitr::kable(caption = "Equation 6 Cavg in the simulated cohort.")
+```
+
+# Exposure-response models
+
+## Virtual exposure-response cohort
+
+The PK cohort above supplies the active arms (its Equation 6 Cavg); a placebo
+arm of the same size has `CAV = 0`. Covariates are drawn from Table S2: age
+normal with mean 51.5 and SD 12.2 years, truncated at 19-83; 53.9% female;
+33.5% bDMARD-IR; hsCRP log-normal with median 5.84 mg/L and mean 11.1 mg/L,
+truncated at 0.2-169. BMI and baseline hemoglobin are not tabulated: BMI is
+log-normal with median 29.6 kg/m^2 (the R-code centring value) and a 20%
+coefficient of variation, and baseline hemoglobin normal with mean 14 g/dL
+(the model's centring value) and SD 1.3 g/dL.
+
+```{r er-cohort}
+set.seed(20220102)
+crp_sdlog <- sqrt(2 * log(11.1 / 5.84))
+er_cov <- bind_rows(
+  tibble(id = 2 * N_ARM + seq_len(N_ARM), treatment = "Placebo", CAV = 0),
+  cav_subj
+) |>
+  mutate(
+    AGE = pmin(pmax(rnorm(n(), 51.5, 12.2), 19), 83),
+    SEXF = rbinom(n(), 1L, 0.539),
+    BIOLOGIC_IR = rbinom(n(), 1L, 0.335),
+    CRP = pmin(pmax(exp(rnorm(n(), log(5.84), crp_sdlog)), 0.2), 169),
+    BMI = exp(rnorm(n(), log(29.6), 0.198)),
+    HGB = rnorm(n(), 14, 1.3),
+    time = 0, evid = 0L,
+    treatment = factor(treatment, c("Placebo", "15 mg QD", "30 mg QD"))
+  )
+stopifnot(all(table(er_cov$treatment) == N_ARM))
+
+predict_er <- function(model, data) {
+  out <- withCallingHandlers(
+    rxode2::rxSolve(rxode2::zeroRe(model), dplyr::select(data, -treatment)),
+    warning = function(w) {
+      if (grepl("omega", conditionMessage(w), fixed = TRUE)) invokeRestart("muffleWarning")
+    }
+  ) |>
+    as.data.frame()
+  prob_col <- grep("^prob_", names(out), value = TRUE)
+  stopifnot(nrow(out) == nrow(data), length(prob_col) == 1, !anyNA(out[[prob_col]]))
+  tibble(id = data$id, treatment = data$treatment, prob = out[[prob_col]])
+}
+er_ind <- bind_rows(lapply(er_names, function(nm) predict_er(mod_er[[nm]], er_cov) |> mutate(model = nm)))
+er_pred <- er_ind |>
+  group_by(model, treatment) |>
+  summarise(pct = 100 * mean(prob), .groups = "drop")
+```
+
+## Comparison against Tables 2 and 3
+
+Tables 2 and 3 give the model-simulated percentage of responders and of
+patients with each safety event at the end of the placebo-controlled period
+(median and 90% prediction interval).
+
+```{r er-compare}
+published_er <- tibble::tribble(
+  ~model,              ~treatment, ~pub, ~lo, ~hi,
+  "acr50",             "Placebo",  11,  7,  15,
+  "acr50",             "15 mg QD", 37,  32, 43,
+  "acr50",             "30 mg QD", 45,  39, 50,
+  "acr70",             "Placebo",  2,   1,  3,
+  "acr70",             "15 mg QD", 14,  10, 19,
+  "acr70",             "30 mg QD", 21,  16, 26,
+  "siga01_wk16",       "Placebo",  10,  7,  14,
+  "siga01_wk16",       "15 mg QD", 40,  34, 45,
+  "siga01_wk16",       "30 mg QD", 49,  43, 55,
+  "siga01_wk24",       "Placebo",  11,  8,  16,
+  "siga01_wk24",       "15 mg QD", 40,  36, 47,
+  "siga01_wk24",       "30 mg QD", 49,  42, 55,
+  "serious_infection", "Placebo",  1,   0,  2,
+  "serious_infection", "15 mg QD", 2,   0,  3,
+  "serious_infection", "30 mg QD", 2,   1,  4,
+  "hb_decrease",       "Placebo",  1,   0,  2,
+  "hb_decrease",       "15 mg QD", 3,   1,  4,
+  "hb_decrease",       "30 mg QD", 4,   2,  7,
+  "hb_decrease_lln",   "Placebo",  0,   0,  2,
+  "hb_decrease_lln",   "15 mg QD", 1,   0,  3,
+  "hb_decrease_lln",   "30 mg QD", 3,   1,  6
+) |>
+  mutate(treatment = factor(treatment, levels(er_cov$treatment)))
+
+er_cmp <- er_pred |>
+  dplyr::left_join(published_er, by = c("model", "treatment")) |>
+  mutate(diff = pct - pub)
+er_cmp |>
+  mutate(pct = round(pct, 1), diff = round(diff, 1), pi = paste0(lo, "-", hi)) |>
+  dplyr::select(model, treatment, pct, pub, pi, diff) |>
+  dplyr::rename("Model" = model, "Treatment" = treatment, "Simulated (%)" = pct,
+                "Table 2/3 median (%)" = pub, "Table 2/3 90% PI (%)" = pi,
+                "Difference (pp)" = diff) |>
+  knitr::kable(caption = "Arm-mean predicted probability vs. Muensterman 2022 Tables 2 and 3.")
+```
+
+```{r er-gate}
+# The covariate cohort is drawn with base R from a fixed seed and the Cavg
+# from data-column etas, so these means do not depend on the rxode2 build.
+# Every arm mean has to fall inside the published 90% prediction interval
+# widened by 1 percentage point for the rounding of the printed integers.
+stopifnot(all(er_cmp$pct >= er_cmp$lo - 1 & er_cmp$pct <= er_cmp$hi + 1))
+```
+
+## Replicate Figures 2 and 4
+
+Figures 2 and 4 draw the predicted response against Cavg. Each curve below is
+the population mean probability over the exposure-response cohort's covariates
+with Cavg set to each grid value.
+
+```{r figures-2-4, fig.height = 7}
+cav_grid <- seq(0, 42, by = 1)
+grid_cov <- er_cov |>
+  dplyr::filter(treatment == "Placebo") |>
+  dplyr::select(-CAV, -id) |>
+  tidyr::crossing(CAV = cav_grid) |>
+  mutate(id = seq_len(n()))
+curves <- bind_rows(lapply(er_names, function(nm) {
+  predict_er(mod_er[[nm]], grid_cov) |>
+    dplyr::left_join(dplyr::select(grid_cov, id, CAV), by = "id") |>
+    group_by(CAV) |>
+    summarise(pct = 100 * mean(prob), .groups = "drop") |>
+    mutate(model = nm)
+}))
+ggplot(curves, aes(CAV, pct)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~model, scales = "free_y", ncol = 2) +
+  labs(x = "Upadacitinib average concentration (ng/mL)", y = "Percentage of patients",
+       caption = "Replicates Figures 2 and 4 of Muensterman 2022 (population-mean predicted response).")
+```
+
+The efficacy curves reach about 10% (ACR50, sIGA) and 2% (ACR70) at zero
+exposure and approach 45-55% (ACR50, sIGA) and 22% (ACR70) at 40 ng/mL, as in
+Figure 2. The safety curves rise from below 1% to 2.5-5% at 40 ng/mL, as in
+Figure 4.
+
+## Increased-exposure scenarios (Table S6)
+
+```{r table-s6}
+s6 <- tibble::tribble(
+  ~model,              ~cav, ~pub,
+  "serious_infection", 15,   1.5, "serious_infection", 19, 1.5,
+  "serious_infection", 23,   1.9, "serious_infection", 27, 2.2,
+  "hb_decrease",       15,   2.6, "hb_decrease",       19, 3.3,
+  "hb_decrease",       23,   3.7, "hb_decrease",       27, 4.8,
+  "hb_decrease_lln",   15,   1.1, "hb_decrease_lln",   19, 1.5,
+  "hb_decrease_lln",   23,   1.9, "hb_decrease_lln",   27, 2.6
+)
+s6_cmp <- curves |>
+  dplyr::inner_join(s6, by = c("model", CAV = "cav")) |>
+  mutate(diff = pct - pub)
+s6_cmp |>
+  mutate(pct = round(pct, 2), diff = round(diff, 2)) |>
+  dplyr::rename("Model" = model, "Cavg (ng/mL)" = CAV, "Simulated (%)" = pct,
+                "Table S6 median (%)" = pub, "Difference (pp)" = diff) |>
+  knitr::kable(caption = "Population-mean risk at fixed Cavg vs. Table S6.")
+stopifnot(abs(median(s6_cmp$diff)) < 1, max(abs(s6_cmp$diff)) < 2)
+```
+
+## Covariate subgroups (Figure 3)
+
+```{r figure-3}
+sub_def <- er_ind |>
+  dplyr::filter(model %in% c("acr50", "acr70")) |>
+  dplyr::left_join(dplyr::select(er_cov, id, AGE, SEXF, BIOLOGIC_IR, CRP, BMI), by = "id") |>
+  mutate(
+    `Population` = ifelse(BIOLOGIC_IR == 1, "bDMARD-IR", "DMARD-IR"),
+    `hsCRP` = ifelse(CRP >= 2.87, "hsCRP >= 2.87 mg/L", "hsCRP < 2.87 mg/L"),
+    `Age` = ifelse(AGE >= 52, "Age >= 52 y", "Age < 52 y"),
+    `Sex` = ifelse(SEXF == 1, "Female", "Male"),
+    `BMI` = ifelse(BMI >= 29.6, "BMI >= 29.6", "BMI < 29.6")
+  ) |>
+  tidyr::pivot_longer(c(Population, hsCRP, Age, Sex, BMI), names_to = "covariate", values_to = "group") |>
+  dplyr::filter(!(model == "acr50" & covariate == "Sex"), !(model == "acr70" & covariate == "BMI")) |>
+  group_by(model, group, treatment) |>
+  summarise(pct = 100 * mean(prob), .groups = "drop")
+ggplot(sub_def, aes(pct, group, colour = treatment)) +
+  geom_point(size = 2) +
+  facet_wrap(~model, scales = "free_y") +
+  labs(x = "Percent of patients", y = NULL, colour = NULL,
+       caption = "Replicates Figure 3 of Muensterman 2022 (model-predicted response by subgroup at week 12).")
+```
+
+The subgroup ordering of Figure 3 is reproduced: DMARD-IR above bDMARD-IR,
+high above low hsCRP on active treatment only (hsCRP acts on Emax), younger
+above older, and males above females for ACR70. The published bDMARD-IR
+placebo response for ACR50 (about 5%) is lower than this cohort gives because
+the covariates are drawn independently here, while in the trials the
+bDMARD-IR patients also differed in age, BMI and hsCRP.
+
+# Assumptions and deviations
+
+* **CL/F-Vc/F covariance.** The control stream estimates a `$OMEGA BLOCK(2)`
+  on CL/F and Vc/F in each phase stratum, but Table S3 reports only the
+  variances. The random effects are encoded as diagonal.
+* **Phase strata.** Every PsA record is in the phase II/III stratum; the
+  phase I variances and residual error in Table S3 were informed only through
+  the prior. They are kept, under `STUDY_UPA_PHASE1`, so the model also
+  describes phase I data as its parent does.
+* **Assay difference.** The Supplementary Methods mention a fixed effect for
+  an 11% bioanalytical difference between the AbbVie laboratory and the
+  laboratory used for samples from China. It appears neither in the published
+  control stream nor in Table S3, so it is not encoded.
+* **Creatinine clearance and BMI in the cohorts** are not tabulated and were
+  assumed as described above; neither affects the centring of any model.
+* **Safety-model covariate forms.** No code was published for the safety
+  models. Age is centred at 52 years (the Table S2 median, and the value the
+  efficacy R code uses) and enters EC50 as `(AGE / 52)^effect`, the
+  continuous-covariate form of the efficacy R code. Baseline hemoglobin
+  enters the intercept linearly about an assumed 14 g/dL: the paper prints
+  neither the centring value nor the baseline distribution. Uncentred, the
+  printed coefficients would give placebo risks of about 17% (serious
+  infection) and 88% (hemoglobin decrease) against the 1% of Table 3. Because
+  this cohort centres hemoglobin on the same 14 g/dL, the arm means above do
+  not depend on that choice; a prediction for a patient with a given absolute
+  baseline hemoglobin does (0.50 logit per g/dL of error in the reference).
+* **Hemoglobin confidence interval.** Table S5 prints the 95% CI of the
+  baseline hemoglobin effect as "0.28; -0.71"; the estimate 0.50 is used as
+  printed (the interval is symmetric about it only as 0.28 to 0.71).
+* **Population term in ACR50.** Table S4 labels it "Relative additive effect
+  of Population on Intercept". The R code uses the same `POPN` column for
+  ACR50 and ACR70, whose row Table S4 names "DMARD-IR"; it is applied to the
+  DMARD-IR group (`1 - BIOLOGIC_IR`), which is the higher-responding group in
+  Figure 3 and reproduces the Table 2 placebo rate.
+* **Cmax-based safety models.** The safety models were also re-estimated with
+  Cmax as the exposure metric for the scenario simulations, but their
+  coefficients are not reported.
+* **Residual error placeholders.** The exposure-response models are fitted to
+  binary outcomes by maximum likelihood; the `addSd_prob_*` terms fixed at
+  0.001 exist only so the models can be solved and are not from the paper.

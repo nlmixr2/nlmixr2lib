@@ -1,0 +1,8 @@
+names:
+- acid
+role: Simvastatin acid active metabolite of simvastatin.
+example_models:
+- Jin_2014_simvastatin.R
+- Ogungbenro_2019_simvastatin.R
+gloss: canonical simvastatin acid suffix
+section: Per-paper additions (2026-05-28 naming audit)

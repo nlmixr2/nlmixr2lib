@@ -1,0 +1,16 @@
+names:
+- tolae
+role: The number of tolerability-related adverse events a patient has over a fixed
+  treatment window, truncated at 3 ("3 or more") and modelled as an ordered-categorical
+  endpoint `tolae ~ c(prob_tolae0, prob_tolae1, prob_tolae2)`. rxode2 numbers the
+  categories from 1, so simulated category k is a count of k - 1 and the unlisted
+  fourth category is "3 or more".
+example_models:
+- TeBrake_2021_rifampicin_tolerability_dose.R
+- TeBrake_2021_rifampicin_tolerability_auc.R
+notes: Holds an ordinal category, not a concentration; the per-category probabilities
+  live in `prob_tolae<k>` / `prob_tolae_ge<k>` (see that entry). A dataset that codes
+  the count itself (0-3) must add 1 before fitting. Distinct from a binary any-adverse-event
+  endpoint.
+gloss: canonical tolerability-related adverse-event count ordinal observation
+section: Standard clinical PD-output biomarkers

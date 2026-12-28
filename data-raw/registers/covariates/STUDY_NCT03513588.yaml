@@ -1,0 +1,21 @@
+names:
+- STUDY_NCT03513588
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant of NCT03513588 (protocol C2541005), the 2-week inpatient
+  phase 1b study of ervogastat in adults with NAFLD; 0 = otherwise.
+reference_category: 0 (the three outpatient phase 2a studies of the Hughes 2025 exposure-response
+  analysis).
+source_aliases:
+- alias: PROT
+  note: '`PROT` -- Hughes 2025 Supplement Code S3 (`IF (PROT.EQ.2541005) INPATPMAX
+    = THETA(18)`); derive `STUDY_NCT03513588 = as.integer(PROT == 2541005)`.'
+  from: bullet
+example_models: Hughes_2025_ervogastat_clesacostat_liverfat.R
+notes: Member of the auto-approved `STUDY_<id>` family. The model keys the effect
+  on the study, so the study label is kept rather than a generic inpatient indicator;
+  the paper attributes the larger placebo response to both the inpatient design and
+  the milder disease of that cohort.
+gloss: canonical for the ervogastat phase 1b inpatient study NCT03513588 indicator
+section: Formulation / assay / study

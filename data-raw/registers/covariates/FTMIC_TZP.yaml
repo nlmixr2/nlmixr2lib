@@ -1,0 +1,24 @@
+names:
+- FTMIC_TZP
+type: continuous
+scope: specific
+units: '%'
+description: Percentage of the dosing interval during which the free piperacillin/tazobactam
+  concentration exceeds the MIC of the challenge isolate
+example_models: Wenker_2024_piperacillin_tazobactam.R
+notes: 'Reference: continuous; the reference is read from the model equations Per-experiment
+  PK/PD index, supplied as a covariate because Wenker 2024 published no structural
+  PK model for the HFIM (Supplementary Methods states only that a model was fit in
+  nlmixr2 to the bioassay concentrations, with the fit shown graphically in Figure
+  S2 and no parameter values reported). Set to 0 for the untreated growth-control
+  experiments, at which the sigmoid term vanishes and the predicted 24 h change reduces
+  to e0. The scale is percent (0-100), NOT a fraction: the fitted ec50 of 51.01 is
+  on the percent scale (Wenker 2024 Figure 1 x-axis, labelled ''Percent of time >
+  MIC''). The HFIM circulates protein-free Mueller-Hinton broth, so the free fraction
+  is 1 and fT>MIC equals T>MIC in this system. Not previously in inst/references/covariate-columns.md;
+  registered with this extraction as the first member of the FTMIC_<DRUG> family,
+  parallel to the AUC_<DRUG> family (AUC_TILM and siblings) for interval-integrated
+  exposure driving a PK/PD-index model. Units: 0-100.'
+gloss: canonical for percentage of the dosing interval during which the free piperacillin/tazobactam
+  concentration
+section: Drug exposure metrics

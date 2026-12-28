@@ -1,0 +1,33 @@
+names:
+- lv_liver
+- lv_spleen
+- lv_pancreas
+- v_liver
+- v_spleen
+- v_pancreas
+type: log-transformed-pk
+role: 'Estimated (apparent) volumes of the bare `liver`, `spleen` and `pancreas` compartments
+  in a compartmental organ-distribution model, so that an organ concentration is the
+  organ amount over its volume (`spleen / v_spleen`). Members of the `lv_<space>`
+  family (`lv_elf`, `lv_kidney`, `lv_brain`) for the reason given under `lv_kidney`:
+  `lvp` / `lvp2` are reserved for numbered peripheral compartments, and a named organ
+  is not one. When the organ carries a catenary `<organ>_deep` sub-compartment observed
+  as one organ, the single `v_<organ>` divides the summed amount (`(liver + liver_deep)
+  / v_liver`). The bare forms are used inside `model()`.'
+source_aliases:
+- alias: VL
+  note: '`VL`, `VS`, `VP` -- Comin 2025 Table 2 and Results equation 5 (whole-body
+    PET glibenclamide).'
+  from: bullet
+example_models:
+- Comin_2025_glibenclamide.R
+- Li_2014_penicillinG_cattle.R
+- Harada_2025_cyanide_pbpk.R
+- Okumura_2025_ergothioneine_pbpk.R
+- Toshimoto_2017_irinotecan_pbpk.R
+notes: In a PET-derived model these are apparent volumes fitted to tissue concentrations,
+  not anatomical volumes; Comin 2025 reports relative standard errors of order 1e5%
+  for VS and VP.
+gloss: canonical log-transformed apparent organ volumes of compartmental organ-distribution
+  models
+section: Paper-named mechanistic parameters

@@ -108,16 +108,16 @@ Terranova_2013_drugC1_cisplatin_mouse <- function() {
     lk21_cisplatin <- fixed(log(47.3)); label("Cisplatin peripheral-to-central rate constant (1/day)") # Supplementary Table 1 'Cisplatin': K21 = 47.3 1/day
 
     # --- Tumor growth and single-agent effects: Supplementary Table 2, Experiment b ---
-    ltumorExpGrowth <- log(0.326); label("Exponential-phase tumor growth rate lambda0 (1/day)") # Supplementary Table 2 Experiment b: lambda0 = 0.326 1/day (7%)
-    ltumorLinGrowth <- log(0.286); label("Linear-phase tumor growth rate lambda1 (g/day)") # Supplementary Table 2 Experiment b: lambda1 = 0.286 g/day (8%)
+    ltumor_exp_growth <- log(0.326); label("Exponential-phase tumor growth rate lambda0 (1/day)") # Supplementary Table 2 Experiment b: lambda0 = 0.326 1/day (7%)
+    ltumor_lin_growth <- log(0.286); label("Linear-phase tumor growth rate lambda1 (g/day)") # Supplementary Table 2 Experiment b: lambda1 = 0.286 g/day (8%)
     # Terranova 2013 keeps the Simeoni 2004 growth equation (Methods, Pharmacodynamic
     # model) without printing psi; Simeoni 2004 sets psi = 20 for a sharp switch.
     psi <- fixed(20); label("Exponential-to-linear growth switch sharpness psi (unitless)") # Simeoni 2004: psi = 20 (not printed in Terranova 2013)
     lrbase_tumor <- log(0.0211); label("Tumor weight at implantation w0 (g)") # Supplementary Table 2 Experiment b: w0 = 0.0211 g (19%)
-    ldamageTransit_drugc1 <- log(0.608); label("Drug C1 damaged-cell transit rate constant k1a (1/day)") # Supplementary Table 2 Experiment b: k1A = 0.608 1/day (15%)
-    ldrugSlope_drugc1 <- log(0.186); label("Drug C1 potency k2a (1/(uM*day))") # Supplementary Table 2 Experiment b: k2A = 0.186 1/(uM*day) (9%)
-    ldamageTransit_cisplatin <- log(0.155); label("Cisplatin damaged-cell transit rate constant k1b (1/day)") # Supplementary Table 2 Experiment b: k1B = 0.155 1/day (>100%)
-    ldrugSlope_cisplatin <- log(1.89); label("Cisplatin potency k2b (1/(uM*day))") # Supplementary Table 2 Experiment b: k2B = 1.89 1/(uM*day) (48%)
+    ldamage_transit_drugc1 <- log(0.608); label("Drug C1 damaged-cell transit rate constant k1a (1/day)") # Supplementary Table 2 Experiment b: k1A = 0.608 1/day (15%)
+    ldrug_slope_drugc1 <- log(0.186); label("Drug C1 potency k2a (1/(uM*day))") # Supplementary Table 2 Experiment b: k2A = 0.186 1/(uM*day) (9%)
+    ldamage_transit_cisplatin <- log(0.155); label("Cisplatin damaged-cell transit rate constant k1b (1/day)") # Supplementary Table 2 Experiment b: k1B = 0.155 1/day (>100%)
+    ldrug_slope_cisplatin <- log(1.89); label("Cisplatin potency k2b (1/(uM*day))") # Supplementary Table 2 Experiment b: k2B = 1.89 1/(uM*day) (48%)
 
     # --- Drug-effect interaction: Results ---
     # The Results print the unit as uM^-2 day^-2; Equation 1 multiplies gamma by
@@ -149,13 +149,13 @@ Terranova_2013_drugC1_cisplatin_mouse <- function() {
     Cc_cisplatin <- central_cisplatin / vc_cisplatin
 
     # --- Tumor growth inhibition (Terranova 2013 Equations 1-3, Figure 1 right panel) ---
-    tumorExpGrowth <- exp(ltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
     rbase_tumor <- exp(lrbase_tumor)
-    damageTransit_drugc1 <- exp(ldamageTransit_drugc1)
-    drugSlope_drugc1 <- exp(ldrugSlope_drugc1)
-    damageTransit_cisplatin <- exp(ldamageTransit_cisplatin)
-    drugSlope_cisplatin <- exp(ldrugSlope_cisplatin)
+    damageTransit_drugc1 <- exp(ldamage_transit_drugc1)
+    drugSlope_drugc1 <- exp(ldrug_slope_drugc1)
+    damageTransit_cisplatin <- exp(ldamage_transit_cisplatin)
+    drugSlope_cisplatin <- exp(ldrug_slope_cisplatin)
 
     killRate_drugc1 <- drugSlope_drugc1 * Cc_drugc1
     killRate_cisplatin <- drugSlope_cisplatin * Cc_cisplatin

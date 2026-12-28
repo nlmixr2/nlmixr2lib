@@ -1,0 +1,18 @@
+names:
+- lcsol_fast
+- lcsol_medium
+- lcsol_slow
+- lkprec_fast
+type: log-transformed-pk
+role: Formulation-suffixed log members of the paper-named `csol` and `kprec`, selected
+  by `FORM_<drug>_<formulation>` indicators and assembled into the bare `csol` / `kprec`
+  inside `model()`. Only a formulation that precipitates carries a `lkprec_<formulation>`
+  member; the others contribute zero.
+source_aliases:
+- alias: cs
+  note: '`cs`, `kpp` -- Coutinho 2025 Table V.'
+  from: bullet
+example_models: Coutinho_2025_itraconazole_ivivc.R
+notes: Ratified by the maintainers 2026-12-24.
+gloss: canonical formulation-suffixed solubility and precipitation coefficients
+section: Log-transformed structural PK parameters

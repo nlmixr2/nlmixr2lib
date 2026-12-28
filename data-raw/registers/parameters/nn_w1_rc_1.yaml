@@ -1,0 +1,19 @@
+names:
+- nn_w1_rc_1
+- nn_w1_rc_2
+- nn_w1_rc_3
+- nn_w1_rc_4
+- nn_w1_rc_5
+type: paper-named-param
+role: Input-to-hidden-layer weights of the five-neuron network that replaces the production
+  term of an indirect-response (`rc` = response-compartment) model. Unitless. In the
+  pmxNODE encoding the weight enters as `-(w^2)`, i.e. squared and negated to enforce
+  a monotone-decreasing response, so only the magnitude is identifiable.
+source_aliases:
+- alias: Wrc_11
+  note: '`Wrc_11` .. `Wrc_15` -- pmxNODE / Monolix names in the Braem 2026 Data S2
+    deposit.'
+  from: bullet
+example_models: Bram_2026_warfarin_node.R
+gloss: canonical NODE input-to-hidden weights, response-compartment production network
+section: Neural-ODE (NODE) network parameters

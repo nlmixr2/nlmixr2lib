@@ -1,0 +1,92 @@
+names:
+- papp_ba
+- papp_ab
+role: Apparent permeability of a drug across a polarised cell monolayer in a Transwell
+  (directional flux) assay, in units of 1e-6 cm/s. `papp_ba` is the **basolateral-to-apical**
+  direction -- the one carrying active efflux by an apically expressed transporter
+  such as BCRP or P-gp -- and `papp_ab` is the reciprocal **apical-to-basolateral**
+  direction. Used as the observation variable in in-vitro concentration-response models
+  fitted to directional flux data, most commonly a saturation curve in which rising
+  donor-side concentration saturates the transporter and the efflux component of permeability
+  decays, e.g. the inhibitory Emax form `emax * (1 - C / (km + C))` driven by the
+  donor-compartment concentration. The efflux ratio the assay exists to measure is
+  `papp_ba / papp_ab`.
+source_aliases:
+- alias: Papp
+  note: '`Papp`, `P_app`, `apparent permeability`, `B-to-A permeability` / `BA` (translate
+    to `papp_ba`), `A-to-B permeability` / `AB` (translate to `papp_ab`) -- always
+    express in 1e-6 cm/s so that `emax` is comparable across models. A source that
+    reports only an undirected "Papp" must be read for its assay direction before
+    a name is chosen; do not default to `papp_ba`.'
+  from: header
+- alias: P_app
+  note: '`Papp`, `P_app`, `apparent permeability`, `B-to-A permeability` / `BA` (translate
+    to `papp_ba`), `A-to-B permeability` / `AB` (translate to `papp_ab`) -- always
+    express in 1e-6 cm/s so that `emax` is comparable across models. A source that
+    reports only an undirected "Papp" must be read for its assay direction before
+    a name is chosen; do not default to `papp_ba`.'
+  from: header
+- alias: BA
+  note: '`Papp`, `P_app`, `apparent permeability`, `B-to-A permeability` / `BA` (translate
+    to `papp_ba`), `A-to-B permeability` / `AB` (translate to `papp_ab`) -- always
+    express in 1e-6 cm/s so that `emax` is comparable across models. A source that
+    reports only an undirected "Papp" must be read for its assay direction before
+    a name is chosen; do not default to `papp_ba`.'
+  from: header
+- alias: papp_ba
+  note: '`Papp`, `P_app`, `apparent permeability`, `B-to-A permeability` / `BA` (translate
+    to `papp_ba`), `A-to-B permeability` / `AB` (translate to `papp_ab`) -- always
+    express in 1e-6 cm/s so that `emax` is comparable across models. A source that
+    reports only an undirected "Papp" must be read for its assay direction before
+    a name is chosen; do not default to `papp_ba`.'
+  from: header
+- alias: AB
+  note: '`Papp`, `P_app`, `apparent permeability`, `B-to-A permeability` / `BA` (translate
+    to `papp_ba`), `A-to-B permeability` / `AB` (translate to `papp_ab`) -- always
+    express in 1e-6 cm/s so that `emax` is comparable across models. A source that
+    reports only an undirected "Papp" must be read for its assay direction before
+    a name is chosen; do not default to `papp_ba`.'
+  from: header
+- alias: papp_ab
+  note: '`Papp`, `P_app`, `apparent permeability`, `B-to-A permeability` / `BA` (translate
+    to `papp_ba`), `A-to-B permeability` / `AB` (translate to `papp_ab`) -- always
+    express in 1e-6 cm/s so that `emax` is comparable across models. A source that
+    reports only an undirected "Papp" must be read for its assay direction before
+    a name is chosen; do not default to `papp_ba`.'
+  from: header
+- alias: emax
+  note: '`Papp`, `P_app`, `apparent permeability`, `B-to-A permeability` / `BA` (translate
+    to `papp_ba`), `A-to-B permeability` / `AB` (translate to `papp_ab`) -- always
+    express in 1e-6 cm/s so that `emax` is comparable across models. A source that
+    reports only an undirected "Papp" must be read for its assay direction before
+    a name is chosen; do not default to `papp_ba`.'
+  from: header
+- alias: papp_ba
+  note: '`Papp`, `P_app`, `apparent permeability`, `B-to-A permeability` / `BA` (translate
+    to `papp_ba`), `A-to-B permeability` / `AB` (translate to `papp_ab`) -- always
+    express in 1e-6 cm/s so that `emax` is comparable across models. A source that
+    reports only an undirected "Papp" must be read for its assay direction before
+    a name is chosen; do not default to `papp_ba`.'
+  from: header
+example_models: Agarwal_2011_sorafenib_bcrp.R
+notes: '**Direction-qualified by design**, ratified by the maintainers (PMC3014301,
+  2026-09-02) over a bare `papp` with the direction recorded only in the Description.
+  The reasoning is the same one that produced the parent-qualified `CP_FRUQUINTINIB_M11_NGML`:
+  directional flux is the whole point of a Transwell assay, both directions are routinely
+  reported in the same paper (the founding example reports both in Figure 3), and
+  a bare `papp` would silently conflate two different measured quantities the first
+  time an A-to-B model were added. The qualified form additionally avoids a namespace
+  collision with `papp`, which already exists in the registry as an `ini()` **parameter**
+  name for in-vitro apparent permeability in `Granda_2024_kynurenicacid_pbpk.R`, `Granda_2024_oseltamivircarboxylate_pbpk.R`
+  and `Granda_2024_tenofovir_pbpk.R` -- note that in those PBPK models `papp` is a
+  fixed input constant feeding a passive-diffusion clearance, whereas `papp_ba` here
+  is a modelled observation. An in-vitro assay output in the same family as `herg_inh`:
+  models observing it carry no inter-individual variability and typically no residual
+  error, because the source is a single fitted concentration-response curve from one
+  cell-culture experiment rather than a population. Distinct from any permeability-surface-area
+  product (`psa`) or PBPK partition coefficient, which are systemic model parameters
+  rather than assay readouts. The data-reduction step that produces the observation
+  from raw receiver-side appearance -- `Papp = (dQ/dt) / (A * C0)` -- is applied before
+  the model is fitted and is not encoded in the model file.'
+gloss: canonical directional apparent permeability across a cell monolayer
+section: Standard clinical PD-output biomarkers
