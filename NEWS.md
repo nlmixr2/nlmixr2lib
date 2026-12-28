@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Isberner 2021 ruxolitinib ([doi:10.1007/s00280-021-04351-w](https://doi.org/10.1007/s00280-021-04351-w)) -- adults with acute and chronic graft-versus-host disease after allogeneic hematopoietic stem cell transplantation.
+- Add Nordmeier 2021 tramadol and U-47700 ([doi:10.1007/s00204-021-03169-y](https://doi.org/10.1007/s00204-021-03169-y)) -- Swabian Hall domestic pigs and single-species allometrically scaled human projections.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

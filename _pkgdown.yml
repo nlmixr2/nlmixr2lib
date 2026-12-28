@@ -15928,8 +15928,12 @@ navbar:
         href: articles/Lee_2019_tramadol.html
       - text: "Tramadol (SoriaChacartegui 2026)"
         href: articles/SoriaChacartegui_2026_tramadol.html
+      - text: "Tramadol human (Nordmeier 2021)"
+        href: articles/Nordmeier_2021_tramadol_u47700.html
       - text: "Tramadol middleAged dog (Itami 2016)"
         href: articles/Itami_2016_tramadol_dog.html
+      - text: "Tramadol pig (Nordmeier 2021)"
+        href: articles/Nordmeier_2021_tramadol_u47700.html
       - text: "Tramadol rr (Chun 2025)"
         href: articles/Chun_2025_tramadol.html
       - text: "Tramadol ss (Chun 2025)"
@@ -16228,6 +16232,10 @@ navbar:
         href: articles/Jia_2024_rhodiola_crenulata.html
       - text: "Tyrosol sod rat (Jia 2024)"
         href: articles/Jia_2024_rhodiola_crenulata.html
+      - text: "U47700 human (Nordmeier 2021)"
+        href: articles/Nordmeier_2021_tramadol_u47700.html
+      - text: "U47700 pig (Nordmeier 2021)"
+        href: articles/Nordmeier_2021_tramadol_u47700.html
       - text: "UDCA (Zuo 2016)"
         href: articles/Zuo_2016_UDCA.html
       - text: "Ubrogepant (Li 2020)"
@@ -20917,6 +20925,7 @@ articles:
   - articles/Nolain_2022_alirocumab
   - articles/Nolan_2024_rHuPH20_antibodies
   - articles/Nonoshita_2020_doripenem
+  - articles/Nordmeier_2021_tramadol_u47700
   - articles/Notario_2024_cotrimoxazole
   - articles/Notario_2026_mitragynine
   - articles/Novakovic_2017_cladribine
