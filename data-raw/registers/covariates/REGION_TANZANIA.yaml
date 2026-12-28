@@ -1,0 +1,27 @@
+names:
+- REGION_TANZANIA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site in Tanzania, 0 = otherwise. Country-level study-site indicator
+  used in multi-country sub-Saharan African trials. In Pillay-Fuentes Lorente 2024
+  the contrast is Tanzania (Pemba Island) versus Cote d'Ivoire, and the paper refers
+  to it as the "study population" covariate rather than by country name.
+reference_category: 0 (non-Tanzania sites; the specific reference set varies per model
+  -- in Pillay-Fuentes Lorente 2024 the reference is Cote d'Ivoire).
+source_aliases:
+- alias: Country
+  note: '`Country`, `study population`.'
+  from: header
+example_models:
+- PillayFuentesLorente_2024_albendazole.R
+- Ngaimisi_2013_efavirenz_cd4.R
+notes: 'Specific scope, following the same pattern as `REGION_MOZAMBIQUE` / `REGION_SUDAN`
+  / `REGION_ZAMBIA`: the canonical models a single Tanzania vs non-Tanzania contrast
+  within one multi-site trial, and the comparator set is paper-specific. Note that
+  a country indicator in this family is a proxy for whatever differs between the study
+  populations (in Pillay-Fuentes Lorente 2024 the authors attribute it to drug-metabolising-enzyme
+  polymorphisms, host-parasite interaction, nutritional status and gut microbiome
+  differences), not to geography as such.'
+gloss: canonical for Tanzania study-site / enrollment-country indicator
+section: Geographic / enrollment-country indicators

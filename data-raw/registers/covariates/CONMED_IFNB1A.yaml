@@ -1,0 +1,25 @@
+names:
+- CONMED_IFNB1A
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient coadministered subcutaneous interferon beta-1a (Rebif or
+  equivalent recombinant IFN beta-1a product) during the observation interval, 0 =
+  no concomitant IFN beta-1a. Time-varying per subject because the source studies
+  enrol both monotherapy and IFN beta-1a combination periods.
+reference_category: 0 (no concomitant IFN beta-1a).
+source_aliases:
+- alias: IFNB1A
+  note: '`IFNB1A` -- used in `Savic_2017_cladribine.R`.'
+  from: bullet
+example_models: Savic_2017_cladribine.R
+notes: Captured at the dose-record level in Savic 2017 (multiple-dose study 26486
+  alternated between cladribine alone and cladribine + IFN beta-1a periods). The interaction
+  mechanism is not definitively established in the source paper; Savic 2017 discusses
+  that the observed effect could alternatively be modelled on bioavailability or interpreted
+  as a period-effect / interoccasion variability artefact. Future cladribine + immunomodulator
+  extractions should reuse this canonical when IFN beta-1a is the specific concomitant
+  agent; register a sibling canonical (e.g. `CONMED_IFNB1B`, `CONMED_IFNALPHA`) if
+  a different interferon species is intended.
+gloss: canonical for concomitant interferon beta-1a coadministration indicator
+section: Concomitant / prior medication

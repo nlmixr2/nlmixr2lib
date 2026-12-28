@@ -1,0 +1,39 @@
+names:
+- DIS_INTELLDIS_MODSEV
+type: binary
+scope: specific
+units: (binary)
+description: '1 = patient has a comorbid **moderate or severe** intellectual disability,
+  0 = no intellectual disability (reference). The canonical threshold is the one used
+  by the founding paper: ICD-10 codes F70-F79 restricted to the moderate-or-severe
+  range, stated by the source as consistent with IQ < 50. Time-fixed per subject.
+  In epilepsy cohorts the covariate is typically a marker of a more severe underlying
+  encephalopathy and correlates strongly with polytherapy, so a model that carries
+  it may be unable to also carry the concomitant-AED indicators without collinearity
+  (see Notes).'
+reference_category: 0 (no intellectual disability, or an intellectual disability milder
+  than the moderate-or-severe threshold).
+example_models: Ogusu_2014_valproic_acid.R
+notes: 'The severity qualifier is load-bearing and belongs in the name, not only in
+  this Description: an unrestricted "any intellectual disability" definition would
+  have a materially different prevalence and a materially different effect size, so
+  it is a **different covariate**, not a looser reading of this one. Register a sibling
+  `DIS_INTELLDIS_ANY` if a future paper uses the unrestricted definition, rather than
+  widening this entry. The severity-suffix pattern follows the established family
+  precedents `DIS_CHF_NYHA2` / `_NYHA3` / `_NYHA4`, [[DIS_OBESE_MORBID]], `DIS_TB_XDR_STRICT`
+  and [[DIS_INFECT_CSSSI_SEV]]. The name deliberately avoids the shorter `DIS_ID`,
+  because `ID` is the universal subject-identifier column in every nlmixr2 / NONMEM
+  dataset and `DIS_ID` reads as "disease identifier" at the use site. **Collinearity
+  warning.** Ogusu 2014 reports that intellectual disability was significantly associated
+  with an increased number of co-administered CBZ, PB and PHT (P < 0.0001), and for
+  that reason dropped [[CONMED_CBZ]], [[CONMED_PB]] and [[CONMED_PHT]] from the final
+  PK-PD model even though each was individually significant -- so a model carrying
+  `DIS_INTELLDIS_MODSEV` on a PD endpoint may legitimately omit the enzyme-inducing-AED
+  indicators it carries on the PK side, and the intellectual-disability coefficient
+  should be read as partly a proxy for that polytherapy. Ratified by the maintainers
+  2026-09-02 (PMC9833552; a register search confirmed `DIS_ID`, `DIS_DD`, "mental
+  retardation", "developmental delay", "learning disability" and "NEURODEV" all absent;
+  [[DIS_FXS]] is fragile X syndrome, a cause of intellectual disability rather than
+  the condition itself).'
+gloss: canonical for complication with moderate or severe intellectual disability
+section: Disease state (cross-population indicators)

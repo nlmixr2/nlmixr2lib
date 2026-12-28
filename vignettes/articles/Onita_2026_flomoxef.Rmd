@@ -1,0 +1,511 @@
+---
+title: "Flomoxef (Onita 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Flomoxef (Onita 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+ui <- rxode2::rxode2(readModelDb("Onita_2026_flomoxef"))
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: <https://doi.org/10.3390/pharmaceutics18101297> (open access,
+  PMC13708099)
+
+Onita and colleagues searched PubMed and J-STAGE for clinical flomoxef studies
+that printed individual serum concentrations, pooled the written values from six
+1987 Japanese studies, and fitted an original two-compartment population PK
+model in NONMEM 7.5. Creatinine clearance (Cockcroft-Gault) is the only
+covariate, on clearance. The model was then used for a stochastic
+probability-of-target-attainment (PTA) analysis of 70% *fT* > MIC for
+extended-spectrum beta-lactamase (ESBL)-producing Enterobacterales, with a
+target MIC of 4 ug/mL chosen from a systematic review of susceptibility data.
+
+The literature search supplied raw concentration-time observations; the model
+is not transcribed from another publication. The supplement (Figures S1-S4,
+Tables S1-S3) contains the search flow charts, covariate screening, stratified
+VPCs and the susceptibility review, but no model code.
+
+# Population
+
+The model was built from **39 adults** contributing **219 total serum
+concentrations** (0.14-162 ug/mL, sampled 0.083-8 h after the dose) from six
+studies (Table 1; Supplementary Table S1). Twenty-four were male and 15 female.
+Age was 58.2 +/- 16.9 years (19-85), body weight 52.7 +/- 12.6 kg (26-92) and
+Cockcroft-Gault creatinine clearance 44.1 +/- 36.5 mL/min (2.5-193.4; median
+36.9). Missing ages (1) and weights (6) were imputed with the median, and CLcr
+values below 5 mL/min were set to 2.5 mL/min. Underlying conditions were lung
+cancer (9), pyelonephritis (3), pneumonia (1), other (3), none (healthy
+volunteers, 4) and unknown (19). Patients received 0.5 g (9), 1.0 g (29) or
+2.0 g (1) as an IV bolus (29) or a 1-h infusion (10).
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | Two-compartment, IV input to central | Results 3.2 ('best described by a two-compartment model') |
+| Covariate model | `CL = thetaCL x (CLcr/36.9)^thetaCLcr` | Table 2 row 'CL (L/h)'; Methods 2.2 power form |
+| Covariate reference | 36.9 mL/min (cohort median) | Table 2 footnote a |
+| `lcl` | log(4.39 L/h) | Table 2, thetaCL |
+| `e_crcl_cl` | 0.474 | Table 2, theta CLcr on CL |
+| `lvc` | log(8.93 L) | Table 2, thetaVcentral |
+| `lq` | log(9.68 L/h) | Table 2, thetaQ |
+| `lvp` | log(8.88 L) | Table 2, thetaVperipheral |
+| `etalcl` | variance 0.208 | Table 2, etaCL |
+| `etalvc` | variance 0.160 | Table 2, etaVcentral |
+| `etalq` | variance 0.0919 | Table 2, etaQ |
+| `etalvp` | variance 0.797 | Table 2, etaVperipheral |
+| `propSd` | sqrt(0.0120) = 0.1095 | Table 2, epsilon (proportional) |
+| `fu` | 0.65 (fixed) | Methods 2.4 |
+| `Cu = fu x Cc` | unbound concentration | Methods 2.4 |
+| PD target | 70% *fT* > MIC, PTA >= 90% defines the breakpoint | Methods 2.4; Table 3 footnote |
+
+## Variance versus standard deviation
+
+Methods 2.2 defines eta as 'normally distributed with mean zero and variance
+omega2', and the Table 2 footnote describes both eta and epsilon by their
+variance. The interindividual entries therefore go into `ini()` unchanged as
+variances, and the residual entry 0.0120 is converted to the standard deviation
+nlmixr2 expects: sqrt(0.0120) = 0.1095, an 11% proportional error. The same
+group's sulbactam and cefazolin models (`Onita_2025_sulbactam`,
+`Onita_2025_cefazolin`) use the same table layout and the same reading. The
+Table 3 replication below, whose breakpoints depend on the spread of the
+interindividual variability, is the end-to-end check of this reading.
+
+# Non-compartmental check of the structural parameters
+
+For a typical subject (random effects zeroed) the NCA clearance must equal
+`4.39 x (CLcr/36.9)^0.474` and the steady-state volume `Vc + Vp = 17.81 L`.
+A single 1 g IV bolus (the dominant regimen of the pooled data) is simulated at
+the cohort median and at the four CLcr values the paper used for its dosing
+simulations.
+
+```{r nca-typical}
+mod <- readModelDb("Onita_2026_flomoxef")
+mod_typ <- rxode2::zeroRe(mod)
+
+crcl_levels <- c(36.9, 10, 30, 60, 90)
+stratum_of <- function(crcl) paste0("CLcr = ", crcl, " mL/min")
+
+ev_typ <-
+  dplyr::bind_rows(lapply(seq_along(crcl_levels), function(i) {
+    dplyr::bind_rows(
+      data.frame(id = i, time = 0, amt = 1000, evid = 1L),
+      data.frame(
+        id = i, time = c(0, seq(0.05, 2, by = 0.05), seq(2.25, 72, by = 0.25)),
+        amt = NA_real_, evid = 0L
+      )
+    ) |>
+      dplyr::mutate(cmt = "central", CRCL = crcl_levels[i])
+  }))
+
+sim_typ <-
+  rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame", keep = "CRCL") |>
+  dplyr::mutate(stratum = stratum_of(.data$CRCL))
+
+# Defensive time-zero record per subject so PKNCA integrates from 0.
+nca_conc <-
+  sim_typ |>
+  dplyr::filter(!is.na(.data$Cc)) |>
+  dplyr::select("id", "time", "Cc", "stratum") |>
+  dplyr::arrange(.data$id, .data$time) |>
+  dplyr::distinct(.data$id, .data$time, .keep_all = TRUE)
+stopifnot(all(tapply(nca_conc$time, nca_conc$id, min) == 0))
+
+nca_dose <-
+  ev_typ |>
+  dplyr::filter(.data$evid == 1L) |>
+  dplyr::mutate(stratum = stratum_of(.data$CRCL)) |>
+  dplyr::select("id", "time", "amt", "stratum")
+
+res_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc, Cc ~ time | stratum + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(nca_dose, amt ~ time | stratum + id,
+    doseu = "mg", route = "intravascular", duration = 0
+  ),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE,
+    half.life = TRUE, cl.obs = TRUE, vss.obs = TRUE
+  )
+))
+
+reference_typ <- data.frame(
+  stratum = stratum_of(crcl_levels),
+  cl.obs = 4.39 * (crcl_levels / 36.9)^0.474,
+  vss.obs = 8.93 + 8.88
+)
+
+tbl_typ <- nlmixr2lib::ncaComparisonTable(
+  simulated = res_typ,
+  reference = reference_typ,
+  by = "stratum",
+  params = c("cl.obs", "vss.obs"),
+  units = c(cl.obs = "L/h", vss.obs = "L")
+)
+knitr::kable(tbl_typ)
+attr(tbl_typ, "footnote")
+```
+
+```{r nca-typical-assert}
+nca_wide <-
+  as.data.frame(res_typ) |>
+  dplyr::filter(.data$PPTESTCD %in% c("cl.obs", "vss.obs")) |>
+  dplyr::select("stratum", "PPTESTCD", "PPORRES") |>
+  tidyr::pivot_wider(names_from = "PPTESTCD", values_from = "PPORRES") |>
+  dplyr::left_join(reference_typ, by = "stratum", suffix = c("", ".ref"))
+# Same parameters on both sides: the only difference is NCA numerical error
+# (trapezoids and terminal extrapolation), so a tight bound is correct.
+stopifnot(
+  all(abs(nca_wide$cl.obs / nca_wide$cl.obs.ref - 1) < 0.002),
+  all(abs(nca_wide$vss.obs / nca_wide$vss.obs.ref - 1) < 0.002)
+)
+```
+
+PKNCA recovers the published clearance at every renal-function level and the
+summed volume, confirming the covariate normalisation and the units (mg dose,
+L volume, so mg/L, numerically equal to the paper's ug/mL). PKNCA labels these
+`CL/F` and `Vss/F`; flomoxef is given intravenously, so F = 1.
+
+The paper reports no NCA of its own. The Discussion quotes 'the estimated mean
+CL in our model was 4.39 L/h in a population with a mean CLcr of 44 mL/min';
+4.39 L/h is thetaCL, the typical value at the median CLcr of 36.9 mL/min.
+
+# Virtual cohort and concentration-time profile
+
+The covariate-model cohort is 200 adults whose CLcr is drawn from a log-normal
+distribution matched to the Table 1 mean and SD (44.1 +/- 36.5 mL/min), redrawn
+until every value lies inside the observed 2.5-193.4 mL/min range. Each
+receives 1 g as an IV bolus, the dominant regimen of the pooled data (29 of 39
+patients at 1 g, 29 of 39 by bolus). Random effects are drawn in base R and
+passed to the solver, so the cohort is identical on every machine.
+
+```{r cohort}
+set.seed(20261297)
+n_vpc <- 200L
+
+crcl_sdlog <- sqrt(log(1 + (36.5 / 44.1)^2))
+crcl_meanlog <- log(44.1) - crcl_sdlog^2 / 2
+draw_crcl <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rlnorm(n, crcl_meanlog, crcl_sdlog)
+    out <- c(out, x[x >= 2.5 & x <= 193.4])
+  }
+  out[seq_len(n)]
+}
+
+omega <- c(etalcl = 0.208, etalvc = 0.160, etalq = 0.0919, etalvp = 0.797)
+draw_etas <- function(n) {
+  as.data.frame(sapply(omega, function(v) rnorm(n, 0, sqrt(v))))
+}
+
+vpc_params <- data.frame(draw_etas(n_vpc), CRCL = draw_crcl(n_vpc))
+summary(vpc_params$CRCL)
+
+ev_vpc <-
+  rxode2::et(amt = 1000, cmt = "central", id = seq_len(n_vpc)) |>
+  rxode2::et(c(0.083, seq(0.25, 8, by = 0.25)), cmt = "central")
+
+sim_vpc <-
+  rxode2::rxSolve(
+    rxode2::zeroRe(mod, "omega"), ev_vpc,
+    params = vpc_params, returnType = "data.frame"
+  )
+```
+
+```{r vpc-figure}
+sim_vpc |>
+  dplyr::group_by(.data$time) |>
+  dplyr::summarise(
+    p10 = quantile(.data$sim, 0.10),
+    p50 = quantile(.data$sim, 0.50),
+    p90 = quantile(.data$sim, 0.90),
+    .groups = "drop"
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(x = .data$time)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = .data$p10, ymax = .data$p90), alpha = 0.25) +
+  ggplot2::geom_line(ggplot2::aes(y = .data$p50)) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time after dose (h)", y = "Total serum flomoxef (ug/mL)",
+    title = "Simulated 1 g IV bolus: median and 10th-90th percentiles",
+    caption = "Compare with Figure 1 of Onita 2026 (prediction-corrected VPC of the pooled data)."
+  )
+```
+
+```{r vpc-medians}
+vpc_medians <-
+  sim_vpc |>
+  dplyr::filter(.data$time %in% c(0.25, 1, 2, 4, 7, 8)) |>
+  dplyr::group_by(.data$time) |>
+  dplyr::summarise(simulated_median = signif(median(.data$sim), 3), .groups = "drop") |>
+  # Observed median line of Figure 1, read by the maintainers from the figure.
+  dplyr::mutate(figure1_observed_median = c(95, 35, 20, 8, 4, 3.5))
+vpc_medians |>
+  dplyr::rename(
+    "Time (h)" = "time",
+    "Simulated median, 1 g bolus (ug/mL)" = "simulated_median",
+    "Figure 1 observed median, read from figure (ug/mL)" = "figure1_observed_median"
+  ) |>
+  knitr::kable()
+
+hl_typ <-
+  as.data.frame(res_typ) |>
+  dplyr::filter(.data$stratum == "CLcr = 36.9 mL/min", .data$PPTESTCD == "half.life") |>
+  dplyr::pull("PPORRES")
+# Figure 1's observed median falls from about 8 to about 3.5 ug/mL between 4
+# and 8 h, a half-life of about 3.4 h. The typical terminal half-life is a
+# deterministic solve, so only the figure read sets the width of this bound.
+stopifnot(hl_typ > 2.5, hl_typ < 4.5)
+```
+
+Figure 1 of the paper is a prediction-corrected VPC of the pooled 0.5-2 g
+doses given by bolus or 1-h infusion, and its late time bins come from whichever
+studies sampled late, so it is a visual comparison only. The simulated 1 g
+bolus starts below the Figure 1 median at 0.25 h and lies about twice above it
+from 4 h on. The terminal slopes agree: the typical terminal half-life at the
+median CLcr is `r round(hl_typ, 2)` h, against about 3.4 h for the decline of
+the observed median between 4 and 8 h. The difference in level therefore
+reflects the dose and renal-function mix of the late-sampled studies, which
+this cohort does not reproduce (the per-patient data are not published), rather
+than a difference in disposition.
+
+# Replication of Table 3: PK/PD breakpoints
+
+This is the paper's primary quantitative result. Each regimen is 1 g given once
+to four times daily as a 0.5-h or 3-h infusion, simulated for typical patients
+at CLcr = 10, 30, 60 and 90 mL/min with interindividual variability on all four
+parameters. The unbound concentration `Cu` (65% free) is compared with each MIC
+from 0.125 to 64 ug/mL; a subject attains the target when `Cu` exceeds the MIC
+for at least 70% of a 24-h window, and the PK/PD breakpoint is the largest MIC
+with a PTA of at least 90%.
+
+The paper computes *fT* > MIC 'as a cumulative percentage over 24 h' without
+saying which 24 h. Both the first day and a steady-state day (72-96 h) are
+computed here from the same solve; steady state reproduces the table more
+closely (see below) and is used for the main comparison. The paper simulated
+1000 subjects per regimen; this vignette uses 200, drawn once and shared by all
+32 scenarios.
+
+```{r pta-simulate}
+set.seed(20261298)
+n_pta <- 200L
+pta_etas <- draw_etas(n_pta)
+mic_ladder <- 2^(-3:6)
+
+scenarios <- tidyr::expand_grid(
+  infusion_h = c(0.5, 3),
+  tau = c(24, 12, 8, 6),
+  crcl = c(90, 60, 30, 10)
+)
+
+pta_scenario <- function(infusion_h, tau, crcl) {
+  ev <-
+    rxode2::et(
+      amt = 1000, dur = infusion_h, ii = tau, addl = 96 / tau - 1,
+      cmt = "central", id = seq_len(n_pta)
+    ) |>
+    rxode2::et(seq(0, 96, by = 0.05), cmt = "central")
+  sim <- rxode2::rxSolve(
+    rxode2::zeroRe(mod), ev,
+    params = data.frame(pta_etas, CRCL = crcl), returnType = "data.frame"
+  )
+  dplyr::bind_rows(lapply(
+    list(c("First 24 h", 0), c("Steady state (72-96 h)", 72)),
+    function(w) {
+      win <- sim[sim$time >= as.numeric(w[2]) & sim$time < as.numeric(w[2]) + 24, ]
+      data.frame(
+        window = w[1], infusion_h = infusion_h, tau = tau, crcl = crcl,
+        mic = mic_ladder,
+        pta = vapply(mic_ladder, function(m) {
+          100 * mean(tapply(win$Cu > m, win$id, mean) >= 0.70)
+        }, numeric(1))
+      )
+    }
+  ))
+}
+
+pta_all <- dplyr::bind_rows(Map(
+  pta_scenario, scenarios$infusion_h, scenarios$tau, scenarios$crcl
+))
+
+breakpoints <-
+  pta_all |>
+  dplyr::group_by(.data$window, .data$infusion_h, .data$tau, .data$crcl) |>
+  dplyr::summarise(
+    breakpoint = if (any(.data$pta >= 90)) max(.data$mic[.data$pta >= 90]) else NA_real_,
+    .groups = "drop"
+  )
+```
+
+```{r pta-table}
+# Table 3 of Onita 2026; NA is the printed '-' (no MIC reached 90% PTA).
+published_tbl3 <-
+  tidyr::expand_grid(
+    infusion_h = c(0.5, 3),
+    tau = c(24, 12, 8, 6),
+    crcl = c(90, 60, 30, 10)
+  ) |>
+  dplyr::mutate(published = c(
+    NA, NA, NA, 0.5, 0.125, 0.25, 1, 4, 1, 1, 4, 8, 2, 2, 4, 16,
+    NA, NA, NA, 0.5, 0.25, 0.5, 2, 4, 2, 2, 4, 8, 4, 4, 8, 16
+  ))
+
+dilutions_between <- function(sim, pub) {
+  dplyr::case_when(
+    is.na(sim) & is.na(pub) ~ 0,
+    is.na(sim) | is.na(pub) ~ NA_real_,
+    TRUE ~ round(log2(sim / pub))
+  )
+}
+
+cmp_tbl3 <-
+  breakpoints |>
+  dplyr::left_join(published_tbl3, by = c("infusion_h", "tau", "crcl")) |>
+  dplyr::mutate(dilutions = dilutions_between(.data$breakpoint, .data$published))
+
+cmp_tbl3 |>
+  dplyr::filter(.data$window == "Steady state (72-96 h)") |>
+  dplyr::arrange(.data$infusion_h, dplyr::desc(.data$tau), dplyr::desc(.data$crcl)) |>
+  dplyr::mutate(regimen = paste0("1 g q", .data$tau, "h, ", .data$infusion_h, "-h infusion")) |>
+  dplyr::select("regimen", "crcl", "published", "breakpoint") |>
+  dplyr::rename(
+    "Regimen" = "regimen",
+    "CLcr (mL/min)" = "crcl",
+    "Published (ug/mL)" = "published",
+    "Simulated (ug/mL)" = "breakpoint"
+  ) |>
+  knitr::kable(
+    caption = "Replication of Table 3 of Onita 2026 (steady-state window): PK/PD breakpoints for 70% fT > MIC. NA = no MIC reached 90% PTA ('-' in the paper)."
+  )
+```
+
+```{r pta-agreement}
+agreement <-
+  cmp_tbl3 |>
+  dplyr::group_by(.data$window) |>
+  dplyr::summarise(
+    exact = sum(.data$dilutions == 0, na.rm = TRUE),
+    one_dilution = sum(abs(.data$dilutions) == 1, na.rm = TRUE),
+    worse = sum(is.na(.data$dilutions) | abs(.data$dilutions) > 1),
+    .groups = "drop"
+  )
+knitr::kable(agreement, caption = "Agreement with the 32 cells of Table 3, by fT > MIC window.")
+
+ss <- agreement[agreement$window == "Steady state (72-96 h)", ]
+stopifnot(
+  # A misread omega scale, unbound fraction or clearance moves whole rows of
+  # the table by two or more dilutions; one dilution is the MIC-ladder
+  # resolution at a PTA near the 90% threshold.
+  ss$worse == 0,
+  ss$exact >= 26
+)
+
+# The cells the dosing recommendations and the prose below rest on.
+bp_ss <- function(infusion_h, tau, crcl) {
+  cmp_tbl3$breakpoint[cmp_tbl3$window == "Steady state (72-96 h)" &
+    cmp_tbl3$infusion_h == infusion_h & cmp_tbl3$tau == tau & cmp_tbl3$crcl == crcl]
+}
+stopifnot(
+  bp_ss(0.5, 12, 10) == 4, bp_ss(3, 12, 10) == 4,
+  bp_ss(3, 6, 60) == 4, bp_ss(3, 6, 90) == 4,
+  bp_ss(3, 8, 30) == 4, bp_ss(0.5, 8, 30) == 2,
+  all(cmp_tbl3$breakpoint[cmp_tbl3$window == "Steady state (72-96 h)" &
+    cmp_tbl3$crcl %in% c(60, 90)] < 8, na.rm = TRUE)
+)
+```
+
+With the steady-state window, `r ss$exact` of 32 cells reproduce the published
+breakpoint exactly and the rest differ by one two-fold dilution, the resolution
+of the MIC ladder for a PTA that sits near the 90% threshold. The first-24-h
+window agrees less well (`r agreement$exact[agreement$window == "First 24 h"]`
+exact) because drug has not yet accumulated to steady state on the first day,
+most of all at low clearance and with frequent dosing.
+
+The paper's dosing recommendations rest on the 4 ug/mL cells. The replication
+reproduces 1 g q12h at CLcr 10 mL/min and 1 g q6h as a 3-h infusion at 60 and
+90 mL/min. At CLcr 30 mL/min it reproduces 1 g q8h as a 3-h infusion, but gives
+2 rather than 4 ug/mL for 1 g q8h as a 0.5-h infusion, one of the
+one-dilution cells. The other conclusion also holds: no regimen reaches the
+moxalactam-derived CLSI breakpoint of 8 ug/mL at CLcr 60 or 90 mL/min, even with
+prolonged infusion.
+
+# Replication of Figure 3: probability of target attainment
+
+```{r pta-figure, fig.height = 8}
+pta_all |>
+  dplyr::filter(.data$window == "Steady state (72-96 h)") |>
+  dplyr::mutate(
+    regimen = factor(paste0("1 g q", .data$tau, "h"),
+      levels = paste0("1 g q", c(24, 12, 8, 6), "h")
+    ),
+    panel = paste0(.data$infusion_h, "-h infusion, CLcr = ", .data$crcl, " mL/min"),
+    panel = factor(.data$panel, levels = unique(.data$panel))
+  ) |>
+  ggplot2::ggplot(ggplot2::aes(
+    x = .data$mic, y = .data$pta,
+    colour = .data$regimen, shape = .data$regimen
+  )) +
+  ggplot2::geom_line() +
+  ggplot2::geom_point() +
+  ggplot2::geom_hline(yintercept = 90, linetype = "dotted") +
+  ggplot2::facet_wrap(~panel, ncol = 4) +
+  ggplot2::scale_x_log10(breaks = mic_ladder, labels = format(mic_ladder)) +
+  ggplot2::labs(
+    x = "MIC (ug/mL)", y = "PTA, 70% fT > MIC (%)", colour = NULL, shape = NULL,
+    caption = "Replicates Figure 3 of Onita 2026; dotted line is the 90% threshold."
+  ) +
+  ggplot2::theme(
+    legend.position = "bottom",
+    axis.text.x = ggplot2::element_text(angle = 90, vjust = 0.5)
+  )
+```
+
+# Assumptions and deviations
+
+* **Omega and sigma scale.** The Table 2 interindividual and residual entries
+  are read as variances, as the Methods and the table footnote define them;
+  the residual SD is sqrt(0.0120) = 0.1095. The Table 3 replication supports
+  this reading.
+* **fT > MIC window.** The paper does not say which 24 h it used. A
+  steady-state day (72-96 h) reproduces Table 3 better than the first day and
+  is used for the comparison; both are shown.
+* **Simulation size.** 200 virtual subjects per scenario instead of the
+  paper's 1000, with random effects drawn in base R so that the result is the
+  same on every machine. Residual error is not part of the PTA (the paper
+  simulated with the fixed-effects parameters and interindividual variance).
+* **Covariate range.** The authors restricted their PTA analysis to
+  CLcr <= 90 mL/min because the model under-predicted observed concentrations
+  at 90-120 mL/min (Discussion; Figure S3A); the same caution applies to users
+  of this model.
+* **Creatinine clearance.** Cockcroft-Gault in raw mL/min (not normalised to
+  body surface area); values below 5 mL/min were entered as 2.5 mL/min in the
+  analysis data set.
+* **Covariate-screening table.** Supplementary Table S2 lists the CL-CLcr
+  model with an objective-function drop of 1.57 and 'p < 0.05', which would
+  need a drop of at least 3.84 for one parameter; the base and CL-CLcr OFVs
+  printed in the same table (1011.4 and 1009.8) also give 1.6. The model is
+  encoded as printed in Table 2 regardless.
+* **Virtual cohort for the concentration profile.** CLcr is drawn from a
+  log-normal distribution matched to the Table 1 mean and SD and truncated to
+  the observed range by redrawing; the paper's per-patient values are not
+  published.
+* **Errata.** No erratum or correction was found for this article (checked
+  2026-12-24).

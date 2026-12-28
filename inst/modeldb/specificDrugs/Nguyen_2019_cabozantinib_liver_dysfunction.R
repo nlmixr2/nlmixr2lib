@@ -15,6 +15,8 @@ Nguyen_2019_cabozantinib_liver_dysfunction <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
   dosing <- c("depot1", "central")
 
+  paper_specific_parameters <- c("lalag1")
+
   compartmentData <- list(
     depot1 = list(analyte = "cabozantinib", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "cabozantinib", units = "mg", specimen = "plasma", verified = TRUE),

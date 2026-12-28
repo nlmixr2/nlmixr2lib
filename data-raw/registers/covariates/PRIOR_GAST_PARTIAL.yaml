@@ -1,0 +1,17 @@
+names:
+- PRIOR_GAST_PARTIAL
+type: binary
+scope: general
+units: (binary)
+description: Prior partial gastrectomy indicator, 1 = the patient underwent a partial
+  (subtotal) gastrectomy before the modelled treatment, 0 = otherwise (no gastrectomy,
+  or a total gastrectomy, which is coded by `PRIOR_GAST_TOTAL`). Time-fixed per subject.
+reference_category: 0 (no partial gastrectomy).
+example_models: Jacobs_2019_capecitabine.R
+notes: Use with `PRIOR_GAST_TOTAL` when a source estimates separate effects for partial
+  and total gastrectomy; the two are mutually exclusive and both 0 is the no-gastrectomy
+  reference. Use `PRIOR_GAST` when the source pools the two. Esophagogastrectomy is
+  not covered by either indicator unless the source says so (Jacobs 2019 tested it
+  separately and did not retain it).
+gloss: canonical for prior partial gastrectomy
+section: Surgical history / disease state

@@ -1,0 +1,33 @@
+names:
+- AUC_CBZ
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Daily area under the plasma concentration-time curve of carbamazepine
+  (CBZ; typically as controlled-release CBZ-CR) at steady state (mg*h/L), used as
+  the drug-exposure covariate on the seizure hazard in time-to-seizure models of CBZ
+  anti-epileptic therapy. Dose-step-varying (the value tracks the patient''s currently
+  assigned CBZ-CR target dose level: 200 -> 400 -> 800 -> 1200 mg/day in the Lindauer
+  2017 SP0993 design). Set to 0 for subjects not on carbamazepine so the centred-deviation
+  covariate contribution is gated by a treatment-arm indicator (`CONMED_LCM` in Lindauer
+  2017; equivalent to `1 - CONMED_CBZ` for that design) inside the model rather than
+  by the covariate value itself. Units: document per-model via `covariateData[[AUC_CBZ]]$units`
+  if a different exposure unit is reported.'
+source_aliases:
+- alias: AUC_CBZ
+  note: '`AUC_CBZ` -- printed name in Lindauer 2017 Table 3 (rows `AUC_CBZ * k1` and
+    `AUC_CBZ * k2`); the paper computes per-subject daily AUC from an empirical-Bayes
+    clearance estimate of a previously published carbamazepine popPK model (Lindauer
+    2017 Section 2.3).'
+  from: bullet
+example_models: Lindauer_2017_lacosamide_seizure.R
+notes: 'Reference: enters via centred-deviation form `slope * (AUC_CBZ - AUC_ref)`.
+  Reference value observed: 132 mg*h/L (Lindauer 2017 SP0993 typical daily AUC at
+  the first CBZ-CR target dose 400 mg/day for a 70-kg patient; Lindauer 2017 Section
+  3.4 first paragraph). Specific scope; carbamazepine-specific. Distinct from `CONMED_CBZ`
+  -- `CONMED_CBZ` is the binary carbamazepine coadministration indicator (used in
+  models where the effect of CBZ enters as a categorical on / off shift, e.g., Schoemaker
+  2017 brivaracetam), while `AUC_CBZ` carries the magnitude of CBZ exposure and is
+  used when the effect scales with dose. Follows the `AUC_<DRUG>` sibling family.'
+gloss: canonical for daily AUC of carbamazepine at steady state
+section: Drug exposure metrics

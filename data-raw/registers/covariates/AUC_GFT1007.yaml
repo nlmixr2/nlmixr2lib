@@ -1,0 +1,26 @@
+names:
+- AUC_GFT1007
+type: continuous
+scope: specific
+units: umol*h/L
+description: 'Per-subject (time-fixed) area under the GFT1007 plasma concentration-time
+  curve over the once-daily elafibranor dosing interval at steady state, supplied
+  as a static drug-exposure column to the sequentially fitted exposure-response model.
+  Ooi 2026 Supplementary Datafile S6 `$PK` computes it as `F * dose_mg / CL * 1e6
+  / 386.51` (CL in mL/h, GFT1007 molecular weight 386.51 g/mol). Units: Document per-model
+  via `covariateData[[AUC_GFT1007]]$units`.'
+source_aliases:
+- alias: AUCSSM
+  note: '`AUCSSM` -- the variable name in Ooi 2026 Supplementary Datafile S6 `$PK`.'
+  from: bullet
+example_models: Ooi_2026_elafibranor_alptb.R
+notes: 'Reference: enters only through the sum `AUC_ELA + AUC_GFT1007`. Set to 0 for
+  placebo arms. Member of the `AUC_<DRUG>` family; sibling of `AUC_ELA`. The two enter
+  only as a sum because elafibranor and GFT1007 were shown to be equipotent (Ooi 2026
+  Methods 2.3.2). Compute it from `modellib(''Ooi_2026_elafibranor_gft1007'')`. Note
+  that the source converts the milligram dose to moles with the METABOLITE molecular
+  weight here and with the PARENT molecular weight for `AUC_ELA`, a 0.5% difference
+  that is reproduced as published rather than harmonised.'
+gloss: canonical for steady-state dosing-interval AUC of GFT1007, the active elafibranor
+  metabolite
+section: Drug exposure metrics

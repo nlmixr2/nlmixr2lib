@@ -1,0 +1,18 @@
+names:
+- cot
+role: Cotinine, the major proximate metabolite of nicotine (about 80 percent of hepatic
+  nicotine metabolism) and the standard long-half-life biomarker of nicotine exposure.
+  Used by nicotine PBPK / popPK extractions that carry a cotinine sub-model alongside
+  the parent.
+source_aliases:
+- alias: AVBM
+  note: '`AVBM` / `AABM` / `AML` / `AMR` / `AMM` / `AMF` / `AMS` -- Salehi 2025 and
+    Rostami 2022 nicotine PBPK MCSim listings, where the metabolite states carry an
+    infix `M` rather than a suffix.'
+  from: bullet
+example_models: Salehi_2025_nicotine_pbpk.R
+notes: Short-form suffix consistent with the register's other short metabolite suffixes
+  (`3oh`, `7oh`, `8oh`, `cloca`). Nicotine glucuronide, the other named nicotine conjugate,
+  reuses the existing generic `gluc` suffix rather than earning its own.
+gloss: canonical cotinine suffix
+section: Miscellaneous metabolite suffixes
