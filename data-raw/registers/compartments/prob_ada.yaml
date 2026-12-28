@@ -1,0 +1,17 @@
+names:
+- prob_ada
+role: Probability (0..1) that a patient becomes anti-drug-antibody (ADA) positive
+  at any post-baseline assessment during a course of treatment with a biologic, output
+  by a static (per-patient, no time dimension) logistic model of baseline predictors.
+example_models:
+- Eser_2021_infliximab_ada.R
+- Mould_2026_infliximab_ada.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A cumulative
+  on-study incidence, so its value depends on the assay, the sampling schedule and
+  the study duration of the founding trial (Eser 2021: bridging electrochemiluminescent
+  assay at weeks 0, 14, 30 and 54). **Distinct from `s_adapos`**, the time-varying
+  ADA-positive state probability of a continuous-time Markov immunogenicity model,
+  and from the covariates `ADA_POS` / `ADA_TITER`, which carry a measured ADA status
+  as model input.'
+gloss: canonical probability of anti-drug antibody formation during treatment
+section: Paper-specific PD-endpoint output states

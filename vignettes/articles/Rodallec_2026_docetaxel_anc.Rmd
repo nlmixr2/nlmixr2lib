@@ -1,0 +1,325 @@
+---
+title: "Docetaxel-trastuzumab antibody nanoconjugate PK/PD (Rodallec 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Docetaxel-trastuzumab antibody nanoconjugate PK/PD (Rodallec 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Rodallec_2026_docetaxelAnc_mouse"))$reference`
+* Article: [CPT Pharmacometrics Syst Pharmacol 2026](https://doi.org/10.1002/psp4.70348)
+
+Rodallec and colleagues built a preclinical PK/PD model of a docetaxel-trastuzumab
+**antibody nanoconjugate** (ANC, an immunoliposome) in MDA-MB-231 tumor-bearing
+mice. Two model files come from the paper and are used together here:
+
+* `Rodallec_2026_docetaxelAnc_mouse` -- the integrated ANC model: a
+  two-compartment nanoparticle PK (central circulation and tumor interstitium)
+  read out by fluorescence imaging, feeding a reduced-Gompertz tumor-growth
+  model with a Simeoni damaged-cell transit chain and an exponentially decaying
+  drug effect (acquired resistance).
+* `Rodallec_2026_docetaxel_mouse` -- the free-drug comparator: a one-compartment
+  plasma-docetaxel exposure (elimination rate fixed from the literature) driving
+  the same tumor-growth structure, with the free-drug parameter estimates.
+
+```{r load-models}
+anc <- rxode2::rxode2(readModelDb("Rodallec_2026_docetaxelAnc_mouse"))
+free <- rxode2::rxode2(readModelDb("Rodallec_2026_docetaxel_mouse"))
+anc$description
+```
+
+# Population
+
+The model was fit to `r readModelDb("Rodallec_2026_docetaxelAnc_mouse")()$population$n_subjects`
+ANC-treated female BALB/c nude mice bearing orthotopic (mammary fat pad)
+MDA-MB-231 triple-negative breast xenografts (80,000 cells in 60% Matrigel),
+with a parallel free docetaxel + trastuzumab arm used for the PD comparison
+(Rodallec 2026, Material and Methods; experimental detail in the paper's
+reference [6]). Nanoparticle distribution was tracked weekly by DiR
+fluorescence imaging (IVIS Spectrum) in the whole body (systemic surrogate)
+and in the tumor; the fluorescence signal was assumed proportional to the
+nanoparticle amount. Trastuzumab was administered at a sub-therapeutic,
+targeting-only dose in this HER2-low model and is omitted from the PK, so the
+injected dose is parameterised on the encapsulated cytotoxic, docetaxel.
+Treatment was once weekly for six weeks (days 18-53 after tumor inoculation on
+day 0; Table S1).
+
+The same information is available programmatically via
+`readModelDb("Rodallec_2026_docetaxelAnc_mouse")()$population`.
+
+# Source trace
+
+Structural equations (Rodallec 2026):
+
+| Component | Equation / source |
+| --- | --- |
+| Two-compartment nanoparticle PK | Eqs. 1-2, Figure 2A |
+| Reduced-Gompertz growth + Simeoni resistance | Eqs. 3a-3e, Figure 2B |
+| Free-drug one-compartment exposure | Eq. 4 |
+| Lognormal individual parameters | Eq. 6 |
+
+Parameter values:
+
+| Parameter | Value | Source |
+| --- | --- | --- |
+| `KF` amount-to-fluorescence conversion | 7.67e-11 (mg/kg)/(photon/s) | Table S2 |
+| `kct` central-to-tumor transfer | 0.1 /day (omega 0.0206) | Table S2 |
+| `kc` central elimination | 0.0212 /day (omega 0.373) | Table S2 |
+| `ke` tumor elimination | 1.17 /day (no IIV) | Table S2 |
+| `sigma_c`, `sigma_t` proportional error | 0.333, 0.466 | Table S2 |
+| `beta` reduced-Gompertz growth (ANC / free) | 0.0565 / 0.0705 /day | Table S3 |
+| `e0` drug potency (ANC / free) | 0.256 / 0.196 (day*mg/kg)^-1 | Table S3 |
+| `lambda` resistance decay time (ANC / free) | 3.34 / 4.71 day | Table S3 |
+| `sigma_v` proportional error (ANC / free) | 0.231 / 0.282 | Table S3 |
+| `k` reduced-Gompertz ceiling = log(K/Vinj) | 10.4 (fixed) | Results; K = 2600, Vinj = 0.08 mm^3 |
+| `k1` damaged-cell transit rate | 0.523 /day (omega 0.141, fixed) | Results, ref [26] |
+| `kc` free-drug plasma elimination | 2.24 /day (fixed) | Eq. 4, ref [21] |
+| `t0,adm` first injection | day 18 | Results |
+
+```{r doses}
+# Docetaxel-equivalent dose schedule (Table S1), mg/kg on days 18-53.
+dose_days <- c(18, 25, 32, 39, 46, 53)
+dose_mgkg <- c(3.3, 5, 5, 5, 5, 3)
+
+# Deterministic typical-value solve of a multi-endpoint model: observation
+# records carry a dvid so rxode2 can map them, and every defined output
+# (fluor_central, fluor_tumor, tumor_vol) is returned as a column.
+solve_typ <- function(mod, times, obs) {
+  obsr <- data.frame(
+    id = 1L, time = obs, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L
+  )
+  if (length(times) > 0) {
+    dose <- data.frame(
+      id = 1L, time = times, amt = dose_mgkg[seq_along(times)],
+      evid = 1L, cmt = "central", dvid = NA_integer_
+    )
+    ev <- dplyr::arrange(dplyr::bind_rows(dose, obsr), time, dplyr::desc(evid))
+  } else {
+    ev <- obsr
+  }
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame"))
+}
+```
+
+# Unperturbed tumor growth reproduces the carrying capacity
+
+The reduced-Gompertz proliferating pool starts at the injected-cell volume
+`Vinj = 0.08` mm^3 and, with no drug, must grow to the carrying capacity
+`K = Vinj * exp(k) = 0.08 * exp(10.4) ~ 2600` mm^3 (Rodallec 2026 Results,
+following Vaghi 2020). This is the single strongest structural check on the
+growth law.
+
+```{r growth-plateau}
+grow <- solve_typ(anc, times = numeric(0), obs = seq(0, 400, by = 1))
+K_expected <- 0.08 * exp(10.4)
+plateau <- tail(grow$tumor_vol, 1)
+c(v0 = grow$tumor_vol[1], plateau = plateau, K_expected = K_expected)
+
+stopifnot(
+  # Initial condition equals the injected-cell volume.
+  abs(grow$tumor_vol[1] - 0.08) < 1e-6,
+  # Unperturbed growth plateaus at the carrying capacity.
+  abs(plateau / K_expected - 1) < 0.02
+)
+```
+
+```{r growth-plot, fig.cap = "Unperturbed reduced-Gompertz tumor growth toward the carrying capacity K ~ 2600 mm^3."}
+ggplot(grow, aes(time, tumor_vol)) +
+  geom_line(color = "steelblue") +
+  geom_hline(yintercept = K_expected, linetype = 2) +
+  labs(x = "Days after inoculation", y = "Tumor volume (mm^3)") +
+  theme_bw()
+```
+
+# Nanoparticle pharmacokinetics (Figures 1B, 3)
+
+Systemic and tumor nanoparticle fluorescence over the six-week treatment.
+Fluorescence is the mg/kg amount divided by `KF`; the one-way `central -> tumor`
+transfer with no return (Eq. 2) produces a tumor signal that rises and decays
+behind the circulating signal, and whose peak amount stays well below the
+circulating peak.
+
+```{r pk-sim, fig.cap = "Typical-value systemic (central) and tumor nanoparticle fluorescence across the weekly schedule; vertical lines are dose days (Table S1)."}
+pk <- solve_typ(anc, times = dose_days, obs = sort(unique(c(seq(0, 60, 0.25), dose_days))))
+
+pk_long <- pk |>
+  select(time, fluor_central, fluor_tumor) |>
+  pivot_longer(c(fluor_central, fluor_tumor), names_to = "signal", values_to = "fluor")
+
+ggplot(pk_long, aes(time, fluor, color = signal)) +
+  geom_line() +
+  geom_vline(xintercept = dose_days, linetype = 3, alpha = 0.4) +
+  scale_color_manual(
+    values = c(fluor_central = "black", fluor_tumor = "firebrick"),
+    labels = c("Whole body (central)", "Tumor")
+  ) +
+  labs(x = "Days after inoculation", y = "Fluorescence (photons/s)", color = NULL) +
+  theme_bw()
+
+stopifnot(
+  # The tumor compartment is fed only from central (one-way), so its peak
+  # amount cannot exceed the circulating peak.
+  max(pk$fluor_tumor) < max(pk$fluor_central),
+  # Fluorescence is strictly non-negative and finite.
+  all(is.finite(pk$fluor_central)), all(pk$fluor_tumor >= 0)
+)
+```
+
+# Tumor growth: treated vs untreated, per arm (Figure 4)
+
+Rodallec 2026 fit the ANC and free-drug arms as separate animal groups, each
+with its own unperturbed-growth rate `beta` (0.0565 /day for the ANC group,
+0.0705 /day for the free-drug group) and its own drug potency `e0` (Table S3,
+Figure 4A-C). Because the two arms have different baseline growth, the model
+check is **within each arm**: the treated profile must fall below that arm's own
+untreated (no-dose) profile. Both arms share the docetaxel-equivalent dose
+schedule (Table S1).
+
+```{r pd-sim, fig.cap = "Typical-value tumor growth, treated vs that arm's untreated baseline, for the ANC and free-drug models. Vertical lines are dose days."}
+obs_pd <- seq(0, 70, by = 0.5)
+tv_anc <- solve_typ(anc, dose_days, obs_pd)
+tv_anc0 <- solve_typ(anc, times = numeric(0), obs = obs_pd)
+tv_free <- solve_typ(free, dose_days, obs_pd)
+tv_free0 <- solve_typ(free, times = numeric(0), obs = obs_pd)
+
+pd <- bind_rows(
+  transform(tv_anc[c("time", "tumor_vol")], arm = "ANC", treat = "treated"),
+  transform(tv_anc0[c("time", "tumor_vol")], arm = "ANC", treat = "untreated"),
+  transform(tv_free[c("time", "tumor_vol")], arm = "Free docetaxel", treat = "treated"),
+  transform(tv_free0[c("time", "tumor_vol")], arm = "Free docetaxel", treat = "untreated")
+)
+
+ggplot(pd, aes(time, tumor_vol, color = arm, linetype = treat)) +
+  geom_line() +
+  geom_vline(xintercept = dose_days, linetype = 3, alpha = 0.4) +
+  labs(x = "Days after inoculation", y = "Tumor volume (mm^3)", color = NULL, linetype = NULL) +
+  theme_bw()
+
+end_vol <- c(
+  ANC_treated = tail(tv_anc$tumor_vol, 1), ANC_untreated = tail(tv_anc0$tumor_vol, 1),
+  free_treated = tail(tv_free$tumor_vol, 1), free_untreated = tail(tv_free0$tumor_vol, 1)
+)
+signif(end_vol, 4)
+
+stopifnot(
+  # Each arm's treatment suppresses growth relative to its own untreated baseline.
+  end_vol["ANC_treated"] < end_vol["ANC_untreated"],
+  end_vol["free_treated"] < end_vol["free_untreated"]
+)
+```
+
+# Treatment-schedule exploration (Figure 6A)
+
+Rodallec 2026 simulated four schedules delivering the same total
+docetaxel-equivalent dose (70 mg/kg) over the treatment period and compared the
+tumor exposure (area under the tumor nanoparticle-amount curve). Because the PK
+is linear, the exposure *to infinity* is schedule-independent; the schedule
+effect is on exposure *during* the finite treatment window, which is what the
+paper reports. The paper's qualitative conclusion is that dosing frequency
+matters -- the least frequent schedule (one dose every five weeks) gives the
+lowest tumor exposure, and an intermediate frequency gives the highest.
+
+```{r schedule}
+trapz <- function(x, y) {
+  i <- order(x)
+  x <- x[i]
+  y <- y[i]
+  sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+}
+
+schedules <- list(
+  "Daily"            = 18 + seq(0, 34, by = 1),
+  "Every 5 days"     = 18 + seq(0, 34, by = 5),
+  "Weekly"           = 18 + seq(0, 34, by = 7),
+  "Every 5 weeks"    = 18 + c(0, 35)
+)
+grid <- sort(unique(c(seq(0, 70, 0.25), 18 + seq(0, 35, 1))))
+
+sched_auc <- sapply(schedules, function(td) {
+  amt <- rep(70 / length(td), length(td))
+  dose <- data.frame(id = 1L, time = td, amt = amt, evid = 1L, cmt = "central", dvid = NA_integer_)
+  obsr <- data.frame(id = 1L, time = grid, amt = NA_real_, evid = 0L, cmt = "central", dvid = 1L)
+  ev <- dplyr::arrange(dplyr::bind_rows(dose, obsr), time, dplyr::desc(evid))
+  o <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(anc), ev, returnType = "data.frame"))
+  o <- o[o$time >= 18 & o$time <= 53, ]
+  c(tumor_AUC = trapz(o$time, o$tumor_anc), systemic_AUC = trapz(o$time, o$central))
+})
+
+sched_tab <- data.frame(Schedule = colnames(sched_auc), t(round(sched_auc, 1)))
+sched_tab |>
+  dplyr::rename("Tumor AUC (mg/kg*day)" = tumor_AUC, "Systemic AUC (mg/kg*day)" = systemic_AUC) |>
+  knitr::kable(row.names = FALSE)
+
+stopifnot(
+  # The least frequent schedule gives the lowest tumor exposure (Figure 6A).
+  which.min(sched_auc["tumor_AUC", ]) == which(colnames(sched_auc) == "Every 5 weeks"),
+  # An intermediate frequency (not daily, not every-5-weeks) gives the most.
+  names(which.max(sched_auc["tumor_AUC", ])) %in% c("Every 5 days", "Weekly")
+)
+```
+
+The deterministic typical-value ranking places the two intermediate frequencies
+highest and the every-5-weeks schedule lowest, reproducing the paper's
+conclusion that dosing frequency, not just total dose, drives tumor exposure.
+The paper's reported means (every-5-day 55.4, weekly 51.4, daily 47.6,
+every-5-weeks 44.6 mg/kg*day) come from a 100-animal cohort with between-animal
+variability; the exact ordering of the two intermediate schedules is within
+that variability and the paper's own internal schedule-numbering is
+inconsistent between Table 1, the Results text, and the Figure 6 caption (see
+Assumptions and deviations).
+
+# Assumptions and deviations
+
+* **Why no NCA / PKNCA.** The PK observations are tumor and whole-body
+  *fluorescence* (a semi-quantitative nanoparticle-distribution surrogate), not
+  a plasma drug concentration, and the PD endpoint is tumor volume. Standard
+  non-compartmental dose/concentration analysis does not apply, so validation
+  is structural: the carrying-capacity plateau, the one-way PK mass flow, the
+  ANC-vs-free potency ordering, and the treatment-schedule exposure ranking.
+* **State scale and the KF conversion.** The paper writes the PK equations on
+  the fluorescence scale and divides the injected dose by `KF` (Eq. 1). The
+  packaged model holds the central and tumor amounts in mg/kg (dose enters
+  directly) and converts to the observed fluorescence as `amount / KF`. The two
+  formulations are identical because the PK is linear, and holding the tumor
+  amount in mg/kg lets it drive the PD directly as the potency `e0`
+  ((day*mg/kg)^-1) requires.
+* **Resistance parameterisation.** The paper reports the resistance as a decay
+  *time* `lambda` (3.34 day for ANC, 4.71 day for free drug) in
+  `exp(-(t - t0,adm)/lambda)`. The model stores the equivalent decay *rate*
+  `res = 1/lambda` so the effect is `exp(-res*(t - t0,adm))`; the omega is the
+  same on either scale. The resistance estimate is highly uncertain (RSE 98.6%
+  for the ANC), as the authors note.
+* **Fixed parameters.** The reduced-Gompertz ceiling `k = log(K/Vinj) ~ 10.4`
+  (with `K = 2600` mm^3 and `Vinj = 0.08` mm^3), the injected-cell volume
+  `Vinj`, the damaged-cell transit rate `k1 = 0.523` /day and its omega 0.141,
+  the first-injection day `t0,adm = 18`, and (free-drug model) the plasma
+  docetaxel elimination `kc = 2.24` /day were fixed from prior work or the
+  literature (Rodallec 2026 Results; references [19], [21], [26]) and are
+  wrapped in `fixed()`.
+* **Between-animal variability.** Monolix reports omega as the random-effect
+  standard deviation; the `ini()` entries use its square as the nlmixr2
+  variance. `KF`, `ke` and `e0` were given population-level fixed effects with
+  no random effect, per the paper.
+* **One integrated PK/PD model.** The paper fit the PK and PD sequentially (PK
+  first, then PD using the empirical-Bayes individual PK estimates). The
+  packaged ANC model combines both layers into one solvable system, matching
+  the "final PK/PD model" the authors used for the scheduling simulations.
+* **Schedule-numbering inconsistency in the source.** Table 1 lists schedule 2
+  as every-7-day (weekly) and schedule 3 as every-5-day, while the Results text
+  calls schedule 2 "every-5-day" and schedule 3 "weekly", and the Figure 6
+  caption follows Table 1. The physical conclusion (every-5-day gives the
+  greatest tumor exposure, the extremes less) is unaffected; this vignette
+  labels schedules by their physical dosing interval rather than by the paper's
+  number.

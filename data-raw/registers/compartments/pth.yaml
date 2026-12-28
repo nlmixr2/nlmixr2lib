@@ -1,0 +1,8 @@
+names:
+- pth
+role: Parathyroid hormone biomarker PD output.
+example_models:
+- Ahn_2014_parathyroidHormone.R
+- Chen_2019_cinacalcet.R
+gloss: canonical parathyroid hormone PD output
+section: Lab values and endogenous biomarker compartments

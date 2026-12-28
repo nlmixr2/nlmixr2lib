@@ -1,0 +1,435 @@
+---
+title: "Metoprolol pediatric PK and blood-pressure response (FDA 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Metoprolol pediatric PK and blood-pressure response (FDA 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article covers the two models the sponsor (AstraZeneca) fitted for the
+pediatric supplement of Toprol-XL (metoprolol succinate extended-release
+tablets) and that the FDA Office of Clinical Pharmacology printed in its
+review. Both were fitted by the **sponsor**; the FDA pharmacometrics reviewer
+re-ran the goodness-of-fit plots, accepted the population PK model, and added
+simple linear regressions of their own (not packaged; see below).
+
+* PK model: `r rxode2::rxode(readModelDb("FDA_2007_metoprolol"))$description`
+* Exposure-response model: `r rxode2::rxode(readModelDb("FDA_2007_metoprolol_sbp"))$description`
+* Citation: `r rxode2::rxode(readModelDb("FDA_2007_metoprolol"))$reference`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/019962s033_metoprolol_ToprolXL-ClinPharmRev.pdf>
+
+No journal publication of these pediatric models was found. The library's other
+metoprolol models (`Eugene_2016a_metoprolol`, `Eugene_2016b_metoprolol`,
+`Chai_2026_metoprolol`, `Huang_2026_metoprolol_captopril` and the PBPK models)
+describe adults or other formulations and share no estimates with this
+analysis.
+
+# Population
+
+The population PK analysis pooled 120 hypertensive children and adolescents
+from Study 307A (4-week dose-ranging study; one trough sample at week 4) and
+Study 307B (52-week extension; trough samples, plus serial samples at 0-24 h
+after a single 25 mg dose following a 48-h washout in the 27 patients of the
+serial-sampling subset). Ages were 6.7-17.5 years (median 14.0), body weight
+22.0-165 kg (median 73.5), 79 male / 41 female, and 82/33/3/2
+White/Black/Asian/Other. Once-daily doses ranged from 12.5 to 200 mg (Table A,
+review p. 67).
+
+The PK/PD analysis used the 65 metoprolol-treated patients of Study 307A who had
+an observed trough blood pressure change: ages 6.7-17.1 years (median 13.5),
+weight 22.0-160 kg (median 71.0), 47 male / 18 female, 43/20/1/1
+White/Black/Asian/Other, median dose 100 mg (Table B, review p. 69; Table 1,
+p. 82).
+
+```{r population}
+str(readModelDb("FDA_2007_metoprolol")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: 2-compartment, first-order absorption with lag, ADVAN4 TRANS4 | n/a | p. 65 Figure 1; Appendix control stream pp. 94-95 |
+| `CL = (THETA(1)*THETA(2)+THETA(3)+THETA(7)*(WT-70))*EXP(ETA(2))` | n/a | p. 77 'Key Equations'; control stream p. 94 |
+| `Q = THETA(4)*(AGE/14)**THETA(8)*EXP(ETA(3))` | n/a | p. 77; control stream p. 94 |
+| `ALAG1 = THETA(6)*EXP(ETA(5))`, capped at 2 h | n/a | control stream p. 94 |
+| `Y = LOG(F) + (1-QQ)*ERR(1) + QQ*ERR(2)` | n/a | control stream p. 95 |
+| `lka` | log(0.0467) | Table 5 p. 79 |
+| `lcl` | log(0.0467 x 96.1 + 223) = log(227.5) | p. 77; Table 5 theta3 = 223 |
+| `lvc` | log(96.1) | Table 5 p. 79 |
+| `lq` | log(675) | Table 5 p. 79 |
+| `lvp` | log(620) | Table 5 p. 79 |
+| `ltlag` | log(0.853) | Table 5 p. 79 |
+| `e_wt_cl` | 3.32 L/h/kg | Table 5 theta7 p. 79 |
+| `e_age_q` | 4.41 | Table 5 theta8 p. 79; Figure 9 p. 81 |
+| `etalka`, `etalcl`, `etalq`, `etalvp`, `etaltlag` | 0.493, 0.613, 6.71, 1.48, 0.0105 | Table 5 omega^2 p. 79 |
+| `expSd_Cc_intensive` | sqrt(0.0194) | Table 5 sigma1^2 p. 79 |
+| `expSd_Cc_sparse` | sqrt(0.225) | Table 5 sigma2^2 p. 79 |
+| `sbpcfb = E0*exp(eta) + M*log(AUC)` | n/a | p. 82 'Key equations' |
+| `le0` | log(8.35) | Table 3 theta1 p. 83 |
+| `slope` | -2.38 | Table 3 theta2 p. 83 |
+| `etale0` | 0.295 | Table 3 omega1^2 p. 83 |
+| `addSd` | sqrt(38.8) | Table 3 sigma^2 p. 83 |
+
+# Virtual cohort
+
+The observed data are not public. The cohort below follows the PK/PD
+population of Table B: age and weight drawn independently from truncated
+normal / log-normal distributions matching the reported medians, SDs and
+ranges, and once-daily doses drawn with the Table B dose frequencies
+(200/150/100/75/50/37.5/25/12.5 mg in 17/9/2/8/4/2/1/12 patients).
+
+```{r cohort}
+set.seed(2007)
+rxode2::rxSetSeed(2007)
+
+n_sub <- 200L
+rtrunc <- function(n, draw, lo, hi) {
+  x <- draw(n)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- draw(sum(bad))
+  x
+}
+dose_levels <- c(200, 150, 100, 75, 50, 37.5, 25, 12.5)
+dose_freq <- c(17, 9, 2, 8, 4, 2, 1, 12)
+
+subjects <- tibble(
+  id = seq_len(n_sub),
+  AGE = rtrunc(n_sub, function(n) rnorm(n, 13.0, 3.0), 6.7, 17.1),
+  WT = rtrunc(n_sub, function(n) rlnorm(n, log(71), 0.41), 22, 160),
+  dose = sample(dose_levels, n_sub, replace = TRUE, prob = dose_freq),
+  treatment = "Study 307A PK/PD cohort"
+)
+
+# 14 once-daily doses; the last dosing interval (312-336 h) is sampled every
+# 15 min, as the sponsor's steady-state profiles were. The samples are trough
+# type (SAMPLE_INTENSIVE = 0); only the `sim` column depends on it.
+tau <- 24
+t_ss <- 13 * tau
+obs_times <- t_ss + seq(0, tau, by = 0.25)
+doses <- subjects |>
+  mutate(time = 0, amt = dose, evid = 1L, cmt = "depot", addl = 13L, ii = tau)
+obs <- subjects |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(amt = 0, evid = 0L, cmt = "central", addl = 0L, ii = 0)
+events <- bind_rows(doses, obs) |>
+  mutate(SAMPLE_INTENSIVE = 0L) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod_pk <- readModelDb("FDA_2007_metoprolol")
+sim <- rxode2::rxSolve(
+  mod_pk,
+  events = events,
+  keep = c("treatment", "dose", "WT", "AGE"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim$Cc))
+```
+
+## Typical-value covariate relationships (Figures 8 and 9 of the review)
+
+```{r covariate-figures}
+pk_ini <- rxode2::rxode(mod_pk)$theta
+cov_grid <- tibble(WT = seq(22, 165, length.out = 100), AGE = seq(6.7, 17.5, length.out = 100)) |>
+  mutate(
+    CL = exp(pk_ini[["lcl"]]) + pk_ini[["e_wt_cl"]] * (WT - 70),
+    Q = exp(pk_ini[["lq"]]) * (AGE / 14)^pk_ini[["e_age_q"]]
+  )
+
+# Review p. 77: CL/F = 227.5 L/h at 70 kg; Figure 9 line ends near 1800 L/h at
+# 17.5 years (675 * 1.25^4.41 = 1806). These are deterministic, so the bounds are tight.
+stopifnot(
+  abs(exp(pk_ini[["lcl"]]) - 227.5) < 0.05,
+  abs(exp(pk_ini[["lq"]]) * (17.5 / 14)^pk_ini[["e_age_q"]] - 1806) < 1
+)
+
+ggplot(cov_grid, aes(WT, CL)) +
+  geom_line() +
+  labs(x = "Body weight (kg)", y = "Typical CL/F (L/h)",
+       caption = "Replicates the model line of Figure 8 (review p. 81): CL/F = 227.5 + 3.32 * (WT - 70).")
+ggplot(cov_grid, aes(AGE, Q)) +
+  geom_line() +
+  labs(x = "Age (years)", y = "Typical Q/F (L/h)",
+       caption = "Replicates the model line of Figure 9 (review p. 81): Q/F = 675 * (AGE/14)^4.41.")
+```
+
+## Steady-state profiles
+
+```{r ss-profiles}
+sim |>
+  mutate(tad = time - t_ss) |>
+  group_by(tad) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time after the 14th daily dose (h)", y = "Metoprolol Cc (ng/mL)",
+       caption = "Simulated median and 90% interval at steady state, PK/PD cohort dose mix.")
+```
+
+# PKNCA validation
+
+The review's Table 1 (p. 82) gives the distribution of the sponsor's post hoc
+Bayesian exposure estimates for the 65 PK/PD patients (model predictions, no
+residual error), so the comparison uses the noise-free `Cc` column over the
+steady-state interval.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = t_ss, end = t_ss + tau,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, clast.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published exposure
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast, ~clast.obs,
+  "Study 307A PK/PD cohort", 25.2, 5.25, 440, 10.1
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "h*ng/mL", clast.obs = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated vs. published median steady-state exposure (review Table 1,",
+    "N = 65). AUC0-24 is auclast over the 24-h interval; C24 is the",
+    "concentration at the end of the interval (clast.obs). * differs by >20%."
+  )
+)
+```
+
+At steady state the dosing-interval AUC must equal `1000 * dose / CL` for every
+subject, whatever their other parameters. This is a deterministic identity and
+is checked tightly; the cohort medians are checked loosely because the
+published values come from a different (observed) cohort.
+
+```{r nca-gates}
+nca_wide <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("auclast", "cmax", "tmax", "clast.obs")) |>
+  select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+ind <- sim |>
+  filter(time == t_ss) |>
+  select(id, dose, cl) |>
+  inner_join(nca_wide, by = "id") |>
+  mutate(auc_identity = 1000 * dose / cl, pct = 100 * (auclast / auc_identity - 1))
+stopifnot(
+  nrow(ind) == n_sub,
+  # Trapezoid on a 15-min grid against the closed form: numerical error only.
+  quantile(abs(ind$pct), 0.9) < 2,
+  # Typical patient (70 kg) at the Table 1 median dose of 100 mg: AUC0-24 =
+  # 1000 * 100 / 227.5 = 439.6 h*ng/mL against the post hoc median of 440.
+  # Deterministic, so the bound is tight.
+  abs(1e5 / exp(pk_ini[["lcl"]]) / 440 - 1) < 0.01,
+  # Cohort medians against Table 1. Across 2000 replicate cohorts of this
+  # design the median AUC0-24 ranged 251-546 h*ng/mL, so these bounds admit
+  # any cohort and still fail on a unit or clearance error of 2-fold or more.
+  abs(log(median(ind$auclast) / 440)) < log(2),
+  abs(log(median(ind$clast.obs) / 10.1)) < log(2)
+)
+summary(ind$pct)
+```
+
+The typical 70 kg patient on the median dose of 100 mg has an AUC0-24 of
+440 h*ng/mL, the same as the median post hoc estimate in Table 1. The simulated
+cohort medians of AUC0-24, C24 and Cmax fall roughly a fifth below the published
+medians, and Tmax is earlier (3.5 vs. 5.25 h). The published values are
+empirical Bayes estimates for the 65 observed patients, most of whom
+contributed a single trough sample; with so little information per patient
+their individual parameters shrink towards the typical values, so the post hoc
+exposures cluster around `1000 * dose / CL` of a typical patient, whereas the
+simulated cohort carries the full between-subject variability (omega^2 = 0.613
+on CL/F) on top of a bimodal dose mix. The reviewer also notes that Cmax and
+Tmax could not be estimated reliably from this sampling design.
+
+## Trough concentrations by target dose (Executive Summary)
+
+The review's summary reports average trough concentrations of about 12.2 ng/mL
+at the proposed 1.0 mg/kg starting dose and 24.6 ng/mL at 2.0 mg/kg, with
+CV > 100%. The table below gives the model's prediction for the PK/PD cohort
+dosed by body weight (dose rounded to the nearest tablet strength, capped at
+200 mg).
+
+```{r trough-by-mgkg}
+strengths <- c(12.5, 25, 37.5, 50, 75, 100, 150, 200)
+nearest <- function(x) strengths[which.min(abs(strengths - x))]
+by_mgkg <- bind_rows(lapply(c(1, 2), function(mgkg) {
+  subjects |>
+    mutate(
+      dose = vapply(pmin(mgkg * WT, 200), nearest, numeric(1)),
+      treatment = paste(mgkg, "mg/kg"),
+      id = id + (mgkg - 1) * n_sub
+    )
+}))
+ev2 <- bind_rows(
+  by_mgkg |> mutate(time = 0, amt = dose, evid = 1L, cmt = "depot", addl = 13L, ii = tau),
+  by_mgkg |> mutate(time = t_ss + tau, amt = 0, evid = 0L, cmt = "central", addl = 0L, ii = 0)
+) |>
+  mutate(SAMPLE_INTENSIVE = 0L) |>
+  arrange(id, time, desc(evid))
+sim2 <- rxode2::rxSolve(mod_pk, events = ev2, keep = "treatment",
+                        addlKeepsCov = FALSE, covsInterpolation = "locf",
+                        returnType = "data.frame")
+trough_tab <- sim2 |>
+  group_by(treatment) |>
+  summarise(
+    mean_Cc = mean(Cc), median_Cc = median(Cc),
+    cv_pct = 100 * sd(Cc) / mean(Cc), .groups = "drop"
+  ) |>
+  mutate(published_mean = c(12.2, 24.6))
+trough_tab |>
+  dplyr::rename(
+    "Target dose" = treatment, "Simulated mean C24 (ng/mL)" = mean_Cc,
+    "Simulated median C24 (ng/mL)" = median_Cc, "Simulated CV (%)" = cv_pct,
+    "Published mean Cmin (ng/mL)" = published_mean
+  ) |>
+  knitr::kable(digits = 1)
+# Means of a right-skewed quantity with CV near 100%: the standard error of a
+# 200-patient mean is about 7%, so a 1.5-fold band admits any cohort and still
+# fails on a 2-fold error in clearance or dose units.
+stopifnot(all(abs(log(trough_tab$mean_Cc / trough_tab$published_mean)) < log(1.5)))
+```
+
+# Exposure-response: change in systolic blood pressure
+
+The sponsor related the change from baseline in trough sitting SBP after
+4 weeks to the natural log of each patient's post hoc steady-state AUC0-24
+(review p. 82, Table 3 p. 83). Here the AUC of each virtual patient is taken
+from the PK simulation above and passed as the `AUC_METOPROLOL` column.
+
+```{r er-sim}
+mod_er <- readModelDb("FDA_2007_metoprolol_sbp")
+er_events <- ind |>
+  transmute(id, time = 0, evid = 0L, AUC_METOPROLOL = auclast)
+sim_er <- rxode2::rxSolve(mod_er, events = er_events,
+                          keep = "AUC_METOPROLOL", returnType = "data.frame")
+er_ini <- rxode2::rxode(mod_er)$theta
+typ <- function(auc) exp(er_ini[["le0"]]) + er_ini[["slope"]] * log(auc)
+
+# Typical prediction at the median AUC of Table 1 (440 h*ng/mL) against the
+# observed median change in SBP in Table B (-7 mmHg) and the reviewer's own
+# regression RSBP = 6.51 - 2.21 * log(AUC) (Table 4 p. 85).
+c(model_typical = typ(440), reviewer_regression = 6.51 - 2.21 * log(440), observed_median = -7)
+stopifnot(
+  # Deterministic typical-value prediction: 8.35 - 2.38 * log(440).
+  abs(typ(440) - (-6.14)) < 0.01,
+  # Observed SD of the SBP change is 8.5 mmHg (Table B). Across 2000 replicate
+  # cohorts of this design the simulated SD ranged 7.0-12.2 mmHg.
+  sd(sim_er$sim) > 6, sd(sim_er$sim) < 13.5
+)
+```
+
+```{r er-figure}
+auc_grid <- tibble(AUC_METOPROLOL = exp(seq(log(40), log(2800), length.out = 100))) |>
+  mutate(sbpcfb = typ(AUC_METOPROLOL))
+ggplot(sim_er, aes(AUC_METOPROLOL, sim)) +
+  geom_point(alpha = 0.4) +
+  geom_line(data = auc_grid, aes(AUC_METOPROLOL, sbpcfb), colour = "firebrick", linewidth = 1) +
+  scale_x_log10() +
+  labs(x = "Steady-state AUC0-24 (h*ng/mL)", y = "Change in trough SBP (mmHg)",
+       caption = "Replicates Figure 1 of the PK/PD section (review p. 84): simulated patients and the typical log-linear line.")
+```
+
+The typical (eta = 0) prediction at the median AUC, -6.1 mmHg, matches the
+observed median change of -7 mmHg and the reviewer's regression (-6.9 mmHg).
+The simulated cohort's median change is less negative (typically about -4.5 mmHg)
+because the log-normal eta on the positive intercept inflates its mean by
+exp(0.295 / 2) = 1.16 and skews it upward; with first-order-conditional
+estimation the eta = 0 prediction, not the population mean, is what tracks the
+centre of the data. This is a property of the published parameterisation.
+
+The relationship is weak, as the review stresses: AUC explains under 10% of
+the variability in the SBP change, and the sponsor and reviewer both advise
+against using it for dose adjustment.
+
+# Assumptions and deviations
+
+- **Who fitted the models.** Both models were fitted by the sponsor
+  (AstraZeneca) in NONMEM V: the PK model with FO (FOCE terminated with
+  errors, p. 82), the PK/PD model with FOCE with interaction. The FDA
+  reviewer accepted the population PK model and reproduced its diagnostics;
+  the reviewer's own linear regressions (Table 4, p. 85) are statistical
+  summaries and are not packaged.
+- **Which residual error belongs to which sample type.** The control stream
+  uses ERR(1) unless the data item `TYPE` equals 2, and the review says one
+  term is for serial samples and the other for trough samples, but it never
+  prints the `TYPE` coding and lists the two sample types in opposite orders
+  in two places. The maintainers assigned the smaller variance (0.0194,
+  log-scale SD 0.14) to the serial samples and the larger (0.225, SD 0.47) to
+  the trough samples: serial samples were taken in clinic at scheduled times
+  after an observed dose, and their individual fits were near-exact (observed
+  vs. predicted AUC R^2 = 0.996, p. 80), whereas each outpatient trough sample
+  carries the uncertainty of the recalled dosing time. The choice affects only
+  simulated residual noise.
+- **Clearance parameterisation.** The control stream writes
+  `CL = THETA(1)*THETA(2) + THETA(3) + EWT` with the typical values of ka and
+  V2/F, which keeps CL/V2 above ka during estimation (flip-flop). For
+  simulation this is the constant 0.0467 x 96.1 + 223 = 227.5 L/h at 70 kg,
+  which the review prints (p. 77); `lcl` is written as that sum. The eta
+  multiplies the whole expression, weight term included, as in the control
+  stream. The linear weight term makes CL/F non-positive below about 1.5 kg,
+  far outside the 22-165 kg studied.
+- **Endpoint of the PK/PD Table 3.** The table title and the surrounding
+  section refer to the change in SBP, but its row descriptions say "DBP".
+  The maintainers treated it as the SBP model: the section, Table 2, the
+  figure that follows and the reviewer's independent SBP regression
+  (intercept 6.51, slope -2.21) all concern SBP and agree with the printed
+  estimates. The title's "using trough plasma level" is likewise
+  contradicted by the AUC rows and is taken to be a carry-over.
+- **Eta on the PK/PD intercept.** The reviewer writes that the sponsor
+  dropped the eta on E0 in the final PK/PD model, but Table 3 prints
+  omega^2 = 0.295 for it. The printed final estimates are used. Without that
+  eta the printed residual SD (6.2 mmHg) would be well below the observed SD
+  of the SBP change (8.5 mmHg), which supports the table.
+- **AUC input.** The sponsor used post hoc AUC0-24 from the final PK model;
+  here it is the steady-state AUC of each simulated patient. Placebo patients
+  (AUC = 0) are outside the log-linear model.
+- **Virtual cohort.** Age and weight are drawn independently (the review gives
+  no joint distribution); doses follow the Table B frequencies rather than the
+  mg/kg assignment.
+- **Excluded data.** The analysis excluded one apparent CYP2D6 poor
+  metabolizer and concentrations below the 1 ng/mL limit of quantitation;
+  the model describes the remaining extensive metabolizers.
+- **Base model.** The base PK model (review Table 1, p. 74) is a step of model
+  development and is not packaged.

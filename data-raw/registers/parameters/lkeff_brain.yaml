@@ -1,0 +1,23 @@
+names:
+- lkeff_brain
+- keff_brain
+type: paper-named-param
+role: First-order rate constant (1 / time) for loss of drug out of the bare `brain`
+  compartment to a sink, lumping efflux back to blood, clearance to the lymph nodes
+  and local metabolism into one rate. Enters as the `- keff_brain * brain` term of
+  the brain ODE, paired with the `k_central_brain` influx that drains `central`; nothing
+  returns to `central` in the model. Use it only for a UNIDIRECTIONAL brain compartment;
+  when the source fits a return leg, use a `k_brain_central` transfer instead.
+source_aliases:
+- alias: k30
+  note: '`k30` -- Kaikousidis 2023 Figures 2 and 4 and Tables 2-4 ("brain elimination
+    constant"; Section 3.1 lists the lumped processes).'
+  from: bullet
+example_models: Kaikousidis_2023_donepezil_oral_meandata_mouse.R
+notes: Brain-compartment sibling of `lkeff_elf` / `lkeff_milk` in the `keff_<pool>`
+  family. The founding paper adopts the lumped brain-elimination rate from Stevens
+  et al. (2011), and notes the structure is the parent-metabolite one, in which only
+  the ratio of the influx rate to the brain volume is identifiable unless the blood
+  volume is fixed.
+gloss: canonical first-order elimination rate constant out of the brain compartment
+section: Paper-named mechanistic parameters

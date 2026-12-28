@@ -1,0 +1,26 @@
+names:
+- GADA_POS
+type: binary
+scope: general
+units: (binary)
+description: 1 = glutamic acid decarboxylase 65 autoantibody (GADA) positive at baseline,
+  0 = GADA negative. GADA is one of the four islet autoantibodies (with IA-2A, IAA
+  and ZnT8A) used to stage presymptomatic type 1 diabetes; the number and type of
+  autoantibodies present stratify the risk of progression to clinical diagnosis. Time-fixed
+  per subject.
+reference_category: 0 (GADA negative).
+source_aliases:
+- alias: BSCORE_GADA
+  note: '`BSCORE_GADA` -- used in `Morales_2023_type1Diabetes.R` (Monolix dataset
+    column ''GADA AAb presence at baseline''; 0 = no, 1 = yes, same orientation as
+    the canonical).'
+  from: bullet
+example_models: Morales_2023_type1Diabetes.R
+notes: 'Follows the `<MARKER>_POS` serologic-indicator pattern of `ANTICCP_POS` and
+  `HBEAG_POS`. Sibling islet-autoantibody indicators are reserved here for future
+  models and should be registered under these exact names when first used: `IAA_POS`
+  (insulin autoantibody) and `ZNT8_POS` (zinc transporter-8 autoantibody); see also
+  `IA2A_POS`. An autoantibody titre would need its own continuous canonical rather
+  than this indicator.'
+gloss: canonical for baseline glutamic acid decarboxylase autoantibody positive indicator
+section: Cardiometabolic / target biomarkers

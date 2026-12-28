@@ -1,0 +1,14 @@
+names:
+- lkoff
+- koff
+type: paper-named-param
+role: Binding dissociation rate constant, the partner of `lkon` / `kon`. `lkoff` is
+  the log-transformed form used in `ini()`, `koff` the value on the natural scale.
+  Suffixed by the binding partner where a model carries several (`koff_cd3`, `koff_bcma`).
+example_models: Konnyu_2013_hiv_maturation_qsp.R
+notes: Registered 2026-12-26. The register already carried `kon` bare and three `koff_<target>`
+  entries, so a model whose dissociation partner had no entry of its own could not
+  spell it; this closes that gap. Distinct from `kd`, the dissociation CONSTANT (a
+  concentration, `koff / kon`), which a paper often reports instead of the rate.
+gloss: canonical binding dissociation rate constant, log-transformed and bare
+section: Paper-named mechanistic parameters
