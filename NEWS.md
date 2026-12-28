@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Dings 2022 azelastine SARS-CoV-2 / COVID-19 models ([doi:10.3390/pharmaceutics14102059](https://doi.org/10.3390/pharmaceutics14102059)) -- a plasma PK model (`Dings_2022_azelastine`) and a coupled intranasal-azelastine / virus-kinetic / symptom-score model (`Dings_2022_azelastine_covid`) from 82 mild-COVID-19 outpatients of the CARVIN trial.
+- Add van Rhee 2022 ciprofloxacin ([doi:10.1093/jac/dkac283](https://doi.org/10.1093/jac/dkac283)) -- adults with haematological malignancies on oral prophylaxis after high-dose chemotherapy, with a healthy and obese volunteer control group.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
