@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Huang 2022 acetylkitasamycin ([doi:10.3390/antibiotics11020283](https://doi.org/10.3390/antibiotics11020283)) -- weaned piglets (pulmonary epithelial lining fluid PK and ex vivo Streptococcus suis PD).
+- Add Albrecht 2022 dabrafenib mechanistically coupled PK / QSP model with occupancy-dependent CYP3A4 auto-induction and ketoconazole DDI ([doi:10.3390/pharmaceutics14020310](https://doi.org/10.3390/pharmaceutics14020310)) -- adults with BRAF-mutated solid tumours and fasted adults (four published clinical studies).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

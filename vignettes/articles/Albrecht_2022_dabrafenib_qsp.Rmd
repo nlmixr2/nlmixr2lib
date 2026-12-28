@@ -1,0 +1,895 @@
+---
+title: "Dabrafenib metabolism, CYP3A4 auto-induction, and ketoconazole DDI (Albrecht 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dabrafenib metabolism, CYP3A4 auto-induction, and ketoconazole DDI (Albrecht 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta-load, include = FALSE}
+mod_fn <- readModelDb("Albrecht_2022_dabrafenib_qsp")
+ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Pharmaceutics 2022, 14(2), 310](https://doi.org/10.3390/pharmaceutics14020310) (open access: [PMC8875124](https://pmc.ncbi.nlm.nih.gov/articles/PMC8875124/))
+* Supplementary material (Supplemental Information S1 and MATLAB code `Supplementary_Code_1.m` through `Supplementary_Code_5.m`): [MDPI Supplementary Files](https://www.mdpi.com/article/10.3390/pharmaceutics14020310/s1)
+
+Albrecht et al. (2022) developed a deterministic mechanistically coupled PK (MCPK) / quantitative systems pharmacology (QSP) model to explain the long-term accumulation of dabrafenib metabolites, CYP3A4 auto-induction, and ketoconazole drug-drug interactions (DDI). Starting from the two-compartment dabrafenib PK backbone of Ouellet et al. (2013), the model replaces empirical time- and dose-dependent clearance with an explicit CYP3A4 binding and catalytic reaction network connecting dabrafenib (`D0c`/`D0p`), hydroxy-dabrafenib (`DHc`/`DHp`), carboxy-dabrafenib (`DCc`/`DCp`), desmethyl-dabrafenib (`DDc`/`DDp`), pooled downstream metabolites (`M`), cumulative excretion (`U`), and co-administered ketoconazole (`Koral`/`Kc`). CYP3A4 auto-induction is driven by a negative feedback loop: free CYP3A4 (`Ef`) binds endogenous baseline substrates (`EB`), and whenever `EB` drops below a threshold `TE`, CYP3A4 mRNA (`EmRNA`) is transcribed and translated into additional free enzyme.
+
+# Population
+
+The model is deterministic (no between-subject variability or residual error model) and was fitted simultaneously to published mean clinical plasma concentration-time and cumulative excretion profiles from four clinical studies:
+
+1. **Dabrafenib oral solution metabolism and mass balance** (Bershas et al. 2013): single 95 mg oral dose of radiolabeled dabrafenib solution in adult cancer patients, measuring dabrafenib, hydroxy-dabrafenib, carboxy-dabrafenib, desmethyl-dabrafenib, and cumulative urinary/faecal excretion over 10 days.
+2. **Dabrafenib HPMC capsule dose escalation** (Ouellet et al. 2013): repeated oral dosing of 50, 75, 100, and 150 mg BID dabrafenib HPMC capsules in patients with BRAF-mutated solid tumours (first-dose and Day 18 steady-state profiles and trough time courses).
+3. **Ketoconazole single-dose PK** (Heel et al. 1982): single oral tablet doses of 100, 200, and 400 mg ketoconazole in fasted adults.
+4. **Dabrafenib-ketoconazole clinical DDI** (Suttle et al. 2014): 75 mg BID dabrafenib HPMC capsules administered through Day 22 with concomitant 400 mg QD ketoconazole tablets on Days 19-22, measuring Day 18 and Day 22 dabrafenib profiles, Day 22 ketoconazole concentrations, and Day 18 / Day 22 peak concentrations of dabrafenib and its three circulating metabolites.
+
+The same metadata are stored programmatically in `rxode2::rxode(readModelDb("Albrecht_2022_dabrafenib_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+The packaged model reproduces the exact ODE system and unrounded final parameter vector from `Supplementary_Code_2.m` (line 14; corroborated by `Supplementary_Code_5.m` line 19), which generated Figures 3-5 of Albrecht et al. (2022). Every `ini()` parameter carries an in-file provenance comment in `inst/modeldb/specificDrugs/Albrecht_2022_dabrafenib_qsp.R`.
+
+## Parameter provenance
+
+| Parameter | Packaged value | Table A1 / S1 value | Units | Status | Source location |
+|-----------|----------------|---------------------|-------|--------|-----------------|
+| `lka` | `log(1.88)` | `1.88` | `1/h` | Fixed | Supplemental Table 1; `Supplementary_Code_2.m` `p.Ka` (Ouellet 2013) |
+| `ltlag` | `log(0.482)` | `0.482` | `h` | Fixed | Supplemental Table 1; `Supplementary_Code_2.m` `p.tlag` (Ouellet 2013) |
+| `lvc` | `log(70.3)` | `70.3` | `L` | Fixed | Supplemental Table 1; `Supplementary_Code_2.m` `p.VcF` (Ouellet 2013) |
+| `lvp` | `log(174.0)` | `174.0` | `L` | Fixed | Supplemental Table 1; `Supplementary_Code_2.m` `p.VpF` |
+| `lq` | `log(3.3)` | `3.3` | `L/h` | Fixed | Supplemental Table 1; `Supplementary_Code_2.m` `p.QF` (Ouellet 2013) |
+| `etot0` | `1` | `1` | `mg/L` | Fixed | Appendix A (`Etot = 1`); `Supplementary_Code_2.m` `p.EC = 1` |
+| `lkst` | `log(1)` | `1` | `1/h` | Fixed | Appendix A (`kst = 1 1/h`); implicit unity in `Supplementary_Code_2.m` |
+| `lka_sol` | `log(4.5544)` | `4.55` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.kD`; Table A1 `kD (sol)` |
+| `lvc_sol` | `log(40.096)` | `40.1` | `L` | Estimated | `Supplementary_Code_2.m` `p.VcFS`; Table A1 `VcFS` |
+| `lvp_sol` | `log(240.2)` | `240.2` | `L` | Estimated | `Supplementary_Code_2.m` `p.VpFS`; Table A1 `VpFS` |
+| `lq_sol` | `log(0.97531)` | `0.98` | `L/h` | Estimated | `Supplementary_Code_2.m` `p.QFS`; Table A1 `QFS` |
+| `lka_ketoconazole` | `log(1.8301)` | `1.83` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.KaK`; Table A1 `kK` |
+| `lvc_ketoconazole` | `log(51.05)` | `51.05` | `L` | Estimated | `Supplementary_Code_2.m` `p.VcK`; Table A1 `VcK` |
+| `k1b` | `8.6349` | `8.63` | `L/mg/h` | Estimated | `Supplementary_Code_2.m` `p.k1b`; Table A1 `k1b` |
+| `k1r` | `13.457` | `13.5` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k1r`; Table A1 `k1r` |
+| `k1f` | `2.7168` | `2.72` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k1f`; Table A1 `k1f` |
+| `k2b` | `39.389` | `39.4` | `L/mg/h` | Estimated | `Supplementary_Code_2.m` `p.k2b`; Table A1 `k2b` |
+| `k2r` | `11.129` | `11.1` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k2r`; Table A1 `k2r` |
+| `k2f` | `0.62106` | `0.62` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k2f`; Table A1 `k2f` |
+| `k3v` | `0.14337` | `0.14` | `mg/L/h` | Estimated | `Supplementary_Code_2.m` `p.k3v`; Table A1 `k3v` |
+| `k3km` | `17.283` | `17.28` | `mg/L` | Estimated | `Supplementary_Code_2.m` `p.k3km`; Table A1 `k3km` |
+| `k4b` | `2.1562` | `2.16` | `L/mg/h` | Estimated | `Supplementary_Code_2.m` `p.k4b`; Table A1 `k4b` |
+| `k4r` | `20.155` | `20.2` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k4r`; Table A1 `k4r` |
+| `k4f` | `2.2635` | `2.26` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k4f`; Table A1 `k4f` |
+| `k4v` | `1.183` | `1.18` | `mg/L/h` | Estimated | `Supplementary_Code_2.m` `p.k4v`; Table A1 `k4v` |
+| `k4km` | `8.8695` | `8.8` | `mg/L` | Estimated | `Supplementary_Code_2.m` `p.k4km`; Table A1 `k4km` |
+| `k5b` | `23.982` | `24.0` | `L/mg/h` | Estimated | `Supplementary_Code_2.m` `p.k5b`; Table A1 `k5b` |
+| `k5r` | `5.0519` | `5.05` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k5r`; Table A1 `k5r` |
+| `k5f` | `1.0268` | `1.03` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k5f`; Table A1 `k5f` |
+| `k6b` | `5.7551` | `5.76` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k6b`; Table A1 `k6b` |
+| `k6r` | `1.7941` | `1.79` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k6r`; Table A1 `k6r` |
+| `kfu` | `0.018096` | `0.02` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.FU`; Table A1 `FU` |
+| `te` | `0.64989` | `0.65` | `mg/L` | Estimated | `Supplementary_Code_2.m` `p.ET`; Table A1 `TE` |
+| `kt` | `0.60637` | `0.61` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.kt`; Table A1 `kt` |
+| `kdeg_mrna` | `10.107` | `10.107` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.kdegRNA`; Table A1 `kRNAdeg` |
+
+## Equations and dimensional analysis
+
+Every oral depot state (`depot`, `depot_ketoconazole`) holds drug amount in `mg`. Every plasma/tissue drug, metabolite, and CYP3A4 enzyme state holds concentration in `mg/L`, and derived plasma outputs (`Cc`, `Cc_ohdab`, `Cc_carbodab`, `Cc_desmethyldab`, `Cc_ketoconazole`) scale `mg/L` by `1000` to `ng/mL` (= `ug/L`), matching Figure 3.
+
+| State / output | State units | Derivative / expression units | Dimensional check | Source location |
+|----------------|-------------|-------------------------------|-------------------|-----------------|
+| `depot`, `depot_ketoconazole` | `mg` | `mg/h` | `(1/h) * mg = mg/h` | Appendix A; `Supplementary_Code_2.m` `c(6)` (sol), `c(3)` |
+| `central`, `central_ketoconazole` | `mg/L` | `mg/(L*h)` | `(1/h)*mg/L - (L/h)/L*(mg/L) - (L/(mg*h))*(mg/L)*(mg/L) + (1/h)*(mg/L) = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(7)`, `c(4)` |
+| `central_ohdab`, `central_carbodab`, `central_desmethyldab`, `other_metabolites` | `mg/L` | `mg/(L*h)` | `(1/h)*(mg/L) + (mg/(L*h))*(mg/L)/(mg/L) + (L/(mg*h))*(mg/L)^2 = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(12)`-`c(15)` |
+| `peripheral1`, `peripheral1_ohdab`, `peripheral1_carbodab`, `peripheral1_desmethyldab` | `mg/L` | `mg/(L*h)` | `(L/h)/L * (mg/L) = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(18)`-`c(21)` |
+| `excretion` (`U`) | `mg/L` | `mg/(L*h)` | `(1/h) * (mg/L) = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(16)` |
+| `cyp3a4_free`, `cyp3a4_baseline`, `cyp3a4_dab`, `cyp3a4_ohdab`, `cyp3a4_desmethyldab`, `cyp3a4_ketoconazole` | `mg/L` | `mg/(L*h)` | `(1/h)*(mg/L) + (L/(mg*h))*(mg/L)*(mg/L) = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(1)`, `c(2)`, `c(5)`, `c(8)`, `c(9)`, `c(11)` |
+| `cyp3a4_mrna`, `cyp3a4_translation` | `mg/L` | `mg/(L*h)` | `(1/h)*(mg/L) - (1/h)*(mg/L) = mg/(L*h)` | Appendix A; `Supplementary_Code_2.m` `c(22)`, `c(23)` |
+| `Cc`, `Cc_ohdab`, `Cc_carbodab`, `Cc_desmethyldab`, `Cc_ketoconazole` | `ng/mL` | `ng/mL` | `1000 * (mg/L) = ng/mL` | Figure 3; `Supplementary_Code_2.m` `* 1000` |
+
+# Untreated baseline steady-state, perturbation, and flux balance checks
+
+Before administering drug, the enzyme system must hold its analytic pre-dose equilibrium (`Ef0 = k6r / (k6b + k6r)`, `EB0 = k6b / (k6b + k6r)`, `Etot = 1`, `EmRNA = 0`) with zero net flux (`k6b * Ef0 - k6r * EB0 = 0`) because `EB0 = 0.7623 > TE = 0.6499`. Displacing `(Ef, EB)` while keeping `EB >= TE` must relax back to `(Ef0, EB0)` with strict conservation of total enzyme (`Etot = 1`), whereas displacing `EB` below `TE` must trigger the CYP3A4 induction feedback loop (`Etot > 1`).
+
+```{r baseline-checks}
+# Analytic equilibrium values
+k6b_val <- 5.7551
+k6r_val <- 1.7941
+ef0_expected <- (k6r_val / k6b_val) / (1 + k6r_val / k6b_val)
+eb0_expected <- 1 - ef0_expected
+
+# Symbolic / numerical flux check at baseline
+b_use_ss <- k6b_val * ef0_expected - k6r_val * eb0_expected
+stopifnot(abs(b_use_ss) < 1e-14)
+stopifnot(eb0_expected > 0.64989)
+
+# 1. Untreated 30-day steady-state hold
+ev_ss <- data.frame(
+  id = 1L,
+  time = seq(0, 720, by = 12),
+  amt = NA_real_,
+  evid = 0L,
+  cmt = "central",
+  FORM_SOLUTION = 0
+)
+sim_ss <- rxode2::rxSolve(ui, ev_ss, addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12)
+stopifnot(max(abs(sim_ss$cyp3a4_free - ef0_expected)) < 1e-8)
+stopifnot(max(abs(sim_ss$cyp3a4_baseline - eb0_expected)) < 1e-8)
+stopifnot(max(abs(sim_ss$cyp3a4_total - 1)) < 1e-8)
+stopifnot(max(abs(sim_ss$cyp3a4_mrna)) < 1e-10)
+
+# 2. Perturbation recovery:
+#    (a) Depleted enzyme (etot0 = 0.5 -> EB0 = 0.381 < TE = 0.65) triggers
+#        CYP3A4 mRNA induction until EB converges to TE (Etot -> TE / eb0_expected = 0.8525).
+#    (b) Elevated enzyme (etot0 = 1.5 -> EB0 = 1.144 > TE) keeps EmRNA = 0 and
+#        conserves Etot = 1.5 (the model intentionally omits CYP3A4 degradation).
+#    (c) Bolus perturbation of free CYP3A4 (+0.25 mg/L into cyp3a4_free at t = 0)
+#        relaxes cleanly to the analytic k6b / k6r equilibrium partition at Etot = 1.25.
+ev_pert <- data.frame(
+  id = 1L,
+  time = seq(0, 72, by = 0.5),
+  amt = NA_real_,
+  evid = 0L,
+  cmt = "central",
+  FORM_SOLUTION = 0
+)
+sim_depleted <- rxode2::rxSolve(
+  ui, ev_pert,
+  params = c(etot0 = 0.5),
+  addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12
+)
+sim_elevated <- rxode2::rxSolve(
+  ui, ev_pert,
+  params = c(etot0 = 1.5),
+  addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12
+)
+ev_bolus_ef <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 0.25, evid = 1L, cmt = "cyp3a4_free", FORM_SOLUTION = 0),
+  data.frame(id = 1L, time = seq(0, 4, by = 0.05), amt = NA_real_, evid = 0L, cmt = "central", FORM_SOLUTION = 0)
+)
+sim_bolus_ef <- rxode2::rxSolve(ui, ev_bolus_ef, addlKeepsCov = FALSE, rtol = 1e-10, atol = 1e-12)
+
+etot_target_dep <- 0.64989 / eb0_expected
+stopifnot(max(sim_depleted$cyp3a4_mrna) > 0.02)
+stopifnot(abs(tail(sim_depleted$cyp3a4_baseline, 1) - 0.64989) < 0.01)
+stopifnot(abs(tail(sim_depleted$cyp3a4_total, 1) - etot_target_dep) < 0.015)
+stopifnot(max(abs(sim_elevated$cyp3a4_total - 1.5)) < 1e-8)
+stopifnot(max(abs(sim_elevated$cyp3a4_mrna)) < 1e-10)
+stopifnot(max(abs(sim_bolus_ef$cyp3a4_total - 1.25)) < 1e-8)
+stopifnot(abs(tail(sim_bolus_ef$cyp3a4_free, 1) - 1.25 * ef0_expected) < 1e-8)
+
+pert_df <- dplyr::bind_rows(
+  as.data.frame(sim_depleted) |> dplyr::mutate(scenario = "Depleted (etot0 = 0.5 < TE: induces to EB = TE)"),
+  as.data.frame(sim_elevated) |> dplyr::mutate(scenario = "Elevated (etot0 = 1.5 > TE: strictly conserved)")
+) |>
+  dplyr::select(time, scenario, cyp3a4_free, cyp3a4_baseline, cyp3a4_total) |>
+  tidyr::pivot_longer(
+    cols = c(cyp3a4_free, cyp3a4_baseline, cyp3a4_total),
+    names_to = "pool",
+    values_to = "value"
+  )
+
+ggplot(pert_df, aes(time, value, colour = pool)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.64989, linetype = "dashed", colour = "grey40") +
+  facet_wrap(~scenario) +
+  labs(
+    x = "Time (h)",
+    y = "CYP3A4 concentration (mg/L, rel. to initial Etot = 1)",
+    colour = "Enzyme pool",
+    title = "Untreated CYP3A4 perturbation recovery and induction threshold check",
+    caption = "Dashed horizontal line marks the induction threshold TE = 0.65 mg/L."
+  ) +
+  theme_bw()
+```
+
+# Replicate published figures
+
+## Figure 3A-D, G, H: Single 95 mg oral dabrafenib solution
+
+```{r figure-3-solution, fig.height = 6.5}
+# Replicates Figure 3A-D, G, and H of Albrecht 2022 (95 mg oral solution;
+# Bershas et al. 2013 clinical data transcribed from Supplementary_Code_2.m).
+ev_sol <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 95, evid = 1L, cmt = "depot", FORM_SOLUTION = 1),
+  data.frame(
+    id = 1L,
+    time = sort(unique(c(seq(0, 48, by = 0.2), seq(48, 240, by = 1)))),
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    FORM_SOLUTION = 1
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_sol <- rxode2::rxSolve(ui, ev_sol, addlKeepsCov = FALSE, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+if (is.null(sim_sol$id)) sim_sol$id <- 1L
+stopifnot(!anyNA(sim_sol$Cc))
+stopifnot(all(sim_sol$Cc >= -1e-6 * max(sim_sol$Cc)))
+
+# Observed clinical profiles from Bershas et al. 2013 (Supplementary_Code_2.m)
+obs_sol <- dplyr::bind_rows(
+  tibble::tibble(
+    analyte = "A: Dabrafenib D0c (0-48 h)",
+    time_x = c(0.20, 1.20, 2.00, 3.20, 6.00, 6.80, 10.00, 13.60, 23.60, 35.60, 48.40),
+    conc = c(1273.99, 1775.66, 1501.57, 851.16, 282.13, 180.60, 130.83, 62.47, 9.44, 3.56, 1.80)
+  ),
+  tibble::tibble(
+    analyte = "B: Hydroxy-dabrafenib DHc (0-48 h)",
+    time_x = c(0.40, 3.60, 6.80, 8.00, 10.00, 12.00, 24.40, 36.00, 48.40),
+    conc = c(137.54, 580.73, 422.40, 270.42, 180.65, 135.23, 19.86, 5.21, 3.56)
+  ),
+  tibble::tibble(
+    analyte = "C: Carbo-dabrafenib DCc (0-8 d)",
+    time_x = c(0.40, 0.80, 1.20, 7.20, 9.20, 12.40, 17.20, 23.60, 36.80, 48.40, 72.00, 96.40, 120.40, 170.00, 172.40, 192.40) / 24,
+    conc = c(1.39, 24.51, 169.10, 967.20, 1396.31, 1099.18, 1009.89, 633.35, 416.62, 249.28, 102.36, 51.99, 29.99, 17.68, 13.83, 6.40)
+  ),
+  tibble::tibble(
+    analyte = "D: Desmethyl-dabrafenib DDc (0-7 d)",
+    time_x = c(1.20, 2.40, 3.20, 4.00, 6.00, 7.60, 10.00, 12.00, 24.00, 36.40, 48.40, 72.00, 96.40, 139.60, 164.40, 168.40) / 24,
+    conc = c(0.30, 1.39, 2.53, 5.43, 10.26, 15.25, 23.01, 29.08, 36.77, 22.13, 16.09, 8.35, 6.35, 5.48, 2.73, 1.38)
+  )
+)
+
+pred_sol <- dplyr::bind_rows(
+  sim_sol |> dplyr::filter(time <= 48.4) |> dplyr::transmute(analyte = "A: Dabrafenib D0c (0-48 h)", time_x = time, conc = Cc),
+  sim_sol |> dplyr::filter(time <= 48.4) |> dplyr::transmute(analyte = "B: Hydroxy-dabrafenib DHc (0-48 h)", time_x = time, conc = Cc_ohdab),
+  sim_sol |> dplyr::filter(time <= 192.4) |> dplyr::transmute(analyte = "C: Carbo-dabrafenib DCc (0-8 d)", time_x = time / 24, conc = Cc_carbodab),
+  sim_sol |> dplyr::filter(time <= 168.4) |> dplyr::transmute(analyte = "D: Desmethyl-dabrafenib DDc (0-7 d)", time_x = time / 24, conc = Cc_desmethyldab)
+)
+
+ggplot(pred_sol, aes(time_x, conc)) +
+  geom_line(linewidth = 0.9, colour = "black") +
+  geom_point(data = obs_sol, colour = "firebrick", shape = 1, size = 2, stroke = 0.9) +
+  facet_wrap(~analyte, scales = "free") +
+  labs(
+    x = "Time (h for A-B; days for C-D)",
+    y = "Plasma concentration (ng/mL)",
+    title = "Figure 3A-D: 95 mg oral dabrafenib solution and metabolites",
+    caption = "Replicates Figure 3A-D of Albrecht 2022. Open red circles: Bershas et al. 2013 data."
+  ) +
+  theme_bw()
+```
+
+```{r figure-3gh, fig.height = 4.0}
+# Replicates Figure 3G (CYP3A4 occupation, 0-24 h) and Figure 3H (excretion, 0-10 d)
+occ_sol <- sim_sol |>
+  dplyr::filter(time <= 24) |>
+  dplyr::select(time, cyp3a4_baseline, cyp3a4_dab, cyp3a4_ohdab, cyp3a4_desmethyldab, cyp3a4_free) |>
+  tidyr::pivot_longer(-time, names_to = "species", values_to = "value") |>
+  dplyr::mutate(
+    species = factor(
+      species,
+      levels = c("cyp3a4_free", "cyp3a4_desmethyldab", "cyp3a4_ohdab", "cyp3a4_dab", "cyp3a4_baseline"),
+      labels = c("Ef", "EDD", "EDH", "ED0", "EB")
+    ),
+    pct = 100 * value
+  )
+
+ggplot(occ_sol, aes(time, pct, fill = species)) +
+  geom_area() +
+  scale_fill_manual(values = c(
+    EB = "#2361C4", ED0 = "#ED4A29", EDH = "#EDC62A", EDD = "#1CC92A", Ef = "#7CA8EF"
+  )) +
+  labs(
+    x = "Time (h)",
+    y = "Relative CYP3A4 (%)",
+    fill = "Pool",
+    title = "Figure 3G: CYP3A4 occupation after 95 mg dabrafenib solution",
+    caption = "Replicates Figure 3G of Albrecht 2022."
+  ) +
+  theme_bw()
+
+obs_excr <- tibble::tibble(
+  time_d = c(2.65, 9.12, 15.00, 26.18, 50.59, 74.12, 97.65, 121.76, 145.29, 168.82, 192.65, 216.18, 240.29) / 24,
+  pct = c(0.00, 1.43, 6.08, 38.64, 67.44, 78.71, 85.51, 90.88, 91.95, 92.84, 93.56, 93.92, 93.56)
+)
+
+ggplot(sim_sol, aes(time / 24, excretion_pct)) +
+  geom_line(linewidth = 0.9, colour = "black") +
+  geom_point(data = obs_excr, aes(time_d, pct), colour = "firebrick", shape = 1, size = 2, stroke = 0.9) +
+  coord_cartesian(xlim = c(0, 10), ylim = c(0, 100)) +
+  labs(
+    x = "Time (days)",
+    y = "Cumulative relative excretion (%)",
+    title = "Figure 3H: Cumulative urinary and faecal excretion (95 mg solution)",
+    caption = "Replicates Figure 3H of Albrecht 2022. Open red circles: Bershas et al. 2013 data."
+  ) +
+  theme_bw()
+```
+
+## Figure 3E-F: Dabrafenib HPMC capsule dose escalation (initial and Day 18 steady state)
+
+```{r figure-3ef}
+# Replicates Figure 3E (first dose, 0-12 h) and Figure 3F (Day 18, 432-444 h)
+# for 50, 75, 100, and 150 mg BID HPMC capsules (FORM_SOLUTION = 0).
+doses_bid <- c(50, 75, 100, 150)
+ev_esc <- dplyr::bind_rows(lapply(seq_along(doses_bid), function(idx) {
+  d_amt <- doses_bid[idx]
+  d_rows <- data.frame(
+    id = as.integer(idx),
+    time = seq(0, 18.5 * 24, by = 12),
+    amt = d_amt,
+    evid = 1L,
+    cmt = "depot",
+    FORM_SOLUTION = 0,
+    dose_label = paste0(d_amt, " mg BID")
+  )
+  o_rows <- data.frame(
+    id = as.integer(idx),
+    time = sort(unique(c(seq(0, 12, by = 0.1), seq(18 * 24, 18.5 * 24, by = 0.1)))),
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    FORM_SOLUTION = 0,
+    dose_label = paste0(d_amt, " mg BID")
+  )
+  dplyr::bind_rows(d_rows, o_rows)
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(ev_esc[, c("id", "time", "evid")])))
+
+sim_esc <- rxode2::rxSolve(
+  ui, ev_esc,
+  keep = c("dose_label"),
+  addlKeepsCov = FALSE,
+  rtol = 1e-8, atol = 1e-10, maxsteps = 1e6
+) |>
+  as.data.frame()
+
+esc_plot <- dplyr::bind_rows(
+  sim_esc |> dplyr::filter(time <= 12) |> dplyr::transmute(
+    dose_label, panel = "E: First dose (0-12 h)", tad = time, Cc
+  ),
+  sim_esc |> dplyr::filter(time >= 18 * 24 & time <= 18.5 * 24) |> dplyr::transmute(
+    dose_label, panel = "F: Steady state at Day 18 (0-12 h)", tad = time - 18 * 24, Cc
+  )
+) |>
+  dplyr::mutate(dose_label = factor(dose_label, levels = c("150 mg BID", "100 mg BID", "75 mg BID", "50 mg BID")))
+
+ggplot(esc_plot, aes(tad, Cc, colour = dose_label)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Dabrafenib concentration (ng/mL)",
+    colour = "Regimen",
+    title = "Figure 3E-F: Dabrafenib HPMC capsule dose escalation",
+    caption = "Replicates Figure 3E-F of Albrecht 2022 (50-150 mg BID HPMC capsules)."
+  ) +
+  theme_bw()
+```
+
+## Figure 3I: Single-dose ketoconazole tablet PK
+
+```{r figure-3i}
+# Replicates Figure 3I of Albrecht 2022 (100, 200, 400 mg ketoconazole single dose;
+# Heel et al. 1982 clinical data transcribed from Supplementary_Code_2.m).
+keto_doses <- c(100, 200, 400)
+ev_keto <- dplyr::bind_rows(lapply(seq_along(keto_doses), function(idx) {
+  kd <- keto_doses[idx]
+  dplyr::bind_rows(
+    data.frame(
+      id = as.integer(idx), time = 0, amt = kd, evid = 1L,
+      cmt = "depot_ketoconazole", FORM_SOLUTION = 0,
+      treatment = paste0(kd, " mg")
+    ),
+    data.frame(
+      id = as.integer(idx), time = seq(0, 48, by = 0.1), amt = NA_real_, evid = 0L,
+      cmt = "central_ketoconazole", FORM_SOLUTION = 0,
+      treatment = paste0(kd, " mg")
+    )
+  )
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(unique(ev_keto[, c("id", "time", "evid")])))
+
+sim_keto <- rxode2::rxSolve(
+  ui, ev_keto,
+  keep = c("treatment"),
+  addlKeepsCov = FALSE,
+  rtol = 1e-8, atol = 1e-10
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_keto$Cc_ketoconazole))
+
+obs_keto <- dplyr::bind_rows(
+  tibble::tibble(
+    treatment = "100 mg",
+    time = c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10),
+    conc = c(0, 664.18, 1187.14, 1020.81, 788.38, 546.54, 312.20, 101.87, 35.45, 20.68)
+  ),
+  tibble::tibble(
+    treatment = "200 mg",
+    time = c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10),
+    conc = c(0, 1906.45, 3060.21, 2806.92, 2312.07, 1535.45, 1185.41, 594.86, 202.62, 97.38)
+  ),
+  tibble::tibble(
+    treatment = "400 mg",
+    time = c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10),
+    conc = c(0, 2415.62, 5020.20, 5834.21, 4909.97, 3957.71, 2685.25, 1635.38, 856.75, 478.70)
+  )
+)
+
+ggplot(sim_keto |> dplyr::filter(time <= 14), aes(time, Cc_ketoconazole, group = treatment)) +
+  geom_line(linewidth = 0.9, colour = "black") +
+  geom_point(data = obs_keto, aes(time, conc, colour = treatment), shape = 1, size = 2, stroke = 0.9) +
+  labs(
+    x = "Time (h)",
+    y = "Ketoconazole concentration (ng/mL)",
+    colour = "Dose",
+    title = "Figure 3I: Single-dose ketoconazole tablet PK",
+    caption = "Replicates Figure 3I of Albrecht 2022. Open circles: Heel et al. 1982 data."
+  ) +
+  theme_bw()
+```
+
+## Figure 3J-L: Dabrafenib 75 mg BID + ketoconazole 400 mg QD clinical DDI
+
+```{r figure-3jl, fig.height = 5.5}
+# Replicates Figure 3J-L of Albrecht 2022 (Suttle et al. 2014 DDI regimen:
+# dabrafenib 75 mg BID from Day 1 with ketoconazole 400 mg QD starting at t = 19*24 h;
+# Day 18 = [17*24, 17*24+24] h, Day 22 = [21*24, 21*24+24] h per Supplementary_Code_2.m).
+ev_ddi <- dplyr::bind_rows(
+  data.frame(id = 1L, time = seq(0, 22.5 * 24, by = 12), amt = 75, evid = 1L, cmt = "depot", FORM_SOLUTION = 0),
+  data.frame(id = 1L, time = seq(19 * 24, 22 * 24, by = 24), amt = 400, evid = 1L, cmt = "depot_ketoconazole", FORM_SOLUTION = 0),
+  data.frame(
+    id = 1L,
+    time = sort(unique(c(seq(17 * 24, 18 * 24, by = 0.1), seq(21 * 24, 22 * 24, by = 0.1)))),
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    FORM_SOLUTION = 0
+  )
+) |>
+  dplyr::arrange(time, dplyr::desc(evid))
+
+sim_ddi <- rxode2::rxSolve(ui, ev_ddi, addlKeepsCov = FALSE, rtol = 1e-8, atol = 1e-10, maxsteps = 1e6) |>
+  as.data.frame()
+if (is.null(sim_ddi$id)) sim_ddi$id <- 1L
+
+ddi_d18 <- sim_ddi |> dplyr::filter(time >= 17 * 24 & time <= 18 * 24) |> dplyr::mutate(tad = time - 17 * 24, day = "Day 18: +0 mg ketoconazole")
+ddi_d22 <- sim_ddi |> dplyr::filter(time >= 21 * 24 & time <= 22 * 24) |> dplyr::mutate(tad = time - 21 * 24, day = "Day 22: +400 mg ketoconazole")
+
+obs_ddi_dab <- dplyr::bind_rows(
+  tibble::tibble(
+    day = "Day 18: +0 mg ketoconazole",
+    tad = c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12),
+    conc = c(123.63, 329.78, 879.18, 842.73, 737.66, 541.24, 367.72, 135.07, 62.61, 5.07, 41.21)
+  ),
+  tibble::tibble(
+    day = "Day 22: +400 mg ketoconazole",
+    tad = c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12),
+    conc = c(77.87, 219.92, 599.98, 925.13, 1177.04, 998.94, 761.33, 327.31, 181.63, 100.00, 68.72)
+  )
+)
+
+ggplot(dplyr::bind_rows(ddi_d18, ddi_d22), aes(tad, Cc, colour = day)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(data = obs_ddi_dab, aes(tad, conc, colour = day), shape = 1, size = 2, stroke = 0.9) +
+  labs(
+    x = "Time within dosing day (h)",
+    y = "Dabrafenib concentration (ng/mL)",
+    colour = "Day / co-medication",
+    title = "Figure 3L: Dabrafenib 75 mg BID alone (Day 18) vs with ketoconazole 400 mg QD (Day 22)",
+    caption = "Replicates Figure 3L of Albrecht 2022. Open circles: Suttle et al. 2014 data."
+  ) +
+  theme_bw()
+
+obs_ddi_keto <- tibble::tibble(
+  tad = c(0, 1, 2, 4, 8, 12),
+  conc = c(69.6, 4172.0, 5123.4, 3026.8, 372.3, 85.1)
+)
+
+ggplot(ddi_d22 |> dplyr::filter(tad <= 14), aes(tad, Cc_ketoconazole)) +
+  geom_line(linewidth = 0.9, colour = "black") +
+  geom_point(data = obs_ddi_keto, aes(tad, conc), colour = "firebrick", shape = 1, size = 2, stroke = 0.9) +
+  labs(
+    x = "Time after Day 22 dose (h)",
+    y = "Ketoconazole concentration (ng/mL)",
+    title = "Figure 3J: Ketoconazole 400 mg QD with dabrafenib 75 mg BID on Day 22",
+    caption = "Replicates Figure 3J of Albrecht 2022. Open red circles: Suttle et al. 2014 data."
+  ) +
+  theme_bw()
+```
+
+## Figure 4: Occupancy-dependent CYP3A4 enzyme regulation
+
+```{r figure-4, fig.height = 6.5}
+# Replicates Figure 4A-D of Albrecht 2022 (50, 75, 150 mg BID HPMC capsules over 14 days).
+doses_f4 <- c(50, 75, 150)
+ev_f4 <- dplyr::bind_rows(lapply(seq_along(doses_f4), function(idx) {
+  d_amt <- doses_f4[idx]
+  dplyr::bind_rows(
+    data.frame(
+      id = as.integer(idx), time = seq(0, 14 * 24 - 12, by = 12), amt = d_amt, evid = 1L,
+      cmt = "depot", FORM_SOLUTION = 0, dose_label = paste0(d_amt, " mg BID")
+    ),
+    data.frame(
+      id = as.integer(idx), time = sort(unique(c(seq(0, 48, by = 0.25), seq(48, 14 * 24, by = 1)))),
+      amt = NA_real_, evid = 0L, cmt = "central", FORM_SOLUTION = 0,
+      dose_label = paste0(d_amt, " mg BID")
+    )
+  )
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_f4 <- rxode2::rxSolve(
+  ui, ev_f4,
+  keep = c("dose_label"),
+  addlKeepsCov = FALSE,
+  rtol = 1e-8, atol = 1e-10, maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(dose_label = factor(dose_label, levels = c("150 mg BID", "75 mg BID", "50 mg BID")))
+
+# Panel A: CYP3A4 occupation 0-48 h for 50 vs 150 mg BID
+occ_f4 <- sim_f4 |>
+  dplyr::filter(time <= 48, dose_label %in% c("50 mg BID", "150 mg BID")) |>
+  dplyr::select(time, dose_label, cyp3a4_baseline, cyp3a4_dab, cyp3a4_ohdab, cyp3a4_desmethyldab, cyp3a4_free) |>
+  tidyr::pivot_longer(-c(time, dose_label), names_to = "species", values_to = "value") |>
+  dplyr::mutate(
+    species = factor(
+      species,
+      levels = c("cyp3a4_free", "cyp3a4_desmethyldab", "cyp3a4_ohdab", "cyp3a4_dab", "cyp3a4_baseline"),
+      labels = c("Ef", "EDD", "EDH", "ED0", "EB")
+    ),
+    pct = 100 * value
+  )
+
+ggplot(occ_f4, aes(time, pct, fill = species)) +
+  geom_area() +
+  facet_wrap(~dose_label) +
+  scale_fill_manual(values = c(
+    EB = "#2361C4", ED0 = "#ED4A29", EDH = "#EDC62A", EDD = "#1CC92A", Ef = "#7CA8EF"
+  )) +
+  labs(
+    x = "Time (h)",
+    y = "Relative CYP3A4 (%)",
+    fill = "Pool",
+    title = "Figure 4A: CYP3A4 occupation during 50 mg vs 150 mg BID dabrafenib",
+    caption = "Replicates Figure 4A of Albrecht 2022."
+  ) +
+  theme_bw()
+
+# Panels B-D: Baseline use, mRNA level, and log-scale smoothed translation
+f4_bcd <- dplyr::bind_rows(
+  sim_f4 |> dplyr::transmute(
+    dose_label, time_d = time / 24,
+    panel = "B: CYP3A4 baseline use (EB vs TE = 0.65)",
+    value = cyp3a4_baseline
+  ),
+  sim_f4 |> dplyr::transmute(
+    dose_label, time_d = time / 24,
+    panel = "C: CYP3A4 mRNA level (EmRNA)",
+    value = cyp3a4_mrna
+  ),
+  sim_f4 |> dplyr::filter(time <= 7 * 24, cyp3a4_translation > 1e-5) |> dplyr::transmute(
+    dose_label, time_d = time / 24,
+    panel = "D: CYP3A4 translation diagnostic (log10, > 1e-5)",
+    value = log10(cyp3a4_translation)
+  )
+)
+
+ggplot(f4_bcd, aes(time_d, value, colour = dose_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(
+    data = data.frame(panel = "B: CYP3A4 baseline use (EB vs TE = 0.65)", y = 0.64989),
+    aes(yintercept = y), colour = "black", linewidth = 0.7
+  ) +
+  facet_wrap(~panel, ncol = 1, scales = "free") +
+  scale_colour_manual(values = c("150 mg BID" = "grey45", "75 mg BID" = "red3", "50 mg BID" = "purple3")) +
+  labs(
+    x = "Time (days)",
+    y = "Relative to initial Etot = 1 (log10 in panel D)",
+    colour = "Regimen",
+    title = "Figure 4B-D: Baseline CYP3A4 occupancy, mRNA induction, and translation",
+    caption = "Replicates Figure 4B-D of Albrecht 2022."
+  ) +
+  theme_bw()
+```
+
+## Figure 5: Four-week accumulation and four-week discontinuation prognosis
+
+```{r figure-5, fig.height = 5.5}
+# Replicates Figure 5 of Albrecht 2022: 4 weeks BID HPMC dosing followed by
+# 4 weeks washout, normalized to the 150 mg single-dose Cmax per Supplementary_Code_2.m.
+ev_single150 <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 150, evid = 1L, cmt = "depot", FORM_SOLUTION = 0),
+  data.frame(id = 1L, time = seq(0, 48, by = 0.25), amt = NA_real_, evid = 0L, cmt = "central", FORM_SOLUTION = 0)
+)
+sim_s150 <- rxode2::rxSolve(ui, ev_single150, addlKeepsCov = FALSE, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame()
+cmax_dc_s150 <- max(sim_s150$Cc_carbodab)
+cmax_dd_s150 <- max(sim_s150$Cc_desmethyldab)
+
+ev_f5 <- dplyr::bind_rows(lapply(seq_along(doses_bid), function(idx) {
+  d_amt <- doses_bid[idx]
+  dplyr::bind_rows(
+    data.frame(
+      id = as.integer(idx), time = seq(0, 4 * 7 * 24 - 12, by = 12), amt = d_amt, evid = 1L,
+      cmt = "depot", FORM_SOLUTION = 0, dose_label = paste0(d_amt, " mg BID")
+    ),
+    data.frame(
+      id = as.integer(idx), time = seq(0, 8 * 7 * 24, by = 2), amt = NA_real_, evid = 0L,
+      cmt = "central", FORM_SOLUTION = 0, dose_label = paste0(d_amt, " mg BID")
+    )
+  )
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_f5 <- rxode2::rxSolve(
+  ui, ev_f5,
+  keep = c("dose_label"),
+  addlKeepsCov = FALSE,
+  rtol = 1e-8, atol = 1e-10, maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    time_w = time / (24 * 7),
+    dc_rel = Cc_carbodab / cmax_dc_s150,
+    dd_rel = Cc_desmethyldab / cmax_dd_s150,
+    dose_label = factor(dose_label, levels = c("150 mg BID", "100 mg BID", "75 mg BID", "50 mg BID"))
+  )
+
+# Confirm the paper's ~8-fold accumulation claim for 150 mg BID at Week 4
+dc_fold_150 <- max(sim_f5$dc_rel[sim_f5$dose_label == "150 mg BID"])
+dd_fold_150 <- max(sim_f5$dd_rel[sim_f5$dose_label == "150 mg BID"])
+stopifnot(abs(dc_fold_150 - 7.91) < 0.15)
+stopifnot(abs(dd_fold_150 - 7.91) < 0.15)
+
+f5_long <- sim_f5 |>
+  dplyr::select(time_w, dose_label, dc_rel, dd_rel) |>
+  tidyr::pivot_longer(cols = c(dc_rel, dd_rel), names_to = "metabolite", values_to = "rel_cmax") |>
+  dplyr::mutate(
+    metabolite = ifelse(
+      metabolite == "dc_rel",
+      "Carbo-dabrafenib (DCc)",
+      "Desmethyl-dabrafenib (DDc)"
+    )
+  )
+
+ggplot(f5_long, aes(time_w, rel_cmax, colour = dose_label)) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = 4, colour = "red3", linewidth = 0.6) +
+  facet_wrap(~metabolite, ncol = 1) +
+  scale_colour_manual(values = c("150 mg BID" = "black", "100 mg BID" = "blue3", "75 mg BID" = "red3", "50 mg BID" = "goldenrod3")) +
+  coord_cartesian(xlim = c(0, 8), ylim = c(0, 10)) +
+  labs(
+    x = "Time (weeks)",
+    y = "Concentration relative to 150 mg initial Cmax",
+    colour = "Dabrafenib (HPMC)",
+    title = "Figure 5: Four-week accumulation and washout of carbo- and desmethyl-dabrafenib",
+    caption = "Replicates Figure 5 of Albrecht 2022. Red vertical line marks treatment discontinuation at Week 4."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Single-dose 95 mg dabrafenib oral solution (parent and metabolites)
+
+Albrecht et al. (2022, Discussion 4.3) cite Bershas et al. (2013) reporting that after a single 95 mg radiolabeled dabrafenib oral solution, carboxy-dabrafenib total exposure (AUC) is 4.9-fold higher than parent dabrafenib AUC. Below we compute PKNCA exposures across all four circulating species from the 95 mg solution simulation.
+
+```{r pknca-solution}
+sol_long <- dplyr::bind_rows(
+  sim_sol |> dplyr::transmute(id, time, Cc = pmax(Cc, 0), treatment = "Dabrafenib (D0c)"),
+  sim_sol |> dplyr::transmute(id, time, Cc = pmax(Cc_ohdab, 0), treatment = "Hydroxy-dabrafenib (DHc)"),
+  sim_sol |> dplyr::transmute(id, time, Cc = pmax(Cc_carbodab, 0), treatment = "Carbo-dabrafenib (DCc)"),
+  sim_sol |> dplyr::transmute(id, time, Cc = pmax(Cc_desmethyldab, 0), treatment = "Desmethyl-dabrafenib (DDc)")
+) |>
+  dplyr::filter(!is.na(Cc))
+
+# Defensive time = 0 guarantee
+sol_long <- dplyr::bind_rows(
+  sol_long,
+  sol_long |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sol_nca <- sol_long |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 95)
+
+conc_sol_obj <- PKNCA::PKNCAconc(
+  sol_long, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_sol_obj <- PKNCA::PKNCAdose(
+  dose_sol_nca, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+int_sol <- data.frame(
+  start = 0,
+  end = 240,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_sol <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sol_obj, dose_sol_obj, intervals = int_sol))
+
+sol_tbl <- as.data.frame(nca_sol$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast)
+
+dc_to_d0_auc <- sol_tbl$auclast[sol_tbl$treatment == "Carbo-dabrafenib (DCc)"] /
+  sol_tbl$auclast[sol_tbl$treatment == "Dabrafenib (D0c)"]
+stopifnot(dc_to_d0_auc > 3.5 && dc_to_d0_auc < 6.5)
+
+sol_tbl |>
+  dplyr::rename(
+    "Analyte" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-240 (ng*h/mL)" = auclast
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = paste0(
+      "Simulated PKNCA metrics after 95 mg oral dabrafenib solution ",
+      "(simulated DCc/D0c AUC0-240 ratio = ", sprintf("%.2f", dc_to_d0_auc),
+      " vs. 4.9 reported in Bershas et al. 2013)."
+    )
+  )
+```
+
+## Comparison against published clinical peak concentrations (ketoconazole and DDI)
+
+We compare simulated PKNCA Cmax values against the published clinical peak concentrations embedded in `Supplementary_Code_2.m` (Heel et al. 1982 single-dose ketoconazole and Suttle et al. 2014 Day 18 / Day 22 DDI peak levels plotted in Figure 3I-L) using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r pknca-compare}
+# 1. Single-dose ketoconazole (100, 200, 400 mg)
+keto_nca_df <- sim_keto |>
+  dplyr::filter(!is.na(Cc_ketoconazole)) |>
+  dplyr::transmute(id, time, Cc = pmax(Cc_ketoconazole, 0), treatment)
+
+keto_nca_df <- dplyr::bind_rows(
+  keto_nca_df,
+  keto_nca_df |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+keto_dose_df <- ev_keto |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_keto_obj <- PKNCA::PKNCAconc(
+  keto_nca_df, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_keto_obj <- PKNCA::PKNCAdose(
+  keto_dose_df, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+int_keto <- data.frame(start = 0, end = 48, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_keto <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_keto_obj, dose_keto_obj, intervals = int_keto))
+
+pub_keto <- tibble::tribble(
+  ~treatment, ~cmax,
+  "100 mg",   1187.1,
+  "200 mg",   3060.2,
+  "400 mg",   5834.2
+)
+
+cmp_keto <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_keto,
+  reference = pub_keto,
+  by = "treatment",
+  units = c(cmax = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_keto,
+  caption = "Single-dose ketoconazole simulated vs. published Cmax (Heel et al. 1982). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# 2. Dabrafenib 75 mg BID DDI (Day 18 alone vs Day 22 + ketoconazole 400 mg QD)
+ddi_12h <- dplyr::bind_rows(
+  ddi_d18 |> dplyr::filter(tad <= 12) |> dplyr::transmute(id = 1L, time = tad, Cc = pmax(Cc, 0), treatment = "Dabrafenib Day 18"),
+  ddi_d22 |> dplyr::filter(tad <= 12) |> dplyr::transmute(id = 2L, time = tad, Cc = pmax(Cc, 0), treatment = "Dabrafenib Day 22 (+Keto)"),
+  ddi_d18 |> dplyr::filter(tad <= 12) |> dplyr::transmute(id = 3L, time = tad, Cc = pmax(Cc_ohdab, 0), treatment = "Hydroxy-dabrafenib Day 18"),
+  ddi_d22 |> dplyr::filter(tad <= 12) |> dplyr::transmute(id = 4L, time = tad, Cc = pmax(Cc_ohdab, 0), treatment = "Hydroxy-dabrafenib Day 22 (+Keto)"),
+  ddi_d18 |> dplyr::filter(tad <= 12) |> dplyr::transmute(id = 5L, time = tad, Cc = pmax(Cc_carbodab, 0), treatment = "Carbo-dabrafenib Day 18"),
+  ddi_d22 |> dplyr::filter(tad <= 12) |> dplyr::transmute(id = 6L, time = tad, Cc = pmax(Cc_carbodab, 0), treatment = "Carbo-dabrafenib Day 22 (+Keto)"),
+  ddi_d18 |> dplyr::filter(tad <= 12) |> dplyr::transmute(id = 7L, time = tad, Cc = pmax(Cc_desmethyldab, 0), treatment = "Desmethyl-dabrafenib Day 18"),
+  ddi_d22 |> dplyr::filter(tad <= 12) |> dplyr::transmute(id = 8L, time = tad, Cc = pmax(Cc_desmethyldab, 0), treatment = "Desmethyl-dabrafenib Day 22 (+Keto)"),
+  ddi_d22 |> dplyr::filter(tad <= 12) |> dplyr::transmute(id = 9L, time = tad, Cc = pmax(Cc_ketoconazole, 0), treatment = "Ketoconazole Day 22 (+Dab)")
+) |>
+  dplyr::filter(!is.na(Cc))
+
+ddi_12h <- dplyr::bind_rows(
+  ddi_12h,
+  ddi_12h |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+ddi_dose <- ddi_12h |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = ifelse(grepl("^Ketoconazole", treatment), 400, 75))
+
+conc_ddi_obj <- PKNCA::PKNCAconc(
+  ddi_12h, Cc ~ time | treatment + id,
+  concu = "ng/mL", timeu = "h"
+)
+dose_ddi_obj <- PKNCA::PKNCAdose(
+  ddi_dose, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+int_ddi <- data.frame(start = 0, end = 12, cmax = TRUE, auclast = TRUE)
+nca_ddi <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ddi_obj, dose_ddi_obj, intervals = int_ddi))
+
+pub_ddi <- tibble::tribble(
+  ~treatment,                           ~cmax,
+  "Dabrafenib Day 18",                  966,
+  "Dabrafenib Day 22 (+Keto)",          1285,
+  "Hydroxy-dabrafenib Day 18",          478,
+  "Hydroxy-dabrafenib Day 22 (+Keto)",  607,
+  "Carbo-dabrafenib Day 18",            4242,
+  "Carbo-dabrafenib Day 22 (+Keto)",    3347,
+  "Desmethyl-dabrafenib Day 18",        239,
+  "Desmethyl-dabrafenib Day 22 (+Keto)", 411,
+  "Ketoconazole Day 22 (+Dab)",         5123.4
+)
+
+cmp_ddi <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_ddi,
+  reference = pub_ddi,
+  by = "treatment",
+  units = c(cmax = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_ddi,
+  caption = "Clinical DDI (Suttle et al. 2014) simulated vs. published Cmax on Day 18 and Day 22 (Figure 3J-L). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+The starred (>20%) rows in both comparison tables reflect the exact goodness-of-fit properties of the published Albrecht et al. (2022) model rather than a transcription error:
+
+* For single-dose ketoconazole (Figure 3I), the model matches 400 mg closely (`5630` vs. `5834 ng/mL`, `-3.5%`) while slightly under-predicting the lower 100 mg and 200 mg doses (`-20%` to `-24%`), reproducing the black curves vs. open circles in Figure 3I.
+* For the Suttle et al. (2014) DDI study (Figure 3J-L), Albrecht et al. (2022, Section 3.1) explicitly report that the MCPK model systematically under-predicts dabrafenib and metabolite peak concentrations on Days 18 and 22 (for example, `732` vs. `966 ng/mL` for dabrafenib Day 18, `917` vs. `1285 ng/mL` on Day 22, and `110-120` vs. `239-411 ng/mL` for desmethyl-dabrafenib), while matching Day 22 ketoconazole Cmax within `2%` (`5027` vs. `5123 ng/mL`). Furthermore, as noted in Section 3.1 and Section 4.4 of the paper, simulated carboxy-dabrafenib increases slightly from Day 18 to Day 22 (`3158` to `3294 ng/mL`) rather than declining (`4242` to `3347 ng/mL`).
+
+# Assumptions and deviations
+
+* **Authors' MATLAB code (`Supplementary_Code_2.m`) takes precedence over Appendix A / Table A1 where the two differ.** Specifically:
+  1. **Unrounded final estimates**: `Supplementary_Code_2.m` line 14 (and `Supplementary_Code_5.m` line 19) supplies the unrounded 28-parameter final vector used to generate Figures 3-5, whereas Table A1 rounds most entries to two decimal places (most noticeably `p.FU = 0.018096` rounded to `0.02`, `p.k4km = 8.8695` truncated to `8.8`, and `p.k3v = 0.14337` rounded to `0.14`). The packaged model uses the unrounded `Supplementary_Code_2.m` values so all published figures are reproduced accurately; both values are listed side by side in the Source trace table above.
+  2. **Apparent peripheral volume `VpF`**: `Supplementary_Code_2.m` and Supplemental Information S1 Table 1 fix `p.VpF = 174.0 L` (whereas Ouellet et al. 2013 and `Supplementary_Code_1.m` use `154.0 L`). The packaged model uses `174.0 L` to match the fitted MCPK model.
+  3. **Appendix A typographical errors**: Appendix A prints `+QDs/VDc * (D0c - D0p)` for `dD0p/dt` (using `VDc` instead of `VDp`), `-Q/Vc * (DCc - DCp)` inside `dDDc/dt` (instead of `DDc - DDp`), and retains `-k3b*Ef*DCc + k3r*EDC` in `dDCc/dt` despite stating that `EDC` was eliminated. `Supplementary_Code_2.m` uses `p.QF/p.VpF * (c(7) - c(18))`, `p.QF/p.VcF * (c(14) - c(21))`, and sets `dcdt(10) = 0`; the packaged model follows the code.
+  4. **Oral solution distribution parameters apply to metabolites**: When `Dsolution = 1` (`FORM_SOLUTION = 1`), `Supplementary_Code_2.m` replaces `p.VcF`, `p.VpF`, and `p.QF` with `p.VcFS`, `p.VpFS`, and `p.QFS` for dabrafenib and all three circulating metabolites (`DH`, `DC`, `DD`). The packaged model preserves this behaviour.
+  5. **Printed unit typos**: Table A1 prints `FU` with unit `[-]` and Supplemental Table 1 prints `Ka` with unit `[L/h]`; in the ODEs both are first-order rate constants in `1/h`.
+* **Equivalence of HPMC capsule absorption**: In `Supplementary_Code_2.m`, HPMC capsule dosing (`Dsolution = 0`) uses an analytical sum of lagged exponentials `p.Ka * p.D * sum(exp(-p.Ka * (t - t_i - p.tlag))) / p.VcF`, whereas oral solution dosing (`Dsolution = 1`) uses an explicit unlagged oral compartment `d(D0oral)/dt = -p.kD * D0oral`. The packaged model unifies both formulations into a single oral `depot` compartment with `alag(depot) <- (1 - FORM_SOLUTION) * tlag`, which is mathematically identical for any single-dose, multiple-dose, or discontinuation schedule.
+* **Covariate handling for lagged doses**: Every `rxSolve()` call in this vignette passes `addlKeepsCov = FALSE` and carries `FORM_SOLUTION` on every dose and observation record (built under `locf`).
+* **Omitted diagnostic/reference states**: States `c(6)` and `c(17)` of `Supplementary_Code_2.m` when `Dsolution = 0` compute the legacy Ouellet et al. (2013) empirical clearance curve in parallel strictly for plotting overlay lines in Figure 3E-F; they do not interact with the MCPK system and are omitted. State `c(10)` (`E_DC`, neglected by sensitivity analysis with derivative 0) is also omitted. State `c(23)` (`cyp3a4_translation`, `d/dt = kt * EmRNA - cyp3a4_translation`) is retained so Figure 4D can be replicated directly.
+* **No random effects or residual error**: Albrecht et al. (2022) estimated a deterministic ODE system against mean clinical profiles and did not report IIV or residual-error parameters; accordingly, the packaged model defines no `eta` or residual-error lines.
+* **Erratum check**: The PMC JATS full-text XML record (version 1, PMC8875124, DOI `10.3390/pharmaceutics14020310`) carries no linked correction or erratum notice as of 2026-12-26.
