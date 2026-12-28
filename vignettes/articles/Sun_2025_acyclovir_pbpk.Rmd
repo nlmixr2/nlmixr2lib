@@ -184,11 +184,11 @@ posterior <- tibble::tribble(
   "lcl", 567, 23, TRUE,
   "lvc", 62481, 12268, TRUE,
   "lka", 0.0074, 0.00139, TRUE,
-  "V_SAS", 278, 63, FALSE,
-  "PZ_BBB", 0.00145, 0.000359, FALSE,
-  "SA_BBB", 152997, 36461, FALSE,
-  "w_BBB", 0.0000515, 0.0000127, FALSE,
-  "Q_CSF", 1.096, 0.238, FALSE
+  "v_subarachnoid_space", 278, 63, FALSE,
+  "pz_bbb", 0.00145, 0.000359, FALSE,
+  "sa_bbb", 152997, 36461, FALSE,
+  "w_bbb", 0.0000515, 0.0000127, FALSE,
+  "q_csf", 1.096, 0.238, FALSE
 )
 
 draw_posterior <- function(n, posterior) {

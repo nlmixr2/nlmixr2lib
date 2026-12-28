@@ -1,0 +1,447 @@
+---
+title: "Tipranavir (FDA 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tipranavir (FDA 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2008_tipranavir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2008_tipranavir"))$description`
+* Regulatory review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021814_Tipranavir_Clinpharm_BPCA.pdf>
+
+The model was fitted by the **FDA pharmacometrics reviewer**, not the
+sponsor. The sponsor (Boehringer Ingelheim) had fitted a one-compartment model
+with first-order absorption to the 52 children of Trial 1182.14 alone and
+reported only per-age-group means of the individual estimates (Review Table 7,
+p. 50). The reviewer pooled those children with 141 adults from Study 52,
+added body weight as a power covariate on apparent clearance and apparent
+volume (reference 70 kg), refitted the model in NONMEM, and printed the
+estimates in Table 13 of Appendix 2 (pp. 58-59). The reviewer used the model to
+simulate weight-based dosing regimens (9, 10, 12 and 14 mg/kg) against a
+working trough window of 17.4-57.2 uM, which led to the labelled 14/6 mg/kg
+twice-daily dose (Review pp. 52-57).
+
+The review concerns the pediatric supplement NDA 21-814 SE1-005 together with
+NDA 21-822 and NDA 22-292, submitted December 20, 2007 (PDUFA date June 21,
+2008). The model takes its year from the review; June 22, 2005 is the date of
+the original accelerated approval of APTIVUS capsules, which predates this
+analysis.
+
+No tipranavir model was in nlmixr2lib before this one, and no peer-reviewed
+publication of this reviewer model was found.
+
+# Population
+
+The pooled dataset (Review p. 58) comprised 52 HIV-1-infected children aged
+2-18 years from Trial 1182.14, sampled during the first 28 days of
+tipranavir/ritonavir (TPV/r) oral solution at 290/115 or 375/150 mg/m^2 twice
+daily, and 141 HIV-1-infected adults from Study 52 on TPV/r 500/200 mg or
+750/200 mg twice daily. The 52 children were 26 per dose group, 25 (48.1%)
+female, 71.2% White, 25.0% Black and 3.8% Asian (Review p. 14,
+interim-analysis demographics); by age 24 were 2 to <6 years, 16 were 6 to <12
+years and 12 were 12 to 18 years (Review p. 15). The review does not print
+the pooled weights or the adult demographics; Table 9 (p. 52) shows that the
+115 children of the full trial spanned the <=20, 20-40 and >40 kg bands.
+
+```{r population}
+str(readModelDb("FDA_2008_tipranavir")()$population)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: 1 compartment, first-order absorption | | Review p. 58, Appendix 2 text; p. 50 sponsor model |
+| `lka` | log(0.76) 1/h | Table 13 'Ka (theta1)' = 0.76 (SE 12.0%) |
+| `lcl` | log(1.25) L/h | Table 13 'CL (theta2)' = 1.25 (SE 4.7%) |
+| `lvc` | log(13.0) L | Table 13 'V (theta3)' printed 1.30 (SE 10.5%); encoded x10, see Assumptions |
+| `e_wt_cl` | 0.83 | Table 13 '(WTkg/70)^theta4' = 0.83 (SE 6.1%) |
+| `e_wt_vc` | 0.88 | Table 13 '(WTkg/70)^theta5' = 0.88 (SE 10.4%) |
+| Reference weight | 70 kg | Review p. 58, 'normalized by the reference weight of 70 kg' |
+| IIV on ka | none | Table 13 'Omega_ka' = 0 (fixed) |
+| `etalcl` | 0.35 (variance) | Table 13 'Omega_CL' = 0.35 (SE 15.3%) |
+| `etalvc` | 0.27 (variance) | Table 13 'Omega_V' = 0.27 (SE 75.9%) |
+| `propSd` | sqrt(0.39) = 0.6245 | Table 13 'Residual variability' = 0.39 (SE 10.1%) |
+| Validation targets: adult steady state | | Review Table 2, p. 19 |
+| Validation targets: pediatric steady state | | Review Table 1, p. 17 |
+| Validation target: weight vs dose-normalised trough | log(Cmin) = 0.602 - 0.799 log(WT) | Review p. 52, text above Figure 10 |
+
+# Unit conversion
+
+The model returns `Cc` in mg/L (dose in mg, volume in L). The review reports
+concentrations in uM. Tipranavir's molecular weight, 602.66 g/mol, is not
+printed in the review; it is taken from the APTIVUS prescribing information
+(molecular formula C31H33F3N2O5S).
+
+```{r units}
+mw <- 602.66 # g/mol; APTIVUS prescribing information
+to_uM <- function(mg_per_L) mg_per_L * 1000 / mw
+```
+
+# Adult typical-value steady state
+
+A 70 kg adult on 500 mg twice daily, dosed for 10 days and observed over the
+last 12-hour interval.
+
+```{r adult-typical}
+mod <- readModelDb("FDA_2008_tipranavir")
+mod_tv <- rxode2::zeroRe(mod)
+
+make_events <- function(id, wt, dose, n_doses = 20, tau = 12, grid = 0.25) {
+  t_last <- (n_doses - 1) * tau
+  dose_rows <- data.frame(
+    id = id, time = seq(0, t_last, by = tau), amt = dose,
+    evid = 1L, cmt = "depot", WT = wt
+  )
+  obs_rows <- data.frame(
+    id = id, time = t_last + seq(0, tau, by = grid), amt = 0,
+    evid = 0L, cmt = "central", WT = wt
+  )
+  rbind(dose_rows, obs_rows)
+}
+
+ss_summary <- function(sim, t_start) {
+  # rxSolve() drops the id column for a single-subject event table.
+  if (!"id" %in% names(sim)) sim$id <- 1L
+  sim |>
+    dplyr::filter(time >= t_start) |>
+    dplyr::mutate(uM = to_uM(Cc), tad = time - t_start) |>
+    dplyr::group_by(id) |>
+    dplyr::summarise(
+      cmin = min(uM),
+      cmax = max(uM),
+      tmax = tad[which.max(uM)],
+      auc = sum(diff(tad) * (head(uM, -1) + tail(uM, -1)) / 2),
+      .groups = "drop"
+    )
+}
+
+adult_ev <- make_events(1L, 70, 500)
+adult_sim <- rxode2::rxSolve(mod_tv, adult_ev, returnType = "data.frame")
+adult_tv <- ss_summary(adult_sim, 228)
+adult_cl <- 1.25
+adult_v <- 13.0
+adult_tv$thalf <- log(2) * adult_v / adult_cl
+
+adult_cmp <- data.frame(
+  quantity = c("Cmin (uM)", "Cmax (uM)", "tmax (h)", "AUC0-12 (uM*h)", "CL/F (L/h)", "V/F (L)", "t1/2 (h)"),
+  model = signif(c(adult_tv$cmin, adult_tv$cmax, adult_tv$tmax, adult_tv$auc, adult_cl, adult_v, adult_tv$thalf), 3),
+  review_females = c("41.6 +/- 24.3", "94.8 +/- 22.8", "2.9", "851 +/- 309", "1.15", "7.7", "5.5"),
+  review_males = c("35.6 +/- 16.7", "77.6 +/- 16.6", "3.0", "710 +/- 207", "1.27", "10.2", "6.0")
+)
+adult_cmp |>
+  dplyr::rename(
+    Quantity = quantity,
+    `Model, typical 70 kg` = model,
+    `Review Table 2, adult females (n = 14)` = review_females,
+    `Review Table 2, adult males (n = 106)` = review_males
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # The typical adult sits inside the observed adult range on every exposure
+  # metric; a wrong V (x10) or a dose-unit slip moves these by an order of
+  # magnitude.
+  adult_tv$cmin > 30, adult_tv$cmin < 45,
+  adult_tv$cmax > 65, adult_tv$cmax < 95,
+  adult_tv$auc > 600, adult_tv$auc < 860
+)
+```
+
+The typical adult trough, peak and AUC sit inside the observed adult
+means +/- SD of Review Table 2; tmax (about 2.5 h) is close to the observed
+2.9-3.0 h. The model half-life (7.2 h) is longer than the 5.5-6.0 h in Table 2,
+which are the sponsor's adult estimates, and the model V/F (13 L) is larger
+than the sponsor's 7.7-10.2 L, consistent with CL/F and V/F rising together.
+
+## The printed V = 1.30
+
+```{r literal-v}
+mod_literal <- rxode2::ini(mod_tv, lvc = log(1.30))
+lit_sim <- rxode2::rxSolve(mod_literal, adult_ev, returnType = "data.frame")
+lit_tv <- ss_summary(lit_sim, 228)
+
+data.frame(
+  reading = c("V = 13.0 L (packaged)", "V = 1.30 L (as printed)"),
+  cmin = signif(c(adult_tv$cmin, lit_tv$cmin), 3),
+  cmax = signif(c(adult_tv$cmax, lit_tv$cmax), 3),
+  thalf = signif(log(2) * c(13.0, 1.30) / 1.25, 3)
+) |>
+  dplyr::rename(
+    `V/F reading` = reading,
+    `Cmin (uM)` = cmin,
+    `Cmax (uM)` = cmax,
+    `t1/2 (h)` = thalf
+  ) |>
+  knitr::kable()
+
+stopifnot(lit_tv$cmin < 1)
+```
+
+Read literally, Table 13 gives a 0.7 h half-life and a steady-state trough
+below 1 uM for an adult on 500 mg twice daily, against the observed 35-42 uM
+(Review Table 2). Reading V as 13.0 L reproduces every exposure the review
+reports, adult and pediatric, which is why the model is packaged that way (see
+Assumptions and deviations).
+
+# Pediatric virtual cohort
+
+The review does not print the weights of the 52 children, so a virtual cohort
+is built per age group. Age is drawn uniformly within each group, the median
+weight for that age is taken from a coarse growth curve (sex-averaged CDC
+medians, rounded), and individual weights vary log-normally around it (CV 15%).
+Body surface area uses the weight-only formula of Costeff (1966),
+BSA = (4 WT + 7) / (WT + 90). The dose is 290 or 375 mg/m^2 twice daily, capped
+at 500 mg (Review p. 39).
+
+```{r cohort}
+set.seed(20080621)
+rxode2::rxSetSeed(20080621)
+
+growth <- data.frame(
+  age = 2:18,
+  wt = c(12.5, 14.3, 16.3, 18.4, 20.6, 23.0, 25.6, 28.6, 32.0, 35.6, 39.9, 45.0, 50.8, 56.0, 60.0, 62.5, 65.0)
+)
+n_per_cell <- 100L
+cells <- expand.grid(
+  age_group = c("2 to <6 years", "6 to <12 years", "12 to 18 years"),
+  dose_group = c("290 mg/m^2", "375 mg/m^2"),
+  stringsAsFactors = FALSE
+)
+age_lo <- c(`2 to <6 years` = 2, `6 to <12 years` = 6, `12 to 18 years` = 12)
+age_hi <- c(`2 to <6 years` = 6, `6 to <12 years` = 12, `12 to 18 years` = 18)
+dose_m2 <- c(`290 mg/m^2` = 290, `375 mg/m^2` = 375)
+
+cohort <- cells[rep(seq_len(nrow(cells)), each = n_per_cell), ]
+cohort$id <- seq_len(nrow(cohort))
+cohort$age <- stats::runif(nrow(cohort), age_lo[cohort$age_group], age_hi[cohort$age_group])
+cohort$WT <- stats::approx(growth$age, growth$wt, xout = cohort$age)$y *
+  exp(stats::rnorm(nrow(cohort), 0, 0.15))
+cohort$BSA <- (4 * cohort$WT + 7) / (cohort$WT + 90)
+cohort$dose <- pmin(dose_m2[cohort$dose_group] * cohort$BSA, 500)
+cohort$treatment <- paste(cohort$age_group, cohort$dose_group, sep = ", ")
+
+cohort |>
+  dplyr::group_by(age_group, dose_group) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    wt_median = round(median(WT), 1),
+    dose_median = round(median(dose)),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    `Age group` = age_group,
+    `Dose group` = dose_group,
+    N = n,
+    `Median weight (kg)` = wt_median,
+    `Median dose (mg)` = dose_median
+  ) |>
+  knitr::kable()
+```
+
+# Stochastic simulation
+
+```{r simulate}
+ped_ev <- do.call(rbind, lapply(seq_len(nrow(cohort)), function(i) {
+  make_events(cohort$id[i], cohort$WT[i], cohort$dose[i], grid = 0.5)
+}))
+ped_sim <- rxode2::rxSolve(mod, ped_ev, returnType = "data.frame") |>
+  dplyr::left_join(cohort[, c("id", "age_group", "dose_group", "treatment")], by = "id")
+```
+
+```{r vpc, fig.cap = "Simulated steady-state profiles by age and dose group (median and 5th-95th percentiles), with the review's working trough window of 17.4-57.2 uM (Review p. 52)."}
+ped_sim |>
+  dplyr::filter(time >= 228) |>
+  dplyr::mutate(uM = to_uM(Cc), tad = time - 228) |>
+  dplyr::group_by(age_group, dose_group, tad) |>
+  dplyr::summarise(
+    p05 = quantile(uM, 0.05), p50 = median(uM), p95 = quantile(uM, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(age_group = factor(age_group, levels = names(age_lo))) |>
+  ggplot(aes(tad, p50, colour = dose_group, fill = dose_group)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = c(17.4, 57.2), linetype = "dashed") +
+  facet_wrap(~age_group) +
+  labs(x = "Time after dose at steady state (h)", y = "Tipranavir (uM)", colour = "Dose", fill = "Dose")
+```
+
+# PKNCA validation against Review Table 1
+
+The observed (individual-prediction) steady-state metrics of the sponsor's
+pediatric analysis are compared with NCA of the simulated last dosing
+interval. Review Table 1 gives geometric means for Cmax and Cp12h and
+arithmetic means for AUC0-12; `ncaComparisonTable()` summarises the simulated
+subjects by their median, which for a log-normal metric is the geometric mean.
+
+```{r pknca}
+conc <- ped_sim |>
+  dplyr::filter(time >= 228, !is.na(Cc)) |>
+  dplyr::mutate(tad = time - 228, conc_uM = to_uM(Cc)) |>
+  dplyr::select(id, treatment, tad, conc_uM)
+
+dose_df <- cohort |>
+  dplyr::transmute(id, treatment, tad = 0, dose = dose)
+
+conc_obj <- PKNCA::PKNCAconc(conc, conc_uM ~ tad | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ tad | treatment + id)
+intervals <- data.frame(
+  start = 0, end = 12,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+reference <- data.frame(
+  treatment = c(
+    "2 to <6 years, 290 mg/m^2", "6 to <12 years, 290 mg/m^2", "12 to 18 years, 290 mg/m^2",
+    "2 to <6 years, 375 mg/m^2", "6 to <12 years, 375 mg/m^2", "12 to 18 years, 375 mg/m^2"
+  ),
+  cmax = c(77.51, 97.74, 120.73, 127.91, 147.39, 125.58),
+  cmin = c(29.36, 42.17, 36.29, 55.18, 65.32, 39.02),
+  auclast = c(710, 971, 1102, 1190, 1354, 1194)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca_res, reference,
+  by = "treatment",
+  params = c("cmax", "cmin", "auclast"),
+  units = c(cmax = "uM", cmin = "uM", auclast = "uM*h")
+)
+knitr::kable(cmp)
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"), "\n")
+
+pct <- as.numeric(gsub("[%*+]", "", cmp[["% diff"]]))
+young <- !grepl("12 to 18", cmp$treatment)
+stopifnot(
+  !anyNA(pct),
+  # Structural: a dose, unit or V error (x10) shifts every cell together by
+  # far more than this.
+  abs(median(pct)) < 20,
+  # The 2-12 year cells, where the virtual weights are least uncertain.
+  abs(median(pct[young])) < 10,
+  quantile(abs(pct[young]), 0.9) < 35
+)
+```
+
+Review Table 1 is itself a set of model predictions from the sponsor's
+child-only fit (except the observed 10-14 h concentrations), on 5-12 children
+per cell. In the 2 to <6 and 6 to <12 year groups the simulated medians follow
+the table without a systematic offset; single cells differ by up to about a
+third, which is in line with 8-12 children per cell and assumed weights. In
+the 12 to 18 year groups the simulated Cmax and AUC0-12 are 25-40% below the
+table, while the troughs agree. Three things contribute: the reviewer's model
+gives adolescents adult-like CL/F through the shared weight relationship,
+whereas the sponsor's child-only fit gave the 12-18 year group at 290 mg/m^2 a
+CL/F of 0.78 L/h (Review Table 1); the cells hold only 5-6 adolescents, with
+the largest CL/F spread of the trial (0.99 +/- 0.96 L/h at 375 mg/m^2); and
+AUC0-12 in Table 1 is an arithmetic mean, which a few high-exposure
+adolescents pull above the median that `ncaComparisonTable()` reports. The
+virtual adolescents' weights (median 52-57 kg) are growth-curve medians and
+may be heavier than those of the trial.
+
+# Weight versus dose-normalised trough (Figure 10)
+
+The review fitted a regression to the model's dose-normalised troughs,
+log(Cmin) = 0.602 - 0.799 log(WT) (Review p. 52); the plotted points of
+Figure 10 did not survive in the published PDF. The typical-value model
+trough per mg of dose is compared with that line.
+
+```{r figure10, fig.cap = "Typical-value dose-normalised steady-state trough (uM per mg) against body weight (solid) and the review's regression line (dashed). Replicates the mean curve of Figure 10 of the review."}
+wts <- c(10, 15, 20, 30, 40, 55, 70, 90, 120)
+wt_ev <- do.call(rbind, lapply(seq_along(wts), function(i) make_events(i, wts[i], 100, grid = 12)))
+wt_sim <- rxode2::rxSolve(mod_tv, wt_ev, returnType = "data.frame")
+wt_trough <- wt_sim |>
+  dplyr::filter(time == 240) |>
+  dplyr::mutate(
+    WT = wts[id],
+    model = to_uM(Cc) / 100,
+    review = exp(0.602 - 0.799 * log(WT)),
+    ratio = model / review
+  )
+knitr::kable(
+  wt_trough |>
+    dplyr::transmute(WT, model = signif(model, 3), review = signif(review, 3), ratio = round(ratio, 2)) |>
+    dplyr::rename(
+      `Weight (kg)` = WT,
+      `Model Cmin/dose (uM/mg)` = model,
+      `Review regression (uM/mg)` = review,
+      `Model / review` = ratio
+    )
+)
+
+wt_trough |>
+  dplyr::select(WT, model, review) |>
+  tidyr::pivot_longer(-WT, names_to = "source", values_to = "cmin_per_mg") |>
+  ggplot(aes(WT, cmin_per_mg, linetype = source)) +
+  geom_line() +
+  labs(x = "Weight (kg)", y = "Dose-normalised Cmin (uM/mg)", linetype = NULL)
+
+stopifnot(
+  # Typical values against a printed line: deterministic on both sides.
+  all(wt_trough$ratio[wt_trough$WT >= 20] > 0.75),
+  all(wt_trough$ratio[wt_trough$WT >= 20] < 1.35)
+)
+```
+
+The model's typical trough per mg falls with weight exactly as the review's
+regression does: the ratio is 1.10 at every weight from 10 to 120 kg, so the
+slope matches (-0.80 on the log-log scale) and the level differs by 10%. With
+the printed V = 1.30 L the model trough would be more than 100-fold below the
+line. The regression was fitted to individual (empirical Bayes)
+troughs, which include the random effects and the observed weight and dose
+mix, so it is not expected to equal the typical-value curve exactly.
+
+# Assumptions and deviations
+
+* **V (theta3) encoded as 13.0 L, not the printed 1.30.** Table 13 prints
+  `V (theta3) 1.30 (10.5%)` with no units, and the NONMEM control stream
+  (Review pp. 61-63) is redacted, so the scaling cannot be read off the code.
+  With CL/F = 1.25 L/h, V = 1.30 L gives a 0.7 h half-life and a steady-state
+  trough below 1 uM for 500 mg twice daily, far from the observed 35.6-41.6 uM
+  (Review Table 2), and V = 1.30 L/kg (91 L at 70 kg) gives a 50 h half-life
+  and almost no peak-to-trough swing, against the observed about 2:1. Reading
+  theta3 x 10 = 13.0 L, a common NONMEM scaling of an initial estimate,
+  reproduces the adult trough, peak, AUC and tmax of Review Table 2 and the
+  pediatric exposures of Review Table 1 (sections above), and is in line with
+  the sponsor's adult V/F of 7.7-10.2 L (Review Table 2). The literal reading
+  is shown above. The question has been put to the review's authors.
+* **Random-effect and residual magnitudes read as variances.** Table 13 does
+  not say whether `Omega_CL` 0.35, `Omega_V` 0.27 and `Residual variability`
+  0.39 are variances or SD/CVs. They are encoded as the NONMEM OMEGA and SIGMA
+  estimates (variances): `etalcl ~ 0.35`, `etalvc ~ 0.27`, and a proportional
+  residual SD of sqrt(0.39) = 0.6245. The Omega symbol and the standard errors
+  printed for each element (75.9% for `Omega_V`, typical of a variance
+  estimate) support that reading.
+* **Residual error form.** The review does not state the error model (the
+  control stream is redacted). A single proportional error is used, which
+  matches a NONMEM exponential error to first order.
+* **No IIV on ka.** Table 13 fixes `Omega_ka` at 0, so the model has no
+  random effect on ka.
+* **Virtual pediatric weights and BSA.** The review does not print the
+  children's weights; the cohort uses rounded sex-averaged CDC median weights
+  by age with 15% log-normal spread, and the weight-only Costeff BSA formula.
+  Children with HIV may be lighter than the growth-curve medians.
+* **Molecular weight.** The mg/L to uM conversion uses 602.66 g/mol from the
+  APTIVUS prescribing information; the review does not print it.
+* **Models in the review that are not packaged.** The reviewer's logistic
+  regression of week-48 virologic response on baseline log10 viral load, age
+  and GIQ (Review Table 3, p. 42) prints the three slopes but no intercept, so
+  it cannot be run. The trough-response and LFT-versus-trough logistic models
+  (Review pp. 41-49) print no coefficients. The sponsor's child-only popPK
+  model reports per-age-group means of individual estimates (Review Table 7),
+  not population estimates.

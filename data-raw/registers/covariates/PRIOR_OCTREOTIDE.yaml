@@ -1,0 +1,25 @@
+names:
+- PRIOR_OCTREOTIDE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the record is a pre-first-study-dose baseline sample from a participant
+  already receiving octreotide LAR or lanreotide autogel therapy, 0 = octreotide-naive
+  participant, or any record at or after the first study dose.
+reference_category: 0 (octreotide-naive, or any on-treatment record).
+example_models: Glatard_2025_octreotide.R
+notes: Member of the registered `PRIOR_<drug or class>` family (cf. `PRIOR_STATIN`,
+  `PRIOR_EZE`, `PRIOR_TNF`, `PRIOR_IPI`, `PRIOR_TAXANE`), but unlike those per-subject
+  indicators this one is supplied **per record**, because the parameter it gates describes
+  a specific baseline observation rather than a subject-level exposure history. Online
+  Resource 2 of the founding paper reports exactly 1.0 observation per participant
+  in the "Pre-treatment" group (22 of 46 participants in HS-18-633; 49 of 95 in HS-19-647),
+  i.e. the single pre-dose baseline sample. At such a record the model prediction
+  arising from study dosing is identically zero, so adding the baseline to the prediction
+  and substituting it for the prediction are equivalent; set the indicator to 0 for
+  ordinary forward simulation. Distinct from `CONMED_<INN>` (a genuinely concomitant
+  medication continued during the study) because the prior therapy is stopped when
+  study treatment begins.
+gloss: canonical for prior/ongoing octreotide (or lanreotide) therapy at a pre-first-dose
+  baseline record
+section: Formulation / assay / study

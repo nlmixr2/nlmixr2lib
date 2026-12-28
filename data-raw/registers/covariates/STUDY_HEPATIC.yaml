@@ -1,0 +1,26 @@
+names:
+- STUDY_HEPATIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from HEPATIC (NCT03359850), the phase 1 open-label multicentre
+  study of a single 300 mg niraparib dose in patients with advanced solid tumours
+  and either normal hepatic function or moderate hepatic impairment; 0 = record from
+  one of the other five studies pooled into the same analysis.
+reference_category: 0 with the other four niraparib study indicators also 0 (selects
+  PN001).
+source_aliases:
+- alias: study
+  note: '`study` -- Gaffney 2026 Table 1 trial identifier.'
+  from: bullet
+example_models: Gaffney_2026_niraparib.R
+notes: The study name describes the trial's hepatic-impairment design, but the indicator
+  is a **study-membership** flag and not a hepatic-function covariate -- do not substitute
+  it for `HEPIMP_MOD` or any other impairment column. Gaffney 2026 explicitly did
+  not retain hepatic impairment as a model effect (only 8 of the 17 HEPATIC patients
+  had moderate impairment, which the paper names as a limitation), so the study enters
+  the model solely through its residual-error magnitude. A model that needs the impairment
+  contrast itself must carry a separate impairment column. See `STUDY_NOVA` for the
+  family rationale and the five-indicator / PN001-reference convention.
+gloss: canonical for the HEPATIC niraparib trial cohort indicator
+section: Formulation / assay / study

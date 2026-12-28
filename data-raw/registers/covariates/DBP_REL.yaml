@@ -1,0 +1,27 @@
+names:
+- DBP_REL
+type: continuous
+scope: specific
+units: (fraction)
+description: 'Relative (fractional) change in diastolic blood pressure from the per-subject
+  baseline, unitless (e.g., 0.10 = +10% above baseline). Typically a time-varying
+  driver simulated from an upstream diastolic-blood-pressure indirect-response model
+  as `DBP_REL(t) = (dbp(t) - dbp0) / dbp0`, then consumed as a covariate by a downstream
+  model. Distinct from a raw diastolic-BP value (mmHg); this is the normalized deviation.
+  Units: positive when dBP is elevated above baseline.'
+source_aliases:
+- alias: DBPREL
+  note: '`DBPREL` -- Hansson 2013 e85 NONMEM column for the relative dBP change; same
+    orientation, no value transformation.'
+  from: bullet
+example_models: Hansson_2013_sunitinib_os.R
+notes: 'Reference: enters a log-linear hazard term `exp(e_dbprel_haz * DBP_REL)`.
+  Specific scope because the value semantics are tied to the upstream Hansson 2013
+  indirect-response dBP model''s relative-change definition; a future model needing
+  the same relative-dBP-change driver should add itself to the Example models list
+  (and consider promotion) rather than reuse the name with different semantics. Structurally
+  analogous to `RCFB1MAX` (relative change from baseline in SUVmax driving the Schindler
+  2016 OS hazard). The related raw-state PD output is the `dbp` compartment in `compartment-names.md`;
+  the placebo-arm indicator paired with that model family is `PLACEBO`.'
+gloss: canonical for relative change in diastolic blood pressure from baseline
+section: Vital signs

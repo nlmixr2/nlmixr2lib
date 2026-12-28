@@ -1,0 +1,15 @@
+names:
+- bcell_thr_cl_time
+- tmbd50_cl_time
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  bcell_thr_cl_time: baseline B-cell threshold for a covariate effect on time-varying
+    clearance.
+  tmbd50_cl_time: baseline tumour burden at half-maximal covariate effect on time-varying
+    clearance.
+example_models:
+- Lu_2017_polatuzumab_neuropathy.R
+- Lu_2019_polatuzumab.R
+gloss: canonical parameters shared by the Lu 2017 and Lu 2019 models
+section: Parameters shared within one model lineage

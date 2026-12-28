@@ -1,0 +1,10 @@
+names:
+- crcl_cap
+type: paper-named-param
+role: Upper cap applied to creatinine clearance.
+example_models:
+- Sadiq_2017_ciprofloxacin_pbpk.R
+- Swartling_2022_cefotaxime.R
+- Tong_2026_vancomycin_goti.R
+gloss: canonical upper cap applied to creatinine clearance
+section: Paper-named mechanistic parameters

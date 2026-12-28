@@ -1,0 +1,18 @@
+names:
+- kge_sens
+type: paper-named-param
+role: First-order growth-rate constant of the drug-SENSITIVE sub-population before
+  treatment starts, in a Stein-type clonal-selection model whose sensitive fraction
+  grows until a per-subject treatment start time and is then killed at `kse` (1 /
+  time). Drives `d/dt(shrink) = (kge_sens * (1 - dosed) - kse * dosed) * shrink`,
+  where `dosed` switches from 0 to 1 at the first dose. Inside `model` the bare name
+  is `kge_sens`; the log-transformed `lkge_sens` form is used in `ini`, with IIV `etalkge_sens`.
+example_models: Zou_2020_leuprorelin.R
+notes: A qualifier-suffixed member of the `kge` family (compare the arm suffixes `lkge_<arm>`
+  and the endpoint suffix `kge_ctdna`). Plain `kge` stays the growth rate of the drug-RESISTANT
+  fraction (`growth` state) in the same model; the `_sens` suffix is what distinguishes
+  the two growth rates. Only needed when the data window includes pre-treatment observations
+  of the sensitive clone -- the classic Stein model starts at treatment start and
+  has no such term.
+gloss: canonical pre-treatment growth-rate constant of the drug-sensitive fraction
+section: Paper-named mechanistic parameters

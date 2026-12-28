@@ -1,0 +1,14 @@
+names:
+- STUDY_AEGIS1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the AEGIS-I phase 2b study of CSL112 in patients after
+  acute myocardial infarction (NCT02108262; placebo, 2 or 6 g weekly for 4 weeks);
+  0 = any other study. Subject-level (time-fixed).
+reference_category: 0 (all other studies).
+example_models: Zheng_2021_CSL112.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family; the roman numeral
+  is written as the digit 1.
+gloss: canonical for the AEGIS-I CSL112 phase 2b study indicator
+section: Formulation / assay / study

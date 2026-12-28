@@ -97,7 +97,7 @@ XML; they do not survive plain-text extraction of the PDF.
 | `kcr_agege30` | -0.0127 /yr | Table 3 |
 | `kcr_agelt30` | 0.0193 /yr | Table 3 |
 | `e_crcl_cl` (lambda) | 0.655 | Table 3 |
-| `pma50_cl` | 43.9 weeks | Table 3 |
+| `tmat50_cl` | 43.9 weeks | Table 3 |
 | `h_pma_cl` (gamma) | 2.08 | Table 3 |
 | `ktox` | 0.00598 /day | Table 3 |
 | `e_age_vc` (kV) | 0.00957 /yr | Table 3 |
@@ -803,7 +803,7 @@ restricts it in prose to children under 4.
 ```{r maturation, fig.height = 3.5}
 pma_wk <- exp(seq(log(30), log(600), length.out = 200))
 fmat <- pma_wk^th[["h_pma_cl"]] /
-  (th[["pma50_cl"]]^th[["h_pma_cl"]] + pma_wk^th[["h_pma_cl"]])
+  (th[["tmat50_cl"]]^th[["h_pma_cl"]] + pma_wk^th[["h_pma_cl"]])
 
 tibble::tibble(pma_wk, fmat) |>
   ggplot(aes(pma_wk, fmat)) +
@@ -815,10 +815,10 @@ tibble::tibble(pma_wk, fmat) |>
        caption = "Dashed line: the fourth birthday, beyond which Yoon 2023 does not apply Fmat.")
 
 fmat_at <- function(pma) pma^th[["h_pma_cl"]] /
-  (th[["pma50_cl"]]^th[["h_pma_cl"]] + pma^th[["h_pma_cl"]])
+  (th[["tmat50_cl"]]^th[["h_pma_cl"]] + pma^th[["h_pma_cl"]])
 
 stopifnot(
-  abs(fmat_at(th[["pma50_cl"]]) - 0.5) < 1e-9,   # 50% maturity at PMA50, by construction
+  abs(fmat_at(th[["tmat50_cl"]]) - 0.5) < 1e-9,   # 50% maturity at PMA50, by construction
   fmat_at(40) < 0.5,                              # term newborn below half-mature
   fmat_at(4 * 52.18 + 40) > 0.95,                 # essentially mature by 4 years
   fmat_at(60 * 52.18 + 40) > 0.9998               # negligible in adults

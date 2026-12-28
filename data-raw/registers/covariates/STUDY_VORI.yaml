@@ -1,0 +1,26 @@
+names:
+- STUDY_VORI
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Integer-valued (1-5) subject-level identifier of which of the five pooled
+  PK studies of the Friberg 2012 voriconazole integrated population PK analysis a
+  subject belongs to. 1 / 2 / 3 = immunocompromised children (2 to <12 years; Friberg
+  2012 Table 1 studies 1-3); 4 = immunocompromised adolescents (12 to <17 years; study
+  4); 5 = healthy adults (22-55 years; study 5). Time-fixed per subject. Units: integer
+  1-5.'
+reference_category: 5 (healthy adult study; the typical-value reference for ka, Alag,
+  Q, F1 IIV, CL IIV, and residual error).
+source_aliases:
+- alias: STDY_VORI
+  note: '`STDY_VORI` -- prior canonical name (pre-2026-06-19 typo correction); a missing-vowel
+    abbreviation of `STUDY_VORI`.'
+  from: bullet
+example_models: Friberg_2012_voriconazole.R
+notes: Departs from the binary `STUDY1` / `STUDY5` / `STUDY_PKU015` precedent because
+  the Friberg 2012 analysis uses five distinct studies and four of them carry distinct
+  typical-value or residual-error coefficients (Studies 3 and 4 share one residual-error
+  magnitude). Encoding as a single integer column avoids registering five paired binary
+  indicators; the model file derives `(STUDY_VORI == 1)` style indicators inline.
+gloss: canonical for Friberg 2012 voriconazole pooled-analysis study indicator
+section: Formulation / assay / study
