@@ -54,7 +54,7 @@ collects them in one place for review.
 | `lvc` (Vc/F, L, 70 kg) | 76.4 | Table 1 |
 | `lq` (Q/F, L/h, 70 kg) | 5.83 | Table 1 |
 | `lvp` (Vp/F, L, 70 kg) | 129 | Table 1 |
-| `pma50_cl` (PMA50, weeks) | 59 | Table 1; Discussion paragraph 2 |
+| `tmat50_cl` (PMA50, weeks) | 59 | Table 1; Discussion paragraph 2 |
 | `gamma_cl` (Hill exponent on PMA) | 3.02 | Table 1, "gamma" |
 | `e_wt_cl_q` (allometric exponent on CL, Q) | fixed(0.75) | Methods, "from allometric scaling theory these are typically 0.75 for clearance parameters" |
 | `e_wt_vc_vp` (allometric exponent on Vc, Vp) | fixed(1) | Methods, "and 1 for volumes of distribution" |
@@ -73,8 +73,8 @@ packaged model.
 ```{r figure-2}
 pma_weeks <- seq(36, 600, by = 1)
 gamma_cl  <- 3.02
-pma50_cl  <- 59
-mat       <- pma_weeks^gamma_cl / (pma50_cl^gamma_cl + pma_weeks^gamma_cl)
+tmat50_cl  <- 59
+mat       <- pma_weeks^gamma_cl / (tmat50_cl^gamma_cl + pma_weeks^gamma_cl)
 cl_70kg   <- 31 * mat
 
 ggplot(data.frame(pma_weeks, cl_70kg), aes(pma_weeks, cl_70kg)) +

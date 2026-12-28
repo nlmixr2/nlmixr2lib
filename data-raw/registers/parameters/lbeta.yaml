@@ -1,0 +1,33 @@
+names:
+- lbeta
+type: log-transformed-pk
+role: Log of the second-fastest hybrid rate constant `beta` / `lambda2` of a two-
+  or three-compartment disposition (1 / time). For a two-compartment disposition it
+  is the terminal exponent, the smaller eigenvalue satisfying `alpha + beta = kel
+  + k12 + k21` and `alpha * beta = kel * k21`; for a three-compartment (tri-exponential)
+  disposition it is the intermediate exponent and the terminal one is `lgamma_disp`.
+  Bare form inside `model()` is `beta`. The sibling of `lalpha`, used with it when
+  a source reports the model on its macro (bi- or tri-exponential) scale.
+source_aliases:
+- alias: Beta
+  note: '`Beta` -- Zhang 2025 Supplementary Table S2.'
+  from: bullet
+- alias: beta
+  note: '`beta`, `alpha2` -- Kinsale 2024 Supplementary Table S1 / Figure 2 inset,
+    and Section 3.2 (unit impulse response).'
+  from: bullet
+example_models:
+- Zhang_2025_cefiderocol.R
+- Kinsale_2024_islatravir_rat.R
+- Reed_2024_fentanyl_horse.R
+notes: 'Distinct from `lbeta_cl` (exponential-nonlinear-clearance slope) and from
+  the Weibull shape terms `lbeta1` / `lbeta2` of `Bonner_2015_gastric_emptying.R`.
+  When a source reports the macro coefficients A and B rather than a volume, the canonical
+  encoding derives `lvc` (Dref / (A + B) for coefficients at a reference dose Dref)
+  and `lk21` ((A beta + B alpha) / (A + B)) in `ini()`, as in `Kinsale_2024_islatravir_rat.R`,
+  rather than introducing coefficient parameters. The exception is a source that puts
+  between-subject variability on the coefficients themselves: then the coefficients
+  are kept on the source''s scale as `lmacro_a` / `lmacro_b` / `lmacro_c` (see that
+  entry), since folding them into `lvc` / `lk21` would change the random-effect structure.'
+gloss: canonical log-transformed second hybrid disposition rate constant
+section: Log-transformed structural PK parameters

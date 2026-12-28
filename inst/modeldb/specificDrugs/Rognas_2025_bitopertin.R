@@ -76,6 +76,8 @@ Rognas_2025_bitopertin <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lfb")
+
   compartmentData <- list(
     precursor1 = list(
       analyte = "erythroid precursor cell",

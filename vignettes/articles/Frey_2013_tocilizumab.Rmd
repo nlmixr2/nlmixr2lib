@@ -78,7 +78,7 @@ covariate-aware tocilizumab popPK, use the standalone
 | `lKout`                                                                                               | `log(0.038)` 1/day | Frey 2013 Table 1, Kout |
 | `lgamma`                                                                                              | `log(0.64)`       | Frey 2013 Table 1, GAMMA |
 | `lBase`                                                                                               | `log(6.8)`        | Frey 2013 Table 1, Baseline DAS28 |
-| `lDMARD`                                                                                              | `log(0.30)` ug/mL | Frey 2013 Table 1, DMARD effect |
+| `ldmard`                                                                                              | `log(0.30)` ug/mL | Frey 2013 Table 1, DMARD effect |
 | `e_lil6_ec50` (log IL-6 on EC50)                                                                      | `-4.4`            | Frey 2013 Table 2, EC50 row |
 | `e_sexm_emax` (+11% Emax in males)                                                                    | `0.11`            | Frey 2013 Table 2, SEX row |
 | `e_race_amind_oth_kout` (-25% Kout in Asian/AmInd/Other)                                                        | `-0.25`           | Frey 2013 Table 2, RACE row |
@@ -92,7 +92,7 @@ covariate-aware tocilizumab popPK, use the standalone
 | `cov(etalEC50, etalEmax)`                                                                             | `0.44 * sqrt(1.358 * 0.01203) = 0.05626` | Frey 2013 Table 1, EC50-Emax correlation 0.44 |
 | `var(etalKout)`                                                                                       | `log(0.60^2 + 1) = 0.3075`    | Frey 2013 Table 1, Kout IIV 60% CV |
 | `var(etalBase)`                                                                                       | `log(0.094^2 + 1) = 0.008797` | Frey 2013 Table 1, Baseline IIV 9.4% CV |
-| `var(etalDMARD)`                                                                                      | `log(1.93^2 + 1) = 1.553`     | Frey 2013 Table 1, DMARD effect IIV 193% CV |
+| `var(etaldmard)`                                                                                      | `log(1.93^2 + 1) = 1.553`     | Frey 2013 Table 1, DMARD effect IIV 193% CV |
 | `addSd` (DAS28 additive RE)                                                                           | `0.68`            | Frey 2013 Table 1, additive residual |
 | Structure -- PK (2-cmt + parallel linear + MM elimination)                                            | n/a               | Frey 2010 Methods / Eq. |
 | Structure -- PD (indirect response with sigmoid Emax inhibition of Kin and DMARD background)          | n/a               | Frey 2013 Methods / Results / Discussion (Supplementary text) |

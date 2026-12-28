@@ -1,0 +1,19 @@
+names:
+- lv_cecum
+- v_cecum
+type: log-transformed-pk
+role: Apparent distribution space of the `cecum` luminal compartment, converting the
+  cecal drug amount to a concentration in the cecal / fecal contents (`Ccecum <- cecum
+  / v_cecum`). Usually reported as a mass of contents (g) rather than a volume, so
+  the concentration is per gram of wet contents. A member of the `lv_<compartment>`
+  family (`lv_elf`, `lv_lung`, `lv_kidney`, ...); the bare form `v_cecum` is used
+  inside `model()`.
+example_models:
+- Maskawa_2025_vancomycin_mouse.R
+- Maskawa_2025_vancomycin_mouse_firstorder.R
+notes: 'A fitted apparent quantity, not a weighed organ: in the founding example it
+  is identifiable only because the drug is not absorbed, so the fecal AUC equals `dose
+  / (v_cecum * kfeces)`. Its plausibility check is the measured cecal content mass
+  (about 100-450 mg in C57BL/6 mice, Maskawa 2025 Discussion).'
+gloss: canonical log-transformed cecal content mass
+section: Paper-named mechanistic parameters

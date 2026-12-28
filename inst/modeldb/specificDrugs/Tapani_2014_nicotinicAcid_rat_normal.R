@@ -29,6 +29,11 @@ Tapani_2014_nicotinicAcid_rat_normal <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "lgam",
+    "lsynt"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "nicotinic acid", units = "umol/kg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "nicotinic acid", units = "umol/kg", specimen = "plasma", verified = TRUE),

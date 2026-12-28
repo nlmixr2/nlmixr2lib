@@ -1,0 +1,37 @@
+names:
+- FORM_MLX_NANOCAPSULE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject received meloxicam formulated as poly(epsilon-caprolactone)
+  polymeric nanocapsules (NC-MLX; interfacial-polymer-deposition nanocapsules, mean
+  diameter 326 nm, zeta potential -26.2 mV, polysorbate-80 coated, capric/caprylic-triglyceride
+  core), 0 = the subject received the free-meloxicam comparator (MLX dissolved in
+  60% v/v PEG-400 then diluted with water). Per-subject (treatment-arm) categorical
+  indicator in a parallel-arm oral single-dose design; both arms receive the same
+  0.2 mg/kg meloxicam dose, so the indicator marks the delivery system rather than
+  the amount administered.
+reference_category: 0 (free meloxicam solution; the typical-value reference for both
+  Tlag2 and V2 in the Teixeira 2026 final model).
+source_aliases:
+- alias: Formulation
+  note: '`Formulation` -- the covariate name used in the Teixeira 2026 supplementary
+    Table S2 model-selection table (footnote c).'
+  from: bullet
+example_models: Teixeira_2026_meloxicam_dog.R
+notes: Specific scope because the contrast is between one particular nanoencapsulated
+  drug product and its own free-drug solution comparator, not a generic dosage-form
+  category. Distinct from the `FORM_LNP_*` family (`FORM_LNP_SM102`, `FORM_LNP_MC3`,...),
+  which indexes the ionizable lipid of an RNA lipid nanoparticle where the drug is
+  a nucleic-acid cargo; here the nanocarrier encapsulates a small molecule and the
+  reference level is the same small molecule in solution. Distinct from `FORM_SOLUTION`
+  / `FORM_SUSPENSION`, where both levels are conventional dosage forms. The mechanism
+  the founding paper attributes the effect to is sustained release from the polymeric
+  shell plus reduced opsonization of polysorbate-coated nanocapsules, which delays
+  the second absorption wave and enlarges the apparent peripheral distribution volume;
+  clearance is unaffected. Future polymeric-nanocapsule / nanosphere formulations
+  of other small molecules should register a sibling `FORM_<INN>_NANOCAPSULE` canonical
+  rather than reusing this drug-specific entry, unless a cross-drug polymeric-nanocarrier
+  canonical is ratified first.
+gloss: canonical for meloxicam-loaded polymeric-nanocapsule formulation indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

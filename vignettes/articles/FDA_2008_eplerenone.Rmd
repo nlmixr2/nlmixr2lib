@@ -1,0 +1,334 @@
+---
+title: "Eplerenone (FDA 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Eplerenone (FDA 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2008_eplerenone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2008_eplerenone"))$description`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/021437S005_Eplerenone_Clinpharm_BPCA.pdf>
+
+The model was fitted by the **sponsor** (Pfizer, population PK report
+RR 754-00063) and reviewed as acceptable by the FDA Office of Clinical
+Pharmacology in the pediatric (BPCA) Clinical Pharmacology review of the
+Inspra supplemental NDA 021437 SUPPL-5. The FDA reviewer did not refit it.
+
+The review prints a second, earlier population PK model, fitted to the full
+Study NE3-01-02-055 data set (18 children and 8 adults; Section 4.2.1 synopsis):
+CL/F 8.19 L/h (34.9% CV) and Vc/F 37.7 L for a 50-kg patient, increasing 45%
+per doubling of body weight (21.7% CV). Its absorption rate constant, lag time,
+residual error and the absorption IIV are not printed, so it cannot be run and
+is not packaged. No published eplerenone model in the library shares this
+review's estimates; Mori 2010 (doi:10.2133/dmpk.dmpk-09-rg-024) describes a
+different, saturable-protein-binding model in adults.
+
+# Population
+
+The final model pools Study NE3-01-02-055 (single oral dose of 12.5, 50 or
+100 mg by age group, intensive sampling to 24 h) and the PK sub-study of
+A6141077 (open-label long-term safety study, 25 mg once daily up to 50 mg
+twice daily, two sparse samples at Weeks 6 and 12). The analysis contains 51
+pediatric hypertensive patients aged 4-16 years: 5 aged 2-6, 15 aged 6-11 and
+31 aged 12-16 years (review Table 3). Body weight ranged from about 17 to
+150 kg and was strongly correlated with age (Figure 2). About 40% of the
+children were black and only 5 were white; most of the rest were Asian
+(Sections 1.3 and 2.3.1). Study A6141077 enrolled at sites in the United
+States, India and the Russian Federation.
+
+The same information is available programmatically via
+`readModelDb("FDA_2008_eplerenone")()$population`.
+
+# Source trace
+
+Every value comes from Table 6 of the review (PDF p. 47, an image table
+read from the rendered page), Final Model, Model Results column.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment model, first-order absorption, lag time | -- | Section 4.2.3 METHODS |
+| `lcl` (CL/F, theta1) | log(5.95) L/h | Table 6 |
+| `lvc` (Vc/F at 45 kg, theta2) | log(30.7) L | Table 6, footnote d |
+| `lka` (ka, theta3) | log(1.56) 1/h | Table 6 |
+| `ltlag` (tlag, theta4) | log(0.273) h | Table 6 |
+| `lvp` (Vp/F, theta5) | fixed log(42.1) L | Table 6; METHODS (fixed from rich-sampling modelling) |
+| `lq` (Q/F, theta6) | fixed log(0.856) L/h | Table 6 |
+| `e_wt_vc` (theta9) | 0.500 L/kg | Table 6; RESULTS text ('0.5 L for every kg') |
+| `vc = (Vc + e_wt_vc * (WT - 45)) * exp(etalvc)` | -- | Table 6 footnote d; RESULTS text |
+| `etalcl` variance | 0.736^2 = 0.5417 | Table 6, omega CL/F 73.6% CV |
+| `etalvc` variance | 0.330^2 = 0.1089 | Table 6, omega Vc/F 33.0% CV |
+| `etalcl`-`etalvc` covariance | 0.327 x 0.736 x 0.330 = 0.07942 | Table 6, rho 0.327 |
+| `etalka` variance | 1.57^2 = 2.4649 | Table 6, omega ka 157% CV |
+| `expSd_Cc_study55` | 0.177 | Table 6, sigma_55 17.7% |
+| `expSd_Cc_study1077` | 0.293 | Table 6, sigma_1077 29.3% |
+| Additive error on log concentrations, by study | -- | Section 4.2.3 METHODS |
+
+# Virtual cohort
+
+Two arms mirror the intensive-sampling arms of Study NE3-01-02-055 that the
+review compares in Table 4: children aged 6-11 years given 50 mg and children
+aged 12-16 years given 100 mg, each as a single oral dose. The review prints no
+weight summary for the analysis population, so weights are drawn from
+log-normal distributions read approximately from Figure 2 (median about 26 kg
+at 6-11 years and about 52 kg at 12-16 years), truncated to the plotted range.
+`STUDY_A6141077 = 0` selects the NE3-01-02-055 residual error.
+
+```{r cohort}
+set.seed(2008)
+n_per_arm <- 200
+draw_wt <- function(n, median_wt, sdlog, lo, hi) {
+  wt <- exp(rnorm(n * 3, log(median_wt), sdlog))
+  wt <- wt[wt >= lo & wt <= hi]
+  wt[seq_len(n)]
+}
+cohort <- bind_rows(
+  tibble(
+    id = seq_len(n_per_arm),
+    treatment = "6-11 yr, 50 mg",
+    dose = 50,
+    WT = draw_wt(n_per_arm, 26, 0.20, 17, 50)
+  ),
+  tibble(
+    id = n_per_arm + seq_len(n_per_arm),
+    treatment = "12-16 yr, 100 mg",
+    dose = 100,
+    WT = draw_wt(n_per_arm, 52, 0.35, 28, 150)
+  )
+) |>
+  mutate(STUDY_A6141077 = 0)
+
+obs_times <- sort(unique(c(0, seq(0.25, 2, by = 0.25), seq(2.5, 8, by = 0.5), 10, 12, 16, 20, 24)))
+events <- bind_rows(
+  cohort |> mutate(time = 0, amt = dose, evid = 1, cmt = "depot"),
+  cohort |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = 0, evid = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, evid, cmt, WT, STUDY_A6141077, treatment)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("FDA_2008_eplerenone")
+rxode2::rxSetSeed(2008)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT"),
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+)
+sim <- sim |> mutate(treatment = factor(treatment, levels = c("6-11 yr, 50 mg", "12-16 yr, 100 mg")))
+```
+
+## Concentration-time profiles
+
+```{r vpc, fig.cap = "Simulated eplerenone plasma concentrations after a single oral dose (median and 5th-95th percentiles, 200 children per arm), log scale."}
+vpc <- sim |>
+  filter(time > 0) |>
+  group_by(treatment, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05),
+    p50 = median(Cc),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Eplerenone (ng/mL)")
+```
+
+## Individual parameters against review Table 3
+
+The review's Table 3 reports geometric means of the sponsor's post hoc CL/F,
+Vc/F and ka by age group. Simulated geometric means are shown beside them.
+
+```{r table3}
+indiv <- sim |>
+  group_by(id, treatment) |>
+  slice(1) |>
+  ungroup()
+gm <- function(x) exp(mean(log(x)))
+param_cmp <- indiv |>
+  group_by(treatment) |>
+  summarise(
+    `CL/F simulated (L/h)` = gm(cl),
+    `Vc/F simulated (L)` = gm(vc),
+    `ka simulated (1/h)` = gm(ka),
+    .groups = "drop"
+  ) |>
+  mutate(
+    `CL/F Table 3 (L/h)` = c(4.90, 6.69),
+    `Vc/F Table 3 (L)` = c(18.77, 35.75),
+    `ka Table 3 (1/h)` = c(0.92, 1.54)
+  ) |>
+  select(
+    treatment,
+    `CL/F simulated (L/h)`, `CL/F Table 3 (L/h)`,
+    `Vc/F simulated (L)`, `Vc/F Table 3 (L)`,
+    `ka simulated (1/h)`, `ka Table 3 (1/h)`
+  )
+knitr::kable(param_cmp, digits = 2)
+```
+
+Clearance has no covariate, so both arms share the typical 5.95 L/h; the
+review's post hoc geometric means (4.90 and 6.69 L/h, from 15 and 31
+children) straddle it. The weight effect reproduces the roughly two-fold larger
+Vc/F in the older group.
+
+## Half-lives against Table 6
+
+Table 6 reports the arithmetic mean (SD) of individual distribution and
+terminal half-lives derived from the micro-constants: 3.14 (2.05) h and
+41.5 (8.15) h for the final model. The same quantities are computed here for
+the simulated children from their individual parameters.
+
+```{r halflife}
+macro <- indiv |>
+  mutate(
+    k10 = cl / vc, k12 = 0.856 / vc, k21 = 0.856 / 42.1,
+    s = k10 + k12 + k21,
+    alpha = (s + sqrt(s^2 - 4 * k10 * k21)) / 2,
+    beta = (s - sqrt(s^2 - 4 * k10 * k21)) / 2,
+    thalf_alpha = log(2) / alpha,
+    thalf_beta = log(2) / beta
+  )
+hl <- tibble(
+  `Half-life` = c("Distribution (t1/2 alpha)", "Terminal (t1/2 beta)"),
+  `Table 6 mean (SD), h` = c("3.14 (2.05)", "41.5 (8.15)"),
+  `Simulated mean (SD), h` = c(
+    sprintf("%.2f (%.2f)", mean(macro$thalf_alpha), sd(macro$thalf_alpha)),
+    sprintf("%.1f (%.2f)", mean(macro$thalf_beta), sd(macro$thalf_beta))
+  )
+)
+knitr::kable(hl)
+# Centre of 400 simulated children against the sponsor's means; a wrong IIV
+# scale or covariate form would move the distribution-phase mean well beyond
+# this band, and the terminal half-life depends on the fixed Q/F and Vp/F.
+stopifnot(
+  abs(mean(macro$thalf_alpha) / 3.14 - 1) < 0.25,
+  abs(mean(macro$thalf_beta) / 41.5 - 1) < 0.15
+)
+```
+
+# PKNCA validation
+
+```{r pknca}
+conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment) |>
+  mutate(treatment = factor(treatment, levels = levels(sim$treatment)))
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+## Comparison against review Table 4
+
+Table 4 gives least-squares (geometric) means from Study NE3-01-02-055 with
+AUC0-24 and Cmax dose-normalised to 50 mg. The 12-16-year values below are
+multiplied by 2 to restore the 100 mg dose actually given; the review states
+dose proportionality from 25 to 100 mg. The 50-mg values for 6-11 years are
+used as printed. The reference groups hold 6 and 8 children.
+
+```{r nca-compare}
+reference <- data.frame(
+  treatment = factor(c("6-11 yr, 50 mg", "12-16 yr, 100 mg"), levels = levels(sim$treatment)),
+  cmax = c(1121.8, 1047.1 * 2),
+  tmax = c(2.0, 0.9),
+  auclast = c(4909.5, 5757.7 * 2)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca_res,
+  reference,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "h*ng/mL")
+)
+knitr::kable(cmp, caption = "Simulated median vs Table 4 least-squares mean (unadjusted for body weight).")
+```
+
+```{r nca-check}
+sim_med <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(sim = median(PPORRES), .groups = "drop")
+ref_long <- reference |>
+  pivot_longer(c(cmax, auclast), names_to = "PPTESTCD", values_to = "ref") |>
+  select(treatment, PPTESTCD, ref)
+chk <- inner_join(sim_med, ref_long, by = c("treatment", "PPTESTCD")) |>
+  mutate(ratio = sim / ref)
+knitr::kable(chk, digits = 2)
+# Structural check on the centre of the simulated cohort: a units, dose or
+# clearance transcription error would move these ratios by a factor of 2 or
+# more. Reference groups hold only 6-8 children, so the band is wide.
+stopifnot(all(chk$ratio > 0.5 & chk$ratio < 2))
+```
+
+```{r discuss, echo = FALSE}
+auc_ratio <- chk$ratio[chk$PPTESTCD == "auclast"]
+cmax_ratio <- chk$ratio[chk$PPTESTCD == "cmax"]
+```
+
+The simulated median AUC0-24 is `r paste(sprintf("%.2f", auc_ratio), collapse = " and ")`
+times the Table 4 values, and the simulated median Cmax
+`r paste(sprintf("%.2f", cmax_ratio), collapse = " and ")` times (6-11 and
+12-16 years). The Table 4 values are NCA geometric means from only 6 and 8
+children with intensive data in Study NE3-01-02-055, whereas the model was
+fitted to all 51 children including the sparse long-term samples of
+A6141077, has no covariate on CL/F, and carries 73.6% CV between-subject
+variability in CL/F; the six 6-11-year-olds in Table 4 had a lower exposure
+than the model's typical child. The 12-16-year group agrees within 20%. With
+the very large ka variability (157% CV) the simulated Tmax and Cmax spread
+widely across children, so the Tmax medians are not expected to match small
+reference groups closely.
+
+# Assumptions and deviations
+
+* **Covariate form.** The review does not print the Vc/F equation. Footnote d
+  of Table 6 states that theta2 is Vc/F for a 45-kg subject, and the text says
+  Vc/F changes by 0.5 L per kg of body weight, so Vc/F = 30.7 + 0.500 x
+  (WT - 45) L, with the between-subject random effect applied exponentially to
+  the whole term. The typical Vc/F stays positive above about -16 kg, so the
+  form is safe over the studied weight range.
+* **IIV scale.** The sponsor reported between-subject variability as the
+  'approximate coefficient of variation', the NONMEM convention CV = sqrt(omega^2);
+  the variances are therefore CV^2. The CL/F-Vc/F correlation 0.327 is converted
+  to a covariance with the two standard deviations.
+* **Residual error.** 'Study-dependent additive error on the log-transformed
+  concentration data' is encoded as `lnorm()` with the reported CVs taken as
+  the log-scale SDs; `STUDY_A6141077` selects the study.
+* **Weight distributions** in the virtual cohort are read approximately from
+  Figure 2; the review gives no weight summary for the analysis population.
+* **Base model not packaged.** Table 6 also reports the base model (no weight
+  effect); only the final model is packaged.
+* **Study NE3-01-02-055 model not packaged.** Its absorption parameters,
+  residual error and absorption IIV are not printed in the review.
+* **Formulation in the youngest children.** The review notes that 4 of the 5
+  children aged 4-6 years probably received crushed tablets in applesauce,
+  which may confound their absorption estimates; the model has no formulation
+  effect.

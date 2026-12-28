@@ -1,0 +1,18 @@
+names:
+- FTMIC_CEFTRIAXONE
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of the 24 h dosing interval during which the ceftriaxone
+  concentration exceeds the MIC of the challenge strain (%T>MIC), supplied to an inhibitory
+  sigmoid Emax exposure-response model with no PK ODE of its own. A duration statistic
+  already expressed relative to the MIC, so it is carried whole with no `mic` parameter.
+  Units: (0-100), the scale of the fitted EC50. Document per-model via `covariateData[[FTMIC_CEFTRIAXONE]]$units`.'
+example_models: Deshpande_2024_ceftriaxone_hfs_tmic.R
+notes: 'Reference: set to 0 for non-treated control records. Founding-model exposures:
+  0 to 100% (hollow-fiber central-compartment concentrations against the *M. avium*
+  ATCC 700898 MIC of 4 mg/L). Member of the `FTMIC_<DRUG>` family (`FTMIC_AMIKACIN`,
+  `FTMIC_LINEZOLID`) and on the same PERCENT scale; a fraction-scaled column would
+  silently mis-scale the sigmoid.'
+gloss: canonical for the ceftriaxone percentage-of-interval-above-MIC PK/PD index
+section: Drug exposure metrics

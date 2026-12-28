@@ -1,0 +1,17 @@
+names:
+- PRIOR_TNF
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject previously treated with an anti-TNF (tumor necrosis factor)
+  inhibitor, 0 = TNF-naive.
+reference_category: 0 (TNF-naive).
+source_aliases:
+- alias: PRIORTNF
+  note: '`PRIORTNF` (all caps, no underscore) -- acceptable alternative spelling.'
+  from: bullet
+example_models: Moein_2022_etrolizumab.R
+notes: Use when the source paper reports a binary "prior anti-TNF inhibitor" covariate
+  on any PK parameter. Generally applicable across RA/PsA/IBD/axSpA biologic PK models.
+gloss: canonical for prior anti-TNF biologic exposure indicator
+section: Concomitant / prior medication

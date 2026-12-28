@@ -1,0 +1,13 @@
+names:
+- conc_antigen_initial
+type: paper-named-param
+role: Concentration of one named antigen species at the start of the simulation, in
+  that species' own units, setting the state's initial condition in an immune-response
+  model that carries several antigen pools.
+example_models: DeGaetano_2012_cyclosporine_qsp.R
+notes: Registered 2026-12-26. Distinct from `bl_<species>`, which names a baseline
+  the model holds at a steady state it derives; this is the antigen level the author
+  assigns at time zero and the model then moves. A model with several antigen pools
+  suffixes the species (`conc_antigen_initial_self`).
+gloss: canonical initial concentration of a modelled antigen species
+section: Paper-named mechanistic parameters

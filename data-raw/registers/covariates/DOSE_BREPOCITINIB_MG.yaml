@@ -1,0 +1,25 @@
+names:
+- DOSE_BREPOCITINIB_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Amount of active brepocitinib applied per topical application, in mg:
+  the cream strength as a mass fraction times the mass of cream applied per application
+  (for 3% cream, 0.03 x cream mg).'
+source_aliases:
+- alias: DRUG_mg
+  note: '`DRUG_mg` -- Monolix regressor in the Maleki 2024 Online Resource model file;
+    `AMT_Drug` in Maleki 2024 Eqs. 1-2. In the source data the cream amount per application
+    was the average over the dispensing interval, (cream dispensed - cream returned)
+    / number of actual doses (Eq. 3).'
+  from: bullet
+example_models: Maleki_2024b_brepocitinib.R
+notes: 'Reference: (continuous) Member of the auto-approved `DOSE_<drug>_<units>`
+  family. Per APPLICATION, not per day: twice-daily application is a separate covariate
+  (`REGI_BID`). For projections Maleki 2024 sets the cream amount to the application
+  rate (2 mg/cm^2) times the treated area (treated fraction of a 20,000 cm^2 adult
+  BSA). Distinct from the oral brepocitinib dose of `Maleki_2024_brepocitinib.R`,
+  which enters as dose events.'
+gloss: canonical for the amount of active brepocitinib per topical application in
+  milligrams
+section: Drug exposure metrics

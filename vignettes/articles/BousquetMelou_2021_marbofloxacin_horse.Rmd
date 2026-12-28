@@ -1,0 +1,492 @@
+---
+title: "Marbofloxacin in horses (Bousquet-Melou 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Marbofloxacin in horses (Bousquet-Melou 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("BousquetMelou_2021_marbofloxacin_horse")
+ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Equine Vet J. 2021;53:1047-1055](https://doi.org/10.1111/evj.13385)
+
+# Population
+
+The model was fitted in Phoenix NLME v8.1 (FOCE ELS) to pooled intravenous
+plasma marbofloxacin (MBX) concentration-time data from **131 horses** across
+five cohorts collected between 2001 and 2013 (Bousquet-Melou et al. 2021,
+Table 1, p. 1049): Montreal (n = 44), Toulouse 1 (n = 58), Utrecht (n = 9),
+Vienna (n = 8), and Toulouse 2 (n = 12). Among horses with recorded
+demographics, 60 were healthy control/nonclinical horses and 70 were clinical
+patients treated off-label for curative indications (such as respiratory or
+musculoskeletal infections) or surgical prophylaxis (n = 130 recorded in
+Table 1; Discussion text mentions 61 healthy and 70 clinical horses). Sex was
+recorded for 129 horses (68 females, 48 geldings, 13 intact males). Site mean
+ages ranged from 8.1 to 15.8 years (n = 97 recorded) and site mean body weights
+ranged from 397 to 596 kg (n = 127 recorded).
+
+Horses received an intravenous bolus of marbofloxacin into the right jugular
+vein at either **2 mg/kg** (n = 119; Marbocyl 10% injectable) or **10 mg/kg**
+(n = 12, Toulouse 2; Forcyl 160 mg/mL injectable). Venous blood was sampled
+from the left jugular vein (5-6 post-dose samples per horse: pre-dose and
+approximately 1.5, 3, 5, 7, and 19.5 h at 2 mg/kg; pre-dose and 0.5, 1, 3, 5,
+7, and 24 h at 10 mg/kg) and assayed by a single validated HPLC method
+(LOQ = 0.01 ug/mL, no BLQ observations). Equine plasma protein binding of
+marbofloxacin is below 5% and was treated as negligible (`fu = 1`) in the
+authors' VetCAST PK/PD cut-off computations.
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("BousquetMelou_2021_marbofloxacin_horse"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/BousquetMelou_2021_marbofloxacin_horse.R`.
+The table below collects all primary parameters, random-effect variances and
+covariances, and model equations in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (`tvV1`) | `log(1.09)` L/kg (CV 4.07%, 95% CI 1.00-1.17) | Table 2, p. 1053 |
+| `lvp` (`tvV2`) | `log(0.554)` L/kg (CV 3.94%, 95% CI 0.511-0.596) | Table 2, p. 1053 |
+| `lcl` (`tvCl`) | `log(0.226)` L/kg/h (CV 3.69%, 95% CI 0.210-0.242) | Table 2, p. 1053 |
+| `lq` (`tvQ`) | `log(0.133)` L/kg/h (CV 9.57%, 95% CI 0.108-0.158) | Table 2, p. 1053 |
+| `var(etalvc)` (`nV1`) | `0.0621` (BSV 25.31%, shrinkage 0.1665) | Table 2, p. 1053 |
+| `var(etalvp)` (`nV2`) | `0.0683` (BSV 26.58%, shrinkage 0.0667) | Table 2, p. 1053 |
+| `var(etalcl)` (`nCl`) | `0.1607` (BSV 41.76%, shrinkage 0.0122) | Table 2, p. 1053 |
+| `var(etalq)` (`nQ`) | `0.3097` (BSV 60.25%, shrinkage 0.2556) | Table 2, p. 1053 |
+| `cov(etalvc, etalvp)` | `0.0425` (r = 0.6521) | Table 2, p. 1053 |
+| `cov(etalvc, etalcl)` | `0.0328` (r = 0.3283) | Table 2, p. 1053 |
+| `cov(etalvc, etalq)` | `0.0077` (r = 0.0558) | Table 2, p. 1053 |
+| `cov(etalvp, etalcl)` | `0.0897` (r = 0.8561) | Table 2, p. 1053 |
+| `cov(etalvp, etalq)` | `0.0995` (r = 0.6842) | Table 2, p. 1053 |
+| `cov(etalcl, etalq)` | `0.1538` (r = 0.6893) | Table 2, p. 1053 |
+| `propSd` (`stdev0`) | `0.129` (CV 1.33%, 95% CI 0.126-0.132; 12.900%) | Table 2, p. 1053 |
+| `d/dt(central)` | `-kel * central - k12 * central + k21 * peripheral1` | Section 2.3 & Figure 1, p. 1049 |
+| `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Section 2.3 & Figure 1, p. 1049 |
+| `Cc` | `central / vc` (mg/kg divided by L/kg = ug/mL) | Section 2.3 & Table 2 |
+| `Cc ~ prop(propSd)` | Multiplicative (proportional) residual error | Section 2.3, p. 1049 & Table 2 |
+
+# Virtual cohort
+
+Original individual horse observations are not publicly available. The
+simulations below use two covariate-free virtual cohorts of **200 horses per
+dose arm** matching the two intravenous regimens studied in Bousquet-Melou et
+al. (2021): **2 mg/kg IV** and **10 mg/kg IV**. Because all structural volumes
+and clearances are parameterised per kilogram of body weight and no covariates
+were retained in the final model, dosing is supplied directly in `mg/kg` into
+`central`.
+
+The observation grid runs from 0 to 48 h (fine 0.2 h spacing over 0-4 h to
+resolve the 1.5 h alpha distribution phase, 0.5 h spacing through 24 h to
+match the paper's 0-24 h VPC and spaghetti-plot window, and 2 h spacing from
+26 to 48 h so PKNCA terminal-phase regression cleanly estimates `lambda.z` and
+`AUC0-inf`).
+
+```{r cohort}
+set.seed(2021053)
+
+obs_times <- sort(unique(c(
+  seq(0, 4, by = 0.2),
+  seq(4.5, 24, by = 0.5),
+  seq(26, 48, by = 2)
+)))
+
+make_cohort <- function(n, dose_mg_kg, treatment_label, id_offset = 0L,
+                        times = obs_times) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id         = ids,
+    time       = 0,
+    amt        = dose_mg_kg,
+    evid       = 1L,
+    cmt        = "central",
+    treatment  = treatment_label,
+    dose_mg_kg = dose_mg_kg
+  )
+  obs <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(
+      amt        = NA_real_,
+      evid       = 0L,
+      cmt        = "central",
+      treatment  = treatment_label,
+      dose_mg_kg = dose_mg_kg
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(n = 200L, dose_mg_kg =  2, treatment_label = "2 mg/kg IV",  id_offset =   0L),
+  make_cohort(n = 200L, dose_mg_kg = 10, treatment_label = "10 mg/kg IV", id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+events_typical <- dplyr::bind_rows(
+  make_cohort(n = 1L, dose_mg_kg =  2, treatment_label = "2 mg/kg IV",  id_offset = 0L),
+  make_cohort(n = 1L, dose_mg_kg = 10, treatment_label = "10 mg/kg IV", id_offset = 1L)
+)
+```
+
+# Simulation
+
+We simulate both the deterministic typical horse (`rxode2::zeroRe()`, tight
+ODE tolerances) and the 200-horse-per-arm stochastic virtual population
+(including full 4x4 between-subject covariance in `Cc` and proportional
+residual error in `sim`).
+
+```{r simulate}
+mod_typical <- ui |> rxode2::zeroRe()
+sim_typical <- rxode2::rxSolve(
+  mod_typical,
+  events = events_typical,
+  keep   = c("treatment", "dose_mg_kg"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+sim <- rxode2::rxSolve(
+  ui,
+  events = events,
+  keep   = c("treatment", "dose_mg_kg"),
+  rtol   = 1e-8,
+  atol   = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(is.finite(sim_typical$Cc)),
+  all(sim_typical$Cc >= -1e-6 * max(sim_typical$Cc)),
+  all(is.finite(sim$Cc)),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+# Replicate published figures and tables
+
+## Figure 2 -- Semi-logarithmic disposition curves by dose (0-24 h)
+
+Figure 2 (left panel) of Bousquet-Melou et al. (2021) displays individual
+marbofloxacin plasma concentration-time curves over 0-24 h on a
+semi-logarithmic scale for the 2 mg/kg (black) and 10 mg/kg (red) IV doses.
+The simulated individual predictions (`Cc`, first 60 horses from the 2 mg/kg arm
+and 12 horses from the 10 mg/kg arm to mirror the study's visual balance) show
+the same parallel biphasic decline and five-fold dose separation across
+0.01-100 ug/mL.
+
+```{r figure-2, fig.width = 7, fig.height = 4.5}
+fig2_ids <- c(seq_len(60L), 200L + seq_len(12L))
+fig2_dat <- sim |>
+  dplyr::filter(id %in% fig2_ids, time <= 24)
+
+ggplot(fig2_dat, aes(x = time, y = Cc, group = id, colour = treatment)) +
+  geom_line(alpha = 0.55, linewidth = 0.45) +
+  scale_colour_manual(values = c("2 mg/kg IV" = "black", "10 mg/kg IV" = "red3")) +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 24, by = 5)) +
+  coord_cartesian(xlim = c(0, 25), ylim = c(0.005, 50)) +
+  labs(
+    x       = "Time (h)",
+    y       = "Marbofloxacin concentration (ug/mL)",
+    colour  = "Dose regimen",
+    title   = "Figure 2 -- Simulated disposition curves by dose (0-24 h)",
+    caption = "Replicates Figure 2 (left panel) of Bousquet-Melou et al. (2021)."
+  ) +
+  theme_bw()
+```
+
+## Figure 6 -- Dose-corrected visual predictive check (CVPC, 0-24 h)
+
+Figure 6 of Bousquet-Melou et al. (2021) plots the 5th, 50th, and 95th
+percentiles of dose-corrected observations (proportional correction to the
+2 mg/kg reference dose) over 0-24 h. Below we compute the 5th, 50th, and 95th
+percentiles of simulated observations (`sim`, including the 12.9% proportional
+residual error) normalized to 2 mg/kg across all 400 virtual horses alongside
+the typical-value curve.
+
+```{r figure-6, fig.width = 7, fig.height = 4.5}
+cvpc_dat <- sim |>
+  dplyr::filter(time <= 24) |>
+  dplyr::mutate(sim_norm = pmax(sim * (2 / dose_mg_kg), 1e-4)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(sim_norm, 0.05, na.rm = TRUE),
+    Q50 = quantile(sim_norm, 0.50, na.rm = TRUE),
+    Q95 = quantile(sim_norm, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+tv_2mg <- sim_typical |>
+  dplyr::filter(treatment == "2 mg/kg IV", time <= 24)
+
+ggplot(cvpc_dat, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.22) +
+  geom_line(aes(y = Q05), linetype = "dashed", colour = "steelblue4") +
+  geom_line(aes(y = Q95), linetype = "dashed", colour = "steelblue4") +
+  geom_line(aes(y = Q50), colour = "black", linewidth = 0.8) +
+  geom_line(data = tv_2mg, aes(y = Cc), colour = "firebrick", linetype = "dotted", linewidth = 0.8) +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 24, by = 5)) +
+  coord_cartesian(xlim = c(0, 25), ylim = c(0.01, 10)) +
+  labs(
+    x       = "Time (h)",
+    y       = "Dose-corrected marbofloxacin (mg/L = ug/mL)",
+    title   = "Figure 6 -- Dose-corrected VPC (5th, 50th, 95th percentiles; 2 mg/kg basis)",
+    caption = "Replicates Figure 6 of Bousquet-Melou et al. (2021). Solid line: simulated 50th percentile; dashed/ribbon: 5th-95th percentiles; red dotted: typical horse."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+PKNCA is run on the individual predicted concentrations (`Cc`) for both dose
+arms using `route = "intravascular"` and declared units (`ug/mL`, `h`,
+`mg/kg`). Both the 200-horse-per-arm population and the deterministic typical
+horse are analysed.
+
+```{r pknca}
+run_pknca <- function(sim_df, ev_df) {
+  conc_df <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | treatment + id,
+    concu = "ug/mL",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    route = "intravascular",
+    doseu = "mg/kg"
+  )
+
+  intervals <- data.frame(
+    start      = 0,
+    end        = Inf,
+    cmax       = TRUE,
+    aucinf.obs = TRUE,
+    half.life  = TRUE,
+    vss.iv.obs = TRUE,
+    vz.obs     = TRUE,
+    mrt.iv.obs = TRUE
+  )
+
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_pop <- run_pknca(sim, events)
+nca_tv  <- run_pknca(sim_typical, events_typical)
+```
+
+## Comparison against published secondary PK parameters (Table 2)
+
+Table 2 of Bousquet-Melou et al. (2021) reports typical secondary PK parameters
+for the 2 mg/kg IV regimen (`AUC = 8.85 ug*h/mL`, `Half_life_Beta = 5.92 h`,
+`Half_life_Alpha = 1.50 h`, `Vss = 1.64 L/kg`, `MRT = 7.26 h`, and
+`Vz = 2.09 L/kg`). Below we compare both the deterministic typical-horse PKNCA
+results and the 200-horse population PKNCA medians against Table 2 using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+published_table2 <- tibble::tribble(
+  ~treatment,   ~aucinf.obs, ~half.life, ~vss.iv.obs, ~mrt.iv.obs, ~vz.obs,
+  "2 mg/kg IV", 8.85,        5.92,       1.64,        7.26,        2.09
+)
+
+nca_units <- c(
+  aucinf.obs = "ug*h/mL",
+  half.life  = "h",
+  vss.iv.obs = "L/kg",
+  mrt.iv.obs = "h",
+  vz.obs     = "L/kg"
+)
+
+cmp_tv <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_tv,
+  reference     = published_table2,
+  by            = "treatment",
+  units         = nca_units,
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_tv,
+  caption = "Typical-horse PKNCA vs. Table 2 secondary parameters (2 mg/kg IV). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+cmp_pop <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_pop,
+  reference     = published_table2,
+  by            = "treatment",
+  units         = nca_units,
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_pop,
+  caption = "Population-median PKNCA (n = 200 virtual horses) vs. Table 2 secondary parameters (2 mg/kg IV). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+We also verify the exact two-compartment macro-constants and dose-proportional
+scaling between the 2 mg/kg and 10 mg/kg arms (deterministic checks):
+
+```{r macro-check}
+V1 <- 1.09; V2 <- 0.554; Cl <- 0.226; Q <- 0.133
+k10 <- Cl / V1; k12 <- Q / V1; k21 <- Q / V2
+s_k <- k10 + k12 + k21
+p_k <- k10 * k21
+alpha <- (s_k + sqrt(s_k^2 - 4 * p_k)) / 2
+beta  <- (s_k - sqrt(s_k^2 - 4 * p_k)) / 2
+
+tv_res <- as.data.frame(nca_tv$result)
+auc_2  <- tv_res$PPORRES[tv_res$treatment == "2 mg/kg IV"  & tv_res$PPTESTCD == "aucinf.obs"]
+auc_10 <- tv_res$PPORRES[tv_res$treatment == "10 mg/kg IV" & tv_res$PPTESTCD == "aucinf.obs"]
+hl_2   <- tv_res$PPORRES[tv_res$treatment == "2 mg/kg IV"  & tv_res$PPTESTCD == "half.life"]
+vss_2  <- tv_res$PPORRES[tv_res$treatment == "2 mg/kg IV"  & tv_res$PPTESTCD == "vss.iv.obs"]
+mrt_2  <- tv_res$PPORRES[tv_res$treatment == "2 mg/kg IV"  & tv_res$PPTESTCD == "mrt.iv.obs"]
+vz_2   <- tv_res$PPORRES[tv_res$treatment == "2 mg/kg IV"  & tv_res$PPTESTCD == "vz.obs"]
+
+# Deterministic accuracy checks (all against closed-form 2-compartment values)
+stopifnot(
+  abs(log(2) / alpha - 1.50) / 1.50 < 0.01,
+  abs(auc_2  - 2 / Cl) / (2 / Cl)   < 0.005,
+  abs(auc_10 / auc_2 - 5)           < 0.005,
+  abs(vss_2  - (V1 + V2)) / (V1 + V2) < 0.01,
+  abs(mrt_2  - (V1 + V2) / Cl) / ((V1 + V2) / Cl) < 0.01,
+  abs(vz_2   - Cl / beta) / (Cl / beta) < 0.01,
+  abs(hl_2   - log(2) / beta) / (log(2) / beta) < 0.01
+)
+```
+
+## Replication of Table 3 -- VetCAST PK/PD cut-off values (`fAUC/MIC` at 2 mg/kg IV)
+
+In Bousquet-Melou et al. (2021), linear disposition implies that steady-state
+`AUC0-24h` equals single-dose `AUC0-inf = Dose / CL`. Ignoring the negligible
+plasma protein binding (`<5%`), the `fAUC/MIC` ratio achievable by 90% or 95%
+of horses at a 2 mg/kg daily IV dose corresponds to the 10th or 5th percentile
+of `AUC0-inf / MIC`. Below we compare Table 3 of the paper against both the
+exact log-normal model quantile (`(2 / 0.226) * exp(-z * sqrt(0.1607)) / MIC`)
+and the empirical PKNCA `AUC0-inf` quantiles from the 200-horse virtual cohort.
+
+```{r table-3}
+pop_auc_2mg <- as.data.frame(nca_pop$result) |>
+  dplyr::filter(treatment == "2 mg/kg IV", PPTESTCD == "aucinf.obs") |>
+  dplyr::pull(PPORRES)
+
+auc_q10_exact <- (2 / Cl) * exp(-qnorm(0.90) * sqrt(0.1607))
+auc_q05_exact <- (2 / Cl) * exp(-qnorm(0.95) * sqrt(0.1607))
+auc_q10_sim   <- as.numeric(quantile(pop_auc_2mg, 0.10, na.rm = TRUE))
+auc_q05_sim   <- as.numeric(quantile(pop_auc_2mg, 0.05, na.rm = TRUE))
+
+tab3_ref <- tibble::tribble(
+  ~mic,    ~pub_90, ~pub_95,
+  1,         5.3,     4.6,
+  0.5,      10.5,     9.2,
+  0.25,     21.0,    18.4,
+  0.125,    42.1,    36.8,
+  0.0625,   84.2,    73.7,
+  0.03125, 168.3,   147.4
+) |>
+  dplyr::mutate(
+    exact_90 = round(auc_q10_exact / mic, 1),
+    sim_90   = round(auc_q10_sim   / mic, 1),
+    exact_95 = round(auc_q05_exact / mic, 1),
+    sim_95   = round(auc_q05_sim   / mic, 1)
+  )
+
+# Exact analytical quantiles match Table 3 to within 1% across all MICs
+stopifnot(
+  max(abs(tab3_ref$exact_90 - tab3_ref$pub_90) / tab3_ref$pub_90) < 0.015,
+  max(abs(tab3_ref$exact_95 - tab3_ref$pub_95) / tab3_ref$pub_95) < 0.015
+)
+
+tab3_ref |>
+  dplyr::select(mic, pub_90, exact_90, sim_90, pub_95, exact_95, sim_95) |>
+  dplyr::rename(
+    "MIC (mg/L)"               = mic,
+    "Table 3: 90% fAUC/MIC (h)" = pub_90,
+    "Model exact: 90% (h)"     = exact_90,
+    "Sim (n=200): 90% (h)"     = sim_90,
+    "Table 3: 95% fAUC/MIC (h)" = pub_95,
+    "Model exact: 95% (h)"     = exact_95,
+    "Sim (n=200): 95% (h)"     = sim_95
+  ) |>
+  knitr::kable(
+    caption = "Replication of Table 3 (Bousquet-Melou et al. 2021): achievable fAUC/MIC (h) in 90% and 95% of horses after 2 mg/kg IV marbofloxacin.",
+    align   = c("r", "r", "r", "r", "r", "r", "r")
+  )
+```
+
+At `MIC = 0.0625 mg/L`, the exact model yields a 90% achievable `fAUC/MIC` of
+`r round(auc_q10_exact / 0.0625, 1)` h (Table 3: `84.2 h`), exceeding the 72 h
+Gram-negative pharmacodynamic target; at `MIC = 0.125 mg/L`, it yields
+`r round(auc_q10_exact / 0.125, 1)` h (Table 3: `42.1 h`), exceeding the 34 h
+Gram-positive target.
+
+# Assumptions and deviations
+
+- **No supplementary files or errata**: No supplementary information is
+  published with Bousquet-Melou et al. (2021), and no published erratum or
+  corrigendum was identified as of 2026-12-19.
+- **Weight-normalised, covariate-free final structure**: All four primary
+  parameters in Table 2 are reported per kilogram of body weight (`L/kg` and
+  `L/kg/h`), and the authors deliberately omitted all covariates from the final
+  model so that a single VetCAST PK/PD cut-off covers the entire equine
+  population (Section 2.3). Doses are therefore supplied in `mg/kg` into
+  `central`, yielding `Cc = central / vc` directly in `mg/L = ug/mL`. The six
+  screened covariates -- including health status, which reduced plasma
+  clearance by 23.4% in diseased horses (`0.197` vs `0.256 L/kg/h`, lowering
+  clearance BSV from 42% to 21.5%) -- are recorded in `covariatesDataExcluded`
+  rather than `covariateData`.
+- **Residual error rounding (Table 2 vs. prose)**: Table 2 reports
+  `stdev0 = 0.129` (95% CI `0.126-0.132`; `Residual error CV (%) = 12.900`),
+  whereas the Results narrative and Table 2 footnote state "12%". The
+  unrounded Table 2 estimate (`propSd = 0.129`) is used in the model file.
+- **Internal discrepancy in Table 2 `Half_life_Beta`**: From the four Table 2
+  primary estimates (`V1 = 1.09 L/kg`, `V2 = 0.554 L/kg`, `Cl = 0.226 L/kg/h`,
+  `Q = 0.133 L/kg/h`), the exact two-compartment macro-constants yield
+  `Half_life_Alpha = 1.50 h` (Table 2: `1.50 h`), `AUC = 8.85 ug*h/mL`
+  (Table 2: `8.85`), `Vss = 1.644 L/kg` (Table 2: `1.64`), `MRT = 7.27 h`
+  (Table 2: `7.26`), and `Vz = Cl / beta = 2.096 L/kg` (Table 2: `2.09`), but
+  `Half_life_Beta = log(2) / beta = 6.43 h` (matching `log(2) * Vz / Cl = 6.41 h`),
+  whereas Table 2 prints `5.92 h` (+8.6% difference, still well within the 20%
+  NCA comparison tolerance). All four primary parameters are transcribed
+  verbatim from Table 2 without tuning.
+- **Healthy-horse count (Table 1 vs. Discussion)**: Table 1 lists 60
+  control/nonclinical horses and 70 clinical/treatment horses (130 of 131
+  recorded), whereas Discussion p. 1052 refers to 61 healthy control horses and
+  70 clinical horses; both counts are noted in `population`.
+- **Virtual cohort size**: Simulations use 200 virtual horses per dose arm
+  rather than the paper's 5,000-horse Monte Carlo run to keep article build
+  times short; exact analytical log-normal `fAUC/MIC` quantiles are displayed
+  alongside the 200-horse empirical quantiles in the Table 3 replication.

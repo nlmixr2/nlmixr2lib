@@ -9,6 +9,7 @@ Hirai_2016_febuxostat <- function() {
   )
 
   paper_specific_compartments <- c("uapool1", "uapool2", "xanthine")
+  paper_specific_parameters <- c("ki")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
