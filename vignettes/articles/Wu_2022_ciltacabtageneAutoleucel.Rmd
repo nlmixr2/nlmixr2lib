@@ -1,0 +1,404 @@
+---
+title: "Ciltacabtagene autoleucel (Wu 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ciltacabtagene autoleucel (Wu 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Wu LS, Su Y, Li C, Zhou W, Jackson CC, Sun YN, Zhou H.
+  Population-based cellular kinetic characterization of ciltacabtagene
+  autoleucel in subjects with relapsed or refractory multiple myeloma.
+  *Clin Transl Sci*. 2022;15(12):3000-3011. doi:10.1111/cts.13421.
+* Article: <https://doi.org/10.1111/cts.13421> (open access; CC BY-NC-ND 4.0)
+* Supporting Information Appendix S1 prints the ODE system and the NONMEM
+  control stream.
+
+Ciltacabtagene autoleucel (cilta-cel) is an autologous BCMA-directed CAR-T
+product given as a single intravenous infusion. The model describes the CAR
+transgene level in blood (qPCR, copies per microgram of genomic DNA) after
+infusion of the CAR-positive viable T cells. It is empirical: the infused
+cells enter a depot after a lag time `Tlag`, pass through a chain of four
+transit compartments (rate `ktr = 5 / MTT`), and appear in a fast-eliminated
+CAR-T pool that declines at rate `alpha`. A net first-order transition `ra`
+moves cells into a sustained pool that declines slowly at rate `delta_m`.
+The observed level is the sum of the two pools. There is no volume: the
+paper notes "no mass balance and no volume of distribution-like scaling
+parameter" because the dose (cells) and the measurement (copies/ug genomic
+DNA) are in different units, so the dose in cells maps one-to-one onto the
+output scale.
+
+```{r model}
+mod <- readModelDb("Wu_2022_ciltacabtageneAutoleucel")
+mod_ui <- rxode2::rxode(mod)
+mod_ui
+```
+
+# Population
+
+The model was fitted to 1306 CAR transgene levels from all 97 patients of the
+main cohort of CARTITUDE-1 (NCT03548207), a single-arm phase Ib/II study in
+relapsed or refractory multiple myeloma (Wu 2022 Table 1):
+
+* Age median 61 years, range 43-78 years
+* Weight median 78.3 kg, range 39-126 kg
+* 41.2% female
+* 71.1% White, 17.5% Black, 11.3% other
+* Target dose 0.75 x 10^6 (range 0.5-1.0 x 10^6) CAR-positive viable T
+  cells/kg, given 5-7 days after lymphodepletion (cyclophosphamide 300 mg/m^2
+  and fludarabine 30 mg/m^2 daily for 3 days)
+* Total CAR-positive viable T cells infused: mean 56.2 x 10^6 (SD 13.7),
+  median 54.3 x 10^6, range 23.5-93.1 x 10^6
+
+No covariate was retained. Sex on `alpha` passed backward elimination but was
+dropped because no physiological explanation was available and the
+female/male geometric mean ratios of Cmax and AUC0-28d had 95% CIs including
+1. The same information is available programmatically via
+`readModelDb("Wu_2022_ciltacabtageneAutoleucel")$population`.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| ODE system (depot, 4 transits, fast and sustained CAR-T) | -- | Appendix S1 ODEs and `$DES` |
+| `ktr = 5 / MTT` | -- | Appendix S1 `$PK` (`ATR = 5/MTT`); Table 2 footnote |
+| Lag on the dose (`ALAG1`) | -- | Appendix S1 `$PK` |
+| Observation `CART = A(2) + A(3)` | -- | Appendix S1 `$ERROR`; Figure 1 legend |
+| Dose `AMT` in CAR-positive T cells | -- | Appendix S1 `$DATA` comment |
+| `ltlag` | 1.56 (4.76 day) | Table 2 / Table S1 |
+| `lmtt` | 2.36 (10.6 day) | Table 2 / Table S1 |
+| `lkel_cart_fast` (alpha) | 5.20 (181 1/day) | Table 2 / Table S1 |
+| `lk_cart_fast_cart_sustained` (ra) | -4.55 (0.0106 1/day) | Table 2 / Table S1 |
+| `lkel_cart_sustained` (delta_m) | -3.85 (0.0213 1/day) | Table 2 / Table S1 |
+| IIV variances Tlag, MTT, alpha, ra, delta_m | 0.0454, 0.0573, 0.52, 4.27, 2.09 | Table 2 / Table S1 |
+| `expSd` (log-scale residual SD) | 0.826 | Table 2 footnote f |
+
+# Deterministic checks
+
+## Closed-form AUC to infinity
+
+Every infused cell eventually enters the fast-eliminated pool, so the area
+under that pool is `Dose / alpha`, and the area under the sustained pool is
+`Dose * ra / (alpha * delta_m)`. A typical-value solve must reproduce the sum.
+This checks the transit chain, the transition and both decline terms; the two
+sides use the same parameters, so the tolerance is numerical.
+
+```{r closed_form}
+p <- exp(c(
+  tlag = 1.56, mtt = 2.36, alpha = 5.20, ra = -4.55, deltam = -3.85
+))
+dose_typ <- 54.3e6 # median total CAR+ viable T cells, Table 1
+
+ev_typ <- rxode2::et(amt = dose_typ, cmt = "depot") |>
+  rxode2::et(c(seq(0, 60, by = 0.01), seq(60.5, 1500, by = 0.5)))
+sim_typ <- as.data.frame(rxode2::rxSolve(
+  rxode2::zeroRe(mod_ui), ev_typ,
+  rtol = 1e-10, atol = 1e-10
+))
+stopifnot(!anyNA(sim_typ$Cc))
+
+trap <- function(x, y) sum(diff(x) * (head(y, -1) + tail(y, -1)) / 2)
+auc_num <- trap(sim_typ$time, sim_typ$Cc)
+# Remaining tail beyond 1500 days is analytic (sustained pool only).
+last <- tail(sim_typ, 1)
+auc_num <- auc_num + last$cart_sustained / p[["deltam"]] +
+  last$cart_fast / p[["alpha"]]
+auc_ref <- dose_typ / p[["alpha"]] * (1 + p[["ra"]] / p[["deltam"]])
+c(numerical = auc_num, closed_form = auc_ref,
+  rel_diff = auc_num / auc_ref - 1)
+stopifnot(abs(auc_num / auc_ref - 1) < 1e-3)
+```
+
+## Typical-patient profile
+
+```{r typical}
+i_max <- which.max(sim_typ$Cc)
+typ <- data.frame(
+  quantity = c("Cmax (copies/ug gDNA)", "Tmax (day)",
+               "AUC0-28d (day*copies/ug gDNA)",
+               "T_BLOQ, first time below 50 copies/ug gDNA (day)"),
+  typical_value = c(
+    sim_typ$Cc[i_max],
+    sim_typ$time[i_max],
+    trap(sim_typ$time[sim_typ$time <= 28], sim_typ$Cc[sim_typ$time <= 28]),
+    min(sim_typ$time[sim_typ$time > sim_typ$time[i_max] & sim_typ$Cc < 50])
+  ),
+  table3_median = c(34200, 14, 371000, 170)
+)
+knitr::kable(typ, digits = 3,
+             caption = "Typical-value solve at the median dose (54.3 x 10^6 cells) versus the median of the individual model-predicted metrics in Wu 2022 Table 3.")
+```
+
+The typical-value profile sits close to the Table 3 medians. They are not the
+same quantity: Table 3 summarises the individual (post hoc) predictions over
+the observed doses, and with large IIV the median of the individual metrics
+is not the metric of the median patient. The match does pin the dose scale
+(cells, not 10^6 cells), which would otherwise move every level a
+million-fold.
+
+```{r typical_plot, fig.width = 7, fig.height = 4}
+ggplot(sim_typ |> filter(time <= 360), aes(time, Cc)) +
+  geom_line() +
+  scale_y_log10(limits = c(1, NA)) +
+  geom_hline(yintercept = 50, linetype = "dashed") +
+  labs(x = "Time (day)", y = "CAR transgene (copies/ug gDNA)",
+       title = "Typical patient, 54.3 x 10^6 CAR+ viable T cells",
+       caption = "Dashed line: 50 copies/ug gDNA (Table 3 T_BLOQ threshold).")
+```
+
+# Virtual cohort
+
+The total number of CAR-positive viable T cells is drawn from a normal
+distribution with the Table 1 mean and SD (56.2 and 13.7 x 10^6), redrawing
+values outside the observed range of 23.5-93.1 x 10^6. No covariate enters
+the model, so weight and the other characteristics are not needed.
+
+```{r cohort}
+set.seed(20221206)
+n_sub <- 200
+draw_dose <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n, 56.2, 13.7)
+    out <- c(out, x[x >= 23.5 & x <= 93.1])
+  }
+  out[seq_len(n)] * 1e6
+}
+doses <- draw_dose(n_sub)
+
+obs_times <- c(seq(0, 60, by = 0.25), seq(61, 2000, by = 3))
+events <- dplyr::bind_rows(
+  data.frame(id = seq_len(n_sub), time = 0, amt = doses, evid = 1L,
+             cmt = "depot"),
+  expand.grid(id = seq_len(n_sub), time = obs_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "cart_fast")
+) |>
+  dplyr::mutate(treatment = "cilta-cel") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20221206)
+sim <- as.data.frame(rxode2::rxSolve(
+  mod_ui, events,
+  keep = "treatment",
+  returnType = "data.frame"
+))
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$sim))
+```
+
+## Individual parameters
+
+Table 3 summarises the individual (post hoc) parameter estimates. With
+shrinkage below 30% for every parameter (Table 2) their distribution should
+resemble the simulated log-normal parameters.
+
+```{r params}
+ind <- sim |>
+  dplyr::distinct(id, tlag, mtt, kel_cart_fast, k_cart_fast_cart_sustained,
+                  kel_cart_sustained)
+par_tab <- data.frame(
+  parameter = c("Tlag (day)", "MTT (day)", "alpha (1/day)", "ra (1/day)",
+                "delta_m (1/day)"),
+  simulated_median = c(median(ind$tlag), median(ind$mtt),
+                       median(ind$kel_cart_fast),
+                       median(ind$k_cart_fast_cart_sustained),
+                       median(ind$kel_cart_sustained)),
+  table3_median = c(4.85, 10.1, 160, 0.0154, 0.0238),
+  simulated_p05 = c(quantile(ind$tlag, 0.05), quantile(ind$mtt, 0.05),
+                    quantile(ind$kel_cart_fast, 0.05),
+                    quantile(ind$k_cart_fast_cart_sustained, 0.05),
+                    quantile(ind$kel_cart_sustained, 0.05)),
+  table3_p05 = c(3.88, 8.10, 83.2, 0.00114, 0.00519),
+  simulated_p95 = c(quantile(ind$tlag, 0.95), quantile(ind$mtt, 0.95),
+                    quantile(ind$kel_cart_fast, 0.95),
+                    quantile(ind$k_cart_fast_cart_sustained, 0.95),
+                    quantile(ind$kel_cart_sustained, 0.95)),
+  table3_p95 = c(6.79, 13.5, 561, 0.183, 0.192)
+)
+knitr::kable(par_tab, digits = 4,
+             caption = "Simulated individual parameters versus the Wu 2022 Table 3 summary of the individual estimates.")
+```
+
+The medians agree. The simulated 5th and 95th percentiles are wider than the
+Table 3 ones, most visibly for `ra` and `delta_m`; that is expected, because
+post hoc estimates shrink towards the typical value (12.7-29.1% shrinkage,
+Table 2) while the simulation draws from the full estimated IIV.
+
+## Visual predictive check
+
+Replicates Figure 2 of Wu 2022: the 10th, 50th and 90th percentiles of the
+simulated observations (individual prediction with log-normal residual
+error). The paper overlays the observed percentiles: a median peaking near
+3 x 10^4 copies/ug gDNA around day 14 and falling below 10^3 by about day 90.
+
+```{r vpc, fig.width = 7, fig.height = 4.5}
+vpc <- sim |>
+  dplyr::filter(time >= 1, time <= 360) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p10 = quantile(sim, 0.10),
+    p50 = quantile(sim, 0.50),
+    p90 = quantile(sim, 0.90),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.25, fill = "steelblue") +
+  geom_line(aes(y = p50), colour = "steelblue4") +
+  scale_y_log10(limits = c(1, 2e5)) +
+  scale_x_continuous(breaks = seq(0, 360, by = 90)) +
+  labs(x = "Time (day)", y = "CAR transgene (copies/ug gDNA)",
+       title = "Simulated 10th-50th-90th percentiles",
+       caption = "Replicates Figure 2 of Wu 2022 (simulated percentiles only).")
+```
+
+# PKNCA validation
+
+Cmax, Tmax and AUC0-28d per subject are computed with PKNCA on the
+noise-free individual predictions (`Cc`), the quantity Table 3 summarises.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+sim_nca <- sim |>
+  dplyr::filter(time <= 60) |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = 28,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj, intervals = intervals,
+  options = list(auc.method = "linear")
+))
+```
+
+## Comparison against published metrics
+
+Table 3 reports medians of the model-predicted individual Cmax, Tmax and
+AUC0-28d.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast,
+  "cilta-cel", 34200, 14, 371000
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "copies/ug gDNA", tmax = "day",
+            auclast = "day*copies/ug gDNA"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated (median) vs. Wu 2022 Table 3 median. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca_gate}
+res <- as.data.frame(nca_res)
+med <- res |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop")
+med_cmax <- med$median[med$PPTESTCD == "cmax"]
+med_auc <- med$median[med$PPTESTCD == "auclast"]
+med_tmax <- med$median[med$PPTESTCD == "tmax"]
+# Assert on the cohort centre only: a dose-unit, transit-rate or alpha error
+# moves these medians by a factor of several (or a million-fold for the dose
+# unit), while the median of 200 subjects moves by well under 30% between
+# draws.
+stopifnot(
+  abs(med_cmax / 34200 - 1) < 0.4,
+  abs(med_auc / 371000 - 1) < 0.4,
+  abs(med_tmax - 14) < 2
+)
+
+# Time to fall below 50 copies/ug gDNA after the peak (Table 3 T_BLOQ,
+# median 170 days).
+tbloq <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    tbloq = {
+      tm <- time[which.max(Cc)]
+      below <- time[time > tm & Cc < 50]
+      if (length(below)) min(below) else Inf
+    },
+    .groups = "drop"
+  )
+med_tbloq <- median(tbloq$tbloq)
+c(simulated_median_tbloq = med_tbloq,
+  censored_fraction = mean(is.infinite(tbloq$tbloq)))
+stopifnot(is.finite(med_tbloq), med_tbloq > 85, med_tbloq < 340)
+```
+
+The simulated medians reproduce the Table 3 medians of Cmax, Tmax and
+AUC0-28d. T_BLOQ is driven by the two parameters with the largest IIV (`ra`
+840 %CV and `delta_m` 266 %CV), so it is gated only within a factor of two of
+the reported median of 170 days.
+
+# Assumptions and deviations
+
+* **Final estimates from Table 2, not the control stream.** The `$THETA` and
+  `$OMEGA` values printed in Appendix S1 (for example `THETA(1) = 1.59`,
+  `OMEGA(3) = 0.505`) are initial estimates; the model uses the final
+  estimates of Table 2 / Table S1, which agree with each other.
+* **Dose unit.** The control stream states `AMT in CAR-positive T cells`.
+  The dose is entered as the number of cells (for example `54.3e6`), not in
+  10^6 cells. The typical-value Cmax of about 2.9 x 10^4 copies/ug gDNA at the
+  median dose agrees with the Table 3 median, which confirms this reading.
+* **Infusion modelled as a bolus.** The NONMEM data set carries `RATE` and
+  `DUR` columns, but the infusion duration is not reported. Cilta-cel is
+  infused over minutes, while the lag time is 4.8 days and the mean transit
+  time 10.6 days, so the infusion is entered as a bolus into the depot.
+* **AUC compartment omitted.** The control stream's eighth compartment
+  integrates `A(2) + A(3)` for output only and has no effect on the solution.
+* **Residual error.** `ln(Cobs) = ln(Cpred) + theta * EPS(1)` with the EPS
+  variance fixed to 1 is encoded as `Cc ~ lnorm(expSd)`, `expSd = 0.826`.
+  BLOQ data were handled with the M3 method in the fit; that does not affect
+  simulation.
+* **Excluded covariates.** Sex (on `alpha`), body weight and baseline soluble
+  BCMA were tested in the full model and are not in the final model; no
+  estimates are printed for them. They are documented in
+  `covariatesDataExcluded`.
+* **Excluded data.** The authors excluded quantifiable end-of-infusion
+  samples (17 of 97 subjects), which reflect a rapid margination phase that
+  the model does not describe. Simulated levels in the first days after
+  infusion are therefore zero until the lag time has passed.
+* **Errata.** Europe PMC lists no correction or erratum linked to this
+  article (PMID 36204820) as of 2026-12-28.
