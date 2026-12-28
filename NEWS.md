@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gordon 2021 zunsemetinib (ATI-450) ([doi:10.2147/CPAA.S305308](https://doi.org/10.2147/CPAA.S305308)) — ex vivo cytokine and p-HSP27 inhibition in healthy adults (five inhibitory Emax biomarker models).
+- Add Walters 2021 frunevetmab ([doi:10.3389/fvets.2021.687448](https://doi.org/10.3389/fvets.2021.687448)) -- cats with osteoarthritis and degenerative joint disease.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
