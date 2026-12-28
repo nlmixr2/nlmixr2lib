@@ -1,0 +1,32 @@
+names:
+- ltsmax
+- tsmax
+- ltsmax_parasites
+type: paper-named-param
+role: 'Log-transformed ceiling (carrying capacity, asymptote) that a self-limiting
+  growth term approaches, in the units of the growing state: the `tsmax` of a logistic,
+  generalized logistic or generalized Gompertz (Richards) growth, `kgrow / gamma *
+  x * (1 - (x / tsmax)^gamma)`. Inside `model()` the bare name is `tsmax`. Per-output
+  forms are suffixed with the state they bound (`ltsmax_parasites`); bare `ltsmax`
+  is the single-state form used by the TGI template.'
+source_aliases:
+- alias: TSmax
+  note: '`TSmax`, `K`, `alpha` (Gompertz asymptote), `Pmax` -- common source-paper
+    notations for the ceiling.'
+  from: bullet
+- alias: alpha
+  note: '`alpha` -- Andrews 2021 Figure 3 and Supplement (''asymptote for maximum
+    parasite growth'').'
+  from: bullet
+example_models:
+- tgi_sat_genLogistic.R
+- Andrews_2021_artefenomel.R
+- Andrews_2021_artefenomel_fullstudy.R
+notes: Ratified by the maintainers 2026-12-07 with the Andrews 2021 artefenomel extraction.
+  The `ts` stem comes from the tumour-size template but the name is not limited to
+  tumours; non-tumour states take the state suffix. Prefer it over paper-symbol names
+  such as `lpmax`, which already names unrelated placebo maxima. Distinct from `lrmax_<output>`,
+  which is the plateau level reached under maximal *drug* effect, not the ceiling
+  of untreated growth.
+gloss: canonical log-transformed carrying capacity of a saturable growth state
+section: Paper-named mechanistic parameters

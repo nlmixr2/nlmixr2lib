@@ -1,0 +1,17 @@
+names:
+- apaps
+role: Paracetamol (APAP) phase-II sulphate metabolite. Used across all paracetamol
+  PBPK / popPK models for the sulphate species, regardless of source-paper notation.
+source_aliases:
+- alias: as
+  note: '`as` -- deprecated Zurlinden 2016 shorthand (collides with R reserved word
+    `as.numeric` etc.); migrated to `apaps` on 2026-06-19.'
+  from: bullet
+example_models:
+- Cook_2016_paracetamol.R
+- Zurlinden_2016_paracetamol.R
+notes: 'On 2026-06-19 the Zurlinden 2016 paracetamol PBPK model was migrated from
+  its prior `as` shorthand to this canonical (R-reserved-word collision fix: bare
+  `as` clashes with `as.numeric`, `as.integer`, `as.character`, etc.).'
+gloss: canonical APAP-sulphate suffix
+section: Metabolite / sibling-drug / payload suffixes

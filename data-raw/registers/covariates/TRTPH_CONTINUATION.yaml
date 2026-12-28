@@ -1,0 +1,26 @@
+names:
+- TRTPH_CONTINUATION
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record falls within the continuation phase of the treatment protocol;
+  0 = any other phase or population. For the founding model (QuANTUM-First, AC220-A-U302)
+  continuation is single-agent quizartinib or placebo for up to 3 years in patients
+  with blood-count recovery, i.e. no background chemotherapy. Member of the `TRTPH_<phase>`
+  family described above.
+reference_category: 0; see the reference-category note on `TRTPH_CONSOLIDATION` --
+  the all-zero state is protocol-defined and for Vaddady 2024 is relapsed/refractory
+  AML on monotherapy, not induction.
+source_aliases:
+- alias: Continuation
+  note: '`PHASE == 3` -- Vaddady 2024 final NONMEM control stream (Supporting Information);
+    `Continuation` -- Vaddady 2024 Table 3 treatment-phase row label.'
+  from: header
+example_models: Vaddady_2024_quizartinib.R
+notes: Bare (unqualified) phase name; ratified by the maintainers. This is the phase
+  with the highest dose-normalised quizartinib exposure (about 1.4-fold the relapsed/refractory
+  reference); Vaddady 2024 confirmed by a VPC restricted to patients who entered continuation
+  that the effect is phase-related rather than driven by selection of patients who
+  survived to that phase.
+gloss: canonical for continuation treatment-phase indicator
+section: Disease / treatment history

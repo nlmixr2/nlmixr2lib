@@ -1,0 +1,24 @@
+names:
+- prob_asas40
+role: 'Probability that a patient with axial spondyloarthritis meets the Assessment
+  of SpondyloArthritis International Society 40% (ASAS40) response criterion at a
+  single protocol-specified assessment visit: at least 40% improvement and an absolute
+  improvement of at least two units on a 0-10 numerical rating scale from baseline
+  in at least three of the four ASAS domains, with no worsening in the remaining domain.
+  A per-subject binary efficacy outcome modelled by logistic regression.'
+example_models:
+- Bhatnagar_2024_upadacitinib_asas40_as.R
+- Bhatnagar_2024_upadacitinib_asas40_nraxspa.R
+- Dumortier_2025_secukinumab_as_w16_asas40.R
+- Dumortier_2025_secukinumab_as_w52_asas40.R
+notes: A probability output in `[0, 1]`. Sibling of `prob_asas20`, registered alongside
+  it from the same source paper, and following the `prob_<endpoint>` shape founded
+  by `prob_roc`. ASAS40 is the stricter of the two criteria and is the primary end
+  point of the SELECT-AXIS programme, so the two outputs are NOT interchangeable and
+  a model must name whichever criterion it actually fitted. Constant in `time`, and
+  carrying no exposure term in the founding models, for the same reasons given under
+  `prob_asas20`. The founding models expose the output with a small placeholder additive
+  residual so the nlmixr2 likelihood machinery accepts the forward-simulation model;
+  the source analysis maximises a Bernoulli likelihood on the observed 0/1 indicator.
+gloss: canonical ASAS40 response probability output
+section: Paper-specific PD-endpoint output states

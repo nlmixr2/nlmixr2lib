@@ -1,0 +1,20 @@
+names:
+- lcl_infant
+type: log-transformed-pk
+role: Clearance (volume / time) of drug or tracer out of the breastfed infant's `infant_central`
+  compartment in a mother-to-infant dyad model, when the infant clearance is estimated
+  rather than scaled from the mother's. The `_infant` member of the plain `lcl`; the
+  bare `cl_infant` is used inside `model()`, with `kel_infant <- cl_infant / vc_infant`.
+source_aliases:
+- alias: CLbo
+  note: '`CLbo` -- Liu 2019 (J Pharmacokinet Pharmacodyn) Eq. 1, ''water clearance
+    from infant to out''.'
+  from: bullet
+example_models:
+- Liu_2019_deuterium.R
+- Liu_2019b_deuterium.R
+notes: Follows the `_infant` suffix rule stated under `lmtt_infant`. Compare `lkel_infant`
+  (`Dickinson_2021_dolutegravir_motherinfant.R`), the rate-constant form used when
+  the source estimates the infant elimination rate constant instead of a clearance.
+gloss: canonical log-transformed breastfed-infant clearance
+section: Paper-named mechanistic parameters

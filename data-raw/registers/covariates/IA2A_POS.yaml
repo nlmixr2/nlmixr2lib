@@ -1,0 +1,21 @@
+names:
+- IA2A_POS
+type: binary
+scope: general
+units: (binary)
+description: 1 = islet antigen-2 (insulinoma-associated protein 2) autoantibody (IA-2A)
+  positive at baseline, 0 = IA-2A negative. One of the four islet autoantibodies used
+  to stage presymptomatic type 1 diabetes; IA-2A positivity tends to mark later stages
+  of beta-cell autoimmunity. Time-fixed per subject.
+reference_category: 0 (IA-2A negative).
+source_aliases:
+- alias: BSCORE_IA2A
+  note: '`BSCORE_IA2A` -- used in `Morales_2023_type1Diabetes.R` (Monolix dataset
+    column ''IA2A AAb presence at baseline''; 0 = no, 1 = yes, same orientation as
+    the canonical).'
+  from: bullet
+example_models: Morales_2023_type1Diabetes.R
+notes: Companion of `GADA_POS`; the Notes of that entry reserve the remaining islet-autoantibody
+  indicator names.
+gloss: canonical for baseline islet antigen-2 autoantibody positive indicator
+section: Cardiometabolic / target biomarkers

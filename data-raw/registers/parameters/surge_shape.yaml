@@ -1,0 +1,28 @@
+names:
+- surge_shape
+type: paper-named-param
+role: Exponent of a surge modulator (unitless), `Surge(t) = 1 + surge_amp / ((|t -
+  t_peak| / surge_width)^surge_shape + 1)`. An even value returns the modulated quantity
+  to its unmodulated value on both sides of the peak; larger values give a flatter
+  top and steeper flanks. Usually fixed.
+source_aliases:
+- alias: 'N'
+  note: '`N` -- Lv 2025 Eqs 2-3 (N even; N = 12 selected).'
+  from: bullet
+- alias: theta_SHP
+  note: '`theta_SHP` / `surge_shp` -- Tarning 2014b Table 2 and `Tarning_2014b_piperaquine.R`.'
+  from: bullet
+- alias: 'N'
+  note: '`N` -- Jauslin 2011 Methods Eq 2 (N = 2, 4, 6 evaluated; 4 selected); Lv
+    2025.'
+  from: bullet
+example_models:
+- Lv_2025_melatonin.R
+- Jauslin_2011_glucose_insulin.R
+notes: Record in each model what the exponent acts on. Lv 2025 raises the plain ratio
+  `(t - t_peak) / surge_width` to `surge_shape`; `Tarning_2014b_piperaquine.R` raises
+  the squared ratio, so the same number does not give the same shape across models.
+  `Tarning_2014b_piperaquine.R` still carries `surge_shp`; renaming it is separate
+  maintenance.
+gloss: canonical surge-function shape exponent
+section: Paper-named mechanistic parameters

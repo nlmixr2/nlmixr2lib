@@ -1,0 +1,38 @@
+names:
+- SNP_CYP4F2_RS2108622_T_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level count of CYP4F2 c.1297C>T (rs2108622, p.V433M)
+  T alleles, i.e. the `CYP4F2*3` allele: 0 = CC homozygous wild-type (*1/*1), 1 =
+  CT heterozygous (*1/*3), 2 = TT homozygous variant (*3/*3). Time-invariant (germline
+  genotype). CYP4F2 is the hepatic vitamin-K1 oxidase; the 433M variant protein has
+  reduced activity, so *3 carriers retain more hepatic vitamin K and require a higher
+  warfarin concentration for the same inhibition of vitamin-K-dependent clotting-factor
+  synthesis. It is the third pharmacogene (after `VKORC1_1639G_COUNT` and the `CYP2C9_S{1,2,3}_COUNT`
+  family) included in the CPIC and IWPC warfarin dosing guidance. Units: 0/1/2 alleles
+  per subject.'
+source_aliases:
+- alias: CYP4F2
+  note: '`CYP4F2` (genotype string such as `"CC"` / `"CT"` / `"TT"`, or star-allele
+    form `"*1/*1"` / `"*1/*3"` / `"*3/*3"`): derive the count as the number of T (equivalently
+    *3) alleles in the diplotype.'
+  from: bullet
+- alias: V433M
+  note: '`V433M` / `rs2108622` / `1297C>T` -- alternative labels for the same variant.'
+  from: bullet
+example_models: Ohara_2014_warfarin_s.R
+notes: 'Reference: (continuous). In `Ohara_2014_warfarin_s.R` the count is dichotomised
+  in `model` to a carrier indicator (`SNP_CYP4F2_RS2108622_T_COUNT > 0`) because the
+  source paper reports a single carriage effect rather than a per-allele dosage: IC50
+  is 1.30x higher in *1/*3 and *3/*3 subjects than in the *1/*1 reference (Ohara 2014
+  Table 2). Distribution in the Ohara 2014 Taiwanese Chinese cohort (Table 1, n =
+  99): 50 CC, 43 CT, 6 TT (MAF 0.278), consistent with reported East-Asian frequencies.
+  Shi 2024 assumed all simulated Chinese patients to be CYP4F2*1/*1, so the column
+  is 0 throughout their clinical-trial simulations. The count form (rather than a
+  bare `SNP_CYP4F2_RS2108622` indicator) follows the `SNP_CYP2B6_RS3745274_T_COUNT`
+  and `CYP2C9_S{1,2,3}_COUNT` precedent: a single count column carries the full genotype
+  without redundancy and lets `model()` derive either a per-allele effect (`* count`)
+  or a carrier/HET/HOM decomposition depending on the source paper''s parameterisation.'
+gloss: canonical for CYP4F2 1297C>T (rs2108622, CYP4F2*3) T-allele count
+section: Pharmacogenomic SNPs

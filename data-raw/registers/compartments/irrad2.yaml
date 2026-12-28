@@ -1,0 +1,12 @@
+names:
+- irrad2
+role: Second irradiated-cell pool fed by the post-division progression from `irrad1`
+  (factor-2 source for the one final division before death); first-order natural death
+  thereafter.
+example_models:
+- Cardilin_2018_radiation_radiosensitizer_mouse.R
+- Cardilin_2022_radiation_radiosensitizer_mouse.R
+- Baaz_2023_radiation_radiosensitizer_mouse.R
+- Cardilin_2019_radiation_radiosensitizer_mouse.R
+gloss: canonical second irradiated-cell pool
+section: Radiation tumor-growth-inhibition states
