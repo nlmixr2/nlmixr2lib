@@ -1,0 +1,611 @@
+---
+title: "Benzylpenicillin in tuberculosis (Deshpande 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Benzylpenicillin in tuberculosis (Deshpande 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Deshpande 2018 asked whether benzylpenicillin (penicillin G) kills
+*Mycobacterium tuberculosis* once its beta-lactamase (BlaC) is blocked with
+avibactam, and which continuous-infusion doses would reach the hollow-fiber
+exposure target in patients. The paper contributes six models in two groups.
+
+**Static 12-well plate concentration-effect models, day 7** (Figure 1). Each
+is an inhibitory sigmoid Emax model of the bacterial burden in log10 CFU/mL,
+
+$$E = E_{con} - \frac{E_{max} \, C^{H}}{C^{H} + EC_{50}^{H}},$$
+
+where `C` is the static benzylpenicillin concentration in mg/L, supplied as the
+covariate `CONC_BENZYLPENICILLIN_MGL`:
+
+* `Deshpande_2018_benzylpenicillin_mtb_extracellular_avibactam`: extracellular
+  log-phase *M. tuberculosis* H37Ra with 15 mg/L avibactam (Figure 1B).
+* `Deshpande_2018_benzylpenicillin_mtb_intracellular`: *M. tuberculosis* H37Ra
+  inside THP-1 monocytes, penicillin alone (Figure 1C).
+* `Deshpande_2018_benzylpenicillin_mtb_intracellular_avibactam`: the same with
+  15 mg/L avibactam (Figure 1D).
+
+Penicillin alone against extracellular bacilli (Figure 1A) did not converge
+(r^2 = 0.61, EC50 = 16,027 mg/L) and no equation was printed, so it is not
+packaged.
+
+**Monte Carlo PK priors for continuous intravenous infusion** (Table 3). The
+authors took published population PK estimates and fed them to subroutine
+PRIOR of ADAPT 5 to simulate 10,000 patients per dose:
+
+* `Deshpande_2018_benzylpenicillin_preterm`: preterm infants of gestational
+  age 32 weeks or less, two compartments (adapted from Muller 2007).
+* `Deshpande_2018_benzylpenicillin_pregnant`: women in the third trimester,
+  one compartment (adapted from Johnson 2001).
+* `Deshpande_2018_benzylpenicillin_adult`: nonpregnant adults, one compartment
+  (adapted from Komatsu 2016).
+
+All clearances and volumes are per kg, so the PK models take doses in mg/kg
+and need no weight covariate. The paper doses in units: 600 mg = 1 MIU, so
+1,000 U/kg/h = 0.6 mg/kg/h.
+
+* Citation: `r rxode2::rxode(readModelDb("Deshpande_2018_benzylpenicillin_adult"))$reference`
+* Article: <https://doi.org/10.1128/AAC.02232-17> (open access, PMC5786797)
+
+```{r load-models}
+pd_stems <- c(
+  ext_avi = "Deshpande_2018_benzylpenicillin_mtb_extracellular_avibactam",
+  int_alone = "Deshpande_2018_benzylpenicillin_mtb_intracellular",
+  int_avi = "Deshpande_2018_benzylpenicillin_mtb_intracellular_avibactam"
+)
+pk_stems <- c(
+  preterm = "Deshpande_2018_benzylpenicillin_preterm",
+  pregnant = "Deshpande_2018_benzylpenicillin_pregnant",
+  adult = "Deshpande_2018_benzylpenicillin_adult"
+)
+pd_mods <- lapply(pd_stems, function(s) rxode2::rxode(readModelDb(s)))
+pk_mods <- lapply(pk_stems, function(s) rxode2::rxode(readModelDb(s)))
+stopifnot(all(vapply(pd_mods, function(m) identical(m$allCovs, "CONC_BENZYLPENICILLIN_MGL"), logical(1))))
+
+u_to_mg <- 600 / 1e6 # mg per unit (600 mg = 1 MIU)
+```
+
+# Population
+
+There are no patients in the concentration-effect experiments. The bacteria
+are *M. tuberculosis* H37Ra (ATCC 25177), either in log-phase growth in
+Middlebrook 7H9 broth with 10% OADC or inside human-derived THP-1 monocytes in
+RPMI 1640 with 10% fetal bovine serum. Bacteria and drug were coincubated in
+triplicate for 7 days at 37 C under 5% CO2. Seven penicillin concentrations
+from 0 to 64 mg/L were tested, with or without avibactam fixed at 15 mg/L, the
+peak of a 0.5-g clinical dose. Penicillin is labile in culture media. The paper
+cites about 10% degradation every 10 h, but the fits use the nominal
+concentration.
+
+The Monte Carlo populations are virtual: 10,000 subjects per dose for preterm
+neonates with disseminated tuberculosis (serum concentrations, no
+protein-binding adjustment), for pregnant women in the third trimester with
+pulmonary tuberculosis, and for nonpregnant adults with pulmonary tuberculosis.
+For lung disease the authors assumed an effective lung-to-serum concentration
+ratio of 1:1, from up to 2-fold penetration and 50% protein binding. The
+pharmacodynamic target was a time above the MIC of more than 65% of a 24-h
+continuous infusion, the hollow-fiber optimum of Figure 2F.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Inhibitory sigmoid Emax model | n/a | Figure 1 legend; Methods, 'Pharmacokinetic/pharmacodynamic modeling' |
+| Fig 1B `e0` / `hill` | 5.67 / 0.89 | Figure 1B equation |
+| Fig 1B `emax` / `ec50` | 6.80 / 15.11 mg/L | Abstract; Results, first section |
+| Fig 1C `e0` / `hill` | 5.17 / 1.9 | Figure 1C equation |
+| Fig 1C `emax` / `ec50` | 1.43 / 22.26 mg/L | Results, first section |
+| Fig 1D `e0` / `hill` | 4.82 / 3.7 | Figure 1D equation |
+| Fig 1D `emax` / `ec50` | 2.42 / 6.70 mg/L | Abstract; Results, first section |
+| `addSd` (three PD models) | 0 (FIXED) | Not reported; r^2 only |
+| Preterm `cl` / `vc` (IIV %) | 0.10 L/h/kg (16) / 0.36 L/kg (39) | Table 3, domain of input |
+| Preterm `q` / `vp` (IIV %) | 0.774 L/h/kg (40) / 0.152 L/kg (17) | Paragraph after Table 3 |
+| Pregnant `cl` / `vc` (IIV %) | 0.25 L/h/kg (28) / 0.27 L/kg (70) | Table 3, domain of input |
+| Adult `cl` / `vc` (IIV %) | 0.3 L/h/kg (40) / 0.52 L/kg (104) | Table 3, domain of input |
+| IIV as log-normal, `omega^2 = log(1 + CV^2)` | n/a | Methods, 'interindividual variability as percent CV' |
+| `propSd` (three PK models) | 0 (FIXED) | Not reported; simulation-only priors |
+| Continuous IV infusion into central | n/a | Results, Monte Carlo paragraph; Methods, 'Monte Carlo experiments' |
+| Unit conversion 600 mg = 1 MIU | n/a | Results, first section |
+| PTA target, time above MIC > 65% of 24 h | n/a | Results, Figure 2F paragraph; Methods, 'Monte Carlo experiments' |
+
+# Static concentration-effect models (Figure 1)
+
+## Replicating Figure 1
+
+The packaged curves are drawn over 0-64 mg/L. The points are the day-7 means
+read by the maintainers from Figure 1 (approximate; the error bars are not
+reproduced). The dashed lines are the equations printed on the Figure 1 panels,
+which differ from the Results text in some values (see Assumptions and
+deviations).
+
+```{r pd-solve}
+solve_pd <- function(key, conc) {
+  ev <- data.frame(id = seq_along(conc), time = 0, evid = 0, amt = NA_real_, CONC_BENZYLPENICILLIN_MGL = conc)
+  out <- suppressMessages(rxode2::rxSolve(pd_mods[[key]], ev, returnType = "data.frame"))
+  stopifnot(nrow(out) == length(conc), !anyNA(out$log_cfu))
+  out$log_cfu
+}
+emax_eq <- function(conc, e0, emax, hill, ec50) e0 - emax * conc^hill / (conc^hill + ec50^hill)
+
+panel_label <- c(
+  ext_avi = "B: extracellular + avibactam",
+  int_alone = "C: intracellular, penicillin alone",
+  int_avi = "D: intracellular + avibactam"
+)
+# Equations as printed on the Figure 1 panels.
+panel_eq <- list(
+  ext_avi = c(e0 = 5.67, emax = 6.88, hill = 0.89, ec50 = 6.80),
+  int_alone = c(e0 = 5.17, emax = 1.42, hill = 1.9, ec50 = 22.2),
+  int_avi = c(e0 = 4.82, emax = 2.57, hill = 3.7, ec50 = 6.96)
+)
+conc_grid <- c(0, exp(seq(log(0.05), log(64), length.out = 200)))
+curves <- bind_rows(lapply(names(pd_stems), function(k) {
+  p <- panel_eq[[k]]
+  bind_rows(
+    data.frame(panel = panel_label[[k]], conc = conc_grid, log_cfu = solve_pd(k, conc_grid), source = "Packaged model"),
+    data.frame(
+      panel = panel_label[[k]], conc = conc_grid,
+      log_cfu = emax_eq(conc_grid, p[["e0"]], p[["emax"]], p[["hill"]], p[["ec50"]]),
+      source = "Figure 1 panel equation as printed"
+    )
+  )
+}))
+fig1_points <- data.frame(
+  panel = rep(unname(panel_label), each = 8),
+  conc = rep(c(0, 1, 2, 4, 8, 16, 32, 64), 3),
+  log_cfu = c(
+    5.9, 4.95, 4.75, 4.2, 3.1, 2.45, 1.05, 0.0,
+    5.1, 5.1, 5.05, 5.0, 4.95, 4.75, 4.15, 3.9,
+    4.6, 4.95, 4.9, 4.65, 3.05, 2.8, 2.4, 2.0
+  )
+)
+```
+
+```{r pd-fig1, fig.cap = "Replicates Figure 1B-D of Deshpande 2018: day-7 bacterial burden against static benzylpenicillin concentration.", fig.height = 6}
+ggplot(curves, aes(conc, log_cfu)) +
+  geom_line(aes(colour = source, linetype = source)) +
+  geom_point(data = fig1_points, shape = 1, size = 2) +
+  facet_wrap(~panel, ncol = 2) +
+  scale_linetype_manual(values = c("Packaged model" = "solid", "Figure 1 panel equation as printed" = "dashed")) +
+  coord_cartesian(ylim = c(-1, 6.5)) +
+  labs(
+    x = "Benzylpenicillin concentration (mg/L)", y = "M. tuberculosis (log10 CFU/mL)",
+    colour = NULL, linetype = NULL
+  ) +
+  theme(legend.position = "bottom")
+```
+
+## Figure 1B: the printed panel EC50 is Emax
+
+The Figure 1B panel prints `6.80` in the EC50 slot, and the legend repeats
+"6.8 mg/liter". The Abstract and Results both give EC50 = 15.11 +/- 2.31 mg/L,
+and 6.80 is the Emax in the same sentence. The fitted curve drawn in Figure 1B
+decides it. Its heights, read by the maintainers at 8, 16, 32 and 64 mg/L, are
+followed by the packaged model (EC50 = 15.11), but not by the literal panel
+equation, which falls below zero CFU at 64 mg/L. The check compares a
+deterministic curve with a digitisation, so the tolerance allows for reading
+error.
+
+```{r pd-fig1b-check}
+fig1b_curve <- data.frame(conc = c(8, 16, 32, 64), digitised_curve = c(3.15, 2.2, 1.2, 0.33))
+fig1b_curve$packaged <- solve_pd("ext_avi", fig1b_curve$conc)
+fig1b_curve$panel_literal <- emax_eq(fig1b_curve$conc, 5.67, 6.88, 0.89, 6.80)
+fig1b_curve |>
+  dplyr::rename(
+    "Concentration (mg/L)" = conc, "Figure 1B curve (digitised)" = digitised_curve,
+    "Packaged (EC50 15.11)" = packaged, "Panel as printed (EC50 6.80)" = panel_literal
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  max(abs(fig1b_curve$packaged - fig1b_curve$digitised_curve)) < 0.25,
+  min(fig1b_curve$panel_literal) < 0
+)
+```
+
+## Half-maximal effect
+
+At `C = EC50` each model must sit exactly halfway between `e0` and `e0 - emax`.
+Both sides use the same parameters, so the tolerance is numerical.
+
+```{r pd-ec50}
+pd_par <- list(
+  ext_avi = c(e0 = 5.67, emax = 6.80, ec50 = 15.11),
+  int_alone = c(e0 = 5.17, emax = 1.43, ec50 = 22.26),
+  int_avi = c(e0 = 4.82, emax = 2.42, ec50 = 6.70)
+)
+ec50_chk <- bind_rows(lapply(names(pd_par), function(k) {
+  p <- pd_par[[k]]
+  data.frame(
+    model = pd_stems[[k]], control = solve_pd(k, 0),
+    at_ec50 = solve_pd(k, p[["ec50"]]), expected = p[["e0"]] - p[["emax"]] / 2,
+    saturated = solve_pd(k, 1e6), e0_minus_emax = p[["e0"]] - p[["emax"]]
+  )
+}))
+knitr::kable(ec50_chk, digits = 3)
+stopifnot(
+  all(abs(ec50_chk$at_ec50 - ec50_chk$expected) < 1e-6),
+  all(abs(ec50_chk$saturated - ec50_chk$e0_minus_emax) < 1e-3)
+)
+```
+
+# Monte Carlo PK priors (Table 3)
+
+## Typical-value profiles and a closed-form check
+
+The recommended doses of Table 4 are 10,000 U/kg/h for neonates and 25,000
+U/kg/h for pregnant and nonpregnant adults. A 24-h typical-value infusion is
+solved for each group. For the one-compartment models the concentration has
+the closed form `C(t) = R / CL * (1 - exp(-CL / V * t))`. The solve is checked
+against its own closed form, so the tolerance is tight.
+
+```{r pk-typical}
+rec_dose <- c(preterm = 10000, pregnant = 25000, adult = 25000) # U/kg/h, Table 4
+tv_par <- list(
+  preterm = c(cl = 0.10, vc = 0.36), pregnant = c(cl = 0.25, vc = 0.27), adult = c(cl = 0.3, vc = 0.52)
+)
+obs_times <- seq(0, 24, by = 0.25)
+typ <- bind_rows(lapply(names(pk_stems), function(g) {
+  rate <- rec_dose[[g]] * u_to_mg # mg/kg/h
+  ev <- rxode2::et(amt = rate * 24, rate = rate, cmt = "central") |>
+    rxode2::et(obs_times, cmt = "central")
+  out <- rxode2::rxSolve(rxode2::zeroRe(pk_mods[[g]]), ev, returnType = "data.frame")
+  data.frame(group = g, time = out$time, Cc = out$Cc, rate = rate)
+}))
+closed <- typ |>
+  dplyr::filter(group != "preterm") |>
+  rowwise() |>
+  mutate(
+    cl = tv_par[[group]][["cl"]], vc = tv_par[[group]][["vc"]],
+    closed_form = rate / cl * (1 - exp(-cl / vc * time))
+  ) |>
+  ungroup()
+stopifnot(max(abs(closed$Cc - closed$closed_form)) < 1e-4)
+typ |>
+  group_by(group) |>
+  summarise(
+    "Rate (mg/kg/h)" = first(rate), "C at 8.5 h (mg/L)" = Cc[time == 8.5],
+    "C at 24 h (mg/L)" = Cc[time == 24], "Rate / CL (mg/L)" = first(rate) / tv_par[[first(group)]][["cl"]]
+  ) |>
+  dplyr::rename("Group" = group) |>
+  knitr::kable(digits = 1, caption = "Typical-value 24-h infusion at the Table 4 doses (the 65% time-above-MIC point falls at 8.4 h).")
+```
+
+```{r pk-typical-plot, fig.cap = "Typical-value serum benzylpenicillin during a 24-h continuous infusion at the Table 4 recommended doses."}
+ggplot(typ, aes(time, Cc, colour = group)) +
+  geom_line() +
+  geom_vline(xintercept = 24 * 0.35, linetype = "dotted") +
+  labs(x = "Time from start of infusion (h)", y = "Serum benzylpenicillin (mg/L)", colour = NULL)
+```
+
+## Virtual cohorts and simulation
+
+Each dose of Figure 6C-E gets 200 virtual patients, which keeps the article
+quick to build. Every subject receives a 24-h continuous infusion starting at
+time 0 with no loading dose, sampled every 0.25 h.
+
+```{r pk-sim}
+fig6_doses <- list(
+  preterm = c(5000, 7500, 10000, 12500, 15000, 20000, 40000),
+  pregnant = c(5000, 10000, 20000, 30000, 40000),
+  adult = c(5000, 10000, 20000, 30000, 40000)
+)
+n_per_arm <- 200
+make_events <- function(doses_u) {
+  bind_rows(lapply(seq_along(doses_u), function(i) {
+    ids <- (i - 1) * n_per_arm + seq_len(n_per_arm)
+    rate <- doses_u[i] * u_to_mg
+    dose_rows <- data.frame(id = ids, time = 0, amt = rate * 24, rate = rate, evid = 1L, cmt = "central")
+    obs_rows <- expand.grid(id = ids, time = obs_times)
+    obs_rows$amt <- 0
+    obs_rows$rate <- 0
+    obs_rows$evid <- 0L
+    obs_rows$cmt <- "central"
+    bind_rows(dose_rows, obs_rows) |> mutate(dose_u = doses_u[i])
+  })) |>
+    arrange(id, time, desc(evid))
+}
+pk_events <- lapply(fig6_doses, make_events)
+
+rxode2::rxSetSeed(2018)
+pk_sim <- bind_rows(lapply(names(pk_stems), function(g) {
+  rxode2::rxSolve(pk_mods[[g]], events = pk_events[[g]], keep = "dose_u", returnType = "data.frame") |>
+    mutate(group = g)
+}))
+```
+
+```{r pk-vpc, fig.cap = "Simulated serum benzylpenicillin during a 24-h continuous infusion (median and 90% prediction interval, 200 virtual patients per dose).", fig.height = 6}
+pk_sim |>
+  group_by(group, dose_u, time) |>
+  summarise(med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95), .groups = "drop") |>
+  mutate(dose = factor(paste(dose_u, "U/kg/h"), levels = paste(sort(unique(dose_u)), "U/kg/h"))) |>
+  ggplot(aes(time, med, colour = dose, fill = dose)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.1, colour = NA) +
+  geom_line() +
+  facet_wrap(~group, ncol = 2, scales = "free_y") +
+  labs(x = "Time from start of infusion (h)", y = "Serum benzylpenicillin (mg/L)", colour = NULL, fill = NULL)
+```
+
+## NCA with PKNCA
+
+```{r pk-nca}
+nca_conc <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  mutate(treatment = paste(group, dose_u, "U/kg/h"), id = paste(group, id)) |>
+  select(id, time, Cc, treatment)
+nca_dose <- bind_rows(lapply(names(pk_events), function(g) {
+  pk_events[[g]] |>
+    dplyr::filter(evid == 1) |>
+    mutate(treatment = paste(g, dose_u, "U/kg/h"), id = paste(g, id), duration = 24) |>
+    select(id, time, amt, duration, treatment)
+}))
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id, duration = "duration")
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res$result) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  tidyr::separate(treatment, into = c("group", "dose_u"), sep = " ", extra = "drop", convert = TRUE) |>
+  arrange(group, dose_u)
+nca_tab |>
+  select(group, dose_u, cmax, auclast) |>
+  dplyr::rename(
+    "Group" = group, "Dose (U/kg/h)" = dose_u, "Cmax, 0-24 h (mg/L)" = cmax,
+    "AUC0-24 (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(digits = 1, caption = "Median NCA of the first 24 h of continuous infusion (simulated).")
+```
+
+The paper reports no NCA for the Monte Carlo priors, so there is no published
+table to compare against. The Results do state that "24 MIU of penicillin
+administered by continuous infusion over 24 h achieved a steady concentration
+of 80 mg/liter in serum" in patients. For a 70-kg adult that rate is 8.6 mg/kg/h,
+and the adult prior gives a typical steady state of 8.6 / 0.3 = 28.6 mg/L,
+about a third of the quoted value. The quoted concentration comes from the
+clinical literature, not from Table 3, and is not used to adjust the model.
+
+## Probability of target attainment (Figure 6C-F)
+
+The target is a time above the MIC of more than 65% of the 24-h infusion. The
+cumulative fraction of attainment is the expectation of the PTA over the MIC
+distribution of the 25 clinical isolates. The paper does not say which of its
+two MIC distributions it used; the reference-method distribution of Figure 6A,
+read by the maintainers, is used here.
+
+```{r pta}
+mics <- 2^(0:7)
+pta_of <- function(sim) {
+  tmic <- sim |>
+    group_by(group, dose_u, id) |>
+    summarise(conc = list(Cc), time = list(time), .groups = "drop")
+  bind_rows(lapply(mics, function(m) {
+    tmic |>
+      mutate(
+        mic = m,
+        frac_above = vapply(conc, function(cc) mean(head(cc, -1) > m & tail(cc, -1) > m), numeric(1))
+      ) |>
+      group_by(group, dose_u, mic) |>
+      summarise(pta = mean(frac_above > 0.65), .groups = "drop")
+  }))
+}
+pta_pkg <- pta_of(pk_sim)
+
+# Figure 6A cumulative MIC distribution (reference method), read by the maintainers.
+mic_cum <- c(0.31, 0.545, 0.59, 0.635, 0.725, 0.865, 0.955, 1.0)
+mic_pmf <- data.frame(mic = mics, p = diff(c(0, mic_cum)))
+cfr_of <- function(pta) {
+  pta |>
+    left_join(mic_pmf, by = "mic") |>
+    group_by(group, dose_u) |>
+    summarise(cfr = sum(pta * p), .groups = "drop")
+}
+cfr_pkg <- cfr_of(pta_pkg)
+```
+
+The maintainers read the published PTA curves from Figure 6C-E and the
+cumulative fractions of response from Figure 6F.
+
+```{r fig6-digitised}
+fig6_pta <- bind_rows(
+  data.frame(group = "preterm", dose_u = rep(fig6_doses$preterm, each = 8), mic = mics, pta = c(
+    1, 1, 0.995, 0.97, 0.88, 0.60, 0.21, 0.03,
+    1, 1, 1, 0.99, 0.95, 0.78, 0.43, 0.10,
+    1, 1, 1, 1, 0.97, 0.86, 0.59, 0.21,
+    1, 1, 1, 1, 0.98, 0.92, 0.70, 0.32,
+    1, 1, 1, 1, 0.99, 0.94, 0.79, 0.44,
+    1, 1, 1, 1, 1, 0.97, 0.88, 0.58,
+    1, 1, 1, 1, 1, 0.99, 0.97, 0.88
+  )),
+  data.frame(group = "pregnant", dose_u = rep(fig6_doses$pregnant, each = 8), mic = mics, pta = c(
+    1, 0.99, 0.95, 0.81, 0.52, 0.20, 0.04, 0,
+    1, 1, 1, 0.96, 0.81, 0.53, 0.21, 0.05,
+    1, 1, 1, 0.99, 0.96, 0.80, 0.52, 0.20,
+    1, 1, 1, 1, 0.99, 0.91, 0.71, 0.38,
+    1, 1, 1, 1, 0.99, 0.95, 0.81, 0.52
+  )),
+  data.frame(group = "adult", dose_u = rep(fig6_doses$adult, each = 8), mic = mics, pta = c(
+    1, 0.98, 0.92, 0.74, 0.42, 0.10, 0, 0,
+    1, 1, 0.98, 0.92, 0.74, 0.42, 0.10, 0,
+    1, 1, 1, 0.98, 0.92, 0.74, 0.42, 0.09,
+    1, 1, 1, 0.99, 0.96, 0.86, 0.63, 0.28,
+    1, 1, 1, 1, 0.98, 0.92, 0.74, 0.42
+  ))
+)
+fig6f <- bind_rows(
+  data.frame(group = "preterm", dose_u = fig6_doses$preterm, cfr = c(0.82, 0.87, 0.905, 0.93, 0.95, 0.965, 0.99)),
+  data.frame(group = "pregnant", dose_u = fig6_doses$pregnant, cfr = c(0.70, 0.80, 0.89, 0.93, 0.95)),
+  data.frame(group = "adult", dose_u = fig6_doses$adult, cfr = c(0.67, 0.77, 0.865, 0.91, 0.935))
+)
+```
+
+### Variance diagnostic
+
+Table 3 also prints the IIV of the 50,000 simulated subjects in each group, and
+those percentages are far wider than the domain of input for the preterm and
+pregnant groups (CL 124% against 16%, V 159% against 70%). They match what
+ADAPT would produce if each percentage, multiplied by the mean, had been
+entered as a variance rather than as a standard deviation. The effective CV is
+then `sqrt(CV / mean)`: sqrt(0.16 / 0.10) = 126% against the printed 124%,
+sqrt(0.39 / 0.36) = 104% against 105%, sqrt(0.28 / 0.25) = 106% against 106%,
+and sqrt(0.70 / 0.27) = 161% against 159%. The adult output (45% and 111%)
+does not follow that pattern. The packaged models keep the domain-of-input
+values as printed. The diagnostic below re-solves the same cohorts with the
+inflated variances to show which reading the published Figure 6 is closer to.
+
+```{r pk-inflated}
+inflate <- list(
+  preterm = c(etalcl = 0.16 / 0.10, etalvc = 0.39 / 0.36, etalq = 0.40 / 0.774, etalvp = 0.17 / 0.152),
+  pregnant = c(etalcl = 0.28 / 0.25, etalvc = 0.70 / 0.27),
+  adult = c(etalcl = 0.40 / 0.3, etalvc = 1.04 / 0.52)
+)
+rxode2::rxSetSeed(2018)
+pk_sim_infl <- bind_rows(lapply(names(pk_stems), function(g) {
+  om <- diag(log(1 + inflate[[g]]))
+  dimnames(om) <- list(names(inflate[[g]]), names(inflate[[g]]))
+  rxode2::rxSolve(pk_mods[[g]], events = pk_events[[g]], omega = om, keep = "dose_u", returnType = "data.frame") |>
+    mutate(group = g)
+}))
+pta_infl <- pta_of(pk_sim_infl)
+cfr_infl <- cfr_of(pta_infl)
+```
+
+```{r pta-plot, fig.cap = "Replicates Figure 6C-E of Deshpande 2018: probability of attaining a time above the MIC of more than 65% (lines, simulated with 200 subjects per dose; points, digitised from the paper).", fig.height = 8}
+bind_rows(
+  mutate(pta_pkg, variance = "Packaged (domain of input)"),
+  mutate(pta_infl, variance = "Inflated-variance diagnostic")
+) |>
+  mutate(dose = factor(dose_u)) |>
+  ggplot(aes(mic, pta, colour = dose)) +
+  geom_line(aes(linetype = variance)) +
+  geom_point(data = mutate(fig6_pta, dose = factor(dose_u)), shape = 1) +
+  geom_hline(yintercept = 0.9, linetype = "dotted") +
+  scale_x_continuous(trans = "log2", breaks = mics) +
+  facet_wrap(~group, ncol = 1) +
+  labs(x = "MIC (mg/L)", y = "Probability of target attainment", colour = "U/kg/h", linetype = NULL) +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+```{r cfr-table}
+cfr_cmp <- fig6f |>
+  dplyr::rename(published = cfr) |>
+  left_join(dplyr::rename(cfr_pkg, packaged = cfr), by = c("group", "dose_u")) |>
+  left_join(dplyr::rename(cfr_infl, inflated = cfr), by = c("group", "dose_u"))
+cfr_cmp |>
+  mutate(across(c(published, packaged, inflated), ~ 100 * .x)) |>
+  dplyr::rename(
+    "Group" = group, "Dose (U/kg/h)" = dose_u, "Figure 6F (%)" = published,
+    "Packaged (%)" = packaged, "Inflated-variance diagnostic (%)" = inflated
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates Figure 6F: percentage of patients attaining the target over the MIC distribution.")
+```
+
+```{r cfr-summary}
+pta_cmp <- fig6_pta |>
+  dplyr::rename(published = pta) |>
+  left_join(dplyr::rename(pta_pkg, packaged = pta), by = c("group", "dose_u", "mic")) |>
+  left_join(dplyr::rename(pta_infl, inflated = pta), by = c("group", "dose_u", "mic"))
+pta_sum <- pta_cmp |>
+  group_by(group) |>
+  summarise(
+    pta_pkg = 100 * mean(abs(packaged - published)),
+    pta_infl = 100 * mean(abs(inflated - published)),
+    .groups = "drop"
+  )
+cfr_sum <- cfr_cmp |>
+  group_by(group) |>
+  summarise(
+    cfr_pkg = 100 * mean(abs(packaged - published)),
+    cfr_infl = 100 * mean(abs(inflated - published)),
+    .groups = "drop"
+  )
+left_join(pta_sum, cfr_sum, by = "group") |>
+  dplyr::rename(
+    "Group" = group,
+    "PTA, packaged" = pta_pkg, "PTA, inflated" = pta_infl,
+    "CFR, packaged" = cfr_pkg, "CFR, inflated" = cfr_infl
+  ) |>
+  knitr::kable(digits = 1, caption = "Mean absolute difference from Figure 6 (percentage points), over every digitised PTA point (Figure 6C-E) and every Figure 6F dose.")
+```
+
+Neither reading reproduces Figure 6 to within digitising accuracy. With the
+domain-of-input variances, the packaged PTA curves are steeper than the
+published ones. Attainment stays near 1 and then collapses within about one
+MIC doubling of the typical steady-state concentration, where the published
+curves fall over three or four doublings. The inflated-variance diagnostic
+gives a spread closer to the published one, but it moves the curves toward
+lower MICs, so its point-by-point error is no smaller. Averaged over the MIC
+distribution, the domain-of-input reading comes closer to the Figure 6F
+cumulative fractions (within about 4 percentage points on average, against 5
+to 7 for the inflated reading). In this 200-subject draw the packaged priors
+first exceed 90% at 15,000 U/kg/h in preterm infants, 30,000 U/kg/h in
+pregnant women and 40,000 U/kg/h in nonpregnant adults. The paper's Figure 6F
+gives 10,000 and 25,000 U/kg/h, so the packaged priors are somewhat less
+optimistic than the published simulation. These differences are reported, not
+tuned away. The packaged models carry the Table 3
+domain of input, the values the paper presents as the population PK estimates.
+
+# Assumptions and deviations
+
+* **Figure 1 parameter sources.** Econ and the Hill slope are printed only in
+  the Figure 1 panel equations. Emax and EC50 are taken from the Results and
+  Abstract, which give them with standard errors. The panels print slightly
+  different values (1B Emax 6.88; 1C Emax 1.42, EC50 22.2; 1D Emax 2.57, EC50
+  6.96), most likely the GraphPad Prism refit used for graphing, where the
+  Results quote the ADAPT 5 estimates. The panel equations are drawn as dashed
+  lines in the Figure 1 replicate. The Figure 1D plotted curve plateaus at
+  4.82 - 2.57 = 2.25, where the packaged model plateaus at 4.82 - 2.42 = 2.40.
+* **Figure 1B EC50.** The panel's `6.80` in the EC50 slot (and "6.8 mg/liter"
+  in the legend) is the Emax value. The packaged model uses EC50 = 15.11 mg/L
+  from the Abstract and Results, which also reproduces the drawn curve (see the
+  check above).
+* **Figure 1A** (penicillin alone, extracellular) is not packaged: the fit did
+  not converge and no equation was printed.
+* **No residual error.** The concentration-effect fits report r^2 only, and the
+  PK priors were used only for simulation, so `addSd` and `propSd` are fixed
+  at 0.
+* **IIV form.** Table 3 prints IIV as percentages, which the Methods call
+  percent CV. They are encoded as log-normal variances `log(1 + CV^2)`. The
+  ADAPT PRIOR covariance ("and the covariance") is not reported, so the etas
+  are uncorrelated.
+* **Domain of input, not simulation output.** The packaged IIV is the
+  Table 3 domain of input. The much wider simulation-output IIV, and its likely
+  origin, are shown in the variance diagnostic above.
+* **Weight normalisation.** Clearances and volumes are per kg as printed, so
+  doses are in mg/kg (600 mg = 1 MIU) and no weight covariate is used. The
+  preterm typical values equal the absolute estimates of Muller 2007 (CL 0.103
+  L/h, V1 0.359 L, Q 0.774 L/h, V2 0.152 L, for a cohort whose mean weight was
+  1.195 kg). Deshpande 2018 reports them per kg, and the preterm CL and V IIVs
+  of 16% and 39% match the Muller 2007 variances of 0.164 and 0.39. The
+  packaged model follows Deshpande 2018 as printed; for the Muller 2007 model
+  itself, use `Muller_2007_penicillin_G`. Likewise the adult prior differs from
+  `Komatsu_2016_penicillinG` (CL proportional to creatinine clearance, V 28.9
+  L), and the pregnant prior is reported as adapted from Johnson 2001, which
+  was not checked here.
+* **Infusion start.** The paper generated "24-h concentration-time profiles for
+  patients on continuous infusion" without saying whether a loading dose was
+  given or whether the profile was at steady state. The simulations start the
+  infusion at time 0 with no loading dose.
+* **MIC distribution.** The cumulative fraction of response uses the Figure 6A
+  (reference method) MIC distribution read from the figure; the paper does not
+  say whether Figure 6A or 6B was used.
+* **HFS-TB models not packaged.** The hollow-fiber PK was reported only as
+  elimination rate constants (0.227 per hour extracellular, 0.213 per hour
+  intracellular) without volumes or input terms. The Figure 2F
+  time-above-MIC exposure-response curves have no printed parameters. Neither
+  can be packaged.
