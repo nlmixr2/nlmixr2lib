@@ -1,0 +1,21 @@
+names:
+- plasma
+role: Residual plasma within the named tissue (the paper's "tissue plasma", TP) --
+  the plasma fraction of the blood left in the tissue after bleeding. For a blood
+  compartment it is that compartment's plasma space. Perfused at the compartment's
+  plasma flow and exchanging with `<organ>_bc` and `<organ>_ew`.
+source_aliases:
+- alias: TP
+  note: '`TP`, `tp`, `plasma_<organ>`.'
+  from: header
+- alias: tp
+  note: '`TP`, `tp`, `plasma_<organ>`.'
+  from: header
+example_models:
+- Gaohua_2023_permeabilityLimited_pbpk.R
+- Mukap_2025_amoxicillin.R
+notes: 'As an output suffix, `Cc_plasma` is the plasma space of a `central` compartment
+  whose own matrix is whole blood, matching the blood-compartment reading in the Role
+  above. It is not an analyte suffix: the analyte is the parent drug.'
+gloss: canonical residual-plasma subcompartment suffix
+section: PBPK permeability-limited tissue subcompartment suffixes (Gaohua 2023)

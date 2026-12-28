@@ -1,0 +1,8 @@
+names:
+- OSTCALC
+role: Osteocalcin bone-turnover biomarker. Uppercase to match the sibling biomarker
+  observables (`P1NP`, `PSA`, `PLT`, `WBC`, `MBL`) and, in particular, the sister
+  model `Shoji_2017_fosdagrocorat_p1np`, which names its observable `P1NP` in the
+  identical structural slot.
+gloss: canonical osteocalcin
+section: Standard clinical PD-output biomarkers

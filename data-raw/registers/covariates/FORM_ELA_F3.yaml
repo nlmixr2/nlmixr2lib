@@ -1,0 +1,23 @@
+names:
+- FORM_ELA_F3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the dose was given as elafibranor clinical formulation 3, 0 = any
+  other formulation. Per-dose-record indicator.
+reference_category: 0 (formulation 5 when all six `FORM_ELA_*` indicators are 0).
+source_aliases:
+- alias: FORMN
+  note: '`FORMN` -- see `FORM_ELA_F1` for the stream-versus-paper numbering caveat.'
+  from: header
+- alias: FORM_ELA_F1
+  note: '`FORMN` -- see `FORM_ELA_F1` for the stream-versus-paper numbering caveat.'
+  from: header
+example_models:
+- Ooi_2026_elafibranor.R
+- Ooi_2026_elafibranor_gft1007.R
+notes: Member of the `FORM_<drug>_<formulation>` family. In the GFT1007 model the
+  relative bioavailability of formulation 3 is also fixed to 1.00, so formulations
+  3 and 5 share a bioavailability but differ in D1, MAT and lag time (Table S3).
+gloss: canonical for the elafibranor clinical formulation 3 indicator
+section: Formulation / assay / study

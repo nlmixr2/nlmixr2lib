@@ -1,0 +1,20 @@
+names:
+- DIS_GBS
+type: binary
+scope: general
+units: (binary)
+description: 1 = participant has Guillain-Barre syndrome (GBS), an acute immune-mediated
+  polyradiculoneuropathy; 0 = any other cohort in the analysis. Subject-level, time-fixed.
+reference_category: 0 (the comparator cohort; in `Fokkink_2022_immunoglobulin.R` the
+  0 group is chronic inflammatory demyelinating polyneuropathy (CIDP) on IVIg maintenance).
+source_aliases:
+- alias: TYPE
+  note: '`TYPE` -- the NONMEM `$INPUT` column in the Fokkink 2022 ESM control stream
+    (1 = GBS, 0 = CIDP).'
+  from: bullet
+example_models: Fokkink_2022_immunoglobulin.R
+notes: Member of the `DIS_<CONDITION>` family. Ratified with the IVIg disease-indication
+  indicators of the van der Zeeuw 2026 immunoglobulin review. Disease severity within
+  GBS is a separate covariate, `SCORE_GBS_DISABILITY`.
+gloss: canonical for Guillain-Barre syndrome disease-state indicator
+section: Disease state (cross-population indicators)

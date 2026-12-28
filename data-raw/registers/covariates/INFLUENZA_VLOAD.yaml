@@ -1,0 +1,30 @@
+names:
+- INFLUENZA_VLOAD
+type: continuous
+scope: specific
+units: copies/mL
+description: 'Pre-treatment (Day 0) influenza virus RNA concentration in a nasopharyngeal
+  swab, quantified by RT-qPCR. Used as a static per-subject covariate that supplies
+  the initial condition of the virion state in an influenza viral-dynamic model (`virus(0)
+  <- INFLUENZA_VLOAD`). Units: LINEAR scale; papers usually report and plot log10
+  copies/mL, so supply `10^<log10 value>`.'
+source_aliases:
+- alias: v
+  note: '`v` at Day 0 (baseline viral load) -- used in `Wang_2026_oseltamivir.R` (Wang
+    2026 Equation 10 virion state; the paper fits each infant''s course from the observed
+    baseline and reports no estimated initial-condition parameter).'
+  from: bullet
+example_models: Wang_2026_oseltamivir.R
+notes: 'Reference: subject-level baseline supplied as a covariate column; it is an
+  initial condition, not a centred covariate effect. Reference values observed: roughly
+  1e3-1e7 copies/mL at Day 0 (Wang 2026 Figure 3, CASG 114 infants 0-23 months). Influenza-specific,
+  parallel to `SARS_VLOAD` (SARS-CoV-2, log10 copies/mL) and `HEV_VLOAD` (hepatitis
+  E, IU/mL, linear initial condition). Follows the `HEV_VLOAD` linear-scale pattern
+  because the column is consumed directly as an ODE initial condition; a model that
+  instead enters a log10 baseline as a covariate effect should register a separate
+  `_LOG10` name rather than reuse this one. The `INFLUENZA_` prefix (not `FLU_`) is
+  the family prefix for influenza-specific columns. Must be strictly positive when
+  the model outputs `log10(virus)`. Specific scope; promote to `general` when a second
+  influenza viral-dynamic model uses the same baseline-as-initial-condition pattern.'
+gloss: canonical for influenza baseline viral load
+section: Infectious disease

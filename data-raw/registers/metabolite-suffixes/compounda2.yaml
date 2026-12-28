@@ -1,0 +1,13 @@
+names:
+- compounda2
+role: Drug-name suffix for the undisclosed early-discovery radiosensitizer that Cardilin
+  2022 calls compound A2 (`central_compounda2`, `lkel_compounda2`, `lvc_compounda2`,
+  `lb_rad_compounda2`, `Cc_compounda2`, `propSd_compounda2`).
+source_aliases:
+- alias: A2
+  note: '`A2`, `compound A2` -- Cardilin 2022 notation.'
+  from: header
+example_models: Cardilin_2022_radiation_radiosensitizer_mouse.R
+notes: Coded compound with no disclosed INN; see `compounda1`.
+gloss: canonical Cardilin 2022 coded radiosensitizer compound A2 suffix
+section: K-PD virtual drug compartments

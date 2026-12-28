@@ -1,0 +1,19 @@
+names:
+- lcv_invgauss1
+- lcv_invgauss2
+type: log-transformed-pk
+role: Log of the unitless coefficient of variation (relative dispersion) of the first
+  and the second inverse-Gaussian absorption input densities; `CV^2` is the density's
+  relative variance of absorption time. Larger values give a more skewed, longer-tailed
+  input. Bare counterparts inside `model` are `cv_invgauss1` / `cv_invgauss2`.
+source_aliases:
+- alias: CV1
+  note: '`CV1` / `CV2`, `CV_1` / `CV_2` -- Leven 2020 Table 3 and Appendix A MLXTRAN.'
+  from: bullet
+example_models: Leven_2020_roscovitine.R
+notes: Deliberately suffixed rather than a bare `lcv`, which would read as a generic
+  coefficient of variation (for example of a random effect) rather than as a structural
+  input-shape parameter.
+gloss: canonical log-transformed coefficients of variation of inverse-Gaussian input
+  densities
+section: Log-transformed structural PK parameters

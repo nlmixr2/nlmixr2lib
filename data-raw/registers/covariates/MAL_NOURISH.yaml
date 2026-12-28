@@ -1,0 +1,45 @@
+names:
+- MAL_NOURISH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is malnourished at study entry per a paper-defined anthropometric
+  criterion (e.g., WHO height-for-age and weight-for-age Z-scores both < -2.0 in Tikiso
+  2021); 0 = not malnourished. Subject-level baseline indicator; the time-decaying
+  recovery during nutritional supplementation is carried by the paired `T_NUT_SUPP`
+  column rather than as a time-varying value of `MAL_NOURISH`.
+reference_category: 0 (not malnourished).
+source_aliases:
+- alias: MAL
+  note: '`MAL` -- used in `Tikiso_2021_abacavir.R` (the dataset''s paper-defined indicator,
+    1 = malnourished, 0 = not malnourished).'
+  from: bullet
+- alias: NUT
+  note: '`NUT` -- used in `CatalanLatorre_2018_taurine_rat.R` (the dataset''s paper-defined
+    indicator, 1 = undernourished UN, 0 = well-nourished WN).'
+  from: bullet
+- alias: Group
+  note: '`Group` -- used in `Kir_2025_atenolol_rat_pbpk.R` and `Kir_2025_metoprolol_rat_pbpk.R`
+    (the Monolix regressor named `Group` that selects the control vs malnourished
+    parameter set).'
+  from: bullet
+example_models:
+- Tikiso_2021_abacavir.R
+- CatalanLatorre_2018_taurine_rat.R
+- Kir_2025_atenolol_rat_pbpk.R
+- Kir_2025_metoprolol_rat_pbpk.R
+notes: Specific scope because the malnutrition definition (WHO Z-score thresholds
+  in Tikiso 2021; end-of-adaptation body weight below 80% of the well-nourished mean
+  AND serum albumin below 23 g/L in Catalan-Latorre 2018; a 5% protein isocaloric
+  diet fed for 17-20 days, confirmed by significant falls in body weight, serum albumin
+  and total cholesterol, in Kir 2025; mid-upper arm circumference, weight-for-height
+  vs height-for-age, etc.) is paper-defined; per-model `covariateData[[MAL_NOURISH]]$notes`
+  must document the criterion used. Pairs with `T_NUT_SUPP` (days on nutritional supplementation)
+  when the model uses a time-decaying recovery function; otherwise `MAL_NOURISH` alone
+  serves as a static baseline indicator. Distinct from generic body-weight Z-scores
+  (which are continuous anthropometric metrics rather than a binarised malnutrition
+  indicator). For a model that distinguishes malnutrition SEVERITY levels, use the
+  graded `MAL_NOURISH_MILD` / `MAL_NOURISH_MOD` / `MAL_NOURISH_SEV` indicators instead
+  of this pooled one.
+gloss: canonical for malnutrition status indicator
+section: Nutritional status

@@ -1,0 +1,22 @@
+names:
+- prob_cdai150
+role: Probability (0..1) that a patient with Crohn's disease is in clinical remission,
+  defined as an absolute Crohn's Disease Activity Index score below 150 (CDAI150).
+  In the founding model it is a STUDY-ARM proportion from a model-based meta-analysis,
+  `prob_cdai150 <- expit(<placebo logit> + <drug logit>)`.
+source_aliases:
+- alias: CDAI150
+  note: '`CDAI150`, `cdai150` (Yu 2022 dataset column), `clinical remission`.'
+  from: header
+- alias: cdai150
+  note: '`CDAI150`, `cdai150` (Yu 2022 dataset column), `clinical remission`.'
+  from: header
+example_models:
+- Yu_2022_crohns_cdai150_mbma.R
+- Mohamed_2020_upadacitinib_cdai150.R
+notes: A probability output in `[0, 1]`; follows the `prob_<endpoint>` shape. Unlike
+  the response endpoints `prob_cdai100` and `prob_cdai70` it is an ABSOLUTE threshold,
+  so it is not a reduction from each arm's own baseline and is not zero at randomisation.
+  Residual is the binomial standard error of the arm proportion scaled by `N_ARM`.
+gloss: canonical CDAI150 clinical-remission rate output
+section: Survival / dropout cumulative-hazard compartments

@@ -1,0 +1,26 @@
+names:
+- kin_prim
+- kin_sub
+type: paper-named-param
+role: Initial (maximum) zero-order production rate of an immunological biomarker after
+  an immunity-conferring event, in biomarker units per time, in the inactivation immunodynamic
+  model `dA/dt = kin * exp(-kinact * (t - phi_m)) - kdecay * A`. `kin_prim` applies
+  after the primary vaccination series and `kin_sub` after every later event, which
+  the source fit constrains to share one value. Log-transformed primaries `lkin_prim`
+  / `lkin_sub`; etas `etalkin_prim` / `etalkin_sub`.
+source_aliases:
+- alias: alpha1
+  note: '`alpha1` (`kin_prim`), `alpha2 = alpha3 = alpha4` (`kin_sub`) -- Liao 2026
+    Eq. 2 and Supplementary Table S3 (''Maximum growth rate'').'
+  from: bullet
+example_models:
+- Liao_2026_tozinameran_ifng.R
+- Liao_2026_tozinameran_il2.R
+- Liao_2026_tozinameran_mbc.R
+notes: The event-specific members of the `kin` production rate. `prim` / `sub` are
+  not compartments, so these are not members of the `kin_<compartment>` tissue-exchange
+  family, and they name the event rather than a subgroup of subjects (see `kgrow_prim`).
+  Ratified by the maintainers with the Liao 2026 extraction (PMC13196138).
+gloss: canonical initial production rates of an inactivation-type immune-response
+  model after the primary and after later immunity-conferring events
+section: Paper-named mechanistic parameters

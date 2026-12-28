@@ -1,0 +1,22 @@
+names:
+- FORM_NICOTINE_INVISIPATCH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the transdermal patch used on this record was the Nicorette Invisipatch
+  (10-25 mg/16 h); 0 = the Nicorette patch (5-15 mg/16 h). Per-dose-record indicator
+  within a patch-only model.
+reference_category: 0 (Nicorette patch).
+source_aliases:
+- alias: FORM
+  note: '`FORM` (`FORM.EQ.8` is the Nicorette patch, control-stream flag `FORMFL`)
+    -- Olsson Gisleskog 2021 ESM transdermal control stream; ''NNTP'' in the paper''s
+    figures.'
+  from: bullet
+example_models: OlssonGisleskog_2021_nicotine_transdermal.R
+notes: 'Auto-approved member of the `FORM_<drug>_<formulation>` family. The two patches
+  differ in design: the Invisipatch skin-contact layer carries nicotine from the start,
+  while the Nicorette patch adhesive layer contains little at release (Olsson Gisleskog
+  2021 Discussion).'
+gloss: canonical for the Nicorette Invisipatch-vs-Nicorette patch indicator
+section: COPD FEV1 meta-analysis columns
