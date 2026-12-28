@@ -1,0 +1,13 @@
+names:
+- vp_kidney
+role: Vascular concentration in the kidney organ.
+source_aliases:
+- alias: vp_ki
+  note: '`vp_ki` -- deprecated.'
+  from: bullet
+example_models:
+- Parhiz_2024_mRNALNP.R
+- Shah_2012_mAb_PBPK.R
+- Jiang_2019_iopamidol.R
+gloss: canonical PBPK kidney vascular concentration
+section: PBPK vascular-concentration compartments (vp_<organ> namespace)

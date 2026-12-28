@@ -1,0 +1,21 @@
+names:
+- prob_vomiting
+role: Probability (0..1) that a patient reports vomiting as a treatment-emergent adverse
+  event, in a static landmark exposure-safety logistic model.
+example_models:
+- Owen_2010_bendamustine_vomiting.R
+- Sun_2025_maribavir_vomiting.R
+- Khosravan_2021_sunitinib_vomiting.R
+- Gupta_2022b_mobocertinib_vomiting.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
+  on first sighting as a well-formed member of the explicitly extensible adverse-event-term
+  family, not as a new modelling concept. The endpoint is an INVESTIGATOR-REPORTED
+  adverse-event term with no severity threshold, so it sits at a higher event rate
+  than a laboratory-defined or CTCAE-graded endpoint for the same toxicity and is
+  subsumed by (not a competing risk against) a composite such as `prob_teae_grade3`
+  or `prob_sae`. Sibling of `prob_nausea`, with which it recurs: the two are the canonical
+  upper-gastrointestinal tolerability pair and a paper reporting one usually reports
+  the other. They are NOT mutually exclusive and must not be modelled as competing
+  risks -- a patient may record both.'
+gloss: canonical vomiting adverse-event probability output
+section: Paper-specific PD-endpoint output states

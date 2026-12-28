@@ -1,0 +1,23 @@
+names:
+- CONMED_ALBUMIN
+type: binary
+scope: general
+units: (binary)
+description: 'Time-varying indicator that an exogenous human-albumin infusion (albumin
+  substitution, e.g. 200 mL of 20% human albumin) has been given: `0` at records before
+  the supplementation, `1` at and after it. Marks the period in which the model uses
+  its post-supplementation parameter values; it is not the albumin dose or the resulting
+  serum albumin concentration.'
+reference_category: 0 (before albumin supplementation). In Wulkersdorfer 2024 it selects
+  between separately estimated pre- and post-supplementation values of clearance,
+  of the ultrafiltration and microdialysis unbound fractions and of their interindividual
+  variability, `cl <- cl_pre * (1 - CONMED_ALBUMIN) + cl_post * CONMED_ALBUMIN`.
+example_models:
+- Wulkersdorfer_2024_piperacillin.R
+- Wulkersdorfer_2024_tazobactam.R
+notes: Member of the auto-approved `CONMED_<INN>` family, with the plasma product
+  in place of an INN as in `CONMED_ANTIVENOM`. Distinct from `ALB` (the measured serum
+  albumin concentration, g/L), which a model uses when the effect is a continuous
+  function of albumin rather than a before/after switch.
+gloss: canonical for exogenous human-albumin supplementation indicator (time-varying)
+section: Pregnancy / hormonal status

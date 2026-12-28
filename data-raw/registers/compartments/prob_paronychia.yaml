@@ -1,0 +1,17 @@
+names:
+- prob_paronychia
+role: Probability (0..1) that a patient experiences paronychia (inflammation of the
+  nail fold) of any CTCAE grade, in a static landmark exposure-safety model. Paronychia
+  is a characteristic cutaneous toxicity of EGFR tyrosine kinase inhibitors.
+source_aliases:
+- alias: Paronychia
+  note: '`Paronychia` -- Gupta 2022b Table 3, Table S2 and Figure 2d.'
+  from: header
+example_models: Gupta_2022b_mobocertinib_paronychia.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Graded
+  siblings `prob_paronychia_grade2` and `prob_paronychia_grade3`; within one proportional-odds
+  model `prob_paronychia >= prob_paronychia_grade2 >= prob_paronychia_grade3` holds
+  by construction. Distinct from `prob_rash`: the two are separate preferred terms
+  analysed as separate endpoints.'
+gloss: canonical any-grade paronychia probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,18 @@
+names:
+- prob_rash_grade3
+role: Probability (0..1) that a patient experiences a rash adverse event of grade
+  3 or worse, in a static landmark exposure-safety logistic model. The grade >= 3
+  sibling of `prob_rash_grade2`.
+example_models:
+- Zhu_2019_ipatasertib_rash_grade3.R
+- Zhu_2019_ipatasertib_rash_grade3_nominal.R
+- Zuo_2024_enfortumab_rash_grade3_adc.R
+- Zuo_2024_enfortumab_rash_grade3_mmae.R
+- Gupta_2022b_mobocertinib_rash.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `_grade3` suffix means grade 3 or worse. Kept apart from `prob_rash_grade2` because
+  the grade threshold defines a separate endpoint fitted as its own model at a lower
+  event rate. In the founding paper rash is described as a class toxicity of PI3K/AKT
+  pathway inhibitors, and its exposure slope is the steepest of the four safety endpoints.
+gloss: canonical grade >= 3 rash probability output
+section: Paper-specific PD-endpoint output states

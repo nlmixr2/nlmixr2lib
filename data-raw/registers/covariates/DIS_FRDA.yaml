@@ -1,0 +1,35 @@
+names:
+- DIS_FRDA
+type: binary
+scope: general
+units: (binary)
+description: 1 = participant has Friedreich's ataxia (FRDA), the autosomal-recessive
+  `FXN` trinucleotide-repeat disorder causing progressive sensory and cerebellar ataxia
+  with hypertrophic cardiomyopathy; 0 = participant does not. Time-fixed per subject
+  (a primary disease-state stratifier, not a comorbidity flag). Use it in pooled analyses
+  that mix an FRDA patient cohort with healthy volunteers and/or a different patient
+  cohort, where the FRDA stratum carries its own disposition or bioavailability effect.
+reference_category: 0 (not Friedreich's ataxia; typically healthy volunteers, and
+  any other-disease stratum whose exposures were shown not to differ from healthy
+  volunteers).
+source_aliases:
+- alias: FA
+  note: '`FA` -- used in `Hu_2025_vatiquinone.R` (Hu 2025 Section 2.3 covariate equations,
+    "FAi is set to 1 for participants with FA and is set to 0 for healthy volunteers";
+    same orientation as the canonical).'
+  from: bullet
+example_models: Hu_2025_vatiquinone.R
+notes: 'The canonical name uses the standard genetic-disease abbreviation FRDA rather
+  than the source papers'' `FA`, because a bare `FA` column is ambiguous against "fatty
+  acid" and "folic acid" in a pharmacometric register. When a pooled dataset contains
+  a third disease stratum, check how the source paper coded it before assigning the
+  reference level: `Hu_2025_vatiquinone.R` codes its 54 patients with other mitochondrial
+  diseases as `DIS_FRDA = 0` because Hu 2025''s Discussion reports that stratum''s
+  exposures were not distinguishable from healthy volunteers, so the reference level
+  pools two clinically distinct groups. If a future paper estimates a separate effect
+  for a non-FRDA mitochondrial-disease stratum, register a sibling indicator for it
+  rather than overloading this column. Distinct from the ataxia-severity rating scales
+  (mFARS / FARS), which are continuous progression endpoints rather than a diagnosis
+  flag; register those separately if a PD model needs them.'
+gloss: canonical for Friedreich's ataxia patient indicator
+section: Comorbidities

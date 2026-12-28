@@ -1,0 +1,24 @@
+names:
+- prob_diarrhea_grade3
+role: Probability (0..1) that a patient experiences diarrhea of CTCAE grade 3 or worse
+  as a reported adverse event, in a static landmark exposure-safety logistic model.
+  The grade >= 3 sibling of `prob_diarrhea` (ungraded) and `prob_diarrhea_grade2`
+  (grade >= 2).
+example_models:
+- Brendel_2021_irinotecan_liposomal_diarrhea_irinotecan.R
+- Brendel_2021_irinotecan_liposomal_diarrhea_sn38.R
+- Sathe_2025b_sacituzumab_diarrhea.R
+- Zhu_2019_ipatasertib_diarrhea_grade3.R
+- Zhu_2019_ipatasertib_diarrhea_grade3_nominal.R
+- Xie_2002_irinotecan_diarrhea_irinotecan.R
+- Xie_2002_irinotecan_diarrhea_sn38g.R
+- Gupta_2022b_mobocertinib_diarrhea.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Delayed
+  diarrhea is the characteristic dose-limiting gastrointestinal toxicity of irinotecan,
+  attributed to SN-38 exposure of the intestinal mucosa, which is why the founding
+  paper fits the same endpoint against both the parent and the metabolite. The two
+  founding models are alternative univariable fits of ONE endpoint, not competing
+  risks and not additive: use one or the other. The `_grade3` suffix means "grade
+  3 or worse", matching the source convention "grade >= 3".'
+gloss: canonical severe-diarrhea probability output
+section: Paper-specific PD-endpoint output states

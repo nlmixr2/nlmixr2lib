@@ -1,0 +1,19 @@
+names:
+- prob_trae_grade3
+role: Probability (0..1) that a patient experiences a CTCAE grade >= 3 treatment-emergent
+  adverse event that the investigator judged related to the study drug (a treatment-related
+  adverse event, TRAE), in a static landmark exposure-safety logistic model.
+example_models:
+- Zuo_2024_enfortumab_trae_grade3_adc.R
+- Zuo_2024_enfortumab_trae_grade3_mmae.R
+- Chen_2025_tarlatamab_trae_grade3_cavg.R
+- Gupta_2022b_mobocertinib_trae_grade3.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  drug-relatedness attribution makes it a SUBSET of `prob_teae_grade3` (any severe
+  TEAE regardless of attribution), so a source that reports only "grade >= 3 TEAE"
+  without the relatedness qualifier uses `prob_teae_grade3`, not this name. Distinct
+  from `prob_trae_grade34`, a STUDY-LEVEL cohort proportion of grade 3/4 events from
+  a meta-regression. Regex-validated, so this entry is documentation rather than a
+  gate.
+gloss: canonical severe drug-related adverse-event probability output
+section: Paper-specific PD-endpoint output states

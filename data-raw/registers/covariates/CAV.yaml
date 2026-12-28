@@ -1,0 +1,350 @@
+names:
+- CAV
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Average plasma concentration of the modelled drug over a dosing interval
+  (Cav = AUC_tau / tau). Used as the time-varying or per-period exposure metric in
+  exposure-response models that feed individual empirical-Bayes PK predictions from
+  a previously published population PK model into a downstream PD model. Units: document
+  per-model via `covariateData[[CAV]]$units`.'
+source_aliases:
+- alias: CAV
+  note: '`CAV`, `Cav`, `CAVG`, `Cav,W` (Svensson 2017 weekly-average bedaquiline plasma
+    concentration; same orientation as the canonical, in mg/L).'
+  from: bullet
+- alias: MCAVG
+  note: '`MCAVG` / `MAUC / 24` -- Abbas Suleiman 2020 control stream (Supporting Information,
+    Model Code): monthly mean of the individual daily average elagolix concentration,
+    computed as the monthly average daily AUC `MAUC` (ng*h/mL) over 24 h; supply `MAUC
+    / 24` in ng/mL.'
+  from: bullet
+- alias: METRIC_TASPO_C
+  note: '`METRIC_TASPO_C` -- Li 2015 (per-arm taspoglutide average plasma concentration
+    over weeks 2-4, in pmol/L; the model''s `source_name` is "Cavg.2-4w (Li 2015 Section
+    3.2)"). This descriptive column name maps onto `CAV` via this alias rather than
+    being a separate canonical, consistent with the MBMA usage already documented
+    in this entry''s Notes.'
+  from: bullet
+- alias: eCavg
+  note: '`eCavg` -- Fadini 2026 (estimated average steady-state oral semaglutide concentration
+    in nmol/L, computed from covariates with the Overgaard 2021 formula); no value
+    transformation.'
+  from: bullet
+example_models:
+- FiedlerKelly_2020_fremanezumab_em.R
+- FiedlerKelly_2020_fremanezumab_cm.R
+- Schoemaker_2018_levetiracetam.R
+- Svensson_2017_bedaquiline.R
+- Li_2015_taspoglutide_mbma.R
+- Lacy_2018_cabozantinib_tumor.R
+- Lacy_2018_cabozantinib_dose_modification.R
+- Sano_2023_fesoterodine_mcc.R
+- Yin_2021_pexidartinib.R
+- Panday_2025_sert_tremor_cavg_mbma.R
+- Feng_2019_ipilimumab.R
+- Huh_2024_ritlecitinib.R
+- Patel_2025_radamts13_count_thrombocytopenia.R
+- Patel_2025_radamts13_count_ldh.R
+- Patel_2025_radamts13_rtte_thrombocytopenia.R
+- Patel_2025_radamts13_rtte_ldh.R
+- Qin_2025_ropeginterferon_chr_week24.R
+- Qin_2025_ropeginterferon_chr_week52.R
+- Qin_2025_ropeginterferon_jak2_week24.R
+- Qin_2025_ropeginterferon_jak2_week52.R
+- Qin_2025_ropeginterferon_alt_increase.R
+- Qin_2025_ropeginterferon_ast_increase.R
+- Babel_2026_telisotuzumab_orr.R
+- Babel_2026_telisotuzumab_neuropathy.R
+- Babel_2026_telisotuzumab_corneal.R
+- Babel_2026_telisotuzumab_teae.R
+- Qin_2025_ropeginterferon_anemia.R
+- Gidal_2018_eslicarbazepine_ssf.R
+- Gidal_2018_eslicarbazepine_response.R
+- Gidal_2018_eslicarbazepine_weekly_seizures.R
+- Bi_2018_testosteroneCypionate_sperm.R
+- Chan_2021_pregabalin_lsr28.R
+- Brendel_2021_irinotecan_liposomal_diarrhea_irinotecan.R
+- Brendel_2021_irinotecan_liposomal_diarrhea_sn38.R
+- Brendel_2021_irinotecan_liposomal_neutropenia_irinotecan.R
+- Brendel_2021_irinotecan_liposomal_neutropenia_sn38.R
+- Lalovic_2020_lemborexant_somnolence.R
+- Lalovic_2020_lemborexant_nasopharyngitis.R
+- Lalovic_2020_lemborexant_uti.R
+- Lalovic_2020_lemborexant_influenza.R
+- Lalovic_2020_lemborexant_urti.R
+- Lalovic_2020_lemborexant_headache.R
+- Shulgin_2020_ici_trae34_mbma.R
+- Shulgin_2020_ici_trae34_covariate_mbma.R
+- Shulgin_2020_ici_gi_imae34_mbma.R
+- Shulgin_2020_ici_hepatic_imae34_mbma.R
+- Zhang_2022_ici_irae_mbma.R
+- Zhang_2022_ici_irae_grade3_mbma.R
+- Bihorel_2021_BMS986166_nddhr.R
+- Bihorel_2021_BMS986166_nalc_sd.R
+- Bihorel_2021_BMS986166_nalc_md.R
+- PonceBobadilla_2023_upadacitinib_induction_clinrem.R
+- PonceBobadilla_2023_upadacitinib_induction_clinresp.R
+- PonceBobadilla_2023_upadacitinib_induction_endoimp.R
+- PonceBobadilla_2023_upadacitinib_induction_endorem.R
+- PonceBobadilla_2023_upadacitinib_maintenance_clinrem.R
+- PonceBobadilla_2023_upadacitinib_maintenance_endoimp.R
+- PonceBobadilla_2023_upadacitinib_maintenance_hemi.R
+- PonceBobadilla_2023_upadacitinib_maintenance_sfclinrem.R
+- Song_2024_maribavir_dysgeusia.R
+- Menon_2025_tofacitinib_acr.R
+- Menon_2025_tofacitinib_hb.R
+- Menon_2025_tofacitinib_hb_decrease.R
+- Tsamandouras_2024_brepocitinib.R
+- Ooi_2023_bevurogant_pasi.R
+- Walker_2023_efzofitimod_ocs.R
+- Walker_2023_efzofitimod_fvcpp.R
+- Walker_2023_efzofitimod_ksqlung.R
+- Walker_2023_efzofitimod_fvcpp_mcid.R
+- Walker_2023_efzofitimod_ksqlung_mcid.R
+- Merali_2024_mavacamten_lvot_gradient_valsalva.R
+- Merali_2024_mavacamten_lvef.R
+- Sathe_2025b_sacituzumab_cr.R
+- Sathe_2025b_sacituzumab_orr.R
+- Sathe_2025b_sacituzumab_diarrhea.R
+- Sathe_2025b_sacituzumab_neutropenia.R
+- Sathe_2025b_sacituzumab_pfs.R
+- Sathe_2025b_sacituzumab_os.R
+- Wu_2025_belimumab_sri.R
+- Wu_2025_belimumab.R
+- Lindauer_2025_risperidone_panss.R
+- Wu_2025_mavacamten_lvot_gradient_valsalva.R
+- Wu_2025_mavacamten_lvef.R
+- Huh_2025_ritlecitinib_infections.R
+- Huh_2025_ritlecitinib_herpes_zoster.R
+- Huh_2025_ritlecitinib_rash.R
+- Li_2025_patritumabDeruxtecan_teae_grade3.R
+- Li_2025_patritumabDeruxtecan_sae.R
+- Li_2025_patritumabDeruxtecan_nausea_vomiting.R
+- Li_2025_patritumabDeruxtecan_discontinuation.R
+- Du_2025_repotrectinib_orr_ros1.R
+- Du_2025_repotrectinib_orr_ntrk.R
+- Du_2025_repotrectinib_pfs_ros1.R
+- Du_2025_repotrectinib_pfs_ntrk.R
+- Du_2025_repotrectinib_dizziness_grade2.R
+- Du_2025_repotrectinib_anemia_grade2.R
+- Du_2025_repotrectinib_teae_grade3.R
+- Du_2025_repotrectinib_neae_grade2.R
+- Du_2025_repotrectinib_drdi.R
+- Homkham_2019_efavirenz.R
+- Lutz_2026_aficamten_lvot_gradient_valsalva.R
+- Lutz_2026_aficamten_lvef.R
+- Biesdorf_2026_cofetuzumabPelidotin_orr.R
+- Biesdorf_2026_cofetuzumabPelidotin_clinical_benefit_6mo.R
+- Biesdorf_2026_cofetuzumabPelidotin_neutropenia_grade3.R
+- Biesdorf_2026_cofetuzumabPelidotin_neuropathy_grade2.R
+- Biesdorf_2026_cofetuzumabPelidotin_rash_grade2.R
+- Hong_2026_datopotamab_orr.R
+- Hong_2026_datopotamab_teae_grade3.R
+- Hong_2026_datopotamab_sae.R
+- Masters_2026_sasanlimab_cr.R
+- Mukherjee_2018_tofacitinib_clinrem_cav.R
+- Mukherjee_2018_tofacitinib_clinresp_cav.R
+- Mukherjee_2018_tofacitinib_endoimp_cav.R
+- Jones_2019_olaratumab_os_cavg.R
+- Jones_2019_olaratumab_pfs_cavg.R
+- Qin_2026_ropeginterferon_jak2_month6.R
+- Qin_2026_ropeginterferon_jak2_month12.R
+- Qin_2026_ropeginterferon_anemia.R
+- Liu_2026_venetoclax_orr.R
+- Tang_2026_datopotamab_teae_grade3.R
+- Tang_2026_datopotamab_sae.R
+- Tang_2026_datopotamab_stomatitis.R
+- Tang_2026_datopotamab_ose.R
+- Tang_2026_datopotamab_ose_grade2.R
+- Goeyvaerts_2026_mosnodenvir_vdm.R
+- Goeyvaerts_2026_mosnodenvir_vdm_c1.R
+- Goeyvaerts_2026_mosnodenvir.R
+- Sinnollareddy_2026_epcoritamab_orr.R
+- Sinnollareddy_2026_epcoritamab_cr.R
+- Sinnollareddy_2026_epcoritamab_bnhl_teae_grade3.R
+- Sinnollareddy_2026_epcoritamab_bnhl_dose_delay.R
+- Sinnollareddy_2026_epcoritamab_bnhl_discontinuation.R
+- Sinnollareddy_2026_epcoritamab_bnhl_sae.R
+- Sinnollareddy_2026_epcoritamab_bnhl_neutropenia.R
+- Sinnollareddy_2026_epcoritamab_bnhl_neutropenia_grade3.R
+- Sinnollareddy_2026_epcoritamab_bnhl_isr.R
+- Sinnollareddy_2026_epcoritamab_bnhl_infection.R
+- Sinnollareddy_2026_epcoritamab_bnhl_infection_grade3.R
+- Sinnollareddy_2026_epcoritamab_bnhl_crs.R
+- Sinnollareddy_2026_epcoritamab_bnhl_icans.R
+- Sinnollareddy_2026_epcoritamab_bnhl_crs_grade2.R
+- Sinnollareddy_2026_epcoritamab_bnhl_crs_tocilizumab.R
+- Sinnollareddy_2026_epcoritamab_fl_teae_grade3.R
+- Sinnollareddy_2026_epcoritamab_fl_crs.R
+- Sinnollareddy_2026_epcoritamab_fl_crs_grade2.R
+- Sinnollareddy_2026_epcoritamab_fl_crs_tocilizumab.R
+- Sinnollareddy_2026_epcoritamab_fl_icans.R
+- Sinnollareddy_2026_epcoritamab_fl_dose_delay.R
+- Sinnollareddy_2026_epcoritamab_fl_discontinuation.R
+- Sinnollareddy_2026_epcoritamab_fl_sae.R
+- Sinnollareddy_2026_epcoritamab_fl_neutropenia.R
+- Sinnollareddy_2026_epcoritamab_fl_neutropenia_grade3.R
+- Sinnollareddy_2026_epcoritamab_fl_isr.R
+- Sinnollareddy_2026_epcoritamab_fl_infection.R
+- Sinnollareddy_2026_epcoritamab_fl_infection_grade3.R
+- Sinnollareddy_2026_epcoritamab.R
+- Niloy_2026b_MTMSATrp_mouse.R
+- Gibiansky_2019_obinutuzumab_pfs.R
+- Gibiansky_2019_obinutuzumab_pfs_tertile.R
+- Gibiansky_2019_obinutuzumab_os.R
+- Mohamed_2021_upadacitinib_easi75.R
+- Mohamed_2021_upadacitinib_easi90.R
+- Mohamed_2021_upadacitinib_iga01.R
+- Mohamed_2020_upadacitinib_endorem.R
+- Mohamed_2020_upadacitinib_endoimp.R
+- Mohamed_2020_upadacitinib_endoimp25.R
+- Xu_2020_jnj54175446_ro.R
+- Xu_2020_jnj54175446_ro_monkey.R
+- Wang_2020_lanadelumab_attackrate.R
+- Wilson_2015_vortioxetine_rol.R
+- Wilson_2015_vortioxetine_trem.R
+- Wilson_2015_vortioxetine_waso.R
+- Wilson_2015_vortioxetine_s1.R
+- Wilson_2015_paroxetine_rol.R
+- Wilson_2015_paroxetine_trem.R
+- Wilson_2015_paroxetine_s1.R
+- FDA_2002_estradiol.R
+- FDA_2012_perampanel_lsr28.R
+- FDA_2012_perampanel.R
+- FDA_2022_upadacitinib_easi75.R
+- FDA_2022_upadacitinib_easi90.R
+- FDA_2022_upadacitinib_iga01.R
+- FDA_2022_upadacitinib_iga0.R
+- FDA_2022_upadacitinib_wpnrs4.R
+- FDA_2022_upadacitinib_tcs_easi90.R
+- FDA_2022_upadacitinib_tcs_iga01.R
+- FDA_2022_upadacitinib_tcs_iga0.R
+- FDA_2022_upadacitinib.R
+- Chen_2025_tarlatamab_orr_cavg.R
+- Chen_2025_tarlatamab_dcr_cavg.R
+- Chen_2025_tarlatamab_btsr_cavg.R
+- Chen_2025_tarlatamab_pfs_cavg.R
+- Chen_2025_tarlatamab_os_cavg.R
+- Chen_2025_tarlatamab_teae_grade3_cavg.R
+- Chen_2025_tarlatamab_trae_grade3_cavg.R
+- Chen_2025_tarlatamab_neutropenia_grade3_cavg.R
+- Chen_2025_tarlatamab_neurotox_grade3_cavg.R
+- Chen_2025_tarlatamab_crs_grade3_cavg.R
+- Papathanasiou_2026_belantamab_orr.R
+- Papathanasiou_2026_belantamab_vgpr.R
+- Papathanasiou_2026_belantamab_ttr.R
+- Papathanasiou_2026_belantamab_vgpr_dreamm7.R
+- Papathanasiou_2026_belantamab_ttr_dreamm7.R
+- Papathanasiou_2026_belantamab_oef_grade2.R
+- Papathanasiou_2026_belantamab_oef_grade3.R
+- Papathanasiou_2026_belantamab_oef_bcva_grade2.R
+- Papathanasiou_2026_belantamab_oef_bcva_grade3.R
+- Papathanasiou_2026_belantamab_oef_corneal_grade2.R
+- Papathanasiou_2026_belantamab_oef_corneal_grade3.R
+- Papathanasiou_2026_belantamab_bcva_worsening.R
+- Papathanasiou_2026_belantamab_dose_interruption.R
+- Papathanasiou_2026_belantamab_time_oef_grade2.R
+- Papathanasiou_2026_belantamab_time_oef_grade3.R
+- Papathanasiou_2026_belantamab_time_oef_bcva_grade2.R
+- Papathanasiou_2026_belantamab_time_oef_corneal_grade2.R
+- Papathanasiou_2026_belantamab_time_oef_corneal_grade3.R
+- Passey_2023_tisotumabVedotin_dose_interruption_adc_cavg.R
+- Passey_2023_tisotumabVedotin_dose_reduction_adc_cavg.R
+- Passey_2023_tisotumabVedotin_discontinuation_adc_cavg.R
+- Passey_2023_tisotumabVedotin_bleeding_grade2_adc_cavg.R
+- Passey_2023_tisotumabVedotin_neuropathy_grade2_adc_cavg.R
+- Passey_2023_tisotumabVedotin_ocular_grade2_adc_cavg.R
+- Passey_2023_tisotumabVedotin_orr_adc_cavg.R
+- Passey_2023_tisotumabVedotin_sae_related_mmae_cavg.R
+- Passey_2023_tisotumabVedotin_sae_mmae_cavg.R
+- Passey_2023_tisotumabVedotin_orr_mmae_cavg.R
+- Leisegang_2024_satralizumab.R
+- TerryLorenzo_2025_nbi750142_monkey.R
+- TerryLorenzo_2025_nbi750142.R
+- TerryLorenzo_2025_nbi750142_upregulation.R
+- TerryLorenzo_2025_nbi98782_monkey.R
+- TerryLorenzo_2025_nbi751508_monkey.R
+- Koole_2023_padsevonil.R
+- Hanafin_2025_belantamab_cr.R
+- Hanafin_2025_belantamab_mrd_neg.R
+- Hanafin_2025_belantamab_vgpr.R
+- Hanafin_2025_belantamab_oae_grade2.R
+- Hanafin_2025_belantamab_oef_grade2.R
+- Hanafin_2025_belantamab_corneal_grade2.R
+- Lon_2025_elranatamab_orr.R
+- Lon_2025_elranatamab_crr.R
+- Lon_2025_elranatamab_orr_event.R
+- Lon_2025_elranatamab_crr_event.R
+- Lon_2025_elranatamab_pfs.R
+- Fadini_2026_semaglutide_hba1c.R
+- Fadini_2026_semaglutide_weight.R
+- Fadini_2026_semaglutide_gi_ae.R
+- Chen_2021_inotuzumabOzogamicin_crcri_er.R
+- Chen_2021_inotuzumabOzogamicin_mrd_er.R
+- Zuo_2024_enfortumab_trae_grade3_adc.R
+- Zuo_2024_enfortumab_trae_grade3_mmae.R
+- Zuo_2024_enfortumab_dose_adjustment_adc.R
+- Zuo_2024_enfortumab_dose_adjustment_mmae.R
+- Zuo_2024_enfortumab_rash_grade3_adc.R
+- Zuo_2024_enfortumab_rash_grade3_mmae.R
+- Zuo_2024_enfortumab_pn_grade2_adc.R
+- Zuo_2024_enfortumab_pn_grade2_mmae.R
+- Zuo_2024_enfortumab_hyperglycemia_grade3_adc.R
+- Zuo_2024_enfortumab_hyperglycemia_grade3_mmae.R
+- MarstrandJoergensen_2024_levetiracetam_singlestep.R
+- MarstrandJoergensen_2024_levetiracetam_numerical.R
+- MarstrandJoergensen_2024_levetiracetam_lassen.R
+- Muensterman_2022_upadacitinib_acr50.R
+- Muensterman_2022_upadacitinib_acr70.R
+- Muensterman_2022_upadacitinib_siga01_wk16.R
+- Muensterman_2022_upadacitinib_siga01_wk24.R
+- Muensterman_2022_upadacitinib_serious_infection.R
+- Muensterman_2022_upadacitinib_hb_decrease.R
+- Muensterman_2022_upadacitinib_hb_decrease_lln.R
+- Garrett_2023_bosutinib_ccyr.R
+- Garrett_2023_bosutinib_diarrhea.R
+- Garrett_2023_bosutinib_vomiting.R
+- Garrett_2023_bosutinib_thrombocytopenia_grade3.R
+- Periclou_2020_cariprazine_panss.R
+- Periclou_2020_cariprazine_panss_pos.R
+- Periclou_2020_cariprazine_panss_neg.R
+- Periclou_2020_cariprazine_ymrs.R
+- Tanneau_2020_bedaquiline.R
+- Winzenborg_2020_elagolix.R
+- AbbasSuleiman_2020_elagolix.R
+- Yin_2021b_trastuzumabDeruxtecan_orr.R
+- Yin_2021b_trastuzumabDeruxtecan_anemia.R
+- Yin_2021b_trastuzumabDeruxtecan_anemia_grade3.R
+- Gupta_2022b_mobocertinib_orr.R
+- Gupta_2022b_mobocertinib_teae_grade3.R
+- Gupta_2022b_mobocertinib_trae_grade3.R
+- Gupta_2022b_mobocertinib_sae.R
+- Gupta_2022b_mobocertinib_diarrhea.R
+- Gupta_2022b_mobocertinib_nausea.R
+- Gupta_2022b_mobocertinib_paronychia.R
+- Gupta_2022b_mobocertinib_rash.R
+- Gupta_2022b_mobocertinib_stomatitis.R
+- Gupta_2022b_mobocertinib_vomiting.R
+- Gupta_2022b_mobocertinib_dose_reduction.R
+- Gupta_2022b_mobocertinib_visit_response.R
+notes: 'Reference: used in Emax/EC50 (e.g., `Emax * CAV / (EC50 + CAV)`) or power
+  (e.g., `(CAV / CavMedian)^exponent`) drug-effect terms. Set to 0 for placebo periods.
+  Specific scope because the value is intrinsically tied to the modelled drug -- there
+  is no shared meaning across drugs or studies. Each model''s `covariateData[[CAV]]$notes`
+  should state how the Cav values are derived (e.g., empirical-Bayes from a referenced
+  population PK model) and that the column is set to 0 for placebo periods. The averaging
+  window is also model-specific (per-dosing-interval Cav = AUC_tau / tau in Schoemaker
+  2018 / Fiedler-Kelly 2020, but weekly-rolling-mean Cav_W in Svensson 2017 -- where
+  the bedaquiline once-daily loading + thrice-weekly maintenance schedule makes "per
+  dosing interval" ambiguous; weeks 2-4 Cavg in Li 2015 carried forward for the entire
+  8-52 week follow-up); document the averaging convention in each model''s `covariateData[[CAV]]$notes`.
+  MBMA usage (Li 2015) treats CAV as a study-arm-level (not individual-level) exposure
+  metric -- the meaning is the same (period-averaged plasma concentration of the modelled
+  drug) so a separate canonical is not warranted. A model that carries the average
+  concentrations of two or more drugs uses the drug-suffixed `CAV_<full INN>` family
+  instead (`CAV_NIVOLUMAB`, `CAV_IPILIMUMAB`: Sangro 2023, Du 2024; `CAV_ERVOGASTAT`,
+  `CAV_CLESACOSTAT`); that family is self-extending, so a new member needs no separate
+  naming ruling.'
+gloss: canonical for average drug plasma concentration over a dosing interval
+section: Drug exposure metrics
