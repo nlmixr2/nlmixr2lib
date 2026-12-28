@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Olsson Gisleskog 2025 ibrutinib companion exposure-safety logistic regression models (`OlssonGisleskog_2025_ibrutinib_atrial_fibrillation` and `OlssonGisleskog_2025_ibrutinib_hemorrhage`, [doi:10.1002/psp4.70061](https://doi.org/10.1002/psp4.70061)) -- patients aged 65 years and older with previously untreated mantle cell lymphoma in the phase 3 SHINE study (coefficients back-solved from Table 4; documents the `prob_atrial_fibrillation` and `prob_hemorrhage` outputs).
+- Add Deshpande 2024 benzylpenicillin per-day bacterial-burden exposure-response models (`Deshpande_2024_benzylpenicillin_hfs_tmic_day2`, `_day7`, `_day14`, `_day21`, [doi:10.5588/ijtldopen.24.0238](https://doi.org/10.5588/ijtldopen.24.0238)) -- Mycobacterium avium complex in the intracellular hollow fiber system model (in vitro).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
