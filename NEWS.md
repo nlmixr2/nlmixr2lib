@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cindi 2022 dolutegravir ([doi:10.1093/infdis/jiac174](https://doi.org/10.1093/infdis/jiac174)) -- Black Southern African adults living with HIV (ADVANCE trial; registers `SNP_UGT1A1_RS887829_HET` and `SNP_UGT1A1_RS887829_HOM`).
+- Add Herrero 2022 three-compartment intravenous piperacillin population PK model (`Herrero_2022_piperacillin`, [Front. Bioeng. Biotechnol. 10:1015389](https://doi.org/10.3389/fbioe.2022.1015389)) -- unbound serum and subcutaneous interstitial fluid (ISF) piperacillin in 20 septic critically ill adults without renal impairment.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

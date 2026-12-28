@@ -12714,6 +12714,8 @@ navbar:
         href: articles/Greppmair_2026_piperacillin.html
       - text: "Piperacillin (Hahn 2021)"
         href: articles/Hahn_2021_piperacillin_tazobactam.html
+      - text: "Piperacillin (Herrero 2022)"
+        href: articles/Herrero_2022_piperacillin.html
       - text: "Piperacillin (Ishihara 2020)"
         href: articles/Ishihara_2020_piperacillin_tazobactam.html
       - text: "Piperacillin (Jeon 2014)"
@@ -20026,7 +20028,7 @@ articles:
   - articles/Hermes_2025_aflibercept_ranibizumab
   - articles/HernandezLozano_2019_erlotinib
   - articles/HernandezLozano_2025_apramycin
-  - articles/Herrera_2021_apixaban_dog
+  - articles/Herrero_2022_piperacillin
   - articles/Herrgardh_2023_insulin_resistance_digital_twin
   - articles/Hesse_2021_circadianClock_qsp
   - articles/Heuberger_2018_salbutamol
