@@ -195,6 +195,8 @@
 
 - Add Ketema 2021 benzathine benzylpenicillin G ([doi:10.1371/journal.pntd.0009399](https://doi.org/10.1371/journal.pntd.0009399)) -- Ethiopian children and adults with rheumatic heart disease on 4-weekly intramuscular secondary prophylaxis.
 
+- Add Tsai 2021 lasmiditan ([doi:10.1007/s40262-020-00966-z](https://doi.org/10.1007/s40262-020-00966-z)) -- children and adolescents (6 to <18 years, 15-55 kg) with migraine.
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.
