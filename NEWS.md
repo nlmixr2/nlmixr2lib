@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Simons 2022 S-ketamine oral thin film pharmacodynamics ([doi:10.3389/fpain.2022.946487](https://doi.org/10.3389/fpain.2022.946487)) -- healthy adults; effect-compartment sigmoid-Emax models of electrical, heat and pressure pain and drug-high VAS.
+- Add Capuani 2022 ovalbumin, CTLA4Ig and IgG NICHE subcutaneous-implant biodistribution PBPK ([doi:10.1016/j.mtbio.2022.100390](https://doi.org/10.1016/j.mtbio.2022.100390)) -- male F344 rats with a 3D-printed vascularized subcutaneous drug-delivery implant.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

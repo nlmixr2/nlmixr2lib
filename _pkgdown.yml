@@ -2508,6 +2508,8 @@ navbar:
         href: articles/Zheng_2020_CNTO5048_mouse_mpbpk.html
       - text: "CSL112 (Zheng 2021)"
         href: articles/Zheng_2021_CSL112.html
+      - text: "CTLA4Ig rat pbpk (Capuani 2022)"
+        href: articles/Capuani_2022_niche_biodistribution.html
       - text: "Cabamiquine (Courlet 2023)"
         href: articles/Courlet_2023_cabamiquine.html
       - text: "Cabamiquine ganaplacide invitro (Gal 2025)"
@@ -7736,6 +7738,8 @@ navbar:
         href: articles/Freyer_2000_AVI_regimen.html
       - text: "Ifosfamide (Kerbusch 2000)"
         href: articles/Kerbusch_2000_ifosfamide.html
+      - text: "IgG rat pbpk (Capuani 2022)"
+        href: articles/Capuani_2022_niche_biodistribution.html
       - text: "Il10 rat (SteenLouws 2019)"
         href: articles/SteenLouws_2019_il4_10_fusion_protein.html
       - text: "Il12 (ParraGuillen 2013)"
@@ -11690,6 +11694,8 @@ navbar:
         href: articles/Liang_2024_osimertinib.html
       - text: "Osimertinib qsp (Liang 2024b)"
         href: articles/Liang_2024b_osimertinib.html
+      - text: "Ovalbumin rat pbpk (Capuani 2022)"
+        href: articles/Capuani_2022_niche_biodistribution.html
       - text: "Oxacillin (Lee 2026)"
         href: articles/Lee_2026_oxacillin.html
       - text: "Oxacillin (Murinova 2022)"
@@ -18586,6 +18592,7 @@ articles:
   - articles/Cao_2026_tacrolimus
   - articles/Capparelli_2001_vancomycin
   - articles/Capparelli_2005_cefepime
+  - articles/Capuani_2022_niche_biodistribution
   - articles/CarcelesRodriguez_2026_cefquinome
   - articles/Cardilin_2018_radiation_radiosensitizer_mouse
   - articles/Cardilin_2019_radiation_radiosensitizer_mouse
