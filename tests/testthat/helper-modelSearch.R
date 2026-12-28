@@ -69,7 +69,7 @@
       "One-compartment model for drugone in children",
       "One-compartment model for drugone in adults"
     ),
-    parameters = c("cl,vc", "vmax,km,vc", "cl,vc,cl_child", "ka,cl,vc,f(depot)"),
+    parameters = c("cl,vc", "vmax,km,vc,kfn", "cl,vc,cl_child", "ka,cl,vc,f(depot)"),
     DV = c("Cc", "Cc", "Cc", "Cc,Cc_m1"),
     vignette = c(NA, "Baker_2021_drugtwo", "Able_2020_drugone", "Able_2020_drugone"),
     label = c("PK test", "Drugtwo (Baker 2021)", "Drugone child (Able 2020)", "Drugone (Able 2020)"),
@@ -99,7 +99,12 @@
     par = list(
       entries = list(
         lcl = list(names = "lcl", gloss = "canonical log-transformed clearance", section = "PK"),
-        vmax = list(names = c("vmax", "km"), name_notes = list(vmax = "maximum elimination rate"), gloss = "MM family")
+        vmax = list(names = c("vmax", "km"), name_notes = list(vmax = "maximum elimination rate"), gloss = "MM family"),
+        lkfn = list(
+          names = c("lkfn", "lksf"),
+          name_notes = list(lkfn = "formation rate of the metabolite"),
+          gloss = "canonical metabolite-kinetics family"
+        )
       )
     ),
     cmt = list(entries = list(central = list(names = "central", role = "Central compartment.", section = "Core"))),

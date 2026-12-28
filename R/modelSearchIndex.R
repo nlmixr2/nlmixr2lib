@@ -20,10 +20,11 @@
 # source aliases) comes from the naming registers, so `cov:weight` finds `WT`
 # and a paper's `WEIG`.
 #
-# The same function trims pkgdown's own search index (search.json, read whole
-# by the navbar search box): the build leaves the model articles out of it and
-# this adds one short record per article instead. Indexed section by section,
-# the articles made that file 137 MB, over GitHub's 100 MB file limit.
+# The same function keeps pkgdown's own search index small (search.json, read
+# whole by the navbar search box): the build leaves the model articles out of
+# it and this adds one short record per article instead. pkgdown indexes every
+# section of every page, which for the model articles is more than the 100 MB
+# GitHub accepts in one file.
 
 # Facet types, in the order the page lists them. `key` is the name in the index.
 .modelSearchFacetTypes <- c("cov", "par", "cmt", "lvl", "met", "spm", "sp")
@@ -74,7 +75,7 @@
 # .modelSearchLiteralFns is listed in the `unread` attribute and left out.
 .modelFileMetadata <- function(file, env = .modelSearchLiteralEnv()) {
   checkmate::assertFileExists(file)
-  exprs <- parse(file, keep.source = FALSE)
+  exprs <- parse(file, keep.source = FALSE, encoding = "UTF-8")
   if (length(exprs) == 0L || !is.call(exprs[[1L]]) || length(exprs[[1L]]) < 3L) {
     stop("no model function found in ", file, call. = FALSE)
   }
@@ -174,16 +175,6 @@
   nms[grepl("^[A-Za-z][A-Za-z0-9_.]*$", nms)]
 }
 
-# Author and year come from the `Author_Year_drug` file name, the test
-# .parseModelLabel() applies; other files (the generic templates) have neither.
-.modelSearchAuthorYear <- function(filename) {
-  parts <- strsplit(tools::file_path_sans_ext(basename(filename)), "_", fixed = TRUE)[[1L]]
-  if (length(parts) >= 3L && grepl("^[0-9]{4}[a-z]?$", parts[[2L]]) && parts[[1L]] != "NA") {
-    return(c(author = parts[[1L]], year = parts[[2L]]))
-  }
-  c(author = "", year = "")
-}
-
 .modelSearchUnion <- function(ix, x) {
   unique(unlist(x[ix], use.names = FALSE))
 }
@@ -210,16 +201,15 @@
   )
 }
 
-.modelSearchRegisterEntry <- function(key, type, registers) {
-  reg <- registers[[type]]
-  if (is.null(reg)) {
-    return(NULL)
+.modelSearchRegisterName <- function(key, type, registers) {
+  known <- names(registers[[type]]$entries)
+  if (key %in% known) {
+    return(key)
   }
-  e <- reg$entries[[key]]
-  if (is.null(e) && type == "par") {
-    e <- reg$entries[[paste0("l", key)]]
+  if (type == "par" && paste0("l", key) %in% known) {
+    return(paste0("l", key))
   }
-  e
+  NA_character_
 }
 
 # One facet value as the index stores it: `k` the name a model uses, `n` the
@@ -227,11 +217,12 @@
 # `s` (its section) and `a` (spellings sources use for it).
 .modelSearchFacetValue <- function(key, n, type, registers) {
   out <- list(k = key, n = n)
-  e <- .modelSearchRegisterEntry(key, type, registers)
-  if (is.null(e)) {
+  name <- .modelSearchRegisterName(key, type, registers)
+  if (is.na(name)) {
     return(out)
   }
-  note <- e[["name_notes"]][[key]]
+  e <- registers[[type]]$entries[[name]]
+  note <- e[["name_notes"]][[name]]
   label <- if (is.character(note) && length(note) == 1L) note else .registerHumanForm(e)
   out$l <- .modelSearchTruncate(label, 140L)
   section <- e[["section"]]
@@ -248,8 +239,8 @@
 
 # The dictionary of one facet type and each record's values as 0-based ids
 # into it. A parameter or compartment name is kept when it is registered or
-# when more than one record uses it: the other ~25,000 belong to a single paper
-# and would treble the index for names nobody searches by.
+# when more than one record uses it: the rest, most of the names in the
+# library, each belong to a single paper and would treble the index.
 .modelSearchFacet <- function(recTerms, type, registers) {
   counts <- table(unlist(recTerms, use.names = FALSE))
   keys <- names(counts) %||% character(0)
@@ -348,7 +339,12 @@
     recIds[[type]] <- f$ids
   }
 
-  authorYear <- vapply(modeldb$filename, .modelSearchAuthorYear, character(2), USE.NAMES = FALSE)
+  authorYear <- vapply(
+    modeldb$filename,
+    function(f) .modelFileAuthorYear(f) %||% c(author = "", year = ""),
+    character(2),
+    USE.NAMES = FALSE
+  )
   drug <- sub(" \\([^()]*\\)$", "", modeldb$label)
   reference <- vapply(meta, function(m) paste(as.character(m[["reference"]]), collapse = " "), character(1))
   disease <- lapply(lapply(meta, `[[`, "population"), .modelSearchScalarField, name = "disease_state")
@@ -451,6 +447,9 @@
     if (is.null(names(x))) {
       return(paste0("[", paste(items, collapse = ","), "]"))
     }
+    if (length(x) == 0L) {
+      return("{}")
+    }
     if (any(!nzchar(names(x))) || anyDuplicated(names(x))) {
       stop("a JSON object needs unique, non-empty names", call. = FALSE)
     }
@@ -544,6 +543,27 @@
   shard
 }
 
+# The site address in a package's _pkgdown.yml, which pkgdown prefixes to every
+# path of its search index.
+.pkgdownSiteUrl <- function(packageDirectory) {
+  yml <- file.path(packageDirectory, "_pkgdown.yml")
+  checkmate::assertFileExists(yml)
+  lines <- readLines(yml, encoding = "UTF-8", warn = FALSE)
+  url <- sub("^url:[[:space:]]*", "", grep("^url:[[:space:]]*[^[:space:]]", lines, value = TRUE))
+  if (length(url) != 1L) {
+    stop("expected one top-level `url:` in ", yml, ", found ", length(url), call. = FALSE)
+  }
+  trimws(gsub("[\"']", "", url))
+}
+
+# An identifier of `json` (a character vector) that changes whenever it does.
+.searchContentId <- function(json) {
+  tmp <- tempfile(fileext = ".json")
+  on.exit(unlink(tmp))
+  .searchJsonWrite(json, tmp)
+  unname(tools::md5sum(tmp))
+}
+
 # Write the model search index into a built site, and add the model articles
 # to pkgdown's search.json. Called by .github/scripts/pkgdown-parallel-build.R
 # after pkgdown has built the site; to see the search page work in a site built
@@ -553,17 +573,24 @@
 # `siteDir` is the built site, `packageDirectory` the package source tree
 # (model files are read from it when it has them, else from the installed
 # package) and `url` the site address pkgdown's search records are given.
-# `shardBytes` bounds one text shard.
+# `shardBytes` bounds one text shard. `pkgdownIndex = FALSE` leaves search.json
+# alone, to refresh model-search/ in a site whose search.json already has the
+# model records.
+#
+# index.json and every shard carry the same `id`, so a browser holding one
+# build's index never attaches another build's text to it.
 .writeModelSearchIndex <- function(
   siteDir,
   packageDirectory = ".",
-  url = "",
+  url = .pkgdownSiteUrl(packageDirectory),
   modeldb = .packageData("modeldb"),
   registers = .modelSearchRegisters(),
-  shardBytes = 2e6
+  shardBytes = 2e6,
+  pkgdownIndex = TRUE
 ) {
   checkmate::assertDirectoryExists(siteDir)
   checkmate::assertNumber(shardBytes, lower = 1)
+  checkmate::assertFlag(pkgdownIndex)
   modelDir <- file.path(packageDirectory, "inst", "modeldb")
   if (!dir.exists(modelDir)) {
     modelDir <- system.file("modeldb", package = "nlmixr2lib")
@@ -575,6 +602,8 @@
   unlink(list.files(outDir, pattern = "^text-[0-9]+[.]json$", full.names = TRUE))
 
   textJson <- vapply(built$text, .searchJson, character(1))
+  index <- built$index
+  index$id <- .searchContentId(c(.searchJson(index), textJson))
   shard <- .modelSearchShards(nchar(textJson, type = "bytes"), shardBytes)
   shards <- list()
   for (s in unique(shard)) {
@@ -582,27 +611,35 @@
     file <- sprintf("text-%d.json", s)
     path <- file.path(outDir, file)
     .searchJsonWrite(
-      sprintf('{"from":%d,"count":%d,"text":[%s]}', ix[[1L]] - 1L, length(ix), paste(textJson[ix], collapse = ",\n")),
+      sprintf(
+        '{"id":"%s","from":%d,"count":%d,"text":[%s]}',
+        index$id,
+        ix[[1L]] - 1L,
+        length(ix),
+        paste(textJson[ix], collapse = ",\n")
+      ),
       path
     )
-    shards[[length(shards) + 1L]] <- list(
-      file = file,
-      from = ix[[1L]] - 1L,
-      count = length(ix),
-      md5 = unname(tools::md5sum(path))
-    )
+    shards[[length(shards) + 1L]] <- list(file = file, from = ix[[1L]] - 1L, count = length(ix))
   }
-  index <- built$index
   index$text <- shards
   indexPath <- file.path(outDir, "index.json")
   .searchJsonWrite(.searchJson(index), indexPath)
 
   # pkgdown's own index, when the site has one.
-  pkgdownIndex <- file.path(siteDir, "search.json")
+  searchJson <- file.path(siteDir, "search.json")
   added <- 0L
-  if (file.exists(pkgdownIndex)) {
+  if (pkgdownIndex && file.exists(searchJson)) {
+    if (any(grepl('"dir":"Models"', readLines(searchJson, warn = FALSE), fixed = TRUE))) {
+      stop(
+        searchJson,
+        " already holds model records. Rebuild it (pkgdown::build_search()) before adding them again, ",
+        "or pass pkgdownIndex = FALSE to refresh only model-search/.",
+        call. = FALSE
+      )
+    }
     recs <- .modelSearchPkgdownRecords(index, url, .modelSearchExcludedPaths(packageDirectory))
-    .searchJsonAppend(pkgdownIndex, vapply(recs, .searchJson, character(1)))
+    .searchJsonAppend(searchJson, vapply(recs, .searchJson, character(1)))
     added <- length(recs)
   }
 

@@ -21,7 +21,8 @@
 
 test_that(".modelFileMetadata() reads literal metadata and runs no model code", {
   dir <- withr::local_tempdir()
-  sentinel <- file.path(dir, "ran")
+  # Forward slashes, because the path is written into R source below.
+  sentinel <- normalizePath(file.path(dir, "ran"), winslash = "/", mustWork = FALSE)
   file <- file.path(dir, "m.R")
   writeLines(
     c(
@@ -105,6 +106,7 @@ test_that(".searchJson() writes strings, numbers, arrays and objects", {
   expect_identical(json(NA_character_), "null")
   expect_identical(json(c(1L, NA)), "[1,null]")
   expect_identical(json(list()), "[]")
+  expect_identical(json(structure(list(), names = character(0))), "{}")
   expect_identical(json(list("a", 1L)), '["a",1]')
   expect_identical(
     json(list(k = "WT", n = 2L, a = I("WEIG"), f = list(cov = I(0L)))),
@@ -146,13 +148,15 @@ test_that(".modelSearchIndex() groups models by article and describes facets fro
       list(k = "XCOV", n = 1L)
     )
   )
-  # `cl` is registered through its estimated name `lcl`; `vc` is unregistered
+  # `cl` and `kfn` are registered through their estimated names `lcl` and
+  # `lkfn`, and `kfn` has its own note in a family entry; `vc` is unregistered
   # but shared by every record; `ka`, `km` and `cl_child` belong to one record
   # and no register, so they are left out.
   expect_equal(
     index$facets$par,
     list(
       list(k = "cl", n = 2L, l = "log-transformed clearance", s = "PK"),
+      list(k = "kfn", n = 1L, l = "formation rate of the metabolite"),
       list(k = "vc", n = 3L),
       list(k = "vmax", n = 1L, l = "maximum elimination rate")
     )
@@ -177,7 +181,7 @@ test_that(".modelSearchIndex() groups models by article and describes facets fro
         d = I(c("Drugone", "Drugone child")),
         n = I(c("Able_2020_drugone", "Able_2020_drugone_child")),
         s = "One-compartment model for drugone in adults",
-        f = list(cov = I(0:1), par = I(0:1), cmt = I(0L), lvl = I(0L), met = I(0L), spm = I(0:1), sp = I(0L))
+        f = list(cov = I(0:1), par = I(c(0L, 2L)), cmt = I(0L), lvl = I(0L), met = I(0L), spm = I(0:1), sp = I(0L))
       ),
       list(
         v = "Baker_2021_drugtwo",
@@ -187,7 +191,7 @@ test_that(".modelSearchIndex() groups models by article and describes facets fro
         d = I("Drugtwo"),
         n = I("Baker_2021_drugtwo"),
         s = "Saturable-elimination model for drugtwo",
-        f = list(par = I(1:2), cmt = I(0L), spm = I(2L), sp = I(1L))
+        f = list(par = I(1:3), cmt = I(0L), spm = I(2L), sp = I(1L))
       ),
       list(
         v = "",
@@ -197,7 +201,7 @@ test_that(".modelSearchIndex() groups models by article and describes facets fro
         d = I("PK test"),
         n = I("PK_test"),
         s = "A template",
-        f = list(par = I(0:1))
+        f = list(par = I(c(0L, 2L)))
       )
     )
   )
@@ -338,30 +342,31 @@ test_that(".writeModelSearchIndex() writes the index, its text shards and the se
   expect_identical(.collateListFiles(file.path(site, "model-search")), c("index.json", "text-1.json", "text-2.json"))
   expect_identical(res$pkgdownRecords, 2L)
 
+  # One id for the whole build, on the index and on every shard.
+  id <- res$index$id
+  expect_match(id, "^[0-9a-f]{32}$")
   shard1 <- readLines(file.path(site, "model-search", "text-1.json"))
   expect_identical(
     shard1[[1]],
     paste0(
-      '{"from":0,"count":1,"text":[{"r":"Able A, Zed Z. Drugone PK. J Test. 2020.",',
+      '{"id":"',
+      id,
+      '","from":0,"count":1,"text":[{"r":"Able A, Zed Z. Drugone PK. J Test. 2020.",',
       '"s":"One-compartment model for drugone in adults\\nOne-compartment model for drugone in children",',
       '"x":"healthy <adults>; children; Human; human; drugone; metabolite one; ',
       'Body weight; A covariate no register describes"}]}'
     )
   )
   shard2 <- readLines(file.path(site, "model-search", "text-2.json"))
-  expect_identical(substr(shard2[[1]], 1, 29), '{"from":1,"count":2,"text":[{')
+  expect_true(startsWith(shard2[[1]], paste0('{"id":"', id, '","from":1,"count":2,"text":[{"r":"Baker B.')))
 
   index <- paste(readLines(file.path(site, "model-search", "index.json")), collapse = "\n")
-  md5 <- unname(tools::md5sum(file.path(site, "model-search", c("text-1.json", "text-2.json"))))
   expect_true(endsWith(
     index,
-    sprintf(
-      paste0(
-        '"text":[{"file":"text-1.json","from":0,"count":1,"md5":"%s"},',
-        '{"file":"text-2.json","from":1,"count":2,"md5":"%s"}]}'
-      ),
-      md5[[1]],
-      md5[[2]]
+    paste0(
+      '"id":"',
+      id,
+      '","text":[{"file":"text-1.json","from":0,"count":1},{"file":"text-2.json","from":1,"count":2}]}'
     )
   ))
   expect_true(startsWith(index, '{"version":1,"count":3,"facets":{"cov":[{"k":"WT","n":1,'))
@@ -372,6 +377,80 @@ test_that(".writeModelSearchIndex() writes the index, its text shards and the se
     '[{"path":"reference/x.html"},{"path":"https://example.org/pkg/articles/Able_2020_drugone.html",'
   ))
   expect_true(grepl('"path":"https://example.org/pkg/articles/Baker_2021_drugtwo.html"', search, fixed = TRUE))
+
+  # A second run must not add the model records twice.
+  expect_error(
+    nlmixr2lib:::.writeModelSearchIndex(
+      site,
+      dir,
+      url = "https://example.org/pkg/",
+      modeldb = .modelSearchFixtureModeldb(),
+      registers = .modelSearchFixtureRegisters()
+    ),
+    "already holds model records"
+  )
+  again <- suppressMessages(
+    nlmixr2lib:::.writeModelSearchIndex(
+      site,
+      dir,
+      modeldb = .modelSearchFixtureModeldb(),
+      registers = .modelSearchFixtureRegisters(),
+      pkgdownIndex = FALSE
+    )
+  )
+  expect_identical(again$pkgdownRecords, 0L)
+  expect_identical(readLines(file.path(site, "search.json")), search)
+  # The same content has the same id, so an unchanged site is not re-fetched.
+  expect_identical(again$index$id, id)
+})
+
+test_that(".writeModelSearchIndex() gives a changed library a new id", {
+  dir <- withr::local_tempdir()
+  .modelSearchFixtureTree(dir)
+  site <- file.path(dir, "docs")
+  dir.create(site)
+  first <- suppressMessages(
+    nlmixr2lib:::.writeModelSearchIndex(
+      site,
+      dir,
+      modeldb = .modelSearchFixtureModeldb(),
+      registers = .modelSearchFixtureRegisters()
+    )
+  )
+  db <- .modelSearchFixtureModeldb()
+  db$description[[1]] <- "A different template"
+  second <- suppressMessages(
+    nlmixr2lib:::.writeModelSearchIndex(site, dir, modeldb = db, registers = .modelSearchFixtureRegisters())
+  )
+  expect_false(identical(first$index$id, second$index$id))
+})
+
+test_that(".pkgdownSiteUrl() reads the one site address", {
+  dir <- withr::local_tempdir()
+  expect_error(nlmixr2lib:::.pkgdownSiteUrl(dir), "does not exist")
+  yml <- file.path(dir, "_pkgdown.yml")
+  writeLines(c("url: https://example.org/pkg/", "", "navbar:", "  url: nested"), yml)
+  expect_identical(nlmixr2lib:::.pkgdownSiteUrl(dir), "https://example.org/pkg/")
+  writeLines('url: "https://example.org/quoted"  ', yml)
+  expect_identical(nlmixr2lib:::.pkgdownSiteUrl(dir), "https://example.org/quoted")
+  writeLines(c("template:", "  bootstrap: 5"), yml)
+  expect_error(nlmixr2lib:::.pkgdownSiteUrl(dir), "expected one top-level `url:`.* found 0")
+  writeLines(c("url: a", "url: b"), yml)
+  expect_error(nlmixr2lib:::.pkgdownSiteUrl(dir), "found 2")
+})
+
+test_that(".modelFileAuthorYear() reads Author_Year_drug names only", {
+  expect_identical(
+    nlmixr2lib:::.modelFileAuthorYear("specificDrugs/Able_2020_drugone.R"),
+    c(author = "Able", year = "2020")
+  )
+  expect_identical(
+    nlmixr2lib:::.modelFileAuthorYear("Comisar_2025b_rimegepant_adult.R"),
+    c(author = "Comisar", year = "2025b")
+  )
+  for (other in c("PK_1cmt.R", "NA_NA_lidocaine.R", "Able_2020.R", "igg_kim_2006.R", "Able_20_x.R")) {
+    expect_null(nlmixr2lib:::.modelFileAuthorYear(other), info = other)
+  }
 })
 
 test_that(".writeModelSearchIndex() needs a built site and writes no search.json of its own", {
@@ -451,6 +530,16 @@ test_that("model-search.js answers known queries on the fixture index", {
   ))
   expect_identical(attr(out, "status"), NULL, info = paste(out, collapse = "\n"))
   expect_identical(out[length(out)], "model-search.js: all checks passed")
+
+  # The page wiring, through a stand-in for the DOM (modelSearch/page.js).
+  out <- suppressWarnings(system2(
+    node,
+    c(shQuote(test_path("modelSearch", "page.js")), shQuote(script), shQuote(file.path(site, "model-search"))),
+    stdout = TRUE,
+    stderr = TRUE
+  ))
+  expect_identical(attr(out, "status"), NULL, info = paste(out, collapse = "\n"))
+  expect_identical(out[length(out)], "model-search.js page wiring: all checks passed")
 })
 
 # The index of the real library: every model is in exactly one record, the

@@ -1102,18 +1102,25 @@ addFileToModelDb <- function(dir, file, modeldb) {
 # "DDMoRe:" so the parameterless entries are clearly attributable
 # wherever the label appears (vignette title, list-of-models name
 # column, navbar dropdown).
+# The author and year of a file named `Author_Year_drug.R` (the year may carry
+# a letter, `2025b`), or NULL for any other name: a generic template, or a
+# DDMoRe model filed as `NA_NA_drug.R`.
+.modelFileAuthorYear <- function(filename) {
+  parts <- strsplit(tools::file_path_sans_ext(basename(filename)), "_", fixed = TRUE)[[1]]
+  if (length(parts) >= 3 && grepl("^[0-9]{4}[a-z]?$", parts[2]) && parts[1] != "NA") {
+    return(c(author = parts[1], year = parts[2]))
+  }
+  NULL
+}
+
 .parseModelLabel <- function(filename) {
   base <- tools::file_path_sans_ext(basename(filename))
   parts <- strsplit(base, "_", fixed = TRUE)[[1]]
-  if (
-    length(parts) >= 3 &&
-      grepl("^[0-9]{4}[a-z]?$", parts[2]) &&
-      parts[1] != "NA" &&
-      parts[2] != "NA"
-  ) {
+  authorYear <- .modelFileAuthorYear(filename)
+  if (!is.null(authorYear)) {
     drug <- paste(parts[-(1:2)], collapse = " ")
     drug <- paste0(toupper(substr(drug, 1, 1)), substr(drug, 2, nchar(drug)))
-    return(sprintf("%s (%s %s)", drug, parts[1], parts[2]))
+    return(sprintf("%s (%s %s)", drug, authorYear[["author"]], authorYear[["year"]]))
   }
   if (length(parts) >= 3 && parts[1] == "NA" && parts[2] == "NA") {
     return(sprintf("DDMoRe: %s", paste(parts[-(1:2)], collapse = " ")))
@@ -1145,11 +1152,10 @@ addFileToModelDb <- function(dir, file, modeldb) {
 #   * `# AUTOGEN:specific_drugs:BEGIN` / `:END` -- the menu items under
 #     `navbar.components.specific_drugs.menu`: a link to the model search page
 #     and one to the list of models. pkgdown writes the navbar into every page
-#     of the site, so one entry per model (8,376 of them) put about 1 MB of
-#     menu into each of ~6,600 pages; the search page reaches the same
-#     articles. Without `vignettes/articles/model-search.Rmd` there is no
-#     search page to link, and the menu lists one entry per specificDrugs/
-#     model with a vignette.
+#     of the site, so an entry per model would put the whole registry into
+#     each page; the search page reaches the same articles. Without
+#     `vignettes/articles/model-search.Rmd` there is no search page to link,
+#     and the menu lists one entry per specificDrugs/ model with a vignette.
 #   * `# AUTOGEN:ddmore:BEGIN` / `:END` -- the menu items under
 #     `navbar.components.ddmore.menu`. One entry per ddmore/ model with a
 #     vignette.

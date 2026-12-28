@@ -30,6 +30,11 @@ assert.deepStrictEqual(
 assert.deepStrictEqual(MS.parseQuery(""), []);
 assert.deepStrictEqual(MS.parseQuery("   "), []);
 assert.deepStrictEqual(MS.parseQuery('cov:"unterminated value'), [{ field: "cov", value: "unterminated value" }]);
+// A prefix that is a property of every object is still not a field.
+assert.deepStrictEqual(MS.parseQuery("constructor:abc toString:x"), [
+  { field: null, value: "constructor:abc" },
+  { field: null, value: "tostring:x" },
+]);
 assert.deepStrictEqual(MS.parseQuery("covariate:WT compartment:depot species:Rat"), [
   { field: "cov", value: "wt" },
   { field: "cmt", value: "depot" },
@@ -45,11 +50,12 @@ assert.throws(() => MS.prepare(null), /malformed/);
 assert.throws(() => MS.prepare({ records: [] }), /malformed/);
 
 const index = MS.prepare(read("index.json"));
+assert.deepStrictEqual(articles(MS.search(index, "constructor:abc")), []);
 assert.strictEqual(index.records.length, 3);
 assert.strictEqual(index.count, 3);
 assert.strictEqual(MS.textPending(index), true);
 
-/* Free text and Andy's field prefixes, before the long text arrives */
+/* Free text and the text-field prefixes, before the long text arrives */
 assert.deepStrictEqual(articles(MS.search(index, "")), [ABLE, BAKER, TEMPLATE]);
 assert.deepStrictEqual(articles(MS.search(index, "drugone")), [ABLE]);
 assert.deepStrictEqual(articles(MS.search(index, "DRUGONE able 2020")), [ABLE]);
@@ -104,7 +110,9 @@ assert.deepStrictEqual(MS.search(index, "cov:wt").unknown, []);
 
 // An exact name is the only match in a registered facet; `cl` is not `cl_*`.
 assert.deepStrictEqual(Object.keys(MS.facetIds(index, "par", "cl")), ["0"]);
-assert.deepStrictEqual(Object.keys(MS.facetIds(index, "par", "v")), ["1", "2"]);
+assert.deepStrictEqual(Object.keys(MS.facetIds(index, "par", "v")), ["2", "3"]);
+// A parameter registered under its estimated name is found by its own meaning.
+assert.deepStrictEqual(articles(MS.search(index, "param:formation")), [BAKER]);
 assert.deepStrictEqual(Object.keys(MS.facetIds(index, "par", "")), []);
 
 /* Suggestions: a plain word that names a concept */
@@ -123,10 +131,12 @@ assert.throws(() => MS.attachText(index, { from: 2, count: 2, text: [{}, {}] }),
 assert.throws(() => MS.attachText(index, { from: 0, count: 2, text: [{}] }), /does not fit/);
 assert.throws(() => MS.attachText(index, null), /does not fit/);
 assert.deepStrictEqual(index.text.map((t) => [t.file, t.from, t.count]), [["text-1.json", 0, 1], ["text-2.json", 1, 2]]);
-index.text.forEach((t) => {
-  assert.match(t.md5, /^[0-9a-f]{32}$/);
-  MS.attachText(index, read(t.file));
-});
+assert.match(index.id, /^[0-9a-f]{32}$/);
+// A shard that fits but belongs to another build must not be attached.
+const foreign = Object.assign(read("text-1.json"), { id: "0".repeat(32) });
+assert.throws(() => MS.attachText(index, foreign), /another build/);
+assert.strictEqual(index.records[0].ref, "");
+index.text.forEach((t) => MS.attachText(index, read(t.file)));
 assert.strictEqual(MS.textPending(index), false);
 assert.deepStrictEqual(articles(MS.search(index, "author:zed")), [ABLE]);
 assert.deepStrictEqual(articles(MS.search(index, "children")), [ABLE]);

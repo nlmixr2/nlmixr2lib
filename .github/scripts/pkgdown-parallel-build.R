@@ -335,7 +335,7 @@ log_line("Building non-article sections (reference, news, sitemap, ...)")
 t1 <- Sys.time()
 # pkgdown's search index (search.json) is one file, which the navbar search box
 # downloads whole and GitHub refuses over 100 MB. pkgdown indexes every section
-# of every page, and the model articles alone came to 137 MB of it, so they are
+# of every page, and the model articles alone are more than that, so they are
 # left out here; .writeModelSearchIndex() then adds one short record per
 # article, and writes the index the model search page reads
 # (docs/model-search/).

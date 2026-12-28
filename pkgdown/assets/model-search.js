@@ -4,8 +4,8 @@
  * site (model-search/index.json, then model-search/text-<i>.json in the
  * background) and searches it in the browser; nothing runs on a server.
  *
- * The part above `init` is pure and is tested under node by
- * tests/testthat/test-modelSearchIndex.R.
+ * tests/testthat/test-modelSearchIndex.R runs it under node: the part above
+ * `init` against known answers, and `init` through a stand-in for the DOM.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
@@ -31,8 +31,9 @@
   ];
   var TEXT_FIELDS = ["author", "drug", "year"];
 
-  var FIELD_OF = {};
-  var FACET_BY_KEY = {};
+  // Without a prototype, so that a typed `constructor:x` is not a field.
+  var FIELD_OF = Object.create(null);
+  var FACET_BY_KEY = Object.create(null);
   FACETS.forEach(function (f) {
     FACET_BY_KEY[f.key] = f;
     f.prefixes.forEach(function (p) { FIELD_OF[p] = f.key; });
@@ -126,10 +127,15 @@
   }
 
   // Attach one text shard: the citation and the long text of a run of records.
+  // A shard of another build (a site republished between the two downloads)
+  // would put citations on the wrong records, so its id must be the index's.
   function attachText(index, shard) {
     if (!shard || !Array.isArray(shard.text) || shard.text.length !== shard.count ||
         shard.from < 0 || shard.from + shard.count > index.records.length) {
       throw new Error("a model search text shard does not fit the index");
+    }
+    if (shard.id !== index.id) {
+      throw new Error("a model search text shard is from another build of the index; reload the page");
     }
     shard.text.forEach(function (t, j) {
       var r = index.records[shard.from + j];
@@ -301,6 +307,7 @@
     var index = null;
     var showAll = false;
     var failed = "";
+    var offered = [];
 
     function render() {
       if (!index) return;
@@ -320,7 +327,8 @@
       }
       count.textContent = msg;
       more.hidden = shown.length >= res.hits.length;
-      chips.innerHTML = suggest(index, q.value, 8).map(function (s, i) {
+      offered = suggest(index, q.value, 8);
+      chips.innerHTML = offered.map(function (s, i) {
         return '<button type="button" class="btn btn-outline-primary btn-sm" data-i="' + i + '" title="' +
           esc(s.label) + '">' + esc(s.facetLabel) + ": " + esc(s.key) +
           ' <span class="ms-n">' + s.n + "</span></button>";
@@ -354,7 +362,9 @@
     chips.addEventListener("click", function (e) {
       var b = e.target.closest("button[data-i]");
       if (!b) return;
-      var s = suggest(index, q.value, 8)[+b.getAttribute("data-i")];
+      // The chips on screen, which a keystroke since may not have redrawn yet.
+      var s = offered[+b.getAttribute("data-i")];
+      if (!s) return;
       q.value = replaceTerm(q.value, s.term, s.facet, s.key);
       showAll = false;
       render();
@@ -363,12 +373,12 @@
     });
 
     count.textContent = "Loading the model index...";
-    return fetchJson(baseUrl + "index.json").then(function (data) {
+    return fetchJson(baseUrl + "index.json", { cache: "no-cache" }).then(function (data) {
       index = prepare(data);
       render();
       q.focus();
       return Promise.all(index.text.map(function (t) {
-        return fetchJson(baseUrl + t.file + "?v=" + t.md5).then(function (shard) {
+        return fetchJson(baseUrl + t.file + "?v=" + index.id).then(function (shard) {
           attachText(index, shard);
           render();
         });
@@ -379,8 +389,8 @@
     });
   }
 
-  function fetchJson(url) {
-    return fetch(url).then(function (r) {
+  function fetchJson(url, options) {
+    return fetch(url, options).then(function (r) {
       if (!r.ok) throw new Error(url + ": HTTP " + r.status);
       return r.json();
     });
