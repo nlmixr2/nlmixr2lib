@@ -1,0 +1,13 @@
+names:
+- pten
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  pten: PTEN phosphatase concentration.
+example_models:
+- Hu_2026_trametinib_qsp.R
+- Zhang_2014_sunitinib_vegfr_qsp.R
+- Zhou_2024_HER2breastCancer_qsp.R
+gloss: canonical PTEN phosphatase concentration, Hu 2026 and Zhang 2014 and Zhou 2024
+  models
+section: Parameters shared within one model lineage

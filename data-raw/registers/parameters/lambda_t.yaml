@@ -1,0 +1,10 @@
+names:
+- lambda_t
+type: paper-named-param
+role: Production rate of uninfected T cells.
+example_models:
+- Duwal_2019_efavirenz.R
+- Gurski_2026_cabotegravir.R
+- Kim_2024_islatravir.R
+gloss: canonical production rate of uninfected T cells
+section: Paper-named mechanistic parameters

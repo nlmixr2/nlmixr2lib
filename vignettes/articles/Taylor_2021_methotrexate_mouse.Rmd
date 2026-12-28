@@ -1,0 +1,289 @@
+---
+title: "Methotrexate SLCO1B1/Slco1b2-guided dosing in mice (Taylor 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methotrexate SLCO1B1/Slco1b2-guided dosing in mice (Taylor 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Taylor et al. (2021) studied how the methotrexate (MTX) transporter OATP1B1,
+encoded in humans by *SLCO1B1* and in mice by its orthologue *Slco1b2*, controls
+low-dose MTX exposure and therapeutic response in a murine model of
+collagen-induced arthritis. Male DBA1/J mice that were wild-type (WT),
+heterozygous (HET), or knockout (KO) for *Slco1b2* received subcutaneous MTX, and
+a one-compartment first-order-absorption population PK model was fitted per
+genotype in MW/Pharm after scaling a human MTX template to the mouse. The KO
+mice, which lack hepatic transporter-mediated uptake, had roughly three-fold
+lower clearance and markedly higher exposure, and a genotype-guided dose
+reduction (60% for KO, 50% for HET) equalised exposure across genotypes.
+
+* Article: <https://doi.org/10.1111/cts.13086>
+* Supplement (Tables S1-S2, Figures S1-S5): <https://doi.org/10.1111/cts.13086>
+
+The paper reports three genotype-specific PK models, which are packaged as three
+model files sharing one structure and differing only in clearance, central
+volume, and their between-mouse variances:
+
+* `Taylor_2021_methotrexate_mouse_wt` -- wild-type (normal transporter function)
+* `Taylor_2021_methotrexate_mouse_het` -- heterozygous (intermediate function)
+* `Taylor_2021_methotrexate_mouse_ko` -- knockout (loss of function)
+
+```{r models}
+mods <- list(
+  WT = readModelDb("Taylor_2021_methotrexate_mouse_wt"),
+  HET = readModelDb("Taylor_2021_methotrexate_mouse_het"),
+  KO = readModelDb("Taylor_2021_methotrexate_mouse_ko")
+)
+cat(mods$WT()$reference)
+```
+
+# Population
+
+The modelled animals were male *Slco1b2* WT, HET, and KO mice on an identical
+DBA1/J genetic background, 7-15 weeks of age, with collagen-induced arthritis
+(Taylor 2021, Methods "Mice"). The uniform-dose (2 mg/kg) PK stratum summarised
+in Table S1 comprised 12 WT, 9 HET, and 17 KO mice. MTX was given subcutaneously
+at 2 mg/kg (10 uL/g body weight of a 0.2 mg/mL solution) three times weekly, and
+plasma MTX was quantified by HPLC and reported in micromolar.
+
+The paper tabulates only clearance and volume per genotype; mouse body weight is
+not individually reported. Back-solving the reported dose, clearance, and AUC
+(`AUC = dose / CL`) implies average body weights of roughly 27-33 g, consistent
+with adult male DBA1/J mice; the virtual cohort below uses a weight distribution
+in that range to convert the 2 mg/kg dose to the micromole amount the model
+expects.
+
+Each model's `population` metadata is available programmatically, e.g.
+`readModelDb("Taylor_2021_methotrexate_mouse_ko")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value (WT / HET / KO) | Source location |
+|----------------------|-----------------------|-----------------|
+| `lcl` (clearance, L/h) | 0.063 / 0.027 / 0.021 | Table S1 (and S2), "Clearance (L/h)" |
+| `lvc` (central volume, L) | 0.025 / 0.018 / 0.012 | Table S1 (and S2), "Volume of Distribution (L)" |
+| IIV on `cl` (CV%) | 15.9 / 11.1 / 19.0 | Table S1 mean (SD) of the individual estimates |
+| IIV on `vc` (CV%) | 20.0 / 5.6 / 8.3 | Table S1 mean (SD) of the individual estimates |
+| `lka` (absorption, 1/h) | 8 (shared, fixed) | Figure 1a absorption phase (maintainer-digitised; not reported) |
+| `propSd` (proportional residual) | 0.097 (shared, fixed) | Methods "Methotrexate measurement": HPLC intra-day precision 9.7% |
+| `d/dt(depot) = -ka*depot` | n/a | First-order subcutaneous absorption |
+| `d/dt(central) = ka*depot - kel*central` | n/a | One-compartment disposition |
+| Reported half-life (h) | 0.28 / 0.43 / 0.40 | Table S1, "Half-life" (= 0.693 * V / CL) |
+| Reported AUC (day*uM) | 0.095 / 0.19 / 0.24 | Table S1, "AUC (day*uM)" |
+
+The abstract and Methods describe a "two-compartment model"; the reported
+summary (a single clearance, a single volume, and half-lives that equal
+`0.693 * V / CL` for every genotype) and the single-peak, mono-exponential
+profiles of Figure 1a identify the operative structure as a one-compartment
+disposition with a first-order subcutaneous absorption (depot) compartment.
+
+# Virtual cohort
+
+Original per-animal data are not publicly available. The cohort below draws
+100 virtual mice per genotype, assigns each a body weight near 30 g, and doses
+2 mg/kg subcutaneously, converting to micromoles with the MTX molar mass of
+454.44 g/mol.
+
+```{r cohort}
+set.seed(20211111)
+
+mtx_mw <- 454.44 # g/mol = ug/umol
+
+make_cohort <- function(genotype, n = 100L, id_offset = 0L) {
+  obs_times <- c(seq(0, 1, by = 0.02), seq(1.1, 3, by = 0.1))
+  subj <- tibble(id = id_offset + seq_len(n)) |>
+    mutate(
+      genotype = genotype,
+      # DBA1/J adult male body weight, ~30 g; drives the dose only.
+      wt_kg = pmax(round(rnorm(n, mean = 0.030, sd = 0.002), 4), 0.024),
+      dose_umol = 2 * wt_kg * 1000 / mtx_mw # 2 mg/kg -> umol
+    )
+  doses <- subj |>
+    transmute(id, genotype, time = 0, evid = 1L, cmt = "depot", amt = dose_umol)
+  obs <- subj |>
+    select(id, genotype) |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, cmt = "central", amt = 0)
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+cohort <- bind_rows(
+  make_cohort("WT", id_offset = 0L),
+  make_cohort("HET", id_offset = 100L),
+  make_cohort("KO", id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(cohort[cohort$evid == 1, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Each genotype is solved with its own model (between-subject variability on
+clearance and volume included), then recombined.
+
+```{r simulate}
+sim <- bind_rows(lapply(names(mods), function(g) {
+  ev <- cohort |> filter(genotype == g)
+  rxode2::rxSolve(mods[[g]](), events = ev, keep = c("genotype")) |>
+    as.data.frame()
+}))
+sim$genotype <- factor(sim$genotype, levels = c("WT", "HET", "KO"))
+```
+
+# Replicate Figure 1a
+
+Figure 1a of Taylor 2021 shows the mean model-predicted plasma MTX
+concentration-time profile for each genotype with +/- 2 SD population bands:
+exposure rises from WT to HET to KO. The ribbon below is the 2.5th-97.5th
+percentile envelope of the simulated cohort (approximately the +/- 2 SD band of
+the figure).
+
+```{r figure-1a}
+sim |>
+  group_by(genotype, time) |>
+  summarise(
+    lo = quantile(Cc, 0.025, na.rm = TRUE),
+    mid = median(Cc, na.rm = TRUE),
+    hi = quantile(Cc, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, mid, colour = genotype, fill = genotype)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  coord_cartesian(xlim = c(0, 3)) +
+  labs(
+    x = "Time (hours)", y = "MTX concentration (uM)",
+    colour = "Slco1b2", fill = "Slco1b2",
+    title = "Figure 1a - plasma MTX by Slco1b2 genotype",
+    caption = "Replicates Figure 1a of Taylor 2021 (2 mg/kg subcutaneous MTX)."
+  )
+```
+
+# PKNCA validation
+
+The dose/weight-independent half-life is the primary check: it equals
+`0.693 * V / CL` and so validates the transcription of both clearance and
+volume for each genotype directly against Table S1. AUC is a secondary check;
+because AUC scales with the (unreported, per-mouse) dose, it is compared at the
+cohort's representative ~30 g body weight.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(id, time, Cc, treatment = as.character(genotype))
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- cohort |>
+  dplyr::filter(evid == 1) |>
+  dplyr::transmute(id, time, amt, treatment = genotype)
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against Table S1
+
+```{r nca_compare}
+# Table S1 (2 mg/kg uniform dose). AUC converted from day*uM to uM*h (x24).
+published <- tibble::tribble(
+  ~treatment, ~half.life, ~aucinf.obs,
+  "WT", 0.28, 0.095 * 24,
+  "HET", 0.43, 0.19 * 24,
+  "KO", 0.40, 0.24 * 24
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = c("half.life", "aucinf.obs"),
+  units = c(half.life = "h", aucinf.obs = "uM*h"),
+  tolerance_pct = 25
+)
+
+cmp |>
+  knitr::kable(
+    caption = "Simulated vs. Taylor 2021 Table S1 (2 mg/kg). * differs by >25%."
+  )
+```
+
+The half-lives reproduce Table S1 within a few percent for every genotype,
+confirming the clearance and volume transcription. The simulated AUCs track the
+reported ordering (KO > HET > WT) and magnitudes; the residual AUC differences
+reflect that the paper's per-mouse doses depended on individual body weights
+(lighter KO/HET mice received proportionally less drug), which the fixed ~30 g
+cohort weight does not capture, rather than any structural mismatch.
+
+```{r half-life-gate}
+hl <- nca_res$result |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::left_join(published, by = "treatment") |>
+  dplyr::mutate(pct = 100 * (PPORRES / half.life - 1))
+# Half-life = 0.693 * V / CL, independent of dose, ka, and body weight, so the
+# median per genotype should land close to Table S1. Bound set well outside the
+# observed spread (|median pct| ~ 1-8% across genotypes).
+hl_med <- tapply(abs(hl$pct), hl$treatment, median)
+stopifnot(all(hl_med < 20))
+```
+
+# Assumptions and deviations
+
+- **Model structure.** The paper calls the model "two-compartment"; the reported
+  single clearance and volume, the half-lives that equal `0.693 * V / CL`, and
+  the single-peak profiles of Figure 1a identify it as a one-compartment
+  disposition with a first-order subcutaneous-absorption (depot) compartment.
+  The maintainers packaged it as such.
+- **Absorption rate constant.** `ka` is not reported anywhere in the paper or
+  supplement (only clearance and volume are tabulated). It was digitised by the
+  maintainers from the absorption phase of Figure 1a (profiles peak near
+  0.2-0.25 h) and fixed at 8 /h, shared across genotypes because absorption was
+  not reported as genotype-specific. `ka` does not affect AUC, the paper's
+  primary exposure output, so this choice does not influence the exposure
+  comparisons.
+- **Between-subject variability.** The paper reports no formal random-effect
+  variances. The IIV on clearance and volume was derived from the between-mouse
+  SDs of the individual Bayesian estimates reported as mean (SD) in Table S1 --
+  the same SDs the authors used to draw the +/- 2 SD population bands in
+  Figure 1a -- as log-normal `omega^2 = log(CV^2 + 1)`. These are summary SDs of
+  shrunken empirical-Bayes estimates and likely understate the true population
+  variability.
+- **Residual error.** No residual-error model is reported. The proportional
+  residual is fixed at the HPLC intra-day precision (9.7%, Methods) as a
+  measurement-error surrogate.
+- **Body weight.** Individual mouse weights are not reported; the cohort uses a
+  ~30 g distribution (within the 27-33 g range implied by the reported dose,
+  clearance, and AUC) solely to convert 2 mg/kg into a micromole dose amount.
+  Weight is not a model covariate.
+- **Parameter source.** Values are taken from the 2 mg/kg uniform-dose study
+  (Table S1). The PGx-guided dosing study (Table S2) reports nearly identical
+  clearances and volumes (e.g. WT CL 0.065 vs 0.063 L/h), confirming the
+  estimates are stable across the two studies.
+- **Correction notices.** No erratum or correction notice for this article was
+  found as of 2026-12-05.

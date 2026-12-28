@@ -1,0 +1,42 @@
+names:
+- SNP_NT5E_RS2295890
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *NT5E* rs2295890 single-nucleotide
+  polymorphism (G>C, 5'-untranslated / promoter region; *NT5E* encodes ecto-5'-nucleotidase,
+  CD73, the GPI-anchored ectoenzyme that dephosphorylates extracellular nucleoside
+  monophosphates in the purine salvage pathway). 1 = subject carries at least one
+  variant C allele (heterozygous GC or homozygous CC); 0 = homozygous wild-type GG.
+  Time-fixed per subject (germline genotype). This is the carrier / dominant-model
+  encoding that is the default of the `SNP_<GENE>_<RSID>` family.
+reference_category: 0 (homozygous wild-type GG).
+source_aliases:
+- alias: rs2295890
+  note: '`rs2295890` (coded 0 = WT, 1 = heterozygous variant or mutant) -- Mohanan
+    2017 Table 2 footnote a and the Results covariate-definition caption; same orientation
+    as the canonical, no value transformation.'
+  from: bullet
+example_models: Mohanan_2017_fludarabine.R
+notes: '**Complete linkage disequilibrium caveat.** Mohanan 2017 reports that rs2295890
+  was in complete linkage disequilibrium with four other *NT5E* 5''-region SNPs in
+  its cohort -- rs9450278, rs9450279, rs4599602 and rs4458647 -- so in that dataset
+  the column may equivalently be derived from any of the five markers, and the effect
+  cannot be attributed to rs2295890 specifically. A paper that genotypes one of the
+  other four and reports it separately should record the alias here rather than registering
+  a sibling canonical, unless it also breaks the LD block. Variant-carrier rate in
+  the founding cohort was 15 of 48 successfully genotyped patients (31%), with a variant-allele
+  frequency of 0.18 matching the 1000 Genomes expectation. Mohanan 2017 states this
+  is the first report of an *NT5E* polymorphism affecting fludarabine pharmacokinetics
+  and that the functional mechanism was still under investigation, so the coefficient
+  should be treated as an empirical cohort association rather than an established
+  transporter- or enzyme-mediated effect; scope is `specific` for that reason as well
+  as because the affected parameter is paper-defined. Distinct from the nucleoside-transporter
+  SNPs screened but not retained in the same analysis (*SLC28A3*/CNT3 rs7853758, *SLC29A1*/hENT1
+  rs747199) and from *NT5C2* rs4917996, which is a different 5''-nucleotidase gene
+  (cytosolic NT5C2 rather than ecto-5''-nucleotidase NT5E); those three are carried
+  in that model''s `covariatesDataExcluded` because no coefficient was reported for
+  any of them. Promote to general if a second paper ratifies the same carrier-versus-GG
+  semantics.'
+gloss: canonical for NT5E (CD73) 5'-UTR rs2295890 G>C variant-allele carrier indicator
+section: Pharmacogenomic SNPs

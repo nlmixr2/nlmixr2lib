@@ -107,8 +107,8 @@ Wattanakul_2024_primaquine <- function() {
     # Q/F_CPQ = Q/F_PQ (QCPQ = QPQ in $PK; Table 2 lists the same
     # 0.400 (19.4% RSE) estimate on both rows with footnote c).
     lq_milk    <- log(0.400);      label("Apparent inter-compartmental clearance Q/F between the central and breast-milk compartments, shared by primaquine and carboxyprimaquine (L/h)")  # Table 2 'Q/F PQ (L/h) 0.400' and 'Q/F CPQ (L/h) 0.400' footnote c; $THETA 8
-    pcmilk     <- 0.376;           label("Milk:plasma partition coefficient PC_PQ, the fraction of primaquine freely distributed to breast milk (unitless)")           # Table 2 'PC PQ 0.376 (3.70% RSE)'; $THETA 9
-    pcmilk_cpq <- 0.00889;         label("Milk:plasma partition coefficient PC_CPQ, the fraction of carboxyprimaquine freely distributed to breast milk (unitless)")   # Table 2 'PC CPQ 0.00889 (3.13% RSE)'; $THETA 10
+    kp_milk     <- 0.376;           label("Milk:plasma partition coefficient PC_PQ, the fraction of primaquine freely distributed to breast milk (unitless)")           # Table 2 'PC PQ 0.376 (3.70% RSE)'; $THETA 9
+    kp_milk_cpq <- 0.00889;         label("Milk:plasma partition coefficient PC_CPQ, the fraction of carboxyprimaquine freely distributed to breast milk (unitless)")   # Table 2 'PC CPQ 0.00889 (3.13% RSE)'; $THETA 10
 
     # Capillary:venous conversion factors. Note the Table 2 value for
     # primaquine (0.898) is used, not the 0.902 quoted in the Results
@@ -238,9 +238,9 @@ Wattanakul_2024_primaquine <- function() {
     kel     <- cl     / vc         # K23, PQ central -> CPQ central
     kel_cpq <- cl_cpq / vc_cpq     # K30, CPQ central -> elimination
 
-    k_central_milk         <- (q_milk / vc)     * pcmilk       # K28
+    k_central_milk         <- (q_milk / vc)     * kp_milk       # K28
     k_milk_central         <-  q_milk / vmilk                  # K82
-    k_central_milk_cpq     <- (q_milk / vc_cpq) * pcmilk_cpq   # K39
+    k_central_milk_cpq     <- (q_milk / vc_cpq) * kp_milk_cpq   # K39
     k_milk_central_cpq     <-  q_milk / vmilk                  # K93
 
     # ---- 4. Square-wave breastfeeding gate ----------------------------

@@ -1,0 +1,22 @@
+names:
+- CONMED_STATIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient coadministered a conmed_statin (HMG-CoA reductase inhibitor)
+  during the study, 0 = no conmed_statin coadministration.
+reference_category: 0 (no conmed_statin coadministration).
+example_models:
+- Martinez_2019_alirocumab.R
+- Wright_2025_colchicine.R
+- Nicolas_2019_alirocumab.R
+- Friedrich_2014_evacetrapib_ldl.R
+- Friedrich_2014_evacetrapib_hdl.R
+- Aziz_2025_T2DM_egfr.R
+notes: Per-model `covariateData[[CONMED_STATIN]]$notes` must document which statins
+  and dose thresholds are included in the "CONMED_STATIN = 1" category, since inclusion
+  criteria vary by study. Martinez 2019 codes CONMED_STATIN = 1 for coadministration
+  of rosuvastatin (< 20 mg/day), atorvastatin (< 40 mg/day), or simvastatin (any dose);
+  other conmed_statin regimens are coded as 0.
+gloss: canonical for concomitant conmed_statin (HMG-CoA reductase inhibitor) therapy
+section: Concomitant / prior medication

@@ -9,6 +9,7 @@ Denti_2010_glucoseMinimal <- function() {
   )
   vignette <- "Denti_2010_glucoseMinimal"
   paper_specific_compartments <- c("insulin_action")
+  paper_specific_parameters <- c("lsi")
 
   units <- list(
     time = "min",

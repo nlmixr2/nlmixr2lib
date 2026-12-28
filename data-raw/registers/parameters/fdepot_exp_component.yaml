@@ -1,0 +1,15 @@
+names:
+- fdepot_exp_component
+type: paper-named-param
+role: 'Initial offset of a time-varying relative bioavailability from its steady-state
+  asymptote, `fdepot(0) - fdepot_exp_inf`, which decays as `exp(-fdepot_exp_kdes *
+  t)` (unitless). Signed: positive when bioavailability falls over treatment, negative
+  when it rises.'
+example_models: Tate_2018_abemaciclib.R
+notes: The bioavailability counterpart of `cl_exp_component`; maintainers' ruling
+  2026-09-21. Typed `paper-named-param` rather than `bare-pk` because it is signed
+  and must never be log-transformed. Never use it as a bioavailability in its own
+  right -- it is the decaying part only, the failure the `cl_exp_component` naming
+  warns against.
+gloss: canonical bare decaying component of a time-varying relative bioavailability
+section: Paper-named mechanistic parameters

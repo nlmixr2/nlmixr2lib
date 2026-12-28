@@ -1,0 +1,441 @@
+---
+title: "PK1 bound and free doxorubicin (Thomson 1999)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PK1 bound and free doxorubicin (Thomson 1999)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+PK1 (FCE28068) is doxorubicin conjugated through a peptidyl linker to an
+N-(2-hydroxypropyl)methacrylamide (HPMA) copolymer. Thomson 1999 analysed the
+plasma concentrations of polymer-bound doxorubicin and of free (unconjugated)
+doxorubicin from its first-in-human phase I study as two separate population
+models. Both are packaged here, with this one article covering both.
+
+* Citation: `r rxode2::rxode(readModelDb("Thomson_1999_doxorubicin_hpma_bound"))$reference`
+* Bound doxorubicin: `r rxode2::rxode(readModelDb("Thomson_1999_doxorubicin_hpma_bound"))$description`
+* Free doxorubicin: `r rxode2::rxode(readModelDb("Thomson_1999_doxorubicin_hpma_free"))$description`
+* Article: <https://doi.org/10.1038/sj.bjc.6690657>
+
+# Population
+
+Thirty-three adults (18 male, 15 female) with solid tumours refractory or
+resistant to conventional treatment contributed concentrations. Ages ranged
+from 34 to 78 years (median 58), body surface area from 1.4 to 2.2 m^2 (median
+1.7), weight from 41 to 103 kg (median 67) and height had a median of 1.7 m.
+ECOG performance status was 0 in 7, 1 in 22 and 2 in 4 patients. Renal and
+hepatic function were essentially normal: estimated creatinine clearance was
+31-165 mL/min (three patients below 50 mL/min), no patient had a raised
+bilirubin and albumin was 31-47 g/L.
+
+PK1 was given intravenously every 3 weeks at 20, 40 and 80 mg/m^2
+(doxorubicin-equivalent; three patients each, 5-min slow bolus), 120 mg/m^2
+(three patients) and 180 mg/m^2 (six patients) over 0.5-0.75 h, and 240, 280
+and 320 mg/m^2 (six patients each) over 1-1.5 h. Absolute doses ranged from 33
+to 670 mg with a median of 345 mg. The bound analysis used 388 concentrations
+and the free analysis 379, each with one outlier removed. The paper has no
+demographics table; the values above come from its Results ("Patients"). The
+same information is in the models' `population` metadata.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. The
+table collects them.
+
+| Model | Parameter / equation | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| bound | `lcl` | 0.194 L/h | Table 1, 'Model including dose' |
+| bound | `lvc` | 4.48 L | Table 1, 'Model including dose' |
+| bound | `lvp` | 7.94 L | Table 1, 'Model including dose' |
+| bound | `lq` | 0.685 L/h | Table 1, 'Model including dose' |
+| bound | `e_dose_vc` | 0.000737 per mg, centred on 345 mg | Table 1 and footnote; Results ('0.07% for every 1 mg above and below 345 mg') |
+| bound | `etalcl`, `etalvc`, `etalvp`, `etalq` | 35%, 27%, 43%, 56% CV, stored as CV^2 | Table 1, 'Model including dose' |
+| bound | `propSd`, `addSd` | sqrt(0.0162), sqrt(1.19) ug/mL | Table 1 'Residual error 1' and '2'; footnote gives `c = pred * exp(e1) + e2` |
+| free | `lcl` | 180 L/h | Table 3, 'Full model' (Table 2 model 13) |
+| free | `lvc` | 1450 L | Table 3, 'Full model' |
+| free | `lvp` | 21 300 L | Table 3, 'Full model' |
+| free | `lq` | 6950 L/h | Table 3, 'Full model' |
+| free | `e_dose_vc`, `e_dose_vp` | 0.0013, -0.0013 per mg, centred on 345 mg | Table 3 and footnote; Results ('a 0.13% change in both V1 and V2 with a 1 mg change in dose from 345 mg') |
+| free | `e_ht_vp` | 2.95 per m, centred on 1.7 m | Table 3; Results ('a 29.5% change in V2 with a 0.1 m change in height from 1.7 m') |
+| free | `etalcl`, `etalvc`, `etalvp`, `etalq` | 33%, 58%, 57%, 128% CV, stored as CV^2 | Table 3, 'Full model' |
+| free | `propSd` | 0.40 | Table 3 'Residual error 40%'; footnote gives `c = pred * exp(e)` |
+| both | two-compartment, zero-order input | | Methods ('Data analysis'); Results (biexponential better than monoexponential) |
+| both | `V = theta1 * (1 + theta2 * (factor - median))` | | Methods covariate structure; Tables 1 and 3 footnotes |
+
+# Typical-value checks against the published numbers
+
+The paper reports the population V1 of bound doxorubicin at the extremes of
+dose, the derived distribution and elimination half-lives and the derived
+Vss. The last two are medians of the individual post hoc estimates, so the
+typical values should be close to them but need not equal them.
+
+```{r typical}
+hl2 <- function(cl, v1, v2, q) {
+  k10 <- cl / v1
+  k12 <- q / v1
+  k21 <- q / v2
+  s <- k10 + k12 + k21
+  d <- sqrt(s^2 - 4 * k10 * k21)
+  log(2) / c(alpha = (s + d) / 2, beta = (s - d) / 2)
+}
+
+v1_bound <- function(dose) 4.48 * (1 + 0.000737 * (dose - 345))
+hl_bound <- hl2(0.194, v1_bound(345), 7.94, 0.685)
+hl_free <- hl2(180, 1450, 21300, 6950)
+
+typ <- data.frame(
+  check = c(
+    "Bound V1 at 33 mg (L)", "Bound V1 at 670 mg (L)",
+    "Bound distribution t1/2 (h)", "Bound elimination t1/2 (h)",
+    "Bound Vss (L)",
+    "Free distribution t1/2 (h)", "Free elimination t1/2 (h)",
+    "Free Vss (L)"
+  ),
+  published = c(3.4, 5.6, 2.7, 49, 12, 0.13, 85, 22883),
+  model = c(
+    v1_bound(33), v1_bound(670),
+    hl_bound[["alpha"]], hl_bound[["beta"]],
+    4.48 + 7.94,
+    hl_free[["alpha"]], hl_free[["beta"]],
+    1450 + 21300
+  )
+) |>
+  mutate(pct_diff = 100 * (model - published) / published)
+knitr::kable(typ, digits = c(0, 3, 3, 1))
+
+stopifnot(all(abs(typ$pct_diff) < 10))
+```
+
+The V1 range is reproduced only by the centred form of the dose effect
+(`1 + 0.000737 * (DOSE - 345)`); the uncentred form printed in the abstract
+would give 4.6 L at 33 mg and 6.7 L at 670 mg.
+
+# Cross-check between the two models: patient 26
+
+The Discussion gives the population-predicted peaks of one patient (patient
+26) from both models: 104.3 ug/mL bound and 82 ng/mL free. The patient's dose
+and infusion duration are not printed. Solving the bound model for the dose
+that gives a 104.3 ug/mL peak over a 1 to 1.5 h infusion and then predicting
+the free peak at that dose tests that the two models were transcribed on a
+common dose scale (dose in mg, centring on 345 mg, ug/mL against ng/mL).
+
+```{r patient26}
+mod_bound <- rxode2::rxode2(readModelDb("Thomson_1999_doxorubicin_hpma_bound"))
+mod_free <- rxode2::rxode2(readModelDb("Thomson_1999_doxorubicin_hpma_free"))
+typ_bound <- rxode2::zeroRe(mod_bound)
+typ_free <- rxode2::zeroRe(mod_free)
+
+peak_typ <- function(m, dose, dur, ht = 170) {
+  obs_t <- seq(0.005, 3, by = 0.005)
+  ev <- data.frame(
+    id = 1, time = c(0, obs_t), evid = c(1, rep(0, length(obs_t))),
+    amt = c(dose, rep(0, length(obs_t))), dur = c(dur, rep(NA, length(obs_t))),
+    cmt = "central", DOSE = dose, HT = ht
+  )
+  max(as.data.frame(rxode2::rxSolve(m, ev))$Cc)
+}
+
+p26 <- lapply(c(1, 1.25, 1.5), function(dur) {
+  dose <- uniroot(function(d) peak_typ(typ_bound, d, dur) - 104.3, c(100, 700))$root
+  data.frame(infusion_h = dur, dose_mg = dose, free_peak = peak_typ(typ_free, dose, dur))
+}) |>
+  bind_rows()
+knitr::kable(p26, digits = c(2, 0, 1), caption = "Free-doxorubicin peak (ng/mL) at the dose that gives the published bound peak; published free peak 82 ng/mL.")
+
+stopifnot(all(p26$dose_mg > 33 & p26$dose_mg < 670))
+stopifnot(min(abs(p26$free_peak - 82) / 82) < 0.15)
+```
+
+The implied dose (about 600-640 mg, i.e. 320 mg/m^2 at a body surface area
+near 2 m^2) is inside the studied range, and the free peak it predicts is
+within 4-23% of the published 82 ng/mL depending on the unknown infusion
+duration and height. A transcription error in the dose scale or in the
+1000-fold unit difference would put the two predictions orders of magnitude
+apart.
+
+# Virtual cohort
+
+Twenty-five virtual patients per dose level (200 in all). Body surface area
+and height are drawn from normal distributions around the published medians,
+truncated to the reported BSA range; the absolute dose is the mg/m^2 level
+times BSA. Infusion durations follow the protocol: 5 min at 20-80 mg/m^2,
+0.5 h at 120 mg/m^2, 0.75 h at 180 mg/m^2 and 1 h at 240-320 mg/m^2.
+
+```{r cohort}
+set.seed(19990601)
+rxode2::rxSetSeed(19990601)
+
+levels_mgm2 <- c(20, 40, 80, 120, 180, 240, 280, 320)
+inf_dur <- c(5 / 60, 5 / 60, 5 / 60, 0.5, 0.75, 1, 1, 1)
+n_per <- 25L
+
+draw_trunc <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n, mean, sd)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+subjects <- data.frame(
+  id = seq_len(n_per * length(levels_mgm2)),
+  level = rep(levels_mgm2, each = n_per),
+  dur = rep(inf_dur, each = n_per),
+  BSA = draw_trunc(n_per * length(levels_mgm2), 1.75, 0.18, 1.4, 2.2),
+  HT = draw_trunc(n_per * length(levels_mgm2), 170, 8, 150, 195)
+) |>
+  mutate(DOSE = level * BSA, treatment = paste(level, "mg/m^2"))
+
+obs_times <- c(
+  seq(0, 2, by = 0.05), 2.5, 3, 4, 6, 8, 12, 16, 24, 36, 48, 72, 96,
+  120, 144, 168, 192, 240, 288, 360
+)
+
+events <- bind_rows(
+  subjects |> mutate(time = 0, evid = 1L, amt = DOSE, cmt = "central"),
+  subjects |>
+    select(-dur) |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", dur = NA_real_)
+) |>
+  arrange(id, time, desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+keep_cols <- c("treatment", "level", "DOSE")
+sim_bound <- as.data.frame(rxode2::rxSolve(mod_bound, events, keep = keep_cols)) |>
+  mutate(analyte = "bound (ug/mL)")
+sim_free <- as.data.frame(rxode2::rxSolve(mod_free, events, keep = keep_cols)) |>
+  mutate(analyte = "free (ng/mL)")
+sim <- bind_rows(sim_bound, sim_free)
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Replicate published figures
+
+## Figure 2: typical profiles at four dose levels
+
+Figure 2 shows patients 3 (20 mg/m^2), 9 (80 mg/m^2), 16 (180 mg/m^2) and 24
+(240 mg/m^2) with time on a log scale. The population-predicted curves below
+use a body surface area of 1.7 m^2 and a height of 1.7 m.
+
+```{r fig2}
+fig2_lv <- c(20, 80, 180, 240)
+fig2_dur <- c(5 / 60, 5 / 60, 0.75, 1)
+fig2_t <- exp(seq(log(0.02), log(400), length.out = 200))
+fig2_ev <- bind_rows(lapply(seq_along(fig2_lv), function(i) {
+  dose <- fig2_lv[i] * 1.7
+  data.frame(
+    id = i, time = c(0, fig2_t), evid = c(1L, rep(0L, length(fig2_t))),
+    amt = c(dose, rep(0, length(fig2_t))), dur = c(fig2_dur[i], rep(NA, length(fig2_t))),
+    cmt = "central", DOSE = dose, HT = 170, panel = paste(fig2_lv[i], "mg/m^2")
+  )
+}))
+fig2 <- bind_rows(
+  as.data.frame(rxode2::rxSolve(typ_bound, fig2_ev, keep = "panel")) |> mutate(analyte = "A: bound (ug/mL)"),
+  as.data.frame(rxode2::rxSolve(typ_free, fig2_ev, keep = "panel")) |> mutate(analyte = "B: free (ng/mL)")
+) |>
+  filter(time > 0)
+
+ggplot(fig2, aes(time, Cc, colour = panel)) +
+  geom_line() +
+  scale_x_log10() +
+  scale_y_log10() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Time after start of dose (h)", y = "Concentration", colour = "Dose",
+       title = "Replicates Figure 2 of Thomson 1999 (population predictions)")
+```
+
+## Simulated variability by dose level
+
+```{r vpc, fig.height = 6}
+vpc <- sim |>
+  filter(time > 0) |>
+  group_by(analyte, level, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  filter(level %in% c(20, 120, 320))
+
+ggplot(vpc, aes(time, p50, colour = factor(level), fill = factor(level))) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  facet_wrap(~analyte, scales = "free_y") +
+  labs(x = "Time after start of dose (h)", y = "Concentration",
+       colour = "mg/m^2", fill = "mg/m^2",
+       title = "Simulated median and 90% interval, 25 patients per level")
+```
+
+## Figure 3: bound-to-free ratio at the first sample
+
+Figure 3 plots the bound-to-free ratio at the first sample (5 min for doses
+below 200 mg, 15 min for doses above) against the PK1 dose, on a log axis
+running from 10 to 10 000.
+
+```{r fig3}
+first_sample <- sim |>
+  mutate(t_first = ifelse(DOSE < 200, 0.1, 0.25)) |>
+  filter(abs(time - t_first) < 1e-8) |>
+  select(id, DOSE, analyte, Cc) |>
+  tidyr::pivot_wider(names_from = analyte, values_from = Cc) |>
+  mutate(ratio = 1000 * `bound (ug/mL)` / `free (ng/mL)`)
+
+ggplot(first_sample, aes(DOSE, ratio)) +
+  geom_point(alpha = 0.5) +
+  scale_y_log10(limits = c(10, 10000)) +
+  labs(x = "PK1 dose (mg)", y = "Ratio of bound to free doxorubicin",
+       title = "Replicates Figure 3 of Thomson 1999 (simulated)")
+
+summary(first_sample$ratio)
+
+stopifnot(
+  median(first_sample$ratio) > 200,
+  median(first_sample$ratio) < 3000
+)
+```
+
+The first-sample grid point used here is 0.1 h for doses below 200 mg (the
+simulation grid has no 5-min point) and 0.25 h otherwise. The simulated
+ratios have a median of several hundred and span roughly 100 to several
+thousand, the same order of magnitude as the paper's "concentrations around
+1000 times lower than bound doxorubicin values" and inside the 100-10 000
+band of Figure 3. Neither model carries a per-patient free fraction, so the
+simulated spread comes only from the two models' independent random effects;
+the wider variability the authors saw at high doses, which they attribute to
+the formulation, is not a feature of the models.
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated single-dose profiles, per analyte,
+compared with the paper's medians of the individual (post hoc) estimates:
+elimination half-life 49 h (bound) and 85 h (free), Vss 12 L (bound) and
+22 883 L (free), and the population clearance. The free-doxorubicin
+concentrations are converted to ug/mL first so that both analytes give
+clearance in L/h and volume in L.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  mutate(
+    Cc = ifelse(analyte == "free (ng/mL)", Cc / 1000, Cc),
+    treatment = ifelse(analyte == "free (ng/mL)", "free", "bound")
+  ) |>
+  select(id, time, Cc, treatment)
+
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- bind_rows(
+  subjects |> mutate(treatment = "bound"),
+  subjects |> mutate(treatment = "free")
+) |>
+  transmute(id, time = 0, amt = DOSE, dur, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, duration = "dur", route = "intravascular")
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+  cl.obs = TRUE, vss.iv.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~half.life, ~cl.obs, ~vss.iv.obs,
+  "bound", 49, 0.194, 12,
+  "free", 85, 180, 22883
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = c("half.life", "cl.obs", "vss.iv.obs"),
+  units = c(half.life = "h", cl.obs = "L/h", vss.iv.obs = "L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (median of 200 virtual patients) against the published medians. * differs by >20%.")
+
+nca_wide <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("half.life", "cl.obs", "vss.iv.obs")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  left_join(
+    tidyr::pivot_longer(published, -treatment, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  )
+stopifnot(all(abs(nca_wide$med - nca_wide$ref) / nca_wide$ref < 0.2))
+```
+
+The published clearances are population (typical) values and the half-lives
+and Vss are medians of the individual estimates, so the medians of the
+simulated individual NCA values are the matching statistic.
+
+# Assumptions and deviations
+
+- **Two separate models.** The paper fitted bound and free doxorubicin
+  separately, and they are packaged as two models. The free model's
+  parameters are apparent values relative to the whole PK1 dose; the
+  formulation carries a small and variable free fraction that is absorbed into
+  them. The model does not describe release of doxorubicin from the polymer.
+- **Final models.** The bound model is Table 1 'Model including dose', which
+  the abstract states is the final model. The free model is Table 3 'Full
+  model' (Table 2 model 13).
+- **Centred covariate effects.** The abstract prints the dose effects as
+  `1 + 0.00074 * dose` and `1 + 0.0013 * dose` and the height effect as
+  `1 + 2.95 * height`. The Methods covariate structure, the Table 1 and 3
+  footnotes and the Results all centre them (dose on 345 mg, height on
+  1.7 m), and the published V1 range (3.4 L at 33 mg, 5.6 L at 670 mg) is
+  reproduced only by the centred form, so the centred form is used. The
+  covariate `HT` is in cm, so the model uses `HT / 100 - 1.7`.
+- **IIV scale.** Tables 1 and 3 give interpatient variability as CV% for an
+  exponential model. The maintainers converted it as omega^2 = CV^2, the
+  convention the same author group printed next to omega^2 in Thomson 1989
+  (lisinopril: omega^2 0.266 reported as 52%, which is sqrt(0.266)). The
+  alternative omega^2 = log(1 + CV^2) differs little for the bound model
+  (largest change 0.31 to 0.27 for Q) but substantially for Q of free
+  doxorubicin (1.64 against 0.97).
+- **Unprinted covariances.** For bound doxorubicin the paper reports that
+  allowing covariance between the random effects improved the fit, but it does
+  not print the covariances. The etas are independent here, which may
+  overstate the variability of derived quantities such as half-lives. For free
+  doxorubicin no covariance could be estimated.
+- **Residual-error scale.** The bound model's residual terms are printed raw
+  (0.0162 and 1.19) while IIV is converted to CV%. They are read as NONMEM
+  SIGMA variances: as an SD, 0.0162 would be a 1.6% exponential error, below
+  the 6.3-10.7% assay CV. The exponential errors are encoded as proportional,
+  which is how NONMEM's first-order method fits them.
+- **Dose and infusion records.** The `DOSE` covariate is the absolute PK1
+  dose in mg doxorubicin-equivalent and must equal the dose amount of the
+  course. Infusion durations in the virtual cohort take one value inside each
+  protocol range (0.5 h at 120 mg/m^2, 0.75 h at 180 mg/m^2, 1 h at
+  240-320 mg/m^2); the paper does not give individual durations.
+- **Cohort.** BSA and height are drawn from normal distributions around the
+  published medians (BSA truncated to the 1.4-2.2 m^2 range reported); the
+  paper gives no distributions. The cohort has 25 patients per dose level,
+  not the trial's 3 or 6.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  as of 2026-12-24.

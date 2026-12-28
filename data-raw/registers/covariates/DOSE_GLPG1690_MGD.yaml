@@ -1,0 +1,26 @@
+names:
+- DOSE_GLPG1690_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Total daily GLPG1690 (ziritaxestat) dose, in mg/day, summed across the
+  day's administrations (600 mg once daily -> 600; 150 mg twice daily -> 300). For
+  a single-dose record it is the administered dose. Time-fixed per subject within
+  a regimen.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- Taneja 2019 Sect. 3.2 and Fig. 3.'
+  from: bullet
+example_models: Taneja_2019_glpg1690.R
+notes: 'Reference: enters the linear dose-dependent clearance `cl <- exp(lcl + etalcl)
+  * (1 - e_dose_glpg1690_mgd_cl * DOSE_GLPG1690_MGD)` of `Taneja_2019_glpg1690.R`
+  (Taneja 2019 Sect. 3.2 `CL_i(DOSE) = TVCL_i * (1 - CLSLP * DOSE)`, Table 3 slope
+  0.000415 per mg). A value of 0 gives the dose-independent typical CL/F of 23.3 L/h.
+  Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: [[DOSE_ELAGOLIX_MGD]],
+  [[DOSE_LOR_MGD]], [[DOSE_TPM_MGD]]). The total DAILY dose rather than the per-administration
+  amount is identified from Taneja 2019 Table 4, which prints identical steady-state
+  AUC and identical 95% CI for the QD and BID rows of every total daily dose; that
+  holds only if both regimens share one clearance. Distinct from the rxode2 / nlmixr2
+  event column `amt`.'
+gloss: canonical for total daily GLPG1690 dose
+section: Drug exposure metrics

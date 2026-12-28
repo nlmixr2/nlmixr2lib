@@ -1,0 +1,21 @@
+names:
+- FORM_ABEMACICLIB_C2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = abemaciclib 50 mg capsule with 50% w/w drug load (formulation C2),
+  0 = any other formulation. Per-dose-record property.
+reference_category: 0 (drug-in-capsule C1 or oral solution).
+source_aliases:
+- alias: FORMU
+  note: '`FORMU` -- Chigutsa 2020 (doi:10.1002/psp4.12544) supplementary control stream,
+    `FORMU == 3`.'
+  from: bullet
+example_models:
+- Chigutsa_2026_abemaciclib.R
+- Chigutsa_2020_abemaciclib.R
+- Chigutsa_2020_abemaciclib_updated.R
+notes: Member of the `FORM_<drug>_<formulation>` family; sibling of `FORM_ABEMACICLIB_C3`,
+  the two are mutually exclusive.
+gloss: canonical for abemaciclib 50% w/w capsule (C2) formulation indicator
+section: Formulation / assay / study

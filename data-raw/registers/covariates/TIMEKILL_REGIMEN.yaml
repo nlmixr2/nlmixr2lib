@@ -1,0 +1,16 @@
+names:
+- TIMEKILL_REGIMEN
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Experiment-condition indicator: 1 = meropenem alone, 2 = colistin alone,
+  3 = combination, 4/5 = control (no drug)'
+reference_category: 4 (control)
+source_aliases:
+- alias: TYPE
+  note: '`TYPE` -- spelling in `Mohamed_2016_colistin_meropenem.R`.'
+  from: bullet
+example_models: Mohamed_2016_colistin_meropenem.R
+notes: 'Drives MERO/COL/CONTR indicator flags inside model(). Source: .mod $INPUT.'
+gloss: canonical for drug regimen of an in-vitro time-kill experiment
+section: Drug exposure metrics

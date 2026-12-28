@@ -1,0 +1,29 @@
+names:
+- FORM_UBROGEPANT_HME
+type: binary
+scope: specific
+units: (binary)
+description: Ubrogepant low-compression hot-melt extrusion (HME) tablet, 1 = HME,
+  0 = spray-dried oral compressed tablet (SD-OCT)
+reference_category: 0 (SD-OCT, the phase II formulation)
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- source spelling in `Li_2020_ubrogepant.R`, `Li_2020_ubrogepant_placebodelinked.R`;
+    no value transformation.'
+  from: bullet
+- alias: FORM
+  note: '`FORM` -- Li 2020 supplementary NONMEM code (1 = SD-OCT, 4 = low-compression
+    HME tablet; other codes are formulations not used in the E-R model); derive `FORM_UBROGEPANT_HME
+    = as.integer(FORM == 4)`.'
+  from: bullet
+example_models:
+- Li_2020_ubrogepant.R
+- Li_2020_ubrogepant_placebodelinked.R
+notes: Per-dose formulation switch for ka, F1 and the absorption lag (supplementary
+  code FORM = 1 for SD-OCT and FORM = 4 for the low-compression HME tablet, 'HME_Low'
+  in Figures 2 and S7). All E-R data came from SD-OCT; the HME branch is used for
+  the phase III dose predictions (Figures 2 to 4). The SD-OCT bioavailability carries
+  the migraine-attack reduction of the control stream; the HME branch has none, as
+  written in the code. Member of the auto-approved `FORM_<drug>_<formulation>` family.
+gloss: canonical for ubrogepant low-compression hot-melt extrusion tablet
+section: Formulation / assay / study

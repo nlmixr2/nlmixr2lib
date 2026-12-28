@@ -1,0 +1,50 @@
+names:
+- fu_lung
+- fu_mps
+- fu_kidney
+- fu_other
+type: paper-named-param
+role: Bare dimensionless fractions (in [0, 1]) giving, for each named organ, the share
+  of the compartment's material that is freely circulating (unbound) and therefore
+  available to leave the organ by perfusion, `fu_<organ> * Q * C`; the complementary
+  bound share `(1 - fu_<organ>)` is what undergoes first-order excretion. Founded
+  by the Parrot 2025 silica-nanoparticle mPBPK, where the unbound fraction is the
+  central determinant of biodistribution. The token after `fu_` is a canonical **organ**
+  compartment (`lung`, `mps`, `kidney`, `other`); the derived `model()`-block quantity
+  keeps the same name.
+source_aliases:
+- alias: f_lu
+  note: '`f_lu`, `f_mps`, `f_k`, `f_0` -- Parrot 2025 Table 3 and Equations 1-7 (fractions
+    of freely circulating / unbound nanoparticles in lungs, MPS, kidneys and the rest-of-body
+    compartment).'
+  from: header
+- alias: f_mps
+  note: '`f_lu`, `f_mps`, `f_k`, `f_0` -- Parrot 2025 Table 3 and Equations 1-7 (fractions
+    of freely circulating / unbound nanoparticles in lungs, MPS, kidneys and the rest-of-body
+    compartment).'
+  from: header
+- alias: f_k
+  note: '`f_lu`, `f_mps`, `f_k`, `f_0` -- Parrot 2025 Table 3 and Equations 1-7 (fractions
+    of freely circulating / unbound nanoparticles in lungs, MPS, kidneys and the rest-of-body
+    compartment).'
+  from: header
+- alias: f_0
+  note: '`f_lu`, `f_mps`, `f_k`, `f_0` -- Parrot 2025 Table 3 and Equations 1-7 (fractions
+    of freely circulating / unbound nanoparticles in lungs, MPS, kidneys and the rest-of-body
+    compartment).'
+  from: header
+example_models:
+- Parrot_2025_silica_meso_mouse.R
+- Parrot_2025_silica_cdots_human.R
+notes: Registered 2026-12-24 with the Parrot 2025 extraction (PMC12825016; maintainers'
+  ruling in answer to the naming sidecar). Bare, paralleling the plasma `fu` and its
+  relatives (`fumin`, `fumax`, `fucoef`, `fupow`), which are all bare; a logit form
+  would be the only transformed member of the family. An **organ** token (`fu_lung`)
+  is a per-tissue unbound fraction of this family; a **species** token (`fu_mouse`
+  / `fu_human`) is a plasma-`fu` stratum from the stratifier ratified 2026-12-19 --
+  the shared `fu_<token>` shape is two distinct concepts, distinguished by whether
+  the token is an organ or a species. They cannot collapse onto `kp_<tissue>` partition
+  coefficients, because `(1 - fu_<organ>)` drives the bound-fraction excretion terms,
+  not a partition equilibrium.
+gloss: canonical per-organ unbound (freely circulating) fractions
+section: Paper-named mechanistic parameters

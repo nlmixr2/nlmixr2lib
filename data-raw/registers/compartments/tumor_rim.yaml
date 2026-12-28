@@ -1,0 +1,26 @@
+names:
+- tumor_rim
+role: 'The infiltrative, non-contrast-enhancing rim of a solid brain tumour, where
+  tight junctions of the blood-brain-tumour barrier are still largely intact so drug
+  delivery resembles normal parenchyma more than it resembles the tumour interior.
+  First member of the spatial `tumor_<region>` namespace: a state holding a drug CONCENTRATION
+  in a named spatial region of a tumour, for models that resolve intratumoural heterogeneity
+  in barrier integrity, interstitial pH and oedema-driven fluid dynamics.'
+source_aliases:
+- alias: CT1
+  note: '`CT1`, `T1`, `tumor mass 1`, `non-enhancing tumor`, `NET`.'
+  from: header
+- alias: T1
+  note: '`CT1`, `T1`, `tumor mass 1`, `non-enhancing tumor`, `NET`.'
+  from: header
+- alias: NET
+  note: '`CT1`, `T1`, `tumor mass 1`, `non-enhancing tumor`, `NET`.'
+  from: header
+example_models: Wickramasinghe_2025_abemaciclib_cns_pbpk.R
+notes: 'The `tumor_<region>` namespace is distinct from all three existing tumour-related
+  patterns: the bare `tumor` state holds a tumour SIZE in a TGI model, `tumor_size`
+  / `TS` is the TGI output state, and `is_tumor` / `int_tumor` are the extracellular
+  / intracellular sub-compartments of a permeability-limited PBPK tumour that is NOT
+  spatially resolved.'
+gloss: canonical infiltrative tumor-rim compartment
+section: PBPK permeability-limited tissue subcompartment suffixes (Gaohua 2023)

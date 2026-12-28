@@ -1,0 +1,446 @@
+---
+title: "Phenytoin sensitivity-analysis demonstration model (Braakman 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Phenytoin sensitivity-analysis demonstration model (Braakman 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Braakman_2022_phenytoin")()$meta$reference`
+* Article: <https://doi.org/10.1002/psp4.12755>
+
+Braakman, Pathmanathan and Moore 2022 is a white paper that proposes a
+framework for evaluating quantitative systems pharmacology (QSP) models:
+planning, verification, local and global sensitivity analysis,
+identifiability, estimation, validation and uncertainty quantification. It does
+not fit a model to data.
+
+To show how an inappropriate analysis misleads, the authors run one small
+pharmacokinetic model, a one-compartment model of phenytoin with first-order
+oral absorption and Michaelis-Menten elimination. They use it for two
+demonstrations:
+
+* **Figure 2.** Local sensitivity analysis (LSA) of Cmax ranks the parameters
+  differently at Km = 1.25 mg/L and at Km = 5 mg/L, and a Sobol global
+  sensitivity analysis (GSA) agrees with only one of them.
+* **Figure 3.** The same Sobol analysis ranks the parameters differently when
+  the quantity of interest is AUC rather than Cmax.
+
+That model is packaged here. Its four constants are illustrative values that
+the authors chose with citations to Allen 1979 and the phenytoin label. They
+are not estimates, so every one is `fixed()`. Use a fitted population model,
+such as `Yukawa_1990_phenytoin` or `Tanaka_2012_phenytoin`, for clinical
+phenytoin work. The authors deposited the MATLAB/SimBiology script that
+produced Figures 2-4. It fixes the structure and units exactly, and this
+article reproduces both published figures from the packaged model.
+
+```{r model}
+mod <- readModelDb("Braakman_2022_phenytoin")()
+mod
+```
+
+# Population
+
+There is no population. The model is a deterministic typical-value
+demonstration: no subjects, no fit, no between-subject variability and no
+residual error. The simulated scenario is a single 30 mg oral dose followed
+for 24 h (Figure 2 caption).
+
+```{r population}
+str(readModelDb("Braakman_2022_phenytoin")()$meta$population)
+```
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+knitr::kable(
+  data.frame(
+    Item = c(
+      "One compartment, first-order absorption",
+      "Michaelis-Menten elimination on concentration",
+      "lka", "lvc", "lvmax", "lkm", "addSd", "Dose and horizon"
+    ),
+    Value = c(
+      "d/dt(depot) = -ka * depot",
+      "d/dt(central) = ka * depot - Vmax * Cc / (Km + Cc)",
+      "log(0.8) 1/h", "log(42) L", "log(18.75) mg/h", "log(2.5) mg/L",
+      "0 (fixed)", "30 mg p.o. once, 24 h"
+    ),
+    Source = c(
+      "Supplement section 1: reaction 'Dose_Central -> Drug_Central', MassAction on ka_Central",
+      "Supplement section 1: reaction 'Drug_Central -> null', Henri-Michaelis-Menten on Vm_Central, Km_Central",
+      "Figure 2 caption; supplement ka_Central = 0.8 1/hour",
+      "Figure 2 caption; supplement compartment Central = 42 liter",
+      "Figure 2 caption; supplement Vm_Central = 18.75 milligram/hour",
+      "Figure 2 caption; supplement Km_Central = 2.5 milligram/liter",
+      "Not reported; zero keeps the observation statement valid",
+      "Figure 2 caption; supplement dose object 'singlePO', stopTime = 24"
+    )
+  )
+)
+```
+
+# Typical-value profiles
+
+The three Km values used in the paper: the nominal 2.5 mg/L and the two LSA
+points, 1.25 and 5 mg/L.
+
+```{r profiles}
+mod0 <- suppressWarnings(rxode2::zeroRe(mod))
+obs_times <- seq(0.1, 24, by = 0.1)
+ev <- data.frame(
+  id = 1L,
+  time = c(0, 0, obs_times),
+  evid = c(1L, 0L, rep(0L, length(obs_times))),
+  amt = c(30, 0, rep(0, length(obs_times))),
+  cmt = c("depot", rep("central", length(obs_times) + 1L))
+)
+
+solve_km <- function(km) {
+  out <- rxode2::rxSolve(
+    mod0,
+    events = ev,
+    params = c(lkm = log(km)),
+    returnType = "data.frame",
+    atol = 1e-12,
+    rtol = 1e-10
+  )
+  out$Km <- paste("Km =", km, "mg/L")
+  out
+}
+prof <- bind_rows(lapply(c(1.25, 2.5, 5), solve_km))
+
+ggplot(prof, aes(time, Cc, colour = Km)) +
+  geom_line() +
+  labs(x = "Time after a 30 mg oral dose (h)", y = "Phenytoin Cc (mg/L)", colour = NULL)
+```
+
+# Replicating Figure 2: local versus global sensitivity of Cmax
+
+SimBiology's local sensitivity with full normalisation is
+`|(p / C) * dC/dp|`, evaluated here by central differences on the log
+parameters. The paper reports it "at the time of Cmax". The table compares the
+packaged model with the bar heights in Figure 2, which the maintainers read
+off the published figure (accurate to about 0.02).
+
+```{r lsa}
+nominal <- c(lka = log(0.8), lvc = log(42), lvmax = log(18.75), lkm = log(2.5))
+
+conc_at <- function(p, t_eval) {
+  out <- rxode2::rxSolve(
+    mod0,
+    events = ev,
+    params = p,
+    returnType = "data.frame",
+    atol = 1e-12,
+    rtol = 1e-10
+  )
+  out <- out[out$time > 0, ]
+  if (is.null(t_eval)) max(out$Cc) else out$Cc[which.min(abs(out$time - t_eval))]
+}
+
+tmax_at <- function(km) {
+  p <- nominal
+  p[["lkm"]] <- log(km)
+  out <- rxode2::rxSolve(mod0, events = ev, params = p, returnType = "data.frame")
+  out <- out[out$time > 0, ]
+  out$time[which.max(out$Cc)]
+}
+
+local_sens <- function(km, t_eval) {
+  p0 <- nominal
+  p0[["lkm"]] <- log(km)
+  h <- 1e-4
+  vapply(
+    names(p0),
+    function(nm) {
+      up <- p0
+      dn <- p0
+      up[[nm]] <- p0[[nm]] + h
+      dn[[nm]] <- p0[[nm]] - h
+      abs((log(conc_at(up, t_eval)) - log(conc_at(dn, t_eval))) / (2 * h))
+    },
+    numeric(1)
+  )
+}
+
+tmax_5 <- tmax_at(5)
+tmax_125 <- tmax_at(1.25)
+c(tmax_Km5 = tmax_5, tmax_Km1.25 = tmax_125)
+
+lsa <- bind_rows(
+  data.frame(
+    panel = "2b: Km = 5, at its own tmax",
+    parameter = c("ka", "Vcentral", "Vmax", "Km"),
+    simulated = unname(local_sens(5, tmax_5)[c("lka", "lvc", "lvmax", "lkm")]),
+    published = c(0.17, 0.83, 0.17, 0.16)
+  ),
+  data.frame(
+    panel = "2a: Km = 1.25, at the Km = 5 tmax",
+    parameter = c("ka", "Vcentral", "Vmax", "Km"),
+    simulated = unname(local_sens(1.25, tmax_5)[c("lka", "lvc", "lvmax", "lkm")]),
+    published = c(0.10, 0.53, 0.60, 0.47)
+  ),
+  data.frame(
+    panel = "Km = 1.25, at its own tmax (not published)",
+    parameter = c("ka", "Vcentral", "Vmax", "Km"),
+    simulated = unname(local_sens(1.25, tmax_125)[c("lka", "lvc", "lvmax", "lkm")]),
+    published = NA_real_
+  )
+)
+
+lsa |>
+  mutate(simulated = round(simulated, 3)) |>
+  rename(
+    "Panel" = panel,
+    "Parameter" = parameter,
+    "Simulated |normalised sensitivity|" = simulated,
+    "Figure 2 bar" = published
+  ) |>
+  knitr::kable()
+
+# Deterministic solve against digitised bars: the only error is the reading
+# of the bar heights, so a tight absolute bound is correct.
+chk_lsa <- lsa[!is.na(lsa$published), ]
+stopifnot(all(abs(chk_lsa$simulated - chk_lsa$published) < 0.03))
+```
+
+Panel 2b reproduces at its own tmax (3.2 h). Panel 2a reproduces only when
+the Km = 1.25 mg/L sensitivities are read at 3.2 h, the Cmax time of the
+Km = 5 mg/L run, and not at its own Cmax time of 2.1 h. The deposited script
+does exactly this: it takes `idxMaxKa` from `simdataOriginal` (the Km = 5 run)
+for both panels. Read at the true Cmax time (last row block), Vcentral
+rather than Vmax ranks first and ka rather than Km ranks last. The paper's
+point stands either way, because the Km = 1.25 ranking differs from both the
+Km = 5 ranking and the GSA ranking.
+
+# Replicating Figures 2c and 3: Sobol indices for Cmax and AUC
+
+The paper samples all four parameters uniformly between 50% and 200% of their
+nominal values and computes first-order and total-effect Sobol indices of Cmax
+and of AUC(0.1-24 h) (trapezoidal on the 0.1 h output grid). Here the
+Saltelli 2010 first-order and Jansen total-effect estimators are used with
+5000 base samples (30000 solves). The draws use base R's generator, so they
+do not depend on the rxode2 version.
+
+```{r sobol}
+set.seed(20220310)
+n_base <- 5000L
+nominal_lin <- c(ka = 0.8, vc = 42, vmax = 18.75, km = 2.5)
+draw <- function(n) {
+  vapply(nominal_lin, function(v) stats::runif(n, v / 2, 2 * v), numeric(n))
+}
+mat_a <- draw(n_base)
+mat_b <- draw(n_base)
+mats <- list(A = mat_a, B = mat_b)
+for (j in seq_along(nominal_lin)) {
+  ab <- mat_a
+  ab[, j] <- mat_b[, j]
+  mats[[paste0("AB", j)]] <- ab
+}
+all_p <- do.call(rbind, mats)
+pars <- data.frame(
+  lka = log(all_p[, "ka"]),
+  lvc = log(all_p[, "vc"]),
+  lvmax = log(all_p[, "vmax"]),
+  lkm = log(all_p[, "km"])
+)
+ev_gsa <- data.frame(
+  time = c(0, obs_times),
+  evid = c(1L, rep(0L, length(obs_times))),
+  amt = c(30, rep(0, length(obs_times))),
+  cmt = c("depot", rep("central", length(obs_times)))
+)
+# The model has no etas, so rxode2 warns about a multi-subject solve
+# without omega; each row of pars is one parameter set by design.
+sim <- suppressWarnings(rxode2::rxSolve(
+  mod0,
+  events = ev_gsa,
+  params = pars,
+  nSub = nrow(pars),
+  returnType = "data.frame"
+))
+qoi <- sim |>
+  arrange(sim.id, time) |>
+  group_by(sim.id) |>
+  summarise(
+    Cmax = max(Cc),
+    AUC = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  mutate(block = rep(names(mats), each = n_base))
+
+sobol <- function(y_name) {
+  y <- split(qoi[[y_name]], qoi$block)
+  f_a <- y$A
+  f_b <- y$B
+  v <- stats::var(c(f_a, f_b))
+  bind_rows(lapply(seq_along(nominal_lin), function(j) {
+    f_ab <- y[[paste0("AB", j)]]
+    data.frame(
+      output = y_name,
+      parameter = names(nominal_lin)[j],
+      first = mean(f_b * (f_ab - f_a)) / v,
+      total = mean((f_a - f_ab)^2) / (2 * v)
+    )
+  }))
+}
+
+# Bar / lollipop positions read off Figures 2c and 3 by the maintainers.
+published_sobol <- data.frame(
+  output = rep(c("AUC", "Cmax"), each = 4),
+  parameter = rep(c("ka", "vc", "vmax", "km"), 2),
+  first_pub = c(0.00, 0.06, 0.53, 0.35, 0.06, 0.78, 0.06, 0.05),
+  total_pub = c(0.00, 0.12, 0.58, 0.38, 0.08, 0.83, 0.07, 0.06)
+)
+sob <- bind_rows(sobol("AUC"), sobol("Cmax")) |>
+  left_join(published_sobol, by = c("output", "parameter"))
+
+sob |>
+  mutate(across(c(first, total), \(x) round(x, 3))) |>
+  rename(
+    "Output" = output,
+    "Parameter" = parameter,
+    "First-order (simulated)" = first,
+    "Total-effect (simulated)" = total,
+    "First-order (Figure 3)" = first_pub,
+    "Total-effect (Figure 3)" = total_pub
+  ) |>
+  knitr::kable()
+
+# Monte-Carlo estimators: both sides carry sampling error of a few hundredths,
+# so the bound is set on that scale. A wrong structure or constant would move
+# the dominant indices (Vcentral for Cmax, Vmax and Km for AUC) by far more.
+stopifnot(
+  all(abs(sob$first - sob$first_pub) < 0.1),
+  all(abs(sob$total - sob$total_pub) < 0.1),
+  # The paper's conclusions: Vcentral dominates Cmax; Vmax then Km dominate AUC.
+  sob$parameter[sob$output == "Cmax"][which.max(sob$total[sob$output == "Cmax"])] == "vc",
+  identical(
+    sob$parameter[sob$output == "AUC"][order(-sob$total[sob$output == "AUC"])][1:2],
+    c("vmax", "km")
+  )
+)
+```
+
+```{r sobol-plot, fig.cap = "Replicates Figure 3 of Braakman 2022 (first-order and total-effect Sobol indices)."}
+sob |>
+  select(output, parameter, first, total) |>
+  pivot_longer(c(first, total), names_to = "index", values_to = "value") |>
+  ggplot(aes(value, parameter, colour = index)) +
+  geom_point(size = 2.5, position = position_dodge(width = 0.4)) +
+  facet_wrap(~output) +
+  xlim(-0.05, 1) +
+  labs(x = "Sobol index", y = NULL, colour = NULL)
+```
+
+As in the paper, AUC is driven by Vmax and Km and is insensitive to ka, while
+Cmax is driven almost entirely by Vcentral.
+
+# PKNCA check of the nominal profile
+
+The paper reports no NCA values. PKNCA is run on the nominal profile
+(Km = 2.5 mg/L) and checked against two independent quantities: the grid
+maximum of the solve, and the area computed directly by the trapezoidal rule.
+For a Michaelis-Menten model, AUC(0-inf) must also exceed the linear limit
+Dose * Km / Vmax, because clearance falls as concentration rises.
+
+```{r pknca}
+nominal_prof <- prof |>
+  filter(Km == "Km = 2.5 mg/L", !is.na(Cc)) |>
+  distinct(time, .keep_all = TRUE) |>
+  mutate(id = 1L, treatment = "30 mg p.o.")
+dose_df <- data.frame(id = 1L, time = 0, amt = 30, treatment = "30 mg p.o.")
+
+conc_obj <- PKNCA::PKNCAconc(nominal_prof, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0,
+  end = c(24, Inf),
+  cmax = c(TRUE, FALSE),
+  tmax = c(TRUE, FALSE),
+  auclast = c(TRUE, FALSE),
+  aucinf.obs = c(FALSE, TRUE)
+)
+# Linear trapezoidal rule, so that auclast is comparable with the direct sum.
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj,
+  dose_obj,
+  intervals = intervals,
+  options = list(auc.method = "linear")
+))
+nca_res <- as.data.frame(nca$result)
+knitr::kable(nca_res[, c("start", "end", "PPTESTCD", "PPORRES")])
+
+get_pp <- function(code) nca_res$PPORRES[nca_res$PPTESTCD == code]
+grid_cmax <- max(nominal_prof$Cc)
+trap_auc <- with(nominal_prof, sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2))
+linear_limit <- 30 * 2.5 / 18.75
+c(grid_cmax = grid_cmax, trapezoid_auc = trap_auc, linear_aucinf = linear_limit)
+
+stopifnot(
+  abs(get_pp("cmax") - grid_cmax) < 1e-8,
+  abs(get_pp("auclast") - trap_auc) / trap_auc < 1e-6,
+  get_pp("aucinf.obs") > linear_limit
+)
+```
+
+# Mass balance
+
+Absorbed plus remaining drug must account for the dose: the amount eliminated,
+the integral of `Vmax * Cc / (Km + Cc)`, plus what is left in the depot and
+central compartments equals 30 mg.
+
+```{r mass-balance}
+fine <- nominal_prof |>
+  mutate(elim_rate = 18.75 * Cc / (2.5 + Cc))
+eliminated <- with(fine, sum(diff(time) * (head(elim_rate, -1) + tail(elim_rate, -1)) / 2))
+last <- fine[nrow(fine), ]
+total <- eliminated + last$depot + last$central
+c(eliminated = eliminated, depot = last$depot, central = last$central, total = total)
+stopifnot(abs(total - 30) / 30 < 1e-3)
+```
+
+# Assumptions and deviations
+
+* **Illustrative values, not estimates.** The Figure 2 caption cites Allen 1979
+  and the 2018 Dilantin label for the four constants, but they are not a fit
+  from either. Allen 1979 fitted four subjects individually with zero-order
+  input and reports Vd 0.74-0.97 L/kg, while 42 L is 0.6 L/kg at 70 kg. All
+  four are encoded with `fixed()`, and the model sits under
+  `pharmacokinetics/` rather than `specificDrugs/`.
+* **No variability or residual error.** None is reported. `addSd` is
+  `fixed(0)` so that the observation statement is valid; no variance has been
+  invented.
+* **Figure 2a evaluation time.** The caption says the LSA is reported "at the
+  time of Cmax". For the Km = 1.25 mg/L panel, the deposited script reads it
+  at the Cmax time of the Km = 5 mg/L run (3.2 h) instead of its own (2.1 h).
+  The published bars match the script, and this article reproduces them that
+  way and also shows the values at the true Cmax time.
+* **Panel labels in the script.** The deposited script labels its first panel
+  "Km = 5 mg/L" and its second "Km = 1.25 mg/L", the reverse of the published
+  figure and caption. The numerical bars in the published figure match the
+  caption's labels (computed as described above), so the published labelling
+  is followed.
+* **Sobol estimator and sample.** SimBiology's `sbiosobol` was run with its
+  own sampler and 1000 samples; this article uses independent uniform draws,
+  5000 base samples, and the Saltelli 2010 / Jansen estimators. The indices
+  agree within Monte-Carlo error, not exactly.
+* **AUC definition.** Following the script, AUC in the Sobol analysis is the
+  trapezoidal area over the 0.1-24 h output grid (the script's
+  `trapz(time, Drug_Central)`).
+* **Bar heights.** Published values in the comparison tables were read off
+  Figures 2 and 3 by the maintainers; the figures carry no numeric labels.

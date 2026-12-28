@@ -55,6 +55,19 @@ Snowden_2018_pindolol_chemotaxis_qsp <- function() {
     "cheb",
     "chebp"
   )
+  paper_specific_parameters <- c(
+    "k11",
+    "k3",
+    "k6",
+    "k7",
+    "k8",
+    "k9",
+    "km11",
+    "km2",
+    "km7",
+    "km8",
+    "km9"
+  )
 
   compartmentData <- list(
     depot = list(
@@ -251,7 +264,7 @@ Snowden_2018_pindolol_chemotaxis_qsp <- function() {
     fq_spleen  <- fixed(0.0172); label("Fractional blood flow, spleen; fraction of cardiac output (fraction)") # Table 1, row 'FQsp' = 1.72 x 10^-2
 
     # ---- Compound: main-text Table 2, Pindolol column (strong base) ----
-    bp  <- fixed(0.81);       label("Blood-to-plasma concentration ratio (unitless)") # Table 2, row 'BP', Pindolol column = 0.81
+    bpr  <- fixed(0.81);       label("Blood-to-plasma concentration ratio (unitless)") # Table 2, row 'BP', Pindolol column = 0.81
     lka <- fixed(log(2.08)); label("First-order absorption rate constant (1/h)") # Table 2, row 'Ka', Pindolol column = 2.08 1/h
     kp_adipose  <- fixed(1.52); label("Tissue-to-plasma partition coefficient, adipose (unitless)") # Table 2, row 'Kpad', Pindolol column = 1.52
     kp_bone     <- fixed(2.79); label("Tissue-to-plasma partition coefficient, bone (unitless)") # Table 2, row 'Kpbo', Pindolol column = 2.79
@@ -361,34 +374,34 @@ Snowden_2018_pindolol_chemotaxis_qsp <- function() {
     # output, so 11.5% of the arterial outflow is lost: this is the as-run
     # structure, visible as a column sum of -24.84 in the printed matrix.
     venous_return <-
-      q_adipose * bp * c_adipose / kp_adipose +
-      q_bone * bp * c_bone / kp_bone +
-      q_brain * bp * c_brain / kp_brain +
-      q_heart * bp * c_heart / kp_heart +
-      q_kidney * bp * c_kidney / kp_kidney +
-      q_hepatic * bp * c_liver / kp_liver +
-      q_muscle * bp * c_muscle / kp_muscle +
-      q_skin * bp * c_skin / kp_skin
+      q_adipose * bpr * c_adipose / kp_adipose +
+      q_bone * bpr * c_bone / kp_bone +
+      q_brain * bpr * c_brain / kp_brain +
+      q_heart * bpr * c_heart / kp_heart +
+      q_kidney * bpr * c_kidney / kp_kidney +
+      q_hepatic * bpr * c_liver / kp_liver +
+      q_muscle * bpr * c_muscle / kp_muscle +
+      q_skin * bpr * c_skin / kp_skin
 
     # ================= PBPK mass balance (mg/h) =================
     # ESM1 Eq. 15 written in amounts; every coefficient matches the printed
     # midazolam system matrix of ESM1 section 2.1, which is in amount form.
     d/dt(depot)    <- -ka * depot                                                                 # ESM1 Eq. 15p (oral dosing compartment)
-    d/dt(adipose)  <- q_adipose * c_arterial - q_adipose * bp * c_adipose / kp_adipose           # ESM1 Eq. 15a
-    d/dt(bone)     <- q_bone * c_arterial - q_bone * bp * c_bone / kp_bone                       # ESM1 Eq. 15b
-    d/dt(brain)    <- q_brain * c_arterial - q_brain * bp * c_brain / kp_brain                   # ESM1 Eq. 15c
-    d/dt(gut)      <- q_gut * c_arterial - q_gut * bp * c_gut / kp_gut + ka * depot              # ESM1 Eq. 15d
-    d/dt(heart)    <- q_heart * c_arterial - q_heart * bp * c_heart / kp_heart                   # ESM1 Eq. 15e
-    d/dt(kidney)   <- q_kidney * c_arterial - q_kidney * bp * c_kidney / kp_kidney               # ESM1 Eq. 15f (renal clearance unprinted; zero in the printed matrix)
-    d/dt(liver)    <- q_ha * c_arterial + q_gut * bp * c_gut / kp_gut +
-      q_spleen * bp * c_spleen / kp_spleen -
-      q_hepatic * bp * c_liver / kp_liver - clint * c_liver                                      # ESM1 Eq. 15g
-    d/dt(lung)     <- q_lung * c_venous - q_lung * bp * c_lung / kp_lung                         # ESM1 Eq. 15h
-    d/dt(muscle)   <- q_muscle * c_arterial - q_muscle * bp * c_muscle / kp_muscle               # ESM1 Eq. 15i
-    d/dt(skin)     <- q_skin * c_arterial - q_skin * bp * c_skin / kp_skin                       # ESM1 Eq. 15j
-    d/dt(spleen)   <- q_spleen * c_arterial - q_spleen * bp * c_spleen / kp_spleen               # ESM1 Eq. 15k
+    d/dt(adipose)  <- q_adipose * c_arterial - q_adipose * bpr * c_adipose / kp_adipose           # ESM1 Eq. 15a
+    d/dt(bone)     <- q_bone * c_arterial - q_bone * bpr * c_bone / kp_bone                       # ESM1 Eq. 15b
+    d/dt(brain)    <- q_brain * c_arterial - q_brain * bpr * c_brain / kp_brain                   # ESM1 Eq. 15c
+    d/dt(gut)      <- q_gut * c_arterial - q_gut * bpr * c_gut / kp_gut + ka * depot              # ESM1 Eq. 15d
+    d/dt(heart)    <- q_heart * c_arterial - q_heart * bpr * c_heart / kp_heart                   # ESM1 Eq. 15e
+    d/dt(kidney)   <- q_kidney * c_arterial - q_kidney * bpr * c_kidney / kp_kidney               # ESM1 Eq. 15f (renal clearance unprinted; zero in the printed matrix)
+    d/dt(liver)    <- q_ha * c_arterial + q_gut * bpr * c_gut / kp_gut +
+      q_spleen * bpr * c_spleen / kp_spleen -
+      q_hepatic * bpr * c_liver / kp_liver - clint * c_liver                                      # ESM1 Eq. 15g
+    d/dt(lung)     <- q_lung * c_venous - q_lung * bpr * c_lung / kp_lung                         # ESM1 Eq. 15h
+    d/dt(muscle)   <- q_muscle * c_arterial - q_muscle * bpr * c_muscle / kp_muscle               # ESM1 Eq. 15i
+    d/dt(skin)     <- q_skin * c_arterial - q_skin * bpr * c_skin / kp_skin                       # ESM1 Eq. 15j
+    d/dt(spleen)   <- q_spleen * c_arterial - q_spleen * bpr * c_spleen / kp_spleen               # ESM1 Eq. 15k
     d/dt(venous)   <- venous_return - q_lung * c_venous                                          # ESM1 Eq. 15m (IV input u2 enters here)
-    d/dt(arterial) <- q_lung * bp * c_lung / kp_lung - q_lung * c_arterial                       # ESM1 Eq. 15n
+    d/dt(arterial) <- q_lung * bpr * c_lung / kp_lung - q_lung * c_arterial                       # ESM1 Eq. 15n
 
     # ================= Linkage (ESM1 section 4) =================
     # The extracellular attractant concentration L is the drug concentration
@@ -459,7 +472,7 @@ Snowden_2018_pindolol_chemotaxis_qsp <- function() {
     # blood concentration multiplied (not divided) by BP. That reading is the
     # only one that reproduces all three Figure 5 panels; see the vignette.
     c_blood <- c_venous
-    Cc <- c_venous * bp
+    Cc <- c_venous * bpr
     # Total phosphorylated CheY, free and complexed (Figure 6 y-axis).
     cheyp_total <- chea_cheyp + cheyp_chez + cheyp
   })
