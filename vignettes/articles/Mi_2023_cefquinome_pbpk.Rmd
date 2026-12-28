@@ -128,9 +128,9 @@ collects them in one place. "S1 Text" is the published Berkeley Madonna code.
 | `lfb_lung` (PT) | 0.30 | Table 3; Discussion "PT was defined as 0.3" |
 | `fu` (= 1 - PB) | 0.812 | Table 3 (PB = 0.188 bound), ref [31] |
 | `lcl_renal` (KurineC) | 0.3 L/h/kg | Table 3; Discussion |
-| `lcl_nonren` (KbileC) | 0.01 L/h/kg | Table 3; Discussion |
+| `lcl_nonrenal` (KbileC) | 0.01 L/h/kg | Table 3; Discussion |
 | `qcc` (QCC) | 4.944 L/h/kg | Table 3, ref [29] |
-| `qkc` (QKC) | 0.1398 | Table 3, ref [29] |
+| `fq_kidney` (QKC) | 0.1398 | Table 3, ref [29] |
 | Fractional flows QLC / QMC | 0.3053 / 0.2524 | Table 3, ref [29]; `model()` |
 | Fractional volumes VLC / VKC / VMC / VvenC / VartC / VLUC | 0.0294 / 0.004 / 0.4 / 0.044 / 0.016 / 0.01 | Table 3, ref [29]; `model()` |
 | Lung sub-compartment fractions VLUB / VLUI | 0.262 / 0.188 | Table 3, refs [30] / [8]; `model()` |
@@ -244,7 +244,7 @@ mc_params <- function(n, seed) {
   data.frame(
     id            = seq_len(n),
     qcc           = rtruncnorm(n, 4.944, 4.944 * 0.30),
-    qkc           = rtruncnorm(n, 0.1398, 0.1398 * 0.30),
+    fq_kidney           = rtruncnorm(n, 0.1398, 0.1398 * 0.30),
     lkp_liver     = log(rtrunclnorm(n, 6.00, 0.20)),
     lkp_kidney    = log(rtrunclnorm(n, 15.2, 0.20)),
     lkp_muscle    = log(rtrunclnorm(n, 0.10, 0.20)),

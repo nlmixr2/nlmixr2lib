@@ -1,0 +1,58 @@
+names:
+- FU
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Fraction of the parent drug unbound in plasma, supplied to the model
+  as a data column rather than as an internal parameter. Two established usages: (a)
+  an individual subject''s measured fraction unbound, typically determined by ultrafiltration
+  of a per-subject ex-vivo plasma sample (occasionally by equilibrium dialysis) --
+  the founding Hamren 2008 usage; and (b) a scenario-level fraction unbound that a
+  mechanistic / PBPK model varies across simulated patient types, where the paper
+  assigns one fu value per scenario rather than per subject -- the Abdullah-Koolmees
+  2024 usage. In both cases the value is an input the user supplies, not a quantity
+  the model derives. Distinct from binding-protein concentrations (`ALB` / `AAG` /
+  `TPRO`), which would derive fu indirectly through a binding equation -- `FU` is
+  the fraction itself. Units: % (percent; e.g., 0.1 = 0.1% fraction unbound = 0.001
+  expressed as a fraction) OR unitless fraction, depending on the source paper''s
+  convention. The per-model `covariateData[[FU]]$units` field documents which, and
+  MUST be set; effect-coefficient magnitudes and Kp scalings are meaningless without
+  the unit.'
+source_aliases:
+- alias: f_u
+  note: '`f_u` -- Hamren 2008 paper notation (italicised `fu`).'
+  from: bullet
+- alias: FRAC_UNBOUND
+  note: '`FRAC_UNBOUND` -- common NONMEM column-name form when the value is reported
+    as a unitless fraction.'
+  from: bullet
+- alias: fup
+  note: '`fup` -- Abdullah-Koolmees 2024 supplement R source (`fup`, `fup_icu`, `fup_ddi`);
+    unitless fraction, same orientation as the canonical.'
+  from: bullet
+example_models:
+- Hamren_2008_tesaglitazar.R
+- AbdullahKoolmees_2024_voriconazole_pbpk.R
+- Panday_2025_sert_tremor_cavg_mbma.R
+- Panday_2025_sert_tremor_cmax_mbma.R
+- Kenmotsu_2017_docetaxel_anc.R
+notes: 'Reference: used with linear centering `(1 + slope * (FU - ref))`, with power
+  scaling `(FU / ref)^exponent`, or directly as a multiplicative physiological factor
+  (PBPK `Kp = Kpu * FU` and unbound-drug clearance terms). Reference values observed:
+  0.1% (Hamren 2008 tesaglitazar cohort median imputed for three subjects with missing
+  fu measurements; range 0.06-0.2%); 0.42 unitless (Abdullah-Koolmees 2024 voriconazole,
+  healthy / DDI scenarios at plasma albumin 40 g/L, with 0.49 in the ICU scenarios
+  at albumin 30 g/L). Rare in popPK literature -- only papers that do per-subject
+  ultrafiltration measurements report the per-subject form. Most popPK papers either
+  (a) assume a single fixed population-typical fu, in which case use a parameter-side
+  `fu` paper-named parameter rather than this covariate, or (b) parameterise the effect
+  through measured binding-protein concentrations (`ALB`, `AAG`, `TPRO`). Use `FU`
+  when the fu value is a per-record model input the user is expected to supply --
+  either because the paper measured it per subject, or because the paper varies it
+  across named simulation scenarios. Promoted from `specific` to `general` alongside
+  the Abdullah-Koolmees 2024 voriconazole whole-body PBPK extraction, the second model
+  to use `FU` with consistent "fraction unbound of parent in plasma, supplied as data"
+  semantics across two distinct mechanistic uses.'
+gloss: canonical for fraction unbound of parent drug in plasma supplied as a data
+  column
+section: Renal-replacement-therapy (RRT) family -- section-header policy

@@ -1,0 +1,470 @@
+---
+title: "Budesonide/formoterol PK, PD and asthma control (Back 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Budesonide/formoterol PK, PD and asthma control (Back 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Back_2020_budesonide_formoterol"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Back_2020_budesonide_formoterol"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics12040336> (open access, PMC7238265)
+
+Back et al. fitted one joint NONMEM 7.4 (FOCE-I) model to plasma budesonide and
+formoterol concentrations, sputum eosinophil cationic protein (ECP), FEV1
+(% predicted) and the Asthma Control Test (ACT) score of 53 adults with moderate
+asthma who inhaled budesonide/formoterol 160/4.5 ug, 2 puffs twice daily, for
+12 weeks.
+
+* **PK.** Each inhaled dose splits into a fixed fraction FR deposited in the lung
+  (absorbed with `ka,Lung`) and 1 - FR swallowed (absorbed with `ka,Gut`).
+  Budesonide has two-compartment and formoterol one-compartment disposition.
+* **PD.** The lung-depot amount divided by a typical lung volume of 1.1 L is the
+  concentration driving two indirect-response models: budesonide inhibits the
+  production of sputum ECP, `kin * (1 - Imax C / (IC50 + C))`, and formoterol
+  stimulates the production of FEV1, `kin * (1 + Emax C / (EC50 + C))`.
+* **Clinical outcome.** Eq. 1:
+  `ACT = BASE_ACT - alpha * time + beta1 (BASE_ECP - ECP) + beta2 (FEV1 - BASE_FEV1)`.
+
+# Population
+
+The analysis set was 53 Korean adults (62% male; age 41 +/- 13 years, range
+20-68; weight 70 +/- 14 kg; height 168 +/- 9 cm) with moderate persistent asthma
+of 7.0 +/- 6.9 years' duration, enrolled after a 2-week run-in on budesonide
+800 ug/day (Table 1). Baseline FEV1 was 85.1 +/- 13.8% of predicted, sputum ECP
+51.3 +/- 83.2 ug/L and ACT 19.7 +/- 4.1. The ADRB2 Arg16Gly genotype split was
+16 Arg/Arg, 25 Arg/Gly and 12 Gly/Gly. Stepwise covariate modelling of sex, age,
+weight, height, asthma duration and ADRB2 genotype retained no covariate, so the
+model has none; the screened covariates are recorded in the model's
+`covariatesDataExcluded` metadata.
+
+The same information is available programmatically via
+`readModelDb("Back_2020_budesonide_formoterol")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Back_2020_budesonide_formoterol.R`. Table 2
+marks with `*` the values fixed by design and with `#` the PK values estimated
+in the PK/PD model and held fixed while the PK/PD/CO model was estimated.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Dose split `FR * Dose` to lung, `(1 - FR) * Dose` to gut | n/a | Methods 2.3.1 equation; Figure 2 |
+| Budesonide 2-cmt, formoterol 1-cmt | n/a | Results 3.2; Conclusions; Table 2 (Q, Vp for budesonide only) |
+| Lung concentration = lung amount / 1.1 L | n/a | Results 3.2 |
+| Sputum ECP IDR with Imax on `kin` | n/a | Methods 2.3.1, first PD equation; Figure 2 |
+| FEV1 IDR with Emax on `kin` | n/a | Methods 2.3.1, second PD equation; Figure 2 |
+| ACT disease-progression model | n/a | Eq. 1; Figure 2 |
+| `lka_lung_budesonide` | log(19.7) 1/h, fixed | Table 2 (`*`) |
+| `lka_oral_budesonide` | log(0.00076) 1/h | Table 2 (`#`, RSE 67.5%) |
+| `lfdepot_lung_budesonide` | log(0.38), fixed | Table 2 (`*`); Results 3.2 (product monograph) |
+| `lcl_budesonide` | log(18.4) L/h | Table 2 (`#`) |
+| `lvc_budesonide` | log(216) L | Table 2 (`#`) |
+| `lq_budesonide` | log(88.3) L/h | Table 2 (`#`) |
+| `lvp_budesonide` | log(106) L | Table 2 (`#`) |
+| `lka_lung_formoterol` | log(14.8) 1/h | Table 2 (`#`) |
+| `lka_oral_formoterol` | log(0.0524) 1/h | Table 2 (`#`) |
+| `lfdepot_lung_formoterol` | log(0.385), fixed | Table 2 (`*`) |
+| `lcl_formoterol` | log(292) L/h | Table 2 (`#`) |
+| `lvc_formoterol` | log(1250) L | Table 2 (`#`) |
+| `lv_lung` | log(1.1) L, fixed | Results 3.2 |
+| `lrbase_eosinophil_cationic_protein_sputum` | log(19.7) ng/mL | Table 2 |
+| `lkout_eosinophil_cationic_protein_sputum` | log(0.00598) 1/h | Table 2 |
+| `lic50_eosinophil_cationic_protein_sputum` | log(0.025) ng/mL, fixed | Table 2 (`*`, literature) |
+| `imax_eosinophil_cationic_protein_sputum` | 1, fixed | **Not reported**; set by the maintainers (see Assumptions) |
+| `lrbase_fev1pp` | log(85.8) % | Table 2 |
+| `lkout_fev1pp` | log(0.000951) 1/h | Table 2 |
+| `lec50_fev1pp` | log(0.081) pg/mL, fixed | Table 2 (`*`, literature) |
+| `emax_fev1pp` | 0.86, fixed | **Not reported**; back-solved by the maintainers from Figure 3D/3E (see below) |
+| `lrbase_asthma_control_test` | log(19.70), fixed | Table 2 (`*`) |
+| `slope_placebo_asthma_control_test` | -0.00083 1/h, fixed | Table 2 alpha (`*`), sign from Eq. 1 |
+| `e_eosinophil_cationic_protein_sputum_asthma_control_test` | 0.00008 | Table 2 beta1 |
+| `e_fev1pp_asthma_control_test` | 0.644 | Table 2 beta2 |
+| IIV (omega^2 = log(CV^2 + 1)) | 93.3%, 6% (fixed), 91.1%, 85.8%, 113.9%, 32.4%, 12.9%, 110.9%, 14.9% CV | Table 2 IIV columns (NONMEM estimates, not the bootstrap) |
+| `propSd_budesonide`, `propSd_formoterol` | 0.642, 0.808 | Table 2 PK RV |
+| `propSd_eosinophil_cationic_protein_sputum`, `propSd_fev1pp` | 0.721, 0.0635 | Table 2 PD RV |
+| `addSd_asthma_control_test` | 2.32 | Table 2 CO RV |
+
+# Virtual cohort and simulation
+
+Three regimens of the paper's dose-optimisation simulation (Methods 2.5), 200
+subjects each, 12 weeks of treatment. Each inhalation is two dosing records with
+the same amount, one into the lung depot and one into the gut depot; the model's
+bioavailability statements split them as FR and 1 - FR. Doses repeat with
+`ii`/`addl`. The model has no covariates.
+
+```{r cohort}
+set.seed(2020)
+rxode2::rxSetSeed(2020)
+
+dose_cmts <- c(
+  "depot_lung_budesonide", "depot_oral_budesonide",
+  "depot_lung_formoterol", "depot_oral_formoterol"
+)
+# Methods 2.2 day-1 sampling times: 0, 10, 20, 30, 45 min, 1-7, 9 and 11 h.
+pk_sampling <- c(0, 10, 20, 30, 45, 60, 120, 180, 240, 300, 360, 420, 540, 660) / 60
+pk_grid <- c(seq(0, 2, by = 0.05), seq(2.25, 12, by = 0.25), pk_sampling)
+obs_times <- sort(unique(c(pk_grid, seq(24, 12 * 168, by = 24))))
+
+make_cohort <- function(n, puffs, ii, regimen, id_offset) {
+  ids <- id_offset + seq_len(n)
+  n_dose <- as.integer(12 * 168 / ii)
+  doses <- expand.grid(id = ids, cmt = dose_cmts, stringsAsFactors = FALSE) |>
+    mutate(
+      time = 0,
+      amt = ifelse(grepl("budesonide", cmt), 160, 4.5) * puffs,
+      evid = 1L,
+      ii = ii,
+      addl = n_dose - 1L
+    )
+  obs <- expand.grid(id = ids, time = obs_times) |>
+    mutate(cmt = "fev1pp", amt = 0, evid = 0L, ii = 0, addl = 0L)
+  bind_rows(doses, obs) |>
+    mutate(regimen = regimen) |>
+    arrange(id, time, desc(evid))
+}
+
+regimens <- c("2 puffs b.i.d.", "1 puff b.i.d.", "2 puffs q.d.")
+events <- bind_rows(
+  make_cohort(200, puffs = 2, ii = 12, regimen = regimens[1], id_offset = 0L),
+  make_cohort(200, puffs = 1, ii = 12, regimen = regimens[2], id_offset = 200L),
+  make_cohort(200, puffs = 2, ii = 24, regimen = regimens[3], id_offset = 400L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "cmt")])))
+```
+
+```{r simulate}
+mod <- readModelDb("Back_2020_budesonide_formoterol")
+sim <- rxode2::rxSolve(mod, events = events, keep = "regimen", returnType = "data.frame") |>
+  select(
+    id, time, regimen, Cc_budesonide, Cc_formoterol,
+    eosinophil_cationic_protein_sputum, fev1pp, asthma_control_test
+  ) |>
+  mutate(regimen = factor(regimen, levels = regimens))
+
+# Observations with the Table 2 residual errors, for the VPC-style figures and
+# for the Table 3 categories (the paper's VPCs and Table 3 include them).
+n_row <- nrow(sim)
+sim <- sim |>
+  mutate(
+    dv_budesonide = Cc_budesonide * (1 + 0.642 * rnorm(n_row)),
+    dv_formoterol = Cc_formoterol * (1 + 0.808 * rnorm(n_row)),
+    dv_ecp = eosinophil_cationic_protein_sputum * (1 + 0.721 * rnorm(n_row)),
+    dv_fev1pp = fev1pp * (1 + 0.0635 * rnorm(n_row)),
+    dv_act = asthma_control_test + 2.32 * rnorm(n_row)
+  )
+stopifnot(!anyNA(sim$asthma_control_test))
+```
+
+# Replicate published figures
+
+```{r vpc-helper}
+vpc_summary <- function(data, var) {
+  data |>
+    group_by(regimen, time) |>
+    summarise(
+      Q05 = quantile(.data[[var]], 0.05),
+      Q50 = quantile(.data[[var]], 0.50),
+      Q95 = quantile(.data[[var]], 0.95),
+      .groups = "drop"
+    )
+}
+vpc_plot <- function(s, xlab, ylab, title) {
+  ggplot(s, aes(time, Q50)) +
+    geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+    geom_line() +
+    labs(x = xlab, y = ylab, title = title)
+}
+bid2 <- filter(sim, regimen == regimens[1])
+```
+
+```{r figure-3ab, fig.height = 3.5}
+# Replicates Figure 3A and 3B of Back 2020: plasma budesonide and formoterol
+# after the first dose (median and 5th-95th percentiles of simulated observations).
+pk1 <- filter(bid2, time <= 12)
+vpc_plot(vpc_summary(pk1, "dv_budesonide"), "Time after dose (h)", "Budesonide (ng/mL)",
+         "Figure 3A - budesonide PK, 2 puffs") +
+  labs(caption = "Replicates Figure 3A of Back 2020.")
+vpc_plot(vpc_summary(pk1, "dv_formoterol"), "Time after dose (h)", "Formoterol (pg/mL)",
+         "Figure 3B - formoterol PK, 2 puffs") +
+  labs(caption = "Replicates Figure 3B of Back 2020 (whose y-axis is labelled ng/mL; the values are pg/mL).")
+```
+
+```{r figure-3cde, fig.height = 3.5}
+# Replicates Figure 3C-3E of Back 2020: sputum ECP, FEV1 and ACT over 12 weeks.
+pd <- filter(bid2, time %% 24 == 0) |> mutate(time = time / 168)
+vpc_plot(vpc_summary(pd, "dv_ecp"), "Time after first dose (week)", "Sputum ECP (ng/mL)",
+         "Figure 3C - sputum ECP") +
+  labs(caption = "Replicates Figure 3C of Back 2020.")
+vpc_plot(vpc_summary(pd, "dv_fev1pp"), "Time after first dose (week)", "FEV1 (% predicted)",
+         "Figure 3D - FEV1") +
+  labs(caption = "Replicates Figure 3D of Back 2020.")
+vpc_plot(vpc_summary(pd, "dv_act"), "Time after first dose (week)", "ACT score",
+         "Figure 3E - Asthma Control Test") +
+  labs(caption = "Replicates Figure 3E of Back 2020.")
+```
+
+The simulated sputum ECP band is flat, as in Figure 3C: the budesonide lung
+concentration exceeds the 0.025 ng/mL IC50 for under half an hour of each dosing
+interval and ECP turns over slowly (`kout` 0.00598 1/h), so the time-averaged
+inhibition is about 3.5%; with beta1 = 0.00008 the ECP arm contributes almost
+nothing to the ACT score. The ACT change is carried by FEV1.
+
+## Back-solving Emax from Figure 3D and 3E
+
+Table 2 reports neither Imax nor Emax. Emax was back-solved from the median
+lines of the Figure 3 VPCs, digitised by the maintainers: ACT 19.75, 20.54,
+20.54 and 20.25 at weeks 0, 4, 8 and 12 (Figure 3E), and FEV1 86.46 and 89.46%
+at weeks 0.75 and 5 (Figure 3D, whose last bin sits at week 5). A weighted least
+squares fit of the typical-value predictions to the five post-baseline medians,
+each residual divided by its Table 2 residual SD (2.32 ACT points; 6.35% of
+FEV1), gave Emax = 0.864, and the model carries 0.86. The two panels pull in
+different directions: ACT alone gives 0.82 and FEV1 alone 1.30. The joint fit
+follows ACT because its residual SD is the smaller relative to the change being
+fitted. The typical-value predictions over a range of Emax values:
+
+```{r emax-backsolve}
+mod_typ <- mod |> rxode2::zeroRe()
+ev_typ <- filter(events, id == 1) |> select(-regimen)
+digitised <- tibble(
+  endpoint = c(rep("ACT", 4), rep("FEV1 (%)", 2)),
+  week = c(0, 4, 8, 12, 0.75, 5),
+  figure = c(19.75, 20.54, 20.54, 20.25, 86.46, 89.46)
+)
+typ_at <- function(emax) {
+  s <- rxode2::rxSolve(mod_typ, events = ev_typ, params = c(emax_fev1pp = emax),
+                       returnType = "data.frame")
+  tibble(
+    endpoint = digitised$endpoint,
+    week = digitised$week,
+    value = ifelse(
+      digitised$endpoint == "ACT",
+      approx(s$time, s$asthma_control_test, digitised$week * 168)$y,
+      approx(s$time, s$fev1pp, digitised$week * 168)$y
+    ),
+    emax = emax
+  )
+}
+typ <- bind_rows(lapply(c(0.5, 0.86, 1, 1.3), typ_at))
+typ_wide <- typ |>
+  mutate(emax = paste0("Emax ", emax)) |>
+  pivot_wider(names_from = emax, values_from = value) |>
+  left_join(digitised, by = c("endpoint", "week"))
+typ_wide |>
+  rename("Endpoint" = endpoint, "Week" = week, "Figure 3 median" = figure) |>
+  knitr::kable(digits = 2, caption = "Typical-value ACT and FEV1 (2 puffs b.i.d.) against the digitised Figure 3 medians.")
+
+typ_086 <- filter(typ, emax == 0.86) |> left_join(digitised, by = c("endpoint", "week"))
+# Deterministic typical-value solve: a wrong Emax, beta2, alpha or unit scaling
+# moves the week-4..12 ACT by more than half a point (Emax 0.5 and 1.3 do).
+stopifnot(all(abs(typ_086$value[typ_086$endpoint == "ACT"] - typ_086$figure[typ_086$endpoint == "ACT"]) < 0.3))
+```
+
+## Table 3 and Figure 4: ACT categories by regimen
+
+Table 3 of Back 2020 reports the percentage of 1000 simulated subjects per
+regimen in each ACT category (>= 20 well controlled, 15-19 partially controlled,
+< 15 uncontrolled). The same counts from the 200-subject cohorts above, using
+the ACT with residual error:
+
+```{r table-3}
+published_t3 <- tribble(
+  ~week, ~regimen, ~ge20, ~mid, ~lt15,
+  0, "1 puff b.i.d.", 47.2, 42.3, 10.5,
+  0, "2 puffs b.i.d.", 47.2, 42.3, 10.5,
+  0, "2 puffs q.d.", 47.2, 42.3, 10.5,
+  4, "1 puff b.i.d.", 55.2, 38.8, 6.0,
+  4, "2 puffs b.i.d.", 56.1, 38.2, 5.7,
+  4, "2 puffs q.d.", 49.5, 42.2, 8.3,
+  8, "1 puff b.i.d.", 56.9, 35.9, 7.2,
+  8, "2 puffs b.i.d.", 58.5, 34.9, 6.6,
+  8, "2 puffs q.d.", 46.5, 43.1, 10.4,
+  12, "1 puff b.i.d.", 55.1, 37.0, 7.9,
+  12, "2 puffs b.i.d.", 57.1, 35.4, 7.5,
+  12, "2 puffs q.d.", 41.7, 45.6, 12.7
+)
+sim_t3 <- sim |>
+  filter(time %in% (c(0, 4, 8, 12) * 168)) |>
+  mutate(week = time / 168) |>
+  group_by(week, regimen) |>
+  summarise(
+    sim_ge20 = 100 * mean(dv_act >= 20),
+    sim_mid = 100 * mean(dv_act >= 15 & dv_act < 20),
+    sim_lt15 = 100 * mean(dv_act < 15),
+    .groups = "drop"
+  ) |>
+  mutate(regimen = as.character(regimen))
+t3 <- left_join(published_t3, sim_t3, by = c("week", "regimen"))
+t3 |>
+  select(week, regimen, ge20, sim_ge20, mid, sim_mid, lt15, sim_lt15) |>
+  rename(
+    "Week" = week, "Regimen" = regimen,
+    ">= 20, paper (%)" = ge20, ">= 20, simulated (%)" = sim_ge20,
+    "15-19, paper (%)" = mid, "15-19, simulated (%)" = sim_mid,
+    "< 15, paper (%)" = lt15, "< 15, simulated (%)" = sim_lt15
+  ) |>
+  knitr::kable(digits = 1, caption = "ACT category distribution: Back 2020 Table 3 (n = 1000 per regimen) against this simulation (n = 200 per regimen).")
+
+# Binomial SE of one cell at n = 200 is about 3.5 percentage points, so the
+# mean absolute error over the 12 'well controlled' cells sits near 3 points
+# when the model is right; Emax = 0.5 or a lost residual error moves it past 7.
+stopifnot(mean(abs(t3$sim_ge20 - t3$ge20)) < 7)
+```
+
+```{r figure-4, fig.height = 4}
+# Replicates Figure 4B-4D of Back 2020: stacked ACT categories by regimen.
+sim_t3 |>
+  pivot_longer(c(sim_ge20, sim_mid, sim_lt15), names_to = "category", values_to = "pct") |>
+  mutate(category = factor(category, levels = c("sim_lt15", "sim_mid", "sim_ge20"),
+                           labels = c("< 15", "15-19", ">= 20"))) |>
+  ggplot(aes(factor(week), pct, fill = category)) +
+  geom_col() +
+  facet_wrap(~regimen) +
+  scale_fill_grey(start = 0.1, end = 0.8) +
+  labs(x = "Time after first dose (week)", y = "Subjects (%)", fill = "ACT score",
+       caption = "Replicates Figure 4B-4D of Back 2020.")
+```
+
+The simulation reproduces the paper's conclusions: 1 puff b.i.d. is nearly as
+effective as 2 puffs b.i.d., because the formoterol lung concentration exceeds
+its 0.081 pg/mL EC50 by orders of magnitude after either dose, while 2 puffs q.d.
+loses control over 12 weeks, because the stimulation lasts about the same time
+per dose but comes half as often.
+
+# PKNCA validation
+
+Results 3.2 reports day-1 non-compartmental Cmax and AUClast (mean +/- SE) of
+budesonide 1.00 +/- 0.27 ng/mL and 3.59 +/- 0.35 ng*h/mL, and of formoterol
+4.53 +/- 1.43 pg/mL and 20.94 +/- 2.27 pg*h/mL. Those were computed from
+observed concentrations, which carry assay error and were censored at the lower
+limits of quantification (budesonide 100 pg/mL, formoterol 1 pg/mL; Methods
+2.2). The simulated comparison therefore uses the first-dose concentrations with
+residual error at the trial's sampling times (0, 10, 20, 30 and 45 min, 1-7, 9
+and 11 h), set to missing below those limits, on the 2-puff b.i.d. arm. The
+sampling times matter for Cmax: with 64-81% proportional residual error, the
+maximum over a dense grid of noisy values is far above the maximum over 14
+samples.
+
+```{r pknca}
+nca_one <- function(dv, lloq, analyte) {
+  d <- bid2 |>
+    filter(time %in% pk_sampling) |>
+    transmute(id, time, regimen = as.character(regimen), Cc = .data[[dv]]) |>
+    mutate(Cc = ifelse(time > 0 & Cc < lloq, NA_real_, Cc), Cc = ifelse(time == 0, 0, Cc)) |>
+    filter(!is.na(Cc))
+  conc <- PKNCA::PKNCAconc(d, Cc ~ time | regimen + id)
+  dose <- PKNCA::PKNCAdose(
+    distinct(d, id, regimen) |> mutate(time = 0, amt = 1),
+    amt ~ time | regimen + id
+  )
+  iv <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc, dose, intervals = iv))
+  as.data.frame(res) |>
+    filter(PPTESTCD %in% c("cmax", "auclast")) |>
+    group_by(PPTESTCD) |>
+    summarise(mean = mean(PPORRES, na.rm = TRUE), median = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+    mutate(analyte = analyte)
+}
+nca_sim <- bind_rows(
+  nca_one("dv_budesonide", 0.1, "budesonide"),
+  nca_one("dv_formoterol", 1, "formoterol")
+)
+simulated <- nca_sim |>
+  select(analyte, PPTESTCD, mean) |>
+  pivot_wider(names_from = PPTESTCD, values_from = mean)
+published <- tribble(
+  ~analyte, ~cmax, ~auclast,
+  "budesonide", 1.00, 3.59,
+  "formoterol", 4.53, 20.94
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = simulated,
+  reference = published,
+  by = "analyte",
+  units = c(cmax = "ng/mL (budesonide) or pg/mL (formoterol)", auclast = "ng.h/mL (budesonide) or pg.h/mL (formoterol)"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Day-1 NCA, simulated MEAN of 200 subjects against the observed mean (Back 2020 Results 3.2). * differs by more than 20%.")
+```
+
+```{r pknca-median}
+nca_sim |>
+  rename("Analyte" = analyte, "Parameter" = PPTESTCD, "Simulated mean" = mean, "Simulated median" = median) |>
+  knitr::kable(digits = 2, caption = "Simulated day-1 NCA, mean and median (2 puffs).")
+```
+
+```{r pknca-check}
+sim_vs_pub <- left_join(
+  nca_sim |> select(analyte, PPTESTCD, mean),
+  published |> pivot_longer(c(cmax, auclast), names_to = "PPTESTCD", values_to = "pub"),
+  by = c("analyte", "PPTESTCD")
+)
+# A dose, FR, volume or pg-vs-ng slip moves these by a factor of 2 to 1000.
+stopifnot(all(abs(log(sim_vs_pub$mean / sim_vs_pub$pub)) < log(2)))
+```
+
+Budesonide Cmax and AUClast and formoterol AUClast come out within about 5% of
+the observed means. Formoterol Cmax is about 40% above the observed mean
+(4.53 pg/mL), which itself carries a standard error of 1.43 pg/mL, 32% of the
+mean (Results 3.2); the simulated median is nearer to it. The
+simulated Cmax is driven by the 81% proportional residual error on top of a
+peak only a few times the 1 pg/mL quantification limit, so it is the least
+robust of the four comparisons. The check below asserts agreement within a
+factor of two, which a dose, fraction, volume or pg-versus-ng error would break.
+
+# Assumptions and deviations
+
+- **Imax is not reported** (Table 2 has no row for it). It is fixed at 1, the
+  natural bound of the inhibitory form. It is not identifiable from the
+  published figures: the budesonide lung concentration exceeds IC50 for under
+  half an hour per dosing interval, ECP turns over slowly, beta1 makes the ECP
+  contribution to ACT negligible, and Figure 3C is flat.
+- **Emax is not reported.** It was back-solved by the maintainers from the
+  digitised Figure 3D/3E VPC medians (weighted least squares of the
+  typical-value model, 0.864, carried as 0.86). Figure 3D alone favours about
+  1.3 and Figure 3E alone about 0.82. The value is independently supported by
+  Table 3, which the simulation above reproduces for all three regimens.
+- **Abstract versus body.** The abstract states one- and two-compartment models
+  for budesonide and formoterol respectively. Results 3.2, the Conclusions and
+  Table 2 (which reports Q and Vp only for budesonide) all give the reverse,
+  which is what the model uses.
+- **Time units.** All Table 2 rate constants are in 1/h, so alpha (0.00083) is
+  taken as score points per hour; over 12 weeks it lowers ACT by 1.67 points,
+  consistent with the Figure 2 schematic and the Figure 3E and Table 3
+  reproductions.
+- **Concentration units.** Doses are in ug. Budesonide ug/L equals ng/mL (the
+  units of the plasma data and of IC50); formoterol is multiplied by 1000 to
+  give pg/mL (the units of the plasma data and of EC50) for both the plasma and
+  the lung concentration. Figure 3B labels formoterol in ng/mL; the values match
+  pg/mL.
+- **Fixed-versus-estimated status.** The `#` PK parameters were estimated in the
+  paper's PK/PD step and then held fixed in the final PK/PD/CO estimation; they
+  are encoded as estimated, with their RSEs in the source comments. Only the
+  `*` values are wrapped in `fixed()`.
+- **IIV distribution.** The paper does not state the IIV model; all IIVs are
+  log-normal (exponential) with omega^2 = log(CV^2 + 1). The FR IIV of
+  budesonide (6%, fixed) is exponential on FR. At baseline the simulated
+  Table 3 categories match the paper's (about 47 / 42 / 10%), which supports
+  the exponential IIV on BASE_ACT with the additive 2.32-point residual error.
+- **Bootstrap IIVs.** Table 2 also lists bootstrapped IIV percentiles; the model
+  uses the NONMEM point estimates.
+- **Covariates.** None were retained by the paper; sex, age, weight, height,
+  asthma duration and ADRB2 Arg16Gly genotype are documented as excluded.
+- **Residual error in the figures.** The VPC-style figures and Table 3 above add
+  the Table 2 residual errors to the model predictions, as the paper's VPCs and
+  simulations do; plain `rxSolve()` output is the individual prediction.
+- No erratum or correction notice is linked to Back 2020 in Europe PMC as of 2026-12-08.

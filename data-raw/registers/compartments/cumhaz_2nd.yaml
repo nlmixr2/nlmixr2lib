@@ -1,0 +1,17 @@
+names:
+- cumhaz_2nd
+role: Cumulative-hazard state for the time-to-second-and-subsequent-event Weibull
+  sub-model in repeated-time-to-event models with distinct first-event and subsequent-event
+  hazard sub-models (Abrantes 2010 / Lindauer 2017 parameterisation). Integrates the
+  subsequent-event hazard from t = 0; the derived subsequent-event survivor function
+  `sur_2nd = exp(-cumhaz_2nd)` is exposed as a diagnostic output. Paired with `cumhaz_1st`
+  for the first-event sub-model.
+example_models: Lindauer_2017_lacosamide_seizure.R
+notes: Member of the `cumhaz_<type>` multi-hazard family. Applies whenever a model
+  separately parameterises the first-event hazard (`cumhaz_1st`) and the subsequent-event
+  hazard (`cumhaz_2nd`) with different Weibull scale / shape and, typically, different
+  covariate coefficients on each sub-model, as first proposed by Abrantes et al. and
+  adopted by Lindauer 2017 for lacosamide.
+gloss: canonical second-and-subsequent-event cumulative-hazard (repeated-time-to-event
+  sub-model)
+section: Survival / dropout cumulative-hazard compartments

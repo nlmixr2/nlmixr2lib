@@ -1,0 +1,19 @@
+names:
+- rbc_tgn
+role: 6-thioguanine nucleotides (TGN), the active metabolites of 6-mercaptopurine,
+  accumulated inside red blood cells and carried as an ODE state in concentration
+  units (umol/L). Fed by a saturable (Michaelis-Menten) or linear influx term driven
+  by the plasma 6-mercaptopurine concentration and drained by a first-order efflux
+  / elimination rate constant.
+source_aliases:
+- alias: XE6MP
+  note: '`XE6MP` -- used in `Gebhard_2023_mercaptopurine.R` (paper symbol `X_E^6MP`;
+    the observation is reported as "E-TGN").'
+  from: bullet
+example_models:
+- Gebhard_2023_mercaptopurine.R
+- Gebhard_2023_mercaptopurine_anc.R
+notes: In the Gebhard 2023 PKPD model this state is the driver of the Friberg myelosuppression
+  effect function (`Edrug = slope * rbc_tgn`).
+gloss: canonical intracellular red-cell thioguanine-nucleotide pool
+section: Cell populations and lymphoid tissues

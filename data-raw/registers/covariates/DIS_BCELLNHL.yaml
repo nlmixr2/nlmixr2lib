@@ -1,0 +1,24 @@
+names:
+- DIS_BCELLNHL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with B-cell non-Hodgkin lymphoma (B-cell NHL), 0 = non-B-cell-NHL
+  subject (the complement group in a pooled multi-indication PK analysis of hematologic
+  malignancies). Time-fixed per subject. Used when a population PK model treats B-cell
+  NHL as its own indicator alongside a sibling CLL/SLL reference and other lymphoma
+  / leukemia strata.
+reference_category: 0 (non-B-cell-NHL; the complement group is paper-defined -- for
+  Kemal 2026 the reference is chronic lymphocytic leukemia / small lymphocytic lymphoma
+  (CLL/SLL), alongside the parallel `DIS_WM` and `DIS_OTHER_HEME` indicators that
+  decompose the hematologic-malignancy cohort).
+example_models:
+- Kemal_2026_nemtabrutinib.R
+- Inoue_2025_valemetostat.R
+notes: 'Distinct from `DIS_BCPALL` (B-cell precursor acute lymphoblastic leukemia).
+  Use `DIS_BCELLNHL` when the source paper treats B-cell NHL as one indication category
+  in a pooled analysis of chronic B-cell malignancies (CLL/SLL, WM, DLBCL, follicular,
+  mantle-cell, marginal-zone) and the model estimates a disease-specific effect on
+  PK. Scope: specific because the complement reference category is paper-defined.'
+gloss: canonical for B-cell non-Hodgkin lymphoma disease-state indicator
+section: Disease state (cross-population indicators)

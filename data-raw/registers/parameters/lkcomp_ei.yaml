@@ -1,0 +1,17 @@
+names:
+- lkcomp_ei
+- kcomp_ei
+type: paper-named-param
+role: 'Unitless appetite-feedback coefficient of a Hall-type energy-balance model:
+  the percent change in energy intake is the drug effect minus `kcomp_ei` times the
+  percent change in body weight, `energyintakecfb = effect - kcomp_ei * bwcfb`, so
+  intake rises back as weight is lost. Inside `model()` the bare name is `kcomp_ei`.'
+example_models:
+- Zheng_2023_compoundh_cyno.R
+- Zheng_2023_dulaglutide_cyno.R
+- Zheng_2023_compoundh_human.R
+notes: Ratified 2026-12-10 with the Zheng 2023 extraction. Pairs with `rho_bw` and
+  `eps_ee`.
+gloss: canonical log-transformed compensatory energy-intake change per percent body-weight
+  loss
+section: Paper-named mechanistic parameters

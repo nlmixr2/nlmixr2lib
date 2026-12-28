@@ -1,0 +1,21 @@
+names:
+- bevacizumab
+role: Bevacizumab drug-name suffix for multi-drug combination models in which no single
+  agent is the parent, covering its PK cascade (`central_bevacizumab`, `peripheral1_bevacizumab`),
+  its cumulative-exposure accumulator `auc_central_bevacizumab` and the associated
+  parameters (`lcl_bevacizumab`, `lvc_bevacizumab`, `Cc_bevacizumab`, drug-effect
+  weight `lw_bevacizumab`, resistance rate `lres_bevacizumab`).
+source_aliases:
+- alias: bev
+  note: '`bev` (deposited Mlxtran code: `cc_bev`, `cl_bev`, `v1_bev`, `k12_bev`, `k21_bev`,
+    `w_bev`, `L_bev`).'
+  from: bullet
+example_models:
+- Schneider_2025_bevacizumab_nsclc_tgi.R
+- Zhang_2014_sunitinib_vegfr_qsp.R
+notes: Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `capecitabine` / `docetaxel` / `olaparib` for whole co-administered agents in
+  oncology combination models. A standalone model of this drug keeps the bare canonical
+  names.
+gloss: canonical bevacizumab sibling-drug suffix
+section: K-PD virtual drug compartments

@@ -205,7 +205,7 @@ Tian_2025_pirtobrutinib <- function() {
     # Tian 2025 Table 1: t_lag = 0.25 h, fitted alongside ka in the same
     # sensitivity analysis. Data S3 row "lag time (h)" confirms 0.25.
 
-    lcl_3a4 <- fixed(log(0.676))
+    lcl_cyp3a4 <- fixed(log(0.676))
     label("CYP3A4-mediated systemic plasma clearance cl_3a4 (L/h)")
     # Derived from Tian 2025 Figure 2: f_m,CYP3A4 = 0.40 times the
     # systemic clearance CL = 1.69 L/h gives 0.676 L/h. f_m,CYP3A4 was
@@ -295,7 +295,7 @@ Tian_2025_pirtobrutinib <- function() {
     # ------------------------------------------------------------------
     ka        <- exp(lka)
     tlag      <- exp(ltlag)
-    cl_3a4    <- exp(lcl_3a4)
+    cl_cyp3a4    <- exp(lcl_cyp3a4)
     cl_other  <- exp(lcl_other)
     cl_renal  <- exp(lcl_renal)
     vc        <- exp(lvc)
@@ -312,7 +312,7 @@ Tian_2025_pirtobrutinib <- function() {
     # rate and, through fh below, the oral bioavailability, which is how
     # a CYP3A4 inhibitor or inducer acts in this model.
     # ------------------------------------------------------------------
-    cl_h <- cl_3a4 + cl_other
+    cl_h <- cl_cyp3a4 + cl_other
     cl   <- cl_h + cl_renal
     kel  <- cl / vc
 

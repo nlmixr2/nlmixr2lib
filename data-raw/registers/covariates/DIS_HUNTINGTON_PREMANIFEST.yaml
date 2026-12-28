@@ -1,0 +1,35 @@
+names:
+- DIS_HUNTINGTON_PREMANIFEST
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject carries the expanded `HTT` CAG repeat of Huntington's
+  disease (HD) but has not yet been diagnosed with motor-manifest disease (a premanifest
+  gene-expansion carrier); 0 = otherwise. Time-fixed per subject at the paper's enrolment
+  classification. Mutually exclusive with `DIS_HUNTINGTON_MANIFEST`; a subject with
+  both indicators 0 is the paper-defined non-HD reference (healthy control in the
+  founding study).
+reference_category: 0 with `DIS_HUNTINGTON_MANIFEST` = 0 (healthy control without
+  an expanded `HTT` allele).
+source_aliases:
+- alias: group
+  note: '`group` = `premanifest` -- HD-CSF study dataset variable used by Machacek
+    2024 (three levels: control, premanifest, manifest); `GROUP_premanifest` in the
+    Machacek 2024 Table S1 covariate row.'
+  from: bullet
+- alias: preHD
+  note: '`preHD`, `PM` -- common HD-literature abbreviations.'
+  from: bullet
+example_models: Machacek_2024_huntington_nfl.R
+notes: Member of the `DIS_<CONDITION>` family; the covariate-effect parameter drops
+  the `DIS_` prefix (`e_huntington_premanifest_<param>`), per the `DIS_FANCONI` precedent.
+  Spelled out rather than `DIS_HD_PRE` because `HD` is ambiguous against haemodialysis
+  (`CL_HD`, the RRT family) in this register. The premanifest/manifest boundary is
+  a clinical rating (in HD-CSF, a UHDRS diagnostic confidence level of 4 defines manifest
+  disease), not a CAG cut-off, so it carries information that `HTT_CAG_REPEATS` does
+  not. A model that pools all HD subjects against controls without separating the
+  two stages forms the HD indicator inside `model()` as `DIS_HUNTINGTON_PREMANIFEST
+  + DIS_HUNTINGTON_MANIFEST`; do not register a pooled `DIS_HUNTINGTON` column that
+  could disagree with the two stage indicators.
+gloss: canonical for premanifest Huntington's disease indicator
+section: Disease state (cross-population indicators)

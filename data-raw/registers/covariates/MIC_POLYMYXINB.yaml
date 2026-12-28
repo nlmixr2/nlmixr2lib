@@ -1,0 +1,19 @@
+names:
+- MIC_POLYMYXINB
+type: continuous
+scope: general
+units: mg/L
+description: Polymyxin B MIC of the bacterial isolate, as a per-isolate (time-fixed)
+  covariate. Member of the `MIC_<DRUG>` family (see `MIC_MEROPENEM`).
+source_aliases:
+- alias: MIC_COLPMB
+  note: '`MIC_COLPMB` -- Soeorg 2026 Eq 10-11 subscript (colistin and polymyxin B
+    pooled).'
+  from: bullet
+example_models: Soeorg_2026_meropenem_colistin_polymyxinB.R
+notes: 'Reference: continuous. In the founding model it replaces `MIC_COLISTIN` whenever
+  the polymyxin in use is polymyxin B (`CONC_POLYMYXINB_MGL` above 0). Pairs with
+  `CONC_POLYMYXINB_MGL`.'
+gloss: canonical for the polymyxin B MIC of the isolate in a multi-drug antibacterial
+  PK/PD model
+section: Infectious disease

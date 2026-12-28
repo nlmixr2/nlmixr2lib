@@ -1,0 +1,29 @@
+names:
+- MIGRAINE_ORAL_PREVENTIVE_IR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the patient has failed two to four classes of conventional oral migraine
+  preventive treatments; 0 = not. The source does not list the classes or say whether
+  failure means inadequate efficacy, intolerability or both; record the trial's definition
+  in the per-model notes. Time-fixed per subject; usually an enrolment criterion of
+  a dedicated difficult-to-treat migraine study rather than a randomisation stratum.
+reference_category: 0 (no prior failure of two to four oral preventive classes).
+source_aliases:
+- alias: TRTF
+  note: '`TRTF` (`TRTF == 2` = yes) -- Schlachter 2026 (CPT Pharmacometrics Syst Pharmacol)
+    Data S1 control stream; Table 1 / Table 4 row ''Previously failed treatments''
+    (''patients for whom two to four classes of conventional oral preventive treatments
+    failed'').'
+  from: bullet
+example_models: Schlachter_2026b_atogepant.R
+notes: 'The migraine member of the `<therapy>_IR` treatment-FAILURE family started
+  by `BIOLOGIC_IR`: it marks failure of a therapy class, not exposure to it. Distinct
+  from an exposure indicator of the "prior preventive migraine medication (yes/no)"
+  kind -- Schlachter 2026 screened such a column (`PRIMED`) separately and did not
+  retain it, and in that cohort every failed-treatment patient was also exposed (Table
+  1) but most exposed patients had not failed. In Schlachter 2026 the indicator coincides
+  exactly with one study (ELEVATE), so its effect cannot be separated from a study
+  effect; record any such confounding in the per-model notes.'
+gloss: canonical for failed conventional oral migraine-preventive treatment indicator
+section: Concomitant / prior medication

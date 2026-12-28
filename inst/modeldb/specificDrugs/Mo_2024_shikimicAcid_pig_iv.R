@@ -145,27 +145,30 @@ Mo_2024_shikimicAcid_pig_iv <- function() {
     emax_c3 <- exp(lemax_c3)
     ec50_c3 <- exp(lec50_c3)
     hill_c3 <- exp(lhill_c3)
-    dC3 <- emax_c3 * Cc^hill_c3 / (ec50_c3^hill_c3 + Cc^hill_c3)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    dC3 <- emax_c3 * cc_pos^hill_c3 / (ec50_c3^hill_c3 + cc_pos^hill_c3)
 
     emax_c4 <- exp(lemax_c4)
     ec50_c4 <- exp(lec50_c4)
     hill_c4 <- exp(lhill_c4)
-    dC4 <- emax_c4 * Cc^hill_c4 / (ec50_c4^hill_c4 + Cc^hill_c4)
+    dC4 <- emax_c4 * cc_pos^hill_c4 / (ec50_c4^hill_c4 + cc_pos^hill_c4)
 
     emax_igg <- exp(lemax_igg)
     ec50_igg <- exp(lec50_igg)
     hill_igg <- exp(lhill_igg)
-    dIgG <- emax_igg * Cc^hill_igg / (ec50_igg^hill_igg + Cc^hill_igg)
+    dIgG <- emax_igg * cc_pos^hill_igg / (ec50_igg^hill_igg + cc_pos^hill_igg)
 
     emax_iga <- exp(lemax_iga)
     ec50_iga <- exp(lec50_iga)
     hill_iga <- exp(lhill_iga)
-    dIgA <- emax_iga * Cc^hill_iga / (ec50_iga^hill_iga + Cc^hill_iga)
+    dIgA <- emax_iga * cc_pos^hill_iga / (ec50_iga^hill_iga + cc_pos^hill_iga)
 
     emax_igm <- exp(lemax_igm)
     ec50_igm <- exp(lec50_igm)
     hill_igm <- exp(lhill_igm)
-    dIgM <- emax_igm * Cc^hill_igm / (ec50_igm^hill_igm + Cc^hill_igm)
+    dIgM <- emax_igm * cc_pos^hill_igm / (ec50_igm^hill_igm + cc_pos^hill_igm)
 
     Cc ~ add(addSd)
     dC3 ~ add(addSd_dC3)

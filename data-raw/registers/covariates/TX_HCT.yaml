@@ -1,0 +1,45 @@
+names:
+- TX_HCT
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator for haematopoietic cell transplant recipients -- bone
+  marrow, peripheral blood stem cell, or cord blood graft -- in a cohort that also
+  contains other indications. 1 = haematopoietic cell transplant recipient; 0 = not
+  a haematopoietic cell transplant recipient (the complement is paper-defined; in
+  `Fromage_2025_mycophenolic_acid.R` it is renal or hepatic transplantation as the
+  reference group, with cardiac and pulmonary transplantation and autoimmune disease
+  as the other levels, while in `Prohn_2021_letermovir_hsct.R` it is healthy phase
+  I volunteers pooled into the same fit). Time-fixed per subject (assigned at transplantation
+  date).
+reference_category: 0 (non-haematopoietic-cell-transplant patient; the complement
+  group is paper-defined).
+source_aliases:
+- alias: Indication
+  note: '`Indication` -- pooled categorical column whose levels include renal / hepatic
+    / cardiac / pulmonary / bone marrow transplantation and autoimmune disease; decompose
+    into binary `TX_HCT = as.integer(Indication == "bone marrow transplantation")`
+    and document the decomposition in `covariateData[[TX_HCT]]$notes`.'
+  from: bullet
+example_models:
+- Prohn_2021_letermovir_hsct.R
+- Fromage_2025_mycophenolic_acid.R
+- Mohlmann_2026_prednisolone.R
+- Song_2024_maribavir_te_resistance.R
+notes: 'Promoted from `Scope: specific` to `Scope: general` on the strength of a second,
+  independent source using the column with identical value semantics (Prohn 2021 letermovir,
+  a different drug, indication and modelling group from the founding Fromage 2025
+  mycophenolic-acid entry). What varies between the two is only the paper-defined
+  complement group, which the Description already records per model, so the column
+  generalises without a semantic change. Sibling to the solid-organ indicators `TX_LIVER`
+  / `TX_HEART` / `TX_LUNG`; distinct in kind from them in that a haematopoietic cell
+  graft is not a solid organ, so a model pooling both (as Fromage 2025 does) is pooling
+  across graft classes and should say so in its `covariateData` notes. `Fromage_2025_mycophenolic_acid.R`
+  does NOT use `TX_ANY`, so no statement about whether that model''s `TX_ANY` includes
+  HCT is required; a future model combining the two must decide explicitly and record
+  it in the `TX_ANY` entry. Where a source pools several transplant types under one
+  estimated effect, keep the per-type columns canonical and form the pooled indicator
+  inside `model()`, so a later model that separates the effects can reuse the same
+  columns.'
+gloss: canonical for haematopoietic cell (bone marrow / stem cell) transplant indicator
+section: Surgical history / disease state

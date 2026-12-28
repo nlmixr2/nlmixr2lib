@@ -1,0 +1,24 @@
+names:
+- DOSE_BEVACIZUMAB_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: The bevacizumab dose per administration of the animal's treatment group,
+  normalised to body weight and expressed in mg/kg. Per-subject (per-group) covariate;
+  0 for animals not on bevacizumab.
+source_aliases:
+- alias: Bev
+  note: '`Bev` -- Hutchinson 2016 Monolix code: a non-eliminated amount (`ddt_Bev
+    = 0`) dosed through administration 2, equal to 1 from the first dose; translates
+    to `DOSE_BEVACIZUMAB_MGKG > 0`.'
+  from: bullet
+example_models: Hutchinson_2016_bevacizumab_vanucizumab_mouse.R
+notes: 'Reference: 0 (not on bevacizumab). In the founding model only the sign matters:
+  any positive value switches the full bevacizumab vessel kill rate and the normalisation
+  window on, because the source assumes maximal drug effect from the first 10 mg/kg
+  weekly dose and models no PK. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family (cf. `DOSE_DYP688_MGKG`). The founding model is not an exposure-response:
+  values other than the studied 10 mg/kg are outside the data.'
+gloss: canonical for the bevacizumab dose per administration of the treatment group,
+  in mg/kg
+section: Inflammation markers
