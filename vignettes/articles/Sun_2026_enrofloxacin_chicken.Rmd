@@ -1,0 +1,415 @@
+---
+title: "Enrofloxacin and ciprofloxacin in chickens (Sun 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin and ciprofloxacin in chickens (Sun 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sun_2026_enrofloxacin_chicken"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sun_2026_enrofloxacin_chicken"))$description`
+* Article: [Poult Sci 2026;105:107767](https://doi.org/10.1016/j.psj.2026.107767)
+  (open access, PMC13735275)
+
+Sun and colleagues set susceptibility breakpoints and a dosing regimen for
+enrofloxacin against chicken-origin *Salmonella*. One input to the
+pharmacodynamic cutoff is a population PK model of enrofloxacin (ENR) and its
+active metabolite ciprofloxacin (CIP), which the authors fitted in Phoenix
+NLME (FOCE-ELS) to 44 PK data sets taken from the published literature. The
+fitted model was then used to simulate 1,000 virtual infected chicks of 500 g
+and compute the probability of reaching the bactericidal target AUC0-24/MIC =
+21.62 h (Table 5). The rest of the paper (MIC distribution, ex vivo time-kill,
+the Monte Carlo cutoff in Crystal Ball and the clinical cutoff) does not use
+this model.
+
+**Read the Errata before using this model.** The paper does not publish the two
+covariate coefficients of its final model or any between-subject variance, and
+its three descriptions of the structure (the Figure 8A schematic, the
+supplementary equations and the main text) disagree. The packaged model is a
+typical-value model of the 55 g reference bird, under the structure that the
+schematic and the parameter table share.
+
+# Population
+
+The 44 data sets came from a systematic search of PubMed, CNKI, Wanfang Data and
+Web of Science for oral enrofloxacin PK studies in chickens that reported both
+enrofloxacin and ciprofloxacin. Supplementary Table S3 summarises them: all
+yellow-feather roosters, aged 7-75 days (median 7), weighing 45-936 g (median
+55 g), 14 data sets from healthy and 30 from *Salmonella*-infected birds. The
+number of birds and studies behind the data sets, and their doses, are not
+reported. The paper's own PK study (78 infected and 78 healthy
+three-week-old white-feathered broilers given 10 mg/kg orally, Table S1) was
+**not** used to build the model.
+
+The same information is available programmatically:
+
+```{r population}
+str(readModelDb("Sun_2026_enrofloxacin_chicken")()$population)
+```
+
+# Model structure
+
+Figure 8A of the paper draws the final model:
+
+* the oral dose (`Aa`, here `depot`) is absorbed into enrofloxacin central at
+  `Ka` and, competing with it, converted directly to ciprofloxacin at `KCL`
+  (pre-systemic formation);
+* enrofloxacin is a two-compartment model whose only elimination route is
+  conversion to ciprofloxacin (`CL`), with intercompartmental clearance `CL2`;
+* ciprofloxacin is a one-compartment model eliminated by `CL3`.
+
+Table S5 gives every volume per kg (`mg*mL/(kg*ug)` = L/kg) and every clearance
+per kg (L/h/kg), so doses are entered in mg/kg and concentrations come out in
+ug/mL.
+
+```{r ode, eval = FALSE}
+d/dt(depot)         <- -(ka + k_cipro_form) * depot
+d/dt(central)       <-  ka * depot - (cl + q) / vc * central + q / vp * peripheral1
+d/dt(peripheral1)   <-  q / vc * central - q / vp * peripheral1
+d/dt(central_cipro) <-  k_cipro_form * depot + cl / vc * central -
+                          cl_cipro / vc_cipro * central_cipro
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` | log(0.39) 1/h | Table S5, Ka |
+| `lk_cipro_form` | log(0.59) 1/h | Table S5, 'KCI' (the KCL arrow of Figure 8A) |
+| `lvc` | log(4.35) L/kg | Table S5, V ('tvVPa' in eq S1) |
+| `lvp` | log(89.76) L/kg | Table S5, V3; paired with CL2 in eq S1 |
+| `lq` | log(1.33) L/h/kg | Table S5, CL2 |
+| `lcl` | log(0.33) L/h/kg | Table S5, CL; the only ENR elimination term in eq S1 and the ENR-to-CIP flux in eq S2 |
+| `lvc_cipro` | log(63.10) L/kg | Table S5, V2; paired with CL3 in eq S2 |
+| `lcl_cipro` | log(0.11) L/h/kg | Table S5, CL3 |
+| `e_wt_vc_cipro` | fixed(0) | eq S2 `(weight/55)^dvdweight`; value not published |
+| `e_dis_healthy_cl_cipro` | fixed(0) | eq S2 `e^(gamma + nCL3)`; value and reference group not published |
+| `eta*` (7) | fixed(0) | eqs S1/S2 carry etas on Ka, V, V3, CL2, CL, V2, CL3; Results report shrinkage only |
+| `propSd`, `propSd_cipro` | 0.31 | Table S5, Stdev; eqs S3/S4 multiplicative error |
+| `d/dt(...)` | n/a | Figure 8A schematic; Results ('two-compartment model for enrofloxacin and a one-compartment model for its active metabolite') |
+| `vc_cipro` weight term | n/a | eq S2, centred on 55 g (Table S3 median) |
+
+# Simulation
+
+Every eta and both covariate coefficients are fixed(0), so every bird is the
+55 g reference bird and the model gives deterministic typical-value profiles;
+`zeroRe()` makes that explicit. The scenarios are the 10 mg/kg single oral dose
+of the paper's own PK study and the recommended regimen of 4.25 mg/kg every 12 h
+for three days.
+
+```{r simulate}
+mod <- readModelDb("Sun_2026_enrofloxacin_chicken")
+mod_typ <- rxode2::zeroRe(mod)
+
+ref_wt <- 0.055 # kg; the 55 g centring weight of eq S2
+
+# The model declares two endpoints (Cc, Cc_cipro). Observation rows sit on the
+# `central` state with dvid = 1; rxode2 returns both outputs on every row.
+make_events <- function(id, treatment, dose, tau, n_dose, obs_times) {
+  bind_rows(
+    tibble(
+      id = id, time = tau * (seq_len(n_dose) - 1), amt = dose,
+      evid = 1L, cmt = "depot", dvid = NA_integer_
+    ),
+    tibble(
+      id = id, time = obs_times, amt = NA_real_,
+      evid = 0L, cmt = "central", dvid = 1L
+    )
+  ) |>
+    mutate(treatment = treatment, WT = ref_wt, DIS_HEALTHY = 0L) |>
+    arrange(time, desc(evid))
+}
+
+# A long grid so that the ~400 h ciprofloxacin half-life is captured for AUC.
+obs_single <- sort(unique(c(seq(0, 48, by = 0.05), seq(50, 6000, by = 2))))
+obs_regimen <- seq(0, 120, by = 0.05)
+
+events <- bind_rows(
+  make_events(1L, "10 mg/kg single dose", 10, 0, 1L, obs_single),
+  make_events(2L, "4.25 mg/kg q12h x 6", 4.25, 12, 6L, obs_regimen)
+)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+sim <- rxode2::rxSolve(
+  mod_typ, events = events, keep = "treatment", returnType = "data.frame"
+) |>
+  filter(!is.na(Cc))
+stopifnot(length(unique(sim$id)) == 2L, !anyNA(sim$Cc), !anyNA(sim$Cc_cipro))
+
+single24 <- sim |> filter(treatment == "10 mg/kg single dose", time <= 24)
+typ_cmax <- max(single24$Cc)
+typ_tmax <- single24$time[which.max(single24$Cc)]
+typ_c24 <- single24$Cc[abs(single24$time - 24) < 1e-9]
+
+# The same 10 mg/kg dose with the depot-to-ciprofloxacin route switched off,
+# i.e. supplementary eqs S1/S2 read literally (see Assumptions and deviations).
+sim_nokcl <- rxode2::rxSolve(
+  mod_typ,
+  params = c(lk_cipro_form = log(1e-12)),
+  events = events |> filter(id == 1L, time <= 24),
+  returnType = "data.frame"
+) |>
+  filter(!is.na(Cc))
+nokcl_cmax <- max(sim_nokcl$Cc)
+nokcl_auc24 <- sum(diff(sim_nokcl$time) *
+                     (head(sim_nokcl$Cc, -1) + tail(sim_nokcl$Cc, -1)) / 2)
+```
+
+```{r plot-single, fig.cap = "Typical enrofloxacin and ciprofloxacin plasma profiles after a single 10 mg/kg oral dose (55 g reference bird)."}
+sim |>
+  filter(treatment == "10 mg/kg single dose", time <= 48) |>
+  select(time, Enrofloxacin = Cc, Ciprofloxacin = Cc_cipro) |>
+  pivot_longer(-time, names_to = "analyte", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = analyte)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time after dose (h)", y = "Plasma concentration (ug/mL)",
+       colour = NULL)
+```
+
+```{r plot-regimen, fig.cap = "Typical profiles under the recommended 4.25 mg/kg twice-daily regimen for three days. Ciprofloxacin accumulates because of its ~400 h model half-life (see Errata)."}
+sim |>
+  filter(treatment == "4.25 mg/kg q12h x 6") |>
+  select(time, Enrofloxacin = Cc, Ciprofloxacin = Cc_cipro) |>
+  pivot_longer(-time, names_to = "analyte", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = analyte)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time after first dose (h)", y = "Plasma concentration (ug/mL)",
+       colour = NULL)
+```
+
+## Comparison with supplementary Figure S1
+
+Figure S1 plots 24 h enrofloxacin profiles for the 1,000 virtual infected chicks
+behind Table 5. Its dose is not stated and its profiles include the unpublished
+between-subject variability and the residual error, so it cannot be
+reproduced. Most of its simulated peaks lie between about 0.5 and 3 ug/mL
+around 1-4 h, with concentrations of about 0.1-0.8 ug/mL at 24 h. The typical
+10 mg/kg profile above peaks at `r signif(typ_cmax, 2)` ug/mL at
+`r typ_tmax` h, at the low end of the Figure S1 peaks, and falls to
+`r signif(typ_c24, 2)` ug/mL at 24 h, below most of the Figure S1 profiles at
+that time. The rapid fall after the peak is distribution into the large
+peripheral volume (V3 = 89.76 L/kg), not elimination.
+
+# Model checks
+
+The typical-value solve can be checked against closed forms that follow from
+the structure alone. Because enrofloxacin is eliminated only by conversion and
+the depot empties only into enrofloxacin or ciprofloxacin, the whole dose ends up
+as ciprofloxacin, and
+
+* enrofloxacin AUC0-inf = Dose x ka / (ka + k_cipro_form) / CL;
+* ciprofloxacin AUC0-inf = Dose / CL3.
+
+These are checked with PKNCA on the 6,000 h single-dose simulation, one block
+per analyte.
+
+```{r pknca}
+single <- sim |> filter(treatment == "10 mg/kg single dose")
+
+nca_one <- function(conc_col) {
+  conc_df <- single |>
+    transmute(id, treatment, time, Cc = .data[[conc_col]])
+  conc_df <- bind_rows(
+    conc_df,
+    conc_df |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+  ) |>
+    distinct(id, treatment, time, .keep_all = TRUE) |>
+    arrange(id, treatment, time)
+  dose_df <- events |>
+    filter(evid == 1L, treatment == "10 mg/kg single dose") |>
+    select(id, treatment, time, amt)
+  intervals <- data.frame(
+    start = 0, end = c(24, 48, 6000),
+    cmax = c(FALSE, TRUE, FALSE), tmax = c(FALSE, TRUE, FALSE),
+    auclast = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id),
+    PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id),
+    intervals = intervals,
+    options = list(auc.method = "linear")
+  ))
+}
+nca_enr <- as.data.frame(nca_one("Cc"))
+nca_cip <- as.data.frame(nca_one("Cc_cipro"))
+
+get_par <- function(nca, code, end) {
+  nca$PPORRES[nca$PPTESTCD == code & nca$end == end]
+}
+
+p <- c(ka = 0.39, kf = 0.59, cl = 0.33, cl3 = 0.11)
+dose <- 10
+auc_enr_closed <- dose * p[["ka"]] / (p[["ka"]] + p[["kf"]]) / p[["cl"]]
+auc_cip_closed <- dose / p[["cl3"]]
+
+# AUC0-6000 h of ciprofloxacin misses exp(-6000 * 0.11 / 63.1) of the total,
+# i.e. about 0.003%; enrofloxacin's tail is smaller still.
+checks <- tibble(
+  quantity = c("ENR AUC0-inf (ug*h/mL)", "CIP AUC0-inf (ug*h/mL)"),
+  closed_form = c(auc_enr_closed, auc_cip_closed),
+  simulated = c(get_par(nca_enr, "auclast", 6000),
+                get_par(nca_cip, "auclast", 6000))
+) |>
+  mutate(pct_diff = 100 * (simulated - closed_form) / closed_form)
+stopifnot(all(abs(checks$pct_diff) < 0.5))
+
+checks |>
+  rename("Quantity" = quantity, "Closed form" = closed_form,
+         "Simulated (PKNCA)" = simulated, "% diff" = pct_diff) |>
+  knitr::kable(digits = 3)
+```
+
+# Comparison against published values
+
+## The paper's own 10 mg/kg PK study (Table S1)
+
+Table S1 reports NCA for the paper's own broilers given 10 mg/kg orally. These
+data were **not** used to fit the model, the birds were a different breed and
+about three weeks old, and the AUC interval is not stated (sampling ran to
+48 h). The comparison is therefore a check on external consistency, not a
+reproduction; the infected column is used because the model's reference group
+is the infected bird.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,      ~cmax,   ~tmax, ~auclast,
+  "Enrofloxacin",  1.17295, 4,     12.81291,
+  "Ciprofloxacin", 0.06704, 4,     0.80347
+)
+simulated <- bind_rows(
+  nca_enr |> mutate(treatment = "Enrofloxacin"),
+  nca_cip |> mutate(treatment = "Ciprofloxacin")
+) |>
+  filter(end == 48) |>
+  select(treatment, PPTESTCD, PPORRES)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = simulated,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "h", auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+# The prose below states that every row is flagged; keep it true.
+stopifnot(nrow(cmp) == 6L, all(grepl("\\*$", cmp[["% diff"]])))
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Typical simulated (AUC0-48) vs. Table S1 infected-bird NCA (AUC interval",
+    "not stated). * differs from reference by >20%."
+  )
+)
+```
+
+Every row differs by more than 20%. For enrofloxacin the model's peak is about
+half the observed one, yet its AUC0-inf
+(`r signif(auc_enr_closed, 3)` ug*h/mL) lies between the healthy (11.07) and
+infected (12.81) values of Table S1: the fitted model spreads the same exposure
+over a long terminal phase (half-life about 240 h, against 4.4-7.1 h observed).
+For ciprofloxacin the model's exposure is far higher than observed, because
+CL3 / V2 gives a half-life of about 400 h against the observed 4.5-4.6 h. The
+parameters are as published and have not been changed; see Errata.
+
+## Table 5 AUC0-24 implied by the PTA simulation
+
+Table 5 lists AUC0-24/MIC quantiles for the 1,000 virtual infected 500 g chicks.
+Multiplying each row's median by its MIC gives the same median AUC0-24,
+about 6.17 ug*h/mL. The dose is not stated; 10 mg/kg, the dose of the paper's
+own PK study, is assumed below. The weight effect on V2 is unknown, so the
+55 g model is used for the 500 g birds.
+
+```{r table5}
+t5 <- tibble(
+  mic = c(0.06, 0.125, 0.25, 0.5, 1),
+  median_auc_mic = c(102.8, 49.4, 24.7, 12.3, 6.2)
+) |>
+  mutate(implied_auc = mic * median_auc_mic)
+stopifnot(diff(range(t5$implied_auc)) < 0.1)
+
+auc24_enr <- get_par(nca_enr, "auclast", 24)
+auc24_cip <- get_par(nca_cip, "auclast", 24)
+
+tibble(
+  Quantity = c(
+    "Table 5 implied median AUC0-24",
+    "Model ENR AUC0-24",
+    "Model ENR + CIP AUC0-24"
+  ),
+  "AUC0-24 (ug*h/mL)" = c(mean(t5$implied_auc), auc24_enr,
+                          auc24_enr + auc24_cip)
+) |>
+  knitr::kable(digits = 2)
+```
+
+The enrofloxacin-only AUC0-24 is
+`r round(100 * (auc24_enr / mean(t5$implied_auc) - 1))`% from the Table 5
+value, while enrofloxacin plus ciprofloxacin is
+`r round(100 * ((auc24_enr + auc24_cip) / mean(t5$implied_auc) - 1))`% from it. This suggests that
+Table 5, like the paper's Monte Carlo analysis, uses the combined
+enrofloxacin + ciprofloxacin AUC, but the unstated dose, the unknown weight and
+health effects and the missing variances mean it cannot settle the question.
+
+# Assumptions and deviations
+
+- **Structure.** The three descriptions of the model in the paper disagree.
+  Figure 8A and Table S5 include a depot-to-ciprofloxacin route (`KCL`, 0.59
+  1/h). Supplementary eqs S1 and S2 are Laplace-domain transfer functions with
+  the `s` terms dropped, have no `KCL` input, and make V3 the enrofloxacin
+  peripheral volume and V2 the ciprofloxacin volume. The main text calls V2 the
+  "peripheral volume of distribution". The maintainers chose the reading that
+  keeps every Table S5 parameter: the `KCL` route of Figure 8A, with V3 as the
+  enrofloxacin peripheral volume and V2 as the ciprofloxacin volume, as in eq S2.
+  Under this reading 40% of the dose (0.39 / 0.98) reaches enrofloxacin. Without
+  `KCL` (eqs S1/S2 read literally) the typical 10 mg/kg enrofloxacin Cmax would
+  be `r signif(nokcl_cmax, 2)` ug/mL and its AUC0-24
+  `r signif(nokcl_auc24, 2)` ug\*h/mL, against `r signif(typ_cmax, 2)` ug/mL
+  and `r signif(auc24_enr, 2)` ug\*h/mL with it.
+- **Figure 8A arrows.** The schematic draws the `CL` arrow from CIP to ENR and
+  no return arrow from C3. The equations and the text make `CL` the conversion
+  of enrofloxacin to ciprofloxacin and C3 a reversible peripheral compartment,
+  and that is what is encoded.
+- **Unpublished covariate coefficients.** The final model includes body weight
+  on V2 (eq S2, `(weight/55)^dvdweight`, weight in g) and health status on CL3
+  (eq S2, `e^(gamma + nCL3)`). Neither `dvdweight` nor `gamma` is reported, nor
+  which health status is the reference. Both are fixed(0)
+  (`e_wt_vc_cipro`, `e_dis_healthy_cl_cipro`), so the model describes the 55 g
+  reference bird only. The health effect is attached to healthy birds
+  (`DIS_HEALTHY = 1`) with infected birds as the reference, because 30 of the
+  44 data sets were infected and the paper's simulations are of infected chicks.
+  Weight is a canonical `WT` in kg, so eq S2's `weight/55` becomes `WT/0.055`.
+- **Where the weight eta sits.** Eq S2 prints the V2 eta inside the weight
+  exponent, `(weight/55)^(dvdweight * e^nV2)`, which would make it inert at
+  55 g. The packaged model uses the usual multiplicative form
+  `exp(lvc_cipro + etalvc_cipro) * (WT/0.055)^e_wt_vc_cipro`, consistent with
+  the reported 21.3% eta-shrinkage for V2. With the eta fixed(0) the choice does
+  not change any simulation.
+- **Unpublished variances.** Eqs S1/S2 carry exponential etas on Ka, V, V3,
+  CL2, CL, V2 and CL3, and the final model estimated a covariance between
+  random effects, but no omega, CV or covariance is published; Table S5's CV%
+  column is the relative standard error. Every eta is fixed(0).
+- **Residual error.** Eqs S3/S4 give a multiplicative error for each analyte
+  (`eps_p`, `eps_m`); Table S5 prints one `Stdev` of 0.31, used for both
+  `propSd` and `propSd_cipro`.
+- **No molecular-weight correction.** Ciprofloxacin formation is mass-for-mass
+  (no 331.3 / 359.4 factor), as in the source equations.
+- **Implausible half-lives are as fitted.** The published parameters give a
+  ciprofloxacin half-life of about 400 h (log(2) x 63.10 / 0.11) and an
+  enrofloxacin terminal half-life of about 240 h, against the 4.4-7.1 h of the
+  paper's own NCA. The flat ciprofloxacin VPC of Figure 8K is consistent with
+  the published values being the fitted ones, and they are encoded unchanged.
+- **No erratum** was found for this article as of 2026-12-24.

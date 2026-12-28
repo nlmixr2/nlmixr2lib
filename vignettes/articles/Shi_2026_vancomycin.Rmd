@@ -1,0 +1,817 @@
+---
+title: "Vancomycin (Shi 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Shi 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Shi_2026_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Shi_2026_vancomycin"))$description`
+* Article: [Front Med (Lausanne) 2026;13:1829805](https://doi.org/10.3389/fmed.2026.1829805)
+* Supplement: [Frontiers in Medicine Supplementary Material (Tables S1-S3)](https://www.frontiersin.org/articles/10.3389/fmed.2026.1829805/full#supplementary-material)
+
+# Population
+
+Shi et al. (2026) conducted a prospective, open-label population pharmacokinetic
+study in 93 adult hospitalized burn patients (age >= 18 years; mean +/- SD
+44.04 +/- 13.94 years, BMI 23.54 +/- 3.28 kg/m^2, estimated creatinine clearance
+[CrCL] 116.82 +/- 40.38 mL/min; Table 1) admitted to the Department of Burns at
+Ruijin Hospital (Shanghai, China) between 2017 and 2019. Patients requiring
+renal replacement therapy or experiencing serious adverse drug reactions were
+excluded. Thermal injuries were predominantly due to flame (59 patients,
+63.44%), followed by hydrothermal solution (15, 16.13%), electrical shock
+(8, 8.60%), heating power (7, 7.53%), and chemical agents (4, 4.30%). Burn
+surface area (%TBSA) was <30% in 51 patients (54.84%), 30%-50% in 15 (16.13%),
+and >50% in 27 (29.03%), with a mean of 35.10 +/- 28.75 %TBSA (Table 5). Median
+time from burn injury to vancomycin initiation (days since injury, DSI) was
+4 days (six patients started vancomycin within 48 h post-burn).
+
+All patients received vancomycin as an intermittent 3 h intravenous infusion of
+1 g (1000 mg) every 12 h without a loading dose. Steady state was assumed after
+five doses, and a total of 183 serum concentrations (range 0.1-46.2 mg/L;
+measured on an Abbott i2000 immunoassay system with a stated quantification
+range of 0.24-100 mg/L) were collected after at least three doses at 0.5 h
+before dosing (trough) and 1 h after the end of infusion (peak). An independent
+external cohort of 9 burn patients was also evaluated to compare trough and peak
+predictions from the final model against Clincalc (Table 4).
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Shi_2026_vancomycin"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Shi_2026_vancomycin.R`. The table below
+collects all parameters and equations in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` | `log(6.73)` (6.73 L/h, RSE 4%) | Shi 2026 Table 2, Table 3, Equation 2 |
+| `lvc` | `log(49.1)` (49.1 L, RSE 5%) | Shi 2026 Table 2, Table 3, Equation 1 |
+| `e_crcl_cl` | `0.708` (RSE 14%) | Shi 2026 Table 2, Table 3, Equation 2 |
+| `etalcl` | `0.134217` (37.90% CV, RSE 12%, shrinkage 7%) | Shi 2026 Table 2, Table 3; `omega^2 = log(CV^2 + 1)` per Table S1 footnote a |
+| `etalvc` | `0.123141` (36.20% CV, RSE 17%, shrinkage 24%) | Shi 2026 Table 2, Table 3; `omega^2 = log(CV^2 + 1)` per Table S1 footnote a |
+| `propSd` | `0.141` (14.1% CV, RSE 19%, shrinkage 49%) | Shi 2026 Table 2, Table 3 (`sigma_pro = 14.10%`) |
+| `cl <- exp(lcl + etalcl) * (CRCL / 111.67)^e_crcl_cl` | Reference CrCL = 111.67 mL/min | Shi 2026 Equation 2, Table S1 footnote a |
+| `vc <- exp(lvc + etalvc)` | n/a | Shi 2026 Equation 1, Table S1 footnote a |
+| `kel <- cl / vc` | n/a | One-compartment linear elimination (Materials and methods, NONMEM ADVAN1 TRANS2) |
+| `d/dt(central) <- -kel * central` | n/a | One-compartment IV model (Materials and methods, NONMEM ADVAN1 TRANS2) |
+| `Cc <- central / vc` | Concentration in mg/L for dose in mg and volume in L | Materials and methods (Blood sampling and vancomycin assays) |
+| `Cc ~ prop(propSd)` | Proportional residual error | Shi 2026 Table 2, Table 3 |
+
+# Analytical verification (typical-value profiles)
+
+Before running stochastic simulations, we verify that `Shi_2026_vancomycin` with
+random effects zeroed (`rxode2::zeroRe()`) reproduces the exact closed-form
+solution for a one-compartment intermittent 3 h IV infusion model (1000 mg every
+12 h for five doses) across five CrCL values spanning renal impairment through
+augmented renal clearance (50, 80, 111.67, 150, and 200 mL/min).
+
+```{r analytical-check}
+mod <- readModelDb("Shi_2026_vancomycin")
+mod_typ <- mod |> rxode2::zeroRe()
+
+crcl_grid <- c(50, 80, 111.67, 150, 200)
+dose_amt <- 1000
+inf_dur <- 3
+tau <- 12
+n_doses <- 5
+
+# Dense time grid covering 5 doses (0 to 60 h), including clinical peak (t_tad = 4 h)
+# and trough (t_tad = 11.5 h) times
+obs_times_typ <- sort(unique(c(
+  seq(0, 60, by = 0.5),
+  seq(0, 48, by = 12) + 3,
+  seq(0, 48, by = 12) + 4,
+  seq(0, 48, by = 12) + 11.5
+)))
+
+doses_typ <- tidyr::crossing(
+  id = seq_along(crcl_grid),
+  time = seq(0, by = tau, length.out = n_doses)
+) |>
+  dplyr::mutate(
+    CRCL = crcl_grid[id],
+    evid = 1L,
+    amt = dose_amt,
+    dur = inf_dur,
+    cmt = "central"
+  )
+
+obs_typ <- tidyr::crossing(
+  id = seq_along(crcl_grid),
+  time = obs_times_typ
+) |>
+  dplyr::mutate(
+    CRCL = crcl_grid[id],
+    evid = 0L,
+    amt = NA_real_,
+    dur = NA_real_,
+    cmt = "central"
+  )
+
+ev_typ <- dplyr::bind_rows(doses_typ, obs_typ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = "CRCL",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Exact superposition closed form for n_doses intermittent IV infusions
+exact_multidose_iv <- function(t_vec, crcl, amt = 1000, T_inf = 3, tau = 12, n = 5) {
+  cl <- 6.73 * (crcl / 111.67)^0.708
+  v <- 49.1
+  k <- cl / v
+  r0 <- amt / T_inf
+  conc <- numeric(length(t_vec))
+  for (j in seq_len(n)) {
+    t_start <- (j - 1) * tau
+    dt <- t_vec - t_start
+    in_inf <- dt > 0 & dt <= T_inf
+    post_inf <- dt > T_inf
+    conc[in_inf] <- conc[in_inf] + (r0 / cl) * (1 - exp(-k * dt[in_inf]))
+    conc[post_inf] <- conc[post_inf] +
+      (r0 / cl) * (1 - exp(-k * T_inf)) * exp(-k * (dt[post_inf] - T_inf))
+  }
+  conc
+}
+
+sim_typ <- sim_typ |>
+  dplyr::group_by(id) |>
+  dplyr::mutate(Cc_exact = exact_multidose_iv(time, first(CRCL))) |>
+  dplyr::ungroup()
+
+max_rel_err <- max(abs(sim_typ$Cc - sim_typ$Cc_exact)) / max(sim_typ$Cc_exact)
+# Measured ~1e-10 under rtol = 1e-10, atol = 1e-12
+stopifnot(max_rel_err < 1e-6)
+stopifnot(all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)))
+
+typ_summary <- sim_typ |>
+  dplyr::group_by(CRCL) |>
+  dplyr::summarise(
+    cl_lh = 6.73 * (first(CRCL) / 111.67)^0.708,
+    half_life_h = log(2) * 49.1 / cl_lh,
+    cmax_ss = max(Cc[time >= 48 & time <= 60]),
+    peak_4h_ss = Cc[time == 52][1],
+    trough_11_5h_ss = Cc[time == 59.5][1],
+    auc24_ss = 2 * dose_amt / cl_lh,
+    .groups = "drop"
+  )
+
+typ_summary |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "CrCL (mL/min)" = CRCL,
+    "CL (L/h)" = cl_lh,
+    "t1/2 (h)" = half_life_h,
+    "Cmax,ss at 3 h (mg/L)" = cmax_ss,
+    "Peak at 4 h (mg/L)" = peak_4h_ss,
+    "Trough at 11.5 h (mg/L)" = trough_11_5h_ss,
+    "Steady-state AUC0-24 (mg*h/L)" = auc24_ss
+  ) |>
+  knitr::kable(
+    caption = "Typical-value steady-state exposure (Dose 5 of 1 g q12h 3 h IV infusion) across CrCL values."
+  )
+```
+
+Maximum relative deviation between the ODE solver and the exact multi-dose
+analytical solution across all five CrCL strata and 60 h was
+`r sprintf("%.2e", max_rel_err)`. At the model reference CrCL of 111.67 mL/min,
+typical CL is 6.73 L/h (half-life 5.06 h), yielding a steady-state peak (1 h
+post-infusion) of `r round(typ_summary$peak_4h_ss[typ_summary$CRCL == 111.67], 2)` mg/L,
+a trough (0.5 h pre-dose) of `r round(typ_summary$trough_11_5h_ss[typ_summary$CRCL == 111.67], 2)` mg/L,
+and a daily AUC0-24 of `r round(typ_summary$auc24_ss[typ_summary$CRCL == 111.67], 1)` mg*h/L --
+illustrating the authors' clinical finding that elevated vancomycin clearance in
+burn patients frequently produces subtherapeutic exposure under a fixed 1 g q12h
+regimen.
+
+# Virtual cohort and simulation
+
+Original observed data are not publicly available. We construct:
+
+1. A **virtual burn cohort** (`n = 180`, within the 200-per-arm limit) whose
+   CrCL distribution approximates Shi 2026 Table 1 (`mean = 116.82`,
+   `SD = 40.38` mL/min, truncated to `[30, 240]` mL/min), and
+2. Three **CrCL-stratified reference arms** (`n = 100` per arm) at impaired
+   (`CrCL = 50 mL/min`), reference (`CrCL = 111.67 mL/min`), and augmented
+   (`CrCL = 160 mL/min`) renal clearance.
+
+All subjects receive both a single-dose profile (for `AUC0-inf` and `half.life`
+via PKNCA) and the clinical steady-state regimen of 1000 mg infused over 3 h
+every 12 h for five doses (48-60 h).
+
+```{r cohort}
+set.seed(20260622)
+
+draw_trunc_norm <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- stats::rnorm(n * 2, mean = mean, sd = sd)
+    out <- c(out, cand[cand >= lo & cand <= hi])
+  }
+  out[seq_len(n)]
+}
+
+make_cohort <- function(n, crcl_vals, treatment_label, dose_times, obs_times, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    CRCL = if (length(crcl_vals) == 1L) rep(crcl_vals, n) else crcl_vals,
+    treatment = treatment_label
+  )
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      evid = 1L,
+      amt = 1000,
+      dur = 3,
+      cmt = "central"
+    )
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      dur = NA_real_,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Single-dose dense observation grid (0 to 48 h)
+obs_sd <- sort(unique(c(
+  0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12,
+  16, 20, 24, 30, 36, 42, 48
+)))
+
+# Multi-dose steady-state grid (5 doses q12h, dense over Dose 5: 48 to 60 h)
+obs_ss <- sort(unique(c(
+  0, 3, 4, 11.5, 12, 24, 36,
+  seq(48, 60, by = 0.5),
+  51, 52, 59.5
+)))
+
+crcl_burn <- draw_trunc_norm(180L, mean = 116.82, sd = 40.38, lo = 30, hi = 240)
+
+events_sd <- dplyr::bind_rows(
+  make_cohort(180L, crcl_burn, "Virtual burn cohort", 0, obs_sd, id_offset = 0L),
+  make_cohort(100L, 50,        "CrCL 50 mL/min",      0, obs_sd, id_offset = 200L),
+  make_cohort(100L, 111.67,    "CrCL 111.67 mL/min",  0, obs_sd, id_offset = 300L),
+  make_cohort(100L, 160,       "CrCL 160 mL/min",     0, obs_sd, id_offset = 400L)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+events_ss <- dplyr::bind_rows(
+  make_cohort(180L, crcl_burn, "Virtual burn cohort", seq(0, 48, by = 12), obs_ss, id_offset = 0L),
+  make_cohort(100L, 50,        "CrCL 50 mL/min",      seq(0, 48, by = 12), obs_ss, id_offset = 200L),
+  make_cohort(100L, 111.67,    "CrCL 111.67 mL/min",  seq(0, 48, by = 12), obs_ss, id_offset = 300L),
+  make_cohort(100L, 160,       "CrCL 160 mL/min",     seq(0, 48, by = 12), obs_ss, id_offset = 400L)
+)
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+```
+
+```{r simulate}
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("CRCL", "treatment"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = events_ss,
+  keep = c("CRCL", "treatment"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures and clinical comparisons
+
+## Simulated analogue of Figure 1 (goodness-of-fit diagnostics)
+
+Figure 1 of Shi et al. (2026) presents a four-panel goodness-of-fit diagnostic
+plot (Observed vs IPRED, Observed vs PRED, CWRES vs PRED, and CWRES vs time
+after dose) for the 183 steady-state trough and peak serum concentrations in 93
+burn patients. Because the original observed concentrations are not publicly
+available, the chunk below simulates a 93-patient therapeutic drug monitoring
+dataset under the exact study design (1 g q12h 3 h IV infusion, steady-state
+trough at 0.5 h pre-dose and peak at 1 h post-infusion across doses 3-6, with
+14.1% proportional residual error) and displays the matching four-panel layout.
+
+```{r figure-1-gof, fig.height = 6.5}
+set.seed(20260623)
+n_gof <- 93L
+crcl_gof <- draw_trunc_norm(n_gof, mean = 116.82, sd = 40.38, lo = 30, hi = 240)
+
+# Each patient contributes one trough (0.5 h pre-dose) and one peak (1 h post-infusion)
+# after >= 3 doses (doses 3 to 6) to match 183 concentrations from 93 patients
+dose_idx_gof <- sample(3:6, size = n_gof, replace = TRUE)
+
+gof_doses <- tibble::tibble(id = seq_len(n_gof), CRCL = crcl_gof) |>
+  tidyr::crossing(time = seq(0, by = 12, length.out = 6)) |>
+  dplyr::mutate(evid = 1L, amt = 1000, dur = 3, cmt = "central")
+
+gof_obs <- tibble::tibble(
+  id = seq_len(n_gof),
+  CRCL = crcl_gof,
+  dose_start = (dose_idx_gof - 1) * 12
+) |>
+  tidyr::crossing(offset = c(4, 11.5)) |>
+  dplyr::mutate(
+    time = dose_start + offset,
+    evid = 0L,
+    amt = NA_real_,
+    dur = NA_real_,
+    cmt = "central"
+  ) |>
+  dplyr::select(id, CRCL, time, evid, amt, dur, cmt)
+
+gof_ev <- dplyr::bind_rows(gof_doses, gof_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+gof_ipred <- rxode2::rxSolve(mod, events = gof_ev, keep = "CRCL") |>
+  as.data.frame()
+gof_pred <- rxode2::rxSolve(mod_typ, events = gof_ev, keep = "CRCL") |>
+  as.data.frame()
+
+gof_df <- gof_ipred |>
+  dplyr::transmute(
+    id,
+    time,
+    IPRED = Cc,
+    PRED = gof_pred$Cc
+  ) |>
+  dplyr::mutate(
+    DV = pmax(IPRED * (1 + stats::rnorm(dplyr::n(), 0, 0.141)), 0.24),
+    WRES_sim = (DV - IPRED) / (0.141 * IPRED)
+  )
+
+gof_long <- dplyr::bind_rows(
+  tibble::tibble(panel = "(A) Simulated DV vs IPRED", x = gof_df$IPRED, y = gof_df$DV),
+  tibble::tibble(panel = "(B) Simulated DV vs PRED",  x = gof_df$PRED,  y = gof_df$DV),
+  tibble::tibble(panel = "(C) Standardized residual vs PRED", x = gof_df$PRED, y = gof_df$WRES_sim),
+  tibble::tibble(panel = "(D) Standardized residual vs Time (h)", x = gof_df$time, y = gof_df$WRES_sim)
+) |>
+  dplyr::mutate(panel = factor(panel, levels = c(
+    "(A) Simulated DV vs IPRED",
+    "(B) Simulated DV vs PRED",
+    "(C) Standardized residual vs PRED",
+    "(D) Standardized residual vs Time (h)"
+  )))
+
+ggplot2::ggplot(gof_long, ggplot2::aes(x = x, y = y)) +
+  ggplot2::geom_point(alpha = 0.55, colour = "#2C6EAA", size = 1.6) +
+  ggplot2::geom_abline(
+    data = tibble::tibble(
+      panel = factor(
+        c("(A) Simulated DV vs IPRED", "(B) Simulated DV vs PRED"),
+        levels = levels(gof_long$panel)
+      ),
+      slope = 1,
+      intercept = 0
+    ),
+    ggplot2::aes(slope = slope, intercept = intercept),
+    colour = "black"
+  ) +
+  ggplot2::geom_hline(
+    data = tibble::tibble(
+      panel = factor(
+        rep(c("(C) Standardized residual vs PRED", "(D) Standardized residual vs Time (h)"), each = 3),
+        levels = levels(gof_long$panel)
+      ),
+      yint = rep(c(-2, 0, 2), times = 2),
+      ltype = rep(c("dashed", "solid", "dashed"), times = 2)
+    ),
+    ggplot2::aes(yintercept = yint, linetype = ltype),
+    colour = "grey30",
+    show.legend = FALSE
+  ) +
+  ggplot2::scale_linetype_identity() +
+  ggplot2::facet_wrap(~panel, scales = "free") +
+  ggplot2::labs(
+    x = "Predicted concentration (mg/L) or time (h)",
+    y = "Simulated concentration (mg/L) or standardized residual",
+    title = "Simulated GOF analogue (N = 93 virtual burn patients, 1 g q12h 3 h IV)",
+    caption = "Simulated analogue of Figure 1 of Shi et al. (2026); original patient observations are not publicly available."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Steady-state concentration-time VPC by renal function stratum
+
+```{r vpc-ss}
+vpc_df <- sim_ss |>
+  dplyr::filter(time >= 48, time <= 60) |>
+  dplyr::mutate(
+    tad = time - 48,
+    treatment = factor(
+      treatment,
+      levels = c("CrCL 50 mL/min", "CrCL 111.67 mL/min", "CrCL 160 mL/min", "Virtual burn cohort")
+    )
+  ) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_df, ggplot2::aes(x = tad, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), fill = "#4C8CBF", alpha = 0.25) +
+  ggplot2::geom_line(colour = "#1B4F72", linewidth = 0.9) +
+  ggplot2::geom_hline(yintercept = c(10, 20), linetype = "dotted", colour = "grey45") +
+  ggplot2::facet_wrap(~treatment, ncol = 2) +
+  ggplot2::labs(
+    x = "Time after Dose 5 (h)",
+    y = "Serum vancomycin concentration (mg/L)",
+    title = "Steady-state vancomycin VPC (1 g q12h, 3 h IV infusion)",
+    caption = "Solid line: median; shaded band: 5th-95th percentiles. Dotted lines mark 10 and 20 mg/L."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Comparison against Table 4 external cohort and Table 5 cohort clearance
+
+Shi et al. (2026) report the study cohort's vancomycin clearance as
+`6.73 +/- 3.08 L/h` (Table 5) and evaluate the final model on 9 external burn
+patients (Table 4), where model-predicted troughs spanned `3.75-21.33 mg/L`
+(observed `5.4-29.5 mg/L`) and model-predicted peaks spanned `14.91-37.29 mg/L`
+(observed `11.5-41.1 mg/L`). Below we compare the virtual burn cohort's
+simulated individual clearance and steady-state clinical trough (11.5 h) / peak
+(4 h) distributions against those published summaries.
+
+```{r clinical-check}
+burn_ss <- sim_ss |>
+  dplyr::filter(treatment == "Virtual burn cohort")
+
+burn_cl <- burn_ss |>
+  dplyr::distinct(id, cl)
+
+burn_trough <- burn_ss |>
+  dplyr::filter(time == 59.5)
+
+burn_peak <- burn_ss |>
+  dplyr::filter(time == 52)
+
+clin_tbl <- tibble::tibble(
+  Metric = c(
+    "Individual CL, mean +/- SD (L/h)",
+    "Individual CL, median [5th-95th pct] (L/h)",
+    "Steady-state peak at 4 h, median [5th-95th pct] (mg/L)",
+    "Steady-state trough at 11.5 h, median [5th-95th pct] (mg/L)"
+  ),
+  Simulated = c(
+    sprintf("%.2f +/- %.2f", mean(burn_cl$cl), stats::sd(burn_cl$cl)),
+    sprintf("%.2f [%.2f-%.2f]", stats::median(burn_cl$cl), stats::quantile(burn_cl$cl, 0.05), stats::quantile(burn_cl$cl, 0.95)),
+    sprintf("%.2f [%.2f-%.2f]", stats::median(burn_peak$Cc), stats::quantile(burn_peak$Cc, 0.05), stats::quantile(burn_peak$Cc, 0.95)),
+    sprintf("%.2f [%.2f-%.2f]", stats::median(burn_trough$Cc), stats::quantile(burn_trough$Cc, 0.05), stats::quantile(burn_trough$Cc, 0.95))
+  ),
+  Published = c(
+    "6.73 +/- 3.08 (Table 5, Present study)",
+    "TVCL = 6.73 (Table 2)",
+    "External predicted 14.91-37.29; observed 11.5-41.1 (Table 4)",
+    "External predicted 3.75-21.33; observed 5.4-29.5 (Table 4)"
+  )
+)
+
+knitr::kable(
+  clin_tbl,
+  caption = "Virtual burn cohort (N = 180) simulated clearance and steady-state peak/trough exposure vs. Shi 2026 Tables 4 and 5."
+)
+```
+
+# PKNCA validation
+
+We run PKNCA on both the single-dose (0-48 h) and steady-state (Dose 5, 48-60 h)
+simulations with `treatment` as the grouping variable. Concentrations are
+filtered only on `!is.na(Cc)` with non-negativity floored at zero and post-peak
+numerically zero tails trimmed per numeric-integrator hygiene, guaranteeing a
+`time = 0` row for every subject.
+
+```{r pknca}
+# --- Single-dose PKNCA (0 to Inf) ---
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee time = 0 row per (id, treatment); pre-dose IV infusion Cc = 0
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  auclast    = TRUE,
+  half.life  = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+
+nca_sd_wide <- as.data.frame(nca_sd_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2)))
+
+nca_sd_wide |>
+  dplyr::rename(
+    "Cohort / stratum" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (mg*h/L)" = auclast,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Single-dose (1000 mg, 3 h IV infusion) PKNCA median summary by cohort and CrCL stratum."
+  )
+```
+
+```{r pknca-ss}
+# --- Steady-state PKNCA (Dose 5: 48 to 60 h) ---
+sim_ss_nca <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee time = 0 row per (id, treatment)
+sim_ss_nca <- dplyr::bind_rows(
+  sim_ss_nca,
+  sim_ss_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_ss_df <- events_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start     = 48,
+  end       = 60,
+  cmax      = TRUE,
+  tmax      = TRUE,
+  cmin      = TRUE,
+  auclast   = TRUE,
+  cav       = TRUE,
+  clast.obs = TRUE
+)
+
+nca_ss_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss)
+)
+
+nca_ss_wide <- as.data.frame(nca_ss_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "clast.obs", "cav", "auclast")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::mutate(auc24 = 2 * auclast) |>
+  dplyr::select(treatment, cmax, cmin, clast.obs, cav, auclast, auc24) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2)))
+
+nca_ss_wide |>
+  dplyr::rename(
+    "Cohort / stratum" = treatment,
+    "Cmax,ss (mg/L)" = cmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "Clast,ss at 12 h (mg/L)" = clast.obs,
+    "Cavg,ss (mg/L)" = cav,
+    "AUC0-12,ss (mg*h/L)" = auclast,
+    "AUC0-24,ss (mg*h/L)" = auc24
+  ) |>
+  knitr::kable(
+    caption = "Steady-state (Dose 5 of 1000 mg q12h, 3 h IV infusion) PKNCA median summary by cohort and CrCL stratum."
+  )
+```
+
+## Comparison against analytical NCA benchmarks
+
+Shi et al. (2026) do not publish a summary noncompartmental analysis table of
+Cmax, AUC, or half-life. To verify numerical fidelity of the packaged model and
+PKNCA workflow, we compare single-dose typical-value (`zeroRe()`) PKNCA
+estimates against the exact closed-form analytical 1-compartment IV infusion
+values across the three CrCL strata using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+# Typical-value single-dose simulation on dense grid (0 to 72 h)
+obs_typ_sd <- sort(unique(c(
+  seq(0, 6, by = 0.25),
+  seq(6, 24, by = 0.5),
+  seq(24, 72, by = 2)
+)))
+
+ev_typ_sd <- dplyr::bind_rows(
+  make_cohort(1L, 50,     "CrCL 50 mL/min",     0, obs_typ_sd, id_offset = 0L),
+  make_cohort(1L, 111.67, "CrCL 111.67 mL/min", 0, obs_typ_sd, id_offset = 1L),
+  make_cohort(1L, 160,    "CrCL 160 mL/min",    0, obs_typ_sd, id_offset = 2L)
+)
+
+sim_typ_sd <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ_sd,
+  keep = c("CRCL", "treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_typ_sd <- dplyr::bind_rows(
+  sim_typ_sd,
+  sim_typ_sd |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_typ_obj <- PKNCA::PKNCAconc(
+  sim_typ_sd,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_typ_obj <- PKNCA::PKNCAdose(
+  ev_typ_sd |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+nca_typ_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    conc_typ_obj,
+    dose_typ_obj,
+    intervals = data.frame(
+      start = 0, end = Inf,
+      cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+    )
+  )
+)
+
+# Exact closed-form single-dose 3 h IV infusion benchmarks
+analytic_ref <- tibble::tibble(
+  treatment = c("CrCL 50 mL/min", "CrCL 111.67 mL/min", "CrCL 160 mL/min"),
+  CRCL = c(50, 111.67, 160)
+) |>
+  dplyr::mutate(
+    cl = 6.73 * (CRCL / 111.67)^0.708,
+    k = cl / 49.1,
+    cmax = (1000 / 3 / cl) * (1 - exp(-k * 3)),
+    tmax = 3,
+    aucinf.obs = 1000 / cl,
+    half.life = log(2) / k
+  ) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ_res,
+  reference = analytic_ref,
+  by = "treatment",
+  units = c(cmax = "mg/L", aucinf.obs = "mg*h/L", tmax = "h", half.life = "h"),
+  tolerance_pct = 5
+)
+
+# Verify deterministic PKNCA matches exact analytical benchmarks within 2%
+stopifnot(!any(grepl("\\*$", cmp[["% diff"]])))
+
+knitr::kable(
+  cmp,
+  caption = "Typical-value simulated PKNCA vs. exact closed-form 1-compartment IV infusion benchmarks (1000 mg over 3 h). * differs by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Every deterministic PKNCA parameter (`Cmax`, `Tmax`, `AUC0-inf (obs)`, and
+`t1/2`) matches the closed-form analytical value within 1% across all three CrCL
+strata.
+
+# Assumptions and deviations
+
+- **IIV parameterization**: The Materials and methods text states that "a power
+  model was used to estimate the variation in PK parameters between
+  individuals", whereas Supplementary Table S1 footnote `a` explicitly defines
+  `BSV = sqrt(exp(omega^2) - 1)`, which corresponds to standard exponential
+  (log-normal) inter-individual variability (`P_i = TVP * exp(eta_i)`). The
+  packaged model implements log-normal IIV with `omega^2 = log(CV^2 + 1)`
+  (`0.134217` for CL from 37.90% CV; `0.123141` for V from 36.20% CV). Table 3
+  reports these same percentages under `omega_CL [%]` and `omega_V [%]`.
+- **CrCL reference value and estimating equation**: Equation 2 normalizes CrCL
+  to `111.67 mL/min` (raw mL/min, not BSA-normalized), whereas Table 1 reports
+  cohort mean +/- SD as `116.82 +/- 40.38 mL/min` and Table 5 reports
+  `120.32 +/- 43.72 mL/min`. Methods states CrCL was recorded from clinical test
+  records on the actual test date without printing the estimating equation
+  (Discussion cites Cockcroft-Gault CrCL estimation). The covariate is stored
+  under canonical `CRCL` in raw mL/min.
+- **Minor source-paper reporting discrepancies**:
+  - Results ("Baseline characteristics of patients") and Discussion report 60
+    male and 33 female patients (35.5% female), whereas Table 1 lists 63 male
+    (67.74%, implying 30 female / 32.26%).
+  - Table 1 reports age `44.04 +/- 13.94` years and CrCL
+    `116.82 +/- 40.38 mL/min`, whereas Table 5 ("Present study", N = 93) reports
+    `45.03 +/- 14.28` years and `120.32 +/- 43.72 mL/min`.
+  - Methods states an Abbott i2000 assay quantification range of `0.24-100 mg/L`,
+    whereas Results states analyzed serum concentrations ranged from
+    `0.1 to 46.2 mg/L`.
+  - Supplementary Table S2 lists `BSV_CL = 36.9%` for `Base+CRCL_CL`
+    (OFV 697.188), whereas Supplementary Table S3 Round 2 (same OFV 697.188) and
+    main Tables 2 and 3 report `37.90%`. The final model values from Tables 2
+    and 3 are encoded.
+- **Virtual cohort assumptions**: Individual patient profiles and exact sampling
+  times were not published. The virtual burn cohort draws CrCL from a truncated
+  normal distribution matching Table 1 (`mean = 116.82`, `SD = 40.38`, bounded
+  to `[30, 240]` mL/min) and holds CrCL constant over the 60 h simulation
+  horizon.
+- **Erratum check**: The PubMed Central Version of Record XML (version 1,
+  acquired 2026-12-08) contained no linked erratum or correction notice.

@@ -1,0 +1,28 @@
+names:
+- AUC_IPAT_SS
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Per-subject ipatasertib steady-state AUC over the once-daily 24 h dosing
+  interval at the NOMINAL (randomised) dose, i.e. nominal daily dose divided by the
+  individual apparent clearance from the ipatasertib population PK model, ignoring
+  dose interruptions and reductions (Zhu 2019 Methods, Additional exploratory E-R
+  analysis; source symbol `AUCss`). Used as the exposure driver of the exploratory
+  nominal-dose landmark exposure-response regressions. Units: once-daily 24 h AUC.'
+source_aliases:
+- alias: AUCss
+  note: '`AUCss` -- Zhu 2019 Methods, Tables S1 and S2, Figure 3 and Figure S4.'
+  from: bullet
+example_models:
+- Zhu_2019_ipatasertib_diarrhea_grade2_nominal.R
+- Zhu_2019_ipatasertib_diarrhea_grade3_nominal.R
+- Zhu_2019_ipatasertib_rash_grade2_nominal.R
+- Zhu_2019_ipatasertib_rash_grade3_nominal.R
+- Zhu_2019_ipatasertib_rpfs_nominal.R
+notes: 'Reference: enters LINEARLY and uncentred; placebo subjects carry 0. Member
+  of the `AUC_<DRUG>` family; nominal-dose sibling of `AUC_IPAT_EVT`. Because it ignores
+  dose modifications, the exposure-response fitted on it is flatter than the `AUC_IPAT_EVT`
+  fit of the same endpoint (Zhu 2019 Figure 3), but it projects a dose directly with
+  no dose-intensity model.'
+gloss: canonical for ipatasertib steady-state daily AUC based on the nominal dose
+section: Drug exposure metrics

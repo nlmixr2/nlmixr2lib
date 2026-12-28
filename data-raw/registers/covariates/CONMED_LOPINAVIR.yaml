@@ -1,0 +1,36 @@
+names:
+- CONMED_LOPINAVIR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving lopinavir (LPV; an HIV-1 protease inhibitor,
+  given only as the ritonavir-boosted co-formulation lopinavir/ritonavir) as a co-medication
+  during the PK observation period, 0 = no concomitant lopinavir. Lopinavir is a CYP3A4
+  substrate and inhibitor; the indicator flags CYP3A4-mediated interaction with a
+  co-administered antiretroviral, and in boosted-PI cohorts it doubles as the marker
+  of a twice-daily rather than once-daily dosing schedule. Time-fixed when the source
+  paper analyses cohorts whose ART regimen is stable across the analysis window; time-varying
+  when lopinavir is added or stopped during the observation period.
+reference_category: 0 (no concomitant lopinavir). In `Tsirizani_2025_ritonavir.R`
+  the reference is specifically the darunavir/ritonavir arm rather than a pooled no-lopinavir
+  group.
+example_models:
+- Tikiso_2022_ethambutol.R
+- Tsirizani_2025_ritonavir.R
+- Rockwood_2016_rifampicin.R
+- Ngwalero_2021_bedaquiline.R
+- Galileya_2023_rifampicin.R
+- Galileya_2023_pyrazinamide.R
+notes: Specific scope pending a second model that ratifies the same semantics. The
+  full INN spelling `LOPINAVIR` is used rather than the 3-letter abbreviation `LPV`,
+  matching the `CONMED_ATAZANAVIR` precedent, to keep the `CONMED_` namespace unambiguous.
+  Paired with `CONMED_ATAZANAVIR` in `Tsirizani_2025_ritonavir.R` to encode a three-level
+  randomised companion-PI covariate; the third level (darunavir) is the reference
+  and is represented by BOTH indicators being 0, so no `CONMED_DARUNAVIR` column is
+  registered. A future paper that needs darunavir as a non-reference level should
+  register `CONMED_DARUNAVIR` as a sibling rather than re-orient either existing indicator.
+  Because lopinavir is not marketed unboosted, a `CONMED_LOPINAVIR == 1` record always
+  implies concomitant ritonavir; a model whose analyte is a CYP3A4 substrate other
+  than ritonavir cannot separate the two from this column alone.
+gloss: canonical for concomitant lopinavir coadministration indicator
+section: Concomitant / prior medication

@@ -1,0 +1,26 @@
+names:
+- ntr
+type: paper-named-param
+role: 'Number of absorption transit compartments in a Savic (2007) transit chain (unitless,
+  and typically non-integer because it is estimated as the shape parameter of the
+  equivalent gamma-density input). Closes the `mtt` / `ktr` / `ntr` family: `ktr =
+  (ntr + 1) / mtt`. Inside `model` the bare name is `ntr`; the log-transformed `lntr`
+  form is used in `ini`, since the count is strictly positive.'
+source_aliases:
+- alias: NN
+  note: '`NN` -- NONMEM control-stream notation for the transit-chain shape parameter
+    (Abdelgawad 2024 `$THETA 6 NN`, Svensson 2018 rifampicin `THETA(9)`).'
+  from: bullet
+- alias: 'N'
+  note: '`N`, `n_transit`, `NTR` -- equivalent paper notation.'
+  from: bullet
+example_models: Abdelgawad_2024_linezolid.R
+notes: '`ntr` is the canonical name for new extractions. Do NOT use `lnn` / `nn` for
+  a transit-chain length: the `lnn` / `ntr` form is reserved for the Wang and co-authors
+  sigmoidicity exponent in specific BDE / morphine-like models, so reusing it here
+  would be a role collision. Legacy files predating this entry (`Svensson_2018_rifampicin.R`,
+  `Smythe_2013_gatifloxacin.R`) still carry `lnn` / `nn` and are not retrofitted.
+  Distinct from `ktr`, which is the per-compartment rate, and from `mtt`, which is
+  the mean time through the whole chain.'
+gloss: canonical transit-chain length
+section: Paper-named mechanistic parameters

@@ -1,0 +1,19 @@
+names:
+- GUT_STREPTOCOCCUS_SALIVARIUS_CLR
+type: continuous
+scope: specific
+units: (unitless)
+description: 'Centred-log-ratio transformed relative abundance of *Streptococcus salivarius*
+  in stool, computed over the panel stated in the model''s notes. Baseline (time-fixed)
+  unless the source paper states otherwise. Units: log-ratio, unitless.'
+source_aliases:
+- alias: salivarius
+  note: '`salivarius` -- Mohamed 2026 Supplementary file 1 control stream `$TABLE`
+    / `$PRED` (`s__Streptococcus_salivarius` in Supplementary file 3).'
+  from: bullet
+example_models: Mohamed_2026_tacrolimus.R
+notes: 'Reference: Mohamed 2026 centres it at the cohort median -1.3441. Scope `specific`
+  until a second model ratifies it.'
+gloss: canonical for CLR-transformed stool abundance of *Streptococcus salivarius*
+section: Gut microbiome CLR-transformed species abundance (`GUT_<GENUS>_<SPECIES>_CLR`
+  family)

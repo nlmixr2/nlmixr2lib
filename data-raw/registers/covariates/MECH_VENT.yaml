@@ -1,0 +1,36 @@
+names:
+- MECH_VENT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving invasive mechanical ventilation during the modeled
+  period; 0 = not. Treatment-status indicator (not a physiologic measurement) captured
+  at study entry or as a time-fixed per-subject flag for the ICU admission. Captures
+  the bulk fluid-distribution and hemodynamic shifts associated with positive-pressure
+  ventilation -- increased plasma renin activity, aldosterone, and antidiuretic hormone
+  -- which can change PK distribution volumes in critically ill patients.
+reference_category: 0 (not mechanically ventilated).
+example_models:
+- Georges_2009_ceftazidime.R
+- Li_2019_ceftazidime.R
+- Li_2019_avibactam.R
+- Patel_2022_imipenem.R
+- Patel_2022_relebactam.R
+- Irie_2021_favipiravir.R
+- Franzese_2022_ceftazidime.R
+- Franzese_2022_avibactam.R
+- Valkenburg_2020_morphine.R
+- Leroux_2021_vancomycin_cystatinc.R
+notes: Specific scope because the indicator is ICU-population-bound and the mode-of-ventilation
+  conventions vary across cohorts (Georges 2009 uses a binary IMV/no-IMV partition
+  without distinguishing non-invasive ventilation, tracheostomy delivery, or weaning
+  trial state). Distinct from `RRT_HEMODIAL_STATUS` / `RRT_CRRT_STATUS` (renal-replacement-therapy
+  treatment-status flags) and from `SAPS_II` (continuous severity score). When a future
+  critically-ill popPK paper reuses MECH_VENT with the same definition (binary, time-fixed
+  at ICU admission), extend the `Example models` list rather than registering a new
+  canonical; promotion to general scope is appropriate after a second corroborating
+  paper. Per-model `covariateData[[MECH_VENT]]$notes` must document whether the indicator
+  is time-fixed at admission or re-evaluated as ventilation status changes during
+  the ICU stay.
+gloss: canonical for invasive-mechanical-ventilation status indicator
+section: Critical-illness severity
