@@ -1755,14 +1755,14 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
-# Flag a covariate effect spelled with the retired `cov_` prefix. rxode2 model
+# Flag a covariate effect spelled with the retired `e_` prefix. rxode2 model
 # piping recognises `cov` as the start of a parameter name (see
-# `rxode2::rxSetPipingAuto()`) and not `cov_`, so `cov_wt_cl` added by piping is
+# `rxode2::rxSetPipingAuto()`) and not `e_`, so `e_wt_cl` added by piping is
 # taken for a covariate. The prefix is matched on its own and under the `l`,
 # `eta` and `etal` forms.
 .checkRetiredCovEffectPrefix <- function(nm, conv) {
   issues <- .emptyIssues()
-  lead <- regmatches(nm, regexpr("^(eta)?l?(?=cov_)", nm, perl = TRUE))
+  lead <- regmatches(nm, regexpr("^(eta)?l?(?=e_)", nm, perl = TRUE))
   if (length(lead) == 0L) {
     return(issues)
   }
@@ -1777,7 +1777,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
       "error",
       nm,
       sprintf(
-        "'%s' uses the retired covariate-effect prefix 'cov_', which rxode2 model piping takes for a covariate.",
+        "'%s' uses the retired covariate-effect prefix 'e_', which rxode2 model piping takes for a covariate.",
         nm
       ),
       sprintf("Rename to '%s%s'.", lead, renamed)

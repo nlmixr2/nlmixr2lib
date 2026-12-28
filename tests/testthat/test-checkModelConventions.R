@@ -4462,10 +4462,10 @@ test_that("a covariate that is neither canonical nor an alias does not break the
 test_that("the retired covariate-effect prefix is an error that names the replacement", {
   conv <- nlmixr2lib:::.nlmixr2libConventions()
   retired <- c(
-    cov_wt_cl = "cov_wt_cl",
-    lcov_wt_cl = "lcov_wt_cl",
-    etacov_wt_cl = "etacov_wt_cl",
-    etalcov_wt_cl = "etalcov_wt_cl"
+    e_wt_cl = "cov_wt_cl",
+    le_wt_cl = "lcov_wt_cl",
+    etae_wt_cl = "etacov_wt_cl",
+    etale_wt_cl = "etalcov_wt_cl"
   )
   for (nm in names(retired)) {
     iss <- nlmixr2lib:::.checkRetiredCovEffectPrefix(nm, conv)
