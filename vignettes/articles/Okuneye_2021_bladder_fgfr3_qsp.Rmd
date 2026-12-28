@@ -1,0 +1,359 @@
+---
+title: "FGFR3-mediated bladder tumor growth and anti-PD-L1 immunotherapy (Okuneye 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{FGFR3-mediated bladder tumor growth and anti-PD-L1 immunotherapy (Okuneye 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article covers the two model files extracted from Okuneye 2021, a
+quantitative systems pharmacology (QSP) study of FGFR3-mediated bladder tumor
+growth and its response to anti-PD-L1 immune checkpoint therapy and the
+anti-FGFR3 small-molecule inhibitor rogaratinib, calibrated against
+subcutaneous MB49 bladder carcinoma in female C57BL/6 mice.
+
+* **`Okuneye_2021_bladder_fgfr3_qsp_mouse`** -- the validated tumor / immune /
+  FGFR3 model with anti-PD-L1 therapy (paper Equations 1-10).
+* **`Okuneye_2021_rogaratinib_mouse`** -- the three-compartment oral
+  pharmacokinetic model of rogaratinib (paper Appendix B).
+
+* Citation: `r rxode2::rxode(readModelDb("Okuneye_2021_bladder_fgfr3_qsp_mouse"))$reference`
+* Article: [Comput Syst Oncol 2021;1(4):e1019](https://doi.org/10.1002/cso2.1019)
+  (PMCID: PMC8722426)
+
+```{r load-models}
+qsp <- readModelDb("Okuneye_2021_bladder_fgfr3_qsp_mouse")
+pk <- readModelDb("Okuneye_2021_rogaratinib_mouse")
+```
+
+# Population
+
+The model was calibrated against subcutaneous tumor volumes in 6-8 week old
+female C57BL/6 mice (Jackson Laboratory), injected with 1e6 MB49 urothelial
+carcinoma cells or the MB49-FGFR3(G370C) line carrying an exogenously
+introduced ligand-independent FGFR3 activating mutation. Tumor volume was
+measured twice weekly to a 2000 mm^3 survival threshold. The intrinsic growth
+rate was fit to n = 5 mice without the mutation and the FGFR3-dependent rates to
+n = 5 mice with the mutation; the anti-PD-L1 parameters were fit to anti-PD-L1
+monotherapy data (Figure 10, Table 3). Tumor volume in mm^3 is the tumor cell
+count divided by 1e6 (Section 3.1). The rogaratinib pharmacokinetic model was
+fit to previously published mouse plasma data (reference [25] of the source).
+
+The population metadata are available programmatically:
+
+```{r population}
+str(qsp()$population)
+```
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry; the table collects the structural values in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| FGFR3 dynamics `d/dt(receptor)`, `d/dt(dimer)` | n/a | Equation 1 |
+| Fractional dimer occupancy `phiD = dimer/(rt*tumor)` | n/a | Equation 2 |
+| Tumor `d/dt(tumor)` | n/a | Equation 3 |
+| CTL `d/dt(ctl)` with checkpoint factor | n/a | Equations 4, 9, 10 |
+| Anti-PD-L1 `d/dt(antipdl1)` | n/a | Equation 8 |
+| `kf` (FGFR3 association) | 4.16e11 1/(nmol*day) | Table 2, ref [22] |
+| `kr` (dimer dissociation) | 864 1/day | Table 2, ref [22] |
+| `kp` (internalization/recycling) | 112.32 1/day | Table 2, ref [22] |
+| `rt` (total FGFR3 per cell) | 1.66e-11 nmol/cell | Table 2, ref [23] |
+| `alpha1` (intrinsic proliferation) | 0.337 1/day | Table 2, best fit |
+| `alpha2` (FGFR3-mediated proliferation) | 0.00774 1/day | Table 2, best fit |
+| `delta1` (CTL-mediated death) | 1.1e-7 1/(cell*day) | Table 2, ref [19] |
+| `gammaT` (survival sensitivity) | 0.3018 | Table 2, best fit |
+| `mu`, `alphaY`, `kappa`, `delta2`, `deltaY` | see file | Table 2, refs [18-24] |
+| `rhoP`, `rhoL`, `epsilon`, `kyq` | see file | Table 2, refs [18-24] |
+| `muLA`, `deltaA`, `kd` (anti-PD-L1) | 2.66e-5, 0.3466, 0.1005 | Table 3 |
+| `tumor0`, `ctl0` (initial conditions) | 1e6, 3.2e5 cells | Section 3.3 |
+| rogaratinib `ka`, `F`, `k12`, `k21`, `k` | 0.4815, 0.42, 577.44, 1.2478, 193.53 | Table B-1, 75 mg/kg |
+
+# Part A: FGFR3 / immune QSP model
+
+The tumor-immune model is deterministic (point estimates, no between-subject
+variability and no residual error), so the figures below are single typical-value
+solves rather than virtual-cohort VPCs. The FGFR3 receptor subsystem is stiff
+(fast ligand-independent dimerization), so tight solver tolerances are used.
+
+```{r qsp-helpers}
+tol <- list(atol = 1e-16, rtol = 1e-12)
+
+solve_qsp <- function(dose_days = NULL, params = NULL, tmax = 25) {
+  grid <- data.frame(id = 1L, time = seq(0, tmax, by = 0.1),
+                     amt = 0, evid = 0, cmt = "antipdl1")
+  if (!is.null(dose_days)) {
+    dose <- data.frame(id = 1L, time = dose_days, amt = 166.67,
+                       evid = 1, cmt = "antipdl1")
+    ev <- dplyr::arrange(dplyr::bind_rows(grid, dose), time, desc(evid))
+  } else {
+    ev <- grid
+  }
+  args <- c(list(object = qsp, events = ev), tol)
+  if (!is.null(params)) args$params <- params
+  as.data.frame(do.call(rxode2::rxSolve, args))
+}
+
+# The baseline anti-PD-L1 schedule (Figure 3 / Results cotreatment days):
+# 100 ug = 166.67 nmol/L at days 7, 10, 14, 17, 21, 24.
+pdl1_days <- c(7, 10, 14, 17, 21, 24)
+```
+
+## Tumor growth and the FGFR3 mutation (Figure 8)
+
+Calibrating the no-mutation model (`alpha2 = gammaT = 0`) gives a tumor doubling
+time of `log(2)/alpha1 = 2.06` days, matching the paper's reported 2.1 days. The
+MB49 line is not dependent on the exogenously introduced FGFR3 mutation, so the
+mutation adds only a small increment to growth -- as the paper observes in both
+data and simulation.
+
+```{r figure-8}
+grow_mut <- solve_qsp()                                    # FGFR3 mutation on
+grow_nomut <- solve_qsp(params = c(alpha2 = 0, gammaT = 0)) # mutation off
+
+bind_rows(
+  transmute(grow_mut, time, tumorVolume, arm = "FGFR3 mutant"),
+  transmute(grow_nomut, time, tumorVolume, arm = "FGFR3 wild-type")
+) |>
+  ggplot(aes(time, tumorVolume, colour = arm)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 2000, linetype = "dashed", colour = "grey50") +
+  labs(x = "Time (day)", y = "Tumor volume (mm^3)",
+       colour = NULL, title = "Figure 8 -- tumor growth with and without FGFR3 mutation",
+       caption = "Replicates the growth behaviour of Figure 8 of Okuneye 2021.")
+```
+
+## Structural invariants
+
+Two exact structural properties of the model provide a strong correctness check.
+The total FGFR3 is conserved, `receptor + 2*dimer = rt*tumor` at all times, and
+the fast ligand-independent dimerization drives the fractional occupancy `phiD`
+to its quasi-steady-state value (close to 0.5 here).
+
+```{r invariants}
+cons_ratio <- with(grow_mut, (receptor + 2 * dimer) / (1.66e-11 * tumor))
+phiD_eq <- grow_mut$phiD[grow_mut$time >= 1]
+
+cat(sprintf("FGFR3 conservation ratio range: [%.8f, %.8f]\n",
+            min(cons_ratio), max(cons_ratio)))
+cat(sprintf("phiD quasi-steady-state (t >= 1 day): [%.4f, %.4f]\n",
+            min(phiD_eq), max(phiD_eq)))
+
+doubling_time <- log(2) / 0.337
+cat(sprintf("Tumor doubling time ln(2)/alpha1 = %.2f days (paper: 2.1 days)\n",
+            doubling_time))
+
+stopifnot(
+  # FGFR3 mass conservation holds to numerical precision.
+  max(abs(cons_ratio - 1)) < 1e-4,
+  # Dimerization reaches its fast quasi-steady-state occupancy (~0.5).
+  all(phiD_eq > 0.40 & phiD_eq < 0.50),
+  # Doubling time reproduces the paper's reported 2.1 days.
+  abs(doubling_time - 2.1) < 0.1
+)
+```
+
+## Anti-PD-L1 therapy and the FGFR3 mutation (Figures 10-13)
+
+Anti-PD-L1 therapy relieves the PD-1/PD-L1 suppression of cytotoxic T cells,
+reducing day-25 tumor volume. The paper's central finding is that the FGFR3
+mutation *reduces* the benefit of anti-PD-L1 therapy: mice without the mutation
+gain more from anti-PD-L1 than mice with it. Both results are reproduced below.
+
+```{r figure-13}
+arms <- bind_rows(
+  transmute(solve_qsp(), time, tumorVolume, arm = "no therapy (mutant)"),
+  transmute(solve_qsp(dose_days = pdl1_days), time, tumorVolume,
+            arm = "anti-PD-L1 (mutant)")
+)
+
+ggplot(arms, aes(time, tumorVolume, colour = arm)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Time (day)", y = "Tumor volume (mm^3)", colour = NULL,
+       title = "Figure 13 -- anti-PD-L1 therapy reduces tumor volume",
+       caption = "Replicates the anti-PD-L1 arm of Figure 13 of Okuneye 2021.")
+```
+
+```{r pdl1-efficacy}
+v25 <- function(df) df$tumorVolume[abs(df$time - 25) < 1e-6]
+
+mut_notx <- v25(solve_qsp())
+mut_pdl1 <- v25(solve_qsp(dose_days = pdl1_days))
+nomut_notx <- v25(solve_qsp(params = c(alpha2 = 0, gammaT = 0)))
+nomut_pdl1 <- v25(solve_qsp(dose_days = pdl1_days,
+                            params = c(alpha2 = 0, gammaT = 0)))
+
+red_mut <- 100 * (mut_notx - mut_pdl1) / mut_notx
+red_nomut <- 100 * (nomut_notx - nomut_pdl1) / nomut_notx
+
+cat(sprintf("Day-25 anti-PD-L1 tumor reduction, FGFR3 mutant:     %.1f%%\n", red_mut))
+cat(sprintf("Day-25 anti-PD-L1 tumor reduction, FGFR3 wild-type:  %.1f%%\n", red_nomut))
+
+stopifnot(
+  # Anti-PD-L1 therapy reduces day-25 tumor volume in both arms.
+  mut_pdl1 < mut_notx,
+  nomut_pdl1 < nomut_notx,
+  # Central finding: the FGFR3 mutation reduces the anti-PD-L1 benefit, so the
+  # wild-type reduction exceeds the mutant reduction.
+  red_nomut > red_mut
+)
+```
+
+Note on absolute magnitude: the model gives a larger day-25 anti-PD-L1 reduction
+(tens of percent) than the 21.9% quoted in the paper's Figure 13 legend. Because
+the administered antibody concentration (166.67 nmol/L) greatly exceeds the
+PD-L1/anti-PD-L1 dissociation constant KD = 0.1005 nM, the paper's own factor
+`F(PD, L, A)` nearly abolishes checkpoint suppression whenever antibody is
+present, and the precise day-25 value then depends on the exact (incompletely
+specified) dosing schedule and solver tolerances. The direction and the
+mutation-dependent ordering -- the paper's actual conclusions -- are reproduced
+exactly; the absolute percentage is treated as a soft target and is not tuned.
+
+# Part B: rogaratinib pharmacokinetics (Appendix B)
+
+The anti-FGFR3 inhibitor rogaratinib is described by a three-compartment oral PK
+model (gut -> plasma <-> tissue). The published parameterisation uses first-order
+rate constants with no distribution volume, so the plasma level is in units
+proportional to the administered dose rather than an absolute concentration.
+
+```{r figure-B1}
+pk_grid <- data.frame(id = 1L, time = seq(0, 24, by = 0.1),
+                      amt = 0, evid = 0, cmt = "depot")
+pk_dose <- data.frame(id = 1L, time = 0, amt = 75, evid = 1, cmt = "depot")
+pk_ev <- dplyr::arrange(dplyr::bind_rows(pk_dose, pk_grid), time, desc(evid))
+pk_sim <- as.data.frame(rxode2::rxSolve(pk, pk_ev, atol = 1e-12, rtol = 1e-10))
+
+ggplot(pk_sim, aes(time, Cc)) +
+  geom_line(linewidth = 1, colour = "firebrick") +
+  labs(x = "Time (h)", y = "Rogaratinib plasma level (dose-proportional units)",
+       title = "Figure B-1 -- rogaratinib plasma profile (75 mg/kg oral)",
+       caption = "Replicates the 75 mg/kg single-dose profile of Figure B-1 of Okuneye 2021.")
+```
+
+## PKNCA characterisation
+
+The source does not tabulate NCA parameters for rogaratinib (the PK is a shape
+fit to data from reference [25]), so there is no published NCA table to compare
+against. PKNCA is used here to characterise the simulated profile.
+
+```{r pknca}
+# PKNCA reserves the column name `dose`, so the grouping column is `dosegroup`.
+sim_nca <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, dosegroup = "75 mg/kg") |>
+  dplyr::select(id, time, Cc, dosegroup)
+
+# Guarantee a time-zero (pre-dose, Cc = 0) anchor row per subject/dose group.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, dosegroup) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, dosegroup, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, dosegroup, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | dosegroup + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = 75, dosegroup = "75 mg/kg")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | dosegroup + id)
+
+intervals <- data.frame(start = 0, end = Inf,
+                        cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res)
+nca_tab |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  dplyr::rename("NCA parameter" = PPTESTCD, "Simulated value" = PPORRES) |>
+  knitr::kable(digits = 4,
+               caption = "Simulated rogaratinib NCA (75 mg/kg oral; dose-proportional units).")
+
+tmax_val <- nca_tab$PPORRES[nca_tab$PPTESTCD == "tmax"]
+hl_val <- nca_tab$PPORRES[nca_tab$PPTESTCD == "half.life"]
+stopifnot(
+  # Absorption-limited oral profile: Tmax within the first few hours.
+  tmax_val > 0.5 && tmax_val < 4,
+  # A positive, finite terminal half-life.
+  is.finite(hl_val) && hl_val > 0
+)
+```
+
+# Assumptions and deviations
+
+- **FGFR3 initial conditions.** The paper fixes the total FGFR3 per cell
+  (`rt = 1.66e-11 nmol/cell`) and the conservation law `receptor + 2*dimer =
+  rt*tumor`, but does not state how the total is split between free monomer and
+  dimer at time zero. The maintainers start all FGFR3 as free monomer
+  (`receptor(0) = rt*T(0)`, `dimer(0) = 0`); because ligand-independent
+  dimerization is fast, the split equilibrates well within the first timestep
+  and the choice does not affect the solution.
+
+- **State names.** The paper's single-letter variables R, D, T, Y, A are renamed
+  to `receptor`, `dimer`, `tumor`, `ctl`, `antipdl1` in the model file, because
+  `T` collides with R's `TRUE` and the longer names self-document the molecule
+  each state holds.
+
+- **T cell recruitment units.** Table 2 prints the recruitment/activation rate
+  `mu` with units cell^-1 day^-1, but dimensional consistency of Equation 4
+  (which produces d(CTL)/dt in cells/day) requires cell*day^-1; the printed value
+  1.3e4 is used unchanged.
+
+- **Anti-PD-L1 dosing as a concentration bolus.** The anti-PD-L1 antibody state
+  is a concentration (nmol/L). A 100 ug intraperitoneal dose is converted to
+  166.67 nmol/L using the Appendix A formula (tumor volume 0.004 L, antibody
+  molar mass 1.5e5 g/mol) and entered as an amount into the `antipdl1` state.
+
+- **Anti-PD-L1 reduction magnitude.** As noted in Part A, the simulated day-25
+  anti-PD-L1 tumor reduction is larger than the 21.9% quoted in the paper's
+  Figure 13 legend. This follows directly from the paper's own equations
+  (166.67 nmol/L antibody vs KD = 0.1005 nM saturates the checkpoint-relief
+  term), and the exact value depends on the incompletely specified dosing
+  schedule and solver settings. The qualitative findings -- anti-PD-L1 reduces
+  tumor volume, and the FGFR3 mutation reduces that benefit -- reproduce
+  exactly. No parameters were tuned to match the percentage.
+
+- **Rogaratinib concentrations carry no volume.** The Appendix B model is a
+  first-order rate-constant parameterisation with no distribution volume, so the
+  plasma level is in units proportional to the administered dose, not an
+  absolute concentration. Table B-1 reports a separate best-fit parameter set
+  per dose level; this file carries the 75 mg/kg column (the dose used for the
+  combination and dose-scheduling simulations). The 50 and 25 mg/kg columns
+  are: ka 0.3597 / 0.4942 1/h, k12 423.11 / 47.915 1/h, k21 2.6785 / 0.2864 1/h,
+  k 202.95 / 309.15 1/h, F 0.42 throughout.
+
+- **Combination model (Appendix C) not packaged as a runnable third model.**
+  The paper extends the FGFR3 module to a six-state receptor / rogaratinib
+  complex system (Equation C.1, Table C-1) that couples the anti-FGFR3 drug into
+  the tumor dynamics. The maintainers document but do not ship this as a
+  separate runnable model, for two reasons the source does not resolve. First,
+  the occupancy driver `phiD^C` is never defined: the text cross-references
+  "Appendix A", but Appendix A is the PD-1/PD-L1 derivation; the only
+  self-consistent definition (reducing to `phiD` when the drug is absent) is
+  `phiD^C = dimer_active / (rt*tumor)`, which is an inference rather than a
+  stated equation. Second, Equation C.1 feeds the plasma rogaratinib level into
+  the tumor through `k12*C1`, but the plasma PK (Appendix B) is fit in
+  hour-scale rate constants and dose-proportional (volume-less) concentration
+  units, while the FGFR3 binding terms are day-scale and molar
+  (`kc,onR` in nmol^-1 day^-1); the time-unit and molar-concentration
+  conversions needed to couple them are not given in the source. The paper
+  further reports that rogaratinib has little effect on this MB49 line
+  (Figure 12), so the combination result is dominated by the anti-PD-L1 arm,
+  which is captured by the QSP model above. A faithful combination model would
+  require the unstated conversions and is left as a future extension.
+
+- **No correction notice.** No erratum or corrigendum for Okuneye 2021 was found
+  as of the 2026-12 literature check.

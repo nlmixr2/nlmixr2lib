@@ -2074,6 +2074,8 @@ navbar:
         href: articles/Zhang_2012_bivalirudin.html
       - text: "Bixin pbpk (Suparmi 2020)"
         href: articles/Suparmi_2020_bixin_crocetin_pbpk.html
+      - text: "Bladder fgfr3 qsp mouse (Okuneye 2021)"
+        href: articles/Okuneye_2021_bladder_fgfr3_qsp.html
       - text: "Blinatumomab (Clements 2020)"
         href: articles/Clements_2020_blinatumomab.html
       - text: "Blinatumomab qsp (Besbassi 2026)"
@@ -13796,6 +13798,8 @@ navbar:
         href: articles/Facius_2018_roflumilast.html
       - text: "Roflumilast (Lahu 2010)"
         href: articles/Lahu_2010_roflumilast.html
+      - text: "Rogaratinib mouse (Okuneye 2021)"
+        href: articles/Okuneye_2021_bladder_fgfr3_qsp.html
       - text: "Rolipram endotoxemia (Swierczek 2020)"
         href: articles/Swierczek_2020_pde_inhibitors_endotoxemia.html
       - text: "Rolofylline (Stroh 2013)"
@@ -21037,6 +21041,7 @@ articles:
   - articles/Oku_2025_tacrolimus
   - articles/Okubo_2021_apremilast
   - articles/Okumura_2025_ergothioneine_pbpk
+  - articles/Okuneye_2021_bladder_fgfr3_qsp
   - articles/Olafuyi_2025_propyleneGlycol
   - articles/Olagunju_2018_efavirenz
   - articles/Olivares_2025_gut_microbiota

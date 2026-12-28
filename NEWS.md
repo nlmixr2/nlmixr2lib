@@ -2,7 +2,9 @@
 
 # development version
 
-- Add Weinelt 2021 meropenem ([doi:10.3390/pharmaceutics13122128](https://doi.org/10.3390/pharmaceutics13122128)) -- critically ill adults in intensive care.
+- Add Okuneye 2021 FGFR3-mediated bladder tumor growth and anti-PD-L1 immunotherapy QSP model ([doi:10.1002/cso2.1019](https://doi.org/10.1002/cso2.1019)) -- subcutaneous MB49 bladder carcinoma in female C57BL/6 mice.
+
+- Add Okuneye 2021 rogaratinib oral pharmacokinetic model ([doi:10.1002/cso2.1019](https://doi.org/10.1002/cso2.1019)) -- anti-FGFR3 inhibitor in mice.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
