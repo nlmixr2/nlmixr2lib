@@ -1,0 +1,53 @@
+names: FORM_SOLUTION
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received the modelled drug as an oral solution, 0 = the per-paper
+  comparator non-solution formulation (tablet or capsule). The complement reference
+  is paper-defined; document the comparator and the reference-category absorption
+  / bioavailability per-model in `covariateData[[FORM_SOLUTION]]$notes`.
+reference_category: 0 (per-paper non-solution comparator; for Kleideiter 2018 cebranopadol
+  the film-coated tablet is the typical-value reference, with the sibling `FORM_CAPSULE`
+  also at 0 in the reference state).
+source_aliases:
+- alias: FORM
+  note: '`FORM` (three-level formulation column {tablet, oral solution, liquid-filled
+    capsule}) -- used in `Kleideiter_2018_cebranopadol.R`; the oral-solution level
+    maps to `FORM_SOLUTION = 1` and is paired with `FORM_CAPSULE` so that both = 0
+    selects the tablet reference.'
+  from: bullet
+- alias: FORN
+  note: '`FORN` (binary formulation column: 1 = extended-release tablet, 0 = oral
+    solution) -- used in `FDA_2010_alfuzosin.R`; the FDA review writes `Ka (1/h) =
+    TVKA + theta(6) * (1 - FORN)`, so `FORM_SOLUTION = 1 - FORN` keeps the tablet
+    as the reference category (`Ka = 0.0990 1/h`) and preserves the additive shift
+    `theta(6) = 0.194 1/h` without a sign flip.'
+  from: bullet
+example_models:
+- Kleideiter_2018_cebranopadol.R
+- Othman_2013_ABT_102.R
+- PerezRuixo_2006_tipifarnib.R
+- Petric_2023_vinpocetine.R
+- Chandasana_2024b_lamivudine.R
+- Chandasana_2024b_abacavir.R
+- Nguyen_2025_valbenazine.R
+- Bihorel_2023_molnupiravir.R
+- He_2022_paclitaxel.R
+- Chang_2024_mavacamten.R
+- Tosca_2023_men1611_mouse.R
+- Chang_2024_tofacitinib.R
+- Usansky_2026_brensocatib.R
+- Goeyvaerts_2026_mosnodenvir.R
+- FDA_2010_alfuzosin.R
+- Costa_2026_lamivudine.R
+- Kang_2026_abacavir.R
+- Roshammar_2021_dabigatran.R
+notes: Scoped specific because the complement reference category is paper-defined.
+  Third member of the oral solid-dosage `FORM_*` family alongside `FORM_TABLET` (tablet
+  vs solution) and `FORM_CAPSULE` (capsule vs per-paper comparator); register prose
+  for those entries already anticipates this name. Where a model carries all three
+  formulations, `FORM_CAPSULE` + `FORM_SOLUTION` form the two-indicator encoding with
+  tablet as the all-zero reference. Distinct from `FORM_ASV_LIQUID` (a drug-specific
+  suspension/solution-vs-capsule/tablet indicator for asunaprevir).
+gloss: canonical for oral-solution formulation indicator
+section: Formulation / assay / study

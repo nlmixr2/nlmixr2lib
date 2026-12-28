@@ -1,0 +1,9 @@
+names:
+- f_arterial
+type: paper-named-param
+role: Arterial fraction of total blood volume.
+example_models:
+- AbdullahKoolmees_2024_posaconazole_pbpk.R
+- Zhang_2019_rgdGoldNanorod_mouse_pbpk.R
+gloss: canonical arterial fraction of total blood volume
+section: Paper-named mechanistic parameters

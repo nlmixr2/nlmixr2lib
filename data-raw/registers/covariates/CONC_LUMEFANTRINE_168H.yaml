@@ -1,0 +1,44 @@
+names:
+- CONC_LUMEFANTRINE_168H
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Individual capillary whole-blood concentration of the antimalarial lumefantrine
+  at the fixed 168 h (day 7) landmark after the first of the six twice-daily artemether-lumefantrine
+  doses, carried as a per-episode exposure metric that drives a downstream exposure-response
+  model. Member of the `CONC_` family in the drug-and-landmark-specific form `CONC_<ANALYTE>_<LANDMARK>`
+  documented under [[CONC_SOTRO_168H]] -- the analyte and the landmark hour are both
+  carried in the name rather than out-of-band in per-model notes. Not an observation
+  in the downstream model: it is either the measured day 7 sample or the value read
+  off the subject''s own predicted profile from the companion population PK fit, depending
+  on which the source analysis used.'
+example_models: Tchaparian_2016_lumefantrine_recurrence.R
+notes: 'Reference: as a continuous term. In the founding model it enters only through
+  a dichotomy at 200 ng/mL whose reference stratum is *at or above* the cut; the threshold
+  itself is carried as a separate `fixed()` model parameter rather than being baked
+  into this column, following the `Rayner_2013_oseltamivir_shedding.R` precedent.
+  Reference values observed (Tchaparian 2016): measured median 216 ng/mL (IQR 136-345,
+  n = 216); model-predicted median 202.4 ng/mL (IQR 143.1-321.6, 95% prediction interval
+  55.0-589.5). The 168 h landmark is nominal, counted from the first dose. Sources
+  state it indirectly: Tchaparian 2016 Methods give "day 7 (108 hours after the last
+  dose)", and since the last of the six twice-daily doses falls at 60 h the nominal
+  landmark is 168 h. That paper''s Supplement reports the ACTUAL median recorded collection
+  time as 6.89 days (IQR 6.82-6.94), about 165 h, so a model that needs the measured
+  rather than the nominal time should say so in its own notes. **The matrix is load-bearing
+  and is NOT interchangeable with plasma.** These are capillary whole-blood concentrations
+  from dried spots on tartaric-acid-pretreated filter paper; Tchaparian 2016 devote
+  a Discussion paragraph to the point that venous plasma concentrations for the same
+  drug run higher, so a plasma-based day 7 lumefantrine concentration must not be
+  substituted into this column without rescaling. Day 7 lumefantrine is the single
+  most widely reported antimalarial exposure metric -- the WWARN individual-patient
+  meta-analysis established the same 200 ng/mL threshold -- so specific scope here
+  reflects only that one paper has so far used it as a model input column, and promotion
+  to general scope is appropriate once a second does. Sibling landmark on the same
+  analyte: [[CONC_LUMEFANTRINE_72H]]. Do not substitute one landmark for the other:
+  the two coefficients differ by design and the paper''s headline comparison is precisely
+  between them. Ratified 2026-09-21 alongside the Tchaparian 2016 lumefantrine extraction
+  (full INN spelling, consistent with the pre-existing `STIM_LUMEFANTRINE_NM` for
+  this analyte).'
+gloss: canonical for the individual capillary whole-blood lumefantrine concentration
+  at the 168-hour (day 7) landmark from an upstream population PK fit
+section: Drug exposure metrics

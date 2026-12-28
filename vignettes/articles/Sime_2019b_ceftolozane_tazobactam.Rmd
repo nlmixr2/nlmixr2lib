@@ -73,11 +73,11 @@ interval in prefilter plasma, postfilter plasma and effluent.
 | CL_CVVHDF (L/h), `lcl_crrt` | 2.659 (SD 0.783) | 2.973 (SD 0.603) | Table 3 |
 | CL_residual (L/h), `lcl` | 0.596 (SD 0.504) | 3.254 (SD 0.867) | Table 3 |
 | V_pre (L), `lvc` | 25.184 (SD 7.499) | 28.206 (SD 6.603) | Table 3 |
-| V_post (L), `lvpostfilter` | 17.578 (SD 10.871) | 19.685 (SD 14.382) | Table 3 |
+| V_post (L), `lv_postfilter` | 17.578 (SD 10.871) | 19.685 (SD 14.382) | Table 3 |
 | K12 (1/h), `lk12` | 0.43 (SD 0.718) | 0.561 (SD 0.638) | Table 3 |
 | K21 (1/h), `lk21` | 0.676 (SD 0.908) | 1.01 (SD 1.01) | Table 3 |
 | Kd (1/h), `lkd` | 1.596 (SD 0.495) | 1.584 (SD 0.483) | Table 3 |
-| V_effluent (L), `lvdialysate` | 2.178 (SD 0.801) | 2.609 (SD 1.561) | Table 3 |
+| V_effluent (L), `lv_dialysate` | 2.178 (SD 0.801) | 2.609 (SD 1.561) | Table 3 |
 | Q_pre (L/h), `lq` | 0.834 (SD 1.863) | 2.547 (SD 2.455) | Table 3 |
 | Q_post (L/h), `lqpostfilter` | 2.42 (SD 1.451) | 3.612 (SD 1.204) | Table 3 |
 | V_peripheral (L), `lvp` | 73.379 (SD 39.042) | 77.196 (SD 32.267) | Table 3 |
@@ -91,8 +91,8 @@ arithmetic on the model files, so it is asserted tightly.
 ```{r cv-check}
 tab3 <- data.frame(
   eta = c(
-    "etalcl_crrt", "etalcl", "etalvc", "etalvpostfilter", "etalk12", "etalk21",
-    "etalkd", "etalvdialysate", "etalq", "etalqpostfilter", "etalvp"
+    "etalcl_crrt", "etalcl", "etalvc", "etalv_postfilter", "etalk12", "etalk21",
+    "etalkd", "etalv_dialysate", "etalq", "etalqpostfilter", "etalvp"
   ),
   cef_mean = c(2.659, 0.596, 25.184, 17.578, 0.43, 0.676, 1.596, 2.178, 0.834, 2.42, 73.379),
   cef_sd = c(0.783, 0.504, 7.499, 10.871, 0.718, 0.908, 0.495, 0.801, 1.863, 1.451, 39.042),

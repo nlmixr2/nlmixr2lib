@@ -1,0 +1,24 @@
+names:
+- DIS_HAE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with hereditary angioedema (HAE-C1INH-Type1, HAE-C1INH-Type2,
+  or HAE-nC1INH), 0 = healthy volunteer (or other non-HAE reference cohort pooled
+  in the source analysis). Time-fixed per subject.
+reference_category: 0 (non-HAE subject; the complement group is paper-defined -- for
+  Diep 2026 the reference is the pooled healthy-volunteer cohort from NCT03263507
+  and ISIS 721744-CS9).
+example_models:
+- Diep_2026_donidalorsen.R
+- Garcia_2025_garadacimab.R
+- Garcia_2025_garadacimab_hae_attack.R
+notes: 'Used when a population PK/PD model pools HAE patients with healthy volunteers
+  and HAE disease status is retained as a covariate. The three molecular HAE subtypes
+  (HAE-C1INH-Type1, HAE-C1INH-Type2, HAE-nC1INH) are pooled in this indicator following
+  the Diep 2026 analysis; if a future paper resolves subtype-specific covariate effects,
+  separate canonical indicators (e.g., `DIS_HAE_C1INH_T1`) can be added without conflicting
+  with this pooled indicator. Scope: specific because the complement reference category
+  is paper-defined.'
+gloss: canonical for hereditary angioedema patient indicator
+section: Disease state (cross-population indicators)

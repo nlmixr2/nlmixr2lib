@@ -1,0 +1,16 @@
+names:
+- sur
+role: Survival-probability output `S(t)` of a time-to-event sub-model, derived from
+  the cumulative hazard (`sur = exp(-cumhaz)` for a proportional-hazard form, or `sur
+  = 1 - Phi(z)` for an accelerated-failure-time log-normal form). Single PD output
+  for forward-simulation TTE models.
+example_models:
+- Hansson_2013_sunitinib_os.R
+- Struemper_2025_tumorsize_OS_nsclc.R
+- Krishnan_2021_docetaxel_os.R
+- Gupta_2020_brigatinib_ipfs.R
+- Cai_2024_als_os_placebo_mbma.R
+notes: Founding models expose `sur` with a small placeholder residual so the nlmixr2
+  likelihood machinery accepts the forward-simulation model.
+gloss: canonical survival-probability output
+section: Survival / dropout cumulative-hazard compartments
