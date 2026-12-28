@@ -159,6 +159,7 @@ example_models:
 - Sanghavi_2021_nivolumab_dmfs_cmind14.R
 - Sanghavi_2021_nivolumab_dmfs_cmind28.R
 - Xin_2021_teprotumumab_proptosis.R
+- Panetta_2021_sorafenib_hfsr.R
 notes: 'Reference: a continuous exposure regressor. It may enter linearly, on a log
   scale, or through a saturable Emax / Imax form; the source paper''s transform must
   be reproduced exactly, because the model intercept absorbs both the transform and
