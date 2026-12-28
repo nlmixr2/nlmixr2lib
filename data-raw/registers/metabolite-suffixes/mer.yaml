@@ -1,0 +1,11 @@
+names:
+- mer
+role: Meropenem sibling-drug suffix (paired with gentamicin / ciprofloxacin in Sadouki
+  2025 and with linezolid / vancomycin in Wicha 2017).
+example_models:
+- Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R
+- Wicha_2017_linezolid_meropenem_vancomycin.R
+notes: Same token as the bare `mer` drug-state compartment; both Types co-exist for
+  the same canonical name.
+gloss: canonical meropenem sibling-drug suffix
+section: Combination antimalarial / antibiotic sibling-drug suffixes

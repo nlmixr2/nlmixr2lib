@@ -1,0 +1,28 @@
+names:
+- b1_g0_ae
+- b1_g1_ae
+- b1_g2_ae
+- b2b1_g0_ae
+- b2b1_g1_ae
+- b2b1_g2_ae
+type: paper-named-param
+role: Cumulative logits of a Markov adverse-event grade model, by previous grade.
+name_notes:
+  b1_g0_ae: baseline grade-1+ adverse-event cumulative logit given previous grade
+    0.
+  b1_g1_ae: baseline grade-1+ adverse-event cumulative logit given previous grade
+    1.
+  b1_g2_ae: baseline grade-1+ adverse-event cumulative logit given previous grade
+    2+.
+  b2b1_g0_ae: grade-2+ versus grade-1+ adverse-event cumulative-logit increment given
+    previous grade 0.
+  b2b1_g1_ae: grade-2+ versus grade-1+ adverse-event cumulative-logit increment given
+    previous grade 1.
+  b2b1_g2_ae: grade-2+ versus grade-1+ adverse-event cumulative-logit increment given
+    previous grade 2+.
+example_models:
+- Lu_2020_vismodegib_spasm_dtmm.R
+- Yoshida_2024_fazpilodemab.R
+gloss: canonical cumulative logits of a Markov adverse-event grade model, by previous
+  grade
+section: Paper-named mechanistic parameters

@@ -1,0 +1,17 @@
+names:
+- clofazimine
+role: Clofazimine sibling-drug suffix for multi-drug TB models that carry clofazimine
+  alongside other drugs none of which can claim the unsuffixed canonical names. Spelled
+  out in full, following the full-INN sibling-drug suffix convention (`mefloquine`,
+  `remifentanil`, `rosuvastatin`). In the founding model it names the clofazimine
+  EC50 of a joint exposure-QTc interaction model (`lec50_clofazimine`, `etalec50_clofazimine`);
+  it would equally serve `central_clofazimine` / `Cc_clofazimine` in a combination
+  PK model.
+source_aliases:
+- alias: CFZ
+  note: '`CFZ` -- the abbreviation used throughout the TB literature and in Abdelwahab
+    2026.'
+  from: header
+example_models: Abdelwahab_2026_bedaquiline_pretomanid_clofazimine.R
+gloss: canonical clofazimine sibling-drug suffix
+section: TB-treatment drug suffixes (combination antibiotic)

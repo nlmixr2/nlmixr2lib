@@ -1,0 +1,24 @@
+names:
+- KD1
+type: continuous
+scope: specific
+units: 10^-2/day/(mol*day/10^6 cells)
+description: 'Empirical-Bayes posterior estimate of the subject-specific gemcitabine-driven
+  tumour-size death rate constant carried over from an upstream tumour-size-dynamics
+  population model. Pairs with the time-varying `AUC_GEM` covariate inside the SLD
+  ODE term `KD1 * AUC_GEM * tumorSize`. Units: internal scaled rate; the Zecchin 2016
+  OS model carries the source convention `KD1 / 100 * AUC_GEM * tumorSize` so the
+  column units are `(1/day per AUC unit) * 100` as published in the source NONMEM
+  run. Document per-model via `covariateData[[KD1]]$units`.'
+source_aliases:
+- alias: KD1
+  note: '`KD1` (NONMEM `$INPUT` column in DDMODEL00000218).'
+  from: bullet
+example_models: Zecchin_2016_survival.R
+notes: 'Reference: used directly inside the SLD ODE (see `Zecchin_2016_survival.R`).
+  Specific scope because the column is tied to a specific drug (gemcitabine) and a
+  specific upstream IPP fit. The internal `/100` scaling is preserved verbatim from
+  the source `$DES` block.'
+gloss: canonical for subject-specific gemcitabine-related tumour-death rate constant
+  from a prior IPP fit
+section: Oncology

@@ -1,0 +1,22 @@
+names:
+- FTMIC_NEMONOXACIN
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of the 24 h interval during which the nemonoxacin concentration
+  exceeds the standard CAMHB broth-microdilution MIC of the challenge isolate (%T
+  > MIC), supplied to a sigmoid Emax PK/PD-index model. Carried whole, as for every
+  `FTMIC_<DRUG>` member: it is a duration statistic with no ratio to split. Units:
+  0-100.'
+example_models:
+- Qi_2026_nemonoxacin_camhb_tmic_dlogcfu.R
+- Qi_2026_nemonoxacin_camhb_tmic_aubkc.R
+- Qi_2026_nemonoxacin_shu_tmic_dlogcfu.R
+- Qi_2026_nemonoxacin_shu_tmic_aubkc.R
+- Li_2021_nemonoxacin_mouse_tmic.R
+notes: 'Reference: set to 0 for drug-free growth controls. Specific scope -- nemonoxacin-specific.
+  The threshold is the standard CAMHB MIC even in the synthetic-human-urine arm; the
+  index against the MIC measured in synthetic urine is the separate column `FTMIC_SYNTHETIC_URINE_NEMONOXACIN`.
+  Name ratified by the maintainers alongside the Qi 2026 extraction.'
+gloss: canonical for the nemonoxacin percentage-of-interval-above-MIC PK/PD index
+section: Drug exposure metrics

@@ -1,0 +1,21 @@
+names:
+- luminescence
+role: Single-output observation variable holding a raw luminescence plate-reader signal
+  in relative light units (RLU) per culture well, typically from a luciferase reporter
+  assay. The scale is specific to the instrument and assay chemistry, so values from
+  two readouts are not interchangeable even for the same cells and drug. Used as the
+  dependent variable of static in-vitro concentration-response curves, e.g. `luminescence
+  = e0 + emax * C^hill / (ec50^hill + C^hill)`.
+source_aliases:
+- alias: RLU
+  note: '`RLU` -- Tompkins 2026 Methods ''Statistics'' and the Figure 1b/1d y-axes.'
+  from: bullet
+example_models:
+- Tompkins_2026_romidepsin_rlu.R
+- Tompkins_2026_romidepsin_rlu_oneglo.R
+notes: 'An absolute assay signal, not a normalised one: distinct from `viability`
+  (percent of an untreated control) and from `gfp` (a reporter-protein state). Record
+  the readout''s units (RLU, and which assay) in the model''s `units` metadata. Not
+  an ODE state.'
+gloss: canonical raw luminescence assay signal (in-vitro reporter readout)
+section: In-vitro single-cell mRNA-translation states (Frohlich 2018 QSP)

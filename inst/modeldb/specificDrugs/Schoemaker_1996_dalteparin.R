@@ -40,6 +40,8 @@ Schoemaker_1996_dalteparin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("li10")
+
   compartmentData <- list(
     depot = list(analyte = "dalteparin", units = "IU", specimen = "administration site", verified = FALSE),
     central = list(analyte = "dalteparin", units = "IU", specimen = "plasma", verified = FALSE)
@@ -130,7 +132,7 @@ Schoemaker_1996_dalteparin <- function() {
     lrbase_APTT <- log(30.2)
     label("Basal APTT level (s)")
     # Schoemaker 1996 Table 4: APTT0 = 30.2 s (s.e. 0.910; CV 10.6%)
-    lI10        <- log(0.0665)
+    li10        <- log(0.0665)
     label("Anti-Xa activity increment producing a 10% APTT increase (IU/mL)")
     # Schoemaker 1996 Table 4: I10 = 0.0665 IU/mL (s.e. 0.00439; CV 19.6%)
 
@@ -169,7 +171,7 @@ Schoemaker_1996_dalteparin <- function() {
     # Schoemaker 1996 Table 4: CV(Base) = 16.6%
     etalrbase_APTT ~ 0.106^2
     # Schoemaker 1996 Table 4: CV(APTT0) = 10.6%
-    etalI10        ~ 0.196^2
+    etali10        ~ 0.196^2
     # Schoemaker 1996 Table 4: CV(I10) = 19.6%
 
     # Residual error. Schoemaker 1996 Table 4 reports two independent additive
@@ -194,7 +196,7 @@ Schoemaker_1996_dalteparin <- function() {
     fdepot     <- exp(lfdepot + etalfdepot)
     rbase      <- exp(lrbase + etalrbase)
     rbase_APTT <- exp(lrbase_APTT + etalrbase_APTT)
-    I10        <- exp(lI10 + etalI10)
+    I10        <- exp(li10 + etali10)
 
     # Micro-constant.
     kel <- cl / vc

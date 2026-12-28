@@ -1,0 +1,50 @@
+names:
+- DIS_COVID19
+type: binary
+scope: general
+units: (binary)
+description: 1 = participant with coronavirus disease 2019 (COVID-19; laboratory-confirmed
+  SARS-CoV-2 infection) enrolled as a patient in the source analysis; 0 = non-COVID-19
+  subject (healthy volunteer, or a phase I special-population participant such as
+  a renal- or hepatic-impairment cohort member, pooled into the same analysis as the
+  reference group). Time-fixed per subject. Used when a population PK / PD model pools
+  phase I participants with COVID-19 patients and tests the patient-vs-non-patient
+  contrast as a covariate.
+reference_category: 0 (non-COVID-19 subject; the complement group is defined per-model
+  -- healthy volunteers plus phase I special-population cohorts in Chan 2023, a historical
+  CML/GIST oncology cohort in Said 2025).
+source_aliases:
+- alias: PTST
+  note: '`PTST` (patient status) -- NONMEM control-stream column name used in `Chan_2023_nirmatrelvir.R`
+    (Chan 2023 Data S1 `$PK`: `CLPTST = 1; IF(PTST.EQ.1) CLPTST = 1+THETA(17)`).'
+  from: bullet
+- alias: COVID
+  note: '`COVID` -- NONMEM control-stream column name used in `Said_2025_imatinib.R`
+    (Said 2025 Data S1 `$PK`: `V = EXP(THETA(2) + THETA(8)*COVID + ETA(2))`).'
+  from: bullet
+example_models:
+- Chan_2023_nirmatrelvir.R
+- Said_2025_imatinib.R
+notes: 'Distinct from `DIS_HEALTHY`, and `DIS_COVID19 = 1 - DIS_HEALTHY` is NOT a
+  valid re-expression here: the reference group in Chan 2023 contains renal- and hepatic-impairment
+  cohorts who are neither healthy nor COVID-19 patients, so the two indicators are
+  not complements. Same structural pattern as `DIS_CMV` (transplant-recipient-with-CMV
+  vs pooled phase I reference), which is the closest precedent in the `DIS_` family.
+  Also distinct from `SARS_VLOAD` (baseline SARS-CoV-2 viral load) and `SARS_SEROPOS`
+  (baseline serostatus), which quantify infection within a COVID-19-only cohort rather
+  than flagging cohort membership. Chan 2023 Discussion cautions that the COVID-19-on-CL
+  effect and the 150-mg-tablet formulation effect on F1 are likely partially confounded
+  because the 150-mg tablet was evaluated only in a single single-dose healthy-participant
+  study. Scope promoted from specific to general on 2026-08-21 alongside the Said
+  2025 imatinib extraction, which is the second paper to pool COVID-19 patients against
+  a non-COVID-19 reference under the same semantics and so satisfies the promotion
+  condition this entry originally set. Note that the non-COVID-19 reference cohort
+  is paper-defined and differs between the two example models (phase I participants
+  in Chan 2023, CML/GIST oncology outpatients in Said 2025), so the effect size is
+  not transferable between papers -- record the actual complement in `covariateData[[DIS_COVID19]]$notes`.
+  Also distinct from `DIS_ARDS`: Said 2025 describes its COVID-19 arm as C-ARDS throughout,
+  but codes 1 for both the ARDS-by-Berlin-criteria InventCOVID patients and the supplemental-oxygen-only
+  CounterCOVID patients, so the flag is cohort membership and not an ARDS diagnosis.
+  Use `DIS_ARDS` only when the paper genuinely contrasts ARDS against non-ARDS.'
+gloss: canonical for COVID-19 patient disease-state indicator
+section: Disease state (cross-population indicators)

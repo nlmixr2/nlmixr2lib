@@ -1,0 +1,18 @@
+names:
+- tkchange
+type: paper-named-param
+role: Time from the start of exposure (time) at which the assimilation and elimination
+  rate constants step together from their first-stage arms (`kassim`, `kel`) to their
+  `_late` arms while exposure continues. Carried on the linear scale.
+source_aliases:
+- alias: ts
+  note: '`ts` -- Skip 2014 Table 1 (''switch time'', estimated from the model) and
+    Table 3.'
+  from: bullet
+example_models: Skip_2014_nickel.R
+notes: Ratified by the maintainers 2026-11-25 with the Skip 2014 extraction. The rate-constant
+  analogue of `tclchange` (a clearance-only step from treatment initiation) and of
+  `tkacut` (an absorption-only switch measured from each dose). Use `ltkchange` if
+  a future paper estimates the switch time on the log scale.
+gloss: canonical estimated switch time of the assimilation and elimination rate constants
+section: Paper-named mechanistic parameters

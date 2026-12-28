@@ -1,0 +1,15 @@
+names:
+- edk50
+type: paper-named-param
+role: Bare counterpart of `ledk50`; the half-maximal K-PD dose rate on the linear
+  scale, for use inside `model()`.
+source_aliases:
+- alias: EDK50
+  note: '`EDK50` -- standard K-PD notation.'
+  from: bullet
+example_models:
+- Carreno_2025_linerixibat.R
+- Shoji_2017_fosdagrocorat_oc.R
+- Shoji_2017_fosdagrocorat_p1np.R
+gloss: canonical bare K-PD dose rate giving half-maximal effect
+section: Paper-named mechanistic parameters
