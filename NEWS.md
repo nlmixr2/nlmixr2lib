@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Aulin et al. (2022) pulmonary minimal-PBPK models for ciprofloxacin (`Aulin_2022_ciprofloxacin_pbpk`, `Aulin_2022_ciprofloxacin_qspr_pbpk`), grepafloxacin (`Aulin_2022_grepafloxacin_pbpk`, `Aulin_2022_grepafloxacin_qspr_pbpk`) and levofloxacin (`Aulin_2022_levofloxacin_pbpk`, `Aulin_2022_levofloxacin_qspr_pbpk`; doi:10.1007/s40262-022-01186-3) -- six-zone lower respiratory tract permeability-limited (drug-specific and passive) and QSPR-informed perfusion-limited models predicting plasma, epithelial lining fluid and alveolar macrophage (cytosol and lysosome) concentrations.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

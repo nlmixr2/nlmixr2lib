@@ -3362,12 +3362,16 @@ navbar:
         href: articles/Raina_2008_ciprofloxacin_goat.html
       - text: "Ciprofloxacin isf dog (Mag 2026)"
         href: articles/Mag_2026_enrofloxacin_ciprofloxacin_dog.html
+      - text: "Ciprofloxacin pbpk (Aulin 2022)"
+        href: articles/Aulin_2022_fluoroquinolones_lung_pbpk.html
       - text: "Ciprofloxacin pbpk (Sadiq 2017)"
         href: articles/Sadiq_2017_ciprofloxacin.html
       - text: "Ciprofloxacin piglet (Nguyen 2014)"
         href: articles/Nguyen_2014_ciprofloxacin_piglet.html
       - text: "Ciprofloxacin plasma dog (Mag 2026)"
         href: articles/Mag_2026_enrofloxacin_ciprofloxacin_dog.html
+      - text: "Ciprofloxacin qspr pbpk (Aulin 2022)"
+        href: articles/Aulin_2022_fluoroquinolones_lung_pbpk.html
       - text: "Ciprofol (Lin 2026)"
         href: articles/Lin_2026_ciprofol.html
       - text: "Ciprofol (Liu 2024)"
@@ -6938,6 +6942,10 @@ navbar:
         href: articles/Ke_2018_grazoprevir_qsp.html
       - text: "Grazoprevir subject5 qsp (Ke 2018)"
         href: articles/Ke_2018_grazoprevir_qsp.html
+      - text: "Grepafloxacin pbpk (Aulin 2022)"
+        href: articles/Aulin_2022_fluoroquinolones_lung_pbpk.html
+      - text: "Grepafloxacin qspr pbpk (Aulin 2022)"
+        href: articles/Aulin_2022_fluoroquinolones_lung_pbpk.html
       - text: "Gsk286 rabbit (Ernest 2026)"
         href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Gsk3050002 qsp (Kapitanov 2021)"
@@ -8482,10 +8490,14 @@ navbar:
         href: articles/Cao_2013_levofloxacin.html
       - text: "Levofloxacin midpoint (Busse 2021)"
         href: articles/Busse_2021_levofloxacin.html
+      - text: "Levofloxacin pbpk (Aulin 2022)"
+        href: articles/Aulin_2022_fluoroquinolones_lung_pbpk.html
       - text: "Levofloxacin plasma (Busse 2021)"
         href: articles/Busse_2021_levofloxacin.html
       - text: "Levofloxacin plasma mouse (Hosoi 2026)"
         href: articles/Hosoi_2026_fluoroquinolones_elf_mouse.html
+      - text: "Levofloxacin qspr pbpk (Aulin 2022)"
+        href: articles/Aulin_2022_fluoroquinolones_lung_pbpk.html
       - text: "Levofloxacin rabbit (Sarathy 2019)"
         href: articles/Sarathy_2019_fluoroquinolones_rabbit.html
       - text: "Levofloxacin rat (Hurtado 2014)"
@@ -17126,6 +17138,7 @@ articles:
   - articles/Aubry_2025_ceftazidime_avibactam_colistin
   - articles/Augustin_2023_warfarin_qsp
   - articles/Augustin_2026_mageA4Tcb
+  - articles/Aulin_2022_fluoroquinolones_lung_pbpk
   - articles/Avachat_2025_vancomycin
   - articles/Avedissian_2019_cefepime_rat
   - articles/Avedissian_2024_nirmatrelvir_rat
