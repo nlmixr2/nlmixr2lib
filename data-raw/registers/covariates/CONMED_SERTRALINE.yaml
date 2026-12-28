@@ -1,0 +1,24 @@
+names:
+- CONMED_SERTRALINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject is co-prescribed sertraline (a selective serotonin reuptake
+  inhibitor; a mild-to-moderate CYP2D6 inhibitor and a UGT substrate/inhibitor at
+  clinical doses) at the PK observation; 0 = no concomitant sertraline.
+reference_category: 0 (no concomitant sertraline).
+source_aliases:
+- alias: Sertraline
+  note: '`Sertraline` -- used in `Li_2026_quetiapine.R` (Li 2026 Equation 5 term `(1
+    + Sertraline * 0.412)`; same 0/1 orientation).'
+  from: bullet
+example_models: Li_2026_quetiapine.R
+notes: Auto-approved member of the `CONMED_<INN>` family. Use only for sertraline
+  as the perpetrator on another drug. Distinct from `CP_SERTRALINE_NGML` (sertraline
+  plasma concentration as a PD driver) and from `CONMED_UGT_INH`, which pools sertraline
+  with other UGT inhibitors when a paper does not separate them. Li 2026 calls the
+  effect exploratory (RSE 64%; bootstrap 95% CI 0.024-0.491), since sertraline is
+  not a recognised inducer of CYP3A4, quetiapine's main clearance pathway. Specific
+  scope until a second model registers it.
+gloss: canonical for concomitant sertraline coadministration indicator
+section: Concomitant / prior medication

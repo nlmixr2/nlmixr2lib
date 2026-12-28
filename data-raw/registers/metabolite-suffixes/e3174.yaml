@@ -1,0 +1,15 @@
+names:
+- e3174
+role: Losartan carboxylic acid (E-3174 / EXP-3174), the active CYP2C9-formed metabolite
+  of losartan responsible for the primary AT1-receptor antagonism. Enables canonical
+  metabolite compartments (`central_e3174`, `auc_central_e3174`), concentration output
+  (`Cc_e3174`), disposition and lag parameters (`lcl_e3174`, `lvc_e3174`, `ltlag_e3174`),
+  and residual error (`propSd_e3174`).
+example_models:
+- Babaev_2025b_losartan.R
+- Tensil_2026_losartan_pbpk.R
+notes: Regularises the `_e3174` suffix already shipped in `Tensil_2026_losartan_pbpk.R`.
+  Keeps the abbreviated token `e3174` rather than spelling out `carboxylosartan` to
+  stay synchronised with existing losartan models.
+gloss: canonical carboxylosartan / E-3174 active metabolite suffix
+section: JAK-inhibitor comparator sibling-drug suffixes

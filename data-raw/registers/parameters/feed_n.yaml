@@ -1,0 +1,24 @@
+names:
+- feed_n
+- feed_window
+- feed_first
+- milk_intake
+type: paper-named-param
+role: The four design constants that define a breastfeeding schedule in a lactation-transfer
+  model. `feed_n` is the number of feeds per day (giving a feeding cycle of `24 /
+  feed_n` hours); `feed_window` is the duration of each feed (time); `feed_first`
+  is the time of the first feed after time zero (time); `milk_intake` is the average
+  daily breast-milk intake per kg of infant body weight (volume / mass / time), from
+  which the milk-compartment volume is derived as `milk_intake * WT_INFANT / feed_n`.
+  All four are normally `fixed` -- they describe the simulated feeding scenario, not
+  an estimated property of the drug -- and are the natural handles for a feeding-pattern
+  sensitivity analysis.
+example_models:
+- Wattanakul_2024_primaquine.R
+- Wattanakul_2024_primaquine_motherinfant.R
+notes: Kept as separate scalars rather than folded into one schedule object so that
+  each can be varied independently in a sensitivity analysis, which is exactly what
+  the founding paper does (Supplementary Figs. 2-4 vary feeding frequency and volume
+  per feed).
+gloss: canonical breastfeeding-pattern constants
+section: Paper-named mechanistic parameters

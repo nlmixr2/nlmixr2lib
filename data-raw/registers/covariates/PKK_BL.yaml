@@ -1,0 +1,26 @@
+names:
+- PKK_BL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Per-subject baseline (pre-dose) plasma prekallikrein concentration,
+  time-fixed per subject. For donidalorsen-treated cohorts the value is typically
+  the initial condition of an upstream popPK/PD model (e.g., `Diep_2026_donidalorsen`''s
+  baseline PKK = `rbase`, derived from `lrbase + etalrbase` with HAE-status adjustment);
+  for placebo arms the observed baseline PKK is used directly. Enters downstream exposure-response
+  models as a covariate on EC50 via a power form. Units: document per-model via `covariateData[[PKK_BL]]$units`.'
+source_aliases:
+- alias: BLPKK
+  note: '`BLPKK` -- Singh 2025 page 3 equation and Table 1 abbreviation.'
+  from: bullet
+example_models: Singh_2025_donidalorsen.R
+notes: 'Reference: used with power scaling `(PKK_BL / ref)^exponent`. Reference value
+  observed: 122 mg/L (Singh 2025 page 3 equation `(BLPKK/122)^bPKK`; matches the Section
+  2.3 simulation baseline PKK). Specific scope for the same reasons as `PKK` (HAE
+  / kallikrein-kinin-pathway-bound). Sister to `PKK` (time-varying). Distinct from
+  the general-purpose `_BL` baseline-biomarker family (`TRACP5B_BL`, `BMD_BL`, `HGB_BL`,
+  `INS_BL`, `FERRITIN_BL`) whose members serve broader clinical contexts; `PKK_BL`
+  is narrowly the prekallikrein-pathway baseline.'
+gloss: canonical for per-subject baseline plasma prekallikrein concentration
+section: Kallikrein-kinin system biomarkers and hereditary-angioedema disease-activity
+  covariates

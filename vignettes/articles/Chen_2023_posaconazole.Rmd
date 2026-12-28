@@ -1,0 +1,794 @@
+---
+title: "Posaconazole (Chen 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Posaconazole (Chen 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Chen_2023_posaconazole"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Chen_2023_posaconazole"))$description`
+* Article: [Int J Antimicrob Agents 2023;62(6):106995](https://doi.org/10.1016/j.ijantimicag.2023.106995) (open access, CC BY 4.0)
+* Supplement: [Supplementary material mmc1.docx (Tables S1-S2, Figures S1-S8, NONMEM 7.5.0 control stream)](https://ars.els-cdn.com/content/image/1-s2.0-S0924857923002698-mmc1.docx)
+
+# Population
+
+The integrated population pharmacokinetic model was developed from 4,944 posaconazole plasma concentrations pooled across 287 predominantly Caucasian adults in 10 studies (Table 1 and Supplementary Table S2 of Chen 2023):
+
+* **Healthy volunteers (HV):** 3,898 concentrations from 182 Caucasian HV across 8 previously analysed studies (75 receiving oral suspension [SUS], 67 delayed-release tablet [DR-tablet], and 74 intravenous infusion [IV], with crossover). Ages ranged from 18 to 54 years (medians 37.5 years in SUS and 22 years in IV studies), weights from 44 to 104 kg (medians 74 and 72.2 kg), and 45-50% were female.
+* **Caucasian patients:** 1,046 concentrations from 105 prospectively studied patients (92% with haematological malignancies) across two studies: Study 1 contributed 465 sparse TDM concentrations from 82 patients receiving SUS (median age 50 years, range 18-79; median weight 71 kg, range 38-122; 43% female), and Study 2 contributed 263 DR-tablet concentrations (19 patients; median age 57 years, weight 76.1 kg, albumin 30 g/L) and 318 IV concentrations (21 patients; median age 54 years, weight 77.3 kg, albumin 30 g/L) with intensive sampling. Time-varying clinical covariates in Study 1 included mucositis (39%), nasogastric tube administration (10%), diarrhoea (40%), concomitant proton pump inhibitors (PPIs, 51%), and concomitant metoclopramide (33%). In Study 2, hypoalbuminaemia (albumin < 30 g/L) occurred in 63% (DR-tablet) and 67% (IV) of patients.
+* **Chinese external validation cohort:** 292 opportunistic concentrations (>90% trough) from 80 Chinese patients receiving SUS (85% haematology patients; median age 39 years, range 12-82; median weight 58.5 kg, range 32.1-90; 45% female). External validation (Figure 2, Supplementary Figures S7-S8) showed no pharmacokinetic difference between Chinese and Caucasian patients.
+
+The same information is available programmatically via `readModelDb("Chen_2023_posaconazole")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry in `inst/modeldb/specificDrugs/Chen_2023_posaconazole.R`. Final parameter estimates come from Table 2 of Chen 2023; structural equations and fixed HV parameters come from the published NONMEM 7.5.0 control stream in Supplementary `mmc1.docx` (note that `$THETA`, `$OMEGA`, and `$SIGMA` in `mmc1.docx` contain initial estimates for estimated parameters, whereas Table 2 reports the final estimates).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lktr` (`ktr,sus,noCOV`) | `log(2.21)` (2.21 1/h, RSE 3.30%) | Table 2 |
+| `lktr_depot2` (`ktr,tab`) | `log(2.52)` (2.52 1/h, RSE 2.40%) | Table 2 |
+| `lfdepot_max_patient` (`Fsus,max`) | `log(0.429)` (0.429, RSE 10.5%) | Table 2 |
+| `lfdepot_max_hv` (`FMAXHVFED`) | `fixed(log(0.633))` (0.633 FIX; fasted = `/ 2.85`) | Supplement `mmc1.docx` NONMEM `THETA(7)` and `$PK` |
+| `lfdepot_dose50` (`D50HVFED`) | `fixed(log(1390))` (1390 mg FIX; fasted HV and patient `D50 = 328.25 mg`) | Supplement `mmc1.docx` NONMEM `THETA(10)` and `$PK` (see Assumptions and deviations) |
+| `logitfdepot_depot2` (`Ftab`) | `fixed(log(0.588 / (1 - 0.588)))` (0.588 fixed; fed HV = 0.995) | Table 2 and Supplement `mmc1.docx` NONMEM `THETA(8)` / `$PK` |
+| `lcl` (`CL,noCOV`) | `log(7.03)` (7.03 L/h, RSE 3.30%) | Table 2 |
+| `lvc` (`Vc`) | `log(144)` (144 L, RSE 4.70%) | Table 2 |
+| `lvp_hv` (`Vp,HV`) | `log(119)` (119 L, RSE 3.10%) | Table 2 |
+| `lvp_patient` (`Vp,PAT`) | `log(119 * (1 + 0.844))` (219.4 L; `theta_Vp,PAT = 0.844`, RSE 29.7%) | Table 2 |
+| `lq_hv` (`Q_HV`) | `log(50.6)` (50.6 L/h, RSE 4.90%) | Table 2 |
+| `lq_patient` (`Q_PAT`) | `log(50.6 * (1 - 0.675))` (16.45 L/h; `theta_Q,PAT = -0.675`, RSE 10.3%) | Table 2 |
+| `e_dis_mucositis_fdepot` (`theta_Fsus,MUC`) | `-0.608` (RSE 6.80%) | Table 2 |
+| `e_conmed_ppi_fdepot` (`theta_Fsus,PPIs`) | `-0.484` (RSE 9.0%) | Table 2 |
+| `e_route_ngt_fdepot` (`theta_Fsus,NG`) | `-0.440` (RSE 13.0%) | Table 2 |
+| `e_ae_diarrhea_fdepot` (`theta_Fsus,DIAR`) | `-0.362` (RSE 19.2%) | Table 2 |
+| `e_conmed_metoclopramide_fdepot` (`theta_Fsus,METO`) | `-0.292` (RSE 32.4%) | Table 2 |
+| `e_conmed_ppi_ktr` (`theta_ktr,sus,PPIs`) | `-0.857` (RSE 2.70%) | Table 2 |
+| `e_fed_ktr` (`FOOD effect on KTR-sus`) | `fixed(-0.522)` (HV only) | Supplement `mmc1.docx` NONMEM `THETA(9)` and `$PK` |
+| `e_alb_cl` (`theta_CL,hypoalbuminaemia`) | `-0.276` (RSE 20.3%; cut-off `ALB < 30 g/L`) | Table 2 and Results 3.1 |
+| `etalogitfdepot` (IIV `Fsus`) | `0.285` (logit-domain variance; RSE 22.7%, shrinkage 43.4%) | Table 2 and footnote a |
+| `etalogitfdepot_depot2` (IIV `Ftab`) | `0.553` (logit-domain variance; RSE 58.4%, shrinkage 55.7%) | Table 2 and footnote a |
+| `etalktr` (IIV `ktr,sus`) | `log(0.205^2 + 1)` (20.5% CV; RSE 10.1%, shrinkage 58.3%) | Table 2 |
+| `etalktr_depot2` (IIV `ktr,tab`) | `log(0.273^2 + 1)` (27.3% CV; RSE 11.2%, shrinkage 53.0%) | Table 2 |
+| `etalcl` (IIV `CL`) | `log(0.321^2 + 1)` (32.1% CV; RSE 6.10%, shrinkage 14.5%) | Table 2 |
+| `etalvc` (IIV `Vc`) | `log(0.383^2 + 1)` (38.3% CV; RSE 11.5%, shrinkage 29.6%) | Table 2 |
+| `propSd_Cc_sparse` (`sigma_prop,study1`) | `0.476` (47.6% CV; RSE 5.50%, shrinkage 6.90%) | Table 2 |
+| `propSd_Cc_intensive` (`sigma_prop,study2`) | `0.162` (16.2% CV; RSE 10.8%, shrinkage 4.80%) | Table 2 |
+| `addSd_Cc_intensive` (`sigma_addi,study2`) | `0.0712` mg/L (RSE 31.6%, shrinkage 4.80%) | Table 2 |
+| 4-stage SUS transit chain (`depot -> transit1..3 -> central`) | `d/dt(...)` at rate `ktr` | Methods 2.2, Fig. S2, Supplement `mmc1.docx` `$DES` |
+| 8-stage DR-tablet transit chain (`depot2 -> transit4..10 -> central`) | `d/dt(...)` at rate `ktr_depot2` | Methods 2.2, Fig. S2, Supplement `mmc1.docx` `$DES` |
+| 2-compartment disposition (`central`, `peripheral1`) | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Methods 2.2, Fig. S2, Supplement `mmc1.docx` `$DES` |
+
+# Virtual cohort and simulation setup
+
+Original patient data are not publicly available. All retained covariates in the final model are binary (or serum albumin dichotomised at 30 g/L) plus the administered SUS dose (`DOSE`). Following Section 2.3 of Chen 2023, recommended 14-day regimens are simulated in virtual patients with or without single covariates:
+
+* **SUS:** 200 mg tid (prophylaxis), 400 mg bid (treatment), and 200 mg qid (treatment), dosed into `depot`.
+* **DR-tablet:** 300 mg bid on Day 1 (0 and 12 h) followed by 300 mg qd on Days 2-14, dosed into `depot2`.
+* **IV infusion:** 300 mg bid on Day 1 (0 and 12 h) followed by 300 mg qd on Days 2-14 as a 1.5-h infusion, dosed into `central`.
+
+Stochastic cohorts use 200 virtual patients per arm.
+
+```{r helpers}
+mod <- rxode2::rxode(readModelDb("Chen_2023_posaconazole"))
+mod_typ <- mod |> rxode2::zeroRe()
+
+# Helper: build a self-contained event table for one arm.
+# Event columns (id, time, amt, evid, cmt, dur) are placed BEFORE DOSE so rxode2
+# never interprets DOSE as the dose-amount column.
+make_regimen_events <- function(
+  n,
+  regimen,
+  scenario,
+  cmt,
+  dose_amt,
+  ii,
+  obs_times,
+  n_days = 14L,
+  load_bid = FALSE,
+  dur_iv = 0,
+  dis_healthy = 0,
+  fed = 0,
+  muc = 0,
+  ngt = 0,
+  ppi = 0,
+  diar = 0,
+  meto = 0,
+  alb = 40,
+  sample_intensive = if (cmt == "depot") 0 else 1,
+  id_offset = 0L
+) {
+  if (load_bid) {
+    t_dose <- c(0, 12, seq(24, (n_days - 1L) * 24, by = 24))
+  } else {
+    t_dose <- seq(0, n_days * 24 - ii, by = ii)
+  }
+
+  ids <- id_offset + seq_len(n)
+
+  dose_rows <- tidyr::crossing(id = ids, time = t_dose) |>
+    dplyr::mutate(
+      amt = dose_amt,
+      evid = 1L,
+      cmt = cmt,
+      dur = dur_iv
+    )
+
+  obs_rows <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = "central",
+      dur = 0
+    )
+
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::mutate(
+      DOSE = dose_amt,
+      DIS_HEALTHY = dis_healthy,
+      FED = fed,
+      DIS_MUCOSITIS = muc,
+      ROUTE_NGT = ngt,
+      CONMED_PPI = ppi,
+      AE_DIARRHEA = diar,
+      CONMED_METOCLOPRAMIDE = meto,
+      ALB = alb,
+      SAMPLE_INTENSIVE = sample_intensive,
+      regimen = regimen,
+      scenario = scenario
+    ) |>
+    dplyr::select(id, time, amt, evid, cmt, dur, dplyr::everything()) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+# Replicate published figures
+
+## Figure 1 -- Bioavailability vs. dose
+
+Figure 1 of Chen 2023 illustrates typical oral bioavailability across the studied dose range (100-600 mg) for DR-tablet (`Ftab = 58.8%`, dose- and covariate-independent) and for SUS in patients without covariates and in the presence of each single clinical covariate. The solid curves show the implemented model (`D50 = 328.25 mg` from the published NONMEM control stream in `mmc1.docx`); the faint dotted curve overlays the printed Table 2 value (`D50 = 806 mg`) for reference (see Assumptions and deviations).
+
+```{r figure-1}
+d50_code <- (3249 * 1390) / (5597.4 + 5.871 * 1390)
+dose_grid <- seq(100, 600, by = 10)
+
+f_scenarios <- tibble::tribble(
+  ~label,              ~mult,
+  "SUS (no covariate)", 1,
+  "SUS + metoclopramide", 1 - 0.292,
+  "SUS + diarrhea",       1 - 0.362,
+  "SUS + NG tube",        1 - 0.440,
+  "SUS + PPIs",           1 - 0.484,
+  "SUS + mucositis",      1 - 0.608
+)
+
+fig1_sus <- tidyr::crossing(f_scenarios, DOSE = dose_grid) |>
+  dplyr::mutate(
+    F_pct = 100 * 0.429 * mult * (1 - DOSE / (DOSE + d50_code))
+  )
+
+fig1_tab <- tibble::tibble(
+  label = "DR-tablet (no covariates)",
+  mult = 1,
+  DOSE = dose_grid,
+  F_pct = 100 * 0.588
+)
+
+fig1_table2_ref <- tibble::tibble(
+  DOSE = dose_grid,
+  F_pct = 100 * 0.429 * (1 - DOSE / (DOSE + 806))
+)
+
+# Deterministic check of bioavailability values at 100, 200, 400, 600 mg
+f_check <- fig1_sus |>
+  dplyr::filter(label == "SUS (no covariate)", DOSE %in% c(100, 200, 400, 600))
+stopifnot(
+  abs(f_check$F_pct[f_check$DOSE == 100] - 32.88) < 0.05,
+  abs(f_check$F_pct[f_check$DOSE == 200] - 26.66) < 0.05,
+  abs(f_check$F_pct[f_check$DOSE == 400] - 19.34) < 0.05,
+  abs(f_check$F_pct[f_check$DOSE == 600] - 15.17) < 0.05
+)
+
+dplyr::bind_rows(fig1_tab, fig1_sus) |>
+  ggplot(aes(x = DOSE, y = F_pct, colour = label)) +
+  geom_line(linewidth = 0.9) +
+  geom_line(
+    data = fig1_table2_ref,
+    aes(x = DOSE, y = F_pct),
+    inherit.aes = FALSE,
+    linetype = "dotted",
+    colour = "grey40",
+    linewidth = 0.8
+  ) +
+  scale_y_continuous(limits = c(0, 70), breaks = seq(0, 70, by = 10)) +
+  labs(
+    x = "Posaconazole dose (mg)",
+    y = "Typical bioavailability (%)",
+    colour = NULL,
+    title = "Figure 1 -- Posaconazole bioavailability vs. dose in patients",
+    caption = paste(
+      "Replicates Figure 1 of Chen 2023. Solid lines use the published NONMEM",
+      "control stream (D50 = 328.25 mg); dotted grey curve shows printed Table 2 D50 = 806 mg."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 3 -- Typical 14-day concentration-time profiles
+
+Figure 3 of Chen 2023 displays deterministic typical-value concentration-time profiles (`zeroRe()`) over two weeks for the recommended SUS, DR-tablet, and IV regimens with and without single clinical covariates. Note that in the absence of covariates, SUS 200 mg qid achieves higher exposure than SUS 200 mg tid, which in turn exceeds SUS 400 mg bid (reflecting saturable absorption with `D50 = 328.25 mg < 400 mg`).
+
+```{r figure-3}
+t_grid_fig3 <- seq(0, 336, by = 1)
+
+fig3_specs <- list(
+  list("SUS 200 mg tid", "No covariate",    "depot",   200,  8, FALSE, 0,   0, 0, 0, 0, 0, 40),
+  list("SUS 200 mg tid", "Hypoalbuminaemia","depot",   200,  8, FALSE, 0,   0, 0, 0, 0, 0, 25),
+  list("SUS 200 mg tid", "Metoclopramide",  "depot",   200,  8, FALSE, 0,   0, 0, 0, 0, 1, 40),
+  list("SUS 200 mg tid", "Diarrhea",        "depot",   200,  8, FALSE, 0,   0, 0, 0, 1, 0, 40),
+  list("SUS 200 mg tid", "NG tube",         "depot",   200,  8, FALSE, 0,   0, 1, 0, 0, 0, 40),
+  list("SUS 200 mg tid", "PPIs",            "depot",   200,  8, FALSE, 0,   0, 0, 1, 0, 0, 40),
+  list("SUS 200 mg tid", "Mucositis",       "depot",   200,  8, FALSE, 0,   1, 0, 0, 0, 0, 40),
+  list("SUS 400 mg bid", "No covariate",    "depot",   400, 12, FALSE, 0,   0, 0, 0, 0, 0, 40),
+  list("SUS 400 mg bid", "Hypoalbuminaemia","depot",   400, 12, FALSE, 0,   0, 0, 0, 0, 0, 25),
+  list("SUS 400 mg bid", "Mucositis",       "depot",   400, 12, FALSE, 0,   1, 0, 0, 0, 0, 40),
+  list("SUS 200 mg qid", "No covariate",    "depot",   200,  6, FALSE, 0,   0, 0, 0, 0, 0, 40),
+  list("SUS 200 mg qid", "Hypoalbuminaemia","depot",   200,  6, FALSE, 0,   0, 0, 0, 0, 0, 25),
+  list("SUS 200 mg qid", "Mucositis",       "depot",   200,  6, FALSE, 0,   1, 0, 0, 0, 0, 40),
+  list("DR-tablet 300 mg qd", "No covariate",     "depot2",  300, 24, TRUE,  0,   0, 0, 0, 0, 0, 40),
+  list("DR-tablet 300 mg qd", "Hypoalbuminaemia", "depot2",  300, 24, TRUE,  0,   0, 0, 0, 0, 0, 25),
+  list("IV 300 mg qd",        "No covariate",     "central", 300, 24, TRUE,  1.5, 0, 0, 0, 0, 0, 40),
+  list("IV 300 mg qd",        "Hypoalbuminaemia", "central", 300, 24, TRUE,  1.5, 0, 0, 0, 0, 0, 25)
+)
+
+ev_fig3 <- dplyr::bind_rows(lapply(seq_along(fig3_specs), function(i) {
+  s <- fig3_specs[[i]]
+  make_regimen_events(
+    n = 1L,
+    regimen = s[[1]],
+    scenario = s[[2]],
+    cmt = s[[3]],
+    dose_amt = s[[4]],
+    ii = s[[5]],
+    obs_times = t_grid_fig3,
+    load_bid = s[[6]],
+    dur_iv = s[[7]],
+    muc = s[[8]],
+    ngt = s[[9]],
+    ppi = s[[10]],
+    diar = s[[11]],
+    meto = s[[12]],
+    alb = s[[13]],
+    id_offset = as.integer(i - 1L)
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_fig3[, c("id", "time", "evid")])))
+
+sim_fig3 <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_fig3,
+  keep = c("regimen", "scenario"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_fig3$Cc),
+  all(sim_fig3$Cc >= -1e-6 * max(sim_fig3$Cc, na.rm = TRUE))
+)
+
+# Deterministic ordering check at Day 14 trough (336 h) without covariates:
+# IV 300 qd > SUS 200 qid > SUS 200 tid > DR-tablet 300 qd > SUS 400 bid
+trough_typ <- sim_fig3 |>
+  dplyr::filter(time == 336, scenario == "No covariate") |>
+  dplyr::select(regimen, Cc)
+get_trough <- function(reg) {
+  v <- trough_typ$Cc[trough_typ$regimen == reg]
+  stopifnot(length(v) == 1L)
+  v
+}
+stopifnot(
+  get_trough("IV 300 mg qd") > get_trough("SUS 200 mg qid"),
+  get_trough("SUS 200 mg qid") > get_trough("SUS 200 mg tid"),
+  get_trough("SUS 200 mg tid") > get_trough("DR-tablet 300 mg qd"),
+  get_trough("DR-tablet 300 mg qd") > get_trough("SUS 400 mg bid")
+)
+
+sim_fig3 |>
+  dplyr::mutate(
+    day = time / 24,
+    regimen = factor(
+      regimen,
+      levels = c("SUS 200 mg tid", "SUS 400 mg bid", "SUS 200 mg qid",
+                 "DR-tablet 300 mg qd", "IV 300 mg qd")
+    )
+  ) |>
+  ggplot(aes(x = day, y = pmax(Cc, 0), colour = scenario)) +
+  geom_line(linewidth = 0.7) +
+  geom_hline(yintercept = 0.7, linetype = "dashed", colour = "black") +
+  facet_wrap(~regimen, scales = "free_y", ncol = 2) +
+  labs(
+    x = "Time (days)",
+    y = "Posaconazole plasma concentration (mg/L)",
+    colour = "Scenario",
+    title = "Figure 3 -- Typical 14-day concentration-time profiles in patients",
+    caption = "Replicates Figure 3 of Chen 2023. Dashed line: 0.7 mg/L prophylactic trough target."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Stochastic simulation and Figure 4 -- Day 1, 5, and 14 exposure distributions
+
+Stochastic simulations incorporating all six IIV random effects (`n = 200` virtual patients per arm) are performed for the core patient regimens (with and without single covariates) to compute Day 1 (0-24 h), Day 5 (96-120 h), and Day 14 (312-336 h) trough concentrations and 24-h areas under the curve (`AUC24h`).
+
+```{r simulate-stochastic}
+# Dense 0.5-h grid on Day 1 (0-24 h), Day 5 (96-120 h), and Day 14 (312-336 h)
+obs_days <- sort(unique(c(
+  seq(0, 24, by = 0.5),
+  seq(96, 120, by = 0.5),
+  seq(312, 336, by = 0.5)
+)))
+
+n_sub <- 200L
+
+arm_specs <- list(
+  list("SUS 200 mg tid",                   "depot",   200,  8, FALSE, 0,   0, 0, 0, 0, 0, 40),
+  list("SUS 200 mg tid + mucositis",       "depot",   200,  8, FALSE, 0,   1, 0, 0, 0, 0, 40),
+  list("SUS 200 mg tid + PPIs",            "depot",   200,  8, FALSE, 0,   0, 0, 1, 0, 0, 40),
+  list("SUS 200 mg tid + NG tube",         "depot",   200,  8, FALSE, 0,   0, 1, 0, 0, 0, 40),
+  list("SUS 200 mg tid + diarrhea",        "depot",   200,  8, FALSE, 0,   0, 0, 0, 1, 0, 40),
+  list("SUS 200 mg tid + metoclopramide",  "depot",   200,  8, FALSE, 0,   0, 0, 0, 0, 1, 40),
+  list("SUS 400 mg bid",                   "depot",   400, 12, FALSE, 0,   0, 0, 0, 0, 0, 40),
+  list("SUS 200 mg qid",                   "depot",   200,  6, FALSE, 0,   0, 0, 0, 0, 0, 40),
+  list("DR-tablet 300 mg qd",              "depot2",  300, 24, TRUE,  0,   0, 0, 0, 0, 0, 40),
+  list("DR-tablet 300 mg qd + hypoalb",    "depot2",  300, 24, TRUE,  0,   0, 0, 0, 0, 0, 25),
+  list("IV 300 mg qd",                     "central", 300, 24, TRUE,  1.5, 0, 0, 0, 0, 0, 40),
+  list("IV 300 mg qd + hypoalb",           "central", 300, 24, TRUE,  1.5, 0, 0, 0, 0, 0, 25)
+)
+
+ev_stoch <- dplyr::bind_rows(lapply(seq_along(arm_specs), function(i) {
+  s <- arm_specs[[i]]
+  make_regimen_events(
+    n = n_sub,
+    regimen = s[[1]],
+    scenario = s[[1]],
+    cmt = s[[2]],
+    dose_amt = s[[3]],
+    ii = s[[4]],
+    obs_times = obs_days,
+    load_bid = s[[5]],
+    dur_iv = s[[6]],
+    muc = s[[7]],
+    ngt = s[[8]],
+    ppi = s[[9]],
+    diar = s[[10]],
+    meto = s[[11]],
+    alb = s[[12]],
+    id_offset = as.integer((i - 1L) * n_sub)
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_stoch[, c("id", "time", "evid")])))
+
+# Note: rxSetSeed() fixes rxode2's RNG stream per solver thread count;
+# downstream stochastic assertions include headroom for cross-thread variation.
+rxode2::rxSetSeed(20231069)
+sim_stoch <- rxode2::rxSolve(
+  mod,
+  events = ev_stoch,
+  keep = c("regimen")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_stoch$Cc),
+  all(sim_stoch$Cc >= -1e-6 * max(sim_stoch$Cc, na.rm = TRUE))
+)
+```
+
+# PKNCA validation
+
+PKNCA computes daily exposure (`AUC24h` via `auclast`), peak concentration (`Cmax`), and end-of-day trough concentration (`Ctrough` via `clast.obs`) over Day 1 (0-24 h), Day 5 (96-120 h), and Day 14 (312-336 h) across all 12 patient arms.
+
+```{r pknca}
+sim_nca <- sim_stoch |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, regimen)
+
+# Defensive time = 0 row per (id, regimen)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, regimen) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, regimen, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, regimen, time)
+
+dose_df <- ev_stoch |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, regimen)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | regimen + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | regimen + id,
+  doseu = "mg"
+)
+
+core_arms <- c(
+  "SUS 200 mg tid",
+  "SUS 400 mg bid",
+  "SUS 200 mg qid",
+  "DR-tablet 300 mg qd",
+  "DR-tablet 300 mg qd + hypoalb",
+  "IV 300 mg qd"
+)
+all_arms <- unique(sim_nca$regimen)
+intervals <- dplyr::bind_rows(
+  tidyr::crossing(
+    regimen = core_arms,
+    start = c(0, 96, 312)
+  ),
+  tibble::tibble(
+    regimen = setdiff(all_arms, core_arms),
+    start = 312
+  )
+) |>
+  dplyr::mutate(
+    end = start + 24,
+    cmax = TRUE,
+    auclast = TRUE,
+    clast.obs = TRUE
+  ) |>
+  as.data.frame()
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::mutate(
+    day = dplyr::case_when(
+      start == 0 ~ "Day 1",
+      start == 96 ~ "Day 5",
+      start == 312 ~ "Day 14"
+    ),
+    day = factor(day, levels = c("Day 1", "Day 5", "Day 14"))
+  )
+
+# Summary table at Day 14
+nca_day14_summary <- nca_tbl |>
+  dplyr::filter(day == "Day 14", PPTESTCD %in% c("clast.obs", "cmax", "auclast")) |>
+  dplyr::group_by(regimen, PPTESTCD) |>
+  dplyr::summarise(
+    summary_str = sprintf(
+      "%.2f (%.2f-%.2f)",
+      median(PPORRES, na.rm = TRUE),
+      quantile(PPORRES, 0.05, na.rm = TRUE),
+      quantile(PPORRES, 0.95, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::select(regimen, clast.obs, cmax, auclast)
+
+nca_day14_summary |>
+  dplyr::rename(
+    "Regimen / scenario" = regimen,
+    "Day 14 Ctrough (mg/L), median (5th-95th)" = clast.obs,
+    "Day 14 Cmax (mg/L), median (5th-95th)" = cmax,
+    "Day 14 AUC24h (mg*h/L), median (5th-95th)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "Simulated Day 14 posaconazole exposure across 200 virtual patients per arm (PKNCA)."
+  )
+```
+
+```{r figure-4, fig.height = 6.5}
+fig4_df <- nca_tbl |>
+  dplyr::filter(regimen %in% core_arms, PPTESTCD %in% c("clast.obs", "auclast")) |>
+  dplyr::group_by(regimen, day, PPTESTCD) |>
+  dplyr::summarise(
+    q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    q25 = quantile(PPORRES, 0.25, na.rm = TRUE),
+    q50 = quantile(PPORRES, 0.50, na.rm = TRUE),
+    q75 = quantile(PPORRES, 0.75, na.rm = TRUE),
+    q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    regimen = factor(regimen, levels = core_arms),
+    metric = ifelse(
+      PPTESTCD == "clast.obs",
+      "(a) Trough concentration (mg/L)",
+      "(b) Daily AUC24h (mg*h/L)"
+    )
+  )
+
+ref_lines <- tibble::tibble(
+  metric = c("(a) Trough concentration (mg/L)", "(b) Daily AUC24h (mg*h/L)"),
+  yintercept = c(0.7, 22.3)
+)
+
+ggplot(fig4_df, aes(x = day)) +
+  geom_boxplot(
+    aes(ymin = q05, lower = q25, middle = q50, upper = q75, ymax = q95, fill = day),
+    stat = "identity",
+    width = 0.6,
+    alpha = 0.7
+  ) +
+  geom_hline(
+    data = ref_lines,
+    aes(yintercept = yintercept),
+    linetype = "dashed",
+    colour = "black"
+  ) +
+  facet_grid(metric ~ regimen, scales = "free_y") +
+  labs(
+    x = NULL,
+    y = NULL,
+    fill = "Day",
+    title = "Figure 4 -- Simulated Ctrough and AUC24h on Days 1, 5, and 14 (n = 200/arm)",
+    caption = paste(
+      "Replicates Figure 4 of Chen 2023. Boxes: 25th/50th/75th percentiles;",
+      "whiskers: 5th-95th percentiles. Dashed lines: Ctrough = 0.7 mg/L and AUC24h = 22.3 mg*h/L."
+    )
+  ) +
+  theme_bw() +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 30, hjust = 1),
+    strip.text.x = element_text(size = 8)
+  )
+```
+
+## Comparison against published Day 14 PTA targets and single-dose NCA identity
+
+Chen 2023 does not tabulate conventional single-dose NCA means; instead, Results Section 3.2 and the Discussion report 14 quantitative Day 14 probability-of-target-attainment (PTA) benchmarks (prophylactic `Ctrough >= 0.7 mg/L`, therapeutic `Ctrough >= 1.0` and `>= 1.25 mg/L`, and aspergillosis `AUC24h >= 22.3 mg*h/L`), plus the 10-44% prophylactic PTA range across single clinical covariates on SUS 200 mg tid.
+
+```{r pta-compare}
+day14_wide <- nca_tbl |>
+  dplyr::filter(day == "Day 14", PPTESTCD %in% c("clast.obs", "auclast")) |>
+  tidyr::pivot_wider(
+    id_cols = c(regimen, id),
+    names_from = PPTESTCD,
+    values_from = PPORRES
+  )
+
+pta_sim <- day14_wide |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    pta_07 = 100 * mean(clast.obs >= 0.7, na.rm = TRUE),
+    pta_10 = 100 * mean(clast.obs >= 1.0, na.rm = TRUE),
+    pta_125 = 100 * mean(clast.obs >= 1.25, na.rm = TRUE),
+    pta_auc = 100 * mean(auclast >= 22.3, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+published_pta <- tibble::tribble(
+  ~regimen,                        ~target,                   ~col,      ~published_pct, ~published_label,
+  "SUS 200 mg tid",                "Ctrough >= 0.7 mg/L",     "pta_07",  66,             "66%",
+  "DR-tablet 300 mg qd",           "Ctrough >= 0.7 mg/L",     "pta_07",  55,             "55%",
+  "IV 300 mg qd",                  "Ctrough >= 0.7 mg/L",     "pta_07",  90,             "90%",
+  "SUS 200 mg qid",                "Ctrough >= 1.0 mg/L",     "pta_10",  65,             "65%",
+  "SUS 400 mg bid",                "Ctrough >= 1.0 mg/L",     "pta_10",  31,             "31%",
+  "DR-tablet 300 mg qd",           "Ctrough >= 1.0 mg/L",     "pta_10",  28,             "28%",
+  "IV 300 mg qd",                  "Ctrough >= 1.0 mg/L",     "pta_10",  71,             "71%",
+  "SUS 200 mg qid",                "Ctrough >= 1.25 mg/L",    "pta_125", 48,             "48%",
+  "SUS 400 mg bid",                "Ctrough >= 1.25 mg/L",    "pta_125", 18,             "18%",
+  "DR-tablet 300 mg qd",           "Ctrough >= 1.25 mg/L",    "pta_125", 15,             "15%",
+  "IV 300 mg qd",                  "Ctrough >= 1.25 mg/L",    "pta_125", 51,             "51%",
+  "SUS 400 mg bid",                "AUC24h >= 22.3 mg*h/L",   "pta_auc", 46,             ">46%",
+  "SUS 200 mg qid",                "AUC24h >= 22.3 mg*h/L",   "pta_auc", 71,             ">71%",
+  "DR-tablet 300 mg qd",           "AUC24h >= 22.3 mg*h/L",   "pta_auc", 57,             "57%",
+  "DR-tablet 300 mg qd + hypoalb", "AUC24h >= 22.3 mg*h/L",   "pta_auc", 81,             "81%",
+  "IV 300 mg qd",                  "AUC24h >= 22.3 mg*h/L",   "pta_auc", 95,             ">95%"
+)
+
+pta_cmp <- published_pta |>
+  dplyr::left_join(
+    pta_sim |>
+      tidyr::pivot_longer(
+        cols = c(pta_07, pta_10, pta_125, pta_auc),
+        names_to = "col",
+        values_to = "sim_pct"
+      ),
+    by = c("regimen", "col")
+  ) |>
+  dplyr::mutate(
+    diff_pp = round(sim_pct - published_pct, 1),
+    sim_label = sprintf("%.1f%%", sim_pct)
+  )
+
+stopifnot(!anyNA(pta_cmp$sim_pct), nrow(pta_cmp) == 16L)
+
+# Monte-Carlo gate: with n = 200/arm, max binomial SE is sqrt(0.25/200) = 3.5 pp;
+# 15 pp headroom (> 4 SE) accommodates cross-thread RNG draws while catching any
+# mis-transcribed dose, bioavailability, D50 (806 mg shifts SUS 400 bid by +28 pp), or CL.
+stopifnot(max(abs(pta_cmp$diff_pp)) < 15)
+
+# Single-covariate SUS 200 mg tid prophylactic PTA (paper: 10% to 44%):
+cov_arms <- c(
+  "SUS 200 mg tid + mucositis",
+  "SUS 200 mg tid + PPIs",
+  "SUS 200 mg tid + NG tube",
+  "SUS 200 mg tid + diarrhea",
+  "SUS 200 mg tid + metoclopramide"
+)
+cov_ptas <- pta_sim |>
+  dplyr::filter(regimen %in% cov_arms)
+stopifnot(
+  nrow(cov_ptas) == 5L,
+  all(cov_ptas$pta_07 >= 2 & cov_ptas$pta_07 <= 55),
+  cov_ptas$pta_07[cov_ptas$regimen == "SUS 200 mg tid + mucositis"] <
+    cov_ptas$pta_07[cov_ptas$regimen == "SUS 200 mg tid + metoclopramide"]
+)
+
+pta_cmp |>
+  dplyr::select(regimen, target, published_label, sim_label, diff_pp) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Day 14 target" = target,
+    "Published PTA (Chen 2023)" = published_label,
+    "Simulated PTA (n = 200)" = sim_label,
+    "Diff (pp)" = diff_pp
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published Day 14 probability of target attainment (Results 3.2 and Discussion of Chen 2023)."
+  )
+```
+
+As an exact deterministic mass-balance and disposition check across all three administration routes and healthy-volunteer vs. patient strata, we run PKNCA on single-dose typical-value profiles (`zeroRe()`) over 0-336 h and verify that `AUC0-inf` matches the analytical identity `Dose * F / CL` to within 1%.
+
+```{r pknca-sd-identity}
+sd_grid <- sort(unique(c(
+  seq(0, 12, by = 0.25),
+  seq(12, 48, by = 1),
+  seq(48, 336, by = 4)
+)))
+
+sd_specs <- list(
+  list("Patient IV 300 mg",               "central", 300, 1.5, 0, 0, 40, 1.0,                                 7.03),
+  list("Patient IV 300 mg (hypoalb)",     "central", 300, 1.5, 0, 0, 25, 1.0,                                 7.03 * (1 - 0.276)),
+  list("Patient DR-tablet 300 mg",        "depot2",  300, 0,   0, 0, 40, 0.588,                               7.03),
+  list("Patient SUS 200 mg",              "depot",   200, 0,   0, 0, 40, 0.429 * (1 - 200 / (200 + d50_code)), 7.03),
+  list("HV fasted DR-tablet 300 mg",      "depot2",  300, 0,   1, 0, 40, 0.588,                               7.03),
+  list("HV fed DR-tablet 300 mg",         "depot2",  300, 0,   1, 1, 40, 0.995,                               7.03),
+  list("HV fasted SUS 200 mg",            "depot",   200, 0,   1, 0, 40, (0.633 / 2.85) * (1 - 200 / (200 + d50_code)), 7.03),
+  list("HV fed SUS 200 mg",               "depot",   200, 0,   1, 1, 40, 0.633 * (1 - 200 / (200 + 1390)),    7.03)
+)
+
+ev_sd <- dplyr::bind_rows(lapply(seq_along(sd_specs), function(i) {
+  s <- sd_specs[[i]]
+  make_regimen_events(
+    n = 1L,
+    regimen = s[[1]],
+    scenario = s[[1]],
+    cmt = s[[2]],
+    dose_amt = s[[3]],
+    ii = 336,
+    n_days = 14L,
+    obs_times = sd_grid,
+    dur_iv = s[[4]],
+    dis_healthy = s[[5]],
+    fed = s[[6]],
+    alb = s[[7]],
+    id_offset = as.integer(i - 1L)
+  )
+})) |>
+  dplyr::filter(evid == 0 | time == 0)
+
+sim_sd <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_sd,
+  keep = "regimen",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE))
+)
+
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, regimen)
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, regimen) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, regimen, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, regimen, time)
+
+dose_sd <- ev_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, regimen)
+
+sd_nca <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_sd_nca, Cc ~ time | regimen + id, concu = "mg/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_sd, amt ~ time | regimen + id, doseu = "mg"),
+    intervals = data.frame(
+      start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+    )
+  )
+)
+
+theo_auc <- tibble::tibble(
+  regimen = vapply(sd_specs, `[[`, character(1), 1),
+  expected_aucinf = vapply(sd_specs, function(s) s[[3]] * s[[8]] / s[[9]], numeric(1))
+)
+
+sd_wide <- as.data.frame(sd_nca$result) |>
+  tidyr::pivot_wider(id_cols = regimen, names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(theo_auc, by = "regimen") |>
+  dplyr::mutate(
+    rel_err_pct = 100 * (aucinf.obs - expected_aucinf) / expected_aucinf
+  )
+
+# Exact ODE mass-balance gate (trapezoidal + tail extrapolation within 1% of Dose * F / CL)
+stopifnot(max(abs(sd_wide$rel_err_pct)) < 1.0)
+
+sd_wide |>
+  dplyr::select(regimen, cmax, tmax, half.life, aucinf.obs, expected_aucinf, rel_err_pct) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Single-dose arm" = regimen,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "t1/2 (h)" = half.life,
+    "PKNCA AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Dose x F / CL (mg*h/L)" = expected_aucinf,
+    "Diff (%)" = rel_err_pct
+  ) |>
+  knitr::kable(
+    caption = "Typical-value single-dose PKNCA verification across all three formulations and HV/patient strata."
+  )
+```
+
+# Assumptions and deviations
+
+* **Discrepancy in patient oral suspension `D50` (`328.25 mg` in published NONMEM code vs. `806 mg` printed in Table 2):** Table 2 prints `D50 [mg] = 806 (fixed)`, and the Abstract / Results 3.1 ("38.2% to 24.6%" from 100 to 600 mg), Table 2 footnote b (95% distribution intervals of 15.5-59.9% at 200 mg and 12.4-53.4% at 400 mg), and Figure 1 match `D50 = 806 mg`. However, the authors' published NONMEM 7.5.0 control stream in Supplementary `mmc1.docx` fixes `THETA(10) = 1390` (`D50HVFED`) and computes `D50PAT = D50HVFAST = (3249 * D50HVFED) / (5597.4 + 5.871 * D50HVFED) = 328.25 mg`. Dropping the `+ 5.871 * D50HVFED` denominator term yields `(3249 * 1390) / 5597.4 = 806.8 mg`, indicating an arithmetic slip when transcribing `D50` into Table 2 and Figure 1. Because published model code outranks printed tables when the two conflict, and because only `D50 = 328.25 mg` reproduces Figures 3 and 4, all 16 Day 14 PTA benchmarks in Results 3.2 and the Discussion, and the ordering `SUS 200 mg tid > SUS 400 mg bid` (which algebraically requires `D50 < 400 mg`), the model implements the control-stream equation verbatim (`lfdepot_dose50 = fixed(log(1390))` giving `D50PAT = 328.25 mg`). The printed `806 mg` value is documented here as a known erratum pending author clarification.
+* **Final estimates vs. NONMEM control-stream initial estimates:** The `$THETA`, `$OMEGA`, and `$SIGMA` blocks in `mmc1.docx` carry estimation initial values for estimated parameters. All estimated structural parameters, covariate effects, IIV variances/CVs, and patient residual-error parameters in `Chen_2023_posaconazole` use the final estimates from Table 2; structural equations and fixed HV parameters (`THETA(7) = 0.633`, `THETA(9) = -0.522`, `THETA(10) = 1390`, `TVF2_HV_fed = 0.995`) come from `mmc1.docx`.
+* **Population indicator inversion (`PAT` -> `DIS_HEALTHY`):** The source NONMEM code uses `PAT = 1` for patients and `PAT = 0` for healthy volunteers. The packaged model uses the canonical `DIS_HEALTHY = 1 - PAT` indicator and expresses peripheral volume and intercompartmental clearance via stratum-suffixed parameters (`lvp_hv`, `lvp_patient`, `lq_hv`, `lq_patient`), which is algebraically identical to Table 2 (`Vp,PAT = 119 * (1 + 0.844)`, `Q_PAT = 50.6 * (1 - 0.675)`).
+* **Hypoalbuminaemia threshold:** The source dataset carried a pre-dichotomised binary indicator `HPOA` for Study 2 (`STU == 9`). The packaged model accepts continuous serum albumin `ALB` (g/L) and dichotomises it inside `model()` at `< 30 g/L` (`hypoalb <- ifelse(ALB < 30, 1, 0)`) per Results 3.1.
+* **Omitted HV-only Study 4 IOV and HV residual error:** The NONMEM control stream includes fixed 5-occasion inter-occasion variability (`0.0945` on `ktr,tab`, `0.401` on `Ftab`) restricted to a single historical HV crossover study (`STU == 4`) and a separate HV residual error (`EPS(1)`, `EPS(2)`), none of which are reported in Table 2 or used in patient simulations; these are omitted from the packaged model.
+* **IV infusion duration:** Section 2.3 specifies IV dosing as 300 mg bid on Day 1 followed by 300 mg qd without printing the infusion duration; simulations in this article use the standard 1.5-h (90-min) posaconazole IV infusion per the cited product information.
+* **Errata check:** Crossref and PubMed (PMID 37806462) were checked on 2026-12-19; no published errata or corrigenda were found.

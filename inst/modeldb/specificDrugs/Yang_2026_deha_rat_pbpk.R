@@ -163,7 +163,7 @@ Yang_2026_deha_rat_pbpk <- function() {
     # ----------------------------------------------------------------
     # DEHA physicochemical and binding constants.
     # ----------------------------------------------------------------
-    fup_deha <- fixed(0.0208)
+    fu_deha <- fixed(0.0208)
     label("DEHA fraction unbound in plasma (unitless)") # Table 4 fup (SPME)
     rbp_deha <- fixed(0.581)
     label("DEHA blood-to-plasma ratio R (unitless)") # Table 4 R; fixed to 1 - hematocrit (theoretical minimum)
@@ -250,7 +250,7 @@ Yang_2026_deha_rat_pbpk <- function() {
     # essentially fully carboxylesterase-mediated (fBNPP ~ 1), so every tissue
     # disappearance is parenchymal (no MEHA vascular clearance term).
     # ----------------------------------------------------------------
-    fup_meha <- fixed(0.0278)
+    fu_meha <- fixed(0.0278)
     label("MEHA fraction unbound in plasma (unitless)") # Table 4 fup (RED)
     rbp_meha <- fixed(0.592)
     label("MEHA blood-to-plasma ratio R (unitless)") # Table 4 R
@@ -408,7 +408,7 @@ Yang_2026_deha_rat_pbpk <- function() {
     label("DEHA human effective permeability (1e-4 cm/s)") # code Peff_human_DEHA
     radius_intestine <- fixed(0.18)
     label("Intestinal radius (cm)") # code / Issa et al. 2003
-    k_st <- fixed(0.024)
+    kst <- fixed(0.024)
     label("Stomach transit rate constant (1/min)") # Table S1 / code 1.44/60
     k_du <- fixed(0.041)
     label("Duodenum transit rate constant (1/min)") # Table S1 / code 2.46/60
@@ -465,17 +465,17 @@ Yang_2026_deha_rat_pbpk <- function() {
     ps_spleen_de <- ppampa_deha * seffc_spleen * w_spleen * 60 * 10000
 
     # Fractional distribution fd (Eq S2): fraction permeating per capillary pass.
-    fd_adipose_de <- 1 - exp(-fup_deha * ps_adipose_de / rbp_deha / q_adipose)
-    fd_bone_de <- 1 - exp(-fup_deha * ps_bone_de / rbp_deha / q_bone)
-    fd_brain_de <- 1 - exp(-fup_deha * ps_brain_de / rbp_deha / q_brain)
-    fd_gut_de <- 1 - exp(-fup_deha * ps_gut_de / rbp_deha / q_gut)
-    fd_heart_de <- 1 - exp(-fup_deha * ps_heart_de / rbp_deha / q_heart)
-    fd_kidney_de <- 1 - exp(-fup_deha * ps_kidney_de / rbp_deha / q_kidney)
-    fd_liver_de <- 1 - exp(-fup_deha * ps_liver_de / rbp_deha / q_liver)
-    fd_lung_de <- 1 - exp(-fup_deha * ps_lung_de / rbp_deha / qc)
-    fd_muscle_de <- 1 - exp(-fup_deha * ps_muscle_de / rbp_deha / q_muscle)
-    fd_skin_de <- 1 - exp(-fup_deha * ps_skin_de / rbp_deha / q_skin)
-    fd_spleen_de <- 1 - exp(-fup_deha * ps_spleen_de / rbp_deha / q_spleen)
+    fd_adipose_de <- 1 - exp(-fu_deha * ps_adipose_de / rbp_deha / q_adipose)
+    fd_bone_de <- 1 - exp(-fu_deha * ps_bone_de / rbp_deha / q_bone)
+    fd_brain_de <- 1 - exp(-fu_deha * ps_brain_de / rbp_deha / q_brain)
+    fd_gut_de <- 1 - exp(-fu_deha * ps_gut_de / rbp_deha / q_gut)
+    fd_heart_de <- 1 - exp(-fu_deha * ps_heart_de / rbp_deha / q_heart)
+    fd_kidney_de <- 1 - exp(-fu_deha * ps_kidney_de / rbp_deha / q_kidney)
+    fd_liver_de <- 1 - exp(-fu_deha * ps_liver_de / rbp_deha / q_liver)
+    fd_lung_de <- 1 - exp(-fu_deha * ps_lung_de / rbp_deha / qc)
+    fd_muscle_de <- 1 - exp(-fu_deha * ps_muscle_de / rbp_deha / q_muscle)
+    fd_skin_de <- 1 - exp(-fu_deha * ps_skin_de / rbp_deha / q_skin)
+    fd_spleen_de <- 1 - exp(-fu_deha * ps_spleen_de / rbp_deha / q_spleen)
 
     ps_adipose_me <- ppampa_meha * seffc_adipose * w_adipose * 60 * 10000
     ps_bone_me <- ppampa_meha * seffc_bone * w_bone * 60 * 10000
@@ -489,17 +489,17 @@ Yang_2026_deha_rat_pbpk <- function() {
     ps_skin_me <- ppampa_meha * seffc_skin * w_skin * 60 * 10000
     ps_spleen_me <- ppampa_meha * seffc_spleen * w_spleen * 60 * 10000
 
-    fd_adipose_me <- 1 - exp(-fup_meha * ps_adipose_me / rbp_meha / q_adipose)
-    fd_bone_me <- 1 - exp(-fup_meha * ps_bone_me / rbp_meha / q_bone)
-    fd_brain_me <- 1 - exp(-fup_meha * ps_brain_me / rbp_meha / q_brain)
-    fd_gut_me <- 1 - exp(-fup_meha * ps_gut_me / rbp_meha / q_gut)
-    fd_heart_me <- 1 - exp(-fup_meha * ps_heart_me / rbp_meha / q_heart)
-    fd_kidney_me <- 1 - exp(-fup_meha * ps_kidney_me / rbp_meha / q_kidney)
-    fd_liver_me <- 1 - exp(-fup_meha * ps_liver_me / rbp_meha / q_liver)
-    fd_lung_me <- 1 - exp(-fup_meha * ps_lung_me / rbp_meha / qc)
-    fd_muscle_me <- 1 - exp(-fup_meha * ps_muscle_me / rbp_meha / q_muscle)
-    fd_skin_me <- 1 - exp(-fup_meha * ps_skin_me / rbp_meha / q_skin)
-    fd_spleen_me <- 1 - exp(-fup_meha * ps_spleen_me / rbp_meha / q_spleen)
+    fd_adipose_me <- 1 - exp(-fu_meha * ps_adipose_me / rbp_meha / q_adipose)
+    fd_bone_me <- 1 - exp(-fu_meha * ps_bone_me / rbp_meha / q_bone)
+    fd_brain_me <- 1 - exp(-fu_meha * ps_brain_me / rbp_meha / q_brain)
+    fd_gut_me <- 1 - exp(-fu_meha * ps_gut_me / rbp_meha / q_gut)
+    fd_heart_me <- 1 - exp(-fu_meha * ps_heart_me / rbp_meha / q_heart)
+    fd_kidney_me <- 1 - exp(-fu_meha * ps_kidney_me / rbp_meha / q_kidney)
+    fd_liver_me <- 1 - exp(-fu_meha * ps_liver_me / rbp_meha / q_liver)
+    fd_lung_me <- 1 - exp(-fu_meha * ps_lung_me / rbp_meha / qc)
+    fd_muscle_me <- 1 - exp(-fu_meha * ps_muscle_me / rbp_meha / q_muscle)
+    fd_skin_me <- 1 - exp(-fu_meha * ps_skin_me / rbp_meha / q_skin)
+    fd_spleen_me <- 1 - exp(-fu_meha * ps_spleen_me / rbp_meha / q_spleen)
 
     # Dilution-corrected tissue unbound fractions (Eq 1, df = 4) and
     # tissue-to-plasma partition coefficients Kp = fup / fu,T * scalar (code).
@@ -513,15 +513,15 @@ Yang_2026_deha_rat_pbpk <- function() {
     futm_de_c <- 0.25 / (1 / futm_deha - 1 + 0.25)
     futsp_de_c <- 0.25 / (1 / futsp_deha - 1 + 0.25)
 
-    kp_adipose_de <- fup_deha / futa_de_c * kp_scaler_deha
-    kp_brain_de <- fup_deha / futb_de_c * kp_scaler_deha
-    kp_gut_de <- fup_deha / futg_de_c * kp_scaler_deha
-    kp_heart_de <- fup_deha / futh_de_c * kp_scaler_deha
-    kp_kidney_de <- fup_deha / futk_de_c * kp_scaler_deha
-    kp_liver_de <- fup_deha / futli_de_c * kp_scaler_deha
-    kp_lung_de <- fup_deha / futlg_de_c * kp_scaler_deha
-    kp_muscle_de <- fup_deha / futm_de_c * kp_scaler_deha
-    kp_spleen_de <- fup_deha / futsp_de_c * kp_scaler_deha
+    kp_adipose_de <- fu_deha / futa_de_c * kp_scaler_deha
+    kp_brain_de <- fu_deha / futb_de_c * kp_scaler_deha
+    kp_gut_de <- fu_deha / futg_de_c * kp_scaler_deha
+    kp_heart_de <- fu_deha / futh_de_c * kp_scaler_deha
+    kp_kidney_de <- fu_deha / futk_de_c * kp_scaler_deha
+    kp_liver_de <- fu_deha / futli_de_c * kp_scaler_deha
+    kp_lung_de <- fu_deha / futlg_de_c * kp_scaler_deha
+    kp_muscle_de <- fu_deha / futm_de_c * kp_scaler_deha
+    kp_spleen_de <- fu_deha / futsp_de_c * kp_scaler_deha
 
     futa_me_c <- 0.25 / (1 / futa_meha - 1 + 0.25)
     futb_me_c <- 0.25 / (1 / futb_meha - 1 + 0.25)
@@ -533,15 +533,15 @@ Yang_2026_deha_rat_pbpk <- function() {
     futm_me_c <- 0.25 / (1 / futm_meha - 1 + 0.25)
     futsp_me_c <- 0.25 / (1 / futsp_meha - 1 + 0.25)
 
-    kp_adipose_me <- fup_meha / futa_me_c
-    kp_brain_me <- fup_meha / futb_me_c
-    kp_gut_me <- fup_meha / futg_me_c
-    kp_heart_me <- fup_meha / futh_me_c
-    kp_kidney_me <- fup_meha / futk_me_c
-    kp_liver_me <- fup_meha / futli_me_c
-    kp_lung_me <- fup_meha / futlg_me_c
-    kp_muscle_me <- fup_meha / futm_me_c
-    kp_spleen_me <- fup_meha / futsp_me_c
+    kp_adipose_me <- fu_meha / futa_me_c
+    kp_brain_me <- fu_meha / futb_me_c
+    kp_gut_me <- fu_meha / futg_me_c
+    kp_heart_me <- fu_meha / futh_me_c
+    kp_kidney_me <- fu_meha / futk_me_c
+    kp_liver_me <- fu_meha / futli_me_c
+    kp_lung_me <- fu_meha / futlg_me_c
+    kp_muscle_me <- fu_meha / futm_me_c
+    kp_spleen_me <- fu_meha / futsp_me_c
 
     # Unbound tissue disappearance rate constants ku,T = k,homogenate/fu * df.
     kua_de <- ka_deha / futa_deha * 4
@@ -574,8 +574,8 @@ Yang_2026_deha_rat_pbpk <- function() {
     ksp_me_t <- kusp_me * futsp_me_c
 
     # Hepatic intrinsic clearance (mL/min) scaled from microsomal stability.
-    clint_mic_de <- kmic_deha * vmic / fup_deha * mppgl * w_liver
-    clint_mic_me <- kmic_meha * vmic / fup_meha * mppgl * w_liver
+    clint_mic_de <- kmic_deha * vmic / fu_deha * mppgl * w_liver
+    clint_mic_me <- kmic_meha * vmic / fu_meha * mppgl * w_liver
 
     # Arterial (sum over arterial-side tissues incl. gut/spleen) and venous
     # (lung) vascular lipase clearances for DEHA (Eqs 6, 8).
@@ -585,8 +585,8 @@ Yang_2026_deha_rat_pbpk <- function() {
       kuh_de * (1 - fbnpp_h_deha) * v_heart +
       kuk_de * (1 - fbnpp_k_deha) * v_kidney +
       kum_de * (1 - fbnpp_m_deha) * v_muscle +
-      kusp_de * (1 - fbnpp_sp_deha) * v_spleen) * fup_deha
-    cl_add_ve_de <- kulg_de * (1 - fbnpp_lg_deha) * v_lung * fup_deha
+      kusp_de * (1 - fbnpp_sp_deha) * v_spleen) * fu_deha
+    cl_add_ve_de <- kulg_de * (1 - fbnpp_lg_deha) * v_lung * fu_deha
 
     # First-order absorption rate constants per intestinal segment (Eqs S17-S21).
     peff_rat_de <- (peff_human_deha - 0.03) / 3.6 * 60 / 10000
@@ -650,7 +650,7 @@ Yang_2026_deha_rat_pbpk <- function() {
     xmet_lg_de <- kulg_de * fbnpp_lg_deha * c_lung_de * futlg_de_c * v_lung
     xmet_m_de <- kum_de * fbnpp_m_deha * c_muscle_de * futm_de_c * v_muscle
     xmet_sp_de <- kusp_de * fbnpp_sp_deha * c_spleen_de * futsp_de_c * v_spleen
-    xmet_li_de <- clint_mic_de * c_liver_de * fup_deha / kp_liver_de
+    xmet_li_de <- clint_mic_de * c_liver_de * fu_deha / kp_liver_de
     xmet_ar_de <- kplasma_deha * cp_art_de * v_arterial * (1 - hct) + cl_add_ar_de * cp_art_de
     xmet_ve_de <- kplasma_deha * cp_ven_de * v_venous * (1 - hct) + cl_add_ve_de * cp_ven_de
     xmet_lymph_de <- km_lymph_deha * klymph_deha / (km_lymph_deha + c_lymph_de) * c_lymph_de * v_lymph
@@ -740,7 +740,7 @@ Yang_2026_deha_rat_pbpk <- function() {
     xmet_lg_me <- klg_me_t * c_lung_me * v_lung
     xmet_m_me <- km_me_t * c_muscle_me * v_muscle
     xmet_sp_me <- ksp_me_t * c_spleen_me * v_spleen
-    xmet_li_me <- clint_mic_me * c_liver_me * fup_meha / kp_liver_me
+    xmet_li_me <- clint_mic_me * c_liver_me * fu_meha / kp_liver_me
     xmet_ar_me <- kplasma_meha * cp_art_me * v_arterial * (1 - hct)
     xmet_ve_me <- kplasma_meha * cp_ven_me * v_venous * (1 - hct)
     xmet_lymph_me <- klymph_meha * c_lymph_me * v_lymph
@@ -806,8 +806,8 @@ Yang_2026_deha_rat_pbpk <- function() {
     d/dt(spleen_deha) <- xin_sp_de - xout_sp_de - xmet_sp_de
     d/dt(lymph_deha) <- xin_lymph_de - xout_lymph_de - xmet_lymph_de
 
-    d/dt(gi_stomach) <- -k_st * gi_stomach
-    d/dt(gi_duodenum) <- k_st * gi_stomach - frac_dis * ka_du * gi_duodenum - k_du * gi_duodenum
+    d/dt(gi_stomach) <- -kst * gi_stomach
+    d/dt(gi_duodenum) <- kst * gi_stomach - frac_dis * ka_du * gi_duodenum - k_du * gi_duodenum
     d/dt(gi_jejunum) <- k_du * gi_duodenum - frac_dis * ka_je * gi_jejunum - k_je * gi_jejunum
     d/dt(gi_ileum) <- k_je * gi_jejunum - frac_dis * ka_il * gi_ileum - k_il * gi_ileum
     d/dt(gi_colon) <- k_il * gi_ileum - frac_dis * ka_co * gi_colon - k_co * gi_colon

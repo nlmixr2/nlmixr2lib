@@ -1,0 +1,364 @@
+---
+title: "Acetamiprid toxicokinetics (Wieland 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Acetamiprid toxicokinetics (Wieland 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wieland_2026_acetamiprid_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Wieland_2026_acetamiprid_pbpk"))$description`
+* Article: <https://doi.org/10.1007/s00204-026-04459-z>
+* Model code (authors' calibrated mrgsolve model): <https://doi.org/10.5281/zenodo.23099771>
+
+Acetamiprid (ACE) is a neonicotinoid insecticide. Wieland and colleagues ran a
+controlled human volunteer study (oral and dermal exposure, with urine, blood
+and feces sampling) and used it to build and calibrate a whole-body
+physiologically-based kinetic (PBK) model of ACE and its principal CYP450
+N-desmethyl metabolite, acetamiprid-N-desmethyl (ACE-DEM), for reverse dosimetry
+from urinary biomonitoring. The packaged model is a one-to-one translation of
+the authors' deposited `mrgsolve` model code (Zenodo v2); the sections below
+reproduce its behaviour in `rxode2` and check it against the published kinetics.
+
+# Population
+
+The model was calibrated to four healthy volunteers (one female, three males,
+aged 19-57 years, 59-98 kg; Table 1) each dosed orally at 90% of the acceptable
+daily intake (0.025 mg/kg bw, corrected for body weight: 1.3-2.2 mg) and, on a
+separate occasion, dermally at 0.1 mg. The structural model uses a reference
+adult male of 70 kg. External validation used the three-male urinary dataset of
+Wrobel et al. (2022/2023).
+
+This is **not** a population fit: the publication reports no between-subject
+variability and no residual-error model, so the packaged model is deterministic.
+The population metadata is available programmatically:
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Wieland_2026_acetamiprid_pbpk"))$population
+str(pop)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its origin. The model
+structure, the physiological volumes and flows, the Rodgers-Rowland tissue:plasma
+partition coefficients, and the calibrated kinetic parameters are all taken from
+the authors' deposited calibrated `mrgsolve` code (Zenodo v2), cross-checked
+against Table 2, Supplementary Table S4 and the calibration section of the paper.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Cardiac output `lqc` | 390 L/h | Zenodo v2 `QC` |
+| Fractional blood flows `fq_*` | 0.052-0.175 of QC | Zenodo v2 `Q*` (Brown 1997) |
+| Fractional tissue volumes `fvol_*` | fraction of body weight | Zenodo v2 `V*` (ICRP 2002) |
+| Tissue:plasma partition coefficients `lkp_*`, `lkp_*_ndmace` | Table S4 (see Errata) / Zenodo v2 `Kp*`, `mKp*` | Rodgers-Rowland in silico |
+| Oral absorption `lka` | 15 /h | Table S4 / calibration; Zenodo v2 `ka` |
+| Oral lag `ltlag` | 0.25 h | Zenodo v2 `ALAG_GUTLUMEN` (code only) |
+| Dermal absorption `lka_td` | 2 /h | Zenodo v2 `ka_skin` (code only) |
+| Absorbed fraction `lfdepot` | 0.80 | Table S4 'Fraction absorbed (gut)' (fitted); Zenodo v2 `Fabs` |
+| Unbound fractions `fu`, `fu_ndmace` | 0.579, 0.623 | Zenodo v2 `fup`, `fupm` (Taira 2025) |
+| Blood:plasma `bpr`, `bpr_ndmace` | 1.0 | Table S4 (assumption); Zenodo v2 `BP`, `mBP` |
+| Urine flow `URINE_FLOW` | 60 mL/h | Zenodo v2 `Qurine` = 0.06 L/h (Van Haarst 2004) |
+| Renal clearance `lcl_renal`, `lcl_renal_ndmace` | 0.30, 1.20 L/h | Table S4 / calibration; Zenodo v2 `CL_Ki`, `CL_Ki_M` |
+| Metabolic clearance `lcl_met`, `lcl_met_ndmace` | 43.0, 1.00 L/h | Table S4 / calibration; Zenodo v2 `CL_Me`, `CL_Me_M` |
+
+# Simulation
+
+The published calibration figure (Figure 5) is a typical-value prediction at an
+oral dose of 1.5 mg (90% of the ADI corrected to a 70 kg reference adult). We
+reproduce it deterministically.
+
+```{r simulate-oral}
+mod <- readModelDb("Wieland_2026_acetamiprid_pbpk")
+
+# 90% ADI for a 70 kg adult, in ug: 0.025 mg/kg * 0.9 * 1000 ug/mg * 70 kg
+oral_dose <- 0.025 * 0.9 * 1000 * 70 # = 1575 ug
+
+ev_oral <- rxode2::et(seq(0, 96, by = 0.1))
+ev_oral <- rxode2::et(ev_oral, amt = oral_dose, cmt = "gut_lumen", time = 0)
+ev_oral$WT <- 70
+ev_oral$URINE_FLOW <- 60 # mL/h (1.5 L/day)
+
+# Deterministic typical-value solve (no IIV / residual in the model). Tight
+# solver tolerances: the checks below are numerical identities on a single
+# deterministic profile, not cohort statistics.
+sim_oral <- as.data.frame(rxode2::rxSolve(
+  mod, ev_oral,
+  atol = 1e-9, rtol = 1e-9
+))
+```
+
+# Replicate published figures
+
+```{r figure-5-plasma}
+# Replicates Figure 5 of Wieland 2026 (left/right top): typical-value plasma
+# concentration-time profiles of ACE and ACE-DEM after a 1.575 mg oral dose.
+sim_oral |>
+  select(time, `ACE` = Cc, `ACE-DEM` = Cc_ndmace) |>
+  pivot_longer(-time, names_to = "Analyte", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = Analyte)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (h)", y = "Plasma concentration (ug/L)",
+    title = "Figure 5 (plasma) - ACE and ACE-DEM after 1.575 mg oral",
+    caption = "Replicates the plasma panels of Figure 5 of Wieland 2026."
+  )
+```
+
+```{r figure-5-urine}
+# Replicates Figure 5 of Wieland 2026 (urine): modelled urinary concentration
+# of ACE-DEM, the biomarker used for reverse dosimetry.
+sim_oral |>
+  select(time, `ACE` = Curine, `ACE-DEM` = Curine_ndmace) |>
+  pivot_longer(-time, names_to = "Analyte", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = Analyte)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (h)", y = "Urine concentration (ug/L)",
+    title = "Figure 5 (urine) - modelled urinary ACE and ACE-DEM",
+    caption = "Replicates the urine panels of Figure 5 of Wieland 2026."
+  )
+```
+
+```{r figure-3-cumulative}
+# Replicates Figure 3 of Wieland 2026: cumulative urinary excretion as a
+# percentage of the oral dose, for ACE and ACE-DEM. a_urine / a_urine_ndmace
+# are the cumulative renally-cleared amounts.
+sim_oral |>
+  mutate(
+    `ACE` = 100 * a_urine / oral_dose,
+    `ACE-DEM` = 100 * a_urine_ndmace / oral_dose
+  ) |>
+  select(time, `ACE`, `ACE-DEM`) |>
+  pivot_longer(-time, names_to = "Analyte", values_to = "pct") |>
+  ggplot(aes(time, pct, colour = Analyte)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (h)", y = "Cumulative urinary excretion (% of dose)",
+    title = "Figure 3 - cumulative urinary excretion (oral)",
+    caption = "Replicates the oral panel of Figure 3 of Wieland 2026."
+  )
+```
+
+# PKNCA validation against Table 2
+
+Table 2 of Wieland 2026 reports plasma NCA parameters per volunteer (and the
+mean) for ACE and ACE-DEM. We run PKNCA on the simulated typical-value plasma
+profiles and compare Cmax / Tmax against the reported means. Because the model
+is a single deterministic profile, the "subject" is the typical individual.
+
+```{r pknca}
+nca_conc <- function(sim, col) {
+  d <- data.frame(id = 1L, time = sim$time, conc = sim[[col]])
+  d <- d[!is.na(d$conc), ]
+  # Ensure a time-zero anchor row (pre-dose concentration is 0 for an oral dose)
+  if (!any(d$time == 0)) {
+    d <- rbind(data.frame(id = 1L, time = 0, conc = 0), d)
+  }
+  d[order(d$time), ]
+}
+
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, half.life = TRUE)
+
+run_nca <- function(sim, col) {
+  conc_obj <- PKNCA::PKNCAconc(nca_conc(sim, col), conc ~ time | id)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+  r <- as.data.frame(res$result)
+  setNames(r$PPORRES, r$PPTESTCD)
+}
+
+ace_nca <- run_nca(sim_oral, "Cc")
+ndm_nca <- run_nca(sim_oral, "Cc_ndmace")
+
+nca_compare <- tibble::tribble(
+  ~Analyte, ~Parameter, ~Model, ~`Paper (mean, Table 2)`, ~`Paper range (Table 2)`,
+  "ACE", "Cmax (ug/L)", unname(ace_nca["cmax"]), 16, "11-18",
+  "ACE", "Tmax (h)", unname(ace_nca["tmax"]), 0.8, "0.4-1.2",
+  "ACE", "t1/2 plasma (h)", unname(ace_nca["half.life"]), 2.2, "1.2-3.0",
+  "ACE-DEM", "Cmax (ug/L)", unname(ndm_nca["cmax"]), 32, "20-62",
+  "ACE-DEM", "Tmax (h)", unname(ndm_nca["tmax"]), 8.0, "7-10",
+  "ACE-DEM", "t1/2 plasma (h)", unname(ndm_nca["half.life"]), 51, "24-94"
+)
+
+nca_compare |>
+  mutate(Model = round(Model, 2)) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated typical-value NCA vs. Wieland 2026 Table 2 (measured, 4 volunteers)."
+  )
+```
+
+The simulated ACE plasma Cmax (`r round(unname(ace_nca["cmax"]), 1)` ug/L) sits
+within the measured per-volunteer range (11-18 ug/L) and the ACE plasma
+half-life is close to the reported mean. The model under-predicts the measured
+ACE-DEM plasma Cmax: this is a property of the authors' own calibrated model
+rather than the translation (the paper reports a very poor urinary-ACE-DEM
+goodness of fit, R-squared approximately 0.06, reflecting the large
+unexplained variability in metabolite kinetics across the four volunteers).
+See Assumptions and deviations.
+
+# Cumulative urinary fractions (quantitative gate)
+
+The fraction of the oral dose excreted in urine at 24 h is the quantity the
+reverse-dosimetry application depends on. The paper reports 0.2-2.6% as ACE and
+7.9-21% as ACE-DEM (Results, "Experimental oral exposure").
+
+```{r cumulative-fractions}
+i24 <- which.min(abs(sim_oral$time - 24))
+frac_ace <- 100 * sim_oral$a_urine[i24] / oral_dose
+frac_ndm <- 100 * sim_oral$a_urine_ndmace[i24] / oral_dose
+cat(sprintf("Cumulative urinary excretion at 24 h: ACE %.2f%%, ACE-DEM %.2f%% of the oral dose\n",
+            frac_ace, frac_ndm))
+
+# Deterministic profile, so these are reproducible across machines. The paper's
+# ranges are the gate; a mis-transcribed clearance, dose or unit would move
+# these by tens of percent.
+stopifnot(
+  frac_ace > 0.2 && frac_ace < 2.6,
+  frac_ndm > 7.9 && frac_ndm < 21
+)
+```
+
+# Mass balance (quantitative gate)
+
+With `lfdepot` = 0.80 the absorbed amount is 0.80 of the oral dose. At the end
+of the simulation the absorbed drug must be accounted for by the sum of all
+tissue, blood, bladder, voided-urine, cumulative-metabolism and unabsorbed-depot
+states (parent plus metabolite), on a mass basis (the metabolite is formed from
+the parent without a molar-mass conversion in the authors' code).
+
+```{r mass-balance}
+last <- nrow(sim_oral)
+states <- c(
+  "gut_lumen", "gut", "adipose", "brain", "heart", "bone", "kidney", "liver",
+  "lung", "muscle", "spleen", "other", "arterial", "venous", "skin", "depot_td",
+  "urine", "urine_voided",
+  "gut_ndmace", "adipose_ndmace", "brain_ndmace", "heart_ndmace", "bone_ndmace",
+  "kidney_ndmace", "liver_ndmace", "lung_ndmace", "muscle_ndmace", "spleen_ndmace",
+  "other_ndmace", "arterial_ndmace", "venous_ndmace", "skin_ndmace",
+  "urine_ndmace", "urine_voided_ndmace", "a_metabolized"
+)
+recovered <- sum(vapply(states, function(s) sim_oral[[s]][last], numeric(1)))
+absorbed <- exp(rxode2::rxode(mod)$theta[["lfdepot"]]) * oral_dose
+cat(sprintf("Absorbed: %.1f ug; recovered in states at 96 h: %.1f ug (%.2f%%)\n",
+            absorbed, recovered, 100 * recovered / absorbed))
+
+# The small (< 1.5%) excess is the parent renal-clearance term, which the
+# authors' code writes with the metabolite kidney partition coefficient in the
+# kidney-removal term but the parent coefficient in the urine input; reproduced
+# as-is (parent renal is < 1% of dose). See Assumptions and deviations.
+stopifnot(abs(recovered / absorbed - 1) < 0.015)
+```
+
+# Dermal route
+
+The model carries a dermal input: a dose into the transdermal depot `depot_td`
+is absorbed into `skin` at rate `ka_td`. In the deposited model, however, the
+`skin` compartment exchanges only with arterial blood and is **not** part of the
+venous return, so dermally-absorbed drug enters `skin` but is not delivered to
+the systemic circulation. This is a structural property of the authors' code,
+confirmed against their `mrgsolve` model (which likewise yields zero systemic
+ACE and ACE-DEM from a dermal dose). The measured dermal ACE-DEM in Figure 4 of
+the paper is volunteer data, not a prediction of this deposited model.
+
+```{r dermal}
+ev_derm <- rxode2::et(seq(0, 96, by = 0.5))
+ev_derm <- rxode2::et(ev_derm, amt = 100, cmt = "depot_td", time = 0) # 0.1 mg = 100 ug
+ev_derm$WT <- 70
+ev_derm$URINE_FLOW <- 60
+sim_derm <- as.data.frame(rxode2::rxSolve(mod, ev_derm, atol = 1e-9, rtol = 1e-9))
+
+sim_derm |>
+  select(time, `Skin amount (ug)` = skin) |>
+  ggplot(aes(time, `Skin amount (ug)`)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (h)", y = "Skin amount (ug)",
+    title = "Dermal 0.1 mg - uptake into the skin compartment",
+    caption = "depot_td -> skin absorption; the deposited model does not recirculate skin drug systemically."
+  )
+
+# Faithful reproduction of the deposited model: the dermal dose is absorbed into
+# the skin compartment, but (because `skin` is not in the venous return) it
+# produces no systemic drug or metabolite. Both facts are exact and
+# deterministic, and match the authors' mrgsolve code.
+stopifnot(max(sim_derm$skin) > 0) # dermal dose IS absorbed into skin
+stopifnot(max(sim_derm$Cc_ndmace) == 0) # ... but delivers nothing systemically
+```
+
+# Assumptions and deviations
+
+- **Deterministic model.** Wieland 2026 reports no between-subject variability
+  and no residual-error model, so the packaged model carries neither; every
+  parameter is `fixed()`. Simulations are typical-value predictions.
+- **Source of structure and values.** Structure, physiological constants and
+  calibrated kinetics were taken from the authors' deposited calibrated
+  `mrgsolve` code (Zenodo v2, "Acetamiprid model code.txt",
+  doi:10.5281/zenodo.23099771). An earlier Zenodo v1 deposit
+  (doi:10.5281/zenodo.18631991) is a pre-calibration snapshot (different ka and
+  clearances, no absorption lag, no `Fabs`) and was not used. The packaged
+  `rxode2` model reproduces the authors' `mrgsolve` output to the displayed
+  precision (ACE plasma Cmax 12.95 ug/L at 0.4 h; ACE-DEM urine Cmax 110.8 ug/L
+  at 13.2 h).
+- **Partition coefficients differ from Supplementary Table S4.** The deposited
+  calibrated code uses Rodgers-Rowland partition coefficients (e.g. adipose:plasma
+  0.27, liver:plasma 0.58 for ACE) that differ from the values printed in
+  Supplementary Table S4 (adipose 0.89, liver 1.38). The maintainers used the
+  code's values, because those are what produced the published figures; the
+  Table S4 values are recorded here as the discrepancy.
+- **Absorption lag and dermal rate are code-only.** The 0.25 h oral absorption
+  lag (`ltlag`) and the 2 /h dermal absorption rate (`lka_td`, the code's
+  `ka_skin`) appear only in the deposited code, not in the paper text or tables.
+- **Unbound fractions.** `fu` = 0.579 and `fu_ndmace` = 0.623 are taken from the
+  deposited code (Taira 2025). The Discussion text of the paper quotes 38% and
+  42%; Supplementary Table S4 and the code's values (0.58 / 0.62) are used, being
+  the model-parameter table and the as-run values. (The paper's global
+  sensitivity analysis identifies the blood:plasma ratio, then body weight, as
+  the most influential inputs.)
+- **Urine flow.** `URINE_FLOW` = 60 mL/h (0.06 L/h, 1.5 L/day; Van Haarst 2004),
+  matching the deposited code and the sensitivity analysis. Supplementary Table
+  S4 prints "0.70 L/hr", a decimal typo for 0.06-0.07 L/hr.
+- **Organ volume fractions.** The deposited code's spleen volume fraction (0.26)
+  and total blood volume (0.8 L/kg) are larger than standard ICRP reference
+  fractions; they are the authors' as-run values and are reproduced unchanged so
+  that the packaged model reproduces the published profiles.
+- **Metabolite formation is mass-based.** ACE is converted to ACE-DEM in the
+  liver with no molar-mass correction (acetamiprid 222.68 g/mol, ACE-DEM
+  208.65 g/mol), following the authors' code; the mass-balance check above
+  accounts for this.
+- **Parent renal-clearance term.** The authors' code writes the parent
+  kidney-removal term with the metabolite kidney partition coefficient (`mKpki`)
+  while the urine input uses the parent coefficient (`Kpki`); reproduced as-is.
+  The effect is below 1% of dose (the parent renal fraction) and is visible as
+  the small mass-balance excess above.
+- **ACE-DEM plasma under-prediction.** The model under-predicts the measured
+  ACE-DEM plasma Cmax (mean 32 ug/L; model about 9 ug/L). This is the behaviour
+  of the authors' own calibrated model, not of the translation: the paper reports
+  a poor goodness of fit for urinary ACE-DEM (R-squared approximately 0.06) and
+  large unexplained variability in metabolite kinetics across the four
+  volunteers. The cumulative urinary ACE-DEM fraction, which the reverse-dosimetry
+  method uses, is reproduced within the paper's reported range.
+- **Dermal route does not deliver systemically in the deposited model.** The
+  `skin` compartment exchanges only with arterial blood and is not included in
+  the venous-return equation, so drug absorbed from `depot_td` into `skin` is not
+  recirculated and produces no systemic ACE or ACE-DEM. This is reproduced
+  faithfully from the authors' code (their `mrgsolve` model behaves identically).
+  There is also no separate dermal-bioavailability factor: the full deposited
+  amount enters `skin`. Consequently the packaged model is suitable for the
+  oral/reverse-dosimetry use case the paper validates; the dermal panels of
+  Figures 3-4 are measured volunteer data, not predictions of this model.
+- As of 2026-12-24 no correction or erratum to Wieland 2026 was found.
+```

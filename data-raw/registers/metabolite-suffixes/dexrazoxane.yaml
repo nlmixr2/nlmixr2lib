@@ -1,0 +1,21 @@
+names:
+- dexrazoxane
+role: Dexrazoxane drug-name suffix for combination-therapy compartments, parameters
+  and residual SDs (`central_dexrazoxane`, `peripheral1_dexrazoxane`, `transit1_dexrazoxane`,
+  `conc_dexrazoxane`, `lkmax_dexrazoxane`, `lkc50_dexrazoxane`, `lktr_dexrazoxane`,
+  `lkdeg_dexrazoxane`, `addSd_Cc_dexrazoxane`).
+source_aliases:
+- alias: DEX
+  note: '`DEX` -- Mody 2023 notation.'
+  from: bullet
+example_models:
+- Mody_2023_doxorubicin_dexrazoxane_jimt1.R
+- Mody_2023_doxorubicin_dexrazoxane_mdamb468.R
+- Mody_2023_doxorubicin_dexrazoxane_clinical_jimt1.R
+- Mody_2023_doxorubicin_dexrazoxane_clinical_mdamb468.R
+notes: Deliberately spelled out in full rather than abbreviated to the paper's `DEX`,
+  because `dex` would collide with dexamethasone and dexmedetomidine and permanently
+  burn the token on the less common drug. The resulting asymmetry with the abbreviated
+  `dox` is intentional; ratified by the maintainers on 2026-08-04.
+gloss: canonical dexrazoxane drug-name suffix
+section: K-PD virtual drug compartments
