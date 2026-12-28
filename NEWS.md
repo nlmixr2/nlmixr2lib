@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Aulin et al. (2022) pulmonary minimal-PBPK models for ciprofloxacin (`Aulin_2022_ciprofloxacin_pbpk`, `Aulin_2022_ciprofloxacin_qspr_pbpk`), grepafloxacin (`Aulin_2022_grepafloxacin_pbpk`, `Aulin_2022_grepafloxacin_qspr_pbpk`) and levofloxacin (`Aulin_2022_levofloxacin_pbpk`, `Aulin_2022_levofloxacin_qspr_pbpk`; doi:10.1007/s40262-022-01186-3) -- six-zone lower respiratory tract permeability-limited (drug-specific and passive) and QSPR-informed perfusion-limited models predicting plasma, epithelial lining fluid and alveolar macrophage (cytosol and lysosome) concentrations.
+- Add Wang 2022 preclinical rat meropenem one-compartment subcutaneous PK model (`Wang_2022_meropenem_rat`, doi:10.3390/antibiotics11111660) -- neutropenic Sprague-Dawley rats with Pseudomonas aeruginosa intra-abdominal sepsis, reporting total whole-blood (`Cc`) and Equation 1 unbound plasma (`Cu`) outputs.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
