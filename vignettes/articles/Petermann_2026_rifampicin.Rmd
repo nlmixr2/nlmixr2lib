@@ -1,0 +1,522 @@
+---
+title: "Rifampicin (Petermann 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifampicin (Petermann 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Petermann_2026_rifampicin"))
+```
+
+* Citation: `r mod$reference`
+* Article: [Clin Pharmacokinet 2026](https://doi.org/10.1007/s40262-026-01674-w)
+  (open access, PMC13744557).
+* Supplement: Supplementary Tables S1-S3, Figures S1-S4 and **Supplementary
+  Material 3, the Monolix code of the final model**.
+
+Petermann 2026 fit a deliberately parsimonious model (the "TuberXpert" model)
+for standard- and high-dose rifampicin, intended for model-informed precision
+dosing. It is a one-compartment model with an absorption lag, Michaelis-Menten
+elimination and a time-dependent Emax autoinduction factor (Equation 4):
+
+$$
+\text{elimination rate} = \frac{V_m C_p}{K_m + C_p}\left(1 + \frac{E_{max}\, t}{t_{50} + t}\right)
+$$
+
+where $t$ is the time since the first rifampicin dose. $V_m$ is in mg/h, so the
+expression is an amount per unit time removed from the central compartment.
+The typical clearance rises 2.08-fold by day 34 of treatment. The only
+covariate is the study: $V_m$ is 199 mg/h in the South African HIGHRIF1 (HR1)
+study and $199 \cdot e^{0.65} = 381$ mg/h in the Tanzanian Kibong'oto
+Infectious Diseases Hospital (KIDH) cohort.
+
+Absorption follows the authors' Monolix code rather than the schematic in
+Figure 1 (see *Absorption structure* below): after the lag, the dose passes
+through two sequential first-order steps that share one rate constant $k_a$.
+
+# Population
+
+The model was fit to 2223 rifampicin concentrations from 134 adults with
+pulmonary tuberculosis (Table 1; Supplementary Table S1):
+
+* **KIDH (Tanzania), 42 patients, 278 samples.** An observational prospective
+  cohort. 38 patients received 10 mg/kg, 1 received 25 mg/kg and 3 received
+  30 mg/kg, with standard isoniazid, pyrazinamide and ethambutol. Median age
+  44 years (25-65), median weight 49 kg (31-65), 26% female; 48% HIV-positive,
+  14% with diabetes mellitus and 61% underweight. Sampled on days 1-3 and
+  12-16. 34% of samples were below the 1 mg/L LOQ.
+* **HR1 (Cape Town, South Africa), 92 patients, 1945 samples.** The HIGHRIF1
+  phase II dose-ranging study: 10, 20, 25, 30, 35, 40 or 50 mg/kg as
+  monotherapy for 7 days, then 7 days in combination. Median weight 53.9 kg
+  (40.2-84.2), 29% female, 3 HIV-positive. Sampled intensively on days 7 and
+  14. 13% of samples were below the 0.13 mg/L LOQ.
+
+The same information is in the model's `population` metadata.
+
+# Source trace
+
+| Element | Source location | Value |
+|---|---|---|
+| Structure: 1 compartment, lag, first-order absorption | Results 'Population Pharmacokinetic Model'; Figure 1 | -- |
+| Two sequential absorption steps sharing `ka` | Supplementary Material 3: `depot(target = A1, ka, Tlag)` with `ddt_A1 = -ka*A1`, `ddt_A2 = ka*A1 - ClAI` | -- |
+| Michaelis-Menten elimination with autoinduction | Equation 4; Supplementary Material 3 `AI`, `ClAI` | -- |
+| `ltlag` | Table 2 'Tlag [h]' | 0.36 h |
+| `lka` | Table 2 'ka [h-1]' | 2.7 1/h |
+| `lvc` | Table 2 'V [L]' | 41 L |
+| `lvmax` | Table 2 'Vm-HR1 [mg/h]' | 199 mg/h |
+| `e_kidh_vmax` | Table 2 'beta Vm-KIDH' and footnote (Vm-KIDH = 381 mg/h) | 0.65 |
+| `lkm` | Table 2 'Km [mg/L]' | 29.0 mg/L |
+| `cl_time_max` | Table 2 'Emax' | 1.3 |
+| `lcl_t50` | Table 2 't50 [h]' | 165 h |
+| `etaltlag` | Table 2 'omega Tlag' 47 CV% | log(0.47^2 + 1) = 0.1996 |
+| `etaiov_tlag_1`, `etaiov_tlag_2` | Table 2 'gamma Tlag' 71 CV% | log(0.71^2 + 1) = 0.4082 |
+| `etalka` | Table 2 'omega ka' 38 CV% | 0.1349 |
+| `etalvc` | Table 2 'omega Vc' 19 CV% | 0.0355 |
+| `etalvmax`, `etalkm` | Table 2 'omega Vm' 32 CV%, 'omega Km' 34 CV%, 'Correlation Vm-Km' 84% | 0.0975, 0.1094, covariance 0.0867 |
+| `etacl_time_max` | Table 2 'omega Emax' 32 CV% | 0.0975 |
+| `etalcl_t50` | Table 2 'omega t50' 97 CV% | 0.6632 |
+| `propSd_Cc_kidh`, `propSd_Cc_hr1` | Table 2 'sigma prop-KIDH' and 'sigma prop-HR1', both 25% | sqrt(log(0.25^2 + 1)) = 0.2462 |
+
+The Table 2 footnote gives the conversion from the reported CV% to the
+log-normal variance: CV = sqrt(exp(omega^2) - 1).
+
+# Virtual cohort
+
+Supplementary Table S3 reports the median day-14 AUC<sub>0-24</sub> and
+C<sub>max</sub> of the studied patients for each rifampicin dose. The virtual
+cohort reproduces that design. Each dose group has 150 subjects, split between
+the two studies in the proportions of Table 1 (for example 38 KIDH and 8 HR1
+patients at 10 mg/kg). Body weight is log-normal around the median of the
+patient's study and dose group (KIDH: Table 1; HR1: Supplementary Table S1)
+and is redrawn until it falls inside the published range. The dose is the
+mg/kg level times body weight, given once daily from day 1.
+
+The random effects are drawn in base R from the model's own omega matrix
+(`set.seed()` + `rnorm()`), so the cohort is identical on every machine.
+
+```{r cohort}
+dose_groups <- data.frame(
+  mgkg   = c(10, 20, 25, 30, 35, 40, 50),
+  n_kidh = c(38, 0, 1, 3, 0, 0, 0),           # Table 1, KIDH patients per dose
+  n_hr1  = c(8, 15, 15, 15, 14, 15, 10),      # Table 1, HR1 patients per dose
+  wt_med = c(56.9, 52.6, 52.8, 54.0, 57.0, 58.9, 53.9), # Table S1 (50 mg/kg: all HR1)
+  wt_lo  = c(46.8, 41.8, 40.2, 45.7, 40.5, 46.7, 40.2),
+  wt_hi  = c(64.9, 62.7, 67.9, 84.2, 74.0, 64.8, 84.2)
+)
+n_per_group <- 150
+
+draw_weight <- function(n, med, lo, hi) {
+  sdlog <- log(hi / lo) / 4
+  x <- exp(rnorm(n, log(med), sdlog))
+  out <- x < lo | x > hi
+  while (any(out)) {
+    x[out] <- exp(rnorm(sum(out), log(med), sdlog))
+    out <- x < lo | x > hi
+  }
+  x
+}
+
+set.seed(20261224)
+cohort <- do.call(rbind, lapply(seq_len(nrow(dose_groups)), function(i) {
+  g <- dose_groups[i, ]
+  n_k <- round(n_per_group * g$n_kidh / (g$n_kidh + g$n_hr1))
+  kidh <- c(rep(1, n_k), rep(0, n_per_group - n_k))
+  wt <- numeric(n_per_group)
+  wt[kidh == 1] <- draw_weight(n_k, 49, 31, 65)
+  wt[kidh == 0] <- draw_weight(n_per_group - n_k, g$wt_med, g$wt_lo, g$wt_hi)
+  data.frame(mgkg = g$mgkg, STUDY_KIDH = kidh, WT = wt)
+}))
+cohort$id <- seq_len(nrow(cohort))
+cohort$dose <- cohort$mgkg * cohort$WT
+cohort$grp <- factor(paste(cohort$mgkg, "mg/kg"),
+                     levels = paste(dose_groups$mgkg, "mg/kg"))
+
+omega <- mod$omega
+etas <- matrix(rnorm(nrow(cohort) * ncol(omega)), nrow(cohort)) %*% chol(omega)
+colnames(etas) <- colnames(omega)
+etas <- cbind(data.frame(id = cohort$id), as.data.frame(etas))
+
+cohort |>
+  dplyr::group_by(grp) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    n_KIDH = sum(STUDY_KIDH),
+    median_WT_kg = round(median(WT), 1),
+    median_dose_mg = round(median(dose))
+  ) |>
+  dplyr::rename("Dose group" = grp, "Subjects" = n, "KIDH subjects" = n_KIDH,
+                "Median weight (kg)" = median_WT_kg,
+                "Median dose (mg)" = median_dose_mg) |>
+  knitr::kable(caption = "Virtual cohort by rifampicin dose group.")
+```
+
+# Simulation
+
+Every subject is dosed once daily for 14 days and observed over the day-14
+dosing interval (312-336 h after the first dose). Time in the model is the
+time since the first rifampicin dose, so each subject's event table starts at
+treatment initiation.
+
+The lag-time IOV has one eta per occasion (`OCC` 1 or 2). Each solve below
+carries a single `OCC` value on every record of a subject, so no record ever
+mixes the occasions. The day-14 solve uses occasion 2, which matches the
+second sampling occasion of both studies.
+
+```{r simulate-day14}
+tad_grid <- c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5, 6,
+              8, 10, 12, 16, 20, 24)
+
+make_events <- function(coh, obs_day, occ) {
+  last_dose <- (obs_day - 1) * 24
+  dose_rows <- do.call(rbind, lapply(seq_len(nrow(coh)), function(i) {
+    data.frame(id = coh$id[i], time = seq(0, last_dose, by = 24), evid = 1,
+               amt = coh$dose[i], cmt = "depot")
+  }))
+  obs_rows <- expand.grid(id = coh$id, tad = tad_grid)
+  obs_rows <- data.frame(id = obs_rows$id, time = last_dose + obs_rows$tad,
+                         evid = 0, amt = 0, cmt = "central")
+  ev <- rbind(dose_rows, obs_rows)
+  ev <- ev[order(ev$id, ev$time, -ev$evid), ]
+  ev$OCC <- occ
+  ev$STUDY_KIDH <- coh$STUDY_KIDH[match(ev$id, coh$id)]
+  ev
+}
+
+ev14 <- make_events(cohort, obs_day = 14, occ = 2)
+sim14 <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), ev14, params = etas,
+  addlKeepsCov = FALSE, covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+sim14 <- sim14 |>
+  dplyr::mutate(tad = time - 13 * 24) |>
+  dplyr::left_join(cohort[, c("id", "grp", "STUDY_KIDH", "dose")], by = "id")
+stopifnot(!anyNA(sim14$Cc))
+```
+
+# Replicate Figure 2 (VPC by study)
+
+Figure 2 of Petermann 2026 is a prediction-corrected VPC of each study. The plot
+below simulates the observed designs: HR1 at all seven dose levels on day 7
+(occasion 1) and day 14 (occasion 2), and KIDH at 10 mg/kg on day 2 (occasion 1)
+and day 14 (occasion 2). It shows the 5th, 50th and 95th percentiles with
+proportional residual error added. The paper's figure is prediction-corrected
+and pools both occasions, so the comparison is qualitative: the HR1 median
+peaks at roughly 20-30 mg/L near 2-3 h and falls to about 0.1 mg/L at 24 h,
+and the KIDH 10 mg/kg median peaks near 8 mg/L.
+
+```{r figure2, fig.height = 5}
+vpc_cohort <- rbind(
+  cohort[cohort$STUDY_KIDH == 0, ],
+  cohort[cohort$STUDY_KIDH == 1 & cohort$mgkg == 10, ]
+)
+vpc_sims <- list()
+for (occ_day in list(c(occ = 1, kidh_day = 2, hr1_day = 7),
+                     c(occ = 2, kidh_day = 14, hr1_day = 14))) {
+  for (study in c(0, 1)) {
+    coh <- vpc_cohort[vpc_cohort$STUDY_KIDH == study, ]
+    day <- if (study == 1) occ_day[["kidh_day"]] else occ_day[["hr1_day"]]
+    ev <- make_events(coh, obs_day = day, occ = occ_day[["occ"]])
+    s <- rxode2::rxSolve(
+      rxode2::zeroRe(mod), ev, params = etas[etas$id %in% coh$id, ],
+      addlKeepsCov = FALSE, covsInterpolation = "locf",
+      returnType = "data.frame"
+    )
+    s$tad <- s$time - (day - 1) * 24
+    s$study <- if (study == 1) "KIDH (Tanzania)" else "HR1 (South Africa)"
+    s$occasion <- paste("Occasion", occ_day[["occ"]])
+    vpc_sims[[length(vpc_sims) + 1]] <- s
+  }
+}
+vpc <- do.call(rbind, vpc_sims)
+stopifnot(!anyNA(vpc$Cc))
+
+set.seed(7)
+vpc$DV <- vpc$Cc * (1 + 0.2462 * rnorm(nrow(vpc)))
+vpc_sum <- vpc |>
+  dplyr::group_by(study, occasion, tad) |>
+  dplyr::summarise(
+    p05 = quantile(DV, 0.05), p50 = median(DV), p95 = quantile(DV, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_sum, aes(tad)) +
+  geom_ribbon(aes(ymin = pmax(p05, 1e-3), ymax = p95, fill = study), alpha = 0.3) +
+  geom_line(aes(y = p50, colour = study), linewidth = 0.9) +
+  scale_y_log10() +
+  facet_grid(occasion ~ study) +
+  scale_fill_manual(values = c("HR1 (South Africa)" = "#E07B39", "KIDH (Tanzania)" = "#3A7DBF")) +
+  scale_colour_manual(values = c("HR1 (South Africa)" = "#A0401A", "KIDH (Tanzania)" = "#1F4E80")) +
+  labs(x = "Time after dose (h)", y = "Rifampicin concentration (mg/L)",
+       title = "Simulated 5th, 50th and 95th percentiles by study and occasion",
+       caption = "Replicates the design of Figure 2 of Petermann 2026 (not prediction-corrected).") +
+  theme_bw() + theme(legend.position = "none")
+```
+
+# PKNCA validation
+
+```{r pknca}
+# KIDH subjects clear rifampicin fast enough (Vmax 381 mg/h, induced about
+# 1.8-fold by day 14) that Cc reaches 1e-10 mg/L by 20 h, where the ODE solver
+# returns values of order -1e-10; PKNCA rejects negative concentrations, so
+# they are set to zero.
+conc_df <- sim14 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, grp, tad, Cc)
+# The grid includes tad = 0, the day-14 pre-dose trough; the defensive step
+# below only guarantees one row per subject at tad = 0.
+conc_df <- dplyr::bind_rows(
+  conc_df,
+  sim14 |>
+    dplyr::filter(tad == 0) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, grp, tad, Cc)
+) |>
+  dplyr::distinct(id, tad, .keep_all = TRUE) |>
+  dplyr::arrange(id, tad)
+
+dose_df <- cohort |>
+  dplyr::transmute(id, grp, tad = 0, amt = dose)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ tad | grp + id,
+                             concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ tad | grp + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+# Comparison against published day-14 exposure
+
+Supplementary Table S3 ('TuberXpert' rows) gives the median day-14
+AUC<sub>0-24</sub> and C<sub>max</sub> per dose group. Those medians come from
+the empirical Bayes estimates of 10-46 real patients per group, so they carry
+sampling noise of their own.
+
+```{r nca-compare}
+ref_s3 <- data.frame(
+  grp = paste(dose_groups$mgkg, "mg/kg"),
+  auclast = c(27, 118, 133, 206, 258, 259, 455),   # Table S3, TuberXpert AUC24h
+  cmax    = c(8.2, 20.6, 25.0, 32.7, 33.4, 40.5, 47.9) # Table S3, TuberXpert Cmax
+)
+
+tbl <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca,
+  reference = ref_s3,
+  by = "grp",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "mg/L", auclast = "mg*h/L")
+)
+tbl |>
+  dplyr::rename("Dose group" = grp) |>
+  knitr::kable(caption = paste(
+    "Median day-14 exposure of the virtual cohort against Supplementary",
+    "Table S3 (TuberXpert model)."
+  ))
+```
+
+```{r nca-assert}
+sim_med <- as.data.frame(nca) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::group_by(grp, PPTESTCD) |>
+  dplyr::summarise(sim = median(PPORRES), .groups = "drop")
+chk <- ref_s3 |>
+  tidyr::pivot_longer(c(auclast, cmax), names_to = "PPTESTCD", values_to = "ref") |>
+  dplyr::left_join(sim_med, by = c("grp", "PPTESTCD")) |>
+  dplyr::mutate(pct_diff = 100 * (sim - ref) / ref)
+
+stopifnot(
+  # Centre across the seven dose groups: a mis-transcribed Vmax, Km, V or
+  # induction term moves every group by tens of percent.
+  abs(median(chk$pct_diff[chk$PPTESTCD == "auclast"])) < 20,
+  abs(median(chk$pct_diff[chk$PPTESTCD == "cmax"])) < 10,
+  # The 10 mg/kg group, the largest (46 patients), is the tightest reference.
+  abs(chk$pct_diff[chk$PPTESTCD == "auclast" & chk$grp == "10 mg/kg"]) < 15,
+  abs(chk$pct_diff[chk$PPTESTCD == "cmax" & chk$grp == "10 mg/kg"]) < 15
+)
+```
+
+```{r nca-outliers}
+wide <- chk |>
+  dplyr::filter(abs(pct_diff) > 15) |>
+  dplyr::mutate(cell = sprintf("%s %s (%+.0f%%)", grp,
+                               ifelse(PPTESTCD == "cmax", "Cmax", "AUC"), pct_diff))
+stopifnot(all(as.numeric(sub(" mg/kg", "", wide$grp)) >= 25))
+```
+
+`r sum(abs(chk$pct_diff) <= 15)` of the 14 cells are within 15% of Table S3.
+The others are `r paste(wide$cell, collapse = ", ")`. All are dose groups of
+10-16 patients, almost all from HR1, at or above 25 mg/kg. The published
+40 mg/kg median AUC (259 mg h/L) is no higher than the 35 mg/kg one
+(258 mg h/L), although the
+Michaelis-Menten elimination should make exposure rise more than
+proportionally with dose. That points to noise in the small published groups,
+and perhaps to doses that were not exactly the nominal mg/kg times body weight
+(see *Assumptions and deviations*). The overall median differences are
+`r sprintf("%.0f%%", median(chk$pct_diff[chk$PPTESTCD == "auclast"]))` for
+AUC<sub>0-24</sub> and
+`r sprintf("%.0f%%", median(chk$pct_diff[chk$PPTESTCD == "cmax"]))` for
+C<sub>max</sub>.
+
+# Deterministic checks of the induction and study terms
+
+The Results state that the model predicts a 2.08-fold increase in clearance
+after 34 days of continuous treatment, and Table 2 says that Vm-KIDH is
+381 mg/h. Both follow from the typical values without simulation. The first
+is also read from the induction factor `td_cl` that the solved model reports.
+
+```{r deterministic}
+p <- mod$theta
+fold_34d <- 1 + p[["cl_time_max"]] * (34 * 24) / (exp(p[["lcl_t50"]]) + 34 * 24)
+vm_kidh <- exp(p[["lvmax"]] + p[["e_kidh_vmax"]])
+
+ev_ind <- data.frame(id = 1, time = c(0, 34 * 24), evid = c(1, 0),
+                     amt = c(600, 0), cmt = c("depot", "central"),
+                     OCC = 1, STUDY_KIDH = 0)
+s_ind <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_ind, returnType = "data.frame")
+
+data.frame(
+  Quantity = c("Fold increase in elimination at day 34",
+               "Vmax in the KIDH study (mg/h)",
+               "Induction factor reported by the solved model at day 34"),
+  Paper = c("2.08", "381", "2.08"),
+  Model = c(sprintf("%.3f", fold_34d), sprintf("%.1f", vm_kidh),
+            sprintf("%.3f", s_ind$td_cl[s_ind$time == 34 * 24]))
+) |>
+  knitr::kable(caption = "Typical-value checks against the Results text and Table 2 footnote.")
+
+stopifnot(
+  abs(fold_34d - 2.08) < 0.005,
+  abs(vm_kidh - 381) < 1,
+  abs(s_ind$td_cl[s_ind$time == 34 * 24] - fold_34d) < 1e-8
+)
+```
+
+# Absorption structure
+
+Figure 1 and the Results describe one depot emptying into the central
+compartment at rate $k_a$. The Monolix code in Supplementary Material 3 reads
+
+```
+PK:
+depot(target = A1, ka, Tlag)
+EQUATION:
+ddt_A1 = -ka*A1
+ddt_A2 = ka*A1 - ClAI
+```
+
+When `ka` is given, Monolix's `depot()` macro absorbs each dose with first-order
+rate `ka` from an implicit depot *into* the target `A1`. The explicit
+`ddt_A1 = -ka*A1` then passes the drug on to `A2` at the same rate. The model
+the authors ran, and whose estimates Table 2 reports, therefore has two
+sequential first-order absorption steps (an Erlang-2 input). The packaged model
+follows the code: `depot` is the implicit depot, `transit1` is `A1` and
+`central` is `A2`.
+
+The plot compares the packaged model with the single-depot reading of
+Figure 1, with the Table 2 typical values in both (HR1, 35 mg/kg at 55 kg,
+day 14).
+
+```{r absorption-compare}
+single_depot <- rxode2::rxode2({
+  td_cl <- 1 + 1.3 * t / (165 + t)
+  Cc <- central / 41
+  d/dt(depot) <- -2.7 * depot
+  d/dt(central) <- 2.7 * depot - 199 * Cc / (29 + Cc) * td_cl
+  alag(depot) <- 0.36
+})
+ev_cmp <- rbind(
+  data.frame(id = 1, time = seq(0, 13 * 24, by = 24), evid = 1, amt = 35 * 55,
+             cmt = "depot"),
+  data.frame(id = 1, time = 13 * 24 + seq(0, 24, by = 0.05), evid = 0, amt = 0,
+             cmt = "central")
+)
+ev_cmp$OCC <- 2
+ev_cmp$STUDY_KIDH <- 0
+s_pkg <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_cmp, returnType = "data.frame")
+s_one <- rxode2::rxSolve(single_depot, ev_cmp, returnType = "data.frame")
+cmp <- rbind(
+  data.frame(tad = s_pkg$time - 312, Cc = s_pkg$Cc,
+             form = "Packaged model (two absorption steps, as in the code)"),
+  data.frame(tad = s_one$time - 312, Cc = s_one$Cc,
+             form = "Single depot (Figure 1 schematic)")
+)
+cmp_sum <- cmp |>
+  dplyr::group_by(form) |>
+  dplyr::summarise(Cmax = max(Cc), tmax = tad[which.max(Cc)],
+                   AUC24 = sum(diff(tad) * (head(Cc, -1) + tail(Cc, -1)) / 2))
+cmp_sum |>
+  dplyr::rename("Absorption reading" = form, "Cmax (mg/L)" = Cmax,
+                "tmax (h)" = tmax, "AUC0-24 (mg h/L)" = AUC24) |>
+  knitr::kable(digits = 2,
+               caption = "Typical day-14 exposure under the two absorption readings.")
+
+ggplot(cmp, aes(tad, Cc, colour = form)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time after the day-14 dose (h)", y = "Rifampicin concentration (mg/L)",
+       colour = NULL) +
+  theme_bw() + theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+```{r absorption-assert}
+pkg_row <- cmp_sum[grepl("^Packaged", cmp_sum$form), ]
+one_row <- cmp_sum[grepl("^Single", cmp_sum$form), ]
+auc_diff_pct <- 100 * (pkg_row$AUC24 - one_row$AUC24) / one_row$AUC24
+cmax_diff_pct <- 100 * (pkg_row$Cmax - one_row$Cmax) / one_row$Cmax
+tmax_shift_h <- pkg_row$tmax - one_row$tmax
+stopifnot(abs(auc_diff_pct) < 3, cmax_diff_pct < 0, tmax_shift_h > 0)
+```
+
+The two readings give almost the same AUC<sub>0-24</sub>
+(`r sprintf("%+.1f%%", auc_diff_pct)`). The code's form gives a peak
+`r sprintf("%.1f%%", abs(cmax_diff_pct))` lower and
+`r sprintf("%.2f h", tmax_shift_h)` later.
+
+# Assumptions and deviations
+
+* **Absorption follows the published Monolix code, not Figure 1.** See
+  *Absorption structure*. The estimates in Table 2 were obtained with the
+  code's two-step absorption, so the packaged model uses it.
+* **Residual error and the CV conversion.** The Table 2 footnote applies
+  CV = sqrt(exp(sigma^2) - 1) to the proportional residual errors as well as
+  to the omegas. The packaged proportional SDs are therefore
+  sqrt(log(0.25^2 + 1)) = 0.2462 rather than 0.25. The two readings differ by
+  1.5%.
+* **Km and t50 in the Discussion.** The Discussion quotes Km = 28.5 mg/L and
+  an autoinduction half-life of 6.75 days. The packaged model uses the Table 2
+  final estimates, Km = 29.0 mg/L and t50 = 165 h (6.9 days). 34 days / 5 =
+  6.8 days is the 'five half-lives' reading of the Results text.
+* **Time origin.** The autoinduction term uses the time since the first
+  rifampicin dose (the Monolix code uses `t` with `t_0 = 0`). Simulations must
+  start at treatment initiation; starting an event table mid-treatment at time
+  zero would reset the induction.
+* **Occasions.** The source defines two occasions per patient (KIDH days 1-3
+  and 12-16; HR1 days 7 and 14) but does not say how doses between the
+  occasions were assigned. The simulations here give every record of a solve
+  one occasion: occasion 1 for the day-2 / day-7 profiles and occasion 2 for
+  the day-14 profiles.
+* **Doses.** Each simulated dose is the nominal mg/kg times body weight. The
+  paper does not report the rounding or weight bands used to dose either
+  cohort.
+* **Weights.** The virtual cohort's weights are log-normal around the
+  published medians and redrawn until they fall inside the published ranges.
+  The 50 mg/kg HR1 group, which is not in Supplementary Table S1, uses the
+  all-subject HR1 weight distribution.
+* **Below-LOQ handling.** The fit used the M3 method for samples below the
+  LOQ. That is a property of the estimation, not of the model, and does not
+  enter the simulations.

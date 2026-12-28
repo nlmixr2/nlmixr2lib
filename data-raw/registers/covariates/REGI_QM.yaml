@@ -1,0 +1,43 @@
+names:
+- REGI_QM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject's dosing regimen is once-monthly (QM, typically every 4 weeks
+  for a long-half-life mAb), 0 = the per-paper comparator regimen (typically once-every-2-weeks,
+  Q2W, for evolocumab-class mAbs). Per-subject (regimen-fixed) categorical indicator
+  used by static Emax-on-AUC exposure-response models that pool QM and Q2W arms and
+  need to distinguish them because the Emax-on-AUC formulation cannot represent the
+  difference in target-saturation time courses between the two regimens. This is purely
+  an exposure-response model device; dynamic ODE-based PK / PD layers do not need
+  this indicator because they resolve the concentration time course explicitly.
+reference_category: 0 (non-QM regimen -- paper-defined; Q2W for `Kuchimanchi_2018_evolocumab_ldlc.R`,
+  and sham / every-other-month for `Crass_2025_pegcetacoplan_ga_doseresponse.R`).
+  Document the per-paper comparator in `covariateData[[REGI_QM]]$notes`.
+source_aliases:
+- alias: REG
+  note: '`REG` -- Kuchimanchi 2018 notation for the binary indicator `i` in the exposure-response
+    formula `Eff = Emax * AUC / (EC50 * REG^i + AUC)`. The linear-scale multiplier
+    paired with this indicator (paper estimate 2.30) maps to the canonical parameter
+    `reg_qm`.'
+  from: bullet
+example_models:
+- Kuchimanchi_2018_evolocumab_ldlc.R
+- Crass_2025_pegcetacoplan_ga_doseresponse.R
+notes: 'Promoted from `Scope: specific` to `Scope: general` alongside the Crass 2025
+  pegcetacoplan geographic-atrophy extraction: "once-monthly dosing regimen" is a
+  regimen-interval fact that is independent of the comparator, and a second unrelated
+  analysis (a different drug, a different route, and a sham rather than Q2W comparator)
+  now uses the same column. The comparator is paper-specific and is recorded per-model
+  in `covariateData[[REGI_QM]]$notes`, not in the column name. Sibling of `REGI_BID`
+  (within-QD-vs-BID schedules) and `REGI_Q2M` (every other month) under the `REGI_*`
+  family pattern; future regimen-comparison models that contrast different intervals
+  (e.g., Q4W vs Q8W) should register a sibling indicator (`REGI_Q4W`, `REGI_Q8W`)
+  following the same pattern. Distinct from `DOSE` (dose level in mg) and from regimen-implied
+  total-AUC aggregates: a steady-state exposure-matched 140 mg Q2W and 420 mg QM pair
+  share the same AUC over 4 weeks but differ in `REGI_QM`. Pairs with the canonical
+  parameter `lreg_qm` / `reg_qm` (the EC50 multiplier exponentiated by this indicator).
+  Use only in static Emax-on-AUC exposure-response models; dynamic ODE-based PK /
+  PD layers do not need this indicator.'
+gloss: canonical for once-monthly dosing-regimen indicator
+section: Formulation / assay / study

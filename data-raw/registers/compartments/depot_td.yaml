@@ -1,0 +1,27 @@
+names:
+- depot_td
+role: 'Transdermal (patch) depot used in parallel-route popPK models, typically alongside
+  `depot_oral` when one integrated model describes both a patch and an oral formulation
+  feeding the same central compartment. The state holds the drug still resident in
+  the *formulation reservoir* -- the patch matrix -- and is drained by a release rate
+  constant into whatever absorption structure the paper puts between the patch and
+  plasma (commonly a transit chain). It is therefore an unabsorbed-drug depot, not
+  a skin *tissue* compartment: use the separately registered `skin` / `a_skin` / `vp_skin`
+  canonicals for the perfused skin organ in a PBPK model, and `depot_td` for the drug
+  that has not yet left the patch.'
+source_aliases:
+- alias: SKIN
+  note: '`SKIN` -- Jung 2023 NONMEM compartment name for the patch reservoir (`COMP
+    = (SKIN)`, `DADT(4) = -KF*A(4) ; Skin (formulation)` in Code S3 and Code S5).'
+  from: bullet
+example_models: Jung_2023_donepezil_singledose.R
+notes: 'Registered as a well-formed member of the existing `depot_<route>` family
+  (`depot_im`, `depot_oral`, `depot_sc`, `depot_ip`, `depot_brain`), on the same reasoning
+  recorded for `depot_ip`: the route is load-bearing, the two depots in an oral-plus-patch
+  model are not interchangeable, they carry route-specific release/absorption rate
+  constants, and a study arm selects exactly one of them. Preferred over the numbered
+  `depot` / `depot2` form for that reason. `td` rather than `patch` so the token names
+  the route (transdermal) rather than one dosage form, matching the route-naming of
+  its siblings.'
+gloss: canonical transdermal depot
+section: Depot dosing-route compartments

@@ -1,0 +1,18 @@
+names:
+- STUDY_WANG2018
+type: binary
+scope: specific
+units: (binary)
+description: 1 = pembrolizumab calibration dataset (Wang 2018, FASEB J 32:1537; 'study
+  3' of Supplementary Table S1); 0 = otherwise. Humanized mice bearing NSCLC xenografts
+  given 5 mg/kg pembrolizumab intraperitoneally every 5 days), 'study 3' of Dogra
+  2024 Supplementary Table S1;
+reference_category: 0 (anti-miR-155 / cisplatin dataset of Van Roosbroeck 2017, 'study
+  1') 0 (the Van Roosbroeck 2017 anti-miR-155 / cisplatin dataset, 'study 1', unless
+  `STUDY_CHEN2021 = 1`).
+example_models: Dogra_2024_antimir155_mouse_qsp.R
+notes: Selects the study-3 tumor growth rate (0.1/week) and TAM recruitment rate (0.062
+  cm^3/week). Auto-approved member of the `STUDY_<id>` family. Mutually exclusive
+  with `STUDY_CHEN2021`.
+gloss: canonical for pembrolizumab calibration data set (Wang 2018)
+section: Formulation / assay / study

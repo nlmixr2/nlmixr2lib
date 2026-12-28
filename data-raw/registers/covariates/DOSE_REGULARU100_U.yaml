@@ -1,0 +1,21 @@
+names:
+- DOSE_REGULARU100_U
+type: continuous
+scope: specific
+units: U
+description: 'Units of regular human insulin U-100 in the current subcutaneous injection,
+  counting only the regular component of a premix (30% of a Mix 70/30 dose). Time-varying
+  in a repeated regimen: carries the units of the most recent injection containing
+  regular U-100; 0 before the first one. Units: international units.'
+source_aliases:
+- alias: Dose_RegU100
+  note: '`Dose_RegU100` -- Tham 2017 Supplement Methods.'
+  from: bullet
+example_models: Tham_2017_insulin.R
+notes: 'Reference: enters as `ka = TVka (DOSE_REGULARU100_U / 10)^theta2` (theta2
+  = -0.275) on the regular U-100 absorption rate constant in `Tham_2017_insulin.R`;
+  reference 10 U. A value of 0 falls back to the 10 U reference. Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family. Distinct from [[DOSE_HUMANINSULIN_U]], which sums every human-insulin
+  product given at that time.'
+gloss: canonical for the regular human insulin U-100 units of the current injection
+section: Drug exposure metrics

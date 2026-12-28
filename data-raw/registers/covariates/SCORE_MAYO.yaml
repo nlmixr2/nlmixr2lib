@@ -1,0 +1,29 @@
+names:
+- SCORE_MAYO
+type: continuous
+scope: general
+units: (score)
+description: 'Total Mayo score for ulcerative colitis: the sum of the stool-frequency,
+  rectal-bleeding, endoscopic and physician-global-assessment subscores (each 0-3),
+  range 0-12. Higher values indicate more active disease. Usually the baseline value;
+  time-fixed per subject unless a model says otherwise. Units: 0-12.'
+example_models:
+- Mukherjee_2018_tofacitinib_clinrem_dose.R
+- Mukherjee_2018_tofacitinib_clinrem_cav.R
+- Mukherjee_2018_tofacitinib_clinrem_ctrough.R
+- Mukherjee_2018_tofacitinib_clinresp_dose.R
+- Mukherjee_2018_tofacitinib_clinresp_cav.R
+- Mukherjee_2018_tofacitinib_clinresp_ctrough.R
+- Mukherjee_2018_tofacitinib_endoimp_dose.R
+- Mukherjee_2018_tofacitinib_endoimp_cav.R
+- Mukherjee_2018_tofacitinib_endoimp_ctrough.R
+notes: 'Reference: the transform is model-specific and must be recorded per model
+  (Mukherjee 2018 enters it as `SCORE_MAYO / 12`, uncentered). Member of the `SCORE_<INSTRUMENT>`
+  family. The full instrument, distinct from `SCORE_PMAYO` (partial Mayo, 0-9: no
+  endoscopy), `SCORE_AMAYO` (adapted Mayo, 0-9: no physician global assessment) and
+  `SCORE_MAYO_E` (the endoscopic subscore alone, 0-3). Ulcerative-colitis endpoints
+  are often defined on this score (clinical remission as a total score <= 2 with no
+  subscore > 1), so a model carrying it as a covariate predicts a threshold of the
+  same instrument; record which.'
+gloss: canonical for total (full) Mayo score
+section: Inflammatory-bowel-disease disease-activity covariates

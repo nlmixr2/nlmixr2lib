@@ -1,0 +1,34 @@
+names:
+- BAS_SKIT
+type: continuous
+scope: specific
+units: pg/mL
+description: 'Subject-specific empirical-Bayes (posthoc) baseline plasma sKIT (soluble
+  stem cell factor receptor) concentration from a separately published indirect-response
+  biomarker model that the current downstream PD model treats as a fixed input. Used
+  as a per-subject (time-fixed) covariate in tumor-growth-inhibition / fatigue / adverse-event
+  PD models that consume the upstream sKIT dynamics as data covariates without instantiating
+  the biomarker ODE for sKIT in isolation. Units: document per-model via `covariateData[[BAS_SKIT]]$units`.'
+source_aliases:
+- alias: SBAS
+  note: '`SBAS` -- used in `Hansson_2013b_sunitinib.R` (DDMODEL00000198) as the posthoc
+    sKIT baseline column from the paper''s upstream Hansson 2013a biomarker indirect-response
+    fit (DDMODEL00000197).'
+  from: bullet
+example_models: Hansson_2013b_sunitinib.R
+notes: 'Reference: appears directly inside `model` as the initial condition for treated
+  and placebo sKIT compartments and inside the relative-change driver `(skit_pla -
+  skit_drug) / skit_pla` (or the analogous BAS_SKIT-denominated form when only one
+  sKIT compartment is simulated). Specific scope because the value is intrinsically
+  tied to a specific upstream biomarker model (sKIT indirect response under sunitinib
+  in this case). The downstream tumor-growth-inhibition model only consumes individual
+  posthoc baseline / MRT / EC50 / DP-slope of the upstream biomarker; it does not
+  re-fit them. Each model''s `covariateData[[BAS_SKIT]]$notes` should cite the upstream
+  biomarker-PD source (paper or DDMORE ID) and explain how to populate the column
+  for new simulations (typically: simulate from the upstream biomarker model to obtain
+  individual posthoc baselines, or set every subject to the typical-value baseline
+  for typical-trajectory simulations). Sister covariates: `MRT_SKIT`, `EC50_SKIT`,
+  `SLOPE_SKIT` (companions for the same upstream biomarker fit).'
+gloss: canonical for individual posthoc baseline soluble KIT concentration from an
+  upstream PD fit
+section: Drug exposure metrics

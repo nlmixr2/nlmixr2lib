@@ -1,0 +1,14 @@
+names:
+- BLHAQ
+type: continuous
+scope: general
+units: (unitless)
+description: 'Baseline Health Assessment Questionnaire Disability Index (HAQ-DI; 0
+  = no disability, 3 = maximum disability). Time-fixed per subject. Units: 0-3 composite
+  score.'
+example_models: Ma_2020_sarilumab_das28crp.R
+notes: 'Reference: used as a power term `(BLHAQ / <ref>)^exponent`. Reference 1.75
+  used in Ma 2020. Patient-reported disability score frequently used as a baseline
+  covariate in rheumatoid-arthritis PK/PD analyses.'
+gloss: canonical for baseline HAQ-DI score
+section: Concomitant / prior medication

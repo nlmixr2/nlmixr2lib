@@ -1,0 +1,23 @@
+names:
+- CD8_ABS
+type: continuous
+scope: general
+scope_qualifier: the absolute CD8 count is a standard flow-cytometry subset count,
+  the CD8 counterpart of `CD4_ABS`.
+units: cells/uL
+description: Absolute peripheral-blood CD8+ T-lymphocyte count. Baseline or time-varying;
+  document the time resolution per model via `covariateData[[CD8_ABS]]$notes`.
+source_aliases:
+- alias: CD8
+  note: '`CD8` -- bare-name source column.'
+  from: bullet
+example_models:
+- Cadot_2024_ibrutinib_cll.R
+- Cadot_2024_ibrutinib_cll_thl.R
+- Cadot_2024_ibrutinib_cll_phl.R
+notes: 'Reference: document the functional form per model. Named on the `CD4_ABS`
+  / `CD19_ABS` / `LYMPH_ABS` pattern. Distinct from `CD4CD8_RATIO` (a ratio) and from
+  the pp65-stimulated `CD8_PP65_*` category set. Distinct from a *modelled* CD8 state,
+  which is an ODE state, not a covariate column.'
+gloss: canonical for absolute CD8+ T-lymphocyte count
+section: Infectious disease
