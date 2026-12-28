@@ -89,7 +89,7 @@ table collects them.
 | `vmax_*`, `km_*` (8 values) | 8, 0.21; 0.6, 0.29; 17, 0.21; 1.4, 0.35 | Table S2 (Dai 2006); control stream `CLIL` |
 | `abund_cyp3a4_liver`, `abund_cyp3a5_liver` | 93, 17 pmol/mg | Table S2; Methods 'PBPK model development' |
 | `mppgl_vliver` | 56.04 | **Back-solved** (see below) |
-| `qco` | 251 L/h | **Back-solved** (see below) |
+| `qc` | 251 L/h | **Back-solved** (see below) |
 | `fq_liver_*`, `fq_pv_*` | 0.255 / 0.280, 0.19 / 0.215 | Control stream `B`, `C` |
 | `qgut` | 11.4 L/h | Table S2 'Qgut' |
 | `abund_cyp3a4_gut`, `abund_cyp3a5_gut` | 76585, 20283 pmol | **Back-solved** (see below) |
@@ -155,7 +155,7 @@ Four `$INPUT` items of the control stream are Simcyp virtual-population outputs
 whose values the paper does not print (see Assumptions). They were back-solved
 from the paper's own reported outputs, so the comparison below is a
 **self-consistency check of the back-solve, not an independent validation**:
-two hepatic values (`mppgl_vliver`, `qco`) against six printed hepatic outputs,
+two hepatic values (`mppgl_vliver`, `qc`) against six printed hepatic outputs,
 and two gut abundances against the two printed `Fg` values.
 
 ```{r calibration}
@@ -547,10 +547,10 @@ stopifnot(nrow(cl_last) == 4L, all(abs(cl_last$PPORRES / cl_last$CLF_model - 1) 
   are per-subject Simcyp outputs that the paper does not print. The
   maintainers back-solved typical values from the paper's own outputs (never
   from Simcyp defaults):
-  - `qco = 251 L/h` and `mppgl_vliver = 56.04` by least squares on the six
+  - `qc = 251 L/h` and `mppgl_vliver = 56.04` by least squares on the six
     printed hepatic outputs (CL at POD 0 and 30 and Fh, for L\*1 and L\*3);
     only the product of microsomal protein and liver volume is identifiable.
-    `qco` corresponds to a hepatic blood flow of 64.0 L/h with the male
+    `qc` corresponds to a hepatic blood flow of 64.0 L/h with the male
     fraction 0.255; it is applied to both sexes because the sex-specific
     Simcyp cardiac outputs are not reported, so the female hepatic flow here
     is 10% higher than the male one (effect on CL < 0.5%).

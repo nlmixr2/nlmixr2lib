@@ -1,0 +1,20 @@
+names:
+- vp_target
+type: paper-named-param
+role: Peripheral volume of distribution for a target species tracked as an ODE state
+  alongside the drug in a TMDD model (units L). Distinct from the drug's canonical
+  `lvp` / `vp` because the drug and the target may have physically different peripheral
+  distribution volumes even when they share a central compartment. Paired with `qp`
+  as the corresponding target inter-compartmental clearance.
+source_aliases:
+- alias: V3
+  note: '`V3` -- Moc Willeford 2024 Table 1 / 2 / supplement notation for the target
+    peripheral volume (the paper''s V1 is the shared central, V2 is the drug peripheral,
+    V3 is the target peripheral).'
+  from: bullet
+example_models: MocWilleford_2024_rlyb212.R
+notes: Encoded via `lvp_target` in `ini` and `vp_target` in `model`. Do not conflate
+  with the drug's `lvp2` (second peripheral volume of a 3-compartment drug model);
+  those are drug compartments, `vp_target` is a target compartment.
+gloss: canonical target peripheral volume
+section: Paper-named mechanistic parameters

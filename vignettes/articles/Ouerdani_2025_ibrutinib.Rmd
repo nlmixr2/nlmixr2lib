@@ -1,0 +1,562 @@
+---
+title: "Ibrutinib BTK occupancy (Ouerdani 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ibrutinib BTK occupancy (Ouerdani 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ouerdani_2025_ibrutinib"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ouerdani_2025_ibrutinib"))$description`
+* Article: <https://doi.org/10.1007/s00280-025-04753-0> (open access)
+
+Ibrutinib binds Bruton's tyrosine kinase (BTK) covalently. Ouerdani 2025 argue
+that an IC50 is not a meaningful potency measure for such a drug, because the
+apparent IC50 of an irreversible inhibitor depends on incubation time, and
+instead describe BTK inhibition with a two-step covalent binding model built
+around `kinact / KI`. The model has three parts (Ouerdani 2025 Fig. 1):
+
+1. the previously published ibrutinib population PK model of Marostica 2015
+   (two compartments, zero-order input into the depot over a duration `D`
+   followed by first-order absorption, after a lag time), whose parameters are
+   reprinted in Ouerdani 2025 Table 1;
+2. free BTK, produced at a zero-order rate `ksyn = BTK0 * kdeg` and degraded at
+   the first-order rate `kdeg = ln(2) / t1/2,BTK` (Eqs. 1-2);
+3. reversible binding of unbound ibrutinib to free BTK (`kon`, `koff`) and
+   first-order inactivation of the reversible complex into a covalent complex
+   (`kinact`), which is degraded at the free-BTK rate (Eqs. 6-8).
+
+The output `ro` is percent BTK occupancy, `100 * (complex + complex_covalent) /
+(target + complex + complex_covalent)` (Eq. 9). Nothing was estimated in
+Ouerdani 2025: every value comes from Marostica 2015, from the in-vitro
+kinetics of Kaptein 2018, or from data on file, so every `ini()` value is
+fixed.
+
+# Population
+
+Ouerdani 2025 is a simulation study. The virtual subjects weigh 80.4 kg, the
+median body weight of the data used to build the PK model, and are dosed
+without antacids (Methods). The model was evaluated against 320 predose BTK
+occupancy observations (days 2, 8, 15 and/or 29) from the Phase 1/2 study
+PCYC-04753 and the Phase 2 study PCYC-1102 in patients with B-cell
+malignancies, covering 21 once-daily doses from 80 to 1400 mg (Table 2). The
+number of patients and their demographics are not reported. The PK model of
+Marostica 2015 was developed in patients with B-cell malignancies.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Depot, central, peripheral ODEs | -- | Eqs. 3-5; Methods "Ibrutinib population pharmacokinetic model" |
+| Zero-order input over `D` into the depot, lag `Tlag` | -- | Methods; Fig. 1 |
+| `kel = CL/V2`, `k23 = Q/V2`, `k32 = Q/V3` | -- | Equation following Eq. 8 |
+| `lcl` (CL/F) | 1060 L/h | Table 1 |
+| `lvc` (V2/F) | 246 L | Table 1 |
+| `lq` (Q/F) | 865 L/h | Table 1 |
+| `lvp` (V3/F) | 9620 L | Table 1 |
+| `lka` | 0.463 1/h | Table 1 |
+| `ltlag` | 0.283 h | Table 1 |
+| `ld1` (D, fed) | 3.29 h | Table 1 and footnote |
+| `e_fasted_d1` | 1.10 / 3.29 | Methods: "increased ... D from 1.10 to 3.29 h" |
+| `lfdepot` (F1, moderate fast or fed) | 1 FIX | Table 1 and footnote |
+| `e_fasted_strict_fdepot` | 0.67 | Methods: "approximately 67% ... after an overnight fast" |
+| `e_conmed_antacid_d1` | 1.61 | Table 1 'Antiacids on D' |
+| `e_wt_vc` (on V2/F and V3/F), reference 80.4 kg | 0.641 | Table 1 'WT_V' and footnote; Methods |
+| BSV CL/F, V2/F, Q/F, V3/F, Tlag, D, F1 | 21.9, 153, 60.7, 47.3, 27.8, 20.9, 62.8 %CV | Table 1 |
+| `fu` | 0.03 | Table 1; Methods |
+| Molecular weight in the unbound-nM conversion | 440.5 g/mol | Equation following Eq. 8 |
+| `ksyn = BTK0 * kdeg`, `kdeg = ln(2)/t1/2` | -- | Eqs. 1-2 |
+| Free BTK, reversible and covalent complex ODEs | -- | Eqs. 6-8 |
+| `lrbase_target` (BTK0) | 1.04 nM, BSV 78.9 %CV | Table 1; Methods |
+| `lkdeg` (t1/2,BTK = 60 h) | ln(2)/60 1/h, BSV 25 %CV | Table 1; Methods; Results (Fig. 4) |
+| `lkon` | 1.72 1/nM/h | Table 1 (Kaptein 2018) |
+| `lkoff` | 0.205 1/h | Table 1 |
+| `lkinact` | 95.76 1/h | Table 1 (Kaptein 2018) |
+| `ro` (percent occupancy) | -- | Eq. 9 |
+| `addSd_ro` | sqrt(27.1) % | Table 1 'RUV' (variance); Eq. 9 |
+
+# Simulation helpers
+
+The zero-order input duration is modelled, so oral doses carry `rate = -2`.
+Every published simulation is for an 80.4 kg patient without antacids. The
+covariate `FED` is discussed under "Which absorption state the published
+simulations used" below.
+
+```{r helpers}
+mod <- rxode2::rxode2(readModelDb("Ouerdani_2025_ibrutinib"))
+mod_typ <- rxode2::zeroRe(mod)
+
+# Once-daily dosing records plus observation records on the central state.
+make_events <- function(id, doses, dose_times, obs_times, fed) {
+  ev <- dplyr::bind_rows(
+    data.frame(
+      id = rep(id, each = length(dose_times)),
+      time = rep(dose_times, length(id)),
+      amt = rep(doses, length(id)),
+      evid = 1L, cmt = "depot", rate = -2
+    ),
+    data.frame(
+      id = rep(id, each = length(obs_times)),
+      time = rep(obs_times, length(id)),
+      amt = 0, evid = 0L, cmt = "central", rate = 0
+    )
+  )
+  ev$WT <- 80.4
+  ev$FED <- fed
+  ev$FASTED_STRICT <- 0L
+  ev$CONMED_ANTACID <- 0L
+  dplyr::arrange(ev, id, time, dplyr::desc(evid))
+}
+
+# Per-subject parameter table: PK and BTK0 etas drawn from the model's own
+# OMEGA; the BTK half-life is either typical (with its 25% BSV) or drawn from
+# a uniform distribution (no BSV), as in the three turnover scenarios.
+draw_params <- function(id, half_life) {
+  om <- mod$omega
+  eta <- as.data.frame(lapply(
+    stats::setNames(colnames(om), colnames(om)),
+    function(nm) stats::rnorm(length(id), 0, sqrt(om[nm, nm]))
+  ))
+  if (identical(half_life, "uniform")) {
+    eta$lkdeg <- log(log(2) / stats::runif(length(id), 12, 120))
+    eta$etalkdeg <- 0
+  } else {
+    eta$lkdeg <- log(log(2) / half_life)
+  }
+  eta$id <- id
+  eta
+}
+
+solve_pop <- function(events, params) {
+  # The between-subject draws are supplied explicitly in `params`, so the
+  # solve uses the zero-variance model.
+  suppressWarnings(as.data.frame(rxode2::rxSolve(
+    mod_typ, events,
+    params = params, addlKeepsCov = FALSE
+  )))
+}
+```
+
+# Typical patient: Fig. 2 and Table S1
+
+```{r typical}
+dose_times <- seq(0, 144, by = 24)
+obs_times <- sort(unique(c(seq(0, 16 * 24, by = 0.25), 168)))
+typ_grid <- tidyr::expand_grid(
+  dose = c(140, 280, 420, 560), half_life = c(60, 24), FED = c(0L, 1L)
+)
+typ <- dplyr::bind_rows(lapply(seq_len(nrow(typ_grid)), function(i) {
+  g <- typ_grid[i, ]
+  m <- rxode2::ini(mod_typ, lkdeg = log(log(2) / g$half_life))
+  s <- as.data.frame(rxode2::rxSolve(
+    m, make_events(1L, g$dose, dose_times, obs_times, g$FED),
+    addlKeepsCov = FALSE
+  ))
+  cbind(g, s[, c("time", "Cc", "Cu_nM", "target", "ro")])
+}))
+```
+
+```{r fig2, fig.width = 7, fig.height = 5}
+fig2 <- typ |>
+  dplyr::filter(FED == 0L) |>
+  dplyr::select(dose, half_life, time, Cu_nM, target) |>
+  tidyr::pivot_longer(c(Cu_nM, target)) |>
+  dplyr::filter(name == "target" | half_life == 60) |>
+  dplyr::mutate(
+    series = dplyr::if_else(
+      name == "Cu_nM", "Ibrutinib (unbound)",
+      paste0("Free BTK (half-life ", half_life, " h)")
+    ),
+    panel = paste(dose, "mg QD 7 days")
+  )
+ggplot(fig2, aes(time / 24, value, colour = series)) +
+  geom_line() +
+  scale_y_log10(limits = c(1e-3, 10)) +
+  facet_wrap(~ factor(panel, levels = paste(c(140, 280, 420, 560), "mg QD 7 days"))) +
+  labs(
+    x = "Time (days)", y = "Free ibrutinib or free BTK (nM)", colour = NULL,
+    caption = "Replicates Figure 2 of Ouerdani 2025 (FED = 0; see below)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Table S1 lists the typical unbound ibrutinib trough and free BTK at the day-7
+trough (168 h, 24 h after the seventh daily dose).
+
+```{r tableS1}
+s1_pub <- data.frame(
+  dose = rep(c(140, 280, 420, 560), each = 2),
+  half_life = rep(c(60, 24), 4),
+  ibr_pub = rep(c(0.101, 0.202, 0.304, 0.405), each = 2),
+  btk_pub = c(0.053, 0.124, 0.030, 0.072, 0.021, 0.050, 0.016, 0.039),
+  ratio_pub = c(1.9, 0.8, 6.7, 2.8, 14.5, 6.1, 25.3, 10.4)
+)
+s1 <- typ |>
+  dplyr::filter(time == 168) |>
+  dplyr::left_join(s1_pub, by = c("dose", "half_life")) |>
+  dplyr::mutate(
+    ratio = Cu_nM / target,
+    ibr_pct = 100 * (Cu_nM / ibr_pub - 1),
+    btk_pct = 100 * (target / btk_pub - 1)
+  )
+s1 |>
+  dplyr::arrange(FED, half_life, dose) |>
+  dplyr::transmute(
+    FED, half_life, dose,
+    ibr_sim = signif(Cu_nM, 3), ibr_pub, ibr_pct = round(ibr_pct, 1),
+    btk_sim = signif(target, 3), btk_pub, btk_pct = round(btk_pct, 1),
+    ratio_sim = round(ratio, 1), ratio_pub
+  ) |>
+  dplyr::rename(
+    "FED" = FED, "BTK t1/2 (h)" = half_life, "Dose (mg QD)" = dose,
+    "Ibrutinib sim (nM)" = ibr_sim, "Ibrutinib Table S1 (nM)" = ibr_pub,
+    "Ibrutinib diff (%)" = ibr_pct, "BTK sim (nM)" = btk_sim,
+    "BTK Table S1 (nM)" = btk_pub, "BTK diff (%)" = btk_pct,
+    "Ratio sim" = ratio_sim, "Ratio Table S1" = ratio_pub
+  ) |>
+  knitr::kable()
+```
+
+## Which absorption state the published simulations used
+
+Ouerdani 2025 states that the simulations are for patients "under fed
+condition", for which Table 1 gives `D = 3.29 h`. With `FED = 1` the typical
+unbound trough is about 9% above every Table S1 value and the day-1 peak is
+about 1.3 nM at 140 mg, while Fig. 2 peaks near 2 nM. With `FED = 0` (`D =
+1.10 h`, the not-fed duration given in the Methods) every Table S1 cell is
+reproduced within about 3.5%, the Ibr:BTK ratios agree, and the Fig. 2 peaks
+match. A change in bioavailability cannot explain the difference, because it
+would move peak and trough in the same direction, whereas the shorter input
+duration raises the peak and lowers the trough together. The published
+simulations therefore appear to have used the 1.10 h duration. This vignette
+reproduces the published figures and tables with `FED = 0`. The packaged
+model keeps the printed values for both states, and the population
+comparisons below change by less than one percentage point of median
+occupancy when `FED = 1` is used instead.
+
+```{r tableS1-check}
+s1_notfed <- dplyr::filter(s1, FED == 0L)
+s1_fed <- dplyr::filter(s1, FED == 1L)
+stopifnot(
+  # Deterministic typical-value solves: differences are rounding of the
+  # printed parameters, not sampling noise.
+  all(abs(s1_notfed$ibr_pct) < 5),
+  all(abs(s1_notfed$btk_pct) < 5),
+  # The stated fed condition overpredicts every unbound trough by more.
+  all(s1_fed$ibr_pct > 6)
+)
+```
+
+# Population at steady state: Table 3 and Table S2
+
+Each regimen is simulated in 200 virtual patients (the paper used 10,000) with
+BTK half-lives drawn uniformly between 12 and 120 h, and BTK occupancy is read
+at the day-7 trough. `kon` and `kinact` are at their mean (median) values,
+which corresponds to the central estimates of Table 3; the paper's
+5th-95th-percentile bands over `kon` / `kinact` uncertainty are not
+reproduced (see Assumptions).
+
+```{r table3}
+set.seed(20250301)
+n_per_arm <- 200
+regimens <- c(140, 280, 420, 560)
+pop_ss <- dplyr::bind_rows(lapply(seq_along(regimens), function(i) {
+  id <- (i - 1) * n_per_arm + seq_len(n_per_arm)
+  s <- solve_pop(
+    make_events(id, regimens[i], dose_times, c(0, 168), fed = 0L),
+    draw_params(id, "uniform")
+  )
+  s$dose <- regimens[i]
+  dplyr::filter(s, time == 168)
+}))
+# Table S2 adds the residual error (variance 27.1); its 95th percentiles of
+# exactly 100 show the noisy occupancy was capped at 100%.
+pop_ss$ro_ruv <- pmin(pop_ss$ro + stats::rnorm(nrow(pop_ss), 0, sqrt(27.1)), 100)
+
+t3_pub <- data.frame(
+  dose = regimens,
+  median_pub = c(94.8, 97.0, 97.9, 98.4),
+  p5_pub = c(82.1, 88.9, 91.8, 93.5),
+  p95_pub = c(97.9, 98.9, 99.2, 99.4),
+  pct90_pub = c(80.6, 93.3, 96.9, 98.5),
+  median_s2 = c(93.8, 96.1, 97.3, 97.7),
+  pct90_s2 = c(70.8, 83.4, 89.0, 91.4)
+)
+t3 <- pop_ss |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(
+    median_sim = median(ro), p5_sim = quantile(ro, 0.05),
+    p95_sim = quantile(ro, 0.95), pct90_sim = 100 * mean(ro >= 90),
+    median_ruv = median(ro_ruv), pct90_ruv = 100 * mean(ro_ruv >= 90)
+  ) |>
+  dplyr::left_join(t3_pub, by = "dose")
+
+t3 |>
+  dplyr::transmute(
+    dose,
+    sim = sprintf("%.1f (%.1f-%.1f)", median_sim, p5_sim, p95_sim),
+    pub = sprintf("%.1f (%.1f-%.1f)", median_pub, p5_pub, p95_pub),
+    pct90_sim = round(pct90_sim, 1), pct90_pub,
+    s2_sim = sprintf("%.1f / %.1f", median_ruv, pct90_ruv),
+    s2_pub = sprintf("%.1f / %.1f", median_s2, pct90_s2)
+  ) |>
+  dplyr::rename(
+    "Dose (mg QD)" = dose,
+    "Occupancy, simulated: median (5th-95th)" = sim,
+    "Occupancy, Table 3" = pub,
+    "% >= 90%, simulated" = pct90_sim,
+    "% >= 90%, Table 3" = pct90_pub,
+    "With RUV, simulated: median / % >= 90%" = s2_sim,
+    "With RUV, Table S2" = s2_pub
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # The median occupancy of a 200-subject cohort is stable to a few tenths of
+  # a percentage point; a mis-transcribed rate constant or unit moves it by
+  # several points.
+  all(abs(t3$median_sim - t3$median_pub) < 1.5),
+  # The proportion above 90% has a sampling SD of about 2-3 points at n = 200.
+  all(abs(t3$pct90_sim - t3$pct90_pub) < 10)
+)
+```
+
+# Dose-occupancy curves: Figs. 3 and 4
+
+Fig. 4 compares three BTK-turnover scenarios: a fast turnover (half-life 24 h,
+25% BSV), a slow turnover (60 h, 25% BSV) and a uniform distribution of
+half-lives between 12 and 120 h. Fig. 3 overlays the uniform scenario, with
+residual error, on the observed proportions of Table 2 pooled into five dose
+groups.
+
+```{r doseresponse}
+set.seed(20250302)
+dr_doses <- c(10, 25, 50, 75, 100, 140, 200, 280, 420, 560, 800, 1100)
+n_dr <- 150
+scen <- list("Fast (24 h)" = 24, "Slow (60 h)" = 60, "Uniform (12-120 h)" = "uniform")
+dr_grid <- tidyr::expand_grid(scenario = names(scen), dose = dr_doses)
+dr <- dplyr::bind_rows(lapply(seq_len(nrow(dr_grid)), function(i) {
+  id <- (i - 1) * n_dr + seq_len(n_dr)
+  s <- solve_pop(
+    make_events(id, dr_grid$dose[i], dose_times, c(0, 168), fed = 0L),
+    draw_params(id, scen[[dr_grid$scenario[i]]])
+  )
+  s <- dplyr::filter(s, time == 168)
+  s$ro_ruv <- pmin(s$ro + stats::rnorm(nrow(s), 0, sqrt(27.1)), 100)
+  data.frame(
+    scenario = dr_grid$scenario[i], dose = dr_grid$dose[i],
+    pct90 = 100 * mean(s$ro >= 90), pct90_ruv = 100 * mean(s$ro_ruv >= 90)
+  )
+}))
+```
+
+```{r fig4, fig.width = 7, fig.height = 4}
+ggplot(dr, aes(dose, pct90, colour = scenario)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Ibrutinib QD dose (mg)", y = "Subjects with > 90% BTK occupancy (%)",
+    colour = "BTK turnover",
+    caption = "Replicates Figure 4 of Ouerdani 2025 (central kon / kinact only)."
+  ) +
+  theme_bw()
+```
+
+```{r fig3, fig.width = 7, fig.height = 4}
+table2 <- data.frame(
+  dose = c(80, 120, 160, 200, 240, 280, 320, 420, 440, 520, 560, 600, 640, 720, 800, 840, 880, 960, 1000, 1060, 1400),
+  nobs = c(8, 12, 7, 12, 7, 4, 4, 119, 7, 4, 49, 8, 13, 4, 4, 40, 4, 1, 4, 5, 4),
+  pct = c(50, 67, 43, 100, 100, 75, 100, 77, 100, 100, 90, 50, 85, 100, 75, 92, 100, 100, 75, 100, 50)
+)
+obs_groups <- table2 |>
+  dplyr::mutate(
+    n_above = round(nobs * pct / 100),
+    group = cut(dose, c(0, 140, 300, 500, 800, 1400), labels = c("80-140", ">140-300", ">300-500", ">500-800", ">800-1400")),
+    lo = c(0, 140, 300, 500, 800)[as.integer(group)],
+    hi = c(140, 300, 500, 800, 1400)[as.integer(group)]
+  ) |>
+  dplyr::group_by(group, lo, hi) |>
+  dplyr::summarise(n = sum(nobs), pct = 100 * sum(n_above) / sum(nobs), .groups = "drop")
+knitr::kable(dplyr::rename(obs_groups, "Dose group (mg)" = group, "From" = lo, "To" = hi, "N obs" = n, "% > 90% (pooled)" = pct), digits = 1)
+
+ggplot() +
+  geom_line(data = dplyr::filter(dr, scenario == "Uniform (12-120 h)"), aes(dose, pct90_ruv)) +
+  geom_segment(data = obs_groups, aes(x = lo, xend = hi, y = pct, yend = pct), colour = "steelblue", linewidth = 1) +
+  coord_cartesian(xlim = c(0, 1400), ylim = c(0, 100)) +
+  labs(
+    x = "Ibrutinib QD dose (mg)", y = "Subjects with > 90% BTK occupancy (%)",
+    caption = paste(
+      "Replicates Figure 3 of Ouerdani 2025: simulated curve with residual error",
+      "(uniform half-lives) against Table 2 observations pooled by dose group."
+    )
+  ) +
+  theme_bw()
+```
+
+```{r fig3-range, include = FALSE}
+uni <- dplyr::filter(dr, scenario == "Uniform (12-120 h)", dose >= 140)
+uni_ruv_range <- round(range(uni$pct90_ruv))
+uni_noruv_range <- round(range(uni$pct90))
+```
+
+Between 140 and 1100 mg the simulated proportion above 90% is
+`r uni_ruv_range[1]`-`r uni_ruv_range[2]`% with residual error and
+`r uni_noruv_range[1]`-`r uni_noruv_range[2]`% without it, against pooled
+observed proportions of 60-90%. As the paper notes, the residual error has to
+be included for this comparison: its SD (5.2 percentage points) is large
+relative to the distance between a typical occupancy of 95-98% and the 90%
+threshold.
+
+# Dose reduction: Fig. 5
+
+Three consecutive 28-day cycles at 420, 280 and 140 mg QD, with the
+occupancy read at each daily trough.
+
+```{r fig5, fig.width = 7, fig.height = 4}
+set.seed(20250303)
+n_red <- 200
+red_doses <- rep(c(420, 280, 140), each = 28)
+red_times <- seq(0, by = 24, length.out = length(red_doses))
+id <- seq_len(n_red)
+ev_red <- make_events(id, red_doses, red_times, seq(24, 84 * 24, by = 24), fed = 0L)
+red <- solve_pop(ev_red, draw_params(id, "uniform"))
+red_sum <- red |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    median = median(ro), lo = quantile(ro, 0.025), hi = quantile(ro, 0.975),
+    pct90 = 100 * mean(ro >= 90)
+  )
+ggplot(red_sum, aes(time / (28 * 24) + 1)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line(aes(y = median)) +
+  geom_line(aes(y = pct90), colour = "grey40") +
+  coord_cartesian(ylim = c(50, 100)) +
+  labs(
+    x = "Cycle number", y = "BTK occupancy at trough (%)",
+    caption = paste(
+      "Replicates Figure 5 of Ouerdani 2025: median and 95% PI (black, shaded),",
+      "proportion > 90% (grey)."
+    )
+  ) +
+  theme_bw()
+
+cycle_end <- red_sum |>
+  dplyr::filter(time %in% (c(28, 56, 84) * 24)) |>
+  dplyr::mutate(
+    regimen = c("420 mg (end of cycle 1)", "280 mg (end of cycle 2)", "140 mg (end of cycle 3)"),
+    median_pub = c(98, 97, 95), pct90_pub = c(97, 94, 81)
+  )
+cycle_end |>
+  dplyr::transmute(regimen, median = round(median, 1), median_pub, pct90 = round(pct90, 1), pct90_pub) |>
+  dplyr::rename(
+    "Regimen" = regimen, "Median occupancy, simulated (%)" = median,
+    "Median occupancy, Results (%)" = median_pub,
+    "% >= 90%, simulated" = pct90, "% >= 90%, Results" = pct90_pub
+  ) |>
+  knitr::kable()
+stopifnot(all(abs(cycle_end$median - cycle_end$median_pub) < 1.5))
+```
+
+# PKNCA: steady-state ibrutinib exposure
+
+The paper reports no NCA, so the check is internal: at steady state the
+typical dosing-interval AUC of total ibrutinib must equal `F * Dose / (CL/F)`,
+here `1000 * Dose / 1060` ng*h/mL (F1 = 1 in the reference state).
+
+```{r pknca}
+nca_conc <- typ |>
+  dplyr::filter(FED == 0L, half_life == 60, time >= 144, time <= 168) |>
+  dplyr::mutate(treatment = paste(dose, "mg QD"), id = 1L) |>
+  dplyr::filter(!is.na(Cc))
+nca_dose <- data.frame(dose = c(140, 280, 420, 560)) |>
+  dplyr::mutate(treatment = paste(dose, "mg QD"), id = 1L, time = 144)
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(nca_dose, dose ~ time | treatment + id)
+intervals <- data.frame(start = 144, end = 168, auclast = TRUE, cmax = TRUE, tmax = TRUE, cmin = TRUE)
+nca_res <- as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)))
+nca_tab <- nca_res |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    dose = as.numeric(sub(" mg QD", "", treatment)),
+    auc_expected = 1000 * dose / 1060,
+    auc_pct = 100 * (auclast / auc_expected - 1)
+  ) |>
+  dplyr::arrange(dose)
+nca_tab |>
+  dplyr::transmute(treatment, cmax = signif(cmax, 3), tmax, cmin = signif(cmin, 3), auclast = signif(auclast, 4), auc_expected = signif(auc_expected, 4), auc_pct = round(auc_pct, 2)) |>
+  dplyr::rename(
+    "Regimen" = treatment, "Cmax,ss (ng/mL)" = cmax, "Tmax (h after dose)" = tmax,
+    "Cmin,ss (ng/mL)" = cmin, "AUCtau,ss (ng*h/mL)" = auclast,
+    "Dose/(CL/F) (ng*h/mL)" = auc_expected, "Difference (%)" = auc_pct
+  ) |>
+  knitr::kable()
+stopifnot(all(abs(nca_tab$auc_pct) < 1))
+```
+
+`tmax` is reported relative to the start of the interval at 144 h.
+
+# Assumptions and deviations
+
+* **Absorption state of the published simulations.** The text says the
+  simulations are for fed patients (`D = 3.29 h`), but the published typical
+  troughs (Table S1) and peaks (Fig. 2) are reproduced only with the 1.10 h
+  not-fed duration; see "Which absorption state the published simulations
+  used". The comparisons above therefore use `FED = 0`. The model has no
+  default prandial state; set `FED` (and `FASTED_STRICT`) on every dose
+  record.
+* **Prandial covariates.** Table 1 gives only the fed values (`D = 3.29 h`,
+  `F1 = 1`). The not-fed duration (1.10 h) and the overnight-fast relative
+  bioavailability ("approximately 67%") come from the Methods prose and are
+  encoded as `e_fasted_d1 = 1.10 / 3.29` (applied when `FED = 0`) and
+  `e_fasted_strict_fdepot = 0.67` (applied when `FASTED_STRICT = 1`). Ouerdani
+  2025 does not say whether the moderate-fast state uses the fed or the
+  not-fed duration; the model applies 1.10 h whenever `FED = 0`. How the
+  antacid factor combines with the prandial state is not stated; it is
+  applied multiplicatively in every state.
+* **Variances.** The between-subject variabilities are reported as %CV and
+  converted with `omega^2 = log(1 + CV^2)`. No correlations are reported, so
+  the OMEGA matrix is diagonal. The 25% BSV on the BTK half-life (Fig. 4
+  scenarios) is placed on `kdeg`, which has the same log-normal variance.
+* **No PK residual error.** Ouerdani 2025 evaluates BTK occupancy only and
+  reports no residual error for ibrutinib concentrations, so `Cc` is an
+  algebraic output without an error model.
+* **Residual error on occupancy.** The variance 27.1 applies to occupancy on
+  the 0-100 scale (Table S2 percentiles). Table S2's 95th percentiles of
+  exactly 100 imply that the paper capped noisy occupancies at 100%; the
+  vignette does the same when it adds residual error, but the model's
+  `ro ~ add(addSd_ro)` cannot cap.
+* **Uncertainty in kon and kinact.** The paper repeats its simulations at the
+  5th-95th percentiles of normal distributions for `kon` (1.72 +/- 0.60
+  1/nM/h) and `kinact` (95.76 +/- 88.56 1/h). These are parameter
+  uncertainty, not between-subject variability, and are not part of the
+  model; only the central values are used here. Taken literally, the lower
+  percentiles of the `kinact` distribution are negative (the 5th percentile is
+  about -50 1/h); how the paper handled them is not stated.
+* **Population.** All virtual patients weigh 80.4 kg and take no antacids, as
+  in the paper. Cohorts are 150-200 patients per arm instead of 10,000, so
+  the proportions above 90% carry a sampling SD of 2-4 percentage points.
+* **Upstream PK model.** The PK layer is Marostica 2015, which is not open
+  access; its parameter values are taken as reprinted in Ouerdani 2025
+  Table 1. The related model `OlssonGisleskog_2025_ibrutinib` reports
+  different "previous model" values for some of the same parameters (for
+  example a lag time of 0.226 h and a not-fed `D` of 1.29 h), which suggests
+  it started from a different version of the Marostica model; the values
+  here follow Ouerdani 2025.
+* **Unit conversion.** The unbound concentration in nM is `1000 * fu * Cc /
+  440.5` with `Cc` in ng/mL (= ug/L), which is the paper's `C2` expression
+  with `A2/V2` in ug/L; it reproduces the nM values of Table S1.

@@ -1,0 +1,36 @@
+names:
+- lq_brain
+- q_brain
+type: log-transformed-pk
+role: 'Single inter-compartmental clearance (volume / time) linking a central (plasma)
+  compartment to the bare `brain` compartment of a compartmental brain-distribution
+  PK model, with the paired brain-volume canonical `lv_brain` / `v_brain`. The brain
+  micro-constants are `k_central_brain = q_brain / vc` (influx) and `k_brain_central
+  = q_brain / v_brain` (efflux). Use it when the source estimates ONE symmetric intercompartmental
+  clearance to the brain (one parameter with its own interindividual-variability term),
+  rather than the two free rate constants `k_central_brain` / `k_brain_central`. The
+  bare form `q_brain` is used inside `model()`. It is wired one of two ways depending
+  on the source: (a) a mass-balance distribution compartment with the mirror term
+  in `central` (the depleting form of the `lq_<destination>` family -- `lq_milk`,
+  `lq_vitreous`), or (b) a NON-depleting effect compartment, `d/dt(brain) = k_central_brain
+  * central - k_brain_central * brain` with NO mirror in `central`, when the paper
+  calls it an ''effect compartment'' and fits the blood model standalone (the founding
+  Stevens 2009 use).'
+source_aliases:
+- alias: Q3
+  note: '`Q3` -- Stevens 2009 Table II (''Brain pharmacokinetic model'', intercompartmental
+    clearance Q).'
+  from: bullet
+example_models:
+- Stevens_2009_acetaminophen_rat_iv.R
+- Stevens_2009_acetaminophen_rat_intranasal.R
+notes: A single symmetric clearance forces the brain-to-plasma partition toward 1,
+  so this parameterisation reproduces the brain distribution delay and terminal kinetics
+  but not a brain exposure that is systematically lower than plasma (in Stevens 2009
+  it overpredicts the absolute brain microdialysate by roughly 30-fold, documented
+  verbatim rather than tuned). A model that needs an asymmetric partition uses the
+  separate `k_central_brain` / `k_brain_central` rate constants (plus `keff_brain`
+  for a brain sink) instead. Metabolite forms take the standard suffix (`lq_brain_<metab>`)
+  when a paper estimates parent and metabolite brain-transfer clearances separately.
+gloss: canonical log-transformed central-to-brain inter-compartmental clearance
+section: Paper-named mechanistic parameters

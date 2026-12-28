@@ -1,0 +1,17 @@
+names:
+- lwlambda_placebo
+- lwlambda_drug
+type: paper-named-param
+role: Log-transformed rate coefficient of the Weibull decline `exp(-wlambda * t^wgamma)`,
+  in time^-wgamma. `wlambda_placebo` applies to placebo arms and `wlambda_drug` to
+  drug-treated arms when the drug acts by switching the rate of decline. Inside `model()`
+  the bare name is `wlambda`, selected per record.
+example_models:
+- Tran_2026_pioglitazone_alt_mbma.R
+- Tran_2026_pioglitazone_ast_mbma.R
+notes: The `_placebo` / `_drug` stratum suffix matches the registered `slope_placebo`
+  / `slope_drug` pair. A model with a single Weibull rate and no treatment split uses
+  the plain `lwlambda`. Because `wlambda` multiplies `t^wgamma`, its units depend
+  on `wgamma` and its value is not comparable across models with different exponents.
+gloss: canonical log-transformed Weibull rate coefficients by treatment stratum
+section: Paper-named mechanistic parameters

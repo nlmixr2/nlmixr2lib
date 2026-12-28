@@ -1,0 +1,28 @@
+names:
+- AUC_PRALURBACTAM
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Free (unbound) pralurbactam (FL058) area under the concentration-time
+  curve from 0 to 24 h (fAUC24), supplied as a static exposure covariate to an antibacterial
+  PK/PD-index model that has no structural PK component. Member of the `AUC_<DRUG>`
+  family (full generic INN `PRALURBACTAM`; do not mint an `FAUC_` prefix). In Huang
+  2024, concentrations were measured in protein-free broth in the central compartment
+  of an in vitro dynamic infection model simulating human free plasma PK, and fAUC24
+  was computed non-compartmentally in Phoenix WinNonlin. Units: mg*h/L (equivalently
+  h*ug/mL). Document per-model via `covariateData[[AUC_PRALURBACTAM]]$units` if a
+  different exposure unit or matrix is used.'
+source_aliases:
+- alias: fAUC
+  note: '`fAUC` / `fAUC24` -- Huang 2024 Methods (''PK and PK/PD analyses''), Table
+    3 and Figure 4D x-axis (treated exposures about 37.5, 75, 150, 300 and 600 mg*h/L
+    across FL058 0.125-2 g q8h by 2-h infusion).'
+  from: bullet
+example_models: Huang_2024_pralurbactam_meropenem_auc.R
+notes: 'Reference: set to 0 for drug-free growth controls so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to `e0`. Specific scope --
+  pralurbactam-specific and tied to the 0-24 h window. Uses `AUC_PRALURBACTAM` rather
+  than a separate `FAUC_` prefix per the `AUC_<DRUG>` family convention; the free-drug
+  basis is documented in each model''s `covariateData`.'
+gloss: canonical for 0-24 h free pralurbactam AUC as a PK/PD-index driver
+section: Drug exposure metrics

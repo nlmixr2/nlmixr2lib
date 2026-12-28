@@ -24,6 +24,8 @@ Tan_2025_pazopanib_tumor_mrcc <- function() {
     concentration = "mm (sum of longest diameters of target lesions)"
   )
 
+  paper_specific_parameters <- c("lres")
+
   compartmentData <- list(
     tumor_size = list(
       analyte = "sum of longest diameters of target lesions",

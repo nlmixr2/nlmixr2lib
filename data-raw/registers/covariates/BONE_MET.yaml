@@ -1,0 +1,17 @@
+names:
+- BONE_MET
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator of documented bone metastases at baseline, 1 = bone
+  metastases present, 0 = no bone metastases. The assessment method (independent central
+  review, investigator, imaging modality) is paper-specific and belongs in `covariateData[[BONE_MET]]$notes`.
+reference_category: 0 (no bone metastases at baseline).
+example_models: Li_2025_patritumabDeruxtecan_orr.R
+notes: Sibling of `LMET` (liver) for the bone site; spelled out rather than abbreviated
+  `BMET` because `BMET` is ambiguous with brain metastasis. Time-fixed baseline indicator.
+  Bone involvement is a common prognostic factor in EGFR-mutated NSCLC, breast and
+  prostate cancer, so the scope is general. Ratified by the maintainers on 2026-11-06
+  with the Li 2025 patritumab deruxtecan extraction.
+gloss: canonical for baseline presence of bone metastases
+section: Oncology

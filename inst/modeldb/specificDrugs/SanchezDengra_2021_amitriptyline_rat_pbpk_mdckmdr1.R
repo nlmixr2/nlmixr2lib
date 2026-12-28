@@ -34,6 +34,14 @@ SanchezDengra_2021_amitriptyline_rat_pbpk_mdckmdr1 <- function() {
 
   covariateData <- list()
 
+  paper_specific_parameters <- c(
+    "s_bbb",
+    "s_bcsfb",
+    "sc1",
+    "sc2",
+    "sc3"
+  )
+
   compartmentData <- list(
     central = list(analyte = "amitriptyline", units = "ng", specimen = "plasma", verified = TRUE),
     brain = list(analyte = "amitriptyline", units = "ng", specimen = "tissue", verified = TRUE),
@@ -86,10 +94,10 @@ SanchezDengra_2021_amitriptyline_rat_pbpk_mdckmdr1 <- function() {
     # Methods 2.4, from Ball et al. (ref 14) and Engelhard et al. (ref 15).
     # The flows are printed in cm^3/s; they are used as printed because the
     # fitted profiles of Figure 2 are reproduced with them (see vignette).
-    lvbrain <- fixed(log(1.28)); label("Brain volume Vb (mL)") # Methods 2.4: Vb = 1.28 cm^3 (ref 14)
-    lvcsf <- fixed(log(0.25)); label("CSF volume VCSF (mL)") # Methods 2.4: VCSF = 0.25 cm^3 (ref 14)
-    qbulk <- fixed(0.012); label("Brain interstitial bulk flow to CSF Qbulk (mL/s)") # Methods 2.4: Qbulk = 0.012 cm^3/s (ref 14)
-    qsink <- fixed(0.132); label("CSF sink (drainage) flow back to plasma Qsink (mL/s)") # Methods 2.4: Qsink = 0.132 cm^3/s (ref 14)
+    lv_brain <- fixed(log(1.28)); label("Brain volume Vb (mL)") # Methods 2.4: Vb = 1.28 cm^3 (ref 14)
+    lv_csf <- fixed(log(0.25)); label("CSF volume VCSF (mL)") # Methods 2.4: VCSF = 0.25 cm^3 (ref 14)
+    q_brain_interstitial_csf <- fixed(0.012); label("Brain interstitial bulk flow to CSF Qbulk (mL/s)") # Methods 2.4: Qbulk = 0.012 cm^3/s (ref 14)
+    q_csf_plasma <- fixed(0.132); label("CSF sink (drainage) flow back to plasma Qsink (mL/s)") # Methods 2.4: Qsink = 0.132 cm^3/s (ref 14)
     s_bbb <- fixed(187.5); label("Blood-brain barrier surface area SBBB (cm^2)") # Methods 2.4: SBBB = 187.5 cm^2 (ref 14)
     s_bcsfb <- fixed(0.0375); label("Blood-CSF barrier surface area SBCSFB (cm^2)") # Methods 2.4: SBCSFB = 0.0375 cm^2 (ref 15)
   })
@@ -97,8 +105,8 @@ SanchezDengra_2021_amitriptyline_rat_pbpk_mdckmdr1 <- function() {
     vc <- exp(lvc)
     kel <- exp(lkel)
     ka <- exp(lka)
-    vbrain <- exp(lvbrain)
-    vcsf <- exp(lvcsf)
+    vbrain <- exp(lv_brain)
+    v_csf <- exp(lv_csf)
 
     # Barrier permeability-surface-area products (mL/s), Equations 10-13.
     # Papp is carried in units of 1e-6 cm/s (Table 2 header).
@@ -114,16 +122,16 @@ SanchezDengra_2021_amitriptyline_rat_pbpk_mdckmdr1 <- function() {
     Cu <- fu * Cc
     Cbrain <- brain / vbrain
     Cu_brain <- sc3 * fu_brain * Cbrain
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     # Equations 4-8 written for amounts (state = volume x concentration).
     d/dt(depot) <- -ka * depot
     # Equation 8 (extravascular; Equation 4 with the absorption input ka * A)
     d/dt(central) <- ka * depot - ps_bbb_in * Cu + ps_bbb_out * Cu_brain -
-      ps_bcsfb_in * Cu + ps_bcsfb_out * Ccsf + qsink * Ccsf - kel * central
+      ps_bcsfb_in * Cu + ps_bcsfb_out * Ccsf + q_csf_plasma * Ccsf - kel * central
     # Equation 5
-    d/dt(brain) <- ps_bbb_in * Cu - ps_bbb_out * Cu_brain - qbulk * Cu_brain
+    d/dt(brain) <- ps_bbb_in * Cu - ps_bbb_out * Cu_brain - q_brain_interstitial_csf * Cu_brain
     # Equation 6
-    d/dt(csf) <- ps_bcsfb_in * Cu - ps_bcsfb_out * Ccsf - qsink * Ccsf + qbulk * Cu_brain
+    d/dt(csf) <- ps_bcsfb_in * Cu - ps_bcsfb_out * Ccsf - q_csf_plasma * Ccsf + q_brain_interstitial_csf * Cu_brain
   })
 }
