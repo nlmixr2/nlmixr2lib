@@ -1,5 +1,4 @@
-names:
-- SNP_SLCO1B1_RS4149056_HOM
+names: SNP_SLCO1B1_RS4149056_HOM
 type: binary
 scope: general
 units: (binary)
@@ -20,6 +19,8 @@ example_models:
 - Takita_2021_coproporphyrin_I_liverSynthesis_pbpk.R
 - Jang_2023_fexofenadine_oatp1b1.R
 - Yoshikado_2025_grazoprevir_pbpk.R
+- Schulte_2021_methotrexate.R
+- Schulte_2021_methotrexate_rs4149056.R
 notes: Companion to `SNP_SLCO1B1_RS4149056_HET`; see that entry's Notes for the \*15-haplotype
   relationship, the linkage-disequilibrium sampling and the unpublished-ratio caveat.
   Activity ratio 26.8 percent of wild type.

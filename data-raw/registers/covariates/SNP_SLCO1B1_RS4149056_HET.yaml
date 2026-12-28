@@ -1,5 +1,4 @@
-names:
-- SNP_SLCO1B1_RS4149056_HET
+names: SNP_SLCO1B1_RS4149056_HET
 type: binary
 scope: general
 units: (binary)
@@ -19,6 +18,8 @@ example_models:
 - Jang_2023_fexofenadine_oatp1b1.R
 - Beck_2022_elagolix.R
 - Hoa_2024_rifampicin.R
+- Schulte_2021_methotrexate.R
+- Schulte_2021_methotrexate_rs4149056.R
 notes: Paired with `SNP_SLCO1B1_RS4149056_HOM`. c.521T>C is the classical **reduced-function**
   OATP1B1 variant (the defining SNP of the \*5 allele and, in cis with c.388A>G, of
   the \*15 / \*17 haplotypes). **Relationship to `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM`:**

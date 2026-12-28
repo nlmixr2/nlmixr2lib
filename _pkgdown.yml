@@ -9848,6 +9848,8 @@ navbar:
         href: articles/Panetta_2010_methotrexate.html
       - text: "Methotrexate (Ruhs 2012)"
         href: articles/Ruhs_2012_methotrexate.html
+      - text: "Methotrexate (Schulte 2021)"
+        href: articles/Schulte_2021_methotrexate.html
       - text: "Methotrexate (Suzuoka 2026)"
         href: articles/Suzuoka_2026_methotrexate.html
       - text: "Methotrexate (Taylor 2020)"
@@ -9894,6 +9896,10 @@ navbar:
         href: articles/Saleh_2021_leicns_pk30_csf_surrogacy.html
       - text: "Methotrexate rat pbpk (Yamamoto 2017)"
         href: articles/Yamamoto_2017_cns_pbpk_rat.html
+      - text: "Methotrexate rs2306283 (Schulte 2021)"
+        href: articles/Schulte_2021_methotrexate.html
+      - text: "Methotrexate rs4149056 (Schulte 2021)"
+        href: articles/Schulte_2021_methotrexate.html
       - text: "Methoxsalen blood (Billard 1995)"
         href: articles/Billard_1995_methoxsalen.html
       - text: "Methoxsalen plasma (Billard 1995)"
@@ -21232,6 +21238,7 @@ articles:
   - articles/Schouwenburg_2026_cefuroxime
   - articles/Schreib_2024_busulfan
   - articles/Schropp_2019_bsab_tmdd
+  - articles/Schulte_2021_methotrexate
   - articles/Schulthess_2017_frequency_domain_response_analysis
   - articles/Schulz_2022_voriconazole_invitro
   - articles/Schutte_2018_desmopressin
