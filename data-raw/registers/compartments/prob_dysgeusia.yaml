@@ -7,6 +7,7 @@ role: Probability (0..1) that a patient reports dysgeusia (taste disturbance) as
 example_models:
 - Sun_2025_maribavir_dysgeusia.R
 - Song_2024_maribavir_dysgeusia.R
+- RuizGarcia_2021_glasdegib_dysgeusia.R
 notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
   on first sighting as a well-formed member of the explicitly extensible adverse-event-term
   family, not as a new modelling concept. The endpoint is an INVESTIGATOR-REPORTED

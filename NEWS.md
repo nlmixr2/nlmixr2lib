@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Koomen 2021 atrasentan PK and UACR / BNP exposure-response ([doi:10.1111/dom.14252](https://doi.org/10.1111/dom.14252)) -- adults with type 2 diabetes and chronic kidney disease (SONAR enrichment period).
+- Add Ruiz-Garcia 2021 glasdegib exposure-safety ordinal models for dysgeusia, muscle spasms, renal toxicity and QT interval prolonged ([doi:10.1002/jcph.1742](https://doi.org/10.1002/jcph.1742)) -- adults with refractory solid tumours or haematologic malignancies.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

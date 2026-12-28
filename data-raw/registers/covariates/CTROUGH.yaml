@@ -158,8 +158,9 @@ example_models:
 - Sanghavi_2021_nivolumab_dmfs_cmind14.R
 - Sanghavi_2021_nivolumab_dmfs_cmind28.R
 - Xin_2021_teprotumumab_proptosis.R
-- Jia_2020_posaconazole_prophylaxis_success.R
-- Jia_2020_posaconazole_clinical_success.R
+- RuizGarcia_2021_glasdegib_muscle_spasms.R
+- RuizGarcia_2021_glasdegib_renal_toxicity.R
+- Lin_2020_glasdegib.R
 notes: 'Reference: a continuous exposure regressor. It may enter linearly, on a log
   scale, or through a saturable Emax / Imax form; the source paper''s transform must
   be reproduced exactly, because the model intercept absorbs both the transform and
