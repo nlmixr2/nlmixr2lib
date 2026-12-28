@@ -49,6 +49,57 @@ test_that("the markdown registers are unchanged: their content moved to YAML", {
   }
 })
 
+# A canonical renamed after the freeze keeps its markdown heading but loses its
+# YAML file name. It is not stranded when the new entry carries the old name as
+# a source alias whose note says it was renamed. Returns the subset of
+# `candidates` that are such renamed names.
+.renamedRegisterNames <- function(root, candidates) {
+  if (!length(candidates)) {
+    return(character(0))
+  }
+  files <- list.files(
+    file.path(root, "data-raw", "registers"),
+    pattern = "[.]yaml$",
+    recursive = TRUE,
+    full.names = TRUE
+  )
+  files <- files[!startsWith(basename(files), "_")]
+  # Only files that mention a candidate need parsing.
+  pat <- paste0("alias: (", paste(candidates, collapse = "|"), ")$")
+  files <- files[vapply(files, function(f) any(grepl(pat, readLines(f, warn = FALSE))), logical(1))]
+  renamed <- character(0)
+  for (f in files) {
+    for (a in yaml::read_yaml(f)$source_aliases) {
+      if (a$alias %in% candidates && grepl("renamed", a$note %||% "", fixed = TRUE)) {
+        renamed <- c(renamed, a$alias)
+      }
+    }
+  }
+  unique(renamed)
+}
+
+test_that("a renamed canonical is recognised by its 'renamed' source alias, and only then", {
+  skip_if_not_installed("yaml")
+  root <- withr::local_tempdir()
+  d <- file.path(root, "data-raw", "registers", "covariates")
+  dir.create(d, recursive = TRUE)
+  yaml::write_yaml(
+    list(
+      names = "NEW_NAME",
+      source_aliases = list(
+        list(alias = "OLD_NAME", note = "`OLD_NAME` -- renamed 2026-12-19."),
+        list(alias = "PAPER_NAME", note = "`PAPER_NAME` -- a paper's spelling.")
+      )
+    ),
+    file.path(d, "NEW_NAME.yaml")
+  )
+  expect_identical(
+    .renamedRegisterNames(root, c("OLD_NAME", "PAPER_NAME", "MISSING")),
+    "OLD_NAME"
+  )
+  expect_identical(.renamedRegisterNames(root, character(0)), character(0))
+})
+
 test_that("every markdown entry still has a YAML entry, so nothing was stranded", {
   skip_if_not_installed("yaml")
   root <- .sourceTreeRoot()
@@ -76,8 +127,9 @@ test_that("every markdown entry still has a YAML entry, so nothing was stranded"
       USE.NAMES = FALSE
     )
     first <- first[grepl("^[A-Za-z0-9_][A-Za-z0-9_]*$", first)]
+    stranded <- setdiff(first, registered)
     expect_identical(
-      sort(setdiff(first, registered)),
+      sort(setdiff(stranded, .renamedRegisterNames(root, stranded))),
       character(0),
       info = paste(md, "has entries with no YAML file; they were never converted")
     )
