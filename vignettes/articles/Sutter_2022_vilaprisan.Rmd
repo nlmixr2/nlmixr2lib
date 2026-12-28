@@ -1,0 +1,503 @@
+---
+title: "Vilaprisan (Sutter 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vilaprisan (Sutter 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Sutter 2022 reports two sequentially fitted models for the selective
+progesterone receptor modulator vilaprisan, packaged here as two files:
+
+* `Sutter_2022_vilaprisan` -- the population PK model (two compartments,
+  first-order absorption with a lag time).
+* `Sutter_2022_vilaprisan_amenorrhea` -- the exposure-response (E-R) model for
+  the probability of induced amenorrhoea (IA) after 12 weeks of treatment, a
+  sigmoid Emax function of the individual steady-state daily AUC(0-24)
+  (`AUC_VILAPRISAN`) that the PK model provides.
+
+* Citation: `r rxode2::rxode(readModelDb("Sutter_2022_vilaprisan"))$reference`
+* PK model: `r rxode2::rxode(readModelDb("Sutter_2022_vilaprisan"))$description`
+* E-R model: `r rxode2::rxode(readModelDb("Sutter_2022_vilaprisan_amenorrhea"))$description`
+* Article: <https://doi.org/10.1111/bcp.15014> (open access; PMC9292591)
+
+The paper also relates exposure to unbound oestradiol, but only visually (a
+moving median in Figure 3); no model was fitted, so there is nothing to package
+for that endpoint.
+
+# Population
+
+The popPK analysis pooled 414 women (2717 vilaprisan concentrations) from four
+studies (Sutter 2022 Table 1 and Supplementary Table 4): a phase 1
+proof-of-concept (PoC) study in healthy tubal-ligated women (n = 57, 0.1-5
+mg/day), a phase 1 pharmacodynamic study in healthy young women (n = 67, 0.5-4
+mg/day), and the phase 2 studies ASTEROID 1 (n = 217, 0.5-4 mg/day) and
+ASTEROID 2 (n = 73, 2 mg/day) in women with uterine fibroids and heavy
+menstrual bleeding. Median age was 41 years (21-50), median body weight 67 kg
+(37-153) and median BMI 24.7 kg/m^2 (16.9-58.8); 70.8% were Caucasian, 13.8%
+Asian, 12.6% Black or African American and 2.4% Hispanic.
+
+The E-R model was estimated on the 275 ASTEROID 1 patients (placebo included;
+Supplementary Table 5: median age 43 years, median weight 70.4 kg, median BMI
+25.6 kg/m^2, 48.7% Caucasian, 25.5% Asian, 21.5% Black) and qualified against
+79 ASTEROID 2 patients.
+
+The same information is available programmatically via
+`readModelDb("Sutter_2022_vilaprisan")()$population` and
+`readModelDb("Sutter_2022_vilaprisan_amenorrhea")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry of both model files. The table collects them in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (ka) | log(0.496) 1/h | Supplementary Table 6, final model |
+| `ltlag` (ALAG1) | log(0.134) h | Supplementary Table 6 |
+| `lcl` (CL/F, BMI < 30) | log(13.4) L/h | Supplementary Table 6; Results 'PopPK model' |
+| `lvc` (V2/F at 67 kg) | log(92.1) L | Supplementary Table 6 and footnote b |
+| `lvp` (V3/F) | log(472) L | Supplementary Table 6 |
+| `lq` (Q/F) | log(38.7) L/h | Supplementary Table 6 |
+| `e_wt_vc` | 1 (fixed) | Supplementary Table 6 'Exponent for V2/F scaling' |
+| `e_bmi_cl` (FBMI_GE30_CL) | 0.773 | Supplementary Table 6; Results ('77.3% of the non-obese value') |
+| `etalcl` | 0.142 | Supplementary Table 6 omega^2 (CV 39.1%) |
+| `etalvc` | 0.296 | Supplementary Table 6 omega^2 (CV 58.7%) |
+| `propSd` (prop_2) | 0.308 | Supplementary Table 6, sigma^2 0.095 (CV 30.8%) |
+| `propSd_Cc_vila_poc` (prop_1) | 0.235 | Supplementary Table 6, sigma^2 0.055 (CV 23.5%) |
+| Two-compartment ODEs with lag | n/a | Results 'PopPK model'; Supplementary Methods |
+| `cl = CL * 0.773^(BMI >= 30)`, `vc = V2 * (WT/67)^1` | n/a | Supplementary Methods 'PopPK model development' |
+| `e0` (P0) | 0 (fixed) | Supplementary Table 7 |
+| `lemax` (Pmax) | log(0.59) | Supplementary Table 7 |
+| `lauc50` (EAUC50) | log(36.93) ug*h/L | Supplementary Table 7 |
+| `hill` (gamma) | 4.01 | Supplementary Table 7 |
+| `P = P0 + (Pmax - P0) * AUC^g / (AUC^g + EAUC50^g)` | n/a | Equation 1 |
+
+# Virtual cohort
+
+Observed data are not public. The cohort approximates ASTEROID 1 (Supplementary
+Table 5): body weight log-normal with median 70.4 kg truncated to the observed
+37-153 kg, and BMI derived from a simulated height so that weight and BMI are
+correlated as they are in reality. Four arms of 100 patients receive 0.5, 1, 2
+or 4 mg vilaprisan once daily for 12 weeks.
+
+```{r cohort}
+set.seed(20220202)
+
+n_per_arm <- 100L
+doses <- c(0.5, 1, 2, 4)
+
+make_subjects <- function(n, id_offset) {
+  wt <- exp(rnorm(n, log(70.4), 0.27))
+  wt <- pmin(pmax(wt, 37), 153)
+  ht <- rnorm(n, 1.65, 0.07)
+  tibble(
+    id = id_offset + seq_len(n),
+    WT = wt,
+    BMI = wt / ht^2,
+    STUDY_VILA_POC = 0L
+  )
+}
+
+subjects <- bind_rows(lapply(seq_along(doses), function(i) {
+  make_subjects(n_per_arm, (i - 1L) * n_per_arm) |>
+    mutate(dose = doses[i], treatment = paste(doses[i], "mg/day"))
+}))
+stopifnot(!anyDuplicated(subjects$id))
+
+# 84 once-daily doses written out explicitly (PKNCA needs the dose rows), a
+# rich profile after the first dose and over the last (day 84) interval.
+prof <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 20, 24)
+t_ss <- 83 * 24
+dose_rows <- subjects |>
+  tidyr::crossing(time = 24 * (0:83)) |>
+  mutate(evid = 1L, amt = dose, cmt = "depot")
+obs_rows <- subjects |>
+  tidyr::crossing(time = sort(unique(c(prof, t_ss + prof)))) |>
+  mutate(evid = 0L, amt = 0, cmt = "central")
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+c(median_BMI = median(subjects$BMI), obese_fraction = mean(subjects$BMI >= 30))
+```
+
+# Simulation
+
+```{r simulate}
+mod_pk <- readModelDb("Sutter_2022_vilaprisan")
+sim <- rxode2::rxSolve(
+  mod_pk,
+  events = events,
+  keep = c("treatment", "dose"),
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Replicate published figures
+
+## Steady-state profile (Supplementary Figure 2)
+
+Supplementary Figure 2 is a prediction-corrected VPC of the 2 mg dose group
+against time after dose. The simulated 5th, 50th and 95th percentiles over the
+day-84 dosing interval are shown for all four doses.
+
+```{r figure-s2}
+sim |>
+  filter(time >= t_ss) |>
+  mutate(tad = time - t_ss) |>
+  group_by(treatment, tad) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = "Vilaprisan Cc (ug/L)",
+    title = "Steady state (day 84), median and 90% prediction interval",
+    caption = "Compare with Supplementary Figure 2 of Sutter 2022 (2 mg panel)."
+  )
+```
+
+# PKNCA validation
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+sim_nca <- sim |>
+  select(id, time, Cc, treatment)
+# Pre-dose time-zero row (extravascular, Cc = 0 before the first dose).
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = c(0, t_ss),
+  end = c(24, t_ss + 24),
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_ind <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  select(id, treatment, start, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_ind |>
+  mutate(interval = ifelse(start == 0, "Day 1", "Day 84 (steady state)")) |>
+  group_by(treatment, interval) |>
+  summarise(
+    cmax = signif(median(cmax), 3),
+    tmax = median(tmax),
+    auclast = signif(median(auclast), 3),
+    .groups = "drop"
+  ) |>
+  rename(
+    "Dose" = treatment,
+    "Interval" = interval,
+    "Median Cmax (ug/L)" = cmax,
+    "Median tmax (h)" = tmax,
+    "Median AUC0-24 (ug*h/L)" = auclast
+  ) |>
+  knitr::kable(caption = "PKNCA results of the simulated cohort.")
+```
+
+The paper reports no NCA table. The quantity it carries forward is the
+individual steady-state AUC(0-24), which for linear PK at steady state equals
+`1000 * dose / CL` (dose in mg, CL/F in L/h, AUC in ug*h/L). The PKNCA
+day-84 AUC must agree with this closed form for every subject; both sides use
+the same drawn parameters, so the difference is numerical (trapezoidal) error
+only.
+
+```{r auc-closed-form}
+cl_ind <- sim |>
+  distinct(id, cl, dose, treatment)
+auc_check <- nca_ind |>
+  filter(start == t_ss) |>
+  inner_join(cl_ind, by = c("id", "treatment")) |>
+  mutate(
+    auc_closed = 1000 * dose / cl,
+    pct_diff = 100 * (auclast - auc_closed) / auc_closed
+  )
+stopifnot(
+  nrow(auc_check) == nrow(subjects),
+  max(abs(auc_check$pct_diff)) < 3
+)
+summary(auc_check$pct_diff)
+```
+
+The ASTEROID 2 patients in Table 2 of the paper had bin medians of 122-243
+ug*h/L after 2 mg/day; the simulated 2 mg/day steady-state AUC distribution is
+summarised below for comparison.
+
+```{r auc-2mg}
+auc_check |>
+  filter(dose == 2) |>
+  summarise(
+    median = median(auclast),
+    q25 = quantile(auclast, 0.25),
+    q75 = quantile(auclast, 0.75)
+  )
+```
+
+# Exposure-response for induced amenorrhoea
+
+The individual AUC(0-24)ss is passed to the E-R model as the `AUC_VILAPRISAN`
+column (0 for placebo). The E-R model has no ODEs, random effects or states,
+so each record's probability depends only on that record's `AUC_VILAPRISAN`.
+The records are therefore evaluated as one rxode2 id with one record per
+patient (`time` is only a row index), which avoids a multi-subject solve of a
+model that has no between-subject variability.
+
+```{r er-simulate}
+mod_er <- readModelDb("Sutter_2022_vilaprisan_amenorrhea")
+
+er_in <- bind_rows(
+  tibble(id = 9999L, treatment = "Placebo", AUC_VILAPRISAN = 0),
+  auc_check |> transmute(id, treatment, AUC_VILAPRISAN = auclast)
+) |>
+  mutate(subject = id, id = 1L, time = seq_along(subject), evid = 0L) |>
+  as.data.frame()
+er_sim <- rxode2::rxSolve(mod_er, events = er_in, keep = c("treatment", "subject")) |>
+  as.data.frame()
+stopifnot(!anyNA(er_sim$prob_amenorrhea))
+
+er_sim |>
+  group_by(treatment) |>
+  summarise(
+    n = n(),
+    mean_prob_IA = round(mean(prob_amenorrhea), 3),
+    .groups = "drop"
+  ) |>
+  rename("Treatment" = treatment, "Subjects" = n, "Mean predicted P(IA)" = mean_prob_IA) |>
+  knitr::kable(caption = "Mean predicted probability of induced amenorrhoea by dose.")
+```
+
+## Figure 1
+
+```{r figure-1}
+pars_er <- rxode2::rxode(readModelDb("Sutter_2022_vilaprisan_amenorrhea"))$theta
+pmax_ia <- exp(pars_er[["lemax"]])
+eauc50 <- exp(pars_er[["lauc50"]])
+gam <- pars_er[["hill"]]
+eauc90 <- eauc50 * 9^(1 / gam)
+
+curve_df <- tibble(AUC_VILAPRISAN = c(0, exp(seq(log(1), log(600), length.out = 200)))) |>
+  mutate(id = 1L, time = seq_along(AUC_VILAPRISAN), evid = 0L)
+curve_sim <- rxode2::rxSolve(mod_er, events = as.data.frame(curve_df), keep = "AUC_VILAPRISAN") |>
+  as.data.frame()
+
+dose_span <- auc_check |>
+  group_by(treatment) |>
+  summarise(lo = min(auclast), med = median(auclast), hi = max(auclast), .groups = "drop") |>
+  mutate(y = 0.95 + 0.04 * seq_along(treatment))
+
+ggplot(curve_sim, aes(AUC_VILAPRISAN, prob_amenorrhea)) +
+  geom_line(colour = "red", linetype = "dashed") +
+  geom_vline(xintercept = c(eauc50, eauc90), colour = "blue", linetype = "dashed") +
+  geom_errorbar(data = dose_span, aes(xmin = lo, xmax = hi, y = y, colour = treatment),
+                inherit.aes = FALSE, width = 0.02, orientation = "y") +
+  geom_point(data = dose_span, aes(x = med, y = y, colour = treatment), inherit.aes = FALSE) +
+  scale_x_continuous(limits = c(0, 600)) +
+  labs(
+    x = "AUC(0-24)ss (ug*h/L)", y = "Probability of induced amenorrhoea",
+    colour = "Simulated dose",
+    title = "Predicted P(IA) vs steady-state AUC, with EAUC50 and EAUC90",
+    caption = "Replicates the model curve of Figure 1 of Sutter 2022."
+  )
+c(EAUC50 = eauc50, EAUC90 = eauc90)
+```
+
+## Table 2: predicted probability at the ASTEROID 2 bin medians
+
+Table 2 of the paper lists, for each AUC bin of ASTEROID 2, the bin median
+and the probability predicted from the ASTEROID 1 parameters. Evaluating the
+packaged model at those medians must reproduce the published predictions
+within 0.01. At AUC 122 and 125 ug*h/L the point estimates give 0.585 and
+0.586, which would round to 0.59 rather than the printed 0.58; the paper does
+not say whether its predictions are the point-estimate curve or a summary over
+the 100 parameter draws behind its confidence intervals, which would explain a
+difference in the third decimal.
+
+```{r table-2}
+tab2 <- tibble::tribble(
+  ~bin,                    ~auc_median, ~pred_published,
+  "Period 1, placebo",     0,           0.00,
+  "Period 1, bin 2",       122,         0.58,
+  "Period 1, bin 3",       192,         0.59,
+  "Period 1, bin 4",       243,         0.59,
+  "A1 period 1, bin 1",    125,         0.58,
+  "A1 period 1, bin 2",    212,         0.59,
+  "A1 period 2, bin 1",    166,         0.59,
+  "A1 period 2, bin 2",    210,         0.59
+)
+tab2_sim <- rxode2::rxSolve(
+  mod_er,
+  events = tab2 |> transmute(id = 1L, time = seq_along(auc_median), evid = 0L, AUC_VILAPRISAN = auc_median) |> as.data.frame()
+) |>
+  as.data.frame()
+tab2$pred_model <- tab2_sim$prob_amenorrhea
+# Largest difference 0.0061 (AUC 125); a mis-transcribed Pmax, EAUC50 or
+# gamma moves these predictions by several hundredths or more.
+stopifnot(all(abs(tab2$pred_model - tab2$pred_published) < 0.01))
+tab2 |>
+  mutate(pred_model = round(pred_model, 3)) |>
+  rename(
+    "Bin" = bin, "Median AUC(0-24)ss (ug*h/L)" = auc_median,
+    "Published prediction" = pred_published, "Packaged model" = pred_model
+  ) |>
+  knitr::kable(caption = "Sutter 2022 Table 2 predicted probabilities vs the packaged model.")
+```
+
+## Supplementary Table 8: patients reaching a fraction of Pmax
+
+Supplementary Table 8 gives the percentage of patients whose steady-state AUC
+reaches the exposure giving 75, 80, 90 or 95% of Pmax, by dose. That exposure
+is `EAUC50 * (x / (1 - x))^(1/gamma)`; the percentage then depends only on the
+distribution of CL/F. Because the population the authors simulated is not
+stated, the comparison is made in two ways:
+
+* a closed form, `P(AUC > E) = Phi((log(1000 * dose / E) - log(CL)) / omega)`,
+  for a non-obese patient (CL/F = 13.4 L/h, omega^2 = 0.142), and
+* the simulated cohort above, whose individual CL/F (with BMI effect and IIV)
+  is applied to every dose (linear PK).
+
+```{r table-s8}
+s8_published <- tibble::tribble(
+  ~dose, ~p75, ~p80, ~p90, ~p95,
+  0.5,   23,   18,   8,    3,
+  1,     86,   81,   64,   45,
+  2,     99,   99,   98,   95,
+  3,     99,   99,   99,   99,
+  4,     99,   99,   99,   99
+) |>
+  pivot_longer(-dose, names_to = "level", values_to = "published")
+
+frac <- c(p75 = 0.75, p80 = 0.80, p90 = 0.90, p95 = 0.95)
+pars_pk <- rxode2::rxode(readModelDb("Sutter_2022_vilaprisan"))
+cl_typ <- exp(pars_pk$theta[["lcl"]])
+om_cl <- sqrt(pars_pk$omega["etalcl", "etalcl"])
+
+s8 <- s8_published |>
+  mutate(
+    e_target = eauc50 * (frac[level] / (1 - frac[level]))^(1 / gam),
+    closed_form = 100 * pnorm((log(1000 * dose / e_target) - log(cl_typ)) / om_cl),
+    simulated = vapply(
+      seq_along(dose),
+      function(i) 100 * mean(1000 * dose[i] / cl_ind$cl >= e_target[i]),
+      numeric(1)
+    )
+  )
+
+# The closed form uses no random draws, so the bound is tight: every cell
+# within 3 percentage points of the published value (largest difference 2.3).
+stopifnot(max(abs(s8$closed_form - s8$published)) < 3)
+# The simulated cohort includes obese patients (lower CL/F, higher AUC) and
+# sampling noise from 400 subjects; check the centre and a robust envelope.
+stopifnot(
+  abs(median(s8$simulated - s8$published)) < 5,
+  quantile(abs(s8$simulated - s8$published), 0.9) < 12
+)
+
+s8 |>
+  mutate(
+    level = sub("p", "", level),
+    closed_form = round(closed_form),
+    simulated = round(simulated)
+  ) |>
+  select(dose, level, published, closed_form, simulated) |>
+  rename(
+    "Dose (mg/day)" = dose, "% of Pmax" = level,
+    "Published (%)" = published, "Closed form, non-obese (%)" = closed_form,
+    "Simulated cohort (%)" = simulated
+  ) |>
+  knitr::kable(caption = "Percentage of patients reaching a fraction of Pmax (Sutter 2022 Supplementary Table 8).")
+```
+
+The closed form for a non-obese patient reproduces Supplementary Table 8 within
+about 2 percentage points in every cell, including the headline values quoted
+in the abstract and Discussion: 64% (model 66%) of patients reach 90% of Pmax at
+1 mg/day, and 98% (model 99%) at 2 mg/day. The simulated cohort, in which
+`r round(100 * mean(subjects$BMI >= 30))`% of patients are obese and therefore
+have higher exposure, gives higher percentages at 0.5 and 1 mg/day.
+
+# Assumptions and deviations
+
+- **Two files for two sequential models.** The E-R model was fitted to
+  individual AUC(0-24)ss values estimated with the popPK model, not jointly
+  with it. It is packaged as a separate model whose exposure input is the
+  `AUC_VILAPRISAN` covariate column; this article derives that column as
+  `1000 * dose / CL` from the PK model, which equals the steady-state AUC over a
+  once-daily interval (confirmed against PKNCA above).
+- **BMI enters as a dichotomy.** The paper treats BMI as categorical
+  (< 30 vs >= 30 kg/m^2). The model takes continuous `BMI` and applies the
+  0.773 factor when `BMI >= 30`, so users supply the raw value.
+- **Study indicator for residual error.** `STUDY_VILA_POC = 1` selects the
+  lower PoC-study residual error (23.5% vs 30.8%). It affects only the residual
+  error; set it to 0 to simulate patients.
+- **Covariates screened but not retained** (study and North America on V2/F,
+  fat-free mass, fat mass, age, race; Supplementary Methods) are listed under
+  `covariatesDataExcluded`. The study and North America effects were
+  significant but excluded by the authors so that the model applies to future,
+  less controlled settings.
+- **E-R likelihood.** The E-R model was fitted by maximum likelihood to binary
+  outcomes; it has no between-subject variability or residual error. A fixed
+  placeholder additive residual of 0.001 on `prob_amenorrhea` lets rxode2
+  attach an error model; it is not a published quantity. Binary outcomes can be
+  drawn with `rbinom(n, 1, prob_amenorrhea)`.
+- **Scale of Pmax and gamma.** Supplementary Table 7 prints Pmax, EAUC50 and
+  gamma on the natural scale; the parameters are stored as `lemax = log(Pmax)`,
+  `lauc50 = log(EAUC50)` and bare `hill = gamma`, which leaves the typical
+  values unchanged.
+- **Racial subgroup curves (Figure 2)** were shown graphically without
+  estimates and were not statistically different from the overall curve; they
+  are not packaged.
+- **Virtual cohort.** Body weight was simulated log-normal (median 70.4 kg,
+  log-SD 0.27, truncated to 37-153 kg) and height normal (mean 1.65 m, SD 0.07
+  m) to give a BMI distribution close to ASTEROID 1 (median 25.6 kg/m^2). These
+  distributions are the maintainers' approximation; the paper gives only
+  summary statistics.
+- **Supplementary Table 8 population.** The paper does not say which
+  population was simulated for Supplementary Table 8. A non-obese patient
+  reproduces it best; including obese patients raises the low-dose percentages
+  by several points at 0.5 and 1 mg/day.
+- **Inconsistencies in Table 2.** Two bins print a median outside their
+  min-max range (period 1 bin 3: median 192, range 141-177; A1 period 2 bin 1:
+  median 166, range 86.4-121). The model predictions at the printed medians
+  are on the plateau and match the published predictions regardless.
+- No erratum or correction notice for Sutter 2022 was found (checked
+  2026-12-28).

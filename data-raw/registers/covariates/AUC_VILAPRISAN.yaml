@@ -1,0 +1,24 @@
+names:
+- AUC_VILAPRISAN
+type: continuous
+scope: specific
+units: ug*h/L
+description: Individual steady-state daily (0-24 h) area under the plasma concentration-time
+  curve of vilaprisan, a selective progesterone receptor modulator, estimated from
+  a population PK model and supplied as a time-fixed exposure column to a sequentially
+  fitted exposure-response model that carries no PK compartments. 0 for placebo-treated
+  subjects.
+source_aliases:
+- alias: AUC(0-24)ss
+  note: '`AUC(0-24)ss` -- Sutter 2022 Equation 1 and Supplementary Table 7. No value
+    transformation.'
+  from: bullet
+example_models:
+- Sutter_2022_vilaprisan_amenorrhea.R
+notes: 'Reference: enters the sigmoid Emax `AUC^gamma / (AUC^gamma + EAUC50^gamma)`
+  with EAUC50 = 36.93 ug*h/L (Sutter 2022 Supplementary Table 7). Member of the `AUC_<DRUG>`
+  family. Compute it from `modellib(''Sutter_2022_vilaprisan'')` as individual `1000
+  * dose / cl` (dose in mg, CL/F in L/h) for once-daily dosing. ASTEROID 2 bin medians
+  after 2 mg/day: 122-243 ug*h/L (Sutter 2022 Table 2).'
+gloss: canonical for steady-state daily AUC(0-24) of vilaprisan
+section: Drug exposure metrics
