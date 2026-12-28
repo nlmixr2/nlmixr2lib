@@ -1,0 +1,25 @@
+names:
+- phsp27_lps_inhibition
+role: Percent (nominally 0-100) inhibition of ex vivo lipopolysaccharide (LPS)-stimulated
+  phosphorylation of heat shock protein 27 (p-HSP27, the MK2 downstream substrate)
+  in human whole blood, relative to the subject's zero-drug-concentration baseline,
+  used as the PD output of an inhibitory Imax concentration-response model. Observed
+  from `imax * C / (ic50 + C)` driven by the drug plasma concentration, with `imax`
+  the maximum percent inhibition.
+source_aliases:
+- alias: phsp27_lps_inhibition
+  note: '`percent inhibition of LPS-stimulated p-HSP27`, `HSP27 phosphorylation inhibition`
+    -- translate to `phsp27_lps_inhibition` and keep in PERCENT (0-100), as the source
+    estimates Imax in percent.'
+  from: header
+example_models: Gordon_2021_zunsemetinib_phsp27.R
+notes: 'Spelled out and kept in percent per the 2026-12-28 maintainer ruling on the
+  Gordon 2021 ATI-450 outputs (cf. `hydroxyapatite_inhibition`, also percent). An ex
+  vivo whole-blood LPS-stimulation assay readout of target-biomarker modulation (MK2
+  activity), not an in-vivo signalling state. The fractional convention of `herg_inh`
+  is that entry''s own; these outputs follow the source scale instead. An ex vivo assay
+  output: models observing it carry no inter-individual variability and typically no
+  residual error. Siblings: `tnf_lps_inhibition`, `il1b_lps_inhibition`,
+  `il6_lps_inhibition`, `il8_lps_inhibition`.'
+gloss: canonical ex vivo LPS-stimulated p-HSP27 phosphorylation inhibition PD output (percent)
+section: Paper-specific PD-endpoint output states
