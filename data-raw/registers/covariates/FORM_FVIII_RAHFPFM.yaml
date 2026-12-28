@@ -1,0 +1,24 @@
+names:
+- FORM_FVIII_RAHFPFM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = antihemophilic factor (recombinant) plasma/albumin-free method (rAHF-PFM;
+  Advate); 0 = BAY 81-8973 (Kovaltry, full-length unmodified recombinant human factor
+  VIII). Per-record binary indicator for crossover or product-switch FVIII PK datasets.
+reference_category: 0 (BAY 81-8973 / Kovaltry).
+source_aliases:
+- alias: ADV
+  note: '`ADV` (Shah 2017 Table 3 superscripts `Delta CL^ADV`, `Delta V2^ADV`; prose
+    `rAHF-PFM`).'
+  from: header
+example_models: Shah_2017_BAY81_8973.R
+notes: Member of the `FORM_FVIII_<product>` family; uses the non-proprietary designation
+  (`rAHF-PFM`) rather than the trade name (`Advate`). Time-varying within subject
+  across crossover periods or simulated product switches (e.g., switching from rAHF-PFM
+  prophylaxis to BAY 81-8973 prophylaxis). Distinct from `FORM_FVIII_RECOMB_FULLLENGTH`,
+  as both BAY 81-8973 and rAHF-PFM are full-length recombinant FVIII concentrates
+  that differ in glycosylation / sialic-acid capping and PK disposition.
+gloss: canonical for rAHF-PFM (Advate) vs BAY 81-8973 (Kovaltry) recombinant factor
+  VIII product indicator
+section: Formulation / assay / study

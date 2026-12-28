@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Rubinson 2017 Bacillus anthracis protective antigen toxin-kinetic model ([doi:10.1371/currents.outbreaks.7896c43f69838f17ce1c2c372e79d55d](https://doi.org/10.1371/currents.outbreaks.7896c43f69838f17ce1c2c372e79d55d)) -- human inhalational anthrax extrapolated from rabbit and cynomolgus macaque spore-challenge studies (structure and variability from Corey 2013; registers the canonical output `protective_antigen`).
+- Add Shah 2017 BAY 81-8973 vs rAHF-PFM ([doi:10.1007/s40262-016-0492-2](https://doi.org/10.1007/s40262-016-0492-2)) -- adult males with severe hemophilia A (registers the covariate `FORM_FVIII_RAHFPFM`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
