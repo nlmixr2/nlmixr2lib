@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Kim 2022 remimazolam ([doi:10.17085/apm.21121](https://doi.org/10.17085/apm.21121)) -- ASA I-II Korean adult surgical patients undergoing general anesthesia (documents the `prob_ror` probability output).
+- Add Myzithras 2022 anti-IL-11 monoclonal antibody mechanistic PK/PD (TMDD) models for mouse, cynomolgus monkey, and human ([doi:10.1080/19420862.2022.2104153](https://doi.org/10.1080/19420862.2022.2104153)) -- five-state explicit soluble-IL-11 binding QSP models parameterized with Simoa SP-X healthy-control baseline IL-11 measurements.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
