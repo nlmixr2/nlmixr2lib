@@ -183,7 +183,7 @@ Wallender_2021_piperaquine <- function() {
     # paper labels this parameter "theta Post menstrual age EC50" and
     # defines it as "the PMA when maturation reaches 50%", which is the
     # canonical maturation half-time.
-    ltm50_cl <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (week)")               # Table 2 theta Post menstrual age EC50 = 96 weeks (15.4% RSE, 95% CI 73-130)
+    ltmat50 <- log(96) ; label("Postmenstrual age at which the maturation of piperaquine clearance is half-maximal (week)")               # Table 2 theta Post menstrual age EC50 = 96 weeks (15.4% RSE, 95% CI 73-130)
 
     # ------------------------------------------------------------------
     # RELATIVE ORAL BIOAVAILABILITY -- Eq. 2 and Table 2 footnote d:
@@ -283,7 +283,7 @@ Wallender_2021_piperaquine <- function() {
     # Eq. 1 maturation term: PMA / (PMA + theta_PMA_EC50), postmenstrual
     # age in weeks. Approaches 1 as maturation completes, so exp(lcl) is
     # the fully mature clearance.
-    mat_cl <- PAGE / (PAGE + exp(ltm50_cl))
+    mat_cl <- PAGE / (PAGE + exp(ltmat50))
 
     # Between-occasion variability on bioavailability. OCC outside
     # 1..25 zeroes every indicator and gives the occasion-free value.

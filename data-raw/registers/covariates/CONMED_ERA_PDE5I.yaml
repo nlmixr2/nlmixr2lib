@@ -1,0 +1,27 @@
+names:
+- CONMED_ERA_PDE5I
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient is on both a concomitant endothelin-receptor-antagonist (ERA)
+  and a phosphodiesterase type 5 inhibitor (PDE5I) as PAH therapy; 0 = otherwise.
+  Time-fixed per subject for the PK/PD analysis.
+reference_category: 0 (PAH-comedication-naive OR on ERA alone OR on PDE5I alone; mutually
+  exclusive with `CONMED_ERA` and `CONMED_PDE5I`).
+source_aliases:
+- alias: PAHCOMED
+  note: '`PAHCOMED` category 3 ("ERA and PDE5 inh.") -- decomposed from the categorical
+    `PAHCOMED` source column with levels {naive, ERA, PDE5, ERA+PDE5} in `Krause_2017_selexipag.R`.'
+  from: bullet
+example_models:
+- Krause_2017_selexipag.R
+- Axelsen_2024_selexipag_adult.R
+- Axelsen_2024_selexipag_pediatric.R
+notes: Used together with `CONMED_ERA` and `CONMED_PDE5I` to decompose a four-level
+  PAH-comedication categorical (naive / ERA-only / PDE5-only / ERA-and-PDE5) into
+  three orthogonal mutually-exclusive binary indicators. The standalone combined-stratum
+  coefficient (rather than a product of class-level indicator effects) preserves Krause
+  2017's full categorical-effect parameterisation. Specific scope because the indicator's
+  semantics are tied to the GRIPHON study's PAH-comedication taxonomy.
+gloss: canonical for concomitant ERA + PDE5-inhibitor combination indicator in PAH
+section: Concomitant / prior medication

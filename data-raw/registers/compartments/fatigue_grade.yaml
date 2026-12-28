@@ -1,0 +1,6 @@
+names:
+- fatigue_grade
+role: Fatigue grade PD output (Hansson 2013c sunitinib).
+example_models: Hansson_2013c_sunitinib.R
+gloss: canonical fatigue grade
+section: Paper-specific PD-endpoint output states

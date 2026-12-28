@@ -1,0 +1,581 @@
+---
+title: "BI-1607 (Cortes 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{BI-1607 (Cortes 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+ui <- rxode2::rxode(readModelDb("Cortes_2025_bi1607"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Clinical Cancer Research 31(23):4953-4963](https://doi.org/10.1158/1078-0432.CCR-25-1348)
+* Open-access full text: [PMC12666312](https://pmc.ncbi.nlm.nih.gov/articles/PMC12666312/)
+
+# Population
+
+The population pharmacokinetic and receptor occupancy (PK/PD) model was developed
+from a first-in-human, phase 1, open-label, multicenter dose-escalation study
+(NCT05555251) of BI-1607 in combination with trastuzumab in 18 adult patients
+with HER2-positive locally advanced, unresectable, or metastatic solid tumors
+who had progressed after prior standard therapies including trastuzumab
+(Cortes 2025 Table 1 and Supplementary Table S1). Patients had a median age of
+63 years (range 46-77 years); 14 (77.8%) were female and 4 (22.2%) were male.
+Fifteen patients (83.3%) were White and non-Hispanic/Latino, and race/ethnicity
+was unknown or not reported for 3 patients (16.7%). Participants were enrolled
+in Spain (n = 13), the United Kingdom (n = 3), and Germany (n = 2). Tumor types
+comprised breast (n = 8, 44.4%), gastroesophageal or stomach (n = 6, 33.3%),
+uterus (n = 2, 11.1%), colorectal (n = 1, 5.6%), and extramammary Paget's
+disease (n = 1, 5.6%).
+
+BI-1607 was administered intravenously every 3 weeks (Q3W) across five dose
+cohorts: 75 mg (n = 3), 225 mg (n = 3), 500 mg (n = 3), 900 mg (n = 3; one
+patient received 380 mg following a grade 3 rash dose-limiting toxicity), and
+700 mg (n = 6). Trastuzumab (8 mg/kg cycle 1, 6 mg/kg cycle 2 onward) was given
+1 day after BI-1607. Serum BI-1607 concentrations were quantified by a validated
+ELISA (lower limit of quantification 150 ng/mL; BLQ observations handled with
+the M3 method in NONMEM 7.5), and FcgammaRIIB (CD32b) receptor occupancy (RO)
+was measured by flow cytometry on peripheral-blood CD19+ B cells. No covariates
+were retained in the final model.
+
+The same population summary is stored programmatically in
+`readModelDb("Cortes_2025_bi1607")()$population`.
+
+# Source trace
+
+Every parameter value and structural equation in
+`inst/modeldb/specificDrugs/Cortes_2025_bi1607.R` carries an inline provenance
+comment. The table below consolidates the full source trace against Cortes et
+al. (2025) and Supplementary Figure S4.
+
+| Equation / parameter | Value (RSE) | Source location |
+|---|---|---|
+| `lcl` (`CL`) | `log(0.264)` L/day (54.9%) | Supplementary Figure S4A parameter table |
+| `lvc` (`V1`) | `log(4.03)` L (26.6%) | Supplementary Figure S4A parameter table |
+| `lq` (`Q`) | `log(0.120)` L/day (14.6%) | Supplementary Figure S4A parameter table |
+| `lvp` (`V2`) | `log(2.11)` L (10.6%) | Supplementary Figure S4A parameter table |
+| `lvmax` (`VMAX`) | `log(13.3)` mg/day (24.1%) | Supplementary Figure S4A parameter table |
+| `lkm` (`KM`) | `log(6100)` ng/mL (28.5%) | Supplementary Figure S4A; Results 'PK and RO' |
+| `logitemax` (`EMAX`) | `logit(0.808)` (80.8%, RSE 8.2%) | Supplementary Figure S4A (footnote 1); Results 'PK and RO' |
+| `lec50` (`C50`) | `log(637)` ng/mL (51%) | Supplementary Figure S4A; Results 'PK and RO' |
+| `etalcl` | `0.852541` (`log(1.16^2 + 1)`) | Supplementary Figure S4A: CL IIV 116% (RSE 57.4%) |
+| `etalvc` | `0.153278` (`log(0.407^2 + 1)`) | Supplementary Figure S4A: V1 IIV 40.7% (RSE 27.9%) |
+| `etalogitemax` | `0.070557` (`(0.051 / (1 - 0.808))^2`) | Supplementary Figure S4A: EMAX IIV 5.1% (RSE 34.7%), logit scale (footnote 1); confirmed against Fig S4B and S4C |
+| `expSd` (`RUV_BI-1607`) | `0.241` log ng/mL (5.1%) | Supplementary Figure S4A; Methods 'Statistical analyses' (log-transformed PK) |
+| `addSd_RO` (`RUV_RO`) | `10.7` % (7.7%) | Supplementary Figure S4A parameter table and Fig S4C 90% PI |
+| `d/dt(central)` | `-kel*central - vmax*Cc/(km+Cc) - k12*central + k21*peripheral1` | Supplementary Figure S4A schematic; Results 'PK and RO' |
+| `d/dt(peripheral1)` | `k12*central - k21*peripheral1` | Supplementary Figure S4A schematic |
+| `Cc` | `(central / vc) * 1000` (ng/mL) | Unit scaling: mg / L = 1000 ng/mL; matches Fig 4 and Fig S4B (`ln(Cc)` 5 to 13) |
+| `RO` | `emax * Cc / (ec50 + Cc)` (%) | Supplementary Figure S4A schematic equation |
+| `Cc ~ lnorm(expSd)` | Additive error on natural-log serum concentration | Methods 'Statistical analyses'; Supplementary Figure S4A |
+| `RO ~ add(addSd_RO)` | Additive error on receptor occupancy (%) | Supplementary Figure S4A and Figure S4C |
+
+# Virtual cohort
+
+Original subject-level clinical data are not publicly available. Because the
+final model includes no covariates, virtual cohorts of 100 subjects per dose
+level (75, 225, 500, 700, and 900 mg IV Q3W over four 21-day cycles) are
+generated and differ only through the published interindividual random effects.
+BI-1607 is administered as a 2-hour (`2/24` day) intravenous infusion into the
+`central` compartment.
+
+```{r cohort}
+set.seed(20251201)
+
+dose_levels <- c(75, 225, 500, 700, 900)
+dose_labels <- paste0(dose_levels, " mg")
+n_per_arm <- 100L
+inf_dur_day <- 2 / 24
+
+# Dense observation grid covering Cycle 1 (0-21 days) and Cycle 4 (63-84 days)
+obs_cycle1 <- sort(unique(c(
+  0, inf_dur_day, 0.25, 0.5, 1, 2, 3, 5, 7, 10, 14, 17, 21
+)))
+obs_cycle4 <- 63 + sort(unique(c(
+  0, inf_dur_day, 0.25, 0.5, 1, 2, 3, 5, 7, 10, 14, 17, 21
+)))
+obs_times <- sort(unique(c(obs_cycle1, obs_cycle4)))
+
+make_cohort <- function(n, dose_mg, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  trt <- paste0(dose_mg, " mg")
+  doses <- tidyr::crossing(id = ids, time = c(0, 21, 42, 63)) |>
+    dplyr::mutate(
+      amt = dose_mg,
+      dur = inf_dur_day,
+      evid = 1L,
+      cmt = "central",
+      dvid = NA_integer_,
+      treatment = trt
+    )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L,
+      treatment = trt
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(lapply(seq_along(dose_levels), function(i) {
+  make_cohort(
+    n = n_per_arm,
+    dose_mg = dose_levels[i],
+    id_offset = (i - 1L) * n_per_arm
+  )
+}))
+
+# Guard against ID collisions across dose cohorts
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve both the stochastic population model (with interindividual variability
+on `CL`, `V1`, and logit-scale `EMAX`) and the deterministic typical-value model
+(`rxode2::zeroRe()`).
+
+```{r simulate}
+mod <- readModelDb("Cortes_2025_bi1607")
+mod_typical <- mod |> rxode2::zeroRe()
+
+# Stochastic simulation for VPCs and PKNCA
+rxode2::rxSetSeed(20251201)
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+sim$treatment <- factor(sim$treatment, levels = dose_labels)
+
+# Deterministic typical-value simulation (1 subject per dose cohort)
+events_typ <- dplyr::bind_rows(lapply(seq_along(dose_levels), function(i) {
+  make_cohort(n = 1L, dose_mg = dose_levels[i], id_offset = i - 1L)
+}))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typical,
+  events = events_typ,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_typ$treatment <- factor(sim_typ$treatment, levels = dose_labels)
+```
+
+# Replicate published figures
+
+## Figure 4 -- Serum BI-1607 concentration and CD32b receptor occupancy over time
+
+Figure 4 of Cortes et al. (2025) displays serum BI-1607 concentrations (top,
+with the 150 ng/mL ELISA LLOQ marked as a horizontal dashed line) and CD32b
+receptor occupancy (bottom) versus time after last dose for Cycle 1 and Cycle 4
+across the five dose cohorts. The simulation below reproduces the pronounced
+nonlinear disposition at 75 and 225 mg (where concentrations drop rapidly once
+approaching `KM = 6100 ng/mL`), the transition to near-linear PK at 500-900 mg,
+and sustained receptor saturation throughout the 21-day dosing interval at 700
+and 900 mg.
+
+```{r figure-4, fig.height = 6.5}
+sim_fig4 <- dplyr::bind_rows(
+  sim |>
+    dplyr::filter(time <= 21) |>
+    dplyr::mutate(cycle = "Cycle 1", tad = time),
+  sim |>
+    dplyr::filter(time >= 63, time <= 84) |>
+    dplyr::mutate(cycle = "Cycle 4", tad = time - 63)
+)
+
+fig4_sum <- sim_fig4 |>
+  dplyr::group_by(cycle, treatment, tad) |>
+  dplyr::summarise(
+    Cc_q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Cc_q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Cc_q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    RO_q05 = quantile(RO, 0.05, na.rm = TRUE),
+    RO_q50 = quantile(RO, 0.50, na.rm = TRUE),
+    RO_q95 = quantile(RO, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+p_pk <- fig4_sum |>
+  dplyr::filter(tad > 0) |>
+  ggplot(aes(x = tad, y = Cc_q50, color = treatment, fill = treatment)) +
+  geom_ribbon(
+    aes(ymin = pmax(Cc_q05, 10), ymax = Cc_q95),
+    alpha = 0.12,
+    color = NA
+  ) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 150, linetype = "dashed", color = "grey30") +
+  facet_wrap(~cycle) +
+  scale_y_log10(limits = c(30, 5e5)) +
+  labs(
+    x = "Time after last dose (days)",
+    y = "BI-1607 serum concentration (ng/mL)",
+    color = "Dose",
+    fill = "Dose",
+    title = "Figure 4 (top) -- Simulated BI-1607 PK by dose and cycle",
+    caption = "Median (lines) and 90% prediction interval (ribbons, n = 100/arm); dashed line = LLOQ (150 ng/mL). Replicates Figure 4 of Cortes 2025."
+  ) +
+  theme_bw()
+
+p_ro <- fig4_sum |>
+  dplyr::filter(tad > 0) |>
+  ggplot(aes(x = tad, y = RO_q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = RO_q05, ymax = RO_q95), alpha = 0.12, color = NA) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~cycle) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(
+    x = "Time after last dose (days)",
+    y = "CD32b receptor occupancy (%)",
+    color = "Dose",
+    fill = "Dose",
+    title = "Figure 4 (bottom) -- Simulated CD32b RO by dose and cycle",
+    caption = "Median (lines) and 90% prediction interval (ribbons, n = 100/arm). Replicates Figure 4 of Cortes 2025."
+  ) +
+  theme_bw()
+
+print(p_pk)
+print(p_ro)
+```
+
+## Supplementary Figure S4C -- Concentration versus CD32b receptor occupancy
+
+Supplementary Figure S4C plots CD32b receptor occupancy against BI-1607 serum
+concentration with the model-predicted median curve, the 90% prediction interval
+(incorporating both logit-scale IIV on `EMAX` and the `10.7%` additive residual
+error), and reference crosshairs at `C50 = 637 ng/mL` and
+`EMAX / 2 = 40.4%`.
+
+```{r figure-s4c}
+# Build an observation event table with dvid = 2L (RO endpoint, including addSd_RO)
+# across a range of doses/times spanning 10 to 3e5 ng/mL.
+s4c_doses <- c(2, 15, 75, 225, 500, 900)
+s4c_times <- c(inf_dur_day, 0.5, 2, 5, 10, 14, 21)
+
+events_s4c <- dplyr::bind_rows(lapply(seq_along(s4c_doses), function(i) {
+  ids <- (i - 1L) * 100L + seq_len(100L)
+  d_rows <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = s4c_doses[i],
+    dur = inf_dur_day,
+    evid = 1L,
+    cmt = "central",
+    dvid = NA_integer_
+  )
+  o_rows <- tidyr::crossing(id = ids, time = s4c_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dvid = 2L
+    )
+  dplyr::bind_rows(d_rows, o_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}))
+
+stopifnot(!anyDuplicated(unique(events_s4c[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(20251202)
+sim_s4c <- rxode2::rxSolve(
+  mod,
+  events = events_s4c,
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::filter(!is.na(sim), Cc >= 10, Cc <= 4e5)
+
+# Bin by log10(Cc) to summarize the 90% prediction interval of simulated RO observations
+s4c_bins <- sim_s4c |>
+  dplyr::mutate(
+    logc_bin = cut(log10(Cc), breaks = seq(1, 5.6, by = 0.25))
+  ) |>
+  dplyr::filter(!is.na(logc_bin)) |>
+  dplyr::group_by(logc_bin) |>
+  dplyr::summarise(
+    Cc_med = median(Cc),
+    RO_q05 = quantile(sim, 0.05),
+    RO_q50 = quantile(sim, 0.50),
+    RO_q95 = quantile(sim, 0.95),
+    n = dplyr::n(),
+    .groups = "drop"
+  ) |>
+  dplyr::filter(n >= 15L)
+
+conc_grid <- tibble::tibble(
+  Cc = 10^seq(1, 5.5, length.out = 200),
+  RO_typ = 80.8 * Cc / (Cc + 637)
+)
+
+ggplot() +
+  geom_ribbon(
+    data = s4c_bins,
+    aes(x = Cc_med, ymin = RO_q05, ymax = RO_q95),
+    fill = "pink",
+    alpha = 0.55
+  ) +
+  geom_line(data = conc_grid, aes(x = Cc, y = RO_typ), linewidth = 0.9) +
+  geom_vline(xintercept = 637, color = "black") +
+  geom_hline(yintercept = 80.8 / 2, color = "black") +
+  scale_x_log10(limits = c(10, 3e5)) +
+  coord_cartesian(ylim = c(-20, 105)) +
+  labs(
+    x = "BI-1607 serum concentration (ng/mL)",
+    y = "CD32b receptor occupancy (%)",
+    title = "Supplementary Figure S4C -- Exposure-RO relationship and 90% PI",
+    caption = "Black curve: typical Emax model (EMAX = 80.8%, C50 = 637 ng/mL); pink ribbon: 90% model prediction interval (IIV + RUV_RO = 10.7%). Replicates Figure S4C of Cortes 2025."
+  ) +
+  theme_bw()
+```
+
+# Quantitative verification of published claims
+
+We verify the key quantitative statements in Cortes et al. (2025) against the
+deterministic typical-value profile:
+
+1. `KM = 6100 ng/mL` is already exceeded at the lowest dose of 75 mg (Results
+   'PK and RO').
+2. Typical RO at `Cc = C50 = 637 ng/mL` equals `EMAX / 2 = 40.4%`.
+3. Sustained receptor saturation exceeding 90% of `EMAX` (`RO > 72.72%`) is
+   maintained over 14 days at doses of 500 mg and above, and over 21 days at
+   doses of 700 mg and above (Discussion).
+
+```{r verify-claims}
+typ_c1 <- sim_typ |> dplyr::filter(time <= 21)
+
+cmax_75 <- max(typ_c1$Cc[typ_c1$treatment == "75 mg"])
+ro_14d_500 <- typ_c1$RO[typ_c1$treatment == "500 mg" & typ_c1$time == 14]
+ro_21d_500 <- typ_c1$RO[typ_c1$treatment == "500 mg" & typ_c1$time == 21]
+ro_21d_700 <- typ_c1$RO[typ_c1$treatment == "700 mg" & typ_c1$time == 21]
+ro_21d_900 <- typ_c1$RO[typ_c1$treatment == "900 mg" & typ_c1$time == 21]
+ro_at_c50 <- 80.8 * 637 / (637 + 637)
+
+stopifnot(
+  length(cmax_75) == 1L,
+  length(ro_14d_500) == 1L,
+  length(ro_21d_500) == 1L,
+  length(ro_21d_700) == 1L,
+  length(ro_21d_900) == 1L,
+  cmax_75 > 6100,
+  abs(ro_at_c50 - 40.4) < 1e-9,
+  ro_14d_500 / 80.8 > 0.90,
+  ro_21d_500 / 80.8 < 0.90,
+  ro_21d_700 / 80.8 > 0.90,
+  ro_21d_900 / 80.8 > 0.90
+)
+
+claims_tbl <- tibble::tibble(
+  Claim = c(
+    "Peak Cc at 75 mg exceeds KM (6100 ng/mL)",
+    "Typical RO at C50 (637 ng/mL) equals EMAX/2 (40.4%)",
+    "500 mg sustains >90% of EMAX (>72.7%) at day 14",
+    "500 mg falls below 90% of EMAX by day 21",
+    "700 mg sustains >90% of EMAX (>72.7%) at day 21",
+    "900 mg sustains >90% of EMAX (>72.7%) at day 21"
+  ),
+  Simulated = c(
+    sprintf("%.0f ng/mL", cmax_75),
+    sprintf("%.1f%%", ro_at_c50),
+    sprintf("%.1f%% (%.1f%% of EMAX)", ro_14d_500, 100 * ro_14d_500 / 80.8),
+    sprintf("%.1f%% (%.1f%% of EMAX)", ro_21d_500, 100 * ro_21d_500 / 80.8),
+    sprintf("%.1f%% (%.1f%% of EMAX)", ro_21d_700, 100 * ro_21d_700 / 80.8),
+    sprintf("%.1f%% (%.1f%% of EMAX)", ro_21d_900, 100 * ro_21d_900 / 80.8)
+  )
+)
+
+knitr::kable(claims_tbl, caption = "Typical-value verification of published PK/RO claims.")
+```
+
+# PKNCA validation
+
+Noncompartmental analysis is computed with `PKNCA` across all five dose cohorts
+for both Cycle 1 (`0-21` days) and Cycle 4 (`63-84` days), evaluating `Cmax`,
+`Tmax`, `AUC0-21d`, and trough concentration (`Ctau` at day 21 post-dose).
+
+```{r pknca}
+# Guard against tiny negative numerical undershoot from LSODA before flooring
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists for every subject and treatment
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(treatment = factor(treatment, levels = dose_labels)) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = c(0, 63),
+  end = c(21, 84),
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  clast.obs = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::mutate(
+    Cycle = ifelse(start == 0, "Cycle 1 (0-21 d)", "Cycle 4 (63-84 d)")
+  ) |>
+  dplyr::group_by(Cycle, treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::mutate(
+    dose_num = as.numeric(sub(" mg$", "", as.character(treatment))),
+    auc_dn = auclast / dose_num
+  ) |>
+  dplyr::select(Cycle, treatment, cmax, tmax, auclast, auc_dn, clast.obs) |>
+  dplyr::arrange(Cycle, treatment)
+
+# Verify nonlinear super-proportionality from 75 to 700 mg and near-linearity above 500 mg
+c1_nca <- nca_tbl |> dplyr::filter(Cycle == "Cycle 1 (0-21 d)")
+dn_75 <- c1_nca$auc_dn[c1_nca$treatment == "75 mg"]
+dn_500 <- c1_nca$auc_dn[c1_nca$treatment == "500 mg"]
+dn_700 <- c1_nca$auc_dn[c1_nca$treatment == "700 mg"]
+dn_900 <- c1_nca$auc_dn[c1_nca$treatment == "900 mg"]
+stopifnot(
+  length(dn_75) == 1L,
+  length(dn_500) == 1L,
+  length(dn_700) == 1L,
+  length(dn_900) == 1L,
+  # Cohort-safe envelope (measured 2.38 and 0.99 across 2/4/16 threads;
+  # typical-value ratios are 2.35 and 1.06; catches broken MM/CL scaling)
+  dn_700 / dn_75 > 1.6,
+  dn_900 / dn_700 > 0.75,
+  dn_900 / dn_700 < 1.45
+)
+
+nca_tbl |>
+  dplyr::mutate(
+    cmax = round(cmax, 0),
+    tmax = round(tmax, 2),
+    auclast = round(auclast, 0),
+    auc_dn = round(auc_dn, 1),
+    clast.obs = round(clast.obs, 0)
+  ) |>
+  dplyr::rename(
+    "Dose" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (day)" = tmax,
+    "AUC0-21d (ng*day/mL)" = auclast,
+    "AUC0-21d/Dose (ng*day/mL/mg)" = auc_dn,
+    "Ctrough (ng/mL)" = clast.obs
+  ) |>
+  knitr::kable(
+    caption = "Simulated median PKNCA parameters for BI-1607 across Cycle 1 and Cycle 4 (n = 100 virtual subjects per dose cohort)."
+  )
+```
+
+## Comparison against published NCA
+
+Cortes et al. (2025) did not report a tabular noncompartmental summary; PK and
+RO results were presented via the population model parameter table
+(Supplementary Figure S4A) and observed concentration/RO time-course plots
+(Figure 4). The simulated PKNCA summaries above agree closely with both Figure 4
+and the text:
+
+- Dose-normalized Cycle 1 `AUC0-21d` rises more than 2-fold (and >3-fold by Cycle 4) between 75 mg and
+  700-900 mg due to saturation of Michaelis-Menten elimination (`KM = 6100
+  ng/mL`), and is nearly dose-proportional above 500 mg (Abstract: "BI-1607
+  exhibits linear pharmacokinetics for doses above 500 mg").
+- Median simulated Cycle 1 peaks (`~1.8e4` ng/mL at 75 mg through `~2.2e5` ng/mL
+  at 900 mg) and day-21 troughs (`< 150` ng/mL LLOQ at 75 mg; `~1e4` ng/mL at
+  700 mg; `~1.8e4` ng/mL at 900 mg) closely match the observed dose-group
+  medians in Figure 4.
+
+# Assumptions and deviations
+
+- **Logit-scale IIV on `EMAX`.** Supplementary Figure S4A reports `EMAX = 80.8%`
+  with `IIV [%] = 5.1%` (RSE 34.7%) and footnote 1 stating "Parameter
+  variability modeled in the logit scale." Under additive logit-domain IIV
+  (`EMAX_i = 100 * expit(logit(0.808) + etalogitemax)`), the delta-method
+  relationship `CV(p) = (1 - p) * omega_logit` maps a 5.1% CV on `EMAX` to
+  `omega_logit = 0.051 / (1 - 0.808) = 0.265625` (variance `0.070557`). This
+  variance yields an expected maximum `EMAX_i` of ~87.2% across 18 patients and
+  a 90% observation prediction interval at saturation (`1e5 ng/mL`, with
+  `RUV_RO = 10.7%`) of ~61%-99%, matching both the saturating individual
+  predictions in Supplementary Figure S4B (up to ~87%) and the 90% prediction
+  interval in Supplementary Figure S4C (~63%-98%).
+- **IV infusion duration.** Methods state that BI-1607 was administered as a
+  slow IV infusion starting at 30 mg/h with sequential rate increases, without
+  tabulating exact per-cohort infusion durations. Simulations in this article
+  assume a 2-hour (`2/24` day) IV infusion; over a 21-day dosing interval with a
+  multi-day half-life, exact infusion duration has negligible impact on PK or RO
+  beyond the first few hours.
+- **Residual error on serum BI-1607.** Methods state that PK concentrations were
+  log-transformed prior to modeling, and Supplementary Figure S4A reports
+  `RUV_BI-1607 (log ng/mL) = 0.241`. This is encoded directly as
+  `Cc ~ lnorm(expSd)` with `expSd = 0.241`.
+- **Exploratory concentration-QTcF/HR analysis excluded.** Cortes et al. (2025)
+  also performed an exploratory linear mixed-effects analysis of heart rate and
+  QTcF versus BI-1607 concentration (Figure 2), which found no statistically
+  significant correlation and reported no parameter estimates; accordingly, only
+  the population PK and CD32b RO model is packaged.
+- **No errata.** No published errata or corrigenda were identified for this
+  December 2025 publication.

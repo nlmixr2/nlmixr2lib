@@ -1,0 +1,468 @@
+---
+title: "Ranibizumab in rabbit eyes (Lamirande 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ranibizumab in rabbit eyes (Lamirande 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Lamirande_2026_ranibizumab_rabbit"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Lamirande_2026_ranibizumab_rabbit"))$description`
+* Article: <https://doi.org/10.1167/iovs.67.12.31> (open access, CC BY 4.0)
+* Supplement: Supplementary S1 (methods detail, Section G holds the population
+  model), S2 (individual aqueous-humour concentrations) and S3 (MRI ocular
+  measurements), all published with the article.
+* Meshes and geometry code: <https://github.com/patricia-lamirande/Individual-Eye-Pharmacokinetics-of-Ranibizumab>
+
+Lamirande et al. measured each rabbit's eye geometry by MRI and the
+ranibizumab concentration in each eye's aqueous humour after intravitreal
+injection, to test whether larger eyes retain the drug longer. The paper has
+three modelling layers:
+
+1. a **per-eye mono-exponential fit** (main-text Equation 3) estimated
+   separately for every eye by profile likelihood;
+2. a **population model** fitted in Monolix (Supplementary S1.G): a
+   one-compartment model with bolus input and first-order elimination,
+   between-animal variability on the elimination rate constant `k`, and
+   between-eye variability on `k` coded as inter-occasion variability (each
+   eye is an occasion);
+3. a **mean-first-passage-time (MFPT) diffusion model** of the vitreous
+   (main-text Equations 1-2), a partial differential equation on 3D
+   eye geometries solved by finite elements.
+
+The packaged model is layer 2, the only population model in the paper. Layer 1
+is the same structural model without random effects, estimated eye by eye, and
+its population summary (mean `V0` 17.1 mL, mean `lambda` 0.189 /day) is used
+below as a second reference. Layer 3 is a spatial PDE and cannot be written as
+an rxode2 ODE system (see "Not extracted").
+
+# Population
+
+Thirty-nine adult female New Zealand White rabbits, 23-27 weeks old and
+2.9-4.0 kg (mean 3.4 kg), were enrolled across three Roche studies (main text,
+Study Design and Table 1). Groups 2 and 3 received 0.5 mg ranibizumab in 30 uL
+intravitreally into both eyes, as a single dose (group 2) or three doses at 0,
+336 and 672 h (group 3); group 1 received vehicle. Aqueous humour was sampled
+serially in life for 12 weeks. PK data came from 33 animals; 378 in-life
+aqueous-humour samples were collected, 90 (24%) below the LLQ and omitted, and
+terminal ex-vivo samples were excluded as unreliable (Results; Supplementary
+S1.A).
+
+```{r population}
+str(readModelDb("Lamirande_2026_ranibizumab_rabbit")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (apparent ocular volume V) | log(14.6) mL | Supplementary S1.G, Table G1 `Vpop` |
+| `lkel` (elimination rate constant k) | log(0.00798) 1/h | Supplementary S1.G, Table G1 `kpop` |
+| `etalkel` (IIV on k) | 0.0474^2 = 0.00224676 | Table G1 `omega_k` (printed as an SD) |
+| `etaiov_kel_1`, `etaiov_kel_2` (between-eye IOV on k) | 0.0295^2 = 0.00087025 | Table G1 `gamma_k` (printed as an SD); S1.G "each eye of an individual treated as a separate occasion" |
+| No random effect on V | n/a | S1.G "IIV on V was removed from the final model" |
+| `expSd` (log-normal residual SD) | 0.26, fixed | Main text, Mathematical Methods for Parameter Estimation (`sigma = 0.26`); Supplementary S1.D |
+| `d/dt(central) = -k * central`, bolus input | n/a | S1.G structural model (one compartment, IV bolus, first-order elimination); main-text Equation 3 |
+| `Cc = central / V` | n/a | S1.G; main-text Equation 3 (`m / V0`) |
+| Half-life `ln 2 / k` | n/a | Main-text Equation 5 |
+
+# Typical-value checks
+
+The model is linear, so the typical-value solve has the closed form
+`C(t) = sum_i D / V * exp(-k (t - t_i))` of main-text Equation 3. The rxode2
+solve is checked against that sum for the paper's three-dose regimen.
+
+```{r typical}
+mod <- readModelDb("Lamirande_2026_ranibizumab_rabbit")
+mod_typ <- rxode2::zeroRe(mod)
+
+v_pop <- 14.6 # mL, Table G1
+k_pop <- 0.00798 # 1/h, Table G1
+dose_mg <- 0.5
+dose_times <- c(0, 336, 672) # h, Table 2 group 3
+
+obs_times <- seq(0, 84 * 24, by = 6)
+ev_md <- rxode2::et(amt = dose_mg, time = dose_times, cmt = "central") |>
+  rxode2::et(time = obs_times, cmt = "central") |>
+  as.data.frame() |>
+  dplyr::mutate(OCC = 1L)
+
+sim_md <- rxode2::rxSolve(mod_typ, events = ev_md) |> as.data.frame()
+
+closed_form <- function(t, tdose) {
+  vapply(t, function(tt) {
+    sum(dose_mg / v_pop * 1000 * exp(-k_pop * (tt - tdose[tdose <= tt])))
+  }, numeric(1))
+}
+sim_md$Cc_closed <- closed_form(sim_md$time, dose_times)
+
+# Same parameters on both sides: the difference is pure solver error.
+stopifnot(max(abs(sim_md$Cc / sim_md$Cc_closed - 1)) < 1e-4)
+
+t_half_day <- log(2) / k_pop / 24
+c0 <- dose_mg / v_pop * 1000
+data.frame(
+  quantity = c(
+    "Initial concentration D/V (ug/mL)",
+    "Typical half-life ln2/k (day)",
+    "Half-life reported in S1.G (day)",
+    "Mean per-eye MLE half-life, main text (day)"
+  ),
+  value = signif(c(c0, t_half_day, 3.58, 3.67), 4)
+) |>
+  knitr::kable()
+```
+
+The Table G1 typical `k` gives a half-life of
+`r round(t_half_day, 2)` days, 1.1% above the 3.58 days that Supplementary
+S1.G reports for the same estimate. The supplement does not say how 3.58 was
+computed; a half-life of 3.58 days corresponds to `k` = 0.00807 /h, which lies
+inside the reported range of the individual conditional-mode estimates
+(0.00718-0.00860 /h), so the reported figure may summarise the individual
+estimates rather than `kpop`. The difference is too small to affect any use of
+the model.
+
+```{r typical-assert}
+stopifnot(abs(t_half_day / 3.58 - 1) < 0.02)
+```
+
+The per-eye analysis (layer 1) gives a mean `V0` of 17.1 mL and a mean
+`lambda` of 0.189 /day (half-life 3.67 days). The population model's typical
+volume (14.6 mL) is 15% smaller and its half-life 1-2% shorter. That is
+expected: a mean of per-eye estimates is not the typical value of a
+mixed-effects fit, and the mixed-effects fit shrinks poorly informed eyes
+towards the population.
+
+# Replicate Figure 9
+
+Figure 9 of the paper shows the aqueous-humour concentrations of animal 263
+(single dose) and animal 351 (three doses), with the per-eye fits. The
+observations below are transcribed from Supplementary S2 (ng/mL, converted to
+ug/mL). Pre-dose samples were below the LLQ, and the 1680-h samples are the
+terminal ex-vivo samples that the authors excluded from fitting; both are
+omitted. The curves are the packaged model's typical-value prediction, not the
+per-eye fits, so each eye can sit above or below its curve.
+
+```{r fig9-data}
+fig9_obs <- tibble::tribble(
+  ~animal, ~eye, ~time_h, ~conc_ng_ml,
+  263, "Left", 96, 13273.56897,
+  263, "Right", 96, 15496.01567,
+  263, "Left", 240, 3113.63232,
+  263, "Right", 240, 4504.74306,
+  263, "Left", 504, 874.93935,
+  263, "Right", 504, 911.78227,
+  263, "Right", 840, 31.87224,
+  263, "Left", 840, 19.82456,
+  263, "Right", 1176, 1.17977,
+  263, "Left", 1176, 0.84844,
+  351, "Right", 72, 15655.80524,
+  351, "Left", 72, 18193.77414,
+  351, "Right", 240, 4492.88131,
+  351, "Left", 240, 6839.96089,
+  351, "Right", 336, 2200.65526,
+  351, "Left", 336, 3727.49274,
+  351, "Right", 672, 1977.82638,
+  351, "Left", 672, 3425.44086,
+  351, "Right", 1008, 2700.67874,
+  351, "Left", 1008, 2988.40933,
+  351, "Right", 1344, 111.07791,
+  351, "Left", 1344, 163.98489
+) |>
+  dplyr::mutate(
+    Cc = conc_ng_ml / 1000,
+    panel = ifelse(animal == 263, "Animal 263 (single dose)", "Animal 351 (three doses)")
+  )
+```
+
+```{r fig9, fig.width = 8, fig.height = 4, fig.cap = "Replicates Figure 9 (log-linear panels) of Lamirande 2026: typical-value prediction (line) with observed aqueous-humour concentrations of both eyes."}
+ev_sd <- rxode2::et(amt = dose_mg, time = 0, cmt = "central") |>
+  rxode2::et(time = obs_times, cmt = "central") |>
+  as.data.frame() |>
+  dplyr::mutate(OCC = 1L)
+sim_sd <- rxode2::rxSolve(mod_typ, events = ev_sd) |> as.data.frame()
+
+typ_curves <- dplyr::bind_rows(
+  sim_sd |> dplyr::mutate(panel = "Animal 263 (single dose)"),
+  sim_md |> dplyr::mutate(panel = "Animal 351 (three doses)")
+) |>
+  dplyr::filter(Cc > 1e-4)
+
+ggplot() +
+  geom_line(data = typ_curves, aes(time / 24, Cc)) +
+  geom_point(data = fig9_obs, aes(time_h / 24, Cc, shape = eye, colour = eye), size = 2) +
+  scale_y_log10() +
+  facet_wrap(~panel) +
+  labs(x = "Time (days)", y = "Ranibizumab in aqueous humour (ug/mL)", colour = "Eye", shape = "Eye") +
+  theme_bw()
+```
+
+```{r fig9-assert}
+# The 336 h and 672 h samples of animal 351 are PRE-DOSE troughs, taken just
+# before the second and third injections, so they reflect only the doses
+# given strictly before the sample time. Compare against a prediction that
+# excludes a same-time dose (`<`, not `<=`).
+closed_form_predose <- function(t, tdose) {
+  vapply(t, function(tt) {
+    sum(dose_mg / v_pop * 1000 * exp(-k_pop * (tt - tdose[tdose < tt])))
+  }, numeric(1))
+}
+fig9_cmp <- fig9_obs |>
+  dplyr::mutate(
+    pred = ifelse(
+      animal == 263,
+      closed_form_predose(time_h, 0),
+      closed_form_predose(time_h, dose_times)
+    ),
+    log_ratio = log(Cc / pred)
+  )
+# Two animals against the TYPICAL curve, not their own fits. Assert on the
+# centre and a robust quantile, never the extremes: a single animal whose k
+# differs from the typical value walks away from the typical curve over the
+# 7-week tail (animal 263 eliminates faster than typical, so its last samples
+# sit ~1 log below the line), and that is real between-eye variability, not a
+# transcription error. A mis-transcribed V or k, or a unit slip, moves the
+# whole cloud -- the median and the 90th percentile -- not just the tail.
+stopifnot(
+  abs(median(fig9_cmp$log_ratio)) < 0.5,
+  quantile(abs(fig9_cmp$log_ratio), 0.9) < 1.5
+)
+```
+
+Both eyes of both animals follow the typical curve over five orders of
+magnitude, including the three-dose accumulation: the pre-dose troughs of
+animal 351 at 336 h and 672 h (2.0-3.7 ug/mL) bracket the typical pre-dose
+trough of `r signif(closed_form_predose(336, dose_times), 3)` ug/mL just before
+the second injection. The observations are
+data the model was fitted to, so this is a check of transcription and units,
+not an external validation.
+
+# Virtual cohort
+
+Each simulated subject is one eye. Between-animal variability on `k` must be
+shared by the two eyes of an animal while the between-eye term differs, so the
+random effects are drawn in base R (one animal-level and one eye-level draw)
+and passed as each eye's individual `lkel` to the typical-value model. This
+reproduces the nesting of the Monolix fit and gives the same cohort on every
+machine. One hundred animals (200 eyes) are simulated per arm.
+
+```{r cohort}
+set.seed(20261224)
+n_animals <- 100
+omega_k <- 0.0474 # Table G1, SD
+gamma_k <- 0.0295 # Table G1, SD
+
+make_arm <- function(arm, dose_times, id_offset) {
+  eta_animal <- rnorm(n_animals, 0, omega_k)
+  eyes <- tidyr::expand_grid(animal = seq_len(n_animals), OCC = 1:2) |>
+    dplyr::mutate(
+      id = id_offset + dplyr::row_number(),
+      arm = arm,
+      lkel = log(k_pop) + eta_animal[animal] + rnorm(dplyr::n(), 0, gamma_k)
+    )
+  # A daily observation grid is ample for a half-life read and keeps the NCA
+  # over 200 eyes per arm within the render time budget; the fine 6-hour grid
+  # above is used only for the smooth typical curves.
+  obs_times_cohort <- seq(0, 84 * 24, by = 24)
+  doses <- tidyr::expand_grid(id = eyes$id, time = dose_times) |>
+    dplyr::mutate(evid = 1L, amt = dose_mg)
+  obs <- tidyr::expand_grid(id = eyes$id, time = obs_times_cohort) |>
+    dplyr::mutate(evid = 0L, amt = 0)
+  ev <- dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(cmt = "central") |>
+    dplyr::left_join(dplyr::select(eyes, id, OCC, arm), by = "id") |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  list(events = ev, params = dplyr::select(eyes, id, animal, arm, OCC, lkel))
+}
+
+arm_sd <- make_arm("Single dose", 0, 0L)
+arm_md <- make_arm("Three doses (0, 336, 672 h)", dose_times, 2L * n_animals)
+events <- dplyr::bind_rows(arm_sd$events, arm_md$events)
+params <- dplyr::bind_rows(arm_sd$params, arm_md$params)
+stopifnot(!anyDuplicated(params$id))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod_typ,
+  events = events,
+  params = dplyr::select(params, id, lkel),
+  keep = c("arm", "OCC")
+) |>
+  as.data.frame()
+
+# Each eye must carry the elimination rate it was given.
+k_check <- sim |>
+  dplyr::filter(time %in% c(24, 48), arm == "Single dose") |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(k_obs = log(Cc[time == 24] / Cc[time == 48]) / 24) |>
+  dplyr::left_join(params, by = "id")
+stopifnot(max(abs(k_check$k_obs / exp(k_check$lkel) - 1)) < 1e-4)
+```
+
+```{r vpc, fig.width = 8, fig.height = 4, fig.cap = "Median and 5th-95th percentile of simulated aqueous-humour concentrations by arm (200 eyes per arm)."}
+sim |>
+  dplyr::filter(Cc > 1e-4) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 24, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.3) +
+  geom_line() +
+  scale_y_log10() +
+  facet_wrap(~arm) +
+  labs(x = "Time (days)", y = "Ranibizumab in aqueous humour (ug/mL)") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+The paper reports half-life (main-text Results and Supplementary S1.G) but no
+Cmax or AUC. PKNCA is run on the single-dose arm, and on the interval after the
+third dose of the three-dose arm, where the paper also defines the half-life
+("the decay phase following the final dose", main text after Equation 5).
+
+```{r pknca}
+conc_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+
+dose_nca <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, arm)
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | arm + id)
+intervals <- data.frame(
+  arm = c("Single dose", "Three doses (0, 336, 672 h)"),
+  start = c(0, 672),
+  end = c(Inf, Inf),
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_ind <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::mutate(half_life_day = PPORRES / 24)
+
+nca_ind |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(
+    median = median(half_life_day),
+    p05 = quantile(half_life_day, 0.05),
+    p95 = quantile(half_life_day, 0.95)
+  ) |>
+  dplyr::rename(
+    "Arm" = arm,
+    "Median t1/2 (day)" = median,
+    "5th percentile (day)" = p05,
+    "95th percentile (day)" = p95
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+```{r nca-compare}
+nca_sd <- as.data.frame(nca_res) |>
+  dplyr::filter(arm == "Single dose")
+sim_ref <- dplyr::bind_rows(
+  nca_sd |> dplyr::mutate(source = "Population model, S1.G"),
+  nca_sd |> dplyr::mutate(source = "Mean of per-eye estimates, main text")
+)
+reference <- data.frame(
+  source = c("Population model, S1.G", "Mean of per-eye estimates, main text"),
+  half.life = c(3.58, 3.67) * 24
+)
+nca_cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_ref,
+  reference = reference,
+  by = "source",
+  params = "half.life",
+  units = c(half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  nca_cmp,
+  caption = "Simulated median half-life (single-dose arm) vs. published values."
+)
+
+# The two sides differ by between-eye draws, so assert on the centre.
+hl_sd <- nca_ind$half_life_day[nca_ind$arm == "Single dose"]
+hl_md <- nca_ind$half_life_day[nca_ind$arm != "Single dose"]
+stopifnot(
+  abs(median(hl_sd) / 3.58 - 1) < 0.05,
+  abs(median(hl_md) / median(hl_sd) - 1) < 0.05
+)
+```
+
+The simulated median half-life matches the population-model value within a
+few percent and does not depend on the dosing regimen, as the paper states for
+Equation 5. The simulated 5th-95th percentile band of the half-life is
+narrower than the 3.01-4.66 days the paper reports for the per-eye estimates.
+That is expected: the per-eye estimates carry estimation error (several eyes
+had confidence intervals several days wide, main-text Results), while the
+population model's variance terms describe only the true between-animal and
+between-eye variability, and the paper reports 25.5% shrinkage on `k`.
+
+# Not extracted
+
+* **MFPT diffusion model** (main-text Equations 1-2 and 6; Figures 5-8). It is
+  a steady-state partial differential equation for the mean first-passage time
+  on 3D vitreous geometries, solved by finite elements in COMSOL with
+  `D = 1.07e-10` m^2/s and `kappa_vr = 1.81e-9` m/s. It has no ODE form and its
+  output depends on an individual mesh, so it cannot be packaged as an rxode2
+  model.
+* **Half-life vs. eye-size regressions** (Figures 7, 8, 10, 11 and
+  Supplementary S1.H, for example `t1/2 = 0.37 * AL - 2.77` days with AL in mm).
+  These are linear regressions of per-eye half-life estimates on axial length
+  or vitreous volume, not covariate effects in the population model; the
+  population model in S1.G has no covariates. They were fitted on 21 eyes with
+  narrow confidence intervals and the authors call the association weak.
+* **ADA-excluded re-estimate** (half-life 3.62 days without ADA-positive
+  animals). It is a sensitivity analysis of the per-eye analysis, with no
+  separate parameter set.
+
+# Assumptions and deviations
+
+* **Residual error.** Supplementary S1.G does not report the Monolix
+  residual-error model or its estimate. The packaged model uses the log-normal
+  error of the main-text likelihood for the same data and structural model,
+  `ln y ~ N(ln C, sigma^2)` with `sigma = 0.26` held fixed (derived from the
+  per-eye residuals, Supplementary S1.D). It is a fixed value borrowed from the
+  companion analysis, not the Monolix estimate.
+* **Occasion coding.** Each eye is an occasion with one shared IOV variance.
+  The supplement does not say which eye was occasion 1; the model labels
+  `OCC = 1` the left eye and `OCC = 2` the right, an assignment that has no
+  numeric effect. Each eye is its own dynamic system, so one eye is one
+  simulated subject; to keep the animal-level random effect shared between the
+  two eyes of an animal, draw it per animal, as in the virtual cohort above.
+* **Specimen.** The ocular compartment is observed through aqueous-humour
+  samples, which the authors use as a proxy for vitreous concentrations
+  (main text, Pharmacokinetic Model of Ranibizumab Ocular Elimination). `V` is
+  an apparent volume relating the injected amount to the aqueous-humour
+  concentration after the distribution transient (main-text Equation 4,
+  `V0 = CL_ah / lambda`), not the anatomic vitreous volume (mean 1.84 mL).
+* **Time and concentration units.** Time is in hours because Table G1 prints
+  `k` in 1/h. The model returns ug/mL; Supplementary S2 reports ng/mL.
+* **Half-life discrepancy.** `ln 2 / kpop` gives 3.62 days against the 3.58
+  days printed in S1.G (1.1%); see "Typical-value checks".
+* **Errata.** No erratum or correction was found on Europe PMC as of
+  2026-12-24.

@@ -1,0 +1,14 @@
+names:
+- conc_gel_loaded
+type: paper-named-param
+role: Concentration of drug in a topical (vaginal, rectal, dermal) gel as applied,
+  which sets the initial condition of every gel slab of a diffusion model (`gel_slab<i>(0)
+  <- conc_gel_loaded`). Reported in the gel's own concentration units, usually ng/mL
+  or mg/mL, and read straight off the formulation strength (a 1% gel is 10 mg/mL).
+example_models: Gao_2013_tenofovir_vaginal_gel.R
+notes: 'Registered 2026-12-26. Distinct from the systemic initial conditions `bl_<species>`
+  and `rbase`: this is a formulation property of the applied dose, not a baseline
+  of the body. Distinct from `k_gel_dilution`, which removes drug from the same slabs
+  over time.'
+gloss: canonical drug concentration loaded into a topical gel
+section: Paper-named mechanistic parameters

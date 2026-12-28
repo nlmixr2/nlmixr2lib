@@ -1,0 +1,44 @@
+names:
+- NRISK_GT1
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the subject carries more than one protocol-defined risk factor for
+  the trial''s progression / deterioration endpoint; 0 = one or fewer. Subject-level
+  baseline indicator, formed by dichotomising an integer count of risk conditions
+  at a cut point of 1. The name states the quantity -- a count of risk factors, dichotomised
+  -- rather than any one source column''s spelling, and is deliberately NOT scoped
+  to a disease: a "more than one risk factor" stratum recurs across indications, and
+  burning the founding study''s disease into the name would wrongly imply the concept
+  is specific to it. What IS study-specific is the *content* of the risk-factor list,
+  which each model must document in its own `covariateData[[NRISK_GT1]]$notes`.'
+reference_category: 0 (one or fewer risk factors). In the founding study (Sager 2023,
+  COMET-TAIL) the split is 630 of 902 (69.8%) at the reference and 272 of 902 (30.2%)
+  carrying the indicator.
+source_aliases:
+- alias: RISKCATN
+  note: '`RISKCATN` -- Sager 2023 `$INPUT` column in MODEL CODE S2, tagged under `;--catcovs-`;
+    the dichotomised form of the underlying risk-condition count `RFNUMCND`. The paper''s
+    prose and Table 3 write it as "number of risk factors (<=1 vs. >1)" and "RISKCATN
+    = 1".'
+  from: bullet
+example_models: Sager_2023_sotrovimab_progression.R
+notes: 'Specific scope for now because only one paper uses it; promotion to general
+  scope is appropriate after a second corroborating paper, and the disease-neutral
+  name is chosen precisely so that promotion needs no rename. Each model''s `covariateData[[NRISK_GT1]]$notes`
+  MUST state the exact risk-factor list and cut point its protocol used, because those
+  differ between trials -- in Sager 2023 the count is INCLUSIVE of age and body mass
+  index (source flags `RFAGE55N` for age >= 55 years and `RFBMI30N` for BMI > 30 kg/m^2,
+  alongside diabetes, chronic kidney disease and congestive heart failure), which
+  is what separates it from the separately screened "number of other risk factors"
+  column `NOTHRISK` that excludes them. The direction of coding is settled by three
+  independent lines in the source and should not be reversed: the shift is positive
+  and therefore must attach to the higher-risk group; mixing the two final intercepts
+  over the published 69.8% / 30.2% split at zero exposure reproduces the single-intercept
+  base model of Table S9 (0.0386 against 0.0461) whereas the reversed coding does
+  not (0.0692); and Sager 2023 Results describe the covariate as acting on the "model-estimated
+  placebo response". Distinct from `MORTRISK_HIGH`, which is a paediatric severe-malnutrition
+  mortality-risk composite scored by the Berkley 2003 criteria, and from `ORG_FAIL_COUNT`,
+  which is retained as an integer count rather than dichotomised.'
+gloss: canonical for the more-than-one-protocol-defined-risk-factor stratum indicator
+section: Simulation / methodology covariates (`SIMCOV_<role>` family)
