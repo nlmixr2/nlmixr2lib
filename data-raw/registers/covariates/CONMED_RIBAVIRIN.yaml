@@ -1,0 +1,26 @@
+names:
+- CONMED_RIBAVIRIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject receives ribavirin together with the study drug, 0 = no ribavirin.
+  Used in all-oral direct-acting-antiviral hepatitis C regimens where ribavirin is
+  an optional add-on to the backbone; time-fixed per subject in the founding models.
+reference_category: 0 (no ribavirin).
+source_aliases:
+- alias: RBV
+  note: '`RBV` -- Gilead ledipasvir/sofosbuvir population PK convention (FDA NDA 205834
+    reviews), 1 = with ribavirin.'
+  from: bullet
+example_models:
+- FDA_2017_sofosbuvir_gs331007_adult.R
+- FDA_2017_sofosbuvir_gs331007_adolescent.R
+- FDA_2017_ledipasvir_adult.R
+- FDA_2017_ledipasvir_adolescent.R
+notes: Distinct from `CONMED_PEGIFN_RBV`, which encodes the peginterferon-alfa plus
+  ribavirin backbone as one indicator because the two agents are never separately
+  identifiable in an interferon-era cohort. Use `CONMED_RIBAVIRIN` when ribavirin
+  alone is the add-on; use `DOSE_RBV_MGD` when the source models the ribavirin daily
+  dose rather than its presence.
+gloss: canonical for concomitant ribavirin co-administration indicator
+section: Concomitant / prior medication

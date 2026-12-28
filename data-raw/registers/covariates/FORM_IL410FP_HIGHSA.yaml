@@ -1,0 +1,20 @@
+names:
+- FORM_IL410FP_HIGHSA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the dosed IL4-10 fusion protein was the highly sialylated glycoform
+  (IL4-10 FP highSA, produced by clone CHO372, MAA/ECL lectin ratio 3.8); 0 = the
+  poorly sialylated glycoform (IL4-10 FP lowSA, produced by clone CHO38, MAA/ECL ratio
+  0.7). Per-subject (per-group) covariate recording which research batch each rat
+  received.
+reference_category: 0 (low-sialylated glycoform, IL4-10 FP lowSA).
+example_models: SteenLouws_2019_il410fp_rat.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family; here the "formulation"
+  is the glycan sialylation state engineered into the product, which governs hepatic
+  ASGPR recognition and hence initial clearance. Distinct from `CONMED_ASIALOFETUIN`,
+  which blocks the ASGPR receptor by competition and is a separate pretreatment, not
+  a property of the dosed protein. Only the lowSA and highSA batches were produced,
+  so the single binary indicator is sufficient.
+gloss: canonical for the high-sialylated IL4-10 fusion-protein glycoform indicator
+section: In-vitro signaling-network perturbation inputs

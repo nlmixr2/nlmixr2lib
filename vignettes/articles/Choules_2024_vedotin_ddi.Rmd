@@ -119,9 +119,9 @@ names carry no `_pbpk` suffix.
 | `lcl_mmae` (MMAE CL) | 2.72 L/h | Table 2, `CL_int` CYP3A4 source column: "Simcyp retrograde calculated based on apparent CL_iv: 2.72 L/h" |
 | `lvc_mmae` (MMAE Vss) | 3.03 L/kg x 72.0 kg = 218.2 L | Table 2 `V_ss`; weight from Table S4 |
 | `mw_mmae` | 717.98 Da | Table 2, molecular weight |
-| `dar` (enfortumab vedotin) | 3.735 | Table 1, mean of the discrete DAR distribution |
+| `mdar` (enfortumab vedotin) | 3.735 | Table 1, mean of the discrete DAR distribution |
 | `mw` (enfortumab vedotin) | 146,664.1 Da | Table 1, molecular weight |
-| `dar` (brentuximab vedotin) | 4.026 | Table S1, mean of the discrete DAR distribution |
+| `mdar` (brentuximab vedotin) | 4.026 | Table S1, mean of the discrete DAR distribution |
 | `mw` (brentuximab vedotin) | 148,081 Da | Table S1, molecular weight |
 | Released fraction = 1 | 1 | Table 1 / Table S1, `F_rel` (deconjugation) = 1 and `F_rel` (catabolic) = 1 |
 | `lcl`, `lvc`, `lq`, `lvp` (enfortumab vedotin) | 0.10969 L/h, 3.4842 L, 0.040504 L/h, 1.6225 L | Derived from Table 3 simulated means (Cmax 25.3 / 20.6 ug/mL; AUC d0-7 32.6 / 26.0 ug*day/mL; t1/2 1.96 day) and the MMAE Cmax 3.52 ng/mL; Figure 3 curve shape |

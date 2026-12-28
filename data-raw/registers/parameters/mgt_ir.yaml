@@ -1,0 +1,17 @@
+names:
+- mgt_ir
+- mgt_ri
+- mgt_ss
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  mgt_ir: mean generation time of an intermediate-resistant microbial subpopulation.
+  mgt_ri: mean generation time of a resistant-intermediate microbial subpopulation.
+  mgt_ss: mean generation time of a double-susceptible microbial subpopulation.
+example_models:
+- Landersdorfer_2018_meropenem_tobramycin_PAO1.R
+- Rees_2018_meropenem_ciprofloxacin.R
+- Yadav_2017_imipenem_amikacin_PA001.R
+gloss: canonical parameters shared by the Landersdorfer 2018 and Rees 2018 and Yadav
+  2017 models
+section: Parameters shared within one model lineage

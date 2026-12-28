@@ -1,0 +1,12 @@
+names:
+- sulfatide_fast
+role: Deuterium enrichment fraction (dimensionless, 0-1) of the metabolically active
+  (fast-turnover) pool of myelin breakdown lipid N-octadecanoyl-sulfatide (NO-Sulf)
+  in cerebrospinal fluid, driven by body-water deuterium enrichment in a precursor-product
+  labelling model.
+example_models: Kanhai_2022_deuterium.R
+notes: Spelled out as `sulfatide_fast` rather than `sulf_fast` to avoid collision
+  with the registered `sulf` phase-II sulphate-conjugate metabolite suffix. Scales
+  by `frac_sulfatide_fast` to produce the observed CSF enrichment output `enrichment_sulfatide`.
+gloss: canonical fast-turnover N-octadecanoyl-sulfatide deuterium-enrichment pool
+section: Endogenous metabolic species

@@ -1,0 +1,23 @@
+names:
+- HCV_GT4
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator: 1 = patient infected with HCV genotype 4; 0 = any
+  other genotype. Time-fixed per subject. Member of the one-hot `HCV_GT<n>` family
+  described under `HCV_GT2`.'
+reference_category: 0 (HCV genotype 1 in the registered examples; state the paper's
+  reference per model).
+source_aliases:
+- alias: GENO
+  note: paper narrative "HCV genotype 4" / "genotype 4" subgroup labels; a one-hot
+    expansion of a multi-level `GENO` column.
+  from: header
+example_models: Riggs_2012_albinterferon.R
+notes: See `HCV_GT2` for the family encoding rules. Genotype 4 is rare in the North
+  American and European trial populations that dominate the chronic-HCV popPK literature,
+  so a coefficient on this indicator is very often estimated from a handful of subjects.
+  Record the genotype-4 subject count in `covariateData[[HCV_GT4]]$notes` and treat
+  simulations at `HCV_GT4 = 1` as extrapolation.
+gloss: canonical for hepatitis C virus genotype-4 indicator
+section: Occasion / period (IOV)

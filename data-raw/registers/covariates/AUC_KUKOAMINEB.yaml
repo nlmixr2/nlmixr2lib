@@ -1,0 +1,27 @@
+names:
+- AUC_KUKOAMINEB
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Per-subject, time-fixed area under the kukoamine B plasma concentration-time
+  curve over the 8 h dosing interval (AUC0-8h) of the every-8-hour 1-h intravenous
+  infusion regimen, used as the exposure driver of an exposure-response model that
+  carries no PK compartments. Units: Document per-model via `covariateData[[AUC_KUKOAMINEB]]$units`.
+  Must be on the same scale as the `auc50` the consuming model carries.'
+source_aliases:
+- alias: AUC
+  note: '`AUC`, `AUC0-8h` -- Wang 2021 Eq. 4 and Results.'
+  from: bullet
+example_models: Wang_2021_kukoamineB.R
+notes: 'Reference: enters through an inhibitory term `AUC / (AUC + auc50)` on the
+  production of a latent variable; set to 0 for placebo, which removes the drug effect
+  exactly. Wang 2021 arm means: 295.21 (0.06 mg/kg), 827.85 (0.12 mg/kg) and 1482.51
+  (0.24 mg/kg) ng*h/mL. Member of the `AUC_<DRUG>` family; the drug is spelled out,
+  with the letter of the compound name run together (`KUKOAMINEB`), because kukoamine
+  B has no INN and no established abbreviation. Wang 2021 derived it by non-compartmental
+  analysis as the mean of the first-dose and last-dose (day 7) AUC0-8h, or the first-dose
+  value alone when the day-7 samples were missing; it is therefore an observed rather
+  than a model-predicted exposure. A daily (0-24 h) AUC is three times this value
+  and should not be supplied under this name.'
+gloss: canonical for steady-state dosing-interval AUC of kukoamine B
+section: Drug exposure metrics

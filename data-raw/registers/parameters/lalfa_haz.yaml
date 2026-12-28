@@ -1,0 +1,23 @@
+names:
+- lalfa_haz
+type: paper-named-param
+role: Log of the shape parameter of a Weibull time-to-event or dropout hazard.
+source_aliases:
+- alias: alpha
+  note: '`alpha`, `gamma`, `p`, `k`.'
+  from: header
+- alias: gamma
+  note: '`alpha`, `gamma`, `p`, `k`.'
+  from: header
+- alias: p
+  note: '`alpha`, `gamma`, `p`, `k`.'
+  from: header
+- alias: k
+  note: '`alpha`, `gamma`, `p`, `k`.'
+  from: header
+example_models:
+- Zecchin_2016_survival.R
+- Hansson_2013_sunitinib_os.R
+- Baaz_2023_panitumumab_folfox_dropout.R
+gloss: canonical log-transformed Weibull shape of a baseline hazard
+section: Paper-named mechanistic parameters

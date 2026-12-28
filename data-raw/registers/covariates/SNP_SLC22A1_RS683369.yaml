@@ -1,0 +1,40 @@
+names:
+- SNP_SLC22A1_RS683369
+type: binary
+scope: general
+units: (binary)
+description: Binary germline-genotype indicator for the SLC22A1 (OCT1, organic cation
+  transporter 1) c.480C>G polymorphism, dbSNP rs683369, encoding the p.Leu160Phe substitution.
+  1 = carrier of at least one G (variant) allele, i.e. genotype CG or GG; 0 = CC wild-type
+  homozygote. Time-fixed per subject. OCT1 is the principal hepatic uptake transporter
+  for imatinib and several other cationic drugs, so a reduced-function variant lowers
+  hepatocellular uptake and therefore apparent oral clearance.
+reference_category: 0 (CC wild-type homozygote), whose typical-value multiplier is
+  1 by construction.
+source_aliases:
+- alias: hOCT1
+  note: '`hOCT1` (Di Paolo 2014, which names the gene by its protein alias in the
+    covariate column and titles the paper ''The c.480C>G polymorphism of hOCT1 influences
+    imatinib clearance'').'
+  from: bullet
+- alias: theta_SLC22A1
+  note: '`theta_SLC22A1` (Yang 2025 Table 1 symbol for the multiplicative coefficient,
+    resolved by Table 1 footnote f).'
+  from: bullet
+- alias: rs683369
+  note: '`rs683369` / `c.480C>G` / `L160F` -- interchangeable identifiers for the
+    same variant.'
+  from: bullet
+example_models: DiPaolo_2014_imatinib.R
+notes: 'Encoded as a single CARRIER indicator rather than the paired `_HET` / `_HOM`
+  indicators used by `SNP_ABCG2_RS2231142_HET` / `_HOM` in `Jiang_2023_imatinib.R`,
+  because the founding model fits a DOMINANT genetic model: heterozygotes and variant
+  homozygotes share one coefficient, so two indicators would be unidentifiable. A
+  future paper that resolves CG and GG separately should add paired `SNP_SLC22A1_RS683369_HET`
+  / `_HOM` entries rather than redefining this one. Shape follows the existing `SNP_SLC22A2_808GT`
+  carrier-indicator precedent. Note that `Jiang_2023_imatinib.R` records `SNP_SLC22A1_RS683369`
+  under `covariatesDataExcluded` (screened, not retained) using the paper''s own three-level
+  genotype description; that documentation-only entry predates this canonical and
+  does not conflict with it.'
+gloss: canonical for SLC22A1 (OCT1) rs683369 c.480C>G L160F variant carrier indicator
+section: Pharmacogenomic SNPs

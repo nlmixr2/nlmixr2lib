@@ -1,0 +1,7 @@
+names:
+- probitdrug_slope
+type: paper-named-param
+role: Probit-transformed linear drug-induced cell-kill potency constant.
+example_models: Nasim_2022_irinotecan_diffusionLimited_sw620_mouse.R
+gloss: canonical probit-transformed linear drug-induced cell-kill potency constant
+section: Paper-named mechanistic parameters

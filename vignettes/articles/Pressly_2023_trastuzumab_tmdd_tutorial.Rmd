@@ -185,13 +185,13 @@ by `ini()` and `model()` overrides, wherever a figure is compared.
 # Deposited-code configurations (Data S1). Model 2's code equals the printed model.
 code_m1 <- m1 |> rxode2::ini(kel = 0.004)
 code_m3 <- m3 |>
-  rxode2::ini(fr = 0.5, lkoff_fcrn = log(773), sigma_i = 0.19) |>
+  rxode2::ini(fr = 0.5, lkoff_fcrn = log(773), sigma_l = 0.19) |>
   rxode2::model(
     d/dt(endosome) <- kup * tissue_vasc + delta_kup * kup * tissue_isf - clint * lig_e -
       krec * lig_e_bound * v_endosome
   )
 code_m4 <- m4 |>
-  rxode2::ini(fr = 0.5, lkoff_fcrn = log(773), sigma_i = 0.19) |>
+  rxode2::ini(fr = 0.5, lkoff_fcrn = log(773), sigma_l = 0.19) |>
   rxode2::model(
     d/dt(target) <- lambda_shed * target_isf * v_endosome / vc - kdeg * target -
       kon * lig_p * target + koff * complex
@@ -224,8 +224,8 @@ s1 <- solve_tight(m1, ev_bolus)
 s2 <- solve_tight(m2, ev_bolus)
 s3 <- solve_tight(m3, ev_bolus)
 s4 <- solve_tight(m4, ev_bolus)
-s3_code <- solve_tight(code_m3 |> rxode2::ini(lkoff_fcrn = log(774), sigma_i = 0.2), ev_bolus) # tmdd3.m
-s4_code <- solve_tight(code_m4 |> rxode2::ini(lkint = log(0.1), lkoff_fcrn = log(774), sigma_i = 0.2), ev_bolus) # tmdd4.m
+s3_code <- solve_tight(code_m3 |> rxode2::ini(lkoff_fcrn = log(774), sigma_l = 0.2), ev_bolus) # tmdd3.m
+s4_code <- solve_tight(code_m4 |> rxode2::ini(lkint = log(0.1), lkoff_fcrn = log(774), sigma_l = 0.2), ev_bolus) # tmdd4.m
 ```
 
 ```{r bolus-plot-helper}

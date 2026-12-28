@@ -1,0 +1,12 @@
+names:
+- frac_sulfatide_fast
+type: paper-named-param
+role: Fraction (0 to 1) of CSF N-octadecanoyl-sulfatide (NO-Sulf) originating from
+  the metabolically active (fast-turnover) myelin pool in reference (healthy) subjects;
+  multiplies `sulfatide_fast` to yield `enrichment_sulfatide`. Bare scale in `ini()`
+  with log-normal IIV (`etafrac_sulfatide_fast`) and multiplicative disease ratio
+  (`e_dis_multiple_sclerosis_frac_sulfatide_fast`).
+example_models: Kanhai_2022_deuterium.R
+notes: Pool-suffixed member of the `frac` family (`frac_<compartment>`).
+gloss: canonical fast-turnover fraction of CSF N-octadecanoyl-sulfatide
+section: Paper-named mechanistic parameters

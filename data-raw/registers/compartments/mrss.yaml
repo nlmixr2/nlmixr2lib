@@ -1,0 +1,23 @@
+names:
+- mrss
+role: 'Absolute modified Rodnan skin score (mRSS), the standard measure of skin thickening
+  in systemic sclerosis: 17 anatomical sites each scored 0-3 by palpation, total 0-51
+  points, higher = more skin thickening. Used as the modelled endpoint by models that
+  fit the score itself rather than its change from baseline.'
+source_aliases:
+- alias: mRSS
+  note: '`mRSS`, `total mRSS`, `modified Rodnan skin score` -- translate to `mrss`.'
+  from: header
+- alias: mrss
+  note: '`mRSS`, `total mRSS`, `modified Rodnan skin score` -- translate to `mrss`.'
+  from: header
+example_models: Neve_2024_ziritaxestat.R
+notes: Sibling of the change-from-baseline output `mrsscfb`; converting between them
+  needs the subject's (or arm's) baseline. The observed baseline score supplied as
+  an input column is the covariate `SCORE_MRSS`, not this state. The founding model
+  does not enforce the 0-51 bound, but its multiplicative structure keeps the prediction
+  positive whenever the plateau decrease `Pmax * (1 + Dmax)` is below 1 (0.61 there);
+  the additive residual error can still produce negative simulated observations for
+  low baselines.
+gloss: canonical modified Rodnan skin score
+section: Paper-specific PD-endpoint output states

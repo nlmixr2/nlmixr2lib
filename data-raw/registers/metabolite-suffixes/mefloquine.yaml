@@ -1,0 +1,22 @@
+names:
+- mefloquine
+role: Mefloquine drug-name suffix for the long-acting partner of artemisinin-based
+  antimalarial combination models, covering its PK cascade (`depot_mefloquine`, `central_mefloquine`,
+  `peripheral1_mefloquine`), the associated PK parameters (`lka_mefloquine`, `lcl_mefloquine`,
+  `lvc_mefloquine`, `lvp_mefloquine`, `lq_mefloquine`), the PD potency parameter of
+  the mefloquine-driven effect (`lic50_mefloquine`), and the multi-output observation
+  `Cc_mefloquine` with its residual SD (`propSd_mefloquine`).
+source_aliases:
+- alias: MQ
+  note: '`MQ`, `MFQ`, `A` -- Mim 2026 abbreviation (`IC50 (MQ)`) and Figure 5 subscript
+    (`KaA`, `ClA`, `Cc_A`); generic spellings.'
+  from: bullet
+example_models: Mim_2026_mefloquine_artesunate_mouse.R
+notes: Full INN name (lowercase), per the `rosuvastatin` / `ezetimibe` precedent for
+  a symmetric two-drug PD model in which neither drug can claim the bare canonical
+  names. The registry's standalone mefloquine popPK models (`Guidi_2019_mefloquine.R`,
+  `Hoglund_2018_mefloquine.R`, `Ramharter_2019_mefloquine.R`, `Simpson_2013_mefloquine.R`)
+  correctly use bare canonical names because mefloquine is their sole analyte; this
+  suffix must not be retrofitted onto them.
+gloss: canonical mefloquine sibling-drug suffix
+section: K-PD virtual drug compartments

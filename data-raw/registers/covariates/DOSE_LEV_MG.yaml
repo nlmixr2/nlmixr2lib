@@ -1,0 +1,28 @@
+names:
+- DOSE_LEV_MG
+type: continuous
+scope: specific
+units: mg
+description: Levetiracetam amount of the current administration (mg per intake), NOT
+  normalised by body weight and NOT summed over the day. Per-record covariate that
+  carries the same value as the `amt` of the dosing record in force.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- FDA 2005 pediatric review of NDA 21-035, Table 7:6 (`CL/F = TCL2*(DOSE/500)**theta_CL,DOSE*...`).
+    The review does not state the unit; its simulation table lists the dose ''per
+    intake'' and the 500 mg reference matches the adult 500 mg b.i.d. starting dose,
+    so the column is read as the amount of one administration.'
+  from: bullet
+example_models: FDA_2005_levetiracetam.R
+notes: 'Reference: used with power scaling `(DOSE_LEV_MG / 500)^exponent` on apparent
+  clearance in the founding model, 500 mg being the adult starting dose per intake.
+  Must be strictly positive. Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family;
+  the per-administration sibling of [[DOSE_LEV_MGD]] (total daily dose). The two differ
+  by the number of administrations per day (a factor of 2 for the usual b.i.d. regimen),
+  so they are not interchangeable: a model fitted on one must not be fed the other.
+  As a covariate on clearance fitted to clinical data where the dose is titrated,
+  the effect is not by itself evidence of nonlinear pharmacokinetics. Keep the column
+  equal to the `amt` of the dosing records when simulating; a simulation that changes
+  the dose without updating this column loses the covariate effect.'
+gloss: canonical for the levetiracetam amount of one administration
+section: Drug exposure metrics

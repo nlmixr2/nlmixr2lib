@@ -1,0 +1,13 @@
+names:
+- lkout_galactosylceramide_fast
+- kout_galactosylceramide_fast
+type: paper-named-param
+role: First-order turnover rate constant (1 / time) governing deuterium incorporation
+  into and washout from the fast-turnover CSF beta-galactosylceramide pool (`galactosylceramide_fast`).
+  Inside `model()` the bare name is `kout_galactosylceramide_fast`.
+example_models: Kanhai_2022_deuterium.R
+notes: Member of the `kout_<compartment>` family for the `galactosylceramide_fast`
+  state.
+gloss: canonical log-transformed turnover rate constant of the fast beta-galactosylceramide
+  pool
+section: Paper-named mechanistic parameters

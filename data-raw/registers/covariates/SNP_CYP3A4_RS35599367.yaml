@@ -1,0 +1,33 @@
+names:
+- SNP_CYP3A4_RS35599367
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *CYP3A4\*22* allele (rs35599367; c.522-191C>T;
+  intron 6 T variant that lowers CYP3A4 mRNA splicing efficiency and hence hepatic
+  CYP3A4 expression). 1 = subject carries at least one T (*22) allele (heterozygous
+  `*1/*22` or homozygous `*22/*22`); 0 = homozygous wild-type `*1/*1`. Time-fixed
+  per subject (germline genotype).
+reference_category: 0 (CYP3A4 `*1/*1` wild-type non-carrier).
+example_models:
+- Bins_2019_pazopanib.R
+- MohammedAli_2023_tacrolimus.R
+- Saqr_2024_tacrolimus.R
+- Puszkiel_2021_tamoxifen.R
+- Puszkiel_2021_tamoxifen_diplotype.R
+notes: 'Distinct from the two already-registered CYP3A4 SNP canonicals: `SNP_CYP3A4_RS2246709`
+  (active-allele count) and `SNP_CYP3A4_RS2242480_VAR_COUNT` (variant-allele count
+  for the `*1G` / c.1026+12G>A intronic variant) are different loci, and the continuous
+  `CYP3A4` canonical is a probe-substrate-derived activity score rather than a genotype.
+  `*22` is the principal reduced-function *CYP3A4* allele in the tacrolimus / CYP3A
+  pharmacogenetics literature and is nearly always analysed jointly with the *CYP3A5*
+  `*3` expresser status (`CYP3A5_EXPR`), because the two genes together determine
+  total CYP3A metabolic capacity. Follow the two-binary-input convention documented
+  in the `CYP3A5_EXPR_DONOR` Notes: when a source paper fits a combined CYP3A4 + CYP3A5
+  "cluster" phenotype (high / intermediate / poor metabolizer), keep the underlying
+  genotypes as separate canonical columns (`CYP3A5_EXPR` and `SNP_CYP3A4_RS35599367`)
+  and reconstruct the cluster levels inside `model()`, rather than registering a single
+  collapsed three-level cluster column -- this keeps the underlying biology explicit
+  in the dataset and lets a downstream user re-derive any other clustering rule.'
+gloss: canonical for CYP3A4*22 (rs35599367) reduced-function allele carrier indicator
+section: Pharmacogenomic SNPs

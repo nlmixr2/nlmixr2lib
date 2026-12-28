@@ -1,0 +1,21 @@
+names:
+- DIS_VON_WILLEBRAND_TYPE3
+type: binary
+scope: specific
+units: (binary)
+description: von Willebrand disease type 3 indicator (1 = type 3, 0 = type 1 or type
+  2)
+reference_category: 1 (VWD type 3 is the typical patient of Supplementary Tables S5
+  and S6)
+example_models:
+- Bukkems_2021_vwfFviii_humateP.R
+- Leebeek_2024_vonicogAlfa.R
+- Leebeek_2024_vonicogAlfa_bleed.R
+notes: 'Multiplicative factors 0.18 on the VWF baseline and 0.34 on FVIII clearance
+  (Table 2 footnote: ''0.18^VWD type 3'', ''0.34^VWD type 3''). 6 of 118 patients
+  (Table 1). Mutually exclusive with DIS_VON_WILLEBRAND_TYPE2. Follows the `DIS_<CONDITION>_<SUBTYPE>`
+  pattern of `DIS_HEMOPHILIA_A_MILD`, spelled out (`VON_WILLEBRAND`) rather than abbreviated
+  to VWD. A model that separates type 2 subtypes registers `DIS_VON_WILLEBRAND_TYPE2A`-style
+  siblings.'
+gloss: canonical for von Willebrand disease type 3 indicator
+section: Pregnancy / hormonal status

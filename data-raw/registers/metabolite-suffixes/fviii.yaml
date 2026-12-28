@@ -1,0 +1,29 @@
+names:
+- fviii
+role: 'Coagulation factor VIII activity (FVIII:C) suffix for joint von Willebrand
+  factor (VWF) / FVIII models in which plasma FVIII:C is a second modelled analyte
+  alongside VWF. FVIII is not a metabolite of VWF: it is an independently synthesised
+  and cleared plasma protein whose clearance VWF slows by binding and protecting it,
+  so the joint model tracks a full FVIII arm driven by the VWF state. The suffix carries
+  that arm -- the compartment `central_fviii`, the parameters `lc0_fviii` / `lvc_fviii`
+  / `lcl_fviii` (baseline, volume and clearance of FVIII:C) with eta `etalc0_fviii`,
+  and the output `Cc_fviii` with residual SDs `propSd_fviii` / `addSd_fviii`. VWF:Ag
+  is the species whose dose drives the system and keeps every bare canonical name
+  (`central`, `Cc`, `lcl`, `lvc`, `lc0`), per the standing "the dosed / driving species
+  wins canonical naming" rule.'
+source_aliases:
+- alias: FVIII
+  note: '`FVIII`, `FVIII:C`, `F8` -- Daniel 2026 Table 2 and Figure 1 (`Cl FVIII`,
+    `V FVIII`, `Baseline FVIII`, `Ksynth FVIII`).'
+  from: bullet
+example_models: Daniel_2026_vonWillebrandFactor.R
+notes: Spelled lowercase `fviii`, following the full-token precedent of the other
+  co-analyte suffixes. `Bauer_2023_vwfFviii_humateP.R` and `Bauer_2023_vonicogAlfa.R`
+  model FVIII:C as an indirect-response turnover pool declared through `paper_specific_compartments
+  <- c("fviii")` with `lkout` / `lvd`; those predate this register entry and could
+  be migrated to the suffix, but Daniel 2026 is the first to estimate an explicit
+  FVIII clearance and volume (`lcl_fviii`, `lvc_fviii`), which is what makes `fviii`
+  worth registering as a canonical suffix. Distinct from the covariate columns `FVIIIRECENT`
+  / `FVIII_BL` (observed FVIII inputs); this suffix names the modelled FVIII species.
+gloss: canonical coagulation factor VIII co-analyte suffix
+section: Miscellaneous metabolite suffixes

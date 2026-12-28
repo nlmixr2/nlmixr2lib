@@ -1,0 +1,17 @@
+names:
+- galactosylceramide_fast
+role: Deuterium enrichment fraction (dimensionless, 0-1) of the metabolically active
+  (fast-turnover) pool of myelin breakdown lipid beta-D-galactosylceramide (beta-GalC)
+  in cerebrospinal fluid, driven by body-water deuterium enrichment in a precursor-product
+  labelling model.
+source_aliases:
+- alias: A2
+  note: '`A2` ("Enrichment beta-GalC (fast)") -- Kanhai 2016 Supplement Eq. 5 and
+    Kanhai 2022 Figure 1.'
+  from: bullet
+example_models: Kanhai_2022_deuterium.R
+notes: Spelled out in full per the maintainers' compartment-naming convention. Scales
+  by `frac_galactosylceramide_fast` to produce the observed CSF enrichment output
+  `enrichment_galactosylceramide`.
+gloss: canonical fast-turnover beta-galactosylceramide deuterium-enrichment pool
+section: Endogenous metabolic species

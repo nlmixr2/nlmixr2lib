@@ -1,0 +1,26 @@
+names:
+- prob_crs_stepup1
+role: Probability (0..1) that a patient develops cytokine release syndrome (CRS) of
+  any grade within the FIRST step-up priming dose interval of a T-cell-engaging bispecific
+  antibody regimen, in a static landmark exposure-safety logistic model. The interval
+  runs from the first step-up dose to the next scheduled dose, for elranatamab 12
+  mg on Cycle 1 Day 1 through the 32 mg dose on Day 4. Step-up (priming) dosing exists
+  to mitigate CRS, and CRS incidence falls steeply over successive doses, so a per-dose-event
+  endpoint is specific to the dose after which it is scored.
+example_models:
+- Hibma_2026_elranatamab_crs.R
+- Sinnollareddy_2026_epcoritamab_3step_crs_dose1.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` output-naming
+  shape founded by `prob_roc`; regex-validated, so this entry is documentation of
+  what the endpoint means rather than a gate. The `stepup1` token is the dose event,
+  not a grade: a CRS model for the second step-up dose or the first full dose would
+  be `prob_crs_stepup2` or `prob_crs_fulldose1`, and must not be treated as the same
+  endpoint, because in Hibma 2026 exposure predicted CRS only after the first step-up
+  dose and not after either later dose. Grade is any grade (the founding paper does
+  not name its grading scale); a grade >= 2 variant would append `_grade2` on the
+  `prob_diarrhea_grade2` pattern. Distinct from the `cytokine_*` QSP states (a modelled
+  cytokine concentration, e.g. in `Poels_2025_elranatamab_qsp.R`), which are mechanistic
+  drivers rather than a clinical-event probability.'
+gloss: canonical any-grade cytokine-release-syndrome-after-the-first-step-up-dose
+  probability output
+section: MBMA placebo / drug arm output compartments
