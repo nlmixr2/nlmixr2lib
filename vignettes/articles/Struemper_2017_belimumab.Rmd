@@ -45,7 +45,7 @@ The same metadata is available programmatically via `rxode2::rxode(readModelDb("
 | `lq`  (Q)    | log(0.698 L/day) | Table 3, THETA(3): 698 mL/day |
 | `lvp` (Vp)   | log(2.650 L) | Table 3, THETA(4): 2650 mL |
 | `lfdepot` (F)| log(0.742)   | Table 3, THETA(6) |
-| `lalag` (ALAG)| log(0.179 day) | Table 3, THETA(7) |
+| `ltlag` (ALAG)| log(0.179 day) | Table 3, THETA(7) |
 | `e_wt_cl`    | fixed(0.75)  | Table 3 BWT effect on CL (fixed allometric) + Section 3.1.2 |
 | `e_wt_vc`    | fixed(1.00)  | Table 3 BWT effect on Vc (fixed allometric) + Section 3.1.2 ("body weight on ... Vc (power coefficients of ... 1.00)") |
 | `e_wt_q`     | fixed(0.75)  | Table 3 BWT effect on Q (fixed allometric) |

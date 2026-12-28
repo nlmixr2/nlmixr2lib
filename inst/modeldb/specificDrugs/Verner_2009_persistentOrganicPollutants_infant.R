@@ -150,8 +150,8 @@ Verner_2009_persistentOrganicPollutants_infant <- function() {
     flmilk_birth <- fixed(0.0101) ; label("Milk lipid fraction floor at delivery (unitless)") # text: ~0.0101 at delivery
 
     # --- Exposure and scenario knobs -------------------------------------
-    CMAT_LA <- fixed(100) ; label("Maternal delivery blood lipid-adjusted POP concentration; lipids (ug/kg)") # placental transfer + milk driver; illustrative input
-    BF_MO   <- fixed(3)   ; label("Exclusive breast-feeding duration; 0 = not breast-fed (month)")          # text/Figure 2 scenario: 3-month breast-feeding
+    cmat_la <- fixed(100) ; label("Maternal delivery blood lipid-adjusted POP concentration; lipids (ug/kg)") # placental transfer + milk driver; illustrative input
+    bf_mo   <- fixed(3)   ; label("Exclusive breast-feeding duration; 0 = not breast-fed (month)")          # text/Figure 2 scenario: 3-month breast-feeding
     SEXF    <- fixed(1)   ; label("Infant sex; 1 = female, 0 = male (unitless)")                                       # Table 1 has sex-specific physiology; default female
 
     # =====================================================================
@@ -287,9 +287,9 @@ Verner_2009_persistentOrganicPollutants_infant <- function() {
     # =====================================================================
     age_milk <- max(age, 1e-5)                              # avoid log(0) at birth
     fl_milk <- max(flmilk_birth, flmilk_slp * log(age_milk) + flmilk_int) # Eq 7, floored at the delivery value
-    c_milk <- CMAT_LA * fl_milk                             # milk POP concentration (ug/L)
+    c_milk <- cmat_la * fl_milk                             # milk POP concentration (ug/L)
     q_milk <- max(0, qmilk_slp * age + qmilk_int) * bw / 24 # Eq 6, L/kg/day -> L/hr
-    bf_on <- (age < BF_MO / 12)
+    bf_on <- (age < bf_mo / 12)
     intake <- c_milk * q_milk * bf_on                       # Eq 1: Intake = Cmilk*Qmilk (ug/hr)
 
     # =====================================================================
@@ -311,11 +311,11 @@ Verner_2009_persistentOrganicPollutants_infant <- function() {
     #    lipid-adjusted concentration at birth equals the maternal blood
     #    lipid-adjusted concentration CMAT_LA, so A_t(0) = CMAT_LA*Fl_t*V_t.
     # =====================================================================
-    liver(0) <- CMAT_LA * fl_liver0 * v_liver
-    fat(0) <- CMAT_LA * fl_fat0 * v_fat
-    rich(0) <- CMAT_LA * fl_rich * v_rich
-    slow(0) <- CMAT_LA * fl_slow * v_slow
-    brain(0) <- CMAT_LA * fl_brain0 * v_brain
+    liver(0) <- cmat_la * fl_liver0 * v_liver
+    fat(0) <- cmat_la * fl_fat0 * v_fat
+    rich(0) <- cmat_la * fl_rich * v_rich
+    slow(0) <- cmat_la * fl_slow * v_slow
+    brain(0) <- cmat_la * fl_brain0 * v_brain
 
     # =====================================================================
     # 9. Outputs. Cc is the infant blood POP concentration (ug/L); the paper

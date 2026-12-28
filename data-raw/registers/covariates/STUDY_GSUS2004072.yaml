@@ -1,0 +1,16 @@
+names:
+- STUDY_GSUS2004072
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the GS-US-200-4072 phase 1b study of single subcutaneous lenacapavir
+  aqueous-suspension doses (20-450 mg) in adults with untreated HIV-1, 0 = the GS-US-200-4070
+  phase 1 study of the same formulation in healthy adults. Subject-level (time-fixed).
+reference_category: 0 (GS-US-200-4070, healthy adults).
+example_models: Kim_2026_lenacapavir.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` canonical family (hyphens
+  dropped from the protocol number). The source fitted the two studies separately
+  and gives no covariate explanation for the difference; the study and the HIV status
+  coincide, but the indicator should not be read as an HIV-status effect.
+gloss: canonical for the GS-US-200-4072 lenacapavir phase 1b monotherapy study indicator
+section: Formulation / assay / study

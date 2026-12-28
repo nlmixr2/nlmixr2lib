@@ -1,0 +1,26 @@
+names:
+- zan
+role: Zanubrutinib, a covalent (irreversible) Bruton tyrosine kinase inhibitor approved
+  for B-cell malignancies. Used as a sibling-drug suffix in multi-inhibitor models
+  that carry zanubrutinib, acalabrutinib and ibrutinib simultaneously, where no single
+  moiety can claim the unsuffixed canonical names. Drives `gut_zan` / `depot_zan`
+  / `central_zan` / `peripheral1_zan` compartments, the `lcl_zan` / `lvc_zan` / `lvp_zan`
+  / `lq_zan` / `ld1_zan` PK parameters, and the `Cc_zan` observation.
+source_aliases:
+- alias: ZAN
+  note: '`ZAN` (used by Demin 2025 in `ZAN_pls`, `CL_zan`, `Kd_zan_btk`).'
+  from: header
+- alias: ZAN_pls
+  note: '`ZAN` (used by Demin 2025 in `ZAN_pls`, `CL_zan`, `Kd_zan_btk`).'
+  from: header
+- alias: CL_zan
+  note: '`ZAN` (used by Demin 2025 in `ZAN_pls`, `CL_zan`, `Kd_zan_btk`).'
+  from: header
+- alias: Kd_zan_btk
+  note: '`ZAN` (used by Demin 2025 in `ZAN_pls`, `CL_zan`, `Kd_zan_btk`).'
+  from: header
+example_models: Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp.R
+notes: Zanubrutinib has no major active metabolite, so unlike `aca` / `ibr` this suffix
+  has no paired metabolite suffix.
+gloss: canonical zanubrutinib sibling-drug suffix
+section: Per-paper additions (2026-05-28 naming audit)

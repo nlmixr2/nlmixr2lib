@@ -79,8 +79,8 @@ table below collects them in one place for review.
 | `e_cyp2d6_pm_kmet` (PM on kr9)       | -0.94       | Table 2: CYP2D6 Poor effect on metabolite formation         |
 | PK ODE structure (depot / 5 transit / 2-cmt central / 9-OH) | n/a | Figure 1 and Pharmacokinetic model section |
 | Total active moiety formula          | (410/426)   | Pharmacodynamic model for PANSS section: `[AM] = [risperidone] + [9-OH-risperidone] * (410/426)` |
-| `bsl` (baseline PANSS)               | 94.9        | Table 3 exposure-response model |
-| `pmax`, `tprog`, `pow`               | 0.06, 1.7 wk, 2.1 | Table 3 exposure-response model |
+| `rbase` (baseline PANSS)               | 94.9        | Table 3 exposure-response model |
+| `pmax`, `t63_placebo`, `pow`               | 0.06, 1.7 wk, 2.1 | Table 3 exposure-response model |
 | `drift` (linear drift)               | -1.2 PANSS/wk     | Table 3 exposure-response model |
 | `emax`, `ec50`                       | 0.054, 4.6 ng/mL  | Table 3 exposure-response model |
 | PANSS PD equation                    | n/a               | Figure 1 box; Results 'PK/PD analysis for PANSS score' |

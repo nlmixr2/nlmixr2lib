@@ -1,0 +1,14 @@
+names:
+- prob_anemia
+role: Probability (0..1) that a patient experiences a severe (CTCAE grade >= 3) anemia
+  event, assessed from laboratory hemoglobin values rather than from investigator-reported
+  adverse-event terms, in a static landmark exposure-safety logistic model.
+example_models:
+- Fukae_2024_valemetostat_anemia.R
+- Yin_2021b_trastuzumabDeruxtecan_anemia_grade3.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct
+  from a modelled hemoglobin *concentration* state in a semi-mechanistic erythropoiesis
+  model (`hb_state` and relatives): `prob_anemia` is the probability of crossing a
+  categorical toxicity-grade threshold, not a hemoglobin value.'
+gloss: canonical severe-anemia probability output
+section: Paper-specific PD-endpoint output states

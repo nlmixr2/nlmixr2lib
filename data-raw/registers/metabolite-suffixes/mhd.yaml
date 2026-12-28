@@ -1,0 +1,9 @@
+names:
+- mhd
+role: 10-monohydroxy derivative (MHD, "10-hydroxy-carbazepine"), primary active metabolite
+  of oxcarbazepine produced by cytosolic arylketone reductases.
+example_models:
+- Rodrigues_2017_oxcarbazepine.R
+- Sinha_2026_oxcarbazepine.R
+gloss: canonical 10-monohydroxy oxcarbazepine suffix
+section: Metabolite / sibling-drug / payload suffixes

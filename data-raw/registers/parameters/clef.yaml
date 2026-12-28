@@ -1,0 +1,8 @@
+names:
+- clef
+type: bare-pk
+role: Bare counterpart of `lclef`. Efflux clearance from a tissue ECF compartment
+  back to plasma central.
+example_models: Campagne_2019_cyclophosphamide_mouse.R
+gloss: canonical bare tissue-to-plasma efflux clearance
+section: Bare structural PK parameters

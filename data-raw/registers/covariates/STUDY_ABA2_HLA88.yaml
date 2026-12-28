@@ -1,0 +1,27 @@
+names:
+- STUDY_ABA2_HLA88
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the ABA2 hematopoietic-cell-transplant trial
+  (IM101311; NCT01743131) HLA 8/8 (allele-matched donor) cohort, 0 = any other study
+  in the Takahashi 2023 pooled abatacept population PK analysis (RA/JIA reference
+  and ABA2 7/8 cohort).
+reference_category: 0 (non-ABA2-8/8 -- pooled adult RA / pediatric JIA cohort, plus
+  ABA2 HLA 7/8 cohort which is flagged separately by `STUDY_ABA2_HLA78`).
+source_aliases:
+- alias: thetaCohort_CL
+  note: derived per subject from the trial-cohort identifier (`Cohort = ABA2 8/8`
+    -> 1, else -> 0). Takahashi 2023 Supplemental Table 4 names the corresponding
+    theta `thetaCohort_CL` / `thetaCohort_Vc`.
+  from: header
+- alias: thetaCohort_Vc
+  note: derived per subject from the trial-cohort identifier (`Cohort = ABA2 8/8`
+    -> 1, else -> 0). Takahashi 2023 Supplemental Table 4 names the corresponding
+    theta `thetaCohort_CL` / `thetaCohort_Vc`.
+  from: header
+example_models: Takahashi_2023_abatacept.R
+notes: 'Pairs with `STUDY_ABA2_HLA78`. At most one of the two indicators is 1 per
+  subject; both 0 reproduces the RA/JIA reference. Scope: specific.'
+gloss: canonical for ABA2 trial HLA 8/8-matched cohort indicator
+section: Formulation / assay / study

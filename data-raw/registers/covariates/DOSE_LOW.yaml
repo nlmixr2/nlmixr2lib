@@ -1,0 +1,37 @@
+names:
+- DOSE_LOW
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record's administered dose is in the source paper's low-dose
+  group (the specific dose levels documented per model in `covariateData[[DOSE_LOW]]$notes`);
+  0 = any higher dose level. Used where a paper detects a step-function shift in a
+  PK parameter at the bottom of the studied dose range and estimates a separate multiplicative
+  effect for the low-dose levels alone, rather than a continuous dose-response across
+  all levels.
+reference_category: 0 (any dose level above the paper-defined low-dose group).
+example_models:
+- Comisar_2025b_rimegepant.R
+- Zhang_2016_burosumab.R
+- Rathi_2021_belantamab.R
+- Yoo_2025_benzylpenicillin.R
+- Thorsted_2026_depemokimab.R
+notes: 'Mirror-image sibling of [[DOSE_HIGH]], and registered on the same rationale:
+  it names the abstract "in the lowest cohort" role without fixing the mg-threshold
+  in the canonical name, with each model''s `covariateData[[DOSE_LOW]]$notes` documenting
+  the per-paper dose levels that map to 1. Drug-suffixed sibling `DOSE_LOW_AMG221`
+  enshrines its threshold in the name instead. Encode as an explicit indicator column
+  rather than deriving it from an inequality on a continuous dose covariate such as
+  [[DOSE_RIMEGEPANT_MG]] -- papers define these groups by the studied dose levels,
+  not by a threshold, so an inequality would silently misclassify an intermediate
+  dose that was never studied. Scope: general. The entry was founded at `Scope: specific`
+  with the condition "promote to general once a second model registers under the same
+  abstract semantics"; `Zhang_2016_burosumab.R` is that second model (a step-function
+  shift in a PK parameter at the bottom of the studied dose range, against a reference
+  of any higher level), and the abstract semantics and reference category are paper-independent
+  even though the mg values and the affected parameter are not. Note that the indicator
+  is per-dose-record, not per-subject: it is subject-level only when each subject
+  received a single dose level (Comisar 2025), and time-varying in intradose-escalation
+  designs (Zhang 2016).'
+gloss: canonical for lowest-dose-cohort binary indicator
+section: Formulation / assay / study
