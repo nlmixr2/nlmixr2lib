@@ -11596,10 +11596,16 @@ navbar:
         href: articles/Yin_2021_pexidartinib.html
       - text: "Pf 06671008 qsp (Betts 2019)"
         href: articles/Betts_2019_pf_06671008.html
+      - text: "Pfhxs (Chiu 2022)"
+        href: articles/Chiu_2022_pfas_toxicokinetics.html
       - text: "Pfhxs cyno (Dean 2025)"
         href: articles/Dean_2025_pfas.html
       - text: "Pfhxs human (Dean 2025)"
         href: articles/Dean_2025_pfas.html
+      - text: "Pfna (Chiu 2022)"
+        href: articles/Chiu_2022_pfas_toxicokinetics.html
+      - text: "Pfoa (Chiu 2022)"
+        href: articles/Chiu_2022_pfas_toxicokinetics.html
       - text: "Pfoa cyno (Dean 2025)"
         href: articles/Dean_2025_pfas.html
       - text: "Pfoa human (Dean 2025)"
@@ -11614,6 +11620,8 @@ navbar:
         href: articles/Zhu_2023_pfas_route_specific_pbtk.html
       - text: "Pfoa pbpk (Verner 2015)"
         href: articles/Verner_2015_pfas_birthweight.html
+      - text: "Pfos (Chiu 2022)"
+        href: articles/Chiu_2022_pfas_toxicokinetics.html
       - text: "Pfos cattle (Edhlund 2025)"
         href: articles/Edhlund_2025_pfos_cattle.html
       - text: "Pfos cattle pbpk (Inauen 2026)"
@@ -17674,6 +17682,7 @@ articles:
   - articles/Chiriac_2024_dalbavancin
   - articles/Chitnis_2016_metformin
   - articles/Chiu_2014_tce_mouse_pbpk
+  - articles/Chiu_2022_pfas_toxicokinetics
   - articles/Cho_2017_melphalan
   - articles/Cho_2021_isoniazid
   - articles/Cho_2026_alverine_mouse

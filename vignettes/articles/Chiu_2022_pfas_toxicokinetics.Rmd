@@ -1,0 +1,355 @@
+---
+title: "PFAS serum toxicokinetics from contaminated drinking water (Chiu 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PFAS serum toxicokinetics from contaminated drinking water (Chiu 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Chiu et al. (2022) estimated the human population toxicokinetics of four
+poly- and perfluoroalkyl substances (PFAS) found in contaminated drinking
+water: perfluorooctanoic acid (PFOA), perfluorooctane sulfonic acid (PFOS),
+perfluorononanoic acid (PFNA), and perfluorohexane sulfonate (PFHxS). Serum
+and matched drinking-water data from nine U.S. and German communities were
+combined in a hierarchical Bayesian analysis (implemented in MCSim) to give
+harmonized estimates of the elimination half-life, the volume of distribution,
+and their interindividual variability.
+
+* Citation: `r rxode2::rxode(readModelDb("Chiu_2022_pfoa"))$reference`
+* Article: <https://doi.org/10.1289/EHP10103> (open access)
+* Model code: <https://github.com/wachiuphd/2022-Bayes-PFAS-PK>
+
+Each PFAS is a separate one-compartment model, extracted as its own file
+(`Chiu_2022_pfoa`, `Chiu_2022_pfos`, `Chiu_2022_pfna`, `Chiu_2022_pfhxs`). They
+share one structure. The state `central` is the serum concentration `C`
+(ug/L), which starts at the initial serum concentration `C0` and follows
+Chiu 2022 Equation 1:
+
+`d/dt(central) = DWIBW * DWC / Vd + k * (Cbgd - C)`
+
+There is no dose. Exposure enters through the drinking-water term -- the
+product of the drinking-water intake per body weight `DWIBW` and the
+drinking-water concentration `DWC` -- and the second term drives `C` toward the
+background serum concentration `Cbgd` (the steady contribution from non-drinking
+-water sources) with first-order rate `k = ln(2) / T_half`. The clearance the
+paper derives is `CL = k * Vd`. Time is in years; `DWIBW` is tabulated in
+mL/kg per day and converted to L/kg per year inside the model (the MCSim code
+multiplies by 365.25).
+
+For a constant drinking-water concentration the equation has the closed-form
+solution used for the checks below (Chiu 2022 Equation 2):
+
+`C(t) = Cbgd + (C0 - Cbgd) * exp(-k t) + Css * (1 - exp(-k t))`,
+
+with the steady-state contribution from drinking water (Equation 3)
+
+`Css = DWIBW * DWC / (k * Vd)`.
+
+```{r models}
+pfas <- c("pfoa", "pfos", "pfna", "pfhxs")
+pfas_labels <- c("PFOA", "PFOS", "PFNA", "PFHxS")
+mods <- lapply(
+  stats::setNames(paste0("Chiu_2022_", pfas), pfas_labels),
+  function(m) rxode2::rxode2(readModelDb(m))
+)
+```
+
+# Population
+
+* Adults (children excluded) from nine community sites with PFAS-contaminated
+  drinking water (Chiu 2022, Table 1): Arnsberg (Germany); Decatur, Alabama;
+  Horsham, Warminster, and Warrington, Pennsylvania; Lake Elmo / Cottage Grove,
+  Minnesota; Little Hocking, Ohio, and Lubeck, West Virginia; and Paulsboro,
+  New Jersey.
+* Individual-level data were richest for PFOA (three sites: Arnsberg, Decatur,
+  Minnesota), available for PFOS at two sites (Decatur, Minnesota), and for
+  PFNA and PFHxS at Decatur only; the remaining sites contributed summary
+  statistics. The population variability is therefore best estimated for PFOA,
+  and for the other PFAS the posterior variability was largely informed by the
+  PFOA-derived prior (Chiu 2022, Discussion).
+* Background serum concentrations were set from year-specific NHANES levels
+  (Table S3), scaled to a 20% relative source contribution from drinking water.
+
+# Source trace
+
+Every structural value is a posterior population geometric mean (GM) or
+geometric standard deviation (GSD) from Chiu 2022 Table 3; the exposure inputs
+are fixed scenario values (Table 2 for `DWIBW`) that a user overrides.
+
+| Quantity | Name | PFOA | PFOS | PFNA | PFHxS | Source |
+|---|---|---|---|---|---|---|
+| Half-life T_half (y) -> `lkel = log(ln2/T_half)` | `lkel` | 3.14 | 3.36 | 2.35 | 8.30 | Table 3, half-life GM |
+| Volume of distribution Vd (L/kg) | `lvc` | 0.43 | 0.32 | 0.19 | 0.29 | Table 3, Vd GM |
+| Clearance CL = k*Vd (L/kg per y), derived | `cl` | 0.095 | 0.066 | 0.056 | 0.025 | Table 3, clearance GM |
+| Population GSD of T_half (= GSD of k) | `etalkel` | 1.57 | 1.57 | 1.53 | 1.57 | Table 3, half-life GSD |
+| Population GSD of Vd | `etalvc` | 1.12 | 1.10 | 1.12 | 1.11 | Table 3, Vd GSD |
+| Lognormal residual GSDerr | `expSd` | 1.1 | 1.1 | 1.1 | 1.1 | Results (individual time-course) |
+| Drinking-water intake DWIBW (mL/kg/day) | `dwibw` | 12.33 | 12.33 | 12.33 | 12.33 | Table 2, fixed |
+| ODE | `central` | `DWIBW*DWC/Vd + k*(Cbgd - C)` | | | | Equation 1 |
+| Closed form | -- | `Cbgd + (C0-Cbgd)e^{-kt} + Css(1-e^{-kt})` | | | | Equation 2 |
+
+`etalkel` and `etalvc` are independent (the paper reports posterior R^2 between
+T_half and Vd < 0.05), so they are uncorrelated random effects. The exposure
+inputs `dwc`, `cbgd` and `lc0` carry illustrative per-PFAS scenario values.
+
+# Reproducing the posterior estimates (Table 3)
+
+The packaged typical values back out the half-life, volume and clearance of
+Table 3, and the IIV variances back out the population GSDs. These are read
+straight from each model, so they test the transcription exactly.
+
+```{r table3}
+published <- tibble::tribble(
+  ~PFAS, ~thalf, ~vd, ~cl, ~gsd_thalf, ~gsd_vd,
+  "PFOA", 3.14, 0.43, 0.095, 1.57, 1.12,
+  "PFOS", 3.36, 0.32, 0.066, 1.57, 1.10,
+  "PFNA", 2.35, 0.19, 0.056, 1.53, 1.12,
+  "PFHxS", 8.30, 0.29, 0.025, 1.57, 1.11
+)
+
+model_est <- function(m) {
+  ui <- mods[[m]]
+  th <- ui$theta
+  om <- diag(ui$omega)
+  kel <- exp(th[["lkel"]])
+  vc <- exp(th[["lvc"]])
+  data.frame(
+    PFAS = m,
+    thalf = log(2) / kel,
+    vd = vc,
+    cl = kel * vc,
+    gsd_thalf = exp(sqrt(om[["etalkel"]])),
+    gsd_vd = exp(sqrt(om[["etalvc"]]))
+  )
+}
+est <- do.call(rbind, lapply(names(mods), model_est))
+
+cmp <- est |>
+  tidyr::pivot_longer(-PFAS, names_to = "quantity", values_to = "model") |>
+  dplyr::left_join(
+    published |> tidyr::pivot_longer(-PFAS, names_to = "quantity", values_to = "paper"),
+    by = c("PFAS", "quantity")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (model - paper) / paper)
+
+cmp |>
+  dplyr::rename(
+    "PFAS" = PFAS, "Quantity" = quantity, "Model" = model,
+    "Chiu 2022" = paper, "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 4)
+
+# Half-life, volume and the two GSDs are the encoded parameters, so they
+# reproduce Table 3 exactly. Clearance is derived as k*Vd; Table 3 reports the
+# posterior median of that product, which differs from the product of the GM
+# point estimates by rounding and posterior-summary effects (PFHxS 0.0242 vs
+# the tabulated 0.025, ~3%).
+stopifnot(all(abs(cmp$pct_diff[cmp$quantity != "cl"]) < 0.5))
+stopifnot(all(abs(cmp$pct_diff[cmp$quantity == "cl"]) < 5))
+```
+
+# Agreement with the closed-form solution (Equation 2)
+
+For a constant drinking-water concentration the ODE has the analytic solution
+of Equation 2. The closed form below is written straight from the paper, with
+no reference to the model, and evaluated with the same parameters as the ODE
+solve, so any difference is numerical error and a tight bound applies. The
+scenario is a community whose serum starts at background and rises toward
+steady state under constant contamination.
+
+```{r closed-form}
+scenario <- tibble::tribble(
+  ~PFAS, ~dwc, ~cbgd, ~c0,
+  "PFOA", 0.1, 2.7, 2.7,
+  "PFOS", 0.1, 10, 10,
+  "PFNA", 0.02, 1, 1,
+  "PFHxS", 0.05, 1.5, 1.5
+)
+dwibw_ly <- 12.33 / 1000 * 365.25
+times <- seq(0, 40, by = 0.2)
+
+solve_scenario <- function(m, dwc, cbgd, c0) {
+  ui <- mods[[m]]
+  mod0 <- suppressWarnings(
+    rxode2::zeroRe(ui) |>
+      rxode2::ini(dwc = dwc, cbgd = cbgd, lc0 = log(c0))
+  )
+  ev <- as.data.frame(rxode2::et(time = times, cmt = "central"))
+  sim <- rxode2::rxSolve(mod0, events = ev, returnType = "data.frame")
+  kel <- exp(ui$theta[["lkel"]])
+  vc <- exp(ui$theta[["lvc"]])
+  css <- dwibw_ly * dwc / (kel * vc)
+  cf <- cbgd + (c0 - cbgd) * exp(-kel * times) + css * (1 - exp(-kel * times))
+  data.frame(PFAS = m, time = times, Cc = sim$Cc, closed_form = cf, css = css)
+}
+
+sims <- do.call(
+  rbind,
+  Map(solve_scenario, scenario$PFAS, scenario$dwc, scenario$cbgd, scenario$c0)
+)
+stopifnot(!anyNA(sims$Cc))
+stopifnot(all(sims$Cc >= -1e-6 * max(sims$Cc)))
+
+cf_check <- sims |>
+  dplyr::group_by(PFAS) |>
+  dplyr::summarise(
+    max_rel_error = max(abs(Cc - closed_form) / pmax(abs(closed_form), 1e-6)),
+    .groups = "drop"
+  )
+knitr::kable(cf_check, digits = 8)
+stopifnot(all(cf_check$max_rel_error < 1e-4))
+```
+
+```{r fig-rise, fig.width = 7, fig.height = 4}
+sims |>
+  ggplot(aes(time, Cc)) +
+  geom_line() +
+  facet_wrap(~PFAS, scales = "free_y") +
+  labs(
+    x = "Time (years)", y = "Serum concentration (ug/L)",
+    caption = "Serum rise to steady state under constant drinking-water contamination (Equation 2)."
+  )
+```
+
+# Elimination half-life
+
+With the drinking-water concentration and background set to zero, the serum
+concentration decays as a simple exponential, halving every `T_half`. This
+isolates the elimination rate `k`, the central toxicokinetic parameter of the
+paper. The time to half the initial concentration is read from the solved
+curve and compared to the published half-life.
+
+```{r half-life}
+times_decay <- seq(0, 30, by = 0.02)
+half_life_from_solve <- function(m) {
+  ui <- mods[[m]]
+  mod0 <- suppressWarnings(
+    rxode2::zeroRe(ui) |>
+      rxode2::ini(dwc = 0, cbgd = 0, lc0 = log(100))
+  )
+  ev <- as.data.frame(rxode2::et(time = times_decay, cmt = "central"))
+  sim <- rxode2::rxSolve(mod0, events = ev, returnType = "data.frame")
+  stopifnot(!anyNA(sim$Cc))
+  # linear interpolation for the time at which Cc crosses 50
+  approx(x = sim$Cc, y = sim$time, xout = 50)$y
+}
+hl <- data.frame(
+  PFAS = names(mods),
+  simulated = vapply(names(mods), half_life_from_solve, numeric(1)),
+  published = published$thalf
+) |>
+  dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
+
+hl |>
+  dplyr::rename(
+    "PFAS" = PFAS, "Simulated T_half (y)" = simulated,
+    "Chiu 2022 (y)" = published, "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(all(abs(hl$pct_diff) < 1))
+```
+
+# Interindividual variability
+
+The model carries independent random effects on `k` and `Vd`. A virtual cohort
+of 200 adults per PFAS is drawn from those random effects (in base R, so the
+check does not depend on the solver's thread count). The individual half-lives
+(`ln2 / k_i`), volumes (`Vd_i`) and clearances (`k_i * Vd_i`) reconstruct the
+population GSDs of Table 3, including the combined clearance GSD that the
+table3 chunk above does not cover. Because the cohort is random, the check is
+on the spread being close to the published GSD (not on exact recovery).
+
+```{r cohort}
+set.seed(1234)
+n_sub <- 200
+
+cohort_gsd <- function(m) {
+  ui <- mods[[m]]
+  th <- ui$theta
+  om <- diag(ui$omega)
+  kel <- exp(th[["lkel"]] + stats::rnorm(n_sub, 0, sqrt(om[["etalkel"]])))
+  vc <- exp(th[["lvc"]] + stats::rnorm(n_sub, 0, sqrt(om[["etalvc"]])))
+  cl <- kel * vc
+  stopifnot(!anyNA(kel), !anyNA(vc))
+  data.frame(
+    PFAS = m,
+    gsd_thalf = exp(sd(log(log(2) / kel))),
+    gsd_vd = exp(sd(log(vc))),
+    gsd_cl = exp(sd(log(cl)))
+  )
+}
+gsd_sim <- do.call(rbind, lapply(names(mods), cohort_gsd))
+
+gsd_cmp <- gsd_sim |>
+  dplyr::left_join(
+    published |> dplyr::select(PFAS, gsd_thalf_pub = gsd_thalf, gsd_vd_pub = gsd_vd),
+    by = "PFAS"
+  )
+gsd_cmp |>
+  dplyr::rename(
+    "PFAS" = PFAS,
+    "GSD T_half (sim)" = gsd_thalf, "GSD Vd (sim)" = gsd_vd, "GSD CL (sim)" = gsd_cl,
+    "GSD T_half (Chiu)" = gsd_thalf_pub, "GSD Vd (Chiu)" = gsd_vd_pub
+  ) |>
+  knitr::kable(digits = 3)
+
+# Robust bounds: a 200-subject sample GSD scatters around the target. The
+# clearance GSD (Table 3: 1.57-1.62) combines the k and Vd spreads.
+stopifnot(
+  all(abs(gsd_cmp$gsd_thalf - gsd_cmp$gsd_thalf_pub) < 0.15),
+  all(abs(gsd_cmp$gsd_vd - gsd_cmp$gsd_vd_pub) < 0.1),
+  all(gsd_cmp$gsd_cl > 1.3 & gsd_cmp$gsd_cl < 1.9)
+)
+```
+
+# Assumptions and deviations
+
+* **Exposure inputs are fixed scenario values, not fitted parameters.** The
+  drinking-water concentration `dwc`, the background serum concentration
+  `cbgd`, and the initial serum concentration `lc0` are set to illustrative
+  per-PFAS values (a representative contaminated community starting at
+  background). Override them in `ini()` to simulate another exposure. The
+  paper assigned each a fixed population distribution that is **not** encoded
+  as interindividual variability here: `DWIBW` GSD 2.43 (Table 2), `Cbgd`
+  GSD 1.2, and `C0` GSD 1.2 (Table 2). Only the toxicokinetic parameters `k`
+  and `Vd` carry random effects, because those are the quantities the paper
+  set out to estimate.
+* **Residual error is the individual time-course value.** The paper used a
+  different lognormal residual GSD for each data type: about 1.1 for
+  individual time-course data, about 1.5 for individual steady-state data, and
+  2 to 2.8 for summary steady-state data (Results). The model uses the
+  individual time-course value (GSDerr ~ 1.1, the same for all four PFAS),
+  which represents the model's fit quality under the most informative data.
+* **Population variability for PFOS, PFNA and PFHxS is largely prior-driven.**
+  Only PFOA had enough individuals to inform the population GSD of the
+  half-life directly; for the other PFAS the posterior population variability
+  was close to the PFOA-derived prior (Discussion). The Table 3 posterior GSDs
+  are encoded for every PFAS regardless.
+* **Population distribution, not the "random individual."** Table 3 also
+  reports a "random individual" interval that combines population variability
+  with estimation (parameter) uncertainty. This model encodes only the
+  population variability (the GSDs), so a simulated cohort reproduces the
+  population GM and GSD, not the wider random-individual interval.
+* **Time-varying drinking-water concentrations.** Equation 1 allows `DWC(t)`
+  to vary over time; the packaged model uses a constant `dwc`, which matches
+  the steady-state assumption used at most sites and the closed-form solution
+  of Equation 2. A time-course exposure can be simulated by solving the model
+  with a time-varying `dwc` input.
+* **Published figures not reproduced.** Chiu 2022 Figures 2-5 are
+  posterior-prediction scatterplots and prior-versus-posterior density plots
+  that require the individual-level MCMC output (Tables S5-S6, the project
+  repository); they are not reproduced here. The checks above instead
+  reproduce the paper's reported parameter estimates (Table 3) and its
+  closed-form solution.
