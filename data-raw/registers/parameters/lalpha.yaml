@@ -22,11 +22,18 @@ example_models:
 - Paioni_2021_gentamicin.R
 - Kinsale_2024_islatravir_rat.R
 - Reed_2024_fentanyl_horse.R
+- Watson_2022_covid19_exponential.R
+- Watson_2022_covid19_biexponential.R
+- Watson_2022_covid19_updown.R
 notes: Ratified 2026-09-29 with the Paioni 2021 extraction (PMC8541459); `Zhang_2025_cefiderocol.R`
   shipped the same name and meaning earlier without an entry. The terminal-phase sibling
   is `lbeta` (Zhang 2025), which is distinct from the registered `lbeta_cl` (exponential-nonlinear-clearance
   slope). Distinct from `lkdist` (Braem 2026), which is numerically the same fast
   exponent but decays an additive distribution-phase flux in a model with no peripheral
-  state.
+  state. The same exponent of a phenomenological log-scale decline
+  takes this name too; the Watson 2022 SARS-CoV-2 clearance models use `lalpha` for the
+  log10 viral-load decline rate after the peak, in the single exponential model, as the fast
+  component of the bi-exponential one (with `lbeta`, `e0_fast`, `e0_slow`) and as the
+  post-peak rate of the up-and-down trajectory model.
 gloss: canonical log-transformed distribution-phase hybrid disposition rate constant
 section: Log-transformed structural PK parameters

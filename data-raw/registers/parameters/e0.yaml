@@ -26,5 +26,7 @@ example_models:
 - Assmus_2025_benznidazole_mouse.R
 - Tran_2026_pioglitazone_steatosis_mbma.R
 - Lin_2024_alectinib.R
+- Watson_2022_covid19_exponential.R
+- Watson_2022_covid19_updown.R
 gloss: canonical bare PD baseline parameter
 section: Paper-named mechanistic parameters

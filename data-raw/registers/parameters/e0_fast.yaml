@@ -1,0 +1,26 @@
+names:
+- e0_fast
+- e0_slow
+type: paper-named-param
+role: Intercepts at time zero of the fast (`e0_fast`) and the slow, persistence-phase
+  (`e0_slow`) components of a bi-exponential longitudinal decline of a log-scale PD
+  response, such as a log10 viral load `f(t) = log(exp(e0_fast - alpha * t) + exp(e0_slow
+  - beta * t))`, with `e0_slow < e0_fast`. Both are on the scale of the response (for
+  a viral load, log10 copies/mL); the rates of the two components are `lalpha` / `lbeta`.
+  They are the paired counterparts of the bare baseline `e0`, used when a decline has
+  two intercepts and neither is the single baseline; the response at time zero is
+  then `log(exp(e0_fast) + exp(e0_slow))`, close to `e0_fast` when `e0_slow` is much
+  smaller.
+source_aliases:
+- alias: A0
+  note: '`A0`, `B0` -- Watson 2022 Equation 3 (bi-exponential viral clearance), `intercept[2]`
+    / `intercept[1]` in the authors'' Stan code.'
+  from: bullet
+example_models:
+- Watson_2022_covid19_biexponential.R
+notes: The symmetric suffixed pair follows `lka_fast` / `lka_slow`, so that neither
+  component takes the bare `e0`, which is reserved for a single baseline. In a model
+  whose additive random effects sit on the intercepts, the etas are `etae0_fast` and
+  `etae0_slow`.
+gloss: canonical intercepts of the fast and slow components of a bi-exponential PD decline
+section: Paper-named mechanistic parameters
