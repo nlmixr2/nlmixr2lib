@@ -23,6 +23,11 @@ library(ggplot2)
 * Description: `r rxode2::rxode(readModelDb("Kim_2024_teicoplanin"))$description`
 * Article: <https://doi.org/10.3390/pharmaceutics16040499>
 * PMC record: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11053983/>
+* Conference abstract: Kim YK, Jo KM, Lee JH, Jang JH, Choe EJ, Kang G, Zang DY,
+  Lee DH. Beyond One-Size-Fits-All: Tailoring Teicoplanin Regimens for Normal
+  Renal Function Patients with Population Pharmacokinetics and Monte-Carlo
+  Simulation. PAGE 32 (2024) Abstr 11273.
+  <https://www.page-meeting.org/?abstract=11273>
 
 Kim and colleagues gave a single 200 mg intravenous dose of teicoplanin, infused
 over 30 minutes, to 12 healthy Korean adults and described the resulting plasma

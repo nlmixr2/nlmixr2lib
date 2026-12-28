@@ -1,0 +1,13 @@
+names:
+- ohtamg
+role: 4-hydroxytamoxifen glucuronide (4-OHT-G), the UGT-formed glucuronide conjugate
+  of 4-OHT, included because it recirculates enterohepatically and is deconjugated
+  back to 4-OHT in the gut lumen (a source term feeding the active-metabolite pools).
+  Carries a full whole-body PBPK state set (`central_ohtamg`, `liver1_ohtamg`, ...)
+  with output `Cc_ohtamg`.
+example_models: Nakamura_2018_tamoxifen_pbpk.R
+notes: A single composite token for the glucuronide conjugate of a named metabolite,
+  following the `sn38g` / `m3g` / `m6g` / `acmpag` convention for conjugates. Ratified
+  by the maintainers 2026-11-25 (PMC6063740, sidecar q1 option B).
+gloss: canonical 4-hydroxytamoxifen-glucuronide suffix
+section: Metabolite / sibling-drug / payload suffixes

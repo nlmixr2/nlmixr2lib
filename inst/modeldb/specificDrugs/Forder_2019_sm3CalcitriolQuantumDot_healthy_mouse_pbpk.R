@@ -30,6 +30,8 @@ Forder_2019_sm3CalcitriolQuantumDot_healthy_mouse_pbpk <- function() {
   units <- list(time = "h", dosing = "pmol", concentration = "nM")
   dosing <- "plasma"
 
+  paper_specific_parameters <- c("kelim")
+
   compartmentData <- list(
     plasma = list(
       analyte = "SM3 anti-MUC1 antibody + calcitriol-conjugated quantum dot",

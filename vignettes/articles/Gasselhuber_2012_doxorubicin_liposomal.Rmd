@@ -1,0 +1,330 @@
+---
+title: "Conventional, Stealth and temperature-sensitive liposomal doxorubicin (Gasselhuber 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Conventional, Stealth and temperature-sensitive liposomal doxorubicin (Gasselhuber 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Gasselhuber A, Dreher MR, Rattay F, Wood BJ, Haemmerich D.
+  Comparison of conventional chemotherapy, stealth liposomes and
+  temperature-sensitive liposomes in a mathematical model. PLoS One.
+  2012;7(10):e47453.
+* Article: <https://doi.org/10.1371/journal.pone.0047453> (open access,
+  PMC3474827)
+* Packaged model: `Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp`
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp"))
+```
+
+Gasselhuber 2012 compares four ways of delivering doxorubicin (DOX) to a solid
+tumor in a 20 g mouse: conventional free drug (Free-DOX), slow-releasing
+Stealth liposomes (the clinical Doxil formulation), and temperature-sensitive
+liposomes (TSL) whose contents are released by local hyperthermia either while
+the liposomes are still in the tumor vasculature (intravascular trigger,
+TSL-i) or after they have accumulated in the tumor interstitium (extravascular
+trigger, TSL-e). All four share a single eight-compartment ODE model
+(Figure 2 of the paper): free DOX in systemic plasma, lumped body tissue,
+heart, tumor plasma, tumor interstitium (the extravascular extracellular
+space, EES) and tumor cells, plus liposome-encapsulated DOX in systemic plasma
+and in the tumor EES. Free DOX crosses the tumor capillary wall by diffusion
+(driven by the plasma-EES concentration difference), exchanges with the heart
+and lumped tissue, and is cleared from plasma. Liposomes extravasate into the
+tumor EES and release their DOX continuously at body temperature and rapidly
+when the tumor is heated to 42 C. DOX enters tumor cells by the El-Kareh 2005
+two-mechanism model (passive diffusion plus saturable active uptake, with
+efflux); multidrug-resistant (MDR) cells raise the efflux ten-fold. The paper
+uses the peak intracellular tumor DOX concentration as its efficacy metric and
+the peak heart concentration as its cardiac-toxicity marker.
+
+The model is deterministic (no between-subject variability, no residual
+error). A single formulation is selected through the model parameters, as
+shown below.
+
+# Population
+
+A theoretical 20 g tumor-bearing mouse carrying a 2 mm-diameter solid tumor.
+No animals were simulated; the model is a typical-value drug-delivery model.
+The mouse physiological constants (blood and plasma volumes, blood perfusion,
+tumor volume fractions) are taken from the cited physiology literature, and
+the cellular-uptake kinetics are those fitted by El-Kareh and Secomb (2005) to
+in-vitro human non-small-cell lung tumor cells. All formulations are given as
+a 9 mg/kg intravenous bolus (0.18 mg total); the Kong et al. validation case
+(Figure 12 of the paper) uses 5 mg/kg.
+
+# Units and dosing
+
+Concentrations are in ug/mL, which at unit tissue density equals ug/g and
+equals the paper's kg/m^3. Volumes are in mL and time is in hours; the paper
+reports most transport rate constants in s^-1, which are converted to h^-1
+(x3600) here. The single intravenous bolus is encoded as an **initial
+concentration** rather than a dosing event, exactly as the paper's Supporting
+Information specifies: Free-DOX fills the free systemic-plasma compartment to
+`dose / VD` (the free-drug volume of distribution), while the liposomal
+formulations fill the systemic liposomal compartment to `dose / VpB` (the
+plasma volume). There are therefore no dosing records; the simulations below
+solve the model over 0-50 h on an observation grid.
+
+```{r solve-helper}
+# Dense early grid (fast transvascular / release dynamics) plus the full 50 h.
+tgrid <- sort(unique(c(seq(0, 50, by = 0.01), seq(0, 2, by = 0.0005))))
+ev <- rxode2::et(tgrid)
+
+solve_form <- function(overrides = NULL) {
+  p <- overrides
+  as.data.frame(rxode2::rxSolve(
+    mod,
+    params = p, events = ev,
+    atol = 1e-11, rtol = 1e-9, returnType = "data.frame"
+  ))
+}
+
+peak <- function(d, col) c(value = max(d[[col]]), tmax_h = d$time[which.max(d[[col]])])
+at_h <- function(d, col, h) d[[col]][which.min(abs(d$time - h))]
+```
+
+The formulations are distinguished entirely by the release and switch
+parameters. `tsl` selects the TSL systemic-plasma liposome balance
+(Equation 1) over the Stealth balance (Equation 2); `is_free` puts the bolus
+into free plasma instead of the liposomal pool; `rrel_heat` is the
+heat-triggered tumor release rate that is active only inside the heating
+window `[theat_on, theat_off)`; `rrel_base_sys` is the body-temperature leak
+(`R37`); `clip` is the liposome clearance; `k5ci` is 1 for DOX-sensitive and
+10 for MDR cells.
+
+```{r formulations}
+k_rel <- 1 / 454.4 # Stealth release, 1/tau (tau = 454.4 h, Table 1)
+tau_e <- 10.9 / 60 # TSL-e optimal release time constant, 10.9 min -> h
+forms <- list(
+  "Free-DOX" = c(is_free = 1, k5ci = 1),
+  "Stealth (Doxil)" = c(
+    tsl = 0, is_free = 0, rrel_base_tumor = k_rel, rrel_heat = 0,
+    rrel_base_sys = k_rel, rrel_heat_sys = 0, clip = 0.0339, k5ci = 1
+  ),
+  "TSL-i (fast)" = c(k5ci = 1), # model defaults
+  "TSL-i (slow)" = c(rrel_heat = 90, k5ci = 1), # slow TSL-i R = 0.025 1/s = 90 1/h
+  "TSL-e" = c(
+    tsl = 1, is_free = 0, rrel_base_tumor = 0, rrel_heat = 1 / tau_e,
+    rrel_base_sys = 0, rrel_heat_sys = 1 / tau_e, clip = 0.0339,
+    theat_on = 24, theat_off = 24.5, k5ci = 1
+  )
+)
+sims <- lapply(forms, solve_form)
+```
+
+# Source trace
+
+Structure (Equations 1-11 and the "Complete list of model parameters" of the
+Supporting Information; Table 1 of the main text):
+
+| Element | Source |
+|---|---|
+| Liposomal DOX in systemic plasma, TSL (`lipo_central`, Eq 1) | SI Eq 1: tumor-transit release `R*VpT/VpB`, body-temperature leak `R37`, liposome clearance `ke_TSL` |
+| Liposomal DOX in systemic plasma, Stealth (Eq 2) | SI Eq 2: uniform release `k_rel = 1/tau` + clearance `k_e_Lip`; selected by `tsl = 0` |
+| Liposomal DOX in tumor EES (`lipo_tumor_ees`, Eq 3) | SI Eq 3: extravasation `PLS` from plasma, release `R` in the EES |
+| Free DOX in tumor plasma (`tumor_plasma`, Eq 4) | SI Eq 4: transvascular diffusion `PS_DOX`, perfusion exchange `Fpv`, release `R` |
+| Free DOX in tumor EES (`tumor_ees`, Eq 5) | SI Eq 5: transvascular diffusion, cellular uptake, release `R` |
+| Free DOX in tumor cells (`tumor_cell`, Eq 6) | SI Eq 6: El-Kareh two-mechanism uptake `k3ci(k1ci*ce + k2ci*ce/(Kici+ce) - k5ci*ci)` |
+| Free DOX in systemic plasma (`central`, Eq 9) | SI Eq 9: perfusion exchange, clearance `ke`, tissue exchange `kp`/`kt`, body-temperature release `R37` |
+| Free DOX in lumped body tissue (`tissue`, Eq 10) | SI Eq 10 |
+| Free DOX in heart (`heart`, Eq 11) | SI Eq 11: `kph`/`khp` |
+| Bolus as initial concentration (`dose/VD` free, `dose/VpB` liposomal) | SI "initial concentrations" |
+| Tumor total (Eq 7) and bioavailable (Eq 8) tissue readouts | SI Eqs 7-8, volume-fraction weighted |
+
+Parameter values are listed in the model file with the source location for
+each (Table 1 of the main text or the SI "complete list"). Rate constants
+reported in s^-1 were multiplied by 3600; `Fpv = w0/BV = (108 mL/100 mL/min)/0.06678
+= 970.4 1/h`.
+
+# Figure 3: liposomal DOX in systemic plasma
+
+Figure 3 plots liposome-encapsulated DOX in body plasma for Stealth and
+fast TSL-i. Both formulations start at `0.18 mg / 1.12 mL = 161 ug/g`
+(confirming that the plasma volume used was the 1.12 mL of Table 1, not the
+0.54 mL printed in the SI parameter list; see Errata). Stealth decays slowly
+(release `1/tau` plus clearance `k_e_Lip` = 0.0022 + 0.0339 = 0.0361 1/h),
+reaching about 105 ug/g at 12 h; fast TSL-i decays far faster because of its
+lower body-temperature stability.
+
+```{r fig3, fig.height = 4}
+fig3 <- dplyr::bind_rows(
+  data.frame(h = sims[["Stealth (Doxil)"]]$time, lipo = sims[["Stealth (Doxil)"]]$lipo_plasma, arm = "Stealth"),
+  data.frame(h = sims[["TSL-i (fast)"]]$time, lipo = sims[["TSL-i (fast)"]]$lipo_plasma, arm = "TSL-i")
+) |> dplyr::filter(h <= 12)
+ggplot(fig3, aes(h, lipo, colour = arm)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Liposomal DOX in body plasma (ug/g)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "right")
+```
+
+```{r fig3-check}
+st <- sims[["Stealth (Doxil)"]]
+stopifnot(
+  # Initial liposomal plasma concentration = dose / VpB (Fig 3, both arms ~161).
+  abs(st$lipo_plasma[1] / 160.7 - 1) < 0.02,
+  # Stealth decay is exactly k_rel + k_e_Lip; Fig 3 shows ~105 ug/g at 12 h.
+  abs(at_h(st, "lipo_plasma", 12) / 104.5 - 1) < 0.05
+)
+```
+
+# Free-DOX plasma pharmacokinetics and EES peak
+
+Free-DOX gives a high initial plasma concentration (`0.18 mg / 19 mL
+= 9.47 ug/g`) that falls fast, and a brief tumor-EES pulse. Table 2 reports a
+peak systemic free-DOX concentration of 9.5 ug/g at t = 0 and a plasma AUC of
+unencapsulated DOX of 1.2 ug.h/g; the text reports a peak EES concentration of
+2.33 ug/g at 1.4 min.
+
+```{r free-pk}
+free <- sims[["Free-DOX"]]
+free_cc0 <- free$Cc[1]
+free_ees_peak <- peak(free, "tumor_ees")
+free_cc0
+free_ees_peak
+```
+
+```{r free-pknca}
+nca_in <- dplyr::bind_rows(lapply(names(sims), function(nm) {
+  data.frame(treatment = nm, id = 1L, time_h = sims[[nm]]$time, Cc = sims[[nm]]$Cc)
+})) |>
+  dplyr::filter(!is.na(Cc))
+dose_df <- data.frame(treatment = names(sims), id = 1L, time_h = 0, dose = 180)
+conc_obj <- PKNCA::PKNCAconc(nca_in, Cc ~ time_h | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time_h | treatment + id)
+intervals <- data.frame(start = 0, end = 50, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res$result)
+auc_free <- nca_tbl$PPORRES[nca_tbl$treatment == "Free-DOX" & nca_tbl$PPTESTCD == "auclast"]
+auc_free
+```
+
+```{r free-check}
+stopifnot(
+  # Initial free plasma concentration = dose / VD (Table 2, 9.5 @ t = 0).
+  abs(free_cc0 / 9.47 - 1) < 0.01,
+  # Plasma AUC of unencapsulated DOX (Table 2, 1.2 ug.h/g).
+  abs(auc_free / 1.2 - 1) < 0.2,
+  # Peak tumor EES concentration (text, 2.33 ug/g).
+  abs(free_ees_peak["value"] / 2.33 - 1) < 0.35
+)
+```
+
+# Tumor delivery: intracellular and bioavailable DOX (Table 2)
+
+The paper's central finding is that fast TSL-i delivers by far the highest
+peak intracellular tumor DOX concentration (100.6 ug/g, at about 32 min),
+followed at a great distance by TSL-e (15.9), Free-DOX (3.4) and Stealth
+(0.4). The packaged model reproduces the TSL-i efficacy quantitatively.
+
+```{r tumor-table}
+tumor_tbl <- data.frame(
+  Formulation = names(sims),
+  `Intracellular peak (ug/g)` = sapply(sims, function(d) unname(peak(d, "tumor_cell_conc")["value"])),
+  `Intracellular tmax (h)` = sapply(sims, function(d) unname(peak(d, "tumor_cell_conc")["tmax_h"])),
+  `Bioavailable peak (ug/g)` = sapply(sims, function(d) unname(peak(d, "tumor_bioavailable")["value"])),
+  check.names = FALSE, row.names = NULL
+)
+tumor_tbl$`Paper intracellular (ug/g)` <- c(3.4, 0.4, 100.6, 26.6, 15.9)[match(
+  tumor_tbl$Formulation, c("Free-DOX", "Stealth (Doxil)", "TSL-i (fast)", "TSL-i (slow)", "TSL-e")
+)]
+knitr::kable(tumor_tbl, digits = 2)
+```
+
+```{r tumor-plot, fig.height = 4}
+tc <- dplyr::bind_rows(lapply(names(sims), function(nm) {
+  data.frame(h = sims[[nm]]$time, cell = sims[[nm]]$tumor_cell_conc, arm = nm)
+})) |> dplyr::filter(h <= 3)
+ggplot(tc, aes(h, cell, colour = arm)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Intracellular tumor DOX (ug/g)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "right")
+```
+
+```{r tumor-check}
+tsli <- sims[["TSL-i (fast)"]]
+tsli_cell <- peak(tsli, "tumor_cell_conc")
+tsli_bioav <- peak(tsli, "tumor_bioavailable")
+stopifnot(
+  # TSL-i fast: peak intracellular tumor DOX (Table 2, 100.6 ug/g at ~32 min).
+  abs(tsli_cell["value"] / 100.6 - 1) < 0.15,
+  abs(tsli_cell["tmax_h"] - 0.53) < 0.15,
+  # TSL-i fast: peak bioavailable tumor DOX (Table 2, 77.3 ug/g at ~30 min).
+  abs(tsli_bioav["value"] / 77.3 - 1) < 0.15,
+  # TSL-i delivers far more intracellular DOX than Stealth or Free-DOX.
+  tsli_cell["value"] > 20 * peak(free, "tumor_cell_conc")["value"]
+)
+```
+
+# Cardiac exposure for Free-DOX
+
+Heart tissue is the cardiac-toxicity marker. For Free-DOX the peak heart
+concentration is 6.6 ug/g at about 8 min (Table 2), driven by the high early
+plasma concentration and rapid cardiac uptake.
+
+```{r heart}
+free_heart <- peak(free, "heart_conc")
+free_heart
+stopifnot(
+  # Free-DOX peak cardiac concentration (Table 2, 6.6 ug/g at ~8 min).
+  abs(free_heart["value"] / 6.6 - 1) < 0.2,
+  abs(free_heart["tmax_h"] - 0.133) < 0.1
+)
+```
+
+# Assumptions and deviations
+
+* **Plasma volume (`VpB`).** The main-text Table 1 gives the systemic plasma
+  volume as 56.1 mL/kg (1.12 mL for a 20 g mouse), while the SI "complete
+  list of model parameters" prints 0.54 mL. Figure 3 settles the question:
+  both liposomal curves start at about 161 ug/g, which is `0.18 mg / 1.12 mL`.
+  The packaged model uses 1.12 mL.
+* **Liposome permeability (`PLS`).** The main-text Table 1 prints
+  4e-6 s^-1 while the SI parameter list prints 6.8e-5 s^-1. The SI value is
+  used (it is the value in the detailed model-description table); this
+  parameter affects only the slow liposome extravasation into the tumor EES.
+* **Body-temperature liposome leak (`R37`).** The paper specifies `R37` only
+  as "a biexponential fit to experimental data" (the 37 C release curve of
+  Figure 1), giving neither the fit constants nor the mapping from the release
+  assay to the rate coefficient in Equations 1 and 9. The maintainers
+  represent it as an effective constant of order 0.1 1/h. This parameter
+  governs only the TSL **systemic** free-DOX leak and hence the TSL cardiac
+  exposure; it does not affect the tumor-delivery (efficacy) outputs, which
+  are driven by the heated tumor release `R` and are reproduced above. The
+  TSL-i and TSL-e systemic free-DOX and heart concentrations of Table 2 are
+  therefore not reproduced quantitatively and are not asserted here.
+* **El-Kareh cellular uptake at low exposure.** With the printed Equation 6
+  and its printed parameters the model reproduces the fast TSL-i intracellular
+  peak (about 98 against 100.6 ug/g) but under-predicts the much smaller
+  Free-DOX and Stealth intracellular accumulation of Table 2 (3.4 and 0.4
+  ug/g). Figure 6 shows that the intracellular DOX declines with a time
+  constant of roughly a day for Free-DOX but of about an hour for TSL-i, i.e.
+  the El-Kareh efflux is effectively concentration-dependent, which the
+  single-rate form of the printed Equation 6 cannot represent; the detail
+  resides in El-Kareh and Secomb (2005), which is not among the on-disk
+  sources. The parameters were not adjusted to force the low-exposure match.
+* **Slow TSL-i release rate.** The main text and Table 1 give the slow TSL-i
+  release rate as 0.025 s^-1; the SI parameter list prints 0.013 s^-1. The
+  value from the main text (90 1/h) is used for the slow-TSL-i scenario above.
+* **Bolus as initial condition.** The single intravenous bolus is encoded as
+  an initial concentration (Free-DOX into free plasma using `VD`, liposomal
+  into the systemic liposomal pool using `VpB`), exactly as the SI specifies;
+  the model carries no dosing events.
+* **MDR cells.** Setting `k5ci = 10` raises cellular efflux ten-fold, giving
+  the lower intracellular concentrations of the MDR columns of Table 2.
+```

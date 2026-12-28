@@ -69,10 +69,10 @@ The same information is available programmatically via
 |----------------------|-------|-----------------|
 | Unperturbed growth, smooth switch | $\Psi = 20$ | Eq. D and text, p. 1095 |
 | Perturbed growth and damage chain | n/a | Eq. E and Fig. 1, p. 1096 |
-| `ldamageTransit` ($k_1$) | `log(0.968)` 1/day | Table 2, p. 1098 |
-| `ldrugSlope` ($k_2$) | `log(6.29e-4)` mL/(ng*day) | Table 2, p. 1098 |
-| `ltumorExpGrowth` ($\lambda_0$, experiment 1) | `log(0.273)` 1/day | Table 2, p. 1098 |
-| `ltumorLinGrowth` ($\lambda_1$, experiment 1) | `log(0.814)` g/day | Table 2, p. 1098 |
+| `ldamage_transit` ($k_1$) | `log(0.968)` 1/day | Table 2, p. 1098 |
+| `ldrug_slope` ($k_2$) | `log(6.29e-4)` mL/(ng*day) | Table 2, p. 1098 |
+| `ltumor_exp_growth` ($\lambda_0$, experiment 1) | `log(0.273)` 1/day | Table 2, p. 1098 |
+| `ltumor_lin_growth` ($\lambda_1$, experiment 1) | `log(0.814)` g/day | Table 2, p. 1098 |
 | `tumor_vol0` ($w_0$, input) | 0.055 g (experiment 1) | Table 2, p. 1098 |
 | `propSd_tumor_vol`, `addSd_tumor_vol` | 0.2, 30 g | not in the reference |
 | Paclitaxel PK (input `Cc`) | $V_1$ = 0.81 L/kg, $k_{10}$ = 0.868, $k_{12}$ = 0.0060, $k_{21}$ = 0.0838 1/h | Results, p. 1098 |
@@ -152,7 +152,7 @@ assignment is shown below for completeness.
 
 ```{r figure-7-simulate}
 mod_exp1 <- mod
-mod_exp2 <- suppressMessages(rxode2::ini(mod, ltumorExpGrowth = log(0.311), ltumorLinGrowth = log(0.656)))
+mod_exp2 <- suppressMessages(rxode2::ini(mod, ltumor_exp_growth = log(0.311), ltumor_lin_growth = log(0.656)))
 
 arms <- list(
   "exp 1 control" = run_arm(mod_exp1, 0.055, numeric(0), 30, pk_paclitaxel, 35),
@@ -278,8 +278,8 @@ p. 1099).
 ```{r figure-11}
 mod_drugA <- suppressMessages(rxode2::ini(
   mod,
-  ldamageTransit = log(0.355), ldrugSlope = log(3.76e-4),
-  ltumorExpGrowth = log(0.355), ltumorLinGrowth = log(0.366)
+  ldamage_transit = log(0.355), ldrug_slope = log(3.76e-4),
+  ltumor_exp_growth = log(0.355), ltumor_lin_growth = log(0.366)
 ))
 pk_drugA <- list(v1 = 1.96, k10 = 1.56, k12 = 0.552, k21 = 0.233)
 regimens <- list(
@@ -346,8 +346,8 @@ k2_b <- 2.89e-4
 ct_b <- lambda0_b / k2_b
 mod_drugB <- suppressMessages(rxode2::ini(
   mod,
-  ldamageTransit = log(0.517), ldrugSlope = log(k2_b),
-  ltumorExpGrowth = log(lambda0_b), ltumorLinGrowth = log(lambda1_b)
+  ldamage_transit = log(0.517), ldrug_slope = log(k2_b),
+  ltumor_exp_growth = log(lambda0_b), ltumor_lin_growth = log(lambda1_b)
 ))
 css <- ct_b / 2
 time_ss <- c(0, 9, seq(9.01, 300, by = 1))
@@ -381,8 +381,8 @@ under an hour, is neglected.
 ```{r figure-13}
 mod_drugB_inf <- suppressMessages(rxode2::ini(
   mod,
-  ldamageTransit = log(0.615), ldrugSlope = log(2.93e-4),
-  ltumorExpGrowth = log(0.369), ltumorLinGrowth = log(0.511)
+  ldamage_transit = log(0.615), ldrug_slope = log(2.93e-4),
+  ltumor_exp_growth = log(0.369), ltumor_lin_growth = log(0.511)
 ))
 time_inf <- sort(c(seq(0, 30, by = 0.05), 16 + 1e-6))
 sim13 <- rxode2::rxSolve(

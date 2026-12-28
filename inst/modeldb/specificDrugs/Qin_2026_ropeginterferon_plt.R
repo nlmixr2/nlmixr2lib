@@ -27,6 +27,8 @@ Qin_2026_ropeginterferon_plt <- function() {
     concentration = "ug/L total serum ropeg (Cc, = ng/mL); platelet count circ_plt in 10^9/L"
   )
 
+  paper_specific_parameters <- c("lrtot0")
+
   compartmentData <- list(
     depot = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(

@@ -1,0 +1,35 @@
+names:
+- MIX_LOW_BIOAVAILABILITY
+type: binary
+scope: general
+units: (binary)
+description: 'Per-occasion latent mixture-model class indicator for the EXTENT of
+  oral absorption. 1 = the profile is classified to the poor-absorption / low-bioavailability
+  class, whose bioavailability `F` follows a tightly-bounded low distribution; 0 =
+  the normal-absorption reference class, whose `F` follows a higher, wider distribution.
+  Not a measured clinical covariate -- the assignment is the per-profile posterior
+  class index from a MONOLIX between-subject model mixture (BSMM). Time-varying per
+  occasion: in the founding model the same subject can be normal-absorption on one
+  treatment period and poor-absorption on another.'
+reference_category: 0 (the normal-absorption, higher-bioavailability class).
+example_models: Ollier_2015_dabigatran.R
+notes: The token is `_LOW_BIOAVAILABILITY`, not `_POOR_ABS`, because within the registered
+  `MIX_*` family `_ABS` already names the absorption RATE class (`MIX_FAST_ABS`) or
+  the lag class (`MIX_LAGGED_ABS`); Ollier's mixture is on the EXTENT of absorption
+  (`F`), so a `_ABS` spelling would make the suffix mean two different mechanisms.
+  Spelled out in full (not `MIX_LOW_F`) per the maintainers' standing preference for
+  spelled-out new canonical names. Distinct from `MIX_LOW_EXPOSURE`, which flags subjects
+  the analysts identified by eye BEFORE the fit and which is time-fixed per subject;
+  here the class is a latent BSMM posterior estimated DURING the fit and reassigned
+  per occasion. Population probability of `MIX_LOW_BIOAVAILABILITY = 1` is recorded
+  per-model in `covariateData[[MIX_LOW_BIOAVAILABILITY]]$notes`; in Ollier 2015 it
+  is 0.30. For typical-value simulation set `MIX_LOW_BIOAVAILABILITY = 0`; for population
+  simulation draw `MIX_LOW_BIOAVAILABILITY ~ Bernoulli(p)` per occasion. Because only
+  the extent of absorption changes, the mixture scales AUC and Cmax together and leaves
+  the shape of the profile unchanged. General scope because a poor-absorption / low-bioavailability
+  latent class is a recurring remedy for the heavy low tail of an oral-bioavailability
+  distribution. Ratified by the maintainers alongside the Ollier 2015 dabigatran extraction
+  (sidecar request-001, q1 option B override).
+gloss: 'canonical for binary mixture-model class indicator: low-bioavailability (poor-absorption)
+  vs normal-bioavailability subpopulation'
+section: Occasion / period (IOV)

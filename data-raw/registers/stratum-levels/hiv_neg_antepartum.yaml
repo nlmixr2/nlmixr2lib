@@ -1,0 +1,24 @@
+names:
+- hiv_neg_antepartum
+- hiv_neg_postpartum
+- hiv_pos_antepartum
+- hiv_pos_postpartum
+type_qualifier: HIV x pregnancy status
+role: Subgroup of a parameter estimated once per cell of HIV status (`HIV_POS` = 1
+  / 0) crossed with pregnancy status (`PREG` = 1 antepartum, 0 postpartum), where
+  the cell values are not factorial (no shared HIV or postpartum ratio), so they cannot
+  be written as two independent effects.
+source_aliases:
+- alias: AP
+  note: '`HIV-uninfected, antepartum`, `HIV-infected, postpartum`; `AP` / `PP`.'
+  from: header
+- alias: PP
+  note: '`HIV-uninfected, antepartum`, `HIV-infected, postpartum`; `AP` / `PP`.'
+  from: header
+example_models: Jayachandran_2026_rifapentine.R
+notes: Ratified 2026-12-24 as one composite stratifier, not two separately parsed
+  ones. `hiv_pos` / `hiv_neg` mirror `ada_pos` / `ada_neg`; `antepartum` / `postpartum`
+  are spelled out. A parameter estimated by HIV status alone or by pregnancy status
+  alone is a new stratifier and needs its own ruling.
+gloss: HIV x pregnancy-status stratum levels
+section: Stratum-suffixed parameters

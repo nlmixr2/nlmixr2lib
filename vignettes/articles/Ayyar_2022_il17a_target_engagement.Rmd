@@ -119,11 +119,11 @@ complexed) had been converted with the complex mass.
 | `lcl` (CL) | 0.154 L/day | 0.379 L/day | Table 2 (estimated) |
 | `lfdepot` (F) | 0.729 | 0.81 | Table 2 (fixed; popPK) |
 | `lka` (ka) | 0.18 1/day | 0.24 1/day | Table 2 (fixed; popPK) |
-| `llymphflow` (L) | 2.9 L/day | shared | Table 2 |
-| `llymphflow_skin` / `_muscle` / `_leaky` | 0.247 / 0.71 / 1.943 L/day | shared | Table 2 |
+| `lq_lymph` (L) | 2.9 L/day | shared | Table 2 |
+| `lq_lymph_skin` / `_muscle` / `_leaky` | 0.247 / 0.71 / 1.943 L/day | shared | Table 2 |
 | `lvc` (Vp) | 2.6 L | shared | Table 2 |
 | `lvleaky` (V2) | 4.368 L | shared | DataSheet2 THETA(9); Table 2 prints 4.37 |
-| `lvskin` / `lvmuscle` / `lvlymph` | 1.81 / 6.3 / 2.6 L | shared | Table 2 |
+| `lv_skin_interstitial` / `lv_muscle_interstitial` / `lv_lymph` | 1.81 / 6.3 / 2.6 L | shared | Table 2 |
 | `sigma_skin` | 0.630 | 0.63 (fixed to secukinumab) | Table 2, footnote b |
 | `sigma_muscle` / `sigma_l` | 0.95 / 0.2 | shared | Table 2 |
 | `sigma_leaky` | 0.363 | 0.524 | Table 2 (estimated for each drug) |

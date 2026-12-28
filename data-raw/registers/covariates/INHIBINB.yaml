@@ -1,0 +1,19 @@
+names:
+- INHIBINB
+type: continuous
+scope: specific
+units: pg/mL
+description: 'Observed serum inhibin B concentration, a granulosa-cell glycoprotein
+  hormone that feeds back negatively on pituitary FSH secretion. Used as a time-varying
+  covariate. Units: numerically equal to ng/L.'
+example_models: Rose_2016b_follitropin_delta.R
+notes: 'Reference: Rose 2016b enters it as the fractional Imax inhibition `1 - INHIBINB
+  / (INHIBINB + ec50_inhibinb)` on the zero-order endogenous FSH production rate,
+  with `ec50_inhibinb` = 100 pg/mL. Baseline cohort mean 22.0 pg/mL (range 4.0-89.0)
+  in downregulated women, rising to the 1000-6000 pg/mL range under daily rFSH stimulation
+  (Rose 2016b Table 1, Figure 5). Spelled out rather than abbreviated (`INHB`), per
+  the maintainers'' policy for new canonicals. Paired with the time-fixed `INHIBINB_BASE`
+  when the model needs the t = 0 value at later times. Distinct from inhibin A, which
+  is a separate assay and would need its own entry.'
+gloss: canonical for serum inhibin B, time-varying
+section: Pregnancy / hormonal status

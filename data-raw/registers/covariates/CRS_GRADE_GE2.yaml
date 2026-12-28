@@ -1,0 +1,24 @@
+names:
+- CRS_GRADE_GE2
+type: binary
+scope: general
+units: (binary)
+description: 1 if the patient's first cytokine release syndrome (CRS) event was ASTCT
+  grade 2 or higher, 0 if it was grade 1. Time-fixed per subject (the grade of the
+  first CRS event, not the worst or the current grade).
+reference_category: 0 (first CRS event grade 1).
+source_aliases:
+- alias: FIRSTCRS
+  note: '`FIRSTCRS` (grade of the first CRS event, thresholded `CRS2 = 1 if FIRSTCRS1
+    >= 2`) -- Jamois 2025 Table S6; a missing grade (`FIRSTCRS < 0`) was imputed as
+    grade 2, so supply 1 when the grade is unknown to reproduce the source handling.
+    Decompose: `CRS_GRADE_GE2 = as.integer(FIRSTCRS >= 2)`.'
+  from: bullet
+example_models: Jamois_2025_tocilizumab_crs.R
+notes: Threshold-indicator pattern of `ECOG_GE2` / `IPI_GE4`, with `GRADE` spelled
+  out so the threshold is read as a severity grade rather than a count of CRS events.
+  A model that thresholds the worst (maximum) grade instead should register its own
+  column (`MAXCRS` was a separate, unused column in the Jamois 2025 data set). Ratified
+  by the maintainers 2026-11-06.
+gloss: canonical for first cytokine release syndrome event of grade >= 2 indicator
+section: Oncology

@@ -1,0 +1,24 @@
+names:
+- lpow_time
+- pow_time
+type: paper-named-param
+role: Dimensionless exponent on time in a multiplier `ft(t) = t^pow_time` that scales
+  an individual random effect, so that between-subject differences grow (`pow_time
+  > 0`) or stay constant (`pow_time = 0`) over the time since dosing, e.g. `logit
+  P(Y <= m) = ... - t^pow_time * etalogite0`. Inside `model()` the bare name is `pow_time`;
+  `lpow_time` is used in `ini()` because the exponent is positive in the founding
+  model. The `time` member of the dimensionless-exponent `lpow_<x>` family (`pow_elf`,
+  `pow_prostate`, `pow_central`, `pow_food`).
+source_aliases:
+- alias: zeta
+  note: '`zeta` -- Sheiner 1994 Eq. A1.4 (`ft(t) = t^zeta`) and Technical Appendix
+    section 6.'
+  from: bullet
+example_models: Sheiner_1994_bromfenac.R
+notes: 'Ratified by the maintainers 2026-12-24. Deliberately not `zeta` (registered
+  as the cross-endpoint decay-rate link) and not `eta...`, a prefix reserved for random
+  effects: this is a fixed-effect exponent. Its value depends on the time unit (h
+  in the founding example). A source that allows `pow_time = 0` as a boundary value
+  would need the bare form in `ini()` rather than the log.'
+gloss: canonical power exponent of time scaling a random effect
+section: Paper-named mechanistic parameters

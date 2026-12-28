@@ -75,7 +75,7 @@ Lin_2024_pozelimab <- function() {
     # R_tot(0) = ksyn/kdeg + theta_R0. Negative value reflects an early
     # (~1 hour post-dose) drop in observed total C5 not predicted by the
     # bare turnover steady state.
-    theta_R0 <- -0.04824; label("Correction factor for baseline C5; R_tot(0) = ksyn/kdeg + theta_R0 [paper footnote: -9.166 mg/L] (uM)")  # Lin 2024 Table 2
+    theta_r0 <- -0.04824; label("Correction factor for baseline C5; R_tot(0) = ksyn/kdeg + theta_R0 [paper footnote: -9.166 mg/L] (uM)")  # Lin 2024 Table 2
 
     # ---------------------------------------------------------------------------
     # Covariate effects (Lin 2024 Table 2)
@@ -164,7 +164,7 @@ Lin_2024_pozelimab <- function() {
     # Initial condition for total C5 (uM) per paper R0 = ksyn/kdeg + theta_R0.
     # No drug dosing prior to t = 0, so total_target(0) = R(0) = R0.
     # ---------------------------------------------------------------------------
-    total_target(0) <- ksyn/kdeg + theta_R0
+    total_target(0) <- ksyn/kdeg + theta_r0
 
     # ---------------------------------------------------------------------------
     # Bioavailability and dose -> umol amount conversions (mg / MW_kDa = umol).

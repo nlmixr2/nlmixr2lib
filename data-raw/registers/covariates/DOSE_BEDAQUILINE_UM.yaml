@@ -1,0 +1,29 @@
+names:
+- DOSE_BEDAQUILINE_UM
+type: continuous
+scope: specific
+units: uM
+description: 'The nominal bedaquiline concentration in the zebrafish exposure medium
+  (bath), in micromolar (uM). The waterborne analogue of an administered dose: in
+  a bath-exposure design the treatment level is set as the medium concentration rather
+  than a per-animal amount. Time-fixed per larva (one nominal level per animal).'
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- Forn-Cuni 2026 NONMEM data column (the dose grouping variable,
+    0 / 0.5 / 1 / 5 / 10 / 50 uM). Renamed to the canonical `DOSE_BEDAQUILINE_UM`
+    to distinguish it from the generic `DOSE` and to record the analyte and the unit.'
+  from: bullet
+example_models: FornCuni_2026_bedaquiline.R
+notes: 'Reference: selects the dose-correcting factor applied to the medium dose in
+  `FornCuni_2026_bedaquiline.R` (`F1 = 1` for DOSE <= 0.5 uM, `fdcf_mid` for 0.5 <
+  DOSE <= 10 uM, `fdcf_high` for DOSE > 10 uM), which accounts for drug adhesion to
+  plastic and precipitation at the highest concentrations (Forn-Cuni 2026 Table 1
+  and Supplementary Materials model code `$PK`). Well-formed member of the auto-approved
+  `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_MTX_MGM2`, `DOSE_CARFILZOMIB_MGM2`). Carried
+  as a covariate rather than derived from `amt` because the dose-correcting-factor
+  bands are defined on the nominal concentration, while the administered `amt` into
+  the medium compartment is in ng (nominal uM x the 2 mL well volume x the bedaquiline
+  molar mass 555.5 g/mol = nominal uM x 1111 ng). Distinct from the measured medium-concentration
+  output `Cmedium` (ng/mL), which is a model prediction rather than this nominal grouping.'
+gloss: canonical for nominal waterborne bedaquiline exposure concentration
+section: Inflammation markers
