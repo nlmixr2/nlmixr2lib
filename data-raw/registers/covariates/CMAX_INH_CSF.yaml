@@ -1,0 +1,25 @@
+names:
+- CMAX_INH_CSF
+type: continuous
+scope: specific
+units: mg/L
+description: Per-subject (time-fixed) steady-state maximum isoniazid concentration
+  in cerebrospinal fluid (CSF) over a once-daily dosing interval, supplied as the
+  exposure regressor of a survival model that carries no PK compartments. In the
+  founding model it is the individual empirical-Bayes day-14 CSF Cmax from the companion
+  isoniazid population PK model of the same cohort (`Ding_2020_isoniazid`).
+source_aliases:
+- alias: CMAXC
+  note: '`CMAXC` -- Ding 2020 Supplementary NONMEM code `$INPUT` (''Isoniazid CSF maximum
+    concentration''), the `CMAX_C = COM(3)` output of the isoniazid PK control stream.'
+  from: bullet
+example_models: Ding_2020_isoniazid_survival_cmax.R
+notes: 'Reference: enters the hazard as a sigmoid inhibition `1 - Emax * C^gamma / (C^gamma
+  + IC50^gamma)` with IC50 1.37 mg/L. Ding 2020 cohort median 1.80 mg/L (range 0.15-4.64),
+  1.40 mg/L in fast and 2.51 mg/L in slow eliminators. Member of the `CMAX_<DRUG>`
+  family founded by `CMAX_APTM`, with a `_<MATRIX>` suffix as in `CMAX_CEFEPIME_BRAIN_CORTEX`;
+  the drug token `INH` pairs it with `AUC_INH`. Do not supply the plasma Cmax (`CMAX`):
+  in the founding cohort the plasma median was 3.91 mg/L, more than twice the CSF
+  value.'
+gloss: canonical for steady-state peak isoniazid CSF concentration
+section: Drug exposure metrics

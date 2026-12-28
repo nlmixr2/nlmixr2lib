@@ -15,7 +15,9 @@ source_aliases:
 - alias: GCS
   note: '`GCS` -- the current-occasion score.'
   from: bullet
-example_models: Svensson_2020_rifampicin_survival.R
+example_models:
+- Svensson_2020_rifampicin_survival.R
+- Ding_2020_isoniazid_survival_cmax.R
 notes: 'Reference: continuous. Baseline-versus-time-varying status is recorded per
   model in `covariateData[[SCORE_GCS]]$notes`, following the `SCORE_NIHSS` convention
   of not carrying a `_BL` suffix on the canonical name. Reference value observed:
