@@ -1,0 +1,33 @@
+names:
+- tumor_size
+- TS
+role: Snake-case canonical output-state name for the TGI template family (`tumor_size`);
+  `TS` is the equivalent upper-case abbreviation (RECIST 1.1 sum of longest diameters
+  of target lesions, mm) registered as a canonical sibling because Struemper 2025
+  uses `TS` directly as the model observation variable.
+source_aliases:
+- alias: Ts
+  note: '`Ts` -- deprecated legacy lower-case form.'
+  from: bullet
+- alias: ts
+  note: '`ts` -- deprecated legacy lower-case form.'
+  from: bullet
+example_models:
+- Ouerdani_2015_pazopanib.R
+- Mazzocco_2015_temozolomide.R
+- Zecchin_2016_tumorovarian.R
+- Wilson_2015_sunitinib_irinotecan_mouse.R
+- Struemper_2025_tumorsize_OS_nsclc.R
+- Huber_2024_tgi_hcc1954_mouse.R
+- Huber_2024_tgi_kpl4_mouse.R
+- Mistry_2018_vemurafenib_tumor.R
+- Mistry_2018_dabrafenib_tumor.R
+- Mistry_2018_trametinib_tumor.R
+notes: '`TS` added 2026-06-28 as a canonical sibling name (upper-case RECIST sum-of-longest-diameters
+  abbreviation) for Struemper 2025, which observes `TS = growth + shrink - TSb` from
+  the Stein bi-exponential `growth` / `shrink` states; the related time-varying covariate
+  column for an observed-TS data input is `TUM_SLD` in `covariate-columns.md`. The
+  deprecated lower-case `Ts` / `ts` forms remain aliases (no active model uses them
+  as the bare observation).'
+gloss: canonical TGI tumor-size output state
+section: Tumor growth inhibition (TGI) states

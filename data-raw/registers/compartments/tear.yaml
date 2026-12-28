@@ -1,0 +1,13 @@
+names:
+- tear
+role: 'Precorneal tear film of the eye. In topical ocular PK models it is the dose
+  site: an instilled drop is dosed into `tear`, and drug leaves it by drainage to
+  `nasolacrimal_duct` and by absorption into `cornea`. Unlike `depot`, `tear` is a
+  sampled matrix with its own volume and observed concentration (tears collected on
+  Schirmer strips), so its `compartmentData` specimen is `"tear fluid"`, not `"administration
+  site"`.'
+example_models: Djebli_2017_FV60165_rabbit.R
+notes: Observation `Ctear`. Use `tear` for the precorneal fluid only; a conjunctival-sac
+  depot with no sampled concentration is `depot`.
+gloss: canonical bare tear-film compartment
+section: Paper-specific PD-endpoint output states

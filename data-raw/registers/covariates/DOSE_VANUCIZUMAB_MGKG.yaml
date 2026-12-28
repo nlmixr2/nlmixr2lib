@@ -1,0 +1,23 @@
+names:
+- DOSE_VANUCIZUMAB_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: The vanucizumab (bispecific anti-VEGF / anti-angiopoietin-2 antibody)
+  dose per administration of the animal's treatment group, normalised to body weight
+  and expressed in mg/kg. Per-subject (per-group) covariate; 0 for animals not on
+  vanucizumab.
+source_aliases:
+- alias: Van
+  note: '`Van` -- Hutchinson 2016 Monolix code: a non-eliminated amount (`ddt_Van
+    = 0`) dosed through administration 4, equal to 1 from the first dose; translates
+    to `DOSE_VANUCIZUMAB_MGKG > 0`.'
+  from: bullet
+example_models: Hutchinson_2016_bevacizumab_vanucizumab_mouse.R
+notes: 'Reference: 0 (not on vanucizumab). In the founding model only the sign matters,
+  as for `DOSE_BEVACIZUMAB_MGKG`. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family. Values other than the studied 10 mg/kg are outside the data of the founding
+  model.'
+gloss: canonical for the vanucizumab dose per administration of the treatment group,
+  in mg/kg
+section: Inflammation markers

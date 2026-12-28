@@ -54,7 +54,10 @@
 checkModelConventions <- function(model, verbose = TRUE) {
   checkmate::assertLogical(verbose, any.missing = FALSE, len = 1)
   if (missing(model) || is.null(model)) {
-    names_all <- get0("modeldb", envir = asNamespace("nlmixr2lib"))$name
+    # .packageData, not get0 on the namespace: an installed package keeps its
+    # lazy data elsewhere, so the bare namespace lookup found nothing and
+    # checkModelConventions() with no argument errored on every install.
+    names_all <- .packageData("modeldb")$name
     if (is.null(names_all)) {
       stop("modeldb is not available in this package namespace", call. = FALSE)
     }
@@ -1003,7 +1006,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
             )
           )
         }
-      } else {
+      } else if (!.covariateMatchesPlaceholder(nm, conv)) {
         issues <- rbind(
           issues,
           .issue(
@@ -1011,7 +1014,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
             "warning",
             nm,
             sprintf("Covariate '%s' is not in the canonical register.", nm),
-            "Rename to a canonical name (see `inst/references/covariate-columns.md`) or register a new canonical entry."
+            paste(
+              "Rename to a canonical name (see `data-raw/registers/covariates/`)",
+              "or register a new canonical entry."
+            )
           )
         )
       }

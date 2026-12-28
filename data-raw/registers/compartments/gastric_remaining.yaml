@@ -1,0 +1,17 @@
+names:
+- gastric_remaining
+role: Algebraic observation variable holding the percentage of a test meal remaining
+  in the stomach at time `t` (0 - 100). Used by pure-algebraic gastric-emptying meta-analyses
+  that fit a % remaining vs. time curve directly (no drug, no dose, no mass-balance
+  ODE). Distinct from the `stomach` compartment (which holds a mass-balance drug amount
+  as an ODE state driving downstream absorption); `gastric_remaining` is the algebraic
+  dependent variable of the meta-analysis and is not integrated as a state.
+source_aliases:
+- alias: GE
+  note: paper narrative `GE` (Bonner 2015 Eq. 1), `% remaining`.
+  from: header
+example_models: Bonner_2015_gastric_emptying.R
+notes: Reserved for algebraic-observable use in gastric-emptying meta-analyses; do
+  not overload for ODE-integrated drug-amount states (use `stomach` for those).
+gloss: canonical algebraic gastric-emptying percent-of-meal-remaining observation
+section: Gastric / GI transit

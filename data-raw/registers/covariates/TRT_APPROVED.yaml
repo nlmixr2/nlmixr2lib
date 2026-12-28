@@ -1,0 +1,25 @@
+names:
+- TRT_APPROVED
+type: binary
+scope: general
+units: (binary)
+description: 'Binary study-arm indicator: 1 = the arm''s drug and dose regimen is
+  approved by a regulator for the modelled indication, 0 = not approved (an off-label
+  dose, dosing frequency or agent). Which regulators count is stated per model (Howden
+  2025: the US or the European Union).'
+reference_category: stated per model; in `Howden_2025_antisecretory_mbma.R` the estimated
+  effects attach to both levels (an EC50 effect when 0, a variability effect when
+  1).
+source_aliases:
+- alias: APPR
+  note: '`APPR` -- Howden 2025 NONMEM `$INPUT` column (1 = approved for erosive esophagitis
+    in the US or EU); non-approved regimens are footnoted in Howden 2025 Table 1.'
+  from: bullet
+example_models: Howden_2025_antisecretory_mbma.R
+notes: MBMA / trial-design covariate; a property of the regimen, not of the patient.
+  General scope because regulatory status is meaningful in any MBMA that pools approved
+  and off-label regimens. Distinct from the `TRT_<INN>` arm indicators, which name
+  WHICH treatment an arm received; this column flags the regulatory status of whatever
+  it received.
+gloss: canonical for the regimen-approval indicator of a study arm
+section: Formulation / assay / study

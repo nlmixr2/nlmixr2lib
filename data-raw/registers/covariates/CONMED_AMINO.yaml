@@ -1,0 +1,19 @@
+names:
+- CONMED_AMINO
+type: binary
+scope: general
+units: (binary)
+description: 1 = on concomitant aminosalicylate (5-aminosalicylic acid / mesalamine
+  / mesalazine / olsalazine / sulfasalazine etc.) therapy at the PK observation, 0
+  = not.
+reference_category: 0 (no concomitant aminosalicylate).
+source_aliases:
+- alias: AMINO
+  note: '`AMINO` -- used in `Rosario_2015_vedolizumab.R`.'
+  from: header
+example_models: Rosario_2015_vedolizumab.R
+notes: Covers the full aminosalicylate class (5-ASA is the single active moiety shared
+  by most agents); use `CONMED_AMINO` rather than `CONMED_5ASA` unless the source
+  paper explicitly restricts the indicator to 5-ASA monotherapy.
+gloss: canonical for concomitant aminosalicylate therapy
+section: Concomitant / prior medication

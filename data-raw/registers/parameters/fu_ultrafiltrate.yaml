@@ -1,0 +1,22 @@
+names:
+- fu_ultrafiltrate
+- fu_microdialysis
+type: paper-named-param
+role: 'Constant fraction unbound in plasma estimated separately for each method that
+  measured the unbound concentration: `fu_ultrafiltrate` from in vitro ultrafiltration
+  of plasma samples, `fu_microdialysis` from (recovery-corrected) intravascular microdialysate.
+  Each scales the total concentration to its own unbound output, `Cu_ultrafiltrate
+  <- fu_ultrafiltrate * Cc` and `Cu_microdialysis <- fu_microdialysis * Cc` (compartment-names.md).
+  Estimated on the log scale as `lfu_ultrafiltrate` / `lfu_microdialysis`; a microdialysis
+  value above 1 is possible because the recovery correction is imperfect.'
+example_models:
+- Wulkersdorfer_2024_piperacillin.R
+- Wulkersdorfer_2024_tazobactam.R
+notes: Ratified 2026-12-10. Use the scalar `fu` when one method (or a single literature
+  value) gives the unbound fraction. Spelled out rather than `fu_uf` / `fu_md` because
+  `md` is a study stratum level (`STUDY_MD`), so `lfu_md` would be read as `lfu` in
+  that study. Distinct from a tissue-specific unbound fraction (`fu_liver`) and from
+  a concentration- or time-dependent fraction (`fumin` / `fumax` / `cup50`, `lfuA`
+  / `lkfu` / `lfuB`).
+gloss: canonical method-specific fractions unbound in plasma
+section: Paper-named mechanistic parameters

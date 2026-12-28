@@ -8558,17 +8558,6 @@ Per-subject concentration of one protein (transporter, enzyme) measured by prote
 - **Example models:** `Chen_2023_tilmicosin.R`.
 - **Notes:** Per-24-h-interval tilmicosin exposure in infected tissue-cage fluid, supplied as a piecewise-constant time-varying covariate (one value per 24 h interval). Chen 2023 obtained these by non-compartmental analysis in WinNonlin 6.1 (Section 2.5) and reports them in Table 1 for each dose group and each of the three dosing days, plus in Section 3.2 for the 24-48 h window after the final dose. Set to 0 for the untreated control group so the sigmoid term vanishes and the predicted change equals E0. Because the paper published no structural PK model, this covariate is the model's only route for drug exposure.
 
-### AUC_TILMICOSIN_LUNG (**canonical for cumulative lung-tissue AUC of tilmicosin from a single dose to an efficacy readout**)
-- **Description:** Cumulative area under the lung-tissue tilmicosin concentration-time curve from a single oral dose to the efficacy readout (0-24, 0-48 or 0-72 h in the founding paper), used as the numerator of the AUC/MIC index that drives an in vivo sigmoid Emax PK/PD-index model. In the founding paper the value comes from non-compartmental analysis of terminally sampled lung tissue, so the PD model consumes it directly and divides it by its own `mic` parameter. Units: 1 g of lung treated as 1 mL, so ug*h/g of wet tissue is used as ug*h/mL. Document per-model via `covariateData[[AUC_TILMICOSIN_LUNG]]$units` if a different unit is used.
-- **Units:** ug*h/g
-- **Type:** continuous
-- **Scope:** specific
-- **Reference category:** n/a -- set to 0 for the untreated control so the sigmoid term vanishes and the prediction reduces to the zero-exposure value `e0`.
-- **Source aliases:**
-  - `AUC` -- numerator of the `AUC/MIC` index in Zhang 2022 (Front Vet Sci 9:952599) 'Pharmacokinetics/Pharmacodynamics analysis', Table 2, Table 3 and Figure 5; the paper tabulates the index, from which the AUC is recovered by multiplying by the MIC (0.0156 ug/mL).
-- **Example models:** `Zhang_2022_tilmicosin_aucmic.R` (Zhang 2022 sigmoid Emax fit for single-dose oral tilmicosin against *Mycoplasma gallisepticum* S6 in chicken lung; `AUC_TILMICOSIN_LUNG / mic` drives the reduction in lung log10 CFU versus the time-matched untreated control).
-- **Notes:** Specific scope -- tilmicosin-specific, lung-tissue matrix, cumulative single-dose window (not a per-24-h interval of a multiple-dose course). Lung-matrix sibling of `AUC_TILM` (per-24-h-interval tissue-cage-fluid AUC of Chen 2023), following the matrix-suffix pattern of `AUC_CEFTIOFUR_LUNG` and `AUC_DANOFLOXACIN_LUNG`, with the drug spelled out per the standing preference for new canonicals. Absolute form plus a model `mic` parameter per the `AUCMIC_TYLO` rule, and the precondition the `AUCMIC_TILM` entry asks to be tested holds: the trapezoidal AUC of Zhang 2022's mean Supplementary Table 1-2 lung profiles over the stated MIC (0.0156 ug/mL) reproduces the paper's own Table 2 AUC/MIC values for 1 and 30 mg/kg at 24, 48 and 72 h to within 0.5%.
-
 ### AUC_PEMI (**canonical for per-subject steady-state pemigatinib AUC over the 24 h dosing interval**)
 - **Description:** Per-subject steady-state pemigatinib AUC over the 24 h dosing interval
 - **Units:** h*nM

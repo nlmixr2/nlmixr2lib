@@ -1,0 +1,28 @@
+names:
+- AUC_CEFTIOFUR_LUNG
+type: continuous
+scope: specific
+units: ug*h/g
+description: 'Area under the lung-homogenate concentration-time curve of total ceftiofur
+  equivalents (ceftiofur and its desfuroylceftiofur-related conjugates, measured as
+  desfuroylceftiofur acetamide after DTE-iodoacetamide derivatisation) over the final
+  24 h before the efficacy endpoint of a multiple-dose regimen, used as the numerator
+  of the AUC0-24h/MIC index that drives an in vivo inhibitory sigmoid Emax PK/PD-index
+  model. In the founding paper the value comes from non-compartmental mean single-dose
+  lung profiles superposed over the 3-day regimen, so the PD model consumes it directly
+  and divides it by its own `mic` parameter. Units: 1 g of lung per mL of homogenate,
+  so ug*h/mL of homogenate equals ug*h/g of wet tissue. Document per-model via `covariateData[[AUC_CEFTIOFUR_LUNG]]$units`
+  if a different unit is used.'
+example_models: Zhang_2026_ceftiofur_lung_aucmic.R
+notes: 'Reference: set to 0 for the untreated control so the sigmoid term vanishes
+  and the prediction reduces to the zero-exposure value `e0`. Specific scope -- ceftiofur-specific,
+  lung-homogenate matrix, final-24-h window of a multiple-dose regimen. Lung-matrix
+  sibling of the bare `AUC_CEFTIOFUR` (24 h ex vivo plasma / BALF exposure of Mi 2022),
+  following the matrix-suffix pattern of `AUC_DANOFLOXACIN_LUNG` beside `AUC_DANOFLOXACIN_SERUM`;
+  drug spelled out for the reason given in the `AUC_CEFTIOFUR` entry. Absolute form
+  plus a model `mic` parameter per the `AUCMIC_TYLO` rule: the founding paper states
+  the strain MIC (0.5 ug/mL), and dividing its Table 2 lung AUC0-24h by 0.5 reproduces
+  the once-daily AUC0-24h/MIC positions of its Figure 6A.'
+gloss: canonical for lung-homogenate AUC of total ceftiofur equivalents over the final
+  24 h before an efficacy endpoint
+section: Drug exposure metrics

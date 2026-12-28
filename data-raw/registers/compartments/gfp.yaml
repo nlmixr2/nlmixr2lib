@@ -1,0 +1,22 @@
+names:
+- gfp
+role: Concentration / amount per cell of the fluorescent reporter protein (eGFP or
+  destabilized eGFP / d2eGFP) produced by ribosomal translation of transfected mRNA.
+  Used by single-cell mRNA-transfection / reporter-translation assays where the observed
+  quantity is the optical intensity from a fluorescent reporter. Includes the absorbed-into-state
+  scale factor (paper-transformed `scale * GFP`); the linear observable is `gfp +
+  offset` and the log observable is `log(gfp + offset)`.
+source_aliases:
+- alias: GFP
+  note: '`GFP` -- uppercase in `transfection_ribo_syms.m` (Frohlich 2018 Zenodo deposit).'
+  from: bullet
+- alias: p
+  note: '`p` -- the paper''s symbol for protein abundance.'
+  from: bullet
+example_models: Frohlich_2018_mRNA_translation.R
+notes: Both eGFP and d2eGFP cohorts share the same `gfp` state; the cohort distinction
+  is carried by the `STUDY_d2eGFP` covariate (it selects between two protein degradation
+  rates `gamma_eGFP` and `gamma_d2eGFP`). Single-cell concentration / amount; no body-volume
+  scaling.
+gloss: canonical green-fluorescent-protein reporter state
+section: In-vitro single-cell mRNA-translation states (Frohlich 2018 QSP)

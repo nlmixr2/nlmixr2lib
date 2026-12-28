@@ -1,0 +1,19 @@
+names:
+- CONC_LINEZOLID_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Linezolid concentration in the broth medium
+source_aliases:
+- alias: Clin
+  note: '`Clin` -- spelling in `Landersdorfer_2013_nisin_linezolid.R`.'
+  from: bullet
+example_models: Landersdorfer_2013_nisin_linezolid.R
+notes: 'Reference: continuous; the reference is read from the model equations Time-varying
+  covariate supplied externally. Static time-kill: held at 2, 8, or 32 mg/L for monotherapy.
+  Simultaneous combinations: 2, 8, or 32 mg/L throughout. Sequential combinations:
+  0 during the 1.5-h nisin pretreatment then 8 or 32 mg/L after resuspension at ~1.75
+  h. In-vitro experimental input -- not in inst/references/covariate-columns.md.'
+gloss: canonical for static in-vitro linezolid concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

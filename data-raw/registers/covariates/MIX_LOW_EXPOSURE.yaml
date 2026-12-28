@@ -1,0 +1,33 @@
+names:
+- MIX_LOW_EXPOSURE
+type: binary
+scope: specific
+units: (binary)
+description: 'Per-subject subpopulation indicator. 1 = subject identified by the analysts
+  as having systematically lower drug exposure than the rest of the population; 0
+  = normal-exposure subject. Not a measured clinical covariate and not a NONMEM `$MIXTURE`
+  posterior: in the founding model the class was assigned by visual inspection of
+  the concentration data before the population fit and entered in the dataset as a
+  fixed flag, on which study-specific bioavailability shifts were then estimated.
+  Time-fixed per subject.'
+reference_category: 0 (normal-exposure subject).
+source_aliases:
+- alias: LOW
+  note: '`LOW` subscript in Bihorel 2021 Table 1 (`F1 SAD,LOW`, `F1 MAD,LOW`, `F2
+    SAD,LOW`, `F2 MAD,LOW`) and `F1study,low` / `F2study,low` in Figure 1 -- the fold
+    changes applied when `MIX_LOW_EXPOSURE = 1`.'
+  from: bullet
+example_models: Bihorel_2021_BMS986166.R
+notes: Population frequency of `MIX_LOW_EXPOSURE = 1` is 6/48 = 12.5% in Bihorel 2021
+  (Results; Discussion). No subject characteristic (age, weight, renal or hepatic
+  function markers, ethnicity) separated the two classes, and the Discussion reads
+  the opposite-direction shifts (F1 below 1, F2 above 1) as a possible sign of greater
+  pre-systemic conversion of the prodrug in low-exposure subjects. For population
+  simulation draw `MIX_LOW_EXPOSURE ~ Bernoulli(0.125)`; set it to 0 for a typical
+  subject. Because the class is read off each subject's observed profile, a model
+  carrying it predicts a new subject only through that population frequency. Registered
+  as a member of the `MIX_*` family, the same way as `MIX_EARLY_REL`, which is also
+  a class fixed before the fit rather than estimated as a latent mixture probability.
+gloss: 'canonical for binary subpopulation indicator: low-exposure vs normal-exposure
+  subjects identified before the fit'
+section: Occasion / period (IOV)

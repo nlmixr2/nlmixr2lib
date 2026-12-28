@@ -1,0 +1,18 @@
+names:
+- depot_lung
+role: 'Inhaled material deposited on the pulmonary / tracheobronchial epithelium and
+  not yet absorbed. Drains by two parallel first-order routes: a "deep" path into
+  the perfused `lung` tissue and a "shallow" path directly into `arterial` blood.
+  A deposition depot, not a tissue: it holds material sitting on an epithelial surface,
+  so it has no volume and no concentration.'
+source_aliases:
+- alias: ADEPLU
+  note: '`ADEPLU` / `FDEPLU` / `KDEPLUC` / `KSHALLUC` -- Campbell 2023 supplement
+    code notation.'
+  from: bullet
+example_models:
+- Campbell_2023_manganese_monkey_pbpk.R
+- Campbell_2023_manganese_human_pbpk.R
+- Back_2020_budesonide_formoterol.R
+gloss: canonical pulmonary deposition depot
+section: Depot dosing-route compartments

@@ -1,0 +1,32 @@
+names:
+- ABCB1_C3435T_HET
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *ABCB1* (P-glycoprotein, MDR1) C3435T
+  heterozygote group at rs1045642 (exon 26, synonymous Ile1145Ile). 1 = subject carries
+  exactly one variant allele (genotype C/T); 0 = otherwise (the union of C/C homozygous
+  wild-type and T/T homozygous variant strata; the paired indicator `ABCB1_C3435T_MUT`
+  flags the homozygous variant group). Time-fixed per subject (germline genotype).
+reference_category: 0 (C/C homozygous wild-type, when paired with `ABCB1_C3435T_MUT
+  = 0`). The reference group is the homozygous wild-type C/C stratum; `ABCB1_C3435T_MUT`
+  flags the homozygous-variant T/T stratum.
+example_models:
+- Zhao_2018_omeprazole.R
+- Toshimoto_2017_irinotecan_pbpk.R
+notes: 'Follows the `CYP3A5_STAR1_HET` / `CYP3A5_STAR1_HOM` and `SLCO1B1_HAP15_HET`
+  / `SLCO1B1_HAP15_HOM` paired-binary precedent for a three-level genotype where each
+  stratum carries a distinct typical-value covariate effect. Distinct from the `ABCB1_HAP_TTT`
+  haplotype canonical (which jointly tests the cis combination of rs1128503 / rs2032582
+  / rs1045642 SNPs as a single haplotype block; used in de Wit 2016 everolimus). Use
+  `ABCB1_C3435T_HET` + `ABCB1_C3435T_MUT` when the source paper fits a distinct typical-value
+  covariate effect to the single rs1045642 SNP without phasing it into a haplotype,
+  and when both the heterozygous and homozygous-variant strata are large enough to
+  identify independent effects (Zhao 2018 cohort: n = 22 heterozygotes, 43.1%, and
+  n = 4 homozygous variant, 7.8%, with n = 25 wild-type, 49.0%, as the reference).
+  Mechanistically the C3435T variant has been associated with altered P-gp expression
+  and substrate efflux in some studies (often via linkage with functional variants
+  in the same haplotype block), though directionality of the effect on substrate exposure
+  varies across substrates and tissues.'
+gloss: canonical for ABCB1 C3435T heterozygote indicator
+section: Pharmacogenomic SNPs

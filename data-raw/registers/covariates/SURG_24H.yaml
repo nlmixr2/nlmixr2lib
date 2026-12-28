@@ -1,0 +1,23 @@
+names:
+- SURG_24H
+type: binary
+scope: general
+units: (binary)
+description: '1 = the subject underwent any surgical procedure in the 24 h before
+  the first PK sample of the study; 0 = no surgery in that window. Time-fixed per
+  subject: it is set once, from the window before the first sample, and keeps that
+  value on every later sampling occasion. Procedure type and severity are not stratified.'
+reference_category: 0 (no surgery in the 24 h before the first PK sample).
+example_models: Sulaiman_2025_meropenem.R
+notes: 'The 24 h window is part of the name, following the register''s threshold-in-name
+  pattern (`AGE_GE70`, `ASA_GE3`); a paper that uses another window registers a sibling
+  (`SURG_48H`, `SURG_7D`) rather than reusing this one. Time-fixed per subject: Sulaiman
+  2025 applied the effect on both occasions and states that no patient had surgery
+  within 24 h of the second occasion. Distinct from `T_SURG` (duration of the operation),
+  `T_SURG_START` (time of surgery start on the model time axis), `POD` (continuous
+  post-operative day count), `INTRAOP` (a time-varying within-surgery window indicator),
+  `ICU_ADM_POSTSURG` (ICU admission etiology: postsurgical, one level of an admission-type
+  partition rather than a timed window before sampling) and `SURG_SEV_MAJOR` (procedure
+  severity, not timing).'
+gloss: canonical for any surgical procedure within the 24 h before the first PK sample
+section: Surgical history / disease state
