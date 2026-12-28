@@ -1,0 +1,509 @@
+---
+title: "Lumefantrine (Sugiarto 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lumefantrine (Sugiarto 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Sugiarto_2022_lumefantrine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Sugiarto_2022_lumefantrine"))$description`
+* Article: [Int J Parasitol Drugs Drug Resist 2022;19:31-39](https://doi.org/10.1016/j.ijpddr.2022.05.002) ([PMC9133758](https://pmc.ncbi.nlm.nih.gov/articles/PMC9133758/))
+
+Sugiarto et al. (2022) evaluated the pharmacokinetics of artemether-lumefantrine
+(ARM-LUM) and its active metabolites dihydroartemisinin (DHA) and
+desbutyl-lumefantrine (DBL) in Tanzanian children with haemoglobin AA (normal),
+AS (sickle cell trait), or SS (sickle cell disease) genotypes. Only lumefantrine
+had sufficient paired plasma and dried blood spot (DBS) data to support an
+original population pharmacokinetic model (packaged here as
+`Sugiarto_2022_lumefantrine`). Artemether and DHA had only 15 measurable plasma
+concentrations and were instead assessed by numerical and visual predictive
+checks against a previously published Papua New Guinean paediatric model
+(Salman et al., 2011); DBL showed poor correlation between DBS and plasma
+($r^2 = 0.485$) and was not modelled.
+
+# Population
+
+Forty Tanzanian children aged 5-10 years were recruited between July and
+November 2017 from outpatient clinics at Muhimbili University of Health and
+Allied Sciences (MUHAS), Dar es Salaam, Tanzania (Methods, 'Study site,
+participant sample and approvals'). Two children withdrew on Day 2 after
+baseline sampling only, leaving 38 children in the pharmacokinetic analysis
+(Table 1): 12 with haemoglobin AA (normal), 14 with AS (sickle cell trait), and
+12 with SS (sickle cell disease). Across all 38 children, mean (SD) [range] age
+was 7.2 (1.7) [4.75-10] years, body weight was 21.2 (5.4) [13.6-42.4] kg,
+height was 117.6 (11.4) [97.4-145.9] cm, BMI was 15.1 (1.6) [12-19.9] kg/m^2,
+mid-upper arm circumference (MUAC) was 17.0 (1.8) [14.0-22.7] cm, and
+haemoglobin was 10.7 (2.2) [6.3-14.1] g/dL, with 19 males and 19 females
+(50.0% female). Children with haemoglobin SS had significantly lower baseline
+haemoglobin (mean 8.0 g/dL vs. 11.6 g/dL in AA and 12.3 g/dL in AS; P < 0.001)
+and lower MUAC than AS children (16.3 vs. 17.9 cm; P = 0.045).
+
+Each child received six oral doses of artemether-lumefantrine (Coartem,
+Novartis Pharma, 20/120 mg tablets) at 1.7 mg/kg artemether and 10 mg/kg
+lumefantrine rounded to the nearest whole tablet at 0, 12, 24, 36, 48, and
+60 h, administered with at least 50 mL of cow's milk (~2 g fat). Six sparse
+fingerprick DBS samples were taken per child across 4 h to Day 28 (with one
+parallel venous plasma sample at a randomly selected time point). A total of 38
+plasma samples (none BLQ; LLOQ 2.0 ug/L) and 222 quantifiable DBS samples (4 of
+226 collected DBS samples were below the 2.5 ug/L LLOQ and censored) informed
+the two-compartment lumefantrine model.
+
+The same metadata are stored programmatically on the model:
+
+```{r population}
+str(readModelDb("Sugiarto_2022_lumefantrine")()$population)
+```
+
+# Source trace
+
+Every parameter value in `ini()` carries an in-file trailing comment naming its
+source in `inst/modeldb/specificDrugs/Sugiarto_2022_lumefantrine.R`. The table
+below collects all model equations and parameters in one place. Per the Table 2
+footnote, all variability estimates are printed in the paper as
+$100\% \times \sqrt{\text{variability estimate}}$, so internal NONMEM variances
+are $\omega^2 = (\text{reported}/100)^2$ and log-scale residual SDs are
+$\sigma = \text{reported}/100$.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: 2-compartment oral model with first-order absorption (`ADVAN4`) | `depot`, `central`, `peripheral1` | Methods ('Population pharmacokinetic analysis'); Results ('Pharmacokinetic modelling') |
+| Allometric scaling: `(WT/70)^0.75` on `CL/F`, `Q/F`; `(WT/70)^1` on `Vc/F`, `Vp/F` | `e_wt_cl = fixed(0.75)`, `e_wt_vc = fixed(1)` | Methods ('Population pharmacokinetic analysis', Anderson & Holford 2009); Table 2 units (`/70 kg`) |
+| `lcl` | `log(6.68)` (L/h at 70 kg) | Table 2, `CL/F (liters/h/70 kg)` = 6.68 (RSE 14%, bootstrap 6.65 [5.13-8.76]) |
+| `lvc` | `log(354)` (L at 70 kg) | Table 2, `VC/F (liters/70 kg)` = 354 (RSE 18%, bootstrap 345 [238-492]) |
+| `lq` | `log(1.53)` (L/h at 70 kg) | Table 2, `Q/F (liters/h/70 kg)` = 1.53 (RSE 22%, bootstrap 1.53 [1.03-2.57]) |
+| `lvp` | `log(490)` (L at 70 kg) | Table 2, `VP/F (liters/70 kg)` = 490 (RSE 19%, bootstrap 487 [337-734]) |
+| `lka` | `log(0.392)` (1/h) | Table 2, `ka` = 0.392 (RSE 18%, bootstrap 0.387 [0.225-0.636]) |
+| `lfdepot` | `fixed(log(1))` | Methods ('Population pharmacokinetic analysis'): median bioavailability set at 1 |
+| `bpr` | `0.233` (unitless) | Table 2, `Ratio (DBS:plasma)` = 0.233 (RSE 9%, bootstrap 0.229 [0.193-0.277]); `Cb = bpr * Cc` |
+| `etalcl` | `0.058564` ($0.242^2$) | Table 2, `IIV in CL/F` = 24.2 [shrinkage 29%] (RSE 22%, bootstrap 23.2 [9.5-35.3]) |
+| `etalfdepot` | `0.455625` ($0.675^2$) | Table 2, `IIV in F` = 67.5 [shrinkage 13%] (RSE 15%, bootstrap 65.0 [42.1-84.9]) |
+| `etaiov_fdepot_1..6` | `0.466489` ($0.683^2$; occasions 2-6 fixed equal to 1) | Table 2, `IOV in F` = 68.3 (RSE 22%, bootstrap 68.3 [27.4-94.2]); 6-dose course |
+| `expSd` (`Cc ~ lnorm(expSd)`) | `0.418` | Table 2, `RV (plasma)` = 41.8 [shrinkage 18%] (RSE 16%, bootstrap 39.8 [24.5-53.3]); Methods (additive on log scale) |
+| `expSd_Cb` (`Cb ~ lnorm(expSd_Cb)`) | `0.490` | Table 2, `RV (DBS)` = 49.0 [shrinkage 18%] (RSE 11%, bootstrap 48.2 [38.4-59.7]); Methods (additive on log scale) |
+| Covariates screened and excluded | SC genotype, sex, age, Hb, MUAC | Methods & Results: no covariate significant at P < 0.01 |
+
+# Virtual cohort
+
+Original participant-level data are not publicly available. We construct a
+virtual cohort of 200 Tanzanian children matching the overall Table 1 body
+weight distribution (mean 21.2 kg, SD 5.4 kg, bounded to the observed range
+13.6-42.4 kg). Each child receives six oral doses of lumefantrine at 0, 12, 24,
+36, 48, and 60 h dosed at 10 mg/kg rounded to the nearest whole 120 mg tablet
+(1 tablet = 120 mg for <18 kg, 2 tablets = 240 mg for 18-29.9 kg, 3 tablets =
+360 mg for 30-41.9 kg, 4 tablets = 480 mg for >=42 kg). Because the model
+carries six-occasion inter-occasion variability on relative bioavailability,
+`OCC` is set to 1 through 6 on the six dose records and carried forward onto
+subsequent observations under last-observation-carried-forward (`locf`).
+
+```{r cohort}
+set.seed(20220520)
+
+n_subj <- 200L
+dose_times <- c(0, 12, 24, 36, 48, 60)
+
+# Dense grid through 72 h, then sparse through Day 28 (672 h) for Figure 4 and
+# out to 2,000 h (~10 terminal half-lives) for PKNCA AUC0-inf and half-life.
+obs_times <- sort(unique(c(
+  0,
+  seq(1, 72, by = 1),
+  seq(76, 168, by = 4),
+  seq(180, 672, by = 12),
+  seq(720, 2000, by = 48)
+)))
+
+make_cohort <- function(n, id_offset = 0L, treatment_label = "6-dose ARM-LUM (10 mg/kg)") {
+  # Sample truncated normal weights matching Table 1 All (mean 21.2, SD 5.4,
+  # observed range 13.6-42.4 kg).
+  wts <- numeric(0)
+  while (length(wts) < n) {
+    cand <- rnorm(n * 2L, mean = 21.2, sd = 5.4)
+    wts <- c(wts, cand[cand >= 13.6 & cand <= 42.4])
+  }
+  wts <- wts[seq_len(n)]
+  n_tab <- pmax(1L, as.integer(round(10 * wts / 120)))
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    treatment = treatment_label,
+    WT = wts,
+    dose_mg = n_tab * 120
+  )
+
+  doses <- tidyr::crossing(
+    subj,
+    tibble::tibble(time = dose_times, OCC = seq_along(dose_times))
+  ) |>
+    dplyr::mutate(
+      amt = dose_mg,
+      evid = 1L,
+      cmt = "depot",
+      dvid = NA_integer_
+    )
+
+  obs <- tidyr::crossing(subj, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = NA_character_,
+      dvid = 1L,
+      OCC = NA_integer_
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::group_by(id) |>
+    tidyr::fill(OCC, .direction = "down") |>
+    dplyr::ungroup() |>
+    dplyr::select(id, time, amt, evid, cmt, dvid, WT, OCC, treatment)
+}
+
+events <- make_cohort(n = n_subj)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+stopifnot(!anyNA(events$OCC))
+```
+
+# Simulation
+
+We solve the model with between-subject and six-occasion inter-occasion
+variability (`sigma = NA` for individual predicted concentrations used in the
+Table 3 NCA comparison), and a second pass with `dvid = 2L` and full residual
+error (`expSd_Cb = 0.490`) to replicate the DBS-dominated prediction-corrected
+visual predictive check (Figure 4). Because `Sugiarto_2022_lumefantrine`
+declares two observation endpoints (`Cc` on `dvid = 1` and `Cb` on `dvid = 2`),
+observation rows select the endpoint via `dvid` with `cmt = NA_character_`; both
+`Cc` and `Cb` are returned on every row.
+
+```{r simulate}
+mod <- readModelDb("Sugiarto_2022_lumefantrine")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT"),
+  sigma = NA,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$Cb))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+# Verify the exact deterministic DBS:plasma ratio (bpr = 0.233) across all
+# positive concentrations.
+pos <- sim$Cc > 0
+dbs_ratio <- sim$Cb[pos] / sim$Cc[pos]
+stopifnot(all(abs(dbs_ratio - 0.233) < 1e-8))
+
+# Simulate observed DBS concentrations (including log-scale residual error
+# expSd_Cb = 0.490) over 0-672 h for the Figure 4 VPC comparison.
+events_dbs <- events |>
+  dplyr::filter(time <= 672) |>
+  dplyr::mutate(dvid = dplyr::if_else(evid == 0L, 2L, NA_integer_))
+
+sim_dbs_obs <- rxode2::rxSolve(
+  mod,
+  events = events_dbs,
+  keep = c("treatment", "WT"),
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim_dbs_obs$sim))
+```
+
+# Replicate published figures
+
+Figure 4 of Sugiarto et al. (2022) displays the prediction-corrected visual
+predictive check (pcVPC) for lumefantrine over 0-672 h (28 days) combining
+plasma (n = 38) and dried blood spot (n = 222) samples; because 85% of the
+samples were DBS, the plotted pcVPC sits on the DBS concentration scale (median
+~1,300 ug/L at peak, ~130 ug/L at 168 h, ~42 ug/L at 336 h, and ~10 ug/L at
+672 h). The figure below plots the simulated 5th, 50th, and 95th percentiles for
+observed DBS concentrations (`sim` with `dvid = 2`, carrying `expSd_Cb = 0.490`)
+alongside individual predicted venous plasma (`Cc`) and DBS (`Cb`) profiles.
+
+```{r figure-4, fig.width = 7, fig.height = 4.5}
+vpc_dbs <- sim_dbs_obs |>
+  dplyr::filter(time >= 1, time <= 672) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(sim, 0.05),
+    Q50 = median(sim),
+    Q95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(matrix = "Dried blood spot (observed, Cb + RV)")
+
+vpc_plasma <- sim |>
+  dplyr::filter(time >= 1, time <= 672) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = median(Cc),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(matrix = "Venous plasma (individual predicted, Cc)")
+
+vpc_df <- dplyr::bind_rows(vpc_dbs, vpc_plasma)
+
+ggplot2::ggplot(vpc_df, ggplot2::aes(x = time, y = Q50)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::facet_wrap(~matrix) +
+  ggplot2::scale_y_log10(limits = c(1, 30000)) +
+  ggplot2::scale_x_continuous(breaks = c(0, 168, 336, 504, 672)) +
+  ggplot2::labs(
+    x = "Time from first dose (h)",
+    y = "Lumefantrine concentration (ug/L)",
+    title = "Figure 4 replication -- Simulated lumefantrine VPC (0-672 h)",
+    caption = paste(
+      "Replicates Figure 4 of Sugiarto 2022 (median and 5th-95th percentiles,",
+      "n = 200 virtual children receiving 6 doses of 10 mg/kg lumefantrine)."
+    )
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+Table 3 of Sugiarto et al. (2022) reports secondary lumefantrine
+pharmacokinetic parameters derived from individual model predictions over all
+six doses: distribution half-life $t_{1/2,\alpha}$, terminal elimination
+half-life $t_{1/2,\beta}$, and total plasma $\text{AUC}_{0-\infty}$. We first
+compute `aucinf.obs`, `half.life`, `cmax`, and `tmax` from the simulated plasma
+profiles (`Cc`) using `PKNCA`.
+
+```{r pknca}
+# Floor numerical integration noise only after verifying non-negativity above;
+# do not drop time = 0 rows.
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0 row per (id, treatment) for extravascular AUC anchoring.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/L",
+  timeu = "h"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+We compare the simulated PKNCA medians (`aucinf.obs` and `half.life`) against
+the Table 3 whole-cohort medians (`AUC0-inf = 607,296 ug*h/L`, IQR
+`426,480-860,773`; `t1/2,beta = 205 h`, IQR `198-211`) in a single combined
+table via `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                  ~aucinf.obs, ~half.life,
+  "6-dose ARM-LUM (10 mg/kg)", 607296,      205
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(aucinf.obs = "ug*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated (n = 200) vs. published Table 3 whole-cohort lumefantrine NCA. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Because `PKNCA` estimates the terminal elimination half-life ($t_{1/2,\beta}$)
+directly, we also verify the two-compartment macro-rate distribution and
+elimination half-lives ($t_{1/2,\alpha}$ and $t_{1/2,\beta}$) analytically at
+the Table 1 mean body weights of each genotype group and the whole cohort.
+
+```{r halflife_analytical}
+macro_halflives <- function(wt) {
+  cl <- 6.68 * (wt / 70)^0.75
+  vc <- 354  * (wt / 70)^1.0
+  q  <- 1.53 * (wt / 70)^0.75
+  vp <- 490  * (wt / 70)^1.0
+  k10 <- cl / vc
+  k12 <- q  / vc
+  k21 <- q  / vp
+  s <- k10 + k12 + k21
+  p <- k10 * k21
+  alpha <- (s + sqrt(s^2 - 4 * p)) / 2
+  beta  <- (s - sqrt(s^2 - 4 * p)) / 2
+  tibble::tibble(
+    thalf_alpha = log(2) / alpha,
+    thalf_beta  = log(2) / beta
+  )
+}
+
+hl_table <- tibble::tribble(
+  ~group,         ~mean_wt_kg, ~pub_alpha_h, ~pub_beta_h,
+  "AA (n = 12)",  19.4,        19.5,         197,
+  "AS (n = 14)",  23.2,        20.2,         209,
+  "SS (n = 12)",  20.5,        21.6,         207,
+  "Whole cohort", 21.2,        20.8,         205
+) |>
+  dplyr::bind_cols(
+    dplyr::bind_rows(lapply(c(19.4, 23.2, 20.5, 21.2), macro_halflives))
+  ) |>
+  dplyr::mutate(
+    diff_alpha_pct = 100 * (thalf_alpha - pub_alpha_h) / pub_alpha_h,
+    diff_beta_pct  = 100 * (thalf_beta  - pub_beta_h)  / pub_beta_h
+  )
+
+hl_table |>
+  dplyr::rename(
+    "Group" = group,
+    "Mean weight (kg)" = mean_wt_kg,
+    "Published t1/2,alpha (h)" = pub_alpha_h,
+    "Published t1/2,beta (h)" = pub_beta_h,
+    "Model t1/2,alpha (h)" = thalf_alpha,
+    "Model t1/2,beta (h)" = thalf_beta,
+    "t1/2,alpha diff (%)" = diff_alpha_pct,
+    "t1/2,beta diff (%)" = diff_beta_pct
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Analytical two-compartment typical half-lives at Table 1 mean body weights vs. Table 3 published medians."
+  )
+```
+
+```{r validation_gates}
+# Deterministic half-life check at the whole-cohort mean weight (21.2 kg):
+# analytical t1/2,alpha = 21.6 h (+3.8% vs 20.8 h) and t1/2,beta = 208.1 h
+# (+1.5% vs 205 h).
+whole_hl <- hl_table |> dplyr::filter(group == "Whole cohort")
+stopifnot(
+  nrow(whole_hl) == 1L,
+  abs(whole_hl$diff_alpha_pct) < 10,
+  abs(whole_hl$diff_beta_pct) < 10
+)
+
+# Cohort PKNCA medians against Table 3 whole cohort. Across 1, 2, and 4
+# rxode2 solver threads this cohort gives aucinf.obs = 540,238 ug*h/L (-11.0%
+# vs 607,296 ug*h/L) and half.life = 208.8 h (+1.9% vs 205 h); because of the
+# large 67.5% IIV + 68.3% IOV on F across n = 200 virtual subjects, bounds of
+# 25% on aucinf.obs and 15% on half.life leave comfortable headroom across
+# cohort draws while still catching any parameter or unit transcription error.
+nca_med <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+auc_med <- nca_med$med[nca_med$PPTESTCD == "aucinf.obs"]
+hl_med  <- nca_med$med[nca_med$PPTESTCD == "half.life"]
+stopifnot(
+  length(auc_med) == 1L,
+  length(hl_med) == 1L,
+  abs(100 * (auc_med - 607296) / 607296) < 25,
+  abs(100 * (hl_med - 205) / 205) < 15
+)
+
+# Verify DBS VPC medians at Days 7, 14, and 28 sit in the neighbourhood of
+# Figure 4 (~130, ~42, and ~10 ug/L).
+dbs_day7  <- median(sim_dbs_obs$sim[sim_dbs_obs$time == 168])
+dbs_day14 <- median(sim_dbs_obs$sim[sim_dbs_obs$time == 336])
+dbs_day28 <- median(sim_dbs_obs$sim[sim_dbs_obs$time == 672])
+stopifnot(
+  dbs_day7  > 60  && dbs_day7  < 260,
+  dbs_day14 > 15  && dbs_day14 < 90,
+  dbs_day28 > 4   && dbs_day28 < 30
+)
+```
+
+# Assumptions and deviations
+
+- **DBS:plasma concentration ratio (`bpr = 0.233`).** The Methods text notes
+  multiplying DBS concentrations by 4.33 (the reciprocal of the simple linear
+  regression slope 0.231), while Results and Table 2 report that the DBS:plasma
+  ratio was estimated inside NONMEM as `0.233` (RSE 9%, bootstrap median 0.229,
+  95% CI 0.193-0.277). The packaged model uses the estimated Table 2 value
+  `bpr = 0.233` so that `Cb = bpr * Cc`, matching Figure 3 panels E-H and
+  Figure 4.
+- **Units of `ka`.** Table 2 prints `ka = 0.392` without a unit label. All
+  other time-bearing quantities in the paper (dosing schedule, sampling
+  schedule, Table 2 clearance units `liters/h/70 kg`, and Table 3 half-lives in
+  `h`) are in hours, so `ka` is encoded in `1/h`.
+- **Variability reporting scale.** The Table 2 footnote states explicitly that
+  variability parameters are presented as
+  $100\% \times \sqrt{\text{variability estimate}}$ (i.e., $100\% \times \omega$
+  or $100\% \times \sigma$ rather than the exact log-normal CV
+  $100\% \times \sqrt{e^{\omega^2} - 1}$). Internal NONMEM variances in `ini()`
+  are therefore recovered as $\omega^2 = (\text{reported}/100)^2$ (`0.058564`
+  for `etalcl`, `0.455625` for `etalfdepot`, `0.466489` for `etaiov_fdepot_*`)
+  and log-scale residual SDs directly as `expSd = 0.418` (plasma) and
+  `expSd_Cb = 0.490` (DBS).
+- **Six-occasion IOV on relative bioavailability and covariate interpolation.**
+  The paper estimates inter-occasion variability on bioavailability across the
+  six doses of artemether-lumefantrine with a single shared variance (NONMEM
+  `$OMEGA BLOCK(1) SAME`). The model encodes six occasion etas
+  (`etaiov_fdepot_1` estimated, `etaiov_fdepot_2` through `etaiov_fdepot_6`
+  fixed to the same variance) selected by the integer covariate `OCC` (`1..6`;
+  `OCC = 0` disables IOV). Event tables in this vignette assign `OCC` to each
+  dose and carry it forward onto observations in the same interval under
+  `covsInterpolation = "locf"`. Because the model has no absorption lag time,
+  every dose reads its own `OCC` record directly.
+- **Virtual cohort weights and dosing.** Table 1 prints a weight range of
+  `[20.3-27.5]` kg for the SS subgroup alongside a mean of `20.5` kg and SD of
+  `3.3` kg, which appears to be a typographical error in the printed minimum.
+  Because sickle cell genotype is not a covariate in the final model, the
+  virtual cohort samples directly from the overall Table 1 weight distribution
+  (mean 21.2 kg, SD 5.4 kg, range 13.6-42.4 kg) and rounds the 10 mg/kg
+  lumefantrine target dose to the nearest whole 120 mg tablet as described in
+  Methods.
+- **Other analytes in the source paper.** Artemether, dihydroartemisinin, and
+  desbutyl-lumefantrine were not fitted with original population PK models in
+  Sugiarto et al. (2022) and are not packaged here.
+- **Supplements and errata.** The PMC JATS record lists no supplementary
+  material and no erratum or correction notice as of 2026-12-26.
