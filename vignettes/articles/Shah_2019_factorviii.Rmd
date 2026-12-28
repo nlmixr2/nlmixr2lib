@@ -1,0 +1,395 @@
+---
+title: "Damoctocog alfa pegol vs efmoroctocog alfa (Shah 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Damoctocog alfa pegol vs efmoroctocog alfa (Shah 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20190624)
+set.seed(20190624)
+```
+
+# Model and source
+
+Shah 2019 compared two extended-half-life recombinant factor VIII (FVIII)
+products head to head in a randomized, open-label, two-way crossover study
+(NCT03364998): BAY 94-9027 (damoctocog alfa pegol, Jivi), a B-domain-deleted
+FVIII site-specifically conjugated to a 60-kDa branched PEG, and rFVIIIFc
+(efmoroctocog alfa, Elocta/Eloctate), an Fc-fusion FVIII. Each patient received
+a single 60 IU/kg 10-minute intravenous infusion of each product. Alongside the
+non-compartmental analysis, the authors fitted one integrated population PK
+model in NONMEM 7.4.1 with product as a covariate, and used it to simulate the
+time to reach FVIII thresholds of 1, 3, 5 and 10 IU/dL.
+
+* Citation: Shah A, Solms A, Wiegmann S, Ahsman M, Berntorp E, Tiede A, Iorio A,
+  Mancuso ME, Zhivkov T, Lissitchkov T. Direct comparison of two
+  extended-half-life recombinant FVIII products: a randomized, crossover
+  pharmacokinetic study in patients with severe hemophilia A. *Ann Hematol.*
+  2019;98(9):2035-2044.
+  [doi:10.1007/s00277-019-03747-2](https://doi.org/10.1007/s00277-019-03747-2)
+* Parameter table: Table 3. NCA results: Table 2. Simulated time to
+  threshold: Figure 4.
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Shah_2019_factorviii"))
+```
+
+## Model equations
+
+With `LBM` the lean body weight (kg) and `FORM_FVIII_DAMOCTOCOG` = 1 for a
+BAY 94-9027 dose and 0 for an rFVIIIFc dose:
+
+* CL = 1.57 x (LBM/50)^1.03 x exp(eta_CL) x (1 + FORM x (-0.21) x exp(eta_dCL)) dL/h
+* Vc = 28.3 x (LBM/50)^1.10 x exp(eta_Vc) dL
+* Q = 0.69 dL/h and Vp = 6.02 dL for rFVIIIFc; Q = 0 for BAY 94-9027 (one
+  compartment)
+* FVIII activity = central / Vc (IU/dL), with combined additive
+  (SD 0.544 IU/dL) and proportional (29.7%) residual error.
+
+## Population
+
+Eighteen men aged 22-65 years (median 34) with severe hemophilia A
+(FVIII < 1 IU/dL), all white, body mass index 18.6-29.7 kg/m^2 (median 25.5),
+previously treated with FVIII for at least 150 exposure days and never with an
+extended-half-life product (Shah 2019 Table 1). One patient with pre-existing
+anti-PEG IgM had a much lower BAY 94-9027 exposure; his BAY 94-9027 profile was
+excluded from the model, his rFVIIIFc profile was kept. The paper does not report
+body weight, height or lean body weight.
+
+## Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: two compartments for rFVIIIFc, one for BAY 94-9027 | Q = 0 for BAY 94-9027 | Results ("technically ... fixing Q to a very small value [0.001]"); Table 3 footnote a |
+| `lcl` | log(1.57) dL/h | Table 3 |
+| `lvc` | log(28.3) dL | Table 3 |
+| `lq` | log(0.69) dL/h | Table 3, footnote a |
+| `lvp` | log(6.02) dL | Table 3, footnote a |
+| `e_lbm_cl` | 1.03 | Table 3 'Effect of LBW on CL' |
+| `e_lbm_vc` | 1.10 | Table 3 'Effect of LBW on Vc' |
+| `e_form_fviii_damoctocog_cl` | -0.21 | Table 3; footnote b CL(BAY) = CL(rFVIIIFc) x (1 + reduction) |
+| `etalcl` | 0.1109 (33.3 %CV) | Table 3 |
+| `etalvc` | 0.01232 (11.1 %CV) | Table 3 |
+| `etae_form_fviii_damoctocog_cl` | 0.2153 (46.4 %CV) | Table 3; Results "%CV, 46%" |
+| `addSd` | sqrt(0.296) IU/dL | Table 3 (variance) |
+| `propSd` | 0.297 | Table 3 (29.7 %CV); Results |
+| LBW reference | 50 kg (assumed) | not reported; see Assumptions |
+
+## Typical values at the reference
+
+At `LBM = 50` and zero random effects the model returns Table 3 exactly, and the
+BAY 94-9027 CL is 0.79 times the rFVIIIFc CL.
+
+```{r typical}
+tv <- function(form) {
+  ev <- data.frame(id = 1, time = 0, amt = 0, evid = 0, cmt = "central",
+                   LBM = 50, FORM_FVIII_DAMOCTOCOG = form)
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+  s[1, c("cl", "vc", "q", "vp")]
+}
+tvs <- rbind(`rFVIIIFc` = tv(0), `BAY 94-9027` = tv(1))
+knitr::kable(tvs, digits = 4, caption = "Typical parameters at LBM = 50 kg.")
+stopifnot(
+  abs(tvs["rFVIIIFc", "cl"] - 1.57) < 1e-8,
+  abs(tvs["BAY 94-9027", "cl"] - 1.57 * 0.79) < 1e-8,
+  abs(tvs["rFVIIIFc", "vc"] - 28.3) < 1e-8,
+  tvs["BAY 94-9027", "q"] == 0
+)
+```
+
+## Virtual crossover cohort
+
+The paper gives only age and body mass index. Body weight drives the dose
+(60 IU/kg) and lean body weight drives CL and Vc, so heights were drawn from a
+normal distribution with mean 176 cm and SD 7 cm (adult European men), body mass
+index from a normal distribution with the Table 1 mean and SD (24.8, 3.7)
+truncated to the Table 1 range, and lean body weight was computed with the
+James formula for men. Each virtual patient receives BAY 94-9027 at time 0 and
+rFVIIIFc 336 h later (a 216-h wash-out after the 120-h sampling period), so the
+patient's own random effects carry across both periods as in the crossover.
+
+```{r cohort}
+n_sub <- 200
+t_p2 <- 336
+cohort <- tibble(id = seq_len(n_sub)) |>
+  mutate(
+    HT = rnorm(n_sub, 176, 7),
+    BMI = pmin(pmax(rnorm(n_sub, 24.8, 3.7), 18.6), 29.7),
+    WT = BMI * (HT / 100)^2,
+    LBM = 1.1 * WT - 128 * (WT / HT)^2
+  )
+summary(cohort[, c("HT", "BMI", "WT", "LBM")])
+
+t_inf <- 10 / 60
+nominal <- c(0.25, 0.5, 1, 3, 6, 8, 24, 48, 72, 96, 120)
+obs_t <- sort(unique(c(
+  0, t_inf, t_inf + nominal, seq(0.25, 120, by = 0.25), seq(120.5, 330, by = 0.5)
+)))
+make_period <- function(start, form) {
+  dose <- cohort |>
+    transmute(id, time = start, amt = 60 * WT, rate = 60 * WT / t_inf,
+              evid = 1, cmt = "central", FORM_FVIII_DAMOCTOCOG = form, LBM)
+  obs <- tidyr::crossing(cohort |> select(id, LBM), time = start + obs_t) |>
+    mutate(amt = 0, rate = 0, evid = 0, cmt = "central",
+           FORM_FVIII_DAMOCTOCOG = form)
+  bind_rows(dose, obs)
+}
+events <- bind_rows(make_period(0, 1), make_period(t_p2, 0)) |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(mod, events, returnType = "data.frame",
+                       keep = c("FORM_FVIII_DAMOCTOCOG")) |>
+  mutate(
+    product = ifelse(FORM_FVIII_DAMOCTOCOG == 1, "BAY 94-9027", "rFVIIIFc"),
+    tad = ifelse(time >= t_p2, time - t_p2, time)
+  )
+```
+
+## Visual predictive check (Figure 3)
+
+Replicates the layout of Figure 3 of Shah 2019: the 10th, 50th and 90th
+percentiles of simulated FVIII activity (with residual error) for each product,
+with the 1 IU/dL lower limit of quantitation.
+
+```{r vpc, fig.height = 4}
+vpc <- sim |>
+  dplyr::filter(tad > 0, tad <= 120) |>
+  group_by(product, tad) |>
+  summarise(p10 = quantile(sim, 0.1), p50 = median(sim), p90 = quantile(sim, 0.9),
+            .groups = "drop")
+ggplot(vpc, aes(tad)) +
+  geom_ribbon(aes(ymin = pmax(p10, 0.01), ymax = p90), fill = "grey80") +
+  geom_line(aes(y = pmax(p50, 0.01))) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.1, 300)) +
+  facet_wrap(~product) +
+  labs(x = "Time since dose (h)", y = "FVIII activity (IU/dL)",
+       caption = "Replicates Figure 3 of Shah 2019 (simulated 10th-50th-90th percentiles).")
+```
+
+## Non-compartmental analysis vs Table 2
+
+NCA is run on the individual predictions at the study's nominal sampling times
+(pre-dose and 0.25-120 h after the end of infusion), with values below the
+1 IU/dL LLOQ set to zero so that PKNCA drops them as BLQ, as WinNonlin did for
+the observed data. Dosing is entered per kilogram (60 IU/kg), so CL and Vss come
+out per kilogram as in Table 2. Table 2 reports geometric means; the comparison
+uses simulated medians, which for log-normal quantities estimate the same centre.
+
+```{r nca}
+is_nominal <- function(x) {
+  x == 0 | vapply(x, function(v) any(abs(v - t_inf - nominal) < 1e-6), logical(1))
+}
+conc_df <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::filter(is_nominal(tad)) |>
+  mutate(conc = ifelse(tad > 0 & Cc < 1, 0, Cc)) |>
+  select(id, product, tad, conc) |>
+  distinct(id, product, tad, .keep_all = TRUE)
+dose_df <- tidyr::crossing(id = seq_len(n_sub),
+                           product = c("BAY 94-9027", "rFVIIIFc")) |>
+  mutate(tad = 0, amt = 60, dur = t_inf)
+
+o_conc <- PKNCA::PKNCAconc(conc_df, conc ~ tad | product + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ tad | product + id,
+                           route = "intravascular", duration = "dur")
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, auclast = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE,
+                        mrt.iv.obs = TRUE, vss.iv.obs = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+
+ref_t2 <- data.frame(
+  product = c("BAY 94-9027", "rFVIIIFc"),
+  aucinf.obs = c(3010, 2400),
+  auclast = c(2940, 2360),
+  cl.obs = c(0.0200, 0.0250),
+  cmax = c(150, 194),
+  mrt.iv.obs = c(23.2, 19.9),
+  half.life = c(16.3, 15.2),
+  vss.iv.obs = c(0.462, 0.497)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  nca, ref_t2,
+  by = "product",
+  units = c(aucinf.obs = "IU*h/dL", auclast = "IU*h/dL", cl.obs = "dL/h/kg",
+            cmax = "IU/dL", mrt.iv.obs = "h", half.life = "h", vss.iv.obs = "dL/kg")
+)
+knitr::kable(cmp, caption = "Simulated median (PKNCA) vs Table 2 geometric mean, analysis set B.")
+```
+
+```{r nca-check}
+nca_med <- as.data.frame(nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cl.obs", "half.life")) |>
+  group_by(product, PPTESTCD) |>
+  summarise(sim = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  left_join(
+    ref_t2 |>
+      select(product, auclast, cl.obs, half.life) |>
+      pivot_longer(-product, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("product", "PPTESTCD")
+  ) |>
+  mutate(pct = 100 * (sim - ref) / ref)
+nca_med
+# The exposure and clearance centres depend on the assumed body-size
+# distribution, so the envelope is wide; a mis-transcribed CL or volume moves
+# them by far more.
+stopifnot(all(abs(nca_med$pct) < 25))
+```
+
+## Time to FVIII threshold (Figure 4)
+
+Figure 4 shows the median model-predicted time for FVIII activity to fall to 1,
+3, 5 and 10 IU/dL after 60 IU/kg of each product in analysis set B. The paper
+computed these from the individual post hoc parameters of the 17 patients; here
+they are computed from the individual predictions of the virtual cohort.
+
+```{r time-to-threshold}
+thresholds <- c(1, 3, 5, 10)
+ttt <- sim |>
+  dplyr::filter(tad > t_inf) |>
+  tidyr::crossing(threshold = thresholds) |>
+  group_by(id, product, threshold) |>
+  summarise(t_cross = suppressWarnings(min(tad[Cc < threshold])), .groups = "drop")
+# A patient still above the threshold at 330 h is right-censored (Inf),
+# which the median handles; they are a small minority.
+stopifnot(mean(is.finite(ttt$t_cross)) > 0.95)
+
+fig4 <- tibble(
+  threshold = rep(thresholds, 2),
+  product = rep(c("rFVIIIFc", "BAY 94-9027"), each = 4),
+  paper = c(104.0, 79.0, 67.4, 51.7, 117.0, 91.2, 79.1, 62.6)
+)
+ttt_med <- ttt |>
+  group_by(product, threshold) |>
+  summarise(sim = median(t_cross), .groups = "drop") |>
+  left_join(fig4, by = c("product", "threshold"))
+diff_tab <- ttt_med |>
+  select(-paper) |>
+  pivot_wider(names_from = product, values_from = sim) |>
+  mutate(sim_diff = `BAY 94-9027` - rFVIIIFc,
+         paper_diff = c(13.0, 12.2, 11.7, 10.9))
+
+ttt_med |>
+  mutate(pct = 100 * (sim - paper) / paper) |>
+  rename("Product" = product, "Threshold (IU/dL)" = threshold,
+         "Simulated median (h)" = sim, "Figure 4 (h)" = paper, "% diff" = pct) |>
+  knitr::kable(digits = 1, caption = "Median time to threshold, simulated vs Figure 4.")
+diff_tab |>
+  rename("Threshold (IU/dL)" = threshold, "Simulated BAY 94-9027 (h)" = `BAY 94-9027`,
+         "Simulated rFVIIIFc (h)" = rFVIIIFc, "Simulated difference (h)" = sim_diff,
+         "Figure 4 difference (h)" = paper_diff) |>
+  knitr::kable(digits = 1, caption = "Longer time above threshold with BAY 94-9027.")
+
+ggplot(ttt_med, aes(factor(threshold), sim, fill = product)) +
+  geom_col(position = position_dodge(0.8), width = 0.7) +
+  geom_point(aes(y = paper), position = position_dodge(0.8), shape = 4, size = 3) +
+  coord_flip() +
+  labs(x = "FVIII threshold (IU/dL)", y = "Median time to threshold (h)", fill = NULL,
+       caption = "Replicates Figure 4 of Shah 2019 (bars: simulated; crosses: Figure 4).")
+
+stopifnot(
+  all(abs(ttt_med$sim - ttt_med$paper) / ttt_med$paper < 0.15),
+  all(diff_tab$sim_diff > 0),
+  abs(median(diff_tab$sim_diff / diff_tab$paper_diff) - 1) < 0.35
+)
+```
+
+## Between-patient variability of the product effect
+
+Table 3 footnote b defines CL(BAY 94-9027) = CL(rFVIIIFc) x (1 + reduction), and
+the Results say every patient cleared BAY 94-9027 more slowly while "the
+magnitude varied considerably between the subjects (%CV, 46%)". The model puts
+the 46% variability on the magnitude of the reduction, so the CL ratio is
+`1 - 0.21 exp(eta)` and is below 1 for every patient. The NCA crossover is an
+independent check on this reading: the Table 2 CL ratio 0.80 (95% CI 0.72-0.87)
+from 17 patients implies a between-patient SD of the log CL ratio of about
+`log(0.87/0.72) / (2 x 2.12) x sqrt(17) = 0.18`, NCA noise included. A 46% CV on
+the whole ratio would give an SD of about 0.46, which the crossover data rule
+out.
+
+One consequence of this form: the CL ratio `1 - 0.21 exp(eta)` turns negative
+when `exp(eta)` exceeds 1/0.21, i.e. for eta more than 3.36 SD above zero, which
+is about 4 in 10,000 simulated BAY 94-9027 patients
+(`pnorm(log(1 / 0.21) / sqrt(0.2153), lower.tail = FALSE)` = 0.00038). The
+model is packaged as published; screen large simulations for non-positive `cl`.
+
+```{r cl-ratio}
+ratio <- sim |>
+  group_by(id, product) |>
+  summarise(cl = first(cl), .groups = "drop") |>
+  pivot_wider(names_from = product, values_from = cl) |>
+  mutate(ratio = `BAY 94-9027` / rFVIIIFc)
+sd_nca <- log(0.87 / 0.72) / (2 * qt(0.975, 16)) * sqrt(17)
+# The model's spread of the log CL ratio, as half the 16th-84th percentile
+# range (the SD for a normal variable), evaluated exactly from the eta
+# quantiles because the ratio is monotone in eta; and the SD the alternative
+# reading (eta on the whole ratio) would give.
+eta_q <- qnorm(c(0.16, 0.84)) * sqrt(0.2153)
+sd_model <- abs(diff(log(1 - 0.21 * exp(eta_q)))) / 2
+sd_whole_ratio <- sqrt(0.2153)
+c(median_ratio_sim = median(ratio$ratio), sd_log_ratio_sim = sd(log(ratio$ratio)),
+  sd_log_ratio_model = sd_model, sd_log_ratio_nca = sd_nca,
+  sd_if_eta_on_whole_ratio = sd_whole_ratio)
+stopifnot(
+  all(ratio$ratio < 1),
+  abs(median(ratio$ratio) - 0.79) < 0.03,
+  sd_model < sd_nca,
+  sd_whole_ratio > 2 * sd_nca
+)
+```
+
+## Assumptions and deviations
+
+* **Reference lean body weight.** The paper prints the LBW exponents but neither
+  the LBW at which the typical CL and Vc apply nor the body-composition formula,
+  and reports no body weight, height or LBW for the cohort. The model centres on
+  a rounded adult-male LBW of 50 kg, close to the 49.1 kg centring of the
+  predecessor integrated BAY 94-9027 model by the same group
+  (`Solms_2020_BAY94_9027`). With `LBM = 50` the model reproduces Table 3; a user
+  with the paper's true reference would rescale only the meaning of `lcl` and
+  `lvc`. The query has been recorded for the authors.
+* **Virtual body size.** Heights (mean 176 cm, SD 7 cm) are an assumption for
+  adult European men; body weight follows from the Table 1 BMI distribution and
+  LBW from the James formula for men. The NCA and time-to-threshold centres move
+  with these choices, which is why their checks use wider envelopes than the
+  structural checks.
+* **BAY 94-9027 is exactly one-compartment.** The authors fitted BAY 94-9027 with
+  Q fixed to 0.001 dL/h, which they describe as technically a two-compartment
+  model behaving as a one-compartment model. The packaged model sets Q to zero
+  for BAY 94-9027; with Vc near 28 dL the authors' Q gives an intercompartmental
+  rate constant near 4e-5 per hour, so the difference over 120 h is negligible.
+* **Product-effect IIV form.** The paper does not print the equation for the
+  IIV on the product effect. It is placed on the magnitude of the relative
+  reduction, `1 + (-0.21) exp(eta)`, for the reasons in the section above.
+* **IIV variances.** Table 3 prints each variance to two decimals and a %CV
+  beside it. The %CV equals the square root of the variance, as the
+  proportional residual row (0.09, 29.7 %CV) shows, so the model uses the
+  squared %CVs (0.1109, 0.01232, 0.2153), which carry more significant figures
+  than the rounded variances (0.11, 0.01, 0.20).
+* **Figure 4 vs text.** The Results say times to 3, 5 and 10 IU/dL were 12.5,
+  11.7 and 10.9 h longer for BAY 94-9027; Figure 4 labels the 3 IU/dL difference
+  12.2 h (91.2 - 79.0). The figure's own bar values are used here.
+* **Table 3 footnote.** The footnote expands LBW as "low body weight"; the
+  Methods name lean body weight, and the column is treated as lean body weight.
+* **Cmax.** The simulated median Cmax is about 12% below the Table 2 geometric
+  mean for BAY 94-9027 and about 33% below it for rFVIIIFc. Table 2 reports a
+  64% CV for rFVIIIFc Cmax and 66% for its incremental recovery (against 26% and
+  17% for BAY 94-9027), so a few very high early rFVIIIFc samples lift the
+  observed mean; the authors also removed 16 rFVIIIFc observations with
+  |CWRES| > 2.5 from the fit. Every other Table 2 parameter is reproduced within
+  about 7%. PKNCA labels the clearance row "CL/F"; with intravenous dosing it is
+  the systemic CL.
+* **Outliers.** The anti-PEG-positive patient's BAY 94-9027 profile and 26 single
+  observations with |CWRES| > 2.5 were excluded from the fit by the authors; the
+  model describes the remaining data.

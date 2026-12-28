@@ -1,0 +1,17 @@
+names:
+- DIS_MIGRAINE_CHRONIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with chronic migraine (15 or more headache days per month,
+  at least 8 of them migraine days), 0 = otherwise. Time-fixed per subject.
+reference_category: 0. Mutually exclusive with `DIS_MIGRAINE_EPISODIC`; a subject
+  with both indicators 0 is in the reference group (healthy participant in Baker 2020).
+example_models:
+- Baker_2020_eptinezumab.R
+- Schlachter_2026b_atogepant.R
+notes: See `DIS_MIGRAINE_EPISODIC`. Migraine-population models that fit episodic and
+  chronic migraine as separate models (e.g. `FiedlerKelly_2020_fremanezumab_em.R`
+  / `_cm.R`) do not need these indicators.
+gloss: canonical for chronic-migraine patient indicator
+section: Disease state (cross-population indicators)

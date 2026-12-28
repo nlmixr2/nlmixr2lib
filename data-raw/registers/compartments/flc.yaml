@@ -1,0 +1,19 @@
+names:
+- flc
+role: Involved serum free light chain concentration (mg/L), produced in proportion
+  to total myeloma-cell burden and cleared first-order. Used as the response biomarker
+  for patients whose M-protein is not measurable at baseline (IMWG threshold 0.5 g/dL),
+  so the two states together give an "integrated paraprotein" per patient.
+source_aliases:
+- alias: FLC
+  note: '`FLC` -- Poels 2025 paper notation and Supplementary Table 2 code alias.'
+  from: bullet
+- alias: sFLC
+  note: '`sFLC`, `involved FLC`.'
+  from: bullet
+example_models: Poels_2025_elranatamab_qsp.R
+notes: Founding example Poels 2025 (Supplementary Eq 12). FLC clears far faster than
+  M-protein (Poels 2025 uses 0.1733/h vs 0.0021/h), so the two biomarkers respond
+  on very different timescales to the same tumour dynamics.
+gloss: canonical involved serum free light chain
+section: CD3 bispecific / trispecific binding states (tumor microenvironment)

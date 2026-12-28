@@ -223,7 +223,7 @@ Williams_2016_rituximab_acr <- function() {
     # gives the total offset from ACR20 to ACR70 on the probit scale.
     # Transformed estimates given in comments for reader convenience.
     # --------------------------------------------------------------------------
-    probitACR20 <- -1.91;    label("Probit-scale intercept for the ACR20 (score >= 1) threshold (unitless)")                # Williams 2016 Supp Table S1: theta_1 estimate -1.91 (SE 0.529)
+    probitacr20 <- -1.91;    label("Probit-scale intercept for the ACR20 (score >= 1) threshold (unitless)")                # Williams 2016 Supp Table S1: theta_1 estimate -1.91 (SE 0.529)
     lgap_acr50  <-  0.306;   label("Log gap between the ACR20 and ACR50 thresholds on the probit scale; exp(0.306) = 1.36 (unitless)") # Williams 2016 Supp Table S1: theta_2 estimate 0.306 (SE 0.0567)
     lgap_acr70  <- -0.196;   label("Log gap between the ACR50 and ACR70 thresholds on the probit scale; exp(-0.196) = 0.822 (unitless)") # Williams 2016 Supp Table S1: theta_3 estimate -0.196 (SE 0.0822)
 
@@ -336,9 +336,9 @@ Williams_2016_rituximab_acr <- function() {
     fnonC <- pmax_i * (1 - exp(-kp_i * time))
     lv    <- fnonC + etaACR
 
-    pACR20 <- pnorm(probitACR20 + lv)
-    pACR50 <- pnorm(probitACR20 - exp(lgap_acr50) + lv)
-    pACR70 <- pnorm(probitACR20 - exp(lgap_acr50) - exp(lgap_acr70) + lv)
+    pACR20 <- pnorm(probitacr20 + lv)
+    pACR50 <- pnorm(probitacr20 - exp(lgap_acr50) + lv)
+    pACR70 <- pnorm(probitacr20 - exp(lgap_acr50) - exp(lgap_acr70) + lv)
 
     pACR20 ~ add(addSd_pacr20)
     pACR50 ~ add(addSd_pacr50)

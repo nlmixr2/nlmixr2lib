@@ -1,0 +1,45 @@
+names:
+- DAY28
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary within-subject landmark indicator: 1 = the record belongs to
+  the day-28 pharmacokinetic visit of the study, 0 = the record belongs to the earlier
+  baseline / early-treatment visit that the same study samples (day 3 in the founding
+  model). Time-varying within subject -- gates a step change in a typical-value model
+  parameter between the early and the late sampling visit, typically standing in for
+  enzyme autoinduction, nutritional recovery, or another slow process that has run
+  to completion by the second visit.'
+reference_category: 0 (the study's earlier PK visit; day 3 in `Abdelgawad_2025_rifampicin.R`).
+source_aliases:
+- alias: PK_VISIT_2
+  note: '`PK_VISIT_2` -- the NONMEM control-stream column in the Abdelgawad 2025 supplementary
+    material, which carries the literal visit day (values 3 and 28) rather than a
+    0/1 indicator; the covariate branches are written `IF (RIFHIGH.EQ.0.AND.PK_VISIT_2.EQ.3)`
+    and `IF (RIFHIGH.EQ.1.AND.PK_VISIT_2.EQ.28)`. The canonical column is the 0/1
+    indicator, so a data assembler derives `DAY28 = as.integer(pk_visit_day >= 28)`.'
+  from: bullet
+example_models:
+- Abdelgawad_2025_rifampicin.R
+- Calderin_2025_pyrazinamide.R
+notes: Registered under the naming pattern the `DAY14` entry prescribes by name ("future
+  studies that test a similar within-subject step change with a different cutoff (day
+  7, day 28, etc.) should register a new canonical (e.g., `DAY28`)"), and a well-formed
+  member of the same `DAY<n>` landmark-indicator family as `DAY4`, `DAY8`, `DAY14`
+  and `DAY21`. Specific scope because the day-28 cutoff is a sampling-schedule landmark
+  of the source trial rather than a mechanistic threshold, and because what the 0
+  level means depends on which earlier visit the study sampled. Distinct from `OCC`
+  and `ooc<n>`, which decompose multi-occasion sampling for inter-occasion variability
+  and carry per-occasion `eta` slots rather than a typical-value step -- the founding
+  model carries both, `OCC` (1-5) driving the between-occasion etas on absorption
+  and `DAY28` selecting the visit-specific typical clearance. Distinct from `DAY21`,
+  whose 0 level is day 1 of a treatment cycle rather than an early on-treatment visit,
+  and from `DAY14`, whose semantics are "on or after day 14 of treatment" across a
+  continuously sampled study rather than "at the second of two discrete PK visits".
+  A study whose autoinduction is resolvable in continuous time should prefer a time-since-treatment-start
+  covariate over this indicator; `DAY28` is the right column when the source paper
+  explicitly abandoned a continuous autoinduction model for separate per-visit typical
+  values, as Abdelgawad 2025 did after neither an exponential time-on-treatment model
+  nor an enzyme-turnover model converged.
+gloss: canonical for day-28-of-treatment landmark indicator
+section: Occasion / period (IOV)

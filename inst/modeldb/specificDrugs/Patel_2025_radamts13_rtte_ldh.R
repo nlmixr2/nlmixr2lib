@@ -26,6 +26,8 @@ Patel_2025_radamts13_rtte_ldh <- function() {
     concentration = "probability (the model output `sur` is the elevated-LDH-event-free survival probability, not a drug concentration; the CAV covariate is in IU/mL)"
   )
 
+  paper_specific_parameters <- c("llambda0")
+
   compartmentData <- list(
     cumhaz = list(
       analyte = "elevated LDH event hazard",

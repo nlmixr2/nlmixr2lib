@@ -1,0 +1,15 @@
+names:
+- state_low
+role: Simulated latent state of a two-state discrete-time hidden Markov chain, 1 when
+  the subject is in the low (worsened) state at the record and 0 in the high state.
+  Carried from record to record with `state_prev <- lag(state_low)` and switched with
+  an `rxunif()` draw against the per-step transition probability. Not an ODE state
+  and not observed; returned as an output column for inspecting simulated latent paths.
+example_models: Jakobsson_2026_velsecorat.R
+notes: 'Ratified by the maintainers 2026-11-20 (PMC13245144). A model carrying this
+  state is simulation-only: the latent path is a random draw rather than being marginalised
+  by the forward recursion, so an nlmixr2 fit of it would use the wrong likelihood.
+  Distinct from the continuous-time `s_<state>` multistate namespace, whose states
+  are probabilities solved as ODEs.'
+gloss: canonical latent low-state indicator of a two-state hidden Markov model
+section: Paper-specific PD-endpoint output states

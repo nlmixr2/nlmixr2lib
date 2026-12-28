@@ -1,0 +1,407 @@
+---
+title: "Vancomycin exposure and nephrotoxicity risk (Matsuki 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin exposure and nephrotoxicity risk (Matsuki 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Matsuki 2025 relates the steady-state daily vancomycin AUC (AUCss) to the
+probability of nephrotoxicity in 212 Japanese adult inpatients. The paper does
+not fit a new population PK model: it estimates each patient's clearance, and
+hence AUCss = daily dose / clearance, by Bayesian forecasting from a measured
+steady-state peak and trough, using the Yasuhara 1998 Japanese adult model as
+the prior (Table 1). It then identifies four independent nephrotoxicity risk
+factors by multivariable logistic regression -- AUCss, concomitant
+tazobactam/piperacillin, concomitant diuretics and chronic hepatic disease
+(Table 3) -- and splits the cohort into a **High-risk** group (104 patients with
+at least one of the three non-exposure risk factors) and a **Low-risk** group
+(108 patients with none). Three independent univariate logistic regressions of
+nephrotoxicity on AUCss are fitted, one per group plus one for all cases.
+
+Four models are packaged:
+
+1. **`Matsuki_2025_vancomycin`** -- the two-compartment Bayesian-prior PK model
+   (Table 1), used here to generate AUCss.
+2. **`Matsuki_2025_vancomycin_aki_high_risk`** -- the High-risk logistic model,
+   `logit(p) = -3.248 + 0.004 * AUCss`.
+3. **`Matsuki_2025_vancomycin_aki_low_risk`** -- the Low-risk logistic model,
+   `logit(p) = -7.11 + 0.008 * AUCss`.
+4. **`Matsuki_2025_vancomycin_aki_all`** -- the all-cases logistic model,
+   `logit(p) = -4.60 + 0.005 * AUCss`.
+
+The nephrotoxicity endpoint follows the Acute Kidney Injury Network (AKIN)
+serum-creatinine criteria, ascertained from 3 days before the start of
+vancomycin to 7 days after its end.
+
+* Citation: `r rxode2::rxode(readModelDb("Matsuki_2025_vancomycin_aki_all"))$reference`
+* Article: <https://doi.org/10.1186/s40780-025-00416-7>
+* PubMed Central open access: <https://pmc.ncbi.nlm.nih.gov/articles/PMC11846157/>
+
+```{r load-models}
+mod_pk <- rxode2::rxode(readModelDb("Matsuki_2025_vancomycin"))
+mod_high <- rxode2::rxode(readModelDb("Matsuki_2025_vancomycin_aki_high_risk"))
+mod_low <- rxode2::rxode(readModelDb("Matsuki_2025_vancomycin_aki_low_risk"))
+mod_all <- rxode2::rxode(readModelDb("Matsuki_2025_vancomycin_aki_all"))
+```
+
+# Population
+
+Matsuki 2025 studied 212 adult inpatients treated with intravenous vancomycin
+for infection at Kashiwa Kosei General Hospital (April 2021 to November 2022),
+dosed by therapeutic drug monitoring to an AUC of 400-600 mg*h/L. Patients on
+haemodialysis or continuous renal replacement therapy, treated for 2 days or
+less, or with only one measured concentration were excluded. The median age was
+79 years, median weight about 50 kg, and Cockcroft-Gault creatinine clearance
+ranged from 4.9 to 120 mL/min (Table 2). Nephrotoxicity occurred in 47 patients
+(22.2%). The High-risk group (104 patients) was older (median 83 vs 76 years)
+and had lower creatinine clearance; its nephrotoxicity incidence was 31.7%
+against 13.0% in the Low-risk group (Table 4).
+
+```{r population, eval = FALSE}
+str(readModelDb("Matsuki_2025_vancomycin_aki_all"))
+```
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Logistic link | `p = 1 / (1 + exp(-(b0 + b1 * AUCss)))` | Methods (equation image Equ1) |
+| High-risk `logit_ref` / `e_auc_logit` | -3.248 (SE 1.028) / 0.004 (SE 0.002) | Results, "Results of the logistic regression analysis" |
+| Low-risk `logit_ref` / `e_auc_logit` | -7.11 (SE 1.587) / 0.008 (SE 0.002) | Results |
+| All-cases `logit_ref` / `e_auc_logit` | -4.60 (SE 0.834) / 0.005 (SE 0.001) | Results; Table 3 univariate OR 1.005 |
+| `AUC_VANCOMYCIN_SS` | daily dose / Bayesian individual CL | Methods ("PK analysis"); Table 1 |
+| PK `lcl` | CL (mL/min) = 0.797 * CLcr (CLcr <= 120) | Table 1 |
+| PK `lvss` / `lk12` / `lk21` | 60.7 L / 0.525 /h / 0.213 /h | Table 1 |
+| PK IIV CV% | 38.5 (CL), 25.4 (Vss), 50.0 (k12), 28.6 (k21) | Table 1 |
+| PK `propSd` | 23.7% (intra-individual delta) | Table 1 |
+| Predicted nephrotoxicity by AUCss | Table 5 (400/500/575/600/650 mg*h/L) | Table 5 |
+| ROC-threshold annotations | High 29.3% at 575.4; Low 13.5% at 638.7 | Figure 3 |
+| `addSd_prob_aki` | fixed 0.001 | Not from source (Bernoulli likelihood); see Assumptions |
+
+# Check 1 -- the printed curves against Table 5 and Figure 3
+
+Each logistic model is evaluated once per AUCss value: there are no dose events
+and no time dimension, so a one-row data frame per exposure is enough.
+
+```{r helpers}
+muffle_no_omega <- function(w) {
+  if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+    invokeRestart("muffleWarning")
+  }
+}
+prob_at <- function(mod, auc) {
+  ev <- data.frame(id = seq_along(auc), time = 0, evid = 0L, AUC_VANCOMYCIN_SS = auc)
+  sim <- withCallingHandlers(
+    rxode2::rxSolve(mod, events = ev, returnType = "data.frame"),
+    warning = muffle_no_omega
+  )
+  as.data.frame(sim)$prob_aki
+}
+```
+
+Matsuki 2025 prints each slope to one significant figure (0.004, 0.008, 0.005),
+but Table 5 and the Figure 3 annotations were evaluated from the unrounded
+slopes. The packaged models keep the printed coefficients (per the strict
+printed-value policy). The table below shows the printed-coefficient prediction
+alongside Table 5 and the slope at the top of each printed rounding interval
+that the maintainers recovered from Table 5; both the printed and the recovered
+curves are drawn in Figure 3 below.
+
+```{r table5}
+auc_grid <- c(400, 500, 575, 600, 650)
+table5 <- tibble::tibble(
+  AUCss = auc_grid,
+  low_pub = c(2.1, 4.7, 8.4, 10.2, 14.6),
+  high_pub = c(16.8, 23.3, 29.3, 31.4, 36.0),
+  all_pub = c(8.2, 13.4, 18.9, 21.1, 26.0)
+)
+
+printed <- tibble::tibble(
+  AUCss = auc_grid,
+  low_printed = 100 * prob_at(mod_low, auc_grid),
+  high_printed = 100 * prob_at(mod_high, auc_grid),
+  all_printed = 100 * prob_at(mod_all, auc_grid)
+)
+
+# Slopes recovered from Table 5 with the printed intercepts, each strictly
+# inside the printed 3-decimal rounding box.
+recovered_slopes <- c(low = 0.00822, high = 0.00412, all = 0.00547)
+recov <- function(b0, b1) 100 * plogis(b0 + b1 * auc_grid)
+recovered <- tibble::tibble(
+  AUCss = auc_grid,
+  low_recov = recov(-7.11, recovered_slopes[["low"]]),
+  high_recov = recov(-3.248, recovered_slopes[["high"]]),
+  all_recov = recov(-4.60, recovered_slopes[["all"]])
+)
+
+comparison <- table5 |>
+  dplyr::left_join(printed, by = "AUCss") |>
+  dplyr::left_join(recovered, by = "AUCss")
+
+comparison |>
+  dplyr::select(AUCss, high_pub, high_printed, high_recov,
+    low_pub, low_printed, low_recov, all_pub, all_printed, all_recov) |>
+  dplyr::rename(
+    "AUCss (mg*h/L)" = AUCss,
+    "High Table 5" = high_pub, "High printed" = high_printed, "High recovered" = high_recov,
+    "Low Table 5" = low_pub, "Low printed" = low_printed, "Low recovered" = low_recov,
+    "All Table 5" = all_pub, "All printed" = all_printed, "All recovered" = all_recov
+  ) |>
+  knitr::kable(digits = 1, caption = "Predicted nephrotoxicity (%) by AUCss: Matsuki 2025 Table 5 against the packaged printed-coefficient models and the maintainers' recovered-slope curves.")
+
+stopifnot(
+  # The recovered slopes reproduce Table 5 to a fraction of a percentage point.
+  max(abs(recovered$high_recov - table5$high_pub)) < 0.2,
+  max(abs(recovered$low_recov - table5$low_pub)) < 0.2,
+  max(abs(recovered$all_recov - table5$all_pub)) < 0.3,
+  # The printed-coefficient curves are monotone and within a few percentage
+  # points of Table 5: the slope truncation shifts them, but not the shape.
+  max(abs(printed$high_printed - table5$high_pub)) < 6,
+  max(abs(printed$low_printed - table5$low_pub)) < 6,
+  max(abs(printed$all_printed - table5$all_pub)) < 6,
+  # Figure 3 ROC-threshold annotations reproduce from the recovered slopes.
+  abs(100 * plogis(-3.248 + recovered_slopes[["high"]] * 575.4) - 29.3) < 0.3,
+  abs(100 * plogis(-7.11 + recovered_slopes[["low"]] * 638.7) - 13.5) < 0.3
+)
+```
+
+# Figure 3 -- logistic curves for the three groups
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Matsuki 2025."}
+curve_auc <- seq(200, 1000, by = 5)
+curve_df <- dplyr::bind_rows(
+  tibble::tibble(group = "High-risk", AUCss = curve_auc,
+    printed = 100 * prob_at(mod_high, curve_auc),
+    recovered = 100 * plogis(-3.248 + recovered_slopes[["high"]] * curve_auc)),
+  tibble::tibble(group = "Low-risk", AUCss = curve_auc,
+    printed = 100 * prob_at(mod_low, curve_auc),
+    recovered = 100 * plogis(-7.11 + recovered_slopes[["low"]] * curve_auc)),
+  tibble::tibble(group = "All cases", AUCss = curve_auc,
+    printed = 100 * prob_at(mod_all, curve_auc),
+    recovered = 100 * plogis(-4.60 + recovered_slopes[["all"]] * curve_auc))
+)
+
+markers <- tibble::tibble(
+  group = c("High-risk", "Low-risk"),
+  AUCss = c(575.4, 638.7), prob = c(29.3, 13.5)
+)
+
+ggplot(curve_df, aes(AUCss, colour = group)) +
+  annotate("rect", xmin = 400, xmax = 600, ymin = -Inf, ymax = Inf, alpha = 0.08) +
+  geom_line(aes(y = recovered), linewidth = 0.9) +
+  geom_line(aes(y = printed), linewidth = 0.5, linetype = "dashed") +
+  geom_point(data = markers, aes(AUCss, prob), size = 2) +
+  geom_vline(xintercept = c(575.4, 638.7), linetype = "dotted") +
+  labs(
+    x = "Vancomycin AUCss (mg*h/L)", y = "P(nephrotoxicity) (%)", colour = NULL,
+    caption = paste(
+      "Replicates Figure 3 of Matsuki 2025. Solid: maintainer-recovered slopes",
+      "(match Table 5 / Figure 3). Dashed: the packaged printed-coefficient",
+      "curves. Shaded: 400-600 mg*h/L effective range; dotted: ROC thresholds.",
+      "Points: Figure 3 annotations (29.3% at 575.4, 13.5% at 638.7)."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Generating the AUCss input from the Bayesian-prior PK model
+
+In clinical use AUCss comes from the therapeutic-drug-monitoring samples via the
+Bayesian prior. To show the full chain, this section simulates steady-state
+vancomycin profiles with `Matsuki_2025_vancomycin`, computes AUCss over the
+dosing interval, and feeds it to the three logistic models.
+
+## Virtual cohort and simulation
+
+Two maintenance-dose arms of 100 subjects each (1000 mg/day and 1500 mg/day,
+given as q12h 1-h infusions) span the usual adult vancomycin range. Creatinine
+clearance is log-normal, matched to the cohort median of about 50 mL/min
+(range 4.9-120).
+
+```{r pk-cohort}
+rxode2::rxSetSeed(20251)
+n_per_arm <- 100
+crcl_med <- 50
+crcl_sdlog <- 0.45
+
+subjects <- tibble::tibble(
+  id = seq_len(2 * n_per_arm),
+  daily_dose = rep(c(1000, 1500), each = n_per_arm),
+  dose = daily_dose / 2,
+  CRCL = pmin(120, pmax(5,
+    exp(stats::rnorm(2 * n_per_arm, log(crcl_med), crcl_sdlog))))
+) |>
+  dplyr::mutate(treatment = paste(daily_dose, "mg/day"))
+
+# A single steady-state dose (ss = 1) with a 12-h interval places each subject
+# exactly at steady state at time 0, so one observed interval (0-12 h) is a
+# true steady-state day whatever the subject's half-life.
+dose_rows <- subjects |>
+  dplyr::mutate(
+    time = 0, amt = dose, rate = dose / 1, evid = 1L, cmt = "central",
+    ss = 1L, ii = 12
+  )
+obs_rows <- subjects |>
+  tidyr::crossing(time = seq(0, 12, by = 0.1)) |>
+  dplyr::mutate(amt = 0, rate = 0, evid = 0L, cmt = "central", ss = 0L, ii = 0)
+events <- dplyr::bind_rows(dose_rows, obs_rows) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::select(id, time, amt, rate, evid, cmt, ss, ii, CRCL)
+```
+
+```{r pk-simulate}
+sim <- rxode2::rxSolve(mod_pk, events = events, returnType = "data.frame") |>
+  as.data.frame() |>
+  dplyr::left_join(dplyr::select(subjects, id, treatment, daily_dose), by = "id")
+stopifnot(!anyNA(sim$Cc))
+
+# The realized per-subject clearance (cl, L/h), returned as a model output
+# column, already carries each subject's drawn between-subject variability, so
+# AUCss = daily dose / cl is the quantity the paper computes.
+subj_cl <- sim |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(cl_Lh = dplyr::first(cl), .groups = "drop")
+```
+
+## PKNCA over the steady-state interval
+
+```{r pknca}
+conc_df <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, treatment, time, Cc) |>
+  dplyr::distinct(id, time, .keep_all = TRUE)
+dose_df <- dose_rows |>
+  dplyr::select(id, treatment, time, amt)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 12, cmax = TRUE, cmin = TRUE, auclast = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- as.data.frame(nca$result) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+```
+
+The daily AUCss the paper uses is the daily dose divided by individual
+clearance; under linear kinetics this equals twice the 12-h interval AUC. The
+NCA over one interval is doubled to a daily value and compared to dose / CL.
+
+```{r auc-chain}
+auc_tbl <- nca_wide |>
+  dplyr::left_join(dplyr::select(subjects, id, daily_dose), by = "id") |>
+  dplyr::left_join(subj_cl, by = "id") |>
+  dplyr::mutate(
+    auc_daily_nca = 2 * auclast,
+    auc_daily_dose_cl = daily_dose / cl_Lh
+  )
+
+auc_ratio <- auc_tbl$auc_daily_nca / auc_tbl$auc_daily_dose_cl
+round(stats::quantile(auc_ratio, c(0.05, 0.5, 0.95)), 3)
+
+stopifnot(
+  # With ss = 1 each subject is at true steady state, so the interval-doubled
+  # NCA AUC equals daily dose / (realized) CL to numerical precision. Both
+  # sides use the same drawn clearance, so a tight bound is correct here.
+  abs(stats::median(auc_ratio) - 1) < 0.01,
+  stats::quantile(abs(auc_ratio - 1), 0.9) < 0.02
+)
+```
+
+## Comparison against the published AUCss distribution
+
+```{r nca-compare}
+sim_auc <- tibble::tibble(
+  metric = "AUCss (mg*h/L), median",
+  simulated = stats::median(auc_tbl$auc_daily_dose_cl),
+  reference = 572
+) |>
+  dplyr::mutate(pct_diff = 100 * (simulated / reference - 1))
+sim_auc |>
+  dplyr::rename(
+    "Metric" = metric, "Simulated" = simulated,
+    "Matsuki 2025 cohort" = reference, "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated median steady-state AUC against the Matsuki 2025 cohort median (Tables 2 and 4). The simulated cohort uses a plausibility regimen, not the exact per-patient doses.")
+```
+
+## Predicted nephrotoxicity risk by group
+
+```{r risk-by-group}
+auc_vec <- auc_tbl$auc_daily_dose_cl
+risk <- tibble::tibble(
+  Group = c("High-risk", "Low-risk", "All cases"),
+  `Mean P(nephrotoxicity)` = c(
+    mean(prob_at(mod_high, auc_vec)),
+    mean(prob_at(mod_low, auc_vec)),
+    mean(prob_at(mod_all, auc_vec))
+  ),
+  `Observed incidence (Table 4 / Table 2)` = c(33 / 104, 14 / 108, 47 / 212)
+)
+knitr::kable(risk, digits = 3, caption = "Mean predicted nephrotoxicity in the simulated cohort by group model, with the observed incidences.")
+
+stopifnot(
+  # The High-risk model must sit above the Low-risk model at every exposure,
+  # by construction of the two intercepts and slopes.
+  all(prob_at(mod_high, auc_grid) > prob_at(mod_low, auc_grid)),
+  # All-cases sits between the two groups across the effective range.
+  all(prob_at(mod_all, auc_grid) > prob_at(mod_low, auc_grid)),
+  all(prob_at(mod_all, auc_grid) < prob_at(mod_high, auc_grid))
+)
+```
+
+# Assumptions and deviations
+
+* **1-significant-figure slope truncation.** Matsuki 2025 prints the three
+  logistic slopes as 0.004 (High-risk), 0.008 (Low-risk) and 0.005 (all cases),
+  each to one significant figure. The packaged models keep these printed values.
+  The paper's own Table 5 and Figure 3 were evaluated from the unrounded slopes,
+  so the printed-coefficient curves sit up to about 5 percentage points below
+  Table 5 (e.g. 15.1% against 18.9% at AUCss 575 for all cases). The maintainers
+  recovered slopes of 0.00412 (High-risk), 0.00822 (Low-risk) and 0.00547 (all
+  cases) from Table 5 -- each strictly inside the printed 3-decimal rounding box,
+  and the all-cases value consistent with the Table 3 univariate odds ratio
+  1.005 -- which reproduce Table 5 and the Figure 3 annotations (29.3% at 575.4;
+  13.5% at 638.7) to within a few tenths of a percentage point. Check 1 and
+  Figure 3 draw both curves. Users needing predictions that match the paper's
+  tables should use the recovered slopes; the packaged models carry the printed
+  values as published.
+* **No residual error and no random effects in the source.** All three
+  regressions have a Bernoulli likelihood. The fixed additive residual
+  `addSd_prob_aki = 0.001` is not a published quantity; it only gives rxode2 an
+  error model to attach to the probability. Use the `prob_aki` column, not a
+  simulated observation, as the model prediction.
+* **Landmark.** The logistic models are static and the probability applies to
+  the whole treatment course. Nephrotoxicity was ascertained from 3 days before
+  the start of vancomycin to 7 days after its end; the models carry no time
+  course of risk.
+* **AUCss definition.** `AUC_VANCOMYCIN_SS` is the daily dose divided by the
+  Bayesian individual clearance (Methods). The paper also tabulates the AUC at
+  the first sampling and the cumulative AUC up to the onset of nephrotoxicity
+  (Table 2); only the steady-state daily AUC enters the logistic models.
+* **PK prior.** `Matsuki_2025_vancomycin` reproduces Table 1, which Matsuki 2025
+  adapts from Yasuhara 1998 by raising the clearance-creatinine-clearance limit
+  from 85 to 120 mL/min. The model was used only as a Bayesian prior and was not
+  refitted, so its parameters carry no new uncertainty. The simulated cohort
+  above uses a plausibility regimen (two dose arms, log-normal creatinine
+  clearance), not the exact per-patient doses, so the AUCss-distribution
+  comparison is a chain plausibility check, not a validation of the PK model.
+* **Compartment volumes.** Table 1 gives Vss, k12 and k21; the central and
+  peripheral volumes are derived as Vc = Vss / (1 + k12/k21) and Vp = Vss - Vc,
+  with the inter-compartmental clearance written as q = k12 * Vc so the ODE uses
+  flows and volumes rather than micro-constants.
+* **Female percentage.** Computed from the Table 4 sex counts (High-risk 41/104
+  female, Low-risk 54/108 female); the all-cases model records 95/212 = 44.8%.

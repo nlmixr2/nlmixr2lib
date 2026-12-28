@@ -1,0 +1,17 @@
+names:
+- q_time_hill
+type: paper-named-param
+role: Sigmoid steepness exponent on TIME in the [[q_time_max]] form. Carried bare
+  when the source estimated it directly; exponential IIV is written `q_time_hill_i
+  <- q_time_hill * exp(etaq_time_hill)`, as for [[cl_time_hill]].
+source_aliases:
+- alias: HILL
+  note: '`HILL` -- Dam 2024 Supplementary 2, Eq. 1 and Table S1 (''Sigmoidicity factor
+    for time-dependent increase in Qtr'').'
+  from: bullet
+example_models: Dam_2024_pegasparaginase.R
+notes: Distinct from [[hill]] (exponent on concentration). Sibling of [[cl_time_hill]]
+  and [[ec50_time_hill]]. Ratified 2026-12-10 with [[q_time_max]].
+gloss: canonical Hill coefficient of a sigmoidal-in-time intercompartmental or transit
+  clearance change
+section: Paper-named mechanistic parameters

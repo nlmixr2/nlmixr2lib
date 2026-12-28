@@ -1,0 +1,21 @@
+names:
+- CYP2D6_EM_1FUNC_1PD
+type: binary
+scope: specific
+units: (binary)
+description: CYP2D6 extensive-metabolizer with 1 functional + 1 partially-deficient
+  allele indicator (Kim 2008 Group II)
+reference_category: 0 (any non-Group-II stratum). When paired with CYP2D6_EM = 1,
+  CYP2D6_PM = 0, CYP2D6_EM_1FUNC_1NULL = 0, identifies Group II.
+example_models: Kim_2008_aripiprazole.R
+notes: '1 = subject is a CYP2D6 extensive metabolizer carrying one fully functional
+  allele (*1, *2) paired with one partially-deficient allele (*10, *41); 0 otherwise.
+  The paired *10 (100 C>T, P34S) and *41 (-1584 C>G) alleles encode partially functional
+  CYP2D6 in the Kim 2008 classification scheme. Cohort distribution per Kim 2008 Table
+  2: Group II 26/80 subjects (32.5%) comprising *1/*10 (22), *1/*41 (1), and *2/*10
+  (3). Time-fixed germline genotype. In the final model this indicator multiplicatively
+  selects the lcl_em_1f1pd typical-value clearance (2.66 L/h) instead of the Group
+  I reference lcl_em_2func (3.15 L/h).'
+gloss: canonical for CYP2D6 extensive-metabolizer with 1 functional + 1 partially-deficient
+  allele indicator
+section: Concomitant / prior medication

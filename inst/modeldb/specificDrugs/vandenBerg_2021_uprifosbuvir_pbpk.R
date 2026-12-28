@@ -44,6 +44,7 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     "transit_gut_par",
     "pseudo_m4_gut"
   )
+  paper_specific_parameters <- c("lktr1")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -197,7 +198,7 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     lktr1          <- fixed(log(0.0598));  label("Rate constant into transit gut parent (1/h)")                           # TH(6); Table 1
 
     # ---------- Gut wall metabolism ----------
-    lcl_int_g      <- fixed(log(15.5));   label("Uprifosbuvir intrinsic gut wall clearance; unbound-blood basis (L/h)")   # TH(8); Table 1
+    lclint_gut      <- fixed(log(15.5));   label("Uprifosbuvir intrinsic gut wall clearance; unbound-blood basis (L/h)")   # TH(8); Table 1
     frm5_logit     <- fixed(-1.56);   label("Pre-logit for gut fraction to M5 (tablet baseline); F_M5 = exp(x)/SUM (unitless)")          # TH(9); Table 1 (natural scale 0.110)
     frm4_logit     <- fixed(-0.345);  label("Pre-logit for gut fraction to pseudo-M4 (tablet baseline); F_M4 = exp(x)/SUM (unitless)")   # TH(39); Table 1 (natural scale 0.369)
     # FrM6g = 1 - FrM5g - FrM4g = 0.521 (Table 1 note f).
@@ -208,7 +209,7 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     e_pow_kelm6g   <- fixed(1.39);        label("Power exponent on the conc-dep gut M6 elimination; tablet (unitless)")                 # TH(41); Table 1
 
     # ---------- Systemic (parent) ----------
-    lcl_int_h      <- fixed(log(82.6));   label("Uprifosbuvir intrinsic hepatic clearance; unbound-blood basis (L/h)")    # TH(14); Table 1
+    lclint_hepatic      <- fixed(log(82.6));   label("Uprifosbuvir intrinsic hepatic clearance; unbound-blood basis (L/h)")    # TH(14); Table 1
     lvc            <- fixed(log(3.92));   label("Uprifosbuvir central volume of distribution (L)")                        # TH(15); Table 1
     lvp            <- fixed(log(7.19));   label("Uprifosbuvir first peripheral volume of distribution; V_pp2 = V_pp (L)") # TH(16); Table 1
     lq             <- fixed(log(17.3));   label("Uprifosbuvir first inter-compartmental clearance (L/h)")                 # TH(17); Table 1
@@ -239,7 +240,7 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     e_capsule_tlag_fast <- fixed(1.65);   label("Capsule factor on ALAG1 (unitless)")                                   # TH(66); Table 3
 
     # ---------- Itraconazole DDI covariates ----------
-    e_itra_cl_int_g <- fixed(0.444);      label("Itraconazole factor on CL_int,G (unitless)")                           # TH(55); Table 3
+    e_itra_clint_gut <- fixed(0.444);      label("Itraconazole factor on CL_int,G (unitless)")                           # TH(55); Table 3
     e_itra_cl_int_h <- fixed(0.797);      label("Itraconazole factor on CL_int,H (unitless)")                           # TH(56); Table 3
     e_itra_tlag_slow <- fixed(0.145);     label("Itraconazole factor on ALAG2 (unitless)")                              # TH(57); Table 3
     e_itra_ka2      <- fixed(0.499);      label("Itraconazole factor on KA2 (unitless)")                                # TH(58); Table 3
@@ -264,7 +265,7 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     # (KA2, FDOS1, CL_int,G, KelM6g, FrM5g, FrM4g, KA1_capsule, kUnuc1,
     # F_capsule, kCnuc, ALAG1 factor) are not encoded; downstream users needing
     # the full block should extend this file per Table 4.
-    etalcl_int_h ~ fixed(0.00693)                                                                                             # Table 4 ETA(1); omega^2
+    etalclint_hepatic ~ fixed(0.00693)                                                                                             # Table 4 ETA(1); omega^2
     etalvc       ~ fixed(0.137)                                                                                               # Table 4 ETA(2); omega^2
     etalcl_m6    ~ fixed(0.0222)                                                                                              # Table 4 ETA(3); omega^2
     etalcl_m5    ~ fixed(0.0722)                                                                                              # Table 4 ETA(5); omega^2
@@ -340,9 +341,9 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     ktr2 <- ktr1 * 1.0    # K3M5g = K2M5g in NONMEM (TH(13) = 1 FIX); labelled ktr2 here for symmetry
 
     # Gut wall extraction (Qgut hybrid model; Yang 2007)
-    cl_int_g <- exp(lcl_int_g + etalcl_int_h * 0) * (1 + CONMED_ITRACONAZOLE * (e_itra_cl_int_g - 1))
+    clint_gut <- exp(lclint_gut + etalclint_hepatic * 0) * (1 + CONMED_ITRACONAZOLE * (e_itra_clint_gut - 1))
     qgut     <- (qvi * cl_per) / (qvi + cl_per)
-    egut     <- (fug * cl_int_g) / (qgut + fug * cl_int_g)
+    egut     <- (fug * clint_gut) / (qgut + fug * clint_gut)
     fracg    <- 1 - egut
 
     # Fractions to M4, M5, M6 in the gut (softmax over pre-logit; FrM6g = 1/SUM)
@@ -367,7 +368,7 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     pow_kelm6g  <- e_pow_kelm6g
 
     # Hepatic extraction (parent, well-stirred model)
-    cl_int_h_tv <- exp(lcl_int_h + etalcl_int_h) *
+    cl_int_h_tv <- exp(lclint_hepatic + etalclint_hepatic) *
       (1 + CONMED_ITRACONAZOLE * (e_itra_cl_int_h - 1))
     eh   <- (cl_int_h_tv * fu_b) / (qhep + cl_int_h_tv * fu_b)
     fhp  <- 1 - eh
@@ -440,8 +441,8 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     d/dt(depot)  <- -ka1 * depot
     d/dt(depot2) <- -ka2 * depot2 - ktr1 * depot2
     d/dt(gut)    <- ka1 * depot + ka2 * depot2 + ktr2 * transit_gut_par -
-                    fracg * (qvi / vgw) * gut - egut * (cl_int_g / vgw) * gut
-    d/dt(gut_m6) <- frm6g * egut * (cl_int_g / vgw) * gut -
+                    fracg * (qvi / vgw) * gut - egut * (clint_gut / vgw) * gut
+    d/dt(gut_m6) <- frm6g * egut * (clint_gut / vgw) * gut -
                     km6g * gut_m6 - kelm6g * gut_m6
     d/dt(liver)  <- (qpv / vpv) * portal_vein + (qha / vc) * central -
                     eh * (cl_int_h_tv / vh) * liver -
@@ -461,14 +462,14 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
                     kem5 * central_m5
     d/dt(portal_vein) <- (qpv / vc) * central - (qpv / vpv) * portal_vein +
                     fracg * (qvi / vgw) * gut
-    d/dt(gut_m5) <- frm5g * egut * (cl_int_g / vgw) * gut - k2m5g * gut_m5
+    d/dt(gut_m5) <- frm5g * egut * (clint_gut / vgw) * gut - k2m5g * gut_m5
     d/dt(transit_gut_m5_1) <- k2m5g * gut_m5 - k3m5g * transit_gut_m5_1
     d/dt(transit_gut_m5_2) <- k3m5g * transit_gut_m5_1 - k3m5g * transit_gut_m5_2
     d/dt(transit_gut_m5_3) <- k3m5g * transit_gut_m5_2 - k3m5g * transit_gut_m5_3
     d/dt(transit_gut_m5_4) <- k3m5g * transit_gut_m5_3 - k3m5g * transit_gut_m5_4
     d/dt(transit_gut_par) <- ktr1 * depot2 - ktr2 * transit_gut_par
     d/dt(peripheral2) <- kcp2 * central - kp2c * peripheral2
-    d/dt(pseudo_m4_gut) <- frm4g * egut * (cl_int_g / vgw) * gut -
+    d/dt(pseudo_m4_gut) <- frm4g * egut * (clint_gut / vgw) * gut -
                     km4g * pseudo_m4_gut
 
     # Bioavailabilities apply on the fast (depot) and slow (depot2) routes

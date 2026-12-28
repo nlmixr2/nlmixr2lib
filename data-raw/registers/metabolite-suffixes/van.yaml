@@ -1,0 +1,7 @@
+names:
+- van
+role: Vancomycin drug suffix in combination antibiotic models.
+example_models: Wicha_2017_linezolid_meropenem_vancomycin.R
+notes: Same token as the bare `van` drug-state compartment.
+gloss: canonical vancomycin drug suffix
+section: Antibiotic combination drug suffixes

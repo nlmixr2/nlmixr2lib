@@ -83,11 +83,11 @@ collects the same provenance for review.
 | `lka1`, `lka2`, `lka3` | log(0.00126, 0.964, 0.179 1/h) | Jin 2014 Table III |
 | `lba1`, `lba2` | log(0.636, 0.662) | Jin 2014 Table III (see Errata) |
 | `llag2`, `llag3d` | log(0.142, 0.787 h) | Jin 2014 Table III |
-| `ldur1`, `ldur2`, `ldur3` | log(0.102, 0.502, 1.38 h) | Jin 2014 Table III |
+| `ldur1`, `ld2`, `ldur3` | log(0.102, 0.502, 1.38 h) | Jin 2014 Table III |
 | `logitfm` (acid metabolic fraction FM) | qlogis(0.236) | Jin 2014 Table III |
 | `lq64` (acid -> parent reverse clearance) | log(112 L/h) | Jin 2014 Table III |
-| `lk67` (acid central -> acid peripheral) | log(252 1/h) | Jin 2014 Table III |
-| `lk76` (acid peripheral -> acid central) | log(2.30 1/h) | Jin 2014 Table III |
+| `lk12_acid` (acid central -> acid peripheral) | log(252 1/h) | Jin 2014 Table III |
+| `lk21_acid` (acid peripheral -> acid central) | log(2.30 1/h) | Jin 2014 Table III |
 | `lcl_acid` (acid apparent clearance) | log(0.035 L/h) | Jin 2014 Table III |
 | V6 (acid central) fixed at 1 L | n/a | Jin 2014 Methods, metabolite modelling |
 | IIV %CV V_central / CL / Q | 79.0 / 66.5 / 93.6 (correlated block) | Jin 2014 Table III |

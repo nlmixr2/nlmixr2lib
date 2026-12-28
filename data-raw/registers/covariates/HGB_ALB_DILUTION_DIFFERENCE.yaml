@@ -1,0 +1,23 @@
+names:
+- HGB_ALB_DILUTION_DIFFERENCE
+type: continuous
+scope: specific
+units: (unitless)
+description: Difference between the fractional plasma dilution derived from blood
+  haemoglobin concentration and the fractional plasma dilution derived from plasma
+  albumin concentration measured in the same blood sample, used as a time-varying
+  covariate in perioperative volume-kinetic models to adjust for interstitial albumin
+  washdown. Continuous, unitless, time-varying (typical range approximately -0.15
+  to +0.20).
+source_aliases:
+- alias: HbAlbdiff
+  note: '`HbAlbdiff` -- Hahn 2024 Supplementary Material Section 13 (`dK21dHbAlbdiff`,
+    `dVdHbAlbdiff`, `dK12dHbAlbdiff`).'
+  from: bullet
+example_models: Hahn_2024_crystalloid_anaesthesia.R
+notes: 'Reference: none (continuous; centred on the anaesthetised cohort mean of 0.024
+  in `Hahn_2024_crystalloid_anaesthesia.R`). Ratified 2026-12-19 (PMC11387178). Uses
+  the registered `HGB` haemoglobin token and spells out `DILUTION` and `DIFFERENCE`.'
+gloss: canonical for the blood haemoglobin minus plasma albumin fractional plasma
+  dilution difference
+section: Hematology

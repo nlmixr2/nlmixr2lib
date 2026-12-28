@@ -86,7 +86,7 @@ Koele_2025_bedaquiline_QTcTBT <- function() {
 
     addSd <- 8.775
     label("Additive residual error SD, per ECG timepoint (ms)") # Text S1 $SIGMA 77 -> sqrt(77) = 8.775; Table 2 'Additive error (ms)' = 8.77 (RSE 9.5%)
-    addSdRepl <- 4.919
+    addSd_repl <- 4.919
     label("Additive residual error SD, per ECG replicate (ms)") # Text S1 $SIGMA BLOCK(1) 24.2 -> sqrt(24.2) = 4.919; Table 2 'Replicate additive error (ms)' = 4.92 (RSE 13%)
   })
 
@@ -108,7 +108,7 @@ Koele_2025_bedaquiline_QTcTBT <- function() {
     # epsilons are independent, so a single reading has this marginal SD.
     # NONMEM shares ERR(1) across the triplicate readings of one timepoint
     # (L2 data item); that within-timepoint correlation is not represented.
-    sd_qtc <- sqrt((addSd * exp(eta_re_add))^2 + (addSdRepl * exp(eta_re_repl))^2)
+    sd_qtc <- sqrt((addSd * exp(eta_re_add))^2 + (addSd_repl * exp(eta_re_repl))^2)
     QTcTBT ~ add(sd_qtc)
   })
 }
