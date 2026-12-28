@@ -1,0 +1,560 @@
+---
+title: "Alitretinoin in chronic hand eczema: PGA and triglycerides (Schmith 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Alitretinoin in chronic hand eczema: PGA and triglycerides (Schmith 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, message = FALSE)
+options(knitr.kable.NA = "")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Schmith et al. (2015) report two longitudinal dose-response models for oral
+alitretinoin (9-cis retinoic acid) in severe chronic hand eczema (CHE)
+refractory to potent topical corticosteroids. Neither model has a
+pharmacokinetic component: the once-daily dose is a covariate. Each model is a
+separate file in nlmixr2lib:
+
+| Model | Endpoint | Form |
+|-------|----------|------|
+| `Schmith_2015_alitretinoin_pga` | Physician's Global Assessment (PGA), 1 = clear ... 5 = severe | proportional odds over time, treatment and post-treatment phases |
+| `Schmith_2015_alitretinoin_triglyceride` | serum triglycerides (mmol/L) | baseline plus asymptotic dose-dependent rise, fed-status mixture |
+
+The paper's third analysis, a Cox proportional-hazards model of the time to
+triglycerides above 200 mg/dL (Table S7), is semi-parametric: its baseline
+hazard was never estimated or reported, so it cannot be simulated and is not
+part of the library.
+
+* Citation: `r rxode2::rxode(readModelDb("Schmith_2015_alitretinoin_pga"))$reference`
+* Article: <https://doi.org/10.1002/psp4.24> (open access; PMC4429579)
+
+```{r load-models}
+# Two expected rxSolve() warnings are muffled, and only those: the ordinal PGA
+# model carries no residual-error parameter ("No sigma parameters in the
+# model"), and the solves with the random effects supplied as data columns run
+# on zeroRe() models ("multi-subject simulation without ... 'omega'").
+solve_quiet <- function(ui, data, ...) {
+  withCallingHandlers(
+    as.data.frame(rxode2::rxSolve(ui, data, ...)),
+    warning = function(w) {
+      if (grepl("No sigma parameters|multi-subject simulation without", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+# Building and zeroRe()-ing the ordinal model raise the same no-sigma warning.
+no_sigma_quiet <- function(expr) {
+  withCallingHandlers(expr, warning = function(w) {
+    if (grepl("No sigma parameters", conditionMessage(w))) invokeRestart("muffleWarning")
+  })
+}
+pga_ui <- no_sigma_quiet(rxode2::rxode(readModelDb("Schmith_2015_alitretinoin_pga")))
+tg_ui <- rxode2::rxode(readModelDb("Schmith_2015_alitretinoin_triglyceride"))
+```
+
+# Population
+
+The PGA model was fitted to 12,196 PGA scores from 1,442 subjects in three
+phase III studies (BAP00089, BAP00091 double-blind retreatment part A,
+BAP01346) given alitretinoin 10 or 30 mg or placebo once daily for up to
+24 weeks, with up to 24 weeks of post-treatment follow-up in responders
+(Figure 1). Subjects were 17-81 years old (126 aged 65 or over), 56% male,
+42.8-169 kg, with a body mass index of 14.8-58.4 kg/m^2; about 66% had severe
+pruritus/pain at baseline. The triglycerides model used 9,373 samples from
+1,697 subjects: the same phase III studies plus 291 subjects of the phase II
+study BAP00003 (10, 20 or 40 mg or placebo for 12 weeks). Samples were fasted
+(65%), fed (18%) or of unknown fed status (17%, all phase II). Both models
+were built on a random 70% of the data and validated on the remaining 30%.
+
+# Source trace
+
+| Item | Source location | Value |
+|------|-----------------|-------|
+| PGA model structure | Figure S3 | `LGk = PEFFk + VARA + BLM + TLS + DUR + BLPT + TREFF + AGEFF + DRUG + RUN`, `Pk = expit(LGk)` |
+| PGA thresholds `logite0`, `logitstep1-3` | Table S3, baseline intercepts | -14.6, 2.28, 2.01, 2.75 |
+| Placebo effect `AA * (1 - exp(-gamma * t))` | Figure S3; Table S3 | `pmax` = 7.69, `kpbo` = 0.0401 1/day |
+| Drug term `theta(8) * dose * t` | Figure S3; Table S3 | `slope_drug` = 0.000428 |
+| Post-treatment slopes, placebo / active | Figure S3 theta(7), theta(11); Table S3 | -0.000278, 0.000883 |
+| Baseline PGA `theta(12)^PGA` | Figure S3; Table S3 | 1.25 |
+| Baseline mTLSS `theta(13) * mTLSS / 12` | Figure S3; Table S3 | -1.67 |
+| Duration of present condition `theta(14) * dur / 8.48` | Figure S3; Table S3 | -0.0313 |
+| Age `(AGE / 49)^theta(15)` | Figure S3; Table S3 | 1.45 |
+| Run-in 2-4 weeks, 4-8 weeks | Figure S3 theta(16), theta(17); Table S3 | -1.27, -0.399 |
+| EOT PGA `theta(9)^PGA_EOT` | Figure S3; Table S3 | 0.674 |
+| Treatment duration `(dur / 167)^theta(10)` | Figure S3; Table S3 | 0.547 |
+| IIV, treatment / post-treatment (additive, logit) | Table S3 | 206.2, 259.2, read as 100 x SD |
+| Triglycerides structure | Eq. 1; Figure S6 control stream | `TRI = BAS + AL1 * (1 - exp(-AL2 * TIME))` |
+| `BAS`, `AL1`, `AL2` | Table S6 | 0.656 mmol/L, 0.0011 mmol/L per mg^1.17, 0.131 1/day |
+| Mixture P(fasted) for unknown fed status | Figure S6 `$MIX`; Table S6 | 0.574 |
+| Food on BAS (additive) | Figure S6 THETA(5); Table S6 | 0.111 mmol/L |
+| Food on AL1 | Figure S6 THETA(6); absent from Table S6 | fixed at 0 |
+| Dose exponent on AL1 | Figure S6 THETA(7); Table S6 | 1.17 |
+| BMI on BAS / AL1 (`exp(theta * BMI)`) | Figure S6 THETA(8), THETA(9); Table S6 | 0.0227, 0.0378 |
+| Age on BAS / AL1 (`exp(theta * AGE)`) | Figure S6 THETA(10), THETA(11); Table S6 | 0.00493, 0.0214 |
+| Sex on BAS (additive) | Figure S6 THETA(12); Table S6 | -0.251 mmol/L |
+| IIV on BAS / AL1 (exponential) | Table S6 | 41.4%, 85.1%, read as 100 x SD |
+| Proportional residual error | Figure S6 `Y = F + F*ERR(1)`; Table S6 | 28.7% |
+
+# PGA model
+
+## Population-average response probabilities
+
+The paper's clinical trial simulations (Tables 1, 2, S4 and S5; Figure 2)
+report arm-level percentages of responders (PGA 1 or 2) at the end of 24 weeks
+of treatment and the time to onset of effect. The simulations assumed the
+demographics of study BAP01346 (Table S4 footnote). Every BAP01346 subject
+started at PGA 5 and had a potent-corticosteroid run-in. The run-in groups of
+Figure 2 (42 subjects with 2-4 weeks, 130 with 4-8 weeks and 108 with more
+than 8 weeks) are therefore taken as the BAP01346 run-in mix: 15%, 46% and
+39%. The other covariates are held at the medians of Figure S3: age 49 years,
+mTLSS 12 and a present episode of 8.48 months.
+
+The arm-level probabilities are averages over the logit-scale random effect.
+Instead of a Monte Carlo cohort, the vignette integrates over it with 41
+equally weighted normal quantile nodes, which it passes as data columns to a
+`zeroRe()` model. The result is deterministic and the same on every machine.
+
+```{r pga-helpers}
+pga_tv <- no_sigma_quiet(rxode2::zeroRe(pga_ui))
+nodes <- qnorm((seq_len(41) - 0.5) / 41)
+sd_trt <- sqrt(4.251844)
+sd_post <- sqrt(6.718464)
+runin_mix <- data.frame(
+  runin = c("2-4 wk", "4-8 wk", "none or > 8 wk"),
+  w = c(42, 130, 108) / 280,
+  RUNIN_TCS_2WK = c(1, 0, 0),
+  RUNIN_TCS_4TO8WK = c(0, 1, 0)
+)
+
+# Grid of run-in groups x eta nodes for one arm; returns one row per id/time
+# with the per-grade probabilities and the weight of the id.
+pga_solve <- function(dose, times, age = 49, mtlss = 12, dur = 8.48,
+                      runin = runin_mix, t_trt = max(times), pga_eot = 5,
+                      eta_post = FALSE) {
+  grid <- merge(runin, data.frame(node = seq_along(nodes)))
+  grid$id <- seq_len(nrow(grid))
+  grid$w <- grid$w / length(nodes)
+  grid$etalogite0 <- if (eta_post) 0 else sd_trt * nodes[grid$node]
+  grid$etalogite0_post <- if (eta_post) sd_post * nodes[grid$node] else 0
+  d <- merge(grid, data.frame(time = times))
+  d <- d[order(d$id, d$time), ]
+  d$DOSE_ALITRETINOIN_MG <- dose
+  d$AGE <- age
+  d$PGA_CHE_BL <- 5
+  d$MTLSS_BL <- mtlss
+  d$T_CHE_EPISODE <- dur
+  d$T_TRT <- t_trt
+  d$PGA_EOT <- pga_eot
+  s <- solve_quiet(pga_tv, d)
+  s$w <- grid$w[match(s$id, grid$id)]
+  s$runin <- grid$runin[match(s$id, grid$id)]
+  s
+}
+pga_marginal <- function(...) {
+  pga_solve(...) |>
+    group_by(time) |>
+    summarise(across(c(p1, p2, p3, p4, p5), ~ sum(.x * w) / sum(w)), .groups = "drop")
+}
+```
+
+### Responders at end of treatment and time to onset (Table 1)
+
+The time to onset of effect is the first weekly visit at which at least 30% of
+subjects have dropped two or more PGA points, that is, from PGA 5 to PGA 3 or
+better.
+
+```{r pga-table1}
+weeks <- seq(0, 168, by = 7)
+tab1 <- lapply(c(0, 10, 20, 30), function(dose) {
+  m <- pga_marginal(dose = dose, times = weeks)
+  data.frame(
+    dose = dose,
+    resp_model = 100 * (m$p1 + m$p2)[m$time == 168],
+    onset_model = m$time[which(m$p1 + m$p2 + m$p3 >= 0.3)[1]]
+  )
+}) |> bind_rows()
+tab1$resp_paper <- c(16.1, 23.3, 31.8, 40.4)
+tab1$onset_paper <- c(62, 56, 51, 49)
+tab1 |>
+  mutate(dose = ifelse(dose == 0, "Placebo", paste(dose, "mg"))) |>
+  select(dose, resp_model, resp_paper, onset_model, onset_paper) |>
+  rename(
+    "Arm" = dose,
+    "Responders at EOT, model (%)" = resp_model,
+    "Responders at EOT, Table 1 (%)" = resp_paper,
+    "Onset, model (day)" = onset_model,
+    "Onset, Table 1 median (day)" = onset_paper
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates Table 1 of Schmith 2015 (100 subjects per arm, 500 trials in the paper).")
+```
+
+```{r pga-table1-check}
+stopifnot(
+  # Response rates within 3 percentage points of the published medians; a
+  # variance (rather than SD) reading of the IIV flattens the dose-response
+  # to a 6-point spread between placebo and 30 mg.
+  all(abs(tab1$resp_model - tab1$resp_paper) < 3),
+  # Onset on the weekly grid within one visit of the published medians.
+  all(abs(tab1$onset_model - tab1$onset_paper) <= 7)
+)
+```
+
+### Age (Table 2)
+
+```{r pga-table2}
+tab2 <- expand.grid(age = c(30, 50, 65, 75), dose = c(0, 30))
+tab2$resp_model <- mapply(function(age, dose) {
+  m <- pga_marginal(dose = dose, times = 168, age = age)
+  100 * (m$p1 + m$p2)
+}, tab2$age, tab2$dose)
+tab2$resp_paper <- c(11.8, 16.0, 20.3, 24.0, 33.9, 41.1, 48.0, 53.0)
+tab2 |>
+  mutate(dose = ifelse(dose == 0, "Placebo", "30 mg")) |>
+  rename(
+    "Age (year)" = age, "Arm" = dose,
+    "Responders at EOT, model (%)" = resp_model,
+    "Responders at EOT, Table 2 (%)" = resp_paper
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates the response column of Table 2 of Schmith 2015.")
+stopifnot(all(abs(tab2$resp_model - tab2$resp_paper) < 3))
+```
+
+### Corticosteroid run-in (Figure 2)
+
+Figure 2 reports the time to onset and the active-minus-placebo response at
+the end of treatment by run-in group, for alitretinoin 30 mg.
+
+```{r pga-fig2}
+fig2 <- lapply(seq_len(nrow(runin_mix)), function(i) {
+  one <- runin_mix[i, ]
+  one$w <- 1
+  pbo <- pga_marginal(dose = 0, times = weeks, runin = one)
+  act <- pga_marginal(dose = 30, times = weeks, runin = one)
+  data.frame(
+    runin = one$runin,
+    onset_model = act$time[which(act$p1 + act$p2 + act$p3 >= 0.3)[1]],
+    diff_model = 100 * ((act$p1 + act$p2) - (pbo$p1 + pbo$p2))[act$time == 168]
+  )
+}) |> bind_rows()
+fig2$onset_paper <- c(69, 51, 45)
+fig2$diff_paper <- c(19, 24, 26)
+fig2 |>
+  select(runin, onset_model, onset_paper, diff_model, diff_paper) |>
+  rename(
+    "Run-in" = runin,
+    "Onset, model (day)" = onset_model, "Onset, Figure 2 (day)" = onset_paper,
+    "30 mg - placebo, model (%)" = diff_model, "30 mg - placebo, Figure 2 (%)" = diff_paper
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates Figure 2 of Schmith 2015.")
+stopifnot(
+  all(abs(fig2$diff_model - fig2$diff_paper) < 3),
+  all(abs(fig2$onset_model - fig2$onset_paper) <= 7)
+)
+```
+
+The run-in shift enters as a constant on the logits. Applied as a slope in
+time instead, the 2-4 week group would reach the onset threshold at about
+49 days rather than the 69 days of Figure 2.
+
+### Post-treatment: responders who did not relapse (Tables 1 and 2)
+
+After treatment the score depends on the PGA at the end of treatment, so the
+non-relapse rate of responders combines the end-of-treatment distribution of
+PGA 1 and 2 with the post-treatment probability that PGA is not 5 at 24 weeks
+after the last dose (day 336 of a 168-day course).
+
+```{r pga-post}
+nonrelapse <- function(dose, age = 49) {
+  eot <- pga_solve(dose = dose, times = 168, age = age)
+  num <- 0
+  den <- 0
+  for (j in 1:2) {
+    pj <- tapply(eot[[paste0("p", j)]] * eot$w, eot$runin, sum) /
+      tapply(eot$w, eot$runin, sum)
+    post <- pga_marginal(
+      dose = dose, times = 336, age = age, t_trt = 168, pga_eot = j,
+      runin = runin_mix, eta_post = TRUE
+    )
+    nonrel <- 1 - post$p5
+    wr <- runin_mix$w[match(names(pj), runin_mix$runin)]
+    num <- num + sum(wr * pj) * nonrel
+    den <- den + sum(wr * pj)
+  }
+  100 * num / den
+}
+post_tab <- data.frame(
+  scenario = c("Placebo", "10 mg", "20 mg", "30 mg", "Placebo, 30 y", "30 mg, 30 y", "Placebo, 75 y", "30 mg, 75 y"),
+  dose = c(0, 10, 20, 30, 0, 30, 0, 30),
+  age = c(49, 49, 49, 49, 30, 30, 75, 75),
+  paper = c(77.5, 69.9, 77.6, 83.1, 71.5, 78.7, 84.1, 88.7)
+)
+post_tab$model <- mapply(nonrelapse, post_tab$dose, post_tab$age)
+post_tab |>
+  select(scenario, model, paper) |>
+  rename(
+    "Scenario" = scenario,
+    "Not relapsed, model (%)" = model,
+    "Not relapsed, Tables 1-2 (%)" = paper
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates the non-relapse columns of Tables 1 and 2 of Schmith 2015.")
+# The 10-mg row of Table 1 (69.9%) sits below placebo and 20 mg in the paper's
+# own table; it is left out of the envelope check.
+keep <- post_tab$scenario != "10 mg"
+stopifnot(all(abs(post_tab$model[keep] - post_tab$paper[keep]) < 4))
+```
+
+### Predicted PGA distribution over time (Figure S4)
+
+```{r pga-figS4, fig.height = 4}
+dist <- bind_rows(
+  pga_marginal(dose = 0, times = weeks) |> mutate(arm = "Placebo"),
+  pga_marginal(dose = 30, times = weeks) |> mutate(arm = "Alitretinoin 30 mg")
+) |>
+  pivot_longer(p1:p5, names_to = "pga", values_to = "prob") |>
+  mutate(pga = factor(sub("p", "", pga), levels = 5:1))
+ggplot(dist, aes(time / 7, prob, fill = pga)) +
+  geom_area() +
+  facet_wrap(~arm) +
+  scale_fill_brewer(palette = "RdYlGn", direction = 1, name = "PGA") +
+  labs(x = "Week of treatment", y = "Proportion of subjects") +
+  theme_bw()
+```
+
+Replicates the predicted proportions of Figure S4 (BAP01346 run-in mix, median
+covariates).
+
+### Stochastic simulation
+
+The model also simulates individual PGA scores directly through the ordinal
+endpoint `pga`, whose simulated category k is PGA k.
+
+```{r pga-stochastic}
+set.seed(2015)
+n_arm <- 200
+cohort <- data.frame(
+  id = seq_len(2 * n_arm),
+  DOSE_ALITRETINOIN_MG = rep(c(0, 30), each = n_arm),
+  runin = sample(runin_mix$runin, 2 * n_arm, replace = TRUE, prob = runin_mix$w)
+)
+cohort$RUNIN_TCS_2WK <- as.numeric(cohort$runin == "2-4 wk")
+cohort$RUNIN_TCS_4TO8WK <- as.numeric(cohort$runin == "4-8 wk")
+ev <- merge(cohort, data.frame(time = seq(0, 168, by = 28)))
+ev <- ev[order(ev$id, ev$time), ]
+ev$AGE <- 49
+ev$PGA_CHE_BL <- 5
+ev$MTLSS_BL <- 12
+ev$T_CHE_EPISODE <- 8.48
+ev$T_TRT <- 168
+ev$PGA_EOT <- 5
+rxode2::rxSetSeed(2015)
+sim <- solve_quiet(pga_ui, ev)
+sim$arm <- ifelse(sim$DOSE_ALITRETINOIN_MG == 0, "Placebo", "Alitretinoin 30 mg")
+sim |>
+  filter(time == 168) |>
+  group_by(arm) |>
+  summarise(`Responders at week 24 (%)` = 100 * mean(sim <= 2), .groups = "drop") |>
+  rename("Arm" = arm) |>
+  knitr::kable(digits = 1)
+```
+
+# Triglycerides model
+
+## Median increase over placebo (Table 3)
+
+Table 3 gives the median increase in triglycerides over placebo by dose, BMI
+and age. Because the random effect on AL1 is multiplicative with median 1, the
+median increase is the typical AL1 times `1 - exp(-AL2 * t)`. It is computed
+here at the end of 24 weeks (day 168) with the model's own parameters. Table 3
+prints mg/dL values that are whole multiples of 8.9, which are mmol/L values
+rounded to 0.1 and multiplied by about 89; the comparison is in mmol/L.
+
+```{r tg-table3}
+tg_tv <- rxode2::zeroRe(tg_ui)
+tab3 <- expand.grid(AGE = c(30, 50, 75), BMI = c(25, 30), DOSE_ALITRETINOIN_MG = c(0, 10, 20, 30, 40))
+tab3$id <- seq_len(nrow(tab3))
+ev3 <- merge(tab3, data.frame(time = c(0, 168)))
+ev3 <- ev3[order(ev3$id, ev3$time), ]
+ev3$SEXF <- 0
+ev3$FED <- 0
+ev3$FED_MISSING <- 0
+s3 <- solve_quiet(tg_tv, ev3) |>
+  filter(time == 168) |>
+  select(id, triglyceride)
+tab3 <- left_join(tab3, s3, by = "id")
+pbo3 <- tab3 |>
+  filter(DOSE_ALITRETINOIN_MG == 0) |>
+  select(AGE, BMI, tg_pbo = triglyceride)
+tab3 <- tab3 |>
+  filter(DOSE_ALITRETINOIN_MG > 0) |>
+  left_join(pbo3, by = c("AGE", "BMI")) |>
+  mutate(increase_model = triglyceride - tg_pbo) |>
+  arrange(DOSE_ALITRETINOIN_MG, BMI, AGE)
+tab3$increase_paper_mgdl <- c(
+  8.9, 8.9, 17.8, 8.9, 8.9, 17.8,
+  17.8, 26.7, 35.6, 17.8, 26.7, 44.5,
+  26.7, 35.6, 62.3, 35.6, 44.5, 80.1,
+  35.6, 53.4, 89, 44.5, 62.3, 116
+)
+tab3$increase_paper <- tab3$increase_paper_mgdl / 88.57
+tab3 |>
+  select(DOSE_ALITRETINOIN_MG, BMI, AGE, increase_model, increase_paper, increase_paper_mgdl) |>
+  rename(
+    "Dose (mg)" = DOSE_ALITRETINOIN_MG, "BMI (kg/m^2)" = BMI, "Age (year)" = AGE,
+    "Increase, model (mmol/L)" = increase_model,
+    "Increase, Table 3 (mmol/L)" = increase_paper,
+    "Increase, Table 3 (mg/dL)" = increase_paper_mgdl
+  ) |>
+  knitr::kable(digits = 2, caption = "Replicates Table 3 of Schmith 2015 (fasted, male, day 168).")
+stopifnot(
+  # Every cell within 0.08 mmol/L (7 mg/dL) of the table, which itself is
+  # rounded to 0.1 mmol/L.
+  all(abs(tab3$increase_model - tab3$increase_paper) < 0.08),
+  median(abs(tab3$increase_model - tab3$increase_paper)) < 0.03,
+  # Higher BMI gives a larger increase at every dose and age (Table 3).
+  all(tab3$increase_model[tab3$BMI == 30] > tab3$increase_model[tab3$BMI == 25])
+)
+```
+
+The model is above the table at age 75 by up to 0.07 mmol/L (6 mg/dL). The
+paper's values are medians of simulated trials rounded to 0.1 mmol/L, and
+every difference is smaller than that rounding step.
+
+## Simulated triglycerides by dose group (Figure S8)
+
+A virtual cohort of 200 subjects per dose group is drawn in base R: age normal
+around 49 years (SD 13, redrawn outside 17-81 years), BMI log-normal around
+27 kg/m^2 (redrawn outside 15-58 kg/m^2), 44% female, and samples fasted, fed
+or of unknown status in the published proportions of 65%, 18% and 17%. The
+age SD and the BMI distribution are not reported and are assumptions.
+
+```{r tg-vpc, fig.height = 5}
+set.seed(4429579)
+n_arm <- 200
+doses <- c(0, 10, 20, 30, 40)
+draw_trunc <- function(n, gen, lo, hi) {
+  x <- gen(n)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- gen(sum(bad))
+  x
+}
+coh <- data.frame(id = seq_len(n_arm * length(doses)), DOSE_ALITRETINOIN_MG = rep(doses, each = n_arm))
+coh$AGE <- draw_trunc(nrow(coh), function(n) rnorm(n, 49, 13), 17, 81)
+coh$BMI <- draw_trunc(nrow(coh), function(n) exp(rnorm(n, log(27), 0.2)), 15, 58)
+coh$SEXF <- rbinom(nrow(coh), 1, 0.44)
+fs <- sample(c("fasted", "fed", "unknown"), nrow(coh), replace = TRUE, prob = c(0.65, 0.18, 0.17))
+coh$FED <- as.numeric(fs == "fed")
+coh$FED_MISSING <- as.numeric(fs == "unknown")
+evt <- merge(coh, data.frame(time = seq(0, 168, by = 14)))
+evt <- evt[order(evt$id, evt$time), ]
+rxode2::rxSetSeed(4429579)
+st <- solve_quiet(tg_ui, evt)
+st$tg_mgdl <- st$sim * 88.57
+vpc <- st |>
+  group_by(DOSE_ALITRETINOIN_MG, time) |>
+  summarise(
+    q05 = quantile(tg_mgdl, 0.05), q50 = median(tg_mgdl), q95 = quantile(tg_mgdl, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "steelblue", alpha = 0.3) +
+  geom_line(colour = "red") +
+  geom_hline(yintercept = 200, linetype = "dashed") +
+  facet_wrap(~ paste0("DSGP:", DOSE_ALITRETINOIN_MG)) +
+  scale_y_log10() +
+  labs(x = "Time (day)", y = "Triglycerides (mg/dL)") +
+  theme_bw()
+```
+
+Compare with Figure S8: on placebo the observed median is about 130 mg/dL and
+the 90% interval spans roughly 50-400 mg/dL.
+
+```{r tg-vpc-check}
+pbo_med <- median(st$tg_mgdl[st$DOSE_ALITRETINOIN_MG == 0])
+# Fraction of unknown-status subjects assigned to the fed subpopulation by the
+# mixture (expected 1 - 0.574 = 0.426).
+unk <- st$FED_MISSING == 1 & st$time == 0
+fed_draw <- mean(st$fed[unk])
+# 99.9% binomial band for the number of unknown-status subjects drawn here.
+fed_band <- 3.3 * sqrt(0.426 * 0.574 / sum(unk))
+c(placebo_median_mgdl = pbo_med, unknown_assigned_fed = fed_draw)
+stopifnot(
+  # Units and baseline: a mg/dL vs mmol/L slip would be off by a factor of 89.
+  pbo_med > 100, pbo_med < 160,
+  abs(fed_draw - 0.426) < fed_band
+)
+```
+
+# Validation notes
+
+The models predict clinical scores and laboratory values, not drug
+concentrations, so there is no noncompartmental analysis. They are validated
+against the paper's own clinical trial simulations instead: Tables 1, 2 and 3
+and Figure 2. The covariate inputs are those the paper states and the
+published run-in group sizes; nothing was fitted.
+
+# Assumptions and deviations
+
+* **PGA random-effect scale.** Table S3 lists 'Variability during Treatment
+  Phase 206.2' and 'during Post-treatment 259.2' with no unit. Read as
+  variances (SD 14.4 and 16.1 logits), the drug effect would be swamped:
+  for a median-covariate subject without run-in, placebo and 30 mg would
+  give 44% and 50% responders instead of the
+  published 16% and 40%. Read as 100 x SD (SD 2.062 and 2.592), the model
+  reproduces Table 1, Table 2 and Figure 2 within 3 percentage points, so
+  that reading is used. The triglycerides model's Table S6 percentages
+  (41.4%, 85.1%) are read the same way, as 100 x sqrt(OMEGA).
+* **PGA thresholds.** Table S3's intercepts -14.6, 2.28, 2.01 and 2.75 are the
+  threshold for PGA <= 1 and the increments to the next thresholds. As
+  absolute thresholds they would not be ordered.
+* **Units of time.** Days throughout. The triglycerides VPC and GoF plots
+  (Figures S7-S8) are drawn against 'Time (day)', and with days the PGA model
+  reproduces the onset times of Table 1.
+* **Run-in term.** Figure S3 calls the run-in effect a 'separate slope'. It is
+  applied as a constant shift of the logits because, unlike a shift growing
+  in time, that reproduces the onset times of Figure 2. The run-in mix of the
+  simulations (15% 2-4 weeks, 46% 4-8 weeks, 39% longer) is taken from the
+  Figure 2 group sizes of the subjects who had a run-in, all of whom came from
+  BAP01346.
+* **Post-treatment phase.** Figure S3 lists every term in one equation and
+  says only that BLM acts on the treatment phase, BLPT and TREFF on the
+  post-treatment phase, and that the post-treatment intercepts are 'baseline
+  probabilities and overall slope for time'. The post-treatment form here
+  keeps the thresholds and the placebo plateau (`AA * (1 - exp(-gamma * t))`,
+  t from the first dose) and adds the EOT-PGA, treatment-duration and age
+  terms, the arm-specific slope in time since the last dose and an
+  independent post-treatment eta; baseline PGA, mTLSS, episode duration and
+  run-in act during treatment only. Three observations select this form:
+  without the placebo plateau fewer than 2% of responders would avoid
+  relapse; with the baseline-PGA term about 90% would; and the non-relapse
+  rates of Tables S4 and S5 do not change with mTLSS or episode duration.
+  The form reproduces the non-relapse columns of Tables 1 and 2 within
+  4 percentage points.
+* **Covariates held at medians.** The simulations above hold age (except in
+  Table 2), mTLSS and episode duration at the Figure S3 medians, whereas the
+  paper resampled BAP01346 subjects. Their distributions are not published.
+* **Sex coding (triglycerides).** The control stream adds THETA(12) = -0.251
+  when `SEX = 1` without printing the coding. It is read as female
+  (`SEXF = 1`), because fasting triglycerides are lower in women than in men.
+* **Food effect on AL1.** The control stream keeps `A1 = A0 + THETA(6)` for fed
+  samples, but Table S6 has no THETA(6) row and the Methods name food only as
+  an effect on the baseline. THETA(6) is fixed at 0.
+* **Fed status as a sample property.** `FED` and `FED_MISSING` describe the
+  triglycerides sample, not a dose record. The mixture draws the fed state
+  once per subject, as NONMEM's `$MIX` does.
+* **Text vs Table 3 on BMI.** The Results say the alitretinoin-induced increase
+  is 9-18 mg/dL higher at BMI 25 than at BMI 30, but Table 3 and the model
+  both give the larger increase at BMI 30.
+* **Time-to-event model not included.** The Cox model of the time to
+  triglycerides above 200 mg/dL (Table S7) has no reported baseline hazard.
+* **Errata.** No erratum or correction for this article was found in the
+  PubMed / Europe PMC record (PMID 26225249, checked 2026-12-24).

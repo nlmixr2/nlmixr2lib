@@ -1,0 +1,15 @@
+names:
+- T_CHE_EPISODE
+type: continuous
+scope: specific
+units: month
+description: Time from the onset of the current (present) episode of chronic hand
+  eczema to study entry, in months. Continuous and time-fixed. Distinct from the total
+  time since the CHE diagnosis ('duration of condition'), which a paper may report
+  separately and would need a `T_DIAG_CHE` sibling.
+example_models: Schmith_2015_alitretinoin_pga.R
+notes: 'Reference: enters as a centred linear logit term `theta * T_CHE_EPISODE /
+  8.48`, 8.48 months being the median in the founding model. Member of the auto-approved
+  `T_<event>` family in the ''duration of a named event'' sense.'
+gloss: canonical for duration of the present episode of chronic hand eczema
+section: Disease / treatment history

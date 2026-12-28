@@ -20,6 +20,7 @@ reference_category: 0 (prandial state recorded). Mutually exclusive with the mea
 example_models:
 - Du_2025_repotrectinib.R
 - Kuchimanchi_2022_diroximelFumarate.R
+- Schmith_2015_alitretinoin_triglyceride.R
 notes: 'General scope: "food status was not collected for part of the pooled dataset"
   is a design-independent property of retrospective pooled popPK analyses, not a property
   of one protocol, and the register already carries a well-populated `<COVARIATE>_MISSING`
