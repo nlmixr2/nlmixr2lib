@@ -1,0 +1,19 @@
+names:
+- CELLLINE_LIM1215W20
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary cell-line indicator: 1 = the well holds the W20 clone of the
+  LIM1215 human colorectal cancer cell line, the R20 clone grown for 20 further generations
+  without ADCC pressure, 0 = another LIM1215 clone in the same analysis. Time-fixed
+  (per well).'
+reference_category: 0 (parental LIM1215 when `CELLLINE_LIM1215R20` is also 0).
+source_aliases:
+- alias: TYPE
+  note: '`TYPE` (Zhou 2024 Monolix categorical covariate; `TYPE = ''W20''`) -- decompose
+    into `CELLLINE_LIM1215W20 = as.integer(TYPE == "W20")`.'
+  from: bullet
+example_models: Zhou_2024_cetuximab_invitro.R
+notes: Member of the `CELLLINE_<NAME>` family; see `CELLLINE_LIM1215R20`.
+gloss: canonical for LIM1215 W20 washout clone indicator
+section: Simulation / methodology covariates (`SIMCOV_<role>` family)

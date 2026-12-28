@@ -1,0 +1,21 @@
+names:
+- NATURAL_KILLER_CELL_ABS
+type: continuous
+scope: general
+scope_qualifier: a standard flow-cytometry lymphocyte subset count.
+units: cells/uL
+description: Absolute peripheral-blood natural killer (NK) cell count. Baseline or
+  time-varying; document the time resolution per model via `covariateData[[NATURAL_KILLER_CELL_ABS]]$notes`.
+source_aliases:
+- alias: NK
+  note: '`NK` -- bare abbreviation used in source tables and figures.'
+  from: bullet
+example_models:
+- Cadot_2024_ibrutinib_cll.R
+- Cadot_2024_ibrutinib_cll_thl.R
+- Cadot_2024_ibrutinib_cll_phl.R
+notes: 'Reference: document the functional form per model. Spelled out per the naming
+  ruling for new covariate columns; `NK` stays a source alias. Named on the `<cell>_ABS`
+  pattern of `CD4_ABS` / `LYMPH_ABS` / `MONO_ABS`.'
+gloss: canonical for absolute natural killer (NK) cell count
+section: Infectious disease

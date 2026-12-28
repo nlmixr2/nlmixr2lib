@@ -1,0 +1,27 @@
+names:
+- MIX_BIPHASIC
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: Per-subject latent mixture-model class indicator from a four-class longitudinal
+  tumour-size (TGI) mixture model. 1 = subject classified to the "biphasic" class,
+  whose target-lesion burden falls quickly and then plateaus on a static residual
+  tumour mass; 0 = otherwise. One assignment per subject, time-fixed. Companion to
+  `MIX_MONO_SLOW` and `MIX_MONO_FAST`; all three 0 denotes the reference "escape"
+  (progressor) class.
+reference_category: 0; the model-wide reference class is "escape" (all three mixture
+  indicators 0).
+example_models: Chatterjee_2017_pembrolizumab_mixture.R
+notes: The distinguishing structural feature is the static residual, not the kill
+  rate -- this class shares its kill-rate multiplier with `MIX_MONO_FAST` and differs
+  only by the presence of the non-shrinking tumour portion. Chatterjee 2017 introduced
+  it because "in many patients, tumor size was stable for long durations after an
+  initial drop in tumor size, a pattern that is uncharacteristic for conventional
+  chemotherapies with which relapse would be more common", which is also why the resistance
+  term of the Claret 2009 model it was derived from was fixed to zero. A durable-plateau
+  class is the signature of checkpoint-inhibitor response, so expect to reuse this
+  indicator in other anti-PD-1 / anti-PD-L1 TGI mixtures.
+gloss: 'canonical for binary mixture-model class indicator: biphasic tumour-shrinkage-then-plateau
+  subpopulation'
+section: Occasion / period (IOV)

@@ -1,0 +1,30 @@
+names:
+- DIS_TBI
+type: binary
+scope: general
+units: (binary)
+description: 1 = participant has a traumatic brain injury (TBI); 0 = healthy volunteers
+  and any other disease cohort. Subject-level, time-fixed. Used where a source paper
+  pools a TBI cohort with healthy volunteers or other patient groups and retains a
+  TBI shift on a PK parameter.
+reference_category: 0 (healthy volunteers).
+source_aliases:
+- alias: TBI
+  note: '`TBI` -- used in `Darwish_2025a_trofinetide.R` and `Darwish_2025b_trofinetide.R`
+    (Darwish 2025 Results, definition of the `TBI_I` indicator variable in the typical-value
+    equations for CL and Vp).'
+  from: bullet
+example_models:
+- Darwish_2025a_trofinetide.R
+- Darwish_2025b_trofinetide.R
+- Teder_2021_acetylcysteine.R
+notes: Member of the `DIS_<CONDITION>` family; covariate-effect parameter form `e_tbi_<param>`.
+  **Name-collision warning:** `DIS_BURN_RECENT` documents a source alias also spelled
+  `TBI` (used in `Han_2013_fluconazole.R`), where the author's column name abbreviates
+  a recoded *burn-injury* recency flag rather than traumatic brain injury. The two
+  canonicals are unrelated. When a source paper uses a bare `TBI` column, read the
+  paper's own variable definition before mapping it -- map to `DIS_TBI` only when
+  the paper defines it as traumatic brain injury, and to `DIS_BURN_RECENT` when it
+  defines it as time since burn injury.
+gloss: canonical for traumatic brain injury disease-state indicator
+section: Disease state (cross-population indicators)

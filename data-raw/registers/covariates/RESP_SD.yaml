@@ -1,0 +1,33 @@
+names:
+- RESP_SD
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator, 1 = the patient's response at the landmark assessment
+  (RECIST 1.1 best response at re-baseline, e.g. end of induction chemotherapy, or
+  IMWG first response after two treatment cycles in multiple myeloma) is stable disease
+  (SD); 0 = any other response category (CR, VGPR, PR, PD, NED, NE, or non-CR/non-PD).
+  Time-fixed at the landmark assessment. Used as one leaf of a decomposed categorical
+  response covariate under the count-covariate-decomposed-to-binary policy.
+reference_category: 0 (response is anything other than SD -- typically responder [CR/PR],
+  non-CR/non-PD, PD, or NE under RECIST 1.1; or CR when paired with `RESP_VGPR` and
+  `RESP_PR` under IMWG criteria).
+source_aliases:
+- alias: RESSD
+  note: '`RESSD` -- source NONMEM column name derived from the RECIST assessment.'
+  from: bullet
+example_models:
+- Terranova_2022_TGD_OS_gastric.R
+- Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R
+notes: One of three parallel RECIST-response indicators (`RESP_SD`, `RESP_NONPDCR`,
+  `RESP_RESPONDER`) that decompose the RECIST 1.1 response categorical into binary
+  flags per the count-covariate-decomposed-to-binary policy, and also paired with
+  `RESP_VGPR` and `RESP_PR` to decompose the four-level IMWG myeloma response categorical
+  (CR / VGPR / PR / SD; reference = CR when all three = 0). The flags share the same
+  source response column and different subsets are used by different sub-models within
+  the same paper (Terranova 2022 TGD uses `RESP_SD` + `RESP_NONPDCR` with implicit
+  reference = responder/PD/NE; Terranova 2022 OS TTE uses `RESP_SD` + `RESP_RESPONDER`
+  with implicit reference = non-responder-non-SD; Otani 2024 uses `RESP_VGPR` + `RESP_PR`
+  + `RESP_SD` with reference = CR).
+gloss: canonical for RECIST / IMWG response = stable disease indicator
+section: Oncology

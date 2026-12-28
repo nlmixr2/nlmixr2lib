@@ -58,7 +58,7 @@ same Table; this section collects them here for review.
 | Equation / parameter | Value | Source |
 |----------------------|-------|--------|
 | Structural model: one-compartment first-order elimination | n/a | Methods (paragraph "Pharmacokinetic analysis", ADVAN1 TRANS2) |
-| `CL [mL/min/kg] = 0.26 + 0.59/SCr` (`lcl_nonren`, `lcl_renal`) | 0.26, 0.59 | Table 3 |
+| `CL [mL/min/kg] = 0.26 + 0.59/SCr` (`lcl_nonrenal`, `lcl_renal`) | 0.26, 0.59 | Table 3 |
 | `Vc [L/kg] = 0.385 + 0.122 * I(PCA<30w)` (`lvc`, `e_pca30_vc`) | 0.385, 0.122 | Table 3 |
 | Inter-subject CV on CL (`etalcl`) | 25% (omega^2 = log(1+0.25^2) = 0.06062) | Table 3 |
 | Inter-subject CV on Vc (`etalvc`) | 29% (omega^2 = log(1+0.29^2) = 0.08075) | Table 3 |

@@ -1,0 +1,25 @@
+names:
+- LNPC
+type: continuous
+scope: specific
+units: log(parasites/uL)
+description: Natural logarithm of the asexual Plasmodium parasite count (parasites
+  per microlitre of blood) at study admission. Time-fixed per subject (one value per
+  subject, captured at enrolment).
+example_models: Birgersson_2019_artesunate.R
+notes: 'Reference: used with linear-deviation forms `(1 + e * (LNPC - ref))`. Reference
+  values observed: 5.88 log(parasites/uL) (Birgersson 2019, population median in the
+  pooled pregnant + non-pregnant Burkina Faso cohort). Disease-severity covariate
+  specific to malaria PK models. Higher parasitaemia is a marker of more severe acute
+  malaria infection and has been associated in the source publication with altered
+  oral bioavailability of artesunate (presumably via gut-mucosal / first-pass effects
+  of the febrile parasitised state). Scope: specific because the canonical reference
+  value (5.88) is the Birgersson 2019 cohort median; future malaria-in-pregnancy or
+  malaria-in-children PK models may legitimately reuse `LNPC` but should document
+  their own cohort-specific reference value in `covariateData[[LNPC]]$notes`. Distinct
+  from `PARA` (raw parasitaemia in parasites/uL), which is the companion canonical
+  for models that apply the log transform inside `model()` rather than pre-computing
+  it at dataset-assembly time, and that use a time-varying (last-observation-carried-forward)
+  parasitaemia trajectory rather than the admission-only fixed value.'
+gloss: canonical for log-transformed admission Plasmodium parasitaemia
+section: Infectious disease
