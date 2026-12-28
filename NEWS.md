@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Levitt 2019 cannabinol and amoxicillin PKQuest whole-body PBPK models ([doi:10.5599/admet.579](https://doi.org/10.5599/admet.579)) -- standard 70-kg human; highly lipid soluble (HLS) and extracellular (ECS) solute classes.
+- Add Ki 2022 propofol MOAA/S sedation probability ([doi:10.4097/kja.21327](https://doi.org/10.4097/kja.21327)) -- adults undergoing colorectal-cancer surgery, with and without preoperative chemotherapy.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

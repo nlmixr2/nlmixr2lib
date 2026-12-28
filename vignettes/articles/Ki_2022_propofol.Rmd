@@ -1,0 +1,246 @@
+---
+title: "Propofol MOAA/S sedation probability with and without chemotherapy (Ki 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propofol MOAA/S sedation probability with and without chemotherapy (Ki 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Ki S, Cho Y, Choi Y, Lim S, Kim M, Lee J. (2022). Effect of chemotherapy on effect-site concentration of propofol for loss of consciousness in patients with colorectal cancer. *Korean Journal of Anesthesiology* 75(2):160-167.
+* Article: <https://doi.org/10.4097/kja.21327>
+
+Ki 2022 asked whether preoperative chemotherapy changes the propofol effect-site concentration (`Ce`) needed to reach loss of consciousness (LOC) in colorectal-cancer patients. Fifty-eight adults undergoing effect-site target-controlled-infusion (TCI) induction were scored on the Modified Observer's Assessment of Alertness/Sedation (MOAA/S) scale (5 = fully alert, 0 = no response to a painful trapezius squeeze) as the target `Ce` was stepped up in 0.2 ug/mL increments. The data were fit as **two separate** sigmoid Emax pharmacodynamic (PD) models -- one for the experimental group (**C**, 30 patients who had received chemotherapy within 12 months) and one for the control group (**N**, 28 patients who had never received chemotherapy).
+
+Each model has no PK component (no dose, no ODE) -- the effect-site propofol concentration is supplied as the time-varying covariate `CEFFECT`, and the model returns the cumulative probability of each sedation level. Following Ki 2022 equation (1), the cumulative probability of scoring MOAA/S `n` or lower is
+
+$$
+P(\mathrm{MOAA/S} \le n) =
+\frac{\mathrm{Ce}^{\gamma}}{\mathrm{Ce}^{\gamma} + \mathrm{Ce}_{50}(n)^{\gamma}},
+\qquad n = 0, 1, 2, 3, 4,
+$$
+
+with `P(MOAA/S <= 5)` identically 1. A **common** Hill coefficient `gamma` and five sedation-level-specific `Ce50(n)` give the five cumulative probabilities `prob_moaas_le0` ... `prob_moaas_le4`; the six category probabilities follow by subtraction. Because MOAA/S runs the counter-intuitive way (a **higher** score is a **more alert** patient), the clinical definition of LOC is MOAA/S `<= 1`, so the observed output of each model is `prob_moaas_le1`, which **increases** with propofol exposure.
+
+The two registered models are:
+
+* `modellib('Ki_2022_propofol_chemotherapy')` -- experimental (C) group.
+* `modellib('Ki_2022_propofol_control')` -- control (N) group.
+
+# Population
+
+| | Experimental (C) group | Control (N) group |
+|---|---|---|
+| n | 30 | 28 |
+| Sex (M/F) | 23/7 | 16/12 |
+| Age (yr) | 60.33 +/- 8.47 | 60.54 +/- 7.60 |
+| Height (cm) | 165.33 +/- 7.36 | 161.50 +/- 9.51 |
+| Weight (kg) | 62.94 +/- 8.89 | 61.23 +/- 9.02 |
+| BMI (kg/m^2) | 22.99 +/- 2.64 | 23.46 +/- 2.75 |
+
+(Ki 2022 Table 2; values mean +/- SD.) Eligibility: age 18-75 years, BMI 18-29.9 kg/m^2, ASA physical status 1-2. The C group's chemotherapy regimens were capecitabine (14), mFOLFOX (11), FOLFIRI (3), and oxaliplatin + capecitabine (2). Two of the 60 enrolled patients were excluded for a propofol dose-adjustment error.
+
+The models are loaded by name from the registry:
+
+```{r population-meta}
+mod_c <- readModelDb("Ki_2022_propofol_chemotherapy")
+mod_n <- readModelDb("Ki_2022_propofol_control")
+ui_c <- rxode2::rxode2(mod_c)
+ui_n <- rxode2::rxode2(mod_n)
+# Fixed-effect estimates carried by each model (log-Ce50 and the Hill gamma).
+ui_c$theta
+```
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()` entry in the two model files. The table below collects the fixed effects for both groups (Ki 2022 Table 4, 'Estimate (RSE)' columns). All `Ce50` values are in ug/mL; `gamma` is unitless. Interindividual variability on every parameter was fixed at zero in the source fit, so neither model carries an eta.
+
+| nlmixr2 parameter | C group estimate | N group estimate | Source location |
+|---|---|---|---|
+| `lec50_moaas_le4` -> Ce50(4) | log(1.85) | log(1.8) | Table 4 Ce50(4) row |
+| `lec50_moaas_le3` -> Ce50(3) | log(2.25) | log(2.12) | Table 4 Ce50(3) row |
+| `lec50_moaas_le2` -> Ce50(2) | log(2.62) | log(2.38) | Table 4 Ce50(2) row |
+| `lec50_moaas_le1` -> Ce50(1) | log(3.11) | log(2.66) | Table 4 Ce50(1) row |
+| `lec50_moaas_le0` -> Ce50(0) | log(3.97) | log(3.74) | Table 4 Ce50(0) row |
+| `hill` -> gamma | 7.08 | 7.68 | Table 4 gamma row |
+| `addSd_prob_moaas_le1` (placeholder residual) | 0.05 (NOT from source) | 0.05 (NOT from source) | n/a -- see Assumptions and deviations |
+
+The C-group Ce50(4) is printed in Ki 2022 Table 4 as "85 (3.82)", which is a dropped-decimal transcription error: the paired nonparametric-bootstrap median in the same cell is **1.85 (1.71, 1.97)**, and the N-group value 1.8 (bootstrap 1.82) is essentially identical. The value 1.85 ug/mL is used.
+
+# Simulation (reproduction of Figure 4)
+
+We sweep `CEFFECT` over the clinical range (0 to 6 ug/mL) at the typical value (no IIV to zero -- the models carry none) for both groups, and plot the cumulative and category probability curves of Ki 2022 Figure 4.
+
+```{r simulate}
+ce_grid <- seq(0, 6, by = 0.02)
+events <- data.frame(id = 1L, time = 0, evid = 0, CEFFECT = ce_grid)
+
+solve_group <- function(mod_fn, label) {
+  mod <- rxode2::zeroRe(rxode2::rxode2(mod_fn))
+  s <- as.data.frame(rxode2::rxSolve(mod, events))
+  s$group <- label
+  s
+}
+
+sim <- dplyr::bind_rows(
+  solve_group(mod_c, "Experimental (C)"),
+  solve_group(mod_n, "Control (N)")
+)
+
+head(sim[, c("group", "CEFFECT", "prob_moaas_le1", "prob_moaas_le3")])
+```
+
+```{r figure-4a, fig.cap = "Replicates Figure 4A of Ki 2022: cumulative probability of reaching each MOAA/S level (<= n) versus propofol effect-site concentration, experimental (C) and control (N) groups."}
+cum <- sim |>
+  dplyr::select(group, CEFFECT, dplyr::starts_with("prob_moaas_le")) |>
+  tidyr::pivot_longer(
+    cols = dplyr::starts_with("prob_moaas_le"),
+    names_to = "level", values_to = "prob"
+  ) |>
+  dplyr::mutate(level = paste0("MOAA/S <= ", sub("prob_moaas_le", "", level)))
+
+ggplot(cum, aes(CEFFECT, prob, colour = level)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0.5, linetype = 3, alpha = 0.3) +
+  facet_wrap(~group) +
+  labs(
+    x = "Propofol effect-site concentration CEFFECT (ug/mL)",
+    y = "Cumulative probability P(MOAA/S <= n)", colour = NULL,
+    title = "Figure 4A -- cumulative MOAA/S probability by propofol Ce"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-4b, fig.cap = "Replicates Figure 4B of Ki 2022: probability of reaching exactly each MOAA/S level versus propofol effect-site concentration."}
+cat_probs <- sim |>
+  dplyr::select(group, CEFFECT, dplyr::matches("^prob_moaas[0-5]$")) |>
+  tidyr::pivot_longer(
+    cols = dplyr::matches("^prob_moaas[0-5]$"),
+    names_to = "level", values_to = "prob"
+  ) |>
+  dplyr::mutate(level = paste0("MOAA/S = ", sub("prob_moaas", "", level)))
+
+ggplot(cat_probs, aes(CEFFECT, prob, colour = level)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~group) +
+  labs(
+    x = "Propofol effect-site concentration CEFFECT (ug/mL)",
+    y = "Category probability P(MOAA/S = n)", colour = NULL,
+    title = "Figure 4B -- category MOAA/S probability by propofol Ce"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# Numerical checks
+
+By construction the cumulative probability equals exactly 0.5 at each group's `Ce50(n)`:
+
+```{r p50-check}
+ce50 <- tibble::tribble(
+  ~group, ~level, ~ce50,
+  "Experimental (C)", "prob_moaas_le4", 1.85,
+  "Experimental (C)", "prob_moaas_le3", 2.25,
+  "Experimental (C)", "prob_moaas_le2", 2.62,
+  "Experimental (C)", "prob_moaas_le1", 3.11,
+  "Experimental (C)", "prob_moaas_le0", 3.97,
+  "Control (N)", "prob_moaas_le4", 1.80,
+  "Control (N)", "prob_moaas_le3", 2.12,
+  "Control (N)", "prob_moaas_le2", 2.38,
+  "Control (N)", "prob_moaas_le1", 2.66,
+  "Control (N)", "prob_moaas_le0", 3.74
+)
+
+p50 <- ce50 |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    prob_at_ce50 = {
+      mod <- if (group == "Experimental (C)") mod_c else mod_n
+      m <- rxode2::zeroRe(rxode2::rxode2(mod))
+      s <- as.data.frame(rxode2::rxSolve(m, data.frame(id = 1L, time = 0, evid = 0, CEFFECT = ce50)))
+      s[[level]]
+    }
+  ) |>
+  dplyr::ungroup()
+
+stopifnot(max(abs(p50$prob_at_ce50 - 0.5)) < 1e-6)
+knitr::kable(p50, digits = 6, caption = "Cumulative probability at each group's Ce50(n); target 0.5 exactly.")
+```
+
+The cumulative probabilities must be monotone in the sedation level and the category probabilities must be non-negative and sum to 1:
+
+```{r monotone-check}
+le_cols <- paste0("prob_moaas_le", 0:4)
+cat_cols <- paste0("prob_moaas", 0:5)
+
+mono_ok <- sim |>
+  dplyr::mutate(mono = (prob_moaas_le0 <= prob_moaas_le1 + 1e-9) &
+    (prob_moaas_le1 <= prob_moaas_le2 + 1e-9) &
+    (prob_moaas_le2 <= prob_moaas_le3 + 1e-9) &
+    (prob_moaas_le3 <= prob_moaas_le4 + 1e-9)) |>
+  dplyr::summarise(all_monotone = all(mono)) |>
+  dplyr::pull(all_monotone)
+
+cat_sum <- rowSums(sim[, cat_cols])
+cat_min <- min(as.matrix(sim[, cat_cols]))
+
+stopifnot(mono_ok, max(abs(cat_sum - 1)) < 1e-9, cat_min >= -1e-9)
+cat(
+  "monotone cumulative:", mono_ok,
+  "| category sum range:", round(range(cat_sum), 8),
+  "| min category prob:", round(cat_min, 6), "\n"
+)
+```
+
+# Comparison against published anchors
+
+Ki 2022 Results states the propofol concentrations producing a 50% probability of moderate sedation (MOAA/S `<= 3`) and deep sedation (MOAA/S `<= 1`) were 2.25 and 3.11 ug/mL in group C, and 2.12 and 2.66 ug/mL in group N. These are the `Ce50(3)` and `Ce50(1)` estimates reproduced directly by the packaged models:
+
+```{r anchors}
+# Ce50 values read straight from each model's ini() (log scale -> ug/mL).
+anchors <- tibble::tibble(
+  quantity = c(
+    "C: Ce50 moderate sedation (MOAA/S <= 3, ug/mL)",
+    "C: Ce50 deep sedation (MOAA/S <= 1, ug/mL)",
+    "N: Ce50 moderate sedation (MOAA/S <= 3, ug/mL)",
+    "N: Ce50 deep sedation (MOAA/S <= 1, ug/mL)"
+  ),
+  paper_value = c(2.25, 3.11, 2.12, 2.66),
+  packaged_value = c(
+    exp(ui_c$theta[["lec50_moaas_le3"]]),
+    exp(ui_c$theta[["lec50_moaas_le1"]]),
+    exp(ui_n$theta[["lec50_moaas_le3"]]),
+    exp(ui_n$theta[["lec50_moaas_le1"]])
+  )
+) |>
+  dplyr::mutate(diff_pct = 100 * (packaged_value - paper_value) / paper_value)
+
+stopifnot(max(abs(anchors$diff_pct)) < 0.5)
+knitr::kable(anchors, digits = 4, caption = "Ki 2022 Results Ce50 anchors vs packaged-model values.")
+```
+
+The overall between-group picture matches the paper's conclusion: the chemotherapy (C) group's LOC Ce50 (3.11 ug/mL) is a little higher than the control (N) group's (2.66 ug/mL), but Ki 2022 found no statistically significant difference in the observed Ce at LOC between the two groups (2.69 +/- 0.43 vs 2.50 +/- 0.36 ug/mL, P = 0.069; Table 3), and concluded that chemotherapy does not warrant a reduced propofol induction dose in colorectal-cancer patients.
+
+# Assumptions and deviations
+
+- **Two separate models, one per group.** Ki 2022 fit the experimental (C) and control (N) groups as independent NONMEM runs with their own parameter sets (Table 4), so they are packaged as two model files sharing one vignette. The grouping *is* the model split; there is no covariate in either model.
+- **Likelihood simplification (placeholder additive residual).** The source likelihood is an exact Bernoulli LAPLACE likelihood on the binary MOAA/S-threshold observations (NONMEM 7.5, LIKELIHOOD LAPLACE METHOD=conditional; Ki 2022 PD modeling section). rxode2 / nlmixr2 do not natively express a Bernoulli observation for a probability output within the `ini()` / `model()` syntax used here, so each packaged model declares the observation as `prob_moaas_le1 ~ add(addSd_prob_moaas_le1)` with a small placeholder additive residual (0.05). This value is NOT from the source paper. It preserves the typical-value sigmoid Emax mapping that drives Figure 4, but the single-draw Bernoulli residual of the source is dropped. The same pattern is used by `Koo_2012_propofol.R` and `Zhou_2018_remimazolam_moaas.R`.
+- **No interindividual variability.** Ki 2022 explicitly fixed the IIV (eta) of all five Ce50(n) and of gamma at zero ("The values of interindividual variability of Ce50 ... and gamma were fixed at zero"). The packaged models therefore carry no eta and are deterministic in the typical-value sense; the parameter uncertainty reported in Table 4 is a nonparametric-bootstrap CI, not a random-effect SD, and is not encoded as IIV.
+- **No PK component; CEFFECT is supplied externally.** Propofol PK is handled by the Schnider effect-site TCI controller (Orchestra Base Primea pump); Ki 2022 does not report the controller's PK parameters. The packaged models have no ODE state, no dose, and no time evolution -- `time` in any event table can be 0. The per-record propofol effect-site concentration is supplied via `CEFFECT` (ug/mL). Downstream users can generate `CEFFECT` from a Schnider-style TCI simulation, from a propofol PK model in the registry chained with an external effect-site link, or from observed plasma concentrations equilibrated with an effect-site rate constant.
+- **C-group Ce50(4) transcription error.** Ki 2022 Table 4 prints the C-group Ce50(4) estimate as "85 (3.82)". This is a dropped-decimal typo: the paired bootstrap median in the same cell is 1.85 (1.71, 1.97), the N-group value is 1.8 (bootstrap 1.82), and 1.85 ug/mL is the only value consistent with the monotone ordering Ce50(4) < Ce50(3) = 2.25. The value 1.85 is used.
+- **Sex difference not modelled.** Ki 2022 found a statistically significant sex difference in the observed Ce at LOC across the whole study (2.67 +/- 0.41 ug/mL male vs 2.45 +/- 0.37 ug/mL female, P = 0.04; Results and Supplementary Tables 1-2), but this was a descriptive t-test, not a covariate in the PD model. It is recorded in the `population` metadata and here, but is not a `covariateData` entry.
+- **No NCA / PKNCA validation block.** These are static ordinal-outcome PD models with no continuous concentration prediction, so PKNCA is not applicable. The Figure 4 replication, the P = 0.5-at-Ce50 identity, the monotonicity / category-sum checks, and the Results Ce50 anchors are the validation.
+- **Supplements and errata.** The two available supplementary tables (Ce and BIS values by sex and group) contain no model parameters and are not needed for the PD model. No errata or corrigenda were located for this article.
