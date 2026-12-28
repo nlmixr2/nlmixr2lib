@@ -1,0 +1,464 @@
+---
+title: "Meropenem (Grensemann 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem (Grensemann 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Grensemann_2020_meropenem"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Grensemann_2020_meropenem"))$description`
+* Article: <https://doi.org/10.1186/s13613-020-00666-8> (open access; PMC7176801)
+
+# Population
+
+Grensemann et al. studied 19 critically ill adults on continuous veno-venous
+hemodialysis (CVVHD) at the University Medical Center Hamburg-Eppendorf who
+received meropenem 1 g every 8 h as a 30-minute infusion. Eight had
+acute-on-chronic liver failure (ACLF, Chronic Liver Failure Consortium
+definition; median MELD 34, CLIF-SOFA 15, ascites in 75%) and 11 had sepsis
+without liver failure (NLF). Median age was 59 (ACLF) and 61 (NLF) years,
+median weight 78 and 77 kg, and 5 of 19 (26%) were female (Table 1). CVVHD
+meropenem clearance was 4.99 L/h. A total of 180 serum concentrations from
+the first dosing interval and from troughs and peaks at 24 h and 48 h were
+analysed in NONMEM 7.4.
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Grensemann_2020_meropenem"))$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | log(5.06) L/h | Table 2, CL (RSE 6.70%), common to both groups |
+| `lvc` | fixed(log(8.31)) L | Table 2 footnote a; Methods, 'Pharmacokinetic analysis' (fixed from the literature, ref 18) |
+| `lvp` | log(18.5) L | Table 2, V2 NLF (RSE 33.2%) |
+| `e_dis_aclf_vp` | log(35.5 / 18.5) = 0.6518 | Table 2, V2 ACLF 35.5 L (RSE 33.3%) vs NLF 18.5 L; Results text |
+| `lq` | log(7.23) L/h | Table 2, Q (RSE 9.80%) |
+| `etalcl` | 0.08508 = log(1 + 0.298^2) | Table 2, IIV CL 29.8% CV |
+| `etalq` | 0.07341 = log(1 + 0.276^2) | Table 2, IIV Q 27.6% CV |
+| `propSd` | 0.22 | Table 2, proportional residual 22.0% CV |
+| Two-compartment structure, linear elimination from central | n/a | Results, 'Meropenem serum concentrations and pharmacokinetic model' |
+| `DIS_ACLF` grouping (ACLF vs NLF) | n/a | Methods, 'Study design' and 'Liver cirrhosis and ACLF' |
+
+# Half-lives
+
+The Results give the typical half-lives for ACLF and NLF patients as
+t1/2alpha 0.43 vs 0.40 h and t1/2beta 9.0 vs 5.0 h. The closed-form
+two-compartment half-lives from the packaged typical values reproduce them
+to the printed precision.
+
+```{r half-lives}
+mod <- rxode2::rxode(readModelDb("Grensemann_2020_meropenem"))
+th <- mod$theta
+hl <- function(aclf) {
+  cl <- exp(th[["lcl"]])
+  vc <- exp(th[["lvc"]])
+  q <- exp(th[["lq"]])
+  vp <- exp(th[["lvp"]] + th[["e_dis_aclf_vp"]] * aclf)
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  r <- sqrt(s^2 - 4 * k10 * k21)
+  c(vp = vp, alpha = log(2) / ((s + r) / 2), beta = log(2) / ((s - r) / 2))
+}
+hl_tab <- tibble(
+  group = c("ACLF", "NLF"),
+  vp = c(hl(1)[["vp"]], hl(0)[["vp"]]),
+  alpha_sim = c(hl(1)[["alpha"]], hl(0)[["alpha"]]),
+  alpha_pub = c(0.43, 0.40),
+  beta_sim = c(hl(1)[["beta"]], hl(0)[["beta"]]),
+  beta_pub = c(9.0, 5.0)
+)
+hl_tab |>
+  dplyr::rename(
+    "Group" = group,
+    "V2 (L)" = vp,
+    "t1/2alpha model (h)" = alpha_sim,
+    "t1/2alpha paper (h)" = alpha_pub,
+    "t1/2beta model (h)" = beta_sim,
+    "t1/2beta paper (h)" = beta_pub
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical half-lives: packaged model vs Grensemann 2020 Results.")
+
+# Same drawn parameters on both sides (closed form vs printed rounding), so a
+# tight bound is correct here.
+stopifnot(
+  all(round(hl_tab$alpha_sim, 2) == hl_tab$alpha_pub),
+  all(round(hl_tab$beta_sim, 1) == hl_tab$beta_pub)
+)
+```
+
+# Dosing regimens
+
+The paper simulates four regimens (Figures 1-3), plus prolonged infusion
+without a loading dose (Results text only):
+
+* **A** 1 g every 8 h over 30 min;
+* **B** 2 g loading dose over 30 min, then 1 g every 8 h over 4 h;
+* **B0** 1 g every 8 h over 4 h, no loading dose;
+* **C** 2 g every 8 h over 30 min;
+* **D** 2 g loading dose over 30 min, then continuous infusion of 3 g/day.
+
+```{r regimens}
+dose_records <- function(regimen) {
+  tau_times <- seq(0, 160, by = 8)
+  d <- switch(
+    regimen,
+    A = data.frame(time = tau_times, amt = 1000, dur = 0.5),
+    B0 = data.frame(time = tau_times, amt = 1000, dur = 4),
+    B = rbind(
+      data.frame(time = 0, amt = 2000, dur = 0.5),
+      data.frame(time = tau_times, amt = 1000, dur = 4)
+    ),
+    C = data.frame(time = tau_times, amt = 2000, dur = 0.5),
+    D = rbind(
+      data.frame(time = 0, amt = 2000, dur = 0.5),
+      data.frame(time = 0, amt = 3000 / 24 * 168, dur = 168)
+    )
+  )
+  d$rate <- d$amt / d$dur
+  d
+}
+
+make_cohort <- function(n, regimen, aclf, obs_times, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- merge(data.frame(id = ids), dose_records(regimen)) |>
+    dplyr::mutate(evid = 1L, cmt = "central")
+  obs <- merge(data.frame(id = ids), data.frame(time = obs_times)) |>
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(
+      DIS_ACLF = aclf,
+      group = ifelse(aclf == 1, "ACLF", "NLF"),
+      regimen = regimen
+    ) |>
+    dplyr::select(id, time, evid, amt, rate, cmt, DIS_ACLF, group, regimen) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+regimens <- c("A", "B0", "B", "C", "D")
+arms <- expand.grid(regimen = regimens, aclf = c(1, 0), stringsAsFactors = FALSE)
+```
+
+# Typical profiles (Figure 3)
+
+```{r figure-3, fig.width = 8, fig.height = 6}
+fig3_times <- c(seq(0, 24, by = 0.05), seq(144, 168, by = 0.05))
+ev_typ <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_cohort(1, arms$regimen[i], arms$aclf[i], fig3_times, id_offset = i - 1L)
+}))
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = ev_typ,
+  keep = c("group", "regimen"),
+  returnType = "data.frame"
+)
+
+sim_typ |>
+  dplyr::filter(regimen != "B0") |>
+  dplyr::mutate(day = ifelse(time <= 24, "Day 1", "Day 7")) |>
+  ggplot(aes(time, Cc, linetype = group, group = interaction(group, day))) +
+  geom_line() +
+  geom_hline(yintercept = 8, linetype = "dotted") +
+  facet_grid(regimen ~ day, scales = "free_x") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Meropenem concentration (mg/L)", linetype = NULL,
+    caption = "Replicates Figure 3 of Grensemann 2020 (typical patients; dotted line 4x ECOFF for Pseudomonas, 8 mg/L)."
+  )
+```
+
+At steady state the continuous infusion (regimen D) gives rate / CL = 125 /
+5.06 = 24.7 mg/L in both groups, the plateau shown in Figure 3D.
+
+```{r css-check}
+css_d <- sim_typ |>
+  dplyr::filter(regimen == "D", time == 168) |>
+  dplyr::pull(Cc)
+stopifnot(all(abs(css_d - 125 / 5.06) < 0.1))
+css_d
+```
+
+# Probability of target attainment (Figures 1 and 2)
+
+The paper's Monte Carlo simulations (n = 1000 per scenario) define target
+attainment on the free concentration as 95% fT > 4x ECOFF over day 1 and 100%
+fT > 4x ECOFF over day 7. Here 200 virtual patients per regimen and group are
+simulated with between-subject variability, without residual error, and the
+free fraction is taken as 0.98 (2% albumin binding, Discussion).
+
+```{r pta-simulate}
+pta_times <- c(seq(0, 24, by = 0.1), seq(144, 168, by = 0.1))
+n_arm <- 200L
+ev_mc <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_cohort(n_arm, arms$regimen[i], arms$aclf[i], pta_times,
+    id_offset = (i - 1L) * n_arm
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_mc[ev_mc$evid == 0, c("id", "time")])))
+
+rxode2::rxSetSeed(2020)
+sim_mc <- rxode2::rxSolve(
+  mod,
+  events = ev_mc,
+  keep = c("group", "regimen"),
+  returnType = "data.frame"
+)
+
+fu <- 0.98
+ft_above <- function(sim, target) {
+  sim |>
+    dplyr::mutate(day = ifelse(time <= 24, 1L, 7L)) |>
+    dplyr::group_by(regimen, group, day, id) |>
+    dplyr::summarise(ft = mean(fu * Cc > target), .groups = "drop") |>
+    dplyr::mutate(attained = ifelse(day == 1L, ft >= 0.95, ft >= 1))
+}
+```
+
+```{r pta-curves, fig.width = 8, fig.height = 6}
+targets <- c(0.25, 0.5, 1, 2, 4, 8, 16, 32, 64)
+pta_curve <- dplyr::bind_rows(lapply(targets, function(tg) {
+  ft_above(sim_mc, tg) |>
+    dplyr::group_by(regimen, group, day) |>
+    dplyr::summarise(pta = 100 * mean(attained), .groups = "drop") |>
+    dplyr::mutate(target = tg)
+}))
+
+pta_curve |>
+  dplyr::filter(regimen != "B0") |>
+  dplyr::mutate(day = paste("Day", day)) |>
+  ggplot(aes(target, pta, shape = group)) +
+  geom_line(aes(group = group)) +
+  geom_point() +
+  scale_shape_manual(values = c(ACLF = 1, NLF = 16)) +
+  geom_hline(yintercept = 90, linetype = "dotted") +
+  geom_vline(xintercept = c(1, 8), linetype = "dashed") +
+  scale_x_log10() +
+  facet_grid(regimen ~ day) +
+  labs(
+    x = "Target free concentration, 4x MIC (mg/L)", y = "PTA (%)", shape = NULL,
+    caption = "Replicates Figures 1 (day 1) and 2 (day 7) of Grensemann 2020."
+  )
+```
+
+The Results text gives the PTA at the Pseudomonas target (4 x 2 mg/L = 8 mg/L)
+for every regimen; at the Enterobacterales target (1 mg/L) the paper reports
+100% everywhere.
+
+```{r pta-table}
+published_pta <- tibble::tribble(
+  ~regimen, ~group, ~day, ~pta_pub,
+  "A", "ACLF", 1L, 18, "A", "ACLF", 7L, 80,
+  "A", "NLF", 1L, 48, "A", "NLF", 7L, 65,
+  "B0", "ACLF", 1L, 30, "B0", "ACLF", 7L, 88,
+  "B0", "NLF", 1L, 67, "B0", "NLF", 7L, 81,
+  "B", "ACLF", 1L, 94, "B", "ACLF", 7L, 88,
+  "B", "NLF", 1L, 91, "B", "NLF", 7L, 83,
+  "C", "ACLF", 1L, 85, "C", "ACLF", 7L, 98,
+  "C", "NLF", 1L, 91, "C", "NLF", 7L, 93,
+  "D", "ACLF", 1L, 100, "D", "ACLF", 7L, 100,
+  "D", "NLF", 1L, 100, "D", "NLF", 7L, 100
+)
+
+pta_cmp <- pta_curve |>
+  dplyr::filter(target == 8) |>
+  dplyr::select(regimen, group, day, pta_sim = pta) |>
+  dplyr::inner_join(published_pta, by = c("regimen", "group", "day")) |>
+  dplyr::mutate(diff = pta_sim - pta_pub) |>
+  dplyr::arrange(factor(regimen, levels = regimens), group, day)
+stopifnot(nrow(pta_cmp) == nrow(published_pta))
+
+pta_cmp |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Group" = group,
+    "Day" = day,
+    "PTA simulated (%)" = pta_sim,
+    "PTA published (%)" = pta_pub,
+    "Difference (points)" = diff
+  ) |>
+  knitr::kable(digits = 0, caption = "PTA at 8 mg/L: 200 virtual patients per arm vs Grensemann 2020 Results.")
+
+pta_enterobacterales <- pta_curve |>
+  dplyr::filter(target == 1)
+stopifnot(
+  # Each cell carries up to ~3.5 points of Monte Carlo error at n = 200, the
+  # paper's own n = 1000 adds ~1.5 more, and regimen A sits 3-6 points below
+  # the published values even at n = 2000 per arm (see 'Assumptions and
+  # deviations'). Over nine rxSetSeed() draws the median |diff| was 1-2.5
+  # points and its 90th percentile 3-7.5 points. Swapping the two V2 values
+  # moves at least four cells (regimens A and B0, day 1) by 24-39 points and
+  # fails the second bound.
+  median(abs(pta_cmp$diff)) < 5,
+  quantile(abs(pta_cmp$diff), 0.9) < 15,
+  # Published: 100% at the Enterobacterales target for every regimen.
+  median(pta_enterobacterales$pta) > 99
+)
+```
+
+# PKNCA validation
+
+PKNCA is run on the first and the day-7 dosing interval of the standard
+regimen (A, 1 g every 8 h over 30 min). Over a steady-state interval the AUC
+equals dose / CL, 1000 / 5.06 = 198 mg*h/L for the typical patient in both
+groups; the paper reports no NCA values, so the published half-lives are the
+external reference, compared on a single 1 g dose in typical patients.
+
+```{r pknca}
+sim_a <- sim_mc |>
+  dplyr::filter(regimen == "A", !is.na(Cc)) |>
+  dplyr::select(id, time, Cc, group)
+conc_a <- PKNCA::PKNCAconc(sim_a, Cc ~ time | group + id)
+dose_a <- ev_mc |>
+  dplyr::filter(regimen == "A", evid == 1) |>
+  dplyr::mutate(duration = amt / rate) |>
+  dplyr::select(id, time, amt, duration, group)
+dose_a_obj <- PKNCA::PKNCAdose(dose_a, amt ~ time | group + id, duration = "duration")
+intervals_a <- data.frame(
+  start = c(0, 144),
+  end = c(8, 152),
+  cmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE
+)
+nca_a <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_a, dose_a_obj, intervals = intervals_a))
+nca_a_tab <- as.data.frame(nca_a) |>
+  dplyr::group_by(group, start, PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+nca_a_tab |>
+  dplyr::rename(
+    "Group" = group,
+    "Interval start (h)" = start,
+    "Cmax (mg/L)" = cmax,
+    "Cmin (mg/L)" = cmin,
+    "AUC0-8 (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(digits = 1, caption = "Median NCA, regimen A (200 virtual patients per group).")
+
+auc_ss <- nca_a_tab |>
+  dplyr::filter(start == 144) |>
+  dplyr::pull(auclast)
+# Median CL is the typical CL with log-normal IIV, so the median AUCss sits
+# near dose / typical CL.
+stopifnot(all(abs(auc_ss / (1000 / 5.06) - 1) < 0.1))
+```
+
+```{r pknca-half-life}
+single_times <- c(0, 0.25, 0.5, 1, 2, 4, 8, 12, 24, 36, 48, 60, 72)
+ev_sd <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, evid = 1L, amt = 1000, rate = 2000, cmt = "central", DIS_ACLF = 1, group = "ACLF"),
+  data.frame(id = 1L, time = single_times, evid = 0L, amt = 0, rate = 0, cmt = "central", DIS_ACLF = 1, group = "ACLF"),
+  data.frame(id = 2L, time = 0, evid = 1L, amt = 1000, rate = 2000, cmt = "central", DIS_ACLF = 0, group = "NLF"),
+  data.frame(id = 2L, time = single_times, evid = 0L, amt = 0, rate = 0, cmt = "central", DIS_ACLF = 0, group = "NLF")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_sd <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_sd, keep = "group", returnType = "data.frame") |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, group)
+
+conc_sd <- PKNCA::PKNCAconc(sim_sd, Cc ~ time | group + id)
+dose_sd <- ev_sd |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(duration = amt / rate) |>
+  dplyr::select(id, time, amt, duration, group)
+dose_sd_obj <- PKNCA::PKNCAdose(dose_sd, amt ~ time | group + id, duration = "duration")
+intervals_sd <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd, dose_sd_obj, intervals = intervals_sd))
+
+published_hl <- tibble::tribble(
+  ~group, ~half.life,
+  "ACLF", 9.0,
+  "NLF", 5.0
+)
+cmp_hl <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd,
+  reference = published_hl,
+  by = "group",
+  units = c(half.life = "h", cmax = "mg/L", aucinf.obs = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_hl,
+  caption = "Single 1 g dose in typical patients vs the published t1/2beta. * differs from reference by >20%."
+)
+
+hl_sd <- as.data.frame(nca_sd) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::arrange(group)
+auc_sd <- as.data.frame(nca_sd) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs")
+stopifnot(
+  all(abs(hl_sd$PPORRES / c(9.0, 5.0) - 1) < 0.1),
+  all(abs(auc_sd$PPORRES / (1000 / 5.06) - 1) < 0.05)
+)
+```
+
+# Assumptions and deviations
+
+- **V2 values.** The Abstract gives V2 as 38.6 L (ACLF) vs 19.7 L (NLF);
+  Table 2 and the Results text give 35.5 L vs 18.5 L. The maintainers use the
+  Table 2 values: they reproduce the printed half-lives exactly (t1/2beta 8.97
+  vs 5.05 h against the printed 9.0 vs 5.0 h, see 'Half-lives'), whereas the
+  Abstract values give 9.69 vs 5.32 h. The Results also quote group-specific
+  clearances (ACLF 5.20, NLF 5.11 L/h, p = 0.90) from the covariate test on CL;
+  the final model in Table 2 carries the single CL of 5.06 L/h.
+- **Figure 3 line legend.** The Figure 3 caption labels the solid lines NLF
+  and the dashed lines ACLF. The plotted curves show the opposite: the dashed
+  line is higher at 4 h on day 1 and has the lower trough at steady state,
+  which is what the smaller V2 (NLF) produces, and it matches the packaged
+  NLF profile (for example regimen D at 4 h: about 38 mg/L for NLF vs 28 mg/L
+  for ACLF). The PTA results (ACLF 18% vs NLF 48% on day 1 for regimen A) and
+  the half-lives agree with the Table 2 assignment, so the caption legend
+  appears to be swapped; the model follows Table 2.
+- **IIV conversion.** Table 2 reports IIV as a percent coefficient of
+  variation for an exponential model; it is converted with
+  omega^2 = log(1 + CV^2). At these magnitudes (28-30%) the alternative
+  reading omega = CV changes the variances by less than 5%. IIV on V2 was
+  estimated in the base model (66% CV) and dropped from the final model, as
+  the paper states; no correlation between etas is reported.
+- **Covariate column.** The ACLF vs NLF grouping is encoded with the new
+  register entry `DIS_ACLF` (1 = ACLF per the Chronic Liver Failure
+  Consortium definition, 0 = critically ill without liver failure). The paper
+  estimated V2 separately in each group; the packaged model expresses the ACLF
+  value as a log-ratio shift log(35.5 / 18.5) on the NLF reference, which
+  gives the same two typical values.
+- **Fixed V1.** V1 = 8.31 L was fixed by the authors to a value from an
+  earlier critically ill cohort (their reference 18) because the first
+  disposition phase was poorly informed; it is carried as `fixed()`.
+- **Regimen timing.** The paper does not say when the maintenance infusions
+  of regimens B and D start relative to the 2 g loading dose. The vignette
+  starts them at time 0 alongside the loading dose (maintenance infusions at
+  0, 8, 16, ... h), which places the day-7 infusions at 144, 152 and 160 h as
+  plotted in Figure 3B.
+- **PTA method.** The paper used 1000 Monte Carlo subjects per scenario;
+  the vignette uses 200 per regimen and group, with between-subject
+  variability and no residual error, a 0.1-h grid, and a free fraction of 0.98
+  (2% protein binding, Discussion). Day 1 is 0-24 h and day 7 is 144-168 h.
+  Regimen A (1 g over 30 min) runs a few points below the published PTA in
+  both groups: with 2000 virtual patients per arm the maintainers obtained
+  15% / 78% (ACLF, day 1 / day 7) and 42% / 63% (NLF) against the published
+  18% / 80% and 48% / 65%, while regimens B0, B, C and D agree within about
+  2 points. Regimen A's PTA turns on the trough just above 8 mg/L, where it
+  is most sensitive to the unreported details of the authors' Monte Carlo
+  set-up (time grid, the day-1 window and how the free fraction was applied).
+  The parameters were not adjusted to close the gap.
+- **Errata.** No correction notice was found for this article in Europe PMC,
+  PubMed, CrossRef or on the publisher's page (checked 2026-12-25 and
+  2026-12-26). The article has no supplementary
+  material.

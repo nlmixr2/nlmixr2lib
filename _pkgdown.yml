@@ -9532,6 +9532,8 @@ navbar:
         href: articles/Gijsen_2021_meropenem.html
       - text: "Meropenem (Gijsen 2022)"
         href: articles/Gijsen_2022_meropenem.html
+      - text: "Meropenem (Grensemann 2020)"
+        href: articles/Grensemann_2020_meropenem.html
       - text: "Meropenem (Hanberg 2018)"
         href: articles/Hanberg_2018_meropenem.html
       - text: "Meropenem (Hassan 2020)"
@@ -18813,6 +18815,7 @@ articles:
   - articles/Greenberg_2017_dexmedetomidine
   - articles/Greene_2019_tumor_resistance_qsp
   - articles/Greene_2020_ketoprofen
+  - articles/Grensemann_2020_meropenem
   - articles/Greppmair_2026_piperacillin
   - articles/Grevel_2019_sorafenib
   - articles/Grimm_2023
