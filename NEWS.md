@@ -206,6 +206,8 @@
 
 - Add Chen 2022 area-under-the-effect-curve anti-infective model ([doi:10.1002/psp4.12811](https://doi.org/10.1002/psp4.12811)) -- methodology reference; hypothetical oral drug in simulated infected mice.
 
+- Add Baaz 2022 cetuximab + encorafenib and binimetinib + encorafenib / ribociclib tumor growth inhibition ([doi:10.1007/s00280-022-04458-8](https://doi.org/10.1007/s00280-022-04458-8)) -- colorectal cancer and cutaneous melanoma patient-derived xenografts in mice.
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.

@@ -2038,6 +2038,8 @@ navbar:
         href: articles/vanEsdonk_2020_bim23b065_gh_prl.html
       - text: "Binimetinib (Petermann 2026)"
         href: articles/Petermann_2026_encorafenib_binimetinib.html
+      - text: "Binimetinib encorafenib ribociclib mouse (Baaz 2022)"
+        href: articles/Baaz_2022_xenograft_tgi_translation.html
       - text: "BintrafuspAlfa (Liu 2023)"
         href: articles/Liu_2023_bintrafuspAlfa.html
       - text: "BintrafuspAlfa btc (MilenkovicGrisic 2024)"
@@ -3410,6 +3412,8 @@ navbar:
         href: articles/Dirks_2008_cetuximab.html
       - text: "Cetuximab (Grisic 2020)"
         href: articles/Grisic_2020_cetuximab.html
+      - text: "Cetuximab encorafenib mouse (Baaz 2022)"
+        href: articles/Baaz_2022_xenograft_tgi_translation.html
       - text: "Cetuximab invitro (Zhou 2024)"
         href: articles/Zhou_2024_cetuximab.html
       - text: "Cetuximab lcl (Grisic 2020)"
@@ -18211,6 +18215,7 @@ articles:
   - articles/Aziz_2025_T2DM_egfr
   - articles/Azizi_2021_mTBI_biomarkers
   - articles/Azzariti_2023_fluoroquinolone_timekill
+  - articles/Baaz_2022_xenograft_tgi_translation
   - articles/Baaz_2023_panitumumab_folfox
   - articles/Baaz_2023_radiation_radiosensitizer_mouse
   - articles/Babaev_2025a_losartan
