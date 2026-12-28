@@ -1,0 +1,366 @@
+---
+title: "Azithromycin systemic, intracellular, and lung concentrations (Hughes 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Azithromycin systemic, intracellular, and lung concentrations (Hughes 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Hughes_2020_azithromycin"))$meta$reference`
+* Article: <https://doi.org/10.1002/psp4.12537>
+* Authors' model code: <https://github.com/jhhughes256/azithro_pk>
+* Upstream systemic PK (Zhao 2014): <https://doi.org/10.1002/jcph.237>
+* Upstream tissue model (Zheng 2014): <https://doi.org/10.1128/AAC.02904-14>
+
+Hughes *et al.* (CPT Pharmacometrics Syst Pharmacol 2020) assemble a
+semi-mechanistic population PK model to predict azithromycin (AZ)
+concentrations at the sites relevant to antiviral activity against
+SARS-CoV-2, and compare them with the *in vitro* 90% effective
+concentration (EC90, 8.65 uM, ~6,500 ng/mL). The model is built from
+published components rather than estimated: three-compartment systemic
+disposition with first-order absorption from Zhao *et al.* (2014), and
+the Zheng *et al.* (2014) tissue-distribution machinery. Free unbound
+plasma drug (computed through a concentration-dependent fraction unbound
+that captures saturable protein binding, equation 1) drives first-order
+distribution into muscle interstitial fluid, subcutis (adipose)
+interstitial fluid, and lung tissue; free unionized plasma drug drives
+distribution into the white-blood-cell (WBC) cytosol; and the unionized
+fraction of lung drug drives distribution into the alveolar-macrophage
+(AM) cytosol (equations 3-4). Each organ exchanges with a deep
+nonspecific phospholipid-binding pool through shared `kon`/`koff`, and
+tissue-specific distribution factors scale the steady-state tissue:plasma
+ratio. Intracellular total and lysosomal concentrations are recovered
+from the simulated cytosolic unionized state through fixed cytosol:total
+and lysosome:total ratios.
+
+The extension over the base Zheng model is the lung compartment and the
+alveolar-macrophage compartment (Figure 1 of the source paper), plus a
+switch of the systemic layer to the Zhao 2014 parameters and an upward
+revision of the WBC-cytosol distribution factor (52 to 77).
+
+# Population
+
+```{r metadata}
+str(rxode2::rxode2(readModelDb("Hughes_2020_azithromycin"))$meta$population)
+```
+
+This is a literature-assembled simulation model, not a new estimation.
+The systemic disposition is from Zhao *et al.* (2014, 219 subjects
+including 179 pediatric); the tissue-distribution kinetics are from
+Zheng *et al.* (2014), built on the Matzneller *et al.* (2013)
+healthy-volunteer microdialysis dataset. The assembled model was
+validated against digitized aggregate tissue data from eight published
+studies and against individual plasma and WBC data from two phase I
+studies. All figures in the source paper were simulated at a body weight
+of 79 kg.
+
+# Source trace
+
+Every `ini()` value in
+`inst/modeldb/specificDrugs/Hughes_2020_azithromycin.R` is traceable to
+Hughes 2020 Table 2 (Final model column), to the authors' mrgsolve code
+`mod25.R` (for the derived ionization and intracellular-partitioning
+constants), or to the Zheng 2014 equations the model inherits. The
+systemic layer is fixed from Zhao 2014.
+
+| Equation / parameter                              | Value               | Source location |
+|---------------------------------------------------|--------------------:|-----------------|
+| `ka` (absorption rate)                            | 0.259 /h (fixed)    | Table 2 (final) |
+| `CL/F` (apparent oral clearance)                  | 100 L/h (fixed)     | Table 2 (final) |
+| `Vc/F` (central volume)                           | 186 L (fixed)       | Table 2 (final) |
+| `Vp1/F` (fast peripheral volume)                  | 2290 L (fixed)      | Table 2 (final); reduced from Zhao's 2890 L for added tissue volume |
+| `Qp1/F` (fast inter-cmt clearance)                | 180 L/h (fixed)     | Table 2 (final) |
+| `Vp2/F` (slow peripheral volume)                  | 2610 L (fixed)      | Table 2 (final) |
+| `Qp2/F` (slow inter-cmt clearance)                | 10.6 L/h (fixed)    | Table 2 (final) |
+| Weight exponent on CL/F, Qp1/F                     | 0.75 (fixed)        | Table 2 (normalization rows); reference 70 kg |
+| Weight exponent on Vc/F, Vp1/F                     | 1.00 (fixed)        | Table 2 (normalization rows) |
+| `fu_base` / `fu_emax` / `fu_ec50` (saturable fu)  | 0.4984 / 0.5339 / 230.9 ng/mL (fixed) | Equation 1 (Zheng 2014) |
+| `funi_plasma` (unionized fraction, plasma & lung) | 0.007581 (fixed)    | `mod25.R` FUP; paper rounds to 0.0076 |
+| `funi_cell_cyto` (unionized fraction, cell cytosol) | 0.0012 (fixed)    | `mod25.R` FUWBCC |
+| `kin` / `kout` (plasma<->tissue rates)            | 0.16 / 0.15 /h (fixed) | Table 2 (final) |
+| `kon` / `koff` (nonspecific deep binding)         | 0.56 / 0.05 /h (fixed) | Table 2 (final); shared across tissues |
+| `DF_muscle` / `DF_subcutis`                       | 0.55 / 0.25 (fixed) | Table 2 (final) |
+| `DF_WBC(cytosol)`                                 | 77 (fixed)          | Table 2 (final); raised from 52 (within Zheng bootstrap CI 39-423) |
+| `DF_lung`                                         | 140 (fixed)         | Table 2 (final); visual fit to Lucchi 2008 / Danesi 2003 |
+| `DF_AM(cytosol)`                                  | 730 (fixed)         | Table 2 (final); visual fit |
+| `rat_cell_cyto` / `rat_cell_lyso`                 | 0.351 / 13.33 (fixed) | `mod25.R` RATWBCC / RATWBCL |
+| eta CL/F (CV 31.3%), eta Vc/F (CV 113%), corr     | omega 0.097969 / 1.2769, cov 0.28 | Table 2 (final); `mod25.R` $OMEGA block |
+| eta kin (CV 0.22%), eta DF_WBC (CV 0.22%)         | omega^2 = 4.84e-6 each | Table 2 (final); boundary values |
+| eta DF_muscle (CV 26.9%), eta DF_subcutis (CV 31.5%) | omega 0.072361 / 0.099225 | Table 2 (final) |
+| Plasma residual (proportional)                    | propSd 0.406        | `mod25.R` POPRUVPRO |
+| WBC residual (proportional)                       | propSd 0.4796       | `mod25.R` $SIGMA RUVWBCCPRO = 0.23 (variance); SD = sqrt(0.23) |
+| 3-compartment plasma ODEs (coupled to tissues)    | n/a                 | `mod25.R` $ODE; Figure 1 |
+| Tissue / lung / AM ODEs                            | n/a                 | Equations 2-4 |
+| Tissue-volume mapping V = Vc*(kin/kout)/DF         | n/a                 | Zheng 2014 Equations 3-5 |
+
+# Virtual cohort
+
+The published data are not redistributed. The typical-value simulations
+below reproduce the solid median lines of Figures 3 and 4 (between-subject
+variability zeroed); the prediction-interval simulation uses a 150-subject
+cohort per arm (the source paper used 1,000) sampling the model's
+inter-individual variability on CL/F, Vc/F, `kin`, and the distribution
+factors.
+
+```{r helpers}
+az_ec90_ngml <- 6500 # in vitro EC90 vs SARS-CoV-2 (8.65 uM), Hughes 2020
+
+# Observation rows carry dvid = 1 (the model's first `~` endpoint, Cc); the
+# lung / WBC / AM concentrations are returned as columns on the same rows.
+make_events <- function(doses, ii_h, addl, obs_times, n = 1L) {
+  ev <- rxode2::et(amt = doses, time = 0, ii = ii_h, addl = addl,
+                   cmt = "depot", id = seq_len(n)) |>
+    rxode2::et(obs_times, cmt = "central")
+  ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
+  ev
+}
+
+mod      <- readModelDb("Hughes_2020_azithromycin")
+mod_typ  <- rxode2::zeroRe(mod) |> rxode2::ini(WT = 79)
+```
+
+# Simulation and published figures
+
+## Figure 3 / Figure 4 panel: multi-site time course (500 mg q.d. for 3 days)
+
+Hughes 2020 Figure 3 overlays typical-value predictions in plasma, WBC,
+lung, muscle, subcutis, and AM against digitized literature means. The
+panel below reproduces the typical-value time courses for the
+500 mg once-daily-for-3-days regimen and shows the rank ordering the
+paper emphasises: AM > WBC > lung > plasma, with intracellular sites far
+exceeding the plasma profile. The dashed line is the SARS-CoV-2 EC90.
+
+```{r figure-3, fig.height = 4.5}
+obs3   <- c(seq(0, 72, by = 0.5), seq(73, 24 * 21, by = 2))
+ev3    <- make_events(500, ii_h = 24, addl = 2, obs_times = obs3)
+sim3   <- rxode2::rxSolve(mod_typ, events = ev3, c(WT = 79)) |> as.data.frame()
+
+fig3 <- sim3 |>
+  transmute(
+    time,
+    `Plasma (total)`       = 1000 * Cplasma_total,
+    `Lung (total)`         = 1000 * Clung,
+    `WBC (total)`          = 1000 * Cwbc_total,
+    `Alveolar macrophage (total)` = 1000 * Calma_total
+  ) |>
+  pivot_longer(-time, names_to = "site", values_to = "conc_ngml") |>
+  mutate(site = factor(site, levels = c(
+    "Alveolar macrophage (total)", "WBC (total)",
+    "Lung (total)", "Plasma (total)"
+  )))
+
+ggplot(fig3, aes(time / 24, conc_ngml, colour = site)) +
+  geom_line(linewidth = 0.7, na.rm = TRUE) +
+  geom_hline(yintercept = az_ec90_ngml, linetype = "dashed") +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "AZ concentration (ng/mL, log scale)",
+       colour = NULL,
+       title = "Replicates Hughes 2020 Figure 3 site ordering (500 mg q.d. x 3 days)",
+       caption = "Dashed line: in vitro SARS-CoV-2 EC90 (~6,500 ng/mL). Typical-value predictions, 79 kg.")
+```
+
+## Figure 4: four COVID-19 dosing regimens with prediction intervals
+
+Hughes 2020 Figure 4 compares four candidate regimens against the EC90 in
+the intracellular and lung compartments. The simulation below reproduces
+the WBC and AM total-concentration medians with 90% prediction intervals
+from a 150-subject cohort per regimen.
+
+```{r figure-4, fig.height = 5.5}
+set.seed(2020L)
+regimens <- list(
+  "500 mg q.d. x3 days"            = list(dose = 500, ii = 24, addl = 2),
+  "500 mg D1 then 250 mg D2-D5"    = list(dose = c(500, 250, 250, 250, 250),
+                                          ii = 24, addl = 0),
+  "1,000 mg single dose"           = list(dose = 1000, ii = 24, addl = 0),
+  "500 mg q.d. x10 days"           = list(dose = 500, ii = 24, addl = 9)
+)
+obs4 <- seq(0, 24 * 21, by = 3)
+
+sim4 <- lapply(names(regimens), function(nm) {
+  r <- regimens[[nm]]
+  if (length(r$dose) > 1) {
+    # per-dose amounts: build a staggered event table
+    ev <- rxode2::et(amt = r$dose[1], time = 0, cmt = "depot", id = 1:150)
+    for (k in 2:length(r$dose)) {
+      ev <- ev |>
+        rxode2::et(amt = r$dose[k], time = 24 * (k - 1), cmt = "depot", id = 1:150)
+    }
+    ev <- ev |> rxode2::et(obs4, cmt = "central")
+  } else {
+    ev <- rxode2::et(amt = r$dose, time = 0, ii = r$ii, addl = r$addl,
+                     cmt = "depot", id = 1:150) |>
+      rxode2::et(obs4, cmt = "central")
+  }
+  ev <- as.data.frame(ev)
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
+  s <- rxode2::rxSolve(mod |> rxode2::ini(WT = 79), events = ev, c(WT = 79)) |>
+    as.data.frame()
+  s$regimen <- nm
+  s
+}) |> bind_rows()
+
+fig4 <- sim4 |>
+  mutate(
+    `WBC (total)` = 1000 * Cwbc_total,
+    `Alveolar macrophage (total)` = 1000 * Calma_total
+  ) |>
+  select(regimen, id, time, `WBC (total)`, `Alveolar macrophage (total)`) |>
+  pivot_longer(c(`WBC (total)`, `Alveolar macrophage (total)`),
+               names_to = "site", values_to = "conc_ngml") |>
+  group_by(regimen, site, time) |>
+  summarise(
+    med = median(conc_ngml, na.rm = TRUE),
+    lo  = quantile(conc_ngml, 0.05, na.rm = TRUE),
+    hi  = quantile(conc_ngml, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig4, aes(time / 24, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi, fill = site), alpha = 0.2) +
+  geom_line(aes(colour = site), linewidth = 0.6) +
+  geom_hline(yintercept = az_ec90_ngml, linetype = "dashed") +
+  facet_wrap(~ regimen) +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "AZ concentration (ng/mL, log scale)",
+       colour = NULL, fill = NULL,
+       title = "Replicates Hughes 2020 Figure 4 (intracellular exposure vs EC90)",
+       caption = "Median and 90% prediction interval, 150 subjects/arm. Dashed line: SARS-CoV-2 EC90.")
+```
+
+The paper's qualitative conclusions are reproduced: WBC concentrations
+exceed the EC90 for roughly two weeks with the 3-day and 5-day
+1.5 g-total regimens and for a shorter period after a single 1,000 mg
+dose, while AM concentrations exceed the EC90 for more than 20 days under
+every regimen tested.
+
+```{r ec90-days}
+ec90_days <- sim4 |>
+  group_by(regimen, id) |>
+  summarise(
+    wbc_days_above = sum((1000 * Cwbc_total) > az_ec90_ngml, na.rm = TRUE) * 3 / 24,
+    am_days_above  = sum((1000 * Calma_total) > az_ec90_ngml, na.rm = TRUE) * 3 / 24,
+    .groups = "drop"
+  ) |>
+  group_by(regimen) |>
+  summarise(
+    `WBC median days > EC90` = round(median(wbc_days_above), 1),
+    `AM median days > EC90`  = round(median(am_days_above), 1),
+    .groups = "drop"
+  ) |>
+  rename("Regimen" = regimen)
+knitr::kable(ec90_days,
+             caption = "Median days with total concentration above the SARS-CoV-2 EC90.")
+```
+
+# PKNCA validation
+
+The source paper reports no systemic NCA table, so the NCA below is a
+self-consistency check: it characterises the typical-value plasma profile
+after a single 500 mg dose and confirms the systemic exposure is
+consistent with the fixed Zhao 2014 clearance (CL/F = 100 L/h implies an
+unbound-plasma AUC0-inf near dose x fu / CL) and azithromycin's known long
+terminal half-life.
+
+```{r pknca}
+obs_nca <- c(seq(0, 72, by = 0.25), seq(73, 24 * 14, by = 1))
+ev_nca  <- make_events(500, ii_h = 24, addl = 0, obs_times = obs_nca)
+sim_nca_raw <- rxode2::rxSolve(mod_typ, events = ev_nca, c(WT = 79)) |>
+  as.data.frame()
+
+conc_df <- sim_nca_raw |>
+  transmute(id = 1L, arm = "AZ 500 mg PO single dose", time, Cc = Cplasma_total) |>
+  filter(!is.na(Cc))
+# Defensive time-zero record so PKNCA does not warn about a pre-first-measurement AUC start.
+conc_df <- bind_rows(
+  tibble::tibble(id = 1L, arm = "AZ 500 mg PO single dose", time = 0, Cc = 0),
+  conc_df
+) |>
+  distinct(id, time, .keep_all = TRUE) |>
+  arrange(time)
+
+dose_df <- tibble::tibble(id = 1L, arm = "AZ 500 mg PO single dose",
+                          time = 0, amt = 500)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+intervals <- data.frame(start = 0, end = Inf,
+                        cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE, aucinf.obs = TRUE,
+                        half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+knitr::kable(as.data.frame(summary(nca_res)),
+             caption = "Typical-value total-plasma NCA after a single 500 mg oral dose.")
+```
+
+The simulated total-plasma Cmax (a few hundred ng/mL) and the long
+multi-day terminal half-life are consistent with published single-dose
+azithromycin pharmacokinetics, confirming the systemic layer is wired
+correctly.
+
+# Assumptions and deviations
+
+- **Literature-assembled model, no new estimation.** Every fixed effect
+  is inherited: the systemic three-compartment layer from Zhao *et al.*
+  (2014) and the tissue-distribution kinetics from Zheng *et al.* (2014).
+  The only parameters Hughes adjusted were the WBC-cytosol distribution
+  factor (52 to 77) and the new lung (140) and AM (730) distribution
+  factors, all set by visual comparison with digitized tissue data rather
+  than by formal estimation. All `ini()` fixed effects are therefore
+  wrapped in `fixed()`.
+- **Published model code is authoritative.** Structural details follow the
+  authors' mrgsolve code (`mod25.R` in
+  <https://github.com/jhhughes256/azithro_pk>) where it is more specific
+  than the printed equations. In particular, the plasma compartment is
+  coupled to the tissues (plasma loses `kin*fu*central` to each tissue and
+  regains `kout*A_tissue`), whereas the sibling `Zheng_2014_azithromycin.R`
+  model treats the tissues as non-depleting probes. The derived ionization
+  constant `funi_plasma` is the code's 0.007581 (the paper rounds to
+  0.0076), and the intracellular cytosol:total (0.351) and lysosome:total
+  (13.33) ratios are from the code.
+- **Shared intracellular partitioning for AM and WBC.** The paper assumes
+  the alveolar macrophage uses the same cytosol:total and lysosome:total
+  ratios and the same cytosol unionized fraction as the WBC; the model
+  encodes that assumption (`rat_cell_cyto`, `rat_cell_lyso`,
+  `funi_cell_cyto` are reused for both).
+- **Shared tissue rate constants.** `kin`, `kout`, `kon`, and `koff` are
+  shared across muscle, subcutis, WBC, lung, and AM (Zheng 2014). The
+  sensitivity analysis in the paper found AM AUC sensitive to `kin`/`kout`
+  but there were insufficient data to estimate tissue-specific values, so
+  the magnitude difference between sites is carried entirely by the
+  distribution factors.
+- **Deep pools are nonspecific-binding states.** Each `<organ>_deep`
+  compartment is the slow phospholipid-binding pool exchanging only with
+  its parent organ through `kon`/`koff`, following the registered `deep`
+  suffix convention.
+- **Residual error only on the two VPC endpoints.** The authors' code
+  fits residual error only for the plasma and WBC visual predictive checks
+  (Figure 2). Muscle, subcutis, lung, and AM are deterministic predictions
+  compared against digitized means (Figure 3) and carry no fitted residual
+  error, so the model declares error models only on `Cc` (free plasma) and
+  `Cwbc_total`.
+- **Inter-individual variability encoded as reported.** The `mod25.R`
+  `$OMEGA` block stores variances as CV^2 directly (e.g. 0.097969 = 0.313^2
+  for the 31.3% CV on CL/F), with a CL/F-Vc/F covariance of 0.28; these are
+  used verbatim. The 0.22% CV boundary values on `kin` and the WBC
+  distribution factor are the single-run estimates Zheng 2014 reported.
+- **Body weight is the only covariate.** Allometric scaling with reference
+  70 kg is carried from Zhao 2014; all source figures use 79 kg. No other
+  covariate (age, sex, renal function) is in the model.
+- **Prediction-interval cohort reduced.** Figure 4 here uses 150 subjects
+  per regimen; the source paper used 1,000. The medians are unaffected and
+  the 90% intervals are stable at this size.

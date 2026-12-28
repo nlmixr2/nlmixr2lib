@@ -1436,6 +1436,8 @@ navbar:
         href: articles/Connon_2024_azithromycin.html
       - text: "Azithromycin (Hassan 2011)"
         href: articles/Hassan_2011_azithromycin.html
+      - text: "Azithromycin (Hughes 2020)"
+        href: articles/Hughes_2020_azithromycin.html
       - text: "Azithromycin (Merchan 2015)"
         href: articles/Merchan_2015_azithromycin.html
       - text: "Azithromycin (Sampson 2014)"
@@ -19145,6 +19147,7 @@ articles:
   - articles/Hubenak_2025_olanzapine_mouse
   - articles/Huber_2024_ivivc_tumor_stasis
   - articles/Huestis_2025_midomafetamine
+  - articles/Hughes_2020_azithromycin
   - articles/Hughes_2021_vancomycin
   - articles/Hughes_2022_brepocitinib
   - articles/Hughes_2023_chemotherapy_gcsf_anc

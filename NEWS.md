@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhou 2020 gamithromycin ex vivo PK/PD against *Haemophilus parasuis* ([doi:10.1186/s12917-020-02300-y](https://doi.org/10.1186/s12917-020-02300-y)) -- serum from healthy piglets after 6 mg/kg intramuscular dosing (registers the covariate `AUC_GAMITHROMYCIN`).
+- Add Hughes 2020 azithromycin systemic, intracellular, and lung concentrations ([doi:10.1002/psp4.12537](https://doi.org/10.1002/psp4.12537)) -- adults, predicting plasma, white-blood-cell, lung, and alveolar-macrophage exposure across COVID-19 dosing regimens.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
