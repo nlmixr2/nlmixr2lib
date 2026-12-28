@@ -1,0 +1,29 @@
+names:
+- CONMED_PANCRELIPASE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = a dose of pancreatic enzyme replacement therapy (PERT; INN pancrelipase
+  -- the porcine-derived lipase / protease / amylase combination marketed as Creon,
+  Zenpep, Pancreaze, Pertzye and others) was administered as part of the modeled occasion;
+  0 = no enzymes administered on that occasion. Occasion-level rather than subject-level,
+  because the same pancreatic-insufficient subject typically contributes both enzyme
+  and no-enzyme occasions in a crossover fat-absorption study. The indicator flags
+  whether exogenous lipase was available to hydrolyse dietary or test-meal triglyceride,
+  and therefore acts on the **bioavailability** of any lipase-dependent analyte; a
+  free fatty acid that does not require lipase is expected to show little or no effect.
+reference_category: 0 (no pancreatic enzymes administered with the meal / test dose).
+example_models: Mascarenhas_2015_pentadecanoic_triheptadecanoic.R
+notes: Record the enzyme product and lipase-unit dose in `covariateData[[CONMED_PANCRELIPASE]]$notes`,
+  because PERT products differ in protease:lipase ratio and in enteric-coating behaviour;
+  Mascarenhas 2015 standardised on Creon 20 at 80 000-140 000 lipase units and reported
+  no additional bioavailability gain above the 80 000-unit standard dose, so the binary
+  indicator (rather than a continuous lipase-unit column) is the appropriate encoding
+  for that dataset. Where the *timing* of the enzyme dose relative to the meal is
+  itself modeled, pair this indicator with the `CONMED_PANCRELIPASE_PRE30` / `_POST30`
+  / `_POST60` qualifier family below, whose all-zero reference is "enzymes taken with
+  the meal". Distinct from `AMYL` and `LIPASE`, which are endogenous serum enzyme-activity
+  measurements rather than an administered-drug indicator.
+gloss: canonical for concomitant pancreatic-enzyme-replacement (pancrelipase) administration
+  indicator
+section: Concomitant / prior medication

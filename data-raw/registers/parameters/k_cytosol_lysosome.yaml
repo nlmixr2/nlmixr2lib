@@ -1,0 +1,12 @@
+names:
+- k_cytosol_lysosome
+- k_lysosome_cytosol
+type: paper-named-param
+role: 'First-order rate constants (1 / time) of the cytosol-lysosome exchange of an
+  intracellular distribution model: `k_cytosol_lysosome` sequesters drug into the
+  lysosome and `k_lysosome_cytosol` releases it back. Their ratio fixes the lysosomal-to-DNA-bound
+  partition at steady state, so a model that reports one reports both.'
+example_models: Sinek_2009_doxorubicin_qsp.R
+notes: Registered 2026-12-26, following the `k_<from>_<to>` shape.
+gloss: canonical cytosol-lysosome sequestration and release rate constants
+section: Paper-named mechanistic parameters

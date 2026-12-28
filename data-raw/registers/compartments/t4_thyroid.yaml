@@ -1,0 +1,19 @@
+names:
+- t4_thyroid
+role: Thyroxine (T4) held in thyroid tissue, as an **amount**. Produced by a zero-order
+  thyroidal synthesis rate that a thyroid-disrupting chemical scales down and that
+  serum TSH scales up; drains by deiodination to T3 within the gland and by first-order
+  transfer into serum.
+source_aliases:
+- alias: AT4thy
+  note: '`AT4thy` -- Decrane 2023 (paper p. 3).'
+  from: bullet
+example_models:
+- Decrane_2023_oxyfluorfen_rat.R
+- Decrane_2023_oxyfluorfen_human.R
+notes: 'The location suffix is load-bearing: T4 exists as two kinetically distinct
+  pools (thyroid tissue and serum), so a bare `t4` would be ambiguous. Paired with
+  `t4_serum`. This is the hypothalamic-pituitary-thyroid (HPT) axis naming family
+  shared with `t3_thyroid`, `t3_serum` and `tsh_serum`.'
+gloss: canonical thyroxine pool in thyroid tissue
+section: Lab values and endogenous biomarker compartments

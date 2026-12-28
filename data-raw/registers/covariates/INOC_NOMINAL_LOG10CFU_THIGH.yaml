@@ -1,0 +1,18 @@
+names:
+- INOC_NOMINAL_LOG10CFU_THIGH
+type: continuous
+scope: general
+scope_qualifier: an inoculum-effect thigh model may be parameterised on the nominal
+  value even when the measured inoculum sets the initial condition.
+units: log10 CFU/thigh
+description: Nominal (target, "theoretical") inoculum of an in vivo thigh-infection
+  experiment, on the log10 CFU/thigh scale -- the design value (e.g. 5, 6 or 7) as
+  opposed to the measured count. Used when a model's inoculum effect is a function
+  of the nominal group value.
+example_models: Chauzy_2022_polymyxinB_mouse.R
+notes: 'Reference: model-specific centring value (6 log10 CFU/thigh in the founding
+  model). General scope. Pair with `INOC_LOG10CFU_THIGH` for the initial bacterial
+  count.'
+gloss: canonical for the nominal (target) thigh inoculum used in a covariate effect,
+  log10 CFU/thigh
+section: Formulation / assay / study

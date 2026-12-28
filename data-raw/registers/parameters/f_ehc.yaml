@@ -1,0 +1,9 @@
+names:
+- f_ehc
+type: paper-named-param
+role: Fraction of eliminated drug reabsorbed by enterohepatic circulation.
+example_models:
+- Yamamoto_2017_acetaminophen_rat_pbpk.R
+- Yamamoto_2017b_acetaminophen_rat.R
+gloss: canonical fraction of eliminated drug reabsorbed by enterohepatic circulation
+section: Paper-named mechanistic parameters

@@ -1,0 +1,26 @@
+names:
+- AUC_LEC
+type: continuous
+scope: specific
+units: mg*day/L
+description: 'Time-varying lecanemab serum AUC over the 4-week dosing interval at
+  steady state (delivered as IV Q2W in Clarity AD, expressed here as the equivalent
+  4-week interval-AUC = 2 * Q2W-interval AUC), used as the driver of the linear stimulation
+  term on the amyloid plaque elimination rate Kout in the van Maanen 2025 amyloid
+  plaque turnover model (paper Eq 6: `Stim_LEC = slope_lec * (AUC_LEC / MW_LEC)`).
+  The van Maanen 2025 analysis derives lecanemab AUC from the Logovinsky 2016 phase
+  1 SAD/MAD PK data (Table S1). Units: Same unit convention as `AUC_ADU`. Document
+  per-model via `covariateData[[AUC_LEC]]$units`.'
+source_aliases:
+- alias: AUC_mAb
+  note: '`AUC_mAb` (for lecanemab) -- printed name in van Maanen 2025 Eq 6 and Figure
+    1.'
+  from: bullet
+example_models: vanMaanen_2025_amyloid.R
+notes: 'Reference: set to 0 in periods where lecanemab is not administered. Reference
+  regimen (Table S3): Clarity AD 10 mg/kg IV Q2W (equivalent to approximately 20 mg/kg
+  per 4 weeks). Specific scope. Sibling anti-A-beta mAb AUC canonicals `AUC_ADU`,
+  `AUC_DON`, `AUC_GAN` follow the same convention.'
+gloss: canonical for lecanemab serum AUC over the 4-week dosing interval at steady
+  state
+section: Drug exposure metrics

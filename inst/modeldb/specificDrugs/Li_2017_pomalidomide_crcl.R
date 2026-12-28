@@ -68,7 +68,7 @@ Li_2017_pomalidomide_crcl <- function() {
     # total clearance (5.13 L/h), suggesting that non-renal clearance
     # contributed roughly 70% of the total body clearance'.
     # ------------------------------------------------------------------
-    lcl_nonren <- log(3.71); label("Non-renal apparent clearance, the intercept of the CL/F vs CrCl relationship (L/h)") # Table 5 CrCl column: Intercept = 3.71 L/h (bootstrap CI 2.321-4.796)
+    lcl_nonrenal <- log(3.71); label("Non-renal apparent clearance, the intercept of the CL/F vs CrCl relationship (L/h)") # Table 5 CrCl column: Intercept = 3.71 L/h (bootstrap CI 2.321-4.796)
     e_crcl_cl_renal <- 0.0469; label("Slope of the renal clearance arm with respect to CrCl (L/h/(mL/min))") # Table 5 CrCl column: Slope = 0.0469 (bootstrap CI 0.013-0.095)
     lcrcl_hinge <- log(37.7); label("Breakpoint above which the CL/F vs CrCl relationship is flat (mL/min)") # Table 5 CrCl column: CrCl0 = 37.7 mL/min (bootstrap CI 35.027-50.343)
 
@@ -85,7 +85,7 @@ Li_2017_pomalidomide_crcl <- function() {
     # ------------------------------------------------------------------
     etalka ~ 0.986 # Table 5 CrCl column: omega^2 (Ka) = 0.986 (bootstrap CI 0.638-1.467)
     etalvc ~ 0.0293 # Table 5 CrCl column: omega^2 (V/F) = 0.0293 (bootstrap CI 0-0.081)
-    etalcl_nonren ~ 0.163 # Table 5 CrCl column: omega^2 (intercept) = 0.163 (bootstrap CI 0.076-0.383)
+    etalcl_nonrenal ~ 0.163 # Table 5 CrCl column: omega^2 (intercept) = 0.163 (bootstrap CI 0.076-0.383)
     etae_crcl_cl_renal ~ 0.3 # Table 5 CrCl column: omega^2 (slope) = 0.3 (bootstrap CI 0-0.813, lower bound at zero)
 
     # ------------------------------------------------------------------
@@ -106,10 +106,10 @@ Li_2017_pomalidomide_crcl <- function() {
     #    covariate axis at crcl_hinge gives the linear arm below the
     #    breakpoint and the flat arm above it in a single expression, with
     #    the two arms meeting continuously at CRCL = crcl_hinge.
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
     crcl_hinge <- exp(lcrcl_hinge)
     cl_renal <- e_crcl_cl_renal * exp(etae_crcl_cl_renal) * min(CRCL, crcl_hinge)
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
 
     # 3. Micro-constants.
     kel <- cl / vc

@@ -1,0 +1,18 @@
+names:
+- FORM_RTV_TABLET
+type: binary
+scope: specific
+units: (binary)
+description: 1 = ritonavir (Norvir) film-coated tablet, 0 = ritonavir (Norvir) soft-gel
+  capsule. A per-dose-record property of the ritonavir booster dose, for models that
+  embed ritonavir PK to drive a CYP3A4-inhibition term on a victim drug.
+reference_category: 0 (soft-gel capsule; relative bioavailability 1).
+example_models: vanEijk_2022_paclitaxel.R
+notes: 'Member of the `FORM_<drug>_<formulation>` family, with `RTV` the ritonavir
+  abbreviation already used by `CONMED_RTV` and `CONMED_RTV_AUC`. Distinct from the
+  general `FORM_TABLET`, whose comparator is a non-tablet oral liquid and which, in
+  a booster model, already describes the victim drug''s formulation: carrying the
+  booster''s formulation in its own column keeps the two drugs'' formulations independent.
+  Distinct from `CONMED_RTV`, which records whether ritonavir is given at all.'
+gloss: canonical for ritonavir tablet vs soft-gel capsule formulation indicator
+section: Formulation / assay / study

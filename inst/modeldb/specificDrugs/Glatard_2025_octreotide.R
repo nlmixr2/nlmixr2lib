@@ -307,16 +307,16 @@ Glatard_2025_octreotide <- function() {
     # IIV on the residual error itself (the eta on epsilon of Eq 2),
     # included by the authors to absorb between-individual differences in
     # RUV and outliers.
-    etaexpSdCam2029 ~ 0.410^2; # Table 3: IIV RUV CAM2029, CV 0.410 (RSE 7.00%, shrinkage 3.75%)
-    etaexpSdIr      ~ 0.256^2; # Table 3: IIV RUV octreotide IR, CV 0.256 (RSE 15.5%, shrinkage 18.3%)
+    etaexpSd_cam2029 ~ 0.410^2; # Table 3: IIV RUV CAM2029, CV 0.410 (RSE 7.00%, shrinkage 3.75%)
+    etaexpSd_ir      ~ 0.256^2; # Table 3: IIV RUV octreotide IR, CV 0.256 (RSE 15.5%, shrinkage 18.3%)
 
     # ---------------------------------------------------------------
     # Residual unexplained variability -- Eq 2 is additive on the
     # natural-log scale, i.e. log-normal residual error on the linear
     # scale, hence `lnorm()`. Two separate terms, one per formulation.
     # ---------------------------------------------------------------
-    expSdCam2029 <- 0.393; label("Log-scale residual SD for CAM2029 observations; typical value, before the exp(eta) modifier (unitless)")       # Table 3: additive RUV log scale CAM2029 0.393 (RSE 3.6%, shrinkage 1.42%)
-    expSdIr      <- 0.204; label("Log-scale residual SD for octreotide IR observations; typical value, before the exp(eta) modifier (unitless)") # Table 3: additive RUV log scale octreotide IR 0.204 (RSE 4.3%, shrinkage 1.20%)
+    expSd_cam2029 <- 0.393; label("Log-scale residual SD for CAM2029 observations; typical value, before the exp(eta) modifier (unitless)")       # Table 3: additive RUV log scale CAM2029 0.393 (RSE 3.6%, shrinkage 1.42%)
+    expSd_ir      <- 0.204; label("Log-scale residual SD for octreotide IR observations; typical value, before the exp(eta) modifier (unitless)") # Table 3: additive RUV log scale octreotide IR 0.204 (RSE 4.3%, shrinkage 1.20%)
   })
 
   model({
@@ -381,8 +381,8 @@ Glatard_2025_octreotide <- function() {
     Cc <- central / vc * 1000 + rbase * PRIOR_OCTREOTIDE
 
     # Eq 2 with the formulation-specific sigma of Table 3.
-    expSd_i <- expSdCam2029 * exp(etaexpSdCam2029) * (1 - FORM_OCTREOTIDE_IR) +
-      expSdIr * exp(etaexpSdIr) * FORM_OCTREOTIDE_IR
+    expSd_i <- expSd_cam2029 * exp(etaexpSd_cam2029) * (1 - FORM_OCTREOTIDE_IR) +
+      expSd_ir * exp(etaexpSd_ir) * FORM_OCTREOTIDE_IR
     Cc ~ lnorm(expSd_i)
   })
 }

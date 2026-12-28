@@ -1,0 +1,24 @@
+names:
+- CP_TRASTUZUMAB_DERUXTECAN_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous serum concentration of INTACT trastuzumab deruxtecan (T-DXd,
+  the conjugated anti-HER2 antibody-drug conjugate) at the time of each PD observation,
+  supplied directly as a time-varying covariate column rather than computed from a
+  coupled PK model. Used in concentration-QTc exposure-response models where the ECG
+  is paired with a serum sample drawn at the same time point.
+example_models: Shimomura_2023_trastuzumabDeruxtecan_QTcF_parent.R
+notes: 'Reference: enters as the linear term `slope * CP_TRASTUZUMAB_DERUXTECAN_UGML`
+  of a DeltaQTcF model whose slope is printed in ms per ug/mL, so no in-model unit
+  rescaling is required. Set to 0 before the first dose. Reference values observed:
+  mean (SD) Cmax 179 (112) ug/mL in cycle 1 and 154 (23.3) ug/mL in cycle 3 after
+  6.4 mg/kg IV every 3 weeks (Shimomura 2023 Table 2). Specific scope; serum matrix.
+  Member of the `CP_<DRUG>_<UNITS>` family, with the two-word INN spelled out. Intact
+  conjugate only: distinct from total anti-HER2 antibody (conjugated plus unconjugated
+  trastuzumab, which Shimomura 2023 Table 2 reports separately) and from the released
+  payload, whose driver is the sibling `CP_DXD_NGML`. The registry''s `Yin_2021_trastuzumabDeruxtecan.R`
+  returns intact T-DXd `Cc` in ug/mL and can supply this column directly.'
+gloss: canonical for instantaneous intact trastuzumab deruxtecan serum concentration
+  as a time-varying PD driver
+section: Drug exposure metrics
