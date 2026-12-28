@@ -1,0 +1,408 @@
+---
+title: "Azelastine nasal spray, SARS-CoV-2 viral load and COVID-19 symptoms (Dings 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Azelastine nasal spray, SARS-CoV-2 viral load and COVID-19 symptoms (Dings 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 96
+)
+```
+
+```{r libraries, message = FALSE, warning = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+This article packages the pharmacometric models of
+
+> Dings C, Meiser P, Holzer F, Flegel M, Selzer D, Nordmann E, Mahfoud F, Lehr T
+> (2022). *Pharmacometric Modeling of the Impact of Azelastine Nasal Spray on
+> SARS-CoV-2 Viral Load and Related Symptoms in COVID-19 Patients.*
+> Pharmaceutics 14(10):2059. [doi:10.3390/pharmaceutics14102059](https://doi.org/10.3390/pharmaceutics14102059).
+
+The paper develops two independent model structures, packaged here as two
+model files sharing this one article:
+
+* **`Dings_2022_azelastine`** -- the plasma pharmacokinetic model (the paper's
+  *PK model A*): a one-compartment model with parallel intranasal absorption,
+  fit to digitised literature concentration-time profiles.
+* **`Dings_2022_azelastine_covid`** -- the coupled model that is the paper's main
+  result: a local intranasal azelastine amount (the paper's *PK model B*)
+  drives an Emax acceleration of SARS-CoV-2 clearance inside the Goyal et al.
+  2020 within-host virus-kinetic model, which in turn drives a COVID-19 symptom
+  sum-score turnover model. It was fit to the CARVIN trial (82 mild-COVID-19
+  outpatients on placebo or intranasal azelastine three times daily).
+
+## Population
+
+The virus-kinetic and symptom models were fit to the CARVIN trial: 82 of 90
+enrolled SARS-CoV-2-positive outpatients (8 excluded for repeatedly negative
+PCRs), median age 32 years (19-60), median weight 72 kg (50-129), 51% female.
+Most infections were the Alpha (B.1.1.7) variant (data collected March-April
+2021 in Germany). The dataset held 565 viral-load and 859 symptom records
+(Dings 2022, Table 1). The plasma PK model was built separately from 8 intranasal
+and 2 oral mean concentration-time profiles digitised from five published
+healthy-volunteer studies (Appendix A Table A1).
+
+```{r population}
+mA <- modellib("Dings_2022_azelastine")
+mC <- modellib("Dings_2022_azelastine_covid")
+```
+
+## Source trace
+
+Every structural equation and parameter is traced to the source. The in-file
+`ini()` comments carry the per-parameter page/table reference; the table below
+summarises the provenance a reviewer needs.
+
+| Element | Source location | Notes |
+| --- | --- | --- |
+| PK model A: one-compartment, parallel intranasal absorption | Fig. A1; Table A2 | V1/F 1960 L, CL/F 72.9 L/h, Kapo 0.55 /h, Kain1 100 /h (fix), Kain2 1.75 /h, Fintranasal 0.368 |
+| PK model A residual error | Table A2 | proportional 15% CV, additive 11 pg/mL |
+| Virus kinetics (structure + fixed constants) | Table 2; ref [14] (Goyal 2020); Fig. 1 | delta 3.1, k 0.08, pi 398, omega 2.75e-5, q 2.4e-5, deltaE 1, m 3, r 10, phi 100, T0 1e7, I0 1, M0 1 |
+| Virus kinetics (estimated) | Table 2 | beta 8.89e-9, gamma 1.92, ALAG 6.51 (IIV 58% CV) |
+| Azelastine Emax on viral clearance | Table 2; Fig. 1 | EmaxA 0.37, EC50A 0.0629 ug; local amount from PK model B (kel 49.9 /day, ref [20]) |
+| Covariate effects on effector proliferation omega | Table 2; Fig. 1 | sex 1.95 (female); age exponent -0.287 (reference 32 y) |
+| Symptom sum-score turnover | Table 2; Fig. 1 | EmaxI 15 (IIV 78.7% CV), EC50I 5.01e5, hill 0.298, Kout 0.37; offset 20 |
+
+## Part 1 -- plasma PK model (PK model A)
+
+PK model A was fit to mean profiles with no interindividual variability, so a
+typical-value solve replicates it directly. We reproduce the oral 2 mg profile
+(the basis of Figure A2) and confirm the published disposition.
+
+```{r pk-a-sim}
+mAt <- rxode2::zeroRe(mA)
+
+t_grid <- c(seq(0, 4, by = 0.05), seq(4.5, 48, by = 0.5))
+ev_oral <- rxode2::et(amt = 2, cmt = "depot", time = 0) |>
+  rxode2::et(t_grid) |>
+  rxode2::et(id = 1)
+sim_oral <- rxode2::rxSolve(mAt, ev_oral)
+
+# A one-puff-per-nostril intranasal 0.28 mg dose (fast-arm fraction 1, so the
+# whole relatively-bioavailable dose enters depot2).
+ev_in <- rxode2::et(amt = 0.28, cmt = "depot2", time = 0) |>
+  rxode2::et(t_grid) |>
+  rxode2::et(id = 1)
+sim_in <- rxode2::rxSolve(mAt, ev_in)
+
+stopifnot(!anyNA(sim_oral$Cc), !anyNA(sim_in$Cc))
+stopifnot(all(sim_oral$Cc >= -1e-6 * max(sim_oral$Cc)))
+```
+
+```{r pk-a-plot, fig.cap = "Azelastine plasma concentration after oral 2 mg and intranasal 0.28 mg (replicates the shape of Dings 2022 Figure A2)."}
+bind_rows(
+  transmute(as.data.frame(sim_oral), time, Cc, route = "Oral 2 mg"),
+  transmute(as.data.frame(sim_in), time, Cc, route = "Intranasal 0.28 mg")
+) |>
+  ggplot(aes(time, Cc, colour = route)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Azelastine (pg/mL)", colour = NULL) +
+  theme_bw()
+```
+
+### PKNCA validation of PK model A
+
+The paper reports a plasma elimination half-life of 18.6 h and an intranasal
+relative bioavailability of 36.8% (Discussion). The terminal half-life implied
+by the model is `log(2) / (CL/F / V1/F)` = `r round(log(2) / (72.9/1960), 1)` h.
+We confirm it with a non-compartmental analysis of the simulated oral profile.
+
+```{r pk-a-nca}
+conc_df <- as.data.frame(sim_oral) |>
+  transmute(id = 1L, time, conc = Cc) |>
+  filter(time <= time[which.max(conc)] | conc >= 1e-6 * max(conc))
+stopifnot(!anyNA(conc_df$conc))
+
+o_conc <- PKNCA::PKNCAconc(conc_df, conc ~ time | id)
+o_dose <- PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, dose = 2),
+                           dose ~ time | id)
+nca_int <- data.frame(start = 0, end = Inf,
+                      cmax = TRUE, tmax = TRUE,
+                      half.life = TRUE, aucinf.obs = TRUE)
+res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = nca_int))
+
+nca <- as.data.frame(res$result)
+hl <- nca$PPORRES[nca$PPTESTCD == "half.life"]
+nca |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "half.life", "aucinf.obs")) |>
+  transmute(`NCA parameter` = recode(PPTESTCD,
+      cmax = "Cmax (pg/mL)", tmax = "Tmax (h)",
+      half.life = "t1/2 (h)", aucinf.obs = "AUC0-inf (pg*h/mL)"),
+    Simulated = signif(PPORRES, 4)) |>
+  knitr::kable()
+
+# Half-life must recover the published 18.6 h (this is numerical, so a tight
+# bound is appropriate).
+stopifnot(abs(hl - 18.6) < 0.5)
+```
+
+## Part 2 -- coupled virus-kinetic / symptom model
+
+The coupled model has two endpoints (`log10_viral_load` and
+`symptom_sum_score`), so each is observed on its own record (specifying `cmt`).
+The ODE clock starts at the time of infection; study treatment and sampling
+begin at diagnosis, `tdiag` (= ALAG) days later, which the model applies as an
+`alag()` on the azelastine dose. We therefore plot against *time since
+treatment* (= infection time - `tdiag`), as in the paper's Figure 4.
+
+```{r coupled-helpers}
+mCt <- rxode2::zeroRe(mC)
+tdiag <- 6.51
+
+# Doses of local intranasal azelastine amount (ug/administration): 0.1% spray
+# delivers 0.28 mL * 1 mg/mL = 280 ug; 0.02% delivers 56 ug.
+dose_ug <- c("0.1%" = 280, "0.02%" = 56)
+
+build_events <- function(amt_ug, per_day, age, sexf, tmax = 24) {
+  per <- switch(as.character(per_day),
+    "0" = numeric(0),
+    "3" = c(0, 6, 12) / 24,
+    "5" = c(0, 4, 8, 12, 16) / 24)
+  obs_t <- seq(0, tmax, by = 0.1)
+  obs <- rbind(
+    data.frame(time = obs_t, amt = 0, evid = 0, cmt = "log10_viral_load"),
+    data.frame(time = obs_t, amt = 0, evid = 0, cmt = "symptom_sum_score"))
+  if (length(per) > 0) {
+    dsch <- sort(as.vector(outer(per, 0:10, "+")))
+    dos <- data.frame(time = dsch, amt = amt_ug, evid = 1, cmt = "depot_kpd")
+    ev <- rbind(dos, obs)
+  } else {
+    ev <- obs
+  }
+  ev <- ev[order(ev$time, -ev$evid), ]
+  ev$id <- 1L
+  ev$AGE <- age
+  ev$SEXF <- sexf
+  ev
+}
+
+solve_scen <- function(...) {
+  s <- rxode2::rxSolve(mCt, build_events(...),
+                       addlKeepsCov = FALSE, covsInterpolation = "locf")
+  s <- as.data.frame(s)
+  s$tt <- s$time - tdiag
+  stopifnot(!anyNA(s$log10_viral_load), !anyNA(s$symptom_sum_score))
+  s
+}
+```
+
+### Figure 4A -- treatment effect
+
+```{r fig4a}
+arms <- bind_rows(
+  mutate(solve_scen(0, 0, 32, 0), arm = "Placebo"),
+  mutate(solve_scen(dose_ug[["0.02%"]], 3, 32, 0), arm = "3x 0.02%"),
+  mutate(solve_scen(dose_ug[["0.1%"]], 3, 32, 0), arm = "3x 0.1%"),
+  mutate(solve_scen(dose_ug[["0.1%"]], 5, 32, 0), arm = "5x 0.1%")
+) |>
+  mutate(arm = factor(arm, levels = c("Placebo", "3x 0.02%", "3x 0.1%", "5x 0.1%")))
+```
+
+```{r fig4a-plot, fig.height = 3.6, fig.cap = "Treatment effect on viral load and symptom sum score for the standard patient (male, 32 y). Replicates Dings 2022 Figure 4A."}
+arms |>
+  select(tt, arm, `Viral load (log cp/mL)` = log10_viral_load,
+         `Symptom sum score` = symptom_sum_score) |>
+  pivot_longer(c(`Viral load (log cp/mL)`, `Symptom sum score`)) |>
+  filter(tt >= -2, tt <= 14) |>
+  ggplot(aes(tt, value, colour = arm)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  geom_hline(data = data.frame(name = "Viral load (log cp/mL)", y = 3.02),
+             aes(yintercept = y), linetype = "dashed") +
+  labs(x = "Time since treatment (days)", y = NULL, colour = NULL) +
+  theme_bw()
+```
+
+The peak viral load of the standard patient reproduces the paper's reported
+value of 7.08e7 cp/mL almost exactly, and the azelastine arms clear the virus
+below the LLOQ (3.02 log cp/mL) sooner than placebo, in the published dose
+order.
+
+```{r fig4a-checks}
+peak_vl_pbo <- max(arms$log10_viral_load[arms$arm == "Placebo"])
+# Paper: peak viral load 7.08e7 cp/mL for placebo -> log10 = 7.85.
+stopifnot(abs(peak_vl_pbo - log10(7.08e7)) < 0.1)
+
+ttl <- function(df) {
+  below <- df$tt[df$log10_viral_load < 3.02 & df$tt > 2]
+  if (length(below)) min(below) else NA_real_
+}
+ttl_tab <- arms |>
+  group_by(arm) |>
+  group_modify(~data.frame(ttl = ttl(.x))) |>
+  ungroup()
+knitr::kable(ttl_tab, col.names = c("Arm", "Days to VL < LLOQ"), digits = 1)
+
+# Clearance is monotone in azelastine intensity (placebo slowest). This is the
+# robust, reproducible ordering; the absolute days track the paper's
+# 10.6 / 9.0 / 8.7 / 8.4 d with a slightly smaller effect size (see Errata).
+ttl_vec <- ttl_tab$ttl
+stopifnot(ttl_vec[1] >= ttl_vec[3], ttl_vec[3] >= ttl_vec[4])
+```
+
+### Figure 4B -- age effect
+
+```{r fig4b}
+ages <- bind_rows(
+  mutate(solve_scen(dose_ug[["0.1%"]], 3, 19, 0), grp = "19 years"),
+  mutate(solve_scen(dose_ug[["0.1%"]], 3, 32, 0), grp = "32 years"),
+  mutate(solve_scen(dose_ug[["0.1%"]], 3, 57, 0), grp = "57 years")
+)
+```
+
+```{r fig4b-plot, fig.height = 3.6, fig.cap = "Age effect (3x 0.1% azelastine, male). Older patients decline more slowly. Replicates Dings 2022 Figure 4B."}
+ages |>
+  select(tt, grp, `Viral load (log cp/mL)` = log10_viral_load,
+         `Symptom sum score` = symptom_sum_score) |>
+  pivot_longer(c(`Viral load (log cp/mL)`, `Symptom sum score`)) |>
+  filter(tt >= -2, tt <= 14) |>
+  ggplot(aes(tt, value, colour = grp)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  geom_hline(data = data.frame(name = "Viral load (log cp/mL)", y = 3.02),
+             aes(yintercept = y), linetype = "dashed") +
+  labs(x = "Time since treatment (days)", y = NULL, colour = NULL) +
+  theme_bw()
+```
+
+```{r fig4b-check}
+# Paper: "Patients aged 57 years did not reach a viral load below the LLOQ after
+# 11 days" while younger patients do. Treatment runs to day 11; check the VL at
+# day 11 (post-treatment) for the 57 y vs the 19 y patient.
+vl11 <- function(df) df$log10_viral_load[which.min(abs(df$tt - 11))]
+vl11_57 <- vl11(filter(ages, grp == "57 years"))
+vl11_19 <- vl11(filter(ages, grp == "19 years"))
+stopifnot(vl11_57 > 3.02, vl11_19 < 3.02)
+```
+
+### Figure 4C -- sex effect
+
+Male patients show a marginally higher peak symptom score than females (the
+paper reports 38.4 vs 37.8 for the standard patient). The curves are nearly
+superimposed, as in Figure 4C.
+
+```{r fig4c}
+sexes <- bind_rows(
+  mutate(solve_scen(dose_ug[["0.1%"]], 3, 32, 0), grp = "male"),
+  mutate(solve_scen(dose_ug[["0.1%"]], 3, 32, 1), grp = "female")
+)
+peak_m <- max(sexes$symptom_sum_score[sexes$grp == "male"])
+peak_f <- max(sexes$symptom_sum_score[sexes$grp == "female"])
+# Male peak symptom exceeds female (direction of the sex covariate).
+stopifnot(peak_m > peak_f)
+```
+
+```{r fig4c-plot, fig.height = 3.6, fig.cap = "Sex effect (3x 0.1% azelastine, 32 y). Replicates Dings 2022 Figure 4C."}
+sexes |>
+  select(tt, grp, `Viral load (log cp/mL)` = log10_viral_load,
+         `Symptom sum score` = symptom_sum_score) |>
+  pivot_longer(c(`Viral load (log cp/mL)`, `Symptom sum score`)) |>
+  filter(tt >= -2, tt <= 14) |>
+  ggplot(aes(tt, value, colour = grp)) +
+  geom_line() +
+  facet_wrap(~name, scales = "free_y") +
+  labs(x = "Time since treatment (days)", y = NULL, colour = NULL) +
+  theme_bw()
+```
+
+### Typical vs population-mean symptom peak
+
+The viral-load trajectory carries no interindividual variability (only the
+infection-to-diagnosis lag does), so its typical-value solve matches the paper's
+curves directly. The symptom sum score, however, carries a large lognormal IIV
+on `EmaxI` (78.7% CV). The paper's Figure 4 "average patient" symptom curve
+therefore reflects the population **mean**, which the lognormal inflates above
+the typical-value (median) peak. A small cohort reproduces the published
+peak of ~38.4.
+
+```{r sym-cohort}
+rxode2::rxSetSeed(1234)
+n_sub <- 150L
+tt_obs <- seq(0, 24, by = 0.2)
+obs <- rbind(
+  data.frame(time = tt_obs, amt = 0, evid = 0, cmt = "log10_viral_load"),
+  data.frame(time = tt_obs, amt = 0, evid = 0, cmt = "symptom_sum_score"))
+dsch <- sort(as.vector(outer(c(0, 6, 12) / 24, 0:10, "+")))
+dos <- data.frame(time = dsch, amt = dose_ug[["0.1%"]], evid = 1, cmt = "depot_kpd")
+ev1 <- rbind(dos, obs)
+ev1 <- ev1[order(ev1$time, -ev1$evid), ]
+ev <- do.call(rbind, lapply(seq_len(n_sub), function(i) {
+  e <- ev1; e$id <- i; e
+}))
+ev$AGE <- 32
+ev$SEXF <- 0
+
+old <- options(nlmixr2lib.expectFailedSubjects = TRUE)
+sim_cohort <- rxode2::rxSolve(mC, ev,
+                              addlKeepsCov = FALSE, covsInterpolation = "locf")
+options(old)
+sim_cohort <- as.data.frame(sim_cohort)
+failed <- unique(sim_cohort$id[is.na(sim_cohort$symptom_sum_score)])
+stopifnot(length(failed) / n_sub < 0.05)
+sim_ok <- sim_cohort[!sim_cohort$id %in% failed, ]
+
+peak_sym <- sim_ok |>
+  group_by(id) |>
+  summarise(ps = max(symptom_sum_score), .groups = "drop")
+mean_peak <- mean(peak_sym$ps)
+median_peak <- median(peak_sym$ps)
+cat(sprintf("typical (median) peak symptom = %.1f; population mean = %.1f (paper 38.4)\n",
+            median_peak, mean_peak))
+# The population mean peak sits near the paper's 38.4; the median is lower.
+stopifnot(mean_peak > 36, mean_peak < 42, median_peak < mean_peak)
+```
+
+## Assumptions and deviations
+
+* **Two PK models.** The paper develops a plasma PK model (model A, packaged as
+  `Dings_2022_azelastine`) and a separate local-amount model (model B) used to
+  drive the drug effect in the coupled model. Model B is embedded in
+  `Dings_2022_azelastine_covid` as a K-PD body-amount compartment (`depot_kpd`)
+  cleared at the nasal mucociliary-clearance rate (kel 49.9 /day, t1/2 20 min,
+  Schipper 1991), with 100% bioavailability as the authors assumed for one puff
+  per nostril.
+* **Dose amounts.** The CARVIN regimen is two puffs (one per nostril, 140 uL/puff
+  -> 0.28 mL) three times daily. The modelled local intranasal amount is the full
+  formulation amount: 280 ug for 0.1% and 56 ug for 0.02% azelastine. Exact
+  dosing times were not recorded; the authors assumed 08:00/14:00/20:00, which we
+  render as doses at 0/6/12 h within each day (a 12 h overnight gap).
+* **Time origin and the infection-to-diagnosis lag.** The ODE clock is the time
+  of infection. Treatment and sampling begin at diagnosis, `tdiag` (= ALAG, 6.51
+  days typical) later, applied as `alag()` on the azelastine dose. Figures are
+  plotted against *time since treatment* = infection time - `tdiag`.
+* **EC50A discrepancy.** Table 2 reports the fitted intranasal-amount EC50A as
+  0.0629 ug; the Discussion quotes a derived 0.848 ug ("0.28 mL of a 7.24 uM
+  formulation"). The packaged value is the fitted Table 2 estimate.
+* **Symptom residual error.** The proportional residual on the symptom sum score
+  was estimated at the boundary (PE ~ 1e-9 % CV) and is encoded as such; it is
+  effectively zero.
+* **Symptom peak: mean vs typical.** The paper's Figure 4 "average patient"
+  symptom curve reflects the population mean. Because `EmaxI` carries a 78.7% CV
+  lognormal IIV, the typical-value (median) peak (~35) is below the mean (~39);
+  the mean reproduces the published ~38.4. The viral-load curves carry no such
+  IIV and match the typical-value solve directly.
+* **Azelastine effect size on time-to-clearance.** The reproduced times to viral
+  load below the LLOQ follow the published dose order (placebo slowest), but the
+  placebo-to-azelastine difference is somewhat smaller than the paper's digitised
+  figure values (10.6 -> 8.7 days for placebo -> 3x 0.1%). The viral peak,
+  age-57 non-clearance, and the symptom/viral/infected-cell peak lags reproduce
+  to within digitisation tolerance.
+* **Fixed virus-kinetic constants** are from Goyal et al. 2020 (the paper's
+  reference 14) as tabulated in Dings 2022 Table 2; only beta, gamma and ALAG were
+  re-estimated for CARVIN.
+```
