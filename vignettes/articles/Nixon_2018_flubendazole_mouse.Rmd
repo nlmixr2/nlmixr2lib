@@ -1,0 +1,780 @@
+---
+title: "Flubendazole (Nixon 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Flubendazole (Nixon 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Nixon_2018_flubendazole_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Nixon_2018_flubendazole_mouse"))$description`
+* Article: [Antimicrob Agents Chemother 2018;62(4):e01909-17](https://doi.org/10.1128/AAC.01909-17) ([PMC5913986](https://pmc.ncbi.nlm.nih.gov/articles/PMC5913986/))
+
+# Population
+
+Nixon et al. (2018) evaluated an amorphous solid drug nanodispersion of
+flubendazole (Janssen Pharmaceuticals batch BREC-1113-070; 0.6 mg/mL active
+flubendazole in 0.5% methylcellulose) in a murine model of cryptococcal
+meningoencephalitis. Male CD1 mice weighing 20-30 g (Charles River) were
+inoculated with 3 x 10^8 CFU of *Cryptococcus neoformans* var. *grubii* H99
+(ATCC 208821) in 0.25 mL, and oral flubendazole therapy was initiated 24 h
+postinoculation. Across 50 *C. neoformans* isolates, modal MICs were 0.125 mg/L
+(EUCAST; range 0.03-0.25 mg/L) and 0.06 mg/L (CLSI; range 0.03-0.125 mg/L;
+Table 1).
+
+Single-dose pharmacokinetics were characterized across two independent
+serial-sacrifice experiments at oral doses of 2, 4, 6, 8, and 12 mg/kg (groups
+of 3 mice sacrificed at 0.5, 1, 2, 8, and 24 h after the first dose; Figure
+3A-B). Pharmacodynamics were characterized across three independent
+dose-finding experiments (2, 4, 6, 8, and 12 mg/kg q24h, plus untreated
+controls; 3 mice sacrificed per group at 2, 24, 48, 96, 144, and 168 h
+postinoculation; Figure 4) and a fourth dose-fractionation experiment comparing
+12 mg/kg q24h against 6 mg/kg q12h. The maximum dose (12 mg/kg/day) was bounded
+by the 20 mL/kg oral dosing-volume limit in mice. Plasma and cerebrum
+flubendazole concentrations were quantified by LC-MS/MS (standard curve
+0.0005-8.0 mg/L, LLOQ 0.0005 mg/L, overall CV 12.7%, intra- and interday
+variation < 12%). Brain fungal burden was enumerated by plating serial 10-fold
+dilutions of brain homogenates onto YPD agar with chloramphenicol.
+
+The same metadata is available programmatically via
+`readModelDb("Nixon_2018_flubendazole_mouse")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline next to each `ini()` line in
+`inst/modeldb/specificDrugs/Nixon_2018_flubendazole_mouse.R`. Table 2 of Nixon
+et al. (2018) summarizes the nonparametric Pmetrics (NPAG) marginal
+distributions by Mean, Median, and SD. The Table 2 **medians** are carried as
+the typical values (`exp(ltheta)` is the log-normal median and reproduces both
+Figure 4 and the published 1:4.44 serum:cerebrum AUC ratio; see the Mean vs.
+Median comparison below). Independent log-normal IIV variances are moment-matched
+to the Table 2 marginal CVs as `omega^2 = log(1 + (SD / Mean)^2)`.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`Ka`) | `log(14.895)` (1/h) | Table 2, `Ka (h-1)` median = 14.895 (mean 11.312, SD 6.594) |
+| `lcl` (`SCL/F`) | `log(0.026)` (L/h) | Table 2, `SCL/F (liters/h)` median = 0.026 (mean 0.039, SD 0.031); Results text |
+| `lvc` (`Vc/F`) | `log(0.069)` (L) | Table 2, `Vc/F (liters)` median = 0.069 (mean 0.051, SD 0.033) |
+| `lk12` (`Kcp`) | `log(15.404)` (1/h) | Table 2, `Kcp (h-1)` median = 15.404 (mean 15.741, SD 6.806) |
+| `lk21` (`Kpc`) | `log(16.915)` (1/h) | Table 2, `Kpc (h-1)` median = 16.915 (mean 16.997, SD 5.962) |
+| `lk_central_brain` (`Kcb`) | `log(0.594)` (1/h) | Table 2, `Kcb (h-1)` median = 0.594 (mean 3.446, SD 4.709) |
+| `lk_brain_central` (`Kbc`) | `log(0.056)` (1/h) | Table 2, `Kbc (h-1)` median = 0.056 (mean 0.056, SD 0.030) |
+| `lv_brain` (`Vb/F`) | `log(0.146)` (L) | Table 2, `Vb/F (liters)` median = 0.146 (mean 0.277, SD 0.335) |
+| `lkgrow` (`Kgmax`) | `log(0.098)` (1/h) | Table 2, `Kgmax` median = 0.098 (mean 0.107, SD 0.025); natural-log rate per Eq. 5 |
+| `lhill` (`Hg`) | `log(5.096)` (unitless) | Table 2, `Hg` median = 5.096 (mean 10.338, SD 9.782) |
+| `lec50` (`C50g`) | `log(1.681)` (mg/L) | Table 2, `C50g` median = 1.681 (mean 2.036, SD 1.517); unit `mg/liter` per Methods |
+| `lbmax` (`POPMAX`) | `log(427055621.187)` (CFU/g) | Table 2, `POPMAX (CFU/g)` median = 427,055,621.187 (mean 982,934,669.178, SD 2,281,967,059.602) |
+| `lrbase` (`IC`) | `log(116.462)` (CFU/g) | Table 2, `IC (CFU/g)` median = 116.462 (mean 102.255, SD 60.966) |
+| `etalka`..`etalrbase` (13 etas) | `log(1 + (SD/Mean)^2)` | Table 2, Mean and SD columns (diagonal log-normal approximation) |
+| `propSd`, `propSd_Cbrain` | `fixed(0.127)` (fraction) | Materials and Methods, LC-MS/MS overall CV = 12.7% (model residual error not published) |
+| `addSd_cfu`, `propSd_cfu` | `fixed(0)` | Materials and Methods (PD residual error not published) |
+| `d/dt(depot)` | Eq. 1 | Materials and Methods, `Mathematical modeling`, Equation 1 |
+| `d/dt(central)` | Eq. 2 | Materials and Methods, `Mathematical modeling`, Equation 2 |
+| `d/dt(peripheral1)` | Eq. 3 | Materials and Methods, `Mathematical modeling`, Equation 3 |
+| `d/dt(brain)` | Eq. 4 (corrected) | Materials and Methods, Equation 4 (uses `Kcb`/`Kbc` to match Eq. 2 and Table 2; see Assumptions) |
+| `d/dt(cfu)` | Eq. 5 (corrected) | Materials and Methods, Equation 5 (uses brain concentration `brain / v_brain`; see Assumptions) |
+
+# Virtual cohort
+
+Original individual mouse observations are not publicly available. Below we
+construct:
+
+1. A deterministic reference mouse (25 g, the midpoint of the published 20-30 g
+   CD1 weight range) to verify exact PK mass-balance identities and reproduce
+   the Figure 4 population-predicted PD curves.
+2. Virtual cohorts of 100 mice per dose arm (weights drawn uniformly from
+   20-30 g) for single-dose PK (0-24 h across 2, 4, 6, 8, and 12 mg/kg) and
+   multi-dose PK-PD (0-168 h across Controls, 4, 8, and 12 mg/kg q24h initiated
+   at 24 h).
+
+```{r cohort}
+set.seed(201804)
+
+mod <- readModelDb("Nixon_2018_flubendazole_mouse")
+ui <- rxode2::rxode(mod)
+ui_typ <- rxode2::zeroRe(ui)
+
+wt_typical_kg <- 0.025 # 25 g midpoint of reported 20-30 g CD1 mice
+n_per_arm <- 100L      # <= 200 per arm
+
+make_single_dose_events <- function(dose_mg_kg, wt_vec, obs_times, id_offset = 0L) {
+  n <- length(wt_vec)
+  ids <- id_offset + seq_len(n)
+  trt <- sprintf("%g mg/kg", dose_mg_kg)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = dose_mg_kg * wt_vec,
+    evid = 1L,
+    cmt = "depot",
+    dvid = NA_integer_,
+    treatment = trt,
+    dose_mg_kg = dose_mg_kg
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L,
+      treatment = trt,
+      dose_mg_kg = dose_mg_kg
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+
+make_multidose_events <- function(dose_mg_kg, wt_vec, obs_times,
+                                  dose_times = seq(24, 144, by = 24),
+                                  trt_label = NULL, id_offset = 0L) {
+  n <- length(wt_vec)
+  ids <- id_offset + seq_len(n)
+  trt <- if (is.null(trt_label)) {
+    if (dose_mg_kg == 0) "Controls" else sprintf("%g mg/kg/day", dose_mg_kg)
+  } else {
+    trt_label
+  }
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L,
+      treatment = trt,
+      dose_mg_kg = dose_mg_kg
+    )
+  if (dose_mg_kg > 0) {
+    doses <- tidyr::crossing(
+      tibble::tibble(id = ids, wt_kg = wt_vec),
+      time = dose_times
+    ) |>
+      dplyr::mutate(
+        amt = dose_mg_kg * wt_kg,
+        evid = 1L,
+        cmt = "depot",
+        dvid = NA_integer_,
+        treatment = trt,
+        dose_mg_kg = dose_mg_kg
+      ) |>
+      dplyr::select(-wt_kg)
+    out <- dplyr::bind_rows(doses, obs)
+  } else {
+    out <- obs
+  }
+  out |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+
+# Single-dose PK grid (0-24 h; dense early points resolve rapid absorption Ka = 14.9 /h)
+pk_doses <- c(2, 4, 6, 8, 12)
+pk_times <- sort(unique(c(
+  seq(0, 1, by = 0.02),
+  seq(1, 4, by = 0.25),
+  seq(4, 24, by = 0.5),
+  0.5, 1, 2, 8, 24
+)))
+
+ev_pk_typ <- dplyr::bind_rows(lapply(seq_along(pk_doses), function(i) {
+  make_single_dose_events(pk_doses[i], wt_typical_kg, pk_times, id_offset = i - 1L)
+}))
+stopifnot(!anyDuplicated(unique(ev_pk_typ[, c("id", "time", "evid")])))
+
+ev_pk_pop <- dplyr::bind_rows(lapply(seq_along(pk_doses), function(i) {
+  wt_draw <- runif(n_per_arm, 0.020, 0.030)
+  make_single_dose_events(pk_doses[i], wt_draw, pk_times, id_offset = (i - 1L) * n_per_arm)
+}))
+stopifnot(!anyDuplicated(unique(ev_pk_pop[, c("id", "time", "evid")])))
+
+# Multi-dose PK-PD grid (0-168 h; treatment initiated at 24 h, 6 q24h doses).
+# Include fine post-dose times for typical-value PKNCA peak resolution.
+pd_doses <- c(0, 4, 8, 12)
+dose_times_q24 <- seq(24, 144, by = 24)
+post_dose_offsets <- c(0.02, 0.05, 0.1, 0.2, 0.35, 0.5, 1, 2)
+pd_times_typ <- sort(unique(c(
+  seq(0, 168, by = 1),
+  as.numeric(outer(dose_times_q24, post_dose_offsets, "+"))
+)))
+pd_times_pop <- seq(0, 168, by = 2)
+
+ev_pd_typ <- dplyr::bind_rows(lapply(seq_along(pd_doses), function(i) {
+  make_multidose_events(pd_doses[i], wt_typical_kg, pd_times_typ, id_offset = i - 1L)
+}))
+stopifnot(!anyDuplicated(unique(ev_pd_typ[, c("id", "time", "evid")])))
+
+ev_pd_pop <- dplyr::bind_rows(lapply(seq_along(pd_doses), function(i) {
+  wt_draw <- runif(n_per_arm, 0.020, 0.030)
+  make_multidose_events(pd_doses[i], wt_draw, pd_times_pop, id_offset = (i - 1L) * n_per_arm)
+}))
+stopifnot(!anyDuplicated(unique(ev_pd_pop[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+# Typical-value (deterministic) simulations with tight tolerances
+sim_pk_typ <- rxode2::rxSolve(
+  ui_typ, events = ev_pk_typ,
+  keep = c("treatment", "dose_mg_kg"),
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+sim_pd_typ <- rxode2::rxSolve(
+  ui_typ, events = ev_pd_typ,
+  keep = c("treatment", "dose_mg_kg"),
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+# Also evaluate the Table 2 MEAN parameter set deterministically for comparison
+p_mean <- c(
+  lka = log(11.312), lcl = log(0.039), lvc = log(0.051),
+  lk12 = log(15.741), lk21 = log(16.997),
+  lk_central_brain = log(3.446), lk_brain_central = log(0.056),
+  lv_brain = log(0.277), lkgrow = log(0.107), lhill = log(10.338),
+  lec50 = log(2.036), lbmax = log(982934669.178), lrbase = log(102.255)
+)
+sim_pd_mean <- rxode2::rxSolve(
+  ui_typ, events = ev_pd_typ, params = p_mean,
+  keep = c("treatment", "dose_mg_kg"),
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+# Stochastic population simulations (100 mice per arm)
+sim_pk_pop <- rxode2::rxSolve(
+  ui, events = ev_pk_pop,
+  keep = c("treatment", "dose_mg_kg"),
+  maxsteps = 1e6, returnType = "data.frame"
+)
+
+sim_pd_pop <- rxode2::rxSolve(
+  ui, events = ev_pd_pop,
+  keep = c("treatment", "dose_mg_kg"),
+  maxsteps = 1e6, returnType = "data.frame"
+)
+
+# Basic numerical integrity checks
+stopifnot(
+  !anyNA(sim_pk_typ$Cc), !anyNA(sim_pk_typ$Cbrain),
+  !anyNA(sim_pd_typ$cfu), all(sim_pd_typ$cfu > 0),
+  !anyNA(sim_pk_pop$Cc), !anyNA(sim_pk_pop$Cbrain),
+  !anyNA(sim_pd_pop$cfu), all(sim_pd_pop$cfu > 0),
+  all(sim_pk_typ$Cc >= -1e-6 * max(sim_pk_typ$Cc)),
+  all(sim_pk_typ$Cbrain >= -1e-6 * max(sim_pk_typ$Cbrain)),
+  all(sim_pk_pop$Cc >= -1e-6 * max(sim_pk_pop$Cc)),
+  all(sim_pk_pop$Cbrain >= -1e-6 * max(sim_pk_pop$Cbrain))
+)
+```
+
+## Exact linear PK identities and dose-fractionation check
+
+For a linear mammillary PK system integrated to complete washout, two exact
+identities hold:
+
+1. $\text{AUC}_{0-\infty,\text{plasma}} = \text{Dose} / (\text{SCL}/F)$.
+2. $\text{AUC}_{0-\infty,\text{brain}} / \text{AUC}_{0-\infty,\text{plasma}} = (K_{cb} / K_{bc}) \cdot (V_c / V_b)$.
+
+```{r identities}
+# Long washout check (0-1000 h) on a single 12 mg/kg (0.30 mg) dose with fine
+# early sampling to resolve rapid oral absorption (Ka = 14.895 /h).
+ev_wash <- make_single_dose_events(
+  12, wt_typical_kg,
+  obs_times = sort(unique(c(
+    seq(0, 1, by = 0.005),
+    seq(1, 10, by = 0.05),
+    seq(10, 100, by = 0.25),
+    seq(100, 1000, by = 1)
+  )))
+)
+sim_wash <- rxode2::rxSolve(
+  ui_typ, events = ev_wash,
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+auc_plasma_inf <- trap(sim_wash$time, sim_wash$Cc)
+auc_brain_inf <- trap(sim_wash$time, sim_wash$Cbrain)
+
+exact_auc_plasma <- (12 * wt_typical_kg) / 0.026
+exact_brain_plasma_ratio <- (0.594 / 0.056) * (0.069 / 0.146)
+
+# Measured relative errors ~6.6e-6 (plasma) and ~2.0e-6 (ratio); 1e-4 gives >15x headroom
+stopifnot(
+  abs(auc_plasma_inf / exact_auc_plasma - 1) < 1e-4,
+  abs((auc_brain_inf / auc_plasma_inf) / exact_brain_plasma_ratio - 1) < 1e-4
+)
+
+# Dose-fractionation check (Results: 12 mg/kg q24h vs 6 mg/kg q12h produced
+# similar antifungal effect, supporting AUC as the linked PK-PD index).
+ev_frac <- dplyr::bind_rows(
+  make_multidose_events(12, wt_typical_kg, pd_times_typ,
+                        dose_times = seq(24, 144, by = 24),
+                        trt_label = "12 mg/kg q24h", id_offset = 0L),
+  make_multidose_events(6, wt_typical_kg, pd_times_typ,
+                        dose_times = seq(24, 156, by = 12),
+                        trt_label = "6 mg/kg q12h", id_offset = 1L)
+)
+sim_frac <- rxode2::rxSolve(
+  ui_typ, events = ev_frac, keep = "treatment",
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+frac_168 <- sim_frac |>
+  dplyr::filter(time == 168) |>
+  dplyr::mutate(log10_cfu = log10(cfu)) |>
+  dplyr::select(treatment, log10_cfu)
+
+frac_168 |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Predicted 168 h fungal burden (log10 CFU/g)" = log10_cfu
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value dose-fractionation check (25 g mouse).")
+```
+
+# Replicate published figures
+
+## Figure 3A -- Mouse plasma pharmacokinetics
+
+```{r figure-3a, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 3A of Nixon 2018: mouse plasma concentration-time profiles
+# across 2, 4, 6, 8, and 12 mg/kg oral flubendazole (0-24 h).
+dose_levels <- sprintf("%g mg/kg", pk_doses)
+
+pk_plasma_vpc <- sim_pk_pop |>
+  dplyr::mutate(treatment = factor(treatment, levels = dose_levels)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+pk_plasma_typ <- sim_pk_typ |>
+  dplyr::mutate(treatment = factor(treatment, levels = dose_levels))
+
+ggplot() +
+  geom_ribbon(
+    data = pk_plasma_vpc,
+    aes(x = time, ymin = Q05, ymax = Q95, fill = treatment),
+    alpha = 0.12
+  ) +
+  geom_line(
+    data = pk_plasma_typ,
+    aes(x = time, y = Cc, colour = treatment),
+    linewidth = 0.9
+  ) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  coord_cartesian(ylim = c(0, 4)) +
+  labs(
+    x = "Time (h)",
+    y = "Flubendazole plasma concentration (mg/L)",
+    colour = "Dose",
+    fill = "Dose",
+    title = "Figure 3A -- Mouse plasma flubendazole PK (0-24 h)",
+    caption = "Replicates Figure 3A of Nixon 2018. Solid lines: typical 25 g mouse; shaded bands: simulated 5th-95th percentiles (n = 100/arm)."
+  ) +
+  theme_bw()
+```
+
+## Figure 3B -- Mouse brain pharmacokinetics
+
+```{r figure-3b, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 3B of Nixon 2018: mouse cerebrum concentration-time
+# profiles across 2, 4, 6, 8, and 12 mg/kg oral flubendazole (0-24 h).
+pk_brain_vpc <- sim_pk_pop |>
+  dplyr::mutate(treatment = factor(treatment, levels = dose_levels)) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cbrain, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cbrain, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cbrain, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot() +
+  geom_ribbon(
+    data = pk_brain_vpc,
+    aes(x = time, ymin = Q05, ymax = Q95, fill = treatment),
+    alpha = 0.12
+  ) +
+  geom_line(
+    data = pk_plasma_typ,
+    aes(x = time, y = Cbrain, colour = treatment),
+    linewidth = 0.9
+  ) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  coord_cartesian(ylim = c(0, 4)) +
+  labs(
+    x = "Time (h)",
+    y = "Flubendazole brain concentration (mg/L, ~= ug/g)",
+    colour = "Dose",
+    fill = "Dose",
+    title = "Figure 3B -- Mouse brain flubendazole PK (0-24 h)",
+    caption = "Replicates Figure 3B of Nixon 2018. Solid lines: typical 25 g mouse; shaded bands: simulated 5th-95th percentiles (n = 100/arm)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Murine brain fungal burden pharmacodynamics
+
+```{r figure-4, fig.width = 7.5, fig.height = 5.5}
+# Replicates Figure 4A-D of Nixon 2018: brain fungal burden (log10 CFU/g) over
+# 0-168 h for Controls, 4, 8, and 12 mg/kg/day oral flubendazole initiated at
+# 24 h postinoculation.
+pd_levels <- c("Controls", "4 mg/kg/day", "8 mg/kg/day", "12 mg/kg/day")
+
+pd_vpc <- sim_pd_pop |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = pd_levels),
+    log10_cfu = log10(cfu)
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = quantile(log10_cfu, 0.05, na.rm = TRUE),
+    Q50 = quantile(log10_cfu, 0.50, na.rm = TRUE),
+    Q95 = quantile(log10_cfu, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+pd_typ_plot <- sim_pd_typ |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = pd_levels),
+    log10_cfu = log10(cfu)
+  )
+
+pd_mean_plot <- sim_pd_mean |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = pd_levels),
+    log10_cfu = log10(cfu)
+  )
+
+ggplot() +
+  geom_ribbon(
+    data = pd_vpc,
+    aes(x = time, ymin = Q05, ymax = Q95),
+    fill = "grey70", alpha = 0.45
+  ) +
+  geom_line(
+    data = pd_mean_plot,
+    aes(x = time, y = log10_cfu, linetype = "Table 2 Mean"),
+    colour = "firebrick", linewidth = 0.7
+  ) +
+  geom_line(
+    data = pd_typ_plot,
+    aes(x = time, y = log10_cfu, linetype = "Table 2 Median (packaged)"),
+    colour = "black", linewidth = 0.95
+  ) +
+  facet_wrap(~treatment, ncol = 2) +
+  scale_x_continuous(breaks = seq(0, 168, by = 24)) +
+  scale_y_continuous(breaks = seq(0, 10, by = 1), limits = c(0, 10)) +
+  scale_linetype_manual(
+    name = "Typical-value curve",
+    values = c("Table 2 Median (packaged)" = "solid", "Table 2 Mean" = "dashed")
+  ) +
+  labs(
+    x = "Time (h)",
+    y = "Cerebral fungal burden (log10 CFU/g)",
+    title = "Figure 4 -- Murine cryptococcal meningoencephalitis PD (0-168 h)",
+    caption = "Replicates Figure 4 of Nixon 2018. Solid black: packaged Table 2 median typical values; dashed red: Table 2 means; shaded: simulated 5th-95th percentiles (n = 100/arm)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Nixon et al. (2018) do not tabulate per-dose NCA parameters (Cmax, Tmax, AUC,
+half-life), but report in the Results text that the ratio of serum AUC to
+cerebrum AUC in mice was **1:4.44**. Below we run PKNCA on both plasma (`Cc`)
+and brain (`Cbrain`) concentration-time profiles across all five single-dose
+levels (0-24 h) for the virtual cohort, and on the 24-168 h multi-dose
+treatment window (typical 25 g mouse) to cross-check the cerebrum:plasma AUC
+ratio directly via PKNCA.
+
+```{r pknca}
+# Single-dose (0-24 h) PKNCA on plasma (Cc) and brain (Cbrain)
+dose_pk_df <- ev_pk_pop |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(id = as.integer(as.character(id))) |>
+  dplyr::select(id, time, amt, treatment)
+
+# Plasma concentrations -- filter only !is.na(Cc) and guarantee time = 0
+sim_nca_plasma <- sim_pk_pop |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = as.integer(as.character(id)), Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca_plasma <- dplyr::bind_rows(
+  sim_nca_plasma,
+  sim_nca_plasma |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+# Brain concentrations -- filter only !is.na(Cbrain) and guarantee time = 0
+sim_nca_brain <- sim_pk_pop |>
+  dplyr::filter(!is.na(Cbrain)) |>
+  dplyr::mutate(id = as.integer(as.character(id)), Cbrain = pmax(Cbrain, 0)) |>
+  dplyr::select(id, time, Cbrain, treatment)
+
+sim_nca_brain <- dplyr::bind_rows(
+  sim_nca_brain,
+  sim_nca_brain |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cbrain = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_plasma_obj <- PKNCA::PKNCAconc(
+  sim_nca_plasma, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+conc_brain_obj <- PKNCA::PKNCAconc(
+  sim_nca_brain, Cbrain ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_pk_obj <- PKNCA::PKNCAdose(
+  dose_pk_df, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_plasma <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_plasma_obj, dose_pk_obj, intervals = intervals_sd))
+nca_brain <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_brain_obj, dose_pk_obj, intervals = intervals_sd))
+
+summarize_nca <- function(res_obj, matrix_label) {
+  as.data.frame(res_obj$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+    dplyr::group_by(treatment, PPTESTCD) |>
+    dplyr::summarise(
+      med = median(PPORRES, na.rm = TRUE),
+      q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+      q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(
+      summary_str = sprintf("%.2f (%.2f-%.2f)", med, q05, q95),
+      matrix = matrix_label
+    ) |>
+    dplyr::select(matrix, treatment, PPTESTCD, summary_str) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+    dplyr::mutate(treatment = factor(treatment, levels = dose_levels)) |>
+    dplyr::arrange(treatment)
+}
+
+nca_sd_table <- dplyr::bind_rows(
+  summarize_nca(nca_plasma, "Plasma (Cc)"),
+  summarize_nca(nca_brain, "Brain (Cbrain)")
+) |>
+  dplyr::select(matrix, treatment, cmax, tmax, auclast)
+
+nca_sd_table |>
+  dplyr::rename(
+    "Matrix" = matrix,
+    "Dose" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-24 (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose (0-24 h) PKNCA summary across 2-12 mg/kg oral flubendazole in virtual CD1 mice (median [5th-95th percentile], n = 100/arm)."
+  )
+```
+
+## Multi-dose cerebrum:plasma AUC ratio and comparison against published metrics
+
+```{r nca-compare}
+# Multi-dose (24-168 h) PKNCA on the typical 25 g mouse at 12 mg/kg q24h
+ev_md12 <- ev_pd_typ |> dplyr::filter(dose_mg_kg == 12)
+sim_md12 <- sim_pd_typ |> dplyr::filter(dose_mg_kg == 12)
+
+dose_md12_rel <- ev_md12 |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(id = as.integer(as.character(id)), time = time - 24) |>
+  dplyr::select(id, time, amt, treatment)
+
+# Shift time relative to first dose (t_rel = time - 24, so treatment runs 0-144 h)
+# so PKNCA's AUC interval starts cleanly at 0 with a time = 0 observation.
+conc_md12_plasma <- sim_md12 |>
+  dplyr::filter(time >= 24, !is.na(Cc)) |>
+  dplyr::mutate(id = as.integer(as.character(id)), time = time - 24, Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_md12_brain <- sim_md12 |>
+  dplyr::filter(time >= 24, !is.na(Cbrain)) |>
+  dplyr::mutate(id = as.integer(as.character(id)), time = time - 24, Cbrain = pmax(Cbrain, 0)) |>
+  dplyr::select(id, time, Cbrain, treatment)
+
+intervals_md <- data.frame(start = 0, end = 144, auclast = TRUE)
+nca_md_plasma <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_md12_plasma, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_md12_rel, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = intervals_md
+))
+nca_md_brain <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_md12_brain, Cbrain ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_md12_rel, amt ~ time | treatment + id, doseu = "mg"),
+  intervals = intervals_md
+))
+
+auc_md_plasma <- as.data.frame(nca_md_plasma$result)$PPORRES[1]
+auc_md_brain <- as.data.frame(nca_md_brain$result)$PPORRES[1]
+ratio_md_typ <- auc_md_brain / auc_md_plasma
+
+# Table 2 mean ratio over the same 24-168 h window for contrast
+sim_md12_mean <- sim_pd_mean |> dplyr::filter(dose_mg_kg == 12, time >= 24)
+ratio_md_mean <- trap(sim_md12_mean$time, sim_md12_mean$Cbrain) /
+  trap(sim_md12_mean$time, sim_md12_mean$Cc)
+
+# 168 h fungal burden values (log10 CFU/g) for typical 25 g mouse
+pd168 <- sim_pd_typ |>
+  dplyr::filter(time == 168) |>
+  dplyr::mutate(log10_cfu = log10(cfu)) |>
+  dplyr::select(dose_mg_kg, log10_cfu)
+
+cfu_ctrl_168 <- pd168$log10_cfu[pd168$dose_mg_kg == 0]
+cfu_4_168 <- pd168$log10_cfu[pd168$dose_mg_kg == 4]
+cfu_8_168 <- pd168$log10_cfu[pd168$dose_mg_kg == 8]
+cfu_12_168 <- pd168$log10_cfu[pd168$dose_mg_kg == 12]
+reduction_12 <- cfu_ctrl_168 - cfu_12_168
+
+# Deterministic validation gates against Nixon 2018 Results and Figure 4
+stopifnot(
+  abs(ratio_md_typ - 4.44) / 4.44 < 0.05,  # observed 4.43 vs 4.44 (-0.1%)
+  reduction_12 > 2.0 && reduction_12 < 3.0, # Results: "~2- to 3-log reduction"
+  abs(cfu_ctrl_168 - 8.53) < 0.1,
+  abs(cfu_8_168 - 7.88) < 0.1,
+  abs(cfu_12_168 - 5.88) < 0.1
+)
+
+comparison_tbl <- tibble::tribble(
+  ~metric, ~published, ~simulated_median, ~simulated_mean, ~note,
+  "Cerebrum:plasma AUC ratio (24-168 h)",
+  "4.44",
+  sprintf("%.2f (%+.1f%%)", ratio_md_typ, 100 * (ratio_md_typ - 4.44) / 4.44),
+  sprintf("%.2f (%+.0f%%)", ratio_md_mean, 100 * (ratio_md_mean - 4.44) / 4.44),
+  "Results text (1:4.44); PKNCA multi-dose ratio",
+  "168 h brain fungal burden, Controls (log10 CFU/g)",
+  "~8.5",
+  sprintf("%.2f", cfu_ctrl_168),
+  sprintf("%.2f", log10(sim_pd_mean$cfu[sim_pd_mean$dose_mg_kg == 0 & sim_pd_mean$time == 168])),
+  "Figure 4A solid population-predicted line",
+  "168 h brain fungal burden, 4 mg/kg/day (log10 CFU/g)",
+  "~8.5",
+  sprintf("%.2f", cfu_4_168),
+  sprintf("%.2f", log10(sim_pd_mean$cfu[sim_pd_mean$dose_mg_kg == 4 & sim_pd_mean$time == 168])),
+  "Figure 4B solid population-predicted line",
+  "168 h brain fungal burden, 8 mg/kg/day (log10 CFU/g)",
+  "~7.9",
+  sprintf("%.2f", cfu_8_168),
+  sprintf("%.2f", log10(sim_pd_mean$cfu[sim_pd_mean$dose_mg_kg == 8 & sim_pd_mean$time == 168])),
+  "Figure 4C solid population-predicted line",
+  "168 h brain fungal burden, 12 mg/kg/day (log10 CFU/g)",
+  "~5.9",
+  sprintf("%.2f", cfu_12_168),
+  sprintf("%.2f", log10(sim_pd_mean$cfu[sim_pd_mean$dose_mg_kg == 12 & sim_pd_mean$time == 168])),
+  "Figure 4D solid population-predicted line",
+  "168 h fungal burden reduction, 12 mg/kg/day vs. Controls (log10 CFU/g)",
+  "~2 to 3",
+  sprintf("%.2f", reduction_12),
+  sprintf("%.2f", log10(sim_pd_mean$cfu[sim_pd_mean$dose_mg_kg == 0 & sim_pd_mean$time == 168]) -
+            log10(sim_pd_mean$cfu[sim_pd_mean$dose_mg_kg == 12 & sim_pd_mean$time == 168])),
+  "Abstract (~2 log10) and Results (~2- to 3-log)"
+)
+
+comparison_tbl |>
+  dplyr::rename(
+    "Validation metric" = metric,
+    "Published (Nixon 2018)" = published,
+    "Simulated (Table 2 Median)" = simulated_median,
+    "Simulated (Table 2 Mean)" = simulated_mean,
+    "Source" = note
+  ) |>
+  knitr::kable(
+    caption = "Comparison of packaged typical-value predictions (Table 2 medians, 25 g mouse) and Table 2 means against published metrics in Nixon et al. (2018)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Nonparametric Pmetrics summary encoded with Table 2 medians and diagonal
+  log-normal IIV.** Pmetrics (NPAG) estimates a discrete joint support-point
+  distribution and Nixon et al. (2018) Table 2 publishes only each marginal's
+  Mean, Median, and SD without covariances. The packaged model uses the Table 2
+  medians as typical values (`exp(ltheta)`) because (i) `exp(ltheta)` is the
+  median of a log-normal random effect, (ii) the median vector reproduces all
+  four panels of Figure 4 to within ~0.05 log10 CFU/g, and (iii) the median
+  vector yields a 24-168 h cerebrum:plasma AUC ratio of 4.43 versus the
+  published 4.44 (-0.1%), whereas the Table 2 means overshoot Figure 4 by
+  0.4-0.9 log10 CFU/g and yield a ratio of 9.59. Between-subject variability
+  is approximated by independent log-normals moment-matched to each marginal CV
+  (`omega^2 = log(1 + (SD / Mean)^2)`), which cannot reproduce cross-parameter
+  correlations of the original discrete NPAG support points.
+- **Correction of printed typesetting slips in Equations 4-5 and Table 2.**
+  1. Printed Equation 4 writes `XP(4) = Kcp * X(2) - Kpc * X(4)`, a copy-paste
+     slip from Equation 3. Equation 2 explicitly balances brain exchange with
+     `-Kcb * X(2) + Kbc * X(4)`, and Table 2 estimates `Kcb` and `Kbc`. The
+     packaged model uses `d/dt(brain) <- k_central_brain * central - k_brain_central * brain`.
+  2. Printed Equation 5 writes `X(4) / V` inside the Hill growth-suppression
+     term. Methods states that antifungal activity in the cerebrum is driven by
+     cerebral drug concentrations and Table 2 estimates `Vb/F`, so the packaged
+     model evaluates `Cbrain = brain / v_brain`.
+  3. Table 2 prints `C50g (liters/h)`; Methods explicitly states `C50g (mg/liter)`.
+     The packaged model labels `lec50` in `mg/L`.
+  4. Table 2 prints `Kgmax (log10 CFU/g/h)`, whereas Equation 5 writes
+     `dX(5)/dt = Kgmax * (1 - inhib) * (1 - X(5)/POPMAX) * X(5)` with `X(5)` in
+     `CFU/g`, making `Kgmax` a natural-log first-order rate constant (`1/h`).
+     Using `0.098 /h` directly reproduces the Figure 4A untreated growth slope
+     (`0.098 / ln(10) = 0.0426 log10 CFU/g/h`, reaching 8.53 log10 CFU/g at
+     168 h).
+- **Residual error.** Nixon et al. (2018) do not report the Pmetrics assay-error
+  polynomial coefficients or process-noise (`lambda`/`gamma`) estimates. Plasma
+  and brain proportional residual SDs (`propSd`, `propSd_Cbrain`) are fixed to
+  the published LC-MS/MS assay CV (`0.127`, 12.7% across 0.0005-8.0 mg/L), and
+  the unpublished fungal-burden residual error terms (`addSd_cfu`, `propSd_cfu`)
+  are fixed to zero.
+- **Brain concentration units.** `Cbrain = brain / v_brain` has units `mg/L`,
+  which is numerically equal to `ug/g` assuming unit brain tissue density
+  (1 g/mL), matching Figure 3B (`ug/g`) and Methods `C50g (mg/liter)`.
+- **Mouse body weight.** The structural model parameters (`SCL/F`, `Vc/F`,
+  `Vb/F`) are unscaled per-mouse apparent values, while dosing is specified in
+  `mg/kg`. Typical-value curves assume a 25 g mouse (the midpoint of the
+  reported 20-30 g range); virtual cohort simulations sample weights uniformly
+  from 20-30 g.
+- **Rabbit model omitted.** The paper also describes a parallel PK-PD experiment
+  in New Zealand White rabbits (0, 6, and 22.5 mg/kg/day orally) in which no
+  flubendazole was quantifiable in CSF or cerebrum and no antifungal activity
+  was demonstrated. No parameter estimates are published for rabbits, so only
+  the murine PK-PD model is packaged.
+- **Corrections / errata.** The PMC full-text JATS record (PMC5913986, last
+  updated 2025-07-01) contains no linked correction or erratum notice.

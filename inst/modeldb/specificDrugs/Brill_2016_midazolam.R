@@ -126,9 +126,9 @@ Brill_2016_midazolam <- function() {
     lka_postsurg <- log(0.242); label("Ka = Ktr after bariatric surgery (1/min)") # Table 3 'Ka weight loss patients = Ktr' 0.242 (9%); S3 THETA(22)
 
     # Midazolam unbound intrinsic clearances (blood basis)
-    lcl_int_h_presurg <- log(16.8); label("Midazolam hepatic unbound intrinsic clearance before surgery (L/min)") # Table 3 'CLint,H morbidly obese' 16.8 (14%); S3 THETA(7)
-    lcl_int_h_postsurg <- log(25.5); label("Midazolam hepatic unbound intrinsic clearance after surgery (L/min)") # Table 3 'CLint,H weight loss patients' 25.5 (15%); S3 THETA(23)
-    lcl_int_g <- log(0.0199); label("Midazolam gut-wall unbound intrinsic clearance (L/min)") # Table 3 'CLint,G' 0.0199 (35%); S3 THETA(9)
+    lclint_hepatic_presurg <- log(16.8); label("Midazolam hepatic unbound intrinsic clearance before surgery (L/min)") # Table 3 'CLint,H morbidly obese' 16.8 (14%); S3 THETA(7)
+    lclint_hepatic_postsurg <- log(25.5); label("Midazolam hepatic unbound intrinsic clearance after surgery (L/min)") # Table 3 'CLint,H weight loss patients' 25.5 (15%); S3 THETA(23)
+    lclint_gut <- log(0.0199); label("Midazolam gut-wall unbound intrinsic clearance (L/min)") # Table 3 'CLint,G' 0.0199 (35%); S3 THETA(9)
 
     # Midazolam distribution
     lvc <- log(66.9); label("Midazolam central volume at WT = 127 kg before surgery, and after surgery (L)") # Table 3 'Vcentral weight loss patients' 66.9 (13%); S3 THETA(1)
@@ -150,8 +150,8 @@ Brill_2016_midazolam <- function() {
     lvc_1ohm <- log(41.7); label("1-OH-midazolam central volume (L)") # Table 3 'Vcentral, 1-OH' 41.7 (11%); S3 THETA(10)
     lvp_1ohm <- log(16.4); label("1-OH-midazolam peripheral volume (L)") # Table 3 'Vperi, 1-OH' 16.4 (25%); S3 THETA(15)
     lq_1ohm <- log(0.652); label("1-OH-midazolam inter-compartmental clearance (L/min)") # Table 3 'Q1-OH' 0.652 (23%); S3 THETA(16)
-    lcl_int_h_1ohm <- log(27.4); label("1-OH-midazolam hepatic unbound intrinsic clearance (L/min)") # Table 3 'CLint,H,1-OH' 27.4 (9%); S3 THETA(11)
-    lcl_int_g_1ohm <- log(11.9); label("1-OH-midazolam gut-wall unbound intrinsic clearance (L/min)") # Table 3 'CLint,G,1-OH' 11.9 (180%); S3 THETA(13)
+    lclint_hepatic_1ohm <- log(27.4); label("1-OH-midazolam hepatic unbound intrinsic clearance (L/min)") # Table 3 'CLint,H,1-OH' 27.4 (9%); S3 THETA(11)
+    lclint_gut_1ohm <- log(11.9); label("1-OH-midazolam gut-wall unbound intrinsic clearance (L/min)") # Table 3 'CLint,G,1-OH' 11.9 (180%); S3 THETA(13)
 
     # IIV, Table 3 '%'; omega^2 = log(1 + CV^2). S3 $OMEGA: no IIV on Q,
     # F1, ALAG1 or any 1-OH-midazolam parameter.
@@ -159,7 +159,7 @@ Brill_2016_midazolam <- function() {
     etalvc ~ log(1 + 0.63^2) # Table 3 IIV Vcentral 63% (49%); S3 ETA(1)
     etalvp ~ log(1 + 1.13^2) # Table 3 IIV Vperipheral 1 113% (24%); S3 ETA(3), also carried by Vp2 = Z * V6
     etalcl_int_h ~ log(1 + 0.48^2) # Table 3 IIV CLint,H 48% (21%); S3 ETA(6), shared by both surgery strata
-    etalcl_int_g ~ log(1 + 4.93^2) # Table 3 IIV CLint,G 493% (35%); S3 ETA(7)
+    etalclint_gut ~ log(1 + 4.93^2) # Table 3 IIV CLint,G 493% (35%); S3 ETA(7)
 
     # Proportional residual error, one SD per surgery stratum, shared by
     # midazolam and 1-OH-midazolam (S3 $ERROR Y = IPRED * (1 + ERR(1 or 2)))
@@ -188,8 +188,8 @@ Brill_2016_midazolam <- function() {
     # Individual parameters
     ka <- exp(lka_presurg * pre + lka_postsurg * PRIOR_BARIATRIC + etalka)
     ktr <- ka # S3 KTR = KA
-    cl_int_h <- exp(lcl_int_h_presurg * pre + lcl_int_h_postsurg * PRIOR_BARIATRIC + etalcl_int_h)
-    cl_int_g <- exp(lcl_int_g + etalcl_int_g)
+    cl_int_h <- exp(lclint_hepatic_presurg * pre + lclint_hepatic_postsurg * PRIOR_BARIATRIC + etalcl_int_h)
+    clint_gut <- exp(lclint_gut + etalclint_gut)
     vc <- exp(lvc + etalvc) * (PRIOR_BARIATRIC + pre * (1 + e_wt_vc * (WT - 127)))
     wt_vp <- PRIOR_BARIATRIC + pre * (WT / 127)^e_wt_vp
     vp <- exp(lvp + etalvp) * wt_vp
@@ -199,17 +199,17 @@ Brill_2016_midazolam <- function() {
     vc_1ohm <- exp(lvc_1ohm)
     vp_1ohm <- exp(lvp_1ohm)
     q_1ohm <- exp(lq_1ohm)
-    cl_int_h_1ohm <- exp(lcl_int_h_1ohm)
-    cl_int_g_1ohm <- exp(lcl_int_g_1ohm)
+    clint_hepatic_1ohm <- exp(lclint_hepatic_1ohm)
+    clint_gut_1ohm <- exp(lclint_gut_1ohm)
 
     # Extraction ratios (Eqs. 1-3, 5, 6)
     eh <- cl_int_h * fub / (qh + cl_int_h * fub)
     fhep <- 1 - eh
-    egut <- cl_int_g * fu_gut / (qgut + cl_int_g * fu_gut)
+    egut <- clint_gut * fu_gut / (qgut + clint_gut * fu_gut)
     fgut <- 1 - egut
-    eh_1ohm <- cl_int_h_1ohm * fub_1ohm / (qh + cl_int_h_1ohm * fub_1ohm)
+    eh_1ohm <- clint_hepatic_1ohm * fub_1ohm / (qh + clint_hepatic_1ohm * fub_1ohm)
     fhep_1ohm <- 1 - eh_1ohm
-    egut_1ohm <- cl_int_g_1ohm * fu_gut_1ohm / (qvi + cl_int_g_1ohm * fu_gut_1ohm)
+    egut_1ohm <- clint_gut_1ohm * fu_gut_1ohm / (qvi + clint_gut_1ohm * fu_gut_1ohm)
     fgut_1ohm <- 1 - egut_1ohm
 
     # Quasi-steady-state gut wall, portal vein and liver (S3 $DES, S2).

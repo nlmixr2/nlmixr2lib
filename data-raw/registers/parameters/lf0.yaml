@@ -1,0 +1,22 @@
+names:
+- lf0
+- lkfn
+- lksf
+- lksn
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lf0: log-transformed initial fast-multiplying bacterial state count.
+  lkfn: log-transformed fast- to non-multiplying bacterial state transfer rate constant.
+  lksf: log-transformed slow- to fast-multiplying bacterial state transfer rate constant.
+  lksn: log-transformed slow- to non-multiplying bacterial state transfer rate constant.
+example_models:
+- AyounAlsoud_2023_rifampicin.R
+- Chen_2017_TB_MTP_rifampicin_mouse.R
+- Clewe_2016_rifampicin.R
+- Clewe_2018_TB_MTP_GPDI_invitro.R
+- Clewe_2020_TB_MTP_invitro.R
+- Svensson_2016_rifampicin.R
+gloss: canonical parameters shared by the AyounAlsoud 2023, Chen 2017, Clewe 2016,
+  Clewe 2018, Clewe 2020, Svensson 2016, Wicha 2018 models
+section: Parameters shared within one model lineage

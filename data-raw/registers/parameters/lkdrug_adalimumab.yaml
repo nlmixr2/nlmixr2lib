@@ -1,0 +1,39 @@
+names:
+- lkdrug_adalimumab
+- lkdrug_alefacept
+- lkdrug_apremilast
+- lkdrug_briakinumab
+- lkdrug_brodalumab
+- lkdrug_etanercept
+- lkdrug_guselkumab
+- lkdrug_infliximab
+- lkdrug_ixekizumab
+- lkdrug_methotrexate
+- lkdrug_risankizumab
+- lkdrug_secukinumab
+- lkdrug_tofacitinib
+- lkdrug_ustekinumab
+type: paper-named-param
+role: Log-transformed onset rate constant of the drug effect, by drug.
+name_notes:
+  lkdrug_adalimumab: log-transformed drug-effect onset rate constant.
+  lkdrug_alefacept: log-transformed drug-effect onset rate constant.
+  lkdrug_apremilast: log-transformed drug-effect onset rate constant.
+  lkdrug_briakinumab: log-transformed drug-effect onset rate constant.
+  lkdrug_brodalumab: log-transformed drug-effect onset rate constant.
+  lkdrug_etanercept: log-transformed drug-effect onset rate constant.
+  lkdrug_guselkumab: log-transformed drug-effect onset rate constant.
+  lkdrug_infliximab: log-transformed drug-effect onset rate constant.
+  lkdrug_ixekizumab: log-transformed drug-effect onset rate constant.
+  lkdrug_methotrexate: log-transformed drug-effect onset rate constant.
+  lkdrug_risankizumab: log-transformed drug-effect onset rate constant.
+  lkdrug_secukinumab: log-transformed drug-effect onset rate constant.
+  lkdrug_tofacitinib: log-transformed drug-effect onset rate constant.
+  lkdrug_ustekinumab: log-transformed drug-effect onset rate constant.
+example_models:
+- Checchio_2017_psoriasis_pasi75_longitudinal_mbma.R
+- He_2021_psoriasis_pasi75_mbma.R
+- Javidi_2026_psoriaticDisease_bridging_mbma.R
+- Yu_2024_ulcerativeColitis_clinrem_mbma.R
+gloss: canonical log-transformed onset rate constant of the drug effect, by drug
+section: Paper-named mechanistic parameters

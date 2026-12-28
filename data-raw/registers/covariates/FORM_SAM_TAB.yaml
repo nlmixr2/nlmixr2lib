@@ -1,0 +1,23 @@
+names:
+- FORM_SAM_TAB
+type: binary
+scope: specific
+units: (binary)
+description: Samidorphan (SAM) formulation indicator. 1 = the samidorphan dose was
+  given as the samidorphan-alone immediate-release tablet; 0 = given as the olanzapine/samidorphan
+  (OLZ/SAM) coformulated bilayer tablet (one olanzapine layer, one samidorphan layer).
+  Per-dose indicator.
+reference_category: 0 (OLZ/SAM bilayer tablet, the marketed combination product).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- Sun 2021 formulation covariate (''OLZ/SAM bilayer tablet or tablet
+    of olanzapine or samidorphan'').'
+  from: bullet
+example_models: Sun_2021_samidorphan.R
+notes: Drug-specific member of the `FORM_<drug>_<formulation>` family. The contrast
+  is a coformulated combination tablet versus the single-agent tablet of the same
+  drug, so it is not the generic `FORM_TABLET` (tablet vs oral liquid). Sun 2021 screened
+  the parallel olanzapine contrast and did not retain it.
+gloss: canonical for the samidorphan-alone tablet vs olanzapine/samidorphan bilayer
+  tablet indicator
+section: Formulation / assay / study

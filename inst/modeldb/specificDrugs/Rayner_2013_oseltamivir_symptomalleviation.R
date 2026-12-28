@@ -83,7 +83,6 @@ Rayner_2013_oseltamivir_symptomalleviation <- function() {
       ),
       units = "nM",
       type = "continuous",
-      reference_category = "0.18 nM (influenza A/Texas/36/91 (H1N1), study 1 / PV15616)",
       notes = paste(
         "Takes exactly two values in this dataset: 0.18 +/- 0.11 nM for influenza",
         "A/Texas/36/91 (H1N1) inoculated in study 1, and 16.76 +/- 4.10 nM for",
@@ -96,7 +95,8 @@ Rayner_2013_oseltamivir_symptomalleviation <- function() {
         "supported.",
         "The hazard ratio of 0.82 for the influenza B stratum is not significant",
         "(P = 0.494) and its confidence interval spans 1; it is retained because",
-        "IC50 is collinear with OC AUC0-24 across the two studies."
+        "IC50 is collinear with OC AUC0-24 across the two studies.",
+        "Reference: 0.18 nM (influenza A/Texas/36/91 (H1N1), study 1 / PV15616)."
       ),
       source_name = "IC50"
     )

@@ -1,0 +1,37 @@
+names:
+- DIS_BURN_RECENT
+type: binary
+scope: general
+units: (binary)
+description: 1 = within the paper-defined recent-postburn window (i.e., the acute
+  hypermetabolic phase shortly after burn injury), 0 = beyond the window. Time-varying
+  within a subject is permitted as time since injury crosses the cutoff; in Han 2013
+  the cutoff is 30 days postburn (the hypermetabolic response is maximized between
+  days 7-17 and substantially resolved by day 30; the binary recoding captures patients
+  whose physiology is dominated by the hypermetabolic period). The exact recency threshold
+  is paper-specific -- document the threshold in each model's `covariateData[[DIS_BURN_RECENT]]$notes`.
+  Used as a piecewise covariate on PK parameters (CL and / or V) that change during
+  the acute hypermetabolic phase.
+reference_category: 0 (beyond the recent-postburn window; i.e., resolved hypermetabolic
+  phase).
+source_aliases:
+- alias: TBI
+  note: '`TBI` -- used in `Han_2013_fluconazole.R` (Han 2013 Methods / Tables 2 and
+    3 covariate with values 1 = within 30 days of burn injury, 0 = at least 30 days
+    postburn; same orientation as the canonical, with the recency threshold = 30 days
+    documented per-model). NOTE: `TBI` in this register is a recoded binary covariate;
+    it does NOT denote traumatic brain injury (the common medical abbreviation) and
+    is NOT a continuous time-from-burn-injury value.'
+  from: bullet
+example_models:
+- Han_2013_fluconazole.R
+- Lin_2021_vancomycin.R
+notes: 'Generalised binary recoding rather than a continuous time-from-burn-injury
+  column. A future paper that uses a continuous days-from-burn-injury covariate (analogous
+  to `TPP` for time-postpartum) would warrant its own canonical (suggested name: `POSTBURN_DAYS`);
+  `DIS_BURN_RECENT` is reserved for binary phase indicators. The paper''s source-column
+  name `TBI` is preserved as a documented alias even though it collides with the medical
+  abbreviation for traumatic brain injury -- this is the author''s chosen column name
+  and the canonical avoids the collision.'
+gloss: canonical for recent-postburn-injury hypermetabolic-phase indicator
+section: Disease state (cross-population indicators)

@@ -1,0 +1,30 @@
+names:
+- CP_ACD20_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Composite baseline plasma concentration of residual anti-CD20 monoclonal
+  antibody carried over from a patient''s prior treatment, defined as the **maximum**
+  of the patient''s predose rituximab and obinutuzumab concentrations: `CP_ACD20_UGML
+  = max(CP_RITUXIMAB_UGML, CP_OBINUTUZUMAB_UGML)`. It exists because a patient may
+  have received both drugs in prior lines of therapy and therefore carry detectable
+  residual levels of both; the composite collapses the two correlated columns into
+  the single quantity a clearance covariate effect can act on.'
+source_aliases:
+- alias: ACD20
+  note: '`ACD20` -- Bender 2024 NONMEM control stream (Table S3), in ng/mL, derived
+    as `IF (BLOBIN.GT.BLRITUX2) ACD20=BLOBIN` / `IF (BLRITUX2.GT.BLOBIN) ACD20=BLRITUX2`.'
+  from: bullet
+example_models:
+- Bender_2024_mosunetuzumab.R
+- Li_2025_mosunetuzumab_cr_cov.R
+notes: 'Reference: 0.5 ug/mL (= 500 ng/mL), the rituximab assay LOQ, which is also
+  the value the majority of patients take. Bender 2024 Figure 2 defines the typical
+  patient as having "a baseline anti-CD20 (aCD20) drug concentration of 0.5 ug/mL";
+  the 95th percentile of the distribution is 55.91 ug/mL. Specific scope; anti-CD20
+  drug class. The token is a drug **class** composite rather than a single INN, which
+  is a deliberate widening of the `CP_<drug>_<units>` family shape (`CP_EIDD_NGML`
+  already carries a non-INN token); it is kept in the family so that all three anti-CD20
+  concentration columns read consistently.'
+gloss: canonical for the composite baseline anti-CD20 drug concentration
+section: Drug exposure metrics

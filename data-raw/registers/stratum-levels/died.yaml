@@ -1,0 +1,17 @@
+names:
+- died
+- surv
+type_qualifier: survival
+role: Subgroup of a parameter estimated separately in subjects who died within an
+  outcome window (`died`) and in those who survived it (`surv`), selected by a `DEATH_`
+  indicator such as `DEATH_NEONATAL`. The window belongs to the indicator, not to
+  the level.
+source_aliases:
+- alias: survivors
+  note: '`DEATH = 1` / `DEATH = 0`; `non-survivors` / `survivors`.'
+  from: header
+example_models: Krzyzanski_2023_creatinine.R
+notes: Ratified 2026-12-10. An outcome-defined stratum; a model using it describes
+  the subgroup, not a predictor available at dosing.
+gloss: survival stratum levels
+section: Stratum-suffixed parameters

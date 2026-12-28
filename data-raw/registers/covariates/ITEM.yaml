@@ -1,0 +1,27 @@
+names:
+- ITEM
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Identifier of the specific pain-assessment item being scored at each
+  observation row, used to dispatch between the IRT discrimination / difficulty parameter
+  sets in a graded-response model. Valitalo 2017 coding: 1 = COMFORT-B alertness;
+  2 = COMFORT-B calmness/agitation; 3 = COMFORT-B respiratory response; 5 = COMFORT-B
+  body movement; 7 = COMFORT-B facial tension; 12 = VAS (cm, range 0-10); 25 = PIPP
+  brow bulge; 26 = PIPP eye squeeze; 27 = PIPP nasolabial furrow; 28 = NIPS total.
+  Units: 9-10 levels depending on cohort.'
+reference_category: n/a -- selects per-item parameter sets rather than acting as a
+  reference contrast.
+source_aliases:
+- alias: ITEM
+  note: '`ITEM` -- used in the Valitalo 2017 IRT morphine PD model (DDMODEL00000247).'
+  from: header
+example_models: Valitalo_2017_morphine.R
+notes: Specific scope because the integer-to-item mapping is tied to the Valitalo
+  2017 NM-TRAN dataset's coding. Other IRT graded-response models in the library (when
+  they are added) may use different integer codings and should register their own
+  canonical (e.g., `ITEM_<study>`) when the codings collide. The COMFORT-B "muscle
+  tension" item is omitted from the Valitalo 2017 coding because it could not be assessed
+  from video recordings.
+gloss: canonical for pain-assessment item identifier in IRT graded-response models
+section: Count / Markov-feedback PD covariates
