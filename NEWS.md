@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2018 voriconazole intracellular antifungal effect ([doi:10.1186/s12967-018-1533-4](https://doi.org/10.1186/s12967-018-1533-4)) -- in vitro, A549 pulmonary epithelial cells infected with Aspergillus fumigatus.
+- Add Wen 2018 enrofloxacin ([doi:10.1038/s41598-018-28602-8](https://doi.org/10.1038/s41598-018-28602-8)) -- in vitro time-kill PD against seven bovine-respiratory-disease isolates of *Mannheimia haemolytica* and *Pasteurella multocida*.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
