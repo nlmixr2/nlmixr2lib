@@ -1,0 +1,29 @@
+names:
+- lv_lnode
+type: log-transformed-pk
+role: Volume of distribution of the `lnode` lymph-node compartment, used to convert
+  the node amount to the measured node concentration (`Clnode <- lnode / v_lnode`).
+  The bare counterpart inside `model()` is `v_lnode`.
+source_aliases:
+- alias: VLN
+  note: '`VLN` -- Wu 2012 Table II, Eq. (7) (`ALN,sc = CLN,sc x VLN`) and Fig. 1 legend.'
+  from: bullet
+example_models:
+- Wu_2012_bevacizumab_mouse.R
+- Ramachandran_2023_rifampicin_pbpk.R
+- Ramachandran_2023_isoniazid_pbpk.R
+- Ramachandran_2023_ethambutol_pbpk.R
+- Ramachandran_2023_pyrazinamide_pbpk.R
+- DeBonis_2025_il12_qsp.R
+notes: 'Ratified by the maintainers 2026-09-02 (PMC3326166). Member of the `lv_<space>`
+  family founded by `lv_elf`, and registered for the same reason that entry gives:
+  the bare volume canonicals `lvc` / `lvp` / `lvp2` / `lvp3` are reserved for the
+  central and numbered peripheral compartments of a classical-PK model, and a lymph
+  node is a named physiological space rather than a peripheral compartment. Preferred
+  over the paper''s own compact `lvln` spelling because `lv_lnode` carries the `lnode`
+  compartment token, which is already established in this register by `kp_lnode` /
+  `lkp_lnode`. Register it in `ini()` -- wrapped in `fixed()` when the source fixes
+  it from anatomy, as Wu 2012 does -- rather than hardcoding it in `model()`, so the
+  value stays visible to anyone refitting the model.'
+gloss: canonical log-transformed lymph-node volume
+section: Bare structural PK parameters

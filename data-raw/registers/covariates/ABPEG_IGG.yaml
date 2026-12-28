@@ -1,0 +1,21 @@
+names:
+- ABPEG_IGG
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Anti-PEG IgG antibody level on the originating assay''s arbitrary scale,
+  measured before the first dose of a PEGylated drug. Member of the `ABPEG_<isotype>`
+  family described above. Baseline, not time-varying. Units: assay-specific arbitrary
+  scale (mean fluorescence intensity for the founding assay); document per-model via
+  `covariateData[[ABPEG_IGG]]$units`.'
+example_models: Wurthwein_2025_pegasparaginase_hrPostinduction.R
+notes: 'Reference: enters as a hockey stick above an assay cut point. Cut point observed:
+  8 on the linear scale (2.079 on the natural-log scale), the assay cut point of Khalil
+  2022. Registered as a distinct member rather than folded into `ABPEG_IGM` because
+  the two isotypes are separately assayed, carry different cut points, and are routinely
+  tested head-to-head: Wurthwein 2025 ESM Table S6 fits both and keeps IgM (BIC 73239
+  versus 73259), concluding ''the influence of anti-PEG IgGprior was less pronounced''.
+  A model that screens IgG without retaining it should record it in `covariatesDataExcluded`,
+  not `covariateData`.'
+gloss: canonical for pre-existing anti-polyethylene-glycol IgG antibody level
+section: Concomitant / prior medication

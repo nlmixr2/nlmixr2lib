@@ -1,0 +1,498 @@
+---
+title: "Risankizumab (Khatri 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Risankizumab (Khatri 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment  = "#>"
+)
+```
+
+```{r setup}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Risankizumab population PK in Asian and global psoriasis populations
+
+Khatri et al. (2019) refit the population PK model of risankizumab
+(an anti-IL-23 p19 IgG1 monoclonal antibody) that Suleiman et al. (2019)
+had developed from the global phase 1-3 programme, after adding data from
+two Japanese studies: a phase 2/3 study in plaque psoriasis (study 2,
+n = 167) and a phase 3 study in generalized pustular psoriasis (GPP, n = 8)
+and erythrodermic psoriasis (EP, n = 9) (study 3). The phase 1 study in
+healthy white, Japanese and Chinese men (study 1) was already in the data
+set. The pooled analysis has 2095 subjects.
+
+The structure is unchanged from Suleiman 2019: two compartments with
+first-order SC absorption and linear elimination, absolute SC
+bioavailability on the logit scale, power effects of body weight on CL,
+Vc and Vp, power effects of baseline serum albumin, serum creatinine and
+hs-CRP on CL, and a 43% increase in CL once the ADA titer reaches 128.
+Khatri 2019 Table 5 gives the re-estimated values: CL = 0.244 L/day,
+Vc = 4.87 L, Vp = 4.25 L, Q = 0.648 L/day, ka = 0.230 /day and F = 0.89
+for a 70 kg reference subject.
+
+* Citation: `r rxode2::rxode(readModelDb("Khatri_2019_risankizumab"))$reference`
+* Article: <https://doi.org/10.1002/jcph.1473>
+* Structural predecessor: Suleiman AA et al. Clin Pharmacokinet.
+  2019;58(10):1309-1321 (<https://doi.org/10.1007/s40262-019-00759-z>),
+  packaged as `Suleiman_2019_risankizumab`.
+
+## Population
+
+Table 1 of Khatri 2019 summarises the 2095 subjects in the pooled data set:
+median age 48 years (18-85), median body weight 85.5 kg (38.5-193), 28%
+female, 25% Asian. 2011 subjects had plaque psoriasis, 8 GPP, 9 EP, and
+67 were healthy volunteers. Among the 236 Japanese patients (Japan studies
+2 and 3 plus Japanese subjects of UltIMMa-1 and IMMhance) the median body
+weight was 70.8 kg, median albumin 44 g/L, median creatinine 70.7 umol/L
+and median hs-CRP 2.3 mg/L. Thirty-three subjects overall, and one Japanese
+subject, had an ADA titer of 128 or higher.
+
+## Source trace
+
+| Equation / parameter | Value | Source location |
+| --- | --- | --- |
+| Two-compartment model, first-order SC absorption and elimination | n/a | Methods, Pharmacokinetic Analyses in Psoriasis Patients; structure of Suleiman 2019 |
+| CL | 0.244 L/day | Table 5 |
+| Vc | 4.87 L | Table 5 |
+| ka | 0.230 /day | Table 5 |
+| Q | 0.648 L/day | Table 5 |
+| Vp | 4.25 L | Table 5 |
+| F (phase 3 / Japan phase 2/3 SC drug supply) | logit 2.09, F = 0.89 | Table 5 and footnotes c, d |
+| WT on CL, Vc, Vp | (WT/70)^0.935, ^1.18, ^0.360 | Table 5; 70 kg reference in Results and Suleiman 2019 Sect. 2.3 |
+| ALB on CL | (ALB/44)^-0.717 | Table 5; reference from Suleiman 2019 Sect. 2.3 / Table 2 |
+| CREAT on CL | (CREAT/76)^-0.242 | Table 5; reference from Suleiman 2019 Sect. 2.3 / Table 2 |
+| hs-CRP on CL | (CRP/2.8)^0.044 | Table 5; reference from Suleiman 2019 Sect. 2.3 / Table 2 |
+| ADA titer >= 128 on CL | 1 + 0.431 | Table 5; threshold form Suleiman 2019 Eq. 8 |
+| IIV CL, Vc (variances) | 0.055, 0.111 | Table 5 |
+| CL-Vc covariance | 0.031 (correlation 0.40) | Table 5 (row labelled '% correlation') |
+| IIV ka (variance) | 0.336 | Table 5 |
+| IIV F, additive on logit scale (variance) | 0.489 | Table 5 footnote e |
+| Proportional residual error | variance 0.036, SD 0.190 | Table 5 |
+
+## Typical-value checks
+
+The Results state that CL, Vss and terminal half-life are about
+0.24 L/day, 9.12 L and 28 days for a typical 70 kg patient. These follow
+in closed form from the packaged typical values.
+
+```{r typical}
+mod <- readModelDb("Khatri_2019_risankizumab")
+ini_df <- rxode2::rxode(mod)$iniDf
+th <- setNames(ini_df$est, ini_df$name)
+
+cl <- exp(th[["lcl"]])
+vc <- exp(th[["lvc"]])
+vp <- exp(th[["lvp"]])
+q <- exp(th[["lq"]])
+kel <- cl / vc
+k12 <- q / vc
+k21 <- q / vp
+s <- kel + k12 + k21
+lambda_z <- (s - sqrt(s^2 - 4 * kel * k21)) / 2
+
+typ <- data.frame(
+  Quantity = c("CL (L/day)", "Vss (L)", "Terminal t1/2 (day)", "F"),
+  Paper = c(0.24, 9.12, 28, 0.89),
+  Model = c(cl, vc + vp, log(2) / lambda_z, plogis(th[["logitfdepot"]]))
+)
+knitr::kable(typ, digits = 3, caption = "Typical 70 kg subject: model vs Khatri 2019 Results text and Table 5.")
+
+stopifnot(
+  abs(typ$Model[1] / 0.244 - 1) < 1e-6,
+  abs(typ$Model[2] - 9.12) < 0.005,
+  abs(typ$Model[3] / 28 - 1) < 0.05,
+  abs(typ$Model[4] - 0.89) < 0.002
+)
+```
+
+## Single doses in healthy subjects (study 1)
+
+Study 1 gave single SC doses to healthy white (18, 300 mg), Japanese and
+Chinese (18, 90, 300 mg) men and single 2-hour IV infusions (200, 600,
+1200 mg) to healthy Japanese men. The text gives mean body weights of
+about 62 kg (Japanese), 68 kg (Chinese) and 79 kg (white). Study 1 used
+the phase 1/2 drug supply, whose SC bioavailability (71%, logit 0.896) was
+estimated by Suleiman 2019 (Table 3 footnote c) and is not reprinted in
+Khatri 2019; the SC arms below therefore override `logitfdepot` to 0.896.
+Baseline albumin, creatinine and hs-CRP are set to the study-1 medians of
+Suleiman 2019 Table 2 (46 g/L, 79.6 umol/L and 0.4 mg/L). Samples are taken
+at the protocol times so the NCA matches the paper's design.
+
+```{r hv-cohort}
+set.seed(1473)
+rxode2::rxSetSeed(1473)
+n_arm <- 100
+
+arms <- tribble(
+  ~arm,                 ~eth,       ~route, ~dose, ~wt_mean,
+  "Japanese 18 mg SC",  "Japanese", "SC",   18,    62,
+  "Japanese 90 mg SC",  "Japanese", "SC",   90,    62,
+  "Japanese 300 mg SC", "Japanese", "SC",   300,   62,
+  "Chinese 18 mg SC",   "Chinese",  "SC",   18,    68,
+  "Chinese 90 mg SC",   "Chinese",  "SC",   90,    68,
+  "Chinese 300 mg SC",  "Chinese",  "SC",   300,   68,
+  "White 18 mg SC",     "White",    "SC",   18,    79,
+  "White 300 mg SC",    "White",    "SC",   300,   79,
+  "Japanese 200 mg IV", "Japanese", "IV",   200,   62,
+  "Japanese 600 mg IV", "Japanese", "IV",   600,   62,
+  "Japanese 1200 mg IV", "Japanese", "IV",  1200,  62
+)
+
+hv <- arms |>
+  slice(rep(seq_len(n()), each = n_arm)) |>
+  mutate(
+    id = seq_len(n()),
+    WT = pmin(pmax(rnorm(n(), wt_mean, 7), 45), 100),
+    ALB = 46,
+    CREAT = 79.6,
+    CRP = 0.4,
+    ADA_TITER = 0
+  )
+
+# Protocol sampling (days after dosing; study day 1 = dosing day)
+t_sc <- c(0, 1, 2, 3, 7, 14, 28, 56, 84, 136)
+t_iv <- c(0, 20 / 1440, 1.5 / 24, 2 / 24, 4 / 24, 8 / 24, 12 / 24, 1, 2, 3, 7, 14, 28, 56, 84, 136)
+
+hv_dose <- hv |>
+  mutate(
+    time = 0, evid = 1L, amt = dose,
+    cmt = ifelse(route == "SC", "depot", "central"),
+    rate = ifelse(route == "SC", 0, dose / (2 / 24))
+  )
+hv_obs <- bind_rows(
+  hv |> filter(route == "SC") |> crossing(time = t_sc),
+  hv |> filter(route == "IV") |> crossing(time = t_iv)
+) |>
+  mutate(evid = 0L, amt = 0, cmt = "central", rate = 0)
+
+hv_ev <- bind_rows(hv_dose, hv_obs) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, cmt, rate, WT, ALB, CREAT, CRP, ADA_TITER, arm, route)
+
+mod_ph1 <- mod |> ini(logitfdepot = 0.896)
+sim_hv <- bind_rows(
+  rxSolve(mod_ph1, hv_ev |> filter(route == "SC"), keep = "arm", returnType = "data.frame"),
+  rxSolve(mod, hv_ev |> filter(route == "IV"), keep = "arm", returnType = "data.frame")
+)
+```
+
+```{r hv-plot, fig.width = 7, fig.height = 5}
+sim_hv |>
+  filter(time > 0) |>
+  group_by(arm, time) |>
+  summarise(mean_cc = mean(Cc), .groups = "drop") |>
+  ggplot(aes(time, mean_cc, colour = arm)) +
+  geom_line() +
+  geom_point(size = 1) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (day)", y = "Mean risankizumab (ug/mL)", colour = NULL,
+    caption = "Replicates Figure 1 of Khatri 2019 (mean profiles, healthy subjects)."
+  ) +
+  theme_bw()
+```
+
+### NCA of the single-dose arms
+
+```{r hv-nca}
+conc_hv <- sim_hv |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, arm)
+dose_hv <- hv |>
+  transmute(id, time = 0, amt = dose, arm)
+
+nca_hv <- pk.nca(PKNCAdata(
+  PKNCAconc(conc_hv, Cc ~ time | arm + id),
+  PKNCAdose(dose_hv, amt ~ time | arm + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+
+# The paper reports arithmetic means (Cmax, AUCinf), harmonic-mean t1/2 and
+# median Tmax, so aggregate the same way before comparing.
+sim_hv_summ <- as.data.frame(nca_hv$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  group_by(arm, PPTESTCD) |>
+  summarise(
+    PPORRES = switch(unique(PPTESTCD),
+      cmax = mean(PPORRES, na.rm = TRUE),
+      aucinf.obs = mean(PPORRES, na.rm = TRUE),
+      half.life = 1 / mean(1 / PPORRES, na.rm = TRUE),
+      tmax = median(PPORRES, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  )
+
+ref_hv <- tribble(
+  ~arm,                  ~cmax, ~tmax, ~half.life, ~aucinf.obs,
+  "Japanese 18 mg SC",    1.70,  7.0,   32.5,       84.7,
+  "Japanese 90 mg SC",    9.08,  7.0,   26.9,       377,
+  "Japanese 300 mg SC",  22.3,   7.0,   29.7,       1100,
+  "Chinese 18 mg SC",     1.91,  7.0,   28.5,       77.3,
+  "Chinese 90 mg SC",     6.81,  5.0,   26.7,       336,
+  "Chinese 300 mg SC",   19.5,   7.0,   33.8,       1030,
+  "White 18 mg SC",       1.04,  7.0,   30.5,       59.3,
+  "White 300 mg SC",     20.4,   7.0,   28.7,       915,
+  "Japanese 200 mg IV",  60.1,   0.1,   31.2,       998,
+  "Japanese 600 mg IV",  225,    0.1,   30.7,       3620,
+  "Japanese 1200 mg IV", 363,    0.1,   32.7,       7020
+)
+
+cmp_hv <- ncaComparisonTable(
+  sim_hv_summ, ref_hv,
+  by = "arm",
+  params = c("cmax", "aucinf.obs", "half.life"),
+  units = c(cmax = "ug/mL", aucinf.obs = "ug*day/mL", half.life = "day")
+)
+knitr::kable(
+  cmp_hv,
+  caption = paste(
+    "Simulated vs published single-dose NCA (Khatri 2019 Tables 2 and 3).",
+    "Cmax and AUCinf are arithmetic means, t1/2 the harmonic mean.",
+    "Tmax (simulated median 7 days for every SC arm, the paper's sampling day) is not tabulated.",
+    "* marks rows differing by more than 20%."
+  )
+)
+```
+
+```{r hv-assert}
+pct <- as.numeric(gsub("[*%+]", "", cmp_hv[["% diff"]]))
+stopifnot(!anyNA(pct))
+stopifnot(
+  # A mis-transcribed CL, F or volume shifts every row together.
+  abs(median(pct)) < 10,
+  quantile(abs(pct), 0.9) < 25
+)
+```
+
+The published values come from six subjects per arm, so single arms can
+differ from the simulated cohort mean by more than 20% through sampling
+alone; the median difference across all arms is the structural check.
+AUCinf agrees within 18% in every arm, and the simulated median Tmax of the
+SC arms (7 days) matches Table 2. The simulated IV Cmax is 16-36% below the
+published means: the observed end-of-infusion concentrations imply a
+central volume of about 3 L in these healthy Japanese men, smaller than the
+pooled-population Vc of 4.2 L predicted for a 62 kg subject. The paper's
+1200 mg arm (363 ug/mL) is also less than double its 600 mg arm
+(225 ug/mL), which points to between-subject noise in six-subject arms
+rather than a dose-dependent volume.
+
+## Japanese patients: troughs over 52 weeks (studies 2 and 3)
+
+Japanese patients received 75 or 150 mg SC at weeks 0, 4 and every
+12 weeks. The cohort draws covariates from the "All Japanese Subjects"
+column of Table 1, with the phase 3 drug supply (the model default).
+Troughs are read immediately before the doses at weeks 4, 16, 28 and 40
+and at week 52, and compared with the plaque psoriasis means of
+Supplementary Table 1.
+
+```{r jp-cohort}
+n_pt <- 200
+make_cohort <- function(n, wt_med, alb_mean, creat_med, crp_med, crp_sdlog, id0 = 0) {
+  data.frame(
+    id = id0 + seq_len(n),
+    WT = pmin(pmax(rlnorm(n, log(wt_med), 0.22), 38.5), 193),
+    ALB = pmin(pmax(rnorm(n, alb_mean, 3.1), 33), 58),
+    CREAT = pmin(pmax(rlnorm(n, log(creat_med), 0.22), 35.4), 212),
+    CRP = pmin(pmax(rlnorm(n, log(crp_med), crp_sdlog), 0.1), 131),
+    ADA_TITER = 0
+  )
+}
+jp <- bind_rows(
+  make_cohort(n_pt, 70.8, 43.9, 70.7, 2.3, 1.48, id0 = 0) |> mutate(group = "Japanese 75 mg", dose = 75),
+  make_cohort(n_pt, 70.8, 43.9, 70.7, 2.3, 1.48, id0 = n_pt) |> mutate(group = "Japanese 150 mg", dose = 150),
+  make_cohort(n_pt, 88, 44.2, 76.4, 2.8, 1.25, id0 = 2 * n_pt) |> mutate(group = "Non-Japanese 150 mg", dose = 150)
+)
+
+dose_days <- c(0, 4, 16, 28, 40) * 7
+obs_days <- sort(unique(c(seq(0, 364, by = 1), dose_days[-1] - 1e-3, 364)))
+
+pt_ev <- bind_rows(
+  jp |> crossing(time = dose_days) |> mutate(evid = 1L, amt = dose, cmt = "depot"),
+  jp |> crossing(time = obs_days) |> mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim_pt <- rxSolve(mod, pt_ev, keep = "group", returnType = "data.frame")
+```
+
+```{r jp-trough}
+trough_days <- c(dose_days[-1] - 1e-3, 364)
+sim_trough <- sim_pt |>
+  filter(group != "Non-Japanese 150 mg", time %in% trough_days) |>
+  mutate(week = round(time / 7)) |>
+  group_by(group, week) |>
+  summarise(Simulated = mean(Cc), .groups = "drop")
+
+ref_trough <- tribble(
+  ~group,            ~week, ~Published,
+  "Japanese 75 mg",   4,  3.52,
+  "Japanese 75 mg",  16,  1.40,
+  "Japanese 75 mg",  28,  1.29,
+  "Japanese 75 mg",  40,  1.23,
+  "Japanese 75 mg",  52,  1.08,
+  "Japanese 150 mg",  4,  6.75,
+  "Japanese 150 mg", 16,  2.53,
+  "Japanese 150 mg", 28,  2.25,
+  "Japanese 150 mg", 40,  2.18,
+  "Japanese 150 mg", 52,  2.07
+)
+cmp_trough <- inner_join(ref_trough, sim_trough, by = c("group", "week")) |>
+  mutate(`% diff` = 100 * (Simulated / Published - 1))
+knitr::kable(
+  cmp_trough |> rename(Group = group, Week = week, `Published (ug/mL)` = Published, `Simulated (ug/mL)` = Simulated),
+  digits = 2,
+  caption = "Mean Ctrough in Japanese plaque psoriasis patients: simulated vs Supplementary Table 1 of Khatri 2019."
+)
+stopifnot(
+  abs(median(cmp_trough$`% diff`)) < 15,
+  quantile(abs(cmp_trough$`% diff`), 0.9) < 30
+)
+```
+
+The simulated mean troughs agree with the published means within 15% at
+every visit for both doses, including the higher week-4 trough that
+follows the shorter first dosing interval.
+
+## Visual predictive check (Figure 3)
+
+```{r vpc, fig.width = 7, fig.height = 4.5}
+sim_pt |>
+  filter(group != "Non-Japanese 150 mg", time > 0) |>
+  group_by(group, time) |>
+  summarise(
+    med = median(sim), lo = quantile(sim, 0.05), hi = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(group = factor(group, c("Japanese 75 mg", "Japanese 150 mg"))) |>
+  ggplot(aes(time / 7)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = med), colour = "steelblue4") +
+  geom_point(
+    data = ref_trough |> mutate(group = factor(group, c("Japanese 75 mg", "Japanese 150 mg"))),
+    aes(week, Published), colour = "black"
+  ) +
+  facet_wrap(~group) +
+  scale_y_log10() +
+  labs(
+    x = "Time (week)", y = "Risankizumab (ug/mL)",
+    caption = paste(
+      "Median and 90% prediction interval with residual error; points are the published mean troughs.",
+      "Replicates Figure 3 of Khatri 2019."
+    )
+  ) +
+  theme_bw()
+```
+
+## Steady-state exposures, 150 mg SC (weeks 40-52)
+
+The paper reports mean steady-state Cmax, AUCtau and Ctrough of about
+14.5 ug/mL, 560 ug*day/mL and 2.2 ug/mL in Japanese patients and
+12.4 ug/mL, 490 ug*day/mL and 2.0 ug/mL in non-Japanese patients, from
+empirical Bayes estimates of the actual patients.
+
+```{r ss-nca}
+conc_ss <- sim_pt |>
+  filter(group != "Japanese 75 mg", time >= 280, !is.na(Cc)) |>
+  select(id, time, Cc, group)
+dose_ss <- jp |>
+  filter(group != "Japanese 75 mg") |>
+  transmute(id, time = 280, amt = dose, group)
+
+nca_ss <- pk.nca(PKNCAdata(
+  PKNCAconc(conc_ss, Cc ~ time | group + id),
+  PKNCAdose(dose_ss, amt ~ time | group + id),
+  intervals = data.frame(start = 280, end = 364, cmax = TRUE, auclast = TRUE, cmin = TRUE)
+))
+sim_ss <- as.data.frame(nca_ss$result) |>
+  group_by(group, PPTESTCD) |>
+  summarise(PPORRES = mean(PPORRES), .groups = "drop")
+ref_ss <- tribble(
+  ~group,                ~cmax, ~auclast, ~cmin,
+  "Japanese 150 mg",     14.5,  560,      2.2,
+  "Non-Japanese 150 mg", 12.4,  490,      2.0
+)
+cmp_ss <- ncaComparisonTable(
+  sim_ss, ref_ss,
+  by = "group",
+  units = c(cmax = "ug/mL", auclast = "ug*day/mL", cmin = "ug/mL")
+)
+knitr::kable(cmp_ss, caption = "Mean steady-state exposures (weeks 40-52), simulated vs Khatri 2019 Results. Cmin is the trough. * marks rows differing by more than 20%.")
+
+ss_ratio <- sim_ss |>
+  filter(PPTESTCD == "auclast") |>
+  summarise(r = PPORRES[group == "Japanese 150 mg"] / PPORRES[group == "Non-Japanese 150 mg"]) |>
+  pull(r)
+cat(sprintf("Japanese / non-Japanese AUCtau ratio: %.2f (paper: about 1.17)\n", ss_ratio))
+```
+
+The Japanese cohort reproduces the published steady-state Cmax, AUCtau
+and trough within 4%, and the non-Japanese cohort within about 8%. The
+non-Japanese cohort is a rough approximation (see Assumptions), so its
+somewhat larger Japanese / non-Japanese ratio than the paper's 17% comes
+from the assumed weight distribution rather than from the model.
+
+## ADA titer >= 128
+
+The paper states that the 43% increase in CL for ADA titer >= 128
+corresponds to an AUC decrease of about 30%. With linear PK, AUC scales
+with 1/CL, so the ratio is 1/1.431 = 0.70.
+
+```{r ada}
+e_ada <- th[["e_ada_cl"]]
+stopifnot(abs(1 / (1 + e_ada) - 0.70) < 0.01)
+1 / (1 + e_ada)
+```
+
+## Assumptions and deviations
+
+- **Covariate reference values.** Khatri 2019 does not restate the
+  normalizers of the covariate model. The values used (70 kg, ALB 44 g/L,
+  CREAT 76 umol/L, hs-CRP 2.8 mg/L) are those of the Suleiman 2019 model
+  that was refit (Suleiman 2019 Sect. 2.3 and Table 2). The pooled
+  Khatri 2019 data set has the same medians except creatinine (75 umol/L,
+  Table 1); using 75 instead of 76 would change typical CL by 0.3%.
+- **CL-Vc covariance.** Table 5 labels the row "Covariance between IIV CL
+  and IIV Vc, % correlation" but gives 0.031 with a bootstrap interval of
+  -0.0004 to 0.051, which is on the covariance scale. It is coded as a
+  covariance; the implied correlation (0.40) matches the 39% of
+  Suleiman 2019.
+- **Phase 1/2 drug supply.** Like Suleiman 2019, the refit model has a
+  separate SC bioavailability for the phase 1/2 drug supply; Khatri 2019
+  reports only the phase 3 value (F = 0.89), which is the packaged default.
+  The study-1 simulations use the Suleiman 2019 estimate for the phase 1/2
+  drug supply (logit 0.896, F = 0.71) as an `ini()` override.
+- **Study-1 covariates.** Khatri 2019 reports only mean body weights for
+  study 1 (62, 68 and 79 kg); a normal spread of SD 7 kg is assumed.
+  Albumin, creatinine and hs-CRP are fixed at the study-1 medians in
+  Suleiman 2019 Table 2.
+- **Patient covariates.** The Japanese cohorts use log-normal or normal
+  distributions centred on the Table 1 medians for all Japanese subjects;
+  the hs-CRP spread is chosen so that the mean / median ratio matches
+  Table 1 (6.9 / 2.3). The non-Japanese cohort is approximated from the
+  all-subject column of Table 1 with a median weight of 88 kg, since
+  Khatri 2019 does not tabulate non-Japanese patients separately. No
+  correlation between covariates is imposed. All subjects are ADA
+  negative except in the ADA check.
+- **Psoriasis subtype and ethnicity.** Neither is a covariate of the
+  model: exposures were comparable between plaque psoriasis and GPP / EP,
+  and race did not correlate with clearance once body weight was included.
+- **Steady-state exposures.** The published values come from empirical
+  Bayes estimates of the actual patients and their dosing histories; the
+  simulated cohorts only approximate those patients' covariates.
+
+## Reference
+
+* `r rxode2::rxode(readModelDb("Khatri_2019_risankizumab"))$reference`

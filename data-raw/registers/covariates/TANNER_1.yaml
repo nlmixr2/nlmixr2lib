@@ -1,0 +1,32 @@
+names:
+- TANNER_1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject is at Tanner Stage 1 of sexual maturation (prepubertal),
+  0 = the subject is at Tanner Stage 2 or above. Time-fixed at study entry per subject.
+  Used when a paediatric source paper reports a pubertal-maturation effect as the
+  two-level Tanner Stage split its trial protocol used to assign dose and formulation,
+  rather than as a continuous function of `AGE`, `PNA` or a Tanner ordinal 1-5.
+reference_category: 0 (Tanner Stage 2 or above), which is the larger cohort in the
+  founding example and carries the structural typical value.
+example_models: Knebel_2013_atorvastatin.R
+notes: 'Sibling in spirit to the `AGE_GE70` / `ECOG_GE1` binary-threshold family:
+  a paper-defined developmental band decomposed to a single indicator rather than
+  carried as a continuous or ordinal covariate. **Confounding caveat, important for
+  interpretation:** paediatric trials routinely key the dose level and the formulation
+  to the Tanner Stage stratum, so the indicator is usually a composite proxy rather
+  than a clean maturation effect. The founding paper says so explicitly -- "the Tanner
+  Stage classification in this analysis represents a composite of potential factors
+  such as age, different atorvastatin doses, formulation, and/or treatment compliance"
+  (Knebel 2013 Discussion) -- with Tanner Stage 1 patients receiving 5 mg of a chewable
+  tablet and Tanner Stage 2-or-above patients 10 mg of the marketed tablet. Record
+  that reading in the per-model `covariateData[[TANNER_1]]$notes`; keep the per-stratum
+  dose difference in the event table, not in this covariate, and do not restate a
+  confounded stage effect as a formulation (`FORM_<drug>_<formulation>`) or dose (`DOSE_<drug>_<units>`)
+  effect unless the paper actually separates them. When a source models the full Tanner
+  ordinal (stages 1-5) or a genital/breast/pubic-hair sub-scale, register a distinct
+  canonical rather than collapsing it onto this binary. Scope is `specific` until
+  a second paediatric model ratifies the name; at that point promote to `general`.'
+gloss: canonical for Tanner Stage 1 (prepubertal) indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

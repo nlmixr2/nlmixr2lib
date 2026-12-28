@@ -1,0 +1,330 @@
+---
+title: "Serum BDE-209 apparent half-life (Thuresson 2006)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Serum BDE-209 apparent half-life (Thuresson 2006)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tibble)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Thuresson_2006_bde209"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Thuresson_2006_bde209"))$description`
+* Article: [Environ Health Perspect. 2006;114(2):176-181](https://doi.org/10.1289/ehp.8350)
+
+Thuresson and colleagues estimated *apparent* serum half-lives of the higher
+brominated diphenyl ethers (hepta- to deca-BDE) in occupationally exposed
+Swedish workers. Rather than dosing, each subject carries a constant
+non-work-related **background** serum level plus a **work-related**
+steady-state level built up before a work-free summer vacation. Taking the
+start of the vacation as day 0, the serum concentration of a congener declines
+mono-exponentially from the work-related plateau toward the background
+(Equation 1):
+
+$$ C_\mathrm{serum} = C_\mathrm{background} + C_\mathrm{work}\,e^{-\ln(2)\,t/t_{1/2}} . $$
+
+The packaged model encodes this as a single serum-concentration state that
+relaxes toward the background at rate `kel = ln(2) / t_half`, seeded at day 0
+with `background + work`:
+
+```
+serum(0)    = rbase + rwork
+d/dt(serum) = -kel * (serum - rbase)
+Cc          = serum
+```
+
+For BDE-209 the apparent half-life is 15 days (95% CI 11-18). The packaged
+model carries the rubber-mixer work-related level (70 pmol/g lipid, the group
+with the richest BDE-209 time course, Figure 2); the electronics-dismantler
+level and the full nona-/octa-/hepta-BDE congener panel are reproduced below.
+
+# Population
+
+The model was informed by 107 serum observations in 68 individuals (Swedish
+adults, 24-61 years). The mono-exponential decline was anchored by four
+electronics dismantlers and four rubber mixers each sampled two to seven times
+across a 28-43 day vacation (Table 2 of the source), while referent groups
+(computer clerks, hospital cleaners, abattoir workers, rubber millers) with no
+known occupational PBDE exposure fixed the non-work-related background. Serum
+PBDEs were measured by GC-MS (electron-capture negative ionisation) and
+expressed per gram of serum lipid; values below the limit of quantification
+were set to LOQ/2. Parameters were estimated in NONMEM (version 5).
+
+The same information is available programmatically via the model's
+`population` metadata (`readModelDb("Thuresson_2006_bde209")()$population`).
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source location;
+they are collected here for review. All estimates are from Table 3 of Thuresson
+et al. (2006) for the BDE-209 row.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lkel` (apparent `t_half`) | 15 days (CI 11-18) | Table 3, BDE-209, *t1/2 (days)* |
+| `lrbase` (background) | 0.86 pmol/g lipid (CV 150%) | Table 3, BDE-209, *Baseline (all)* |
+| `lrwork` (rubber mixers) | 70 pmol/g lipid (CV 73%) | Table 3, BDE-209, *Addition rubber mixers* |
+| `etalrbase` | log(1 + 1.50^2) = 1.179 | Table 3, Baseline CV 150% |
+| `etalrwork` | log(1 + 0.73^2) = 0.427 | Table 3, Addition rubber mixers CV 73% |
+| `propSd` | 0.3 (placeholder) | not reported in Table 3 |
+| `d/dt(serum)` | Equation 1 | Methods, "Determination of apparent half-lives" |
+
+The electronics-dismantler work-related level (1.6 pmol/g lipid, CV 87%) and the
+baseline addition for abattoir workers / rubber millers (2.8 pmol/g lipid, a
+sex-or-calendar effect for BDE-209 only) are reported in the same Table 3 row
+and are exercised in the group-comparison and panel sections below.
+
+# Structural check: half-life recovery
+
+A decay model's only quantitative claim is its half-life, so the first check
+is that simulating the packaged model and reading the half-life straight back
+off the log-linear decline returns the input. Because the typical-value curve
+is the model's own closed form, the only discrepancy is numerical integration
+error, so this is checked to tight tolerance.
+
+```{r halflife-recover}
+mod <- readModelDb("Thuresson_2006_bde209")
+ui0 <- rxode2::rxode2(mod)
+
+# Typical (between-subject variability zeroed) BDE-209 decline, days 0-40.
+times <- seq(0, 40, by = 0.5)
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(ui0), rxode2::et(times),
+                           returnType = "data.frame")
+
+# Background typical value, from the model.
+rbase0 <- exp(ui0$theta[["lrbase"]])
+
+recover_thalf <- function(s, rbase, tmax = 40) {
+  d <- s[s$time > 0 & s$time <= tmax & (s$serum - rbase) > 0, ]
+  fit <- stats::lm(log(d$serum - rbase) ~ d$time)
+  log(2) / (-stats::coef(fit)[[2]])
+}
+
+t_half_recovered <- recover_thalf(sim_typ, rbase0)
+t_half_recovered
+
+stopifnot(abs(t_half_recovered - 15) < 1e-3)
+
+# Day-0 serum equals background + work-related plateau (Equation 1 at t = 0).
+stopifnot(abs(sim_typ$serum[sim_typ$time == 0] - (rbase0 + exp(ui0$theta[["lrwork"]]))) < 1e-6)
+```
+
+The recovered half-life is 15.0 days, matching the Table 3 estimate.
+
+# Replicate Figure 2: BDE-209 decline in rubber mixers
+
+Figure 2 shows the observed serum BDE-209 time course in two rubber mixers over
+their vacation, with a mono-exponential fit between days 10 and 34 (the authors'
+separate SAS NLIN analysis gave per-subject half-lives of 14 and 16 days,
+bracketing the population estimate of 15). The observed values are from Table 2;
+the line is the packaged model's typical mixer decline.
+
+```{r figure-2}
+# Observed serum BDE-209 (pmol/g lipid) for the two rubber mixers, Table 2.
+observed <- tibble::tribble(
+  ~mixer, ~day, ~bde209,
+  "Mixer E", 0, 140, "Mixer E", 10, 95, "Mixer E", 13, 110, "Mixer E", 17, 60,
+  "Mixer E", 24, 50, "Mixer E", 31, 19, "Mixer E", 34, 48,
+  "Mixer F", 0, 36, "Mixer F", 10, 9.7, "Mixer F", 13, 6.1, "Mixer F", 17, 6.6,
+  "Mixer F", 24, 5.3, "Mixer F", 31, 3.4, "Mixer F", 34, 4.2
+)
+
+ggplot() +
+  geom_point(data = observed, aes(day, bde209, shape = mixer), size = 2.5) +
+  geom_line(data = sim_typ, aes(time, serum), colour = "steelblue") +
+  scale_y_log10() +
+  labs(
+    x = "Vacation day", y = "Serum BDE-209 (pmol/g lipid)",
+    shape = NULL,
+    title = "Figure 2 - BDE-209 decline in rubber mixers",
+    caption = "Points: observed (Table 2). Line: packaged typical mixer decline (t1/2 = 15 d). Replicates Figure 2 of Thuresson et al. 2006."
+  )
+```
+
+The typical population decline (work-related plateau 70 pmol/g lipid, half-life
+15 days) tracks the two observed mixer profiles, which differ mainly in their
+starting burden rather than their decline rate.
+
+# Group comparison: rubber mixers vs electronics dismantlers
+
+Both occupationally exposed groups share the background and the 15-day
+half-life; they differ in the work-related plateau (70 pmol/g lipid for rubber
+mixers handling deca-BDE, 1.6 pmol/g lipid for electronics dismantlers).
+
+```{r group-compare}
+sim_group <- function(ui, rwork_val, label) {
+  u <- rxode2::zeroRe(rxode2::ini(ui, lrwork = log(rwork_val)))
+  s <- rxode2::rxSolve(u, rxode2::et(times), returnType = "data.frame")
+  s$group <- label
+  s
+}
+
+groups <- dplyr::bind_rows(
+  sim_group(ui0, 70, "Rubber mixers (70)"),
+  sim_group(ui0, 1.6, "Electronics dismantlers (1.6)")
+)
+
+ggplot(groups, aes(time, serum, colour = group)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Vacation day", y = "Serum BDE-209 (pmol/g lipid)", colour = NULL,
+    title = "BDE-209 decline by occupational group",
+    caption = "Both groups relax toward the same 0.86 pmol/g-lipid background with a 15-day half-life."
+  )
+```
+
+# Full congener panel (Table 3)
+
+The same structural model was fit congener by congener. The apparent half-life
+increases as the degree of bromination falls, from 15 days for deca-BDE
+(BDE-209) to 94 days for the hepta-BDE (BDE-183). Reproducing each congener's
+decline and reading its half-life back confirms the full Table 3 panel.
+BDE-183 is not present in the deca-BDE product, so its work-related exposure is
+carried by the electronics dismantlers rather than the rubber mixers.
+
+```{r congener-panel}
+congeners <- tibble::tribble(
+  ~congener,  ~thalf, ~rbase,  ~rwork,  ~group,
+  "BDE-209",  15,     0.86,    70,      "mixer",
+  "BDE-206",  18,     0.12,    3.3,     "mixer",
+  "BDE-208",  28,     0.045,   1.5,     "mixer",
+  "BDE-203",  37,     0.074,   0.21,    "mixer",
+  "BDE-207",  39,     0.36,    7.5,     "mixer",
+  "octa-1",   72,     0.097,   1.7,     "mixer",
+  "octa-2",   85,     0.35,    12,      "mixer",
+  "octa-3",   91,     0.093,   2.4,     "mixer",
+  "BDE-183",  94,     0.15,    9.1,     "dismantler"
+)
+
+panel_list <- lapply(seq_len(nrow(congeners)), function(i) {
+  r <- congeners[i, ]
+  u <- rxode2::zeroRe(rxode2::ini(
+    ui0,
+    lkel = log(log(2) / r$thalf),
+    lrbase = log(r$rbase),
+    lrwork = log(r$rwork)
+  ))
+  s <- rxode2::rxSolve(u, rxode2::et(seq(0, 120, by = 1)), returnType = "data.frame")
+  s$congener <- r$congener
+  s$thalf_in <- r$thalf
+  list(
+    curve = s,
+    recovered = data.frame(
+      congener = r$congener,
+      thalf_reported = r$thalf,
+      thalf_recovered = recover_thalf(s, r$rbase, tmax = 120)
+    )
+  )
+})
+panel <- dplyr::bind_rows(lapply(panel_list, `[[`, "curve"))
+recovered <- dplyr::bind_rows(lapply(panel_list, `[[`, "recovered")) |>
+  dplyr::arrange(thalf_reported)
+
+recovered |>
+  dplyr::mutate(thalf_recovered = round(thalf_recovered, 2)) |>
+  dplyr::rename(
+    "Congener" = congener,
+    "Reported t1/2 (days)" = thalf_reported,
+    "Recovered t1/2 (days)" = thalf_recovered
+  ) |>
+  knitr::kable(
+    caption = "Table 3 apparent half-lives reproduced by the packaged model.",
+    align = c("l", "r", "r")
+  )
+
+# Every recovered half-life matches its Table 3 value (closed-form; numerical
+# tolerance only).
+stopifnot(all(abs(recovered$thalf_recovered - recovered$thalf_reported) < 0.05))
+```
+
+```{r congener-curves}
+ggplot(panel, aes(time, serum, colour = reorder(congener, thalf_in))) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Vacation day", y = "Serum concentration (pmol/g lipid)",
+    colour = "Congener",
+    title = "Apparent half-lives, hepta- to deca-BDE",
+    caption = "Decline from the work-related plateau toward each congener's background. Replicates the Table 3 panel of Thuresson et al. 2006."
+  )
+```
+
+# Between-subject variability
+
+Simulating with the reported between-subject variability (background CV 150%,
+work-related CV 73%) spreads the day-0 burden and the background asymptote
+across subjects. A 200-subject rubber-mixer cohort illustrates the envelope.
+
+```{r vpc}
+set.seed(74)
+sim_pop <- rxode2::rxSolve(ui0, rxode2::et(times), nSub = 200L,
+                           returnType = "data.frame")
+
+bands <- sim_pop |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(bands, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue") +
+  scale_y_log10() +
+  labs(
+    x = "Vacation day", y = "Serum BDE-209 (pmol/g lipid)",
+    title = "Simulated BDE-209 envelope, rubber mixers (n = 200)",
+    caption = "Median and 5th-95th percentile band with the reported between-subject variability."
+  )
+
+# The envelope is wide (large reported CVs) but the central tendency declines
+# with the structural 15-day half-life. Median day-0 burden stays well above
+# the background.
+stopifnot(bands$Q50[bands$time == 0] > bands$Q50[bands$time == 40])
+```
+
+# Assumptions and deviations
+
+- **No residual-error estimate is reported.** Table 3 tabulates the half-life,
+  the background and work-related levels and their between-subject CVs, but no
+  separate residual-error magnitude. The packaged `propSd = 0.3` is a
+  placeholder for simulation only and is labelled as such; it is not a
+  paper-derived value.
+- **Between-subject variability is encoded as log-normal.** The paper reports
+  the variability of the background and work-related levels as a coefficient of
+  variation without stating the random-effect parameterisation. The maintainers
+  encoded it as log-normal, `omega^2 = log(1 + CV^2)`, the natural choice for a
+  strictly positive exposure level.
+- **One work-related level is carried; the groups are scenarios.** The paper fit
+  the background and the group-specific work-related additions
+  (electronics dismantlers, rubber mixers, and for BDE-209 an abattoir/miller
+  baseline shift) simultaneously. The packaged model carries a single
+  work-related level set to the rubber-mixer value; the electronics-dismantler
+  level (1.6 pmol/g lipid) is applied by overriding `lrwork` in the
+  group-comparison section. The abattoir/miller additive (2.8 pmol/g lipid, a
+  sex-or-calendar effect the authors note did not change the BDE-209 half-life)
+  is not part of the exposed-subject kinetics and is omitted from the structural
+  model.
+- **The congener panel is reproduced in this vignette rather than as separate
+  model files.** All nine congeners share the identical structural model and
+  differ only in their Table 3 parameter values; three of the octa-BDE isomers
+  (octa-1/2/3) are chemically unidentified. The maintainers packaged the
+  figure-validated, tightly-estimated BDE-209 model as the single model file and
+  reproduce the remaining congeners here by overriding the three structural
+  parameters.
+- **No correction notice** to Thuresson et al. (2006) was found as of
+  2026-12-24.
+```

@@ -1,0 +1,21 @@
+names:
+- STUDY_NETTER_P
+type: categorical
+scope: specific
+units: (binary)
+description: 'Indicator for the NETTER-P adolescent study cohort: 1 for the 10 NETTER-P
+  adolescents, 0 for the 47 NETTER-1 and ERASMUS adults.'
+reference_category: 0 = adult studies (NETTER-1 and ERASMUS pooled)
+example_models: Sood_2026_lu177dotatate_dosimetry_pooled.R
+notes: 'Printed inside Eq. 5 as the conditional exponent modifier ''(-0.55 [+1.58
+  if study is NETTER-P])'', so the column is a STUDY-LEVEL, not a subject-level, attribute
+  and it modifies the creatinine-clearance EXPONENT rather than the kidney absorbed
+  dose directly. The paper is explicit that the column stands in for age: ''The study
+  effect, which can be assumed as adult versus adolescent population, was used instead
+  of age.'' It was added only for the kidney; the bone marrow model gained nothing
+  from additional covariates. Two cautions the paper itself raises: the term rests
+  on 10 adolescents, and it makes the renal-function relationship change sign, which
+  is physiologically surprising and is flagged as needing cautious interpretation.'
+gloss: 'canonical for indicator for the NETTER-P adolescent study cohort: 1 for the
+  10 NETTER-P adolescents'
+section: Formulation / assay / study

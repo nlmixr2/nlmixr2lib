@@ -72,7 +72,7 @@ collects them.
 | `lkgrow` (K0) | 0.12 1/h | 0.19 1/h (7H9) | Tables 2 and 3 |
 | `e_mhb_kgrow` (CovK0) | -- | -0.73 | Table 3 and footnote d |
 | `lbmax` (Nmax) | 1.40e9 CFU/mL | 2.68e9 CFU/mL | Tables 2 and 3 |
-| `lkmax` (Kkill,max) | 0.20 1/h | 0.18 1/h | Tables 2 and 3 |
+| `lkkill` (Kkill,max) | 0.20 1/h | 0.18 1/h | Tables 2 and 3 |
 | `lec50` (KC50) | 0.65 ug/mL | 0.11 ug/mL | Tables 2 and 3 |
 | `lalpha` (alpha) | 0.017 1/h | omitted | Table 2; Table 3 footnote e |
 | `lbeta` (beta) | 0.069 1/h | 0.16 1/h | Tables 2 and 3 |

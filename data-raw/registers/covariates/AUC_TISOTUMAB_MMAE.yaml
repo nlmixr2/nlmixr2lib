@@ -1,0 +1,40 @@
+names:
+- AUC_TISOTUMAB_MMAE
+type: continuous
+scope: specific
+units: ng*day/mL
+description: Per-subject, time-fixed model-predicted area under the plasma concentration-time
+  curve of unconjugated monomethyl auristatin E (MMAE) released from tisotumab vedotin,
+  from the first dose to the second dose (Cycle 1, day 0-21), used as the exposure
+  regressor in exposure-response analyses. Derived from the Gibiansky 2022 population
+  PK model (`Gibiansky_2022_tisotumab.R`, output `Cc_mmae` in ng/mL), not observed.
+source_aliases:
+- alias: MMAEAUC1
+  note: '`MMAEAUC1`, `AUC1,MMAE`, `MMAE Cycle 1 AUC` -- Passey 2023 supplementary
+    analysis script, Methods and figure axes. The published figure axes print the
+    unit as ug/mL*d; the analysis script prints ng/mL*day, which is the unit the values
+    are consistent with.'
+  from: bullet
+example_models:
+- Passey_2023_tisotumabVedotin_dose_interruption_mmae_auc.R
+- Passey_2023_tisotumabVedotin_dose_reduction_mmae_auc.R
+- Passey_2023_tisotumabVedotin_discontinuation_mmae_auc.R
+- Passey_2023_tisotumabVedotin_bleeding_grade2_mmae_auc.R
+- Passey_2023_tisotumabVedotin_neuropathy_grade2_mmae_auc.R
+- Passey_2023_tisotumabVedotin_ocular_grade2_mmae_auc.R
+- Passey_2023_tisotumabVedotin_orr_mmae_auc.R
+- Passey_2023_tisotumabVedotin_sae_related_mmae_auc.R
+- Passey_2023_tisotumabVedotin_sae_mmae_auc.R
+notes: 'Reference: enters LINEARLY and uncentred on the logit in the founding models.
+  Reference distribution (Passey 2023 Figure S1F-G, safety set of 272 patients, digitised):
+  range about 10-245, 10th-90th percentiles about 21.5-93.1, tertile bounds about
+  32.3 and 59.0 ng*day/mL. The payload counterpart of `AUC_TISOTUMAB_ADC`; follows
+  the `AUC_<drug>_MMAE` form that the `AUC_BV_MMAE` entry prescribes for other vedotin
+  conjugates, since MMAE exposure per unit of conjugate differs between vedotins.
+  In the founding exposure-efficacy models MMAE exposure runs opposite to ADC exposure
+  (lower response, higher risk of death), which Passey 2023 attributes to confounding
+  by disease status (cachexia, low albumin, large tumors raising MMAE exposure) rather
+  than to a causal effect.'
+gloss: canonical for Cycle-1 unconjugated monomethyl auristatin E AUC after tisotumab
+  vedotin over the day 0 to day 21 dosing interval
+section: Drug exposure metrics

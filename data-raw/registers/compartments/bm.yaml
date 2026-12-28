@@ -1,0 +1,14 @@
+names:
+- bm
+role: 'Effect-compartment-smoothed (first-order `ke0`) delayed biomarker-signal state
+  that drives a downstream PD endpoint. In Hansson 2013 sunitinib (HFS / fatigue models)
+  `bm` is the delayed relative-change-from-baseline signal of soluble VEGFR-3: `d/dt(bm)
+  = ke0 * (bm_input - bm)` with `bm_input = (svegfr3 - baseline) / baseline`, which
+  shifts the proportional-odds baseline logits.'
+example_models: Hansson_2013_sunitinib_hfs.R
+notes: '`bm` is the paper''s notation for the delayed sVEGFR-3 "biomarker" signal;
+  it is a transduction / effect-compartment state, not a clinical endpoint, and is
+  scoped to the Hansson 2013 sunitinib adverse-effect models. Reuse only for the same
+  delayed-biomarker-signal role, not as a generic short name.'
+gloss: canonical delayed biomarker-signal effect state
+section: Paper-specific PD-endpoint output states

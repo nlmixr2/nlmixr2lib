@@ -1,0 +1,15 @@
+names:
+- pmax
+type: paper-named-param
+role: Largest effect the placebo response reaches, in the units of the endpoint or
+  as a fraction of baseline.
+source_aliases:
+- alias: Pmax
+  note: '`Pmax`.'
+  from: header
+example_models:
+- Bjornsson_2011_naproxcinod.R
+- Briggs_2023_dupilumab_easi.R
+- Hughes_2025_ervogastat_clesacostat_liverfat.R
+gloss: canonical maximum placebo effect
+section: Paper-named mechanistic parameters

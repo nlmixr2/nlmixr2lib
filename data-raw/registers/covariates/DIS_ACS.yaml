@@ -1,0 +1,33 @@
+names:
+- DIS_ACS
+type: binary
+scope: general
+units: (binary)
+description: 1 = study arm enrolled patients with acute coronary syndrome (ACS), 0
+  = non-ACS cohort (the model reference).
+reference_category: 0 (non-ACS arm).
+source_aliases:
+- alias: ACS
+  note: '`ACS` legacy form (used in Vargo 2014 statins / ezetimibe MBMA pre-rename);
+    alias of the canonical `DIS_ACS` form rename.'
+  from: header
+- alias: DIS_ACS
+  note: '`ACS` legacy form (used in Vargo 2014 statins / ezetimibe MBMA pre-rename);
+    alias of the canonical `DIS_ACS` form rename.'
+  from: header
+example_models:
+- Vargo_2014_statins_ezetimibe_mbma.R
+- Cirincione_2018_apixaban.R
+- Cirincione_2018_apixaban_asian_subgroups.R
+- Willmann_2018a_rivaroxaban.R
+- Henrich_2021_selatogrel.R
+- Zheng_2021_CSL112.R
+notes: 'Specific scope: the two ratifying papers use the name with the same 1 = ACS-arm
+  orientation but different reference complements (Vargo 2014 pools against non-ACS
+  statin-trial arms; Cirincione 2018 against healthy volunteers, with NVAF carried
+  in a separate indicator), so the coefficient is not portable between them and the
+  per-model `covariateData[[DIS_ACS]]$reference_category` is load-bearing. Sibling
+  of `DIS_NVAF` and `DIS_HEFH` (HeFH cohort indicator) and the broader `DIS_<indication>`
+  family.'
+gloss: canonical for acute coronary syndrome cohort indicator
+section: Formulation / assay / study

@@ -1,0 +1,515 @@
+---
+title: "Talaporfin sodium in beagle dog (Uno 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Talaporfin sodium in beagle dog (Uno 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Uno_2018_talaporfin_dog"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Uno_2018_talaporfin_dog"))$description`
+* Article: [Bioengineering (Basel) 2018;6(1):1](https://doi.org/10.3390/bioengineering6010001)
+* Full text (PMC): [PMC6466385](https://pmc.ncbi.nlm.nih.gov/articles/PMC6466385/)
+
+# Population
+
+The model was developed in a single healthy male beagle dog (age 9 months, body
+weight 9.3 kg; Section 2.1). Canines were selected because talaporfin sodium
+metabolism in dogs is closer to humans (approximately 5-fold faster than humans,
+compared with approximately 50-fold faster in pigs) and because canine serum
+albumin preserves the diazepam-binding site relevant to interstitial
+photodynamic therapy (Section 2.1).
+
+An intravenous bolus of talaporfin sodium (2.5 mg/kg, equal to 23.25 mg or
+23250 ug in the 9.3 kg dog) was administered into a superficial femoral vein.
+Plasma talaporfin sodium concentrations (`Mplasma`) were measured from 1 mL
+blood samples by visible absorption spectrophotometry immediately before dosing
+and at 5, 10, 15, 20, 30, 40, 50, 60, 70, 75, and 85 min after injection
+(originally reported in Uno et al. 2017, Ref. 24). Relative myocardial surface
+fluorescence (`Mmyo`, 409 nm excitation / 667 nm emission) was measured on the
+open-chested beating heart using a fluorescence-sensing probe pad immediately
+before dosing and at 10 and 40 min after injection (Section 2.1, Figure 1).
+Paraffin-embedded myocardial sections (6 um thickness, stained with alpha
+smooth-muscle-actin and hematoxylin-eosin) were examined microscopically to
+determine the plasma, interstitial space, and cell volume ratios contributing
+to the myocardial fluorescence signal (Section 2.2, Figure 2).
+
+The same metadata are available programmatically via
+`rxode2::rxode(readModelDb("Uno_2018_talaporfin_dog"))$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Uno_2018_talaporfin_dog.R`. The table
+below collects every parameter and structural equation in one place for audit.
+Notably, the five optimized first-order rate constants (`k10`, `k12`, `k21`,
+`k23`, `k32`) are printed inside the Figure 5 plot panel rather than in a
+separate text table.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lkel` (`k10`, plasma elimination rate constant) | `log(1.18)` (1.18 1/h) | Figure 5 plot panel (optimized via MATLAB `fmincon`, Section 2.4 & 3.2) |
+| `lk12` (`k12`, plasma to interstitial space) | `log(4.37)` (4.37 1/h) | Figure 5 plot panel (optimized) |
+| `lk21` (`k21`, interstitial space to plasma) | `log(7.85)` (7.85 1/h) | Figure 5 plot panel (optimized) |
+| `lk23` (`k23`, interstitial space to cell) | `log(6.41)` (6.41 1/h) | Figure 5 plot panel (optimized) |
+| `lk32` (`k32`, cell to interstitial space) | `log(0.75)` (0.75 1/h) | Figure 5 plot panel (optimized) |
+| `lvc` (`V1`, plasma compartment volume) | `fixed(log(394))` (394 mL) | Sections 2.3 & 3.1, Figure 4 (7.7% blood volume of 9.3 kg x 55% plasma) |
+| `lvp` (`V2`, interstitial compartment volume) | `fixed(log(251))` (251 mL) | Sections 2.3 & 3.1, Figure 4 (functional canine glucose tissue volume 1221 mL split by histology) |
+| `lvp2` (`V3`, cell compartment volume) | `fixed(log(970))` (970 mL) | Sections 2.3 & 3.1, Figure 4 (`V2 + V3 = 1221 mL`) |
+| `r1` (`R1`, plasma fluorescence volume ratio) | `fixed(0.08)` (fraction) | Sections 2.2 & 3.1, Eq. (6), Figure 4 |
+| `r2` (`R2`, interstitial fluorescence volume ratio) | `fixed(0.189)` (fraction) | Sections 2.2 & 3.1, Eq. (6), Figure 4 |
+| `r3` (`R3`, cell fluorescence volume ratio) | `fixed(0.731)` (fraction) | Sections 2.2 & 3.1, Eq. (6), Figure 4 (`R1 + R2 + R3 = 1`) |
+| `rmyo` (`Rmyo`, fluorescence conversion constant) | `fixed(189)` (ug/(mL*count)) | Sections 2.1, 2.4 & 3.1, Eqs. (1) & (7), Appendix A, Figure 4 |
+| `d/dt(central)` (`V1 * dC1/dt`) | `-(kel + k12)*central + k21*peripheral1` | Equation (2), Section 2.4, Figures 3 & 4 |
+| `d/dt(peripheral1)` (`V2 * dC2/dt`) | `k12*central - (k21 + k23)*peripheral1 + k32*peripheral2` | Equation (3), Section 2.4, Figures 3 & 4 |
+| `d/dt(peripheral2)` (`V3 * dC3/dt`) | `k23*peripheral1 - k32*peripheral2` | Equation (4), Section 2.4, Figures 3 & 4 |
+| `Cmyo` (myocardial concentration) | `r1*Cc + r2*Cisf + r3*Ccell` | Equations (5) & (6), Sections 2.4 & 3.1, Figure 4 |
+| `Mmyo` (myocardial surface fluorescence) | `Cmyo / rmyo` | Equations (1) & (7), Sections 2.1 & 3.1, Appendix A |
+
+# Virtual cohort
+
+The model is deterministic (no between-subject variability or covariates; body
+weight of 9.3 kg is baked into the fixed compartment volumes `V1`, `V2`, and
+`V3`). To replicate Figure 5 and perform PKNCA validation across a dose range,
+we construct three single-animal IV bolus arms for the 9.3 kg beagle dog:
+1.0 mg/kg (`9300 ug`), the published 2.5 mg/kg dose (`23250 ug`), and
+5.0 mg/kg (`46500 ug`), with disjoint subject IDs.
+
+```{r cohort}
+bw_kg <- 9.3
+
+# Dense time grid from 0 to 48 h: 1-min steps over 0-1 h to resolve the 8-min
+# interstitial peak and rapid alpha/beta distribution, 5-min steps over 1-5 h
+# (matching Figure 5), and coarser steps out to 48 h (~9.2 terminal half-lives)
+# for accurate PKNCA AUC0-inf and terminal half-life estimation.
+obs_times <- sort(unique(c(
+  seq(0, 1, by = 1 / 60),
+  seq(1, 5, by = 5 / 60),
+  seq(5, 12, by = 0.5),
+  seq(12, 48, by = 2)
+)))
+
+make_arm <- function(id, dose_mg_kg, label) {
+  amt_ug <- dose_mg_kg * bw_kg * 1000
+  doses <- tibble::tibble(
+    id = as.integer(id),
+    time = 0,
+    amt = amt_ug,
+    evid = 1L,
+    cmt = "central",
+    treatment = label
+  )
+  obs <- tibble::tibble(
+    id = as.integer(id),
+    time = obs_times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    treatment = label
+  )
+  dplyr::bind_rows(doses, obs)
+}
+
+events <- dplyr::bind_rows(
+  make_arm(1L, 1.0, "1.0 mg/kg IV (9300 ug)"),
+  make_arm(2L, 2.5, "2.5 mg/kg IV (23250 ug)"),
+  make_arm(3L, 5.0, "5.0 mg/kg IV (46500 ug)")
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Uno_2018_talaporfin_dog")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+if (is.null(sim$id)) sim$id <- 1L
+
+# Relative non-negativity guard on all four concentration observables
+stopifnot(
+  all(sim$Cc    >= -1e-6 * max(sim$Cc, na.rm = TRUE)),
+  all(sim$Cisf  >= -1e-6 * max(sim$Cisf, na.rm = TRUE)),
+  all(sim$Ccell >= -1e-6 * max(sim$Ccell, na.rm = TRUE)),
+  all(sim$Cmyo  >= -1e-6 * max(sim$Cmyo, na.rm = TRUE))
+)
+
+sim_pub <- sim |>
+  dplyr::filter(treatment == "2.5 mg/kg IV (23250 ug)")
+```
+
+# Replicate published figures
+
+```{r figure-5}
+# Replicates Figure 5 of Uno et al. (2018): 0-5 h talaporfin sodium
+# concentration profiles in plasma (C1), interstitial space (C2), cell (C3),
+# and myocardium (Cmyo) after 2.5 mg/kg (23250 ug) IV bolus in a 9.3 kg dog.
+sim_fig5 <- sim_pub |>
+  dplyr::filter(time <= 5) |>
+  dplyr::select(time, Cc, Cisf, Ccell, Cmyo) |>
+  tidyr::pivot_longer(
+    cols = c("Cc", "Cisf", "Ccell", "Cmyo"),
+    names_to = "compartment",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    compartment = factor(
+      compartment,
+      levels = c("Cc", "Cisf", "Ccell", "Cmyo"),
+      labels = c(
+        "Plasma (C1)",
+        "Interstitial space (C2)",
+        "Cell (C3)",
+        "Myocardium (Cmyo)"
+      )
+    )
+  )
+
+peak_isf <- sim_pub |>
+  dplyr::slice_max(Cisf, n = 1, with_ties = FALSE)
+
+ggplot(sim_fig5, aes(x = time, y = conc, colour = compartment)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(
+    xintercept = peak_isf$time,
+    linetype = "dashed",
+    colour = "#E69F00",
+    linewidth = 0.5
+  ) +
+  scale_colour_manual(
+    values = c(
+      "Plasma (C1)" = "#D62728",
+      "Interstitial space (C2)" = "#E69F00",
+      "Cell (C3)" = "#1F77B4",
+      "Myocardium (Cmyo)" = "#111111"
+    )
+  ) +
+  scale_x_continuous(limits = c(0, 5), breaks = 0:5) +
+  scale_y_continuous(limits = c(0, 70), breaks = seq(0, 70, by = 10)) +
+  labs(
+    x = "Time after talaporfin sodium injection (h)",
+    y = "Estimated talaporfin sodium concentration (ug/mL)",
+    colour = "Compartment",
+    title = "Figure 5 -- Talaporfin sodium concentration time history (2.5 mg/kg IV)",
+    caption = paste(
+      "Replicates Figure 5 of Uno et al. (2018).",
+      sprintf(
+        "Dashed line marks interstitial peak: %.2f ug/mL at %.1f min (%.1f%% of C1(0)).",
+        peak_isf$Cisf, peak_isf$time * 60, 100 * peak_isf$Cisf / sim_pub$Cc[1]
+      )
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Verification against quantitative benchmarks in Uno (2018)
+
+Uno et al. (2018) report specific initial values in Appendix A and interstitial
+peak characteristics in Sections 3.2 and 4.2. The deterministic simulation
+reproduces all reported benchmarks within rounding tolerance.
+
+```{r benchmarks}
+row_t0 <- sim_pub |> dplyr::filter(time == 0)
+row_1h <- sim_pub |> dplyr::slice(which.min(abs(time - 1)))
+
+bench <- tibble::tibble(
+  Metric = c(
+    "Initial plasma concentration C1(0) (ug/mL)",
+    "Initial myocardial concentration Cmyo(0) (ug/mL)",
+    "Initial myocardial fluorescence Mmyo(0) (counts)",
+    "Interstitial peak concentration C2,max (ug/mL)",
+    "Time of interstitial peak Tmax,2 (min)",
+    "Interstitial peak relative to C1(0) (%)"
+  ),
+  Source = c(
+    "Appendix A",
+    "Appendix A",
+    "Appendix A",
+    "Section 4.2",
+    "Sections 3.2 & 4.2",
+    "Section 4.2"
+  ),
+  Published = c(59.01, 4.72, 0.025, 17.0, 8.0, 29.0),
+  Simulated = c(
+    round(row_t0$Cc[1], 2),
+    round(row_t0$Cmyo[1], 2),
+    round(row_t0$Mmyo[1], 4),
+    round(peak_isf$Cisf[1], 2),
+    round(peak_isf$time[1] * 60, 1),
+    round(100 * peak_isf$Cisf[1] / row_t0$Cc[1], 1)
+  )
+) |>
+  dplyr::mutate(
+    Pct_diff = round(100 * (Simulated - Published) / Published, 2)
+  )
+
+# Tight deterministic assertions against the paper's printed benchmarks
+stopifnot(
+  abs(row_t0$Cc[1] - 59.01) < 0.05,
+  abs(row_t0$Cmyo[1] - 4.72) < 0.05,
+  abs(row_t0$Mmyo[1] - 0.025) < 0.001,
+  abs(peak_isf$Cisf[1] - 17.0) < 0.2,
+  abs(peak_isf$time[1] * 60 - 8.0) < 0.5,
+  abs(100 * peak_isf$Cisf[1] / row_t0$Cc[1] - 29.0) < 0.5,
+  # Section 4.2: plasma and interstitial concentrations nearly equal around 1 h
+  abs(row_1h$Cc[1] - row_1h$Cisf[1]) / row_1h$Cc[1] < 0.15
+)
+
+bench |>
+  dplyr::rename(
+    "Published value" = Published,
+    "Simulated value" = Simulated,
+    "% diff" = Pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Published vs. simulated quantitative benchmarks for Uno et al. (2018) after 2.5 mg/kg (23250 ug) IV bolus."
+  )
+```
+
+# PKNCA validation
+
+We run PKNCA across the three IV bolus dose arms for plasma (`Cc`) and across
+all four compartment observables (`Cc`, `Cisf`, `Ccell`, `Cmyo`) at the
+published 2.5 mg/kg dose. Because the model is linear and eliminates solely from
+the central compartment, exact analytical `AUC0-inf` and terminal half-life
+identities provide an independent verification of the numerical ODE and PKNCA
+integration.
+
+```{r pknca}
+# Plasma PKNCA across all three dose arms (time = 0 retained; no time > 0 filter)
+sim_nca_plasma <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca_plasma,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  cl.obs = TRUE
+)
+
+nca_plasma <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+
+nca_plasma_wide <- as.data.frame(nca_plasma$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life, cl.obs)
+
+# Verify exact linear dose proportionality and analytical AUC0-inf = Dose / (k10 * V1)
+k10 <- 1.18
+v1 <- 394
+analytic_cl <- k10 * v1
+analytic_auc_pub <- 23250 / analytic_cl
+M <- matrix(
+  c(-(1.18 + 4.37), 7.85, 0,
+    4.37, -(7.85 + 6.41), 0.75,
+    0, 6.41, -0.75),
+  nrow = 3, byrow = TRUE
+)
+analytic_t12 <- -log(2) / max(Re(eigen(M)$values))
+
+pub_row <- nca_plasma_wide |>
+  dplyr::filter(treatment == "2.5 mg/kg IV (23250 ug)")
+stopifnot(
+  abs(pub_row$aucinf.obs / analytic_auc_pub - 1) < 0.01,
+  abs(pub_row$half.life / analytic_t12 - 1) < 0.01,
+  abs(pub_row$cl.obs / analytic_cl - 1) < 0.01
+)
+
+nca_plasma_wide |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 3))) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-48 (ug*h/mL)" = auclast,
+    "AUC0-inf (ug*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life,
+    "CL (mL/h)" = cl.obs
+  ) |>
+  knitr::kable(
+    caption = "PKNCA plasma (Cc) summary across single IV bolus doses in a 9.3 kg beagle dog."
+  )
+```
+
+```{r pknca-compartments}
+# Compartment-by-compartment PKNCA at the published 2.5 mg/kg (23250 ug) dose
+sim_nca_comp <- sim_pub |>
+  dplyr::select(time, Cc, Cisf, Ccell, Cmyo) |>
+  tidyr::pivot_longer(
+    cols = c("Cc", "Cisf", "Ccell", "Cmyo"),
+    names_to = "compartment",
+    values_to = "Cc"
+  ) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    Cc = pmax(Cc, 0),
+    id = as.integer(factor(compartment, levels = c("Cc", "Cisf", "Ccell", "Cmyo"))),
+    treatment = factor(
+      compartment,
+      levels = c("Cc", "Cisf", "Ccell", "Cmyo"),
+      labels = c("Plasma (C1)", "Interstitial space (C2)", "Cell (C3)", "Myocardium (Cmyo)")
+    )
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_comp <- sim_nca_comp |>
+  dplyr::distinct(id, treatment) |>
+  dplyr::mutate(time = 0, amt = 23250)
+
+conc_comp_obj <- PKNCA::PKNCAconc(
+  sim_nca_comp,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_comp_obj <- PKNCA::PKNCAdose(
+  dose_comp,
+  amt ~ time | treatment + id,
+  doseu = "ug"
+)
+
+nca_comp <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_comp_obj, dose_comp_obj, intervals = intervals[, c("start", "end", "cmax", "tmax", "auclast", "aucinf.obs", "half.life")])
+)
+
+nca_comp_wide <- as.data.frame(nca_comp$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+# Analytical catenary AUC0-inf check across all four observables
+auc_c1 <- 23250 / (1.18 * 394)
+auc_c2 <- auc_c1 * (4.37 / 7.85) * (394 / 251)
+auc_c3 <- auc_c2 * (6.41 / 0.75) * (251 / 970)
+auc_myo <- 0.08 * auc_c1 + 0.189 * auc_c2 + 0.731 * auc_c3
+analytic_aucs <- c(auc_c1, auc_c2, auc_c3, auc_myo)
+stopifnot(max(abs(nca_comp_wide$aucinf.obs / analytic_aucs - 1)) < 0.01)
+
+nca_comp_wide |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 3))) |>
+  dplyr::rename(
+    "Compartment" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-48 (ug*h/mL)" = auclast,
+    "AUC0-inf (ug*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary across all four model observables at 2.5 mg/kg (23250 ug) IV bolus."
+  )
+```
+
+## Comparison against published NCA
+
+Uno et al. (2018) do not report a formal NCA table (AUC or terminal half-life).
+However, they report the initial plasma concentration `C1(0) = 59.01 ug/mL`
+(which equals plasma `Cmax` for an IV bolus, Appendix A), the initial myocardial
+concentration `Cmyo(0) = 4.72 ug/mL` (Appendix A), and the interstitial peak
+`C2,max = 17 ug/mL` at `Tmax = 8 min` (`0.133 h`, Sections 3.2 and 4.2). The
+combined side-by-side table below compares PKNCA estimates against these
+published exposure metrics.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                ~cmax, ~tmax,
+  "Plasma (C1)",             59.01, NA_real_,
+  "Interstitial space (C2)", 17.0,  8 / 60
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_comp,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ug/mL", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published peak exposure metrics (Uno et al. 2018). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+# Assumptions and deviations
+
+- **Deterministic single-animal fit (no IIV or residual error):** Uno et al.
+  (2018) fitted the three-compartment model to a single male beagle dog (n = 1)
+  using conjugate-gradient least-squares optimization (`fmincon` in MATLAB
+  R2016a; `R^2 = 0.99`). Neither inter-individual variability nor a residual
+  error standard deviation was estimated or reported; accordingly, the model
+  carries no `eta` or residual-error terms.
+- **Rate constants printed in Figure 5 plot panel:** The five optimized rate
+  constants (`k10 = 1.18`, `k12 = 4.37`, `k21 = 7.85`, `k23 = 6.41`, and
+  `k32 = 0.75 h^-1`) appear as printed annotations inside the Figure 5 plot
+  panel rather than in the main text or a separate table. They are treated as
+  printed parameter values and reproduce all numerical claims in the text and
+  Appendix A.
+- **Fixed whole-body volumes for a 9.3 kg dog:** Compartment volumes (`V1 = 394
+  mL`, `V2 = 251 mL`, `V3 = 970 mL`) were held fixed for the 9.3 kg animal (no
+  body-weight covariate scaling was fitted). Doses are supplied in `ug`
+  (`23250 ug` = `2.5 mg/kg` x `9.3 kg`) so that `central / vc` yields `ug/mL`
+  directly.
+- **Mass-balance ODE reformulation:** Equations (2)-(4) are written in the
+  paper as `Vi * dCi/dt = ...` with constant compartment volumes `Vi`. Because
+  the compartment drug amounts satisfy `Ai = Vi * Ci`, the ODE states in
+  `model()` are encoded in standard amount units (`ug`) on canonical
+  compartments (`central`, `peripheral1`, `peripheral2`), which is
+  mathematically identical to Equations (2)-(4).
+- **Publication year and erratum check:** The article was published online
+  (epub) on 21 December 2018 in *Bioengineering (Basel)* 6(1):1 (March 2019
+  collection issue) and is indexed under 2018 (`PMID: 30583456`). No
+  supplementary material was published with the article, and the model was
+  verified against the EuropePMC JATS XML release (`PMC6466385.1`).

@@ -1,0 +1,12 @@
+names:
+- ceq_mtx
+- ceq_adalimumab
+type: bare-pk
+role: Bare (natural-scale) forms of [[lceq_mtx]] and [[lceq_adalimumab]], in units
+  of the modelled drug's concentration.
+example_models:
+- Kosinsky_2026_olokizumab_das28crp.R
+- Kosinsky_2026_olokizumab_cdai.R
+notes: See the log-scale entries.
+gloss: canonical bare concentration-equivalents of non-modelled treatments
+section: Paper-named mechanistic parameters

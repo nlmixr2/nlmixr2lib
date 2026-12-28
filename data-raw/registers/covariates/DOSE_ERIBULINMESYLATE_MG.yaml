@@ -1,0 +1,20 @@
+names:
+- DOSE_ERIBULINMESYLATE_MG
+type: continuous
+scope: specific
+units: mg
+description: Eribulin mesylate dose given at each administration, in mg of the mesylate
+  salt as labelled (1.4 mg/m^2 eribulin mesylate = 1.23 mg/m^2 eribulin free base),
+  carried as the dose level in force at each record. Per-record, time-varying covariate
+  (locf) that changes when the dose is reduced.
+example_models: Majid_2014_eribulin_tumor.R
+notes: 'Reference: the numerator of a per-administration exposure, `AUC = DOSE_ERIBULINMESYLATE_MG
+  * 1000 / CL` (ng.h/mL), not a centred covariate effect. Member of the auto-approved
+  `DOSE_<drug>_<units>` family. The salt is part of the name because eribulin PK models
+  dose the free base (event-table `amt` in mg free base, e.g. `Majid_2014_eribulin.R`,
+  `Kawamura_2018_eribulin.R`), and confusing the two changes exposure by the factor
+  1.4 / 1.23 = 1.14. A model whose exposure uses the free-base dose should ratify
+  a separate `DOSE_ERIBULIN_MG`.'
+gloss: canonical for the eribulin mesylate dose per administration in milligrams,
+  as administered
+section: Drug exposure metrics

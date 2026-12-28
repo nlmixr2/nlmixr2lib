@@ -1,0 +1,21 @@
+names:
+- LABOR_POSTPARTUM
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the sample was collected in the immediate postpartum
+  period. In Muller 2008, postpartum samples were obtained up to ~28 h after delivery
+  (the additional 1 g postpartum dose was administered 1.5-3.8 h after child birth;
+  Results paragraph 1).
+reference_category: 0 (not in immediate postpartum; before-labour or during-labour
+  samples)
+source_aliases:
+- alias: POSTPARTUM
+  note: '`POSTPARTUM` -- spelling in `Muller_2008_amoxicillin.R`.'
+  from: bullet
+example_models: Muller_2008_amoxicillin.R
+notes: Paired with LABOR_ACTIVE; reference state (both 0) is before labour. Distinct
+  from TPP (continuous weeks-postpartum) which models multi-week recovery of pregnancy-induced
+  physiology; LABOR_POSTPARTUM captures only the acute peri-delivery state.
+gloss: canonical for sample taken in the immediate postpartum period
+section: Pregnancy / hormonal status

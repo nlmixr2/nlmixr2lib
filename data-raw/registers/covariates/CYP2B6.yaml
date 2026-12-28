@@ -1,0 +1,30 @@
+names:
+- CYP2B6
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Continuous individual-level CYP2B6 metabolic-activity score. Same intent
+  and documentation policy as the `CYP2D6`, `CYP3A4`, and `CYP2C19` continuous canonicals
+  above. Typically derived from *-allele diplotype-to-phenotype conversion following
+  CPIC / PharmVar guidance (poor metabolizer -> 0, intermediate -> 0.5, normal / extensive
+  -> 1, rapid -> 1.5, ultra-rapid -> 2), but the per-model `notes` field documents
+  which mapping the source paper used and the underlying diplotype-to-phenotype table
+  when non-standard. Distinct from the categorical phenotype-indicator canonicals
+  `CYP2B6_IM` / `CYP2B6_SM` / `CYP2B6_USM` (Bienczak 2016 African-paediatric SNP-vector
+  encoding): use the continuous `CYP2B6` when the source paper reports a numeric activity
+  score, and the categorical indicators when the source reports discrete phenotype
+  labels. Units: Paper-specific -- document per-model. Aruldhas 2021 (methadone) uses
+  a 5-level activity score {0, 0.5, 1, 1.5, 2} for PM / IM / NM / RM / UM derived
+  from CPIC efavirenz guideline diplotype assignments (Supplemental Table S1 for the
+  paper''s per-diplotype mapping).'
+example_models:
+- Aruldhas_2021_R_methadone.R
+- Aruldhas_2021_S_methadone.R
+notes: 'Reference: (continuous). Models center on the normal-metabolizer reference
+  (activity score 1); document the reference value per-model. Aruldhas 2021 uses the
+  standard centered-additive form `CLF = CLF_ref * (1 + Theta_CYP2B6 * (CYP2B6 - 1))
+  *...` with `CLF_ref` reported at activity score 1. Fulfils the prospective-registration
+  TODO recorded under `CYP3A4` for the drug-metabolizing-CYP set (`CYP1A2`, `CYP2A6`,
+  `CYP2B6`, `CYP2C8`, `CYP2C9`, `CYP2C19`, `CYP2E1`, `CYP3A5`).'
+gloss: canonical for CYP2B6 individual metabolic-activity score
+section: Concomitant / prior medication

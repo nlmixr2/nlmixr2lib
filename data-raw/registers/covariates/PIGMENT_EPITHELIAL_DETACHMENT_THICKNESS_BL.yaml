@@ -1,0 +1,20 @@
+names:
+- PIGMENT_EPITHELIAL_DETACHMENT_THICKNESS_BL
+type: continuous
+scope: specific
+units: um
+description: Baseline pigment epithelial detachment (PED) thickness / size
+source_aliases:
+- alias: PED
+  note: '`PED` -- spelling in `Diack_2024_faricimab_namd_q8w.R`.'
+  from: bullet
+- alias: PED
+  note: '`PED` -- Diack 2024 Table 2 and Supplementary Table S2.'
+  from: bullet
+example_models: Diack_2024_faricimab_namd_q8w.R
+notes: 'Reference: continuous; the reference is read from the model equations Enters
+  linearly and uncentred (um). Pooled nAMD median 180 um (range 0-1030 um; Table 2);
+  Phase 3 nAMD mean observed PED 258 um (Results). Spelled out in full per register
+  convention (distinct from `DIS_CANCER_PED`, which is a pediatric oncology indicator).'
+gloss: canonical for baseline retinal pigment epithelial detachment thickness
+section: Disease severity scores
