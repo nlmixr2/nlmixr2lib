@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Melin 2022 dapagliflozin ([doi:10.1002/jcph.2062](https://doi.org/10.1002/jcph.2062)) -- adults with type 1 diabetes mellitus on background insulin.
+- Add Chia 2022 anifrolumab ([doi:10.1002/jcph.2054](https://doi.org/10.1002/jcph.2054)) -- adults with moderate to severe systemic lupus erythematosus.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
