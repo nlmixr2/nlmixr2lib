@@ -1,0 +1,15 @@
+names:
+- lfold_cell_capacity
+type: paper-named-param
+role: 'Log-transformed dimensionless capacity of an in vitro cell-growth model, written
+  as a multiple of the seeded density rather than as an absolute count, so that the
+  Gompertz drive is `log(fold_cell_capacity * live_init) - log(live)`. Vessel-dependent:
+  the same model carries a different value per plate format.'
+example_models: Niu_2020_birinapant_paclitaxel_qsp.R
+notes: Registered 2026-12-26. Distinct from `ltsmax` and `lpopmax`, which carry the
+  capacity in the state's own units; a fold capacity must be multiplied by the initial
+  density before it means anything. Distinct from `lfactor_capacity_normalization`,
+  which modulates a capacity for a window of time.
+gloss: canonical log-transformed cell-density carrying capacity expressed as a fold
+  of the initial density
+section: Paper-named mechanistic parameters

@@ -1,0 +1,27 @@
+names:
+- CONMED_LOPINAVIR_SIMULTANEOUS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's lopinavir/ritonavir dose was ingested at the same time
+  as the dose of the modelled drug; 0 = no lopinavir/ritonavir, or lopinavir/ritonavir
+  taken at least 2 h apart from the modelled drug. Per-dose (or per-subject when the
+  timing is fixed) binary indicator for a pre-systemic interaction that depends on
+  co-ingestion rather than on being on the regimen.
+reference_category: 0 (no simultaneous lopinavir/ritonavir).
+source_aliases:
+- alias: LOPINAVIR_RITONAVIR
+  note: '`LOPINAVIR_RITONAVIR` -- the Galileya 2023 isoniazid control stream (S1 Text),
+    where the column is 1 only for children who took lopinavir/ritonavir at the same
+    time as isoniazid (Table 3 ''Lopinavir/ritonavir on F (if ingested simultaneously)'').'
+  from: bullet
+example_models: Galileya_2023_isoniazid.R
+notes: Distinct from `CONMED_LOPINAVIR`, which flags being on a lopinavir/ritonavir
+  regimen regardless of dose timing. Galileya 2023 attributes the effect to an interaction
+  between isoniazid and the fructose in the lopinavir/ritonavir oral solution (Discussion),
+  which is why only co-ingestion matters. A child on lopinavir/ritonavir dosed 2 h
+  apart from the modelled drug has `CONMED_LOPINAVIR = 1` and `CONMED_LOPINAVIR_SIMULTANEOUS
+  = 0`.
+gloss: canonical for lopinavir/ritonavir ingested at the same time as the modelled
+  drug indicator
+section: Concomitant / prior medication

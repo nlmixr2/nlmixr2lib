@@ -1,0 +1,24 @@
+names:
+- STUDY_KIDH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient from the observational prospective rifampicin study at Kibong'oto
+  Infectious Diseases Hospital, Tanzania (the KIDH or TuberXpert cohort); 0 = patient
+  from the HIGHRIF1 (HR1) dose-ranging study in Cape Town, South Africa. Subject-level
+  (time-fixed).
+reference_category: 0 (HIGHRIF1 study).
+source_aliases:
+- alias: KIDH
+  note: '`KIDH`, `TuberXpert` -- Petermann 2026 Table 2 (`Vm-HR1`, `beta Vm-KIDH`,
+    `sigma prop-KIDH`, `sigma prop-HR1`).'
+  from: bullet
+example_models: Petermann_2026_rifampicin.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` canonical family. The
+  source attributes the study effect to the two cohorts' different sampling days (KIDH
+  days 1-3 and 12-16, HR1 days 7 and 14) and dose ranges, and to the KIDH cohort's
+  comorbidity burden (HIV, diabetes mellitus, malnutrition); no individual covariate
+  was tested. The complement level `hr1` is registered in `parameter-names.md`.
+gloss: canonical for the Kibong'oto Infectious Diseases Hospital (KIDH / TuberXpert)
+  rifampicin cohort indicator
+section: Formulation / assay / study

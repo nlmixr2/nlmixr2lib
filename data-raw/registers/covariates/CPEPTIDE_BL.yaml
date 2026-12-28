@@ -1,0 +1,32 @@
+names: CPEPTIDE_BL
+type: continuous
+scope: specific
+units: pmol/L
+description: Baseline (fasting, pre-challenge) plasma or serum C-peptide concentration,
+  time-fixed per subject. Anchors the steady-state initial conditions of a two-compartment
+  C-peptide kinetic model (central = CPEPTIDE_BL, peripheral = CPEPTIDE_BL * k21 /
+  k12 in Cobelli notation; basal secretion rate SRb = k01 * CPEPTIDE_BL) or the initial
+  condition and clearance set point of a C-peptide state in an integrated glucose-insulin
+  or insulin-secretion model (e.g. `cpeptide(0) = CPEPTIDE_BL` and the peripheral
+  C-peptide clearance term `kCPout * (cpeptide - CPEPTIDE_BL)`).
+source_aliases:
+- alias: CPB
+  note: '`CPB` -- Liu 2026 Source Data C-peptide model dataset and Supplementary Appendix
+    B.6 control stream; also the paper''s CPb (Eq. 12).'
+  from: bullet
+- alias: CPb
+  note: '`CPb` -- Ohashi 2018 Eq. 4 (fasting serum C-peptide, converted from the measured
+    ng/mL with the C-peptide molar mass 3020.3 g/mol).'
+  from: bullet
+example_models:
+- Liu_2026_empagliflozin_cpeptide.R
+- Liu_2026_dorzagliatinEmpagliflozin_cpeptide.R
+- Liu_2026_dorzagliatin_cpeptide.R
+- Ohashi_2018_insulinCpeptideClearance.R
+notes: Spelled-out analyte token (`CPEPTIDE`, not the `CPEP` truncation), paralleling
+  the `INS_BL` / `FPG` baseline-state anchors. Companion to `INS_BL` (baseline plasma
+  insulin) and `FPG`. Supply a measured fasting value in pmol/L; a NONMEM dataset
+  that leaves it missing ('.') is read as 0 by NONMEM, which starts that subject's
+  C-peptide state(s) at 0.
+gloss: canonical for baseline (fasting) plasma C-peptide concentration
+section: Drug exposure metrics

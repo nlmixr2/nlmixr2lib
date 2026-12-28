@@ -100,8 +100,8 @@ Schalkwijk_2018_efavirenz <- function() {
 
     # Intrinsic hepatic clearance by CYP2B6 metabolizer subpopulation, 70 kg
     lclint <- log(4580); label("Apparent intrinsic hepatic clearance CLint/F, extensive metabolizer, 70 kg (L/h)") # Table 2 row 'CLint/F (L/h) Extensive' = 4580
-    lclint_im <- log(3340); label("Apparent intrinsic hepatic clearance CLint/F, intermediate metabolizer, 70 kg (L/h)") # Table 2 row 'CLint/F (L/h) Intermediate' = 3340
-    lclint_pm <- log(1380); label("Apparent intrinsic hepatic clearance CLint/F, poor metabolizer, 70 kg (L/h)") # Table 2 row 'CLint/F (L/h) Poor' = 1380
+    lclint_hepatic_im <- log(3340); label("Apparent intrinsic hepatic clearance CLint/F, intermediate metabolizer, 70 kg (L/h)") # Table 2 row 'CLint/F (L/h) Intermediate' = 3340
+    lclint_hepatic_pm <- log(1380); label("Apparent intrinsic hepatic clearance CLint/F, poor metabolizer, 70 kg (L/h)") # Table 2 row 'CLint/F (L/h) Poor' = 1380
 
     # Distribution, 70 kg
     lvc <- log(133); label("Apparent central volume Vc/F, 70 kg (L)") # Table 2 row 'Vc/F (L)' = 133
@@ -109,7 +109,7 @@ Schalkwijk_2018_efavirenz <- function() {
     lq <- log(35); label("Apparent intercompartmental clearance Q/F, 70 kg (L/h)") # Table 2 row 'Q/F (L/h)' = 35
 
     # Fixed physiology of the well-stirred liver (Eqs 1-4)
-    lqh <- fixed(log(109)); label("Hepatic blood flow Qhep, non-pregnant, 70 kg (L/h)") # Methods 2.2: Qhep 'fixed to the literature values (109 L/h) for non-pregnant women'
+    lq_liver <- fixed(log(109)); label("Hepatic blood flow Qhep, non-pregnant, 70 kg (L/h)") # Methods 2.2: Qhep 'fixed to the literature values (109 L/h) for non-pregnant women'
     lkd <- fixed(log(2.05)); label("Efavirenz-albumin dissociation constant kD (uM)") # Methods 2.2: kD 'fixed to the in vitro literature value, 2.05 uM'
 
     # Allometric exponents (Methods 2.3)
@@ -150,14 +150,14 @@ Schalkwijk_2018_efavirenz <- function() {
 
     # CYP2B6 subpopulation; extensive metabolizer when both indicators are 0
     cyp2b6_em <- 1 - CYP2B6_PM - CYP2B6_IM
-    lclint_pheno <- cyp2b6_em * lclint + CYP2B6_IM * lclint_im + CYP2B6_PM * lclint_pm
+    lclint_pheno <- cyp2b6_em * lclint + CYP2B6_IM * lclint_hepatic_im + CYP2B6_PM * lclint_hepatic_pm
 
     # 2. Individual parameters
     clint <- exp(lclint_pheno + etalclint) * (WT / 70)^e_wt_cl
     vc <- exp(lvc) * (WT / 70)^e_wt_vc
     vp <- exp(lvp) * (WT / 70)^e_wt_vc
     q <- exp(lq) * (WT / 70)^e_wt_cl
-    qh <- exp(lqh) * (WT / 70)^e_wt_cl
+    q_liver <- exp(lq_liver) * (WT / 70)^e_wt_cl
     kd <- exp(lkd)
     mtt <- exp(lmtt * (1 - PREG) + lmtt_preg * PREG + etalmtt)
     fdepot <- exp(lfdepot + iov_fdepot) * (1 + e_preg_fdepot * PREG)
@@ -166,7 +166,7 @@ Schalkwijk_2018_efavirenz <- function() {
     # clearance qhp * eh acts on central, and the absorbed dose loses the
     # fraction eh on its first pass. Vh is not reported (see vignette).
     fu <- kd / (kd + alb) # Eq 4
-    qhp <- (1 - hct / 100) * qh # Eq 3, hepatic plasma flow (L/h)
+    qhp <- (1 - hct / 100) * q_liver # Eq 3, hepatic plasma flow (L/h)
     eh <- clint * fu / (qhp + clint * fu) # Eq 2
     cl <- qhp * eh # Eq 1
 

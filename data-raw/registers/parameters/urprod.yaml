@@ -1,0 +1,25 @@
+names:
+- urprod
+type: paper-named-param
+role: Zero-order rate of urine production (volume / time) driving the canonical `urine_vol`
+  compartment, so that `d/dt(urine_vol) <- urprod` accumulates the volume voided since
+  the last micturition and a urinary concentration can be formed as `urine / urine_vol`.
+  Use when the paper *estimates* the production rate from the data; the log-transformed
+  primary form is `lurprod`.
+source_aliases:
+- alias: UR_PROD
+  note: '`UR_PROD` -- Thoueille 2026 Data S1 `$PK` / `$DES` and Table 2.'
+  from: bullet
+example_models: Thoueille_2026_salmeterol.R
+notes: 'Registered in the unpunctuated bare form `urprod` rather than the underscored
+  `ur_prod`, consistent with the register''s bare-PK style (`fdepot`, `bmax`, `vmax`)
+  and with the `fumin` / `fumax` ruling. `Heuberger_2018_salbutamol.R` writes a `ur_prod_h`
+  local inside `model()` for the same physical quantity, but there it is *derived*
+  from cardiac-output physiology rather than estimated, so it is a `model()` intermediate
+  and not an `ini()` parameter; that file is not migrated. **Do NOT reuse the registered
+  `kpro`**: that canonical is a first-order biological-synthesis rate constant for
+  a paper-mechanistic production term, and overloading it with a zero-order urine-volume
+  rate would give one name two meanings and two dimensionalities -- the pattern rejected
+  for `enzyme_liver`, `ppc` and `thres`.'
+gloss: canonical urine-production rate
+section: Paper-named mechanistic parameters

@@ -1,0 +1,38 @@
+names:
+- CP_SEMBRAGILINE_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Plasma concentration of sembragiline (RO4602522 / RG1577 / EVT 302; selective,
+  reversible monoamine oxidase type B inhibitor) supplied directly as a covariate
+  column rather than computed from a coupled PK model. Used in PD-only concentration-effect
+  models of brain MAO-B enzyme inhibition.
+source_aliases:
+- alias: Cp
+  note: '`Cp` -- Sturm 2017 Methods Emax equation symbol for the sembragiline plasma
+    concentration (ng/mL); identical orientation, no value transformation.'
+  from: bullet
+example_models:
+- Sturm_2017_sembragiline_hippocampus_ec.R
+- Sturm_2017_sembragiline_striatum_ec.R
+- Sturm_2017_sembragiline_frontalcortex_ec.R
+- Sturm_2017_sembragiline_hippocampus_ad.R
+- Sturm_2017_sembragiline_striatum_ad.R
+- Sturm_2017_sembragiline_frontalcortex_ad.R
+notes: 'Reference: enters as the driving concentration of the direct Emax expression
+  `maob_inhibition = emax * CP_SEMBRAGILINE_NGML / (CP_SEMBRAGILINE_NGML + ec50)`
+  (Sturm 2017, EC50 1.06-2.05 ng/mL across populations and brain regions). Set to
+  0 for drug-free records (inhibition is then 0). Reference values observed (Sturm
+  2017 Supplementary Table 2): mean steady-state pre-scan trough concentration 2.55
+  ng/mL at 0.1 mg/day, 3.29-7.06 ng/mL at 0.2 mg/day, 33.9-41.9 ng/mL at 1 mg/day
+  and 96.7 ng/mL at 5 mg/day. Specific scope; sembragiline-specific. Follows the `CP_<drug>_<units>`
+  precedent (`CP_MGL` Notes: register a drug-specific canonical for a new drug rather
+  than overloading the generic name). In the founding models the concentration is
+  the steady-state trough measured just before the post-dose PET scan, so the relationship
+  was characterised at steady state only; using a time-varying concentration with
+  these models assumes the inhibition follows plasma concentration without delay,
+  which Sturm 2017 did not test. The sembragiline population PK model the paper mentions
+  is Roche data on file and is not published there, so no sembragiline PK model exists
+  in the nlmixr2lib registry; users must supply the concentration externally.'
+gloss: canonical for sembragiline plasma concentration as a PD driver
+section: Drug exposure metrics
