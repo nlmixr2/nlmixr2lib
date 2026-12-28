@@ -318,9 +318,27 @@ When any uncertainty remains, ask the user using this format:
 
 Never silently resolve ambiguity. Never tune parameter values to match a validation target.
 
-**Missing-parameter / author-correspondence pathway.** If a parameter you need to populate the model is **not present anywhere on disk** (not in the main paper, not in any supplement, not in any associated regulatory review), do not substitute a training-data value or a "typical" textbook value. Sidecar-ask:
+**Missing-parameter pathway.** If a parameter you need to populate the model is **not present anywhere on disk** (not in the main paper, not in any supplement, not in any associated regulatory review), do not substitute a training-data value or a "typical" textbook value.
 
-> Parameter `<name>` (e.g. `kdeg`, `V_DXd`) is required for the <full-TMDD / payload-PK / structural> model but is not reported in any source on disk for <paper>. Options: (A) record an author query and pause this task pending a reply (the operator sends it, not you), (B) approximate with <QSS / steady-state / fixed-from-class>, document the approximation in vignette Errata, and record an author query, (C) skip this paper. Which applies?
+**The default is to ship, not to pause** (operator rulings of 2026-12-19 and 2026-12-28). Work down this order and only sidecar-ask when it runs out:
+
+1. **Back-solve from the paper's own printed numbers** -- a figure, a results table, a stated derived
+   quantity -- when the back-solve reproduces the paper's own results. Encode it, record the
+   derivation in the vignette's Assumptions, and add a register item.
+2. **A documented approximation** (QSS, steady state, a value the paper says it fixed from a source it
+   cites) with the approximation in the vignette's Errata and a register item.
+3. **`fixed(0)` with an Errata entry** where the missing quantity is an unreported IIV or residual
+   error and the structural values are present. Never invent a variance.
+4. **Hold** only when nothing of the model ships without the value: a missing functional form or
+   centring value the source does not print, or a value no reading of the paper pins. Then record the
+   query and pause.
+
+A skip is for a near-total reporting gap or a blocker that is not an obtainable document, not for one
+missing parameter.
+
+When the order above does not decide it, sidecar-ask:
+
+> Parameter `<name>` (e.g. `kdeg`, `V_DXd`) is required for the <full-TMDD / payload-PK / structural> model but is not reported in any source on disk for <paper>. Options: (A) ship with <the back-solve / the approximation / fixed(0)>, documented in vignette Errata, plus a register item, (B) hold the model and pause pending a reply, because <what does not ship without the value>, (C) skip this paper. Which applies?
 
 **Author-query register.** Record the question in the per-paper register at
 `/home/bill/gitlab/nlmixr2lib_ingestion/author_queries/<FirstAuthor>_<Year>_<topic>.yaml` --
