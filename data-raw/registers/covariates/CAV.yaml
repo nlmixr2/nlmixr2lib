@@ -315,10 +315,10 @@ example_models:
 - Yin_2021b_trastuzumabDeruxtecan_orr.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia_grade3.R
-- Chia_2022_anifrolumab_bicla.R
-- Chia_2022_anifrolumab_bicla_ifngshigh.R
-- Chia_2022_anifrolumab_sri4.R
-- Chia_2022_anifrolumab_sri4_ifngshigh.R
+- Chia_2022b_anifrolumab_bicla.R
+- Chia_2022b_anifrolumab_bicla_ifngshigh.R
+- Chia_2022b_anifrolumab_sri4.R
+- Chia_2022b_anifrolumab_sri4_ifngshigh.R
 notes: 'Reference: used in Emax/EC50 (e.g., `Emax * CAV / (EC50 + CAV)`) or power
   (e.g., `(CAV / CavMedian)^exponent`) drug-effect terms. Set to 0 for placebo periods.
   Specific scope because the value is intrinsically tied to the modelled drug -- there

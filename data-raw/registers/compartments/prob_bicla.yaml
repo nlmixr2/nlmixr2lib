@@ -9,8 +9,8 @@ role: Probability (0..1) that a patient with systemic lupus erythematosus achiev
   treatment discontinuation, and no use of restricted medications beyond protocol-allowed
   thresholds.
 example_models:
-- Chia_2022_anifrolumab_bicla.R
-- Chia_2022_anifrolumab_bicla_ifngshigh.R
+- Chia_2022b_anifrolumab_bicla.R
+- Chia_2022b_anifrolumab_bicla_ifngshigh.R
 notes: A probability output in `[0, 1]` following the shape-validated `prob_<endpoint>`
   family (`conv$probOutputRegex`); carries a placeholder additive residual because
   the source likelihood is Bernoulli. Distinct from the SLE Responder Index (`prob_sri`,

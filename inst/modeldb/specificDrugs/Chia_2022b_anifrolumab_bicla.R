@@ -1,4 +1,4 @@
-Chia_2022_anifrolumab_bicla <- function() {
+Chia_2022b_anifrolumab_bicla <- function() {
   description <- paste(
     "Landmark binomial logistic exposure-response model for the probability",
     "of a BILAG-based Composite Lupus Assessment (BICLA) response at Week 52",
@@ -12,7 +12,7 @@ Chia_2022_anifrolumab_bicla <- function() {
     "baseline SLEDAI-2K score. Reproduces Figure 2A of Chia 2022. No PK",
     "layer and no ODE: supply CAV as a covariate column (reproducible from",
     "the companion population PK model Almquist_2022_anifrolumab). One of",
-    "four landmark models in the Chia_2022_anifrolumab_* family."
+    "four landmark models in the Chia_2022b_anifrolumab_* family."
   )
   reference <- paste(
     "Chia YL, Zhang J, Tummala R, Rouse T, Furie RA, Morand EF.",
@@ -25,7 +25,7 @@ Chia_2022_anifrolumab_bicla <- function() {
     "see modellib('Almquist_2022_anifrolumab').",
     sep = " "
   )
-  vignette <- "Chia_2022_anifrolumab"
+  vignette <- "Chia_2022b_anifrolumab"
   units <- list(
     time = "n/a (static landmark logistic regression at Week 52; no time dimension)",
     dosing = "n/a (no dose events; anifrolumab exposure enters through the CAV covariate column)",
@@ -75,7 +75,7 @@ Chia_2022_anifrolumab_bicla <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (IFNGS-low)",
-      notes = "Randomization stratification factor screened by stepAIC in the continuous logistic regression for all patients who completed treatment; not retained in the final model (Supplementary Data S1 and Supplementary Table S4). Evaluated separately via subgroup fit in Chia_2022_anifrolumab_bicla_ifngshigh."
+      notes = "Randomization stratification factor screened by stepAIC in the continuous logistic regression for all patients who completed treatment; not retained in the final model (Supplementary Data S1 and Supplementary Table S4). Evaluated separately via subgroup fit in Chia_2022b_anifrolumab_bicla_ifngshigh."
     ),
     PRED_DOSE = list(
       description = "Baseline oral glucocorticoid dose (prednisone or equivalent, <10 vs >=10 mg/day)",

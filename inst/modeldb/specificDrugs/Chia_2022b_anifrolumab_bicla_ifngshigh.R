@@ -1,4 +1,4 @@
-Chia_2022_anifrolumab_bicla_ifngshigh <- function() {
+Chia_2022b_anifrolumab_bicla_ifngshigh <- function() {
   description <- paste(
     "Landmark binomial logistic exposure-response model for the probability",
     "of a BILAG-based Composite Lupus Assessment (BICLA) response at Week 52",
@@ -13,7 +13,7 @@ Chia_2022_anifrolumab_bicla_ifngshigh <- function() {
     "Chia 2022. No PK layer and no ODE: supply CAV as a covariate column",
     "(reproducible from the companion population PK model",
     "Almquist_2022_anifrolumab). One of four landmark models in the",
-    "Chia_2022_anifrolumab_* family."
+    "Chia_2022b_anifrolumab_* family."
   )
   reference <- paste(
     "Chia YL, Zhang J, Tummala R, Rouse T, Furie RA, Morand EF.",
@@ -26,7 +26,7 @@ Chia_2022_anifrolumab_bicla_ifngshigh <- function() {
     "see modellib('Almquist_2022_anifrolumab').",
     sep = " "
   )
-  vignette <- "Chia_2022_anifrolumab"
+  vignette <- "Chia_2022b_anifrolumab"
   units <- list(
     time = "n/a (static landmark logistic regression at Week 52; no time dimension)",
     dosing = "n/a (no dose events; anifrolumab exposure enters through the CAV covariate column)",

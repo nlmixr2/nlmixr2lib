@@ -7,8 +7,8 @@ role: Probability (0..1) that a patient with systemic lupus erythematosus is an 
   increase) in the physician's global assessment.
 example_models:
 - Wu_2025_belimumab_sri.R
-- Chia_2022_anifrolumab_sri4.R
-- Chia_2022_anifrolumab_sri4_ifngshigh.R
+- Chia_2022b_anifrolumab_sri4.R
+- Chia_2022b_anifrolumab_sri4_ifngshigh.R
 notes: A probability, not a measured score; carries a placeholder additive residual
   because the source likelihood is Bernoulli. Distinct from the disease-activity score
   `SCORE_SLEDAI` (a covariate) and from other SLE response composites (`prob_bicla`,
