@@ -1,0 +1,26 @@
+names:
+- lk_intestine_enterocyte
+- k_intestine_enterocyte
+- lk_enterocyte_intestine
+- k_enterocyte_intestine
+- lk_enterocyte_central
+- k_enterocyte_central
+type: paper-named-param
+role: 'First-order transfer rate constants (1 / time) governing bidirectional intestinal
+  absorption across an explicit `enterocyte` compartment: `k_intestine_enterocyte`
+  moves drug from the `intestine` lumen into `enterocyte`, `k_enterocyte_intestine`
+  returns drug from `enterocyte` back to `intestine` (e.g., via ABCB1 / P-glycoprotein
+  efflux), and `k_enterocyte_central` delivers drug from `enterocyte` into `central`.
+  Log-transformed in `ini()` with the `l` prefix; bare inside `model()`.'
+source_aliases:
+- alias: k_int_ent
+  note: '`k_int_ent`, `k_ent_int`, `k_ent_cc` -- Babaev 2025 Figure 2, Supplementary
+    Tables S1-S2 and S9, Section 3.3, and BioModels `MODEL2504020001`.'
+  from: bullet
+example_models: Babaev_2025b_losartan.R
+notes: Conforms to the registered `k_<from>_<to>` full-compartment-name transfer family
+  (`k_presystemic_central`, `k_central_brain`, `lk_lnode_central`) rather than paper-abbreviated
+  `_int` / `_ent` / `_cc` tokens.
+gloss: canonical intestinal-lumen / enterocyte / central absorption and P-gp efflux
+  rate constants
+section: Neural-ODE (NODE) network parameters

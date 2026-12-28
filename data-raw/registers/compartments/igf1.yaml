@@ -1,0 +1,11 @@
+names:
+- igf1
+role: IGF-1 (insulin-like growth factor 1) plasma biomarker compartment used by somatropin
+  / GH PK/PD models. Stimulated by central GH via an Emax function; drives downstream
+  body-weight dynamics.
+example_models:
+- Thorsted_2016_somatropin_rat.R
+- Thorsted_2016_somatropin_human.R
+- Papathanasiou_2021_somatropin.R
+gloss: canonical IGF-1 plasma biomarker
+section: Body-weight PD output

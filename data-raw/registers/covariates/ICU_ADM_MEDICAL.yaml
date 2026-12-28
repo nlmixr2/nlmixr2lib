@@ -1,0 +1,25 @@
+names:
+- ICU_ADM_MEDICAL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject's ICU admission etiology is a medical reason (sepsis, pneumonia,
+  cardiac, neurologic, or other non-surgical / non-polytrauma medical condition);
+  0 = otherwise. One of three mutually-exclusive ICU admission etiology indicators
+  (see `ICU_ADM_POLYTRAUMA` for the partition definition). Time-fixed per subject.
+  Commonly serves as the structural reference category in models that compare polytrauma
+  / postsurgical strata against the medical baseline, because medical-reason patients
+  in adult ICU cohorts tend to have distribution volumes closer to non-critically-ill
+  individuals (per Georges 2009 Discussion).
+reference_category: 0 (other admission etiology -- ICU_ADM_POLYTRAUMA = 1 or ICU_ADM_POSTSURG
+  = 1). When this stratum is chosen as the multiplicative-effect reference (as in
+  Georges 2009), `e_icu_adm_medical_<param> = 0` is implicit and only the two non-reference
+  effects are estimated.
+example_models: Georges_2009_ceftazidime.R
+notes: See `ICU_ADM_POLYTRAUMA` for shared scope rationale. Specific scope. The Georges
+  2009 Discussion notes 'Patients with a medical reason for admission presented a
+  volume of distribution in the same order of magnitude as those of healthy subjects'
+  which motivates the choice of this stratum as the structural reference for V2 in
+  the model file.
+gloss: 'canonical for ICU admission etiology indicator: medical'
+section: Critical-illness severity

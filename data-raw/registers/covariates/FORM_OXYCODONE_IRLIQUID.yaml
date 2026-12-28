@@ -1,0 +1,15 @@
+names:
+- FORM_OXYCODONE_IRLIQUID
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the oxycodone dose was an immediate-release oral liquid; 0 = another
+  oral oxycodone formulation. Per-dose-record indicator.
+reference_category: 0 (reformulated OxyContin, ORF, when all three `FORM_OXYCODONE_*`
+  indicators are 0).
+example_models: FDA_2015_oxycodone.R
+notes: Member of the `FORM_<drug>_<formulation>` family; selects the `irliquid` formulation
+  stratum level. Siblings `FORM_OXYCODONE_IRSOLID` and `FORM_OXYCODONE_OC`; reformulated
+  OxyContin is the reference and has no indicator of its own.
+gloss: canonical for the immediate-release oral oxycodone liquid formulation indicator
+section: In-vitro signaling-network perturbation inputs

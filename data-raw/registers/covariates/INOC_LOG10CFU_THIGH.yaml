@@ -1,0 +1,21 @@
+names:
+- INOC_LOG10CFU_THIGH
+type: continuous
+scope: general
+scope_qualifier: the inoculum is a design input of every thigh-infection PK/PD model.
+units: log10 CFU/thigh
+description: Bacterial inoculum actually injected intramuscularly into the thigh of
+  an in vivo (typically neutropenic mouse) thigh-infection model, on the log10 CFU/thigh
+  scale, i.e. the measured count of the inoculation suspension times the injected
+  volume. Sets the initial bacterial state at the time of infection (`10^INOC_LOG10CFU_THIGH`
+  CFU/thigh). The in vivo counterpart of `INOC_LOG10CFU`, which is a concentration
+  (log10 CFU/mL) in an in vitro time-kill experiment.
+example_models: Chauzy_2022_polymyxinB_mouse.R
+notes: 'Reference: sets an initial condition, not a covariate effect. General scope.
+  Distinct from `INOC_NOMINAL_LOG10CFU_THIGH`, the nominal design value a model may
+  use in a covariate effect; when no measured count is available set both to the nominal
+  value. A count in another infected tissue (lung, peritoneum) is not per thigh and
+  needs its own canonical.'
+gloss: canonical for the bacterial inoculum injected into an infected thigh, log10
+  CFU/thigh
+section: Formulation / assay / study
