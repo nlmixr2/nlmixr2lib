@@ -1,0 +1,619 @@
+---
+title: "Bisphenol A in lactating dairy sheep (Sturm 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bisphenol A in lactating dairy sheep (Sturm 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models}
+mod_free <- readModelDb("Sturm_2020_bisphenolA_sheep")
+mod_gluc <- readModelDb("Sturm_2020_bisphenolA_glucuronide_sheep")
+mod_tot  <- readModelDb("Sturm_2020_bisphenolA_total_sheep")
+
+ui_free <- rxode2::rxode(mod_free)
+ui_gluc <- rxode2::rxode(mod_gluc)
+ui_tot  <- rxode2::rxode(mod_tot)
+```
+
+* Citation: `r ui_free$reference`
+* Article: [Sci Rep 2020;10:6498 (doi:10.1038/s41598-020-63286-z)](https://doi.org/10.1038/s41598-020-63286-z)
+* Open-access archive: [PMCID PMC7162867](https://pmc.ncbi.nlm.nih.gov/articles/PMC7162867/)
+* Models packaged from this paper (mirroring the authors' three independent plasma fits):
+  * `Sturm_2020_bisphenolA_sheep`: `r ui_free$description`
+  * `Sturm_2020_bisphenolA_glucuronide_sheep`: `r ui_gluc$description`
+  * `Sturm_2020_bisphenolA_total_sheep`: `r ui_tot$description`
+
+# Population
+
+The study was a single-animal preliminary toxicokinetic investigation in one
+healthy 6-year-old stabled lactating Istrian Pramenka dairy ewe (body weight
+59 kg) with a 4-week-old female suckling lamb (12 kg), housed at the
+Infrastructure Centre for Sustainable Recultivation at Vremscica (University of
+Ljubljana, Slovenia; Sturm 2020 Methods, "Animal husbandry"). Clinical
+examination, haematology, and serum biochemistry confirmed normal health status
+(Supplementary Tables S1-S3).
+
+The ewe underwent two 5-day dosing periods separated by a 13-day washout:
+
+1. **Period 1 (dietary / oral, `po`)**: 100 ug/kg/day bisphenol A (BPA; 5900 ug/day
+   at 59 kg) dissolved in absolute ethanol (~1 mL) and applied onto 400 g of
+   morning plant-based pellets for 5 consecutive days (consumed within 2-9 min).
+2. **Period 2 (subcutaneous, `sc`)**: 100 ug/kg/day BPA (5900 ug/day) dissolved
+   in corn oil (2.9 mL) injected subcutaneously in the shoulder area for 5
+   consecutive days.
+
+Jugular plasma samples were collected intensively on Day 1 (0, 0.083 [dietary
+only], 0.16, 0.33, 0.5, 1, 2, 4, 6, 8, 10, and ~24 h) and daily through Day 8
+(164.1 h dietary; 167.5 h subcutaneous). Hand-milked milk samples were collected
+at 6 h and 10 h on Day 1 (with the lamb separated for the first 6 h after a
+pre-dose milking) and daily through Day 8. Free BPA and total BPA (after
+*Helix pomatia* beta-glucuronidase / sulfatase enzymatic deconjugation) were
+assayed by HPLC-FLD (LOD 0.05 ug/L free and 0.4 ug/L total in plasma; 0.1 ug/L
+free and 0.2 ug/L total in milk), with BPA-glucuronide (BPA-GLUC) obtained by
+difference. Plasma toxicokinetic models were fitted independently to each
+analyte in ADAPT II by maximum likelihood with a proportional variance error
+model, followed by unidirectional first-order milk-transfer estimation using an
+assumed average milk yield of 1 L/day (0.25 L over the first 6 h).
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Sturm_2020_bisphenolA_sheep"))$population`.
+
+# Source trace
+
+Every parameter estimate and structural equation in the three model files traces
+directly to Sturm et al. (2020), Methods ("Toxicokinetic analysis"), Table 3,
+and Results ("Estimation of the free BPA, BPA-GLUC and total BPA elimination
+into the milk").
+
+| Model | Equation / parameter | Value (RSE%) | Source location |
+|-------|----------------------|--------------|-----------------|
+| `Sturm_2020_bisphenolA_sheep` | `lcl` (`CL`, apparent SC clearance per kg) | `log(3.12)` L/h/kg (7.2%) | Table 3, Free BPA |
+| `Sturm_2020_bisphenolA_sheep` | `lvc` (`Vc`, central volume per kg) | `log(2.45)` L/kg (23.4%) | Table 3, Free BPA |
+| `Sturm_2020_bisphenolA_sheep` | `lq` (`Q`, distribution clearance per kg) | `log(0.425)` L/h/kg (39.4%) | Table 3, Free BPA |
+| `Sturm_2020_bisphenolA_sheep` | `lvp` (`Vp`, peripheral volume per kg) | `log(5.75)` L/kg (27.4%) | Table 3, Free BPA |
+| `Sturm_2020_bisphenolA_sheep` | `lka_sc` (`ka sc`) | `log(0.455)` 1/h (16.1%) | Table 3, Free BPA |
+| `Sturm_2020_bisphenolA_sheep` | `lka_oral` (`ka po`) | `log(6.39)` 1/h (67.1%) | Table 3, Free BPA |
+| `Sturm_2020_bisphenolA_sheep` | `lfdepot_sc` (SC reference bioavailability) | `fixed(log(1))` | Methods, "Toxicokinetic analysis" |
+| `Sturm_2020_bisphenolA_sheep` | `lfdepot_oral` (`Fr`, dietary vs SC) | `log(0.0452)` (29.9%) | Table 3, Free BPA (`4.52%`) |
+| `Sturm_2020_bisphenolA_sheep` | `lcl_milk` (`km`, plasma free BPA -> milk free BPA) | `log(0.00832)` L/h (0.1%) | Results, milk elimination |
+| `Sturm_2020_bisphenolA_sheep` | `lcl_milk_gluc` (`km`, plasma free BPA -> milk BPA-GLUC) | `log(0.01839)` L/h (3.6%) | Results, milk elimination (winning AIC hypothesis) |
+| `Sturm_2020_bisphenolA_sheep` | `Amilk_total <- milk + milk_gluc` | Derived sum (`0.02671` L/h vs fitted `0.02669` L/h, 2.4%) | Results, milk elimination |
+| `Sturm_2020_bisphenolA_sheep` | 2-compartment plasma + `dAm/dt = km * Cp(t)` | n/a | Methods, "Toxicokinetic analysis"; Results |
+| `Sturm_2020_bisphenolA_glucuronide_sheep` | `lcl` (`CL`) | `log(0.388)` L/h/kg (9.9%) | Table 3, BPA-GLUC |
+| `Sturm_2020_bisphenolA_glucuronide_sheep` | `lvc` (`Vc`) | `log(2.17)` L/kg (13.3%) | Table 3, BPA-GLUC |
+| `Sturm_2020_bisphenolA_glucuronide_sheep` | `lka_sc` (`ka sc`) | `log(2.57)` 1/h (29.1%) | Table 3, BPA-GLUC |
+| `Sturm_2020_bisphenolA_glucuronide_sheep` | `lka_oral` (`ka po`) | `log(3.24)` 1/h (19.2%) | Table 3, BPA-GLUC |
+| `Sturm_2020_bisphenolA_glucuronide_sheep` | `lfdepot_sc` | `fixed(log(1))` | Methods, "Toxicokinetic analysis" |
+| `Sturm_2020_bisphenolA_glucuronide_sheep` | `lfdepot_oral` (`Fr`) | `log(1.15)` (12.9%) | Table 3, BPA-GLUC (`115%`) |
+| `Sturm_2020_bisphenolA_glucuronide_sheep` | 1-compartment plasma ODE | n/a | Methods & Results, Table 3 |
+| `Sturm_2020_bisphenolA_total_sheep` | `lcl` (`CL`) | `log(0.343)` L/h/kg (9.1%) | Table 3, Total BPA |
+| `Sturm_2020_bisphenolA_total_sheep` | `lvc` (`Vc`) | `log(1.89)` L/kg (12.4%) | Table 3, Total BPA |
+| `Sturm_2020_bisphenolA_total_sheep` | `lka_sc` (`ka sc`) | `log(2.59)` 1/h (27.1%) | Table 3, Total BPA |
+| `Sturm_2020_bisphenolA_total_sheep` | `lka_oral` (`ka po`) | `log(3.44)` 1/h (20.0%) | Table 3, Total BPA |
+| `Sturm_2020_bisphenolA_total_sheep` | `lfdepot_sc` | `fixed(log(1))` | Methods, "Toxicokinetic analysis" |
+| `Sturm_2020_bisphenolA_total_sheep` | `lfdepot_oral` (`Fr`) | `log(1.01)` (12.4%) | Table 3, Total BPA (`101%`) |
+| `Sturm_2020_bisphenolA_total_sheep` | 1-compartment plasma ODE | n/a | Methods & Results, Table 3 |
+| All three models | `propSd` | `fixed(0)` | Methods: `Vi = (sigma * Yi)^2`; `sigma` not reported |
+
+# Virtual cohort
+
+Because all three models were fitted to a single 59 kg lactating dairy ewe with
+no inter-individual variability, the simulations below represent deterministic
+typical-animal profiles for a 59 kg ewe receiving 100 ug/kg (= 5900 ug) BPA via
+each route (`depot_sc` for subcutaneous injection, `depot_oral` for dietary
+pellet administration). Two event tables are constructed:
+
+1. **5-day repeated daily dosing + 3-day washout (0 to 168 h)** matching Figure 2.
+2. **Single-dose profile (0 to 72 h)** with dense early sampling (including
+   `time = 0` and all Day 1 blood/milk sampling times) for PKNCA validation and
+   milk elimination checks.
+
+```{r cohort}
+wt_ewe <- 59
+dose_ug <- 100 * wt_ewe
+
+make_route_events <- function(id, route_label, depot_cmt, n_doses, obs_times) {
+  dose_times <- seq(0, by = 24, length.out = n_doses)
+  doses <- tibble::tibble(
+    id = as.integer(id),
+    time = dose_times,
+    amt = dose_ug,
+    evid = 1L,
+    cmt = depot_cmt,
+    WT = wt_ewe,
+    treatment = route_label
+  )
+  obs <- tibble::tibble(
+    id = as.integer(id),
+    time = obs_times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    WT = wt_ewe,
+    treatment = route_label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+# Fine grid over 5-day repeated dosing + 3-day washout (0 to 168 h)
+times_rep <- sort(unique(c(
+  seq(0, 168, by = 0.25),
+  unlist(lapply(seq(0, 96, by = 24), function(t0) t0 + c(0.05, 0.1, 0.2, 0.33, 0.5, 0.75, 1, 1.5, 2, 4, 6, 8, 10)))
+)))
+
+events_rep <- dplyr::bind_rows(
+  make_route_events(1L, "Subcutaneous", "depot_sc",   5L, times_rep),
+  make_route_events(2L, "Dietary",      "depot_oral", 5L, times_rep)
+)
+stopifnot(!anyDuplicated(unique(events_rep[, c("id", "time", "evid")])))
+
+# Dense single-dose grid (0 to 72 h) for first-dose NCA and milk transfer checks
+times_sd <- sort(unique(c(
+  0, 0.04, 0.083, 0.12, 0.16, 0.25, 0.33, 0.4, 0.5, 0.6, 0.75,
+  seq(0.8, 3, by = 0.05),
+  seq(3.25, 12, by = 0.25),
+  seq(13, 24, by = 1),
+  seq(26, 72, by = 2)
+)))
+
+events_sd <- dplyr::bind_rows(
+  make_route_events(1L, "Subcutaneous", "depot_sc",   1L, times_sd),
+  make_route_events(2L, "Dietary",      "depot_oral", 1L, times_sd)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+solve_model <- function(mod, events, analyte_label) {
+  routes <- split(events, events$id)
+  out_list <- lapply(routes, function(ev_one) {
+    subj_id <- unique(ev_one$id)
+    res <- rxode2::rxSolve(
+      mod,
+      events = ev_one,
+      keep = c("treatment", "WT"),
+      rtol = 1e-10,
+      atol = 1e-12
+    ) |>
+      as.data.frame()
+    res$id <- as.integer(subj_id)
+    res
+  })
+  out <- dplyr::bind_rows(out_list)
+  out$analyte <- analyte_label
+  out
+}
+
+sim_rep_free <- solve_model(mod_free, events_rep, "Free BPA")
+sim_rep_gluc <- solve_model(mod_gluc, events_rep, "BPA-GLUC")
+sim_rep_tot  <- solve_model(mod_tot,  events_rep, "Total BPA")
+
+sim_sd_free <- solve_model(mod_free, events_sd, "Free BPA")
+sim_sd_gluc <- solve_model(mod_gluc, events_sd, "BPA-GLUC")
+sim_sd_tot  <- solve_model(mod_tot,  events_sd, "Total BPA")
+
+# Verify non-negativity within numeric solver tolerance
+for (df in list(sim_rep_free, sim_rep_gluc, sim_rep_tot, sim_sd_free, sim_sd_gluc, sim_sd_tot)) {
+  stopifnot(!anyNA(df$Cc))
+  stopifnot(all(df$Cc >= -1e-6 * max(df$Cc)))
+}
+```
+
+# Replicate published figures
+
+## Figure 2a: Plasma free BPA concentration-time profile
+
+```{r figure-2a}
+ggplot(sim_rep_free, aes(x = time, y = pmax(Cc, 0), linetype = treatment, colour = treatment)) +
+  geom_line(linewidth = 0.7) +
+  scale_colour_manual(values = c("Subcutaneous" = "black", "Dietary" = "firebrick3")) +
+  scale_linetype_manual(values = c("Subcutaneous" = "solid", "Dietary" = "dashed")) +
+  coord_cartesian(xlim = c(0, 175), ylim = c(0, 10)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma free BPA concentration (ug/L)",
+    colour = "Route",
+    linetype = "Route",
+    title = "Figure 2a -- Free BPA plasma profile (100 ug/kg/day x 5 days)",
+    caption = "Replicates Figure 2a of Sturm et al. (2020) for a 59 kg lactating dairy sheep."
+  ) +
+  theme_bw()
+```
+
+## Figure 2b: Plasma BPA-GLUC concentration-time profile
+
+```{r figure-2b}
+ggplot(sim_rep_gluc, aes(x = time, y = pmax(Cc, 0), linetype = treatment, colour = treatment)) +
+  geom_line(linewidth = 0.7) +
+  scale_colour_manual(values = c("Subcutaneous" = "black", "Dietary" = "firebrick3")) +
+  scale_linetype_manual(values = c("Subcutaneous" = "solid", "Dietary" = "dashed")) +
+  coord_cartesian(xlim = c(0, 175), ylim = c(0, 60)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma BPA-GLUC concentration (ug/L)",
+    colour = "Route",
+    linetype = "Route",
+    title = "Figure 2b -- BPA-GLUC plasma profile (100 ug/kg/day x 5 days)",
+    caption = "Replicates Figure 2b of Sturm et al. (2020) for a 59 kg lactating dairy sheep."
+  ) +
+  theme_bw()
+```
+
+## Figure 2c: Plasma total BPA concentration-time profile
+
+```{r figure-2c}
+ggplot(sim_rep_tot, aes(x = time, y = pmax(Cc, 0), linetype = treatment, colour = treatment)) +
+  geom_line(linewidth = 0.7) +
+  scale_colour_manual(values = c("Subcutaneous" = "black", "Dietary" = "firebrick3")) +
+  scale_linetype_manual(values = c("Subcutaneous" = "solid", "Dietary" = "dashed")) +
+  coord_cartesian(xlim = c(0, 175), ylim = c(0, 60)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma total BPA concentration (ug/L)",
+    colour = "Route",
+    linetype = "Route",
+    title = "Figure 2c -- Total BPA plasma profile (100 ug/kg/day x 5 days)",
+    caption = "Replicates Figure 2c of Sturm et al. (2020) for a 59 kg lactating dairy sheep."
+  ) +
+  theme_bw()
+```
+
+## Cumulative BPA excretion into milk
+
+```{r figure-milk}
+milk_long <- sim_rep_free |>
+  dplyr::select(time, treatment, milk, milk_gluc, Amilk_total) |>
+  tidyr::pivot_longer(
+    cols = c(milk, milk_gluc, Amilk_total),
+    names_to = "species",
+    values_to = "amount_ug"
+  ) |>
+  dplyr::mutate(
+    species = dplyr::recode(
+      species,
+      milk = "Free BPA",
+      milk_gluc = "BPA-GLUC (mammary conjugated)",
+      Amilk_total = "Total BPA (sum)"
+    )
+  )
+
+ggplot(milk_long, aes(x = time, y = amount_ug, colour = species, linetype = treatment)) +
+  geom_line(linewidth = 0.7) +
+  labs(
+    x = "Time (h)",
+    y = "Cumulative amount excreted in milk (ug)",
+    colour = "Milk analyte",
+    linetype = "Route",
+    title = "Cumulative BPA excretion into milk across five daily 100 ug/kg doses",
+    caption = "Derived from the winning AIC milk-transfer model (plasma free BPA driving milk excretion) of Sturm et al. (2020)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+First-dose plasma exposures (`cmax`, `tmax`, `aucinf.obs`, and `half.life`) are
+computed with `PKNCA` on the single-dose simulations (`events_sd`, 0 to 72 h)
+for all three models. Because the paper reports single-dose noncompartmental
+estimates in Results ("Comparison of the plasma concentration-time profiles")
+and Table 2, we compare the model-predicted NCA values side by side against the
+published observed NCA values.
+
+```{r pknca}
+run_pknca <- function(sim_df, analyte_label) {
+  sim_nca <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(
+      Cc = pmax(Cc, 0),
+      treatment = paste(analyte_label, treatment, sep = " - ")
+    ) |>
+    dplyr::group_by(id, treatment) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup() |>
+    dplyr::select(id, time, Cc, treatment)
+
+  # Guarantee a time = 0, Cc = 0 record for every (id, treatment)
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_df <- events_sd |>
+    dplyr::filter(evid == 1) |>
+    dplyr::mutate(treatment = paste(analyte_label, treatment, sep = " - ")) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca,
+    Cc ~ time | treatment + id,
+    concu = "ug/L",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "ug"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = Inf,
+    cmax = TRUE,
+    tmax = TRUE,
+    aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_free <- run_pknca(sim_sd_free, "Free BPA")
+nca_gluc <- run_pknca(sim_sd_gluc, "BPA-GLUC")
+nca_tot  <- run_pknca(sim_sd_tot,  "Total BPA")
+
+nca_all_res <- dplyr::bind_rows(
+  as.data.frame(nca_free$result),
+  as.data.frame(nca_gluc$result),
+  as.data.frame(nca_tot$result)
+)
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+# Published first-dose observed NCA values (Sturm 2020 Results text,
+# "Comparison of the plasma concentration-time profiles")
+published_nca <- tibble::tribble(
+  ~treatment,                 ~cmax,  ~tmax, ~aucinf.obs,
+  "Free BPA - Subcutaneous",   6.41,  2.00,   33.3,
+  "Free BPA - Dietary",        2.15,  0.33,    1.28,
+  "BPA-GLUC - Subcutaneous",  49.64,  1.00,  274.0,
+  "BPA-GLUC - Dietary",       41.30,  0.33,  409.0,
+  "Total BPA - Subcutaneous", 55.60,  1.00,  307.0,
+  "Total BPA - Dietary",      43.46,  0.33,  410.0
+)
+
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_all_res,
+  reference = published_nca,
+  by = "treatment",
+  units = c(cmax = "ug/L", tmax = "h", aucinf.obs = "ug*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_nca,
+  caption = "Model-simulated vs. published single-dose observed NCA (Sturm 2020 Results). * differs from observed single-animal NCA by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Key observations from the comparison table:
+
+* **Subcutaneous and free-BPA `AUC0-inf`** agree closely with the single-animal
+  observed NCA (`-3.8%` for free BPA SC, `+12.9%` for free BPA dietary, `-6.0%`
+  for BPA-GLUC SC, and `-5.1%` for total BPA SC).
+* **Dietary BPA-GLUC and Total BPA `AUC0-inf`** (`296` vs `409 ug*h/L`,
+  `-27.6%*`; and `294` vs `410 ug*h/L`, `-28.2%*`): the simultaneous 5-day
+  compartmental fit (Table 3) estimated `Fr = 115%` and `CL = 0.388 L/h/kg` for
+  BPA-GLUC (`Dose * Fr / CL = 296.4 ug*h/L`) and `Fr = 101%` and
+  `CL = 0.343 L/h/kg` for total BPA (`294.5 ug*h/L`), whereas the Day 1 NCA
+  (Table 2) gave higher single-day `Fr` (`149%` and `134%`) and slightly lower
+  `CL` (`0.365` and `0.326 L/h/kg`).
+* **Starred `Cmax` rows (`>20%` vs observed Day 1 NCA)** match the visual fit in
+  Sturm 2020 Figure 2, where single-animal Day 1 observed peak points sit above
+  the smooth simultaneous 5-day curves:
+  * **Free BPA dietary `Cmax`** (simulated `1.19 ug/L` vs observed `2.15 ug/L`,
+    `-44.6%*`): in Figure 2a, the dashed red fitted curve peaks near `1.2 ug/L`
+    while the observed red square at `0.33 h` sits at `2.15 ug/L`.
+  * **BPA-GLUC and Total BPA subcutaneous `Cmax`** (simulated `37.8` and
+    `43.3 ug/L` vs observed `49.64` and `55.60 ug/L`, `-23.9%*` and `-22.1%*`):
+    in Figures 2b and 2c, the solid black fitted curves peak near `38` and
+    `43 ug/L` while the single observed Day 1 peak circle sits above each curve.
+* **Starred `Tmax` rows** (`Free BPA - Subcutaneous` `1.2` vs `2.0 h`,
+  `BPA-GLUC - Dietary` `0.95` vs `0.33 h`, and `Total BPA - Dietary` `0.9` vs
+  `0.33 h`): observed `Tmax` was restricted to the sparse nominal sampling grid
+  (`0.33`, `1.0`, `2.0 h`), whereas the fitted compartmental curves peak at
+  intermediate times (`0.9-1.2 h`).
+
+We also verify that the simulated PKNCA `AUC0-inf` recovers the exact closed-form
+compartmental `Dose * F / CL` identity (within 1%) and Table 2/3 apparent
+clearance and relative bioavailability:
+
+```{r nca-identities}
+auc_tbl <- nca_all_res |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  tidyr::separate(treatment, into = c("analyte", "route"), sep = " - ") |>
+  dplyr::select(analyte, route, PPORRES) |>
+  tidyr::pivot_wider(names_from = route, values_from = PPORRES) |>
+  dplyr::mutate(
+    cl_sim_L_h_kg = 100 / Subcutaneous,
+    fr_sim_pct = 100 * Dietary / Subcutaneous
+  )
+
+table3_ref <- tibble::tribble(
+  ~analyte,    ~cl_tab3, ~fr_tab3_pct,
+  "Free BPA",   3.12,      4.52,
+  "BPA-GLUC",   0.388,   115.0,
+  "Total BPA",  0.343,   101.0
+)
+
+id_check <- auc_tbl |>
+  dplyr::left_join(table3_ref, by = "analyte") |>
+  dplyr::mutate(
+    cl_pct_diff = 100 * (cl_sim_L_h_kg / cl_tab3 - 1),
+    fr_pct_diff = 100 * (fr_sim_pct / fr_tab3_pct - 1)
+  )
+
+stopifnot(nrow(id_check) == 3L)
+stopifnot(all(abs(id_check$cl_pct_diff) < 1))
+stopifnot(all(abs(id_check$fr_pct_diff) < 1))
+
+id_check |>
+  dplyr::select(analyte, cl_tab3, cl_sim_L_h_kg, cl_pct_diff, fr_tab3_pct, fr_sim_pct, fr_pct_diff) |>
+  dplyr::rename(
+    "Analyte" = analyte,
+    "Table 3 CL (L/h/kg)" = cl_tab3,
+    "Simulated CL (L/h/kg)" = cl_sim_L_h_kg,
+    "CL % diff" = cl_pct_diff,
+    "Table 3 Fr (%)" = fr_tab3_pct,
+    "Simulated Fr (%)" = fr_sim_pct,
+    "Fr % diff" = fr_pct_diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Closed-form recovery of Table 3 CL and Fr from PKNCA AUC0-inf.")
+```
+
+# Milk excretion validation
+
+Under the authors' AIC-selected passive-transfer model (`dAm/dt = km * Cp_free(t)`),
+we compare two published endpoints from `Sturm_2020_bisphenolA_sheep`:
+
+1. **Percentage of a single dose eliminated in milk** (`Am(72 h) / 5900 ug * 100%`,
+   which equals the infinite-horizon fraction `km / (CL * WT) * F * 100%` to
+   within 0.01%) against Sturm 2020 Results ("Estimation of the free BPA,
+   BPA-GLUC and total BPA elimination into the milk").
+2. **Predicted 6-hour milk concentrations** (`Am(6 h) / 0.25 L`, assuming
+   1 L/day milk yield as in Methods) against the observed 6-hour milk
+   concentrations reported in Sturm 2020 Discussion.
+
+```{r milk-validation}
+milk_end <- sim_sd_free |>
+  dplyr::filter(time == 72) |>
+  dplyr::transmute(
+    route = treatment,
+    `Free BPA` = 100 * milk / dose_ug,
+    `BPA-GLUC` = 100 * milk_gluc / dose_ug,
+    `Total BPA` = 100 * Amilk_total / dose_ug
+  ) |>
+  tidyr::pivot_longer(
+    cols = c(`Free BPA`, `BPA-GLUC`, `Total BPA`),
+    names_to = "analyte",
+    values_to = "sim_pct"
+  )
+
+milk_pub_pct <- tibble::tribble(
+  ~route,         ~analyte,    ~pub_pct,
+  "Subcutaneous", "Free BPA",   0.00453,
+  "Subcutaneous", "BPA-GLUC",   0.01001,
+  "Subcutaneous", "Total BPA",  0.01452,
+  "Dietary",      "Free BPA",   0.00020,
+  "Dietary",      "BPA-GLUC",   0.00045,
+  "Dietary",      "Total BPA",  0.00066
+)
+
+milk_pct_cmp <- milk_pub_pct |>
+  dplyr::left_join(milk_end, by = c("route", "analyte")) |>
+  dplyr::mutate(pct_diff = 100 * (sim_pct / pub_pct - 1))
+
+stopifnot(nrow(milk_pct_cmp) == 6L)
+stopifnot(all(abs(milk_pct_cmp$pct_diff) < 3))
+
+milk_pct_cmp |>
+  dplyr::rename(
+    "Route" = route,
+    "Milk analyte" = analyte,
+    "Published % of dose" = pub_pct,
+    "Simulated % of dose" = sim_pct,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 5, caption = "Percentage of BPA dose eliminated in milk: simulated vs. published (Sturm 2020 Results).")
+
+milk_6h <- sim_sd_free |>
+  dplyr::filter(time == 6) |>
+  dplyr::transmute(
+    route = treatment,
+    `Free BPA` = milk / 0.25,
+    `BPA-GLUC` = milk_gluc / 0.25
+  ) |>
+  tidyr::pivot_longer(
+    cols = c(`Free BPA`, `BPA-GLUC`),
+    names_to = "analyte",
+    values_to = "sim_conc_ug_L"
+  )
+
+milk_pub_6h <- tibble::tribble(
+  ~route,         ~analyte,   ~obs_conc_ug_L,
+  "Subcutaneous", "Free BPA",  0.87,
+  "Subcutaneous", "BPA-GLUC",  1.89,
+  "Dietary",      "Free BPA",  0.05,
+  "Dietary",      "BPA-GLUC",  0.78
+)
+
+milk_6h_cmp <- milk_pub_6h |>
+  dplyr::left_join(milk_6h, by = c("route", "analyte"))
+
+milk_6h_cmp |>
+  dplyr::rename(
+    "Route" = route,
+    "Milk analyte" = analyte,
+    "Observed 6 h milk conc (ug/L)" = obs_conc_ug_L,
+    "Simulated 6 h milk conc (ug/L)" = sim_conc_ug_L
+  ) |>
+  knitr::kable(digits = 3, caption = "Predicted vs. observed 6-hour milk concentrations assuming 0.25 L milk yield over 6 h (Sturm 2020 Discussion).")
+```
+
+All six published cumulative percentages of dose eliminated in milk are
+reproduced within 2.5% (and the subcutaneous 6-hour free BPA and BPA-GLUC milk
+concentrations match the observations at 0.870 vs 0.87 ug/L and 1.922 vs
+1.89 ug/L; dietary 6-hour free BPA is 0.044 vs 0.05 ug/L). The higher observed
+dietary 6-hour BPA-GLUC milk concentration (0.78 ug/L vs 0.097 ug/L predicted)
+reflects the single-animal simultaneous fit across both routes under the
+passive-free-BPA hypothesis (and baseline pre-dose total BPA in milk was
+already 0.31-0.35 ug/L).
+
+# Assumptions and deviations
+
+- **Three independent model files, one shared vignette**: Sturm et al. (2020)
+  fitted plasma free BPA (2-compartment), BPA-GLUC (1-compartment), and total
+  BPA (1-compartment) separately in ADAPT II with no shared parameters between
+  plasma analytes. Replicating that design yields three standalone model files
+  (`Sturm_2020_bisphenolA_sheep`, `Sturm_2020_bisphenolA_glucuronide_sheep`,
+  `Sturm_2020_bisphenolA_total_sheep`) documented together here.
+- **Milk transfer attached only to the free BPA model**: The authors compared
+  two milk-transfer hypotheses by AIC and selected the model in which only
+  plasma free BPA crosses into the mammary gland and is partly glucuronidated
+  locally (AIC -5.066 and -5.031 vs -3.900 and -2.254 when driven by plasma
+  BPA-GLUC or total BPA). Accordingly, `milk` and `milk_gluc` compartments
+  appear only in `Sturm_2020_bisphenolA_sheep`, driven by `Cc` without
+  subtracting mass from `central` (the authors fixed the plasma parameters
+  during milk fitting, and milk elimination accounts for <0.02% of total
+  apparent clearance).
+- **Total BPA in milk (`Amilk_total`)**: Derived algebraically as
+  `milk + milk_gluc` (effective transfer clearance `0.00832 + 0.01839 = 0.02671`
+  L/h) rather than introducing a redundant third milk ODE state with the
+  authors' independently fitted `km_total = 0.02669 L/h` (0.07% difference).
+- **Body-weight scaling vs whole-animal milk transfer**: Table 3 reports plasma
+  `CL`, `Vc`, `Q`, and `Vp` per kg body weight (`L/h/kg` and `L/kg`), whereas
+  the milk transfer clearances `km` are reported as whole-animal values (`L/h`)
+  for the 59 kg ewe. Scaling the plasma parameters by `WT` (kg) keeps all Table
+  3 numbers verbatim in `ini()` and keeps absolute doses (`ug`), plasma
+  concentrations (`ug/L`), and milk amounts (`ug`) dimensionally consistent.
+- **Deterministic single-animal fit and unreported residual error**: Because
+  `n = 1` ewe was studied, there is no between-subject variability (`eta` terms
+  omitted). Methods specify a proportional variance model `Vi = (sigma * Yi)^2`
+  in ADAPT II, but `sigma` is not reported in the article or supplement;
+  `propSd` is therefore set to `fixed(0)` in all three models.
+- **Assumed milk yield**: Following Methods, 6-hour milk concentrations are
+  computed by dividing the cumulative 0-6 h milk amount by `0.25 L` (1 L/day
+  average milk yield).
+- **Errata check**: No correction or erratum notice was present in the PMC
+  article metadata (PMC7162867, last updated 2026-02-16; checked 2026-12-25).

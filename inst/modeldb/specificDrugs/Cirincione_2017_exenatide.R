@@ -88,9 +88,9 @@ Cirincione_2017_exenatide <- function() {
     etalkm ~ log(1 + 0.957^2)                                                                        # Table 2: CV Km = 95.7%
 
     # Residual error — Table 2 / NONMEM $TABLE reports log-scale SDs per study
-    expSdOther  <- 0.373; label("Log-scale residual SD, all studies other than 1 and 5 (unitless)")             # Table 2: residual sigma, other studies = 0.373
-    expSdStudy1 <- 0.39;  label("Log-scale residual SD, Study 1 assay (unitless)")                              # Table 2: residual sigma, Study 1 = 0.39
-    expSdStudy5 <- 0.08;  label("Log-scale residual SD, Study 5 assay (unitless)")                              # Table 2: residual sigma, Study 5 = 0.08
+    expSd_other  <- 0.373; label("Log-scale residual SD, all studies other than 1 and 5 (unitless)")             # Table 2: residual sigma, other studies = 0.373
+    expSd_study1 <- 0.39;  label("Log-scale residual SD, Study 1 assay (unitless)")                              # Table 2: residual sigma, Study 1 = 0.39
+    expSd_study5 <- 0.08;  label("Log-scale residual SD, Study 5 assay (unitless)")                              # Table 2: residual sigma, Study 5 = 0.08
   })
 
   model({
@@ -133,7 +133,7 @@ Cirincione_2017_exenatide <- function() {
     Cc <- (central / vc) * 1000
 
     # Residual error: a single model switched by binary study indicators (STUDY1, STUDY5)
-    expSd <- expSdStudy1 * STUDY1 + expSdStudy5 * STUDY5 + expSdOther * (1 - STUDY1 - STUDY5)
+    expSd <- expSd_study1 * STUDY1 + expSd_study5 * STUDY5 + expSd_other * (1 - STUDY1 - STUDY5)
     Cc ~ lnorm(expSd)
   })
 }

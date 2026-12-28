@@ -1,0 +1,32 @@
+names:
+- gs704277
+role: GS-704277, the transient alanine-metabolite intermediate sitting between remdesivir
+  and GS-441524 on the activation pathway. Remdesivir is hydrolysed by esterase /
+  hydrolase to GS-704277, which is then cleaved by phosphoramidase to the nucleoside
+  monophosphate GS-441524-MP and on to GS-441524. It is quantified in plasma in the
+  Gilead phase I studies alongside the parent and GS-441524, peaks within roughly
+  the first hour and declines biphasically. Drives `central_gs704277` / `peripheral1_gs704277`,
+  the `lk12_gs704277` / `lkmet_gs704277_central` / `lkmet_gs704277_peripheral1` parameters,
+  and the `propSd_gs704277` / `addSd_gs704277` residuals; parent-side parameters keep
+  the canonical unsuffixed names.
+source_aliases:
+- alias: GS704277
+  note: '`GS-704277`, `GS704277`, and the role abbreviation `IM` ("intermediate metabolite")
+    used throughout Zhang 2025.'
+  from: header
+- alias: IM
+  note: '`GS-704277`, `GS704277`, and the role abbreviation `IM` ("intermediate metabolite")
+    used throughout Zhang 2025.'
+  from: header
+example_models:
+- Zhang_2025_remdesivir.R
+- Zhang_2025_remdesivir_esrd.R
+- Gallo_2021_remdesivir_pbpk.R
+notes: 'The middle member of the three-analyte remdesivir plasma cascade `remdesivir
+  -> gs704277 -> gs441524`; a model that carries only the parent and GS-441524 (Roberts
+  2025) skips it. Follows the development-code precedent (`gs441524`, `su12662`, `az5104`,
+  `cdb4453`, `cns7054`). Do not name it `im` after the source''s role abbreviation:
+  `IM` is also the standard route abbreviation for intramuscular dosing, and the ambiguity
+  is exactly what the development-code convention exists to avoid.'
+gloss: canonical GS-704277 remdesivir metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

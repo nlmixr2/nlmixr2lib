@@ -1,0 +1,17 @@
+names:
+- ka_fast
+- ka_slow
+type: bare-pk
+role: Bare counterparts of `lka_fast` / `lka_slow`. First-order rate constants (1
+  / time) of the fast and slow route of a simultaneous two-route release input function.
+source_aliases:
+- alias: Ka1
+  note: '`Ka1`, `Ka2` -- Snelder 2019 positional numbering.'
+  from: bullet
+example_models:
+- Snelder_2019_leuprorelin.R
+- Snelder_2019_leuprorelin_4m.R
+notes: See the `lka_fast, lka_slow` entry for the parallel-vs-sequential boundary
+  against `ka_early` / `ka_late`.
+gloss: canonical bare rate constants of a parallel two-route depot release
+section: Paper-named mechanistic parameters

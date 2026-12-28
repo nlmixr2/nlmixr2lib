@@ -1,0 +1,6 @@
+names:
+- ncmc
+role: Non-classical monocytes PD output.
+example_models: Yang_2024_axatilimab.R
+gloss: canonical non-classical monocytes
+section: Cell populations and lymphoid tissues (continued)

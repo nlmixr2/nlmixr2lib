@@ -1,0 +1,595 @@
+---
+title: "Thiacloprid toxicokinetics in Gammarus pulex (Raths 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Thiacloprid toxicokinetics in Gammarus pulex (Raths 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Raths, Schinz, Mangold-Doring and Hollender (2023) show that the freshwater
+amphipod *Gammarus pulex* never fully eliminates the neonicotinoid
+thiacloprid: after any exposure a residue of about 0.25 umol/kg stays in the
+animal, whatever the exposure concentration, duration or number of pulses. A
+fractionation of exposed animals and an in-vitro binding assay place that
+residue on membrane proteins, which carry the nicotinic acetylcholine
+receptors (nAChR). The authors therefore built a two-compartment
+toxicokinetic-receptor model and calibrated it on constant exposures from
+0.05 to 1500 ug/L. Supporting Information A10 refits the same model to
+heat-killed animals. Both fits are packaged here.
+
+* Citation: `r rxode2::rxode(readModelDb("Raths_2023_thiacloprid"))$reference`
+* Description (live animals): `r rxode2::rxode(readModelDb("Raths_2023_thiacloprid"))$description`
+* Description (dead animals): `r rxode2::rxode(readModelDb("Raths_2023_thiacloprid_dead"))$description`
+* Article: <https://doi.org/10.1021/acs.est.3c01891> (open access)
+
+With the structure concentration `Cs` (state `central`, umol/kg) and the
+membrane-protein concentration `CMP` (state `complex`, umol/kg membrane
+protein), the model is (Eqs. 4-7):
+
+```
+dCMP/dt = kon * Cs * (Bmax - CMP) - koff * CMP          (koff = 0)
+dCs/dt  = ku * Cw - ke * Cs - FMS * dCMP/dt
+Ctotal  = Cs + FMS * CMP
+```
+
+`Cw` is the water concentration (umol/L) and `FMS = 0.01` is the
+membrane-protein share of the body weight. There is no dose. The water
+concentration during uptake (`cfood_uptake`), during elimination
+(`cfood_depur`) and the transfer time (`tdepur`) are fixed scenario
+parameters. Their defaults reproduce kinetic experiment I (50 ug/L for two
+days). Override them to simulate another constant exposure, or supply
+`cfood_uptake` as a time-varying data column (with `tdepur` moved out of
+range) for a pulsed exposure, as done below.
+
+# Population
+
+Adult *G. pulex* were collected from an uncontaminated creek near Zurich and
+acclimated in artificial pond water at 15.5 degC. Each sample was a pool of
+four animals, taken in duplicate or triplicate. Lipid content was
+0.7 +/- 0.2% and membrane-protein content 1.0 +/- 0.1% of the wet weight. All
+concentrations are on a wet-weight basis. The experiments (Table 1) were:
+
+* I: kinetic experiment, 50 ug/L for 2 days, then 8 days in clean water;
+* II and III: constant exposures of 0.05-5000 ug/L, sampled at the end of
+  uptake and elimination (plus 5-day kinetics at 0.05 and 0.5 ug/L);
+* IV: three 2-day pulses of 5 or 50 ug/L, each followed by 3 days in clean
+  water;
+* V and VI: in-vivo and in-vitro receptor-binding assays;
+* SI A10: heat-killed animals, exposed as in experiment I.
+
+The live-animal model was calibrated on the constant exposures 0.05, 0.5, 5,
+50 and 1500 ug/L and validated on 500 and 5000 ug/L and on the pulsed
+exposures. Fitting used the BYOM parameter-space explorer in MATLAB on
+square-root-transformed total concentrations.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Structure ODE | `dCs/dt = ku*Cw - ke*Cs - FMS*dCMP/dt` | Eq. 6; model code `derivatives.m` |
+| Receptor ODE | `dCMP/dt = kon*Cs*(Bmax - CMP) - koff*CMP` | Eqs. 4-5; `derivatives.m` (`R_mod = 2`) |
+| Total concentration | `Ctotal = Cs + FMS*CMP` | Eq. 7 |
+| `cfood_uptake` (live) | 0.2206 umol/L | `byom_TK_receptor_calibration.m`, Cw1 scenario 4 (measured; Table 1 nominal 50 ug/L) |
+| `cfood_uptake` (dead) | 0.2283 umol/L | SI spreadsheet `es3c01891_si_001.xlsx`, sheet '1_Kinetic_(I)', mean of the 'Dead' uptake-medium values |
+| `cfood_depur` | 0 umol/L | Model code; elimination medium below LOQ (Results) |
+| `tdepur` | 2 day | Table 1, experiment I; SI A10 |
+| `lkassim` (ku) | log(10.6), dead log(5.7) L/kg/day | Table 3, Table S11; Table S12 |
+| `lkel` (ke) | log(5.2), dead log(3.6) 1/day | Table 3, Table S11; Table S12 |
+| `lk1` (kon) | log(199.6), dead fixed log(200) kg/umol/day | Table S11 (Table 3: 200); SI A10 |
+| `k2` (koff) | fixed 0 1/day | Table 3, Figure 3 caption |
+| `lbmax` (Bmax) | log(25.0), dead log(28.1) umol/kg MP | Table 3; Table S12 |
+| `fvol_membrane_protein` (FMS) | fixed 0.01 kg MP/kg | Eq. 6 text, Figure 3 caption, Table S11 |
+| `addSd` | fixed 0 | not reported |
+
+# Simulation
+
+## Kinetic experiment I (live animals)
+
+The packaged defaults simulate experiment I. The observed replicate
+concentrations below are from the Supporting Information spreadsheet
+(`es3c01891_si_001.xlsx`, sheet '1_Kinetic_(I)', live
+animals).
+
+```{r kinetic-I}
+mod <- readModelDb("Raths_2023_thiacloprid")
+mod_dead <- readModelDb("Raths_2023_thiacloprid_dead")
+
+obs_I <- data.frame(
+  time = rep(c(0.12, 0.25, 0.42, 1, 1.42, 2, 2.13, 2.25, 2.42, 3, 4, 6, 8, 10), 2),
+  conc = c(
+    0.2573, 0.3612, 0.5398, 0.7147, 0.8121, 0.7640, 0.6125, 0.5525, 0.4769,
+    0.3204, 0.3317, 0.2856, 0.2471, 0.2462,
+    0.1895, 0.4987, 0.5323, 0.7789, 0.7184, 0.9192, 0.5869, 0.5186, 0.4182,
+    0.3570, 0.2622, 0.2446, 0.1902, 0.2213
+  )
+)
+
+grid <- sort(unique(round(c(seq(0, 10, by = 0.02), 2, obs_I$time), 6)))
+sim_I <- rxode2::rxSolve(
+  mod,
+  events = data.frame(id = 1, time = grid, evid = 0, cmt = "central"),
+  returnType = "data.frame"
+)
+
+sim_I |>
+  select(time, Total = Cc, Structure = Cstructure) |>
+  mutate(`Membrane protein (x FMS)` = sim_I$Cmp * 0.01) |>
+  pivot_longer(-time, names_to = "compartment", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = compartment)) +
+  geom_line() +
+  geom_point(data = obs_I, aes(time, conc), inherit.aes = FALSE, shape = 1) +
+  geom_vline(xintercept = 2, linetype = "dotted") +
+  labs(
+    x = "Time (day)", y = "Thiacloprid (umol/kg)", colour = NULL,
+    title = "Kinetic experiment I: 50 ug/L for 2 days"
+  ) +
+  theme_bw()
+```
+
+The membrane-protein compartment fills within hours and stays full in clean
+water, so the total concentration falls to `FMS * Bmax = 0.25` umol/kg and
+no lower.
+
+## Figure 7: calibration exposures
+
+```{r figure-7}
+calib <- data.frame(
+  scenario = c("1500", "50", "5", "0.5", "0.05"),
+  cw = c(5.0173, 0.2206, 0.0219, 0.0021, 0.0002),
+  tend = c(2.13, 2.13, 2.13, 20, 20)
+)
+grid7 <- sort(unique(round(c(seq(0, 25.5, by = 0.05), calib$tend), 6)))
+ev7 <- bind_rows(lapply(seq_len(nrow(calib)), function(i) {
+  data.frame(
+    id = i, time = grid7, evid = 0, cmt = "central",
+    cfood_uptake = ifelse(grid7 < calib$tend[i], calib$cw[i], 0)
+  )
+}))
+sim7 <- rxode2::rxSolve(
+  mod |> rxode2::ini(tdepur = fixed(1e6)),
+  events = ev7, covsInterpolation = "locf", returnType = "data.frame"
+) |>
+  mutate(scenario = factor(calib$scenario[id], levels = calib$scenario))
+
+sim7 |>
+  select(scenario, time, Total = Cc, Structure = Cstructure, `Membrane protein` = Cmp) |>
+  pivot_longer(c(Total, Structure, `Membrane protein`), names_to = "panel", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = scenario)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "umol/kg (membrane protein: umol/kg MP)",
+    colour = "Water (ug/L)", title = "Replicates Figure 7 of Raths 2023"
+  ) +
+  theme_bw()
+```
+
+Replicates Figure 7 of Raths 2023. The exposure schedules are those of the
+authors' calibration script (see Assumptions and deviations for the 2.13-day
+end of exposure). At 0.05 ug/L the membrane-protein compartment is still far
+from saturation after 20 days, which is why the authors flag that experiment
+as not at steady state.
+
+## Pulsed exposure (experiment IV, Figure 5 and Figure S9)
+
+The water concentration is supplied as a time-varying `cfood_uptake` column,
+using the measured pulse means from the authors' validation script (0.0227
+and 0.2193 umol/L). Points are the replicate means of the SI spreadsheet, sheet
+'3_Pulsed_(IV)'.
+
+```{r pulsed}
+pulse_t <- c(0, 1, 2, 3, 5, 6, 7, 8, 10.1, 11.1, 12.1, 13.1, 15.1)
+pulse_obs <- data.frame(
+  pulse = rep(c("5 ug/L", "50 ug/L"), each = length(pulse_t)),
+  time = rep(pulse_t, 2),
+  r1 = c(
+    0.0001, 0.2148, 0.3031, 0.2037, 0.1582, 0.2465, 0.2697, 0.1662, 0.2327,
+    0.2859, 0.3125, 0.2049, 0.1691,
+    0, 0.7390, 0.7887, 0.2643, 0.2153, 0.7725, 0.7511, 0.2253, 0.2172,
+    0.7698, 0.7809, 0.2339, 0.2100
+  ),
+  r2 = c(
+    0, 0.1780, 0.2461, 0.2047, 0.1726, 0.2685, 0.2941, 0.1879, 0.2098,
+    0.3029, 0.3555, 0.2347, 0.1914,
+    0, 0.7474, 0.6594, 0.3133, 0.2072, 0.7111, 0.7651, 0.2285, 0.2323,
+    0.7397, 0.7601, 0.2339, 0.1716
+  ),
+  r3 = c(
+    0, 0.1789, 0.2827, 0.2073, 0.2434, 0.3154, 0.2847, 0.2158, 0.2296,
+    0.3853, 0.3843, 0.1889, 0.2380,
+    0, 0.7777, 0.8110, 0.2680, 0.2006, 0.7260, 0.7614, 0.2332, 0.1935,
+    0.7423, 0.8217, 0.2465, 0.2111
+  )
+) |>
+  mutate(obs = (r1 + r2 + r3) / 3)
+
+pulse_on <- function(t) (t < 2) | (t >= 5 & t < 7) | (t >= 10.1 & t < 12.1)
+grid_p <- sort(unique(round(c(seq(0, 16, by = 0.02), pulse_t, 2, 7, 12.1), 6)))
+ev_p <- bind_rows(
+  data.frame(id = 1, time = grid_p, evid = 0, cmt = "central",
+             cfood_uptake = ifelse(pulse_on(grid_p), 0.0227, 0)),
+  data.frame(id = 2, time = grid_p, evid = 0, cmt = "central",
+             cfood_uptake = ifelse(pulse_on(grid_p), 0.2193, 0))
+)
+sim_p <- rxode2::rxSolve(
+  mod |> rxode2::ini(tdepur = fixed(1e6)),
+  events = ev_p, covsInterpolation = "locf", returnType = "data.frame"
+) |>
+  mutate(pulse = c("5 ug/L", "50 ug/L")[id])
+
+ggplot(sim_p, aes(time, Cc)) +
+  geom_line() +
+  geom_point(data = pulse_obs, aes(time, obs), colour = "firebrick") +
+  facet_wrap(~pulse) +
+  labs(
+    x = "Time (day)", y = "Total thiacloprid (umol/kg)",
+    title = "Replicates Figure 5 and Figure S9 of Raths 2023"
+  ) +
+  theme_bw()
+```
+
+## Dead animals (SI A10, Figure S10)
+
+```{r dead}
+obs_dead <- data.frame(
+  time = c(0.1243, 0.2493, 0.4167, 0.9993, 1.417, 2.002, 2.124, 2.25, 2.417, 3, 4, 6, 8),
+  r1 = c(0.1642, 0.3484, 0.3869, 0.5938, 0.6600, 0.6975, 0.4367, 0.3965, 0.4110, 0.2725, 0.2880, 0.2563, 0.2894),
+  r2 = c(0.1945, 0.2767, 0.3912, 0.5933, 0.6809, 0.7351, 0.5553, 0.3968, 0.3645, 0.3231, 0.3998, 0.1707, 0.3160)
+) |>
+  mutate(obs = (r1 + r2) / 2)
+
+grid_d <- sort(unique(round(c(seq(0, 8, by = 0.02), 2, obs_dead$time), 6)))
+sim_dead <- rxode2::rxSolve(
+  mod_dead,
+  events = data.frame(id = 1, time = grid_d, evid = 0, cmt = "central"),
+  returnType = "data.frame"
+)
+
+ggplot(sim_dead, aes(time, Cc)) +
+  geom_line() +
+  geom_point(data = obs_dead, aes(time, obs), colour = "firebrick") +
+  labs(
+    x = "Time (day)", y = "Total thiacloprid (umol/kg)",
+    title = "Replicates Figure S10 (total) of Raths 2023"
+  ) +
+  theme_bw()
+```
+
+# Validation
+
+PKNCA does not apply: there is no dose, and the quantity of interest is a
+body concentration driven by a water concentration. The checks below compare
+the packaged model with the model curves the authors deposited with their
+code, with closed-form steady states, and with the data.
+
+## Agreement with the authors' deposited model curves
+
+The authors' repository (<https://github.com/NikaGoldring/TK-receptor>)
+exports the calibrated model curves behind Figure 7
+(`TK_receptor_results/20230131_calibration_fit_2nd.txt`). A subset of the
+best-fit lines is embedded below, and the packaged model is solved with the
+same exposure schedules. Both sides are deterministic solves of the same
+equations, so the only differences are the rounding of ku and ke in Table 3
+(the code's best fit is ku = 10.59 and ke = 5.213) and solver tolerance.
+
+```{r deposited}
+# Exported model curves (line values only, every 4-10th of 100 points),
+# columns 'total' = Ctotal and 'mp' = CMP (umol/kg MP).
+deposited_time <- c(
+    0.25758, 0.77273, 1.2879, 1.803, 2.0606, 2.3182, 2.8333, 3.3485,
+    4.8939, 7.4697, 10.045, 12.621, 15.197, 17.773, 19.833, 20.091,
+    20.348, 20.864, 22.924, 25.5
+)
+deposited <- data.frame(
+  scenario = rep(c("1500", "50", "5", "0.5", "0.05"), each = 20),
+  time = rep(deposited_time, times = 5),
+  total = c(
+    7.7144, 10.261, 10.435, 10.447, 10.447, 4.058, 0.50967, 0.26767,
+    0.24997, 0.24996, 0.24996, 0.24996, 0.24996, 0.24996, 0.24996,
+    0.24996, 0.24996, 0.24996, 0.24996, 0.24996, 0.46873, 0.68265,
+    0.69725, 0.69825, 0.69831, 0.42204, 0.2617, 0.25076, 0.24996,
+    0.24996, 0.24996, 0.24996, 0.24996, 0.24996, 0.24996, 0.24996,
+    0.24996, 0.24996, 0.24996, 0.24996, 0.054062, 0.15603, 0.2412,
+    0.28544, 0.29172, 0.26589, 0.25102, 0.25001, 0.24993, 0.24993,
+    0.24993, 0.24993, 0.24993, 0.24993, 0.24993, 0.24993, 0.24993,
+    0.24993, 0.24993, 0.24993, 0.0052232, 0.015562, 0.025855, 0.0361,
+    0.041202, 0.046292, 0.056427, 0.0665, 0.096288, 0.14399, 0.18771,
+    0.22381, 0.24591, 0.25296, 0.254, 0.25236, 0.25047, 0.24986,
+    0.24981, 0.24981, 0.00049778, 0.0014858, 0.0024734, 0.0034607,
+    0.0039541, 0.0044475, 0.005434, 0.0064201, 0.0093761, 0.014295,
+    0.019203, 0.024101, 0.028988, 0.033864, 0.037756, 0.038066,
+    0.038066, 0.038066, 0.038066, 0.038066
+  ),
+  mp = c(
+    24.996, 24.996, 24.996, 24.996, 24.996, 24.996, 24.996, 24.996,
+    24.996, 24.996, 24.996, 24.996, 24.996, 24.996, 24.996, 24.996,
+    24.996, 24.996, 24.996, 24.996, 24.844, 24.996, 24.996, 24.996,
+    24.996, 24.996, 24.996, 24.996, 24.996, 24.996, 24.996, 24.996,
+    24.996, 24.996, 24.996, 24.996, 24.996, 24.996, 24.996, 24.996,
+    4.9038, 14.742, 22.245, 24.842, 24.976, 24.992, 24.993, 24.993,
+    24.993, 24.993, 24.993, 24.993, 24.993, 24.993, 24.993, 24.993,
+    24.993, 24.993, 24.993, 24.993, 0.48129, 1.5135, 2.5411, 3.5637,
+    4.073, 4.5808, 5.5921, 6.5971, 9.5672, 14.316, 18.648, 22.179,
+    24.264, 24.889, 24.976, 24.98, 24.981, 24.981, 24.981, 24.981,
+    0.045925, 0.14471, 0.24346, 0.34217, 0.39152, 0.44085, 0.53947,
+    0.63808, 0.93363, 1.4254, 1.9162, 2.4059, 2.8945, 3.382, 3.7711,
+    3.8065, 3.8066, 3.8066, 3.8066, 3.8066
+  )
+)
+
+sim_dep <- rxode2::rxSolve(
+  mod |> rxode2::ini(tdepur = fixed(1e6)),
+  events = bind_rows(lapply(seq_len(nrow(calib)), function(i) {
+    tt <- sort(unique(c(0, deposited_time, calib$tend[i])))
+    data.frame(
+      id = i, time = tt, evid = 0, cmt = "central",
+      cfood_uptake = ifelse(tt < calib$tend[i], calib$cw[i], 0)
+    )
+  })),
+  covsInterpolation = "locf", returnType = "data.frame"
+) |>
+  mutate(scenario = calib$scenario[id]) |>
+  select(scenario, time, total_sim = Cc, mp_sim = Cmp)
+
+dep_check <- deposited |>
+  inner_join(sim_dep, by = c("scenario", "time")) |>
+  mutate(
+    pct_total = 100 * (total_sim - total) / total,
+    pct_mp = 100 * (mp_sim - mp) / mp
+  )
+stopifnot(nrow(dep_check) == nrow(deposited))
+
+dep_check |>
+  group_by(scenario) |>
+  summarise(
+    "Max abs % diff, total" = max(abs(pct_total)),
+    "Max abs % diff, membrane protein" = max(abs(pct_mp))
+  ) |>
+  rename("Water (ug/L)" = scenario) |>
+  knitr::kable(digits = 3)
+
+# Same equations on both sides; only Table 3 rounding of ku and ke differs.
+stopifnot(
+  max(abs(dep_check$pct_total)) < 2,
+  max(abs(dep_check$pct_mp)) < 1
+)
+```
+
+## Closed-form steady states and printed derived values
+
+At steady state with the membrane-protein compartment saturated,
+`Cs = ku * Cw / ke` and `CMP = Bmax`. The simulated values below are read from
+long ODE solves, not from the parameters, and compared with the values the
+paper prints.
+
+* `BCFkin,structure = ku / ke` (Eq. 8; 2.0 L/kg for live animals, 1.6 for
+  dead, Table S12): simulated as the steady-state structure concentration
+  divided by `Cw` under a 1500 ug/L exposure held for 30 days.
+* `CBmax = FMS * Bmax` (0.25 umol/kg live, 0.28 dead, Table 3 and Table S12):
+  simulated as the total concentration 30 days after a 2-day 50 ug/L
+  exposure.
+* The paper's statement that the whole-body `BCFss,total` would exceed the
+  regulatory threshold of 2000 L/kg below about 30 ng/L and the
+  very-bioaccumulative threshold of 5000 L/kg at 12 ng/L or less. With a
+  saturated membrane-protein compartment,
+  `BCFss,total = ku / ke + FMS * Bmax / Cw`, so the threshold water
+  concentration is `FMS * Bmax / (BCF - ku / ke)`. It is converted from umol/L
+  to ng/L with the molar mass of thiacloprid, 252.72 g/mol.
+
+```{r steady-state}
+long_total <- function(m, cw, tend, at) {
+  ev <- data.frame(id = 1, time = c(0, at), evid = 0, cmt = "central")
+  out <- rxode2::rxSolve(
+    m |> rxode2::ini(cfood_uptake = fixed(cw), tdepur = fixed(tend)),
+    events = ev, returnType = "data.frame"
+  )
+  out[out$time == at, ]
+}
+bcf_sim <- function(m) {
+  ss <- long_total(m, 5.0173, 1e6, 30)
+  ss$Cstructure / 5.0173
+}
+cbmax_sim <- function(m) long_total(m, 0.2206, 2, 32)$Cc
+
+bcf_live <- bcf_sim(mod)
+cbmax_live <- cbmax_sim(mod)
+mw <- 252.72
+threshold_ngL <- function(bcf) cbmax_live / (bcf - bcf_live) * mw * 1000
+
+derived <- data.frame(
+  quantity = c(
+    "BCFkin,structure, live (L/kg)", "BCFkin,structure, dead (L/kg)",
+    "CBmax, live (umol/kg)", "CBmax, dead (umol/kg)",
+    "Water conc. for BCFss,total = 2000 L/kg (ng/L)",
+    "Water conc. for BCFss,total = 5000 L/kg (ng/L)"
+  ),
+  simulated = c(
+    bcf_live, bcf_sim(mod_dead), cbmax_live, cbmax_sim(mod_dead),
+    threshold_ngL(2000), threshold_ngL(5000)
+  ),
+  published = c(2.0, 1.6, 0.25, 0.28, 30, 12)
+) |>
+  mutate(pct_diff = 100 * (simulated - published) / published)
+
+derived |>
+  rename(
+    "Quantity" = quantity, "Simulated" = simulated,
+    "Raths 2023" = published, "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+
+# Published values are rounded to 1-2 significant figures.
+stopifnot(all(abs(derived$pct_diff) < 6))
+```
+
+The in-vitro binding assay (Table 2, Eq. 3) is an equilibrium saturation
+curve fitted to assay data, not a time course, and is not packaged as a
+model. Its whole-body extrapolation is reproduced here as a check of the
+`FMS` scaling: `Bmax * FMS / recovery = 5.7 * 0.01 / 0.24 =`
+`r round(5.7 * 0.01 / 0.24, 3)` umol/kg, which matches the printed
+`CBmax` of 0.24 umol/kg and sits close to the toxicokinetic estimate of 0.25.
+
+## Agreement with the observed data
+
+The model is deterministic and the data are replicate means, so the checks
+below are on the centre and the spread of the percentage differences. The
+pulsed experiment was a validation set that the model never saw.
+
+```{r data-check}
+pulse_check <- pulse_obs |>
+  filter(time > 0) |>
+  left_join(select(sim_p, pulse, time, pred = Cc), by = c("pulse", "time"))
+dead_check <- obs_dead |>
+  left_join(select(sim_dead, time, pred = Cc), by = "time")
+obs_I_mean <- obs_I |>
+  group_by(time) |>
+  summarise(obs = mean(conc)) |>
+  left_join(select(sim_I, time, pred = Cc), by = "time")
+
+data_check <- bind_rows(
+  mutate(select(pulse_check, time, obs, pred), set = paste("Pulsed,", pulse_check$pulse)),
+  mutate(select(dead_check, time, obs, pred), set = "Dead animals (SI A10)"),
+  mutate(select(obs_I_mean, time, obs, pred), set = "Kinetic experiment I")
+) |>
+  mutate(pct_diff = 100 * (pred - obs) / obs)
+stopifnot(!anyNA(data_check$pred))
+
+data_summary <- data_check |>
+  group_by(set) |>
+  summarise(
+    n = n(),
+    median_pct = median(pct_diff),
+    q90_abs_pct = unname(quantile(abs(pct_diff), 0.9))
+  )
+data_summary |>
+  rename(
+    "Data set" = set, "Time points" = n,
+    "Median % difference" = median_pct, "90th pct of |% difference|" = q90_abs_pct
+  ) |>
+  knitr::kable(digits = 1)
+
+# A transposed ku/ke or a missing FMS scaling shifts these by 2-100 fold.
+stopifnot(
+  all(abs(data_summary$median_pct) < 15),
+  all(data_summary$q90_abs_pct < 40)
+)
+```
+
+## Figure 4: end of uptake and end of elimination
+
+Experiments II and III were sampled only at the end of each phase. The model
+uses the measured mean water concentration of each tank (the SI spreadsheet, sheet
+'2_Concentration_(II+III)') with the exposure and elimination durations of
+Table 1. The 500 and 5000 ug/L exposures were validation data.
+
+```{r figure-4}
+fig4 <- data.frame(
+  nominal = c("0.5", "5 (II)", "5 (III)", "50", "500", "1500", "5000"),
+  cw = c(
+    mean(c(0.001978, 0.002105, 0.001939, 0.001907, 0.002137, 0.002129, 0.002105, 0.002232)),
+    mean(c(0.01899, 0.0182)),
+    mean(c(0.02137, 0.02255)), mean(c(0.2058, 0.2176)), mean(c(1.741, 1.864)),
+    mean(c(4.669, 5.381)), mean(c(19.47, 21.01))
+  ),
+  t_up = c(20, 4, 2, 2, 2, 2, 2),
+  t_el = c(5, 4, 2, 2, 2, 2, 2),
+  obs_up = c(
+    mean(c(0.2307, 0.1944, 0.2522)), mean(c(0.2592, 0.2648, 0.2354)),
+    mean(c(0.2467, 0.2674, 0.2269)), mean(c(0.7314, 0.7308, 0.6980)),
+    mean(c(4.455, 3.817, 3.922)), mean(c(10.84, 9.726, 10.43)),
+    mean(c(35.55, 43.73, 36.70))
+  ),
+  obs_el = c(
+    mean(c(0.2247, 0.1847, 0.1377)), mean(c(0.2127, 0.1483, 0.2055)),
+    mean(c(0.2215, 0.2506, 0.2312)), mean(c(0.2830, 0.2491, 0.2046)),
+    mean(c(0.2527, 0.2420, 0.2577)), mean(c(0.2627, 0.2896, 0.3041)),
+    mean(c(0.4499, 0.4797, 0.2505))
+  )
+)
+
+fig4_sim <- bind_rows(lapply(seq_len(nrow(fig4)), function(i) {
+  out <- long_total(mod, fig4$cw[i], fig4$t_up[i], fig4$t_up[i] + fig4$t_el[i])
+  up <- long_total(mod, fig4$cw[i], fig4$t_up[i], fig4$t_up[i])
+  data.frame(sim_up = up$Cc, sim_el = out$Cc)
+}))
+fig4 <- bind_cols(fig4, fig4_sim)
+
+fig4 |>
+  select(nominal, obs_up, sim_up, obs_el, sim_el) |>
+  rename(
+    "Water (ug/L)" = nominal, "End of uptake, observed" = obs_up,
+    "End of uptake, model" = sim_up, "End of elimination, observed" = obs_el,
+    "End of elimination, model" = sim_el
+  ) |>
+  knitr::kable(digits = 3)
+
+fig4_pct <- c(
+  100 * (fig4$sim_up - fig4$obs_up) / fig4$obs_up,
+  100 * (fig4$sim_el - fig4$obs_el) / fig4$obs_el
+)
+stopifnot(abs(median(fig4_pct)) < 15, quantile(abs(fig4_pct), 0.9) < 45)
+```
+
+Over a 10,000-fold range of water concentration the end-of-uptake
+concentration rises only about 150- to 170-fold (observed and simulated
+alike), while the end-of-elimination
+concentration stays near `CBmax` everywhere. That is the concentration
+dependence of Figure 4 that the saturable membrane-protein compartment was
+introduced to explain.
+
+# Assumptions and deviations
+
+* **No residual error or between-animal variability.** The authors fitted
+  square-root-transformed concentrations with BYOM and report neither a
+  residual error nor random effects. Both models carry `addSd = fixed(0)`.
+  The 95% confidence intervals of Table 3 and Table S12 are not encoded.
+* **kon at its search boundary.** kon hit the upper bound (200) of the
+  parameter-space explorer and is not identifiable; binding is effectively
+  instantaneous at the time resolution of the data. The live model uses the
+  unrounded 199.6 of Table S11 (Table 3 prints 200) and leaves it unfixed, as
+  in the authors' fit. The dead-animal refit fixed kon to 200 (SI A10), which
+  is encoded with `fixed()`.
+* **Water concentrations.** The default `cfood_uptake` for live animals is the
+  measured 0.2206 umol/L used in the authors' calibration script, close to
+  the Table 1 nominal 50 ug/L (200 nM). No calibration script for the dead
+  animals is published, so their default is the mean of the measured
+  dead-tank uptake medium (0.2283 umol/L). The elimination medium is taken as
+  clean water (`cfood_depur = 0`), as in the authors' scripts; it was below
+  the limit of quantification except for small residues after exposures of
+  500 ug/L or more.
+* **End of exposure in the calibration script.** BYOM's block-pulse forcing
+  holds each water concentration until the next listed time, and the
+  calibration script lists the next time after day 2 as day 2.13 (the first
+  elimination sample). The deposited calibration curves therefore keep the
+  2-day exposures running to day 2.13. The comparison with those curves uses
+  the same 2.13-day schedule. The packaged default `tdepur = 2` follows
+  Table 1.
+* **Pulsed exposure through a data column.** The model's step exposure covers
+  one uptake phase. The pulsed experiment is simulated by supplying
+  `cfood_uptake` as a time-varying data column (last observation carried
+  forward) with `tdepur` moved out of range. Pulses run on days 0-2, 5-7 and
+  10.1-12.1, as in the authors' validation script.
+* **Membrane-protein fraction.** `FMS` is the measured membrane-protein
+  content (1%), held fixed. It is named `fvol_membrane_protein` because the
+  authors define it as a volume ratio, assuming a density of 1 for membrane
+  protein and structure (Table S11).
+* **Not packaged.** The in-vitro one-site binding curve (Eq. 3, Table 2, and
+  the unspecific-binding variant of Table S10) is an equilibrium analysis of
+  an assay, not a toxicokinetic model. The Michaelis-Menten receptor variant
+  in the authors' code (`R_mod = 1`) was not reported in the paper.
+* **Molar mass.** The threshold check uses 252.72 g/mol for thiacloprid
+  (C10H9ClN4S), which the paper does not print. Table 1 gives 50 ug/L as
+  200 nM, consistent with that value.

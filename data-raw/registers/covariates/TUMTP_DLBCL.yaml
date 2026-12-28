@@ -1,0 +1,26 @@
+names:
+- TUMTP_DLBCL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = diffuse large B-cell lymphoma (DLBCL), 0 = other tumor types. Time-fixed
+  per subject.
+reference_category: 0 = all other tumor types (in Gibiansky 2014 the implicit reference
+  is CLL when paired with `TUMTP_BCL` and `TUMTP_MCL` all = 0).
+source_aliases:
+- alias: DIS
+  note: '`DIS` (Gibiansky 2014; integer code with `DIS == 3` flagging DLBCL) -- decompose
+    into `TUMTP_DLBCL = as.integer(DIS == 3)`.'
+  from: bullet
+example_models:
+- Gibiansky_2014_obinutuzumab.R
+- Lu_2017_polatuzumab_neuropathy.R
+- Cheng_2021_avadomide.R
+notes: Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` decomposition
+  pattern. Distinct from `TUMTP_LYMPH` (broader lymphoma pool) and `TUMTP_PCALCL`
+  (primary cutaneous anaplastic large-cell lymphoma; a CD30+ T-cell-lineage entity
+  unrelated to DLBCL). DLBCL is the most common high-grade B-cell-NHL subtype; the
+  Gibiansky 2014 cohort had only 30 DLBCL patients (4.4%), so a single estimated effect
+  on CL is shared with BCL (a much larger pooled group; see `TUMTP_BCL` notes).
+gloss: canonical for diffuse large B-cell lymphoma indicator
+section: Oncology
