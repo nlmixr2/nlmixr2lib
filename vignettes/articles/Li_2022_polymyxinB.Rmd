@@ -1,0 +1,401 @@
+---
+title: "Polymyxin B (Li 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Polymyxin B (Li 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2022_polymyxinB"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Li_2022_polymyxinB"))$description`
+* Article: [Pharmaceutics. 2022;14(11):2323](https://doi.org/10.3390/pharmaceutics14112323)
+* Supplement (Tables S5 and S6 hold the population and individual PK
+  estimates): <https://www.mdpi.com/article/10.3390/pharmaceutics14112323/s1>
+
+Li 2022 is primarily a limited-sampling-strategy (LSS) paper: it derives
+multiple-linear-regression equations that predict the steady-state
+polymyxin B AUC over 24 h from one to four timed concentrations, and
+externally validates the LSS equations of two earlier studies. Those regression
+equations are AUC estimators, not pharmacometric models, and are not packaged.
+To study infusion-time and sampling-time errors the authors also fitted a
+population PK model to the same 30 patients (Methods 2.7.1, Results 3.4.1,
+Supplementary Table S5). That popPK model is what this package provides.
+
+# Population
+
+A single-centre study at Fujian Medical University Union Hospital (Fuzhou,
+China; October 2021 - July 2022) enrolled 30 adult ICU patients receiving
+intravenous polymyxin B sulfate for multidrug-resistant Gram-negative
+infections. Table 1 gives a mean age of 58.86 +/- 17.01 years, 21 men and 9
+women, total body weight 58.73 +/- 10.93 kg, height 166.17 +/- 6.79 cm,
+serum creatinine 123.21 +/- 83.10 umol/L and Cockcroft-Gault creatinine
+clearance 66.37 +/- 45.84 mL/min. Maintenance doses were 40 mg (n = 1),
+50 mg (n = 18) or 75 mg (n = 11) every 12 h as a 1-h infusion. After at least
+four doses, six samples per patient (180 in total) were drawn at 0 (pre-dose),
+1 (end of infusion), 2, 4, 8 and 12 h. Total polymyxin B (B1 + B2) was measured
+by LC-MS/MS. The observed AUCss,24h had a median of 46.10 mg h/L (IQR
+34.02-65.52).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Li_2022_polymyxinB")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Li_2022_polymyxinB.R`. The table below
+collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | 2.29 L/h | Table S5, tvCL; SE 0.22, bootstrap 95% CI 1.89-2.54 |
+| `lvc` (V) | 15.6 L | Table S5, tvV; SE 3.6, bootstrap 95% CI 9.64-18.02 |
+| `lq` (Cl2) | 6.81 L/h | Table S5, tvCL2 (inter-compartmental clearance); SE 1.59 |
+| `lvp` (V2) | 11.8 L | Table S5, tvV2; SE 2.82 |
+| `etalcl` | variance 0.07 | Table S5, omega2 CL (shrinkage 39.91%) |
+| `etalvc` | variance 0.14 | Table S5, omega2 V (shrinkage 5.68%) |
+| `etalq` | variance 0.29 | Table S5, omega2 CL2 (shrinkage 41.12%) |
+| `etalvp` | variance 0.11 | Table S5, omega2 V2 (shrinkage 3.30%) |
+| `propSd` | 0.28 | Table S5, proportional error; bootstrap 95% CI 0.20-0.33 |
+| Two-compartment structure | n/a | Results 3.4.1: two-compartment base model (AIC/BIC 266/295 vs 291/320 for one compartment) |
+| Exponential IIV, no correlation | n/a | Methods 2.7.1; Results 3.4.1 'No correlation between random effects was identified' |
+| No covariates | n/a | Results 3.4.1: none of the 11 screened covariates was retained |
+| `Cc ~ prop(propSd)` | n/a | Results 3.4.1 'A proportional error was applied' |
+| 1-h IV infusion q12h, 40/50/75 mg | n/a | Methods 2.2; Table 1 |
+
+# Virtual cohort
+
+The cohort reproduces the study's dose mix (1 : 18 : 11 for 40, 50 and 75 mg
+q12h) in 200 virtual patients. Every patient gets a 1-h infusion at steady
+state (`ss = 1`) at time 0 and a second infusion at 12 h, so 0-12 h is the
+sampled steady-state interval of the study and 0-24 h is the AUCss,24h
+interval.
+
+```{r cohort}
+# rxSetSeed() fixes rxode2's eta sampler within an rxode2 build, but not across
+# builds or solver thread counts. Assertions below are on deterministic
+# solves, on a solve against its own closed form, or on robust centres.
+rxode2::rxSetSeed(20221028)
+
+tau <- 12
+t_inf <- 1
+dose_mix <- tibble::tibble(dose = c(40, 50, 75), n = c(7L, 120L, 73L))
+stopifnot(sum(dose_mix$n) == 200L)
+
+subjects <- dose_mix |>
+  tidyr::uncount(n) |>
+  dplyr::mutate(id = dplyr::row_number(), treatment = paste(dose, "mg q12h"))
+
+obs_times <- sort(unique(c(seq(0, 24, by = 0.1), 0, 1, 2, 4, 8, 12)))
+
+make_events <- function(subj) {
+  doses <- dplyr::bind_rows(
+    subj |> dplyr::mutate(time = 0, ss = 1L),
+    subj |> dplyr::mutate(time = tau, ss = 0L)
+  ) |>
+    dplyr::mutate(amt = dose, evid = 1L, cmt = "central", ii = tau, dur = t_inf)
+  doses$ii[doses$ss == 0L] <- 0
+  obs <- tidyr::expand_grid(subj, time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", ss = 0L,
+                  ii = 0, dur = NA_real_)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+
+events <- make_events(subjects)
+stopifnot(length(unique(events$id)) == 200L)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Li_2022_polymyxinB")
+
+sim <- rxode2::rxSolve(mod, events = events, keep = c("treatment", "dose")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+# Typical-value solve at each dose, for the deterministic checks.
+mod_typical <- rxode2::zeroRe(mod)
+events_typical <- make_events(
+  dplyr::distinct(subjects, dose, treatment) |> dplyr::mutate(id = dplyr::row_number())
+)
+sim_typical <- rxode2::rxSolve(mod_typical, events = events_typical,
+                               keep = c("treatment", "dose")) |>
+  as.data.frame()
+```
+
+# Replicate Figure 1A
+
+Figure 1A plots the arithmetic mean (+/- SD) concentrations of all 30
+patients at the six sampling times. The values below were digitised by the
+maintainers from the "All Patients" series (y axis calibrated on its 2, 4 and
+6 mg/L ticks).
+
+```{r figure-1a}
+fig1a <- tibble::tibble(
+  time = c(0, 1, 2, 4, 8, 12),
+  mean_obs = c(1.23, 4.21, 3.04, 2.37, 1.65, 1.37),
+  sd_obs = c(0.64, 2.05, 1.31, 1.11, 0.90, 0.81)
+)
+
+sim_summary <- sim |>
+  dplyr::filter(time %in% fig1a$time) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(mean_sim = mean(Cc), sd_sim = sd(Cc),
+                   median_sim = median(Cc), .groups = "drop")
+
+sim |>
+  dplyr::filter(time <= 12) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(m = mean(Cc), s = sd(Cc), .groups = "drop") |>
+  ggplot(aes(time, m)) +
+  geom_ribbon(aes(ymin = m - s, ymax = m + s), alpha = 0.2) +
+  geom_line() +
+  geom_pointrange(data = fig1a, aes(time, mean_obs, ymin = mean_obs - sd_obs,
+                                    ymax = mean_obs + sd_obs),
+                  colour = "firebrick") +
+  labs(x = "Time after start of infusion at steady state (h)",
+       y = "Polymyxin B concentration (mg/L)",
+       caption = paste("Line and band: simulated mean +/- SD (200 virtual patients,",
+                       "study dose mix). Red: Figure 1A of Li 2022, all patients."))
+```
+
+The typical patient at the cohort's mean dose (58.8 mg) is a deterministic
+check of the structural parameters against the same means. A mis-transcribed
+clearance or volume moves the whole profile by tens of percent.
+
+```{r figure-1a-typical}
+mean_dose <- (1 * 40 + 18 * 50 + 11 * 75) / 30
+typ50 <- sim_typical |>
+  dplyr::filter(dose == 50, time %in% fig1a$time) |>
+  dplyr::transmute(time, typical = Cc * mean_dose / 50)
+
+fig1a_cmp <- fig1a |>
+  dplyr::left_join(typ50, by = "time") |>
+  dplyr::left_join(sim_summary, by = "time") |>
+  dplyr::mutate(pct_typical = 100 * (typical - mean_obs) / mean_obs,
+                pct_mean = 100 * (mean_sim - mean_obs) / mean_obs)
+
+fig1a_cmp |>
+  dplyr::mutate(dplyr::across(-time, ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Time (h)" = time, "Fig 1A mean" = mean_obs, "Fig 1A SD" = sd_obs,
+    "Typical (58.8 mg)" = typical, "Sim mean" = mean_sim, "Sim SD" = sd_sim,
+    "Sim median" = median_sim, "% diff typical" = pct_typical,
+    "% diff sim mean" = pct_mean
+  ) |>
+  knitr::kable(caption = "Concentrations (mg/L) at the study sampling times.")
+
+# Linear model: scaling the 50 mg typical profile by dose is exact.
+stopifnot(all(abs(fig1a_cmp$pct_typical) < 15))
+```
+
+The typical profile is within 10% of every Figure 1A mean, and the mean
+of the simulated cohort is similarly close. The simulated SD is narrower than the observed SD,
+most visibly at the end of infusion (about 1.2 versus 2.05 mg/L at 1 h). This
+fits the inconsistency between the printed IIV and the individual estimates
+described in the next section.
+
+# Individual estimates of Supplementary Table S6
+
+Table S6 lists the post-hoc V, V2, CL and Cl2 of every patient. Solving each
+patient at 50 mg q12h (the modal dose; the per-patient dose is not reported)
+gives a reconstruction of the observed AUC distribution. The individual values
+are passed as eta columns with the model's own IIV switched off.
+
+```{r table-s6}
+s6 <- tibble::tribble(
+  ~V, ~V2, ~CL, ~CL2,
+  16.31, 14.15, 2.37, 7.01, 25.53, 11.21, 2.14, 6.80, 7.06, 10.48, 1.22, 6.47,
+  8.38, 15.16, 1.05, 6.99, 9.75, 18.32, 1.26, 7.01, 12.85, 14.20, 3.57, 6.83,
+  20.74, 11.32, 3.07, 6.87, 17.13, 10.41, 2.73, 6.84, 21.78, 13.05, 1.54, 6.86,
+  11.32, 16.44, 8.54, 7.01, 18.28, 12.47, 1.46, 6.89, 2.68, 6.72, 0.98, 6.25,
+  6.74, 10.58, 3.64, 6.56, 25.23, 10.57, 2.78, 6.78, 25.77, 12.58, 4.51, 6.85,
+  45.15, 10.25, 5.63, 6.78, 12.12, 3.44, 1.82, 6.99, 16.73, 10.22, 1.50, 6.87,
+  18.82, 6.09, 1.48, 6.77, 26.39, 12.72, 2.97, 6.88, 17.97, 15.18, 1.96, 6.94,
+  26.80, 14.39, 3.82, 6.88, 12.51, 10.35, 2.30, 6.88, 27.14, 22.27, 1.71, 7.00,
+  20.75, 9.31, 4.00, 6.84, 10.38, 12.74, 2.64, 6.65, 26.58, 11.27, 1.60, 6.84,
+  16.57, 12.62, 2.00, 6.80, 13.72, 11.35, 1.75, 6.78, 5.68, 9.67, 2.63, 6.67
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+stopifnot(nrow(s6) == 30L)
+
+tv <- c(CL = 2.29, V = 15.6, CL2 = 6.81, V2 = 11.8)
+s6_subj <- s6 |>
+  dplyr::transmute(
+    id, dose = 50, treatment = "Table S6, 50 mg q12h",
+    etalcl = log(CL / tv[["CL"]]), etalvc = log(V / tv[["V"]]),
+    etalq = log(CL2 / tv[["CL2"]]), etalvp = log(V2 / tv[["V2"]])
+  )
+events_s6 <- make_events(s6_subj)
+sim_s6 <- rxode2::rxSolve(mod, events = events_s6, omega = NA, sigma = NA,
+                          keep = c("treatment", "dose")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_s6$Cc))
+
+# The eta columns must reproduce the printed individual clearances.
+cl_s6 <- sim_s6 |> dplyr::group_by(id) |> dplyr::summarise(cl = dplyr::first(cl))
+stopifnot(isTRUE(all.equal(cl_s6$cl, s6$CL, tolerance = 1e-8)))
+```
+
+Table S6 is not consistent with the variances printed in Table S5. The
+variance of log(individual / typical) across the 30 patients is compared with
+the printed omega2 below; with the printed shrinkage, the post-hoc spread
+should be at or below omega2.
+
+```{r s6-spread}
+tibble::tibble(
+  parameter = c("CL", "V", "Cl2", "V2"),
+  omega2_tableS5 = c(0.07, 0.14, 0.29, 0.11),
+  shrinkage_pct = c(39.91, 5.68, 41.12, 3.30),
+  var_log_tableS6 = c(var(s6_subj$etalcl), var(s6_subj$etalvc),
+                      var(s6_subj$etalq), var(s6_subj$etalvp))
+) |>
+  dplyr::mutate(var_log_tableS6 = round(var_log_tableS6, 3)) |>
+  dplyr::rename("Parameter" = parameter, "omega2 (Table S5)" = omega2_tableS5,
+                "Shrinkage (%)" = shrinkage_pct,
+                "Var of log EBE (Table S6)" = var_log_tableS6) |>
+  knitr::kable(caption = "Printed IIV versus the spread of the printed individual estimates.")
+```
+
+Only V2 agrees. The individual CL and V spread more than the printed omega2
+allows and the individual Cl2 values barely vary (6.25-7.01 L/h). The
+packaged model keeps the Table S5 values, which the paper labels as the final
+estimates (see Assumptions and deviations).
+
+# PKNCA validation
+
+AUCss,24h is computed with PKNCA over the 0-24 h window, for the virtual
+cohort (grouped by dose) and for the Table S6 reconstruction.
+
+```{r pknca}
+nca_input <- dplyr::bind_rows(sim, sim_s6 |> dplyr::mutate(id = id + 1000L)) |>
+  dplyr::select(id, time, Cc, treatment, cl)
+stopifnot(!anyNA(nca_input$Cc), all(nca_input$Cc >= -1e-6 * max(nca_input$Cc)))
+
+dose_df <- dplyr::bind_rows(events, events_s6 |> dplyr::mutate(id = id + 1000L)) |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(nca_input, Cc ~ time | treatment + id,
+                             concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE,
+                        cmin = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals))
+nca_df <- as.data.frame(nca_res)
+```
+
+## Solve against its own closed form
+
+At steady state of a linear model the AUC over 24 h is twice the 12-h dose
+divided by the individual clearance. Both sides use the same drawn
+parameters, so only numerical error separates them.
+
+```{r auc-identity}
+auc_chk <- nca_df |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(
+    nca_input |> dplyr::group_by(id) |>
+      dplyr::summarise(cl = dplyr::first(cl), .groups = "drop"),
+    by = "id"
+  ) |>
+  dplyr::left_join(dplyr::distinct(dose_df, id, amt), by = "id") |>
+  dplyr::mutate(expected = 2 * amt / cl,
+                pct_diff = 100 * (PPORRES - expected) / expected)
+stopifnot(nrow(auc_chk) == 230L, all(abs(auc_chk$pct_diff) < 1))
+summary(auc_chk$pct_diff)
+```
+
+## Comparison against the published AUC
+
+The only published NCA value is the observed AUCss,24h of all 30 patients
+(Table 1, median 46.10 mg h/L, linear trapezoidal rule on the six samples).
+It is compared with the median of the whole virtual cohort (study dose mix) and
+with the median of the Table S6 reconstruction at 50 mg.
+
+```{r nca-compare}
+sim_auc <- nca_df |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(group = ifelse(grepl("Table S6", treatment),
+                               "Table S6 individuals, 50 mg q12h",
+                               "Virtual cohort, study dose mix")) |>
+  dplyr::select(group, PPTESTCD, PPORRES)
+
+published <- tibble::tibble(
+  group = c("Virtual cohort, study dose mix", "Table S6 individuals, 50 mg q12h"),
+  auclast = c(46.10, 46.10)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_auc,
+  reference = published,
+  by = "group",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "AUCss,24h (0-24 h at steady state): simulated median vs Table 1 observed",
+  "median. * differs by more than 20%."
+))
+
+auc_cohort <- sim_auc |> dplyr::filter(group == "Virtual cohort, study dose mix")
+auc_s6 <- sim_auc |> dplyr::filter(group == "Table S6 individuals, 50 mg q12h")
+stopifnot(
+  abs(median(auc_s6$PPORRES) / 46.10 - 1) < 0.10,
+  abs(median(auc_cohort$PPORRES) / 46.10 - 1) < 0.25
+)
+quantile(auc_s6$PPORRES, c(0.25, 0.5, 0.75))
+```
+
+The Table S6 reconstruction at 50 mg gives a median of about 45 mg h/L and an
+IQR (about 33-64 mg h/L) close to the published 34.02-65.52 mg h/L. The virtual
+cohort's median is within 5% of the published median. Its doses are assigned
+independently of the drawn clearance, whereas in the study the clinical team
+chose each dose and the per-patient dose is not reported, so that pairing cannot
+be reproduced.
+
+# Assumptions and deviations
+
+- **IIV values.** Table S5 labels its four random-effect rows 'omega2' and
+  gives variances of 0.14 (V), 0.11 (V2), 0.07 (CL) and 0.29 (Cl2). Three of
+  the four '%CV' entries equal SE / sqrt(omega2), which also supports the
+  variance reading. The individual estimates in Table S6 are not consistent
+  with these variances (see the table above): the log-scale spread of CL (0.26)
+  and V (0.34) exceeds the printed omega2, and Cl2 barely varies. No reading of
+  Table S5 (SD scale, or rows swapped between CL and Cl2) reconciles all four
+  rows, so the maintainers kept the Table S5 values as printed, since the paper
+  calls them the final-model estimates. Users who need the spread of
+  individual clearances seen in the study should note that this model's CL IIV
+  (variance 0.07) is narrower than Table S6 suggests.
+- **Residual error scale.** Phoenix NLME reports the proportional residual
+  error as the SD of the multiplicative epsilon, so `propSd = 0.28`.
+- **Phoenix version.** The Methods give 'Phoenix NLME, version 7.5'; the
+  version is recorded as printed.
+- **Dose per patient.** Table 1 gives the dose counts (1 x 40 mg, 18 x 50 mg,
+  11 x 75 mg q12h) but not which patient received which dose, so the virtual
+  cohort assigns doses independently of the drawn parameters, and the Table S6
+  reconstruction uses 50 mg for every patient.
+- **Steady state.** The study sampled after at least four doses; the
+  simulations use an exact steady-state dose (`ss = 1`).
+- **Figure 1A values** were digitised by the maintainers, so they carry about
+  +/- 0.05 mg/L reading error.
+- **Limited-sampling equations** (Tables 2-4, S1-S4, S7, S8) are
+  multiple-linear-regression AUC estimators, not models, and are not packaged.
+- No erratum or correction for Li 2022 was found on EuropePMC (checked
+  2026-12-28).

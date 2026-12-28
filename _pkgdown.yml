@@ -11924,6 +11924,8 @@ navbar:
         href: articles/Cai_2022_polymyxinB.html
       - text: "PolymyxinB (Li 2021)"
         href: articles/Li_2021_polymyxinB.html
+      - text: "PolymyxinB (Li 2022)"
+        href: articles/Li_2022_polymyxinB.html
       - text: "PolymyxinB (Li 2025)"
         href: articles/Li_2025_polymyxinB.html
       - text: "PolymyxinB (Liang 2023)"
@@ -19485,6 +19487,7 @@ articles:
   - articles/Li_2021_voriconazole
   - articles/Li_2022_gumokimab
   - articles/Li_2022_paroxetine
+  - articles/Li_2022_polymyxinB
   - articles/Li_2023_HFB30132A
   - articles/Li_2023_RC88
   - articles/Li_2023_TQB3203
