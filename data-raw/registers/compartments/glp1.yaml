@@ -1,0 +1,6 @@
+names:
+- glp1
+role: Glucagon-like peptide 1 hormone PD output.
+example_models: NA_NA_paracetamol.R
+gloss: canonical glucagon-like peptide 1 output
+section: Hormonal PD output

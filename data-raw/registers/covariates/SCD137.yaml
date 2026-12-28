@@ -1,0 +1,22 @@
+names:
+- SCD137
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Baseline serum (or plasma) concentration of soluble CD137 (s4-1BB),
+  the shed / alternatively spliced form of the TNF-receptor-superfamily co-stimulatory
+  receptor CD137 (TNFRSF9) expressed on activated T and NK cells. An immune-activation
+  marker; relevant to CAR T-cell products whose co-stimulatory domain is 4-1BB. Units:
+  Document per-model via `covariateData[[SCD137]]$units`.'
+source_aliases:
+- alias: sCD137
+  note: '`sCD137`, `s4-1BB`, `Baseline Soluble CD137` -- printed forms (Wu 2025 Tables
+    S3, S7).'
+  from: bullet
+example_models: Wu_2025_idecabtageneVicleucel_pfs.R
+notes: 'Reference: used log2-transformed and centred on a reference value. Reference
+  values observed: 0.105 ng/mL (Wu 2025 KarMMa-3 median, day of ide-cel infusion).
+  Follows the soluble-receptor `S<target>` pattern of `SBCMA` (whose Notes anticipate
+  `SCD20` / `SCD38`). Specific scope until a second paper uses it.'
+gloss: canonical for soluble CD137 (4-1BB) concentration
+section: Cardiometabolic / target biomarkers

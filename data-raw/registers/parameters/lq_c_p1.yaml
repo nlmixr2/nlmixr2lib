@@ -1,0 +1,26 @@
+names:
+- lq_c_p1
+- lq_p1_c
+type: log-transformed-pk
+role: 'The two limbs of a `central` <-> `peripheral1` exchange whose forward and return
+  clearances are estimated separately (volume / time): `lq_c_p1` carries drug from
+  `central` into `peripheral1` (`q_c_p1 / vc * central`) and `lq_p1_c` returns it
+  (`q_p1_c / vp * peripheral1`). With `q_c_p1 = q_p1_c` the pair reduces to the bidirectional
+  `lq`; with unequal limbs the peripheral concentration equilibrates to `(q_c_p1 /
+  q_p1_c) * Cc` rather than to `Cc`. Inside `model()` the bare names are `q_c_p1`
+  and `q_p1_c`.'
+source_aliases:
+- alias: k21
+  note: '`k21` (central to peripheral) and `k12` (peripheral to central) -- Baston
+    2016 Equations 1 and 2 and Table 2, where both are in L/min and multiply concentrations
+    (`V1 dc1/dt = -(k21 + ketot) c1 + k12 c2 + i`), so they are clearances despite
+    the rate-constant symbols.'
+  from: bullet
+example_models: Baston_2016_levodopa_stable1.R
+notes: 'Not `lq` (one symmetric clearance) and not a `lq` plus partition-coefficient
+  form: the source estimates the two limbs as independent parameters, and Baston 2016
+  reports that forcing them equal fitted the plasma data poorly. Follows the `_<from>_<to>`
+  token pattern of `lq_p1_p2` / `lq_p2_c` (`c` = `central`, `p1` = `peripheral1`).'
+gloss: canonical log-transformed asymmetric central-to-peripheral1 and peripheral1-to-central
+  inter-compartmental clearances
+section: Log-transformed structural PK parameters

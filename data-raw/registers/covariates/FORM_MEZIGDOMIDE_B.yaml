@@ -1,0 +1,23 @@
+names:
+- FORM_MEZIGDOMIDE_B
+type: binary
+scope: specific
+units: (binary)
+description: '1 = mezigdomide dosed as formulation B, 0 = dosed as formulation A,
+  the formulation used in the first-in-human trials. Per-dose-occasion indicator:
+  in the Study II randomized crossover each subject received both formulations.'
+reference_category: 0 (formulation A; the typical-value bioavailability reference).
+source_aliases:
+- alias: FORMU
+  note: '`FORMU` -- used in `Wu_2023_mezigdomide.R` (Wu 2023 Methods, ''FORMU = 0
+    if mezigdomide is dosed in formulation A and FORMU = 1 if in formulation B'';
+    Text S2 codes the raw column as A = 1 / B = 2).'
+  from: bullet
+example_models: Wu_2023_mezigdomide.R
+notes: Follows the auto-approved `FORM_<drug>_<formulation>` canonical family. Wu
+  2023 does not describe the composition of either formulation, and it labels formulation
+  A the reference in its Methods but the test formulation in its Figure 1 caption;
+  the indicator is defined by the letter, which the paper uses consistently in its
+  equations and figures, not by the test/reference label.
+gloss: canonical for the mezigdomide formulation B indicator
+section: Formulation / assay / study

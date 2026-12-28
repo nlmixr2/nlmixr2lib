@@ -1,0 +1,6 @@
+names:
+- skit
+role: Soluble c-KIT biomarker.
+example_models: Hansson_2013_sunitinib_myelosuppression.R
+gloss: canonical sKIT biomarker compartment
+section: Hansson 2013 sunitinib soluble biomarkers

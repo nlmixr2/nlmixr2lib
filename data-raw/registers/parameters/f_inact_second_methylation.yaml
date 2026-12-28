@@ -1,0 +1,13 @@
+names:
+- f_inact_second_methylation
+type: paper-named-param
+role: Dimensionless coefficient scaling how strongly a signalling species inactivates
+  the second methylation step of an arsenic biotransformation chain, entering as `AS3MT
+  / (f_inact_second_methylation * tanh(S) + 1)`. Despite the `f` stem it is a coefficient,
+  not a fraction, and is far larger than one.
+example_models: Stamatelos_2011_arsenic_hepatocyte.R
+notes: Registered 2026-12-26. Scales the methyltransferase available to the second
+  (MMA to DMA) step only; the first methylation in the same model is untouched by
+  the signal.
+gloss: canonical coefficient of second-methylation inactivation by a signalling species
+section: Paper-named mechanistic parameters

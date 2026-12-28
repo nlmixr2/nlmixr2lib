@@ -1,0 +1,38 @@
+names:
+- CONC_PFOS_FEED_NGKG
+type: continuous
+scope: specific
+units: ng/kg dry
+description: 'Perfluorooctane sulfonate (PFOS) concentration in the forage or feed
+  dry matter an animal ingests, supplied as an exogenous time-varying covariate that
+  is one of the exposure drivers of an oral-exposure toxicokinetic model. There is
+  no administered dose: the entire dietary exposure is specified by this and its sibling
+  soil / water columns. In the founding beef-cattle daily accumulation model (DAM)
+  the feed PFOS concentration drives two intake routes simultaneously -- the growing
+  animal''s direct forage intake (`feed PFOS = CONC_PFOS_FEED_NGKG * DMI`) and, while
+  the calf nurses, the lactating cow''s forage intake that sets the milk PFOS concentration
+  through the milk transfer factor. A constant value represents a steady diet; a piecewise
+  column represents a seasonal pasture / hay / depuration schedule. `CONC_PFOS_FEED_NGKG
+  = 0` represents PFAS-free feed (e.g. a depuration period).'
+source_aliases:
+- alias: CONCPLANT
+  note: '`CONCPLANT` -- the column name in the Edhlund 2025 supplementary workbook
+    (worksheets SW8 / SW12 / SW21), in ng/kg dry matter.'
+  from: bullet
+example_models: Edhlund_2025_pfos_cattle.R
+notes: 'Reference: `0` is uncontaminated feed and contributes no dietary PFOS, so
+  zero is the natural unexposed reference. Specific scope because the value is bound
+  to PFOS and to a dietary oral-exposure design. Member of the applied-concentration
+  `CONC_<analyte>_<units>` family (cf. `CONC_HCN_PPM` for an inhaled gas, `CONC_VORI_NGML`
+  for an in-vivo whole-blood concentration), extended here to a solid dietary matrix.
+  The distinguishing feature against its siblings is the *matrix*: this column is
+  a concentration in ingested forage / feed, as opposed to ambient air (`CONC_HCN_PPM`),
+  an in-vitro aqueous medium (`CONC_<drug>_MGL`), soil (`CONC_PFOS_SOIL_NGKG`) or
+  drinking water (`CONC_PFOS_WATER_NGL`). PFOS is retained in the name as the compound''s
+  standard designation; a future livestock model for a different PFAS should register
+  a sibling (`CONC_PFOA_FEED_NGKG`, `CONC_PFHXS_FEED_NGKG`, ...) rather than genericising
+  the analyte, because the soil and water sibling columns share the same analyte and
+  a per-analyte name keeps an exposure set unambiguous.'
+gloss: canonical for PFOS concentration in forage / feed dry matter driving a livestock
+  oral-exposure toxicokinetic model
+section: Drug exposure metrics

@@ -226,10 +226,10 @@ Khwarg_2024_proguanil <- function() {
     hct_fix <- fixed(0.45)
     label("Hematocrit used to convert hepatic blood flow to plasma flow; assumed (unitless)") # Khwarg 2024 Methods 'Structural model' / Equation 7
 
-    lvh_70 <- fixed(log(1))
+    lv_liver_70 <- fixed(log(1))
     label("Liver volume of a typical 70 kg adult; assumed (L)")                  # Khwarg 2024 Methods 'Structural model' / Equation 5: V_H = 1 L * (body weight / 70 kg)
 
-    lqbh_70 <- fixed(log(90))
+    lq_liver_70 <- fixed(log(90))
     label("Hepatic blood flow of a typical 70 kg adult; assumed (L/h)")         # Khwarg 2024 Methods 'Structural model' / Equation 6: Q_BH = 90 L/h * (body weight / 70 kg)^0.75
 
     e_wt_vh <- fixed(1)
@@ -330,8 +330,8 @@ Khwarg_2024_proguanil <- function() {
     #   Eq 6:  QBH = 90 L/h * (WT / 70 kg)^0.75
     #   Eq 7:  QH  = QBH * (1 - Hematocrit)
     fub <- fu_fix / bpr_fix
-    vh <- exp(lvh_70) * (WT / 70)^e_wt_vh
-    qbh <- exp(lqbh_70) * (WT / 70)^e_wt_qbh
+    vh <- exp(lv_liver_70) * (WT / 70)^e_wt_vh
+    qbh <- exp(lq_liver_70) * (WT / 70)^e_wt_qbh
     qh <- qbh * (1 - hct_fix)
 
     # ------------------------------------------------------------------

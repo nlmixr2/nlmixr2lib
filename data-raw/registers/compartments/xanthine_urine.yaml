@@ -1,0 +1,7 @@
+names:
+- xanthine_urine
+role: Cumulative urinary xanthine excretion (mg) integrated from `CLX` renal-clearance
+  outflow for direct comparison with 24-h urinary collection data.
+example_models: HillMcManus_2017_febuxostat_lesinurad.R
+gloss: canonical urinary xanthine excretion
+section: Purine metabolism (Hill-McManus 2017)
