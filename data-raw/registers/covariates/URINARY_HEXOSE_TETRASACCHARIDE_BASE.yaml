@@ -1,0 +1,19 @@
+names:
+- URINARY_HEXOSE_TETRASACCHARIDE_BASE
+type: continuous
+scope: general
+units: mmol/mol creatinine
+description: Per-subject baseline urinary hexose tetrasaccharide (uHex4, the glucose
+  tetrasaccharide Glc4 biomarker of glycogen storage), normalised to urinary creatinine.
+  Time-fixed.
+example_models:
+- Rachedi_2025_avalglucosidaseAlfa_gmfm88.R
+- Rachedi_2025_avalglucosidaseAlfa_qmft.R
+notes: 'Reference: continuous; Rachedi 2025 enters it as `log(URINARY_HEXOSE_TETRASACCHARIDE_BASE)
+  - log(median)` with medians 53.81 (infantile-onset Pompe disease) and 8.03 (late-onset
+  Pompe disease) mmol/mol. `_BASE` form (as `CRCL_BASE`) because it is the time-fixed
+  baseline paired with the time-varying `URINARY_HEXOSE_TETRASACCHARIDE_REL` driver
+  of the same analyte. Spelled out rather than `UHEX4` / `HEX4` so the analyte is
+  unambiguous.'
+gloss: canonical for baseline urinary hexose tetrasaccharide
+section: Laboratory / disease-activity

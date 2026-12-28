@@ -1,0 +1,35 @@
+names:
+- WASH_ACTIVE
+type: binary
+scope: general
+units: (binary)
+description: 'Binary, time-varying indicator: `1` while the incubation buffer is actively
+  being washed off an in-vitro cell monolayer, `0` otherwise. Gates a first-order
+  wash-out term on the buffer / medium state so that the drug remaining in the medium
+  is cleared over the wash window. The column is the data-side form of the if-then
+  statement such papers describe in prose, which keeps the wash window a property
+  of the experimental design the user supplies rather than hard-coding one paper''s
+  uptake duration into the model.'
+reference_category: '`0` = no wash in progress. Structural rather than a coefficient
+  multiplier: it switches a rate term on and off, so it has no associated `e_<cov>_<param>`
+  coefficient. Enters as `- WASH_ACTIVE * kwash * <medium state>`, where `kwash` is
+  a fixed rate constant large enough to empty the state over the wash window.'
+source_aliases:
+- alias: KWash
+  note: '`KWash` "activated for 1 minute at the end of the 20-minute uptake phase
+    using an if-then statement" -- Guo 2016 Materials and Methods, the prose form
+    of the same switch.'
+  from: bullet
+example_models: Guo_2016_taurocholate_schh.R
+notes: General scope because a wash step between an uptake phase and an efflux phase
+  is standard across cell-monolayer transport assays (sandwich-cultured hepatocytes,
+  Caco-2, transfected-cell uptake) and the indicator carries the same meaning in all
+  of them. Record the wash duration and the paired `kwash` value per model, because
+  the pair -- not the flag alone -- determines how completely the medium is emptied.
+  Do not use this column for a model that only covers an uptake phase and never washes;
+  introducing an all-zero column is noise. Distinct from a washout period in a crossover
+  clinical trial, which is a study-design interval rather than a physical rinse and
+  is handled through the event table.
+gloss: canonical for the buffer-wash-in-progress indicator in an in-vitro cell-monolayer
+  assay
+section: Drug exposure metrics
