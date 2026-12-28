@@ -1,0 +1,378 @@
+---
+title: "Cefiderocol (Zahr 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefiderocol (Zahr 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Zahr_2022_cefiderocol"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Zahr_2022_cefiderocol"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics14122786> (open access, PMC9784526)
+
+Zahr et al. fitted total plasma cefiderocol concentrations from critically ill
+patients with a two-compartment model whose clearance and volume terms describe
+the **unbound** drug. Elimination and distribution are driven by the unbound
+concentration $C_U$, and the measured total concentration adds the drug bound
+to albumin through a non-saturable binding term (Methods 2.2):
+
+$$\frac{dA_1}{dt} = R - CL_U\,C_U - k_{12}A_1 + k_{21}A_2, \qquad k_{12} = \frac{Q_U}{V_{1U}},\ k_{21} = \frac{Q_U}{V_{2U}}$$
+
+$$\frac{dA_2}{dt} = k_{12}A_1 - k_{21}A_2, \qquad C_U = \frac{A_1}{V_{1U}}$$
+
+$$C_B = C_U \times K_{BIND} \times ALB, \qquad C_T = C_U + C_B = C_U\,(1 + K_{BIND}\,ALB)$$
+
+with the unbound clearance a power function of the CKD-EPI estimated
+glomerular filtration rate (Results; Table 3 footnote):
+
+$$CL_U\ (\text{L/h}) = 7.38 \times \left(\frac{CKD}{100}\right)^{0.426}$$
+
+$K_{BIND}$ was fixed to 0.036 L/g, which gives a 41% unbound fraction at an
+albumin concentration of 40.5 g/L. The unbound fraction is therefore
+$f_U = 1/(1 + 0.036 \times ALB)$, and the clearance and volumes of the total
+drug are $f_U$ times the unbound ones.
+
+In the packaged model `central` and `peripheral1` hold drug amounts, `Cu` is
+the unbound plasma concentration and `Cc` is the total plasma concentration
+(the observed quantity, with an exponential residual error). `fu` is returned
+as well. The canonical covariate `CRCL` carries the paper's CKD-EPI value in
+mL/min/1.73 m^2 and `ALB` the plasma albumin in g/L. The binding constant is
+coded as `e_alb_kns`, the slope of the linear albumin binding term
+`kns = e_alb_kns * ALB`.
+
+# Population
+
+The data were 205 total plasma concentrations from 55 consecutive patients (37
+men, 18 women) in the intensive care units of the Pitie-Salpetriere hospital,
+Paris, all treated with cefiderocol with other antibiotics for
+ventilator-associated pneumonia caused by carbapenem-resistant Gram-negative
+bacteria, 52 of them *Pseudomonas aeruginosa* (Results). Doses were 750-2000 mg
+infusions every 6, 8 or 12 h, and samples were drawn at steady state: a trough
+and further samples during and after the infusion. Table 1 gives a median age
+of 60 years (14-80), weight 76 kg (29-120), fat-free mass 53.6 kg (23.6-79),
+CKD-EPI eGFR 70 mL/min/1.73 m^2 (6-170) and albumin 22 g/L (11.5-37.9). Every
+patient had the low albumin of ICU-induced malnutrition. The model was fitted
+in Monolix 2020R1.
+
+# Source trace
+
+| Element | Value in the model | Source |
+|---|---|---|
+| Structure: two-compartment, first-order elimination, unbound-drug parameters | `d/dt(central)`, `d/dt(peripheral1)` | Methods 2.2 equations |
+| Total concentration $C_T = C_U(1 + K_{BIND} ALB)$ | `Cc <- Cu * (1 + kns)` | Methods 2.2; Table 3 footnote |
+| $f_U = 1/(1 + K_{BIND} ALB)$ | `fu` | Methods 2.2; Table 3 footnote; Figure 5 |
+| $V_{1U}$ | `lvc = log(17)` L | Table 3 |
+| $CL_U$ at CKD = 100 | `lcl = log(7.38)` L/h | Table 3; Results equation |
+| $Q_U$ | `lq = log(34)` L/h | Table 3 |
+| $V_{2U}$ | `lvp = log(46)` L | Table 3 |
+| CKD exponent on $CL_U$ | `e_crcl_cl = 0.426` | Table 3; Results equation |
+| $K_{BIND}$ (fixed) | `e_alb_kns = fixed(0.036)` L/g | Table 3; Results |
+| $\omega_{CLu}$ | `etalcl ~ 0.467^2` | Table 3 |
+| $\omega_{Qu}$ | `etalq ~ 0.706^2` | Table 3 |
+| Log-additive residual SD | `expSd = 0.183` | Table 3 |
+
+# Unbound fraction and albumin (Figure 5)
+
+Figure 5 plots $f_U$ against each patient's albumin concentration. The model's
+`fu` is computed from albumin alone, so this check is deterministic: a
+one-row-per-albumin solve has to reproduce the closed form exactly, and the
+two ends of the figure (read from Figure 5 by the maintainers: 70.7% at
+11.5 g/L and 42.3% at 38 g/L) have to match to within reading error.
+
+```{r figure5}
+mod <- readModelDb("Zahr_2022_cefiderocol")
+mod_typ <- rxode2::zeroRe(mod)
+
+alb_grid <- seq(11.5, 38, by = 0.5)
+ev_fu <- data.frame(
+  id = seq_along(alb_grid), time = 0, amt = 0, evid = 0,
+  cmt = "central", CRCL = 100, ALB = alb_grid
+)
+fu_sim <- rxode2::rxSolve(mod_typ, ev_fu, returnType = "data.frame") |>
+  mutate(ALB = alb_grid[id])
+
+stopifnot(
+  !anyNA(fu_sim$fu),
+  max(abs(fu_sim$fu - 1 / (1 + 0.036 * fu_sim$ALB))) < 1e-10,
+  abs(100 * fu_sim$fu[fu_sim$ALB == 11.5] - 70.7) < 1,
+  abs(100 * fu_sim$fu[fu_sim$ALB == 38] - 42.3) < 1
+)
+
+ggplot(fu_sim, aes(ALB, 100 * fu)) +
+  geom_line() +
+  labs(
+    x = "albumin, g/L", y = "fu, free drug plasma percentage",
+    caption = "Replicates Figure 5 of Zahr 2022."
+  ) +
+  theme_bw()
+```
+
+At the albumin concentration of 40.5 g/L that fixed $K_{BIND}$, $f_U$ is
+`r round(1 / (1 + 0.036 * 40.5), 3)`, the 41% the Results state. The total-drug
+clearance of a typical patient at that albumin level is therefore
+`r round(7.38 / (1 + 0.036 * 40.5), 2)` L/h; the Discussion quotes 2.95 L/h,
+computed with a rounded $f_U$ of 0.4.
+
+# Unbound concentration-time courses by renal function (Figure 4)
+
+Figure 4 shows simulated unbound concentrations for four renal-function
+levels, each with its own regimen given as 3 h infusions: (A) CKD 15,
+1000 mg then 500 mg every 8 h; (B) CKD 30, 2000 mg then 1000 mg every 8 h;
+(C) CKD 90, 3000 mg every 8 h; (D) CKD 120, 3000 mg every 6 h. The red line is
+the mean of the simulated patients and the blue lines the 5th and 95th
+percentiles. The unbound concentration does not depend on albumin, so albumin
+is set to the cohort median of 22 g/L. Each panel uses 200 simulated
+patients.
+
+```{r figure4-sim}
+rxode2::rxSetSeed(20221216)
+n_per_panel <- 200
+regimens <- data.frame(
+  panel = c("A: CKD 15", "B: CKD 30", "C: CKD 90", "D: CKD 120"),
+  CRCL = c(15, 30, 90, 120),
+  loading = c(1000, 2000, 3000, 3000),
+  maintenance = c(500, 1000, 3000, 3000),
+  tau = c(8, 8, 8, 6),
+  n_dose = c(5, 5, 5, 7)
+)
+
+make_panel_events <- function(reg, panel_index, n) {
+  dose_times <- (seq_len(reg$n_dose) - 1) * reg$tau
+  amts <- c(reg$loading, rep(reg$maintenance, reg$n_dose - 1))
+  ids <- (panel_index - 1) * n + seq_len(n)
+  doses <- tidyr::expand_grid(id = ids, k = seq_len(reg$n_dose)) |>
+    mutate(time = dose_times[k], amt = amts[k], rate = amt / 3, evid = 1L) |>
+    select(-k)
+  obs <- tidyr::expand_grid(id = ids, time = seq(0, 42, by = 0.5)) |>
+    mutate(amt = 0, rate = 0, evid = 0L)
+  bind_rows(doses, obs) |>
+    mutate(cmt = "central", CRCL = reg$CRCL, ALB = 22, panel = reg$panel) |>
+    arrange(id, time, desc(evid))
+}
+
+ev_fig4 <- bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  make_panel_events(regimens[i, ], i, n_per_panel)
+}))
+
+sim_fig4 <- rxode2::rxSolve(mod, ev_fig4, keep = "panel", returnType = "data.frame")
+stopifnot(
+  !anyNA(sim_fig4$Cu),
+  all(sim_fig4$Cu >= -1e-6 * max(sim_fig4$Cu))
+)
+
+fig4_summary <- sim_fig4 |>
+  group_by(panel, time) |>
+  summarise(
+    mean = mean(Cu),
+    p05 = quantile(Cu, 0.05),
+    p95 = quantile(Cu, 0.95),
+    .groups = "drop"
+  )
+```
+
+```{r figure4-plot, fig.height = 6}
+fig4_long <- fig4_summary |>
+  pivot_longer(c(mean, p05, p95), names_to = "statistic", values_to = "Cu")
+ggplot(fig4_long, aes(time, Cu, group = statistic, colour = statistic == "mean")) +
+  geom_line() +
+  geom_hline(yintercept = 4, linetype = "dashed") +
+  scale_colour_manual(values = c(`TRUE` = "red", `FALSE` = "deepskyblue3"), guide = "none") +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "time, h", y = "unbound cefiderocol, mg/L",
+    caption = "Replicates Figure 4 of Zahr 2022 (red: mean; blue: 5th and 95th percentiles)."
+  ) +
+  theme_bw()
+```
+
+The maintainers read the end-of-infusion values of the first and last
+infusion of each panel from Figure 4. The table compares them with the
+simulation.
+
+```{r figure4-compare}
+digitised <- tribble(
+  ~panel, ~time, ~statistic, ~published,
+  "A: CKD 15", 3, "mean", 17, "A: CKD 15", 3, "p95", 24, "A: CKD 15", 3, "p05", 14.5,
+  "A: CKD 15", 35, "mean", 21, "A: CKD 15", 35, "p95", 31.5, "A: CKD 15", 35, "p05", 12,
+  "B: CKD 30", 3, "mean", 33, "B: CKD 30", 3, "p95", 47, "B: CKD 30", 3, "p05", 27,
+  "B: CKD 30", 35, "mean", 36, "B: CKD 30", 35, "p95", 56, "B: CKD 30", 35, "p05", 19.5,
+  "C: CKD 90", 3, "mean", 45, "C: CKD 90", 3, "p95", 64, "C: CKD 90", 3, "p05", 34,
+  "C: CKD 90", 35, "mean", 74, "C: CKD 90", 35, "p95", 119, "C: CKD 90", 35, "p05", 40,
+  "D: CKD 120", 3, "mean", 46, "D: CKD 120", 3, "p95", 61, "D: CKD 120", 3, "p05", 38,
+  "D: CKD 120", 39, "mean", 79, "D: CKD 120", 39, "p95", 141, "D: CKD 120", 39, "p05", 44
+)
+
+fig4_check <- digitised |>
+  left_join(fig4_long, by = c("panel", "time", "statistic")) |>
+  mutate(pct_diff = 100 * (Cu - published) / published)
+stopifnot(!anyNA(fig4_check$Cu))
+
+fig4_check |>
+  mutate(Cu = signif(Cu, 3), pct_diff = round(pct_diff, 1)) |>
+  rename(
+    Panel = panel, "Time (h)" = time, Statistic = statistic,
+    "Figure 4 (mg/L)" = published, "Simulated (mg/L)" = Cu,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+
+# Centre and robust envelope, not the extremes: the 5th/95th percentiles of a
+# 200-patient cohort move by several percent between rxode2 builds, and the
+# figure itself can only be read to about 1 mg/L. A mis-transcribed clearance,
+# volume or exponent moves every row by tens of percent.
+stopifnot(
+  abs(median(fig4_check$pct_diff)) < 10,
+  quantile(abs(fig4_check$pct_diff), 0.9) < 20
+)
+```
+
+The median difference is `r round(median(fig4_check$pct_diff), 1)`%. The
+simulated mean sits slightly above the figure in most panels; the paper does
+not state its simulated cohort size or seed, and its mean also carries the
+skew of the lognormal IIV on clearance.
+
+# Steady-state exposure with the approved regimen (PKNCA)
+
+The paper reports no NCA. As an exposure check the approved regimen, 2 g every
+8 h by 3 h infusion, is simulated for ten days in three renal-function groups
+of 200 patients each (CKD 30, 70 and 120 mL/min/1.73 m^2), with albumin drawn
+from a lognormal distribution around the cohort median of 22 g/L (29%
+coefficient of variation, truncated to the observed 11.5-37.9 g/L). PKNCA then
+summarises the total concentration over the last dosing interval
+(240-248 h). Ten days are needed because the patients with the lowest
+clearance are still accumulating after four.
+
+```{r pknca-sim}
+rxode2::rxSetSeed(20221217)
+n_per_group <- 200
+ckd_groups <- c(30, 70, 120)
+tau <- 8
+dose_times <- seq(0, 240, by = tau)
+
+subjects <- tidyr::expand_grid(CRCL = ckd_groups, rep = seq_len(n_per_group)) |>
+  mutate(
+    id = row_number(),
+    ckd_group = paste0("CKD ", CRCL),
+    ALB = pmin(pmax(22 * exp(rnorm(n(), 0, sqrt(log(1 + 0.29^2)))), 11.5), 37.9)
+  ) |>
+  select(-rep)
+
+ev_ss <- bind_rows(
+  tidyr::expand_grid(id = subjects$id, time = dose_times) |>
+    mutate(amt = 2000, rate = 2000 / 3, evid = 1L),
+  tidyr::expand_grid(id = subjects$id, time = c(0, 240 + seq(0, 8, by = 0.5))) |>
+    mutate(amt = 0, rate = 0, evid = 0L)
+) |>
+  left_join(subjects, by = "id") |>
+  mutate(cmt = "central") |>
+  arrange(id, time, desc(evid))
+
+sim_ss <- rxode2::rxSolve(mod, ev_ss, keep = c("ckd_group", "ALB"), returnType = "data.frame")
+stopifnot(
+  !anyNA(sim_ss$Cc),
+  all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc))
+)
+```
+
+```{r pknca}
+conc_df <- sim_ss |>
+  select(id, time, Cc, ckd_group) |>
+  group_by(id, ckd_group) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+dose_df <- ev_ss |>
+  filter(evid == 1) |>
+  select(id, time, amt, ckd_group)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | ckd_group + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | ckd_group + id, doseu = "mg")
+intervals <- data.frame(
+  start = 240, end = 248,
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+```{r pknca-check}
+nca_wide <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "cmin", "cav")) |>
+  select(id, ckd_group, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(subjects |> select(id, CRCL, ALB), by = "id")
+
+# Cav,ss over a dosing interval is dose / (tau * CL_total) whatever the
+# distribution kinetics, with CL_total = fu * CLU. Each subject's own clearance
+# is recovered from the solve, so the two sides share the drawn parameters and
+# differ only by integration and trapezoidal error.
+cl_ind <- sim_ss |>
+  group_by(id) |>
+  summarise(cl_total = first(cl * fu), .groups = "drop")
+cav_check <- nca_wide |>
+  left_join(cl_ind, by = "id") |>
+  mutate(cav_expected = 2000 / (tau * cl_total), rel = cav / cav_expected - 1)
+stopifnot(!anyNA(cav_check$rel), max(abs(cav_check$rel)) < 0.02)
+
+nca_wide |>
+  group_by(ckd_group) |>
+  summarise(
+    "Cmax,ss median (mg/L)" = signif(median(cmax), 3),
+    "Cmin,ss median (mg/L)" = signif(median(cmin), 3),
+    "Cav,ss median (mg/L)" = signif(median(cav), 3),
+    .groups = "drop"
+  ) |>
+  rename("CKD group" = ckd_group) |>
+  knitr::kable()
+```
+
+The steady-state average equals dose / (tau x total clearance) for every
+simulated patient to within 2%, which confirms that the total concentration
+is the unbound concentration scaled by $1/f_U$. For comparison, the paper
+reports observed medians of 35 mg/L (19-67) for the trough and 60 mg/L
+(40-84) for the peak total concentration. Those come from mixed regimens of
+750-2000 mg every 6-12 h, mostly reduced for renal function, so they are lower
+than the full 2 g every 8 h simulated here and are not a like-for-like target.
+
+# Assumptions and deviations
+
+* **CKD reference value.** The abstract describes the clearance of 7.38 L/h as
+  that of "a typical patient, CKD = 90", but the Results equation, Table 3
+  ("CLU, L/h per CKD = 100") and the Table 3 footnote all normalise CKD to 100.
+  The model follows the equation and the table.
+* **Albumin units.** The Table 3 footnote gives albumin "in L/g"; it is g/L
+  ($K_{BIND}$ is in L/g, and 0.036 x 40.5 g/L reproduces the stated 41% free
+  fraction and Figure 5).
+* **Figure 4 caption.** The caption says the total concentration is 2.5 times
+  the unbound one at 40 g/L albumin "(fU = 0.6)". A factor of 2.5 corresponds
+  to $f_U = 0.4$, which is what the model gives (0.41); 0.6 is the bound
+  fraction.
+* **Covariate column.** The CKD-EPI estimate (BSA-indexed, mL/min/1.73 m^2) is
+  carried in the canonical `CRCL` column, whose register entry covers
+  CKD-EPI-estimated GFR.
+* **Binding parameter name.** The paper's $K_{BIND}$ is coded as `e_alb_kns`,
+  the linear effect of albumin on the dimensionless non-saturable binding
+  ratio `kns`, so that `Cc = Cu * (1 + kns)`.
+* **Residual error.** Table 3's "log-additive residual variability" of 0.183 is
+  coded as an exponential (lognormal) error on the total concentration,
+  `Cc ~ lnorm(expSd)`.
+* **Fat-free mass.** The model with FFM allometry (Table 2 model 5,
+  CLU = 7.33 x (FFM/54)^0.75 x (CKD/100)^0.416) was not the final model and
+  is not packaged; its full parameter set is not reported.
+* **Figure 4 replication.** The paper does not state the size or seed of its
+  simulated cohorts; 200 patients per panel are simulated here.
+* **Unbound concentration.** As the authors note, unbound concentrations were
+  not measured; `Cu` is the model's prediction from the fixed binding
+  constant.

@@ -2772,6 +2772,8 @@ navbar:
         href: articles/SanzCodina_2024_cefiderocol.html
       - text: "Cefiderocol (Yamaguchi 2024)"
         href: articles/Yamaguchi_2024_cefiderocol.html
+      - text: "Cefiderocol (Zahr 2022)"
+        href: articles/Zahr_2022_cefiderocol.html
       - text: "Cefiderocol (Zhang 2025)"
         href: articles/Zhang_2025_cefiderocol.html
       - text: "Cefiderocol clcr (Kawaguchi 2018)"
@@ -21819,6 +21821,7 @@ articles:
   - articles/Yun_2025_voriconazole
   - articles/Yusuff_2026_voriconazole
   - articles/Zahr_2021_hydroxychloroquine
+  - articles/Zahr_2022_cefiderocol
   - articles/Zaid_2021_pb212dotamtate_mouse_pbpk
   - articles/Zake_2021_metformin_pbpk
   - articles/Zakria_2026_voriconazole
