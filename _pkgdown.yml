@@ -14208,6 +14208,8 @@ navbar:
         href: articles/Simons_2022_s_ketamine.html
       - text: "S ketamine dog (Pargatzi 2024)"
         href: articles/Pargatzi_2024_ketamine_dog.html
+      - text: "S ketamine pharmacodynamics (Simons 2022)"
+        href: articles/Simons_2022_s_ketamine_pharmacodynamics.html
       - text: "S ketamine ticlopidine (Ashraf 2018)"
         href: articles/Ashraf_2018_s_ketamine_ticlopidine.html
       - text: "S ketoprofen tilapia (Greene 2020)"
@@ -22104,6 +22106,7 @@ articles:
   - articles/Simeoli_2024_budesonide
   - articles/Simon_2018_baclofen
   - articles/Simons_2022_s_ketamine
+  - articles/Simons_2022_s_ketamine_pharmacodynamics
   - articles/Simpson_2006_artesunate
   - articles/Simpson_2013_artesunate
   - articles/Simpson_2013_chloroquine

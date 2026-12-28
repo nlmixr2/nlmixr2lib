@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Schilling 2022 selatogrel subcutaneous PK and platelet aggregation inhibition (IPA) indirect-response PD model ([doi:10.1111/cts.13298](https://doi.org/10.1111/cts.13298)) -- healthy adults and adults with mild (Child-Pugh A) or moderate (Child-Pugh B) hepatic impairment.
+- Add Simons 2022 S-ketamine oral thin film pharmacodynamics ([doi:10.3389/fpain.2022.946487](https://doi.org/10.3389/fpain.2022.946487)) -- healthy adults; effect-compartment sigmoid-Emax models of electrical, heat and pressure pain and drug-high VAS.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
