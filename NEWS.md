@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jones 2021 fremanezumab pediatric population PK ([doi:10.3390/pharmaceutics13060785](https://doi.org/10.3390/pharmaceutics13060785)) -- pediatric migraine patients aged 6-11 years weighing <45 kg.
+- Add Reeves 2021 HIV-1 primary infection viral dynamics ([doi:10.1098/rsif.2021.0314](https://doi.org/10.1098/rsif.2021.0314)) -- untreated adults with acute HIV-1 infection from the RV217 cohort.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
