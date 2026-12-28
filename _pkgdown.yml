@@ -14840,6 +14840,8 @@ navbar:
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "Sulfadiazine dog (Ekstrand 2026)"
         href: articles/Ekstrand_2026_trimethoprim_sulfonamides_dog.html
+      - text: "Sulfadiazine foal (Ekstrand 2022)"
+        href: articles/Ekstrand_2022_trimethoprim_sulfadiazine_foal.html
       - text: "Sulfadiazine goat (Elbadawy 2016)"
         href: articles/Elbadawy_2016_sulfonamides_goat.html
       - text: "Sulfadimidine goat (Elbadawy 2016)"
@@ -16300,6 +16302,8 @@ navbar:
         href: articles/Notario_2024_cotrimoxazole.html
       - text: "Trimethoprim dog (Ekstrand 2026)"
         href: articles/Ekstrand_2026_trimethoprim_sulfonamides_dog.html
+      - text: "Trimethoprim foal (Ekstrand 2022)"
+        href: articles/Ekstrand_2022_trimethoprim_sulfadiazine_foal.html
       - text: "Trimethoprim sulfonamides chicken (Boulanger 2024)"
         href: articles/Boulanger_2024_trimethoprim_sulfonamides_chicken.html
       - text: "Trimethoprim sulfonamides pig (Boulanger 2025)"
@@ -18940,7 +18944,7 @@ articles:
   - articles/Eissing_2027_finerenone
   - articles/Ekhart_2008_carboplatin
   - articles/Ekobena_2025_bictegravir
-  - articles/Ekstrand_2018_cetirizine_dog
+  - articles/Ekstrand_2022_trimethoprim_sulfadiazine_foal
   - articles/Ekstrand_2026_cannabinoids_horse
   - articles/Ekstrand_2026_trimethoprim_sulfonamides_dog
   - articles/ElHewaity_2014_cefquinome

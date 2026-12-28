@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ernest 2022 bamlanivimab and etesevimab COVID-19 symptom resolution ([doi:10.1002/psp4.12784](https://doi.org/10.1002/psp4.12784)) -- outpatients with mild-to-moderate COVID-19 (BLAZE-1 phase II; registers `<symptom>_severity` ordinal symptom-severity observations and `prob_<symptom>_severity*` outputs).
+- Add Ekstrand 2022 trimethoprim and sulfadiazine ([doi:10.1002/vms3.763](https://doi.org/10.1002/vms3.763)) -- healthy 3-day-old Standardbred neonatal foals after repeated intravenous bolus administration.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
