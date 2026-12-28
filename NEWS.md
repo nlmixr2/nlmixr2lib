@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Noorlander 2022 tetrodotoxin whole-body PBPK models for rat, mouse and human ([doi:10.1093/toxsci/kfac022](https://doi.org/10.1093/toxsci/kfac022)) -- flow-limited PBK models with active OCT2-like renal tubular secretion for QIVIVE reverse dosimetry of acute neurotoxicity.
+- Add Hagemann 2022 LEAP2 ([doi:10.1016/j.xcrm.2022.100582](https://doi.org/10.1016/j.xcrm.2022.100582)) -- healthy lean young men.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
