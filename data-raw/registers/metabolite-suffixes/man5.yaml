@@ -1,0 +1,20 @@
+names:
+- man5
+role: The high-mannose Man5 Fc N-glycoform of a therapeutic IgG, cleared faster than
+  the complex-glycan forms through the mannose receptor. It is not formed in circulation,
+  so its only source is the Man5 fraction of the administered drug product. Carries
+  `central_man5`, `peripheral1_man5`, the elimination rate constant `kel_man5`, the
+  dose fraction `fdose_man5`, `Cc_man5` and the relative level `pct_man5` (percent
+  of total antibody).
+source_aliases:
+- alias: mod
+  note: '`mod`, `ACmod`, `APmod`, `kclmod`, `f` -- Li 2016 Equations 1-4 and Table
+    1 (generic `mod` subscript).'
+  from: bullet
+example_models: Li_2016_MAB2_man5.R
+notes: The token is the glycan's conventional name (Man5, Man5GlcNAc2) lowercased.
+  Other high-mannose glycoforms (Man6 to Man9), where a paper resolves them, take
+  their own `man<n>` token rather than sharing this one. Distinct from [[deamid]],
+  which is formed in vivo.
+gloss: canonical mannose-5 Fc glycoform variant suffix
+section: Therapeutic-antibody quality-attribute (post-translational variant) suffixes

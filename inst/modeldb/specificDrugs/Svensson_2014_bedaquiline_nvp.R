@@ -77,7 +77,7 @@ Svensson_2014_bedaquiline_nvp <- function() {
     # KTR = (NN+1)/MTT, which then absorbs into central at rate ka).
     lmtt    <- log(3.37)    ; label("Mean transit time MTT (h)")                                            # Svensson 2014 Supplementary Table S1b 'MTT = 3.37 h' (RSE 7.7%)
     lka     <- log(0.131)   ; label("First-order absorption rate constant ka (1/h)")                         # Svensson 2014 Supplementary Table S1b 'KA = 0.131 1/h' (RSE 9.8%)
-    lnn     <- log(4.48)    ; label("Number of transit compartments NN (unitless)")                          # Svensson 2014 Supplementary Table S1b 'NN = 4.48' (RSE 9.3%)
+    lntr     <- log(4.48)    ; label("Number of transit compartments NN (unitless)")                          # Svensson 2014 Supplementary Table S1b 'NN = 4.48' (RSE 9.3%)
 
     # Structural disposition: 3-compartment bedaquiline (parent) +
     # 2-compartment M2 metabolite. Apparent volumes and clearances are CL/F,
@@ -172,7 +172,7 @@ Svensson_2014_bedaquiline_nvp <- function() {
     #    parameter).
     mtt   <- exp(lmtt)
     ka    <- exp(lka)
-    nn    <- exp(lnn)
+    ntr    <- exp(lntr)
 
     cl    <- exp(lcl    + etalcl)    * allcl * ddi_bdq
     vc    <- exp(lvc    + etalvc)    * allv
@@ -189,7 +189,7 @@ Svensson_2014_bedaquiline_nvp <- function() {
     #    Svensson_2014_bedaquiline_lpvr.R sibling (and the upstream
     #    Svensson_2013_bedaquiline.R BDQ + M2 + M3 structure with M3
     #    removed -- C117 did not collect M3 samples).
-    d/dt(depot)          <- transit(nn, mtt, 1) - ka * depot
+    d/dt(depot)          <- transit(ntr, mtt, 1) - ka * depot
     d/dt(central)        <-  ka * depot -
                               cl  * central / vc -
                               q   * central / vc + q  * peripheral1 / vp -

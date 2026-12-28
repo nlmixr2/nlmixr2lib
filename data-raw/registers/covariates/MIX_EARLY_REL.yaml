@@ -1,0 +1,44 @@
+names:
+- MIX_EARLY_REL
+type: binary
+scope: specific
+units: (binary)
+description: 'Per-subject subpopulation indicator for the shape of the release profile
+  after a long-acting injectable depot. 1 = subject belongs to the early extended-release
+  subpopulation, whose exposure is dominated by an early, prolonged release phase
+  (a large first-delayed-release fraction) followed by a small late release; 0 = subject
+  shows the typical multi-phase profile (small initial burst followed by up to three
+  sequential delayed release peaks). Not a measured clinical covariate: in the founding
+  model the assignment comes from an unsupervised shape-respecting k-means clustering
+  (R package `kmlShape`, generalised Frechet distance) of each subject''s concentration
+  profile, normalised by its own mean concentration, run BEFORE the population fit
+  and then entered in the NONMEM dataset as a fixed categorical covariate. It is therefore
+  a subpopulation class like the `$MIX`-based members of this family, but it is determined
+  by the observed data rather than estimated as a latent mixture probability. Time-fixed
+  per subject.'
+reference_category: 0 (typical multi-phase release; paper "cluster 1", 103 of 118
+  subjects in Kapralos 2021).
+source_aliases:
+- alias: cluster
+  note: '`cluster` -- Kapralos 2021 dataset column coded 1 or 2 (Equation 7: `Parameter_pop
+    = theta1 + (cluster - 1) * theta2`); `MIX_EARLY_REL = cluster - 1`.'
+  from: bullet
+example_models: Kapralos_2021_octreotide.R
+notes: 'Population frequency of `MIX_EARLY_REL = 1` is recorded per-model in `covariateData[[MIX_EARLY_REL]]$notes`;
+  in Kapralos 2021 it is 15/118 = 12.7% (Table 1), and an external evaluation on the
+  test-product arm of the same study gave 16/119 (Section 3.1). For population simulation
+  draw `MIX_EARLY_REL ~ Bernoulli(15/118)`; set it to 0 for a typical subject. Because
+  the class is read off each subject''s observed profile, it cannot be known before
+  dosing, and a model carrying it predicts a new subject only through that population
+  frequency. Registered as a new member of the `MIX_*` family on the instruction in
+  `MIX_LAGGED_ABS`''s notes that "mixture indicators from unrelated dichotomies ...
+  should register a new canonical name". Distinct from `MIX_RAMP_REL` (functional
+  form of a slow first-order depot rate) and `MIX_LONG_MTT` (a single transit chain''s
+  mean transit time): here the classes differ in how the dose is SPLIT across parallel
+  release processes, and in apparent clearance. Specific scope because the dichotomy
+  is tied to a multi-process PLGA-microsphere release model; future long-acting-injectable
+  models that cluster subjects on the same early-vs-typical release shape may extend
+  this entry.'
+gloss: 'canonical for binary subpopulation indicator: early extended-release vs typical
+  multi-phase release profile of a long-acting depot'
+section: Occasion / period (IOV)

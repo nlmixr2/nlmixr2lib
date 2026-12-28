@@ -72,7 +72,7 @@ phenylalanine_charbonneau_2021 <- function() {
   depends <- c("f_pah", "bl_phe")
   ini({
     # Initial values of the states (Table 4, Initial value column, p. 10)
-    bl_phe <- 1.18; label("Baseline Phenylalanine (Phe) concentration (mmol/L)") # Table 4 (p. 10): Phe initial value = 1.18 mmol/L
+    rbase_phe <- 1.18; label("Baseline Phenylalanine (Phe) concentration (mmol/L)") # Table 4 (p. 10): Phe initial value = 1.18 mmol/L
     bl_gut <- 0; label("Baseline Phe in the gut (mg)") # Table 4 (p. 10): Gut initial value = 0 mg
 
     ka_gut <- 0.25; label("Absorption rate from gut to plasma (1/h)") # Table 4 (p. 10): K_a,gut = 0.25 1/hr
@@ -108,7 +108,7 @@ phenylalanine_charbonneau_2021 <- function() {
     d/dt(gut) <- -ka_gut*gut # Eq. 18
     d/dt(phe) <- ka_gut*gut*f_gut_plasma + v_npd - v_pah - v_trans - v_renal # Eq. 20
     gut(0) <- bl_gut
-    phe(0) <- bl_phe
+    phe(0) <- rbase_phe
     phe_umol <- phe * 1000 # units: umol/L (more commonly used in clinical laboratories)
 
     # The following is an augmentation of the model reported in the paper.  It

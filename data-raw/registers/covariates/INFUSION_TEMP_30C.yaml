@@ -1,0 +1,24 @@
+names:
+- INFUSION_TEMP_30C
+- INFUSION_TEMP_37C
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicators of the temperature of a prepared infusion solution
+  while it is stored or infused: `INFUSION_TEMP_30C` = 1 at 30 degC, `INFUSION_TEMP_37C`
+  = 1 at 37 degC; both 0 = 25 degC (reference). Mutually exclusive. Per-bottle values.'
+reference_category: both 0 = 25 degC (room temperature in the founding study).
+source_aliases:
+- alias: temp
+  note: '`temp` / `T` (three-level factor ''25 degC'', ''30 degC'', ''37 degC'') --
+    Tien 2024 S2 / S3 Files; `Tien_2024_meropenem.R`.'
+  from: bullet
+example_models: Tien_2024_meropenem.R
+notes: 'Categorical because the source fitted only three temperatures; no interpolation
+  between them is supported. The temperature of the dosing solution, not of the subject:
+  distinct from `BODYTEMP` (body temperature). A future paper fitting a continuous
+  (e.g. Arrhenius) temperature dependence of solution stability would need a separate
+  continuous canonical. Scope specific until a second paper uses these indicators.'
+gloss: canonical indicators for the temperature at which a prepared infusion solution
+  is held
+section: Formulation / assay / study

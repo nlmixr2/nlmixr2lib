@@ -1,0 +1,24 @@
+names:
+- AUC_LURBINECTEDIN
+type: continuous
+scope: specific
+units: ug*h/L
+description: 'Per-subject, time-fixed **total** (bound + unbound) lurbinectedin plasma
+  AUC from time zero to infinity after the first (cycle-1) dose, computed as Dose
+  / CL from the individual empirical-Bayes clearance of the population PK model; used
+  as the exposure regressor in exposure-response models. Units: equivalently ng*h/mL.
+  Document per-model via `covariateData[[AUC_LURBINECTEDIN]]$units`.'
+source_aliases:
+- alias: AUCtot
+  note: '`AUCtot` -- Fernandez-Teruel 2022 Methods and Table 1. No value transformation.'
+  from: bullet
+example_models:
+- FernandezTeruel_2022_lurbinectedin_neutropenia_grade4_auctot.R
+- FernandezTeruel_2022_lurbinectedin_plt_decrease_auctot.R
+notes: 'Reference: continuous, uncentred in every registered use. Reference distribution:
+  study B-005 (relapsed SCLC, 3.2 mg/m^2 every 3 weeks, n = 99) median 493 ug*h/L,
+  range 176-1083. Specific scope; member of the `AUC_<DRUG>` family. The unbound sibling
+  is `AUCU_LURBINECTEDIN`. Reproduce from `FernandezTeruel_2022_lurbinectedin.R` as
+  `1000 * Dose / CL` (Dose in mg, CL in L/h).'
+gloss: canonical for cycle-1 total lurbinectedin plasma AUC from time zero to infinity
+section: Drug exposure metrics

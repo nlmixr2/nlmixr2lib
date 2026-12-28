@@ -56,6 +56,8 @@ Chatterjee_2016_pembrolizumab <- function() {
   # Figure S1A ("only a fraction (f) of total tumor diameter is accessible
   # and/or sensitive to treatment, which permits the remaining portion
   # (1-f) to undergo unimpeded exponential growth").
+  paper_specific_parameters <- c("logitfresp")
+
   compartmentData <- list(
     growth = list(analyte = "tumor-size", units = NA_character_, specimen = "tumor", verified = TRUE),
     shrink = list(analyte = "tumor-size", units = NA_character_, specimen = "tumor", verified = TRUE)
@@ -263,7 +265,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     # All values from supplementary Table S6 ("Parameter and uncertainty
     # estimates of the final covariate-containing model of tumor growth").
     # ---------------------------------------------------------------------
-    lkgrowth <- log(0.00114)
+    lkgrow <- log(0.00114)
     label("log first-order tumor growth rate constant kgrowth of the resistant fraction (1/day)")   # Table S6: k growth = 0.00114 1/day, RSE 22.7%
 
     lkdeath <- log(0.00265)
@@ -341,7 +343,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     # 0.337 (kdeath,f); the matrix is positive definite (eigenvalues 3.37,
     # 1.04, 0.85). kgrowth and kdeath are log-normal and f is logit-normal
     # per the main-article Methods and Supplementary Methods respectively.
-    etalkgrowth + etalkdeath + etalogitfresp ~ c(1.21,
+    etalkgrow + etalkdeath + etalogitfresp ~ c(1.21,
                                                  -0.33,  1.26,
                                                  -0.814, 0.631, 2.79)
 
@@ -373,7 +375,7 @@ Chatterjee_2016_pembrolizumab <- function() {
     # -------------------------------------------------------------------
     # 2. Individual tumor-dynamics parameters
     # -------------------------------------------------------------------
-    kgrowth <- exp(lkgrowth + etalkgrowth)
+    kgrowth <- exp(lkgrow + etalkgrow)
 
     # kdeath: multiplicative fractional-deviation terms for the three
     # non-reference PD-L1 levels (only one can fire per subject), times the

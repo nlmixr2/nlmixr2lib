@@ -1,0 +1,29 @@
+names:
+- REGION_EUROPE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site in Europe, 0 = study site outside Europe. Geographical
+  study-site region.
+reference_category: 0 (non-Europe study sites; specific reference set varies per model).
+example_models:
+- Hong_2025_datopotamab.R
+- Naik_2016_vortioxetine.R
+- Mandema_2005_gemcabene_mbma.R
+- Sun_2025_maribavir_cmv_clearance_wk8.R
+- Sun_2025_maribavir_cmv_clearance_wk16.R
+- Sun_2025_maribavir_dysgeusia.R
+- Sun_2025_maribavir_anemia.R
+- Tang_2026_datopotamab_teae_grade3.R
+- FDA_2024_trastuzumabDeruxtecan_ild.R
+- Papathanasiou_2026_belantamab_time_oef_corneal_grade3.R
+- Koomen_2020_dapagliflozin_uti.R
+- Koomen_2020_dapagliflozin_gti.R
+notes: Pair with `REGION_JAPAN` and `REGION_ROW` to encode multi-regional study membership;
+  subjects with all three indicators = 0 are in the "US" reference group. In a model-based
+  meta-analysis the indicator is a property of the TRIAL, not of a subject, and it
+  applies to every arm of that trial (placebo and active alike) -- so a trial-level
+  `REGION_EUROPE` effect that sits on the intercept cancels out of any within-trial
+  active-minus-control contrast (see `Mandema_2005_gemcabene_mbma.R`).
+gloss: canonical for Europe study-site indicator
+section: Geographic / enrollment-country indicators

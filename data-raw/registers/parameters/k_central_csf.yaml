@@ -1,0 +1,35 @@
+names:
+- k_central_csf
+- k_csf_central
+type: bare-pk
+role: 'First-order transfer rate constants between `central` and the canonical `csf`
+  compartment (1 / time). Deliberately a directional PAIR rather than a single inter-compartmental
+  clearance, for the same reason as `k_central_elf` / `k_elf_central`: plasma-to-CSF
+  distribution is asymmetric, and the ratio `k_central_csf / k_csf_central` scaled
+  by `vc / v_csf` is exactly the steady-state CSF:plasma penetration ratio that a
+  CNS-infection PK analysis turns on. A symmetric `q` / `v_csf` parameterisation cannot
+  express it -- in `Stott_2023_flucytosine.R` the two implied flows differ by 38%
+  (`k_central_csf * vc` = 272 L/h against `k_csf_central * v_csf` = 376 L/h). The
+  log-transformed `lk_central_csf` / `lk_csf_central` forms are used in `ini`.'
+source_aliases:
+- alias: K23
+  note: '`K23` / `K32` -- Stott 2023 Equations 2-3 and Table 1. The paper numbers
+    its states 1 = gut, 2 = circulation, 3 = CNS, 4 = peripheral, so its `K23` / `K32`
+    are the central-to-CSF pair and its `K24` / `K42` are the ordinary central-to-`peripheral1`
+    pair (`k12` / `k21`).'
+  from: bullet
+example_models:
+- Stott_2023_flucytosine.R
+- Chiang_2024_ondansetron_male_rat.R
+- Chiang_2024_ondansetron_female_rat.R
+notes: 'Member of the established `k_<from>_<to>` directional-transfer family already
+  used for `k_central_elf` / `k_elf_central` (`Abouelhassan_2024_sulbactam_human.R`),
+  `k_central_milk` / `k_milk_central` (`Wattanakul_2024_primaquine.R`) and `k_csf_plasma`
+  / `k_csf_brain` / `k_brain_csf` (`Biliouris_2018_nusinersen.R`). Use this family,
+  not `k13` / `k31`, whenever a transfer connects `central` to a named non-numbered
+  compartment: `k13` / `k31` are reserved for `central` <-> `peripheral2`, and a source
+  paper''s own subscripts index its own state numbering, so the digits carry no transferable
+  meaning. Pairs with `lv_csf`. Distinct from `k_csf_plasma`, which names a one-way
+  CSF-to-plasma efflux in a model that has no reciprocal plasma-to-CSF leg.'
+gloss: canonical bare central-to-CSF and CSF-to-central rate constants
+section: Bare structural PK parameters

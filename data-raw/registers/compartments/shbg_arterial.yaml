@@ -1,0 +1,9 @@
+names:
+- shbg_arterial
+role: Unoccupied sex hormone-binding globulin in arterial plasma (nM); arterial counterpart
+  of `shbg_venous`.
+example_models:
+- Sier_2017_estradiol_pbpk.R
+- Sier_2017_estradiol_liverode_pbpk.R
+gloss: canonical free SHBG in arterial plasma
+section: Plasma-protein and receptor binding states in whole-body PBPK

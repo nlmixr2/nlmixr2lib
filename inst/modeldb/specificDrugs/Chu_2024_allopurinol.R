@@ -42,6 +42,8 @@ Chu_2024_allopurinol <- function() {
   # biological matrix. Verified against the ESM S3 NONMEM control stream
   # ($MODEL COMP=(ALL1)/(OXY)/(ALL2) with S1 = V1, S2 = VO*(136.11/152.11),
   # S3 = VA), which fixes both the analyte and the mass units of each state.
+  paper_specific_parameters <- c("tm50_cl")
+
   compartmentData <- list(
     central = list(analyte = "allopurinol", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "allopurinol", units = "mg", specimen = "plasma", verified = TRUE),
