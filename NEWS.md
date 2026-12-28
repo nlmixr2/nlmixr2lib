@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Myzithras 2022 anti-IL-11 monoclonal antibody mechanistic PK/PD (TMDD) models for mouse, cynomolgus monkey, and human ([doi:10.1080/19420862.2022.2104153](https://doi.org/10.1080/19420862.2022.2104153)) -- five-state explicit soluble-IL-11 binding QSP models parameterized with Simoa SP-X healthy-control baseline IL-11 measurements.
+- Add Cowles 2022 anti-PD-1 monoclonal antibodies (29F.1A12 monovalent lineage) minimal two-compartment PBPK / tumor PD-1 target-engagement model ([doi:10.1080/19420862.2022.2088454](https://doi.org/10.1080/19420862.2022.2088454)) -- preclinical C57BL/6NTac mice bearing subcutaneous MC38 adenocarcinoma.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
