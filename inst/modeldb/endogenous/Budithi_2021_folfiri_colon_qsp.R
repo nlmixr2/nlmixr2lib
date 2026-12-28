@@ -369,7 +369,7 @@ Budithi_2021_folfiri_colon_qsp <- function() {
     label("naive dendritic-cell source rate (1/day)")
     M0 <- fixed(1.780300648)
     label("total macrophage capacity (unitless)")
-    C0 <- fixed(2)
+    carrying_capacity_cancer <- fixed(2)
     label("cancer-cell carrying capacity (unitless)")
     alp_TnTh <- fixed(0.3108415595)
     label("naive T-cell consumption per helper-cell activation (unitless)")
@@ -451,7 +451,7 @@ Budithi_2021_folfiri_colon_qsp <- function() {
     # cytotoxic/IFN-gamma/TGF-beta suppression, direct and IFN-gamma- and
     # leucovorin-enhanced 5-FU cytotoxicity (minus macrophage attenuation),
     # and irinotecan cytotoxicity.
-    d/dt(C) <- C * (1 - C / C0) * (lam_C + lam_Cmu1 * mu1) -
+    d/dt(C) <- C * (1 - C / carrying_capacity_cancer) * (lam_C + lam_Cmu1 * mu1) -
       C * (del_C + del_CTc * Tc + del_CIg * Ig + del_CGb * Gb +
         del_C5fu * FU - del_5fuM * M * FU + del_C5fuIg * Ig * FU +
         del_CIr * IR + del_C5fuLV * FU * LV)

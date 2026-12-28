@@ -135,7 +135,7 @@ Mukashyaka_2021_rc1001_mouse <- function() {
     lkt1        <- log(0.37)  ; label("Muscle central-to-peripheral distribution rate constant kt1 (1/day)")        # Table 2, kt1 = 0.37 1/day (RSE 3.91%)
     lkt2        <- log(0.26)  ; label("Muscle peripheral-to-central distribution rate constant kt2 (1/day)")        # Table 2, kt2 = 0.26 1/day (RSE 3.95%)
     lkel_muscle <- log(0.13)  ; label("First-order elimination rate constant from muscle central k (1/day)")        # Table 2, k = 0.13 1/day (RSE 6.79%)
-    lvt         <- log(0.21)  ; label("Muscle central apparent volume of distribution Vt (mL)")                     # Table 2, Vt = 0.21 mL (RSE 16.2%)
+    lv_muscle_central         <- log(0.21)  ; label("Muscle central apparent volume of distribution Vt (mL)")                     # Table 2, Vt = 0.21 mL (RSE 16.2%)
 
     # -------------------------------------------------------------------------
     # Muscle PD: exon-23 skipped DMD mRNA -- Table 2, Eqs. 8-10.
@@ -180,7 +180,7 @@ Mukashyaka_2021_rc1001_mouse <- function() {
     kt1        <- exp(lkt1)
     kt2        <- exp(lkt2)
     kel_muscle <- exp(lkel_muscle)
-    vt         <- exp(lvt)
+    vt         <- exp(lv_muscle_central)
 
     ec50         <- exp(lec50)
     smax         <- exp(lsmax)

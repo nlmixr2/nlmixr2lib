@@ -121,9 +121,9 @@ mod_rcyp <- readModelDb("Shi_2022_methadone_rcyp")
 # sensitivity analysis shows cardiac output is not influential for the heart
 # Cmax, so this ~7% difference is immaterial.
 chinese_phys <- c(
-  bw = 58.5, vlc = 0.023, vfc = 0.184, vluc = 0.019, vkc = 0.0047,
-  vhc = 0.0053, vrc = 0.0399, vsc = 0.5735,
-  qlc = 0.2625, qfc = 0.0675, qhc = 0.04, qsc = 0.245, qrc = 0.21,
+  bw = 58.5, fvol_liver = 0.023, fvol_fat = 0.184, fvol_lung = 0.019, fvol_kidney = 0.0047,
+  fvol_heart = 0.0053, fvol_richly_perfused = 0.0399, fvol_slowly_perfused = 0.5735,
+  fq_liver = 0.2625, fq_fat = 0.0675, fq_heart = 0.04, fq_slowly_perfused = 0.245, fq_richly_perfused = 0.21,
   mppgl = 39.46
 )
 chinese_hlm <- c(

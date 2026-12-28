@@ -170,13 +170,13 @@ Chaijamorn_2018_cefepime <- function() {
     # log-normal parameterization applies: median = mean / sqrt(1 + CV^2) and
     # omega^2 = log(1 + CV^2).
     lvc <- log(0.4542452); label("Median volume of distribution per kg of body weight (L/kg)") # Table 1 'Vd (L/kg)' 0.5 +/- 0.23 (0.21-1.11); median = 0.5 / sqrt(1 + (0.23/0.5)^2)
-    lcl_nonren <- log(22.08347); label("Median non-renal clearance (mL/min)") # Table 1 'CLNR (mL/min)' 24.33 +/- 11.25 (13-44); median = 24.33 / sqrt(1 + (11.25/24.33)^2)
+    lcl_nonrenal <- log(22.08347); label("Median non-renal clearance (mL/min)") # Table 1 'CLNR (mL/min)' 24.33 +/- 11.25 (13-44); median = 24.33 / sqrt(1 + (11.25/24.33)^2)
     lfu <- log(0.7849228); label("Median unbound fraction in plasma (fraction)") # Table 1 'Free fraction' 0.79 +/- 0.09 (0.72-0.85); median = 0.79 / sqrt(1 + (0.09/0.79)^2)
     lsc_crrt <- log(0.7761333); label("Median hemofiltration sieving coefficient SC (unitless)") # Table 1 'SC or SA' HF 0.79 +/- 0.15 (0.47-0.92); median = 0.79 / sqrt(1 + (0.15/0.79)^2)
     lsa_crrt <- log(0.7647935); label("Median hemodialysis saturation coefficient SA (unitless)") # Table 1 'SC or SA' HD 0.77 +/- 0.09 (0.65-0.97); median = 0.77 / sqrt(1 + (0.09/0.77)^2)
 
     etalvc ~ 0.1919418 # Table 1 'Vd (L/kg)' 0.5 +/- 0.23, CV 46.0%; log(1 + (0.23/0.5)^2)
-    etalcl_nonren ~ 0.1937613 # Table 1 'CLNR (mL/min)' 24.33 +/- 11.25, CV 46.2%; log(1 + (11.25/24.33)^2)
+    etalcl_nonrenal ~ 0.1937613 # Table 1 'CLNR (mL/min)' 24.33 +/- 11.25, CV 46.2%; log(1 + (11.25/24.33)^2)
     etalfu ~ 0.01289519 # Table 1 'Free fraction' 0.79 +/- 0.09, CV 11.4%; log(1 + (0.09/0.79)^2)
     etalsc_crrt ~ 0.03541725 # Table 1 'SC or SA' HF 0.79 +/- 0.15, CV 19.0%; log(1 + (0.15/0.79)^2)
     etalsa_crrt ~ 0.01356918 # Table 1 'SC or SA' HD 0.77 +/- 0.09, CV 11.7%; log(1 + (0.09/0.77)^2)
@@ -208,7 +208,7 @@ Chaijamorn_2018_cefepime <- function() {
     sa_crrt <- exp(lsa_crrt + etalsa_crrt)
     cl_crrt <- sc_crrt * q_uf * f_predilution + sa_crrt * q_dialysate
 
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonren <- exp(lcl_nonrenal + etalcl_nonrenal)
 
     # Total clearance in L/h; k = (CLNR + CLHF or CLHD) / Vd (Methods).
     cl <- (cl_nonren + RRT_CRRT_ACTIVE * cl_crrt) * 60 / 1000

@@ -159,7 +159,7 @@ Cody_2021_n803_nhp_tolerance_qsp <- function() {
     lge <- log(0.00020798489); label("CD8+ T-cell killing rate constant gE (uL/(cell*day))") # S1 Data FigS1 col 55 row 1970: log10(gE_nL) = -0.68196821 -> 0.00020798489 uL/(cell*day); Table 3 bounds (2e-5, 0.02)
     lgk_ratio <- log(0.11881556); label("NK-to-CD8+ T-cell killing rate ratio gK/gE (unitless)") # S1 Data FigS1 col 56 row 1970: log10(gK/gE) = -0.92512667 -> 0.11881556; Table 3 bounds (0.01, 1)
     lde <- log(0.1949174); label("CD8+ T-cell death rate constant dE (1/day)") # S1 Data FigS1 col 57 row 1970: log10(dE) = -0.71014939 -> 0.1949174 /day; Table 3 bounds (0.01, 1)
-    ldk <- log(0.23661112); label("NK-cell death rate constant dK (1/day)") # S1 Data FigS1 col 58 row 1970: log10(dK) = -0.62596484 -> 0.23661112 /day; Table 3 bounds (0.01, 1)
+    lkdeath_nk <- log(0.23661112); label("NK-cell death rate constant dK (1/day)") # S1 Data FigS1 col 58 row 1970: log10(dK) = -0.62596484 -> 0.23661112 /day; Table 3 bounds (0.01, 1)
     lh_prol <- log(42.320389); label("Density-dependent proliferation half-saturation h (cells/uL)") # S1 Data FigS1 col 59 row 1970: log10(h_per_nL) = -1.37345035 -> 42.320389 cells/uL; Table 3 bounds (20, 2000)
     lgam_e <- log(17.626602); label("CD8+ T-cell killing stimulation factor gammaE (unitless)") # S1 Data FigS1 col 60 row 1970: log10(gamE) = 1.24616861 -> 17.626602; Table 3 bounds (0.01, 100)
     lgam_k <- log(0.19436766); label("NK-cell killing stimulation factor gammaK (unitless)") # S1 Data FigS1 col 61 row 1970: log10(gamK) = -0.71137598 -> 0.19436766; Table 3 bounds (0.01, 100)
@@ -186,7 +186,7 @@ Cody_2021_n803_nhp_tolerance_qsp <- function() {
     ge <- exp(lge)
     gk <- exp(lgk_ratio) * ge
     de <- exp(lde)
-    dk <- exp(ldk)
+    dk <- exp(lkdeath_nk)
     h_prol <- exp(lh_prol)
     gam_e <- exp(lgam_e)
     gam_k <- exp(lgam_k)

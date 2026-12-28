@@ -59,19 +59,19 @@ Shinohara_2017_nickelOxide_dissolution <- function() {
   )
 
   ini({
-    k_dis <- fixed(0.18)
+    kdissolution <- fixed(0.18)
     label("Dissolution rate coefficient, solid to ion (1/h)") # Table 3, NiO B in artificial lysosomal solution: k = 0.18
     k_sol <- fixed(0.0092)
     label("Solidification (re-precipitation) rate coefficient, ion to solid (1/h)") # Table 3, NiO B in artificial lysosomal solution: k' = 9.2e-3
   })
 
   model({
-    # Equation 1: Solid <=> ion, forward (dissolution) rate k_dis, reverse
+    # Equation 1: Solid <=> ion, forward (dissolution) rate kdissolution, reverse
     # (solidification) rate k_sol. The dissolved fraction `fdis` is the
     # quantity reported as "% dissolved" (Figure 2); at equilibrium it
-    # equals k_dis / (k_dis + k_sol).
-    d/dt(solid) <- -k_dis * solid + k_sol * ion
-    d/dt(ion) <- k_dis * solid - k_sol * ion
+    # equals kdissolution / (kdissolution + k_sol).
+    d/dt(solid) <- -kdissolution * solid + k_sol * ion
+    d/dt(ion) <- kdissolution * solid - k_sol * ion
 
     fdis <- ion
   })

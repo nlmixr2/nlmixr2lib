@@ -151,7 +151,7 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     lve <- log(0.71)
     label("Tumour extravascular volume fraction, imaging window (unitless)") # Table S2 ve = 0.71; Table S4 0.71 +/- 0.09
 
-    lVD <- log(8.99)
+    lvd <- log(8.99)
     label("Initial volume of distribution, free drug (mL)") # Table S2 VD = 8.99 mL; Table S4 8.99 +/- 0.58
 
     lkp <- log(1.29e-3)
@@ -185,7 +185,7 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     etalTT ~ 0.00995 # CV 10.0%
     etalvp ~ 0.08862 # CV 30.4%
     etalve ~ 0.015943 # CV 12.7%
-    etalVD ~ 0.004155 # CV 6.45%
+    etalvd ~ 0.004155 # CV 6.45%
     etalkp ~ 0.1506 # CV 40.3%
     etalkt ~ 0.05804 # CV 24.4%
     etalke ~ 0.1316 # CV 37.5%
@@ -200,7 +200,7 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
     TT <- exp(lTT + etalTT)
     vp <- exp(lvp + etalvp)
     ve <- exp(lve + etalve)
-    VD <- exp(lVD + etalVD)
+    VD <- exp(lvd + etalvd)
     kp <- exp(lkp + etalkp)
     kt <- exp(lkt + etalkt)
     ke <- exp(lke + etalke)

@@ -186,7 +186,7 @@ Guo_2021_hiv_activation_latent <- function() {
     lpvir <- fixed(log(2000)); label("Viral production rate of a fully productive infected cell eta(1) (copies/cell/day)") # Section 5.1: eta(y) = 200 x (11^y - 1), eta(1) = 2000 virus/cell
     alpha_lat <- fixed(0.001); label("Death rate of completely latent infected cells alpha(0) (1/day)") # Section 5.1: alpha(0) = 0.001 day-1, alpha(x) = 1.001 - 0.001^x
     beta1 <- fixed(0.8); label("Location of the status density of newly infected cells beta(x) (unitless)") # Section 5.1, Eq. 11: beta1 = 0.8
-    r1 <- fixed(0.2); label("Scale of the status density of newly infected cells beta(x) (unitless)") # Section 5.1, Eq. 11: r1 = 0.2
+    scale_density_infected <- fixed(0.2); label("Scale of the status density of newly infected cells beta(x) (unitless)") # Section 5.1, Eq. 11: r1 = 0.2
     r2 <- fixed(0.1); label("Scale of the status-switch kernel gamma(y, x) (unitless)") # Section 5.1, Eq. 12 and Table 1: r2 = 0.1
     eps_free <- fixed(1); label("Overall drug efficacy blocking cell-free virus infection xi (fraction)") # Section 5.3: 'we assume xi = 1 in the simulation'
     a_eps <- fixed(0.2); label("Decay constant of the cell-to-cell efficacy eps(y) = exp(-a y) (unitless)") # Section 5.4 and Figure 3: a = 0.2 (a = 0.1 also shown); Figure 2 uses a = 1.05687 and 1.05686 with p = 0
@@ -237,26 +237,26 @@ Guo_2021_hiv_activation_latent <- function() {
     # beta1 and scale r1 (Eq. 11). bw<i> = beta(x_i) * h is the fraction of new
     # infections born into bin i; the discrete normalisation makes them sum to 1
     # exactly, so no infection is lost to the quadrature.
-    bn1 <- exp(-(0.025 - beta1)^2 / (2 * r1^2))
-    bn2 <- exp(-(0.075 - beta1)^2 / (2 * r1^2))
-    bn3 <- exp(-(0.125 - beta1)^2 / (2 * r1^2))
-    bn4 <- exp(-(0.175 - beta1)^2 / (2 * r1^2))
-    bn5 <- exp(-(0.225 - beta1)^2 / (2 * r1^2))
-    bn6 <- exp(-(0.275 - beta1)^2 / (2 * r1^2))
-    bn7 <- exp(-(0.325 - beta1)^2 / (2 * r1^2))
-    bn8 <- exp(-(0.375 - beta1)^2 / (2 * r1^2))
-    bn9 <- exp(-(0.425 - beta1)^2 / (2 * r1^2))
-    bn10 <- exp(-(0.475 - beta1)^2 / (2 * r1^2))
-    bn11 <- exp(-(0.525 - beta1)^2 / (2 * r1^2))
-    bn12 <- exp(-(0.575 - beta1)^2 / (2 * r1^2))
-    bn13 <- exp(-(0.625 - beta1)^2 / (2 * r1^2))
-    bn14 <- exp(-(0.675 - beta1)^2 / (2 * r1^2))
-    bn15 <- exp(-(0.725 - beta1)^2 / (2 * r1^2))
-    bn16 <- exp(-(0.775 - beta1)^2 / (2 * r1^2))
-    bn17 <- exp(-(0.825 - beta1)^2 / (2 * r1^2))
-    bn18 <- exp(-(0.875 - beta1)^2 / (2 * r1^2))
-    bn19 <- exp(-(0.925 - beta1)^2 / (2 * r1^2))
-    bn20 <- exp(-(0.975 - beta1)^2 / (2 * r1^2))
+    bn1 <- exp(-(0.025 - beta1)^2 / (2 * scale_density_infected^2))
+    bn2 <- exp(-(0.075 - beta1)^2 / (2 * scale_density_infected^2))
+    bn3 <- exp(-(0.125 - beta1)^2 / (2 * scale_density_infected^2))
+    bn4 <- exp(-(0.175 - beta1)^2 / (2 * scale_density_infected^2))
+    bn5 <- exp(-(0.225 - beta1)^2 / (2 * scale_density_infected^2))
+    bn6 <- exp(-(0.275 - beta1)^2 / (2 * scale_density_infected^2))
+    bn7 <- exp(-(0.325 - beta1)^2 / (2 * scale_density_infected^2))
+    bn8 <- exp(-(0.375 - beta1)^2 / (2 * scale_density_infected^2))
+    bn9 <- exp(-(0.425 - beta1)^2 / (2 * scale_density_infected^2))
+    bn10 <- exp(-(0.475 - beta1)^2 / (2 * scale_density_infected^2))
+    bn11 <- exp(-(0.525 - beta1)^2 / (2 * scale_density_infected^2))
+    bn12 <- exp(-(0.575 - beta1)^2 / (2 * scale_density_infected^2))
+    bn13 <- exp(-(0.625 - beta1)^2 / (2 * scale_density_infected^2))
+    bn14 <- exp(-(0.675 - beta1)^2 / (2 * scale_density_infected^2))
+    bn15 <- exp(-(0.725 - beta1)^2 / (2 * scale_density_infected^2))
+    bn16 <- exp(-(0.775 - beta1)^2 / (2 * scale_density_infected^2))
+    bn17 <- exp(-(0.825 - beta1)^2 / (2 * scale_density_infected^2))
+    bn18 <- exp(-(0.875 - beta1)^2 / (2 * scale_density_infected^2))
+    bn19 <- exp(-(0.925 - beta1)^2 / (2 * scale_density_infected^2))
+    bn20 <- exp(-(0.975 - beta1)^2 / (2 * scale_density_infected^2))
     bnsum <- bn1 + bn2 + bn3 + bn4 + bn5 + bn6 + bn7 + bn8 + bn9 + bn10 + bn11 + bn12 +
       bn13 + bn14 + bn15 + bn16 + bn17 + bn18 + bn19 + bn20
     bw1 <- bn1 / bnsum

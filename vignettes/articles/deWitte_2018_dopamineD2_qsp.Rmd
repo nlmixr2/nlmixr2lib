@@ -79,7 +79,7 @@ room-temperature kPCA `koff` values fixed as inputs.
 | `koff_da` (`koff dopamine`) | `1.69` | Fixed input | `1/min` | Table 3; Table S3 (from Table 1 kPCA `2.82e-2 1/s * 60`) |
 | `dafr50` (`DAFR50`) | `2.25` | Estimated (2.4% / 2.40%) | `unitless` | Table 3; Table S3 |
 | `rtot` (`Rtot`) | `1.74` | Estimated (1.3% / 1.30%) | `nM` | Table 3; Table S3 |
-| `rr` (`RR`, receptor turnover) | `0.238` | Estimated (2.2% / 2.20%) | `1/min` | Table 3; Table S3 |
+| `krecycle_d2` (`RR`, receptor turnover) | `0.238` | Estimated (2.2% / 2.20%) | `1/min` | Table 3; Table S3 |
 | `k0max` | `20.5` | Estimated (0.50%) | `AU/min` | Table 3; Table S3 |
 | `k1` | `4.12` | Estimated (0.80%) | `AU/min` | Table 3; Table S3 |
 | `k2` | `0.0334` | Estimated (11% / 10.80%) | `1/min` | Table 3; Table S3 |
@@ -185,7 +185,7 @@ th <- rxode2::rxode(mod)$theta
 compute_ss <- function(L_tot, DA_tot, p) {
   kon_da <- p[["koff_da"]] / p[["kd_da"]]
   kon_ant <- p[["koff_ant"]] / p[["kd_ant"]]
-  kd_da_eff <- (p[["koff_da"]] + p[["rr"]]) / kon_da
+  kd_da_eff <- (p[["koff_da"]] + p[["krecycle_d2"]]) / kon_da
   kd_ant <- p[["kd_ant"]]
   rtot <- p[["rtot"]]
 
@@ -241,9 +241,9 @@ syn_ss <- (th[["k1"]] + th[["k0max"]] * ss[["rl"]]^h / (ec50_rl^h + ss[["rl"]]^h
 
 fluxes_ss <- c(
   d_antagonist = -kon_ant * r_free_ss * ss[["antagonist"]] + th[["koff_ant"]] * ss[["rl"]],
-  d_dopamine = -kon_da * r_free_ss * ss[["dopamine"]] + (th[["koff_da"]] + th[["rr"]]) * ss[["rda"]],
+  d_dopamine = -kon_da * r_free_ss * ss[["dopamine"]] + (th[["koff_da"]] + th[["krecycle_d2"]]) * ss[["rda"]],
   d_rl = kon_ant * r_free_ss * ss[["antagonist"]] - th[["koff_ant"]] * ss[["rl"]],
-  d_rda = kon_da * r_free_ss * ss[["dopamine"]] - (th[["koff_da"]] + th[["rr"]]) * ss[["rda"]],
+  d_rda = kon_da * r_free_ss * ss[["dopamine"]] - (th[["koff_da"]] + th[["krecycle_d2"]]) * ss[["rda"]],
   d_cyclic_amp = syn_ss - th[["k2"]] * ss[["cyclic_amp"]] - th[["k3"]] * ss[["cyclic_amp"]] * ss[["pde"]],
   d_pde = th[["k3"]] * ss[["cyclic_amp"]] - th[["k5"]] * ss[["pde"]]
 )
@@ -522,7 +522,7 @@ mod_fra <- mod |>
 # Exact constant-free-DA steady state for initialising the FRA simulations
 compute_ss_free_da <- function(L_tot, DA_free, p) {
   kon_da <- p[["koff_da"]] / p[["kd_da"]]
-  kd_da_eff <- (p[["koff_da"]] + p[["rr"]]) / kon_da
+  kd_da_eff <- (p[["koff_da"]] + p[["krecycle_d2"]]) / kon_da
   kd_ant <- p[["kd_ant"]]
   rtot <- p[["rtot"]]
   # Solve R + L_tot * R / (kd_ant + R) + R * DA_free / kd_da_eff = rtot

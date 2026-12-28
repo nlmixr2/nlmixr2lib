@@ -71,10 +71,10 @@ entry. The table collects the structural equations and key parameters.
 | `delta` in vitro | 55 1/h (SK-Mel-28, RD-ICAM-1); 332 1/h (ME4405) | Table 2 |
 | `delta` in vivo | 0.17 1/day (54.6% CV) | Table 2 |
 | `kvir` in vivo | 232 1/day (t1/2 ~ 4.3 min) | Table 2 |
-| `qtum` / `vs` / `fvas` | 144 mL/day / 0.974 mL / 0.07 | Table 2 (fixed, literature) |
+| `q_tumor` / `vs` / `fvas` | 144 mL/day / 0.974 mL / 0.07 | Table 2 (fixed, literature) |
 | `rf` (retention factor) | 623 | Table 2 |
 | `ratio` / `rnavol` | 170 copies/TCID50 / 1580 | Table 2 |
-| `lambda` (growth) | 0.0601 1/day (primary); 0.129 (secondary) | Table 2 |
+| `kgrow_net_tumour` (growth) | 0.0601 1/day (primary); 0.129 (secondary) | Table 2 |
 | `tc0` (baseline tumour) | 256 mm3 (62.5% CV; primary); 148 (secondary) | Table 2 |
 | `moi50` | 1e-6 | Methods (Model Exploration) |
 
@@ -192,13 +192,13 @@ ggplot(dplyr::filter(pk, time > 0.05),
 
 # Tumour-growth inhibition (Figure 3C)
 
-PBS controls grow exponentially at `lambda`; a single V937 dose drives tumour
+PBS controls grow exponentially at `kgrow_net_tumour`; a single V937 dose drives tumour
 shrinkage once cells are infected. We show typical primary-lesion profiles plus a
 between-animal band (exponential IIV on baseline tumour size and infected-cell
 death rate).
 
 ```{r figure-3c-typical}
-# Control: no virus, uTC grows at lambda; treated: 1e4 TCID50 i.v.
+# Control: no virus, uTC grows at kgrow_net_tumour; treated: 1e4 TCID50 i.v.
 ctrl_ev <- as.data.frame(rxode2::et(seq(0.001, 35, length.out = 150)))
 ctrl_ev$dvid[ctrl_ev$evid == 0] <- 1
 ctrl <- rxode2::rxSolve(mod_vivo_typ, ctrl_ev, atol = 1e-10, rtol = 1e-8,
@@ -329,7 +329,7 @@ cat(sprintf("serum t1/2 = %.2f min; in vitro plateau = %.2e; peak VLVAS = %.2e; 
   override `delta` to 332 1/h to reproduce the ME4405 curve. `alpha` and `beta`
   did not differ across cell lines.
 - **Lesion-specific parameters.** The in vivo defaults reproduce the primary
-  lesion (`lambda` = 0.0601 1/day, `tc0` = 256 mm3). Override `lambda` to 0.129
+  lesion (`kgrow_net_tumour` = 0.0601 1/day, `tc0` = 256 mm3). Override `kgrow_net_tumour` to 0.129
   and `tc0` to 148 to simulate the secondary lesion. The abscopal two-lesion
   model couples two tumour sub-systems through a shared serum compartment and is
   not packaged here; each lesion can be simulated independently with the core

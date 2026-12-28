@@ -149,7 +149,7 @@ Goyal_2020_sarscov2 <- function() {
     label("Hill coefficient r of the acquired killing term (unitless)") # Table S1/Methods: r = 10 (best model)
 
     # Initial conditions (Materials and Methods: 'Fitting viral load data').
-    lS0 <- fixed(log(1e7))
+    lcells_susceptible0 <- fixed(log(1e7))
     label("Initial susceptible target cells S(tinit) (cells)") # Methods: S(tinit) = 1e7 cells
     lI0 <- fixed(log(1))
     label("Initial infected cells I(tinit) (cells)") # Methods: I(tinit) = 1 cell (time of infection)
@@ -172,7 +172,7 @@ Goyal_2020_sarscov2 <- function() {
     phi <- exp(lphi)
     deltaE <- exp(ldeltaE)
     rcoef <- exp(lrcoef)
-    S0 <- exp(lS0)
+    S0 <- exp(lcells_susceptible0)
     I0 <- exp(lI0)
     M10 <- exp(lM10)
 

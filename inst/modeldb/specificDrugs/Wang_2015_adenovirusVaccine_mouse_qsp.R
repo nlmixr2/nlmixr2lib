@@ -210,7 +210,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     # Fixed physiological constants (Results text, NOT Table 1).
     # =====================================================================
     volb  <- fixed(1.4e3) ; label("Blood compartment volume (mm^3)")   # Results: Vol_b = 1.4e3 mm^3 (ref 39)
-    volln <- fixed(0.25)  ; label("Lymph-node compartment volume (mm^3)") # Results: Vol_ln = 0.25 mm^3 (ref 40)
+    v_lymph_node <- fixed(0.25)  ; label("Lymph-node compartment volume (mm^3)") # Results: Vol_ln = 0.25 mm^3 (ref 40)
     st    <- fixed(6e-7)  ; label("Average size of a B16F10 tumor cell (mm^3)") # Results: s_t = 6e-7 mm^3 (ref 41)
     vi    <- fixed(1e-7)  ; label("Average size of a T effector cell (mm^3)")   # Results: V_i = 1e-7 mm^3 (ref 42)
     # Small-volume regularizer epsilon. The paper describes it only as "a
@@ -249,16 +249,16 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     #     blood naive cells, vaccination-driven proliferation gated by the
     #     immune-checkpoint saturation term alpha_sat/(alpha_sat + te1^2),
     #     influx from blood and efflux to blood.
-    d/dt(te1) <- c2 * (tn * volb / volln) * lvsat +
+    d/dt(te1) <- c2 * (tn * volb / v_lymph_node) * lvsat +
       kp1 * te1 * lvsat * (alpha_sat / (alpha_sat + te1^2)) +
-      a21 * (te2 * volb / volln) - a12 * te1
+      a21 * (te2 * volb / v_lymph_node) - a12 * te1
 
     # (3) Adenovirus-induced antigen. Exponential decay between impulses
     #     (eq. (10) adds LV_k at each vaccination time via the event table).
     d/dt(lv) <- -kd2 * lv
 
     # (4) Effector CD8+ T cells in blood.
-    d/dt(te2) <- -kd3 * te2 + a12 * (te1 * volln / volb) - a21 * te2 +
+    d/dt(te2) <- -kd3 * te2 + a12 * (te1 * v_lymph_node / volb) - a21 * te2 +
       a32 * (cneg / (eps + ctot)) * (te3 * volt / volb) - a23 * te2
 
     # (5) MHC class I positive tumor cells.

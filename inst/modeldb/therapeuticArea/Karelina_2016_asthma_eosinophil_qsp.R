@@ -175,7 +175,7 @@ Karelina_2016_asthma_eosinophil_qsp <- function() {
     BM <- fixed(0.825)                ; label("Bone marrow volume (L)")                              # Table S8 #21
     Qlymph_bm <- fixed(0.0294)        ; label("Lymph flow rate, bone marrow to blood (L/h)")      # Table S8 #23
     Qsp <- fixed(0.084)               ; label("Sputum outflow rate (L/h)")                        # Table S8 #24
-    ktr_bm_bld_il5 <- fixed(0.266)    ; label("IL-5 exchange permeability, blood-bone marrow (1/h)")  # Table S8 #25
+    ktr_bone_marrow_blood_il5 <- fixed(0.266)    ; label("IL-5 exchange permeability, blood-bone marrow (1/h)")  # Table S8 #25
     kel_il5 <- fixed(0.276)           ; label("IL-5 elimination rate (1/h)")                      # Table S8 #26
     kel_il13 <- fixed(0.276)          ; label("IL-13 elimination rate; assumed equal to IL-5 (1/h)")  # Table S8 #27
     EC50_il5_matur <- fixed(2)        ; label("IL-5 EC50 for EOS maturation (pM)")                   # Table S8 #28
@@ -307,7 +307,7 @@ Karelina_2016_asthma_eosinophil_qsp <- function() {
     VsynBA_aw_il13 <- AW * ksyn_il13 * nonEos
 
     # Cytokine transport (Eqs. S19, S20) and elimination (Eqs. S21, S22)
-    Vtr_bld_bm_il5 <- BLD * ktr_bm_bld_il5 * (il5bld - il5bm) - Qlymph_bm * il5bm
+    Vtr_bld_bm_il5 <- BLD * ktr_bone_marrow_blood_il5 * (il5bld - il5bm) - Qlymph_bm * il5bm
     Vtr_aw_bld_il5 <- ktr_aw * il5aw
     Vtr_aw_bld_il13 <- ktr_aw * il13aw
     Vtr_aw_bld_etxn <- ktr_aw * etxnaw

@@ -139,9 +139,9 @@ Jamois_2021_rituximab <- function() {
     # Residual error (Table 1; Supplementary Methods Eq. 2 and Table S2 $ERROR).
     # Log-scale SD W = (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * exp(etaRUV),
     # with Sigma(1,1) = 1 FIXED in NONMEM.
-    sdL <- 0.602; label("Log-scale residual SD at low concentrations sigma_L (unitless)") # Table 1 theta15 sigma_L = 0.602 (RSE 6.94%)
-    sdH <- 0.113; label("Log-scale residual SD at high concentrations sigma_H (unitless)") # Table 1 theta16 sigma_H = 0.113 (RSE 3.00%)
-    sd50 <- 4.41; label("Concentration at which the residual SD is (sdL + sdH)/2, sigma_50 (ug/mL)") # Table 1 theta17 sigma_50 = 4.41 ug/mL (RSE 12.6%)
+    sdl <- 0.602; label("Log-scale residual SD at low concentrations sigma_L (unitless)") # Table 1 theta15 sigma_L = 0.602 (RSE 6.94%)
+    sdh <- 0.113; label("Log-scale residual SD at high concentrations sigma_H (unitless)") # Table 1 theta16 sigma_H = 0.113 (RSE 3.00%)
+    sd50 <- 4.41; label("Concentration at which the residual SD is (sdl + sdh)/2, sigma_50 (ug/mL)") # Table 1 theta17 sigma_50 = 4.41 ug/mL (RSE 12.6%)
 
     # Inter-individual variability (Table 1; omega^2 on the log scale, diagonal
     # per Table S2 $OMEGA). Paper reports CV = 100 * sqrt(omega^2).
@@ -205,7 +205,7 @@ Jamois_2021_rituximab <- function() {
     f(depot) <- fdepot
 
     # Log-scale residual error: Y = log(Cc) + W * EPS with EPS ~ N(0, 1).
-    w <- (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * exp(etaRUV)
+    w <- (sdl - (sdl - sdh) * Cc / (sd50 + Cc)) * exp(etaRUV)
     Cc ~ lnorm(w)
   })
 }

@@ -225,7 +225,7 @@ scen <- expand.grid(
 )
 scen$start_day <- t_firstpos + c(0, 5, 10)[match(scen$phase, c("Pre-peak (day 0)", "Symptomatic (day 5)", "Hospitalized (day 10)"))]
 scen$shedding <- mapply(function(d, e) {
-  shedding_days(rxode2::rxSolve(mod_rdv, regimen(d), params = c(lEC50 = log(e)),
+  shedding_days(rxode2::rxSolve(mod_rdv, regimen(d), params = c(lec50 = log(e)),
                                 atol = 1e-10, rtol = 1e-10))
 }, scen$start_day, scen$EC50)
 
@@ -293,7 +293,7 @@ treat_bnab <- function(start_day, ec50) {
   ev <- rxode2::et(amt = 2200, time = start_day, cmt = "ab1")
   ev <- rxode2::et(ev, amt = 150, time = start_day, cmt = "ab2")
   ev <- rxode2::et(ev, seq(0, 45, by = 0.05))
-  s <- rxode2::rxSolve(mod_bn, ev, params = c(lEC50 = log(ec50)), atol = 1e-10, rtol = 1e-10)
+  s <- rxode2::rxSolve(mod_bn, ev, params = c(lec50 = log(ec50)), atol = 1e-10, rtol = 1e-10)
   a <- s$time[s$log10_viral_load >= 2]
   if (length(a)) max(a) else 0
 }

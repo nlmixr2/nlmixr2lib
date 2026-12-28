@@ -70,9 +70,9 @@ sources:
 | Equation / parameter | Source location |
 |----------------------|-----------------|
 | NICHE compartment volumes, thicknesses, flows, surface areas (`Vdr`, `Vcr`, `Qcr`, `Scr`, ...) | Table 1 |
-| Blood / lymph / lymph-node volumes and lymph flows (`Vb`, `Vly`, `Lly`, `Vln`, `Lln`) | Table 2 |
-| Major-organ volumes and flows (`Vl`, `Ql`, `Vk`, `Qk`, `Vs`, `Qs`, ...) | Table 3 |
-| Diffusion coefficients `D`, `Dfs`; reflection coefficients `sigma_l`, `sigma_s`, `sigma_k` | Table 4 |
+| Blood / lymph / lymph-node volumes and lymph flows (`v_blood`, `Vly`, `Lly`, `v_lymph_node`, `Lln`) | Table 2 |
+| Major-organ volumes and flows (`v_liver`, `q_liver`, `Vk`, `Qk`, `Vs`, `Qs`, ...) | Table 3 |
+| Diffusion coefficients `diffusivity_cell_reservoir`, `Dfs`; reflection coefficients `sigma_l`, `sigma_s`, `sigma_k` | Table 4 |
 | Fitted capillary permeabilities `Pcr`, `Pfc`, `Psk`; degradation `kdeg` | Table 5 |
 | Membrane release rate `kmem` | Results 4.2 (reservoir release %/day); see Assumptions |
 | Diffusion-length (`xfc`, `xsk`) and diffusion-rate (`kfc`, `ksk`) relations | Supplement Eqs. S1-S2, 9-10 |

@@ -101,7 +101,7 @@ Lee_2022_donepezil_dog <- function() {
     lka <- log(2.21); label("Absorption rate constant from gut to central Ka (1/h)") # Table 4 Ka = 2.21 1/h
 
     # ---- Time-dependent absorbable fraction Fabs (Eq 5, Table 4) ----------
-    ltabs <- log(1.87); label("Time associated with the maximal change in Fabs, Tabs (h)") # Table 4 Tabs = 1.87 (unit printed '1/h'; a time, see vignette)
+    ltime_fabs_max <- log(1.87); label("Time associated with the maximal change in Fabs, Tabs (h)") # Table 4 Tabs = 1.87 (unit printed '1/h'; a time, see vignette)
     lhill_fabs <- log(5); label("Hill coefficient of the Fabs decline gamma (unitless)") # Table 4 Hill coefficient gamma = 5
 
     # ---- In vivo Michaelis-Menten dissolution (Eq 3-4, Table 4) -----------
@@ -121,7 +121,7 @@ Lee_2022_donepezil_dog <- function() {
     etalvc ~ 0.00077284 # Table 4 V1 BSV 2.78% -> 0.0278^2
     etalvp ~ 0.00066564 # Table 4 V2 BSV 2.58% -> 0.0258^2
     etalka ~ 0.00187489 # Table 4 Ka BSV 4.33% -> 0.0433^2
-    etaltabs ~ 0.39100009 # Table 4 Tabs BSV 62.53% -> 0.6253^2
+    etaltime_fabs_max ~ 0.39100009 # Table 4 Tabs BSV 62.53% -> 0.6253^2
     etalvmax ~ 0.00179776 # Table 4 Vmax,in vivo,SR-2 BSV 4.24% -> 0.0424^2
     etalvmax_sr1 ~ 0.003364 # Table 4 Vmax,in vivo,SR-1 BSV 5.80% -> 0.0580^2
     etalvmax_sr3 ~ 0.00148996 # Table 4 Vmax,in vivo,SR-3 BSV 3.86% -> 0.0386^2
@@ -137,7 +137,7 @@ Lee_2022_donepezil_dog <- function() {
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     ka <- exp(lka + etalka)
-    tabs <- exp(ltabs + etaltabs)
+    tabs <- exp(ltime_fabs_max + etaltime_fabs_max)
     hill_fabs <- exp(lhill_fabs)
 
     # In vivo dissolution parameters; SR-2 is the reference formulation

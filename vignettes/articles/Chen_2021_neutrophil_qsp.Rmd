@@ -338,20 +338,20 @@ tracer_mod <- rxode2::rxode({
 
 tr_pars <- c(
   q_lung = exp(th[["lq_lung"]]), q_liver = exp(th[["lq_liver"]]),
-  q_spleen = exp(th[["lq_spleen"]]), q_bm = exp(th[["lq_bm"]]),
+  q_spleen = exp(th[["lq_spleen"]]), q_bm = exp(th[["lq_bone_marrow"]]),
   q_other = exp(th[["lq_other"]]), v_vein = exp(th[["lv_vein"]]),
   v_artery = exp(th[["lv_artery"]]), v_lung_v = exp(th[["lv_lung_v"]]),
   v_lung_is = exp(th[["lv_lung_is"]]), v_liver_v = exp(th[["lv_liver_v"]]),
   v_liver_is = exp(th[["lv_liver_is"]]), v_spleen_v = exp(th[["lv_spleen_v"]]),
-  v_spleen_is = exp(th[["lv_spleen_is"]]), v_bm_v = exp(th[["lv_bm_v"]]),
-  v_bm_is = exp(th[["lv_bm_is"]]), v_other_v = exp(th[["lv_other_v"]]),
+  v_spleen_is = exp(th[["lv_spleen_is"]]), v_bm_v = exp(th[["lv_bone_marrow_v"]]),
+  v_bm_is = exp(th[["lv_bone_marrow_is"]]), v_other_v = exp(th[["lv_other_v"]]),
   v_lymph = exp(th[["lv_lymph"]]), l_lung = exp(th[["ll_lung"]]),
   l_liver = exp(th[["ll_liver"]]), l_spleen = exp(th[["ll_spleen"]]),
   l_bm = exp(th[["ll_bm"]]), l_other = exp(th[["ll_other"]]),
   cl_lung_tm = exp(th[["lcl_lung_tm"]]), cl_liver_tm = exp(th[["lcl_liver_tm"]]),
-  cl_spleen_tm = exp(th[["lcl_spleen_tm"]]), cl_bm_tm = exp(th[["lcl_bm_tm"]]),
+  cl_spleen_tm = exp(th[["lcl_spleen_tm"]]), cl_bm_tm = exp(th[["lcl_bone_marrow_tm"]]),
   cl_lung_el = exp(th[["lcl_lung_el"]]), cl_liver_el = exp(th[["lcl_liver_el"]]),
-  cl_spleen_el = exp(th[["lcl_spleen_el"]]), cl_bm_el = exp(th[["lcl_bm_el"]])
+  cl_spleen_el = exp(th[["lcl_spleen_el"]]), cl_bm_el = exp(th[["lcl_bone_marrow_el"]])
 )
 
 sim_tr <- rxode2::rxSolve(

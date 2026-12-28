@@ -74,11 +74,11 @@ Sadeghipour_2020_affibody_mouse <- function() {
     # Cp(t) = A*exp(-alpha*t) + B*exp(-beta*t). For affibody the plasma kinetics were obtained from
     # the cited previous study (Sadeghipour 2020, Sec 2.5). Fixed (reproduces the published
     # typical-value simulation, Table 1).
-    A <- fixed(0.6)
+    frac_distribution_plasma <- fixed(0.6)
     label("Plasma distribution fraction A (unitless)") # Table 1 'A' affibody = 0.6
     alpha <- fixed(0.2)
     label("Plasma distribution phase constant alpha (1/min)") # Table 1 'alpha' affibody = 0.2
-    B <- fixed(0.4)
+    frac_elimination_plasma <- fixed(0.4)
     label("Plasma elimination fraction B (unitless)") # Table 1 'B' affibody = 0.4
     beta <- fixed(5e-3)
     label("Plasma elimination phase constant beta (1/min)") # Table 1 'beta' affibody = 5E-03
@@ -120,7 +120,7 @@ Sadeghipour_2020_affibody_mouse <- function() {
 
   model({
     # Biexponential plasma input, shared by targeted and control agents (assumption 2).
-    Cp <- A * exp(-alpha * t) + B * exp(-beta * t)
+    Cp <- frac_distribution_plasma * exp(-alpha * t) + frac_elimination_plasma * exp(-beta * t)
     # Specific-binding association micro-constant k3 = kon * Bavail (Sec 2.5).
     k3 <- kon * Bavail
     # Targeted agent, Eqs. (3)-(4); control agent, Eq. (5) (no specific binding, same K1/k2).

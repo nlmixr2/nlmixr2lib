@@ -82,7 +82,7 @@ placeholders, and governing equations from Mukashyaka et al. (2021).
 | `lkt1` (`kt1`) | 0.37 1/day (RSE 3.91%) | Table 2, Muscle PK/PD |
 | `lkt2` (`kt2`) | 0.26 1/day (RSE 3.95%) | Table 2, Muscle PK/PD |
 | `lkel_muscle` (`k`) | 0.13 1/day (RSE 6.79%) | Table 2, Muscle PK/PD |
-| `lvt` (`Vt`) | 0.21 mL (RSE 16.2%) | Table 2, Muscle PK/PD |
+| `lv_muscle_central` (`Vt`) | 0.21 mL (RSE 16.2%) | Table 2, Muscle PK/PD |
 | `lec50` (`SC50`) | 795.28 ng/g (RSE 10.6%) | Table 2, Muscle PK/PD (Table 2 prints ng; tissue units are ng/g) |
 | `lsmax` (`Smax`) | 1.41e4 (RSE 16.7%) | Table 2, Muscle PK/PD |
 | `lkout_sk_mrna` (`kout,S`) | 3.17 1/day (RSE 3.21%) | Table 2, Muscle PK/PD |

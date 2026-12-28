@@ -154,8 +154,8 @@ Ashraf_2020_dexmedetomidine <- function() {
     lvp <- log(58.6); label("Peripheral volume V2 (L)") # Table 2
 
     # --- Subcutaneous absorption (Table 2); printed ESM p.5 ODEs ---
-    lkafast <- log(0.983); label("Fast SC absorption rate ka,FAST (1/h)") # Table 2
-    lkaslow <- log(0.151); label("Slow SC absorption rate ka,SLOW (1/h)") # Table 2
+    lka_fast <- log(0.983); label("Fast SC absorption rate ka,FAST (1/h)") # Table 2
+    lka_slow <- log(0.151); label("Slow SC absorption rate ka,SLOW (1/h)") # Table 2
     lkfat <- log(3.36); label("SC-fat partition rate kFAT (1/h)") # Table 2
     lfdepot <- log(0.788); label("Bioavailable depot fraction FDEPOT (fraction)") # Table 2
     lffat <- log(0.552); label("Fraction entering the fat layer FFAT (fraction)") # Table 2
@@ -229,8 +229,8 @@ Ashraf_2020_dexmedetomidine <- function() {
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
-    kafast <- exp(lkafast)
-    kaslow <- exp(lkaslow)
+    kafast <- exp(lka_fast)
+    kaslow <- exp(lka_slow)
     kfat <- exp(lkfat)
     fdepot <- exp(lfdepot + etalfdepot)
     ffat <- exp(lffat + etalffat)

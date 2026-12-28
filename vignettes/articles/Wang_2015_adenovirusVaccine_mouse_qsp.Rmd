@@ -84,7 +84,7 @@ is equation (10).
 | `alpha_sat`, `k1`, `k2`, `gamma` (saturation) | Table 1 | Table 1 |
 | `k3`, `kc1`, `kc2` (cytokine production) | Table 1 | Table 1 |
 | `r2`, `beta1` | Table 1 | Table 1 |
-| `volb` = 1400, `volln` = 0.25 mm^3 | text | Model calibration (refs 39, 40) |
+| `volb` = 1400, `v_lymph_node` = 0.25 mm^3 | text | Model calibration (refs 39, 40) |
 | `st` = 6e-7, `vi` = 1e-7 mm^3 | text | Model calibration (refs 41, 42) |
 | `tn(0)` = 0.0714 cells/mm^3 | 100 cells / 1.4e3 mm^3 | Model calibration |
 | `cneg(0)` = 2e6 cells | implanted tumor | Model calibration |

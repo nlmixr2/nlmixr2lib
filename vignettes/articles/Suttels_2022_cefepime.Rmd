@@ -77,7 +77,7 @@ in Tucuxi.
 
 | Equation / parameter | Value in model | Table S3 weighted average | Source location |
 |---|---|---|---|
-| `lcl_nonren` | `fixed(log(0.9))` (0.9 L/h) | 5.947 L/h total CL | Supplementary Table S4 equation: `CL = 0.9 + 0.85 * GFR [L/h]` |
+| `lcl_nonrenal` | `fixed(log(0.9))` (0.9 L/h) | 5.947 L/h total CL | Supplementary Table S4 equation: `CL = 0.9 + 0.85 * GFR [L/h]` |
 | `cov_crcl_cl_renal` | `fixed(0.85)` (unitless) | 0.66 | Supplementary Table S4 equation and Coefficient = `0.85` (total CL = 6.0 L/h at GFR = 6 L/h) |
 | `lvc` | `fixed(log(14.0))` (14.0 L at 70 kg) | 14.66 L | Supplementary Table S4: Typical value = `14.0` L |
 | `cov_wt_vc` | `fixed(1)` (unitless) | 0.74 | Supplementary Table S4: BW coefficient = `1` (`Vc = 0.2 * BW`) |

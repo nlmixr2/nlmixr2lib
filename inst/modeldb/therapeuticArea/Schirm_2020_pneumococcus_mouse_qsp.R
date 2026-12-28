@@ -205,7 +205,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     # ODE initial conditions and inside the steady-state production terms
     # P_* computed in model(). All set (not estimated) -> fixed().
     # ================================================================
-    p0 <- fixed(1e-6)
+    pneumococci_bal0 <- fixed(1e-6)
     label("Initial pneumococci in BAL P0 (CFU/uL)")  # Table S1
     cfub0 <- fixed(1e-6)
     label("Initial pneumococci in blood CFUB0 (CFU/uL)")  # Table S1
@@ -275,7 +275,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     label("Neutrophil recruitment by CXCL5 kN_CXCL5 (not stated)")  # Table S2 (fitted)
     kn_cxcl1 <- fixed(0.0150)
     label("Neutrophil recruitment by CXCL1 kN_CXCL1 (not stated)")  # Table S2 (fitted)
-    nmax <- fixed(1.59e6)
+    nmax_neutrophil_alveolar <- fixed(1.59e6)
     label("Maximum neutrophils in alveolar space Nmax (1/mL)")  # Table S2 (set, from data)
     dn_p <- fixed(4.75e-6)
     label("Bacterial-induced neutrophil death rate dN_P (not stated)")  # Table S2 (fitted)
@@ -412,7 +412,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     # ================================================================
     peu <- keu_n * eu0 * n0  # Eq 6: PEU = kEU_N*EU0*N0
     pea <- de * ea0 - keu_n * eu0 * n0  # Eq 7
-    pn <- dn * n0 - (kn_il6 * il60 + kn_cxcl5 * cxcl50 + kn_cxcl1 * cxcl10) * (1 - n0 / nmax)  # Eq 13
+    pn <- dn * n0 - (kn_il6 * il60 + kn_cxcl5 * cxcl50 + kn_cxcl1 * cxcl10) * (1 - n0 / nmax_neutrophil_alveolar)  # Eq 13
     pmono <- kmono_im_il6 * mono0 * il60 + dmono * mono0 - kmono_il6 * il60  # Eq 26 (ZIL100 = 1)
     pim <- dim * im0 - kmono_unit * kmono_im_il6 * il60 * mono0  # Eq 16
     pil6 <- dil6 * il60 - kil6_ea * ea0  # Eq 17
@@ -468,7 +468,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     # Neutrophils: chemokine/cytokine-driven recruitment saturated by Nmax,
     # minus bacterial-fighting and apoptotic loss (Eq 13/24).
     d/dt(neut) <- (kn_il6 * il6 + kn_cxcl5 * cxcl5 + kn_cxcl1 * cxcl1) *
-      (1 - neut / nmax) - dn_p * neut * pneumo - dn * neut + pn
+      (1 - neut / nmax_neutrophil_alveolar) - dn_p * neut * pneumo - dn * neut + pn
 
     # Blood monocytes, their differentiation delay, and inflammatory
     # macrophages (Eqs 14, 15, 16). kmono_unit translates monocyte output
@@ -530,7 +530,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     # il6_del, tnfa_del, cxcl1_del and abx_del1/2, abx_eff start at 0
     # (their fluxes vanish when pneumo = 0), so they are left at the
     # rxode2 default of 0. mono_del starts at the calculated 'IMsv'.
-    pneumo(0) <- p0
+    pneumo(0) <- pneumococci_bal0
     cfub(0) <- cfub0
     epi_u(0) <- eu0
     epi_a(0) <- ea0

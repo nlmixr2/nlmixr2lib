@@ -101,12 +101,12 @@ Holt_2022_trimethoprim <- function() {
     # (BAH = -12.0, prodrug success).
     r <- fixed(1.7); label("Bacterial growth rate, 75% broth / high-growth condition (1/h)")  # Results: r75% = 1.7 /h. Low-growth (0% broth) r = 0.1 /h
     bmax <- fixed(1.5e9); label("Maximum (carrying-capacity) bacterial concentration (CFU/mL)") # Code Fig5.m: Bmax = 1.5e9 CFU/mL
-    a <- fixed(3e-16); label("Bacterial death rate constant (mL/h)")                          # Table EV4: a = 3e-16 mL/h (held constant within the system)
+    kdeath_bacteria <- fixed(3e-16); label("Bacterial death rate constant (mL/h)")                          # Table EV4: a = 3e-16 mL/h (held constant within the system)
 
     # ---- Prodrug activation (Equations 1.2-1.3, Table EV4) ---------------
     kcat <- fixed(1e11); label("Effective prodrug activation (catalytic) rate (1/h)")         # Table EV4: kcat = 1e11 /h
     km <- fixed(1e16); label("Michaelis constant for prodrug activation (copies/mL)")         # Code Fig5.m: Km = 1e16 copies/mL (Table EV4: 16 uM)
-    b <- fixed(1e-5); label("Unlocked-drug decay rate constant (mL/h)")                       # Table EV4: b = 1e-5 mL/h (gives the paper's reported a/b = 3e-11; the Fig5.m time-course script carried an alternate b = 0.33e-6, see vignette Errata)
+    kdecay_unlocked <- fixed(1e-5); label("Unlocked-drug decay rate constant (mL/h)")                       # Table EV4: b = 1e-5 mL/h (gives the paper's reported a/b = 3e-11; the Fig5.m time-course script carried an alternate b = 0.33e-6, see vignette Errata)
 
     # ---- Initial bacterial inoculum (code Fig5.m) ------------------------
     binit <- fixed(4000); label("Initial bacterial inoculum (CFU/mL)")                        # Code init = [4000 7.525e15 0]: 4000 bacteria/mL
@@ -121,11 +121,11 @@ Holt_2022_trimethoprim <- function() {
     act <- kcat * bacteria * locked / (km + locked)
 
     # Eq 1.1: logistic growth minus unlocked-drug-dependent killing.
-    d/dt(bacteria) <- r * bacteria * (1 - bacteria / bmax) - a * bacteria * unlocked
+    d/dt(bacteria) <- r * bacteria * (1 - bacteria / bmax) - kdeath_bacteria * bacteria * unlocked
     # Eq 1.2: locked prodrug consumed by activation (no source term).
     d/dt(locked) <- -act
     # Eq 1.3: unlocked drug produced by activation, lost by bacteria-dependent decay.
-    d/dt(unlocked) <- act - b * bacteria * unlocked
+    d/dt(unlocked) <- act - kdecay_unlocked * bacteria * unlocked
 
     # Bacterial inoculum at t=0; locked prodrug is dosed into `locked` and the
     # unlocked state starts empty (code init U0 = 0).

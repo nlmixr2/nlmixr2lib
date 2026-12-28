@@ -95,7 +95,7 @@ Goyal_2022_eCD4Ig_aav <- function() {
     label("Basal ADA production rate lambdad (not stated)") # Table S11 median: lambda_d = 9.1
     tau <- fixed(17.3)
     label("Delay before ADA induction/exhaustion tau (day)") # Table S11 median: tau = 17.3
-    d50 <- fixed(33.55)
+    ec50_ada_feedback <- fixed(33.55)
     label("eCD4Ig concentration for half-maximal ADA-production feedback d50 (ug/mL)") # Table S11 median: d50 = 33.55
     betaAAV <- fixed(0.295e-24)
     label("AAV transduction rate betaAAV (not stated)") # Table S11 median: beta_AAV = 0.295e-24
@@ -103,7 +103,7 @@ Goyal_2022_eCD4Ig_aav <- function() {
     label("NK-mediated transduced-cell death rate deltaN (1/cell/day)") # Table S11 median: delta_N = 0.21
     pAAV <- fixed(14.3e3)
     label("eCD4Ig production rate per transduced cell pAAV (ug/cell/day)") # Table S11 median: p_AAV = 14.3e3
-    sd <- fixed(117.65)
+    kexhaustion_ada <- fixed(117.65)
     label("Maximum ADA exhaustion rate sd (not stated)") # Table S11 median: s_d = 117.65
     e50 <- fixed(1.5e-6)
     label("eCD4Ig concentration for half-maximal ADA exhaustion e50 (ug/mL)") # Table S11 median: e_50 = 1.5e-6
@@ -146,7 +146,7 @@ Goyal_2022_eCD4Ig_aav <- function() {
     fb <- 60 * WT
 
     rt <- rd * (t >= tau)
-    st <- sd * (t >= tau)
+    st <- kexhaustion_ada * (t >= tau)
 
     d/dt(vaav) <- -betaAAV * vaav * TAAV - dAAV * vaav
     d/dt(iaav) <- betaAAV * vaav * TAAV - deltaAAV * iaav - deltaN * nk * iaav
@@ -154,7 +154,7 @@ Goyal_2022_eCD4Ig_aav <- function() {
       kbd * central * ada / (1 + central / (b50 * fb)) -
       cb * central
     d/dt(peripheral1) <- kbt * central - ktb * peripheral1
-    d/dt(ada) <- lambdad + rt * central / (d50 * fb + central) -
+    d/dt(ada) <- lambdad + rt * central / (ec50_ada_feedback * fb + central) -
       st * central / (e50 * fb + central) - cd * ada
     d/dt(nk) <- lambdaN + zeta * nk * iaav / (n50 + iaav) - cN * nk
 

@@ -60,10 +60,10 @@ Byun_2022_lapatinib_coxian_tcm_invitro <- function() {
     # Fixed from the logistic TCM fit (Byun 2022 Results, lapatinib
     # paragraph). Time unit h and eta per uM per h follow from the 0-72 h
     # design and the uM concentrations.
-    ltumorExpGrowth <- fixed(log(0.12)); label("Logistic growth rate constant lambda0 (1/h)") # Results: lambda0 = 0.12
+    ltumor_exp_growth <- fixed(log(0.12)); label("Logistic growth rate constant lambda0 (1/h)") # Results: lambda0 = 0.12
     ltsmax <- fixed(log(0.0066)); label("Spheroid-volume ceiling of logistic growth umax (mm^3)") # Results: umax = 0.0066
-    ldamageTransit <- fixed(log(0.1682)); label("Damaged-cell transit rate constant k1 (1/h)") # Results: k1 = 0.1682
-    ldrugSlope <- fixed(log(0.0035)); label("Second-order lapatinib potency eta (1/uM/h)") # Results: eta = 0.0035
+    ldamage_transit <- fixed(log(0.1682)); label("Damaged-cell transit rate constant k1 (1/h)") # Results: k1 = 0.1682
+    ldrug_slope <- fixed(log(0.0035)); label("Second-order lapatinib potency eta (1/uM/h)") # Results: eta = 0.0035
 
     # Coxian continuation probability, the only Coxian-specific estimate.
     ptransit <- 0.9; label("Probability that a damaged cell transits to the next compartment rather than dying, p (fraction)") # Results: p = 0.9
@@ -77,10 +77,10 @@ Byun_2022_lapatinib_coxian_tcm_invitro <- function() {
   })
 
   model({
-    tumorExpGrowth <- exp(ltumorExpGrowth)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
     tsmax <- exp(ltsmax)
-    damageTransit <- exp(ldamageTransit)
-    drugSlope <- exp(ldrugSlope)
+    damageTransit <- exp(ldamage_transit)
+    drugSlope <- exp(ldrug_slope)
     rbase_tumor <- exp(lrbase_tumor)
 
     # Constant medium concentration (no elimination).

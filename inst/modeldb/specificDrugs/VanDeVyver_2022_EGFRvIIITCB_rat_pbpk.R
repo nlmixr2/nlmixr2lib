@@ -101,16 +101,16 @@ VanDeVyver_2022_EGFRvIIITCB_rat_pbpk <- function() {
     v_lymph <- fixed(0.0011); label("Lymph compartment volume (L)") # Table 1: Lymph = 0.0011 L (Chang 2019 / Bloomingdale 2021)
     v_brain_v <- fixed(5.02e-5); label("Plasma volume in brain vasculature (L)") # Table 1: BrainVasc = 5.02e-5 L (Chang 2019)
     v_brain_i <- fixed(4.1e-4); label("Volume of brain interstitial fluid (L)") # Table 1: BrainISF = 4.1e-4 L (Chang 2019)
-    v_lv <- fixed(5e-5); label("Combined volume of both lateral ventricles (L)") # Table 1: LV = 5e-5 L (Chang 2019)
+    v_lateral_ventricle <- fixed(5e-5); label("Combined volume of both lateral ventricles (L)") # Table 1: LV = 5e-5 L (Chang 2019)
     v_tfv <- fixed(5e-5); label("Volume of third and fourth ventricles (L)") # Table 1: TFV = 5e-5 L (Chang 2019)
     v_cm <- fixed(1.7e-5); label("Volume of cisterna magna (L)") # Table 1: CM = 1.7e-5 L (Chang 2019)
-    v_sas <- fixed(1.8e-4); label("Volume of subarachnoid space (L)") # Table 1: SAS = 1.8e-4 L (Chang 2019)
+    v_subarachnoid_space <- fixed(1.8e-4); label("Volume of subarachnoid space (L)") # Table 1: SAS = 1.8e-4 L (Chang 2019)
 
     # Physiological flows (L/h)
-    qt <- fixed(2.88); label("Peripheral tissue plasma flow rate (L/h)") # Table 1: Qt = 2.88 L/h (Chang 2019 / Bloomingdale 2021)
-    qb <- fixed(0.0653); label("Brain plasma flow rate (L/h)") # Table 1: Qb = 0.0653 L/h (Chang 2019 / Bloomingdale 2021)
+    q_peripheral_tissue <- fixed(2.88); label("Peripheral tissue plasma flow rate (L/h)") # Table 1: Qt = 2.88 L/h (Chang 2019 / Bloomingdale 2021)
+    q_brain <- fixed(0.0653); label("Brain plasma flow rate (L/h)") # Table 1: Qb = 0.0653 L/h (Chang 2019 / Bloomingdale 2021)
     lt <- fixed(0.0058); label("Peripheral tissue lymph flow rate (L/h)") # Table 1: Lt = 0.0058 L/h (Chang 2019 / Bloomingdale 2021)
-    lb <- fixed(1.62e-4); label("Brain lymph flow rate (L/h)") # Table 1: Lb = 1.62e-4 L/h (QBCSF + QBISF; Chang 2019)
+    lq_brain_lymph <- fixed(1.62e-4); label("Brain lymph flow rate (L/h)") # Table 1: Lb = 1.62e-4 L/h (QBCSF + QBISF; Chang 2019)
     qb_csf <- fixed(1.32e-4); label("CSF production and circulation flow rate (L/h)") # Table 1: QBCSF = 1.32e-4 L/h (Chang 2019)
     qb_isf <- fixed(3.0e-5); label("Brain ISF production and circulation flow rate (L/h)") # Table 1: QBISF = 3.0e-5 L/h (Chang 2019)
 
@@ -147,7 +147,7 @@ VanDeVyver_2022_EGFRvIIITCB_rat_pbpk <- function() {
     clup_t <- k_clupt * v_tissue_e
     # Fraction of ventricular inflow entering LV vs TFV (Chang 2019 Eq. 9 note:
     # fLV = V_LV / (V_LV + V_TFV) = 0.5 in rat)
-    f_lv <- v_lv / (v_lv + v_tfv)
+    f_lv <- v_lateral_ventricle / (v_lateral_ventricle + v_tfv)
 
     # 3. Compartment concentrations (nM = nmol / L)
     c_p <- central / v_plasma
@@ -159,18 +159,18 @@ VanDeVyver_2022_EGFRvIIITCB_rat_pbpk <- function() {
     c_l <- lymph / v_lymph
     c_bv <- brain_vascular / v_brain_v
     c_bi <- brain_isf / v_brain_i
-    c_lv <- brain_csf_lv / v_lv
+    c_lv <- brain_csf_lv / v_lateral_ventricle
     c_tfv <- brain_csf_tfv / v_tfv
     c_cm <- brain_csf_cm / v_cm
-    c_sas <- brain_csf_sas / v_sas
+    c_sas <- brain_csf_sas / v_subarachnoid_space
 
     # 4. 13-ODE reduced brain PBPK system (Van De Vyver 2022 Figure 3;
     #    systemic/tissue ODEs from Bloomingdale 2021 Fig. 2 Eqs. 1-5, 13-14;
     #    brain/CSF ODEs from Chang 2019 Eqs. 4, 7, 11-14 with brain endosomes
     #    removed and sigma_CSF_ISF applied to CSF-ISF transfer).
-    d/dt(central) <- (qt - lt) * c_tv + (qb - lb) * c_bv + (lt + lb) * c_l -
-      qt * c_p - qb * c_p
-    d/dt(tissue_vasc) <- qt * c_p - (qt - lt) * c_tv - (1 - sigma_tv) * lt * c_tv -
+    d/dt(central) <- (q_peripheral_tissue - lt) * c_tv + (q_brain - lq_brain_lymph) * c_bv + (lt + lq_brain_lymph) * c_l -
+      q_peripheral_tissue * c_p - q_brain * c_p
+    d/dt(tissue_vasc) <- q_peripheral_tissue * c_p - (q_peripheral_tissue - lt) * c_tv - (1 - sigma_tv) * lt * c_tv -
       clup_t * c_tv + clup_t * fr * c_teb
     d/dt(tissue_endo_u) <- clup_t * (c_tv + c_ti) +
       v_tissue_e * (-kon_fcrn * c_teu * c_fcrn + koff_fcrn * c_teb - kdeg * c_teu)
@@ -181,9 +181,9 @@ VanDeVyver_2022_EGFRvIIITCB_rat_pbpk <- function() {
     d/dt(tissue_isf) <- (1 - sigma_tv) * lt * c_tv - (1 - sigma_tl) * lt * c_ti +
       clup_t * (1 - fr) * c_teb - clup_t * c_ti
     d/dt(lymph) <- (1 - sigma_tl) * lt * c_ti + (1 - sigma_csf) * qb_csf * c_sas +
-      (1 - sigma_bisf) * qb_isf * c_bi - (lt + lb) * c_l
+      (1 - sigma_bisf) * qb_isf * c_bi - (lt + lq_brain_lymph) * c_l
 
-    d/dt(brain_vascular) <- qb * c_p - (qb - lb) * c_bv -
+    d/dt(brain_vascular) <- q_brain * c_p - (q_brain - lq_brain_lymph) * c_bv -
       (1 - sigma_bbb) * qb_isf * c_bv - (1 - sigma_bcsfb) * qb_csf * c_bv
     d/dt(brain_isf) <- (1 - sigma_bbb) * qb_isf * c_bv - (1 - sigma_bisf) * qb_isf * c_bi -
       (1 - sigma_csf_isf) * qb_isf * c_bi + (1 - sigma_csf_isf) * qb_isf * c_sas
@@ -191,9 +191,9 @@ VanDeVyver_2022_EGFRvIIITCB_rat_pbpk <- function() {
       f_lv * (1 - sigma_csf_isf) * qb_isf * c_bi - (f_lv * qb_csf + f_lv * qb_isf) * c_lv
     d/dt(brain_csf_tfv) <- (1 - f_lv) * (1 - sigma_bcsfb) * qb_csf * c_bv +
       (1 - f_lv) * (1 - sigma_csf_isf) * qb_isf * c_bi +
-      (f_lv * qb_csf + f_lv * qb_isf) * c_lv - lb * c_tfv
-    d/dt(brain_csf_cm) <- lb * (c_tfv - c_cm)
-    d/dt(brain_csf_sas) <- lb * c_cm - (1 - sigma_csf) * qb_csf * c_sas -
+      (f_lv * qb_csf + f_lv * qb_isf) * c_lv - lq_brain_lymph * c_tfv
+    d/dt(brain_csf_cm) <- lq_brain_lymph * (c_tfv - c_cm)
+    d/dt(brain_csf_sas) <- lq_brain_lymph * c_cm - (1 - sigma_csf) * qb_csf * c_sas -
       (1 - sigma_csf_isf) * qb_isf * c_sas
 
     # 5. Initial condition for free FcRn in peripheral tissue endosomes

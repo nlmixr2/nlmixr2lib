@@ -85,7 +85,7 @@ Wang_2026_neodymium_human <- function() {
     label("Brain volume (L)")  # Table S13, human brain volume
 
     # ---- cardiac output and tissue blood flows (L/h), human -- Table S13
-    co <- fixed(105)
+    qc <- fixed(105)
     label("Cardiac output (L/h)")  # Table S13, human cardiac output
     q_liver <- fixed(25)
     label("Liver blood flow (L/h)")  # Table S13, human liver blood flow (25% of cardiac output)
@@ -139,7 +139,7 @@ Wang_2026_neodymium_human <- function() {
 
     # ---- rest-of-body volume and flow by mass balance (S1.7) ------------
     v_rob <- bw - vpl - v_liver - v_kidney - v_brain
-    q_rob <- co - q_liver - q_kidney - q_brain
+    q_rob <- qc - q_liver - q_kidney - q_brain
 
     # ---- concentrations (amount / volume) ------------------------------
     Cpl <- central / vpl

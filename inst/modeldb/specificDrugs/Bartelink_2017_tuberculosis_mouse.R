@@ -83,7 +83,7 @@ Bartelink_2017_tuberculosis_mouse <- function() {
     # difference between the growth rate and the net growth rate Knet = 0.65/day
     # quoted in the text and Table 2, so both are held (fixed) rather than
     # re-estimated here.
-    kgrowth <- fixed(0.78)
+    kgrow <- fixed(0.78)
     label("Bacterial growth rate constant Kg (1/day)") # S1b Kgrowth = 0.78/day; Methods 'adapted from Gill et al'
     kdeath <- fixed(0.13)
     label("Natural bacterial death rate constant Kd (1/day)") # Methods Eq. 3-5: Kd = Kg - Knet = 0.78 - 0.65
@@ -124,7 +124,7 @@ Bartelink_2017_tuberculosis_mouse <- function() {
     # Logistic growth, natural death, and adaptive-immune killing. State is the
     # viable bacterial count in CFU (not log CFU); the growth term alone carries
     # the (1 - B/Bmax) capacity limit, as in Bartelink 2017 Eq. 1-3.
-    d/dt(bacteria) <- kgrowth * (1 - bacteria / bmax) * bacteria - (kdeath + kimmune) * bacteria
+    d/dt(bacteria) <- kgrow * (1 - bacteria / bmax) * bacteria - (kdeath + kimmune) * bacteria
     bacteria(0) <- exp(lbaseline + etalbaseline)
 
     # 1-CFU floor keeps log10 finite if the burden is driven below 1 CFU (the

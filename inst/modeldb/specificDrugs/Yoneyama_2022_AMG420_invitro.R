@@ -80,7 +80,7 @@ Yoneyama_2022_AMG420_invitro <- function() {
     # Note: Table 1 prints unit column 'nM/day', '1/nM/day', 'nM' for kg, kkillmax, kkill50;
     # dimensional analysis of S1 Text Eqs S2, S10, S11 establishes 1/day, 1/day, complexes/cell.
     lkg       <- log(0.291);  label("Exponential L-363 tumor growth rate constant (1/day)") # Table 1 (ref 33): kg = 0.291 (3.9% RSE)
-    lkkillmax <- log(2.93);   label("Maximum tumor killing rate constant by immune synapses (1/day)") # Table 1: kkillmax = 2.93 (6.7% RSE)
+    lkkill_synapse_max <- log(2.93);   label("Maximum tumor killing rate constant by immune synapses (1/day)") # Table 1: kkillmax = 2.93 (6.7% RSE)
     lkkill50  <- log(0.0229); label("Immune synapses per tumor cell at half-maximal killing rate (complexes/cell)") # Table 1: kkill50 = 0.0229 (12.5% RSE)
     hill      <- fixed(1);    label("Hill coefficient for synapse-mediated tumor killing (unitless)") # Table 1: hill = 1 (no RSE)
     base_frac <- fixed(1);    label("Baseline viable tumor fraction (unitless)") # Table 1: Baseline fraction = 1 (no RSE)
@@ -93,7 +93,7 @@ Yoneyama_2022_AMG420_invitro <- function() {
   model({
     kd_sbcma <- exp(lkd_sbcma)
     kg       <- exp(lkg)
-    kkillmax <- exp(lkkillmax)
+    kkillmax <- exp(lkkill_synapse_max)
     kkill50  <- exp(lkkill50)
 
     koff_bcma  <- kon_all * kd_bcma

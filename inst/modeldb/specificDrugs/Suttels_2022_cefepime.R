@@ -184,7 +184,7 @@ Suttels_2022_cefepime <- function() {
 
     # Structural clearance parameters: CL = 0.9 + 0.85 * GFR [L/h] (Table S4)
     # At reference GFR = 6 L/h (100 mL/min): CL = 0.9 + 0.85 * 6 = 6.0 L/h.
-    lcl_nonren <- fixed(log(0.9))
+    lcl_nonrenal <- fixed(log(0.9))
     label("Non-renal cefepime clearance intercept (L/h)") # Table S4 equation 'CL = 0.9 + 0.85*GFR [L/h]'
 
     cov_crcl_cl_renal <- fixed(0.85)
@@ -222,7 +222,7 @@ Suttels_2022_cefepime <- function() {
     gfr_lh <- CRCL * 0.06
 
     # 2. Individual PK parameters (Table S4)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonren <- exp(lcl_nonrenal)
     cl_renal <- cov_crcl_cl_renal * gfr_lh
     cl <- (cl_nonren + cl_renal) * exp(etalcl)
 

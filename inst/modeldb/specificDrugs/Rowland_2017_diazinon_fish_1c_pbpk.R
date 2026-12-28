@@ -85,7 +85,7 @@ Rowland_2017_diazinon_fish_1c_pbpk <- function() {
     # -----------------------------------------------------------------
     log_kow <- fixed(3.81)
     label("Base-10 log octanol-water partition coefficient log10(Kow) (unitless)") # Supplement Sec. 3.1 p. 12: diazinon log10 Kow = 3.81
-    k_met <- fixed(2.679e-6)
+    kmet <- fixed(2.679e-6)
     label("Whole-body metabolic clearance parameter kmet (uL/s)") # Supplement Sec. 3.3 Table p. 16: kmet = 2.679e-6; ODE and Sec. 6.3 require uL/s
     c_water <- fixed(10)
     label("Constant ambient water exposure concentration CH2O (umol/L)") # Supplement Sec. 3.1 p. 12: CH2O = 10 uM
@@ -109,7 +109,7 @@ Rowland_2017_diazinon_fish_1c_pbpk <- function() {
 
     d/dt(central) <- q_gill * c_water -
       (q_gill / pbw) * Cc -
-      (k_met / kp_body) * Cc
+      (kmet / kp_body) * Cc
 
     # Deterministic PBTK model: no fitted IIV or residual-error model.
   })

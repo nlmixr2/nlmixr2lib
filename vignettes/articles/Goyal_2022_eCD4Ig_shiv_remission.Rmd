@@ -41,7 +41,7 @@ cat(rxode2::rxode(readModelDb("Goyal_2022_eCD4Ig_pkada"))$reference)
 All three models express eCD4Ig as an *amount* `central` (Ab, ug) and report the
 concentration `Cc = central / fb`, where `fb = 60 * WT` mL is the blood volume
 (WT in kg). The ADA-production and ADA-mediated-clearance terms saturate in the
-eCD4Ig concentration (half-saturations `d50`, `b50`), and ADA expands only after
+eCD4Ig concentration (half-saturations `ec50_ada_feedback`, `b50`), and ADA expands only after
 a delay `tau`.
 
 # Population
@@ -228,11 +228,11 @@ At `Cc = EC50` the infectivity is halved; at the 500 ug/mL peak it is reduced by
 
 ```{r ic50-check}
 ui2 <- rxode2::rxode(readModelDb("Goyal_2022_eCD4Ig_shiv"))
-EC50 <- ui2$theta[["EC50"]]
-neutr_at_ec50 <- 1 / (1 + EC50 / EC50)
-neutr_at_peak <- 1 / (1 + 500 / EC50)
-c(EC50 = EC50, factor_at_EC50 = neutr_at_ec50, factor_at_500 = round(neutr_at_peak, 3))
-stopifnot(abs(EC50 - 25.1) < 0.01, abs(neutr_at_ec50 - 0.5) < 1e-8)
+ec50 <- ui2$theta[["ec50"]]
+neutr_at_ec50 <- 1 / (1 + ec50 / ec50)
+neutr_at_peak <- 1 / (1 + 500 / ec50)
+c(ec50 = ec50, factor_at_EC50 = neutr_at_ec50, factor_at_500 = round(neutr_at_peak, 3))
+stopifnot(abs(ec50 - 25.1) < 0.01, abs(neutr_at_ec50 - 0.5) < 1e-8)
 ```
 
 # Model 3 -- AAV-mediated eCD4Ig production (replicates Figure 8C)

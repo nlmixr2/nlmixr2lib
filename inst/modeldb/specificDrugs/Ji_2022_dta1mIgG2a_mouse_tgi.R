@@ -58,9 +58,9 @@ Ji_2022_dta1mIgG2a_mouse_tgi <- function() {
     lvmax <- log(0.38);   label("Maximum saturable elimination rate Vmax (ug/h)") # Table S2: Vmax = 0.38 +/- 0.13 (printed ug/mL/h; verified ug/h)
 
     # Four-compartment Simeoni-type exponential TGI parameters (Table S4, Fig S2).
-    ltumorExpGrowth <- log(0.0059); label("Exponential tumor growth rate constant kng (1/h)") # Table S4: Kng = 0.0059 +/- 0.00069 1/h (CV 11.66%)
-    ldamageTransit  <- log(0.012);  label("Damaged tumor cell transit rate constant k1 (1/h)") # Table S4: k1 = 0.012 +/- 0.0086 1/h (CV 71.73%)
-    ldrugSlope      <- log(0.0078); label("Second-order tumor death potency constant k2 (mL/(ug*h))") # Table S4: k2 = 0.0078 +/- 0.0024 1/(h*ug/mL) (CV 31.01%)
+    ltumor_exp_growth <- log(0.0059); label("Exponential tumor growth rate constant kng (1/h)") # Table S4: Kng = 0.0059 +/- 0.00069 1/h (CV 11.66%)
+    ldamage_transit  <- log(0.012);  label("Damaged tumor cell transit rate constant k1 (1/h)") # Table S4: k1 = 0.012 +/- 0.0086 1/h (CV 71.73%)
+    ldrug_slope      <- log(0.0078); label("Second-order tumor death potency constant k2 (mL/(ug*h))") # Table S4: k2 = 0.0078 +/- 0.0024 1/(h*ug/mL) (CV 31.01%)
     lrbase_tumor    <- log(146);    label("Initial tumor volume at baseline w0 (mm^3)") # Table S4: w0 = 146 +/- 25.05 mm^3 (CV 17.20%)
 
     # Residual errors (Table S2 does not report PK residual error; Table S4
@@ -75,9 +75,9 @@ Ji_2022_dta1mIgG2a_mouse_tgi <- function() {
     km   <- exp(lkm)
     vmax <- exp(lvmax)
 
-    tumorExpGrowth <- exp(ltumorExpGrowth)
-    damageTransit  <- exp(ldamageTransit)
-    drugSlope      <- exp(ldrugSlope)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    damageTransit  <- exp(ldamage_transit)
+    drugSlope      <- exp(ldrug_slope)
     rbase_tumor    <- exp(lrbase_tumor)
 
     # One-compartment PK with parallel linear and Michaelis-Menten elimination

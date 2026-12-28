@@ -118,9 +118,9 @@ Information (Appendix S1).
 | `Ji_2022_dta1mIgG2a_mouse_tgi` | `lcl` (`CL`) | `log(0.0082)` mL/h | Table S2 (`0.0082 +/- 0.003 mL/h`, CV 36.55%) |
 | `Ji_2022_dta1mIgG2a_mouse_tgi` | `lkm` (`Km`) | `log(2.17)` ug/mL | Table S2 (`2.17 +/- 1.42 ug/mL`, CV 65.50%) |
 | `Ji_2022_dta1mIgG2a_mouse_tgi` | `lvmax` (`Vmax`) | `log(0.38)` ug/h | Table S2 (`0.38 +/- 0.13`; printed `ug/mL/h`, verified `ug/h` -- see Assumptions) |
-| `Ji_2022_dta1mIgG2a_mouse_tgi` | `ltumorExpGrowth` (`kng`) | `log(0.0059)` 1/h | Table S4 (`0.0059 +/- 0.00069 1/h`, CV 11.66%) |
-| `Ji_2022_dta1mIgG2a_mouse_tgi` | `ldamageTransit` (`k1`) | `log(0.012)` 1/h | Table S4 (`0.012 +/- 0.0086 1/h`, CV 71.73%) |
-| `Ji_2022_dta1mIgG2a_mouse_tgi` | `ldrugSlope` (`k2`) | `log(0.0078)` mL/(ug*h) | Table S4 (`0.0078 +/- 0.0024 1/(h*ug/mL)`, CV 31.01%) |
+| `Ji_2022_dta1mIgG2a_mouse_tgi` | `ltumor_exp_growth` (`kng`) | `log(0.0059)` 1/h | Table S4 (`0.0059 +/- 0.00069 1/h`, CV 11.66%) |
+| `Ji_2022_dta1mIgG2a_mouse_tgi` | `ldamage_transit` (`k1`) | `log(0.012)` 1/h | Table S4 (`0.012 +/- 0.0086 1/h`, CV 71.73%) |
+| `Ji_2022_dta1mIgG2a_mouse_tgi` | `ldrug_slope` (`k2`) | `log(0.0078)` mL/(ug*h) | Table S4 (`0.0078 +/- 0.0024 1/(h*ug/mL)`, CV 31.01%) |
 | `Ji_2022_dta1mIgG2a_mouse_tgi` | `lrbase_tumor` (`w0`) | `log(146)` mm^3 | Table S4 (`146 +/- 25.05 mm^3`, CV 17.20%) |
 | `Ji_2022_dta1mIgG2a_mouse_tgi` | `addSd` (PK) | `fixed(0)` ug/mL | Table S2 (PK residual SD not reported) |
 | `Ji_2022_dta1mIgG2a_mouse_tgi` | `addSd_tumor_vol` (`stdev0`) | `98.02` mm^3 | Table S4 (`98.02 +/- 7.02 mm^3`, CV 7.16%) |
@@ -129,8 +129,8 @@ Information (Appendix S1).
 | `Ji_2022_gwn323_human_tgi` | `lcl` (`CL`) | `fixed(log(0.007))` L/h | Table S3 (`7 mL/h = 0.007 L/h`; exponent 0.85) |
 | `Ji_2022_gwn323_human_tgi` | `lkm` (`Km`) | `fixed(log(2.17))` ug/mL | Table S3 (`2.17 ug/mL`; exponent 0) |
 | `Ji_2022_gwn323_human_tgi` | `lvmax` (`Vmax`) | `fixed(log(0.1478))` mg/h | Table S3 (`147.8 ug/h = 0.1478 mg/h`; exponent 0.75) |
-| `Ji_2022_gwn323_human_tgi` | `ltumorExpGrowth`, `ldamageTransit` | `fixed(log(0.0059))`, `fixed(log(0.012))` 1/h | Table S5 (unscaled from mouse) |
-| `Ji_2022_gwn323_human_tgi` | `ldrugSlope` (`k2`) | `fixed(log(0.00018))` mL/(ug*h) | Table S5 (`0.0078 / 43 = 0.00018`) |
+| `Ji_2022_gwn323_human_tgi` | `ltumor_exp_growth`, `ldamage_transit` | `fixed(log(0.0059))`, `fixed(log(0.012))` 1/h | Table S5 (unscaled from mouse) |
+| `Ji_2022_gwn323_human_tgi` | `ldrug_slope` (`k2`) | `fixed(log(0.00018))` mL/(ug*h) | Table S5 (`0.0078 / 43 = 0.00018`) |
 | `Ji_2022_gwn323_human_tgi` | `lrbase_tumor` (`w0`) | `fixed(log(146))` mm^3 | Results and Table S4 (unscaled from mouse) |
 | `Ji_2022_gwn323` | `lcl` (`CL`) | `log(0.013)` L/h | Table S6 (`0.013 +/- 0.0011 L/h`; see Assumptions re prose typo) |
 | `Ji_2022_gwn323` | `lvc` (`VC`) | `log(3.39)` L | Table S6 (`3.39 +/- 0.16 L`, RSE 4.87%) |

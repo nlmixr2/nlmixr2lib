@@ -64,14 +64,14 @@ Byun_2022_coxian_tgi_mouse <- function() {
     # Simeoni growth and kill (Byun 2022 'Growth and mortality functions' and
     # 'Parameter values'; reproduced from Magni 2006).
     lrbase_tumor <- fixed(log(0.0121)); label("Tumor weight at implantation w0 (g)") # Parameter values: w0 = 0.0121
-    ltumorExpGrowth <- fixed(log(0.25)); label("Exponential tumor growth rate lambda0 (1/day)") # Parameter values: lambda0 = 0.25
-    ltumorLinGrowth <- fixed(log(0.4603)); label("Linear tumor growth rate lambda1 (g/day)") # Parameter values: lambda1 = 0.4603
+    ltumor_exp_growth <- fixed(log(0.25)); label("Exponential tumor growth rate lambda0 (1/day)") # Parameter values: lambda0 = 0.25
+    ltumor_lin_growth <- fixed(log(0.4603)); label("Linear tumor growth rate lambda1 (g/day)") # Parameter values: lambda1 = 0.4603
     psi <- fixed(20); label("Switch sharpness between exponential and linear growth phi (unitless)") # Parameter values: phi = 20
     # Text prints eta = 0.7816 and k1 = 0.2859; the Figure 3a/3b legend prints
     # (eta, k1) = (0.2859, 0.7816). Only the legend assignment reproduces
     # Figure 3 (the text assignment eradicates the tumor), so it is used here.
-    ldamageTransit <- fixed(log(0.7816)); label("Damaged-cell transit rate constant k1 (1/day)") # Figure 3a legend: k1 = 0.7816
-    ldrugSlope <- fixed(log(0.2859)); label("Second-order drug potency eta (mL/ug/day)") # Figure 3a legend: eta = 0.2859
+    ldamage_transit <- fixed(log(0.7816)); label("Damaged-cell transit rate constant k1 (1/day)") # Figure 3a legend: k1 = 0.7816
+    ldrug_slope <- fixed(log(0.2859)); label("Second-order drug potency eta (mL/ug/day)") # Figure 3a legend: eta = 0.2859
 
     # Coxian continuation probability: the only parameter Byun 2022
     # estimated for this data set.
@@ -87,10 +87,10 @@ Byun_2022_coxian_tgi_mouse <- function() {
     k21 <- exp(lk21) * 24
     vc <- exp(lvc)
     rbase_tumor <- exp(lrbase_tumor)
-    tumorExpGrowth <- exp(ltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
-    damageTransit <- exp(ldamageTransit)
-    drugSlope <- exp(ldrugSlope)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
+    damageTransit <- exp(ldamage_transit)
+    drugSlope <- exp(ldrug_slope)
 
     # PK (Eq. 6): dose ng/kg, volume mL/kg -> ng/mL
     d/dt(central) <- -(kel + k12) * central + k21 * peripheral1

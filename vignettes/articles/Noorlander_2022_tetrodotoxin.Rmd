@@ -115,7 +115,7 @@ every parameter and equation across the three species.
 | `lka` (`ka`, oral) | log(0.18) | log(0.18) | log(0.18) | 1/h | Results p. 131 (fitted in rat); Supp A |
 | `lfdepot` (oral F) | log(0.067) | log(0.067) | log(0.067) | fraction | Fig. 5 caption; Supp A (`0.1*0.067`) |
 | `lka_im` (`kb`, IM) | log(50) | log(50) | n/a | 1/h | Results p. 131 (fitted in rat); Supp A |
-| `clint_hep` (`CLintHep`) | 1.6e-7 mL/... | 0.00016 uL/... | 0.00016 uL/... | per min/10^6 cells | Results p. 131; Supp A |
+| `clint_hepatic` (`CLintHep`) | 1.6e-7 mL/... | 0.00016 uL/... | 0.00016 uL/... | per min/10^6 cells | Results p. 131; Supp A |
 | `cell_dl` (`CellDL`) | 135000 | 135000 | 139000 | 10^6 cells/kg | Methods p. 128; Supp A |
 | `gfr_coef` (`GFR`) | 0.0052 | 0.014 | 0.0018 | L/min/kg | Methods p. 129; Supp A |
 | `fu` (`Fub`) | 1 | 1 | 1 | fraction | Methods p. 130; Supp A |

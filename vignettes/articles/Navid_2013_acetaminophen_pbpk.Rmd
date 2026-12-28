@@ -67,7 +67,7 @@ comment pointing to its source location. The main structural values:
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | Tissue volumes `v_*`, blood flows `q_*`, partitions `kp_*` | see Table 1 | Table 1 (Luttringer et al. 2003; Poulin-Theil partitions) |
-| Blood:plasma ratio `bp` | 1 | Normal APAP metabolism section (Poulin and Theil 2002a) |
+| Blood:plasma ratio `bpr` | 1 | Normal APAP metabolism section (Poulin and Theil 2002a) |
 | Glucuronidation `vmax_glu_hrkg` / `km_glu` | 0.97 mmol/h/kg / 6.89 mmol/L | Table 2 (Reith et al. 2009) |
 | Sulfation `vmax_sulf_hrkg` / `km_sulf` | 0.011 mmol/h/kg / 0.097 mmol/L | Table 2 (Reith et al. 2009) |
 | CYP oxidation `vmax_ox_hrkg` / `km_ox` | 0.035 mmol/h/kg / 0.28 mmol/L | Table 2 (Mitchell et al. 1973; Km Reith et al. 2009) |

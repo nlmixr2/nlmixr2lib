@@ -84,8 +84,8 @@ ParraGuillen_2021_V937_invitro <- function() {
     label("Second-order viral infectivity rate constant (1/(TCID50*h))") # Table 2 (beta = 0.489e-8 1/TCID50/h, RSE 32%)
     delta <- 55
     label("First-order death (lysis) rate of infected cells (1/h)") # Table 2 (delta invitro = 55 1/h for RD-ICAM-1 and SK-Mel-28, RSE 60.7%; override to 332 for ME4405)
-    lambda <- fixed(0)
-    label("Net tumour-cell growth rate constant; assumed negligible in vitro (1/h)") # Methods: lambda assumed zero over the short in vitro experiment
+    kgrow_net_tumour <- fixed(0)
+    label("Net tumour-cell growth rate constant; assumed negligible in vitro (1/h)") # Methods: kgrow_net_tumour assumed zero over the short in vitro experiment
     kvir <- fixed(0)
     label("First-order viral degradation rate in medium; assumed negligible in vitro (1/h)") # Methods: KVIR assumed zero over the short in vitro experiment
     expSd_viral_load <- 0.958
@@ -99,9 +99,9 @@ ParraGuillen_2021_V937_invitro <- function() {
     # Second-order infection flux consuming virus and uninfected cells.
     infect <- beta * uTC * VLEC
 
-    # ODEs (eqs 1-3). In vitro lambda and kvir are fixed to zero, so their terms
+    # ODEs (eqs 1-3). In vitro kgrow_net_tumour and kvir are fixed to zero, so their terms
     # vanish; they are kept explicit to document the assumed-negligible processes.
-    d/dt(uTC) <- lambda * uTC - infect
+    d/dt(uTC) <- kgrow_net_tumour * uTC - infect
     d/dt(iTC) <- infect - delta * iTC
     d/dt(VLEC) <- -infect + delta * alpha * iTC - kvir * VLEC
 

@@ -74,7 +74,7 @@ model files. The structural equations are:
 | `k_lung`, `r`, `k_lung_lnode` (defaults) | NiO D 5.0 mg/kg fit | Table 6 |
 | `d/dt(solid) = -k_dis*solid + k_sol*ion` | dissolution | Equation 1 |
 | `d/dt(ion)   =  k_dis*solid - k_sol*ion` | solidification | Equation 1 |
-| `k_dis`, `k_sol` (defaults) | NiO B, artificial lysosomal solution | Table 3 |
+| `kdissolution`, `k_sol` (defaults) | NiO B, artificial lysosomal solution | Table 3 |
 
 All burdens below are expressed as a percentage of the administered dose, which
 the first-order model reproduces independently of absolute units: with a dose
@@ -105,7 +105,7 @@ knitr::kable(tab6, caption = "Table 6: pulmonary clearance and translocation rat
 
 # Table 3: in vitro dissolution fits (1/h).
 tab3 <- tibble::tribble(
-  ~particle, ~solution,            ~k_dis,    ~k_sol,
+  ~particle, ~solution,            ~kdissolution,    ~k_sol,
   "A", "Saline",                   3.4e-4,    8.8e-3,
   "A", "Pure water",               5.8e-4,    1.7e-2,
   "A", "H2O2 (200 umol/L)",        5.0e-4,    1.4e-2,
@@ -269,8 +269,8 @@ time trend rather than every group mean.
 ```{r dissolution-sim}
 mod_dis <- readModelDb("Shinohara_2017_nickelOxide_dissolution")
 
-solve_dis <- function(k_dis, k_sol, times) {
-  m <- mod_dis |> rxode2::ini(k_dis = k_dis, k_sol = k_sol)
+solve_dis <- function(kdissolution, k_sol, times) {
+  m <- mod_dis |> rxode2::ini(kdissolution = kdissolution, k_sol = k_sol)
   ev <- rxode2::et(amt = 1, cmt = "solid") |> rxode2::et(times)
   rxode2::rxSolve(m, ev, returnType = "data.frame")
 }
@@ -278,7 +278,7 @@ solve_dis <- function(k_dis, k_sol, times) {
 dis_grid <- seq(0, 216, by = 2)
 dis_traj <- tab3 |>
   rowwise() |>
-  reframe(particle = particle, solution = solution, solve_dis(k_dis, k_sol, dis_grid))
+  reframe(particle = particle, solution = solution, solve_dis(kdissolution, k_sol, dis_grid))
 ```
 
 ```{r figure-2, fig.cap = "Dissolved nickel fraction over 216 h for four NiO materials in six fluids. Reproduces Figure 2 of Shinohara 2017: only NiO B (wire) dissolves rapidly and essentially completely, and only in artificial lysosomal fluid."}
@@ -300,9 +300,9 @@ endpoints <- lyso |>
   rowwise() |>
   reframe(
     particle = particle,
-    fdis_24h = 100 * solve_dis(k_dis, k_sol, c(0, 24))$fdis[2],
-    fdis_216h = 100 * solve_dis(k_dis, k_sol, c(0, 216))$fdis[2],
-    fdis_equilibrium = 100 * k_dis / (k_dis + k_sol)
+    fdis_24h = 100 * solve_dis(kdissolution, k_sol, c(0, 24))$fdis[2],
+    fdis_216h = 100 * solve_dis(kdissolution, k_sol, c(0, 216))$fdis[2],
+    fdis_equilibrium = 100 * kdissolution / (kdissolution + k_sol)
   )
 endpoints |>
   mutate(across(where(is.numeric), ~ signif(.x, 3))) |>
@@ -351,11 +351,11 @@ iv_err <- tab6 |>
 # f() transcription error, which moves burdens by whole percent).
 stopifnot(all(iv_err$lung_err < 1e-2), all(iv_err$lnode_err < 1e-2))
 
-# 2. Dissolution equilibrium equals the closed-form k_dis/(k_dis+k_sol).
+# 2. Dissolution equilibrium equals the closed-form kdissolution/(kdissolution+k_sol).
 eq_err <- tab3 |>
   rowwise() |>
   reframe(
-    err = abs(solve_dis(k_dis, k_sol, c(0, 1e6))$fdis[2] - k_dis / (k_dis + k_sol))
+    err = abs(solve_dis(kdissolution, k_sol, c(0, 1e6))$fdis[2] - kdissolution / (kdissolution + k_sol))
   )
 stopifnot(all(eq_err$err < 1e-4))
 

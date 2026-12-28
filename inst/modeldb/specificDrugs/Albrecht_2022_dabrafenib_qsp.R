@@ -275,7 +275,7 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     # ---------------------------------------------------------------
     # CYP3A4 binding and catalytic rates for dabrafenib -> hydroxy-dabrafenib
     # ---------------------------------------------------------------
-    k1b <- 8.6349; label("CYP3A4 association rate constant for dabrafenib, k1b (L/mg/h)") # Supplementary_Code_2.m p.k1b = 8.6349; Table A1 k1b = 8.63
+    kon_cyp3a4 <- 8.6349; label("CYP3A4 association rate constant for dabrafenib, k1b (L/mg/h)") # Supplementary_Code_2.m p.k1b = 8.6349; Table A1 k1b = 8.63
     k1r <- 13.457; label("CYP3A4 dissociation rate constant for dabrafenib, k1r (1/h)") # Supplementary_Code_2.m p.k1r = 13.457; Table A1 k1r = 13.5
     k1f <- 2.7168; label("CYP3A4 catalytic conversion rate constant, dabrafenib to hydroxy-dabrafenib, k1f (1/h)") # Supplementary_Code_2.m p.k1f = 2.7168; Table A1 k1f = 2.72
 
@@ -313,14 +313,14 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     # ---------------------------------------------------------------
     k6b <- 5.7551; label("CYP3A4 baseline-substrate binding rate constant, k6b (1/h)") # Supplementary_Code_2.m p.k6b = 5.7551; Table A1 k6b = 5.76
     k6r <- 1.7941; label("CYP3A4 baseline-substrate dissociation rate constant, k6r (1/h)") # Supplementary_Code_2.m p.k6r = 1.7941; Table A1 k6r = 1.79
-    te <- 0.64989; label("Minimum baseline-occupied CYP3A4 threshold for induction, TE (mg/L)") # Supplementary_Code_2.m p.ET = 0.64989; Table A1 TE = 0.65
-    kt <- 0.60637; label("CYP3A4 mRNA translation rate constant, kt (1/h)") # Supplementary_Code_2.m p.kt = 0.60637; Table A1 kt = 0.61
+    cthreshold_induction <- 0.64989; label("Minimum baseline-occupied CYP3A4 threshold for induction, TE (mg/L)") # Supplementary_Code_2.m p.ET = 0.64989; Table A1 TE = 0.65
+    ktranslation_cyp3a4 <- 0.60637; label("CYP3A4 mRNA translation rate constant, kt (1/h)") # Supplementary_Code_2.m p.kt = 0.60637; Table A1 kt = 0.61
     kdeg_mrna <- 10.107; label("CYP3A4 mRNA degradation rate constant, kRNAdeg (1/h)") # Supplementary_Code_2.m p.kdegRNA = 10.107; Table A1 kRNAdeg = 10.107
 
     # ---------------------------------------------------------------
     # Metabolite excretion (urine and faeces)
     # ---------------------------------------------------------------
-    kfu <- 0.018096; label("First-order metabolite excretion rate constant, kFU (1/h)") # Supplementary_Code_2.m p.FU = 0.018096; Table A1 FU = 0.02 (table prints [-] unit; ODE uses 1/h)
+    kexcretion_metabolite <- 0.018096; label("First-order metabolite excretion rate constant, kFU (1/h)") # Supplementary_Code_2.m p.FU = 0.018096; Table A1 FU = 0.02 (table prints [-] unit; ODE uses 1/h)
   })
 
   model({
@@ -351,14 +351,14 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     ph_mm <- k3v * central_carbodab / (k3km + central_carbodab)
     cyp2c19_mm <- k4v * central_desmethyldab / (k4km + central_desmethyldab)
 
-    d0_use <- k1b * cyp3a4_free * central - k1r * cyp3a4_dab - k1f * cyp3a4_dab
+    d0_use <- kon_cyp3a4 * cyp3a4_free * central - k1r * cyp3a4_dab - k1f * cyp3a4_dab
     dh_use <- k2b * cyp3a4_free * central_ohdab - k2r * cyp3a4_ohdab - k2f * cyp3a4_ohdab
     dd_use <- k4b * cyp3a4_free * central_desmethyldab - k4r * cyp3a4_desmethyldab - k4f * cyp3a4_desmethyldab
     b_use <- k6b * cyp3a4_free - k6r * cyp3a4_baseline
     keton_use <- k5b * cyp3a4_free * central_ketoconazole - k5r * cyp3a4_ketoconazole - k5f * cyp3a4_ketoconazole
 
     # Threshold-gated baseline deficit driving CYP3A4 mRNA transcription
-    baseline_deficit <- te - cyp3a4_baseline
+    baseline_deficit <- cthreshold_induction - cyp3a4_baseline
     if (baseline_deficit < 0) {
       baseline_deficit <- 0
     }
@@ -366,7 +366,7 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     # 3. ODE system (Supplementary_Code_2.m states c(1)-c(23), excluding
     #    unused reference curve c(6)/c(17) and neglected c(10) = E_DC)
     # CYP3A4 free and baseline-occupied pools
-    d/dt(cyp3a4_free) <- kt * cyp3a4_mrna - d0_use - dh_use - dd_use - b_use - keton_use
+    d/dt(cyp3a4_free) <- ktranslation_cyp3a4 * cyp3a4_mrna - d0_use - dh_use - dd_use - b_use - keton_use
     d/dt(cyp3a4_baseline) <- b_use
 
     # Ketoconazole oral depot, central plasma concentration (mg/L), and CYP3A4 complex
@@ -378,21 +378,21 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     # Dabrafenib oral depot (mg), central concentration (mg/L), and CYP3A4 complexes
     d/dt(depot) <- -ka_dab * depot
     d/dt(central) <- ka_dab * depot / vc_dab - q_dab / vc_dab * (central - peripheral1) -
-      k1b * cyp3a4_free * central + k1r * cyp3a4_dab
+      kon_cyp3a4 * cyp3a4_free * central + k1r * cyp3a4_dab
     d/dt(cyp3a4_dab) <- d0_use
     d/dt(cyp3a4_ohdab) <- dh_use
     d/dt(cyp3a4_desmethyldab) <- dd_use
 
     # Dabrafenib metabolites (central concentrations in mg/L) and excretion
-    d/dt(central_ohdab) <- -kfu * central_ohdab - q_dab / vc_dab * (central_ohdab - peripheral1_ohdab) -
+    d/dt(central_ohdab) <- -kexcretion_metabolite * central_ohdab - q_dab / vc_dab * (central_ohdab - peripheral1_ohdab) -
       k2b * cyp3a4_free * central_ohdab + k2r * cyp3a4_ohdab + k1f * cyp3a4_dab
-    d/dt(central_carbodab) <- -kfu * central_carbodab - q_dab / vc_dab * (central_carbodab - peripheral1_carbodab) -
+    d/dt(central_carbodab) <- -kexcretion_metabolite * central_carbodab - q_dab / vc_dab * (central_carbodab - peripheral1_carbodab) -
       ph_mm + k2f * cyp3a4_ohdab
-    d/dt(central_desmethyldab) <- -kfu * central_desmethyldab -
+    d/dt(central_desmethyldab) <- -kexcretion_metabolite * central_desmethyldab -
       q_dab / vc_dab * (central_desmethyldab - peripheral1_desmethyldab) -
       cyp2c19_mm + ph_mm - k4b * cyp3a4_free * central_desmethyldab + k4r * cyp3a4_desmethyldab
-    d/dt(other_metabolites) <- -kfu * other_metabolites + cyp2c19_mm + k4f * cyp3a4_desmethyldab
-    d/dt(excretion) <- kfu * (central_ohdab + central_carbodab + central_desmethyldab + other_metabolites)
+    d/dt(other_metabolites) <- -kexcretion_metabolite * other_metabolites + cyp2c19_mm + k4f * cyp3a4_desmethyldab
+    d/dt(excretion) <- kexcretion_metabolite * (central_ohdab + central_carbodab + central_desmethyldab + other_metabolites)
 
     # Peripheral distribution compartments (mg/L)
     d/dt(peripheral1) <- q_dab / vp_dab * (central - peripheral1)
@@ -402,7 +402,7 @@ Albrecht_2022_dabrafenib_qsp <- function() {
 
     # CYP3A4 mRNA induction and smoothed translation diagnostic (Figure 4C-D)
     d/dt(cyp3a4_mrna) <- kst * baseline_deficit - kdeg_mrna * cyp3a4_mrna
-    d/dt(cyp3a4_translation) <- kt * cyp3a4_mrna - cyp3a4_translation
+    d/dt(cyp3a4_translation) <- ktranslation_cyp3a4 * cyp3a4_mrna - cyp3a4_translation
 
     # Analytic pre-dose equilibrium initial conditions for CYP3A4 (Appendix A)
     ef0 <- (k6r / k6b * etot0) / (1 + k6r / k6b)

@@ -92,7 +92,7 @@ FDA_2014_esomeprazole_oral <- function() {
   ini({
     # Absorption (Table 5)
     lmtt <- log(0.98); label("Mean transit time MTT (h)") # Table 5 'Mean transit time (h)' 0.98 (RSE 8.1%)
-    lnn <- log(9.11); label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)") # Table 5 'Number of transit compartments' 9.11 (RSE 25.8%)
+    lntr <- log(9.11); label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)") # Table 5 'Number of transit compartments' 9.11 (RSE 25.8%)
     lfdepot <- fixed(log(1)); label("Oral bioavailability F (fraction)") # Table 5 'Bioavailability' 1 FIX
 
     # Disposition (Table 5; CL/F and V/F)
@@ -104,7 +104,7 @@ FDA_2014_esomeprazole_oral <- function() {
     # the same convention as the sponsor's IV model). CL/F and frct carry
     # no IIV ('Not significant').
     etalmtt ~ 0.0961 # Table 5 IIV MTT 31% (RSE 56%); 0.31^2
-    etalnn ~ 0.3969 # Table 5 IIV number of transit compartments 63% (RSE 49%); 0.63^2
+    etalntr ~ 0.3969 # Table 5 IIV number of transit compartments 63% (RSE 49%); 0.63^2
     etalfdepot ~ 0.0841 # Table 5 IIV bioavailability 29% (RSE 29%); 0.29^2
     etalvc ~ 0.1225 # Table 5 IIV V/F 35% (RSE 35%); 0.35^2
 
@@ -116,7 +116,7 @@ FDA_2014_esomeprazole_oral <- function() {
     cpg <- HEPIMP_MILD + 2 * HEPIMP_MOD + 3 * HEPIMP_SEV
 
     mtt <- exp(lmtt + etalmtt)
-    nn <- exp(lnn + etalnn)
+    nn <- exp(lntr + etalntr)
     fdepot <- exp(lfdepot + etalfdepot)
     cl <- exp(lcl) * (1 - cov_hepimp_cl * cpg)
     vc <- exp(lvc + etalvc)

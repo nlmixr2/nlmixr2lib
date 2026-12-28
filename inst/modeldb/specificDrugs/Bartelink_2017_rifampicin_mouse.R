@@ -85,7 +85,7 @@ Bartelink_2017_rifampicin_mouse <- function() {
     label("Peripheral volume of distribution V2 (L/kg)") # S1a V2 = 0.19 L/kg [RSE 24%]
     lkamax <- log(5.45 * 24)
     label("Maximum absorption flux KAmax (mg/day/kg)") # S1a KAmax = 109 ug/h = 5.45 mg/kg/h for a 20 g mouse [RSE 28%]
-    lka50 <- log(11.05)
+    ldepot_amount50 <- log(11.05)
     label("Depot amount at half-maximal absorption KA50 (mg/kg)") # S1a KA50 = 221 ug = 11.05 mg/kg for a 20 g mouse [RSE 34%]
 
     # Mouse rifampicin drug effect on bacterial death: sigmoidal Emax (Eq. 7),
@@ -98,7 +98,7 @@ Bartelink_2017_rifampicin_mouse <- function() {
     label("Sigmoidicity of the concentration-effect relationship (unitless)") # S1c gamma = 0.23 [RSE 23%]
 
     # Growth / immune sub-model, shared with Bartelink_2017_tuberculosis_mouse.
-    kgrowth <- fixed(0.78)
+    kgrow <- fixed(0.78)
     label("Bacterial growth rate constant Kg (1/day)") # S1b Kgrowth = 0.78/day
     kdeath <- fixed(0.13)
     label("Natural bacterial death rate constant Kd (1/day)") # Methods Eq. 3-5: Kd = Kg - Knet = 0.78 - 0.65
@@ -129,7 +129,7 @@ Bartelink_2017_rifampicin_mouse <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     kamax <- exp(lkamax)
-    ka50 <- exp(lka50)
+    ka50 <- exp(ldepot_amount50)
     ec50 <- exp(lec50)
     emax <- exp(lemax)
     bmax <- exp(lbmax + etalbmax)
@@ -148,7 +148,7 @@ Bartelink_2017_rifampicin_mouse <- function() {
     immune_competent <- IMMUNE_STATE / 2
     kimmune <- kdoi * immune_competent
 
-    d/dt(bacteria) <- kgrowth * (1 - bacteria / bmax) * bacteria - (kdeath + kimmune + edrug) * bacteria
+    d/dt(bacteria) <- kgrow * (1 - bacteria / bmax) * bacteria - (kdeath + kimmune + edrug) * bacteria
     bacteria(0) <- exp(lbaseline + etalbaseline)
 
     log_cfu <- log10(bacteria + 1)

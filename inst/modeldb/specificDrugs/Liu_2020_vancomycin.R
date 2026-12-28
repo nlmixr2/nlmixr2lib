@@ -113,7 +113,7 @@ Liu_2020_vancomycin <- function() {
     # ------------------------------------------------------------------------
     lcl_renal <- log(3.749); label("Renal clearance at eGFR = 120 mL/min/1.73 m2 (L/h)")
     # Supplementary Data, CLR mean 4.3 (CV 56.2%): 4.3 / sqrt(1 + 0.562^2) = 3.749
-    lcl_nonren <- log(0.3230); label("Non-renal clearance intercept (L/h)")
+    lcl_nonrenal <- log(0.3230); label("Non-renal clearance intercept (L/h)")
     # Supplementary Data, CLINT mean 0.73 (CV 202.7%): 0.73 / sqrt(1 + 2.027^2) = 0.3230
     lvc <- log(107.0); label("Central volume at WT = 70 kg (L)")
     # Supplementary Data, VC mean 118.5 L (CV 47.6%): 118.5 / sqrt(1 + 0.476^2) = 107.0
@@ -124,7 +124,7 @@ Liu_2020_vancomycin <- function() {
     # Supplementary Data, CLR CV 56.2%: log(1 + 0.562^2) = 0.2745
     etalcl_renal ~ 0.2745
     # Supplementary Data, CLINT CV 202.7%: log(1 + 2.027^2) = 1.6309
-    etalcl_nonren ~ 1.6309
+    etalcl_nonrenal ~ 1.6309
     # Supplementary Data, VC CV 47.6%: log(1 + 0.476^2) = 0.2042
     etalvc ~ 0.2042
 
@@ -139,7 +139,7 @@ Liu_2020_vancomycin <- function() {
     # an intercept) clearance. VC and CLR were covariate-adjusted by normalized
     # weight (weight/70kg) and ... eGFR (eGFR/120 mL/min/1.73 m2), respectively."
     cl_renal <- exp(lcl_renal + etalcl_renal) * (CRCL / 120)
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonren <- exp(lcl_nonrenal + etalcl_nonrenal)
     cl <- cl_renal + cl_nonren
     vc <- exp(lvc + etalvc) * (WT / 70)
 

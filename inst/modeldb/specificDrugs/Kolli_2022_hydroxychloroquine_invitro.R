@@ -109,7 +109,7 @@ Kolli_2022_hydroxychloroquine_invitro <- function() {
     t_cyt <- fixed(40e-4); label("Cytosol layer thickness T_cyt (cm)") # Table II, measured
     v_bas <- fixed(0.25); label("Basolateral compartment volume V_bas (mL)") # Table II, measured
     v_lys_pct <- fixed(8); label("Lysosomal volume as percentage of cellular volume (%)") # Table II [39]
-    sa_insert <- fixed(0.33); label("Transwell insert surface area SA_insert (cm^2)") # Table II, measured
+    sainsert <- fixed(0.33); label("Transwell insert surface area SA_insert (cm^2)") # Table II, measured
     ph_pcl <- fixed(7.2); label("Periciliary layer pH (unitless)") # Table II [37]
     ph_cyt <- fixed(7.2); label("Cytosol pH (unitless)") # Table II
     ph_bas <- fixed(7.4); label("Basolateral medium pH (unitless)") # Table II
@@ -132,9 +132,9 @@ Kolli_2022_hydroxychloroquine_invitro <- function() {
     beta_ngml <- beta_lys * mw_hcq * 1000
 
     # Compartment volumes (mL = cm^3) and total spherical lysosome surface area (cm^2)
-    v_muc <- t_muc * sa_insert
-    v_pcl <- t_pcl * sa_insert
-    v_cell_tot <- t_cyt * sa_insert
+    v_muc <- t_muc * sainsert
+    v_pcl <- t_pcl * sainsert
+    v_cell_tot <- t_cyt * sainsert
     v_lys <- v_cell_tot * (v_lys_pct / 100)
     v_cyt <- v_cell_tot - v_lys
     sa_lys <- v_lys * 6 / d_lys_cm
@@ -220,11 +220,11 @@ Kolli_2022_hydroxychloroquine_invitro <- function() {
 
     # Mass fluxes in ng/min, converted to ug/min via * 1e-3
     # Mucus-PCL diffusion uses T_muc in both equations to conserve mass (per Supplement 1 code)
-    flux_muc_pcl <- (dc_min * sa_insert / t_muc) * (C_mucus - C_pcl)
-    flux_pcl_cyt <- sa_insert * (j_pcl_cyt * C_pcl - j_cyt_pcl * C_cytosol)
-    flux_bas_cyt <- sa_insert * (j_bas_cyt * C_basal - j_cyt_bas * C_cytosol)
+    flux_muc_pcl <- (dc_min * sainsert / t_muc) * (C_mucus - C_pcl)
+    flux_pcl_cyt <- sainsert * (j_pcl_cyt * C_pcl - j_cyt_pcl * C_cytosol)
+    flux_bas_cyt <- sainsert * (j_bas_cyt * C_basal - j_cyt_bas * C_cytosol)
     flux_cyt_lys <- sa_lys * (j_cyt_lys * C_cytosol - j_lys_cyt * C_lysosome)
-    flux_pgp <- vmax_pgp * sa_insert * (fn_cyt * C_cytosol) / (km_pgp + fn_cyt * C_cytosol)
+    flux_pgp <- vmax_pgp * sainsert * (fn_cyt * C_cytosol) / (km_pgp + fn_cyt * C_cytosol)
 
     # ODEs for drug amounts (ug) equivalent to Eqs. 12-16
     d/dt(mucus) <- -flux_muc_pcl * 1e-3

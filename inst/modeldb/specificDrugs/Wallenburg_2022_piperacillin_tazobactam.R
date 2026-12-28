@@ -190,13 +190,13 @@ Wallenburg_2022_piperacillin_tazobactam <- function() {
     # Structural parameters: Table 2 'Final model' column, identical to the
     # supplementary control stream $THETA. Flows and volumes refer to a
     # fat-free mass of 58.2 kg (a 1.80 m, 70 kg male; Methods).
-    lcl_nonren <- log(4.11); label("Piperacillin non-renal clearance at FFM 58.2 kg (L/h)") # Table 2 'theta CLnon-renal' 4.11 (95% CI 3.04-5.40); $THETA(1)
+    lcl_nonrenal <- log(4.11); label("Piperacillin non-renal clearance at FFM 58.2 kg (L/h)") # Table 2 'theta CLnon-renal' 4.11 (95% CI 3.04-5.40); $THETA(1)
     cov_crcl_cl_renal <- 0.0613; label("Piperacillin renal clearance per unit of 24-h urine creatinine clearance (L/h/(mL/min))") # Table 2 'theta factor CLrenal' 0.0613 (0.0541-0.0697); $THETA(2); 7.11 L/h at 116 mL/min
     lvc <- log(29.7); label("Piperacillin central volume V1 at FFM 58.2 kg (L)") # Table 2 V1 29.7 (25.7-31.4); $THETA(3)
     lvp <- log(4.26); label("Piperacillin peripheral volume V2 at FFM 58.2 kg (L)") # Table 2 V2 4.26 (2.22-7.63); $THETA(4)
     lq <- log(3.27); label("Piperacillin inter-compartmental clearance Q at FFM 58.2 kg (L/h)") # Table 2 Q 3.27 (2.41-4.19); $THETA(5)
 
-    lcl_nonren_taz <- log(2.49); label("Tazobactam non-renal clearance at FFM 58.2 kg (L/h)") # Table 2 'theta CLnon-renal' 2.49 (1.75-3.32); $THETA(6)
+    lcl_nonrenal_taz <- log(2.49); label("Tazobactam non-renal clearance at FFM 58.2 kg (L/h)") # Table 2 'theta CLnon-renal' 2.49 (1.75-3.32); $THETA(6)
     cov_crcl_cl_renal_taz <- 0.0674; label("Tazobactam renal clearance per unit of 24-h urine creatinine clearance (L/h/(mL/min))") # Table 2 'theta factor CLrenal' 0.0674 (0.0631-0.0723); $THETA(7); 7.82 L/h at 116 mL/min
     lvc_taz <- log(30.3); label("Tazobactam central volume V1 at FFM 58.2 kg (L)") # Table 2 V1 30.3 (26.4-34.5); $THETA(8)
     lvp_taz <- log(4.56); label("Tazobactam peripheral volume V2 at FFM 58.2 kg (L)") # Table 2 V2 4.56 (2.35-8.30); $THETA(9)
@@ -213,7 +213,7 @@ Wallenburg_2022_piperacillin_tazobactam <- function() {
     # drugs (control stream: ETA(1) on CLPIP and CLTAZ, ETA(2) on V1PIP and
     # V1TAZ, ETA(3) on V2PIP and V2TAZ). Variances are the control stream
     # $OMEGA; Table 2 reports them as sqrt(exp(omega^2) - 1).
-    etalcl_nonren ~ 0.651 # $OMEGA 0.651; Table 2 IIV CLnon-renal 95.8% = sqrt(exp(0.651)-1)
+    etalcl_nonrenal ~ 0.651 # $OMEGA 0.651; Table 2 IIV CLnon-renal 95.8% = sqrt(exp(0.651)-1)
     etalvc ~ 0.177 # $OMEGA 0.177; Table 2 IIV V1 44.0% = sqrt(exp(0.177)-1)
     etalvp ~ 2.51 # $OMEGA 2.51; Table 2 IIV V2 336% = sqrt(exp(2.51)-1)
 
@@ -249,12 +249,12 @@ Wallenburg_2022_piperacillin_tazobactam <- function() {
     cl_renal <- cov_crcl_cl_renal * CRCL * exp(etaiov_lcl_renal)
     cl_renal_taz <- cov_crcl_cl_renal_taz * CRCL * exp(etaiov_lcl_renal)
 
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * allo_cl
+    cl_nonren <- exp(lcl_nonrenal + etalcl_nonrenal) * allo_cl
     vc <- exp(lvc + etalvc) * allo_v
     vp <- exp(lvp + etalvp) * allo_v
     q <- exp(lq) * allo_q
 
-    cl_nonren_taz <- exp(lcl_nonren_taz + etalcl_nonren) * allo_cl
+    cl_nonren_taz <- exp(lcl_nonrenal_taz + etalcl_nonrenal) * allo_cl
     vc_taz <- exp(lvc_taz + etalvc) * allo_v
     vp_taz <- exp(lvp_taz + etalvp) * allo_v
     q_taz <- exp(lq_taz) * allo_q

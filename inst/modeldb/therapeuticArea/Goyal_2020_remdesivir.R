@@ -142,13 +142,13 @@ Goyal_2020_remdesivir <- function() {
     label("Plasma remdesivir elimination rate kc (1/day)") # Table S3: kc = 29 1/day
     lka <- fixed(log(1.2))
     label("Intracellular NTP elimination rate ka (1/day)") # Table S3: ka = 1.2 1/day
-    lV1 <- fixed(log(2.84))
+    lv_plasma_molar <- fixed(log(2.84))
     label("Plasma volume/molar-mass factor V1 (L)") # Table S3: V1 = 2.84 L
-    lV2 <- fixed(log(0.12))
+    lv_ntp_molar <- fixed(log(0.12))
     label("NTP volume/molar-mass factor V2 (L)") # Table S3: V2 = 0.12 L
 
     # Assumed in vivo potency (varied by the user; default = high potency).
-    lEC50 <- fixed(log(0.8))
+    lec50 <- fixed(log(0.8))
     label("Assumed in vivo intracellular EC50; override to 8 or 80 for medium or low potency (uM)") # Methods/Fig 4: EC50 = 0.8, 8, 80 uM
 
     # =======================================================================
@@ -178,7 +178,7 @@ Goyal_2020_remdesivir <- function() {
     lrcoef <- fixed(log(10))
     label("Hill coefficient r of the acquired killing term (unitless)") # Table S1/Methods: r = 10 (best model)
 
-    lS0 <- fixed(log(1e7))
+    lcells_susceptible0 <- fixed(log(1e7))
     label("Initial susceptible target cells S(tinit) (cells)") # Methods: S(tinit) = 1e7 cells
     lI0 <- fixed(log(1))
     label("Initial infected cells I(tinit) (cells)") # Methods: I(tinit) = 1 cell
@@ -190,9 +190,9 @@ Goyal_2020_remdesivir <- function() {
     kpa <- exp(lkpa)
     kc <- exp(lkc)
     ka <- exp(lka)
-    V1 <- exp(lV1)
-    V2 <- exp(lV2)
-    EC50 <- exp(lEC50)
+    V1 <- exp(lv_plasma_molar)
+    V2 <- exp(lv_ntp_molar)
+    EC50 <- exp(lec50)
     beta <- exp(lbeta)
     delta <- exp(ldelta)
     kexp <- exp(lkexp)
@@ -204,7 +204,7 @@ Goyal_2020_remdesivir <- function() {
     phi <- exp(lphi)
     deltaE <- exp(ldeltaE)
     rcoef <- exp(lrcoef)
-    S0 <- exp(lS0)
+    S0 <- exp(lcells_susceptible0)
     I0 <- exp(lI0)
     M10 <- exp(lM10)
 

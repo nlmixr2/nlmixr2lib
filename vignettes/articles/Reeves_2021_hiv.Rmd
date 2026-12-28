@@ -86,11 +86,11 @@ The per-parameter provenance is recorded inline in
 | `lbeta` ($\beta$) | `-4.31 * log(10)` (`4.898e-5` uL/virion/day) | Table S2 (`log10(beta)_pop = -4.31`, RSE 2.95%) |
 | `lrho` ($\pi$, coded as `rho`) | `1.33 * log(10)` (`21.38` virions/cell/day) | Table S2 (`log10(pi)_pop = 1.33`, RSE 16.51%) |
 | `lkappa` ($\kappa$) | `log(0.42)` `(cells/uL)^-h/day` | Table S2 (`kappa_pop = 0.42`, RSE 39.14%) |
-| `lh` ($h$) | `log(0.15)` unitless | Table S2 (`h_pop = 0.15`, RSE 17.73%) |
+| `lkilling_exponent` ($h$) | `log(0.15)` unitless | Table S2 (`h_pop = 0.15`, RSE 17.73%) |
 | `lgamma` ($\gamma$) | `fixed(log(23))` 1/day | Methods Section 4.2 & Table S3 caption (Ramratnam et al. 1999) |
 | `lV0` ($V_0$) | `fixed(log(0.01))` copies/mL | Methods Section 4.2 & Table S3 caption (`V(-tdet) = 0.01 copies/mL`) |
 | `etaltdet` | `0.2704` (`0.52^2`) | Table S2 (`omega_tdet = 0.52`, RSE 11.46%) |
-| `etalh` | `0.0484` (`0.22^2`) | Table S2 (`omega_h = 0.22`, RSE 41.45%) |
+| `etalkilling_exponent` | `0.0484` (`0.22^2`) | Table S2 (`omega_h = 0.22`, RSE 41.45%) |
 | `etaldeltaS` | `2.0164` (`1.42^2`) | Table S2 (`omega_deltaS = 1.42`, RSE 16.48%) |
 | `etalbeta` | `1.972836` (`(0.61 * log(10))^2`) | Table S2 (`omega_log10beta = 0.61`, RSE 12.16%) |
 | `etalrho` | `1.325475` (`(0.50 * log(10))^2`) | Table S2 (`omega_log10pi = 0.50`, RSE 16.43%) |
@@ -329,7 +329,7 @@ indiv_params <- s3 |>
     etalbeta = log10beta * log(10) - th[["lbeta"]],
     etalrho = log10pi * log(10) - th[["lrho"]],
     etalkappa = log(kappa) - th[["lkappa"]],
-    etalh = log(h) - th[["lh"]]
+    etalkilling_exponent = log(h) - th[["lkilling_exponent"]]
   )
 
 ev_s3 <- expand.grid(id = s3$id, time = seq(0, 105, by = 0.25)) |>

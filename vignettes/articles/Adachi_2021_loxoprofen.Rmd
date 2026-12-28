@@ -91,7 +91,7 @@ paragraph following the equations.
 | `kpr` / `kpr_m1`     | 1.15 / 1.49 | not tabulated; set equal to `kph` (single in silico Kp, see Errata) |
 | `clr` / `clr_m1`     | 0.10 / 1.1 L/h | Table 2, 'Renal clearance' |
 | `vh` / `vr`          | 1.5 / 0.28 L | Methods: 'liver (1.5 L) and kidney (0.28 L) volumes' |
-| `qh` / `qr`          | 96.6 / 96.6 L/h | Methods: 'blood flow rates ... (96.6 L/h)' |
+| `q_hepatic` / `q_renal`          | 96.6 / 96.6 L/h | Methods: 'blood flow rates ... (96.6 L/h)' |
 | Eqs 1-7 (gut/liver/central/kidney, parent + metabolite) | n/a | Methods equation images 1-7 |
 
 # Typical-value simulation

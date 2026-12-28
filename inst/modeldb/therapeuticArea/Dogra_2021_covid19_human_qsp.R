@@ -239,17 +239,17 @@ Dogra_2021_covid19_human_qsp <- function() {
     # ---- Viral dynamics and transport (Table 2, fixed from reduced-model fit) ----
     kInfect <- fixed(4.05); label("Infection rate of target cells (mL/virion/day)") # Table 2 'I'
     Pv <- fixed(19.03); label("Virus production rate in infected cells (virion/cell/day)") # Table 2 'Pv'
-    D1 <- fixed(0.15); label("Cytopathic death rate of infected cells (1/day)") # Table 2 'D1'
+    kdeath_infected <- fixed(0.15); label("Cytopathic death rate of infected cells (1/day)") # Table 2 'D1'
     lamLM <- fixed(1.31); label("Viral elimination rate by macrophages in LRT (1/day)") # Table 2 'lambda_LMphi'
     lamMM <- fixed(4.24); label("Viral elimination rate by macrophages in MPS (1/day)") # Table 2 'lambda_MMphi'
     C1 <- fixed(0.73); label("URT to LRT viral transport rate (1/day)") # Table 2 'C1'
     C2 <- fixed(0.0016); label("URT to GI viral transport rate (1/day)") # Table 2 'C2'
-    A1 <- fixed(0.33); label("Viral pulmonary absorption rate LRT to plasma (1/day)") # Table 2 'A1'
+    k_absorption_lrt_plasma <- fixed(0.33); label("Viral pulmonary absorption rate LRT to plasma (1/day)") # Table 2 'A1'
     A2 <- fixed(1.24); label("Viral intestinal absorption rate GI to MPS (1/day)") # Table 2 'A2'
-    HA <- fixed(19.2); label("Hepatic artery-mediated viral transport rate (1/day)") # Table 2 'HA'
+    k_transport_hepatic_artery <- fixed(19.2); label("Hepatic artery-mediated viral transport rate (1/day)") # Table 2 'HA'
     HV <- fixed(17.8); label("Hepatic vein-mediated viral transport rate (1/day)") # Table 2 'HV'
-    RA <- fixed(8.5); label("Renal artery-mediated viral transport rate (1/day)") # Table 2 'RA'
-    RV <- fixed(12.07); label("Renal vein-mediated viral transport rate (1/day)") # Table 2 'RV'
+    k_transport_renal_artery <- fixed(8.5); label("Renal artery-mediated viral transport rate (1/day)") # Table 2 'RA'
+    k_transport_renal_vein <- fixed(12.07); label("Renal vein-mediated viral transport rate (1/day)") # Table 2 'RV'
     COA <- fixed(7.2); label("Coronary artery-mediated viral transport rate (1/day)") # Table 2 'COA'
     COV <- fixed(9.3); label("Coronary vein-mediated viral transport rate (1/day)") # Table 2 'COV'
     CAA <- fixed(0.97); label("Carotid artery-mediated viral transport rate (1/day)") # Table 2 'CAA'
@@ -320,46 +320,46 @@ Dogra_2021_covid19_human_qsp <- function() {
 
     # ---- Upper respiratory tract (URT), eqs 1-3 ----
     d/dt(yUH) <- -kInfect * yUH * vU
-    d/dt(yUI) <- kInfect * yUH * vU - D1 * yUI - DCD8 * yUI * CD8a
+    d/dt(yUI) <- kInfect * yUH * vU - kdeath_infected * yUI - DCD8 * yUI * CD8a
     d/dt(vU) <- Pv * yUI / supp - C1 * vU - C2 * vU - DAb * vU * Ab
 
     # ---- Lower respiratory tract (LRT), eqs 4-6 ----
     d/dt(yLH) <- -kInfect * yLH * vL
-    d/dt(yLI) <- kInfect * yLH * vL - D1 * yLI - DCD8 * yLI * CD8a
-    d/dt(vL) <- Pv * yLI / supp + C1 * vU - A1 * vL - DAb * vL * Ab - lamLM * vL
+    d/dt(yLI) <- kInfect * yLH * vL - kdeath_infected * yLI - DCD8 * yLI * CD8a
+    d/dt(vL) <- Pv * yLI / supp + C1 * vU - k_absorption_lrt_plasma * vL - DAb * vL * Ab - lamLM * vL
 
     # ---- Interferon (innate immunity), eq 7 ----
     d/dt(IFN) <- GIFN + PIFN * (yUI + yLI) - DIFN * IFN
 
     # ---- Gastrointestinal tract (GI), eqs 8-10 ----
     d/dt(yGH) <- -kInfect * yGH * vG
-    d/dt(yGI) <- kInfect * yGH * vG - D1 * yGI - DCD8 * yGI * CD8a
+    d/dt(yGI) <- kInfect * yGH * vG - kdeath_infected * yGI - DCD8 * yGI * CD8a
     d/dt(vG) <- Pv * yGI / supp + C2 * vU - A2 * vG - DAb * vG * Ab
 
     # ---- Mononuclear phagocytic system (MPS = liver + spleen), eqs 11-13 ----
     d/dt(yMH) <- -kInfect * yMH * vM
-    d/dt(yMI) <- kInfect * yMH * vM - D1 * yMI - DCD8 * yMI * CD8a
-    d/dt(vM) <- Pv * yMI / supp + A2 * vG + HA * vP - HV * vM - Eexcr * vM -
+    d/dt(yMI) <- kInfect * yMH * vM - kdeath_infected * yMI - DCD8 * yMI * CD8a
+    d/dt(vM) <- Pv * yMI / supp + A2 * vG + k_transport_hepatic_artery * vP - HV * vM - Eexcr * vM -
       DAb * vM * Ab - lamMM * vM
 
     # ---- Heart, eqs 14-16 ----
     d/dt(yHH) <- -kInfect * yHH * vH
-    d/dt(yHI) <- kInfect * yHH * vH - D1 * yHI - DCD8 * yHI * CD8a
+    d/dt(yHI) <- kInfect * yHH * vH - kdeath_infected * yHI - DCD8 * yHI * CD8a
     d/dt(vH) <- Pv * yHI / supp + COA * vP - COV * vH - DAb * vH * Ab
 
     # ---- Kidneys, eqs 17-19 ----
     d/dt(yKH) <- -kInfect * yKH * vK
-    d/dt(yKI) <- kInfect * yKH * vK - D1 * yKI - DCD8 * yKI * CD8a
-    d/dt(vK) <- Pv * yKI / supp + RA * vP - RV * vK - DAb * vK * Ab
+    d/dt(yKI) <- kInfect * yKH * vK - kdeath_infected * yKI - DCD8 * yKI * CD8a
+    d/dt(vK) <- Pv * yKI / supp + k_transport_renal_artery * vP - k_transport_renal_vein * vK - DAb * vK * Ab
 
     # ---- Brain, eqs 20-22 ----
     d/dt(yBH) <- -kInfect * yBH * vB
-    d/dt(yBI) <- kInfect * yBH * vB - D1 * yBI - DCD8 * yBI * CD8a
+    d/dt(yBI) <- kInfect * yBH * vB - kdeath_infected * yBI - DCD8 * yBI * CD8a
     d/dt(vB) <- Pv * yBI / supp + CAA * vP - JV * vB - DAb * vB * Ab
 
     # ---- Plasma free virus, eq 23 ----
-    d/dt(vP) <- A1 * vL + HV * vM + RV * vK + COV * vH + JV * vB -
-      HA * vP - RA * vP - COA * vP - CAA * vP - DAb * vP * Ab
+    d/dt(vP) <- k_absorption_lrt_plasma * vL + HV * vM + k_transport_renal_vein * vK + COV * vH + JV * vB -
+      k_transport_hepatic_artery * vP - k_transport_renal_artery * vP - COA * vP - CAA * vP - DAb * vP * Ab
 
     # ---- Naive antigen-presenting cells per organ, eqs 24-30 ----
     # Re-equilibration term -GAPC*(APC-APCbar)/(1+|APC-APCbar|) holds each

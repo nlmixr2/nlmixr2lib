@@ -149,14 +149,14 @@ Lee_2022_IDP73152_dog_pbpk <- function() {
     # --- Disposition ---
     fu <- fixed(0.0547)
     label("Fraction unbound in plasma (unitless)") # Results 3.1.2 fu,p
-    bp <- fixed(1.45)
+    bpr <- fixed(1.45)
     label("Blood-to-plasma concentration ratio (unitless)") # Results 3.1.2 BP
     cluint <- fixed(108)
     label("Whole-liver unbound intrinsic clearance (L/h)") # Results 3.1.3 CLu,int,H (microsomes)
     # --- Oral absorption (CAT model) ---
     ka_base <- fixed(1.83342)
     label("Human segmental absorption rate constant (1/h)") # Papp 31.2e-6 cm/s A-to-B [Results 3.1.1] -> Eq 14 Peff 3.896e-4 cm/s -> Eq 15 ka=2*Peff/1.53cm
-    sf <- fixed(1.31)
+    fscale_absorption_species <- fixed(1.31)
     label("Inter-species absorption scaling factor (unitless)") # Section 3.3.2 fitted (Eq 17)
     asf <- fixed(1)
     label("Large-intestine absorption scale factor (unitless)") # not applied for this species, ASF=1 (Section 2.4.2)
@@ -205,8 +205,8 @@ Lee_2022_IDP73152_dog_pbpk <- function() {
     # (duodenum, jejunum, ileum) uses ka_base * SF; large intestine (cecum,
     # colon) multiplies by ASF. For human and dog ASF = 1; for the reference
     # human SF = 1 as well, so the same expressions serve every species.
-    ka_si <- ka_base * sf
-    ka_li <- ka_base * sf * asf
+    ka_si <- ka_base * fscale_absorption_species
+    ka_li <- ka_base * fscale_absorption_species * asf
 
     # Concentrations (mg/L = ug/mL). Blood pools: amount / volume = blood conc.
     # Tissues: amount / volume = tissue conc; the venous blood leaving a tissue
@@ -234,20 +234,20 @@ Lee_2022_IDP73152_dog_pbpk <- function() {
     absorption <- ka_si * (duodenum + jejunum + ileum) + ka_li * (cecum + colon)
 
     # Perfusion-limited tissues (Appendix A): Vt dCt/dt = Qt (Cart - Ct BP/Kp).
-    d/dt(adipose) <- q_adipose * (c_arterial - c_adipose * bp / kp_adipose)
-    d/dt(brain) <- q_brain * (c_arterial - c_brain * bp / kp_brain)
-    d/dt(heart) <- q_heart * (c_arterial - c_heart * bp / kp_heart)
-    d/dt(kidney) <- q_kidney * (c_arterial - c_kidney * bp / kp_kidney)
-    d/dt(muscle) <- q_muscle * (c_arterial - c_muscle * bp / kp_muscle)
-    d/dt(skin) <- q_skin * (c_arterial - c_skin * bp / kp_skin)
-    d/dt(testis) <- q_testis * (c_arterial - c_testis * bp / kp_testis)
+    d/dt(adipose) <- q_adipose * (c_arterial - c_adipose * bpr / kp_adipose)
+    d/dt(brain) <- q_brain * (c_arterial - c_brain * bpr / kp_brain)
+    d/dt(heart) <- q_heart * (c_arterial - c_heart * bpr / kp_heart)
+    d/dt(kidney) <- q_kidney * (c_arterial - c_kidney * bpr / kp_kidney)
+    d/dt(muscle) <- q_muscle * (c_arterial - c_muscle * bpr / kp_muscle)
+    d/dt(skin) <- q_skin * (c_arterial - c_skin * bpr / kp_skin)
+    d/dt(testis) <- q_testis * (c_arterial - c_testis * bpr / kp_testis)
 
     # Lung (Appendix A): Cart replaced by Cven, blood flow = cardiac output.
-    d/dt(lung) <- q_co * (c_venous - c_lung * bp / kp_lung)
+    d/dt(lung) <- q_co * (c_venous - c_lung * bpr / kp_lung)
 
     # Spleen = gut + spleen: perfusion-limited, plus the oral absorption input;
     # drains (portal) into the liver.
-    d/dt(spleen) <- q_spleen * (c_arterial - c_spleen * bp / kp_spleen) +
+    d/dt(spleen) <- q_spleen * (c_arterial - c_spleen * bpr / kp_spleen) +
       absorption
 
     # Liver (Appendix A): hepatic-artery arterial inflow + portal inflow from
@@ -255,29 +255,29 @@ Lee_2022_IDP73152_dog_pbpk <- function() {
     # elimination of unbound drug (Eq 9 intrinsic clearance; Kp is the Eq 11
     # extraction-corrected operative value).
     d/dt(liver) <- q_hepatic_artery * c_arterial +
-      q_spleen * c_spleen * bp / kp_spleen -
-      q_liver * c_liver * bp / kp_liver -
+      q_spleen * c_spleen * bpr / kp_spleen -
+      q_liver * c_liver * bpr / kp_liver -
       cluint * fu * c_liver / kp_liver
 
     # Venous blood (Appendix A): returns from the eight tissues that drain to
     # venous (spleen drains to liver instead), the flow-through rest of body,
     # minus the cardiac output to the lung.
-    d/dt(venous) <- q_adipose * c_adipose * bp / kp_adipose +
-      q_brain * c_brain * bp / kp_brain +
-      q_heart * c_heart * bp / kp_heart +
-      q_kidney * c_kidney * bp / kp_kidney +
-      q_liver * c_liver * bp / kp_liver +
-      q_muscle * c_muscle * bp / kp_muscle +
-      q_skin * c_skin * bp / kp_skin +
-      q_testis * c_testis * bp / kp_testis +
+    d/dt(venous) <- q_adipose * c_adipose * bpr / kp_adipose +
+      q_brain * c_brain * bpr / kp_brain +
+      q_heart * c_heart * bpr / kp_heart +
+      q_kidney * c_kidney * bpr / kp_kidney +
+      q_liver * c_liver * bpr / kp_liver +
+      q_muscle * c_muscle * bpr / kp_muscle +
+      q_skin * c_skin * bpr / kp_skin +
+      q_testis * c_testis * bpr / kp_testis +
       q_rest * c_arterial -
       q_co * c_venous
 
     # Arterial blood (Appendix A): lung outflow minus arterial outflow.
-    d/dt(arterial) <- q_co * (c_lung * bp / kp_lung - c_arterial)
+    d/dt(arterial) <- q_co * (c_lung * bpr / kp_lung - c_arterial)
 
     # Observation: plasma concentration = venous blood concentration / BP.
-    Cc <- c_venous / bp
+    Cc <- c_venous / bpr
     Cc ~ prop(propSd)
   })
 }

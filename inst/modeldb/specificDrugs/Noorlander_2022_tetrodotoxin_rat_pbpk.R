@@ -148,7 +148,7 @@ Noorlander_2022_tetrodotoxin_rat_pbpk <- function() {
     # Hepatic clearance -- measured in primary male Sprague-Dawley rat
     # hepatocytes (Results p. 131) and scaled via Houston (1994).
     # =====================================================================
-    clint_hep <- fixed(1.6e-7)  ; label("In vitro rat hepatocyte intrinsic clearance (mL/min/10^6 cells)")       # Results p. 131 & Supp A, CLintHep = 0.00000016
+    clint_hepatic <- fixed(1.6e-7)  ; label("In vitro rat hepatocyte intrinsic clearance (mL/min/10^6 cells)")       # Results p. 131 & Supp A, CLintHep = 0.00000016
     cell_dl   <- fixed(135000)  ; label("Rat hepatocellularity (10^6 cells/kg)")                                 # Methods p. 128 & Supp A, CellDL = 135*1000
 
     # =====================================================================
@@ -194,7 +194,7 @@ Noorlander_2022_tetrodotoxin_rat_pbpk <- function() {
 
     # Hepatic intrinsic clearance (L/h):
     # CellDL (10^6 cells/kg) * VL (kg) * CLintHep (mL/min/10^6 cells) * 60 min/h * 1e-3 L/mL
-    clint <- cell_dl * v_liver * (clint_hep * 60 * 1e-3)
+    clint <- cell_dl * v_liver * (clint_hepatic * 60 * 1e-3)
 
     # Glomerular filtration rate (L/h) and whole-kidney active Vmax (umol/h):
     # VmaxTTX = (VmaxTTXc / 1e6 umol/pmol) * 60 min/h * SF (mg/g) * VK (L ~ kg) * 1000 g/kg

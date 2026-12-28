@@ -63,7 +63,7 @@ The table collects the main entries.
 
 | Equation / parameter | Value | Source |
 |----------------------|-------|--------|
-| Growth rate `kgrowth` (Kg) | 0.78 /day | S1b; adapted from Gill et al. |
+| Growth rate `kgrow` (Kg) | 0.78 /day | S1b; adapted from Gill et al. |
 | Natural death `kdeath` (Kd) | 0.13 /day | Kd = Kg - Knet = 0.78 - 0.65 (Methods Eq. 3-5) |
 | Carrying capacity `lbmax` (Bmax) | 7.91 log10 CFU | S1b |
 | Inoculum (`lbaseline`) | 3.78 log10 CFU | S1b |

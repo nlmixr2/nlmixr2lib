@@ -76,8 +76,8 @@ directly against the authors' deposited MATLAB code (`simRHM_WT.m`,
 
 | Parameter / equation | Value | Units | Models | Source location |
 |---|---|---|---|---|
-| `r_p` ($r_P$) | `0.75` | `1/h` | All 4 | Table 2; `simRHM_WT.m` `p.r` |
-| `r_a` ($r_A$) | `0.675` | `1/h` | All 4 | Table 3; `simRHM_WT.m` `p.rp` |
+| `kgrow_phage_sensitive` ($r_P$) | `0.75` | `1/h` | All 4 | Table 2; `simRHM_WT.m` `p.r` |
+| `kgrow_antibiotic_sensitive` ($r_A$) | `0.675` | `1/h` | All 4 | Table 3; `simRHM_WT.m` `p.rp` |
 | `kc` ($K_C$) | `1e10` | `CFU/g` | All 4 | Table 2; `simRHM_WT.m` `p.Kc` |
 | `mu1` ($\mu_1$) | `2.85e-8` | `fraction` | All 4 | Table 3; `simRHM_WT.m` `p.m` |
 | `mu2` ($\mu_2$) | `2.85e-8` | `fraction` | All 4 | Table 3; `simRHM_WT.m` `p.m2` |
@@ -87,7 +87,7 @@ directly against the authors' deposited MATLAB code (`simRHM_WT.m`,
 | `pc` ($P_C$, PS) | `1.5e7` | `PFU/g` | PS | Table 2 (PS); `simRPS_WT.m` `p.Pc` |
 | `beta` ($\beta$) | `100` | `unitless` | All 4 | Table 2; `rhmODE.m` uses `p.beta = 100` directly |
 | `kdecay_phage` ($\omega$) | `0.07` | `1/h` | All 4 | Table 2; `simRHM_WT.m` `p.w` |
-| `epsilon` ($\varepsilon$) | `8.2e-8` | `g/(h*cell)` | All 4 | Table 2; `simRHM_WT.m` `p.ep` |
+| `kkill_immune` ($\varepsilon$) | `8.2e-8` | `g/(h*cell)` | All 4 | Table 2; `simRHM_WT.m` `p.ep` |
 | `kd_imm` ($K_D$) | `4.1e7` | `CFU/g` | All 4 | Table 2; `simRHM_WT.m` `p.Kd` |
 | `alpha` ($\alpha$) | `0.97` | `1/h` | All 4 | Table 2; `simRHM_WT.m` `p.a` |
 | `ki` ($K_I$) | `2.4e7` | `cell/g` | All 4 | Table 2; `RHM_WT.m` `Ki` |
@@ -644,7 +644,7 @@ plot_dynamics(
   `A* = AI/0` due to typesetting/OCR corruption of $\theta$; the deposited
   MATLAB code (`simRHM_WT.m`) confirms `A_star = I / theta`, i.e., zero-order
   input rate $A_I = A^* \theta$.
-* **Rounding precision of `ec50_bp` and `r_a`**: Table 3 prints `ECBP = 4.070 ug/mL`,
+* **Rounding precision of `ec50_bp` and `kgrow_antibiotic_sensitive`**: Table 3 prints `ECBP = 4.070 ug/mL`,
   whereas the deposited MATLAB code (`extended_model/immunocompetent/simRHM_WT.m`)
   uses `p.ec_bp = 4.0707`; the packaged partial-resistance model uses the code's
   `4.0707`. Figure 2's caption rounds `rA` to `0.67 h^-1`, whereas Table 3 and

@@ -69,11 +69,11 @@ The per-parameter origin is recorded as an in-file comment next to each
 | Equation / parameter | Imipenem | Relebactam | Source location |
 |----------------------|----------|------------|-----------------|
 | `lvc` (median Vd, L/kg) | `log(0.326184)` | `log(0.164431)` | Table 2 'Vd (L/kg)': 0.34 +/- 0.1 (0.21-0.63) / 0.19 +/- 0.11 (0.08-0.53); log-normal median `mean / sqrt(1 + CV^2)` |
-| `lcl_nonren` (median NR CL, L/h) | `log(5.808769)` | `log(0.675640)` | Table 2 'NR CL (mL/min)': 100.5 +/- 28 (53-160) / 11.7 +/- 3.3 (11.2-12.2), x 60/1000 to L/h, converted to log-normal median |
+| `lcl_nonrenal` (median NR CL, L/h) | `log(5.808769)` | `log(0.675640)` | Table 2 'NR CL (mL/min)': 100.5 +/- 28 (53-160) / 11.7 +/- 3.3 (11.2-12.2), x 60/1000 to L/h, converted to log-normal median |
 | `lsc_crrt` (median SC, unitless) | `log(0.980581)` | `log(0.999201)` | Table 2 'Sieving coefficient': 1 +/- 0.2 (0-1) / 1 +/- 0.04 (0-1), derived from ex vivo Table 1 |
 | `lfu` (median free fraction, unitless) | `log(0.784465)` | `log(0.755558)` | Table 2 'Free Fraction': 0.8 +/- 0.16 (0-1) / 0.78 +/- 0.2 (0-1) |
 | `etalvc` (variance) | `0.082966` (CV 29.41%) | `0.289066` (CV 57.89%) | Table 2 'Vd (L/kg)' `log(1 + (SD/mean)^2)` |
-| `etalcl_nonren` (variance) | `0.074757` (CV 27.86%) | `0.076547` (CV 28.21%) | Table 2 'NR CL (mL/min)' `log(1 + (SD/mean)^2)` |
+| `etalcl_nonrenal` (variance) | `0.074757` (CV 27.86%) | `0.076547` (CV 28.21%) | Table 2 'NR CL (mL/min)' `log(1 + (SD/mean)^2)` |
 | `etalsc_crrt` (variance) | `0.039221` (CV 20.00%) | `0.001599` (CV 4.00%) | Table 2 'Sieving coefficient' `log(1 + (SD/mean)^2)` |
 | `etalfu` (variance) | `0.039221` (CV 20.00%) | `0.063675` (CV 25.64%) | Table 2 'Free Fraction' `log(1 + (SD/mean)^2)` |
 | `propSd` | `fixed(0)` | `fixed(0)` | Not reported (Monte Carlo simulation study) |
@@ -696,7 +696,7 @@ stopifnot(
   are clamped at 1 (`min(..., 1)`) to honour Table 2's physical `(0-1)` upper
   limit.
 - **Untruncated IIV and weight correlations.** The packaged nlmixr2 models
-  carry standard untruncated log-normal IIV on `lvc`, `lcl_nonren`,
+  carry standard untruncated log-normal IIV on `lvc`, `lcl_nonrenal`,
   `lsc_crrt` and `lfu`, without hard-clipping `Vd` or `NR CL` inside `model()`
   and without the Crystal Ball covariate-parameter correlations reported for
   imipenem (`r^2 = 0.17` between weight and `Vd`, `r^2 = 0.013` between weight

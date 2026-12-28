@@ -102,7 +102,7 @@ Navid_2013_acetaminophen_pbpk <- function() {
     # =====================================================================
     bw <- fixed(70)
     label("Body weight (kg)") # Normal APAP metabolism: 'The average person was assumed to weigh 70 kg'
-    bp <- fixed(1)
+    bpr <- fixed(1)
     label("Blood:plasma ratio for APAP (unitless)") # Normal APAP metabolism: 'The BP value for APAP was set to one (Poulin and Theil, 2002a)'
 
     v_adipose <- fixed(8372)
@@ -291,18 +291,18 @@ Navid_2013_acetaminophen_pbpk <- function() {
     c_ven <- venous / vl_ven
     c_liver <- liver / vl_liver
 
-    co_adipose <- adipose / vl_adipose / (kp_adipose / bp)
-    co_bone <- bone / vl_bone / (kp_bone / bp)
-    co_brain <- brain / vl_brain / (kp_brain / bp)
-    co_gut <- gut / vl_gut / (kp_gut / bp)
-    co_heart <- heart / vl_heart / (kp_heart / bp)
-    co_kidney <- kidney / vl_kidney / (kp_kidney / bp)
-    co_liver <- liver / vl_liver / (kp_liver / bp)
-    co_lung <- lung / vl_lung / (kp_lung / bp)
-    co_muscle <- muscle / vl_muscle / (kp_muscle / bp)
-    co_other <- other / vl_other / (kp_other / bp)
-    co_skin <- skin / vl_skin / (kp_skin / bp)
-    co_spleen <- spleen / vl_spleen / (kp_spleen / bp)
+    co_adipose <- adipose / vl_adipose / (kp_adipose / bpr)
+    co_bone <- bone / vl_bone / (kp_bone / bpr)
+    co_brain <- brain / vl_brain / (kp_brain / bpr)
+    co_gut <- gut / vl_gut / (kp_gut / bpr)
+    co_heart <- heart / vl_heart / (kp_heart / bpr)
+    co_kidney <- kidney / vl_kidney / (kp_kidney / bpr)
+    co_liver <- liver / vl_liver / (kp_liver / bpr)
+    co_lung <- lung / vl_lung / (kp_lung / bpr)
+    co_muscle <- muscle / vl_muscle / (kp_muscle / bpr)
+    co_other <- other / vl_other / (kp_other / bpr)
+    co_skin <- skin / vl_skin / (kp_skin / bpr)
+    co_spleen <- spleen / vl_spleen / (kp_spleen / bpr)
 
     # =====================================================================
     # Hepatic metabolic fluxes (mmol/min), Eq5. Oxidation forms NAPQI.

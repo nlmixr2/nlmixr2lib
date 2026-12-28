@@ -95,7 +95,7 @@ Bartelink_2017_rifapentine_mouse <- function() {
     label("Sigmoidicity of the concentration-effect relationship (unitless)") # S1c gamma = 0.86 [RSE 19%]
 
     # Growth / immune sub-model, shared with Bartelink_2017_tuberculosis_mouse.
-    kgrowth <- fixed(0.78)
+    kgrow <- fixed(0.78)
     label("Bacterial growth rate constant Kg (1/day)") # S1b Kgrowth = 0.78/day
     kdeath <- fixed(0.13)
     label("Natural bacterial death rate constant Kd (1/day)") # Methods Eq. 3-5: Kd = Kg - Knet = 0.78 - 0.65
@@ -146,7 +146,7 @@ Bartelink_2017_rifapentine_mouse <- function() {
     immune_competent <- IMMUNE_STATE / 2
     kimmune <- kdoi * immune_competent
 
-    d/dt(bacteria) <- kgrowth * (1 - bacteria / bmax) * bacteria - (kdeath + kimmune + edrug) * bacteria
+    d/dt(bacteria) <- kgrow * (1 - bacteria / bmax) * bacteria - (kdeath + kimmune + edrug) * bacteria
     bacteria(0) <- exp(lbaseline + etalbaseline)
 
     log_cfu <- log10(bacteria + 1)

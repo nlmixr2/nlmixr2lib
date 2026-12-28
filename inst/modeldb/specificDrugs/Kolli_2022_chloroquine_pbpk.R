@@ -161,7 +161,7 @@ Kolli_2022_chloroquine_pbpk <- function() {
     # Absorption, metabolism, clearance, and P-gp (Table V, Human CQ column)
     lka <- log(5e-3); label("Oral absorption rate constant K_oral (1/min)") # Table V row 'K_oral', Human CQ = 5E-3 (27.4% CV), optimized
     lfdepot <- fixed(log(1)); label("Oral fraction absorbed F_oral (fraction)") # Table V row 'F_oral', Human CQ = 1 [36]
-    lcl_liv <- log(11.1); label("Hepatic unbound clearance CL_Liv (mL/min)") # Table V row 'CL_Liv', Human CQ = 11.1 (81.6% CV), optimized
+    lcl_liver <- log(11.1); label("Hepatic unbound clearance CL_Liv (mL/min)") # Table V row 'CL_Liv', Human CQ = 11.1 (81.6% CV), optimized
     gfr <- fixed(90); label("Glomerular filtration rate GFR (mL/min)") # Table V row 'GFR', Human CQ = 90
     vmax_kid <- fixed(515); label("Renal active secretion Vmax_kid (ng/mL/min)") # Table V row 'Vmax_kid', Human CQ = 515 (same as rodent)
     km_kid <- fixed(3.2e5); label("Renal active secretion Km_kid (ng/mL)") # Table V row 'Km_kid', Human CQ = 3.2E5 (same as rodent)
@@ -181,7 +181,7 @@ Kolli_2022_chloroquine_pbpk <- function() {
     # Percent cardiac output (%Q, Table III & Table IV, Human)
     q_brain_pct <- fixed(11.4); label("Brain blood flow as percentage of cardiac output (%)") # Table III row 'Brain' [31]
     q_heart_pct <- fixed(4.0); label("Heart blood flow as percentage of cardiac output (%)") # Table III row 'Heart' [31]
-    q_kid_pct <- fixed(17.5); label("Kidney blood flow as percentage of cardiac output (%)") # Table III row 'Kidney' [31]
+    q_kidney_pct <- fixed(17.5); label("Kidney blood flow as percentage of cardiac output (%)") # Table III row 'Kidney' [31]
     q_skin_pct <- fixed(5.8); label("Skin blood flow as percentage of cardiac output (%)") # Table III row 'Skin' [31]
     q_gi_pct <- fixed(17.6); label("GI blood flow as percentage of cardiac output (%)") # Table III row 'GI' [31]
     q_spleen_pct <- fixed(0.5); label("Spleen blood flow as percentage of cardiac output (%)") # Table III row 'Spleen' [31]
@@ -195,7 +195,7 @@ Kolli_2022_chloroquine_pbpk <- function() {
     # Percent tissue volumes (%V, Table III, Human)
     v_brain_pct <- fixed(2.0); label("Brain tissue volume as percentage of body weight (%)") # Table III row 'Brain' [31]
     v_heart_pct <- fixed(0.5); label("Heart tissue volume as percentage of body weight (%)") # Table III row 'Heart' [31]
-    v_kid_pct <- fixed(0.4); label("Kidney tissue volume as percentage of body weight (%)") # Table III row 'Kidney' [31]
+    v_kidney_pct <- fixed(0.4); label("Kidney tissue volume as percentage of body weight (%)") # Table III row 'Kidney' [31]
     v_skin_pct <- fixed(3.7); label("Skin tissue volume as percentage of body weight (%)") # Table III row 'Skin' [31]
     v_gi_pct <- fixed(1.7); label("GI tissue volume as percentage of body weight (%)") # Table III row 'GI' [31]
     v_spleen_pct <- fixed(0.21); label("Spleen tissue volume as percentage of body weight (%)") # Table III row 'Spleen' [31]
@@ -267,7 +267,7 @@ Kolli_2022_chloroquine_pbpk <- function() {
 
     # Estimated and transformed PK parameters
     ka <- exp(lka)
-    cl_liv <- exp(lcl_liv)
+    cl_liv <- exp(lcl_liver)
     bp_fu <- bpr / fu
 
     kp_brain <- exp(lkp_brain)
@@ -331,7 +331,7 @@ Kolli_2022_chloroquine_pbpk <- function() {
     q_ta <- q_ta_pct * q_total / 100
     q_brain <- q_brain_pct * q_total / 100
     q_heart <- q_heart_pct * q_total / 100
-    q_kid <- q_kid_pct * q_total / 100
+    q_kid <- q_kidney_pct * q_total / 100
     q_gi <- q_gi_pct * q_total / 100
     q_spleen <- q_spleen_pct * q_total / 100
     q_liver <- q_liver_pct * q_total / 100
@@ -339,14 +339,14 @@ Kolli_2022_chloroquine_pbpk <- function() {
     q_skin <- q_skin_pct * q_total / 100
     q_slow <- q_slow_pct * q_total / 100
     q_other <- (100 - (q_ua_pct + q_ca_pct + q_ta_pct + q_brain_pct +
-      q_heart_pct + q_kid_pct + q_skin_pct + q_gi_pct + q_spleen_pct +
+      q_heart_pct + q_kidney_pct + q_skin_pct + q_gi_pct + q_spleen_pct +
       q_liver_pct + q_muscle_pct + q_slow_pct)) * q_total / 100
 
     # Systemic organ volumes (mL; assuming tissue density 1 g/mL so 70 kg = 70000 mL)
     bw_ml <- bw_ref * 1000
     v_brain <- v_brain_pct * bw_ml / 100
     v_heart <- v_heart_pct * bw_ml / 100
-    v_kid <- v_kid_pct * bw_ml / 100
+    v_kid <- v_kidney_pct * bw_ml / 100
     v_gi <- v_gi_pct * bw_ml / 100
     v_spleen <- v_spleen_pct * bw_ml / 100
     v_liver <- v_liver_pct * bw_ml / 100
@@ -355,7 +355,7 @@ Kolli_2022_chloroquine_pbpk <- function() {
     v_slow <- v_slow_pct * bw_ml / 100
     v_arterial <- v_arterial_pct * bw_ml / 100
     v_venous <- v_venous_pct * bw_ml / 100
-    v_other <- -v_lung_total + (100 - (v_brain_pct + v_heart_pct + v_kid_pct +
+    v_other <- -v_lung_total + (100 - (v_brain_pct + v_heart_pct + v_kidney_pct +
       v_gi_pct + v_spleen_pct + v_liver_pct + v_muscle_pct + v_skin_pct +
       v_slow_pct + v_arterial_pct + v_venous_pct)) * bw_ml / 100
 

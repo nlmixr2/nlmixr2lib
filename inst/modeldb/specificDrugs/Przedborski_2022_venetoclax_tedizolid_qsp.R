@@ -337,11 +337,11 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     k0_bak <- 84.164288956134570 / 12
     label("Basal Bak production rate, k_0_Bak (nM/h)") # Table G: 1.17e-1 nM/min (= 7.0137 nM/h); myPars(13)/12
 
-    K1 <- 1.729787988695099
+    khalf_myc_mcl1 <- 1.729787988695099
     label("Half-saturation constant for c-Myc upregulation of Mcl-1, K1; normalized to untreated c-Myc (unitless)") # Table G: 1.73 [c-Myc]_0; myPars(14)
     n1 <- 3.438405173378365
     label("Hill coefficient for c-Myc upregulation of Mcl-1, n1 (unitless)") # Table G: 3.44; myPars(29)
-    K2 <- 0.014757110602751
+    khalf_myc_bcl2 <- 0.014757110602751
     label("Half-saturation constant for c-Myc upregulation of Bcl-2, K2; normalized to untreated c-Myc (unitless)") # Table G: 0.0148 [c-Myc]_0; myPars(51)
     n2 <- 1.019986323110426
     label("Hill coefficient for c-Myc upregulation of Bcl-2, n2 (unitless)") # Table G: 1.02; myPars(50)
@@ -353,7 +353,7 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     label("Half-saturation constant for c-Myc inhibition of Bcl-2, K4; normalized to untreated c-Myc (unitless)") # Table G: 3.15 [c-Myc]_0; myPars(15)
     n4 <- 8.080797703919686
     label("Hill coefficient for c-Myc inhibition of Bcl-2, n4 (unitless)") # Table G: 8.08; myPars(30)
-    K5 <- 0.602022914394669
+    khalf_myc_bim <- 0.602022914394669
     label("Half-saturation constant for c-Myc upregulation of Bim, K5; normalized to untreated c-Myc (unitless)") # Table G: 0.602 [c-Myc]_0; myPars(16)
     n5 <- 2.721147803974464
     label("Hill coefficient for c-Myc upregulation of Bim, n5 (unitless)") # Table G: 2.72; myPars(33)
@@ -373,7 +373,7 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     label("Half-saturation constant for Chop inhibition of Bcl-2, K9; normalized to untreated Chop (unitless)") # Table G: 20.2 [Chop]_0; myPars(19)
     n9 <- 10.536611750584026
     label("Hill coefficient for Chop inhibition of Bcl-2, n9 (unitless)") # Table G: 10.5; myPars(31)
-    K10 <- 14.705005047381947
+    khalf_chop_bim <- 14.705005047381947
     label("Half-saturation constant for Chop upregulation of Bim, K10; normalized to untreated Chop (unitless)") # Table G: 14.7 [Chop]_0; myPars(20)
     n10 <- 3.706640794850193
     label("Hill coefficient for Chop upregulation of Bim, n10 (unitless)") # Table G: 3.71; myPars(32)
@@ -381,11 +381,11 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     label("Half-saturation constant for Chop upregulation of Bax, K11; normalized to untreated Chop (unitless)") # Table G: 25.6 [Chop]_0; myPars(21)
     n11 <- 3.922800957032131
     label("Hill coefficient for Chop upregulation of Bax, n11 (unitless)") # Table G: 3.92; myPars(34)
-    K12 <- 1.950200147859286
+    khalf_chop_bak <- 1.950200147859286
     label("Half-saturation constant for Chop upregulation of Bak, K12; normalized to untreated Chop (unitless)") # Table G: 1.95 [Chop]_0; myPars(22)
     n12 <- 4.620362679300571
     label("Hill coefficient for Chop upregulation of Bak, n12 (unitless)") # Table G: 4.62; myPars(36)
-    K13 <- 0.735094861939094
+    khalf_ven_bax <- 0.735094861939094
     label("Half-saturation constant for venetoclax inhibition of Bax, K13; normalized to ven_ref (unitless)") # Table G: 0.735 [ABT-199]_0; myPars(23)
     n13 <- 2.060800458146430
     label("Hill coefficient for venetoclax inhibition of Bax, n13 (unitless)") # Table G: 2.06; myPars(38)
@@ -394,7 +394,7 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     label("Background cellular proliferation rate, lambda_0 (1/h)") # Table G: 0.0442 /h; myPars(26)/12
     lambda_bcl2 <- 0.846708465943897 / 12
     label("Bcl-2-dependent cellular proliferation rate, lambda_Bcl2 (1/h)") # Table G: 0.0706 /h; myPars(24)/12
-    K14 <- 1.858928933236780
+    khalf_bcl2_proliferation <- 1.858928933236780
     label("Half-saturation constant for Bcl-2 proliferation term, K14; normalized to bcl2_0 (unitless)") # Table G: 1.86 [Bcl-2]_0; myPars(28)
     n14 <- 6.699538751856998
     label("Hill coefficient for Bcl-2 proliferation term, n14 (unitless)") # Table G: 6.70; myPars(44)
@@ -494,17 +494,17 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     # Transcription-factor-dependent maximal production rates from uncoupled
     # QSS at [c-Myc] = [Chop] = 1 (S1 Text Eq. B.1; Make_manuscript_plots.m
     # lines 363-393).
-    k_mcl1 <- (d_mcl1 * mcl1_0 - k0_mcl1) * (1 + K1^n1) * (1 + 1 / K8^n8)
-    k_bcl2 <- (d_bcl2 * bcl2_0 - k0_bcl2) * (1 + 1 / K4^n4) * (1 + 1 / K9^n9) * (1 + K2^n2)
+    k_mcl1 <- (d_mcl1 * mcl1_0 - k0_mcl1) * (1 + khalf_myc_mcl1^n1) * (1 + 1 / K8^n8)
+    k_bcl2 <- (d_bcl2 * bcl2_0 - k0_bcl2) * (1 + 1 / K4^n4) * (1 + 1 / K9^n9) * (1 + khalf_myc_bcl2^n2)
     k_bim <- (d_bim * bim_0 - k0_bim) / (
-      (1 - 1 / (K5^n5 + 1)) * (1 / (K10^n10 + 1)) / (1 + (1 / K3)^n3) + 1 / (K5^n5 + 1)
+      (1 - 1 / (khalf_myc_bim^n5 + 1)) * (1 / (khalf_chop_bim^n10 + 1)) / (1 + (1 / K3)^n3) + 1 / (khalf_myc_bim^n5 + 1)
     )
     k_bax <- (d_bax * bax_0 - k0_bax) *
       (1 + 1 / K11^n11 + 1 / K6^n6 + 1 / (K11^n11 * K6^n6)) /
       (1 / K11^n11 + 1 / K6^n6 + 1 / (K11^n11 * K6^n6))
     k_bak <- (d_bak * bak_0 - k0_bak) *
-      (1 + 1 / K12^n12 + 1 / K7^n7 + 1 / (K12^n12 * K7^n7)) /
-      (1 / K12^n12 + 1 / K7^n7 + 1 / (K12^n12 * K7^n7))
+      (1 + 1 / khalf_chop_bak^n12 + 1 / K7^n7 + 1 / (khalf_chop_bak^n12 * K7^n7)) /
+      (1 / khalf_chop_bak^n12 + 1 / K7^n7 + 1 / (khalf_chop_bak^n12 * K7^n7))
 
     # -------------------------------------------------------------------------
     # 2. Intracellular drug exposures and discrete delays (S1 Text Section A.1)
@@ -558,14 +558,14 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     #    integratingfunction_combination_ABT_Ted_no_feedback.m)
     # -------------------------------------------------------------------------
     # (1) Free Mcl-1 (Eq. A.18)
-    d/dt(mcl1) <- k_mcl1 * cm^n1 / (K1^n1 + cm^n1) / (1 + (ch / K8)^n8) + k0_mcl1 -
+    d/dt(mcl1) <- k_mcl1 * cm^n1 / (khalf_myc_mcl1^n1 + cm^n1) / (1 + (ch / K8)^n8) + k0_mcl1 -
       kf_mcl1_bim * mcl1 * bim + kr_mcl1_bim * mcl1_bim -
       kf_mcl1_bax * mcl1 * abax + kr_mcl1_bax * mcl1_abax -
       kf_mcl1_bak * mcl1 * abak + kr_mcl1_bak * mcl1_abak -
       k11 * mcl1 * acasp3 - d_mcl1 * mcl1
 
     # (2) Free Bcl-2 (Eq. A.19)
-    d/dt(bcl2) <- k_bcl2 * cm^n2 / (K2^n2 + cm^n2) / (1 + (cm / K4)^n4) / (1 + (ch / K9)^n9) +
+    d/dt(bcl2) <- k_bcl2 * cm^n2 / (khalf_myc_bcl2^n2 + cm^n2) / (1 + (cm / K4)^n4) / (1 + (ch / K9)^n9) +
       k0_bcl2 -
       kf_bcl2_bim * bcl2 * bim + kr_bcl2_bim * bcl2_bim -
       kf_bcl2_bax * bcl2 * abax + kr_bcl2_bax * bcl2_abax -
@@ -574,8 +574,8 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
       kf_ven_bcl2 * bcl2 * ven_int + kr_ven_bcl2 * bcl2_ven
 
     # (3) Free Bim (Eq. A.20)
-    h_myc_bim <- cm^n5 / (K5^n5 + cm^n5)
-    d/dt(bim) <- k_bim * ((1 - h_myc_bim) * ch^n10 / (K10^n10 + ch^n10) / (1 + (cm / K3)^n3) + h_myc_bim) +
+    h_myc_bim <- cm^n5 / (khalf_myc_bim^n5 + cm^n5)
+    d/dt(bim) <- k_bim * ((1 - h_myc_bim) * ch^n10 / (khalf_chop_bim^n10 + ch^n10) / (1 + (cm / K3)^n3) + h_myc_bim) +
       k0_bim - d_bim * bim -
       kf_mcl1_bim * mcl1 * bim + kr_mcl1_bim * mcl1_bim -
       kf_bcl2_bim * bcl2 * bim + kr_bcl2_bim * bcl2_bim -
@@ -584,11 +584,11 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
 
     # (4) Free inactive Bax (Eq. A.21)
     bax_tf <- (ch / K11)^n11 + (cm / K6)^n6 + (ch / K11)^n11 * (cm / K6)^n6
-    d/dt(bax) <- k_bax * bax_tf / (1 + bax_tf) / (1 + (ven_tot_norm / K13)^n13) + k0_bax -
+    d/dt(bax) <- k_bax * bax_tf / (1 + bax_tf) / (1 + (ven_tot_norm / khalf_ven_bax)^n13) + k0_bax -
       d_bax * bax - kf_bax_bim * bim * bax + kr_bax_bim * bim_bax
 
     # (5) Free inactive Bak (Eq. A.22)
-    bak_tf <- (ch / K12)^n12 + (cm / K7)^n7 + (ch / K12)^n12 * (cm / K7)^n7
+    bak_tf <- (ch / khalf_chop_bak)^n12 + (cm / K7)^n7 + (ch / khalf_chop_bak)^n12 * (cm / K7)^n7
     d/dt(bak) <- k_bak * bak_tf / (1 + bak_tf) + k0_bak -
       d_bak * bak - kf_bak_bim * bim * bak + kr_bak_bim * bim_bak
 
@@ -670,7 +670,7 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     acasp3_frac <- max(acasp3 / (casp3 + acasp3), 0)
     r_prolif <- (
       lambda_0 +
-        lambda_bcl2 * bcl2_rel^n14 / (K14^n14 + bcl2_rel^n14) +
+        lambda_bcl2 * bcl2_rel^n14 / (khalf_bcl2_proliferation^n14 + bcl2_rel^n14) +
         lambda_cmyc * cm^n15 / (K15^n15 + cm^n15)
     ) / (1 + (ted_norm / K16)^n16)
     r_death <- omega_casp3 * acasp3_frac^n17 / (K17^n17 + acasp3_frac^n17)

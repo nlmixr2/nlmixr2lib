@@ -221,7 +221,7 @@ Zhao_2021_diazinon_rat_pbpk <- function() {
     label("Fraction of oral dose absorbed (fraction)") # Methods: fa = 0.8 in rat (Poet et al. 2004)
     kas <- fixed(0.10)
     label("First-order absorption rate, stomach -> liver (1/h)") # Methods: KaS = 0.1 /h for rat (Poet et al. 2004)
-    ksi <- fixed(0.48)
+    k_stomach_intestine <- fixed(0.48)
     label("First-order transfer rate, stomach -> intestine (1/h)") # Methods: KsI = 0.48 /h both species (Poet et al. 2004)
     kai <- fixed(0.59)
     label("First-order absorption rate, intestine -> liver (1/h)") # Methods: KaI = 0.59 /h both species (Poet et al. 2004)
@@ -332,9 +332,9 @@ Zhao_2021_diazinon_rat_pbpk <- function() {
     #    the DZN loss term and the DZN->DZO reaction); the supplement's
     #    'CLDZO' in that term is a transcription typo (see vignette Errata).
     # -------------------------------------------------------------------
-    d/dt(a_stomach) <- -(kas + ksi) * a_stomach
+    d/dt(a_stomach) <- -(kas + k_stomach_intestine) * a_stomach
     f(a_stomach) <- fa
-    d/dt(a_intestine) <- ksi * a_stomach - kai * a_intestine
+    d/dt(a_intestine) <- k_stomach_intestine * a_stomach - kai * a_intestine
 
     d/dt(a_liver_dzn) <- kas * a_stomach + kai * a_intestine +
       ql * (cb_dzn - cvl_dzn) - r_dzn_dzo - r_dzn_imhp

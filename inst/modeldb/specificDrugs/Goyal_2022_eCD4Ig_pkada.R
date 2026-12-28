@@ -110,7 +110,7 @@ Goyal_2022_eCD4Ig_pkada <- function() {
     label("Basal ADA production rate lambdad (not stated)") # Table S5: lambda_d = 4.4
     ltau <- log(9.3)
     label("Delay before ADA expansion tau (day)") # Table S5: tau = 9.3
-    ld50 <- log(0.08)
+    lec50_ada_feedback <- log(0.08)
     label("eCD4Ig concentration for half-maximal ADA-production feedback d50 (ug/mL)") # Table S5: d50 = 0.08
 
     cd <- fixed(0.0495)
@@ -130,7 +130,7 @@ Goyal_2022_eCD4Ig_pkada <- function() {
     etalb50 ~ 0.99^2 # Table S5: SD(b50) = 0.99
     etalrd ~ 0.58^2 # Table S5: SD(rd) = 0.58
     etaltau ~ 0.02^2 # Table S5: SD(tau) = 0.02
-    etald50 ~ 2.3^2 # Table S5: SD(d50) = 2.3
+    etalec50_ada_feedback ~ 2.3^2 # Table S5: SD(d50) = 2.3
 
     # Additive residual SDs on the log10 eCD4Ig and log10 ADA observations
     # (Methods: epsilon_A, epsilon_B ~ N(0, sigma^2)); magnitudes not reported.
@@ -149,7 +149,7 @@ Goyal_2022_eCD4Ig_pkada <- function() {
     rd <- exp(lrd + etalrd)
     lambdad <- exp(llambdad + etallambdad)
     tau <- exp(ltau + etaltau)
-    d50 <- exp(ld50 + etald50)
+    d50 <- exp(lec50_ada_feedback + etalec50_ada_feedback)
 
     fb <- 60 * WT # blood volume (mL)
 

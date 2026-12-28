@@ -194,8 +194,8 @@ clh_paper <- c(mouse = 1.36, rat = 1.69, dog = 0.53, human = 0.20)
 clh_check <- do.call(rbind, lapply(sp_names, function(sp) {
   x <- th[[sp]]
   q_li <- unname(x[["q_liver"]])
-  clh <- q_li * x[["bp"]] * x[["fu"]] * x[["cluint"]] /
-    (q_li * x[["bp"]] + x[["fu"]] * x[["cluint"]])
+  clh <- q_li * x[["bpr"]] * x[["fu"]] * x[["cluint"]] /
+    (q_li * x[["bpr"]] + x[["fu"]] * x[["cluint"]])
   data.frame(
     species = sp,
     clh_Lh = clh,

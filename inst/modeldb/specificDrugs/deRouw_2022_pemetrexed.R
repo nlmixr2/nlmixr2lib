@@ -73,7 +73,7 @@ deRouw_2022_pemetrexed <- function() {
     # in L/h. Supplementary Table S1 labels Q1 and Q2 'mL/min', repeating the
     # same table-template unit typo present in de Rouw 2021 Table S1; both are
     # L/h as verified against the de Rouw 2021 control stream and Figure S2.
-    lcl_nonren <- log(0.79); label("Non-renal clearance CLNR for 70 kg (L/h)") # Supplement Table S1 'CLnon-renal (L/h)' = 0.79 (24% RSE); main text Results
+    lcl_nonrenal <- log(0.79); label("Non-renal clearance CLNR for 70 kg (L/h)") # Supplement Table S1 'CLnon-renal (L/h)' = 0.79 (24% RSE); main text Results
     lcl_renal <- log(3.32); label("Renal clearance CLR at CKD-EPI eGFR 75 mL/min (L/h)") # Supplement Table S1 'CLrenal (L/h)' = 3.32 (6% RSE); main text Results
     lvc <- log(7.73); label("Central volume V1 for 70 kg (L)") # Supplement Table S1 'V1 (L)' = 7.73 (5% RSE)
     lq <- log(4.81); label("Intercompartmental clearance Q1 (central-peripheral1) for 70 kg (L/h)") # Supplement Table S1 'Q1 (mL/min)' = 4.81 (11% RSE); L/h per de Rouw 2021 code and Fig S2
@@ -108,7 +108,7 @@ deRouw_2022_pemetrexed <- function() {
   model({
     # Total clearance: weight-scaled non-renal arm plus renal arm linear in the
     # BSA-de-indexed CKD-EPI eGFR; exponential IIV on total clearance.
-    cl_nonren <- exp(lcl_nonren) * (WT / 70)^cov_wt_cl
+    cl_nonren <- exp(lcl_nonrenal) * (WT / 70)^cov_wt_cl
     cl_renal <- exp(lcl_renal) * (CRCL / crcl_ref)
     cl <- (cl_nonren + cl_renal) * exp(etalcl)
 

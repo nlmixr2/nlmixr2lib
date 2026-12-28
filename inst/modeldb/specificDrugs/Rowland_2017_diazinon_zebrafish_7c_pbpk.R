@@ -134,11 +134,11 @@ Rowland_2017_diazinon_zebrafish_7c_pbpk <- function() {
     # Sec. 3.1 p. 12). Default chemical: diazinon (log10 Kow = 3.81,
     # hepatic clearance parameter 0.25/3600 = 6.944444e-5 uL/s).
     # For 1,2-dichloroethane, override log_kow = 1.48 and
-    # k_met = 2.67925e-6 uL/s (9 hr^-1 kg^-1 * 0.0010717 kg / 3600).
+    # kmet = 2.67925e-6 uL/s (9 hr^-1 kg^-1 * 0.0010717 kg / 3600).
     # -----------------------------------------------------------------
     log_kow <- fixed(3.81)
     label("Base-10 log octanol-water partition coefficient log10(Kow) (unitless)") # Supplement Sec. 3.1 p. 12: diazinon log10 Kow = 3.81
-    k_met <- fixed(6.944444e-5)
+    kmet <- fixed(6.944444e-5)
     label("Hepatic metabolic clearance parameter kmet (uL/s)") # Supplement Sec. 3.1 p. 12: diazinon 0.25 hr^-1 = 6.944444e-5; Eqs. S6 and S17 require uL/s
     c_water <- fixed(10)
     label("Constant ambient water exposure concentration CH2O (umol/L)") # Supplement Sec. 3.1 p. 12: CH2O = 10 uM
@@ -201,7 +201,7 @@ Rowland_2017_diazinon_zebrafish_7c_pbpk <- function() {
     d/dt(a_liver) <- q_liver * (c_arterial - c_liver / kp_liver) +
       q_gonads * (c_gonads / kp_gonads - c_liver / kp_liver) +
       q_rapidly_perfused * (c_rapidly_perfused / kp_rapidly_perfused - c_liver / kp_liver) -
-      k_met * (c_liver / kp_liver)
+      kmet * (c_liver / kp_liver)
     d/dt(a_arterial) <- alpha_gill * q_gill * c_water -
       q_cardiac * (c_arterial - c_venous)
     d/dt(a_venous) <- -alpha_gill * (q_gill / pbw) * c_venous -

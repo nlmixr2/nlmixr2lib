@@ -260,7 +260,7 @@ Chen_2021_neutrophil_qsp <- function() {
     lq_lung   <- fixed(log(180))   ; label("Lung plasma flow rate (L/h)")          # Table S3-1 Qlung = 180 L/h
     lq_liver  <- fixed(log(11.6))  ; label("Liver plasma flow rate (L/h)")         # Table S3-1 Qliver = 11.6 L/h
     lq_spleen <- fixed(log(8.28))  ; label("Spleen plasma flow rate (L/h)")        # Table S3-1 Qspleen = 8.28 L/h
-    lq_bm     <- fixed(log(8.28))  ; label("Bone marrow plasma flow rate (L/h)")   # Table S3-1 Qbm = 8.28 L/h
+    lq_bone_marrow     <- fixed(log(8.28))  ; label("Bone marrow plasma flow rate (L/h)")   # Table S3-1 Qbm = 8.28 L/h
     lq_other  <- fixed(log(151.8)) ; label("Other organs plasma flow rate (L/h)")  # Table S3-1 Qother = 151.8 L/h
 
     # --- 2. Organ and blood volumes (L) -- Table S3-1 (fixed, ref 18) --------
@@ -272,9 +272,9 @@ Chen_2021_neutrophil_qsp <- function() {
     lv_liver_is  <- fixed(log(0.362))  ; label("Liver interstitial space volume (L)")          # Table S3-1 Vliveris = 0.362 L
     lv_spleen_v  <- fixed(log(0.017))  ; label("Spleen vascular space volume (L)")             # Table S3-1 Vspleenv = 0.017 L
     lv_spleen_is <- fixed(log(0.0347)) ; label("Spleen interstitial space volume (L)")         # Table S3-1 Vspleenis = 0.0347 L
-    lv_bm_v      <- fixed(log(0.15))   ; label("Bone marrow vascular space volume (L)")        # Table S3-1 Vbmv = 0.15 L
-    lv_bm_is     <- fixed(log(0.279))  ; label("Bone marrow interstitial space volume (L)")    # Table S3-1 Vbmis = 0.279 L
-    lv_bm_cell   <- fixed(log(1.05))   ; label("Bone marrow cellular space volume (L)")        # Table S3-1 Vbmcell = 1.05 L
+    lv_bone_marrow_v      <- fixed(log(0.15))   ; label("Bone marrow vascular space volume (L)")        # Table S3-1 Vbmv = 0.15 L
+    lv_bone_marrow_is     <- fixed(log(0.279))  ; label("Bone marrow interstitial space volume (L)")    # Table S3-1 Vbmis = 0.279 L
+    lv_bone_marrow_cell   <- fixed(log(1.05))   ; label("Bone marrow cellular space volume (L)")        # Table S3-1 Vbmcell = 1.05 L
     lv_other_v   <- fixed(log(1.25))   ; label("Other organs vascular space volume (L)")       # Table S3-1 Votherv = 1.25 L
     lv_other_is  <- fixed(log(7.39))   ; label("Other organs interstitial space volume (L)")   # Table S3-1 Votheris = 7.39 L
     lv_lymph     <- fixed(log(0.175))  ; label("Lymph node volume (L)")                        # Table S3-1 Vlymph = 0.175 L
@@ -290,12 +290,12 @@ Chen_2021_neutrophil_qsp <- function() {
     lcl_lung_tm   <- log(2.63)   ; label("Lung transendothelial migration clearance (L/h)")          # Table 1 CLlungtm = 2.63 (RSE 10%)
     lcl_liver_tm  <- log(1.15)   ; label("Liver transendothelial migration clearance (L/h)")         # Table 1 CLlivertm = 1.15 (RSE 11%)
     lcl_spleen_tm <- log(3.59)   ; label("Spleen transendothelial migration clearance (L/h)")        # Table 1 CLspleentm = 3.59 (RSE 11%)
-    lcl_bm_tm     <- log(0.753)  ; label("Bone marrow transendothelial migration clearance (L/h)")   # Table 1 CLbmtm = 0.753 (RSE 7.3%)
+    lcl_bone_marrow_tm     <- log(0.753)  ; label("Bone marrow transendothelial migration clearance (L/h)")   # Table 1 CLbmtm = 0.753 (RSE 7.3%)
     cl_other_tm   <- fixed(0)    ; label("Other organs transendothelial migration clearance (L/h)")  # Table S3-1 CLothertm = 0; dropped in Results
     lcl_lung_el   <- log(0.36)   ; label("Lung neutrophil elimination clearance (L/h)")              # Table 1 CLlungel = 0.36 (RSE 28%)
     lcl_liver_el  <- log(0.195)  ; label("Liver neutrophil elimination clearance (L/h)")             # Table 1 CLliverel = 0.195 (RSE 6.6%)
     lcl_spleen_el <- log(0.0169) ; label("Spleen neutrophil elimination clearance (L/h)")            # Table 1 CLspleenel = 0.0169 (RSE 15%)
-    lcl_bm_el     <- log(0.0672) ; label("Bone marrow neutrophil elimination clearance (L/h)")       # Table 1 CLbmel = 0.0672 (RSE 11%)
+    lcl_bone_marrow_el     <- log(0.0672) ; label("Bone marrow neutrophil elimination clearance (L/h)")       # Table 1 CLbmel = 0.0672 (RSE 11%)
 
     # --- 5. Bone marrow cell-cycle & maturation -- Table S3-1 & Table 2 ------
     lk1_pc    <- fixed(log(0.840))  ; label("Progenitor transition rate constant from G1 to S (1/h)")            # Table S3-1 k1 = 0.840 /h (ref 7)
@@ -362,7 +362,7 @@ Chen_2021_neutrophil_qsp <- function() {
     etalq_lung        ~ fixed(log(0.20^2 + 1))    # Table S3-1 Qlung CV = 20%
     etalq_liver       ~ fixed(log(0.20^2 + 1))    # Table S3-1 Qliver CV = 20%
     etalq_spleen      ~ fixed(log(0.20^2 + 1))    # Table S3-1 Qspleen CV = 20%
-    etalq_bm          ~ fixed(log(0.19^2 + 1))    # Table S3-1 Qbm CV = 19%
+    etalq_bone_marrow          ~ fixed(log(0.19^2 + 1))    # Table S3-1 Qbm CV = 19%
     etalq_other       ~ fixed(log(0.26^2 + 1))    # Table S3-1 Qother CV = 26%
     etalv_vein        ~ fixed(log(0.12^2 + 1))    # Table S3-1 Vvein CV = 12%
     etalv_artery      ~ fixed(log(0.12^2 + 1))    # Table S3-1 Vartery CV = 12%
@@ -372,9 +372,9 @@ Chen_2021_neutrophil_qsp <- function() {
     etalv_liver_is    ~ fixed(log(0.20^2 + 1))    # Table S3-1 Vliveris CV = 20%
     etalv_spleen_v    ~ fixed(log(0.20^2 + 1))    # Table S3-1 Vspleenv CV = 20%
     etalv_spleen_is   ~ fixed(log(0.20^2 + 1))    # Table S3-1 Vspleenis CV = 20%
-    etalv_bm_v        ~ fixed(log(0.19^2 + 1))    # Table S3-1 Vbmv CV = 19%
-    etalv_bm_is       ~ fixed(log(0.19^2 + 1))    # Table S3-1 Vbmis CV = 19%
-    etalv_bm_cell     ~ fixed(log(0.19^2 + 1))    # Table S3-1 Vbmcell CV = 19%
+    etalv_bone_marrow_v        ~ fixed(log(0.19^2 + 1))    # Table S3-1 Vbmv CV = 19%
+    etalv_bone_marrow_is       ~ fixed(log(0.19^2 + 1))    # Table S3-1 Vbmis CV = 19%
+    etalv_bone_marrow_cell     ~ fixed(log(0.19^2 + 1))    # Table S3-1 Vbmcell CV = 19%
     etalv_other_v     ~ fixed(log(0.26^2 + 1))    # Table S3-1 Votherv CV = 26%
     etalv_other_is    ~ fixed(log(0.26^2 + 1))    # Table S3-1 Votheris CV = 26%
     etall_lung        ~ fixed(log(0.20^2 + 1))    # Table S3-1 Llung CV = 20%
@@ -424,7 +424,7 @@ Chen_2021_neutrophil_qsp <- function() {
     q_lung   <- exp(lq_lung + etalq_lung)
     q_liver  <- exp(lq_liver + etalq_liver)
     q_spleen <- exp(lq_spleen + etalq_spleen)
-    q_bm     <- exp(lq_bm + etalq_bm)
+    q_bm     <- exp(lq_bone_marrow + etalq_bone_marrow)
     q_other  <- exp(lq_other + etalq_other)
 
     v_vein      <- exp(lv_vein + etalv_vein)
@@ -435,9 +435,9 @@ Chen_2021_neutrophil_qsp <- function() {
     v_liver_is  <- exp(lv_liver_is + etalv_liver_is)
     v_spleen_v  <- exp(lv_spleen_v + etalv_spleen_v)
     v_spleen_is <- exp(lv_spleen_is + etalv_spleen_is)
-    v_bm_v      <- exp(lv_bm_v + etalv_bm_v)
-    v_bm_is     <- exp(lv_bm_is + etalv_bm_is)
-    v_bm_cell   <- exp(lv_bm_cell + etalv_bm_cell)
+    v_bm_v      <- exp(lv_bone_marrow_v + etalv_bone_marrow_v)
+    v_bm_is     <- exp(lv_bone_marrow_is + etalv_bone_marrow_is)
+    v_bm_cell   <- exp(lv_bone_marrow_cell + etalv_bone_marrow_cell)
     v_other_v   <- exp(lv_other_v + etalv_other_v)
     v_other_is  <- exp(lv_other_is + etalv_other_is)
     v_lymph     <- exp(lv_lymph)
@@ -452,11 +452,11 @@ Chen_2021_neutrophil_qsp <- function() {
     cl_lung_tm   <- exp(lcl_lung_tm)
     cl_liver_tm  <- exp(lcl_liver_tm)
     cl_spleen_tm <- exp(lcl_spleen_tm)
-    cl_bm_tm     <- exp(lcl_bm_tm)
+    cl_bm_tm     <- exp(lcl_bone_marrow_tm)
     cl_lung_el   <- exp(lcl_lung_el)
     cl_liver_el  <- exp(lcl_liver_el)
     cl_spleen_el <- exp(lcl_spleen_el)
-    cl_bm_el     <- exp(lcl_bm_el)
+    cl_bm_el     <- exp(lcl_bone_marrow_el)
 
     k1_pc    <- exp(lk1_pc + etalk1_pc)
     k2_pc    <- exp(lk2_pc + etalk2_pc)

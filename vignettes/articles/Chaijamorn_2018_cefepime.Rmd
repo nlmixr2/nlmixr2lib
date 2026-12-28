@@ -67,12 +67,12 @@ each `ini()` typical value is the distribution median
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lvc` (per-kg Vd median) | `log(0.4542452)` L/kg (mean 0.5 +/- 0.23, range 0.21-1.11) | Chaijamorn 2018 Table 1 (`Vd (L/kg)`) |
-| `lcl_nonren` (CLNR median) | `log(22.08347)` mL/min (mean 24.33 +/- 11.25, range 13-44) | Chaijamorn 2018 Table 1 (`CLNR (mL/min)`) |
+| `lcl_nonrenal` (CLNR median) | `log(22.08347)` mL/min (mean 24.33 +/- 11.25, range 13-44) | Chaijamorn 2018 Table 1 (`CLNR (mL/min)`) |
 | `lfu` (free fraction median) | `log(0.7849228)` (mean 0.79 +/- 0.09, range 0.72-0.85) | Chaijamorn 2018 Table 1 (`Free fraction`) |
 | `lsc_crrt` (CVVH sieving coeff. SC median) | `log(0.7761333)` (mean 0.79 +/- 0.15, range 0.47-0.92) | Chaijamorn 2018 Table 1 (`SC or SA`, Hemofiltration) |
 | `lsa_crrt` (CVVHD saturation coeff. SA median) | `log(0.7647935)` (mean 0.77 +/- 0.09, range 0.65-0.97) | Chaijamorn 2018 Table 1 (`SC or SA`, Hemodialysis) |
 | `etalvc` | `0.1919418` (`log(1 + (0.23/0.5)^2)`, CV 46.0%) | Chaijamorn 2018 Table 1 (`Vd (L/kg)`) |
-| `etalcl_nonren` | `0.1937613` (`log(1 + (11.25/24.33)^2)`, CV 46.2%) | Chaijamorn 2018 Table 1 (`CLNR (mL/min)`) |
+| `etalcl_nonrenal` | `0.1937613` (`log(1 + (11.25/24.33)^2)`, CV 46.2%) | Chaijamorn 2018 Table 1 (`CLNR (mL/min)`) |
 | `etalfu` | `0.01289519` (`log(1 + (0.09/0.79)^2)`, CV 11.4%) | Chaijamorn 2018 Table 1 (`Free fraction`) |
 | `etalsc_crrt` | `0.03541725` (`log(1 + (0.15/0.79)^2)`, CV 19.0%) | Chaijamorn 2018 Table 1 (`SC`, HF) |
 | `etalsa_crrt` | `0.01356918` (`log(1 + (0.09/0.77)^2)`, CV 11.7%) | Chaijamorn 2018 Table 1 (`SA`, HD) |
@@ -120,7 +120,7 @@ cohort <- tibble::tibble(
 ) |>
   mutate(
     etalvc = log(vd_kg) - th[["lvc"]],
-    etalcl_nonren = log(clnr) - th[["lcl_nonren"]],
+    etalcl_nonrenal = log(clnr) - th[["lcl_nonrenal"]],
     etalfu = log(fu) - th[["lfu"]],
     etalsc_crrt = log(sc) - th[["lsc_crrt"]],
     etalsa_crrt = log(sa) - th[["lsa_crrt"]]
@@ -209,7 +209,7 @@ t_inf <- 0.5
 
 # Disjoint subject IDs across (virtual patient, CRRT setting).
 subj <- tidyr::expand_grid(
-  cohort |> select(pid, WT, etalvc, etalcl_nonren, etalfu, etalsc_crrt, etalsa_crrt),
+  cohort |> select(pid, WT, etalvc, etalcl_nonrenal, etalfu, etalsc_crrt, etalsa_crrt),
   settings
 ) |>
   mutate(
@@ -242,7 +242,7 @@ build_regimen_events <- function(subj_df, ld, dose, tau, t_end = 48, dt = 0.5) {
     left_join(
       subj_df |> select(
         id, mode, eff, setting, WT, RRT_CRRT_ACTIVE, RRT_CRRT_EFFLUENT_FLOW,
-        DFR, BFR, HCT, etalvc, etalcl_nonren, etalfu, etalsc_crrt, etalsa_crrt
+        DFR, BFR, HCT, etalvc, etalcl_nonrenal, etalfu, etalsc_crrt, etalsa_crrt
       ),
       by = "id"
     ) |>
@@ -744,7 +744,7 @@ nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = interv
 
 ```{r nca_compare}
 vc_ref <- exp(th[["lvc"]]) * wt_ref
-clnr_ref <- exp(th[["lcl_nonren"]])
+clnr_ref <- exp(th[["lcl_nonrenal"]])
 sc_ref <- exp(th[["lsc_crrt"]])
 sa_ref <- exp(th[["lsa_crrt"]])
 q_eff_ref <- eff_ref * wt_ref / 60

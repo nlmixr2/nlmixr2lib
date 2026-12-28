@@ -128,7 +128,7 @@ Tsai_2021_lasmiditan <- function() {
     lvc <- log(127); label("Apparent central volume V2/F at 70 kg (L)") # Table 3 'V2/F, L' 127 (22.44 %SEE)
     lq <- log(21.2); label("Apparent intercompartmental clearance Q/F at 70 kg (L/h)") # Table 3 'Q/F, L/h' 21.2 (35.47 %SEE)
     lvp <- log(172); label("Apparent peripheral volume V3/F at 70 kg (L)") # Table 3 'V3/F, L' 172 (10.58 %SEE)
-    lnn <- log(25.3); label("Number of absorption transit compartments Ntr, continuous (unitless)") # Table 3 'Ntr' 25.3 (40.71 %SEE)
+    lntr <- log(25.3); label("Number of absorption transit compartments Ntr, continuous (unitless)") # Table 3 'Ntr' 25.3 (40.71 %SEE)
     lmtt <- log(0.436); label("Mean transit time of the absorption chain, MTT (h)") # Table 3 'MTT, h' 0.436 (10.99 %SEE)
 
     # Weight power exponents, reference 70 kg (Table 3 footnotes b, c). The
@@ -155,7 +155,7 @@ Tsai_2021_lasmiditan <- function() {
     q <- exp(lq) * (WT / 70)^cov_wt_cl
     vp <- exp(lvp) * (WT / 70)^cov_wt_vc
     ka <- exp(lka)
-    nn <- exp(lnn)
+    nn <- exp(lntr)
     mtt <- exp(lmtt + etalmtt)
 
     kel <- cl / vc

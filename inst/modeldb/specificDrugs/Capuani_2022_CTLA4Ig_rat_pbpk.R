@@ -169,13 +169,13 @@ Capuani_2022_CTLA4Ig_rat_pbpk <- function() {
     label("Cell reservoir blood flow (mL/h)") # Table 1, Qi cell reservoir = 7.75 mL/h
     Scr <- fixed(362.61)
     label("Cell reservoir vascular surface area (cm^2/cm^3)") # Table 1, Si cell reservoir = 362.61
-    Vfc <- fixed(0.364)
+    v_fibrotic_capsule <- fixed(0.364)
     label("Fibrotic capsule total volume (mL)") # Table 1, V fibrotic capsule = 0.364 mL
     Vfce <- fixed(0.12)
     label("Fibrotic capsule extravascular volume (mL)") # Table 1, Vi,e fibrotic capsule = 0.12 mL
     Vfcv <- fixed(0.013)
     label("Fibrotic capsule vascular volume (mL)") # Table 1, Vi,v fibrotic capsule = 0.013 mL
-    Qfc <- fixed(2.84)
+    q_fibrotic_capsule <- fixed(2.84)
     label("Fibrotic capsule blood flow (mL/h)") # Table 1, Qi fibrotic capsule = 2.84 mL/h
     Sfc <- fixed(141.29)
     label("Fibrotic capsule vascular surface area (cm^2/cm^3)") # Table 1, Si fibrotic capsule = 141.29
@@ -191,13 +191,13 @@ Capuani_2022_CTLA4Ig_rat_pbpk <- function() {
     label("Subcutaneous tissue vascular surface area (cm^2/cm^3)") # Table 1, Si subcutaneous = 72.43
 
     # ---- Blood, lymph, lymph node (Table 2) -----------------------------
-    Vb <- fixed(8.1)
+    v_blood <- fixed(8.1)
     label("Blood volume (mL)") # Table 2, V blood = 8.1 mL
     Vly <- fixed(7)
     label("Lymph volume (mL)") # Table 2, V lymph = 7 mL
     Lly <- fixed(2.32)
     label("Lymph flow from lymph compartment (mL/h)") # Table 2, Li lymph = 2.32 mL/h
-    Vln <- fixed(1)
+    v_lymph_node <- fixed(1)
     label("Lymph node volume (mL)") # Table 2, V lymph node = 1 mL
     Lln <- fixed(0.4)
     label("Lymph-node lymph flow (mL/h)") # Table 2, Li lymph node = 0.4 mL/h
@@ -205,11 +205,11 @@ Capuani_2022_CTLA4Ig_rat_pbpk <- function() {
     # ---- Major organs (Table 3) -----------------------------------------
     Vle <- fixed(2.3)
     label("Liver extravascular volume (mL)") # Table 3, Vi,e liver = 2.3 mL
-    Vlv <- fixed(1.2)
+    v_liver_vascular <- fixed(1.2)
     label("Liver vascular volume (mL)") # Table 3, Vi,v liver = 1.2 mL
-    Vl <- fixed(14)
+    v_liver <- fixed(14)
     label("Liver total volume (mL)") # Table 3, Vi liver = 14 mL
-    Ql <- fixed(1044)
+    q_liver <- fixed(1044)
     label("Liver blood flow (mL/h)") # Table 3, Qi liver = 1044 mL/h
     Vke <- fixed(0.32)
     label("Kidney extravascular volume (mL)") # Table 3, Vi,e kidney = 0.32 mL
@@ -229,7 +229,7 @@ Capuani_2022_CTLA4Ig_rat_pbpk <- function() {
     label("Spleen blood flow (mL/h)") # Table 3, Qi spleen = 159.82 mL/h
 
     # ---- Molecular parameters: CTLA4Ig (Table 4) ----------------------
-    D <- fixed(7.78e-8)
+    diffusivity_cell_reservoir <- fixed(7.78e-8)
     label("Diffusion coefficient in cell reservoir (cm^2/s)") # Table 4, Dj CTLA4Ig = 7.78e-8 cm2/s
     Dfs <- fixed(8.25e-8)
     label("Diffusion coefficient in surrounding tissue (cm^2/s)") # Table 4, Dfs,j CTLA4Ig = 8.25e-8 cm2/s
@@ -269,14 +269,14 @@ Capuani_2022_CTLA4Ig_rat_pbpk <- function() {
 
     # Tissue diffusion rates (1/h), Eqs. 9-10. D and Dfs are in cm2/s, so
     # multiply by 3600 to convert the resulting 1/s rate to 1/h.
-    kfc <- D / (xfc * xfc) * 3600
+    kfc <- diffusivity_cell_reservoir / (xfc * xfc) * 3600
     ksk <- Dfs / (xsk * xsk) * 3600
 
     # Per-compartment lymph flow = blood flow / 500 (Methods; Shah & Betts).
     Lcr <- Qcr / 500
-    Lfc <- Qfc / 500
+    Lfc <- q_fibrotic_capsule / 500
     Lsk <- Qsk / 500
-    Ll <- Ql / 500
+    Ll <- q_liver / 500
     Lk <- Qk / 500
     Ls <- Qs / 500
 
@@ -290,11 +290,11 @@ Capuani_2022_CTLA4Ig_rat_pbpk <- function() {
     Cfcv <- fibroticCapsule_v / Vfcv
     Cske <- skin_e / Vske
     Cskv <- skin_v / Vskv
-    Cb <- blood / Vb
+    Cb <- blood / v_blood
     Cly <- lymph / Vly
-    Cln <- lymphNode / Vln
+    Cln <- lymphNode / v_lymph_node
     Cle <- liver_e / Vle
-    Clv <- liver_v / Vlv
+    Clv <- liver_v / v_liver_vascular
     Cke <- kidney_e / Vke
     Ckv <- kidney_v / Vkv
     Cse <- spleen_e / Vse
@@ -314,16 +314,16 @@ Capuani_2022_CTLA4Ig_rat_pbpk <- function() {
     # Fibrotic capsule extravascular / vascular (Eqs. S12-S13)
     d/dt(fibroticCapsule_e) <- kfc * Ccre * Vcre - Pfc * Sfc * Cfce * Vfce -
       Lfc * Cfce - ksk * Cfce * Vfce
-    d/dt(fibroticCapsule_v) <- Pfc * Sfc * Cfce * Vfce - Qfc * Cfcv +
-      Qfc * Cb - kdeg * Cfcv
+    d/dt(fibroticCapsule_v) <- Pfc * Sfc * Cfce * Vfce - q_fibrotic_capsule * Cfcv +
+      q_fibrotic_capsule * Cb - kdeg * Cfcv
     # Subcutaneous skin extravascular / vascular (Eqs. S14-S15)
     d/dt(skin_e) <- ksk * Cfce * Vfce - Psk * Ssk * Cske * Vske - Lsk * Cske
     d/dt(skin_v) <- Psk * Ssk * Cske * Vske - Qsk * Cskv + Qsk * Cb -
       kdeg * Cskv
     # Blood (Eq. S16)
-    d/dt(blood) <- Lly * Cly + Qcr * Ccrv + Qfc * Cfcv + Qsk * Cskv -
-      Ql * Cb - Qk * Cb - Qs * Cb - Qcr * Cb - Qfc * Cb - Qsk * Cb +
-      (Ql - Ll) * Clv + (Qk - Lk) * Ckv + (Qs - Ls) * Csv - kdeg * Cb
+    d/dt(blood) <- Lly * Cly + Qcr * Ccrv + q_fibrotic_capsule * Cfcv + Qsk * Cskv -
+      q_liver * Cb - Qk * Cb - Qs * Cb - Qcr * Cb - q_fibrotic_capsule * Cb - Qsk * Cb +
+      (q_liver - Ll) * Clv + (Qk - Lk) * Ckv + (Qs - Ls) * Csv - kdeg * Cb
     # Lymph (Eq. S17)
     d/dt(lymph) <- Lcr * Ccre + Lfc * Cfce + Lsk * Cske + Ll * Cle +
       Lk * Cke + Ls * Cse - Lly * Cly - Lln * Cly + Lln * Cln
@@ -331,7 +331,7 @@ Capuani_2022_CTLA4Ig_rat_pbpk <- function() {
     d/dt(lymphNode) <- Lln * Cly - Lln * Cln
     # Liver extravascular / vascular (Eqs. S19-S20)
     d/dt(liver_e) <- Ll * (1 - sigma_l) * Clv - Ll * Cle
-    d/dt(liver_v) <- Ql * Cb - (Ql - Ll) * Clv - Ll * (1 - sigma_l) * Clv -
+    d/dt(liver_v) <- q_liver * Cb - (q_liver - Ll) * Clv - Ll * (1 - sigma_l) * Clv -
       kdeg * Clv
     # Kidney extravascular / vascular (Eqs. S21-S22)
     d/dt(kidney_e) <- Lk * (1 - sigma_k) * Ckv - Lk * Cke
@@ -352,10 +352,10 @@ Capuani_2022_CTLA4Ig_rat_pbpk <- function() {
     Cc <- Cb
     Cdrug_reservoir <- Cdr
     Ccell_reservoir <- (cellReservoir_e + cellReservoir_v) / Vcr
-    Cfibrotic_capsule <- (fibroticCapsule_e + fibroticCapsule_v) / Vfc
+    Cfibrotic_capsule <- (fibroticCapsule_e + fibroticCapsule_v) / v_fibrotic_capsule
     Cskin <- (skin_e + skin_v) / Vsk
     Clymph_node <- Cln
-    Cliver <- (liver_e + liver_v) / Vl
+    Cliver <- (liver_e + liver_v) / v_liver
     Ckidney <- (kidney_e + kidney_v) / Vk
     Cspleen <- (spleen_e + spleen_v) / Vs
   })

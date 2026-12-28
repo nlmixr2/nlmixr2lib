@@ -104,7 +104,7 @@ yield serum concentrations in `ug/mL` (matching NONMEM `S2 = V2/1000`).
 | `cov_age_ka` | `-2.40` | Table 1, theta12; `(max(AGE, 60)/60)^theta12` on `ka` (Table S2 `AGE1`, Table S3) |
 | `cov_bsa_cl_q` | `1.54` | Table 1, theta13; `(BSA/1.9)^theta13` on `CL_inf`, `CL_T`, `Q` (Table S2) |
 | `cov_bsa_vc_vp` | `1.25` | Table 1, theta14; `(BSA/1.9)^theta14` on `VC`, `VP` (Table S2) |
-| `sdL`, `sdH`, `sd50` | `0.602`, `0.113`, `4.41 ug/mL` | Table 1, theta15-theta17 (RSE 6.94%, 3.00%, 12.6%) |
+| `sdl`, `sdh`, `sd50` | `0.602`, `0.113`, `4.41 ug/mL` | Table 1, theta15-theta17 (RSE 6.94%, 3.00%, 12.6%) |
 | `cov_tumsz_cl_exp_kdes` | `-0.424` | Table 1, theta18; `(TUMSZ/4420)^theta18` on `k_des` (Table S2) |
 | `cov_tumsz_cl_exp_component` | `0.355` | Table 1, theta19; `(TUMSZ/4420)^theta19` on `CL_T` (Table S2) |
 | `cov_blbcell_cl_exp_component` | `0.683` | Table 1, theta20; `max(1, BLBCELL/74)^theta20` on `CL_T` (Table S2 `BBCER`, Table S3) |
@@ -120,7 +120,7 @@ yield serum concentrations in `ug/mL` (matching NONMEM `S2 = V2/1000`).
 | `d/dt(peripheral1) <- k12 * central - k21 * peripheral1` | n/a | Supplementary Methods ODE; Table S2 `$DES` |
 | `d/dt(target) <- -kirrev * Cc * target`; `target(0) <- 1` | n/a | Supplementary Methods ODE; Table S2 `$PK`/`$DES` (`A_0(4) = 1`) |
 | `f(depot) <- fdepot` | n/a | Table S2 `F1 = THETA(8)` |
-| `w <- (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * exp(etaRUV)`; `Cc ~ lnorm(w)` | n/a | Supplementary Methods Eq. 2; Table S2 `$ERROR`; Table 1 Sigma(1,1) = 1 fixed |
+| `w <- (sdl - (sdl - sdh) * Cc / (sd50 + Cc)) * exp(etaRUV)`; `Cc ~ lnorm(w)` | n/a | Supplementary Methods Eq. 2; Table S2 `$ERROR`; Table 1 Sigma(1,1) = 1 fixed |
 
 # Deterministic checks of the model file
 
@@ -786,7 +786,7 @@ simulations, neither of which is specified in Jamois 2021.
   reference level, and a positive baseline tumor size `TUMSZ` (reference
   `4420 mm^2`).
 * **Residual error.** Encoded directly from Table S2 `$ERROR` as
-  `w <- (sdL - (sdL - sdH) * Cc / (sd50 + Cc)) * exp(etaRUV)` with
+  `w <- (sdl - (sdl - sdh) * Cc / (sd50 + Cc)) * exp(etaRUV)` with
   `Cc ~ lnorm(w)` (NONMEM `SIGMA(1,1) = 1 FIXED`). The NONMEM numerical guard
   `IPRED = -0.5` for zero concentration is omitted because `lnorm()` is not
   evaluated at zero concentration.

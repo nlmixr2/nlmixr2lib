@@ -110,7 +110,7 @@ parameter groups across all four models.
 | Ion trapping (all) | `pka1`, `pka2`, `logkow`, `delta_s` | 9.4, 8.2, 4.89, 7.4 / 9.67, 8.27, 3.84, 6.8 | Table I, Eqs. 1-10 |
 | Ion trapping (all) | `fu`, `bpr`, `dc_mucus` (cm^2/s) | 0.6, 8.0, 6.49e-11 / 0.45, 7.2, 6.42e-11 | Table I, Eq. 17 |
 | Cell & lysosome (all) | `d_lys`, `w_cell`, `l_cell`, `ion_str`, `cov_cyt`, `cov_lys`, `beta_lys` | 0.5e-6 m, 0.95, 0.05, 0.3 mol/L, -70 mV, +100 mV, 46 mM | Table I, Eq. 11 |
-| In vitro HBEC | `t_muc`, `t_pcl`, `t_cyt`, `v_bas`, `v_lys_pct`, `sa_insert` | 3e-4, 4e-4, 40e-4 cm, 0.25 mL, 8%, 0.33 cm^2 | Table II, Eqs. 12-16 |
+| In vitro HBEC | `t_muc`, `t_pcl`, `t_cyt`, `v_bas`, `v_lys_pct`, `sainsert` | 3e-4, 4e-4, 40e-4 cm, 0.25 mL, 8%, 0.33 cm^2 | Table II, Eqs. 12-16 |
 | In vitro HBEC | `ph_pcl`, `ph_cyt`, `ph_bas`, `ph_lys0`, `vmax_pgp`, `km_pgp` | 7.2, 7.2, 7.4, 4.7, 4.2e6 ng/cm^2/min, 3.86e3 ng/mL | Table II |
 | Ex vivo IPML | `t_muc`, `t_tissue`, `v_res`, `q_pfr`, `sa_pa`, `v_lys_pct`, `v_inter_pct`, `v_vas_pct` | 1e-5 cm, 4e-4 cm, 10 mL, 1 mL/min, 500 cm^2, 0.1%, 33.6%, 18.5% | Table II, Eqs. 18-23 |
 | Ex vivo IPML | `ph_muc`, `ph_cyt`, `ph_lys0`, `ph_inter`, `vmax_pgp1/2`, `km_pgp1/2` | 7.0, 7.0, 5.0, 7.4, 4e6/5.44e6 ng/cm^2/min, 2.75e3/3.38e3 ng/mL | Table II |
@@ -118,7 +118,7 @@ parameter groups across all four models.
 | Human airway | `T_muc`, `T_pcl`, `T_tiss`, `SA`, `K_mcc`, `Q_airway`, `V_lys`, `V_inter`, `V_vas` | 4 regions (UA, CA, TA, PA) | Table IV, Eqs. 26-48 |
 | Human airway pH | `ph_mucus_lung`, `ph_cyt_lung`, `ph_inter_lung`, `ph_lys_lung0` | 6.6, 6.8, 7.34, 4.5 | Results p. 12, Fig. 6B |
 | General tissue pH | `ph_cyt_tissue`, `ph_lys_tissue0` | 7.2, 5.0 (not printed in PBPK tables) | Table II (HBEC/IPML) & Trapp [5] |
-| Human ADME & P-gp | `lka`, `lfdepot`, `lcl_liv`, `gfr`, `vmax_kid`, `km_kid`, `vmax_pgp`, `km_pgp` | 5e-3, 1, 11.1, 90, 515, 3.2e5, 9.92e5, 3.68e3 / 4.8e-3, 0.75, 12.5, 90, 541, 3.36e5, 4.2e6, 3.86e3 | Table V, Eqs. 49-72, Supplement 1 |
+| Human ADME & P-gp | `lka`, `lfdepot`, `lcl_liver`, `gfr`, `vmax_kid`, `km_kid`, `vmax_pgp`, `km_pgp` | 5e-3, 1, 11.1, 90, 515, 3.2e5, 9.92e5, 3.68e3 / 4.8e-3, 0.75, 12.5, 90, 541, 3.36e5, 4.2e6, 3.86e3 | Table V, Eqs. 49-72, Supplement 1 |
 
 # Simulation and replication of published figures
 
@@ -334,7 +334,7 @@ ev_mb <- dplyr::bind_rows(
 sim_mb <- rxode2::rxSolve(
   mod_cq,
   events = ev_mb,
-  params = c(lcl_liv = -100, gfr = 0, vmax_kid = 0),
+  params = c(lcl_liver = -100, gfr = 0, vmax_kid = 0),
   method = "lsoda",
   atol = 1e-10,
   rtol = 1e-10

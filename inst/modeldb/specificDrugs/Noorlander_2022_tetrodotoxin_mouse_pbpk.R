@@ -134,7 +134,7 @@ Noorlander_2022_tetrodotoxin_mouse_pbpk <- function() {
     # Hepatic clearance -- rat hepatocyte clearance carried over to mouse.
     # Supp A mouse writes CLintHep in uL/min/10^6 cells (0.00016) with 1e-6.
     # =====================================================================
-    clint_hep <- fixed(0.00016) ; label("In vitro hepatocyte intrinsic clearance, taken from rat (uL/min/10^6 cells)") # Supp A mouse, CLintHep = 0.00016
+    clint_hepatic <- fixed(0.00016) ; label("In vitro hepatocyte intrinsic clearance, taken from rat (uL/min/10^6 cells)") # Supp A mouse, CLintHep = 0.00016
     cell_dl   <- fixed(135000)  ; label("Hepatocellularity, taken from rat (10^6 cells/kg)")                     # Supp A mouse, CellDL = 135*1000
 
     # =====================================================================
@@ -180,7 +180,7 @@ Noorlander_2022_tetrodotoxin_mouse_pbpk <- function() {
 
     # Hepatic intrinsic clearance (L/h):
     # CellDL (10^6 cells/kg) * VL (kg) * CLintHep (uL/min/10^6 cells) * 60 min/h * 1e-6 L/uL
-    clint <- cell_dl * v_liver * (clint_hep * 60 * 1e-6)
+    clint <- cell_dl * v_liver * (clint_hepatic * 60 * 1e-6)
 
     # Glomerular filtration rate (L/h) and whole-kidney active Vmax (umol/h)
     gfr      <- gfr_coef * WT * 60

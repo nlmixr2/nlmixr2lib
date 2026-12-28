@@ -141,11 +141,11 @@ Momin_2022_il2_mouse_qsp <- function() {
     # Tumor vascular geometry and compartment volumes
     lrcap <- fixed(log(8e-6))
     label("Average tumor capillary radius Rcap (m)") # Supp Table 1 (8 um) & Inputs.m line 56 (8E-6 m)
-    lrkrogh <- fixed(log(75e-6))
+    lr_krogh <- fixed(log(75e-6))
     label("Average Krogh cylinder radius surrounding tumor capillary RKrogh (m)") # Supp Table 1 (75 um) & Inputs.m line 57 (75E-6 m)
-    lvtumor <- fixed(log(100e-6))
+    lv_tumor <- fixed(log(100e-6))
     label("Tumor volume in blood-exchange mass balance Vtumor (L)") # Momin2021.m line 619 (100E-6 L = 100 mm^3; Supp Table 1 lists 50 mm^3, see vignette Errata)
-    lvblood <- fixed(log(2e-3))
+    lv_blood <- fixed(log(2e-3))
     label("Mouse blood volume Vblood (L)") # Supp Table 1 (~2 mL) & Momin2021.m line 619 (2E-3 L)
 
     # Collagen binding, degradation, and optional collagen turnover
@@ -188,9 +188,9 @@ Momin_2022_il2_mouse_qsp <- function() {
     mw <- exp(lmw)
     kd_col <- exp(lkd_col)
     rcap <- exp(lrcap)
-    rkrogh <- exp(lrkrogh)
-    vtumor <- exp(lvtumor)
-    vblood <- exp(lvblood)
+    rkrogh <- exp(lr_krogh)
+    vtumor <- exp(lv_tumor)
+    vblood <- exp(lv_blood)
 
     kon_col <- exp(lkon_col)
     koff_col <- kon_col * kd_col

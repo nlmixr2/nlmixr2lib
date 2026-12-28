@@ -294,32 +294,32 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     # Physiological parameters -- Table 1 and Supplementary Material 1
     # (Crowell et al. 2011, based on Brown et al. 1997)
     # =====================================================================
-    BW <- fixed(0.245)
+    bw <- fixed(0.245)
     label("Rat body weight, median across kinetic studies (kg)") # Table 1 and Supp 1, BW = 0.245 kg
-    VFc <- fixed(0.065)
+    fvol_fat <- fixed(0.065)
     label("Fat tissue volume as fraction of body weight (unitless)") # Table 1 and Supp 1, VFc
-    VLc <- fixed(0.037)
+    fvol_liver <- fixed(0.037)
     label("Liver tissue volume as fraction of body weight (unitless)") # Table 1 and Supp 1, VLc
-    VLuc <- fixed(0.005)
-    label("Lung tissue volume as fraction of body weight (unitless)") # Table 1 and Supp 1, VLuc
+    fvol_lung <- fixed(0.005)
+    label("Lung tissue volume as fraction of body weight (unitless)") # Table 1 and Supp 1, fvol_lung
     VABc <- fixed(0.0257)
     label("Arterial blood volume as fraction of body weight (unitless)") # Table 1 and Supp 1, VABc
     VVBc <- fixed(0.0514)
     label("Venous blood volume as fraction of body weight (unitless)") # Table 1 and Supp 1, VVBc
-    VRc <- fixed(0.2159)
+    fvol_rapidly_perfused <- fixed(0.2159)
     label("Rapidly perfused tissue volume as fraction of body weight (unitless)") # Table 1 and Supp 1, VRc
-    VSc <- fixed(0.6)
+    fvol_slowly_perfused <- fixed(0.6)
     label("Slowly perfused tissue volume as fraction of body weight (unitless)") # Table 1 and Supp 1, VSc
 
-    QFc <- fixed(0.07)
+    fq_fat <- fixed(0.07)
     label("Fraction of cardiac output to fat tissue (unitless)") # Table 1 and Supp 1, QFc
-    QLc <- fixed(0.183)
+    fq_liver <- fixed(0.183)
     label("Fraction of cardiac output to liver tissue (unitless)") # Table 1 and Supp 1, QLc
-    QLuc <- fixed(1)
-    label("Fraction of cardiac output to lung tissue (unitless)") # Table 1 and Supp 1, QLuc
-    QRc <- fixed(0.4)
+    fq_lung <- fixed(1)
+    label("Fraction of cardiac output to lung tissue (unitless)") # Table 1 and Supp 1, fq_lung
+    fq_rapidly_perfused <- fixed(0.4)
     label("Fraction of cardiac output to rapidly perfused tissue (unitless)") # Table 1 and Supp 1, QRc
-    QSc <- fixed(0.347)
+    fq_slowly_perfused <- fixed(0.347)
     label("Fraction of cardiac output to slowly perfused tissue (unitless)") # Table 1 and Supp 1, QSc
 
     # =====================================================================
@@ -343,7 +343,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     label("Biliary excretion rate constant for BaP from liver to faeces; assumed maximum (1/h)") # Supp 1, Kb = 1 /h
     lkbile_3oh <- fixed(log(1))
     label("Biliary excretion rate constant for 3-OHBaP from liver to faeces; assumed maximum (1/h)") # Supp 1, Kc = 1 /h
-    kt <- fixed(1)
+    k_trachea_lung <- fixed(1)
     label("Intratracheal absorption rate constant from trachea to lung; assumed maximum (1/h)") # Supp 1, kt = 1 /h
 
     # =====================================================================
@@ -406,20 +406,20 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     # =====================================================================
     # 1. Physiological volumes (L) and blood flows (L/h) -- Supp 1
     # =====================================================================
-    VF <- VFc * BW
-    VL <- VLc * BW
-    VLU <- VLuc * BW
-    VAB <- VABc * BW
-    VVB <- VVBc * BW
-    VR <- VRc * BW
-    VS <- VSc * BW
+    VF <- fvol_fat * bw
+    VL <- fvol_liver * bw
+    VLU <- fvol_lung * bw
+    VAB <- VABc * bw
+    VVB <- VVBc * bw
+    VR <- fvol_rapidly_perfused * bw
+    VS <- fvol_slowly_perfused * bw
 
-    QC <- 15 * BW^0.74
-    QF <- QFc * QC
-    QL <- QLc * QC
-    QLU <- QLuc * QC
-    QR <- QRc * QC
-    QS <- QSc * QC
+    QC <- 15 * bw^0.74
+    QF <- fq_fat * QC
+    QL <- fq_liver * QC
+    QLU <- fq_lung * QC
+    QR <- fq_rapidly_perfused * QC
+    QS <- fq_slowly_perfused * QC
 
     # =====================================================================
     # 2. Absorption, excretion, and scaled hepatic Vmax parameters -- Supp 1
@@ -492,7 +492,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     # =====================================================================
     # 5. Parent BaP ODE system (umol/h) -- Supp 1
     # =====================================================================
-    d/dt(trachea) <- -kt * trachea
+    d/dt(trachea) <- -k_trachea_lung * trachea
     d/dt(stomach) <- -kst * stomach
     d/dt(int1) <- kst * stomach - kin * int1 - kabin * Cin1
     d/dt(int2) <- kin * int1 - kin * int2 - kabin * Cin2
@@ -511,7 +511,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     d/dt(adipose) <- QF * (Cab_bap - CVFBAP)
     d/dt(rapidly_perfused) <- QR * (Cab_bap - CVRBAP)
     d/dt(slowly_perfused) <- QS * (Cab_bap - CVSBAP)
-    d/dt(lung) <- kt * trachea + QLU * (Cvb_bap - CVLUBAP)
+    d/dt(lung) <- k_trachea_lung * trachea + QLU * (Cvb_bap - CVLUBAP)
     d/dt(venous) <- (QF * CVFBAP + QL * CVLBAP + QS * CVSBAP + QR * CVRBAP) -
       QLU * Cvb_bap
     d/dt(arterial) <- QLU * (CVLUBAP - Cab_bap)

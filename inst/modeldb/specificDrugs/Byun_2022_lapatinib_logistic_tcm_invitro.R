@@ -55,10 +55,10 @@ Byun_2022_lapatinib_logistic_tcm_invitro <- function() {
   ini({
     # Byun 2022 Results (lapatinib paragraph). Time unit h and eta per uM per
     # h follow from the 0-72 h design and the uM concentrations.
-    ltumorExpGrowth <- log(0.12); label("Logistic growth rate constant lambda0 (1/h)") # Results: lambda0 = 0.12 (control fit)
+    ltumor_exp_growth <- log(0.12); label("Logistic growth rate constant lambda0 (1/h)") # Results: lambda0 = 0.12 (control fit)
     ltsmax <- log(0.0066); label("Spheroid-volume ceiling of logistic growth umax (mm^3)") # Results: umax = 0.0066 (control fit)
-    ldamageTransit <- log(0.1682); label("Damaged-cell transit rate constant k1 (1/h)") # Results: k1 = 0.1682 (5 and 10 uM fit)
-    ldrugSlope <- log(0.0035); label("Second-order lapatinib potency eta (1/uM/h)") # Results: eta = 0.0035 (5 and 10 uM fit)
+    ldamage_transit <- log(0.1682); label("Damaged-cell transit rate constant k1 (1/h)") # Results: k1 = 0.1682 (5 and 10 uM fit)
+    ldrug_slope <- log(0.0035); label("Second-order lapatinib potency eta (1/uM/h)") # Results: eta = 0.0035 (5 and 10 uM fit)
 
     # Initial spheroid volume is not printed; mean 0-h volume of the 5 and
     # 10 uM groups in Supplementary Information 2 (5.952e-3 and 5.984e-3).
@@ -69,10 +69,10 @@ Byun_2022_lapatinib_logistic_tcm_invitro <- function() {
   })
 
   model({
-    tumorExpGrowth <- exp(ltumorExpGrowth)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
     tsmax <- exp(ltsmax)
-    damageTransit <- exp(ldamageTransit)
-    drugSlope <- exp(ldrugSlope)
+    damageTransit <- exp(ldamage_transit)
+    drugSlope <- exp(ldrug_slope)
     rbase_tumor <- exp(lrbase_tumor)
 
     # Constant medium concentration (no elimination; Results: 'Drug

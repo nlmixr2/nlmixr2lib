@@ -133,7 +133,7 @@ Mullauer_2012_verapamil_human <- function() {
     lvbr2 <- log(18.4);        label("Peripheral brain compartment (brain_deep) volume Vbr2 (mL)")                            # Table 4 human WB: Vbr2 = 18.4 mL (estimated freely in humans per Figure 2 caption)
     lqin  <- log(588);         label("BBB influx clearance central to brain_csf Qin (mL/min)")                                # Table 4 human WB: Qin = 588 mL/min
     lqout <- log(1080);        label("BBB efflux clearance brain_csf to central Qout (mL/min)")                               # Table 4 human WB: Qout = 1080 mL/min
-    lqbr  <- log(1.71);        label("Inter-compartmental brain clearance brain_csf to brain_deep Qbr (mL/min)")              # Table 4 human WB: Qbr = 1.71 mL/min
+    lq_brain_csf_deep  <- log(1.71);        label("Inter-compartmental brain clearance brain_csf to brain_deep Qbr (mL/min)")              # Table 4 human WB: Qbr = 1.71 mL/min
 
     # Covariate effects on Qout (Table 4, Human WB all-data column)
     cov_conmed_tariquidar_qout <- log(0.483)
@@ -169,7 +169,7 @@ Mullauer_2012_verapamil_human <- function() {
     qout <- exp(lqout +
                 cov_conmed_tariquidar_qout * CONMED_TARIQUIDAR +
                 cov_occ_qout * CONMED_TARIQUIDAR * scan2)
-    qbr  <- exp(lqbr)
+    qbr  <- exp(lq_brain_csf_deep)
 
     # 3. Concentrations driving ODE mass-transfer fluxes (kBq/mL)
     cpl  <- central    / vc

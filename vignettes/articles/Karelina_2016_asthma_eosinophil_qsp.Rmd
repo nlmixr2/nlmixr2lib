@@ -77,7 +77,7 @@ each `ini()` entry; the table below collects the structural blocks.
 | Block | Parameters | Source |
 |-------|------------|--------|
 | Cytokine effect functions (chemotaxis, activation, apoptosis, synthesis) | `Fmax_*`, `EC50_*`, `il5_apop`, `il13_apop`, `kil13_syn_*` | Table S8 rows 1-18 |
-| Volumes, flows, transport, elimination | `AW`, `BLD`, `BM`, `Qlymph_bm`, `Qsp`, `ktr_bm_bld_il5`, `kel_il5`, `kel_il13`, `ktr_aw` | Table S8 rows 19-27, 38 |
+| Volumes, flows, transport, elimination | `AW`, `BLD`, `BM`, `Qlymph_bm`, `Qsp`, `ktr_bone_marrow_blood_il5`, `kel_il5`, `kel_il13`, `ktr_aw` | Table S8 rows 19-27, 38 |
 | Maturation / activation / apoptosis rates | `EC50_il5_matur`, `Fmax_il5_matur`, `kdeact`, `kact`, `kapop_base`, `min_apop`, `kmigr_bld_aw` | Table S8 rows 28-37 |
 | Cytokine synthesis by activated EOS | `ksyn_il5`, `ksyn_il13` | Table S8 rows 35-36 |
 | Disease / treatment switches | `ba_activ`, `nonEos_syn_il`, `antiIL13_reduce` | Table S8 rows 32, 39; Eq. S54 |

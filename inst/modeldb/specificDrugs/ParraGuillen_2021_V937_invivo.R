@@ -96,11 +96,11 @@ ParraGuillen_2021_V937_invivo <- function() {
     label("Second-order viral infectivity rate constant (1/(TCID50*day))") # Table 2 (beta = 0.489e-8 1/TCID50/h); fixed from the in vitro model and converted h->day (x24)
     delta <- 0.17
     label("First-order death (lysis) rate of infected cells in vivo (1/day)") # Table 2 (delta invivo = 0.17 1/day, RSE 16.1%)
-    lambda <- 0.0601
+    kgrow_net_tumour <- 0.0601
     label("Net tumour-cell growth rate constant, primary lesion (1/day)") # Table 2 (lambda1 = 0.0601 1/day, RSE 6.8%; secondary lesion lambda2 = 0.129)
     kvir <- 232
     label("First-order viral degradation (elimination) rate from serum (1/day)") # Table 2 (KVIR = 232 1/day, RSE 14%; t1/2 ~ 4.3 min)
-    qtum <- fixed(144)
+    q_tumor <- fixed(144)
     label("Blood flow to the tumour (mL/day)") # Table 2 (QTUM = 144 mL/day); literature value Baxter 1995
     vs <- fixed(0.974)
     label("Serum volume (mL)") # Table 2 (VS = 0.974 mL); literature value Baxter 1995 / Mitruka 1981
@@ -147,12 +147,12 @@ ParraGuillen_2021_V937_invivo <- function() {
     infect <- FMOI * beta * uTC * VLVAS
 
     # Serum <-> tumour-vasculature exchange (minimum physiological model).
-    exch <- qtum * (VLS / vs - VLVAS / (rf * VVAS))
+    exch <- q_tumor * (VLS / vs - VLVAS / (rf * VVAS))
 
     # ODEs (eqs 4-7). alpha and beta are fixed from the in vitro model.
     d/dt(VLS) <- -exch - kvir * VLS
     d/dt(VLVAS) <- exch - infect + delta_i * alpha * iTC
-    d/dt(uTC) <- lambda * uTC - infect
+    d/dt(uTC) <- kgrow_net_tumour * uTC - infect
     d/dt(iTC) <- infect - delta_i * iTC
 
     # Baseline uninfected tumour cells from baseline tumour volume.

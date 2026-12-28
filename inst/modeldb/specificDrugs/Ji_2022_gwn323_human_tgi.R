@@ -61,9 +61,9 @@ Ji_2022_gwn323_human_tgi <- function() {
 
     # Projected human four-compartment Simeoni-type TGI parameters (Table S5,
     # with w0 carried unchanged from Table S4 per Results).
-    ltumorExpGrowth <- fixed(log(0.0059));  label("Projected exponential tumor growth rate constant kng (1/h)") # Table S5: 0.0059 1/h (not scaled from mouse)
-    ldamageTransit  <- fixed(log(0.012));   label("Projected damaged tumor cell transit rate constant k1 (1/h)") # Table S5: 0.012 1/h (not scaled from mouse)
-    ldrugSlope      <- fixed(log(0.00018)); label("Projected human tumor death potency constant k2 (mL/(ug*h))") # Table S5: 0.00018 1/(h*ug/mL) (mouse 0.0078 / 43)
+    ltumor_exp_growth <- fixed(log(0.0059));  label("Projected exponential tumor growth rate constant kng (1/h)") # Table S5: 0.0059 1/h (not scaled from mouse)
+    ldamage_transit  <- fixed(log(0.012));   label("Projected damaged tumor cell transit rate constant k1 (1/h)") # Table S5: 0.012 1/h (not scaled from mouse)
+    ldrug_slope      <- fixed(log(0.00018)); label("Projected human tumor death potency constant k2 (mL/(ug*h))") # Table S5: 0.00018 1/(h*ug/mL) (mouse 0.0078 / 43)
     lrbase_tumor    <- fixed(log(146));     label("Initial tumor volume at baseline w0 (mm^3)") # Table S4 and Results: w0 = 146 mm^3 assumed equal to mouse
 
     # Deterministic projection: residual errors set to zero.
@@ -77,9 +77,9 @@ Ji_2022_gwn323_human_tgi <- function() {
     km   <- exp(lkm)
     vmax <- exp(lvmax)
 
-    tumorExpGrowth <- exp(ltumorExpGrowth)
-    damageTransit  <- exp(ldamageTransit)
-    drugSlope      <- exp(ldrugSlope)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    damageTransit  <- exp(ldamage_transit)
+    drugSlope      <- exp(ldrug_slope)
     rbase_tumor    <- exp(lrbase_tumor)
 
     # One-compartment PK with parallel linear and Michaelis-Menten elimination

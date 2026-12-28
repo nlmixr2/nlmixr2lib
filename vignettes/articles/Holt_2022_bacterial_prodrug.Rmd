@@ -72,10 +72,10 @@ $$\frac{dL}{dt} = -\,\frac{k_{cat}\,B\,L}{K_M + L}$$
 $$\frac{dU}{dt} = \frac{k_{cat}\,B\,L}{K_M + L} - b\,B\,U$$
 
 Bacteria grow logistically to the carrying capacity `Bmax` and are killed in
-proportion to the unlocked drug (rate constant `a`). The bacteria act as the
+proportion to the unlocked drug (rate constant `kdeath_bacteria`). The bacteria act as the
 enzymatic unit that converts locked prodrug to unlocked drug by
 Michaelis-Menten kinetics (`kcat`, `Km`); the unlocked drug both kills bacteria
-and decays (rate constant `b`).
+and decays (rate constant `kdecay_unlocked`).
 
 The paper's central quantity is the dimensionless **Bacterial Advantage
 Heuristic**, the ratio of bacterial growth to prodrug activation (Equation 2.1):
@@ -100,14 +100,14 @@ per-millilitre (TM-TMP) working units, following the published MATLAB code.
 | `kcat` (activation, 1/h) | 2.5e11 (A1; range 0.7e10-25e10) | 1e11 | Table EV3 / Table EV4 |
 | `km` / `Km` | 9e12 copies/uL (~15 uM) | 1e16 copies/mL (16 uM) | code (Table EV2: 10 uM; Table EV4: 16 uM) |
 | `bmax` / `Bmax` | 5e5 CFU/uL | 1.5e9 CFU/mL | Table EV2 / code Fig5.m |
-| `a` (death rate const.) | 1e-13 uL/h | 3e-16 mL/h | Table EV2 / Table EV4 |
-| `b` (decay rate const.) | 2e-2 uL/h | 1e-5 mL/h | Table EV2 / Table EV4 |
+| `kdeath_bacteria` (death rate const.) | 1e-13 uL/h | 3e-16 mL/h | Table EV2 / Table EV4 |
+| `kdecay_unlocked` (decay rate const.) | 2e-2 uL/h | 1e-5 mL/h | Table EV2 / Table EV4 |
 | `binit` (inoculum) | 500 CFU/uL | 4000 CFU/mL | code init vector |
 | `L(0)` (dosed prodrug) | 4.8e14 copies/uL (800 uM) | 7.525e15 copies/mL (12.5 uM) | code init vector |
 | Equations 1.1-1.3 | n/a | n/a | Results, "A computational model..." |
 
 **Dimensional note.** The three ODEs mix units (`kcat` in 1/h multiplies a
-bacterial concentration, and `a`/`b` carry volume-per-time units) because the
+bacterial concentration, and `kdeath_bacteria`/`kdecay_unlocked` carry volume-per-time units) because the
 authors treat the bacteria as a lumped enzymatic unit and fit effective,
 system-specific rate constants rather than physically separable ones; the same
 lumping underlies the effective `kcat` for TM-TMP, which absorbs both
@@ -335,19 +335,19 @@ sprintf("drug lost = %.3g, integrated decay = %.3g, rel. error = %.2g%%",
 # Assumptions and deviations
 
 * **Working units follow the published code, not the tables.** The paper's
-  parameter tables report `Km` in micromolar and `a`/`b` in volume-per-time,
+  parameter tables report `Km` in micromolar and `kdeath_bacteria`/`kdecay_unlocked` in volume-per-time,
   but the authors' MATLAB code runs the drug states in copies-per-volume
   (`L(0) = 4.8e14` copies/uL for 800 uM). The models are encoded in the code's
   working units so the simulated trajectories match the published figures. The
   AMP `Km = 9e12` copies/uL used by the code corresponds to ~15 uM (the table
   rounds to 10 uM); the TM-TMP `Km = 1e16` copies/mL matches the table's 16 uM.
-* **TM-TMP decay constant `b`.** `Holt_2022_trimethoprim` uses the Table EV4
+* **TM-TMP decay constant `kdecay_unlocked`.** `Holt_2022_trimethoprim` uses the Table EV4
   value `b = 1e-5 mL/h`, which reproduces the paper's reported ratio
   `a/b = 3e-11` and matches the Figure EV7 sweep script. The Figure 5
   time-course script in the code deposit carried an alternate `b = 0.33e-6`;
   the tabulated value is used here as the paper's stated model parameter.
-* **`a` and `b` held constant within each system.** The authors measured the
-  bacterial death rate `a` and the drug decay rate `b` once per system and held
+* **`kdeath_bacteria` and `kdecay_unlocked` held constant within each system.** The authors measured the
+  bacterial death rate `kdeath_bacteria` and the drug decay rate `kdecay_unlocked` once per system and held
   them fixed across the environmental conditions (Discussion; Tables EV2 and
   EV4). Only `r` and `kcat` vary across conditions.
 * **Deterministic model: no IIV or residual error.** Parameters were measured
@@ -358,7 +358,7 @@ sprintf("drug lost = %.3g, integrated decay = %.3g, rel. error = %.2g%%",
 * **`bmax` is not log-transformed.** The convention check suggests the carrying
   capacity be carried as `lbmax`. It is kept on the natural scale here because
   it is a fixed, independently-measured mechanistic constant (like `km`, `kcat`,
-  `a` and `b` in the same tables), not an estimated PK parameter; log-transform
+  `kdeath_bacteria` and `kdecay_unlocked` in the same tables), not an estimated PK parameter; log-transform
   is reserved for estimated positive-constrained parameters.
 * **`BAHcrit` is data-derived, not a model constant.** The critical value
   (`~ -11.37` for the AMP system) emerges from where the steady-state outcome

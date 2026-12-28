@@ -136,7 +136,7 @@ Goyal_2020_bnab <- function() {
     lk2 <- fixed(log(0.69 / 180))
     label("bNAb terminal elimination rate k2 (1/day)") # Methods: k2 = 0.69/180 1/day (fixed; long half-life)
 
-    lEC50 <- fixed(log(150))
+    lec50 <- fixed(log(150))
     label("Hypothetical in vivo bNAb EC50; varied by the user (ug/mL)") # Methods/fig S5: EC50 varied (paper labels in micromolar; see Errata)
 
     # =======================================================================
@@ -166,7 +166,7 @@ Goyal_2020_bnab <- function() {
     lrcoef <- fixed(log(10))
     label("Hill coefficient r of the acquired killing term (unitless)") # Table S1/Methods: r = 10 (best model)
 
-    lS0 <- fixed(log(1e7))
+    lcells_susceptible0 <- fixed(log(1e7))
     label("Initial susceptible target cells S(tinit) (cells)") # Methods: S(tinit) = 1e7 cells
     lI0 <- fixed(log(1))
     label("Initial infected cells I(tinit) (cells)") # Methods: I(tinit) = 1 cell
@@ -177,7 +177,7 @@ Goyal_2020_bnab <- function() {
   model({
     k1 <- exp(lk1)
     k2 <- exp(lk2)
-    EC50 <- exp(lEC50)
+    EC50 <- exp(lec50)
     beta <- exp(lbeta)
     delta <- exp(ldelta)
     kexp <- exp(lkexp)
@@ -189,7 +189,7 @@ Goyal_2020_bnab <- function() {
     phi <- exp(lphi)
     deltaE <- exp(ldeltaE)
     rcoef <- exp(lrcoef)
-    S0 <- exp(lS0)
+    S0 <- exp(lcells_susceptible0)
     I0 <- exp(lI0)
     M10 <- exp(lM10)
 

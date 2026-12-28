@@ -109,7 +109,7 @@ Takeuchi_2021_fluorouracil <- function() {
     # V/F (L/m^2) = 290 x BSA. Both expressions are in L/h and L once
     # multiplied by BSA (Eqs. 2-3: Dose/AUC = CL/F).
     lka <- log(0.548); label("First-order absorption rate constant Ka (1/h)") # Table 3: Ka 0.548 1/h
-    lcl_nonren <- log(14.5); label("CLcr-independent (intercept) arm of CL/F per m^2 BSA in women (L/h/m^2)") # Table 3 / Eq. 1: intercept 14.5
+    lcl_nonrenal <- log(14.5); label("CLcr-independent (intercept) arm of CL/F per m^2 BSA in women (L/h/m^2)") # Table 3 / Eq. 1: intercept 14.5
     cov_crcl_cl_renal <- 0.301; label("Slope of CL/F per m^2 BSA on Cockcroft-Gault CLcr (L/h/m^2/(mL/min))") # Table 3 / Eq. 1: slope 0.301 x CLcr
     cov_sex_cl <- 8.23; label("Additive CL/F increase per m^2 BSA for men, applied as (1 - SEXF) (L/h/m^2)") # Table 3 / Eq. 1: 8.23 x SEX (0 female, 1 male)
     lvc <- log(290); label("Apparent volume of distribution V/F per m^2 BSA (L/m^2)") # Table 3: V/F 290 x BSA
@@ -129,7 +129,7 @@ Takeuchi_2021_fluorouracil <- function() {
   model({
     # 1. Individual parameters (apparent, per mg of tegafur dosed)
     ka <- exp(lka + etalka)
-    cl <- (exp(lcl_nonren) + cov_crcl_cl_renal * CRCL + cov_sex_cl * (1 - SEXF)) *
+    cl <- (exp(lcl_nonrenal) + cov_crcl_cl_renal * CRCL + cov_sex_cl * (1 - SEXF)) *
       BSA * exp(etalcl)
     vc <- exp(lvc + etalvc) * BSA
     tlag <- exp(ltlag + etaltlag)

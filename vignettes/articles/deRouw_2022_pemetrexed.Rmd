@@ -76,7 +76,7 @@ place.
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `lcl_nonren` | `log(0.79)` (CLNR = 0.79 L/h, 24% RSE) | Supplement Table S1; main text Results "PK analysis" |
+| `lcl_nonrenal` | `log(0.79)` (CLNR = 0.79 L/h, 24% RSE) | Supplement Table S1; main text Results "PK analysis" |
 | `lcl_renal` | `log(3.32)` (CLR = 3.32 L/h, 6% RSE) | Supplement Table S1; main text Results "PK analysis" |
 | `lvc` | `log(7.73)` (V1 = 7.73 L, 5% RSE) | Supplement Table S1 |
 | `lq` | `log(4.81)` (Q1 = 4.81 L/h, 11% RSE) | Supplement Table S1 (printed "mL/min"; L/h per de Rouw 2021 and Fig S2) |

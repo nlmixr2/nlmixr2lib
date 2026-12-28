@@ -116,7 +116,7 @@ Reeves_2021_hiv <- function() {
     label("Virion production rate pi per infected cell (virions/cell/day)") # Table S2: log10(pi)_pop = 1.33 (RSE 16.51%); 10^1.33 = 21.38 virions/cell/day (coded as rho)
     lkappa <- log(0.42)
     label("Density-dependent infected-cell killing rate kappa (1/day)") # Table S2: kappa_pop = 0.42 (cells/uL)^-h/day (RSE 39.14%)
-    lh <- log(0.15)
+    lkilling_exponent <- log(0.15)
     label("Density-dependent infected-cell killing exponent h (unitless)") # Table S2: h_pop = 0.15 (RSE 17.73%)
 
     # Fixed structural / initial-condition constants (Methods Section 4.2 & Table S3)
@@ -150,7 +150,7 @@ Reeves_2021_hiv <- function() {
     # =========================================================================
 
     etaltdet ~ 0.2704 # Table S2: omega_tdet = 0.52 (RSE 11.46%); 0.52^2
-    etalh ~ 0.0484 # Table S2: omega_h = 0.22 (RSE 41.45%); 0.22^2
+    etalkilling_exponent ~ 0.0484 # Table S2: omega_h = 0.22 (RSE 41.45%); 0.22^2
 
     etaldeltaS + etalbeta + etalrho + etalkappa ~ c(
       2.016400,
@@ -172,7 +172,7 @@ Reeves_2021_hiv <- function() {
     beta <- exp(lbeta + etalbeta)
     rho <- exp(lrho + etalrho)
     kappa <- exp(lkappa + etalkappa)
-    h <- exp(lh + etalh)
+    h <- exp(lkilling_exponent + etalkilling_exponent)
     gamma <- exp(lgamma)
     V0 <- exp(lV0)
 

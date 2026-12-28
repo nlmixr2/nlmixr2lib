@@ -135,17 +135,17 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     label("ADA clearance rate cd (1/day)") # Table S7: c_d = 0.0495 (fixed)
     tau <- fixed(9.3)
     label("Delay before ADA expansion tau (day)") # Table S7: tau = 9.3
-    d50 <- fixed(0.08)
+    ec50_ada_feedback <- fixed(0.08)
     label("eCD4Ig concentration for half-maximal ADA-production feedback d50 (ug/mL)") # Table S7: d50 = 0.08
 
     # --- SHIV viral dynamics (median, Table S9) ---
-    lambdaT <- fixed(2.99e3)
+    lambda_t <- fixed(2.99e3)
     label("Target-cell production rate lambdaT (cells/uL/day)") # Table S9 median: lambda_T = 2.99e3
     dT <- fixed(0.1)
     label("Target-cell death rate dT (1/day)") # Table S9: d_T = 0.1 (estimated)
     beta <- fixed(0.9e-5)
     label("Viral infectivity beta (uL/virions/day)") # Table S9 median: beta = 0.9e-5
-    a <- fixed(1)
+    k_eclipse_productive <- fixed(1)
     label("Eclipse-to-productive maturation rate a (1/day)") # Table S9: a = 1 (fixed)
     aL <- fixed(1e-2)
     label("Latent reactivation rate aL (cells/uL/day)") # Table S9: a_L = 1e-2 (estimated)
@@ -155,17 +155,17 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     label("Effector-mediated infected-cell killing rate delIE (uL/day/cell)") # Table S9 median: delta_IE = 11.0
     p <- fixed(50000)
     label("Virion production rate p (virions/day/cell)") # Table S9: p = 50000 (fixed)
-    c <- fixed(23)
+    kclear_virion <- fixed(23)
     label("Virion clearance rate c (1/day)") # Table S9: c = 23 (fixed)
     lambdaE <- fixed(1.44e-4)
     label("Basal effector-cell production rate lambdaE (cells/uL/day)") # Table S9 median: lambda_E = 1.44e-4
     Omega <- fixed(0.11)
     label("Effector-cell recruitment rate Omega (uL/day/cell)") # Table S9 median: Omega = 0.11
-    I50 <- fixed(39.4)
+    icells50_effector <- fixed(39.4)
     label("Infected-cell level for half-maximal effector recruitment I50 (cells/uL)") # Table S9 median: I50 = 39.4
     dE <- fixed(0.003)
     label("Effector-cell death rate dE (1/day)") # Table S9: d_E = 0.003 (fixed)
-    EC50 <- fixed(25.1)
+    ec50 <- fixed(25.1)
     label("In vivo eCD4Ig neutralization IC50 (ug/mL)") # Table S9 median: IC50 = 25.1
     phi <- fixed(2.0e-7)
     label("eCD4Ig ADCC killing-enhancement factor phi (unitless)") # Table S9 median: phi = 2.0e-7
@@ -200,26 +200,26 @@ Goyal_2022_eCD4Ig_shiv <- function() {
       kbd * central * ada / (1 + central / (b50 * fb)) -
       cb * central
     d/dt(peripheral1) <- kbt * central - ktb * peripheral1
-    d/dt(ada) <- lambdad + rt * central / (d50 * fb + central) - cd * ada
+    d/dt(ada) <- lambdad + rt * central / (ec50_ada_feedback * fb + central) - cd * ada
     ada(0) <- lambdad / cd
 
     # Infectivity by phase: primary (default), ART, or post-ATI.
     betaphase <- beta *
       (artflag * (1 - epsart) + atiflag * betastar + (1 - artflag - atiflag))
     # eCD4Ig neutralization (divides beta) and ADCC (multiplies dI).
-    betaeff <- betaphase / (1 + Cc / EC50)
+    betaeff <- betaphase / (1 + Cc / ec50)
     delIEphase <- delIE * (atiflag * diestar + (1 - atiflag))
     dIeff <- dI * (1 + phi * Cc)
 
-    d/dt(target) <- lambdaT - dT * target - betaeff * virus * target
-    d/dt(eclipse) <- betaeff * virus * target - a * eclipse - dT * eclipse
-    d/dt(infected) <- aL + a * eclipse - dIeff * infected -
+    d/dt(target) <- lambda_t - dT * target - betaeff * virus * target
+    d/dt(eclipse) <- betaeff * virus * target - k_eclipse_productive * eclipse - dT * eclipse
+    d/dt(infected) <- aL + k_eclipse_productive * eclipse - dIeff * infected -
       delIEphase * infected * effector
-    d/dt(virus) <- p * infected - c * virus
-    d/dt(effector) <- lambdaE + Omega * infected * effector / (infected + I50) -
+    d/dt(virus) <- p * infected - kclear_virion * virus
+    d/dt(effector) <- lambdaE + Omega * infected * effector / (infected + icells50_effector) -
       dE * effector
 
-    target(0) <- lambdaT / dT # T(0) = lambda_T / d_T
+    target(0) <- lambda_t / dT # T(0) = lambda_T / d_T
     eclipse(0) <- 0
     infected(0) <- 0
     virus(0) <- V0

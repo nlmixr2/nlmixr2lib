@@ -99,7 +99,7 @@ rate). Time is in days.
 | `Tn`, `Th`, `Tc`, `Tr`, `Dn`, `D`, `M`, `C`, `N`, `mu1`, `mu2`, `H`, `Ig`, `Gb` | dimensionless (fraction of steady state) |
 | `FU`, `IR`, `LV` | dimensionless (scaled drug concentration) |
 | `lam_*`, `del_*`, `A_*` rate constants | 1/day |
-| `alp_*`, `M0`, `C0` | dimensionless |
+| `alp_*`, `M0`, `carrying_capacity_cancer` | dimensionless |
 
 ## Cluster parameter sets
 

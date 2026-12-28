@@ -76,11 +76,11 @@ Sadeghipour_2020_cetuximab_mouse <- function() {
     # Cp(t) = A*exp(-alpha*t) + B*exp(-beta*t). For antibody the plasma kinetics were obtained from
     # the cited previous study (Sadeghipour 2020, Sec 2.5). Fixed (reproduces the published
     # typical-value simulation, Table 1).
-    A <- fixed(0.4)
+    frac_distribution_plasma <- fixed(0.4)
     label("Plasma distribution fraction A (unitless)") # Table 1 'A' antibody = 0.4
     alpha <- fixed(0.03)
     label("Plasma distribution phase constant alpha (1/min)") # Table 1 'alpha' antibody = 0.03
-    B <- fixed(0.5)
+    frac_elimination_plasma <- fixed(0.5)
     label("Plasma elimination fraction B (unitless)") # Table 1 'B' antibody = 0.5
     beta <- fixed(3e-4)
     label("Plasma elimination phase constant beta (1/min)") # Table 1 'beta' antibody = 3E-04
@@ -123,7 +123,7 @@ Sadeghipour_2020_cetuximab_mouse <- function() {
 
   model({
     # Biexponential plasma input, shared by targeted and control agents (assumption 2).
-    Cp <- A * exp(-alpha * t) + B * exp(-beta * t)
+    Cp <- frac_distribution_plasma * exp(-alpha * t) + frac_elimination_plasma * exp(-beta * t)
     # Specific-binding association micro-constant k3 = kon * Bavail (Sec 2.5).
     k3 <- kon * Bavail
     # Targeted agent, Eqs. (3)-(4); control agent, Eq. (5) (no specific binding, same K1/k2).

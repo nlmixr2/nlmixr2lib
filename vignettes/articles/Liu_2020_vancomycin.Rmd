@@ -65,10 +65,10 @@ practice and are not reported.
 | `cl_renal` scaled by `CRCL / 120` | linear in eGFR | Supplementary Data, PK Modeling, para 1 (eGFR / 120 mL/min/1.73 m^2) |
 | `vc` scaled by `WT / 70` | linear in weight | Supplementary Data, PK Modeling, para 1 (weight / 70 kg) |
 | `lcl_renal` | log(3.749) L/h | Supplementary Data, PK Modeling, para 2: CLR mean 4.3, CV 56.2% |
-| `lcl_nonren` | log(0.3230) L/h | Supplementary Data, PK Modeling, para 2: CLINT mean 0.73, CV 202.7% |
+| `lcl_nonrenal` | log(0.3230) L/h | Supplementary Data, PK Modeling, para 2: CLINT mean 0.73, CV 202.7% |
 | `lvc` | log(107.0) L | Supplementary Data, PK Modeling, para 2: VC mean 118.5 L, CV 47.6% |
 | `etalcl_renal` | 0.2745 | log(1 + 0.562^2), from the CLR CV |
-| `etalcl_nonren` | 1.6309 | log(1 + 2.027^2), from the CLINT CV |
+| `etalcl_nonrenal` | 1.6309 | log(1 + 2.027^2), from the CLINT CV |
 | `etalvc` | 0.2042 | log(1 + 0.476^2), from the VC CV |
 | `addSd` | fixed(0) | Supplementary Data, PK Modeling, para 1: additive variance model; magnitude not reported |
 
@@ -87,8 +87,8 @@ omega <- setNames(ini_df$est[!is.na(ini_df$neta1)], ini_df$name[!is.na(ini_df$ne
 
 marg <- data.frame(
   parameter = c("VC (L)", "CLR (L/h)", "CLINT (L/h)"),
-  theta_name = c("lvc", "lcl_renal", "lcl_nonren"),
-  eta_name = c("etalvc", "etalcl_renal", "etalcl_nonren"),
+  theta_name = c("lvc", "lcl_renal", "lcl_nonrenal"),
+  eta_name = c("etalvc", "etalcl_renal", "etalcl_nonrenal"),
   printed_mean = c(118.5, 4.3, 0.73),
   printed_cv = c(47.6, 56.2, 202.7)
 ) |>
@@ -135,7 +135,7 @@ They are encoded as L/h, for two reasons.
 ```{r units-check}
 crcl_med <- 71.8
 cl_typ <- function(scale) {
-  scale * (exp(theta[["lcl_renal"]]) * crcl_med / 120 + exp(theta[["lcl_nonren"]]))
+  scale * (exp(theta[["lcl_renal"]]) * crcl_med / 120 + exp(theta[["lcl_nonrenal"]]))
 }
 doses_per_day <- 10.6 / 7
 implied <- data.frame(

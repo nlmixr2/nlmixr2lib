@@ -69,7 +69,7 @@ Every equation and parameter in both model files carries an inline source-locati
 | Rat | `lvbr2` (`Vbr2`, total rat brain volume) | `fixed(log(2))` mL | Table 4 (Rat `WB`); Results text (ref [38]) |
 | Rat | `lqin` (`Qin`) | `log(5.62)` mL/min (RSE 12.5%) | Table 4 (Rat `WB`) |
 | Rat | `lqout` (`Qout`) | `log(3.60)` mL/min (RSE 12.5%) | Table 4 (Rat `WB`) |
-| Rat | `lqbr` (`Qbr`) | `log(0.115)` mL/min (RSE 3.05%) | Table 4 (Rat `WB`) |
+| Rat | `lq_brain_csf_deep` (`Qbr`) | `log(0.115)` mL/min (RSE 3.05%) | Table 4 (Rat `WB`) |
 | Rat | `cov_dis_postse_pilocarpine_vbr1` (`EffSE`) | `log(1.84)` (RSE 11.7%) | Table 4 (Rat `WB`); Equation 6 |
 | Rat | `cov_conmed_tariquidar_qout` (`Efftariquidar`, 3 mg/kg) | `log(0.161)` (RSE 4.16%) | Table 4 (Rat `WB`); Equation 5a |
 | Rat | `cov_dose_high_qout` (`Efftariquidar`, 15 mg/kg) | `log(0.135)` (RSE 6.94%) | Table 4 (Rat `WB`); Equation 5b |
@@ -88,7 +88,7 @@ Every equation and parameter in both model files carries an inline source-locati
 | Human | `lvbr2` (`Vbr2`, estimated freely in humans) | `log(18.4)` mL | Table 4 (Human `WB`); Figure 2 caption |
 | Human | `lqin` (`Qin`) | `log(588)` mL/min | Table 4 (Human `WB`) |
 | Human | `lqout` (`Qout`) | `log(1080)` mL/min | Table 4 (Human `WB`) |
-| Human | `lqbr` (`Qbr`) | `log(1.71)` mL/min | Table 4 (Human `WB`) |
+| Human | `lq_brain_csf_deep` (`Qbr`) | `log(1.71)` mL/min | Table 4 (Human `WB`) |
 | Human | `cov_conmed_tariquidar_qout` (`Efftariquidar`, 2 mg/kg) | `log(0.483)` | Table 4 (Human `WB`) |
 | Human | `cov_occ_qout` (`Effscan`) | `log(2.28)` | Table 4 (Human `WB`) |
 | Human | `propSd` (plasma residual error) | `0.654` | Table 3 (Human) |

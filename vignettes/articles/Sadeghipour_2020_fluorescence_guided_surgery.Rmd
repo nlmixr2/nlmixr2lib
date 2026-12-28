@@ -84,15 +84,15 @@ The three agent classes differ only in their Table 1 parameter values:
 # Source trace
 
 All values are Table 1 of Sadeghipour 2020 (preclinical simulation parameters).
-Amplitudes `A`, `B` are unitless; all rate constants are in 1/min except `kon`
+Amplitudes `frac_distribution_plasma`, `frac_elimination_plasma` are unitless; all rate constants are in 1/min except `kon`
 (1/(nM*min)); `Bavail`, `KD` in nM. `fvp`, `scaleTarget`, `scaleControl` are not
 tabulated (see *Assumptions and deviations*).
 
 | Parameter | Peptide | Affibody | Antibody | Source |
 |-----------|---------|----------|----------|--------|
-| `A` | 0.02 | 0.6 | 0.4 | Table 1, "A" |
+| `frac_distribution_plasma` | 0.02 | 0.6 | 0.4 | Table 1, "A" |
 | `alpha` | 0.3 | 0.2 | 0.03 | Table 1, "alpha" |
-| `B` | 2e-3 | 0.4 | 0.5 | Table 1, "B" |
+| `frac_elimination_plasma` | 2e-3 | 0.4 | 0.5 | Table 1, "B" |
 | `beta` | 6e-4 | 5e-3 | 3e-4 | Table 1, "beta" |
 | `kextrav` (tumour K1) | 0.4 | 0.01 | 2e-4 | Table 1, "Tumor K1" |
 | `kefflux` (tumour k2) | 0.2 | 0.3 | 8e-3 | Table 1, "Tumor k2" |

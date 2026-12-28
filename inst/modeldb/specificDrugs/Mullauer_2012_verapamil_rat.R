@@ -175,7 +175,7 @@ Mullauer_2012_verapamil_rat <- function() {
     lvbr2 <- fixed(log(2));    label("Peripheral brain compartment (brain_deep) volume Vbr2, total rat brain volume (mL)")    # Table 4 rat WB & Results: Vbr2 = 2 mL (total rat brain volume, ref [38])
     lqin  <- log(5.62);        label("BBB influx clearance central to brain_csf Qin (mL/min)")                                # Table 4 rat WB: Qin = 5.62 mL/min (RSE 12.5%)
     lqout <- log(3.60);        label("BBB efflux clearance brain_csf to central Qout (mL/min)")                               # Table 4 rat WB: Qout = 3.60 mL/min (RSE 12.5%)
-    lqbr  <- log(0.115);       label("Inter-compartmental brain clearance brain_csf to brain_deep Qbr (mL/min)")              # Table 4 rat WB: Qbr = 0.115 mL/min (RSE 3.05%)
+    lq_brain_csf_deep  <- log(0.115);       label("Inter-compartmental brain clearance brain_csf to brain_deep Qbr (mL/min)")              # Table 4 rat WB: Qbr = 0.115 mL/min (RSE 3.05%)
 
     # Covariate effects (Table 4, Rat WB column; multiplicative theta^cov
     # form in Equations 5a, 5b, and 6 stored on the log scale).
@@ -224,7 +224,7 @@ Mullauer_2012_verapamil_rat <- function() {
                 cov_conmed_tariquidar_qout * tar3 +
                 cov_dose_high_qout * tar15 +
                 cov_occ_qout * CONMED_TARIQUIDAR * scan2)
-    qbr  <- exp(lqbr)
+    qbr  <- exp(lq_brain_csf_deep)
 
     # 3. Concentrations driving ODE mass-transfer fluxes (kBq/mL)
     cpl  <- central    / vc

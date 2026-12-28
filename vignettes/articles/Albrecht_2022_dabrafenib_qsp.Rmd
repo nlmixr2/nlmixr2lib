@@ -68,7 +68,7 @@ The packaged model reproduces the exact ODE system and unrounded final parameter
 | `lq_sol` | `log(0.97531)` | `0.98` | `L/h` | Estimated | `Supplementary_Code_2.m` `p.QFS`; Table A1 `QFS` |
 | `lka_ketoconazole` | `log(1.8301)` | `1.83` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.KaK`; Table A1 `kK` |
 | `lvc_ketoconazole` | `log(51.05)` | `51.05` | `L` | Estimated | `Supplementary_Code_2.m` `p.VcK`; Table A1 `VcK` |
-| `k1b` | `8.6349` | `8.63` | `L/mg/h` | Estimated | `Supplementary_Code_2.m` `p.k1b`; Table A1 `k1b` |
+| `kon_cyp3a4` | `8.6349` | `8.63` | `L/mg/h` | Estimated | `Supplementary_Code_2.m` `p.k1b`; Table A1 `kon_cyp3a4` |
 | `k1r` | `13.457` | `13.5` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k1r`; Table A1 `k1r` |
 | `k1f` | `2.7168` | `2.72` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k1f`; Table A1 `k1f` |
 | `k2b` | `39.389` | `39.4` | `L/mg/h` | Estimated | `Supplementary_Code_2.m` `p.k2b`; Table A1 `k2b` |
@@ -86,9 +86,9 @@ The packaged model reproduces the exact ODE system and unrounded final parameter
 | `k5f` | `1.0268` | `1.03` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k5f`; Table A1 `k5f` |
 | `k6b` | `5.7551` | `5.76` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k6b`; Table A1 `k6b` |
 | `k6r` | `1.7941` | `1.79` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.k6r`; Table A1 `k6r` |
-| `kfu` | `0.018096` | `0.02` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.FU`; Table A1 `FU` |
-| `te` | `0.64989` | `0.65` | `mg/L` | Estimated | `Supplementary_Code_2.m` `p.ET`; Table A1 `TE` |
-| `kt` | `0.60637` | `0.61` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.kt`; Table A1 `kt` |
+| `kexcretion_metabolite` | `0.018096` | `0.02` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.FU`; Table A1 `FU` |
+| `cthreshold_induction` | `0.64989` | `0.65` | `mg/L` | Estimated | `Supplementary_Code_2.m` `p.ET`; Table A1 `TE` |
+| `ktranslation_cyp3a4` | `0.60637` | `0.61` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.kt`; Table A1 `ktranslation_cyp3a4` |
 | `kdeg_mrna` | `10.107` | `10.107` | `1/h` | Estimated | `Supplementary_Code_2.m` `p.kdegRNA`; Table A1 `kRNAdeg` |
 
 ## Equations and dimensional analysis

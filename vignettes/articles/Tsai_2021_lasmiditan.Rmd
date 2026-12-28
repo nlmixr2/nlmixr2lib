@@ -55,7 +55,7 @@ The same information is available programmatically via
 | `lvc` (V2/F at 70 kg) | 127 L | Table 3 |
 | `lq` (Q/F at 70 kg) | 21.2 L/h | Table 3 |
 | `lvp` (V3/F at 70 kg) | 172 L | Table 3 |
-| `lnn` (Ntr) | 25.3 | Table 3 |
+| `lntr` (Ntr) | 25.3 | Table 3 |
 | `lmtt` (MTT) | 0.436 h | Table 3 |
 | `cov_wt_cl` (CL/F and Q/F) | 0.877 | Table 3, footnote b (reference weight 70 kg) |
 | `cov_wt_vc` (V2/F and V3/F) | 1.15 | Table 3, footnote c (reference weight 70 kg) |
@@ -89,7 +89,7 @@ p <- with(
   as.list(setNames(mod$iniDf$est, mod$iniDf$name)),
   c(
     ka = exp(lka), cl = exp(lcl), vc = exp(lvc), q = exp(lq), vp = exp(lvp),
-    nn = exp(lnn), mtt = exp(lmtt), cov_wt_cl = cov_wt_cl, cov_wt_vc = cov_wt_vc
+    nn = exp(lntr), mtt = exp(lmtt), cov_wt_cl = cov_wt_cl, cov_wt_vc = cov_wt_vc
   )
 )
 

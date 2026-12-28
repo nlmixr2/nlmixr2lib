@@ -70,7 +70,7 @@ The same information is available as
 | `cl = (14.5 + 0.301 x CRCL + 8.23 x (1 - SEXF)) x BSA` | n/a | Table 3; Eq. 1 (SEX = 0 female, 1 male) |
 | `vc = 290 x BSA` | n/a | Table 3 |
 | `lka` | log(0.548) 1/h | Table 3 |
-| `lcl_nonren` | log(14.5) L/h/m^2 | Table 3 / Eq. 1 |
+| `lcl_nonrenal` | log(14.5) L/h/m^2 | Table 3 / Eq. 1 |
 | `cov_crcl_cl_renal` | 0.301 L/h/m^2 per mL/min | Table 3 / Eq. 1 |
 | `cov_sex_cl` | 8.23 L/h/m^2 | Table 3 / Eq. 1 |
 | `lvc` (x BSA) | log(290) L/m^2 | Table 3 |

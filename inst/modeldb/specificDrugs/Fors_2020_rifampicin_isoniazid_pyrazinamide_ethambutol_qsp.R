@@ -355,7 +355,7 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     c15 <- fixed(1.0e5); label("Activated macrophage half-saturation constant for Tp proliferation (cells/mL)") # Immune.txt 'c15' = 1e5
     mu_tp <- fixed(0.3333); label("Lung precursor T-cell death rate (1/day)") # Immune.txt 'mu_Tp' = 0.3333
     k6 <- fixed(1.0e-5); label("Th1 differentiation rate constant (mL/(pg*day))") # Table T1 & Immune.txt 'k6' = 1e-5 mL/pg/day
-    f1 <- fixed(4.1); label("IL-4 inhibition scaling factor on Th1 differentiation (unitless)") # Immune.txt 'f1' = 4.1
+    scale_il4_th1_inhibition <- fixed(4.1); label("IL-4 inhibition scaling factor on Th1 differentiation (unitless)") # Immune.txt 'f1' = 4.1
     f7 <- fixed(4.8); label("IL-10 inhibition scaling factor on Th1 differentiation (unitless)") # Immune.txt 'f7' = 4.8
     s1 <- fixed(30.0); label("Lymph-node IL-12 half-saturation constant for Th1 differentiation (pg/mL)") # Immune.txt 's1' = 30
     k7 <- fixed(0.7); label("Th2 differentiation rate constant (1/day)") # Table T1 & Immune.txt 'k7' = 0.7 /day
@@ -775,7 +775,7 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
       a5 * t1_v * ma_tot / (ma_tot + c5) - mu_ifn * ifn_v
 
     # Lung T cells (Eqs A8-A10)
-    th1_diff <- k6 * il12l_v * tp_v * il12ln_v / (il12ln_v + f1 * il4_v + f7 * il10_v + s1)
+    th1_diff <- k6 * il12l_v * tp_v * il12ln_v / (il12ln_v + scale_il4_th1_inhibition * il4_v + f7 * il10_v + s1)
     th2_diff <- k7 * tp_v * il4_v / (il4_v + f2 * ifn_v + s2)
     d/dt(tp) <- theta_ln * tpln_v * ma_tot / (ma_tot + d6) - th1_diff +
       a2 * tp_v * ma_tot / (ma_tot + c15) - th2_diff - mu_tp * tp_v

@@ -67,14 +67,14 @@ below summarizes every parameter and ODE block together with its units.
 
 | Equation / parameter | Value | Units | Source location |
 |---|---|---|---|
-| `BW` | `0.245` | `kg` | Table 1; Supp 1 (`BW = 0.245`) |
-| `VFc`, `VLc`, `VLuc`, `VABc`, `VVBc`, `VRc`, `VSc` | `0.065`, `0.037`, `0.005`, `0.0257`, `0.0514`, `0.2159`, `0.6` | `unitless` | Table 1; Supp 1 (sum = 1.0000) |
+| `bw` | `0.245` | `kg` | Table 1; Supp 1 (`BW = 0.245`) |
+| `fvol_fat`, `fvol_liver`, `fvol_lung`, `VABc`, `VVBc`, `fvol_rapidly_perfused`, `fvol_slowly_perfused` | `0.065`, `0.037`, `0.005`, `0.0257`, `0.0514`, `0.2159`, `0.6` | `unitless` | Table 1; Supp 1 (sum = 1.0000) |
 | `QC = 15 * BW^0.74` | `5.295` at `0.245 kg` | `L/h` | Supp 1 (`{L/hr}`; Table 1 misprints `mL/s`) |
-| `QFc`, `QLc`, `QLuc`, `QRc`, `QSc` | `0.07`, `0.183`, `1`, `0.4`, `0.347` | `unitless` | Table 1; Supp 1 (systemic sum = 1.000) |
+| `fq_fat`, `fq_liver`, `fq_lung`, `fq_rapidly_perfused`, `fq_slowly_perfused` | `0.07`, `0.183`, `1`, `0.4`, `0.347` | `unitless` | Table 1; Supp 1 (systemic sum = 1.000) |
 | `PappCaco2` | `-5.42` | `unitless` (`log10 cm/s`) | Supp 1 (`3.8e-6 cm/s`, Goth-Goldstein 1999) |
 | `Papp = 10^(0.6836*PappCaco2 - 0.5579)*3600/10` | `0.0196` | `dm/h` | Methods; Supp 1 (Sun et al. 2002) |
 | `Vin`, `SAin`, `kin` | `0.0012`, `0.134`, `4.17` | `L`, `dm^2`, `1/h` | Supp 1 (7-cmt GI tract, Zhang et al. 2018) |
-| `lkst`, `lkfec`, `lkbile`, `lkbile_3oh`, `kt` | `log(1)`, `log(0.27)`, `log(1)`, `log(1)`, `1` | `1/h` | Supp 1 (`ka`, `kfe`, `Kb`, `Kc`, `kt`) |
+| `lkst`, `lkfec`, `lkbile`, `lkbile_3oh`, `k_trachea_lung` | `log(1)`, `log(0.27)`, `log(1)`, `log(1)`, `1` | `1/h` | Supp 1 (`ka`, `kfe`, `Kb`, `Kc`, `k_trachea_lung`) |
 | BaP partitions `PFBaP`, `PLBaP`, `PLuBaP`, `PRBaP`, `PSBaP` | `496.38`, `13.31`, `13.31`, `13.31`, `6.99` | `unitless` | Table 1; Supp 1 (Crowell et al. 2011) |
 | 3-OHBaP partitions `PF3OHBaP`, `PL3OHBaP`, `PLu3OHBaP`, `PR3OHBaP`, `PS3OHBaP` | `401`, `12.24`, `12.24`, `12.24`, `6.43` | `unitless` | Table 1; Supp 1 (Crowell et al. 2011) |
 | `fub3OHBAP` | `0.007` | `fraction` | Table 1; Supp 1 (Lobell & Sivarajah 2003) |
@@ -286,20 +286,20 @@ ggplot(sim_repeat, aes(time / 24, Cc_3oh, color = treatment, linetype = treatmen
 Each parameter `P` is increased by 10% (`P' = 1.1 * P`) and the normalized
 sensitivity coefficient `SC = (C' - C) / (P' - P) * (P / C)` is computed for
 the predicted 3-OHBaP blood `Cmax` after a single 10 mg/kg BaP dose. When
-perturbing a systemic blood-flow fraction (`QFc`, `QLc`, `QRc`, `QSc`), the
+perturbing a systemic blood-flow fraction (`fq_fat`, `fq_liver`, `fq_rapidly_perfused`, `fq_slowly_perfused`), the
 remaining systemic flow fractions are scaled proportionally so total systemic
 blood flow remains `1`, matching the Methods specification.
 
 ```{r figure-7, fig.height = 5.5}
 # Replicates Figure 7 of Wang 2021: sensitivity coefficients with |SC| >= 0.1.
 p_base <- mod$theta
-sys_q <- c("QFc", "QLc", "QRc", "QSc")
+sys_q <- c("fq_fat", "fq_liver", "fq_rapidly_perfused", "fq_slowly_perfused")
 sens_params <- c(
-  "VLc", "VABc", "VVBc", "VRc", "VSc",
-  "QFc", "QLc", "Vin", "SAin", "kin",
+  "fvol_liver", "VABc", "VVBc", "fvol_rapidly_perfused", "fvol_slowly_perfused",
+  "fq_fat", "fq_liver", "Vin", "SAin", "kin",
   "PLBaP", "PRBaP", "PSBaP", "PS3OHBaP",
   "MPL", "VMax1c", "Km1", "VMax2c", "Km2",
-  "MSL", "Vmax4c", "Km4", "kt", "lkst", "lkbile", "fub3OHBAP"
+  "MSL", "Vmax4c", "Km4", "k_trachea_lung", "lkst", "lkbile", "fub3OHBAP"
 )
 # Map log-scale ini() names to their natural-scale labels used in Fig. 7
 param_labels <- c(

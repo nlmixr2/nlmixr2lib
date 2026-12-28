@@ -78,11 +78,11 @@ Sadeghipour_2020_EGF_mouse <- function() {
     # EGF peptide the A, B, alpha, beta were fitted with MATLAB lsqcurvefit (Sadeghipour 2020,
     # Sec 2.5). Dimensionless amplitudes; rate constants in 1/min. Fixed here (this packaged model
     # reproduces the published typical-value simulation, Table 1, rather than re-estimating it).
-    A <- fixed(0.02)
+    frac_distribution_plasma <- fixed(0.02)
     label("Plasma distribution fraction A (unitless)") # Table 1 'A' peptide = 0.02
     alpha <- fixed(0.3)
     label("Plasma distribution phase constant alpha (1/min)") # Table 1 'alpha' peptide = 0.3
-    B <- fixed(2e-3)
+    frac_elimination_plasma <- fixed(2e-3)
     label("Plasma elimination fraction B (unitless)") # Table 1 'B' peptide = 2E-03
     beta <- fixed(6e-4)
     label("Plasma elimination phase constant beta (1/min)") # Table 1 'beta' peptide = 6E-04
@@ -139,7 +139,7 @@ Sadeghipour_2020_EGF_mouse <- function() {
   model({
     # Biexponential plasma input function, Sadeghipour 2020 Sec 2.5. Shared by targeted and control
     # agents (assumption 2: equivalent plasma input functions).
-    Cp <- A * exp(-alpha * t) + B * exp(-beta * t)
+    Cp <- frac_distribution_plasma * exp(-alpha * t) + frac_elimination_plasma * exp(-beta * t)
 
     # Specific-binding association micro-constant k3 = kon * Bavail (Sadeghipour 2020 Sec 2.5,
     # "in-vivo specific binding rate constant ... product of Bavail and the in-vitro on-rate kon").

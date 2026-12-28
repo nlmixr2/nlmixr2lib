@@ -159,7 +159,7 @@ Lingas_2021_lassa_viraldynamics <- function() {
   )
 
   ini({
-    lR0 <- log(38.6)
+    lbasic_reproduction_number <- log(38.6)
     label("Basic reproduction number R0 (unitless)") # Table 2 (model averaging): R0 = 38.6 (95% CI 37.9-39.3)
     lphi <- log(0.43)
     label("Maximal rate of conversion to refractory cells phi (1/day)") # Table 2: phi = 0.43 (0.31-0.54) 1/day
@@ -178,7 +178,7 @@ Lingas_2021_lassa_viraldynamics <- function() {
 
     kappa <- fixed(5)
     label("Favipiravir concentration-effect Hill coefficient kappa (unitless)") # Methods / Table 2: kappa varied 1-5, best single model kappa = 5 (Fig 3)
-    la <- fixed(log(0.05))
+    lk_inoculum_transport <- fixed(log(0.05))
     label("Inoculum transport rate to the infection site a (1/day)") # Table 2 (fixed): a = 0.05 1/day
     lk <- fixed(log(4))
     label("Eclipse-to-productive transition rate k (1/day)") # Table 2 (fixed): k = 4 1/day
@@ -192,7 +192,7 @@ Lingas_2021_lassa_viraldynamics <- function() {
     label("Target cells at infection T(0) (cells/mL)") # Table 2 (fixed): T0 = 10^7 cells/mL (liver-size proxy; only p*T0 identifiable)
     ldF <- fixed(log(0.4))
     label("Elimination rate of the immune effector df (1/day)") # Table 2 (fixed): df = 0.4 1/day
-    lD <- fixed(log(1e4))
+    ldose_inoculum <- fixed(log(1e4))
     label("Inoculum dose D (TCID50)") # Methods / study design: lethal inoculum D = 10^4 TCID50
 
     # Table 2 'Standard deviation of the random effect' column: only delta, p
@@ -209,7 +209,7 @@ Lingas_2021_lassa_viraldynamics <- function() {
   })
 
   model({
-    R0 <- exp(lR0)
+    R0 <- exp(lbasic_reproduction_number)
     phi <- exp(lphi)
     delta <- exp(ldelta + etaldelta)
     p <- exp(lp + etalp)
@@ -217,14 +217,14 @@ Lingas_2021_lassa_viraldynamics <- function() {
     mu <- exp(lmu)
     EC50FPV <- exp(lEC50FPV + etalEC50FPV)
     EC50RBV <- exp(lEC50RBV)
-    a <- exp(la)
+    a <- exp(lk_inoculum_transport)
     k <- exp(lk)
     c <- exp(lc)
     ct <- exp(lct)
     vol <- exp(lvol)
     T0 <- exp(lT0)
     dF <- exp(ldF)
-    D <- exp(lD)
+    D <- exp(ldose_inoculum)
 
     # R0 = beta*mu*p*T0 / (c*delta) (Eq 7), solved for the infection rate beta.
     # delta and p carry IIV, so beta is individual.

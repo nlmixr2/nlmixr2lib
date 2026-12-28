@@ -107,7 +107,7 @@ Wang_2026_neodymium_mouse <- function() {
     label("Brain volume (L)")  # Table S13, mouse brain volume
 
     # ---- cardiac output and tissue blood flows (L/h), mouse -- Table S13
-    co <- fixed(0.35)
+    qc <- fixed(0.35)
     label("Cardiac output (L/h)")  # Table S13, mouse cardiac output
     q_liver <- fixed(0.088)
     label("Liver blood flow (L/h)")  # Table S13, mouse liver blood flow (25% of cardiac output)
@@ -162,7 +162,7 @@ Wang_2026_neodymium_mouse <- function() {
     # Vrob = BW (density ~ 1 kg/L) minus the named tissue volumes;
     # Qrob = cardiac output minus the named tissue flows.
     v_rob <- bw - vpl - v_liver - v_kidney - v_brain
-    q_rob <- co - q_liver - q_kidney - q_brain
+    q_rob <- qc - q_liver - q_kidney - q_brain
 
     # ---- concentrations (amount / volume) ------------------------------
     Cpl <- central / vpl

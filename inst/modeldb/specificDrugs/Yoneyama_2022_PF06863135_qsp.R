@@ -167,10 +167,10 @@ Yoneyama_2022_PF06863135_qsp <- function() {
 
     # Human physiological volumes (Table 3, S1 Code SBML)
     lvc     <- fixed(log(0.044)); label("Central plasma volume per kg body weight (L/kg)") # Table 3, SBML V_BL = 0.044
-    v_bm    <- fixed(0.0266);     label("Bone marrow interstitial volume (L/kg)") # Table 3, SBML V_BM = 0.0266
+    v_bone_marrow    <- fixed(0.0266);     label("Bone marrow interstitial volume (L/kg)") # Table 3, SBML V_BM = 0.0266
     v_sp    <- fixed(0.00062);    label("Spleen interstitial volume (L/kg)") # Table 3, SBML V_SP = 0.00062
     v_other <- fixed(0.133);      label("Other tissue interstitial volume (L/kg)") # Table 3, SBML V_Tis = 0.133
-    v_ln    <- fixed(0.00386);    label("Lymph node volume (L/kg)") # Table 3, SBML V_LN = 0.00386
+    v_lymph_node    <- fixed(0.00386);    label("Lymph node volume (L/kg)") # Table 3, SBML V_LN = 0.00386
     v_totbl <- fixed(0.0801);     label("Total whole-blood volume for imaging readout (L/kg)") # SBML V_totBL = 0.0801
     v_totbm <- fixed(0.0423);     label("Total bone marrow volume (L/kg)") # Table 3, SBML V_totBM = 0.0423
     v_totsp <- fixed(0.0031);     label("Total spleen volume (L/kg)") # Table 3, SBML V_totSP = 0.0031
@@ -178,11 +178,11 @@ Yoneyama_2022_PF06863135_qsp <- function() {
     v_spv   <- fixed(0.0004);     label("Spleen vascular plasma volume (L/kg)") # Table 3, SBML V_SPv = 0.0004
 
     # Human plasma, lymphatic and cell transmigration flows (Table 3, S1 Code SBML)
-    q_bm      <- fixed(0.88);    label("Bone marrow plasma flow rate (L/day/kg)") # Table 3, SBML Q_BM = 0.88
+    q_bone_marrow      <- fixed(0.88);    label("Bone marrow plasma flow rate (L/day/kg)") # Table 3, SBML Q_BM = 0.88
     q_sp      <- fixed(2.14);    label("Spleen plasma flow rate (L/day/kg)") # Table 3, SBML Q_SP = 2.14
     q_other   <- fixed(58.47);   label("Other tissue plasma flow rate (L/day/kg)") # SBML Q_Tis = 58.47 (Table 3 rounded 58.5)
     l_bm      <- fixed(0.0155);  label("Bone marrow lymphatic flow rate (L/day/kg)") # Table 3, SBML L_BM = 0.0155
-    l_sp      <- fixed(0.00018); label("Spleen lymphatic flow rate (L/day/kg)") # Table 3, SBML L_SP = 0.00018
+    lymph_flow_spleen      <- fixed(0.00018); label("Spleen lymphatic flow rate (L/day/kg)") # Table 3, SBML L_SP = 0.00018
     l_other   <- fixed(0.24);    label("Other tissue lymphatic flow rate (L/day/kg)") # Table 3, SBML L_Tis = 0.240
     j_bm      <- fixed(11.4);    label("Bone marrow T/tumor cell transmigration rate (L/day/kg)") # Table 3, SBML J_BM = 11.4
     j_sp      <- fixed(1.88);    label("Spleen T/tumor cell transmigration rate (L/day/kg)") # Table 3, SBML J_SP = 1.88
@@ -224,9 +224,9 @@ Yoneyama_2022_PF06863135_qsp <- function() {
     koff_cd3   <- kon_cd3   * kd_cd3
     koff_bcma  <- kon_bcma  * kd_bcma
     koff_sbcma <- kon_sbcma * kd_sbcma
-    l_ln       <- l_bm + l_other + l_sp
+    l_ln       <- l_bm + l_other + lymph_flow_spleen
     ksyn_cd3   <- kdeg_tcell * (bl_cd3_other + bl_cd3_sp * v_sp / v_other)
-    ksyn_sbcma <- kdeg_sbcma * bl_sbcma_bl * vc / v_bm
+    ksyn_sbcma <- kdeg_sbcma * bl_sbcma_bl * vc / v_bone_marrow
     kf_sc      <- ((1 - fdepot) * ka) / fdepot
 
     # Two-pore generalized diffusion (PSgen) and convection (Jgen) factors (S1 Code SBML)
@@ -238,33 +238,33 @@ Yoneyama_2022_PF06863135_qsp <- function() {
     jgen_sbcma  <- 1 - 0.422 * sigvl_sbcma - 0.578 * sigvs_sbcma
 
     # Effective T-cell and tumor-cell transmigration flows Q'' (SBML: Q*J/(Q+J))
-    qpp_bm    <- (q_bm    * j_bm)    / (q_bm    + j_bm)
+    qpp_bm    <- (q_bone_marrow    * j_bm)    / (q_bone_marrow    + j_bm)
     qpp_sp    <- (q_sp    * j_sp)    / (q_sp    + j_sp)
     qpp_other <- (q_other * j_other) / (q_other + j_other)
 
     # Steady-state tissue retention factors for T cells (CD3) and tumor cells (BCMA)
     kp_cd3_bm    <- ((l_bm    * bl_cd3_bm)    / qpp_bm)    / bl_cd3_bl
-    kp_cd3_sp    <- ((l_sp    * bl_cd3_sp)    / qpp_sp)    / bl_cd3_bl
+    kp_cd3_sp    <- ((lymph_flow_spleen    * bl_cd3_sp)    / qpp_sp)    / bl_cd3_bl
     kp_cd3_other <- ((l_other * bl_cd3_other) / qpp_other) / bl_cd3_bl
     kp_cd3_ln    <- ((l_ln    * bl_cd3_ln)    / (qpp_bm + qpp_other + qpp_sp)) / bl_cd3_bl
 
     kp_bcma_bm    <- ((l_bm    * bl_bcma_bm)    / qpp_bm)    / bl_bcma_bl
-    kp_bcma_sp    <- ((l_sp    * bl_bcma_sp)    / qpp_sp)    / bl_bcma_bl
+    kp_bcma_sp    <- ((lymph_flow_spleen    * bl_bcma_sp)    / qpp_sp)    / bl_bcma_bl
     kp_bcma_other <- ((l_other * bl_bcma_other) / qpp_other) / bl_bcma_bl
     kp_bcma_ln    <- ((l_ln    * bl_bcma_ln)    / (qpp_bm + qpp_other + qpp_sp)) / bl_bcma_bl
 
     # Integrated two-pore transport clearances Q' and (Q-L)' (Eqs 1-2, S1 Code SBML)
-    qp_d_bm    <- (q_bm    * l_bm    * (psgen_drug + jgen_drug)) / ((q_bm    - l_bm)    + l_bm    * (psgen_drug + jgen_drug))
-    qml_d_bm   <- ((q_bm   - l_bm)   * l_bm    * psgen_drug)     / ((q_bm    - l_bm)    + l_bm    * (psgen_drug + jgen_drug))
-    qp_d_sp    <- (q_sp    * l_sp    * (psgen_drug + jgen_drug)) / ((q_sp    - l_sp)    + l_sp    * (psgen_drug + jgen_drug))
-    qml_d_sp   <- ((q_sp   - l_sp)   * l_sp    * psgen_drug)     / ((q_sp    - l_sp)    + l_sp    * (psgen_drug + jgen_drug))
+    qp_d_bm    <- (q_bone_marrow    * l_bm    * (psgen_drug + jgen_drug)) / ((q_bone_marrow    - l_bm)    + l_bm    * (psgen_drug + jgen_drug))
+    qml_d_bm   <- ((q_bone_marrow   - l_bm)   * l_bm    * psgen_drug)     / ((q_bone_marrow    - l_bm)    + l_bm    * (psgen_drug + jgen_drug))
+    qp_d_sp    <- (q_sp    * lymph_flow_spleen    * (psgen_drug + jgen_drug)) / ((q_sp    - lymph_flow_spleen)    + lymph_flow_spleen    * (psgen_drug + jgen_drug))
+    qml_d_sp   <- ((q_sp   - lymph_flow_spleen)   * lymph_flow_spleen    * psgen_drug)     / ((q_sp    - lymph_flow_spleen)    + lymph_flow_spleen    * (psgen_drug + jgen_drug))
     qp_d_other <- (q_other * l_other * (psgen_drug + jgen_drug)) / ((q_other - l_other) + l_other * (psgen_drug + jgen_drug))
     qml_d_oth  <- ((q_other - l_other) * l_other * psgen_drug)   / ((q_other - l_other) + l_other * (psgen_drug + jgen_drug))
 
-    qp_f_bm    <- (q_bm    * l_bm    * (psgen_sbcma + jgen_sbcma)) / ((q_bm    - l_bm)    + l_bm    * (psgen_sbcma + jgen_sbcma))
-    qml_f_bm   <- ((q_bm   - l_bm)   * l_bm    * psgen_sbcma)      / ((q_bm    - l_bm)    + l_bm    * (psgen_sbcma + jgen_sbcma))
-    qp_f_sp    <- (q_sp    * l_sp    * (psgen_sbcma + jgen_sbcma)) / ((q_sp    - l_sp)    + l_sp    * (psgen_sbcma + jgen_sbcma))
-    qml_f_sp   <- ((q_sp   - l_sp)   * l_sp    * psgen_sbcma)      / ((q_sp    - l_sp)    + l_sp    * (psgen_sbcma + jgen_sbcma))
+    qp_f_bm    <- (q_bone_marrow    * l_bm    * (psgen_sbcma + jgen_sbcma)) / ((q_bone_marrow    - l_bm)    + l_bm    * (psgen_sbcma + jgen_sbcma))
+    qml_f_bm   <- ((q_bone_marrow   - l_bm)   * l_bm    * psgen_sbcma)      / ((q_bone_marrow    - l_bm)    + l_bm    * (psgen_sbcma + jgen_sbcma))
+    qp_f_sp    <- (q_sp    * lymph_flow_spleen    * (psgen_sbcma + jgen_sbcma)) / ((q_sp    - lymph_flow_spleen)    + lymph_flow_spleen    * (psgen_sbcma + jgen_sbcma))
+    qml_f_sp   <- ((q_sp   - lymph_flow_spleen)   * lymph_flow_spleen    * psgen_sbcma)      / ((q_sp    - lymph_flow_spleen)    + lymph_flow_spleen    * (psgen_sbcma + jgen_sbcma))
     qp_f_other <- (q_other * l_other * (psgen_sbcma + jgen_sbcma)) / ((q_other - l_other) + l_other * (psgen_sbcma + jgen_sbcma))
     qml_f_oth  <- ((q_other - l_other) * l_other * psgen_sbcma)    / ((q_other - l_other) + l_other * (psgen_sbcma + jgen_sbcma))
 
@@ -282,11 +282,11 @@ Yoneyama_2022_PF06863135_qsp <- function() {
     target_bcma_lymph(0)      <- bl_bcma_ln
 
     sbcma_bm0    <- (qp_f_bm    * bl_sbcma_bl + kdeg_sbcma * vc * bl_sbcma_bl) / (qml_f_bm  + l_bm    * (1 - sigis_bm))
-    sbcma_sp0    <- (qp_f_sp    * bl_sbcma_bl)                                 / (qml_f_sp  + l_sp    * (1 - sigis_sp))
+    sbcma_sp0    <- (qp_f_sp    * bl_sbcma_bl)                                 / (qml_f_sp  + lymph_flow_spleen    * (1 - sigis_sp))
     sbcma_other0 <- (qp_f_other * bl_sbcma_bl)                                 / (qml_f_oth + l_other * (1 - sigis_oth))
     sbcma_ln0    <- (l_bm * (1 - sigis_bm) * sbcma_bm0 +
                      l_other * (1 - sigis_oth) * sbcma_other0 +
-                     l_sp * (1 - sigis_sp) * sbcma_sp0) / l_ln
+                     lymph_flow_spleen * (1 - sigis_sp) * sbcma_sp0) / l_ln
 
     target(0)            <- bl_sbcma_bl
     target_bonemarrow(0) <- sbcma_bm0
@@ -296,10 +296,10 @@ Yoneyama_2022_PF06863135_qsp <- function() {
 
     # Free TCE concentrations per compartment (nM)
     c_bl    <- central    / vc
-    c_bm    <- bonemarrow / v_bm
+    c_bm    <- bonemarrow / v_bone_marrow
     c_sp    <- spleen     / v_sp
     c_other <- other      / v_other
-    c_ln    <- lymph      / v_ln
+    c_ln    <- lymph      / v_lymph_node
 
     # Subcutaneous depot
     d/dt(depot) <- -ka * depot - kf_sc * depot
@@ -355,85 +355,85 @@ Yoneyama_2022_PF06863135_qsp <- function() {
 
     # Bone marrow interstitial compartment (tumor site)
     d/dt(bonemarrow) <- (qp_d_bm * c_bl - qml_d_bm * c_bm) - l_bm * (1 - sigis_bm) * c_bm -
-      (kon_cd3   * c_bm * target_cd3_bonemarrow  - koff_cd3   * drug_cd3_bonemarrow)  * v_bm -
-      (kon_bcma  * c_bm * target_bcma_bonemarrow - koff_bcma  * drug_bcma_bonemarrow) * v_bm -
-      (kon_sbcma * c_bm * target_bonemarrow      - koff_sbcma * complex_bonemarrow)   * v_bm
+      (kon_cd3   * c_bm * target_cd3_bonemarrow  - koff_cd3   * drug_cd3_bonemarrow)  * v_bone_marrow -
+      (kon_bcma  * c_bm * target_bcma_bonemarrow - koff_bcma  * drug_bcma_bonemarrow) * v_bone_marrow -
+      (kon_sbcma * c_bm * target_bonemarrow      - koff_sbcma * complex_bonemarrow)   * v_bone_marrow
 
-    d/dt(target_cd3_bonemarrow) <- (qpp_bm * target_cd3_central - l_bm * target_cd3_bonemarrow / kp_cd3_bm) / v_bm -
+    d/dt(target_cd3_bonemarrow) <- (qpp_bm * target_cd3_central - l_bm * target_cd3_bonemarrow / kp_cd3_bm) / v_bone_marrow -
       (kon_cd3 * c_bm                 * target_cd3_bonemarrow - koff_cd3 * drug_cd3_bonemarrow) -
       (kon_cd3 * drug_bcma_bonemarrow * target_cd3_bonemarrow - koff_cd3 * trimer) -
       (kon_cd3 * complex_bonemarrow   * target_cd3_bonemarrow - koff_cd3 * complex_cd3_sbcma_bonemarrow)
 
-    d/dt(drug_cd3_bonemarrow) <- (qpp_bm * drug_cd3_central - l_bm * drug_cd3_bonemarrow / kp_cd3_bm) / v_bm +
+    d/dt(drug_cd3_bonemarrow) <- (qpp_bm * drug_cd3_central - l_bm * drug_cd3_bonemarrow / kp_cd3_bm) / v_bone_marrow +
       (kon_cd3   * c_bm                   * target_cd3_bonemarrow - koff_cd3   * drug_cd3_bonemarrow) -
       (kon_bcma  * target_bcma_bonemarrow * drug_cd3_bonemarrow   - koff_bcma  * trimer) -
       (kon_sbcma * target_bonemarrow      * drug_cd3_bonemarrow   - koff_sbcma * complex_cd3_sbcma_bonemarrow)
 
-    d/dt(target_bcma_bonemarrow) <- (qpp_bm * target_bcma_central - l_bm * target_bcma_bonemarrow / kp_bcma_bm) / v_bm -
+    d/dt(target_bcma_bonemarrow) <- (qpp_bm * target_bcma_central - l_bm * target_bcma_bonemarrow / kp_bcma_bm) / v_bone_marrow -
       (kon_bcma * c_bm                * target_bcma_bonemarrow - koff_bcma * drug_bcma_bonemarrow) -
       (kon_bcma * drug_cd3_bonemarrow * target_bcma_bonemarrow - koff_bcma * trimer)
 
-    d/dt(drug_bcma_bonemarrow) <- (qpp_bm * drug_bcma_central - l_bm * drug_bcma_bonemarrow / kp_bcma_bm) / v_bm +
+    d/dt(drug_bcma_bonemarrow) <- (qpp_bm * drug_bcma_central - l_bm * drug_bcma_bonemarrow / kp_bcma_bm) / v_bone_marrow +
       (kon_bcma * c_bm                 * target_bcma_bonemarrow - koff_bcma * drug_bcma_bonemarrow) -
       (kon_cd3  * drug_bcma_bonemarrow * target_cd3_bonemarrow  - koff_cd3  * trimer)
 
-    d/dt(trimer) <- (qpp_bm * trimer_central - l_bm * trimer / kp_bcma_bm) / v_bm +
+    d/dt(trimer) <- (qpp_bm * trimer_central - l_bm * trimer / kp_bcma_bm) / v_bone_marrow +
       (kon_cd3  * drug_bcma_bonemarrow   * target_cd3_bonemarrow - koff_cd3  * trimer) +
       (kon_bcma * target_bcma_bonemarrow * drug_cd3_bonemarrow   - koff_bcma * trimer)
 
     d/dt(target_bonemarrow) <- ksyn_sbcma +
-      (qp_f_bm * target - qml_f_bm * target_bonemarrow - l_bm * (1 - sigis_bm) * target_bonemarrow) / v_bm -
+      (qp_f_bm * target - qml_f_bm * target_bonemarrow - l_bm * (1 - sigis_bm) * target_bonemarrow) / v_bone_marrow -
       (kon_sbcma * c_bm                * target_bonemarrow - koff_sbcma * complex_bonemarrow) -
       (kon_sbcma * drug_cd3_bonemarrow * target_bonemarrow - koff_sbcma * complex_cd3_sbcma_bonemarrow)
 
-    d/dt(complex_bonemarrow) <- (qp_d_bm * complex - qml_d_bm * complex_bonemarrow - l_bm * (1 - sigis_bm) * complex_bonemarrow) / v_bm +
+    d/dt(complex_bonemarrow) <- (qp_d_bm * complex - qml_d_bm * complex_bonemarrow - l_bm * (1 - sigis_bm) * complex_bonemarrow) / v_bone_marrow +
       (kon_sbcma * c_bm               * target_bonemarrow     - koff_sbcma * complex_bonemarrow) -
       (kon_cd3   * complex_bonemarrow * target_cd3_bonemarrow - koff_cd3   * complex_cd3_sbcma_bonemarrow)
 
-    d/dt(complex_cd3_sbcma_bonemarrow) <- (qpp_bm * complex_cd3_sbcma - l_bm * complex_cd3_sbcma_bonemarrow / kp_cd3_bm) / v_bm +
+    d/dt(complex_cd3_sbcma_bonemarrow) <- (qpp_bm * complex_cd3_sbcma - l_bm * complex_cd3_sbcma_bonemarrow / kp_cd3_bm) / v_bone_marrow +
       (kon_sbcma * target_bonemarrow  * drug_cd3_bonemarrow   - koff_sbcma * complex_cd3_sbcma_bonemarrow) +
       (kon_cd3   * complex_bonemarrow * target_cd3_bonemarrow - koff_cd3   * complex_cd3_sbcma_bonemarrow)
 
     # Spleen interstitial compartment
-    d/dt(spleen) <- (qp_d_sp * c_bl - qml_d_sp * c_sp) - l_sp * (1 - sigis_sp) * c_sp -
+    d/dt(spleen) <- (qp_d_sp * c_bl - qml_d_sp * c_sp) - lymph_flow_spleen * (1 - sigis_sp) * c_sp -
       (kon_cd3   * c_sp * target_cd3_spleen  - koff_cd3   * drug_cd3_spleen)  * v_sp -
       (kon_bcma  * c_sp * target_bcma_spleen - koff_bcma  * drug_bcma_spleen) * v_sp -
       (kon_sbcma * c_sp * target_spleen      - koff_sbcma * complex_spleen)   * v_sp
 
-    d/dt(target_cd3_spleen) <- (qpp_sp * target_cd3_central - l_sp * target_cd3_spleen / kp_cd3_sp) / v_sp -
+    d/dt(target_cd3_spleen) <- (qpp_sp * target_cd3_central - lymph_flow_spleen * target_cd3_spleen / kp_cd3_sp) / v_sp -
       kdeg_tcell * target_cd3_spleen -
       (kon_cd3 * c_sp             * target_cd3_spleen - koff_cd3 * drug_cd3_spleen) -
       (kon_cd3 * drug_bcma_spleen * target_cd3_spleen - koff_cd3 * trimer_spleen) -
       (kon_cd3 * complex_spleen   * target_cd3_spleen - koff_cd3 * complex_cd3_sbcma_spleen)
 
-    d/dt(drug_cd3_spleen) <- (qpp_sp * drug_cd3_central - l_sp * drug_cd3_spleen / kp_cd3_sp) / v_sp -
+    d/dt(drug_cd3_spleen) <- (qpp_sp * drug_cd3_central - lymph_flow_spleen * drug_cd3_spleen / kp_cd3_sp) / v_sp -
       kdeg_tcell * drug_cd3_spleen +
       (kon_cd3   * c_sp               * target_cd3_spleen - koff_cd3   * drug_cd3_spleen) -
       (kon_bcma  * target_bcma_spleen * drug_cd3_spleen   - koff_bcma  * trimer_spleen) -
       (kon_sbcma * target_spleen      * drug_cd3_spleen   - koff_sbcma * complex_cd3_sbcma_spleen)
 
-    d/dt(target_bcma_spleen) <- (qpp_sp * target_bcma_central - l_sp * target_bcma_spleen / kp_bcma_sp) / v_sp -
+    d/dt(target_bcma_spleen) <- (qpp_sp * target_bcma_central - lymph_flow_spleen * target_bcma_spleen / kp_bcma_sp) / v_sp -
       (kon_bcma * c_sp            * target_bcma_spleen - koff_bcma * drug_bcma_spleen) -
       (kon_bcma * drug_cd3_spleen * target_bcma_spleen - koff_bcma * trimer_spleen)
 
-    d/dt(drug_bcma_spleen) <- (qpp_sp * drug_bcma_central - l_sp * drug_bcma_spleen / kp_bcma_sp) / v_sp +
+    d/dt(drug_bcma_spleen) <- (qpp_sp * drug_bcma_central - lymph_flow_spleen * drug_bcma_spleen / kp_bcma_sp) / v_sp +
       (kon_bcma * c_sp             * target_bcma_spleen - koff_bcma * drug_bcma_spleen) -
       (kon_cd3  * drug_bcma_spleen * target_cd3_spleen  - koff_cd3  * trimer_spleen)
 
-    d/dt(trimer_spleen) <- (qpp_sp * trimer_central - l_sp * trimer_spleen / kp_bcma_sp) / v_sp -
+    d/dt(trimer_spleen) <- (qpp_sp * trimer_central - lymph_flow_spleen * trimer_spleen / kp_bcma_sp) / v_sp -
       kdeg_tcell * trimer_spleen +
       (kon_cd3  * drug_bcma_spleen   * target_cd3_spleen - koff_cd3  * trimer_spleen) +
       (kon_bcma * target_bcma_spleen * drug_cd3_spleen   - koff_bcma * trimer_spleen)
 
-    d/dt(target_spleen) <- (qp_f_sp * target - qml_f_sp * target_spleen - l_sp * (1 - sigis_sp) * target_spleen) / v_sp -
+    d/dt(target_spleen) <- (qp_f_sp * target - qml_f_sp * target_spleen - lymph_flow_spleen * (1 - sigis_sp) * target_spleen) / v_sp -
       (kon_sbcma * c_sp            * target_spleen - koff_sbcma * complex_spleen) -
       (kon_sbcma * drug_cd3_spleen * target_spleen - koff_sbcma * complex_cd3_sbcma_spleen)
 
-    d/dt(complex_spleen) <- (qp_d_sp * complex - qml_d_sp * complex_spleen - l_sp * (1 - sigis_sp) * complex_spleen) / v_sp +
+    d/dt(complex_spleen) <- (qp_d_sp * complex - qml_d_sp * complex_spleen - lymph_flow_spleen * (1 - sigis_sp) * complex_spleen) / v_sp +
       (kon_sbcma * c_sp           * target_spleen     - koff_sbcma * complex_spleen) -
       (kon_cd3   * complex_spleen * target_cd3_spleen - koff_cd3   * complex_cd3_sbcma_spleen)
 
-    d/dt(complex_cd3_sbcma_spleen) <- (qpp_sp * complex_cd3_sbcma - l_sp * complex_cd3_sbcma_spleen / kp_cd3_sp) / v_sp -
+    d/dt(complex_cd3_sbcma_spleen) <- (qpp_sp * complex_cd3_sbcma - lymph_flow_spleen * complex_cd3_sbcma_spleen / kp_cd3_sp) / v_sp -
       kdeg_tcell * complex_cd3_sbcma_spleen +
       (kon_sbcma * target_spleen  * drug_cd3_spleen   - koff_sbcma * complex_cd3_sbcma_spleen) +
       (kon_cd3   * complex_spleen * target_cd3_spleen - koff_cd3   * complex_cd3_sbcma_spleen)
@@ -486,67 +486,67 @@ Yoneyama_2022_PF06863135_qsp <- function() {
     # Lymph node compartment
     d/dt(lymph) <- l_bm * (1 - sigis_bm) * c_bm +
       l_other * (1 - sigis_oth) * c_other +
-      l_sp * (1 - sigis_sp) * c_sp -
+      lymph_flow_spleen * (1 - sigis_sp) * c_sp -
       l_ln * c_ln -
-      (kon_cd3   * c_ln * target_cd3_lymph  - koff_cd3   * drug_cd3_lymph)  * v_ln -
-      (kon_bcma  * c_ln * target_bcma_lymph - koff_bcma  * drug_bcma_lymph) * v_ln -
-      (kon_sbcma * c_ln * target_lymph      - koff_sbcma * complex_lymph)   * v_ln
+      (kon_cd3   * c_ln * target_cd3_lymph  - koff_cd3   * drug_cd3_lymph)  * v_lymph_node -
+      (kon_bcma  * c_ln * target_bcma_lymph - koff_bcma  * drug_bcma_lymph) * v_lymph_node -
+      (kon_sbcma * c_ln * target_lymph      - koff_sbcma * complex_lymph)   * v_lymph_node
 
     d/dt(target_cd3_lymph) <- (l_bm * target_cd3_bonemarrow / kp_cd3_bm +
                                l_other * target_cd3_other / kp_cd3_other +
-                               l_sp * target_cd3_spleen / kp_cd3_sp -
-                               l_ln * target_cd3_lymph / kp_cd3_ln) / v_ln -
+                               lymph_flow_spleen * target_cd3_spleen / kp_cd3_sp -
+                               l_ln * target_cd3_lymph / kp_cd3_ln) / v_lymph_node -
       (kon_cd3 * c_ln            * target_cd3_lymph - koff_cd3 * drug_cd3_lymph) -
       (kon_cd3 * drug_bcma_lymph * target_cd3_lymph - koff_cd3 * trimer_lymph) -
       (kon_cd3 * complex_lymph   * target_cd3_lymph - koff_cd3 * complex_cd3_sbcma_lymph)
 
     d/dt(drug_cd3_lymph) <- (l_bm * drug_cd3_bonemarrow / kp_cd3_bm +
                              l_other * drug_cd3_other / kp_cd3_other +
-                             l_sp * drug_cd3_spleen / kp_cd3_sp -
-                             l_ln * drug_cd3_lymph / kp_cd3_ln) / v_ln +
+                             lymph_flow_spleen * drug_cd3_spleen / kp_cd3_sp -
+                             l_ln * drug_cd3_lymph / kp_cd3_ln) / v_lymph_node +
       (kon_cd3   * c_ln              * target_cd3_lymph - koff_cd3   * drug_cd3_lymph) -
       (kon_bcma  * target_bcma_lymph * drug_cd3_lymph   - koff_bcma  * trimer_lymph) -
       (kon_sbcma * target_lymph      * drug_cd3_lymph   - koff_sbcma * complex_cd3_sbcma_lymph)
 
     d/dt(target_bcma_lymph) <- (l_bm * target_bcma_bonemarrow / kp_bcma_bm +
                                 l_other * target_bcma_other / kp_bcma_other +
-                                l_sp * target_bcma_spleen / kp_bcma_sp -
-                                l_ln * target_bcma_lymph / kp_bcma_ln) / v_ln -
+                                lymph_flow_spleen * target_bcma_spleen / kp_bcma_sp -
+                                l_ln * target_bcma_lymph / kp_bcma_ln) / v_lymph_node -
       (kon_bcma * c_ln           * target_bcma_lymph - koff_bcma * drug_bcma_lymph) -
       (kon_bcma * drug_cd3_lymph * target_bcma_lymph - koff_bcma * trimer_lymph)
 
     d/dt(drug_bcma_lymph) <- (l_bm * drug_bcma_bonemarrow / kp_bcma_bm +
                               l_other * drug_bcma_other / kp_bcma_other +
-                              l_sp * drug_bcma_spleen / kp_bcma_sp -
-                              l_ln * drug_bcma_lymph / kp_bcma_ln) / v_ln +
+                              lymph_flow_spleen * drug_bcma_spleen / kp_bcma_sp -
+                              l_ln * drug_bcma_lymph / kp_bcma_ln) / v_lymph_node +
       (kon_bcma * c_ln            * target_bcma_lymph - koff_bcma * drug_bcma_lymph) -
       (kon_cd3  * drug_bcma_lymph * target_cd3_lymph  - koff_cd3  * trimer_lymph)
 
     d/dt(trimer_lymph) <- (l_bm * trimer / kp_bcma_bm +
                            l_other * trimer_other / kp_bcma_other +
-                           l_sp * trimer_spleen / kp_bcma_sp -
-                           l_ln * trimer_lymph / kp_bcma_ln) / v_ln +
+                           lymph_flow_spleen * trimer_spleen / kp_bcma_sp -
+                           l_ln * trimer_lymph / kp_bcma_ln) / v_lymph_node +
       (kon_cd3  * drug_bcma_lymph   * target_cd3_lymph - koff_cd3  * trimer_lymph) +
       (kon_bcma * target_bcma_lymph * drug_cd3_lymph   - koff_bcma * trimer_lymph)
 
     d/dt(target_lymph) <- (l_bm * (1 - sigis_bm) * target_bonemarrow +
                            l_other * (1 - sigis_oth) * target_other +
-                           l_sp * (1 - sigis_sp) * target_spleen -
-                           l_ln * target_lymph) / v_ln -
+                           lymph_flow_spleen * (1 - sigis_sp) * target_spleen -
+                           l_ln * target_lymph) / v_lymph_node -
       (kon_sbcma * c_ln           * target_lymph - koff_sbcma * complex_lymph) -
       (kon_sbcma * drug_cd3_lymph * target_lymph - koff_sbcma * complex_cd3_sbcma_lymph)
 
     d/dt(complex_lymph) <- (l_bm * (1 - sigis_bm) * complex_bonemarrow +
                             l_other * (1 - sigis_oth) * complex_other +
-                            l_sp * (1 - sigis_sp) * complex_spleen -
-                            l_ln * complex_lymph) / v_ln +
+                            lymph_flow_spleen * (1 - sigis_sp) * complex_spleen -
+                            l_ln * complex_lymph) / v_lymph_node +
       (kon_sbcma * c_ln          * target_lymph     - koff_sbcma * complex_lymph) -
       (kon_cd3   * complex_lymph * target_cd3_lymph - koff_cd3   * complex_cd3_sbcma_lymph)
 
     d/dt(complex_cd3_sbcma_lymph) <- (l_bm * complex_cd3_sbcma_bonemarrow / kp_cd3_bm +
                                       l_other * complex_cd3_sbcma_other / kp_cd3_other +
-                                      l_sp * complex_cd3_sbcma_spleen / kp_cd3_sp -
-                                      l_ln * complex_cd3_sbcma_lymph / kp_cd3_ln) / v_ln +
+                                      lymph_flow_spleen * complex_cd3_sbcma_spleen / kp_cd3_sp -
+                                      l_ln * complex_cd3_sbcma_lymph / kp_cd3_ln) / v_lymph_node +
       (kon_sbcma * target_lymph  * drug_cd3_lymph   - koff_sbcma * complex_cd3_sbcma_lymph) +
       (kon_cd3   * complex_lymph * target_cd3_lymph - koff_cd3   * complex_cd3_sbcma_lymph)
 
@@ -559,9 +559,9 @@ Yoneyama_2022_PF06863135_qsp <- function() {
 
     tot_bl_conc <- c_bl + complex + drug_bcma_central + drug_cd3_central + trimer_central + complex_cd3_sbcma
     Cimg_bl <- (central + (complex + drug_bcma_central + drug_cd3_central + trimer_central + complex_cd3_sbcma) * vc) / v_totbl
-    Cimg_bm <- (bonemarrow + (complex_bonemarrow + drug_bcma_bonemarrow + drug_cd3_bonemarrow + trimer + complex_cd3_sbcma_bonemarrow) * v_bm + tot_bl_conc * v_bmv) / v_totbm
+    Cimg_bm <- (bonemarrow + (complex_bonemarrow + drug_bcma_bonemarrow + drug_cd3_bonemarrow + trimer + complex_cd3_sbcma_bonemarrow) * v_bone_marrow + tot_bl_conc * v_bmv) / v_totbm
     Cimg_sp <- (spleen + (complex_spleen + drug_bcma_spleen + drug_cd3_spleen + trimer_spleen + complex_cd3_sbcma_spleen) * v_sp + tot_bl_conc * v_spv) / v_totsp
-    Cimg_ln <- (lymph + (complex_lymph + drug_bcma_lymph + drug_cd3_lymph + trimer_lymph + complex_cd3_sbcma_lymph) * v_ln) / v_ln
+    Cimg_ln <- (lymph + (complex_lymph + drug_bcma_lymph + drug_cd3_lymph + trimer_lymph + complex_cd3_sbcma_lymph) * v_lymph_node) / v_lymph_node
 
     Cc       <- c_bl
     Cc_total <- c_bl + complex

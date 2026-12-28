@@ -205,35 +205,35 @@ Shi_2022_methadone_hlm <- function() {
     # =====================================================================
     bw <- fixed(70)
     label("Body weight (kg)") # Table S4 BW = 70 (Caucasian; Brown 1997)
-    vlc <- fixed(0.0257)
+    fvol_liver <- fixed(0.0257)
     label("Liver volume fraction of body weight (unitless)") # Table S4 / code VLc = 0.0257
-    vfc <- fixed(0.2142)
+    fvol_fat <- fixed(0.2142)
     label("Fat volume fraction of body weight (unitless)") # Table S4 / code VFc = 0.2142
-    vluc <- fixed(0.0076)
+    fvol_lung <- fixed(0.0076)
     label("Lung volume fraction of body weight (unitless)") # Table S4 / code VLuc = 0.0076
     vac <- fixed(0.0198)
     label("Arterial-blood volume fraction of body weight (unitless)") # Table S4 / code VAc = 0.0198
     vvc <- fixed(0.0593)
     label("Venous-blood volume fraction of body weight (unitless)") # Table S4 / code VVc = 0.0593
-    vkc <- fixed(0.004)
+    fvol_kidney <- fixed(0.004)
     label("Kidney volume fraction of body weight (unitless)") # Table S4 / code VKc = 0.004
-    vhc <- fixed(0.0047)
+    fvol_heart <- fixed(0.0047)
     label("Heart volume fraction of body weight (unitless)") # Table S4 / code VHc = 0.0047
-    vrc <- fixed(0.048)
+    fvol_richly_perfused <- fixed(0.048)
     label("Richly-perfused-tissue volume fraction of body weight (unitless)") # code VRc = 0.09 - VLc - VLuc - VKc - VHc = 0.048 (Table S4 prints 5.2%; code value used)
-    vsc <- fixed(0.5318)
+    fvol_slowly_perfused <- fixed(0.5318)
     label("Slowly-perfused-tissue volume fraction of body weight (unitless)") # code VSc = 0.746 - VFc = 0.5318 (= Table S4 53.18%)
-    qlc <- fixed(0.227)
+    fq_liver <- fixed(0.227)
     label("Liver blood-flow fraction of cardiac output (unitless)") # Table S4 / code QLc = 0.227
-    qfc <- fixed(0.052)
+    fq_fat <- fixed(0.052)
     label("Fat blood-flow fraction of cardiac output (unitless)") # Table S4 / code QFc = 0.052
-    qkc <- fixed(0.175)
+    fq_kidney <- fixed(0.175)
     label("Kidney blood-flow fraction of cardiac output (unitless)") # Table S4 / code QKc = 0.175
-    qhc <- fixed(0.04)
+    fq_heart <- fixed(0.04)
     label("Heart blood-flow fraction of cardiac output (unitless)") # Table S4 / code QHc = 0.04
-    qsc <- fixed(0.188)
+    fq_slowly_perfused <- fixed(0.188)
     label("Slowly-perfused-tissue blood-flow fraction of cardiac output (unitless)") # code QSc = 0.24 - QFc = 0.188 (= Table S4 18.8%)
-    qrc <- fixed(0.318)
+    fq_richly_perfused <- fixed(0.318)
     label("Richly-perfused-tissue blood-flow fraction of cardiac output (unitless)") # code QRc = 0.76 - QLc - QKc - QHc = 0.318 (= Table S4 31.8%)
     mppgl <- fixed(32)
     label("Microsomal protein per gram of liver (mg/g)") # Methods; Barter 2007 MPPGL = 32 (Caucasian; Chinese 39.46, Zhang 2015b)
@@ -317,21 +317,21 @@ Shi_2022_methadone_hlm <- function() {
     # QC = 15 * BW^0.74 (Brown 1997); fractions scale to absolute values.
     # ==================================================================
     qc <- 15 * bw^0.74 # code QC = 15 * BW^0.74 (= 347.9 L/h at 70 kg)
-    vl <- vlc * bw
-    vf <- vfc * bw
-    vlu <- vluc * bw
+    vl <- fvol_liver * bw
+    vf <- fvol_fat * bw
+    vlu <- fvol_lung * bw
     va <- vac * bw
     vv <- vvc * bw
-    vk <- vkc * bw
-    vh <- vhc * bw
-    vr <- vrc * bw
-    vs <- vsc * bw
-    ql <- qlc * qc
-    qf <- qfc * qc
-    qk <- qkc * qc
-    qh <- qhc * qc
-    qs <- qsc * qc
-    qr <- qrc * qc
+    vk <- fvol_kidney * bw
+    vh <- fvol_heart * bw
+    vr <- fvol_richly_perfused * bw
+    vs <- fvol_slowly_perfused * bw
+    ql <- fq_liver * qc
+    qf <- fq_fat * qc
+    qk <- fq_kidney * qc
+    qh <- fq_heart * qc
+    qs <- fq_slowly_perfused * qc
+    qr <- fq_richly_perfused * qc
 
     # ==================================================================
     # Scale the in vitro HLM Vmax (nmol/min/mg microsomal protein) to a
@@ -339,7 +339,7 @@ Shi_2022_methadone_hlm <- function() {
     # (nmol->umol) * MPPGL (mg protein/g liver) * liver mass (g).
     # Mirrors the deposited rCYP scaling with nmol in place of pmol.
     # ==================================================================
-    vl_g <- vlc * bw * 1000 # liver mass in g (code L = VLc*1000, * BW)
+    vl_g <- fvol_liver * bw * 1000 # liver mass in g (code L = VLc*1000, * BW)
     vmax_r <- vmaxvitro_r * 60 / 1000 * mppgl * vl_g
     vmax_s <- vmaxvitro_s * 60 / 1000 * mppgl * vl_g
 

@@ -93,9 +93,9 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_li_qsp <- function() {
 
   ini({
     # --- Bacterial growth, carrying capacity, and reversible mutation (Tables 2-3) ---
-    r_p <- fixed(0.75)
+    kgrow_phage_sensitive <- fixed(0.75)
     label("Maximum growth rate of phage-sensitive bacteria rP (1/h)") # Table 2 'rP' = 0.75 h^-1; simLIR.m p.r = 0.75
-    r_a <- fixed(0.675)
+    kgrow_antibiotic_sensitive <- fixed(0.675)
     label("Maximum growth rate of antibiotic-sensitive bacteria rA (1/h)") # Table 3 'rA' = 0.675 h^-1; simLIR.m p.rp = 0.675
     kc <- fixed(1e10)
     label("Bacterial carrying capacity KC (CFU/g)") # Table 2 'KC' = 1e10 CFU/g; simLIR.m p.Kc = 1e10
@@ -113,8 +113,8 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_li_qsp <- function() {
     label("Phage decay rate omega (1/h)") # Table 2 'omega' = 0.07 h^-1; simLIR.m p.w = 0.07
 
     # --- Host innate immune response (Table 2) ---
-    epsilon <- fixed(8.2e-8)
-    label("Immune killing rate parameter epsilon (g/(h*cell))") # Table 2 'epsilon' = 8.2e-8 g/(h*cell); simLIR.m p.ep = 8.2e-8
+    kkill_immune <- fixed(8.2e-8)
+    label("Immune killing rate parameter epsilon (g/(h*cell))") # Table 2 'kkill_immune' = 8.2e-8 g/(h*cell); simLIR.m p.ep = 8.2e-8
     kd_imm <- fixed(4.1e7)
     label("Bacterial density at half-maximal immune killing efficiency KD (CFU/g)") # Table 2 'KD' = 4.1e7 CFU/g; simLIR.m p.Kd = 4.1e7
     alpha <- fixed(0.97)
@@ -162,10 +162,10 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_li_qsp <- function() {
     # Phage infection rate (linear infection model)
     fp <- phi * ph
 
-    imm_kill <- epsilon * im / (1 + btot / kd_imm)
+    imm_kill <- kkill_immune * im / (1 + btot / kd_imm)
     ab_kill <- kkill * ab^hill / (ec50^hill + ab^hill)
-    growth_p <- r_p * bp * (1 - btot / kc)
-    growth_a <- r_a * ba * (1 - btot / kc)
+    growth_p <- kgrow_phage_sensitive * bp * (1 - btot / kc)
+    growth_a <- kgrow_antibiotic_sensitive * ba * (1 - btot / kc)
 
     # Eqs. 1-5 (lirODE.m)
     d/dt(bact_p) <- growth_p * (1 - mu1) + mu2 * growth_a - imm_kill * bp - bp * fp

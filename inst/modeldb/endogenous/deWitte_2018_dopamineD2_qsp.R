@@ -153,7 +153,7 @@ deWitte_2018_dopamineD2_qsp <- function() {
     rtot <- 1.74
     label("Total dopamine D2 receptor concentration Rtot (nM)") # Table 3: 1.74 nM (RSE 1.3%); Table S3: 1.74 nM (RSE 1.30%)
 
-    rr <- 0.238
+    krecycle_d2 <- 0.238
     label("Dopamine-bound D2 receptor recycling rate constant RR (1/min)") # Table 3: 0.238 min^-1 (RSE 2.2%); Table S3 'Receptor Turnover': 0.238 min^-1 (RSE 2.20%)
 
     k0max <- 20.5
@@ -223,9 +223,9 @@ deWitte_2018_dopamineD2_qsp <- function() {
 
     # Competitive D2 receptor binding and recycling (Supplement S3 Eqs. 1-4)
     d/dt(antagonist) <- -kon_ant * r_free * antagonist + koff_ant * rl
-    d/dt(dopamine) <- -kon_da * r_free * dopamine + koff_da * rda + rr * rda
+    d/dt(dopamine) <- -kon_da * r_free * dopamine + koff_da * rda + krecycle_d2 * rda
     d/dt(rl) <- kon_ant * r_free * antagonist - koff_ant * rl
-    d/dt(rda) <- kon_da * r_free * dopamine - koff_da * rda - rr * rda
+    d/dt(rda) <- kon_da * r_free * dopamine - koff_da * rda - krecycle_d2 * rda
 
     # Intracellular cAMP turnover with antagonist inverse agonism, dopamine
     # inhibition, and active-PDE-mediated negative feedback (Supplement S3 Eq. 6)

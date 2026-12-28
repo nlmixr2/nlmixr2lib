@@ -169,25 +169,25 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     # =====================================================================
     bw <- fixed(70)
     label("Body weight (kg)") # Zhao 2019 Table 1 Caucasian = 70; Zhao 2022 Table 3 BW = 70
-    vlc <- fixed(0.026)
+    fvol_liver <- fixed(0.026)
     label("Liver fraction of body weight (unitless)") # Zhao 2019 Table 1 liver 2.6%
-    vfc <- fixed(0.214)
+    fvol_fat <- fixed(0.214)
     label("Fat fraction of body weight (unitless)") # Zhao 2019 Table 1 fat 21.4%
-    vrc <- fixed(0.054)
+    fvol_richly_perfused <- fixed(0.054)
     label("Richly-perfused fraction of body weight (unitless)") # Zhao 2019 Table 1 rapidly perfused 5.4%
-    vsc <- fixed(0.58)
+    fvol_slowly_perfused <- fixed(0.58)
     label("Slowly-perfused fraction of body weight (unitless)") # Zhao 2019 Table 1 slowly perfused 58%
-    vbc <- fixed(0.079)
+    fvol_blood <- fixed(0.079)
     label("Blood fraction of body weight (unitless)") # Zhao 2019 Table 1 blood 7.9%
     qc <- fixed(347.9)
     label("Cardiac output (L/h)") # Zhao 2019 Table 1 Caucasian cardiac output 347.9
-    qlc <- fixed(0.227)
+    fq_liver <- fixed(0.227)
     label("Fraction of cardiac output to liver (unitless)") # Zhao 2019 Table 1 liver 22.7%
-    qfc <- fixed(0.052)
+    fq_fat <- fixed(0.052)
     label("Fraction of cardiac output to fat (unitless)") # Zhao 2019 Table 1 fat 5.2%
-    qrc <- fixed(0.43)
+    fq_richly_perfused <- fixed(0.43)
     label("Fraction of cardiac output to richly-perfused tissue (unitless)") # Zhao 2019 Table 1 rapidly 43%
-    qsc <- fixed(0.291)
+    fq_slowly_perfused <- fixed(0.291)
     label("Fraction of cardiac output to slowly-perfused tissue (unitless)") # Zhao 2019 Table 1 slowly 29.1%
 
     # Tissue:blood partition coefficients (Zhao 2019 Table 1).
@@ -240,7 +240,7 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     # =====================================================================
     # Pathway 2 (CPF -> TCPy, hepatic detoxification): monophasic (Eq. 5/6).
     # =====================================================================
-    vmax2 <- fixed(2281.84)
+    vmax_pathway2 <- fixed(2281.84)
     label("Pathway 2 scaled Vmax, CPF->TCPy (umol/h)") # Zhao 2022 Table 2 pathway 2 Vmax 0.653 nmol/min/mg -> Eq.6 2281.84 (Sams 2004)
     km2 <- fixed(12.00)
     label("Pathway 2 Km, CPF->TCPy (uM)") # Zhao 2022 Table 2 pathway 2 Km 12.000 (Sams 2004)
@@ -265,15 +265,15 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     # Tissue volumes (L; density 1) and blood flows (L/h) from the fixed
     # physiology. VdTCPy = blood volume (Zhao 2019). fuCPO(blood) = fuCPO
     # (plasma) / BPCPO (Zhao 2022 Eq. 12).
-    vl <- vlc * bw
-    vf <- vfc * bw
-    vr <- vrc * bw
-    vs <- vsc * bw
-    vb <- vbc * bw
-    ql <- qlc * qc
-    qf <- qfc * qc
-    qr <- qrc * qc
-    qs <- qsc * qc
+    vl <- fvol_liver * bw
+    vf <- fvol_fat * bw
+    vr <- fvol_richly_perfused * bw
+    vs <- fvol_slowly_perfused * bw
+    vb <- fvol_blood * bw
+    ql <- fq_liver * qc
+    qf <- fq_fat * qc
+    qr <- fq_richly_perfused * qc
+    qs <- fq_slowly_perfused * qc
     vdtcpy <- vb
     fucpo_blood <- fucpo_plasma / bpcpo
 
@@ -294,7 +294,7 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     # (Eq. 8). Pathway 2: monophasic (Eq. 5). Both driven by liver CPF conc.
     v1 <- vmax1_high * clcpf / (km1_high + clcpf) +
       vmax1_low * clcpf / (km1_low + clcpf)
-    v2 <- vmax2 * clcpf / (km2 + clcpf)
+    v2 <- vmax_pathway2 * clcpf / (km2 + clcpf)
     # Pathway 3 (liver PON1, driven by liver CPO) and pathway 4 (blood PON1,
     # driven by blood CPO), single Michaelis-Menten each (Eq. 5).
     v3 <- vmax3 * clcpo / (km3 + clcpo)

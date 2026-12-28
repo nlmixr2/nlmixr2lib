@@ -114,7 +114,7 @@ Lootens_2022_aflatoxinB1_rcyp1a2 <- function() {
     label("Fraction of aflatoxin B1 unbound in human blood, taken from Gilbert-Sandoval 2020 (unitless)") # Results, Table 5: fu,B = 0.160 (Gilbert-Sandoval et al. 2020)
     bpr <- fixed(1.03)
     label("Blood-to-plasma concentration ratio of aflatoxin B1, SimCYP estimate (unitless)") # Table 5: B:P = 1.03 (SimCYP)
-    qh <- fixed(90)
+    q_hepatic <- fixed(90)
     label("Human hepatic blood flow (L/h)") # Methods 'Applied formulas', Eq. 10: QH = 90 L/h
 
     # ---- Residual error ----
@@ -150,7 +150,7 @@ Lootens_2022_aflatoxinB1_rcyp1a2 <- function() {
     clh_u_int_aaf <- clh_u_int * aaf_cyp1a2
 
     #    Eq. 10: Well-stirred whole-liver hepatic blood clearance (L/h).
-    clh_b <- qh * fub * clh_u_int_aaf / (qh + fub * clh_u_int_aaf)
+    clh_b <- q_hepatic * fub * clh_u_int_aaf / (q_hepatic + fub * clh_u_int_aaf)
 
     #    Whole-liver hepatic plasma clearance (L/h; Table 5: CLH,P = CLH,B * B:P).
     clh_p <- clh_b * bpr

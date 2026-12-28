@@ -236,7 +236,7 @@ rln <- function(n, mu, cv) {
 mc <- data.frame(
   vmax1_high = rln(n_mc, 960.96, 0.59),
   vmax1_low = rln(n_mc, 1233.52, 0.59),
-  vmax2 = rln(n_mc, 2281.84, 0.53),
+  vmax_pathway2 = rln(n_mc, 2281.84, 0.53),
   vmax3 = rln(n_mc, 132717, 0.57),
   vmax4 = rln(n_mc, 320937, 0.29),
   bw = rln(n_mc, 70, 0.3)
@@ -249,7 +249,7 @@ cpo_free <- vapply(seq_len(n_mc), function(i) {
   s <- rxode2::rxSolve(mod_hlm, ev,
     params = c(
       vmax1_high = mc$vmax1_high[i], vmax1_low = mc$vmax1_low[i],
-      vmax2 = mc$vmax2[i], vmax3 = mc$vmax3[i], vmax4 = mc$vmax4[i], bw = mc$bw[i]
+      vmax_pathway2 = mc$vmax_pathway2[i], vmax3 = mc$vmax3[i], vmax4 = mc$vmax4[i], bw = mc$bw[i]
     ),
     returnType = "data.frame"
   )

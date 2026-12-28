@@ -76,9 +76,9 @@ MATLAB code (`Inputs.m`, `Momin2021.m`, `SchmidtPerm.m`, `SchmidtVoid.m`).
 | `lmw` (`Mw`) | `log(137)` | kDa | Fig. 1e; `Momin2021.m` line 111 (lead construct `LAIR-LAIR-MSAH464Q-IL2`) |
 | `lkd_col` (`Kd,col`) | `log(14e-9)` | M | `Momin2021.m` line 111 (`14e-9 M`; Fig. 1e reports `13 nM`, Fig. 2c scatter `13.8e-9 M`) |
 | `lrcap` (`Rcap`) | `log(8e-6)` | m | Supplementary Table 1 (`8 um`); `Inputs.m` line 56 (`8E-6`) |
-| `lrkrogh` (`RKrogh`) | `log(75e-6)` | m | Supplementary Table 1 (`75 um`); `Inputs.m` line 57 (`75E-6`) |
-| `lvtumor` (`Vtumor`) | `log(100e-6)` | L | `Momin2021.m` line 619 (`100E-6` L = `100 mm^3`; Supp. Table 1 prints `50 mm^3`) |
-| `lvblood` (`Vblood`) | `log(2e-3)` | L | Supplementary Table 1 (`~2 mL`); `Momin2021.m` line 619 (`2E-3` L) |
+| `lr_krogh` (`RKrogh`) | `log(75e-6)` | m | Supplementary Table 1 (`75 um`); `Inputs.m` line 57 (`75E-6`) |
+| `lv_tumor` (`Vtumor`) | `log(100e-6)` | L | `Momin2021.m` line 619 (`100E-6` L = `100 mm^3`; Supp. Table 1 prints `50 mm^3`) |
+| `lv_blood` (`Vblood`) | `log(2e-3)` | L | Supplementary Table 1 (`~2 mL`); `Momin2021.m` line 619 (`2E-3` L) |
 | `lkon_col` (`kon,col`) | `log(1e5)` | 1/(M*s) | Supplementary Table 1; `Inputs.m` line 40 (`1E5`) |
 | `lkdeg` (`kdeg`) | `log(0.01 / 3600)` | 1/s | Supplementary Table 1 (`0.01 hr^-1`); `Inputs.m` line 48 (`0.01/(60*60)`) |
 | `lthalf_col` (`Th_C`) | `log(30 * 86400)` | s | Supplementary Fig. 10 caption (`30 days`); `Momin2021.m` line 20 (`Th_C = 30`) |
@@ -611,7 +611,7 @@ ggplot(sim_pet, aes(x = time / 3600, y = pct_id, color = construct)) +
   published MATLAB implementation (`doi:10.5281/zenodo.5546653`,
   `noormomin/Intratumoral-Immunotherapy-PK` v1.0) differs from the printed
   Supplementary Tables, this packaged model follows the published code:
-  1. *Tumor volume in the blood-exchange mass balance (`lvtumor`).*
+  1. *Tumor volume in the blood-exchange mass balance (`lv_tumor`).*
      `Momin2021.m` line 619 uses `100E-6 L` (`100 mm^3`), whereas
      Supplementary Table 1 prints `50 mm^3`. The code value (`100e-6 L`) is
      used.

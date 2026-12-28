@@ -497,7 +497,7 @@ reported probe constants.
 ```{r probe_calibration}
 mppgl <- 40
 lw <- 1650
-qh <- 90
+q_hepatic <- 90
 scale_hlm <- mppgl * lw * 60 * 1e-6
 
 # Equation 5: fu,mic scaling for MDZ from C1 = 0.50 mg/mL (fu,1 = 0.83) to C2 = 0.25 mg/mL
@@ -507,7 +507,7 @@ fumic_mdz_eq5 <- 1 / ((0.25 / 0.50) * ((1 - 0.83) / 0.83) + 1)
 # rCYP3A4 Km 3.20 uM, Vmax 14.1 pmol/(min*pmol); CYP3A4 abundance 137 pmol/mg
 clint_mdz_hlm <- 956 / 2.15
 clh_u_int_mdz <- clint_mdz_hlm * scale_hlm / 0.907
-clh_b_mdz <- qh * 0.0531 * (clh_u_int_mdz * 0.84) / (qh + 0.0531 * (clh_u_int_mdz * 0.84))
+clh_b_mdz <- q_hepatic * 0.0531 * (clh_u_int_mdz * 0.84) / (q_hepatic + 0.0531 * (clh_u_int_mdz * 0.84))
 clh_p_mdz <- clh_b_mdz * 0.603
 isef_vmax_3a4_calc <- 956 / (14.1 * 137)
 isef_clint_3a4_calc <- (956 / 2.15) / ((14.1 / 3.20) * 137)
@@ -516,7 +516,7 @@ isef_clint_3a4_calc <- (956 / 2.15) / ((14.1 / 3.20) * 137)
 # rCYP1A2 Km 48.9 uM, Vmax 11.6 pmol/(min*pmol); CYP1A2 abundance 52 pmol/mg
 clint_ph_hlm <- 856 / 40.0
 clh_u_int_ph <- clint_ph_hlm * scale_hlm / 1.0
-clh_b_ph <- qh * 0.469 * (clh_u_int_ph * 0.72) / (qh + 0.469 * (clh_u_int_ph * 0.72))
+clh_b_ph <- q_hepatic * 0.469 * (clh_u_int_ph * 0.72) / (q_hepatic + 0.469 * (clh_u_int_ph * 0.72))
 clh_p_ph <- clh_b_ph * 1.01
 isef_vmax_1a2_calc <- 856 / (11.6 * 52)
 isef_clint_1a2_calc <- (856 / 40.0) / ((11.6 / 48.9) * 52)

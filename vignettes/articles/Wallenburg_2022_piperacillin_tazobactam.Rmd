@@ -61,14 +61,14 @@ which agree to the printed precision.
 | Two-compartment model per drug plus a urine output compartment | n/a | Results; Fig. 2; CS `$MODEL`, `$DES` |
 | `CL = CLnon-renal + CRCL x theta_factor` | n/a | Eq. 1; Table 2 footnote; CS `$PK` |
 | `CLrenal,taz = CLrenal,pip x theta` (identical to its own slope x CRCL with shared IOV) | ratio 1.0995 | Eq. 2; Table 2 (7.82 vs 7.11 L/h at 116 mL/min) |
-| `lcl_nonren` / `lcl_nonren_taz` | log(4.11) / log(2.49) L/h | Table 2; CS `$THETA` 1 / 6 |
+| `lcl_nonrenal` / `lcl_nonrenal_taz` | log(4.11) / log(2.49) L/h | Table 2; CS `$THETA` 1 / 6 |
 | `cov_crcl_cl_renal` / `cov_crcl_cl_renal_taz` | 0.0613 / 0.0674 L/h per mL/min | Table 2; CS `$THETA` 2 / 7 |
 | `lvc` / `lvc_taz` | log(29.7) / log(30.3) L | Table 2; CS `$THETA` 3 / 8 |
 | `lvp` / `lvp_taz` | log(4.26) / log(4.56) L | Table 2; CS `$THETA` 4 / 9 |
 | `lq` / `lq_taz` | log(3.27) / log(3.44) L/h | Table 2; CS `$THETA` 5 / 10 |
 | Janmahasatian fat-free mass from `WT`, `HT`, `SEXF` | n/a | Methods; CS `$PK` (`SEX = 1` male) |
 | `cov_ffm_cl`, `cov_ffm_q`, `cov_ffm_vc` (reference FFM 58.2 kg) | 0.75, 0.75, 1 (fixed) | Methods; CS `ALLOCL`, `ALLOV` |
-| `etalcl_nonren` (both drugs) | 0.651 | CS `$OMEGA`; Table 2 95.8% |
+| `etalcl_nonrenal` (both drugs) | 0.651 | CS `$OMEGA`; Table 2 95.8% |
 | `etalvc` (both drugs) | 0.177 | CS `$OMEGA`; Table 2 44.0% |
 | `etalvp` (both drugs) | 2.51 | CS `$OMEGA`; Table 2 336% |
 | `etaiov_lcl_renal` (both drugs, by `OCC`) | 0.0946 | CS `$OMEGA BLOCK(1)` + `SAME`; Table 2 31.5% |
@@ -354,7 +354,7 @@ one occasion per patient and the cohort covariates described above.
 ini_est <- setNames(mod$iniDf$est, mod$iniDf$name) # etas: variances
 set.seed(20220405)
 mc <- draw_cohort(5000, crcl = rep(seq(10, 200, by = 10), each = 250))
-eta_cl <- rnorm(nrow(mc), 0, sqrt(ini_est[["etalcl_nonren"]]))
+eta_cl <- rnorm(nrow(mc), 0, sqrt(ini_est[["etalcl_nonrenal"]]))
 eta_iov <- rnorm(nrow(mc), 0, sqrt(ini_est[["etaiov_lcl_renal"]]))
 bmi <- mc$WT / (mc$HT / 100)^2
 ffm <- ifelse(mc$SEXF == 1, 9270 * mc$WT / (8780 + 244 * bmi), 9270 * mc$WT / (6680 + 216 * bmi))
@@ -363,8 +363,8 @@ mc <- mc |>
   mutate(
     clr_pip = ini_est[["cov_crcl_cl_renal"]] * CRCL * exp(eta_iov),
     clr_taz = ini_est[["cov_crcl_cl_renal_taz"]] * CRCL * exp(eta_iov),
-    cl_pip = exp(ini_est[["lcl_nonren"]] + eta_cl) * allo + clr_pip,
-    cl_taz = exp(ini_est[["lcl_nonren_taz"]] + eta_cl) * allo + clr_taz,
+    cl_pip = exp(ini_est[["lcl_nonrenal"]] + eta_cl) * allo + clr_pip,
+    cl_taz = exp(ini_est[["lcl_nonrenal_taz"]] + eta_cl) * allo + clr_taz,
     crcl_class = cut(CRCL, breaks = seq(0, 200, by = 20), labels = paste0(seq(10, 190, by = 20), "-", seq(20, 200, by = 20)))
   )
 regimens <- data.frame(regimen = c("8/1", "12/1.5", "16/2", "20/2.5"), pip_g = c(8, 12, 16, 20), taz_g = c(1, 1.5, 2, 2.5))

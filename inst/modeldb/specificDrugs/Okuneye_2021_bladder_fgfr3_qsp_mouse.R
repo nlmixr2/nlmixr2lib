@@ -144,7 +144,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     kf <- fixed(4.16e11) ; label("FGFR3 ligand-independent association rate (1/(nmol*day))")  # Table 2 kf = 4.16e11 nmol^-1 d^-1, baseline of (1-5)e11, ref [22]
     kr <- fixed(864)     ; label("FGFR3 dimer dissociation rate (1/day)")                     # Table 2 kr = 864 d^-1, baseline of 10-2000, ref [22]
     kp <- fixed(112.32)  ; label("FGFR3 internalization/recycling rate (1/day)")              # Table 2 kp = 112.32 d^-1, baseline of 10-150, ref [22]
-    rt <- fixed(1.66e-11); label("Total FGFR3 receptors per tumor cell (nmol/cell)")          # Table 2 RT = 1.66e-11 nmol cell^-1, baseline of (1.49-1.74)e-11, ref [23]
+    rtotal_fgfr3 <- fixed(1.66e-11); label("Total FGFR3 receptors per tumor cell (nmol/cell)")          # Table 2 RT = 1.66e-11 nmol cell^-1, baseline of (1.49-1.74)e-11, ref [23]
 
     # --- Tumor cell dynamics (Table 2, "Tumor related") ---
     alpha1 <- fixed(0.337)  ; label("Intrinsic (FGFR3-independent) tumor proliferation rate (1/day)")  # Table 2 alpha1 = 0.337 d^-1 (best fit, this paper; 95% CI 0.33-0.3439)
@@ -162,7 +162,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     # --- PD-1 / PD-L1 checkpoint (Table 2, "T cell related") ---
     rhoP    <- fixed(1.258e-8); label("PD-1 molar expression per T cell (nM/cell)")        # Table 2 rhoP = 1.258e-8, baseline of 1e-9 to 1e-7, ref [18]
     rhoL    <- fixed(2.51e-8) ; label("PD-L1 molar expression per cell (nM/cell)")         # Table 2 rhoL = 2.51e-8, baseline of 1e-9 to 2e-7, ref [18]
-    epsilon <- fixed(50)      ; label("Tumor-to-immune PD-L1 upregulation ratio (unitless)")  # Table 2 epsilon = 50, baseline of 1-100, refs [18,20,24]
+    ratio_pdl1_upregulation <- fixed(50)      ; label("Tumor-to-immune PD-L1 upregulation ratio (unitless)")  # Table 2 ratio_pdl1_upregulation = 50, baseline of 1-100, refs [18,20,24]
     kyq     <- fixed(1.296e-3); label("Immune checkpoint inhibition constant (nM^2)")      # Table 2 KYQ = 1.296e-3 nM^2, baseline of 1e-4 to 1e-2, ref [18]
 
     # --- Anti-PD-L1 antibody (Table 3) ---
@@ -180,7 +180,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     # Algebraic quantities. Equations 2, 5, 6, 10.
     # ===================================================================
     # Fractional occupancy of active FGFR3 dimer per cell (Equation 2).
-    phiD <- dimer / (rt * tumor)
+    phiD <- dimer / (rtotal_fgfr3 * tumor)
 
     # FGFR-dependent tumor proliferation P(T,phiD) and cytotoxic death
     # D(T,Y,phiD), as defined inside Equation 3 (each includes the T factor).
@@ -189,7 +189,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
 
     # Molar PD-1 and PD-L1 within the tumor microenvironment (Equations 5-6).
     pd1 <- rhoP * ctl
-    pdl1 <- rhoL * (ctl + epsilon * tumor)
+    pdl1 <- rhoL * (ctl + ratio_pdl1_upregulation * tumor)
 
     # T cell suppression factor through the PD-1/PD-L1 checkpoint with
     # anti-PD-L1 relief (Equation 10). Reduces to Equation 7 when the
@@ -203,9 +203,9 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     # on tumor death is partitioned by the free fraction receptor/(receptor
     # + 2*dimer); the conservation law receptor + 2*dimer = rt*tumor holds.
     d/dt(receptor) <- -2 * kf * receptor^2 + 2 * kr * dimer + 2 * kp * dimer +
-      rt * pprolif - receptor / (receptor + 2 * dimer) * rt * ddeath
+      rtotal_fgfr3 * pprolif - receptor / (receptor + 2 * dimer) * rtotal_fgfr3 * ddeath
     d/dt(dimer) <- kf * receptor^2 - kr * dimer - kp * dimer -
-      dimer / (receptor + 2 * dimer) * rt * ddeath
+      dimer / (receptor + 2 * dimer) * rtotal_fgfr3 * ddeath
 
     # Tumor cells (Equation 3).
     d/dt(tumor) <- pprolif - ddeath
@@ -226,7 +226,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     # split is the natural "receptors start unbound" choice the source does
     # not state explicitly (see the vignette Assumptions and deviations).
     # ===================================================================
-    receptor(0) <- rt * tumor0
+    receptor(0) <- rtotal_fgfr3 * tumor0
     tumor(0) <- tumor0
     ctl(0) <- ctl0
 

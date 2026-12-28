@@ -93,12 +93,12 @@ reproduce Appendix C of the sponsor's Complete Response.
 | iv | `etaiov_lcl` (by `OCC`, Study D9615C00015 only) | 0.22^2 | Table 3 'IOV % CV' |
 | iv | `propSd_Cc_study004`, `propSd_Cc_study015` | 0.0985, 0.175 | Table 3 'Proportional residual error (%)' |
 | oral | `lmtt` | log(0.98 h) | Table 5 'Mean transit time' |
-| oral | `lnn` | log(9.11) | Table 5 'Number of transit compartments' |
+| oral | `lntr` | log(9.11) | Table 5 'Number of transit compartments' |
 | oral | `lfdepot` | fixed(log(1)) | Table 5 'Bioavailability 1 FIX' |
 | oral | `lcl` | log(9.32 L/h) | Table 5 'CL/F (no hepatic impairment)' |
 | oral | `lvc` | log(18.0 L) | Table 5 'V/F' |
 | oral | `cov_hepimp_cl` | 0.226 | Table 5 'Frct' |
-| oral | `etalmtt`, `etalnn`, `etalfdepot`, `etalvc` | 0.31^2, 0.63^2, 0.29^2, 0.35^2 | Table 5 IIV column (CL/F and frct 'Not significant') |
+| oral | `etalmtt`, `etalntr`, `etalfdepot`, `etalvc` | 0.31^2, 0.63^2, 0.29^2, 0.35^2 | Table 5 IIV column (CL/F and frct 'Not significant') |
 | oral | `propSd` | 0.24 | Table 5 'Proportional residual error (%)' |
 | oral, iv_hepatic | `cl <- CL * (1 - cov_hepimp_cl * CPG)` | n/a | Section 3.4 equation 'TVCL = TVCLno impairment x (1 - frct x CPG)' |
 | iv_hepatic | `lcl`, `cov_hepimp_cl`, `lvc`, `lq`, `lvp` | log(7.3), 0.23, log(9.9), log(15.8), log(13.8) | Table 6 'simulation model' |
