@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chaoyang 2022 siponimod one-compartment oral population pharmacokinetic MBMA ([doi:10.3389/fphar.2022.824232](https://doi.org/10.3389/fphar.2022.824232)) -- aggregate-level model-based meta-analysis across 11 clinical trials in healthy volunteers and patients with multiple sclerosis (between-study variability only).
+- Add Goyal 2022 remdesivir QSP viral dynamics ([doi:10.1016/j.isci.2022.104448](https://doi.org/10.1016/j.isci.2022.104448)) -- SARS-CoV-2-infected and healthy rhesus macaques.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

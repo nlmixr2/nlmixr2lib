@@ -13346,6 +13346,8 @@ navbar:
         href: articles/Hanafin_2021_remdesivir.html
       - text: "Remdesivir human digitized (Hanafin 2021)"
         href: articles/Hanafin_2021_remdesivir.html
+      - text: "Remdesivir monkey qsp (Goyal 2022)"
+        href: articles/Goyal_2022_remdesivir_monkey_qsp.html
       - text: "Remdesivir mouse (Hanafin 2021)"
         href: articles/Hanafin_2021_remdesivir.html
       - text: "Remdesivir pbpk (Gallo 2021)"
@@ -19396,7 +19398,7 @@ articles:
   - articles/Goulooze_2022_finerenone_uacr_egfr
   - articles/Goutelle_2025_rifampicin
   - articles/Gow_2015_fulranumab
-  - articles/Goyal_2022_eCD4Ig_shiv_remission
+  - articles/Goyal_2022_remdesivir_monkey_qsp
   - articles/Goyal_2022_vancomycin
   - articles/Gracia_2025_cr51edta_tc99mdtpa
   - articles/Grafeneder_2024_clopidogrel
