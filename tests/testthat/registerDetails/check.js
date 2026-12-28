@@ -136,6 +136,20 @@ async function main() {
     "H2", "H3", "BUTTON.register-more", "DIV.register-detail",
   ]);
 
+  // The markup pkgdown writes: each entry in a wrapper of its own, with the id
+  // on the heading, so the button and panel close that entry's wrapper.
+  const wrapper = node("DIV");
+  const heading = wrapper.appendChild(node("H3", "cov-WT"));
+  wrapper.appendChild(node("UL"));
+  const after = node("DIV");
+  const outer = node("MAIN");
+  outer.appendChild(wrapper);
+  outer.appendChild(after);
+  RD.init(doc(outer, [heading]), opts());
+  assert.deepStrictEqual(tags(wrapper), ["H3", "UL", "BUTTON.register-more", "DIV.register-detail"]);
+  assert.deepStrictEqual(tags(outer), ["DIV", "DIV"]);
+  assert.deepStrictEqual(tags(heading), []);
+
   /* The address can name the entry to open */
   section = node("DIV", "cov-SEXF");
   const other = node("DIV", "cov-WT");
