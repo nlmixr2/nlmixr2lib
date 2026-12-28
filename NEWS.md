@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhu 2015 rilotumumab ([doi:10.1038/bjc.2014.649](https://doi.org/10.1038/bjc.2014.649)) -- adults with advanced solid tumours and with gastric or oesophagogastric junction adenocarcinoma on ECX.
+- Add Wang 2015 adenovirus-vaccine CD8+ T-cell tumor-control QSP model ([doi:10.1186/s12918-015-0168-9](https://doi.org/10.1186/s12918-015-0168-9)) -- preclinical mouse B16F10 melanoma.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
