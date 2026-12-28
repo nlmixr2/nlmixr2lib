@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shinohara 2017 nickel oxide nanomaterial toxicokinetics ([doi:10.1186/s12989-017-0229-x](https://doi.org/10.1186/s12989-017-0229-x)) -- male F344 rats (intratracheal lung clearance and lymph-node translocation) and an in vitro dissolution model.
+- Add Sloan-Lancaster 2017 LY3045697 aldosterone synthase inhibitor population PK and basal / stimulated aldosterone + serum potassium concentration-response models ([doi:10.1177/1470320317717883](https://doi.org/10.1177/1470320317717883)) -- healthy volunteers (registers the covariates `CP_LY3045697_NGML` and `TRT_SPIRONOLACTONE`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
