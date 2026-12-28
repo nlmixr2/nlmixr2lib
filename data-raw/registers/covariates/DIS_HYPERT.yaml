@@ -1,0 +1,25 @@
+names:
+- DIS_HYPERT
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient has a history of (or current) hypertension as a comorbidity;
+  0 = no hypertension. Time-fixed at study entry per subject (medical-history flag
+  rather than time-varying blood-pressure measurement).
+reference_category: 0 (no hypertension comorbidity).
+source_aliases:
+- alias: HYPERT
+  note: '`HYPERT` -- prior canonical name used in `Girard_2012_pimasertib.R` prior
+    to the 2026-06-19 DIS_ prefix standardization.'
+  from: bullet
+- alias: MHHY
+  note: '`MHHY` (medical history of hypertension) -- used in `Girard_2012_pimasertib.R`.'
+  from: bullet
+example_models: Girard_2012_pimasertib.R
+notes: Companion to `DIS_DIAB` (diabetes-mellitus comorbidity); both are baseline
+  binary medical-history flags collected from clinical-history forms. Captures any
+  prior or current hypertension diagnosis, regardless of treatment status; if a future
+  model needs to separate treated vs untreated hypertension, register a refinement
+  (`DIS_HYPERT_TREATED`).
+gloss: canonical for hypertension comorbidity / medical-history indicator
+section: Comorbidities

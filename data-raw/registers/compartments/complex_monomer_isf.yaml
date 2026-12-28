@@ -1,0 +1,10 @@
+names:
+- complex_monomer_isf
+role: MTPS9579A-monomer complex concentration in the airway ISF (nM); formed from
+  free mAb plus monomeric tryptase (and from tetramer-complex disruption), and also
+  receiving the systemic mAb-monomer complex via lymph influx.
+example_models: Rymut_2023_anti_tryptase.R
+notes: The active-tetramer species `target_isf` and the mAb-tetramer complex `complex_isf`
+  in the same model already pass via `targetLocationRegex`.
+gloss: canonical mAb-monomer complex in airway ISF
+section: Airway interstitial-fluid (ISF) mAb / target species

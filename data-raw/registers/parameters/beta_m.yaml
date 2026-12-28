@@ -1,0 +1,23 @@
+names:
+- beta_m
+- delta_m1
+- delta_m2
+- delta_pic_m
+- lambda_m
+- n_m
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  beta_m: viral infection rate of macrophages in an HIV viral-dynamics model.
+  delta_m1: death rate of early infected macrophages in an HIV viral-dynamics model.
+  delta_m2: death rate of productively infected macrophages in an HIV viral-dynamics
+    model.
+  delta_pic_m: intracellular destruction rate of the pre-integration complex in macrophages.
+  lambda_m: production rate of uninfected macrophages in an HIV viral-dynamics model.
+  n_m: infectious virion release rate per productively infected macrophage in an HIV
+    model.
+example_models:
+- Kim_2024_islatravir.R
+- Kim_2026_lenacapavir.R
+gloss: canonical parameters shared by the Kim 2024 and Kim 2026 models
+section: Parameters shared within one model lineage

@@ -1,0 +1,32 @@
+names:
+- STUDY_EDELWEISS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the EDELWEISS phase 2b dose-ranging study (NCT02778399;
+  linzagolix 25-200 mg once daily vs placebo in women with endometriosis-associated
+  pain) of the Pohl 2022 pooled analysis; 0 = record from any other pooled study (KLH1101,
+  16-OBE2109-011, 17-OBE2109-008, KLH1204). Used to switch the proportional residual-error
+  magnitude per study. Per-record (study-fixed) binary indicator.
+reference_category: 0 (all other pooled studies, which contributed rich PK sampling).
+source_aliases:
+- alias: EDELWEISS
+  note: derived per subject from the trial identifier (`EDELWEISS` / `NCT02778399`
+    -> 1, all other study identifiers -> 0).
+  from: header
+- alias: NCT02778399
+  note: derived per subject from the trial identifier (`EDELWEISS` / `NCT02778399`
+    -> 1, all other study identifiers -> 0).
+  from: header
+example_models: Pohl_2022_linzagolix.R
+notes: Pohl 2022 Table 4 reports two proportional residual-error variances -- 0.118
+  for EDELWEISS and 0.0389 for all other studies -- and the `STUDY_EDELWEISS` indicator
+  selects between them. EDELWEISS is the only phase 2b study in the pool and is the
+  only one that contributed *sparse* PK (predose plus a single postdose sample at
+  most visits), which is why its residual error is roughly threefold larger in variance
+  than the rich-sampling phase 1 studies. Sibling of `STUDY_PKU015` and `STUDY_FARLETUZUMAB_PHASE2`,
+  which serve the same residual-error-switch role in their own analyses. Specific
+  scope because the indicator is tied to the ObsEva linzagolix clinical-development
+  program.
+gloss: canonical for the EDELWEISS phase 2b linzagolix study cohort indicator
+section: Formulation / assay / study

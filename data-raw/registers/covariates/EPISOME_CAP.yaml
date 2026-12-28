@@ -1,0 +1,15 @@
+names:
+- EPISOME_CAP
+type: continuous
+scope: specific
+units: episomes
+description: Maximum number of episomes expressed per hepatocyte (Table S2 max_episome_express,
+  integer 1-5).
+source_aliases:
+- alias: max_episome_express
+  note: '`max_episome_express` -- spelling in `Li_2026_etranacogene.R`.'
+  from: bullet
+example_models: Li_2026_etranacogene.R
+notes: 'Reference: continuous; the reference is read from the model equations'
+gloss: canonical for largest number of vector episomes expressed per hepatocyte
+section: Tissue protein abundance (`<TISSUE>_<PROTEIN>_ABUNDANCE` family)

@@ -1,0 +1,30 @@
+names:
+- DOSE_CARBIDOPA_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Total carbidopa dose in mg given to the subject over the observation
+  period, summed over every administration, supplied as a time-fixed data column so
+  a carbidopa-dose effect on levodopa disposition can be evaluated inside `model`.
+  For a single-dose study it equals the dose; for a multiple-dose study it is the
+  cumulative total of the whole regimen, not the per-administration amount. Units:
+  total over the study period.'
+source_aliases:
+- alias: CDAMT
+  note: '`CDAMT` -- Senek 2018 Table 2 row `INTERCL/F-CDAMT` and footnote ("CDAMT,
+    carbidopa dose").'
+  from: bullet
+example_models: Senek_2018_levodopa_carbidopa.R
+notes: 'Reference: in the founding model it inhibits levodopa CL/F hyperbolically,
+  `CL/F = TVCL * ed50 / (ed50 + DOSE_CARBIDOPA_MG)` with `ed50` = 86.7 mg, so 0 mg
+  is the uninhibited typical value. Follows the `DOSE_<DRUG>_<UNITS>` auto-approve
+  family. The TOTAL-over-the-study definition is load-bearing and comes from the source
+  ("the total CD dose administered during the study period was used to describe the
+  CD/LD interaction"); the paper itself flags it as a limitation, since a total assigned
+  at time 0 over-predicts the first-dose levodopa concentrations of a multiple-dose
+  regimen. Distinct from a per-administration dose (`DOSE_APOMORPHINE_SL_MG` style)
+  and from a daily dose (`DOSE_<DRUG>_MGD`). Carbidopa is given in a fixed 1:4 ratio
+  to levodopa in the founding data, so this column cannot separate a carbidopa effect
+  from a levodopa-dose effect.'
+gloss: canonical for the total carbidopa dose administered over the study period
+section: Drug exposure metrics

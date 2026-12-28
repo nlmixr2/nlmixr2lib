@@ -1,0 +1,7 @@
+names:
+- yo2
+role: First-order-filtered peripheral-chemoreflex O2 input signal (dimensionless);
+  modulates blood flow with time-constant tau_o2. Paired with `yco2`.
+example_models: Mann_2022_respiratory_physiology.R
+gloss: canonical filtered peripheral O2 chemoreflex signal
+section: Mann 2022 respiratory / cerebrovascular physiology states

@@ -1,0 +1,31 @@
+names:
+- CYP2D6_EM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is a CYP2D6 extensive metabolizer (genotype encoding full
+  or near-full enzyme activity; e.g., *1/*1 wild-type homozygote, or one functional
+  allele paired with another functional allele); 0 = subject is an intermediate, poor,
+  or ultrarapid metabolizer. Time-fixed per subject (germline genotype-derived phenotype).
+reference_category: '0 (intermediate, poor, or ultrarapid metabolizer). When `CYP2D6_EM`
+  is paired with `CYP2D6_PM` (Sherwin 2012 three-level encoding), the reference category
+  specifically corresponds to the intermediate-metabolizer (IM) stratum: both `CYP2D6_PM
+  = 0` and `CYP2D6_EM = 0` together indicate an IM subject.'
+example_models: Sherwin_2012_risperidone.R
+notes: 'Companion to the `CYP2D6_PM` canonical above; the paired-indicator pattern
+  follows `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM` (two binary indicators encoding
+  a three-level categorical with an implicit reference). When a source paper reports
+  only a binary PM-vs-non-PM dichotomy (e.g., Knights 2015), `CYP2D6_PM` alone is
+  sufficient and `CYP2D6_EM` is omitted from the model''s `covariateData`. When a
+  source distinguishes all three PM / IM / EM phenotypes (Sherwin 2012), include both
+  indicators with IM as the implicit reference. UM (ultrarapid metabolizer) -- when
+  present in a source cohort -- must be handled by the paired `CYP2D6_UM` indicator
+  registered below on the same pattern; note in particular that a source which POOLS
+  extensive with ultrarapid metabolizers (Mao 2012) still needs `CYP2D6_UM` as a separate
+  column, because `CYP2D6_EM` is defined as 0 for ultrarapid metabolizers and setting
+  it to 1 for a URM subject would contradict this entry. Distinct from the continuous
+  `CYP2D6` activity-score canonical above and from `CYP2D6_PM`: use `CYP2D6_EM` when
+  the source separately identifies the EM stratum (vs lumping IM + EM into a single
+  non-PM group).'
+gloss: canonical for CYP2D6 extensive-metabolizer phenotype indicator
+section: Concomitant / prior medication
