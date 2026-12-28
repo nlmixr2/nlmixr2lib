@@ -28,6 +28,17 @@ Taghibakhshi_2019_tumor_spheroid_qsp <- function() {
     sep = " "
   )
   vignette <- "Taghibakhshi_2019_tumor_spheroid"
+  paper_specific_parameters <- c(
+    "knec",
+    "d_glucose",
+    "d_oxygen",
+    "ccrit_glucose",
+    "ccrit_oxygen",
+    "cmed_glucose",
+    "cmed_oxygen",
+    "rad0"
+  )
+
   units <- list(
     time = "h",
     dosing = "none (no drug input; the medium glucose and oxygen concentrations are the parameters cmed_glucose and cmed_oxygen)",

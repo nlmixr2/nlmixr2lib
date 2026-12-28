@@ -65,6 +65,48 @@ Ghomlaghi_2021_pi3k_mtor_qsp <- function() {
     "ptsc2"
   )
 
+  paper_specific_parameters <- c(
+    "kf1",
+    "kr1",
+    "ki1",
+    "kf2",
+    "km2",
+    "ki2",
+    "kr2",
+    "kf3",
+    "kr3",
+    "kf4",
+    "kr4",
+    "kf5",
+    "kr5",
+    "kf6",
+    "kr6",
+    "kf7",
+    "km7",
+    "kr7",
+    "kf8",
+    "km8",
+    "kr8",
+    "km9",
+    "kf11a",
+    "kf11b",
+    "km11",
+    "kr11",
+    "kf12a",
+    "kf12b",
+    "kr12",
+    "kf13",
+    "ki13",
+    "kr13",
+    "kf14",
+    "kr14",
+    "ins_basal",
+    "ins_stim",
+    "traf2",
+    "t_stim_start",
+    "t_stim_dur"
+  )
+
   units <- list(
     time = "min",
     dosing = paste(

@@ -22,6 +22,24 @@ Yoneyama_2022_mAb_mouse_pbpk <- function() {
   # holds mAb amount per kg body weight (nmol/kg), so dividing by per-kg
   # volume (L/kg) yields nM. For 150 kDa mAb, 3.8 ug in a 0.028 kg mouse =
   # (3.8 / 150) / 0.028 = 0.9048 nmol/kg.
+  paper_specific_parameters <- c(
+    "ae_drug",
+    "sigvl_drug",
+    "sigvs_drug",
+    "al_a0l_drug",
+    "as_a0s_drug",
+    "rl_pore",
+    "rs_pore",
+    "alpha_l",
+    "alpha_s",
+    "xj_iso",
+    "starling_dp",
+    "l_bm",
+    "lymph_flow_spleen",
+    "l_other",
+    "sigis"
+  )
+
   units <- list(time = "h", dosing = "nmol/kg", concentration = "nM")
   dosing <- "central"
 

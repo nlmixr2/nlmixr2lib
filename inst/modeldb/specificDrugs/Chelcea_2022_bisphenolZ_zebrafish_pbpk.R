@@ -36,6 +36,46 @@ Chelcea_2022_bisphenolZ_zebrafish_pbpk <- function() {
   )
   vignette <- "Chelcea_2022_bisphenols_zebrafish_pbpk"
 
+  paper_specific_parameters <- c(
+    "temp_water",
+    "temp_arrhenius",
+    "temp_ref_deb",
+    "temp_ref_cardiac",
+    "temp_ref_vo2",
+    "vo2_ref",
+    "o2_sat",
+    "o2_extract_eff",
+    "deb_conductance",
+    "deb_invest_ratio",
+    "deb_maint_rate",
+    "deb_shape",
+    "deb_food",
+    "f_skin_venous",
+    "f_slowly_perfused_venous",
+    "egg_growth_rate",
+    "fwater_liver_female",
+    "fwater_liver_male",
+    "fwater_gonads_female",
+    "fwater_gonads_male",
+    "fwater_fat",
+    "fwater_skin",
+    "fwater_gut",
+    "fwater_kidney",
+    "fwater_rapidly_perfused",
+    "fwater_slowly_perfused",
+    "flipid_liver_female",
+    "flipid_liver_male",
+    "flipid_gonads_female",
+    "flipid_gonads_male",
+    "flipid_fat",
+    "flipid_skin",
+    "flipid_gut",
+    "flipid_kidney",
+    "flipid_rapidly_perfused",
+    "flipid_slowly_perfused",
+    "log_kow"
+  )
+
   units <- list(
     time = "day",
     dosing = "ug",

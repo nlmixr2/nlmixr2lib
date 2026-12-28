@@ -29,6 +29,36 @@ Poels_2021_dacomitinib_osimertinib <- function() {
     sep = " "
   )
   vignette <- "Poels_2021_dacomitinib_osimertinib"
+  paper_specific_parameters <- c(
+    "lin0_sens",
+    "lin_dac_sens",
+    "lin_osi_sens",
+    "lin_dacosi_sens",
+    "gmin_sens",
+    "gmax_sens",
+    "lin0_t790m",
+    "lin_dac_t790m",
+    "lin_osi_t790m",
+    "gmin_t790m",
+    "gmax_t790m",
+    "lin0_nras",
+    "lin_dac_nras",
+    "gmin_nras",
+    "gmax_nras",
+    "lin0_c797s",
+    "lin_dac_c797s",
+    "lin_osi_c797s",
+    "gmin_c797s",
+    "gmax_c797s",
+    "lmu_t790m",
+    "lmu_nras",
+    "lmu_c797s",
+    "cells_per_cm3",
+    "f_t790m0",
+    "f_nras0",
+    "f_c797s0"
+  )
+
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L", tumor = "cells")
   dosing <- c("depot", "depot_osimertinib")
 

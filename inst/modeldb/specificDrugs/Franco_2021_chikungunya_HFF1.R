@@ -47,6 +47,15 @@ Franco_2021_chikungunya_HFF1 <- function() {
     "vextra"
   )
 
+  paper_specific_parameters <- c(
+    "log10kinfect_fast",
+    "log10kinfect_slow",
+    "log10U0",
+    "log10I0",
+    "icvextra",
+    "kmax_rbv"
+  )
+
   units <- list(
     time = "h",
     dosing = "static covariates (ug/mL RBV, IU/mL IFN) -- not administered events",

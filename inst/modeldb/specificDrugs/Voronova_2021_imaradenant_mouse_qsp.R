@@ -51,6 +51,20 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
     "adenosine"
   )
 
+  paper_specific_parameters <- c(
+    "lr_tumor",
+    "lkln",
+    "lsl",
+    "ag_norm",
+    "kpdl1",
+    "kto_ado",
+    "lvado",
+    "cd73_block",
+    "isc_block",
+    "vacc_boost",
+    "act_boost"
+  )
+
   units <- list(
     time = "day",
     dosing = paste(

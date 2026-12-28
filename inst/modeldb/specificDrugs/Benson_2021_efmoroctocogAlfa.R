@@ -30,6 +30,24 @@ Benson_2021_efmoroctocogAlfa <- function() {
     sep = " "
   )
   vignette <- "Benson_2021_extendedHalfLifeFviii"
+  paper_specific_parameters <- c(
+    "labr_bleed_le1",
+    "labr_bleed_1to5",
+    "labr_bleed_5to20",
+    "labr_bleed_20to50",
+    "labr_bleed_gt50",
+    "labr_spont_le1",
+    "labr_spont_1to5",
+    "labr_spont_5to20",
+    "labr_spont_20to50",
+    "labr_spont_gt50",
+    "labr_trauma_le1",
+    "labr_trauma_1to5",
+    "labr_trauma_5to20",
+    "labr_trauma_20to50",
+    "labr_trauma_gt50"
+  )
+
   units <- list(
     time = "h",
     dosing = "IU/kg",

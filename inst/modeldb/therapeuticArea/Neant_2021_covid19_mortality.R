@@ -45,6 +45,15 @@ Neant_2021_covid19_mortality <- function() {
   # register entry.
   paper_specific_compartments <- c("eclipse", "virus_ni", "immune")
 
+  paper_specific_parameters <- c(
+    "lpT0",
+    "lphi_agelt65",
+    "lphi_agege65",
+    "lTinf",
+    "T0",
+    "llambda_os"
+  )
+
   units <- list(
     time = "day",
     dosing = "no dosing (natural infection; no drug administered)",

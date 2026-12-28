@@ -32,6 +32,10 @@ Mitchell_2022_dabigatran_aPTT <- function() {
 
   paper_specific_etas <- c("etalemax")
 
+  paper_specific_parameters <- c(
+    "dlbase"
+  )
+
   units <- list(
     time = "h",
     dosing = "(not applicable; total dabigatran plasma concentration is supplied as the CP_DABIGATRAN_NGML covariate, not as a dose record)",

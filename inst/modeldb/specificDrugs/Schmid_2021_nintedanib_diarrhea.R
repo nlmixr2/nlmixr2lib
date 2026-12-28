@@ -25,6 +25,10 @@ Schmid_2021_nintedanib_diarrhea <- function() {
   )
   vignette <- "Schmid_2021_nintedanib_exposure_safety"
 
+  paper_specific_parameters <- c(
+    "lgam_haz"
+  )
+
   units <- list(
     time = "day",
     dosing = "(no dose events; the randomised nintedanib dose enters through the DOSE_NINTEDANIB_MG covariate column)",

@@ -33,6 +33,18 @@ Lin_2022_lonapegsomatropin_igf1_sds <- function() {
     sep = " "
   )
   vignette <- "Lin_2022_lonapegsomatropin"
+  paper_specific_parameters <- c(
+    "poly_c0",
+    "poly_c1",
+    "poly_c2",
+    "poly_c3",
+    "poly_c4",
+    "poly_c5",
+    "poly_c6",
+    "poly_c7",
+    "poly_c8"
+  )
+
   units <- list(
     time = "day",
     dosing = "n/a (no dose events)",

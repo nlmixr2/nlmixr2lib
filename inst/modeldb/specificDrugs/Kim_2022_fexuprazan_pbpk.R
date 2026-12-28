@@ -25,6 +25,12 @@ Kim_2022_fexuprazan_pbpk <- function() {
     "2021;13(6):813. doi:10.3390/pharmaceutics13060813"
   )
   vignette <- "Kim_2022_fexuprazan"
+  paper_specific_parameters <- c(
+    "lphbaseline_b",
+    "lphbaseline_c",
+    "lphbaseline_d"
+  )
+
   units <- list(
     time = "min",
     dosing = "mg",

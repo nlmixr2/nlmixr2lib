@@ -41,6 +41,18 @@ Goyal_2020_bnab <- function() {
 
   dosing <- c("ab1", "ab2")
 
+  paper_specific_parameters <- c(
+    "lkexp",
+    "lprodv",
+    "lmkill",
+    "lomega",
+    "ldeltaE",
+    "lrcoef",
+    "lcells_susceptible0",
+    "lI0",
+    "lM10"
+  )
+
   units <- list(
     time = "day",
     dosing = "single bNAb IV infusion as two simultaneous boluses: 2200 into 'ab1', 150 into 'ab2' (microgram/mL coefficients)",

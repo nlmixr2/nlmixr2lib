@@ -24,6 +24,17 @@ Verscheijden_2019_flurbiprofen_pbpk <- function() {
   )
   vignette <- "Verscheijden_2019_brain_pbpk"
 
+  paper_specific_parameters <- c(
+    "ep",
+    "bp_fu",
+    "kprest",
+    "psb_coef",
+    "f_psc",
+    "lpse",
+    "csf_neo_int",
+    "csf_neo_slope"
+  )
+
   units <- list(
     time = "h",
     dosing = "mg",

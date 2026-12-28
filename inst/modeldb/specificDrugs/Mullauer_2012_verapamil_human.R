@@ -31,6 +31,11 @@ Mullauer_2012_verapamil_human <- function() {
 
   paper_specific_residual_sds <- c("propSd_Cbrain")
 
+  paper_specific_parameters <- c(
+    "lvbr1",
+    "lvbr2"
+  )
+
   units <- list(
     time = "min",
     dosing = "kBq",

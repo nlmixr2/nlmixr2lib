@@ -22,6 +22,11 @@ Shinohara_2017_nickelOxide_dissolution <- function() {
     sep = " "
   )
   vignette <- "Shinohara_2017_nickel_oxide_nanomaterials"
+  paper_specific_parameters <- c(
+    "kdissolution",
+    "k_sol"
+  )
+
   units <- list(time = "h", dosing = "fraction", concentration = "fraction")
   # The undissolved solid fraction is the dosed state (solid(0) = 1)
   dosing <- "solid"

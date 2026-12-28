@@ -9,6 +9,10 @@ Schmith_2015_alitretinoin_pga <- function() {
     sep = " "
   )
   vignette <- "Schmith_2015_alitretinoin_che"
+  paper_specific_parameters <- c(
+    "lkpbo"
+  )
+
   units <- list(
     time = "day",
     dosing = "(none; the alitretinoin daily dose enters as the DOSE_ALITRETINOIN_MG covariate in mg once daily, not as dosing events)",

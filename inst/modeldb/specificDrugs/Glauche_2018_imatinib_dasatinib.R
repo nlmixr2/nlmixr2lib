@@ -33,6 +33,11 @@ Glauche_2018_imatinib_dasatinib <- function() {
   )
   vignette <- "Glauche_2018_imatinib_dasatinib"
 
+  paper_specific_parameters <- c(
+    "lkfast",
+    "kslow"
+  )
+
   units <- list(
     time = "month",
     dosing = paste(

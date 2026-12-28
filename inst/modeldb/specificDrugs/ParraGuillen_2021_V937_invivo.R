@@ -31,6 +31,17 @@ ParraGuillen_2021_V937_invivo <- function() {
   )
   vignette <- "ParraGuillen_2021_V937"
 
+  paper_specific_parameters <- c(
+    "kvir",
+    "vs",
+    "fvas",
+    "rf",
+    "ratio",
+    "rnavol",
+    "tc0",
+    "moi50"
+  )
+
   units <- list(
     time = "day",
     dosing = "TCID50",

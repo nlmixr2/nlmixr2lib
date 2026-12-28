@@ -2,6 +2,12 @@ Baaz_2022_cetuximab_encorafenib_mouse <- function() {
   description <- "Preclinical (mouse, colorectal cancer patient-derived xenografts). Baaz 2022 tumor growth inhibition model for cetuximab, encorafenib and their combination in colorectal cancer PDXs (Gao 2015 PDX panel). Exponential net tumor growth with linear drug-kill terms driven by constant unbound daily exposure (AUCU_CETUXIMAB, AUCU_ENCORAFENIB) and a cetuximab x encorafenib interaction term; encorafenib alone has no effect (potency fixed to 0). Log-normal IIV on the net growth rate and the initial tumor volume; proportional residual error (magnitude not reported)."
   reference <- "Baaz M, Cardilin T, Lignet F, Jirstrand M. Optimized scaling of translational factors in oncology: from xenografts to RECIST. Cancer Chemother Pharmacol. 2022;90(3):239-250. doi:10.1007/s00280-022-04458-8"
   vignette <- "Baaz_2022_xenograft_tgi_translation"
+  paper_specific_parameters <- c(
+    "lkdrug_cetuximab",
+    "kdrug_encorafenib",
+    "lkdrug_cetuximab_encorafenib"
+  )
+
   units <- list(
     time = "day",
     dosing = "(none; exposure-driven)",

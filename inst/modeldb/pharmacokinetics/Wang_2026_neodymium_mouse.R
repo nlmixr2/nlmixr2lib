@@ -68,6 +68,11 @@ Wang_2026_neodymium_mouse <- function() {
     sep = " "
   )
   vignette <- "Wang_2026_neodymium"
+  paper_specific_parameters <- c(
+    "vpl",
+    "f_abs"
+  )
+
   units <- list(
     time = "h",
     dosing = "mg (single oral dose of neodymium; amount = mg/kg x body weight)",

@@ -43,6 +43,14 @@ deWitte_2018_dopamineD2_qsp <- function() {
   )
   vignette <- "deWitte_2018_dopamineD2_qsp"
 
+  paper_specific_parameters <- c(
+    "dafr50",
+    "krecycle_d2",
+    "k0max",
+    "k3",
+    "lfr50_ant"
+  )
+
   units <- list(
     time = "min",
     dosing = "nM",

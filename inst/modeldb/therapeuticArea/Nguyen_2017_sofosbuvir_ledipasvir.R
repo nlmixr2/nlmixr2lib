@@ -30,6 +30,14 @@ Nguyen_2017_sofosbuvir_ledipasvir <- function() {
   )
   vignette <- "Nguyen_2017_sofosbuvir_ledipasvir"
 
+  paper_specific_parameters <- c(
+    "llog10rbase",
+    "lkappa",
+    "finf0",
+    "llambda_finf",
+    "lfinf_m2"
+  )
+
   units <- list(
     time = "day",
     dosing = "n/a (no dosing events; each regimen acts with constant effectiveness from time 0, the start of treatment)",

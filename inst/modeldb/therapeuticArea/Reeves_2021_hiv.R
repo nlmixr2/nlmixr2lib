@@ -39,6 +39,15 @@ Reeves_2021_hiv <- function() {
   )
   vignette <- "Reeves_2021_hiv"
 
+  paper_specific_parameters <- c(
+    "ltdet",
+    "lalphaS",
+    "ldeltaS",
+    "lkappa",
+    "lkilling_exponent",
+    "lV0"
+  )
+
   units <- list(
     time = "day",
     dosing = "no dosing (untreated natural-history primary HIV-1 viral dynamics)",

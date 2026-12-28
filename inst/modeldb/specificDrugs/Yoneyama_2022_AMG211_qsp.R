@@ -24,6 +24,28 @@ Yoneyama_2022_AMG211_qsp <- function() {
   # PET imaging dose of 200 ug [89Zr]AMG211 + 1800 ug cold AMG211 = 2000 ug
   # infused over 3 h (0.125 day) in a 70 kg patient is (2/70)*1e6/54000 =
   # 0.5291 nmol/kg.
+  paper_specific_parameters <- c(
+    "ae_drug",
+    "sigvl_drug",
+    "sigvs_drug",
+    "al_a0l_drug",
+    "as_a0s_drug",
+    "rl_pore",
+    "rs_pore",
+    "alpha_l",
+    "alpha_s",
+    "xj_iso",
+    "starling_dp",
+    "l_bm",
+    "lymph_flow_spleen",
+    "l_other",
+    "j_bm",
+    "j_sp",
+    "sigis_bm",
+    "sigis_sp",
+    "sigis_oth"
+  )
+
   units <- list(time = "day", dosing = "nmol/kg", concentration = "nM")
   dosing <- "central"
 

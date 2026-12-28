@@ -25,6 +25,10 @@ Schmid_2021_nintedanib_liver_enzyme <- function() {
   )
   vignette <- "Schmid_2021_nintedanib_exposure_safety"
 
+  paper_specific_parameters <- c(
+    "lgam_haz"
+  )
+
   units <- list(
     time = "day",
     dosing = "(no dose events; nintedanib exposure enters through the CTROUGH covariate column, in ng/mL)",

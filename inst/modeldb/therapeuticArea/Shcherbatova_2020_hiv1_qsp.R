@@ -195,6 +195,57 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     notes = "Deterministic mechanistic QSP; no IIV, no residual error. Parameters calibrated from the kinetics literature (Results 2.2, Table 1 refs). Over T = 36 h the calibrated model releases J = int_0^T Vmat dt = 1811 virions for Vfree(0) = 4 (Results, Sensitivity Analysis)."
   )
 
+  paper_specific_parameters <- c(
+    "kbind",
+    "dvir",
+    "dbound",
+    "kfuse",
+    "kRT",
+    "dRNAcor",
+    "dDNAcor",
+    "kDNAt",
+    "dDNAnuc",
+    "dDNAint",
+    "TRcell",
+    "TRTat",
+    "thetaTat",
+    "thetaRev",
+    "ktpRNA",
+    "keRNAg",
+    "keRNAss",
+    "keRNAds",
+    "kssRNAg",
+    "kdsRNAss",
+    "dRNAg",
+    "dRNAss",
+    "dRNAds",
+    "fgGagPol",
+    "fgGag",
+    "fssgp160",
+    "fdsTat",
+    "fdsRev",
+    "dpTat",
+    "dpRev",
+    "dpGagPol",
+    "dpGag",
+    "dpgp160",
+    "ktpGagPol",
+    "ktpGag",
+    "ktpgp160",
+    "dmemGagPol",
+    "dmemGag",
+    "dmemgp160",
+    "kcomb",
+    "NRNA",
+    "NGag",
+    "NGagPol",
+    "Ngp160",
+    "dcomb",
+    "kbud",
+    "dbud",
+    "Vfree0"
+  )
+
   ini({
     # === All parameters fixed (deterministic QSP, literature-calibrated; Table 1) ===
 

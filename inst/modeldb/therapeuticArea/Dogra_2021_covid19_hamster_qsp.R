@@ -56,6 +56,38 @@ Dogra_2021_covid19_hamster_qsp <- function() {
     "IFN"
   )
 
+  paper_specific_parameters <- c(
+    "kInfect",
+    "Pv",
+    "lamLM",
+    "lamMM",
+    "C1",
+    "C2",
+    "k_absorption_lrt_plasma",
+    "A2",
+    "k_transport_hepatic_artery",
+    "HV",
+    "k_transport_renal_artery",
+    "k_transport_renal_vein",
+    "COA",
+    "COV",
+    "CAA",
+    "JV",
+    "PIFN",
+    "epsIFN",
+    "GIFN",
+    "DIFN",
+    "Eexcr",
+    "yU0",
+    "yL0",
+    "yG0",
+    "yM0",
+    "yH0",
+    "yK0",
+    "yB0",
+    "vU0"
+  )
+
   units <- list(
     time = "d",
     dosing = paste(

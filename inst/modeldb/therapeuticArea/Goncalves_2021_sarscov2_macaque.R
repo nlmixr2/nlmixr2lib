@@ -51,6 +51,14 @@ Goncalves_2021_sarscov2_macaque <- function() {
   )
   paper_specific_etas <- c("etalbeta", "etalp")
 
+  paper_specific_parameters <- c(
+    "lV0_nasopharynx",
+    "lV0_trachea",
+    "lT0_nasopharynx",
+    "lT0_trachea",
+    "inoculum_scale"
+  )
+
   units <- list(
     time = "day",
     dosing = "no drug dosing (viral challenge enters via initial viral loads V0_nasopharynx and V0_trachea; prophylactic efficacy via imax_*)",

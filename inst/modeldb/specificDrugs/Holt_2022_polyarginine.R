@@ -31,6 +31,10 @@ Holt_2022_polyarginine <- function() {
     sep = " "
   )
   vignette <- "Holt_2022_bacterial_prodrug"
+  paper_specific_parameters <- c(
+    "binit"
+  )
+
   units <- list(
     time = "h",
     dosing = "copies/uL (locked prodrug placed in the system at t=0)",

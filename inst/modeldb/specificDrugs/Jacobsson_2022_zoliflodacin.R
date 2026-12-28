@@ -30,6 +30,14 @@ Jacobsson_2022_zoliflodacin <- function() {
     sep = " "
   )
   vignette <- "Jacobsson_2022_zoliflodacin"
+  paper_specific_parameters <- c(
+    "lkg_s",
+    "lc50_s",
+    "lc50_r",
+    "lic2",
+    "lic3"
+  )
+
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   compartmentData <- list(

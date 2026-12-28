@@ -22,6 +22,20 @@ Cody_2021_n803_nhp_qsp <- function() {
     "with S1 Fig unit definitions."
   )
   vignette <- "Cody_2021_n803_nhp_qsp"
+  paper_specific_parameters <- c(
+    "lf_esc",
+    "lchi",
+    "lge",
+    "lgk_ratio",
+    "lgam_e",
+    "lgam_k",
+    "lmaxexp_e",
+    "lmaxexp_k",
+    "ltol_eff",
+    "llambda_reg",
+    "lphi_reg"
+  )
+
   units <- list(time = "day", dosing = "pmol/kg", concentration = "pM")
   dosing <- "depot"
 

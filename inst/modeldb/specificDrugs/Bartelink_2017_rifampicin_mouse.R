@@ -23,6 +23,11 @@ Bartelink_2017_rifampicin_mouse <- function() {
     "2017;10(5):366-379. doi:10.1111/cts.12472."
   )
   vignette <- "Bartelink_2017_tuberculosis"
+  paper_specific_parameters <- c(
+    "ldepot_amount50",
+    "kdoi"
+  )
+
   units <- list(time = "day", dosing = "mg/kg", concentration = "mg/L")
 
   covariateData <- list(

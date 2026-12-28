@@ -25,6 +25,13 @@ Mukashyaka_2021_rc1001_mouse <- function() {
     "doi:10.1007/s11095-021-03118-5."
   )
   vignette <- "Mukashyaka_2021_rc1001_mouse"
+  paper_specific_parameters <- c(
+    "lkpt",
+    "lkt1",
+    "lkt2",
+    "lsstim_dystrophin"
+  )
+
   units <- list(
     time = "day",
     dosing = "mg",

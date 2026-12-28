@@ -35,6 +35,13 @@ Zhang_2020_coumestrol_rat_pbpk <- function() {
   )
   vignette <- "Zhang_2020_estrogenic_chemicals_rat_pbpk"
 
+  paper_specific_parameters <- c(
+    "sa_in",
+    "lkfec",
+    "s9p",
+    "log10_papp_caco2"
+  )
+
   units <- list(
     time = "h",
     dosing = "umol",

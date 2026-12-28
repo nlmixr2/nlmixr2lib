@@ -26,6 +26,17 @@ MohamedNor_2021_microplastic <- function() {
     "(Tables S1 and S6)."
   )
   vignette <- "MohamedNor_2021_microplastic"
+  paper_specific_parameters <- c(
+    "intakeFood",
+    "intakeAir",
+    "fdep",
+    "fabs",
+    "fanFood",
+    "ktis",
+    "kloss",
+    "Mstool"
+  )
+
   units <- list(time = "day", dosing = "particles", concentration = "particles/g")
 
   # Paper-mechanistic mass-balance states (whole GI tract and whole-body

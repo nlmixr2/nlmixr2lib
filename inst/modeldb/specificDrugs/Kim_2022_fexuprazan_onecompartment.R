@@ -20,6 +20,10 @@ Kim_2022_fexuprazan_onecompartment <- function() {
     "doi:10.3390/ph15060709"
   )
   vignette <- "Kim_2022_fexuprazan"
+  paper_specific_parameters <- c(
+    "lphbaseline"
+  )
+
   units <- list(
     time = "min",
     dosing = "mg",

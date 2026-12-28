@@ -25,6 +25,11 @@ Yoneyama_2022_PF06863135_invitro <- function() {
   # concentration (nM) into `central` at time 0; added exogenous shed BCMA (nM;
   # e.g., 1.2, 5, 20 nM in Fig 2A) can be dosed into `target` at time 0 on top
   # of the estimated endogenous baseline sBCMA (0.321 nM).
+  paper_specific_parameters <- c(
+    "lkkill50",
+    "base_frac"
+  )
+
   units <- list(time = "day", dosing = "nM", concentration = "nM")
   dosing <- c("central", "target")
 

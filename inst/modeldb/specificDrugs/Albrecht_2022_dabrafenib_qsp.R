@@ -32,6 +32,30 @@ Albrecht_2022_dabrafenib_qsp <- function() {
     sep = " "
   )
   vignette <- "Albrecht_2022_dabrafenib_qsp"
+  paper_specific_parameters <- c(
+    "etot0",
+    "k1r",
+    "k1f",
+    "k2b",
+    "k2r",
+    "k2f",
+    "k3v",
+    "k3km",
+    "k4b",
+    "k4r",
+    "k4f",
+    "k4v",
+    "k4km",
+    "k5b",
+    "k5r",
+    "k5f",
+    "k6b",
+    "k6r",
+    "cthreshold_induction",
+    "ktranslation_cyp3a4",
+    "kexcretion_metabolite"
+  )
+
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
   # Oral dabrafenib is dosed into `depot` (mg); oral ketoconazole is dosed
   # into `depot_ketoconazole` (mg).

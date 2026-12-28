@@ -35,6 +35,11 @@ Levitt_2019_cannabinol_pbpk <- function() {
     sep = " "
   )
   vignette <- "Levitt_2019_PKQuest_HLS_ECS"
+  paper_specific_parameters <- c(
+    "lPLW",
+    "lfLB"
+  )
+
   units <- list(time = "min", dosing = "mg", concentration = "mg/L")
   dosing <- c("venous")
 

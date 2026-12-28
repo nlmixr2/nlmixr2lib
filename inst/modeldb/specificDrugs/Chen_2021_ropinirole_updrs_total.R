@@ -10,6 +10,10 @@ Chen_2021_ropinirole_updrs_total <- function() {
   )
   vignette <- "Chen_2021_ropinirole_updrs"
 
+  paper_specific_parameters <- c(
+    "logit_drug"
+  )
+
   units <- list(
     time = "week",
     dosing = "(none; ropinirole enters as the ON_TREATMENT arm indicator, not as dosing events)",

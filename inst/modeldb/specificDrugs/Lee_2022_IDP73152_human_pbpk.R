@@ -29,6 +29,14 @@ Lee_2022_IDP73152_human_pbpk <- function() {
     "Results; absorption scaling factors from Section 3.3."
   )
   vignette <- "Lee_2022_IDP73152"
+  paper_specific_parameters <- c(
+    "cluint",
+    "fscale_absorption_species",
+    "asf",
+    "kt_cecum",
+    "kt_colon"
+  )
+
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
   dosing <- "stomach"
 

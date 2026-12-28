@@ -2,6 +2,14 @@ Hughes_2020_azithromycin <- function() {
   description <- "Semi-mechanistic tissue-distribution population PK model for oral azithromycin predicting systemic, intracellular (white-blood-cell and alveolar-macrophage), and lung concentrations across the dosing regimens used in COVID-19 clinical trials (Hughes 2020). Assembled from the literature rather than estimated here: three-compartment systemic disposition with first-order absorption taken from Zhao 2014, and the Zheng 2014 tissue-distribution machinery (muscle interstitial fluid, subcutis/adipose interstitial fluid, white-blood-cell cytosol, each with a deep nonspecific-binding pool, driven by free unbound (or free unionized) plasma drug through shared kin/kout and tissue-specific distribution factors). Extended with a lung interstitial-fluid compartment (fed from plasma like muscle) and an alveolar-macrophage cytosol compartment (fed from the unionized lung drug), each with its own deep pool, so the model predicts total lung and intracellular alveolar-macrophage concentrations relevant to antiviral site of action. Concentration-dependent plasma fraction unbound (Zheng 2014 equation 1) and fixed unionized fractions (azithromycin diprotic base, pKa1 8.1 / pKa2 8.8) convert between total, unbound, and unionized drug. Allometric weight scaling with reference 70 kg."
   reference <- "Hughes JH, Sweeney K, Ahadieh S, Ouellet D. Predictions of Systemic, Intracellular, and Lung Concentrations of Azithromycin With Different Dosing Regimens Used in COVID-19 Clinical Trials. CPT Pharmacometrics Syst Pharmacol. 2020 Aug;9(8):435-443. doi:10.1002/psp4.12537"
   vignette <- "Hughes_2020_azithromycin"
+  paper_specific_parameters <- c(
+    "funi_cell_cyto",
+    "ldf_lung",
+    "ldf_am",
+    "rat_cell_cyto",
+    "rat_cell_lyso"
+  )
+
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   # Issue #482: what each ODE state holds, in what amount units, in what

@@ -29,6 +29,10 @@ Cheng_2022_pomalidomide_mm007_pfs <- function() {
   )
   vignette <- "Cheng_2022_myeloma_mprotein_pfs"
 
+  paper_specific_parameters <- c(
+    "lte_haz"
+  )
+
   units <- list(
     time = "week",
     dosing = "n/a (no dose events; treatment enters only through the week-4 M-protein change covariate RCFB4_MPROTEIN)",

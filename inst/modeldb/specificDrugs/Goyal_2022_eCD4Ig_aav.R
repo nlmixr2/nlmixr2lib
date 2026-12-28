@@ -42,6 +42,28 @@ Goyal_2022_eCD4Ig_aav <- function() {
 
   paper_specific_compartments <- c("vaav", "iaav", "ada", "nk")
 
+  paper_specific_parameters <- c(
+    "b50",
+    "rd",
+    "lambdad",
+    "betaAAV",
+    "deltaN",
+    "pAAV",
+    "kexhaustion_ada",
+    "e50",
+    "n50",
+    "ktb",
+    "kbd",
+    "cb",
+    "cd",
+    "dAAV",
+    "deltaAAV",
+    "lambdaN",
+    "cN",
+    "TAAV",
+    "VAAV0"
+  )
+
   units <- list(
     time = "day",
     dosing = "no infusion; AAV given as the vaav initial condition (2.5e13 vectors)",

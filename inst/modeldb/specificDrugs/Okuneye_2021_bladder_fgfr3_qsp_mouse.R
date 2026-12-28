@@ -54,6 +54,24 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
   # condition A(0)); 100 ug = 166.67 nmol/L by the Appendix A conversion.
   dosing <- "antipdl1"
 
+  paper_specific_parameters <- c(
+    "rtotal_fgfr3",
+    "alpha2",
+    "delta1",
+    "gammaT",
+    "alphaY",
+    "kappa",
+    "delta2",
+    "deltaY",
+    "rhoP",
+    "rhoL",
+    "ratio_pdl1_upregulation",
+    "kyq",
+    "muLA",
+    "deltaA",
+    "ctl0"
+  )
+
   units <- list(
     time = "day",
     dosing = "nmol/L (anti-PD-L1 antibody dosed as a concentration bolus; 100 ug = 166.67 nmol/L, Appendix A)",

@@ -32,6 +32,15 @@ Cowles_2022_antiPD1_mouse_pbpk <- function() {
   # the central blood compartment directly as an instantaneous bolus (Figure 3a:
   # IP bolus mapped directly to plasma C0 = Dose / V_blood). Working units are
   # seconds, nmol (central amount), and nM (tumor species concentrations).
+  paper_specific_parameters <- c(
+    "r_cap",
+    "k_clear_fast",
+    "k_clear_slow",
+    "pd1_ss",
+    "k_growth_pd1",
+    "pdl1_ss"
+  )
+
   units <- list(
     time = "s",
     dosing = "nmol",

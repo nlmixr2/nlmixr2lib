@@ -28,6 +28,29 @@ Yoneyama_2022_PF06863135_qsp <- function() {
   # where BL.A1_conc = BL.A1 / V_BL (nM) and V_BL = 0.044 L/kg. All receptor,
   # dimer, trimer and shed-target states hold concentrations (nM).
   # For PF-06863135 (MW = 150,000 Da), 1 mg/kg = 1e6 / 150000 = 6.6667 nmol/kg.
+  paper_specific_parameters <- c(
+    "xpl_drug",
+    "xps_drug",
+    "pel_drug",
+    "pes_drug",
+    "sigvl_drug",
+    "sigvs_drug",
+    "xpl_sbcma",
+    "xps_sbcma",
+    "pel_sbcma",
+    "pes_sbcma",
+    "sigvl_sbcma",
+    "sigvs_sbcma",
+    "l_bm",
+    "lymph_flow_spleen",
+    "l_other",
+    "j_bm",
+    "j_sp",
+    "sigis_bm",
+    "sigis_sp",
+    "sigis_oth"
+  )
+
   units <- list(time = "day", dosing = "nmol/kg", concentration = "nM")
   dosing <- c("depot", "central")
 

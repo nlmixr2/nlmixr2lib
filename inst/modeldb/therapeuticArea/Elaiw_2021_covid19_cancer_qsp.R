@@ -38,6 +38,21 @@ Elaiw_2021_covid19_cancer_qsp <- function() {
 
   # Model (1) is non-dimensional as published: neither the text nor Table 2
   # gives a unit for time, for any rate, or for any state concentration.
+  paper_specific_parameters <- c(
+    "lkdil",
+    "lkinf",
+    "lyield_target",
+    "lyield_tumor",
+    "lkstim_ctl",
+    "lkstim_antibody",
+    "lkupt_target",
+    "lkupt_tumor",
+    "lkneut",
+    "lnutrient0",
+    "lctl0",
+    "lantibody0"
+  )
+
   units <- list(
     time = "time_unit",
     dosing = "none",

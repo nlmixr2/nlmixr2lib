@@ -42,6 +42,10 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
 
   vignette <- "Gao_2021_parpi_roc_pfs_mbma"
 
+  paper_specific_parameters <- c(
+    "lmu_pfs"
+  )
+
   units <- list(
     time = "month",
     dosing = "n/a (no dosing events; treatment regimen enters only through the binary monotherapy indicator CONMED_ANTINEO_NONE)",

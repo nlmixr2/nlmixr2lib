@@ -28,6 +28,17 @@ Guo_2021_hiv_activation_latent <- function() {
 
   paper_specific_compartments <- paste0("infected", 1:20)
 
+  paper_specific_parameters <- c(
+    "lkfree",
+    "lkcell",
+    "lpvir",
+    "alpha_lat",
+    "scale_density_infected",
+    "r2",
+    "a_eps",
+    "llatmax"
+  )
+
   units <- list(
     time = "day",
     dosing = "none (deterministic disease model; antiretroviral therapy enters as the fixed efficacies eps_free and eps(y))",

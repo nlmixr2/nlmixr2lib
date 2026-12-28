@@ -64,6 +64,20 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     "etalnu_lung"
   )
 
+  paper_specific_parameters <- c(
+    "lk_density",
+    "lpi_nasal",
+    "lpi_lung",
+    "lrho_lung",
+    "lr_lung",
+    "lnu_nasal",
+    "lnu_lung",
+    "moi",
+    "su0",
+    "sl0",
+    "t_tx"
+  )
+
   units <- list(
     time = "day",
     dosing = "mg/kg",

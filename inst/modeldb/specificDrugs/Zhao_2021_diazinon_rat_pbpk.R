@@ -57,6 +57,28 @@ Zhao_2021_diazinon_rat_pbpk <- function() {
     "a_dap_urine"
   )
 
+  paper_specific_parameters <- c(
+    "fv_liver",
+    "fv_fat",
+    "fv_rich",
+    "fv_slow",
+    "fv_blood",
+    "vmax1c",
+    "vmax2c",
+    "km2",
+    "vmax3c",
+    "vmax4c",
+    "mpl",
+    "mpb",
+    "kas",
+    "k_stomach_intestine",
+    "ke_imhp",
+    "ke_detp",
+    "ke_dep",
+    "hillslope_dzo",
+    "tef_dzo"
+  )
+
   units <- list(
     time = "h",
     dosing = "umol",

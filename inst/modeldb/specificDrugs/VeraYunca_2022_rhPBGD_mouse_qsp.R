@@ -28,6 +28,21 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
   # reports serum PBGD enzymatic activity in pmol URO / (uL serum * h).
   # Phenobarbital challenge doses are entered in mg/kg into `central_phe`,
   # where `vCc_phe = 0.78 L/kg` directly yields plasma concentration in mg/L.
+  paper_specific_parameters <- c(
+    "vCc_phe",
+    "gamma_heme",
+    "gamma_pbgd",
+    "gamma_ala",
+    "gamma_pbg",
+    "gamma_tpor",
+    "theta_phe_ala",
+    "theta_phe_heme",
+    "theta_pbgd_s",
+    "theta_pbgd_l",
+    "theta_por1_0",
+    "s_serum_liver"
+  )
+
   units <- list(
     time = "h",
     dosing = "nmol",

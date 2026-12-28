@@ -54,6 +54,29 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
   # probe which state to dose.
   dosing <- "lv"
 
+  paper_specific_parameters <- c(
+    "kd1",
+    "kd2",
+    "kd4",
+    "kd5",
+    "kd7",
+    "kp1",
+    "kp2",
+    "a23",
+    "a32",
+    "c2",
+    "c3",
+    "c4",
+    "alpha_sat",
+    "k3",
+    "kc1",
+    "kc2",
+    "r2",
+    "volb",
+    "st",
+    "vi"
+  )
+
   units <- list(
     time = "day",
     dosing = "RLU/mm^3 (adenovirus antigen, impulsive vaccination into lv)",

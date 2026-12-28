@@ -43,6 +43,20 @@ Goyal_2020_remdesivir <- function() {
 
   dosing <- c("central")
 
+  paper_specific_parameters <- c(
+    "lkpa",
+    "lkc",
+    "lkexp",
+    "lprodv",
+    "lmkill",
+    "lomega",
+    "ldeltaE",
+    "lrcoef",
+    "lcells_susceptible0",
+    "lI0",
+    "lM10"
+  )
+
   units <- list(
     time = "day",
     dosing = "remdesivir IV bolus into 'central', amount in mg",

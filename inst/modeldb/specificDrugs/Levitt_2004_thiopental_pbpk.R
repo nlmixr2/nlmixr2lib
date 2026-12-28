@@ -41,6 +41,11 @@ Levitt_2004_thiopental_pbpk <- function() {
     sep = " "
   )
   vignette <- "Levitt_2004_arterial_antecubital_pbpk"
+  paper_specific_parameters <- c(
+    "dn_liver",
+    "fup"
+  )
+
   units <- list(time = "min", dosing = "mg", concentration = "mg/L")
   dosing <- c("venous")
   paper_specific_compartments <- c("shunt")

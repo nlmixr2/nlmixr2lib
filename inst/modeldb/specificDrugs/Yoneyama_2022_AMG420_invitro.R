@@ -25,6 +25,11 @@ Yoneyama_2022_AMG420_invitro <- function() {
   # concentration in nM (S1 Text Eqs S1-S13). Dose the initial AMG420 well
   # concentration (nM) into `central` at time 0; added shed BCMA (e.g., 23 nM
   # = 115 ng/mL in Fig 2B) is dosed into `target` at time 0.
+  paper_specific_parameters <- c(
+    "lkkill50",
+    "base_frac"
+  )
+
   units <- list(time = "day", dosing = "nM", concentration = "nM")
   dosing <- c("central", "target")
 

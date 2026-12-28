@@ -28,6 +28,10 @@ Strom_2021_atropine_horse <- function() {
   # depot2: topical ophthalmic subpalpebral lavage (SPL) zero-order infusion.
   dosing <- c("central", "depot", "depot2")
 
+  paper_specific_parameters <- c(
+    "logitfdepot2"
+  )
+
   units <- list(time = "h", dosing = "ug/kg", concentration = "ug/L")
 
   compartmentData <- list(

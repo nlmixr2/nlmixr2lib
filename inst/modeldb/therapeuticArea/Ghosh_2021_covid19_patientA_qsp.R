@@ -29,6 +29,34 @@ Ghosh_2021_covid19_patientA_qsp <- function() {
 
   paper_specific_compartments <- c("cytokine", "nkcell", "tcell", "antibody")
 
+  paper_specific_parameters <- c(
+    "lp3",
+    "lmu3",
+    "lpi_h",
+    "lp1",
+    "lp4",
+    "lp5",
+    "lr_nk",
+    "llam1",
+    "llam2",
+    "lprod_ab",
+    "lmu1",
+    "lmu2",
+    "lmu4",
+    "lmu5",
+    "lmu6",
+    "lmu7",
+    "lmu8",
+    "eps1",
+    "eps2",
+    "infected0",
+    "cytokine0",
+    "nkcell0",
+    "tcell0",
+    "bcell0",
+    "antibody0"
+  )
+
   units <- list(
     time = "day",
     dosing = "none (antiviral treatment enters as fractional efficacies eps1 and eps2; vaccination sets tau_ab = 0)",

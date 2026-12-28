@@ -58,6 +58,46 @@ Capuani_2022_CTLA4Ig_rat_pbpk <- function() {
 
   dosing <- "drugReservoir"
 
+  paper_specific_parameters <- c(
+    "Vdr",
+    "dcr",
+    "dfc",
+    "dsk",
+    "Vcr",
+    "Vcre",
+    "Vcrv",
+    "Qcr",
+    "Scr",
+    "Vfce",
+    "Vfcv",
+    "Sfc",
+    "Vsk",
+    "Vske",
+    "Vskv",
+    "Qsk",
+    "Ssk",
+    "Vly",
+    "Lly",
+    "Lln",
+    "Vle",
+    "Vke",
+    "Vkv",
+    "Vk",
+    "Qk",
+    "Vse",
+    "Vsv",
+    "Vs",
+    "Qs",
+    "diffusivity_cell_reservoir",
+    "Dfs",
+    "sigma_s",
+    "sigma_k",
+    "Pcr",
+    "Pfc",
+    "Psk",
+    "kmem"
+  )
+
   units <- list(
     time = "h",
     dosing = "ug",

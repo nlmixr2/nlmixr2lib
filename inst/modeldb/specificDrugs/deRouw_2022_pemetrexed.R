@@ -8,6 +8,12 @@ deRouw_2022_pemetrexed <- function() {
   )
   vignette <- "deRouw_2022_pemetrexed"
   paper_specific_residual_sds <- c("propSdStdy1", "propSdStdy2", "propSdStdy3")
+  paper_specific_parameters <- c(
+    "propSdStdy1",
+    "propSdStdy2",
+    "propSdStdy3"
+  )
+
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   covariateData <- list(

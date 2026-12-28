@@ -22,6 +22,11 @@ Lee_2022_donepezil_dog <- function() {
     "Pharmaceutics. 2022;14(6):1226. doi:10.3390/pharmaceutics14061226"
   )
   vignette <- "Lee_2022_donepezil"
+  paper_specific_parameters <- c(
+    "ltime_fabs_max",
+    "lam50"
+  )
+
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   covariateData <- list(

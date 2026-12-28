@@ -27,6 +27,30 @@ Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk <- function() {
     "J Physiol. 2017;595(24):7311-7330. doi:10.1113/JP274819."
   )
   vignette <- "Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk"
+  paper_specific_parameters <- c(
+    "r0_tumor",
+    "fvint_tumor",
+    "frespla_tumor",
+    "fvint_adipose",
+    "frespla_adipose",
+    "fvint_bone",
+    "frespla_bone",
+    "fvint_gut",
+    "frespla_gut",
+    "fvint_heart",
+    "frespla_heart",
+    "fvint_lung",
+    "frespla_lung",
+    "fvint_muscle",
+    "frespla_muscle",
+    "fvint_skin",
+    "frespla_skin",
+    "faccess_skin",
+    "faccess_muscle",
+    "frespla_cent_skin",
+    "frespla_cent_muscle"
+  )
+
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
 
   covariateData <- list(

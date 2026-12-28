@@ -26,6 +26,10 @@ Bartelink_2017_tuberculosis_mouse <- function() {
   # No drug is dosed in this growth / immune sub-model; dosing and concentration
   # units are carried only to satisfy the metadata schema and match the sibling
   # drug models (Bartelink_2017_rifampicin_mouse, Bartelink_2017_rifapentine_mouse).
+  paper_specific_parameters <- c(
+    "kimmune_max"
+  )
+
   units <- list(time = "day", dosing = "mg/kg", concentration = "log10 CFU")
 
   covariateData <- list(

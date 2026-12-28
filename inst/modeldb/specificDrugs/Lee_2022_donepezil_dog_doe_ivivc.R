@@ -27,6 +27,22 @@ Lee_2022_donepezil_dog_doe_ivivc <- function() {
     "Pharmaceutics. 2022;14(6):1226. doi:10.3390/pharmaceutics14061226"
   )
   vignette <- "Lee_2022_donepezil"
+  paper_specific_parameters <- c(
+    "ltime_fabs_max",
+    "lam50",
+    "lactose_pct",
+    "hpmc100_pct",
+    "hpmc4000_pct",
+    "doe_x1",
+    "doe_x2",
+    "doe_x3",
+    "doe_x1x2",
+    "doe_x1x3",
+    "doe_x2x3",
+    "doe_x1x2x3",
+    "doe_x2x3diff"
+  )
+
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   # No covariate columns: the formulation enters as the three composition

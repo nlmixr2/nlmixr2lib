@@ -36,6 +36,12 @@ Personne_2021_permethrin_rat_pbpk <- function() {
     "Supplementary Material Section 3 MCSim model code."
   )
   vignette <- "Personne_2021_permethrin_rat_pbpk"
+  paper_specific_parameters <- c(
+    "n_fet",
+    "lkfec_cis",
+    "lkfec_trans"
+  )
+
   units <- list(
     time = "h",
     dosing = "ug",

@@ -28,6 +28,25 @@ Kolli_2022_chloroquine_mouse_ipml <- function() {
     sep = " "
   )
   vignette <- "Kolli_2022_chloroquine_hydroxychloroquine"
+  paper_specific_parameters <- c(
+    "logkow",
+    "delta_s",
+    "d_lys",
+    "w_cell",
+    "l_cell",
+    "ion_str",
+    "cov_cyt",
+    "cov_lys",
+    "beta_lys",
+    "t_muc",
+    "t_tissue",
+    "sa_pa",
+    "ph_muc",
+    "ph_cyt",
+    "ph_lys0",
+    "ph_inter"
+  )
+
   units <- list(time = "min", dosing = "ug", concentration = "ng/mL")
 
   dosing <- "surfactant"

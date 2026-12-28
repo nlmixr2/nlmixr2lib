@@ -21,6 +21,24 @@ Yoneyama_2022_dAb2_mouse_pbpk <- function() {
   # holds dAb2 amount per kg body weight (nmol/kg), so dividing by per-kg
   # volume (L/kg) yields nM. For 25.6 kDa dAb2, 10 mg/kg = 10e6 / 25600 =
   # 390.625 nmol/kg.
+  paper_specific_parameters <- c(
+    "ae_drug",
+    "sigvl_drug",
+    "sigvs_drug",
+    "al_a0l_drug",
+    "as_a0s_drug",
+    "rl_pore",
+    "rs_pore",
+    "alpha_l",
+    "alpha_s",
+    "xj_iso",
+    "starling_dp",
+    "l_bm",
+    "lymph_flow_spleen",
+    "l_other",
+    "sigis"
+  )
+
   units <- list(time = "h", dosing = "nmol/kg", concentration = "nM")
   dosing <- "central"
 

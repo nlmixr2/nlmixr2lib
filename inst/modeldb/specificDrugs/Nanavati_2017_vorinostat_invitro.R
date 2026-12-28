@@ -3,6 +3,11 @@ Nanavati_2017_vorinostat_invitro <- function() {
   reference <- "Nanavati C, Ruszaj D, Mager DE. Cell Signaling Model Connects Vorinostat Pharmacokinetics and Tumor Growth Response in Multiple Myeloma Xenografts. CPT Pharmacometrics Syst Pharmacol. 2017;6(11):756-764. doi:10.1002/psp4.12246"
   vignette <- "Nanavati_2017_vorinostat"
 
+  paper_specific_parameters <- c(
+    "gamma_clparp",
+    "gamma_mp53"
+  )
+
   units <- list(
     time = "h",
     dosing = "none (no doses; the vorinostat medium concentration enters as the covariate CONC_VORINOSTAT_UM)",

@@ -27,6 +27,16 @@ Bauer_2021_cgm097_platelet <- function() {
     sep = " "
   )
   vignette <- "Bauer_2021_cgm097"
+  paper_specific_parameters <- c(
+    "lalp",
+    "lslpd",
+    "lslpi",
+    "sep",
+    "spw",
+    "cfr",
+    "locpw"
+  )
+
   units <- list(
     time = "h",
     dosing = "mg",

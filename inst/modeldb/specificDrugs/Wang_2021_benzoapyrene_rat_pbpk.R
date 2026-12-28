@@ -33,6 +33,37 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     sep = " "
   )
   vignette <- "Wang_2021_benzoapyrene"
+  paper_specific_parameters <- c(
+    "VABc",
+    "VVBc",
+    "PappCaco2",
+    "Vin",
+    "SAin",
+    "lkfec",
+    "k_trachea_lung",
+    "PFBaP",
+    "PLBaP",
+    "PLuBaP",
+    "PRBaP",
+    "PSBaP",
+    "PF3OHBaP",
+    "PL3OHBaP",
+    "PLu3OHBaP",
+    "PR3OHBaP",
+    "PS3OHBaP",
+    "fub3OHBAP",
+    "MPL",
+    "VMax1c",
+    "Km1",
+    "VMax2c",
+    "Km2",
+    "MSL",
+    "VMax3c",
+    "Km3",
+    "Vmax4c",
+    "Km4"
+  )
+
   units <- list(
     time = "h",
     dosing = "umol (BaP; a dose of D mg/kg bw is amt = D * BW * 1000 / 252.31 umol)",

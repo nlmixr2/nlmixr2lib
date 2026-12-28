@@ -51,6 +51,14 @@ TenHagen_2021_carboxyfluorescein_qsp <- function() {
   # names the states the validation vignette doses.
   dosing <- c("cp_sys", "cpdds_sys")
 
+  paper_specific_parameters <- c(
+    "lPS",
+    "lTT",
+    "lve",
+    "VpS",
+    "VpT"
+  )
+
   units <- list(
     time = "s",
     dosing = paste(

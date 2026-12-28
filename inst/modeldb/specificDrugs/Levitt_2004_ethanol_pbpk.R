@@ -40,6 +40,10 @@ Levitt_2004_ethanol_pbpk <- function() {
     sep = " "
   )
   vignette <- "Levitt_2004_arterial_antecubital_pbpk"
+  paper_specific_parameters <- c(
+    "lkfwat"
+  )
+
   units <- list(time = "min", dosing = "mmol", concentration = "mmol/L")
   dosing <- c("venous")
   paper_specific_compartments <- c("shunt")

@@ -39,6 +39,28 @@ Zhao_2022_chlorpyrifos_hlm <- function() {
     sep = " "
   )
   vignette <- "Zhao_2022_chlorpyrifos"
+  paper_specific_parameters <- c(
+    "plcpf",
+    "pfcpf",
+    "prcpf",
+    "pscpf",
+    "plcpo",
+    "pfcpo",
+    "prcpo",
+    "pscpo",
+    "kacpf",
+    "ketcpy",
+    "fucpo_plasma",
+    "bpcpo",
+    "vmax1_high",
+    "km1_high",
+    "vmax1_low",
+    "km1_low",
+    "km2",
+    "vmax3",
+    "vmax4"
+  )
+
   units <- list(
     time = "h",
     dosing = paste(

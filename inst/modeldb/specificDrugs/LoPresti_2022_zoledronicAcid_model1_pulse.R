@@ -3,6 +3,15 @@ LoPresti_2022_zoledronicAcid_model1_pulse <- function() {
   reference <- "Lo Presti E, D'Orsi L, De Gaetano A. A Mathematical Model of In Vitro Cellular Uptake of Zoledronic Acid and Isopentenyl Pyrophosphate Accumulation. Pharmaceutics. 2022;14(6):1262. doi:10.3390/pharmaceutics14061262"
   vignette <- "LoPresti_2022_zoledronicAcid_ipp"
 
+  paper_specific_parameters <- c(
+    "lkeff_medium",
+    "keff_intracellular",
+    "lrho_zy",
+    "kxg",
+    "lkxgz",
+    "llambda_gz"
+  )
+
   units <- list(
     time = "h",
     dosing = "uM (zoledronic acid concentration applied to the culture medium, as a bolus into medium)",

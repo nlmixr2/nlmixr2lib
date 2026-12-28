@@ -27,6 +27,10 @@ Chaijamorn_2018_cefepime <- function() {
     "pharmacokinetic models'); validation targets in Tables 3-5 and Figure 1."
   )
   vignette <- "Chaijamorn_2018_cefepime"
+  paper_specific_parameters <- c(
+    "lsa_crrt"
+  )
+
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   dosing <- "central"

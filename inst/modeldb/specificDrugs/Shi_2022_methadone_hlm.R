@@ -38,6 +38,30 @@ Shi_2022_methadone_hlm <- function() {
     sep = " "
   )
   vignette <- "Shi_2022_methadone"
+  paper_specific_parameters <- c(
+    "vac",
+    "vvc",
+    "kabs",
+    "pl_r",
+    "pf_r",
+    "pr_r",
+    "plu_r",
+    "pk_r",
+    "ph_r",
+    "rcl_r",
+    "fup_r",
+    "vmaxvitro_r",
+    "pl_s",
+    "pf_s",
+    "pr_s",
+    "plu_s",
+    "pk_s",
+    "ph_s",
+    "rcl_s",
+    "fup_s",
+    "vmaxvitro_s"
+  )
+
   units <- list(
     time = "h (30 once-daily oral doses; steady state reached by day 30 = 720 h)",
     dosing = paste(

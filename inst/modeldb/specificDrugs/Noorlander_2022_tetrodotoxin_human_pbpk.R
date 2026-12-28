@@ -28,6 +28,17 @@ Noorlander_2022_tetrodotoxin_human_pbpk <- function() {
   )
   vignette <- "Noorlander_2022_tetrodotoxin"
 
+  paper_specific_parameters <- c(
+    "fv_fat",
+    "fv_liver",
+    "fv_kidney",
+    "fv_blood",
+    "fv_rapidly_perfused",
+    "fv_slowly_perfused",
+    "cell_dl",
+    "sf_kidney"
+  )
+
   units <- list(
     time = "h",
     dosing = "umol",

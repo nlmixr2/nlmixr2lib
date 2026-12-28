@@ -30,6 +30,21 @@ Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp <- function() {
     "Table 2, and Figure S4."
   )
   vignette <- "Guk_2022_ceftriaxone_cefotaxime_microbiota"
+  paper_specific_parameters <- c(
+    "lmu_akk",
+    "lmu_bif",
+    "lmu_egg",
+    "lmu_lac",
+    "lmu_pep",
+    "lmu_tan",
+    "lmu_vei",
+    "mu_lac_egg",
+    "mu_bif_egg",
+    "mu_bif_tan",
+    "mu_pep_egg",
+    "mu_egg_akk"
+  )
+
   units <- list(
     time = "day",
     dosing = "not applicable",

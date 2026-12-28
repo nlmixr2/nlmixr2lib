@@ -27,6 +27,11 @@ Swierczek_2017_lisofylline_rat <- function() {
     sep = " "
   )
   vignette <- "Swierczek_2017_pde_inhibitors_camp"
+  paper_specific_parameters <- c(
+    "lk_ptx_form",
+    "lk_lsf_form_ptx"
+  )
+
   units <- list(time = "min", dosing = "mg/kg", concentration = "mg/L")
 
   # Issue #482: what each ODE state holds, in what units, in what matrix.

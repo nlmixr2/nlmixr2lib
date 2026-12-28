@@ -28,6 +28,15 @@ Rowland_2017_diazinon_fish_1c_pbpk <- function() {
     sep = " "
   )
   vignette <- "Rowland_2017_fish_pbtk"
+  paper_specific_parameters <- c(
+    "m_body",
+    "rho_body",
+    "l_body",
+    "w_body",
+    "log_kow",
+    "c_water"
+  )
+
   units <- list(
     time = "s",
     dosing = "none",

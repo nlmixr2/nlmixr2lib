@@ -14,6 +14,11 @@ Jonczyk_2022_tapentadol_metabolites <- function() {
   )
   vignette <- "Jonczyk_2022_tapentadol"
 
+  paper_specific_parameters <- c(
+    "ltm50_cl",
+    "ltm50_cl_metab"
+  )
+
   units <- list(
     time = "h",
     dosing = "mg",

@@ -29,6 +29,26 @@ Kolli_2022_hydroxychloroquine_invitro <- function() {
     sep = " "
   )
   vignette <- "Kolli_2022_chloroquine_hydroxychloroquine"
+  paper_specific_parameters <- c(
+    "logkow",
+    "delta_s",
+    "dc_mucus",
+    "d_lys",
+    "w_cell",
+    "l_cell",
+    "ion_str",
+    "cov_cyt",
+    "cov_lys",
+    "beta_lys",
+    "t_muc",
+    "t_pcl",
+    "t_cyt",
+    "ph_pcl",
+    "ph_cyt",
+    "ph_bas",
+    "ph_lys0"
+  )
+
   units <- list(time = "min", dosing = "ug", concentration = "ng/mL")
 
   dosing <- "mucus"

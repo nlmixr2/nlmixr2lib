@@ -10,6 +10,11 @@ Hu_2021_glucoseMinimal <- function() {
   vignette <- "Hu_2021_glucoseMinimal"
   paper_specific_compartments <- c("insulin_action")
 
+  paper_specific_parameters <- c(
+    "lgezi",
+    "lsi"
+  )
+
   units <- list(
     time = "min",
     dosing = "mmol",

@@ -13,6 +13,10 @@ Jonczyk_2022_tapentadol <- function() {
   )
   vignette <- "Jonczyk_2022_tapentadol"
 
+  paper_specific_parameters <- c(
+    "ltm50_cl"
+  )
+
   units <- list(
     time = "h",
     dosing = "mg",

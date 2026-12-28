@@ -25,6 +25,21 @@ Verscheijden_2019_paracetamol_pbpk <- function() {
   )
   vignette <- "Verscheijden_2019_brain_pbpk"
 
+  paper_specific_parameters <- c(
+    "bde_base",
+    "bde_dec",
+    "bde_wt50",
+    "bde_hill",
+    "ep",
+    "bp_fu",
+    "kprest",
+    "psb_coef",
+    "f_psc",
+    "lpse",
+    "csf_neo_int",
+    "csf_neo_slope"
+  )
+
   units <- list(
     time = "h",
     dosing = "mg",

@@ -29,6 +29,19 @@ Navid_2013_acetaminophen_pbpk <- function() {
     sep = " "
   )
   vignette <- "Navid_2013_acetaminophen_pbpk"
+  paper_specific_parameters <- c(
+    "cov_kidney",
+    "f_oral",
+    "kii",
+    "f_gsh",
+    "c_gsh0",
+    "cog",
+    "cos",
+    "co_ox",
+    "fgsh_scale",
+    "gsh_baseline_scale"
+  )
+
   units <- list(
     time = "min",
     dosing = "mmol (oral dose into gut with F = 0.79; iv dose into venous blood)",

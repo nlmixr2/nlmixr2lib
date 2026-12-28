@@ -22,6 +22,10 @@ Roshammar_2021_dabigatran <- function() {
     "J Thromb Haemost. 2021;19(5):1259-1270. doi:10.1111/jth.15277"
   )
   vignette <- "Roshammar_2021_dabigatran"
+  paper_specific_parameters <- c(
+    "ltm50_cl"
+  )
+
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   # Table S1 estimates the proportional residual SD per formulation group

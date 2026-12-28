@@ -46,6 +46,19 @@ Lingas_2021_lassa_viraldynamics <- function() {
     "immune"
   )
 
+  paper_specific_parameters <- c(
+    "lbasic_reproduction_number",
+    "lEC50FPV",
+    "lEC50RBV",
+    "kappa",
+    "lk_inoculum_transport",
+    "lct",
+    "lvol",
+    "lT0",
+    "ldF",
+    "ldose_inoculum"
+  )
+
   units <- list(
     time = "day",
     dosing = paste(

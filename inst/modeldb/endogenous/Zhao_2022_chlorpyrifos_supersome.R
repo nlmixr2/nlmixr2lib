@@ -39,6 +39,33 @@ Zhao_2022_chlorpyrifos_supersome <- function() {
     sep = " "
   )
   vignette <- "Zhao_2022_chlorpyrifos"
+  paper_specific_parameters <- c(
+    "plcpf",
+    "pfcpf",
+    "prcpf",
+    "pscpf",
+    "plcpo",
+    "pfcpo",
+    "prcpo",
+    "pscpo",
+    "kacpf",
+    "ketcpy",
+    "fucpo_plasma",
+    "bpcpo",
+    "vmax1_cyp1a2",
+    "km1_cyp1a2",
+    "vmax1_cyp2b6",
+    "km1_cyp2b6",
+    "vmax2_cyp1a2",
+    "km2_cyp1a2",
+    "vmax2_cyp2b6",
+    "km2_cyp2b6",
+    "vmax2_cyp2c19",
+    "km2_cyp2c19",
+    "vmax3",
+    "vmax4"
+  )
+
   units <- list(
     time = "h",
     dosing = paste(

@@ -59,6 +59,37 @@ Svoronos_2021_pHLIP_qsp <- function() {
     "state3_normal_cell"
   )
 
+  paper_specific_parameters <- c(
+    "pHeTumor",
+    "pHiTumor",
+    "pHeNormal",
+    "pHiNormal",
+    "pHeBlood",
+    "pHiBlood",
+    "pKaIns",
+    "pKaEx",
+    "nIns",
+    "nEx",
+    "EPRPermeabilityFactor",
+    "EPRRetentionFactor",
+    "Hematocrit",
+    "TumorIFFraction",
+    "TumorBloodFraction",
+    "VNormalIF",
+    "VNormalCell",
+    "ffree",
+    "fprot",
+    "fcell",
+    "k23max",
+    "k32max",
+    "kEBF",
+    "kEBP",
+    "kFBN",
+    "kFNB",
+    "k_phlip_bound_blood_normal",
+    "kPNB"
+  )
+
   units <- list(
     time = "h",
     dosing = "nmol (amount of pHLIP injected intravenously as a bolus into free_plasma)",

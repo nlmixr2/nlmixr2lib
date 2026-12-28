@@ -22,6 +22,10 @@ Byun_2022_coxian_tgi_mouse <- function() {
     "2022;12:10086. doi:10.1038/s41598-022-13836-4"
   )
   vignette <- "Byun_2022_coxian_transit_tumor_delay"
+  paper_specific_parameters <- c(
+    "ptransit"
+  )
+
   units <- list(time = "day", dosing = "ng/kg", concentration = "ng/mL")
   dosing <- "central"
 

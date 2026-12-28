@@ -42,6 +42,18 @@ Momin_2022_il2_mouse_qsp <- function() {
     "il2r"
   )
 
+  paper_specific_parameters <- c(
+    "lrcap",
+    "col_turn_on",
+    "lkprolif_il2r",
+    "lconc_col0",
+    "lconc_tumor0",
+    "lconc_blood0",
+    "lcells_il2r",
+    "lrec_per_cell",
+    "il2r_on"
+  )
+
   units <- list(
     time = "s",
     dosing = paste(

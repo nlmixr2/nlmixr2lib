@@ -36,6 +36,42 @@ Kolli_2022_chloroquine_pbpk <- function() {
     sep = " "
   )
   vignette <- "Kolli_2022_chloroquine_hydroxychloroquine"
+  paper_specific_parameters <- c(
+    "logkow",
+    "delta_s",
+    "dc_mucus",
+    "d_lys",
+    "w_cell",
+    "l_cell",
+    "ion_str",
+    "cov_cyt",
+    "cov_lys",
+    "beta_lys",
+    "ph_cyt_tissue",
+    "ph_mucus_lung",
+    "ph_cyt_lung",
+    "ph_inter_lung",
+    "ktpu_slow",
+    "t_ua_muc",
+    "t_ca_muc",
+    "t_ta_muc",
+    "t_pa_muc",
+    "t_ua_pcl",
+    "t_ca_pcl",
+    "t_ta_pcl",
+    "t_ua_tiss",
+    "t_ca_tiss",
+    "t_ta_tiss",
+    "t_pa_tiss",
+    "sa_ua",
+    "sa_ca",
+    "sa_ta",
+    "sa_pa",
+    "k_ua_mcc",
+    "k_ca_mcc",
+    "k_ta_mcc"
+  )
+
   units <- list(time = "min", dosing = "mg", concentration = "ng/mL")
 
   dosing <- c("depot", "venous", "ua_mucus", "ca_mucus", "ta_mucus", "pa_mucus")

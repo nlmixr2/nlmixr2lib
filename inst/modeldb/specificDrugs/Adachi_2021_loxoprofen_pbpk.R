@@ -38,6 +38,20 @@ Adachi_2021_loxoprofen_pbpk <- function() {
   # concentrations C/Kp back to blood). Parent-to-metabolite conversion is 1:1
   # on the hepatic-intrinsic-clearance flux (molecular weights 246 vs 248 are
   # used only for the in silico Kp / Rb estimation, not in the ODEs).
+  paper_specific_parameters <- c(
+    "lclhint",
+    "lclhint_m1",
+    "fup",
+    "kph",
+    "clr",
+    "fup_m1",
+    "rb_m1",
+    "kph_m1",
+    "kpr_m1",
+    "clr_m1",
+    "vh"
+  )
+
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
   # gut and kidney are non-canonical organ states; liver and central are

@@ -20,6 +20,10 @@ Byun_2022_lapatinib_coxian_tcm_invitro <- function() {
     "2022;12:10086. doi:10.1038/s41598-022-13836-4"
   )
   vignette <- "Byun_2022_coxian_transit_tumor_delay"
+  paper_specific_parameters <- c(
+    "ptransit"
+  )
+
   units <- list(time = "h", dosing = "uM (nominal medium concentration)", concentration = "uM")
   dosing <- "central"
 

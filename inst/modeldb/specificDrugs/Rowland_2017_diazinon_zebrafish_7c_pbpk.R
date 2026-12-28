@@ -34,6 +34,19 @@ Rowland_2017_diazinon_zebrafish_7c_pbpk <- function() {
     sep = " "
   )
   vignette <- "Rowland_2017_fish_pbtk"
+  paper_specific_parameters <- c(
+    "w_liver",
+    "w_brain",
+    "w_gonads",
+    "w_body",
+    "l_liver",
+    "l_brain",
+    "l_gonads",
+    "l_other",
+    "log_kow",
+    "c_water"
+  )
+
   units <- list(
     time = "s",
     dosing = "none",

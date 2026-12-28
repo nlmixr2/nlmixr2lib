@@ -32,6 +32,16 @@ Rubinson_2017_anthrax_protective_antigen <- function() {
     sep = " "
   )
   vignette <- "Rubinson_2017_anthrax_protective_antigen"
+  paper_specific_parameters <- c(
+    "ln0",
+    "llam",
+    "lmum",
+    "lpa_plateau",
+    "llam2",
+    "lmum2",
+    "ttx"
+  )
+
   units <- list(
     time = "h",
     dosing = "n/a (non-dosed pathogen toxin kinetic model)",

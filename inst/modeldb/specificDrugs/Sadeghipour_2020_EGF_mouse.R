@@ -25,6 +25,15 @@ Sadeghipour_2020_EGF_mouse <- function() {
   # maps to a canonical PK compartment role.
   paper_specific_compartments <- c("tracerFree", "tracerBound", "controlFree")
 
+  paper_specific_parameters <- c(
+    "kextrav",
+    "kefflux",
+    "Bavail",
+    "fvp",
+    "scaleTarget",
+    "scaleControl"
+  )
+
   units <- list(
     time = "min",
     dosing = paste(

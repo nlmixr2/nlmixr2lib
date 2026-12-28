@@ -22,6 +22,11 @@ Shinohara_2017_nickelOxide_rat <- function() {
     sep = " "
   )
   vignette <- "Shinohara_2017_nickel_oxide_nanomaterials"
+  paper_specific_parameters <- c(
+    "k_lung",
+    "k_lung_lnode"
+  )
+
   units <- list(time = "day", dosing = "mg/kg", concentration = "mg/kg")
   # Intratracheal dose enters the lung-burden compartment
   dosing <- "lung"

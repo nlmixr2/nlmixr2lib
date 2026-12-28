@@ -28,6 +28,17 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
     sep = " "
   )
   vignette <- "RodriguezGonzalez_2020_ciprofloxacin_phage_qsp"
+  paper_specific_parameters <- c(
+    "kc",
+    "mu1",
+    "mu2",
+    "delta_p",
+    "ki",
+    "bp0",
+    "ba0",
+    "i0"
+  )
+
   units <- list(time = "h", dosing = "PFU/g or ug/mL", concentration = "ug/mL")
   dosing <- c("phage", "central")
 

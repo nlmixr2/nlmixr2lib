@@ -59,6 +59,37 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     "corneo_d"
   )
 
+  paper_specific_parameters <- c(
+    "psc_max",
+    "kprol_sc_hom",
+    "kdivs_sc_hom",
+    "kdiva_sc_hom",
+    "kprol_ta",
+    "kdivs_ta",
+    "kdiva_ta",
+    "kdiff_ga",
+    "kdiff_sp",
+    "kdiff_gc",
+    "kback_ta",
+    "kback_ga",
+    "omega_sc",
+    "ai_h",
+    "kdesq",
+    "rho_sc",
+    "rho_ta",
+    "rho_tr",
+    "rho_de",
+    "lambda_sc",
+    "ai_d",
+    "kmax_immune",
+    "khalf_immune",
+    "a_prol",
+    "b_prol",
+    "fabs_epidermis",
+    "theta_apop_500",
+    "theta_apop_750"
+  )
+
   units <- list(
     time = "day",
     dosing = "none (blue light enters as the DOSE_BLUELIGHT_JCM2 covariate, in J/cm^2; no dosing events)",

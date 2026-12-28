@@ -37,6 +37,10 @@ Meyer_2023_nafld_fibrosis <- function() {
     "fib_f4"
   )
 
+  paper_specific_parameters <- c(
+    "fprog"
+  )
+
   units <- list(
     time = "month",
     dosing = "no dosing (the baseline fibrosis stage sets the initial state; the pioglitazone effect is an arm indicator with no dose or exposure input)",

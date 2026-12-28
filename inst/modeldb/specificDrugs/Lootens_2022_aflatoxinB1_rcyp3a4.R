@@ -37,6 +37,11 @@ Lootens_2022_aflatoxinB1_rcyp3a4 <- function() {
 
   vignette <- "Lootens_2022_aflatoxinB1_invitro"
 
+  paper_specific_parameters <- c(
+    "aaf_cyp3a4",
+    "liverwt"
+  )
+
   units <- list(
     time = "min",
     dosing = "uM",

@@ -26,6 +26,10 @@ ParraGuillen_2021_V937_invitro <- function() {
   )
   vignette <- "ParraGuillen_2021_V937"
 
+  paper_specific_parameters <- c(
+    "kvir"
+  )
+
   units <- list(
     time = "h",
     dosing = "TCID50",

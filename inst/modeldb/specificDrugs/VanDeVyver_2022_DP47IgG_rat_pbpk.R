@@ -32,6 +32,20 @@ VanDeVyver_2022_DP47IgG_rat_pbpk <- function() {
   )
   vignette <- "VanDeVyver_2022_mab_brain_uptake_rat_pbpk"
   dosing <- c("central", "brain_csf_lv")
+  paper_specific_parameters <- c(
+    "logitsigma_bbb",
+    "logitsigma_bcsfb",
+    "logitsigma_csf_isf",
+    "lt",
+    "qb_csf",
+    "qb_isf",
+    "k_clupt",
+    "sigma_tv",
+    "sigma_tl",
+    "sigma_bisf",
+    "sigma_csf"
+  )
+
   units <- list(time = "h", dosing = "nmol", concentration = "nM")
 
   # All 13 ODE states hold molar amounts (nmol); concentrations (nM = nmol/L)

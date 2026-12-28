@@ -22,6 +22,13 @@ Wang_2019_gadopentetate_sc <- function() {
   )
   vignette <- "Wang_2019_gadopentetate"
 
+  paper_specific_parameters <- c(
+    "fp_cervix_norm",
+    "ve_cervix_norm",
+    "fp_cervix_tumor",
+    "ve_cervix_tumor"
+  )
+
   units <- list(
     time = "min",
     dosing = paste(

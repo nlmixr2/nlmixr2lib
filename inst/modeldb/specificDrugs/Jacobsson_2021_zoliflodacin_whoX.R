@@ -9,6 +9,14 @@ Jacobsson_2021_zoliflodacin_whoX <- function() {
     sep = " "
   )
   vignette <- "Jacobsson_2021_zoliflodacin_gonorrhoeae"
+  paper_specific_parameters <- c(
+    "lkg_s",
+    "lc50_s",
+    "lc50_r",
+    "lic2",
+    "lic3"
+  )
+
   units <- list(
     time = "h",
     dosing = "mg (nominal oral zoliflodacin dose; delivered to the central reservoir as a 3-h zero-order infusion to mimic the human free-plasma concentration-time profile)",

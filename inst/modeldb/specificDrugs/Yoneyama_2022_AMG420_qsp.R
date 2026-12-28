@@ -26,6 +26,34 @@ Yoneyama_2022_AMG420_qsp <- function() {
   # shed-target states hold concentrations (nM). For AMG420 (MW = 54,000 Da),
   # 1 mg/kg = 1e6 / 54000 = 18.5185 nmol/kg; 0.04 mg/kg/week (400 ug/day in a
   # 70 kg patient) over 28 days = 0.16 mg/kg total = 2.9630 nmol/kg over 28 d.
+  paper_specific_parameters <- c(
+    "ae_drug",
+    "sigvl_drug",
+    "sigvs_drug",
+    "al_a0l_drug",
+    "as_a0s_drug",
+    "rl_pore",
+    "rs_pore",
+    "alpha_l",
+    "alpha_s",
+    "xj_iso",
+    "starling_dp",
+    "xpl_sbcma",
+    "xps_sbcma",
+    "pel_sbcma",
+    "pes_sbcma",
+    "sigvl_sbcma",
+    "sigvs_sbcma",
+    "l_bm",
+    "lymph_flow_spleen",
+    "l_other",
+    "j_bm",
+    "j_sp",
+    "sigis_bm",
+    "sigis_sp",
+    "sigis_oth"
+  )
+
   units <- list(time = "day", dosing = "nmol/kg", concentration = "nM")
   dosing <- "central"
 

@@ -38,6 +38,10 @@ Bienczak_2016_efavirenz_virologic <- function() {
     sep = " "
   )
   vignette <- "Bienczak_2016_efavirenz_virologic"
+  paper_specific_parameters <- c(
+    "age_cut"
+  )
+
   units <- list(
     time = "n/a (semiparametric Cox regression; the baseline hazard and hence the time scale are left unspecified by the method; the source analysis ran each interval from the preceding to the current viral-load measurement, about every 24 weeks from week 36)",
     dosing = "n/a (exposure-response model; efavirenz exposure enters as the CMID_INTERVAL covariate, not as a dose record)",

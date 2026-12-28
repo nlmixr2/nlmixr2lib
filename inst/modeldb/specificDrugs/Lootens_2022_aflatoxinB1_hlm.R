@@ -42,6 +42,12 @@ Lootens_2022_aflatoxinB1_hlm <- function() {
 
   vignette <- "Lootens_2022_aflatoxinB1_invitro"
 
+  paper_specific_parameters <- c(
+    "liverwt",
+    "aaf_cyp3a4",
+    "aaf_cyp1a2"
+  )
+
   units <- list(
     time = "min",
     dosing = "uM",

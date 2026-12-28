@@ -26,6 +26,43 @@ Ashraf_2020_dexmedetomidine <- function() {
     "(sections 2.1-2.5, pp. 4-12); parameter values from Tables 2 and 3."
   )
   vignette <- "Ashraf_2020_dexmedetomidine"
+  paper_specific_parameters <- c(
+    "lkfat",
+    "lffat",
+    "lec50neRel",
+    "lce0",
+    "lkoutr",
+    "lkoutp",
+    "fspill",
+    "lke0hpnSap",
+    "lec50neSap",
+    "lhillHpnSap",
+    "leminSap",
+    "le0sap",
+    "lke0htnSap",
+    "lec50dexSap",
+    "lhillHtnSap",
+    "lke0hpnDap",
+    "lec50neDap",
+    "lhillHpnDap",
+    "leminDap",
+    "le0dap",
+    "lke0htnDap",
+    "lec50dexDap",
+    "lhillHtnDap",
+    "lke0hrNe",
+    "le0hr",
+    "lec50neHr",
+    "lhillNeHr",
+    "leminHr",
+    "lkoutcns",
+    "lke0cns",
+    "lhillNr",
+    "ec50sapCns",
+    "cbaseCns",
+    "ec50cns"
+  )
+
   units <- list(
     time = "h",
     dosing = "ug",

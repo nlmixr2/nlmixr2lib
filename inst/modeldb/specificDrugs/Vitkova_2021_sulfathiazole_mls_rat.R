@@ -27,6 +27,10 @@ Vitkova_2021_sulfathiazole_mls_rat <- function() {
   )
   vignette <- "Vitkova_2021_sulfathiazole_rat"
   dosing <- c("depot")
+  paper_specific_parameters <- c(
+    "lkfec"
+  )
+
   units <- list(
     time = "h",
     dosing = "mg",

@@ -34,6 +34,10 @@ Bienczak_2016_efavirenz_virologic_c12h_cutoff <- function() {
     sep = " "
   )
   vignette <- "Bienczak_2016_efavirenz_virologic"
+  paper_specific_parameters <- c(
+    "cmid_interval_cut"
+  )
+
   units <- list(
     time = "n/a (semiparametric Cox regression; the baseline hazard and hence the time scale are left unspecified by the method)",
     dosing = "n/a (exposure-response model; efavirenz exposure enters as the CMID_INTERVAL covariate, not as a dose record)",

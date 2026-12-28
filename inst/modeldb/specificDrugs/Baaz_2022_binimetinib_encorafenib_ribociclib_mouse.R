@@ -2,6 +2,12 @@ Baaz_2022_binimetinib_encorafenib_ribociclib_mouse <- function() {
   description <- "Preclinical (mouse, cutaneous melanoma patient-derived xenografts). Baaz 2022 tumor growth inhibition model for binimetinib, encorafenib, ribociclib and the binimetinib + encorafenib and binimetinib + ribociclib combinations in cutaneous melanoma PDXs (Gao 2015 PDX panel). Exponential net tumor growth with additive linear drug-kill terms driven by constant unbound exposure (CMAXU_BINIMETINIB, AUCU_ENCORAFENIB, AUCU_RIBOCICLIB); the encorafenib effect applies to BRAF-mutant PDXs only (TUM_BRAF_MUT) and no interaction term was needed. Log-normal IIV on the net growth rate, the initial tumor volume and the binimetinib potency; proportional residual error (magnitude not reported)."
   reference <- "Baaz M, Cardilin T, Lignet F, Jirstrand M. Optimized scaling of translational factors in oncology: from xenografts to RECIST. Cancer Chemother Pharmacol. 2022;90(3):239-250. doi:10.1007/s00280-022-04458-8"
   vignette <- "Baaz_2022_xenograft_tgi_translation"
+  paper_specific_parameters <- c(
+    "lkdrug_encorafenib",
+    "lkdrug_ribociclib",
+    "lkdrug_binimetinib"
+  )
+
   units <- list(
     time = "day",
     dosing = "(none; exposure-driven)",

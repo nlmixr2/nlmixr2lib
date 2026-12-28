@@ -30,6 +30,15 @@ Johnson_2020_mmp_absorption <- function() {
     sep = " "
   )
   vignette <- "Johnson_2020_mmp_absorption"
+  paper_specific_parameters <- c(
+    "ttrans",
+    "tonset_plug1",
+    "tonset_plug2",
+    "tonset_plug3",
+    "dpart",
+    "vplug"
+  )
+
   units <- list(time = "min", dosing = "mg", concentration = "ug/mL")
   dosing <- c("depot")
 

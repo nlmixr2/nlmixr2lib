@@ -3,6 +3,22 @@ McKenna_2019_doxorubicin_sum149pt <- function() {
   reference <- "McKenna MT, Weis JA, Quaranta V, Yankeelov TE. Leveraging Mathematical Modeling to Quantify Pharmacokinetic and Pharmacodynamic Pathways: Equivalent Dose Metric. Front Physiol. 2019;10:616. doi:10.3389/fphys.2019.00616"
   vignette <- "McKenna_2019_doxorubicin_equivalent_dose"
 
+  paper_specific_parameters <- c(
+    "lkef",
+    "lkfe",
+    "lkfb_mono",
+    "kfb_n00",
+    "kfb_n01",
+    "kfb_n02",
+    "kfb_n03",
+    "kfb_n04",
+    "kfb_n05",
+    "kfb_n06",
+    "kfb_n07",
+    "lvext",
+    "lvint"
+  )
+
   units <- list(
     time = "h",
     dosing = "nM (doxorubicin concentration applied to the well medium, as a bolus into conc_dox)",

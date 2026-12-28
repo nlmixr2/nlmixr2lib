@@ -3,6 +3,10 @@ Frieler_2021_doxorubicin_ngqd_mcf7 <- function() {
   reference <- "Frieler M, Pho C, Lee BH, Dobrovolny H, Akkaraju GR, Naumov AV. Effects of Doxorubicin Delivery by Nitrogen-Doped Graphene Quantum Dots on Cancer Cell Growth: Experimental Study and Mathematical Modeling. Nanomaterials (Basel). 2021;11(1):140. doi:10.3390/nano11010140"
   vignette <- "Frieler_2021_doxorubicin"
 
+  paper_specific_parameters <- c(
+    "lcellmax"
+  )
+
   units <- list(
     time = "day",
     dosing = "cells (initial cell number, dosed into cells at t = 0)",

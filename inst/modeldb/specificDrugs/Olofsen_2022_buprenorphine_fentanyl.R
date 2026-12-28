@@ -33,6 +33,10 @@ Olofsen_2022_buprenorphine_fentanyl <- function() {
     "doi:10.1172/jci.insight.156973. PMID 35316224; PMCID PMC9090248."
   )
   vignette <- "Olofsen_2022_buprenorphine_fentanyl"
+  paper_specific_parameters <- c(
+    "lprocSd_vent"
+  )
+
   units <- list(
     time = "min",
     dosing = "mg",

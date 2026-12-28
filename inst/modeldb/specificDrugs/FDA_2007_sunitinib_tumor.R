@@ -25,6 +25,10 @@ FDA_2007_sunitinib_tumor <- function() {
     sep = " "
   )
   vignette <- "FDA_2007_sunitinib_mrcc_exposure_response"
+  paper_specific_parameters <- c(
+    "lres"
+  )
+
   units <- list(
     time = "day",
     dosing = "n/a (no dose events; exposure enters as the AUC_SUNITOT covariate column)",

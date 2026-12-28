@@ -86,6 +86,35 @@ Chen_2021_neutrophil_qsp <- function() {
     "cpt_central"
   )
 
+  paper_specific_parameters <- c(
+    "ll_lung",
+    "ll_liver",
+    "ll_spleen",
+    "ll_bm",
+    "ll_other",
+    "lk3_pc",
+    "lk4_pc",
+    "lk_ig",
+    "lpc0",
+    "lk_bs",
+    "lk_ms",
+    "lk_me",
+    "r_sm_ms",
+    "lf_tissue",
+    "lden_gcsf",
+    "lf_fil",
+    "lf_peg",
+    "lq1_ptx",
+    "lv1_ptx",
+    "lv2_ptx",
+    "lv3_ptx",
+    "lk_ptx",
+    "lv1_cpt",
+    "lv2_cpt",
+    "lk_cpt",
+    "lk_cptd"
+  )
+
   units <- list(
     time = "h",
     dosing = "ug (filgrastim), ug/kg (pegfilgrastim), mg (paclitaxel and carboplatin)",

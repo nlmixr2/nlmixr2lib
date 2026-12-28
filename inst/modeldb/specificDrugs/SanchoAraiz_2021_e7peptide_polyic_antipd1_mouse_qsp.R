@@ -34,6 +34,16 @@ SanchoAraiz_2021_e7peptide_polyic_antipd1_mouse_qsp <- function() {
     "cd8_act"
   )
 
+  paper_specific_parameters <- c(
+    "lk_ag",
+    "ltheta_cd8",
+    "lk_pic",
+    "ltheta_pic",
+    "lk_apd1",
+    "ltheta_apd1",
+    "resistance"
+  )
+
   units <- list(
     time = "day",
     dosing = "au (unit bolus amt = 1 per administration into trt_ag, trt_pic, or trt_apd1)",

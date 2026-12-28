@@ -41,6 +41,18 @@ Goyal_2020_sarscov2 <- function() {
   # prefixes; 'target'/'infected'/'virus' are canonical viral-dynamics states.
   paper_specific_compartments <- c("effector")
 
+  paper_specific_parameters <- c(
+    "lkexp",
+    "lprodv",
+    "lmkill",
+    "lomega",
+    "ldeltaE",
+    "lrcoef",
+    "lcells_susceptible0",
+    "lI0",
+    "lM10"
+  )
+
   units <- list(
     time = "day",
     dosing = "no dosing (natural-history simulation; no drug compartment)",

@@ -28,6 +28,13 @@ Wang_2019_gadopentetate_aath <- function() {
   # anatomical meaning of its own.
   paper_specific_compartments <- c("qcum_aif")
 
+  paper_specific_parameters <- c(
+    "fp_cervix_norm",
+    "ve_cervix_norm",
+    "fp_cervix_tumor",
+    "ve_cervix_tumor"
+  )
+
   units <- list(
     time = "min",
     dosing = paste(

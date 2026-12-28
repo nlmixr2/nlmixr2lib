@@ -47,6 +47,32 @@ Goyal_2022_eCD4Ig_shiv <- function() {
 
   paper_specific_compartments <- c("ada", "eclipse", "effector")
 
+  paper_specific_parameters <- c(
+    "ktb",
+    "cb",
+    "kbd",
+    "b50",
+    "rd",
+    "lambdad",
+    "cd",
+    "dT",
+    "k_eclipse_productive",
+    "aL",
+    "dI",
+    "delIE",
+    "kclear_virion",
+    "lambdaE",
+    "Omega",
+    "icells50_effector",
+    "dE",
+    "V0",
+    "epsart",
+    "betastar",
+    "diestar",
+    "artflag",
+    "atiflag"
+  )
+
   units <- list(
     time = "day",
     dosing = "ug (eCD4Ig infused into blood; 30 mg/kg * WT)",

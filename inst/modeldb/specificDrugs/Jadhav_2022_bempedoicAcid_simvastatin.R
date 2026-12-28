@@ -26,6 +26,10 @@ Jadhav_2022_bempedoicAcid_simvastatin <- function() {
     sep = " "
   )
   vignette <- "Jadhav_2022_bempedoicAcid_statins"
+  paper_specific_parameters <- c(
+    "gamma_statin_ba"
+  )
+
   units <- list(
     time = "h",
     dosing = "mg",

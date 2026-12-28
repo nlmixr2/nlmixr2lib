@@ -41,6 +41,16 @@ Goyal_2022_eCD4Ig_pkada <- function() {
   # Liao_2020_adalimumab. central and peripheral1 are canonical.
   paper_specific_compartments <- c("ada")
 
+  paper_specific_parameters <- c(
+    "lkbt",
+    "lktb",
+    "lkbd",
+    "lb50",
+    "lrd",
+    "llambdad",
+    "cd"
+  )
+
   units <- list(
     time = "day",
     dosing = "ug (eCD4Ig infused into blood; 1, 10 or 30 mg/kg * WT)",
