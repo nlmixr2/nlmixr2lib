@@ -10540,6 +10540,10 @@ navbar:
         href: articles/Willmann_2019_moxifloxacin.html
       - text: "Moxifloxacin dog (Dubois 2016)"
         href: articles/Dubois_2016_qtc_interspecies.html
+      - text: "Moxifloxacin dog ddQTcI (Chui 2021)"
+        href: articles/Chui_2021_moxifloxacin.html
+      - text: "Moxifloxacin dog hysteresis ddQTcI (Chui 2021)"
+        href: articles/Chui_2021_moxifloxacin.html
       - text: "Moxifloxacin human (Dubois 2016)"
         href: articles/Dubois_2016_qtc_interspecies.html
       - text: "Moxifloxacin human fromRabbit pbpk (Karakitsios 2024)"
@@ -10550,6 +10554,10 @@ navbar:
         href: articles/Dubois_2016_qtc_interspecies.html
       - text: "Moxifloxacin mouse (Ernest 2023)"
         href: articles/Ernest_2023_tuberculosis_eba.html
+      - text: "Moxifloxacin nhp ddQTcI (Chui 2021)"
+        href: articles/Chui_2021_moxifloxacin.html
+      - text: "Moxifloxacin nhp hysteresis ddQTcI (Chui 2021)"
+        href: articles/Chui_2021_moxifloxacin.html
       - text: "Moxifloxacin rabbit (Ernest 2026)"
         href: articles/Ernest_2026_tuberculosis_lesion_penetration.html
       - text: "Moxifloxacin rabbit (Sarathy 2019)"
@@ -18455,6 +18463,7 @@ articles:
   - articles/Chua_2025_mirikizumab
   - articles/Chudasama_2026_enfortumab
   - articles/Chudasama_2026_enfortumab_mmae
+  - articles/Chui_2021_moxifloxacin
   - articles/Chun_2025_tramadol
   - articles/Chung_2013_vancomycin
   - articles/Chung_2021_GC1118

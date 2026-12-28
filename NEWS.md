@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mukashyaka 2021 RC-1001 ([doi:10.1007/s11095-021-03118-5](https://doi.org/10.1007/s11095-021-03118-5)) -- wild-type C57BL/6J and mdx mice (Duchenne muscular dystrophy model).
+- Add Chui 2021 moxifloxacin canine and non-human primate direct and hysteresis-adjusted concentration-QTcI models ([doi:10.1111/cts.13103](https://doi.org/10.1111/cts.13103)) -- conscious male beagle dogs and cynomolgus monkeys.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

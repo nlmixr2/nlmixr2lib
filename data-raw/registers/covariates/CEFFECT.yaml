@@ -42,6 +42,13 @@ source_aliases:
     in the proliferative crypt cells, for which the authors used Simcyp-predicted
     free enterocyte or free plasma concentrations as surrogates).'
   from: bullet
+- alias: E
+  note: '`E` (Chui 2021 Methods ''Hysteresis'' and Table 2; predicted total moxifloxacin
+    effect-compartment concentration in ng/mL from an individual two-compartment oral
+    PK + effect-compartment model `dE/dt = KEF * C - KEF * E` fitted in NONMEM 7.4.3
+    whose PK and `KEF` parameters are not published; observed plasma concentrations
+    were retained for the few NHP cases with a clockwise loop).'
+  from: bullet
 example_models:
 - Huber_2024_tgi_hcc1954_mouse.R
 - Huber_2024_tgi_kpl4_mouse.R
@@ -53,8 +60,8 @@ example_models:
 - Jia_2026_aprocitentan_pd.R
 - Chon_2024_remimazolam_moaas.R
 - Chon_2024_remimazolam_emergence.R
-- Bang_2019_propofol_sm10.R
-- Bang_2019_propofol_sm20.R
+- Chui_2021_moxifloxacin_dog_hysteresis_ddQTcI.R
+- Chui_2021_moxifloxacin_nhp_hysteresis_ddQTcI.R
 notes: 'Reference: enters directly as the concentration argument C in a sigmoid Emax
   expression such as `P(ROC) = C50^lambda / (C50^lambda + C^lambda)`. Set to 0 for
   the drug-free reference (e.g., before infusion start or after full washout). Reference
