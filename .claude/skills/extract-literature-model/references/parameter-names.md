@@ -1,6 +1,6 @@
 # Parameter naming for nlmixr2lib models
 
-**Machine-readable source of truth:** `inst/references/parameter-names.md` in the `nlmixr2lib` package. That file is parsed at runtime by `R/conventions.R::.parseTypedNamesMd` and seeds the canonical `pkParams`, `pkBareParams`, and `paperNamedParams` lists used by `checkModelConventions()`. New canonical parameter names MUST be added there; this skill reference is the user-facing summary kept in sync with that file. Companion references: `vignettes/create-model-library.Rmd` (narrative). Covers structural PK parameters, transform prefixes, fixed parameters, IIV, covariate-effect parameters, endogenous / mechanistic parameters, residual error, and file-level metadata.
+**Machine-readable source of truth:** `data-raw/registers/parameters/` in the `nlmixr2lib` package -- one YAML file per entry, validated against that directory's `_schema.yaml`. `buildYamlDb()` compiles it into the `parameterRegister` package data, which seeds the canonical `pkParams`, `pkBareParams`, and `paperNamedParams` lists used by `checkModelConventions()`. New canonical parameter names MUST be added there. `inst/references/parameter-names.md` is a frozen snapshot of the registers as they stood at the migration: it still ships, nothing reads it, `tests/testthat/test-registers-frozen.R` fails if it changes, and `.gitattributes` marks it `merge=ours`. Never hand-edit it; this skill reference is the user-facing summary kept in sync with that file. Companion references: `vignettes/create-model-library.Rmd` (narrative). Covers structural PK parameters, transform prefixes, fixed parameters, IIV, covariate-effect parameters, endogenous / mechanistic parameters, residual error, and file-level metadata.
 
 **Stop-and-ask gate (Phase 1 pre-flight + Phase 3 drafting).** A name this document does not carry takes one of three routes, chosen by how far the concept reaches -- not by how many names are involved:
 
@@ -55,8 +55,8 @@ with `_` between them: `v_blood`, `q_brain`, `cl_hepatic`, `lka_depot2`.
 | `KFEC`, faecal excretion | `lkfeces` |
 | `VLI/BW`, liver volume as a body-weight fraction | `fvol_liver`, never `fv_liver` |
 
-The registers hold the canonical lists: `inst/references/parameter-names.md` for
-stems and families, `inst/references/compartment-names.md` for the names of
+The registers hold the canonical lists: `data-raw/registers/parameters/` for
+stems and families, `data-raw/registers/compartments/` for the names of
 places. Use the place name found there. A name that belongs to one model only
 follows the same rule and is then declared in `paper_specific_parameters`.
 
@@ -102,7 +102,7 @@ decided by the concept's reach:
 | The name is | Resolution |
 |---|---|
 | this paper's own mechanism, used by no other paper | declare it in `paper_specific_parameters` |
-| a concept another paper would also need | sidecar to register the stem in `inst/references/parameter-names.md` |
+| a concept another paper would also need | sidecar to register the stem in `data-raw/registers/parameters/` |
 | an abbreviated place or a numbered depot | rename it; a declaration does not lift an `abbreviated_parameter` error |
 
 Declaring is the ordinary outcome for QSP and PBPK extractions, and it is not an
@@ -259,7 +259,7 @@ fm_m3g, fm_m6g                    # routes named by the metabolite formed
   route: `fm_vagina`, `fm_cervix`, `fm_rectum` (`Leung_2023_tenofovir.R`).
 
 Adding a new pathway that follows these rules needs **no sidecar** — add
-it to the `### fm_...` heading in `inst/references/parameter-names.md`.
+it to the `### fm_...` heading in `data-raw/registers/parameters/`.
 Anything else is a build error: `buildModelDb()` fails on an `fm_`-prefixed
 name bound in `ini()` or `model()` that is not in that heading.
 
@@ -800,7 +800,7 @@ never inside it. Use `unitless`, `fraction` or `%` for a dimensionless value and
 `not stated` when the source gives no unit. A log- or logit-transformed parameter takes the
 unit of the back-transformed quantity (`lcl` is `(L/h)`, not `(log L/h)`).
 `checkModelConventions()` errors on a label whose unit slot is missing or unreadable; the
-grammar and vocabulary are in `inst/references/parameter-names.md` § "Parameter label units".
+grammar and vocabulary are in `references/parameter-names.md` § "Parameter label units".
 
 ## Fixed parameters
 
@@ -965,7 +965,7 @@ Rules:
   `_agegt2` (age <= 2 / age > 2), `_center1` / `_center2`, `_ped` / `_adult`,
   `_diab` / `_nodiab` (with / without diabetes, `emax_diab` / `emax_nodiab` in
   `Park_2021_acute_ischemic_stroke_mrs.R`). The levels `checkModelConventions()`
-  accepts are listed in `inst/references/parameter-names.md`.
+  accepts are listed in `data-raw/registers/parameters/`.
   Keep it lower-case and readable; a reader must be able to tell which subgroup
   the number belongs to without opening the paper.
   A randomized-arm split with no exposure term uses the treatment-arm levels
@@ -999,7 +999,7 @@ registered it: `Duong_2016_WHIG_T2DM.R` (`b0_s1` / `b0_s23`),
 **Registered levels.** For the stratifiers sex, ADA status, regimen, route,
 tumour type, study / phase, population, assay, sampling design, time window
 and mixture class, the level must come from the vocabulary in the
-"Stratum-suffixed parameters" section of `inst/references/parameter-names.md`
+"Stratum-suffixed parameters" section of `data-raw/registers/parameters/`
 (`female` / `male`, `ada_pos` / `ada_neg`, `mono` / `combo`, `iv` / `sc` / `im`
 / `oral`, the lower-cased `TUMTP_<X>` / `ROUTE_<X>` / `STUDY_<X>` remainder,
 `study<n>`, `phase<n>`, `hv` / `patient`, `elisa` / `eclia` / `lcms` /
@@ -1054,7 +1054,7 @@ Note in a comment when the source reports log-additive error (NONMEM `EPS(1)` on
 
 ## Covariate column names
 
-Not listed here. See `inst/references/covariate-columns.md` — the authoritative register. Any covariate used in a model must exist in that register; if it doesn't, propose adding an entry (skill workflow step).
+Not listed here. See `data-raw/registers/covariates/` — the authoritative register. Any covariate used in a model must exist in that register; if it doesn't, propose adding an entry (skill workflow step).
 
 ## File-level metadata
 
