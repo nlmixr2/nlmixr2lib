@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Sadeghipour 2020 paired-agent fluorescence-guided-surgery tracer-kinetic models for peptide (IRDye 800CW-EGF), affibody and antibody (cetuximab) imaging agents ([doi:10.1117/1.JBO.25.11.116005](https://doi.org/10.1117/1.JBO.25.11.116005)) -- preclinical mouse human-cancer xenografts.
+- Add Xu 2020 doxycycline ([doi:10.3389/fvets.2020.577234](https://doi.org/10.3389/fvets.2020.577234)) -- channel catfish (*Ictalurus punctatus*) after a single intravenous dose.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
