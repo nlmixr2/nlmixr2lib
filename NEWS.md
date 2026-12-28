@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Capuani 2022 ovalbumin, CTLA4Ig and IgG NICHE subcutaneous-implant biodistribution PBPK ([doi:10.1016/j.mtbio.2022.100390](https://doi.org/10.1016/j.mtbio.2022.100390)) -- male F344 rats with a 3D-printed vascularized subcutaneous drug-delivery implant.
+- Add Roelofsen 2022 flucloxacillin murine PK and ten per-isolate %fT > MIC sigmoid Emax exposure-response models ([doi:10.3390/antibiotics11081049](https://doi.org/10.3390/antibiotics11081049)) -- neutropenic female CD-1 mice with *S. aureus*, *S. pyogenes* or *S. agalactiae* thigh infection (registers the covariate `FTMIC_FLUCLOX`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
