@@ -4020,6 +4020,10 @@ navbar:
         href: articles/Wang_2024_danofloxacin.html
       - text: "Danofloxacin killrate 1to3h (Wang 2024)"
         href: articles/Wang_2024_danofloxacin.html
+      - text: "Danofloxacin pig ileum aucmic (Yang 2021)"
+        href: articles/Yang_2021_danofloxacin_pig.html
+      - text: "Danofloxacin pig ileum cmaxmic (Yang 2021)"
+        href: articles/Yang_2021_danofloxacin_pig.html
       - text: "Danofloxacin plasma pig (Xu 2021)"
         href: articles/Xu_2021_danofloxacin_pig.html
       - text: "Danofloxacin rabbit blood (Xiao 2018)"
@@ -22210,6 +22214,7 @@ articles:
   - articles/Yang_2020_enrofloxacin_rainbowTrout_pbpk
   - articles/Yang_2021_cemiplimab
   - articles/Yang_2021_covalent_inhibitor
+  - articles/Yang_2021_danofloxacin_pig
   - articles/Yang_2021_metformin_ddi_pbpk
   - articles/Yang_2021_tigecycline
   - articles/Yang_2021_unecritinib
