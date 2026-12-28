@@ -108,7 +108,7 @@ paper reports for that band.
 ```{r typical-cavg}
 cavg_typ <- function(wt, route, tau) {
   cl <- exp(ini_pk[["lcl"]]) * (wt / 53.1)^ini_pk[["e_wt_cl"]] *
-    (12.6 / 12.53)^ini_pk[["e_igg_cl"]] * (43 / 43)^ini_pk[["e_alb_cl"]]
+    (12.6 / 12.53)^ini_pk[["e_immunoglobulin_g_cl"]] * (43 / 43)^ini_pk[["e_alb_cl"]]
   dose <- if (route == "IV") 10 * wt else exp(ini_pk[["lfdepot"]]) * 200
   dose / (cl * tau) * ini_pk[["e_region_china_cc"]]
 }
@@ -176,7 +176,7 @@ patients <- bands |>
     WT = draw_wt(n_band, lo, hi)
   ) |>
   mutate(
-    IGG = rlnorm(n(), log(12.6), log(24.10 / 6.79) / (2 * qnorm(0.95))),
+    IMMUNOGLOBULIN_G = rlnorm(n(), log(12.6), log(24.10 / 6.79) / (2 * qnorm(0.95))),
     ALB = pmin(pmax(rnorm(n(), 43, 5), 24), 53),
     REGION_CHINA = 1L
   )
@@ -219,7 +219,7 @@ obs_df <- cohort |>
   select(id) |>
   tidyr::crossing(time = sort(unique(c(0, seq(322, 364, by = 0.5), 336 + 1 / 24)))) |>
   mutate(amt = NA_real_, rate = NA_real_, cmt = "central", evid = 0L)
-covs <- cohort |> select(id, WT, IGG, ALB, REGION_CHINA, ROUTE_IV, arm)
+covs <- cohort |> select(id, WT, IMMUNOGLOBULIN_G, ALB, REGION_CHINA, ROUTE_IV, arm)
 events <- bind_rows(dose_df, obs_df) |>
   left_join(covs, by = "id") |>
   arrange(id, time, desc(evid))
@@ -364,7 +364,7 @@ draw_study <- function(n, wt_med, lo, hi, igg_med, alb_med, china) {
   p <- runif(n, plnorm(lo, ml, 0.3), plnorm(hi, ml, 0.3))
   tibble::tibble(
     WT = qlnorm(p, ml, 0.3),
-    IGG = rlnorm(n, log(igg_med), 0.385),
+    IMMUNOGLOBULIN_G = rlnorm(n, log(igg_med), 0.385),
     ALB = pmin(pmax(rnorm(n, alb_med, 5), 24), 53),
     REGION_CHINA = china
   )
@@ -407,7 +407,7 @@ vpc_obs <- vpc_pat |>
   ) |>
   select(-study)
 vpc_events <- bind_rows(vpc_dose, vpc_obs) |>
-  left_join(select(vpc_pat, id, study, WT, IGG, ALB, REGION_CHINA), by = "id") |>
+  left_join(select(vpc_pat, id, study, WT, IMMUNOGLOBULIN_G, ALB, REGION_CHINA), by = "id") |>
   arrange(id, time, desc(evid))
 
 rxode2::rxSetSeed(20260101)

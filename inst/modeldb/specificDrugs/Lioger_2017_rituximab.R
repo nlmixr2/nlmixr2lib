@@ -44,7 +44,7 @@ Lioger_2017_rituximab <- function() {
       notes = "Lioger 2017 Table 2 retains RTC as a continuous power covariate on V1 (RTC parameterisation as continuous gave lower AIC than as categorical, 5236.1 vs. 5252.5). Median-centred at RTC = 1 (first course). Same column is also the occasion index the paper used for IOV (see population$notes and 'Assumptions and deviations' in the vignette).",
       source_name = "RTC"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Pre-therapeutic (pre-course) serum immunoglobulin G concentration",
       units = "g/L",
       type = "continuous",
@@ -106,7 +106,7 @@ Lioger_2017_rituximab <- function() {
     # is hypothesised (Discussion) to reflect FcRn saturation at high
     # endogenous-IgG levels; the positive CD19 exponent reflects
     # target-mediated drug disposition via the CD20+ B-cell pool.
-    e_igg_kel    <- 0.50;  label("Power exponent of serum IgG on kel, the paper's k10; kel scales with (IGG/10)^e_igg_kel (unitless)")     # Lioger 2017 Table 2 IgG on k10 = 0.50 (RSE 19%)
+    e_immunoglobulin_g_kel    <- 0.50;  label("Power exponent of serum IgG on kel, the paper's k10; kel scales with (IMMUNOGLOBULIN_G/10)^e_immunoglobulin_g_kel (unitless)")     # Lioger 2017 Table 2 IgG on k10 = 0.50 (RSE 19%)
     e_cd19_kel   <- 0.035; label("Power exponent of CD19+ count on kel, the paper's k10; kel scales with (CD19_ABS/100)^e_cd19_kel (unitless)") # Lioger 2017 Table 2 CD19 on k10 = 0.035 (RSE 27%)
 
     # Inter-individual variability (Lioger 2017 Table 2 "omega" rows; the
@@ -135,7 +135,7 @@ Lioger_2017_rituximab <- function() {
     # Individual parameters. Reference subject: female, BSA = 1.8 m^2, first
     # course (RTC = 1), IgG = 10 g/L, CD19+ = 100 cells/mm^3.
     vc  <- exp(lvc + etalvc) * (BSA / 1.8)^e_bsa_vc * exp(e_sexmale_vc * sex_male) * (OCC / 1)^e_rtc_vc
-    kel <- exp(lkel + etalkel) * (IGG / 10)^e_igg_kel * (CD19_ABS / 100)^e_cd19_kel
+    kel <- exp(lkel + etalkel) * (IMMUNOGLOBULIN_G / 10)^e_immunoglobulin_g_kel * (CD19_ABS / 100)^e_cd19_kel
     k12 <- exp(lk12)
     k21 <- exp(lk21)
 

@@ -35,12 +35,12 @@ Cheng_2026_immunoglobulin <- function() {
       notes = "Time-fixed per subject. In the Cheng 2026 cohort the SAD subgroup (n = 20 / 64) is 75% post-rituximab and 25% post-CAR-T cell therapy. Multiplicative theta^DIS_SAD effects on both CL and on the baseline IgG (CBAS).",
       source_name = "DIS_SAD"
     ),
-    IGM = list(
+    IMMUNOGLOBULIN_M = list(
       description = "Baseline serum immunoglobulin M (IgM) concentration (proxy for B-cell humoral capacity)",
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline-only. Power scaling (IGM / 0.21)^0.11 on the baseline IgG (CBAS); 0.21 g/L is the pooled PID + SAD pediatric-cohort median in Cheng 2026 Table 2.",
+      notes = "Baseline-only. Power scaling (IMMUNOGLOBULIN_M / 0.21)^0.11 on the baseline IgG (CBAS); 0.21 g/L is the pooled PID + SAD pediatric-cohort median in Cheng 2026 Table 2.",
       source_name = "IGM"
     )
   )
@@ -67,7 +67,7 @@ Cheng_2026_immunoglobulin <- function() {
     lvc   <- log(3.59);  label("Central volume of distribution for a 70 kg patient (L)")        # Cheng 2026 Table 4
     lq    <- log(1.08);  label("Intercompartmental clearance for a 70 kg patient (L/day)")        # Cheng 2026 Table 4
     lvp   <- log(7.37);  label("Peripheral volume of distribution for a 70 kg patient (L)")     # Cheng 2026 Table 4
-    lcbas <- log(5.67);  label("Baseline endogenous IgG for a typical PID patient at IGM = 0.21 g/L (g/L)")  # Cheng 2026 Table 4
+    lcbas <- log(5.67);  label("Baseline endogenous IgG for a typical PID patient at IMMUNOGLOBULIN_M = 0.21 g/L (g/L)")  # Cheng 2026 Table 4
 
     # Allometric exponents — fixed to theory-based values in the final model
     # after a base-model evaluation found the empirically estimated exponents
@@ -77,14 +77,14 @@ Cheng_2026_immunoglobulin <- function() {
     e_wt_vc_vp <- fixed(1.0);  label("Allometric exponent on V1 and V2 (unitless)") # Cheng 2026 Methods, fixed in final model
 
     # Covariate effects — multiplicative theta^DIS_SAD form for the binary
-    # disease-type covariate (PID = 0, SAD = 1) and a power form (IGM/0.21)^e
+    # disease-type covariate (PID = 0, SAD = 1) and a power form (IMMUNOGLOBULIN_M/0.21)^e
     # for the continuous IgM covariate. Cheng 2026 Methods (eqs 2-3) and
     # Table 4. The SAD/PID ratio on CL (0.542) implies SAD CL is ~46% lower
     # than PID CL on the same allometric weight basis; the discussion text
     # describes this as "SAD clearance being half that of PID."
     e_sad_cl    <- 0.542; label("SAD-vs-PID multiplicative ratio on CL; CL_SAD / CL_PID (unitless)")          # Cheng 2026 Table 4
     e_sad_cbas  <- 0.541; label("SAD-vs-PID multiplicative ratio on baseline IgG; CBAS_SAD / CBAS_PID (unitless)")  # Cheng 2026 Table 4
-    e_igm_cbas  <- 0.11;  label("Power exponent for IgM on baseline IgG: (IGM/0.21)^e_igm_cbas (unitless)")     # Cheng 2026 Table 4
+    e_immunoglobulin_m_cbas  <- 0.11;  label("Power exponent for IgM on baseline IgG: (IMMUNOGLOBULIN_M/0.21)^e_immunoglobulin_m_cbas (unitless)")     # Cheng 2026 Table 4
 
     # Inter-individual variability (omega^2 = log(CV^2 + 1)).
     # Cheng 2026 reports a "variance-covariance matrix" parameterisation but
@@ -103,8 +103,8 @@ Cheng_2026_immunoglobulin <- function() {
     cl_dis   <- e_sad_cl^DIS_SAD
     cbas_dis <- e_sad_cbas^DIS_SAD
 
-    # IgM effect on baseline IgG (power scaling, reference IGM = 0.21 g/L).
-    cbas_igm <- (IGM / 0.21)^e_igm_cbas
+    # IgM effect on baseline IgG (power scaling, reference IMMUNOGLOBULIN_M = 0.21 g/L).
+    cbas_igm <- (IMMUNOGLOBULIN_M / 0.21)^e_immunoglobulin_m_cbas
 
     # Individual PK and baseline parameters with theory-based allometric
     # weight scaling (reference 70 kg). IIV is on CL, V2 (peripheral volume),

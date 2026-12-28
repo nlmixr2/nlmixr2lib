@@ -173,7 +173,7 @@ Zhang_2025_dupilumab_fev1 <- function() {
         "(lrbase_male / lrbase_female with IIV etalrbase), not a covariate input."
       )
     ),
-    IGE = list(
+    IMMUNOGLOBULIN_E = list(
       description = "Baseline serum total immunoglobulin E",
       units = "IU/mL",
       type = "continuous",

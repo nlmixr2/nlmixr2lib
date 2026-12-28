@@ -86,7 +86,7 @@ run and are not used for values.
 | `lvmax_exp_finf` (Rv) | log(0.262) | Table 2 |
 | `e_wt_cl` | 0.854 | Table 2 |
 | `e_alb_cl` (time-varying albumin) | -0.933 | Table 2 |
-| `e_igg_cl` | 0.118 | Table 2 |
+| `e_immunoglobulin_g_cl` | 0.118 | Table 2 |
 | `e_ifng_cl` | 0.0274 | Table 2 |
 | `e_il10_cl` | -0.0717 | Table 2 |
 | `e_wt_vc_vp` | 0.372 | Table 2 |
@@ -147,7 +147,7 @@ subjects <- tibble(
   ALB_BASE = alb,
   ALB = alb,
   # Table 1 IgG is in umol/L; the model column is g/L (150 kDa)
-  IGG = draw_ln(n_sub, 38.2, 25.4, 53.8, 4.07, 300) * 0.15,
+  IMMUNOGLOBULIN_G = draw_ln(n_sub, 38.2, 25.4, 53.8, 4.07, 300) * 0.15,
   # Table 1 lymphocytes are 10^9/L; the model column is cells/uL
   LYMPH_ABS = draw_ln(n_sub, 0.792, 0.49, 1.30, 0.03, 44.3) * 1000,
   IL10 = draw_ln(n_sub, 3.02, 0.93, 11.0, 0.6, 9750),
@@ -254,7 +254,7 @@ solve_typ <- function(...) {
   )
 }
 ref_pat <- tibble(
-  WT = 72.6, ALB_BASE = 38.7, ALB = 38.7, IGG = 38.2 * 0.15,
+  WT = 72.6, ALB_BASE = 38.7, ALB = 38.7, IMMUNOGLOBULIN_G = 38.2 * 0.15,
   LYMPH_ABS = 792, IL10 = 3.01, IFNG = 3.66, TUMSZ = 2930,
   SEXF = 0, ANN_ARBOR_LT4 = 0, PRIOR_CART = 0, TUMTP_FL = 0, TUMTP_OTHER_NHL = 0
 )

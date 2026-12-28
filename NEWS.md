@@ -2,6 +2,17 @@
 
 # development version
 
+- **Breaking for users of the affected models:** the serum immunoglobulin
+  covariate columns are renamed to the spelled-out form of `IMMUNOGLOBULIN_A`:
+  `IGG` is now `IMMUNOGLOBULIN_G`, `IGM` is `IMMUNOGLOBULIN_M` and `IGE` is
+  `IMMUNOGLOBULIN_E`. Their covariate-effect parameters follow (`e_igg_cl` is
+  now `e_immunoglobulin_g_cl`, and so on). Data sets for the 22 models that use
+  these columns need the new column names; 7 more models only document them as
+  tested covariates and are renamed for consistency. The models' equations and parameter
+  values are unchanged. The old names stay in the register as source aliases.
+  The IgG-myeloma type effect `e_igg_cl` in the daratumumab models (`MM_NIGG`)
+  is a different covariate and keeps its name.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

@@ -161,12 +161,12 @@ solveRows <- function(modelName, covs) {
   s
 }
 allCovs <- c(
-  "CAV", "DIS_EMD", "PRIOR_ANTICD38", "IGG", "LDH", "PLT", "REGION_EUROPE",
+  "CAV", "DIS_EMD", "PRIOR_ANTICD38", "IMMUNOGLOBULIN_G", "LDH", "PLT", "REGION_EUROPE",
   "REGI_SPLIT_Q3W", "REGI_Q6W", "REGI_Q6W_STEPDOWN",
   "BCVA_LOGMAR_BETTER_EYE", "BCVA_LOGMAR_WORSE_EYE", "CMAX_CYSMCMMAF"
 )
 basePatient <- data.frame(
-  CAV = 7.8318, DIS_EMD = 0, PRIOR_ANTICD38 = 0, IGG = 15, LDH = 191, PLT = 175,
+  CAV = 7.8318, DIS_EMD = 0, PRIOR_ANTICD38 = 0, IMMUNOGLOBULIN_G = 15, LDH = 191, PLT = 175,
   REGION_EUROPE = 0, REGI_SPLIT_Q3W = 0, REGI_Q6W = 0, REGI_Q6W_STEPDOWN = 0,
   BCVA_LOGMAR_BETTER_EYE = 0, BCVA_LOGMAR_WORSE_EYE = 0, CMAX_CYSMCMMAF = 0.917
 )
@@ -181,17 +181,17 @@ ratioFor <- function(m, cov, delta) {
   y <- s[[outCol(s)]]
   if (outCol(s) == "hr") y[2] / y[1] else (y[2] / (1 - y[2])) / (y[1] / (1 - y[1]))
 }
-deltaOf <- c(CAV = 2, IGG = 3, LDH = 50, PLT = 25, CMAX_CYSMCMMAF = 0.22)
+deltaOf <- c(CAV = 2, IMMUNOGLOBULIN_G = 3, LDH = 50, PLT = 25, CMAX_CYSMCMMAF = 0.22)
 printed <- tibble::tribble(
   ~suffix, ~cov, ~printed,
   "orr", "DIS_EMD", 0.0676, "orr", "CAV", 1.97,
   "vgpr", "DIS_EMD", 0.12, "vgpr", "CAV", 1.95, "vgpr", "PRIOR_ANTICD38", 0.23,
-  "cr", "PRIOR_ANTICD38", 0.102, "cr", "IGG", 0.903,
+  "cr", "PRIOR_ANTICD38", 0.102, "cr", "IMMUNOGLOBULIN_G", 0.903,
   "pfs", "PRIOR_ANTICD38", 2.82, "pfs", "DIS_EMD", 3.17, "pfs", "LDH", 1.08,
   "dor", "PRIOR_ANTICD38", 4.32, "ttr", "CAV", 1.33,
   "orr_dreamm7", "DIS_EMD", 0.0722,
   "vgpr_dreamm7", "DIS_EMD", 0.0992, "vgpr_dreamm7", "CAV", 1.77,
-  "cr_dreamm7", "IGG", 0.896, "pfs_dreamm7", "LDH", 1.25, "dor_dreamm7", "LDH", 1.29,
+  "cr_dreamm7", "IMMUNOGLOBULIN_G", 0.896, "pfs_dreamm7", "LDH", 1.25, "dor_dreamm7", "LDH", 1.29,
   "ttr_dreamm7", "CAV", 1.52,
   "oef_grade2", "CAV", 2.84, "oef_grade3", "CAV", 2.05,
   "oef_bcva_grade2", "CAV", 2.49, "oef_bcva_grade3", "CAV", 1.56,

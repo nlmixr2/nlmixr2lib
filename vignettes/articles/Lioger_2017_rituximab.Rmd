@@ -89,7 +89,7 @@ We build event tables as follows:
 * Observation rows: `cmt = "central"` so `rxode2` returns the algebraic
   observable `Cc` at each observation time.
 * Covariate columns: `BSA`, `SEXF`, `OCC` (rituximab treatment course as a
-  continuous power covariate), `IGG` (pre-therapeutic serum IgG, g/L),
+  continuous power covariate), `IMMUNOGLOBULIN_G` (pre-therapeutic serum IgG, g/L),
   `CD19_ABS` (pre-course CD19+ B-cell count, cells/mm^3). All follow the
   package's canonical covariate register.
 
@@ -104,14 +104,14 @@ sim_times <- sort(unique(c(
 )))
 
 # Helper: build one cohort as a self-contained event table.
-make_cohort <- function(n, BSA, SEXF, OCC, IGG, CD19_ABS,
+make_cohort <- function(n, BSA, SEXF, OCC, IMMUNOGLOBULIN_G, CD19_ABS,
                         label, id_offset = 0L) {
   subj <- tibble(
     id       = id_offset + seq_len(n),
     BSA      = BSA,
     SEXF     = SEXF,
     OCC      = OCC,
-    IGG      = IGG,
+    IMMUNOGLOBULIN_G      = IMMUNOGLOBULIN_G,
     CD19_ABS = CD19_ABS,
     label    = label
   )
@@ -143,7 +143,7 @@ shortens the terminal half-life.
 cd19_grid <- c(10, 50, 100, 200, 500)
 events_cd19 <- purrr::imap_dfr(cd19_grid, function(cd, i) {
   make_cohort(
-    n = 1L, BSA = 1.8, SEXF = 1L, OCC = 1L, IGG = 10,
+    n = 1L, BSA = 1.8, SEXF = 1L, OCC = 1L, IMMUNOGLOBULIN_G = 10,
     CD19_ABS = cd, label = paste0("CD19+ = ", cd, " cells/mm^3"),
     id_offset = (i - 1L) * 1L
   )
@@ -173,7 +173,7 @@ serum IgG of 5, 10, 15, 20, 25 g/L, with all other covariates at reference
 igg_grid <- c(5, 10, 15, 20, 25)
 events_igg <- purrr::imap_dfr(igg_grid, function(igg, i) {
   make_cohort(
-    n = 1L, BSA = 1.8, SEXF = 1L, OCC = 1L, IGG = igg,
+    n = 1L, BSA = 1.8, SEXF = 1L, OCC = 1L, IMMUNOGLOBULIN_G = igg,
     CD19_ABS = 100, label = paste0("IgG = ", igg, " g/L"),
     id_offset = (i - 1L) * 1L
   )
@@ -181,10 +181,10 @@ events_igg <- purrr::imap_dfr(igg_grid, function(igg, i) {
 stopifnot(!anyDuplicated(unique(events_igg[, c("id", "time", "evid")])))
 
 sim_igg <- rxode2::rxSolve(
-  mod |> rxode2::zeroRe(), events = events_igg, keep = c("label", "IGG")
+  mod |> rxode2::zeroRe(), events = events_igg, keep = c("label", "IMMUNOGLOBULIN_G")
 ) |> as.data.frame()
 
-ggplot(sim_igg |> filter(time > 0), aes(time, Cc, colour = factor(IGG))) +
+ggplot(sim_igg |> filter(time > 0), aes(time, Cc, colour = factor(IMMUNOGLOBULIN_G))) +
   geom_line() +
   scale_y_log10() +
   labs(x = "Time (days)", y = "Rituximab concentration (mg/L)",
@@ -205,7 +205,7 @@ the RTC-on-V1 and the (unchanged) elimination rate constant.
 rtc_grid <- 1L:5L
 events_rtc <- purrr::imap_dfr(rtc_grid, function(rtc, i) {
   make_cohort(
-    n = 1L, BSA = 1.8, SEXF = 1L, OCC = rtc, IGG = 10,
+    n = 1L, BSA = 1.8, SEXF = 1L, OCC = rtc, IMMUNOGLOBULIN_G = 10,
     CD19_ABS = 100, label = paste0("Course ", rtc),
     id_offset = (i - 1L) * 1L
   )
@@ -233,7 +233,7 @@ predictive check of the between-subject variability implied by the final model.
 ```{r vpc}
 set.seed(20260709)
 events_vpc <- make_cohort(
-  n = 200L, BSA = 1.8, SEXF = 1L, OCC = 1L, IGG = 10, CD19_ABS = 100,
+  n = 200L, BSA = 1.8, SEXF = 1L, OCC = 1L, IMMUNOGLOBULIN_G = 10, CD19_ABS = 100,
   label = "Reference", id_offset = 0L
 )
 sim_vpc <- rxode2::rxSolve(mod, events = events_vpc, keep = c("label")) |>
@@ -397,7 +397,7 @@ about 15% (base 4.7 L, final 4.1 L). None of the discrepancies exceed 20%.
   pre-treatment baseline (214) and the depleted courses-2-3 medians (~30-40)
   and gives predictions consistent with Figure 3 of the source. Users who
   need the exact pooled median can rescale by adjusting the model's
-  `covariateData[[IGG]]$notes` and `covariateData[[CD19_ABS]]$notes`
+  `covariateData[[IMMUNOGLOBULIN_G]]$notes` and `covariateData[[CD19_ABS]]$notes`
   reference values.
 - **Inter-occasion variability not encoded structurally.** Lioger 2017 Table 2
   reports IOV on V1 (gamma_V1 = 0.33) and on k10 (gamma_k10 = 0.08) that
@@ -413,7 +413,7 @@ about 15% (base 4.7 L, final 4.1 L). None of the discrepancies exceed 20%.
   change between courses (reflecting B-cell depletion and any endogenous-IgG
   response). The vignette simulations hold these covariates constant per
   scenario for illustrative clarity, so the plots isolate one factor at a
-  time; realistic scenarios can pass a time-varying `IGG` / `CD19_ABS`
+  time; realistic scenarios can pass a time-varying `IMMUNOGLOBULIN_G` / `CD19_ABS`
   column via the `rxode2` event table.
 - **Dose as instantaneous IV bolus.** Rituximab is administered clinically
   as a 4-6 hour IV infusion. For a molecule with a ~17-day terminal

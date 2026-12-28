@@ -51,7 +51,7 @@ The same metadata is available programmatically via `rxode2::rxode(readModelDb("
 | `e_wt_q`     | fixed(0.75)  | Table 3 BWT effect on Q (fixed allometric) |
 | `e_wt_vp`    | fixed(0.8)   | Table 3 row header "Vp [mL] 0.8" (fixed; see Assumptions and deviations) |
 | `e_alb_cl`   | -0.736       | Table 3 BALB effect on CL (estimated) |
-| `e_igg_cl`   |  0.347       | Table 3 BIGG effect on CL (estimated) |
+| `e_immunoglobulin_g_cl`   |  0.347       | Table 3 BIGG effect on CL (estimated) |
 | `e_bmi_vc`   | -0.610       | Table 3 BBMI effect on Vc (estimated) |
 | `etalcl` / `etalvc` block | c(0.0910, 0.0630, 0.497) | Table 3 OMEGA(1,1), OMEGA(2,1), OMEGA(2,2) |
 | `etalq`      | 1.07         | Table 3 OMEGA(3,3) |
@@ -73,9 +73,9 @@ set.seed(2017)
 # Per Figure 4 caption: typical = population median (67 kg, BMI 24.7);
 # low-weight scenario = 5th-percentile BWT (46.6 kg) and BMI (18.4 kg/m^2);
 # heavy scenario = 95th-percentile BWT (105.1 kg) and BMI (38.5 kg/m^2).
-# All scenarios hold ALB and IGG at the population medians (41 g/L, 13.7 g/L).
+# All scenarios hold ALB and IMMUNOGLOBULIN_G at the population medians (41 g/L, 13.7 g/L).
 typical_subjects <- tribble(
-  ~treatment,            ~WT,  ~BMI,  ~ALB, ~IGG,
+  ~treatment,            ~WT,  ~BMI,  ~ALB, ~IMMUNOGLOBULIN_G,
   "typical (67 kg)",      67.0, 24.7,  41,   13.7,
   "low-weight (46.6 kg)", 46.6, 18.4,  41,   13.7,
   "heavy (105.1 kg)",    105.1, 38.5,  41,   13.7
@@ -90,7 +90,7 @@ pop_cohort <- tibble(
   WT  = pmin(pmax(rnorm(n_pop, mean = 70.0, sd = 17.6), 34.1), 138),
   BMI = pmin(pmax(rnorm(n_pop, mean = 26.1, sd = 6.18), 14.8), 72.7),
   ALB = pmin(pmax(rnorm(n_pop, mean = 40.7, sd = 4.47), 18.0), 55.0),
-  IGG = pmin(pmax(rlnorm(n_pop, meanlog = log(13.7), sdlog = 0.35), 4.7), 53.5),
+  IMMUNOGLOBULIN_G = pmin(pmax(rlnorm(n_pop, meanlog = log(13.7), sdlog = 0.35), 4.7), 53.5),
   treatment = "virtual cohort (n=200, Table 2 demographics)"
 )
 
@@ -125,7 +125,7 @@ stopifnot(!anyDuplicated(unique(events_pop[, c("id", "time", "evid")])))
 # Population simulation with full IIV for the VPC.
 sim_pop <- rxode2::rxSolve(
   mod, events = events_pop,
-  keep = c("treatment", "WT", "BMI", "ALB", "IGG")
+  keep = c("treatment", "WT", "BMI", "ALB", "IMMUNOGLOBULIN_G")
 ) |> as.data.frame()
 
 # Typical-value (no IIV) simulation for the Figure 4 replication.
@@ -334,7 +334,7 @@ knitr::kable(
   only for CL, Vc, Q, and Vp; no random effect is listed on the absorption-rate
   constant, bioavailability, or lag time, so this packaging treats those three
   as population-typical without IIV.
-- **Virtual cohort distributions.** Continuous covariates (WT, BMI, ALB, IGG)
+- **Virtual cohort distributions.** Continuous covariates (WT, BMI, ALB, IMMUNOGLOBULIN_G)
   are sampled from truncated normal / lognormal distributions whose means and
   standard deviations match Table 2. The source paper does not publish the
   per-subject covariate distributions, so any rank correlation between (e.g.)

@@ -97,9 +97,9 @@ consolidates them.
 | `e_wt_vc`                                                              | 0.828                    | 0.828                    | Table 3 |
 | `e_wt_vc_complex`                                                      | 0.549                    | 0.549                    | Table 3 |
 | `e_wt_p_ige`                                                           | 0.491                    | 0.491                    | Table 3 |
-| `e_ige_cl_ige`                                                         | 0.372                    | 0.372                    | Table 3 |
-| `e_ige_p_ige`                                                          | 0.594                    | 0.594                    | Table 3 |
-| `e_ige_kd0`                                                            | 0.115                    | 0.115                    | Table 3 |
+| `e_immunoglobulin_e_cl_ige`                                                         | 0.372                    | 0.372                    | Table 3 |
+| `e_immunoglobulin_e_p_ige`                                                          | 0.594                    | 0.594                    | Table 3 |
+| `e_immunoglobulin_e_kd0`                                                            | 0.115                    | 0.115                    | Table 3 |
 | `alpha` (Kd ratio exponent)                                            | 0.0902                   | 0.0902                   | Table 3 |
 | `etalka` (variance)                                                    | 2.01 (CV 141%)           | 2.01                     | Table 3 |
 | `etalcl` + `etalvc` block (variance, covariance, variance)             | 0.162; 0.103; 0.0901     | identical                | Table 3 |
@@ -145,7 +145,7 @@ draw_lognormal <- function(n, mean, sd) {
 be_subjects <- tibble(
   id     = seq_len(n_per_cohort),
   WT     = pmax(48, pmin(91, rnorm(n_per_cohort, mean = 71, sd = 12))),
-  IGE    = pmax(47, pmin(620, draw_lognormal(n_per_cohort, mean = 186, sd = 124))),
+  IMMUNOGLOBULIN_E    = pmax(47, pmin(620, draw_lognormal(n_per_cohort, mean = 186, sd = 124))),
   cohort = "Bioequivalence: single 150 mg SC"
 )
 
@@ -165,7 +165,7 @@ be_events <- bind_rows(be_doses, be_obs) |>
 ph3_subjects <- tibble(
   id     = n_per_cohort + seq_len(n_per_cohort),
   WT     = 70,
-  IGE    = 365,
+  IMMUNOGLOBULIN_E    = 365,
   cohort = "Phase III: 300 mg SC q4w (typical)"
 )
 
@@ -185,7 +185,7 @@ ph3_events <- bind_rows(ph3_doses, ph3_obs) |>
 
 # Merge.
 events <- bind_rows(be_events, ph3_events) |>
-  select(id, time, evid, amt, cmt, dvid, WT, IGE, cohort)
+  select(id, time, evid, amt, cmt, dvid, WT, IMMUNOGLOBULIN_E, cohort)
 
 stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 ```
@@ -201,7 +201,7 @@ mod <- readModelDb("Lowe_2009_omalizumab")
 sim <- rxode2::rxSolve(
   mod,
   events     = events,
-  keep       = c("cohort", "WT", "IGE"),
+  keep       = c("cohort", "WT", "IMMUNOGLOBULIN_E"),
   returnType = "data.frame",
   addDosing  = FALSE
 )
@@ -432,11 +432,11 @@ reproduced.
   species is algebraically derived rather than carried as an ODE
   state.
 - **Initial total_target uses observed IGE0, not the model SS.**
-  total_target(0) = (IGE / MW_IgE) * V_E places free IgE exactly at the
+  total_target(0) = (IMMUNOGLOBULIN_E / MW_IgE) * V_E places free IgE exactly at the
   observed baseline at t = 0. Because IgE production and clearance are
   independently parameterised with WT and IgE0 covariates, the
   no-drug typical-value steady state of free IgE is not identically
-  equal to IGE -- the small offset is part of the model's structure
+  equal to IMMUNOGLOBULIN_E -- the small offset is part of the model's structure
   and does not affect the on-treatment predictions.
 - **CV% labels in Table 3.** Lowe 2009 Table 3 reports both the NONMEM
   variance (omega^2) and an approximate %CV "for convenience". For a

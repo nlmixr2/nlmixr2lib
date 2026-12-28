@@ -1,5 +1,5 @@
 names:
-- IGM
+- IMMUNOGLOBULIN_M
 type: continuous
 scope: specific
 units: g/L
@@ -8,9 +8,15 @@ description: 'Serum total immunoglobulin M (IgM) concentration (baseline). Used 
   humoral function -- IgM is the first antibody produced after B-cell activation,
   so circulating IgM reflects ongoing B-cell activity prior to class-switching to
   IgG. Units: SI; canonical as of 2026-06-19. US-convention reporting in mg/dL converts
-  via `IGM_gL = IGM_mgdL * 0.01`. 1 g/L = 100 mg/dL.'
-example_models: Cheng_2026_immunoglobulin.R
-notes: 'Reference: used with power scaling `(IGM / ref)^exponent`. Reference values
+  via `IMMUNOGLOBULIN_M_gL = IgM_mgdL * 0.01`. 1 g/L = 100 mg/dL.'
+source_aliases:
+- alias: IGM
+  note: '`IGM` -- the earlier canonical name, renamed 2026-12-19 so the serum-immunoglobulin
+    family has one spelling (`IMMUNOGLOBULIN_<CLASS>`, after `IMMUNOGLOBULIN_A`).'
+  from: bullet
+example_models:
+- Cheng_2026_immunoglobulin.R
+notes: 'Reference: used with power scaling `(IMMUNOGLOBULIN_M / ref)^exponent`. Reference values
   observed: 0.21 g/L (Cheng 2026, pooled PID + SAD pediatric cohort median). IgM is
   the immune-globulin class produced by activated B cells before class-switching,
   so it remains detectable in patients with hypogammaglobulinaemia who still have

@@ -61,7 +61,7 @@ str(rxode2::rxode(readModelDb("Dimelow_2021_belimumab"))$population)
 | `e_ffm_cl` (FFM exponent on CL and Q) | 0.691 | Table 2; Results text 'exponents for the CL and Q (0.691)' |
 | `e_ffm_vc` (FFM exponent on V1 and V2) | 0.944 | Table 2; Results text 'for V1 and V2 (0.944)' |
 | `e_crcl_cl` (eGFR exponent on CL, reference 105.21) | 0.561 | Table 2: x (BEGFR/105.21)^theta |
-| `e_igg_cl` (IgG exponent on CL, reference 14.5 g/L) | 0.396 | Table 2: x (BIGG/14.5)^theta |
+| `e_immunoglobulin_g_cl` (IgG exponent on CL, reference 14.5 g/L) | 0.396 | Table 2: x (BIGG/14.5)^theta |
 | `e_upcr_cl` (proteinuria exponent on CL, reference 0.132) | 0.184 | Table 2: x (BPROT/0.132)^theta |
 | `e_wbc_vc` (WBC exponent on V1, reference 5.9) | 0.245 | Table 2: x (BWBC/5.9)^theta |
 | `etalcl`, `etalvc` block | 0.0477, 0.0366, 0.0620 | Table 2: omega^2 CL, omega^2 CL/V1, omega^2 V1 |
@@ -157,7 +157,7 @@ make_cohort <- function(n, group, wt, bmi, female_pct, egfr, igg, wbc,
     SEXF = SEXF,
     FFM = ffm_janmahasatian(WT, BMI, SEXF),
     CRCL = rnorm_trunc(n, egfr[1], egfr[2], egfr[3], egfr[4]),
-    IGG = rlnorm_trunc(n, igg[1], igg[2], igg[3], igg[4]),
+    IMMUNOGLOBULIN_G = rlnorm_trunc(n, igg[1], igg[2], igg[3], igg[4]),
     WBC = rlnorm_trunc(n, wbc[1], wbc[2], wbc[3], wbc[4]),
     UPCR_BL = upcr
   )

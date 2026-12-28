@@ -31,12 +31,12 @@ Dimelow_2021_belimumab <- function() {
       notes = "Time-fixed at baseline (BEGFR in Dimelow 2021 Table 2). Power effect (CRCL / 105.21)^0.561 on CL. The estimating equation is not stated in the paper; Table 1 reports the median as 105 mL/min/1.73 m^2.",
       source_name = "BEGFR"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum immunoglobulin G",
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed at baseline (BIGG in Dimelow 2021 Table 2). Power effect (IGG / 14.5)^0.396 on CL; 14.5 g/L is the PLUTO belimumab-arm median (Table 1).",
+      notes = "Time-fixed at baseline (BIGG in Dimelow 2021 Table 2). Power effect (IMMUNOGLOBULIN_G / 14.5)^0.396 on CL; 14.5 g/L is the PLUTO belimumab-arm median (Table 1).",
       source_name = "BIGG"
     ),
     UPCR_BL = list(
@@ -93,7 +93,7 @@ Dimelow_2021_belimumab <- function() {
     e_ffm_cl <- 0.691; label("Power exponent of baseline FFM on CL and Q (unitless)") # Table 2: x (BFFM/34.4)^theta on CL = 0.691
     e_ffm_vc <- 0.944; label("Power exponent of baseline FFM on V1 and V2 (unitless)") # Table 2: x (BFFM/34.4)^theta on V1 = 0.944
     e_crcl_cl <- 0.561; label("Power exponent of baseline eGFR on CL (unitless)") # Table 2: x (BEGFR/105.21)^theta = 0.561
-    e_igg_cl <- 0.396; label("Power exponent of baseline IgG on CL (unitless)") # Table 2: x (BIGG/14.5)^theta = 0.396
+    e_immunoglobulin_g_cl <- 0.396; label("Power exponent of baseline IgG on CL (unitless)") # Table 2: x (BIGG/14.5)^theta = 0.396
     e_upcr_cl <- 0.184; label("Power exponent of baseline urine protein-to-creatinine ratio on CL (unitless)") # Table 2: x (BPROT/0.132)^theta = 0.184
     e_wbc_vc <- 0.245; label("Power exponent of baseline WBC on V1 (unitless)") # Table 2: x (BWBC/5.9)^theta = 0.245
 
@@ -110,7 +110,7 @@ Dimelow_2021_belimumab <- function() {
     ffm_cl <- (FFM / 34.4)^e_ffm_cl
     ffm_vc <- (FFM / 34.4)^e_ffm_vc
     crcl_cl <- (CRCL / 105.21)^e_crcl_cl
-    igg_cl <- (IGG / 14.5)^e_igg_cl
+    igg_cl <- (IMMUNOGLOBULIN_G / 14.5)^e_immunoglobulin_g_cl
     upcr_cl <- (UPCR_BL / 0.132)^e_upcr_cl
     wbc_vc <- (WBC / 5.9)^e_wbc_vc
 

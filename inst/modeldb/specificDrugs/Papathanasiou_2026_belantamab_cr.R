@@ -7,7 +7,7 @@ Papathanasiou_2026_belantamab_cr <- function() {
     "belantamab mafodotin + bortezomib + dexamethasone (BVd) arms of",
     "DREAMM-6 Arm B and DREAMM-7 (n = 349) (Papathanasiou 2026).",
     "logit(prob_cr) = logite0 + e_prior_anticd38_logit *",
-    "PRIOR_ANTICD38 + e_igg_logit * IGG. No exposure measure was",
+    "PRIOR_ANTICD38 + e_immunoglobulin_g_logit * IMMUNOGLOBULIN_G. No exposure measure was",
     "retained: belantamab mafodotin exposure was not significantly",
     "associated with complete response in the combined analysis. There",
     "is no PK layer: exposure, when present, is supplied as data",
@@ -45,7 +45,7 @@ Papathanasiou_2026_belantamab_cr <- function() {
       notes = "18.3% of the pooled population, almost all from DREAMM-6 Arm B (57.0% vs 1.2% in DREAMM-7; Table 1); the authors caution that the effect is confounded with study. Any prior line, not only the last regimen (contrast LAST_PRIOR_ANTICD38).",
       source_name = "Prior anti-CD38 treatment"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline total serum immunoglobulin G",
       units = "g/L",
       type = "continuous",
@@ -77,7 +77,7 @@ Papathanasiou_2026_belantamab_cr <- function() {
     # platelets, 0.22 ng/mL cys-mcMMAF Cmax; 1 otherwise).
     logite0 <- 0.007; label("Logit of the probability with every covariate at zero (unitless)") # Supplementary Table 3 '>=CR' Intercept = 0.007 (RSE 2,802.6%)
     e_prior_anticd38_logit <- -2.28; label("Log-odds shift for prior anti-CD38 therapy (unitless)") # Supplementary Table 3 'Prior anti-CD38 treatment' = -2.280 (RSE 23.6%); OR 0.102
-    e_igg_logit <- -0.034; label("Log-odds change per unit of baseline IgG (1/(g/L))") # Supplementary Table 3 'Baseline IgG' = -0.034 per g/L (RSE 26.7%); OR 0.903 per 3 g/L
+    e_immunoglobulin_g_logit <- -0.034; label("Log-odds change per unit of baseline IgG (1/(g/L))") # Supplementary Table 3 'Baseline IgG' = -0.034 per g/L (RSE 26.7%); OR 0.903 per 3 g/L
 
     # The source likelihood is Bernoulli with no residual error; this
     # placeholder only lets the nlmixr2 observation machinery accept the
@@ -87,7 +87,7 @@ Papathanasiou_2026_belantamab_cr <- function() {
   model({
     logit_p <- logite0 +
       e_prior_anticd38_logit * PRIOR_ANTICD38 +
-      e_igg_logit * IGG
+      e_immunoglobulin_g_logit * IMMUNOGLOBULIN_G
     prob_cr <- expit(logit_p)
     prob_cr ~ add(addSd_prob_cr)
   })

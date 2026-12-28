@@ -36,7 +36,7 @@ Wu_2025_belimumab <- function() {
       notes = "Source column ALBBL. Power effect on CL with reference 41 g/L (Table S2). The main-text Results print the reference as '41.0 g dL-1'; Table S1 reports albumin in g/L (median 41.0, range 18-55), so the unit is g/L.",
       source_name = "ALBBL"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum immunoglobulin G",
       units = "g/L",
       type = "continuous",
@@ -96,7 +96,7 @@ Wu_2025_belimumab <- function() {
     e_ffm_cl <- 0.739; label("Power exponent of fat-free mass on CL and Q (unitless)") # Table S2 theta10 = 0.739 (shared by CL and Q)
     e_ffm_vc <- 0.711; label("Power exponent of fat-free mass on Vc and Vp (unitless)") # Table S2 theta11 = 0.711 (shared by Vc and Vp)
     e_alb_cl <- -1.11; label("Power exponent of baseline albumin on CL (unitless)") # Table S2 theta12 = -1.11 (CL block)
-    e_igg_cl <- 0.313; label("Power exponent of baseline IgG on CL (unitless)") # Table S2 theta13 = 0.313
+    e_immunoglobulin_g_cl <- 0.313; label("Power exponent of baseline IgG on CL (unitless)") # Table S2 theta13 = 0.313
     e_region_china_cl <- 1.28; label("Multiplicative factor on CL for Mainland China participants (unitless)") # Table S2 theta14 = 1.28
     e_region_china_vc <- 1.20; label("Multiplicative factor on Vc for Mainland China participants (unitless)") # Table S2 theta15 = 1.20
     age50_vc <- 2.69; label("Age at half-maximal Vc in the AGE/(AGE + age50_vc) term (year)") # Table S2 theta16 Age row: printed 0.311 is the SE; 95% CI 2.08-3.30 midpoint 2.69, RSE 0.311/2.69 = 11.6%
@@ -122,7 +122,7 @@ Wu_2025_belimumab <- function() {
     ffm_cl <- (FFM / 40.486)^e_ffm_cl
     ffm_vc <- (FFM / 40.486)^e_ffm_vc
     alb_cl <- (ALB / 41)^e_alb_cl
-    igg_cl <- (IGG / 14.7)^e_igg_cl
+    igg_cl <- (IMMUNOGLOBULIN_G / 14.7)^e_immunoglobulin_g_cl
     china_cl <- e_region_china_cl^REGION_CHINA
     china_vc <- e_region_china_vc^REGION_CHINA
     age_vc <- AGE / (AGE + age50_vc)

@@ -144,7 +144,7 @@ Clements_2026_belantamab <- function() {
       type = "continuous",
       notes = "Tested on CL, Vc and Vp (Table S2); no significant effect (Results)."
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum immunoglobulin G",
       units = "g/L",
       type = "continuous",

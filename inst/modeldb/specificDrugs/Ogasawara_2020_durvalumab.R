@@ -35,7 +35,7 @@ Ogasawara_2020_durvalumab <- function() {
       notes = "Power effects on CL (exponent -1.58) and Vc (exponent -0.566), normalized to study-population median 40 g/L. Note: g/L not g/dL; 40 g/L = 4.0 g/dL.",
       source_name = "ALB"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum immunoglobulin G",
       units = "g/L",
       type = "continuous",
@@ -97,7 +97,7 @@ Ogasawara_2020_durvalumab <- function() {
     # Covariate effects on CL (continuous: power model; categorical: multiplicative)
     # From Table 3 footnote b
     e_alb_cl   <- -1.58  ; label("Power exponent of albumin on CL (unitless)")
-    e_igg_cl   <- 0.258  ; label("Power exponent of IgG on CL (unitless)")
+    e_immunoglobulin_g_cl   <- 0.258  ; label("Power exponent of IgG on CL (unitless)")
     e_spdl1_cl <- 0.0617 ; label("Power exponent of soluble PD-L1 on CL (unitless)")
     e_ldh_cl   <- 0.115  ; label("Power exponent of LDH on CL (unitless)")
     e_wt_cl    <- 0.581  ; label("Allometric exponent of body weight on CL (unitless)")
@@ -131,7 +131,7 @@ Ogasawara_2020_durvalumab <- function() {
 
     cl <- exp(lcl + etalcl) *
       (ALB / 40)^e_alb_cl *
-      (IGG / 7.6)^e_igg_cl *
+      (IMMUNOGLOBULIN_G / 7.6)^e_immunoglobulin_g_cl *
       (SPDL1 / 173.8)^e_spdl1_cl *
       (LDH / 216)^e_ldh_cl *
       (WT / 74.7)^e_wt_cl *

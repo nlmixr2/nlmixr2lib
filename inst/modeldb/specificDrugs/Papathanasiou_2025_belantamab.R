@@ -44,12 +44,12 @@ Papathanasiou_2025_belantamab <- function() {
       notes = "Time-fixed baseline (SI units, g/L). Power exponents -0.698 on CL, -0.302 on Vc, +0.567 on Vp; reference 40 g/L per Papathanasiou 2025 typical-patient definition. Source column ALBBL maps to canonical ALB.",
       source_name = "ALBBL"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum immunoglobulin G concentration",
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed baseline. Power exponents +0.170 on CL and +0.192 on Imax; reference 15 g/L per Papathanasiou 2025 typical-patient definition. Source column IGGBL maps to canonical IGG. The published TI50 equation in Table 2 also references an IgG-on-TI50 exponent (theta_TI50_IGGBL), but the parameter table provides no value for it; that term is therefore omitted (see vignette Assumptions and deviations).",
+      notes = "Time-fixed baseline. Power exponents +0.170 on CL and +0.192 on Imax; reference 15 g/L per Papathanasiou 2025 typical-patient definition. Source column IGGBL maps to canonical IMMUNOGLOBULIN_G. The published TI50 equation in Table 2 also references an IgG-on-TI50 exponent (theta_TI50_IGGBL), but the parameter table provides no value for it; that term is therefore omitted (see vignette Assumptions and deviations).",
       source_name = "IGGBL"
     ),
     SBCMA = list(
@@ -142,12 +142,12 @@ Papathanasiou_2025_belantamab <- function() {
     e_alb_vp      <-  0.567;  label("Power exponent of ALB on Vp (unitless)")                                         # Papathanasiou 2025 Table 2: theta_ADC_Vp_ALBBL
     e_sbcma_cl    <-  0.113;  label("Power exponent of SBCMA on CL (unitless)")                                       # Papathanasiou 2025 Table 2: theta_CL_SBCMABL
     e_sbcma_vc    <-  0.0401; label("Power exponent of SBCMA on Vc (unitless)")                                       # Papathanasiou 2025 Table 2: theta_ADC_Vc_SBCMABL
-    e_igg_cl      <-  0.170;  label("Power exponent of IGG on CL (unitless)")                                         # Papathanasiou 2025 Table 2: theta_CL_IGGBL
+    e_immunoglobulin_g_cl      <-  0.170;  label("Power exponent of IMMUNOGLOBULIN_G on CL (unitless)")                                         # Papathanasiou 2025 Table 2: theta_CL_IGGBL
     e_bmi_vc      <- -0.459;  label("Power exponent of BMI on Vc (unitless)")                                         # Papathanasiou 2025 Table 2: theta_ADC_Vc_IBMIBL
     e_race_asian_cl <- 0.913; label("Multiplicative factor of RACE_ASIAN on CL (unitless)")                           # Papathanasiou 2025 Table 2: theta_CL_RACEA
     e_race_black_cl <- 0.861; label("Multiplicative factor of RACE_BLACK on CL (unitless)")                           # Papathanasiou 2025 Table 2: theta_CL_RACEB
     e_combo_imax  <-  1.44;   label("Multiplicative factor of COMBO_BELAMAF on Imax (unitless)")                      # Papathanasiou 2025 Table 2: theta_IMAX_COMBO
-    e_igg_imax    <-  0.192;  label("Power exponent of IGG on Imax (unitless)")                                       # Papathanasiou 2025 Table 2: theta_IMAX_IGGBL
+    e_immunoglobulin_g_imax    <-  0.192;  label("Power exponent of IMMUNOGLOBULIN_G on Imax (unitless)")                                       # Papathanasiou 2025 Table 2: theta_IMAX_IGGBL
     e_sbcma_imax  <-  0.160;  label("Power exponent of SBCMA on Imax (unitless)")                                     # Papathanasiou 2025 Table 2: theta_IMAX_SBCMABL
 
     # Inter-individual variability (Papathanasiou 2025 Table 2). All etas
@@ -178,7 +178,7 @@ Papathanasiou_2025_belantamab <- function() {
     # factor 1.44.
     cl_time_max <- imax *
       e_combo_imax^COMBO_BELAMAF *
-      (IGG   / 15)^e_igg_imax *
+      (IMMUNOGLOBULIN_G   / 15)^e_immunoglobulin_g_imax *
       (SBCMA / 50)^e_sbcma_imax
     cl_time_max_i <- cl_time_max + etacl_time_max
 
@@ -198,7 +198,7 @@ Papathanasiou_2025_belantamab <- function() {
       (WT    / 75)^e_wt_cl_q *
       (ALB   / 40)^e_alb_cl *
       (SBCMA / 50)^e_sbcma_cl *
-      (IGG   / 15)^e_igg_cl *
+      (IMMUNOGLOBULIN_G   / 15)^e_immunoglobulin_g_cl *
       e_race_asian_cl^RACE_ASIAN *
       e_race_black_cl^RACE_BLACK
 

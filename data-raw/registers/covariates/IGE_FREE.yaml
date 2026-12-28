@@ -9,7 +9,7 @@ description: 'Time-varying serum free immunoglobulin E concentration (the unboun
   fraction not in drug-IgE complex) used as the exogenous PD-driver input in PD-only
   IgE-FEV1 (and other anti-IgE biomarker) models that consume free IgE as an externally-supplied
   trajectory rather than computing it from a coupled PK / binding ODE. Per-event-record
-  (one value per PD observation time). Cross-reference: distinct from `IGE` (per-subject
+  (one value per PD observation time). Cross-reference: distinct from `IMMUNOGLOBULIN_E` (per-subject
   baseline total IgE used for power scaling in mechanism-based binding / turnover
   popPK models like Hayashi 2007). For sequential PK-PD use, this column is populated
   from an upstream omalizumab popPK/IgE-binding model (e.g. `modellib("Hayashi_2007_omalizumab")`
@@ -22,7 +22,7 @@ notes: 'Reference: enters directly into the inhibition Hill term `imax * IGE_FRE
   / placebo records (per Zhu 2023 Methods: free IgE equals total IgE before omalizumab
   treatment) so the inhibition term evaluates at the subject''s natural free-IgE level.
   Reference values observed: 16-960 ng/mL range across placebo + omalizumab observations
-  in pediatric Study IA05 (Zhu 2023 Results paragraph). Distinct from `IGE` (baseline
+  in pediatric Study IA05 (Zhu 2023 Results paragraph). Distinct from `IMMUNOGLOBULIN_E` (baseline
   total IgE for power-scaling). The free-IgE-vs-total-IgE distinction is load-bearing
   for anti-IgE drugs: free IgE is the pharmacologically active fraction and the relevant
   PD driver, while total IgE is the assay-reported sum of free + drug-bound IgE that

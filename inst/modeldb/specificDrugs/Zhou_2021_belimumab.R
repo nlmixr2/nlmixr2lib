@@ -34,7 +34,7 @@ Zhou_2021_belimumab <- function() {
       notes = "Source column BALB (baseline albumin). Power-form effect on CL with reference 40 g/L (Zhou 2021 Table 2).",
       source_name = "BALB"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum immunoglobulin G",
       units = "g/L",
       type = "continuous",
@@ -98,7 +98,7 @@ Zhou_2021_belimumab <- function() {
     # Covariate effects on CL (Zhou 2021 Table 2)
     e_ffm_cl  <-  0.673; label("FFM power exponent on CL, reference FFM 40.69 kg (unitless)")           # Table 2: theta7
     e_alb_cl  <- -1.12;  label("Baseline albumin power exponent on CL; reference 40 g/L (unitless)")    # Table 2: theta9
-    e_igg_cl  <-  0.293; label("Baseline IgG power exponent on CL; reference 14.8 g/L (unitless)")      # Table 2: theta10
+    e_immunoglobulin_g_cl  <-  0.293; label("Baseline IgG power exponent on CL; reference 14.8 g/L (unitless)")      # Table 2: theta10
     e_stdy_cl <-  1.63;  label("Multiplicative factor on CL when STUDY_LBSL = 1, studies LBSL01 and LBSL02 (unitless)")  # Table 2: theta11
 
     # Covariate effects on V1 (Zhou 2021 Table 2)
@@ -120,7 +120,7 @@ Zhou_2021_belimumab <- function() {
     # Covariate effects (multiplicative on CL and V1)
     ffm_cl  <- (FFM / 40.69)^e_ffm_cl
     alb_cl  <- (ALB / 40)^e_alb_cl
-    igg_cl  <- (IGG / 14.8)^e_igg_cl
+    igg_cl  <- (IMMUNOGLOBULIN_G / 14.8)^e_immunoglobulin_g_cl
     stdy_cl <- e_stdy_cl^STUDY_LBSL
 
     ffm_vc  <- (FFM / 40.69)^e_ffm_vc

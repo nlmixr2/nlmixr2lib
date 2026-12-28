@@ -49,14 +49,14 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
       ),
       source_name = "BMPROT"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum immunoglobulin G concentration",
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Time-fixed baseline. Two roles: (1) M-protein kill rate constant,",
-        "log(KDEATH) shifted by -0.0884 * (log(IGG) - 2.74), a power model",
+        "log(KDEATH) shifted by -0.0884 * (log(IMMUNOGLOBULIN_G) - 2.74), a power model",
         "centred on exp(2.74) = 15.5 g/L (Table S4; File S2 THETA71); (2)",
         "PK driver, power exponents on CL (0.170) and Imax (0.192) with",
         "reference 15 g/L (File S2 THETA13, THETA119).",
@@ -204,13 +204,13 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
     e_alb_cl <- -0.698039; label("Power exponent of ALB on CL (unitless)") # File S2 THETA10 = -0.698039 (ALBBLonCL)
     e_alb_vc <- -0.301545; label("Power exponent of ALB on V1 (unitless)") # File S2 THETA11 = -0.301545 (ALBBLonV1)
     e_sbcma_cl <- 0.112764; label("Power exponent of SBCMA on CL (unitless)") # File S2 THETA12 = 0.112764 (SBCMABLonCL)
-    e_igg_cl <- 0.169878; label("Power exponent of IGG on CL (unitless)") # File S2 THETA13 = 0.169878 (IGGBLonCL)
+    e_immunoglobulin_g_cl <- 0.169878; label("Power exponent of IMMUNOGLOBULIN_G on CL (unitless)") # File S2 THETA13 = 0.169878 (IGGBLonCL)
     e_bmi_vc <- -0.45933; label("Power exponent of BMI on V1 (unitless)") # File S2 THETA14 = -0.45933 (V1IBMIBL1)
     e_sbcma_vc <- 0.0400974; label("Power exponent of SBCMA on V1 (unitless)") # File S2 THETA15 = 0.0400974 (V1SBCMABL1)
     e_race_asian_cl <- 0.912487; label("Multiplicative factor on CL for Asian race (unitless)") # File S2 THETA116 = 0.912487 (CLFDARACEN1)
     e_race_black_cl <- 0.861015; label("Multiplicative factor on CL for Black race (unitless)") # File S2 THETA117 = 0.861015 (CLFDARACEN2)
     e_combo_imax <- 1.44166; label("Multiplicative factor on Imax for combination therapy (unitless)") # File S2 THETA118 = 1.44166 (IMAXCOMBO1)
-    e_igg_imax <- 0.191848; label("Power exponent of IGG on Imax (unitless)") # File S2 THETA119 = 0.191848 (IMAXIGGBL1)
+    e_immunoglobulin_g_imax <- 0.191848; label("Power exponent of IMMUNOGLOBULIN_G on Imax (unitless)") # File S2 THETA119 = 0.191848 (IMAXIGGBL1)
     e_sbcma_imax <- 0.15972; label("Power exponent of SBCMA on Imax (unitless)") # File S2 THETA120 = 0.15972 (IMAXSBCMABL1)
     e_alb_vp <- 0.566902; label("Power exponent of ALB on V2 (unitless)") # File S2 THETA121 = 0.566902 (V2ALBBL1)
 
@@ -223,12 +223,12 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
     # A50 is linear (File S2: MU_6 = log(TVAL)).
     # ------------------------------------------------------------------
     lkgrow <- -4.7; label("Log M-protein growth rate constant KGR (1/day)") # Table S4 BVd: TVKGR = -4.7 (2.59 %RSE); File S2 THETA63 = -4.7
-    lkd <- -3.06; label("Log M-protein kill rate constant KDEATH at IGG = exp(2.74) g/L (1/day)") # Table S4 BVd: TVKDEATH = -3.06 (2.33 %RSE); File S2 THETA64 = -3.06
+    lkd <- -3.06; label("Log M-protein kill rate constant KDEATH at IMMUNOGLOBULIN_G = exp(2.74) g/L (1/day)") # Table S4 BVd: TVKDEATH = -3.06 (2.33 %RSE); File S2 THETA64 = -3.06
     llambda <- -5.12; label("Log resistance rate constant LAM (1/day)") # Table S4 BVd: TVLAM = -5.12 (1.68 %RSE); File S2 THETA65 = -5.12
     lslope <- 0.398; label("Log slope S of the kill term 1 - exp(-S * C) (mL/ug)") # Table S4 BVd: TVE50 = 0.398 (7.05 %RSE); File S2 THETA69 = 0.398 (LNS)
     la50 <- log(1.07); label("M-protein concentration halving the growth rate, A50 (g/L)") # Table S4 BVd: TVA50 = 1.07 g/L (2.38 %RSE); File S2 THETA68 = 1.07
     ltsmax <- fixed(log(150)); label("Logistic carrying capacity of serum M-protein (g/L)") # File S2 $DES: KGR * (1 - A(4)/150); not estimated
-    e_igg_kd <- -0.0884; label("Coefficient of log(IGG) - 2.74 on log KDEATH (unitless)") # Table S4 BVd: IGGBL on KDEATH = -0.0884 (43 %RSE); File S2 THETA71, KDEATH_IGGBL = THETA71 * (log(IGGBL) - 2.74)
+    e_immunoglobulin_g_kd <- -0.0884; label("Coefficient of log(IMMUNOGLOBULIN_G) - 2.74 on log KDEATH (unitless)") # Table S4 BVd: IGGBL on KDEATH = -0.0884 (43 %RSE); File S2 THETA71, KDEATH_IGGBL = THETA71 * (log(IGGBL) - 2.74)
 
     # ------------------------------------------------------------------
     # Inter-individual variability. PK etas are not reported by Carreno
@@ -269,10 +269,10 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
     # 1. PK driver (File S2 $PK). Imax takes its covariates before the
     #    additive eta; COMBO_BELAMAF = 1 for BVd.
     cl_time_max_i <- cl_time_max * e_combo_imax^COMBO_BELAMAF *
-      (IGG / 15)^e_igg_imax * (SBCMA / 50)^e_sbcma_imax + etacl_time_max
+      (IMMUNOGLOBULIN_G / 15)^e_immunoglobulin_g_imax * (SBCMA / 50)^e_sbcma_imax + etacl_time_max
     cl_t50_i <- exp(lcl_t50 + etalcl_t50)
     cl_base <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl_q * (ALB / 40)^e_alb_cl *
-      (SBCMA / 50)^e_sbcma_cl * (IGG / 15)^e_igg_cl *
+      (SBCMA / 50)^e_sbcma_cl * (IMMUNOGLOBULIN_G / 15)^e_immunoglobulin_g_cl *
       e_race_asian_cl^RACE_ASIAN * e_race_black_cl^RACE_BLACK
     cl <- cl_base * exp(cl_time_max_i * t^cl_time_hill / (cl_t50_i^cl_time_hill + t^cl_time_hill))
     vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc_vp * (ALB / 40)^e_alb_vc *
@@ -287,7 +287,7 @@ Carreno_2026_belantamab_mprotein_bvd <- function() {
     # 2. M-protein parameters (File S2 TUMOR MODEL block). The IgG effect
     #    is additive on log KDEATH, centred on log(IgG) = 2.74.
     kgrow <- exp(lkgrow + etalkgrow)
-    kd <- exp(lkd + e_igg_kd * (log(IGG) - 2.74) + etalkd)
+    kd <- exp(lkd + e_immunoglobulin_g_kd * (log(IMMUNOGLOBULIN_G) - 2.74) + etalkd)
     lambda <- exp(llambda + etallambda)
     slope <- exp(lslope + etalslope)
     a50 <- exp(la50 + etala50)

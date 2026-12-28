@@ -1,5 +1,5 @@
 names:
-- IGG
+- IMMUNOGLOBULIN_G
 type: continuous
 scope: general
 units: g/L
@@ -7,10 +7,14 @@ description: 'Serum total immunoglobulin G concentration (baseline or time-varyi
   Used in mAb PK analyses as a competition-for-FcRn-recycling covariate on therapeutic-mAb
   clearance -- high endogenous IgG is hypothesized to displace the therapeutic mAb
   from FcRn salvage and increase its catabolic clearance. Units: SI; canonical as
-  of 2026-06-19. US-convention papers report in mg/dL; convert via `IGG_gL = IGG_mgdL
-  * 0.01` on data ingestion. 1 g/L = 100 mg/dL. Models calibrated to mg/dL must apply
-  an inline conversion in `model` (e.g., `igg_mgdL <- IGG * 100`).'
+  of 2026-06-19. US-convention papers report in mg/dL; convert via `IMMUNOGLOBULIN_G_gL
+  = IgG_mgdL * 0.01` on data ingestion. 1 g/L = 100 mg/dL. Models calibrated to mg/dL must apply
+  an inline conversion in `model` (e.g., `igg_mgdL <- IMMUNOGLOBULIN_G * 100`).'
 source_aliases:
+- alias: IGG
+  note: '`IGG` -- the earlier canonical name, renamed 2026-12-19 so the serum-immunoglobulin
+    family has one spelling (`IMMUNOGLOBULIN_<CLASS>`, after `IMMUNOGLOBULIN_A`).'
+  from: bullet
 - alias: BIGG
   note: '`BIGG` (baseline IgG) -- used in `Zhou_2021_belimumab.R`.'
   from: bullet
@@ -27,14 +31,23 @@ example_models:
 - Papathanasiou_2026_belantamab_cr.R
 - Papathanasiou_2026_belantamab_cr_dreamm7.R
 - Dimelow_2021_belimumab.R
-notes: 'Reference: used with power scaling `(IGG / ref)^exponent`. Reference values
+- BravoPadros_2026_odronextamab.R
+- Dumas_2026_immunoglobulin_allometryEstimated.R
+- Dumas_2026_immunoglobulin_allometryFixed.R
+- Lioger_2017_rituximab.R
+- Ogasawara_2020_durvalumab.R
+- Papathanasiou_2025_belantamab.R
+- Rathi_2021_belantamab.R
+- Wu_2025_belimumab.R
+- Wu_2026_belimumab.R
+notes: 'Reference: used with power scaling `(IMMUNOGLOBULIN_G / ref)^exponent`. Reference values
   observed: 14.8 g/L (Zhou 2021), 9.65 g/L (Yang 2021). Mechanistically meaningful
   for monoclonal-antibody PK because endogenous IgG competes with the therapeutic
-  mAb for FcRn-mediated recycling. The per-model `covariateData[[IGG]]$units` field
+  mAb for FcRn-mediated recycling. The per-model `covariateData[[IMMUNOGLOBULIN_G]]$units` field
   is load-bearing (1 g/L ~= 100 mg/dL). Baseline-vs-time-varying status documented
-  in `covariateData[[IGG]]$notes`. Distinct from `ligg0` / IgG-as-a-state in mechanistic
+  in `covariateData[[IMMUNOGLOBULIN_G]]$notes`. Distinct from `ligg0` / IgG-as-a-state in mechanistic
   FcRn-competition TMDD models (e.g., `Valenzuela_2025_nipocalimab.R`), where IgG
-  is a dynamic state, not a baseline covariate; use `IGG` only when the source paper
+  is a dynamic state, not a baseline covariate; use `IMMUNOGLOBULIN_G` only when the source paper
   treats IgG as a static (baseline) covariate column.'
 gloss: canonical for serum immunoglobulin G
 section: Renal-replacement-therapy (RRT) family -- section-header policy

@@ -58,7 +58,7 @@ Rathi_2021_belantamab <- function() {
       notes = "Time-fixed baseline, centred at 100 ng/mL. Power exponents 0.126 on ADC CL (Table 1) and 0.131 on the cys-mcMMAF central volume (Table S4). Missing values were imputed at the study-specific median in the source analysis.",
       source_name = "BSBCMA"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum immunoglobulin G",
       units = "g/L",
       type = "continuous",
@@ -142,7 +142,7 @@ Rathi_2021_belantamab <- function() {
     e_alb_vc <- -0.471; label("Power exponent of albumin on ADC V1 (unitless)") # Table 1 theta_V1_BALB -0.47; control stream THETA(13) -0.471
     e_sexm_vc <- 1.14; label("Multiplicative factor on ADC V1 for males (unitless)") # Table 1 theta_V1_SEX 1.14; control stream THETA(14)
     e_sbcma_cl <- 0.126; label("Power exponent of sBCMA on ADC CL (unitless)") # Table 1 theta_CL_BSBCMA 0.13; control stream THETA(15) 0.126
-    e_igg_cl <- 0.127; label("Power exponent of IgG on ADC CL (unitless)") # Table 1 theta_CL_BIGG 0.13; control stream THETA(16) 0.127
+    e_immunoglobulin_g_cl <- 0.127; label("Power exponent of IgG on ADC CL (unitless)") # Table 1 theta_CL_BIGG 0.13; control stream THETA(16) 0.127
     e_dose_low_vp <- 0.129; label("Multiplicative factor on ADC V2 for a dose below 1 mg/kg (unitless)") # Table 1 theta_V2_ADOSE<1 0.13; control stream THETA(20) 0.129
     e_dose_low_cl <- 0.623; label("Multiplicative factor on ADC CL for a dose below 1 mg/kg (unitless)") # Table 1 theta_CL_ADOSE<1 0.62; control stream THETA(21) 0.623
     e_study_dreamm1_vc <- 0.66; label("Multiplicative factor on ADC V1 for DREAMM-1 (unitless)") # Table 1 theta_V1_DREAMM1 0.66; control stream THETA(22)
@@ -176,7 +176,7 @@ Rathi_2021_belantamab <- function() {
     # exposure measures'); the model output is linear in DAR0.
     mdar <- fixed(3.93); label("Drug product drug-to-antibody ratio at the time of dosing, DAR0 (unitless)") # back-solved from Results cys-mcMMAF Cavg 217 pg/mL; not printed in the source
     e_sbcma_vc_mcmmaf <- 0.131; label("Power exponent of sBCMA on the cys-mcMMAF central volume (unitless)") # Table S4 theta_V3_BSBCMA 0.131
-    e_igg_vc_mcmmaf <- 0.154; label("Power exponent of IgG on the cys-mcMMAF central volume (unitless)") # Table S4 theta_V3_BIGG 0.154
+    e_immunoglobulin_g_vc_mcmmaf <- 0.154; label("Power exponent of IgG on the cys-mcMMAF central volume (unitless)") # Table S4 theta_V3_BIGG 0.154
     e_study_dreamm1_vc_mcmmaf <- 0.507; label("Fractional shift in the cys-mcMMAF central volume for DREAMM-1 (unitless)") # Table S4 'Effect of DREAMM1/BMA117159 on V3' 0.507, applied as (1 + theta)
     # DREAMM-1 cys-mcMMAF was measured with the VALA assay; Methods equation 1
     # maps the PKC-scale prediction onto it, Conc_VALA = 1.486 * Conc_PKC -
@@ -248,7 +248,7 @@ Rathi_2021_belantamab <- function() {
     cl_base <- exp(lcl + etalcl) *
       (ALB / 40)^e_alb_cl *
       (SBCMA / 100)^e_sbcma_cl *
-      (IGG / 10)^e_igg_cl *
+      (IMMUNOGLOBULIN_G / 10)^e_immunoglobulin_g_cl *
       (WT / 75)^e_wt_cl *
       e_dose_low_cl^DOSE_LOW *
       e_study_dreamm1_cl^STUDY_DREAMM1
@@ -296,7 +296,7 @@ Rathi_2021_belantamab <- function() {
     cl_mcmmaf <- exp(lcl_mcmmaf + etalcl_mcmmaf + iov_cl_mcmmaf)
     vc_mcmmaf <- exp(lvc_mcmmaf + etalvc_mcmmaf + iov_vc_mcmmaf) *
       (SBCMA / 100)^e_sbcma_vc_mcmmaf *
-      (IGG / 10)^e_igg_vc_mcmmaf *
+      (IMMUNOGLOBULIN_G / 10)^e_immunoglobulin_g_vc_mcmmaf *
       (1 + e_study_dreamm1_vc_mcmmaf * STUDY_DREAMM1)
     k12_mcmmaf <- exp(lk12_mcmmaf)
     k21_mcmmaf <- exp(lk21_mcmmaf + etalk21_mcmmaf)

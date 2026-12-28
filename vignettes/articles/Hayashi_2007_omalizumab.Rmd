@@ -75,8 +75,8 @@ collects them for review.
 | `lkd0` (Kd at X_TX = X_TE)                       | 1.07 nM              | log(1.07) nM       | Table 3 |
 | `e_wt_cl` (BW exponent on CL_X)                  | 0.911                | 0.911              | Table 3 |
 | `e_wt_vc` (BW exponent on V_X)                   | 0.658                | 0.658              | Table 3 |
-| `e_ige_cl_ige` (IgE0 exponent on CL_E)           | −0.281               | −0.281             | Table 3 |
-| `e_ige_p_ige` (IgE0 exponent on P_E)             | 0.657                | 0.657              | Table 3 |
+| `e_immunoglobulin_e_cl_ige` (IgE0 exponent on CL_E)           | −0.281               | −0.281             | Table 3 |
+| `e_immunoglobulin_e_p_ige` (IgE0 exponent on P_E)             | 0.657                | 0.657              | Table 3 |
 | `alpha` (concentration dependence on Kd)         | 0.157                | 0.157              | Table 3 |
 | `etalka`                                         | CV 39.9%             | ω² = 0.14773       | Table 3 |
 | `etalcl`                                         | CV 20.3%             | ω² = 0.04038       | Table 3 |
@@ -114,7 +114,7 @@ make_cohort <- function(n, dose_mg, id_offset = 0L) {
     id    = id_offset + seq_len(n),
     dose  = dose_mg,
     WT    = pmax(45, pmin(80, rnorm(n, mean = 62.5, sd = 6.4))),
-    IGE   = pmax(200, pmin(2200,
+    IMMUNOGLOBULIN_E   = pmax(200, pmin(2200,
               exp(rnorm(n, mean = log(811) - 0.5 * log(1 + (473 / 811)^2),
                           sd = sqrt(log(1 + (473 / 811)^2))))))
   )
@@ -137,7 +137,7 @@ events <- cohorts |>
     et_obj$dvid  <- ifelse(et_obj$evid == 0L, 1L, NA_integer_)
     et_obj$id    <- row$id
     et_obj$WT    <- row$WT
-    et_obj$IGE   <- row$IGE
+    et_obj$IMMUNOGLOBULIN_E   <- row$IMMUNOGLOBULIN_E
     et_obj$dose  <- row$dose
     et_obj
   }) |>
@@ -152,7 +152,7 @@ stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 ```{r simulate}
 mod <- readModelDb("Hayashi_2007_omalizumab")
 sim <- rxode2::rxSolve(mod, events = events,
-                       keep = c("dose", "WT", "IGE"),
+                       keep = c("dose", "WT", "IMMUNOGLOBULIN_E"),
                        returnType = "data.frame", addDosing = FALSE)
 sim$dose_label <- factor(paste0(sim$dose, " mg"),
                          levels = paste0(study_1101_doses, " mg"))
@@ -280,7 +280,7 @@ concentration is `(P_E / CL_E) · MW_IgE` =
 reference value is 482.4 ng/mL — a small (~12%) intentional offset
 because P_E and CL_E are independently estimated and not constrained to
 reproduce IgE0 at steady state. With the model's initial condition
-`X_TE(0) = (IGE / MW_IgE)·V_E`, free IgE starts at the observed
+`X_TE(0) = (IMMUNOGLOBULIN_E / MW_IgE)·V_E`, free IgE starts at the observed
 baseline and drifts toward the model SS over the first few days when
 there is no drug; once dosing begins the binding kinetics dominate
 this small drift.
@@ -291,7 +291,7 @@ ev_nodose <- rxode2::et(seq(0, 30, by = 1), cmt = "central") |>
   as.data.frame() |>
   dplyr::mutate(dvid = 1L)
 sim_nodose <- rxode2::rxSolve(mod_typ, events = ev_nodose,
-                              params = c(WT = 61.1, IGE = 482.4),
+                              params = c(WT = 61.1, IMMUNOGLOBULIN_E = 482.4),
                               returnType = "data.frame", addDosing = FALSE)
 ggplot(sim_nodose, aes(time, freeIgE)) +
   geom_line() +
@@ -350,7 +350,7 @@ ggplot(sim_nodose, aes(time, freeIgE)) +
   in the model-building cohort; the population metadata records the
   cohort as 100% Asian (Japanese) accordingly.
 - **Initial total_target uses observed IGE0, not the model SS.** As
-  described in the Mechanism-check section, initialising at IGE causes
+  described in the Mechanism-check section, initialising at IMMUNOGLOBULIN_E causes
   a small pre-treatment drift before binding dominates. Users wanting a
   steady-state initialisation can override
   `inits = c(total_target = p_ige / cl_ige * v_ige)` after computing `p_ige`,

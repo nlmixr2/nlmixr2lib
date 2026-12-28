@@ -46,7 +46,7 @@ Yapa_2016_belimumab <- function() {
       notes = "In the full covariate model only: power effect on CL, (BCRC/91.7)^-0.0444; removed by backward elimination and absent from the reduced model (Supplementary Table 1S).",
       source_name = "BCRC"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum immunoglobulin G",
       units = "g/L",
       type = "continuous",

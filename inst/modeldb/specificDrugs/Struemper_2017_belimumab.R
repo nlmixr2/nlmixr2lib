@@ -38,12 +38,12 @@ Struemper_2017_belimumab <- function() {
       notes = "Baseline albumin (BALB in the source NONMEM code); estimated power effect on CL with reference 41 g/L (population median). Renamed from source column BALB to canonical ALB per covariate-columns.md.",
       source_name = "BALB"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum immunoglobulin G",
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline IgG (BIGG in the source NONMEM code); estimated power effect on CL with reference 13.7 g/L (population median). Renamed from source column BIGG to canonical IGG per covariate-columns.md.",
+      notes = "Baseline IgG (BIGG in the source NONMEM code); estimated power effect on CL with reference 13.7 g/L (population median). Renamed from source column BIGG to canonical IMMUNOGLOBULIN_G per covariate-columns.md.",
       source_name = "BIGG"
     )
   )
@@ -93,7 +93,7 @@ Struemper_2017_belimumab <- function() {
 
     # Estimated covariate effects on CL and Vc (Struemper 2017 Table 3)
     e_alb_cl <- -0.736;  label("Power exponent of baseline albumin on CL; reference 41 g/L (unitless)")                     # Table 3 BALB effect on CL
-    e_igg_cl <-  0.347;  label("Power exponent of baseline IgG on CL; reference 13.7 g/L (unitless)")                       # Table 3 BIGG effect on CL
+    e_immunoglobulin_g_cl <-  0.347;  label("Power exponent of baseline IgG on CL; reference 13.7 g/L (unitless)")                       # Table 3 BIGG effect on CL
     e_bmi_vc <- -0.610;  label("Power exponent of baseline BMI on Vc, reference 24.7 kg/m^2 (unitless)")                    # Table 3 BBMI effect on Vc
 
     # Inter-individual variability (Struemper 2017 Table 3)
@@ -113,7 +113,7 @@ Struemper_2017_belimumab <- function() {
   model({
     # Individual PK parameters with allometric BWT scaling and estimated covariate effects
     ka   <- exp(lka)
-    cl   <- exp(lcl + etalcl) * (WT / 67)^e_wt_cl * (ALB / 41)^e_alb_cl * (IGG / 13.7)^e_igg_cl
+    cl   <- exp(lcl + etalcl) * (WT / 67)^e_wt_cl * (ALB / 41)^e_alb_cl * (IMMUNOGLOBULIN_G / 13.7)^e_immunoglobulin_g_cl
     vc   <- exp(lvc + etalvc) * (WT / 67)^e_wt_vc * (BMI / 24.7)^e_bmi_vc
     q    <- exp(lq  + etalq)  * (WT / 67)^e_wt_q
     vp   <- exp(lvp + etalvp) * (WT / 67)^e_wt_vp

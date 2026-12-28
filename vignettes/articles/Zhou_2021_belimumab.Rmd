@@ -81,7 +81,7 @@ column ("run613") of Zhou 2021 Table 2 unless otherwise noted.
 | `lvp` (V2, L) | log(2.318) | Table 2: θ4 = 2318 mL |
 | `e_ffm_cl` (FFM exponent on CL) | 0.673 | Table 2: θ7 |
 | `e_alb_cl` (BALB exponent on CL) | -1.12 | Table 2: θ9 |
-| `e_igg_cl` (BIGG exponent on CL) | 0.293 | Table 2: θ10 |
+| `e_immunoglobulin_g_cl` (BIGG exponent on CL) | 0.293 | Table 2: θ10 |
 | `e_stdy_cl` (LBSL01/02 multiplier on CL) | 1.63 | Table 2: θ11 |
 | `e_ffm_vc` (FFM exponent on V1) | 0.891 | Table 2: θ8 |
 | `e_stdy_vc` (LBSL01/02 multiplier on V1) | 1.26 | Table 2: θ12 |
@@ -137,14 +137,14 @@ make_cohort <- function(n,
   AGE <- rtri(n, age_range[1], age_median, age_range[2])
   WT  <- rtri(n, wt_range[1],  wt_median,  wt_range[2])
   FFM <- rtri(n, ffm_range[1], ffm_median, ffm_range[2])
-  IGG <- rlnorm(n, meanlog = log(igg_median), sdlog = 0.30)
+  IMMUNOGLOBULIN_G <- rlnorm(n, meanlog = log(igg_median), sdlog = 0.30)
   ALB <- pmin(55, pmax(20, rnorm(n, mean = alb_median, sd = 4)))
   data.frame(
     id        = id_offset + seq_len(n),
     AGE       = AGE,
     WT        = WT,
     FFM       = FFM,
-    IGG       = IGG,
+    IMMUNOGLOBULIN_G       = IMMUNOGLOBULIN_G,
     ALB       = ALB,
     SEXF      = as.integer(runif(n) < sex_female_pct / 100),
     RACE_ASIAN_NORTHEAST = as.integer(runif(n) < race_neas_pct / 100),

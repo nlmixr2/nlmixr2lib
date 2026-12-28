@@ -95,13 +95,13 @@ Li_2024_rituximab <- function() {
       type = "continuous",
       notes = "Baseline characteristic summarized in Supplementary Table S3 (median 0.76, IQR 0.69-0.83 mg/L); not retained in final K-PD model."
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum total immunoglobulin G",
       units = "g/L",
       type = "continuous",
       notes = "Baseline characteristic summarized in Supplementary Table S3 (4.91 +/- 2.11 g/L); not retained in final K-PD model."
     ),
-    IGM = list(
+    IMMUNOGLOBULIN_M = list(
       description = "Baseline serum total immunoglobulin M",
       units = "g/L",
       type = "continuous",

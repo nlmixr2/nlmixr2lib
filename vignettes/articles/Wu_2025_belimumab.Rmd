@@ -107,7 +107,7 @@ the SC dose is 200 mg every 7 days.
 ```{r typical-cavg}
 typ_cl <- function(ffm, alb, igg, china) {
   exp(ini_pk[["lcl"]]) * (ffm / 40.486)^ini_pk[["e_ffm_cl"]] *
-    (alb / 41)^ini_pk[["e_alb_cl"]] * (igg / 14.7)^ini_pk[["e_igg_cl"]] *
+    (alb / 41)^ini_pk[["e_alb_cl"]] * (igg / 14.7)^ini_pk[["e_immunoglobulin_g_cl"]] *
     ini_pk[["e_region_china_cl"]]^china
 }
 fsc <- plogis(ini_pk[["logitfdepot"]])
@@ -169,7 +169,7 @@ ev_f <- rbind(
 )
 ev_f$FFM <- 40.486
 ev_f$ALB <- 41
-ev_f$IGG <- 14.7
+ev_f$IMMUNOGLOBULIN_G <- 14.7
 ev_f$AGE <- 40
 ev_f$REGION_CHINA <- 0
 sim_f <- rxode2::rxSolve(rxode2::zeroRe(ui_pk), ev_f, returnType = "data.frame")
@@ -204,7 +204,7 @@ make_cohort <- function(n, region, bw, alb, igg, ffm_med, bw_med, age_med, age_s
     WT = wt,
     FFM = wt * ffm_med / bw_med,
     ALB = draw_lnorm(n, alb[1], alb[2], alb[3]),
-    IGG = draw_lnorm(n, igg[1], igg[2], igg[3]),
+    IMMUNOGLOBULIN_G = draw_lnorm(n, igg[1], igg[2], igg[3]),
     AGE = pmin(pmax(rnorm(n, age_med, age_sd), 18), 77),
     REGION_CHINA = as.integer(region == "Mainland Chinese")
   )
@@ -229,7 +229,7 @@ cohort |>
   group_by(region) |>
   filter(route == "IV 10 mg/kg Q4W") |>
   summarise(
-    across(c(WT, FFM, ALB, IGG, AGE), ~ round(median(.x), 1)),
+    across(c(WT, FFM, ALB, IMMUNOGLOBULIN_G, AGE), ~ round(median(.x), 1)),
     .groups = "drop"
   ) |>
   knitr::kable(caption = "Median covariates of the virtual cohorts (compare Table 4).")
@@ -258,7 +258,7 @@ obs <- cohort |>
 
 events <- bind_rows(dose_iv, dose_sc, obs) |>
   arrange(id, time, desc(evid)) |>
-  select(id, time, amt, rate, cmt, evid, FFM, ALB, IGG, AGE, REGION_CHINA, WT, arm, region, route)
+  select(id, time, amt, rate, cmt, evid, FFM, ALB, IMMUNOGLOBULIN_G, AGE, REGION_CHINA, WT, arm, region, route)
 
 rxode2::rxSetSeed(20250125)
 sim <- rxode2::rxSolve(ui_pk, events,

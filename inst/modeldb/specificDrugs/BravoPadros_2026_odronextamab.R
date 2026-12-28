@@ -37,7 +37,7 @@ BravoPadros_2026_odronextamab <- function() {
       notes = "Power effect (one shared exponent) on Vc and Vp with reference 38.7 g/L (Appendix S1: V_ALB * (LOG(ALBU) - LOG(MED_ALB)), ALBU = ALBBL). The paper keeps baseline albumin (on the volumes) and time-varying albumin (on CL) as separate data columns.",
       source_name = "ALBBL"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline serum immunoglobulin G",
       units = "g/L",
       type = "continuous",
@@ -152,7 +152,7 @@ BravoPadros_2026_odronextamab <- function() {
     # covariate / median, categorical ones as fractional changes (1 + theta).
     e_wt_cl <- 0.854; label("Power exponent of baseline weight on CL (unitless)") # Table 2: body weight effect on CL = 0.854
     e_alb_cl <- -0.933; label("Power exponent of time-varying albumin on CL (unitless)") # Table 2: albumin effect on CL = -0.933
-    e_igg_cl <- 0.118; label("Power exponent of baseline IgG on CL (unitless)") # Table 2: IgG effect on CL = 0.118
+    e_immunoglobulin_g_cl <- 0.118; label("Power exponent of baseline IgG on CL (unitless)") # Table 2: IgG effect on CL = 0.118
     e_ifng_cl <- 0.0274; label("Power exponent of baseline IFN gamma on CL (unitless)") # Table 2: IFN gamma effect on CL = 0.0274
     e_il10_cl <- -0.0717; label("Power exponent of baseline IL-10 on CL (unitless)") # Table 2: IL-10 effect on CL = -0.0717
     e_wt_vc_vp <- 0.372; label("Power exponent of baseline weight on Vc and Vp (unitless)") # Table 2: body weight effect on Vc and Vp = 0.372
@@ -184,12 +184,12 @@ BravoPadros_2026_odronextamab <- function() {
     # source medians use: lymphocytes cells/uL -> 10^9/L; IgG g/L -> umol/L
     # at an assumed IgG molar mass of 150 kDa.
     lymph_e9 <- LYMPH_ABS / 1000
-    igg_umol <- IGG * 1e6 / 150000
+    igg_umol <- IMMUNOGLOBULIN_G * 1e6 / 150000
 
     cl <- exp(lcl) *
       (WT / 72.6)^e_wt_cl *
       (ALB / 38.7)^e_alb_cl *
-      (igg_umol / 38.2)^e_igg_cl *
+      (igg_umol / 38.2)^e_immunoglobulin_g_cl *
       (IFNG / 3.66)^e_ifng_cl *
       (IL10 / 3.01)^e_il10_cl
 

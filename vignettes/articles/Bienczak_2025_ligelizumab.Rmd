@@ -96,12 +96,12 @@ n_subj <- 500
 WT  <- pmin(pmax(rlnorm(n_subj, meanlog = log(73), sdlog = 0.25), 40), 180)
 
 # Baseline total IgE log-normal around 95 IU/mL (median in adult CSU)
-IGE <- pmin(pmax(rlnorm(n_subj, meanlog = log(95), sdlog = 1.1), 1), 12000)
+IMMUNOGLOBULIN_E <- pmin(pmax(rlnorm(n_subj, meanlog = log(95), sdlog = 1.1), 1), 12000)
 
 pop <- data.frame(
   ID          = seq_len(n_subj),
   WT          = WT,
-  IGE         = IGE,
+  IMMUNOGLOBULIN_E         = IMMUNOGLOBULIN_E,
   ADA_POS     = 0L,
   DIS_HEALTHY = 0L,
   STUDY_C2201 = 0L
@@ -157,7 +157,7 @@ events <- bind_rows(
 )
 stopifnot(!anyDuplicated(unique(events[, c("ID", "TIME", "EVID")])))
 
-sim <- rxode2::rxSolve(mod, events = events, keep = c("dose_group", "WT", "IGE")) |>
+sim <- rxode2::rxSolve(mod, events = events, keep = c("dose_group", "WT", "IMMUNOGLOBULIN_E")) |>
   as.data.frame()
 ```
 
@@ -205,9 +205,9 @@ ige_summary <- sim |>
   filter(dose_group == "72 mg q4w", time == 140) |>
   mutate(
     ige_group = case_when(
-      IGE <  40           ~ "Low (<40 IU/mL)",
-      IGE >= 40 & IGE < 300 ~ "Moderate (40-300 IU/mL)",
-      IGE >= 300          ~ "High (>=300 IU/mL)"
+      IMMUNOGLOBULIN_E <  40           ~ "Low (<40 IU/mL)",
+      IMMUNOGLOBULIN_E >= 40 & IMMUNOGLOBULIN_E < 300 ~ "Moderate (40-300 IU/mL)",
+      IMMUNOGLOBULIN_E >= 300          ~ "High (>=300 IU/mL)"
     ),
     ige_group = factor(ige_group,
                        levels = c("Low (<40 IU/mL)",

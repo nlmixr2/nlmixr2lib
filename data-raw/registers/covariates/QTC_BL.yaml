@@ -10,7 +10,7 @@ description: 'Subject''s pre-dose baseline QT interval corrected for heart rate,
   method (Bazett, Fridericia, individual, study-population-specific) is model-specific
   and documented per-model in `covariateData[[QTC_BL]]$notes`; the canonical name
   does NOT carry the correction method, on the same precedent as `HGB_BL` (units /
-  convention documented per-model) and `IGG` (units documented per-model). Distinct
+  convention documented per-model) and `IMMUNOGLOBULIN_G` (units documented per-model). Distinct
   from `HR` (heart rate at observation, beats/min) and `BODYTEMP` (vital-sign covariate):
   `QTC_BL` is a derived per-subject ECG summary statistic, not a per-observation vital-sign
   reading. Units: the standard ECG / QT interval unit; document the correction method

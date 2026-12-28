@@ -22,7 +22,7 @@ Bienczak_2025_ligelizumab <- function() {
       notes = "Used for allometric scaling on CL/F, Q/F (exponent 0.993, fixed) and Vc/F, Vp/F (exponent 0.597, fixed), centered at 70 kg.",
       source_name = "WT"
     ),
-    IGE = list(
+    IMMUNOGLOBULIN_E = list(
       description = "Baseline serum total immunoglobulin E concentration",
       units = "IU/mL",
       type = "continuous",
@@ -85,8 +85,8 @@ Bienczak_2025_ligelizumab <- function() {
     e_wt_vc_vp <- fixed(0.597); label("Shared allometric exponent on Vc/F and Vp/F (unitless)") # Table S6 weight on Vc/F and Vp/F, footnote d (fixed)
 
     # Power covariate effects on continuous IgE (centered at 90 IU/mL per Table S6 footnote a)
-    e_ige_cl <-  0.106;   label("Power exponent of baseline IgE on CL/F (unitless)")  # Table S6 IgE on CL/F
-    e_ige_vp <- -0.0816;  label("Power exponent of baseline IgE on Vp/F (unitless)")  # Table S6 IgE on Vp/F
+    e_immunoglobulin_e_cl <-  0.106;   label("Power exponent of baseline IgE on CL/F (unitless)")  # Table S6 IgE on CL/F
+    e_immunoglobulin_e_vp <- -0.0816;  label("Power exponent of baseline IgE on Vp/F (unitless)")  # Table S6 IgE on Vp/F
 
     # Categorical / binary covariate effects (log-additive on the structural parameter)
     e_ada_pos_cl     <-  0.243;  label("Effect of ever-positive ADA on CL/F, log-additive (unitless)")          # Table S6 ADA-positive on CL/F
@@ -114,8 +114,8 @@ Bienczak_2025_ligelizumab <- function() {
     # Power form for body weight (centered 70 kg) and baseline IgE (centered 90 IU/mL)
     wt_cl_q  <- (WT  / 70)^e_wt_cl_q
     wt_vc_vp <- (WT  / 70)^e_wt_vc_vp
-    ige_cl   <- (IGE / 90)^e_ige_cl
-    ige_vp   <- (IGE / 90)^e_ige_vp
+    ige_cl   <- (IMMUNOGLOBULIN_E / 90)^e_immunoglobulin_e_cl
+    ige_vp   <- (IMMUNOGLOBULIN_E / 90)^e_immunoglobulin_e_vp
 
     # Log-additive form for ADA-positive, healthy-volunteer, and study C2201 indicators
     cov_cl <- exp(e_ada_pos_cl * ADA_POS + e_dis_healthy_cl * DIS_HEALTHY + e_study_c2201_cl * STUDY_C2201)

@@ -134,7 +134,7 @@ are 30-minute infusions in mg (mg/kg x weight), as in File S1.
 
 ```{r typical-cov}
 typ <- data.frame(
-  WT = 75, ALB = 40, SBCMA = 40, IGG = 20, BMI = 27, MCPROT = 19,
+  WT = 75, ALB = 40, SBCMA = 40, IMMUNOGLOBULIN_G = 20, BMI = 27, MCPROT = 19,
   RACE_ASIAN = 0, RACE_BLACK = 0, COMBO_BELAMAF = 1,
   COMBO_BOR_DEX = 0, COMBO_LEN_DEX = 0, COMBO_POM_DEX = 0, STUDY_DREAMM6 = 0
 )
@@ -206,7 +206,7 @@ backbones <- tibble::tribble(
 )
 ev_s7 <- backbones |>
   mutate(id = row_number(), time = 1, evid = 0L, amt = 0, cmt = "central", dvid = 1L,
-         WT = 75, ALB = 40, SBCMA = 50, IGG = 15, BMI = 27,
+         WT = 75, ALB = 40, SBCMA = 50, IMMUNOGLOBULIN_G = 15, BMI = 27,
          RACE_ASIAN = 0, RACE_BLACK = 0, STUDY_DREAMM6 = 0)
 s7 <- rxSolve(mod_kva, ev_s7, omega = NA, sigma = NA, returnType = "data.frame",
               keep = "backbone")
@@ -325,7 +325,7 @@ make_cohort <- function(n, tab) {
     WT = rlnorm_range(n, tab$wt[1], tab$wt[2], tab$wt[3]),
     ALB = rlnorm_range(n, tab$alb[1], tab$alb[2], tab$alb[3]),
     SBCMA = rlnorm_range(n, tab$sbcma[1], tab$sbcma[2], tab$sbcma[3]),
-    IGG = rlnorm_range(n, tab$igg[1], tab$igg[2], tab$igg[3]),
+    IMMUNOGLOBULIN_G = rlnorm_range(n, tab$igg[1], tab$igg[2], tab$igg[3]),
     MCPROT = rlnorm_range(n, tab$mprot[1], tab$mprot[2], tab$mprot[3]),
     BMI = 27, RACE_ASIAN = 0, RACE_BLACK = 0, COMBO_BELAMAF = 1,
     COMBO_BOR_DEX = tab$bor, COMBO_LEN_DEX = 0, COMBO_POM_DEX = tab$pom,
@@ -340,7 +340,7 @@ draw_eta <- function(mod, n) {
   as.data.frame(e)
 }
 
-kva_cols <- c("id", "WT", "ALB", "SBCMA", "IGG", "BMI", "RACE_ASIAN", "RACE_BLACK",
+kva_cols <- c("id", "WT", "ALB", "SBCMA", "IMMUNOGLOBULIN_G", "BMI", "RACE_ASIAN", "RACE_BLACK",
               "COMBO_BELAMAF", "COMBO_BOR_DEX", "COMBO_LEN_DEX", "COMBO_POM_DEX",
               "STUDY_DREAMM6")
 

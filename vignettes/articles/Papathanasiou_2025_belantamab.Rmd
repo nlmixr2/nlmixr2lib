@@ -123,12 +123,12 @@ table below collects them in one place for review.
 | `e_alb_vp` (ALB power on Vp)  | 0.567             | Table 2, theta_ADC_Vp_ALBBL          |
 | `e_sbcma_cl` (SBCMA on CL)    | 0.113             | Table 2, theta_CL_SBCMABL            |
 | `e_sbcma_vc` (SBCMA on Vc)    | 0.0401            | Table 2, theta_ADC_Vc_SBCMABL        |
-| `e_igg_cl` (IGG power on CL)  | 0.170             | Table 2, theta_CL_IGGBL              |
+| `e_immunoglobulin_g_cl` (IMMUNOGLOBULIN_G power on CL)  | 0.170             | Table 2, theta_CL_IGGBL              |
 | `e_bmi_vc` (BMI power on Vc)  | -0.459            | Table 2, theta_ADC_Vc_IBMIBL         |
 | `e_race_asian_cl` (multiplier)| 0.913             | Table 2, theta_CL_RACEA              |
 | `e_race_black_cl` (multiplier)| 0.861             | Table 2, theta_CL_RACEB              |
 | `e_combo_imax` (multiplier)   | 1.44              | Table 2, theta_IMAX_COMBO            |
-| `e_igg_imax` (IGG on Imax)    | 0.192             | Table 2, theta_IMAX_IGGBL            |
+| `e_immunoglobulin_g_imax` (IMMUNOGLOBULIN_G on Imax)    | 0.192             | Table 2, theta_IMAX_IGGBL            |
 | `e_sbcma_imax` (SBCMA on Imax)| 0.160             | Table 2, theta_IMAX_SBCMABL          |
 | IIV block `etalcl + etalvc`   | c(0.06593, 0.0328, 0.03922) | Table 2, CL CV 26.1%, Vc CV 20.0%, cov 0.0328 |
 | `etalq`                       | 0.03546           | Table 2, Q CV 19.0%                  |
@@ -166,7 +166,7 @@ cohort <- tibble(
   WT            = pmin(pmax(rlnorm(n_subj, log(74.0), 0.22), 37), 170),
   BMI           = pmin(pmax(rlnorm(n_subj, log(26.7), 0.20), 14), 48),
   ALB           = pmin(pmax(rnorm(n_subj, 39.0, 4.5), 19), 57),
-  IGG           = pmin(pmax(rlnorm(n_subj, log(13.1), 0.6), 0.5), 100),
+  IMMUNOGLOBULIN_G           = pmin(pmax(rlnorm(n_subj, log(13.1), 0.6), 0.5), 100),
   SBCMA         = pmin(pmax(rlnorm(n_subj, log(56.0), 1.2), 2), 2000),
   RACE_ASIAN    = rbinom(n_subj, 1, 0.136),
   RACE_BLACK    = 0L,
@@ -289,7 +289,7 @@ t_grid <- seq(0, 365, by = 5)
 build_cl_events <- function(combo_flag) {
   data.frame(
     ID            = 1,
-    WT            = 75, BMI = 27, ALB = 40, IGG = 15, SBCMA = 50,
+    WT            = 75, BMI = 27, ALB = 40, IMMUNOGLOBULIN_G = 15, SBCMA = 50,
     RACE_ASIAN    = 0, RACE_BLACK = 0,
     COMBO_BELAMAF = combo_flag,
     TIME          = c(0, t_grid),
@@ -474,7 +474,7 @@ parameter values are faithful to Table 2.
   are implemented here.
 - **Virtual cohort.** Demographics were simulated to match the marginal
   distributions reported in Papathanasiou 2025 Table 1. Continuous
-  covariates (WT, BMI, ALB, IGG, SBCMA) were drawn from log-normal /
+  covariates (WT, BMI, ALB, IMMUNOGLOBULIN_G, SBCMA) were drawn from log-normal /
   normal distributions anchored to the median and an approximate
   spread; binary / categorical covariates (RACE_ASIAN, RACE_BLACK,
   COMBO_BELAMAF) match the reported proportions. Joint covariate

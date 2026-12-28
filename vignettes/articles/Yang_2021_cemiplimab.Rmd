@@ -99,7 +99,7 @@ The table below collects them in one place for review.
 | `cl_time_hill` (HILL, unitless)              | 2.79            | Yang 2021 Table 3, HILL                                           |
 | `e_wt_cl_q` (power, WT on CL/Q)      | 0.477           | Yang 2021 Table 3, WGT_ON_CLQ                                     |
 | `e_alb_cl_q` (power, ALB on CL/Q)    | -0.926          | Yang 2021 Table 3, ALB_ON_CLQ                                     |
-| `e_igg_cl_q` (power, IGG on CL/Q)    | 0.184           | Yang 2021 Table 3, IGG_ON_CLQ                                     |
+| `e_immunoglobulin_g_cl_q` (power, IMMUNOGLOBULIN_G on CL/Q)    | 0.184           | Yang 2021 Table 3, IGG_ON_CLQ                                     |
 | `e_alt_cl_q` (power, ALT on CL/Q)    | -0.0795         | Yang 2021 Table 3, ALT_ON_CLQ                                     |
 | `e_wt_vc_vp` (power, WT on V2/V3)    | 0.970           | Yang 2021 Table 3, WGT_ON_VSS                                     |
 | `e_bmi_vc_vp` (power, BMI on V2/V3)  | -0.560          | Yang 2021 Table 3, BMI_ON_VSS                                     |
@@ -113,7 +113,7 @@ Equations: structural two-compartment micro-constant form. The
 final-model equations for CL_i, Q_i, V2_i, V3_i, T50_i, and Emax_i
 appear in the "Final PopPK model" section of Yang 2021. Reference
 covariate values (denominators in the power terms) are the population
-medians from Yang 2021 Table 2: WT 76.2 kg, ALB 38 g/L, IGG 9.65 g/L,
+medians from Yang 2021 Table 2: WT 76.2 kg, ALB 38 g/L, IMMUNOGLOBULIN_G 9.65 g/L,
 ALT 20 IU/L, BMI 26.5 kg/m^2.
 
 # Virtual cohort
@@ -133,7 +133,7 @@ cohort <- tibble(
   WT  = pmin(pmax(rlnorm(n_subj, log(76.2), 0.27), 30.9), 172),
   BMI = pmin(pmax(rlnorm(n_subj, log(26.5), 0.22), 14.8), 56.3),
   ALB = pmin(pmax(rnorm(n_subj, 38.0, 5.0),         22.0), 48.0),
-  IGG = pmin(pmax(rlnorm(n_subj, log(9.65), 0.30),  1.29), 27.9),
+  IMMUNOGLOBULIN_G = pmin(pmax(rlnorm(n_subj, log(9.65), 0.30),  1.29), 27.9),
   ALT = pmin(pmax(rlnorm(n_subj, log(20.0), 0.55),  5.00), 196)
 )
 ```
@@ -238,7 +238,7 @@ events_cl <- data.frame(
   WT   = 76.2,
   BMI  = 26.5,
   ALB  = 38,
-  IGG  = 9.65,
+  IMMUNOGLOBULIN_G  = 9.65,
   ALT  = 20,
   TIME = c(0, t_grid),
   AMT  = c(350, rep(NA_real_, length(t_grid))),
@@ -332,7 +332,7 @@ individual exposure averaged over the steady-state regimen) versus
 the PKNCA AUC_last over a single 6-week interval starting at the
 first dose of that interval, and (b) the virtual-cohort
 covariate distribution not exactly reproducing the joint distribution
-of WT, ALB, IGG, ALT, BMI in the Yang 2021 patients.
+of WT, ALB, IMMUNOGLOBULIN_G, ALT, BMI in the Yang 2021 patients.
 
 The two-regimen exposure equivalence (similar mean AUC_6wk,ss and
 C_trough,ss between 3 mg/kg Q2W and 350 mg Q3W) is the central
@@ -371,7 +371,7 @@ weight equals the population median (76.2 kg).
   are written generically as `(WGTBL_i / WGTBL_REF)^...`, etc. The
   paper does not state the reference values numerically in the
   equations, but the simulation section uses median values from
-  Table 2 (WT 76.2 kg, ALB 38 g/L, IGG 9.65 g/L, ALT 20 IU/L, BMI
+  Table 2 (WT 76.2 kg, ALB 38 g/L, IMMUNOGLOBULIN_G 9.65 g/L, ALT 20 IU/L, BMI
   26.5 kg/m^2). The packaged model uses these medians as the
   reference. (The paper's separate simulation section reports a
   slightly different mean weight of 75 kg used in fixed-dose
@@ -391,7 +391,7 @@ weight equals the population median (76.2 kg).
   30-min IV infusions across all dose groups. The vignette
   simulations use `DUR = 0.5 / 24` day to match.
 - **Virtual-cohort marginals.** Continuous covariates (WT, BMI, ALB,
-  IGG, ALT) are simulated from independent log-normal / normal
+  IMMUNOGLOBULIN_G, ALT) are simulated from independent log-normal / normal
   distributions anchored to the reported population medians and
   clipped to the published ranges. The joint covariate structure
   (e.g., correlation between WT and BMI) is not preserved.

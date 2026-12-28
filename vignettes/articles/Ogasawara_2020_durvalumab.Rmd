@@ -56,7 +56,7 @@ pop <- data.frame(
   ID     = seq_len(n_subj),
   WT     = rlnorm(n_subj, log(74.7), 0.25),  # Median 74.7 kg (Table 2)
   ALB    = rnorm(n_subj, 40, 5),              # Median 40 g/L (Table 2)
-  IGG    = rlnorm(n_subj, log(7.6), 0.35),   # Median 7.6 g/L (Table 2)
+  IMMUNOGLOBULIN_G    = rlnorm(n_subj, log(7.6), 0.35),   # Median 7.6 g/L (Table 2)
   SPDL1  = rlnorm(n_subj, log(173.8), 0.8),  # Median 173.8 pg/mL (Table 2)
   LDH    = rlnorm(n_subj, log(216), 0.4),    # Median 216 U/L (Table 2)
   SEXF   = rbinom(n_subj, 1, 0.352),          # 35.2% female (Table 2)

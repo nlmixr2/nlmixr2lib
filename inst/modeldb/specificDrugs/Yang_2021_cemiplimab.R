@@ -29,7 +29,7 @@ Yang_2021_cemiplimab <- function() {
       notes = "Power scaling on shared CL/Q with reference 38 g/L (Yang 2021 Table 2 median albumin; Eqs. for CL_i and Q_i).",
       source_name = "ALBBL"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Baseline endogenous serum immunoglobulin G concentration",
       units = "g/L",
       type = "continuous",
@@ -72,7 +72,7 @@ Yang_2021_cemiplimab <- function() {
 
   ini({
     # Structural parameters - reference values for a typical patient with median
-    # baseline covariates: WT 76.2 kg, ALB 38 g/L, IGG 9.65 g/L, ALT 20 IU/L,
+    # baseline covariates: WT 76.2 kg, ALB 38 g/L, IMMUNOGLOBULIN_G 9.65 g/L, ALT 20 IU/L,
     # BMI 26.5 kg/m^2 (Yang 2021 Final PopPK model section + Table 2 medians).
     lcl  <- log(0.290); label("Baseline clearance CL_BASE,REF for the paper's reference covariates (L/day)") # Yang 2021 Table 3: TVCL = 0.290 L/day
     lvc  <- log(3.32);  label("Central volume of distribution V2_REF (L)")                                   # Yang 2021 Table 3: TVV2 = 3.32 L
@@ -95,7 +95,7 @@ Yang_2021_cemiplimab <- function() {
     # Eqs. for CL_i and Q_i; all power-form). Same exponent on CL and Q.
     e_wt_cl_q  <-  0.477;   label("Power exponent of WT on shared CL/Q (unitless)")                          # Yang 2021 Table 3: WGT_ON_CLQ = 0.477
     e_alb_cl_q <- -0.926;   label("Power exponent of ALB on shared CL/Q (unitless)")                         # Yang 2021 Table 3: ALB_ON_CLQ = -0.926
-    e_igg_cl_q <-  0.184;   label("Power exponent of IGG on shared CL/Q (unitless)")                         # Yang 2021 Table 3: IGG_ON_CLQ = 0.184
+    e_immunoglobulin_g_cl_q <-  0.184;   label("Power exponent of IMMUNOGLOBULIN_G on shared CL/Q (unitless)")                         # Yang 2021 Table 3: IGG_ON_CLQ = 0.184
     e_alt_cl_q <- -0.0795;  label("Power exponent of ALT on shared CL/Q (unitless)")                         # Yang 2021 Table 3: ALT_ON_CLQ = -0.0795
 
     # Covariate effects on shared V2/V3 (Yang 2021 Final PopPK model
@@ -124,18 +124,18 @@ Yang_2021_cemiplimab <- function() {
     # Final PopPK model Eqs.). The same etalcl is used on CL and Q (shared
     # eta on CL/Q) and the same etalvc is used on V2 and V3 (shared eta on
     # V2/V3). Reference values (denominators below) come from Yang 2021
-    # Table 2 medians: WT 76.2 kg, ALB 38 g/L, IGG 9.65 g/L, ALT 20 IU/L,
+    # Table 2 medians: WT 76.2 kg, ALB 38 g/L, IMMUNOGLOBULIN_G 9.65 g/L, ALT 20 IU/L,
     # BMI 26.5 kg/m^2.
     cl_base <- exp(lcl + etalcl) *
       (WT  / 76.2)^e_wt_cl_q *
       (ALB / 38)^e_alb_cl_q *
-      (IGG / 9.65)^e_igg_cl_q *
+      (IMMUNOGLOBULIN_G / 9.65)^e_immunoglobulin_g_cl_q *
       (ALT / 20)^e_alt_cl_q
 
     q <- exp(lq + etalcl) *
       (WT  / 76.2)^e_wt_cl_q *
       (ALB / 38)^e_alb_cl_q *
-      (IGG / 9.65)^e_igg_cl_q *
+      (IMMUNOGLOBULIN_G / 9.65)^e_immunoglobulin_g_cl_q *
       (ALT / 20)^e_alt_cl_q
 
     vc <- exp(lvc + etalvc) *
