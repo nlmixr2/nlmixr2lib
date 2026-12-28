@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Elazab 2020 tiamulin ([doi:10.3389/fvets.2020.603950](https://doi.org/10.3389/fvets.2020.603950)) -- ex vivo kill of *Mycoplasma anatis* in plasma from healthy Muscovy ducks.
+- Add Liu 2020 vancomycin ([doi:10.1093/ofid/ofaa538](https://doi.org/10.1093/ofid/ofaa538)) -- adults with MRSA bacteraemia in the CAMERA2 trial.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

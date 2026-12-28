@@ -1,0 +1,410 @@
+---
+title: "Vancomycin (Liu 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Liu 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse   = TRUE,
+  comment    = "#>",
+  fig.width  = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod <- readModelDb("Liu_2020_vancomycin")
+mod_ui <- rxode2::rxode2(mod)
+```
+
+* Citation: Liu J, Tong SYC, Davis JS, Rhodes NJ, Scheetz MH; CAMERA2 Study
+  Group. Vancomycin exposure and acute kidney injury outcome: a snapshot from
+  the CAMERA2 study. *Open Forum Infect Dis* 2020;7(12):ofaa538.
+* Article (DOI): <https://doi.org/10.1093/ofid/ofaa538>
+
+Liu 2020 is a brief report on the vancomycin exposure-nephrotoxicity
+relationship in the CAMERA2 trial. To estimate each patient's day-1 and day-2
+vancomycin AUC from routine troughs, the authors fitted a one-compartment
+population PK model as a **nonparametric** (Pmetrics NPAG) model. This vignette
+packages that PK model. The paper's logistic exposure-nephrotoxicity model is
+not packaged, because only its P values and the odds ratio for
+(flu)cloxacillin are printed; the intercept and the AUC and age coefficients
+are not.
+
+# Population
+
+The analysis population (Supplementary Table 1 and Supplementary Figure 1) is
+291 adults with methicillin-resistant *Staphylococcus aureus* bacteraemia from
+the CAMERA2 randomised trial (27 sites across multiple countries), after
+excluding 55 patients on dialysis at baseline and 6 without vancomycin
+concentrations. 115 received (flu)cloxacillin with standard therapy and 176 did
+not (28 of these received cefazolin). The median age was 64 years (IQR 49-78),
+34.4% were female, the mean weight was 79.8 kg (SD 24.1), the median baseline
+creatinine was 0.97 mg/dL (IQR 0.75-1.63) and the median baseline eGFR was
+71.8 mL/min/1.73 m^2 (IQR 38.4-98.7). Each patient received a mean 10.6 doses
+and had 4.1 troughs in the first 7 days. Vancomycin doses were set by site
+practice and are not reported.
+
+# Source trace
+
+| Model element | Value in the model | Source |
+|---|---|---|
+| One-compartment model, IV dosing | `d/dt(central) <- -kel * central` | Supplementary Data, PK Modeling, para 1; Results ("A 1-compartment clearance model was selected") |
+| `cl = cl_renal + cl_nonren` | additive renal + non-renal intercept | Supplementary Data, PK Modeling, para 1 ("CLT comprised renal (CLR) and non-renal (CLINT, as an intercept) clearance") |
+| `cl_renal` scaled by `CRCL / 120` | linear in eGFR | Supplementary Data, PK Modeling, para 1 (eGFR / 120 mL/min/1.73 m^2) |
+| `vc` scaled by `WT / 70` | linear in weight | Supplementary Data, PK Modeling, para 1 (weight / 70 kg) |
+| `lcl_renal` | log(3.749) L/h | Supplementary Data, PK Modeling, para 2: CLR mean 4.3, CV 56.2% |
+| `lcl_nonren` | log(0.3230) L/h | Supplementary Data, PK Modeling, para 2: CLINT mean 0.73, CV 202.7% |
+| `lvc` | log(107.0) L | Supplementary Data, PK Modeling, para 2: VC mean 118.5 L, CV 47.6% |
+| `etalcl_renal` | 0.2745 | log(1 + 0.562^2), from the CLR CV |
+| `etalcl_nonren` | 1.6309 | log(1 + 2.027^2), from the CLINT CV |
+| `etalvc` | 0.2042 | log(1 + 0.476^2), from the VC CV |
+| `addSd` | fixed(0) | Supplementary Data, PK Modeling, para 1: additive variance model; magnitude not reported |
+
+## The lognormal encoding of the NPAG marginals
+
+The paper prints the mean and CV of each marginal support-point distribution.
+Each is encoded as a lognormal with the same mean and CV, so the typical value
+in `ini()` is the median `mean / sqrt(1 + CV^2)` and the variance is
+`log(1 + CV^2)`. The check below transforms back from the packaged values and
+recovers the printed means and CVs.
+
+```{r lognormal-check}
+ini_df <- mod_ui$iniDf
+theta <- setNames(ini_df$est[is.na(ini_df$neta1)], ini_df$name[is.na(ini_df$neta1)])
+omega <- setNames(ini_df$est[!is.na(ini_df$neta1)], ini_df$name[!is.na(ini_df$neta1)])
+
+marg <- data.frame(
+  parameter = c("VC (L)", "CLR (L/h)", "CLINT (L/h)"),
+  theta_name = c("lvc", "lcl_renal", "lcl_nonren"),
+  eta_name = c("etalvc", "etalcl_renal", "etalcl_nonren"),
+  printed_mean = c(118.5, 4.3, 0.73),
+  printed_cv = c(47.6, 56.2, 202.7)
+) |>
+  mutate(
+    model_mean = exp(theta[theta_name] + omega[eta_name] / 2),
+    model_cv = 100 * sqrt(exp(omega[eta_name]) - 1)
+  )
+
+knitr::kable(
+  marg |>
+    select(parameter, printed_mean, model_mean, printed_cv, model_cv) |>
+    dplyr::rename(
+      "Parameter" = parameter,
+      "Printed mean" = printed_mean,
+      "Model mean" = model_mean,
+      "Printed CV%" = printed_cv,
+      "Model CV%" = model_cv
+    ),
+  digits = 3
+)
+
+stopifnot(
+  # The typical values and variances are rounded to four significant figures.
+  all(abs(marg$model_mean / marg$printed_mean - 1) < 0.002),
+  all(abs(marg$model_cv - marg$printed_cv) < 0.1)
+)
+```
+
+## Clearance units
+
+The paper prints the clearance means as "CLR (mL/min)" and "CLINT (mL/min)".
+They are encoded as L/h, for two reasons.
+
+* At the reference eGFR of 120 mL/min/1.73 m^2, a renal clearance of
+  4.3 mL/min would be 3.6% of the filtration rate. Vancomycin is cleared
+  almost entirely by glomerular filtration, so its renal clearance is a large
+  fraction of GFR. 4.3 L/h (71.7 mL/min) is 60% of GFR, which is in the usual
+  range.
+* The paper's own exposure summary pins the scale. At a near-steady day 2,
+  the daily dose is about `AUC24-48 * CL`. With the median AUC24-48 of 398.2
+  mg*h/L, the typical clearance at the median eGFR, and the mean 10.6 doses in
+  7 days, the two readings imply very different doses per administration.
+
+```{r units-check}
+crcl_med <- 71.8
+cl_typ <- function(scale) {
+  scale * (exp(theta[["lcl_renal"]]) * crcl_med / 120 + exp(theta[["lcl_nonren"]]))
+}
+doses_per_day <- 10.6 / 7
+implied <- data.frame(
+  reading = c("L/h (encoded)", "mL/min (as printed)"),
+  cl_L_per_h = c(cl_typ(1), cl_typ(60 / 1000))
+) |>
+  mutate(dose_per_admin_mg = 398.2 * cl_L_per_h / doses_per_day)
+
+knitr::kable(
+  implied |>
+    dplyr::rename(
+      "Unit reading" = reading,
+      "Typical CL at eGFR 71.8 (L/h)" = cl_L_per_h,
+      "Implied dose per administration (mg)" = dose_per_admin_mg
+    ),
+  digits = 2
+)
+
+stopifnot(
+  # Vancomycin is given in 500 mg to 2 g administrations in adults.
+  implied$dose_per_admin_mg[1] > 250, implied$dose_per_admin_mg[1] < 3000,
+  # The as-printed reading implies doses an order of magnitude below any used clinically.
+  implied$dose_per_admin_mg[2] < 100
+)
+```
+
+# Typical-value solve against the closed form
+
+For the typical patient (eGFR 71.8 mL/min/1.73 m^2, 80 kg), a series of
+1-hour infusions is solved with `rxSolve()` and compared with the closed-form
+one-compartment superposition at the same parameters. Both sides use identical
+parameters, so the difference is numerical error and a tight bound is right.
+
+```{r closed-form}
+tinf <- 1
+dose_amt <- 1000
+dose_times <- seq(0, 156, by = 12)
+obs_times <- seq(0, 168, by = 0.25)
+
+ev_typ <- bind_rows(
+  data.frame(id = 1L, time = dose_times, amt = dose_amt, rate = dose_amt / tinf,
+             evid = 1L, cmt = "central"),
+  data.frame(id = 1L, time = obs_times, amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  mutate(WT = 80, CRCL = crcl_med) |>
+  arrange(time, desc(evid))
+
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod_ui), ev_typ, returnType = "data.frame")
+
+cl0 <- cl_typ(1)
+vc0 <- exp(theta[["lvc"]]) * 80 / 70
+k0 <- cl0 / vc0
+closed_form <- function(t) {
+  vapply(t, function(tt) {
+    te <- tt - dose_times
+    te <- te[te > 0]
+    r <- dose_amt / tinf
+    sum(ifelse(te <= tinf,
+               r / cl0 * (1 - exp(-k0 * te)),
+               r / cl0 * (1 - exp(-k0 * tinf)) * exp(-k0 * (te - tinf))))
+  }, numeric(1))
+}
+sim_typ$cf <- closed_form(sim_typ$time)
+rel_err <- with(subset(sim_typ, time > 0), abs(Cc - cf) / cf)
+max(rel_err)
+stopifnot(max(rel_err) < 1e-4)
+```
+
+```{r typical-plot, fig.cap = "Typical-patient profile for 1000 mg every 12 h as 1-h infusions (80 kg, eGFR 71.8 mL/min/1.73 m^2)."}
+ggplot(sim_typ, aes(time, Cc)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Vancomycin concentration (mg/L)") +
+  theme_bw()
+```
+
+# Virtual cohort
+
+The cohort follows Supplementary Table 1. Weight is drawn from a normal
+distribution with mean 79.8 kg and SD 24.1 kg, redrawing values outside
+40-180 kg. eGFR is drawn from a piecewise-linear quantile function through the
+published median and quartiles (38.4, 71.8, 98.7 mL/min/1.73 m^2), with
+assumed tails of 10 and 140 mL/min/1.73 m^2 at the 0th and 100th percentiles.
+
+```{r cohort}
+rxode2::rxSetSeed(20201204)
+set.seed(20201204)
+n_sub <- 200L
+
+draw_wt <- function(n) {
+  wt <- rnorm(n, 79.8, 24.1)
+  bad <- wt < 40 | wt > 180
+  while (any(bad)) {
+    wt[bad] <- rnorm(sum(bad), 79.8, 24.1)
+    bad <- wt < 40 | wt > 180
+  }
+  wt
+}
+cohort <- data.frame(
+  id = seq_len(n_sub),
+  WT = draw_wt(n_sub),
+  CRCL = approx(c(0, 0.25, 0.5, 0.75, 1), c(10, 38.4, 71.8, 98.7, 140),
+                xout = runif(n_sub))$y
+)
+summary(cohort[, c("WT", "CRCL")])
+```
+
+# Simulation
+
+CAMERA2 doses were chosen by site practice and adjusted to troughs, and they
+are not reported. To show the model's behaviour across the cohort the
+simulation uses an illustrative fixed regimen, 1000 mg every 12 h as 1-hour
+infusions for 7 days, with no trough-guided adjustment.
+
+```{r simulate}
+ev_cohort <- bind_rows(
+  merge(cohort, data.frame(time = dose_times, amt = dose_amt, rate = dose_amt / tinf,
+                           evid = 1L, cmt = "central")),
+  merge(cohort, data.frame(time = seq(0, 48, by = 0.25), amt = 0, rate = 0,
+                           evid = 0L, cmt = "central"))
+) |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(mod_ui, ev_cohort, returnType = "data.frame",
+                       keep = c("WT", "CRCL"))
+```
+
+```{r vpc, fig.cap = "Simulated concentrations over the first 48 h for the illustrative regimen (median and 5th-95th percentiles)."}
+sim |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05), p50 = median(Cc), p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Vancomycin concentration (mg/L)") +
+  theme_bw()
+```
+
+## Published figures
+
+Figures 1 and 2 of Liu 2020 plot each patient's predicted probability of AKI
+from the logistic model against the Bayesian day-2 AUC, with LOWESS curves.
+They depend on the logistic model's unprinted coefficients and on individual
+posterior AUCs, so they cannot be reproduced from the PK model.
+
+# PKNCA validation
+
+## Single dose: AUC against dose / CL
+
+```{r nca-single}
+ev_sd <- bind_rows(
+  data.frame(id = 1L, time = 0, amt = dose_amt, rate = dose_amt / tinf,
+             evid = 1L, cmt = "central"),
+  data.frame(id = 1L, time = c(0, 0.5, 1, 2, 4, 8, 12, 24, 48, 72, 96, 144, 192, 240),
+             amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  mutate(WT = 80, CRCL = crcl_med) |>
+  arrange(time, desc(evid))
+sim_sd <- rxode2::rxSolve(rxode2::zeroRe(mod_ui), ev_sd, returnType = "data.frame")
+sim_sd$id <- 1L
+sim_sd$treatment <- "single 1000 mg"
+
+conc_sd <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_sd <- data.frame(id = 1L, time = 0, amt = dose_amt, treatment = "single 1000 mg")
+
+nca_sd <- pk.nca(PKNCAdata(
+  PKNCAconc(conc_sd, Cc ~ time | treatment + id),
+  PKNCAdose(dose_sd, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE)
+))
+res_sd <- as.data.frame(nca_sd$result)
+aucinf <- res_sd$PPORRES[res_sd$PPTESTCD == "aucinf.obs"]
+thalf <- res_sd$PPORRES[res_sd$PPTESTCD == "half.life"]
+c(aucinf = aucinf, dose_over_cl = dose_amt / cl0, half_life = thalf,
+  half_life_closed_form = log(2) / k0)
+stopifnot(
+  abs(aucinf * cl0 / dose_amt - 1) < 0.01,
+  abs(thalf / (log(2) / k0) - 1) < 0.01
+)
+```
+
+## Cohort: day-1 and day-2 AUC
+
+```{r nca-cohort}
+conc_c <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  mutate(treatment = "1000 mg q12h") |>
+  select(id, time, Cc, treatment)
+dose_c <- ev_cohort |>
+  dplyr::filter(evid == 1, time < 48) |>
+  mutate(treatment = "1000 mg q12h") |>
+  select(id, time, amt, treatment)
+
+nca_c <- pk.nca(PKNCAdata(
+  PKNCAconc(conc_c, Cc ~ time | treatment + id),
+  PKNCAdose(dose_c, amt ~ time | treatment + id),
+  intervals = data.frame(start = c(0, 24), end = c(24, 48), auclast = TRUE),
+  options = list(auc.method = "linear")
+))
+res_c <- as.data.frame(nca_c$result) |>
+  dplyr::filter(PPTESTCD == "auclast")
+
+auc_tab <- res_c |>
+  group_by(start, end) |>
+  summarise(
+    sim_median = median(PPORRES),
+    sim_q1 = quantile(PPORRES, 0.25),
+    sim_q3 = quantile(PPORRES, 0.75),
+    .groups = "drop"
+  ) |>
+  mutate(
+    interval = paste0("AUC", start, "-", end, "h"),
+    paper = c("227.3 (173.1-301.0)", "398.2 (297.2-505.7)")
+  )
+
+knitr::kable(
+  auc_tab |>
+    select(interval, sim_median, sim_q1, sim_q3, paper) |>
+    dplyr::rename(
+      "NCA parameter" = interval,
+      "Simulated median" = sim_median,
+      "Simulated Q1" = sim_q1,
+      "Simulated Q3" = sim_q3,
+      "Liu 2020 median (IQR), individualised doses" = paper
+    ),
+  digits = 1
+)
+```
+
+The simulated AUCs come from a single fixed regimen. The published AUCs are
+Bayesian posterior AUCs under the doses each patient actually received, which
+are not reported and were adjusted to troughs. The two columns are therefore
+not a like-for-like comparison and no tolerance is asserted on them. A
+side-by-side NCA comparison (`ncaComparisonTable()`) is not given for the
+same reason. The deterministic checks above (back-transformed marginals,
+closed form, `AUC * CL = dose`) and the clearance-unit check are the
+validation of this model.
+
+# Assumptions and deviations
+
+* **Nonparametric model encoded as lognormal marginals.** NPAG estimates a
+  discrete joint distribution over 39 support points. The paper reports only
+  the mean and CV% of each parameter's marginal distribution. Each marginal is
+  encoded as a lognormal with the same mean and CV, and the three etas are
+  uncorrelated because the joint distribution is not reported. The CLINT
+  marginal (CV 202.7%) is very wide and probably far from lognormal; its
+  contribution to total clearance is small at typical eGFR.
+* **Clearance units.** The printed "mL/min" for CLR and CLINT is read as L/h,
+  for the reasons given in the *Clearance units* section.
+* **Volume reading.** The printed VC of 118.5 L is the support-point mean of
+  the covariate-free coefficient ("unadjusted"), so it is the volume at 70 kg.
+* **Covariate forms.** Both covariate effects are linear ratios (weight/70 kg
+  on VC, eGFR/120 on CLR), as written in the Supplementary Data. The eGFR
+  estimating equation is not stated; supply eGFR in mL/min/1.73 m^2.
+* **Residual error.** The paper uses an additive error model for process
+  noise but does not report its magnitude or the assay error polynomial.
+  `addSd` is fixed at 0, so simulated observations carry no residual error.
+* **Exposure-nephrotoxicity model not packaged.** The logistic model of
+  m-KDIGO AKI on AUC24-48h, age and (flu)cloxacillin is reported only as P
+  values and an odds ratio for (flu)cloxacillin (4.8, 95% CI 2.4-9.5); the
+  optimal discriminant analysis cut-points (470.1, 496.1 and 525.5 mg*h/L for
+  m-KDIGO stages 1 or more, 2 or more, and 3) are thresholds, not a model.
+* **AUC24-48h interquartile range.** The main text prints the IQR as
+  292.2-505.7 mg*h/L and Supplementary Table 1 as 297.2-505.7 mg*h/L. The
+  table value is quoted here; neither enters the model.
+* **Virtual cohort.** Weight was drawn as a truncated normal and eGFR from
+  the published quartiles with assumed tails. The illustrative regimen is not
+  the trial's dosing.
