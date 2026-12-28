@@ -78,7 +78,7 @@ vanHasselt_2014_cefazolin_empirical <- function() {
     # model 'non-CrCL-related clearance' and 'GFR-related clearance', which is
     # why the registered renal / non-renal clearance-arm canonicals are used
     # here. Neither arm is the total clearance: the total is their sum.
-    lcl_nonren <- log(0.119); label("Non-gestational (non-renal) clearance arm, referenced to unbound cefazolin (L/min)") # Table 2, row 'Clearance' theta_CL0, empirical column = 0.119 L/min (RSE 58%)
+    lcl_nonrenal <- log(0.119); label("Non-gestational (non-renal) clearance arm, referenced to unbound cefazolin (L/min)") # Table 2, row 'Clearance' theta_CL0, empirical column = 0.119 L/min (RSE 58%)
     lcl_renal  <- log(0.217); label("Gestation-scaled (renal) clearance arm at GA = 0, referenced to unbound cefazolin (L/min)") # Table 2, row 'Gestation effect on clearance' theta_CLPreg, empirical column = 0.217 (RSE 16%)
     lvc        <- log(33.1);  label("Central volume, referenced to unbound cefazolin (L)")                # Table 2, row 'Central volume' V_C, empirical column = 33.1 L (RSE 17%)
     lvp        <- log(12.8);  label("Peripheral volume, referenced to unbound cefazolin (L)")             # Table 2, row 'Peripheral volume' V_P, empirical column = 12.8 L (RSE 27%)
@@ -122,9 +122,9 @@ vanHasselt_2014_cefazolin_empirical <- function() {
     # 2. Individual parameters. Methods eq 1 places the exponential IIV on the
     #    covariate-adjusted typical value, so the single reported omega_CL
     #    multiplies the SUM of the two clearance arms rather than either arm.
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal  <- exp(lcl_renal)
-    cl <- (cl_nonren + cl_renal * preg_cl) * exp(etalcl)
+    cl <- (cl_nonrenal + cl_renal * preg_cl) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)

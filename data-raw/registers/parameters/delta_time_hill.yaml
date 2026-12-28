@@ -1,0 +1,17 @@
+names:
+- delta_time_hill
+type: paper-named-param
+role: Sigmoid steepness exponent on TIME in the [[delta_time_max]] form. Bare in `ini()`
+  by default; `ldelta_time_hill` only where the source estimated its logarithm (the
+  rule of [[cl_time_hill]]).
+source_aliases:
+- alias: 'n'
+  note: '`n` -- Cao 2021 Table 1 ''Hill exponent for time-dependent immune suppression'';
+    `N` in `model_22.txt`.'
+  from: bullet
+example_models: Cao_2021_covid19_ivdm.R
+notes: Distinct from [[hill]], the sigmoidicity exponent on concentration. Sibling
+  of [[cl_time_hill]] and [[ec50_time_hill]].
+gloss: canonical Hill coefficient of a sigmoidal-in-time rise of the infected-cell
+  death rate
+section: Paper-named mechanistic parameters

@@ -1,0 +1,30 @@
+names:
+- implant_zone
+role: 'The localized tissue immediately surrounding a degradable implant, which is
+  the first pool to receive material released as the implant corrodes before that
+  material equilibrates with the bulk `other` soft-tissue store and with systemic
+  circulation. A small, well-mixed spatial sub-volume carved out of the surrounding
+  tissue compartment: it exchanges with `serum` on the same clearances as the bulk
+  tissue it was carved from, but carries the whole implant release term, so its concentration
+  transiently runs far above the systemic level. Its volume is a modelling choice
+  rather than a measured physiologic quantity (it has no anatomic boundary), and the
+  systemic predictions of such a model are insensitive to it while the local concentration
+  scales as its reciprocal.'
+source_aliases:
+- alias: I
+  note: '`I` / `C_I` -- Ward 2026 eq 4, "a compartment representing the localized
+    tissue in the immediate vicinity of the implant (I)... that will initially absorb
+    Mg(II) ions released from the implant".'
+  from: bullet
+example_models: Ward_2026_magnesium_pbpk.R
+notes: 'Distinct from `depot`, which holds an administered dose awaiting first-order
+  absorption into `central`: `implant_zone` is a physiologic tissue volume with its
+  own bidirectional perfusion exchange, and the release into it is a zero-order corrosion
+  flux rather than a dose. Distinct also from the `<organ>_isf` interstitial-fluid
+  states, which are a permeability-limited sub-compartment of a named organ rather
+  than a spatial neighbourhood of a foreign body. The founding paper anticipates the
+  class generalizing -- its framework "is likely to be applicable to many other degradable
+  implant materials, such as polymers and zinc implants" -- so later degradable-implant
+  extractions should reuse this token rather than minting a per-material variant.'
+gloss: canonical peri-implant local tissue compartment
+section: Implant-adjacent local tissue

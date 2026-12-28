@@ -80,7 +80,7 @@ Table S1.
 | `lv_kidney` (KIS volume) | fixed log(0.005 L) | Table S1 (Shah and Betts 2012) |
 | `lthalf_ab` (potravitug half-life) | log(31.4 day) | Table S1, fit to clinical data |
 | `ltdist_ab` (Tdist) | log(52.4 h) | Table S1, fit to clinical data; unit inferred (see below) |
-| `lpdist_ab` (Pdist) | log(0.441) | Table S1, fit to clinical data |
+| `lpc_tissue_ab` (Pdist) | log(0.441) | Table S1, fit to clinical data |
 | `vp1_per_virion` | fixed 360 | Table S1 (Stehle 1996) |
 | `titer_blood` | fixed 7e6 virions/L | Table S1 (Hariharan 2006) |
 | `titer_kidney` | fixed 7e9 virions/L | Table S1 (Theodoropoulos 2013); 1000-fold blood, Model Assumptions |

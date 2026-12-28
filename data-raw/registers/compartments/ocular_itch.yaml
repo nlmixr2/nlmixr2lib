@@ -1,0 +1,18 @@
+names:
+- ocular_itch
+role: 'Ocular itching score of one eye after a conjunctival allergen challenge (CAC),
+  rated by the patient 0-4 in 0.5-unit steps (nine categories, 0 = none, 4 = incapacitating
+  itch), usually at 3, 5 and 7 min after the allergen instillation. Ordinal PD output:
+  a cumulative-logit model (`logite0` plus `logitstep1` to `logitstep7`, with grade
+  `k = 2 x score`) whose observation is the rxode2 ordinal endpoint `ocular_itch ~
+  c(p0, ..., p7)`, so simulated category `k` is itching score `(k - 1) / 2` and the
+  per-grade probabilities are the outputs to summarise.'
+example_models: Fidler_2018_olopatadine.R
+notes: The 0-4 half-unit CAC scale (Ora/Abelson). A conjunctival-redness score from
+  the same challenge is a different instrument and needs its own name; so does a skin
+  pruritus scale (`SCORE_PPNRS` is a covariate, not this output). The eye's baseline
+  score used as a covariate is `OCULAR_ITCH_BL` in `covariate-columns.md`. A threshold
+  probability such as P(score < 1) is a derived quantity of the same model, not a
+  separate output.
+gloss: canonical CAC ocular itching score ordinal output
+section: Ocular allergy scores (conjunctival allergen challenge)

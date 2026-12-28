@@ -1,0 +1,32 @@
+names:
+- logitifdepot50
+type: log-transformed-pk
+role: Logit-scale encoding of the fractional REDUCTION in relative depot bioavailability
+  produced at a specific anchor dose, in a saturable-dissolution model of the form
+  `frel = 1 - ifdepot50 * ((DOSE - DOSE_anchor) / (DOSE_50 - DOSE_anchor))^gamma`.
+  Held on the logit scale because the reduction is bounded in (0, 1). Inside `model`
+  the bare form is `ifdepot50 <- expit(logitifdepot50)`. The trailing `50` is the
+  anchor dose in the model's own dose units, read off `label()`; a paper anchored
+  at a different dose takes the corresponding numeral (`logitifdepot100`, etc.).
+source_aliases:
+- alias: I50
+  note: '`I50` -- Cirincione 2018 Table 3 (`theta9`) and Table S2 Eq. [1n]; the paper''s
+    bare symbol for the same quantity.'
+  from: bullet
+example_models:
+- Cirincione_2018_apixaban.R
+- Cirincione_2018_apixaban_asian_subgroups.R
+notes: 'Ratified by the maintainers 2026-09-22 (PMC6263664). The maintainers deliberately
+  rejected the paper''s bare `I50` spelling (`logiti50` / `i50`), which had been the
+  initially proposed form: a bare `i50` gives a reader no indication of WHICH quantity
+  is being halved, and collides conceptually with the registered `ki50` / `ed50` /
+  `ec50` half-maximal family. The canonical name instead states the affected parameter
+  (`fdepot`) and the anchor dose. Deliberately NOT folded into `limax`: this is the
+  reduction at ONE specific dose, not an asymptotic maximum -- the published form
+  exceeds it above 50 mg -- so recording it under `limax` would mislead a downstream
+  reader into reading 0.42 as a ceiling on the bioavailability loss. Distinct from
+  `led50` / `ed50`, which is the dose producing a HALF-MAXIMAL effect; here the dose
+  is fixed by the anchor and the estimated quantity is the effect size at it.'
+gloss: canonical logit-transformed fractional depot-bioavailability reduction at a
+  50-unit anchor dose
+section: Paper-named mechanistic parameters

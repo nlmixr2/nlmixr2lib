@@ -1,0 +1,20 @@
+names:
+- FORM_KETAMINE_RACEMIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = racemic RS-ketamine infused, 0 = S-ketamine (esketamine) infused.
+  Per-occasion (time-fixed within a visit) covariate.
+reference_category: 0 (S-ketamine / esketamine).
+source_aliases:
+- alias: RACEMIC
+  note: '`RACEMIC` -- Kamp 2020 covariate search (''S-ketamine or RS-ketamine infused'').'
+  from: bullet
+example_models: Kamp_2020_ketamine.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. The indicator
+  contrasts the two marketed ketamine products (the racemic mixture versus the S-enantiomer),
+  so it is a genuine formulation covariate rather than a dose or enantiomer-pathway
+  selector; the enantiomer chains themselves are resolved structurally in the founding
+  model, not by a covariate column.
+gloss: canonical for the racemic-vs-S-ketamine formulation indicator
+section: Formulation / assay / study

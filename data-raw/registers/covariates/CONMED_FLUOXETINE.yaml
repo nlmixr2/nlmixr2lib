@@ -1,0 +1,35 @@
+names:
+- CONMED_FLUOXETINE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered fluoxetine during the observation interval,
+  0 = no concomitant fluoxetine. Fluoxetine is a selective serotonin reuptake inhibitor
+  and an FDA index **strong** CYP2D6 inhibitor; both fluoxetine and its long-lived
+  metabolite norfluoxetine inhibit CYP2D6, and norfluoxetine additionally inhibits
+  CYP3A4, so the interaction persists for weeks after the last dose. Per-model `notes`
+  should record which pathway the source attributes the interaction to. Distinct from
+  the class-level [[CONMED_CYP2D6_INH]] (any CYP2D6 inhibitor), which is the right
+  column when the source pools inhibitors into one indicator rather than singling
+  fluoxetine out. Time-fixed per subject in a therapeutic-drug-monitoring cohort where
+  comedication is recorded once; time-varying when a study spans on / off fluoxetine
+  periods.
+reference_category: 0 (no concomitant fluoxetine).
+source_aliases:
+- alias: FLU
+  note: '`FLU` -- used in `Zhang_2024_aripiprazole.R` (Zhang 2024 Results 3.2: "For
+    patients taking fluoxetine, FLU was 1; otherwise, FLU was 0").'
+  from: bullet
+example_models: Zhang_2024_aripiprazole.R
+notes: 'Auto-approved member of the `CONMED_<INN>` family (INN = fluoxetine). Registered
+  as a per-drug indicator rather than folded into [[CONMED_CYP2D6_INH]] for the same
+  reason [[CONMED_FLUCONAZOLE]] and [[CONMED_ITRACONAZOLE]] are kept apart from the
+  pooled CYP3A4-inhibitor columns: a source that estimates an effect for one named
+  inhibitor is measuring that drug''s perpetrator strength, and pooling it into a
+  class indicator would discard exactly that contrast. Use the class-level column
+  only when the source itself pools. When the exposed subgroup is small, say so in
+  the per-model `notes` -- in the founding example the coefficient rests on 3 of 119
+  patients, which the model file records explicitly.'
+gloss: canonical for concomitant fluoxetine (strong CYP2D6 inhibitor) coadministration
+  indicator
+section: Concomitant / prior medication

@@ -106,29 +106,29 @@ Luu_2001_d4_human <- function() {
     # the rat. kel scales up by the power-law factor (70/0.20)^0.75. All
     # FIXED; deterministic model.
     # -------------------------------------------------------------------
-    lDr <- fixed(log(10)); label("Richly-perfused tissue:blood distribution coefficient (unitless)") # Table 3 'Dr' = 10
-    lDf1 <- fixed(log(700)); label("Weakly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df1' = 700
-    lDf2 <- fixed(log(2000)); label("Strongly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df2' = 2,000
-    lDl <- fixed(log(7.4)); label("Liver:blood distribution coefficient (unitless)") # Table 3 'Dl' human = 7.4
-    lDgi <- fixed(log(0.41)); label("GI tract:blood distribution coefficient (unitless)") # Table 3 'Dgi' = 0.41
-    lDk <- fixed(log(40)); label("Kidney:blood distribution coefficient (unitless)") # Table 3 'Dk' = 40
-    lHair <- fixed(log(20)); label("Blood:air partition constant (unitless)") # Table 3 'Hair' = 20.0
+    lpc_rapidly_perfused <- fixed(log(10)); label("Richly-perfused tissue:blood distribution coefficient (unitless)") # Table 3 'Dr' = 10
+    lpc_fat_weakly_bound <- fixed(log(700)); label("Weakly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df1' = 700
+    lpc_fat_strongly_bound <- fixed(log(2000)); label("Strongly-bound fat:blood distribution coefficient (unitless)") # Table 3 'Df2' = 2,000
+    lpc_liver <- fixed(log(7.4)); label("Liver:blood distribution coefficient (unitless)") # Table 3 'Dl' human = 7.4
+    lpc_gut <- fixed(log(0.41)); label("GI tract:blood distribution coefficient (unitless)") # Table 3 'Dgi' = 0.41
+    lpc_kidney <- fixed(log(40)); label("Kidney:blood distribution coefficient (unitless)") # Table 3 'Dk' = 40
+    lpc_blood_air <- fixed(log(20)); label("Blood:air partition constant (unitless)") # Table 3 'Hair' = 20.0
 
     lkel <- fixed(log(728)); label("Hepatic metabolism rate constant (1/h)") # Table 3 'kel' human = 728 /h (= 9 x (70/0.20)^0.75)
 
     lkwi <- fixed(log(0.2)); label("Forward rate constant, weak plasma protein binding (1/h)") # Table 3 'kwi' = 0.2 /h
     lkwo <- fixed(log(1.0)); label("Reverse rate constant, weak plasma protein binding (1/h)") # Table 3 'kwo' = 1.0 /h
 
-    lVweak <- fixed(log(10.4)); label("Volume of weakly-bound plasma lipoprotein pool (mL)") # Table 3 'Vweak' human = 10.4 mL
+    lvweak <- fixed(log(10.4)); label("Volume of weakly-bound plasma lipoprotein pool (mL)") # Table 3 'Vweak' human = 10.4 mL
 
-    lQf2Qf1 <- fixed(log(0.059)); label("Deep-fat exchange flow as a fraction of fat blood flow; Qf2/Qf1 (fraction)") # Table 3 'Qf2/Qf1' = 0.059
-    lVf2Vf1 <- fixed(log(0.73)); label("Deep-fat volume as a fraction of fat volume; Vf2/Vf1 (fraction)") # Table 3 'Vf2/Vf1' = 0.73
+    lqf2qf1 <- fixed(log(0.059)); label("Deep-fat exchange flow as a fraction of fat blood flow; Qf2/Qf1 (fraction)") # Table 3 'Qf2/Qf1' = 0.059
+    lvf2vf1 <- fixed(log(0.73)); label("Deep-fat volume as a fraction of fat volume; Vf2/Vf1 (fraction)") # Table 3 'Vf2/Vf1' = 0.73
 
     fwb0 <- fixed(0.008); label("Fraction of absorbed dose preloaded to weakly-bound blood at t=0 (unitless)") # Appendix: human weak-bound D4 initialised to 0.8% of delivered dose
 
     # Dosing inputs; overridden per scenario in the vignette via rxSolve.
     DOSE <- fixed(11100); label("Net absorbed D4 dose delivered to the lung (ug)") # Appendix: 11.1 mg delivered to the body over the 1-h inhalation
-    tinj <- fixed(1.0); label("Duration of the inhalation input (h)") # Utell 1998 1-h exposure
+    inhale_time <- fixed(1.0); label("Duration of the inhalation input (h)") # Utell 1998 1-h exposure
 
     # No residual-error model is reported for this deterministic PBPK.
     # FIXED placeholder, carries no information from the paper; see Errata.
@@ -139,19 +139,19 @@ Luu_2001_d4_human <- function() {
     # ===================================================================
     # 0. Back-transforms (Table 3 human parameters)
     # ===================================================================
-    Dr <- exp(lDr)
-    Df1 <- exp(lDf1)
-    Df2 <- exp(lDf2)
-    Dl <- exp(lDl)
-    Dgi <- exp(lDgi)
-    Dk <- exp(lDk)
-    Hair <- exp(lHair)
+    Dr <- exp(lpc_rapidly_perfused)
+    Df1 <- exp(lpc_fat_weakly_bound)
+    Df2 <- exp(lpc_fat_strongly_bound)
+    Dl <- exp(lpc_liver)
+    Dgi <- exp(lpc_gut)
+    pc_kidney <- exp(lpc_kidney)
+    Hair <- exp(lpc_blood_air)
     kel <- exp(lkel)
     kwi <- exp(lkwi)
     kwo <- exp(lkwo)
-    Vweak <- exp(lVweak)
-    Qf2Qf1 <- exp(lQf2Qf1)
-    Vf2Vf1 <- exp(lVf2Vf1)
+    Vweak <- exp(lvweak)
+    Qf2Qf1 <- exp(lqf2qf1)
+    Vf2Vf1 <- exp(lvf2vf1)
 
     # ===================================================================
     # 1. Fixed human physiology (Table 2). Flows mL/min -> mL/h (x 60).
@@ -179,7 +179,7 @@ Luu_2001_d4_human <- function() {
     #    tissues receive D4 only via arterial perfusion (no IV forcing).
     # ===================================================================
     Cart <- Hair * Clung
-    input <- (t < tinj) * (DOSE / tinj)
+    input <- (t < inhale_time) * (DOSE / inhale_time)
 
     # ===================================================================
     # 3. Material-balance ODEs (Appendix), human (no strong binding).
@@ -193,11 +193,11 @@ Luu_2001_d4_human <- function() {
         Qf1 * Cf1 / Df1 - Qf2 * Cf1 / Df1) / Vf1
     d / dt(Cl) <- (Ql * Cart - Ql * Cl / Dl) / Vl - kel * Cl
     d / dt(Cgi) <- (Qgi * Cart - Qgi * Cgi / Dgi) / Vgi
-    d / dt(Ck) <- (Qk * Cart - Qk * Ck / Dk) / Vk
+    d / dt(Ck) <- (Qk * Cart - Qk * Ck / pc_kidney) / Vk
 
     d / dt(Cai) <-
       (Qr * Cr / Dr + Qf1 * Cf1 / Df1 + Ql * Cl / Dl + Qgi * Cgi / Dgi +
-        Qk * Ck / Dk + kwo * Cwk - kwi * Cai - Qt * Cai) / Vblood
+        Qk * Ck / pc_kidney + kwo * Cwk - kwi * Cai - Qt * Cai) / Vblood
     d / dt(Cwk) <- (kwi * Cai - kwo * Cwk) / Vweak
 
     d / dt(Mmet) <- kel * Cl * Vl

@@ -1,0 +1,21 @@
+names:
+- LIPOPOLYSACCHARIDE_CHALLENGE
+type: binary
+scope: general
+units: (binary)
+description: 1 = animal received an experimental lipopolysaccharide (LPS, endotoxin)
+  challenge (typically intraperitoneal or intravenous); 0 = not challenged. Time-fixed
+  per animal within an experiment.
+reference_category: 0 (normal, unchallenged animal).
+example_models: Hao_2013_azithromycin_mouse.R
+notes: 'The indicator marks the condition, not the dose: the LPS amount itself is
+  a dosing event into the model''s LPS absorption compartment. LPS challenge is the
+  standard preclinical systemic-inflammation / sickness-behaviour paradigm, and drug
+  PK is routinely compared between naive and LPS-challenged animals, hence general
+  scope. The spelled-out name follows the register''s preference for spelled-out new
+  covariate names over abbreviations. Distinct from `CARRAGEENAN` (local intraplantar
+  challenge), `DIS_CIA` (collagen-induced arthritis disease state), the `STUDY_LPS*`
+  cohort-timing indicators, and `MIX_ETX_CONTAM` (assay contamination class).'
+gloss: canonical for systemic lipopolysaccharide (endotoxin) inflammatory-challenge
+  indicator
+section: Disease state (cross-population indicators)

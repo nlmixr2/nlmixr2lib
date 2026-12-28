@@ -22,6 +22,13 @@ Byun_2024_HL2351_ptmdd <- function() {
   vignette <- "Byun_2024_tmdd_approximations"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
 
+  paper_specific_parameters <- c(
+    "lc_il1r_t",
+    "lkrec",
+    "lkss2",
+    "lkup"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "HL2351", units = "nmol", specimen = "administration site", verified = TRUE),
     abs_site = list(
