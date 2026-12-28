@@ -60,15 +60,15 @@ Baaz_2023_panitumumab_folfox_dropout <- function() {
     # 'h = p/Te * (t/Te)^(p-1)'. No BSV was estimated.
     lalfa_haz <- log(1.50)
     label("Weibull dropout shape k (unitless)") # Table 1: k = 1.50 (RSE 11%); Monolix p
-    lte_haz <- log(36)
+    ltime_haz <- log(36)
     label("Weibull dropout scale lambda, characteristic time (month)") # Table 1: lambda = 36 month (RSE 14%); Monolix Te
   })
   model({
     alfa_haz <- exp(lalfa_haz)
-    te_haz <- exp(lte_haz)
+    time_haz <- exp(ltime_haz)
 
     # Weibull hazard h2(t) = (k/lambda) * (t/lambda)^(k-1) (Methods).
-    haz_drop <- alfa_haz / te_haz * (t / te_haz)^(alfa_haz - 1)
+    haz_drop <- alfa_haz / time_haz * (t / time_haz)^(alfa_haz - 1)
     d/dt(cumhaz) <- haz_drop
     sur <- exp(-cumhaz)
   })

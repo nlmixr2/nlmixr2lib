@@ -1,0 +1,14 @@
+names:
+- ddi
+role: Didanosine (ddI) sibling-drug suffix, for a model that carries didanosine plasma
+  PK alongside other antiretrovirals (`depot_ddi`, `central_ddi`, `Cc_ddi`).
+source_aliases:
+- alias: DDI
+  note: '`DDI`, `ddI`.'
+  from: header
+- alias: ddI
+  note: '`DDI`, `ddI`.'
+  from: header
+example_models: Tunc_2023_HIV_nrti_qsp.R
+gloss: canonical didanosine sibling-drug suffix
+section: Per-paper additions (2026-05-28 naming audit)

@@ -1,0 +1,35 @@
+names:
+- CONMED_TPM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is taking topiramate (TPM) as a concomitant antiepileptic
+  drug at the observation, 0 = no concomitant topiramate. Topiramate is a broad-spectrum
+  antiseizure medication acting partly through voltage-gated sodium-channel blockade
+  -- the same principal mechanism as valproate, carbamazepine and phenytoin -- so
+  in valproate efficacy models its coefficient is commonly interpreted as mechanistic
+  redundancy rather than a PK interaction. It is a weak and dose-dependent CYP3A4
+  inducer, so it is not routinely classed with the strong enzyme-inducing AEDs. Time-varying
+  when topiramate starts / stops within the observation window; time-fixed when the
+  source paper analyses chronic-maintenance cohorts whose antiseizure therapy is stable
+  across the analysis window.
+reference_category: 0 (no concomitant topiramate).
+source_aliases:
+- alias: TPM
+  note: '`TPM` -- used in `Nakashima_2015_valproic_acid.R` (Nakashima 2015 Eq 6 and
+    Table 3 slope row `TPM`).'
+  from: bullet
+example_models: Nakashima_2015_valproic_acid.R
+notes: 'Drug-specific CONMED_* indicator anticipated in the [[CONMED_AED]] notes;
+  use it when a paper estimates a separate topiramate effect distinct from the pooled
+  EIAED / AED class effect. Distinct from the broader [[CONMED_EIAED]] and [[CONMED_AED]];
+  topiramate''s induction is weak and dose-dependent, so it must not be folded into
+  `CONMED_EIAED` without a source statement that the paper classed it that way. Distinct
+  from [[DOSE_TPM_MGD]], which carries the topiramate *daily dose* as a continuous
+  covariate -- use this binary canonical when the source paper models only the presence
+  of topiramate. Note the direction of the founding effect: it acts on the SLOPE rather
+  than the intercept, so its impact grows with valproate exposure; the founding authors
+  read the CBZ / PHT / TPM effects together as evidence that adding a second sodium-channel
+  blocker to valproate provides no additional benefit (Nakashima 2015 Discussion).'
+gloss: canonical for concomitant topiramate coadministration indicator
+section: Concomitant / prior medication

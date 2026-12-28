@@ -1,0 +1,29 @@
+names:
+- MUCIN_PRESENT
+type: binary
+scope: general
+units: (binary)
+description: '1 = the in-vitro growth medium was supplemented with 1% (w/v) porcine-stomach
+  mucin, the gel-forming glycoprotein that is the key solid component of airway mucus;
+  0 = unsupplemented medium (control arm). Time-fixed per experiment (each time-kill
+  tube belongs to exactly one arm). Mucin is a binding matrix as well as a growth-condition
+  modifier, so models typically use this indicator twice: to switch on a medium-binding
+  unbound-fraction submodel, and to select mucin-specific values of the pharmacodynamic
+  parameters it perturbs.'
+reference_category: 0 (medium without mucin).
+example_models:
+- Lacroix_2025_polymyxinB_AB121D0.R
+- Lacroix_2025_polymyxinB_AB122D12.R
+notes: General scope because mucin supplementation is a standard, drug-agnostic in-vitro
+  manipulation used to mimic the airway or gastrointestinal mucus barrier; polymyxins,
+  aminoglycosides and fluoroquinolones are all reported to bind it. Register a distinct
+  covariate rather than reusing this one if a source varies the mucin PERCENTAGE as
+  a continuous exposure (Lacroix 2025 tested a single 1% level and modelled it as
+  a binary categorical, matching the physiological composition of mucus in mild cystic
+  fibrosis). Structurally analogous to `M3M3FBS_PRESENT`, the binary ex-vivo pretreatment
+  indicator, whose notes anticipate sibling experimental-condition indicators being
+  registered under their own names rather than reusing that entry. Distinct from `CONMED_<INN>`
+  (clinically administered comedications) because mucin is a medium constituent, not
+  a drug given to a subject.
+gloss: canonical for mucin supplementation of the in-vitro growth medium
+section: Receptor-binding ligand selection and pharmacological-chain inputs

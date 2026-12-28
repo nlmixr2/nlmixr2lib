@@ -1,0 +1,35 @@
+names:
+- RENALIMP
+type: binary
+scope: general
+units: (binary)
+description: 1 = renal impairment of any degree (mild, moderate, severe, or kidney
+  failure / ESRD), 0 = normal renal function. Pooled parent of the `RENALIMP_*` severity
+  family, for source papers that carry renal impairment as a single binary covariate
+  rather than resolving the individual strata. The threshold separating "normal" from
+  "impaired" is paper-specific and must be documented in per-model `covariateData[[RENALIMP]]$notes`;
+  a common scheme (used by Zhang 2025 and mirrored in FDA / EMA renal-impairment labeling
+  guidance) is eGFR < 90 mL/min/1.73 m^2 as impaired.
+reference_category: 0 (normal renal function; matched healthy controls in the founding
+  example).
+source_aliases:
+- alias: eGFR_EPI_RF_grp
+  note: '`eGFR_EPI_RF_grp` -- used in `Mohamed_2026_tacrolimus.R` (1 = eGFR < 60 mL/min/1.73
+    m^2 by the 2021 CKD-EPI race-free equation; time-varying).'
+  from: bullet
+example_models:
+- Zhang_2025_remdesivir.R
+- Mohamed_2026_tacrolimus.R
+notes: 'Exact structural analogue of `HEPIMP` (the pooled "mild or worse hepatic impairment"
+  indicator that sits alongside `HEPIMP_MILD` / `HEPIMP_MOD` / `HEPIMP_SEV` / `HEPIMP_MODSEV`),
+  and completes the same symmetry for the renal family, whose members already state
+  that they "follow the `HEPIMP_*` family precedent". Use this column only when the
+  source paper genuinely pools every impairment stratum under one coefficient -- Zhang
+  2025 says so explicitly: "To maintain simplicity, varying degrees of renal impairment
+  were not further distinguished as separate covariates." If a future model needs
+  finer resolution, use the existing `RENALIMP_MILD` / `RENALIMP_MOD` / `RENALIMP_SEV`
+  / `RENALIMP_ESRD` indicators rather than overloading this one. Companion to continuous
+  `CRCL`. Distinct from `RRT_HEMODIAL_STATUS` / `RRT_HEMODIAL_ACTIVE`, which record
+  dialysis treatment rather than the underlying renal-function stratum.'
+gloss: canonical for renal-impairment indicator (any degree)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

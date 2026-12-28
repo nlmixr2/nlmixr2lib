@@ -1,0 +1,23 @@
+names:
+- BMI
+type: continuous
+scope: general
+units: kg/m^2
+description: Body mass index at baseline.
+example_models:
+- Chua_2025_mirikizumab.R
+- NA_NA_lidocaine.R
+- Struemper_2017_belimumab.R
+- Lalovic_2020_lemborexant.R
+- Chun_2025_tramadol_rr.R
+- Chun_2025_tramadol_ss.R
+- Leisegang_2024_satralizumab.R
+- AbbasSuleiman_2020_elagolix.R
+- vanEsdonk_2020_bim23b065_gh.R
+- vanEsdonk_2020_bim23b065_prl.R
+notes: 'Reference: used with a linear-deviation form (`1 + e * (BMI - ref)`) or a
+  power form (`(BMI / ref)^e`). Document the reference value in `covariateData[[BMI]]$notes`.
+  Universal clinical-trial demographic. Derived as `WT / (height_m)^2`; assume time-fixed
+  at baseline unless the source paper states otherwise.'
+gloss: canonical for body mass index
+section: Demographics

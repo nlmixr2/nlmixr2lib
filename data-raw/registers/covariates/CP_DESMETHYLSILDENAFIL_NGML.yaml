@@ -1,0 +1,22 @@
+names:
+- CP_DESMETHYLSILDENAFIL_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Time-varying plasma concentration of the active N-methyl metabolite of
+  sildenafil (ng/mL), used as the saturable- inhibition driver on pregabalin CL.
+source_aliases:
+- alias: SLDM
+  note: '`SLDM` -- spelling in `Bender_2009_pregabalin_rat_smetab.R`.'
+  from: bullet
+example_models: Bender_2009_pregabalin_rat_smetab.R
+notes: 'Reference: continuous; the reference is read from the model equations Time-varying
+  covariate column to be supplied by the user. In the Bender 2009 study, CP_DESMETHYLSILDENAFIL_NGML
+  was measured directly in plasma alongside the pregabalin concentration (LC-MS/MS;
+  LLOQ 1 ng/mL; linear over 5-2,000 ng/mL). The N-methyl metabolite reached Cmax ~
+  2,100 ng/mL at 4-7 h post bolus and was roughly steady-state during the 6 h sildenafil
+  infusion. Set CP_DESMETHYLSILDENAFIL_NGML = 0 to recover the no-sildenafil typical-CL
+  prediction. Paper alias: [CP_DESMETHYLSILDENAFIL_NGML] (Results, Eq. unnumbered
+  above Discussion).'
+gloss: canonical for time-varying plasma N-desmethylsildenafil concentration
+section: Drug exposure metrics

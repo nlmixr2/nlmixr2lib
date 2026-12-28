@@ -1,0 +1,18 @@
+names: STUDY_BLU285_0105
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in avapritinib Phase 1 healthy-volunteer tablet
+  bioequivalence study BLU-285-0105 (N = 62; 4 x 100 mg vs 1 x 400 mg tablet); 0 =
+  other study in the pooled avapritinib population PK dataset. Subject-level (time-fixed).
+reference_category: 0 (Study BLU-285-2203 [ISM] in `FDA_2023_avapritinib.R`; healthy-volunteer
+  Studies BLU-285-0101 / BLU-285-0102 in `FDA_2021_avapritinib.R`, selected when paired
+  with `STUDY_BLU285_2101_2202` and `STUDY_BLU285_1101` all = 0).
+example_models:
+- FDA_2023_avapritinib.R
+- FDA_2021_avapritinib.R
+notes: Auto-approved member of the `STUDY_<id>` family. Shared across the 2021 and
+  2023 FDA avapritinib population PK extractions.
+gloss: canonical for the avapritinib healthy-volunteer bioequivalence study BLU-285-0105
+  indicator
+section: In-vitro signaling-network perturbation inputs

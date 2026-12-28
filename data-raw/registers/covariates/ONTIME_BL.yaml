@@ -1,0 +1,46 @@
+names:
+- ONTIME_BL
+type: continuous
+scope: specific
+units: hr
+description: 'Per-subject baseline daily ON time, i.e. the absolute number of hours
+  per day spent in the ON state (the state of adequate levodopa benefit) before treatment.
+  Recorded from patient diaries in Parkinson disease trials of adjunctive therapy
+  in patients with levodopa-related motor response complications. Note that the diary
+  recording window is usually shorter than the waking day and is set by the trial
+  protocol, so the value is an hours-per-window figure and the window must be recorded
+  per model: Loprete 2016 used the 18 h window 0600-2400 of the Hauser diary, averaged
+  over the 2 to 5 recording days preceding the visit, and counted ON time plus ON
+  time with minor dyskinesia (excluding ON time with troublesome dyskinesia). Time-fixed
+  per subject. Units: hours per day.'
+source_aliases:
+- alias: BL
+  note: '`BL` -- printed name in Loprete 2016 (equations 5 to 7 and the Table 4 caption,
+    `PD = BL + INTPLAC + INTTREAT + SLOPPLAC * TIMEmonths`).'
+  from: bullet
+example_models: Loprete_2016_safinamide_ontime.R
+notes: 'Reference: entered UNCENTRED in the founding model, as a plain additive offset
+  (`ontime = ONTIME_BL + intercept + slope * time`) rather than as a normalised power
+  term. This is the structural opposite of its `OFFTIME_BL` sibling, which enters
+  normalised by a cohort median. Specific scope. Member of the `<MARKER>_BL` baseline
+  family (`OFFTIME_BL`, `HAERATE_BL`, `PLAQUE_BL`, `BMD_BL`, `QTC_BL`, `HGB_BL`, `GLN_BL`,
+  `FERRITIN_BL`, `TRACP5B_BL`, `PKK_BL`, `INS_BL`); registered as the sibling that
+  `OFFTIME_BL`''s own notes require, because ON time and OFF time are not interchangeable
+  and are not derivable from one another without the diary window and the asleep-time
+  denominator, neither of which either source paper reports. The load-bearing distinction
+  from `OFFTIME_BL` is ORIENTATION: a **higher** `ONTIME_BL` is a **better** baseline
+  state, so a covariate or baseline coefficient carries the opposite sign to the same
+  quantity expressed as OFF time, and an encoder who reads the two as the same axis
+  will get every sign backwards. Also distinct in ROLE from `OFFTIME_BL` in its own
+  founding model: there the baseline OFF time is a *covariate* on drug-effect parameters
+  while the endpoint has its own estimated baseline `E0`, whereas here the baseline
+  IS the endpoint''s baseline, supplied per subject as data instead of estimated (Loprete
+  2016 Table 4 reports the interindividual variance on BL as 0 FIX precisely because
+  the observed individual values are used). A model that estimates a typical baseline
+  ON time as a structural parameter should use the canonical `lrbase` instead of this
+  covariate; use `ONTIME_BL` only when the paper feeds observed per-subject baselines
+  in as data. A model using baseline ON time expressed as a PERCENTAGE of the recording
+  window, rather than in hours, should register a sibling canonical rather than overload
+  this name.'
+gloss: canonical for baseline daily ON time in Parkinson disease
+section: Disease severity scores

@@ -1,0 +1,18 @@
+names:
+- prob_morphologic_response
+role: Cumulative probability (0..1) that a patient with systemic mastocytosis achieves
+  a morphologic response by time `t`, computed as `1 - exp(-cumhaz)` from a parametric
+  time-to-event hazard model for morphological time to response (mTTR) in the pure
+  pathologic response-evaluable (PPRE) population.
+source_aliases:
+- alias: mTTR
+  note: '`mTTR` cumulative probability -- FDA NDA 212608 /S-006, /S-007 Clinical Pharmacology
+    Review Section 4.2.2.2-4.2.2.3 (Table 15, Figures 34-36).'
+  from: header
+example_models: FDA_2021_avapritinib_mttr.R
+notes: A probability output in `[0, 1]`. Follows the shape-validated `prob_<endpoint>`
+  family. Distinct from overall response rate (`prob_orr`), as morphologic response
+  evaluates pathologic / morphologic disease reduction (bone marrow mast cell and
+  organ-damage criteria) in systemic mastocytosis.
+gloss: canonical cumulative morphologic-response probability output
+section: MBMA placebo / drug arm output compartments

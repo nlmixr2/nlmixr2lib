@@ -1,0 +1,19 @@
+names:
+- paclitaxel
+role: Paclitaxel drug-name suffix for multi-drug combination models in which no single
+  agent is the parent, covering its PK cascade (`central_paclitaxel`, `peripheral1_paclitaxel`,
+  `peripheral2_paclitaxel`), its cumulative-exposure accumulator `auc_central_paclitaxel`
+  and the associated parameters (`lcl_paclitaxel`, `lvc_paclitaxel`, `Cc_paclitaxel`,
+  drug-effect weight `lw_paclitaxel`, resistance rate `lres_paclitaxel`).
+source_aliases:
+- alias: pac
+  note: '`pac` (deposited Mlxtran code: `cc_pac`, `cl_pac`, `v1_pac`, `q1_pac`, `v2_pac`,
+    `q2_pac`, `v3_pac`, `w_pac_rel`, `L_pac_rel`).'
+  from: bullet
+example_models: Schneider_2025_bevacizumab_nsclc_tgi.R
+notes: Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `capecitabine` / `docetaxel` / `olaparib` for whole co-administered agents in
+  oncology combination models. A standalone model of this drug keeps the bare canonical
+  names.
+gloss: canonical paclitaxel sibling-drug suffix
+section: K-PD virtual drug compartments

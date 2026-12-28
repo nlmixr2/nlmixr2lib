@@ -1,0 +1,22 @@
+names:
+- TUMTP_SM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject with systemic mastocytosis (SM; includes aggressive systemic
+  mastocytosis [ASM], systemic mastocytosis with associated hematological neoplasm
+  [SM-AHN], mast cell leukemia [MCL], indolent SM [ISM], and smoldering SM [SSM]),
+  0 = other disease status (e.g., healthy volunteer or GIST). Time-fixed per subject.
+reference_category: 0 (non-SM subject; paired with `TUMTP_GIST` in `FDA_2021_avapritinib.R`
+  so both = 0 selects healthy volunteers).
+source_aliases:
+- alias: DSSTAT
+  note: '`DSSTAT` (SM category) -- FDA NDA 212608 /S-006, /S-007 Clinical Pharmacology
+    Review Table 4, Table 5, Table 6.'
+  from: bullet
+example_models: FDA_2021_avapritinib.R
+notes: Auto-approved member of the `TUMTP_<type>` family (WHO classification myeloid
+  / mast-cell neoplasm). Paired with `TUMTP_GIST` in pooled avapritinib datasets.
+  Distinct from `DIS_SMM` (smoldering multiple myeloma).
+gloss: canonical for systemic mastocytosis neoplastic disease-status indicator
+section: In-vitro signaling-network perturbation inputs
