@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chu 2022 allopurinol, oxypurinol, and purine-biomarker (hypoxanthine, xanthine, uric acid) PK/PD model ([doi:10.1007/s40262-021-01068-0](https://doi.org/10.1007/s40262-021-01068-0)) -- (near-)term neonates with hypoxic-ischemic encephalopathy from the ALBINO trial and historical van Bel / Benders cohorts (registers the `hypoxanthine` compartment, the `lrexcess_<cmt>` initial-excess parameter family, `k_xanthine_form` / `k_urate_form`, and `STUDY_VANBEL_BENDERS`).
+- Add Kolli 2022 chloroquine and hydroxychloroquine inhalation PBPK, in vitro HBEC, and ex vivo mouse IPML models ([doi:10.1208/s12248-021-00666-x](https://doi.org/10.1208/s12248-021-00666-x)) -- healthy adult reference physiology (70 kg), primary 3D human bronchial epithelial cells, and isolated perfused mouse lung.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
