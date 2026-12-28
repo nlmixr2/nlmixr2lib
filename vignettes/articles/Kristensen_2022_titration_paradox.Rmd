@@ -1,0 +1,899 @@
+---
+title: "Basal insulin dose-response in dose titration trials (Kristensen 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Basal insulin dose-response in dose titration trials (Kristensen 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.2,
+  fig.height = 4.6
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kristensen_2022_basalInsulin_linear"))$reference`
+* Article: [CPT Pharmacometrics Syst Pharmacol. 2022;11(12):1592-1603](https://doi.org/10.1002/psp4.12863)
+* Open-access text: [PMC9755917](https://pmc.ncbi.nlm.nih.gov/articles/PMC9755917/)
+
+Kristensen and Agerso (2022) is a **methodology** paper examining whether
+population (mixed-effects) dose/exposure-response modeling overcomes the
+"titration paradox" -- the apparent flat or inverted dose-response relationship
+seen when data from response-guided dose titration trials are pooled naively
+across individuals (because poor responders are titrated to high doses while
+good responders remain on low doses).
+
+To evaluate model discrimination and parameter estimation performance under
+response-guided dose titration, the authors specify four complete algebraic
+mixed-effects data-generating models mimicking an exploratory basal insulin
+treat-to-target trial, together with four corresponding NONMEM `$PRED` control
+streams and the full R simulation script (Appendix S1,
+`SimulationDataGeneration.R`). No patient-level clinical data were fitted: all
+parameter values are author-chosen simulation constants calibrated to summary
+anchors from an insulin degludec trial (NN1250-3579), so every entry in `ini()`
+is wrapped in `fixed()`.
+
+All four structural variants from Table 1 and Figure 1 of Kristensen and Agerso
+(2022) are packaged as separate models under `inst/modeldb/pharmacodynamics/`:
+
+```{r model-overview, echo = FALSE}
+tibble::tribble(
+  ~Model,                                               ~Structure,                           ~Source_control_stream,
+  "Kristensen_2022_basalInsulin_linear",                "Linear dose-response",               "Nonmem/Linear.txt",
+  "Kristensen_2022_basalInsulin_nonlinear",             "Nonlinear (hyperbolic Emax)",        "Nonmem/Nonlinear.txt",
+  "Kristensen_2022_basalInsulin_linear_progression",    "Linear + disease progression",       "Nonmem/LinearTimeEffect.txt",
+  "Kristensen_2022_basalInsulin_nonlinear_progression", "Nonlinear + disease progression",    "Nonmem/NonlinearTimeEffect.txt"
+) |>
+  dplyr::rename(
+    "Model name" = Model,
+    "Variant" = Structure,
+    "Appendix S1 control stream" = Source_control_stream
+  ) |>
+  knitr::kable(caption = "The four simulation model variants packaged from Kristensen and Agerso (2022).")
+```
+
+# Population and trial design
+
+There is no clinical patient cohort. The simulated trial design (Methods,
+"Simulation scenarios" and "Titration algorithm", p. 1593) mimics a single arm
+of an exploratory basal insulin treat-to-target study:
+
+* **Rich-data scenario:** 100 virtual subjects followed for 26 weeks.
+* **Limited-data scenario:** 50 virtual subjects followed for 16 weeks.
+* **Calibration anchors (Appendix S1 `SimulationDataGeneration.R`):** Mean
+  prebreakfast self-measured plasma glucose (SMPG) of `9.0 mmol/L` at a median
+  dose of `10 U` in Week 1, and `5.3 mmol/L` at a median dose of `46 U` in
+  Week 26 (from insulin degludec clinical trial NN1250-3579). In the two
+  disease-progression variants, SMPG additionally drifts upward by `2.0 mmol/L`
+  over 26 weeks (`0.076923 (mmol/L)/week`).
+* **Progressive weekly treat-to-target titration algorithm:** Every subject
+  starts at `10 U/day` in Week 1. Each subsequent week, the daily insulin dose
+  is adjusted based on the previous week's observed prebreakfast SMPG:
+  * `+4 U/day` if `SMPG > 7.0 mmol/L`
+  * `+2 U/day` if `6.0 < SMPG <= 7.0 mmol/L`
+  * `0 U/day` (no change) if `3.9 <= SMPG <= 6.0 mmol/L` (target window)
+  * `-2 U/day` if `SMPG < 3.9 mmol/L` (hypoglycemic range), floored at `0 U/day`.
+
+The same metadata are stored programmatically on each model:
+
+```{r population-meta}
+ui_lin <- rxode2::rxode(readModelDb("Kristensen_2022_basalInsulin_linear"))
+str(ui_lin$population, max.level = 1)
+```
+
+# Source trace
+
+The per-parameter provenance is recorded in comments next to every `ini()` line
+in the four model files under `inst/modeldb/pharmacodynamics/`. The general
+structural equation (Methods, "Simulation models", p. 1593) is:
+
+$$\text{SMPG} = a - \frac{b \cdot \text{DOSE}}{1 + c \cdot \text{DOSE}} + d \cdot \text{WEEK} + \varepsilon, \qquad \varepsilon \sim \mathcal{N}(0, \Sigma)$$
+
+encoded with canonical output `fpg` (prebreakfast plasma glucose in `mmol/L`),
+canonical baseline `rbase = exp(lrbase + etalrbase)` (`a`), canonical slope
+`slope = exp(lslope + etalslope)` (`b`), canonical half-maximal dose
+`ed50 = 1/c = exp(led50)` (`U`), canonical linear time slope `slope_time` (`d`,
+`(mmol/L)/week`), and additive residual SD `addSd = sqrt(Sigma)` (`mmol/L`).
+
+```{r source-trace, echo = FALSE}
+tibble::tribble(
+  ~Quantity,                         ~Table1_rounded,        ~Exact_code_value,                 ~Model_encoding,                                                  ~Source_location,
+  "General equation",                "n/a",                  "a - b*DOSE/(1 + c*DOSE) + d*t",   "fpg <- rbase - slope * DOSE / (1 + DOSE / ed50) + slope_time*t", "Methods ('Simulation models', p. 1593); Appendix S1 Nonmem/*.txt",
+  "a (Linear / Lin+prog)",           "10.0 mmol/L",          "9 + 3.7/36*10 = 10.027778",       "lrbase <- fixed(log(10.027778))",                                "Table 1 (footnote a: rounded to 3 sig. digits); SimulationDataGeneration.R l. 31",
+  "b (Linear / Lin+prog)",           "0.103 (mmol/L)/U",     "3.7/36 = 0.10277778",             "lslope <- fixed(log(0.10277778))",                               "Table 1 (footnote a); SimulationDataGeneration.R l. 32",
+  "a (Nonlinear / NL+prog)",         "10.7 mmol/L",          "9 + b.NL*10/(1+0.15) = 10.736944","lrbase <- fixed(log(10.736944))",                                "Table 1 (footnote a); SimulationDataGeneration.R l. 35",
+  "b (Nonlinear / NL+prog)",         "0.200 (mmol/L)/U",     "0.19974861",                      "lslope <- fixed(log(0.19974861))",                               "Table 1 (footnote a); SimulationDataGeneration.R l. 34",
+  "c = 1/ED50 (Nonlinear / NL+prog)","0.015 1/U",            "ed50 = 1/0.015 = 66.666667 U",    "led50 <- fixed(log(66.666667))",                                 "Table 1; Methods p. 1593 ('equivalent to 1/ED50'); SimulationDataGeneration.R l. 33",
+  "d (Lin+prog / NL+prog)",          "0.077 (mmol/L)/week",  "2/26 = 0.07692308",               "slope_time <- fixed(0.07692308)",                                "Table 1; SimulationDataGeneration.R l. 36; Nonmem/*TimeEffect.txt (PD = 2 over 26 wk)",
+  "BSV - a (%CV)",                   "20%",                  "var_a = log(0.20^2 + 1) = 0.03922071", "etalrbase ~ 0.03922071 (in 2x2 block)",                     "Table 1; SimulationDataGeneration.R l. 39, 43",
+  "BSV - b (%CV)",                   "60%",                  "var_b = log(0.60^2 + 1) = 0.30748470", "etalslope ~ 0.30748470 (in 2x2 block)",                     "Table 1; SimulationDataGeneration.R l. 40, 44",
+  "BSV correlation a-b",             "0.5",                  "cov_ab = 0.5*sd_a*sd_b = 0.05490849",  "off-diagonal = 0.05490849 (in 2x2 block)",                  "Table 1; SimulationDataGeneration.R l. 41, 79",
+  "Residual variance Sigma",         "1 (mmol/L)^2",         "SD = sqrt(1.0) = 1.0 mmol/L",     "addSd <- fixed(1); fpg ~ add(addSd)",                            "Table 1; SimulationDataGeneration.R l. 46; Nonmem/*.txt $SIGMA 1"
+) |>
+  dplyr::rename(
+    "Parameter / term" = Quantity,
+    "Table 1 (printed)" = Table1_rounded,
+    "Appendix S1 exact value" = Exact_code_value,
+    "Model encoding" = Model_encoding,
+    "Source location" = Source_location
+  ) |>
+  knitr::kable(caption = "Source trace for all four Kristensen and Agerso (2022) simulation models.")
+```
+
+## Dimensional analysis
+
+Every term in the algebraic response equation resolves directly to `mmol/L`:
+
+```{r dim-analysis, echo = FALSE}
+tibble::tribble(
+  ~Term,                           ~Units_expression,                     ~Result_units,
+  "rbase",                         "mmol/L",                              "mmol/L",
+  "slope * DOSE",                  "(mmol/L / U) * U",                    "mmol/L",
+  "1 + DOSE / ed50",               "1 + U / U",                           "unitless",
+  "slope * DOSE / (1 + DOSE/ed50)","(mmol/L / U) * U / unitless",         "mmol/L",
+  "slope_time * t",                "(mmol/L / week) * week",              "mmol/L",
+  "addSd",                         "mmol/L",                              "mmol/L"
+) |>
+  dplyr::rename(
+    "Model term" = Term,
+    "Unit arithmetic" = Units_expression,
+    "Resulting units" = Result_units
+  ) |>
+  knitr::kable(caption = "Dimensional consistency of all terms in the four models.")
+```
+
+## Programmatic parameter read-back
+
+Verify that every parameter stored in the four packaged models matches the exact
+`SimulationDataGeneration.R` formulas and carries `fix = TRUE`:
+
+```{r readback}
+a_lin_exact <- 9 + 3.7 / 36 * 10
+b_lin_exact <- 3.7 / 36
+c_exact <- 0.015
+b_nl_exact <- 3.7 / (46 / (1 + c_exact * 46) - 10 / (1 + c_exact * 10))
+a_nl_exact <- 9 + b_nl_exact * 10 / (1 + c_exact * 10)
+ed50_exact <- 1 / c_exact
+d_exact <- 2 / 26
+var_a_exact <- log(0.20^2 + 1)
+var_b_exact <- log(0.60^2 + 1)
+cov_ab_exact <- 0.5 * sqrt(var_a_exact * var_b_exact)
+
+model_names <- c(
+  linear = "Kristensen_2022_basalInsulin_linear",
+  nonlinear = "Kristensen_2022_basalInsulin_nonlinear",
+  linear_prog = "Kristensen_2022_basalInsulin_linear_progression",
+  nonlinear_prog = "Kristensen_2022_basalInsulin_nonlinear_progression"
+)
+uis <- lapply(model_names, function(nm) rxode2::rxode(readModelDb(nm)))
+
+check_ini <- function(ui, a_exp, b_exp, ed50_exp = NULL, d_exp = NULL) {
+  df <- ui$iniDf
+  stopifnot(all(df$fix))
+  th <- stats::setNames(df$est[is.na(df$neta1)], df$name[is.na(df$neta1)])
+  om <- ui$omega
+  errs <- c(
+    a = abs(exp(th[["lrbase"]]) / a_exp - 1),
+    b = abs(exp(th[["lslope"]]) / b_exp - 1),
+    addSd = abs(th[["addSd"]] - 1),
+    var_a = abs(om["etalrbase", "etalrbase"] / var_a_exact - 1),
+    var_b = abs(om["etalslope", "etalslope"] / var_b_exact - 1),
+    cov_ab = abs(om["etalrbase", "etalslope"] / cov_ab_exact - 1)
+  )
+  if (!is.null(ed50_exp)) {
+    errs <- c(errs, ed50 = abs(exp(th[["led50"]]) / ed50_exp - 1))
+  }
+  if (!is.null(d_exp)) {
+    errs <- c(errs, d = abs(th[["slope_time"]] / d_exp - 1))
+  }
+  max(errs)
+}
+
+max_readback_err <- c(
+  linear = check_ini(uis$linear, a_lin_exact, b_lin_exact),
+  nonlinear = check_ini(uis$nonlinear, a_nl_exact, b_nl_exact, ed50_exp = ed50_exact),
+  linear_prog = check_ini(uis$linear_prog, a_lin_exact, b_lin_exact, d_exp = d_exact),
+  nonlinear_prog = check_ini(uis$nonlinear_prog, a_nl_exact, b_nl_exact, ed50_exp = ed50_exact, d_exp = d_exact)
+)
+max_readback_err
+stopifnot(all(max_readback_err < 1e-5))
+```
+
+# Deterministic calibration and closed-form checks
+
+Using `rxode2::zeroRe()` on all four models, we check:
+
+1. **NN1250-3579 calibration anchors:** Without disease progression, both the
+   linear and nonlinear models must hit `9.0 mmol/L` at `DOSE = 10 U` and
+   `5.3 mmol/L` at `DOSE = 46 U`.
+2. **26-week disease-progression drift:** At fixed dose, both progression models
+   must increase `fpg` by exactly `2.0 mmol/L` over 26 weeks (`t = 0` to `t = 26`).
+3. **Closed-form equivalence:** Across a full grid of doses (`0` to `100 U`) and
+   times (`0, 1, 13, 26` weeks), `rxSolve()` predictions must match the exact
+   analytic formula from `SimulationDataGeneration.R`.
+
+```{r deterministic-checks}
+grid_ev <- tidyr::crossing(
+  time = c(0, 1, 13, 26),
+  DOSE = seq(0, 100, by = 2)
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    amt = NA_real_,
+    evid = 0L
+  ) |>
+  dplyr::select(id, time, amt, evid, DOSE)
+
+solve_typ <- function(ui, ev, label) {
+  out <- rxode2::rxSolve(
+    rxode2::zeroRe(ui),
+    events = ev,
+    returnType = "data.frame",
+    addDosing = FALSE
+  )
+  stopifnot(!anyNA(out$fpg))
+  out |> dplyr::mutate(variant = label)
+}
+
+typ_all <- dplyr::bind_rows(
+  solve_typ(uis$linear, grid_ev, "Linear"),
+  solve_typ(uis$nonlinear, grid_ev, "Nonlinear"),
+  solve_typ(uis$linear_prog, grid_ev, "Linear + progression"),
+  solve_typ(uis$nonlinear_prog, grid_ev, "Nonlinear + progression")
+) |>
+  dplyr::mutate(
+    analytic = dplyr::case_when(
+      variant == "Linear" ~ a_lin_exact - b_lin_exact * DOSE,
+      variant == "Nonlinear" ~ a_nl_exact - b_nl_exact * DOSE / (1 + c_exact * DOSE),
+      variant == "Linear + progression" ~ a_lin_exact - b_lin_exact * DOSE + d_exact * time,
+      variant == "Nonlinear + progression" ~ a_nl_exact - b_nl_exact * DOSE / (1 + c_exact * DOSE) + d_exact * time
+    ),
+    abs_err = abs(fpg - analytic)
+  )
+
+# 1. Closed-form equivalence across the full grid
+max_grid_err <- max(typ_all$abs_err)
+max_grid_err
+stopifnot(max_grid_err < 1e-4)
+
+# 2. NN1250-3579 calibration anchors (DOSE = 10 U -> 9.0, DOSE = 46 U -> 5.3)
+anchors <- typ_all |>
+  dplyr::filter(
+    variant %in% c("Linear", "Nonlinear"),
+    time == 0,
+    DOSE %in% c(10, 46)
+  ) |>
+  dplyr::mutate(target = ifelse(DOSE == 10, 9.0, 5.3))
+anchors |>
+  dplyr::select(variant, DOSE, fpg, target) |>
+  dplyr::rename(
+    "Variant" = variant,
+    "Dose (U)" = DOSE,
+    "Typical SMPG (mmol/L)" = fpg,
+    "NN1250-3579 anchor (mmol/L)" = target
+  ) |>
+  knitr::kable(digits = 4, caption = "Exact reproduction of the NN1250-3579 calibration anchors.")
+stopifnot(nrow(anchors) == 4L, max(abs(anchors$fpg - anchors$target)) < 1e-4)
+
+# 3. 26-week disease-progression drift (+2.0 mmol/L from t = 0 to t = 26)
+drift <- typ_all |>
+  dplyr::filter(
+    variant %in% c("Linear + progression", "Nonlinear + progression"),
+    DOSE == 46,
+    time %in% c(0, 26)
+  ) |>
+  dplyr::group_by(variant) |>
+  dplyr::summarise(drift_26wk = fpg[time == 26] - fpg[time == 0], .groups = "drop")
+drift |>
+  dplyr::rename(
+    "Variant" = variant,
+    "26-week SMPG drift (mmol/L)" = drift_26wk
+  ) |>
+  knitr::kable(digits = 4, caption = "Exact 26-week disease progression drift at fixed 46 U dose.")
+stopifnot(nrow(drift) == 2L, max(abs(drift$drift_26wk - 2.0)) < 1e-4)
+```
+
+```{r fig-typical-dr, echo = FALSE, fig.cap = "Typical-value dose-response curves for all four model variants at Week 1 and Week 26. Dashed lines show the NN1250-3579 calibration points (10 U -> 9.0 mmol/L, 46 U -> 5.3 mmol/L) where the linear and nonlinear curves cross."}
+typ_all |>
+  dplyr::filter(time %in% c(1, 26), DOSE <= 90) |>
+  dplyr::mutate(week_label = paste("Week", time)) |>
+  ggplot(aes(x = DOSE, y = fpg, colour = variant)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(
+    data = data.frame(DOSE = c(10, 46), fpg = c(9.0, 5.3)),
+    aes(x = DOSE, y = fpg),
+    inherit.aes = FALSE,
+    size = 2.5,
+    shape = 21,
+    fill = "white",
+    stroke = 1
+  ) +
+  facet_wrap(~week_label) +
+  labs(
+    x = "Basal insulin dose (U/day)",
+    y = "Typical prebreakfast SMPG (mmol/L)",
+    colour = "Model variant"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Virtual cohort and closed-loop dose titration simulation
+
+To replicate Figures 2 and 4 of Kristensen and Agerso (2022), we simulate the
+rich-data scenario (`n = 100` virtual subjects, `26` weeks, no dropout) under
+the linear model without disease progression (`Kristensen_2022_basalInsulin_linear`)
+using the exact weekly progressive treat-to-target titration algorithm from
+Methods (p. 1593).
+
+Individual baseline SMPG (`rbase`) and slope (`slope`) values are drawn directly
+from the packaged model via `rxode2::rxSolve()` at Week 1 (`DOSE = 10 U`),
+exercising the packaged `ini()` omega covariance block and additive residual
+error. The weekly dose adjustments then step forward from Week 2 to Week 26,
+and the complete 26-week individual predictions (`fpg`) are cross-checked
+against the packaged `rxode2` model.
+
+```{r titration-sim}
+simulate_titration_trial <- function(ui, n_subj = 100L, n_weeks = 26L,
+                                     start_dose = 10, seed = 20221201L) {
+  set.seed(seed)
+  rxode2::rxSetSeed(seed)
+
+  # Week 1: draw individual (rbase, slope) and Week 1 noisy SMPG directly from
+  # the packaged model via rxSolve().
+  ev1 <- data.frame(
+    id = seq_len(n_subj),
+    time = rep(1, n_subj),
+    amt = NA_real_,
+    evid = 0L,
+    DOSE = rep(start_dose, n_subj)
+  )
+  s1 <- rxode2::rxSolve(ui, events = ev1, returnType = "data.frame", addDosing = FALSE)
+  stopifnot(!anyNA(s1$fpg), !anyNA(s1$sim))
+
+  # Extract model-level constants directly from ui$iniDf (no hardcoding).
+  df_ini <- ui$iniDf
+  th <- stats::setNames(df_ini$est[is.na(df_ini$neta1)], df_ini$name[is.na(df_ini$neta1)])
+  has_ed50 <- "led50" %in% names(th)
+  has_prog <- "slope_time" %in% names(th)
+  ed50_val <- if (has_ed50) exp(th[["led50"]]) else Inf
+  d_val <- if (has_prog) th[["slope_time"]] else 0
+  sd_err <- th[["addSd"]]
+
+  rbase_i <- s1$rbase
+  slope_i <- s1$slope
+  dose_i <- rep(start_dose, n_subj)
+  smpg_i <- s1$sim
+  ipred_i <- s1$fpg
+
+  out_list <- vector("list", n_weeks)
+  out_list[[1]] <- data.frame(
+    id = seq_len(n_subj),
+    week = 1L,
+    DOSE = dose_i,
+    fpg = ipred_i,
+    SMPG = smpg_i,
+    rbase = rbase_i,
+    slope = slope_i
+  )
+
+  for (wk in 2:n_weeks) {
+    # Progressive treat-to-target algorithm (Methods, p. 1593; SimulationDataGeneration.R)
+    dose_i <- dose_i +
+      2 * (smpg_i > 7.0) +
+      2 * (smpg_i > 6.0) -
+      2 * (smpg_i < 3.9)
+    dose_i <- pmax(dose_i, 0)
+
+    eff_i <- if (has_ed50) {
+      slope_i * dose_i / (1 + dose_i / ed50_val)
+    } else {
+      slope_i * dose_i
+    }
+    ipred_i <- rbase_i - eff_i + d_val * wk
+    smpg_i <- ipred_i + stats::rnorm(n_subj, mean = 0, sd = sd_err)
+
+    out_list[[wk]] <- data.frame(
+      id = seq_len(n_subj),
+      week = wk,
+      DOSE = dose_i,
+      fpg = ipred_i,
+      SMPG = smpg_i,
+      rbase = rbase_i,
+      slope = slope_i
+    )
+  }
+
+  dplyr::bind_rows(out_list)
+}
+
+trial_lin <- simulate_titration_trial(uis$linear, n_subj = 100L, n_weeks = 26L, seed = 20221201L)
+
+# Verify individual predictions match a direct solve of the packaged model
+# on the realized 26-week titrated dose table (for subject 1).
+s1_ev <- trial_lin |>
+  dplyr::filter(id == 1L) |>
+  dplyr::transmute(id = 1L, time = week, amt = NA_real_, evid = 0L, DOSE = DOSE)
+s1_p <- c(
+  lrbase = log(trial_lin$rbase[trial_lin$id == 1L][1]),
+  lslope = log(trial_lin$slope[trial_lin$id == 1L][1])
+)
+s1_check <- rxode2::rxSolve(
+  rxode2::zeroRe(uis$linear),
+  params = s1_p,
+  events = s1_ev,
+  returnType = "data.frame",
+  addDosing = FALSE
+)
+stopifnot(max(abs(s1_check$fpg - trial_lin$fpg[trial_lin$id == 1L])) < 1e-10)
+```
+
+# Replicate published figures
+
+## Figure 2 -- Illustrating the titration paradox
+
+Replicates Figure 2 of Kristensen and Agerso (2022) from one 100-subject,
+26-week linear-model titration data set:
+
+* **(a) and (b):** Over 26 weeks, mean insulin dose rises from `10 U` toward
+  `~46-48 U` while mean observed SMPG falls from `~9.0 mmol/L` into the
+  `3.9-6.0 mmol/L` target band (dashed lines at `3.9`, `6.0`, and `7.0 mmol/L`).
+* **(c) Pooled observations across all timepoints:** Suggests the right
+  downward direction at low doses, but artificially flattens at high doses.
+* **(d) Per-subject medians over time:** Flat at low doses and **upward-sloping
+  at high doses** -- the classic titration paradox, because resistant subjects
+  (low `b`, high `a`) require larger doses and still hover near the upper target
+  threshold.
+* **(e) End-of-trial (Week 26) values:** Appears nearly flat because almost all
+  subjects have been titrated into the `3.9-6.0 mmol/L` target window.
+* **(f) True individual dose-response curves:** Strictly linear and downward-sloping
+  for every subject.
+
+```{r figure-2, fig.width = 8.2, fig.height = 8.5, fig.cap = "Replicates Figure 2 of Kristensen and Agerso (2022): (a) insulin dose vs. time, (b) observed SMPG vs. time, (c) pooled observed dose-response, (d) per-subject median dose vs. median SMPG (titration paradox), (e) Week 26 end-of-trial dose vs. SMPG, and (f) true individual and population dose-response curves. Dashed horizontal lines mark the titration thresholds (3.9, 6.0, and 7.0 mmol/L)."}
+make_five_bins <- function(df, x_col, y_col) {
+  df |>
+    dplyr::mutate(bin = dplyr::ntile(.data[[x_col]], 5L)) |>
+    dplyr::group_by(bin) |>
+    dplyr::summarise(
+      x_mean = mean(.data[[x_col]]),
+      y_mean = mean(.data[[y_col]]),
+      .groups = "drop"
+    )
+}
+
+# Panel (a) and (b): means over time
+time_means <- trial_lin |>
+  dplyr::group_by(week) |>
+  dplyr::summarise(
+    mean_dose = mean(DOSE),
+    mean_smpg = mean(SMPG),
+    .groups = "drop"
+  )
+
+# Panel (c): pooled data binned in 5 equal-sized groups
+bins_c <- make_five_bins(trial_lin, "DOSE", "SMPG")
+
+# Panel (d): per-subject medians over time
+subj_med <- trial_lin |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    med_dose = stats::median(DOSE),
+    med_smpg = stats::median(SMPG),
+    .groups = "drop"
+  )
+bins_d <- make_five_bins(subj_med, "med_dose", "med_smpg")
+
+# Panel (e): end-of-trial (Week 26)
+eot <- trial_lin |> dplyr::filter(week == 26L)
+bins_e <- make_five_bins(eot, "DOSE", "SMPG")
+
+# Panel (f): true individual lines over each subject's realized dose range
+subj_true <- trial_lin |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    d_min = min(DOSE),
+    d_max = max(DOSE),
+    rbase = dplyr::first(rbase),
+    slope = dplyr::first(slope),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(c(d_min, d_max), names_to = "end", values_to = "DOSE") |>
+  dplyr::mutate(true_smpg = rbase - slope * DOSE)
+
+pop_true <- data.frame(
+  DOSE = c(10, mean(eot$DOSE)),
+  true_smpg = a_lin_exact - b_lin_exact * c(10, mean(eot$DOSE))
+)
+
+# Combine panels (c)-(f) into one 2x2 dose-response figure and (a)-(b) above it
+p_ab <- dplyr::bind_rows(
+  trial_lin |> dplyr::transmute(id, week, value = DOSE, panel = "(a) Insulin dose (U)"),
+  trial_lin |> dplyr::transmute(id, week, value = SMPG, panel = "(b) Observed SMPG (mmol/L)")
+)
+mean_ab <- dplyr::bind_rows(
+  time_means |> dplyr::transmute(week, value = mean_dose, panel = "(a) Insulin dose (U)"),
+  time_means |> dplyr::transmute(week, value = mean_smpg, panel = "(b) Observed SMPG (mmol/L)")
+)
+thresh_b <- data.frame(
+  panel = "(b) Observed SMPG (mmol/L)",
+  yint = c(3.9, 6.0, 7.0)
+)
+
+ggplot(p_ab, aes(x = week, y = value, group = id)) +
+  geom_line(colour = "#56B4E9", alpha = 0.35, linewidth = 0.3) +
+  geom_line(
+    data = mean_ab,
+    aes(x = week, y = value, group = 1),
+    colour = "#002B5C",
+    linewidth = 1.1
+  ) +
+  geom_hline(
+    data = thresh_b,
+    aes(yintercept = yint),
+    linetype = "dashed",
+    colour = "grey30"
+  ) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Time (weeks)",
+    y = NULL,
+    title = "Figure 2(a-b) -- Dose and SMPG trajectories under treat-to-target titration",
+    caption = "Replicates Figure 2(a-b) of Kristensen and Agerso (2022) (n = 100, 26 weeks, linear model)."
+  ) +
+  theme_bw()
+
+# Panels (c)-(f): observed vs. true dose-response
+pts_cf <- dplyr::bind_rows(
+  trial_lin |> dplyr::transmute(x = DOSE, y = SMPG, panel = "(c) Pooled all timepoints"),
+  subj_med |> dplyr::transmute(x = med_dose, y = med_smpg, panel = "(d) Per-subject medians"),
+  eot |> dplyr::transmute(x = DOSE, y = SMPG, panel = "(e) End of trial (Week 26)")
+)
+bins_cf <- dplyr::bind_rows(
+  bins_c |> dplyr::mutate(panel = "(c) Pooled all timepoints"),
+  bins_d |> dplyr::mutate(panel = "(d) Per-subject medians"),
+  bins_e |> dplyr::mutate(panel = "(e) End of trial (Week 26)")
+)
+true_lines_f <- subj_true |>
+  dplyr::transmute(id, x = DOSE, y = true_smpg, panel = "(f) True individual D-R curves")
+pop_line_f <- pop_true |>
+  dplyr::transmute(x = DOSE, y = true_smpg, panel = "(f) True individual D-R curves")
+panel_levels <- c(
+  "(c) Pooled all timepoints",
+  "(d) Per-subject medians",
+  "(e) End of trial (Week 26)",
+  "(f) True individual D-R curves"
+)
+pts_cf$panel <- factor(pts_cf$panel, levels = panel_levels)
+bins_cf$panel <- factor(bins_cf$panel, levels = panel_levels)
+true_lines_f$panel <- factor(true_lines_f$panel, levels = panel_levels)
+pop_line_f$panel <- factor(pop_line_f$panel, levels = panel_levels)
+
+ggplot() +
+  geom_point(
+    data = pts_cf,
+    aes(x = x, y = y),
+    colour = "#56B4E9",
+    alpha = 0.45,
+    size = 1.0
+  ) +
+  geom_line(
+    data = bins_cf,
+    aes(x = x_mean, y = y_mean),
+    colour = "#002B5C",
+    linewidth = 1.0
+  ) +
+  geom_point(
+    data = bins_cf,
+    aes(x = x_mean, y = y_mean),
+    colour = "#002B5C",
+    size = 2.0
+  ) +
+  geom_line(
+    data = true_lines_f,
+    aes(x = x, y = y, group = id),
+    colour = "#56B4E9",
+    alpha = 0.45,
+    linewidth = 0.35
+  ) +
+  geom_line(
+    data = pop_line_f,
+    aes(x = x, y = y),
+    colour = "#002B5C",
+    linewidth = 1.1
+  ) +
+  geom_hline(yintercept = c(3.9, 6.0, 7.0), linetype = "dashed", colour = "grey30") +
+  facet_wrap(~panel, ncol = 2) +
+  coord_cartesian(xlim = c(0, 110), ylim = c(0, 15.5)) +
+  labs(
+    x = "Basal insulin dose (U)",
+    y = "SMPG (mmol/L)",
+    title = "Figure 2(c-f) -- Naive observed dose-response vs. true individual curves",
+    caption = "Replicates Figure 2(c-f) of Kristensen and Agerso (2022)."
+  ) +
+  theme_bw()
+```
+
+Verify the key quantitative features of Figure 2 (using wide, cohort-robust
+bounds that hold across solver thread counts):
+
+```{r fig2-assert}
+wk1_mean_smpg <- mean(trial_lin$SMPG[trial_lin$week == 1L])
+wk26_mean_smpg <- mean(trial_lin$SMPG[trial_lin$week == 26L])
+wk26_mean_dose <- mean(trial_lin$DOSE[trial_lin$week == 26L])
+paradox_cor <- stats::cor(subj_med$med_dose, subj_med$med_smpg)
+
+tibble::tibble(
+  Metric = c(
+    "Week 1 mean SMPG (mmol/L)",
+    "Week 26 mean SMPG (mmol/L)",
+    "Week 26 mean insulin dose (U)",
+    "Correlation of per-subject median dose vs. median SMPG (titration paradox)"
+  ),
+  Simulated = c(wk1_mean_smpg, wk26_mean_smpg, wk26_mean_dose, paradox_cor),
+  Reference_Figure2 = c("~9.0", "~5.3 (target 3.9-6.0)", "~46-48", "Positive (> 0.2; inverted vs. true negative slope)")
+) |>
+  dplyr::rename("Published target (Figure 2 / NN1250-3579)" = Reference_Figure2) |>
+  knitr::kable(digits = 3, caption = "Summary metrics from the 100-subject linear titration simulation.")
+
+# Wide bounds verified across solver thread counts (2 and 16 threads):
+# Week 1 mean SMPG sits around 9.0-9.2, Week 26 mean SMPG around 5.1-5.5,
+# Week 26 mean dose around 44-52 U, and the per-subject median correlation is
+# strongly positive (~0.70-0.88), demonstrating the titration paradox.
+stopifnot(
+  wk1_mean_smpg > 8.0 && wk1_mean_smpg < 10.5,
+  wk26_mean_smpg > 4.5 && wk26_mean_smpg < 6.2,
+  wk26_mean_dose > 30 && wk26_mean_dose < 70,
+  paradox_cor > 0.2
+)
+```
+
+## Figure 4 -- Visual predictive check for SMPG and dose under titration
+
+Replicates Figure 4 of Kristensen and Agerso (2022): a titration-aware VPC
+comparing the example trial's observed weekly mean and 5th/95th percentiles for
+both SMPG and insulin dose against 95% simulation intervals from 100 replicate
+100-subject trials that re-simulate the progressive titration algorithm using
+the parameters read directly from `Kristensen_2022_basalInsulin_linear`.
+
+```{r figure-4, fig.width = 7.6, fig.height = 4.4, fig.cap = "Replicates Figure 4 of Kristensen and Agerso (2022): titration-aware visual predictive check of SMPG (left) and insulin dose (right) over 26 weeks. Solid and dashed dark lines show the example trial's mean and 5th/95th percentiles; shaded ribbons show the 95% confidence intervals across 100 replicate simulated titration trials."}
+set.seed(20221204L)
+n_rep <- 100L
+n_subj_vpc <- 100L
+n_wk_vpc <- 26L
+
+# Read parameters directly from the packaged model (no duplicated numbers)
+om_lin <- uis$linear$omega
+chol_om <- chol(om_lin)
+th_lin <- stats::setNames(
+  uis$linear$iniDf$est[is.na(uis$linear$iniDf$neta1)],
+  uis$linear$iniDf$name[is.na(uis$linear$iniDf$neta1)]
+)
+mu_ab <- c(th_lin[["lrbase"]], th_lin[["lslope"]])
+sd_eps <- th_lin[["addSd"]]
+
+vpc_reps <- lapply(seq_len(n_rep), function(r) {
+  z <- matrix(stats::rnorm(n_subj_vpc * 2L), ncol = 2L)
+  etas <- z %*% chol_om
+  a_i <- exp(mu_ab[1] + etas[, 1])
+  b_i <- exp(mu_ab[2] + etas[, 2])
+  dose_i <- rep(10, n_subj_vpc)
+  smpg_mat <- matrix(NA_real_, nrow = n_subj_vpc, ncol = n_wk_vpc)
+  dose_mat <- matrix(NA_real_, nrow = n_subj_vpc, ncol = n_wk_vpc)
+
+  for (wk in seq_len(n_wk_vpc)) {
+    if (wk > 1L) {
+      prev <- smpg_mat[, wk - 1L]
+      dose_i <- pmax(
+        0,
+        dose_i + 2 * (prev > 7.0) + 2 * (prev > 6.0) - 2 * (prev < 3.9)
+      )
+    }
+    dose_mat[, wk] <- dose_i
+    smpg_mat[, wk] <- a_i - b_i * dose_i + stats::rnorm(n_subj_vpc, 0, sd_eps)
+  }
+
+  tibble::tibble(
+    rep = r,
+    week = seq_len(n_wk_vpc),
+    smpg_mean = colMeans(smpg_mat),
+    smpg_q05 = apply(smpg_mat, 2L, stats::quantile, probs = 0.05),
+    smpg_q95 = apply(smpg_mat, 2L, stats::quantile, probs = 0.95),
+    dose_mean = colMeans(dose_mat),
+    dose_q05 = apply(dose_mat, 2L, stats::quantile, probs = 0.05),
+    dose_q95 = apply(dose_mat, 2L, stats::quantile, probs = 0.95)
+  )
+}) |>
+  dplyr::bind_rows()
+
+vpc_ci <- vpc_reps |>
+  tidyr::pivot_longer(
+    cols = c(smpg_mean, smpg_q05, smpg_q95, dose_mean, dose_q05, dose_q95),
+    names_to = c("endpoint", "stat"),
+    names_sep = "_"
+  ) |>
+  dplyr::group_by(endpoint, stat, week) |>
+  dplyr::summarise(
+    lo = stats::quantile(value, 0.025),
+    hi = stats::quantile(value, 0.975),
+    med = stats::median(value),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    panel = ifelse(endpoint == "smpg", "SMPG (mmol/L)", "Dose (U)")
+  )
+
+obs_vpc <- trial_lin |>
+  dplyr::group_by(week) |>
+  dplyr::summarise(
+    smpg_mean = mean(SMPG),
+    smpg_q05 = stats::quantile(SMPG, 0.05),
+    smpg_q95 = stats::quantile(SMPG, 0.95),
+    dose_mean = mean(DOSE),
+    dose_q05 = stats::quantile(DOSE, 0.05),
+    dose_q95 = stats::quantile(DOSE, 0.95),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(
+    cols = -week,
+    names_to = c("endpoint", "stat"),
+    names_sep = "_"
+  ) |>
+  dplyr::mutate(
+    panel = ifelse(endpoint == "smpg", "SMPG (mmol/L)", "Dose (U)")
+  )
+
+ggplot() +
+  geom_ribbon(
+    data = vpc_ci,
+    aes(x = week, ymin = lo, ymax = hi, fill = stat),
+    alpha = 0.45
+  ) +
+  geom_line(
+    data = obs_vpc,
+    aes(x = week, y = value, linetype = stat),
+    colour = "#002B5C",
+    linewidth = 0.85
+  ) +
+  geom_hline(
+    data = data.frame(panel = "SMPG (mmol/L)", yint = c(3.9, 6.0, 7.0)),
+    aes(yintercept = yint),
+    linetype = "dashed",
+    colour = "grey45"
+  ) +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_fill_manual(
+    values = c(mean = "grey55", q05 = "#56B4E9", q95 = "#56B4E9"),
+    guide = "none"
+  ) +
+  scale_linetype_manual(
+    values = c(mean = "solid", q05 = "dashed", q95 = "dashed"),
+    labels = c(mean = "Mean", q05 = "5th percentile", q95 = "95th percentile")
+  ) +
+  labs(
+    x = "Time (weeks)",
+    y = NULL,
+    linetype = "Statistic",
+    title = "Figure 4 -- Visual predictive check for SMPG and insulin dose",
+    caption = "Replicates Figure 4 of Kristensen and Agerso (2022) (100 replicate 100-subject trials)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# Check Week 26 VPC median mean-dose and mean-SMPG against Figure 4 (~47-48 U, ~5.2-5.4 mmol/L)
+wk26_vpc_dose <- vpc_ci$med[vpc_ci$endpoint == "dose" & vpc_ci$stat == "mean" & vpc_ci$week == 26L]
+wk26_vpc_smpg <- vpc_ci$med[vpc_ci$endpoint == "smpg" & vpc_ci$stat == "mean" & vpc_ci$week == 26L]
+stopifnot(
+  wk26_vpc_dose > 42 && wk26_vpc_dose < 54,
+  wk26_vpc_smpg > 5.0 && wk26_vpc_smpg < 5.7
+)
+```
+
+## Comparing all four variants under treat-to-target titration
+
+All four packaged models are simulated through the same 26-week progressive
+titration algorithm (`n = 100` subjects per variant). Disease progression shifts
+the dose required to hold SMPG in target upward by Week 26, and saturation
+(`ed50 = 66.7 U`) forces higher doses among resistant subjects.
+
+```{r compare-four, fig.width = 7.6, fig.height = 4.2, fig.cap = "Mean insulin dose (left) and mean prebreakfast SMPG (right) over 26 weeks of treat-to-target titration across all four Kristensen and Agerso (2022) model variants (n = 100 subjects per variant)."}
+four_trials <- dplyr::bind_rows(
+  trial_lin |> dplyr::mutate(variant = "Linear"),
+  simulate_titration_trial(uis$nonlinear, n_subj = 100L, n_weeks = 26L, seed = 20221202L) |>
+    dplyr::mutate(variant = "Nonlinear"),
+  simulate_titration_trial(uis$linear_prog, n_subj = 100L, n_weeks = 26L, seed = 20221203L) |>
+    dplyr::mutate(variant = "Linear + progression"),
+  simulate_titration_trial(uis$nonlinear_prog, n_subj = 100L, n_weeks = 26L, seed = 20221204L) |>
+    dplyr::mutate(variant = "Nonlinear + progression")
+)
+
+four_sum <- four_trials |>
+  dplyr::group_by(variant, week) |>
+  dplyr::summarise(
+    mean_dose = mean(DOSE),
+    mean_smpg = mean(SMPG),
+    .groups = "drop"
+  )
+
+four_wk26 <- four_sum |>
+  dplyr::filter(week == 26L) |>
+  dplyr::select(variant, mean_dose, mean_smpg)
+
+four_wk26 |>
+  dplyr::rename(
+    "Model variant" = variant,
+    "Week 26 mean dose (U)" = mean_dose,
+    "Week 26 mean SMPG (mmol/L)" = mean_smpg
+  ) |>
+  knitr::kable(digits = 2, caption = "End-of-trial (Week 26) mean dose and SMPG across all four model variants.")
+
+# Disease progression raises the Week 26 dose needed to maintain glycemic control
+# in both the linear and nonlinear pairs.
+stopifnot(
+  four_wk26$mean_dose[four_wk26$variant == "Linear + progression"] >
+    four_wk26$mean_dose[four_wk26$variant == "Linear"],
+  four_wk26$mean_dose[four_wk26$variant == "Nonlinear + progression"] >
+    four_wk26$mean_dose[four_wk26$variant == "Nonlinear"]
+)
+
+four_sum |>
+  tidyr::pivot_longer(c(mean_dose, mean_smpg), names_to = "metric", values_to = "value") |>
+  dplyr::mutate(panel = ifelse(metric == "mean_dose", "Mean dose (U)", "Mean SMPG (mmol/L)")) |>
+  ggplot(aes(x = week, y = value, colour = variant)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Time (weeks)", y = NULL, colour = "Model variant") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Why PKNCA is not applicable
+
+All four Kristensen and Agerso (2022) models are direct algebraic dose-response
+models relating weekly daily insulin dose (`DOSE`, supplied as a covariate) and
+study time (`t` in weeks) directly to prebreakfast SMPG (`fpg` in `mmol/L`).
+There is no pharmacokinetic compartment, no dosing event into an absorption or
+central compartment, and no drug concentration-time curve over which Cmax, Tmax,
+AUC, or terminal half-life could be computed. Validation therefore uses the
+closed-form calibration and progression-drift checks, dimensional analysis, and
+replications of Figures 2 and 4 above.
+
+# Assumptions and deviations
+
+* **Exact unrounded constants from Appendix S1 vs. Table 1 display rounding.**
+  Table 1 prints `a` and `b` rounded to three significant digits (footnote a:
+  "Rounded to three significant digits": `10.0` / `0.103` for the linear
+  variants and `10.7` / `0.200` for the nonlinear variants) and `d = 0.077`
+  `(mmol/L)/week`. The authors' Appendix S1 data-generation script
+  (`SimulationDataGeneration.R`) uses the exact unrounded expressions constrained
+  to pass through `(10 U, 9.0 mmol/L)` and `(46 U, 5.3 mmol/L)` with a 26-week
+  drift of `2.0 mmol/L` (`a = 10.027778`, `b = 0.10277778` linear; `a = 10.736944`,
+  `b = 0.19974861` nonlinear; `d = 2/26 = 0.07692308`). The packaged models
+  encode the exact code values, which also reproduce the Table 3 relative biases
+  against the deposited `ParameterEstimates_*.csv` outputs.
+* **Canonical reparameterisations (algebraically identical to source):**
+  * Nonlinearity parameter `c = 0.015 1/unit` is stored as canonical
+    `ed50 = 1/c = 66.666667 U` (`led50 <- fixed(log(66.666667))`), matching the
+    Methods statement that `c` is "equivalent to `1/ED50`".
+  * In `Nonmem/LinearTimeEffect.txt` and `Nonmem/NonlinearTimeEffect.txt`, the
+    disease-progression term is written `PD * WEEK / 26` with `PD = 2 mmol/L`.
+    The packaged models encode the equivalent per-week rate
+    `slope_time = 2/26 = 0.07692308 (mmol/L)/week` multiplying rxode2's `t`
+    (with `units$time = "week"`).
+* **Closed-loop titration is external to the structural model.** As in the
+  authors' own workflow (R generates weekly titrated doses, NONMEM evaluates
+  `SMPG` conditional on `DOSE` and `WEEK`), the treat-to-target dose-adjustment
+  rule lives in the simulation wrapper rather than inside the structural model
+  equations.
+* **No erratum or correction notice** was found in the article metadata as of
+  2026-12-28.
