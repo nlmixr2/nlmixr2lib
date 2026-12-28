@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Otani 2022 seasonal influenza SIR-plus-vaccination epidemic model ([doi:10.1002/psp4.12732](https://doi.org/10.1002/psp4.12732)) -- Tokyo sentinel surveillance data across 2010/2011-2018/2019 (registers epidemic compartments `susceptible` / `infectious`, parameters `lbeta_trans` / `lrbase_susceptible` / `lvacc_pow_*`, and the eight `INFLUENZA_STRAIN_FRACTION_*` / `INFLUENZA_SEROPOSITIVE_FRACTION_*` covariates; published `Slope` and `omega^2` values encoded verbatim and flagged in Errata as unusable for prospective prediction).
+- Add Goyal 2022 eCD4Ig PK/ADA, SHIV viral dynamics and AAV-mediated production ([doi:10.1126/sciadv.abj5666](https://doi.org/10.1126/sciadv.abj5666)) -- uninfected and SHIV-AD8-infected rhesus macaques.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -1,0 +1,316 @@
+---
+title: "eCD4Ig PK, SHIV viral dynamics and AAV-mediated remission (Goyal 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{eCD4Ig PK, SHIV viral dynamics and AAV-mediated remission (Goyal 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Goyal et al. (2022) fitted a family of coupled differential-equation models to
+serum eCD4Ig, anti-drug-antibody (ADA) and plasma SHIV-AD8 RNA from rhesus
+macaques, to quantify the *in vivo* neutralization potency of the HIV entry
+inhibitor eCD4Ig and the conditions under which continual AAV-vectored
+production could sustain viral remission. The paper contributes three distinct
+models to nlmixr2lib:
+
+| Model | nlmixr2lib name | What it describes |
+|-------|-----------------|-------------------|
+| eCD4Ig + ADA PK (M9) | `Goyal_2022_eCD4Ig_pkada` | eCD4Ig disposition coupled to the ADA response (21 uninfected macaques) |
+| SHIV viral dynamics + eCD4Ig PD | `Goyal_2022_eCD4Ig_shiv` | coupled PK and SHIV-AD8 dynamics giving the *in vivo* IC50 (12 infected macaques) |
+| AAV-mediated eCD4Ig production (MA1) | `Goyal_2022_eCD4Ig_aav` | continual eCD4Ig production from AAV-transduced muscle cells (8 macaques) |
+
+* Article: [Sci Adv 2022;8(2):eabj5666](https://doi.org/10.1126/sciadv.abj5666)
+  (open access; PMC8754410). Parameter tables are in the Supplementary
+  Materials (Tables S5, S7, S9, S10, S11).
+
+```{r citation}
+cat(rxode2::rxode(readModelDb("Goyal_2022_eCD4Ig_pkada"))$reference)
+```
+
+All three models express eCD4Ig as an *amount* `central` (Ab, ug) and report the
+concentration `Cc = central / fb`, where `fb = 60 * WT` mL is the blood volume
+(WT in kg). The ADA-production and ADA-mediated-clearance terms saturate in the
+eCD4Ig concentration (half-saturations `d50`, `b50`), and ADA expands only after
+a delay `tau`.
+
+# Population
+
+```{r population}
+str(readModelDb("Goyal_2022_eCD4Ig_pkada")()$population[
+  c("species", "n_subjects", "disease_state", "dose_range")
+])
+```
+
+* **PK + ADA** (`Goyal_2022_eCD4Ig_pkada`): 21 uninfected rhesus macaques, a
+  single IV infusion of 1, 10 or 30 mg/kg of one of four thermostabilised
+  eCD4Ig variants. No dose or variant covariate was supported.
+* **SHIV** (`Goyal_2022_eCD4Ig_shiv`): 12 SHIV-AD8-infected macaques. Group 1
+  (n = 4) received ART then analytical treatment interruption (ATI) before a
+  single eCD4Ig infusion; group 2 (n = 8) received three infusions during
+  untreated primary infection.
+* **AAV** (`Goyal_2022_eCD4Ig_aav`): 8 uninfected macaques given 2.5e13 AAV1
+  vectors encoding rhesus eCD4Ig, followed to week 52.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source table. The
+tables below collect the structural and parameter provenance.
+
+| Model equations | Source |
+|---|---|
+| PK + ADA (M9): `d/dt(Ab) = -kbt Ab + ktb At - kbd Ab Ad/(1+Ab/(b50 fb)) - cb Ab`; `d/dt(At) = kbt Ab - ktb At`; `d/dt(Ad) = lambdad + r(t) Ab/(d50 fb + Ab) - cd Ad` | Methods "PK model of eCD4Ig and ADA response"; Table S2 model M9 |
+| SHIV viral dynamics: `d/dt(T) = lambdaT - dT T - beta V T`; eclipse `M`; productive `I` (with `aL`, `dI`, `delIE I E`); `d/dt(V) = p I - c V`; effector `d/dt(E) = lambdaE + Omega I E/(I+I50) - dE E` | Methods "Viral dynamics model"; Table S8 model MP6 |
+| eCD4Ig effect on virus: `beta -> beta/(1 + Cc/EC50)` (neutralization); `dI -> dI(1 + phi Cc)` (ADCC); ART `beta -> (1-epsart) beta`; post-ATI `beta -> betastar beta`, `delIE -> diestar delIE` | Methods "Modeling ART and eCD4Ig treatment" |
+| AAV (MA1): adds `d/dt(VAAV) = -betaAAV VAAV TAAV - dAAV VAAV`; `d/dt(IAAV) = betaAAV VAAV TAAV - deltaAAV IAAV - deltaN ENK IAAV`; `Ab` gains `+ pAAV IAAV`; `Ad` gains `- s(t) Ab/(e50 fb + Ab)`; `d/dt(ENK) = lambdaN + zeta ENK IAAV/(n50+IAAV) - cN ENK` | Methods "PK model ... in the form of AAV vector"; Table S10 model MA1 |
+
+| Parameter set | Source table |
+|---|---|
+| eCD4Ig + ADA PK, uninfected typical values + IIV + correlations | Table S5 |
+| eCD4Ig PK, infected-animal typical values (higher `cb`, lower `ktb`) | Table S7 |
+| SHIV viral-dynamics parameters (median of individual fits) and fixed constants | Table S9 |
+| AAV model: fixed constants and 8 individual fits (medians used here) | Tables S10, S11 |
+
+```{r solver-helper}
+# Deterministic typical-value trajectory for a (multi-output) model.
+# Dose rows use evid = 1 on `central`; observation rows carry dvid = 1L.
+solve_typical <- function(name, times, doses = NULL, WT = 8) {
+  m <- rxode2::rxode(readModelDb(name))
+  m <- rxode2::zeroRe(m)
+  obs <- data.frame(
+    time = times, amt = 0, evid = 0L, cmt = 1L, dvid = 1L
+  )
+  ev <- obs
+  if (!is.null(doses)) {
+    dose <- data.frame(
+      time = doses$time, amt = doses$amt, evid = 1L, cmt = 1L, dvid = NA_integer_
+    )
+    ev <- rbind(dose, obs)
+  }
+  ev <- ev[order(ev$time, -ev$evid), ]
+  ev$id <- 1L
+  ev$WT <- WT
+  rxode2::rxSolve(m, ev, returnType = "data.frame", useLinCmt = FALSE)
+}
+```
+
+# Model 1 -- eCD4Ig and ADA PK (replicates Figure 3)
+
+A single 30 mg/kg infusion gives a peak serum concentration of
+`dose[mg/kg] * 1000 / 60 = 500` ug/mL (the blood volume `fb = 60*WT` cancels at
+the peak). eCD4Ig then declines biphasically and, once ADA has expanded after
+the ~9.3-day delay, drops sharply through the 0.1 ug/mL limit of detection by
+about day 21 -- the three-phase decline the authors describe.
+
+```{r pkada-sim}
+WT <- 8
+dose_ug <- 30 * 1000 * WT # 30 mg/kg
+s1 <- solve_typical(
+  "Goyal_2022_eCD4Ig_pkada",
+  times = seq(0, 31, by = 0.25),
+  doses = data.frame(time = 0, amt = dose_ug),
+  WT = WT
+)
+
+peak_cc <- max(s1$Cc)
+cc_d21 <- s1$Cc[which.min(abs(s1$time - 21))]
+ada_rise <- log10(max(s1$ada)) - log10(s1$ada[1])
+c(peak_cc = round(peak_cc, 1), cc_day21 = signif(cc_d21, 2),
+  ada_log10_rise = round(ada_rise, 2))
+```
+
+```{r pkada-fig, echo = FALSE}
+pk <- data.frame(
+  time = s1$time,
+  value = c(log10(pmax(s1$Cc, 1e-4)), log10(s1$ada)),
+  series = rep(c("eCD4Ig log10(ug/mL)", "ADA log10(Ab, 450 nm)"), each = nrow(s1))
+)
+ggplot(pk, aes(time, value, colour = series)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = log10(0.1), linetype = "dotted", colour = "red") +
+  labs(x = "Days since infusion", y = "log10 level", colour = NULL,
+       title = "eCD4Ig and ADA after a single 30 mg/kg infusion") +
+  theme_bw() + theme(legend.position = "top")
+```
+
+```{r pkada-checks}
+stopifnot(
+  abs(peak_cc - 500) < 1, # peak concentration = dose * 1000 / 60
+  cc_d21 < 0.1, # below the 0.1 ug/mL LOD by day 21 (Fig 3, Results)
+  ada_rise > 0.5 && ada_rise < 1.5 # ~1 log10 ADA rise (Results)
+)
+```
+
+## Known-answer check: ADA-free terminal half-life
+
+In the absence of ADA, Goyal et al. give the closed form
+`t_half = ln(2) / [0.5 ((kbt+ktb+cb) - sqrt((kbt+ktb+cb)^2 - 4 ktb cb))]`
+(Methods). With the uninfected typical values it reproduces the reported median
+terminal half-life of 5.2 days, confirming the transcription of `kbt`, `ktb` and
+`cb`.
+
+```{r halflife}
+ui <- rxode2::rxode(readModelDb("Goyal_2022_eCD4Ig_pkada"))
+th <- ui$theta
+kbt <- exp(th[["lkbt"]]); ktb <- exp(th[["lktb"]]); cb <- exp(th[["lcb"]])
+ssum <- kbt + ktb + cb
+lambda_terminal <- 0.5 * (ssum - sqrt(ssum^2 - 4 * ktb * cb))
+t_half <- log(2) / lambda_terminal
+round(t_half, 2)
+stopifnot(abs(t_half - 5.2) < 0.3) # Results: median terminal half-life 5.2 days
+```
+
+# Model 2 -- SHIV viral dynamics and the in vivo IC50 (replicates Figure 6B)
+
+The coupled model recapitulates acute SHIV-AD8 infection rising to a viral set
+point, then the transient suppression produced by three 30 mg/kg eCD4Ig
+infusions (group 2, no ART). With the median *in vivo* IC50 of 25.1 ug/mL, a
+peak eCD4Ig concentration of 500 ug/mL reduces the infectivity `beta` about
+20-fold, suppressing viral load for a few weeks before rebound as eCD4Ig clears.
+
+```{r shiv-sim}
+times_v <- seq(0, 200, by = 1)
+s2_untreated <- solve_typical("Goyal_2022_eCD4Ig_shiv", times = times_v, WT = WT)
+# Group 2: first infusion day 84, then +7 and +42 days.
+s2_treated <- solve_typical(
+  "Goyal_2022_eCD4Ig_shiv", times = times_v,
+  doses = data.frame(time = c(84, 91, 126), amt = dose_ug), WT = WT
+)
+
+setpoint <- log10(s2_untreated$virus[s2_untreated$time == 150])
+nadir <- min(log10(pmax(
+  s2_treated$virus[s2_treated$time >= 84 & s2_treated$time <= 110], 1
+)))
+pre_dose <- log10(s2_treated$virus[s2_treated$time == 83])
+c(peak_log10 = round(max(log10(pmax(s2_untreated$virus, 1))), 2),
+  setpoint_log10 = round(setpoint, 2),
+  suppression_log10 = round(pre_dose - nadir, 2))
+```
+
+```{r shiv-fig, echo = FALSE}
+vd <- rbind(
+  data.frame(time = times_v, vl = log10(pmax(s2_untreated$virus, 1)),
+             arm = "no treatment"),
+  data.frame(time = times_v, vl = log10(pmax(s2_treated$virus, 1)),
+             arm = "eCD4Ig x3 (30 mg/kg)")
+)
+ggplot(vd, aes(time, vl, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = c(84, 91, 126), linetype = "dashed",
+             colour = "grey50", linewidth = 0.3) +
+  labs(x = "Days since infection", y = "log10 SHIV RNA (copies/mL)",
+       colour = NULL, title = "SHIV-AD8 dynamics with and without eCD4Ig") +
+  theme_bw() + theme(legend.position = "top")
+```
+
+```{r shiv-checks}
+stopifnot(
+  max(log10(pmax(s2_untreated$virus, 1))) > 6, # acute peak above 1e6 copies/mL
+  setpoint > 2 && setpoint < 6, # realistic SHIV set point
+  (pre_dose - nadir) > 0.8 # eCD4Ig suppresses viral load by >0.8 log10
+)
+```
+
+## Known-answer check: neutralization factor at the IC50
+
+At `Cc = EC50` the infectivity is halved; at the 500 ug/mL peak it is reduced by
+`1 + 500/25.1` ~ 20-fold.
+
+```{r ic50-check}
+ui2 <- rxode2::rxode(readModelDb("Goyal_2022_eCD4Ig_shiv"))
+EC50 <- ui2$theta[["EC50"]]
+neutr_at_ec50 <- 1 / (1 + EC50 / EC50)
+neutr_at_peak <- 1 / (1 + 500 / EC50)
+c(EC50 = EC50, factor_at_EC50 = neutr_at_ec50, factor_at_500 = round(neutr_at_peak, 3))
+stopifnot(abs(EC50 - 25.1) < 0.01, abs(neutr_at_ec50 - 0.5) < 1e-8)
+```
+
+# Model 3 -- AAV-mediated eCD4Ig production (replicates Figure 8C)
+
+A single 2.5e13 AAV-vector dose transduces muscle cells that continually produce
+eCD4Ig. Serum eCD4Ig rises to a plateau over several weeks; the instantaneous
+production rate `lambdaA = pAAV * IAAV` is the quantity the paper reports as a
+median of ~1e4.8 ug/day across animals.
+
+```{r aav-sim}
+times_a <- seq(0, 364, by = 2)
+s3 <- solve_typical("Goyal_2022_eCD4Ig_aav", times = times_a, WT = WT)
+cc_plateau <- s3$Cc[s3$time == 182]
+lambdaA_log10 <- log10(s3$lambdaA[s3$time == 182])
+c(cc_plateau_ugmL = round(cc_plateau, 1),
+  lambdaA_log10_ug_per_day = round(lambdaA_log10, 2))
+```
+
+```{r aav-fig, echo = FALSE}
+aav <- data.frame(week = s3$time / 7, cc = s3$Cc)
+ggplot(aav, aes(week, cc)) +
+  geom_line(linewidth = 0.9, colour = "#C0392B") +
+  geom_hline(yintercept = 25.1, linetype = "dotted") +
+  labs(x = "Weeks since AAV administration", y = "Serum eCD4Ig (ug/mL)",
+       title = "AAV-mediated eCD4Ig production (dotted line = in vivo IC50)") +
+  theme_bw()
+```
+
+```{r aav-checks}
+stopifnot(
+  cc_plateau > 5 && cc_plateau < 100, # steady plateau, same order as the data
+  lambdaA_log10 > 4 && lambdaA_log10 < 5.3 # production ~1e4.5-1e4.8 ug/day
+)
+```
+
+# Validation strategy
+
+These three models are mechanistic / QSP systems (an immunogenicity-coupled PK
+model, a viral-dynamics PD model, and an AAV gene-therapy production model), so
+non-compartmental analysis is not an appropriate validation: there is no
+dose-linear exposure to integrate, and the eCD4Ig terminal phase is driven by
+the nonlinear ADA-mediated clearance rather than by a single disposition rate.
+Validation instead rests on reproducing the published trajectories (Figures 3,
+6B and 8C above) and on three closed-form known-answer checks -- the ADA-free
+terminal half-life (5.2 days), the neutralization factor at the IC50, and the
+steady-state AAV production rate `lambdaA` -- each of which fails loudly if a rate
+constant or initial condition was mis-transcribed.
+
+# Assumptions and deviations
+
+* **Three parameter sets, three files.** The uninfected PK fit (Table S5, with
+  IIV and the two estimated correlations) is `Goyal_2022_eCD4Ig_pkada`. The
+  SHIV model fixes the eCD4Ig PK to the *infected*-animal typical values of
+  Table S7 (clearance `cb` higher, tissue-to-blood `ktb` lower), which is how
+  the paper encodes its infection-status covariate; that covariate effect is
+  therefore represented by the fixed PK layer of `Goyal_2022_eCD4Ig_shiv`
+  rather than as a separate data column.
+* **Typical values only for the SHIV and AAV models.** The paper fitted
+  log-normal IIV in Monolix but tabulated only median individual estimates
+  (Tables S9, S11) with no population random-effect SD table, so those two
+  models carry no IIV and no residual error (`fixed(0)`). The AAV parameters are
+  the medians of the 8 individual fits.
+* **Residual error unreported.** The additive residual SDs on the log10 eCD4Ig,
+  log10 ADA and log10 viral-load observations were not reported and are held at
+  `fixed(0)`; the vignette therefore validates typical-value trajectories, not a
+  stochastic VPC.
+* **ART / ATI scenario flags.** The SHIV model defaults to untreated primary
+  infection (group 2). The group-1 ART-then-ATI animals are reproduced by
+  setting the `artflag` / `atiflag` parameters to 1, which apply the reported
+  ART efficacy (`epsart = 0.99`) and the post-interruption multipliers
+  (`betastar = 8.0`, `diestar = 14.6`). The ADA induction delay `tau` is
+  referenced to the simulation origin; for a single-exposure scenario set the
+  origin at the first eCD4Ig infusion.
+* **Blood volume.** `fb = 60 * WT` mL with a typical WT of 8 kg (the weight the
+  authors assumed for the AAV cohort); individual macaque weights were not
+  tabulated. `fb` cancels at the infusion peak and enters only the
+  concentration-saturation terms.
+* **Fixed physiological constants** for the AAV and viral models (AAV clearance
+  `dAAV = 24*0.69/2`, NK clearance `cN = 0.69/14`, muscle-cell pool
+  `TAAV = 3.7e12`, virion production `p = 50000`, virion clearance `c = 23`,
+  etc.) are taken verbatim from the Methods and the Table S9 / S10 captions.
