@@ -1,0 +1,648 @@
+---
+title: "Fremanezumab (Jones 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fremanezumab (Jones 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, include = FALSE}
+mod_fn <- readModelDb("Jones_2021_fremanezumab")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Pharmaceutics 2021;13(6):785](https://doi.org/10.3390/pharmaceutics13060785) (open access: [PMC8225049](https://pmc.ncbi.nlm.nih.gov/articles/PMC8225049/))
+
+# Population
+
+The final pediatric population pharmacokinetic (PK) model in Jones et al. (2021)
+was developed to support Phase 3 pediatric dose selection for fremanezumab in
+children and adolescents with migraine weighing less than 45 kg. It refines the
+previously established adult two-compartment population PK model
+(`FiedlerKelly_2019_fremanezumab`, built from 2,546 healthy adults and adult
+migraine patients across seven Phase 1-3 studies) using Bayesian `$PRIOR`
+estimation in NONMEM 7.3 (FOCEI) together with sparse plasma concentration data
+from an open-label Phase 1 pediatric PK study (Study TV48125-CNS-10141,
+conducted at five US sites).
+
+The Phase 1 pediatric study enrolled 15 migraine patients (ICHD-3 criteria) aged
+6 to 11 years (inclusive) with baseline body weight between 21.4 and 44.9 kg
+(inclusion window 17.0 to <45.0 kg), stratified into two weight cohorts: 6
+patients weighing 17 to <30 kg and 9 patients weighing >=30 to <45 kg. Each
+patient received a single 75 mg subcutaneous (SC) injection of fremanezumab into
+the abdomen and contributed five sparse plasma samples on Study Days 2, 11, 29,
+85, and 113 post-dose (75 total observations; validated chemiluminescence ELISA,
+LLOQ 0.25 ug/mL). Sex and race/ethnicity distributions for the 15 Phase 1
+patients were reported in the companion clinical publication (Cohen-Barak et al.,
+*Cephalalgia* 2021) rather than tabulated in Jones et al. (2021). Body weight,
+age, and sex were evaluated via stepwise covariate modeling; only body weight
+allometric scaling on apparent central clearance (`CL`) and apparent central
+volume (`Vc`) was retained in the final model (age on `Vc` was statistically
+significant but excluded because of strong collinearity with body weight,
+`|r| = 0.89`). For Phase 3 dose-selection simulations, Jones et al. generated a
+virtual cohort of 2,400 pediatric patients aged 6 to 17 years (200 per year of
+age) using CDC growth charts, of whom 1,453 weighed <45 kg (median 29.0 kg,
+range 17.0 to 44.8 kg; 786 weighing <30 kg and 667 weighing >=30 to <45 kg).
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("Jones_2021_fremanezumab"))$population`.
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/Jones_2021_fremanezumab.R` carries
+an inline source-location comment. The table below collects all model parameters
+and structural equations for audit.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL` at 71 kg) | `log(0.0905)` L/day (0.0937 %RSE) | Jones 2021 Table 1, col 2 ("Pediatric Model to Support Phase 3 Development"); reference weight 71 kg in Sections 3.3.1-3.3.2 |
+| `e_wt_cl` (`CL` weight exponent) | `0.245` (32.7 %RSE) | Jones 2021 Table 1, col 2 |
+| `lvc` (`Vc` at 71 kg) | `log(1.89)` L (0.213 %RSE) | Jones 2021 Table 1, col 2; reference weight 71 kg in Sections 3.3.1-3.3.2 |
+| `e_wt_vc` (`Vc` weight exponent) | `1.20` (32.7 %RSE) | Jones 2021 Table 1, col 2 |
+| `lka` (`ka`) | `log(0.252)` 1/day (14.8 %RSE) | Jones 2021 Table 1, col 2 |
+| `lq` (`Q`) | `fixed(log(0.262))` L/day | Jones 2021 Table 1, col 2 (`0.262 (FIXED)`); Section 3.2 (fixed to adult model) |
+| `lvp` (`Vp`) | `fixed(log(1.72))` L | Jones 2021 Table 1, col 2 (`1.72 (FIXED)`); Section 3.2 (fixed to adult model) |
+| `lfdepot` (`F1`) | `fixed(log(1))` | Jones 2021 Table 1, col 2 (`Apparent (F1 = 1)`); `ALAG1` removed |
+| `etalcl` (IIV on `CL`) | `0.11062` (`log(1 + 0.342^2)`) | Jones 2021 Table 1, col 2: `34.2 %CV` (53.2 %RSE) |
+| `etalvc` (IIV on `Vc`) | `0.49372` (`log(1 + 0.799^2)`) | Jones 2021 Table 1, col 2: `79.9 %CV` (49.6 %RSE); diagonal Omega (IIV on `ka` not estimated) |
+| `propSd` (proportional RV SD) | `0.18385` (`sqrt(0.0338)`) | Jones 2021 Table 1, col 2: `0.0338` (43.7 %RSE); Section 3.2: `18.4 %CV` (additive component not estimated) |
+| `cl <- exp(lcl + etalcl) * (WT / 71)^e_wt_cl` | n/a | Jones 2021 Sections 2.2, 3.2, 3.3.1-3.3.2, Table 1; inherited from Fiedler-Kelly 2019 |
+| `vc <- exp(lvc + etalvc) * (WT / 71)^e_wt_vc` | n/a | Jones 2021 Sections 2.2, 3.2, 3.3.1-3.3.2, Table 1; inherited from Fiedler-Kelly 2019 |
+| Two-compartment first-order SC ODEs (`depot`, `central`, `peripheral1`) | n/a | Jones 2021 Sections 2.2 and 3.2; `ALAG1` removed, `F1 = 1` |
+| `Cc <- central / vc`; `Cc ~ prop(propSd)` | n/a | Jones 2021 Section 3.2 and Table 1 (dose in mg, volume in L -> mg/L = ug/mL) |
+
+# Virtual cohort
+
+Original subject-level observations from Study TV48125-CNS-10141 are not
+publicly available. Below we generate a virtual pediatric cohort of 200 subjects
+aged 6 to 17 years with baseline body weight between 17.0 and 44.8 kg using an
+age-dependent CDC/WHO growth-chart weight-for-age approximation, stratified to
+match the weight-group proportions of the `<45 kg` virtual pediatric population
+in Jones et al. Table 2 (108 subjects `<30 kg` [54.0%, vs 786/1,453 = 54.1%]
+and 92 subjects `>=30 to <45 kg` [46.0%, vs 667/1,453 = 45.9%]). For the
+steady-state monthly dose-selection comparison (Section 3.5), we construct
+disjoint cohorts of 150 pediatric subjects per dose arm (60 to 225 mg SC q28d)
+plus 150 adult reference subjects (baseline weight 43.5 to 131.8 kg, median
+~71 kg) receiving 225 mg SC q28d under `FiedlerKelly_2019_fremanezumab`.
+
+```{r cohort}
+# set.seed() fixes the virtual-cohort covariate draw in R; rxode2 random-effect
+# draws remain thread-dependent across machines, so downstream checks test
+# population-level behavior with appropriate Monte Carlo headroom.
+set.seed(20210785)
+
+# Approximate CDC/WHO median and log-SD weight-for-age (ages 6-17 y, combined
+# sexes) and filter to the pediatric <45 kg range [17.0, 44.8] kg.
+draw_ped_weights <- function(n_lt30, n_ge30) {
+  age_grid <- 6:17
+  wt_med_by_age <- c(20.5, 23.0, 25.8, 28.8, 32.5, 36.8, 41.5, 46.5, 51.5, 56.0, 59.5, 62.0)
+  pool_age <- sample(age_grid, size = 10000L, replace = TRUE)
+  pool_wt <- wt_med_by_age[match(pool_age, age_grid)] * exp(rnorm(10000L, mean = 0, sd = 0.16))
+  lt30 <- sample(pool_wt[pool_wt >= 17.0 & pool_wt < 30.0], size = n_lt30, replace = FALSE)
+  ge30 <- sample(pool_wt[pool_wt >= 30.0 & pool_wt <= 44.8], size = n_ge30, replace = FALSE)
+  tibble::tibble(
+    WT = c(lt30, ge30),
+    treatment = c(rep("<30 kg", n_lt30), rep(">=30 to <45 kg", n_ge30))
+  )
+}
+
+# Build a single-dose 75 mg SC event table with both dense VPC time points and
+# the exact Study Days 2, 11, 29, 85, and 113 sparse sampling times (days 1,
+# 10, 28, 84, and 112 post-dose, with Study Day 1 = t = 0).
+make_single_dose_events <- function(subj_df, dose_mg = 75, id_offset = 0L) {
+  obs_times <- c(0, 1, 2, 4, 7, 10, 14, 21, 28, 42, 56, 70, 84, 98, 112)
+  subj_df <- subj_df |>
+    dplyr::mutate(id = id_offset + dplyr::row_number())
+
+  doses <- subj_df |>
+    dplyr::mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "depot")
+  obs <- subj_df |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ped_sd_subj <- draw_ped_weights(n_lt30 = 108L, n_ge30 = 92L)
+events_sd <- make_single_dose_events(ped_sd_subj, dose_mg = 75, id_offset = 0L)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+# Typical-value subjects for deterministic overlay (25 kg, 29 kg median, 37 kg)
+typical_subj <- tibble::tibble(
+  id = 1:3,
+  WT = c(25.0, 29.0, 37.0),
+  treatment = c("25 kg (<30 kg)", "29 kg (median <45 kg)", "37 kg (>=30 to <45 kg)")
+)
+events_typ <- make_single_dose_events(typical_subj, dose_mg = 75, id_offset = 0L)
+
+# Summary of virtual single-dose cohort body weights
+ped_sd_subj |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    n = dplyr::n(),
+    median_WT_kg = round(median(WT), 1),
+    min_WT_kg = round(min(WT), 1),
+    max_WT_kg = round(max(WT), 1),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Weight group" = treatment,
+    "N" = n,
+    "Median WT (kg)" = median_WT_kg,
+    "Min WT (kg)" = min_WT_kg,
+    "Max WT (kg)" = max_WT_kg
+  ) |>
+  knitr::kable(caption = "Virtual pediatric cohort (<45 kg) for single-dose 75 mg SC simulation.")
+```
+
+# Simulation
+
+We simulate the single-dose 75 mg SC pediatric cohort with full
+inter-individual variability (`rxSolve()`) and compare against typical-value
+profiles (`zeroRe()`).
+
+```{r simulate}
+sim_sd <- rxode2::rxSolve(
+  mod_fn,
+  events = events_sd,
+  keep = c("treatment", "WT")
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+sim_sd <- sim_sd |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+mod_typ <- mod_fn |> rxode2::zeroRe()
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ,
+  keep = c("treatment", "WT")
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 1b: Pediatric single-dose 75 mg SC VPC
+
+Figure 1b of Jones et al. (2021) displays the prediction-corrected visual
+predictive check (10th, 50th, and 90th percentiles) over 0 to 113 days following
+a single 75 mg SC dose in pediatric migraine patients weighing <45 kg. Below we
+plot the simulated 10th-90th percentile prediction band and median concentration
+profile for the virtual `<45 kg` cohort together with the deterministic
+typical-value curve for a 29 kg pediatric patient (the virtual-cohort median
+body weight).
+
+```{r figure-1b}
+vpc_summary <- sim_sd |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q10 = quantile(Cc, 0.10, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q90 = quantile(Cc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+typ_29kg <- sim_typ |>
+  dplyr::filter(WT == 29.0)
+
+ggplot(vpc_summary, aes(x = time)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = Q50, linetype = "Simulated median (10th-90th band)"),
+            color = "steelblue4", linewidth = 1) +
+  geom_line(data = typ_29kg, aes(y = Cc, linetype = "Typical value (WT = 29 kg)"),
+            color = "firebrick", linewidth = 0.8) +
+  scale_linetype_manual(
+    name = NULL,
+    values = c("Simulated median (10th-90th band)" = "solid",
+               "Typical value (WT = 29 kg)" = "dashed")
+  ) +
+  labs(
+    x = "Time post-dose (days)",
+    y = "Fremanezumab plasma concentration (ug/mL)",
+    title = "Simulated VPC after a single 75 mg SC dose (<45 kg pediatric cohort)",
+    caption = "Replicates Figure 1b of Jones et al. (2021) (median and 10th-90th prediction interval)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Section 3.5 / Figure 3 context: Steady-state monthly dose selection vs adults
+
+Jones et al. Section 3.5 simulated steady-state `AUC28d` across monthly SC
+doses from 60 to 225 mg in virtual pediatric patients aged 6 to 17 years
+weighing `<45 kg`, targeting the adult steady-state `AUC28d` distribution
+following 225 mg SC monthly (using the adult model
+`FiedlerKelly_2019_fremanezumab`). In Jones et al. (2021), Figure 3a and 3b
+depicted this comparison for two rejected sensitivity revisions, while the final
+pediatric model (Table 1 column 2) supported selecting 120 mg SC monthly for
+pediatric patients weighing `<45 kg`. Below we replicate this steady-state
+`AUC28d` exposure-matching simulation using the final pediatric model alongside
+the adult 225 mg SC monthly reference distribution from
+`FiedlerKelly_2019_fremanezumab`.
+
+```{r figure-3-exposure-matching}
+ped_doses <- c(60, 75, 90, 120, 150, 225)
+n_arm <- 150L
+ss_grid <- seq(0, 28, by = 0.5)
+
+make_ped_ss_arm <- function(dose_mg, id_offset) {
+  subj <- draw_ped_weights(n_lt30 = 81L, n_ge30 = 69L) |>
+    dplyr::mutate(
+      id = id_offset + dplyr::row_number(),
+      regimen = paste0(dose_mg, " mg")
+    )
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "depot", ss = 1L, ii = 28)
+  obs <- subj |>
+    tidyr::crossing(time = ss_grid) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", ss = 0L, ii = 0)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_ped_ss <- dplyr::bind_rows(
+  lapply(seq_along(ped_doses), function(k) {
+    make_ped_ss_arm(ped_doses[[k]], id_offset = (k - 1L) * n_arm)
+  })
+)
+stopifnot(!anyDuplicated(unique(events_ped_ss[, c("id", "time", "evid")])))
+
+sim_ped_ss <- rxode2::rxSolve(
+  mod_fn,
+  events = events_ped_ss,
+  keep = c("regimen", "WT"),
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+# Adult 225 mg SC monthly reference cohort via FiedlerKelly_2019_fremanezumab
+mod_adult <- readModelDb("FiedlerKelly_2019_fremanezumab")
+adult_wt <- exp(rnorm(n_arm, mean = log(71), sd = 0.22))
+adult_wt <- pmin(pmax(adult_wt, 43.5), 131.8)
+adult_subj <- tibble::tibble(
+  id = seq_len(n_arm),
+  WT = adult_wt,
+  ROUTE_IV = 0,
+  regimen = "Adult 225 mg"
+)
+events_adult_ss <- dplyr::bind_rows(
+  adult_subj |> dplyr::mutate(time = 0, amt = 225, evid = 1L, cmt = "depot", ss = 1L, ii = 28),
+  adult_subj |> tidyr::crossing(time = ss_grid) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", ss = 0L, ii = 0)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+# FiedlerKelly_2019_fremanezumab has alag(depot); pass addlKeepsCov = FALSE explicitly
+sim_adult_ss <- rxode2::rxSolve(
+  mod_adult,
+  events = events_adult_ss,
+  keep = c("regimen", "WT"),
+  addlKeepsCov = FALSE,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(Cc = pmax(Cc, 0))
+
+# Compute steady-state AUC28d (ug*day/mL) via PKNCA for both pediatric arms and adult reference
+ss_conc_all <- dplyr::bind_rows(
+  sim_ped_ss |> dplyr::select(id, time, Cc, regimen),
+  sim_adult_ss |> dplyr::mutate(id = id + 10000L) |> dplyr::select(id, time, Cc, regimen)
+) |>
+  dplyr::filter(!is.na(Cc))
+
+ss_dose_all <- dplyr::bind_rows(
+  events_ped_ss |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, regimen),
+  events_adult_ss |> dplyr::filter(evid == 1L) |>
+    dplyr::mutate(id = id + 10000L) |> dplyr::select(id, time, amt, regimen)
+)
+
+ss_nca <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(ss_conc_all, Cc ~ time | regimen + id, concu = "ug/mL", timeu = "day"),
+    PKNCA::PKNCAdose(ss_dose_all, amt ~ time | regimen + id, doseu = "mg"),
+    intervals = data.frame(start = 0, end = 28, auclast = TRUE, cmax = TRUE)
+  )
+)
+
+auc_ss_df <- as.data.frame(ss_nca$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(
+    regimen = factor(regimen, levels = c(paste0(ped_doses, " mg"), "Adult 225 mg"))
+  )
+
+adult_iqr <- auc_ss_df |>
+  dplyr::filter(regimen == "Adult 225 mg") |>
+  dplyr::summarise(
+    q25 = quantile(PPORRES, 0.25, na.rm = TRUE),
+    q50 = quantile(PPORRES, 0.50, na.rm = TRUE),
+    q75 = quantile(PPORRES, 0.75, na.rm = TRUE)
+  )
+
+ggplot(auc_ss_df, aes(x = regimen, y = PPORRES)) +
+  annotate("rect", xmin = -Inf, xmax = Inf, ymin = adult_iqr$q25, ymax = adult_iqr$q75,
+           fill = "grey75", alpha = 0.5) +
+  geom_boxplot(fill = "white", color = "steelblue4", outlier.size = 0.8, outlier.alpha = 0.5) +
+  labs(
+    x = "Monthly (q28d) SC regimen",
+    y = "Steady-state AUC28d (ug * day / mL)",
+    title = "Steady-state AUC28d across pediatric SC monthly doses (<45 kg) vs adult 225 mg",
+    caption = "Illustrates Jones et al. (2021) Section 3.5 exposure matching (analogous to Figure 3; gray band = adult 225 mg IQR)."
+  ) +
+  theme_bw()
+```
+
+```{r check-dose-match}
+# Confirm that pediatric 120 mg SC monthly closely matches adult 225 mg SC monthly
+# median steady-state AUC28d (within 20%, allowing for Monte Carlo cohort spread).
+med_ped_120 <- median(auc_ss_df$PPORRES[auc_ss_df$regimen == "120 mg"], na.rm = TRUE)
+med_adult_225 <- adult_iqr$q50
+pct_diff_ss <- (med_ped_120 - med_adult_225) / med_adult_225 * 100
+stopifnot(abs(pct_diff_ss) < 20)
+```
+
+In this simulation, the median steady-state `AUC28d` at 120 mg SC monthly in
+pediatric patients weighing `<45 kg` (`r round(med_ped_120, 0)` ug*day/mL)
+agrees closely with the adult 225 mg SC monthly median
+(`r round(med_adult_225, 0)` ug*day/mL; `r sprintf("%+.1f%%", pct_diff_ss)`),
+reproducing the dose-selection conclusion of Jones et al. (2021) Section 3.5.
+
+# PKNCA validation
+
+Jones et al. (2021) Table 2 validates the final pediatric population PK model by
+comparing single-dose (75 mg SC) sparse-sampling NCA parameters (`Cmax` in
+`ug/mL` and `AUC28d` in `ug*h/mL`) evaluated on Study Days 2, 11, 29, 85, and
+113 post-dose (`time = 1, 10, 28, 84, 112` days = `24, 240, 672, 2016, 2688`
+hours). Below we run `PKNCA` on those exact sparse time points (converting time
+to hours so `AUC28d` is computed directly in `ug*h/mL`), and also report dense
+single-dose NCA (`Cmax`, `Tmax`, `AUC0-Inf`, `t1/2`) for reference.
+
+```{r pknca}
+# Sparse-sampling schedule matching Phase 1 Study TV48125-CNS-10141 (Study Day 1 = t = 0;
+# Study Days 2, 11, 29, 85, 113 = 1, 10, 28, 84, 112 days post-dose).
+sparse_days <- c(0, 1, 10, 28, 84, 112)
+
+sim_sparse <- sim_sd[sim_sd$time %in% sparse_days, ] |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(time_h = time * 24) |>
+  dplyr::select(id, time = time_h, Cc, treatment)
+
+# Defensive time = 0 anchor row per (id, treatment)
+sim_sparse <- dplyr::bind_rows(
+  sim_sparse,
+  sim_sparse |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sparse <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::mutate(time_h = time * 24) |>
+  dplyr::select(id, time = time_h, amt, treatment)
+
+conc_sparse_obj <- PKNCA::PKNCAconc(
+  sim_sparse,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_sparse_obj <- PKNCA::PKNCAdose(
+  dose_sparse,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# 28 days = 672 hours -> auclast over [0, 672] h equals AUC28d in ug*h/mL
+intervals_sparse <- data.frame(
+  start   = 0,
+  end     = 28 * 24,
+  cmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_sparse_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sparse_obj, dose_sparse_obj, intervals = intervals_sparse)
+)
+
+# Dense-grid single-dose PKNCA (0 to 112 days) for complete PK characterization
+sim_dense <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_dense <- dplyr::bind_rows(
+  sim_dense,
+  sim_dense |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_dense <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_dense_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_dense, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "day"),
+    PKNCA::PKNCAdose(dose_dense, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(
+      start      = 0,
+      end        = Inf,
+      cmax       = TRUE,
+      tmax       = TRUE,
+      aucinf.obs = TRUE,
+      half.life  = TRUE
+    )
+  )
+)
+
+dense_tbl <- as.data.frame(nca_dense_res$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    mean_val = mean(PPORRES, na.rm = TRUE),
+    sd_val   = sd(PPORRES, na.rm = TRUE),
+    .groups  = "drop"
+  ) |>
+  dplyr::mutate(summary = sprintf("%.2f (%.2f)", mean_val, sd_val)) |>
+  dplyr::select(treatment, PPTESTCD, summary) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Weight group"              = treatment,
+    "Cmax (ug/mL)"              = cmax,
+    "Tmax (day)"                = tmax,
+    "AUC0-Inf (obs) (ug*d/mL)"  = aucinf.obs,
+    "t1/2 (day)"                = half.life
+  )
+
+knitr::kable(
+  dense_tbl,
+  caption = "Dense-grid single-dose 75 mg SC PKNCA summary (arithmetic mean (SD))."
+)
+```
+
+## Comparison against published NCA
+
+Table 2 of Jones et al. (2021) reports arithmetic means (and SDs) for both the
+published virtual-cohort sparse-sampling Simulation NCA (`n = 1,453`) and the
+observed Phase 1 pediatric NCA (`n = 15`). Because `nlmixr2lib::ncaComparisonTable()`
+aggregates un-summarized subject rows by median, we pre-aggregate our PKNCA
+per-subject results to arithmetic means across `<30 kg`, `>=30 to <45 kg`, and
+`All Patients` so the summary statistic matches Table 2 directly.
+
+```{r nca_compare}
+sparse_res_df <- as.data.frame(nca_sparse_res$result)
+
+sim_means_by_grp <- sparse_res_df |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+
+sim_means_all <- sparse_res_df |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::mutate(treatment = "All Patients")
+
+sim_means <- dplyr::bind_rows(sim_means_by_grp, sim_means_all)
+
+# Published Table 2: Simulation NCA (based on pediatric population PK model, n = 1,453)
+published_sim_nca <- tibble::tribble(
+  ~treatment,       ~cmax, ~auclast,
+  "<30 kg",          28.4,    13200,
+  ">=30 to <45 kg",  22.6,    11200,
+  "All Patients",    25.7,    12300
+)
+
+cmp_sim <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_means,
+  reference     = published_sim_nca,
+  by            = "treatment",
+  units         = c(cmax = "ug/mL", auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sim,
+  caption = "Simulated sparse-sampling NCA (arithmetic mean) vs. Jones et al. (2021) Table 2 Simulation NCA (n = 1,453; AUClast over 0-672 h = AUC28d). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Gate: simulated arithmetic means agree with published Table 2 Simulation NCA within 15%
+check_df <- sim_means |>
+  dplyr::inner_join(
+    published_sim_nca |>
+      tidyr::pivot_longer(c(cmax, auclast), names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = (PPORRES - ref) / ref * 100)
+
+stopifnot(nrow(check_df) == 6L)
+stopifnot(max(abs(check_df$pct_diff)) < 15)
+```
+
+For completeness, we also compare the same model-simulated sparse-sampling
+means against the small-sample observed Phase 1 pediatric NCA (`n = 15`: 6
+patients `<30 kg`, 9 patients `>=30 to <45 kg`) reported in the top rows of
+Table 2.
+
+```{r nca_compare_obs}
+published_obs_nca <- tibble::tribble(
+  ~treatment,       ~cmax, ~auclast,
+  "<30 kg",          34.2,    16200,
+  ">=30 to <45 kg",  16.3,     8840,
+  "All Patients",    23.5,    11800
+)
+
+cmp_obs <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_means,
+  reference     = published_obs_nca,
+  by            = "treatment",
+  units         = c(cmax = "ug/mL", auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_obs,
+  caption = "Simulated sparse-sampling NCA (arithmetic mean) vs. observed Phase 1 pediatric NCA (n = 15, Jones et al. 2021 Table 2; AUClast over 0-672 h = AUC28d). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+The virtual-cohort sparse-sampling `Cmax` and `AUC28d` match the published
+Table 2 Simulation NCA closely across both weight strata and overall (all
+discrepancies well within 15%). Against the small-sample Phase 1 observed
+cohort (`n = 15`), the overall (`All Patients`) `Cmax` and `AUC28d` also agree
+well, while the per-stratum means differ by ~15-39% because the 6 observed
+`<30 kg` patients and 9 observed `>=30 to <45 kg` patients had narrower and
+skewed realized body-weight distributions compared with the full 6-17 year CDC
+virtual population -- the exact same pattern already visible between the
+"NCA (observed)" and "Simulation NCA" rows of Jones et al. Table 2.
+
+# Assumptions and deviations
+
+- **Final model selection (alternative models excluded):** Jones et al. (2021)
+  Table 1 compares five columns: the previously published adult model applied
+  without re-estimation (`FiedlerKelly_2019_fremanezumab`), the final pediatric
+  model supporting Phase 3 dose selection (column 2, `VOF = 201.396`), and three
+  sensitivity revisions (fixed theoretical allometric exponents `0.75/1.0`,
+  `VOF = 214.782`; adult-fixed `F1 = 0.658` and `ALAG1 = 0.0803` days,
+  `VOF = 219.479`; and adult-fixed `F1`/`ALAG1` with less informative 25% RSE
+  priors, `VOF = 218.022`). Because the authors explicitly rejected all three
+  sensitivity revisions on both VOF and pcVPC grounds and selected column 2 as
+  the final pediatric population PK model, only the final pediatric model is
+  packaged here.
+- **IIV variance conversion and diagonal Omega:** Table 1 reports IIV as `%CV`
+  for log-normally distributed `CL` (34.2 %CV) and `Vc` (79.9 %CV). These are
+  converted to internal log-scale variances via `omega^2 = log(1 + CV^2)`
+  (`0.11062` and `0.49372`, respectively). No off-diagonal Omega covariance is
+  encoded: Table 1 lists no covariance term, and the high `|r| > 0.9`
+  correlation between `CL` and `Vc` noted in Section 3.2 refers to the
+  fixed-effect parameter estimation correlation matrix under sparse sampling.
+- **Residual variability scale:** Table 1 lists the proportional residual
+  variability parameter as `0.0338` (variance, `sigma^2`), and Section 3.2
+  reports `18.4 %CV` across concentration levels (`sqrt(0.0338) = 0.18385`).
+  `propSd` is encoded on the SD scale (`0.18385`) required by `nlmixr2`'s
+  `prop()`.
+- **Apparent bioavailability (`F1 = 1`) and lag time:** Table 1 specifies
+  `F1 = Apparent (F1 = 1)` and `ALAG1 = Removed` for the final pediatric model.
+  `lfdepot <- fixed(log(1))` is retained explicitly in `ini()` to preserve
+  provenance relative to the adult model (`F1 = 0.658`, `ALAG1 = 0.0803` days).
+- **Sampling-day convention:** Study Days 2, 11, 29, 85, and 113 post-dose are
+  mapped to elapsed times `1, 10, 28, 84, 112` days (`24, 240, 672, 2016, 2688`
+  hours) assuming dosing occurs on Study Day 1 (`t = 0`), matching both the
+  time-since-previous-dose x-axis of Figure 2 and the `AUC28d` simulation
+  results of Table 2.
+- **Virtual cohort approximation:** Because CDC growth-chart LMS tables are not
+  bundled with `nlmixr2lib`, the virtual pediatric weight distribution
+  (17.0-44.8 kg) is approximated using an age-indexed log-normal weight curve
+  over ages 6-17 years stratified to match Table 2's 54%/46% `<30 kg` /
+  `>=30 to <45 kg` split.
+- **Supplement and errata check:** The PMC JATS XML record for PMC8225049
+  (`10.3390/pharmaceutics13060785`) confirms no supplementary files are
+  associated with the article (`pmc-prop-has-supplement: no`) and carries no
+  erratum or corrigendum notices as of 2026-12-26.

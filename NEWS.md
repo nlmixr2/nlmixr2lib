@@ -2,7 +2,7 @@
 
 # development version
 
-- Add van Gelder 2021 iohexol ([doi:10.3390/biology10060461](https://doi.org/10.3390/biology10060461)) -- healthy and chronic kidney disease goats and pigs.
+- Add Jones 2021 fremanezumab pediatric population PK ([doi:10.3390/pharmaceutics13060785](https://doi.org/10.3390/pharmaceutics13060785)) -- pediatric migraine patients aged 6-11 years weighing <45 kg.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
