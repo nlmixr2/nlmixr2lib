@@ -1,0 +1,16 @@
+names:
+- lcl_time_emax
+type: log-transformed-pk
+role: Natural logarithm of the positive magnitude of a sigmoidal-in-time clearance
+scale: 'maintainers'' ruling 2026-12-01: use this name ONLY when the source estimated
+  the'
+source_aliases:
+- alias: lcl_time_max
+  note: '`lcl_time_max` -- the retired spelling (2026-12-01); see [[cl_time_max]].'
+  from: bullet
+example_models:
+- FernandezTeruel_2024_capivasertib.R
+- FernandezTeruel_2025_capivasertib.R
+- Lee_2023_patritumab.R
+gloss: canonical log-transformed magnitude of a sigmoidal-in-time clearance change
+section: Log-transformed structural PK parameters

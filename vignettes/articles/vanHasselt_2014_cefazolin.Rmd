@@ -187,7 +187,7 @@ are collected here for review. Table 2 columns are named as in the paper;
 | Unbound reference frame | n/a | Corrigendum clarification, `CL_total = CL_free * f_u` |
 | **Empirical model** | | |
 | `preg_cl <- 1 + EGA/40` | n/a | Corrigendum Table 2 footnote a; Methods eq (3) with `NCOV` = 40 |
-| `lcl_nonren` | 0.119 L/min | Table 2, Clearance `theta_CL0`, empirical (RSE 58%) |
+| `lcl_nonrenal` | 0.119 L/min | Table 2, Clearance `theta_CL0`, empirical (RSE 58%) |
 | `lcl_renal` | 0.217 | Table 2, Gestation effect `theta_CLPreg`, empirical (RSE 16%) |
 | `lvc` | 33.1 L | Table 2, Central volume `V_C`, empirical (RSE 17%) |
 | `lvp` | 12.8 L | Table 2, Peripheral volume `V_P`, empirical (RSE 27%) |
@@ -198,7 +198,7 @@ are collected here for review. Table 2 columns are named as in the paper;
 | `propSd_Cunbound`, `addSd_Cunbound` | 0.0158, 0.229 (variances) | Table 2, Proportional / Additive free concentration, empirical |
 | **Semiphysiological model** | | |
 | `preg_cl <- crcl / crcl_ega0` | n/a | Corrigendum Table 2 footnote b; Methods eq (6) |
-| `lcl_nonren` | 0.142 L/min | Table 2, Clearance `theta_CL0`, semiphysiological (RSE 44%) |
+| `lcl_nonrenal` | 0.142 L/min | Table 2, Clearance `theta_CL0`, semiphysiological (RSE 44%) |
 | `lcl_renal` | 0.212 | Table 2, Gestation effect `theta_CLPreg`, semiphysiological (RSE 38%) |
 | `lvc` | 14.1 L | Table 2, Central volume `V_C`, semiphysiological (RSE 25%) |
 | `lvp` | 17.1 L | Table 2, Peripheral volume `V_P`, semiphysiological (RSE 7%) |

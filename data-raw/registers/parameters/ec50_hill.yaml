@@ -1,0 +1,20 @@
+names:
+- ec50_hill
+type: paper-named-param
+role: The half-maximal constant of a sigmoid Emax / Imax term written as `ec50_hill
+  + C^hill` rather than `ec50^hill + C^hill`, i.e. EC50 already raised to the Hill
+  coefficient, in (concentration units)^hill. Kept on that scale when the source estimated
+  it there, so the packaged value is the published estimate; the concentration at
+  half-maximal effect is `ec50_hill^(1 / hill)`.
+source_aliases:
+- alias: DEC50
+  note: '`DEC50` -- Chan 2021 Data S1 PK-PD control stream (`DEC50 + PKCONC**DGAM`)
+    and Table S12, where it is labelled ng/mL.'
+  from: bullet
+example_models: Chan_2021_gdc0334.R
+notes: Distinct from `ec50` / `lec50`, which are in concentration units. Changing
+  `hill` with `ec50_hill` held fixed moves the half-maximal concentration; the two
+  are not interchangeable unless the value is converted. Bare (natural-scale) because
+  the founding source estimated it on the natural scale.
+gloss: canonical EC50 raised to the Hill coefficient
+section: Paper-named mechanistic parameters

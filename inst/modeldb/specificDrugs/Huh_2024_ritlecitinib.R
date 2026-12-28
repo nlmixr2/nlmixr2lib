@@ -287,11 +287,11 @@ Huh_2024_ritlecitinib <- function() {
     # to the printed precision.
     # ================================================================
 
-    lbase_nonatau <- log(1.92)
+    lrbase_nonatau <- log(1.92)
     label("Log of the typical baseline transformed SALT score in the non-AT/AU group in studies B7931005 and B7981015; transformed scale; bare-name base_nonatau = 1.92 (unitless)")
     # Table 2 "BASE for non-AT/AU" = 1.92 (RSE 4.04%; 95% CI 1.77, 2.07; SIR median 1.92, SIR 95% CI 1.77, 2.07).
 
-    lbase_atau <- log(11.6)
+    lrbase_atau <- log(11.6)
     label("Log of the typical baseline transformed SALT score in the AT/AU group; transformed scale; bare-name base_atau = 11.6, corresponding to SALT = 100 by definition of the AT/AU classification (unitless)")
     # Table 2 "BASE for AT/AU" = 11.6 (RSE 2.83%; 95% CI 10.9, 12.2; SIR median 11.6, SIR 95% CI 10.9, 12.1).
 
@@ -380,9 +380,9 @@ Huh_2024_ritlecitinib <- function() {
     # only (the AT/AU baseline is pinned at SALT = 100 by the disease
     # classification, so study entry criteria cannot move it).
     base_i <-
-      ((1 - DIS_ALOPECIA_AT_AU) * exp(lbase_nonatau) *
+      ((1 - DIS_ALOPECIA_AT_AU) * exp(lrbase_nonatau) *
          (1 + e_study_b7981032_base * STUDY_B7981032) +
-         DIS_ALOPECIA_AT_AU * exp(lbase_atau)) *
+         DIS_ALOPECIA_AT_AU * exp(lrbase_atau)) *
       exp(etalbase)
 
     # Pmax: linear scale with additive IIV so an individual placebo

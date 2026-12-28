@@ -1,0 +1,18 @@
+names:
+- papp
+- papp_ab
+- papp_ba
+type: paper-named-param
+role: Apparent permeability measured across a cell monolayer (length / time). `papp_ab`
+  is apical to basolateral, `papp_ba` basolateral to apical, and `papp` applies when
+  the source does not give a direction.
+source_aliases:
+- alias: Papp
+  note: '`Papp`, `Papp A-B`, `Papp B-A`.'
+  from: header
+example_models:
+- Bigonne_2025_bisphenolAF_pbpk.R
+- Granda_2024_kynurenicacid_pbpk.R
+- Stader_2021_bictegravir_ddi_pbpk.R
+gloss: canonical in-vitro apparent permeability
+section: Paper-named mechanistic parameters

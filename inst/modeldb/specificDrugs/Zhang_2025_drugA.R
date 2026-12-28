@@ -196,7 +196,7 @@ Zhang_2025_drugA <- function() {
     # labels this "1/day", but it enters as the dimensionless
     # multiplier PBOMX in KDEGX = KDEG * (1 + PBOMX * EXP(-KPBO*T)).
 
-    lkpl <- log(0.0372)
+    lkplacebo <- log(0.0372)
     label("Decay rate constant of the placebo effect (1/day)")
     # Table S1 KPBO = 0.0372 /day; Data S4 PD $THETA(6) 0.0372.
 
@@ -294,7 +294,7 @@ Zhang_2025_drugA <- function() {
     ic50  <- exp(lic50 + etalic50) * e_region_china_ic50^REGION_CHINA
     ke0   <- exp(lke0 + etalke0)
     pmax  <- exp(lpmax)
-    kpl   <- exp(lkpl)
+    kplacebo   <- exp(lkplacebo)
 
     # PASI degradation is pinned so that the drug- and placebo-free
     # system sits exactly at baseline: KDEG = KSYN0 / BL.
@@ -317,7 +317,7 @@ Zhang_2025_drugA <- function() {
     # PK parameters. With a genuinely undosed placebo arm, Ce is
     # identically zero and ksyn reduces to ksyn0 on its own.
     ksyn  <- ksyn0 * (1 - imax * Ce / (ic50 + Ce))
-    kdegx <- kdeg * (1 + pmax * exp(-kpl * t))
+    kdegx <- kdeg * (1 + pmax * exp(-kplacebo * t))
 
     # ------------------------------------------------------------
     # ODE system (Data S4 $DES). State order matches the control

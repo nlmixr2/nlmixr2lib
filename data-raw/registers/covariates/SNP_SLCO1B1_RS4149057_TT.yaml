@@ -1,0 +1,18 @@
+names:
+- SNP_SLCO1B1_RS4149057_TT
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary genotype indicator for the *SLCO1B1* (OATP1B1 hepatic uptake
+  transporter) c.571T>C polymorphism (rs4149057, L191L synonymous): 1 = subject carries
+  the homozygous TT genotype; 0 = otherwise. Paired with `SNP_SLCO1B1_RS4149057_CC`;
+  both indicators are 0 for the heterozygous TC reference group. Time-fixed per subject
+  (germline genotype).'
+reference_category: 0 together with `SNP_SLCO1B1_RS4149057_CC` = 0, i.e. the heterozygous
+  TC group.
+example_models: Yin_2021_mitotane.R
+notes: Companion to `SNP_SLCO1B1_RS4149057_CC`; see that entry's Notes for the TC-reference
+  encoding, the distinction from rs4149056 / rs2306283 and the non-monotone effect
+  direction.
+gloss: canonical for SLCO1B1 c.571T>C homozygous TT genotype indicator
+section: Pharmacogenomic SNPs

@@ -1,0 +1,27 @@
+names:
+- TRT_PEGINTERFERON_ALFA
+type: binary
+scope: specific
+units: (binary)
+description: Peg-IFN alfa effect indicator (1 = Peg-IFN acting at this record, 0 =
+  not)
+reference_category: 0 (no Peg-IFN effect)
+source_aliases:
+- alias: PEG
+  note: '`PEG` -- El Messaoudi 2024 supplementary Monolix code, the 0/1 switch built
+    from the regressors `Start_PEG`, `End_PEG_1`, `Restart_PEG_1`, `End_PEG_2`, `Restart_PEG_2`
+    and `End_PEG_3` plus a fixed 8.5-day delay `tlag` (Peg-IFN 45-180 ug SC once weekly).'
+  from: bullet
+example_models: ElMessaoudi_2024_bulevirtide.R
+notes: 'Time-varying. Multiplies virion production by (1 - eps_pegifn * TRT_PEGINTERFERON_ALFA)
+  (supplementary Monolix code ''ddt_VL = p*(1-eps_p)*IC - c*VL''). The source applies
+  a fixed pharmacological delay of 8.5 days to the START of each Peg-IFN course (Monolix
+  ''PEG = 1 if t >= Start_PEG + tlag''), while the effect stops immediately when Peg-IFN
+  is stopped. Supply the column with that delay built in: 1 from 8.5 days after each
+  Peg-IFN start or restart until the stop date, 0 otherwise. Peg-IFN dose (45-180
+  ug weekly) is not a model input. Well-formed member of the `TRT_<INN>` family, named
+  for the INN stem shared by alfa-2a and alfa-2b; register `TRT_PEGINTERFERON_ALFA_2A`
+  / `_2B` only when a model distinguishes the two. Distinct from `T_PEGIFN`, the time-fixed
+  planned course duration in weeks.'
+gloss: canonical for peg-IFN alfa effect indicator
+section: Count / Markov-feedback PD covariates
