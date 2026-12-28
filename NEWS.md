@@ -36,6 +36,12 @@
 
 - The website's pages are about 1 MB smaller each, and its search box works again. The Specific drug models menu, which pkgdown copies into every page, listed all 8,376 models; it now links the search page and the list of models. The search box's index held every section of every article and had grown to 137 MB, past the size GitHub accepts, so the site had not been published since November; it now holds one entry per model article (about 3 MB). The List of models page shortens each description to 200 characters, which takes it from about 11 MB to 4 MB; the full description is in the model's article and in `modellib()`. The Canonical covariate columns page lists each entry's name, meaning, type, units, scope and source spellings (about 9 MB becomes 3.4 MB); an entry's notes, the origin of each alias and its example models open under it on request, and `covariate-columns.html#cov-<NAME>` links to one entry. The site no longer carries a Markdown copy of each page (`llm-docs: false`), and a deploy now removes pages the build no longer produces.
 
+* Requires rxode2 (> 5.1.8) for its one-dimensional method-of-lines
+  PDE support (`grid()`, `d/dt(C[x])`, `d2x()`/`dx()`, `value()`, `flux()`,
+  `integrate()`), which spatial and age-structured models in the library
+  depend on. **This floor names an unreleased rxode2**, so a CRAN
+  submission is gated on the release that carries PDE support.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
