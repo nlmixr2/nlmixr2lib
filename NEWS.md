@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Brookfield 2021 magnesium sulfate ([doi:10.1016/j.xagr.2021.100018](https://doi.org/10.1016/j.xagr.2021.100018)) -- women with preeclampsia receiving the intramuscular Pritchard regimen (Nigeria) or intravenous magnesium (United States).
+- Add Antonowski 2022 myo-inositol ([doi:10.3390/ijms231911246](https://doi.org/10.3390/ijms231911246)) -- healthy male Wistar rats given a single 2 g/kg oral dose.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
