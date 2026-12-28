@@ -479,7 +479,7 @@ uiPirto <- rxode2::rxode(readModelDb("Tian_2025_pirtobrutinib"))
 ddiGrid <- sort(unique(c(seq(0, 24, by = 0.02), seq(24, 400, by = 0.5))))
 
 solveWithActivity <- function(r) {
-  m <- rxode2::zeroRe(rxode2::ini(uiPirto, lcl_3a4 = log(cl3a4Base * max(r, 1e-9))))
+  m <- rxode2::zeroRe(rxode2::ini(uiPirto, lcl_cyp3a4 = log(cl3a4Base * max(r, 1e-9))))
   ev <- rxode2::et(amt = 200 * gutFactor(r), cmt = "depot") |> rxode2::et(ddiGrid)
   d <- rxode2::rxSolve(m, ev, returnType = "data.frame")
   c(cmax = max(d$Cc), auc = trapz(d$time, d$Cc))

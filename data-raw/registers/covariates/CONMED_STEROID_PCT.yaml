@@ -1,0 +1,20 @@
+names:
+- CONMED_STEROID_PCT
+type: continuous
+scope: general
+units: '%'
+description: Percentage (0-100) of a study arm's patients receiving concomitant systemic
+  (oral) corticosteroids at baseline. One value per trial arm; the arm-prevalence
+  counterpart of the per-patient `CONMED_STEROID` indicator.
+source_aliases:
+- alias: corticoid
+  note: '`corticoid` -- Yu 2024 supplementary model code (`mean(CLRES$corticoid)`).'
+  from: bullet
+example_models: Yu_2024_ulcerativeColitis_clinresp_mbma.R
+notes: 'Reference: continuous. Any centring or scaling is done inside `model()` and
+  stated in the consuming model''s notes, never stored in the column. Member of the
+  arm-prevalence `<CONCEPT>_PCT` family (`PRIOR_TNF_PCT`, `SEXF_PCT`, `RACE_ASIAN_PCT`),
+  carrying a percent per that family''s convention. Distinct from `CONMED_STEROID`
+  (per-patient binary) and `CONMED_STEROID_TOPICAL`.'
+gloss: canonical for the percentage of a study arm on concomitant systemic corticosteroids
+section: Concomitant / prior medication

@@ -1,0 +1,12 @@
+names:
+- kdeg
+type: paper-named-param
+role: First-order degradation rate constant (paper-synonym for elimination in turnover
+  models). Also the chemical degradation rate constant of a drug in its prepared infusion
+  solution, or in a biological matrix such as serum, where it contributes the clearance
+  arm `kdeg * vc`.
+example_models:
+- Tien_2024_meropenem.R
+- Liebchen_2021_meropenem.R
+gloss: canonical degradation rate
+section: Paper-named mechanistic parameters

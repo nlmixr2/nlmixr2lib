@@ -1,0 +1,31 @@
+names:
+- CP_ERLOTINIB_KBQML
+type: continuous
+scope: specific
+units: kBq/mL
+description: 'Instantaneous radioactivity concentration of the PET tracer [11C]erlotinib
+  in ARTERIAL WHOLE BLOOD, supplied directly as a time-varying covariate column (the
+  measured arterial input function of a PET tissue-kinetics model) rather than computed
+  from a coupled PK model. The model reads it as the tracer concentration presented
+  to the tissue, both as the driver of tissue uptake and as the fixed blood-volume
+  contribution to the observed tissue region-of-interest signal. Units: decay-corrected
+  radioactivity concentration, as reported by the PET analysis.'
+example_models:
+- HernandezLozano_2019_erlotinib_3c_aif.R
+- HernandezLozano_2019_erlotinib_3c_dif.R
+- HernandezLozano_2019_erlotinib_4c_aif.R
+- HernandezLozano_2019_erlotinib_4c_dif.R
+notes: 'Reference: used as a time-varying regressor declared `linear(CP_ERLOTINIB_KBQML)`
+  so rxode2 interpolates linearly between the arterial sampling times; 0 at the tracer
+  injection. Specific scope; [11C]erlotinib-specific. Follows the drug-specific `CP_<DRUG>_<UNITS>`
+  precedent, extended to a RADIOACTIVITY unit for an imaging tracer. **The matrix
+  is arterial whole blood, not plasma** (the `CP_` stem is kept for the family, as
+  `CP_GDC_UM` keeps it for unbound portal-vein drug); the founding paper samples radial-artery
+  blood, and more than 95% of plasma radioactivity was unmetabolised [11C]erlotinib
+  throughout the 90-min scans, so the radioactivity is treated as parent tracer. A
+  tracer radioactivity concentration is not convertible to a mass concentration of
+  erlotinib without the injected specific activity, and must not be supplied to a
+  model that expects ng/mL.'
+gloss: canonical for instantaneous arterial whole-blood [11C]erlotinib radioactivity
+  concentration as a PET input-function forcing function
+section: Drug exposure metrics

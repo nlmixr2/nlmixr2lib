@@ -1,0 +1,24 @@
+names:
+- FORM_FV60165_NANOSUSP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the prodrug FV-80228 of the src tyrosine kinase inhibitor FV-60165
+  was instilled as the 0.6% nanosuspension (0.5% carboxymethylcellulose and 0.015%
+  Tween 80 in phosphate-buffered saline, pH 7.4); 0 = instilled as the 0.6% solution
+  (7% 2-hydroxypropyl-beta-cyclodextrin, pH 5). Per-eye (per-individual) indicator;
+  every dose an eye receives uses one formulation.
+reference_category: 0 (0.6% solution).
+source_aliases:
+- alias: FORMULATION
+  note: '`FORMULATION` -- Djebli 2017 Results, `k12 = theta_i * FORMULATION + theta_j
+    * (1 - FORMULATION)`.'
+  from: header
+example_models: Djebli_2017_FV60165_rabbit.R
+notes: Auto-approved member of the `FORM_<drug>_<formulation>` canonical family. The
+  source does not state which formulation it coded as 1; the model carries the two
+  typical values as separate parameters, so this column only selects between them
+  and the 1 = nanosuspension coding is the library's choice, not a reported one.
+gloss: canonical for the FV-60165 prodrug ophthalmic nanosuspension versus solution
+  indicator
+section: Formulation / assay / study

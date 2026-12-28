@@ -1,0 +1,30 @@
+names:
+- modified_rankin
+role: The observed modified Rankin Scale (mRS) grade of global disability after stroke,
+  a seven-level ordinal scale from 0 (no symptoms) through 5 (severe disability, bedridden)
+  to 6 (death), used as the ordinal (categorical) observation variable of a proportional-odds
+  disease-progression or exposure-response model, `modified_rankin ~ c(prob_modified_rankin0,
+  ..., prob_modified_rankin4)`.
+source_aliases:
+- alias: mRS
+  note: '`mRS`, `modified Rankin Scale`, `Rankin score` -- Park 2021 notation.'
+  from: header
+example_models: Park_2021_acute_ischemic_stroke_mrs.R
+notes: 'Spelled out rather than abbreviated because `mRS` collides with `mRSS`, the
+  modified Rodnan skin score of systemic sclerosis already registered as `mrsscfb`;
+  the two instruments share nothing. **The rxode2 ordinal category index is the grade
+  plus one**: the `k`-th listed probability is category `k`, so category 1 is mRS
+  0 (`prob_modified_rankin0`) and the last category carries one minus the sum of the
+  listed probabilities. Grades 5 and 6 are often pooled (death is rare in the follow-up
+  window and both are dependent outcomes), as in the founding example, which has six
+  categories and lists five probabilities; a model that keeps death separate lists
+  six. Record the pooling in the model''s `description`. A dataset that codes the
+  grade itself (0-6) must add 1 before fitting. Holds an ordinal category, not a concentration;
+  the per-category probabilities live in `prob_modified_rankin<k>` (see the `prob_modified_rankin0
+  ... prob_modified_rankin5` entry). Distinct from the NIHSS stroke-severity score,
+  a 0-42 neurological-deficit scale registered as the covariate `SCORE_NIHSS`: the
+  mRS measures global functional outcome and is the usual primary endpoint of stroke
+  trials. A dichotomised endpoint (for example `mRS 0-2`, functional independence)
+  is the cumulative output `prob_modified_rankin_le2`, not a separate observation.'
+gloss: canonical modified Rankin Scale ordinal disability observation
+section: Standard clinical PD-output biomarkers

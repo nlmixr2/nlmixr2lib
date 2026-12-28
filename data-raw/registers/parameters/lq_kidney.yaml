@@ -1,0 +1,24 @@
+names:
+- lq_kidney
+type: log-transformed-pk
+role: 'Blood (or plasma) flow perfusing a `kidney` compartment, applied as a bidirectional
+  inter-compartmental clearance between `central` and `kidney` (volume / time). Third
+  member of the `lq_<destination>` family founded by `lq_milk` and continued by `lq_elf`,
+  for the same reason those exist: the bare `lq` / `lq2` mean exchange with `peripheral1`
+  / `peripheral2` specifically, so a perfused organ compartment needs its own destination
+  token. The bare form `q_kidney` is used inside `model()`. In a flow-limited organ
+  the same `q_kidney` appears with opposite sign on both sides (`q_kidney * Cc` leaving
+  central, `q_kidney * Ck` returning), so the organ is effectively well-stirred with
+  a partition coefficient of 1 unless the model states otherwise.'
+source_aliases:
+- alias: QR
+  note: '`QR` -- Felmlee 2010 Table I ("Renal blood flow") and eqs. (1), (5).'
+  from: header
+example_models: Felmlee_2010_ghb_rat.R
+notes: Ratified by the maintainers 2026-09-02 (PMC2895455). Distinct from every `lcl_<arm>`
+  name (`lcl_renal`, `lcl_nonrenal`, ...), which are additive arms of the CENTRAL
+  clearance rather than a flow into a separate organ compartment; reading a perfusion
+  flow as a clearance arm would delete the organ compartment entirely. Other perfused
+  organs should take the same `lq_<organ>` shape.
+gloss: canonical log-transformed central-to-kidney inter-compartmental flow
+section: Paper-named mechanistic parameters

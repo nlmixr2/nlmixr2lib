@@ -1,0 +1,29 @@
+names:
+- MIR155_URINE
+type: continuous
+scope: specific
+units: (ratio)
+description: 'Relative expression of microRNA miR155-5p in the cell pellet of a first-morning
+  urine sample, quantified by qPCR and expressed as 2^-dCq, where dCq is the target
+  Cq minus the reference-control Cq of the same sample. Higher values mean higher
+  expression. miR155 is an inflammatory microRNA expressed by activated T cells and
+  macrophages; in kidney transplantation its urinary expression rises with T-cell-mediated
+  (cellular) rejection. Units: relative expression, 2^-dCq. Dimensionless. Document
+  the reference control in `covariateData[[MIR155_URINE]]$notes`, because a different
+  normaliser changes the scale.'
+source_aliases:
+- alias: M155
+  note: '`M155` -- Quintairos 2021 control stream and S3 Table dataset column.'
+  from: bullet
+example_models: Quintairos_2021_kidneyTransplantRejection.R
+notes: 'Reference: Quintairos 2021 enters it linearly and untransformed on the logit,
+  so no reference value applies and the intercept is the logit at zero expression.
+  The value spans more than two orders of magnitude and is strongly right-skewed (week-1
+  median 0.08 against a global mean of 0.39 in Quintairos 2021 Table 2), so a simulated
+  cohort should draw it on the log scale or resample observed values. Store a value
+  on the 2^-dCq scale. If a paper reports dCq itself (a log2-scale quantity where
+  higher means LOWER expression), convert it with `2^(-dCq)` rather than storing it
+  here unchanged. Expression of the same microRNA in plasma or serum, or of a different
+  microRNA, needs its own entry (`MIR155_PLASMA`, `MIR142_URINE`, ...).'
+gloss: canonical for urinary-pellet miR155-5p relative expression
+section: MicroRNA / gene-expression biomarkers

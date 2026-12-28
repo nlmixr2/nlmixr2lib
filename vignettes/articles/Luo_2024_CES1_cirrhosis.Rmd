@@ -186,7 +186,7 @@ at the dose. This gate catches any mistyped flow term.
 ```{r gate-massbalance, echo = TRUE}
 zero_clearance_params <- function(ui) {
   th <- ui$theta
-  cl_names <- grep("^l(cl_int_h|cl_int_k|cl_int_ugt|cl_int_bile)", names(th), value = TRUE)
+  cl_names <- grep("^l(clint_hepatic|clint_renal|cl_int_bile)", names(th), value = TRUE)
   th[cl_names] <- log(1e-12)
   th
 }
@@ -373,7 +373,7 @@ n_vpop <- 200L
 
 vpop_params <- function(ui, n) {
   th <- ui$theta
-  log_vary <- grep("^l(cl_int_h|cl_int_k|vc|peff|ka)", names(th), value = TRUE)
+  log_vary <- grep("^l(clint_hepatic|clint_renal|vc|peff|ka)", names(th), value = TRUE)
   lin_vary <- grep("^(kp_liver|kp_gut|kp_kidney|fu_p)", names(th), value = TRUE)
   p <- data.frame(id = seq_len(n))
   for (nm in log_vary) p[[nm]] <- th[[nm]] + log(stats::runif(n, 0.8, 1.2))

@@ -1,0 +1,47 @@
+names:
+- PH_MEDIUM
+type: continuous
+scope: general
+units: pH units
+description: 'pH of the medium in which an in vitro experiment was conducted -- a
+  bacterial growth medium, or an incubation / uptake buffer -- or of the tissue /
+  fluid at the site of action to which a site-referenced constant applies (in vivo).
+  Carried as a covariate whenever pH is a factor the experiment deliberately varied,
+  because pH-sensitive quantities change with it: the MIC of a pH-sensitive antibacterial
+  and, for some strains, its drug-effect parameters; or the affinity and capacity
+  of a proton-coupled membrane transporter. Enters the model as a selector on the
+  affected parameter set, not as a continuous slope, so a model that has only been
+  characterised at the pH levels the source studied should switch on those levels
+  rather than interpolating between them.'
+example_models:
+- HernandezLozano_2025_apramycin_invitro.R
+- Morse_2012_ghb_rbc_invitro.R
+notes: 'Reference: not a contrast against a baseline. pH 7.4 is the conventional neutral
+  condition used in standard broth time-kill work and is the natural default for a
+  model that has to pick one; the founding example''s other level is pH 6, chosen
+  because urine is acidic. General scope because medium / site pH is an experimental
+  condition with the same meaning in any in vitro experiment, unlike the paper-specific
+  integer coding of `BACT`. Scope broadened 2026-09-02 from antibacterial PD to in
+  vitro work generally, when the Morse 2012 extraction needed the identical column
+  for the pH of an erythrocyte uptake buffer: the covariate''s role there -- deliberately
+  varied, selecting a whole parameter set rather than entering as a slope, characterised
+  at only two levels -- is the same in every respect, and forking a second pH canonical
+  would have split one concept across two columns. Proton-coupled transporters (the
+  MCT / SLC16 and SMCT / SLC5 families) are the expected recurring non-antibacterial
+  use, because their affinity is pH-dependent by mechanism and the pH difference between
+  blood and the renal tubule is often the scientific point of the paper. Recorded
+  on the natural pH scale (a numeric such as 6 or 7.4), not as an integer level code,
+  so the value is self-describing across papers. Pairs with `BACT`, which codes the
+  strain and only the strain: the two factors are switched on jointly when a source
+  parameter table is indexed by both. Do not use this column for a model in which
+  pH is fixed rather than varied -- the in vivo siblings `HernandezLozano_2025_apramycin_mouse.R`
+  and `HernandezLozano_2025_apramycin_human.R` deliberately omit it, because there
+  pH is a property of the organ (kidney assumed 7.4, bladder assumed 6) that is baked
+  into which per-site MIC applies, and the MICs are `fixed()` `ini()` parameters a
+  user overrides for a different isolate. The motivating methodological point of the
+  founding paper is that time-kill studies are conventionally run at neutral pH while
+  the target site in a urinary tract infection is acidic, so this covariate is expected
+  to recur in future urinary and other site-specific antibacterial PD extractions.'
+gloss: canonical for the pH of the incubation medium or site of action in an in vitro
+  or site-specific model
+section: Formulation / assay / study

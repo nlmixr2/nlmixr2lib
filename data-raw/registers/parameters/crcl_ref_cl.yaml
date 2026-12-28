@@ -1,0 +1,10 @@
+names:
+- crcl_ref_cl
+type: paper-named-param
+role: Reference creatinine clearance for a clearance covariate.
+example_models:
+- AbdulAziz_2016_doripenem.R
+- Duong_2017_AT9283.R
+- Lei_2026_meropenem.R
+gloss: canonical reference creatinine clearance for a clearance covariate
+section: Paper-named mechanistic parameters

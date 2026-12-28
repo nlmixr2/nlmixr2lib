@@ -41,6 +41,7 @@ Weng_2015_PF05231023_obob_mouse_qsp <- function() {
   # depot and in the systemic (central) compartment.
   paper_specific_compartment_pattern <- "^(depot|central)_[01]{4}$"
   paper_specific_compartments <- c("ogtt_memory")
+  paper_specific_parameters <- c("ki")
 
   covariateData <- list()
 

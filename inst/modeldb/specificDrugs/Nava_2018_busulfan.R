@@ -35,6 +35,8 @@ Nava_2018_busulfan <- function() {
   # assay with ultraviolet detection" (Methods, "PK analysis and genotyping"),
   # and busulfan is given as a constant-rate IV infusion straight into the
   # systemic circulation (Methods, "Population pharmacokinetic analysis").
+  paper_specific_parameters <- c("tm50_mat")
+
   compartmentData <- list(
     central = list(analyte = "busulfan", units = "mg", specimen = "plasma", verified = TRUE)
   )
