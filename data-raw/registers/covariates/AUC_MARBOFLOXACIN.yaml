@@ -52,9 +52,9 @@ notes: 'Reference: set to 0 for drug-free control fluid or content so the sigmoi
   in its Figure 6; Zeng 2017 reports its strain''s TCF MIC (0.12 ug/mL), and total
   TCF AUC24 over that MIC reproduces the Discussion''s 100.25 h at 2.5 mg/kg (12.03
   / 0.12). So the absolute-AUC form plus a model `mic` parameter is used. Like `AUC_CEFTIOFUR`
-  and unlike `AUC_CEFQ`, the index is **not** divided by 24 h. Cao 2015 similarly
-  reports its calf tissue-cage fluid MIC (0.04 ug/mL) and MPC (0.32 ug/mL) alongside
-  total-drug TCF AUC0-24h, so both the AUC0-24h/MIC and AUC0-24h/MPC models consume
-  this absolute-AUC column and divide by the model''s `mic` or `mpc` parameter.'
-gloss: canonical for 24 h ex vivo or in vivo marbofloxacin exposure AUC
+  and unlike `AUC_CEFQ`, the index is **not** divided by 24 h. The ratio-carrying
+  twin `AUCMIC_MARBOFLOXACIN` covers marbofloxacin sources whose MIC cannot split
+  the index (Dorey 2017, six isolates each dosed at multiples of its own unprinted
+  MIC).'
+gloss: canonical for the 24 h exposure AUC of marbofloxacin
 section: Drug exposure metrics

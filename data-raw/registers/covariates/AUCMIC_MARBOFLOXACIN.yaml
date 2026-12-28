@@ -1,0 +1,40 @@
+names:
+- AUCMIC_MARBOFLOXACIN
+type: continuous
+scope: specific
+units: h
+description: 'Marbofloxacin PK/PD index formed as the area under the concentration-time
+  curve over 24 h divided by the MIC of the test isolate (AUC24h/MIC), supplied to
+  an antibacterial sigmoid Emax PK/PD-index model as an ALREADY-FORMED RATIO. Member
+  of the `AUCMIC_<DRUG>` family (siblings `AUCMIC_TYLO`, `AUCMIC_TILM`, `AUCMIC_CEFQ`,
+  `AUCMIC_FLOR`); see the `AUCMIC_TYLO` entry for the family definition and the ratio-versus-split
+  rule. In the founding example the index comes from a static-concentration in vitro
+  time-kill assay, where it equals 24 h times the marbofloxacin concentration expressed
+  as a multiple of the isolate''s own MIC. Units: equivalently `h*ug/mL` divided by
+  `ug/mL`. Document per-model via `covariateData[[AUCMIC_MARBOFLOXACIN]]$units` if
+  a different exposure or susceptibility unit is reported.'
+example_models:
+- Dorey_2017_marbofloxacin_Pmultocida_broth.R
+- Dorey_2017_marbofloxacin_Pmultocida_serum.R
+- Dorey_2017_marbofloxacin_Apleuropneumoniae_broth.R
+- Dorey_2017_marbofloxacin_Apleuropneumoniae_serum.R
+notes: 'Reference: set to 0 for drug-free control records so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to the control value `e0`.
+  Specific scope -- marbofloxacin-specific, and tied to a 24 h interval-AUC convention.
+  The full INN is spelled out, as in `AUC_MARBOFLOXACIN`, because the short forms
+  (`MBF`, `MAR`, `MARB`) are not established across sources and sit beside many other
+  fluoroquinolone abbreviations; the name was ratified by the maintainers with the
+  Dorey 2017 marbofloxacin extraction. `AUC_MARBOFLOXACIN` is the absolute-exposure
+  twin of this column: use it, with a model `mic` parameter, when the source reports
+  a challenge-strain MIC that splits its own index (as Lei 2017 and Lei 2017b do).
+  The ratio-carrying form was chosen here because each Dorey 2017 parameter set pools
+  six isolates that were each exposed to multiples of their OWN MIC, and the paper
+  prints neither the individual nor the mean MICs of the test isolates (only the serum:broth
+  MIC ratios, 1.12:1 for *P. multocida* and 0.79:1 for *A. pleuropneumoniae*), so
+  no MIC can split the ratio. To drive one of these models from a plasma exposure,
+  form the ratio from the plasma AUC0-24 and the MIC of the isolate of interest in
+  the matching growth matrix. Distinct from the `CONC_<DRUG>_<UNITS>` family, which
+  carries an instantaneous concentration time course into a mechanism-based kill-rate
+  model.'
+gloss: canonical for the marbofloxacin AUC24h/MIC PK/PD index, carried as a ratio
+section: Drug exposure metrics

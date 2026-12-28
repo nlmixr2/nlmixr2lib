@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ming 2017 alirocumab, statin, ezetimibe and fibrate whole-body cholesterol metabolism QSP model (52-ODE lipid and PK/PD module; [doi:10.1177/1177625017710941](https://doi.org/10.1177/1177625017710941)) -- virtual patients with non-familial hypercholesterolemia (VP0 baseline and VP1-VP4 phenotypes).
+- Add Dorey 2017 marbofloxacin time-kill PK/PD-index models ([doi:10.1186/s12917-017-1128-y](https://doi.org/10.1186/s12917-017-1128-y)) -- porcine Pasteurella multocida and Actinobacillus pleuropneumoniae field isolates in broth and pig serum.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
