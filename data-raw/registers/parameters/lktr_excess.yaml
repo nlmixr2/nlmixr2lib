@@ -1,0 +1,30 @@
+names:
+- lktr_excess
+type: log-transformed-pk
+role: The excess of the first-order transfer rate constant `ktr` (depot -> depot2)
+  over the absorption rate constant `ka_depot2` (depot2 -> central), `ktr = ka_depot2
+  + ktr_excess`. Units are 1 / time (a rate, not a ratio). Bare form inside `model()`
+  is `ktr_excess`, applied as `ktr <- ka_depot2 + exp(lktr_excess + etalktr_excess)`.
+  The reparameterization enforces `ktr >= ka_depot2`, which removes the a-priori non-identifiability
+  of a sequential two-depot chain in which the two rate constants are interchangeable.
+  The offset is load-bearing whenever it carries its own random effect (or `ka_depot2`
+  carries a covariate or a random effect), because `ktr` is then not log-normal and
+  no single printed `ktr` exists.
+source_aliases:
+- alias: alpha
+  note: '`alpha` -- Faggionato 2021 Section 2.3 and Table 2 (`alpha = kd - ka2`, where
+    `kd` is the subcutaneous insulin dissociation rate and `ka2` the absorption rate
+    of the monomeric pool).'
+  from: bullet
+example_models: Faggionato_2021_insulinLispro.R
+notes: 'Proposed alongside the Faggionato 2021 insulin lispro extraction (PMC8069884),
+  by direct analogy with the ratified [[lka_excess]] (`ka = kel + ka_excess`): the
+  name states the quantity, the excess of the named rate over its anchor, in the `ktr`
+  namespace where its 1/time units belong. Registered `lalpha` was not reused for
+  the paper''s symbol because that canonical is the distribution-phase hybrid disposition
+  constant. The depot -> depot2 rate stays `ktr`, matching `Yoshida_2024_fazpilodemab.R`,
+  which uses `depot -> (ktr) -> depot2 -> (ka_depot2) -> central` with a direct `depot
+  -> (ka) -> central` path, the same topology.'
+gloss: canonical log-transformed excess of a depot-to-depot2 transfer rate over the
+  depot2 absorption rate
+section: Bare structural PK parameters

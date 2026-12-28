@@ -1,0 +1,18 @@
+names:
+- STUDY_B7451043
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the abrocitinib phase I probenecid drug-interaction study
+  B7451043 (NCT03937258), 0 = record from any other study in the pooled analysis.
+  Per-record (study-fixed) binary indicator.
+reference_category: 0 (the reference studies B7451001, B7451004, B7451013, B7451017,
+  B7451019, B7451020 and B7451027).
+example_models:
+- Wojciechowski_2022_abrocitinib.R
+- Wojciechowski_2022_abrocitinib_platelets.R
+notes: Auto-approved member of the `STUDY_<id>` family; affects only the residual
+  error.
+gloss: canonical for the abrocitinib phase I probenecid drug-interaction study B7451043
+  (NCT03937258) indicator
+section: Formulation / assay / study

@@ -1,0 +1,24 @@
+names:
+- AUC_METOPROLOL
+type: continuous
+scope: specific
+units: h*ng/mL
+description: Metoprolol area under the plasma concentration-time curve over the 24
+  h once-daily dosing interval at steady state, used as the systemic-exposure driver
+  of exposure-response models that consume an upstream metoprolol population PK model
+  without instantiating a PK ODE.
+source_aliases:
+- alias: AUC
+  note: '`AUC`, `AUC(0-24)` -- printed names in the NDA 19-962 pediatric review (PK/PD
+    equation `Y = E0 + M*LOG(AUC) + EPS(1)`), where the value is simulated from each
+    patient''s post hoc Bayesian PK parameters.'
+  from: bullet
+example_models: FDA_2007_metoprolol_sbp.R
+notes: 'Reference: enters as its natural logarithm in a log-linear form `e0 + slope
+  * log(AUC_METOPROLOL)`, so it must be positive (treated patients only). Range in
+  the founding analysis 42.2-2745 h*ng/mL (median 440). Specific scope; metoprolol-specific.
+  Follows the `AUC_<DRUG>` sibling family (`AUC_IBRU`, `AUC_LZGX`, `AUC_EMPA`, ...).
+  At steady state the value equals `1000 * DOSE / CL` with the dose in mg and the
+  apparent clearance in L/h; the founding source derived it from `FDA_2007_metoprolol.R`.'
+gloss: canonical for steady-state daily AUC(0-24) of metoprolol
+section: Drug exposure metrics

@@ -1,0 +1,32 @@
+names:
+- STUDY_CXAC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in Study I2V-MC-CXAC, the randomised phase 2 study
+  in treatment-naive extensive-stage small cell lung carcinoma in which both arms
+  received etoposide plus carboplatin standard of care; 0 = subject enrolled in Study
+  I2V-MC-CXAA or I2V-MC-CXAB. Applies to BOTH arms of CXAC, including the control
+  arm that received no LY2510924.
+reference_category: 0 (Studies I2V-MC-CXAA and I2V-MC-CXAB).
+source_aliases:
+- alias: FCXAC
+  note: '`FCXAC` -- Bihorel 2017 Eq. 5, "set to 1 after the first dose for patients
+    enrolled in Study CXAC and zero otherwise".'
+  from: bullet
+example_models: Bihorel_2017_LY2510924.R
+notes: 'Member of the `STUDY_<id>` auto-approve family. Unusually for a study indicator
+  this is a STRUCTURAL covariate, not a variance stratum: it switches on an entire
+  ODE state. The authors are explicit that it is a composite and largely empirical
+  stand-in -- the CD34+ rise in the CXAC control arm could be due to the etoposide/carboplatin
+  regimen, to concomitant G-CSF (used by 25-39% of CXAC patients versus none in CXAA
+  or CXAB) or to erythropoietin, and "due to the differences in population and design
+  across studies, the effects of SoC, cancer type, and study could not be distinguished"
+  (Methods). Do not read it as a pure study effect, and do not reuse this canonical
+  to carry a G-CSF or chemotherapy effect in another model -- `CONMED_<INN>` is the
+  family for a named co-medication. Paired with `STUDY_CXAA` in the same model. Because
+  the indicator is described as taking effect "after the first dose" and the model''s
+  `signal` state starts at zero at the time origin, the plain indicator reproduces
+  `FCXAC` exactly when time is measured from the first dose.'
+gloss: canonical for the LY2510924 phase 2 Study I2V-MC-CXAC indicator
+section: In-vitro signaling-network perturbation inputs

@@ -116,6 +116,8 @@ Chan_2020_fenebrutinib_acr <- function() {
     )
   )
 
+  paper_specific_parameters <- c("logit_bl_acr20")
+
   population <- list(
     species = "human",
     n_subjects = 467L,

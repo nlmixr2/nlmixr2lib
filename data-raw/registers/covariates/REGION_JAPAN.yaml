@@ -1,0 +1,40 @@
+names:
+- REGION_JAPAN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site in Japan (or patient enrolled in Japan, depending on source
+  paper's reporting), 0 = study site / enrollment country outside Japan. Geographical
+  Japan indicator.
+reference_category: 0 (non-Japan sites / enrollment; specific reference set varies
+  per model -- e.g., Hong 2025 Dato-DXd CL uses "any non-Japan region", whereas Hong
+  2025 DXd CL groups Japan with US into the reference).
+source_aliases:
+- alias: COUNTRY_JPN
+  note: '`COUNTRY_JPN` -- retired canonical; used in `Yin_2021_trastuzumabDeruxtecan.R`
+    as an enrollment-country (not study-site-region) indicator. Some papers report
+    country-of-enrollment rather than site region; both map to `REGION_JAPAN` when
+    the binary contrast is Japan vs. non-Japan.'
+  from: bullet
+example_models:
+- Hong_2025_datopotamab.R
+- Yin_2021_trastuzumabDeruxtecan.R
+- Morcos_2023_copanlisib.R
+- Morcos_2023b_copanlisib.R
+- Li_2025_patritumabDeruxtecan_anc_decrease.R
+- Thai_2023_isatuximab.R
+- Tang_2026_datopotamab_teae_grade3.R
+- FDA_2024_trastuzumabDeruxtecan_pk.R
+- FDA_2024_trastuzumabDeruxtecan_ild.R
+- Cui_2024_envafolimab.R
+- Yin_2021b_trastuzumabDeruxtecan_discontinuation.R
+- Yin_2021b_trastuzumabDeruxtecan_anemia_grade3.R
+- Yin_2021b_trastuzumabDeruxtecan_ild.R
+notes: Distinct from `RACE_JAPANESE` (subject ancestry). A subject of Japanese ancestry
+  enrolled at a US site has `RACE_JAPANESE = 1` but `REGION_JAPAN = 0`. Some papers
+  (e.g., Yin 2021) report enrollment country rather than study-site region; both are
+  encoded as `REGION_JAPAN` when the binary contrast is Japan vs. non-Japan. Paired
+  with `REGION_EUROPE` and `REGION_ROW` in multi-regional studies (e.g., Hong 2025);
+  `REGION_JAPAN = 0` for a US-only cohort.
+gloss: canonical for Japan study-site / enrollment-country indicator
+section: Geographic / enrollment-country indicators

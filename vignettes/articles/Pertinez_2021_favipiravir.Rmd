@@ -1,0 +1,408 @@
+---
+title: "Favipiravir and intracellular FAVI-RTP (Pertinez 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Favipiravir and intracellular FAVI-RTP (Pertinez 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Pertinez 2021 contributes two models to the library:
+
+* `Pertinez_2021_favipiravir_mdck` -- the in vitro model fitted to
+  intracellular favipiravir ribofuranosyl-5'-triphosphate (FAVI-RTP) in
+  Madin-Darby canine kidney (MDCK) cells (Equation 1, with the log-linear kin
+  relationship of Equation 6);
+* `Pertinez_2021_favipiravir` -- the in vivo simulation model (Equations 2-6):
+  the Wang 2020 population PK model for oral favipiravir with the in vitro
+  intracellular parameters driven by the free plasma concentration.
+
+* Citation: `r rxode2::rxode(readModelDb("Pertinez_2021_favipiravir"))$reference`
+* Description (in vivo): `r rxode2::rxode(readModelDb("Pertinez_2021_favipiravir"))$description`
+* Description (in vitro): `r rxode2::rxode(readModelDb("Pertinez_2021_favipiravir_mdck"))$description`
+* Article: <https://doi.org/10.1093/jac/dkab135> (open access; PMC8194902)
+* Plasma PK source: Wang 2020, <https://doi.org/10.1016/j.ebiom.2020.103125>
+  (open access; PMC7689521), whose supplement holds the NONMEM control stream.
+
+# Population
+
+Pertinez 2021 fitted no human data. The in vitro layer was fitted to the
+time courses of Smee et al., digitised by the authors: confluent MDCK
+monolayers in T-25 flasks were incubated with favipiravir at 32, 100, 320 or
+1000 uM for 24 h, the medium was then replaced with favipiravir-free medium,
+and FAVI-RTP was assayed in cell lysate up to 36 h. FAVI-RTP in pmol per
+10^6 cells was converted to uM with an MDCK cell volume of 2.08 pL.
+
+The plasma layer is the favipiravir part of the Wang 2020 parent-metabolite
+model, fitted to 35 hospitalised Chinese adults with severe influenza
+(median age 63.5 years, 71.4 % male; Wang 2020 Table 1) who received
+1600 / 600 mg or 1800 / 800 mg twice daily. Pertinez 2021 simulated 1000
+subjects from the Wang 2020 between-subject variances, all at the 70 kg
+reference weight.
+
+```{r population}
+str(readModelDb("Pertinez_2021_favipiravir")()$population)
+str(readModelDb("Pertinez_2021_favipiravir_mdck")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| In vitro: d[FAVI-RTP]/dt = kin x [favipiravir]media - kout x [FAVI-RTP] | n/a | Pertinez Eq 1 |
+| Medium switched to 0 at 24 h; [FAVI-RTP] = 0 at time 0 | n/a | Methods, after Eq 1 |
+| Depot and plasma favipiravir, one compartment, first-order absorption | n/a | Pertinez Eq 2-3; Wang 2020 control stream `$DES` |
+| d[FAVI-RTP]cell/dt = kin x [favipiravir]plasma x Fu - kout x [FAVI-RTP]cell | n/a | Pertinez Eq 4 |
+| CL = CL(day 0) x (1 + 0.0614 x days) | n/a | Pertinez Eq 5; Wang 2020 `TIM_COV = TI_COV/24` |
+| kin = ln(C) x kin_slope + kin_intercept | n/a | Pertinez Eq 6; Figure 3 |
+| `lka` | log(1.5) 1/h | Pertinez Table 1; Wang 2020 Table 3 |
+| `lcl` | log(2.96) L/h | Pertinez Table 1; Wang 2020 Table 3 |
+| `lvc` | log(37.1) L | Pertinez Table 1; Wang 2020 Table 3 |
+| `lfdepot` | log(1), fixed | Pertinez Table 1; Wang 2020 `$THETA(1)` '1 FIX' |
+| `cl_time_slope` | 0.0614 per day | Pertinez Table 1 '6.14 % per day' |
+| `lkmet_favipiravirtp` | log(0.088) 1/h | Figure 3 'Intercept (at 1uM) = 0.088' |
+| `e_logc_kmet_favipiravirtp` | -0.012 1/h | Figure 3 'Slope = -0.012' |
+| `lkel_favipiravirtp` | log(0.108) 1/h | Results, mean of the four Table 2 kout values |
+| `fu` | 0.46 | Methods, 'Fuplasma set at 0.46' |
+| `etalfdepot` | 0.0921 | Pertinez Table 1 |
+| `etalka`, `etalvc`, covariance | 1.05, 0.128, 0.23 | Pertinez Table 1 |
+| `etalcl` | 0.274 | Pertinez Table 1 |
+| `expSd` | sqrt(0.470) = 0.686 | Wang 2020 Table 3 RUVFavi (variance, log scale) |
+| Molecular weight 157.10 g/mol | n/a | Wang 2020 control stream `MOLP = 157.10` |
+| `addSd` (in vitro) | 0, fixed | not reported (least-squares fit) |
+
+# In vitro model (Figures 2 and 3)
+
+Table 2 gives a separate kin and kout for each medium concentration. The
+packaged in vitro model carries the Equation 6 kin and the mean kout that the
+paper took forward; the per-concentration fits are reproduced by setting the
+slope to 0 and overriding the intercept and kout.
+
+```{r invitro-fits}
+mod_vitro <- readModelDb("Pertinez_2021_favipiravir_mdck")
+table2 <- data.frame(
+  conc = c(1000, 320, 100, 32),
+  kin = c(0.020, 0.021, 0.033, 0.048),
+  kout = c(0.126, 0.089, 0.112, 0.105)
+)
+
+vitro_events <- function(conc) {
+  tt <- sort(unique(c(seq(0, 36, by = 0.25), 24)))
+  data.frame(id = 1L, time = tt, evid = 0L, cmt = "cells_favipiravirtp",
+             CONC_FAVIPIRAVIR_UM = ifelse(tt < 24, conc, 0))
+}
+
+fit_curves <- bind_rows(lapply(seq_len(nrow(table2)), function(i) {
+  r <- table2[i, ]
+  m <- mod_vitro |>
+    ini(lkmet_favipiravirtp = log(r$kin), e_logc_kmet_favipiravirtp = 0,
+        lkel_favipiravirtp = log(r$kout))
+  s <- rxSolve(m, vitro_events(r$conc), covsInterpolation = "locf",
+               returnType = "data.frame")
+  data.frame(conc = r$conc, time = s$time, rtp = s$Ccells_favipiravirtp,
+             fit = "Table 2 (per concentration)")
+}))
+
+eq6_curves <- bind_rows(lapply(table2$conc, function(cc) {
+  s <- rxSolve(mod_vitro, vitro_events(cc), covsInterpolation = "locf",
+               returnType = "data.frame")
+  data.frame(conc = cc, time = s$time, rtp = s$Ccells_favipiravirtp,
+             fit = "Equation 6 kin, mean kout")
+}))
+```
+
+```{r fig2, fig.width = 7, fig.height = 4.5, fig.cap = "Replicates Figure 2 of Pertinez 2021: intracellular FAVI-RTP in MDCK cells with a 24 h medium wash/replace. Solid lines: the per-concentration Table 2 fits (the curves of Figure 2); dashed lines: the packaged model with the Equation 6 kin and the mean kout."}
+bind_rows(fit_curves, eq6_curves) |>
+  mutate(conc = factor(paste(conc, "uM"), levels = paste(c(1000, 320, 100, 32), "uM"))) |>
+  ggplot(aes(time, rtp, colour = conc, linetype = fit)) +
+  geom_line() +
+  scale_x_continuous(breaks = seq(0, 36, 6)) +
+  scale_linetype_manual(values = c("Table 2 (per concentration)" = "solid", "Equation 6 kin, mean kout" = "dashed")) +
+  labs(x = "Time (h)", y = "Intracellular FAVI-RTP (uM)",
+       colour = "Favipiravir medium", linetype = NULL) +
+  theme_bw() + theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+Equation 1 with a constant medium concentration has the closed form
+`kin x C / kout x (1 - exp(-kout x t))` up to 24 h, so the per-concentration
+solves can be checked exactly, and the 24 h values against the fitted curves
+of Figure 2 (read from the figure: about 153, 68, 27 and 13 uM).
+
+```{r invitro-checks}
+fit24 <- fit_curves |> filter(time == 24) |> arrange(desc(conc))
+closed <- with(table2, kin * conc / kout * (1 - exp(-kout * 24)))
+fig2_24h <- c(153, 68, 27, 13)
+data.frame(
+  `Medium (uM)` = fit24$conc,
+  `Simulated 24 h (uM)` = signif(fit24$rtp, 4),
+  `Closed form (uM)` = signif(closed, 4),
+  `Figure 2 curve (uM)` = fig2_24h,
+  check.names = FALSE
+) |> knitr::kable()
+stopifnot(
+  # same parameters on both sides: numerical error only
+  max(abs(fit24$rtp - closed) / closed) < 1e-4,
+  # figure read-off; a mis-transcribed kin or kout moves this by >20 %
+  max(abs(fit24$rtp / fig2_24h - 1)) < 0.1
+)
+```
+
+Figure 3 fits a straight line to kin against ln(medium concentration) over
+32-320 uM. Refitting it to the three Table 2 values shows the printed slope
+and intercept are rounded:
+
+```{r fig3-refit}
+lin <- table2 |> filter(conc <= 320)
+cf <- coef(lm(kin ~ log(conc), data = lin))
+cf
+stopifnot(abs(cf[[2]] - (-0.012)) < 0.0005, abs(cf[[1]] - 0.088) < 0.0005)
+```
+
+```{r fig3, fig.width = 6, fig.height = 4, fig.cap = "Replicates Figure 3 of Pertinez 2021: kin against the medium concentration, with the Equation 6 line used by both packaged models."}
+cgrid <- exp(seq(log(25), log(1000), length.out = 100))
+ggplot() +
+  geom_line(aes(cgrid, 0.088 - 0.012 * log(cgrid)), colour = "red") +
+  geom_point(aes(conc, kin), data = table2, size = 2.5, colour = "steelblue") +
+  scale_x_log10() +
+  labs(x = "Favipiravir medium concentration (uM)", y = "kin (1/h)") +
+  theme_bw()
+```
+
+The line underestimates kin at 1000 uM (0.005 against the fitted 0.020),
+which is why the dashed 1000 uM curve in the Figure 2 replication sits far
+below the data; the paper restricted the relationship to 32-320 uM, the range
+of in vivo plasma concentrations.
+
+# In vivo simulation (Figure 4)
+
+Both regimens of Figure 4: 1600 mg twice daily on day 1, then 800 mg or
+1200 mg twice daily for 9 further days (20 doses in total).
+
+```{r invivo-setup}
+mod <- readModelDb("Pertinez_2021_favipiravir")
+
+regimen_events <- function(maint, n_id, id0 = 0L) {
+  dose_t <- seq(0, by = 12, length.out = 20)
+  amt <- ifelse(dose_t < 24, 1600, maint)
+  obs_t <- sort(unique(c(seq(0, 264, by = 0.5), dose_t + 1)))
+  one <- bind_rows(
+    data.frame(time = dose_t, amt = amt, evid = 1L, cmt = "depot"),
+    data.frame(time = obs_t, amt = 0, evid = 0L, cmt = "central")
+  ) |> arrange(time, desc(evid))
+  bind_rows(lapply(seq_len(n_id), function(i) mutate(one, id = id0 + i))) |>
+    mutate(regimen = paste0(maint, " mg twice daily"))
+}
+```
+
+## Typical subject
+
+```{r typical}
+typ <- bind_rows(lapply(c(800, 1200), function(m) {
+  ev <- regimen_events(m, 1L)
+  s <- rxSolve(zeroRe(mod), ev, returnType = "data.frame")
+  mutate(s, regimen = ev$regimen[1])
+}))
+
+day_window <- function(d, lo, hi) d |> filter(time >= lo, time <= hi)
+summ <- typ |>
+  group_by(regimen) |>
+  summarise(
+    plasma_peak_day1 = max(Cc[time <= 12]),
+    rtp_peak = max(Ccells_favipiravirtp),
+    plasma_ratio_day2 = max(Cc[time >= 24 & time <= 36]) / min(Cc[time >= 24 & time <= 36]),
+    rtp_ratio_day2 = max(Ccells_favipiravirtp[time >= 24 & time <= 36]) /
+      min(Ccells_favipiravirtp[time >= 24 & time <= 36]),
+    rtp_last_above_km_day = max(time[Ccells_favipiravirtp >= 21 & time < 240]) / 24,
+    .groups = "drop"
+  )
+summ |>
+  mutate(across(where(is.numeric), \(x) signif(x, 3))) |>
+  dplyr::rename(
+    Regimen = regimen,
+    `Plasma peak, day 1 (uM)` = plasma_peak_day1,
+    `FAVI-RTP peak (uM)` = rtp_peak,
+    `Plasma peak:trough, day 2` = plasma_ratio_day2,
+    `FAVI-RTP peak:trough, day 2` = rtp_ratio_day2,
+    `FAVI-RTP last >= 21 uM (day)` = rtp_last_above_km_day
+  ) |>
+  knitr::kable()
+```
+
+The Discussion of Pertinez 2021 reports a day-2 peak-to-trough ratio of about
+2.3 in plasma and 1.1 for intracellular FAVI-RTP for both regimens, and a
+population-mean FAVI-RTP above the SARS-CoV-2 polymerase Km (21 uM) for 3
+days with 800 mg and 9 days with 1200 mg maintenance. Figure 4 shows a day-1
+plasma peak of about 235 uM and an intracellular peak of about 28 uM (800 mg)
+and 30 uM (1200 mg).
+
+```{r typical-checks}
+s800 <- summ |> filter(regimen == "800 mg twice daily")
+s1200 <- summ |> filter(regimen == "1200 mg twice daily")
+stopifnot(
+  abs(s800$plasma_ratio_day2 / 2.3 - 1) < 0.05,
+  abs(s1200$plasma_ratio_day2 / 2.3 - 1) < 0.05,
+  abs(s800$rtp_ratio_day2 / 1.1 - 1) < 0.05,
+  abs(s1200$rtp_ratio_day2 / 1.1 - 1) < 0.05,
+  abs(s800$plasma_peak_day1 / 235 - 1) < 0.1,
+  abs(s800$rtp_peak / 28 - 1) < 0.1,
+  abs(s1200$rtp_peak / 30 - 1) < 0.1,
+  s800$rtp_last_above_km_day > 3, s800$rtp_last_above_km_day < 4.5,
+  s1200$rtp_last_above_km_day > 9
+)
+```
+
+The 800 mg FAVI-RTP profile crosses below 21 uM at about day 3.8, a little
+later than the 3 days quoted in the Discussion; the text appears to round
+down, and the curve of Figure 4(a) also stays near the Km line until about
+day 3.5.
+
+## Stochastic simulation with 90 % prediction intervals
+
+```{r vpc-sim}
+set.seed(2021)
+rxode2::rxSetSeed(2021)
+n_per_arm <- 200
+ev_vpc <- bind_rows(
+  regimen_events(800, n_per_arm, 0L),
+  regimen_events(1200, n_per_arm, 1000L)
+)
+sim <- rxSolve(mod, ev_vpc, keep = "regimen", returnType = "data.frame")
+pi_df <- sim |>
+  select(regimen, time, Cc, Ccells_favipiravirtp) |>
+  pivot_longer(c(Cc, Ccells_favipiravirtp), names_to = "analyte", values_to = "conc") |>
+  group_by(regimen, analyte, time) |>
+  summarise(lo = quantile(conc, 0.05), med = median(conc), hi = quantile(conc, 0.95),
+            .groups = "drop") |>
+  mutate(analyte = ifelse(analyte == "Cc", "Favipiravir, plasma", "FAVI-RTP, intracellular"))
+typ_long <- typ |>
+  select(regimen, time, Cc, Ccells_favipiravirtp) |>
+  pivot_longer(c(Cc, Ccells_favipiravirtp), names_to = "analyte", values_to = "conc") |>
+  mutate(analyte = ifelse(analyte == "Cc", "Favipiravir, plasma", "FAVI-RTP, intracellular"))
+```
+
+```{r fig4, fig.width = 7, fig.height = 7, fig.cap = "Replicates Figure 4 of Pertinez 2021: plasma favipiravir and intracellular FAVI-RTP for 1600 mg twice daily on day 1 then 800 mg (a) or 1200 mg (b) twice daily. Shaded: 90 % prediction interval of 200 simulated subjects per regimen (the paper used 1000); lines: typical subject. Red lines: EC90 159 uM (solid), hamster Ctrough 28 uM (dotted), FAVI-RTP Km 21 uM (dashed)."}
+ggplot(pi_df, aes(time / 24)) +
+  geom_ribbon(aes(ymin = pmax(lo, 1), ymax = hi, fill = analyte), alpha = 0.3) +
+  geom_line(aes(y = conc, colour = analyte), data = typ_long) +
+  geom_hline(yintercept = 159, colour = "red") +
+  geom_hline(yintercept = 28, colour = "red", linetype = "dotted") +
+  geom_hline(yintercept = 21, colour = "red", linetype = "dashed") +
+  facet_wrap(~regimen, ncol = 1) +
+  scale_y_log10(limits = c(5, 1000), oob = scales::squish) +
+  scale_x_continuous(breaks = 0:11) +
+  scale_fill_manual(values = c("Favipiravir, plasma" = "steelblue", "FAVI-RTP, intracellular" = "darkgreen")) +
+  scale_colour_manual(values = c("Favipiravir, plasma" = "steelblue", "FAVI-RTP, intracellular" = "darkgreen")) +
+  labs(x = "Time (days)", y = "Concentration (uM)", fill = NULL, colour = NULL) +
+  theme_bw() + theme(legend.position = "bottom")
+```
+
+The upper band of Figure 4 reaches roughly 600 uM after the second loading
+dose and the FAVI-RTP band spans roughly 10-45 uM from day 1 onward. These are
+checked on the centre and inner quantiles of the simulated cohort, not on
+the extremes.
+
+```{r vpc-checks}
+day2 <- sim |> filter(time > 12, time <= 24)
+rtp_d5 <- sim |> filter(time >= 120, time <= 132)
+quantile(tapply(day2$Cc, day2$id, max), c(0.05, 0.5, 0.95))
+quantile(rtp_d5$Ccells_favipiravirtp, c(0.05, 0.5, 0.95))
+stopifnot(
+  abs(median(tapply(day2$Cc, day2$id, max)) / max(typ$Cc[typ$time > 12 & typ$time <= 24]) - 1) < 0.25,
+  quantile(tapply(day2$Cc, day2$id, max), 0.95) > 350,
+  quantile(rtp_d5$Ccells_favipiravirtp, 0.95) > 30,
+  quantile(rtp_d5$Ccells_favipiravirtp, 0.05) < 15
+)
+```
+
+# NCA of the simulated cohort
+
+Pertinez 2021 reports no NCA. The table below summarises the simulated
+plasma favipiravir and intracellular FAVI-RTP exposure over the first
+loading-dose interval and the last maintenance interval (day 9.5-10).
+
+```{r pknca}
+nca_in <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, regimen, Cc, Ccells_favipiravirtp) |>
+  pivot_longer(c(Cc, Ccells_favipiravirtp), names_to = "analyte", values_to = "conc") |>
+  mutate(treatment = paste(regimen, analyte, sep = " / "))
+dose_df <- ev_vpc |>
+  filter(evid == 1) |>
+  select(id, time, amt, regimen) |>
+  tidyr::crossing(analyte = c("Cc", "Ccells_favipiravirtp")) |>
+  mutate(treatment = paste(regimen, analyte, sep = " / "))
+
+conc_obj <- PKNCAconc(nca_in, conc ~ time | treatment + id)
+dose_obj <- PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 228), end = c(12, 240),
+  cmax = TRUE, cmin = TRUE, auclast = TRUE
+)
+nca <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca) |>
+  group_by(treatment, start, PPTESTCD) |>
+  summarise(median = signif(median(PPORRES), 3), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  mutate(Interval = ifelse(start == 0, "0-12 h (day 1)", "228-240 h (day 10)")) |>
+  select(treatment, Interval, cmax, cmin, auclast)
+nca_tab |>
+  dplyr::rename(
+    `Regimen / analyte` = treatment,
+    `Cmax (uM)` = cmax,
+    `Cmin (uM)` = cmin,
+    `AUC (uM*h)` = auclast
+  ) |>
+  knitr::kable()
+```
+
+# Assumptions and deviations
+
+* **Plasma PK parameters from the upstream model.** Pertinez 2021 used the
+  favipiravir part of the Wang 2020 model without refitting, so its
+  parameters and variances are packaged as fixed. The Wang 2020 values are
+  identical in Pertinez Table 1, Wang 2020 Table 3 and the Wang 2020 control
+  stream. The favipiravir M1 metabolite part of the Wang 2020 model is not
+  part of Pertinez 2021 and is not included.
+* **Body weight.** Wang 2020 scaled CL/F and V/F allometrically to 70 kg;
+  Pertinez 2021 simulated every subject at 70 kg, so the model has no weight
+  covariate.
+* **Time-dependent clearance.** Equation 5 counts "days of dosing"; the Wang
+  2020 code uses continuous time since the first dose in days, which the
+  model follows (`t / 24`). Clearance continues to rise after the last dose,
+  as in the source code.
+* **Residual error.** Pertinez 2021 simulated predictions without residual
+  error. The Wang 2020 log-scale residual (variance 0.470) is carried on the
+  plasma output; the FAVI-RTP outputs have no residual error because no
+  residual magnitude was reported for the in vitro fits (the in vitro model
+  carries a fixed-zero additive error).
+* **Units.** The model outputs plasma favipiravir in uM, as plotted by the
+  paper, using the molecular weight 157.10 g/mol from the Wang 2020 control
+  stream (the paper does not print it). The log-normal residual is
+  unit-free.
+* **Rounded Equation 6 coefficients.** The printed slope (-0.012) and
+  intercept (0.088) are rounded; a refit of the three Table 2 values gives
+  -0.0117 and 0.0881. The printed values are used. At 100 uM free
+  favipiravir the rounding changes kin by about 4 %.
+* **Guard at zero concentration.** Equation 6 is undefined at a concentration
+  of 0. Both models set the formation flux to 0 when the driving
+  concentration is 0 (before absorption, and in blank medium after the
+  wash), which is the limit of kin x C as C tends to 0.
+* **Equation 6 outside 32-320 uM.** kin turns negative above about 1530 uM,
+  far above any free plasma concentration these regimens produce; the paper
+  fitted the line over 32-320 uM only.
+* **Intracellular compartment.** The FAVI-RTP pool represents cells of
+  similar disposition to MDCK cells, as the paper states; no human cell
+  type was measured, and kin and kout carry no between-subject variability.
+* **Simulated cohort.** 200 subjects per regimen instead of the paper's 1000.

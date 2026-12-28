@@ -1,0 +1,21 @@
+names:
+- DOSE_600MG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the dose record (or subject, for fixed-arm designs) is at the 600
+  mg dose level, 0 = any other dose level. Route-neutral; per-record in `Zhu_2018_asunaprevir.R`,
+  where subjects could move between dose levels mid-study.
+reference_category: 0 (any non-600 mg dose level in the source study; the 100 mg and
+  200 mg levels in Zhu 2018).
+example_models: Zhu_2018_asunaprevir.R
+notes: Member of the `DOSE_<N>MG` family of dose-level indicators; sibling of `DOSE_50MG`,
+  `DOSE_70MG`, `DOSE_400MG`, `DOSE_130MG`, `DOSE_260MG`. Scope specific because the
+  reference complement is whatever other dose levels a given study enrolled. A dose-level
+  indicator on bioavailability is the standard empirical encoding of nonlinear dose-exposure
+  behaviour in a model that is otherwise linear; it is NOT a mechanistic saturation
+  term, and it does not interpolate -- a simulation at 400 mg gets the reference bioavailability,
+  not something between. Prefer an explicit saturable structure when a paper fits
+  one.
+gloss: canonical for 600 mg dose-level indicator
+section: Formulation / assay / study
