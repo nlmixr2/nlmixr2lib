@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Takita 2022 coproporphyrin I and pitavastatin OATP1B PBPK models in chronic kidney disease ([doi:10.1002/cpt.2672](https://doi.org/10.1002/cpt.2672)) -- adults with normal renal function to severe CKD. Two files: `Takita_2022_coproporphyrin_I_rifampicin_pbpk` (endogenous OATP1B biomarker with a jointly-fitted rifampicin perpetrator) and `Takita_2022_pitavastatin_pbpk` (selective OATP1B clinical probe).
+- Add Nixon 2022 ketoprofen and flunixin PK/PD models (`Nixon_2022_ketoprofen_pge2_piglet`, `Nixon_2022_ketoprofen_cortisol_piglet`, `Nixon_2022_flunixin_cortisol_piglet`; [doi:10.1111/jvp.13083](https://doi.org/10.1111/jvp.13083)) -- 6-day-old male piglets at surgical castration and tail-docking.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
