@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2017 gadoterate meglumine (Dotarem) adult (`FDA_2017_gadoterate_adult`), FDA reviewer pediatric (`FDA_2017_gadoterate_pediatric_reviewer`), and applicant pediatric (`FDA_2017_gadoterate_pediatric_applicant`) population PK models ([FDA NDA 204781 SUPPL-1 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/174_204781S1-gadoterate-clinpharm-prea.pdf)) -- healthy adults (Study DGD-3-48) and pediatric patients aged birth to 23 months undergoing contrast-enhanced MRI (Study DGD-44-063).
+- Add FDA 2015 aprepitant pediatric population PK model (`FDA_2015_aprepitant`; FDA Pediatric Clinical Pharmacology Review for NDA 207865 ORIG-1 / NDA 21549 S-025, Merck sponsor final model `run019` adopted by the FDA reviewer) -- pediatric patients aged 0.5-19 years with CINV or PONV.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -912,6 +912,8 @@ navbar:
         href: articles/Okubo_2021_apremilast.html
       - text: "Apremilast spga (Okubo 2021)"
         href: articles/Okubo_2021_apremilast.html
+      - text: "Aprepitant (FDA 2015)"
+        href: articles/FDA_2015_aprepitant.html
       - text: "Aprepitant (Iihara 2026)"
         href: articles/Iihara_2026_nk1_receptor_occupancy.html
       - text: "Apricoxib (Kastrissios 2006)"
@@ -18181,6 +18183,7 @@ articles:
   - articles/FDA_2013_vigabatrin
   - articles/FDA_2014_gadobutrol
   - articles/FDA_2014_palonosetron
+  - articles/FDA_2015_aprepitant
   - articles/FDA_2015_degludec
   - articles/FDA_2015_eltrombopag
   - articles/FDA_2015_insulinDegludec
