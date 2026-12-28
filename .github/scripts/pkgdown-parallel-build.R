@@ -347,6 +347,9 @@ pkgdown::build_site_github_pages(
   override    = list(search = list(exclude = nlmixr2lib:::.modelSearchExcludedPaths(".")))
 )
 nlmixr2lib:::.writeModelSearchIndex(pkg$dst_path, ".", url = pkg$meta$url)
+# What the covariate-columns page leaves out of each entry, one file per entry,
+# fetched when a reader opens it (docs/register/covariates/).
+nlmixr2lib:::.writeRegisterDetails(pkg$dst_path)
 site_mb <- nlmixr2lib:::.assertSiteFileSizes(pkg$dst_path)
 log_line("Site size: ", round(site_mb), " MB")
 # The pages a reader waits longest for. An article far above the rest is

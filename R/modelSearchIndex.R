@@ -673,12 +673,13 @@
 # push holding a file over 100 MB, and it does so after the site has been built
 # and committed, so the deploy step is the first to notice; this names the file
 # before that. `limits` maps a path relative to `siteDir` to its own ceiling in
-# megabytes, for a file a browser downloads whole: search.json, and the list of
-# models, whose one row per model grows with the library.
+# megabytes, for a file a browser downloads whole: search.json, and the two
+# pages that grow with the library, with a row per model and an entry per
+# covariate.
 .assertSiteFileSizes <- function(
   siteDir,
   maxMb = 95,
-  limits = c("search.json" = 20, "articles/list-of-models.html" = 8)
+  limits = c("search.json" = 20, "articles/list-of-models.html" = 8, "articles/covariate-columns.html" = 8)
 ) {
   checkmate::assertNumber(maxMb, lower = 0)
   checkmate::assertNumeric(limits, lower = 0, names = "unique", any.missing = FALSE)

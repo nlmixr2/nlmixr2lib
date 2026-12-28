@@ -24,13 +24,52 @@ if (length(preamble) && grepl("^# ", preamble[[1]])) {
 cat(preamble, sep = "\n")
 cat("\n")
 cat(
+  "## How to read an entry",
+  "",
+  paste(
+    "Each entry below gives the column's name, meaning, type, units, scope and",
+    "the spellings source papers use for it. Its notes, the origin of each",
+    "source alias and the models that use it are longer than everything else",
+    "together, so on the website they open on request, with the button under",
+    "the entry. In the copy of this page installed with the package, and",
+    "without JavaScript, they are in the entry's file,",
+    "[`data-raw/registers/covariates/<NAME>.yaml`](https://github.com/nlmixr2/nlmixr2lib/tree/main/data-raw/registers/covariates)."
+  ),
+  "",
+  sep = "\n"
+)
+# The entry's essentials only: its notes, alias origins and example models are
+# most of the register's text, and the site serves them per entry
+# (nlmixr2lib:::.writeRegisterDetails(), pkgdown/assets/register-details.js).
+cat(
   nlmixr2lib:::.registerAsMarkdown(
     reg,
     c(
       description = "Description", units = "Units", scope = "Scope",
       reference_category = "Reference category", titre = "Titre"
-    )
+    ),
+    detail = FALSE,
+    idPrefix = "cov-"
   ),
   sep = "\n"
+)
+```
+
+```{r details-script}
+# The script element is created at run time, so that no renderer looks for,
+# copies or embeds a file that exists only in the built site.
+knitr::raw_block(
+  r"--(
+<div id="register-config" data-register="covariates" data-prefix="cov-"
+     data-source="https://github.com/nlmixr2/nlmixr2lib/blob/main/data-raw/registers/covariates/" hidden></div>
+<script>
+(function () {
+  var s = document.createElement("script");
+  s.src = "../register-details.js";
+  document.body.appendChild(s);
+})();
+</script>
+)--",
+  "html"
 )
 ```

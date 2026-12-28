@@ -512,10 +512,10 @@ test_that(".assertSiteFileSizes() names a file over its limit", {
   )
   expect_error(nlmixr2lib:::.assertSiteFileSizes(withr::local_tempdir()), "no files found in the built site")
   expect_error(nlmixr2lib:::.assertSiteFileSizes(file.path(dir, "absent")), "exist")
-  # The list of models has a ceiling of its own by default.
+  # The two pages that grow with the library have ceilings of their own.
   expect_identical(
     formals(nlmixr2lib:::.assertSiteFileSizes)$limits,
-    quote(c(search.json = 20, `articles/list-of-models.html` = 8))
+    quote(c(search.json = 20, `articles/list-of-models.html` = 8, `articles/covariate-columns.html` = 8))
   )
 })
 
