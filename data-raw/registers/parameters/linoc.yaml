@@ -1,0 +1,12 @@
+names:
+- linoc
+- inoc
+type: paper-named-param
+role: Starting bacterial inoculum density. `linoc` is the log-transformed form used
+  in `ini()`, `inoc` the value on the natural scale.
+example_models:
+- HernandezLozano_2025_apramycin_invitro.R
+- Mestareehi_2026_cefquinome_HI.R
+- Mi_2022_ceftiofur_semimech.R
+gloss: canonical starting bacterial inoculum density, log-transformed and bare
+section: Paper-named mechanistic parameters

@@ -67,9 +67,9 @@ tumor did not grow).
 |---|---|---|
 | Structural TGI equation | Simeoni growth with switch exponent 20, linear kill `k * Cp * TV` | Eq. 1; Figure 1 |
 | `TV(0)` | observed initial tumor volume (regressor, `TUM_VOL`) | Results, TGI modeling |
-| `lambda0` (`ltumorExpGrowth`) | 0.0063 1/h, omega 0.85 | Table 1 |
-| `lambda1` (`ltumorLinGrowth`) | 5.93 mm^3/h, omega 0.73 | Table 1 |
-| `k` (`ldrugSlope`) | 0.000024 mL/ng/h, omega 0.87 | Table 1 |
+| `lambda0` (`ltumor_exp_growth`) | 0.0063 1/h, omega 0.85 | Table 1 |
+| `lambda1` (`ltumor_lin_growth`) | 5.93 mm^3/h, omega 0.73 | Table 1 |
+| `k` (`ldrug_slope`) | 0.000024 mL/ng/h, omega 0.87 | Table 1 |
 | Additive / proportional residual error | a = 11.22 mm^3, b = 0.22 | Table 1 |
 | Log-logistic hazard | `h(t) = (s/Te)(t/Te)^(s-1) / (1 + (t/Te)^s)` | Eq. 2 |
 | Covariate model on `Te` | `Te,pop * exp(b_l0 (l0/med - 1)) * exp(b_l1 (l1/med - 1)) * exp(b_Cavg Cavg/med) * exp(eta)` | Eq. 3 |

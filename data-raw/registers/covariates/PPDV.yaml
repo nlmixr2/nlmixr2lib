@@ -1,0 +1,31 @@
+names:
+- PPDV
+type: count
+scope: specific
+units: (count)
+description: 'Observed count from two periods prior, supplied per-record as a covariate
+  input to capture a second-order Markov dependence on the count two intervals before
+  the current one. For monthly-count datasets PPDV is the observed count from two
+  monthly MRIs ago; for daily-count datasets it would be the observation from two
+  days prior if a second-order term were used. Companion to the first-order [[PDV]]
+  state. Units: non-negative integer.'
+source_aliases:
+- alias: PPDV
+  note: '`PPDV` -- used in the Velez de Mendizabal 2013 MS CEL-count NB nested MAK2
+    model (paper notation "PPDV" = "previous-previous DV", paralleling PDV = "previous
+    DV").'
+  from: header
+example_models: VelezdeMendizabal_2013_multipleSclerosis.R
+notes: 'Reference: typically used as a linear coefficient `<param> * PPDV` in additive-mean
+  Markov-count models (Velez de Mendizabal 2013 equation 5). Specific scope because
+  the column''s interpretation (a second-order Markov feedback state) is intrinsic
+  to count-likelihood Markov-feedback PD models. Set PPDV = 0 at the first two per-subject
+  observations (no second-prior interval) so the second-order Markov contribution
+  is exactly zero; this matches the convention adopted in `VelezdeMendizabal_2013_multipleSclerosis.R`.
+  The Velez de Mendizabal 2013 paper also explored a third-order Markov term `PPPDV`
+  -- "previous-previous-previous DV", coefficient theta_PPPDV -- but the third-order
+  fit improvement was not statistically significant, and the third-order column is
+  not registered until / unless a future model retains it.'
+gloss: canonical for second-prior-period observed count (second-order Markov-feedback
+  state)
+section: Count / Markov-feedback PD covariates

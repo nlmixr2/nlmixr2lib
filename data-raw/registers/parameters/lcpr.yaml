@@ -1,0 +1,23 @@
+names:
+- lcpr
+- cpr
+type: paper-named-param
+role: 'Proportional treatment effect on the rate of disease progression after treatment
+  starts: the decline accrued after the treatment start time is multiplied by `cpr
+  = exp(lcpr)`, so `decline = f(T) + cpr * (f(t) - f(T))` for `t > T`. `cpr = 1` is
+  no effect, `cpr < 1` slows progression (`cpr = 0.7` is a 30% slowing) and `cpr >
+  1` speeds it. Read like a hazard ratio for the rate of decline. Unitless.'
+source_aliases:
+- alias: theta
+  note: '`theta` (log-progression rate), `e^theta`, ''cognitive progression ratio
+    (CPR)'' -- Wang 2018 Section 2.6.'
+  from: bullet
+example_models: Wang_2018_alzheimer_progression.R
+notes: 'Ratified by the maintainers 2026-12-24. One letter away from `lcprel` / `cprel`
+  (effect-site weight in a weighted effective concentration), which is an unrelated
+  concept. Distinct from a disease-modifying slope effect added to a linear progression
+  rate: `cpr` scales whatever shape the natural-history decline has from the treatment
+  start onwards.'
+gloss: canonical cognitive progression ratio, a proportional treatment effect on the
+  rate of disease progression
+section: Paper-named mechanistic parameters

@@ -1,0 +1,41 @@
+names:
+- GLN_BL
+type: continuous
+scope: specific
+units: umol/L
+description: 'Per-subject pre-dose plasma concentration of endogenous L-glutamine,
+  measured before the first study dose. L-glutamine is the most abundant free amino
+  acid in plasma and is present at several hundred umol/L in every subject, so an
+  exogenous oral dose is superimposed on a large endogenous pool. In popPK models
+  of *administered* L-glutamine the baseline plays a dual role: it is subtracted from
+  every measured concentration to isolate the exogenous increment being modelled (so
+  it defines the zero of the modelled concentration scale), and it enters the clearance
+  covariate equation, because a higher endogenous pool competes with exogenous glutamine
+  for metabolism and other elimination pathways.'
+source_aliases:
+- alias: Glu_BSL
+  note: '`Glu_BSL` -- used in `Sadaf_2024_glutamine.R` (Sadaf 2024 Table 2; the paired
+    standard value is written `Glu_BSLstardard` in the table footnote, a typographical
+    variant of "standard"). Note the `Glu` stem here abbreviates *glutamine*, not
+    glutamate: Sadaf 2024 measured both analytes and screened baseline L-glutamate
+    separately (it was not retained), so a future extraction of that paper''s sibling
+    analyte must not reuse this alias.'
+  from: bullet
+example_models: Sadaf_2024_glutamine.R
+notes: 'Reference: enters as a power (Eq. 5) term normalised to a standard baseline,
+  `(GLN_BL / GLN_BL_standard)^theta`. Sadaf 2024 uses `GLN_BL_standard` = 683 umol/L.
+  Record the per-model normalisation constant in `covariateData[[GLN_BL]]$notes`,
+  since it is a modelling choice rather than a physiological constant. Specific scope
+  until a second L-glutamine or amino-acid supplementation model ratifies the canonical.
+  Member of the `<ANALYTE>_BL` baseline-concentration family (`HGB_BL`, `FERRITIN_BL`,
+  `INS_BL`, `PKK_BL`, `TRACP5B_BL`, `TRAST_BL`); the closest structural precedent
+  is `AT_BL_UDL`, which likewise carries the endogenous baseline of the very substance
+  being dosed and likewise serves both as a power covariate normalised to a reference
+  and as the endogenous anchor of the observation scale. Distinct from `AA_*` general
+  amino-acid panel entries (none registered at the time of writing) and from the *dosed*
+  amount, which is `DOSE_GLN_GKG`. Time-fixed per subject in Sadaf 2024, which verified
+  that the pre-dose baseline did not drift across the four study visits; a study in
+  which the endogenous pool does shift over time should carry it as time-varying and
+  say so in the model''s `covariateData` notes.'
+gloss: canonical for baseline (pre-dose) endogenous plasma L-glutamine concentration
+section: Nutritional status

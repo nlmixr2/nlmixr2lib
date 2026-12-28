@@ -1,0 +1,21 @@
+names:
+- lpow_prostate
+- pow_prostate
+type: paper-named-param
+role: Dimensionless exponent applied to the total plasma concentration in a power-function
+  direct-response plasma-to-prostate link, `Cprostate <- rprostate * Cc^pow_prostate`.
+  `pow_prostate = 1` reduces the link to the proportional form; `pow_prostate > 1`
+  makes the prostate-to-plasma ratio *rise* with plasma concentration. Inside `model()`
+  the bare name is `pow_prostate`; `lpow_prostate` is used in `ini()` because the
+  exponent is strictly positive and its between-subject variability is log-normal.
+  The prostate member of the `pow_<destination>` family founded by `pow_elf`.
+source_aliases:
+- alias: POW
+  note: '`POW` -- Cojutti 2026 Table 1 (''power term'') and the ESM Monolix code.'
+  from: bullet
+example_models: Cojutti_2026_fosfomycin.R
+notes: 'Pairs one-to-one with `lrprostate`; neither is interpretable without the other.
+  Not named `hill_prostate`, for the same reason `pow_elf` is not `hill_elf`: there
+  is no half-saturation term and no plateau.'
+gloss: canonical power exponent of a plasma-to-prostate link function
+section: Paper-named mechanistic parameters

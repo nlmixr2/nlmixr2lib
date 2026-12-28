@@ -64,14 +64,14 @@ Danielak_2020_treosulfan_rat <- function() {
     lvc_ebdm <- fixed(log(0.914)); label("EBDM plasma volume V3/F (L/kg)") # Table 1: V3/F = 0.914 L/kg (fixed)
 
     # Treosulfan brain -- Table 1
-    lclin <- log(0.0233); label("Treosulfan blood-brain barrier influx clearance Q1/F = CLin (L/h/kg)") # Table 1: Q1/F = 0.0233 L/h/kg (RSE 14%)
+    lcl_bbb_influx <- log(0.0233); label("Treosulfan blood-brain barrier influx clearance Q1/F = CLin (L/h/kg)") # Table 1: Q1/F = 0.0233 L/h/kg (RSE 14%)
     lkp_brain <- log(0.120); label("Treosulfan BBB1 = CLin/CLout, influx/efflux clearance ratio (unitless)") # Table 1: BBB1 = 0.120 (RSE 5%)
     lv_brain_extravascular <- fixed(log(6.56e-3)); label("Treosulfan central brain volume V4/F (L/kg)") # Table 1: V4/F = 6.56 x 10^-3 L/kg (fixed to rat brain extravascular space)
     lq_brain_deep <- log(0.304); label("Treosulfan central-to-peripheral brain clearance Q2/F (L/h/kg)") # Table 1: Q2/F = 0.304 L/h/kg (RSE 19%)
     lv_brain_deep <- fixed(log(0.364)); label("Treosulfan peripheral brain volume V6/F (L/kg)") # Table 1: V6/F = 0.364 L/kg (fixed)
 
     # EBDM brain -- Table 1
-    lclin_ebdm <- log(0.0122); label("EBDM blood-brain barrier influx clearance Q3/F = CLin (L/h/kg)") # Table 1: Q3/F = 0.0122 L/h/kg (RSE 10%)
+    lcl_bbb_influx_ebdm <- log(0.0122); label("EBDM blood-brain barrier influx clearance Q3/F = CLin (L/h/kg)") # Table 1: Q3/F = 0.0122 L/h/kg (RSE 10%)
     lkp_brain_ebdm <- log(0.317); label("EBDM BBB2 = CLin/CLout, influx/efflux clearance ratio (unitless)") # Table 1: BBB2 = 0.317 (RSE 5%)
     lv_brain_extravascular_ebdm <- fixed(log(6.56e-3)); label("EBDM brain volume V5/F (L/kg)") # Table 1: V5/F = 6.56 x 10^-3 L/kg (fixed)
 
@@ -100,19 +100,19 @@ Danielak_2020_treosulfan_rat <- function() {
     kmet_brain <- exp(lkmet_brain)
     cl_ebdm <- exp(lcl_ebdm)
     vc_ebdm <- exp(lvc_ebdm)
-    clin <- exp(lclin)
+    cl_bbb_influx <- exp(lcl_bbb_influx)
     kp_brain <- exp(lkp_brain)
     v_brain_extravascular <- exp(lv_brain_extravascular)
     q_brain_deep <- exp(lq_brain_deep)
     v_brain_deep <- exp(lv_brain_deep)
-    clin_ebdm <- exp(lclin_ebdm)
+    cl_bbb_influx_ebdm <- exp(lcl_bbb_influx_ebdm)
     kp_brain_ebdm <- exp(lkp_brain_ebdm)
     v_brain_extravascular_ebdm <- exp(lv_brain_extravascular_ebdm)
 
     # Blood-brain barrier efflux clearances (Methods assumption (7):
     # BBB = CLin / CLout)
-    clef <- clin / kp_brain
-    clef_ebdm <- clin_ebdm / kp_brain_ebdm
+    clef <- cl_bbb_influx / kp_brain
+    clef_ebdm <- cl_bbb_influx_ebdm / kp_brain_ebdm
 
     # Concentrations (umol/L)
     Cc <- central / vc
@@ -123,11 +123,11 @@ Danielak_2020_treosulfan_rat <- function() {
 
     # ODEs (Figure 3)
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot - cl * Cc - kmet * central - clin * Cc + clef * Cbrain
-    d/dt(central_ebdm) <- kmet * central - cl_ebdm * Cc_ebdm - clin_ebdm * Cc_ebdm + clef_ebdm * Cbrain_ebdm
-    d/dt(brain_extravascular) <- clin * Cc - clef * Cbrain - q_brain_deep * (Cbrain - Cbrain_deep) - kmet_brain * brain_extravascular
+    d/dt(central) <- ka * depot - cl * Cc - kmet * central - cl_bbb_influx * Cc + clef * Cbrain
+    d/dt(central_ebdm) <- kmet * central - cl_ebdm * Cc_ebdm - cl_bbb_influx_ebdm * Cc_ebdm + clef_ebdm * Cbrain_ebdm
+    d/dt(brain_extravascular) <- cl_bbb_influx * Cc - clef * Cbrain - q_brain_deep * (Cbrain - Cbrain_deep) - kmet_brain * brain_extravascular
     d/dt(brain_deep) <- q_brain_deep * (Cbrain - Cbrain_deep)
-    d/dt(brain_extravascular_ebdm) <- kmet_brain * brain_extravascular + clin_ebdm * Cc_ebdm - clef_ebdm * Cbrain_ebdm
+    d/dt(brain_extravascular_ebdm) <- kmet_brain * brain_extravascular + cl_bbb_influx_ebdm * Cc_ebdm - clef_ebdm * Cbrain_ebdm
 
     Cc ~ prop(propSd)
     Cc_ebdm ~ prop(propSd_ebdm)

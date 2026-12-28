@@ -1,0 +1,35 @@
+names:
+- CONMED_PB
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is taking phenobarbital (PB) -- including primidone, which
+  is metabolised to phenobarbital and is conventionally pooled with PB -- as a concomitant
+  antiepileptic drug at the PK observation, 0 = no concomitant phenobarbital / primidone.
+  Phenobarbital is a broad-spectrum CYP and UGT inducer that increases the apparent
+  clearance of co-administered drugs. Time-varying when phenobarbital starts / stops
+  within the observation window; time-fixed when the source paper analyses chronic-maintenance
+  cohorts whose AED therapy is stable.
+reference_category: 0 (no concomitant phenobarbital or primidone).
+source_aliases:
+- alias: PB
+  note: '`PB` -- used in `Schoemaker_2017_brivaracetam.R` (paper covariate `PB` for
+    phenobarbital or primidone coadministration; the source pools primidone with phenobarbital
+    because primidone is metabolised to phenobarbital) and `Lee_2024_topiramate.R`
+    (Lee 2024 Table S1 theta7, additive enzyme-induction term on topiramate CL/F;
+    that paper does not state whether primidone was pooled with phenobarbital).'
+  from: bullet
+example_models:
+- Schoemaker_2017_brivaracetam.R
+- Lee_2024_topiramate.R
+notes: Drug-specific CONMED_* indicator anticipated in the [[CONMED_AED]] notes; used
+  when a paper estimates a separate phenobarbital-induction effect distinct from the
+  pooled EIAED / AED class effect. Per-model `covariateData[[CONMED_PB]]$notes` should
+  document whether primidone is pooled with phenobarbital (Schoemaker 2017 pools them
+  because primidone is metabolised to phenobarbital; Lee 2024 is silent on the point).
+  Distinct from the broader [[CONMED_EIAED]] (any enzyme-inducing AED) and [[CONMED_AED]]
+  (any concomitant AED). When a paper distinguishes individual AEDs separately, use
+  the drug-specific canonicals [[CONMED_CBZ]], `CONMED_PB`, [[CONMED_OXC]], [[CONMED_PHT]],
+  [[CONMED_VPA]] rather than collapsing into the class-level indicator.
+gloss: canonical for concomitant phenobarbital coadministration indicator
+section: Concomitant / prior medication

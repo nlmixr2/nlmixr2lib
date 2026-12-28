@@ -1,0 +1,8 @@
+names:
+- S
+role: Susceptible bacterial population.
+example_models: Mohamed_2016_colistin_meropenem.R
+notes: Resistant mutant subpopulation tracked via `S_mut` (mutation suffix permitted
+  by the metabolite-suffix register).
+gloss: canonical susceptible bacterial subpopulation
+section: Bacterial subpopulation states

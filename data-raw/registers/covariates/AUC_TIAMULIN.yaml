@@ -1,0 +1,48 @@
+names: AUC_TIAMULIN
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Tiamulin area under the plasma or serum concentration-time curve over
+  24 h (AUC24h), used as the numerator of the AUC24h/MIC PK/PD index that drives an
+  antibacterial exposure-response model in place of a PK ODE. In vivo (Xiao 2016),
+  serum from *Mycoplasma gallisepticum*-infected neutropenic chickens after single
+  IM doses of 5, 40 and 80 mg/kg gave WinNonlin AUC24h of 1.07, 8.61 and 18.21 ug*h/mL,
+  regressed as `AUC24h = 0.2289 * dose - 0.2378` (Figure 3, dose in mg/kg). Ex vivo
+  (Elazab 2020), *Mycoplasma anatis* was incubated for 24 h in plasma harvested from
+  ducks after a 60 mg/kg oral dose, with total-drug AUC24h = 24 h * C. The model forms
+  the index by dividing this covariate by the challenge strain''s MIC. Units: ug*h/mL
+  (equivalently `mg*h/L`). Document per-model via `covariateData[[AUC_TIAMULIN]]$units`
+  if a different exposure unit is reported.'
+source_aliases:
+- alias: AUC24h
+  note: '`AUC24h` -- the printed name in Xiao 2016 Table 1, Figure 3, Table 2 and
+    Figure 5 (x axis `AUC24h/MIC`).'
+  from: bullet
+- alias: AUC24h
+  note: '`AUC24h` -- the printed name in Elazab 2020 Materials and Methods and Table
+    4.'
+  from: bullet
+- alias: AUC_MIC
+  note: '`AUC_MIC` -- the Figure 4 x-axis label in Elazab 2020 (the index, i.e. this
+    covariate divided by the MIC).'
+  from: bullet
+example_models:
+- Xiao_2016_tiamulin_chicken.R
+- Elazab_2020_tiamulin_duck.R
+notes: 'Reference: set to 0 for untreated control records so the sigmoid term `Emax
+  * (AUC_TIAMULIN/MIC)^N / (EC50^N + (AUC_TIAMULIN/MIC)^N)` vanishes and the predicted
+  change in mycoplasma load reduces to the control value `E0`. Specific scope -- tiamulin-specific.
+  Member of the `AUC_<DRUG>` family; the INN is spelled out (as in `AUC_MARBOFLOXACIN`)
+  because no short form is established. `AUC_APTM` is the closest structural analogue:
+  likewise a single-dose plasma/serum exposure of a pleuromutilin, regressed on dose
+  to cover the efficacy doses, against *M. gallisepticum* strain S6 in an intratracheal
+  chicken model. Like `AUC_APTM`, this column is time-invariant (one single-dose daily
+  exposure per dose group), not a per-interval exposure updated across the course.
+  Follows the `AUCMIC_TYLO` entry''s rule: Xiao 2016 reports the strain MIC (0.03
+  ug/mL), and the regression AUC divided by it reproduces the x positions of Figure
+  5, so the absolute-AUC form plus a model `mic` parameter is used. In Elazab 2020
+  (ex vivo duck plasma), the strain MIC is 0.06 ug/mL and each sample carries one
+  time-invariant exposure, so the same absolute-AUC form plus a model `mic` parameter
+  is used.'
+gloss: canonical for plasma or serum AUC24h of tiamulin
+section: Drug exposure metrics

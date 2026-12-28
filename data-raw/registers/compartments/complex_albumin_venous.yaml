@@ -1,0 +1,8 @@
+names:
+- complex_albumin_venous
+role: Ligand bound to albumin in venous plasma (nM).
+example_models:
+- Sier_2017_estradiol_pbpk.R
+- Sier_2017_estradiol_liverode_pbpk.R
+gloss: canonical ligand-albumin complex in venous plasma
+section: Plasma-protein and receptor binding states in whole-body PBPK

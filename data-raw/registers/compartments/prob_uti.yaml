@@ -1,0 +1,11 @@
+names:
+- prob_uti
+role: Probability (0..1) that a patient reports a urinary tract infection as a treatment-emergent
+  adverse event at any time during a study, in a static landmark exposure-safety logistic
+  model. A per-subject binary outcome.
+example_models: Lalovic_2020_lemborexant_uti.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. An investigator-reported
+  adverse-event term with no severity threshold. Distinct from `prob_infection` (an
+  invasive fungal or bacterial infection composite in transplant recipients).
+gloss: canonical urinary-tract-infection adverse-event probability output
+section: Paper-specific PD-endpoint output states

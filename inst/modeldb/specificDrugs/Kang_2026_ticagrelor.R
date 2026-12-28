@@ -17,7 +17,11 @@ Kang_2026_ticagrelor <- function() {
     "Kang S, Min KL, Yang S, Hahn J, Kim D, Jin BH, Chae SU, Bae SK, Wi J, Chang MJ.",
     "Population Pharmacokinetics of Ticagrelor during Veno-Arterial ECMO in Acute Coronary",
     "Syndrome: Model-Informed Dosing Simulations.",
-    "Clin Pharmacol Ther. 2026;120(1):193-202. doi:10.1002/cpt.70282",
+    "Clin Pharmacol Ther. 2026;120(1):193-202. doi:10.1002/cpt.70282.",
+    "Also presented as Min KL, Kuk RK, Kang S, Hahn J, Wi J, Chang MJ.",
+    "Population pharmacokinetics of ticagrelor and active metabolite during",
+    "veno-arterial extracorporeal membrane oxygenation. PAGE 31 (2023) Abstr",
+    "10378 [www.page-meeting.org/?abstract=10378].",
     sep = " "
   )
   vignette <- "Kang_2026_ticagrelor"
