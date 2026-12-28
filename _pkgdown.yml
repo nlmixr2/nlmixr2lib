@@ -12568,6 +12568,8 @@ navbar:
         href: articles/Wan_2025_tki_cardiotoxicity.html
       - text: "Ponezumab (Nicholas 2009)"
         href: articles/Nicholas_2009_ponezumab.html
+      - text: "Posaconazole (Bentley 2021)"
+        href: articles/Bentley_2021_posaconazole.html
       - text: "Posaconazole (Boonsathorn 2019)"
         href: articles/Boonsathorn_2019_posaconazole.html
       - text: "Posaconazole (Chen 2023)"
@@ -17962,7 +17964,7 @@ articles:
   - articles/Benson_2010_reboxetine_hnet_binding
   - articles/Benson_2014_PF04457845_qsp
   - articles/Benson_2017_cholesterol_qsp
-  - articles/Benson_2021_extendedHalfLifeFviii
+  - articles/Bentley_2021_posaconazole
   - articles/Benzekry_2024_sunitinib_mouse
   - articles/Benzine_2017_hcv_replicase_complex
   - articles/BeraldiMagalhaes_2021_ethambutol

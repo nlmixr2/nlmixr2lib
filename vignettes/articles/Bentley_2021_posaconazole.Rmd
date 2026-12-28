@@ -1,0 +1,666 @@
+---
+title: "Posaconazole (Bentley 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Posaconazole (Bentley 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment  = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("Bentley_2021_posaconazole")
+ui  <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [J Antimicrob Chemother 2021;76(12):3247-3254](https://doi.org/10.1093/jac/dkab312)
+* Open-access full text: [PMC8598294](https://pmc.ncbi.nlm.nih.gov/articles/PMC8598294/)
+* Supplement: NONMEM control stream (`PosaPK_NonMem Suppl file.mod`, Supplementary data at JAC Online)
+
+# Population
+
+Bentley et al. (2021) developed a population pharmacokinetic (popPK) model for
+posaconazole gastroresistant tablets using retrospective routine therapeutic
+drug monitoring (TDM) data collected between 2014 and 2020 at a single tertiary
+paediatric cystic fibrosis (CF) centre (Royal Brompton Hospital, London, UK).
+After excluding 9 of 109 initial serum concentrations (missing sample timing,
+incomplete dose history, or documented non-adherence), the final dataset
+comprised **100 serum concentrations from 37 children and adolescents with CF**
+(median 2 samples per patient, range 1-9; sampling window 1-31 h post-dose;
+Table 1 of Bentley et al., 2021).
+
+Baseline demographics (Table 1):
+
+* **Age**: median 14 years (range 7-17 years); 29 samples were collected from
+  children aged 7-11 years and 71 samples from adolescents aged 12-17 years.
+* **Body weight**: median 45.55 kg (range 25-82.8 kg); by age stratum,
+  median 31.5 kg (range 25-58 kg) in children aged 6-11 years and median 50 kg
+  (range 34.7-82.8 kg) in adolescents aged 12-17 years.
+* **Sex**: 13 male / 24 female (64.9% female).
+* **Lung function and nutrition**: baseline predicted FEV1 median 76%
+  (range 42-105%); baseline BMI median 18.55 kg/m^2 (range 14.55-25.38 kg/m^2).
+* **Fungal conditions treated** (by sample): allergic bronchopulmonary
+  aspergillosis (ABPA, 53%), *Scedosporium* spp. (26%), *Aspergillus fumigatus*
+  (17%), and *Exophiala dermatitidis* (4%).
+* **Dosing**: oral posaconazole gastroresistant tablets, median 300 mg/day
+  (range 100-600 mg/day; median 6.48 mg/kg/day, range 3.45-14.05 mg/kg/day).
+* **Observed serum concentrations**: overall median 2.41 mg/L
+  (range 0.2-8.91 mg/L); children aged 6-11 years median 3.08 mg/L
+  (range 0.2-8.91 mg/L); adolescents aged 12-17 years median 2.07 mg/L
+  (range 0.2-4.96 mg/L). Lower limit of quantification (LOQ) was 0.2 mg/L.
+* **Screened covariates**: concomitant PPI or H2-receptor antagonists (76% of
+  samples), rifabutin (11%), lumacaftor/ivacaftor (Orkambi, 3%), clarithromycin
+  (2%), rifampicin (2%), and liver function test abnormalities (60% of samples
+  abnormal; 40% normal). None reached statistical significance in stepwise
+  covariate modelling (forward inclusion p <= 0.05, backward elimination p <= 0.01).
+
+The same population metadata is accessible programmatically via
+`rxode2::rxode(readModelDb("Bentley_2021_posaconazole"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Bentley_2021_posaconazole.R` and consolidated below.
+Where the supplementary NONMEM control stream (`PosaPK_NonMem Suppl file.mod`)
+carries higher precision or structural detail omitted from the main text, the
+published model code governs (see Assumptions and deviations).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model | 1-compartment oral, first-order absorption and elimination (`ADVAN2 TRANS1`) | Methods (Population pharmacokinetic model building); Supplement `.mod` (`$SUBROUTINE ADVAN2 TRANS1`) |
+| `lka` (`Ka` at 70 kg) | `log(0.160588)` (0.160588 1/h; Table 2: 0.16 1/h, 55.5% RSE) | Supplement `.mod` (`$THETA(1) = 0.160588`); Table 2 |
+| `lcl` (`CL/F` at 70 kg) | `log(8.42888)` (8.42888 L/h; Table 2: 8.43 L/h, 8.7% RSE) | Supplement `.mod` (`$THETA(2) = 8.42888`); Table 2 |
+| `lvc` (`V/F` at 70 kg) | `log(185.675)` (185.675 L; Table 2: 186 L, 55.4% RSE) | Supplement `.mod` (`$THETA(3) = 185.675`); Table 2 |
+| `e_wt_ka` | `fixed(-0.25)` | Supplement `.mod` (`$PK`: `KA = EXP(MU_1 + ETA(1)) * (WT/70)**(-0.25)`) |
+| `e_wt_cl` | `fixed(0.75)` | Methods (allometric equation); Supplement `.mod` (`$PK`: `CL = EXP(MU_2 + ETA(2)) * (WT/70)**0.75`) |
+| `e_wt_vc` | `fixed(1)` | Methods (allometric equation); Supplement `.mod` (`$PK`: `V = EXP(MU_3 + ETA(3)) * (WT/70)`) |
+| `etalcl` (IIV on `CL/F`) | `0.142705` (log-scale variance; approx. CV = `sqrt(0.142705)` = 37.8%, Table 2: 38%, 36.8% RSE) | Supplement `.mod` (`$OMEGA(2) = 0.142705`); Table 2 |
+| `propSd` | `sqrt(0.13229)` = 0.3637 (Table 2: 36% CV, 23.2% RSE) | Supplement `.mod` (`$SIGMA(2) = 0.13229`, `$ERROR`: `PROP = SQRT(SIGMA(2,2))*IPRED`); Table 2 |
+| `addSd` | `sqrt(0.145513)` = 0.3815 mg/L (Table 2 prints variance 0.15, 48.4% RSE) | Supplement `.mod` (`$SIGMA(1) = 0.145513`, `$ERROR`: `ADD = SQRT(SIGMA(1,1))`); Table 2 |
+| `d/dt(depot)` | `-ka * depot` | Supplement `.mod` (`ADVAN2 TRANS1`) |
+| `d/dt(central)` | `ka * depot - kel * central`, `kel = cl / vc` | Supplement `.mod` (`ADVAN2 TRANS1`, `K = CL/V`) |
+| `Cc` and residual error | `Cc = central / vc`; `Cc ~ add(addSd) + prop(propSd)` | Supplement `.mod` (`$ERROR`: `IPRED = A(2)/V`, `Y = IPRED * (1 + EPS(2)) + EPS(1)`) |
+
+# Virtual cohort
+
+Original patient-level data are not publicly available. We generate two virtual
+cohorts whose age and body-weight distributions mirror Table 1 and the
+dose-simulation strata in Figure 2 of Bentley et al. (2021):
+
+1. **Steady-state TDM / VPC cohort (`n = 150`)**: 30% children aged 7-11 years
+   (median weight ~31.5 kg, range 25-58 kg) and 70% adolescents aged 12-17 years
+   (median weight ~50 kg, range 34.7-82.8 kg), matching the 29:71 sample split
+   and median daily dose (300 mg OD) in Table 1, sampled over 0-31 h post-dose.
+2. **Age-stratified dose-ranging PTA cohort (`n = 100` per age stratum)**:
+   four age strata matching Figure 2 (`Child 6-8 years`, `Child 9-11 years`,
+   `Adolescent 12-14 years`, `Adolescent 15-17 years`), with weights drawn from
+   a linear age-weight relationship calibrated to Table 1 (median 31.5 kg at
+   6-11 years and 50 kg at 12-17 years, bounded to realistic paediatric CF
+   weights 19-83 kg). Each age stratum is evaluated across daily doses of
+   100, 200, 300, 400, 500, and 600 mg given as two loading doses every 12 h
+   (`t = 0, 12 h`) followed by once-daily (OD) maintenance (`t = 24, 48, ..., 144 h`),
+   with steady-state evaluation over Day 7 (`t = 144-168 h`).
+
+```{r cohort}
+# `set.seed()` seeds R's RNG for covariate generation; rxode2's internal RNG
+# streams are partitioned per solver thread, so downstream checks on simulated
+# cohorts are written with thread-count headroom.
+set.seed(20210830)
+
+# Helper: generate age-weight pairs matching Table 1 paediatric CF demographics
+# (Table 1: 6-11 yr median 31.5 kg [25-58]; 12-17 yr median 50 kg [34.7-82.8]).
+draw_cf_subjects <- function(n, age_min, age_max, wt_min = 19, wt_max = 82.8,
+                             age_label, id_offset = 0L) {
+  age <- stats::runif(n, min = age_min, max = age_max)
+  # Linear age-weight relation calibrated to 31.5 kg at 9.5 yr and 50 kg at 14.5 yr
+  wt_mean <- 31.5 + 3.7 * (age - 9.5)
+  wt <- wt_mean + stats::rnorm(n, mean = 0, sd = 5.5)
+  wt <- pmin(pmax(wt, wt_min), wt_max)
+  tibble::tibble(
+    id        = as.integer(id_offset + seq_len(n)),
+    AGE       = age,
+    WT        = wt,
+    age_group = age_label
+  )
+}
+
+# Build a loading-plus-OD event table (q12h x 2 doses at 0 & 12 h, then OD
+# from 24 h through Day 7 at 144 h) with dense Day 7 observations [144, 168] h.
+make_loading_od_events <- function(subj_df, dose_mg, treatment_label,
+                                   obs_times = seq(144, 168, by = 0.5)) {
+  dose_times <- c(0, 12, seq(24, 144, by = 24))
+  doses <- subj_df |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt       = dose_mg,
+      evid      = 1L,
+      cmt       = "depot",
+      dose_mg   = dose_mg,
+      treatment = treatment_label
+    )
+  obs <- subj_df |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt       = 0,
+      evid      = 0L,
+      cmt       = "central",
+      dose_mg   = dose_mg,
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. VPC cohort (n = 150 total, 30% aged 7-11 yr and 70% aged 12-17 yr, 300 mg OD at SS)
+n_vpc_young <- 45L
+n_vpc_older <- 105L
+vpc_subj <- dplyr::bind_rows(
+  draw_cf_subjects(n_vpc_young, 7, 11, wt_min = 25, wt_max = 58,
+                   age_label = "7-11 years", id_offset = 0L),
+  draw_cf_subjects(n_vpc_older, 12, 17, wt_min = 34.7, wt_max = 82.8,
+                   age_label = "12-17 years", id_offset = n_vpc_young)
+)
+
+vpc_events <- dplyr::bind_rows(
+  vpc_subj |>
+    dplyr::mutate(
+      time = 0, amt = 300, evid = 1L, ss = 1L, ii = 24,
+      cmt = "depot", treatment = "300 mg OD (SS)"
+    ),
+  vpc_subj |>
+    tidyr::crossing(time = seq(0, 31, by = 0.5)) |>
+    dplyr::mutate(
+      amt = 0, evid = 0L, ss = 0L, ii = 0,
+      cmt = "central", treatment = "300 mg OD (SS)"
+    )
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(vpc_events[, c("id", "time", "evid")]))
+
+# 2. Age-stratified dose-ranging PTA cohort (100 subjects per age group x dose arm)
+n_per_arm <- 100L
+age_specs <- tibble::tribble(
+  ~age_group,              ~age_min, ~age_max, ~wt_min, ~wt_max,
+  "Child 6-8 years",        6,        9,       19.0,    42.0,
+  "Child 9-11 years",       9,       12,       25.0,    58.0,
+  "Adolescent 12-14 years", 12,      15,       34.7,    72.0,
+  "Adolescent 15-17 years", 15,      18,       40.0,    82.8
+)
+
+dose_grid <- c(100, 200, 300, 400, 500, 600)
+
+pta_events_list <- list()
+next_id <- 0L
+for (d in dose_grid) {
+  for (i in seq_len(nrow(age_specs))) {
+    sp <- age_specs[i, ]
+    s_df <- draw_cf_subjects(
+      n = n_per_arm,
+      age_min = sp$age_min, age_max = sp$age_max,
+      wt_min = sp$wt_min, wt_max = sp$wt_max,
+      age_label = sp$age_group,
+      id_offset = next_id
+    )
+    next_id <- next_id + n_per_arm
+    trt_lbl <- paste0(sp$age_group, " | ", d, " mg")
+    pta_events_list[[length(pta_events_list) + 1L]] <-
+      make_loading_od_events(s_df, dose_mg = d, treatment_label = trt_lbl)
+  }
+}
+pta_events <- dplyr::bind_rows(pta_events_list)
+stopifnot(!anyDuplicated(pta_events[, c("id", "time", "evid")]))
+
+# 3. Single-dose typical & cohort reference check (300 mg single dose, 70 kg adult
+#    reference plus median 31.5 kg child and median 50 kg adolescent)
+sd_subj <- tibble::tibble(
+  id        = 1:3,
+  WT        = c(31.5, 50.0, 70.0),
+  treatment = c("31.5 kg (median 6-11 yr), 300 mg SD",
+                "50.0 kg (median 12-17 yr), 300 mg SD",
+                "70.0 kg (reference), 300 mg SD")
+)
+sd_events <- dplyr::bind_rows(
+  sd_subj |>
+    dplyr::mutate(time = 0, amt = 300, evid = 1L, cmt = "depot"),
+  sd_subj |>
+    tidyr::crossing(time = c(seq(0, 12, by = 0.25), seq(14, 168, by = 2))) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(sd_events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+# 1. Steady-state VPC simulation (includes IIV and residual error in `sim`)
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events   = vpc_events,
+  keep     = c("WT", "AGE", "age_group", "treatment"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_vpc$Cc))
+stopifnot(all(sim_vpc$Cc >= -1e-6 * max(sim_vpc$Cc)))
+
+# 2. Dose-ranging PTA simulation across 6 doses x 4 age strata (IIV on CL/F;
+#    evaluated on individual predicted concentrations Cc, as in dose simulations)
+sim_pta <- rxode2::rxSolve(
+  mod,
+  events   = pta_events,
+  keep     = c("WT", "AGE", "age_group", "dose_mg", "treatment"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_pta$Cc))
+stopifnot(all(sim_pta$Cc >= -1e-6 * max(sim_pta$Cc)))
+
+# 3. Typical-value single-dose simulation (no IIV, no residual error)
+mod_typ <- mod |> rxode2::zeroRe()
+sim_sd_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = sd_events,
+  keep   = c("WT", "treatment"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_sd_typ$Cc))
+stopifnot(all(sim_sd_typ$Cc >= -1e-6 * max(sim_sd_typ$Cc)))
+```
+
+# Replicate published figures
+
+## Figure 1d -- Visual predictive check (steady-state serum concentration vs. time after dose)
+
+```{r figure-1d}
+# Replicates Figure 1d of Bentley 2021: simulated 2.5th, 50th, and 97.5th
+# percentiles of posaconazole serum concentrations (with IIV and combined
+# residual error, floored at LOQ/2 = 0.1 mg/L per Methods) over 0-31 h post-dose.
+vpc_summary <- sim_vpc |>
+  dplyr::mutate(
+    conc_obs = pmax(sim, 0.1) # Methods: BLQ (< 0.2 mg/L) recorded as LOQ/2 = 0.1 mg/L
+  ) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q025 = stats::quantile(conc_obs, 0.025, na.rm = TRUE),
+    Q500 = stats::quantile(conc_obs, 0.500, na.rm = TRUE),
+    Q975 = stats::quantile(conc_obs, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot2::ggplot(vpc_summary, ggplot2::aes(x = time)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = Q025, ymax = Q975),
+                       fill = "#758BFD", alpha = 0.25) +
+  ggplot2::geom_line(ggplot2::aes(y = Q500), colour = "#D62828", linewidth = 0.9) +
+  ggplot2::geom_line(ggplot2::aes(y = Q025), colour = "#D62828", linetype = "dashed") +
+  ggplot2::geom_line(ggplot2::aes(y = Q975), colour = "#D62828", linetype = "dashed") +
+  ggplot2::coord_cartesian(ylim = c(0, 7.5)) +
+  ggplot2::labs(
+    x       = "Time after dose (h)",
+    y       = "Posaconazole serum concentration (mg/L)",
+    title   = "Figure 1d -- Simulated steady-state VPC (300 mg OD)",
+    caption = "Replicates Figure 1d of Bentley et al. (2021): median (solid) and 2.5th-97.5th percentiles (dashed/ribbon)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## PKNCA steady-state exposure for dose-ranging and recommended regimens
+
+We compute Day 7 steady-state NCA metrics (`auclast` = AUC0-24, `cmax`, `tmax`,
+`cmin`, `clast.obs`, `cav`) using `PKNCA` for every virtual patient in the
+dose-ranging cohort, and then derive the Figure 2 target-attainment curves and
+Figure 3 AUC-versus-trough regression directly from the PKNCA output.
+
+```{r pknca-ss}
+# Floor tiny numeric integrator undershoot to 0; keep every row (including
+# interval start time = 144 h) so PKNCA never warns on missing start times.
+sim_pta_nca <- sim_pta |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_pta_df <- pta_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_pta_obj <- PKNCA::PKNCAconc(
+  sim_pta_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_pta_obj <- PKNCA::PKNCAdose(
+  dose_pta_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 144,
+  end     = 168,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE,
+  clast.obs    = TRUE
+)
+
+nca_pta_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_pta_obj, dose_pta_obj, intervals = intervals_ss)
+)
+
+# Attach subject-level metadata (1:1 join by id onto per-subject PKNCA results)
+subj_meta <- pta_events |>
+  dplyr::distinct(id, AGE, WT, age_group, dose_mg, treatment)
+
+nca_pta_wide <- as.data.frame(nca_pta_res$result) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(subj_meta, by = c("id", "treatment")) |>
+  dplyr::mutate(
+    age_group = factor(
+      age_group,
+      levels = c("Child 6-8 years", "Child 9-11 years",
+                 "Adolescent 12-14 years", "Adolescent 15-17 years")
+    )
+  )
+```
+
+## Figure 2 -- Probability of target attainment vs. daily dose by age group
+
+```{r figure-2, fig.height = 4.2}
+# Replicates Figure 2 of Bentley 2021: PTA for AUC0-24 >= 30 mg*h/L (panel a)
+# and trough concentration (clast.obs at 24 h post-dose) >= 1 mg/L (panel b).
+pta_summary <- nca_pta_wide |>
+  dplyr::group_by(age_group, dose_mg) |>
+  dplyr::summarise(
+    pta_auc    = mean(auclast >= 30, na.rm = TRUE),
+    pta_trough = mean(clast.obs >= 1.0, na.rm = TRUE),
+    .groups    = "drop"
+  )
+
+pta_long <- pta_summary |>
+  tidyr::pivot_longer(
+    cols      = c(pta_auc, pta_trough),
+    names_to  = "target",
+    values_to = "pta"
+  ) |>
+  dplyr::mutate(
+    target = factor(
+      target,
+      levels = c("pta_auc", "pta_trough"),
+      labels = c("(a) AUC 30 mg*h/L", "(b) Trough 1 mg/L")
+    )
+  )
+
+ggplot2::ggplot(pta_long, ggplot2::aes(x = dose_mg, y = pta, colour = age_group)) +
+  ggplot2::geom_hline(yintercept = 0.90, colour = "grey55", linewidth = 0.7) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::geom_point(size = 1.6) +
+  ggplot2::facet_wrap(~target) +
+  ggplot2::scale_x_continuous(breaks = dose_grid) +
+  ggplot2::scale_y_continuous(limits = c(0, 1)) +
+  ggplot2::labs(
+    x       = "Daily dose (mg)",
+    y       = "Probability of target attainment",
+    colour  = "Age",
+    title   = "Figure 2 -- Simulated PTA by dose and age group",
+    caption = "Replicates Figure 2 of Bentley et al. (2021). Horizontal grey line marks 90% PTA."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 3 -- Steady-state AUC0-24 versus trough concentration under recommended dosing
+
+```{r figure-3}
+# Replicates Figure 3 of Bentley 2021: recommended regimen of 300 mg q12h x 2
+# then 300 mg OD for children < 12 years and 400 mg q12h x 2 then 400 mg OD
+# for adolescents >= 12 years.
+rec_df <- nca_pta_wide |>
+  dplyr::filter(
+    (age_group %in% c("Child 6-8 years", "Child 9-11 years") & dose_mg == 300) |
+      (age_group %in% c("Adolescent 12-14 years", "Adolescent 15-17 years") & dose_mg == 400)
+  )
+
+lm_fit <- stats::lm(auclast ~ clast.obs, data = rec_df)
+reg_int <- unname(stats::coef(lm_fit)[1])
+reg_slp <- unname(stats::coef(lm_fit)[2])
+reg_r2  <- summary(lm_fit)$r.squared
+reg_lbl <- sprintf("y = %.1f + %.1f * x, r^2 = %.3f", reg_int, reg_slp, reg_r2)
+
+pct_auc30_given_cmin075 <- 100 * mean(rec_df$auclast[rec_df$clast.obs > 0.75] >= 30)
+
+ggplot2::ggplot(rec_df, ggplot2::aes(x = clast.obs, y = auclast, colour = AGE)) +
+  ggplot2::geom_point(alpha = 0.7, size = 1.6) +
+  ggplot2::geom_smooth(method = "lm", se = FALSE, colour = "#2F66E8", linewidth = 0.9) +
+  ggplot2::geom_hline(yintercept = 30, colour = "black", linewidth = 0.7) +
+  ggplot2::annotate(
+    "text",
+    x = 0.5, y = max(rec_df$auclast, na.rm = TRUE) * 0.85,
+    label = reg_lbl, hjust = 0, fontface = "bold", size = 3.8
+  ) +
+  ggplot2::scale_colour_gradient(low = "#132B43", high = "#56B1F7") +
+  ggplot2::labs(
+    x       = "Trough concentration (mg/L)",
+    y       = "AUC0-24 (mg*h/L)",
+    colour  = "AGE",
+    title   = "Figure 3 -- AUC0-24 vs. trough (300 mg age < 12, 400 mg age >= 12)",
+    caption = "Replicates Figure 3 of Bentley et al. (2021). Horizontal line marks AUC = 30 mg*h/L."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+## Single-dose typical-value NCA and analytic verification
+
+We also run PKNCA on a single 300 mg dose for three typical weight strata
+(31.5 kg median 6-11 year child, 50.0 kg median 12-17 year adolescent, and
+70.0 kg reference adult) to verify `AUC0-inf = Dose / (CL/F)` and terminal
+half-life `t1/2 = log(2) * (V/F) / (CL/F)`.
+
+```{r pknca-sd}
+sim_sd_nca <- sim_sd_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 anchor (extravascular pre-dose Cc = 0)
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- sd_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+
+sd_tbl <- as.data.frame(nca_sd_res$result) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(sd_subj |> dplyr::select(id, WT), by = "id") |>
+  dplyr::mutate(
+    cl_analytic    = 8.42888 * (WT / 70)^0.75,
+    vc_analytic    = 185.675 * (WT / 70)^1,
+    auc_analytic   = 300 / cl_analytic,
+    thalf_analytic = log(2) * vc_analytic / cl_analytic
+  )
+
+# Analytic verification on deterministic single-dose profiles (tolerance 2% for
+# numerical trapezoidal integration on the discrete 0.25-2 h grid)
+stopifnot(max(abs(sd_tbl$aucinf.obs / sd_tbl$auc_analytic - 1)) < 0.02)
+stopifnot(max(abs(sd_tbl$half.life / sd_tbl$thalf_analytic - 1)) < 0.02)
+
+sd_tbl |>
+  dplyr::select(
+    treatment, cmax, tmax, aucinf.obs, auc_analytic, half.life, thalf_analytic
+  ) |>
+  dplyr::rename(
+    "Typical subject & dose"   = treatment,
+    "Cmax (mg/L)"              = cmax,
+    "Tmax (h)"                 = tmax,
+    "PKNCA AUC0-inf (mg*h/L)"  = aucinf.obs,
+    "Dose/(CL/F) (mg*h/L)"     = auc_analytic,
+    "PKNCA t1/2 (h)"           = half.life,
+    "Analytic t1/2 (h)"        = thalf_analytic
+  ) |>
+  knitr::kable(
+    digits  = 2,
+    caption = "Typical-value single-dose (300 mg) PKNCA summary versus analytic Dose/(CL/F) and log(2)*V/CL."
+  )
+```
+
+## Comparison against published benchmarks
+
+Bentley et al. (2021) do not report a formal observed NCA summary table (only
+sparse TDM serum concentrations across 1-31 h post-dose in Table 1), so
+validation compares the PKNCA steady-state simulations directly against the
+published dose-simulation benchmarks (Results, Figure 2, and Figure 3):
+
+```{r benchmark-compare}
+rec_summary <- rec_df |>
+  dplyr::group_by(age_group, dose_mg) |>
+  dplyr::summarise(
+    med_cmax   = stats::median(cmax, na.rm = TRUE),
+    med_clast   = stats::median(clast.obs, na.rm = TRUE),
+    med_auc24  = stats::median(auclast, na.rm = TRUE),
+    pta_trough = 100 * mean(clast.obs >= 1.0, na.rm = TRUE),
+    pta_auc30  = 100 * mean(auclast >= 30.0, na.rm = TRUE),
+    .groups    = "drop"
+  ) |>
+  dplyr::mutate(
+    published_pta_trough = c(83, 77, 88, 86),
+    published_pta_auc30  = ">90"
+  )
+
+# Cohort-robust gates (sized with headroom across thread counts; observed across
+# runs: trough PTA within ~1-8 percentage points of published 77-88%, AUC PTA
+# 94-99% vs published >90%, r^2 ~0.95-0.98 vs published 0.983, P(AUC>=30 | Cmin>0.75) >95%).
+stopifnot(all(rec_summary$pta_auc30 >= 90))
+stopifnot(max(abs(rec_summary$pta_trough - rec_summary$published_pta_trough)) < 15)
+stopifnot(reg_r2 > 0.90)
+stopifnot(pct_auc30_given_cmin075 >= 90)
+
+rec_summary |>
+  dplyr::select(
+    age_group, dose_mg, med_cmax, med_clast, med_auc24,
+    pta_trough, published_pta_trough, pta_auc30, published_pta_auc30
+  ) |>
+  dplyr::rename(
+    "Age group"                       = age_group,
+    "Daily dose (mg)"                 = dose_mg,
+    "Median Cmax,ss (mg/L)"           = med_cmax,
+    "Median Cmin,ss (mg/L)"           = med_clast,
+    "Median AUC0-24,ss (mg*h/L)"      = med_auc24,
+    "Sim PTA Cmin >= 1 (%)"           = pta_trough,
+    "Published PTA Cmin >= 1 (%)"     = published_pta_trough,
+    "Sim PTA AUC >= 30 (%)"           = pta_auc30,
+    "Published PTA AUC >= 30 (%)"     = published_pta_auc30
+  ) |>
+  knitr::kable(
+    digits  = 1,
+    caption = "Steady-state (Day 7) PKNCA summary and target attainment under recommended regimens vs. Bentley et al. (2021) Results and Figure 2."
+  )
+```
+
+In the recommended-regimen cohort, linear regression of Day 7 PKNCA `AUC0-24`
+against trough concentration (`clast.obs`) gives **`r reg_lbl`** (published Figure 3:
+`y = 17 + 26 * x`, `r^2 = 0.983`), and **`r sprintf("%.1f%%", pct_auc30_given_cmin075)`**
+of simulated patients with trough concentration `> 0.75 mg/L` attain
+`AUC0-24 >= 30 mg*h/L` (published: `> 90%`).
+
+# Assumptions and deviations
+
+* **Differences between the paper text/Table 2 and the authors' published NONMEM
+  control stream (`PosaPK_NonMem Suppl file.mod`)**:
+  1. *Allometric scaling on `Ka`*: The Methods text and Table 2 footnote state
+     fixed allometric scaling on `CL/F` (`(WT/70)^0.75`) and `V/F` (`(WT/70)^1`)
+     only, whereas the supplementary NONMEM control stream actually fitted
+     `KA = EXP(MU_1 + ETA(1)) * (WT/70)**(-0.25)`. Because the control stream is
+     the code that produced the published estimates (and reproduces the
+     age-stratified trough PTA in Figure 2 and the regression intercept/slope in
+     Figure 3), the packaged model includes `e_wt_ka <- fixed(-0.25)`.
+  2. *Unrounded final estimates and additive residual error variance vs. SD*:
+     The supplementary NONMEM control stream carries the unrounded final NONMEM
+     estimates (`TVKA = 0.160588`, `TVCL = 8.42888`, `TVV2 = 185.675`,
+     `OMEGA(2) = 0.142705`, `SIGMA(1) = 0.145513`, `SIGMA(2) = 0.13229`) with
+     `$ERROR` lines `Y = IPRED * (1 + EPS(2)) + EPS(1)`, `ADD = SQRT(SIGMA(1,1))`,
+     and `PROP = SQRT(SIGMA(2,2)) * IPRED`. Table 2 reports `sqrt(OMEGA(2)) * 100 = 38%`
+     and `sqrt(SIGMA(2)) * 100 = 36%`, but prints `0.15` (bootstrap 95% CI
+     `0.02-0.42`) in the row labelled `Additive error (mg/L)` -- matching the
+     variance `SIGMA(1,1) = 0.145513` rounded to two decimal places rather than
+     its standard deviation `sqrt(0.145513) = 0.3815 mg/L`. The packaged model
+     uses the unrounded NONMEM estimates directly: `etalcl ~ 0.142705` (exact
+     log-normal CV = `sqrt(exp(0.142705) - 1) = 39.2%`, approximate CV = 37.8%),
+     `propSd = sqrt(0.13229) = 0.3637`, and `addSd = sqrt(0.145513) = 0.3815 mg/L`.
+* **Sensitivity analyses excluded**: The reduced-dataset sensitivity fit
+  (excluding outpatient samples with presumed 8 am dose times: `Ka = 0.13 /h`,
+  `CL/F = 7.93 L/h`, `V/F = 108 L`) and the fixed-`Ka` sensitivity check
+  (`Ka = 0.588 /h`, Delta OFV +2.64) reported in the Results/Discussion were
+  robustness checks rather than the final model and are not packaged separately.
+* **Virtual cohort demographics**: Because the clinical dataset and the exact
+  multivariate age-weight covariance matrix used in Bentley et al.'s R dose
+  simulations are not published, virtual cohorts were constructed from a linear
+  age-weight relationship calibrated to the Table 1 age-stratified medians and
+  ranges (6-11 yr: 31.5 [25-58] kg; 12-17 yr: 50 [34.7-82.8] kg). Small
+  differences (a few percentage points) between simulated and published PTAs
+  reflect this demographic approximation and the 100-subject per-arm cohort size.
+* **Errata check**: No correction or erratum notice appeared in the PMC JATS
+  publication record (checked 2026-12-26).

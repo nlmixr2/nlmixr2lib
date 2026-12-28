@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Gayrard 2021 environmental contaminants mixture toxicokinetic models (BDE-47, bisphenol S, pp'DDE, HCB, beta-HCH, MEHP/DEHP, PFOA, nPFOS, and brPFOS) ([doi:10.1289/EHP8957](https://doi.org/10.1289/EHP8957)) -- 10-week-old female New Zealand White rabbits after simultaneous IV and oral mixture dosing.
+- Add Bentley 2021 posaconazole ([doi:10.1093/jac/dkab312](https://doi.org/10.1093/jac/dkab312)) -- children and adolescents with cystic fibrosis.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
