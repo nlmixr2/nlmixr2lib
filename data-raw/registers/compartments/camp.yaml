@@ -1,0 +1,23 @@
+names:
+- camp
+role: Endogenous plasma cyclic adenosine monophosphate (cAMP) used as the pharmacological-response
+  biomarker of an indirect-response (IDR) turnover sub-model for phosphodiesterase
+  (PDE) inhibitors. The state holds a concentration (pmol/mL); zero-order production
+  `kin` and first-order loss `kout` give the drug-free baseline `rbase = kin / kout`,
+  and PDE inhibition by the drug(s) multiplies `kout` by an inhibitory factor `I(t)
+  < 1`, raising cAMP. Companion canonical to the existing `glucose`, `insulin`, `igf1`,
+  `prolactin`, `nefa` and `lactate` plasma-biomarker compartments.
+source_aliases:
+- alias: CcAMP
+  note: '`CcAMP` -- Swierczek 2017 Eq. 1 (`dCcAMP/dt = kin - kout * I(t) * CcAMP`).'
+  from: header
+example_models:
+- Swierczek_2017_pentoxifylline_rat.R
+- Swierczek_2017_lisofylline_rat.R
+notes: Registered as canonical rather than declared via `paper_specific_compartments`
+  because a plasma second-messenger turnover pool generalises to any adenylate-cyclase
+  / PDE-inhibitor PK/PD model, exactly as `glucose` and `insulin` generalise beyond
+  their founding papers. The observable is exposed as the uppercase output `cAMP`
+  (`cAMP <- camp`), paralleling the `ANC`/`anc` and `DHO`/`dho` observable/state split.
+gloss: canonical plasma cyclic AMP turnover compartment
+section: Cyclic-nucleotide second-messenger biomarker (Swierczek 2017)

@@ -1,0 +1,29 @@
+names:
+- AUC_EVACETRAPIB
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Per-subject (time-fixed) area under the evacetrapib plasma concentration-time
+  curve over the 24 h once-daily dosing interval at steady state, supplied as a static
+  drug-exposure column to sequentially fitted exposure-response models that carry
+  no PK compartments. Friedrich 2014 fixed each patient''s post hoc AUC from the final
+  PK model in the HDL-C and LDL-C analysis datasets. Units: Document per-model via
+  `covariateData[[AUC_EVACETRAPIB]]$units`. Must be on the same scale as the EAUC50
+  the consuming model carries.'
+source_aliases:
+- alias: AUC
+  note: '`AUC` -- Friedrich 2014 Eqs. 1-6 and the NONMEM $PRED data item; printed
+    as AUCtau,ss in the Results. Same units and orientation as the canonical.'
+  from: bullet
+example_models:
+- Friedrich_2014_evacetrapib_hdl.R
+- Friedrich_2014_evacetrapib_ldl.R
+notes: 'Reference: drives an Emax term `Emax * AUC / (EAUC50 + AUC)`. Set to 0 for
+  placebo and statin-only patients. Reference values observed: geometric means 2,300,
+  5,900 and 19,700 ng*h/mL at 30, 100 and 500 mg once daily (Friedrich 2014 Results);
+  EAUC50 5,380 ng*h/mL for HDL-C and 4,230 ng*h/mL for LDL-C. Member of the `AUC_<DRUG>`
+  family. Compute it from `modellib(''Friedrich_2014_evacetrapib'')` as individual
+  `1000 * DOSE / cl` (DOSE in mg, cl in L/h), or by integrating `Cc` over one 24 h
+  interval at steady state.'
+gloss: canonical for steady-state dosing-interval AUC of evacetrapib
+section: Drug exposure metrics

@@ -184,7 +184,7 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
     # CreatinineModelsWorkspace.mat 'system' vector)
     rsyn <- fixed(70.8); label("Endogenous creatinine synthesis rate (mg/h)") # Table 1 R_syn 70.8; .mat system(1) 'G' 70.8
     lvc_creatinine <- fixed(log(43.498635)); label("Creatinine central (reservoir) volume (L)") # Table 1 V_2 43.5; Table S-2 Vc 43.499; .mat system(2) 'Volc' 43.498635
-    cl_nr_creatinine <- fixed(0.17); label("Non-renal creatinine clearance (L/h)") # Table 1 CLnonrenal 0.17; .mat system(3)
+    cl_nonrenal_creatinine <- fixed(0.17); label("Non-renal creatinine clearance (L/h)") # Table 1 CLnonrenal 0.17; .mat system(3)
     gfr <- fixed(7.5); label("Glomerular filtration rate (L/h)") # Table 1 GFR 7.5; .mat system(4)
     v_ptbi <- fixed(0.08176); label("Proximal tubule blood and interstitium water volume (L)") # Table 1 V_3 0.0818; Table S-2 V_PT,bi 0.08176; .mat system(5)
     q_pt <- fixed(58.449); label("Blood flow rate to the proximal tubule (L/h)") # Table 1 Q_PT,blood 58.45; Table S-2 58.449; .mat system(6)
@@ -197,7 +197,7 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
     em_ptc <- fixed(-0.07); label("Membrane potential across the basolateral membrane of the proximal tubule cell (V)") # Table 1 PhiPTC -0.07; .mat system(10) 'Em' -0.07
     z_creatinine <- fixed(1); label("Valence of cationic creatinine (unitless)") # Table 1 Z +1; Creatinine_Inh_model_bidirectional.slx block 'N/z' (default value 1)
     faraday <- fixed(96490); label("Faraday constant; C/mol (not stated)") # Table 1 F 96,490; .slx block 'N/F' 96490
-    rgas <- fixed(8.314); label("Gas constant (J/mol/K)") # Table 1 R 8.314; .slx block 'N/R' 8.314
+    gas_constant <- fixed(8.314); label("Gas constant (J/mol/K)") # Table 1 R 8.314; .slx block 'N/R' 8.314
     temp_body <- fixed(310); label("Absolute temperature (K)") # Table 1 T 310; .slx block 'N/T' 310
     lka_creatinine <- fixed(log(1)); label("Absorption rate constant of oral exogenous creatinine (1/h)") # Table 1 k_a 1 'Assumed value to recover rapid absorption'
 
@@ -390,7 +390,7 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
     # Creatinine_Inh_model_bidirectional.slx) ---
     f_cation_blood <- 10^(pka_creatinine - ph_blood) / (10^(pka_creatinine - ph_blood) + 1)
     f_cation_cell <- 10^(pka_creatinine - ph_ptc) / (10^(pka_creatinine - ph_ptc) + 1)
-    n_ptc <- z_creatinine * em_ptc * faraday / (rgas * temp_body)
+    n_ptc <- z_creatinine * em_ptc * faraday / (gas_constant * temp_body)
     ghk_ptc <- n_ptc / (exp(n_ptc) - 1)
     oct2_in <- clint_oct2 * ghk_ptc * f_cation_blood
     oct2_out <- clint_oct2 * ghk_ptc * f_cation_cell * exp(n_ptc)
@@ -422,7 +422,7 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
     ss_xf <- (ss_m11 * (ss_m22 * ss_r3) -
       ss_m12 * (ss_m21 * ss_r3) +
       ss_r1 * (ss_m21 * ss_m32 - ss_m22 * ss_m31)) / ss_det
-    css_creatinine <- rsyn / (cl_nr_creatinine + q_ptdt * (1 - f_reab_dt) * ss_xf)
+    css_creatinine <- rsyn / (cl_nonrenal_creatinine + q_ptdt * (1 - f_reab_dt) * ss_xf)
 
     # --- Creatinine and perpetrator PK ---
     vc_creatinine <- exp(lvc_creatinine)
@@ -545,7 +545,7 @@ Scotcher_2020_creatinine_bidirectionalOCT2 <- function() {
     d/dt(depot_creatinine) <- -ka_creatinine * depot_creatinine
     d/dt(central_creatinine) <- rsyn + ka_creatinine * depot_creatinine +
       j_out_pt * f_reab_dt + q_pt * c_blood -
-      (cl_nr_creatinine + gfr + q_pt) * c_cent
+      (cl_nonrenal_creatinine + gfr + q_pt) * c_cent
     d/dt(pt_blood) <- q_pt * c_cent + clpd_mem * c_cell + clpd_para * c_filt -
       (clpd_para + q_pt + clpd_mem) * c_blood - j_oct2 - j_oat2
     d/dt(pt_cell) <- j_oat2 + j_oct2 + clpd_mem * c_blood + clpd_mem * c_filt -

@@ -1,0 +1,32 @@
+names:
+- TX_LUNG_BILAT
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator of lung-graft laterality **within** a cohort in which
+  every subject is a lung transplant recipient. 1 = bilateral (double) lung transplant;
+  0 = single (unilateral) lung transplant. Time-fixed per subject (assigned at transplantation).
+  Used as a proxy for the magnitude of the surgical insult: bilateral transplantation
+  requires a longer duration of cardiopulmonary bypass, a median sternotomy / clamshell
+  rather than a thoracotomy, and carries a greater ischemia-reperfusion burden, so
+  it acts on early postoperative drug disposition through the associated critical-illness
+  physiology rather than through any lung-specific elimination pathway.'
+reference_category: 0 (single / unilateral lung transplant).
+example_models: Miano_2024_tacrolimus.R
+notes: Distinct in kind from `TX_LUNG`, whose contrast is a **different organ** ("1
+  = lung transplant; 0 = non-lung solid-organ transplant"). `TX_LUNG_BILAT` partitions
+  **within** a lung-only cohort on graft laterality, so in such a cohort `TX_LUNG
+  = 1` for every subject and carries no information. The two can coexist in a pooled
+  multi-organ dataset, where `TX_LUNG_BILAT` is defined only on the `TX_LUNG = 1`
+  subset; models that do so must state the coding for non-lung recipients (typically
+  0, folded into the single-lung reference) in `covariateData[[TX_LUNG_BILAT]]$notes`.
+  Also distinct from `SURG_SEV_MAJOR` (a generic major-vs-minor procedure-severity
+  flag that is not transplant-specific) and from `INTRAOP` / `POD` (which locate an
+  observation in time relative to surgery rather than describing the procedure). Papers
+  that report the reversed orientation (a single-lung indicator) should still record
+  their column under `TX_LUNG_BILAT` with the values flipped and the flip documented
+  per-model, so the bilateral-equals-1 orientation is preserved across the register.
+  A future cohort that estimates a heart-lung or lobar-transplant contrast should
+  register a sibling canonical rather than overloading this one.
+gloss: canonical for bilateral (vs single) lung graft laterality indicator
+section: Surgical history / disease state

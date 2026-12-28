@@ -1,0 +1,25 @@
+names:
+- CONMED_MPA
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving mycophenolic acid -- as mycophenolate mofetil
+  or enteric-coated mycophenolate sodium -- at the PK observation; 0 = no mycophenolic
+  acid. Usually the antiproliferative component of a calcineurin-inhibitor triple-therapy
+  regimen in solid-organ transplantation. Time-varying when mycophenolate is started,
+  stopped or switched within the observation window.
+reference_category: 0 (no concomitant mycophenolic acid).
+example_models:
+- Koomen_2023_tacrolimus.R
+- Chen_2021a_tacrolimus.R
+- Chen_2022_tacrolimus.R
+- Mao_2024_sirolimus.R
+- Zhou_2025_tacrolimus.R
+notes: Member of the `CONMED_<INN>` family; `MPA` is the established abbreviation
+  for mycophenolic acid and matches the existing `DOSE_MPA_MGD` and `AUC_MPA` columns.
+  The indicator does not distinguish the mofetil prodrug from the sodium salt; a model
+  that estimates separate effects should add a formulation column rather than splitting
+  this name. Distinct from `DOSE_MPA_MGD`, which carries the daily mycophenolic acid
+  dose as a magnitude.
+gloss: canonical for concomitant mycophenolic acid coadministration indicator
+section: Concomitant / prior medication
