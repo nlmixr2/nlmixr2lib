@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Antonowski 2022 myo-inositol ([doi:10.3390/ijms231911246](https://doi.org/10.3390/ijms231911246)) -- healthy male Wistar rats given a single 2 g/kg oral dose.
+- Add Karatza 2022 bevacizumab progression-free and overall survival models (parametric Weibull / uniform TTE and LASSO Cox; [doi:10.1002/psp4.12848](https://doi.org/10.1002/psp4.12848)) -- adults with metastatic colorectal cancer on bevacizumab-based chemotherapy.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

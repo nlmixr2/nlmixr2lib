@@ -13,7 +13,11 @@ source_aliases:
     inter-compartmental clearance equation of the PK model; no formal column name
     in the narrative).'
   from: bullet
-example_models: Papachristos_2020_bevacizumab_pk.R
+example_models:
+- Papachristos_2020_bevacizumab_pk.R
+- Karatza_2022_bevacizumab_os_uniform_lrt.R
+- Karatza_2022_bevacizumab_os_uniform_lasso.R
+- Karatza_2022_bevacizumab_os_cox_lasso.R
 notes: 'Time-fixed per subject. Mutant carrier rate in the Papachristos 2020 mCRC
   cohort: 33%. The covariate is significant in the standalone PK model but does not
   appear in the binding QSS or PK/PD models because in those models the inter-compartmental

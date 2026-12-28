@@ -17,6 +17,10 @@ example_models:
 - Papachristos_2020_bevacizumab_pk.R
 - Papachristos_2020_bevacizumab_qss.R
 - Papachristos_2020_bevacizumab_pkpd.R
+- Karatza_2022_bevacizumab_pfs_weibull_lrt.R
+- Karatza_2022_bevacizumab_os_uniform_lrt.R
+- Karatza_2022_bevacizumab_os_uniform_lasso.R
+- Karatza_2022_bevacizumab_os_cox_lasso.R
 notes: 'Time-fixed per subject. Mutant carrier rate in the Papachristos 2020 mCRC
   cohort: 20% (`Notes` Table 1 of the paper). The biological mechanism by which the
   *ICAM1* mutant slows bevacizumab clearance is unknown; the association is empirical
