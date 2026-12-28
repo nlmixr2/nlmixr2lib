@@ -1,0 +1,454 @@
+---
+title: "Rivaroxaban PK and prothrombin time in acute coronary syndrome (Xu 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rivaroxaban PK and prothrombin time in acute coronary syndrome (Xu 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r load-model}
+ui <- rxode2::rxode(readModelDb("Xu_2012_rivaroxaban"))
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.1111/j.1365-2125.2012.04181.x> (PMID 22242741)
+
+Xu 2012 is the first and largest population PK and PK-PD analysis of
+rivaroxaban in patients with acute coronary syndrome (ACS), fitted to the
+phase II ATLAS ACS-TIMI 46 trial (`r ui$population$n_subjects` patients with
+PK, a 1,347-patient subgroup with time-matched prothrombin time). The packaged
+model has two layers:
+
+* a **PK layer** -- an oral one-compartment model with first-order absorption
+  and first-order elimination (CL/F, V/F, ka), a three-level step on relative
+  bioavailability by administered dose, age and serum creatinine on CL/F and
+  lean body mass and age on V/F, with interindividual variability on CL/F, V/F
+  and ka and interoccasion variability on CL/F; and
+* a **PK-PT layer** -- the close-to-linear intercept-and-slope model with a
+  concentration-dependent declining exponent,
+  `PT = Base + Slope * Cc^((1 - powdec * Cc) * exp(etapow))`, carried over from
+  the earlier DVT model (reference [12], Mueck 2011) and fitted here to the ACS
+  data, with creatinine clearance on the baseline and on the declining
+  exponent.
+
+The structural PK model and the covariate forms come from Table 2 and its
+footnotes; the PK-PT model from Table 3 (and the cross-population comparison in
+Table 6). The steady-state exposure summaries that the NCA checks below target
+are in Table 4.
+
+No supplement is distributed with this article; all values are from the main
+text and its tables. No erratum or corrigendum was found (PubMed and the Wiley
+article landing page were checked on 2026-12-24).
+
+# Population
+
+```{r population}
+str(ui$population)
+```
+
+The model was fitted to 2,290 ACS patients on standard-of-care acetylsalicylic
+acid (ATLAS ACS-TIMI 46, NCT00402597): 78% male, median age 57 years (24-87),
+median weight 84 kg, median lean body mass 60.7 kg, median serum creatinine
+0.95 mg/dL, median Cockcroft-Gault creatinine clearance 96.9 mL/min (22.4-298).
+Rivaroxaban was given at 2.5-20 mg per administration (5-20 mg total daily
+dose) once or twice daily. PT was measured with STA Neoplastin CI Plus
+rabbit-brain thromboplastin and reported in seconds.
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+trace <- tibble::tribble(
+  ~Item, ~Value, ~Source,
+  "Structure: 1-cmt oral, first-order absorption and elimination", "-", "Results, PK model; Table 2",
+  "ka", "1.24 1/h", "Table 2 (%SE 3.28)",
+  "CL/F", "6.48 L/h", "Table 2 (%SE 2.21)",
+  "V/F", "57.9 L", "Table 2 (%SE 1.16)",
+  "F, dose > 2.5 and <= 10 mg vs 2.5 mg", "0.851", "Table 2 (%SE 8.91)",
+  "F, dose > 10 mg vs 2.5 mg", "0.705", "Table 2 (%SE 11.2)",
+  "Age on CL/F (centred 57 y)", "-0.0112 /y", "Table 2 (%SE 8.82); footnote -0.00112 is a dropped-digit typo",
+  "Serum creatinine on CL/F (centred 0.95 mg/dL)", "-0.151 /(mg/dL)", "Table 2 (%SE 20.3)",
+  "LBM on V/F (centred 60.7 kg)", "0.00833 /kg", "Table 2 (%SE 13.1)",
+  "Age on V/F (centred 57 y)", "-0.00707 /y", "Table 2 (%SE 16.3)",
+  "IIV CL/F", "31.3% CV (var 0.0980)", "Table 2 (%SE 4.72)",
+  "IIV V/F", "10.0% CV (var 0.0100)", "Table 2 (%SE 3.66)",
+  "IIV ka", "139% CV (var 1.932)", "Table 2 (%SE 0.30)",
+  "IOV CL/F (3 visits: day 1/30/180)", "32.4% CV (var 0.1050)", "Table 2 (%SE 5.39); Methods",
+  "PK residual (additive on log scale)", "var 0.352 (59% CV); SD 0.5933", "Table 2 (%SE 1.09)",
+  "PT model PT = Base + Slope * Cc^(1 - powdec*Cc)", "-", "Methods; Table 3",
+  "Baseline PT", "13.9 s", "Table 3 (%SE 0.26)",
+  "Slope", "0.032 s/(ng/mL)", "Table 3 (%SE 1.44)",
+  "powdec (n, decline of exponent)", "5.93e-5 /(ng/mL)", "Table 3 (%SE 23.3)",
+  "CRCL on baseline (centred 96.9 mL/min)", "-0.030 %/(mL/min)", "Table 3 (%SE 23.1)",
+  "CRCL on declining exponent", "+2.33 %/(mL/min)", "Table 3 (%SE 35.8)",
+  "IIV baseline", "9.32% CV (var 0.00869)", "Table 3 (%SE 19.4)",
+  "IIV on the exponent on Cp", "6.61% CV (var 0.00437)", "Table 3 (%SE 17.9); Results p. 89",
+  "PT residual", "7.6% CV (SD 0.076)", "Table 3 (%SE 12.1)"
+)
+knitr::kable(trace)
+```
+
+# Deterministic gates
+
+A single typical patient (median covariates, all random effects set to zero via
+`rxode2::zeroRe()`) exercises the structural model without cohort sampling
+noise.
+
+```{r typical}
+typ_cov <- data.frame(
+  AGE = 57, CREAT = 0.95, LBM = 60.7, CRCL = 96.9, OCC = 1
+)
+
+make_events <- function(id, dose_mg, tau, n_dose, obs_times, cov) {
+  doses <- data.frame(
+    id = id, time = (seq_len(n_dose) - 1) * tau, evid = 1L,
+    amt = dose_mg, cmt = "depot", dvid = NA_integer_,
+    DOSE_RIVAROXABAN_MG = dose_mg
+  )
+  obs <- data.frame(
+    id = id, time = obs_times, evid = 0L, amt = NA_real_,
+    cmt = "central", dvid = 1L, DOSE_RIVAROXABAN_MG = dose_mg
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::cross_join(cov) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+mod_typ <- rxode2::zeroRe(ui)
+tau <- 12
+n_dose <- 10
+t_last <- (n_dose - 1) * tau
+obs_grid <- seq(t_last, t_last + tau, by = 0.1)
+
+ev_typ <- make_events(1L, 2.5, tau, n_dose, obs_grid, typ_cov)
+sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame")
+```
+
+## PK: steady-state AUC over a dosing interval equals Dose / CL
+
+For any linear model the steady-state AUC over one dosing interval equals
+`F * Dose / CL`. At the 2.5 mg reference dose `F = 1`, so AUC0-tau,ss must equal
+`2.5 / 6.48 = 0.3858 mg*h/L = 385.8 ng*h/mL`, independent of ka and V.
+
+```{r gate-auc}
+auc_tau <- with(
+  sim_typ,
+  sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2)
+)
+auc_expected <- 2.5 / 6.48 * 1000 # ng*h/mL
+c(auc_tau = auc_tau, expected = auc_expected)
+# Numerical trapezoid on a 0.1 h grid; a mis-scaled CL, dose or F would move
+# this by tens of percent.
+stopifnot(abs(auc_tau / auc_expected - 1) < 0.01)
+```
+
+This typical-subject AUC0-tau (`r round(auc_tau)` ng*h/mL) sits just above the
+Table 4 median for patients with normal renal function (CRCL >= 80 mL/min, 361
+ng*h/mL), as expected since the typical subject's CRCL of 96.9 mL/min falls in
+that band.
+
+## F: the three-level dose step scales single-dose exposure
+
+Single-dose AUC(0-inf) is `F(dose) * Dose / CL`. Relative to the 2.5 mg
+reference, a 5 mg dose should give `0.851 * 5 / 2.5 = 1.702` times the exposure
+and a 20 mg dose `0.705 * 20 / 2.5 = 5.64` times.
+
+```{r gate-f}
+single_auc <- function(dose_mg) {
+  ev <- make_events(1L, dose_mg, tau, 1L, seq(0, 480, by = 0.25), typ_cov)
+  s <- rxode2::rxSolve(mod_typ, ev, returnType = "data.frame")
+  sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+}
+ratios <- c(
+  "5 mg" = single_auc(5) / single_auc(2.5),
+  "20 mg" = single_auc(20) / single_auc(2.5)
+)
+ratios
+stopifnot(
+  abs(ratios[["5 mg"]] / (0.851 * 5 / 2.5) - 1) < 0.01,
+  abs(ratios[["20 mg"]] / (0.705 * 20 / 2.5) - 1) < 0.01
+)
+```
+
+## PT: baseline and near-linear concentration response
+
+With zero random effects the PT curve is
+`13.9 * (1 - 0.030/100 * (CRCL - 96.9)) + 0.032 * Cc^(1 - 5.93e-5 * Cc)`. At the
+typical CRCL of 96.9 the baseline is 13.9 s, and because `powdec` is so small
+the exponent stays within about 2% of 1 across the studied range, so the
+response is slightly sub-linear: it departs from the strictly linear
+`13.9 + 0.032 * Cc` by at most about 1.3 s at the top of the 0-350 ng/mL range.
+
+```{r gate-pt}
+cc_grid <- seq(0, 350, by = 1)
+pt_curve <- 13.9 + 0.032 * cc_grid^(1 - 5.93e-5 * cc_grid)
+pt_linear <- 13.9 + 0.032 * cc_grid
+
+c(
+  pt_at_zero = pt_curve[cc_grid == 0],
+  max_abs_dev_from_linear = max(abs(pt_curve - pt_linear))
+)
+stopifnot(
+  abs(pt_curve[cc_grid == 0] - 13.9) < 1e-8,
+  # the declining exponent bends the line only slightly sub-linear (~1.3 s
+  # at 350 ng/mL)
+  max(abs(pt_curve - pt_linear)) < 2
+)
+
+# The packaged model reproduces the same PT from the ODE-driven concentration.
+stopifnot(
+  max(abs(sim_typ$PT - (13.9 + 0.032 * sim_typ$Cc^(1 - 5.93e-5 * sim_typ$Cc)))) < 1e-6
+)
+```
+
+# Virtual cohort
+
+The cohort reproduces the ACS demographics of Table 1: median age 57 years,
+median weight 84 kg, median lean body mass 60.7 kg, median serum creatinine
+0.95 mg/dL, 22% female. Creatinine clearance is derived with Cockcroft-Gault
+from the drawn age, weight, sex and serum creatinine (it enters only the PT
+model). Random effects are drawn in base R from the model's own `$omega` and
+passed as data columns, so the cohort is identical on every machine.
+
+```{r cohort}
+set.seed(20120101)
+n_sub <- 200 # one arm; validation cohorts are capped at 200 per arm
+
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  AGE = pmax(24, pmin(87, rnorm(n_sub, 57, 11))),
+  WT = pmax(40, rnorm(n_sub, 84, 17)),
+  SEXF = rbinom(n_sub, 1, 0.22),
+  CREAT = pmax(0.4, rnorm(n_sub, 0.98, 0.25)),
+  LBM = pmax(30, rnorm(n_sub, 60.7, 11)),
+  OCC = 1L
+) |>
+  dplyr::mutate(
+    CRCL = (140 - AGE) * WT / (72 * CREAT) * ifelse(SEXF == 1, 0.85, 1)
+  )
+
+omega <- ui$omega
+eta_names <- colnames(omega)
+eta <- matrix(rnorm(n_sub * nrow(omega)), n_sub) %*% chol(omega)
+colnames(eta) <- eta_names
+eta <- tibble::as_tibble(eta) |> dplyr::mutate(id = cohort$id)
+
+stopifnot(
+  all(c("etalcl", "etalvc", "etalka", "etalrbase", "etapow") %in% eta_names),
+  abs(median(cohort$CRCL) - 96.9) < 20
+)
+summary(cohort$CRCL)
+```
+
+# Simulation
+
+Ten doses of 2.5 mg twice daily reach steady state (typical half-life
+`r round(log(2) * 57.9 / 6.48, 1)` h). The final dosing interval is observed
+every 0.25 h.
+
+```{r simulate}
+obs_times <- seq(t_last, t_last + tau, by = 0.25)
+
+events <- cohort |>
+  dplyr::group_by(id) |>
+  dplyr::group_modify(\(d, k) {
+    # group_modify strips the grouping column, so `d` already has no `id`.
+    make_events(k$id, 2.5, tau, n_dose, obs_times, d) |>
+      dplyr::select(-id)
+  }) |>
+  dplyr::ungroup() |>
+  dplyr::relocate(id, time, evid, amt, cmt, dvid) |>
+  as.data.frame()
+
+sim_cov <- rxode2::rxSolve(
+  mod_typ, events,
+  returnType = "data.frame"
+)
+sim_ind <- rxode2::rxSolve(
+  ui, dplyr::left_join(events, eta, by = "id"),
+  omega = NA, sigma = NA, returnType = "data.frame"
+)
+
+stopifnot(
+  nrow(sim_ind) == n_sub * length(obs_times),
+  !anyNA(sim_ind$Cc), !anyNA(sim_ind$PT), all(sim_ind$Cc >= 0),
+  # the eta columns really were applied
+  mean(abs(sim_ind$cl / sim_cov$cl - 1) > 1e-6) > 0.99
+)
+
+# Observed PT = individual prediction with 7.6% proportional residual error.
+set.seed(2)
+sim_ind$PT_obs <- sim_ind$PT * (1 + rnorm(nrow(sim_ind), 0, 0.076))
+```
+
+# Replicate published figures
+
+```{r fig-profiles, fig.width = 7, fig.height = 4, fig.cap = "Simulated steady-state rivaroxaban concentration and prothrombin time over one 12 h dosing interval on 2.5 mg twice daily in the ACS cohort (median and 5th-95th percentiles of the individual predictions)."}
+sim_ind |>
+  dplyr::mutate(tad = time - t_last) |>
+  tidyr::pivot_longer(c(Cc, PT), names_to = "endpoint") |>
+  dplyr::mutate(endpoint = dplyr::recode(
+    endpoint,
+    Cc = "Rivaroxaban (ng/mL)", PT = "Prothrombin time (s)"
+  )) |>
+  dplyr::group_by(endpoint, tad) |>
+  dplyr::summarise(
+    lo = quantile(value, 0.05), med = median(value),
+    hi = quantile(value, 0.95), .groups = "drop"
+  ) |>
+  ggplot(aes(tad, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = NULL) +
+  theme_bw()
+```
+
+```{r fig-pkpt, fig.width = 5.5, fig.height = 4, fig.cap = "Replicates Figure 3 of Xu 2012: the close-to-linear relationship between rivaroxaban plasma concentration and prothrombin time. Points are the time-matched simulated concentrations and observed PT (with 7.6% residual error); the red line is the typical relationship PT = 13.9 + 0.032 Cc^(1 - 5.93e-5 Cc)."}
+set.seed(3)
+pkpt <- sim_ind |>
+  dplyr::group_by(id) |>
+  dplyr::slice_sample(n = 4) |>
+  dplyr::ungroup()
+
+typ_line <- tibble::tibble(
+  Cc = cc_grid,
+  PT = 13.9 + 0.032 * cc_grid^(1 - 5.93e-5 * cc_grid)
+)
+
+ggplot(pkpt, aes(Cc, PT_obs)) +
+  geom_point(alpha = 0.3, size = 1) +
+  geom_line(data = typ_line, aes(Cc, PT), colour = "red", linewidth = 0.9) +
+  labs(x = "Rivaroxaban concentration (ng/mL)", y = "Prothrombin time (s)") +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Steady-state NCA on the simulated 2.5 mg twice daily profiles, over the final
+dosing interval, grouped by the three creatinine-clearance bands Xu 2012 uses
+in Table 4.
+
+```{r pknca}
+conc_df <- sim_ind |>
+  dplyr::mutate(
+    band = dplyr::case_when(
+      CRCL < 50 ~ "CRCL < 50",
+      CRCL < 80 ~ "50 <= CRCL < 80",
+      TRUE ~ "CRCL >= 80"
+    )
+  ) |>
+  dplyr::filter(!is.na(Cc))
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L, time == t_last) |>
+  dplyr::left_join(
+    dplyr::distinct(conc_df, id, band), by = "id"
+  ) |>
+  dplyr::transmute(id, band, time, dose = amt)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | band + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | band + id)
+
+intervals <- data.frame(
+  start = t_last, end = t_last + tau,
+  cmax = TRUE, cmin = TRUE, auclast = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Xu 2012 defines Cmin as the concentration at the end of the dose interval
+# (C12, Methods). At steady state over a dosing interval of a one-compartment
+# oral model the NCA minimum concentration is this end-of-interval trough.
+nca_sub <- as.data.frame(nca$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "auclast")) |>
+  dplyr::group_by(band, PPTESTCD) |>
+  dplyr::summarise(value = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = value) |>
+  dplyr::rename(group = band)
+nca_sub
+```
+
+# Comparison against published NCA (Table 4)
+
+```{r nca-compare}
+published_t4 <- tibble::tribble(
+  ~group, ~auclast, ~cmax, ~cmin,
+  "CRCL < 50", 542, 63.3, 27.9,
+  "50 <= CRCL < 80", 426, 51, 19.7,
+  "CRCL >= 80", 361, 44, 16.4
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sub,
+  reference = published_t4,
+  by = "group",
+  params = c("auclast", "cmax", "cmin"),
+  units = c(auclast = "ng*h/mL", cmax = "ng/mL", cmin = "ng/mL"),
+  tolerance_pct = 25
+)
+knitr::kable(
+  cmp,
+  caption = "Cohort-median steady-state NCA on 2.5 mg twice daily vs the Table 4 medians of Xu 2012, by creatinine-clearance band. cmin is the trough at the end of the dosing interval. * marks rows differing by more than 25%."
+)
+```
+
+The simulated band medians track the Table 4 medians: AUC0-tau rises as renal
+function falls (because lower creatinine clearance in this cohort co-occurs with
+higher age and serum creatinine, which lower CL/F), reproducing the paper's
+1.5-fold AUC increase from the normal-renal to the moderate-impairment band.
+Any starred row reflects the difference between this cohort's covariate
+distribution within a band and the trial's, not a structural mismatch; the
+deterministic AUC0-tau = Dose/CL gate above pins the structural PK exactly.
+
+# Assumptions and deviations
+
+* **Table 2 footnote typo.** The CL/F footnote prints the age coefficient as
+  `-0.00112`, but Table 2 itself and the Results text (`CL/F ... decreased 1.1%`
+  per year of age) give `-0.0112`. The Table value is used; the footnote dropped
+  a digit.
+* **IIV / IOV / residual as %CV = sqrt(variance).** Xu 2012 reports its
+  exponential-model variability as a %CV equal to the square root of the
+  variance (the residual `variance was 0.35 (59% CV)`, and `sqrt(0.352) =
+  0.593`). Each variance in `ini()` is therefore `(%CV / 100)^2`, and the PK
+  residual proportional SD is `sqrt(0.352) = 0.5933`.
+* **IIV on the PT exponent (Table 3 vs Results p. 89).** Table 3 prints the
+  6.61% CV interindividual variability on the row for `n` (the declining-exponent
+  slope), but the Results text (p. 89) describes it as variability `in the
+  exponent on Cp of 6.61%`. The model follows the text and places an exponential
+  random effect on the whole exponent, `(1 - powdec * Cc) * exp(etapow)`, which
+  reproduces the spread of the Figure 3 PK-PT visual predictive check across
+  0-350 ng/mL; placing the variability on `n` alone moves the exponent by only
+  about 0.1 s at 300 ng/mL and under-predicts the Figure 3 95th percentile. The
+  maintainers flagged Table 3's row placement for an author query (error tier).
+* **New canonical parameter `powdec`.** `lpowdec` / `powdec` (reciprocal
+  concentration, the slope of a concentration-dependent declining exponent) was
+  registered with this extraction; its covariate effect `e_crcl_powdec` carries
+  the `+2.33 %/(mL/min)` Table 3 term.
+* **Creatinine clearance centring.** The PT covariate effects are centred at
+  96.9 mL/min (the Table 1 median creatinine clearance; Table 6 rounds the ACS
+  typical-subject value to 97 mL/min).
+* **Interoccasion variability.** IOV on CL/F is coded as an occasion-indicator
+  expansion over three visits (day 1, day 30, day 180) rather than the
+  `eta ~ var | OCC` form, because the indicator form solves from an `rxUi`
+  (`rxode2` cannot simulate the `| OCC` form); the same variance applies to each
+  occasion. The simulation above uses a single occasion (`OCC = 1`).
+* **Lean body mass and creatinine clearance in the cohort.** Lean body mass is
+  drawn directly from its Table 1 median (not derived from weight and height,
+  which the paper does not tabulate), and creatinine clearance is derived with
+  Cockcroft-Gault; both choices affect only the virtual cohort, not the packaged
+  model parameters.
+* **No supplement.** No electronic supplementary material or NONMEM control
+  stream is distributed with this article; all parameter values are from the
+  main text and its tables.

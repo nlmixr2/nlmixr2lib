@@ -1,0 +1,15 @@
+names:
+- DIS_CASTLEMAN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = Castleman's disease (multicentric or unicentric), 0 = not Castleman's
+  disease. Time-fixed per subject.
+reference_category: 0 (non-Castleman subject; the complement group is the union of
+  healthy volunteers and other indications pooled in the source analysis).
+example_models: Nikanjam_2019_siltuximab.R
+notes: 'Castleman''s disease is a lymphoproliferative disorder strongly associated
+  with elevated IL-6 levels; it is the only FDA-approved indication for siltuximab.
+  Scope: specific because the disease-pooling reference category is paper-defined.'
+gloss: canonical for Castleman's disease indicator
+section: Disease state (cross-population indicators)

@@ -1,0 +1,24 @@
+names:
+- DIS_MDS_AML
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with myelodysplastic syndrome (MDS) or acute myeloid leukemia
+  (AML), 0 = other hematologic malignancy or reference group. Time-fixed per subject.
+reference_category: 0 (non-MDS/AML subjects; the complement group is defined per-model
+  -- typically multiple myeloma and non-Hodgkin lymphoma in Ogasawara 2020).
+source_aliases:
+- alias: MDSAML
+  note: '`MDSAML` -- prior canonical name (pre-2026-06-19 DIS_ prefix standardization)
+    and combined indicator used directly in source analyses; `MDSAML` is the column
+    name in `Ogasawara_2020_durvalumab.R`.'
+  from: bullet
+example_models:
+- Ogasawara_2020_durvalumab.R
+- vanIersel_2018_posaconazole.R
+notes: 'Use `DIS_MDS_AML` as a combined MDS+AML indicator when the source paper collapses
+  the two diagnoses into one covariate. If a future paper separates MDS and AML as
+  distinct indicators, register `DIS_MDS` and `DIS_AML` separately. Scope: specific
+  because the reference category is paper-defined.'
+gloss: canonical for MDS or AML disease-type indicator
+section: Disease state (cross-population indicators)

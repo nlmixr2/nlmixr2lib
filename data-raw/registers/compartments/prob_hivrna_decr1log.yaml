@@ -1,0 +1,17 @@
+names:
+- prob_hivrna_decr1log
+role: Probability (0..1) that a person living with HIV-1 achieves a decrease of MORE
+  THAN 1.0 log10 copies/mL in plasma HIV-1 RNA from a stated baseline to a stated
+  landmark visit, in a static logistic exposure-efficacy model. The stricter sibling
+  of `prob_hivrna_decr05log`; a 1 log10 decline is the conventional bar for demonstrable
+  antiviral activity in a short functional-monotherapy period.
+example_models: Parasrampuria_2025_temsavir_resp1log_day8.R
+notes: See `prob_hivrna_decr05log` for the shared naming and encoding conventions.
+  Kept as a separate canonical rather than a parameterised threshold because the two
+  thresholds are separately fitted models with different coefficients, on the same
+  precedent as `prob_hyperglycemia` / `prob_hyperglycemia_grade2`. In the founding
+  paper the 1 log10 model's baseline-CD4+ effect is roughly half the magnitude of
+  the 0.5 log10 model's (-0.781 vs -1.27) and less precisely estimated, which is the
+  kind of divergence a single shared canonical would hide.
+gloss: canonical greater-than-1-log10 HIV-1 RNA decline probability output
+section: Paper-specific PD-endpoint output states

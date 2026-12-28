@@ -1,0 +1,22 @@
+names:
+- FRACABS
+type: continuous
+scope: specific
+units: (fraction)
+description: Per-dose-record fractional absorption (0-1) supplied as a covariate when
+  the source paper reports F as a dose-dependent function rather than as a single
+  estimable bioavailability parameter. The model wires the covariate into a bioavailability
+  hook (`f(<depot>) <- FRACABS`); the user supplies the per-dose F value derived from
+  the paper's regression / lookup table.
+example_models:
+- Zuo_2016_UDCA.R
+- Avedissian_2024_nirmatrelvir_rat.R
+notes: 'Reference: (continuous covariate). Specific scope because the operational
+  definition (which doses get which F value; whether F is treated as a known input
+  or as a parameter to be re-estimated) is paper-defined. Distinct from `lfdepot`
+  / `f(depot)` in models where bioavailability is an estimable PK parameter rather
+  than a supplied covariate. When the paper''s F regression is itself a function of
+  `DOSE`, the user can derive FRACABS from the DOSE column upstream of `rxSolve` rather
+  than carrying the regression inside `model`.'
+gloss: canonical for dose-record fractional absorption supplied as a data column
+section: Formulation / assay / study

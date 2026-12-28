@@ -1,0 +1,20 @@
+names:
+- loq05
+- loq5
+type_qualifier: assay LOQ era
+role: 'Subgroup of a residual error estimated separately for observations quantified
+  by the same assay before and after its lower limit of quantification changed: `loq05`
+  for an LOQ of 0.5 (`ASSAY_LOQ5` = 0) and `loq5` for an LOQ of 5 (`ASSAY_LOQ5` =
+  1), in the model''s concentration units. The digits are the LOQ with the decimal
+  point dropped.'
+source_aliases:
+- alias: thereafter
+  note: '`data with LOQ of 0.5 mg/L` / `data with LOQ of 5 mg/L`; `data acquired until
+    2005` / `thereafter`.'
+  from: header
+example_models: Mehrotra_2012_vancomycin.R
+notes: 'Ratified by the maintainers 2026-12-23. Not an `assay` level: the method is
+  identical in both eras, so a split by method class (`elisa` vs `lcms`) does not
+  apply. A different pair of limits takes its own levels on the same pattern.'
+gloss: assay quantification-limit era stratum levels
+section: Stratum-suffixed parameters

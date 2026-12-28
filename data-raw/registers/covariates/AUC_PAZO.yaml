@@ -1,0 +1,37 @@
+names:
+- AUC_PAZO
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Per-period (per-dose-group in preclinical xenograft studies; per-subject
+  mean dose-adjusted in clinical studies) mean AUC of pazopanib used as the drug-exposure
+  covariate driving the antiangiogenic and cytotoxic effect rates in semi-mechanistic
+  tumour-growth / angiogenesis-inhibition (TGI) models of pazopanib in renal-cell
+  carcinoma. Time-varying step-wise (held constant within a treatment period and resetting
+  when dose level changes or treatment ends). Units: equivalent to mg*h/L`. Document
+  per-model via `covariateData[[AUC_PAZO]]$units`.'
+source_aliases:
+- alias: AUC
+  note: '`AUC` -- used in `Ouerdani_2015_pazopanib_mouse.R` and `Ouerdani_2015_pazopanib.R`
+    (Ouerdani 2015 Methods Equations 2-3; preclinical values 220.2, 656.8, 1140.8
+    ug*h/mL for the 10, 30, 100 mg/kg mouse dose groups; clinical mean 771.6 ug*h/mL
+    for 800 mg QD pazopanib in RCC patients, with per-subject values 629.4-802.4 ug*h/mL
+    derived from an Emax fit to mean AUCs at the patient''s dose history).'
+  from: bullet
+example_models:
+- Ouerdani_2015_pazopanib_mouse.R
+- Ouerdani_2015_pazopanib.R
+notes: 'Reference: enters via power form `a = a0 * AUC_PAZO^e_auc_pazo_a` and `c =
+  c0 * AUC_PAZO^e_auc_pazo_c`. Set to 0 in periods where pazopanib is not administered;
+  the model rate terms reduce to baseline drug-off (a, c -> 0 when AUC_PAZO -> 0)
+  under that convention. Specific scope because the column meaning is tied to a particular
+  drug (pazopanib) and the power-form parameterisation that the Ouerdani 2015 model
+  uses. Reusing the name for a different tyrosine-kinase inhibitor is not appropriate
+  -- register a sibling canonical (`AUC_SORAF` for sorafenib, `AUC_SUNI` for sunitinib,
+  etc.) when needed. The Ouerdani 2015 paper reports the preclinical AUCs in `ug*h/mL`
+  from a separate preclinical PK study (cited as the FDA Pharmacology Review for pazopanib
+  NDA 022465); the clinical AUCs come from an Emax fit (Equation derived from Methods)
+  to pooled mean AUCs at varying daily doses (5 mg to 2000 mg) across five prior pazopanib
+  trials.'
+gloss: canonical for per-period mean AUC of pazopanib
+section: Drug exposure metrics

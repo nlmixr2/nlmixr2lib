@@ -3,6 +3,7 @@ Suri_2019_brentuximab <- function() {
   reference <- "Suri A, Mould DR, Song G, Collins GP, Endres CJ, Gomez-Navarro J, Venkatakrishnan K. Population Pharmacokinetic Modeling and Exposure-Response Assessment for the Antibody-Drug Conjugate Brentuximab Vedotin in Hodgkin's Lymphoma in the Phase III ECHELON-1 Study. Clin Pharmacol Ther. 2019;106(6):1268-1279. doi:10.1002/cpt.1530. PMCID PMC6896233."
   vignette <- "Suri_2019_brentuximab"
   paper_specific_compartments <- c("lag")
+  paper_specific_parameters <- c("lklag_mmae")
 
   units <- list(
     time = "h",

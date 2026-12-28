@@ -1,0 +1,12 @@
+names:
+- lkdrug_jak
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lkdrug_jak: log-transformed onset rate constant of a drug effect.
+example_models:
+- Yu_2022_crohns_cdai150_mbma.R
+- Yu_2024_ulcerativeColitis_clinresp_mbma.R
+gloss: canonical log-transformed onset rate constant of a drug effect, Yu 2022 and
+  Yu 2024 models
+section: Parameters shared within one model lineage

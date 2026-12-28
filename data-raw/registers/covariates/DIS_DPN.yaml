@@ -1,0 +1,38 @@
+names:
+- DIS_DPN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with painful diabetic peripheral polyneuropathy (DPN; type
+  1 or 2 diabetes mellitus with clinically documented painful peripheral neuropathy),
+  0 = non-DPN subject (e.g., chronic low back pain, osteoarthritis, post-bunionectomy
+  acute pain, or healthy volunteer). Time-fixed per subject.
+reference_category: 0 (non-DPN subject; the complement reference is paper-defined
+  -- for the Kleideiter cebranopadol models the typical-value reference is the pooled
+  nociceptive-pain (low back pain + osteoarthritis) cohort, with the sibling canonicals
+  `DIS_HEALTHY` and `DIS_BUNIONECTOMY` carrying the healthy-volunteer and bunionectomy
+  effects respectively).
+source_aliases:
+- alias: DIS
+  note: '`DIS` -- Kleideiter 2017 (paper Table 13 categorical disease status decomposed
+    to binary `DIS_DPN`).'
+  from: bullet
+example_models:
+- Kleideiter_2017_cebranopadol.R
+- Kleideiter_2018_cebranopadol.R
+- James_2025_fepixnebart.R
+notes: 'Used when a population PK model pools DPN patients with a non-DPN reference
+  cohort (typically the chronic-pain `LBP/OA` reference plus other strata) and DPN
+  disease status is retained as a covariate. Pairs with `DIS_HEALTHY` and `DIS_BUNIONECTOMY`
+  in the Kleideiter four-level disease-status stratification (LBP/OA reference, healthy,
+  DPN, bunionectomy). Distinct from the existing `DIS_DIAB` canonical (binary type-1-or-type-2
+  diabetes-mellitus comorbidity indicator; pre-2026-06-19 names `DIAB` and `T2DM`
+  were merged into `DIS_DIAB`) because `DIS_DPN` flags the specific painful-polyneuropathy
+  complication of diabetes used as a chronic-pain clinical-trial enrollment category
+  (cebranopadol phase IIa trials 10 and 12; phase II trial 14). Distinct from the
+  `DIS_HEALTHY` canonical because both indicators may be 0 simultaneously in a pooled
+  chronic-pain analysis where DIS_HEALTHY = 0 means ''patient'' but `DIS_DPN = 0`
+  may still mean ''non-DPN patient'' (e.g., LBP / OA or bunionectomy patients). Scope:
+  specific because the disease-pooling reference category is paper-defined.'
+gloss: canonical for diabetic polyneuropathy disease-state indicator
+section: Disease state (cross-population indicators)

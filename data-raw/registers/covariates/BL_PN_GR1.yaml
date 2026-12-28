@@ -1,0 +1,27 @@
+names:
+- BL_PN_GR1
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject had active grade 1 peripheral neuropathy (CTCAE 4.0 grade
+  1: asymptomatic; clinical or diagnostic observations only; intervention not indicated)
+  at study entry; 0 = no active PN at baseline. Time-fixed at study entry. The covariate
+  captures pre-existing low-grade PN typically arising from prior antimicrotubule
+  or platinum chemotherapy in heavily pretreated oncology cohorts and is used to assess
+  whether baseline PN sensitizes patients to subsequent antimicrotubule-induced PN.'
+reference_category: 0 (no active PN at baseline).
+example_models: Lu_2017_polatuzumab_neuropathy.R
+notes: Specific to oncology cohorts where grade 1 PN is permitted at study entry (per
+  the source paper's eligibility criteria). Distinct from `PREV_AE_SCORE` (the time-varying
+  ordinal Markov-state AE-score covariate from Girard 2012 pimasertib, which conditions
+  a current-observation outcome on the previous observation's grade); `BL_PN_GR1`
+  is a time-fixed baseline indicator that does not update during the analysis window.
+  Distinct from `DIS_DPN` (painful diabetic peripheral polyneuropathy disease-state
+  indicator from chronic-pain cohorts); `DIS_DPN` flags a diabetes-related primary
+  diagnosis used as a stratification covariate, while `BL_PN_GR1` flags a pre-existing
+  low-grade adverse-event status from any prior cause in an oncology trial. When a
+  future paper uses a different baseline-PN grade threshold (e.g., grade <= 2 permitted)
+  or a different AE category, register a parallel canonical (e.g., `BL_PN_GR2`, `BL_FATIGUE_GR1`)
+  rather than overloading this one.
+gloss: canonical for active baseline grade 1 peripheral neuropathy indicator
+section: Disease / treatment history
