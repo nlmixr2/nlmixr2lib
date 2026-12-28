@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chen 2022 sirolimus ([doi:10.3389/fphar.2022.919487](https://doi.org/10.3389/fphar.2022.919487)) -- Chinese children with PIK3CD mutation-related immunodeficiency disease.
+- Add Hirabatake 2022 everolimus ([doi:10.3389/fphar.2022.984002](https://doi.org/10.3389/fphar.2022.984002)) -- Japanese adults with advanced or metastatic breast cancer.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
