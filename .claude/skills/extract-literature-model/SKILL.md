@@ -320,9 +320,27 @@ Never silently resolve ambiguity. Never tune parameter values to match a validat
 
 **Missing-parameter / author-correspondence pathway.** If a parameter you need to populate the model is **not present anywhere on disk** (not in the main paper, not in any supplement, not in any associated regulatory review), do not substitute a training-data value or a "typical" textbook value. Sidecar-ask:
 
-> Parameter `<name>` (e.g. `kdeg`, `V_DXd`) is required for the <full-TMDD / payload-PK / structural> model but is not reported in any source on disk for <paper>. Options: (A) draft an author-correspondence email and pause this task pending reply (operator handles the email), (B) approximate with <QSS / steady-state / fixed-from-class> and document the approximation in vignette Errata, (C) skip this paper. Which applies?
+> Parameter `<name>` (e.g. `kdeg`, `V_DXd`) is required for the <full-TMDD / payload-PK / structural> model but is not reported in any source on disk for <paper>. Options: (A) record an author query and pause this task pending a reply (the operator sends it, not you), (B) approximate with <QSS / steady-state / fixed-from-class>, document the approximation in vignette Errata, and record an author query, (C) skip this paper. Which applies?
 
-Operator-followup tracking: unresolved-parameter cases are recorded in `tracking/operator_followups.md` (the `F1`, `F2`, ... numbered register) so the operator can batch-send author emails. When a reply arrives with a numeric value, the operator records it in the followups file; this skill does NOT email authors.
+**Author-query register.** Record the question in the per-paper register at
+`/home/bill/gitlab/nlmixr2lib_ingestion/author_queries/<FirstAuthor>_<Year>_<topic>.yaml` --
+one file per paper, 2,000+ of them, with `README.md` giving the format. Append an item to
+`items` with the next free `id` (`q1`, `q2`, ...) and add the matching row to `index.csv`.
+A file may already exist for the paper; append to it rather than starting a second one.
+
+Each item needs `kind`, and the choice matters beyond bookkeeping:
+
+- `omission` -- a value the paper simply does not report. Goes to the corresponding author.
+- `error` -- a misprint, an internal contradiction, or a printed value the paper's own
+  results refute. Carries `error_confidence: high | medium`. Only errors may later go to a
+  journal's editors, which is why the distinction is load-bearing rather than cosmetic.
+
+Also set `question`, `evidence` (what in the source shows it), `meanwhile` (what the model
+does in the absence of an answer), `model_state`, `sources` and `status: open`.
+
+**Add items; never send them.** Queries go to authors in bulk after the backlog, and to
+editors only on a separate, slower tier. Writing to the register IS the whole task --
+do not email anyone, and do not ask the operator to email one paper on its own.
 
 **Non-paper provenance — annotate inline.** When a parameter value did not come from the paper's text or tables (e.g. the operator read it off a graphical figure, an author supplied it via email correspondence, or it was carried from an upstream-task model file), record the provenance as an inline comment on the parameter line. See `references/model-file-template.md` § "Documenting non-paper-derived parameter values" for the comment forms. This is mandatory for any parameter not from the paper text/tables. The vignette's Assumptions and deviations / Errata section must also list the non-paper provenance (see `references/vignette-template.md`).
 
