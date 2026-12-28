@@ -1,0 +1,641 @@
+---
+title: "Toripalimab (Li 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Toripalimab (Li 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta-load, include = FALSE}
+pk_ui <- rxode2::rxode(readModelDb("Li_2023_toripalimab"))
+```
+
+* Citation: `r pk_ui$reference`
+* Description: `r pk_ui$description`
+* Article: [Front Pharmacol. 2023;13:1069818](https://doi.org/10.3389/fphar.2022.1069818)
+* Open-access full text: [PMC9880172](https://pmc.ncbi.nlm.nih.gov/articles/PMC9880172/)
+
+This article packages all nine independent pharmacometric models reported in Li et al. (2023):
+
+1. `Li_2023_toripalimab` -- two-compartment population PK model with zero-order IV infusion and sigmoidal Emax time-varying clearance (N = 1,014, 13 studies; Table 1).
+2. `Li_2023_toripalimab_pfs` -- semiparametric Cox proportional-hazards exposure-PFS model across average concentration (`CAV`) quartiles in JUPITER-02 (n = 234; Figure 4B-C).
+3. `Li_2023_toripalimab_orr` -- binomial logistic exposure-ORR model in JUPITER-02 (n = 234; digitised from Figure 4A typical-patient curve).
+4. `Li_2023_toripalimab_teae_grade3_combo`, `Li_2023_toripalimab_trae_grade3_combo`, and `Li_2023_toripalimab_discontinuation_combo` -- binomial logistic exposure-safety models for grade >= 3 AEs, treatment-related grade >= 3 AEs, and AEs leading to study drug discontinuation in JUPITER-02 combination therapy (n = 152; Table 3 and digitised from Figure 3A-C).
+5. `Li_2023_toripalimab_teae_grade3_mono`, `Li_2023_toripalimab_trae_grade3_mono`, and `Li_2023_toripalimab_discontinuation_mono` -- binomial logistic exposure-safety models for the same three endpoints across 12 pooled monotherapy studies (n = 862; Supplementary Table S2 and digitised from Supplementary Figure S2).
+
+# Population
+
+The population PK dataset pooled 10,430 measurable serum toripalimab concentration observations from 1,014 evaluable adult patients across 13 clinical trials (12 conducted predominantly in China: CT1-CT9, CT12, CT14, and CT15/JUPITER-02; plus TAB001-01 in the United States; Supplementary Table S1). Tumor types included advanced melanoma, urothelial carcinoma, gastric cancer, esophageal squamous cell carcinoma, nasopharyngeal carcinoma (NPC), non-small-cell lung cancer, head and neck squamous cell carcinoma, triple-negative breast cancer, neuroendocrine tumors, sarcoma, and lymphoma. Regimens spanned 0.3-10 mg/kg IV Q2W, 80-480 mg flat IV Q2W, and 240 mg or 360 mg flat IV Q3W as monotherapy or in combination with platinum-based chemotherapy.
+
+Key baseline demographics reported in the text and Figure 1A/1C: mean body weight 65 kg (range 31.6-164 kg; median 63.5-64 kg; 5th-95th percentiles 46.6-89.4 kg), 38% female (N = 389), 11% anti-drug antibody (ADA) positive (N = 111), and race distribution approximately 88% Asian (reference), 11% White (N = 106), and 1% Other (N = 17). Baseline laboratory medians (5th-95th percentiles) were albumin 43.6-43.7 g/L (34.0-49.6 g/L), lactate dehydrogenase (LDH) 198-199 U/L (135-621 U/L), and Cockcroft-Gault creatinine clearance (CRCL) 94.3-94.31 mL/min (53.3-153.3 mL/min).
+
+Exposure-response analyses evaluated combination therapy in JUPITER-02 (recurrent or metastatic NPC receiving toripalimab 240 mg IV Q3W or placebo plus gemcitabine and cisplatin) for safety (n = 152), objective response rate (ORR, n = 234), and progression-free survival (PFS, n = 234; 142 placebo + chemotherapy and 92 toripalimab + chemotherapy split into four quartiles of 23 patients each), plus pooled monotherapy safety across 12 studies (n = 862).
+
+The same metadata are stored programmatically in each model's `population` list (e.g., `rxode2::rxode(readModelDb("Li_2023_toripalimab"))$population`).
+
+# Source trace
+
+Every parameter and equation carries an inline source-trace comment in its model file under `inst/modeldb/specificDrugs/`. The tables below summarize provenance for the PopPK model and companion exposure-response models.
+
+## Population PK model (`Li_2023_toripalimab`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CLTV) | `log(14.9)` mL/h | Table 1, row `CLTV (mL/h)` = 14.9 (%RSE 2) |
+| `lvc` (V1) | `log(3710)` mL | Table 1, row `V1 (mL)` = 3,710 (%RSE 3) |
+| `lq` (QTV) | `log(36.5)` mL/h | Table 1, row `QTV (mL/h)` = 36.5 (%RSE 73) |
+| `lvp` (V2TV) | `log(796)` mL | Table 1, row `V2TV (mL)` = 796 (%RSE 16) |
+| `cl_time_max` (EmaxTV) | `-0.444` | Table 1, row `EmaxTV` = -0.444 (%RSE 11) |
+| `lcl_t50` (T50) | `log(1580)` h | Table 1, row `T50 (h)` = 1,580 (%RSE 17) |
+| `cl_time_hill` (Gamma) | `1.32` | Table 1, row `Gamma` = 1.32 (%RSE 14) |
+| `e_ada_pos_cl` (CLADA) | `0.191` | Table 1, row `CLADA` = 0.191 (%RSE 24); Figure 1A (1.19) |
+| `e_ldh_cl` (CLLDH) | `0.161` | Table 1, row `CLLDH` = 0.161 (%RSE 13); ref 199 U/L (Table 1 eq.) |
+| `e_sexf_cl` (CLFemale) | `-0.19` | Table 1, row `CLFemale` = -0.19 (%RSE 11); Figure 1A (0.81) |
+| `e_alb_cl` (CLAlbumin) | `-0.676` | Table 1, row `CLAlbumin` = -0.676 (%RSE 15); ref 43.7 g/L (Table 1 eq.) |
+| `e_wt_cl` (CLWeight) | `0.097` | Table 1, row `CLWeight` = 0.097 (%RSE 65); ref 64 kg (Table 1 eq.) |
+| `e_crcl_cl` (CLCRCL) | `0.226` | Table 1, row `CLCRCL` = 0.226 (%RSE 17); ref 94.31 mL/min (Table 1 eq.) |
+| `e_race_white_vc` | `-0.23` | Table 1, row `V1White Race` = -0.23 (%RSE 13); Figure 1C (0.77) |
+| `e_race_other_vc` | `-0.327` | Table 1, row `V1Other Race` = -0.327 (%RSE 10); Figure 1C (0.67) |
+| `e_wt_vc` (V1Weight) | `0.488` | Table 1, row `V1Weight` = 0.488 (%RSE 18); ref 64 kg (Table 1 eq.) |
+| `etalcl` variance | `0.09176` | Table 1 `IIV on CL` 31% CV (`log(0.31^2 + 1)`); 95% CI (0.075, 0.111) |
+| `etalvc` variance | `0.07036` | Table 1 `IIV on V1` 27% CV (`log(0.27^2 + 1)`); 95% CI (0.031, 0.118) |
+| `cov(etalcl, etalvc)` | `0.03134` | Table 1 `Correlation CL and V1` 39%; 95% CI (0.018, 0.047) |
+| `etacl_time_max` variance | `0.1521` | Table 1 `IIV on Emax` 39% CV (`0.39^2`, additive normal); 95% CI (0.080, 0.22) |
+| `propSd` | `0.19` | Table 1 `Proportional error` 19% CV; variance 95% CI (0.0308, 0.0423) |
+| `td_cl` equation | `exp(Emax_i * t^Gamma / (T50^Gamma + t^Gamma))` | Methods (Modeling approach) and Table 1 footnote equation |
+| `CL` & `V1` covariate equations | Power continuous, `(1 + theta * ind)` categorical | Methods (Covariate identification), Table 1 footnotes, Figure 1A/1C |
+
+## Exposure-response models
+
+| Model | Parameters | Source location |
+|---|---|---|
+| `Li_2023_toripalimab_pfs` | `e_cav_q1_haz = log(0.23)`, `e_cav_q2_haz = log(0.31)`, `e_cav_q3_haz = log(0.20)`, `e_cav_q4_haz = log(0.24)` | Figure 4B (quartile cutoffs 25.2, 40.5, 49.9, 60.3, 94.9 ug/mL) and Figure 4C (HRs vs placebo + chemotherapy) |
+| `Li_2023_toripalimab_orr` | `logit_ref = 1.182`, `e_cav_logit = 0.02337` | Digitised by maintainers from Figure 4A typical-patient curve (204 paired points, R^2 = 0.99985) |
+| `Li_2023_toripalimab_teae_grade3_combo` | `logit_ref = 3.576`, `e_cav_logit = -0.03770` | Table 3 (118/152); digitised by maintainers from Figure 3A (291 points, R^2 = 0.99993) |
+| `Li_2023_toripalimab_trae_grade3_combo` | `logit_ref = 3.725`, `e_cav_logit = -0.05748` | Table 3 (103/152); digitised by maintainers from Figure 3B (201 points, R^2 = 0.99985) |
+| `Li_2023_toripalimab_discontinuation_combo` | `logit_ref = 1.929`, `e_cav_logit = -0.04135` | Table 3 (81/152); digitised by maintainers from Figure 3C (291 points, R^2 = 0.99990) |
+| `Li_2023_toripalimab_teae_grade3_mono` | `logit_ref = -0.3992`, `e_cav_logit = -0.005389` | Table S2 (334/862); digitised by maintainers from Figure S2 left (240 points, R^2 = 0.99997) |
+| `Li_2023_toripalimab_trae_grade3_mono` | `logit_ref = -0.8527`, `e_cav_logit = -0.002549` | Table S2 (217/862); digitised by maintainers from Figure S2 middle (240 points, R^2 = 0.99997) |
+| `Li_2023_toripalimab_discontinuation_mono` | `logit_ref = -2.131`, `e_cav_logit = -0.009784` | Table S2 (95/862); digitised by maintainers from Figure S2 right (76 points, R^2 = 0.99974) |
+
+# Virtual cohort
+
+Original patient-level data are not publicly available. Below we generate two matched virtual arms of 200 subjects each (240 mg Q3W and 3 mg/kg Q2W) whose marginal covariate distributions reproduce the medians, 5th-95th percentiles, and subgroup frequencies reported in Li et al. (2023) text and Figure 1A/1C. Each subject is simulated over 20 doses for 240 mg Q3W (tau = 504 h, total 10,080 h) or 30 doses for 3 mg/kg Q2W (tau = 336 h, total 10,080 h) with a 1-hour IV infusion so that both the first dosing interval and steady state (>6 x T50) are captured cleanly.
+
+```{r cohort}
+set.seed(20230113)
+
+sample_covariates <- function(n, id_offset = 0L) {
+  # Log-normal / normal approximations calibrated to published medians and
+  # 5th-95th percentiles from Figure 1A/1C and Results text.
+  z95 <- qnorm(0.95)
+  wt <- exp(rnorm(n, mean = log(64.0), sd = log(89.4 / 46.6) / (2 * z95)))
+  wt <- pmin(pmax(wt, 31.6), 164.0)
+
+  alb <- rnorm(n, mean = 43.7, sd = (49.6 - 34.0) / (2 * z95))
+  alb <- pmin(pmax(alb, 25.0), 55.0)
+
+  ldh <- exp(rnorm(n, mean = log(199.0), sd = log(621.0 / 135.0) / (2 * z95)))
+  ldh <- pmin(pmax(ldh, 80.0), 2000.0)
+
+  crcl <- exp(rnorm(n, mean = log(94.31), sd = log(153.3 / 53.3) / (2 * z95)))
+  crcl <- pmin(pmax(crcl, 20.0), 250.0)
+
+  sexf <- rbinom(n, 1L, 389 / 1014)
+  ada_pos <- rbinom(n, 1L, 111 / 1014)
+
+  # Race: Asian ~87.9% (ref), White 10.5% (106/1014), Other 1.7% (17/1014)
+  race_draw <- sample(
+    c("Asian", "White", "Other"),
+    size = n,
+    replace = TRUE,
+    prob = c(1 - (106 + 17) / 1014, 106 / 1014, 17 / 1014)
+  )
+
+  tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt,
+    ALB = alb,
+    LDH = ldh,
+    CRCL = crcl,
+    SEXF = sexf,
+    ADA_POS = ada_pos,
+    RACE_WHITE = as.integer(race_draw == "White"),
+    RACE_OTHER = as.integer(race_draw == "Other")
+  )
+}
+
+make_regimen_events <- function(cov_df, treatment, tau, n_doses, flat_mg = NULL, mg_per_kg = NULL) {
+  doses <- cov_df |>
+    dplyr::mutate(
+      amt = if (!is.null(flat_mg)) flat_mg else mg_per_kg * WT,
+      dur = 1.0,
+      ii = tau,
+      addl = n_doses - 1L,
+      time = 0.0,
+      evid = 1L,
+      cmt = "central",
+      treatment = treatment
+    )
+
+  # Dense sampling across first 5 doses (for Figure 2A) plus first interval and
+  # final steady-state interval (for PKNCA and Table 2 comparison).
+  t_ss_start <- (n_doses - 1L) * tau
+  t_first5 <- sort(unique(c(
+    0, 0.5, 1, 2, 4, 8, 12, 24,
+    seq(24, 5 * tau, by = 24),
+    unlist(lapply(0:4, function(k) k * tau + c(0, 1, 2, 6, 12)))
+  )))
+  t_ss <- sort(unique(c(
+    t_ss_start + c(0, 0.5, 1, 2, 4, 8, 12, 24),
+    seq(t_ss_start, t_ss_start + tau, by = 12),
+    t_ss_start + tau
+  )))
+  obs_times <- sort(unique(c(t_first5, t_ss)))
+
+  obs <- cov_df |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      ii = NA_real_,
+      addl = NA_integer_,
+      evid = 0L,
+      cmt = "central",
+      treatment = treatment
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 200L
+cov_q3w <- sample_covariates(n_per_arm, id_offset = 0L)
+cov_q2w <- sample_covariates(n_per_arm, id_offset = n_per_arm)
+
+events <- dplyr::bind_rows(
+  make_regimen_events(cov_q3w, "240 mg Q3W", tau = 504, n_doses = 20L, flat_mg = 240),
+  make_regimen_events(cov_q2w, "3 mg/kg Q2W", tau = 336, n_doses = 30L, mg_per_kg = 3)
+)
+
+# Verify disjoint subject IDs and unique (id, time, evid) records.
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod_pk <- readModelDb("Li_2023_toripalimab")
+
+sim <- rxode2::rxSolve(
+  mod_pk,
+  events = events,
+  keep = c("treatment", "WT"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+```
+
+# Replicate published figures
+
+## Covariate effects on CL and V1 (Figures 1A and 1C)
+
+We verify the deterministic covariate ratios of the packaged PopPK model (with random effects zeroed) at the exact 5th/95th percentiles and categorical levels shown in Figures 1A and 1C of Li et al. (2023).
+
+```{r figure-1ac}
+mod_pk_typ <- mod_pk |> rxode2::zeroRe()
+
+eval_cl_v1 <- function(WT = 64, ALB = 43.7, LDH = 199, CRCL = 94.31,
+                       SEXF = 0, ADA_POS = 0, RACE_WHITE = 0, RACE_OTHER = 0) {
+  ev <- rxode2::et(amt = 240, dur = 1, cmt = "central") |>
+    rxode2::et(c(0, 1))
+  ic <- data.frame(
+    id = 1L, WT = WT, ALB = ALB, LDH = LDH, CRCL = CRCL,
+    SEXF = SEXF, ADA_POS = ADA_POS,
+    RACE_WHITE = RACE_WHITE, RACE_OTHER = RACE_OTHER
+  )
+  out <- rxode2::rxSolve(mod_pk_typ, ev, iCov = ic)
+  c(cl = out$cl[1], vc = out$vc[1])
+}
+
+ref_vals <- eval_cl_v1()
+
+cov_checks <- tibble::tribble(
+  ~parameter, ~label,               ~published_ratio, ~args,
+  "CL",       "Female",             0.81,             list(SEXF = 1),
+  "CL",       "Weight 89.4 kg",     1.03,             list(WT = 89.4),
+  "CL",       "Weight 46.6 kg",     0.97,             list(WT = 46.6),
+  "CL",       "CRCL 53.3 mL/min",   0.88,             list(CRCL = 53.3),
+  "CL",       "CRCL 153.3 mL/min",  1.12,             list(CRCL = 153.3),
+  "CL",       "Albumin 49.6 g/L",   0.92,             list(ALB = 49.6),
+  "CL",       "Albumin 34.0 g/L",   1.18,             list(ALB = 34.0),
+  "CL",       "LDH 621 U/L",        1.20,             list(LDH = 621),
+  "CL",       "LDH 135 U/L",        0.94,             list(LDH = 135),
+  "CL",       "ADA Positive",       1.19,             list(ADA_POS = 1),
+  "V1",       "White Race",         0.77,             list(RACE_WHITE = 1),
+  "V1",       "Other Race",         0.67,             list(RACE_OTHER = 1),
+  "V1",       "Weight 89.4 kg",     1.18,             list(WT = 89.4),
+  "V1",       "Weight 46.6 kg",     0.86,             list(WT = 46.6)
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    model_ratio = {
+      vals <- do.call(eval_cl_v1, args)
+      if (parameter == "CL") vals["cl"] / ref_vals["cl"] else vals["vc"] / ref_vals["vc"]
+    }
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    abs_diff = abs(model_ratio - published_ratio)
+  )
+
+# Every covariate ratio matches the Figure 1A/1C printed point estimate within 0.01.
+stopifnot(max(cov_checks$abs_diff) < 0.01)
+
+ggplot(cov_checks, aes(x = model_ratio, y = reorder(label, model_ratio))) +
+  geom_vline(xintercept = 1, linetype = "dashed") +
+  geom_vline(xintercept = c(0.8, 1.25), linetype = "dotted", colour = "grey50") +
+  geom_point(aes(colour = "Model"), size = 3) +
+  geom_point(aes(x = published_ratio, colour = "Published (Fig 1A/1C)"), shape = 4, size = 3, stroke = 1.2) +
+  facet_wrap(~parameter, scales = "free_y") +
+  scale_colour_manual(values = c("Model" = "#1f77b4", "Published (Fig 1A/1C)" = "#d62728")) +
+  labs(
+    x = "Change of parameter relative to reference",
+    y = NULL,
+    colour = NULL,
+    title = "Figures 1A and 1C - Covariate effects on toripalimab CL and V1",
+    caption = "Replicates Figures 1A and 1C of Li et al. (2023). Dotted lines mark 0.80-1.25."
+  ) +
+  theme_bw()
+```
+
+## Five-dose concentration-time profiles (Figure 2A)
+
+```{r figure-2a}
+# First 5 doses: 5 * 336 h = 70 days for 3 mg/kg Q2W; 5 * 504 h = 105 days for 240 mg Q3W.
+fig2a_df <- sim |>
+  dplyr::filter(
+    (treatment == "3 mg/kg Q2W" & time <= 5 * 336) |
+      (treatment == "240 mg Q3W" & time <= 5 * 504)
+  ) |>
+  dplyr::mutate(day = time / 24) |>
+  dplyr::group_by(treatment, day) |>
+  dplyr::summarise(
+    Q025 = quantile(Cc, 0.025),
+    Q50 = quantile(Cc, 0.50),
+    Q975 = quantile(Cc, 0.975),
+    .groups = "drop"
+  )
+
+ggplot(fig2a_df, aes(x = day, y = Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q025, ymax = Q975), alpha = 0.20, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = c("3 mg/kg Q2W" = "grey20", "240 mg Q3W" = "#00a6fb")) +
+  scale_fill_manual(values = c("3 mg/kg Q2W" = "grey50", "240 mg Q3W" = "#00a6fb")) +
+  labs(
+    x = "Time (days)",
+    y = "Serum toripalimab concentration (ug/mL)",
+    colour = "Regimen",
+    fill = "Regimen",
+    title = "Figure 2A - Simulated concentration-time profiles over five doses",
+    caption = "Replicates Figure 2A of Li et al. (2023). Lines show medians; ribbons show 95% prediction intervals."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We use `PKNCA` to compute Dose 1 and steady-state `AUC0-tau` (`auclast`), `Cavg` (`cav`), `Cmax` (`cmax`), and `Ctrough` (`clast.obs`) for both regimens (`240 mg Q3W` and `3 mg/kg Q2W`).
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+sim_nca <- sim |>
+  dplyr::select(id, time, Cc, treatment) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Defensive time-zero guarantee (pre-dose Cc = 0 for IV infusion).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+
+# Expand all dose times per subject for PKNCA.
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::rowwise() |>
+  dplyr::do({
+    row <- .
+    times <- seq(from = row$time, by = row$ii, length.out = row$addl + 1L)
+    tibble::tibble(
+      id = row$id,
+      treatment = row$treatment,
+      time = times,
+      amt = row$amt
+    )
+  }) |>
+  dplyr::ungroup()
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- tibble::tribble(
+  ~treatment,    ~start,      ~end,       ~auclast, ~cav, ~cmax, ~clast.obs,
+  "240 mg Q3W",  0,           504,        TRUE,     TRUE, TRUE,  TRUE,
+  "240 mg Q3W",  19 * 504,    20 * 504,   TRUE,     TRUE, TRUE,  TRUE,
+  "3 mg/kg Q2W", 0,           336,        TRUE,     TRUE, TRUE,  TRUE,
+  "3 mg/kg Q2W", 29 * 336,    30 * 336,   TRUE,     TRUE, TRUE,  TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published exposures (Table 2)
+
+Table 2 of Li et al. (2023) reports geometric means for `AUC0-tau`, `Cavg`, `Cmax`, and `Ctrough` at Dose 1 and steady state for both dosing regimens. Below we compare our simulated cohort against Table 2 in a single combined table via `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+nca_long <- as.data.frame(nca_res$result) |>
+  dplyr::mutate(
+    period = dplyr::if_else(start == 0, "Dose 1", "Steady state")
+  )
+
+stopifnot(!anyNA(nca_long$PPORRES))
+
+# Pre-aggregate simulated geometric means to match Table 2's summary statistic.
+nca_gmean <- nca_long |>
+  dplyr::group_by(treatment, period, PPTESTCD) |>
+  dplyr::summarise(
+    PPORRES = exp(mean(log(PPORRES))),
+    .groups = "drop"
+  )
+
+published <- tibble::tribble(
+  ~treatment,    ~period,        ~auclast, ~cav,  ~cmax, ~clast.obs,
+  "240 mg Q3W",  "Dose 1",       13386,    26.7,  67.1,  10.2,
+  "240 mg Q3W",  "Steady state", 25555,    50.7,  97.6,  26.3,
+  "3 mg/kg Q2W", "Dose 1",        8894,    26.3,  53.9,  13.9,
+  "3 mg/kg Q2W", "Steady state", 19644,    58.5,  93.7,  38.1
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_gmean,
+  reference = published,
+  by = c("treatment", "period"),
+  units = c(
+    auclast = "h*ug/mL",
+    cav = "ug/mL",
+    cmax = "ug/mL",
+    clast.obs = "ug/mL"
+  ),
+  tolerance_pct = 20
+)
+
+# Assert all 16 regimen x period x metric geometric means sit within 20% of
+# Table 2 (typical observed discrepancies are 1-8% across thread counts).
+pct_vals <- as.numeric(gsub("[%\\*]", "", cmp$`% diff`))
+stopifnot(length(pct_vals) == 16L, max(abs(pct_vals)) < 20)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated geometric mean vs. published Table 2 exposures (Li 2023). * differs from reference by >20%.",
+  align = c("l", "l", "l", "r", "r", "r")
+)
+```
+
+## Exposure coverage boxplots (Figures 2B-2D)
+
+Li et al. (2023) Figures 2B-2D compare the distribution of `Cavg`, `Cmax`, and `Ctrough` for `240 mg Q3W` against the 2.5th-97.5th percentile interval of `3 mg/kg Q2W` (reporting 88-96% coverage).
+
+```{r figure-2bd}
+cov_metrics <- nca_long |>
+  dplyr::filter(PPTESTCD %in% c("cav", "cmax", "clast.obs")) |>
+  dplyr::mutate(
+    metric = dplyr::case_when(
+      PPTESTCD == "cav" ~ "Cavg (ug/mL)",
+      PPTESTCD == "cmax" ~ "Cmax (ug/mL)",
+      PPTESTCD == "clast.obs" ~ "Ctrough (ug/mL)"
+    )
+  )
+
+ref_bounds <- cov_metrics |>
+  dplyr::filter(treatment == "3 mg/kg Q2W") |>
+  dplyr::group_by(metric, period) |>
+  dplyr::summarise(
+    p025 = quantile(PPORRES, 0.025),
+    p975 = quantile(PPORRES, 0.975),
+    .groups = "drop"
+  )
+
+coverage_tbl <- cov_metrics |>
+  dplyr::filter(treatment == "240 mg Q3W") |>
+  dplyr::left_join(ref_bounds, by = c("metric", "period")) |>
+  dplyr::group_by(metric, period) |>
+  dplyr::summarise(
+    coverage_pct = round(100 * mean(PPORRES >= p025 & PPORRES <= p975), 1),
+    .groups = "drop"
+  )
+
+# Paper reports 88-96% exposure coverage across Cavg/Cmax/Ctrough at Dose 1 and SS.
+stopifnot(all(coverage_tbl$coverage_pct >= 75))
+
+ggplot(cov_metrics, aes(x = treatment, y = PPORRES, colour = treatment)) +
+  geom_boxplot(outlier.alpha = 0.35) +
+  geom_hline(data = ref_bounds, aes(yintercept = p025), linetype = "dashed") +
+  geom_hline(data = ref_bounds, aes(yintercept = p975), linetype = "dashed") +
+  facet_grid(metric ~ period, scales = "free_y") +
+  labs(
+    x = NULL,
+    y = "Exposure (ug/mL)",
+    colour = NULL,
+    title = "Figures 2B-2D - Exposure coverage of 240 mg Q3W vs 3 mg/kg Q2W",
+    caption = "Replicates Figures 2B-2D of Li et al. (2023). Dashed lines show 2.5th-97.5th percentiles of 3 mg/kg Q2W."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+# Exposure-response validation (Figures 3, S2, and 4)
+
+## Safety exposure-response models (Figure 3 and Supplementary Figure S2)
+
+We evaluate all six packaged exposure-safety logistic models over their respective published `CAV` ranges.
+
+```{r figure-3-s2}
+eval_logistic <- function(model_name, prob_col, cav_grid, cohort_label, endpoint_label) {
+  m <- readModelDb(model_name)
+  ev <- tibble::tibble(
+    id = seq_along(cav_grid),
+    time = 0,
+    evid = 0L,
+    CAV = cav_grid
+  )
+  out <- rxode2::rxSolve(m, ev, sigma = NA) |>
+    as.data.frame()
+  stopifnot(!anyNA(out[[prob_col]]))
+  tibble::tibble(
+    CAV = cav_grid,
+    prob = out[[prob_col]],
+    cohort = cohort_label,
+    endpoint = endpoint_label
+  )
+}
+
+cav_combo <- seq(0, 140, by = 2)
+cav_mono <- seq(0, 560, by = 8)
+
+safety_df <- dplyr::bind_rows(
+  eval_logistic("Li_2023_toripalimab_teae_grade3_combo", "prob_teae_grade3", cav_combo, "Combination (Fig 3, n=152)", "Grade >= 3 AEs"),
+  eval_logistic("Li_2023_toripalimab_trae_grade3_combo", "prob_trae_grade3", cav_combo, "Combination (Fig 3, n=152)", "Treatment-related grade >= 3 AEs"),
+  eval_logistic("Li_2023_toripalimab_discontinuation_combo", "prob_treatment_discontinuation", cav_combo, "Combination (Fig 3, n=152)", "AEs leading to discontinuation"),
+  eval_logistic("Li_2023_toripalimab_teae_grade3_mono", "prob_teae_grade3", cav_mono, "Monotherapy (Fig S2, n=862)", "Grade >= 3 AEs"),
+  eval_logistic("Li_2023_toripalimab_trae_grade3_mono", "prob_trae_grade3", cav_mono, "Monotherapy (Fig S2, n=862)", "Treatment-related grade >= 3 AEs"),
+  eval_logistic("Li_2023_toripalimab_discontinuation_mono", "prob_treatment_discontinuation", cav_mono, "Monotherapy (Fig S2, n=862)", "AEs leading to discontinuation")
+)
+
+# Confirm monotonically non-increasing safety probabilities with increasing CAV.
+safety_check <- safety_df |>
+  dplyr::group_by(cohort, endpoint) |>
+  dplyr::summarise(
+    p_start = dplyr::first(prob),
+    p_end = dplyr::last(prob),
+    .groups = "drop"
+  )
+stopifnot(all(safety_check$p_end < safety_check$p_start))
+
+ggplot(safety_df, aes(x = CAV, y = prob, colour = endpoint)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~cohort, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Average serum concentration, CAV (ug/mL)",
+    y = "Predicted event probability",
+    colour = "Endpoint",
+    title = "Figure 3 and Supplementary Figure S2 - Safety exposure-response curves",
+    caption = "Replicates Figure 3 (JUPITER-02 combination) and Supplementary Figure S2 (monotherapy) of Li et al. (2023)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Efficacy exposure-response models (Figures 4A and 4C)
+
+We evaluate both `Li_2023_toripalimab_orr` (Figure 4A typical-patient curve) and `Li_2023_toripalimab_pfs` (Figure 4C quartile-stratified Cox hazard ratios).
+
+```{r figure-4}
+orr_grid <- seq(0, 95, by = 1)
+orr_df <- eval_logistic(
+  "Li_2023_toripalimab_orr",
+  "prob_orr_central",
+  orr_grid,
+  "JUPITER-02 (n=234)",
+  "Typical patient (no liver disease, ECOG 0)"
+)
+
+# Verify predicted typical-patient ORR at CAV = 0 (~0.765) and CAV = 50 (~0.913).
+stopifnot(
+  abs(orr_df$prob[orr_df$CAV == 0] - 0.765) < 0.01,
+  abs(orr_df$prob[orr_df$CAV == 50] - 0.913) < 0.01
+)
+
+# Evaluate Cox PFS model across placebo and the 4 active Cave quartiles.
+m_pfs <- readModelDb("Li_2023_toripalimab_pfs")
+pfs_probe <- tibble::tibble(
+  id = 1:5,
+  time = 0,
+  evid = 0L,
+  CAV = c(0, 33, 45, 55, 75),
+  stratum = c("Placebo + Chemo (ref)", "Q1 (25.2-40.5)", "Q2 (40.5-49.9)", "Q3 (49.9-60.3)", "Q4 (60.3-94.9)"),
+  published_hr = c(1.00, 0.23, 0.31, 0.20, 0.24)
+)
+pfs_out <- rxode2::rxSolve(m_pfs, pfs_probe) |>
+  as.data.frame()
+pfs_tbl <- pfs_probe |>
+  dplyr::mutate(
+    model_hr = pfs_out$hr,
+    abs_diff = abs(model_hr - published_hr)
+  )
+
+stopifnot(max(pfs_tbl$abs_diff) < 1e-6)
+
+pfs_tbl |>
+  dplyr::select(stratum, CAV, published_hr, model_hr) |>
+  dplyr::rename(
+    "Exposure stratum" = stratum,
+    "Probe CAV (ug/mL)" = CAV,
+    "Published HR (Fig 4C)" = published_hr,
+    "Model HR" = model_hr
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Verification of Cox proportional-hazards PFS model against Figure 4C of Li et al. (2023)."
+  )
+```
+
+```{r figure-4a-plot}
+ggplot(orr_df, aes(x = CAV, y = prob)) +
+  geom_line(colour = "#d62728", linewidth = 0.9) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Average serum concentration, CAV (ug/mL)",
+    y = "Predicted ORR probability (IRC RECIST v1.1)",
+    title = "Figure 4A - Typical-patient exposure-ORR curve",
+    caption = "Replicates the upper typical-patient curve of Figure 4A of Li et al. (2023)."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+- **Publication year and citation.** Frontiers in Pharmacology assigned DOI `10.3389/fphar.2022.1069818` to Volume 13 (`eCollection 2022`), whereas the article publication date and copyright statement in the archived JATS XML are 13 January 2023 (`Copyright 2023`). The models are named `Li_2023_toripalimab*` after the publication date, and both years are cited in `reference`.
+- **Infusion duration.** Li et al. (2023) describe a zero-order IV infusion without printing the exact infusion duration in Methods. Simulations in this validation vignette use a 1-hour IV infusion, consistent with clinical toripalimab administration and reproducing Table 2 Dose 1 and steady-state `Cmax` within a few percent.
+- **Reference covariate values (Table 1 equations vs. prose).** The Table 1 footnote equations normalize continuous covariates by `BWT / 64`, `BALB / 43.7`, `BLDH / 199`, and `CRCL / 94.31`, whereas the Results forest-plot text quotes rounded medians (`63.5 kg`, `43.6 g/L`, `198 U/L`, `94.3 mL/min`). The packaged model follows the printed Table 1 equations; the difference changes typical CL or V1 by less than 0.4%.
+- **Random-effects variance encoding and Table 1 typographical errors.** Table 1 prints random effects as `%CV` (`31%` CL, `27%` V1, `39%` Emax, `39%` CL-V1 correlation, `19%` proportional residual error) alongside asymptotic 95% CIs on the variance/covariance scale. Log-normal IIV variances are encoded via `log(CV^2 + 1)` (`0.09176` for CL, `0.07036` for V1, covariance `0.03134`), and additive normal IIV on `Emax` is encoded as `0.39^2 = 0.1521` (matching the 95% CI midpoint `0.150`). Several typographical errors appear in Table 1's Bootstrap 95% CI column (`0.79` for `0.079`, `0.44` for `0.044`, `0.20` for `0.020`, and `(-0.54, -0.35)` duplicated onto the proportional error row); none affect the final point estimates.
+- **Digitised logistic exposure-response models.** The paper prints fitted curves without parameter tables for Figure 3A-C (combination safety), Supplementary Figure S2 (monotherapy safety), and Figure 4A (ORR). The maintainers digitised each fitted raster curve across 76-291 pixel columns and fitted linear logit regressions on `CAV` (all R^2 = 0.99974-0.99997, max residual <= 0.085 logit). For Figure 4A (ORR), the lower curve represents a patient with both liver disease and ECOG = 1 (shifted by `-1.680` logit relative to the typical patient); because the two covariates are never plotted separately, their individual coefficients are not identifiable and `Li_2023_toripalimab_orr` encodes the typical-patient curve. Because the source logistic models use a Bernoulli likelihood with no Gaussian residual error, each packaged logistic model carries a placeholder `fixed(0.001)` additive SD so `rxode2` can attach an observation endpoint.
+- **Cox proportional-hazards PFS model (`Li_2023_toripalimab_pfs`).** Only relative hazard ratios across `CAV` quartiles versus placebo + chemotherapy are reported (Figure 4C); the nonparametric baseline hazard `h0(t)` is not reported and is not encoded.
+- **Virtual cohort approximation.** Because individual baseline covariate tables are not published, the virtual cohort uses parametric marginal distributions matched to the medians, 5th-95th percentiles, and categorical proportions in Figure 1A/1C and Results text.
+- **Erratum check.** The archived PMC JATS XML metadata record `status = released` and `is-retracted = no`, with no erratum or corrigendum notice attached.

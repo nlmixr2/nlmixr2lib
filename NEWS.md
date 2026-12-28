@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Li 2023 toripalimab ([doi:10.3389/fphar.2022.1069818](https://doi.org/10.3389/fphar.2022.1069818)) -- adults with advanced solid tumors or lymphoma.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

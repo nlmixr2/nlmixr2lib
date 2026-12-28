@@ -316,6 +316,14 @@ example_models:
 - Yin_2021b_trastuzumabDeruxtecan_orr.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia_grade3.R
+- Li_2023_toripalimab_pfs.R
+- Li_2023_toripalimab_orr.R
+- Li_2023_toripalimab_teae_grade3_combo.R
+- Li_2023_toripalimab_trae_grade3_combo.R
+- Li_2023_toripalimab_discontinuation_combo.R
+- Li_2023_toripalimab_teae_grade3_mono.R
+- Li_2023_toripalimab_trae_grade3_mono.R
+- Li_2023_toripalimab_discontinuation_mono.R
 notes: 'Reference: used in Emax/EC50 (e.g., `Emax * CAV / (EC50 + CAV)`) or power
   (e.g., `(CAV / CavMedian)^exponent`) drug-effect terms. Set to 0 for placebo periods.
   Specific scope because the value is intrinsically tied to the modelled drug -- there
