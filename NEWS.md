@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ghomlaghi 2021 PI3K/mTOR signalling network QSP ([doi:10.1371/journal.pcbi.1008513](https://doi.org/10.1371/journal.pcbi.1008513)) -- in vitro mouse embryonic fibroblast (MEF) cells (and 342 CCLE human cancer cell lines).
+- Add Personne 2021 cis- and trans-permethrin gestational PBPK ([doi:10.3389/fped.2021.730383](https://doi.org/10.3389/fped.2021.730383)) -- pregnant Sprague-Dawley rats and fetuses.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

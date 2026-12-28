@@ -12052,6 +12052,8 @@ navbar:
         href: articles/Luo_2024_CES1_cirrhosis.html
       - text: "PermeabilityLimited pbpk (Gaohua 2023)"
         href: articles/Gaohua_2023_permeabilityLimited_pbpk.html
+      - text: "Permethrin rat pbpk (Personne 2021)"
+        href: articles/Personne_2021_permethrin_rat_pbpk.html
       - text: "PersistentOrganicPollutants infant (Verner 2009)"
         href: articles/Verner_2009_infant_persistent_organic_pollutants.html
       - text: "PersistentOrganicPollutants pbpk (Verner 2008)"
@@ -21096,6 +21098,7 @@ articles:
   - articles/Perlstein_2026_olanzapine
   - articles/Peronnet_2012_deuterium
   - articles/Perrottet_2009_ganciclovir
+  - articles/Personne_2021_permethrin_rat_pbpk
   - articles/Pertinez_2021_favipiravir
   - articles/Petermann_2026_encorafenib_binimetinib
   - articles/Petermann_2026_imatinib
