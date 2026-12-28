@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Johnson 2020 multiple moving plug GI dissolution and motility PK ([doi:10.5599/admet.829](https://doi.org/10.5599/admet.829)) -- mechanistic 3-plug simulation framework for a hypothetical nifedipine-like oral drug in a 70 kg adult.
+- Add Pfiffner 2022 nalbuphine PK and procedural severe-pain exposure-response ([doi:10.3389/fped.2022.837492](https://doi.org/10.3389/fped.2022.837492)) -- infants aged 1-3 months receiving intravenous or intranasal nalbuphine.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

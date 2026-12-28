@@ -10788,6 +10788,10 @@ navbar:
         href: articles/Yap_2014_najaSumatranaVenom.html
       - text: "Nalbuphine (Nie 2023)"
         href: articles/Nie_2023_nalbuphine.html
+      - text: "Nalbuphine (Pfiffner 2022)"
+        href: articles/Pfiffner_2022_nalbuphine.html
+      - text: "Nalbuphine pain (Pfiffner 2022)"
+        href: articles/Pfiffner_2022_nalbuphine.html
       - text: "Naldemedine (Kubota 2018)"
         href: articles/Kubota_2018_naldemedine.html
       - text: "Naldemedine gi mild phase2b (Kubota 2018)"
@@ -21300,6 +21304,7 @@ articles:
   - articles/Pettersen_2009_pantoprazole
   - articles/Pfaffendorf_2026_fosmidomycin_clindamycin
   - articles/Pfeifer_2013_mebrofenin
+  - articles/Pfiffner_2022_nalbuphine
   - articles/Pfister_2003_efavirenz_nelfinavir_indinavir
   - articles/Phan_2024_bamlanivimab_resistance
   - articles/Phan_2025_nirmatrelvir_qsp
