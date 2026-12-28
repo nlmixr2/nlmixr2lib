@@ -1,0 +1,23 @@
+names:
+- qp
+type: paper-named-param
+role: 'Inter-compartmental clearance between the central and peripheral compartments
+  of a target species (platelet, receptor, or other cell population tracked as an
+  ODE state alongside the drug in a TMDD model). Units L / time. Distinct from the
+  canonical drug `lq` / `q` because the two flows are semantically different: `q`
+  moves drug between drug compartments, `qp` moves target between target compartments.
+  Used when the source paper carries a peripheral distribution for the target species
+  with its own inter-compartmental clearance parameter.'
+source_aliases:
+- alias: QP
+  note: '`QP` -- Moc Willeford 2024 Table 1 / 2 / supplement notation.'
+  from: bullet
+- alias: PSL
+  note: '`PSL` -- Chakraborty 2012 Table IV, free IL-1beta permeability-surface-area
+    product (L/day); `Chakraborty_2012_canakinumab.R`, renamed from `lpsl` 2026-12-01.'
+  from: bullet
+example_models: MocWilleford_2024_rlyb212.R
+notes: Encoded via `lqp` in `ini` and `qp` in `model`; scales allometrically with
+  body weight at exponent 0.75 in the Moc Willeford 2024 simulation.
+gloss: canonical target inter-compartmental clearance
+section: Paper-named mechanistic parameters

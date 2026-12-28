@@ -1,0 +1,13 @@
+names:
+- hae_attackfree_days
+role: Number of days from a reference dose to a patient's first hereditary-angioedema
+  (HAE) attack, treated as a continuous PD output of an exposure-response regression.
+  Algebraic, no ODE state.
+example_models: Wang_2020_lanadelumab_attackfree.R
+notes: A time-to-first-event quantity modelled as continuous data rather than as a
+  hazard; distinct from the count output `hae_attacks` and from the cumulative-hazard
+  states. A model that analyses the same endpoint as a survival time would use a hazard
+  formulation instead.
+gloss: canonical number of attack-free days before the first hereditary-angioedema
+  attack PD output
+section: Paper-specific PD-endpoint output states

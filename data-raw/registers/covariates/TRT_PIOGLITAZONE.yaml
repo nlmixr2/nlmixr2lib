@@ -1,0 +1,21 @@
+names:
+- TRT_PIOGLITAZONE
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary randomised-arm indicator: 1 = the subject was randomised to oral
+  pioglitazone (45 mg/day for 18 months in the founding model''s Cusi 2016 data),
+  0 = no pioglitazone (placebo arm or untreated natural history). A static patient-level
+  property of the randomisation.'
+reference_category: 0 (no pioglitazone).
+source_aliases:
+- alias: Pioglitazone
+  note: '`Pioglitazone` group -- Meyer 2023 Table 2 and Table 3 ''Pioglitazone (alpha
+    beta)'' column.'
+  from: bullet
+example_models: Meyer_2023_nafld_fibrosis.R
+notes: Well-formed member of the `TRT_<INN>` family (see `TRT_DANIRIXIN`). Distinct
+  from `DOSE_PIO_MGD`, the daily pioglitazone dose used where a model scales an effect
+  by dose.
+gloss: canonical for pioglitazone randomised-arm indicator
+section: Formulation / assay / study

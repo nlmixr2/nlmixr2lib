@@ -1,0 +1,23 @@
+names:
+- CONC_DEXMEDETOMIDINE_NM
+type: continuous
+scope: specific
+units: nM
+description: Applied (time-invariant during the 24-h incubation) dexmedetomidine concentration
+  in the well of an in-vitro human-adrenocortical-cell (HADCC) hormone-secretion assay,
+  supplied as an exogenous covariate that lowers the baseline cortisol-secretion E0
+  of the etomidate sigmoidal Emax model. Applied experimental concentration in the
+  in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`) and from
+  dexamethasone (`CONC_DEXAMETHASONE_UM`), a different drug.
+example_models: Gu_2015_etomidate_cortisol.R
+notes: 'Reference: 0 (drug-free; any DEX below ~95 nM also leaves E0 unchanged) --
+  enters as a linear covariate on E0 on the natural-LOG DEX axis, active only when
+  `ln(C) >= 4.6`: `E0 = e0 + dex_on_e0 * (ln[DEX nM] - 4.6)`. Specific scope because
+  the value is bound to dexmedetomidine and to the in-vitro HADCC assay design. Member
+  of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings
+  `CONC_ETOMIDATE_NM`, `CONC_FOY251_NM`). DEX had no significant effect on the ETO-aldosterone
+  curve (Gu 2015 Table 1 models 3.1-3.4) so the sibling `Gu_2015_etomidate_aldosterone.R`
+  does not use this column.'
+gloss: canonical for static in-vitro dexmedetomidine concentration driving a covariate
+  effect on adrenocortical-hormone baseline secretion
+section: Drug exposure metrics

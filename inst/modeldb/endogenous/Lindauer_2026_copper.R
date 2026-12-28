@@ -242,7 +242,7 @@ Lindauer_2026_copper <- function() {
     # constants were estimated on the log-scale'). Fixed values use the exact
     # log-scale value from the NONMEM $THETA block (Data S1 section 3), which
     # Table 1 prints rounded.
-    lk_abs_liv <- fixed(1.79)
+    lk_abs_liver <- fixed(1.79)
     label("Log absorption rate, absorption compartment to liver (1/day)") # NONMEM THETA(1) 1.79 FIX; Table 1 k_abs_liv = 6 (fixed)
     lk_abs_gutd <- fixed(2.64)
     label("Log transfer rate, absorption compartment to distal gut (1/day)") # NONMEM THETA(2) 2.64 FIX; Table 1 k_abs_gutD = 14.0 (fixed)
@@ -250,9 +250,9 @@ Lindauer_2026_copper <- function() {
     label("Log biliary elimination rate from the hepatic precursor pool (1/day)") # Table 1 k_livPre_out = 1.13
     f_bile_out <- fixed(0.75)
     label("Fraction of biliary copper NOT reabsorbed (unitless)") # Table 1 E_bill = 0.75 (fixed, Buckley); NONMEM THETA(23)
-    lk_liv_livpre <- log(169)
+    lk_liver_livpre <- log(169)
     label("Log rate, extracellular liver to precursor pool (1/day)") # Table 1 k_liv_livPre = 169
-    lk_livpre_liv <- log(4.9)
+    lk_livpre_liver <- log(4.9)
     label("Log rate, precursor pool to extracellular liver; WD patients only (1/day)") # Table 1 k_livPre_liv = 4.9 (fixed to 0 in non-WD)
     lk_livpre_plcp <- log(0.516)
     label("Log rate, precursor pool to ceruloplasmin-bound plasma copper (1/day)") # Table 1 k_livPre_plCP = 0.516
@@ -262,9 +262,9 @@ Lindauer_2026_copper <- function() {
     label("Log rate, storage to precursor pool (1/day)") # Table 1 k_livStore_livPre = 0.711
     lk_gutd_feces <- log(1.00)
     label("Log elimination rate, distal gut to faeces (1/day)") # Table 1 k_gutD_feces = 1.00
-    lk_pl_liv <- fixed(6.13)
+    lk_plasma_liver <- fixed(6.13)
     label("Log plasma to liver distribution rate of NCC (1/day)") # NONMEM THETA(10) 6.13 FIX; Table 1 k_pl_liv = 459 (fixed to physiological value)
-    lk_liv_pl <- log(1339)
+    lk_liver_pl <- log(1339)
     label("Log liver to plasma distribution rate of NCC (1/day)") # Table 1 k_liv_pl = 1339
     lk_pl_tis <- log(91.8)
     label("Log plasma to tissue distribution rate of NCC (1/day)") # Table 1 k_pl_tis = 91.8
@@ -278,7 +278,7 @@ Lindauer_2026_copper <- function() {
     label("Log plasma to tissue distribution rate of ceruloplasmin-bound copper (1/day)") # NONMEM THETA(20) -0.968 FIX; Table 1 k_plCP_tisCP = 0.380 (Waldmann)
     lk_tiscp_plcp <- fixed(-0.223)
     label("Log tissue to plasma distribution rate of ceruloplasmin-bound copper (1/day)") # NONMEM THETA(21) -0.223 FIX; Table 1 k_tisCP_plCP = 0.800 (Waldmann)
-    lk_plcp_liv <- fixed(-2.07)
+    lk_plcp_liver <- fixed(-2.07)
     label("Log conversion rate of ceruloplasmin-bound copper to NCC in the liver (1/day)") # NONMEM THETA(16) -2.07 FIX; Table 1 k_plCP_liv = 0.126 (CP half-life ~5.5 days)
     lk_tis_sweat <- fixed(-5.42)
     label("Log tissue to sweat excretion rate of NCC (1/day)") # NONMEM THETA(17) -5.42 FIX; Table 1 k_tis_sweat = 0.00443 (Buckley)
@@ -286,7 +286,7 @@ Lindauer_2026_copper <- function() {
     label("Log plasma to urine excretion rate of NCC (1/day)") # Table 1 k_pl_urine = 0.411
     lk_tis_abs <- log(0.983)
     label("Log elimination rate, tissue to the absorption compartment (1/day)") # Table 1 k_tis_abs = 0.983
-    lvpl <- fixed(log(2.8))
+    lv_plasma <- fixed(log(2.8))
     label("Log plasma volume (L)") # Methods 'average plasma volume of 2800 mL'; Data S2 theta.csv V_pl = 2800 mL
 
     # ATP7B activity factors
@@ -300,7 +300,7 @@ Lindauer_2026_copper <- function() {
     # Covariate effects (fractional changes)
     e_chelator_k_pl_urine <- 15.8
     label("Fractional increase of k_pl_urine on chelators (unitless)") # Table 1 Chel_eff = 15.8 (16.8-fold)
-    e_wilson_k_liv_livpre <- -0.153
+    e_wilson_k_liver_livpre <- -0.153
     label("Fractional change of k_liv_livPre in WD patients (unitless)") # Table 1 WD_liv_livPre = -0.153
     e_wilson_k_tis_pl <- 1.43
     label("Fractional change of k_tis_pl in WD patients (unitless)") # Table 1 WD_tp = 1.43 (2.43-fold)
@@ -311,7 +311,7 @@ Lindauer_2026_copper <- function() {
     # Table 1 prints Zinc_eff_abs = -0.401 and Zinc_eff_dist = 1.2, but the
     # NONMEM control stream that produced Table 1 fixes them at -0.8 and 1, and
     # the campsis simulation model uses -0.8 and 1; the code values are used.
-    e_zinc_k_abs_liv <- fixed(-0.8)
+    e_zinc_k_abs_liver <- fixed(-0.8)
     label("Fractional change of k_abs_liv on zinc (unitless)") # NONMEM THETA(26) -0.8 FIX; Data S2 theta.csv Zinc_eff_abs = -0.8
     e_zinc_k_pl_tis <- fixed(1)
     label("Fractional change of k_pl_tis on zinc (unitless)") # NONMEM THETA(27) 1 FIX; Data S2 theta.csv Zinc_eff_dist = 1
@@ -320,17 +320,17 @@ Lindauer_2026_copper <- function() {
     # on the rate constants (Methods, Simulations); the eta set follows the
     # campsis model (Data S2 omega.csv: every rate constant except k_plCP_liv,
     # plus V_pl), with variance 0.15^2 on the campsis SD scale.
-    etalk_abs_liv ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
+    etalk_abs_liver ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
     etalk_abs_gutd ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
     etalk_livpre_out ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
-    etalk_liv_livpre ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
-    etalk_livpre_liv ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
+    etalk_liver_livpre ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
+    etalk_livpre_liver ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
     etalk_livpre_plcp ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
     etalk_livpre_livstore ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
     etalk_livstore_livpre ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
     etalk_gutd_feces ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
-    etalk_pl_liv ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
-    etalk_liv_pl ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
+    etalk_plasma_liver ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
+    etalk_liver_pl ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
     etalk_pl_tis ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
     etalk_tis_pl ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
     etalk_pl_tis2 ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
@@ -340,7 +340,7 @@ Lindauer_2026_copper <- function() {
     etalk_tis_sweat ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
     etalk_pl_urine ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
     etalk_tis_abs ~ fixed(0.0225) # simulation assumption, Methods 'IIV was set to 15% CV'
-    etalvpl ~ fixed(0.0225) # simulation assumption, Data S2 omega.csv carries V_pl
+    etalv_plasma ~ fixed(0.0225) # simulation assumption, Data S2 omega.csv carries V_pl
 
     # Residual error: proportional per matrix (Table 1). The fit weighted each
     # SD by 1/sqrt(N) for mean data; these are the per-individual values.
@@ -376,40 +376,40 @@ Lindauer_2026_copper <- function() {
     af_bil <- healthy + ATP7B_HET * af_het_bil + DIS_WILSON * af_wd_bil
 
     # Individual rate constants (1/day)
-    k_abs_liv <- exp(lk_abs_liv + etalk_abs_liv) * (1 + e_zinc_k_abs_liv * CONMED_ZINC)
+    k_abs_liver <- exp(lk_abs_liver + etalk_abs_liver) * (1 + e_zinc_k_abs_liver * CONMED_ZINC)
     k_abs_gutd <- exp(lk_abs_gutd + etalk_abs_gutd)
     k_livpre_out <- exp(lk_livpre_out + etalk_livpre_out) * af_bil
-    k_liv_livpre <- exp(lk_liv_livpre + etalk_liv_livpre) * (1 + e_wilson_k_liv_livpre * DIS_WILSON)
-    k_livpre_liv <- exp(lk_livpre_liv + etalk_livpre_liv) * DIS_WILSON
+    k_liver_livpre <- exp(lk_liver_livpre + etalk_liver_livpre) * (1 + e_wilson_k_liver_livpre * DIS_WILSON)
+    k_livpre_liver <- exp(lk_livpre_liver + etalk_livpre_liver) * DIS_WILSON
     k_livpre_plcp <- exp(lk_livpre_plcp + etalk_livpre_plcp) * af_cp
     k_livpre_livstore <- exp(lk_livpre_livstore + etalk_livpre_livstore)
     k_livstore_livpre <- exp(lk_livstore_livpre + etalk_livstore_livpre)
     k_gutd_feces <- exp(lk_gutd_feces + etalk_gutd_feces) * (1 + e_comet_k_gutd_feces * STUDY_COMET)
-    k_pl_liv <- exp(lk_pl_liv + etalk_pl_liv)
-    k_liv_pl <- exp(lk_liv_pl + etalk_liv_pl)
+    k_plasma_liver <- exp(lk_plasma_liver + etalk_plasma_liver)
+    k_liver_pl <- exp(lk_liver_pl + etalk_liver_pl)
     k_pl_tis <- exp(lk_pl_tis + etalk_pl_tis) * (1 + e_zinc_k_pl_tis * CONMED_ZINC)
     k_tis_pl <- exp(lk_tis_pl + etalk_tis_pl) * (1 + e_wilson_k_tis_pl * DIS_WILSON)
     k_pl_tis2 <- exp(lk_pl_tis2 + etalk_pl_tis2)
     k_tis2_pl <- exp(lk_tis2_pl + etalk_tis2_pl) * (1 + e_wilson_k_tis2_pl * DIS_WILSON)
-    k_plcp_liv <- exp(lk_plcp_liv)
+    k_plcp_liver <- exp(lk_plcp_liver)
     k_tis_sweat <- exp(lk_tis_sweat + etalk_tis_sweat)
     k_pl_urine <- exp(lk_pl_urine + etalk_pl_urine) * (1 + e_chelator_k_pl_urine * CONMED_COPPER_CHELATOR)
     k_tis_abs <- exp(lk_tis_abs + etalk_tis_abs)
     k_plcp_tiscp <- exp(lk_plcp_tiscp + etalk_plcp_tiscp)
     k_tiscp_plcp <- exp(lk_tiscp_plcp + etalk_tiscp_plcp)
-    vpl <- exp(lvpl + etalvpl)
+    v_plasma <- exp(lv_plasma + etalv_plasma)
 
     # Biliary output split: 25% reabsorbed in the proximal gut, 75% to distal gut
     k_liv_gutd <- k_livpre_out * f_bile_out
     k_liv_abs <- k_livpre_out * (1 - f_bile_out)
 
-    d/dt(gut_abs) <- -k_abs_liv * gut_abs + k_liv_abs * liver_precursor - k_abs_gutd * gut_abs + k_tis_abs * tissue_ncc
+    d/dt(gut_abs) <- -k_abs_liver * gut_abs + k_liv_abs * liver_precursor - k_abs_gutd * gut_abs + k_tis_abs * tissue_ncc
     d/dt(gut_distal) <- k_abs_gutd * gut_abs + k_liv_gutd * liver_precursor - k_gutd_feces * gut_distal
-    d/dt(liver) <- k_abs_liv * gut_abs + k_pl_liv * plasma_ncc - k_liv_pl * liver - k_liv_livpre * liver + k_plcp_liv * plasma_cp + k_livpre_liv * liver_precursor
+    d/dt(liver) <- k_abs_liver * gut_abs + k_plasma_liver * plasma_ncc - k_liver_pl * liver - k_liver_livpre * liver + k_plcp_liver * plasma_cp + k_livpre_liver * liver_precursor
     d/dt(liver_storage) <- k_livpre_livstore * liver_precursor - k_livstore_livpre * liver_storage
-    d/dt(liver_precursor) <- k_liv_livpre * liver + k_livstore_livpre * liver_storage - k_livpre_livstore * liver_precursor - k_livpre_plcp * liver_precursor - k_liv_abs * liver_precursor - k_liv_gutd * liver_precursor - k_livpre_liv * liver_precursor
-    d/dt(plasma_ncc) <- k_liv_pl * liver - k_pl_liv * plasma_ncc - k_pl_tis * plasma_ncc + k_tis_pl * tissue_ncc - k_pl_urine * plasma_ncc - k_pl_tis2 * plasma_ncc + k_tis2_pl * tissue_deep
-    d/dt(plasma_cp) <- k_livpre_plcp * liver_precursor - k_plcp_tiscp * plasma_cp + k_tiscp_plcp * tissue_cp - k_plcp_liv * plasma_cp
+    d/dt(liver_precursor) <- k_liver_livpre * liver + k_livstore_livpre * liver_storage - k_livpre_livstore * liver_precursor - k_livpre_plcp * liver_precursor - k_liv_abs * liver_precursor - k_liv_gutd * liver_precursor - k_livpre_liver * liver_precursor
+    d/dt(plasma_ncc) <- k_liver_pl * liver - k_plasma_liver * plasma_ncc - k_pl_tis * plasma_ncc + k_tis_pl * tissue_ncc - k_pl_urine * plasma_ncc - k_pl_tis2 * plasma_ncc + k_tis2_pl * tissue_deep
+    d/dt(plasma_cp) <- k_livpre_plcp * liver_precursor - k_plcp_tiscp * plasma_cp + k_tiscp_plcp * tissue_cp - k_plcp_liver * plasma_cp
     d/dt(tissue_ncc) <- k_pl_tis * plasma_ncc - k_tis_pl * tissue_ncc - k_tis_sweat * tissue_ncc - k_tis_abs * tissue_ncc
     d/dt(tissue_deep) <- k_pl_tis2 * plasma_ncc - k_tis2_pl * tissue_deep
     d/dt(tissue_cp) <- k_plcp_tiscp * plasma_cp - k_tiscp_plcp * tissue_cp
@@ -420,15 +420,15 @@ Lindauer_2026_copper <- function() {
     d/dt(trt_af) <- 0
 
     # Fitted outputs (amounts in dose units; concentrations in mg/L)
-    Cc <- (plasma_ncc + plasma_cp) / vpl
-    Ccp <- plasma_cp / vpl
+    Cc <- (plasma_ncc + plasma_cp) / v_plasma
+    Ccp <- plasma_cp / v_plasma
     cum_feces <- feces
     cum_urine <- urine
     liver_total <- liver + liver_storage + liver_precursor
 
     # Cold-copper biomarkers (Data S2 model.campsis; molar mass 63.5 g/mol,
     # liver 1500 g wet weight with 75% water)
-    Cncc <- plasma_ncc / vpl
+    Cncc <- plasma_ncc / v_plasma
     cu_total_umol_l <- 1000 * Cc / 63.5
     ncc_umol_l <- 1000 * Cncc / 63.5
     rec <- 100 * Cncc / Cc

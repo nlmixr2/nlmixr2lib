@@ -1,0 +1,18 @@
+names:
+- CONMED_NIVO_3Q3W
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving ipilimumab in combination with nivolumab 3 mg/kg
+  every 3 weeks; 0 = otherwise. Mirror image of the `CONMED_IPI_*` family (see [[CONMED_NIVO_1Q3W]]).
+reference_category: 0 (any non-3Q3W regimen -- ipilimumab monotherapy, another nivolumab
+  schedule, or a non-nivolumab combination).
+source_aliases:
+- alias: COMBO
+  note: '`COMBO` level 2 (Hu 2024 Appendix File S3 NONMEM control stream) -- decompose
+    into `CONMED_NIVO_3Q3W = as.integer(COMBO == 2)`.'
+  from: bullet
+example_models: Hu_2024_ipilimumab.R
+notes: Paired with [[CONMED_NIVO_1Q3W]].
+gloss: canonical for ipilimumab + nivolumab 3 mg/kg q3w combination indicator
+section: Concomitant / prior medication

@@ -1,0 +1,25 @@
+names:
+- CITRULLINE
+type: continuous
+scope: specific
+units: umol/L
+description: Plasma citrulline concentration, a biomarker of functional small-intestinal
+  enterocyte mass that falls during intestinal mucositis after intensive chemotherapy
+  or conditioning. Time-varying when measured repeatedly (daily in the founding model).
+source_aliases:
+- alias: CITR
+  note: '`CITR` -- Jansen 2022 control-stream column (`IF(CITR.LT.10) FLAG = 1`);
+    same quantity and units, no value transformation.'
+  from: bullet
+example_models: Jansen_2022_posaconazole.R
+notes: 'Reference: the founding model uses it only through a dichotomy: `CITRULLINE
+  < 10` umol/L defines severe intestinal mucositis. Kept continuous, with the cut-off
+  applied inside `model()`, because the source defines its mucositis state by a biomarker
+  threshold; the paper-defined binary `DIS_MUCOSITIS` (clinical case definition, no
+  biomarker) is a different quantity, and its register entry asks biomarker-based
+  papers to add a continuous column rather than reuse it. Typeset articles sometimes
+  lose the micro sign and print ''mmol/L''; plasma citrulline is reported in umol/L
+  (healthy adults roughly 20-50 umol/L). Scope specific until a second model uses
+  it.'
+gloss: canonical for plasma citrulline concentration
+section: Laboratory / disease-activity

@@ -1,0 +1,19 @@
+names:
+- kassim
+- kassim_late
+- kassim_depur
+type: bare-pk
+role: 'Bare counterparts of `lkassim`, `lkassim_late` and `lkassim_depur`: first-order
+  assimilation rate constants (1 / time) applied to an external exposure concentration.'
+source_aliases:
+- alias: kA
+  note: '`kA`, `kA1`, `kA2`, `kA3` -- Skip 2014.'
+  from: bullet
+example_models:
+- Skip_2014_cadmium.R
+- Skip_2014_nickel.R
+- Raths_2023_thiacloprid.R
+- Raths_2023_thiacloprid_dead.R
+notes: See `lkassim`.
+gloss: canonical bare assimilation rate constants
+section: Bare structural PK parameters
