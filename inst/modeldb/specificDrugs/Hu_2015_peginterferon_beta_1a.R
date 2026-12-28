@@ -65,7 +65,7 @@ Hu_2015_peginterferon_beta_1a <- function() {
     lkel_hemodialysis <- log(0.0454)
     label("Additional elimination rate constant while a hemodialysis session runs (1/h)") # Hu 2015 Table 3: Kdialysis = 0.0454 1/h (RSE 47%); Eq. 3
     lfdepot <- fixed(log(1))
-    label("Subcutaneous bioavailability, fixed; CL and V are apparent (fraction)") # Hu 2015 Methods: 'F was not identifiable and was fixed as 1'
+    label("Subcutaneous bioavailability; CL and V are apparent (fraction)") # Hu 2015 Methods: 'F was not identifiable and was fixed as 1'
 
     cov_crcl_cl <- 0.00500
     label("Linear CrCl coefficient on non-ESRD clearance, centred at 31 mL/min (1/(mL/min))") # Hu 2015 Table 3: CL_CrCl_COV = 0.00500 (RSE 45%); Eq. 6

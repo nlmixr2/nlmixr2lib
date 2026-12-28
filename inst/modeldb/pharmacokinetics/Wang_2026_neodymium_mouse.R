@@ -131,7 +131,7 @@ Wang_2026_neodymium_mouse <- function() {
     # this WIP file parses; replace with the author-supplied value before
     # validating or shipping. See the file header.
     kp_rob <- fixed(1)
-    label("Rest-of-body:plasma partition coefficient (unitless) -- HELD PLACEHOLDER, NOT FROM PAPER")  # UNREPORTED; held for author query, see header
+    label("Rest-of-body:plasma partition coefficient, held placeholder not from the paper (unitless)")  # UNREPORTED; held for author query, see header
 
     # ---- clearances (L/h/kg) -- Table S4 / Table S10
     cl_renal <- fixed(0.15)
@@ -148,9 +148,9 @@ Wang_2026_neodymium_mouse <- function() {
     # C is in ug/mL (= mg/L): the fit reproduces Figure S2 with C in ug/mL,
     # not uM as Table S3 labels bmax_fu / kd_fu (see header).
     bmax_fu <- fixed(150.2)
-    label("fu(C) total high-affinity binding-site term, Bmax (ug/mL scale)")  # Table S3A Bmax1 = 150.2 (labelled uM; used with C in ug/mL)
+    label("fu(C) total high-affinity binding-site term, Bmax on the ug/mL scale (ug/mL)")  # Table S3A Bmax1 = 150.2 (labelled uM; used with C in ug/mL)
     kd_fu <- fixed(12.5)
-    label("fu(C) dissociation term, Kd (ug/mL scale)")  # Table S3A Kd1 = 12.5 (labelled uM; used with C in ug/mL)
+    label("fu(C) dissociation term, Kd on the ug/mL scale (ug/mL)")  # Table S3A Kd1 = 12.5 (labelled uM; used with C in ug/mL)
   })
 
   model({
