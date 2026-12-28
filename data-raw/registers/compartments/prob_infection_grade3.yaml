@@ -1,0 +1,18 @@
+names:
+- prob_infection_grade3
+role: Probability (0..1) that a patient experiences an adverse event of grade 3 or
+  worse in the 'Infections and infestations' system organ class, in a static landmark
+  exposure-safety logistic model.
+example_models:
+- Samineni_2022_venetoclax_infection.R
+- Samineni_2022_venetoclax_infection_base.R
+- Sinnollareddy_2026_epcoritamab_bnhl_infection_grade3.R
+- Sinnollareddy_2026_epcoritamab_fl_infection_grade3.R
+- Badawi_2024_venetoclax_infection_grade3.R
+notes: 'A probability output in `[0, 1]`. Broader than `prob_infection`, which is
+  restricted to invasive fungal or bacterial infection with no severity threshold:
+  this one pools every infection term of the system organ class (viral included) and
+  requires CTCAE grade >= 3. Narrower siblings (`prob_uti`, `prob_urti`) are single
+  preferred terms. The `_grade3` suffix means "grade 3 or worse".'
+gloss: canonical severe-infection adverse-event probability output
+section: Paper-specific PD-endpoint output states

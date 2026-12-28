@@ -1,0 +1,25 @@
+names:
+- TUMTP_NON_EBC
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient has advanced breast cancer (ABC) or advanced solid tumor/lymphoma
+  (non-early breast cancer); 0 = patient has early breast cancer (EBC, adjuvant setting
+  without detectable distant disease). Time-fixed per subject.
+reference_category: 0 (early breast cancer).
+source_aliases:
+- alias: Population
+  note: '`Population` (`Non-early breast cancer` vs `Early breast cancer` reference)
+    -- used in `Ji_2026_ribociclib_QTcF.R` (Ji 2026 Table 2, pooled 8-study ribociclib
+    PK-QTcF dataset: NATALEE EBC vs AMALEE, MONALEESA-2/-3/-7, X1101, X2101, X2107
+    ABC/AC).'
+  from: bullet
+example_models: Ji_2026_ribociclib_QTcF.R
+notes: Auto-approved member of the `TUMTP_<type>` decomposition family (sibling of
+  `TUMTP_MEL_ADJUVANT`, which likewise separates adjuvant/resected disease with minimal
+  tumor burden from advanced/metastatic cancer). Encodes the exact reference orientation
+  of Ji 2026 Table 2 (`Early breast cancer` = 0, `Non-early breast cancer` = 1) so
+  no sign flip is required.
+gloss: canonical for non-early breast cancer (advanced breast cancer or advanced solid
+  tumor/lymphoma) vs early breast cancer population indicator
+section: Oncology

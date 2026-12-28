@@ -1,0 +1,30 @@
+names:
+- gs443902
+role: GS-443902, the pharmacologically active nucleoside triphosphate formed intracellularly
+  from GS-441524 by nucleotide kinases; it is the moiety that inhibits the SARS-CoV-2
+  RNA-dependent RNA polymerase. Because it is an intracellular species measured in
+  peripheral blood mononuclear cells rather than in plasma, plasma-fitted models generally
+  carry it only as the terminal sink of the peripheral nucleoside pool, i.e. as the
+  rate constant `lkmet_gs443902_peripheral1` with no corresponding state.
+source_aliases:
+- alias: GS443902
+  note: '`GS-443902`, `GS443902`, and the role abbreviation `NTP` ("nucleoside triphosphate")
+    used in Zhang 2025.'
+  from: header
+- alias: NTP
+  note: '`GS-443902`, `GS443902`, and the role abbreviation `NTP` ("nucleoside triphosphate")
+    used in Zhang 2025.'
+  from: header
+example_models:
+- Zhang_2025_remdesivir.R
+- Zhang_2025_remdesivir_esrd.R
+- Gallo_2021_remdesivir_pbpk.R
+notes: Registered as a suffix rather than a compartment because no available source
+  reports a GS-443902 concentration time course to fit; Zhang 2025 explicitly flags
+  this as a gap ("pharmacokinetic data for NTP were not reported, highlighting the
+  need for further validation of NTP concentration profiles"). A future paper that
+  does measure PBMC triphosphate should add `central_gs443902` under this same suffix
+  rather than minting a new one. Follows the development-code precedent (`gs441524`,
+  `gs704277`, `su12662`, `az5104`).
+gloss: canonical GS-443902 remdesivir metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

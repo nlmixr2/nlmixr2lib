@@ -1,0 +1,19 @@
+names:
+- DIS_RAS_CONTRALATERAL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the modelled kidney is the non-stenotic contralateral kidney of a
+  patient with unilateral atherosclerotic renal artery stenosis; 0 = otherwise. A
+  KIDNEY-level indicator.
+reference_category: 0. With `DIS_RAS_STENOTIC` also 0, the reference is a kidney of
+  a patient with essential hypertension.
+example_models: Jiang_2019_iopamidol.R
+notes: Member of the `DIS_` family. Kept separate from the essential-hypertension
+  reference because the contralateral kidney of a stenosis patient is exposed to the
+  same renovascular hypertension and, in the founding study, has a lower vascular
+  volume fraction and kGFR than an essential-hypertension kidney. Mutually exclusive
+  with `DIS_RAS_STENOTIC`.
+gloss: canonical for non-stenotic contralateral kidney of unilateral renal artery
+  stenosis
+section: Comorbidities

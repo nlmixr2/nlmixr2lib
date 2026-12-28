@@ -1,0 +1,25 @@
+names:
+- CONMED_SIVRHMABS
+type: binary
+scope: specific
+units: (binary)
+description: 'Indicator for coadministration of the four-antibody SIV Env rhesus IgG1
+  monoclonal antibody cocktail (ITS09.01-LS, ITS102.01-LS, ITS103.01-LS, ITS113.01-LS;
+  20 mg/kg SC each) at ART initiation: 1 = received SIV RhmAbs, 0 = ART only.'
+reference_category: '0'
+source_aliases:
+- alias: RhmAbs
+  note: '`RhmAbs` -- Farinre 2025 Monolix project (`PAVE_biphasic_decay_final.mlxtran`)
+    and Eq. 2 indicator `i_RhmAbs,j`.'
+  from: bullet
+example_models: Farinre_2025_siv_viralDecay_monkey.R
+notes: Time-fixed per subject. Additive effect on first-phase decay rate b1 (+0.65
+  /day, p < 0.001); no statistically significant effect on second-phase decay rate
+  b2 (p > 0.05, excluded in stepwise covariate modeling). Active in both the ART +
+  SIV RhmAbs arm (n = 7) and the ART + SIV RhmAbs + N-803 arm (n = 5). Auto-approved
+  member of the `CONMED_<INN>` family with the product class in place of an INN (parallel
+  to `CONMED_ANTIVENOM` and `CONMED_AVD`), because these four preclinical rhesus-derived
+  anti-SIV Env IgG1 antibodies have no INN.
+gloss: canonical for coadministration of the four-antibody SIV Env rhesus IgG1 monoclonal
+  antibody cocktail at the start of antiretroviral therapy
+section: Pregnancy / hormonal status

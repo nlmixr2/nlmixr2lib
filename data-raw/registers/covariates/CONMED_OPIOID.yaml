@@ -1,0 +1,21 @@
+names:
+- CONMED_OPIOID
+type: binary
+scope: general
+units: (binary)
+description: 1 = record taken while the subject was on a concomitant mu-opioid receptor
+  agonist analgesic (any agent of the class), 0 = not. Class-level indicator in the
+  same sense as `CONMED_NSAID` / `CONMED_PPI`; time-varying per record in the founding
+  model.
+reference_category: 0 (no concomitant opioid analgesic).
+example_models:
+- Xiong_2022_tepotinib.R
+- Wilkins_2019_avelumab.R
+- Eleveld_2025_remimazolam.R
+- Eleveld_2025_remimazolam_moaas.R
+notes: Use a `CONMED_<INN>` indicator instead when a paper resolves the individual
+  opioid. Distinct from `DIS_OUD` (opioid use disorder disease state) and from the
+  Mann 2022 opioid-receptor PD inputs (`CAR_OPIOID`, `L_OPIOID_pM`, `OPIOID_ID`),
+  which carry receptor occupancy or ligand identity rather than a co-medication flag.
+gloss: canonical for concomitant mu-opioid analgesic indicator
+section: Concomitant / prior medication
