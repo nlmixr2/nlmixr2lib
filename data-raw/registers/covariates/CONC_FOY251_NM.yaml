@@ -1,0 +1,21 @@
+names:
+- CONC_FOY251_NM
+type: continuous
+scope: specific
+units: nM
+description: Applied (time-invariant during incubation) FOY-251 concentration in the
+  well of an in-vitro TMPRSS2-inhibition / SARS-CoV-2 viral-entry assay, supplied
+  as an exogenous covariate that drives the reversible covalent inhibition of TMPRSS2.
+  FOY-251 is the active metabolite of camostat mesylate. Applied experimental concentration
+  in the in-vitro matrix; distinct from a state-derived plasma concentration (`Cc`)
+  and from the `CP_<drug>` plasma-PD-driver family.
+example_models: Kosinsky_2022_camostat_invitro.R
+notes: 'Reference: enters the covalent-binding rate `kcat * SP * C / (C + ki)`; set
+  to 0 for the drug-free control well. Specific scope because the value is bound to
+  FOY-251 and to the in-vitro TMPRSS2 assay design. Member of the in-vitro applied-drug-concentration
+  `CONC_<drug>_<units>` family; the unit suffix is load-bearing because sibling entries
+  such as `CONC_RIFAMPICIN_MGL` are reported in mg/L while this assay is reported
+  in nM.'
+gloss: canonical for static in-vitro FOY-251 concentration driving a TMPRSS2 covalent-inhibition
+  PD model
+section: Drug exposure metrics

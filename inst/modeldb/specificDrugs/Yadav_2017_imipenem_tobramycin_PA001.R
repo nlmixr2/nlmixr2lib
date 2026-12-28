@@ -73,8 +73,8 @@ Yadav_2017_imipenem_tobramycin_PA001 <- function() {
 
   ini({
     # --- Bacterial growth and subpopulations (Table 3, FADDI-PA001, footnote a = tobramycin fit) ---
-    log10cfu0   <- 7.92;  label("Initial inoculum (log10 CFU/mL)")                                     # Table 3 footnote a: Log CFU0 = 7.92 (SE 1.2%)
-    log10cfumax <- 9.23;  label("Maximum population size; PLAT half-saturation (log10 CFU/mL)")        # Table 3: CFUmax = 9.23 (SE 0.7%)
+    log10_cfu0   <- 7.92;  label("Initial inoculum (log10 CFU/mL)")                                     # Table 3 footnote a: Log CFU0 = 7.92 (SE 1.2%)
+    log10_cfumax <- 9.23;  label("Maximum population size; PLAT half-saturation (log10 CFU/mL)")        # Table 3: CFUmax = 9.23 (SE 0.7%)
     lk21        <- fixed(log(50.0)); label("Log replication rate constant k21 (1/h)")           # Table 3: k21 = 50 (fixed)
 
     mgt_ss <- 45.3; label("Mean generation time, SS subpop (min)")                                     # Table 3: k12,SS row = 45.3 (SE 10.9%)
@@ -84,15 +84,15 @@ Yadav_2017_imipenem_tobramycin_PA001 <- function() {
     log10mf_ipm <- -4.99; label("Log10 imipenem mutation frequency; seeds RI subpopulation (unitless)")          # Table 3: Log MUT,IPM = -4.99 (SE 4.0%)
     log10mf_ags <- -7.33; label("Log10 tobramycin mutation frequency; seeds IR subpopulation (unitless)")        # Table 3 footnote a: Log MUT,AGS = -7.33 (SE 4.2%)
 
-    kmax_ipm    <- 3.21;  label("Maximum imipenem killing rate constant (1/h)")                        # Table 3: Kmax,IPM = 3.21 (SE 18.5%)
+    kkill_ipm    <- 3.21;  label("Maximum imipenem killing rate constant (1/h)")                        # Table 3: Kmax,IPM = 3.21 (SE 18.5%)
     kc50_ss_ipm <- 33.2;  label("Imipenem KC50, SS subpop (mg/L)")                                     # Table 3: KC50,SS,IPM = 33.2 (SE 11.1%)
     kc50_ri_ipm <- 118;   label("Imipenem KC50, RI subpop (mg/L)")                                     # Table 3: KC50,RI,IPM = 118 (SE 17.8%)
     kc50_ir_ipm <- 61.8;  label("Imipenem KC50, IR subpop (mg/L)")                                     # Table 3: KC50,IR,IPM = 61.8 (SE 9.0%)
     hill_ipm    <- 3.09;  label("Hill coefficient for imipenem killing (unitless)")                    # Table 3: Hill,IPM = 3.09 (SE 14.2%)
 
-    kmax_ss_ags <- 2.84;  label("Maximum AGS killing rate, SS subpop (1/h)")                           # Table 3: Kmax,SS,AGS = 2.84 (SE 15.8%)
-    kmax_ri_ags <- 3.14;  label("Maximum AGS killing rate, RI subpop (1/h)")                           # Table 3: Kmax,RI,AGS = 3.14 (SE 15.9%)
-    kmax_ir_ags <- 2.84;  label("Maximum AGS killing rate, IR subpop (1/h)")                           # Table 3: Kmax,IR,AGS = 2.84 (SE 15.8%)
+    kkill_ss_ags <- 2.84;  label("Maximum AGS killing rate, SS subpop (1/h)")                           # Table 3: Kmax,SS,AGS = 2.84 (SE 15.8%)
+    kkill_ri_ags <- 3.14;  label("Maximum AGS killing rate, RI subpop (1/h)")                           # Table 3: Kmax,RI,AGS = 3.14 (SE 15.9%)
+    kkill_ir_ags <- 2.84;  label("Maximum AGS killing rate, IR subpop (1/h)")                           # Table 3: Kmax,IR,AGS = 2.84 (SE 15.8%)
     kc50_ss_ags <- 16.6;  label("Tobramycin KC50, SS subpop (mg/L)")                                   # Table 3 footnote a: KC50,SS,AGS = 16.6 (SE 17%)
     kc50_ri_ags <- 228;   label("Tobramycin KC50, RI subpop (mg/L)")                                   # Table 3 footnote a: KC50,RI,AGS = 228 (SE 16.7%)
     kc50_ir_ags <- 46.7;  label("Tobramycin KC50, IR subpop (mg/L)")                                   # Table 3 footnote a: KC50,IR,AGS = 46.7 (SE 9.9%)
@@ -110,8 +110,8 @@ Yadav_2017_imipenem_tobramycin_PA001 <- function() {
 
   model({
     k21     <- exp(lk21)
-    cfumax  <- 10^log10cfumax
-    cfu0    <- 10^log10cfu0
+    cfumax  <- 10^log10_cfumax
+    cfu0    <- 10^log10_cfu0
     ic50sig <- 10^log10ic50sig
     k12ss   <- 60 / mgt_ss
     k12ri   <- 60 / mgt_ri
@@ -126,17 +126,17 @@ Yadav_2017_imipenem_tobramycin_PA001 <- function() {
     inh_k12   <- imax_sig12 * csig / (csig + ic50sig)
     om_effect <- 1 - imax_om * cags / (cags + ic50_om)
 
-    kill_ss <- kmax_ipm * cipm^hill_ipm /
+    kill_ss <- kkill_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ss_ipm)^hill_ipm) +
-               kmax_ss_ags * cags^hill_ags /
+               kkill_ss_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ss_ags^hill_ags)
-    kill_ri <- kmax_ipm * cipm^hill_ipm /
+    kill_ri <- kkill_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ri_ipm)^hill_ipm) +
-               kmax_ri_ags * cags^hill_ags /
+               kkill_ri_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ri_ags^hill_ags)
-    kill_ir <- kmax_ipm * cipm^hill_ipm /
+    kill_ir <- kkill_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ir_ipm)^hill_ipm) +
-               kmax_ir_ags * cags^hill_ags /
+               kkill_ir_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ir_ags^hill_ags)
 
     d/dt(bact_susceptible_susceptible1) <-

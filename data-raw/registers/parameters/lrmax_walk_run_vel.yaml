@@ -1,0 +1,22 @@
+names:
+- lrmax_walk_run_vel
+- lrmax_supine_stand_vel
+- lrmax_stair_climb_vel
+type: paper-named-param
+role: 'Log of the maximum velocity a timed-function-test endpoint can reach, in the
+  endpoint''s units (m/s for the 10-m walk/run, tasks per second for supine-to-stand
+  and climb-4-stairs). A member of the `lrmax_<output>` family: the source estimates
+  the attained level, the asymptote of a Chapman-Richards growth term `rmax * (1 -
+  exp(-k_growth * age))`, which a sigmoid Imax decline of age then multiplies. Inside
+  `model()` the bare names are `rmax_<output>`.'
+example_models:
+- Park_2026_DMD_TMW_FFSOL.R
+- Park_2026_DMD_TMW_FFVL.R
+- Park_2026_DMD_STS_FFSOL.R
+- Park_2026_DMD_STS_FFVL.R
+- Park_2026_DMD_CFS_FFSOL.R
+- Park_2026_DMD_CFS_FFVL.R
+notes: 'Not `le0` / `lrbase`: the value is the growth asymptote, never observed directly,
+  because the decline starts before growth has levelled off. Pairs with `lk_growth_<output>`.'
+gloss: canonical log-transformed maximum attainable timed-function-test velocity
+section: Paper-named mechanistic parameters

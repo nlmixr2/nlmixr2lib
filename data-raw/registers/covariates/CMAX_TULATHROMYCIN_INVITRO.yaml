@@ -1,0 +1,29 @@
+names:
+- CMAX_TULATHROMYCIN_INVITRO
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Tulathromycin peak medium concentration after a single dose in an in-vitro
+  dynamic (peristaltic pump) infection model, used as the numerator of the Cmax/MIC99
+  index that drives an antibacterial inhibitory sigmoid Emax PK/PD-index model with
+  no PK compartment. Time-invariant: one value per dose group. Units: equivalently
+  `mg/L`. Document per-model via `covariateData[[CMAX_TULATHROMYCIN_INVITRO]]$units`
+  if a different concentration unit is used.'
+source_aliases:
+- alias: Cmax
+  note: '`Cmax` -- Wang 2024 Materials and methods (''PK/PD analysis'', numerator
+    of `Cmax/MIC99`), Table 1 (absolute values), Table 2 and Figure 5 (as the ratio).'
+  from: bullet
+example_models: Wang_2024_tulathromycin_cmaxmic.R
+notes: 'Reference: set to 0 for the drug-free control so the sigmoid term vanishes
+  and the predicted maximum change in log10 CFU/mL reduces to the zero-exposure value
+  `e0`. Specific scope -- tulathromycin-specific, in-vitro apparatus medium. Member
+  of the `CMAX_<DRUG>` family alongside `CMAX_APTM` and `CMAX_DOXYCYCLINE`; carries
+  the `_INVITRO` matrix suffix to pair with `AUC_TULATHROMYCIN_INVITRO`, since tulathromycin
+  already has serum and ex vivo AUC canonicals and a serum peak must not be supplied
+  here. Unlike `CMAX_DOXYCYCLINE` this is a single-dose value, not a per-interval
+  one. Dividing Wang 2024''s Table 1 Cmax by its MIC99 of 1.4 ug/mL reproduces every
+  Table 2 Cmax/MIC99 value to within 0.01.'
+gloss: canonical for the single-dose peak concentration of tulathromycin in an in-vitro
+  dynamic model
+section: Drug exposure metrics

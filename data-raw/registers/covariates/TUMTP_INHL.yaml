@@ -1,0 +1,23 @@
+names:
+- TUMTP_INHL
+type: binary
+scope: specific
+units: (binary)
+description: '1 = indolent B cell non-Hodgkin lymphoma (iNHL: follicular lymphoma,
+  marginal zone lymphoma and other indolent B-NHL histologies), 0 = aggressive B-NHL
+  (large B cell lymphoma, mantle cell lymphoma). Time-fixed per subject.'
+reference_category: 0 = aggressive B-NHL (large B cell lymphoma or mantle cell lymphoma).
+source_aliases:
+- alias: iNHL
+  note: '`iNHL`, `iNHL lymphoma subtype` -- Sinnollareddy 2026 (supplementary Table
+    S2 row ''iNHL subtype effect on kint''; lymphoma subtype rows LBCL / iNHL / MCL
+    in supplementary Table S1).'
+  from: bullet
+example_models: Sinnollareddy_2026_epcoritamab.R
+notes: 'Follows the `TUMTP_<type>` decomposition family. Broader than `TUMTP_FL`:
+  follicular lymphoma is the dominant but not the only indolent histology in the source
+  (EPCORE NHL-1 expansion: 152 iNHL of whom 126 FL), so use `TUMTP_FL` when a paper
+  names follicular lymphoma alone and `TUMTP_INHL` when it pools the indolent histologies.
+  Distinct from `TUMTP_BCL` (Gibiansky 2014 residual B cell lymphoma pool).'
+gloss: canonical for indolent non-Hodgkin lymphoma subtype indicator
+section: Oncology

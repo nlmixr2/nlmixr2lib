@@ -1,0 +1,17 @@
+names:
+- bdcq
+role: Bisdesethylchloroquine (didesethylchloroquine), the fully N-dealkylated primary-amine
+  metabolite of both chloroquine and hydroxychloroquine, formed by sequential dealkylation
+  through desethylchloroquine or desethylhydroxychloroquine. Conversion is 1:1 molar;
+  from hydroxychloroquine the molar correction is `MW_BDCQ / MW_HCQ = 263.77 / 335.87
+  = 0.7853` (from chloroquine, `263.77 / 319.87 = 0.8246`).
+source_aliases:
+- alias: BDCQ
+  note: '`BDCQ`, `DiDesCQ`, `didesethylchloroquine`, `bisdesethylchloroquine` -- publication
+    spellings; same species, no transformation.'
+  from: bullet
+example_models: Alvarez_2022_hydroxychloroquine.R
+notes: The canonical abbreviation follows the dominant literature form `BDCQ`; the
+  paper-local `DiDesCQ` is an alias. The same suffix serves a chloroquine parent.
+gloss: canonical bisdesethylchloroquine suffix
+section: Metabolite / sibling-drug / payload suffixes

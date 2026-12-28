@@ -1,0 +1,31 @@
+names:
+- TUM_BIOLUMINESCENCE
+type: continuous
+scope: general
+units: photons/s
+description: Observed tumour bioluminescence (BLI) of a luciferase-labelled xenograft
+  at enrollment, as the total photon flux from in-vivo imaging after a luciferin injection.
+  A surrogate of tumour burden for tumours that cannot be measured by caliper (orthotopic
+  brain, disseminated or deep-seated xenografts). Per-animal, time-fixed.
+source_aliases:
+- alias: BASE
+  note: '`BASE` / `Baseline` (Husband 2021 Mlxtran regressor and Table 1 covariate
+    equations; observed BLI 1 to 4 days before the first radiation fraction) -- same
+    construct, p/s, no transformation.'
+  from: bullet
+example_models: Husband_2021_radiation_dipg_mouse.R
+notes: 'Reference: used directly as the initial condition of the tumour-BLI state
+  and, in the founding example, as a power covariate referenced to the cohort median,
+  `(TUM_BIOLUMINESCENCE / 843900)^beta`, and as a threshold indicator `TUM_BIOLUMINESCENCE
+  > 4e6`. Kept apart from the volumetric `TUM_VOL` (mm^3) and the diameter-based `TUM_SLD`
+  / `TUMSZ` (mm) because a photon flux has no fixed conversion to volume: it depends
+  on the luciferase expression of the line, the imaging system and the tissue depth
+  of the tumour. A model on another bioluminescent line should not reuse a reference
+  value from a different line. Ratified by the maintainers 2026-12-07 (PMC8213420)
+  over the abbreviated `TUM_BLI`, because new covariate names spell the measure out.
+  Named on the `TUM_<measure>` pattern of `TUM_VOL` / `TUM_SLD` / `TUM_CELLS0` (a
+  baseline tumour-burden measure carried as the initial state) rather than one of
+  the `<X>_BL` / `BL_<X>` / `<X>_BASE` baseline patterns, because the column carries
+  the tumour-burden measure itself.'
+gloss: canonical for tumour bioluminescence total flux at baseline
+section: Oncology

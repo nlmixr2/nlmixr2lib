@@ -1,0 +1,33 @@
+names:
+- rbase_exp_max
+type: paper-named-param
+role: 'Signed magnitude of a non-drug-related, time-on-treatment ("secular") change
+  in a PD baseline level, approached mono-exponentially as time on treatment grows:
+  `TEt <- rbase_exp_max * (1 - exp(-log(2) / rbase_exp_thalf * t))`, where `t` is
+  time on treatment (the half-life `rbase_exp_thalf` is its paired parameter). A positive
+  value is a baseline that drifts upward over treatment, a negative value downward.
+  The additive counterpart on a PD baseline (`rbase`) of the clearance magnitude [[cl_time_max]];
+  the `_exp_` token marks the mono-exponential approach (rather than the sigmoidal
+  `_time_` form of `cl_time_max`), matching the `_exp_` time-varying-clearance family
+  of [[lcl_exp_thalf]].'
+scale: carried bare in `ini()`, signed, and never log-transformed (maintainers' ruling
+  2026-12-01 for `cl_time_max`, applied here). An additive eta on the bare value is
+  `(rbase_exp_max + eta_rbase_exp_max)`; a model that fixes the systematic magnitude
+  to zero but keeps per-subject variability writes `rbase_exp_max <- fixed(0)` with
+  that additive eta in `paper_specific_etas`.
+source_aliases:
+- alias: QTMAX
+  note: '`QTMAX` / `QTcmax` -- Vongjarudech 2025 Equation 1 and Supplement S1 (`THETA(4)`),
+    the maximum QT change at the asymptote of the non-drug secular trend.'
+  from: bullet
+example_models:
+- Vongjarudech_2025_bedaquiline_QTcTBT.R
+- Vongjarudech_2025_bedaquiline_QTcF.R
+notes: Maintainers' ruling 2026-12-24. Named parameter-first / role-token-last on
+  the baseline parameter `rbase`. Distinct from [[cl_time_max]] (sigmoidal-in-time,
+  on clearance) and from the `_exp_famp` fractional families, which carry a dimensionless
+  fraction rather than an absolute signed shift in the state's units. The stem transposes
+  to another baseline parameter by the same rule.
+gloss: canonical signed asymptotic magnitude of a mono-exponential time-on-treatment
+  shift of a PD baseline
+section: Log-transformed structural PK parameters

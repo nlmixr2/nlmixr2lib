@@ -1,0 +1,18 @@
+names:
+- SMOKE_CURRENT
+type: binary
+scope: general
+units: (binary)
+description: 1 = current smoker at baseline, 0 otherwise (former or never smoker).
+  Paired with `SMOKE_NEVER` to encode a 3-level smoking-status categorical with former
+  smoker as the implicit reference (both indicators = 0).
+reference_category: 0 (former smoker, when paired with `SMOKE_NEVER` = 0). The pairing
+  follows the `RACE_<GROUP>` convention for paired indicators.
+example_models:
+- Hwang_2023_monalizumab.R
+- Nassar_2023_paclitaxel_crp.R
+notes: Baseline-only indicator. See also `SMOKE_NEVER` (paired indicator) and `SMOKE`
+  (binary current-vs-non-smoker encoding when the source paper does not split former
+  vs never).
+gloss: canonical for current-smoker indicator (paired with SMOKE_NEVER)
+section: Lifestyle / medical history
