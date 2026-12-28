@@ -1,0 +1,29 @@
+names:
+- DUR_POSTDOSE_FAST
+type: continuous
+scope: general
+units: min
+description: Time, in minutes, from swallowing an oral dose to the first intake of
+  food or of any beverage other than the dosing water, as recorded (or protocol-specified)
+  at each oral administration. Per-dose-record covariate. Continuous counterpart of
+  the binary dose-to-meal indicator `MEAL_DELAY_1H`.
+source_aliases:
+- alias: Tfasting
+  note: '`Tfasting`, "post-dose fasting time" (Overgaard 2021 Eq. 1 and Eq. 12; Table
+    1 rows 15, 30, 60, 120, 240 and 300 min).'
+  from: header
+example_models: Overgaard_2021_semaglutide.R
+notes: 'Reference: continuous; the founding model normalises its effects to 30 min
+  (the labelled dosing instruction for oral semaglutide). Must be strictly positive
+  in that model, whose effects are undefined at 0 min. A dosing-procedure covariate
+  in the `DUR_<event>` duration family (sibling of `DUR_SL_CONTACT`); the units live
+  in the Units field, not the name. General scope because a fixed post-dose fast is
+  a labelled instruction for several oral drugs (oral peptides with absorption enhancers,
+  bisphosphonates, levothyroxine). Distinct from `MEAL_DELAY_1H`, which dichotomises
+  the same interval at 1 h in studies where every subject is fed; a study that records
+  the interval in minutes should carry this column instead. Distinct from the `FED`
+  family (meal presence and composition at dosing) and from `MEAL_PREDOSE_2H` (meal
+  before the dose).'
+gloss: 'canonical for post-dose fasting time: minutes from an oral dose to the first
+  food or beverage'
+section: Formulation / assay / study

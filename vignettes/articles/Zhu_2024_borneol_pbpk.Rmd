@@ -115,15 +115,15 @@ three splanchnic organs that drain into the liver.
 ```{r mass-balance}
 flow_check <- lapply(names(uis), function(sp) {
   th <- uis[[sp]]$theta
-  tissue_sum <- sum(th[c("Qheart", "Qbrain", "Qmuscle", "Qadipose", "Qskin",
-                         "Qkidney", "Qother", "Qhepart", "Qspleen", "Qstomach",
-                         "Qintestine")])
-  liver_in <- sum(th[c("Qhepart", "Qspleen", "Qstomach", "Qintestine")])
+  tissue_sum <- sum(th[c("q_heart_ml", "q_brain_ml", "q_muscle_ml", "q_adipose_ml", "q_skin_ml",
+                         "q_kidney_ml", "q_other_ml", "q_hepatic_artery_ml", "q_spleen_ml", "q_stomach_ml",
+                         "q_intestine_ml")])
+  liver_in <- sum(th[c("q_hepatic_artery_ml", "q_spleen_ml", "q_stomach_ml", "q_intestine_ml")])
   data.frame(
     Species             = sp,
     `Sum of tissue flows` = tissue_sum,
-    `Cardiac output (Table 1)` = unname(th["Qtotal"]),
-    `Difference (%)`    = 100 * (tissue_sum - th["Qtotal"]) / th["Qtotal"],
+    `Cardiac output (Table 1)` = unname(th["qtotal"]),
+    `Difference (%)`    = 100 * (tissue_sum - th["qtotal"]) / th["qtotal"],
     `Total hepatic inflow` = liver_in,
     check.names = FALSE
   )
@@ -153,14 +153,15 @@ correctly.
 ```{r well-stirred}
 well_stirred <- function(ui, organ) {
   th <- ui$theta
-  clint <- unname(th[paste0("CLint", organ)]) * unname(th["BW"])
-  fub   <- unname(th["fup"]) / unname(th["Rb"])
+  clint_name <- c(Liver = "clint_hepatic", Kidney = "clint_renal", Intestine = "clint_intestine")
+  clint <- unname(th[clint_name[[organ]]]) * unname(th["bw"])
+  fub   <- unname(th["fu"]) / unname(th["bpr"])
   q <- switch(organ,
-    Liver     = sum(th[c("Qhepart", "Qspleen", "Qstomach", "Qintestine")]),
-    Kidney    = unname(th["Qkidney"]),
-    Intestine = unname(th["Qintestine"])
+    Liver     = sum(th[c("q_hepatic_artery_ml", "q_spleen_ml", "q_stomach_ml", "q_intestine_ml")]),
+    Kidney    = unname(th["q_kidney_ml"]),
+    Intestine = unname(th["q_intestine_ml"])
   )
-  unname(q * fub * clint / (q + fub * clint) / th["BW"])
+  unname(q * fub * clint / (q + fub * clint) / th["bw"])
 }
 
 # Results 3.1.3, mL/min/kg. Dog intestine is absent (no glucuronidation in DIMs).
@@ -285,16 +286,16 @@ tissue_conc <- rat2 |>
   dplyr::transmute(
     time,
     plasma    = Cc,
-    heart     = heart     / (th_rat[["Vheart"]]     * 1e-3),
-    liver     = liver     / (th_rat[["Vliver"]]     * 1e-3),
-    spleen    = spleen    / (th_rat[["Vspleen"]]    * 1e-3),
-    stomach   = stomach   / (th_rat[["Vstomach"]]   * 1e-3),
-    brain     = brain     / (th_rat[["Vbrain"]]     * 1e-3),
-    intestine = intestine / (th_rat[["Vintestine"]] * 1e-3),
-    muscle    = muscle    / (th_rat[["Vmuscle"]]    * 1e-3),
-    lung      = lung      / (th_rat[["Vlung"]]      * 1e-3),
-    adipose   = adipose   / (th_rat[["Vadipose2"]]  * 1e-3),
-    kidney    = kidney    / (th_rat[["Vkidney"]]    * 1e-3)
+    heart     = heart     / (th_rat[["v_heart_ml"]]     * 1e-3),
+    liver     = liver     / (th_rat[["v_liver_ml"]]     * 1e-3),
+    spleen    = spleen    / (th_rat[["v_spleen_ml"]]    * 1e-3),
+    stomach   = stomach   / (th_rat[["v_stomach_ml"]]   * 1e-3),
+    brain     = brain     / (th_rat[["v_brain_ml"]]     * 1e-3),
+    intestine = intestine / (th_rat[["v_intestine_ml"]] * 1e-3),
+    muscle    = muscle    / (th_rat[["v_muscle_ml"]]    * 1e-3),
+    lung      = lung      / (th_rat[["v_lung_ml"]]      * 1e-3),
+    adipose   = adipose   / (th_rat[["v_adipose_extravascular_ml"]]  * 1e-3),
+    kidney    = kidney    / (th_rat[["v_kidney_ml"]]    * 1e-3)
   ) |>
   tidyr::pivot_longer(-time, names_to = "tissue", values_to = "conc") |>
   dplyr::filter(!dplyr::near(time, 0), conc > 1e-12)

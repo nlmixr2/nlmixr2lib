@@ -1,0 +1,32 @@
+names:
+- SNP_ABCB1_RS3842
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *ABCB1* rs3842 single-nucleotide polymorphism
+  (c.4036A>G; in the 3' untranslated region of the ABCB1 / MDR1 / P-glycoprotein gene).
+  1 = subject carries at least one G (mutant) allele (heterozygous AG or homozygous
+  GG; pooled because the source paper reports the same effect for heterozygotes and
+  homozygotes); 0 = homozygous wild-type (AA). Time-fixed per subject (germline genotype).
+reference_category: 0 (homozygous wild-type AA).
+example_models: Mukonzo_2009_efavirenz.R
+notes: 'Distinct from `SNP_ABCB1_RS1045642` (a different SNP at c.3435C>T in exon
+  26 that affects P-glycoprotein expression / function) and from `ABCB1_HAP_TTT` (the
+  multi-SNP haplotype across rs1128503 / rs2032582 / rs1045642 jointly); use `SNP_ABCB1_RS3842`
+  only when the source paper genotypes the c.4036A>G variant in the 3'' UTR. Mukonzo
+  2009 selected rs3842 from a panel of 13 ABCB1 SNPs as a "previously uncharacterised
+  polymorphism" predicted to have potential regulatory function by bioinformatics
+  tools (Mukonzo 2009 Table 1 ''Relevance'' = ''Undetermined'' at extraction time);
+  the modeled +25.7% effect on relative bioavailability was the strongest single-SNP
+  signal among the 13 ABCB1 candidates in the Mukonzo 2009 backward-elimination step.
+  Heterozygote and homozygote G-carriers are pooled in Mukonzo 2009 because the paper
+  explicitly groups them (Results: "Mutant homozygote and heterozygote individuals
+  for ABCB1 rs3842 exhibited 26% greater efavirenz bioavailability than wild-type
+  carriers"); future extractions that estimate separate het / hom effects should register
+  paired `SNP_ABCB1_RS3842_HET` and `SNP_ABCB1_RS3842_HOM` indicators following the
+  `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM` precedent. The Mukonzo 2009 Discussion
+  notes that the rs3842 minor-allele frequency is >20% in Asians, Europeans, and Sub-Saharan
+  Africans according to dbSNP, so the canonical may have broad applicability once
+  additional papers ratify the same encoding.'
+gloss: canonical for ABCB1 rs3842 (c.4036A>G, 3' UTR) mutant allele carrier indicator
+section: Pharmacogenomic SNPs

@@ -80,8 +80,8 @@ The structural model (Bulitta 2010 Figure 1) has three pieces:
    mechanism that produces the *inoculum effect*: at high CFUo, signal
    molecules saturate inhibition and colistin killing is markedly attenuated.
 
-The drug colistin concentration `Ccolistin` (mg/L) and cation concentration
-`Ccations` (umol/L) are external time-varying covariates supplied from the
+The drug colistin concentration `CONC_COLISTIN_MGL` (mg/L) and cation concentration
+`CONC_DIVALENT_CATION_UM` (umol/L) are external time-varying covariates supplied from the
 data; the model has no human PK component.
 
 # Source trace
@@ -165,7 +165,7 @@ back-derivation -- no information loss.
 
 # Helper: build a time-kill scenario
 
-The static time-kill design holds `Ccolistin` and `Ccations` constant over
+The static time-kill design holds `CONC_COLISTIN_MGL` and `CONC_DIVALENT_CATION_UM` constant over
 the 24 h window. The helper below builds an `et()` event table for an
 arbitrary combination of colistin concentration, cation concentration, and
 initial inoculum. The initial inoculum is overridden via the `params`
@@ -189,8 +189,8 @@ build_scenario <- function(mod, label, log10_cfu0, ccolistin,
   ev <- rxode2::et(amt = 0, cmt = "bact_slag", time = 0)
   ev <- rxode2::et(ev, times)
   ev <- as.data.frame(ev)
-  ev$Ccolistin <- ccolistin
-  ev$Ccations  <- ccations
+  ev$CONC_COLISTIN_MGL <- ccolistin
+  ev$CONC_DIVALENT_CATION_UM  <- ccations
   params <- mod$theta
   params["log10_cfu0"] <- log10_cfu0
   out <- as.data.frame(rxode2::rxSolve(mod, events = ev, params = params))
@@ -379,7 +379,7 @@ Bulitta 2010 Figure 7 shows the impact of cation concentration on colistin
 killing: EDTA-chelated broth enhances colistin killing (panel A), addition
 of cations (panels C-E) progressively inhibits it. We replicate the
 qualitative trend at 10^6 CFUo and a representative colistin concentration
-of 16 mg/L by varying `Ccations`.
+of 16 mg/L by varying `CONC_DIVALENT_CATION_UM`.
 
 ```{r figure-7-cations, fig.width = 7, fig.height = 4}
 # Five cation conditions per Bulitta 2010 Methods bullet (iii)
@@ -438,7 +438,7 @@ ggplot(panels_cat, aes(time, log_cfu, color = scenario)) +
   with the SUPPLEMENTED sum 0.514 mmol/L Mg2+ + 0.624 mmol/L Ca2+ = 1.138
   mmol/L (the EC50 estimate absorbs the difference between supplemented and
   free-ion concentrations). Users simulating the EDTA / cation-chelated
-  experiments should set `Ccations` to the free-ion estimate (60 umol/L).
+  experiments should set `CONC_DIVALENT_CATION_UM` to the free-ion estimate (60 umol/L).
 * **No PKNCA validation.** This is an in-vitro PD model with constant drug
   concentrations and no PK; NCA parameters (Cmax / Tmax / AUC / half-life)
   do not apply. Validation here consists of replicating published time-kill

@@ -1,0 +1,20 @@
+names:
+- tfvdp
+role: Tenofovir diphosphate active intracellular metabolite suffix.
+example_models:
+- Chen_2016_tenofovir_emtricitabine.R
+- Yu_2026_tenofovir.R
+- Burns_2015_tenofovir.R
+- Leung_2023_tenofovir.R
+- Srinivasula_2023_tenofovir_kinase_monkey_pbpk.R
+- Srinivasula_2023_tenofovir_lnmcuptake_monkey_pbpk.R
+notes: 'Prefer the matrix-qualified `pbmc_tfvdp` / `rbc_tfvdp` form over the bare
+  `tfvdp`: tenofovir diphosphate is assayed in more than one cell type, the two compartments
+  have materially different kinetics, and `pbmc` / `rbc_<analyte>` are themselves
+  canonical so the qualified name validates natively without a per-model escape hatch.
+  The paired rate-constant names take a SINGLE suffix (`kmet_tfvdp`, `kel_tfvdp`)
+  rather than repeating the matrix, because `.isPkParam()` strips only one suffix
+  and a two-layer `kel_pbmc_tfvdp` would pass compartment validation but fail parameter
+  validation.'
+gloss: canonical tenofovir diphosphate suffix
+section: Per-paper additions (2026-05-28 naming audit)

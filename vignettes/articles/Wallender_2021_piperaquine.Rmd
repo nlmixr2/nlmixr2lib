@@ -95,7 +95,7 @@ Per-parameter provenance is also recorded as an in-file comment beside each
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lcl` (CL/F, fully mature) | 867 L/day | Table 2, Clearance |
-| `ltm50_cl` | 96 weeks | Table 2, theta Post menstrual age EC50 |
+| `ltmat50` | 96 weeks | Table 2, theta Post menstrual age EC50 |
 | `lvc` | 592 L | Table 2, Volume of central compartment |
 | `lq` | 511 L/day | Table 2, Intercompartmental clearance 1 |
 | `lvp` | 7240 L | Table 2, Volume of peripheral compartment 1 |

@@ -1,0 +1,275 @@
+---
+title: "Target-site PK/PD of ceftaroline and lefamulin against MRSA (van Os 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Target-site PK/PD of ceftaroline and lefamulin against MRSA (van Os 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+van Os and colleagues compared the target-site antimicrobial effect of two
+antibiotics against methicillin-resistant *Staphylococcus aureus* (MRSA) by
+integrating clinical microdialysis pharmacokinetics in plasma and soft tissue,
+*in vitro* time-kill pharmacodynamics, and MRSA MIC distributions. This article
+packages the components the paper developed *de novo*, as four model files tied
+together here:
+
+```{r models}
+lef_pk <- readModelDb("vanOs_2024_lefamulin_pk")
+lef_pd <- readModelDb("vanOs_2024_lefamulin_pd")
+cef_pd <- readModelDb("vanOs_2024_ceftaroline_pd")
+lef_pkpd <- readModelDb("vanOs_2024_lefamulin_pkpd")
+```
+
+* `vanOs_2024_lefamulin_pk` -- the lefamulin target-site population PK model
+  (Table 1): three plasma compartments and two interstitial-space-fluid (ISF)
+  tissue compartments, each with a deep peripheral, fitted on unbound
+  concentrations from a microdialysis study of twelve healthy volunteers.
+* `vanOs_2024_lefamulin_pd` and `vanOs_2024_ceftaroline_pd` -- the *in vitro*
+  MRSA time-kill PD models (Table 3): a bacterial population killed by a
+  sigmoidal E~max~ function of the applied well concentration, with the MIC
+  entering the EC50 through a power function. Ceftaroline adds a
+  concentration-driven adaptive-resistance compartment and a zero-order
+  degradation of the well concentration; the two models share the
+  bacteria-related growth parameters.
+* `vanOs_2024_lefamulin_pkpd` -- the coupled lefamulin model: the Table 1 PK
+  drives three independent bacterial populations (one per unbound site
+  concentration) so one solve reproduces the plasma- versus soft-tissue-driven
+  bacterial response of Figures 4, 5 and S6.
+
+The paper's ceftaroline **clinical** target-site PK is adopted from Helfer et
+al. 2022 (doi:10.1128/aac.00741-22), which is not on disk; the coupled clinical
+ceftaroline model is therefore a follow-up gated on that source and is not
+packaged here (see Assumptions and deviations).
+
+* Citation: `r rxode2::rxode(lef_pk)$reference`
+* Article: <https://doi.org/10.1016/j.ijantimicag.2024.107148>
+
+# Population
+
+The pharmacodynamic layer is *in vitro*: six MRSA isolates (ATCC 33592,
+DSM 23622 and four clinical soft-tissue-infection strains) with lefamulin MICs
+0.06-0.25 mg/L and ceftaroline MICs 0.25-2 mg/L (Table 2), covering 92% and 93%
+of the lefamulin and ceftaroline MIC values reported for MRSA by EUCAST. The
+lefamulin PK model was built from twelve healthy volunteers given a single
+150 mg 1 h intravenous infusion, with plasma and subcutaneous/muscle
+microdialysis over 24 h.
+
+```{r population}
+str(lef_pk()$population, max.level = 1)
+```
+
+# Source trace
+
+| Component | Source | Model parameter(s) |
+|---|---|---|
+| Lefamulin 3-compartment plasma PK | Table 1; Suppl. Eq. lefamulin PK | `lcl`, `lvc`, `lq`, `lvp`, `lq2`, `lvp2` |
+| Lefamulin soft-tissue distribution | Table 1 | `lqsub`, `vsub`, `lq_muscle`, `v_muscle_interstitial`, `lqsub_deep`, `vsub_deep`, `lq_muscle_deep`, `v_muscle_deep` |
+| Lefamulin saturable protein binding (output transform) | Table 1 | `pbmax`, `kd` |
+| Sigmoidal E~max~ kill + MIC power | Table 3; Suppl. Eq. PD | `emax`, `ec50`, `hill`, `gamma` |
+| Adaptive resistance + degradation (ceftaroline) | Table 3; Suppl. Eq. PD | `kar`, `armax`, `kdeg` |
+| Shared bacterial growth | Table 3 | `log10_cfu0`, `kg`, `log10_cfumax` |
+| Residual error | Table 1, Table 3 | `propSd*`, `addSd*` |
+
+```{r source-trace}
+rxode2::rxode(lef_pd)$iniDf[, c("name", "est")]
+```
+
+# Clinical pharmacokinetics: reproducing Supplementary Figure S2
+
+The lefamulin PK model reproduces the unbound concentration-time profiles of the
+standard 150 mg q12h 1 h infusion (Supplementary Figure S2). We zero the random
+effects for the typical-value profile. Observation records carry `dvid = 1` to
+select an endpoint; all model variables (`Cc`, `Csub`, `Cmus`) are returned.
+
+```{r pk-sim}
+pkEvents <- function(amt, times = seq(0, 24, by = 0.1)) {
+  dose <- as.data.frame(rxode2::et(amt = amt, dur = 1, ii = 12, addl = 1, cmt = "central"))
+  obs <- as.data.frame(rxode2::et(times, cmt = "central"))
+  obs$dvid <- 1
+  dplyr::arrange(dplyr::bind_rows(dose, obs), time, dplyr::desc(evid))
+}
+
+pk <- rxode2::rxSolve(rxode2::zeroRe(lef_pk), pkEvents(150)) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::transmute(time, Plasma = Cc, Subcutis = Csub, Muscle = Cmus) |>
+  tidyr::pivot_longer(c(Plasma, Subcutis, Muscle), names_to = "Site", values_to = "Conc")
+
+ggplot(pk, aes(time, Conc, colour = Site)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (h)", y = "Unbound lefamulin concentration (mg/L)",
+       title = "Replicates the lefamulin panels of Supplementary Figure S2") +
+  theme_bw()
+```
+
+```{r pk-checks}
+peaks <- pk |> dplyr::group_by(Site) |> dplyr::summarise(peak = max(Conc), .groups = "drop")
+peaks
+
+trapz <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+pen <- pk |>
+  tidyr::pivot_wider(names_from = Site, values_from = Conc) |>
+  dplyr::summarise(Subcutis = trapz(time, Subcutis) / trapz(time, Plasma),
+                   Muscle = trapz(time, Muscle) / trapz(time, Plasma))
+pen
+
+stopifnot(
+  # Unbound plasma peak ~0.43 mg/L (Fig S2).
+  abs(peaks$peak[peaks$Site == "Plasma"] - 0.43) < 0.05,
+  # AUC tissue-penetration ratios, Results 3.2: both 0.94 for lefamulin.
+  abs(pen$Subcutis - 0.94) < 0.03,
+  abs(pen$Muscle - 0.94) < 0.03
+)
+```
+
+# In vitro pharmacodynamics: reproducing Figure 3
+
+The two *in vitro* PD models reproduce the time-kill VPCs of Figure 3. We drive
+each with the applied well concentration (`CONC_<DRUG>_MGL`) at multiples of a
+representative isolate MIC, plus a growth control, and read the log~10~ CFU/mL
+at 24 h.
+
+```{r pd-invitro}
+invitroEvents <- function(conc_name, conc, mic, times = seq(0, 24, by = 0.5)) {
+  ev <- as.data.frame(rxode2::et(times, cmt = "bacteria"))
+  ev$dvid <- 1
+  ev[[conc_name]] <- conc
+  ev$MIC <- mic
+  ev
+}
+
+# Lefamulin isolate MIC 0.25; ceftaroline isolate MIC 0.5. Multiples of MIC.
+mults <- c(0, 1, 4, 8)
+lefRows <- lapply(mults, function(m) {
+  s <- rxode2::rxSolve(rxode2::zeroRe(lef_pd), invitroEvents("CONC_LEFAMULIN_MGL", m * 0.25, 0.25))
+  data.frame(Drug = "Lefamulin", mult = m, time = s$time, log_cfu = s$log_cfu)
+})
+cefRows <- lapply(mults, function(m) {
+  s <- rxode2::rxSolve(rxode2::zeroRe(cef_pd), invitroEvents("CONC_CEFTAROLINE_MGL", m * 0.5, 0.5))
+  data.frame(Drug = "Ceftaroline", mult = m, time = s$time, log_cfu = s$log_cfu)
+})
+pdCurves <- dplyr::bind_rows(lefRows, cefRows)
+
+ggplot(pdCurves, aes(time, log_cfu, colour = factor(mult))) +
+  geom_line() +
+  facet_wrap(~Drug) +
+  labs(x = "Time (h)", y = expression(log[10] * " CFU/mL"),
+       colour = "x MIC", title = "Replicates Figure 3 of van Os 2024 (typical-value time-kill)") +
+  theme_bw()
+```
+
+```{r pd-invitro-checks}
+end24 <- pdCurves |>
+  dplyr::group_by(Drug, mult) |>
+  dplyr::summarise(log_cfu = dplyr::last(log_cfu), .groups = "drop")
+end24
+
+gc_lef <- end24$log_cfu[end24$Drug == "Lefamulin" & end24$mult == 0]
+gc_cef <- end24$log_cfu[end24$Drug == "Ceftaroline" & end24$mult == 0]
+kill_lef <- end24$log_cfu[end24$Drug == "Lefamulin" & end24$mult == 8]
+kill_cef <- end24$log_cfu[end24$Drug == "Ceftaroline" & end24$mult == 8]
+
+stopifnot(
+  # Growth control reaches the shared Bmax of 8.57 log10 CFU/mL.
+  abs(gc_lef - 8.57) < 0.1,
+  abs(gc_cef - 8.57) < 0.1,
+  # High exposure kills below the inoculum (5.87 log10) for both drugs,
+  kill_lef < 5.87, kill_cef < 5.87,
+  # and ceftaroline (Emax 2.37) kills deeper than lefamulin (Emax 1.19).
+  kill_cef < kill_lef
+)
+```
+
+# Coupled lefamulin PK-PD: reproducing Figure 4
+
+The coupled model drives three independent bacterial populations from the
+unbound lefamulin concentration in plasma, subcutaneous ISF and muscle ISF. We
+read the log~10~-change in CFU at 24 h across MIC values; the lefamulin panel of
+Figure 4 shows the effect is greatest at soft-tissue concentrations and least in
+plasma.
+
+```{r pkpd-sim}
+pkpdDelta <- function(mic) {
+  ev <- pkEvents(150, times = seq(0, 24, by = 0.1))
+  ev$MIC <- mic
+  ev <- dplyr::arrange(ev, time, dplyr::desc(evid))
+  s <- rxode2::rxSolve(rxode2::zeroRe(lef_pkpd), ev)
+  s <- s[nrow(s), ]
+  data.frame(MIC = mic, Plasma = s$log_cfu_plasma - 6,
+             Subcutis = s$log_cfu_subcutis - 6, Muscle = s$log_cfu_muscle - 6)
+}
+
+pkpd <- do.call(rbind, lapply(c(0.03, 0.06, 0.125, 0.25), pkpdDelta)) |>
+  tidyr::pivot_longer(c(Plasma, Subcutis, Muscle), names_to = "Site", values_to = "dLog10CFU")
+
+ggplot(pkpd, aes(factor(MIC), dLog10CFU, colour = Site, group = Site)) +
+  geom_line() + geom_point() +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  labs(x = "MIC (mg/L)", y = expression(Delta * log[10] * " CFU/mL at 24 h"),
+       title = "Replicates the lefamulin panel of Figure 4 (typical-value medians)") +
+  theme_bw()
+```
+
+```{r pkpd-table}
+pkpd |> tidyr::pivot_wider(names_from = Site, values_from = dLog10CFU) |> dplyr::arrange(MIC)
+```
+
+```{r pkpd-checks}
+mic90 <- pkpd |> tidyr::pivot_wider(names_from = Site, values_from = dLog10CFU) |>
+  dplyr::filter(MIC == 0.125)
+stopifnot(
+  # Lefamulin is most effective at soft-tissue concentrations, least in plasma.
+  mic90$Muscle < mic90$Plasma,
+  mic90$Subcutis < mic90$Plasma,
+  # Net growth near the Bmax ceiling at the MRSA MIC90 of 0.125 mg/L.
+  max(pkpd$dLog10CFU) < (8.57 - 6) + 0.1
+)
+```
+
+# Assumptions and deviations
+
+* **Ceftaroline clinical coupled model is not packaged (upstream dependency).**
+  van Os 2024 adopts the ceftaroline target-site PK from Helfer et al. 2022
+  (Antimicrob Agents Chemother 66:e00741-22, doi:10.1128/aac.00741-22), whose
+  parameter estimates are not reproduced in van Os 2024 and are not on disk. The
+  coupled clinical ceftaroline model (the ceftaroline curves of Figures 4, 5 and
+  S6) is therefore left as a follow-up to be packaged once that source is
+  available; the ceftaroline **in vitro** PD model, fitted by van Os 2024 itself
+  (Table 3), is packaged here.
+* **Lefamulin central compartment holds the unbound amount.** The lefamulin PK
+  model is parameterised and fitted on unbound concentrations (Table 1 note).
+  The full 150 mg dose enters the central compartment, `Cc = central / vc` is the
+  unbound plasma concentration, and the saturable binding relationship
+  `Ct = Cc + PBmax*Cc/(KD+Cc)` is an output-only transform for total plasma
+  concentration. This reading reproduces the unbound plasma peak (~0.43 mg/L),
+  the tissue peaks of Figure S2, and the penetration ratios above.
+* **In vitro drug concentration as a covariate.** The time-kill PD models take
+  the applied well concentration as the covariate `CONC_<DRUG>_MGL`. Lefamulin
+  was stable over 24 h (degradation fixed to zero), so the concentration is
+  static and drives the kill function directly. Ceftaroline degrades, so the
+  covariate is the initial concentration, the drug state is initialised at it,
+  and it declines by the fitted zero-order rate `dC/dt = kdeg * CONC`.
+* **In vitro inoculum.** The time-kill models start at the fitted CFUt0 of
+  5.87 log10 CFU/mL (Table 3). The coupled clinical simulations instead start at
+  10^6^ CFU/mL (Methods 2.7).
+* **Three parallel bacterial populations in the coupled model.** The paper ran a
+  separate simulation per driving site; the packaged coupled model carries three
+  non-interacting bacterial populations (one per site) so a single solve yields
+  the plasma-, subcutaneous- and muscle-driven responses. The three site outputs
+  share the single Table 3 residual standard deviation, encoded as three equal
+  parameters because each nlmixr2 endpoint needs its own error parameter.
+* **Typical-value medians.** The figures here zero the random effects; the
+  paper's VPCs and Figure 4 medians carry the fitted variability, so the
+  typical-value curves sit close to, but not exactly on, the published medians,
+  especially near the Bmax growth ceiling.

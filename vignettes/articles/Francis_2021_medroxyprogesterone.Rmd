@@ -1,0 +1,572 @@
+---
+title: "Medroxyprogesterone acetate (Francis 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Medroxyprogesterone acetate (Francis 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+# Two expected warnings are muffled, each by its exact text: the per-occasion
+# etas enter through occasion-indicator sums, which rxode2 reports as
+# non-mu-referenced (expected for this IOV encoding), and solves of the
+# typical-value model draw no random effects.
+muffle_known <- function(expr) {
+  withCallingHandlers(
+    expr,
+    warning = function(w) {
+      msg <- conditionMessage(w)
+      if (grepl("non-mu referenced", msg, fixed = TRUE) ||
+        grepl("without 'omega'", msg, fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+mod <- muffle_known(rxode2::rxode2(readModelDb("Francis_2021_medroxyprogesterone")))
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: [doi:10.1002/cpt.2324](https://doi.org/10.1002/cpt.2324) (open
+  access; the supplement holds the authors' final NONMEM control stream)
+
+Depot medroxyprogesterone acetate (DMPA, Depo-Provera) is a 150 mg
+intramuscular microcrystalline suspension given every 12 weeks for
+contraception. Medroxyprogesterone acetate (MPA) is a CYP3A4 substrate, so
+antiretroviral and antituberculosis drugs that induce or inhibit CYP3A4 may
+push MPA below the 0.1 ng/mL concentration thought necessary to suppress
+ovulation. Francis 2021 pooled three ACTG trials to build a semimechanistic
+model of MPA release and disposition and quantified those drug-drug
+interactions.
+
+# Population
+
+The analysis pooled 744 plasma MPA concentrations from 138 women of
+childbearing potential living with HIV in ACTG A5093 (USA; DMPA alone or with
+nelfinavir-, efavirenz- or nevirapine-based ART), A5283 (USA; lopinavir/ritonavir-based
+ART) and A5338 (South Africa, Zimbabwe, Botswana, Kenya; efavirenz-based ART
+with continuation-phase rifampicin + isoniazid). Each received a single 150 mg
+intramuscular DMPA injection at entry, with samples pre-dose and at 2, 4, 6, 8,
+10 and 12 weeks. Median body weight was 62.5 kg (range 41.0-125.0) and median
+age 34 years (range 15-47) (Table 1). Assay LLOQs were 0.02 ng/mL (A5093,
+A5283) and 0.078 ng/mL (A5338).
+
+The same information is available programmatically via
+`readModelDb("Francis_2021_medroxyprogesterone")()$population`.
+
+# Model structure
+
+* The fraction `frel` (Ffast, 24%) of each injection is immediately available
+  in the absorption depot (`depot`), which empties into `central` at `ka`
+  (0.578 1/day; half-life 1.19 days).
+* The remaining `1 - frel` (Fslow, 76%) dissolves from the crystals through a
+  Savic transit chain (MTT 11.6 days, 0.954 compartments; analytic gamma
+  input) into a slow-release depot (`depot2`), which empties into `depot` at
+  the final release rate constant `krel` (0.0193 1/day; half-life 36 days).
+  Because `krel` is the slowest rate, the terminal phase is release-limited
+  (flip-flop kinetics).
+* One-compartment disposition, CL/F 47.2 L/h and V/F 8910 L at 62.5 kg,
+  allometrically scaled (exponent 0.75 on CL, 1 on V).
+* CL/F is changed by nelfinavir (-15.8%), efavirenz (+24.7%),
+  lopinavir/ritonavir (-28.7%) and rifampicin/isoniazid + efavirenz (+52.4%);
+  lopinavir/ritonavir also raises `krel` by 107%.
+* BSV on CL/F; per-injection BOV on `krel`, MTT and the logit of `frel`.
+* Combined additive + proportional residual error; the additive SD is 20% of
+  the assay LLOQ plus an estimated 0.0147 ng/mL.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The authors'
+final NONMEM control stream (Supporting Information, "NONMEM code") was read
+alongside Table 2.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | log(47.2 L/h) | Table 2 CL; NONMEM THETA(1) |
+| `lvc` | log(8910 L) | Table 2 V; NONMEM THETA(2) |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed), reference 62.5 kg | Methods; Table 2 footnote a; NONMEM `TVWT = 62.5` |
+| `lka` | log(0.578 / 24 1/h) | Table 2 Ka = 0.578 1/day |
+| `logitfrel` | logit(0.24) | Table 2 Ffast = 24% (Fslow = 76%); Results text |
+| `lmtt` | log(11.6 x 24 h) | Table 2 MTT = 11.6 days |
+| `lntr` | log(0.954) | Table 2 number of transit compartments; NONMEM THETA(14) |
+| `lkrel` | log(0.0193 / 24 1/h) | Table 2 Krelease = 0.0193 1/day |
+| `e_conmed_nelfinavir_cl` | -0.158 | Table 2; NONMEM THETA(9) |
+| `e_conmed_efv_cl` | 0.247 | Table 2; NONMEM THETA(10) |
+| `e_conmed_lpv_cl` | -0.287 | Table 2; NONMEM THETA(12) |
+| `e_conmed_rif_efv_cl` | 0.524 | Table 2; NONMEM THETA(13) |
+| `e_conmed_lpv_krel` | 1.07 | Table 2 (+107%); NONMEM THETA(18) |
+| `propSd` | 0.177 | Table 2; NONMEM THETA(7) with `$SIGMA 1 FIX` |
+| `addSd` | 0.0147 ng/mL | Table 2 and footnote d; NONMEM THETA(8) |
+| `etalcl` | 0.0587 | NONMEM `$OMEGA` BSV CL; Table 2 24.2% |
+| `etaiov_krel_*` | 0.592 | NONMEM `$OMEGA` BOVKSF; Table 2 76.9% |
+| `etaiov_mtt_*` | 0.207 | NONMEM `$OMEGA` BOVMTT; Table 2 45.5% |
+| `etaiov_logitfrel_*` | 0.204 | NONMEM `$OMEGA` BOVF1; Table 2 prints 0.203 |
+| Additive SD `0.2 * LLOQ + addSd` | 0.0187 / 0.0303 ng/mL | Table 2 footnote d; NONMEM `ADD = 0.2*LLOQ + THETA(8)` |
+| `d/dt(depot2)` gamma input, `ktr = (ntr + 1) / mtt` | n/a | NONMEM `$PK` / `$DES` transit block; Figure 1 |
+| `d/dt(depot)`, `d/dt(central)` | n/a | NONMEM `$DES` `DADT(1)`, `DADT(3)`; Figure 1 |
+| `Cc = 1000 * central / vc` | n/a | NONMEM `F1 = BIO_FAST*1000`, `IPRED = A(3)/V` (mg dose, ng/mL) |
+
+# Simulation helpers
+
+```{r helpers}
+arms <- tibble::tribble(
+  ~arm, ~CONMED_NELFINAVIR, ~CONMED_EFV, ~CONMED_RIF, ~CONMED_LPV, ~LLOQ,
+  "DMPA alone", 0, 0, 0, 0, 0.02,
+  "DMPA & NFV", 1, 0, 0, 0, 0.02,
+  "DMPA & EFV", 0, 1, 0, 0, 0.02,
+  "DMPA & NVP", 0, 0, 0, 0, 0.02,
+  "DMPA & LPV/r", 0, 0, 0, 1, 0.02,
+  "DMPA & anti-TB + EFV", 0, 1, 1, 0, 0.078
+)
+
+# One 150 mg injection per entry of `dose_times` (h). Every record carries the
+# occasion (injection number) in force at its time.
+make_events <- function(subj, dose_times, obs_times) {
+  doses <- merge(subj, data.frame(time = dose_times, OCC = seq_along(dose_times)))
+  doses$evid <- 1L
+  doses$amt <- 150
+  doses$cmt <- "depot"
+  obs <- merge(subj, data.frame(time = obs_times))
+  obs$OCC <- pmax(findInterval(obs$time, dose_times), 1L)
+  obs$evid <- 0L
+  obs$amt <- 0
+  obs$cmt <- "central"
+  ev <- rbind(doses, obs[, names(doses)])
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+
+solve_quiet <- function(...) {
+  muffle_known(rxode2::rxSolve(..., returnType = "data.frame"))
+}
+
+mod_typ <- muffle_known(rxode2::zeroRe(mod, "omega"))
+week <- 7 * 24
+t_obs <- c(seq(0, 2 * week, by = 2), seq(2 * week + 6, 12 * week, by = 6))
+```
+
+# Typical profiles (Figure 3)
+
+```{r figure-3}
+subj_3a <- arms |>
+  filter(arm != "DMPA & NVP") |>
+  mutate(
+    arm = ifelse(arm == "DMPA alone", "Control/NVP", sub("DMPA & ", "", arm)),
+    WT = 60,
+    id = row_number(),
+    panel = "(a) 60 kg, by co-medication"
+  )
+subj_3b <- arms |>
+  filter(arm == "DMPA alone") |>
+  select(-arm) |>
+  tidyr::crossing(WT = c(40, 60, 80, 100, 120)) |>
+  mutate(
+    arm = paste0(WT, " kg"),
+    id = 100L + row_number(),
+    panel = "(b) DMPA alone, by body weight"
+  )
+subj_3 <- bind_rows(subj_3a, subj_3b)
+stopifnot(!anyDuplicated(subj_3$id))
+
+sim_3 <- solve_quiet(mod_typ, make_events(subj_3, 0, t_obs), keep = c("arm", "panel"))
+
+# The log axis cannot show the pre-dose zero, so plotting starts at 2 h.
+sim_3 |>
+  filter(time >= 2) |>
+  ggplot(aes(time / week, Cc, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0.1, linetype = "dashed", colour = "grey40") +
+  scale_y_log10(breaks = c(0.1, 0.2, 0.4, 0.8, 1.6, 3.2)) +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  facet_wrap(~panel) +
+  labs(
+    x = "Time from DMPA injection (weeks)", y = "MPA concentration (ng/mL)",
+    colour = NULL, caption = "Replicates Figure 3 of Francis 2021 (typical values)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+The table below compares the typical-value profiles with points the
+maintainers digitised from Figure 3 (curve heights read against the log-scale
+gridlines at 0.1-3.2 ng/mL; reading error about 3-5%). The peak is the
+maximum over the first two weeks.
+
+```{r figure-3-check}
+digitised <- tibble::tribble(
+  ~arm, ~peak, ~c4, ~c12,
+  "Control/NVP", 2.79, 1.39, 0.615,
+  "NFV", 2.93, 1.63, 0.752,
+  "EFV", 2.60, 1.10, 0.479,
+  "LPV/r", 3.07, 3.01, 0.635,
+  "anti-TB + EFV", 2.45, 0.906, 0.380,
+  "40 kg", 4.05, 1.88, 0.820,
+  "60 kg", 2.77, 1.39, 0.617,
+  "80 kg", 2.13, 1.12, 0.502,
+  "100 kg", 1.73, 0.945, 0.428,
+  "120 kg", 1.45, 0.830, 0.375
+)
+
+conc_at <- function(d, t) {
+  v <- d$Cc[d$time == t]
+  if (length(v) != 1L) stop("no unique record at time ", t)
+  v
+}
+model_pts <- sim_3 |>
+  group_by(arm) |>
+  summarise(
+    peak = max(Cc[time <= 2 * week]),
+    c4 = conc_at(pick(time, Cc), 4 * week),
+    c12 = conc_at(pick(time, Cc), 12 * week),
+    .groups = "drop"
+  )
+
+fig3_cmp <- digitised |>
+  pivot_longer(-arm, names_to = "quantity", values_to = "digitised") |>
+  inner_join(
+    model_pts |> pivot_longer(-arm, names_to = "quantity", values_to = "model"),
+    by = c("arm", "quantity")
+  ) |>
+  mutate(pct_diff = 100 * (model - digitised) / digitised)
+stopifnot(nrow(fig3_cmp) == 3 * nrow(digitised))
+
+fig3_cmp |>
+  mutate(
+    quantity = recode(quantity, peak = "Peak", c4 = "Week 4", c12 = "Week 12"),
+    across(c(digitised, model), ~ signif(.x, 3)),
+    pct_diff = round(pct_diff, 1)
+  ) |>
+  rename(
+    "Curve" = arm, "Quantity" = quantity,
+    "Figure 3 (ng/mL)" = digitised, "Model (ng/mL)" = model, "% diff" = pct_diff
+  ) |>
+  knitr::kable(caption = "Typical-value concentrations vs. points digitised from Figure 3.")
+
+# Typical-value solve: no random draw, so the bound is deterministic. A
+# mis-transcribed CL, V, Ffast or DDI factor moves these by tens of percent.
+stopifnot(max(abs(fig3_cmp$pct_diff)) < 10)
+```
+
+# Mass balance and terminal half-life (PKNCA)
+
+The fast and slow fractions together deliver the whole injection, so over a
+long enough single-dose profile `AUC0-inf x CL/F` must return the 150 mg dose.
+The terminal phase is release-limited, so its half-life is `ln 2 / krel`:
+36 days (Table 2 footnote c) without lopinavir/ritonavir and about half that
+with it.
+
+```{r pknca-typical}
+t_long <- c(seq(0, 2 * week, by = 2), seq(2 * week + 12, 80 * week, by = 12))
+subj_mb <- arms |>
+  filter(arm %in% c("DMPA alone", "DMPA & LPV/r")) |>
+  mutate(WT = 62.5, id = row_number(), treatment = arm)
+ev_mb <- make_events(subj_mb, 0, t_long)
+sim_mb <- solve_quiet(mod_typ, ev_mb, keep = "treatment")
+
+conc_mb <- sim_mb |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time, Cc)
+dose_mb <- ev_mb |>
+  filter(evid == 1) |>
+  select(id, treatment, time, amt)
+
+nca_mb <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_mb, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_mb, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+res_mb <- as.data.frame(nca_mb)
+
+pp <- function(trt, code) {
+  v <- res_mb$PPORRES[res_mb$treatment == trt & res_mb$PPTESTCD == code]
+  if (length(v) != 1L) stop("no unique ", code, " for ", trt)
+  v
+}
+cl_typ <- exp(mod$theta[["lcl"]])
+cl_lpv <- cl_typ * (1 + mod$theta[["e_conmed_lpv_cl"]])
+dose_recovered <- c(
+  alone = pp("DMPA alone", "aucinf.obs") * cl_typ / 1000,
+  lpv = pp("DMPA & LPV/r", "aucinf.obs") * cl_lpv / 1000
+)
+dose_recovered
+stopifnot(all(abs(dose_recovered / 150 - 1) < 0.01))
+
+published_hl <- data.frame(treatment = "DMPA alone", half.life = 36 * 24)
+cmp_hl <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_mb, reference = published_hl, by = "treatment",
+  params = "half.life", units = c(half.life = "h"), tolerance_pct = 20
+)
+knitr::kable(cmp_hl, caption = "Terminal half-life: PKNCA on the typical profile vs. ln 2 / Krelease (Table 2).")
+
+hl_alone <- pp("DMPA alone", "half.life")
+hl_lpv <- pp("DMPA & LPV/r", "half.life")
+c(alone_days = hl_alone / 24, lpv_days = hl_lpv / 24)
+stopifnot(
+  abs(hl_alone / (36 * 24) - 1) < 0.05,
+  abs(hl_lpv / (36 * 24 / 2.07) - 1) < 0.05
+)
+```
+
+# Risk of sub-therapeutic exposure at Week 12 (Table 3)
+
+Table 3 reports the percentage of simulated women (n = 10,000 per group)
+below 0.1 ng/mL 12 weeks after one injection, by arm and body weight. At
+Week 12 after a single injection only four random effects matter: BSV on CL
+and the first-occasion BOV on `krel`, MTT and `frel`. They are drawn here by
+quasi-Monte Carlo (200 Halton points per group, bases 2, 3, 5 and 7, mapped to
+normal deviates) and passed to the typical-value model as data columns, so
+the result involves no random number generator and is the same on every
+machine. The percentages are of the predicted concentration (no residual
+error).
+
+```{r table-3}
+halton <- function(n, base) {
+  vapply(seq_len(n), function(i) {
+    f <- 1
+    r <- 0
+    while (i > 0) {
+      f <- f / base
+      r <- r + f * (i %% base)
+      i <- i %/% base
+    }
+    r
+  }, numeric(1))
+}
+n_qmc <- 200
+om <- mod$omega
+eta_names <- c("etalcl", "etaiov_krel_1", "etaiov_mtt_1", "etaiov_logitfrel_1")
+etas <- as.data.frame(mapply(
+  function(nm, b) qnorm(halton(n_qmc, b)) * sqrt(om[nm, nm]),
+  eta_names, c(2, 3, 5, 7)
+))
+etas$k <- seq_len(n_qmc)
+
+subj_t3 <- arms |>
+  tidyr::crossing(WT = c(40, 60, 80, 100, 120)) |>
+  tidyr::crossing(etas) |>
+  mutate(id = row_number())
+ev_t3 <- make_events(subj_t3, 0, 12 * week)
+sim_t3 <- solve_quiet(mod_typ, ev_t3, keep = c("arm", "WT")) |>
+  filter(time == 12 * week)
+stopifnot(nrow(sim_t3) == nrow(subj_t3))
+
+table3 <- tibble::tribble(
+  ~arm, ~`40`, ~`60`, ~`80`, ~`100`, ~`120`,
+  "DMPA alone", 2.31, 2.91, 3.94, 4.23, 4.72,
+  "DMPA & NFV", 1.63, 1.69, 2.50, 2.38, 2.67,
+  "DMPA & EFV", 3.69, 4.99, 5.85, 6.94, 8.03,
+  "DMPA & NVP", 2.25, 3.01, 3.57, 4.39, 4.71,
+  "DMPA & LPV/r", 6.10, 7.61, 7.05, 7.72, 8.80,
+  "DMPA & anti-TB + EFV", 4.87, 6.08, 8.04, 10.58, 12.02
+) |>
+  pivot_longer(-arm, names_to = "WT", values_to = "published") |>
+  mutate(WT = as.numeric(WT))
+
+t3_cmp <- sim_t3 |>
+  group_by(arm, WT) |>
+  summarise(model = 100 * mean(Cc < 0.1), .groups = "drop") |>
+  inner_join(table3, by = c("arm", "WT")) |>
+  mutate(diff = model - published, arm = factor(arm, levels = arms$arm)) |>
+  arrange(arm, WT)
+stopifnot(nrow(t3_cmp) == 30)
+
+t3_cmp |>
+  mutate(cell = sprintf("%.1f (%.2f)", model, published)) |>
+  select(arm, WT, cell) |>
+  pivot_wider(names_from = WT, values_from = cell) |>
+  rename("Arm" = arm) |>
+  knitr::kable(caption = paste(
+    "Percent below 0.1 ng/mL at Week 12 by body weight (kg):",
+    "model, quasi-Monte Carlo (Table 3 in parentheses)."
+  ))
+
+c(mean_abs_diff = mean(abs(t3_cmp$diff)), max_abs_diff = max(abs(t3_cmp$diff)))
+# 200 Halton points resolve 0.5 percentage points. Halving Ffast, dropping a
+# DDI factor or reading the logit-scale BOV of Ffast as an SD each move
+# several cells by more than this.
+stopifnot(mean(abs(t3_cmp$diff)) < 1.5, max(abs(t3_cmp$diff)) < 3)
+```
+
+The model reproduces Table 3 to within about one percentage point on
+average, including the steeper weight gradient on efavirenz and
+rifampicin/isoniazid + efavirenz and the higher risk on lopinavir/ritonavir.
+
+# Variability by arm (Figure 2)
+
+Figure 2 is a VPC of the observed data stratified by study arm. The
+simulation below draws 150 women per arm, with body weight sampled around
+each arm's Table 1 median and truncated to its range, and plots the 5th, 50th
+and 95th percentiles of the predicted concentration.
+
+```{r figure-2}
+rxode2::rxSetSeed(2021)
+wt_tab <- tibble::tribble(
+  ~arm, ~wt_med, ~wt_min, ~wt_max,
+  "DMPA alone", 64.5, 51.8, 107.5,
+  "DMPA & NFV", 74.3, 45.3, 122.9,
+  "DMPA & EFV", 70.5, 41.0, 116.9,
+  "DMPA & NVP", 74.2, 53.1, 125.0,
+  "DMPA & LPV/r", 65.3, 43.5, 110.0,
+  "DMPA & anti-TB + EFV", 53.7, 41.0, 96.0
+)
+n_arm <- 150
+set.seed(2021)
+subj_vpc <- arms |>
+  inner_join(wt_tab, by = "arm") |>
+  tidyr::uncount(n_arm) |>
+  mutate(
+    WT = pmin(pmax(wt_med * exp(rnorm(n(), 0, 0.2)), wt_min), wt_max),
+    id = row_number(),
+    treatment = arm
+  ) |>
+  select(-wt_med, -wt_min, -wt_max)
+t_vpc <- c(seq(0, 2 * week, by = 12), seq(2 * week + 24, 12 * week, by = 24))
+ev_vpc <- make_events(subj_vpc, 0, t_vpc)
+sim_vpc <- muffle_known(rxode2::rxSolve(mod, ev_vpc, keep = "treatment", returnType = "data.frame"))
+stopifnot(!anyNA(sim_vpc$Cc))
+
+sim_vpc |>
+  filter(time >= 12) |>
+  group_by(treatment, time) |>
+  summarise(
+    q05 = quantile(Cc, 0.05), q50 = median(Cc), q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / week, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = 0.1, linetype = "dashed", colour = "blue") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Weeks from DMPA injection", y = "MPA concentration (ng/mL)",
+    caption = "Simulated 5th, 50th and 95th percentiles; compare Figure 2 of Francis 2021."
+  )
+```
+
+PKNCA summarises the simulated single-dose exposure over the 12-week dosing
+interval per arm. The paper reports no NCA, so the table is descriptive.
+
+```{r pknca-vpc}
+conc_vpc <- sim_vpc |>
+  filter(!is.na(Cc)) |>
+  select(id, treatment, time, Cc)
+dose_vpc <- ev_vpc |>
+  filter(evid == 1) |>
+  mutate(treatment = arm) |>
+  select(id, treatment, time, amt)
+nca_vpc <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_vpc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_vpc, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 12 * week, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+))
+as.data.frame(nca_vpc) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(median = signif(median(PPORRES), 3), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  rename(
+    "Arm" = treatment, "Cmax (ng/mL)" = cmax, "Tmax (h)" = tmax,
+    "AUC0-12wk (ng*h/mL)" = auclast
+  ) |>
+  knitr::kable(caption = "Median simulated NCA over the first 12-week dosing interval.")
+```
+
+# Shorter dosing intervals (Supplementary Figure S2)
+
+The authors propose re-dosing every 8 or 10 weeks for women on efavirenz with
+or without antituberculosis treatment. The typical-value troughs below, after
+five injections, show how much a shorter interval raises the trough. The model
+carries only the most recent injection's slow-release input forward (see
+Assumptions); the chunk checks that the slow fraction still in the transit
+chain at the next injection is negligible.
+
+```{r figure-s2}
+ktr_typ <- (exp(mod$theta[["lntr"]]) + 1) / exp(mod$theta[["lmtt"]])
+tail_left <- c(
+  `8 weeks` = pgamma(ktr_typ * 8 * week, exp(mod$theta[["lntr"]]) + 1, lower.tail = FALSE),
+  `12 weeks` = pgamma(ktr_typ * 12 * week, exp(mod$theta[["lntr"]]) + 1, lower.tail = FALSE)
+)
+signif(tail_left, 2)
+stopifnot(tail_left[["8 weeks"]] < 1e-3)
+
+subj_s2 <- arms |>
+  filter(arm %in% c("DMPA alone", "DMPA & EFV", "DMPA & anti-TB + EFV")) |>
+  tidyr::crossing(WT = c(60, 120), tau_wk = c(8, 10, 12)) |>
+  mutate(id = row_number())
+sim_s2 <- bind_rows(lapply(split(subj_s2, subj_s2$tau_wk), function(s) {
+  tau <- s$tau_wk[1] * week
+  solve_quiet(
+    mod_typ, make_events(s, tau * 0:4, seq(0, 5 * tau, by = 12)),
+    keep = c("arm", "WT", "tau_wk")
+  )
+}))
+sim_s2 |>
+  group_by(arm, WT, tau_wk) |>
+  summarise(trough = Cc[time == max(time)], .groups = "drop") |>
+  mutate(trough = signif(trough, 3)) |>
+  pivot_wider(names_from = tau_wk, values_from = trough, names_prefix = "q") |>
+  rename("Arm" = arm, "WT (kg)" = WT, "8-weekly" = q8, "10-weekly" = q10, "12-weekly" = q12) |>
+  knitr::kable(caption = "Typical trough (ng/mL) after the 5th injection, by dosing interval.")
+```
+
+# Assumptions and deviations
+
+- **Ffast.** Table 2 and the Results give Ffast = 24% (Fslow 76%), while the
+  `$THETA` block of the published NONMEM code lists `0.104` for the fast
+  fraction; all the code's other `$THETA` and `$OMEGA` values match Table 2.
+  The model uses 24%: Figure 3's typical profiles (peak about 2.8 ng/mL at
+  half a week for a 60 kg woman) are reproduced within 10% with 24%, whereas
+  0.104 would give a peak of about 1.2 ng/mL, and Table 3 is reproduced above
+  with 24%.
+- **BOV on Ffast.** Table 2 prints 0.203 and labels it a standard deviation
+  in logit space. The NONMEM code gives the variance 0.204, and the code's
+  other BOV and BSV variances are exactly the squares of Table 2's
+  percentages, so 0.203 is read as the variance; the code's 0.204 is used.
+  The Table 3 replication above depends on this reading.
+- **Typographical points in the paper.** The Results give the half-life of
+  the fast absorption as 1.19 hours; Table 2 (1.19 days) and ln 2 / Ka agree
+  on days. The nelfinavir effect is -15.7% in the Results text and -15.8% in
+  Table 2 and the code; -15.8% is used. Some 95% CIs in Table 2 do not bracket
+  their estimates (lopinavir/ritonavir and antituberculosis treatment on CL);
+  only the point estimates are used.
+- **Occasions.** The NONMEM code defines BOV for two occasions (OCC = 2 after
+  the first injection, OCC = 3 after the 12-week re-injection) on Ka (fixed to
+  0), Krelease, MTT and Ffast. The model gives each injection its own occasion
+  (OCC = 1 for the first) with eight slots, all with the same variance; BOV on
+  Ka and BSV on V, both fixed to 0 in the code, are omitted.
+- **Superposition of injections.** The NONMEM code keeps the transit input of
+  up to five past injections running. The model's gamma input uses only the
+  most recent injection (`podo()` / `tad()`). For a typical woman less than
+  0.1% of an injection's slow fraction is still in the transit chain 8 weeks
+  later (chunk above), so the difference is negligible at 8-12 week
+  intervals; it grows for a woman with a long per-occasion MTT.
+- **Antituberculosis treatment.** All participants on rifampicin/isoniazid
+  were also on efavirenz, so only the combined effect (+52.4%) was estimated.
+  It is applied when `CONMED_RIF = 1` and `CONMED_EFV = 1`, replacing the
+  efavirenz-alone effect; `CONMED_RIF = 1` without efavirenz carries no
+  effect because the paper could not estimate one.
+- **Nevirapine** was tested and its effect on CL fixed to 0, so a
+  nevirapine-treated woman is simulated at the reference.
+- **Residual error.** The additive SD uses the record's assay LLOQ, supplied
+  as the `LLOQ` covariate. The extra LLOQ/2 inflation the authors applied to
+  BLQ-imputed samples is an estimation device and is not part of the model.
+- **Simulation cohorts.** Table 3 was simulated with 10,000 women per group;
+  the replication above uses 200 quasi-random points per group and ignores
+  residual error. The Figure 2 cohort samples body weight log-normally (SD
+  0.2 on the log scale) around each arm's Table 1 median, truncated to the
+  arm's range.
+- No erratum or correction notice was found for this article (Europe PMC
+  record checked 2026-12-04).

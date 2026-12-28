@@ -1,0 +1,26 @@
+names:
+- transit_lin
+- transit_mm
+role: 'Two parallel one-stage delay compartments between a parent drug and its metabolite,
+  one per elimination route of the parent: `transit_lin` receives the parent mass
+  removed by its LINEAR (first-order) clearance and `transit_mm` the mass removed
+  by its SATURABLE (Michaelis-Menten) elimination; each empties first-order, at its
+  own rate constant, into the metabolite''s central compartment. The states carry
+  amounts and always take the metabolite suffix (`transit_lin_<metabolite>`, `transit_mm_<metabolite>`).'
+source_aliases:
+- alias: TRANSIT
+  note: '`TRANSIT` / `TRANSIT2` (compartments 5 and 7, rate constants `KT` / `KT2`)
+    -- van Esdonk 2020 Online Resource 6 NONMEM code; ''KT linear'' / ''KT non-linear''
+    in van Esdonk 2019 Table 2.'
+  from: bullet
+example_models:
+- vanEsdonk_2020_bim23b065_gh.R
+- vanEsdonk_2020_bim23b065_prl.R
+notes: The qualifier names the formation ROUTE, not a position in a chain, so the
+  two compartments are parallel and never numbered (`transit1` / `transit2` would
+  imply a series chain). Distinct from the dual-rate absorption families `transit_fast<n>`
+  / `transit_slow<n>`, which split one dose between two absorption chains, and from
+  a single formation-delay `transit1_<metabolite>` fed by the whole parent clearance
+  (`Krishnatry_2021_molibresib.R`).
+gloss: canonical parallel single-stage metabolite-formation transit compartments
+section: Standard drug-disposition compartments

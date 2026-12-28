@@ -1,0 +1,21 @@
+names:
+- CONMED_GLYCYRRHIZIN
+type: binary
+scope: specific
+units: (binary)
+description: Concomitant glycyrrhizin (licorice, Glycyrrhiza uralensis) co-therapy
+  at the PK observation.
+reference_category: 0 (no concomitant glycyrrhizin)
+source_aliases:
+- alias: GLZ
+  note: '`GLZ` -- source spelling in `Jiao_2009_sirolimus.R`; no value transformation.'
+  from: bullet
+example_models: Jiao_2009_sirolimus.R
+notes: '1 = subject is receiving glycyrrhizin co-therapy at the PK record, 0 = no
+  concomitant glycyrrhizin. Like silymarin, glycyrrhizin in this cohort (19 subjects)
+  was prescribed for hepatic protection in patients with abnormal liver-function indices,
+  so the modelled effect reflects combined hepatic impairment + glycyrrhizin CYP3A4
+  inhibition. Multiplicative power-form effect on CL/F: cl_eff *= 0.661^CONMED_GLYCYRRHIZIN,
+  i.e. ~34% reduction in apparent sirolimus CL/F.'
+gloss: canonical for concomitant glycyrrhizin co-therapy at the PK observation
+section: Pregnancy / hormonal status

@@ -278,12 +278,12 @@ probeCovariateValues <- function(ui) {
       next
     }
 
-    # 2. A numeric reference the metadata states. It comes before the
-    #    constant inferred from the equations because a model can say which
-    #    value is its reference; an equation can hold other constants of the
-    #    same covariate (Tan_2025's `FPG - 3.5` is the HOMA glucose floor, not
-    #    its reference).
-    for (field in c("reference_value", "reference", "median", "typical_value")) {
+    # 2. The simulation default the metadata states (`default_value`). It
+    #    comes before the constant inferred from the equations because a model
+    #    can say which value to simulate with; an equation can hold other
+    #    constants of the same covariate (Tan_2025's `FPG - 3.5` is the HOMA
+    #    glucose floor, not its reference).
+    for (field in c("default_value", "median", "typical_value")) {
       v <- .probeLeadingNumber(entry[[field]])
       if (is.finite(v)) break
     }

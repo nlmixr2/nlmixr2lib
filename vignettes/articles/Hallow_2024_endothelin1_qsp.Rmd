@@ -1,0 +1,820 @@
+---
+title: "Endothelin-1 kinetics and selective ETA/ETB antagonism QSP (Hallow 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Endothelin-1 kinetics and selective ETA/ETB antagonism QSP (Hallow 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load}
+mod <- readModelDb("Hallow_2024_endothelin1_qsp")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Front Pharmacol 15:1332388](https://doi.org/10.3389/fphar.2024.1332388) ([PMC11632605](https://pmc.ncbi.nlm.nih.gov/articles/PMC11632605/))
+* Authors' RxODE repository: [github.com/hallowkm/endothelin-kinetics](https://github.com/hallowkm/endothelin-kinetics) (the Bitbucket URL printed in Section 2.7 returns HTTP 410)
+
+# Population and biological context
+
+Endothelin-1 (ET-1) is an endogenous autocrine/paracrine peptide generated from
+its precursor Big ET-1 by endothelin converting enzyme (ECE), primarily in lung
+and kidney tissue. ET-1 binds with high affinity (`Kd = 400 pmol/L`) to both
+ETA receptors (mediating vasoconstriction) and ETB receptors (mediating
+vasodilation, natriuresis, and the dominant pathway of ET-1 internalization
+clearance).
+
+Hallow et al. (2024) calibrated a two-compartment (plasma and tissue)
+mechanistic QSP model simultaneously to three healthy-volunteer infusion
+studies (total N = 21) and validated it externally against a fourth
+healthy-volunteer study (N = 6 healthy men) that combined selective ETA
+(`BQ123`) or ETB (`BQ788`) antagonism with exogenous ET-1 infusion:
+
+- **Parker et al. (1999)** (N = 5 healthy subjects): 5-min IV bolus infusion of
+  trace radiolabeled ET-1, plasma sampled over 0 to 240 min (Figure 2A;
+  constrains distribution and internalization rates).
+- **Hunter et al. (2017)** (N = 10 healthy subjects): ascending IV infusion of
+  Big ET-1 at 0.75, 15, and 300 pmol/min for 30 min each, plasma ET-1 sampled
+  every 30 min through 150 min (Figure 2B; identifies `[ECE]`, default reference
+  study).
+- **Kaasjager et al. (1997)** (N = 6 healthy subjects): ascending IV infusion
+  of ET-1 at 0.5, 1.0, and 2.0 ng/kg/min for 60 min each, plasma ET-1 sampled
+  at baseline and 75, 125, and 225 min (Figure 2C).
+- **Bohm et al. (2003)** (N = 6 healthy men, external validation): IV saline,
+  BQ123 (ETA antagonist, 2.5 to 5 nmol/kg/min for 50 min), or BQ788 (ETB
+  antagonist, 4 nmol/kg/min for 15 min), followed at 30 min by ET-1 infusion
+  (4 pmol/kg/min for 20 min; Figure 3).
+
+No baseline demographic table is published in Hallow et al. (2024); Section
+3.3.2 notes that nearly all calibration and validation data were collected in
+males, and the authors' calibration and validation scripts convert weight-based
+ET-1 infusion rates using a 77 kg body weight. The same metadata are exposed
+programmatically via `rxode2::rxode(readModelDb("Hallow_2024_endothelin1_qsp"))$population`:
+
+```{r population-meta}
+pop <- ui$population
+tibble::tibble(
+  Field = c("Species", "Total subjects", "Studies", "Disease state"),
+  Value = c(pop$species, as.character(pop$n_subjects), as.character(pop$n_studies), pop$disease_state)
+) |>
+  knitr::kable(caption = "Study population metadata encoded in Hallow_2024_endothelin1_qsp.")
+```
+
+# Source trace
+
+Every parameter in `inst/modeldb/endogenous/Hallow_2024_endothelin1_qsp.R` carries
+an inline source-location comment. The table below collects the complete
+parameter and equation provenance, including units.
+
+| Parameter / equation | Value | Units | Status | Source location |
+| --- | --- | --- | --- | --- |
+| `biget0` (`BigET(0)`) | `0.93` | `pmol/L` | Fixed | Table 1; Miyauchi et al. (2012) |
+| `et1_p0` (`[ET1]p(0)`) | `3.2` | `pmol/L` | Fixed | Table 1; Kaasjager et al. (1997) |
+| `kcat_km` (`Kcat/Km`) | `2.64e-4` | `L/min/pmol` | Fixed | Table 1; Schweizer et al. (1997) |
+| `kd` (`Kd`) | `400` | `pmol/L` | Fixed | Table 1; Bacon et al. (1996) |
+| `lvc` (`Vp`) | `log(81.6)` | `L` | Estimated (1.1% RSE) | Table 1 (`V_cent` in RxODE code) |
+| `lvp` (`Vt`, `V_bigET`) | `log(2.64)` | `L` | Estimated (7% RSE) | Table 1 (`V_peri` and `V_bigET` in RxODE code) |
+| `lk12` (`Kpt`) | `log(0.87)` | `1/min` | Estimated (18.5% RSE) | Table 1 (`K_ET1_cp` in RxODE code) |
+| `lk21` (`Ktp`) | `log(0.98)` | `1/min` | Estimated (2.3% RSE) | Table 1 (`K_ET1_pc` in RxODE code) |
+| `kint` (`Kint`) | `0.0095` | `1/min` | Estimated (0.4% RSE) | Table 1 (prints `pmol/min` in error; RxODE code confirms `1/min`) |
+| `ece_hunter` (`[ECE]`, Hunter) | `98` | `nmol/L` | Estimated (4.6% RSE) | Table 1; default reference study |
+| `ece_parker` (`[ECE]`, Parker) | `162.6` | `nmol/L` | Estimated (2.5% RSE) | Table 1; selected via `STUDY_PARKER1999 = 1` |
+| `ece_kaasjager` (`[ECE]`, Kaasjager) | `27` | `nmol/L` | Estimated (10.7% RSE) | Table 1; selected via `STUDY_KAASJAGER1997 = 1` |
+| `rtot_p` (`Rtot,p`) | `460` | `pmol/L` | Estimated (1.2% RSE) | Table 1 (`Rtot_cent` in RxODE code) |
+| `fb_t` (`fB,t`) | `0.65` | `fraction` | Estimated (11% RSE) | Table 1 (`ETB_internalization_fraction`) |
+| `fb_p` (`fB,c`) | `0.8` | `fraction` | Estimated (15% RSE) | Table 1 (`ETB_internalization_fraction_cent`) |
+| `kia` (`Kia`) | `1` | `nmol/L` | Fixed (default) | Section 3.3.1 & RxODE code; override per drug |
+| `kib` (`Kib`) | `1` | `nmol/L` | Fixed (default) | RxODE code default; override per drug |
+| `k_era_t` (`C_Ib_peri`) | `1` | `1/min` | Fixed (default) | RxODE code default (`0.05 /min` for delayed BQ788 arm in Figure 3A) |
+| `prod_biget`, `et1_t0`, `rtot_t` | Derived | `pmol/min`, `pmol/L`, `pmol/L` | Steady-state constraints | Equations 10-12 and authors' `calcNomParams.R` |
+| Cubic free `[ET1]` solution | Algebraic | `pmol/L` | Quasi-equilibrium | Equations 19-23; Supplement 1 Equations A1-A16; `modelfile.R` |
+| `d/dt(big_et)`, `d/dt(et1_tot_t)`, `d/dt(et1_tot_p)` | ODE | `pmol/min` | Mass balance | Equations 1, 17, 18 and `modelfile.R` |
+| `d/dt(et1_tot_p_lab)`, `d/dt(et1_tot_t_lab)` | ODE | `pmol/min` | Tracer mass balance | Section 2.2 (Parker 1999) and `modelfile.R` |
+| `d/dt(era_t)` | ODE | `nmol/L/min` | Tissue drug delay | Section 3.2 (Figure 3A) and `modelfile.R` |
+
+## Dimensional analysis
+
+All 6 ODEs and derived fluxes are dimensionally consistent when `[ECE]` is
+converted from `nmol/L` (Table 1) to `pmol/L` (`ece_pm = ece_nm * 1000`):
+
+| Quantity | Formula | Term units | Resulting unit |
+| --- | --- | --- | --- |
+| `q_pt`, `q_tp` | `k12 * vc`, `k21 * vp` | `(1/min) * L` | `L/min` |
+| `qint_p`, `qint_t` | `kint * rtot * V` | `(1/min) * (pmol/L) * L` | `pmol/min` |
+| `prod_biget` | `ece_pm * kcat_km * biget0 * vp` | `(pmol/L) * (L/min/pmol) * (pmol/L) * L` | `pmol/min` |
+| `et1_prod_from_biget` | `kcat_km * c_biget * ece_pm * vp` | `(L/min/pmol) * (pmol/L) * (pmol/L) * L` | `pmol/min` |
+| `et1_dist` | `-q_tp * et1_t + q_pt * Cc` | `(L/min) * (pmol/L)` | `pmol/min` |
+| `et1_eta_int_*`, `et1_etb_int_*` | `qint_* * bound_frac * (1 - frac_lab)` | `(pmol/min) * (unitless)` | `pmol/min` |
+| `ka_eff`, `kb_eff` | `kd * (1 + i / ki)` | `(pmol/L) * (1 + (nmol/L)/(nmol/L))` | `pmol/L` |
+| `d/dt(big_et)` | `prod_biget - et1_prod_from_biget` | `pmol/min - pmol/min` | `pmol/min` |
+| `d/dt(et1_tot_t)` | `et1_prod_from_biget + et1_dist - et1_etb_int_t - et1_eta_int_t` | `pmol/min` | `pmol/min` |
+| `d/dt(et1_tot_p)` | `-et1_dist - et1_etb_int_p - et1_eta_int_p` | `pmol/min` | `pmol/min` |
+| `d/dt(era_t)` | `k_era_t * (i_p - era_t)` | `(1/min) * (nmol/L)` | `nmol/L/min` |
+
+# Endogenous model validation
+
+Because this is a mechanistic QSP model of endogenous ET-1 homeostasis and
+receptor antagonism (with no published NCA table), validation replaces PKNCA
+with steady-state hold, perturbation recovery, mass-balance / flux balance, and
+replication of Figures 2 through 6 of Hallow et al. (2024).
+
+## 1. Steady-state check
+
+With `CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0` and no exogenous infusion, all
+three study-specific `[ECE]` parameterizations (Hunter 2017 default, Parker
+1999, and Kaasjager 1997) must hold their analytical baseline steady state
+without drift over 24 hours (1440 min).
+
+```{r steady-state}
+ss_events <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, study = "Hunter 2017 (default)",
+    time = seq(0, 1440, by = 60), evid = 0L, amt = 0, cmt = "et1_tot_p",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
+    STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
+  ),
+  tibble::tibble(
+    id = 2L, study = "Parker 1999",
+    time = seq(0, 1440, by = 60), evid = 0L, amt = 0, cmt = "et1_tot_p",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
+    STUDY_PARKER1999 = 1, STUDY_KAASJAGER1997 = 0
+  ),
+  tibble::tibble(
+    id = 3L, study = "Kaasjager 1997",
+    time = seq(0, 1440, by = 60), evid = 0L, amt = 0, cmt = "et1_tot_p",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
+    STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 1
+  )
+)
+stopifnot(!anyDuplicated(unique(ss_events[, c("id", "time", "evid")])))
+
+ss_sim <- rxode2::rxSolve(
+  ui, events = ss_events, keep = "study",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+ss_summary <- ss_sim |>
+  dplyr::group_by(study) |>
+  dplyr::summarise(
+    ece_nm = first(ece_nm),
+    prod_biget = first(prod_biget),
+    rtot_t = first(rtot_t),
+    max_drift_cc = max(abs(Cc - 3.2)),
+    max_drift_et1_t = max(abs(et1_t - et1_t[1])),
+    max_drift_biget = max(abs(c_biget - 0.93)),
+    .groups = "drop"
+  )
+
+# Numeric LSODA steady-state hold verified to < 1e-8 pmol/L across 24 h
+stopifnot(
+  all(ss_summary$max_drift_cc < 1e-8),
+  all(ss_summary$max_drift_et1_t < 1e-7),
+  all(ss_summary$max_drift_biget < 1e-8)
+)
+
+ss_summary |>
+  dplyr::rename(
+    "Study switch" = study,
+    "[ECE] (nmol/L)" = ece_nm,
+    "Prod_BigET (pmol/min)" = prod_biget,
+    "Rtot,t (pmol/L)" = rtot_t,
+    "Max |Cc - 3.2| (pmol/L)" = max_drift_cc,
+    "Max |ET1t - ET1t0| (pmol/L)" = max_drift_et1_t,
+    "Max |BigET - 0.93| (pmol/L)" = max_drift_biget
+  ) |>
+  knitr::kable(digits = c(0, 1, 2, 1, 10, 10, 10),
+               caption = "24-hour baseline steady-state hold across all three study-specific [ECE] switches.")
+```
+
+## 2. Perturbation-recovery check
+
+Displacing the system away from equilibrium -- either upward via an acute IV
+bolus of unlabeled ET-1 into `et1_tot_p` (`+500 pmol`, nearly doubling total
+plasma ET-1) or via an acute Big ET-1 bolus into `big_et` (`+500 pmol`), or
+downward by initializing `et1_tot_p` at half its baseline amount -- must return
+smoothly to the unique baseline steady state (`Cc = 3.20 pmol/L`,
+`et1_t = 88.90 pmol/L`).
+
+```{r perturbation-recovery}
+t_rec <- c(seq(0, 60, by = 1), seq(70, 1440, by = 20))
+
+ev_up_et1 <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, scenario = "Plasma ET-1 bolus (+500 pmol)",
+    time = 0, evid = 1L, amt = 500, cmt = "et1_tot_p",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
+    STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
+  ),
+  tibble::tibble(
+    id = 1L, scenario = "Plasma ET-1 bolus (+500 pmol)",
+    time = t_rec, evid = 0L, amt = 0, cmt = "et1_tot_p",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
+    STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
+  ),
+  tibble::tibble(
+    id = 2L, scenario = "Big ET-1 bolus (+500 pmol)",
+    time = 0, evid = 1L, amt = 500, cmt = "big_et",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
+    STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
+  ),
+  tibble::tibble(
+    id = 2L, scenario = "Big ET-1 bolus (+500 pmol)",
+    time = t_rec, evid = 0L, amt = 0, cmt = "et1_tot_p",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
+    STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
+  )
+)
+stopifnot(!anyDuplicated(unique(ev_up_et1[, c("id", "time", "evid")])))
+
+sim_up <- rxode2::rxSolve(
+  ui, events = ev_up_et1, keep = "scenario",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+# Downward perturbation: scale baseline plasma and tissue ET-1 states to 50%
+ui_low <- ui |>
+  rxode2::model({
+    et1_tot_p(0) <- 0.5 * et1_tot_p0 * vc
+    et1_tot_t(0) <- 0.5 * et1_tot_t0 * vp
+  })
+ev_low <- tibble::tibble(
+  id = 3L, scenario = "50% initial ET-1 depletion",
+  time = t_rec, evid = 0L, amt = 0, cmt = "et1_tot_p",
+  CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
+  STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
+)
+sim_low <- rxode2::rxSolve(
+  ui_low, events = ev_low, keep = "scenario",
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_low$id)) sim_low$id <- 3L
+
+sim_pert <- dplyr::bind_rows(sim_up, sim_low)
+
+end_pert <- sim_pert |>
+  dplyr::filter(time == max(t_rec)) |>
+  dplyr::select(scenario, Cc, et1_t, c_biget)
+stopifnot(
+  all(abs(end_pert$Cc - 3.2) < 1e-3),
+  all(abs(end_pert$et1_t - 88.90093) < 0.05)
+)
+
+ggplot(sim_pert, aes(x = time, y = Cc, colour = scenario)) +
+  geom_hline(yintercept = 3.2, linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (min)",
+    y = "Free plasma ET-1 (pmol/L)",
+    colour = NULL,
+    title = "Perturbation-recovery dynamics around baseline steady state (3.2 pmol/L)"
+  ) +
+  theme_light() +
+  theme(legend.position = "bottom")
+```
+
+## 3. Mass-balance and quasi-equilibrium flux check
+
+At baseline steady state (Hunter 2017 default, `[ECE] = 98 nmol/L`), every ODE
+right-hand side must sum to zero, and the analytical cubic solution must satisfy
+`[ET1]_tot = [ET1] + [ET1-ETA] + [ET1-ETB]` to machine precision both at
+baseline and under antagonist exposure.
+
+```{r flux-balance}
+b0 <- ss_sim |>
+  dplyr::filter(study == "Hunter 2017 (default)", time == 0) |>
+  dplyr::slice(1)
+
+flux_tbl <- tibble::tibble(
+  Balance = c(
+    "Big ET-1 (prod_biget - et1_prod_from_biget)",
+    "Tissue ET-1 (production + net_dist - ETB_int - ETA_int)",
+    "Plasma ET-1 (-net_dist - ETB_int - ETA_int)",
+    "Plasma cubic mass conservation (free + ETA + ETB - tot)",
+    "Tissue cubic mass conservation (free + ETA + ETB - tot)"
+  ),
+  Inflow_or_LHS = c(
+    b0$prod_biget,
+    b0$et1_prod_from_biget + b0$q_pt * b0$Cc,
+    b0$q_tp * b0$et1_t,
+    b0$Cc + b0$et1_eta_p + b0$et1_etb_p,
+    b0$et1_t + b0$et1_eta_t + b0$et1_etb_t
+  ),
+  Outflow_or_RHS = c(
+    b0$et1_prod_from_biget,
+    b0$q_tp * b0$et1_t + b0$et1_etb_int_t + b0$et1_eta_int_t,
+    b0$q_pt * b0$Cc + b0$et1_etb_int_p + b0$et1_eta_int_p,
+    b0$c_et1_tot_p,
+    b0$c_et1_tot_t
+  ),
+  Residual = Inflow_or_LHS - Outflow_or_RHS,
+  Units = c("pmol/min", "pmol/min", "pmol/min", "pmol/L", "pmol/L")
+)
+
+stopifnot(all(abs(flux_tbl$Residual) < 1e-10))
+
+flux_tbl |>
+  dplyr::rename(
+    "Inflow / LHS" = Inflow_or_LHS,
+    "Outflow / RHS" = Outflow_or_RHS
+  ) |>
+  knitr::kable(digits = c(0, 4, 4, 14, 0),
+               caption = "Baseline steady-state mass-balance and quasi-equilibrium verification (Hunter 2017 default).")
+```
+
+# Replicate published figures
+
+## Figure 2: Model calibration (Parker 1999, Hunter 2017, Kaasjager 1997)
+
+Panel A simulates the Parker et al. (1999) radiolabeled ET-1 bolus infusion
+(`STUDY_PARKER1999 = 1`, trace `0.0001 pmol` infused over 5 min into
+`et1_tot_p_lab`, normalized to peak). Panel B simulates the Hunter et al.
+(2017) graded Big ET-1 infusion (`0.75`, `15`, and `300 pmol/min` for 30 min
+each into `big_et`). Panel C simulates the Kaasjager et al. (1997) ascending
+ET-1 infusion (`STUDY_KAASJAGER1997 = 1`, `0.5`, `1.0`, and `2.0 ng/kg/min` for
+60 min each into `et1_tot_p`, using `MW = 2491.9 g/mol` and `77 kg` body
+weight as in the authors' script).
+
+```{r figure-2, fig.height = 8.5}
+# Panel A: Parker 1999 radiolabeled ET-1 bolus (0-100 min)
+dose_parker <- 0.0001
+ev_parker <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = 0, evid = 1L, amt = dose_parker, rate = dose_parker / 5,
+    cmt = "et1_tot_p_lab",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
+    STUDY_PARKER1999 = 1, STUDY_KAASJAGER1997 = 0
+  ),
+  tibble::tibble(
+    id = 1L, time = seq(0, 100, by = 0.5), evid = 0L, amt = 0, rate = 0,
+    cmt = "et1_tot_p",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
+    STUDY_PARKER1999 = 1, STUDY_KAASJAGER1997 = 0
+  )
+)
+sim_parker <- rxode2::rxSolve(ui, ev_parker, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::filter(time > 0) |>
+  dplyr::mutate(
+    panel = "A: Parker 1999 (radiolabeled ET-1 bolus, % of peak)",
+    y = et1_p_lab / max(et1_p_lab)
+  )
+
+# Panel B: Hunter 2017 ascending Big ET-1 infusion (0-180 min)
+ev_hunter <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 2L, time = c(0, 30, 60), evid = 1L,
+    amt = c(0.75 * 30, 15 * 30, 300 * 30),
+    rate = c(0.75, 15, 300), cmt = "big_et",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
+    STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
+  ),
+  tibble::tibble(
+    id = 2L, time = seq(0, 180, by = 1), evid = 0L, amt = 0, rate = 0,
+    cmt = "et1_tot_p",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
+    STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
+  )
+)
+sim_hunter <- rxode2::rxSolve(ui, ev_hunter, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    panel = "B: Hunter 2017 (Big ET-1 infusion, delta plasma ET-1, pmol/L)",
+    y = Cc - Cc[1]
+  )
+
+# Panel C: Kaasjager 1997 ascending ET-1 infusion (0-240 min)
+mw_et1 <- 2491.9
+r_kaas <- (0.5 / mw_et1) * 77 * 1000 # pmol/min at 0.5 ng/kg/min for 77 kg
+ev_kaas <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 3L, time = c(0, 60, 120), evid = 1L,
+    amt = c(r_kaas, 2 * r_kaas, 4 * r_kaas) * 60,
+    rate = c(r_kaas, 2 * r_kaas, 4 * r_kaas), cmt = "et1_tot_p",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
+    STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 1
+  ),
+  tibble::tibble(
+    id = 3L, time = seq(0, 240, by = 1), evid = 0L, amt = 0, rate = 0,
+    cmt = "et1_tot_p",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = 0,
+    STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 1
+  )
+)
+sim_kaas <- rxode2::rxSolve(ui, ev_kaas, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    panel = "C: Kaasjager 1997 (ET-1 infusion, delta plasma ET-1, pmol/L)",
+    y = Cc - Cc[1]
+  )
+
+# Sanity checks against published Figure 2 peak magnitudes
+stopifnot(
+  max(sim_hunter$y) > 3.0 && max(sim_hunter$y) < 7.0,
+  max(sim_kaas$y) > 6.0 && max(sim_kaas$y) < 12.0,
+  tail(sim_parker$y, 1) > 0.01 && tail(sim_parker$y, 1) < 0.10
+)
+
+p2a <- ggplot(sim_parker, aes(x = time, y = y)) +
+  geom_line(colour = "#e15759", linewidth = 0.9) +
+  scale_y_log10(limits = c(1e-3, 2)) +
+  labs(x = "Time (min)", y = "Fraction of peak", title = "A: Parker 1999 (radiolabeled ET-1 bolus)") +
+  theme_light()
+
+p2b <- ggplot(sim_hunter, aes(x = time, y = y)) +
+  geom_line(colour = "#4e79a7", linewidth = 0.9) +
+  labs(x = "Time (min)", y = "Delta plasma ET-1 (pmol/L)", title = "B: Hunter 2017 (Big ET-1: 0.75, 15, 300 pmol/min)") +
+  theme_light()
+
+p2c <- ggplot(sim_kaas, aes(x = time, y = y)) +
+  geom_line(colour = "#59a14f", linewidth = 0.9) +
+  labs(x = "Time (min)", y = "Delta plasma ET-1 (pmol/L)", title = "C: Kaasjager 1997 (ET-1: 0.5, 1.0, 2.0 ng/kg/min)") +
+  theme_light()
+
+print(p2a)
+print(p2b)
+print(p2c)
+```
+
+## Figure 3: External validation (Bohm et al. 2003)
+
+Bohm et al. (2003) infused placebo (saline), the selective ETA antagonist BQ123
+(`Kia = 0.78 nM`, `Kib = 24,300 nM`; Section 2.5), or the selective ETB
+antagonist BQ788 (`Kia = 1,000 nM`, `Kib = 9.8 nM`; Section 2.5) prior to an
+ET-1 infusion (`4 pmol/kg/min` = `308 pmol/min` for 77 kg from 30 to 50 min).
+Following the authors' validation script, plasma antagonist exposure is
+supplied as a continuous ramp-and-washout trajectory via
+`CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM` (interpolated linearly via
+`covsInterpolation = "linear"`), and the delayed BQ788 arm lowers tissue
+antagonist equilibration `k_era_t` from `1` to `0.05 /min`.
+
+```{r figure-3, fig.height = 6}
+t_bohm <- seq(0, 50, by = 0.5)
+
+make_bohm_ev <- function(arm_label, id_val, i_vec) {
+  obs <- tibble::tibble(
+    id = id_val, arm = arm_label, time = t_bohm, evid = 0L, amt = 0, rate = 0,
+    cmt = "et1_tot_p",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = i_vec,
+    STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
+  )
+  dose <- tibble::tibble(
+    id = id_val, arm = arm_label, time = 30, evid = 1L, amt = 4 * 77 * 20,
+    rate = 4 * 77, cmt = "et1_tot_p",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = i_vec[t_bohm == 30],
+    STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
+  )
+  dplyr::bind_rows(obs, dose)
+}
+
+i_pbo <- rep(0, length(t_bohm))
+i_bq123 <- ifelse(t_bohm <= 30, 90 * t_bohm / 30, 90 * exp(-(t_bohm - 30) * log(2) / 60))
+i_bq788 <- ifelse(
+  t_bohm <= 15, 90 * t_bohm / 15,
+  ifelse(t_bohm <= 30, 90, 90 * exp(-(t_bohm - 30) * log(2) / 60))
+)
+
+sim_pbo <- rxode2::rxSolve(
+  ui, make_bohm_ev("Placebo", 1L, i_pbo),
+  keep = "arm", covsInterpolation = "linear", rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+if (is.null(sim_pbo$id)) sim_pbo$id <- 1L
+
+sim_bq123 <- rxode2::rxSolve(
+  ui |> rxode2::ini(kia = 0.78, kib = 24300),
+  make_bohm_ev("BQ123 (ETA antagonist)", 2L, i_bq123),
+  keep = "arm", covsInterpolation = "linear", rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+if (is.null(sim_bq123$id)) sim_bq123$id <- 2L
+
+sim_bq788 <- rxode2::rxSolve(
+  ui |> rxode2::ini(kia = 1000, kib = 9.8),
+  make_bohm_ev("BQ788 (ETB antagonist)", 3L, i_bq788),
+  keep = "arm", covsInterpolation = "linear", rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+if (is.null(sim_bq788$id)) sim_bq788$id <- 3L
+
+sim_bq788_del <- rxode2::rxSolve(
+  ui |> rxode2::ini(kia = 1000, kib = 9.8, k_era_t = 0.05),
+  make_bohm_ev("BQ788 delayed (k_era_t = 0.05/min)", 4L, i_bq788),
+  keep = "arm", covsInterpolation = "linear", rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+if (is.null(sim_bq788_del$id)) sim_bq788_del$id <- 4L
+
+sim_bohm <- dplyr::bind_rows(sim_pbo, sim_bq123, sim_bq788, sim_bq788_del) |>
+  dplyr::group_by(arm) |>
+  dplyr::mutate(delta_cc = Cc - Cc[1]) |>
+  dplyr::ungroup()
+
+# Verify Bohm 2003 ordering at t = 50 min: BQ788 > BQ123 > Placebo
+end50 <- sim_bohm |> dplyr::filter(time == 50)
+d_pbo <- end50$delta_cc[end50$arm == "Placebo"]
+d_123 <- end50$delta_cc[end50$arm == "BQ123 (ETA antagonist)"]
+d_788 <- end50$delta_cc[end50$arm == "BQ788 (ETB antagonist)"]
+stopifnot(d_788 > d_123, d_123 > d_pbo, d_pbo > 5)
+
+ggplot(sim_bohm, aes(x = time, y = delta_cc, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (min)",
+    y = "Change in plasma ET-1 (pmol/L)",
+    colour = NULL,
+    title = "Figure 3A -- Bohm et al. (2003) validation: plasma ET-1 change",
+    caption = "Replicates Figure 3A of Hallow et al. (2024)."
+  ) +
+  theme_light() +
+  theme(legend.position = "bottom")
+
+bohm_long <- sim_bohm |>
+  dplyr::select(time, arm, et1_eta_p, et1_etb_p, et1_eta_t, et1_etb_t) |>
+  tidyr::pivot_longer(
+    cols = c(et1_eta_p, et1_etb_p, et1_eta_t, et1_etb_t),
+    names_to = "complex", values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    complex = dplyr::recode(
+      complex,
+      et1_eta_p = "[ET1-ETA] plasma (pmol/L)",
+      et1_etb_p = "[ET1-ETB] plasma (pmol/L)",
+      et1_eta_t = "[ET1-ETA] tissue (pmol/L)",
+      et1_etb_t = "[ET1-ETB] tissue (pmol/L)"
+    )
+  )
+
+ggplot(bohm_long, aes(x = time, y = conc, colour = arm)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~complex, scales = "free_y") +
+  labs(
+    x = "Time (min)",
+    y = "Bound complex concentration (pmol/L)",
+    colour = NULL,
+    title = "Figure 3B -- Bound ETA and ETB complexes in plasma and tissue",
+    caption = "Replicates Figure 3B of Hallow et al. (2024)."
+  ) +
+  theme_light() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 4: Perfectly selective ETA vs. ETB antagonism
+
+Section 3.3.1 simulates a perfectly selective ETA antagonist (`Kia = 1 nM`,
+`Kib = 1e20 nM`) and a perfectly selective ETB antagonist (`Kia = 1e20 nM`,
+`Kib = 1 nM`) across concentrations spanning `0.001x` to `100,000x Ki`,
+evaluating steady-state (`t = 1440 min`) percent changes in bound receptor
+complexes relative to baseline (`I = 0`).
+
+```{r figure-4, fig.height = 6}
+concs_f4 <- 10^seq(-3, 5, length.out = 33)
+
+ev_f4 <- dplyr::bind_rows(lapply(seq_along(concs_f4), function(i) {
+  tibble::tibble(
+    id = i, conc_ratio = concs_f4[i],
+    time = c(0, 1440), evid = 0L, amt = 0, cmt = "et1_tot_p",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = concs_f4[i],
+    STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_f4[, c("id", "time", "evid")])))
+
+s4a <- rxode2::rxSolve(
+  ui |> rxode2::ini(kia = 1, kib = 1e20),
+  events = ev_f4, keep = "conc_ratio", rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 1440) |>
+  dplyr::mutate(panel = "A: Selective ETA Antagonism (Kia = 1, Kib = 1e20 nM)")
+
+s4b <- rxode2::rxSolve(
+  ui |> rxode2::ini(kia = 1e20, kib = 1),
+  events = ev_f4, keep = "conc_ratio", rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 1440) |>
+  dplyr::mutate(panel = "B: Selective ETB Antagonism (Kia = 1e20, Kib = 1 nM)")
+
+f4_df <- dplyr::bind_rows(s4a, s4b) |>
+  dplyr::mutate(
+    pct_eta_p = 100 * (et1_eta_p / b0$et1_eta_p - 1),
+    pct_eta_t = 100 * (et1_eta_t / b0$et1_eta_t - 1),
+    pct_etb_p = 100 * (et1_etb_p / b0$et1_etb_p - 1),
+    pct_etb_t = 100 * (et1_etb_t / b0$et1_etb_t - 1)
+  )
+
+# Verify qualitative mechanism: ETA blockade suppresses ETA to -100% and raises ETB;
+# ETB blockade suppresses ETB to -100% and produces a much larger rise in ETA.
+stopifnot(
+  min(s4a$et1_eta_p / b0$et1_eta_p - 1) < -0.99,
+  max(s4a$et1_etb_p / b0$et1_etb_p - 1) > 0.30,
+  min(s4b$et1_etb_p / b0$et1_etb_p - 1) < -0.99,
+  max(s4b$et1_eta_p / b0$et1_eta_p - 1) > 3.00
+)
+
+f4_long <- f4_df |>
+  dplyr::select(panel, conc_ratio, pct_eta_p, pct_eta_t, pct_etb_p, pct_etb_t) |>
+  tidyr::pivot_longer(
+    cols = starts_with("pct_"),
+    names_to = "series", values_to = "pct_change"
+  ) |>
+  dplyr::mutate(
+    series = dplyr::recode(
+      series,
+      pct_eta_p = "[ET1-ETA] plasma",
+      pct_eta_t = "[ET1-ETA] tissue",
+      pct_etb_p = "[ET1-ETB] plasma",
+      pct_etb_t = "[ET1-ETB] tissue"
+    )
+  )
+
+ggplot(f4_long, aes(x = conc_ratio, y = pct_change, colour = series)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.9) +
+  scale_x_log10() +
+  facet_wrap(~panel, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Antagonist concentration / Ki (unitless)",
+    y = "% Change from baseline",
+    colour = NULL,
+    title = "Figure 4 -- Perfectly selective ETA (A) and ETB (B) antagonism",
+    caption = "Replicates Figure 4 of Hallow et al. (2024) using exact Table 1 parameters."
+  ) +
+  theme_light() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 5 and Figure 6: Antagonist selectivity sweep and clinical ERAs
+
+When an antagonist inhibits both ETA and ETB receptors simultaneously at high
+concentrations (`Conc >> Kia, Kib`), total receptor-mediated clearance drops
+toward zero. Because the model contains no non-receptor elimination pathway,
+free ET-1 accumulates continuously at extreme dual blockade rather than
+reaching a finite infinite-time asymptote. Evaluating the sweep at a fixed
+2-hour horizon (`t = 120 min`) matches the published Figure 5 plateau
+(`~90 pmol/L` plasma, `~2,630 pmol/L` tissue) and reproduces the exact
+selectivity-dependent non-monotonic `[ET1-ETB]` curves for the six clinical
+ERAs shown in Figure 6 (bosentan 20, avosentan 70, ambrisentan 250, atrasentan
+2,000, sitaxentan 7,000, and zibotentan 20,000).
+
+```{r figure-5-and-6, fig.height = 5}
+concs_f5 <- 10^seq(-3, 5, length.out = 25)
+sels_f5 <- 10^seq(-4, 4, by = 1)
+
+ev_sweep <- dplyr::bind_rows(lapply(seq_along(concs_f5), function(i) {
+  tibble::tibble(
+    id = i, conc_kia = concs_f5[i],
+    time = c(0, 120), evid = 0L, amt = 0, cmt = "et1_tot_p",
+    CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM = concs_f5[i],
+    STUDY_PARKER1999 = 0, STUDY_KAASJAGER1997 = 0
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_sweep[, c("id", "time", "evid")])))
+
+f5_df <- dplyr::bind_rows(lapply(sels_f5, function(sel) {
+  rxode2::rxSolve(
+    ui |> rxode2::ini(kia = 1, kib = sel),
+    events = ev_sweep, keep = "conc_kia", rtol = 1e-10, atol = 1e-12
+  ) |>
+    as.data.frame() |>
+    dplyr::filter(time == 120) |>
+    dplyr::mutate(
+      selectivity = sel,
+      pct_etb_p = 100 * (et1_etb_p / b0$et1_etb_p - 1)
+    )
+}))
+
+ggplot(f5_df, aes(x = conc_kia, y = pct_etb_p, group = selectivity, colour = log10(selectivity))) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.8) +
+  scale_x_log10() +
+  scale_colour_viridis_c(option = "plasma", name = "log10(Kib/Kia)") +
+  labs(
+    x = "Conc. / Kia (unitless)",
+    y = "% Change in plasma [ET1-ETB]",
+    title = "Figure 5E -- Selectivity-dependent non-monotonic plasma [ET1-ETB] response",
+    caption = "Replicates Figure 5E of Hallow et al. (2024) evaluated at t = 120 min."
+  ) +
+  theme_light()
+
+era_table <- tibble::tibble(
+  drug = factor(
+    c("Bosentan (20)", "Avosentan (70)", "Ambrisentan (250)",
+      "Atrasentan (2000)", "Sitaxentan (7000)", "Zibotentan (20000)"),
+    levels = c("Bosentan (20)", "Avosentan (70)", "Ambrisentan (250)",
+               "Atrasentan (2000)", "Sitaxentan (7000)", "Zibotentan (20000)")
+  ),
+  sel = c(20, 70, 250, 2000, 7000, 20000)
+)
+
+f6_df <- dplyr::bind_rows(lapply(seq_len(nrow(era_table)), function(k) {
+  rxode2::rxSolve(
+    ui |> rxode2::ini(kia = 1, kib = era_table$sel[k]),
+    events = ev_sweep, keep = "conc_kia", rtol = 1e-10, atol = 1e-12
+  ) |>
+    as.data.frame() |>
+    dplyr::filter(time == 120) |>
+    dplyr::mutate(drug = era_table$drug[k])
+}))
+
+# Verify selectivity ordering at Conc/Kia = 1e4: higher selectivity preserves more [ET1-ETB]
+at_1e4 <- f6_df |>
+  dplyr::filter(abs(log10(conc_kia) - 4) < 1e-6) |>
+  dplyr::arrange(drug)
+stopifnot(all(diff(at_1e4$et1_etb_p) > 0))
+
+ggplot(f6_df, aes(x = conc_kia, y = et1_etb_p, colour = drug)) +
+  geom_hline(yintercept = b0$et1_etb_p, linetype = "dashed", colour = "grey50") +
+  geom_line(linewidth = 0.9) +
+  scale_x_log10() +
+  labs(
+    x = "Conc. / Kia (unitless)",
+    y = "Plasma [ET1-ETB] (pmol/L)",
+    colour = "Selectivity (Kib/Kia)",
+    title = "Figure 6 -- Effect of clinical ETA antagonists on plasma [ET1-ETB]",
+    caption = "Replicates Figure 6 of Hallow et al. (2024) evaluated at t = 120 min."
+  ) +
+  theme_light()
+```
+
+# Assumptions and deviations
+
+- **Source erratum check:** No published erratum or corrigendum is present in
+  the article's PMC metadata (`PMC11632605`) as of 2026-12-20. The Bitbucket
+  URL in Section 2.7 (`https://bitbucket.org/cardiorenalmodel/endothelin-kinetics`)
+  returns HTTP 410; the authors' published RxODE scripts were retrieved from
+  their mirrored GitHub repository (`https://github.com/hallowkm/endothelin-kinetics`).
+- **Table 1 `Kint` units:** Table 1 prints `Kint = 0.0095 (0.4%)` with units
+  `pmol/min`. Both dimensional analysis of Equations 17-18 and the authors'
+  `calcNomParams.R` (`Qint_cent = Kint * Rtot_cent * V_cent`) confirm that
+  `Kint` is a first-order internalization rate constant in `1/min`.
+- **Table 1 `Rtot,t = 7,738 pmol/L` vs. study-specific `[ECE]`:** Table 1
+  tabulates three fitted `[ECE]` values (`Parker: 162.6`, `Hunter: 98`,
+  `Kaasjager: 27 nmol/L`) alongside a single printed `Rtot,t = 7,738 pmol/L`
+  ("Calculated from steady-state constraints"). Evaluating the exact
+  steady-state equations (Equations 10-12 and `calcNomParams.R`) with Table 1's
+  shared parameters yields `Rtot,t = 13,308 pmol/L` (Hunter 98 nmol/L),
+  `22,489 pmol/L` (Parker 162.6 nmol/L), and `3,217 pmol/L` (Kaasjager 27
+  nmol/L); `Rtot,t = 7,738 pmol/L` corresponds to an untabulated `[ECE] = 58.8 nmol/L`
+  (0.6x Hunter). Following the authors' code structure, the packaged model
+  encodes all three fitted `[ECE]` values (Hunter 98 nmol/L as default, Parker
+  and Kaasjager via `STUDY_PARKER1999` and `STUDY_KAASJAGER1997`) and derives
+  `prod_biget`, `et1_t0`, and `rtot_t` dynamically from steady state.
+- **Table 1 `[ET1]t(0)` label:** Table 1 describes `[ET1]t(0) = 88.3 pmol/L` as
+  "Total (bound and unbound) concentration of ET-1, initial condition".
+  Equation 11 and `calcNomParams.R` show that `88.9 pmol/L` is the baseline
+  *free* tissue ET-1 concentration (total bound plus unbound tissue ET-1 is
+  `2,509 pmol/L` under the Hunter default).
+- **Printed Equations 8, 9, and 12 vs. Equations 17-18 and RxODE code:**
+  Equations 8 and 9 omit the compartment volumes `Vt` and `Vp` that appear in
+  Equations 17 and 18 and in the amount-based ODEs of `modelfile.R`. Equation
+  12 prints `[ET1]p(0) / (Kd + [ET1]p(0))` in the denominator instead of
+  `[ET1]t(0) / (Kd + [ET1]t(0))`. The packaged model follows Equations 17-18
+  and `calcNomParams.R` / `modelfile.R`.
+- **Cubic mass conservation and numerical polish:** In the authors'
+  `modelfile.R`, the tissue ETA bound fraction uses plasma `I / Kia` rather
+  than `I_peri / Kia` (unlike the tissue cubic polynomial immediately above it,
+  which uses `I_peri` for both receptors), and the cubic polynomial uses
+  unlabeled rather than combined (unlabeled + labeled) total ET-1. The packaged
+  model uses `era_t / kia` consistently in tissue and combined totals in both
+  cubics so total ET-1 mass balance holds to machine precision at all times,
+  and applies one Newton-Raphson polish step to the strictly monotonic Equation
+  A15 after the polar-coordinate cubic root (Supplement Equation A16) to
+  eliminate floating-point cancellation at extreme antagonist ratios
+  (`Conc / Ki = 1e5`).
+- **Quantitative differences against Figures 4-6:** With Table 1's exact
+  estimated parameters (`fB,t = 0.65`, `fB,p = 0.80`), complete selective ETA
+  blockade increases `[ET1-ETB]` by `+70.2%` in plasma and `+51.3%` in tissue
+  (vs. `+45%` and `+33%` reported in Section 3.3.1 / Figure 4A), and complete
+  selective ETB blockade increases `[ET1-ETA]` by `+378.4%` in plasma and
+  `+186.3%` in tissue (vs. `>500%` and `>200%` in Figure 4B). Sensitivity checks
+  show that `fB,t ~= 0.72-0.75` reproduces the Figure 4A/4B magnitudes closely,
+  suggesting Figures 4-6 were plotted from an internal parameter vector
+  differing slightly from Table 1 (analogous to the `betafit.rds` draft fit in
+  the authors' repository). Parameter values in `ini()` are retained verbatim
+  from Table 1. In Figures 4-6 of the article, the y-axis concentration labels
+  print `pg/ml` although the numerical trajectories are on the `pmol/L` scale
+  (baseline plasma `~3.2`, tissue `~89`).
+- **Covariate interpolation rule:** Continuous antagonist concentration ramps
+  in Figure 3 are solved with `covsInterpolation = "linear"`. Constant-exposure
+  simulations (steady-state hold, Figures 2, 4, 5, and 6) are insensitive to
+  the interpolation setting.
+- **Deterministic structure:** No inter-individual variability or residual
+  error is reported by Hallow et al. (2024); the model is deterministic.
