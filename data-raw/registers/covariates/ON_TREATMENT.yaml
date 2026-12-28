@@ -1,0 +1,56 @@
+names: ON_TREATMENT
+type: binary
+scope: general
+units: (binary)
+description: Generic binary treatment-arm indicator. 1 = subject is in the active-drug
+  arm (or, for time-varying use, the subject is currently on treatment at this record),
+  0 = subject is in the placebo arm (or, for time-varying use, currently off treatment
+  / pre-treatment / placebo-controlled run-in). Per-subject and time-fixed by default
+  in randomized parallel-group trials; admits a time-varying interpretation for cross-over,
+  run-in, or treatment-suspension designs where the indicator switches at well-defined
+  per-record times. Used in non-PK / non-exposure disease-progression and PD models
+  where the "drug effect" enters the structural equations as a categorical on/off
+  switch rather than as an exposure-driven response, and where the trial design pools
+  or abstracts away dose-level differences within the active arm.
+reference_category: 0 (placebo arm / off treatment).
+source_aliases:
+- alias: Trt
+  note: '`Trt` (Lee 2011 paper notation: `Trt = (0, 1, ...)`, where the source paper
+    notes the indicator could in principle take more than two levels but only the
+    binary placebo-vs-active contrast is used in the actual analyses) -- used in `Lee_2011_parkinson_progression.R`.'
+  from: bullet
+example_models:
+- Lee_2011_parkinson_progression.R
+- Bhatnagar_2024_upadacitinib_asas20_as.R
+- Bhatnagar_2024_upadacitinib_asas40_as.R
+- Bhatnagar_2024_upadacitinib_asas20_nraxspa.R
+- Bhatnagar_2024_upadacitinib_asas40_nraxspa.R
+- Loprete_2016_safinamide_ontime.R
+- Zierhut_2016_hcc_antiangiogenic_os_mbma.R
+- PonceBobadilla_2023_upadacitinib_maintenance_endorem.R
+- Wang_2022_abrocitinib_QTcF.R
+- Wang_2022_abrocitinib_HR.R
+- Sundell_2025_balcinrenone_QTcF.R
+- Masters_2021_glasdegib_QTcF.R
+- Largajolli_2019_copd_exacerbation.R
+- Lennox_2025_imetelstat_ddQTcF.R
+- Husband_2021_radiation_dipg_mouse.R
+- Kalaria_2020_topiramate_bef.R
+- Kalaria_2020_topiramate_bdf.R
+- Chen_2021_ropinirole_updrs_total.R
+- Chen_2021_ropinirole_updrs_irt.R
+notes: Distinct from `TRT` (which is the Novakovic 2017 cladribine-cohort categorical
+  indicator with three levels and a paper-specific 1-vs-2 cohort labelling) and from
+  `DRUG_ORMU` / `DRUG_PRED` / `DRUG_OBI` (which are head-to-head drug-product comparator
+  indicators carrying the contrast between two named active drugs in the same trial).
+  Use `ON_TREATMENT` only when the structural model has no drug-specific PK / exposure
+  and the active arm enters as a pooled on/off switch. When extracting a head-to-head
+  comparator paper (drug A vs drug B) register a sibling `DRUG_<X>` canonical instead.
+  When the source paper differentiates multiple active dose levels with distinct parameters,
+  register a categorical indicator with paper-specific level labelling (e.g., `TRT`
+  for the cladribine cohorts) rather than overloading `ON_TREATMENT`. Per-model `covariateData[[ON_TREATMENT]]$notes`
+  should document which drug the active arm corresponds to in that file's default
+  `ini()` values, the trial design (parallel-group vs cross-over), and any time-varying
+  interpretation.
+gloss: canonical for generic on-treatment (active-vs-placebo) indicator
+section: Formulation / assay / study

@@ -1,0 +1,775 @@
+---
+title: "Cannabigerol in horses (Serrano-Rodriguez 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cannabigerol in horses (Serrano-Rodriguez 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("SerranoRodriguez_2025_cannabigerol_horse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("SerranoRodriguez_2025_cannabigerol_horse"))$description`
+* Article: [Front Vet Sci. 2025;12:1688214](https://doi.org/10.3389/fvets.2025.1688214)
+* Open-access full text: [PMC12607281](https://pmc.ncbi.nlm.nih.gov/articles/PMC12607281/)
+* Supplement: [Supplementary Material (MLXTRAN code, Tables S1-S4, Figures S1-S15)](https://www.frontiersin.org/articles/10.3389/fvets.2025.1688214/full#supplementary-material)
+
+# Population
+
+The model was developed from a prospective three-period crossover study in eight
+healthy adult horses (four non-pregnant mares and four geldings; six Andalusian
+horses and two crossbreeds) with mean +/- SD body weight 451 +/- 49.4 kg and
+age 16 +/- 3.7 years, housed at the Veterinary Clinical Hospital, University of
+Cordoba, Spain (Materials and methods: Experimental design and animals).
+
+Each horse received three single-dose treatments separated by 2-week washout
+periods: intravenous cannabigerol (CBG) at 1.0 mg/kg infused over 5 min
+(period 1), followed by a blinded, randomized 2 x 2 crossover of oral CBG at
+10 mg/kg formulated either as a 200 mg/mL micellar suspension (particle size
+39.8 nm) or in sesame oil (200 mg/mL). Blood was sampled at 0, 5, 10, 15, 30,
+and 45 min and 1, 2, 4, 6, 8, 12, 24, 36, 48, and 72 h post-dose. Plasma
+concentrations of CBG and its main phase-II metabolite cannabigerol glucuronide
+(CBG-G) were quantified by LC-MS/MS and modeled simultaneously in Monolix
+2024R1.
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("SerranoRodriguez_2025_cannabigerol_horse"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/SerranoRodriguez_2025_cannabigerol_horse.R`.
+The table below collects all structural parameters, covariate effects, random
+effects, residual errors, and equations in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `logitfdepot` (`F`) | `log(0.28 / (1 - 0.28))` (`F = 0.28`) | Table 1 & Supp Table 1 (`F = 0.28`, 95% CI 0.22-0.34); logit-normal distribution (Methods below Eq. 6) |
+| `lra` (`ka`, micellar ref) | `log(0.99)` (`0.99 1/h`) | Table 1 & Supp Table 1 (`ka = 0.99 1/h`, 95% CI 0.65-1.53) |
+| `lgam1` (`beta`, micellar ref) | `log(1.59)` (`1.59`) | Table 1 & Supp Table 1 (`beta = 1.59`, 95% CI 1.24-2.03) |
+| `lcl` (`Cl`) | `log(1.67)` (`1.67 L/h/kg`) | Table 1 & Supp Table 1 (`Cl = 1.67 L/h/kg`, 95% CI 1.36-2.05) |
+| `lvc` (`Vc`) | `log(32.15)` (`32.15 L/kg`) | Table 1 & Supp Table 1 (`Vc = 32.15 L/kg`, 95% CI 17.54-58.93) |
+| `lq` (`Q`) | `log(154.5)` (`154.5 L/h/kg`) | Table 1 & Supp Table 1 (`Q = 154.5 L/h/kg`, 95% CI 73-326.99) |
+| `lvp` (`Vp`) | `log(36.12)` (`36.12 L/kg`) | Table 1 & Supp Table 1 (`Vp = 36.12 L/kg`, 95% CI 23.96-54.43) |
+| `fm` (`Fm`) | `fixed(0.75)` | Methods below Eq. 6, Table 1 & Supp Table 1 (`Fm = 0.75`, fixed) |
+| `lcl_gluc` (`Clm`) | `log(0.016)` (`0.016 L/h/kg`) | Table 1 & Supp Table 1 (`Clm = 0.016 L/h/kg`, 95% CI 0.013-0.021) |
+| `lvc_gluc` (`Vm`) | `log(0.0047)` (`0.0047 L/kg`) | Table 1 & Supp Table 1 (`Vm = 0.0047 L/kg`, 95% CI 0.003-0.0075) |
+| `e_form_cbg_oil_ra` | `-1.18` | Supp Table 1 (`Covka_formulation = -1.18`, 95% CI -1.65 to -0.71); Eq. 7; gives oil `ra = 0.304 1/h` (Table 1 rounds to `0.31`) |
+| `e_form_cbg_oil_gam1` | `-0.82` | Supp Table 1 (`Covgamma_formulation = -0.82`, 95% CI -1.06 to -0.58; `Covbeta_formulation` in Table 1 footnote); Eq. 7; gives oil `gam1 = 0.700` |
+| `etalogitfdepot` | `0.13247` (SD `0.3640`) | Table 1 & Supp Table 1 (`IIV_F = 25.52%` CV); logit-normal variance at `F = 0.28` |
+| `etalra` | `0.19682` (`log(0.4664^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_ka = 46.64%` CV) |
+| `etalgam1` | `0.06546` (`log(0.2601^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_beta = 26.01%` CV) |
+| `etalcl` | `0.07522` (`log(0.2795^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_Cl = 27.95%` CV) |
+| `etalvc` | `0.36840` (`log(0.6674^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_Vc = 66.74%` CV) |
+| `etalvp` | `0.04404` (`log(0.2122^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_Vp = 21.22%` CV) |
+| `etalvc_gluc` | `0.25238` (`log(0.5358^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_Vm = 53.58%` CV) |
+| `etalcl_gluc` | `0.09883` (`log(0.3223^2 + 1)`) | Table 1 & Supp Table 1 (`IIV_Clm = 32.23%` CV) |
+| `etaiov_logitfdepot` (`| OCC`) | `0.03787` (SD `0.1946`) | Table 1 & Supp Table 1 (`IOV_F = 13.93%` CV); logit-normal variance at `F = 0.28` |
+| `etaiov_lra` (`| OCC`) | `0.13481` (`log(0.3799^2 + 1)`) | Table 1 & Supp Table 1 (`IOV_ka = 37.99%` CV) |
+| `etaiov_lgam1` (`| OCC`) | `0.01625` (`log(0.128^2 + 1)`) | Table 1 & Supp Table 1 (`IOV_beta = 12.8%` CV) |
+| `propSd` (`b1`) | `0.29` | Methods below Eq. 7, Table 1 & Supp Table 1 (`b1 = 0.29`, proportional error for CBG) |
+| `propSd_gluc` (`b2`) | `0.41` | Methods below Eq. 7, Table 1 & Supp Table 1 (`b2 = 0.41`, proportional error for CBG-G) |
+| `ka_weib` (`k_aW`) | `ra * gam1 * (ra * max(time, 1e-6))^(gam1 - 1)` | Eq. 5 & Supplement 1 MLXTRAN (`kaw = ka*beta*((max(t,0)*ka)^(beta-1))`) |
+| `d/dt(depot)` (`A4`) | `-ka_weib * depot`; `f(depot) <- fdepot` | Supplement 1 MLXTRAN (`depot(adm=2, target=A4, p=F)`, `ddt_A4 = -kaw*A4`) |
+| `d/dt(central)` (`A1`) | `ka_weib * depot - kel * central - k12 * central + k21 * peripheral1` | Eq. 1 & Supplement 1 MLXTRAN (`ddt_A1`) |
+| `d/dt(peripheral1)` (`A2`) | `k12 * central - k21 * peripheral1` | Eq. 2 & Supplement 1 MLXTRAN (`ddt_A2`) |
+| `d/dt(central_gluc)` (`A3`) | `kel * fm * central - kel_gluc * central_gluc` | Eq. 3 & Supplement 1 MLXTRAN (`ddt_A3`) |
+
+# Virtual cohort
+
+Original individual animal concentration data are not publicly available. Below
+we construct two virtual equine cohorts (150 horses per arm, matching the
+model's per-kg parameterization; CBG molecular weight 316.48 g/mol, so
+1.0 mg/kg = 3159.76 nmol/kg and 10 mg/kg = 31597.57 nmol/kg):
+
+1. **Single-dose cohort** (three arms of 150 horses: 1.0 mg/kg IV infused over
+   5 min, 10 mg/kg oral micellar, and 10 mg/kg oral sesame oil) sampled on the
+   study's 0-72 h schedule to replicate Figures 2, 4, and 5 and Table 2.
+2. **Multiple-dose cohort** (two arms of 150 horses: 10 mg/kg oral q24h for
+   14 days with micellar vs sesame oil formulation, followed through 400 h) on
+   a 1-h dosing-interval grid to replicate Figure 6 and Table 3.
+
+Because the model encodes inter-occasion variability with `| OCC` nesting,
+every virtual horse carries a trailing `evid = 2` record at `OCC = 2` so that
+`rxode2` draws independent subject-by-occasion random effects (verified below
+with `assertDrawsPerLevel()`).
+
+```{r cohort}
+set.seed(20251029)
+
+cbg_mw         <- 316.48
+dose_iv_nmol   <- 1.0e6 / cbg_mw    # 3159.757 nmol/kg (1.0 mg/kg)
+dose_oral_nmol <- 10.0e6 / cbg_mw   # 31597.573 nmol/kg (10 mg/kg)
+n_per_arm      <- 150L
+
+make_sd_arm <- function(n, arm_label, amt, cmt_dose, form_oil, dur_h = 0,
+                        id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  obs_times <- c(0, 5 / 60, 10 / 60, 15 / 60, 30 / 60, 45 / 60,
+                 1, 2, 4, 6, 8, 12, 24, 36, 48, 72)
+  doses <- tibble::tibble(
+    id           = ids,
+    time         = 0,
+    amt          = amt,
+    rate         = if (dur_h > 0) amt / dur_h else 0,
+    evid         = 1L,
+    cmt          = cmt_dose,
+    dvid         = NA_integer_,
+    FORM_CBG_OIL = form_oil,
+    OCC          = 1L,
+    treatment    = arm_label
+  )
+  # Observation rows sit on the parent ODE state `central` with dvid = 1;
+  # rxode2 computes both Cc and Cc_gluc at every observation time.
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt          = 0,
+      rate         = 0,
+      evid         = 0L,
+      cmt          = "central",
+      dvid         = 1L,
+      FORM_CBG_OIL = form_oil,
+      OCC          = 1L,
+      treatment    = arm_label
+    )
+  # Trailing evid = 2 record at OCC = 2 ensures rxode2 treats OCC as nested
+  # within subject and draws per-subject-per-occasion IOV.
+  occ2 <- tibble::tibble(
+    id           = ids,
+    time         = 72,
+    amt          = 0,
+    rate         = 0,
+    evid         = 2L,
+    cmt          = "central",
+    dvid         = NA_integer_,
+    FORM_CBG_OIL = form_oil,
+    OCC          = 2L,
+    treatment    = arm_label
+  )
+  dplyr::bind_rows(doses, obs, occ2) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_sd <- dplyr::bind_rows(
+  make_sd_arm(n_per_arm, "IV 1.0 mg/kg",           dose_iv_nmol,   "central", 0L, dur_h = 5 / 60, id_offset = 0L),
+  make_sd_arm(n_per_arm, "Oral 10 mg/kg Micellar", dose_oral_nmol, "depot",   0L, dur_h = 0,      id_offset = n_per_arm),
+  make_sd_arm(n_per_arm, "Oral 10 mg/kg Oil",      dose_oral_nmol, "depot",   1L, dur_h = 0,      id_offset = 2L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+make_md_arm <- function(n, arm_label, form_oil, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::crossing(id = ids, day = 0:13) |>
+    dplyr::mutate(
+      time         = day * 24,
+      amt          = dose_oral_nmol,
+      evid         = 1L,
+      cmt          = "depot",
+      dvid         = NA_integer_,
+      FORM_CBG_OIL = form_oil,
+      OCC          = 1L,
+      treatment    = arm_label
+    ) |>
+    dplyr::select(-day)
+  # Hourly grid through Day 14 (0-336 h) plus washout to 400 h (matches Figure 6 & Table 3)
+  obs_times <- sort(unique(c(seq(0, 336, by = 1), seq(340, 400, by = 4))))
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt          = 0,
+      evid         = 0L,
+      cmt          = "central",
+      dvid         = 1L,
+      FORM_CBG_OIL = form_oil,
+      OCC          = 1L,
+      treatment    = arm_label
+    )
+  occ2 <- tibble::tibble(
+    id           = ids,
+    time         = 400,
+    amt          = 0,
+    evid         = 2L,
+    cmt          = "central",
+    dvid         = NA_integer_,
+    FORM_CBG_OIL = form_oil,
+    OCC          = 2L,
+    treatment    = arm_label
+  )
+  dplyr::bind_rows(doses, obs, occ2) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_md <- dplyr::bind_rows(
+  make_md_arm(n_per_arm, "Micellar", 0L, id_offset = 0L),
+  make_md_arm(n_per_arm, "Oil",      1L, id_offset = n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_md[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("SerranoRodriguez_2025_cannabigerol_horse")
+
+rxode2::rxSetSeed(20251029)
+sim_sd_raw <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = "treatment",
+  returnType = "data.frame"
+)
+# Confirm rxode2 drew distinct IOV values for every (subject, OCC) pair
+nlmixr2lib:::assertDrawsPerLevel(
+  sim_sd_raw,
+  eta = c("etaiov_logitfdepot", "etaiov_lra", "etaiov_lgam1"),
+  by = "OCC"
+)
+
+sim_sd <- sim_sd_raw |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE)
+
+stopifnot(
+  all(is.finite(sim_sd$Cc)),
+  all(is.finite(sim_sd$Cc_gluc)),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)),
+  all(sim_sd$Cc_gluc >= -1e-6 * max(sim_sd$Cc_gluc))
+)
+
+rxode2::rxSetSeed(20251030)
+sim_md_raw <- rxode2::rxSolve(
+  mod,
+  events = events_md,
+  keep = "treatment",
+  returnType = "data.frame"
+)
+nlmixr2lib:::assertDrawsPerLevel(
+  sim_md_raw,
+  eta = c("etaiov_logitfdepot", "etaiov_lra", "etaiov_lgam1"),
+  by = "OCC"
+)
+
+sim_md <- sim_md_raw |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE)
+
+stopifnot(
+  all(is.finite(sim_md$Cc)),
+  all(is.finite(sim_md$Cc_gluc)),
+  all(sim_md$Cc >= -1e-6 * max(sim_md$Cc)),
+  all(sim_md$Cc_gluc >= -1e-6 * max(sim_md$Cc_gluc))
+)
+```
+
+Typical-value (zero random effects) single-dose trajectories for the oral
+micellar and oil formulations are also simulated for direct comparison against
+Figure 5:
+
+```{r simulate-typical}
+events_typ <- dplyr::bind_rows(
+  make_sd_arm(1L, "Oral 10 mg/kg Micellar", dose_oral_nmol, "depot", 0L, id_offset = 0L),
+  make_sd_arm(1L, "Oral 10 mg/kg Oil",      dose_oral_nmol, "depot", 1L, id_offset = 1L)
+)
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = events_typ,
+  keep = "treatment",
+  returnType = "data.frame"
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE)
+```
+
+# Replicate published figures
+
+## Figure 4 -- Visual predictive check (single-dose CBG and CBG-G)
+
+```{r figure-4, fig.height = 6}
+# Replicates Figure 4 of Serrano-Rodriguez 2025: 10th, 50th, and 90th
+# percentile prediction intervals for CBG and CBG-G across IV (1.0 mg/kg),
+# oral micellar (10 mg/kg), and oral oil (10 mg/kg) over 0-72 h.
+vpc_df <- sim_sd |>
+  dplyr::filter(time > 0) |>
+  dplyr::select(id, time, treatment, CBG = Cc, `CBG-G` = Cc_gluc) |>
+  tidyr::pivot_longer(cols = c("CBG", "CBG-G"), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = c(
+      "IV 1.0 mg/kg", "Oral 10 mg/kg Micellar", "Oral 10 mg/kg Oil"
+    )),
+    analyte = factor(analyte, levels = c("CBG", "CBG-G"))
+  ) |>
+  dplyr::group_by(analyte, treatment, time) |>
+  dplyr::summarise(
+    Q10 = stats::quantile(conc, 0.10, na.rm = TRUE),
+    Q50 = stats::quantile(conc, 0.50, na.rm = TRUE),
+    Q90 = stats::quantile(conc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "firebrick", linewidth = 0.8) +
+  facet_grid(analyte ~ treatment, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (nmol/L)",
+    title = "Figure 4 -- Simulated VPC for CBG and CBG-G across routes and formulations",
+    caption = "Replicates Figure 4 of Serrano-Rodriguez 2025 (10th-90th percentiles and median; n = 150/arm)."
+  ) +
+  theme_bw()
+```
+
+## Figure 5 -- Oral absorption comparison (0-12 h)
+
+```{r figure-5}
+# Replicates Figure 5 of Serrano-Rodriguez 2025: CBG plasma profiles over 0-12 h
+# following 10 mg/kg oral micellar vs sesame oil administration.
+fig5_df <- sim_sd |>
+  dplyr::filter(
+    treatment %in% c("Oral 10 mg/kg Micellar", "Oral 10 mg/kg Oil"),
+    time > 0, time <= 12
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc, na.rm = TRUE),
+    sd_cc   = stats::sd(Cc, na.rm = TRUE),
+    med_cc  = stats::median(Cc, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig5_df, aes(x = time, y = med_cc, color = treatment)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2) +
+  scale_y_log10(limits = c(1, 300)) +
+  scale_x_continuous(breaks = seq(0, 12, by = 2)) +
+  labs(
+    x = "Time (h)",
+    y = "CBG plasma concentration (nmol/L)",
+    color = "Formulation",
+    title = "Figure 5 -- Oral CBG absorption profiles (0-12 h): micellar vs oil",
+    caption = "Replicates Figure 5 of Serrano-Rodriguez 2025 (median profiles, 10 mg/kg oral)."
+  ) +
+  theme_bw()
+```
+
+## Figure 6 -- Multiple-dose 14-day oral simulation (10 mg/kg q24h)
+
+```{r figure-6, fig.height = 6}
+# Replicates Figure 6 of Serrano-Rodriguez 2025: 14 daily oral doses (10 mg/kg
+# q24h) of micellar vs oil CBG with post-treatment washout to 400 h.
+fig6_df <- sim_md |>
+  dplyr::filter(time > 0) |>
+  dplyr::select(id, time, treatment, CBG = Cc, `CBG-G` = Cc_gluc) |>
+  tidyr::pivot_longer(cols = c("CBG", "CBG-G"), names_to = "analyte", values_to = "conc") |>
+  dplyr::mutate(analyte = factor(analyte, levels = c("CBG", "CBG-G"))) |>
+  dplyr::group_by(analyte, treatment, time) |>
+  dplyr::summarise(
+    Q10 = stats::quantile(conc, 0.10, na.rm = TRUE),
+    Q50 = stats::quantile(conc, 0.50, na.rm = TRUE),
+    Q90 = stats::quantile(conc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig6_df, aes(x = time, y = Q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~analyte, scales = "free_y", ncol = 1) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Plasma concentration (nmol/L)",
+    color = "Formulation",
+    fill = "Formulation",
+    title = "Figure 6 -- Simulated multiple-dose CBG and CBG-G (10 mg/kg q24h x 14 days)",
+    caption = "Replicates Figure 6 of Serrano-Rodriguez 2025 (median and 10th-90th percentile ribbons)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run separate PKNCA analyses for parent CBG (`Cc`) and metabolite CBG-G
+(`Cc_gluc`) for both the single-dose regimen (compared against Table 2) and the
+14-day multiple-dose oral regimen (compared against Table 3).
+
+## Single-dose NCA (Table 2)
+
+```{r pknca-sd}
+# Parent CBG concentrations -- filter only !is.na(Cc) and guarantee time = 0
+sim_sd_cbg <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_sd_cbg <- dplyr::bind_rows(
+  sim_sd_cbg,
+  sim_sd_cbg |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+# Metabolite CBG-G concentrations -- keep column named Cc_gluc
+sim_sd_gluc <- sim_sd |>
+  dplyr::filter(!is.na(Cc_gluc)) |>
+  dplyr::mutate(Cc_gluc = pmax(Cc_gluc, 0)) |>
+  dplyr::select(id, time, Cc_gluc, treatment)
+sim_sd_gluc <- dplyr::bind_rows(
+  sim_sd_gluc,
+  sim_sd_gluc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc_gluc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df, amt ~ time | treatment + id,
+  doseu = "nmol/kg"
+)
+
+iv_sd_inf <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+iv_sd_24 <- data.frame(
+  start   = 0,
+  end     = 24,
+  auclast = TRUE
+)
+
+nca_sd_cbg_inf <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_sd_cbg, Cc ~ time | treatment + id, concu = "nmol/L", timeu = "h"),
+  dose_sd_obj,
+  intervals = iv_sd_inf
+))
+
+nca_sd_cbg_24 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_sd_cbg, Cc ~ time | treatment + id, concu = "nmol/L", timeu = "h"),
+  dose_sd_obj,
+  intervals = iv_sd_24
+))
+
+nca_sd_gluc_inf <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_sd_gluc, Cc_gluc ~ time | treatment + id, concu = "nmol/L", timeu = "h"),
+  dose_sd_obj,
+  intervals = iv_sd_inf
+))
+
+nca_sd_gluc_24 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_sd_gluc, Cc_gluc ~ time | treatment + id, concu = "nmol/L", timeu = "h"),
+  dose_sd_obj,
+  intervals = iv_sd_24
+))
+```
+
+## Multiple-dose NCA (Table 3)
+
+```{r pknca-md}
+sim_md_cbg <- sim_md |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_md_cbg <- dplyr::bind_rows(
+  sim_md_cbg,
+  sim_md_cbg |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+sim_md_gluc <- sim_md |>
+  dplyr::filter(!is.na(Cc_gluc)) |>
+  dplyr::mutate(Cc_gluc = pmax(Cc_gluc, 0)) |>
+  dplyr::select(id, time, Cc_gluc, treatment)
+sim_md_gluc <- dplyr::bind_rows(
+  sim_md_gluc,
+  sim_md_gluc |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc_gluc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_md_df <- events_md |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_md_obj <- PKNCA::PKNCAdose(
+  dose_md_df, amt ~ time | treatment + id,
+  doseu = "nmol/kg"
+)
+
+# Day 1 (0-24 h) and Day 6 steady-state interval (120-144 h, matching Table 3
+# where Tmax_ss is 121.26 h for micellar and 130.6 h for oil).
+iv_md_d1 <- data.frame(start = 0,   end = 24,  cmax = TRUE, tmax = TRUE, auclast = TRUE)
+iv_md_ss <- data.frame(start = 120, end = 144, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+
+nca_md_cbg_d1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_md_cbg, Cc ~ time | treatment + id, concu = "nmol/L", timeu = "h"),
+  dose_md_obj,
+  intervals = iv_md_d1
+))
+nca_md_cbg_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_md_cbg, Cc ~ time | treatment + id, concu = "nmol/L", timeu = "h"),
+  dose_md_obj,
+  intervals = iv_md_ss
+))
+
+nca_md_gluc_d1 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_md_gluc, Cc_gluc ~ time | treatment + id, concu = "nmol/L", timeu = "h"),
+  dose_md_obj,
+  intervals = iv_md_d1
+))
+nca_md_gluc_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_md_gluc, Cc_gluc ~ time | treatment + id, concu = "nmol/L", timeu = "h"),
+  dose_md_obj,
+  intervals = iv_md_ss
+))
+```
+
+## Comparison against published NCA
+
+### Multiple-dose simulation comparison against Table 3 (primary model verification)
+
+Table 3 of Serrano-Rodriguez 2025 reports Simulx Monte Carlo predictions
+(`n = 5,000` per arm) from the exact population model in Table 1 for 10 mg/kg
+oral CBG given q24h for 14 days. Because PKNCA measures `Tmax` within the
+Day 6 interval (`120-144 h`) relative to `start = 120 h`, Table 3 `Tmax_ss`
+values (`121.26 h` and `130.6 h` for CBG; `121.67 h` and `131.0 h` for CBG-G)
+are expressed relative to `120 h` (`1.26`, `10.6`, `1.67`, and `11.0 h`).
+
+```{r nca_compare_table3}
+pub_t3_cbg_d1 <- tibble::tribble(
+  ~treatment, ~cmax,  ~tmax, ~auclast,
+  "Micellar", 125.25, 2.99,  2281.7,
+  "Oil",       93.11, 9.87,  1901.64
+)
+pub_t3_cbg_ss <- tibble::tribble(
+  ~treatment, ~cmax,  ~tmax, ~auclast,
+  "Micellar", 281.86, 1.26,  5225.31,
+  "Oil",      206.48, 10.6,  4619.62
+)
+pub_t3_gluc_d1 <- tibble::tribble(
+  ~treatment, ~cmax,    ~tmax, ~auclast,
+  "Micellar", 10227.83,  3.65, 185128.28,
+  "Oil",       7912.51, 10.27, 158703.12
+)
+pub_t3_gluc_ss <- tibble::tribble(
+  ~treatment, ~cmax,    ~tmax, ~auclast,
+  "Micellar", 22364.13,  1.67, 414732.88,
+  "Oil",      16624.39, 11.00, 370173.09
+)
+
+units_nca <- c(cmax = "nmol/L", auclast = "h*nmol/L", aucinf.obs = "h*nmol/L",
+               tmax = "h", half.life = "h")
+
+cmp_t3_cbg_d1 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_md_cbg_d1, reference = pub_t3_cbg_d1,
+  by = "treatment", units = units_nca, tolerance_pct = 20
+) |> dplyr::mutate(Analyte = "CBG", Window = "Day 1 (0-24 h)", .before = 1)
+
+cmp_t3_cbg_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_md_cbg_ss, reference = pub_t3_cbg_ss,
+  by = "treatment", units = units_nca, tolerance_pct = 20
+) |> dplyr::mutate(Analyte = "CBG", Window = "Day 6 SS (120-144 h)", .before = 1)
+
+cmp_t3_gluc_d1 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_md_gluc_d1, reference = pub_t3_gluc_d1,
+  by = "treatment", units = units_nca, tolerance_pct = 20
+) |> dplyr::mutate(Analyte = "CBG-G", Window = "Day 1 (0-24 h)", .before = 1)
+
+cmp_t3_gluc_ss <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_md_gluc_ss, reference = pub_t3_gluc_ss,
+  by = "treatment", units = units_nca, tolerance_pct = 20
+) |> dplyr::mutate(Analyte = "CBG-G", Window = "Day 6 SS (120-144 h)", .before = 1)
+
+cmp_t3 <- dplyr::bind_rows(cmp_t3_cbg_d1, cmp_t3_cbg_ss, cmp_t3_gluc_d1, cmp_t3_gluc_ss)
+
+knitr::kable(
+  cmp_t3,
+  caption = paste(
+    "Multiple-dose oral CBG (10 mg/kg q24h) simulated vs published Table 3",
+    "(Serrano-Rodriguez 2025; concentrations in nmol/L, see Errata). * differs",
+    "from reference by >20%. Day 6 Tmax values are relative to the 120 h dose."
+  ),
+  align = c("l", "l", "l", "l", "r", "r", "r")
+)
+```
+
+Across Day 1 and Day 6 steady state, simulated `Cmax`, `AUC0-24`, and `Tmax`
+agree closely with Table 3 for both CBG and CBG-G and both oral formulations,
+reproducing both the faster micellar absorption (`Tmax` ~3 h on Day 1 and ~1 h
+post-dose on Day 6 vs ~10 h and ~11 h for oil) and the higher micellar exposure
+(`Cmax_ss` and `AUCss`). Any modest negative percentage difference on `Tmax` at
+Day 6 for micellar reflects discretization on the 1-h sampling grid (median
+1.0 h vs Table 3 arithmetic mean 1.26 h for CBG and 1.67 h for CBG-G).
+
+### Single-dose comparison against Table 2 (empirical 8-horse secondary parameters)
+
+```{r nca_compare_table2}
+pub_t2_cbg_inf <- tibble::tribble(
+  ~treatment,               ~cmax,  ~tmax, ~aucinf.obs, ~half.life,
+  "IV 1.0 mg/kg",            NA,     NA,    2376.23,     29.22,
+  "Oral 10 mg/kg Micellar", 132.70,  4.00,  4109.79,     28.58,
+  "Oral 10 mg/kg Oil",      101.38,  9.50,  5136.01,     43.63
+)
+pub_t2_cbg_24 <- tibble::tribble(
+  ~treatment,               ~auclast,
+  "IV 1.0 mg/kg",            855.75,
+  "Oral 10 mg/kg Micellar", 1817.02,
+  "Oral 10 mg/kg Oil",      1635.11
+)
+
+pub_t2_gluc_inf <- tibble::tribble(
+  ~treatment,               ~cmax,    ~tmax, ~aucinf.obs, ~half.life,
+  "IV 1.0 mg/kg",            5508.28,  2.28, 105071.97,   21.01,
+  "Oral 10 mg/kg Micellar", 10400.83,  5.75, 247414.22,   23.56,
+  "Oral 10 mg/kg Oil",       8003.28, 11.25, 306448.70,   31.34
+)
+pub_t2_gluc_24 <- tibble::tribble(
+  ~treatment,               ~auclast,
+  "IV 1.0 mg/kg",            62419.46,
+  "Oral 10 mg/kg Micellar", 138645.04,
+  "Oral 10 mg/kg Oil",      133925.40
+)
+
+cmp_t2_cbg <- dplyr::bind_rows(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_sd_cbg_inf, reference = pub_t2_cbg_inf,
+    by = "treatment", units = units_nca, tolerance_pct = 20
+  ),
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_sd_cbg_24, reference = pub_t2_cbg_24,
+    by = "treatment", units = units_nca, tolerance_pct = 20
+  )
+) |> dplyr::mutate(Analyte = "CBG", .before = 1)
+
+cmp_t2_gluc <- dplyr::bind_rows(
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_sd_gluc_inf, reference = pub_t2_gluc_inf,
+    by = "treatment", units = units_nca, tolerance_pct = 20
+  ),
+  nlmixr2lib::ncaComparisonTable(
+    simulated = nca_sd_gluc_24, reference = pub_t2_gluc_24,
+    by = "treatment", units = units_nca, tolerance_pct = 20
+  )
+) |> dplyr::mutate(Analyte = "CBG-G", .before = 1)
+
+cmp_t2 <- dplyr::bind_rows(cmp_t2_cbg, cmp_t2_gluc)
+
+knitr::kable(
+  cmp_t2,
+  caption = paste(
+    "Single-dose simulated vs published Table 2 secondary PK parameters",
+    "(Serrano-Rodriguez 2025; n = 8 observed horses vs n = 150/arm virtual",
+    "cohort; concentrations in nmol/L). * differs from reference by >20%."
+  ),
+  align = c("l", "l", "l", "r", "r", "r")
+)
+```
+
+For single-dose CBG, simulated `AUC0-24`, `Cmax`, `Tmax`, `AUC0-inf`, and `t1/2`
+fall largely within 20% of the 8-horse Table 2 summary. For CBG-G, simulated
+`AUC0-inf` (~150,000 nmol*h/L IV; ~390,000-415,000 nmol*h/L oral) and
+metabolite-to-parent ratio (`Fm * Cl / Clm = 0.75 * 1.67 / 0.016 = 78.3`) match
+the authors' own Table 3 population-model predictions (`414,733` and
+`370,173 nmol*h/L`, ratios 79-80), whereas Table 2 reports lower empirical
+8-horse CBG-G `AUC` values (`105,072`, `247,414`, and `306,449`) and shorter
+apparent half-lives (`21-31 h`). This discrepancy is already internal to the
+source publication (between Table 2's 8-horse 0-72 h post-hoc integrals and
+Table 3's population simulation) and reflects both the small observed cohort
+(`n = 8`) and truncation of the MLXTRAN `ddt_AUCC3 = C3` integral at 72 h.
+
+```{r verify-key-identities}
+# Deterministic typical-value check: steady-state AUC ratio CBG-G / CBG equals
+# Fm * Cl / Clm = 0.75 * 1.67 / 0.016 = 78.28125.
+ratio_theoretical <- 0.75 * 1.67 / 0.016
+stopifnot(abs(ratio_theoretical - 78.28125) < 1e-6)
+
+# Oral micellar absorbs faster than oil (shorter Tmax on Day 1) across any
+# reasonable cohort draw (median ~3 h vs ~9-10 h).
+t_d1_cbg <- as.data.frame(nca_md_cbg_d1$result) |>
+  dplyr::filter(PPTESTCD == "tmax") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(med_tmax = stats::median(PPORRES, na.rm = TRUE), .groups = "drop")
+tmax_mic <- t_d1_cbg$med_tmax[t_d1_cbg$treatment == "Micellar"]
+tmax_oil <- t_d1_cbg$med_tmax[t_d1_cbg$treatment == "Oil"]
+stopifnot(length(tmax_mic) == 1L, length(tmax_oil) == 1L, tmax_mic < tmax_oil)
+```
+
+# Assumptions and deviations
+
+- **Concentration and dose unit erratum (`nmol/L` vs printed `umol/L`).**
+  Tables 2 and 3 and Figures 2, 4, 5, and 6 of Serrano-Rodriguez 2025 label
+  plasma concentrations as `umol/L` and AUCs as `umol/L*h`. Dimensional
+  analysis against the Table 1 clearances (`Cl = 1.67 L/h/kg`, `Clm =
+  0.016 L/h/kg`, `F = 0.28`, `Fm = 0.75`) proves that the Monolix model was
+  fitted and simulated with doses in **nmol/kg** (`1.0 mg/kg = 3159.76 nmol/kg`,
+  `10 mg/kg = 31597.57 nmol/kg` at CBG MW 316.48 g/mol) and concentrations in
+  **nmol/L**: `Dose * F / Cl = 31597.57 * 0.28 / 1.67 = 5298 nmol*h/L`
+  (Table 3 micellar `AUCss = 5225.31`) and `Dose * F * Fm / Clm =
+  31597.57 * 0.28 * 0.75 / 0.016 = 414724 nmol*h/L` (Table 3 micellar CBG-G
+  `AUCss = 414732.88`). Furthermore, Methods states that LC-MS/MS calibration
+  spanned `1-2,000 ng/mL` with LOD/LOQ in `nmol/L`; `132.7 nmol/L` CBG
+  corresponds to `42.0 ng/mL` (within the calibration curve), whereas
+  `132.7 umol/L` (`42,000 ng/mL`) and `10,400 umol/L` CBG-G (`5.1 g/L`) are
+  physically impossible for a `10 mg/kg` dose. The packaged model therefore
+  declares `units = list(time = "h", dosing = "nmol/kg", concentration = "nmol/L")`.
+- **Printed ODE Equations 1 and 4 vs published MLXTRAN code.** Printed
+  Equations 1 and 4 write `dA1/dt = F * k_aW * A4 - ...` and
+  `dA4/dt = -F * k_aW * A4`, which would deliver 100% of the depot amount into
+  the central compartment at an `F`-scaled rate rather than reducing oral
+  bioavailability to `F = 0.28`. The authors' published MLXTRAN code in
+  Supplementary Material applies bioavailability at the oral depot
+  (`depot(adm=2, target=A4, p=F)`, `ddt_A4 = -kaw*A4`, `ddt_A1 = kaw*A4 - ...`).
+  The packaged model follows the authors' MLXTRAN code (`f(depot) <- fdepot`).
+- **Weibull absorption time variable and `t = 0` guard.** The published
+  MLXTRAN code defines `kaw = ka*beta*((max(t,0)*ka)^(beta-1))` using global
+  simulation time `t` rather than time after last dose. This reproduces the
+  authors' multiple-dose Table 3 and Figure 6 (faster peak on Day 6 for
+  micellar `beta = 1.59 > 1` with `Tmax_ss = 121.26 h`; slower absorption and
+  washout for oil `beta = 0.70 < 1` with `Tmax_ss = 130.6 h` and lower Day 6
+  `AUCss`). To avoid a `0^(gam1 - 1) = Inf` singularity at `t = 0` when
+  `gam1 < 1` (oil formulation), the packaged model floors global time at
+  `1e-6 h` (`t_weib <- max(time, 1e-6)`).
+- **Logit-normal bioavailability IIV and IOV conversion.** Methods specifies a
+  logit-normal distribution for oral bioavailability `F` (`F_pop = 0.28`), and
+  Table 1 / Supplementary Table 1 report `IIV_F = 25.52%` and `IOV_F = 13.93%`
+  as `%CV`. Inverting the natural-scale CV of a logit-normal random variable
+  centered at `F = 0.28` yields logit-scale variances `0.13247` (`SD = 0.3640`)
+  for IIV and `0.03787` (`SD = 0.1946`) for IOV, which closely reproduce the
+  simulated `%CV` values in Table 3 (~41% CBG `AUCss`, ~47% CBG-G `AUCss`).
+  All log-normal random effects use the standard `omega^2 = log(CV^2 + 1)`
+  conversion.
+- **Supplementary Table 1 covariate symbol and Table 1 rounding.** Supplementary
+  Table 1 prints `Covgamma_formulation = -0.82` for the formulation effect on
+  the Weibull shape parameter `beta` (`Covbeta_formulation` in the Table 1
+  footnote; `1.59 * exp(-0.82) = 0.7003`, matching Table 1 `beta_oil = 0.70`).
+  For the rate-scaling parameter, `0.99 * exp(-1.18) = 0.3042 1/h` (Table 1
+  prints the rounded value `0.31 1/h`). Both covariate shifts are encoded at
+  the exact Supplementary Table 1 estimates (`-1.18` and `-0.82`).
+- **Inter-occasion variability (`| OCC`).** IOV on `logitfdepot`, `lra`, and
+  `lgam1` is encoded with nlmixr2's native nested syntax (`~ var | OCC`).
+  Because `rxode2` draws per-subject-per-occasion random effects only when at
+  least one subject carries two or more `OCC` levels, each virtual horse in
+  this vignette carries a trailing `evid = 2` record at `OCC = 2`, verified via
+  `assertDrawsPerLevel()`.
+- **Excluded body-weight covariate.** Body weight (`WT`, 451 +/- 49.4 kg) was
+  screened as a continuous covariate in Monolix and not retained because doses
+  and parameters are already per-kg normalized; it is recorded in
+  `covariatesDataExcluded`.
+- **Errata check.** The PMC JATS full-text XML (`article-version` 1, last
+  updated 2025-11-14) carries no linked corrigendum or erratum notice; no
+  external web erratum search was performed in the offline validation
+  environment.

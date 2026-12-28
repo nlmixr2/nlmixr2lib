@@ -1,0 +1,644 @@
+---
+title: "Lithium (Kavanagh 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lithium (Kavanagh 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kavanagh_2026_lithium"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kavanagh_2026_lithium"))$description`
+* Article: [J Psychopharmacol 2026;40(6):964-971](https://doi.org/10.1177/02698811251378508)
+* Open-access full text: [PMC13351109](https://pmc.ncbi.nlm.nih.gov/articles/PMC13351109/)
+
+# Population
+
+Kavanagh et al. (2026) developed a first-principles deterministic one-compartment
+pharmacokinetic model for lithium dose prediction and evaluated it in two
+independent clinical research cohorts of euthymic working-age adults with
+bipolar disorder (type I or II) taking stable long-term once-daily lithium
+carbonate therapy (Table 1 of Kavanagh 2026):
+
+* **BLISS** (Newcastle University, United Kingdom): 40 subjects enrolled; 4
+  outliers (predictive error z-score >= 2.5) excluded, leaving **n = 36**
+  (20 female, 16 male; age 51 +/- 11 years; height 170 +/- 10 cm; weight
+  85 +/- 16 kg; BMI 29 +/- 5 kg/m^2; Cockcroft-Gault creatinine clearance
+  113 +/- 35 mL/min; lithium carbonate dose 794 +/- 220 mg/day; steady-state
+  12 h serum lithium 0.75 +/- 0.14 mmol/L).
+* **BIPOLITH** (University Hospital Dresden, Germany): 19 once-daily subjects
+  enrolled; 1 outlier excluded, leaving **n = 18** (10 female, 8 male; age
+  40 +/- 10 years; height 175 +/- 11 cm; weight 81 +/- 20 kg; BMI 26 +/- 6
+  kg/m^2; lithium carbonate dose 846 +/- 230 mg/day; steady-state 12 h serum
+  lithium 0.69 +/- 0.13 mmol/L).
+
+Across the combined evaluation sample (n = 54, 55.6% female, primarily White
+European), patients with renal impairment (eGFR <= 60 mL/min) were excluded.
+The two pharmacokinetic parameters (`F = 0.90`, `k = 0.0289 1/h`) and the
+Watson, Watson & Batt (1980) total body water (TBW) equations were fixed a
+priori from the literature rather than estimated on these cohorts.
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Kavanagh_2026_lithium"))$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Kavanagh_2026_lithium.R`. The table below
+collects every structural parameter, anthropometric coefficient, and equation
+for audit.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lfcentral` (bioavailability `F`) | `fixed(log(0.90))` (`F = 0.90`) | Methods, 'Constructing a one-compartment model' (ratio of oral AUC `6.44 mM*h` from Guelen 1992 to IV AUC `7.13 mM*h` from Waring 2002 for 13.5 mmol Li) |
+| `lkel` (elimination rate constant `k`) | `fixed(log(0.0289))` (`0.0289 1/h`; `t1/2 = 24 h`) | Methods, 'Constructing a one-compartment model' and Equations 2-5 (midpoint of 16-32 h half-life from Electronic Medicines Compendium, 2025) |
+| `tbw_male` (Watson 1980, L) | `2.447 - 0.09516 * AGE + 0.1074 * HT + 0.3362 * WT` | Methods, unnumbered equation after Equation 2 (citing Watson et al., 1980) |
+| `tbw_female` (Watson 1980, L) | `-2.097 + 0.1069 * HT + 0.2466 * WT` | Methods, unnumbered equation after Equation 2 citing Watson et al. (1980); sign transposition corrected from printed `2.097 - 0.1069 * height` (see Assumptions and deviations) |
+| `vc` (steady-state volume `Vd`, L) | `(1 - SEXF) * tbw_male + SEXF * tbw_female` | Methods, 'Constructing a one-compartment model' (`Vd = TBW`) |
+| `d/dt(central)` | `-kel * central` | One-compartment exponential decay reproducing Equations 1-4 |
+| `f(central)` | `exp(lfcentral)` (`0.90`) | Methods and Equations 2-3 (`[Li] * F`) |
+| `Cc` (serum lithium, mmol/L) | `central / vc` | Equations 2-4 (`[Li] * F / TBW`) |
+| Lithium carbonate salt conversion | `1 mg Li2CO3 = 2 / 73.89 mmol Li` (200 mg tablet = 5.41 mmol Li) | Standard stoichiometry; Methods states doses are in mmol Li and Table 2 uses 200 mg lithium carbonate tablets |
+
+# Closed-form equation verification
+
+Because the model is a deterministic linear one-compartment ODE with
+instantaneous input into `central` (`f(central) = 0.90`), single-dose and
+steady-state solutions must reproduce Equations 2, 3, and 4 of Kavanagh (2026)
+to numeric integration tolerance. Below we verify both sexes at the BLISS mean
+age (51 years), height (170 cm), weight (85 kg), and a typical 800 mg once-daily
+lithium carbonate dose (`800 * 2 / 73.89 = 21.6538 mmol Li`).
+
+```{r closed-form-check}
+mod <- readModelDb("Kavanagh_2026_lithium")
+ui <- rxode2::rxode(mod)
+
+mg_to_mmol <- 2 / 73.89
+dose_mmol <- 800 * mg_to_mmol
+kel_ref <- 0.0289
+f_ref <- 0.90
+tau <- 24
+
+ref_subj <- tibble::tibble(
+  id = c(1L, 2L),
+  sex_label = c("Male", "Female"),
+  SEXF = c(0, 1),
+  AGE = c(51, 51),
+  HT = c(170, 170),
+  WT = c(85, 85),
+  tbw = c(
+    2.447 - 0.09516 * 51 + 0.1074 * 170 + 0.3362 * 85,
+    -2.097 + 0.1069 * 170 + 0.2466 * 85
+  )
+)
+
+# Single-dose verification (Equation 2)
+ev_sd <- dplyr::bind_rows(
+  ref_subj |> dplyr::mutate(time = 0, amt = dose_mmol, evid = 1L, cmt = "central"),
+  ref_subj |>
+    tidyr::crossing(time = c(0, 6, 12, 24)) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_sd <- rxode2::rxSolve(
+  ui,
+  events = ev_sd,
+  keep = c("sex_label", "tbw"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    closed_form = (dose_mmol * f_ref / tbw) * exp(-kel_ref * time),
+    rel_err = abs(Cc / closed_form - 1)
+  )
+
+# Steady-state verification (Equations 3 and 4)
+ev_ss <- dplyr::bind_rows(
+  ref_subj |>
+    dplyr::mutate(time = 0, amt = dose_mmol, evid = 1L, ss = 1L, ii = tau, cmt = "central"),
+  ref_subj |>
+    tidyr::crossing(time = c(0, 6, 12, 24)) |>
+    dplyr::mutate(amt = 0, evid = 0L, ss = 0L, ii = 0, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_ss <- rxode2::rxSolve(
+  ui,
+  events = ev_ss,
+  keep = c("sex_label", "tbw"),
+  rtol = 1e-10,
+  atol = 1e-12,
+  ssRtol = 1e-10,
+  ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    cmax_ss = (dose_mmol * f_ref / tbw) / (1 - exp(-kel_ref * tau)),
+    closed_form = cmax_ss * exp(-kel_ref * time),
+    rel_err = abs(Cc / closed_form - 1)
+  )
+
+# Numeric ODE tolerances give ~1e-10 relative error; assert < 1e-7 (3 orders headroom)
+stopifnot(
+  max(sim_sd$rel_err) < 1e-7,
+  max(sim_ss$rel_err) < 1e-7
+)
+
+cf_tbl <- dplyr::bind_rows(
+  sim_sd |> dplyr::filter(time %in% c(0, 12)) |> dplyr::mutate(regimen = "Single dose (Eq. 2)"),
+  sim_ss |> dplyr::filter(time %in% c(0, 12)) |> dplyr::mutate(regimen = "Steady state QD (Eqs. 3-4)")
+) |>
+  dplyr::select(regimen, sex_label, tbw, time, closed_form, Cc, rel_err) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Sex" = sex_label,
+    "TBW (L)" = tbw,
+    "Time (h)" = time,
+    "Closed form (mmol/L)" = closed_form,
+    "ODE Cc (mmol/L)" = Cc,
+    "Relative error" = rel_err
+  )
+
+knitr::kable(
+  cf_tbl,
+  digits = c(0, 0, 2, 0, 4, 4, 10),
+  caption = "ODE verification against Kavanagh (2026) Equations 2-4 for 800 mg Li2CO3 (21.65 mmol Li) QD."
+)
+```
+
+# Virtual cohort
+
+Original patient-level observations from BLISS and BIPOLITH are not publicly
+available. We generate two virtual cohorts of 100 subjects each (within the
+200-per-arm cap) whose covariate distributions match the post-exclusion
+demographics and daily lithium carbonate doses reported in Table 1 of Kavanagh
+(2026), truncated to the observed clinical ranges shown in Figure S1.
+
+```{r cohort}
+set.seed(20260601)
+
+clip <- function(x, lo, hi) pmin(pmax(x, lo), hi)
+
+make_cohort <- function(n, cohort_label, frac_female,
+                        age_mean, age_sd,
+                        ht_mean, ht_sd,
+                        wt_mean, wt_sd,
+                        dose_mean, dose_sd,
+                        id_offset = 0L) {
+  sexf <- rbinom(n, size = 1, prob = frac_female)
+  # Shift height and weight slightly by sex while preserving cohort means
+  ht_shift <- ifelse(sexf == 1, -6.5, 6.5 * frac_female / (1 - frac_female))
+  wt_shift <- ifelse(sexf == 1, -6.0, 6.0 * frac_female / (1 - frac_female))
+
+  age <- clip(rnorm(n, age_mean, age_sd), 20, 70)
+  ht <- clip(rnorm(n, ht_mean + ht_shift, sqrt(max(ht_sd^2 - 42, 25))), 150, 195)
+  wt <- clip(rnorm(n, wt_mean + wt_shift, sqrt(max(wt_sd^2 - 36, 80))), 48, 135)
+  # Round lithium carbonate daily dose to 100 mg increments (200 mg half-tablets)
+  dose_mg <- round(clip(rnorm(n, dose_mean, dose_sd), 400, 1400) / 100) * 100
+  dose_mmol <- dose_mg * mg_to_mmol
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    cohort = cohort_label,
+    SEXF = sexf,
+    AGE = age,
+    HT = ht,
+    WT = wt,
+    dose_mg = dose_mg,
+    dose_mmol = dose_mmol
+  )
+
+  # Steady-state QD event table over one 24 h dosing interval (dense grid)
+  obs_times <- sort(unique(c(0, 0.5, 1, 2, 4, 6, 8, 10, 12, 16, 20, 24)))
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = dose_mmol,
+      evid = 1L,
+      ss = 1L,
+      ii = 24,
+      cmt = "central"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      ss = 0L,
+      ii = 0,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_ss <- dplyr::bind_rows(
+  make_cohort(
+    n = 100L, cohort_label = "BLISS (UK)",
+    frac_female = 20 / 36,
+    age_mean = 51, age_sd = 11,
+    ht_mean = 170, ht_sd = 10,
+    wt_mean = 85, wt_sd = 16,
+    dose_mean = 794, dose_sd = 220,
+    id_offset = 0L
+  ),
+  make_cohort(
+    n = 100L, cohort_label = "BIPOLITH (Germany)",
+    frac_female = 10 / 18,
+    age_mean = 40, age_sd = 10,
+    ht_mean = 175, ht_sd = 11,
+    wt_mean = 81, wt_sd = 20,
+    dose_mean = 846, dose_sd = 230,
+    id_offset = 100L
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim_ss_cohort <- rxode2::rxSolve(
+  ui,
+  events = events_ss,
+  keep = c("cohort", "SEXF", "AGE", "HT", "WT", "dose_mg", "dose_mmol"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  ssRtol = 1e-8,
+  ssAtol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(!is.na(sim_ss_cohort$Cc)),
+  all(sim_ss_cohort$Cc >= -1e-6 * max(sim_ss_cohort$Cc))
+)
+```
+
+# Replicate published cohort predictions and figures
+
+Kavanagh (2026) evaluated the one-compartment model against observed 12 h
+steady-state serum lithium concentrations in BLISS (`0.75 +/- 0.14 mmol/L`) and
+BIPOLITH (`0.69 +/- 0.13 mmol/L`), achieving a combined mean dose prediction
+error of `+10 +/- 148 mg` (`+53.7 +/- 142 mg` in BLISS; `-59.4 +/- 148 mg` in
+BIPOLITH; Table 2) and predicted 12 h concentrations spanning approximately
+`0.37-1.08 mmol/L` (Figure 2).
+
+```{r figure-ss-profiles}
+# Steady-state 24 h concentration-time profiles across BLISS and BIPOLITH cohorts
+prof_summary <- sim_ss_cohort |>
+  dplyr::group_by(cohort, time) |>
+  dplyr::summarise(
+    q05 = quantile(Cc, 0.05),
+    q50 = quantile(Cc, 0.50),
+    q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+obs_ref <- tibble::tibble(
+  cohort = c("BLISS (UK)", "BIPOLITH (Germany)"),
+  time = c(12, 12),
+  obs_mean = c(0.75, 0.69),
+  obs_sd = c(0.14, 0.13)
+)
+
+ggplot(prof_summary, aes(x = time, y = q50)) +
+  annotate(
+    "rect",
+    xmin = -Inf, xmax = Inf, ymin = 0.6, ymax = 1.0,
+    fill = "#4c9a2a", alpha = 0.12
+  ) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "#2b6cb0", alpha = 0.25) +
+  geom_line(color = "#2b6cb0", linewidth = 0.9) +
+  geom_vline(xintercept = 12, linetype = "dashed", color = "grey40") +
+  geom_pointrange(
+    data = obs_ref,
+    aes(x = time, y = obs_mean, ymin = obs_mean - obs_sd, ymax = obs_mean + obs_sd),
+    color = "#c53030",
+    size = 0.5,
+    linewidth = 0.7
+  ) +
+  facet_wrap(~cohort) +
+  labs(
+    x = "Time post-dose at steady state (h)",
+    y = "Serum lithium concentration (mmol/L)",
+    title = "Steady-state 24 h serum lithium profiles vs. Table 1 observed 12 h levels",
+    subtitle = "Blue line/ribbon: simulated median and 5th-95th percentile; red points: Table 1 mean +/- SD; green band: 0.6-1.0 mmol/L target",
+    caption = "Evaluated against BLISS and BIPOLITH cohorts of Kavanagh (2026), Table 1."
+  ) +
+  theme_bw()
+```
+
+```{r figure-2-comparison}
+# Distribution of predicted 12 h steady-state concentrations by dose and sex
+# (contextualises Figure 2 of Kavanagh 2026)
+c12_df <- sim_ss_cohort |>
+  dplyr::filter(time == 12) |>
+  dplyr::mutate(sex_label = ifelse(SEXF == 1, "Female", "Male"))
+
+ggplot(c12_df, aes(x = dose_mg, y = Cc, color = sex_label)) +
+  annotate(
+    "rect",
+    xmin = -Inf, xmax = Inf, ymin = 0.6, ymax = 1.0,
+    fill = "#4c9a2a", alpha = 0.10
+  ) +
+  geom_jitter(width = 18, height = 0, alpha = 0.65, size = 1.8) +
+  facet_wrap(~cohort) +
+  scale_color_manual(values = c("Female" = "#d95f02", "Male" = "#1b9e77")) +
+  labs(
+    x = "Once-daily lithium carbonate dose (mg/day)",
+    y = "Predicted 12 h steady-state serum lithium (mmol/L)",
+    color = "Sex",
+    title = "Predicted 12 h serum lithium by dose and sex (context for Figure 2)",
+    caption = "Illustrates the Figure 2 prediction range (~0.4-1.1 mmol/L) and TBW sex scaling of Kavanagh (2026)."
+  ) +
+  theme_bw()
+```
+
+```{r table-cohort-check}
+c12_summary <- c12_df |>
+  dplyr::group_by(cohort) |>
+  dplyr::summarise(
+    sim_mean = mean(Cc),
+    sim_sd = sd(Cc),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(obs_ref |> dplyr::select(cohort, obs_mean, obs_sd), by = "cohort") |>
+  dplyr::mutate(pct_diff = 100 * (sim_mean - obs_mean) / obs_mean)
+
+# Both virtual cohorts should match Table 1 observed 12 h means within 20%
+stopifnot(
+  nrow(c12_summary) == 2L,
+  all(abs(c12_summary$pct_diff) < 20)
+)
+
+c12_summary |>
+  dplyr::rename(
+    "Cohort" = cohort,
+    "Simulated 12 h mean (mmol/L)" = sim_mean,
+    "Simulated 12 h SD (mmol/L)" = sim_sd,
+    "Table 1 observed mean (mmol/L)" = obs_mean,
+    "Table 1 observed SD (mmol/L)" = obs_sd,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(
+    digits = c(0, 3, 3, 2, 2, 1),
+    caption = "Simulated vs. Table 1 observed 12 h steady-state serum lithium concentrations."
+  )
+```
+
+# PKNCA validation
+
+We run PKNCA on two simulations:
+
+1. **Single-dose terminal half-life and exposure check**: 13.5 mmol lithium
+   (the exact dose cited in Methods from Guelen 1992 and Waring 2002) and
+   21.65 mmol lithium (800 mg lithium carbonate) simulated over 120 h (5
+   half-lives) in the 200 virtual subjects, confirming `half.life = 24.0 h`
+   (matching the paper's 24 h half-life) and `aucinf.obs = F * Dose / (kel * TBW)`.
+2. **Steady-state 24 h dosing interval NCA**: `Cmax,ss`, `Cmin,ss`, `Cavg,ss`,
+   and `AUC0-24,ss` for the BLISS and BIPOLITH virtual cohorts.
+
+```{r pknca-single-dose}
+subj_unique <- events_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, cohort, SEXF, AGE, HT, WT)
+
+sd_times <- c(0, 0.5, 1, 2, 4, 6, 8, 12, 18, 24, 36, 48, 72, 96, 120)
+
+make_sd_arm <- function(subj_df, dose_mmol_val, arm_label, id_offset = 0L) {
+  s <- subj_df |>
+    dplyr::mutate(
+      id = id_offset + seq_len(dplyr::n()),
+      treatment = arm_label
+    )
+  d <- s |>
+    dplyr::mutate(time = 0, amt = dose_mmol_val, evid = 1L, cmt = "central")
+  o <- s |>
+    tidyr::crossing(time = sd_times) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+  dplyr::bind_rows(d, o) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_sd <- dplyr::bind_rows(
+  make_sd_arm(subj_unique |> dplyr::slice(1:50), 13.5, "13.5 mmol Li (500 mg Li2CO3)", id_offset = 0L),
+  make_sd_arm(subj_unique |> dplyr::slice(1:50), 800 * mg_to_mmol, "21.65 mmol Li (800 mg Li2CO3)", id_offset = 50L)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+sim_sd_nca <- rxode2::rxSolve(
+  ui,
+  events = events_sd,
+  keep = c("treatment", "SEXF", "AGE", "HT", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd_nca$Cc >= -1e-6 * max(sim_sd_nca$Cc)))
+
+conc_sd_df <- sim_sd_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  conc_sd_df,
+  Cc ~ time | treatment + id,
+  concu = "mmol/L",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  route = "intravascular",
+  doseu = "mmol"
+)
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+```
+
+```{r pknca-steady-state}
+conc_ss_df <- sim_ss_cohort |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, cohort)
+
+dose_ss_df <- events_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, cohort)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  conc_ss_df,
+  Cc ~ time | cohort + id,
+  concu = "mmol/L",
+  timeu = "h"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss_df,
+  amt ~ time | cohort + id,
+  route = "intravascular",
+  doseu = "mmol"
+)
+
+intervals_ss <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE,
+  clast.obs = TRUE
+)
+
+nca_ss_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss)
+)
+
+ss_nca_tbl <- as.data.frame(nca_ss_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "cav", "auclast")) |>
+  dplyr::group_by(cohort, PPTESTCD) |>
+  dplyr::summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(cohort, cmax, cav, cmin, auclast) |>
+  dplyr::rename(
+    "Cohort" = cohort,
+    "Cmax,ss (mmol/L)" = cmax,
+    "Cavg,ss (mmol/L)" = cav,
+    "Cmin,ss (mmol/L)" = cmin,
+    "AUC0-24,ss (mmol*h/L)" = auclast
+  )
+
+knitr::kable(
+  ss_nca_tbl,
+  digits = 3,
+  caption = "Simulated steady-state median PKNCA parameters over a 24 h QD interval."
+)
+```
+
+## Comparison against published parameters
+
+Kavanagh (2026) fixes the lithium elimination half-life at `24.0 h` (`k = 0.0289
+1/h`; exact `log(2) / 0.0289 = 23.984 h`) and cites a single-dose oral AUC of
+`6.44 mmol*h/L` for 13.5 mmol lithium (Guelen 1992) to establish `F = 90%`
+relative to IV (`7.13 mmol*h/L`, Waring 2002). Below we compare the single-dose
+PKNCA terminal half-life against the paper's 24 h reference using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published_sd <- tibble::tribble(
+  ~treatment,                      ~half.life,
+  "13.5 mmol Li (500 mg Li2CO3)",  24.0,
+  "21.65 mmol Li (800 mg Li2CO3)", 24.0
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sd_res,
+  reference = published_sd,
+  by = "treatment",
+  units = c(half.life = "h"),
+  tolerance_pct = 5
+)
+
+# Assert single-dose terminal half-life reproduces log(2) / 0.0289 = 23.98 h
+sd_hl <- as.data.frame(nca_sd_res$result) |>
+  dplyr::filter(PPTESTCD == "half.life")
+stopifnot(
+  nrow(sd_hl) == 100L,
+  max(abs(sd_hl$PPORRES - log(2) / 0.0289)) < 0.05
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published lithium terminal half-life (PKNCA). * differs by >5%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+# Assumptions and deviations
+
+* **Female Watson (1980) TBW sign transposition**: In Methods (unnumbered
+  equation following Equation 2), Kavanagh et al. (2026) print
+  `TBW_female = 2.097 - (0.1069 * height) + (0.2466 * weight)`. Those signs are
+  a typesetting transposition of Watson, Watson & Batt (1980, *Am J Clin Nutr*
+  33:27-39), whose published female formula is
+  `TBW_female = -2.097 + (0.1069 * height) + (0.2466 * weight)`. Using the
+  printed signs produces physiologically impossible or negative volumes (for
+  example, 4.9 L at 170 cm / 85 kg and -1.3 L at 170 cm / 60 kg), whereas the
+  true Watson (1980) signs produce 37.0 L and match the unbiased female
+  residuals in Figure S1 and the +10 mg overall prediction error in Table 2.
+  The maintainers implemented the Watson (1980) signs.
+* **Equation 5 steady-state rearrangement**: Equation 5 of Kavanagh (2026)
+  rearranges Equations 3 and 4 for required steady-state dose `[Li]` but omits
+  the steady-state accumulation denominator factor `(1 - exp(-0.0289 * tau))`
+  (approximately 0.500 for `tau = 24 h`). Implementing the underlying
+  one-compartment ODE naturally reproduces Equations 2, 3, and 4 including
+  steady-state accumulation, and matches the reported BLISS and BIPOLITH 12 h
+  serum lithium levels.
+* **Deterministic parameterisation**: The primary Kavanagh (2026) model has no
+  between-subject random effects (`eta`) and no residual error model; all
+  between-patient differences arise deterministically from `SEXF`, `AGE`, `HT`,
+  and `WT` via `Vc = TBW`. Both `lfcentral` and `lkel` are encoded with
+  `fixed()`.
+* **Excluded exploratory Monolix popPK comparator**: Kavanagh (2026) also
+  constructed a high-shrinkage one-compartment extravascular popPK model in
+  Monolix on the BLISS cohort alone (n = 36) as an exploratory benchmark to
+  test whether random effects or covariates could reduce the ~1-tablet SD of
+  the primary model. That comparator performed worse than the primary model
+  (prediction error `-72.4 +/- 209 mg` vs. `+53.7 +/- 142 mg`), and the paper
+  reports only its initial estimates (`ka = 1`, `Vd = 45`, `k = 0.028`) with no
+  final parameter, IIV, or residual-error estimates. Only the paper's proposed
+  one-compartment model is packaged here.
+* **Instantaneous oral input**: Consistent with Equations 2-4 of Kavanagh
+  (2026), oral bioavailability (`F = 0.90`) is applied directly to `central`
+  (`f(central) <- exp(lfcentral)`) without an explicit absorption compartment;
+  the model is intended for steady-state post-absorptive (12 h) sampling rather
+  than absorption-phase profiling.
+* **Virtual cohort generation**: Because individual BLISS and BIPOLITH patient
+  data are not published, virtual cohorts were simulated from Table 1 means,
+  SDs, and sex ratios clipped to the clinical ranges displayed in Figure S1.
+* **Errata check**: Crossref and EuropePMC metadata for DOI
+  `10.1177/02698811251378508` (PMID 41163327) were checked on 2026-12-23; no
+  published erratum or corrigendum was found.

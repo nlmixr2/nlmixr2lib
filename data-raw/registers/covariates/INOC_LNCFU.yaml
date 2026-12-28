@@ -1,0 +1,22 @@
+names:
+- INOC_LNCFU
+type: continuous
+scope: specific
+units: log CFU/mL
+description: Per-tube logarithm (natural-ln) of the baseline bacterial inoculum (log
+  CFU/mL). Sets sbase = exp(BASE), which seeds the susceptible-growing compartment
+  at sbase * (1 - mut*1e-6) and the pre-existing resistant-growing compartment at
+  sbase * mut * 1e-6.
+source_aliases:
+- alias: BASE
+  note: '`BASE` -- spelling in `Khan_2015_ciprofloxacin.R`.'
+  from: bullet
+example_models: Khan_2015_ciprofloxacin.R
+notes: 'Reference: continuous; the reference is read from the model equations Per-tube
+  fixed covariate; the .mod''s $PK B2-method baseline-IIV term `exp(ETA(1)*sqrt(SIGMA(1)))`
+  is dropped here (see vignette Errata). The DDMORE bundle''s cipro_simulated.csv
+  carries INOC_LNCFU values around 12.9-13 (ln of ~4-5e5 CFU/mL initial inoculum).
+  In vitro experimental-design column, not a population-PK covariate.'
+gloss: canonical for starting inoculum of an in-vitro time-kill experiment, natural
+  logarithm of CFU/mL
+section: Formulation / assay / study

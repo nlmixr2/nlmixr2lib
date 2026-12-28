@@ -1,0 +1,10 @@
+names:
+- napa
+role: N-acetylprocainamide (NAPA), the major active metabolite of procainamide formed
+  by hepatic N-acetylation (NAT2). NAPA is a Vaughan-Williams Class III antiarrhythmic
+  in its own right, is predominantly renally cleared, and accumulates alongside the
+  parent in chronic-kidney-disease patients -- parent-plus-NAPA combined exposure
+  is the therapeutic-window target for procainamide dosing in CKD.
+example_models: Mohamed_2013_procainamide.R
+gloss: canonical N-acetylprocainamide suffix
+section: Metabolite / sibling-drug / payload suffixes

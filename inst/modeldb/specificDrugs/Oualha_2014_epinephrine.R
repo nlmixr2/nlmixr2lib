@@ -17,6 +17,11 @@ Oualha_2014_epinephrine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lgmax",
+    "lq0"
+  )
+
   compartmentData <- list(
     central = list(analyte = "epinephrine", units = "ug", specimen = "plasma", verified = FALSE),
     glucose = list(analyte = "glucose", units = "ug", specimen = "plasma", verified = FALSE),

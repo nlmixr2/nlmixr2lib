@@ -1,0 +1,18 @@
+names:
+- a_buccal
+role: 'Perfused submucosal tissue of the buccal cavity in oral-transmucosal PBPK extractions.
+  Receives drug both by perfusion from arterial blood and by permeation across the
+  overlying epithelium, and drains to venous blood: `d/dt(a_buccal) = Q_buccal * (CA
+  - CV_buccal) + R_blood`, where `R_blood` is the sink-face flux delivered by an epithelial
+  diffusion chain (see the `<tissue>_slab<n>` family).'
+source_aliases:
+- alias: ABUS
+  note: '`ABUS` / `CVBUS` -- Salehi 2025 and Rostami 2022 nicotine PBPK MCSim listings
+    ("buccal submucosa").'
+  from: bullet
+example_models: Salehi_2025_nicotine_pbpk.R
+notes: The submucosa is the *perfused* space; the epithelium above it is resolved
+  separately as a diffusion chain and is not the same state. Its volume is surface
+  area times epithelial width (`SABU * WTBU`), not a body-weight fraction.
+gloss: canonical PBPK buccal submucosa compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

@@ -1,0 +1,24 @@
+names:
+- ABS_SPLITPEAK
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's concentration-time profile shows a split (double) absorption
+  peak, modelled as a fraction of each dose passing through a transit chain while
+  the rest is absorbed first-order; 0 = it does not. An OBSERVED, data-derived classification
+  of the profile shape (visual inspection in the founding example), supplied as a
+  dataset column, not estimated. Mutually exclusive with `ABS_ERLANG`; with both 0
+  the subject has the reference first-order shape.
+reference_category: 0 (first-order shape when `ABS_ERLANG` is also 0).
+source_aliases:
+- alias: FLAG
+  note: '`FLAG` == 3 -- Jaber 2021 supplementary control stream (''Abs 3: Mixed first/Erlang
+    distribution''; `ABS_SPLITPEAK = as.integer(FLAG == 3)`).'
+  from: bullet
+example_models: Jaber_2021_hydrocortisone.R
+notes: 'See `ABS_ERLANG`. Distinct from the parallel-release fraction `logitffo` alone,
+  which applies to every subject: here only subjects with `ABS_SPLITPEAK = 1` split
+  the dose. Ratified by the maintainers alongside the Jaber 2021 hydrocortisone extraction.'
+gloss: canonical for observed split-peak (mixed first-order and transit-chain) oral-absorption
+  shape indicator
+section: Occasion / period (IOV)

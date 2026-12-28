@@ -1,0 +1,26 @@
+names:
+- STUDY_EASE_PD_MONO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the EASE-PD Monotherapy study (Stocchi 2008, Curr Med
+  Res Opin 24:2883; study 168 of the NONMEM data), a cross-over comparison of ropinirole
+  prolonged release and immediate release in early-stage Parkinson's disease without
+  levodopa; 0 = the EASE-PD Adjunct study (Pahwa 2007, Neurology 68:1108; study 169),
+  a 24-week placebo-controlled trial of adjunctive ropinirole prolonged release in
+  advanced Parkinson's disease on levodopa. Subject-level (time-fixed).
+reference_category: 0 (EASE-PD Adjunct, advanced Parkinson's disease).
+source_aliases:
+- alias: STID
+  note: '`STID` (`STID.EQ.168`; `STID.EQ.169` is EASE-PD Adjunct) -- Chen 2021 Supplementary
+    Material control streams.'
+  from: bullet
+example_models:
+- Chen_2021_ropinirole_updrs_total.R
+- Chen_2021_ropinirole_updrs_irt.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Only the baseline
+  data of EASE-PD Monotherapy entered the Chen 2021 analyses, so the indicator chooses
+  a baseline, not a disease stage with its own placebo or drug response.
+gloss: canonical for the EASE-PD Monotherapy early-Parkinson's-disease ropinirole
+  study indicator
+section: Formulation / assay / study

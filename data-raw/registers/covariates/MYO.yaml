@@ -1,0 +1,30 @@
+names:
+- MYO
+type: continuous
+scope: general
+units: ng/mL
+description: 'Plasma or serum myoglobin concentration, an oxygen-binding haem protein
+  of skeletal and cardiac muscle used clinically as a muscle-damage / muscle-mass
+  marker. Baseline or time-varying; document which via per-model `covariateData[[MYO]]$notes`.
+  Units: equivalently ug/L; SI.'
+source_aliases:
+- alias: myoglobin
+  note: '`myoglobin` -- spelled-out form used in `Zhao_2025_paracetamol.R` (Table
+    1 baseline characteristics, Table 2 covariate rows).'
+  from: bullet
+example_models: Zhao_2025_paracetamol.R
+notes: 'Reference: used with power scaling `(MYO / ref)^exponent`. Reference values
+  observed: 25 ng/mL (Zhao 2025 paracetamol; pooled-cohort mean). Sibling of the existing
+  muscle / tissue-turnover markers `CPK` and `LDH`, and distinct from both -- myoglobin
+  is a protein mass concentration in ng/mL while `CPK` and `LDH` are enzyme activities
+  in U/L, and Zhao 2025 screens all three independently (only myoglobin is retained).
+  Scope: general because the concept is assay-standard and paper-independent, matching
+  the other routine plasma clinical-chemistry analytes `ALB`, `CRP`, `CREAT`, `HGB`,
+  `ALT`, `AST`, `TBILI`, `ALP`, `LDH`, and `CPK`. In muscle-wasting populations myoglobin
+  is low because muscle mass is low, so a negative exponent on a clearance term should
+  be read as a muscle-mass surrogate rather than as muscle injury; the direction of
+  the clinical interpretation is paper-specific and belongs in per-model notes. Distinct
+  from any model state variable representing a myoglobin time course -- the covariate
+  column is the laboratory observation.'
+gloss: canonical for plasma myoglobin
+section: Renal-replacement-therapy (RRT) family -- section-header policy

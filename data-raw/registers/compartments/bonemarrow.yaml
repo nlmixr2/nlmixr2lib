@@ -1,0 +1,6 @@
+names:
+- bonemarrow
+role: Bare bone-marrow compartment.
+example_models: Zhang_2011_nutlin3a.R
+gloss: canonical bare bone-marrow compartment
+section: Paper-specific PD-endpoint output states

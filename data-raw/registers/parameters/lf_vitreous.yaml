@@ -1,0 +1,22 @@
+names:
+- lf_vitreous
+type: log-transformed-pk
+role: Fraction of an intravitreal dose that becomes available for exchange from the
+  vitreous (fraction), applied as `f(vitreous) <- f_vitreous` (and `f(vitreous_fellow)
+  <- f_vitreous` when the fellow eye is dosed). It is the vitreous analogue of `lfdepot`
+  (`lf` + compartment token). The bare form `f_vitreous` is used inside `model`.
+source_aliases:
+- alias: FIVT
+  note: '`FIVT`, `F_IVT` -- Bihorel 2026 Table 1 (''FIVT: Bioavailability after IVT
+    administration'').'
+  from: bullet
+example_models: Bihorel_2026_aflibercept.R
+notes: 'Distinct from `lfdepot` in the same model, which there holds the SC bioavailability.
+  A logit-scale estimate would be `logitf_vitreous`, following `logitfdepot`. Where
+  the loss is applied matters: Bihorel 2026 applies it on entry into the eye in the
+  fit, while that paper''s ocular-concentration simulations put the whole dose in
+  the vitreous and apply the loss on exit. The two give nearly the same plasma profile
+  (they differ only through the small plasma-to-eye return flux), but the vitreous
+  concentrations differ by about the factor `f_vitreous`.'
+gloss: canonical log-transformed bioavailability of an intravitreal dose
+section: Paper-named mechanistic parameters

@@ -1,0 +1,6 @@
+names:
+- bcell
+role: B-lymphocyte central pool.
+example_models: Yu_2022_ofatumumab.R
+gloss: canonical B-lymphocyte central pool
+section: Cell populations and lymphoid tissues

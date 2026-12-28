@@ -20,9 +20,18 @@ Use when the paper reports NCA after a single dose with enough sampling to chara
 ```r
 library(PKNCA)
 
+# PKNCA drops NA concentrations silently (`conc.na = "drop"`): assert on its
+# input instead of filtering NA out (see "NA concentrations" below).
+stopifnot(
+  !anyNA(sim$Cc),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
 sim_nca <- sim |>
-  dplyr::filter(!is.na(Cc)) |>
-  dplyr::select(id, time, Cc, treatment)
+  dplyr::select(id, time, Cc, treatment) |>
+  # Trim each profile's post-peak tail where it has decayed into solver noise.
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
 
 dose_df <- events |>
   dplyr::filter(evid == 1) |>
@@ -235,6 +244,22 @@ Flag any starred rows in the narrative; do not tune parameters to match.
 - **BLQ handling** — the model emits continuous concentrations (no BLQ), so
   BLQ handling in PKNCA is usually a no-op. If the paper applied a specific
   BLQ rule (e.g., M3 method), that's outside the NCA step.
+- **NA concentrations** — PKNCA's default `conc.na = "drop"` drops NA
+  concentrations without a message. A subject with some NA rows is computed
+  from the rest; an all-NA subject comes back as NA `PPORRES`, which a later
+  `na.rm = TRUE` summary then drops. A simulated NA is a subject rxode2 could
+  not solve (or a non-finite state), so PKNCA would report a cohort that
+  silently lost subjects. Assert on the PKNCA input
+  (`stopifnot(!anyNA(sim$Cc))`) and never `filter(!is.na(Cc))` or summarise
+  `PPORRES` with `na.rm = TRUE`. When failures are expected, count and
+  assert them before PKNCA (SKILL.md, Phase 5).
+- **Negative tail and noise-level tail** — the ODE solver undershoots zero by
+  about `atol` in the far tail, and PKNCA's log-down trapezoid returns `NaN`
+  on a negative value. Assert a relative floor,
+  `all(sim$Cc >= -1e-6 * max(sim$Cc))` (never a strict `>= 0`), then trim
+  each profile's post-peak tail with
+  `filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc))` per subject,
+  as in Recipe 1. See `known-vignette-failure-patterns.md` pattern 13.
 - **Time-zero records (mandatory)** — PKNCA's AUC integration starts at the
   interval's `start` (`= 0` by default), and emits the warning
   `Requesting an AUC range starting (0) before the first measurement
@@ -245,8 +270,10 @@ Flag any starred rows in the narrative; do not tune parameters to match.
   1. **Over-eager filters.** The PKNCA input chunk uses
      `dplyr::filter(time > 0, !is.na(Cc), Cc > 0)` — borrowed from a
      log-scale plotting filter — which drops the time-zero row outright.
-     The Archary 2019 abacavir vignette exhibited this; the fix is to use
-     **only** `!is.na(Cc)` in the PKNCA input filter.
+     The Archary 2019 abacavir vignette exhibited this; the fix is to drop
+     the filter. NA is asserted, not filtered (see "NA concentrations"
+     below), and the only row filter is the post-peak tail trim, which
+     keeps the time-zero row.
   2. **Sim grid never produced a time-zero observation.** Some
      `make_cohort()` patterns omit `time = 0` from the observation grid
      (especially when sampling is sparse), so even an unfiltered output
@@ -258,8 +285,8 @@ Flag any starred rows in the narrative; do not tune parameters to match.
   computes when `lambda.z` is fit):
 
   ```r
+  stopifnot(!anyNA(sim$Cc))
   sim_nca <- sim |>
-    dplyr::filter(!is.na(Cc)) |>
     dplyr::select(id, time, Cc, treatment)
 
   # Add time=0 with Cc=0 (extravascular); existing time=0 rows win via
