@@ -1,0 +1,21 @@
+names:
+- TUMTP_NUT
+type: binary
+scope: general
+units: (binary)
+description: 1 = NUT carcinoma (NUT midline carcinoma; carcinoma with a rearrangement
+  of the nuclear protein in testis gene), 0 = other tumor types.
+reference_category: 0 = all other tumor types in the source analysis.
+source_aliases:
+- alias: NC
+  note: '`NC`, `NMC` -- abbreviations in BET-inhibitor papers.'
+  from: bullet
+- alias: CANCER
+  note: '`CANCER` (Krishnatry 2022) -- integer-coded tumor type with NUT carcinoma
+    at level 7; decompose into `TUMTP_NUT = as.integer(CANCER == 7)`.'
+  from: bullet
+example_models: Krishnatry_2022_molibresib_platelets.R
+notes: Follows the `TUMTP_<GROUP>` decomposition pattern. NUT carcinoma is the founding
+  indication of the BET bromodomain inhibitors, so it recurs across that drug class.
+gloss: canonical for NUT carcinoma tumor-type indicator
+section: Oncology

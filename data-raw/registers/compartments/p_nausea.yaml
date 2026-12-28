@@ -1,0 +1,13 @@
+names:
+- p_nausea
+role: Probability of a nausea adverse event PD output (0..1); the expit of a baseline
+  logit that demographic and nicotine-dependence covariates multiply, plus an additive
+  linear drug-exposure term and an optional exponentially decaying week-of-treatment
+  term. Sibling of `p_nafld`, `p_car` and `prob_roc`.
+example_models: Ravva_2010_varenicline_nausea.R
+notes: Nausea is one of the most commonly modelled dose-limiting tolerability endpoints,
+  so this canonical is expected to be reused across drug classes; it names the adverse
+  event, not the drug. A model of a different adverse event should register its own
+  `p_<event>` sibling rather than overload this name.
+gloss: canonical nausea-probability PD output
+section: Body-composition / disease-risk PD outputs

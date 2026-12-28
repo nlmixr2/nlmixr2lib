@@ -1,0 +1,23 @@
+names:
+- hr
+role: Heart rate (beats/min) PD output. May be an indirect-response turnover state,
+  or -- as in Dings 2026 -- an algebraic Emax output computed from an upstream effect-delay
+  cascade and an at-diagnosis baseline anchor.
+source_aliases:
+- alias: HR
+  note: '`HR` -- the near-universal clinical abbreviation; used directly in Dings
+    2026 Eq. A12.'
+  from: bullet
+example_models:
+- Dings_2026_cafedrine_theodrenaline_ephedrine.R
+- Hallik_2020_dobutamine_hr.R
+- GarrazaObaldia_2024_propofol_remifentanil.R
+- Cirincione_2017_mealQT_breakfast.R
+- Cirincione_2017_mealQT_24h.R
+- Bienert_2010_heartRate.R
+notes: 'Holds a rate in beats/min, not a drug concentration. Distinct from the `HR`
+  *covariate* (an observed heart-rate data value used as a covariate on clearance,
+  e.g. `Ngamprasertwong_2016_propofol_sheep.R`) and from its anchor siblings `HR_PRESURG`
+  / `HR_BL`: those are inputs, `hr` is the predicted output.'
+gloss: canonical heart-rate PD state
+section: Paper-specific PD-endpoint output states

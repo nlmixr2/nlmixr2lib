@@ -1,0 +1,24 @@
+names:
+- FTMIC_TILM
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of a 24 h interval during which the tilmicosin concentration
+  exceeds the MIC of the challenge organism (%T > MIC), supplied to an antibacterial
+  inhibitory sigmoid Emax PK/PD-index model. Member of the `FTMIC_<DRUG>` family (siblings
+  `FTMIC_CEFQ`, and `FTMIC_TZP` in `Wenker_2024_piperacillin_tazobactam.R`); see the
+  `FTMIC_CEFQ` entry for why this index is always carried whole rather than split
+  into an exposure and a `mic` parameter. On the PERCENT scale (0-100), not the 0-1
+  fraction scale. Units: 0-100. Document per-model via `covariateData[[FTMIC_TILM]]$units`
+  if a source reports the fraction rather than the percentage.'
+example_models: Huang_2019_tilmicosin_tmic.R
+notes: 'Reference: set to 0 for drug-free control intervals so the sigmoid term vanishes
+  and the predicted 24 h change reduces to the zero-exposure value `e0`. Specific
+  scope -- tilmicosin-specific, tied to a 24 h interval convention. Uses the `TILM`
+  drug token already used by `AUCMIC_TILM`. Huang 2019 reports four MICs for strain
+  S6 and does not state which defined the threshold; the agar-dilution value at the
+  10^9 CFU inoculum (0.16 ug/mL) is the one consistent with its Figure 6B (see the
+  model''s `covariateData` notes). The fit using this index is the poorer of the paper''s
+  two (R^2 = 0.49 versus 0.87 for `AUCMIC_TILM`).'
+gloss: canonical for the tilmicosin percentage-of-interval-above-MIC PK/PD index
+section: Drug exposure metrics

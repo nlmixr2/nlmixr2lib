@@ -1,0 +1,12 @@
+names:
+- pioglitazone
+role: Pioglitazone (BSEP / weak OATP1B inhibitor) perpetrator drug suffix, used when
+  a model carries pioglitazone's own PK as coupled ODE states to drive a concentration-dependent
+  hepatic-transporter inhibition term on a co-modelled substrate. Spelled out per
+  the new-canonical policy.
+example_models: Melillo_2023_gadoxetate_rat_pbpk.R
+notes: Distinct from the covariate canonicals `CONMED_PIOGLITAZONE` and `DOSE_PIO_MGD`.
+  The informal `_pio` parameter fragment in `Stringer_2015_pioglitazone.R` is a standalone-drug
+  parameter name, not a coupled-perpetrator compartment suffix.
+gloss: canonical pioglitazone perpetrator drug suffix
+section: Transporter-DDI perpetrator drug suffixes

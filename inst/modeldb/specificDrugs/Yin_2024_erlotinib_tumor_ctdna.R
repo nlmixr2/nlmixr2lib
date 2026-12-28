@@ -59,14 +59,14 @@ Yin_2024_erlotinib_tumor_ctdna <- function() {
       description = "Baseline (start-of-treatment) variant allele frequency of the primary sensitising EGFR variant in plasma cell-free DNA.",
       units = "%",
       type = "continuous",
-      reference_category = ">= 1.74% (the cohort median)",
       source_name = "baseVAF",
       notes = paste(
         "Primary EGFR variant = the activating variant found in the tumor biopsy (exon 19 deletion, p.L858R or p.K852R), measured by next-generation sequencing of baseline cfDNA (Methods; Results).",
         "Enters as a categorical effect on kge with the cut at 1.74%: the Table 3 row reads 'mutant EGFR VAF < 1.74%' and the commented Appendix S2 code tests 'baseVAF.GE.0.AND.baseVAF.LT.1.74', so a VAF of exactly 1.74% falls in the reference group.",
         "A patient with no primary EGFR variant detected at baseline has VAF = 0 (4 of the 12 with a sample) and falls in the < 1.74% group.",
         "Cohort: available for 12 of 18 patients, median 1.74%, range 0-62.74% (Results).",
-        sep = " "
+        sep = " ",
+        "Reference: >= 1.74% (the cohort median)."
       )
     ),
     CTDNA_VAF_MISSING = list(
