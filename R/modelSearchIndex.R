@@ -58,8 +58,9 @@
   env
 }
 
-# The metadata fields the index reads.
-.modelSearchMetaFields <- c("description", "reference", "covariateData", "compartmentData", "population")
+# The metadata fields the index reads from a model file. A model's description
+# comes from the registry, which holds it already.
+.modelSearchMetaFields <- c("reference", "covariateData", "compartmentData", "population")
 
 .isMetaAssignment <- function(s) {
   is.call(s) &&
@@ -263,7 +264,10 @@
 # Build the search index from the model registry, the model files and the
 # registers. Returns `index` (the content of index.json, less its `text`
 # entry), `text` (one element per record) and `unread` (the model metadata that
-# could not be read without running code).
+# could not be read without running code). A model with unread metadata is
+# still indexed, without what that field would have given it; the test "the
+# citation of every shipped model is a literal" is what keeps `reference`
+# readable, in the checks a model's own branch runs.
 .modelSearchIndex <- function(
   modeldb = .packageData("modeldb"),
   modelDir = system.file("modeldb", package = "nlmixr2lib"),
@@ -294,15 +298,6 @@
     field = unlist(unreadFields, use.names = FALSE) %||% character(0),
     stringsAsFactors = FALSE
   )
-  # The citation is the one field the page cannot do without (author search).
-  if (any(unread$field == "reference")) {
-    stop(
-      "the `reference` of these models is not a literal string: ",
-      paste(utils::head(unread$model[unread$field == "reference"], 5L), collapse = ", "),
-      call. = FALSE
-    )
-  }
-
   # What each model carries, per facet type.
   pars <- lapply(modeldb$parameters, .modelSearchSplitNames)
   cmts <- lapply(meta, .modelSearchListNames, field = "compartmentData")

@@ -41,10 +41,10 @@ test_that(".modelFileMetadata() reads literal metadata and runs no model code", 
     file
   )
   meta <- nlmixr2lib:::.modelFileMetadata(file)
-  expect_identical(meta$description, "ab")
   expect_identical(meta$reference, c("x", "y"))
   expect_identical(meta$population, list(n = 5, species = NULL))
-  expect_identical(names(meta), c("description", "reference", "population"))
+  # `description` and `vignette` are not read from the file at all.
+  expect_identical(names(meta), c("reference", "population"))
   # A value that needs any other function is reported, not evaluated.
   expect_identical(attr(meta, "unread"), c("covariateData", "compartmentData"))
   expect_false(file.exists(sentinel))
@@ -246,15 +246,6 @@ test_that(".modelSearchIndex() fails on input it cannot index", {
   gone <- db
   gone$filename[[1]] <- "specificDrugs/Gone_2020_x.R"
   expect_error(nlmixr2lib:::.modelSearchIndex(gone, modelDir, regs), "not found under .*Gone_2020_x")
-  # A citation built by code cannot be searched, and must not pass as empty.
-  writeLines(
-    c("PK_test <- function() {", '  description <- "A template"', "  reference <- lookup()", "}"),
-    file.path(modelDir, "PK_test.R")
-  )
-  expect_error(
-    nlmixr2lib:::.modelSearchIndex(db, modelDir, regs),
-    "`reference` of these models is not a literal string: PK_test"
-  )
 })
 
 test_that(".modelSearchIndex() reports metadata it could not read", {
@@ -265,14 +256,37 @@ test_that(".modelSearchIndex() reports metadata it could not read", {
     c(
       "PK_test <- function() {",
       '  description <- "A template"',
-      '  reference <- ""',
+      "  reference <- lookup()",
       "  covariateData <- makeCovariates()",
       "}"
     ),
     file.path(modelDir, "PK_test.R")
   )
   built <- nlmixr2lib:::.modelSearchIndex(.modelSearchFixtureModeldb(), modelDir, .modelSearchFixtureRegisters())
-  expect_identical(built$unread, data.frame(model = "PK_test", field = "covariateData", stringsAsFactors = FALSE))
+  expect_identical(
+    built$unread,
+    data.frame(model = c("PK_test", "PK_test"), field = c("reference", "covariateData"), stringsAsFactors = FALSE)
+  )
+  # The model is still indexed, by what the registry knows of it.
+  expect_identical(built$index$records[[3]]$n, I("PK_test"))
+  expect_identical(built$text[[3]], list(r = "", s = "A template", x = ""))
+})
+
+# A citation built by code (a helper call, a variable) cannot be read for the
+# search index, and nothing else would notice: the model builds and checks
+# clean. This runs wherever the tests do, so a model's own branch sees it.
+test_that("the citation of every shipped model is a literal", {
+  skip_on_cran()
+  modelDir <- system.file("modeldb", package = "nlmixr2lib")
+  files <- file.path(modelDir, nlmixr2lib::modeldb$filename)
+  expect_gt(length(files), 0L)
+  env <- nlmixr2lib:::.modelSearchLiteralEnv()
+  unread <- vapply(
+    files,
+    function(f) "reference" %in% attr(nlmixr2lib:::.modelFileMetadata(f, env), "unread"),
+    logical(1)
+  )
+  expect_identical(nlmixr2lib::modeldb$name[unread], character(0))
 })
 
 test_that(".modelSearchExcludedPaths() lists the model articles and the generated tables", {
