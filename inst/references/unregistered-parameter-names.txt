@@ -1413,13 +1413,14 @@ e4_0
 e50_e3174
 e6apct
 e_a2
-e_alag1
+e_ece_biget
 e_ehc
 e_fm
 e_fmet
 e_fmpag
-e_ftlag2
 e_inter
+e_pow_kelm6g
+e_pow_keluxp
 e_raf
 eadl
 eauc50_aml
@@ -4193,10 +4194,8 @@ lconv_dexrazoxane
 lconv_dox
 lconversion_rate_vk_vkh2
 lconversion_rate_vko_vk
-lcov_dmax
 lcov_esrd_effect
 lcov_meal
-lcov_renal
 lcov_snack
 lcpbe
 lcprime
@@ -4328,6 +4327,8 @@ le2max
 le2min
 le50gip
 le50glp1
+le_dmax
+le_renal
 leauc50
 lec502
 lec50int_avi_caz_r
