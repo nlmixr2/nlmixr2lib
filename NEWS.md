@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Li 2022 topotecan ([doi:10.1007/s40261-022-01179-x](https://doi.org/10.1007/s40261-022-01179-x)) -- adult patients with extensive-stage small-cell lung cancer.
+- Add Ji 2022 cefoperazone and sulbactam population PK models ([doi:10.3389/fphar.2022.856792](https://doi.org/10.3389/fphar.2022.856792)) -- healthy adult male volunteers receiving 3:1 cefoperazone/sulbactam 30-min IV infusions.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
