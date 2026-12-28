@@ -1,0 +1,43 @@
+names:
+- SPUTUM_BL_LOG10CFU
+type: continuous
+scope: general
+scope_qualifier: baseline sputum CFU is the standard starting point of every sputum-culture
+  tuberculosis and non-tuberculous mycobacterial EBA analysis.
+units: log10 CFU/mL
+description: Pre-treatment mycobacterial (or other bacterial) load in sputum, measured
+  by quantitative culture as colony-forming units per mL of sputum and expressed on
+  the log10 scale. Per-subject baseline scalar. In early-bactericidal-activity (EBA)
+  models it sets the initial bacterial state, `cfu(0) = 10^SPUTUM_BL_LOG10CFU`, so
+  the simulated sputum count starts from the subject's own pre-treatment load rather
+  than a single estimated intercept.
+source_aliases:
+- alias: BASELINE
+  note: '`BASELINE` -- used in `vanLieshout_2026_bedaquiline.R` (van Lieshout 2026
+    Supplementary Materials NONMEM code: `$INPUT ... BASELINE Base inoculum log10
+    (CFU)` and `A_0(9) = 10**BASELINE`).'
+  from: bullet
+- alias: BBLCFU
+  note: '`BBLCFU` -- de Jager 2025 Supplementary Text S1 (`SLOPE1BBLCFU = (1 + THETA(3)*(BBLCFU
+    - 5.9))`, missing coded -99).'
+  from: bullet
+example_models:
+- vanLieshout_2026_bedaquiline.R
+- deJager_2025_meropenem_cfu.R
+notes: 'Reference: enters on its natural log10 scale as the initial condition of the
+  bacterial state. Values observed in the founding example: regimen means 5.96, 5.69,
+  5.82 and 6.20 log10 CFU/mL (Diacon 2013 14-day bedaquiline study, 100-400 mg) and
+  6.66, 6.32 and 6.82 log10 CFU/mL (Rustomjee 2008 7-day study, 25-400 mg). The `_BL`
+  token marks the measurement timing (pre-treatment baseline) and the `SPUTUM_` prefix
+  the specimen, following the `<specimen>_<timing>_LOG10CFU` pattern of `BACT_PTT_LOG10CFU`
+  (blood, at treatment trigger). Distinct from `INOC_LOG10CFU` (the starting inoculum
+  of an in-vitro time-kill experiment, an experimental rather than clinical quantity)
+  and from `TTP_MGIT_BASE` (baseline liquid-culture time to positivity, a different
+  assay on an inverse scale). When a model instead estimates the baseline as a population
+  parameter (for example `e0_cfu` in `Kloprogge_2020_hrze_bacterialload.R`), no covariate
+  is needed; use this column only when the baseline is supplied per subject. A model
+  consuming the untransformed count should register `SPUTUM_BL_CFU` rather than fold
+  a different scale into this name.'
+gloss: canonical for baseline (pre-treatment) sputum bacterial load on the log10 CFU/mL
+  scale
+section: Infectious disease

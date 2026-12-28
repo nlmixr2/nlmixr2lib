@@ -1,0 +1,322 @@
+---
+title: "Mitozolomide (Goddard 1985)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mitozolomide (Goddard 1985)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Goddard_1985_mitozolomide_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Goddard_1985_mitozolomide_mouse"))$description`
+* Article: [Br J Cancer 1985;52(1):37-41](https://doi.org/10.1038/bjc.1985.145)
+
+Mitozolomide (CCRG 81010, M&B 39565, NSC 353451) is an antitumour
+imidazotetrazine and a stable pro-drug form of the monochloroethyltriazene
+MCTIC. Goddard, Slack and Stevens characterised its pharmacokinetics in male
+BALB/c mice as a forerunner to a Phase I clinical study. This vignette packages
+their murine one-compartment model and checks that a simulation reproduces the
+published exposures, elimination half-life, dose-proportionality and
+bioavailability.
+
+# Population
+
+The study used male BALB/c mice weighing about 25 g (Materials and methods). The
+intraperitoneal (i.p.) dose-escalation arm covered 0.25, 1, 5, 10 and 20 mg/kg,
+and the 20 mg/kg dose was also given orally (in 10% DMSO/saline and in 10%
+DMSO/arachis oil) and transdermally (in DMSO) to assess systemic availability.
+Between 4 and 7 mice were sampled per time point, with blood drawn by cardiac
+puncture at 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4 and 6 h post-dose (plus 5 and 10 min
+points in the 20 mg/kg bioavailability arm). Plasma mitozolomide was measured by
+HPLC with a 10 ng/mL detection limit. No covariates were assessed, and the
+longitudinal profiles were assembled from pooled individual measurements, so no
+between-subject variability or residual error was estimated.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Goddard_1985_mitozolomide_mouse")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Goddard_1985_mitozolomide_mouse.R`. The
+table below collects them in one place for review. The structural values are the
+arithmetic means of the five i.p. dose-escalation fits in Table I, expressed per
+kilogram of body weight (the paper reports Vd in litres for a 25 g mouse and
+defines CL = Dose/AUC(0-8 h)).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL)           | 0.722 L/h/kg | Table I AUC column; mean of Dose/AUC over the five i.p. doses |
+| `lvc` (Vc)           | 0.830 L/kg | Table I Vd column / 0.025 kg; mean over the five i.p. doses |
+| derived `kel` = CL/Vc | 0.870 1/h (t1/2 0.80 h) | Table I t1/2 column (reported range 0.68-0.88 h) |
+| `propSd`             | fixed(0) | not reported (pooled fits) |
+| `d/dt(central) = -kel * central` | n/a | "simple open one compartment model" (Results and discussion) |
+| oral F = 0.66 / 0.81 | n/a | Results and discussion (DMSO/saline, arachis oil) |
+| transdermal F = 0.47 | n/a | Figure 3 legend |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The model carries no
+between-subject variability and no residual error, so the simulations below are
+deterministic typical-value profiles: one curve per dose level and route. The
+i.p. route is the reference against which the paper defined oral and transdermal
+bioavailability (F = AUC(route)/AUC(i.p.)); because F was an AUC ratio, scaling
+the administered dose by F reproduces the reported systemic availability in this
+one-compartment model. The brief absorption phase of the extravascular routes is
+not modelled, as the paper reports no absorption rate constant.
+
+```{r cohort}
+mod <- readModelDb("Goddard_1985_mitozolomide_mouse")
+
+obs_times <- sort(unique(c(0, seq(0.05, 8, by = 0.05))))
+
+make_group <- function(id, dose_mgkg, fbioav, label, route) {
+  dplyr::bind_rows(
+    tibble::tibble(
+      id = id, time = 0, evid = 1L,
+      amt = dose_mgkg * fbioav, cmt = "central"
+    ),
+    tibble::tibble(
+      id = id, time = obs_times, evid = 0L,
+      amt = 0, cmt = "central"
+    )
+  ) |>
+    dplyr::mutate(
+      treatment = label, route = route, dose_mgkg = dose_mgkg
+    )
+}
+
+events <- dplyr::bind_rows(
+  make_group(1L, 0.25, 1.00, "0.25 mg/kg", "i.p."),
+  make_group(2L, 1.00, 1.00, "1 mg/kg", "i.p."),
+  make_group(3L, 5.00, 1.00, "5 mg/kg", "i.p."),
+  make_group(4L, 10.0, 1.00, "10 mg/kg", "i.p."),
+  make_group(5L, 20.0, 1.00, "20 mg/kg", "i.p."),
+  make_group(6L, 20.0, 0.66, "20 mg/kg p.o. (DMSO/saline)", "oral"),
+  make_group(7L, 20.0, 0.81, "20 mg/kg p.o. (arachis oil)", "oral"),
+  make_group(8L, 20.0, 0.47, "20 mg/kg transdermal", "transdermal")
+)
+
+# IDs are disjoint across groups (one subject per group).
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "route", "dose_mgkg")
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+```{r figure-1}
+# Replicates the log-linear elimination phase of Figure 1 (i.p. dose escalation).
+# All dose levels share one elimination rate constant (parallel log-linear
+# decays), and the intercepts scale with dose -- the paper's "no apparent dose
+# dependency" over 0.25-20 mg/kg.
+sim |>
+  dplyr::filter(route == "i.p.", time > 0, Cc > 0) |>
+  ggplot(aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 4)) +
+  labs(
+    x = "Time (h)", y = "Plasma mitozolomide (mg/L)",
+    colour = "i.p. dose",
+    title = "Figure 1 - i.p. dose escalation (elimination phase)",
+    caption = "Replicates the log-linear phase of Figure 1 of Goddard 1985."
+  )
+```
+
+```{r figure-2}
+# Replicates Figure 2 of Goddard 1985: 20 mg/kg i.p. vs oral (DMSO/saline).
+# The oral curve is the i.p. curve scaled by F = 0.66 (the AUC-ratio definition
+# of bioavailability); the real absorption phase is not modelled.
+sim |>
+  dplyr::filter(
+    treatment %in% c("20 mg/kg", "20 mg/kg p.o. (DMSO/saline)"),
+    time > 0
+  ) |>
+  ggplot(aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  coord_cartesian(xlim = c(0, 4)) +
+  labs(
+    x = "Time (h)", y = "Plasma mitozolomide (mg/L)",
+    colour = NULL,
+    title = "Figure 2 - 20 mg/kg i.p. vs oral (DMSO/saline)",
+    caption = "Replicates Figure 2 of Goddard 1985 (elimination phase)."
+  )
+```
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# IV-bolus input: the t = 0 concentration is C0 = Dose/Vc (already present in the
+# simulation grid), so no extravascular Cc = 0 row is added.
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg/kg")
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tbl <- as.data.frame(nca_res$result)
+```
+
+## Comparison against published NCA (i.p.)
+
+The published side is Table I of Goddard 1985 (AUC(0-8 h) and t1/2 by i.p. dose).
+The packaged model uses a single mean parameter set, so its AUC is exactly
+dose-proportional and its half-life is constant; the per-dose scatter in the
+published AUC (and the flagged 0.25 mg/kg row) is the dose-to-dose variation of
+the original fits around that mean. The paper itself notes the 0.25 mg/kg data
+gave the weakest log-linear fit (correlation coefficient 0.7755, versus
+0.94-0.98 for the other doses), which is the row that deviates most here. No
+parameters were tuned.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~aucinf.obs, ~half.life,
+  "0.25 mg/kg", 0.439, 0.860,
+  "1 mg/kg", 1.201, 0.681,
+  "5 mg/kg", 7.083, 0.826,
+  "10 mg/kg", 11.618, 0.884,
+  "20 mg/kg", 31.174, 0.758
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(aucinf.obs = "mg*h/L", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published i.p. NCA (Table I). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+## Dose-proportionality, central tendency and bioavailability
+
+```{r gates}
+ui <- mod()
+cl <- exp(ui$theta[["lcl"]])
+vc <- exp(ui$theta[["lvc"]])
+
+# 1. The ini() values reproduce the documented means of the five i.p. fits.
+paper_cl <- c(0.25 / 0.439, 1 / 1.201, 5 / 7.083, 10 / 11.618, 20 / 31.174)
+paper_vd <- c(0.0176, 0.0204, 0.0210, 0.0274, 0.0173) / 0.025 # L/kg
+stopifnot(
+  abs(cl - mean(paper_cl)) < 0.005,
+  abs(vc - mean(paper_vd)) < 0.005
+)
+
+# 2. The derived half-life lies within the reported 0.68-0.88 h range.
+thalf <- log(2) * vc / cl
+stopifnot(thalf > 0.68, thalf < 0.88)
+
+# 3. Simulated AUC(0-inf) is exactly dose/CL and strictly dose-proportional for
+#    the i.p. arm (the paper's "no apparent dose dependency").
+ip <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "aucinf.obs", treatment %in% published$treatment) |>
+  dplyr::left_join(
+    dplyr::distinct(events, treatment, dose_mgkg),
+    by = "treatment"
+  )
+stopifnot(all(abs(ip$PPORRES - ip$dose_mgkg / cl) / (ip$dose_mgkg / cl) < 0.02))
+# dose-normalised AUC constant across doses:
+dn <- ip$PPORRES / ip$dose_mgkg
+stopifnot((max(dn) - min(dn)) / mean(dn) < 0.02)
+
+# 4. Simulated half-life is constant and matches the derived value.
+hl <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "half.life", treatment %in% published$treatment)
+stopifnot(all(abs(hl$PPORRES - thalf) / thalf < 0.02))
+
+# 5. Bioavailability: oral and transdermal AUC relative to the 20 mg/kg i.p.
+#    reference reproduce the reported F values (0.66, 0.81, 0.47).
+auc_by_trt <- nca_tbl |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::select(treatment, auc = PPORRES)
+auc_ip20 <- auc_by_trt$auc[auc_by_trt$treatment == "20 mg/kg"]
+f_oral_ds <- auc_by_trt$auc[auc_by_trt$treatment == "20 mg/kg p.o. (DMSO/saline)"] / auc_ip20
+f_oral_ao <- auc_by_trt$auc[auc_by_trt$treatment == "20 mg/kg p.o. (arachis oil)"] / auc_ip20
+f_td <- auc_by_trt$auc[auc_by_trt$treatment == "20 mg/kg transdermal"] / auc_ip20
+stopifnot(
+  abs(f_oral_ds - 0.66) < 0.01,
+  abs(f_oral_ao - 0.81) < 0.01,
+  abs(f_td - 0.47) < 0.01
+)
+
+data.frame(
+  quantity = c(
+    "CL (L/h/kg)", "Vc (L/kg)", "t1/2 (h)",
+    "F oral DMSO/saline", "F oral arachis oil", "F transdermal"
+  ),
+  model = round(c(cl, vc, thalf, f_oral_ds, f_oral_ao, f_td), 3),
+  paper = c(0.722, 0.830, "0.68-0.88", 0.66, 0.81, 0.47)
+) |>
+  knitr::kable(caption = "Model values vs. Goddard 1985.")
+```
+
+# Assumptions and deviations
+
+- The structural parameters are the arithmetic means of the five i.p.
+  dose-escalation fits in Table I, converted to a weight-normalised basis
+  (CL in L/h/kg, Vc in L/kg) using the paper's stated 25 g mean mouse weight.
+  The maintainers chose the mean because the paper reports no dose dependency
+  over 0.25-20 mg/kg and gives no single pooled parameter set.
+- The i.p. route is modelled as an instantaneous input into the central
+  compartment, matching the authors' one-compartment analysis (elimination rate
+  from the terminal log-linear slope, Vd = CL/Kel, CL = Dose/AUC). The brief
+  absorption phase seen in the first 15 min (peak plasma levels at 5-10 min for
+  the 20 mg/kg i.p. arm) is therefore not reproduced; no absorption rate
+  constant was reported, so none was invented.
+- Oral and transdermal bioavailability (F = 0.66 and 0.81 oral, 0.47
+  transdermal) was defined by the authors as the AUC ratio relative to i.p.
+  The vignette reproduces these by scaling the bolus dose by F; the absorption
+  kinetics of the extravascular routes are not modelled. The arachis-oil
+  formulation also showed a longer apparent half-life (1.42 h oral) than the
+  DMSO/saline formulation; this formulation-specific behaviour is noted but not
+  encoded, as the packaged model uses the primary DMSO/saline i.p. disposition.
+- No between-subject variability or residual error was reported (the profiles
+  were built from pooled individual measurements), so both are encoded as
+  `fixed(0)`.
+- No correction or erratum to this 1985 article was located as of 2026-12-24.

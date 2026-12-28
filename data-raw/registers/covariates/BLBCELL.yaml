@@ -1,0 +1,42 @@
+names: BLBCELL
+type: continuous
+scope: specific
+units: cells/uL
+description: Baseline CD19+ B cell count (cells/uL) measured by fluorescence-activated
+  cell sorting (FACS) prior to first dose. Used as a covariate / scaling biomarker
+  for B-cell-targeted antibody PK-PD models (e.g., anti-CD20 mAbs in multiple sclerosis
+  or B cell malignancies).
+source_aliases:
+- alias: Bcell0
+  note: '`Bcell0` -- used in `Yu_2022_ofatumumab.R`.'
+  from: bullet
+- alias: BBCC
+  note: '`BBCC` (NHL Phase I/Ib/II convention; values in 10^6 cells/L = cells/uL)
+    -- used in `Lu_2019_polatuzumab.R`.'
+  from: bullet
+- alias: BBCE
+  note: '`BBCE` (follicular lymphoma SABRINA phase III trial; values in 10^6 cells/L
+    = cells/uL) -- used in `Jamois_2021_rituximab.R`.'
+  from: bullet
+example_models:
+- Yu_2022_ofatumumab.R
+- Lu_2019_polatuzumab.R
+- Lu_2017_polatuzumab_neuropathy.R
+- Dave_2019_venetoclax.R
+- Serkland_2026_ocrelizumab.R
+- Cadot_2024_ibrutinib_cll.R
+- Cadot_2024_ibrutinib_cll_thl.R
+- Cadot_2024_ibrutinib_cll_phl.R
+- Gibiansky_2021_ocrelizumab.R
+- Jamois_2021_rituximab.R
+notes: 'Reference: used with power scaling `(BLBCELL / ref)^exponent`. Reference value
+  observed: 200 cells/uL (Yu 2022, median of the pooled five-study cohort). Distinct
+  from a *time-varying* B cell count, which is the PD response variable rather than
+  a covariate. Scope: specific because the clinically relevant baseline depends on
+  the surface marker (CD19, CD20, CD22) and whether the panel reports total B cells
+  or memory/naive subsets -- register a new canonical name if a future paper uses
+  a different marker. Both Yu 2022 (anti-CD20 ofatumumab) and Lu 2019 (anti-CD79b
+  polatuzumab vedotin) use CD19+ counts, so the canonical is reused; subtype-specific
+  differences are documented in each model''s `covariateData[[BLBCELL]]$notes`.'
+gloss: canonical for baseline CD19+ B cell count
+section: Inflammation markers

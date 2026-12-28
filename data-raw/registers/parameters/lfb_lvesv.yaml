@@ -1,0 +1,12 @@
+names:
+- lfb_lvesv
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lfb_lvesv: log-transformed feedback constant of LVESV on LVEDV dissipation.
+example_models:
+- Sang_2021_doxorubicin_human_qsp.R
+- Wan_2025_afatinib_qsp.R
+gloss: canonical log-transformed feedback constant of LVESV on LVEDV dissipation,
+  Sang 2021 and Wan 2025 models
+section: Parameters shared within one model lineage

@@ -1,0 +1,27 @@
+names:
+- SAMPLE_CAPILLARY
+type: binary
+scope: general
+units: (binary)
+description: 1 = the observation was drawn as a capillary blood sample (finger-prick
+  / heel-prick); 0 = venous blood sample. Per-observation (record-level) indicator
+  used to switch the proportional residual-error magnitude when a source paper estimates
+  separate residual errors for capillary and venous sampling within the same dataset.
+reference_category: 0 (venous sample).
+example_models:
+- Cleary_2023_risdiplam.R
+- Colin_2019_vancomycin.R
+notes: 'Third axis of the per-record residual-switch family, alongside `SAMPLE_INTENSIVE`
+  (sampling design: rich vs sparse) and `ELISA` / `RIA_ASSAY` / `IMMUNOASSAY` / `ASSAY_OSA`
+  (bioanalytical assay method). This entry covers the sample matrix / collection site,
+  which none of those capture: in Cleary 2023 both matrices were quantified by the
+  same validated LC-MS/MS method (LLOQ 0.25 ng/mL), so the extra residual variability
+  is attributable to the capillary collection itself rather than to a different assay.
+  Distinct from `HCT`, `RBC`, `BLOOD_GROUP_O` and the other blood-named entries, which
+  are physiological quantities rather than sampling attributes. General scope because
+  capillary microsampling is a standard paediatric-trial technique and any pooled
+  paediatric popPK that estimates a separate capillary residual error can reuse the
+  column. Within-subject variation is permitted (a subject may contribute both capillary
+  and venous observations).'
+gloss: canonical for per-observation capillary-vs-venous blood sampling-site indicator
+section: Formulation / assay / study

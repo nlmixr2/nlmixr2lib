@@ -1,0 +1,25 @@
+names:
+- lbmax
+type: log-transformed-pk
+role: 'Log-scale maximum binding capacity of a saturable binding site or tissue --
+  the ceiling on bound drug (or bound radioligand), expressed in the units of the
+  state it saturates (amount or concentration). Distinct from `lvmax`, which is a
+  maximum *rate*: `lbmax` is a maximum *amount*.'
+source_aliases:
+- alias: BMAX
+  note: '`BMAX` / `Bmax` -- upper-case source-paper forms; the canonical bare name
+    is `bmax`.'
+  from: bullet
+example_models:
+- Siebinga_2023_lu177psma617.R
+- GonzalezSales_2024_imetelstat.R
+- Svensson_2016_rifampicin.R
+- Sikma_2020_tacrolimus_unbound_plasma.R
+- deWinter_2009_mycophenolic_acid.R
+- Raths_2023_thiacloprid.R
+- Raths_2023_thiacloprid_dead.R
+notes: Analyte- or site-suffixed variants (`lbmax_c`, `lbmax_p`, `lbmax_rbc`, `lbmax_albumin`)
+  are permitted on the standard suffix pattern when a model carries more than one
+  binding pool.
+gloss: canonical log-transformed maximum binding capacity
+section: Log-transformed structural PK parameters

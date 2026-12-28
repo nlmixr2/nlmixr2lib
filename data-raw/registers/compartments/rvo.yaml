@@ -1,0 +1,19 @@
+names:
+- rvo
+role: 'Right ventricular cardiac output (mL/kg/min, echocardiography) PD output: the
+  flow ejected by the right ventricle, normalised to body weight. An algebraic concentration-effect
+  output in the founding example.'
+source_aliases:
+- alias: RVO
+  note: '`RVO` -- the neonatal echocardiography abbreviation; used directly in Hallik
+    2020 Table 4.'
+  from: bullet
+example_models: Hallik_2020_dobutamine_rvo.R
+notes: Holds a blood flow, not a drug concentration. Ventricle-specific sibling of
+  `lvo`. In neonates the two differ because shunts through the ductus arteriosus and
+  foramen ovale are still open, so they must not share one name. Distinct from total
+  cardiac output (`CO`, used unregistered in the Snelder 2013/2014 rat and Fu 2023
+  cardiovascular QSP models). Belongs to the lowercase PD-state family with `hr`,
+  `map`, `sbp`, `dbp`.
+gloss: canonical right ventricular cardiac output PD output
+section: Paper-specific PD-endpoint output states

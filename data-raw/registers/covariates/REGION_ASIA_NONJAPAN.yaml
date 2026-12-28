@@ -1,0 +1,19 @@
+names:
+- REGION_ASIA_NONJAPAN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject's country of origin (enrollment country) is in Asia but is
+  not Japan, 0 = otherwise. The complement of `REGION_JAPAN` within Asia; with both
+  indicators 0 the subject is from a non-Asian country.
+reference_category: 0 (non-Asian country of origin, when `REGION_JAPAN` is also 0).
+example_models: Li_2025_patritumabDeruxtecan_anc_decrease.R
+notes: 'Records enrollment country, not race: distinct from `RACE_ASIAN`, and the
+  Li 2025 safety models carry race (platelet decrease, TEAE) and country (neutrophil
+  decrease) as separate covariates. Distinct from the multi-country `REGION_EASTASIA`
+  / `REGION_SOUTHEASTASIA` / `REGION_ASIAPACIFIC` groupings, which are not defined
+  by excluding Japan. Scope specific, matching the rest of the `REGION_*` family.
+  Ratified by the maintainers on 2026-11-06 with the Li 2025 patritumab deruxtecan
+  extraction.'
+gloss: canonical for non-Japanese Asian enrollment-country indicator
+section: Geographic / enrollment-country indicators

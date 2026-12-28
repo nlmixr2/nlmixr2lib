@@ -1,0 +1,817 @@
+---
+title: "Linezolid pharmacokinetics and anemia in children with rifampicin-resistant tuberculosis (Brooks 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid pharmacokinetics and anemia in children with rifampicin-resistant tuberculosis (Brooks 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Brooks et al. (2024) validated and refined a pediatric population pharmacokinetic
+(popPK) model for oral linezolid in children and adolescents treated for
+rifampicin-resistant or multidrug-resistant tuberculosis (RR/MDR-TB) and linked
+individual steady-state daily linezolid plasma exposure (`AUC0-24`) together with
+baseline hemoglobin to Division of AIDS (DAIDS) graded anemia via a sequential
+proportional-odds ordinal logistic regression model. Following the authors'
+sequential two-model design, the paper is packaged as two companion models:
+
+| Model name | Endpoint | Structural summary |
+|------------|----------|--------------------|
+| `Brooks_2024_linezolid` | Plasma linezolid (`Cc`, mg/L) | 1-cmt oral PK, allometric `WT/70` on `CL/F` and `V/F`, elimination-anchored `ka = (kel + ka_excess) * exp(etalka)`, correlated `CL-V` IIV, `Ka` IIV, combined proportional + additive error |
+| `Brooks_2024_linezolid_anemia` | DAIDS anemia grade (`anemia_grade`, 0-4) | Static 5-level proportional-odds ordinal logistic regression on `HGB_BL` (g/dL) and `AUC_LINEZOLID_TOTAL` (mg*h/L) |
+
+```{r load-models}
+ui_pk <- rxode2::rxode(readModelDb("Brooks_2024_linezolid"))
+ui_pd <- rxode2::rxode(readModelDb("Brooks_2024_linezolid_anemia"))
+```
+
+* Citation: `r ui_pk$reference`
+* PopPK description: `r ui_pk$description`
+* Anemia model description: `r ui_pd$description`
+* Article: [Clin Infect Dis. 2024;79(6):1495-1502](https://doi.org/10.1093/cid/ciae497) (open access: [PMC11650862](https://pmc.ncbi.nlm.nih.gov/articles/PMC11650862/))
+
+# Population
+
+The study pooled four cohorts of children and adolescents (aged 0.3 to 16.3
+years) routinely treated for RR/MDR-TB in South Africa (n = 87: 84 from the
+prospective observational MDRPK1 and MDRPK2 studies in Cape Town plus 3
+additional South African children) and India (n = 25), for a total safety cohort
+of 112 children (Brooks 2024 Table 1). Overall median age was 7.2 years (IQR
+2.2-16.3 years), median body weight was 17.8 kg (range 6.3-57.6 kg), 57.1%
+(64/112) were female, 1.8% (2/112) were HIV-positive, and median baseline
+hemoglobin was 11.6 g/dL (IQR 10.4-12.6 g/dL). Sixty children received long-term
+oral linezolid (median duration 18.2 months, range 0.1-25.6 months; median daily
+dose 13.6 mg/kg, range 3.4-33.3 mg/kg), while 52 received no long-term linezolid
+(12 received none and 40 received a single dose for PK sampling).
+
+Seventy-two children from MDRPK1 and MDRPK2 (48 from the original Garcia-Prats
+2019 analysis plus 24 newly enrolled children contributing 63 new samples;
+Supplemental Table 1) informed the refined linezolid popPK model, providing 329
+total concentration samples (46 [14%] below the lower limit of quantification of
+0.100 ug/mL were excluded; quantifiable median 7.5 mg/L, range 0.6-28.8 mg/L).
+In the safety cohort of 112 children, 52 (46.4%) experienced at least one anemia
+event (146 total events: 62 Grade 1, 39 Grade 2, 29 Grade 3, and 16 Grade 4;
+Table 1 and Supplemental Table 2).
+
+The same metadata are available programmatically via
+`rxode2::rxode(readModelDb("Brooks_2024_linezolid"))$population` and
+`rxode2::rxode(readModelDb("Brooks_2024_linezolid_anemia"))$population`.
+
+# Source trace
+
+Every parameter and equation carries an inline source comment in
+`inst/modeldb/specificDrugs/Brooks_2024_linezolid.R` and
+`inst/modeldb/specificDrugs/Brooks_2024_linezolid_anemia.R`. The tables below
+summarize their provenance.
+
+## PopPK model (`Brooks_2024_linezolid`)
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CL/F`) | `log(4.78)` L/h | Table 2, Expanded PK Data `CL/F` = 4.78 (RSE 9.6%); Table 2 unit `L/h/kg` corrected to `L/h` per Supplement NONMEM `$THETA` comment `CL,L/h` |
+| `lvc` (`V/F`) | `log(58.1)` L | Table 2, Expanded PK Data `V/F` = 58.1 (RSE 5.2%) |
+| `lka_excess` (`THETA(3)`) | `log(0.982)` 1/h | Table 2, Expanded PK Data `Ka` = 0.982 h^-1 (RSE 9.7%); Supplement NONMEM `TVKA = K20 + THETA(3)` |
+| `lfdepot` (`F1`) | `fixed(log(1))` | Supplement NONMEM `TVF1 = 1; F1 = TVF1` |
+| `e_wt_cl` | `fixed(0.75)` | Supplement NONMEM `ALLOCL = (WT/70)**0.75` |
+| `e_wt_vc` | `fixed(1)` | Supplement NONMEM `ALLOWT = (WT/70)` applied as `ALLOV` on `V` |
+| `etalcl` variance | `0.552^2` (`0.304704`) | Table 2, `BSVCL/F` = 55.2% (RSE 32.1%, shrinkage 14.5%), CV^2 scale matching Supplement `$OMEGA` (`0.305884`) |
+| `etalvc` variance | `0.189^2` (`0.035721`) | Table 2, `BSVV/F` = 18.9% (RSE 38.1%, shrinkage 20.2%), CV^2 scale (see Errata on Supplement `$OMEGA` typo) |
+| `cov(etalcl, etalvc)` | `0.10 * 0.552 * 0.189` (`0.010433`) | Table 2, `Correlation CL-V` = 10% (see Errata on Supplement `$OMEGA` decimal shift) |
+| `etalka` variance | `0.794^2` (`0.630436`) | Table 2, `BSVKa` = 79.4% (RSE 23.3%, shrinkage 34.6%), exact match to Supplement `$OMEGA 0.630436` |
+| `propSd` | `0.207` (fraction) | Table 2, `Proportional error` = 20.7% (RSE 31.4%) |
+| `addSd` | `1.83` mg/L | Table 2, `Additive error` = 1.83 mg/L (RSE 14.8%) |
+| `cl`, `vc`, `kel`, `ka` | Allometric + `ka = (kel + ka_excess) * exp(etalka)` | Supplement NONMEM `$PK` block |
+| `d/dt(depot)`, `d/dt(central)` | 1-compartment oral ODEs | Supplement NONMEM `$DES` block (`ADVAN6`) |
+| `Cc ~ prop(propSd) + add(addSd)` | Combined residual error | Supplement NONMEM `$ERROR` block (`W = SQRT(PROP**2*IPRED**2 + ADD**2)`) |
+
+## Ordinal anemia model (`Brooks_2024_linezolid_anemia`)
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `logite0` (`zeta_0`) | `-9.9834` | Supplemental Equation 1, threshold `0|1` = `-9.9834` |
+| `logitstep1` (`zeta_1 - zeta_0`) | `1.2026` | Supplemental Equation 1, `(-8.7808) - (-9.9834)` |
+| `logitstep2` (`zeta_2 - zeta_1`) | `1.0892` | Supplemental Equation 1, `(-7.6916) - (-8.7808)` |
+| `logitstep3` (`zeta_3 - zeta_2`) | `1.5024` | Supplemental Equation 1, `(-6.1892) - (-7.6916)` |
+| `e_hgb_bl_anemia` | `-0.96964` dL/g | Supplemental Equation 1 (`-0.96964`); Table 3 multivariable OR = `0.379` (95% CI `0.276-0.505`, P < 0.001); Abstract inverse OR = `2.64` per 1 g/dL lower HGB |
+| `e_auc_linezolid_total_anemia` | `0.01152` L/(mg*h) | Supplemental Equation 1 (`+0.01152`); Table 3 and Abstract multivariable OR = `1.012` (95% CI `1.007-1.017`, P = 0.0136) |
+| `lp`, `pcum0..pcum3`, `p0..p4` | Proportional-odds cumulative logit (`MASS::polr` form) | Supplemental Equation 1; Methods ("Safety Analyses") |
+| `anemia_grade ~ c(p0, p1, p2, p3)` | 5-level ordinal endpoint (category `k` = DAIDS grade `k - 1`) | Supplemental Equation 1; Table 1 & Supplemental Table 2 DAIDS grades 0-4 |
+
+# Virtual cohort
+
+Original participant-level records are not publicly available. To evaluate the
+pediatric weight-band dosing algorithm shown in Supplemental Figure 2B and
+Figures 1 and 5, we construct a virtual pediatric cohort spanning the eight
+recommended weight bands (50 virtual children per weight band, well within the
+200/arm cap) plus a 70 kg adult reference arm receiving 600 mg once daily (target
+steady-state `AUC0-24 = 107 mg*h/L`; Brooks 2024 Introduction).
+
+```{r cohort}
+set.seed(20241215)
+
+# Weight bands and recommended daily linezolid doses read from Supplemental
+# Figure 2B (80, 120, 150, 220, 280, 300, 400, and 600 mg once daily).
+weight_bands <- tibble::tibble(
+  band_idx = seq_len(8L),
+  weight_band = c(
+    "5-6.9 kg (80 mg)",
+    "7-9.9 kg (120 mg)",
+    "10-15.9 kg (150 mg)",
+    "16-23.9 kg (220 mg)",
+    "24-29.9 kg (280 mg)",
+    "30-35.9 kg (300 mg)",
+    "36-45.9 kg (400 mg)",
+    "46-55 kg (600 mg)"
+  ),
+  wt_min = c(5.0, 7.0, 10.0, 16.0, 24.0, 30.0, 36.0, 46.0),
+  wt_max = c(6.9, 9.9, 15.9, 23.9, 29.9, 35.9, 45.9, 55.0),
+  dose_mg = c(80, 120, 150, 220, 280, 300, 400, 600)
+)
+
+n_per_band <- 50L
+obs_times <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24)
+
+make_band_cohort <- function(n, wt_min, wt_max, dose_mg, label, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = stats::runif(n, wt_min, wt_max),
+    dose_mg = dose_mg,
+    weight_band = label
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = dose_mg,
+      evid = 1L,
+      cmt = "depot",
+      ii = 24,
+      ss = 1L
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      ii = 0,
+      ss = 0L
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+band_events_list <- lapply(seq_len(nrow(weight_bands)), function(i) {
+  make_band_cohort(
+    n = n_per_band,
+    wt_min = weight_bands$wt_min[i],
+    wt_max = weight_bands$wt_max[i],
+    dose_mg = weight_bands$dose_mg[i],
+    label = weight_bands$weight_band[i],
+    id_offset = (i - 1L) * n_per_band
+  )
+})
+
+adult_events <- make_band_cohort(
+  n = n_per_band,
+  wt_min = 70,
+  wt_max = 70,
+  dose_mg = 600,
+  label = "Adult 70 kg (600 mg)",
+  id_offset = nrow(weight_bands) * n_per_band
+)
+
+events_ss <- dplyr::bind_rows(c(band_events_list, list(adult_events)))
+events_ss$weight_band <- factor(
+  events_ss$weight_band,
+  levels = c(weight_bands$weight_band, "Adult 70 kg (600 mg)")
+)
+
+# Regression guard: disjoint subject IDs across all bands
+stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve the steady-state pediatric and adult event table stochastically (with
+IIV) and deterministically (`rxode2::zeroRe()`) at tight integrator tolerances
+(`rtol = 1e-10`, `atol = 1e-12`, `ssRtol = 1e-10`, `ssAtol = 1e-12`,
+`maxsteps = 1e6`). Because `WT` is time-fixed within each 24 h dosing interval,
+`covsInterpolation = "locf"` is passed explicitly.
+
+```{r simulate-pk}
+mod_pk <- readModelDb("Brooks_2024_linezolid")
+
+sim_ss <- rxode2::rxSolve(
+  mod_pk,
+  events = events_ss,
+  keep = c("WT", "dose_mg", "weight_band"),
+  covsInterpolation = "locf",
+  rtol = 1e-10,
+  atol = 1e-12,
+  ssRtol = 1e-10,
+  ssAtol = 1e-12,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim_ss$Cc))
+stopifnot(all(sim_ss$Cc >= -1e-6 * max(sim_ss$Cc)))
+
+# Deterministic typical-value solve across representative band midpoints + 70 kg adult
+typ_grid <- dplyr::bind_rows(
+  weight_bands |>
+    dplyr::transmute(
+      id = band_idx,
+      WT = (wt_min + wt_max) / 2,
+      dose_mg = dose_mg,
+      weight_band = weight_band
+    ),
+  tibble::tibble(
+    id = 9L,
+    WT = 70,
+    dose_mg = 600,
+    weight_band = "Adult 70 kg (600 mg)"
+  )
+)
+
+ev_typ_ss <- dplyr::bind_rows(
+  typ_grid |>
+    dplyr::mutate(time = 0, amt = dose_mg, evid = 1L, cmt = "depot", ii = 24, ss = 1L),
+  typ_grid |>
+    tidyr::crossing(time = seq(0, 24, by = 0.25)) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", ii = 0, ss = 0L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_typ_ss <- withCallingHandlers(
+  rxode2::rxSolve(
+    mod_pk |> rxode2::zeroRe(),
+    events = ev_typ_ss,
+    keep = c("WT", "dose_mg", "weight_band"),
+    covsInterpolation = "locf",
+    rtol = 1e-10,
+    atol = 1e-12,
+    ssRtol = 1e-10,
+    ssAtol = 1e-12,
+    maxsteps = 1e6
+  ),
+  warning = function(w) {
+    if (grepl("multi-subject simulation without", conditionMessage(w))) {
+      invokeRestart("muffleWarning")
+    }
+  }
+) |>
+  as.data.frame()
+
+# Verify exact structural identity: individual steady-state AUC0-24 = Dose / CL
+sim_typ_check <- sim_typ_ss |>
+  dplyr::group_by(id, weight_band, WT, dose_mg) |>
+  dplyr::summarise(
+    cl_sim = dplyr::first(cl),
+    vc_sim = dplyr::first(vc),
+    ka_sim = dplyr::first(ka),
+    cmax_sim = max(Cc),
+    ctrough_sim = Cc[which.max(time)],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    cl_expected = 4.78 * (WT / 70)^0.75,
+    vc_expected = 58.1 * (WT / 70),
+    ka_expected = cl_expected / vc_expected + 0.982,
+    auc_closed_form = dose_mg / cl_expected,
+    t12_closed_form = log(2) * vc_expected / cl_expected
+  )
+
+stopifnot(
+  max(abs(sim_typ_check$cl_sim / sim_typ_check$cl_expected - 1)) < 1e-10,
+  max(abs(sim_typ_check$vc_sim / sim_typ_check$vc_expected - 1)) < 1e-10,
+  max(abs(sim_typ_check$ka_sim / sim_typ_check$ka_expected - 1)) < 1e-10
+)
+```
+
+# Replicate published figures
+
+## Supplemental Figure 1 and Figure 1 -- Pediatric concentration-time VPC
+
+The stochastic steady-state pediatric cohort (n = 400 children across the eight
+WHO weight bands, 50 per band) reproduces the concentration-time profile of
+Figure 1B and Supplemental Figure 1: a rapid rise to a median peak near 8-12 mg/L
+around 1-4 h post-dose, declining mono-exponentially to a median 24 h trough near
+1.5-3.5 mg/L with the 5th-95th prediction interval spanning roughly 1 to 25 mg/L.
+
+```{r figure-s1-vpc}
+# Replicates Supplemental Figure 1 / Figure 1B of Brooks 2024: pediatric VPC over 0-24 h
+sim_peds <- sim_ss |>
+  dplyr::filter(weight_band != "Adult 70 kg (600 mg)")
+
+vpc_summary <- sim_peds |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05),
+    Q50 = stats::quantile(Cc, 0.50),
+    Q95 = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_summary, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#6baed6", alpha = 0.30) +
+  geom_line(color = "#08519c", linewidth = 1.1) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time After Dose (h)",
+    y = "Linezolid Concentration (mg/L)",
+    title = "Pediatric Steady-State Linezolid Concentration-Time VPC (5th-95th PI)",
+    caption = "Replicates Supplemental Figure 1 and Figure 1B of Brooks 2024 (n = 400 virtual children across weight bands)."
+  ) +
+  theme_bw()
+```
+
+## Supplemental Figure 2B -- Simulated daily AUC0-24 by pediatric weight band
+
+Individual steady-state daily exposures (`AUC0-24 = Dose / CL`) across the eight
+pediatric weight bands match Supplemental Figure 2B: median exposures sit close
+to the adult 600 mg once-daily target (`107 mg*h/L`, dashed line) in children
+weighing 5-45 kg and rise toward ~160 mg*h/L in the 46-55 kg band receiving the
+full 600 mg adult dose.
+
+```{r figure-s2b-weight-bands}
+# Replicates Supplemental Figure 2B of Brooks 2024: daily AUC0-24 by weight band
+ind_auc <- sim_peds |>
+  dplyr::group_by(id, weight_band, WT, dose_mg) |>
+  dplyr::summarise(
+    cl_ind = dplyr::first(cl),
+    auc24 = dplyr::first(dose_mg) / dplyr::first(cl),
+    .groups = "drop"
+  )
+
+ggplot(ind_auc, aes(x = weight_band, y = auc24)) +
+  geom_boxplot(fill = "#d95f0e", alpha = 0.65, outlier.alpha = 0.5) +
+  geom_hline(yintercept = 107, linetype = "dashed", color = "#99000d", linewidth = 0.8) +
+  coord_cartesian(ylim = c(0, 500)) +
+  labs(
+    x = "Weight Band (Daily Dose)",
+    y = "Linezolid Daily AUC0-24 (mg*h/L)",
+    title = "Simulated Linezolid Steady-State AUC0-24 Under Recommended Weight-Band Dosing",
+    caption = "Replicates Supplemental Figure 2B of Brooks 2024. Dashed line: adult 600 mg target AUC0-24 (107 mg*h/L)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+## Figure 4 -- Probability of Grade 3 or 4 anemia vs baseline hemoglobin and linezolid AUC0-24
+
+Evaluating `Brooks_2024_linezolid_anemia` across the grid of baseline hemoglobin
+(8-14 g/dL) and steady-state daily linezolid `AUC0-24` (50-250 mg*h/L) yields the
+joint Grade 3 or 4 anemia risk surface (`P(grade >= 3) = p3 + p4 = 1 - pcum2`).
+
+```{r figure-4-heatmap}
+# Replicates Figure 4 of Brooks 2024: Grade 3/4 anemia probability grid
+mod_pd <- readModelDb("Brooks_2024_linezolid_anemia")
+
+grid_fig4 <- tidyr::crossing(
+  HGB_BL = seq(8.0, 14.0, by = 0.25),
+  AUC_LINEZOLID_TOTAL = seq(50, 250, by = 10)
+) |>
+  dplyr::mutate(id = dplyr::row_number(), time = 0, evid = 0L)
+
+sim_fig4 <- rxode2::rxSolve(
+  mod_pd,
+  events = grid_fig4,
+  keep = c("HGB_BL", "AUC_LINEZOLID_TOTAL")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    prob_g34 = p3 + p4,
+    prob_band = cut(
+      100 * prob_g34,
+      breaks = c(-Inf, 5, 15, 30, 45, 60, 75, Inf),
+      labels = c("0-5%", "5-15%", "15-30%", "30-45%", "45-60%", "60-75%", "75%+"),
+      right = TRUE
+    )
+  )
+
+# Exact deterministic checks on ordinal probabilities
+stopifnot(
+  max(abs((sim_fig4$p0 + sim_fig4$p1 + sim_fig4$p2 + sim_fig4$p3 + sim_fig4$p4) - 1)) < 1e-12,
+  max(abs(sim_fig4$prob_g34 - (1 - sim_fig4$pcum2))) < 1e-12
+)
+
+ggplot(sim_fig4, aes(x = HGB_BL, y = AUC_LINEZOLID_TOTAL, fill = prob_band)) +
+  geom_tile() +
+  geom_hline(yintercept = 107, linetype = "dashed", color = "#99000d", linewidth = 0.8) +
+  scale_fill_brewer(palette = "YlOrBr", name = "Probability of\nGrade 3 or 4 Anemia") +
+  labs(
+    x = "Baseline Hemoglobin (g/dL)",
+    y = "Daily AUC of Linezolid (mg*h/L)",
+    title = "Predicted Probability of Grade 3 or 4 Anemia (Brooks 2024 Ordinal Model)",
+    caption = "Replicates Figure 4 of Brooks 2024 using Supplemental Equation 1. Dashed line: target AUC0-24 = 107 mg*h/L."
+  ) +
+  theme_bw()
+```
+
+## Supplemental Figure 4 -- Per-grade anemia probabilities across baseline hemoglobin and daily AUC0-24
+
+Evaluating the five per-grade probabilities (`p0` through `p4`) separately across
+baseline hemoglobin (at median long-term target exposure `107 mg*h/L`) and across
+daily `AUC0-24` (at median cohort baseline hemoglobin `11.6 g/dL`) reproduces the
+stacked-probability structure of Supplemental Figure 4.
+
+```{r figure-s4-stacked}
+# Replicates Supplemental Figure 4 of Brooks 2024: per-grade probability profiles
+ev_s4a <- tibble::tibble(
+  id = seq_len(91L),
+  time = 0,
+  evid = 0L,
+  HGB_BL = seq(6.0, 15.0, by = 0.1),
+  AUC_LINEZOLID_TOTAL = 107
+)
+ev_s4b <- tibble::tibble(
+  id = seq_len(81L),
+  time = 0,
+  evid = 0L,
+  HGB_BL = 11.6,
+  AUC_LINEZOLID_TOTAL = seq(0, 400, by = 5)
+)
+
+sim_s4a <- rxode2::rxSolve(mod_pd, events = ev_s4a, keep = "HGB_BL") |>
+  as.data.frame() |>
+  tidyr::pivot_longer(cols = c(p0, p1, p2, p3, p4), names_to = "grade", values_to = "prob") |>
+  dplyr::mutate(
+    grade = factor(sub("^p", "Grade ", grade), levels = paste("Grade", 4:0)),
+    panel = "A. By Baseline Hemoglobin (AUC0-24 = 107 mg*h/L)",
+    x = HGB_BL
+  )
+
+sim_s4b <- rxode2::rxSolve(mod_pd, events = ev_s4b, keep = "AUC_LINEZOLID_TOTAL") |>
+  as.data.frame() |>
+  tidyr::pivot_longer(cols = c(p0, p1, p2, p3, p4), names_to = "grade", values_to = "prob") |>
+  dplyr::mutate(
+    grade = factor(sub("^p", "Grade ", grade), levels = paste("Grade", 4:0)),
+    panel = "B. By Average Daily AUC (HGB_BL = 11.6 g/dL)",
+    x = AUC_LINEZOLID_TOTAL
+  )
+
+dplyr::bind_rows(
+  sim_s4a |> dplyr::select(panel, x, grade, prob),
+  sim_s4b |> dplyr::select(panel, x, grade, prob)
+) |>
+  ggplot(aes(x = x, y = prob, fill = grade)) +
+  geom_area(color = "grey30", linewidth = 0.25) +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_fill_manual(
+    values = c(
+      "Grade 4" = "#d9d9d9",
+      "Grade 3" = "#bcbddc",
+      "Grade 2" = "#807dba",
+      "Grade 1" = "#54278f",
+      "Grade 0" = "#08306b"
+    ),
+    name = "DAIDS Grade"
+  ) +
+  labs(
+    x = "Predictor Value (g/dL in Panel A; mg*h/L in Panel B)",
+    y = "Anemia Probability",
+    title = "Per-Grade DAIDS Anemia Probabilities Across Baseline Hemoglobin and Daily AUC",
+    caption = "Replicates Supplemental Figure 4 of Brooks 2024 using Supplemental Equation 1."
+  ) +
+  theme_bw()
+```
+
+## Figure 5 and Supplemental Figure 5 -- Incremental Grade 3 or 4 anemia risk under recommended dosing
+
+Coupling the pediatric linezolid `AUC0-24` distribution simulated by
+`Brooks_2024_linezolid` (150 virtual children sampled across weight bands) into
+`Brooks_2024_linezolid_anemia` yields both the absolute probability of Grade 3 or
+4 anemia with and without linezolid (Supplemental Figure 5) and the incremental
+risk increase from starting recommended long-term linezolid (Figure 5).
+
+```{r figure-5-incremental}
+# Replicates Figure 5 and Supplemental Figure 5 of Brooks 2024
+set.seed(20241216)
+ped_auc_sample <- ind_auc |>
+  dplyr::slice_sample(n = 150L) |>
+  dplyr::mutate(subj_idx = dplyr::row_number())
+
+hgb_grid <- 8:15
+
+ev_fig5_lzd <- tidyr::crossing(
+  ped_auc_sample |> dplyr::select(subj_idx, AUC_LINEZOLID_TOTAL = auc24),
+  HGB_BL = hgb_grid
+) |>
+  dplyr::mutate(id = dplyr::row_number(), time = 0, evid = 0L)
+
+ev_fig5_nolzd <- tibble::tibble(
+  id = seq_along(hgb_grid),
+  time = 0,
+  evid = 0L,
+  HGB_BL = hgb_grid,
+  AUC_LINEZOLID_TOTAL = 0
+)
+
+sim_fig5_lzd <- rxode2::rxSolve(
+  mod_pd,
+  events = ev_fig5_lzd,
+  keep = c("subj_idx", "HGB_BL", "AUC_LINEZOLID_TOTAL")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(prob_lzd = p3 + p4)
+
+sim_fig5_nolzd <- rxode2::rxSolve(
+  mod_pd,
+  events = ev_fig5_nolzd,
+  keep = "HGB_BL"
+) |>
+  as.data.frame() |>
+  dplyr::transmute(HGB_BL, prob_nolzd = p3 + p4)
+
+fig5_df <- sim_fig5_lzd |>
+  dplyr::left_join(sim_fig5_nolzd, by = "HGB_BL") |>
+  dplyr::mutate(delta_prob = prob_lzd - prob_nolzd)
+
+fig5_med <- fig5_df |>
+  dplyr::group_by(HGB_BL) |>
+  dplyr::summarise(
+    med_delta = stats::median(delta_prob),
+    .groups = "drop"
+  )
+
+ggplot(fig5_df, aes(x = HGB_BL, y = 100 * delta_prob)) +
+  geom_line(aes(group = subj_idx), color = "grey50", alpha = 0.15) +
+  geom_line(data = fig5_med, aes(x = HGB_BL, y = 100 * med_delta), color = "black", linewidth = 1.2) +
+  scale_x_continuous(breaks = hgb_grid) +
+  labs(
+    x = "Baseline Hemoglobin (g/dL)",
+    y = "Probability Increase of Grade 3 or 4 Anemia (%)",
+    title = "Incremental Grade 3 or 4 Anemia Risk Starting Recommended Linezolid Dosing",
+    caption = "Replicates Figure 5 of Brooks 2024 by coupling Brooks_2024_linezolid exposures (n = 150) into Brooks_2024_linezolid_anemia."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run steady-state NCA over the 0-24 h dosing interval with `PKNCA` stratified
+by `weight_band` (`Cc ~ time | weight_band + id` and `amt ~ time | weight_band +
+id`), declaring canonical units (`concu = "mg/L"`, `timeu = "h"`, `doseu =
+"mg"`). Time-zero rows are preserved (`!is.na(Cc)` only; tiny negative solver
+noise floored after checking the relative tolerance bound).
+
+```{r pknca}
+sim_nca <- sim_ss |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, weight_band)
+
+# Guarantee a time = 0 row per (id, weight_band)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, weight_band) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, weight_band, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, weight_band, time)
+
+dose_df <- events_ss |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, weight_band)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | weight_band + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | weight_band + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = 0,
+  end = 24,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax", "tmax", "cmin", "cav")) |>
+  dplyr::group_by(weight_band, PPTESTCD) |>
+  dplyr::summarise(
+    med = stats::median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(weight_band, auclast, cmax, tmax, cmin, cav)
+
+nca_summary |>
+  dplyr::rename(
+    "Weight band (daily dose)" = weight_band,
+    "Median AUC0-24 (mg*h/L)" = auclast,
+    "Median Cmax,ss (mg/L)" = cmax,
+    "Median Tmax (h)" = tmax,
+    "Median Cmin,ss (mg/L)" = cmin,
+    "Median Cavg,ss (mg/L)" = cav
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated steady-state linezolid NCA medians across pediatric weight bands and 70 kg adult reference (PKNCA, n = 50 per group)."
+  )
+```
+
+## Comparison against published exposure targets and odds ratios
+
+Brooks et al. (2024) do not tabulate non-compartmental Cmax or half-life per
+weight band; instead, they target the adult 600 mg once-daily steady-state
+`AUC0-24 = 107 mg*h/L` (Introduction and Figure 4) across pediatric weight bands.
+Below we compare the PKNCA-simulated steady-state `AUC0-24` (`auclast` over
+0-24 h) for each pediatric weight band and the 70 kg adult reference against the
+`107 mg*h/L` adult exposure target using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+published_target <- tibble::tibble(
+  weight_band = factor(
+    c(weight_bands$weight_band, "Adult 70 kg (600 mg)"),
+    levels = c(weight_bands$weight_band, "Adult 70 kg (600 mg)")
+  ),
+  auclast = 107
+)
+
+cmp_auc <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_target,
+  by = "weight_band",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_auc,
+  caption = "Simulated steady-state AUC0-24 versus the adult target exposure of 107 mg*h/L. * differs from the 107 mg*h/L target by >20% (expected for the 46-55 kg band receiving 600 mg, as shown in Supplemental Figure 2B).",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+For the 5-45.9 kg pediatric weight bands, simulated median steady-state `AUC0-24`
+sits close to the 107 mg*h/L adult target, while the 46-55 kg band receiving the
+full 600 mg adult tablet yields a median exposure near 160 mg*h/L, matching
+Supplemental Figure 2B of Brooks et al. (2024).
+
+We also verify the deterministic ordinal logistic regression odds ratios and
+Monte Carlo draw calibration for `Brooks_2024_linezolid_anemia`:
+
+```{r pd-verify}
+# Verify Table 3 and Abstract odds ratios directly from ini() parameters
+theta_pd <- ui_pd$theta
+or_hgb_inc <- exp(unname(theta_pd["e_hgb_bl_anemia"]))
+or_hgb_dec <- exp(-unname(theta_pd["e_hgb_bl_anemia"]))
+or_auc_inc <- exp(unname(theta_pd["e_auc_linezolid_total_anemia"]))
+
+stopifnot(
+  abs(or_hgb_inc - 0.379) < 0.001,
+  abs(or_hgb_dec - 2.64) < 0.01,
+  abs(or_auc_inc - 1.012) < 0.001
+)
+
+# Verify rxSolve categorical draws match exact probabilities (HGB = 10 g/dL, AUC = 107 mg*h/L)
+ev_mc <- tibble::tibble(
+  id = seq_len(200L),
+  time = 0,
+  evid = 0L,
+  HGB_BL = 10,
+  AUC_LINEZOLID_TOTAL = 107
+)
+sim_mc <- rxode2::rxSolve(mod_pd, events = ev_mc) |>
+  as.data.frame()
+
+exact_p <- c(
+  sim_mc$p0[1],
+  sim_mc$p1[1],
+  sim_mc$p2[1],
+  sim_mc$p3[1],
+  sim_mc$p4[1]
+)
+emp_p <- as.numeric(table(factor(sim_mc$pred - 1L, levels = 0:4))) / nrow(sim_mc)
+
+# Binomial SE at n = 200 is at most 0.5 / sqrt(200) = 0.035; bound 0.15 gives > 4 SE headroom
+stopifnot(max(abs(emp_p - exact_p)) < 0.15)
+
+pd_verify_tbl <- tibble::tibble(
+  Metric = c(
+    "OR per +1 g/dL baseline hemoglobin (Table 3)",
+    "OR per -1 g/dL lower baseline hemoglobin (Abstract)",
+    "OR per +1 mg*h/L linezolid AUC0-24 (Table 3 & Abstract)",
+    "P(Grade 3 or 4 anemia) at HGB = 11 g/dL, AUC = 107 mg*h/L (Discussion: 0-15%)",
+    "P(Grade 3 or 4 anemia) at HGB = 10 g/dL, AUC = 107 mg*h/L (Discussion: 15-45%)"
+  ),
+  Published = c("0.379", "2.64", "1.012", "0-15%", "15-45%"),
+  Model = c(
+    sprintf("%.3f", or_hgb_inc),
+    sprintf("%.2f", or_hgb_dec),
+    sprintf("%.3f", or_auc_inc),
+    sprintf("%.1f%%", 100 * sim_fig4$prob_g34[sim_fig4$HGB_BL == 11 & sim_fig4$AUC_LINEZOLID_TOTAL == 110]),
+    sprintf("%.1f%%", 100 * sim_mc$p3[1] + 100 * sim_mc$p4[1])
+  )
+)
+
+knitr::kable(
+  pd_verify_tbl,
+  caption = "Verification of Brooks_2024_linezolid_anemia odds ratios and key clinical risk predictions against Brooks 2024."
+)
+```
+
+# Assumptions and deviations
+
+- **Table 2 `CL/F` unit typo (`L/h/kg` vs `L/h`):** Brooks 2024 Table 2 prints
+  `CL/F (L/h/kg) = 4.78`, whereas the Supplement NONMEM control stream explicitly
+  labels `$THETA (0,4.78254,25) ; CL,L/h [systemic clearance]` with standard
+  allometric scaling `ALLOCL = (WT/70)**0.75`. A clearance of `4.78 L/h` at 70 kg
+  yields `AUC0-24 = 600 / 4.78 = 125.5 mg*h/L` for an adult 600 mg daily dose
+  (consistent with the ~107 mg*h/L target), whereas `4.78 L/h/kg` would be
+  70-fold too high. `Brooks_2024_linezolid` uses `L/h` for a 70 kg reference
+  individual.
+- **Supplement NONMEM `FIX` flags on `CL/F` and `V/F`:** The Supplement NONMEM
+  control stream marks `$THETA` 1 (`4.78254`) and 2 (`58.1292`) as `FIX`, whereas
+  Table 2 reports RSEs of `9.6%` for `CL/F` and `5.2%` for `V/F` and both values
+  changed from the original Garcia-Prats 2019 estimates (`4.73 L/h`, `54.8 L`).
+  Both `lcl` and `lvc` are therefore encoded as estimated (unfixed) parameters
+  using the Table 2 final point estimates (`4.78`, `58.1`).
+- **Supplement NONMEM `$OMEGA BLOCK(2)` non-positive-definite typos and CV^2
+  scale:** The Supplement NONMEM control stream prints
+  `$OMEGA BLOCK(2) 0.305884 / 0.104564 0.01413721` and `$OMEGA 0.630436`. That
+  2x2 block is not positive definite (determinant `-0.00661 < 0`, implied
+  correlation correlation 1.59 > 1) and cannot run in NONMEM or rxode2. Two
+  transcription slips in the supplement account for the discrepancy:
+  `0.01413721 = 0.1189^2` (digit insertion relative to Table 2 `BSV V/F = 18.9%`,
+  `0.189^2 = 0.035721`), and `0.104564` is a 10-fold decimal shift of
+  `0.10 * sqrt(0.305884) * 0.189062 = 0.0104564` (Table 2 `Correlation CL-V =
+  10%`). Furthermore, `$OMEGA 0.630436 = 0.794^2` exactly, confirming the authors
+  converted between `$OMEGA` variance and Table 2 BSV% on the `CV^2` scale rather
+  than `log(1 + CV^2)`. `Brooks_2024_linezolid` therefore encodes Table 2's IIV
+  parameters on the verified `CV^2` scale as
+  `etalcl + etalvc ~ c(0.552^2, 0.10 * 0.552 * 0.189, 0.189^2)` and
+  `etalka ~ 0.794^2`.
+- **Minor typos in the Supplement NONMEM control stream:** The supplement defines
+  `ALLOWT = (WT/70)` and then references `ALLOV` on `V`, and includes an
+  auxiliary bookkeeping compartment `COMP=(AUC)` (`DADT(3) = A(2)/V`) whose
+  `$ERROR` line divides by `S2 = V` a second time (`AUC = A(3)/S2`).
+  `Brooks_2024_linezolid` uses the standard two-state (`depot`, `central`) ODE
+  formulation with `(WT/70)^e_wt_vc` on `vc`.
+- **Supplemental Figure 1 and 3 axis unit typos:** Supplemental Figure 1 labels
+  linezolid concentration as `ng/mL` and Supplemental Figure 3 labels `AUC` as
+  `ng/mL*h`; the main text, Table 1, Table 2, Figure 1 (`ug/mL`), and Figure 4
+  (`mg*h/L`) confirm concentrations are in `mg/L` (`= ug/mL`) and daily exposures
+  in `mg*h/L`.
+- **Supplemental Equation 1 proportional-odds sign convention and figure
+  comparison:** Supplemental Equation 1 prints
+  `logit(P(0>Y<1)) = -9.9834 (- 0.96964* BASELINEHEMOGLOBIN) (+0.01152*AVGDAILYAUC)`
+  (and similarly for thresholds `-8.7808`, `-7.6916`, and `-6.1892`), omitting
+  the outer minus sign of the `MASS::polr` cumulative-logit equation
+  `logit(P(Y <= m)) = zeta_m - (beta_HGB * HGB_BL + beta_AUC * AVGDAILYAUC)`.
+  Under the standard `MASS::polr` sign convention, `exp(-0.96964) = 0.379`
+  (inverse `2.64`) and `exp(0.01152) = 1.012` reproduce Table 3 and the Abstract
+  exactly, and the predicted Grade 3 or 4 anemia probabilities at `AUC0-24 =
+  107 mg*h/L` (`14.9%` at `HGB = 11 g/dL`, `31.6%` at `HGB = 10 g/dL`) match the
+  Discussion text (`0-15%` at `>= 11 g/dL`, `15-45%` at `10 g/dL`). Note that the
+  published Figure 4, Figure 5, Supplemental Figure 4, and Supplemental Figure 5
+  display a slightly shallower AUC slope (~`0.007` per `mg*h/L`) and ~4% higher
+  zero-AUC intercept than the final Table 3 / Supplemental Equation 1
+  coefficients; `Brooks_2024_linezolid_anemia` implements the published final
+  parameter estimates in Table 3 and Supplemental Equation 1 without tuning.
+- **Canonical covariate and ordinal output conventions:** The maintainers
+  reused the canonical total plasma daily exposure covariate
+  `AUC_LINEZOLID_TOTAL` (keeping it distinct from the free ELF-equivalent
+  `AUC_LINEZOLID` covariate) and registered `anemia_grade` in
+  `inst/references/compartment-names.md` as the 5-level DAIDS ordinal output
+  (`anemia_grade ~ c(p0, p1, p2, p3)`).
+- **Virtual cohort assumptions:** Pediatric body weights were drawn uniformly
+  within each of the eight weight bands depicted in Supplemental Figure 2B, and
+  held constant over the 24 h steady-state interval (`covsInterpolation =
+  "locf"`).
+- **Erratum check:** No erratum or corrigendum notice was present in the
+  PMC11650862 JATS XML record checked on 2026-12-20 (external web search was not
+  available in the offline build environment).

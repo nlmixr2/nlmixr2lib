@@ -59,6 +59,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
     "log_cfu_extracellular",
     "log_cfu_intracellular"
   )
+  paper_specific_parameters <- c("lklag")
 
   compartmentData <- list(
     neut_tube = list(
@@ -112,7 +113,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
 
   ini({
     # ---- Bacterial dynamics, in vitro (Table 2, Final model) ---------------
-    lkgrowth <- log(1.84); label("Bacterial first-order growth rate constant, in vitro (1/h)") # Table 2: kgrowth (in vitro) = 1.84 1/h, RSE 15%
+    lkgrow <- log(1.84); label("Bacterial first-order growth rate constant, in vitro (1/h)") # Table 2: kgrowth (in vitro) = 1.84 1/h, RSE 15%
     lkdeath <- fixed(log(0.179)); label("Bacterial first-order natural death rate constant (1/h)") # Table 2: kdeath = 0.179 1/h, Fixed (from Nielsen 2007)
     lklag <- log(0.290); label("Bacterial first-order growth-lag rate constant, L to S (1/h)") # Table 2: klag = 0.290 1/h, RSE 40%
     lbmax <- fixed(log(2.5e9)); label("Maximum system bacterial capacity (CFU/mL)") # Table 2: Bmax = 2.5 x 10^9 CFU/mL, Fixed (highest digitized CFU)
@@ -139,7 +140,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     klag <- exp(lklag)
     bmax <- exp(lbmax)

@@ -1,0 +1,275 @@
+---
+title: "Clevudine HBV viral dynamics (Kim 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Clevudine HBV viral dynamics (Kim 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kim et al. (2012) modelled serum HBV DNA in HBeAg-positive chronic hepatitis
+B patients treated with clevudine for 24 weeks. They extended the Neumann
+target-cell model with a fourth state, immune effectors, which clear infected
+hepatocytes (cytolytic activity, rate `alpha`) and cure a fraction `f` of the
+cleared cells back to uninfected cells (noncytolytic activity). Immune
+effectors are produced at a constant source rate and expand with a
+Michaelis-Menten function of the infected-cell count. With these terms the
+model produces a triphasic decline of HBV DNA.
+
+* Citation: `r rxode2::rxode(readModelDb("Kim_2012_clevudine"))$reference`
+* Article: <https://doi.org/10.1371/journal.pone.0050377>
+* Description: `r rxode2::rxode(readModelDb("Kim_2012_clevudine"))$description`
+
+The authors fitted each patient separately by Levenberg-Marquardt least
+squares in MATLAB. Only the median and range of the 50 individual estimates
+are published (Table 3). The packaged model therefore combines the Table 1
+literature constants with the Table 3 medians. It is a deterministic
+typical-patient model with no between-subject variability.
+
+# Population
+
+Fifty HBeAg-positive patients from the clevudine arm of a randomized phase
+III trial in Korea (Yoo et al., Hepatology 2007). Of 182 treated patients,
+110 met the week-24 response definition (HBV DNA < 10,000 copies/mL and ALT
+below the upper limit of normal) and 62 of these showed HBsAg decline. Twelve
+patients whose HBV DNA fluctuated by more than 1 log10 copies/mL were
+excluded. Baseline characteristics (Table 2): median age 37 years (18-55), 64%
+male, median HBV DNA 8.526 log10 copies/mL (6.549-9.625), median ALT 124.5
+IU/L (43-514), median HBsAg 4.044 log10 IU/mL (3.031-4.805). HBV DNA was
+sampled at baseline, on days 8, 15 and 29, and every 4 weeks to week 24.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| `d/dt(target)` = s - d_T T - (1 - eta) b V T + alpha f I E | | Methods, equation 1 (image e001) |
+| `d/dt(infected)` = (1 - eta) b V T + m I - d_I I - alpha I E | | Methods, equation 2 (image e002) |
+| `d/dt(virus)` = (1 - eps) p I - c V | | Methods, equation 3 (image e003) |
+| `d/dt(immune)` = S_E + B_E I E / (I + K_E) - D_E E | | Methods, equation 4 (image e004) |
+| Initial state = untreated steady state | closed form | Methods: viral level at steady state before therapy |
+| `lkin_target` (s) | 5e5 cells/mL/day (fixed) | Table 1 |
+| `lkdeg_target` (d_T) | 0.003 /day (fixed) | Table 1 |
+| `imax_infection` (eta) | 0.5 (fixed) | Table 1; Methods (partial blocking) |
+| `lbeta_infect` (b) | 4e-10 mL/(copies day) (fixed) | Table 1 |
+| `lkprol_infected` (m) | 0.003 /day (fixed) | Table 1 |
+| `lkdeg_infected` (d_I) | 0.043 /day (fixed) | Table 1 |
+| `lprod_virus` (p) | 6.24 /day (fixed) | Table 1 |
+| `lkdeg_virus` (c) | 0.7 /day (fixed) | Table 1 |
+| `lalpha_immune` (alpha) | 7.54e-4 | Table 3 median |
+| `f_cure` (f) | 0.1 | Table 3 median |
+| `imax_production` (eps) | 0.969 | Table 3 median |
+| `lkin_immune` (S_E) | 9.33 | Table 3 median |
+| `lkprol_immune` (B_E) | 0.52 /day | Table 3 median |
+| `lkm_immune` (K_E) | 4.07e5 cells/mL | Table 3 median |
+| `lkdeg_immune` (D_E) | 0.50 /day | Table 3 median |
+| `addSd_log10_viral_load` | 0 (fixed) | not reported (least-squares fits) |
+
+# Untreated steady state
+
+Setting all four derivatives to zero with eps = eta = 0 gives
+V = pI/c, T = c (d_I - m + alpha E) / (b p) and
+E = S_E (I + K_E) / ((D_E - B_E) I + D_E K_E). Substituting these into
+dT/dt = 0 leaves a quadratic in I, and the model takes its positive root as
+the initial state. A long untreated solve must hold that state unchanged.
+
+```{r steady-state}
+mod <- readModelDb("Kim_2012_clevudine")
+
+mod_untreated <- mod |>
+  rxode2::ini(imax_production = 0, imax_infection = 0)
+
+ss <- rxode2::rxSolve(
+  mod_untreated,
+  rxode2::et(c(0, 100, 1000, 5000)),
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+ss |>
+  dplyr::select(time, target, infected, virus, immune, log10_viral_load) |>
+  knitr::kable(digits = 4, format.args = list(big.mark = ","))
+
+drift <- sapply(c("target", "infected", "virus", "immune"), function(s) {
+  max(abs(ss[[s]] / ss[[s]][1] - 1))
+})
+drift
+# Same parameters on both sides, so only integration error separates them.
+stopifnot(max(drift) < 1e-6)
+```
+
+With the median parameters the untreated steady state is
+`r sprintf("%.2f", ss$log10_viral_load[1])` log10 copies/mL. That is about
+1.2 log10 below the median observed baseline of 8.526. The Table 3 values are
+per-parameter medians across patients rather than one patient's fitted
+parameter set, and the baseline is a nonlinear function of all of them (see
+Assumptions and deviations).
+
+# Typical-patient decline over 24 weeks
+
+```{r typical}
+times <- sort(unique(c(seq(0, 168, by = 0.25), 7.83, 33.17)))
+sim <- rxode2::rxSolve(mod, rxode2::et(times), returnType = "data.frame")
+
+v_at <- function(d, t) d$log10_viral_load[which.min(abs(d$time - t))]
+
+decline <- v_at(sim, 0) - v_at(sim, 168)
+slope1 <- (v_at(sim, 0) - v_at(sim, 7.83)) / 7.83
+slope2 <- (v_at(sim, 7.83) - v_at(sim, 33.17)) / (33.17 - 7.83)
+slope3 <- (v_at(sim, 33.17) - v_at(sim, 168)) / (168 - 33.17)
+
+cmp <- data.frame(
+  Quantity = c(
+    "Decline baseline to week 24 (log10 copies/mL)",
+    "Slope of phase 1 (log10 copies/mL/day)",
+    "Slope of phase 2 (log10 copies/mL/day)",
+    "Slope of phase 3 (log10 copies/mL/day)"
+  ),
+  Simulated = c(decline, slope1, slope2, slope3),
+  Published = c(5.683, 0.217, 0.073, 0.020)
+) |>
+  dplyr::mutate(`Difference (%)` = 100 * (Simulated / Published - 1))
+knitr::kable(cmp, digits = 3)
+```
+
+The published values are medians over the 50 patients (Table 2), and the
+phase slopes use the median transition points of 7.83 and 33.17 days. The
+typical-patient curve reproduces the overall week-24 decline and the slopes
+of phases 1 and 3. Its phase-2 slope is about half the published median (see
+Assumptions and deviations).
+
+```{r typical-checks}
+stopifnot(
+  # A mis-transcribed eps, p or c moves the week-24 decline by whole log10 units.
+  abs(decline - 5.683) < 0.3,
+  abs(slope1 / 0.217 - 1) < 0.15,
+  abs(slope3 / 0.020 - 1) < 0.15,
+  # The defining result of the paper: three phases with decreasing slopes.
+  slope1 > slope2, slope2 > slope3
+)
+```
+
+## Figure 1: triphasic HBV DNA decline
+
+```{r figure1, fig.cap = "Typical-patient HBV DNA decline under clevudine, with the eps range of Table 3. Compare the individual fits of Figure 1 in Kim 2012. Dashed lines mark the median phase transition points (Table 2)."}
+eps_range <- c(0.966, 0.969, 0.982)
+sim_eps <- dplyr::bind_rows(lapply(eps_range, function(e) {
+  rxode2::rxSolve(
+    mod |> rxode2::ini(imax_production = e),
+    rxode2::et(times),
+    returnType = "data.frame"
+  ) |>
+    dplyr::mutate(eps = sprintf("eps = %.3f", e))
+}))
+
+ggplot(sim_eps, aes(time, log10_viral_load, colour = eps)) +
+  geom_line() +
+  geom_vline(xintercept = c(7.83, 33.17), linetype = "dashed", colour = "grey50") +
+  labs(
+    x = "Time (days)", y = "HBV DNA (log10 copies/mL)", colour = NULL,
+    title = "Replicates the shape of Figure 1 of Kim 2012 (typical patient)"
+  ) +
+  theme_bw()
+```
+
+## Model states
+
+```{r states, fig.cap = "All four states of the typical patient during therapy."}
+sim |>
+  dplyr::select(time, target, infected, virus, immune) |>
+  tidyr::pivot_longer(-time, names_to = "state", values_to = "value") |>
+  ggplot(aes(time, value)) +
+  geom_line() +
+  facet_wrap(~state, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time (days)", y = "Value (log scale)") +
+  theme_bw()
+```
+
+Immune effectors fall as the infected-cell pool shrinks, so the clearance of
+infected cells, alpha E, falls during therapy. This is the negative feedback
+that the authors use to explain the slowing third phase.
+
+# Derived half-lives
+
+```{r halflives}
+th <- rxode2::rxode(mod)$theta
+e_t <- sim$immune[match(c(0, 7.83, 33.17, 168), sim$time)]
+# Net first-order loss of infected cells: d_I - m + alpha E
+loss_i <- exp(th[["lkdeg_infected"]]) - exp(th[["lkprol_infected"]]) +
+  exp(th[["lalpha_immune"]]) * e_t
+data.frame(
+  `Time (days)` = c(0, 7.83, 33.17, 168),
+  `Immune effectors` = e_t,
+  `Infected-cell half-life (days)` = log(2) / loss_i,
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 2)
+```
+
+The paper reports a median
+infected-cell half-life of 7.39 days (range 2.94-15.52) without giving its
+formula. In the typical patient the net loss rate d_I - m + alpha E gives
+a half-life that lengthens from about 4 to about 13 days over the 24 weeks,
+and the published median lies inside that span. The virion half-life implied
+by the fixed c = 0.7 /day is `r sprintf("%.1f", 24 * log(2) / exp(th[["lkdeg_virus"]]))` h,
+against the reported median of 24.89 h (range 23.92-74.00 h).
+
+# PKNCA
+
+The model has no drug concentration: clevudine acts through constant
+efficacies from time zero, so there is no exposure for NCA. Validation uses
+the steady-state, decline and phase-slope checks above.
+
+# Assumptions and deviations
+
+* **Medians, not a population model.** Each patient was fitted separately,
+  and only the median and range of each estimate are published. The model
+  uses the Table 3 medians as one parameter set. Because the medians of
+  separate parameters are not a jointly fitted patient, the model's
+  untreated steady state (7.32 log10 copies/mL) lies 1.2 log10 below the
+  median observed baseline (8.526). The decline over 24 weeks (5.71 vs 5.683)
+  and the slopes of phases 1 and 3 agree with the published medians. The
+  phase-2 slope (0.040 vs 0.073 log10 copies/mL/day) is lower: the published
+  value is a median of patient-specific slopes between patient-specific
+  transition points, which a single typical curve need not reproduce.
+* **Initial conditions.** The paper states that the viral level is at a
+  steady state before therapy but does not list initial values for T, I or
+  E. The model starts every state at the untreated (eps = eta = 0)
+  equilibrium of the four equations, computed in closed form from the
+  parameters. Changing any parameter therefore moves the baseline
+  consistently.
+* **Treatment timing.** Clevudine acts from time zero with constant eps and
+  eta for the whole simulation; there is no drug PK and no dosing record.
+  To simulate an off-treatment period, set `imax_production` and
+  `imax_infection` to 0 with `rxode2::ini()`.
+* **Virion clearance c.** Table 1 lists c = 0.7 /day as an assigned
+  literature value (not marked as fitted), which implies a virion half-life
+  of 23.8 h for every patient. Table 3 nevertheless reports a range of
+  virion half-lives (23.92-74.00 h; median 24.89 h). The paper does not say
+  how this half-life was derived. The model uses c = 0.7 /day as printed in
+  Table 1.
+* **alpha initial value.** Table 1 lists alpha = 7e-4 but marks it as fitted;
+  the model uses the Table 3 median, 7.54e-4.
+* **Units of the immune effectors.** The paper gives no unit for E, S_E or
+  alpha. E is treated as arbitrary units, with S_E in units per day and
+  alpha per unit per day.
+* **"Reported as exponents".** The Table 3 footnote says alpha, f, S_E, B_E,
+  K_E and D_E are "reported as exponents". The model reads this as
+  scientific (E) notation: the Table 1 starting value alpha = 7e-4 and
+  K_E = 4.07e5 cells/mL (of the order of the infected-cell density) are only
+  consistent with that reading.
+* **Residual error.** No error model was reported for the least-squares fits;
+  `addSd_log10_viral_load` is fixed to 0 on the log10 HBV DNA output.
+* **Errata.** No erratum or correction for this article was found on
+  Europe PMC (checked 2026-12-24). The article has no supplementary material.
