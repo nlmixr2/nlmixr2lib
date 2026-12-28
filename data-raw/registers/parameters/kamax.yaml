@@ -1,0 +1,15 @@
+names:
+- kamax
+type: bare-pk
+role: Bare counterpart of `lkamax`. Maximum / asymptotic first-order absorption rate
+  constant in a Piotrovskij-style time-dependent (Weibull) absorption model (1 / time).
+  Also the maximum of the Hill-type time-dependent ka described under [[ka_t50]].
+source_aliases:
+- alias: KAMAX
+  note: '`KAMAX` -- NONMEM convention.'
+  from: bullet
+example_models:
+- Desai_2016_isavuconazole.R
+- Alhadab_2020_venetoclax_ritonavir.R
+gloss: canonical bare Weibull-absorption asymptotic maximum rate constant
+section: Bare structural PK parameters

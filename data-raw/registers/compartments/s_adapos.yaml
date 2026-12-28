@@ -1,0 +1,16 @@
+names:
+- s_adapos
+role: Probability of the ADA-positive state in a two-state continuous-time Markov
+  model of immunogenicity; dimensionless.
+source_aliases:
+- alias: A1
+  note: '`A1` -- van der Walt 2025 Methods; `p1` / `p(ADA+)` in the paper''s figures.'
+  from: header
+- alias: p1
+  note: '`A1` -- van der Walt 2025 Methods; `p1` / `p(ADA+)` in the paper''s figures.'
+  from: header
+example_models: vanderWalt_2025_avelumab.R
+notes: Initialised as `ADA_POS_BASE`. Distinct from the covariate `ADA_POS`, which
+  is an OBSERVED status column; `s_adapos` is the model-predicted probability.
+gloss: 'canonical CTMM state: probability of being anti-drug-antibody positive'
+section: Markov state-occupancy probabilities (`s_<state>` namespace)

@@ -1,0 +1,366 @@
+---
+title: "Alternaria mycotoxins alternariol and its monomethyl ether (Borsos 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Alternaria mycotoxins alternariol and its monomethyl ether (Borsos 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Borsos et al. (2026) built a whole-body physiologically based kinetic (PBK)
+model for the foodborne *Alternaria* mycotoxins alternariol (AOH) and its
+monomethyl ether (AME), to predict human internal exposure from dietary intake
+and compare it against in-vitro points of departure. The model was coded in
+Berkeley Madonna; nlmixr2lib transcribes the ODE system from the authors'
+deposited code (Supplementary Information S2-S10).
+
+The paper reports nine scenarios (Table 1): one mouse AOH model used for in-vivo
+evaluation (Scenario 1), and four human demographic groups (adult male, adult
+female, male child, male toddler) for each toxin (Scenarios 2-9). Each scenario
+is a self-contained PBK parameterisation, so nlmixr2lib packages nine model
+files that all link to this one article:
+
+```{r model_list}
+borsos_models <- c(
+  "Borsos_2026_alternariol_mouse_pbpk",
+  "Borsos_2026_alternariol_man_pbpk",
+  "Borsos_2026_alternariol_woman_pbpk",
+  "Borsos_2026_alternariol_child_pbpk",
+  "Borsos_2026_alternariol_toddler_pbpk",
+  "Borsos_2026_alternariolMonomethylEther_man_pbpk",
+  "Borsos_2026_alternariolMonomethylEther_woman_pbpk",
+  "Borsos_2026_alternariolMonomethylEther_child_pbpk",
+  "Borsos_2026_alternariolMonomethylEther_toddler_pbpk"
+)
+knitr::kable(
+  data.frame(model = borsos_models),
+  caption = "The nine Borsos 2026 PBK models."
+)
+```
+
+* Citation: `r rxode2::rxode(readModelDb("Borsos_2026_alternariol_mouse_pbpk"))$reference`
+* Article: [Arch Toxicol 2026;100(11):5009-5025](https://doi.org/10.1007/s00204-026-04485-x)
+
+The common model structure (every scenario) is an oral uptake chain
+(stomach -> small-intestine lumen -> large-intestine lumen, with fecal
+excretion), passive diffusion from the gut lumen into gut tissue and onward to
+the liver, flow-limited distribution to portal-vein-perfused, rapidly-perfused,
+slowly-perfused, fat, muscle and kidney compartments around a central blood
+pool, saturable hepatic phase-I metabolism and UGT glucuronidation
+(Michaelis-Menten on the liver free concentration), and renal clearance by
+glomerular filtration. The female models add a uterus read-out compartment for
+the endocrine-disruption endpoint. Amounts are in umol, time in hours, and the
+blood observation `Cc` is in ng/mL.
+
+# Population
+
+The human scenarios use ICRP reference physiology (Valentin 2002): an adult male
+(73 kg), adult female (60 kg), male child (19 kg) and male toddler (10 kg). The
+mouse scenario uses the physiology of a 0.037 kg mouse (Brown et al. 1997) and
+was parameterised to the single-oral-dose study of Schuchardt et al. (2014,
+200 mg/kg bw AOH). Dietary exposure estimates (mean and 95th percentile, lower
+and upper bounds) are taken from the EFSA *Alternaria* exposure assessment
+(Arcella et al. 2016).
+
+The population metadata of any model is available programmatically, e.g.
+`readModelDb("Borsos_2026_alternariol_man_pbpk")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source in the
+deposited code and the paper. The structural inputs are summarised here.
+
+| Equation / parameter | Source location |
+|----------------------|-----------------|
+| Whole-body ODE structure (stomach/lumen/gut/liver/blood/tissues) | Deposited Berkeley Madonna code S2-S10; Methods "Model structure" |
+| Organ volume + blood-flow fractions (mouse) | Brown et al. 1997; Crispens 1975 |
+| Organ volume + blood-flow fractions (human) | ICRP (Valentin 2002) |
+| Gut-lumen surface area (human) | Helander and Fandriks 2014, Eq 2 |
+| Gastric emptying, intestinal transit | Mouse: Schwarz et al. 2002, Woting and Blaut 2018; human: ICRP |
+| Partition coefficients (tissue:blood) | qivivetools (Berezhkovskiy 2004); Table S4 |
+| Fraction unbound in plasma | Lobell and Sivarajah 2003 |
+| Caco-2 / effective permeability | AOH: Burkhardt et al. 2009; AME: QSAR scaling (Fig 3), log Papp -5.11 |
+| Phase-I Michaelis-Menten (Vmax, Km) | Borsos et al. 2024 |
+| Glucuronidation Michaelis-Menten (Vmax, Km) | Table 2 (in-vitro liver S9) |
+| Microsomal / S9 scaling factors | Smith et al. 2008, Barter et al. 2007, Wang et al. 2020 |
+| Mouse oral dose 200 mg/kg bw | Schuchardt et al. 2014 (Table 1, Scenario 1) |
+| Human dietary exposure doses | Arcella et al. 2016 (EFSA; Table 1, Scenarios 2-9) |
+
+# Mouse model evaluation (Figure 4, Table 3)
+
+The mouse AOH model is the only scenario evaluated against observed in-vivo
+data. We reproduce the single oral dose of 200 mg/kg bw (Schuchardt et al.
+2014) and compare predicted blood kinetics against the paper's reported values.
+
+```{r mouse_solve}
+umol_dose <- function(ng_per_kg, bw, mw) ng_per_kg * bw / 1000 / mw
+
+mouse <- readModelDb("Borsos_2026_alternariol_mouse_pbpk")
+mw_aoh <- 258.23
+bw_mouse <- 0.037
+dose_mouse <- 200e6 * bw_mouse / 1000 / mw_aoh # 200 mg/kg = 200e6 ng/kg
+
+ev_mouse <- rxode2::et(amt = dose_mouse, cmt = "stomach", time = 0)
+ev_mouse <- rxode2::et(ev_mouse, seq(0, 10, by = 0.01))
+sim_mouse <- rxode2::rxSolve(mouse, ev_mouse, returnType = "data.frame")
+```
+
+```{r figure-4}
+# Replicates Figure 4 of Borsos et al. 2026: predicted blood AOH after a single
+# oral 200 mg/kg bw dose in mice. The observed peak (red point) is the mean
+# in-vivo Cmax/Tmax of Schuchardt et al. 2014 reported in Table 3.
+ggplot(sim_mouse, aes(time, Cc)) +
+  geom_line(colour = "steelblue", linewidth = 0.8) +
+  geom_point(
+    data = data.frame(time = 2, Cc = 66.2), aes(time, Cc),
+    colour = "red", size = 2.5
+  ) +
+  labs(
+    x = "Time (h)", y = "Blood AOH (ng/mL)",
+    title = "Figure 4 - mouse blood AOH, single oral 200 mg/kg bw",
+    caption = "Line: packaged model. Red point: observed mean Cmax (Schuchardt et al. 2014)."
+  )
+```
+
+```{r mouse_nca}
+sim_nca <- sim_mouse |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = "mouse 200 mg/kg") |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = 1L, time = 0, amt = dose_mouse, treatment = "mouse 200 mg/kg")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 10, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Paper Table 3: in-silico Cmax 58.69 ng/mL, Tmax 0.89 h, AUC 159.27 ng.h/mL
+# (observed: 66.2 / 2 / 158.57). Our transcription target is the in-silico row.
+published_mouse <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast,
+  "mouse 200 mg/kg", 58.69, 0.89, 159.27
+)
+cmp_mouse <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_mouse,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_mouse,
+  caption = "Mouse AOH: packaged model vs Borsos 2026 Table 3 (in-silico row). * differs by >20%."
+)
+```
+
+```{r mouse_gate}
+# Structural gate: the packaged mouse model must reproduce the paper's reported
+# in-silico Cmax and Tmax to within a few percent (an exact transcription of the
+# deposited code; the difference is pure numerical integration tolerance).
+cmax_mouse <- max(sim_mouse$Cc)
+tmax_mouse <- sim_mouse$time[which.max(sim_mouse$Cc)]
+stopifnot(
+  abs(cmax_mouse - 58.69) / 58.69 < 0.02,
+  abs(tmax_mouse - 0.89) < 0.05
+)
+```
+
+# Human internal exposure (Table 4)
+
+The four human demographic groups were simulated at the EFSA dietary exposure
+doses (Table 1: mean and 95th-percentile intake, each with a lower and upper
+bound). These are deterministic typical-value predictions. We reproduce the
+predicted blood Cmax of Table 4 (reported in units of 1e-5 ng/mL).
+
+```{r human_scenarios}
+# Table 1 doses (ng/kg bw): mean-low, mean-high, 95th-low, 95th-high.
+scenarios <- tibble::tribble(
+  ~model, ~toxin, ~group, ~bw, ~mw, ~ml, ~mh, ~p95l, ~p95h,
+  "Borsos_2026_alternariol_man_pbpk", "AOH", "man", 73, 258.23, 2.2, 9.2, 7.2, 28.7,
+  "Borsos_2026_alternariol_woman_pbpk", "AOH", "woman", 60, 258.23, 2.2, 9.2, 7.2, 28.7,
+  "Borsos_2026_alternariol_child_pbpk", "AOH", "child", 19, 258.23, 3.1, 19.5, 11.6, 59.3,
+  "Borsos_2026_alternariol_toddler_pbpk", "AOH", "toddler", 10, 258.23, 4.9, 30.9, 18.7, 93.4,
+  "Borsos_2026_alternariolMonomethylEther_man_pbpk", "AME", "man", 73, 272.25, 1.4, 7.6, 5.2, 18.3,
+  "Borsos_2026_alternariolMonomethylEther_woman_pbpk", "AME", "woman", 60, 272.25, 1.4, 7.6, 5.2, 18.3,
+  "Borsos_2026_alternariolMonomethylEther_child_pbpk", "AME", "child", 19, 272.25, 3.1, 18.5, 11.3, 44.2,
+  "Borsos_2026_alternariolMonomethylEther_toddler_pbpk", "AME", "toddler", 10, 272.25, 4.4, 25.3, 15.5, 57.9
+)
+
+# Table 4 published blood Cmax (1e-5 ng/mL), same column order.
+published4 <- tibble::tribble(
+  ~toxin, ~group, ~ml, ~mh, ~p95l, ~p95h,
+  "AOH", "man", 0.14, 0.56, 0.44, 1.76,
+  "AOH", "woman", 0.15, 0.65, 0.51, 2.01,
+  "AOH", "child", 0.20, 1.28, 0.77, 3.90,
+  "AOH", "toddler", 0.28, 1.79, 1.08, 5.41,
+  "AME", "man", 0.02, 0.10, 0.07, 0.25,
+  "AME", "woman", 0.02, 0.12, 0.08, 0.29,
+  "AME", "child", 0.05, 0.28, 0.17, 0.66,
+  "AME", "toddler", 0.06, 0.33, 0.20, 0.76
+)
+
+blood_cmax <- function(model_name, ng_per_kg, bw, mw) {
+  mod <- readModelDb(model_name)
+  d <- umol_dose(ng_per_kg, bw, mw)
+  ev <- rxode2::et(amt = d, cmt = "stomach", time = 0)
+  ev <- rxode2::et(ev, seq(0, 24, by = 0.05))
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  max(s$Cc, na.rm = TRUE) * 1e5 # report as 1e-5 ng/mL to match Table 4
+}
+
+sim4 <- scenarios |>
+  rowwise() |>
+  mutate(
+    sim_ml = blood_cmax(model, ml, bw, mw),
+    sim_mh = blood_cmax(model, mh, bw, mw),
+    sim_p95l = blood_cmax(model, p95l, bw, mw),
+    sim_p95h = blood_cmax(model, p95h, bw, mw)
+  ) |>
+  ungroup()
+
+compare4 <- sim4 |>
+  dplyr::select(toxin, group, sim_ml, sim_mh, sim_p95l, sim_p95h) |>
+  dplyr::left_join(
+    published4 |> dplyr::rename(pub_ml = ml, pub_mh = mh, pub_p95l = p95l, pub_p95h = p95h),
+    by = c("toxin", "group")
+  )
+
+compare4 |>
+  dplyr::transmute(
+    Toxin = toxin, Group = group,
+    `MeanLow sim/pub` = sprintf("%.2f / %.2f", sim_ml, pub_ml),
+    `MeanHigh sim/pub` = sprintf("%.2f / %.2f", sim_mh, pub_mh),
+    `95thLow sim/pub` = sprintf("%.2f / %.2f", sim_p95l, pub_p95l),
+    `95thHigh sim/pub` = sprintf("%.2f / %.2f", sim_p95h, pub_p95h)
+  ) |>
+  knitr::kable(
+    caption = "Human blood Cmax (1e-5 ng/mL): packaged model vs Borsos 2026 Table 4."
+  )
+```
+
+```{r human_gate}
+# Structural gate: every predicted Cmax must match Table 4 within 15% (exact
+# transcription; the two sides are the same deterministic solve, so the only
+# difference is rounding of the published 2-significant-figure table).
+rel <- with(compare4, c(
+  abs(sim_ml - pub_ml) / pub_ml,
+  abs(sim_mh - pub_mh) / pub_mh,
+  abs(sim_p95l - pub_p95l) / pub_p95l,
+  abs(sim_p95h - pub_p95h) / pub_p95h
+))
+stopifnot(max(rel) < 0.15)
+```
+
+```{r figure-5}
+# Replicates Figure 5 of Borsos et al. 2026 (mean-high exposure panel): blood
+# concentration-time profiles for AOH across the four human demographics.
+profile <- function(model_name, group, ng_per_kg, bw, mw) {
+  mod <- readModelDb(model_name)
+  d <- umol_dose(ng_per_kg, bw, mw)
+  ev <- rxode2::et(amt = d, cmt = "stomach", time = 0)
+  ev <- rxode2::et(ev, seq(0, 24, by = 0.1))
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  data.frame(time = s$time, Cc = s$Cc, group = group)
+}
+aoh_profiles <- dplyr::bind_rows(
+  profile("Borsos_2026_alternariol_man_pbpk", "man", 9.2, 73, 258.23),
+  profile("Borsos_2026_alternariol_woman_pbpk", "woman", 9.2, 60, 258.23),
+  profile("Borsos_2026_alternariol_child_pbpk", "child", 19.5, 19, 258.23),
+  profile("Borsos_2026_alternariol_toddler_pbpk", "toddler", 30.9, 10, 258.23)
+)
+ggplot(aoh_profiles, aes(time, Cc * 1e5, colour = group)) +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (h)", y = "Blood AOH (1e-5 ng/mL)",
+    colour = "Group",
+    title = "Figure 5 - human blood AOH, mean-high dietary exposure",
+    caption = "Replicates the AOH mean-high panel of Figure 5 of Borsos et al. 2026."
+  )
+```
+
+The toddler reaches the highest body-weight-normalised internal exposure, the
+worst-case subpopulation the paper identifies. All predicted blood and tissue
+concentrations stay in the 1e-5 to 1e-4 ng/mL range - roughly four orders of
+magnitude below the in-vitro points of departure Borsos et al. compare against.
+
+# Mass balance
+
+Because the model tracks every elimination pool (feces, urine, phase-I
+metabolite, glucuronide) alongside the tissue amounts, a single oral dose must
+be fully accounted for at all times. For the non-female models this is exact.
+
+```{r mass_balance}
+mb_states <- c(
+  "stomach", "siLumen", "liLumen", "gut", "feces", "liver", "blood", "portal",
+  "slow", "rapid", "fat", "kidney", "urine", "muscle", "metabP1", "metabGluc"
+)
+last <- sim_mouse[nrow(sim_mouse), ]
+accounted <- sum(unlist(last[mb_states]))
+stopifnot(abs(accounted - dose_mouse) / dose_mouse < 1e-4)
+cat(sprintf(
+  "Mouse mass balance: dosed %.4f umol, accounted %.4f umol (ratio %.5f)\n",
+  dose_mouse, accounted, accounted / dose_mouse
+))
+```
+
+# Assumptions and deviations
+
+- **Deterministic typical-value model.** The paper reports no between-subject
+  variability or residual-error magnitude for the structural PBK model (a Monte
+  Carlo uncertainty analysis on selected parameters is a separate exercise in
+  the paper), so every parameter is held `fixed()` and the proportional
+  residual error `propSd` is `fixed(0)`. The models are for typical-value
+  simulation.
+- **Mouse metabolism is rat-derived.** No mouse-specific AOH/AME phase-I or
+  glucuronidation data exist, so the mouse model applies rat-derived Vmax/Km
+  constants within the mouse physiological framework, as the authors did. The
+  mouse glucuronidation Km is 8.509 umol/L in the deposited code versus 8.70
+  reported in Table 2; the code value is used (it is what was run).
+- **Human blood-flow fractions are not normalised.** The ICRP fractional blood
+  flows used for the human scenarios (e.g. the rapidly-perfused/lung fraction of
+  ~1.04) do not sum to one and the rapidly-perfused flow exceeds cardiac output;
+  these are reproduced exactly as in the deposited code.
+- **Fraction unbound enters only the free-plasma output.** The Methods describe
+  renal clearance as driven by GFR and the plasma unbound fraction, but the
+  deposited code's urine term is `GFR * CVK` (glomerular filtration of the
+  kidney venous-equilibrated concentration, no explicit unbound factor); the
+  unbound fraction appears only in the reported free-plasma concentration
+  `Cfree`. The code governs and is reproduced as written.
+- **Uterus read-out compartment (female models).** The female models add a
+  uterus compartment used for the endocrine-disruption endpoint. In the
+  deposited code its venous-equilibrated concentration is `CU * PM` (the muscle
+  partition coefficient, multiplied, rather than divided as for every other
+  tissue), and the blood ODE does not carry the uterus exchange terms - so the
+  uterus is driven by blood but does not deplete it. Both behaviours are
+  reproduced faithfully; the uterus is a one-way read-out and, being tiny, its
+  effect on systemic exposure is negligible. Because its mass is drawn without a
+  balancing blood term, the female-model mass balance carries a small offset;
+  the exact mass-balance check above is applied to the mouse model.
+- **Enterohepatic recirculation is not modelled.** The authors note that AOH
+  likely undergoes biliary excretion and enterohepatic recycling (which would
+  shift the predicted peak time later), but no QSAR tool exists to parameterise
+  biliary excretion, so it is omitted - as in the paper.
+- **Dosing.** A single oral dose is deposited into the stomach lumen (umol); the
+  paper's `PULSE` input with a 24 h period reduces to a single dose over the
+  10 h simulation horizon. Doses are converted from the EFSA ng/kg bw intakes
+  using each group's body weight and the toxin molecular weight.
+- No correction or erratum to Borsos et al. (2026) was found as of 2026-12-24.
+```

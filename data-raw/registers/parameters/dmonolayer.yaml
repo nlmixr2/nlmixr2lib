@@ -1,0 +1,16 @@
+names:
+- dmonolayer
+- metflux
+type: bare-pk
+role: Bare counterparts of `ldmonolayer` (diffusivity within a cell monolayer, area
+  / time) and `lmetflux` (zero-order metabolic loss per unit barrier area, amount
+  / time / area), used inside `model()` as `dmonolayer <- exp(ldmonolayer)` and `metflux
+  <- exp(lmetflux)`.
+source_aliases:
+- alias: D
+  note: '`D`, `M` -- Tarnoki-Zach 2023 Table 3.'
+  from: bullet
+example_models: TarnokiZach_2023_tb501_invitro.R
+gloss: canonical bare cell-monolayer diffusivity and zero-order metabolic loss per
+  unit area
+section: Bare structural PK parameters

@@ -1,0 +1,375 @@
+---
+title: "Lonoctocog alfa (Guillet 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lonoctocog alfa (Guillet 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20230210)
+set.seed(20230210)
+```
+
+# Model and source
+
+Guillet 2023 reports the French OPERA real-world study of rVIII-SingleChain
+(lonoctocog alfa, Afstyla), a recombinant single-chain factor VIII (FVIII), in
+patients with hemophilia A who switched to it for prophylaxis. Besides bleeding
+rates and consumption, the authors fitted a population PK model to the sparse
+FVIII activity levels collected at routine visits. Because the data were too
+sparse to estimate the model on their own, the typical values were estimated in
+Monolix with the phase II/III model of Zhang 2017 as a prior.
+
+* Citation: `r rxode2::rxode(readModelDb("Guillet_2023_lonoctocogAlfa"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Guillet_2023_lonoctocogAlfa"))$description`
+* Article: [Thromb Haemost 2023;123(5):490-500](https://doi.org/10.1055/s-0043-1761449)
+  (open access, PMC10113037)
+
+The model has two compartments with zero-order input into the central
+compartment and first-order elimination, and an endogenous (basal) FVIII level
+`BASE` added to the drug-derived activity. With CL and Q in dL/h, V1 and V2 in
+dL, the dose in IU and FVIII activity in IU/dL:
+
+$$CL = 1.90 \left(\frac{WT}{68}\right)^{0.64} e^{\eta_{CL}}
+\qquad V_1 = 31.99 \left(\frac{WT}{68}\right)^{0.87} e^{\eta_{V1}}
+\qquad BASE = 0.76\, e^{\eta_{BASE}}$$
+
+$$\text{FVIII} = BASE + \frac{A_{central}}{V_1}$$
+
+The same rVIII-SingleChain structure, re-estimated on the pooled clinical-trial
+data with a von Willebrand factor effect and an assay model, is packaged as
+`Bukkems_2023_lonoctocogAlfa`.
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Guillet_2023_lonoctocogAlfa"))
+```
+
+# Population
+
+Population PK data were collected in 39 patients; 5 were excluded (FVIII below
+the 1 IU/dL threshold or outlying values), leaving 34 patients in the analysis:
+28 adolescents/adults (>= 12 years) and 6 children (< 12 years), median age 31
+years (range 3-69), all male. The 39 patients with data had a median body weight
+of 70 kg (range 15-100; Supplementary Table S1). They contributed 76 FVIII levels
+(19 chromogenic, 57 one-stage chronometric; mean 1.8 per patient, range 1-5),
+taken at a median of 21 weeks (range 0-223) after starting rVIII-SingleChain.
+Chronometric results were multiplied by 2 before the analysis to put them on the
+chromogenic scale; 4 samples were below the 1 IU/dL LLOQ. Patients had severe,
+moderate or mild hemophilia A without active inhibitors and were treated in 14
+French hemophilia centres between January 2018 and September 2021.
+
+The same information is available programmatically via
+`readModelDb("Guillet_2023_lonoctocogAlfa")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two compartments, zero-order input into central, first-order elimination, basal FVIII level | n/a | Methods, Population Pharmacokinetic Analysis |
+| `lcl` | log(1.90) dL/h | Table 2, CL (RSE 6.2%) |
+| `lvc` | log(31.99) dL | Table 2, V1 (RSE 5.2%) |
+| `lq` | log(1.33) dL/h | Table 2, Q (RSE 0.1%) |
+| `lvp` | log(2.6) dL | Table 2, V2 (RSE 0.2%) |
+| `lrbase` | log(0.76) IU/dL, fixed | Table 2, BASE (no RSE) |
+| `e_wt_cl` | 0.64 | Table 2, WT effect on CL (RSE 15.1%) |
+| `e_wt_vc` | 0.87 | Table 2, WT effect on V1 (RSE 9.7%) |
+| Reference weight | 68 kg | Table 2, footnote b |
+| `etalcl` | 0.0583, fixed | Table 2, omega2 CL (variance, footnote a) |
+| `etalvc` | 0.0388, fixed | Table 2, omega2 V1 (variance, footnote a) |
+| `etalrbase` | 0.344, fixed | Table 2, omega2 BASE (variance, footnote a) |
+| `propSd` | sqrt(0.109) = 0.330, fixed | Table 2, sigma2 prop |
+| `addSd` | sqrt(1.15) = 1.072 IU/dL, fixed | Table 2, sigma2 add |
+| `Cc <- rbase + central / vc` | n/a | Methods ('a parameter for basal FVIII level (baseline)') |
+
+# Virtual cohort
+
+Figure 4 of the paper simulates 1,000 profiles at steady state for 20 or 50
+IU/kg every 3.5 days, with body weights taken from the Zhang 2017 trial
+population, and splits them into patients below and at or above 12 years. The
+Zhang 2017 weight distribution is not printed in Guillet 2023, so the cohorts
+below draw weights from log-normal distributions with a median of 23 kg (children
+< 12 years, truncated to 10-50 kg) and 70 kg (>= 12 years, truncated to 40-130
+kg). Each of the four arms has 200 subjects.
+
+```{r cohort}
+n_arm <- 200
+tau <- 84 # 3.5 days, h
+n_dose <- 8 # 8 doses; the last two intervals are shown (doses at 504 and 588 h)
+t_show <- (n_dose - 2) * tau
+
+draw_wt <- function(n, median, gsd, lo, hi) {
+  pmin(pmax(exp(rnorm(n, log(median), gsd)), lo), hi)
+}
+
+make_arm <- function(n, age_group, dose_iu_kg, wt, id_offset) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    WT = wt,
+    treatment = paste0(age_group, ", ", dose_iu_kg, " IU/kg")
+  )
+  dose_times <- (seq_len(n_dose) - 1) * tau
+  doses <- tidyr::crossing(subj, time = dose_times) |>
+    mutate(evid = 1L, cmt = "central", amt = dose_iu_kg * WT, dur = 1 / 6)
+  obs <- tidyr::crossing(subj, time = t_show + seq(0, 2 * tau, by = 1)) |>
+    mutate(evid = 0L, cmt = "central", amt = 0, dur = 0)
+  bind_rows(doses, obs) |> arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_arm(n_arm, "< 12 years", 20, draw_wt(n_arm, 23, 0.35, 10, 50), 0L),
+  make_arm(n_arm, "< 12 years", 50, draw_wt(n_arm, 23, 0.35, 10, 50), 200L),
+  make_arm(n_arm, ">= 12 years", 20, draw_wt(n_arm, 70, 0.20, 40, 130), 400L),
+  make_arm(n_arm, ">= 12 years", 50, draw_wt(n_arm, 70, 0.20, 40, 130), 600L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Figure 4 shows prediction intervals of FVIII activity from the between-subject
+variability alone, so the residual error is zeroed here; `Cc` is the individual
+prediction including the endogenous level.
+
+```{r simulate}
+mod_iiv <- mod |> rxode2::zeroRe("sigma")
+sim <- rxode2::rxSolve(
+  mod_iiv,
+  events = events,
+  keep = c("treatment", "WT"),
+  returnType = "data.frame"
+) |>
+  filter(time >= t_show) |>
+  mutate(
+    time = time - t_show,
+    age_group = sub(",.*", "", treatment),
+    dose = sub(".*, ", "", treatment)
+  )
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Replicate published figures
+
+```{r figure-4, fig.height = 4}
+sim |>
+  group_by(age_group, dose, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = median(Cc),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50, colour = dose, fill = dose)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25, colour = NA) +
+  geom_line(linetype = "dashed") +
+  facet_wrap(~age_group) +
+  scale_y_log10() +
+  scale_colour_manual(values = c("20 IU/kg" = "grey40", "50 IU/kg" = "purple4")) +
+  scale_fill_manual(values = c("20 IU/kg" = "grey40", "50 IU/kg" = "purple4")) +
+  labs(
+    x = "Time (h)", y = "FVIII activity (IU/dL)", colour = NULL, fill = NULL,
+    title = "Steady-state FVIII activity, every 3.5 days",
+    caption = "Replicates Figure 4 of Guillet 2023. Dashed: median; band: 90% PI."
+  )
+```
+
+The Figure 4 caption and the Results text give the steady-state trough (84 h
+after the dose) as a median with its 90% prediction interval, and the percentage
+of patients whose trough stays above 1 IU/dL.
+
+```{r trough}
+trough <- sim |>
+  filter(time == tau) |>
+  group_by(treatment) |>
+  summarise(
+    sim_median = median(Cc),
+    sim_q05 = quantile(Cc, 0.05),
+    sim_q95 = quantile(Cc, 0.95),
+    sim_pct_gt1 = 100 * mean(Cc > 1),
+    .groups = "drop"
+  )
+
+published_trough <- tibble::tribble(
+  ~treatment, ~pub_median, ~pub_q05, ~pub_q95, ~pub_pct_gt1,
+  "< 12 years, 20 IU/kg", 1.0, 0.4, 2.5, 52.6,
+  "< 12 years, 50 IU/kg", 1.4, 0.5, 3.9, 71.4,
+  ">= 12 years, 20 IU/kg", 1.4, 0.5, 3.7, 70.1,
+  ">= 12 years, 50 IU/kg", 2.0, 0.6, 6.9, 82.8
+)
+
+trough_cmp <- left_join(published_trough, trough, by = "treatment")
+stopifnot(nrow(trough_cmp) == 4, !anyNA(trough_cmp$sim_median))
+
+trough_cmp |>
+  transmute(
+    treatment,
+    published = sprintf("%.1f (%.1f-%.1f)", pub_median, pub_q05, pub_q95),
+    simulated = sprintf("%.2f (%.2f-%.2f)", sim_median, sim_q05, sim_q95),
+    pub_pct_gt1,
+    sim_pct_gt1 = round(sim_pct_gt1, 1)
+  ) |>
+  rename(
+    "Age group, dose" = treatment,
+    "Published trough, median (90% PI), IU/dL" = published,
+    "Simulated trough, median (90% PI), IU/dL" = simulated,
+    "Published % > 1 IU/dL" = pub_pct_gt1,
+    "Simulated % > 1 IU/dL" = sim_pct_gt1
+  ) |>
+  knitr::kable(caption = "Steady-state trough FVIII activity: Figure 4 caption and Results text vs. simulation.")
+```
+
+The simulated medians, prediction intervals and percentages above 1 IU/dL agree
+with the published values. The check below fails if a structural value, the
+weight scaling or the variance scale is mis-transcribed: reading the Table 2
+variances as standard deviations, for instance, narrows the 90% PI of the adult
+50 IU/kg arm to about 1.2-2.8 IU/dL and raises the share above 1 IU/dL to about
+99%.
+
+```{r trough-check}
+stopifnot(
+  # Centre: a 1000-subject run gave 1.03 / 1.38 / 1.33 / 1.99 IU/dL.
+  all(abs(log(trough_cmp$sim_median / trough_cmp$pub_median)) < log(1.25)),
+  # Percentage above 1 IU/dL, binomial SE about 3.5 points at n = 200.
+  all(abs(trough_cmp$sim_pct_gt1 - trough_cmp$pub_pct_gt1) < 15),
+  # Upper 90% PI bound, robust to which subjects land in the tails.
+  all(abs(log(trough_cmp$sim_q95 / trough_cmp$pub_q95)) < log(1.4))
+)
+```
+
+# PKNCA validation
+
+PKNCA is run on the second displayed dosing interval (84-168 h after the shown
+dose at time 0, i.e. one steady-state interval). The paper reports no NCA table;
+its steady-state trough medians (Figure 4 caption) are compared with the
+simulated `cmin`.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+dose_df <- events |>
+  filter(evid == 1, time >= t_show) |>
+  mutate(time = time - t_show) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = tau,
+  end = 2 * tau,
+  cmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published_nca <- published_trough |>
+  transmute(treatment, cmin = pub_median)
+
+nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "treatment",
+  params = c("cmax", "cmin", "auclast"),
+  units = c(cmax = "IU/dL", cmin = "IU/dL", auclast = "h*IU/dL"),
+  tolerance_pct = 20
+) |>
+  knitr::kable(caption = "Simulated steady-state NCA (median) vs. published trough median. * differs from reference by >20%.")
+```
+
+## Half-life
+
+The paper reports a mean (SD) half-life of 15.5 (5.8) h in patients >= 12 years
+and 11.9 (6.4) h in patients < 12 years. These are means over the individual
+estimates of the 34 analysed patients, not population predictions; the
+corresponding model quantity is the terminal (beta) half-life of the
+two-compartment disposition.
+
+```{r half-life}
+hl <- sim |>
+  distinct(id, treatment, age_group, cl, vc, q, vp) |>
+  mutate(
+    kel = cl / vc, k12 = q / vc, k21 = q / vp,
+    beta = (kel + k12 + k21 - sqrt((kel + k12 + k21)^2 - 4 * kel * k21)) / 2,
+    thalf = log(2) / beta
+  ) |>
+  group_by(age_group) |>
+  summarise(sim_mean = mean(thalf), sim_sd = sd(thalf), .groups = "drop") |>
+  left_join(
+    tibble::tibble(age_group = c("< 12 years", ">= 12 years"), pub_mean = c(11.9, 15.5), pub_sd = c(6.4, 5.8)),
+    by = "age_group"
+  )
+
+hl |>
+  mutate(across(c(sim_mean, sim_sd), \(x) round(x, 1))) |>
+  rename(
+    "Age group" = age_group,
+    "Simulated mean t1/2 (h)" = sim_mean,
+    "Simulated SD (h)" = sim_sd,
+    "Published mean t1/2 (h)" = pub_mean,
+    "Published SD (h)" = pub_sd
+  ) |>
+  knitr::kable(caption = "Terminal half-life: simulated cohort vs. Results text (individual estimates).")
+```
+
+The simulated children's half-life is close to the published mean, while the
+adults' is about 2 h shorter (typical value 12.7 h at 68 kg). The published
+means are averages over Bayesian individual estimates from sparse trough-only
+data, which shrink towards the prior and are not reproduced by a population
+simulation, so this row is reported but not used as a check. Figure 4, which
+the authors produced from the final population parameters, is reproduced
+closely.
+
+# Assumptions and deviations
+
+- **Variance scale.** Table 2 footnote a states that the omega2 rows are
+  variances, and the rows are headed sigma2 for the residual error. The
+  variance reading of the IIV is confirmed by Figure 4: it reproduces the
+  published trough medians, 90% prediction intervals and percentages above
+  1 IU/dL, while the standard-deviation reading gives prediction intervals
+  about half as wide. The residual rows are read as variances too (SDs 0.330
+  and 1.072 IU/dL), as their header states; the additive row prints the unit
+  IU/dL, which would suit an SD (Monolix's `a` and `b` are SDs). Under that
+  alternative the proportional SD would be 0.109 and the additive SD 1.15
+  IU/dL. Figure 4 carries no residual error, so it cannot settle this.
+- **Residual-error form.** The paper does not say whether its combined error
+  adds the two components (`a + b*f`) or their variances; the variances are
+  added here (nlmixr2 `prop() + add()`).
+- **Fixed parameters.** Table 2 prints no RSE for BASE, the three variances or
+  the residual error, while every structural value and weight exponent has one.
+  The Methods describe fixing parameters to the Zhang 2017 values as one of the
+  two stabilisation strategies, and the baseline distribution of the all-fixed
+  model #1 (Supplementary Figure S2A, mode about 0.55 IU/dL, peak density about
+  1.05) is exactly what BASE 0.76 with variance 0.344 implies. These values are
+  therefore encoded with `fixed()`. Supplementary Figure S2B, labelled as the
+  final model, shows a much wider baseline distribution (mode about 2.5 IU/dL)
+  that Table 2 cannot produce; Figure 4, which matches Table 2, is taken as
+  authoritative.
+- **Reference weight.** The Table 2 footnote gives 68 kg as the reference
+  weight 'for V1 and V2', but V2 has no weight effect; 68 kg is applied to the
+  CL and V1 effects, as in the Zhang 2017 prior model.
+- **Assay.** Chronometric (one-stage) FVIII results were doubled in the data
+  before fitting, so the model predicts chromogenic-scale activity; it has no
+  assay covariate.
+- **No von Willebrand factor effect.** The Zhang 2017 prior model includes VWF
+  on CL; the final model of Table 2 has no VWF term, so none is encoded.
+- **Infusion duration.** The model has zero-order input, but the paper does
+  not state the duration used in Figure 4; 10-minute infusions are simulated.
+- **Weights for Figure 4.** The Zhang 2017 trial weight distribution used for
+  Figure 4 is not printed; log-normal weights with medians of 23 kg (< 12
+  years) and 70 kg (>= 12 years) are assumed. 200 subjects per arm are simulated
+  instead of 1,000.
+- **Steady state.** Eight doses every 3.5 days are simulated and the last two
+  intervals shown; with a terminal half-life of about 11-13 h, accumulation is
+  negligible after the first interval.
+- No erratum or correction notice was listed for the article in Europe PMC as
+  of 2026-12-09.

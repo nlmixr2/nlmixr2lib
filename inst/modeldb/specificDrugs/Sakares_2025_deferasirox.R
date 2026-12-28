@@ -165,9 +165,9 @@ Sakares_2025_deferasirox <- function() {
     label("Iron loss rate from chelatable iron (umol/L/h)") # Table 1 'k out' = 0.28 in both columns (Ganz)
 
     # Compartment volumes (Table 1)
-    vol_sfe <- fixed(1.69)
+    v_liver <- fixed(1.69)
     label("Storage-iron compartment volume, liver (L)") # Table 1 'Storage iron (sFe) compartment volume' = 1.69 (Peters)
-    vol_cfe <- fixed(5.40)
+    v_blood <- fixed(5.40)
     label("Chelatable-iron compartment volume, total blood (L)") # Table 1 'Chelatable iron (cFe) compartment volume' = 5.40 (Peters)
 
     # Uptake transporter, chelatable -> storage iron (Table 1)
@@ -220,7 +220,7 @@ Sakares_2025_deferasirox <- function() {
 
     # Transfusional iron input kblood (umol/L/h) from mg/kg/day; 55.845 is
     # the atomic mass of iron (mg/mmol).
-    kblood <- TRANSF_IRON_MGKGD * WT / 55.845 * 1000 / 24 / vol_cfe
+    kblood <- TRANSF_IRON_MGKGD * WT / 55.845 * 1000 / 24 / v_blood
 
     # Transporter fluxes (Eq. 1-4), each in the concentration units of its
     # own source compartment.
@@ -232,8 +232,8 @@ Sakares_2025_deferasirox <- function() {
     # fu is the unbound DFX, two molecules per iron.
     binding <- kon * cfe * (CP_DEFERASIROX_UM * fu)^2 - koff * complex
 
-    d/dt(cfe) <- kin + kblood - kout_fe - uptake + efflux * vol_sfe / vol_cfe - binding
-    d/dt(sfe) <- uptake * vol_cfe / vol_sfe - efflux
+    d/dt(cfe) <- kin + kblood - kout_fe - uptake + efflux * v_liver / v_blood - binding
+    d/dt(sfe) <- uptake * v_blood / v_liver - efflux
     d/dt(complex) <- binding - keli * complex
 
     cfe(0) <- cfe0

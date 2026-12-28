@@ -1,0 +1,11 @@
+names:
+- 8oh
+role: 8-hydroxy-efavirenz, the primary CYP2B6-formed metabolite of efavirenz; further
+  metabolised by CYP2B6 and UGT2B7 (Heathman 2024).
+example_models: Heathman_2024_efavirenz.R
+notes: 'Suffix starts with a digit; the convention check matches on `endsWith(name,
+  "_<metab>")` rather than treating the metabolite name as an R identifier. Founding
+  example: `Heathman_2024_efavirenz.R` (full 3-analyte EFV + 8-OH + 7-OH popPK with
+  CYP2B6 / CYP2A6 enzyme-turnover autoinduction).'
+gloss: canonical 8-hydroxy-efavirenz suffix
+section: Metabolite / sibling-drug / payload suffixes

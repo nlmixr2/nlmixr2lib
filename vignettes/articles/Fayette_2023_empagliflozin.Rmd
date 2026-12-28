@@ -66,7 +66,7 @@ Every `ini()` value carries its source location as an in-file comment in
 | `lq` (Q/F) | 1.84 (log L/h) | Table S4 'log Q' |
 | `lvp` (V3/F) | 4.32 (log L) | Table S4 'log V3' |
 | `lka` | -1.63 (log 1/h) | Table S4 'log KA' |
-| `lalag` | log(0.5 h), fixed | Table S4 ALAG1 and footnote |
+| `ltlag` | log(0.5 h), fixed | Table S4 ALAG1 and footnote |
 | CL/F covariates: age, BMI, sex, smoking, eGFR, total protein, ALT, AST, AP, LDH, Asian | -0.305, 0.249, -0.127, 0.0146 / 0.056, 0.27, -0.242, -0.0132, -0.0533, -0.0325, 0.0298, -0.187 | Table S4 'Covariate effects on CL' |
 | V2/F covariates: age, sex, total protein, BMI, Asian | 0.967, 0.26, 2.03, 0.618, 0.0137 | Table S4 'Covariate effects on V2' |
 | V3/F covariates: age, sex, total protein, BMI, Asian | -0.065, -0.117, -0.196, 0.36, -0.0609 | Table S4 'Covariate effects on V3' |

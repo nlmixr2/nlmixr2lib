@@ -1,0 +1,27 @@
+names:
+- SNP_UGT1A1_RS8175347_HOM
+type: binary
+scope: general
+units: (binary)
+description: 'Binary genotype indicator for the *UGT1A1* \*28 promoter polymorphism
+  (rs8175347): an extra TA dinucleotide in the TATA box of the *UGT1A1* promoter,
+  (TA)7TAA instead of the wild-type (TA)6TAA, which reduces transcription and therefore
+  UGT1A1 glucuronidation capacity. 1 = subject carries two \*28 alleles ((TA)7/(TA)7,
+  commonly written \*28/\*28); 0 = otherwise (the union of \*1/\*1 and \*1/\*28, the
+  latter flagged by the paired `SNP_UGT1A1_RS8175347_HET`). Time-fixed per subject
+  (germline genotype).'
+reference_category: 0 (\*1/\*1 wild-type homozygote, when paired with `SNP_UGT1A1_RS8175347_HET`
+  = 0).
+example_models:
+- Toshimoto_2017_irinotecan_pbpk.R
+- Scholl_2018_egc.R
+- Minichmayr_2021_irinotecan.R
+notes: Companion to `SNP_UGT1A1_RS8175347_HET`. **Activity-ratio provenance caveat:**
+  Toshimoto 2017 Supplementary Table 2A footnote a states that the 60.2 / 32.2 percent
+  activity ratios assigned to \*28 were in fact measured for the *UGT1A1 \*6* polymorphism
+  (Yamamoto 1998) and borrowed. A future extraction that needs a \*28-specific in
+  vitro activity ratio must not take these numbers as \*28 measurements. The column
+  itself is unaffected -- it encodes genotype, not activity -- but any model reusing
+  it should carry its own sourced ratio.
+gloss: canonical for UGT1A1 *28 homozygous-variant indicator
+section: Pharmacogenomic SNPs

@@ -1,0 +1,477 @@
+---
+title: "Fosfomycin in horses (Kuroda 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fosfomycin in horses (Kuroda 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kuroda_2024_fosfomycin_horse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kuroda_2024_fosfomycin_horse"))$description`
+* Article: [J Vet Med Sci 86(4):413-420](https://doi.org/10.1292/jvms.23-0476)
+  (open access, PMC11061577)
+
+Fosfomycin (FOM) is approved in Japan as a veterinary product for large
+animals, but no clinical breakpoint exists for horses. Kuroda and colleagues
+gave nine healthy Thoroughbred horses a single 20 mg/kg IV bolus, fitted a
+three-compartment population PK model in Phoenix NLME (QRPEM), and used Monte
+Carlo simulation of 5,000 horses with the PK/PD target fAUC0-24/MIC > 24 to
+derive a PK/PD cutoff of MIC <= 16 mg/L for 20 mg/kg q12h IV.
+
+# Population
+
+Nine healthy Thoroughbred horses (four stallions, five mares), aged 2-8 years
+and weighing 416-557 kg (Materials and Methods). Each received a single 20
+mg/kg FOM dose in 50 mL saline into the right jugular vein over < 30 s. Plasma
+was sampled pre-dose and at 5, 10, 20, 30 and 45 min and 1, 2, 3, 4, 6, 8, 12
+and 21 h; every sample was above the 0.1 ug/mL limit of quantitation. Plasma
+protein binding by ultrafiltration was a median 1.5% (range -3.9 to 4.6%), and
+the paper set the free fraction to 1 for the PK/PD simulations. Age, sex and
+body weight were screened by a stepwise BIC covariate search and none was
+retained.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure: three-compartment, CL / V parameterization | -- | Methods, 'Pharmacokinetic data analysis' |
+| `lvc` (V1) | 0.08 L/kg | Table 2, tvV |
+| `lvp` (V2) | 0.055 L/kg | Table 2, tvV2 |
+| `lvp2` (V3) | 0.059 L/kg | Table 2, tvV3 |
+| `lcl` (CL) | 0.07 L/kg/h | Table 2, tvCL; Discussion (0.070 L/kg/hr) |
+| `lq` (CL2) | 0.017 L/kg/h | Table 2, tvCL2 |
+| `lq2` (CL3) | 0.22 L/kg/h | Table 2, tvCL3 |
+| Per-kilogram scaling by WT (exponent 1) | -- | Table 2 units (L/kg, L/kg/hr) |
+| Exponential BSV, theta_i = theta_tv * exp(eta_i) | -- | Methods, Eqn. 1 |
+| BSV% = 100 * sqrt(exp(omega^2) - 1) | -- | Methods, Eqn. 2 |
+| Full OMEGA (variances and covariances) | see model file | Table 1, read in Table 2's BSV% order (see Errata) |
+| BSV% of V, V2, V3, CL, CL2, CL3 | 17.2, 10.2, 23.1, 15.9, 55.8, 49.7 | Table 2, BSV% column; Discussion (CL 15.9%) |
+| Residual model C = f * (1 + eps1) + eps2 | -- | Methods, Eqn. 4 |
+| `propSd` | 0.048 | Table 2, tvCMultStdev |
+| `addSd` | 0.249 ug/mL | Table 2, stdev0; unit per Methods |
+| Free fraction = 1 | -- | Results, protein-binding paragraph |
+| PK/PD target fAUC0-24/MIC > 24, PTA 90% | -- | Methods, last paragraph; Fig. 5 |
+
+# Virtual cohort
+
+Original observed data are not publicly available. Body weights are drawn
+uniformly over the reported 416-557 kg range. Because every structural
+parameter is per kilogram and doses are per kilogram, concentrations do not
+depend on weight; the weights are drawn only so the event table carries a
+realistic `WT` column. The observation grid is the paper's sampling schedule,
+densified for plotting and NCA.
+
+```{r cohort}
+rxode2::rxSetSeed(20240212)
+n_vpc <- 200L
+
+paper_times <- c(5, 10, 20, 30, 45) / 60
+paper_times <- c(paper_times, 1, 2, 3, 4, 6, 8, 12, 21)
+obs_times <- sort(unique(c(seq(0, 21, by = 0.1), paper_times)))
+
+horses <- tibble(
+  id = seq_len(n_vpc),
+  WT = round(runif(n_vpc, 416, 557))
+)
+
+events_sd <- bind_rows(
+  horses |> mutate(time = 0, amt = 20 * WT, evid = 1L, cmt = "central"),
+  horses |>
+    crossing(time = obs_times) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+stopifnot(!anyDuplicated(events_sd[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Kuroda_2024_fosfomycin_horse")
+
+sim_sd <- rxode2::rxSolve(
+  mod, events = events_sd, returnType = "data.frame", keep = "WT"
+) |>
+  filter(!is.na(Cc))
+```
+
+## Replicates Figure 1 of Kuroda 2024
+
+Figure 1 is a semilogarithmic spaghetti plot of the nine observed profiles. Nine
+simulated horses (with residual error, at the paper's sampling times) are drawn
+on the same axes.
+
+```{r fig1, fig.cap = "Replicates Figure 1 of Kuroda 2024: nine simulated horses after a single 20 mg/kg IV dose, at the published sampling times."}
+sim_sd |>
+  # The additive error (0.249 ug/mL) can push a late simulated value below
+  # zero, which a log axis cannot show.
+  filter(id <= 9, time %in% paper_times, sim > 0) |>
+  ggplot(aes(time, sim, group = id, colour = factor(id))) +
+  geom_line() +
+  geom_point() +
+  scale_y_log10() +
+  labs(x = "Time (hr)", y = "Fosfomycin (ug/mL)", colour = "Horse") +
+  theme_bw()
+```
+
+## Replicates Figure 4 of Kuroda 2024 (VPC)
+
+Figure 4 is a visual predictive check over 0-21 h with the 10th, 50th and 90th
+percentiles. Read off the figure, the predicted median is about 0.33 ug/mL at
+21 h, the predicted 90th percentile about 0.8 ug/mL at 21 h, and the predicted
+10th percentile about 1.1 ug/mL at 12 h.
+
+```{r fig4}
+vpc <- sim_sd |>
+  filter(time > 0) |>
+  group_by(time) |>
+  summarise(
+    p10 = quantile(sim, 0.10),
+    p50 = quantile(sim, 0.50),
+    p90 = quantile(sim, 0.90),
+    .groups = "drop"
+  )
+
+vpc |>
+  filter(time %in% c(1, 4, 12, 21)) |>
+  knitr::kable(digits = 3, caption = "Simulated percentiles (ug/mL).")
+```
+
+The simulated median at 21 h (about 0.33 ug/mL), the 90th percentile at 21 h
+(about 0.87) and the 10th percentile at 12 h (about 1.15) sit on the values read
+off Figure 4. After about 12 h the simulated 10th percentile falls to or below
+zero, because the additive residual SD (0.249 ug/mL) is then comparable to the
+concentration; Figure 4's predicted 10th-percentile line also ends at 12 h. The
+plot below omits non-positive percentiles.
+
+```{r fig4-plot, fig.cap = "Replicates Figure 4 of Kuroda 2024: simulated 10th, 50th (dashed) and 90th percentiles of fosfomycin concentration after 20 mg/kg IV, 200 virtual horses."}
+vpc |>
+  pivot_longer(c(p10, p50, p90), names_to = "pct", values_to = "conc") |>
+  filter(conc > 0) |>
+  ggplot(aes(time, conc, linetype = pct == "p50", group = pct)) +
+  geom_line(colour = "red") +
+  scale_y_log10() +
+  scale_linetype_manual(values = c(`FALSE` = "solid", `TRUE` = "dashed"), guide = "none") +
+  labs(x = "Time (hr)", y = "Concentration (ug/ml)") +
+  theme_bw()
+```
+
+```{r fig4-check}
+p21 <- vpc |> filter(time == 21)
+# The median at 21 h is set by CL, CL2 and V2; a transcription error in any of
+# them moves it by a factor, not by tens of percent.
+stopifnot(p21$p50 > 0.2, p21$p50 < 0.55)
+```
+
+# PKNCA validation
+
+Table 2 reports bootstrap medians of the secondary parameters AUC, Vss, MRT and
+the three phase half-lives. A typical 500 kg horse (no between-subject or
+residual variability) is simulated after 20 mg/kg IV and analysed with PKNCA.
+AUC is per 20 mg/kg dose; clearance and Vss are converted to per-kilogram units
+to match the table.
+
+```{r nca}
+mod_typ <- rxode2::zeroRe(mod)
+wt_typ <- 500
+nca_times <- sort(unique(c(seq(0, 2, by = 0.005), seq(2, 72, by = 0.05))))
+
+ev_typ <- bind_rows(
+  tibble(id = 1L, WT = wt_typ, time = 0, amt = 20 * wt_typ, evid = 1L, cmt = "central"),
+  tibble(id = 1L, WT = wt_typ, time = nca_times, amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  arrange(time, desc(evid))
+
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, returnType = "data.frame")
+
+conc_typ <- sim_typ |>
+  filter(!is.na(Cc)) |>
+  transmute(id = 1L, time, Cc, treatment = "IV 20 mg/kg")
+dose_typ <- tibble(id = 1L, time = 0, amt = 20 * wt_typ, treatment = "IV 20 mg/kg")
+
+nca_typ <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_typ, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "hr"),
+    PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id, doseu = "mg", route = "intravascular"),
+    intervals = data.frame(
+      start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE,
+      cl.obs = TRUE, vss.iv.obs = TRUE, mrt.iv.obs = TRUE
+    )
+  )
+)
+res_typ <- as.data.frame(nca_typ$result)
+pick <- function(code) res_typ$PPORRES[res_typ$PPTESTCD == code]
+
+sim_secondary <- tibble(
+  PPTESTCD = c("aucinf.obs", "cl.obs", "vss.iv.obs", "mrt.iv.obs", "half.life"),
+  PPORRES = c(
+    pick("aucinf.obs"),
+    pick("cl.obs") / wt_typ,
+    pick("vss.iv.obs") / wt_typ,
+    pick("mrt.iv.obs"),
+    pick("half.life")
+  )
+)
+ref_secondary <- data.frame(
+  aucinf.obs = 288.7, cl.obs = 0.07, vss.iv.obs = 0.194,
+  mrt.iv.obs = 2.768, half.life = 3.191
+)
+tbl_secondary <- nlmixr2lib::ncaComparisonTable(
+  sim_secondary, ref_secondary,
+  units = c(
+    aucinf.obs = "hr*ug/mL", cl.obs = "L/kg/hr", vss.iv.obs = "L/kg",
+    mrt.iv.obs = "hr", half.life = "hr"
+  )
+)
+knitr::kable(tbl_secondary, digits = 3)
+```
+
+```{r nca-footnote, echo = FALSE, results = "asis"}
+fn <- attr(tbl_secondary, "footnote")
+if (!is.null(fn)) cat("\n", fn, "\n", sep = "")
+```
+
+```{r nca-check}
+pct <- function(sim, ref) 100 * abs(sim / ref - 1)
+stopifnot(
+  pct(pick("aucinf.obs"), 288.7) < 3,
+  pct(pick("vss.iv.obs") / wt_typ, 0.194) < 2,
+  pct(pick("mrt.iv.obs"), 2.768) < 2,
+  pct(pick("half.life"), 3.191) < 3
+)
+```
+
+The simulated AUC (20 / 0.07 = 285.7 hr*ug/mL) is 1% below the Table 2 value
+of 288.7; Table 2 reports a bootstrap median of AUC, which need not equal the
+AUC computed from the bootstrap medians of the primary parameters.
+
+The three phase half-lives follow from the eigenvalues of the typical-value rate
+matrix:
+
+```{r half-lives}
+th <- exp(rxode2::rxode(mod)$theta[c("lvc", "lvp", "lvp2", "lcl", "lq", "lq2")])
+v1 <- th[["lvc"]]; v2 <- th[["lvp"]]; v3 <- th[["lvp2"]]
+cl <- th[["lcl"]]; q2 <- th[["lq"]]; q3 <- th[["lq2"]]
+k_mat <- matrix(c(
+  -(cl + q2 + q3) / v1, q2 / v2, q3 / v3,
+  q2 / v1, -q2 / v2, 0,
+  q3 / v1, 0, -q3 / v3
+), 3, byrow = TRUE)
+hl <- sort(log(2) / -eigen(k_mat)$values)
+tibble(
+  Phase = c("alpha", "beta", "gamma"),
+  `Table 2 (hr)` = c(0.099, 1.029, 3.191),
+  `Model (hr)` = hl
+) |>
+  mutate(`% diff` = 100 * (`Model (hr)` / `Table 2 (hr)` - 1)) |>
+  knitr::kable(digits = 3)
+stopifnot(all(abs(hl / c(0.099, 1.029, 3.191) - 1) < 0.02))
+```
+
+# Probability of target attainment (Figure 5)
+
+Figure 5 plots the PTA of fAUC0-24/MIC > 24 against MIC for 20 mg/kg every 6,
+8, 12 and 24 h, over the first 24 h from the first dose, with the free fraction
+set to 1. The paper simulated 5,000 horses; 200 per regimen are used here.
+fAUC0-24 is computed per horse with PKNCA (`auclast` over 0-24 h, linear-up /
+log-down). The Figure 5 values below were read off the figure by the
+maintainers.
+
+```{r pta-sim}
+rxode2::rxSetSeed(5)
+n_pta <- 200L
+regimens <- tibble(tau = c(6, 8, 12, 24), treatment = paste0("q", c(6, 8, 12, 24), "h"))
+pta_obs <- sort(unique(c(seq(0, 24, by = 0.05))))
+
+regimen_events <- function(arm) {
+  bind_rows(
+    tibble(time = seq(0, 23.99, by = regimens$tau[arm]), amt = 20 * 500, evid = 1L),
+    tibble(time = pta_obs, amt = NA_real_, evid = 0L)
+  ) |>
+    mutate(treatment = regimens$treatment[arm], arm = arm)
+}
+
+ev_pta <- bind_rows(lapply(seq_len(nrow(regimens)), regimen_events)) |>
+  crossing(sub = seq_len(n_pta)) |>
+  mutate(id = (arm - 1L) * n_pta + sub, WT = 500, cmt = "central") |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, amt, evid, cmt, WT, treatment)
+
+sim_pta <- rxode2::rxSolve(
+  mod, events = ev_pta, returnType = "data.frame", keep = "treatment"
+)
+
+conc_pta <- sim_pta |> filter(!is.na(Cc)) |> select(id, time, Cc, treatment)
+dose_pta <- ev_pta |> filter(evid == 1L) |> select(id, time, amt, treatment)
+
+nca_pta <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(conc_pta, Cc ~ time | treatment + id),
+    PKNCA::PKNCAdose(dose_pta, amt ~ time | treatment + id, route = "intravascular"),
+    intervals = data.frame(start = 0, end = 24, auclast = TRUE)
+  )
+)
+auc24 <- as.data.frame(nca_pta$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(treatment, id, fauc24 = PPORRES)
+stopifnot(nrow(auc24) == 4L * n_pta)
+```
+
+```{r pta-table}
+mics <- c(2, 4, 8, 16, 32, 64)
+pta <- auc24 |>
+  crossing(MIC = mics) |>
+  group_by(treatment, MIC) |>
+  summarise(PTA = 100 * mean(fauc24 / MIC > 24), .groups = "drop")
+
+fig5 <- tribble(
+  ~treatment, ~MIC, ~`Figure 5 PTA (%)`,
+  "q24h", 8, 100, "q24h", 16, 3, "q24h", 32, 0,
+  "q12h", 16, 100, "q12h", 32, 2, "q12h", 64, 0,
+  "q8h", 16, 100, "q8h", 32, 69, "q8h", 64, 0,
+  "q6h", 16, 100, "q6h", 32, 99, "q6h", 64, 2
+)
+
+pta |>
+  inner_join(fig5, by = c("treatment", "MIC")) |>
+  rename(`Simulated PTA (%)` = PTA, Regimen = treatment) |>
+  knitr::kable(digits = 1)
+```
+
+```{r fig5, fig.cap = "Replicates Figure 5 of Kuroda 2024: PTA of fAUC0-24/MIC > 24 for 20 mg/kg IV at four dosing intervals."}
+ggplot(pta, aes(MIC, PTA, colour = treatment)) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 90, colour = "blue") +
+  scale_x_log10(breaks = mics) +
+  labs(x = "MIC (mg/L)", y = "PTA (%)", colour = "20 mg/kg") +
+  theme_bw()
+```
+
+```{r pta-check}
+pta_at <- function(trt, mic) pta$PTA[pta$treatment == trt & pta$MIC == mic]
+cutoff <- pta |>
+  filter(PTA >= 90) |>
+  group_by(treatment) |>
+  summarise(cutoff = max(MIC), .groups = "drop")
+cutoff |>
+  rename(Regimen = treatment, `PK/PD cutoff, PTA >= 90% (mg/L)` = cutoff) |>
+  knitr::kable()
+stopifnot(
+  # The published PK/PD cutoff for q12h: PTA >= 90% at 16 mg/L, not at 32.
+  cutoff$cutoff[cutoff$treatment == "q12h"] == 16,
+  cutoff$cutoff[cutoff$treatment == "q24h"] == 8,
+  cutoff$cutoff[cutoff$treatment == "q6h"] == 32,
+  # The one intermediate point in Figure 5 (69%), +/- ~5 binomial SEs at n = 200.
+  pta_at("q8h", 32) > 45, pta_at("q8h", 32) < 90,
+  pta_at("q24h", 16) < 15
+)
+```
+
+The packaged model reproduces the published cutoffs for every regimen,
+including the intermediate q8h point at 32 mg/L.
+
+## Which Table 1 eta is clearance?
+
+Table 1 labels its rows nV, nV2, nV3, nCl, nCl2, nCl3, which would give
+plasma clearance a BSV of 49.7%; Table 2 and the Discussion give it 15.9% (see
+Errata). The PTA after 24 h of q24h dosing depends almost only on the BSV of
+CL, so Figure 5 can arbitrate. The same q24h regimen is simulated below with the
+Table 1 matrix taken at its printed labels.
+
+```{r omega-check}
+om <- rxode2::rxode(mod)$omega
+printed_labels <- c("etalvc", "etalvp", "etalvp2", "etalcl", "etalq", "etalq2")
+om_literal <- om
+dimnames(om_literal) <- list(printed_labels, printed_labels)
+om_literal <- om_literal[rownames(om), colnames(om)]
+
+ev_q24 <- ev_pta |> filter(treatment == "q24h")
+rxode2::rxSetSeed(7)
+sim_literal <- rxode2::rxSolve(
+  mod, events = ev_q24, omega = om_literal, returnType = "data.frame",
+  keep = "treatment"
+)
+nca_literal <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_literal |> filter(!is.na(Cc)), Cc ~ time | treatment + id),
+    PKNCA::PKNCAdose(
+      ev_q24 |> filter(evid == 1L), amt ~ time | treatment + id,
+      route = "intravascular"
+    ),
+    intervals = data.frame(start = 0, end = 24, auclast = TRUE)
+  )
+)
+auc_literal <- as.data.frame(nca_literal$result) |> filter(PPTESTCD == "auclast")
+pta_literal <- 100 * mean(auc_literal$PPORRES / 16 > 24)
+
+tibble(
+  Reading = c("Figure 5", "Table 2 order (packaged)", "Table 1 printed labels"),
+  `CL BSV (%)` = c(NA, 15.9, 49.7),
+  `q24h PTA at 16 mg/L (%)` = c(3, pta_at("q24h", 16), pta_literal)
+) |>
+  knitr::kable(digits = 1)
+stopifnot(pta_literal > 12)
+```
+
+Taken at its printed labels, Table 1 gives several times the PTA that Figure 5
+shows; read in Table 2's order, it matches.
+
+# Assumptions and deviations
+
+## Errata and source inconsistencies
+
+* **Table 1 eta labels.** The diagonal of Table 1 converts by Eqn. 2 to BSV of
+  17.2, 15.9, 55.8, 49.7, 10.2 and 23.1% in printed order, which the row labels
+  assign to V, V2, V3, CL, CL2 and CL3. Table 2's BSV% column instead gives V
+  17.2, V2 10.2, V3 23.1, CL 15.9, CL2 55.8 and CL3 49.7, and the Discussion
+  states that the BSV of plasma clearance is 15.9%. The Figure 5 PTA values
+  confirm a CL BSV of 15.9% (previous section). The model therefore reads the
+  Table 1 matrix in the order V, CL, CL2, CL3, V2, V3, so that every diagonal
+  matches Table 2, and every covariance keeps its printed position. This is the
+  reading that needs only one error in the paper (the Table 1 labels).
+  Another reading, the default Phoenix order V, CL, V2, CL2, V3, CL3, agrees on
+  V and CL but would also make Table 2 wrong for the four distribution
+  parameters; it cannot be separated from the packaged reading with the
+  published figures, and it affects only the distribution-phase variability.
+* **OMEGA not positive definite as printed.** Table 1 is printed to four
+  decimals, and the matrix as printed has a smallest eigenvalue of -2.1e-6. The
+  off-diagonals are multiplied by 0.99 (smallest eigenvalue 2.0e-4); the
+  variances, and hence the published BSV%, are unchanged.
+* **Additive residual unit.** Table 2 labels stdev0 'ug/L'; the Methods state
+  that the additive sigma is reported 'with the same units as plasma
+  concentration (ug/mL)'. The Methods unit is used.
+* **Table 2 values are bootstrap medians.** Table 2 reports the median of the
+  bootstrap replicates for every parameter. These medians are used as the
+  typical values; the secondary parameters computed from them agree with the
+  printed secondary medians to within about 1%.
+
+## Modelling assumptions
+
+* The < 30 s 'short bolus infusion' is treated as an IV bolus into `central`.
+* Body weight enters only as the per-kilogram scaler of Table 2 (exponent 1);
+  it was screened as an additional covariate and not retained.
+* The free fraction is not a model parameter: the paper set it to 1 because
+  binding was negligible (median 1.5%), so `Cc` is the free concentration used
+  in the PTA.
+* The Figure 4 and Figure 5 values quoted above were read off the published
+  figures by the maintainers and are approximate.
+* The PTA simulations use 500 kg horses and 200 horses per regimen, rather than
+  the paper's 5,000; concentrations and AUCs do not depend on weight under
+  per-kilogram dosing.

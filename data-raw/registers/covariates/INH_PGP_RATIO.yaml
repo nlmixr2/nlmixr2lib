@@ -1,0 +1,28 @@
+names:
+- INH_PGP_RATIO
+type: continuous
+scope: specific
+units: (ratio)
+description: 'Dimensionless steady-state ratio `R = fu,p * [I] / Ki` (or `IC50` when
+  no `Ki` is available) of a P-glycoprotein (P-gp, ABCB1) inhibitor, applied through
+  the Rowland-Matin static term as a divisor `(1 + R)` on a P-gp-mediated efflux clearance.
+  A noncompetitive (clearance) form: there is no substrate-saturation term, so a single
+  ratio suffices and no `KM` / `CONC` pair is needed, unlike `INH_MCT_KM_RATIO` /
+  `INH_MCT_CONC_RATIO`. `R` is a ratio, not a concentration -- the inhibitor is assumed
+  at steady state, so no inhibitor PK compartment is required, and a user who never
+  sets it (0) gets the uninhibited model.'
+example_models: Gulave_2025_morphine_pbpk.R
+notes: 'Reference: 0 (no inhibitor present; the efflux clearance is unmodified). Registered
+  as the P-gp member of the `INH_<TARGET>_*` pattern that the `INH_MCT_KM_RATIO` Notes
+  prescribe for a different transporter. The `Ki` that defines `R` is specific to
+  P-gp (and to the cell line it was measured in), so do not reuse this column for
+  BCRP, OATP or an enzyme -- register `INH_<TARGET>_RATIO` instead. Compute `R` in
+  consistent units: `[I]` and `Ki` in the same molar unit, with `[I]` converted from
+  mass concentration through the inhibitor molecular weight. Gulave 2025''s printed
+  `DDI` column is 1000-fold larger than that consistent-unit value for every row (verapamil:
+  fu,p 0.1 x 498 ng/mL / 454.6 g/mol = 0.110 uM, / Ki 0.3 uM = 0.365, printed 365.1),
+  and the paper''s own Figures 2-3 reproduce only with the printed values; the model
+  file''s vignette documents both.'
+gloss: canonical for the unbound P-glycoprotein inhibitor concentration over its inhibitory
+  constant, acting on a P-gp efflux clearance
+section: Occasion / period (IOV)

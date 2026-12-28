@@ -1,0 +1,37 @@
+names:
+- lkinf_rbc
+- kinf_rbc
+type: paper-named-param
+role: First-order rate constant (1 / time) for LINEAR influx of drug or active metabolite
+  from plasma into the intracellular red-cell pool (`rbc_<analyte>`, see `compartment-names.md`).
+  Enters as `d/dt(rbc_<analyte>) = kinf_rbc * Cc - keff_rbc * rbc_<analyte>`, so the
+  plasma concentration `Cc` must be expressed in the same concentration units as the
+  red-cell state for the term to be dimensionally consistent.
+source_aliases:
+- alias: Kin
+  note: '`Kin` -- used in `Gebhard_2023_methotrexate.R` (paper symbol `K_in^MTX`).'
+  from: bullet
+example_models:
+- Gebhard_2023_methotrexate.R
+- Gebhard_2023_mercaptopurine_anc.R
+- Yu_2026_tenofovir.R
+notes: 'The `kinf` stem is deliberately NOT `kin`: the canonical `kin` is a ZERO-ORDER
+  production rate into an indirect-response turnover pool, which is a different quantity
+  with different units, so reusing that stem would actively mislead. Distinct also
+  from `clin` / `clef` (`Campagne_2019_cyclophosphamide_mouse.R`), which are plasma-to-tissue
+  influx / efflux CLEARANCES (volume / time) paired with an `ecf` compartment; `kinf_rbc`
+  / `keff_rbc` are first-order RATE CONSTANTS. The `_rbc` suffix marks the destination
+  pool; no analyte suffix is carried because each model file holds a single drug arm.
+  A future model fitting two red-cell INFLUX ARMS jointly would extend to `lkinf_rbc_<analyte>`
+  -- but only then. A ruling by the maintainers (PMC12783228) settled the adjacent
+  case: a model file that carries two prodrug arms but only ONE red-cell influx keeps
+  the registered bare `lkinf_rbc` / `lkeff_rbc`, with the driving analyte named in
+  the `label()` and the source-trace comment, because forking to a suffixed name away
+  from an entry that already exists is the opposite of reuse-before-register. `Yu_2026_tenofovir.R`
+  is that case: tenofovir alafenamide is the dosed parent and holds the bare compartment
+  names, yet the single red-cell influx is driven by plasma tenofovir and is still
+  `lkinf_rbc`. When a second influx genuinely does appear, add the suffixed sibling
+  ALONGSIDE the bare entry rather than replacing it -- which is exactly how the [[lkinf_pbmc]]
+  / [[lkinf_pbmc_<analyte>]] pair is structured.'
+gloss: canonical first-order influx rate constant into the red-cell analyte pool
+section: Paper-named mechanistic parameters
