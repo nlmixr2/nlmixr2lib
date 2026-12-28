@@ -1,0 +1,20 @@
+names:
+- ddcar
+role: Didesmethyl-cariprazine (DDCAR), formed from `dcar` by a second N-demethylation
+  (CYP3A4 / CYP2D6) and further hydroxylated by CYP3A4. The dominant active moiety
+  at steady state (about 64% of total cariprazine exposure) with a much longer effective
+  half-life than the parent. Used on `central_ddcar`, `peripheral1_ddcar`, `lcl_ddcar`
+  / `lvc_ddcar` / `lq_ddcar` / `lvp_ddcar`, `Cc_ddcar` and `propSd_ddcar`.
+source_aliases:
+- alias: DDCAR
+  note: '`DDCAR` -- Periclou 2021 throughout; its parameters carry a `DD` prefix (`DDCL/F`,
+    `DDVC/F`, `DDQ/F`, `DDVP/F`, `DDKtr`).'
+  from: bullet
+example_models:
+- Periclou_2021_cariprazine.R
+- Periclou_2021_cariprazine_initial.R
+notes: A single composite token rather than `dcar2` or `m2`, matching the paper's
+  notation and keeping the parent-to-metabolite chain readable (`central` -> `central_dcar`
+  -> `central_ddcar`).
+gloss: canonical didesmethyl-cariprazine suffix
+section: Miscellaneous metabolite suffixes

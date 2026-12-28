@@ -1,0 +1,24 @@
+names:
+- TUMTP_SQUAM_PCT
+type: continuous
+scope: general
+units: '%'
+description: Study-arm-level percentage (0-100) of the enrolled cohort whose tumor
+  histology is squamous (versus non-squamous). Continuous covariate scaled in percent
+  (not fraction). In non-small cell lung cancer (NSCLC) MBMA papers the arm's squamous
+  fraction interacts with the chemotherapy treatment class (chemotherapy tends to
+  be more effective on squamous NSCLC than on non-squamous NSCLC).
+source_aliases:
+- alias: Sq
+  note: '`%squamous histology` (Franzese 2026 Table 1 / Table S1 covariate label);
+    `% squamous histology` / `Sq` (Turner 2023 Table 1 / Table S2).'
+  from: header
+example_models:
+- Franzese_2026_pdl1_nsclc_mbma.R
+- Turner_2023_nsclc_orr_mbma.R
+- Turner_2023_nsclc_os_mbma.R
+notes: 'Reference: 0% (all-non-squamous arm). MBMA study-arm-level covariate. Family
+  precedent: `DIS_CHD_PERCENT` (Vargo 2014). Distinct from a per-subject binary squamous-histology
+  indicator; here the arm''s squamous fraction is a continuous proportion of participants.'
+gloss: canonical for squamous-tumor-histology cohort prevalence percentage
+section: Formulation / assay / study

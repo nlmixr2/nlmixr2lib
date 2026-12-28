@@ -1,0 +1,30 @@
+names:
+- MEDIUM_MHB
+type: binary
+scope: general
+units: (binary)
+description: 1 = the in-vitro experiment was run in Mueller-Hinton broth (cation-adjusted
+  Mueller-Hinton II broth, MHB II, in the founding example); 0 = the experiment was
+  run in the model's reference medium, which each model names in its `covariateData`
+  notes. Time-fixed per experiment (each well, tube or flask holds one medium). A
+  medium can change both the drug (chemical stability, binding) and the organism (growth
+  rate), so models typically use this indicator to select medium-specific values of
+  drug-side and bacterial-side parameters.
+reference_category: 0 (the model's reference medium; Middlebrook 7H9 broth with OADC
+  supplement in `Park_2026_tigecycline_invitro_media.R`).
+source_aliases:
+- alias: media
+  note: '`media` -- Park 2026 Table 3 footnote d, ''if media is MHB II, K0,MHB=K0
+    x e^CovK0''.'
+  from: header
+example_models: Park_2026_tigecycline_invitro_media.R
+notes: General scope because Mueller-Hinton broth is the standard susceptibility-testing
+  medium (CLSI / EUCAST), so any in-vitro PK/PD model that contrasts it against another
+  medium can reuse the column; the reference medium differs between models (7H9 for
+  mycobacteria, a host-mimicking or supplemented medium elsewhere) and is recorded
+  in each model's `covariateData` notes rather than in this entry. Register a separate
+  indicator for a contrast that does not involve Mueller-Hinton broth, and do not
+  reuse this column for a supplement added to Mueller-Hinton broth (mucin supplementation
+  is `MUCIN_PRESENT`; the pH of the medium is `PH_MEDIUM`).
+gloss: canonical for Mueller-Hinton broth as the in-vitro culture medium
+section: Receptor-binding ligand selection and pharmacological-chain inputs

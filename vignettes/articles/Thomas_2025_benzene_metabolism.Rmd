@@ -1,0 +1,335 @@
+---
+title: "Benzene metabolism: urinary muconic acid vs urinary benzene (Thomas 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Benzene metabolism: urinary muconic acid vs urinary benzene (Thomas 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Thomas_2025_benzene_femaleNonsmoker"))$reference`
+* Article: <https://doi.org/10.3390/ijms26178550> (PMID 40943470, PMC12428784)
+* Supplement: `data.xlsx` (the 389 paired urinary benzene / E,E-muconic acid
+  values) and `figures.pdf` (GAM-versus-two-pathway comparison plots S1-S3).
+
+Thomas 2025 reanalyses cross-sectional biomonitoring data from 389 workers in
+Tianjin, China, to ask whether benzene metabolism at low (ambient, parts-per-billion)
+exposures is dominated by a hitherto unrecognised high-affinity pathway. The
+response is urinary **E,E-muconic acid (EEMA)**, the ring-opening benzene
+metabolite that is the most discriminating low-dose biomarker; the exposure
+metric is **urinary benzene (UB)**, which the authors use as the internal dose
+because it integrates exposure across inhalation, ingestion and dermal routes.
+
+For each of three subgroups the authors fit a Michaelis-Menten-like (saturable)
+model relating urinary EEMA to urinary benzene, comparing a **one-pathway**
+(Model 1) and a **two-pathway** (Model 2) form by Akaike weights. The weight of
+evidence favoured two pathways essentially 100% in nonsmokers of both sexes and
+58% in male smokers. This package carries the adopted **two-pathway** model for
+each subgroup; the inferior one-pathway comparator is reproduced inline in the
+figure below but is not packaged as a loadable model.
+
+This paper therefore contributes **three** model files -- one per subgroup --
+tied together by this single vignette:
+
+```{r models}
+models <- c(
+  `Female nonsmokers (N = 243)` = "Thomas_2025_benzene_femaleNonsmoker",
+  `Male nonsmokers (N = 55)`    = "Thomas_2025_benzene_maleNonsmoker",
+  `Male smokers (N = 83)`       = "Thomas_2025_benzene_maleSmoker"
+)
+cat(rxode2::rxode(readModelDb(models[[1]]))$description)
+```
+
+## Structure
+
+Both urinary benzene and urinary EEMA are **end-of-shift urinary concentrations
+measured once per subject** (in uM), so there is no PK layer, no time axis, no
+dosing event and no within-subject time course. The two-pathway model (Thomas
+2025 Eq. 2, fitted on the transform-both-sides `ln[MA]` scale) is
+
+$$[\mathrm{MA}] = [\mathrm{MA}]_0 + \frac{V_{\max,1}\,[\mathrm{UB}]}{K_{m,1}+[\mathrm{UB}]}
+  + \frac{V_{\max,2}\,[\mathrm{UB}]}{K_{m,2}+[\mathrm{UB}]},$$
+
+a non-benzene background `E0 = [MA]0` plus a low-affinity/high-capacity pathway
+(large `Km`; hepatic CYP2E1, dominant above ~1 ppm benzene in air) and a
+high-affinity/low-capacity pathway (small `Km`; candidate respiratory CYP2A13 /
+CYP2F1, dominant at ambient ppb exposures). The packaged model encodes `[MA]0`
+as `e0`, the two pathways as `vmax_lowaffinity`/`km_lowaffinity` and
+`vmax_highaffinity`/`km_highaffinity`, and the urinary benzene driver as the
+covariate `CONC_BENZENE_URINE_UM`. The regression is a pooled nonlinear
+least-squares fit (Rsolnp, 10 random starts); there are no between-subject random
+effects.
+
+# Population
+
+The three subgroups come from a cross-sectional study of 389 Tianjin workers:
+250 with occupational benzene exposure (shoe factories where benzene was a glue
+component) and 139 controls from a clothing factory exposed only to ambient
+benzene (active and passive smoking, representative of the general public). A
+single end-of-shift urine specimen was collected per subject; 139 subjects
+provided 2-4 specimens over several months, summarised by their geometric means.
+Urinary benzene and EEMA were measured by GC-MS. Across all 389 subjects urinary
+benzene spanned 0.000019-53.94 uM, equivalent to benzene air concentrations
+between about 0.1 ppb and more than 100 ppm; EEMA varied roughly ten-fold at any
+given urinary benzene level.
+
+The three modelled subgroups are 243 female nonsmokers, 55 male nonsmokers and 83
+male smokers (only eight of the women smoked, too few to model). The same
+information is available programmatically via
+`readModelDb("Thomas_2025_benzene_femaleNonsmoker")()$population` and the two
+companion models.
+
+# Source trace
+
+Structural equation: Thomas 2025 Eq. (2) (two-pathway Michaelis-Menten-like,
+transform-both-sides on `ln[MA]`). Parameter values: Table 2, "Model 2" column.
+The log-scale residual SD `expSd` is not printed as a Table 2 cell; it is
+back-solved from the Table 1 Model-2 AIC via Eqs. (8) and (10) and corroborated
+on the supplementary data set (see *Assumptions and deviations*).
+
+| Parameter (packaged) | Female NS | Male NS | Male S | Source location |
+|---|---|---|---|---|
+| `e0` = `[MA]0` (uM) | 0.735 | 0.331 | 0.892 | Table 2 Model 2, `[MA]0(2)` |
+| `vmax_lowaffinity` = `Vmax,1` (uM) | 170 | 672 | 891 | Table 2 Model 2, `Vmax,1(2)` |
+| `km_lowaffinity` = `Km,1` (uM) | 6.71 | 44.7 | 66.5 | Table 2 Model 2, `Km,1(2)` |
+| `vmax_highaffinity` = `Vmax,2` (uM) | 5.61 | 4.61 | 18.6 | Table 2 Model 2, `Vmax,2(2)` |
+| `km_highaffinity` = `Km,2` (uM) | 0.034 | 0.007 | 0.280 | Table 2 Model 2, `Km,2(2)` |
+| `expSd` (ln scale) | 0.78805 | 0.85297 | 0.83354 | Back-solved from Table 1 AIC (583.84 / 148.59 / 215.32) via Eqs. (8),(10); `data.xlsx` check |
+| `CONC_BENZENE_URINE_UM` (driver) | covariate, uM | | | `[UB]` (Eq. 2; Figures 2-3 x-axis) |
+
+# Validation
+
+The packaged models are deterministic (no random effects; the log-normal residual
+is dropped for the typical-value prediction via `rxode2::zeroRe()`), so no seed is
+set and every check below is exactly reproducible.
+
+```{r load}
+mods <- lapply(models, readModelDb)
+# Pull the fixed-effect estimates (back-transformed) from each packaged model.
+pars <- lapply(mods, function(m) {
+  th <- rxode2::rxode(m)$theta
+  list(
+    e0 = exp(th[["le0"]]),
+    vmax_lo = exp(th[["lvmax_lowaffinity"]]), km_lo = exp(th[["lkm_lowaffinity"]]),
+    vmax_hi = exp(th[["lvmax_highaffinity"]]), km_hi = exp(th[["lkm_highaffinity"]])
+  )
+})
+```
+
+## Gate 1: the solved model equals the published closed form
+
+Both sides use the same packaged parameter values, so the only difference is
+numerical round-off and a tight bound is the correct assertion.
+
+```{r gate-closed-form}
+ub_grid <- c(0, 10^seq(log10(2e-5), log10(54), length.out = 80))
+max_err <- vapply(seq_along(mods), function(i) {
+  grid <- data.frame(
+    id = 1L, time = seq_along(ub_grid) - 1L, evid = 0L,
+    CONC_BENZENE_URINE_UM = ub_grid
+  )
+  sim <- rxode2::rxSolve(rxode2::zeroRe(mods[[i]]), grid, returnType = "data.frame")
+  p <- pars[[i]]
+  closed <- p$e0 +
+    p$vmax_lo * ub_grid / (p$km_lo + ub_grid) +
+    p$vmax_hi * ub_grid / (p$km_hi + ub_grid)
+  max(abs(sim$Curine_eema - closed))
+}, numeric(1))
+max_err
+stopifnot(all(max_err < 1e-8))
+```
+
+## Gate 2: reproduce the Table 2 derived low-dose rates
+
+In the low-dose linear range (`[UB] << Km`) each pathway's rate of EEMA
+production per unit urinary benzene is `Rate = Vmax / Km`. Table 2 prints these
+derived quantities independently of the structural parameters, so recomputing
+them from the packaged `Vmax`/`Km` and matching the printed Table 2 values is a
+known-answer check on the whole parameter set.
+
+```{r gate-rates}
+ref <- tibble::tibble(
+  group = names(models),
+  rate1 = c(25.4, 15.0, 13.4),    # Table 2, Rate 1 = Vmax,1/Km,1
+  rate2 = c(165,  642,  66.2),    # Table 2, Rate 2 = Vmax,2/Km,2
+  ratio = c(6.50, 42.7, 4.94),    # Table 2, Rate 2 / Rate 1
+  prop  = c(0.867, 0.977, 0.831)  # Table 2, Rate 2 proportion = Rate2/(Rate1+Rate2)
+)
+calc <- do.call(rbind, lapply(seq_along(pars), function(i) {
+  p <- pars[[i]]
+  r1 <- p$vmax_lo / p$km_lo
+  r2 <- p$vmax_hi / p$km_hi
+  data.frame(rate1 = r1, rate2 = r2, ratio = r2 / r1, prop = r2 / (r1 + r2))
+}))
+cmp <- cbind(ref, calc |> setNames(paste0(names(calc), "_mod")))
+cmp <- cmp |>
+  dplyr::mutate(
+    dev_rate1 = abs(rate1_mod - rate1) / rate1,
+    dev_rate2 = abs(rate2_mod - rate2) / rate2,
+    dev_ratio = abs(ratio_mod - ratio) / ratio,
+    dev_prop  = abs(prop_mod - prop) / prop
+  )
+knitr::kable(
+  cmp |>
+    dplyr::transmute(
+      group, rate1, rate1_mod = round(rate1_mod, 1),
+      rate2, rate2_mod = round(rate2_mod, 1),
+      ratio, ratio_mod = round(ratio_mod, 2),
+      `Rate2 prop` = prop, `Rate2 prop (mod)` = round(prop_mod, 3)
+    ),
+  caption = "Packaged model vs Thomas 2025 Table 2 low-dose rates."
+)
+stopifnot(
+  # Rate 1 uses the large low-affinity Km (3-4 sig figs), so it reproduces tightly.
+  all(cmp$dev_rate1 < 0.02),
+  all(cmp$dev_prop  < 0.02),
+  # Rate 2 and the rate ratio inherit the rounding of the small high-affinity Km,
+  # printed to only 3 decimals (Male NS Km,2 = 0.007 implies ~2.6% on Rate 2).
+  all(cmp$dev_rate2 < 0.05),
+  all(cmp$dev_ratio < 0.05)
+)
+```
+
+The only deviation above 1% is the male-nonsmoker Rate 2 (and the derived ratio):
+`Km,2` is printed as 0.007, but the Table 2 Rate 2 of 642 implies a true value
+near 0.00718, so recomputing from the 3-decimal figure overstates Rate 2 by about
+2.6%. This is a transcription limit of the printed precision, not a model error.
+
+## Gate 3: reproduce the paper's sex and smoking contrasts
+
+Thomas 2025 Discussion states that the high-affinity pathway's Rate 2 was "almost
+4-fold greater in nonsmoking males than nonsmoking females (642 vs. 165)" and
+"10-fold greater for nonsmoking males than smoking males (642 vs. 66.2)", while
+the low-affinity Rate 1 was "70-90 percent greater in nonsmoking females (25.4)"
+than in either male group. The packaged models must reproduce those contrasts.
+
+```{r gate-contrasts}
+r2 <- setNames(cmp$rate2_mod, c("female_ns", "male_ns", "male_s"))
+r1 <- setNames(cmp$rate1_mod, c("female_ns", "male_ns", "male_s"))
+fold_sex    <- r2[["male_ns"]] / r2[["female_ns"]]   # ~4-fold
+fold_smoke  <- r2[["male_ns"]] / r2[["male_s"]]      # ~10-fold
+rate1_excess_f <- r1[["female_ns"]] / max(r1[["male_ns"]], r1[["male_s"]]) - 1
+c(fold_sex = fold_sex, fold_smoke = fold_smoke, rate1_female_excess = rate1_excess_f)
+stopifnot(
+  fold_sex > 3.5 && fold_sex < 4.5,          # "almost 4-fold"
+  fold_smoke > 9 && fold_smoke < 11,         # "10-fold"
+  rate1_excess_f > 0.6 && rate1_excess_f < 0.95  # "70-90 percent greater"
+)
+```
+
+## Gate 4: reproduce Figure 3
+
+Thomas 2025 Figure 3A-C plots urinary EEMA against urinary benzene for each
+subgroup with the fitted one-pathway (dashed) and two-pathway (solid) models
+overlaid. The two-pathway curves below are the packaged models solved over the
+observed urinary-benzene range; the one-pathway comparator is computed inline
+from the Table 2 "Model 1" column (it is not packaged).
+
+```{r fig3, fig.height = 4, fig.cap = "Replicates Figure 3 of Thomas 2025: fitted two-pathway (solid) and one-pathway (dashed) Michaelis-Menten-like models of urinary E,E-muconic acid versus urinary benzene, per subgroup. The pronounced low-dose lift of the two-pathway model (0.002-0.1 uM) is largest in nonsmokers and diminished in smokers."}
+# One-pathway comparator parameters (Thomas 2025 Table 2, Model 1 column).
+model1 <- list(
+  `Female nonsmokers (N = 243)` = list(e0 = 0.973, vmax = 78.4, km = 1.27),
+  `Male nonsmokers (N = 55)`    = list(e0 = 1.09,  vmax = 323,  km = 10.8),
+  `Male smokers (N = 83)`       = list(e0 = 0.954, vmax = 144,  km = 2.54)
+)
+ub <- 10^seq(log10(2e-5), log10(54), length.out = 120)
+curves <- do.call(rbind, lapply(seq_along(mods), function(i) {
+  grid <- data.frame(
+    id = 1L, time = seq_along(ub) - 1L, evid = 0L, CONC_BENZENE_URINE_UM = ub
+  )
+  two <- rxode2::rxSolve(rxode2::zeroRe(mods[[i]]), grid, returnType = "data.frame")$Curine_eema
+  m1 <- model1[[names(models)[i]]]
+  one <- m1$e0 + m1$vmax * ub / (m1$km + ub)
+  rbind(
+    data.frame(group = names(models)[i], UB = ub, MA = two, Model = "Two-pathway (Model 2)"),
+    data.frame(group = names(models)[i], UB = ub, MA = one, Model = "One-pathway (Model 1)")
+  )
+}))
+ggplot2::ggplot(curves, ggplot2::aes(UB, MA, linetype = Model)) +
+  ggplot2::geom_line(linewidth = 0.7) +
+  ggplot2::scale_x_log10() +
+  ggplot2::scale_linetype_manual(values = c("Two-pathway (Model 2)" = "solid",
+                                            "One-pathway (Model 1)" = "dashed")) +
+  ggplot2::facet_wrap(~group) +
+  ggplot2::labs(
+    x = "Urinary benzene [UB] (uM, log scale)",
+    y = "Urinary E,E-muconic acid [MA] (uM)",
+    linetype = NULL
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+## No NCA comparison
+
+There is deliberately no PKNCA section. Non-compartmental analysis requires a
+concentration-time profile; this model class has neither a PK layer nor any time
+dependence -- it is a static exposure-metabolism regression fitted across
+subjects from one urine sample each. The closed-form, derived-rate, published-
+contrast and figure-replication gates above are the validation appropriate to
+this model.
+
+# Assumptions and deviations
+
+* **Typical-value structural model; no IIV.** Thomas 2025 fits pooled nonlinear
+  least squares with a single residual variance and one geometric-mean data point
+  per subject (not a mixed-effects model), so there are no between-subject random
+  effects to encode.
+* **The residual SD `expSd` is back-solved, not printed.** Eq. (4) specifies a
+  normal residual on `ln[MA]` (`eps ~ N(0, sigma^2)`), which is exactly a
+  log-normal residual on `[MA]` (`Curine_eema ~ lnorm(expSd)`). Table 2 omits
+  `sigma` as an explicit cell, but Table 1 prints the exact Model-2 AIC (583.84,
+  148.59, 215.32 for the three subgroups), and inverting Eqs. (8) and (10)
+  uniquely recovers the maximum-likelihood log-scale residual SD: 0.78805 (female
+  NS), 0.85297 (male NS) and 0.83354 (male S). Recomputing the residuals directly
+  on the supplementary `data.xlsx` with the Table 2 parameters reproduces both
+  the Table 1 AICs and these sigmas to 4-5 significant figures (0.78804, 0.85290,
+  0.83355). The values are encoded unfixed, because the paper estimated them in
+  its likelihood; the exact figure has been flagged for confirmation with the
+  authors.
+* **Only the two-pathway model is packaged.** The one-pathway comparator (Model 1)
+  is the simpler, rejected form (Akaike weight for two pathways ~1.00 in
+  nonsmokers, 0.58 in male smokers). It is reproduced inline in the Figure 3 gate
+  from its Table 2 column but is not a loadable model.
+* **The exposure driver is a biomarker, not a dose.** `CONC_BENZENE_URINE_UM` is
+  the measured urinary benzene concentration (the internal dose, integrating all
+  exposure routes), supplied as a covariate. There is no administered dose and no
+  PK model: a user supplies a urinary-benzene value (or grid) and the model
+  returns the predicted urinary EEMA.
+* **Pathway identities are hypotheses.** The paper attributes the low-affinity
+  pathway to hepatic CYP2E1 and the high-affinity pathway to respiratory CYP2A13
+  and/or CYP2F1 as candidate enzymes, not as confirmed assignments; the packaged
+  parameter names (`lowaffinity` / `highaffinity`) therefore name the empirical
+  kinetic property, not an enzyme.
+* **Wide low-affinity confidence intervals.** For male nonsmokers the low-affinity
+  pathway is poorly identified (Table 2 `Vmax,1` 95% CI 0.000-5000), reflecting
+  the few subjects at the high exposures where that pathway dominates. The point
+  estimates are packaged; the uncertainty is documented here.
+* **GAM and linear comparators are out of scope.** Thomas 2025 also fits
+  nonparametric GAMs and linear models for AIC comparison (Table 1). These carry
+  no transportable parameter set (the GAM is a penalised spline; the linear
+  coefficients are not printed) and are not packaged.
+* **`units$time` is nominal.** The model has no time dependence; the `time` field
+  records that the model is cross-sectional with no within-subject time axis.
+
+# Errata
+
+No erratum or corrigendum for this article was located on the MDPI article page
+or in PubMed as of December 2026. The one provenance note worth recording is that
+the residual SD `expSd` was reconstructed from the Table 1 AIC rather than read
+from a printed cell (see *Assumptions and deviations*); this has been flagged for
+confirmation with the authors. The supplementary archive contains only the
+paired data set (`data.xlsx`) and the GAM-comparison figures (`figures.pdf`); it
+holds no model code or control stream.
+```

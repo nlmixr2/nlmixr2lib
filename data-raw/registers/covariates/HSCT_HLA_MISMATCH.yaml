@@ -1,0 +1,18 @@
+names:
+- HSCT_HLA_MISMATCH
+type: binary
+scope: general
+units: (binary)
+description: 1 = the allogeneic haematopoietic stem cell graft came from an HLA-mismatched
+  donor, related or unrelated; 0 = an HLA-matched donor (matched sibling, matched
+  family or matched unrelated). Time-fixed per subject.
+reference_category: 0 (HLA-matched donor)
+example_models: Chiesa_2020_treosulfan_mortality.R
+notes: The matching threshold differs between centres and eras (8/8, 9/10, 10/10,
+  10/12 alleles), so record the definition in each model's `covariateData` notes.
+  Pools related and unrelated mismatched donors; distinct from `HSCT_URD_7OF8` / `HSCT_URD_8OF8`,
+  which identify unrelated-donor cohorts by allele count inside one pooled study and
+  use a paper-defined complement as reference. Distinct from the donor-recipient sex
+  mismatch that `SEXF_DONOR` with `SEXF` can derive.
+gloss: canonical for HLA-mismatched haematopoietic stem cell donor
+section: Disease state (cross-population indicators)

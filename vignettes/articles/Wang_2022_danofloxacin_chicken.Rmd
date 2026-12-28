@@ -1,0 +1,357 @@
+---
+title: "Danofloxacin against Mycoplasma gallisepticum in chicken lung (Wang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Danofloxacin against Mycoplasma gallisepticum in chicken lung (Wang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load}
+stem <- "Wang_2022_danofloxacin_chicken"
+mod <- readModelDb(stem)
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.3390/antibiotics11030403> (PMCID: PMC8944443, open access)
+
+```{r description, results = "asis"}
+cat(ui$description, "\n")
+```
+
+Wang 2022 set a clinical breakpoint for danofloxacin against *Mycoplasma
+gallisepticum* in chickens from three cutoffs: an epidemiological cutoff from
+the MIC distribution, a PK/PD cutoff (COPD) and a clinical cutoff from a
+treatment trial. The PK/PD cutoff rests on one fitted model: an inhibitory
+sigmoid Emax relationship between the lung AUC24/MIC index and the 24 h change
+in M. gallisepticum titre in lung tissue from infected broilers, incubated ex
+vivo with strain M19 (Section 2.5.7, Table 3). That relationship is what this
+file packages. It has no ODE states: the observation `Cc` is the sigmoid
+itself, evaluated at the supplied lung AUC24 (`AUC_DANOFLOXACIN_LUNG`).
+
+Wang 2022 also fitted two-compartment oral PK models to plasma and lung
+concentrations in healthy and infected broilers (Table 2) but printed only the
+hybrid rate constants, half-lives and CL/F, not the absorption rate constant,
+the volumes or the macro-coefficients. Those PK models are not packaged; see
+Assumptions and deviations.
+
+# Population
+
+```{r population}
+str(ui$population)
+```
+
+The PK study used 130 three-week-old broilers (half male, half female,
+500-550 g). Group A (65 healthy) and Group B (65 challenged with M19 for about a
+week until respiratory signs appeared) each received a single 5 mg/kg oral dose
+of danofloxacin by gavage, and five birds per group were killed at each
+sampling time for plasma and lung. The ex vivo killing curves that the sigmoid
+was fitted to used lung tissue from the infected Group B (Figure 3), with M19
+(MIC 2 ug/mL in FM-4 broth and in lung tissue) as the challenge strain.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Effect equation `E = Emax - (Emax - E0) * C^N / (C^N + EC50^N)`, `C = AUC24/MIC` | -- | Section 2.5.7 |
+| `e0` (paper's `Emax`, drug-free 24 h growth) | +1.85 log10 CCU/mL | Table 3 |
+| `emax` (paper's `E0`, maximal kill) | -6 log10 CCU/mL | Table 3 (`Emax - E0` = 7.85) |
+| `lec50` | log(31.22) h | Table 3 |
+| `lhill` | log(2.67) | Table 3 |
+| `mic` (fixed) | 2 ug/mL | Section 3.2.1 (M19 in FM-4 broth and lung tissue) |
+| `addSd` (fixed 0) | not reported | Table 3 gives point estimates only |
+| Index targets for E = 0, -3, -4 | 20.09, 37.34, 46.67 h | Table 3; Section 3.2.4 |
+| Lung AUC24, infected / healthy | 23.67 +/- 2.24 / 21.97 +/- 2.80 h*ug/mL | Table 2 |
+| Lung CL/F, infected | 0.22 (mg/kg)/(h*ug/mL) | Table 2 |
+| Protein binding in lung | 10% | Section 3.3.1 |
+| Dose equation | `Dose = CL * MIC * (AUC24/MIC)ex / (F * fu)` | Section 2.6.1, Equation (2) |
+| Doses for E = 0, -3, -4 | 8.93, 16.60, 20.74 mg/kg/day | Table S4 |
+| Monte Carlo PTA and COPD | 0.5 ug/mL at PTA >= 90% | Sections 2.5.8 and 3.2.5 |
+| Ex vivo killing curves, infected lung | -- | Figure 3 |
+
+## The inverted Emax / E0 naming
+
+Section 2.5.7 defines `E0` as the change in the drug-free control and `Emax` as
+the maximal change with drug. Table 3's values carry the opposite roles: in the
+printed equation `E(0) = Emax = +1.85` (the drug-free M19 culture in Figure 3
+grows from 6 to about 7.85 log10 CCU/mL in 24 h) and `E` falls to `E0 = -6` at
+saturating exposure (complete kill of the 6 log10 inoculum). The model maps
+the paper's `Emax = 1.85` to the canonical `e0` (effect at zero exposure) and
+the paper's `E0 = -6` to the canonical `emax` (effect at saturating exposure),
+and writes the algebraically identical
+`E = e0 - (e0 - emax) * C^N / (C^N + EC50^N)`. No value changes. The target
+gate below shows that this reading, and not the textual one, reproduces
+Table 3's three AUC24/MIC targets.
+
+```{r helper}
+# Evaluate the packaged model at a vector of lung AUC24 values (ug*h/mL).
+solve_auc <- function(auc) {
+  ev <- data.frame(
+    id = seq_along(auc), time = 24, evid = 0, amt = NA_real_,
+    AUC_DANOFLOXACIN_LUNG = auc
+  )
+  # The model has no random effects by design; silence only rxode2's notice
+  # that a multi-row solve has no omega.
+  out <- withCallingHandlers(
+    rxode2::rxSolve(mod, ev, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+  stopifnot(nrow(out) == length(auc), !anyNA(out$Cc))
+  out$Cc
+}
+mic <- 2
+ec50 <- 31.22
+
+# GATE 1: structure. At zero exposure the prediction is e0 = 1.85; at an index
+# equal to EC50 it is exactly halfway between e0 and emax; it falls
+# monotonically with exposure. Both sides use the same parameters, so the
+# bound is tight.
+chk <- solve_auc(c(0, ec50 * mic, ec50 * mic * 10))
+stopifnot(
+  abs(chk[1] - 1.85) < 1e-8,
+  abs(chk[2] - (1.85 + -6) / 2) < 1e-8,
+  chk[3] < chk[2], chk[2] < chk[1]
+)
+chk
+```
+
+# Validation gate: the published target indices
+
+Table 3 prints the AUC24/MIC needed for a bacteriostatic (E = 0), bactericidal
+(E = -3) and eradication (E = -4) effect. Inverting the packaged model at those
+effects recovers them.
+
+```{r target-gate}
+invert <- function(target) {
+  f <- function(idx) solve_auc(idx * mic) - target
+  uniroot(f, c(1e-6, 1e4), tol = 1e-10)$root
+}
+targets <- tibble(
+  effect = c("Bacteriostatic", "Bactericidal", "Eradication"),
+  E = c(0, -3, -4),
+  published = c(20.09, 37.34, 46.67)
+) |>
+  mutate(
+    packaged = vapply(E, invert, numeric(1)),
+    pct_diff = 100 * (packaged - published) / published
+  )
+targets |>
+  dplyr::rename(
+    "Effect" = effect,
+    "E (log10 CCU/mL)" = E,
+    "Table 3 AUC24/MIC (h)" = published,
+    "Packaged model AUC24/MIC (h)" = packaged,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# GATE 2: all three printed targets are recovered from the four printed
+# parameters. Both sides are transcribed numbers with three or four
+# significant figures; a mistyped digit in e0, emax, EC50 or N moves at least
+# one target by far more than 0.05 h. The canonical-role reading (E(0) = -6)
+# would put the E = 0 target near 48 h.
+stopifnot(all(abs(targets$packaged - targets$published) < 0.05))
+```
+
+# Replicating Figure 3 (ex vivo killing curves, infected lung)
+
+Figure 3 shows the M19 titre over 48 h in lung tissue taken from infected
+broilers at each sampling time after the 5 mg/kg dose, with the measured lung
+concentration in the legend. The 24 h titres below were digitised by the
+maintainers from Figure 3 (the 1.3 and 1.1 ug/mL curves are hidden behind
+others and are omitted). For a sample whose concentration `C` is constant over
+the 24 h incubation, `AUC24 = 24 * C`, so the index is `24 * C / MIC`.
+
+```{r figure-3, fig.cap = "Replicates the 24 h endpoints of Figure 3 of Wang 2022 on the AUC24/MIC scale. Line: packaged sigmoid Emax model (Table 3). Points: 24 h change in log10 CCU/mL digitised from Figure 3 (inoculum 6 log10 CCU/mL)."}
+fig3 <- tibble(
+  conc = c(0, 0.04, 0.4, 0.8, 1.9, 2.1, 3.6, 4.3, 4.7),
+  titre24 = c(7.85, 7.55, 6.85, 6.85, 4.55, 4.0, 1.0, 1.0, 0)
+) |>
+  mutate(
+    index = 24 * conc / mic,
+    E_obs = titre24 - 6,
+    E_pred = solve_auc(24 * conc)
+  )
+
+grid <- tibble(index = seq(0, 80, by = 0.5)) |>
+  mutate(E = solve_auc(index * mic))
+
+ggplot(grid, aes(index, E)) +
+  geom_line(colour = "steelblue", linewidth = 0.8) +
+  geom_point(data = fig3, aes(index, E_obs), colour = "firebrick", size = 2) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dotted", colour = "grey50") +
+  labs(
+    x = "AUC24/MIC (h)", y = "E (change in log10 CCU/mL over 24 h)",
+    title = "Figure 3 endpoints vs the Table 3 sigmoid"
+  ) +
+  theme_minimal()
+```
+
+```{r figure-3-table}
+fig3 |>
+  dplyr::rename(
+    "Lung concentration (ug/mL)" = conc,
+    "AUC24/MIC (h)" = index,
+    "Figure 3, E at 24 h" = E_obs,
+    "Packaged model E" = E_pred
+  ) |>
+  dplyr::select(-titre24) |>
+  knitr::kable(digits = 2)
+
+# GATE 3: the drug-free control's 24 h growth is the model's zero-exposure
+# effect (Figure 3 is read to about 0.05 log10 units). The remaining points
+# are a single unreplicated curve each and are compared visually only.
+stopifnot(abs(fig3$E_obs[1] - fig3$E_pred[1]) < 0.1)
+```
+
+The fitted curve follows the digitised endpoints in shape and direction: growth
+below an index of about 10 h, bacteriostasis near 20 h and a 4-6 log10 kill
+above 40 h. The digitised kill at the three highest concentrations (-5 to -6)
+is deeper than the curve (-3.7 to -4.7). Wang 2022 does not tabulate the
+fitted points, so this offset cannot be traced further; the packaged model is
+the printed Table 3 fit.
+
+# Validation gate: the PK/PD cutoff (COPD)
+
+Section 2.5.8 treats the infected-lung AUC24 as log-normal with the Table 2
+mean and SD and computes the probability that `AUC24/MIC` reaches the
+bactericidal target. Here the target comes from the packaged model (GATE 2)
+and the probability is computed in closed form rather than by 10,000 Monte
+Carlo draws.
+
+```{r copd}
+auc_mean <- 23.67
+auc_sd <- 2.24
+sdlog <- sqrt(log(1 + (auc_sd / auc_mean)^2))
+meanlog <- log(auc_mean) - sdlog^2 / 2
+target_bactericidal <- targets$packaged[targets$E == -3]
+
+pta <- tibble(mic = 2^(-4:2)) |>
+  mutate(pta = 1 - plnorm(target_bactericidal * mic, meanlog, sdlog))
+pta |>
+  mutate(pta = 100 * pta) |>
+  dplyr::rename("MIC (ug/mL)" = mic, "PTA (%)" = pta) |>
+  knitr::kable(digits = 1)
+
+copd <- max(pta$mic[pta$pta >= 0.9])
+# GATE 4: the highest MIC with PTA >= 90% is the paper's COPD of 0.5 ug/mL.
+stopifnot(copd == 0.5)
+copd
+```
+
+# Validation gate: the dose for each effect level
+
+Equation (2) is `Dose = CL * MIC * (AUC24/MIC)ex / (F * fu)`. Table S4's three
+daily doses are exactly proportional to the three Table 3 targets.
+
+```{r dose-gate}
+doses <- tibble(
+  E = c(0, -3, -4),
+  dose_published = c(8.93, 16.60, 20.74)
+) |>
+  left_join(dplyr::select(targets, E, packaged), by = "E") |>
+  mutate(
+    ratio = dose_published / packaged,
+    dose_clf_no_fu = 0.22 * mic * packaged,
+    dose_clf_fu = 0.22 * mic * packaged / 0.9
+  )
+doses |>
+  dplyr::rename(
+    "E (log10 CCU/mL)" = E,
+    "Table S4 dose (mg/kg)" = dose_published,
+    "Packaged-model target (h)" = packaged,
+    "Dose / target" = ratio,
+    "CL/F * MIC * target (mg/kg)" = dose_clf_no_fu,
+    "... / fu, fu = 0.9 (mg/kg)" = dose_clf_fu
+  ) |>
+  knitr::kable(digits = 3)
+
+# GATE 5: one constant links each printed dose to its target (dose
+# proportionality), and Equation (2) with the Table 2 infected-lung CL/F of
+# 0.22, MIC = 2 and no free-fraction divisor reproduces the doses to within
+# the rounding of the printed CL/F (0.22 +/- 0.005 is +/- 2.3%).
+stopifnot(
+  diff(range(doses$ratio)) < 0.001,
+  all(abs(doses$dose_clf_no_fu / doses$dose_published - 1) < 0.025)
+)
+```
+
+The ratio of 0.4445 mg/kg per hour of AUC24/MIC equals `CL/F * MIC` with
+`CL/F = 0.222`, which is the printed 0.22 at the next digit. Dividing by the
+reported free fraction (`fu = 0.9`, from 10% binding) would raise every dose by
+11%; see Errata.
+
+# Assumptions and deviations
+
+* **No PK model.** Table 2 prints, for each of the four PK fits (plasma or lung,
+  healthy or infected), the distribution and elimination rate constants
+  (alpha, beta), their half-lives, CL/F, Cmax, Tmax and AUC24. A two-compartment
+  oral model needs five structural values; the absorption rate constant, the
+  central volume and the distribution split (k21 or the A and B coefficients)
+  are not printed anywhere in the article or supplement. The printed Cmax and
+  Tmax are the observed mean values of Table S3, not secondary parameters of the
+  fit, and solving the remaining three unknowns from Cmax, Tmax and AUC puts the
+  absorption rate constant within 15% of alpha with macro-coefficients 14- to
+  56-fold larger than Cmax, an ill-conditioned solution that the rounding of
+  the printed values would move freely. The lung AUC24 is therefore a
+  user-supplied covariate (`AUC_DANOFLOXACIN_LUNG`), as in the
+  `Zhang_2017_danofloxacin_chicken` model of the same pathogen.
+* **Absolute AUC plus `mic`.** The model carries the absolute lung AUC24 and a
+  fixed `mic` of 2 ug/mL (strain M19) rather than a ratio covariate, because
+  the printed MIC splits the paper's index (GATE 5 recovers the printed doses
+  from it). Change `mic` to apply the curve to another isolate; Table 4's
+  clinical strains range from 0.016 to 4 ug/mL.
+* **Ex vivo index.** The index for a Figure 3 sample is taken as
+  `24 * C / MIC` with `C` the measured lung concentration in the legend.
+  Section 2.5.7 says only that the index was calculated "using MIC in vitro and
+  PK parameters in vivo".
+* **Residual error.** Table 3 gives point estimates only, with no uncertainty or
+  residual SD, so `addSd` is fixed to 0 and the model is deterministic.
+* **Sign convention.** `Cc` is the signed change in log10 CCU/mL over 24 h ex
+  vivo (positive = growth, negative = kill), as Wang 2022 defines E.
+* **Not packaged.** The plasma and healthy-lung ex vivo killing curves (Figures
+  S2 and S3) were not fitted by the paper. The Mlxplore simulation of bacterial
+  growth under the candidate regimens (Figure S5) uses a model whose equations
+  and parameters are not reported. The epidemiological cutoff (ECOFFinder,
+  Table S2) and the clinical-cutoff analyses (WindoW, CART and the cubic
+  regression of cure rate on log2 MIC) are statistical summaries, not
+  pharmacometric models.
+
+## Errata in the source
+
+* **Emax / E0 definitions.** Section 2.5.7 and the Table 3 note define `E0` as
+  the drug-free change and `Emax` as the maximal change; Table 3's values and
+  the printed equation carry the reverse roles (see "The inverted Emax / E0
+  naming" and GATE 2).
+* **Figure 4.** The caption reads "healthy and diseased lung", but the points
+  are the plasma means of Table S3 (healthy panel A: 0.20, 0.30, 0.32, ... 0.08
+  ug/mL) and the y-axis spans 0-0.4 ug/mL, against lung concentrations of up to
+  4.7 ug/mL.
+* **Lung elimination.** Table 2 gives an infected-lung beta of 0.07 1/h
+  (half-life 9.77 h), but the Table S3 infected-lung means fall from 0.40 to
+  0.04 ug/mL between 12 and 24 h, a half-life of about 3.6 h.
+* **AUC24.** Each Table 2 AUC24 equals 5 mg/kg divided by the CL/F in the same
+  column (for example 5 / 0.82 = 6.10 against 6.12 in infected plasma), so it is
+  the AUC extrapolated to infinity from the compartmental fit rather than the
+  0-24 h area.
+* **Text references.** Section 3.2.3 cites "Table 1" for the PK parameters
+  (Table 2 is meant) and says "the Tmax in plasma is lower than 1/2 MIC" (the
+  Cmax is meant). Section 2.5.3 lists sampling times without the 0.5 h and 3 h
+  points that appear in Table S3.
+* **Free fraction in the dose.** Equation (2) divides by `fu`, and Section 3.3.1
+  reports 10% protein binding in lung, but the Table S4 doses match Equation (2)
+  without the `fu` divisor (GATE 5); with `fu = 0.9` the doses would be 9.8,
+  18.3 and 22.8 mg/kg/day.

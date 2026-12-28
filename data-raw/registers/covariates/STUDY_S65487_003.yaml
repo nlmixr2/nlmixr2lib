@@ -1,0 +1,25 @@
+names:
+- STUDY_S65487_003
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject from S65487 study 003, the phase I/II study of S65487 in
+  combination with azacitidine in previously untreated AML (EudraCT 2020-003061-19);
+  0 = study 002, the phase I S65487 monotherapy study in relapsed/refractory AML,
+  non-Hodgkin lymphoma or multiple myeloma (EudraCT 2018-004170-97). Subject-level
+  (time-fixed).
+reference_category: 0 (phase I study 002).
+source_aliases:
+- alias: STUDY003
+  note: '`STUDY003` -- the `beta-IC50 STUDY003` row of Burlot 2026 Table 2.'
+  from: bullet
+example_models: Burlot_2026_S65487_pkpd.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. The drug token
+  is carried because the bare sponsor study numbers (`002`, `003`) are not unique
+  across programmes. Burlot 2026 attributes the effect to the populations (pretreated
+  relapsed/refractory vs newly diagnosed patients) rather than to azacitidine, which
+  does not act on the Bcl2/Bim complex; the model therefore keys it on the study,
+  not on a `CONMED_AZACITIDINE` flag.
+gloss: canonical for the S65487 phase I/II study 003 (with azacitidine in untreated
+  AML) indicator
+section: Formulation / assay / study

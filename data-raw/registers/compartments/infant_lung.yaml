@@ -1,0 +1,89 @@
+names:
+- infant_lung
+- infant_brain
+- infant_heart
+- infant_liver
+- infant_spleen
+- infant_kidney
+- infant_adipose
+- infant_skin
+- infant_muscle
+- infant_bone
+- infant_blood
+role: Perfusion-limited organ and blood compartments of the breastfed infant in a
+  mother-to-infant dyad model whose infant side is a whole-body PBPK rather than a
+  compartmental PK model. Same semantics as the bare `lung` / `brain` / `heart` /
+  `liver` / `spleen` / `kidney` / `adipose` / `skin` / `muscle` / `bone` / `blood`
+  organ canonicals, applied to the infant partner.
+source_aliases:
+- alias: A2C
+  note: '`A2C`, `A3C`, `A4C`, `A5C`, `A6C`, `A7C`, `A8C`, `A9C`, `A10C`, `A11C`, `A13C`
+    -- the `<state>C` ("child") state names of the Garessus 2019 supplementary deSolve
+    script, whose maternal counterparts drop the `C`.'
+  from: header
+- alias: A3C
+  note: '`A2C`, `A3C`, `A4C`, `A5C`, `A6C`, `A7C`, `A8C`, `A9C`, `A10C`, `A11C`, `A13C`
+    -- the `<state>C` ("child") state names of the Garessus 2019 supplementary deSolve
+    script, whose maternal counterparts drop the `C`.'
+  from: header
+- alias: A4C
+  note: '`A2C`, `A3C`, `A4C`, `A5C`, `A6C`, `A7C`, `A8C`, `A9C`, `A10C`, `A11C`, `A13C`
+    -- the `<state>C` ("child") state names of the Garessus 2019 supplementary deSolve
+    script, whose maternal counterparts drop the `C`.'
+  from: header
+- alias: A5C
+  note: '`A2C`, `A3C`, `A4C`, `A5C`, `A6C`, `A7C`, `A8C`, `A9C`, `A10C`, `A11C`, `A13C`
+    -- the `<state>C` ("child") state names of the Garessus 2019 supplementary deSolve
+    script, whose maternal counterparts drop the `C`.'
+  from: header
+- alias: A6C
+  note: '`A2C`, `A3C`, `A4C`, `A5C`, `A6C`, `A7C`, `A8C`, `A9C`, `A10C`, `A11C`, `A13C`
+    -- the `<state>C` ("child") state names of the Garessus 2019 supplementary deSolve
+    script, whose maternal counterparts drop the `C`.'
+  from: header
+- alias: A7C
+  note: '`A2C`, `A3C`, `A4C`, `A5C`, `A6C`, `A7C`, `A8C`, `A9C`, `A10C`, `A11C`, `A13C`
+    -- the `<state>C` ("child") state names of the Garessus 2019 supplementary deSolve
+    script, whose maternal counterparts drop the `C`.'
+  from: header
+- alias: A8C
+  note: '`A2C`, `A3C`, `A4C`, `A5C`, `A6C`, `A7C`, `A8C`, `A9C`, `A10C`, `A11C`, `A13C`
+    -- the `<state>C` ("child") state names of the Garessus 2019 supplementary deSolve
+    script, whose maternal counterparts drop the `C`.'
+  from: header
+- alias: A9C
+  note: '`A2C`, `A3C`, `A4C`, `A5C`, `A6C`, `A7C`, `A8C`, `A9C`, `A10C`, `A11C`, `A13C`
+    -- the `<state>C` ("child") state names of the Garessus 2019 supplementary deSolve
+    script, whose maternal counterparts drop the `C`.'
+  from: header
+- alias: A10C
+  note: '`A2C`, `A3C`, `A4C`, `A5C`, `A6C`, `A7C`, `A8C`, `A9C`, `A10C`, `A11C`, `A13C`
+    -- the `<state>C` ("child") state names of the Garessus 2019 supplementary deSolve
+    script, whose maternal counterparts drop the `C`.'
+  from: header
+- alias: A11C
+  note: '`A2C`, `A3C`, `A4C`, `A5C`, `A6C`, `A7C`, `A8C`, `A9C`, `A10C`, `A11C`, `A13C`
+    -- the `<state>C` ("child") state names of the Garessus 2019 supplementary deSolve
+    script, whose maternal counterparts drop the `C`.'
+  from: header
+- alias: A13C
+  note: '`A2C`, `A3C`, `A4C`, `A5C`, `A6C`, `A7C`, `A8C`, `A9C`, `A10C`, `A11C`, `A13C`
+    -- the `<state>C` ("child") state names of the Garessus 2019 supplementary deSolve
+    script, whose maternal counterparts drop the `C`.'
+  from: header
+- alias: C
+  note: '`A2C`, `A3C`, `A4C`, `A5C`, `A6C`, `A7C`, `A8C`, `A9C`, `A10C`, `A11C`, `A13C`
+    -- the `<state>C` ("child") state names of the Garessus 2019 supplementary deSolve
+    script, whose maternal counterparts drop the `C`.'
+  from: header
+example_models: Garessus_2019_isoniazid_pbpk.R
+notes: These are the whole-body-PBPK members of the `infant_<canonical>` namespace
+  declared at the head of this section, registered explicitly because `checkModelConventions()`
+  matches compartment names against the enumerated register rather than applying the
+  `infant_` prefix rule mechanically. A dyad model whose infant side is compartmental
+  uses `infant_central` / `infant_peripheral1` instead; a dyad model whose infant
+  side is a PBPK uses this set. `infant_blood` is the infant's systemic blood pool
+  and the denominator of its plasma observable `Cinfant`, exactly as the bare `blood`
+  canonical is for the mother.
+gloss: canonical breastfed-infant whole-body PBPK organ set
+section: Lactation / mother-to-infant dyad namespace

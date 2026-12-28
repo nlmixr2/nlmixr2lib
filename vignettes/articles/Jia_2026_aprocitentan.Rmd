@@ -1,0 +1,431 @@
+---
+title: "Aprocitentan blood-pressure circadian PK/PD (Jia 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aprocitentan blood-pressure circadian PK/PD (Jia 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Jia 2026 builds an integrated pharmacokinetic / pharmacodynamic model to
+optimise dosing of **aprocitentan** -- a dual endothelin receptor antagonist
+for resistant hypertension -- in elderly Chinese patients. The
+pharmacodynamic half links aprocitentan exposure to the 24-hour systolic (SBP)
+and diastolic (DBP) blood-pressure rhythm through a direct-effect sigmoid Emax
+term added to a triple-harmonic circadian baseline.
+
+* Article: <https://doi.org/10.5646/ch.2026.32.e47>
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("Jia_2026_aprocitentan_pd"))
+cat(mod$reference, "\n")
+```
+
+No erratum or correction notice was found for this article (checked
+2026-12-24).
+
+## What this package carries, and what it does not
+
+This package carries **the pharmacodynamic / circadian half only**, as
+`Jia_2026_aprocitentan_pd`. That is a deliberate scope decision.
+
+The drug input in Jia 2026 is a whole-body physiologically based
+pharmacokinetic (PBPK) model built in the proprietary **Open Systems
+Pharmacology Suite (PK-Sim / MoBi 12.1)**. The paper publishes the compound
+card (Table 1: molecular weight, log P, fraction unbound, pKa, solubility,
+intrinsic clearances, transporter turnover numbers, a Weibull dissolution) but
+not a portable ordinary-differential-equation system: the whole-body
+physiology, the partition coefficients ("Rodgers and Rowland model"), the
+cellular permeabilities ("charge-dependent Schmitt method") and the
+organ-level enzyme/transporter distribution are generated inside the platform
+from named methods and its built-in physiology database. No PK-Sim project
+file is deposited, so the PK layer cannot be rebuilt outside the platform.
+
+The pharmacodynamic half, by contrast, is completely specified: equations 2-4
+are printed and all of its parameters are given in Supplementary Table 4.
+Exposure therefore enters this file as the externally supplied covariate
+`CEFFECT` (the aprocitentan plasma concentration, in ug/mL), on the same
+pattern as `Cordes_2016_isoniazid_pd` and
+`Crass_2025_pegcetacoplan_ga_exposureresponse`. There is **no PK in this
+file**; pair it with any aprocitentan PK model that can report a plasma
+concentration. The paper notes aprocitentan reaches its maximum concentration
+about 4-5 hours after an oral dose and has an effective half-life of about
+41 hours, so at steady state its concentration is relatively flat across the
+24-hour cycle.
+
+The structure is
+
+```
+Ecircadian(t) = E0 + sum_i Ai * cos(2*pi/Ti * (TCLOCK - phi_i)),  Ti in {24, 12, 8} h   (Eq. 3)
+Edrug         = Emax * Cp^gamma / (EC50^gamma + Cp^gamma),         Emax < 0             (Eq. 2)
+BP(t)         = Ecircadian(t) + Edrug                                                    (Eq. 4)
+```
+
+for each of the two outputs `sbp` and `dbp`.
+
+# Population
+
+The sigmoid Emax parameters (`Emax`, `EC50`, `gamma`) were estimated against
+ambulatory-blood-pressure-monitoring data from 6 cohorts (n = 760) with
+hypertension and multiracial enrollment: a phase II dose-response study
+(5, 10, 25 and 50 mg once daily for 8 weeks; training) and the phase III
+PRECISION trial (12.5 and 25 mg once daily for 4 weeks; validation). The
+triple-harmonic circadian baseline was fitted by bounded nonlinear least
+squares (`minpack.lm::nlsLM`); for the elderly Chinese resistant-hypertension
+target population its mesor, amplitude and phase parameters were adjusted to
+reported 24-hour blood-pressure profiles of elderly Chinese hypertensive
+patients, while the drug-effect parameters were retained unchanged.
+
+```{r population}
+knitr::kable(
+  tibble::tibble(
+    Item = c("Species", "Disease state", "PD calibration data",
+             "Dose range in calibration", "Circadian baseline", "Variability"),
+    Value = c(
+      "Human",
+      "Hypertension; extrapolated to elderly Chinese resistant hypertension (>= 65 y)",
+      "Ambulatory BP monitoring, 6 cohorts (n = 760), phase II + phase III PRECISION",
+      "5-50 mg QD (phase II); 12.5 and 25 mg QD (phase III)",
+      "Triple-harmonic cosinor adjusted to elderly Chinese 24-hour BP profiles",
+      "None reported for the PD layer; deterministic typical-value model"
+    )
+  )
+)
+```
+
+All blood-pressure variability in Jia 2026's simulations enters through the
+PBPK exposure layer (age physiology, UGT1A1 activity, hepatic impairment),
+which is not ported here; the PD parameters themselves carry no reported
+between-subject variability.
+
+The same information is available programmatically via
+`readModelDb("Jia_2026_aprocitentan_pd")()$population`.
+
+# Source trace
+
+Every value in `ini()` and every equation in `model()`, with its source
+location. The circadian and drug-effect parameters are in Supplementary
+Table 4; the amplitudes `Ai` and potency `EC50` are carried log-transformed,
+the signed phase shifts `phi_i` and the negative `Emax` on the natural scale.
+
+```{r source-trace}
+knitr::kable(
+  tibble::tribble(
+    ~Quantity, ~`SBP`, ~`DBP`, ~Source,
+    "E0 (mesor, mmHg)", "153.5", "87.1", "Suppl Table 4",
+    "A24 (24 h amplitude, mmHg)", "5.99581", "5.36985", "Suppl Table 4",
+    "phi24 (24 h phase shift, h)", "-0.98409", "-0.90017", "Suppl Table 4",
+    "A12 (12 h amplitude, mmHg)", "4.91449", "3.57907", "Suppl Table 4",
+    "phi12 (12 h phase shift, h)", "0.41563", "0.40711", "Suppl Table 4",
+    "A8 (8 h amplitude, mmHg)", "1.67922", "1.10617", "Suppl Table 4",
+    "phi8 (8 h phase shift, h)", "-0.32084", "-0.21315", "Suppl Table 4",
+    "Emax (max effect, mmHg)", "-16", "-11", "Suppl Table 4",
+    "EC50 (ug/mL)", "0.65", "0.65", "Suppl Table 4",
+    "gamma (Hill)", "1.95", "1.95", "Suppl Table 4",
+    "Ecircadian = E0 + sum Ai cos(2 pi/Ti (t - phi_i))", "", "", "Equation 3",
+    "Edrug = Emax Cp^g / (EC50^g + Cp^g)", "", "", "Equation 2",
+    "BP = Ecircadian + Edrug", "", "", "Equation 4",
+    "CEFFECT = aprocitentan plasma conc (ug/mL)", "", "", "Methods, PBPK model",
+    "TCLOCK = wall-clock hour (0-24)", "", "", "Equation 3 (t)"
+  )
+)
+```
+
+Aprocitentan molecular weight is 546.20 g/mol (Table 1), so the `EC50` of
+0.65 ug/mL is 1.19 umol/L and `CEFFECT` must be supplied on the ug/mL scale.
+
+# Structural validation
+
+There is no dose and no absorption-distribution-elimination profile in this
+model, so non-compartmental analysis is not an applicable validation and PKNCA
+is deliberately not used here. The checks below are the algebraic-model
+equivalents: exact identities of the circadian baseline and the sigmoid Emax
+term. All are deterministic -- there is no simulated cohort and no drawn random
+effect anywhere in this vignette -- so exact tolerances are appropriate and are
+used.
+
+```{r helper}
+th <- mod$theta
+
+# Solve the PD model at a given clock time (h) and aprocitentan plasma
+# concentration (ug/mL). Returns a one-row data frame with sbp and dbp (mmHg).
+bp_at <- function(tclock, ceffect) {
+  ev <- data.frame(id = 1L, time = tclock, TCLOCK = tclock,
+                   CEFFECT = ceffect, evid = 0L)
+  rxode2::rxSolve(mod, ev, returnType = "data.frame")
+}
+
+# Hand-coded circadian baseline (Eq. 3), independent of rxode2.
+baseline <- function(tclock, out = c("sbp", "dbp")) {
+  out <- match.arg(out)
+  g <- function(p) th[[paste0(p, "_", out)]]
+  exp(g("lrbase")) +
+    exp(g("lamp24")) * cos(2 * pi / 24 * (tclock - g("tacro24"))) +
+    exp(g("lamp12")) * cos(2 * pi / 12 * (tclock - g("tacro12"))) +
+    exp(g("lamp8")) * cos(2 * pi / 8 * (tclock - g("tacro8")))
+}
+```
+
+## 1. Drug-free output reproduces the circadian baseline
+
+With `CEFFECT = 0` the sigmoid Emax term is exactly zero, so each output must
+equal its hand-coded cosinor baseline at every clock time.
+
+```{r baseline-identity}
+grid <- seq(0, 24, by = 0.25)
+free <- do.call(rbind, lapply(grid, bp_at, ceffect = 0))
+
+stopifnot(
+  isTRUE(all.equal(free$sbp, baseline(grid, "sbp"), tolerance = 1e-8)),
+  isTRUE(all.equal(free$dbp, baseline(grid, "dbp"), tolerance = 1e-8))
+)
+c(max_abs_sbp_err = max(abs(free$sbp - baseline(grid, "sbp"))),
+  max_abs_dbp_err = max(abs(free$dbp - baseline(grid, "dbp"))))
+```
+
+## 2. The 24-hour mean of the baseline is the mesor E0
+
+Each cosine harmonic completes a whole number of cycles over 24 h, so its
+average vanishes and the daily mean of the drug-free baseline equals `E0`
+exactly. Averaging over an evenly spaced grid that spans one full period (here
+240 points on [0, 24)) makes the harmonic sums vanish to machine precision.
+
+```{r mesor}
+tt <- (0:239) / 10 # 0, 0.1, ..., 23.9 h: one full 24 h period
+mean_free <- do.call(rbind, lapply(tt, bp_at, ceffect = 0))
+
+stopifnot(
+  isTRUE(all.equal(mean(mean_free$sbp), exp(th[["lrbase_sbp"]]), tolerance = 1e-9)),
+  isTRUE(all.equal(mean(mean_free$dbp), exp(th[["lrbase_dbp"]]), tolerance = 1e-9))
+)
+c(mean_sbp = mean(mean_free$sbp), E0_sbp = exp(th[["lrbase_sbp"]]),
+  mean_dbp = mean(mean_free$dbp), E0_dbp = exp(th[["lrbase_dbp"]]))
+```
+
+## 3. The baseline is 24-hour periodic
+
+```{r periodicity}
+a <- do.call(rbind, lapply(c(2, 7, 13, 19), bp_at, ceffect = 0))
+b <- do.call(rbind, lapply(c(2, 7, 13, 19) + 24, bp_at, ceffect = 0))
+stopifnot(
+  isTRUE(all.equal(a$sbp, b$sbp, tolerance = 1e-8)),
+  isTRUE(all.equal(a$dbp, b$dbp, tolerance = 1e-8))
+)
+```
+
+## 4. Half-maximal drug effect sits at EC50
+
+At `CEFFECT = EC50` the sigmoid delivers exactly half of `Emax`, so the drug
+lowers SBP by 8 mmHg and DBP by 5.5 mmHg relative to the baseline, at any clock
+time.
+
+```{r half-max}
+ec50 <- exp(th[["lec50_sbp"]]) # 0.65 ug/mL, shared across outputs
+drop_sbp <- baseline(8, "sbp") - bp_at(8, ec50)$sbp
+drop_dbp <- baseline(8, "dbp") - bp_at(8, ec50)$dbp
+
+stopifnot(
+  isTRUE(all.equal(drop_sbp, -th[["emax_sbp"]] / 2, tolerance = 1e-8)),
+  isTRUE(all.equal(drop_dbp, -th[["emax_dbp"]] / 2, tolerance = 1e-8))
+)
+c(sbp_drop = drop_sbp, expected = -th[["emax_sbp"]] / 2,
+  dbp_drop = drop_dbp, expected_dbp = -th[["emax_dbp"]] / 2)
+```
+
+## 5. Saturating exposure approaches Emax
+
+As the concentration grows, the fall in each pressure must approach the full
+`Emax` from below and never exceed it.
+
+```{r saturation}
+cc <- c(1, 5, 20, 100)
+sat_sbp <- vapply(cc, function(x) baseline(8, "sbp") - bp_at(8, x)$sbp, numeric(1))
+sat_dbp <- vapply(cc, function(x) baseline(8, "dbp") - bp_at(8, x)$dbp, numeric(1))
+
+stopifnot(
+  all(diff(sat_sbp) > 0), all(sat_sbp < -th[["emax_sbp"]]),
+  sat_sbp[length(sat_sbp)] > -th[["emax_sbp"]] - 0.1,
+  all(diff(sat_dbp) > 0), all(sat_dbp < -th[["emax_dbp"]])
+)
+tibble::tibble(`CEFFECT (ug/mL)` = cc, `SBP fall (mmHg)` = sat_sbp,
+               `DBP fall (mmHg)` = sat_dbp) |>
+  knitr::kable(digits = 3)
+```
+
+## 6. The published blood-pressure reductions are internally consistent
+
+Because `EC50` and `gamma` are shared between the two endpoints, at any single
+concentration the DBP effect is a fixed fraction `Emax_dbp / Emax_sbp = 11/16`
+of the SBP effect. Jia 2026's headline reductions obey this ratio: 13.04/8.97
+mmHg in the general elderly Chinese cohort and 13.63/9.37 mmHg with mild
+hepatic impairment (Child-Pugh A).
+
+```{r reported-reductions}
+ratio <- th[["emax_dbp"]] / th[["emax_sbp"]] # 11/16 = 0.6875
+
+# The ratio is exact for any concentration (shared EC50 and gamma).
+for (x in c(0.3, 0.65, 1.4, 5)) {
+  e_sbp <- bp_at(8, x)$sbp - baseline(8, "sbp")
+  e_dbp <- bp_at(8, x)$dbp - baseline(8, "dbp")
+  stopifnot(isTRUE(all.equal(e_dbp / e_sbp, ratio, tolerance = 1e-8)))
+}
+
+# The paper's two reported SBP/DBP reduction pairs match that ratio within
+# rounding, and the DBP reduction implied by each reported SBP reduction
+# reproduces the paper's DBP value.
+reported <- tibble::tribble(
+  ~cohort, ~sbp_red, ~dbp_red,
+  "Elderly Chinese RH", 13.04, 8.97,
+  "+ mild hepatic impairment", 13.63, 9.37
+) |>
+  mutate(implied_dbp = sbp_red * ratio)
+
+stopifnot(
+  all(abs(reported$dbp_red / reported$sbp_red - ratio) < 0.002),
+  all(abs(reported$implied_dbp - reported$dbp_red) < 0.03)
+)
+reported |>
+  rename("Cohort" = cohort, "SBP reduction" = sbp_red,
+         "DBP reduction" = dbp_red, "DBP implied by 11/16 ratio" = implied_dbp) |>
+  knitr::kable(digits = 3)
+```
+
+The effective steady-state concentration consistent with those reductions is
+the one at which the SBP effect reaches 13.04 of the 16 mmHg maximum.
+
+```{r effective-conc}
+frac <- 13.04 / -th[["emax_sbp"]] # fraction of Emax
+gamma <- th[["hill_sbp"]]
+cp_eff <- ec50 * (frac / (1 - frac))^(1 / gamma)
+
+# Solving the model at cp_eff reproduces both reported reductions.
+e <- bp_at(8, cp_eff)
+stopifnot(
+  isTRUE(all.equal(baseline(8, "sbp") - e$sbp, 13.04, tolerance = 1e-6)),
+  isTRUE(all.equal(baseline(8, "dbp") - e$dbp, 8.97, tolerance = 0.01))
+)
+c(`effective CEFFECT (ug/mL)` = cp_eff, `= umol/L` = cp_eff * 1000 / 546.20)
+```
+
+# Circadian baseline and drug effect
+
+## 24-hour blood-pressure rhythm (drug-free)
+
+```{r fig-baseline, fig.cap = "Drug-free 24-hour systolic and diastolic blood-pressure rhythm of the elderly Chinese resistant-hypertension population (Jia 2026 equation 3, Supplementary Table 4). The dashed lines mark the mesor E0."}
+rhythm <- tibble::tibble(TCLOCK = seq(0, 24, by = 0.1)) |>
+  mutate(SBP = baseline(TCLOCK, "sbp"), DBP = baseline(TCLOCK, "dbp")) |>
+  pivot_longer(c(SBP, DBP), names_to = "output", values_to = "bp")
+
+mesors <- tibble::tibble(
+  output = c("SBP", "DBP"),
+  E0 = c(exp(th[["lrbase_sbp"]]), exp(th[["lrbase_dbp"]]))
+)
+
+ggplot(rhythm, aes(TCLOCK, bp, colour = output)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(data = mesors, aes(yintercept = E0, colour = output),
+             linetype = "dashed") +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(x = "Clock time (h)", y = "Blood pressure (mmHg)", colour = NULL,
+       title = "Aprocitentan model: 24-hour circadian BP baseline") +
+  theme_bw()
+```
+
+## Sigmoid Emax exposure-response (Eq. 2)
+
+```{r fig-sigmoid, fig.cap = "Aprocitentan-induced reduction in systolic and diastolic blood pressure against plasma concentration (equation 2). The dashed line marks the shared EC50 of 0.65 ug/mL."}
+sig <- tibble::tibble(Cp = 10^seq(-2, 1.5, length.out = 200)) |>
+  mutate(
+    SBP = -th[["emax_sbp"]] * Cp^th[["hill_sbp"]] /
+      (exp(th[["lec50_sbp"]])^th[["hill_sbp"]] + Cp^th[["hill_sbp"]]),
+    DBP = -th[["emax_dbp"]] * Cp^th[["hill_dbp"]] /
+      (exp(th[["lec50_dbp"]])^th[["hill_dbp"]] + Cp^th[["hill_dbp"]])
+  ) |>
+  pivot_longer(c(SBP, DBP), names_to = "output", values_to = "fall")
+
+ggplot(sig, aes(Cp, fall, colour = output)) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = exp(th[["lec50_sbp"]]), linetype = "dashed",
+             colour = "grey40") +
+  scale_x_log10() +
+  labs(x = "Aprocitentan plasma concentration (ug/mL)",
+       y = "Blood-pressure reduction (mmHg)", colour = NULL,
+       title = "Aprocitentan model: direct-effect sigmoid Emax") +
+  theme_bw()
+```
+
+## Integrated 24-hour profile under treatment
+
+An illustration of equation 4: the drug-free rhythm against the integrated
+profile at the effective steady-state concentration that reproduces the paper's
+reported 13.04 / 8.97 mmHg reductions. Aprocitentan's long half-life makes its
+steady-state concentration nearly flat over the day, so the drug effect is
+represented as a constant here; a user with an aprocitentan PK model can supply
+a time-varying `CEFFECT` instead.
+
+```{r fig-integrated, fig.width = 7, fig.height = 5, fig.cap = "Drug-free (solid) versus treated (dashed) 24-hour blood-pressure profiles. The treated profile uses the effective steady-state concentration consistent with Jia 2026's reported reductions."}
+treated <- do.call(rbind, lapply(seq(0, 24, by = 0.1), bp_at, ceffect = cp_eff))
+prof <- bind_rows(
+  tibble::tibble(TCLOCK = seq(0, 24, by = 0.1),
+                 SBP = baseline(TCLOCK, "sbp"), DBP = baseline(TCLOCK, "dbp"),
+                 arm = "Drug-free baseline"),
+  tibble::tibble(TCLOCK = treated$TCLOCK, SBP = treated$sbp, DBP = treated$dbp,
+                 arm = "Aprocitentan (effective conc.)")
+) |>
+  pivot_longer(c(SBP, DBP), names_to = "output", values_to = "bp")
+
+ggplot(prof, aes(TCLOCK, bp, colour = output, linetype = arm)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(x = "Clock time (h)", y = "Blood pressure (mmHg)",
+       colour = NULL, linetype = NULL,
+       title = "Aprocitentan model: 24-hour BP, treated vs untreated") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **The PBPK layer is not ported.** Aprocitentan PK is a proprietary PK-Sim /
+  MoBi whole-body model with no deposited project file (above). No PK is
+  implied by this file; `CEFFECT` (aprocitentan plasma concentration, ug/mL)
+  must be supplied by the user, for example from a published aprocitentan PK
+  model. Set `CEFFECT = 0` for the drug-free circadian baseline.
+* **Supplementary Table 4 is the parameter source.** The numeric values were
+  read from the Supplementary Table 4 image (embedded in the article's
+  supplementary Word file), whose rows give E0, A24/A12/A8, phi24/phi12/phi8,
+  Emax, EC50 and gamma separately for SBP and DBP. `EC50` (0.65 ug/mL) and
+  `gamma` (1.95) are identical for the two endpoints in the table; they are
+  kept as separate per-output parameters here to mirror the table rows.
+* **Circadian baseline population.** The mesor, amplitude and phase parameters
+  in Supplementary Table 4 are the elderly-Chinese-adapted values used for the
+  paper's target-population simulations (Methods, "Extrapolation"); the
+  drug-effect parameters were retained unchanged from the reference-population
+  fit. The high systolic mesor (153.5 mmHg) reflects the uncontrolled
+  resistant-hypertension target population.
+* **Clock time enters as `TCLOCK`.** The circadian baseline is a function of
+  the wall-clock hour (equation 3), supplied as the covariate `TCLOCK`; the
+  cosine sum is periodic so `TCLOCK` need not be wrapped into [0, 24). The
+  administration-time optimisation the paper performs (its midday 12:24
+  candidate) acts only through the shape of the supplied `CEFFECT` trajectory,
+  not through the baseline.
+* **No variability and no residual error.** Jia 2026 simulates deterministic
+  typical-value profiles and reports no integrated residual-error model (only
+  the circadian least-squares fit RMSE: 0.834 mmHg for SBP and 0.771 mmHg for
+  DBP), so there are no eta terms and `addSd_sbp` / `addSd_dbp` are fixed at 0.
+* **Sensitivity and optimisation analyses are not reproduced.** The paper's
+  Morris global sensitivity analysis and its dosing-time objective function
+  (`OFV = 0.7 * BPmax + 0.3 * BPV`) operate on the full PBPK/PD platform model
+  and the PBPK-derived exposure, which are outside this PD-only file.
+```

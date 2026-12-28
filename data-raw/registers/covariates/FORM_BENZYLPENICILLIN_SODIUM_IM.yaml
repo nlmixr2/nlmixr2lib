@@ -1,0 +1,19 @@
+names:
+- FORM_BENZYLPENICILLIN_SODIUM_IM
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the observation follows intramuscular sodium benzylpenicillin (Geepenil);
+  0 = it follows intravenous sodium or potassium benzylpenicillin or another of the
+  intramuscular products. Per-observation-record indicator: a horse in a crossover
+  carries 1 on its sodium-benzylpenicillin occasion and 0 on its other occasion.'
+reference_category: 0 (intravenous soluble sodium or potassium benzylpenicillin, the
+  reference observation block).
+example_models: Lallemand_2023_benzylpenicillin_horse.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. Mutually exclusive
+  with `FORM_BENZYLPENICILLIN_PROCAINE`, `FORM_BENZYLPENICILLIN_PROCAINE_BENZATHINE`
+  and `FORM_BENZYLPENICILLIN_PENETHAMATE`; when all four are 0 the record is an intravenous
+  observation.
+gloss: canonical for the intramuscular sodium benzylpenicillin solution observation-block
+  indicator
+section: Formulation / assay / study

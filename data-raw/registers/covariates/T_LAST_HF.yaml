@@ -1,0 +1,30 @@
+names:
+- T_LAST_HF
+type: continuous
+scope: general
+units: days
+description: Time elapsed between the subject's most recent heart-failure event (urgent
+  HF visit or HF hospitalization) and randomization, carried as a per-subject baseline
+  covariate of disease recency. Supply the continuous time; a subject with no prior
+  heart-failure event (or no information) takes a sentinel value above every band
+  used by the model (e.g. 9999 days), which places them in the reference category.
+  The source paper bands this time (for example <= 7, 7-90, 90-180, 180-270, 270-365,
+  365-730, > 730 days), and different endpoints apply the effect over different bands,
+  so the model code applies the paper's banding thresholds to the continuous value.
+source_aliases:
+- alias: HFE
+  note: '`HFE` -- Eissing 2027 FINEARTS-HF NONMEM control streams (integer band codes
+    1-7 with -0.999 = none/missing).'
+  from: bullet
+example_models:
+- Eissing_2027_finerenone_potassium.R
+- Eissing_2027_finerenone_ntprobnp.R
+- Eissing_2027_finerenone_cvrtte.R
+notes: 'Reference: no prior heart-failure event / timing beyond the model''s banded
+  window (encode as a sentinel value above all bands). Member of the `T_<event>` time-since-event
+  family (`T_ABT`, `T_NUT_SUPP`, `T_ECMO`, `T_POST_HEMODIAL`). A continuous time-since-event
+  column rather than a set of band indicators so that one canonical serves the several
+  per-endpoint bandings a dose-exposure-response paper uses; the per-model `notes`
+  record which bands carry which effect.'
+gloss: canonical for time since the last heart-failure event prior to randomization
+section: Renal-replacement-therapy (RRT) family -- section-header policy

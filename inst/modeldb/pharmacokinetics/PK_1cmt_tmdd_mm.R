@@ -34,7 +34,7 @@ PK_1cmt_tmdd_mm <- function() {
 
     # Saturable (target-mediated) elimination
     lvmax     <- log(0.1);  label("Maximum target-mediated elimination rate (mg/L/day)")  # Gibiansky 2008 Eq 10 (V_m = k_int * R0); generic TMDD default
-    lKm     <- log(1.1);  label("MM constant for target-mediated elimination (mg/L)")   # Gibiansky 2008 Eq 10 (K_m approx Kss)
+    lkm     <- log(1.1);  label("MM constant for target-mediated elimination (mg/L)")   # Gibiansky 2008 Eq 10 (K_m approx Kss)
 
     # IIV (generic archetype; single eta on each of CL, Vc, Ka)
     etalcl ~ 0.09
@@ -52,7 +52,7 @@ PK_1cmt_tmdd_mm <- function() {
     vc   <- exp(lvc + etalvc)
     kel  <- cl / vc
     vmax   <- exp(lvmax)
-    km   <- exp(lKm)
+    km   <- exp(lkm)
 
     # central holds total drug amount; Cc is concentration in mg/L.
     Cc <- central / vc
