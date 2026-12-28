@@ -3258,6 +3258,8 @@ navbar:
         href: articles/Melander_2025_cetirizine.html
       - text: "Cetirizine (Pitsiu 2004)"
         href: articles/Pitsiu_2004_cetirizine.html
+      - text: "Cetirizine dog (Ekstrand 2018)"
+        href: articles/Ekstrand_2018_cetirizine_dog.html
       - text: "Cetuximab (Dirks 2008)"
         href: articles/Dirks_2008_cetuximab.html
       - text: "Cetuximab (Grisic 2020)"
@@ -18286,6 +18288,7 @@ articles:
   - articles/Eissing_2027_finerenone
   - articles/Ekhart_2008_carboplatin
   - articles/Ekobena_2025_bictegravir
+  - articles/Ekstrand_2018_cetirizine_dog
   - articles/Ekstrand_2026_cannabinoids_horse
   - articles/Ekstrand_2026_trimethoprim_sulfonamides_dog
   - articles/ElHewaity_2014_cefquinome

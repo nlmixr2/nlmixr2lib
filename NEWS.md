@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Huang 2018 tylosin ([doi:10.1186/s12917-018-1645-3](https://doi.org/10.1186/s12917-018-1645-3)) -- healthy and *Streptococcus suis*-infected pigs (intramuscular PK and ex vivo sigmoid Emax PK/PD).
+- Add Ekstrand 2018 cetirizine PK ([doi:10.1186/s13028-018-0431-3](https://doi.org/10.1186/s13028-018-0431-3)) -- healthy female Beagle dogs given 2-4 mg/kg orally once daily for 3 days.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
