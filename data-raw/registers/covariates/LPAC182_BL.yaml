@@ -1,0 +1,23 @@
+names:
+- LPAC182_BL
+type: continuous
+scope: specific
+units: (ratio)
+description: 'Per-subject baseline (pre-dose) plasma lysophosphatidic acid C18:2 (LPA
+  C18:2, the most abundant plasma LPA species: an 18-carbon fatty-acid side chain
+  with two unsaturated bonds). Time-fixed per subject. Used both as the baseline of
+  a turnover-free inhibitory PD model and as a covariate on its potency and efficacy.
+  Units: peak-area ratio (LPA C18:2 / LPA C17:0 internal standard); document per model
+  via `covariateData[[LPAC182_BL]]$units`. The Taneja 2019 LC-MS/MS assay is non-quantitative
+  because of endogenous LPA, so the value is a unitless ratio, not a molar concentration.'
+example_models: Taneja_2019_glpg1690.R
+notes: 'Reference: used with power scaling `(LPAC182_BL / ref)^exponent` and linear-deviation
+  forms `e * (LPAC182_BL - ref)`. Reference value observed: 0.36 (Taneja 2019 Sect.
+  2.3.9, the typical baseline of its typical-patient simulations). Follows the `<ANALYTE>_BL`
+  baseline shape ([[D25OH_BL]], [[GLN_BL]], [[PKK_BL]], [[FERRITIN_BL]]). Named for
+  the specific lipid species because the assay measures only LPA C18:2; a model driven
+  by total LPA or by another species (C16:0, C18:1, C20:4) needs its own canonical.
+  Because the value is an assay-specific peak-area ratio, it is not transferable between
+  laboratories without recalibration.'
+gloss: canonical for baseline plasma lysophosphatidic acid C18:2
+section: Pulmonary / lung-disease biomarkers

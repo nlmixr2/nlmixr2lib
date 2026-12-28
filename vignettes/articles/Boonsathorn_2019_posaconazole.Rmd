@@ -1,0 +1,579 @@
+---
+title: "Posaconazole (Boonsathorn 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Posaconazole (Boonsathorn 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Boonsathorn_2019_posaconazole"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Boonsathorn_2019_posaconazole"))$description`
+* Article: [Clin Pharmacokinet 2019;58(1):53-61](https://doi.org/10.1007/s40262-018-0658-1)
+  (open access, PMC6326087)
+* Supplement: Electronic Supplementary Material 1, the NONMEM control stream
+  "with values set to final estimates"
+* Correction: [Clin Pharmacokinet 2019;58(1):141](https://doi.org/10.1007/s40262-018-0722-x),
+  which changes only the Open Access licence wording (CC BY-NC 4.0 to CC BY 4.0);
+  no model value is affected.
+
+# Population
+
+Boonsathorn et al. analysed 338 posaconazole plasma concentrations from 117
+immunocompromised children (43 male, 74 female) treated at a single tertiary
+paediatric hospital in London between January 2010 and December 2016. The data
+were routine therapeutic drug monitoring samples, mostly pre-dose troughs
+(median 6.52 h after the dose, range 0.02-24.78 h). Median age was 5.7 years
+(range 0.5-18.5) and median weight 17.8 kg (range 6.05-74.8). Most patients were
+bone marrow transplant recipients (87), with 6 haematology, 17 immunology and 7
+other patients. Doses ranged from 32 to 630 mg per administration (median 200 mg;
+84-921 mg/m^2), given 1-4 times a day; 326 of the 338 samples followed an oral
+suspension dose and the rest a delayed-release tablet. Diarrhoea was present at
+20 percent of samples, a proton pump inhibitor (PPI) was co-administered at 68
+percent and an H2-receptor antagonist at 32 percent (Boonsathorn 2019 Table 1,
+PK patients column).
+
+The same information is available programmatically via
+`readModelDb("Boonsathorn_2019_posaconazole")()$population`.
+
+# Source trace
+
+Every value is taken from the NONMEM control stream in the Electronic
+Supplementary Material (ESM), which the authors state carries the final
+estimates; each agrees with Table 2 of the paper to the printed precision.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F at 70 kg) | log(14.9512) L/h | ESM `$THETA(1)`; Table 2 14.95 L/h |
+| `lvc` (V/F at 70 kg) | log(201.68) L | ESM `$THETA(2)`; Table 2 201.7 L |
+| `lka_susp` | fixed(log(0.197)) 1/h | ESM `$THETA(3)` FIX; Table 2; Results (from Ezzet et al.) |
+| `lka_tablet` | fixed(log(0.588)) 1/h | ESM `$THETA(4)` FIX; Table 2; Results (from Petitcollin et al.) |
+| `e_wt_cl`, `e_wt_vc`, `e_wt_ka` | 0.75, 1, -0.25 (fixed) | Methods, Population-Pharmacokinetic Modelling; ESM `$PK` |
+| `lfdepot` (Ftab) | fixed(log(1)) | Methods ("fixed to 1") |
+| `lfdepot_dose50` (beta_dose) | log(99.0449) mg/m^2 | ESM `$THETA(5)` 'D50'; Table 2 99 mg/m^2 |
+| `e_ae_diarrhea_fdepot` (theta_D) | -0.332839 | ESM `$THETA(6)`; Table 2 -0.33 |
+| `e_conmed_ppi_fdepot` (theta_P) | -0.416551 | ESM `$THETA(7)`; Table 2 -0.42 |
+| `etalcl` | 0.400179 (variance) | ESM `$OMEGA`; Table 2 IIV 63 %CV = 100 sqrt(0.400179) |
+| `propSd` | 0.47287 | sqrt(ESM `$SIGMA` 0.223604); Table 2 47.29 %CV |
+| `addSd` | 0.12740 mg/L | sqrt(ESM `$SIGMA` 0.0162301); Table 2 prints 0.02 (see Assumptions) |
+| CL/F, V/F, ka allometry | `(WT/70)^e` | ESM `$PK` `TVCL`, `TVVC`, `TVKA` |
+| Suspension F | `1 - D/(D + beta_dose)`, D = dose/BSA | Methods equation; ESM `$PK` `DOSF`, `TVF1` |
+| Diarrhoea / PPI on suspension F | `(1 + theta)` multipliers | ESM `$PK` `F1DIARRHOEA`, `F1PPI` |
+| One compartment, first-order absorption | `d/dt(depot)`, `d/dt(central)` | Methods; ESM `ADVAN2 TRANS1` |
+| Residual error | `Cc ~ add(addSd) + prop(propSd)` | ESM `$ERROR` `Y = IPRED*(1 + EPS(1)) + EPS(2)` |
+
+# Bioavailability of the suspension against the Discussion
+
+The Discussion gives a worked example: a 1-year-old child with a body surface
+area of 0.5 m^2 taking 100, 200 or 400 mg of suspension has a relative
+bioavailability of 0.33, 0.2 or 0.11. Rather than read the model's `f_dose`
+back, the check below recovers the bioavailability from exposure: at steady
+state the area under the curve over one dosing interval equals
+`F * Dose / CL`, so `F = AUCtau * CL / Dose`. The AUC comes from PKNCA on a
+dense typical-value profile (between-subject variability removed), with a
+tablet dose as the F = 1 reference. A weight of 9.6 kg is assumed for the
+1-year-old; it changes CL, V and ka but cancels from the recovered F.
+
+```{r f-check}
+mod <- readModelDb("Boonsathorn_2019_posaconazole")
+mod_typ <- rxode2::zeroRe(mod)
+
+tau <- 6
+f_cases <- tibble::tribble(
+  ~group,              ~amt, ~FORM_TABLET,
+  "Tablet 100 mg",      100, 1L,
+  "Suspension 100 mg",  100, 0L,
+  "Suspension 200 mg",  200, 0L,
+  "Suspension 400 mg",  400, 0L
+) |>
+  mutate(id = row_number())
+
+obs_times <- seq(0, tau, by = 0.05)
+f_events <- bind_rows(
+  f_cases |> mutate(time = 0, evid = 1L, cmt = "depot", ii = tau, ss = 1L),
+  tidyr::crossing(f_cases, time = obs_times) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", ii = 0, ss = 0L)
+) |>
+  mutate(
+    WT = 9.6, BSA = 0.5, AE_DIARRHEA = 0L, CONMED_PPI = 0L,
+    DOSE_POSACONAZOLE_MG = ave(amt, id, FUN = max)
+  ) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, cmt, ii, ss, everything())
+
+f_sim <- rxode2::rxSolve(
+  mod_typ, events = f_events, keep = "group",
+  rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10, ssAtol = 1e-12
+) |>
+  as.data.frame()
+stopifnot(!anyNA(f_sim$Cc))
+
+f_conc <- f_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, group)
+f_dose <- f_events |>
+  filter(evid == 1) |>
+  select(id, time, amt, group)
+f_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(f_conc, Cc ~ time | group + id),
+  PKNCA::PKNCAdose(f_dose, amt ~ time | group + id),
+  intervals = data.frame(start = 0, end = tau, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+))
+
+cl_typ <- f_sim |> distinct(id, cl)
+f_tab <- as.data.frame(f_nca$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, group, auclast = PPORRES) |>
+  left_join(cl_typ, by = "id") |>
+  left_join(f_cases |> select(id, amt, FORM_TABLET), by = "id") |>
+  mutate(
+    F_recovered = auclast * cl / amt,
+    F_closed_form = ifelse(FORM_TABLET == 1, 1, 1 - (amt / 0.5) / (amt / 0.5 + 99.0449)),
+    F_published = c(1, 0.33, 0.2, 0.11)[id]
+  )
+
+f_tab |>
+  select(group, F_recovered, F_closed_form, F_published) |>
+  mutate(across(where(is.numeric), \(x) signif(x, 4))) |>
+  rename(
+    "Dose" = group,
+    "F from PKNCA AUCtau" = F_recovered,
+    "F closed form" = F_closed_form,
+    "F, Boonsathorn 2019 Discussion" = F_published
+  ) |>
+  knitr::kable(caption = "Suspension bioavailability relative to the tablet for a child with BSA 0.5 m^2.")
+
+stopifnot(
+  # Same drawn parameters on both sides: pure numerical error, so a tight bound.
+  max(abs(f_tab$F_recovered / f_tab$F_closed_form - 1)) < 1e-3,
+  # The paper's two-decimal values.
+  max(abs(round(f_tab$F_recovered, 2) - f_tab$F_published)) < 0.006
+)
+```
+
+# Virtual cohorts
+
+The original data are not public. For the target-attainment simulations the
+authors resampled weight and age from their own dataset; here each age group
+draws age uniformly within the group, takes median weight and height for that
+age from an approximate sex-pooled growth-reference table, and adds a shared
+z-score (13 percent coefficient of variation on weight, 4 percent on height).
+Body surface area uses the Mosteller formula, `sqrt(WT * HT / 3600)`; the
+paper does not state which formula built its BSA column.
+
+```{r cohort}
+growth <- tibble::tribble(
+  ~age, ~wt_med, ~ht_med,
+  0.5,   7.6,  66,
+  1,     9.6,  75,
+  1.5,  10.9,  81.5,
+  2,    12.2,  87,
+  3,    14.3,  95,
+  4,    16.3, 102,
+  5,    18.3, 109,
+  6,    20.5, 115,
+  7,    22.9, 121,
+  8,    25.6, 127,
+  9,    28.6, 132,
+  10,   32.0, 138,
+  11,   35.6, 143,
+  12,   39.9, 149,
+  13,   45.0, 156
+)
+
+age_groups <- tibble::tribble(
+  ~age_group,       ~age_lo, ~age_hi,
+  "age 6 mo - 2 y",    0.5,    2,
+  "age 2 - 6 y",       2,      7,
+  "age 7 - 12 y",      7,     13
+)
+
+draw_demographics <- function(n, age_lo, age_hi) {
+  age <- runif(n, age_lo, age_hi)
+  z <- rnorm(n)
+  wt <- approx(growth$age, growth$wt_med, xout = age)$y * exp(0.13 * z)
+  ht <- approx(growth$age, growth$ht_med, xout = age)$y * (1 + 0.04 * z)
+  tibble(AGE = age, WT = wt, BSA = sqrt(wt * ht / 3600))
+}
+
+# One trough per subject: an ss = 1 dose at time 0 with ii = tau, observed at
+# time tau, which is the steady-state pre-dose concentration.
+make_trough_arm <- function(n, age_lo, age_hi, amt, tau, form_tablet, diarrhea,
+                            ppi, id_offset) {
+  demo <- draw_demographics(n, age_lo, age_hi) |>
+    mutate(id = id_offset + seq_len(n))
+  dose <- demo |>
+    mutate(time = 0, evid = 1L, amt = amt, cmt = "depot", ii = tau, ss = 1L)
+  obs <- demo |>
+    mutate(time = tau, evid = 0L, amt = 0, cmt = "central", ii = 0, ss = 0L)
+  bind_rows(dose, obs) |>
+    mutate(
+      FORM_TABLET = form_tablet,
+      AE_DIARRHEA = diarrhea,
+      CONMED_PPI = ppi,
+      DOSE_POSACONAZOLE_MG = amt[evid == 1L][match(id, id[evid == 1L])]
+    ) |>
+    arrange(id, time) |>
+    select(id, time, evid, amt, cmt, ii, ss, everything())
+}
+
+scenarios <- tibble::tribble(
+  ~scenario,          ~FORM_TABLET, ~AE_DIARRHEA, ~CONMED_PPI,
+  "Tablet",                     1L,           0L,          0L,
+  "Susp",                       0L,           0L,          0L,
+  "Susp+PPI",                   0L,           0L,          1L,
+  "Susp+Diarr",                 0L,           1L,          0L,
+  "Susp+PPI+Diarr",             0L,           1L,          1L
+)
+```
+
+# Probability of target attainment quoted in the Results
+
+The Results quote steady-state trough target attainment for six regimens
+(treatment target trough above 1 mg/L, prophylaxis target above 0.7 mg/L).
+Each arm below has 200 virtual patients with between-subject variability. The
+paper does not say whether its simulated troughs include residual error. The
+primary comparison uses the simulated observation (`sim`, individual
+prediction plus the combined additive and proportional residual error, which
+is what a NONMEM simulation of `Y` returns); the attainment of the individual
+prediction `Cc` alone is shown alongside. With residual error the suspension
+arms agree with the published values to within a few percentage points; without
+it, attainment is higher wherever it is above one half.
+
+```{r pta-text}
+rxode2::rxSetSeed(20190101)
+set.seed(20190101)
+n_arm <- 200L
+text_arms <- tibble::tribble(
+  ~arm,                                      ~age_group,       ~amt, ~tau, ~scenario,        ~pta1, ~pta07,
+  "7-12 y, tablet 300 mg once daily",        "age 7 - 12 y",    300,  24, "Tablet",          24,    33,
+  "7-12 y, tablet 100 mg 3 times daily",     "age 7 - 12 y",    100,   8, "Tablet",          44,    59,
+  "7-12 y, tablet 200 mg 3 times daily",     "age 7 - 12 y",    200,   8, "Tablet",          72,    80,
+  "6 mo-2 y, suspension 200 mg 4 times daily", "age 6 mo - 2 y", 200,  6, "Susp",            68,    80,
+  "6 mo-2 y, suspension 200 mg 4 times daily, diarrhoea + PPI", "age 6 mo - 2 y", 200, 6, "Susp+PPI+Diarr", 29, 44,
+  "6 mo-2 y, suspension 400 mg 4 times daily, diarrhoea + PPI", "age 6 mo - 2 y", 400, 6, "Susp+PPI+Diarr", 33, 48
+) |>
+  left_join(age_groups, by = "age_group") |>
+  left_join(scenarios, by = "scenario")
+
+text_events <- bind_rows(lapply(seq_len(nrow(text_arms)), function(i) {
+  a <- text_arms[i, ]
+  make_trough_arm(n_arm, a$age_lo, a$age_hi, a$amt, a$tau, a$FORM_TABLET,
+                  a$AE_DIARRHEA, a$CONMED_PPI, id_offset = (i - 1L) * n_arm) |>
+    mutate(arm = a$arm)
+}))
+stopifnot(!anyDuplicated(text_events[text_events$evid == 1L, "id"]))
+
+text_sim <- rxode2::rxSolve(mod, events = text_events, keep = "arm",
+                            maxsteps = 500000L) |>
+  as.data.frame()
+stopifnot(!anyNA(text_sim$Cc), nrow(text_sim) == nrow(text_arms) * n_arm)
+
+text_pta <- text_sim |>
+  group_by(arm) |>
+  summarise(
+    sim1 = 100 * mean(sim > 1), sim07 = 100 * mean(sim > 0.7),
+    ipred1 = 100 * mean(Cc > 1), ipred07 = 100 * mean(Cc > 0.7),
+    .groups = "drop"
+  ) |>
+  left_join(text_arms |> select(arm, pta1, pta07), by = "arm") |>
+  arrange(match(arm, text_arms$arm))
+
+text_pta |>
+  mutate(across(c(sim1, sim07, ipred1, ipred07), \(x) round(x))) |>
+  select(arm, sim1, ipred1, pta1, sim07, ipred07, pta07) |>
+  rename(
+    "Regimen" = arm,
+    "Simulated % > 1 mg/L" = sim1,
+    "Simulated % > 1 mg/L, no residual error" = ipred1,
+    "Published % > 1 mg/L" = pta1,
+    "Simulated % > 0.7 mg/L" = sim07,
+    "Simulated % > 0.7 mg/L, no residual error" = ipred07,
+    "Published % > 0.7 mg/L" = pta07
+  ) |>
+  knitr::kable(caption = "Steady-state trough target attainment: simulation vs. Boonsathorn 2019 Results.")
+```
+
+```{r pta-text-check}
+pta_diff <- c(text_pta$sim1 - text_pta$pta1, text_pta$sim07 - text_pta$pta07)
+stopifnot(
+  # Centre: a mis-transcribed clearance, bioavailability term or allometric
+  # exponent moves every regimen by far more than this.
+  abs(median(pta_diff)) < 10,
+  # Envelope over the twelve comparisons, robust to which arm draws the tails.
+  quantile(abs(pta_diff), 0.9) < 15
+)
+```
+
+# Figure 3: target attainment against dose
+
+Replicates Figure 3 of Boonsathorn 2019: the probability that the
+steady-state trough exceeds 1 mg/L (top) or 0.7 mg/L (bottom) for 8-hourly and
+6-hourly dosing of 100-400 mg, by age group and by formulation and
+co-variable. As in the paper, tablets are shown for the 7-12 year group only.
+Every point uses the same 200 virtual patients per age group (common random
+numbers): each patient keeps one draw of the CL/F random effect and one pair of
+residual-error draws across all doses, intervals and scenarios, so the
+differences between lines and between doses are not Monte Carlo noise. The
+random effect is supplied as an `etalcl` data column to the model with its
+random effects zeroed, and the residual error is added to the trough as
+`Cc * (1 + propSd * e1) + addSd * e2`, as in the table above.
+
+```{r figure-3, fig.width = 9, fig.height = 6.5}
+set.seed(20190303)
+n_fig <- 200L
+ini_df <- as.data.frame(rxode2::rxode(mod)$iniDf)
+omega_cl <- ini_df$est[ini_df$name == "etalcl"]
+prop_sd <- ini_df$est[ini_df$name == "propSd"]
+add_sd <- ini_df$est[ini_df$name == "addSd"]
+
+fig_panel <- bind_rows(lapply(seq_len(nrow(age_groups)), function(g) {
+  draw_demographics(n_fig, age_groups$age_lo[g], age_groups$age_hi[g]) |>
+    mutate(
+      age_group = age_groups$age_group[g],
+      patient = seq_len(n_fig),
+      etalcl = rnorm(n_fig, 0, sqrt(omega_cl)),
+      e1 = rnorm(n_fig),
+      e2 = rnorm(n_fig)
+    )
+}))
+
+fig_arms <- tidyr::crossing(
+  age_groups |> select(age_group),
+  scenarios,
+  amt = c(100, 200, 300, 400),
+  tau = c(8, 6)
+) |>
+  filter(scenario != "Tablet" | age_group == "age 7 - 12 y")
+
+fig_subjects <- inner_join(fig_arms, fig_panel, by = "age_group",
+                           relationship = "many-to-many") |>
+  mutate(id = row_number())
+fig_events <- bind_rows(
+  fig_subjects |> mutate(time = 0, evid = 1L, cmt = "depot", ii = tau, ss = 1L),
+  fig_subjects |> mutate(time = tau, evid = 0L, cmt = "central", ii = 0, ss = 0L,
+                         amt = 0)
+) |>
+  mutate(DOSE_POSACONAZOLE_MG = fig_subjects$amt[id]) |>
+  arrange(id, time) |>
+  select(id, time, evid, amt, cmt, ii, ss, WT, BSA, FORM_TABLET, AE_DIARRHEA,
+         CONMED_PPI, DOSE_POSACONAZOLE_MG, etalcl)
+
+fig_sim <- rxode2::rxSolve(mod_typ, events = fig_events, maxsteps = 500000L) |>
+  as.data.frame()
+stopifnot(!anyNA(fig_sim$Cc), nrow(fig_sim) == nrow(fig_subjects))
+
+fig_pta <- fig_subjects |>
+  mutate(trough = fig_sim$Cc[match(id, fig_sim$id)] * (1 + prop_sd * e1) + add_sd * e2) |>
+  group_by(age_group, scenario, amt, tau) |>
+  summarise(`P(trough > 1 mg/L)` = mean(trough > 1),
+            `P(trough > 0.7 mg/L)` = mean(trough > 0.7), .groups = "drop") |>
+  tidyr::pivot_longer(starts_with("P(trough"), names_to = "target", values_to = "pta") |>
+  mutate(
+    interval = factor(paste(tau, "hourly"), levels = c("8 hourly", "6 hourly")),
+    age_group = factor(age_group, levels = age_groups$age_group),
+    target = factor(target, levels = c("P(trough > 1 mg/L)", "P(trough > 0.7 mg/L)")),
+    scenario = factor(scenario, levels = scenarios$scenario)
+  )
+
+# Common random numbers make attainment non-decreasing in dose within every
+# panel and line; a broken dose term (for example bioavailability rising with
+# dose) would break this.
+stopifnot(all(
+  (fig_pta |> group_by(age_group, scenario, tau, target) |> arrange(amt, .by_group = TRUE) |>
+     summarise(ok = all(diff(pta) >= 0), .groups = "drop"))$ok
+))
+
+ggplot(fig_pta, aes(amt, pta, linetype = scenario)) +
+  geom_hline(yintercept = 0.5, colour = "grey60") +
+  geom_line() +
+  facet_grid(target ~ age_group + interval) +
+  scale_linetype_manual(values = c(
+    "Tablet" = "solid", "Susp" = "dashed", "Susp+PPI" = "dotted",
+    "Susp+Diarr" = "dotdash", "Susp+PPI+Diarr" = "longdash"
+  )) +
+  scale_x_continuous(breaks = c(100, 200, 300, 400)) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(x = "Dose (mg)", y = "Probability of target attainment", linetype = NULL,
+       caption = "Replicates Figure 3 of Boonsathorn 2019 (200 virtual patients per age group).") +
+  theme_bw() +
+  theme(legend.position = "bottom", axis.text.x = element_text(size = 7))
+```
+
+The simulated curves reproduce the published pattern and, for the suspension,
+the published levels: tablets reach high attainment in the 7-12 year group,
+suspension attainment rises only slowly with dose because of the saturable
+bioavailability, and diarrhoea and PPI co-administration shift the suspension
+curves down, most of all when both are present.
+
+# Typical steady-state profiles
+
+```{r profiles, fig.width = 7, fig.height = 4}
+prof_cases <- tibble::tribble(
+  ~group,                                   ~WT,  ~BSA,  ~amt, ~FORM_TABLET, ~AE_DIARRHEA, ~CONMED_PPI,
+  "1 y (9.6 kg), suspension 200 mg",        9.6,  0.45,  200,  0L,           0L,           0L,
+  "1 y, suspension 200 mg, diarrhoea + PPI", 9.6, 0.45,  200,  0L,           1L,           1L,
+  "10 y (32 kg), suspension 200 mg",        32,   1.11,  200,  0L,           0L,           0L,
+  "10 y (32 kg), tablet 200 mg",            32,   1.11,  200,  1L,           0L,           0L
+) |>
+  mutate(id = row_number())
+prof_events <- bind_rows(
+  prof_cases |> mutate(time = 0, evid = 1L, cmt = "depot", ii = 6, ss = 1L),
+  tidyr::crossing(prof_cases |> select(-amt), time = seq(0, 6, by = 0.1)) |>
+    mutate(amt = 0, evid = 0L, cmt = "central", ii = 0, ss = 0L)
+) |>
+  group_by(id) |>
+  mutate(DOSE_POSACONAZOLE_MG = max(amt)) |>
+  ungroup() |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, cmt, ii, ss, everything())
+prof_sim <- rxode2::rxSolve(mod_typ, events = prof_events, keep = "group") |>
+  as.data.frame()
+stopifnot(!anyNA(prof_sim$Cc))
+
+ggplot(prof_sim, aes(time, Cc, colour = group)) +
+  geom_line() +
+  geom_hline(yintercept = c(0.7, 1), linetype = "dashed", colour = "grey50") +
+  labs(x = "Time after dose at steady state (h)", y = "Posaconazole (mg/L)", colour = NULL,
+       caption = "Typical-value profiles, 6-hourly dosing; dashed lines are the 0.7 and 1 mg/L targets.") +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+# PKNCA check on the stochastic trough cohort
+
+A PKNCA run on dense steady-state profiles of a stochastic cohort checks that
+the simulated exposure honours `AUCtau = F * Dose / CL` subject by subject
+(both sides use the same drawn parameters, so the difference is numerical).
+The paper reports no NCA parameters, so there is no published comparison
+table.
+
+```{r pknca}
+rxode2::rxSetSeed(20190404)
+set.seed(20190404)
+nca_groups <- tibble::tribble(
+  ~treatment,                     ~age_lo, ~age_hi, ~amt, ~FORM_TABLET,
+  "6 mo-2 y, suspension 200 mg q6h",  0.5,  2,       200,  0L,
+  "7-12 y, tablet 200 mg q6h",        7,   13,       200,  1L
+)
+nca_events <- bind_rows(lapply(seq_len(nrow(nca_groups)), function(i) {
+  g <- nca_groups[i, ]
+  demo <- draw_demographics(100L, g$age_lo, g$age_hi) |>
+    mutate(id = (i - 1L) * 100L + seq_len(100L))
+  bind_rows(
+    demo |> mutate(time = 0, evid = 1L, amt = g$amt, cmt = "depot", ii = 6, ss = 1L),
+    tidyr::crossing(demo, time = seq(0, 6, by = 0.25)) |>
+      mutate(evid = 0L, amt = 0, cmt = "central", ii = 0, ss = 0L)
+  ) |>
+    mutate(treatment = g$treatment, FORM_TABLET = g$FORM_TABLET,
+           AE_DIARRHEA = 0L, CONMED_PPI = 0L, DOSE_POSACONAZOLE_MG = g$amt)
+})) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, cmt, ii, ss, everything())
+
+nca_sim <- rxode2::rxSolve(mod, events = nca_events, keep = "treatment",
+                           maxsteps = 500000L) |>
+  as.data.frame()
+stopifnot(!anyNA(nca_sim$Cc))
+
+conc_obj <- PKNCA::PKNCAconc(
+  nca_sim |> filter(!is.na(Cc)) |> select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id
+)
+dose_obj <- PKNCA::PKNCAdose(
+  nca_events |> filter(evid == 1) |> select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = data.frame(start = 0, end = 6, cmax = TRUE, tmax = TRUE,
+                         cmin = TRUE, auclast = TRUE)
+))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+nca_wide |>
+  group_by(treatment) |>
+  summarise(across(c(cmax, tmax, cmin, auclast), \(x) signif(median(x), 3)), .groups = "drop") |>
+  rename(
+    "Group" = treatment,
+    "Cmax,ss (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "AUCtau (mg*h/L)" = auclast
+  ) |>
+  knitr::kable(caption = "Median steady-state NCA parameters (100 virtual patients per group).")
+
+auc_check <- nca_wide |>
+  left_join(nca_sim |> distinct(id, cl, f_dose), by = "id") |>
+  left_join(nca_events |> filter(evid == 1) |> select(id, amt), by = "id") |>
+  mutate(pct_diff = 100 * (auclast / (f_dose * amt / cl) - 1))
+stopifnot(
+  nrow(auc_check) == 200L,
+  # Linear-up/log-down trapezoids on a 0.25 h grid: well under 1 percent.
+  max(abs(auc_check$pct_diff)) < 1
+)
+```
+
+# Assumptions and deviations
+
+- **Additive residual error.** Table 2 prints the additive error as 0.02 mg/L,
+  but the control stream's final `$SIGMA` for the additive term is 0.0162301,
+  a variance; 0.02 is that variance rounded to two decimals. The proportional
+  term in the same table (47.29 %CV) is the square root of its variance
+  (0.223604). The model uses the standard deviations from the control stream:
+  `propSd = sqrt(0.223604) = 0.47287` and `addSd = sqrt(0.0162301) = 0.1274 mg/L`.
+- **Covariate coding.** The source dataset codes FORM as 1 = suspension and 2 =
+  tablet, DIARRHOEA as 1 = no and 2 = yes, and PPI as 1 = on a PPI and 2 = not
+  (control-stream comments and the suspension-only `Ka susp` and `D50`
+  branches). The packaged model uses the 0/1 canonical indicators
+  `FORM_TABLET = FORM - 1`, `AE_DIARRHEA = DIARRHOEA - 1` and
+  `CONMED_PPI = 2 - PPI`. Diarrhoea was recorded on the day of sampling
+  irrespective of cause.
+- **Dose per body surface area.** The suspension bioavailability depends on
+  the amount of the current dose divided by BSA, so dose records carry the
+  amount in a `DOSE_POSACONAZOLE_MG` column (the control stream copies
+  `AMT` into `DOSE`). The column sits after the event columns so rxode2 does
+  not read it as the dose amount. The paper does not say how BSA was
+  calculated; the virtual cohorts use the Mosteller formula.
+- **Volume label in the control stream.** `$THETA(2)` carries the comment
+  'VC from Petitcollin et al', but it is estimated (bounded at 0, RSE 38.8 %
+  in Table 2); the comment is read as the source of the initial estimate.
+- **Virtual demographics.** The target-attainment simulations in the paper
+  resampled weight and age from the study dataset (1000 patients per
+  scenario). The virtual cohorts here draw age uniformly within each age
+  group and weight and height from approximate sex-pooled growth-reference
+  medians with a shared z-score, 200 patients per regimen for the Results
+  values and 200 per age group, shared by every point, for Figure 3. The tablet arms in the 7-12 year
+  group tend to run above the published attainment (by up to about 10
+  percentage points in runs of 1000 patients per arm), while the suspension
+  arms agree closely. The virtual weights come from a
+  growth reference rather than from the study's own 7-12 year olds, whose
+  weights are not reported by age group; with a fixed dose, heavier children
+  have higher CL/F and lower troughs, so the attainment for this group is
+  sensitive to that choice.
+- **Residual error in the target-attainment simulations.** The paper does not
+  say whether its simulated troughs include residual error. They are compared
+  here with residual error included (the simulated observation), which is
+  what a NONMEM simulation of `Y` returns and which matches the published
+  suspension values; the attainment without residual error is shown
+  alongside.
+- **Figure 2** (goodness-of-fit and prediction-corrected VPC) needs the
+  observed data and is not replicated.
+- **Correction.** The published correction (doi:10.1007/s40262-018-0722-x)
+  changes only the licence statement; no value in the model is affected
+  (checked 2026-12-25).

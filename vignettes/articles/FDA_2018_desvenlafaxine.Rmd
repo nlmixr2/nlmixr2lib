@@ -1,0 +1,545 @@
+---
+title: "Desvenlafaxine in children and adolescents (FDA 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Desvenlafaxine in children and adolescents (FDA 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and checks `FDA_2018_desvenlafaxine`, the final
+population pharmacokinetic (popPK) model of desvenlafaxine (DVS) after the
+sustained-release (SR) tablet (Pristiq) in children and adolescents with
+major depressive disorder (MDD). The model is printed in the U.S. FDA
+Pediatric Clinical Pharmacology Review of **NDA 021992 SUPPL-42**
+(Section 3.2, Pharmacometrics Review; Reference ID 4206315; signed
+2018-01-11; decision date 2018-02-06):
+
+<https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/256_021992s042%20desvenlaxafine%20clinpharm%20both.pdf>
+
+**Who fitted the model.** The sponsor (Wyeth/Pfizer) fitted the model in
+NONMEM 7.3 with the first-order (FO) method. The FDA reviewer reran it and
+states that "the reviewer was able to replicate the findings of the Sponsor
+for the final PPK model" (p. 21). The FDA reviewer used the post-hoc
+clearances to predict steady-state exposure by weight band (review
+Figure 4, reproduced below).
+
+**Structure** (Pharmacometrics Review Figure 3 schematic, p. 15; Table 2,
+p. 20):
+
+- One-compartment disposition with first-order elimination
+  (CL/F = 23.4 L/h, V/F = 415 L at 70 kg and 12 years).
+- Parallel absorption of each dose: a fraction F1 = 0.727 is absorbed
+  first-order (Ka = 0.486 1/h, after a lag of 0.276 h), and the remaining
+  1 - F1 enters the central compartment zero-order over D2 = 25.6 h. Ka, F1
+  and D2 and their between-subject variability were fixed by the sponsor
+  because the sparse Phase 3 data could not support their estimation.
+- Body weight on CL/F and V/F through one shared power exponent (0.599); age
+  on V/F (power exponent 0.804).
+- Emesis on F1 (factor 1.32).
+- Log-normal residual error (0.582 on the log scale).
+
+The review also describes an exposure-response analysis of the week-8
+change in CDRS-R against AUC. The review reports only that the fitted slope
+was 0 and that the correlation coefficient was 0.08; no intercept or
+variance terms are printed, so that analysis is not packaged here.
+
+No other model in nlmixr2lib describes desvenlafaxine given as the drug
+itself. `Wang_2022_venlafaxine` models O-desmethylvenlafaxine (the same
+molecule) as a metabolite formed from venlafaxine in Chinese adults; its
+structure, population and estimates are unrelated to this pediatric model.
+
+```{r load-model}
+mod <- readModelDb("FDA_2018_desvenlafaxine")
+mod_rx <- rxode2::rxode2(mod)
+```
+
+# Population
+
+The PK data set pooled 342 subjects aged 7-17 years with MDD and 1,165
+plasma concentrations from three studies (Pharmacometrics Review, Data,
+p. 13):
+
+- **B2061012** (Phase 2, open label): single doses of 10, 25, 50 or 100 mg
+  in children (7-11 years) and 25, 50, 100 or 200 mg in adolescents
+  (12-17 years) with intensive sampling over 72 h, then the same dose once
+  daily to week 8 with sparse samples on days 28 and 56. Its 29 children
+  had mean (SD) age 9.6 (1.2) years and weight 40.3 (10.6) kg; its 30
+  adolescents had mean age 14.1 (1.7) years and weight 69.7 (23.0) kg; about
+  half of each group was female (review section 3.1, Table 2, p. 8).
+- **B2061014** and **B2061032** (Phase 3, placebo controlled): 20-50 mg once
+  daily chosen by body-weight band (review Table 1, p. 3), sparse sampling.
+
+The review does not print the demographics of the pooled 342-subject data
+set. The weight axis of Figures 5 and 6 spans about 20-145 kg. The same
+information is in `mod$population` (after `mod <- readModelDb(...)`, read
+`body(mod)` for the metadata).
+
+# Source trace
+
+| Model element | Value | Source location |
+|---|---|---|
+| One compartment, parallel first-/zero-order input | -- | Pharmacometrics Review, Base Model text and Figure 3 schematic (p. 15) |
+| `lcl` (CL/F) | 23.4 L/h | Table 2, theta1 (p. 20) |
+| `lvc` (V/F) | 415 L | Table 2, theta2 |
+| `lka` (Ka) | 0.486 1/h, fixed | Table 2, theta3 |
+| `logitffo` (F1) | 0.727, fixed | Table 2, theta4 |
+| `ld2` (D2) | 25.6 h, fixed | Table 2, theta5 |
+| `ltlag` (LAG) | 0.276 h | Table 2, theta6 |
+| `expSd` (residual error) | 0.582 | Table 2, theta7 |
+| `e_wt_cl_vc` (weight on CL/F and V/F) | 0.599 | Table 2, theta8 |
+| `e_age_vc` (age on V/F) | 0.804 | Table 2, theta14 |
+| `e_ae_emesis_ffo` (emesis on F1) | 1.32 | Table 2, theta26 |
+| Reference weight 70 kg | -- | Read from the bootstrap median curves of Figures 5 and 6 (pp. 17-18) |
+| Reference age 12 years | -- | Read from the bootstrap median curve of Figure 7 (p. 19) |
+| `etalcl`, `etalvc` | 24%, 27.4%; correlation -0.2 | Table 2, eta1, eta2, Corr(CL,V) |
+| `etalka`, `etalogitffo` | 70.7%, 1.79; correlation -0.712; all fixed | Table 2, eta3, eta4, Corr(Ka,F1); Table 1 (p. 15) prints IIV F1 as 179% |
+| `etald2`, `etaltlag` | 0.1 and 0.1, fixed | Table 2, eta5; Table 1 prints both as 10% |
+
+# Typical profiles
+
+Each dose is given as two records at the same time with the same amount:
+a bolus into `depot` (the first-order arm, scaled by `f(depot) = F1`) and a
+record into `central` with `rate = -2` (the zero-order arm, scaled by
+`f(central) = 1 - F1` and infused over the modelled `dur(central) = D2`).
+
+```{r helpers}
+dose_rows <- function(id, dose, time = 0, addl = 0, ii = 0) {
+  dplyr::bind_rows(
+    data.frame(
+      id = id, time = time, amt = dose, cmt = "depot", evid = 1,
+      rate = 0, addl = addl, ii = ii
+    ),
+    data.frame(
+      id = id, time = time, amt = dose, cmt = "central", evid = 1,
+      rate = -2, addl = addl, ii = ii
+    )
+  )
+}
+obs_rows <- function(id, times) {
+  expand.grid(id = id, time = times) |>
+    dplyr::mutate(amt = 0, cmt = "central", evid = 0, rate = 0, addl = 0, ii = 0)
+}
+```
+
+```{r typical-profiles}
+typ_cov <- data.frame(
+  id = 1:4,
+  group = c(
+    "Child (40.3 kg, 9.6 y)", "Adolescent (69.7 kg, 14.1 y)",
+    "Child (40.3 kg, 9.6 y), emesis", "Adolescent (69.7 kg, 14.1 y), emesis"
+  ),
+  WT = c(40.3, 69.7, 40.3, 69.7),
+  AGE = c(9.6, 14.1, 9.6, 14.1),
+  AE_EMESIS = c(0, 0, 1, 1)
+)
+ev_typ <- dplyr::bind_rows(
+  dose_rows(1:4, 100),
+  obs_rows(1:4, seq(0, 72, by = 0.5))
+) |>
+  dplyr::left_join(typ_cov, by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+# zeroRe() simulations of several typical subjects warn that no omega is
+# present; that is the intent here.
+sim_typ <- suppressWarnings(rxode2::rxSolve(
+  rxode2::zeroRe(mod), ev_typ,
+  returnType = "data.frame", keep = "group"
+))
+
+ggplot(sim_typ, aes(time, Cc, colour = group)) +
+  geom_line() +
+  labs(
+    x = "Time after dose (h)", y = "Desvenlafaxine (ng/mL)", colour = NULL,
+    title = "Typical profiles after a single 100 mg SR dose"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2))
+```
+
+With emesis, F1 rises from 0.727 to 0.960, which moves most of the dose to
+the faster first-order arm: the peak is higher and earlier, and the total
+amount absorbed is unchanged.
+
+# Covariate relationships (Figures 5-7)
+
+The review plots the bootstrap median of each covariate relationship. The
+packaged typical values reproduce the curves; the reference points below
+are the maintainers' readings of the red bootstrap median line at the ends
+of each plotted range.
+
+```{r covariate-curves}
+grid_wt <- data.frame(
+  id = 1:23, WT = seq(20, 130, by = 5), AGE = 12, AE_EMESIS = 0
+)
+grid_age <- data.frame(
+  id = 1:11, WT = 70, AGE = seq(7, 17, by = 1), AE_EMESIS = 0
+)
+solve_par <- function(grid) {
+  ev <- obs_rows(grid$id, 1) |> dplyr::left_join(grid, by = "id")
+  suppressWarnings(rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")) |>
+    dplyr::select(id, cl, vc) |>
+    dplyr::left_join(grid, by = "id")
+}
+par_wt <- solve_par(grid_wt)
+par_age <- solve_par(grid_age)
+
+# Closed-form check: the solve reproduces the printed power relationships.
+stopifnot(
+  isTRUE(all.equal(par_wt$cl, 23.4 * (par_wt$WT / 70)^0.599, tolerance = 1e-6)),
+  isTRUE(all.equal(par_age$vc, 415 * (par_age$AGE / 12)^0.804, tolerance = 1e-6))
+)
+
+fig_read <- data.frame(
+  panel = c(
+    "Figure 5: CL/F vs weight", "Figure 5: CL/F vs weight",
+    "Figure 6: V/F vs weight", "Figure 6: V/F vs weight",
+    "Figure 7: V/F vs age", "Figure 7: V/F vs age"
+  ),
+  x = c(20, 130, 20, 130, 7, 17),
+  y = c(11, 34, 200, 595, 270, 545)
+)
+curves <- dplyr::bind_rows(
+  data.frame(panel = "Figure 5: CL/F vs weight", x = par_wt$WT, y = par_wt$cl),
+  data.frame(panel = "Figure 6: V/F vs weight", x = par_wt$WT, y = par_wt$vc),
+  data.frame(panel = "Figure 7: V/F vs age", x = par_age$AGE, y = par_age$vc)
+)
+ggplot(curves, aes(x, y)) +
+  geom_line(colour = "red") +
+  geom_point(data = fig_read, shape = 4, size = 3) +
+  facet_wrap(~panel, scales = "free") +
+  labs(
+    x = "Weight (kg) or age (years)", y = "CL/F (L/h) or V/F (L)",
+    caption = paste(
+      "Red: packaged typical value (weight curves at age 12 y; age curve at",
+      "70 kg). Crosses: approximate readings of the review's bootstrap",
+      "median lines."
+    )
+  ) +
+  theme_bw()
+```
+
+Replicates Figures 5, 6 and 7 of the review (pp. 17-19).
+
+# Single-dose NCA against Study B2061012 (Table 3)
+
+Study B2061012 gave single SR doses to children and adolescents under
+fasting conditions with sampling over 72 h. Each of the eight cohorts is
+simulated with 100 virtual subjects. Weight and age are drawn from normal
+distributions with the B2061012 means and SDs (children 40.3 +/- 10.6 kg,
+9.6 +/- 1.2 years; adolescents 69.7 +/- 23.0 kg, 14.1 +/- 1.7 years),
+truncated to each age band and to 20-140 kg. Nobody has emesis.
+
+```{r nca-cohort}
+set.seed(20180206)
+rxode2::rxSetSeed(20180206)
+cohorts <- data.frame(
+  age_group = c(rep("Children", 4), rep("Adolescents", 4)),
+  dose = c(10, 25, 50, 100, 25, 50, 100, 200)
+)
+n_per <- 100
+draw_trunc <- function(n, mean, sd, lo, hi) {
+  x <- stats::rnorm(n, mean, sd)
+  pmin(pmax(x, lo), hi)
+}
+subj <- cohorts |>
+  dplyr::mutate(cohort = dplyr::row_number()) |>
+  tidyr::uncount(n_per) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    WT = ifelse(
+      age_group == "Children",
+      draw_trunc(dplyr::n(), 40.3, 10.6, 20, 140),
+      draw_trunc(dplyr::n(), 69.7, 23.0, 20, 140)
+    ),
+    AGE = ifelse(
+      age_group == "Children",
+      draw_trunc(dplyr::n(), 9.6, 1.2, 7, 11.99),
+      draw_trunc(dplyr::n(), 14.1, 1.7, 12, 17.99)
+    ),
+    AE_EMESIS = 0,
+    treatment = paste(age_group, dose, "mg")
+  )
+
+sample_times <- c(0, 0.5, 1, 1.5, 2, 4, 5, 6, 8, 12, 24, 36, 48, 72)
+ev_nca <- dplyr::bind_rows(
+  dose_rows(subj$id, subj$dose),
+  obs_rows(subj$id, sample_times)
+) |>
+  dplyr::left_join(
+    dplyr::select(subj, id, WT, AGE, AE_EMESIS, treatment),
+    by = "id"
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_nca <- rxode2::rxSolve(
+  mod, ev_nca,
+  returnType = "data.frame", keep = "treatment"
+)
+```
+
+```{r nca-run}
+conc <- sim_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_df <- subj |>
+  dplyr::transmute(id, time = 0, amt = dose, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+Table 3 reports arithmetic means, so the simulated values are summarised by
+their arithmetic means as well before comparison.
+
+```{r nca-compare}
+sim_means <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+
+ref_table3 <- data.frame(
+  treatment = c(
+    "Children 10 mg", "Children 25 mg", "Children 50 mg", "Children 100 mg",
+    "Adolescents 25 mg", "Adolescents 50 mg", "Adolescents 100 mg",
+    "Adolescents 200 mg"
+  ),
+  cmax = c(33.9, 98, 108, 263, 46.1, 93.9, 202, 449),
+  tmax = c(4.7, 4.3, 5.1, 5.0, 4.3, 8.7, 7.6, 7.5),
+  aucinf.obs = c(628, 1704, 2414, 6732, 1123, 2281, 5290, 11730),
+  half.life = c(7.8, 8.6, 9.4, 9.0, 12, 10.2, 9.6, 9.8)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_means, ref_table3,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "h*ng/mL", half.life = "h")
+)
+knitr::kable(cmp, caption = "Simulated vs. review Table 3 (p. 5) single-dose NCA (arithmetic means).")
+```
+
+```{r nca-pooled}
+pooled <- sim_means |>
+  dplyr::inner_join(
+    tidyr::pivot_longer(ref_table3, -treatment, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES - ref) / ref)
+pooled_summary <- pooled |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(median_pct_diff = median(pct_diff), .groups = "drop")
+knitr::kable(
+  pooled_summary,
+  digits = 1,
+  caption = "Median percent difference across the eight cohorts."
+)
+```
+
+AUCinf is reproduced well: the median difference across the eight cohorts
+is a few percent, and seven of the eight cohorts are within about 20% (the children
+50 mg cohort, whose observed AUC is low relative to its neighbours, is the
+largest outlier). Cmax is under-predicted by about 30% (median), Tmax is
+later than observed (about 9-12 h simulated against 4-9 h), and the
+simulated terminal half-life (about 11-16 h) is longer than the 8-12 h in
+Table 3. These differences come from the published estimates, not from the
+encoding:
+
+- V/F is 415 L at 70 kg and 12 years (about 6 L/kg), which with CL/F of
+  23.4 L/h gives a half-life of about 11-16 h in this population. The
+  bootstrap curves of Figures 5-7 and the individual post-hoc estimates
+  plotted there confirm these values.
+- The absorption parameters and their very large variability (IIV on
+  logit-F1 of variance 3.2) were fixed by the sponsor rather than estimated.
+  A wide F1 spread moves many simulated subjects onto the 25.6 h zero-order
+  arm, flattening and delaying their peaks. The reviewer attributed the
+  large negative weighted residuals around 100 ng/mL in the goodness-of-fit
+  plots (Figures 4 and 8) to the same fixed absorption parameters.
+- Only 59 of the 342 subjects contributed intensive single-dose profiles;
+  the fit is dominated by sparse Phase 3 samples taken mainly in the
+  elimination phase.
+
+The model was not tuned to these values.
+
+# Steady-state exposure by weight band (Figure 4)
+
+The FDA reviewer predicted steady-state AUC over the dosing interval (dose
+divided by the post-hoc CL/F) for the Phase 3 "high dose exposure group"
+(25 mg below 35 kg, 35 mg from 35 to below 70 kg, 50 mg at 70 kg and above)
+and compared it with the adult AUC of 1,773 ng*h/mL at the 35 mg adult
+target dose. Weights within each band are drawn uniformly (20-35, 35-70 and
+70-120 kg) with the band sizes shown in the figure (32, 100 and 72).
+
+```{r fig4}
+set.seed(4)
+rxode2::rxSetSeed(4)
+bands <- data.frame(
+  band = c("< 35 kg, 25 mg", "35 to 70 kg, 35 mg", ">= 70 kg, 50 mg"),
+  n = c(32, 100, 72),
+  lo = c(20, 35, 70),
+  hi = c(35, 70, 120),
+  dose = c(25, 35, 50)
+)
+band_subj <- bands |>
+  tidyr::uncount(n) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    WT = stats::runif(dplyr::n(), lo, hi),
+    AGE = pmin(pmax(7 + (WT - 20) / 8, 7), 17),
+    AE_EMESIS = 0
+  )
+ev_band <- obs_rows(band_subj$id, 1) |>
+  dplyr::left_join(dplyr::select(band_subj, id, WT, AGE, AE_EMESIS, band), by = "id")
+sim_band <- rxode2::rxSolve(mod, ev_band, returnType = "data.frame", keep = "band") |>
+  dplyr::left_join(dplyr::select(band_subj, id, dose), by = "id") |>
+  dplyr::mutate(
+    auc_ss = dose * 1000 / cl,
+    band = factor(band, levels = bands$band)
+  )
+
+ggplot(sim_band, aes(band, auc_ss)) +
+  geom_boxplot(fill = "orange") +
+  geom_hline(yintercept = 1773, linetype = "dashed") +
+  labs(
+    x = NULL, y = "Steady-state AUC0-24 (ng*h/mL)",
+    caption = "Dashed line: adult target AUC 1,773 ng*h/mL at 35 mg/day."
+  ) +
+  theme_bw()
+
+band_medians <- sim_band |>
+  dplyr::group_by(band) |>
+  dplyr::summarise(median_auc = median(auc_ss), .groups = "drop")
+knitr::kable(band_medians, digits = 0, caption = "Median simulated steady-state AUC by band.")
+
+# Weight-based dosing places the cohort's centre near the adult target, as in
+# Figure 4; a wrong clearance, weight exponent or unit moves it by far more.
+# The pooled median is used because a 32-subject band median shifts by
+# several percent with the draw.
+stopifnot(abs(median(sim_band$auc_ss) / 1773 - 1) < 0.2)
+```
+
+Replicates Figure 4 of the review (p. 5). In the review, all three box
+medians lie close to the 1,773 ng*h/mL line, with the heaviest band slightly
+above it. The simulated medians are also close to the line, within about 10% in
+every band, but they fall from the lightest to the heaviest band.
+Because AUC scales with dose / WT^0.599, the ordering depends on how the
+weights are spread within each band, which the review does not print; the
+uniform spread used here puts the heaviest band's average weight near
+95 kg. AGE in this chunk is a linear stand-in from weight; it does not
+affect CL/F.
+
+# Steady-state concentration percentiles (compare Figure 9)
+
+Figure 9 of the review is a visual predictive check of all data against
+time after the last dose. It pools single-dose and steady-state samples at
+all dose levels, so it cannot be rebuilt exactly. The panel below simulates
+the 35 mg once-daily regimen for 35-70 kg patients after ten days of
+dosing; its 2.5th, 50th and 97.5th percentiles lie in the ranges Figure 9
+shows (a median of roughly 50-100 ng/mL over the first 24 h after the dose
+and a strictly positive lower band).
+
+```{r vpc}
+set.seed(9)
+rxode2::rxSetSeed(9)
+n_vpc <- 200
+vpc_subj <- data.frame(
+  id = seq_len(n_vpc),
+  WT = stats::runif(n_vpc, 35, 70)
+) |>
+  dplyr::mutate(AGE = pmin(pmax(7 + (WT - 20) / 8, 7), 17), AE_EMESIS = 0)
+ev_vpc <- dplyr::bind_rows(
+  dose_rows(vpc_subj$id, 35, addl = 9, ii = 24),
+  obs_rows(vpc_subj$id, 216 + c(0, 1, 2, 4, 6, 8, 10, 12, 16, 20, 24))
+) |>
+  dplyr::left_join(vpc_subj, by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, returnType = "data.frame") |>
+  dplyr::mutate(tad = time - 216)
+vpc_sum <- sim_vpc |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(
+    p025 = quantile(sim, 0.025), p50 = median(sim), p975 = quantile(sim, 0.975),
+    .groups = "drop"
+  )
+ggplot(vpc_sum, aes(tad)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), fill = "grey80") +
+  geom_line(aes(y = p50)) +
+  scale_y_log10() +
+  labs(
+    x = "Time after last dose (h)", y = "Desvenlafaxine (ng/mL)",
+    caption = "Median and 95% prediction interval with residual error; 35 mg QD, day 10."
+  ) +
+  theme_bw()
+knitr::kable(vpc_sum, digits = 1, caption = "Simulated percentiles (ng/mL) by time after the last dose.")
+```
+
+# Assumptions and deviations
+
+- **Reference weight and age.** The review does not print the covariate
+  equations. The power form and the reference values of 70 kg and 12 years
+  are read from the bootstrap median curves of Figures 5-7, which pass
+  through 23.4 L/h and 415 L at those values and follow the printed
+  exponents over the plotted ranges.
+- **Weight exponent shared by CL/F and V/F.** Table 2 prints one parameter,
+  theta8 "Weight on CL/F, V/F" = 0.599, and Figures 5 and 6 both follow it;
+  the model uses one exponent `e_wt_cl_vc` on both.
+- **Emesis on F1.** Table 2 prints theta26 "Emesis on F1" = 1.32 without an
+  equation, and the review never defines the emesis indicator. The model
+  multiplies F1 by 1.32 when `AE_EMESIS = 1` and caps the product at 1
+  (0.727 x 1.32 = 0.960). The upper bootstrap 95% limit of 1.38 is close to
+  1/0.727 = 1.376, the value at which F1 reaches 1, which fits a
+  multiplicative factor bounded at 1. Whether the sponsor coded emesis per
+  dose or per subject is not stated; the model reads `AE_EMESIS` on the dose
+  records. The total amount absorbed is unchanged by the effect, since the
+  zero-order arm takes 1 - F1.
+- **IIV scale.** Table 2 reports IIV as 100 x sqrt(omega^2): 70.7% is
+  sqrt(0.50), and the fixed 10% values are sqrt(0.01). The model therefore
+  uses omega^2 = CV^2 for all six random effects. Table 2 prints IIV F1, D2
+  and Lag as 1.79, 0.1 and 0.1, which Table 1 (base model) prints as 179%,
+  10% and 10%; the Table 1 percentages are taken as the intended values.
+- **IIV on F1 on the logit scale.** A variance of 3.2 on F1 cannot be
+  exponential (most subjects would exceed F1 = 1), so the F1 random effect
+  is placed on the logit of F1. The review does not print the transform.
+- **Correlations.** Corr(CL,V) = -0.2 and the fixed Corr(Ka,F1) = -0.712
+  are converted to covariances with the variances above.
+- **Residual error.** Table 2 labels theta7 = 0.582 "Residual Error (CV%)"
+  without an equation. It is encoded as a log-normal residual
+  (`Cc ~ lnorm(expSd)`, `expSd = 0.582`). The goodness-of-fit plots
+  (Figures 4 and 8) show weighted residuals of -4 and below at predictions
+  near 100 ng/mL, which a proportional error of 0.582 on the linear scale
+  cannot produce (its weighted residuals are bounded below by
+  -1/0.582 = -1.7), and the VPC of Figure 9 keeps a strictly positive lower
+  band on the log scale.
+- **Lag time.** The schematic does not show where the lag acts. It is
+  applied to the first-order arm only (the NONMEM ALAG1 position for the
+  depot compartment). At 0.276 h it has little effect next to the 25.6 h
+  zero-order input.
+- **Exposure-response.** The review's linear model of the week-8 CDRS-R
+  change against AUC is not packaged: its slope was 0 and its other
+  estimates are not printed.
+- **Virtual cohorts.** The pooled data set's demographics are not printed;
+  the single-dose cohorts use the B2061012 means and SDs, and the weight-band
+  and steady-state cohorts use uniform weights within each band with age
+  set from weight by a linear stand-in.

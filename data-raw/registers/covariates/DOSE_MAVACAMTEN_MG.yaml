@@ -1,0 +1,22 @@
+names:
+- DOSE_MAVACAMTEN_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Oral mavacamten amount of the current administration, in mg, carried
+  as a covariate because absorption rate, lag time and relative bioavailability change
+  with the amount given. Time-varying under dose titration: each dose record carries
+  its own amount, which the source carries forward to the following observation records.
+  Units: per administration.'
+source_aliases:
+- alias: Dose
+  note: '`Dose` -- Chang 2024 Table S5 rows ''Dose-KA'', ''Dose-ALAG1'', ''Dose-F''.'
+  from: bullet
+example_models: Chang_2024_mavacamten.R
+notes: 'Reference: power form `(DOSE_MAVACAMTEN_MG / 5)^theta` with reference 5 mg
+  (the reference participant''s once-daily dose). Member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family. A dedicated column rather than `podo()`, because `f()` and `alag()` are
+  evaluated on the dose record itself. Place this column after the event columns so
+  rxode2 does not read it as the dose amount.'
+gloss: canonical for the mavacamten amount of the current administration
+section: Drug exposure metrics

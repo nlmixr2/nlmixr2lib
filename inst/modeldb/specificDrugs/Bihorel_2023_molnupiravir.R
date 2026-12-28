@@ -188,7 +188,7 @@ Bihorel_2023_molnupiravir <- function() {
     label("Mean absorption transit time, fasted capsule reference (h)")
     # Table 2 row 'MTT / Mean absorption transit time, h' = 0.435 (RSE 5.39%)
 
-    nn <- 7.84
+    ntr <- 7.84
     label("Number of Savic-style transit compartments (unitless)")
     # Table 2 row 'NN / Number of transit compartments' = 7.84 (RSE 16.5%).
     # Estimated, not fixed, and non-integer; rxode2's transit() uses the
@@ -333,7 +333,7 @@ Bihorel_2023_molnupiravir <- function() {
     # which reproduces a chain of nn transit compartments without integrating
     # them. It feeds the depot, which empties first-order at ka into the
     # two-compartment linear disposition system.
-    d/dt(depot)       <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)       <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-                               k12 * central - k21 * peripheral1
 

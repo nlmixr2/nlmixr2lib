@@ -1,0 +1,27 @@
+names:
+- CYP2C9_PM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is a CYP2C9 poor metabolizer (two reduced-function alleles,
+  e.g. `*3/*3`), as labelled by the source paper; 0 = any other CYP2C9 phenotype,
+  or phenotype not specified. Time-fixed per subject (germline genotype-derived phenotype).
+reference_category: 0. Used with `CYP2C9_EM` and `CYP2C9_IM` as three mutually exclusive
+  indicators; the all-zero stratum is paper-defined.
+source_aliases:
+- alias: PM
+  note: '`PM` -- Jeong 2022 PBPK-PD (Pharmaceutics 14:2720) Section 2.6.1 "poor-metabolizers
+    (such as *3*3; PM)"; Table 1 rows `Vmax,PM` / `Km,PM`.'
+  from: bullet
+example_models: Jeong_2022_torsemide_pbpk.R
+notes: 'The companion that the `CYP2C9_EM` and `CYP2C9_PM_IM` entries reserved for
+  papers that separate PM from IM. Distinct from `CYP2C9_PM_IM` (PM and IM pooled),
+  from `CYP2C9_PM_IM_AS10` (activity-score 1.0 stratum, which also holds `*1/*3` intermediate
+  metabolizers) and from `CYP2C9_RH` (a hydroxylation-capacity label deliberately
+  not equated with PM). See `CYP2C9_IM` for the axis rules. Distinct from `CYP2D6`
+  / `CYP3A4` (continuous-activity-score canonicals): use `CYP2C9_EM` when the source
+  paper reports a discrete phenotype label; use a continuous `CYP2C9` canonical (not
+  yet ratified; see TODO on `CYP3A4`) when a future paper reports a probe-derived
+  activity number.'
+gloss: canonical for CYP2C9 poor-metabolizer phenotype indicator
+section: Concomitant / prior medication

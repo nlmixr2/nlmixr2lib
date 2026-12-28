@@ -1,0 +1,24 @@
+names:
+- CONC_FAV_UM
+type: continuous
+scope: specific
+units: uM
+description: Static favipiravir extracellular concentration in the in vitro time-kill
+  assay (uM)
+example_models:
+- PiresdeMello_2018_zika_FAV_HFIM.R
+- PiresdeMello_2018_zika_FAV_IFN_RBV.R
+notes: 'Reference: continuous; the reference is read from the model equations Time-varying
+  covariate driving Eq 8 (INH_FAV). The HFIM system simulates the free-drug concentration-time
+  profiles associated with clinically utilized FAV regimens (Pires de Mello 2018 Fig
+  4), delivered via syringe pumps to the central reservoir. Two regimens were prospectively
+  validated: (a) low-dose influenza (1,800 mg at 0 and 12 h on day 1, then 800 mg
+  q12h from day 2) and (b) high-dose Ebola (2,400 mg at 0 and 8 h, 1,800 mg at 16
+  h on day 1, then 1,200 mg q12h from day 2). Static dose-ranging studies used continuous
+  infusion at 31.25-500 uM. Set to 0 for the no-treatment growth control. Paper-specific
+  covariate not in inst/references/covariate-columns.md because the canonical concentration
+  concept in nlmixr2lib is a state-derived plasma concentration (log10_viral_load),
+  not an exogenous-drug-concentration covariate used to drive an in vitro PD model.'
+gloss: canonical for static favipiravir extracellular concentration in the in vitro
+  time-kill assay
+section: Drug exposure metrics
