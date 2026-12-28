@@ -1,0 +1,464 @@
+---
+title: "Acyclovir and VZV viral load (Grit 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Acyclovir and VZV viral load (Grit 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Grit_2022_acyclovir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Grit_2022_acyclovir"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics14112311> (open access, PMC9695373)
+
+Grit and colleagues fitted a population PK model of acyclovir to routine
+therapeutic-drug-monitoring data from the University Medical Center Groningen
+using the non-parametric adaptive grid (NPAG) algorithm in Pmetrics, then used
+each patient's Bayesian posterior PK parameters as inputs to a PK/PD model of
+the plasma varicella zoster virus (VZV) viral load. The PD structure was taken
+from the same department's ganciclovir/CMV model, packaged as
+`Martson_2022_ganciclovir`. The packaged model joins the two steps into one
+file. The PD layer is a pilot fit to 4 patients (23 measure points) and should
+be read as such.
+
+# Population
+
+The PK cohort comprised 43 patients (median age 57 years, range 2-81; 53%
+male; median weight 80 kg, range 14-140; median eGFR 76 mL/min/1.73 m^2, range
+26-255) treated with oral valacyclovir and/or intravenous acyclovir for herpes
+simplex virus or VZV infection between January 2018 and December 2021; 14
+received IV acyclovir only, 17 valacyclovir only and 12 both (Table S1).
+Patients on dialysis were excluded. The PK/PD cohort comprised 4
+immunocompromised patients (aged 2, 36, 60 and 69 years) with at least two
+positive plasma VZV viral loads; their first measured viral loads were 2.8-5.4
+log10 copies/mL and their mean AUC24h between the first and last viral load
+29-215 mg\*h/L (Table 1).
+
+The same information is available programmatically via
+`readModelDb("Grit_2022_acyclovir")()$population`.
+
+# Source trace
+
+Every typical value is the mean of the Pmetrics non-parametric marginal
+distribution; the median from the same table is given alongside it.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(depot)` | `-ka * depot`, `f(depot) = FA` | Equation 1; supplement PK/PD code `XP(1)`, `FA(1) = FA1` |
+| `d/dt(central)` | `ka * depot - Ke * central` | Equation 2; supplement code `XP(2)` (see Assumptions) |
+| `Cc` | `central / V` | Equation 3 text, supplement code `Y(1) = X(2)/V` |
+| `d/dt(virus)` | `-Kkmax * C^Hk / (C^Hk + EC50^Hk) * virus`, `virus(0) = IC` | Equation 3; supplement code `XP(3)`, `#INIT X(3)=IC` (see Assumptions) |
+| `log10_viral_load` | `log10(virus)` | supplement code `Y(1)=DLOG10(X(3))` |
+| `logitfdepot` | `qlogis(0.443)` | Table 2, FA mean 0.443 (median 0.438) |
+| `lka` | `log(0.601)` 1/h | Table 2, Ka mean 0.601 (median 0.557) |
+| `lvc` | `log(44.298)` L | Table 2, V mean 44.298 (median 52.173) |
+| `lkel` | `log(0.274)` 1/h | Table 2, Ke mean 0.274 (median 0.235) |
+| `lkkill` | `log(0.040)` 1/h | Table 3, Kkmax mean 0.040 (median 0.020) |
+| `hill` | 6.29 | Table 3, Hk mean 6.29 (median 3.27) |
+| `lrbase_virus` | `log(6442)` copies/mL | Table 3, IC mean 6442 (median 4661) |
+| `lec50` | `log(10.50)` mg/L | Table 3, EC50 mean 10.50 (median 8.37) |
+| IIV variances | `log(1 + (SD/mean)^2)`; FA: `(SD / (F (1 - F)))^2` | Table 2 and Table 3 SD columns |
+| Residual error | `fixed(0)` | final lambda / gamma not reported |
+
+# Typical-value PK at the VZV treatment doses
+
+Two standard VZV treatment regimens are simulated for a typical patient:
+intravenous acyclovir 800 mg (10 mg/kg at the cohort's median 80 kg) every 8 h
+as 1-h infusions, and oral valacyclovir 1000 mg every 8 h. The paper does not
+report the doses its patients received. The oral dose is in mg of
+valacyclovir, to which the estimated FA applies directly (see Assumptions).
+
+```{r typical-pk}
+mod <- readModelDb("Grit_2022_acyclovir")
+mod_typ <- rxode2::zeroRe(mod)
+
+tau <- 8
+n_dose <- 9
+obs_times <- seq(0, n_dose * tau, by = 0.05)
+
+make_regimen <- function(treatment, amt, cmt, dur, id) {
+  doses <- data.frame(
+    id = id, time = (seq_len(n_dose) - 1) * tau, amt = amt, evid = 1L,
+    cmt = cmt, dur = dur, dvid = NA_integer_
+  )
+  obs <- data.frame(
+    id = id, time = obs_times, amt = 0, evid = 0L, cmt = NA_character_, dur = 0,
+    dvid = 1L
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(treatment = treatment) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_typ <- dplyr::bind_rows(
+  make_regimen("IV acyclovir 800 mg q8h", 800, "central", 1, 1L),
+  make_regimen("Oral valacyclovir 1000 mg q8h", 1000, "depot", 0, 2L)
+)
+
+# Two typical-value subjects (one per regimen) with no omega: rxode2 warns
+# that a multi-subject simulation has no omega, which is intended here.
+sim_typ <- withCallingHandlers(
+  rxode2::rxSolve(
+    mod_typ, events_typ, keep = "treatment",
+    rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+  ),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+)
+stopifnot(!anyNA(sim_typ$Cc), all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc)))
+```
+
+```{r typical-pk-plot, fig.width = 7, fig.height = 4}
+ggplot(sim_typ, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Acyclovir concentration (mg/L)", colour = NULL,
+    title = "Typical-value acyclovir profiles"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+## PKNCA over the last dosing interval
+
+The paper reports no NCA for a defined regimen, so PKNCA is checked against the
+closed-form steady-state interval AUC, `F * Dose / CL`, of the same typical
+parameters: CL = Ke * V = 0.274 * 44.298 = 12.14 L/h (half-life 2.5 h).
+
+```{r pknca}
+ss_start <- (n_dose - 1) * tau
+sim_nca <- sim_typ |>
+  dplyr::group_by(id) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  events_typ |> dplyr::filter(evid == 1) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(
+  start = ss_start, end = ss_start + tau,
+  cmax = TRUE, cmin = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+cl_typ <- 0.274 * 44.298
+reference <- tibble::tibble(
+  treatment = c("IV acyclovir 800 mg q8h", "Oral valacyclovir 1000 mg q8h"),
+  auclast = c(800, 0.443 * 1000) / cl_typ
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  params = c("auclast", "cmax", "cmin", "tmax"),
+  units = c(auclast = "mg*h/L", cmax = "mg/L", cmin = "mg/L", tmax = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Steady-state interval (64-72 h) NCA of the typical patient.",
+    "Reference AUC is the closed form F * Dose / CL; Cmax, Cmin and Tmax have",
+    "no published reference."
+  )
+)
+```
+
+```{r pknca-check}
+auc_sim <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(reference, by = "treatment")
+stopifnot(nrow(auc_sim) == 2L)
+# Same parameters on both sides; the residual is the approach to steady state
+# after 8 doses (half-life 2.5 h for elimination, 1.2 h for absorption) and
+# trapezoidal error on a 0.05-h grid.
+stopifnot(all(abs(auc_sim$PPORRES / auc_sim$auclast - 1) < 0.01))
+
+auc24_typ <- 3 * reference$auclast
+names(auc24_typ) <- reference$treatment
+# Table 1: the four PD patients' mean AUC24h ranged 29-215 mg*h/L.
+stopifnot(all(auc24_typ > 29), all(auc24_typ < 215))
+```
+
+The typical 24-h AUC is `r round(auc24_typ[1])` mg\*h/L for IV acyclovir 800 mg
+every 8 h and `r round(auc24_typ[2])` mg\*h/L for oral valacyclovir 1000 mg
+every 8 h. Both lie inside the range of the four PD patients' individual mean
+AUC24h in Table 1 (29-215 mg\*h/L), which come from their Bayesian posterior PK
+parameters and actual (unreported) doses.
+
+# Kill-rate closed form under constant concentration
+
+At a constant acyclovir concentration `C`, Equation 3 gives an exponential
+decline of the viral load with rate `Kkmax * C^Hk / (C^Hk + EC50^Hk)`, i.e. a
+straight line on the log10 scale with slope `-rate / ln(10)`. A constant-rate
+infusion of `C * CL` mg/h holds the typical concentration at `C` once the
+2.5-h half-life has washed out, so the simulated slope between 50 and 150 h
+must equal the closed form. Concentrations of 0.5, 1 and 2 times EC50 are
+used.
+
+```{r kill-closed-form}
+c_targets <- c(0.5, 1, 2) * 10.50
+events_inf <- dplyr::bind_rows(lapply(seq_along(c_targets), function(i) {
+  dplyr::bind_rows(
+    data.frame(id = i, time = 0, amt = c_targets[i] * cl_typ * 200, evid = 1L,
+               cmt = "central", dur = 200, dvid = NA_integer_),
+    data.frame(id = i, time = c(0, 50, 150), amt = 0, evid = 0L,
+               cmt = NA_character_, dur = 0, dvid = 1L)
+  )
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_inf <- withCallingHandlers(
+  rxode2::rxSolve(mod_typ, events_inf, rtol = 1e-10, atol = 1e-12,
+                  returnType = "data.frame"),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+)
+stopifnot(!anyNA(sim_inf$log10_viral_load))
+
+slope_sim <- sim_inf |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    css = Cc[time == 150],
+    slope = (log10_viral_load[time == 150] - log10_viral_load[time == 50]) / 100,
+    .groups = "drop"
+  )
+slope_ref <- -0.040 * c_targets^6.29 / (c_targets^6.29 + 10.50^6.29) / log(10)
+kill_tab <- data.frame(
+  c_over_ec50 = c(0.5, 1, 2),
+  css = slope_sim$css,
+  slope_sim = slope_sim$slope,
+  slope_closed_form = slope_ref
+)
+kill_tab |>
+  dplyr::rename(
+    "C / EC50" = c_over_ec50, "Simulated Css (mg/L)" = css,
+    "Simulated slope (log10/h)" = slope_sim,
+    "Closed-form slope (log10/h)" = slope_closed_form
+  ) |>
+  knitr::kable(digits = 6)
+
+# Same parameters on both sides: the difference is numerical error only.
+stopifnot(all(abs(slope_sim$css / c_targets - 1) < 1e-6))
+stopifnot(all(abs(slope_sim$slope / slope_ref - 1) < 1e-5))
+```
+
+With the typical (mean) parameters the kill function is very steep (Hk 6.29):
+at half of EC50 the kill rate is `r signif(100 * 0.5^6.29 / (0.5^6.29 + 1), 2)`%
+of Kkmax, and at twice EC50 it is
+`r signif(100 * 2^6.29 / (2^6.29 + 1), 3)`%. At the maximal rate the viral load
+falls by `r signif(0.040 / log(10) * 24, 2)` log10 per day.
+
+# Viral-load decline under the treatment regimens
+
+The paper does not show a population simulation; Figure 1b shows the four
+patients' individual fits, which depend on their unpublished posterior
+parameters and doses and cannot be reproduced. Instead, 200 virtual patients
+per regimen are simulated with the packaged between-subject variability for
+14 days of IV acyclovir 800 mg or oral valacyclovir 1000 mg every 8 h, to show
+the range of declines the parameter distribution implies. The four patients of
+Table 1 started between 2.8 and 5.4 log10 copies/mL; two reached the detection
+limit (1.4 log10 copies/mL), one fell 2.8 log10 and one 0.3 log10.
+
+```{r vl-sim}
+n_sub <- 200
+pd_end <- 14 * 24
+pd_obs <- seq(0, pd_end, by = 2)
+events_vl <- dplyr::bind_rows(lapply(1:2, function(arm) {
+  ids <- (arm - 1) * n_sub + seq_len(n_sub)
+  dose_cmt <- c("central", "depot")[arm]
+  dose_amt <- c(800, 1000)[arm]
+  dose_dur <- c(1, 0)[arm]
+  trt <- c("IV acyclovir 800 mg q8h", "Oral valacyclovir 1000 mg q8h")[arm]
+  dplyr::bind_rows(
+    tidyr::crossing(
+      id = ids,
+      data.frame(time = seq(0, pd_end - tau, by = tau), amt = dose_amt,
+                 evid = 1L, cmt = dose_cmt, dur = dose_dur,
+                 dvid = NA_integer_)
+    ),
+    tidyr::crossing(
+      id = ids,
+      data.frame(time = pd_obs, amt = 0, evid = 0L, cmt = NA_character_,
+                 dur = 0, dvid = 1L)
+    )
+  ) |>
+    dplyr::mutate(treatment = trt)
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+rxode2::rxSetSeed(20221027)
+sim_vl <- rxode2::rxSolve(mod, events_vl, keep = "treatment",
+                          returnType = "data.frame")
+stopifnot(!anyNA(sim_vl$log10_viral_load), !anyNA(sim_vl$Cc))
+
+vl_q <- sim_vl |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    p05 = quantile(log10_viral_load, 0.05),
+    p25 = quantile(log10_viral_load, 0.25),
+    p50 = quantile(log10_viral_load, 0.50),
+    p75 = quantile(log10_viral_load, 0.75),
+    p95 = quantile(log10_viral_load, 0.95),
+    .groups = "drop"
+  )
+```
+
+```{r vl-plot, fig.width = 7, fig.height = 4.5}
+ggplot(vl_q, aes(time / 24)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.2) +
+  geom_ribbon(aes(ymin = p25, ymax = p75), alpha = 0.3) +
+  geom_line(aes(y = p50)) +
+  geom_hline(yintercept = 1.4, linetype = "dotted", colour = "red") +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time (days)", y = "VZV viral load (log10 copies/mL)",
+    caption = paste(
+      "Median, 25th-75th and 5th-95th percentiles of 200 virtual patients per",
+      "regimen. Dotted line: limit of detection, 1.4 log10 copies/mL."
+    )
+  )
+```
+
+```{r vl-summary}
+decline <- sim_vl |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(
+    vl0 = log10_viral_load[time == 0],
+    drop14 = log10_viral_load[time == 0] - log10_viral_load[time == pd_end],
+    below_lod = log10_viral_load[time == pd_end] < 1.4,
+    .groups = "drop"
+  )
+stopifnot(nrow(decline) == 2 * n_sub)
+decline_tab <- decline |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    vl0_median = median(vl0),
+    drop_median = median(drop14),
+    drop_p75 = quantile(drop14, 0.75),
+    pct_below_lod = 100 * mean(below_lod),
+    .groups = "drop"
+  )
+decline_tab |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Median log10 VL at time 0" = vl0_median,
+    "Median log10 fall by day 14" = drop_median,
+    "75th percentile of the fall" = drop_p75,
+    "% below 1.4 log10 at day 14" = pct_below_lod
+  ) |>
+  knitr::kable(digits = 2)
+
+# The initial condition is log-normal around the Table 3 mean IC
+# (6442 copies/mL = 3.81 log10); the Monte Carlo SE of a 200-patient median
+# is about 0.07 log10.
+stopifnot(all(abs(decline_tab$vl0_median - log10(6442)) < 0.3))
+# A drug effect is present: the viral load cannot rise and the central
+# tendency falls.
+stopifnot(all(decline$drop14 >= -1e-8), all(decline_tab$drop_median > 0))
+```
+
+The simulated starting viral loads are centred on the Table 3 mean IC (3.81
+log10 copies/mL), within the 2.8-5.4 log10 range of the four patients' first
+measurements. Over 14 days the median fall is
+`r round(decline_tab$drop_median[1], 2)` log10 on IV acyclovir and
+`r round(decline_tab$drop_median[2], 2)` log10 on oral valacyclovir, with
+`r round(decline_tab$pct_below_lod[1])`% and
+`r round(decline_tab$pct_below_lod[2])`% of virtual patients below the
+detection limit at day 14. The spread is wide because the steep kill function
+(typical Hk 6.29) is close to either zero or Kkmax depending on whether a
+patient's concentrations exceed their EC50, and EC50 varies widely between
+patients (CV 104%). The four patients of Table 1 show a similar spread, from
+clearance to a 0.3 log10 fall. With four patients behind the PD estimates,
+this simulation illustrates the reported parameter distribution rather than a
+validated prediction; no value was adjusted.
+
+# Assumptions and deviations
+
+- **Supplement code versus Equation 3: EC50 exponent.** The supplement's
+  PK/PD code reads `XP(3) = -Kkmax * ((X(2)/V1)**Hk / ((X(2)/V1)**Hk +
+  EC50*Hk)) * X(3)`, multiplying EC50 by Hk, whereas Equation 3 prints
+  `EC50^Hk`. The model uses `EC50^Hk`: it is the form printed in the paper, the
+  form of the department's ganciclovir model from which this PD model was
+  derived (Martson 2022, Equation 5), and the only one in which EC50 is "the
+  concentration of acyclovir that induces 50% of the maximal rate of kill
+  (mg/L)" as the paper defines it. With the product form, the half-maximal
+  concentration at the typical values would be `(10.50 * 6.29)^(1/6.29)` =
+  1.9 mg/L rather than 10.5 mg/L.
+- **Supplement code versus Equation 2: elimination constant.** The code's
+  `XP(2) = Ka1*X(1) - Ke*X(2)` uses `Ke`, which is neither a primary parameter
+  nor a covariate of the PK/PD code, while the posterior elimination constant
+  `Ke1` is declared as a covariate and otherwise unused. The model reads `Ke`
+  as `Ke1`, as Equation 2 and the text ("the individual posterior prediction
+  PK parameters ... were used as covariates") describe. If the fit ran with
+  `Ke` undefined, acyclovir would not have been eliminated in the PD step;
+  Figure 1b's flat-then-linear individual curves are compatible with that, but
+  also with treatment starting after the first viral-load sample, and the
+  source does not allow the two to be told apart.
+- **Equation 3 initial condition.** Equation 3 is printed as
+  `dX3/dt = initial condition - Kkmax * E(C) * X3`. The supplement code sets
+  `X(3) = IC` in its `#INIT` block and has no production term, so the model
+  sets `virus(0) = IC` and keeps only the drug-induced kill term.
+- **Kkmax units.** Table 3 gives Kkmax in log10 copies/mL/h, but Equation 3 and
+  the code multiply Kkmax by the viral load in copies/mL and output
+  `log10(X(3))`, so Kkmax is a first-order rate constant (1/h) on the linear
+  viral load.
+- **IV doses.** The PK model was the Pmetrics library one-compartment model
+  with absorption; the model sends IV acyclovir directly to `central` and oral
+  valacyclovir to `depot`, with FA applied only to the oral route. The PK/PD
+  code has no infusion term `R(1)` in its differential equations; how the four
+  PD patients' doses were coded is not reported.
+- **Non-parametric distribution approximated as log-normal.** Pmetrics NPAG
+  estimates a discrete joint distribution of support points; the paper reports
+  only each parameter's mean, median, SD (and for PK, shrinkage), with no
+  support points and no correlations. Typical values are the means, following
+  the paper's Figure 1a and the other NPAG-derived models in nlmixr2lib, and
+  each SD becomes a log-normal variance `log(1 + CV^2)` (logit-normal by the
+  delta method for FA, so F stays in (0, 1)). The random effects are
+  independent. The V distribution has its mean (44.3 L) below its median
+  (52.2 L), a left skew that no log-normal reproduces.
+- **Residual error.** The supplement code gives the assay-error polynomials
+  (PK: SD = 0.1 + 0.1 * C mg/L with an additive lambda; PD: SD = 0.05 + 0.1 *
+  Y log10 copies/mL with a multiplicative gamma), but only the starting values
+  of lambda (0.1) and gamma (5), not the final ones. Both outputs carry
+  `fixed(0)` residual error.
+- **Dose units.** The paper does not say whether valacyclovir doses were
+  entered as valacyclovir or as acyclovir-equivalent mass. Oral doses are
+  entered here in mg of valacyclovir as administered, as for valganciclovir in
+  the department's ganciclovir model, so FA (mean 0.443) carries both the
+  prodrug conversion and absorption. If the doses were acyclovir-equivalent,
+  enter `amt` as 0.694 times the valacyclovir dose.
+- **Covariates.** The covariates screened on the PK parameters (serum
+  creatinine, weight, sex, age, height, BMI, lean body mass, BSA and eGFR) were
+  not retained and are documented in `covariatesDataExcluded`. eGFR is listed in
+  the PK/PD code's `#COV` block but is not used in its equations.
+- **Concentration floor in the kill term.** The kill term uses `max(Cc, 0)` so
+  that a numerical undershoot of the central amount below zero cannot produce
+  `NaN` when raised to a non-integer Hill power. It has no effect on any
+  non-negative concentration.
+- **Regimens.** The simulated doses (IV 10 mg/kg every 8 h at 80 kg; oral
+  valacyclovir 1000 mg every 8 h) are standard VZV treatment doses chosen by
+  the maintainers; the paper does not report its patients' doses.
+- **Errata.** No correction notice for the article was found on Europe PMC as
+  of 2026-12-28.
