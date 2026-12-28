@@ -14458,6 +14458,10 @@ navbar:
         href: articles/Hadigol_2026_talazoparib_enzalutamide.html
       - text: "TaldefgrobepAlfa qsp (Nguyen 2020)"
         href: articles/Nguyen_2020_myostatin_activin_dmd_qsp.html
+      - text: "Talinolol (Weiss 2022)"
+        href: articles/Weiss_2022_talinolol.html
+      - text: "Talinolol rifampicin (Weiss 2022)"
+        href: articles/Weiss_2022_talinolol.html
       - text: "Talinolol rifampicin pbpk (Asaumi 2022)"
         href: articles/Asaumi_2022_rifampicin_pgp_ddi_pbpk.html
       - text: "Talquetamab (Gong 2025)"
@@ -21485,6 +21489,7 @@ articles:
   - articles/Wei_2024_gamithromycin
   - articles/Wei_2025_methotrexate
   - articles/Wei_2026_enrofloxacin_cefquinome
+  - articles/Weiss_2022_talinolol
   - articles/Weiss_2023_niclosamide_sheep
   - articles/Welf_2026_odronextamab
   - articles/Wen_2016_enrofloxacin_Pmultocida
