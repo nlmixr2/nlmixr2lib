@@ -1,0 +1,37 @@
+names:
+- UGT2B17_EM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is a UGT2B17 extensive metabolizer (both alleles functional,
+  corresponding to a wild-type diplotype at the highly polymorphic UGT2B17 copy-number
+  / whole-gene-deletion locus); 0 = any other UGT2B17 phenotype (intermediate or poor).
+  Time-fixed per subject (germline genotype-derived phenotype). Paired with `UGT2B17_PM`
+  to encode the three-level EM (`UGT2B17_EM = 1`) / IM (both indicators 0, reference)
+  / PM (`UGT2B17_PM = 1`) phenotype with two binary indicators.
+reference_category: 0 (intermediate or poor metabolizer). When paired with `UGT2B17_PM
+  = 0` the reference collapses to the UGT2B17 intermediate-metabolizer stratum used
+  in Marathe 2023.
+source_aliases:
+- alias: UGT2B17P
+  note: '`UGT2B17P` (three-level categorical, 1 = poor / 2 = intermediate / 3 = extensive,
+    `-99` = missing) -- Marathe 2023 (supplement 2 NONMEM control stream branches
+    `IF(UGT2B17P.EQ.3) CLUGT2B17P = (1 + THETA(12))`, with level 2 as "most common"
+    reference and the `-99` missing sentinel mapped onto the reference). Decomposed
+    into the paired binary indicators `UGT2B17_EM` / `UGT2B17_PM`.'
+  from: bullet
+example_models: Marathe_2023_belzutifan.R
+notes: Follows the `CYP2D6_PM` / `CYP2D6_EM` and `CYP2C19_IM` / `CYP2C19_PM` paired-binary
+  precedents for multi-level metabolizer phenotypes (two binary indicators encoding
+  a three-level categorical with the intermediate stratum as the implicit reference).
+  UGT2B17 is a phase-II glucuronidation enzyme whose poor-metabolizer phenotype arises
+  from homozygous whole-gene deletion rather than from point mutations, which is why
+  the phenotype -- not a single `SNP_UGT2B17_RS<rsid>` genotype indicator -- is the
+  right canonical here. Note that Marathe 2023 retains all three UGT2B17 levels on
+  CL/F but only two on bioavailability (EM and IM merged), so `UGT2B17_EM` has no
+  bioavailability effect in that model while `UGT2B17_PM` does; a model needing the
+  ultrarapid stratum should register a paired `UGT2B17_UM` on the same pattern. Distinct
+  from the `UGT2B7_*` genotype canonicals above (a different UGT isoform, and genotype-
+  rather than phenotype-based).
+gloss: canonical for UGT2B17 extensive-metabolizer phenotype indicator
+section: Pharmacogenomic SNPs

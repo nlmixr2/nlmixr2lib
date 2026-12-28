@@ -1,0 +1,11 @@
+names:
+- clgi
+type: bare-pk
+role: Bare counterpart of `lclgi`.
+source_aliases:
+- alias: lclgi
+  note: see `lclgi`.
+  from: header
+example_models: Jauslin_2011_glucose_insulin.R
+gloss: canonical bare insulin-dependent glucose clearance
+section: Bare structural PK parameters

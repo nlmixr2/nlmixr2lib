@@ -1,0 +1,16 @@
+names:
+- prob_crs_stepup1_grade2
+role: Probability (0..1) of grade >= 2 CRS within the dosing window of the FIRST step-up
+  dose of a T-cell-engaging bispecific regimen (for mosunetuzumab, the Cycle 1 Day
+  1 dose of 0.4-1 mg, up to the Day 8 dose), in a static per-dose-window exposure-safety
+  logistic model.
+example_models:
+- Li_2025_mosunetuzumab_crs_stepup1.R
+- Sinnollareddy_2026_epcoritamab_3step_crs_grade2_dose1.R
+notes: The grade >= 2 variant of `prob_crs_stepup1`, named on the `_grade2` pattern
+  that entry anticipates. Sibling of `prob_crs_stepup2_grade2` and `prob_crs_fulldose1_grade2`;
+  the three are per-dose-window endpoints whose exposure-response curves shift to
+  the right with successive doses (CRS desensitisation), so they are not interchangeable.
+gloss: canonical grade >= 2 cytokine-release-syndrome-after-the-first-step-up-dose
+  probability output
+section: MBMA placebo / drug arm output compartments

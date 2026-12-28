@@ -1,0 +1,46 @@
+names:
+- BMD_BL
+type: continuous
+scope: general
+units: g/cm^2
+description: 'Pre-treatment lumbar-spine (vertebral, typically L1-L4 or L2-L4) bone
+  mineral density measured by dual-energy X-ray absorptiometry (DXA). Time-fixed per
+  analysis unit -- per subject for individual-level fits, per trial arm for aggregate-data
+  (MBMA) fits. Used as the initial condition for a BMD state compartment (`bmd(0)
+  <- BMD_BL`, `BMD_LS(0) <- BMD_BL`), as the deviation reference inside a BMD effect-compartment
+  ODE (`d/dt(bmd) <- Ke0 * [Scale * (marker - Marker0) - (bmd - BMD_BL)]`), and as
+  the anchor for the zero-order BMD synthesis rate of an indirect-response BMD model
+  (`kin <- BMD_BL * kout`, which makes the drug-free steady state equal the baseline).
+  Units: the standard DXA areal-BMD unit; document per-model via `covariateData[[BMD_BL]]$units`.
+  Some clinical contexts report BMD as the dimensionless T-score; the canonical column
+  stores the raw areal density.'
+source_aliases:
+- alias: BMD0
+  note: '`BMD0` -- in-text mathematical symbol used by Mori 2018 for the baseline
+    BMD value entering the BMD ODE; the covariate column name is `BMD_BL`.'
+  from: bullet
+- alias: BASE
+  note: '`BASE` -- in-text mathematical symbol used by Wang 2023 (Equations 3 and
+    4, `R(0) = KS / KD = BASE`) for the baseline lumbar-spine BMD anchoring the K-PD
+    indirect-response model; tabulated per trial as "Baseline of vertebral BMD" (Wang
+    2023 Table 1).'
+  from: bullet
+example_models:
+- Mori_2018_zoledronicAcid.R
+- Wang_2023_zoledronicAcid_mbma.R
+- Kasai_2021_zoledronicAcid_fracture_tracp5b.R
+- Kasai_2021_zoledronicAcid_fracture_bmd.R
+notes: 'Reference: used as a per-subject (or per-arm) anchor; no power-form covariate
+  effect in either example model. The anatomical site (lumbar spine) and the modality
+  (DXA) are part of the column''s definition; BMD at other sites belongs in a sibling
+  canonical (`BMD_FN_BL` femoral neck, `BMD_TH_BL` total hip) rather than overloading
+  this column. Scope was `specific` while Mori 2018 was the only user and the L2-L4
+  / Hologic detail of the ZONE protocol was inseparable from it; promoted to `general`
+  when Wang 2023 arrived as an independent second paper using the identical construct
+  at the identical site with a different instrument mix and a different analysis unit
+  (trial arm rather than subject), which is exactly the generalisation the column
+  needed to survive. The DXA vendor and the precise vertebral levels vary between
+  contributing trials and are model-level detail for `covariateData[[BMD_BL]]$notes`,
+  not a reason to fork the canonical. Companion bone biomarker to `TRACP5B_BL`.'
+gloss: canonical for baseline lumbar-spine bone mineral density
+section: Bone biomarkers

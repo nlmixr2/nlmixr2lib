@@ -1,0 +1,25 @@
+names:
+- FORM_BREPOCITINIB_CREAM0P1PCT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = brepocitinib cream of strength 0.1% (1 mg/g), 0 = another strength.
+  One of three mutually exclusive strength indicators (with `FORM_BREPOCITINIB_CREAM0P3PCT`
+  and `FORM_BREPOCITINIB_CREAM1PCT`); all three = 0 selects the 3% cream reference.
+reference_category: 0 (3% cream when all three strength indicators are 0).
+source_aliases:
+- alias: Strength
+  note: '`Strength` -- four-level Monolix covariate (''0.1%'', ''0.3%'', ''1.0%'',
+    ''3.0%'') in the Maleki 2024 Online Resource model file, transformed to `Strength_Ref`
+    with reference ''G_3.0%''; `FORM_BREPOCITINIB_CREAM0P1PCT = as.integer(Strength
+    == ''0.1%'')`.'
+  from: bullet
+example_models: Maleki_2024b_brepocitinib.R
+notes: 'Member of the auto-approved `FORM_<drug>_<formulation>` family. A strength
+  indicator, not a dose: the amount of drug applied is carried separately by `DOSE_BREPOCITINIB_MG`,
+  and the strength effect captures the less-than-proportional rise in systemic exposure
+  with cream concentration at a fixed amount of drug (the slope varies 7.4-fold over
+  a 30-fold strength range, Maleki 2024 Discussion). Do not extrapolate to strengths
+  the source did not study.'
+gloss: canonical for the brepocitinib 0.1% cream-strength indicator
+section: Formulation / assay / study

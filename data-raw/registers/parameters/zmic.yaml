@@ -1,0 +1,28 @@
+names: zmic
+type: paper-named-param
+role: 'The estimated pharmacodynamic MIC (`zMIC`) of the Regoes (2004) net-growth
+  Hill pharmacodynamic function, i.e. the drug concentration at which the net bacterial
+  growth rate is exactly zero (`psi(zmic) = 0`). It is the concentration denominator
+  inside the Hill term `(a / zmic)^hill`. Estimated on the natural scale, strictly
+  positive; kept bare (not log-transformed) because it is read directly from the paper''s
+  parameter table. The units of `zmic` follow the units of the concentration axis
+  `a` the paper fitted: a paper that expresses `a` in multiples of the broth-microdilution
+  MIC carries `zmic` as a unitless multiple of the measured MIC, whereas a paper that
+  fits `a` in mass units carries `zmic` in those units. State which in the `label()`.'
+source_aliases:
+- alias: zMIC
+  note: '`zMIC` -- Regoes 2004, Yu 2016 and Foerster 2016 notation ("the estimated
+    / pharmacodynamic MIC").'
+  from: bullet
+notes: Ratified by the maintainers 2026-12-24 with the Yu 2016 extraction. **Distinct
+  from `mic`**, which is a *measured*, *fixed* broth-microdilution (CLSI / EUCAST
+  / Etest) susceptibility value held `fixed()` and used only to form a PK/PD index;
+  `zmic` is an *estimated* curve parameter of the net-growth fit. Yu 2016 reports
+  both separately -- the measured broth MICs in Table S1 (1-16 ug/mL), used as the
+  unit of the concentration axis, and the fitted `zMIC` in Table S2 (in multiples
+  of that MIC); Foerster 2016 likewise reports both separately -- the measured Etest
+  MICs (Table 1 column b) and the fitted `zMIC` (Table 1, in ug/mL). Paired with `hill`,
+  `psimax` and `psimin`.
+gloss: canonical estimated pharmacodynamic MIC of the Regoes net-growth Hill function
+section: Paper-named mechanistic parameters
+example_models: Foerster_2016_ciprofloxacin.R

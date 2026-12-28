@@ -1,0 +1,12 @@
+names:
+- keff_tab
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  keff_tab: bare decay-rate constant of a time-varying clearance.
+example_models:
+- Sathe_2024_sacituzumab.R
+- Sathe_2025_sacituzumab.R
+gloss: canonical bare decay-rate constant of a time-varying clearance, Sathe 2024
+  and Sathe 2025 models
+section: Parameters shared within one model lineage

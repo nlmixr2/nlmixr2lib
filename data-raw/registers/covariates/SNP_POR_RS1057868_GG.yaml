@@ -1,0 +1,23 @@
+names:
+- SNP_POR_RS1057868_GG
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *POR* rs1057868 single-nucleotide polymorphism
+  (POR*28; conventionally written c.1508C>T, p.Ala503Val). 1 = subject's reported
+  genotype is GG (homozygous for the G allele); 0 = otherwise. Paired with `SNP_POR_RS1057868_GA`;
+  both indicators are 0 for the AA reference group. Time-fixed per subject (germline
+  genotype). Named by the reported genotype letters rather than by wild-type / variant
+  status.
+reference_category: 0 in combination with `SNP_POR_RS1057868_GA` = 0, i.e. the AA
+  genotype group (n = 17 of 67 in Yao 2025).
+example_models: Yao_2025_flurbiprofen_r.R
+notes: Always used together with `SNP_POR_RS1057868_GA`; a model that references one
+  without the other has mis-specified the reference category. See the `SNP_POR_RS1057868_GA`
+  Notes for the unresolved wild-type / variant orientation and the Hardy-Weinberg
+  deviation at this locus. The Yao 2025 genotype effects are monotonic in G-allele
+  count (GA about 25% lower, GG about 87% lower apparent CL than AA), which is the
+  pattern expected if G is the reduced-function allele; only 9 of 67 subjects were
+  GG, so the GG coefficient is imprecise (bootstrap 95% CI -5.2 to -1.2).
+gloss: canonical for POR rs1057868 (POR*28) homozygous GG genotype indicator
+section: Pharmacogenomic SNPs

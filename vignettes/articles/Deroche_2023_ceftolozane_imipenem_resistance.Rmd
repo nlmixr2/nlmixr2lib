@@ -109,7 +109,7 @@ group:
 ```{r shared-params}
 grp <- function(m) {
   p <- rxode2::rxode(readModelDb(m))$theta
-  c(emax = unname(p[["emax"]]), kon = unname(p[["kon"]]))
+  c(emax = unname(p[["emax"]]), k_resistance_on = unname(p[["k_resistance_on"]]))
 }
 data.frame(
   group = c("PAO1 (C/T)", "clinical (C/T)", "PAO1 (IMI)"),
@@ -129,7 +129,7 @@ grab <- function(m) {
   data.frame(
     model = m,
     knet = unname(p[["knet"]]),
-    log10bmax = unname(p[["log10bmax"]]),
+    log10_cfumax = unname(p[["log10_cfumax"]]),
     ec50off = unname(p[["ec50off"]]),
     ec50on = unname(p[["ec50on"]])
   )
@@ -187,7 +187,7 @@ of the first TKC and the simulations run to 54 h (Deroche 2023 Figs 2, 4).
 ec50_time <- function(m, times) {
   p <- rxode2::rxode(readModelDb(m))$theta
   vapply(times, function(t) {
-    f <- 1 - exp(-p[["kon"]] * t)
+    f <- 1 - exp(-p[["k_resistance_on"]] * t)
     ec50_at(p[["emax"]], p[["ec50off"]], p[["ec50on"]], f)
   }, numeric(1))
 }
@@ -226,9 +226,9 @@ curve is at `EC50off`, and as the population fully adapts it approaches
 24 hours" for the PAO1 C/T group; the shared `kon` reproduces this.
 
 ```{r adaptation-24h}
-kon_ct <- rxode2::rxode(readModelDb("Deroche_2023_ceftolozanetazobactam_PAO1"))$theta[["kon"]]
+kon_ct <- rxode2::rxode(readModelDb("Deroche_2023_ceftolozanetazobactam_PAO1"))$theta[["k_resistance_on"]]
 adapt24 <- 1 - exp(-kon_ct * 24)
-cat(sprintf("Adapted fraction at 24 h (C/T PAO1 group, kon = %.4f /h): %.1f%%\n",
+cat(sprintf("Adapted fraction at 24 h (C/T PAO1 group, k_resistance_on = %.4f /h): %.1f%%\n",
             kon_ct, 100 * adapt24))
 stopifnot(abs(adapt24 - 0.90) < 0.05)
 ```

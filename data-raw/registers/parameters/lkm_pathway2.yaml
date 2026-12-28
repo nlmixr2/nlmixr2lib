@@ -1,0 +1,14 @@
+names:
+- lkm_pathway2
+- lkm_sglt2
+type: paper-named-param
+role: 'Log-transformed Michaelis constant of the pathway the name states, alongside
+  that pathway''s `lvmax`. The pathway is named rather than numbered: `lkm2` is ambiguous
+  with the bare `km2` that the mass-action models take from a source reverse rate
+  constant `k-2`.'
+example_models:
+- Andersson_2017_nicotinicAcid_lean_rat.R
+- Lu_2014_sglt_qsp.R
+gloss: canonical log-transformed Michaelis-Menten constant of a named second elimination
+  pathway or transporter
+section: Paper-named mechanistic parameters
