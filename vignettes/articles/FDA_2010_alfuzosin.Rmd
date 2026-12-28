@@ -1,0 +1,612 @@
+---
+title: "Alfuzosin (FDA 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Alfuzosin (FDA 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2010_alfuzosin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2010_alfuzosin"))$description`
+* Regulatory review: [FDA NDA 021287 SUPPL-16 Pediatric Clinical Pharmacology and Biopharmaceutics Review (2010-12-15)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/21287s016_Alfuzosin_Cllinpharmltr.pdf)
+
+This population pharmacokinetic (popPK) model was fitted by the sponsor
+(sanofi-aventis, Population PK Analysis Report, Study POH0209) and evaluated by
+the U.S. FDA Office of Clinical Pharmacology / Pharmacometrics reviewers under
+NDA 021287 SUPPL-16 (Pediatric Efficacy Supplement for Uroxatral, alfuzosin
+HCl). The FDA Pharmacometrics reviewer (Jiang Liu, Ph.D.) also conducted
+exploratory exposure-response analyses for efficacy (detrusor leak point
+pressure, Figure 2, review p. 43 / PDF p. 40) and safety (blood pressure, heart
+rate, QTcF), finding shallow, non-significant efficacy slopes (`0.0022`, p =
+0.25 for LPP < 40 cm H2O; `-0.0081`, p = 0.65 for LPP change from baseline)
+without reporting intercepts; accordingly, only the sponsor's population PK
+model is packaged here.
+
+# Population
+
+The final population PK dataset (Study POH0209) pooled 209 pediatric patients
+aged 2-16 years contributing 841 plasma alfuzosin concentration-time
+observations across three pediatric clinical trials in patients with elevated
+detrusor leak point pressure (LPP >= 40 cm H2O) of neuropathic etiology, with
+or without hydronephrosis:
+
+- **PKM6270** (4-week open-label PK, safety, and PD study; rich sampling on Day
+  1 and Day 7),
+- **EFC5722** (12-week double-blind, placebo-controlled pivotal efficacy and
+  safety study with 40-week open-label extension; sparse PK at Week 12), and
+- **EFC6269** (12-week open-label exploratory efficacy and safety study in
+  children with hydronephrosis, with 40-week extension).
+
+Two age-appropriate pediatric formulations were evaluated at nominal weight-based
+doses of 0.1 and 0.2 mg/kg/day:
+
+- **Oral solution (0.2 mg/mL)**: 134 patients (572 samples; 60 on 0.1 mg/kg/day
+  and 74 on 0.2 mg/kg/day), administered three times daily (TID) with meals at
+  breakfast, lunch, and dinner (minimum 4 h interval; daily dose ceiling 7.5
+  mg/day) in children aged 2-7 years.
+- **Extended-release (ER) tablet (1.5 mg)**: 75 patients (269 samples; 34 on
+  0.1 mg/kg/day and 41 on 0.2 mg/kg/day), administered twice daily (BID, ~12 h
+  apart; daily dose ceiling 10 mg/day) in children and adolescents aged 8-16
+  years.
+
+Body weight spanned approximately 10 to 88 kg (Figure 4, review p. 46 / PDF p.
+43). Plasma alfuzosin was quantified by LC-MS with a calibration range of
+0.500-50.0 ng/mL (LLOQ = 0.500 ng/mL; Section 2.6.3, review p. 15 / PDF p. 16).
+Sex, age, race, creatinine clearance (`CLCR`), and dose level (0.1 vs 0.2
+mg/kg/day) were screened in Study POH0209 and were not statistically
+significant.
+
+The same metadata are available programmatically via
+`rxode2::rxode(readModelDb("FDA_2010_alfuzosin"))$population`.
+
+# Source trace
+
+Every parameter value and structural equation in
+`inst/modeldb/specificDrugs/FDA_2010_alfuzosin.R` traces directly to the FDA
+Pharmacometrics Review Appendix (review pp. 50-51 / PDF pp. 47-48, Table 5,
+citing Sponsor's Population PK Analysis Report Table III, page 5).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural model (2-cmt, 1st-order oral absorption) | `depot`, `central`, `peripheral1` | Review p. 50 (PDF p. 47), Population PK Analysis |
+| `CL/F` weight equation | `CL/F (L/h) = 7.88 + 0.535 * WT` | Review p. 50 (PDF p. 47), inline equation |
+| `Ka` formulation equation | `Ka (1/h) = TVKA + theta(6) * (1 - FORN)` (`FORM_SOLUTION = 1 - FORN`) | Review p. 50 (PDF p. 47) & Table 5 footnote a (review p. 51 / PDF p. 48) |
+| `lcl` (`theta(1)`, CL/F intercept) | `log(7.88)` L/h (RSE 22.2%, 95% CI [4.37, 11.4]) | Table 5, review p. 51 (PDF p. 48) |
+| `lvc` (`theta(2)`, V2/F) | `log(12.9)` L (RSE 21.8%, 95% CI [7.31, 18.6]) | Table 5, review p. 51 (PDF p. 48) |
+| `lq` (`theta(3)`, Q/F) | `fixed(log(5.7))` L/h ('Fixed to 5.7') | Table 5, review p. 51 (PDF p. 48) |
+| `lvp` (`theta(4)`, V3/F) | `log(185)` L (RSE 15.7%, 95% CI [127, 243]) | Table 5, review p. 51 (PDF p. 48) |
+| `lka` (`theta(5)`, Ka tablet) | `log(0.0990)` 1/h (RSE 11.5%, 95% CI [0.0761, 0.122]) | Table 5, review p. 51 (PDF p. 48) |
+| `e_form_solution_ka` (`theta(6)`, solution shift on Ka) | `0.194` 1/h (RSE 11.9%, 95% CI [0.147, 0.240]) | Table 5, review p. 51 (PDF p. 48) |
+| `e_wt_cl` (`theta(7)`, WT slope on CL/F) | `0.535` L/h/kg (RSE 14.1%, 95% CI [0.383, 0.686]) | Table 5, review p. 51 (PDF p. 48) |
+| `etalcl` (IIV on CL/F) | `0.178084` (`0.422^2`; 42.2% CV, RSE 12.4%, shrinkage 11.2%) | Table 5, review p. 51 (PDF p. 48) |
+| `etalvc` (IIV on V2/F) | `0.330625` (`0.575^2`; 57.5% CV, RSE 46.9%, shrinkage 72.4%) | Table 5, review p. 51 (PDF p. 48) |
+| `etalvp` (IIV on V3/F) | `2.5281` (`1.59^2`; 159% CV, RSE 20.8%, shrinkage 74.1%) | Table 5, review p. 51 (PDF p. 48) |
+| `etalka` (IIV on Ka) | `0.1521` (`0.390^2`; 39.0% CV, RSE 23.0%, shrinkage 42.3%) | Table 5, review p. 51 (PDF p. 48) |
+| `propSd` (`sigma`, proportional residual error) | `0.365` (36.5%, RSE 7.84%, shrinkage 68.4%) | Table 5, review p. 51 (PDF p. 48) |
+| Plasma concentration scaling | `Cc = central / vc * 1000` (mg / L to ng/mL) | Section 2.6.3 (review p. 15 / PDF p. 16) & Table 5 units |
+
+# Virtual cohort
+
+Original individual-level pediatric data are not publicly available. Below we
+construct a virtual pediatric cohort of 150 participants per formulation-by-dose
+arm (600 total, within the 200/arm cap) using WHO/CDC median weight-for-age
+trajectories across ages 2-7 years (oral solution, TID) and 8-16 years (ER
+tablet, BID) with log-normal inter-subject weight dispersion (SD 0.18) clamped
+to 10-85 kg to match the body-weight range shown in Figure 4 (review p. 46 /
+PDF p. 43). Oral solution doses are spaced at 0, 4, and 10 h each day
+(matching the breakfast, lunch, and dinner schedule and 4 h morning-to-noon
+interval in Study PKM6270, review p. 18 / PDF p. 18), and ER tablet doses are
+spaced every 12 h, with daily dose ceilings of 7.5 mg/day (TID solution) and
+10 mg/day (BID tablet) as stated on review p. 44 / PDF p. 41.
+
+```{r cohort}
+set.seed(20101215)
+
+# Pooled WHO/CDC 50th-percentile weight-for-age (kg) from 2 to 16 years
+who_cdc_median_wt <- function(age_yr) {
+  stats::approx(
+    x = c(2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16),
+    y = c(12.0, 14.1, 16.2, 18.3, 20.5, 23.0, 25.5, 32.0, 40.5, 51.0, 60.0),
+    xout = age_yr
+  )$y
+}
+
+make_cohort <- function(n, form_sol, dose_mg_kg, treatment, id_offset = 0L) {
+  ages <- if (form_sol == 1L) stats::runif(n, 2, 7.9) else stats::runif(n, 8, 16)
+  wts <- pmin(pmax(who_cdc_median_wt(ages) * exp(stats::rnorm(n, 0, 0.18)), 10), 85)
+  daily_dose <- pmin(wts * dose_mg_kg, if (form_sol == 1L) 7.5 else 10.0)
+
+  ndays <- 10L
+  dose_times <- if (form_sol == 1L) {
+    # TID with breakfast (0 h), lunch (4 h), and dinner (10 h)
+    as.numeric(outer(c(0, 4, 10), 24 * (0:(ndays - 1L)), "+"))
+  } else {
+    # BID every 12 h
+    seq(0, 24 * ndays - 12, by = 12)
+  }
+  amt_fraction <- if (form_sol == 1L) 1 / 3 else 1 / 2
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wts,
+    FORM_SOLUTION = form_sol,
+    formulation = if (form_sol == 1L) "Solution" else "Tablet",
+    dose_group = sprintf("%.1f mg/kg/day", dose_mg_kg),
+    daily_dose = daily_dose,
+    treatment = treatment
+  )
+
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(amt = daily_dose * amt_fraction, evid = 1L, cmt = "depot")
+
+  # Dense observations on Day 1 (0-12 h), Day 7 (144-156 h), and Day 10 steady state (216-240 h)
+  t_obs <- sort(unique(c(
+    seq(0, 12, by = 0.25),
+    seq(144, 156, by = 0.25),
+    seq(216, 240, by = 0.25)
+  )))
+
+  obs <- subj |>
+    tidyr::crossing(time = t_obs) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(150L, 1L, 0.1, "Solution 0.1 mg/kg/day (TID)",   0L),
+  make_cohort(150L, 1L, 0.2, "Solution 0.2 mg/kg/day (TID)", 150L),
+  make_cohort(150L, 0L, 0.1, "Tablet 0.1 mg/kg/day (BID)",   300L),
+  make_cohort(150L, 0L, 0.2, "Tablet 0.2 mg/kg/day (BID)",   450L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We run the full stochastic simulation (with between-subject variability from
+Table 5) across all 600 virtual pediatric subjects, and a deterministic
+typical-value (`zeroRe()`) sweep across body weight (10-80 kg) to verify the
+closed-form steady-state exposure relationship
+`AUC0-24,ss = Daily Dose (mg) * 1000 / (7.88 + 0.535 * WT)` and the reported
+~2-fold exposure increase between lighter (~10 kg) and heavier (~70 kg)
+pediatric patients.
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("FDA_2010_alfuzosin"))
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "formulation", "dose_group", "WT", "FORM_SOLUTION", "daily_dose"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(!anyNA(sim$Cc))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE)))
+
+# Deterministic typical-value check across body weights (10 to 80 kg) at steady state
+mod_typ <- mod |> rxode2::zeroRe()
+wt_grid <- seq(10, 80, by = 5)
+typ_events <- dplyr::bind_rows(
+  lapply(seq_along(wt_grid), function(i) {
+    wt <- wt_grid[i]
+    form_sol <- if (wt <= 25) 1L else 0L
+    # Test both 0.1 and 0.2 mg/kg/day with respective dose ceilings
+    dplyr::bind_rows(
+      lapply(c(0.1, 0.2), function(dkg) {
+        id_val <- (i - 1L) * 2L + if (dkg == 0.1) 1L else 2L
+        daily_dose <- min(wt * dkg, if (form_sol == 1L) 7.5 else 10.0)
+        tau <- if (form_sol == 1L) 8 else 12
+        amt_d <- daily_dose * (tau / 24)
+        doses <- tibble::tibble(
+          id = id_val, time = 0, amt = amt_d, evid = 1L, cmt = "depot",
+          ss = 1L, ii = tau, addl = as.integer(24L / tau - 1L),
+          WT = wt, FORM_SOLUTION = form_sol,
+          dose_group = sprintf("%.1f mg/kg/day", dkg), daily_dose = daily_dose
+        )
+        obs <- tibble::tibble(
+          id = id_val, time = seq(0, 24, by = 0.1), amt = 0, evid = 0L, cmt = "central",
+          ss = 0L, ii = 0, addl = 0L,
+          WT = wt, FORM_SOLUTION = form_sol,
+          dose_group = sprintf("%.1f mg/kg/day", dkg), daily_dose = daily_dose
+        )
+        dplyr::bind_rows(doses, obs) |> dplyr::arrange(time, dplyr::desc(evid))
+      })
+    )
+  })
+)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = typ_events,
+  keep = c("WT", "FORM_SOLUTION", "dose_group", "daily_dose"),
+  rtol = 1e-10, atol = 1e-12, ssRtol = 1e-10, ssAtol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame()
+
+typ_auc <- sim_typ |>
+  dplyr::group_by(id, WT, dose_group, daily_dose) |>
+  dplyr::summarise(
+    auc24_sim = sum(diff(time) * (utils::head(Cc, -1) + utils::tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    cl_typ = 7.88 + 0.535 * WT,
+    auc24_exact = daily_dose * 1000 / cl_typ,
+    rel_err = abs(auc24_sim / auc24_exact - 1)
+  )
+
+# Confirm numeric steady-state AUC matches exact Dose / CL to within 0.1%
+stopifnot(max(typ_auc$rel_err) < 1e-3)
+
+# Confirm the ~2-fold exposure ratio between 70 kg and 10 kg at 0.1 mg/kg/day
+auc_10 <- typ_auc$auc24_exact[typ_auc$WT == 10 & typ_auc$dose_group == "0.1 mg/kg/day"]
+auc_70 <- typ_auc$auc24_exact[typ_auc$WT == 70 & typ_auc$dose_group == "0.1 mg/kg/day"]
+ratio_70_vs_10 <- auc_70 / auc_10
+stopifnot(abs(ratio_70_vs_10 - 2.04) < 0.05)
+```
+
+For the typical pediatric patient receiving weight-based dosing at 0.1
+mg/kg/day, the model predicts `AUC0-24,ss` = `r sprintf("%.1f", auc_10)` h*ng/mL
+at 10 kg (`CL/F` = 13.23 L/h) versus `r sprintf("%.1f", auc_70)` h*ng/mL at 70
+kg (`CL/F` = 45.33 L/h), a `r sprintf("%.2f", ratio_70_vs_10)`-fold increase,
+reproducing the FDA review's conclusion that exposure in heavier (~70 kg)
+pediatric patients is approximately 2-fold higher than in lighter (~10 kg)
+patients (review pp. 5, 13, 44 / PDF pp. 5, 13, 41).
+
+# PKNCA validation
+
+Steady-state 24-hour exposure (`AUC0-24,ss` and `Cmax,ss`) is computed with
+`PKNCA` on Day 10 (216-240 h, shifted to 0-24 h) across all four
+formulation-by-dose arms, retaining the required `time = 0` anchor and explicit
+units (`ng/mL`, `h`, `mg`).
+
+```{r pknca}
+sim_ss <- sim |>
+  dplyr::filter(!is.na(Cc), time >= 216, time <= 240) |>
+  dplyr::mutate(time = time - 216, Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (existing time = 0 steady-state trough rows win)
+sim_ss <- dplyr::bind_rows(
+  sim_ss,
+  sim_ss |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_ss <- events |>
+  dplyr::filter(evid == 1L, time == 216) |>
+  dplyr::mutate(time = 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_ss,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_ss,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 0,
+  end     = 24,
+  cmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+subj_ss <- as.data.frame(nca_res$result) |>
+  dplyr::select(id, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    events |>
+      dplyr::distinct(id, treatment, formulation, dose_group, WT, daily_dose),
+    by = c("id", "treatment")
+  )
+```
+
+## Comparison against published steady-state exposures (Table 2)
+
+Table 2 of the FDA Pharmacometrics Review (review p. 46 / PDF p. 43) reports
+mean (+/- SD) steady-state `AUC0-24,ss` and `Cmax,ss` derived from the
+sponsor's population PK model across the 209 pediatric patients. The table
+below pairs the PKNCA simulated summaries against Table 2 using
+`nlmixr2lib::ncaComparisonTable()` (which compares simulated medians to the
+reference values; simulated arithmetic means and SDs are reported alongside for
+direct comparison with Table 2).
+
+```{r nca_compare}
+published_t2 <- tibble::tribble(
+  ~treatment,                     ~auclast, ~cmax,
+  "Solution 0.1 mg/kg/day (TID)", 114.55,    8.21,
+  "Solution 0.2 mg/kg/day (TID)", 222.00,   16.10,
+  "Tablet 0.1 mg/kg/day (BID)",   113.35,    6.87,
+  "Tablet 0.2 mg/kg/day (BID)",   277.64,   16.79
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published_t2,
+  by            = "treatment",
+  units         = c(auclast = "h*ng/mL", cmax = "ng/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated steady-state PKNCA (median) vs. FDA Review Table 2 (mean). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca_mean_sd}
+published_sd <- tibble::tribble(
+  ~treatment,                     ~ref_auc_mean, ~ref_auc_sd, ~ref_cmax_mean, ~ref_cmax_sd,
+  "Solution 0.1 mg/kg/day (TID)", 114.55,        59.50,        8.21,          4.18,
+  "Solution 0.2 mg/kg/day (TID)", 222.00,        78.61,       16.10,          5.62,
+  "Tablet 0.1 mg/kg/day (BID)",   113.35,        45.94,        6.87,          2.80,
+  "Tablet 0.2 mg/kg/day (BID)",   277.64,       121.84,       16.79,          6.48
+)
+
+mean_sd_tbl <- subj_ss |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_auc_mean  = mean(auclast),
+    sim_auc_sd    = stats::sd(auclast),
+    sim_cmax_mean = mean(cmax),
+    sim_cmax_sd   = stats::sd(cmax),
+    .groups       = "drop"
+  ) |>
+  dplyr::left_join(published_sd, by = "treatment") |>
+  dplyr::mutate(
+    `Table 2 AUC0-24,ss (h*ng/mL)`    = sprintf("%.1f +/- %.1f", ref_auc_mean, ref_auc_sd),
+    `Simulated AUC0-24,ss (h*ng/mL)`  = sprintf("%.1f +/- %.1f", sim_auc_mean, sim_auc_sd),
+    `Table 2 Cmax,ss (ng/mL)`         = sprintf("%.2f +/- %.2f", ref_cmax_mean, ref_cmax_sd),
+    `Simulated Cmax,ss (ng/mL)`       = sprintf("%.2f +/- %.2f", sim_cmax_mean, sim_cmax_sd)
+  ) |>
+  dplyr::select(
+    Treatment = treatment,
+    `Table 2 AUC0-24,ss (h*ng/mL)`,
+    `Simulated AUC0-24,ss (h*ng/mL)`,
+    `Table 2 Cmax,ss (ng/mL)`,
+    `Simulated Cmax,ss (ng/mL)`
+  )
+
+knitr::kable(
+  mean_sd_tbl,
+  caption = "Arithmetic mean +/- SD steady-state exposures: simulated virtual cohort vs. FDA Review Table 2 (review p. 46 / PDF p. 43)."
+)
+
+# Thread-count-safe sanity checks on simulated mean exposures (allow broad Monte Carlo margin)
+sim_means <- subj_ss |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(auc = mean(auclast), cmax = mean(cmax), .groups = "drop")
+stopifnot(
+  all(sim_means$auc > 70 & sim_means$auc < 360),
+  all(sim_means$cmax > 4 & sim_means$cmax < 25)
+)
+```
+
+Simulated steady-state `AUC0-24,ss` and `Cmax,ss` closely reproduce FDA Table 2
+for Solution 0.1 mg/kg/day, Solution 0.2 mg/kg/day, and Tablet 0.2 mg/kg/day
+(all within ~15% on both median and arithmetic mean). For Tablet 0.1 mg/kg/day,
+the FDA Table 2 mean (`113.35 h*ng/mL`, `6.87 ng/mL`) is ~2.45-fold lower than
+Tablet 0.2 mg/kg/day (`277.64 h*ng/mL`, `16.79 ng/mL`) rather than 2.0-fold
+lower -- a non-proportionality in the observed N = 34 vs N = 41 subgroups
+(likely reflecting discrete 1.5 mg tablet rounding and empirical weight/CL
+imbalance across the small arms) that a linear model receiving exact
+weight-proportional dosing cannot mirror simultaneously for both arms.
+
+# Replicate published figures
+
+## Figure 4: Derived alfuzosin exposure versus body weight
+
+```{r figure-4, fig.width = 7, fig.height = 4.2}
+# Replicates Figure 4 of FDA Review (p. 46 / PDF p. 43): AUC0-24,ss vs. body weight
+ggplot(subj_ss, aes(x = WT, y = auclast)) +
+  geom_point(aes(shape = formulation, color = formulation), alpha = 0.55, size = 1.6) +
+  geom_smooth(method = "lm", formula = y ~ x, color = "#1f4e79", fill = "#7aa6d6", alpha = 0.25) +
+  geom_line(
+    data = typ_auc,
+    aes(x = WT, y = auc24_exact),
+    linetype = "dashed",
+    color = "black",
+    linewidth = 0.6
+  ) +
+  facet_wrap(~ dose_group) +
+  scale_shape_manual(values = c(Solution = 3, Tablet = 1)) +
+  scale_color_manual(values = c(Solution = "#c0392b", Tablet = "#2471a3")) +
+  coord_cartesian(ylim = c(0, 620)) +
+  labs(
+    x = "Weight in kilograms",
+    y = "AUC between 0 and 24 at steady-state (h*ng/mL)",
+    color = "Formulation",
+    shape = "Formulation",
+    title = "Figure 4 -- Steady-state AUC0-24 vs. body weight by dose arm",
+    caption = "Replicates Figure 4 of FDA NDA 021287 SUPPL-16 Review (p. 46 / PDF p. 43). Dashed line: typical-value Dose / CL(WT)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 1: Pediatric steady-state exposure vs. adult 10 mg QD reference
+
+```{r figure-1, fig.width = 7.5, fig.height = 4}
+# Replicates Figure 1 of FDA Review (p. 42 / PDF p. 39): Mean +/- SD AUC0-24 and Cmax vs adult 10 mg ER QD (Study BDR10380)
+adult_ref <- tibble::tibble(
+  group = "10 mg ER\nQD (Adult BDR10380)",
+  metric = c("AUC0-24,ss (h*ng/mL)", "Cmax,ss (ng/mL)"),
+  mean = c(180, 14.5),
+  sd = c(85.9, 6.82)
+)
+
+ped_fig1 <- subj_ss |>
+  dplyr::mutate(
+    group = dplyr::case_when(
+      treatment == "Solution 0.1 mg/kg/day (TID)" ~ "Solution TID\n0.1 mg/kg/day",
+      treatment == "Tablet 0.1 mg/kg/day (BID)"   ~ "Tablet BID\n0.1 mg/kg/day",
+      treatment == "Solution 0.2 mg/kg/day (TID)" ~ "Solution TID\n0.2 mg/kg/day",
+      treatment == "Tablet 0.2 mg/kg/day (BID)"   ~ "Tablet BID\n0.2 mg/kg/day"
+    )
+  ) |>
+  tidyr::pivot_longer(
+    cols = c(auclast, cmax),
+    names_to = "metric",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    metric = dplyr::if_else(metric == "auclast", "AUC0-24,ss (h*ng/mL)", "Cmax,ss (ng/mL)")
+  ) |>
+  dplyr::group_by(group, metric) |>
+  dplyr::summarise(mean = mean(value), sd = stats::sd(value), .groups = "drop")
+
+fig1_df <- dplyr::bind_rows(ped_fig1, adult_ref) |>
+  dplyr::mutate(
+    group = factor(
+      group,
+      levels = c(
+        "Solution TID\n0.1 mg/kg/day",
+        "Tablet BID\n0.1 mg/kg/day",
+        "Solution TID\n0.2 mg/kg/day",
+        "Tablet BID\n0.2 mg/kg/day",
+        "10 mg ER\nQD (Adult BDR10380)"
+      )
+    )
+  )
+
+ggplot(fig1_df, aes(x = group, y = mean)) +
+  geom_point(size = 2.4) +
+  geom_errorbar(aes(ymin = pmax(0, mean - sd), ymax = mean + sd), width = 0.22) +
+  facet_wrap(~ metric, scales = "free_y") +
+  labs(
+    x = NULL,
+    y = "Mean +/- SD",
+    title = "Figure 1 -- Pediatric steady-state exposure vs. adult 10 mg ER QD",
+    caption = "Replicates Figure 1 of FDA NDA 021287 SUPPL-16 Review (p. 42 / PDF p. 39). Adult reference from Study BDR10380."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(size = 8))
+```
+
+## Study PKM6270 plasma concentration-time profiles (Day 1 and Day 7)
+
+The FDA review (pp. 10-12 / PDF pp. 11-13) presents mean (+SD) alfuzosin plasma
+concentration-time profiles on Day 1 and Day 7 from Study PKM6270 for oral
+solution TID (0-8 h across morning and noon doses, ages 2-7 years) and ER
+tablet BID (0-12 h after the morning dose, ages 8-16 years), with LLOQ = 0.500
+ng/mL.
+
+```{r figure-pkm6270, fig.width = 7.5, fig.height = 5}
+pkm_df <- sim |>
+  dplyr::mutate(
+    day = dplyr::case_when(
+      time <= 12 ~ "Day 1",
+      time >= 144 & time <= 156 ~ "Day 7",
+      TRUE ~ NA_character_
+    ),
+    rel_time = dplyr::if_else(day == "Day 7", time - 144, time)
+  ) |>
+  dplyr::filter(
+    !is.na(day),
+    (formulation == "Solution" & rel_time <= 8) |
+      (formulation == "Tablet" & rel_time <= 12)
+  ) |>
+  dplyr::group_by(formulation, day, dose_group, rel_time) |>
+  dplyr::summarise(
+    mean_cc = mean(Cc),
+    sd_cc   = stats::sd(Cc),
+    .groups = "drop"
+  )
+
+ggplot(pkm_df, aes(x = rel_time, y = mean_cc, color = dose_group)) +
+  geom_ribbon(
+    aes(ymin = mean_cc, ymax = mean_cc + sd_cc, fill = dose_group),
+    alpha = 0.18,
+    color = NA
+  ) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0.5, linetype = "dashed", color = "grey40") +
+  facet_grid(formulation ~ day, scales = "free") +
+  scale_color_manual(values = c("0.1 mg/kg/day" = "#1f4e79", "0.2 mg/kg/day" = "#c0392b")) +
+  scale_fill_manual(values = c("0.1 mg/kg/day" = "#1f4e79", "0.2 mg/kg/day" = "#c0392b")) +
+  labs(
+    x = "Nominal Time (h)",
+    y = "Alfuzosin Plasma Concentration (ng/mL)",
+    color = "Dose",
+    fill = "Dose",
+    title = "Simulated PKM6270 mean (+SD) profiles on Day 1 and Day 7",
+    caption = "Replicates Study PKM6270 mean (+SD) profiles (FDA Review pp. 10-12 / PDF pp. 11-13). Dashed line: LLOQ = 0.500 ng/mL."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+- **IIV variance conversion (`CV% = 100 * sqrt(omega^2)`):** Table 5 reports
+  inter-individual variability as `%CV` alongside `%RSE` and 95% confidence
+  intervals on the `%CV` scale. Checking all four IIV rows against the standard
+  NONMEM variance-scale confidence interval `100 * sqrt(omega^2 * (1 +/- 2 * RSE))`
+  reproduces every printed interval to within 0.1-0.5 percentage points:
+  `CL/F` 42.2% (RSE 12.4%) -> `[36.6, 47.1]` vs printed `[36.6 ; 47.1]`;
+  `V2/F` 57.5% (RSE 46.9%) -> `[14.3, 80.0]` vs printed `[14.4 ; 80.1]`;
+  `V3/F` 159% (RSE 20.8%) -> `[121.5, 189.2]` vs printed `[121 ; 189]` (whereas
+  exact log-normal `log(CV^2 + 1)` yields `[104.3, 222.7]`);
+  `Ka` 39.0% (RSE 23.0%) -> `[28.7, 47.1]` vs printed `[28.7 ; 47.1]`; and
+  residual error `sigma` 36.5% (RSE 7.84%) -> `[33.5, 39.3]` vs printed
+  `[33.5 ; 39.3]`. Accordingly, the OMEGA variances in `ini()` are encoded as
+  `(CV/100)^2` (`0.178084`, `0.330625`, `2.5281`, `0.1521`) rather than
+  `log(CV^2 + 1)`.
+- **Formulation covariate orientation (`FORM_SOLUTION = 1 - FORN`):** The FDA
+  review writes `Ka (1/h) = TVKA + theta(6) * (1 - FORN)` with `FORN = 1` for
+  the 1.5 mg ER tablet and `FORN = 0` for the 0.2 mg/mL oral solution. Encoding
+  the canonical indicator `FORM_SOLUTION = 1 - FORN` preserves the tablet as
+  the reference category (`Ka = 0.0990 1/h`) and retains `e_form_solution_ka =
+  0.194 1/h` without altering the sign or magnitude of the reported parameter.
+- **Virtual pediatric cohort demographics:** The FDA review does not print a
+  baseline demographic table for the 209-patient pooled Study POH0209 dataset.
+  Virtual body weights were simulated from pooled WHO/CDC median weight-for-age
+  curves across 2-7 years (solution) and 8-16 years (tablet) clamped to 10-85 kg
+  to match Figure 4.
+- **Dosing schedule and discrete tablet rounding:** Oral solution TID doses
+  were placed at 0, 4, and 10 h each day to match Study PKM6270's mealtime
+  schedule (breakfast, lunch 4 h later, and dinner). Exact continuous
+  weight-proportional dosing (capped at 7.5 mg/day TID and 10 mg/day BID) was
+  used in the virtual cohort; in the clinical trials, rounding to 1.5 mg ER
+  tablet increments and small-sample arm imbalances (N = 34 vs 41) likely
+  account for the 2.45-fold observed Tablet 0.2 vs 0.1 mg/kg/day mean exposure
+  ratio in Table 2.
+- **Omitted non-significant exploratory exposure-response slopes:** Figure 2 of
+  the FDA review prints only slopes and p-values (no intercepts) for two
+  non-significant efficacy exposure-response analyses; those models are not
+  reconstructable and are excluded.
+- **Source check:** Based on the Drugs@FDA pediatric clinical pharmacology
+  review (NDA 021287 SUPPL-16, decision date 2010-12-15); no published journal
+  companion or erratum for Study POH0209 was identified in the library
+  reference harvest as of 2026-12-25.

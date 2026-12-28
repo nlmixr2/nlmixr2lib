@@ -59,8 +59,8 @@ Jelliffe_2014_digoxin <- function() {
     lvc  <- log(1.5714);   label("Central (serum) volume per kg body weight (L/kg)")                              # Table 2: Vc mean = 1.5714 L/kg (Methods p3: Vc = 110 L for a 70 kg adult)
     lknr <- log(0.0288);   label("Nonrenal first-order elimination rate constant (1/h)")                         # Table 2: Knr mean = 0.0288 (Methods p3: 39% of overall 0.0747 1/h)
     lkr  <- log(0.000451); label("Renal first-order elimination rate constant per CRCL unit (1/h/(mL/min/1.73 m^2))") # Table 2: Kr mean = 0.000451 (Methods p3: 0.0451 1/h at CRCL = 100)
-    lkcp <- log(0.56);     label("Central-to-peripheral first-order rate constant (1/h)")                        # Table 2: Kcp mean = 0.56 (Methods p3, from Reuning 1973)
-    lkpc <- log(0.15);     label("Peripheral-to-central first-order rate constant (1/h)")                        # Table 2: Kpc mean = 0.15 (Methods p3, from Reuning 1973)
+    lk12 <- log(0.56);     label("Central-to-peripheral first-order rate constant (1/h)")                        # Table 2: Kcp mean = 0.56 (Methods p3, from Reuning 1973)
+    lk21 <- log(0.15);     label("Peripheral-to-central first-order rate constant (1/h)")                        # Table 2: Kpc mean = 0.15 (Methods p3, from Reuning 1973)
     lfdepot <- fixed(log(0.65)); label("Oral bioavailability (fraction)")                                          # Methods p2: oral bioavailability assumed 0.65
 
     # IIV: paper assumes 20% CV per parameter (Methods p3: "The variability in the parameter
@@ -69,8 +69,8 @@ Jelliffe_2014_digoxin <- function() {
     etalvc  ~ log(1 + 0.20^2)  # 20% CV on Vc  (Methods p3 / Table 2 SD 0.314   = 20% of 1.5714)
     etalknr ~ log(1 + 0.20^2)  # 20% CV on Knr (Methods p3 / Table 2 SD 0.0058  ~ 20% of 0.0288)
     etalkr  ~ log(1 + 0.20^2)  # 20% CV on Kr  (Methods p3 / Table 2 SD 0.0001  ~ 22% of 0.000451)
-    etalkcp ~ log(1 + 0.20^2)  # 20% CV on Kcp (Methods p3 / Table 2 SD 0.112   = 20% of 0.56)
-    etalkpc ~ log(1 + 0.20^2)  # 20% CV on Kpc (Methods p3 / Table 2 SD 0.03    = 20% of 0.15)
+    etalk12 ~ log(1 + 0.20^2)  # 20% CV on Kcp (Methods p3 / Table 2 SD 0.112   = 20% of 0.56)
+    etalk21 ~ log(1 + 0.20^2)  # 20% CV on Kpc (Methods p3 / Table 2 SD 0.03    = 20% of 0.15)
 
     # Residual error not reported by Jelliffe 2014; a small fixed proportional term is supplied
     # so the observation Cc has a valid residual model in nlmixr2 syntax. Set to 1% to keep
@@ -84,16 +84,16 @@ Jelliffe_2014_digoxin <- function() {
     vc  <- exp(lvc  + etalvc) * WT
     knr <- exp(lknr + etalknr)
     kr  <- exp(lkr  + etalkr)
-    kcp <- exp(lkcp + etalkcp)
-    kpc <- exp(lkpc + etalkpc)
+    k12 <- exp(lk12 + etalk12)
+    k21 <- exp(lk21 + etalk21)
 
     # Total central elimination rate constant: kel = knr + kr * CRCL
     kel <- knr + kr * CRCL
 
     # Mass-action ODEs (depot, central, peripheral1 carry amounts in ug)
     d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot - kel * central - kcp * central + kpc * peripheral1
-    d/dt(peripheral1) <-                                kcp * central - kpc * peripheral1
+    d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
+    d/dt(peripheral1) <-                                k12 * central - k21 * peripheral1
 
     # Oral bioavailability applied to the depot compartment
     f(depot) <- exp(lfdepot)

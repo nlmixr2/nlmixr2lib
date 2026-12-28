@@ -1,0 +1,51 @@
+names:
+- AUC_ALIS
+type: continuous
+scope: specific
+units: umol*h/L/day
+description: 'Alisertib (MLN8237) area under the plasma concentration-time curve **per
+  day, time-averaged over the treatment course up to the event**, used as the exposure
+  driver of landmark logistic exposure-safety regressions. Per-subject and time-fixed
+  within the analysis. Zhou 2018 (Methods, "Exposure-safety analyses") computes it
+  for each patient "from the start of alisertib dosing up to the start of the worst
+  grade of the toxicity of interest while on treatment", using the **actually administered**
+  doses -- so dose reductions and interruptions are folded in -- together with that
+  patient''s individual empirical-Bayes CL/F from the companion population PK model.
+  This makes it a *treatment-course average*, materially different from a steady-state
+  AUC(0-tau): a patient who was dose-reduced early carries a lower AUC_ALIS than their
+  on-label steady-state exposure, and the metric is partly a consequence of how the
+  course unfolded. Units: equivalently `uM*h/day`, the axis label of Zhou 2018 Figure
+  7. Alisertib concentrations in the Zhou 2018 analysis are **molar** throughout --
+  the residual error is reported in nmol/L and the exposure tables in nM.h and uM.h
+  -- so this column is molar too. Multiply by the alisertib molar mass (518.92 g/mol)
+  to obtain `ug*h/mL/day`. Document per model via `covariateData[[AUC_ALIS]]$units`.'
+example_models:
+- Zhou_2018_alisertib_neutropenia.R
+- Zhou_2018_alisertib_stomatitis.R
+- Zhou_2018_alisertib_diarrhea.R
+- Zhou_2018_alisertib.R
+notes: 'Reference: enters the logit **through its natural logarithm and uncentred**,
+  `logit(p) = beta0 + beta1 * log(AUC_ALIS)`, per Methods ("relationships between
+  the log-transformed time-averaged alisertib AUC and incidence"). The intercept is
+  therefore the logit at `AUC_ALIS = 1 umol*h/L/day`, an extrapolated anchor and not
+  a reference-patient probability. Reference values printed in Zhou 2018 Results:
+  **15.63** (Western patients at the 50 mg twice-daily Western MTD), **23.72** (East
+  Asian patients at 50 mg twice daily) and **14.23** (East Asian patients at the 30
+  mg twice-daily regional recommended phase 2 dose). Figure 7 plots the observed distribution
+  out to roughly 160-200 `umol*h/L/day`. Specific scope because the column meaning
+  is tied to alisertib and to the treatment-course-averaged daily convention. Member
+  of the `AUC_<DRUG>` family (`AUC_LEN`, `AUC_ANV`, `AUC_VAREN`, `AUC_IBRU`, `AUC_PAZO`,
+  ...); the closest structural analogue is `AUC_MBV_DAY`, which is likewise a *per-calendar-day*
+  rather than steady-state exposure driving a panel of logistic adverse-event regressions,
+  and which the `Sun_2025_maribavir_*` family explicitly distinguishes from its own
+  steady-state sibling `AUC_MBV_SS`. The same distinction applies here: **do not**
+  substitute a steady-state AUC(0-tau) for this column. The three Zhou 2018 coefficient
+  pairs are FIGURE-DERIVED (digitised from Figure 7, which is the only place the fitted
+  relationships appear -- the paper tabulates no logistic-regression parameters),
+  and each reproduces the paper''s own printed model-estimated incidences to within
+  the printed rounding; a future alisertib model that obtains tabulated coefficients
+  should keep this canonical and update the example models. A future alisertib model
+  using a different exposure metric (Cmax, Ctrough, or a steady-state AUC(0-tau))
+  should register a parallel canonical rather than overload `AUC_ALIS`.'
+gloss: canonical for the time-averaged daily AUC of alisertib
+section: Drug exposure metrics

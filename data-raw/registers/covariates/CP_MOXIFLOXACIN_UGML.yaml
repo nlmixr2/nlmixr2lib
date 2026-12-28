@@ -1,0 +1,24 @@
+names:
+- CP_MOXIFLOXACIN_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous plasma concentration of moxifloxacin, the fluoroquinolone
+  antibiotic, supplied directly as a time-varying covariate column rather than computed
+  from a coupled PK model. Used in PD-only linear mixed-effects concentration-QTc
+  models.
+source_aliases:
+- alias: concentration_moxifloxacin
+  note: '`concentration_moxifloxacin` -- Li 2019 final-model equation for DeltaQTc.'
+  from: bullet
+example_models:
+- Li_2019_pretomanid_QTcN.R
+- Li_2019_pretomanid_QTcF.R
+- Li_2019_pretomanid_QTcB.R
+notes: 'Reference: enters as a linear-slope term `DeltaQTc = intercept + slope_moxifloxacin
+  * CP_MOXIFLOXACIN_UGML + ...` with the slope in ms per ug/mL. Set to 0 to recover
+  the drug-free prediction. Follows the `CP_<drug>_<units>` precedent. Concentration
+  reported in ug/mL in the source. Can be fed from a simulated moxifloxacin PK profile.'
+gloss: canonical for instantaneous moxifloxacin plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

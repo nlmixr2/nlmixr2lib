@@ -1,0 +1,23 @@
+names:
+- r125338
+role: R-125338, the active moiety of the prodrug CS-917 (INN managlinat dialanetil)
+  and a potent specific non-nucleotide inhibitor of human liver fructose-1,6-bisphosphatase,
+  the enzyme catalysing the rate-limiting step of gluconeogenesis. Formed from R-134450
+  by hepatic phosphoramidase; eliminated by considerable renal excretion plus N-acetylation
+  to R-143047. Drives `central_r125338` / `peripheral1_r125338`, the `lcl_r125338`
+  / `lvc_r125338` / `lq_r125338` / `lvp_r125338` parameters, the `e_<cov>_<param>_r125338`
+  covariate effects, and the `propSd_r125338` / `addSd_r125338` residuals.
+source_aliases:
+- alias: R125338
+  note: '`R-125338`, `R125338` -- Kastrissios 2012 Figure 1 and Table III. No chemical
+    or INN name is supplied by the paper.'
+  from: header
+example_models: Kastrissios_2012_managlinatDialanetil_linked.R
+notes: 'Note the deliberate asymmetry with the companion model `Kastrissios_2012_managlinatDialanetil_activeMoiety.R`,
+  which fits R-125338 data ALONE: there R-125338 is the parent analyte, so it takes
+  the bare canonical names (`central`, `peripheral1`, `Cc`, `lcl`, `lvc`) and this
+  suffix does not appear. That follows the standing parent-wins rule already recorded
+  for `morphine` (suffixed in codeine models, bare when morphine is the parent) and
+  `olaparib`. Apparent-parameter and 1:1-flux semantics as for `r134450`.'
+gloss: canonical R-125338 managlinat dialanetil active-moiety suffix
+section: Metabolite / sibling-drug / payload suffixes

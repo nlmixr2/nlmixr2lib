@@ -1,0 +1,19 @@
+names:
+- gabapentin
+role: Gabapentin drug-name suffix for the non-parent arm of trazodone + gabapentin
+  combination PK/PD models, covering its two-compartment PK (`central_gabapentin`,
+  `peripheral1_gabapentin`), the associated parameters (`lkel_gabapentin`, `lvc_gabapentin`,
+  `lk12_gabapentin`, `lk21_gabapentin`, `ld1_gabapentin`, `lslope_gabapentin`), the
+  plasma output `Cc_gabapentin` and its residual SD `propSd_gabapentin`.
+source_aliases:
+- alias: gaba
+  note: '`gaba` -- Oggianu 2023 Supplementary Table S6 column labels.'
+  from: header
+example_models: Oggianu_2023_trazodone_gabapentin_mouse.R
+notes: Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `olaparib` / `osimertinib` for whole co-administered agents. Trazodone keeps the
+  bare canonical names because it is the parent drug of the combination; standalone
+  gabapentin models (`AlZubaydi_2024_gabapentin.R`, `Silvola_2025_gabapentin_mpr.R`)
+  keep the bare names because gabapentin is the parent there.
+gloss: canonical gabapentin sibling-drug suffix
+section: K-PD virtual drug compartments

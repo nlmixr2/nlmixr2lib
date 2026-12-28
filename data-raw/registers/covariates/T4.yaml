@@ -1,0 +1,30 @@
+names:
+- T4
+type: continuous
+scope: specific
+units: ug/dL
+description: 'Serum total (protein-bound plus free) thyroxine concentration, the principal
+  thyroid hormone. Baseline or time-varying. A member of the plain clinical-chemistry
+  analyte family alongside `ALB`, `TPRO`, `TBILI`, `AST`, `ALT`, `ALP`, `GGT` and
+  `LDH`. Units: the conventional clinical-chemistry unit for total T4; adult reference
+  interval roughly 4.5-12 ug/dL. Papers reporting SI nmol/L convert via `T4_ugdL =
+  T4_nmolL / 12.87`. Document per-model via `covariateData[[T4]]$units`.'
+source_aliases:
+- alias: THYROXIN
+  note: '`THYROXIN` -- Bi 2018 `$INPUT` column name and Figure 1 forest-plot label;
+    used in `Bi_2018_testosteroneCypionate.R`.'
+  from: bullet
+example_models: Bi_2018_testosteroneCypionate.R
+notes: 'Reference: used with power scaling `(T4 / ref)^exponent`. Reference value
+  observed: 7.40 ug/dL (Bi 2018 control-stream constant, near the middle of the adult
+  reference interval). **Do not confuse with thyroxine-BINDING GLOBULIN (TBG)**, the
+  transport protein, which is a different analyte on a different scale (adult reference
+  roughly 12-30 ug/mL). Bi 2018 is the cautionary case: its Table 1 tabulates thyroxine-binding
+  globulin (group medians 19.5 / 18.5 / 21 ug/mL) while its control stream''s covariate
+  is `THYROXIN` referenced to 7.40, and the supplementary LH dataset carries `thyroxin
+  = 7.4` for its example subject -- a value consistent with total T4 in ug/dL and
+  inconsistent with TBG. A future extraction needing the binding protein should register
+  a separate `TBG` canonical rather than reuse this one. Free thyroxine (`FT4`, ng/dL)
+  is likewise a distinct analyte and needs its own sibling entry.'
+gloss: canonical for serum total thyroxine
+section: Renal-replacement-therapy (RRT) family -- section-header policy

@@ -25,6 +25,12 @@ Yu_2025_doxorubicin_trastuzumab_ac16 <- function() {
     "tr1",
     "tr2"
   )
+  paper_specific_parameters <- c(
+    "c2",
+    "c3",
+    "c4",
+    "lkd2"
+  )
 
   compartmentData <- list(
     conc_dox = list(analyte = "doxorubicin", units = "nM", specimen = "administration site", verified = TRUE),

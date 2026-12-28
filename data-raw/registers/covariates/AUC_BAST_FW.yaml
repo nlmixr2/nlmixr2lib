@@ -1,0 +1,29 @@
+names:
+- AUC_BAST_FW
+type: continuous
+scope: specific
+units: ug*h/L
+description: 'Area under the plasma concentration-time curve over the first week of
+  treatment for the unspecified hypothetical drug used in the BAST PTTE 2017 teaching
+  guiding-document (DDMODEL00000243). Per-subject, time-fixed (a single early-exposure
+  summary value carried as a baseline covariate). Used to drive the Event 2 Gompertz
+  hazard via centred-deviation form `exp(coef * (AUC_BAST_FW - 3065.5))`. Units: per
+  BAST PTTE guiding document Section 2.2.2.'
+source_aliases:
+- alias: AUC
+  note: '`AUC` -- verbatim NM-TRAN `$INPUT` column name in DDMODEL00000243''s executable.mod
+    files and in the bundle''s `Simulated_event_data.csv`. Renamed to `AUC_BAST_FW`
+    in the canonical register so that future models using a generic `AUC` column with
+    different semantics will not silently collide.'
+  from: bullet
+example_models: NA_NA_tte_gompertz_ev2.R
+notes: 'Reference: used in centred-deviation form. Reference value observed: 3065.5
+  ug*h/L (BAST PTTE 2017 simulated cohort median; runEV2_105 base hazard). Specific
+  scope because the value is intrinsically tied to an unspecified hypothetical drug
+  and a fictional simulated population in the BAST PTTE 2017 guiding document -- the
+  column has no shared meaning across drugs or studies. Future models should register
+  a sibling canonical (e.g., `AUC_<DRUG>`) with explicit drug semantics rather than
+  overload this name. The BAST guiding document Section 2.2.2 defines this as "AUC
+  of drug treatment given within the first week (ug*h/L)."'
+gloss: canonical for first-week AUC in the BAST PTTE 2017 teaching dataset
+section: Drug exposure metrics

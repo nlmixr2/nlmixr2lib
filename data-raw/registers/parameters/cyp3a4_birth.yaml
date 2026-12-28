@@ -1,0 +1,9 @@
+names:
+- cyp3a4_birth
+type: paper-named-param
+role: Fraction of adult CYP3A4 expression or clearance at birth.
+example_models:
+- Merali_2023_apixaban.R
+- Salem_2013_cyp_ontogeny.R
+gloss: canonical fraction of adult CYP3A4 expression or clearance at birth
+section: Paper-named mechanistic parameters

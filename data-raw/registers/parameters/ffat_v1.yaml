@@ -1,0 +1,10 @@
+names:
+- ffat_v1
+type: paper-named-param
+role: Fraction of fat mass contributing to normal fat mass for central volume.
+example_models:
+- Lawson_2022_busulfan.R
+- LlanosPaez_2020_gentamicin.R
+gloss: canonical fraction of fat mass contributing to normal fat mass for central
+  volume
+section: Paper-named mechanistic parameters

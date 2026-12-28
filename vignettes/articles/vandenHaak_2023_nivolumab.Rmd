@@ -1,0 +1,489 @@
+---
+title: "Nivolumab (van den Haak 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nivolumab (van den Haak 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("vandenHaak_2023_nivolumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("vandenHaak_2023_nivolumab"))$description`
+* Article: <https://doi.org/10.1111/cts.13503> (open access; PMC10264964)
+* Supplement: Supplementary Material S1 of the article (parameter table,
+  receptor-occupancy curve fit and the NONMEM simulation control stream).
+
+van den Haak et al. fitted a two-compartment population PK model to
+nivolumab concentrations of 13 Japanese patients with sepsis, digitised from
+the supplement of Watanabe 2020, validated it externally against the mean
+(SD) concentrations of 15 US patients with sepsis (Hotchkiss 2019), and
+attached a sigmoid PD-1 receptor-occupancy (RO) curve fitted to ex vivo data
+of Brahmer 2010. The model was then used to explore single doses of 10, 20,
+480 and 960 mg, with the aim of keeping RO on circulating T cells at or above
+90% for the 7-10 days of a septic episode.
+
+# Population
+
+The fitted population (`population` metadata) is 13 critically ill Japanese
+adults with sepsis-induced immunosuppression who received a single IV
+infusion of nivolumab 480 mg or 960 mg in the phase 1/2 study of Watanabe
+2020. Individual weights were not reported in that study, so every subject in
+the fitted dataset carried the mean weight of their dose group. The external
+validation cohort was 15 US patients with sepsis from Hotchkiss 2019, given
+the NHANES-derived mean weights of 79.07 kg (480 mg) and 77.11 kg (960 mg).
+Patient characteristics of both studies are described in the original
+publications; they are not reproduced in the article or its supplement.
+
+# Source trace
+
+| Model element | Value | Source location |
+|---|---|---|
+| Structure: linear two-compartment, IV input to `central` | -- | Results; Suppl S1 control stream `$SUBROUTINE ADVAN3 TRANS4` |
+| `lvc` (V1 at 80 kg) | 5.37 L | Suppl S1 table; `$THETA(1)`; Results |
+| `lvp` (V2 at 80 kg) | 6.94 L | Suppl S1 table; `$THETA(2)`; Results |
+| `lcl` (CL at 80 kg) | 0.0221 L/h | Suppl S1 table; `$THETA(3)`; Results |
+| `lq` (Q at 80 kg) | 0.0362 L/h | Suppl S1 table; `$THETA(4)`; Results |
+| `e_wt_vc_vp` (fixed) | 0.597 | Suppl S1 control stream `TVV1`, `TVV2` |
+| `e_wt_cl_q` (fixed) | 0.566 | Suppl S1 control stream `TVCL`, `TVQ` |
+| Reference weight | 80 kg | Suppl S1 Methods; control stream `(BBWT/80)` |
+| `etalvc` | omega^2 = 0.101 | Suppl S1 table; `$OMEGA`; Results 31.8% |
+| `etalvp` | omega^2 = 0.466 | Suppl S1 table; `$OMEGA`; Results 68.3% |
+| `etalcl` | omega^2 = 0.406 | Suppl S1 table; `$OMEGA`; Results 63.7% |
+| `propSd` | sqrt(0.0462) = 0.215 | Suppl S1 table; `$SIGMA`; Results 21.5% |
+| RO equation | `min + (max - min) / (1 + 10^(n (log10 C - log10 EC50)))`, min 0, max 100 | Suppl S1 curve-fitting Methods; control stream `$ERROR` |
+| `lec50` | 0.12822423 ug/mL | Suppl S1 control stream `EC50`; Results 0.128 mg/L |
+| `hill` | 1.85785021 (= -n) | Suppl S1 control stream `NN = -1.85785021`; Results n = -1.86 |
+
+```{r model}
+mod <- rxode2::rxode(readModelDb("vandenHaak_2023_nivolumab"))
+mod
+```
+
+# Virtual cohorts
+
+Two kinds of cohort are simulated, following the article:
+
+* **External validation (Figure 1).** Every subject has the NHANES mean
+  weight used by the authors: 79.07 kg for 480 mg and 77.11 kg for 960 mg.
+* **Dose exploration (Figures 2 and 3).** The authors drew body weights from
+  NHANES without publishing the distribution. Weights are drawn here from a
+  log-normal distribution with median 80 kg and log-scale SD 0.22, restricted
+  to 40-160 kg by redrawing out-of-range values.
+
+The article simulated 1000 subjects per scenario; 200 per arm are used here.
+
+```{r cohorts}
+rxode2::rxSetSeed(20230329)
+set.seed(20230329)
+n_per_arm <- 200
+
+draw_weights <- function(n) {
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    w <- stats::rlnorm(n, meanlog = log(80), sdlog = 0.22)
+    wt <- c(wt, w[w >= 40 & w <= 160])
+  }
+  wt[seq_len(n)]
+}
+
+# Observation grid: dense over the first day, then every 6 h to 91 days
+# (2184 h, the simulation horizon of the article).
+inf_dur <- 0.5 # h; see Assumptions and deviations
+
+obs_times <- sort(unique(c(0, 0.5, 1, 2, 4, 8, 12, seq(24, 2184, by = 6))))
+
+make_cohort <- function(dose, wt, id_offset, label) {
+  n <- length(wt)
+  dose_rows <- data.frame(
+    id = id_offset + seq_len(n), time = 0, amt = dose, rate = dose / inf_dur,
+    evid = 1L, cmt = "central", WT = wt
+  )
+  obs_rows <- expand.grid(id = id_offset + seq_len(n), time = obs_times) |>
+    dplyr::mutate(
+      amt = 0, rate = 0, evid = 0L, cmt = "central",
+      WT = wt[id - id_offset]
+    )
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::mutate(treatment = label) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+doses <- c(10, 20, 480, 960)
+events_dose <- dplyr::bind_rows(lapply(seq_along(doses), function(i) {
+  make_cohort(
+    doses[i], draw_weights(n_per_arm),
+    id_offset = (i - 1L) * n_per_arm,
+    label = paste(doses[i], "mg")
+  )
+})) |>
+  dplyr::mutate(treatment = factor(treatment, levels = paste(doses, "mg")))
+
+events_ext <- dplyr::bind_rows(
+  make_cohort(480, rep(79.07, n_per_arm), id_offset = 0L, label = "480 mg"),
+  make_cohort(960, rep(77.11, n_per_arm), id_offset = n_per_arm, label = "960 mg")
+)
+
+stopifnot(
+  !anyDuplicated(events_dose[events_dose$evid == 1, "id"]),
+  !anyDuplicated(events_ext[events_ext$evid == 1, "id"])
+)
+```
+
+The infusion duration is not stated in the article; a 30-minute infusion
+(`inf_dur`) is set through the dose `rate` in the event table.
+
+```{r simulate}
+sim_dose <- rxode2::rxSolve(
+  mod, events_dose,
+  keep = c("treatment", "WT"), returnType = "data.frame"
+)
+sim_ext <- rxode2::rxSolve(
+  mod, events_ext,
+  keep = c("treatment"), returnType = "data.frame"
+)
+```
+
+# External validation (Figure 1)
+
+The digitised Hotchkiss 2019 means below were read by the maintainers from
+Figure 1 of the article (black diamonds); they are approximate to within
+the width of a plotted symbol.
+
+```{r fig1}
+hotchkiss <- tibble::tribble(
+  ~treatment, ~day, ~obs_mean,
+  "480 mg", 0, 81, "480 mg", 1, 67, "480 mg", 2, 49, "480 mg", 3, 39,
+  "480 mg", 4, 30, "480 mg", 5, 26, "480 mg", 7, 24, "480 mg", 10, 21,
+  "480 mg", 14, 17, "480 mg", 21, 12.5, "480 mg", 28, 10, "480 mg", 42, 6.5,
+  "480 mg", 56, 4.5, "480 mg", 70, 3, "480 mg", 90, 1.5,
+  "960 mg", 0, 206, "960 mg", 1, 148, "960 mg", 2, 108, "960 mg", 3, 78,
+  "960 mg", 4, 68, "960 mg", 5, 65, "960 mg", 7, 53, "960 mg", 10, 35,
+  "960 mg", 14, 31, "960 mg", 21, 23, "960 mg", 28, 21, "960 mg", 42, 14,
+  "960 mg", 56, 10, "960 mg", 70, 6, "960 mg", 90, 6
+)
+
+ext_summary <- sim_ext |>
+  dplyr::mutate(day = time / 24) |>
+  dplyr::group_by(treatment, day) |>
+  dplyr::summarise(
+    mean = mean(Cc), sd = stats::sd(Cc), .groups = "drop"
+  )
+
+ggplot(ext_summary, aes(day, mean)) +
+  geom_ribbon(aes(ymin = pmax(mean - sd, 0), ymax = mean + sd), fill = "grey80") +
+  geom_line() +
+  geom_point(data = hotchkiss, aes(day, obs_mean), shape = 18, size = 3) +
+  facet_wrap(~treatment, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time (days)", y = "Nivolumab (ug/mL)",
+    caption = paste(
+      "Replicates Figure 1 of van den Haak 2023: simulated mean (line) and",
+      "SD (band) versus Hotchkiss 2019 means (diamonds)."
+    )
+  )
+```
+
+The simulated mean is matched to each digitised time point after the end
+of the infusion (the day-0 symbol is the end-of-infusion sample, compared
+against the simulated value at 0.5 h).
+
+```{r fig1-check}
+ext_cmp <- hotchkiss |>
+  dplyr::mutate(time = ifelse(day == 0, 0.5, day * 24)) |>
+  dplyr::left_join(
+    sim_ext |>
+      dplyr::group_by(treatment, time) |>
+      dplyr::summarise(sim_mean = mean(Cc), .groups = "drop"),
+    by = c("treatment", "time")
+  ) |>
+  dplyr::mutate(ratio = sim_mean / obs_mean)
+
+stopifnot(!anyNA(ext_cmp$sim_mean))
+
+ext_cmp |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    median_ratio = median(ratio),
+    min_ratio = min(ratio),
+    max_ratio = max(ratio),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    Dose = treatment,
+    "Median sim/obs" = median_ratio,
+    "Min sim/obs" = min_ratio,
+    "Max sim/obs" = max_ratio
+  ) |>
+  knitr::kable(digits = 2, caption = "Simulated mean / digitised observed mean, per dose.")
+
+# The centre of the ratio distribution, not its extremes: the digitised
+# points carry reading error and the cohort mean varies with the draw.
+stopifnot(abs(log(median(ext_cmp$ratio))) < log(1.3))
+```
+
+# Dose exploration: concentrations (Figure 2)
+
+```{r fig2}
+conc_summary <- sim_dose |>
+  dplyr::mutate(day = time / 24) |>
+  dplyr::group_by(treatment, day) |>
+  dplyr::summarise(
+    median = median(Cc),
+    lo = stats::quantile(Cc, 0.05),
+    hi = stats::quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(conc_summary, aes(day, median)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey80") +
+  geom_line() +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1e-4, 1e3)) +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time (days)", y = "Nivolumab (ug/mL)",
+    caption = paste(
+      "Replicates Figure 2 of van den Haak 2023: median and 90% prediction",
+      "interval after a single dose."
+    )
+  )
+```
+
+Day-90 medians read from Figure 2 of the article are about 0.025, 0.045, 1.1
+and 2.2 ug/mL for 10, 20, 480 and 960 mg.
+
+```{r fig2-table}
+conc_summary |>
+  dplyr::filter(day == 91) |>
+  dplyr::mutate(fig2_median = c(0.025, 0.045, 1.1, 2.2)) |>
+  dplyr::select(treatment, median, lo, hi, fig2_median) |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ signif(.x, 3))) |>
+  dplyr::rename(
+    Dose = treatment,
+    "Simulated median" = median,
+    "5th percentile" = lo,
+    "95th percentile" = hi,
+    "Figure 2 median (approx.)" = fig2_median
+  ) |>
+  knitr::kable(caption = "Nivolumab concentration (ug/mL) at day 91.")
+```
+
+# Dose exploration: PD-1 receptor occupancy (Figure 3)
+
+```{r fig3}
+ro_summary <- sim_dose |>
+  dplyr::mutate(day = time / 24) |>
+  dplyr::group_by(treatment, day) |>
+  dplyr::summarise(
+    median = median(RO),
+    lo = stats::quantile(RO, 0.05),
+    hi = stats::quantile(RO, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(ro_summary, aes(day, median)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey80") +
+  geom_line() +
+  geom_hline(yintercept = 90, colour = "red", linetype = "dotted") +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time (days)", y = "PD-1 RO (%)",
+    caption = paste(
+      "Replicates Figure 3 of van den Haak 2023: median RO and 90%",
+      "prediction interval; dotted line is the 90% target."
+    )
+  )
+```
+
+The article reports that RO fell below 90% at a median of 10 days (90%
+prediction interval 4-33 days) after 10 mg and 23 days (7-78 days) after
+20 mg. The time below target is computed per subject as the first time after
+the end of the infusion at which RO drops below 90%; subjects who stay above
+90% to day 91 are counted as beyond the horizon.
+
+```{r ro-time}
+time_below <- sim_dose |>
+  dplyr::filter(time >= 0.5) |>
+  dplyr::group_by(treatment, id) |>
+  dplyr::summarise(
+    day_below = {
+      i <- which(RO < 90)
+      if (length(i) > 0) time[min(i)] / 24 else Inf
+    },
+    .groups = "drop"
+  )
+
+ro_tab <- time_below |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    median = median(day_below),
+    p05 = stats::quantile(day_below, 0.05),
+    p95 = stats::quantile(day_below, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    tibble::tibble(
+      treatment = factor(c("10 mg", "20 mg"), levels = levels(sim_dose$treatment)),
+      published = c("10 (4-33)", "23 (7-78)")
+    ),
+    by = "treatment"
+  )
+
+ro_tab |>
+  dplyr::rename(
+    Dose = treatment,
+    "Median (days)" = median,
+    "5th percentile (days)" = p05,
+    "95th percentile (days)" = p95,
+    "Published median (90% PI)" = published
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Time to PD-1 RO below 90%; Inf means beyond day 91."
+  )
+
+# Centre only: the 5th/95th percentiles of a 200-subject cohort move between
+# draws and with the assumed weight distribution.
+med_10 <- ro_tab$median[ro_tab$treatment == "10 mg"]
+med_20 <- ro_tab$median[ro_tab$treatment == "20 mg"]
+stopifnot(
+  abs(med_10 / 10 - 1) < 0.3,
+  abs(med_20 / 23 - 1) < 0.3
+)
+```
+
+# PKNCA validation
+
+The article reports no NCA. PKNCA is run on a typical-value solve (no
+between-subject variability) for an 80 kg subject at each dose, and its
+`AUC0-inf` and terminal half-life are compared with the closed-form values
+of the same two-compartment model: `AUC = Dose / CL` and
+`t1/2 = ln 2 / beta`.
+
+```{r pknca}
+mod_typ <- rxode2::zeroRe(mod)
+events_typ <- dplyr::bind_rows(lapply(seq_along(doses), function(i) {
+  make_cohort(doses[i], 80, id_offset = i - 1L, label = paste(doses[i], "mg"))
+}))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ, events_typ,
+  keep = c("treatment"), returnType = "data.frame"
+)
+
+sim_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events_typ |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(duration = inf_dur) |>
+  dplyr::select(id, time, amt, duration, treatment)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  route = "intravascular", duration = "duration"
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Closed form for the typical 80 kg subject.
+cl <- 0.0221
+vc <- 5.37
+vp <- 6.94
+q <- 0.0362
+k10 <- cl / vc
+k12 <- q / vc
+k21 <- q / vp
+beta <- ((k10 + k12 + k21) - sqrt((k10 + k12 + k21)^2 - 4 * k10 * k21)) / 2
+reference <- tibble::tibble(
+  treatment = paste(doses, "mg"),
+  aucinf.obs = doses / cl,
+  half.life = log(2) / beta
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "treatment",
+  units = c(aucinf.obs = "h*ug/mL", half.life = "h"),
+  tolerance_pct = 5
+)
+knitr::kable(
+  cmp,
+  caption = "PKNCA (typical 80 kg subject) vs. closed form. * differs by >5%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(reference, by = "treatment", suffix = c("_nca", "_cf"))
+
+# Same drawn parameters on both sides: the gap is numerical only.
+stopifnot(
+  nrow(nca_wide) == length(doses),
+  all(abs(nca_wide$aucinf.obs_nca / nca_wide$aucinf.obs_cf - 1) < 0.02),
+  all(abs(nca_wide$half.life_nca / nca_wide$half.life_cf - 1) < 0.05)
+)
+```
+
+The typical terminal half-life is `r round(log(2) / beta / 24, 1)` days.
+
+# Assumptions and deviations
+
+- **Body-weight exponents.** The main-text Methods states that "flow and
+  volume parameters" were scaled with exponents "0.597 and 0.566,
+  respectively", which would put 0.597 on CL and Q. The authors' NONMEM
+  control stream in Supplementary Material S1 applies 0.597 to V1 and V2 and
+  0.566 to CL and Q, which is also the assignment in the source model of
+  Bajaj 2017. The control stream's form is used.
+- **Relative standard errors.** The main text gives RSEs of 27% for Q and 9%
+  for CL, while the Supplementary Material S1 table gives 12% and 25%. RSEs
+  are not part of the model; the point estimates agree in both places.
+- **Hill coefficient sign.** The article writes the occupancy curve as
+  `100 / (1 + 10^(n (log10 C - log10 EC50)))` with `n = -1.86`. The packaged
+  model uses the equivalent `100 C^hill / (C^hill + EC50^hill)` with
+  `hill = -n = 1.858`.
+- **Receptor occupancy is an output, not an observation.** The RO curve was
+  fitted by least squares to digitised ex vivo occupancy data from cancer
+  patients (Brahmer 2010), separately from the PK fit and without a
+  residual-error model; `RO` is therefore returned as a derived variable with
+  no error model.
+- **Infusion duration.** Not stated in the article; a 30-minute infusion is
+  used. The choice affects only the first hours of the profile.
+- **Dose-exploration weights.** The article drew weights from NHANES but did
+  not publish the distribution; a log-normal distribution with median 80 kg
+  and log-scale SD 0.22, restricted to 40-160 kg, is assumed.
+- **Cohort size.** 200 subjects per arm instead of the article's 1000.
+- **Digitised comparison values.** The Hotchkiss 2019 means and the day-90
+  medians were read by the maintainers from Figures 1 and 2 of the article.
+- **Target-mediated disposition.** As in the article, elimination is linear.
+  The authors note that at 10-20 mg, once PD-1 is no longer saturated,
+  receptor-mediated clearance could lower concentrations below these
+  predictions.
+- No erratum or correction notice for the article was found in Europe PMC as
+  of 2026-12-09.

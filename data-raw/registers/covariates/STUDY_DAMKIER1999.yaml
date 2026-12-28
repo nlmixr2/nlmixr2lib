@@ -1,0 +1,15 @@
+names:
+- STUDY_DAMKIER1999
+type: binary
+scope: specific
+units: (binary)
+description: 1 = simulate the Damkier 1999 oral quinidine study (166 mg, simultaneous
+  with rifampicin) of the Asaumi 2022 rifampicin P-gp DDI PBPK model; 0 = the Maeda
+  2011 study (default). Subject-level (time-fixed). Mutually exclusive with `STUDY_TWUM1981_IV`
+  and `STUDY_TWUM1981_PO`.
+reference_category: 0 (Maeda 2011).
+example_models: Asaumi_2022_quinidine_rifampicin_pbpk.R
+notes: Auto-approved member of the `STUDY_<id>` family. Sibling of `STUDY_TWUM1981_IV`,
+  `STUDY_TWUM1981_PO` and `STUDY_TUBIC2006` in the same paper.
+gloss: canonical for the Damkier 1999 oral quinidine study indicator
+section: In-vitro signaling-network perturbation inputs
