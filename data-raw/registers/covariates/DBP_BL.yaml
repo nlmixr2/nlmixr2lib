@@ -1,0 +1,25 @@
+names:
+- DBP_BL
+type: continuous
+scope: general
+units: mmHg
+description: Diastolic blood pressure at the moment treatment starts. See the `_PRESURG`
+  / `_BL` anchor-pair note above.
+source_aliases:
+- alias: DBP
+  note: '`DBP` (baseline row) / `DBPBL` -- same orientation, no value transformation.'
+  from: bullet
+example_models:
+- Dings_2026_cafedrine_theodrenaline_ephedrine.R
+- Khosravan_2021_sunitinib_dbp.R
+notes: 'Reference: power scaling. Reference values observed: 50 mmHg (Dings 2026 typical-parturient
+  value; see notes). General scope. The absolute-value counterpart of the already-registered
+  `DBP_REL` (a *relative* change from baseline, unitless), and the diastolic member
+  of the `_BL` anchor set. Dings 2026 does not tabulate baseline DBP in Table 2, so
+  the 50 mmHg centring value is taken from the typical-parturient definition in the
+  paper''s Section 3.4, which Section 2.3 defines as the population median covariate
+  values; it is internally consistent with the tabulated baseline MAP and SBP via
+  `MAP = DBP + (SBP - DBP)/3` (50 + (92 - 50)/3 = 64 mmHg, matching the reported baseline
+  MAP of 64 mmHg).'
+gloss: canonical for diastolic blood pressure at treatment baseline
+section: Vital signs

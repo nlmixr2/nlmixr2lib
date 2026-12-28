@@ -1,0 +1,15 @@
+names:
+- LOWINOC
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator: 1 = study arm / replicate used the low-inoculum experimental
+  design (typically 10^5 - 10^6 CFU/mL starting bacterial count), 0 = standard or
+  high inoculum (typically 10^7 - 10^9 CFU/mL). Captures the inoculum-effect deviation
+  in bacterial-kill kinetics across initial-density groups.'
+reference_category: 0 (standard / high inoculum).
+example_models: Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R
+notes: Specific scope because the per-paper definition of "low" varies by experiment
+  design.
+gloss: canonical for low-inoculum experiment indicator
+section: Formulation / assay / study

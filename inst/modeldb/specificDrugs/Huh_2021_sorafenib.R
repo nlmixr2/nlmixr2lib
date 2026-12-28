@@ -13,6 +13,8 @@ Huh_2021_sorafenib <- function() {
   # Oral doses enter only the absorption compartment, through transit().
   dosing <- "depot"
 
+  paper_specific_parameters <- c("fent")
+
   compartmentData <- list(
     depot = list(analyte = "sorafenib", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "sorafenib", units = "mg", specimen = "plasma", verified = TRUE),
@@ -64,7 +66,7 @@ Huh_2021_sorafenib <- function() {
   ini({
     # Absorption: Savic transit chain (Table 2)
     lmtt <- log(3.24); label("Mean transit time of the absorption chain MTT (h)")              # Table 2: MTT = 3.24 h (RSE 5.4%)
-    lnn <- log(1.72); label("Number of transit compartments NN (unitless)")                     # Table 2: NN = 1.72 (RSE 7.3%)
+    lntr <- log(1.72); label("Number of transit compartments NN (unitless)")                     # Table 2: NN = 1.72 (RSE 7.3%)
     lka <- log(1.6); label("Absorption rate constant ka (1/h)")                                 # Table 2: ka = 1.6 1/h (RSE 16.8%)
 
     # Disposition (Table 2). Apparent values: sorafenib is oral-only and the
@@ -105,7 +107,7 @@ Huh_2021_sorafenib <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2
 
     mtt <- exp(lmtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl + iov_cl)
     vc <- exp(lvc + etalvc)
@@ -133,7 +135,7 @@ Huh_2021_sorafenib <- function() {
     # gallbladder returns drug to the absorption compartment (Figure 3).
     # f(depot) <- 0 suppresses the ordinary bolus so the transit input is the
     # only dose pathway; transit() carries the bioavailability itself.
-    d/dt(depot) <- transit(nn, mtt, fdepot) - ka * depot + ehc * kehc * gallbladder
+    d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot + ehc * kehc * gallbladder
     d/dt(central) <- ka * depot - (1 - fent) * kel * central - fent * kbm * central
     d/dt(gallbladder) <- fent * kbm * central - ehc * kehc * gallbladder
     f(depot) <- 0

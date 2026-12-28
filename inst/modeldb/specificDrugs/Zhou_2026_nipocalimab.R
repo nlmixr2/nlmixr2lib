@@ -23,6 +23,11 @@ Zhou_2026_nipocalimab <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lfcrn0",
+    "ligg0"
+  )
+
   compartmentData <- list(
     central = list(analyte = "nipocalimab", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "nipocalimab", units = "mg", specimen = "tissue", verified = TRUE),
@@ -56,24 +61,24 @@ Zhou_2026_nipocalimab <- function() {
     lvc <- log(3.36); label("Central volume of distribution for a 75 kg adult (L)") # Supplement PK table: Vc = 3.36 L
     lq <- log(0.238); label("Intercompartmental clearance (L/day)") # Supplement PK table: Q = 0.238 L/day
     lvp <- log(0.548); label("Peripheral volume of distribution (L)") # Supplement PK table: Vp = 0.548 L
-    lFcRn0 <- log(135); label("Total FcRn concentration at baseline, R_total,0 (nmol/L)") # Supplement PK table: R_total,0 = 135 nmol/L
+    lfcrn0 <- log(135); label("Total FcRn concentration at baseline, R_total,0 (nmol/L)") # Supplement PK table: R_total,0 = 135 nmol/L
     lkss <- log(43.9); label("Quasi-steady-state constant of the nipocalimab-FcRn complex (nmol/L)") # Supplement PK table: k_ss = 43.9 nmol/L (footnote b: 6.23 ug/mL)
     lkint <- log(65.6); label("Internalization rate constant of the nipocalimab-FcRn complex (1/day)") # Supplement PK table: k_int = 65.6 /day
     lkdeg <- fixed(log(1.3)); label("Degradation rate constant of free FcRn (1/day)") # Supplement PK table: k_deg = 1.3 /day, RSE column 'FIX'
-    FRmax <- 0.948; label("Maximal fraction of FcRn that nipocalimab can bind, FR_R (fraction)") # Supplement PK table: FR_R = 0.948
+    frmax <- 0.948; label("Maximal fraction of FcRn that nipocalimab can bind, FR_R (fraction)") # Supplement PK table: FR_R = 0.948
     e_wt_cl <- fixed(0.75); label("Allometric exponent of time-varying body weight on CL (unitless)") # Supplement PK table and Equation 3: 0.75, 'FIX'
     e_wt_vc <- fixed(1); label("Allometric exponent of time-varying body weight on Vc (unitless)") # Supplement PK table and Equation 3: 1, 'FIX'
 
     # ---- Total IgG indirect response (Supplement 'Parameter estimates for the final nipocalimab HDFN PK-IgG model') ----
-    lIgG0 <- log(75.2); label("Baseline total serum IgG (umol/L)") # Supplement IgG table: IgG baseline = 75.2 umol/L (footnote b: 11.3 g/L)
+    ligg0 <- log(75.2); label("Baseline total serum IgG (umol/L)") # Supplement IgG table: IgG baseline = 75.2 umol/L (footnote b: 11.3 g/L)
     lkdeg_IgG <- log(0.218); label("IgG degradation rate constant without FcRn recycling (1/day)") # Supplement IgG table: k_deg_IgG = 0.218 /day
-    lIgK <- log(4.90); label("FcRn-mediated IgG recycling parameter IgK (unitless)") # Supplement IgG table: IgK = 4.90
+    ligk <- log(4.90); label("FcRn-mediated IgG recycling parameter IgK (unitless)") # Supplement IgG table: IgK = 4.90
 
     # ---- IIV (log-normal; omega^2 = log(CV^2 + 1)) ----
     etalcl ~ 0.041560 # Supplement PK table: IIV CL 20.6 %CV
     etalvc ~ 0.021958 # Supplement PK table: IIV Vc 14.9 %CV
-    etalFcRn0 ~ 0.044370 # Supplement PK table: IIV R_total,0 21.3 %CV
-    etalIgG0 ~ 0.050245 # Supplement IgG table: IIV IgG baseline 22.7 %CV
+    etalfcrn0 ~ 0.044370 # Supplement PK table: IIV R_total,0 21.3 %CV
+    etaligg0 ~ 0.050245 # Supplement IgG table: IIV IgG baseline 22.7 %CV
     etalkdeg_IgG ~ 0.086178 # Supplement IgG table: IIV k_deg_IgG 30.0 %CV
 
     # ---- Residual error ----
@@ -99,22 +104,22 @@ Zhou_2026_nipocalimab <- function() {
     vp <- exp(lvp)
 
     # ---- FcRn parameters, kept in nmol/L as estimated ----
-    FcRn0 <- exp(lFcRn0 + etalFcRn0)
+    FcRn0 <- exp(lfcrn0 + etalfcrn0)
     kss <- exp(lkss)
     kint <- exp(lkint)
     kdeg <- exp(lkdeg)
     # FcRn synthesis from the pre-dose steady state of the bindable pool,
     # R_total(time 0) = R_total,0 x FR_R (Equation 2): dR_total/dt = 0 at t = 0.
-    ksyn <- kdeg * FcRn0 * FRmax
+    ksyn <- kdeg * FcRn0 * frmax
 
     # ---- IgG parameters (Equations 4 and 5) ----
-    IgG_BL <- exp(lIgG0 + etalIgG0)
+    IgG_BL <- exp(ligg0 + etaligg0)
     kdeg_IgG <- exp(lkdeg_IgG + etalkdeg_IgG)
-    IgK <- exp(lIgK)
+    IgK <- exp(ligk)
     krec_IgG <- kdeg_IgG * IgK / (1 + IgK)
     ksyn_IgG <- (kdeg_IgG - krec_IgG) * IgG_BL
 
-    total_target(0) <- FcRn0 * FRmax
+    total_target(0) <- FcRn0 * frmax
     total_igg(0) <- IgG_BL
 
     # ---- Quasi-steady-state binding in serum (Equation 2), in nmol/L ----
@@ -132,7 +137,7 @@ Zhou_2026_nipocalimab <- function() {
     d/dt(total_target) <- ksyn - kdeg * total_target - (kint - kdeg) * complex
     # F_free: free bindable FcRn relative to the bindable pool at time 0, so it
     # reaches 0 at full blockade, as Equation 5's minimal-IgG derivation requires.
-    f_free <- (total_target - complex) / (FcRn0 * FRmax)
+    f_free <- (total_target - complex) / (FcRn0 * frmax)
     d/dt(total_igg) <- ksyn_IgG - (kdeg_IgG - krec_IgG * f_free) * total_igg
 
     # ---- Observations ----
@@ -140,7 +145,7 @@ Zhou_2026_nipocalimab <- function() {
     Cc <- central / vc
     # Percent unoccupied FcRn (Equation 2): free FcRn, including the
     # (1 - FR_R) fraction nipocalimab cannot bind, relative to R_total,0.
-    Rfree <- total_target - complex + FcRn0 * (1 - FRmax)
+    Rfree <- total_target - complex + FcRn0 * (1 - frmax)
     pctUnoccupiedFcRn <- Rfree / FcRn0 * 100
     # Total serum IgG (umol/L).
     IgG_obs <- total_igg

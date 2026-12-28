@@ -1,0 +1,29 @@
+names:
+- DOSE_MGSO4_IM_G
+type: continuous
+scope: specific
+units: g MgSO4-7H2O
+description: TOTAL intramuscular magnesium sulfate dose administered over a treatment
+  course -- loading plus maintenance combined -- expressed in grams of the administered
+  salt MgSO4-7H2O. A per-course scalar, not a per-injection amount. Zero for intravenous-only
+  regimens and for placebo.
+source_aliases:
+- alias: DOSE_IM
+  note: '`DOSE_IM` -- Du 2019 Methods, Pharmacokinetic Exposure (`DOSE_IM,i`, "the
+    total intramuscular dose for patient i received"); the source NMTRAN column name
+    is not separately reported.'
+  from: bullet
+example_models: Du_2019_magnesiumSulfate_eclampsia.R
+notes: 'Reference: enters the same closed-form exposure metric as `DOSE_MGSO4_IV_G`,
+  scaled first by the intramuscular absolute bioavailability. The route-qualified
+  sibling of `DOSE_MGSO4_IV_G`; see that entry for the salt-versus-elemental unit
+  rule, which applies identically here. Kept as a separate column rather than folded
+  into a single total-dose column plus a route indicator because the founding regimens
+  routinely combine both routes in one course (an intravenous loading dose followed
+  by intramuscular maintenance), so a subject can carry a non-zero value in both columns
+  simultaneously. In the founding model the intramuscular contribution is multiplied
+  by an absolute bioavailability of 0.862, a literature value from Salinger 2013 (`doi:10.1111/1471-0528.12222`)
+  rather than an estimate of the founding analysis.'
+gloss: canonical for the total intramuscular magnesium sulfate dose over a treatment
+  course
+section: In-vitro signaling-network perturbation inputs
