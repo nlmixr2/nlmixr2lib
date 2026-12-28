@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Wright 2020 hormonal contraception menstrual-cycle QSP model ([doi:10.1371/journal.pcbi.1007848](https://doi.org/10.1371/journal.pcbi.1007848)) — normally cycling women; a 13-state delay differential equation model of progestin, estrogen and combined contraception.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
