@@ -464,6 +464,10 @@ navbar:
         href: articles/Wright_2013_allopurinol.html
       - text: "Allopurinol (Wright 2016)"
         href: articles/Wright_2016_allopurinol.html
+      - text: "Alnhbv02 human (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
+      - text: "Alnhbv02 mouse (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Aloeemodin human (Ren 2024)"
         href: articles/Ren_2024_aloeemodin.html
       - text: "Aloeemodin rat (Ren 2024)"
@@ -956,6 +960,18 @@ navbar:
         href: articles/Wang_2022_aripiprazole.html
       - text: "Armodafinil (Darwish 2012)"
         href: articles/Darwish_2012_armodafinil_modafinil_shift_work_disorder.html
+      - text: "Aroang3 human (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
+      - text: "Aroang3 monkey (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
+      - text: "Aroang3 mouse (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
+      - text: "Aroapoc3 human (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
+      - text: "Aroapoc3 monkey (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
+      - text: "Aroapoc3 mouse (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Aroinhbe human (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Aroinhbe monkey (Wu 2026)"
@@ -3162,10 +3178,16 @@ navbar:
         href: articles/Gross_2023_cell_cycle_lct.html
       - text: "Cellcycle mdamb157 (Gross 2023)"
         href: articles/Gross_2023_cell_cycle_lct.html
+      - text: "Cemdisiran human (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Cemdisiran human (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Cemdisiran monkey (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Cemdisiran monkey (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Cemdisiran mouse (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Cemdisiran mouse (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Cemiplimab (Nguyen 2022)"
@@ -6128,10 +6150,16 @@ navbar:
         href: articles/Lee_2013_fingolimod.html
       - text: "Fingolimod lymphocytes (Lee 2013)"
         href: articles/Lee_2013_fingolimod.html
+      - text: "Fitusiran human (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Fitusiran human (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Fitusiran monkey (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Fitusiran monkey (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Fitusiran mouse (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Fitusiran mouse (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Fitusiran mpbpk human (Sten 2023)"
@@ -6834,8 +6862,12 @@ navbar:
         href: articles/Sten_2023_galnacSirna.html
       - text: "Givosiran che (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
+      - text: "Givosiran human (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Givosiran human (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Givosiran monkey (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Givosiran monkey (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Givosiran rat (Wu 2026)"
@@ -7450,8 +7482,12 @@ navbar:
         href: articles/Byrne_2022_imr687.html
       - text: "Inavolisib mouse (BalaguerLluna 2026)"
         href: articles/BalaguerLluna_2026_inavolisib.html
+      - text: "Inclisiran human (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Inclisiran human (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Inclisiran monkey (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Inclisiran monkey (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Inclisiran mouse (Wu 2026)"
@@ -8818,8 +8854,12 @@ navbar:
         href: articles/Liao_2022_lucitanib.html
       - text: "Lumasiran healthy (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
+      - text: "Lumasiran human (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Lumasiran human (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Lumasiran mouse (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Lumasiran mouse (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Lumasiran ph1 (Sten 2023)"
@@ -10776,10 +10816,16 @@ navbar:
         href: articles/Sten_2023_galnacSirna.html
       - text: "Olpasiran 3cmt (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
+      - text: "Olpasiran human (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Olpasiran human (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Olpasiran monkey (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Olpasiran monkey (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Olpasiran mouse (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Olpasiran mouse (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Olprinone (Kunisawa 2014)"
@@ -12774,8 +12820,12 @@ navbar:
         href: articles/Tayi_2010_retrovirus_qsp.html
       - text: "Revefenacin (Lo 2021)"
         href: articles/Lo_2021_revefenacin.html
+      - text: "Revusiran human (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Revusiran human (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
+      - text: "Revusiran monkey (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Revusiran monkey (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Rezafungin (Roepcke 2023)"
@@ -16588,6 +16638,8 @@ navbar:
         href: articles/Ahn_2023_vupanorsen.html
       - text: "Vutrisiran (Sten 2023)"
         href: articles/Sten_2023_galnacSirna.html
+      - text: "Vutrisiran human (Boianelli 2022)"
+        href: articles/Boianelli_2022_galnac_sirna_kpd.html
       - text: "Vutrisiran human (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "Vutrisiran monkey (Wu 2026)"
@@ -17313,6 +17365,7 @@ articles:
   - articles/Bogason_2011_daunorubicin
   - articles/Boger_2018_inhaled_pbpk
   - articles/Boianelli_2016_oseltamivir_coinfection
+  - articles/Boianelli_2022_galnac_sirna_kpd
   - articles/Bois_1996_benzene
   - articles/BoivinChampeaux_2026_hepatitisB_qsp
   - articles/Bokor_2025_procalcitonin
