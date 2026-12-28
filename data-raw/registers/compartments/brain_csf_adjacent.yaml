@@ -1,0 +1,23 @@
+names:
+- brain_csf_adjacent
+role: The brain parenchyma lying within about 2 mm of the cerebrospinal-fluid tract
+  -- the shell of brain tissue that exchanges directly with ventricular and subarachnoid
+  CSF by ependymal diffusion and by paravascular (glymphatic) bulk flow. Holds a total
+  drug concentration; the unbound, unionized driving concentration is the region's
+  `fu` times `lambda` times the state.
+source_aliases:
+- alias: Cbm1
+  note: '`Cbm1`, `bm1`, `brain parenchyma 1`.'
+  from: header
+- alias: bm1
+  note: '`Cbm1`, `bm1`, `brain parenchyma 1`.'
+  from: header
+example_models: Wickramasinghe_2025_abemaciclib_cns_pbpk.R
+notes: Named for the anatomical relationship the source papers use ("brain tissue
+  adjacent to the CSF tract") rather than `brain_superficial`, which would wrongly
+  exclude periventricular tissue, or `brain_periventricular`, which would wrongly
+  exclude tissue adjacent to the cranial and spinal subarachnoid spaces. Distinct
+  from `brain_ecf`, which is a parenchymal extracellular-fluid compartment spanning
+  the whole brain rather than a spatially-defined sub-region.
+gloss: canonical CSF-adjacent brain parenchyma compartment
+section: PBPK permeability-limited tissue subcompartment suffixes (Gaohua 2023)

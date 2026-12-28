@@ -1,0 +1,16 @@
+names:
+- lwgamma_recovery
+- lwgamma_viral_load
+type: paper-named-param
+role: Output-suffixed members of `lwgamma` for a model with more than one Weibull
+  time course; each output carries its own exponent. Inside `model()` the bare names
+  are `wgamma_<output>`.
+source_aliases:
+- alias: g
+  note: '`g` -- Gomeni 2020 Equations 1-2 and Table 1 ("shape factor").'
+  from: bullet
+example_models: Gomeni_2020_indomethacin_recovery.R
+notes: A model with a single Weibull time course uses the plain `lwgamma`. Pairs with
+  `lwtscale_<output>` or `lwlambda_<stratum>` for the same output.
+gloss: canonical log-transformed Weibull time exponent, per PD output
+section: Paper-named mechanistic parameters

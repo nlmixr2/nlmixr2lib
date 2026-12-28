@@ -1,0 +1,393 @@
+---
+title: "Lenacapavir long-acting SC suspension in rat, dog and human (Subramanian 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lenacapavir long-acting SC suspension in rat, dog and human (Subramanian 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Subramanian_2023_lenacapavir_suspension"))$reference`
+* Article: <https://doi.org/10.1021/acs.molpharmaceut.3c00626> (open access, PMC10698746)
+* Supporting Information: <https://pubs.acs.org/doi/suppl/10.1021/acs.molpharmaceut.3c00626/suppl_file/mp3c00626_si_001.pdf>
+
+Subramanian et al. characterised the pharmacokinetics (PK) of the HIV-1 capsid
+inhibitor lenacapavir (LEN) after intravenous (IV) and subcutaneous (SC)
+administration in rats, dogs and humans. For each species, IV and SC data were
+fitted simultaneously (Phoenix, naive pooled / FOCE-ELS) with a two-compartment
+model whose SC input is split between two parallel first-order release
+processes (Scheme 2):
+
+* a minor **direct** (fast) release of the soluble fraction, rate `kdirect`;
+* a major **indirect** (slow) release of the precipitated / settled depot, rate
+  `kindirect`, which starts after a lag time `Tlag` for the aqueous suspension.
+
+All parameters are reported normalised to body weight (L/h/kg, L/kg) with the
+dose in mg/kg. Three models are packaged, one per species fitted to the aqueous
+suspension (100 mg/mL):
+
+| Model | Species | SC dose modelled |
+|-------|---------|------------------|
+| `Subramanian_2023_lenacapavir_rat_suspension` | male Wistar Han rat | 10 mg/kg |
+| `Subramanian_2023_lenacapavir_dog_suspension` | male beagle dog | 6 mg/kg |
+| `Subramanian_2023_lenacapavir_suspension` | healthy adult human | 30, 100, 300, 450 mg |
+
+The paper's rat and dog fits to the PEG/water solution formulation (309 mg/mL)
+replace the lag time with a chain of transit compartments, but the number of
+transit compartments (or the transit rate constant) is not reported, so those
+two models are not packaged (see Assumptions and deviations).
+
+# Population
+
+* **Rat:** male Wistar Han rats, 3 per dose group; 3 mg/kg IV over 30 min
+  (Table 1) and 10 mg/kg SC suspension at 0.10 mL/kg (Table 2, group 1).
+* **Dog:** male beagle dogs, 3 per dose group; 1 mg/kg IV over 30 min (Table 1)
+  and 6 mg/kg SC suspension at 0.06 mL/kg (Table 3, group 12).
+* **Human:** healthy volunteers, 8 per cohort, single SC doses of 30, 100, 300
+  and 450 mg (study GS-US-200-4070; Figure 7C), with the systemic parameters
+  informed by a single 10 mg IV infusion (ADME study GS-US-200-4329; Figure S1C).
+  Demographics are not reported in this paper.
+
+```{r population}
+readModelDb("Subramanian_2023_lenacapavir_suspension")()$population$notes
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment with its source. Summary:
+
+| Parameter | Rat | Dog | Human | Source |
+|-----------|-----|-----|-------|--------|
+| `cl` CL (L/h/kg) | 0.052 | 0.053 | 0.057 | Table S1 |
+| `vc` Vc (L/kg) | 0.111 | 0.286 | 0.664 | Table S1 |
+| `q` Q (L/h/kg) | 2.53 | 0.359 | 0.506 | Table S1 |
+| `vp` Vp (L/kg) | 2.17 | 0.90 | 22.3 | Table S1 |
+| `ka` kdirect (1/h) | 0.018 | 0.0065 | 0.007 | Table 6 |
+| `ka_depot2` kindirect (1/h) | 0.00309 | 0.00326 | 0.000623 | Table 6 |
+| `tlag2` Tlag (h) | 156 (6.5 d) | 14.4 (0.6 d) | 7.2 (0.3 d) | Table 6, footnote d |
+| `frel` Fracdirect | 0.09 | 0.13 | 0.14 | Table 6 |
+| `fdepot` FSC | 1.36 | 0.92 | 1.12 | Table 6 (F%, footnote c) |
+| `propSd` | not reported | not reported | not reported | Methods (proportional model) |
+| Structure | | | | Scheme 2; Methods "PK Modeling of SC Absorption Kinetics" |
+| `Cc` nM conversion | | | | MW 968 g/mol (Figure 7 caption: 1 nM = 0.968 ng/mL) |
+
+The SC dose is entered as two records of the full amount at the same time, one
+into `depot` and one into `depot2`; `f(depot) = FSC * Fracdirect` and
+`f(depot2) = FSC * (1 - Fracdirect)` split it, and `alag(depot2) = Tlag`.
+
+# Simulation
+
+The packaged models are typical-value models, so a single subject per scenario
+reproduces the paper's model predictions. Human doses are converted from mg to
+mg/kg at 70 kg (see Assumptions and deviations).
+
+```{r simulate}
+wt_human <- 70
+
+obs_grid <- function(last_day) {
+  sort(unique(c(seq(0, 2, by = 0.25), seq(2, 24, by = 2), seq(24, last_day * 24, by = 12))))
+}
+
+sc_events <- function(id, dose_mgkg, last_day) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, amt = dose_mgkg, rate = 0, evid = 1L,
+               cmt = c("depot", "depot2")),
+    data.frame(id = id, time = obs_grid(last_day), amt = 0, rate = 0, evid = 0L,
+               cmt = "central")
+  )
+}
+
+iv_events <- function(id, dose_mgkg, dur_h, last_day) {
+  dplyr::bind_rows(
+    data.frame(id = id, time = 0, amt = dose_mgkg, rate = dose_mgkg / dur_h,
+               evid = 1L, cmt = "central"),
+    data.frame(id = id, time = obs_grid(last_day), amt = 0, rate = 0, evid = 0L,
+               cmt = "central")
+  )
+}
+
+scenarios <- tibble::tribble(
+  ~model, ~species, ~route, ~treatment, ~dose_mgkg, ~last_day,
+  "Subramanian_2023_lenacapavir_rat_suspension", "rat", "IV", "rat IV 3 mg/kg", 3, 21,
+  "Subramanian_2023_lenacapavir_rat_suspension", "rat", "SC", "rat SC 10 mg/kg", 10, 120,
+  "Subramanian_2023_lenacapavir_dog_suspension", "dog", "IV", "dog IV 1 mg/kg", 1, 14,
+  "Subramanian_2023_lenacapavir_dog_suspension", "dog", "SC", "dog SC 6 mg/kg", 6, 120,
+  "Subramanian_2023_lenacapavir_suspension", "human", "IV", "human IV 10 mg", 10 / wt_human, 60,
+  "Subramanian_2023_lenacapavir_suspension", "human", "SC", "human SC 30 mg", 30 / wt_human, 400,
+  "Subramanian_2023_lenacapavir_suspension", "human", "SC", "human SC 100 mg", 100 / wt_human, 400,
+  "Subramanian_2023_lenacapavir_suspension", "human", "SC", "human SC 300 mg", 300 / wt_human, 400,
+  "Subramanian_2023_lenacapavir_suspension", "human", "SC", "human SC 450 mg", 450 / wt_human, 400
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(scenarios)), function(i) {
+  s <- scenarios[i, ]
+  ev <- if (s$route == "IV") {
+    iv_events(s$id, s$dose_mgkg, dur_h = 0.5, last_day = s$last_day)
+  } else {
+    sc_events(s$id, s$dose_mgkg, last_day = s$last_day)
+  }
+  dplyr::mutate(ev, model = s$model, species = s$species, route = s$route,
+                treatment = s$treatment)
+}))
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid", "cmt")])))
+
+sim <- dplyr::bind_rows(lapply(unique(scenarios$model), function(m) {
+  ev <- dplyr::filter(events, model == m)
+  rxode2::rxSolve(readModelDb(m), events = ev,
+                  keep = c("species", "route", "treatment"),
+                  returnType = "data.frame") |>
+    dplyr::mutate(model = m)
+}))
+```
+
+# Replicate published figures
+
+```{r figure-7, fig.height = 7, fig.width = 7}
+sim |>
+  dplyr::filter(route == "SC", time > 0) |>
+  dplyr::mutate(
+    day = time / 24,
+    panel = factor(species, levels = c("rat", "dog", "human"),
+                   labels = c("(A) rat 10 mg/kg", "(B) dog 6 mg/kg",
+                              "(C) human 30-450 mg"))
+  ) |>
+  dplyr::filter(!(species %in% c("rat", "dog") & day > 70),
+                !(species == "human" & day > 224)) |>
+  ggplot(aes(day, Cc, colour = treatment)) +
+  geom_line() +
+  facet_wrap(~panel, ncol = 1, scales = "free_x") +
+  scale_y_log10(limits = c(0.1, 1000)) +
+  labs(x = "Time postdose (day)", y = "LEN plasma concentration (nM)",
+       colour = NULL,
+       caption = "Replicates the model-predicted lines of Figure 7 of Subramanian 2023.")
+```
+
+The typical-value predictions reproduce the predicted lines of Figure 7 (checked
+point by point below): in the rat, an early plateau near 150 nM from the direct
+release, then a second rise once the indirect release begins at Tlag = 6.5 days
+(about 490 nM at day 14, the sampling time where the published line peaks; the
+continuous profile peaks at about 570 nM near day 10.5) and about 8 nM at
+day 70; in the dog, a peak of about 300 nM by days 3-4 and about 1.4 nM at
+day 70; in humans, peaks of about 3.8 and 57 nM after 30 and 450 mg near
+days 14-21, declining with an apparent half-life of about 46 days set by
+`kindirect` (flip-flop kinetics).
+
+```{r figure-s1, fig.height = 6, fig.width = 7}
+sim |>
+  dplyr::filter(route == "IV", time > 0) |>
+  ggplot(aes(time / 24, Cc)) +
+  geom_line() +
+  facet_wrap(~treatment, ncol = 1, scales = "free_x") +
+  scale_y_log10() +
+  labs(x = "Time (day)", y = "LEN plasma concentration (nM)",
+       caption = "Replicates the model-predicted IV lines of Figure S1 of Subramanian 2023.")
+```
+
+## Cumulative fraction of the dose released
+
+Figure 6A shows the NCA-derived cumulative fraction of the dose released from
+the SC depot. The model's counterpart is the amount that has entered the
+circulation from `depot` and `depot2` divided by the dose:
+
+```{r figure-6}
+released <- function(t, p) {
+  p$fsc * p$frel * (1 - exp(-p$ka * t)) +
+    p$fsc * (1 - p$frel) * ifelse(t > p$tlag, 1 - exp(-p$ka2 * (t - p$tlag)), 0)
+}
+rel_par <- list(
+  "rat 10 mg/kg" = list(fsc = 1.36, frel = 0.09, ka = 0.018, ka2 = 0.00309, tlag = 156),
+  "dog 6 mg/kg" = list(fsc = 0.92, frel = 0.13, ka = 0.0065, ka2 = 0.00326, tlag = 14.4),
+  "human 30-450 mg" = list(fsc = 1.12, frel = 0.14, ka = 0.007, ka2 = 0.000623, tlag = 7.2)
+)
+rel <- dplyr::bind_rows(lapply(names(rel_par), function(nm) {
+  t <- seq(0, 168 * 24, by = 12)
+  data.frame(group = nm, day = t / 24, pct = 100 * released(t, rel_par[[nm]]))
+}))
+ggplot(rel, aes(day, pct, linetype = group)) +
+  geom_line() +
+  labs(x = "Time postdose (day)", y = "Cumulative fraction of dose released (%)",
+       linetype = NULL,
+       caption = "Model counterpart of Figure 6A of Subramanian 2023 (the figure itself is NCA-derived).")
+```
+
+The model plateaus at FSC (136%, 92% and 112%); the NCA-derived curves in
+Figure 6A plateau near 110%, 103% and (by day 168, still rising) 84%.
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc_uM = Cc / 1000) |>
+  dplyr::select(id, time, Cc_uM, treatment, route)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment, route) |>
+    dplyr::mutate(time = 0, Cc_uM = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- scenarios |>
+  dplyr::transmute(id, treatment, time = 0, amt = dose_mgkg)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc_uM ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+The published values are means of individual NCA results from 3 animals
+(Tables 1-3); the simulated values are NCA of the typical-value profile. Human
+NCA is not tabulated in this paper.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "rat IV 3 mg/kg", NA, NA, 60.1, 42.6,
+  "dog IV 1 mg/kg", NA, NA, 19.1, 19.3,
+  "rat SC 10 mg/kg", 0.671, 25, 236, 219,
+  "dog SC 6 mg/kg", 0.410, 40, 129, 322
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "uM", tmax = "h", aucinf.obs = "uM*h", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated (typical value) vs. published NCA (Tables 1-3). * differs from reference by >20%."
+)
+```
+
+The IV AUCinf values agree closely. The SC AUCinf values follow from
+`FSC * Dose / CL` and differ from the NCA means by about 15% (rat higher, dog
+lower), because the model's FSC (136%, 92%) differs from the NCA F% of the same
+groups (118%, 114%). The rat SC Cmax (-15%) and half-life (+3%) agree. The
+starred rows are expected from the comparison itself rather than from a
+transcription error: the published Tmax values (25 h and 40 h, SD 23 h and
+28 h) are means of individual profiles that peak during the direct-release
+phase, whereas the typical-value profile peaks after the lagged indirect
+release (rat, day 10.5) or at its broad day 3 maximum (dog); the dog Cmax
+(-25%) is likewise a mean of individual maxima, which exceeds the maximum of a
+central profile; and the dog SC half-life of 322 h is an apparent terminal value
+over each animal's sampling window, whereas the model's terminal phase is set
+by `kindirect` (log(2) / 0.00326 = 213 h).
+
+```{r gates}
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::select(treatment, aucinf = PPORRES)
+
+# Closed form: AUCinf = F * Dose / CL, converted from mg*h/L to uM*h (MW 968).
+expected <- tibble::tribble(
+  ~treatment, ~f, ~dose, ~cl,
+  "rat IV 3 mg/kg", 1, 3, 0.052,
+  "rat SC 10 mg/kg", 1.36, 10, 0.052,
+  "dog IV 1 mg/kg", 1, 1, 0.053,
+  "dog SC 6 mg/kg", 0.92, 6, 0.053,
+  "human IV 10 mg", 1, 10 / wt_human, 0.057,
+  "human SC 30 mg", 1.12, 30 / wt_human, 0.057,
+  "human SC 450 mg", 1.12, 450 / wt_human, 0.057
+) |>
+  dplyr::mutate(auc_expected = f * dose / cl * 1000 / 968) |>
+  dplyr::left_join(nca_wide, by = "treatment") |>
+  dplyr::mutate(pct_diff = 100 * (aucinf - auc_expected) / auc_expected)
+knitr::kable(expected, digits = 3,
+             caption = "PKNCA AUCinf vs. the closed-form F * Dose / CL.")
+
+stopifnot(
+  # The deterministic profile must integrate to F * Dose / CL; a wrong dose
+  # split, bioavailability or unit conversion moves this by far more than 2%.
+  all(abs(expected$pct_diff) < 2),
+  # IV AUCinf vs Table 1 (rat 60.1, dog 19.1 uM*h).
+  abs(expected$aucinf[expected$treatment == "rat IV 3 mg/kg"] / 60.1 - 1) < 0.05,
+  abs(expected$aucinf[expected$treatment == "dog IV 1 mg/kg"] / 19.1 - 1) < 0.05
+)
+```
+
+```{r fig7-checkpoints}
+# Typical-value checkpoints against the Figure 7 predicted lines (read from
+# the figure by the maintainers; log-scale axis, so checked to within 25%).
+at <- function(trt, day) {
+  s <- dplyr::filter(sim, treatment == trt)
+  stats::approx(s$time, s$Cc, xout = day * 24)$y
+}
+checkpoints <- tibble::tribble(
+  ~treatment, ~day, ~figure7_nM,
+  "rat SC 10 mg/kg", 14, 500,
+  "rat SC 10 mg/kg", 70, 8,
+  "dog SC 6 mg/kg", 4, 330,
+  "dog SC 6 mg/kg", 70, 1.4,
+  "human SC 30 mg", 21, 3.6,
+  "human SC 450 mg", 21, 55,
+  "human SC 450 mg", 224, 3
+) |>
+  dplyr::rowwise() |>
+  dplyr::mutate(simulated_nM = at(treatment, day)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(ratio = simulated_nM / figure7_nM)
+knitr::kable(checkpoints, digits = 2)
+stopifnot(all(abs(log(checkpoints$ratio)) < log(1.25)))
+```
+
+# Assumptions and deviations
+
+* **Human body weight.** Table S1 and Table 6 report the human parameters per kg
+  of body weight, but the paper does not state the weight used to normalise
+  them, and the human doses are flat (mg). This article divides human doses by
+  70 kg. With that weight the typical-value predictions match the Figure 7C
+  predicted lines (30-450 mg) to within a few percent, which supports it; to
+  simulate a given person, divide the mg dose by that person's weight only if
+  you accept that CL and volumes scale linearly with weight, which the paper
+  did not test.
+* **Systemic parameters shared across routes.** Table S1 reports one set of
+  two-compartment parameters per species, "derived from two-compartment model
+  fitting of the IV PK data", while the Methods state that IV and SC data were
+  fitted simultaneously. Table S1 is used for both routes.
+* **No variability terms.** The rat and dog fits used naive pooling of 3-animal
+  means. The human fit (FOCE-ELS) included exponential between-subject
+  variability and a proportional residual error, but neither magnitude is
+  reported, so the models are typical-value only and `propSd` is `fixed(0)`.
+* **Lag time units.** Table 6 reports Tlag in days; the models use hours
+  (6.5, 0.6 and 0.3 days = 156, 14.4 and 7.2 h) to match the rate constants.
+* **FSC above 1.** The model-estimated total fraction released is 136% (rat) and
+  112% (human) relative to IV. These are packaged as printed; they exceed the
+  NCA estimates (Table 2 group 1 F% = 118%; Figure 6A).
+* **IV dose and infusion duration.** Table 1 and Figure 1 give the rat IV dose
+  as 3 mg/kg, whereas the Methods describe a 1 mg/kg target dose; 3 mg/kg is
+  used for the rat. The human IV infusion duration is not given in the paper and
+  is simulated over 30 min like the animal infusions; AUC does not depend on it.
+* **kelimination in Table 6.** The table's dog kelimination (0.023 1/h) differs
+  from the text (0.035 1/h) and from 0.693 / t1/2 of Table 1 (0.036 1/h).
+  kelimination is a derived summary and not a parameter of the packaged models,
+  which use CL, Vc, Q and Vp from Table S1.
+* **PEG/water solution formulation not packaged.** The rat (50 mg/kg) and dog
+  (12 mg/kg) PEG/water fits replace the lag time with transit compartments
+  (Table 6: MTT = 15 and 7.3 days, with MTT = (number of transit compartments +
+  1) / ktr), but neither the number of transit compartments nor ktr is reported
+  in the article, its figures or the Supporting Information. The human
+  PEG/water release rates are deferred by the authors to a future publication.
+* **Errata.** No correction notice for this article was found (checked
+  2026-12-09).

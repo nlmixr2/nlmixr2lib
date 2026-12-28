@@ -1,0 +1,22 @@
+names:
+- CONMED_VENETOCLAX
+type: binary
+scope: general
+units: (binary)
+description: 1 = the dose of the modelled drug is given together with venetoclax,
+  0 = given without venetoclax. Venetoclax is a CYP3A substrate and an inhibitor of
+  intestinal P-glycoprotein, so the flag carries the effect of venetoclax co-administration
+  on a P-gp substrate's absorption or bioavailability.
+reference_category: 0 (no venetoclax).
+source_aliases:
+- alias: OCC
+  note: '`OCC` -- Alhadab 2020 VEN-DIG control stream (`IF(OCC.EQ.1) F4 = THETA(14)`,
+    the occasion on which digoxin was given with venetoclax).'
+  from: bullet
+example_models: Alhadab_2020_venetoclax_digoxin.R
+notes: Follows the `CONMED_<INN>` concomitant-medication pattern. Use this binary
+  flag for the co-administration step effect; when venetoclax PK is carried as ODE
+  states, its concentration-driven effects come from the `venetoclax` compartment
+  suffix instead.
+gloss: canonical for concomitant venetoclax coadministration indicator
+section: Concomitant / prior medication

@@ -1,0 +1,31 @@
+names:
+- TUMTP_NPC
+type: binary
+scope: general
+units: (binary)
+description: 1 = nasopharyngeal carcinoma (NPC), 0 = other tumor types.
+reference_category: 0 = all other tumor types (in Zhang 2019 the explicit reference
+  tumor type is NSCLC, with everything that is neither NSCLC nor NPC carried by the
+  companion `TUMTP_OTHER` indicator).
+source_aliases:
+- alias: NPC
+  note: '`NPC` (Zhang 2019) -- used directly as `TUMTP_NPC = NPC`.'
+  from: bullet
+- alias: TUMTP
+  note: '`TUMTP` / `TTYPE` categorical columns carrying an `NPC` or `nasopharyngeal`
+    level -- decompose into `TUMTP_NPC = as.integer(TUMTP == "NPC")`.'
+  from: bullet
+example_models: Zhang_2019b_nivolumab.R
+notes: 'Follows the `TUMTP_HODGKIN_CLASSICAL` / `TUMTP_GASTRIC` / `TUMTP_SCLC` / `TUMTP_NSCLC`
+  decomposition pattern. Scope: general because NPC is an endemic-in-East-Asia histology
+  that is routinely enrolled alongside NSCLC in Chinese and other Asian checkpoint-inhibitor
+  trials, so the NPC-versus-NSCLC contrast is likely to recur with a stable meaning
+  in future extractions. Distinct from `TUMTP_OTHER`: in the founding model both indicators
+  coexist against the same NSCLC reference, NPC being a *named* histology of scientific
+  interest and `TUMTP_OTHER` the residual bucket. When a paper reports an NPC effect,
+  expect it to be imprecise -- NPC cohorts in pooled solid-tumour popPK analyses are
+  typically small (23 subjects in Zhang 2019), and the source authors there explicitly
+  caution that "uncertainty is observed due to the small sample size (n = 23) of patients
+  with NPC".'
+gloss: canonical for nasopharyngeal-carcinoma tumor-type indicator
+section: Oncology

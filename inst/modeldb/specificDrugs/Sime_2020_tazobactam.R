@@ -220,7 +220,7 @@ Sime_2020_tazobactam <- function() {
     label("First-order penetration rate constant into CSF, Kp_csf (1/h)") # Table 2 Kp_csf mean 0.846 (SD 0.761, median 0.467)
     lkel_csf <- log(0.694)
     label("Elimination rate constant from CSF, Ke_csf (1/h)") # Table 2 Ke_csf mean 0.694 (SD 0.283, median 0.662)
-    lvcsf <- log(127.308)
+    lv_csf <- log(127.308)
     label("Apparent CSF volume of distribution at WT = 74 kg (L)") # Table 2 VCSF mean 127.308 (SD 38.851, median 114.213)
 
     # IIV -- CV = SD/mean of each Table 2 marginal, omega^2 = log(CV^2 + 1),
@@ -233,7 +233,7 @@ Sime_2020_tazobactam <- function() {
     etaltlag ~ 0.15605 # Table 2 Tlag_csf: CV 1.973/4.801 = 41.1%
     etalka ~ 0.592857 # Table 2 Kp_csf: CV 0.761/0.846 = 90.0%
     etalkel_csf ~ 0.153824 # Table 2 Ke_csf: CV 0.283/0.694 = 40.8%
-    etalvcsf ~ 0.089046 # Table 2 VCSF: CV 38.851/127.308 = 30.5%
+    etalv_csf ~ 0.089046 # Table 2 VCSF: CV 38.851/127.308 = 30.5%
 
     # RESIDUAL ERROR -- Results: assay SD = 0.5 x [Obs] + 0.01 (plasma) and
     # 0.5 x [Obs] + 0.1 (CSF); total error = (SD^2 + 0.8)^0.5, with 0.8 printed
@@ -264,7 +264,7 @@ Sime_2020_tazobactam <- function() {
     tlag <- exp(ltlag + etaltlag)
     ka <- exp(lka + etalka)
     kel_csf <- exp(lkel_csf + etalkel_csf)
-    vcsf <- exp(lvcsf + etalvcsf) * (WT / 74)
+    v_csf <- exp(lv_csf + etalv_csf) * (WT / 74)
 
     # Distribution routed through q and vp, as in Sime_2019_ceftolozane.R,
     # so rxode2 keeps the explicit ODEs.
@@ -286,7 +286,7 @@ Sime_2020_tazobactam <- function() {
     alag(depot) <- tlag
 
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
 
     Cc ~ add(addSd) + prop(propSd) + combined2()
     Ccsf ~ add(addSd_Ccsf) + prop(propSd_Ccsf) + combined2()

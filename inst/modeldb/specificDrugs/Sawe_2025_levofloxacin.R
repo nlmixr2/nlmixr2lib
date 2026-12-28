@@ -318,7 +318,7 @@ Sawe_2025_levofloxacin <- function() {
     # approaches 100% (Introduction) -- so CL and V are apparent oral
     # values and the BOV on F below is identifiable only as relative
     # dose-to-dose variability.
-    lnn     <- fixed(log(20)); label("Number of transit compartments N in the Savic chain (unitless)") # Sawe 2025 Table 2: NN = 20 (fixed); control stream $THETA 13 = 20 FIX
+    lntr     <- fixed(log(20)); label("Number of transit compartments N in the Savic chain (unitless)") # Sawe 2025 Table 2: NN = 20 (fixed); control stream $THETA 13 = 20 FIX
     lfdepot <- fixed(log(1));  label("Bioavailability F of the depot (unitless)")                      # Sawe 2025 Table 2: F = 1 (fixed); control stream $THETA 4 = 1 FIX
 
     # Allometric exponents on fat-free mass, both fixed to their
@@ -439,7 +439,7 @@ Sawe_2025_levofloxacin <- function() {
     vc  <- exp(lvc)          * (FFM / 39.4)^e_ffm_vc
     ka  <- exp(lka  + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
-    nn  <- exp(lnn)
+    ntr  <- exp(lntr)
     # Bioavailability is fixed at 1 as a typical value but still carries
     # the between-occasion variability described above.
     fbio <- exp(lfdepot + iov_fdepot)
@@ -471,7 +471,7 @@ Sawe_2025_levofloxacin <- function() {
     # gate, and it is what caught this.
     kel <- cl / vc
     f(depot)      <- 0
-    d/dt(depot)   <- transit(nn, mtt, fbio) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fbio) - ka * depot
     d/dt(central) <-                          ka * depot - kel * central
 
     # 6. Observation and error. Dose in mg and V in L give Cc in mg/L
