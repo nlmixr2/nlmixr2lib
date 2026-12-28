@@ -2456,6 +2456,8 @@ navbar:
         href: articles/Evelo_1993_butadiene.html
       - text: "Butanediol rat (Fung 2008)"
         href: articles/Fung_2008_butanediol_rat.html
+      - text: "Butorphanol cat (Pypendop 2021)"
+        href: articles/Pypendop_2021_butorphanol_cat.html
       - text: "Bw00112 human (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "C3G (Jeon 2012)"
@@ -21561,6 +21563,7 @@ articles:
   - articles/Purohit_2026_linezolid
   - articles/Purwonugroho_2012_vancomycin
   - articles/Puszkiel_2021_tamoxifen
+  - articles/Pypendop_2021_butorphanol_cat
   - articles/Qi_2008_dopamine_qsp
   - articles/Qi_2014_sapropterin
   - articles/Qi_2019_vestronidaseAlfa

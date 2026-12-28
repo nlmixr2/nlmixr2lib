@@ -2,7 +2,7 @@
 
 # development version
 
-- Add de Rouw 2022 pemetrexed ([doi:10.1111/bcp.15031](https://doi.org/10.1111/bcp.15031)) -- adult cancer patients treated with or without cisplatin hyperhydration.
+- Add Pypendop 2021 butorphanol ([doi:10.1111/jvp.13014](https://doi.org/10.1111/jvp.13014)) -- healthy male neutered domestic shorthair cats anesthetized with isoflurane.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
