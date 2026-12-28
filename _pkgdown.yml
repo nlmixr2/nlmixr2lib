@@ -14568,6 +14568,8 @@ navbar:
         href: articles/Stringer_2013_sipoglitazar.html
       - text: "Siponimod (Huth 2019)"
         href: articles/Huth_2019_siponimod.html
+      - text: "Siponimod mbma (Chaoyang 2022)"
+        href: articles/Chaoyang_2022_siponimod_mbma.html
       - text: "Siremadlin (Sou 2026)"
         href: articles/Sou_2026_siremadlin.html
       - text: "Sirolimus (Chen 2020)"
@@ -18476,7 +18478,7 @@ articles:
   - articles/Chanruang_2026_dolutegravir
   - articles/Chantharit_2019_voriconazole
   - articles/Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta
-  - articles/Chapuis_2021_doxycycline_donkey
+  - articles/Chaoyang_2022_siponimod_mbma
   - articles/Charles_2007_tafenoquine
   - articles/Chatelut_1999_interferon_alfa_2b
   - articles/Chatterjee_2016_pembrolizumab
