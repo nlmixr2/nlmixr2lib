@@ -1,0 +1,21 @@
+names:
+- STUDY_NSCLC_NIN_PH2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the nintedanib phase II NSCLC trial reported
+  by Reck et al. 2011 (Annals of Oncology 22(6):1374-1381; BI 1199.4 protocol), which
+  compared nintedanib 150 or 250 mg BID monotherapy in relapsed advanced NSCLC; 0
+  = subject from any other study in the Schmid 2017 pooled-PK analysis (TOMORROW IPF
+  phase II, LUME-Lung 1, or LUME-Lung 2). Used as a per-subject categorical indicator
+  for two distinct trial-effect covariates on F1 (relative bioavailability) and ka
+  (absorption rate).
+reference_category: 0 (non-NSCLC-phase-II; in Schmid 2017 the trial-effect reference
+  for F1 is the LUME-Lung 1 + TOMORROW pair, and the reference for ka / ka2 is the
+  LUME-Lung 1 + LUME-Lung 2 pair).
+example_models: Schmid_2017_nintedanib.R
+notes: Specific scope. The Schmid 2017 paper's prose refers to this trial as "NSCLC
+  phase II [23]"; the BI protocol code (1199.4) is not explicit in the paper but is
+  the standard BIBF 1120 NSCLC phase II Reck 2011 study.
+gloss: canonical for nintedanib NSCLC phase II (Reck 2011) study indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

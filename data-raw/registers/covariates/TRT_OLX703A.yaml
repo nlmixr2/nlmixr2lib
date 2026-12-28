@@ -1,0 +1,60 @@
+names:
+- TRT_OLX703A
+- TRT_AB729
+- TRT_ALG125755
+- TRT_ALG125819
+- TRT_VIR2218
+- TRT_ARB1740
+- TRT_ARB1467
+- TRT_ARC520
+- TRT_SIHBV74
+- TRT_SIHBV75
+- TRT_SIHBV76
+- TRT_SIHBV77
+- TRT_SIHBV74_77
+type: binary
+scope: specific
+units: (binary)
+description: 'Mutually exclusive binary treatment-arm indicators naming which anti-hepatitis-B
+  short interfering RNA (siRNA) a study arm received. Exactly one of the thirteen
+  is 1 on any arm; all thirteen are 0 only on a placebo / vehicle arm. Members of
+  the auto-approved `TRT_<INN-or-development-code>` family. Grouped in one entry because
+  they are a single mutually exclusive set drawn from one source paper, and because
+  the model that consumes them selects one drug-specific potency per arm from exactly
+  this list. The thirteen split across three delivery classes, which is what makes
+  the set worth keeping intact: **GalNAc**-conjugated -- `TRT_OLX703A` (OLX703A),
+  `TRT_AB729` (AB-729 / imdusiran), `TRT_ALG125755` (ALG-125755), `TRT_ALG125819`
+  (ALG-125819), `TRT_VIR2218` (VIR-2218 / elebsiran); **lipid-nanoparticle** formulated
+  -- `TRT_ARB1740` (ARB-1740), `TRT_ARB1467` (ARB-1467); **cholesterol**-conjugated,
+  all co-administered with the GalNAc-conjugated melittin-like endolytic peptide NAG-MLP
+  -- `TRT_ARC520` (ARC-520), `TRT_SIHBV74` / `TRT_SIHBV75` / `TRT_SIHBV76` / `TRT_SIHBV77`
+  (NAG-MLP chol-siHBV-74 / -75 / -76 / -77) and `TRT_SIHBV74_77` (the fixed 74 + 77
+  co-formulation).'
+reference_category: 0 (this arm received a different siRNA, or placebo / vehicle).
+  Because the set is mutually exclusive, the model reference is "no siRNA", not any
+  one of the thirteen.
+source_aliases:
+- alias: OLX703A
+  note: '`OLX703A`, `AB-729`, `ALG-125755`, `ALG-125819`, `VIR-2218`, `ARB-1740`,
+    `ARB-1467`, `ARC-520`, `NAG-MLP chol-siHBV-74`, `NAG-MLP chol-siHBV-75`, `NAG-MLP
+    chol-siHBV-76`, `NAG-MLP chol-siHBV-77`, `NAG-MLP chol-siHBV-74 + 77` -- Sandra
+    2024 Tables 1 and 3 row labels.'
+  from: bullet
+example_models: Sandra_2024_siRNA_hbsag_mouse_mbma.R
+notes: 'MBMA study-arm-level treatment indicators (properties of a published trial
+  arm, not of an individual animal), following the `FLARE` / `NAPROXEN` / `TRAMADOL`
+  MBMA-arm precedent; the `TRT_` prefix marks the drug as the study treatment under
+  investigation rather than concomitant medication (`CONMED_<INN>`). Specific scope:
+  these are per-drug arm indicators tied to the anti-HBV siRNA development programmes.
+  Development codes are used verbatim because most of these molecules had no INN at
+  the time of the source studies; where an INN exists it is recorded above so a future
+  extraction can find the column by either name. Non-alphanumeric characters in the
+  source labels are dropped (`AB-729` becomes `TRT_AB729`); the combination arm keeps
+  an underscore between its two components (`TRT_SIHBV74_77`). **Do not encode the
+  74 + 77 combination by setting both `TRT_SIHBV74` and `TRT_SIHBV77` to 1** -- Sandra
+  2024 fits the co-formulation as a single entity with its own ID50 (41.46 ng, the
+  most potent in the analysis), not as a combination of two separately parameterised
+  siRNAs. A future paper reporting one of these siRNAs in a clinical population should
+  reuse the same column rather than adding a species-qualified variant.'
+gloss: canonical for anti-HBV short-interfering-RNA treatment-arm indicators
+section: Formulation / assay / study

@@ -1,0 +1,12 @@
+names:
+- prob_no_response
+role: 'Probability output of a landmark logit response-surface model for whether a
+  patient has NO haemodynamic response (change in MAP and HR within 15% of pre-stimulation
+  values at every post-stimulus time point) to endotracheal intubation. Not a concentration:
+  it is a unitless probability in [0, 1] driven by the two administered drug doses,
+  so `Cc` would falsify `units$concentration`. The event is the GOOD outcome (response
+  successfully attenuated); `1 - prob_no_response` is the probability of a haemodynamic
+  response.'
+example_models: Su_2022_dexmedetomidine_sufentanil.R
+gloss: canonical probability of no haemodynamic response to a noxious stimulus
+section: Paper-specific PD-endpoint output states

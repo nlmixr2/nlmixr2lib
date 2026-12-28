@@ -1,0 +1,8 @@
+names:
+- cl_renal
+type: bare-pk
+role: Bare counterpart of `lcl_renal`. Renal component of an additive renal + non-renal
+  clearance decomposition.
+example_models: Jonckheere_2019_cefepime.R
+gloss: canonical bare renal clearance arm
+section: Bare structural PK parameters

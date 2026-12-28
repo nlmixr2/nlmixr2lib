@@ -1,0 +1,35 @@
+names:
+- T_SYMPTOM_ONSET
+type: continuous
+scope: general
+units: h
+description: 'Time elapsed between the onset of symptoms of an acute infection and
+  the start of the modelled antiviral treatment, for an antiviral whose effect wanes
+  the later it is started. Time-fixed per subject. In a within-host viral-dynamic
+  drug-effect model it scales the maximum drug effect through an exponential decay
+  term `exp(Teff * T_SYMPTOM_ONSET)` (`Teff < 0`), so the effect is maximal when treatment
+  begins at symptom onset and smaller when treatment is delayed. Member of the auto-approved
+  `T_<event>` canonical family. Units: document per-model via `covariateData[[T_SYMPTOM_ONSET]]$units`;
+  hours is the common reporting unit for acute respiratory viruses.'
+source_aliases:
+- alias: Tot
+  note: '`Tot` -- Yamaguchi 2024 Eq. for `c''` (''the time from symptom onset to the
+    start of ensitrelvir treatment'').'
+  from: bullet
+example_models:
+- Yamaguchi_2024_ensitrelvir_lowEC50.R
+- Yamaguchi_2024_ensitrelvir_highEC50.R
+notes: 'Reference: enters an exponential time-effect term; `T_SYMPTOM_ONSET = 0` gives
+  the full effect `Emax`. Reference values observed: Yamaguchi 2024 used the median
+  of each 24-h randomization category, capped at 120 h for patients randomized > 120
+  h after symptom onset. General scope -- a time-from-symptom-onset-to-treatment covariate
+  applies to any acute-infection antiviral whose efficacy is start-time dependent
+  (the paper notes the same relationship for oseltamivir against influenza and antiretrovirals
+  against HIV). Distinct from the within-host model variable `tinf` (time from infection
+  to symptom onset, a per-subject viral-dynamic parameter, not a data column) and
+  from a conventional time-after-dose clock: this is a single per-subject offset measured
+  backwards to symptom onset, supplied as data because the model cannot know the symptom-onset
+  time from the dosing record. Supply it in the model''s drug-effect time units (hours),
+  matching `Teff`.'
+gloss: canonical for time from infection-symptom onset to the modelled antiviral treatment
+section: Surgical history / disease state

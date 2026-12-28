@@ -60,13 +60,13 @@ entry. The table collects them for review.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lkg` (growth rate kg) | 0.50 1/day | Table 1 |
+| `lkgrow` (growth rate kg) | 0.50 1/day | Table 1 |
 | `lkk` (kill rate kk) | 0.28 1/day | Table 1 |
 | `lcap` (capacity K) | 2200 mm^3 | Table 1 |
 | `lv0` (initial volume V0) | 40.0 mm^3 | Table 1 |
 | `lalpha` (LQ alpha) | 0.08 1/Gy | Table 1 |
 | `abratio` (alpha/beta, fixed) | 10 Gy | Methods + Table 1 footnote |
-| `laDeath` (natural-death stim., paper "a") | 0.09 mL/ug | Table 1 + Discussion ("9% per ug/mL") |
+| `la_death` (natural-death stim., paper "a") | 0.09 mL/ug | Table 1 + Discussion ("9% per ug/mL") |
 | `lbRad` (radiation synergy, paper "b") | 0.45 mL/ug | Table 1 + Discussion ("45% per ug/mL") |
 | `lke` (RS1 elimination) | 0.21 1/h (x 24 = 5.04 1/day) | Supplementary Table SI |
 | `lvf` (RS1 apparent V/F) | 9.51 L/kg | Supplementary Table SI |

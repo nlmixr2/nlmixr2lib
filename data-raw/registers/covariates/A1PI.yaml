@@ -1,0 +1,38 @@
+names:
+- A1PI
+type: continuous
+scope: specific
+units: umol/L
+description: 'Baseline serum alpha-1 proteinase inhibitor (A1-PI; also known as alpha-1
+  antitrypsin, AAT) concentration. Used in alpha-1 antitrypsin deficiency (AATD) augmentation-therapy
+  modelling as a per-subject pre-treatment exposure covariate (the subject''s endogenous
+  A1-PI level at study entry, before any augmentation infusions). Time-fixed per subject.
+  Distinct from a time-course of A1-PI used as a state variable -- when the source
+  paper carries A1-PI as the dynamic dependent variable (the augmentation model''s
+  PD output), use `Cc` rather than `A1PI`. Units: typical SI-convention reporting;
+  also reported as mg/dL in US-convention papers -- document the unit used in each
+  model via `covariateData[[A1PI]]$units`. Conversion: 1 umol/L A1-PI ~= 5.2 mg/dL
+  (using MW ~52 kDa). The 11 umol/L "putative protective threshold" used clinically
+  corresponds to ~57 mg/dL.'
+source_aliases:
+- alias: Cbase
+  note: '`Cbase` -- used in Tortorici 2017''s published equation 6 to denote the baseline
+    pre-treatment A1-PI value; the column name in the modelled dataset would be `A1PI`.'
+  from: header
+- alias: A1PI
+  note: '`Cbase` -- used in Tortorici 2017''s published equation 6 to denote the baseline
+    pre-treatment A1-PI value; the column name in the modelled dataset would be `A1PI`.'
+  from: header
+example_models: Tortorici_2017_a1pi.R
+notes: 'Reference: used with power-form effects `(A1PI / ref)^exponent` on the post-treatment
+  exposure intercept and slope. Reference values observed: 5.5 umol/L (Tortorici 2017,
+  approximate median pre-treatment A1-PI among RAPID-RCT placebo-randomised patients,
+  used as the normalisation denominator for power-form covariate effects). AATD enrolment
+  criteria typically restrict A1PI to <= 11 umol/L (severe deficiency); reference
+  / heterozygous PI*MZ phenotypes have higher levels. Document the source paper''s
+  AATD-genotype enrolment criteria in `covariateData[[A1PI]]$notes` per model. Specific
+  scope because the canonical is tied to AATD augmentation-therapy modelling; future
+  PK / PD analyses of A1-PI (or AAT) in non-AATD contexts (acute-phase response, smoking-induced
+  inflammation) should ratify general scope at that time.'
+gloss: canonical for serum alpha-1 proteinase inhibitor concentration
+section: Pulmonary / lung-disease biomarkers

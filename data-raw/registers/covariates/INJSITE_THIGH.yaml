@@ -1,0 +1,52 @@
+names:
+- INJSITE_THIGH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject's dose injected into the (antero-lateral) thigh, 0 = abdomen
+  (the universal SC reference site across the popPK literature) or a different non-thigh
+  injection site. Per-dose-record OR per-subject covariate flagging the injection
+  site when a population analysis estimates site-specific absorption, bioavailability
+  or clearance effects. Most members of the family come from subcutaneous popPK, but
+  the canonical also covers **intramuscular** injection-site contrasts, where the
+  reference complement is typically the gluteal region rather than the abdomen (founding
+  IM example `Clegg_2024_tixagevimab_cilgavimab.R`).
+reference_category: 0 (abdomen for SC models; gluteal region for IM models -- read
+  the per-model `covariateData` entry, which states which complement the source paper
+  used).
+source_aliases:
+- alias: ACTIV2
+  note: paper narrative "thigh" / "abdomen" subgroup labels driving site-specific
+    PK parameters; `ACTIV2` (a study-name column that Clegg 2024 supplementary Table
+    S2 states is "used to distinguish the site of IM administrations", the ACTIV-2
+    study being the only one that injected into the thigh) -- used in `Clegg_2024_tixagevimab_cilgavimab.R`,
+    `Clegg_2024_tixagevimab.R`, `Clegg_2024_cilgavimab.R`.
+  from: header
+example_models:
+- Clegg_2024_tixagevimab_cilgavimab.R
+- Clegg_2024_tixagevimab.R
+- Clegg_2024_cilgavimab.R
+- CarlssonPetri_2018_semaglutide.R
+- Bjornsson_2023_buprenorphine.R
+- Glatard_2025_octreotide.R
+- Riggs_2012_albinterferon.R
+- Marier_2010_teduglutide.R
+- Marier_2021_teduglutide.R
+- Thorsted_2026_depemokimab.R
+- FDA_2019_teduglutide.R
+notes: 'Specific scope because the thigh-vs-abdomen contrast is paper-specific. Sister
+  canonical to `INJSITE_ARM` (arm-vs-abdomen). Per-administration or per-subject depending
+  on the paper''s dosing granularity -- in Carlsson Petri 2018 the covariate is per-subject
+  because ''the most frequently used injection site for an individual patient was
+  used as the covariate value'' (Methods); Bjornsson 2023 supplies it per dose record
+  because a single subject''s weekly depot injections can rotate between sites. The
+  reference complement is paper-defined: strictly abdomen in Carlsson Petri 2018,
+  the pooled buttock / abdomen / upper arm group in Bjornsson 2023 (where those three
+  sites showed no absorption differences), and the gluteal region in Clegg 2024 (the
+  only intramuscular member of the family so far). A thigh effect may be a structural
+  gate rather than an estimated coefficient when the source paper fixes the thigh
+  parameter at a boundary value. Distinct from `ROUTE_IV` (IV vs SC route, not within-SC
+  site) and from `DEVICE_AI` (autoinjector vs prefilled syringe, device rather than
+  anatomical site). Founded alongside the CarlssonPetri_2018_semaglutide extraction.'
+gloss: canonical for injection-site = thigh indicator
+section: Formulation / assay / study

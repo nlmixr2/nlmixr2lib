@@ -1,0 +1,22 @@
+names:
+- SNP_CYP3A4_RS2242480_MISSING
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator for a subject whose CYP3A4 rs2242480 genotype was not
+  measured / not available. 1 = genotype missing; 0 = genotype known. Companion to
+  `SNP_CYP3A4_RS2242480_VAR_COUNT` so popPK models that estimate a separate typical-value
+  covariate effect for the missing-genotype subgroup can do so faithfully.
+reference_category: 0 (genotype known). When `SNP_CYP3A4_RS2242480_MISSING == 1` the
+  `SNP_CYP3A4_RS2242480_VAR_COUNT` column should be 0 so the genotype-indicator products
+  correctly evaluate to zero.
+source_aliases:
+- alias: Missing
+  note: '`Missing` (Lane 2011 Table 3 `q_CYP3A4 Missing` row; 38 of 309 R-warfarin
+    subjects were missing CYP3A4 genotype per Lane 2011 Table 1).'
+  from: bullet
+example_models: Lane_2011_warfarin_r.R
+notes: Follows the same missing-data-indicator pattern as `SNP_CYP2C19_RS3814637_MISSING`,
+  `CYP2C9_MISSING`, `ADA_MISSING`, and `HEPIMP_MOD_OR_MISSING`.
+gloss: canonical for CYP3A4 rs2242480 genotype-missing indicator
+section: Pharmacogenomic SNPs

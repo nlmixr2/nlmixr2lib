@@ -1,0 +1,23 @@
+names:
+- DOSE_DEXMEDETOMIDINE_UGKG
+type: continuous
+scope: specific
+units: ug/kg
+description: The prespecified per-kilogram intravenous dexmedetomidine dose of a patient's
+  study drug pair, in ug/kg (infused over 15 min, completed 10 min before intubation).
+  One value per subject (constant); no PK layer reconstructs an amount.
+source_aliases:
+- alias: Ddex
+  note: '`Ddex` -- Su 2022 Eq. 1 and Table 1. See the `DOSE_SUFENTANIL_UGKG` note
+    on the transposed main-text labels.'
+  from: bullet
+example_models: Su_2022_dexmedetomidine_sufentanil.R
+notes: 'Reference: enters linearly and uncentred on the logit of the probability of
+  no haemodynamic response to intubation (Su 2022 Eq. 1), coefficient beta2 = 5.21.
+  Dose grid 0, 0.3, 0.5, 0.7, 0.9, 1.1 ug/kg (Su 2022 Table 1); ED50dex = beta0/beta2
+  = 1.64 ug/kg. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family.
+  A dedicated per-drug column rather than the general `DOSE` canonical because the
+  paper''s response-surface model is additive in two separate drug doses that must
+  be distinguished in `model()`.'
+gloss: canonical for intravenous dexmedetomidine dose per kilogram of body weight
+section: Drug exposure metrics

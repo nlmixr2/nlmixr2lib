@@ -1,0 +1,24 @@
+names:
+- CONMED_OMEPRAZOLE
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator of concomitant omeprazole; `1` = omeprazole co-administered,
+  `0` = not. Drug-specific member of the `CONMED_<INN>` family, used when a paper
+  estimates an omeprazole effect separately rather than pooling proton-pump inhibitors.
+reference_category: 0 (no omeprazole).
+source_aliases:
+- alias: omeprazole
+  note: '`omeprazole` (Wang 2019 covariate name; same orientation).'
+  from: header
+example_models:
+- Wang_2019b_tacrolimus.R
+- Gao_2021_methotrexate.R
+- Zhang_2026_linezolid.R
+- Chang_2024_mavacamten.R
+notes: Distinct from the class-level `CONMED_PPI`; use `CONMED_PPI` when the paper
+  pools PPIs. Record whether the indicator is time-varying in the per-model notes.
+  Auto-approved as a well-formed `CONMED_<INN>` member during the Wang 2019 tacrolimus
+  extraction (PMC6861867).
+gloss: canonical for concomitant omeprazole indicator
+section: Formulation / assay / study

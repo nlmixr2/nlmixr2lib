@@ -1,0 +1,14 @@
+names:
+- FORM_LUSUTROMBOPAG_TAB1
+type: binary
+scope: specific
+units: (binary)
+description: Dose given as 1 mg tablet(s) in the fed state. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`,
+  whose reference applies.
+reference_category: 0. 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*`
+  indicators are 0).
+example_models: Katsube_2019_lusutrombopag.R
+notes: Relative F1 0.973 (estimated, Table 2). Used in study 1208M0626 (2, 3 and 4
+  mg as 1 mg tablets). Member of the auto-approved `FORM_<drug>_<formulation>` family.
+gloss: canonical for dose given as 1 mg tablet in the fed state
+section: Formulation / assay / study

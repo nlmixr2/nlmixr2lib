@@ -1,0 +1,7 @@
+names:
+- fr
+type: paper-named-param
+role: Fraction of mean absorption time accounted for by the transit-delay chain.
+example_models: Svensson_2016_bedaquiline.R
+gloss: canonical fraction of MAT in transit delay
+section: Paper-named mechanistic parameters

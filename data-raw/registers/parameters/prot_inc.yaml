@@ -1,0 +1,10 @@
+names:
+- prot_inc
+type: paper-named-param
+role: Microsomal protein concentration of an in-vitro kinetic incubation.
+example_models:
+- Hyland_2008_maraviroc_hlm.R
+- Kolanczyk_2024_phenol_brooktrout.R
+- Zhou_2015_bms911543_hlm.R
+gloss: canonical microsomal protein concentration of an in-vitro kinetic incubation
+section: Paper-named mechanistic parameters
