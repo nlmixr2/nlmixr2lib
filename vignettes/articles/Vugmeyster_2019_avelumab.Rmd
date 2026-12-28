@@ -1,0 +1,311 @@
+---
+title: "Avelumab concentration-QTc (Vugmeyster 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Avelumab concentration-QTc (Vugmeyster 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Vugmeyster_2019_avelumab_dQTcP")()$reference`
+* Article: <https://doi.org/10.1007/s00280-019-03925-z>
+
+Vugmeyster et al. (2019) pooled the electrocardiograms of three avelumab
+monotherapy studies in patients with advanced solid tumors (JAVELIN Solid
+Tumor, JAVELIN Solid Tumor JPN and JAVELIN Merkel 200) to assess whether the
+anti-PD-L1 antibody prolongs cardiac repolarization. Most patients were
+premedicated with the antihistamine diphenhydramine before each infusion, so
+the exposure-QTc analysis carried premedication as a covariate. Four linear
+mixed-effects models were fitted, each for two QT corrections:
+
+| Paper model | Endpoint | Fixed effects | Status in the paper |
+|-------------|----------|---------------|---------------------|
+| Model 1 | absolute QTc | intercept, concentration slope, premedication | final for QTc |
+| Model 2 | absolute QTc | intercept, concentration slope | reduced, rejected by AIC/BIC |
+| Model 3 | change from baseline, DeltaQTc | intercept, concentration slope, premedication | final for DeltaQTc |
+| Model 4 | change from baseline, DeltaQTc | intercept, concentration slope | reduced, rejected by AIC/BIC |
+
+Each model has a random intercept and a random concentration slope per patient.
+The two corrections are QTcP, a project-specific population correction
+`QTcP = QT + b * (1 - RR)` with `b` the slope of a linear regression of QT on RR
+over all pooled baseline ECGs (the primary endpoint, because QTcP was
+uncorrelated with RR at baseline), and Fridericia's `QTcF = QT / RR^(1/3)` (the
+secondary endpoint); RR = 60 / heart rate.
+
+The package carries the final change-from-baseline model (Model 3) for both
+corrections:
+
+| Model file | Endpoint | Structure | Source |
+|------------|----------|-----------|--------|
+| `Vugmeyster_2019_avelumab_dQTcP` | DeltaQTcP (ms) | `e0 + slope * C + e_pm * PM` | Table 3 (slope, PM), Table 4 (e0) |
+| `Vugmeyster_2019_avelumab_dQTcF` | DeltaQTcF (ms) | `e0 + slope * C + e_pm * PM` | Table 3 (slope, PM), Table 4 (e0) |
+
+`C` is the covariate `CP_AVELUMAB_UGML` (avelumab serum concentration, ug/mL)
+and `PM` is `CONMED_DIPHENHYDRAMINE` (1 = diphenhydramine premedication); the
+packaged name of `e_pm` is `e_conmed_diphenhydramine_e0`. These are PD-only
+models: the user supplies the concentration, for example from the avelumab
+popPK model `Wilkins_2019_avelumab`.
+
+The absolute-QTc final model (Model 1) is not packaged: its intercept, the
+population typical QTc, is printed nowhere in the paper and, unlike the
+DeltaQTc intercept, cannot be recovered from a printed prediction. The reduced
+Models 2 and 4 were rejected by the authors and are not packaged either.
+
+# Population
+
+```{r population}
+pop <- readModelDb("Vugmeyster_2019_avelumab_dQTcP")()$population
+str(pop[c("n_subjects", "n_studies", "dose_range", "regions")])
+```
+
+The exposure-QTc dataset comprised 2119 time-matched pairs of locally read
+singlet 12-lead ECGs and avelumab serum concentrations from 670 patients with a
+baseline ECG, each ECG taken before an infusion or within 2 h after it. The
+broader ECG summary analysis covered 22,000 ECGs from 1818 patients, of whom
+1769 received 10 mg/kg, 27 received 20 mg/kg, 18 received 3 mg/kg and 4
+received 1 mg/kg every 2 weeks (Results, Table 1). The paper does not tabulate
+age, weight, sex or race for the exposure-QTc subset. Patients with clinically
+significant cardiovascular disease were excluded from all three studies.
+
+# Source trace
+
+| Quantity | Value | Source |
+|----------|-------|--------|
+| DeltaQTcP concentration slope | 0.003 ms per ug/mL (SE 0.003, 90% CI -0.002 to 0.009) | Table 3, DeltaQTcP Model 3 |
+| DeltaQTcP premedication effect | 3.363 ms (SE 0.918, 90% CI 1.851 to 4.874) | Table 3, DeltaQTcP Model 3 |
+| DeltaQTcP intercept `e0` | -0.749 ms | back-solved from Table 4, DeltaQTcP rows |
+| DeltaQTcF concentration slope | 0.005 ms per ug/mL (SE 0.003, 90% CI 0.000 to 0.010) | Table 3, DeltaQTcF Model 3 |
+| DeltaQTcF premedication effect | 3.610 ms (SE 0.968, 90% CI 2.017 to 5.204) | Table 3, DeltaQTcF Model 3 |
+| DeltaQTcF intercept `e0` | -1.490 ms | back-solved from Table 4, DeltaQTcF rows |
+| Model equation | `Y = beta0 + beta1 C + beta2 PM + alpha0 + alpha1 C + eps` | Methods, 'PK assessment and exposure-QTc analysis' |
+| Final model choice | Model 3 for DeltaQTc | Results and Table 3 footnotes (AIC, BIC) |
+| Random intercept and slope variances, residual error | not reported | `etae0`, `etaslope` and `addSd` fixed to 0 |
+
+```{r load-models}
+mod_p <- readModelDb("Vugmeyster_2019_avelumab_dQTcP")
+mod_f <- readModelDb("Vugmeyster_2019_avelumab_dQTcF")
+
+# Typical-value prediction at a set of (concentration, premedication) pairs.
+# The models are algebraic, so every row sits in one subject at successive
+# solver times and solver time plays no role.
+predict_dqtc <- function(mod, conc, pm) {
+  n <- max(length(conc), length(pm))
+  ev <- data.frame(
+    id = 1L,
+    time = seq_len(n),
+    evid = 0L,
+    amt = 0,
+    CP_AVELUMAB_UGML = rep_len(conc, n),
+    CONMED_DIPHENHYDRAMINE = rep_len(pm, n)
+  )
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod), events = ev))
+}
+```
+
+## Back-solving the DeltaQTc intercepts
+
+Table 3 prints the concentration slope and the premedication effect but not
+the intercept `beta0`. Table 4, however, prints the Model 3 prediction at the
+largest geometric-mean end-of-infusion Cmax of the 10 and 20 mg/kg cohorts
+(307 and 505 ug/mL) for premedicated patients, so
+`e0 = prediction - e_pm - slope * Cmax`. At the printed slopes this gives one
+intercept per row; the packaged `e0` is the centre of the two. Solving the two
+rows jointly instead gives the unrounded slope, which in both cases rounds to
+the printed one.
+
+```{r backsolve}
+table4 <- data.frame(
+  qtc = rep(c("QTcP", "QTcF"), each = 2),
+  dose = rep(c("10 mg/kg", "20 mg/kg"), 2),
+  conc = rep(c(307, 505), 2),
+  pred = c(3.492, 4.172, 3.650, 4.650),
+  lcl = c(2.141, 2.066, 2.214, 2.423),
+  ucl = c(4.842, 6.279, 5.087, 6.877)
+)
+printed <- data.frame(
+  qtc = c("QTcP", "QTcF"),
+  slope = c(0.003, 0.005),
+  e_pm = c(3.363, 3.610),
+  e0_packaged = c(-0.749, -1.490)
+)
+
+bs <- table4 |>
+  dplyr::left_join(printed, by = "qtc") |>
+  dplyr::mutate(e0_row = pred - e_pm - slope * conc)
+joint <- bs |>
+  dplyr::group_by(qtc) |>
+  dplyr::summarise(
+    e0_centre = mean(e0_row),
+    slope_joint = diff(pred) / diff(conc),
+    e0_joint = pred[1] - e_pm[1] - slope_joint * conc[1],
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(printed, by = "qtc")
+
+joint |>
+  dplyr::mutate(dplyr::across(c(e0_centre, e0_joint), \(x) round(x, 3)),
+                slope_joint = signif(slope_joint, 4)) |>
+  dplyr::select(qtc, slope, e0_centre, e0_packaged, slope_joint, e0_joint) |>
+  dplyr::rename(
+    "Endpoint" = qtc, "Printed slope" = slope,
+    "e0 (centre at printed slope)" = e0_centre, "Packaged e0" = e0_packaged,
+    "Slope solving both rows" = slope_joint, "e0 with that slope" = e0_joint
+  ) |>
+  knitr::kable(caption = "Intercepts back-solved from Vugmeyster 2019 Table 4.")
+
+stopifnot(
+  # The packaged intercepts are the centres at the printed slopes.
+  all(abs(joint$e0_centre - joint$e0_packaged) < 5e-4),
+  # The slope that reproduces both rows exactly rounds to the printed slope.
+  all(abs(round(joint$slope_joint, 3) - joint$slope) < 1e-9)
+)
+```
+
+The printed slopes are rounded to one significant figure. The midpoints of
+the printed 90% confidence intervals of the slopes ((-0.002 + 0.009) / 2 =
+0.0035 for DeltaQTcP; (0.000 + 0.010) / 2 = 0.005 for DeltaQTcF) agree with the
+jointly solved slopes (0.00343 and 0.00505), which supports reading the
+two-point solve as the unrounded estimate. The packaged files nonetheless keep
+the printed slopes, as the paper reports them.
+
+# Virtual cohort
+
+No virtual cohort is simulated. The paper reports neither the variances of
+the random intercept and slope nor the residual error, so the packaged models
+are typical-value models and a stochastic cohort would add no information. The
+validation evaluates the models at the concentrations the paper reports.
+
+# Simulation and validation gate: Table 4
+
+Table 4 prints four Model 3 predictions. This is a deterministic gate: with
+the printed slope and premedication effect and the centred intercept, each
+prediction must be reproduced within half the spread of the two row-wise
+intercepts (0.043 ms for DeltaQTcP, 0.005 ms for DeltaQTcF) plus the 0.0005 ms
+rounding of the printed predictions.
+
+```{r table4-gate}
+gate <- table4
+gate$model <- NA_real_
+for (i in seq_len(nrow(gate))) {
+  m <- if (gate$qtc[i] == "QTcP") mod_p else mod_f
+  gate$model[i] <- predict_dqtc(m, conc = gate$conc[i], pm = 1)[[gate$qtc[i]]]
+}
+gate$diff <- gate$model - gate$pred
+
+gate |>
+  dplyr::mutate(model = round(model, 3), diff = round(diff, 3)) |>
+  dplyr::select(qtc, dose, conc, pred, model, diff) |>
+  dplyr::rename(
+    "Endpoint" = qtc, "Dose" = dose, "Cmax (ug/mL)" = conc,
+    "Paper DeltaQTc (ms)" = pred, "Packaged model (ms)" = model,
+    "Difference (ms)" = diff
+  ) |>
+  knitr::kable(caption = "Replicates Table 4 of Vugmeyster 2019 (premedicated patients).")
+
+tol <- ifelse(gate$qtc == "QTcP", 0.043, 0.005) + 5e-4
+stopifnot(all(abs(gate$diff) <= tol))
+```
+
+The Results text rounds the same predictions to 3.5 and 4.2 ms (DeltaQTcP) and
+3.7 and 4.7 ms (DeltaQTcF) at 10 and 20 mg/kg. The packaged models agree with
+these to within 0.1 ms; the largest gap is DeltaQTcP at 20 mg/kg (4.13 ms), the
+row the centred intercept misses by 0.043 ms.
+
+```{r narrative}
+narr <- data.frame(
+  qtc = c("QTcP", "QTcP", "QTcF", "QTcF"),
+  conc = c(307, 505, 307, 505),
+  text = c(3.5, 4.2, 3.7, 4.7)
+)
+narr$model <- c(
+  predict_dqtc(mod_p, conc = c(307, 505), pm = 1)$QTcP,
+  predict_dqtc(mod_f, conc = c(307, 505), pm = 1)$QTcF
+)
+narr |>
+  dplyr::mutate(model = round(model, 2)) |>
+  dplyr::rename(
+    "Endpoint" = qtc, "Cmax (ug/mL)" = conc, "Results text (ms)" = text,
+    "Packaged model (ms)" = model
+  ) |>
+  knitr::kable(caption = "Model 3 predictions quoted in the Results text.")
+stopifnot(all(abs(narr$model - narr$text) < 0.1))
+```
+
+# Concentration-response
+
+The paper presents no concentration-QTc figure. The plot below shows the
+packaged typical-value lines over the observed exposure range, with and
+without diphenhydramine premedication; the dashed line is the 10 ms threshold
+of regulatory concern and the points are the Table 4 predictions.
+
+```{r conc-response, fig.width = 7, fig.height = 4}
+grid <- expand.grid(conc = seq(0, 600, by = 10), pm = c(0, 1))
+curves <- dplyr::bind_rows(
+  data.frame(grid, endpoint = "DeltaQTcP",
+             dqtc = predict_dqtc(mod_p, grid$conc, grid$pm)$QTcP),
+  data.frame(grid, endpoint = "DeltaQTcF",
+             dqtc = predict_dqtc(mod_f, grid$conc, grid$pm)$QTcF)
+) |>
+  dplyr::mutate(premedication = ifelse(pm == 1, "Diphenhydramine", "None"))
+pts <- table4 |>
+  dplyr::mutate(endpoint = paste0("Delta", qtc))
+
+ggplot(curves, aes(conc, dqtc, colour = premedication)) +
+  geom_line() +
+  geom_pointrange(data = pts, aes(x = conc, y = pred, ymin = lcl, ymax = ucl),
+                  inherit.aes = FALSE) +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  facet_wrap(~endpoint) +
+  labs(x = "Avelumab serum concentration (ug/mL)",
+       y = "Change from baseline in QTc (ms)", colour = "Premedication",
+       caption = "Points and bars: Vugmeyster 2019 Table 4 predictions and 90% CIs.") +
+  theme_bw()
+```
+
+# NCA
+
+Not applicable. These are PD-only models driven by an avelumab concentration
+column; they have no dosing compartment and no concentration-time profile of
+their own, so there is nothing for PKNCA to summarise.
+
+# Assumptions and deviations
+
+* **Intercepts back-solved.** `beta0` of Model 3 is not printed. The packaged
+  `e0` (-0.749 ms for DeltaQTcP, -1.490 ms for DeltaQTcF) is the centre of the
+  intercepts implied by the two Table 4 rows at the printed slope; it
+  reproduces Table 4 within 0.043 ms and 0.005 ms. The printed slopes have one
+  significant figure; the slopes that reproduce Table 4 exactly (0.00343 and
+  0.00505 ms per ug/mL, with intercepts -0.925 and -1.511 ms) round to them.
+* **Random effects and residual error not reported.** The model equation has a
+  random intercept, a random concentration slope and a residual error, but no
+  variance is reported. `etae0`, `etaslope` and `addSd` are fixed to 0, so the
+  models give typical-value predictions only. For context, the descriptive
+  standard deviation of DeltaQTcF across visits was about 20 ms (range
+  17.2-27.7 ms).
+* **Premedication coding.** The term `beta2 PM_ijk` is indexed by patient,
+  study day and nominal time, so `CONMED_DIPHENHYDRAMINE` is applied per
+  record. The paper does not say whether the pre-infusion ECG taken after the
+  premedication (30-60 min before the infusion) was coded as premedicated.
+* **QTcP coefficient not printed.** The coefficient `b` of the project-specific
+  correction `QTcP = QT + b * (1 - RR)` is not reported, so a user cannot
+  compute QTcP from raw QT and heart rate exactly as the authors did. The
+  DeltaQTcP model is still usable as a concentration-effect relationship.
+* **Absolute-QTc model not packaged.** Model 1, the final model for absolute
+  QTcP and QTcF, has premedication effects of 3.935 and 4.227 ms and slopes of
+  0.002 and 0.003 ms per ug/mL (Table 3), but its intercept (the typical
+  absolute QTc) is printed nowhere, so it is not packaged.
+* **No concentration source.** The paper characterises avelumab exposure only
+  through the observed concentrations; a time course can be generated with the
+  avelumab popPK model `Wilkins_2019_avelumab`.
+* **Errata.** No erratum or correction to Vugmeyster 2019 was found (Crossref
+  and Europe PMC update records checked 2026-12-26).

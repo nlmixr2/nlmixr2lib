@@ -99,6 +99,8 @@
 
 - Add Taghibakhshi 2019 avascular tumour-spheroid growth ([doi:10.3390/mi10090580](https://doi.org/10.3390/mi10090580)) -- in vitro EMT6/Ro mouse mammary carcinoma spheroids (glucose- and oxygen-limited growth, no drug).
 
+- Add Vugmeyster 2019 avelumab concentration-QTc ([doi:10.1007/s00280-019-03925-z](https://doi.org/10.1007/s00280-019-03925-z)) -- adults with advanced solid tumors, including Merkel cell carcinoma.
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.

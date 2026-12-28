@@ -49,6 +49,8 @@ example_models:
 - Hofmann_2024_gadoquatrane_QTcF.R
 - Krishnatry_2022_molibresib_QTcF.R
 - AnlikerOrt_2023_ACT10146470.R
+- Vugmeyster_2019_avelumab_dQTcP.R
+- Vugmeyster_2019_avelumab_dQTcF.R
 notes: '`QTcF` / `QTcS` promoted from translate-to-`QTc` aliases to canonical sibling
   names 2026-06-28 so single-output models that name the observation by its specific
   correction (rather than the generic `QTc`) pass the convention check. New models
@@ -63,18 +65,22 @@ notes: '`QTcF` / `QTcS` promoted from translate-to-`QTc` aliases to canonical si
   and the paper reports paired QTcP (primary) and QTcF (supportive) fits that would
   be indistinguishable under the generic name. QTcP is the population-based correction
   `QTcP = QT / RR^beta`, where `beta` is estimated per study by a log-log regression
-  of QT on RR fitted to the cohort''s pre-dose baseline replicates -- distinct from
-  `QTcI`, whose exponent is fitted per SUBJECT, and from `QTcS`, a study-specific
-  correction that need not be of the power-law form. Note that all five names carry
-  either an absolute-QTc semantic (Shin 2006, Fostvedt 2021) or a change-from-baseline
-  semantic (Darpo 2014, Zhou 2025); the per-model `units` field documents which applies.
-  `QTcTBT` is the TB-specific time-varying correction `QTcTBT = QT / RR^(0.4081 -
-  0.0781 * (1 - exp(-log(2) * TAST / 7.74)))`, TAST in weeks after the start of anti-tuberculosis
-  treatment: an Olliaro-type exponent (0.4081) that relaxes toward Fridericia-like
-  values as the disease-related tachycardia of untreated pulmonary TB resolves. It
-  is the defining feature of the Koele 2025 endpoint, which was chosen because Fridericia
-  under-corrected QT at the high pre-treatment heart rates of the cohort, and the
-  paper reports paired QTcTBT (primary) and QTcF (sensitivity) fits whose baselines
-  differ by 12 ms -- the same reason `QTcP` is a separate sibling.'
+  of QT on RR fitted to the cohort''s pre-dose baseline replicates -- the coefficient
+  may instead enter a linear (Framingham-form) correction `QTcP = QT + b * (1 - RR)`
+  with `b` the slope of a linear regression of QT on RR over the pooled baseline ECGs
+  (Vugmeyster 2019 avelumab), which is the same population-correction concept and
+  shares the name; distinct from `QTcI`, whose exponent is fitted per SUBJECT, and
+  from `QTcS`, a study-specific correction that need not be of the power-law form.
+  Note that all five names carry either an absolute-QTc semantic (Shin 2006, Fostvedt
+  2021) or a change-from-baseline semantic (Darpo 2014, Zhou 2025); the per-model
+  `units` field documents which applies. `QTcTBT` is the TB-specific time-varying
+  correction `QTcTBT = QT / RR^(0.4081 - 0.0781 * (1 - exp(-log(2) * TAST / 7.74)))`,
+  TAST in weeks after the start of anti-tuberculosis treatment: an Olliaro-type exponent
+  (0.4081) that relaxes toward Fridericia-like values as the disease-related tachycardia
+  of untreated pulmonary TB resolves. It is the defining feature of the Koele 2025
+  endpoint, which was chosen because Fridericia under-corrected QT at the high pre-treatment
+  heart rates of the cohort, and the paper reports paired QTcTBT (primary) and QTcF
+  (sensitivity) fits whose baselines differ by 12 ms -- the same reason `QTcP` is
+  a separate sibling.'
 gloss: canonical heart-rate-corrected QT interval
 section: Standard clinical PD-output biomarkers
