@@ -302,7 +302,7 @@ Willmann_2021_rivaroxaban <- function() {
     label("Upper asymptote of the dose-dependent relative bioavailability function (unitless)")  # Willmann 2021 supplement S2 $PK: F1MAX = 1.25 (a priori, not estimated)
     f1min <- fixed(0.59)
     label("Lower asymptote of the dose-dependent relative bioavailability function (unitless)")  # Willmann 2021 supplement S2 $PK: F1MIN = 0.59 (a priori, not estimated)
-    d50   <- fixed(14.4 / 82.48)
+    fdepot_dose50   <- fixed(14.4 / 82.48)
     label("Dose-per-weight half-decline scaling parameter of the bioavailability function (mg/kg)")  # Willmann 2021 supplement S2 $PK: D50 = 14.4/82.48 mg/kg (a priori, not estimated)
 
     # Log-fixed bioavailability anchor (lfdepot = log(1) = 0). The
@@ -359,7 +359,7 @@ Willmann_2021_rivaroxaban <- function() {
     # covariate (per-administration mg/kg). Inter-individual variability
     # is applied multiplicatively to the typical function (NONMEM
     # F1 = TF1 * EXP(ETA(2))).
-    tf1 <- f1min + (f1max - f1min) * exp(-log(2) / d50 * DOSE_RIV_MGKG)
+    tf1 <- f1min + (f1max - f1min) * exp(-log(2) / fdepot_dose50 * DOSE_RIV_MGKG)
     f1  <- tf1 * exp(lfdepot + etalfdepot)
 
     # Two-compartment ODE system: first-order oral absorption from depot

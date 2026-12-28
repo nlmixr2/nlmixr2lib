@@ -1,0 +1,7 @@
+names:
+- pza
+role: Pyrazinamide (PZA), fourth first-line anti-TB drug, used in `depot_pza` / `central_pza`
+  / `peripheral1_pza` PK subsystem.
+example_models: Chen_2017_TB_MTP_GPDI_mouse.R
+gloss: canonical pyrazinamide drug suffix
+section: Miscellaneous metabolite suffixes

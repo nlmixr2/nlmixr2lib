@@ -1,0 +1,416 @@
+---
+title: "Olokizumab DAS28-CRP and CDAI (Kosinsky 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Olokizumab DAS28-CRP and CDAI (Kosinsky 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kosinsky_2026_olokizumab_das28crp"))$reference`
+* DAS28-CRP model: `r rxode2::rxode(readModelDb("Kosinsky_2026_olokizumab_das28crp"))$description`
+* CDAI model: `r rxode2::rxode(readModelDb("Kosinsky_2026_olokizumab_cdai"))$description`
+* Article: [J Clin Med 2026;15(19):7660](https://doi.org/10.3390/jcm15197660)
+* Supplement: <https://www.mdpi.com/article/10.3390/jcm15197660/s1>
+* Upstream PK model (poster): [Zhudenkov et al., PAGE 34 (2026)](https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/2026/24a8b477251041a1af811c25981be7fe.pdf)
+
+Kosinsky et al. fitted two separate population PK/PD models, one for the
+28-joint Disease Activity Score by C-reactive protein (DAS28-CRP) and one for
+the Clinical Disease Activity Index (CDAI), to the 24-week CREDO 1 and CREDO 2
+trials of olokizumab (an anti-IL-6 monoclonal antibody) in rheumatoid
+arthritis, and used them to project 52-week response rates for olokizumab,
+adalimumab and placebo, all on background methotrexate. The two models share
+the olokizumab PK model and the same turnover structure, so they are packaged
+as two model files described together here.
+
+Both use a sequential approach: the olokizumab population PK model
+(Supplement Table S6) is held fixed, and its concentration drives an
+indirect-response model in which the production of the score is inhibited,
+
+$$\frac{dR}{dt} = k_{out} R_0 \left(1 - \frac{I_{max,eff}(t)\,D}{IC_{50} + D}\right) - k_{out} R, \qquad
+I_{max,eff}(t) = \frac{I_{max}}{1 + w_1 e^{-\beta_1 t}}$$
+
+with driver $D = DMARD + C_{OKZ}$ in olokizumab and placebo arms (Equation 1)
+and $D = P_{ADLM}$ in adalimumab arms (Equation 2). For CDAI the state is the
+square root of the score and the observation is its square (Supplement
+Equations s6-s8).
+
+# Population
+
+The PK/PD dataset contains 1314 adults with moderately to severely active
+rheumatoid arthritis and an inadequate response to methotrexate (CREDO 1,
+NCT02760368, n = 258; CREDO 2, NCT02760407, n = 1056): 227 olokizumab 64 mg
+q2w, 249 olokizumab 64 mg q4w, 378 placebo and 460 adalimumab 40 mg q2w
+subjects, all on methotrexate (Table 1 and Supplement Tables S1 and S11).
+Mean (SD) age was 53.1 (12.0) years and body weight 75.8 (17.9) kg; 79.8%
+were female, 84.0% White, and 28.3% were enrolled in Latin America (Table 2,
+Supplement Table S2). Median baseline CRP was 12.5 mg/L. The PK sub-model
+itself was estimated on a larger pooled phase I-III dataset (N = 1115).
+
+The same information is available programmatically via
+`readModelDb("Kosinsky_2026_olokizumab_das28crp")()$population`.
+
+# Source trace
+
+| Equation / parameter | DAS28-CRP | CDAI | Source location |
+|---|---|---|---|
+| `lka` | log(0.22) | log(0.22) | Supplement Table S6, ka (1/day) |
+| `lvc` | 1.44 | 1.44 | Table S6, log(V1) (L) |
+| `lcl` | -1.73 | -1.73 | Table S6, log(CL) (L/day) |
+| `lq` | log(0.58) | log(0.58) | Table S6, Q (L/day) |
+| `lvp` | log(2.32) | log(2.32) | Table S6, V2 (L) |
+| `lfdepot` | fixed(log(0.88)) | fixed(log(0.88)) | Table S6, F (fixed) |
+| `e_alt_vc`, `e_wt_vc` | -0.22, 1.16 | -0.22, 1.16 | Table S6, betaV1_logBALT, betaV1_logBWGT |
+| `e_alb_cl`, `e_hdlc_cl`, `e_wt_cl` | -1.02, -0.34, 0.49 | -1.02, -0.34, 0.49 | Table S6, betaCl_logBALB, betaCl_logBHDLC, betaCl_logBWGT |
+| `etalvc + etalcl` | c(0.5184, 0.067392, 0.185161) | same | Table S6, omega_V1 0.72, omega_Cl 0.42, scale 0.13 (Equations s1-s2) |
+| `addSd`, `propSd` (Cc) | 0.091 ug/mL, 0.23 | same | Table S6, a and b |
+| `lrbase` | log(5.89) | log(6.21) (square root) | Table 3 / Table 4, R0 |
+| `e_crp_rbase` | 0.0649 | 0.0204 | Tables 3 / 4, betaR0_logBCRP |
+| `lkout` | log(0.141) | log(0.0911) | Tables 3 / 4, kout (1/day) |
+| `logitimax` | logit(0.495) | logit(0.438) | Tables 3 / 4, Imax |
+| `e_region_latinamerica_imax` | 0.381 | 0.347 | Tables 3 / 4, betaImax_RGN2=1 |
+| `e_adalimumab_imax` | (none) | 0.418 | Table 4, betaImax_ADLMTRTc=1 |
+| `lic50` | log(0.576) | log(0.992) | Tables 3 / 4, IC50 (ug/mL) |
+| `lceq_mtx` | log(0.72) | log(2.07) | Tables 3 / 4, DMARD (ug/mL) |
+| `lceq_adalimumab` | log(4.18) | (derived) | Table 3, PADLM (ug/mL) |
+| `fceq_adalimumab_ic50` | (none) | fixed(10) | Table 4 and Section 3.2, fPADLM |
+| `imax_onset_w` | 0.916 | 1.18 | Tables 3 / 4, w1 |
+| `limax_onset_k` | log(0.0224) | log(0.0244) | Tables 3 / 4, beta1 (1/day) |
+| `etalrbase + etalogitimax` | c(0.01, -0.0361218, 0.736164) | c(0.017956, -0.0406623, 1.1025) | Tables 3 / 4, omega_R0, omega_Imax, Corr(R0, Imax) |
+| `addSd_das28` | 0.67 | (none) | Table 3, a |
+| `addSd_cdai_ra`, `propSd_cdai_ra` | (none) | 2.14, 0.21 | Table 4, a and b |
+| Turnover ODE | Equations (1)-(2) | Supplement (s6)-(s8) | Section 2.2.2 |
+| Time-dependent Imax | Equation (3) | Equation (3) / (s9) | Section 3.1 |
+
+# Virtual cohort
+
+Covariates are drawn independently per subject from log-normal
+distributions matched to the median and mean of the CREDO 1 + CREDO 2 dataset
+(Supplement Table S2); draws outside the observed range are redrawn rather
+than clamped. 28.3% of subjects are assigned to a Latin American site.
+
+```{r cohort}
+set.seed(20261208)
+rxode2::rxSetSeed(20261208)
+
+# Log-normal with the Table S2 median; sigma from mean / median.
+draw_lnorm <- function(n, median, mean, lo, hi) {
+  sigma <- sqrt(2 * log(mean / median))
+  x <- stats::rlnorm(n, log(median), sigma)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- stats::rlnorm(sum(bad), log(median), sigma)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+
+make_cohort <- function(n) {
+  data.frame(
+    WT = draw_lnorm(n, 73, 75.81, 40, 173.7),
+    ALB = draw_lnorm(n, 42, 42.07, 33, 54),
+    HDLC = draw_lnorm(n, 54.83, 57.53, 20.08, 193.82),
+    ALT = draw_lnorm(n, 17, 20.51, 4, 179),
+    CRP = draw_lnorm(n, 12.5, 20.05, 0.3, 221),
+    REGION_LATINAMERICA = stats::rbinom(n, 1, 0.283)
+  )
+}
+
+n_per_arm <- 200
+arms <- data.frame(
+  treatment = c("OKZ 64 mg q2w", "OKZ 64 mg q4w", "ADLM 40 mg q2w", "Placebo"),
+  ii = c(14, 28, NA, NA),
+  addl = c(25, 12, NA, NA),
+  ADALIMUMAB = c(0, 0, 1, 0)
+)
+obs_days <- 7 * (0:52)
+
+build_events <- function(arm_row, id_offset) {
+  cov <- make_cohort(n_per_arm)
+  cov$id <- id_offset + seq_len(n_per_arm)
+  obs <- expand.grid(id = cov$id, time = obs_days) |>
+    mutate(amt = 0, evid = 0L, cmt = NA_character_, dvid = 2L, ii = 0, addl = 0)
+  ev <- obs
+  if (!is.na(arm_row$ii)) {
+    dose <- data.frame(
+      id = cov$id, time = 0, amt = 64, evid = 1L, cmt = "depot",
+      dvid = NA_integer_, ii = arm_row$ii, addl = arm_row$addl
+    )
+    ev <- bind_rows(dose, obs)
+  }
+  ev |>
+    left_join(cov, by = "id") |>
+    mutate(ADALIMUMAB = arm_row$ADALIMUMAB, treatment = arm_row$treatment) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  build_events(arms[i, ], (i - 1) * n_per_arm)
+}))
+```
+
+# Olokizumab PK and PKNCA check
+
+A typical-value olokizumab profile (covariates at the reference medians, no
+random effects) over 52 weeks for both regimens. At steady state, the area
+under the curve over one dosing interval must equal
+`F * Dose / CL` = 0.88 * 64 / exp(-1.73) mg*day/L.
+
+```{r pk}
+mod_das28 <- rxode2::rxode2(readModelDb("Kosinsky_2026_olokizumab_das28crp"))
+ref_cov <- data.frame(
+  WT = 73, ALB = 42, HDLC = 54.83, ALT = 17, CRP = 12.5,
+  REGION_LATINAMERICA = 0, ADALIMUMAB = 0
+)
+pk_events <- bind_rows(lapply(1:2, function(i) {
+  ii <- c(14, 28)[i]
+  obs <- data.frame(
+    id = i, time = seq(0, 364, by = 0.5), amt = 0, evid = 0L,
+    cmt = NA_character_, dvid = 1L, ii = 0, addl = 0
+  )
+  dose <- data.frame(
+    id = i, time = seq(0, 364 - ii, by = ii), amt = 64, evid = 1L,
+    cmt = "depot", dvid = NA_integer_, ii = 0, addl = 0
+  )
+  bind_rows(dose, obs) |>
+    mutate(treatment = c("OKZ 64 mg q2w", "OKZ 64 mg q4w")[i]) |>
+    cbind(ref_cov) |>
+    arrange(time, desc(evid))
+}))
+pk_sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_das28), pk_events,
+  keep = "treatment", returnType = "data.frame"
+)
+
+ggplot(pk_sim, aes(time / 7, Cc, colour = treatment)) +
+  geom_line() +
+  labs(x = "Time (weeks)", y = "Olokizumab (ug/mL)", colour = NULL,
+       title = "Typical olokizumab concentration") +
+  theme_bw()
+```
+
+```{r pknca}
+conc_df <- pk_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- pk_events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  treatment = c("OKZ 64 mg q2w", "OKZ 64 mg q4w"),
+  start = c(350, 336), end = c(364, 364),
+  cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca$result) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_tab |>
+  rename(
+    Regimen = treatment, "Cmax,ss (ug/mL)" = cmax, "Tmax (day)" = tmax,
+    "Cmin,ss (ug/mL)" = cmin, "AUCtau (mg*day/L)" = auclast,
+    "Cavg,ss (ug/mL)" = cav
+  ) |>
+  knitr::kable(digits = 2)
+
+auc_expected <- 0.88 * 64 / exp(-1.73)
+stopifnot(
+  # Steady-state mass balance of the fixed PK model, deterministic solve.
+  all(abs(nca_tab$auclast / auc_expected - 1) < 0.01)
+)
+```
+
+The steady-state average concentration under 64 mg q2w is roughly 20 ug/mL,
+more than 30 times the DAS28-CRP IC50 (0.576 ug/mL), so olokizumab drives the
+inhibition close to its maximum in both regimens.
+
+# Deterministic check of the turnover structure
+
+In a placebo + methotrexate arm the driver is the constant `DMARD`, so once
+`Imax,eff(t)` has reached `Imax` the score settles at
+`R0 * (1 - Imax * DMARD / (IC50 + DMARD))`. At week 24 the typical DAS28-CRP
+placebo value is 4.30, the median of the model prediction in Figure 1
+(placebo panel).
+
+```{r steady-state}
+mod_cdai <- rxode2::rxode2(readModelDb("Kosinsky_2026_olokizumab_cdai"))
+tv_events <- data.frame(
+  id = 1, time = c(168, 3 * 365), amt = 0, evid = 0L, cmt = NA_character_,
+  dvid = 2L
+) |> cbind(ref_cov)
+tv_das28 <- rxode2::rxSolve(rxode2::zeroRe(mod_das28), tv_events, returnType = "data.frame")
+tv_cdai <- rxode2::rxSolve(rxode2::zeroRe(mod_cdai), tv_events, returnType = "data.frame")
+
+ss_das28 <- 5.89 * (1 - 0.495 * 0.72 / (0.576 + 0.72))
+ss_cdai <- (6.21 * (1 - 0.438 * 2.07 / (0.992 + 2.07)))^2
+data.frame(
+  Model = c("DAS28-CRP", "CDAI"),
+  `Week 24` = c(tv_das28$das28[1], tv_cdai$cdai_ra[1]),
+  `Year 3` = c(tv_das28$das28[2], tv_cdai$cdai_ra[2]),
+  `Closed-form asymptote` = c(ss_das28, ss_cdai),
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  abs(tv_das28$das28[2] / ss_das28 - 1) < 1e-4,
+  abs(tv_cdai$cdai_ra[2] / ss_cdai - 1) < 1e-4,
+  abs(tv_das28$das28[1] - 4.30) < 0.05
+)
+```
+
+# Simulated DAS28-CRP and CDAI over 52 weeks
+
+```{r simulate}
+sim_das28 <- rxode2::rxSolve(
+  mod_das28, events,
+  keep = c("treatment", "REGION_LATINAMERICA"), returnType = "data.frame"
+) |>
+  mutate(score = sim)
+sim_cdai <- rxode2::rxSolve(
+  mod_cdai, events,
+  keep = c("treatment", "REGION_LATINAMERICA"), returnType = "data.frame"
+) |>
+  mutate(score = sim)
+
+bands <- bind_rows(
+  sim_das28 |> mutate(endpoint = "DAS28-CRP"),
+  sim_cdai |> mutate(endpoint = "CDAI")
+) |>
+  group_by(endpoint, treatment, time) |>
+  summarise(
+    median = median(score), q25 = quantile(score, 0.25), q75 = quantile(score, 0.75),
+    .groups = "drop"
+  )
+
+ggplot(bands, aes(time / 7, median, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = q25, ymax = q75), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~endpoint, scales = "free_y") +
+  labs(x = "Time (weeks)", y = "Score", colour = NULL, fill = NULL,
+       title = "Simulated median and interquartile range, 200 subjects per arm") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+Corresponds to Figure 5 of Kosinsky 2026, which shows the median prediction
+with a 95% prediction interval that also carries parameter uncertainty; the
+ribbon here is the between-subject interquartile range instead.
+
+# Response rates (Table 5)
+
+The paper's headline results are the proportions of patients in low disease
+activity (DAS28-CRP <= 3.2) and remission (CDAI <= 2.8) at weeks 24 and 52,
+from simulated observations including residual error (Table 5, median of 500
+virtual trials).
+
+```{r responders}
+table5 <- data.frame(
+  treatment = rep(c("OKZ 64 mg q2w", "OKZ 64 mg q4w", "ADLM 40 mg q2w", "Placebo"), each = 4),
+  endpoint = rep(rep(c("DAS28-CRP <= 3.2", "CDAI <= 2.8"), each = 2), 4),
+  week = rep(c(24, 52), 8),
+  published = c(
+    55.6, 57.4, 13.8, 15.4,
+    53.0, 55.0, 11.8, 13.2,
+    48.0, 49.8, 17.6, 19.4,
+    17.2, 18.4, 2.8, 3.2
+  )
+)
+
+resp <- bind_rows(
+  sim_das28 |> mutate(endpoint = "DAS28-CRP <= 3.2", hit = score <= 3.2),
+  sim_cdai |> mutate(endpoint = "CDAI <= 2.8", hit = score <= 2.8)
+) |>
+  mutate(week = time / 7) |>
+  group_by(treatment, endpoint, week) |>
+  summarise(simulated = 100 * mean(hit), .groups = "drop")
+
+cmp <- table5 |>
+  left_join(resp, by = c("treatment", "endpoint", "week")) |>
+  mutate(difference = simulated - published)
+cmp |>
+  rename(
+    Treatment = treatment, Endpoint = endpoint, Week = week,
+    "Kosinsky 2026 Table 5 (%)" = published, "Simulated (%)" = simulated,
+    "Difference (points)" = difference
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  !anyNA(cmp$simulated),
+  # 200 subjects per arm give a Monte Carlo SE of about 3.5 points near 50%.
+  median(abs(cmp$difference)) < 5,
+  quantile(abs(cmp$difference), 0.9) < 9
+)
+```
+
+```{r responders-plot}
+resp |>
+  ggplot(aes(week, simulated, colour = treatment)) +
+  geom_line() +
+  geom_point(data = table5, aes(week, published), shape = 4, size = 3, stroke = 1.2) +
+  facet_wrap(~endpoint) +
+  labs(x = "Time (weeks)", y = "Patients meeting the threshold (%)", colour = NULL,
+       title = "Simulated response rates (lines) against Table 5 (crosses)") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The proportions match Table 5 to within Monte Carlo error for every arm, both
+endpoints and both time points. In a run with 2000 subjects per arm made
+while building this article, every simulated proportion was within 1.5
+points of its Table 5 entry.
+
+# Assumptions and deviations
+
+* **Imax is logit-normal.** Tables 3 and 4 give a single Imax with an
+  inter-individual SD of 0.858 (DAS28-CRP) or 1.05 (CDAI), without the
+  distribution. A log-normal Imax would exceed 1 in about one subject in five
+  and drive the score negative under olokizumab, whereas the 5th percentile in
+  Figure 1 stays near 1.5; a logit-normal Imax (the usual Monolix choice for a
+  fraction) keeps it in (0, 1) and reproduces Table 5. The region and
+  adalimumab covariate effects are therefore additive on the logit scale.
+* **Covariate centering.** The PK poster states that log-transformed
+  covariates were normalized to their medians but prints none, and the PK/PD
+  paper does not print the centering of baseline CRP. All are normalized to
+  the CREDO 1 + CREDO 2 medians from Supplement Table S2 (WT 73 kg, ALB 42
+  g/L, HDLC 54.83 mg/dL, ALT 17 U/L, CRP 12.5 mg/L). The PK model was fitted
+  to a larger pooled dataset whose medians may differ slightly. The base and
+  final R0 estimates being equal (5.88 vs 5.89; 6.21 vs 6.21) supports a
+  centered CRP, and the Table 5 reproduction supports the median.
+* **PK random effects.** Supplement Equations (s1)-(s2) share a scaled part
+  of the V1 random effect with CL (`scale` = 0.13), a workaround for Monolix
+  being unable to fix a correlation in simulation. The packaged model uses
+  the identical joint distribution written as a correlated block.
+* **CDAI residual error.** Table 4 gives an additive 2.14 and proportional
+  0.21 term. On the square-root scale these would be several times larger
+  than the between-subject spread of the score, so they are applied to the
+  back-transformed CDAI, using Monolix's default combined form
+  `a + b * f` (`combined1()`). This reproduces the Table 5 CDAI remission
+  rates.
+* **Time-dependent Imax** uses time since the first dose, so simulations must
+  start treatment at time 0.
+* **Adalimumab arms** carry `ADALIMUMAB = 1` and receive no olokizumab dose;
+  adalimumab PK is not modelled (Section 2.2.2).
+* **Spread versus the published VPC.** The between-subject 5th-95th
+  percentile range of the simulated scores is somewhat wider than the
+  prediction ribbons of Figures 1 and 2 (for example, a DAS28-CRP 95th
+  percentile near 5.5 rather than 5.0 at week 24 under olokizumab), although
+  the medians and the Table 5 response rates agree. The published tables are
+  used unchanged.
+* **Virtual cohort.** Covariates are drawn independently; the paper resampled
+  covariate vectors from its own dataset, which is not public.

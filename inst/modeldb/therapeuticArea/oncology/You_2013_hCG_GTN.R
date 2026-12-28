@@ -57,7 +57,7 @@ You_2013_hCG_GTN <- function() {
     # Typical-value hCG0 (initial decline amplitude, IU/L). Linear scale because
     # the IIV is implemented via a Box-Cox transformed eta (Table 2 footnote b),
     # not a log-normal eta on a log-transformed theta.
-    hCG0_pop <- 14400; label("Typical hCG0 initial decline amplitude (IU/L)")  # Table 2 row 1, THETA(1) = 14400 (RSE 5.7%)
+    hcg0_pop <- 14400; label("Typical hCG0 initial decline amplitude (IU/L)")  # Table 2 row 1, THETA(1) = 14400 (RSE 5.7%)
 
     # K -- first-order decline rate of the hCG above-residual pool (1/day).
     # Recast as the canonical IDR kout: d/dt(hCG) = -K*(hCG - hCGres) is
@@ -101,7 +101,7 @@ You_2013_hCG_GTN <- function() {
 
     # Individual hCG0 via Box-Cox eta (Table 2 footnote b).
     bcox <- ((exp(eta_hCG0))^shape_hCG0 - 1) / shape_hCG0
-    hCG0 <- hCG0_pop * exp(bcox)
+    hCG0 <- hcg0_pop * exp(bcox)
 
     # Individual K and hCGres via log-normal etas.
     K      <- exp(lkout  + etalkout)

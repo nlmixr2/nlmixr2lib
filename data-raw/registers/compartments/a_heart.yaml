@@ -1,0 +1,17 @@
+names:
+- a_heart
+role: Heart (myocardium) organ compartment in mass-balance PBPK extractions, holding
+  the total tissue amount. Flow-limited on `Q_heart * (CA - C_heart/P_heart)`, except
+  where the source model inverts a saturable tissue-binding isotherm to obtain the
+  venous-outflow concentration (Salehi 2025 / Rostami 2022 carry a Langmuir `BMH`
+  / `KBH` pair on the heart).
+source_aliases:
+- alias: AH
+  note: '`AH` / `CH` / `CVH` -- Salehi 2025 and Rostami 2022 nicotine PBPK MCSim listings.'
+  from: bullet
+example_models: Salehi_2025_nicotine_pbpk.R
+notes: The bare `heart` form is also canonical and is used by the Zhang 2011 / An
+  2012 bare-organ family; PBPK organ-amount models use the `a_` prefix alongside `a_liver`
+  / `a_kidney` / `a_muscle`.
+gloss: canonical PBPK heart-amount compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

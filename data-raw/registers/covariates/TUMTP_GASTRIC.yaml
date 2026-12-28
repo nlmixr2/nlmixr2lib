@@ -1,0 +1,42 @@
+names:
+- TUMTP_GASTRIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = gastric cancer (GC) or adenocarcinoma of the gastroesophageal junction
+  (GEJ), 0 = other tumor types.
+reference_category: 0 = all other tumor types (same reference group as `TUMTP_HODGKIN_CLASSICAL`).
+source_aliases:
+- alias: TUMTP_GC
+  note: '`TUMTP_GC` -- prior canonical name (pre-2026-06-19 standardization audit).'
+  from: bullet
+- alias: TUMTP
+  note: '`TUMTP` (categorical column) -- decompose into `TUMTP_GASTRIC = as.integer(TUMTP
+    == "GC")`.'
+  from: bullet
+- alias: TTYPE
+  note: '`TTYPE` (Quartino 2019; categorical column with levels `MBC`, `EBC`, `HV`,
+    `AGC`, `Others`) -- decompose into `TUMTP_GASTRIC = as.integer(TTYPE == "AGC")`.'
+  from: bullet
+- alias: TTYPE4
+  note: '`TTYPE4` (Wang 2024; level 4 of a five-level tumor-type factor labelled "GCGEJ"
+    in the source) -- decompose into `TUMTP_GASTRIC = as.integer(TTYPE4 == 1)`.'
+  from: bullet
+example_models:
+- Budha_2023_tislelizumab.R
+- Liu_2026_tislelizumab.R
+- Quartino_2019_trastuzumab.R
+- Wang_2024_sugemalimab.R
+- Zhao_2025_nivolumab.R
+- Gao_2026_trastuzumabRezetecan.R
+- vanderWalt_2025_avelumab.R
+- FDA_2024_trastuzumabDeruxtecan_pk.R
+notes: Follows the `RACE_<GROUP>` indicator-decomposition pattern. New oncology tumor
+  types should be added as additional `TUMTP_<GROUP>` entries so the reference set
+  stays explicit. "Advanced gastric cancer" (AGC), "gastric cancer" (GC), and "GC
+  or adenocarcinoma of the gastroesophageal junction" (GCGEJ) are pooled onto a single
+  `TUMTP_GASTRIC` indicator; document the per-paper stage-of-disease and GEJ-inclusion
+  detail in `covariateData[[TUMTP_GASTRIC]]$notes`. ESCC (squamous histology) is captured
+  by the separate `TUMTP_ESCC` indicator and is not pooled here.
+gloss: canonical for gastric-cancer tumor-type indicator
+section: Oncology

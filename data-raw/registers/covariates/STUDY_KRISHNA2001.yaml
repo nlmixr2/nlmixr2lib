@@ -1,0 +1,26 @@
+names:
+- STUDY_KRISHNA2001
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the Krishna et al. 2001 crossover trial of intrarectal
+  and intravenous artesunate in Ghanaian children with moderately severe malaria (conducted
+  1996); 0 = record from another study of the Zaloumis 2014 six-study pooled intravenous
+  artesunate analysis. Subject-level (time-fixed).
+reference_category: 0 (in the founding models the reference study is Kremsner et al.
+  2012, the Gabon/Malawi paediatric trial, which has all five Zaloumis `STUDY_*` indicators
+  equal to 0).
+source_aliases:
+- alias: STDY
+  note: '`STDY` (= 4) -- Zaloumis 2014 supplementary NONMEM code (`IF(STDY.EQ.4) ST4
+    = 1`); `STUDY_KRISHNA2001 = as.integer(STDY == 4)`.'
+  from: bullet
+example_models:
+- Zaloumis_2014_artesunate.R
+- Zaloumis_2014_artesunate_period1.R
+notes: 'Well-formed member of the auto-approved `STUDY_<id>` family. Acts on the residual
+  error only, so simulations of a new population leave it at 0. Siblings: `STUDY_NEALON2002`,
+  `STUDY_MAUDE2009`, `STUDY_WHO_SIMPSON2006`, `STUDY_DAVIS2001`.'
+gloss: canonical for the Krishna 2001 Ghanaian paediatric artesunate crossover trial
+  indicator
+section: Formulation / assay / study
