@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bahrami 2022 fentanyl concentration-driven biophase PD model for analgesia (VAS pain score) and minute ventilation ([doi:10.1080/10717544.2022.2050846](https://doi.org/10.1080/10717544.2022.2050846)) -- adult post-thoracotomy VAS calibration and healthy-volunteer respiratory-depression literature parameters (`Bahrami_2022_fentanyl_pd`).
+- Add Wang 2022 canagliflozin, empagliflozin, ertugliflozin, ipragliflozin, luseogliflozin and tofogliflozin body-weight MBMA ([doi:10.1155/2022/4491900](https://doi.org/10.1155/2022/4491900)) -- adults with type 2 diabetes mellitus.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 - Restore the Comisar 2025 adult-only rimegepant model ([doi:10.1002/psp4.70051](https://doi.org/10.1002/psp4.70051)) as `Comisar_2025a_rimegepant`; the combined pediatric-plus-adult rimegepant model ([doi:10.1111/cts.70360](https://doi.org/10.1111/cts.70360)), which had been added under the same file name, is now `Comisar_2025b_rimegepant`.

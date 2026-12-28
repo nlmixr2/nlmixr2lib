@@ -2564,6 +2564,8 @@ navbar:
         href: articles/Demin_2014_sglt2_inhibitors.html
       - text: "Canagliflozin (Goeyvaerts 2026)"
         href: articles/Goeyvaerts_2026_canagliflozin.html
+      - text: "Canagliflozin mbma (Wang 2022)"
+        href: articles/Wang_2022_sglt2_inhibitors_weight.html
       - text: "Canagliflozin mbma (Yao 2023)"
         href: articles/Yao_2023_sglt2_inhibitors.html
       - text: "Canakinumab (AitOudhia 2012)"
@@ -5480,6 +5482,8 @@ navbar:
         href: articles/Liu_2026_dorzagliatin_empagliflozin.html
       - text: "Empagliflozin hba1c (Rascher 2025)"
         href: articles/Rascher_2025_empagliflozin.html
+      - text: "Empagliflozin mbma (Wang 2022)"
+        href: articles/Wang_2022_sglt2_inhibitors_weight.html
       - text: "Empagliflozin mbma (Yao 2023)"
         href: articles/Yao_2023_sglt2_inhibitors.html
       - text: "Empagliflozin popPK (Johnston 2021)"
@@ -5890,8 +5894,8 @@ navbar:
         href: articles/Marshall_2021_ertugliflozin.html
       - text: "Ertugliflozin esea (Fediuk 2021b)"
         href: articles/Fediuk_2021b_ertugliflozin_ethnicity.html
-      - text: "Ertugliflozin ugt1a9 auc (Marshall 2021)"
-        href: articles/Marshall_2021_ertugliflozin.html
+      - text: "Ertugliflozin mbma (Wang 2022)"
+        href: articles/Wang_2022_sglt2_inhibitors_weight.html
       - text: "Ervogastat (Hughes 2025)"
         href: articles/Hughes_2025_ervogastat_clesacostat.html
       - text: "Ervogastat clesacostat liverfat (Hughes 2025)"
@@ -8162,10 +8166,8 @@ navbar:
         href: articles/Demin_2014_sglt2_inhibitors.html
       - text: "Ipragliflozin (Saito 2019)"
         href: articles/Saito_2019_ipragliflozin.html
-      - text: "Ipragliflozin fpg (Saito 2020)"
-        href: articles/Saito_2020_ipragliflozin.html
-      - text: "Ipragliflozin hba1c (Saito 2020)"
-        href: articles/Saito_2020_ipragliflozin.html
+      - text: "Ipragliflozin mbma (Wang 2022)"
+        href: articles/Wang_2022_sglt2_inhibitors_weight.html
       - text: "Ipragliflozin uge (Saito 2019)"
         href: articles/Saito_2019_ipragliflozin.html
       - text: "Iptacopan healthy (BurmeisterGetz 2025)"
@@ -9348,20 +9350,8 @@ navbar:
         href: articles/Himstedt_2020_lung_retention_rat.html
       - text: "Lurasidone (Yang 2026)"
         href: articles/Yang_2026_lurasidone.html
-      - text: "Lurbinectedin (FernandezTeruel 2022)"
-        href: articles/FernandezTeruel_2022_lurbinectedin.html
-      - text: "Lurbinectedin (Fudio 2023)"
-        href: articles/Fudio_2023_lurbinectedin_doxorubicin.html
-      - text: "Lurbinectedin neutropenia grade4 (FernandezTeruel 2022)"
-        href: articles/FernandezTeruel_2022_lurbinectedin.html
-      - text: "Lurbinectedin neutropenia grade4 auctot (FernandezTeruel 2022)"
-        href: articles/FernandezTeruel_2022_lurbinectedin.html
-      - text: "Lurbinectedin orr (FernandezTeruel 2022)"
-        href: articles/FernandezTeruel_2022_lurbinectedin.html
-      - text: "Lurbinectedin plt decrease (FernandezTeruel 2022)"
-        href: articles/FernandezTeruel_2022_lurbinectedin.html
-      - text: "Lurbinectedin plt decrease auctot (FernandezTeruel 2022)"
-        href: articles/FernandezTeruel_2022_lurbinectedin.html
+      - text: "Luseogliflozin mbma (Wang 2022)"
+        href: articles/Wang_2022_sglt2_inhibitors_weight.html
       - text: "Luspatercept (Chen 2020)"
         href: articles/Chen_2020_luspatercept.html
       - text: "Luspatercept (Chen 2021)"
@@ -15968,8 +15958,8 @@ navbar:
         href: articles/Menon_2025_tofacitinib.html
       - text: "Tofacitinib hb decrease (Menon 2025)"
         href: articles/Menon_2025_tofacitinib.html
-      - text: "Tofogliflozin (Demin 2014)"
-        href: articles/Demin_2014_sglt2_inhibitors.html
+      - text: "Tofogliflozin mbma (Wang 2022)"
+        href: articles/Wang_2022_sglt2_inhibitors_weight.html
       - text: "Tolcapone fluctuators (Jorga 2000)"
         href: articles/Jorga_2000_tolcapone.html
       - text: "Tolcapone nonfluctuators (Jorga 2000)"
@@ -22470,8 +22460,7 @@ articles:
   - articles/Wang_2022_latamoxef
   - articles/Wang_2022_mycophenolic_acid
   - articles/Wang_2022_ornithinePhenylacetate
-  - articles/Wang_2022_tralokinumab
-  - articles/Wang_2022_ustekinumab
+  - articles/Wang_2022_sglt2_inhibitors_weight
   - articles/Wang_2022_venlafaxine
   - articles/Wang_2022b_mycophenolic_acid
   - articles/Wang_2023_dorzagliatin
