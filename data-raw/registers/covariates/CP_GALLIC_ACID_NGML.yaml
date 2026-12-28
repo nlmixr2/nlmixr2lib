@@ -1,0 +1,34 @@
+names:
+- CP_GALLIC_ACID_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of gallic acid supplied as an external
+  time-varying covariate driving the effect compartment
+source_aliases:
+- alias: C
+  note: '`C` (Jia 2024 Table 6 sigmoid-Emax equations; Figure 4 y-axis `Concentration/ng*mL^-1`;
+    Table 5 `Cmax` in ug/L).'
+  from: bullet
+example_models:
+- Jia_2024_gallicAcid_ast_rat.R
+- Jia_2024_gallicAcid_ck_rat.R
+- Jia_2024_gallicAcid_hbdh_rat.R
+- Jia_2024_gallicAcid_ldh_rat.R
+- Jia_2024_gallicAcid_sod_rat.R
+notes: 'Reference: continuous; the reference is read from the model equations. Reference
+  values observed in male Sprague-Dawley rats after a single 2 g/kg oral dose of *Rhodiola
+  crenulata* ethanol extract: mean Cmax 102.79 +/- 16.22 ug/L (sham, SDG) and 129.74
+  +/- 19.93 ug/L (myocardial ischemia, MDG), assay LOQ 0.5 ng/mL (Jia 2024 Tables
+  1 and 5, Figure 4). Time-varying plasma concentration in ng/mL (= ug/L), matching
+  Figure 4 and Table 5; converted inside model() to ug/mL (= mg/L, / 1000) to match
+  the concentration scale of Table 7 ED50 (confirmed against Figure 5). Jia 2024 reports
+  non-compartmental PK parameters only (Table 5) and no compartmental PK model, so
+  users supply the plasma trajectory externally. Observed MDG mean Cmax = 129.74 +/-
+  19.93 ug/L at Tmax = 0.92 +/- 0.13 h and AUC(0-t) = 530.79 +/- 60.89 ug*h/L after
+  2 g/kg oral Rhodiola crenulata ethanol extract (Table 5); assay LOQ = 0.5 ng/mL
+  (Table 1). Set to 0 before dosing. Follows the `CP_<DRUG>_<UNITS>` family with full
+  generic constituent name.'
+gloss: canonical for instantaneous plasma concentration of gallic acid supplied as
+  an external time-varying
+section: Drug exposure metrics

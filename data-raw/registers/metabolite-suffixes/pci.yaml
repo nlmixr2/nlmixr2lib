@@ -1,0 +1,21 @@
+names:
+- pci
+role: PCI-45227, the dihydrodiol active metabolite of ibrutinib. Approximately 15-fold
+  less potent than the parent against BTK but still covalently inactivating, and formed
+  both pre-systemically and from systemic ibrutinib, so it is carried explicitly in
+  target-occupancy models. Drives `central_pci` / `peripheral1_pci` and the `lcl_pci`
+  / `lkabs_pci` parameters; in the founding model it shares the ibrutinib central
+  and peripheral volumes, per the source population-PK model.
+source_aliases:
+- alias: PCI45227
+  note: '`PCI45227`, `PCI-45227` (used by Demin 2025 in `PCI45227_pls`, `CL_pci`).'
+  from: header
+- alias: PCI45227_pls
+  note: '`PCI45227`, `PCI-45227` (used by Demin 2025 in `PCI45227_pls`, `CL_pci`).'
+  from: header
+- alias: CL_pci
+  note: '`PCI45227`, `PCI-45227` (used by Demin 2025 in `PCI45227_pls`, `CL_pci`).'
+  from: header
+example_models: Demin_2025_zanubrutinib_acalabrutinib_ibrutinib_qsp.R
+gloss: canonical PCI-45227 ibrutinib metabolite suffix
+section: Per-paper additions (2026-05-28 naming audit)

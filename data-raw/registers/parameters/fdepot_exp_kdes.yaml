@@ -1,0 +1,14 @@
+names:
+- fdepot_exp_kdes
+type: bare-pk
+role: 'Bare (natural-scale) form of `lfdepot_exp_kdes`: the rate constant at which
+  a time-varying relative bioavailability relaxes toward its steady-state asymptote
+  (1 / time).'
+source_aliases:
+- alias: lambda
+  note: '`lambda` -- Tate 2018 Eq. 5.'
+  from: bullet
+example_models: Tate_2018_abemaciclib.R
+notes: Bare counterpart of `lfdepot_exp_kdes`; see that entry for the functional form.
+gloss: canonical bare decay-rate constant of a time-varying relative bioavailability
+section: Bare structural PK parameters

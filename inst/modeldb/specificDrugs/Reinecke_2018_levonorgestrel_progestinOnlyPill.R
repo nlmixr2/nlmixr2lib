@@ -35,6 +35,8 @@ Reinecke_2018_levonorgestrel_progestinOnlyPill <- function() {
     concentration = "ng/L (total and unbound LNG in serum/plasma); SHBG in nmol/L"
   )
 
+  paper_specific_parameters <- c("lri")
+
   compartmentData <- list(
     depot = list(analyte = "levonorgestrel", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "levonorgestrel", units = "mg", specimen = "serum", verified = TRUE),

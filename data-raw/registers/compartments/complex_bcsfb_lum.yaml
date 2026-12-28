@@ -1,0 +1,10 @@
+names:
+- complex_bcsfb_lum
+role: Drug-TfR complex on the luminal (blood) face of the BCSFB; formed from `brain_vascular`
+  drug and luminal BCSFB TfR, transcytosed to the abluminal face at `ktrans`, internalized
+  at `kint`.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK drug-TfR complex, BCSFB luminal
+section: Muliaditan 2025 TfR-mediated brain mPBPK states

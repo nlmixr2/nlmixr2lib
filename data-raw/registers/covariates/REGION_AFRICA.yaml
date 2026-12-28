@@ -1,0 +1,19 @@
+names:
+- REGION_AFRICA
+type: binary
+scope: general
+units: (binary)
+description: 1 = study site (geographical location) in Africa, 0 = study site elsewhere.
+  Continent-level grouping for multi-regional trials that contrast African with non-African
+  sites.
+reference_category: model-specific; record which level the source treats as reference.
+  In Hong 2011 the non-African sites are the reference; in Gewitz 2021 African sites
+  are (54% of participants), so the effect enters as `factor^(1 - REGION_AFRICA)`.
+example_models:
+- Hong_2011_atazanavir.R
+- Gewitz_2021_rifapentine_ttp.R
+notes: Broader than the country-level indicators (`REGION_KENYA`, `REGION_MOZAMBIQUE`,
+  `REGION_TANZANIA`, ...). Distinct from `RACE_BLACK` (ancestry). Sibling of the other
+  continent-level `REGION_*` indicators (`REGION_ASIA`, `REGION_EUROPE`, `REGION_NORTHAMERICA`).
+gloss: canonical for Africa study-site indicator
+section: Geographic / enrollment-country indicators

@@ -13,6 +13,13 @@ Fromage_2025_mycophenolic_acid <- function() {
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
+  paper_specific_parameters <- c(
+    "lmtt1",
+    "lmtt2",
+    "lntr1",
+    "lntr2"
+  )
+
   compartmentData <- list(
     depot = list(
       analyte = "enteric-coated mycophenolate sodium",

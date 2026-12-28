@@ -36,6 +36,10 @@ Mian_2021_acetaminophen_placentaperfusion <- function() {
     "fetal_perfusate",
     "fetal_reservoir"
   )
+  paper_specific_parameters <- c(
+    "lfin",
+    "lfout"
+  )
 
   # The reservoirs and the cotyledon perfusate compartments hold the perfusion
   # medium (a buffer with bovine serum albumin), which is not a biological

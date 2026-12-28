@@ -1,0 +1,17 @@
+names:
+- gooddrugeffectvas
+role: 'Single-item ''good drug effect'' visual analog scale (VAS) output: a 100-mm
+  unipolar line from ''not at all'' (0) to ''extremely'' (100), read as percent. Rates
+  the positive (liked) component of a drug''s subjective effect. ABSOLUTE reading
+  bounded on 0-100.'
+example_models:
+- Mueller_2025_mescaline_gooddrugeffect.R
+- Dolder_2017_lysergide_gooddrugeffect.R
+- Dolder_2017_lysergide_anydrugeffect.R
+- Holze_2021_lysergide_gooddrugeffect.R
+- Holze_2021_lysergide_anydrugeffect.R
+notes: Companion of `anydrugeffectvas`. Not the same endpoint as the opioid abuse-liability
+  'drug liking' VAS (`druglikingvascfb`), which is a bipolar scale centred on a neutral
+  50 and is analysed as a change score.
+gloss: canonical 'good drug effect' VAS output compartment
+section: Psychedelic subjective-effect scores

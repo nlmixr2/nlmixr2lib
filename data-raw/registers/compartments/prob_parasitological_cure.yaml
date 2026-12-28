@@ -1,0 +1,23 @@
+names:
+- prob_parasitological_cure
+role: Probability (0..1) that an anthelminthic or antiparasitic treatment leaves a
+  previously infected patient parasite-negative on the follow-up stool or blood examination,
+  in a static landmark exposure-response logistic model. The endpoint is a diagnostic-test
+  conversion (positive at baseline, negative at the test-of-cure visit), not a clinical-symptom
+  resolution.
+source_aliases:
+- alias: Pcured
+  note: '`Pcured`, `probability of being cured`, `cure rate` (Hofmann 2022).'
+  from: header
+example_models:
+- Hofmann_2022_moxidectin.R
+- Hofmann_2022_moxidectin_cmax.R
+notes: A probability output in `[0, 1]`, shape-validated by `conv$probOutputRegex`;
+  this entry is its documentation. **The diagnostic method, the number of samples
+  and the test-of-cure day are NOT part of the name and must be recorded per model**,
+  because cure rates depend strongly on diagnostic sensitivity (one versus several
+  stool samples, Baermann versus Kato-Katz versus PCR). Distinct from `prob_clinical_success`,
+  which is antibacterial clinical cure adjudicated on symptoms, and from the `parasites`
+  state, which is a continuous parasite density rather than a binary conversion.
+gloss: canonical parasitological-cure probability output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,37 @@
+names:
+- RRT_SLED_STATUS
+type: binary
+scope: general
+units: (binary)
+description: '1 = the subject''s extracorporeal renal-replacement modality is sustained
+  low-efficiency dialysis (SLED), an intermittent, extended-session (typically 6-12
+  h per day) diffusive modality with a high dialysate flow; 0 = the subject is on
+  the paper''s reference modality, usually continuous RRT (CVVHF, CVVHD or CVVHDF).
+  A *modality* discriminator layered on top of `RRT_CRRT_ACTIVE` (which already covers
+  SLED as the time-varying on/off gate for each session), not a treatment-status flag:
+  it says **which** modality, never **whether** a circuit is running. Per-subject,
+  time-fixed in the founding example.'
+reference_category: 0 (continuous RRT, CVVHF / CVVHD / CVVHDF pooled, in the founding
+  example).
+source_aliases:
+- alias: SLED
+  note: '`SLED` -- Roberts 2025 Supplement 1 p. 8 (''SLED is a categorical variable
+    that equals 0 when CRRT is used and 1 when SLED is used''); same orientation,
+    no value transformation.'
+  from: bullet
+- alias: SLEDD
+  note: '`SLEDD`, `EDD` (extended daily dialysis), `PIRRT` (prolonged intermittent
+    RRT) -- variant names for the same hybrid modality in the critical-care literature.'
+  from: bullet
+example_models: Roberts_2025_meropenem.R
+notes: 'The next member of the `RRT_<MODALITY>_STATUS` family after `RRT_CVVHDF_STATUS`,
+  anticipated by the `RRT_CRRT_STATUS` Notes; ratified by the maintainers 2026-12-23
+  (PMC12405346). A time-varying SLED-specific gate (`RRT_SLED_ACTIVE`) was considered
+  and rejected as redundant: `RRT_CRRT_ACTIVE` is already the session gate and its
+  Description covers SLED. Pair the two -- `RRT_CRRT_ACTIVE` switches the extracorporeal
+  arm on during each session and off between sessions, while `RRT_SLED_STATUS` selects
+  the modality-specific magnitude. Do not additionally set `RRT_CRRT_STATUS` to encode
+  the same contrast.'
+gloss: canonical for the sustained-low-efficiency-dialysis modality indicator within
+  a continuous / extended RRT cohort
+section: Renal-replacement-therapy (RRT) family -- section-header policy

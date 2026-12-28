@@ -1,0 +1,30 @@
+names:
+- CYP2B6_PM
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject is a CYP2B6 poor metabolizer, meaning two loss-of-function
+  alleles at the 516G>T (rs3745274) | 983T>C (rs28399499) SNP vector: 516TT, 983CC,
+  or compound heterozygous 516GT | 983TC. This pools the strict `CYP2B6_SM` and `CYP2B6_USM`
+  levels into a single indicator. 0 = extensive or intermediate metabolizer. Time-fixed
+  per subject (germline genotype-derived phenotype). Used with `CYP2B6_IM` for a three-level
+  PM / IM / EM phenotype, with EM (no variant allele at 516 or 983) the reference
+  when both are 0.'
+reference_category: 0 (extensive or intermediate metabolizer).
+source_aliases:
+- alias: PM
+  note: '`PM` / `poor metabolizer` -- Schalkwijk 2018 (Methods 2.2 and Table 2; one
+    of three mixture subpopulations on apparent intrinsic hepatic clearance, defined
+    as the paper''s ''slow'' plus ''very slow'' genotype classes).'
+  from: bullet
+example_models: Schalkwijk_2018_efavirenz.R
+notes: 'Do not mix this indicator with `CYP2B6_SM` / `CYP2B6_USM` in one model, and
+  do not supply a strict-definition SM column to a model built on `CYP2B6_PM` (or
+  the reverse): an ultra-slow subject coded only in a strict SM column would fall
+  to the extensive-metabolizer reference, a 3.3-fold CLint/F error in `Schalkwijk_2018_efavirenz.R`.
+  A dataset carrying the four-level encoding converts as `CYP2B6_PM = CYP2B6_SM +
+  CYP2B6_USM`. Follows the single-gene poor-metabolizer precedents `CYP2D6_PM` and
+  `CYP2C19_PM`; distinct from pooled indicators named after their levels (`CYP2C9_PM_IM`,
+  `CYP2D6_PM_IM`), which pool PM with IM.'
+gloss: canonical for CYP2B6 pooled poor-metabolizer phenotype indicator
+section: Concomitant / prior medication

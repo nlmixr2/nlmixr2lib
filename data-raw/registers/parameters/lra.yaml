@@ -1,0 +1,31 @@
+names:
+- lra
+type: log-transformed-pk
+role: Log of the rate-scaling parameter inside a Weibull absorption / release function
+  (1 / time). Serves two related structures. (1) The Piotrovskij-style time-dependent
+  ka, `ka(t) = kamax * (1 - exp(-(ra * tad)^gam1))`, where the product `(ra * tad)^gam1`
+  drives the time-dependence of ka and larger `ra` shifts the ka rise earlier. (2)
+  A prescribed Weibull *release* input function of the form `S(t) = exp(-(ra * t)^gam1)`
+  giving the fraction of a depot dose still unreleased, whose hazard `h(t) = gam1
+  * ra * (ra * t)^(gam1 - 1)` empties a depot compartment. Both are the same one-parameter
+  Weibull time scale. The bare counterpart inside `model` is `ra`.
+source_aliases:
+- alias: RA
+  note: '`RA` -- NONMEM `$THETA` convention used in Weibull-absorption control streams.'
+  from: bullet
+- alias: TD
+  note: '`TD` -- release-function papers commonly report the **time to release 63.2%**
+    of the dose rather than the rate scaler; the two are exact reciprocals, `ra =
+    1 / TD`, so a source reporting `TD = 117 h` becomes `lra <- log(1/117)`. Always
+    spell the reciprocal out in the in-file comment, because the `ini` value is then
+    not the number printed in the source table.'
+  from: bullet
+example_models:
+- Desai_2016_isavuconazole.R
+- Perlstein_2026_olanzapine_lai.R
+notes: Distinct from `lka` (simple first-order absorption) and from any infusion-rate
+  parameter. Used together with `lkamax` and `lgam1` in the saturating-ka form, and
+  with `lgam1` alone (plus the second-process partners `lra2` / `lgam2`) in the release-input
+  form.
+gloss: canonical log-transformed Weibull-absorption rate-scaling parameter
+section: Log-transformed structural PK parameters
