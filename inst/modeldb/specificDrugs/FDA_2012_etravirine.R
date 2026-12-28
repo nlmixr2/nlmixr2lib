@@ -13,8 +13,8 @@ FDA_2012_etravirine <- function() {
     "into depot require rate = -2 so rxode2 applies the modelled duration.",
     "Body weight scales CL/F (46.3 L/h at 70 kg, exponent 0.273) and Vc/F",
     "(597 L at 70 kg, exponent 0.525), with exponential interindividual",
-    "variability on CL/F (67.3% CV) and ka (174% CV) and proportional",
-    "residual error (30.7% CV, originally log-additive).",
+    "variability on CL/F (67.3% CV) and ka (174% CV) and log-normal",
+    "residual error (30.7% CV, additive on log-transformed data).",
     sep = " "
   )
   reference <- paste(
@@ -227,8 +227,8 @@ FDA_2012_etravirine <- function() {
     etalka ~ 1.393171 # Table 9, p. 18 (PDF p. 16): 'IIV estimate (CV%)' on KA = 174% (IIV SE 34% CV); omega^2 = log(1.74^2 + 1) = 1.393171
 
     # Residual error -- FDA review pp. 17-18 (PDF pp. 15-16), Table 9:
-    # additive on log-transformed data = proportional on linear scale
-    propSd <- 0.307; label("Proportional residual error (fraction)") # Table 9, p. 18 (PDF p. 16): 'Residual error Phase I (CV%)' = 30.7% (SE 2.0% CV)
+    # additive on log-transformed data, i.e. log-normal
+    expSd <- 0.307; label("Residual SD on the log scale (unitless)") # Table 9, p. 18 (PDF p. 16): 'Residual error Phase I (CV%)' = 30.7% (SE 2.0% CV)
   })
 
   model({
@@ -253,6 +253,6 @@ FDA_2012_etravirine <- function() {
 
     # Dose in mg, vc in L -> mg/L (= ug/mL); multiply by 1000 for ng/mL
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

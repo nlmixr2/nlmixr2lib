@@ -177,9 +177,9 @@ Ketema_2021_benzathine_benzylpenicillin_g <- function() {
     # Residual variability
     # ==========================================================================
     # Natural-log concentrations were modelled (Methods), so the additive
-    # log-scale residual is proportional on the linear scale.
-    propSd <- 0.37
-    label("Proportional residual error (fraction)") # Table 1: RV = 37% (bootstrap 36, 95% CI 28-42)
+    # log-scale residual is log-normal on the linear scale.
+    expSd <- 0.37
+    label("Residual SD on the log scale (unitless)") # Table 1: RV = 37% (bootstrap 36, 95% CI 28-42)
   })
 
   model({
@@ -200,6 +200,6 @@ Ketema_2021_benzathine_benzylpenicillin_g <- function() {
 
     # mg/L -> ng/mL
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

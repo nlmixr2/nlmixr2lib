@@ -81,7 +81,7 @@ The same information is available programmatically via the model's
 | corr(`t1/2,abs-1`, `t1/2,abs-2`) | -1, fixed -> encoded as -0.99 | Table 1, "r(t1/2, abs-1, t1/2, abs-2)" = -1 [FIX] |
 | corr(`t1/2,abs-2`, `V/F`) | -0.18 -> -0.1782 | Table 1, "r(t1/2, abs-2, V/F)"; bootstrap -0.105 (-0.65 to 0.466) |
 | corr(`t1/2,abs-1`, `V/F`) | +0.18 -> +0.1782 (derived) | Forced by the fixed r = -1 above |
-| `propSd` | 0.37 | Table 1, "RV (%)" = 37; bootstrap 36 (28-42); additive on the log scale = proportional |
+| `expSd` | 0.37 | Table 1, "RV (%)" = 37; bootstrap 36 (28-42); additive on the log scale = log-normal |
 | `d/dt(depot)`, `d/dt(transit1)`, `d/dt(central)` | n/a | Methods: "a single compartment ... with first order elimination ... and two sequential phases of absorption" (Hand 2019 Figure 1) |
 | `FFM` as size descriptor | reference 70 kg | Results: "Gender and BMI are required to estimate individual fat free mass, a key component of the PK model"; Table 1 units "per 70 kg" |
 | `Cc = 1000 * central / vc` | ng/mL | Dose in mg, V in L; Figure 2 axis in ng/mL |

@@ -84,10 +84,10 @@ table collects them.
 | `cov_crrt_cl` | 0.44 | Table 2, final model, theta_CRRT on CL = 0.44 (RSE 30%); Equation 1 |
 | `etalcl` | 0.19978 = log(0.471^2 + 1) | Table 2, IIV CL = 47.1 %CV |
 | `etalvp` | 0.17690 = log(0.44^2 + 1) | Table 2, IIV V2 = 44 %CV |
-| `propSd` | 0.473 | Table 2, residual unexplained variability = 47.3 %CV; Results, exponential error model |
+| `expSd` | 0.473 | Table 2, residual unexplained variability = 47.3 %CV; Results, exponential error model |
 | `cl <- exp(lcl + etalcl) * cov_crrt_cl^RRT_CRRT_STATUS` | | Equation 1: CL = 3.79 x 0.44^CRRT (CRRT = 1 when used, 0 otherwise) |
 | Two-compartment ODEs | | Results: "best fitted by a two-compartment model with IIV on CL and peripheral volume of distribution (V2)" |
-| `Cc ~ prop(propSd)` | | Results: "The RUV was best explained by an exponential error model" |
+| `Cc ~ lnorm(expSd)` | | Results: "The RUV was best explained by an exponential error model" |
 
 # Typical-value clearance (Equation 1)
 
@@ -586,7 +586,8 @@ stopifnot(all(abs(nca_res$pct_diff) < 1))
   supports this reading over reading the values as variances.
 * **Residual error.** The paper's exponential error model,
   Y = F x exp(EPS), fitted with FOCE-I to untransformed concentrations, is
-  encoded as a proportional error with SD 0.473 (the reported 47.3% CV).
+  encoded as a log-normal error with log-scale SD 0.473 (the reported 47.3%
+  CV).
   The PTA replication applies the residual error multiplicatively
   (`exp(rnorm(0, 0.473))`), as a NONMEM simulation of the exponential
   model does.

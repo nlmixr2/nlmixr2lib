@@ -317,10 +317,10 @@ Olofsen_2022_buprenorphine_fentanyl <- function() {
     etaiov_e0_5 ~ fixed(0.0064) # shared occasion variance (NONMEM SAME)
 
     # --- Residual error & Kalman-filter process noise (Tables 2 and 3) ---
-    propSd <- sqrt(0.019)
-    label("Proportional residual error SD on buprenorphine plasma concentration (fraction)") # Table 2: buprenorphine log-additive sigma^2 = 0.019 +/- 0.0023; sqrt(0.019) = 0.1378
-    propSd_fentanyl <- sqrt(0.021)
-    label("Proportional residual error SD on fentanyl plasma concentration (fraction)") # Table 2: fentanyl log-additive sigma^2 = 0.021 +/- 0.0028; sqrt(0.021) = 0.1449
+    expSd <- sqrt(0.019)
+    label("Log-scale residual SD on buprenorphine plasma concentration (unitless)") # Table 2: buprenorphine log-additive sigma^2 = 0.019 +/- 0.0023; sqrt(0.019) = 0.1378
+    expSd_fentanyl <- sqrt(0.021)
+    label("Log-scale residual SD on fentanyl plasma concentration (unitless)") # Table 2: fentanyl log-additive sigma^2 = 0.021 +/- 0.0028; sqrt(0.021) = 0.1449
 
     addSd_vent <- 1.37
     label("Measurement residual error SD sigma on minute ventilation in Occ1 (L/min)") # Table 3: sigma Occ1 = 1.37 +/- 0.12 L/min (9.1% RSE)
@@ -474,8 +474,8 @@ Olofsen_2022_buprenorphine_fentanyl <- function() {
     tau_noise <- exp(ltau_noise + etaltau_noise)
     sd_vent <- sqrt(sigma_vent^2 + sigma_nu_vent^2 * tau_noise / 2)
 
-    Cc ~ prop(propSd)
-    Cc_fentanyl ~ prop(propSd_fentanyl)
+    Cc ~ lnorm(expSd)
+    Cc_fentanyl ~ lnorm(expSd_fentanyl)
     vent ~ add(sd_vent)
   })
 }

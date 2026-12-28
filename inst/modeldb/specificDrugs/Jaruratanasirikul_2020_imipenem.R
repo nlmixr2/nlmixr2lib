@@ -245,8 +245,8 @@ Jaruratanasirikul_2020_imipenem <- function() {
     # Residual error: not reported. The individual fits minimised the sum of
     # squared log residuals (Methods equation), i.e. an exponential error
     # model, but no residual variance is given.
-    propSd <- fixed(0)
-    label("Proportional residual error; not reported in Jaruratanasirikul 2020 (fraction)")
+    expSd <- fixed(0)
+    label("Residual SD on the log scale; not reported in Jaruratanasirikul 2020 (unitless)")
   })
 
   model({
@@ -316,6 +316,6 @@ Jaruratanasirikul_2020_imipenem <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

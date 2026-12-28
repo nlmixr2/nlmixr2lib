@@ -83,8 +83,8 @@ Kang_2022_meropenem <- function() {
     etalvp ~ 0.17690 # Table 2 final model: IIV V2 44 %CV -> log(0.44^2 + 1)
 
     # Exponential residual error (Results) reported as 47.3 %CV; under FOCE-I on
-    # untransformed concentrations Y = F * exp(EPS) is a proportional error.
-    propSd <- 0.473; label("Proportional (exponential) residual error (fraction)") # Table 2 final model: RUV = 47.3 %CV (RSE 21%)
+    # untransformed concentrations Y = F * exp(EPS), which is log-normal.
+    expSd <- 0.473; label("Exponential residual error, SD on the log scale (unitless)") # Table 2 final model: RUV = 47.3 %CV (RSE 21%)
   })
   model({
     cl <- exp(lcl + etalcl) * cov_crrt_cl^RRT_CRRT_STATUS
@@ -101,6 +101,6 @@ Kang_2022_meropenem <- function() {
 
     # Dose in mg, volumes in L -> mg/L.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

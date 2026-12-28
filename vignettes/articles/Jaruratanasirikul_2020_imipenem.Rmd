@@ -78,7 +78,7 @@ the second is a random effect whose covariance is
 | `kdeg` | 0.015738084 /h | Supp 4 header comment and `kdegrade` line |
 | `etakdeg` (additive, SD 0.002668125 /h) | 7.118891e-06 | Supp 4 `kdegrade = 0.015738084 + fnRandomZ#*0.002668125` |
 | Delivery `Dose * exp(-kdeg * t) / TINF` | -- | Supp 4 `InfusionRate*exp(-kdegrade*MonitorQ)` |
-| `propSd` | fixed(0) | not reported |
+| `expSd` | fixed(0) | not reported |
 
 The rows of the Cholesky factor reproduce the published correlations: the
 log k12, log k21 and log kel rows of the implied correlation matrix match the
@@ -492,7 +492,7 @@ ten individual fits (9.78 L/h). The virtual cohort is not the study cohort
   log residuals (an exponential error structure), and the per-patient sums
   in Table 2 total 1.74 over about 110 samples, a pooled SD on the log scale
   near 0.16 if 4 parameters per patient are counted; that is a derived
-  figure, not a reported one, so `propSd` is `fixed(0)`.
+  figure, not a reported one, so `expSd` is `fixed(0)`.
 * **Infusion timing.** `TINF` must be set to the infusion length of the
   current dose on every record, and must not exceed the dosing interval.
 * **Simulation size and grid.** 200 patients per condition instead of
