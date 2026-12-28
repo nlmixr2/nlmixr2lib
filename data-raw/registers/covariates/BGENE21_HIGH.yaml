@@ -1,0 +1,24 @@
+names:
+- BGENE21_HIGH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject's baseline 21-gene type I IFN signature score is at or above
+  the paper-specified high/low cut-off, 0 = below cut-off.
+reference_category: 0 (low).
+source_aliases:
+- alias: GRNUM
+  note: '`GRNUM` -- used in `Volkova_2025_SLE_ifn_qsp.R` (Volkova 2025 Monolix code;
+    INVERTED, 1 = IFNGS-low, so `BGENE21_HIGH = 1 - GRNUM`).'
+  from: bullet
+example_models:
+- Almquist_2022_anifrolumab.R
+- Volkova_2025_SLE_ifn_qsp.R
+- Almquist_2026_anifrolumab.R
+notes: Pair with continuous `BGENE21` when the paper reports both. The high/low cut-off
+  is paper-specific (commonly the population median) and must be documented in `covariateData[[BGENE21_HIGH]]$notes`
+  for every model that uses this covariate. The maintainers chose `BGENE21_HIGH` (not
+  `IFNGS_HIGH`) so the link to the existing `BGENE21` register entry is explicit while
+  the binary nature stays visible in the column name.
+gloss: canonical for binary high-vs-low IFN-21-gene indicator
+section: Interferon / biomarker panels

@@ -1,0 +1,44 @@
+names:
+- ASSAY_LCMSMS
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator selecting between an LC-MS/MS (liquid chromatography
+  with tandem mass spectrometry) bioanalytical method and a NON-mass-spectrometric
+  chromatographic reference method, typically HPLC with UV or fluorescence detection.
+  1 = LC-MS/MS; 0 = the other chromatographic method. Per-sample (per-row) in pooled
+  datasets that span several source studies analysed at different laboratories or
+  in different eras. Used to switch the additive and/or proportional residual-error
+  magnitudes, LC-MS/MS generally giving the lower LLOQ and the better precision of
+  the two.
+reference_category: 0 (the non-LC-MS/MS chromatographic assay). **Note the orientation
+  is the MIRROR of the `IMMUNOASSAY` / `RIA_ASSAY` siblings**, which take LC-MS/MS
+  as their 0 reference and flag the legacy method with 1. The reference here is the
+  older method in both families; what changes is which method the canonical is NAMED
+  for. Record the direction explicitly in `covariateData[[ASSAY_LCMSMS]]$notes` so
+  a data assembler cannot invert it.
+source_aliases:
+- alias: ASSY
+  note: '`ASSY` / `ASSY1` / `ASSY0` -- Xu 2017 supplementary Table S2, whose two additive
+    residual variances are footnoted "Residual error parameter for the study that
+    used LC/MS/MS assay" (ASSY1) and "Residual error parameter for studies that did
+    not use the LC/MS/MS assay" (ASSY0). Same orientation as the canonical.'
+  from: bullet
+example_models:
+- Xu_2017_daptomycin.R
+- Kloosterboer_2020_pipamperone.R
+- Langenhorst_2020_busulfan.R
+- Langenhorst_2020_busulfan_empirical.R
+notes: Use this canonical when BOTH arms of the contrast are chromatographic and the
+  paper names LC-MS/MS as the distinguishing method. When the comparator is an immunoassay
+  use `IMMUNOASSAY` (MEIA / CMIA / EMIT / ELISA / generic) or `RIA_ASSAY` (radioimmunoassay)
+  instead -- those two already encode LC-MS/MS as their reference level and adding
+  this column alongside them would double-code the same contrast. When the comparator
+  is a study identity rather than a named method, the `STUDY_<id>` family is the better
+  fit; use this one only when the paper attributes the residual-error split to the
+  ANALYTICAL METHOD. Where the non-LC-MS/MS method is named precisely enough to matter
+  (HPLC-UV vs HPLC-fluorescence, and its validated range) record it per model. In
+  a prospective all-LC-MS/MS dataset set `ASSAY_LCMSMS = 1` for every row and the
+  second residual parameter becomes non-identifiable.
+gloss: canonical for LC-MS/MS vs other-chromatographic bioanalytical method indicator
+section: Formulation / assay / study

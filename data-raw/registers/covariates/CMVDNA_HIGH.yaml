@@ -1,0 +1,32 @@
+names:
+- CMVDNA_HIGH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = baseline plasma cytomegalovirus DNA concentration in the HIGH stratum,
+  0 = the very-low or low stratum. Baseline viral load is the standard measure of
+  infection burden at treatment start and a strong determinant of how long clearance
+  takes.
+reference_category: 0 (very low / low baseline CMV DNA, pooled -- Sun 2025 Table S3
+  states the reference as "a very low/low level of CMV DNA at baseline").
+example_models:
+- Sun_2025_maribavir_cmv_clearance_wk8.R
+- Sun_2025_maribavir_renal_disorder.R
+- Song_2024_maribavir_cmv_clearance_wk16.R
+- Song_2024_maribavir_te_resistance.R
+notes: 'The HIGH threshold is **`>= 9100 IU/mL`**, stated in the Sun 2025 Table S3
+  footnote a; the SOLSTICE trial''s pooled ''intermediate/high'' stratum used by Song
+  2024 is the same cut (Avery 2022 Clin Infect Dis, the SOLSTICE primary: low < 9100,
+  intermediate >= 9100 to < 91 000, high >= 91 000 IU/mL), so this column also carries
+  that stratum. SOLSTICE''s own ''High'' (>= 91 000 IU/mL) is the nested `CMVDNA_VHIGH`,
+  NOT this column -- the same word names different cut-points in the two trials; a
+  downstream user applying this column to another cohort must check that the source
+  assay and threshold match, because CMV DNA thresholds are assay- and guideline-dependent.
+  The source''s three-level stratification (very low / low / high; 71, 127 and 39
+  of 238 subjects respectively per Table S2) is collapsed to a binary in every fitted
+  model, with very-low and low pooled into the reference -- so this single indicator
+  carries the whole published covariate and no `CMVDNA_LOW` sibling is needed for
+  these models. A future paper fitting the three levels separately should register
+  the decomposed set rather than overloading this name. Scope: specific.'
+gloss: canonical for high baseline plasma CMV DNA load indicator
+section: Infectious disease

@@ -1,0 +1,28 @@
+names:
+- STUDY_APPRAISE1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the observation record comes from APPRAISE-1, the global phase II
+  apixaban study in subjects with acute coronary syndrome (Alexander 2009, Circulation
+  119:2877-2885; 951 subjects, 2.5 and 10 mg b.i.d. and 10 and 20 mg q.d. for 26 weeks,
+  random samples at weeks 3 and 26); 0 = otherwise. A record-level study-design property,
+  not a subject-level covariate.
+reference_category: 0. Paired with `STUDY_ARISTOTLE`; both indicators 0 selects the
+  pooled stratum of the eight phase I healthy-volunteer studies plus the Japan NVAF
+  phase II and Japan ACS phase II studies.
+source_aliases:
+- alias: STUDYID
+  note: '`STUDYID` value 23 -- the Cirincione 2018 control-stream branch `IF (STUDYID.EQ.23)
+    W=THETA(22)`.'
+  from: bullet
+example_models:
+- Cirincione_2018_apixaban.R
+- Cirincione_2018_apixaban_asian_subgroups.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family, named for the
+  trial acronym rather than a phase number because the apixaban programme contributes
+  three phase II studies with materially different residual magnitudes, so a `STUDY_APIXABAN_PHASE2`
+  name would be ambiguous. Distinct from APPRAISE-2, a separate and larger phase III
+  ACS trial that contributed no records to this analysis.
+gloss: canonical for the APPRAISE-1 phase II acute coronary syndrome study indicator
+section: Formulation / assay / study
