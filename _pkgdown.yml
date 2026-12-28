@@ -5820,10 +5820,16 @@ navbar:
         href: articles/LopezArguello_2023_pbp_binding_pseudomonas.html
       - text: "Ertugliflozin (Fediuk 2021)"
         href: articles/Fediuk_2021_ertugliflozin.html
+      - text: "Ertugliflozin auc (Marshall 2021)"
+        href: articles/Marshall_2021_ertugliflozin.html
       - text: "Ertugliflozin china (Fediuk 2021b)"
         href: articles/Fediuk_2021b_ertugliflozin_ethnicity.html
+      - text: "Ertugliflozin cmax (Marshall 2021)"
+        href: articles/Marshall_2021_ertugliflozin.html
       - text: "Ertugliflozin esea (Fediuk 2021b)"
         href: articles/Fediuk_2021b_ertugliflozin_ethnicity.html
+      - text: "Ertugliflozin ugt1a9 auc (Marshall 2021)"
+        href: articles/Marshall_2021_ertugliflozin.html
       - text: "Ervogastat (Hughes 2025)"
         href: articles/Hughes_2025_ervogastat_clesacostat.html
       - text: "Ervogastat clesacostat liverfat (Hughes 2025)"
@@ -20515,6 +20521,7 @@ articles:
   - articles/Marques_2024_salbutamol
   - articles/Marques_2025_salbutamol
   - articles/MarquezMegias_2023_adalimumab
+  - articles/Marshall_2021_ertugliflozin
   - articles/Marsot_2017_rifampicin
   - articles/MarstrandJoergensen_2024_levetiracetam
   - articles/Martial_2016_caspofungin

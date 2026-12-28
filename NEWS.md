@@ -46,7 +46,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Chapuis 2021 doxycycline ([doi:10.3390/ani11072047](https://doi.org/10.3390/ani11072047)) -- healthy adult female donkeys given 10 mg/kg intragastrically every 12 h.
+- Add Marshall 2021 ertugliflozin dose-proportionality (AUC, Cmax) and UGT1A9-genotype AUC models ([doi:10.1002/jcph.1866](https://doi.org/10.1002/jcph.1866)) -- healthy adults in 25 pooled phase 1 studies.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 

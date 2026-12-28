@@ -1,0 +1,22 @@
+names:
+- SNP_UGT1A9_RS3832043_HET
+type: binary
+scope: general
+units: (binary)
+description: 'Binary genotype indicator for the *UGT1A9* \*1b -118(dT)9>10 promoter
+  insertion (rs3832043; previously called *UGT1A9* \*22). 1 = heterozygous (9/10);
+  0 = otherwise (the union of 9/9 wild type and 10/10 homozygous-variant carriers,
+  the latter flagged by the paired `SNP_UGT1A9_RS3832043_HOM`). Time-fixed per subject
+  (germline genotype).'
+reference_category: 0 (9/9 wild type, when paired with `SNP_UGT1A9_RS3832043_HOM`
+  = 0).
+source_aliases:
+- alias: RS43
+  note: '`RS43` -- three-level column in `Marshall_2021_ertugliflozin_ugt1a9_auc.R`
+    coded 0 = 9/9, 1 = 10/10, 2 = 9/10; `SNP_UGT1A9_RS3832043_HET = (RS43 == 2)`.'
+  from: bullet
+example_models:
+- Marshall_2021_ertugliflozin_ugt1a9_auc.R
+notes: Paired with `SNP_UGT1A9_RS3832043_HOM`; at most one of the two is 1.
+gloss: canonical for UGT1A9 *1b heterozygote indicator
+section: Pharmacogenomic SNPs

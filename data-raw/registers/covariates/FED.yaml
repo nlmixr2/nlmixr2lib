@@ -26,6 +26,7 @@ example_models:
 - Maccecchini_2024_posiphen.R
 - Turk_2023_metformin.R
 - Kitagawa_2021_camostat.R
-- Schmith_2015_alitretinoin_triglyceride.R
+- Marshall_2021_ertugliflozin_auc.R
+- Marshall_2021_ertugliflozin_cmax.R
 gloss: canonical for fed-vs-fasted dose-record indicator
 section: Formulation / assay / study

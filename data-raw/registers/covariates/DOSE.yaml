@@ -54,7 +54,9 @@ example_models:
 - Gupta_1999_oxybutynin_drymouth_study1.R
 - Gupta_1999_oxybutynin_drymouth_study2.R
 - Turk_2023_metformin.R
-- Gallant_2021_thiamine.R
+- Marshall_2021_ertugliflozin_auc.R
+- Marshall_2021_ertugliflozin_cmax.R
+- Marshall_2021_ertugliflozin_ugt1a9_auc.R
 notes: 'Reference: used with power scaling `(DOSE / ref)^exponent` for use case (a),
   or directly inside derived-exposure expressions for use case (b). Reference values
   observed: 600 mg in `Zheng_2016_sifalimumab.R` (middle of the 200/600/1200 mg phase
