@@ -1,0 +1,21 @@
+names:
+- CONMED_SILYMARIN
+type: binary
+scope: specific
+units: (binary)
+description: Concomitant silymarin (milk thistle, Silybum marianum) co-therapy at
+  the PK observation.
+reference_category: 0 (no concomitant silymarin)
+source_aliases:
+- alias: SLM
+  note: '`SLM` -- source spelling in `Jiao_2009_sirolimus.R`; no value transformation.'
+  from: bullet
+example_models: Jiao_2009_sirolimus.R
+notes: '1 = subject is receiving silymarin co-therapy at the PK record, 0 = no concomitant
+  silymarin. In Jiao 2009 silymarin was prescribed in patients with abnormal liver-function
+  indices (all 15 silymarin-treated subjects had elevated ALT), so the modelled effect
+  reflects combined hepatic impairment + silymarin CYP3A4 / P-gp inhibition. Multiplicative
+  power-form effect on CL/F: cl_eff *= 0.65^CONMED_SILYMARIN, i.e. ~35% reduction
+  in apparent sirolimus CL/F.'
+gloss: canonical for concomitant silymarin co-therapy at the PK observation
+section: Pregnancy / hormonal status

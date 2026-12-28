@@ -86,8 +86,7 @@ Schmid_2017_nintedanib <- function() {
       type = "binary",
       reference_category = "0 (ECOG = 0; ~22.6% of Schmid 2017 cohort).",
       notes = "Time-fixed baseline. Effect on BIBF 1202 F2: F2 = ... * 1.16^ECOG_GE1 per Schmid 2017 Online Resource Table S5 (theta_ECOG = 1.16, RSE 4.16%). IPF patients have ECOG missing (Schmid 2017 Table 2 'Missing (due to IPF indication)' 342, 28.7%); in the source model these are pooled with ECOG = 0 reference.",
-      source_name = "ECOG (ECOG_GE1 = as.integer(ECOG >= 1); for IPF cohort with ECOG missing, ECOG_GE1 = 0).",
-      reference = 0
+      source_name = "ECOG (ECOG_GE1 = as.integer(ECOG >= 1); for IPF cohort with ECOG missing, ECOG_GE1 = 0)."
     ),
     LDH = list(
       description = "Serum lactate dehydrogenase. Hockey-stick effect on BIBF 1202 F2 with estimated breakpoint at 688 U/L; flat above the breakpoint.",

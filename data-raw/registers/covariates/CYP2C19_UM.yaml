@@ -1,0 +1,37 @@
+names:
+- CYP2C19_UM
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject is a CYP2C19 ultrarapid metabolizer (carrier of the gain-of-function
+  `*17` allele without a loss-of-function allele: `*1/*17` or `*17/*17`); 0 = any
+  other CYP2C19 phenotype (EM, IM or PM). Time-fixed per subject (germline genotype-derived
+  phenotype). Paired with `CYP2C19_IM` and `CYP2C19_PM` to encode the four-level UM
+  / EM (reference, all three indicators 0) / IM / PM phenotype with three mutually
+  exclusive binary indicators.'
+reference_category: 0 (EM, IM or PM phenotype). With `CYP2C19_IM = 0` and `CYP2C19_PM
+  = 0` the reference is the extensive-metabolizer (`*1/*1`) phenotype.
+source_aliases:
+- alias: UM
+  note: '`UM` -- Xu 2020 (Methods ''In liver'' and Table 3 footnote b: UM = `*1/*17`
+    and `*17/*17`, CYP2C19 activity 1.58-fold of EM).'
+  from: bullet
+- alias: G5
+  note: '`G5` (genotype `*17/*17`) -- Gawronska-Szklarz 2012 (Methods covariate equation
+    and Table 3; `*1/*17` had its own covariate G2 removed by backward elimination,
+    so it is coded 0 rather than `CYP2C19_RM = 1`).'
+  from: bullet
+example_models:
+- Xu_2020_clopidogrel_pbpk.R
+- Chang_2024_mavacamten.R
+- Li_2017_voriconazole.R
+- GawronskaSzklarz_2012_pantoprazole.R
+notes: The paired UM companion that the `CYP2C19_IM` Notes anticipated for a paper
+  that resolves UM separately. When a model uses `CYP2C19_UM`, the `CYP2C19_IM` /
+  `CYP2C19_PM` reference narrows from the pooled EM/UM of Zhao 2018 to EM alone; record
+  that in the model's `covariateData` reference categories. Distinct from the rapid-metabolizer
+  (`*1/*17` only) grouping of CPIC 2022, which some papers split from `*17/*17` ultrarapid
+  metabolizers -- a paper that separates the two should register a `CYP2C19_RM` companion
+  rather than overload this flag.
+gloss: canonical for CYP2C19 ultrarapid-metabolizer phenotype indicator
+section: Pharmacogenomic SNPs

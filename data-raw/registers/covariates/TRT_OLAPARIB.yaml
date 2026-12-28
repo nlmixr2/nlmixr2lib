@@ -1,0 +1,29 @@
+names:
+- TRT_OLAPARIB
+- TRT_AZD0156
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment-arm indicators: `TRT_OLAPARIB` = 1 when the regimen
+  includes the PARP inhibitor olaparib; `TRT_AZD0156` = 1 when it includes the ATM
+  inhibitor AZD0156; 0 otherwise. Time-fixed per subject, at the dose and schedule
+  of the source study.'
+reference_category: '0 (regimen without that inhibitor). In the founding model the
+  two are mutually exclusive: olaparib and AZD0156 were studied in separate experiments.'
+source_aliases:
+- alias: PARP
+  note: '`PARP` -- Hodson 2023 NONMEM Code S1 flag for olaparib 100 mg/kg PO daily
+    for 21 days (`TRT` 3, 6 -> 1).'
+  from: bullet
+- alias: ATM1
+  note: '`ATM1` -- Hodson 2023 NONMEM Code S1 flag for AZD0156 2.5 mg/kg PO daily
+    for 21 days (`TRT` 4.5, 7 -> 1).'
+  from: bullet
+example_models: Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse.R
+notes: 'Specific scope. Members of the `TRT_<INN>` family; AZD0156 has no INN, so
+  its development code is used. Distinct from `CONMED_<INN>` (a co-medication alongside
+  some other modelled drug) and from `DOSE_AZD7648_MGKGD` (a dose-amount covariate):
+  here the inhibitor is part of the modelled regimen and enters only as present or
+  absent, because every source study used one dose level.'
+gloss: canonical for DNA-damage-response-inhibitor treatment-arm indicators
+section: Formulation / assay / study

@@ -1,0 +1,36 @@
+names:
+- SCORE_BCVA
+type: continuous
+scope: general
+units: ETDRS letters
+description: 'Best-corrected visual acuity score measured on the Early Treatment Diabetic
+  Retinopathy Study (ETDRS) chart, expressed as the number of letters read correctly
+  (0-100; higher values = better vision). Used as a baseline severity covariate in
+  ophthalmology PK/PD models of anti-VEGF treatment. Units: 0-100.'
+source_aliases:
+- alias: BCVA
+  note: '`BCVA` -- prior canonical name (pre-2026-06-19 standardization audit).'
+  from: bullet
+- alias: BVA
+  note: '`BVA` (baseline visual acuity) -- used in `Mulyukov_2018_ranibizumab.R`.'
+  from: bullet
+- alias: BLVA
+  note: '`BLVA` (baseline visual acuity) -- Mulyukov 2026 supplement page 3.'
+  from: bullet
+example_models:
+- Mulyukov_2018_ranibizumab.R
+- Luu_2022_antiVegf_mbma.R
+- Mulyukov_2026_brolucizumab.R
+notes: 'Reference: used as a baseline input to set the initial condition of an indirect-response
+  SCORE_BCVA state or as a power-form effect on response parameters. Reference values
+  observed: 55 letters (Mulyukov 2018 narrative: mean study-population baseline SCORE_BCVA);
+  56.4 letters (Luu 2022: median of the 55 arm-average baselines). Ophthalmology-specific.
+  Baseline-only in Mulyukov 2018 (carried once per subject and used only as the starting
+  SCORE_BCVA for the indirect-response model) and in Luu 2022 (one value per trial
+  arm). Canonical name drops the `B` prefix to match the `SCORE_EASI` / `AGE` / `WT`
+  / `ALB` pattern (baseline-vs-time-varying status recorded in `covariateData[[SCORE_BCVA]]$notes`).
+  Promoted to `general` scope when `Luu_2022_antiVegf_mbma.R`, the second ophthalmology
+  model, adopted the name. Distinct from `BCVA_LOGMAR_BETTER_EYE` / `BCVA_LOGMAR_WORSE_EYE`,
+  which carry visual acuity per eye on the logMAR scale (higher = worse).'
+gloss: canonical for best-corrected visual acuity
+section: Disease severity scores
