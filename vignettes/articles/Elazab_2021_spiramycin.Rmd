@@ -1,0 +1,348 @@
+---
+title: "Spiramycin PK/PD against Mycoplasma synoviae in chickens (Elazab 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Spiramycin PK/PD against Mycoplasma synoviae in chickens (Elazab 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Elazab 2021 studies **spiramycin**, a 16-membered macrolide, against
+*Mycoplasma synoviae*, the cause of infectious synovitis in poultry. Healthy
+broiler chickens received a single 17 mg/kg dose intravenously or orally, and
+plasma sampled after the oral dose was inoculated ex vivo with
+*M. synoviae* strain MS WVU-1853 and incubated for 24 h. The 24 h change in
+the count (`E`, log10 CFU/mL) was related to the PK/PD index AUC24h/MIC with
+an inhibitory sigmoid Emax model fitted in WinNonlin (Eq 2):
+
+`E = E0 - Emax * C^gamma / (C^gamma + EC50^gamma)`
+
+The plasma PK was analysed only non-compartmentally (Table 1) and the tissue
+residue depletion only by withdrawal-time regression (Table 3, Figure 5), so
+the ex vivo PK/PD-integration model is the only model the paper supports. It
+is packaged as `Elazab_2021_spiramycin`. Exposure enters as the covariate
+`AUC_SPIRAMYCIN`, divided by the model parameter `mic` (0.0625 ug/mL). Each ex
+vivo sample holds one fixed concentration `C` for the 24 h incubation, so
+`AUC_SPIRAMYCIN = 24 * C` (Section 4.10). The output `Cc` is the predicted 24 h
+change `E` in log10 CFU/mL (negative = reduction).
+
+* Article: <https://doi.org/10.3390/pathogens10101238>
+* No erratum or correction was found on Europe PMC (checked 2026-12-28).
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Elazab_2021_spiramycin"))
+p <- as.list(mod$theta)
+e0 <- p$e0
+imax <- exp(p$limax)
+ec50 <- exp(p$lec50)
+hill <- exp(p$lhill)
+mic <- p$mic
+```
+
+# Population
+
+The plasma donors were the six chickens of the oral PK group (3 female,
+3 male), healthy Hubbard broilers about 4 weeks old weighing 1-1.5 kg, given
+17 mg/kg spiramycin by crop gavage (Sections 4.2-4.3). Their plasma at 0, 0.5,
+0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 15, 24 and 36 h after the dose held mean
+spiramycin concentrations of 0 to 4.78 ug/mL (Section 2.3). Each sample was
+inoculated with about 10^7 CFU/mL of *M. synoviae* MS WVU-1853 (MIC
+0.0625 ug/mL) and incubated for 24 h (Sections 4.7-4.8). Spiramycin was 34.6%
+bound to chicken plasma proteins.
+
+No covariate other than the exposure enters the model, so no virtual cohort is
+needed. Every simulation below is a deterministic typical-value solve.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Sigmoid Emax equation | `E = E0 - Emax*C^gamma/(C^gamma + EC50^gamma)` | Section 4.10, Eq 2 |
+| `e0` (E0) | 0.32 log10 CFU/mL | Table 2 |
+| `imax` (Emax) | 10.13 log10 CFU/mL | Table 2 |
+| `ec50` (EC50) | 1241.46 h | Table 2 |
+| `hill` (gamma) | 0.638 | Not printed; digitised from Figure 4 (below) |
+| `mic` | 0.0625 ug/mL | Section 2.3; Abstract |
+| AUC24h = 24 h x plasma concentration | -- | Section 4.10 |
+| Ex vivo plasma concentrations | 0-4.78 ug/mL | Section 2.3 |
+| Targets E = 0 / -2 / -3 / -4 | 10 / 185 / 405 / 780 h | Table 2; Section 2.4 |
+| Daily doses for those targets | 0.84 / 15.60 / 34.18 / 65.83 mg/kg | Section 2.4; Eq 3 |
+| Clearance, bioavailability, unbound fraction | 0.68 L/h/kg, 77.18%, 65.4% | Table 1; Section 2.2; Discussion |
+| R2 of the fit | 0.9628 | Discussion |
+| `addSd` | 0 (fixed) | Not reported |
+
+# Checks on the source
+
+## The index is 24 h times the sample concentration over the MIC
+
+Multiplying the 14 ex vivo plasma concentrations by 24 h and dividing by the
+MIC gives index values from 0 to 1835.52 h, the span of the observed points in
+Figure 4 (the rightmost circle, the 2 h sample at Cmax, sits just short of
+the 2000 h tick).
+
+```{r index}
+ex_vivo <- tibble::tibble(
+  sample_time = c(0, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 15, 24, 36),
+  conc = c(0, 0.98, 1.44, 2.07, 3.24, 4.78, 3.36, 1.88, 1.24, 0.82, 0.48, 0.34, 0.13, 0.04)
+) |>
+  dplyr::mutate(auc24 = 24 * conc, aucmic = auc24 / mic)
+stopifnot(abs(max(ex_vivo$aucmic) - 1835.52) < 1e-6)
+ex_vivo |>
+  dplyr::rename(
+    "Sampling time after dose (h)" = sample_time,
+    "Plasma spiramycin (ug/mL)" = conc,
+    "AUC24h (h*ug/mL)" = auc24,
+    "AUC24h/MIC (h)" = aucmic
+  ) |>
+  knitr::kable(caption = "Ex vivo exposures of Section 2.3 expressed as the model covariate and index.")
+```
+
+## The Hill coefficient
+
+Table 2 lists E0, Emax, EC50 and the four target indices but has no row for
+gamma. Two independent sources pin it. First, the fitted "Predicted" curve of
+Figure 4 was digitised by the maintainers (axes calibrated on the gridlines
+at 185, 405 and 780 h and at E = 0, -2, -3 and -4); with the Table 2 values of
+E0, Emax and EC50 held fixed, a least-squares fit to the digitised curve gives
+gamma = 0.638. Second, each printed target index can be inverted for gamma:
+
+`gamma = log(f / (1 - f)) / log(C / EC50)`, with `f = (E0 - E) / Emax`.
+
+```{r hill}
+gamma_from_target <- function(C, E) {
+  f <- (e0 - E) / imax
+  log(f / (1 - f)) / log(C / ec50)
+}
+gam <- tibble::tibble(
+  E = c(0, -2, -3, -4),
+  target = c(10, 185, 405, 780)
+) |>
+  dplyr::mutate(gamma = gamma_from_target(target, E))
+gam |>
+  dplyr::mutate(gamma = round(gamma, 4)) |>
+  dplyr::rename("Target E (log10 CFU/mL)" = E, "Table 2 AUC24h/MIC (h)" = target, "Implied gamma" = gamma) |>
+  knitr::kable(caption = "Hill coefficient implied by each Table 2 target, with E0, Emax and EC50 at their Table 2 values.")
+stopifnot(all(abs(gam$gamma[2:4] - hill) < 0.005))
+```
+
+The three bactericidal targets agree with the digitised value to within 0.004.
+The bacteriostatic target (E = 0 at 10 h) implies a larger gamma, but it is
+the only target near the steep foot of the curve, where E changes by about
+0.1 log10 CFU/mL per h of index: the packaged model reaches E = 0 at 5.8 h,
+and the printed 10 h is consistent with the targets having been read to the
+nearest 5 h.
+
+## Target indices and daily doses
+
+```{r targets}
+target_index <- function(E) {
+  f <- (e0 - E) / imax
+  ec50 * (f / (1 - f))^(1 / hill)
+}
+cl <- 0.68 # L/h/kg, Table 1 (IV Cl_obs)
+fu <- 0.654 # unbound fraction, Section 2.2 / Discussion
+f_oral <- 0.7718 # Table 1
+targets <- tibble::tibble(
+  effect = c("Bacteriostatic (E = 0)", "Bactericidal (E = -2)", "Bactericidal (E = -3)", "Elimination (E = -4)"),
+  E = c(0, -2, -3, -4),
+  published_index = c(10, 185, 405, 780),
+  published_dose = c(0.84, 15.60, 34.18, 65.83)
+) |>
+  dplyr::mutate(
+    model_index = target_index(E),
+    # Eq 3: dose per day = (AUC24h/MIC) * MIC * CL(per h) / (fu * F).
+    # AUC24h * CL is the amount cleared over the 24 h interval, so no
+    # further factor of 24 enters.
+    eq3_dose = published_index * mic * cl / (fu * f_oral),
+    model_dose = model_index * mic * cl / (fu * f_oral)
+  )
+targets |>
+  dplyr::transmute(
+    effect, published_index,
+    model_index = round(model_index, 1),
+    published_dose,
+    eq3_dose = round(eq3_dose, 2),
+    model_dose = round(model_dose, 2)
+  ) |>
+  dplyr::rename(
+    "Effect" = effect,
+    "Published AUC24h/MIC (h)" = published_index,
+    "Packaged model (h)" = model_index,
+    "Published dose (mg/kg/day)" = published_dose,
+    "Eq 3 on published index" = eq3_dose,
+    "Eq 3 on packaged index" = model_dose
+  ) |>
+  knitr::kable(caption = "Table 2 target indices and Section 2.4 daily doses against the packaged model.")
+stopifnot(
+  # Bactericidal targets reproduced to 1%.
+  all(abs(targets$model_index[2:4] / targets$published_index[2:4] - 1) < 0.01),
+  # Eq 3 applied to the printed targets returns the printed doses to 0.5%.
+  all(abs(targets$eq3_dose / targets$published_dose - 1) < 0.005)
+)
+```
+
+Eq 3 reproduces the paper's doses from its own breakpoints with the IV
+clearance (0.68 L/h/kg), the unbound fraction (65.4%) and the oral
+bioavailability (77.18%), which confirms that the doses use the same index
+convention as the model. The recommended 15.6 mg/kg/day is the E = -2
+(99% kill) dose.
+
+# Replicate Figure 4
+
+The packaged model is solved over a grid of index values by supplying
+`AUC_SPIRAMYCIN = MIC * index`. The red circles mark the 14 ex vivo samples on
+the model curve (their observed E values are plotted in Figure 4 but not
+printed); the crosses are points read by the maintainers from the published
+fitted line.
+
+```{r fig4}
+solve_index <- function(values) {
+  # One subject with one record per index value: the model is algebraic, so
+  # each record's covariate gives its own prediction, and a single subject
+  # avoids rxode2's multi-subject-without-omega warning.
+  ev <- data.frame(id = 1L, time = seq_along(values), evid = 0, amt = NA_real_)
+  ev$AUC_SPIRAMYCIN <- values * mic
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(nrow(out) == length(values), !anyNA(out$Cc))
+  out$Cc
+}
+
+fig4_read <- tibble::tribble(
+  ~x, ~y,
+  51.4, -0.852, 100.4, -1.372, 198.4, -2.094, 400.4, -2.989, 599.4, -3.596,
+  801.4, -4.029, 1199.4, -4.693, 1600.4, -5.155, 1949.4, -5.458
+)
+fig4_read$pred <- solve_index(fig4_read$x)
+stopifnot(max(abs(fig4_read$pred - fig4_read$y)) < 0.1)
+
+grid <- c(0, seq(0.5, 2000, length.out = 400))
+curve <- tibble::tibble(x = grid, E = solve_index(grid))
+ex_vivo$E <- solve_index(ex_vivo$aucmic)
+
+ggplot(curve, aes(x, E)) +
+  geom_hline(yintercept = c(0, -2, -3, -4), colour = "grey70") +
+  geom_vline(xintercept = c(185, 405, 780), colour = "grey70") +
+  geom_line(colour = "blue") +
+  geom_point(data = ex_vivo, aes(aucmic, E), shape = 1, colour = "red", size = 2.5) +
+  geom_point(data = fig4_read, aes(x, y), shape = 4, size = 1.8) +
+  labs(x = "AUC24h/MIC (h)", y = "E (log10 CFU/mL difference)") +
+  coord_cartesian(ylim = c(-6, 2)) +
+  theme_bw()
+```
+
+Replicates Figure 4 of Elazab 2021: the packaged curve passes through the
+points read from the published fitted line to within
+`r signif(max(abs(fig4_read$pred - fig4_read$y)), 2)` log10 CFU/mL.
+
+## Effect of each ex vivo sample
+
+```{r per-sample}
+ex_vivo |>
+  dplyr::transmute(sample_time, conc, aucmic, E = round(E, 2)) |>
+  dplyr::rename(
+    "Sampling time after dose (h)" = sample_time,
+    "Plasma spiramycin (ug/mL)" = conc,
+    "AUC24h/MIC (h)" = aucmic,
+    "Predicted 24 h change (log10 CFU/mL)" = E
+  ) |>
+  knitr::kable(caption = "Predicted 24 h change in the M. synoviae count for each ex vivo plasma sample.")
+```
+
+Section 2.3 states that samples taken 0.5-8 h after the dose reduced the count
+by at least 3 log10 CFU/mL and samples taken at 12-36 h by at most 2. The
+model places the 12-36 h samples at or above -2 and the 0.75-6 h samples below
+-3. The 0.5 h and 8 h samples (indices 376 and 315 h) are predicted at about
+-2.9 and -2.7; the observed circles of Figure 4 at those indices lie at the
+same levels (about -2.85 and -2.6 read from the figure), so it is the text,
+not the fit, that rounds these two samples to 3 log10 CFU/mL.
+
+# PKNCA: the oral profile behind the covariates
+
+The model takes the ex vivo exposure as a covariate. The chunk below runs
+PKNCA on the mean oral plasma profile of Section 2.3 (the concentrations that
+were fed to the ex vivo assay) and compares it with the oral NCA of Table 1.
+Table 1 reports means of the six individual NCA results, whereas this is the
+NCA of the mean profile, so close but not exact agreement is expected.
+
+```{r pknca}
+conc <- ex_vivo |>
+  dplyr::transmute(id = 1L, treatment = "oral 17 mg/kg", time = sample_time, Cc = conc)
+stopifnot(!anyNA(conc$Cc), all(conc$Cc >= 0))
+dose <- data.frame(id = 1L, treatment = "oral 17 mg/kg", time = 0, amt = 17)
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose, amt ~ time | treatment + id)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE),
+  options = list(auc.method = "lin up/log down")
+)
+o_nca <- PKNCA::pk.nca(o_data)
+
+ref <- data.frame(
+  treatment = "oral 17 mg/kg",
+  cmax = 4.78, tmax = 2.00, auclast = 23.11, half.life = 6.25
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  o_nca, ref,
+  by = "treatment", params = c("cmax", "tmax", "auclast", "half.life"), tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "NCA of the Section 2.3 mean oral profile against Elazab 2021 Table 1 (oral column, reference).")
+```
+
+```{r pknca-check}
+res <- as.data.frame(o_nca) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast"))
+auc_mean <- res$PPORRES[res$PPTESTCD == "auclast"]
+stopifnot(
+  res$PPORRES[res$PPTESTCD == "cmax"] == 4.78,
+  res$PPORRES[res$PPTESTCD == "tmax"] == 2,
+  abs(auc_mean / 23.11 - 1) < 0.1
+)
+```
+
+Cmax and Tmax match Table 1 exactly and AUC0-last of the mean profile is
+`r round(auc_mean, 2)` h*ug/mL against the mean of the individual values,
+23.11 h*ug/mL. The half-life of a mean profile is not expected to equal the
+mean of individual half-lives.
+
+# Assumptions and deviations
+
+* **Hill coefficient digitised.** Table 2 omits gamma. The packaged value,
+  0.638, was digitised by the maintainers from the fitted curve of Figure 4
+  with E0, Emax and EC50 held at the Table 2 values; it is confirmed by the
+  gamma implied by each of the three bactericidal targets of Table 2
+  (0.638, 0.641, 0.638). The exact WinNonlin estimate would have to come from
+  the authors.
+* **Table 2 units.** Table 2 gives the units of E0 and Emax as "CFU/mL" and of
+  "Emax-E0" as "h"; from Eq 2 and Figure 4 they are all changes in log10
+  CFU/mL. "Emax-E0" (9.81) is the magnitude of the effect at saturating
+  exposure, `E0 - Emax = -9.81`, and is not a separate parameter.
+* **Bacteriostatic target.** The packaged model reaches E = 0 at an index of
+  5.8 h against the printed 10 h; the curve is steep there and the printed
+  targets appear rounded to 5 h.
+* **No PK model.** The plasma PK was analysed only non-compartmentally, so
+  exposure is a covariate. A user applying the model to a new regimen must
+  supply an AUC24h (24 h times a static ex vivo concentration, or a 24 h
+  plasma AUC under the paper's assumption that the two are interchangeable).
+* **Other indices and the residue study not packaged.** The paper reports that
+  AUC24h/MIC correlated best with the effect but gives no parameters for any
+  other index. The tissue residue depletion (Table 3) was analysed by the
+  WT 1.4 withdrawal-time regression, whose coefficients are not printed.
+* **No variability.** No between-sample variability or residual error was
+  reported; there are no etas and `addSd` is fixed at 0.
+* **Single strain.** The MIC and the fit refer to one *M. synoviae* strain
+  (MS WVU-1853); the authors note that strains differ in susceptibility.
+  Changing `mic` re-targets the index but assumes the same exposure-response
+  shape.
