@@ -16028,6 +16028,8 @@ navbar:
         href: articles/Padari_2016_vancomycin.html
       - text: "Vancomycin (Parasuraman 2021)"
         href: articles/Parasuraman_2021_vancomycin.html
+      - text: "Vancomycin (ParraGonzalez 2022)"
+        href: articles/ParraGonzalez_2022_vancomycin.html
       - text: "Vancomycin (Polaskova 2024)"
         href: articles/Polaskova_2024_vancomycin.html
       - text: "Vancomycin (Polaskova 2026)"
@@ -20248,6 +20250,7 @@ articles:
   - articles/Parkinson_2019_dapagliflozin
   - articles/Parkinson_2025_balcinrenone
   - articles/Parmar_2023_spectinamides_pbpk
+  - articles/ParraGonzalez_2022_vancomycin
   - articles/ParraGuillen_2012_interferon_apolipoprotein
   - articles/ParraGuillen_2013_tumor_immunotherapy
   - articles/ParraGuillen_2025_v937
