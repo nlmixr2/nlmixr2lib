@@ -53,6 +53,7 @@ example_models:
 - Hughes_2025_ervogastat.R
 - Hughes_2025_clesacostat.R
 - Hughes_2025_ervogastat_clesacostat_liverfat.R
+- Barnett_2022_vincristine.R
 notes: 'Reference: used with allometric scaling `(WT / ref_wt)^exponent`. Reference
   weights observed: 70 kg (adults), 75 kg, 84.8 kg, 56 kg (Kloprogge 2014 quinine
   cohort typical), 5 kg (infants), 25 kg (Wang 2012 Chinese pediatric epilepsy cohort

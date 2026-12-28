@@ -1,5 +1,4 @@
-names:
-- AGE
+names: AGE
 type: continuous
 scope: general
 units: years
@@ -55,6 +54,7 @@ example_models:
 - Mould_2026_infliximab_crpnorm.R
 - Mould_2026_infliximab_ada.R
 - Wijk_2026_rifampicin.R
+- Barnett_2022_vincristine.R
 notes: Zhu 2017 normalizes as `AGE/40`. Ekobena 2025 uses a form worth
 gloss: canonical for subject age
 section: Demographics
