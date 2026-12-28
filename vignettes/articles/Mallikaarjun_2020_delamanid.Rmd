@@ -1,0 +1,638 @@
+---
+title: "Delamanid pharmacodynamic targets in mouse, hollow fiber and human (Mallikaarjun 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Delamanid pharmacodynamic targets in mouse, hollow fiber and human (Mallikaarjun 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Mallikaarjun 2020 set out to compare 100 mg delamanid twice daily (the approved
+dose) with 200 mg once daily in multidrug-resistant tuberculosis. It derived a
+pharmacodynamic target (PDT) for delamanid, the AUC0-24/MIC that gives 80% of
+the maximal bacterial kill (the EC80), in three systems, and then counted the
+fraction of patients in two clinical trials whose exposure reached it (the
+cumulative fraction of response, CFR).
+
+Every exposure-response fit in the paper is its Equation 1, an inhibitory
+sigmoid Emax model of a log10 CFU reduction,
+
+$$\Delta \log_{10} \mathrm{CFU} = \frac{E_{max} \, X^{H}}{EC_{50}^{H} + X^{H}}, \qquad X = \mathrm{AUC_{0-24}/MIC},$$
+
+with the parameters in Table 2. The paper contributes five models:
+
+* `Mallikaarjun_2020_delamanid_mouse`: chronic *M. tuberculosis* Kurono lung
+  infection in mice, 28 days of oral delamanid, Hill coefficient fixed at 1.
+  This fit also selected AUC0-24/MIC as the PK/PD index. EC80 = 252.
+* `Mallikaarjun_2020_delamanid_hfs_logphase`: hollow fiber system model of
+  tuberculosis (HFS-TB), H37Rv in log-phase growth, day 7. EC80 = 506.
+* `Mallikaarjun_2020_delamanid_hfs_ph58`: HFS-TB, acid-adapted H37Rv at pH 5.8,
+  day 7. EC80 = 522.
+* `Mallikaarjun_2020_delamanid_hfs_pk`: the one-compartment model of the
+  hollow-fiber central-compartment concentrations (supplement section 3.1),
+  which supplied the HFS exposures.
+* `Mallikaarjun_2020_delamanid_eba`: the NONMEM fit of two early bactericidal
+  activity (EBA) trials of delamanid monotherapy in drug-susceptible
+  tuberculosis, with a random effect on the maximum reduction. EC80 = 171.
+
+The mouse and hollow-fiber fits were made on the reduction from the untreated
+control, and the EBA fit on the reduction from each patient's baseline. The
+packaged models add that reference back, so all four predict an absolute burden
+`log_cfu`. For the mouse and hollow-fiber models the reference is the
+untreated-control mean, held fixed as `e0`. For the EBA model it is the
+covariate `SPUTUM_BL_LOG10CFU`. Exposure is the covariate `AUC_DELAMANID` in
+mg\*h/L. It is divided by the strain MIC (`mic`, fixed) or, in the EBA model,
+by the patient's isolate MIC (covariate `MIC`).
+
+```{r load-models}
+mods <- list(
+  mouse = readModelDb("Mallikaarjun_2020_delamanid_mouse"),
+  hfs_logphase = readModelDb("Mallikaarjun_2020_delamanid_hfs_logphase"),
+  hfs_ph58 = readModelDb("Mallikaarjun_2020_delamanid_hfs_ph58"),
+  eba = readModelDb("Mallikaarjun_2020_delamanid_eba")
+)
+mod_hfs_pk <- readModelDb("Mallikaarjun_2020_delamanid_hfs_pk")
+stopifnot(all(vapply(mods, is.function, logical(1))), is.function(mod_hfs_pk))
+```
+
+# Population
+
+* **Mouse.** SLC:ICR mice infected by tail vein with 1.2 x 10^3 CFU of
+  *M. tuberculosis* Kurono (delamanid MIC 0.012 mg/L). Treatment started 4
+  weeks later (5.964 log10 CFU/lung) and ran for 28 days: eight oral regimens
+  from 2.5 mg/kg once weekly to 10 mg/kg once daily, five mice each (four in
+  one group), plus five untreated controls (Methods; Table 1). Exposures were
+  simulated by superposing single-dose plasma PK from uninfected mice
+  (Table S1).
+* **Hollow fiber.** *M. tuberculosis* H37Rv (MIC 0.015 mg/L) in log-phase
+  growth (nine exposures plus control, Table S3) or propagated at pH 5.8 (seven
+  exposures plus control, Table S4). Delamanid was infused over 4 h daily into
+  the central compartment for 28 days. Burden was read on day 7, after which
+  every arm regrew. Triplicate systems per arm.
+* **Human EBA.** 53 adults with smear-positive drug-susceptible pulmonary
+  tuberculosis: trial 242-06-101 (100, 200, 300 or 400 mg once daily for
+  14 days; n = 11, 10, 9, 11) and trial 242-05-102 (400 mg once daily for
+  7 days; n = 12) (Table S5). Baseline sputum burden 5.48-8.19 log10 CFU/mL,
+  isolate MIC 0.006-0.05 mg/L, AUC0-24/MIC 44-1511 (Table S7).
+
+The CFR trials, 242-07-204 (100 mg twice daily, n = 104 with MIC <= 0.016 mg/L)
+and 242-09-213 (100 mg twice daily for 8 weeks then 200 mg once daily, n = 246),
+used individual AUCs that are not published. Their CFRs (Table 3) cannot be
+recomputed here.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Model equation (all four exposure-response models) | inhibitory sigmoid Emax of AUC0-24/MIC | Methods, Equation 1 |
+| Mouse Emax, H, EC50 | 2.96 log10 CFU/lung, 1 (fixed), 63 | Table 2, Mouse |
+| Mouse MIC | 0.012 mg/L | Methods; Table 1 footnote |
+| Mouse untreated-control burden (`e0`) | 7.132 log10 CFU/lung | Table 1, No treatment |
+| HFS log-phase Emax, H, EC50 | 1.49 log10 CFU/mL, 1.86, 240 | Table 2, Log-phase growth |
+| HFS log-phase day-7 control (`e0`) | 6.64 log10 CFU/mL | Table S3, regimen 1 |
+| HFS pH 5.8 Emax, H, EC50 | 2.35 log10 CFU/mL, 1.5, 207 | Table 2, pH 5.8 culture |
+| HFS pH 5.8 day-7 control (`e0`) | 7.89 log10 CFU/mL | Table S4, non-treated control |
+| H37Rv MIC | 0.015 mg/L | Results, PDT from HFS-TB |
+| HFS PK kel, V | 0.023 1/h, 5.40 L | Supplement section 3.1 |
+| HFS infusion duration | 4 h | Methods, log-phase-growth study |
+| Human EBA Imax, H, EC50 | 0.626 log10 CFU/mL, 4.39, 125 | Table 2, Human EBA |
+| Human EBA random effect on Imax | variance not reported, fixed at 0 | Results, PDT in humans |
+| Residual errors (all models) | not reported, fixed at 0 | -- |
+| Mouse lung-to-plasma ratio (for the plasma-equivalent HFS targets) | 2.6 | Results, PDT from HFS-TB |
+
+# The published targets follow from the models
+
+The EC80 and EC90 are the exposures at which the reduction reaches 80% and 90%
+of `emax`. Each packaged model is solved over a grid of AUC0-24/MIC values and
+inverted numerically. Both sides are deterministic, so the tolerance is only the
+rounding of the printed values. The EBA model carries a random effect, so the
+helper solves every exposure as a separate record of one subject to keep the
+solve free of between-subject sampling.
+
+```{r solve-helper}
+ini_value <- function(mod, nm) {
+  ini <- rxode2::rxode(mod)$iniDf
+  v <- ini$est[!is.na(ini$name) & ini$name == nm]
+  stopifnot(length(v) == 1)
+  v
+}
+mic_of <- c(mouse = 0.012, hfs_logphase = 0.015, hfs_ph58 = 0.015)
+
+# Predicted reduction (log10 CFU) at a vector of AUC0-24/MIC values. One
+# subject, one record per exposure: the models have no time dependence.
+reduction_at <- function(key, aucmic) {
+  n <- length(aucmic)
+  ev <- data.frame(id = 1L, time = seq_len(n) - 1, evid = 0L, amt = NA_real_)
+  if (key == "eba") {
+    ev$MIC <- 0.012
+    ev$AUC_DELAMANID <- aucmic * 0.012
+    ev$SPUTUM_BL_LOG10CFU <- 7
+    ref <- 7
+  } else {
+    ev$AUC_DELAMANID <- aucmic * mic_of[[key]]
+    ref <- exp(ini_value(mods[[key]], "le0"))
+  }
+  out <- suppressMessages(rxode2::rxSolve(mods[[key]], ev, returnType = "data.frame"))
+  stopifnot(nrow(out) == n, !anyNA(out$log_cfu))
+  ref - out$log_cfu
+}
+
+ec_of <- function(key, frac) {
+  emax <- exp(ini_value(mods[[key]], "lemax"))
+  uniroot(function(x) reduction_at(key, x) - frac * emax, c(1e-2, 1e5), tol = 1e-8)$root
+}
+```
+
+```{r targets}
+targets <- tribble(
+  ~key, ~system, ~quantity, ~frac, ~published,
+  "mouse", "Mouse", "EC50", 0.5, 63,
+  "mouse", "Mouse", "EC80 (PDT)", 0.8, 252,
+  "mouse", "Mouse", "EC90", 0.9, 566,
+  "hfs_logphase", "HFS log-phase", "EC50", 0.5, 240,
+  "hfs_logphase", "HFS log-phase", "EC80 (PDT)", 0.8, 506,
+  "hfs_ph58", "HFS pH 5.8", "EC50", 0.5, 207,
+  "hfs_ph58", "HFS pH 5.8", "EC80 (PDT)", 0.8, 522,
+  "eba", "Human EBA", "EC50", 0.5, 125,
+  "eba", "Human EBA", "EC80 (PDT)", 0.8, 171
+) |>
+  rowwise() |>
+  mutate(model = ec_of(key, frac)) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (model - published) / published)
+# Tight: a wrong digit in ec50 or hill moves the EC80 by a few percent.
+stopifnot(all(abs(targets$pct_diff) < 0.5))
+
+targets |>
+  select(system, quantity, published, model, pct_diff) |>
+  rename(
+    System = system, Quantity = quantity, Published = published,
+    Model = model, `% difference` = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 0, 0, 1, 2), caption = "AUC0-24/MIC targets from Table 2 and the Discussion (mouse EC90).")
+```
+
+The mouse reduction at the EC80 is `0.8 * 2.96` = 2.37 log10 CFU/lung; the
+paper prints 2.36. The paper converts the HFS-TB targets to plasma equivalents
+by dividing by the mean mouse lung-to-plasma AUC ratio, 2.6 (the rounded mean of
+1.9, 2.4, 2.9 and 3.0):
+
+```{r plasma-equivalent}
+kp_mean <- mean(c(1.9, 2.4, 2.9, 3.0))
+kp <- 2.6
+pe <- tibble(
+  system = c("HFS log-phase", "HFS pH 5.8"),
+  ec80 = targets$model[targets$key %in% c("hfs_logphase", "hfs_ph58") & targets$frac == 0.8],
+  published = c(195, 201)
+) |>
+  mutate(model = ec80 / kp, pct_diff = 100 * (model - published) / published)
+stopifnot(abs(kp_mean - 2.55) < 1e-9, all(abs(pe$pct_diff) < 0.5))
+pe |>
+  rename(
+    System = system, `HFS EC80` = ec80, `Published plasma-equivalent PDT` = published,
+    `Model EC80 / 2.6` = model, `% difference` = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The mean of the four ratios is 2.55, which the paper rounds to 2.6. The
+printed 195 and 201 come from dividing by the rounded 2.6. The unrounded 2.55
+would give 198 and 205.
+
+# Mouse: Figure 1 and Table 1
+
+Table 1 gives the simulated plasma AUC0-24 and the mean observed lung burden of
+each regimen. The model is evaluated at each regimen's AUC0-24.
+
+```{r mouse}
+tab1 <- tibble(
+  regimen = c(
+    "10 mg/kg QD", "2.5 mg/kg BID", "10 mg/kg 3x/wk", "2.5 mg/kg QD",
+    "2.5 mg/kg 3x/wk", "10 mg/kg 1x/wk", "0.625 mg/kg QD", "2.5 mg/kg 1x/wk"
+  ),
+  auc024 = c(13.896, 8.107, 5.955, 4.054, 1.737, 1.985, 1.311, 0.579),
+  obs_reduction = c(2.994, 2.831, 2.477, 2.447, 2.006, 1.933, 1.685, 1.672)
+) |>
+  mutate(
+    aucmic = auc024 / 0.012,
+    model_reduction = reduction_at("mouse", aucmic),
+    diff = model_reduction - obs_reduction
+  )
+# Regimen means of five mice against a fitted curve: the centre must agree
+# closely; individual regimens scatter by a few tenths of a log.
+stopifnot(abs(median(tab1$diff)) < 0.15, max(abs(tab1$diff)) < 0.5)
+
+tab1 |>
+  select(regimen, aucmic, obs_reduction, model_reduction, diff) |>
+  rename(
+    Regimen = regimen, `AUC0-24/MIC` = aucmic, `Observed mean reduction` = obs_reduction,
+    `Model reduction` = model_reduction, Difference = diff
+  ) |>
+  knitr::kable(digits = c(0, 0, 3, 3, 3), caption = "Lung log10 CFU reduction from untreated controls (Table 1).")
+```
+
+```{r fig1, fig.cap = "Replicates Figure 1 of Mallikaarjun 2020: lung log10 CFU reduction against AUC0-24/MIC in mice. Points are the Table 1 regimen means; dashed lines mark the model EC50, EC80 and EC90."}
+grid_m <- tibble(aucmic = seq(0, 1200, by = 5)) |>
+  mutate(reduction = reduction_at("mouse", aucmic))
+ggplot(grid_m, aes(aucmic, reduction)) +
+  geom_line() +
+  geom_point(data = tab1, aes(aucmic, obs_reduction), shape = 21, size = 2.5) +
+  geom_vline(xintercept = targets$model[targets$key == "mouse"], linetype = "dashed") +
+  labs(x = "AUC0-24/MIC", y = "Reduction in log10 CFU/lung") +
+  theme_bw()
+```
+
+# Hollow fiber: Figure 2 and Tables S3 and S4
+
+Tables S3 and S4 give the targeted AUC0-24/MIC of each arm and the mean day-7
+burden of three systems. The log-phase fit used the targeted exposures
+(Figure 2A); the pH 5.8 fit used the observed exposures (Figure 2B), which the
+paper does not tabulate.
+
+```{r hfs}
+hfs <- bind_rows(
+  tibble(
+    key = "hfs_logphase", system = "Log-phase growth",
+    aucmic = c(0, 5, 10, 20, 40, 80, 160, 320, 640, 1280),
+    obs = c(6.64, 6.42, 7.03, 6.77, 6.74, 6.65, 6.17, 5.79, 5.57, 5.26)
+  ),
+  tibble(
+    key = "hfs_ph58", system = "pH 5.8",
+    aucmic = c(0, 80, 160, 320, 640, 1280, 2560, 5120),
+    obs = c(7.89, 5.96, 5.92, 6.02, 6.38, 5.41, 5.41, 5.53)
+  )
+) |>
+  group_by(key) |>
+  mutate(model = exp(ini_value(mods[[first(key)]], "le0")) - reduction_at(first(key), aucmic)) |>
+  ungroup() |>
+  mutate(diff = model - obs)
+
+# Log-phase growth was fitted at these targeted exposures, so the curve must
+# follow the arm means; the pH 5.8 fit was made at the unpublished observed
+# exposures and is only reported.
+lp <- filter(hfs, key == "hfs_logphase", aucmic > 0)
+stopifnot(abs(median(lp$diff)) < 0.2, max(abs(lp$diff)) < 0.5)
+
+hfs |>
+  select(system, aucmic, obs, model, diff) |>
+  rename(
+    System = system, `Targeted AUC0-24/MIC` = aucmic, `Observed day-7 mean` = obs,
+    `Model` = model, Difference = diff
+  ) |>
+  knitr::kable(digits = c(0, 0, 2, 2, 2), caption = "Day-7 log10 CFU/mL in the hollow fiber system (Tables S3 and S4).")
+```
+
+```{r fig2, fig.cap = "Replicates Figure 2 of Mallikaarjun 2020: day-7 reduction from the untreated control against AUC0-24/MIC in the hollow fiber system. Points are the Table S3 and S4 arm means at the TARGETED exposures."}
+grid_h <- bind_rows(
+  tibble(key = "hfs_logphase", system = "Log-phase growth", aucmic = seq(0, 1400, by = 5)),
+  tibble(key = "hfs_ph58", system = "pH 5.8", aucmic = seq(0, 6000, by = 20))
+) |>
+  group_by(key) |>
+  mutate(reduction = reduction_at(first(key), aucmic)) |>
+  ungroup()
+pts_h <- hfs |>
+  group_by(key) |>
+  mutate(reduction = obs[aucmic == 0] - obs) |>
+  ungroup() |>
+  filter(aucmic > 0)
+ggplot(grid_h, aes(aucmic, reduction)) +
+  geom_line() +
+  geom_point(data = pts_h, shape = 21, size = 2.5) +
+  facet_wrap(~system, scales = "free_x") +
+  labs(x = "AUC0-24/MIC", y = "Change in log10 CFU/mL from control") +
+  theme_bw()
+```
+
+At pH 5.8 the arm means at the three lowest targets lie 1-1.5 log10 above the
+curve. Figure 2B shows why: the observed exposures of those arms were about
+150-350, not the 80-320 targeted, and every system there killed by 1.5-2.3
+log10. The figure's drawn curve also rises more steeply than Table 2's Hill
+coefficient of 1.5 implies (see Errata); the paper labels that coefficient
+imprecise.
+
+# Human EBA: Figure 3 and Table S7
+
+The paper publishes the individual data only as an image (Table S6). Table S7
+gives per-dose-group summaries. The comparison below evaluates the typical curve
+at each group's median AUC0-24/MIC and sets it against the group's median
+reduction. Within-group responses range over 2-4 log10 CFU/mL, so this is a
+check of scale, not a test of fit.
+
+```{r eba}
+s7 <- tibble(
+  group = c("101, 100 mg", "101, 200 mg", "101, 300 mg", "101, 400 mg", "102, 400 mg"),
+  n = c(11, 10, 9, 11, 12),
+  median_aucmic = c(254, 331, 706, 493, 202),
+  median_reduction = c(0.163, 0.881, 0.696, 0.567, 0.465),
+  mean_reduction = c(0.356, 0.976, 0.891, 0.340, 0.593)
+) |>
+  mutate(model_reduction = reduction_at("eba", median_aucmic))
+# All groups sit above the EC80, so the typical curve is near its plateau.
+stopifnot(all(s7$model_reduction > 0.55), all(s7$model_reduction < 0.626))
+pooled_mean <- with(s7, sum(n * mean_reduction) / sum(n))
+stopifnot(abs(pooled_mean - 0.626) < 0.1)
+
+s7 |>
+  rename(
+    Group = group, N = n, `Median AUC0-24/MIC` = median_aucmic,
+    `Median observed reduction` = median_reduction,
+    `Mean observed reduction` = mean_reduction, `Model reduction` = model_reduction
+  ) |>
+  knitr::kable(digits = 3, caption = "Sputum log10 CFU/mL reduction from baseline (Table S7).")
+```
+
+The patient-weighted mean reduction across the five groups is
+`r round(pooled_mean, 3)` log10 CFU/mL, close to the fitted Imax of 0.626:
+most patients were exposed above the EC80, on the plateau.
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Mallikaarjun 2020: typical sputum log10 CFU reduction against AUC0-24/MIC. Points are the Table S7 group medians; dashed lines mark the model EC50 and EC80."}
+grid_e <- tibble(aucmic = seq(0, 2000, by = 5)) |>
+  mutate(reduction = reduction_at("eba", aucmic))
+ggplot(grid_e, aes(aucmic, reduction)) +
+  geom_line() +
+  geom_point(data = s7, aes(median_aucmic, median_reduction), shape = 21, size = 2.5) +
+  geom_vline(xintercept = targets$model[targets$key == "eba"], linetype = "dashed") +
+  labs(x = "AUC0-24/MIC", y = "Reduction of log10 CFU/mL") +
+  theme_bw()
+```
+
+# Hollow-fiber pharmacokinetics and NCA
+
+The hollow fiber system was run so that each arm hit a targeted AUC0-24 with a
+Cmax/AUC0-24 ratio of 0.051, the steady-state ratio seen in patients (Table S3,
+footnote a). The daily doses printed in Tables S3 and S4 are human-equivalent
+doses; the amount infused is not given. With the packaged one-compartment model,
+the steady-state AUC over a 24 h interval is dose / CL, so the infused daily
+amount for a target AUC0-24 is `AUC0-24 * kel * V`. Each Table S3 arm is
+simulated for 28 daily 4-h infusions and analysed with PKNCA on the last dosing
+interval. Cmax is then compared with the table's peak target, which is an
+independent check of kel and the 4-h infusion.
+
+```{r hfs-pk-sim}
+kel <- exp(ini_value(mod_hfs_pk, "lkel"))
+vc <- exp(ini_value(mod_hfs_pk, "lvc"))
+s3 <- tibble(
+  arm = paste0("AUC0-24/MIC ", c(5, 10, 20, 40, 80, 160, 320, 640, 1280)),
+  auc_target = c(0.076, 0.15, 0.305, 0.61, 1.22, 2.44, 4.88, 9.76, 19.5),
+  peak_target = c(0.004, 0.008, 0.016, 0.032, 0.063, 0.126, 0.252, 0.505, 1.01)
+) |>
+  mutate(id = row_number(), dose = auc_target * kel * vc)
+
+dose_times <- 24 * (0:27)
+obs_times <- sort(unique(c(seq(0, 648, by = 24), 648 + c(0, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 20, 24, 36, 48, 72))))
+ev_pk <- bind_rows(
+  tidyr::crossing(s3, time = dose_times) |>
+    mutate(evid = 1L, amt = dose, rate = dose / 4, cmt = "central"),
+  tidyr::crossing(s3, time = obs_times) |>
+    mutate(evid = 0L, amt = NA_real_, rate = NA_real_, cmt = "central")
+) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, rate, cmt)
+# One system per solve: the model has no between-system variability.
+sim_pk <- ev_pk |>
+  group_by(id) |>
+  group_modify(function(d, k) {
+    out <- rxode2::rxSolve(mod_hfs_pk, mutate(d, id = k$id), returnType = "data.frame")
+    as.data.frame(out)[, c("time", "Cc")]
+  }) |>
+  ungroup() |>
+  left_join(select(s3, id, arm), by = "id")
+stopifnot(!anyNA(sim_pk$Cc))
+```
+
+```{r fig-hfs-pk, fig.cap = "Simulated hollow-fiber central-compartment concentrations over the last dosing day and 72 h after the last infusion (the sampling window of the PK study)."}
+sim_pk |>
+  filter(time >= 648) |>
+  ggplot(aes(time - 648, Cc, colour = arm)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Hours after the start of the day-28 infusion", y = "Delamanid (mg/L)", colour = NULL) +
+  theme_bw()
+```
+
+```{r hfs-pk-nca}
+conc_pk <- sim_pk |>
+  filter(!is.na(Cc), time >= 648) |>
+  mutate(time = time - 648) |>
+  select(id, arm, time, Cc)
+dose_pk <- ev_pk |>
+  filter(evid == 1, time == 648) |>
+  mutate(time = 0, dur = 4) |>
+  left_join(select(s3, id, arm), by = "id") |>
+  select(id, arm, time, amt, dur)
+
+pk_conc <- PKNCA::PKNCAconc(conc_pk, Cc ~ time | arm + id)
+pk_dose <- PKNCA::PKNCAdose(dose_pk, amt ~ time | arm + id, route = "intravascular", duration = "dur")
+intervals_pk <- data.frame(
+  start = c(0, 24), end = c(24, 72),
+  cmax = c(TRUE, FALSE), tmax = c(TRUE, FALSE), auclast = c(TRUE, FALSE),
+  half.life = c(FALSE, TRUE)
+)
+nca_pk <- PKNCA::pk.nca(PKNCA::PKNCAdata(pk_conc, pk_dose, intervals = intervals_pk))
+nca_pk_df <- as.data.frame(nca_pk)
+
+ref_pk <- s3 |>
+  transmute(arm, cmax = peak_target, auclast = auc_target, tmax = 4, half.life = 31)
+# Tmax is requested on the dosing interval only; drop the Tmax that PKNCA
+# reports alongside the half-life on the 24-72 h interval.
+sim_pk_nca <- filter(nca_pk_df, !(PPTESTCD == "tmax" & start == 24))
+cmp_pk <- ncaComparisonTable(
+  sim_pk_nca, ref_pk,
+  by = "arm",
+  params = c("cmax", "tmax", "auclast", "half.life"),
+  units = c(cmax = "mg/L", auclast = "mg*h/L", tmax = "h", half.life = "h")
+)
+knitr::kable(cmp_pk, caption = "Day-28 NCA of the hollow-fiber PK model against the Table S3 targets (peak and AUC0-24), the reported Tmax (4 h) and half-life (31 h).")
+```
+
+```{r hfs-pk-check}
+chk_pk <- nca_pk_df |>
+  filter(PPTESTCD %in% c("cmax", "auclast", "half.life")) |>
+  select(arm, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(s3, by = "arm") |>
+  mutate(ratio = cmax / auclast)
+# Deterministic solves: AUC must reproduce dose / CL at steady state (a 28-day
+# course is 26 half-lives), and the peak ratio must reproduce the 0.051 the
+# hollow-fiber arms were designed to.
+stopifnot(
+  all(abs(chk_pk$auclast / chk_pk$auc_target - 1) < 0.005),
+  all(abs(chk_pk$ratio - 0.051) < 0.002),
+  all(abs(chk_pk$half.life - log(2) / kel) < 0.05)
+)
+```
+
+All nine arms give a Cmax/AUC0-24 ratio of
+`r signif(mean(chk_pk$ratio), 3)`, matching the 0.051 that set the peak targets,
+and a half-life of `r round(log(2) / kel, 1)` h, against the reported
+31 +/- 1.1 h. The half-life printed in the supplement corresponds to kel =
+0.0224 1/h; the packaged model uses the printed kel, 0.023 1/h (see
+Assumptions). The tabulated peaks are rounded to three decimals, so the low arms
+show larger percentage differences.
+
+# Patient exposures and the pharmacodynamic targets
+
+The CFRs in Table 3 come from individual trial AUCs and MICs that the paper does
+not publish. The companion population PK analysis of the same trials is
+packaged as `Wang_2020_delamanid`. Its typical patient (55 kg man, albumin
+above 3.4 g/dL, inpatient, non-Asian region, no efavirenz) shows the scale of
+the comparison. The steady-state AUC0-24 on day 14 for 100 mg twice daily
+(morning dose and an evening dose 10 h later) and for 200 mg once daily,
+divided by each target, is the highest MIC at which a typical patient reaches
+that target.
+
+```{r wang-sim}
+mod_wang <- rxode2::zeroRe(readModelDb("Wang_2020_delamanid"), which = "omega")
+covs_wang <- data.frame(
+  WT = 55, SEXF = 0, ALB = 40, CONMED_EFV = 0, OUTPATIENT = 0,
+  REGION_EASTASIA = 0, REGION_SOUTHEASTASIA = 0,
+  STUDY_242_07_208 = 0, STUDY_242_09_213 = 0
+)
+make_regimen <- function(regimen, dose, evening) {
+  days <- 0:14
+  doses <- data.frame(time = 24 * days, cmt = "depot")
+  if (evening) doses <- bind_rows(doses, data.frame(time = 24 * days + 10, cmt = "depot2"))
+  obs <- data.frame(time = c(seq(0, 336, by = 24), 336 + seq(0, 24, by = 0.25)), cmt = "central")
+  bind_rows(
+    mutate(doses, evid = 1L, amt = dose),
+    mutate(obs, evid = 0L, amt = NA_real_)
+  ) |>
+    distinct(time, evid, cmt, .keep_all = TRUE) |>
+    arrange(time, desc(evid)) |>
+    mutate(regimen = regimen, DOSE_DELAMANID_MG = dose) |>
+    bind_cols(covs_wang)
+}
+# One typical subject per solve; the dose level is constant within each
+# subject, so every record carries the value of the dose that opened its
+# interval.
+sim_wang <- bind_rows(
+  make_regimen("100 mg BID", 100, TRUE),
+  make_regimen("200 mg QD", 200, FALSE)
+) |>
+  group_by(regimen) |>
+  group_modify(function(d, k) {
+    out <- rxode2::rxSolve(
+      mod_wang, mutate(d, id = 1L),
+      addlKeepsCov = FALSE, covsInterpolation = "locf", returnType = "data.frame"
+    )
+    as.data.frame(out)[, c("time", "Cc")]
+  }) |>
+  ungroup()
+stopifnot(!anyNA(sim_wang$Cc))
+```
+
+```{r wang-nca}
+conc_w <- sim_wang |>
+  filter(time >= 336) |>
+  mutate(id = 1L, time = time - 336, Cc_mgL = Cc / 1000) |>
+  distinct(regimen, time, .keep_all = TRUE)
+dose_w <- data.frame(regimen = c("100 mg BID", "200 mg QD"), id = 1L, time = 0, amt = c(100, 200))
+nca_w <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_w, Cc_mgL ~ time | regimen + id),
+  PKNCA::PKNCAdose(dose_w, amt ~ time | regimen + id),
+  intervals = data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE)
+))
+auc_w <- as.data.frame(nca_w) |>
+  filter(PPTESTCD == "auclast") |>
+  select(regimen, auc024 = PPORRES)
+stopifnot(nrow(auc_w) == 2, all(auc_w$auc024 > 0))
+
+pdt <- tibble(
+  target = c("Mouse", "HFS log-phase (plasma-equivalent)", "HFS pH 5.8 (plasma-equivalent)", "Human EBA"),
+  pdt = c(252, 195, 201, 171)
+)
+tidyr::crossing(auc_w, pdt) |>
+  mutate(mic_max = auc024 / pdt) |>
+  select(regimen, auc024, target, pdt, mic_max) |>
+  rename(
+    Regimen = regimen, `Typical AUC0-24 (mg*h/L)` = auc024, Target = target,
+    `PDT (AUC0-24/MIC)` = pdt, `Highest MIC reaching the PDT (mg/L)` = mic_max
+  ) |>
+  knitr::kable(digits = c(0, 2, 0, 0, 4))
+```
+
+For the typical patient, 100 mg twice daily reaches every target at MICs up to
+0.024 mg/L. 200 mg once daily reaches the mouse target only up to 0.016 mg/L and
+the other three up to 0.020-0.024 mg/L. The trials included only isolates with
+MICs of 0.016 mg/L or less, the critical concentration. The once-daily regimen gives the lower AUC0-24 because
+delamanid absorption is less than dose-proportional (the 200 mg relative
+bioavailability in `Wang_2020_delamanid`). That is why its CFRs in Table 3 are
+slightly lower. Between-patient variability in exposure and the MIC
+distribution, which together determine the CFR, are not reproduced here.
+
+# Assumptions and deviations
+
+* **Reduction converted to an absolute burden.** The paper fitted the log10 CFU
+  reduction from the untreated control (mouse, hollow fiber) or from baseline
+  (EBA). The packaged models subtract the reduction from that reference so
+  they predict `log_cfu`. The references are the untreated-control means
+  (Table 1, 7.132 log10 CFU/lung; Tables S3 and S4, 6.64 and 7.89 log10 CFU/mL
+  on day 7), held fixed as `e0`, and the per-patient baseline
+  `SPUTUM_BL_LOG10CFU`. This changes no fitted parameter. To recover the
+  paper's dependent variable, subtract `log_cfu` from the reference.
+* **Absolute AUC plus MIC.** The paper reports exposures as AUC0-24/MIC. The
+  models take AUC0-24 in mg\*h/L and divide by the strain MIC the paper reports
+  (0.012 mg/L for Kurono, 0.015 mg/L for H37Rv) or, for the EBA model, by each
+  patient's isolate MIC.
+* **No residual error or variance estimates.** No fit reports a residual error.
+  The EBA fit had a random effect on Imax whose variance is not reported. The
+  packaged `etalemax` is fixed at 0 on an assumed exponential scale, and every
+  `addSd` is fixed at 0. The models are for typical-value prediction.
+* **Hollow-fiber exposures are site-of-infection exposures.** The HFS-TB
+  targets are compared with plasma AUCs only after dividing by the mouse
+  lung-to-plasma ratio. No human lung data exist; a guinea-pig ratio of 18.4
+  would make the plasma-equivalent targets much lower (Discussion).
+* **Hollow-fiber PK parameterisation.** The supplement calls kel the primary
+  parameter (0.023 1/h) and gives V = 5.40 L, with CL = 0.12 L/h and a
+  half-life of 31 h calculated from them. The model uses kel and V. That gives
+  CL 0.124 L/h and a half-life of 30.1 h, both within the reported SDs. The
+  per-system SDs (kel 0.001 1/h, V 0.001 L) are not encoded as between-system
+  variability.
+* **Hollow-fiber doses.** The infused amounts are not reported. The article
+  derives them from the targeted AUC0-24 and the PK model. The "daily dose"
+  column of Tables S3 and S4 is a human-equivalent dose.
+* **Mouse PK not packaged.** The mouse exposures were generated by
+  nonparametric superposition of single-dose data (Table S1). Table S2 compares
+  them with a one-compartment model but gives only that model's AUCs and Cmax,
+  not its parameters.
+* **Typical-patient AUCs use `Wang_2020_delamanid`.** They come from the
+  companion population PK paper and illustrate the targets only. The evening
+  dose time (10 h after the morning dose) follows the trial 204 sampling
+  schedule in Table S5.
+
+## Errata
+
+* **Table 1, 10 mg/kg three times weekly.** The average lung burden is printed
+  as 5.655 log10 CFU/lung, but its 95% CI (3.860-5.450) and its average
+  reduction (2.477 from the 7.132 control) both imply 4.655. The other rows
+  satisfy burden = 7.132 - reduction exactly. The model uses the reduction.
+* **Supplement Table S2, 2.5 mg/kg twice daily.** The superposition Cmax is
+  printed as 4.37 mg/L; Table 1 gives 0.437 mg/L for the same row.
+* **Mouse Emax confidence interval.** Table 2 prints 2.63-3.28; the Results
+  text prints 2.63-3.29.
+* **HFS log-phase EC80 confidence interval.** Table 2 prints 306-777; the
+  Results text prints 360-777.
+* **Figure 2B curve.** The curve drawn in Figure 2B plateaus near 2.2 log10
+  CFU/mL by an AUC0-24/MIC of about 400, steeper than Table 2's Hill
+  coefficient of 1.5 implies (with 1.5 the curve reaches 85% of its 2.35
+  maximum only at 650). The EC50 and EC80 lines drawn on the figure match
+  Table 2 (207 and 522), and EC80 = EC50 x 4^(1/1.5) reproduces 522 exactly. The
+  table is therefore taken as the fit.
+* **Human EBA endpoint wording.** The Methods define the reduction to the
+  lowest burden over 7 days "in trial 101" and to day 14 "in trial 101". From
+  Table S5 and Figure 3, the first refers to trial 102 (7 days) and the second
+  to trial 101 (14 days).
+* **Literature check.** Europe PMC lists no erratum, correction or comment
+  linked to Mallikaarjun 2020 (PMID 33106263; checked 2026-12-26).
