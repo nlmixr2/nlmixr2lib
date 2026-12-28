@@ -1,0 +1,16 @@
+names:
+- SNACK_FLAG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the current observation time falls within a snack window (typically
+  0.5 hour duration, a smaller perturbation than a meal); 0 = no snack-driven physiological
+  perturbation active. Used in tandem with `MEAL_FLAG` by enterohepatic-recirculation
+  / gallbladder-contraction models that scale post-prandial transport rate constants
+  with a smaller magnitude for snacks than for full meals.
+reference_category: 0 (no snack effect active at this time).
+example_models: Zuo_2016_UDCA.R
+notes: Specific scope; same per-paper-defined operational definition as `MEAL_FLAG`.
+  Time-varying.
+gloss: canonical for intra-day snack-window indicator (time-varying)
+section: Formulation / assay / study

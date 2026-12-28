@@ -1,0 +1,25 @@
+names:
+- MESH_COUNT
+type: categorical
+scope: specific
+units: (count)
+description: Mesh count (threads per inch) of a porous-mesh culture insert, which
+  sets the pore size and hence the rate at which a drug diffuses between the culture
+  medium and the insert. An experimental-design input held constant per run, used
+  to select per-mesh diffusion parameters; higher count means a denser mesh, smaller
+  pore and slower diffusion.
+reference_category: 'n/a -- selects a per-mesh set of Weibull diffusion parameters.
+  Values observed: 125, 230, 508 and 686 mesh (Park 2025 Table 1; 508 is the metabolism-stage
+  mesh, interpolated from the pore-size regression rather than directly fitted).'
+source_aliases:
+- alias: mesh
+  note: '`mesh` -- Park 2025 Table 1 column headers and Methods.'
+  from: bullet
+example_models: Park_2025_rosiglitazone_invitro.R
+notes: 'Categorical rather than continuous: although mesh count is numeric and correlates
+  with pore size (`Pore size = 10^(-2.509*log10(Mesh) + 9.441)`, Table 1), the founding
+  model consumes it as a lookup key for discrete fitted parameter sets, not as a continuous
+  covariate. Distinct from the derived pore size itself, which is not carried as a
+  column.'
+gloss: canonical for the mesh count of an in-vitro porous insert
+section: Formulation / assay / study

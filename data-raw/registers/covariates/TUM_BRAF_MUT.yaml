@@ -1,0 +1,34 @@
+names:
+- TUM_BRAF_MUT
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: Binary indicator of tumour-cell BRAF (B-type Raf proto-oncogene, serine/threonine
+  kinase) mutational status as assessed in the source paper. 1 = BRAF-mutant tumour
+  (in melanoma cohorts this is overwhelmingly the V600E / V600K activating substitution;
+  some source datasets pool a BRAF translocation into the same level); 0 = BRAF wild-type
+  tumour. Time-fixed per subject. Member of the `TUM_<GENE>_MUT` somatic-genotype
+  family alongside `TUM_EGFR_MUT`, `TUM_ALK_MUT`, `TUM_TP53_MUT` and `TUM_NRAS_MUT`.
+reference_category: 0 (BRAF wild-type, the majority class in unselected advanced-melanoma
+  cohorts).
+source_aliases:
+- alias: BRAFMN
+  note: '`BRAFMN` -- Chatterjee 2017 NONMEM input column, coded 1 = mutation/translocation,
+    2 = wild type, -99 = unknown; the indicator is `TUM_BRAF_MUT = as.integer(BRAFMN
+    == 1)`.'
+  from: bullet
+example_models: Chatterjee_2017_pembrolizumab_consolidated.R
+notes: A source paper that carries a separate "unknown" BRAF level must be read carefully
+  before assuming it needs a companion missingness column. Chatterjee 2017 maps unknown
+  status to the wild-type reference multiplier inside `$PRED` (`IF(BRAFMN.EQ.-99)
+  KGROWBRAFMN = 1`), so the unknown stratum is pooled into the reference and `TUM_BRAF_MUT
+  = 0` reproduces the source exactly; only 11 of 1366 subjects (0.81%) were affected.
+  Register a `TUM_BRAF_MUT_MISSING` companion (following `TUM_EGFR_MUT_MISSING`) only
+  for a source that estimates a distinct coefficient for the unknown stratum. General
+  scope because BRAF genotype is a standard stratification factor in melanoma, thyroid
+  and colorectal oncology analyses. Do not conflate this tumour-genotype column with
+  a BRAF-inhibitor co-medication indicator (`CONMED_<INN>`), which records what the
+  patient received rather than what the tumour carries.
+gloss: canonical for tumour BRAF mutation indicator
+section: Oncology

@@ -1,0 +1,488 @@
+---
+title: "Enrofloxacin against Escherichia coli in broiler chicks (Xiao 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin against Escherichia coli in broiler chicks (Xiao 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Xiao 2018 related the reduction in *Escherichia coli* O78 load in the blood,
+liver and lung of infected chicks to the AUC0-24/MIC of oral enrofloxacin with a
+sigmoid Emax model, fitted in WinNonlin 6.1. Each organ was fitted against two
+indices: the AUC0-24/MIC of enrofloxacin alone (Table 4, Figure 3) and the
+AUC0-24/MIC of the combined serum concentration of enrofloxacin and its active
+metabolite ciprofloxacin (Table 5, Figure 4). The six parameter sets are
+packaged as six model files that share this vignette:
+
+| Model file | Organ | Index | Source |
+|---|---|---|---|
+| `Xiao_2018_enrofloxacin_chicken_blood_enr`    | Blood (log10 CFU/mL) | enrofloxacin | Table 4, Blood column |
+| `Xiao_2018_enrofloxacin_chicken_liver_enr`    | Liver (log10 CFU/g)  | enrofloxacin | Table 4, Liver column |
+| `Xiao_2018_enrofloxacin_chicken_lung_enr`     | Lung (log10 CFU/g)   | enrofloxacin | Table 4, Lung column |
+| `Xiao_2018_enrofloxacin_chicken_blood_enrcip` | Blood (log10 CFU/mL) | enrofloxacin + ciprofloxacin | Table 5, Blood column |
+| `Xiao_2018_enrofloxacin_chicken_liver_enrcip` | Liver (log10 CFU/g)  | enrofloxacin + ciprofloxacin | Table 5, Liver column |
+| `Xiao_2018_enrofloxacin_chicken_lung_enrcip`  | Lung (log10 CFU/g)   | enrofloxacin + ciprofloxacin | Table 5, Lung column |
+
+* Citation: `r rxode2::rxode(readModelDb("Xiao_2018_enrofloxacin_chicken_blood_enr"))$reference`
+* Article: <https://doi.org/10.1186/s12917-018-1698-3> (PMCID: PMC6267815, open access)
+
+None of the six models has a PK component. Xiao 2018 analysed serum
+enrofloxacin and ciprofloxacin non-compartmentally (Tables 2 and 3) and
+published no structural PK model, so exposure enters through the covariates
+`AUC_ENRO` (serum enrofloxacin AUC0-24 after one oral dose) and, for the
+combined index, `AUC_CIPROFLOXACIN` (serum ciprofloxacin AUC0-24 after the same
+dose). Each model divides the exposure by its `mic` parameter (0.5 ug/mL) to
+form the index.
+
+```{r descriptions, results = "asis"}
+organs <- c("blood", "liver", "lung")
+indices <- c("enr", "enrcip")
+model_names <- as.vector(outer(organs, indices, function(o, i) {
+  paste0("Xiao_2018_enrofloxacin_chicken_", o, "_", i)
+}))
+cat("**`", model_names[1], "`** -- ",
+    rxode2::rxode(readModelDb(model_names[1]))$description, "\n\n", sep = "")
+```
+
+# Population
+
+324 one-day-old broiler chicks of mixed sex (50:50), weighing 35.2-45.6 g, were
+acclimatised for 6 days at Yangzhou University, China. Systemic colibacillosis
+was induced on day 7 by an intramuscular injection into the chest muscle of
+0.5 mL of an approximately 10^7 CFU/mL culture of *E. coli* O78, a clinical
+isolate from a broiler with colibacillosis. Twenty-four hours after the
+challenge the loads were 7.2 +/- 0.92 log10 CFU/mL (blood), 6.4 +/- 0.14 log10
+CFU/g (liver) and 6.1 +/- 0.17 log10 CFU/g (lung); 10% of the birds died.
+
+* **Pharmacokinetics:** 280 infected chicks, a single oral dose of 1, 10 or 20
+  mg/kg enrofloxacin, ten birds per sampling time (0-24 h), serum enrofloxacin
+  and ciprofloxacin by HPLC-fluorescence, non-compartmental analysis in
+  WinNonlin 6.1 (Tables 2 and 3, Figures 1 and 2).
+* **Efficacy:** 54 infected chicks in nine groups of six, given 0, 1, 2, 5,
+  7.5, 10, 12.5, 15 or 20 mg/kg enrofloxacin daily for 3 days; blood, liver and
+  lung cultured 24 h after the last dose. These are the animals the six models
+  were fitted to.
+* **Susceptibility:** MIC 0.5 ug/mL for both enrofloxacin and ciprofloxacin in
+  Mueller-Hinton broth (and for enrofloxacin in serum), MBC 0.5 and 1 ug/mL,
+  enrofloxacin MPC 3.2 ug/mL (Table 1).
+
+```{r population}
+p <- readModelDb("Xiao_2018_enrofloxacin_chicken_blood_enr")()$population
+str(p[c("species", "n_subjects", "age_range", "weight_range", "dose_range")],
+    max.level = 1, width = 78)
+```
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment naming its source location. The
+table collects them, plus the model equations, in one place.
+
+| Equation / parameter | Value (blood / liver / lung) | Source location |
+|---|---|---|
+| `Cc = e0 + (emax - e0) * aucmic^hill / (ec50^hill + aucmic^hill)` | n/a | Methods, 'Pharmacokinetics and Pharamcodynamics integration and modeling' (printed as `E0 + Emax * ...`); Emax read as the absolute maximal effect, see Gate 2 |
+| `aucmic = AUC_ENRO / mic` (enrofloxacin index) | n/a | Methods, same section; Results, 'In vivo PK/PD analysis' |
+| `aucmic = (AUC_ENRO + AUC_CIPROFLOXACIN) / mic` (combined index) | n/a | Methods, same section ('the combination AUC0-24/MIC of enrofloxacin and ciprofloxacin'); Figure 2 (combined concentration) |
+| `e0` (E0) | 1.78 / 1.68 / 2.29 log10 | Tables 4 and 5, row E0 |
+| `emax` (Emax) | -5.8 / -4.7 / -4.4 log10 | Tables 4 and 5, row Emax |
+| `lec50` (EC50), enrofloxacin index | 16.61 / 16.93 / 10.33 h | Table 4, row EC50 |
+| `lhill` (N), enrofloxacin index | 2.58 / 2.36 / 3.01 | Table 4, row Slope (N) |
+| `lec50` (EC50), combined index | 18.28 / 17.66 / 13.59 h | Table 5, row EC50 |
+| `lhill` (N), combined index | 4.19 / 2.67 / 4.86 | Table 5, row Slope (N) |
+| `mic` | 0.5 ug/mL (FIXED) | Table 1, MIC in broth for enrofloxacin and ciprofloxacin |
+| `addSd` | 0 (FIXED) | Not reported; Figures 3 and 4 give only R^2 |
+| `AUC_ENRO` | covariate | Table 2, row AUC0-24 (1.64 / 17.95 / 30.07 h*ug/mL at 1 / 10 / 20 mg/kg); other doses by the linear relationship stated in the Results |
+| `AUC_CIPROFLOXACIN` | covariate | Table 3, row AUC0-24 (0.61 / 1.42 / 4.93 h*ug/mL); other doses likewise |
+
+```{r transcription}
+tab45 <- tibble::tribble(
+  ~index,   ~organ,  ~e0,  ~emax, ~ec50, ~hill, ~t1,   ~t3,   ~t4,
+  "enr",    "blood", 1.78, -5.8,  16.61, 2.58,  9.29,  19.32, 28.17,
+  "enr",    "liver", 1.68, -4.7,  16.93, 2.36,  12.42, 32.15, 52.52,
+  "enr",    "lung",  2.29, -4.4,  10.33, 3.01,  9.1,   23.41, 56.36,
+  "enrcip", "blood", 1.78, -5.8,  18.28, 4.19,  9.74,  21.29, 32.13,
+  "enrcip", "liver", 1.68, -4.7,  17.66, 2.67,  14.01, 41.68, 60.52,
+  "enrcip", "lung",  2.29, -4.4,  13.59, 4.86,  9.49,  27.65, 57.24
+)
+
+# The transcription above must equal what the packaged models carry.
+packaged <- bind_rows(lapply(seq_len(nrow(tab45)), function(i) {
+  nm <- paste0("Xiao_2018_enrofloxacin_chicken_", tab45$organ[i], "_", tab45$index[i])
+  ini <- rxode2::rxode(readModelDb(nm))$iniDf
+  v <- setNames(ini$est, ini$name)
+  tibble(e0 = v[["e0"]], emax = v[["emax"]], ec50 = exp(v[["lec50"]]),
+         hill = exp(v[["lhill"]]), mic = v[["mic"]])
+}))
+stopifnot(
+  isTRUE(all.equal(packaged$e0, tab45$e0)),
+  isTRUE(all.equal(packaged$emax, tab45$emax)),
+  isTRUE(all.equal(packaged$ec50, tab45$ec50)),
+  isTRUE(all.equal(packaged$hill, tab45$hill)),
+  all(packaged$mic == 0.5)
+)
+```
+
+# Gate 1 -- the exposure columns
+
+The Results state that AUC0-24 was dose-proportional over 1-20 mg/kg (r^2 =
+0.9868 for enrofloxacin, 0.9035 for ciprofloxacin) and list the AUC0-24/MIC of
+each efficacy-study dose. The regression coefficients are not printed;
+refitting Tables 2 and 3 recovers both r^2 values, and dividing the refitted
+lines by the 0.5 ug/mL MIC reproduces the listed indices.
+
+```{r gate1}
+pk <- tibble::tribble(
+  ~dose, ~auc_enr, ~auc_cip,
+  1,     1.64,     0.61,
+  10,    17.95,    1.42,
+  20,    30.07,    4.93
+)
+fit_enr <- lm(auc_enr ~ dose, data = pk)
+fit_cip <- lm(auc_cip ~ dose, data = pk)
+rbind(enrofloxacin = coef(fit_enr), ciprofloxacin = coef(fit_cip))
+
+# GATE 1a: both r^2 match the paper at its printed four-decimal precision.
+stopifnot(
+  abs(summary(fit_enr)$r.squared - 0.9868) < 1e-4,
+  abs(summary(fit_cip)$r.squared - 0.9035) < 1e-4
+)
+
+doses <- tibble::tribble(
+  ~dose, ~pub_enr, ~pub_cip,
+  1,     5.27,     0.36,
+  2,     8.26,     0.82,
+  5,     17.20,    2.2,
+  7.5,   24.66,    3.35,
+  10,    32.11,    4.50,
+  12.5,  39.57,    5.65,
+  15,    47.02,    6.80,
+  20,    61.93,    13.24
+) |>
+  mutate(
+    auc_enr = unname(predict(fit_enr, data.frame(dose = dose))),
+    auc_cip = unname(predict(fit_cip, data.frame(dose = dose))),
+    reg_enr = auc_enr / 0.5,
+    reg_cip = auc_cip / 0.5
+  )
+doses |>
+  select(dose, pub_enr, reg_enr, pub_cip, reg_cip) |>
+  dplyr::rename("Dose (mg/kg)" = dose,
+                "Published ENR AUC0-24/MIC" = pub_enr,
+                "Regression ENR / 0.5" = reg_enr,
+                "Published CIP AUC0-24/MIC" = pub_cip,
+                "Regression CIP / 0.5" = reg_cip) |>
+  knitr::kable(digits = 2)
+
+# GATE 1b: the enrofloxacin column is the regression / 0.5 at every dose
+# (printed to 0.01) ...
+stopifnot(all(abs(doses$reg_enr - doses$pub_enr) < 0.01))
+# ... and so is the ciprofloxacin column at 1-15 mg/kg (printed to 0.01-0.05).
+lo <- doses$dose < 20
+stopifnot(all(abs(doses$reg_cip[lo] - doses$pub_cip[lo]) < 0.02))
+# The 20 mg/kg ciprofloxacin value is not: 13.24 against 9.08.
+stopifnot(doses$pub_cip[!lo] - doses$reg_cip[!lo] > 4)
+```
+
+The printed ciprofloxacin index at 20 mg/kg, 13.24 h, is neither the
+regression value (9.08) nor the measured Table 3 AUC0-24 divided by the MIC
+(9.86). Figure 4 settles which value was fitted: the x-positions of its data
+columns, digitised by the maintainers from the published raster, are 5.5-5.9,
+8.6-9.0, 19.2-20.0, 27.5-28.6, 36.9, 44.7-45.5 and 71.0 for the groups visible
+as separate columns, and 71.0 is the enrofloxacin index plus the *regression*
+ciprofloxacin index.
+
+```{r gate1c}
+combined_20 <- doses$pub_enr[!lo] + c(regression = doses$reg_cip[!lo],
+                                      printed = doses$pub_cip[!lo])
+combined_20
+# GATE 1c: the Figure 4 column at 71.0 (one pixel = 0.4 index units) matches
+# the regression-based combined index and not the printed one.
+stopifnot(abs(combined_20[["regression"]] - 71.0) < 0.5,
+          abs(combined_20[["printed"]] - 71.0) > 4)
+```
+
+The packaged `mic` is therefore 0.5 ug/mL, and the dose-response section below
+supplies the regression exposures at every dose.
+
+# Gate 2 -- Emax is the absolute maximal effect
+
+The Methods print `E = E0 + Emax * Ce^N / (EC50^N + Ce^N)` and describe Emax as
+"the difference in effect between the greatest amount of growth (as seen for
+the growth control, E0) and the greatest amount of killing". Read literally,
+the curve would level off at E0 + Emax: -4.02 (blood), -3.02 (liver) and -2.11
+(lung). Three parts of the paper contradict that reading:
+
+* the fitted curves of Figures 3 and 4 level off near the tabulated Emax
+  values themselves (-5.8, -4.7, -4.4), well below E0 + Emax;
+* the abstract reports "Emax ranging from -4.4 to -5.8 Log10 cfu/mL" as the
+  in vivo effectiveness, i.e. as an attained level; and
+* Tables 4 and 5 give an AUC0-24/MIC for a 4 log10 reduction in the lung
+  (56.36 and 57.24), which the literal reading can never reach because its
+  lung plateau is -2.11.
+
+The packaged models therefore use `E = e0 + (emax - e0) * Ce^N / (EC50^N +
+Ce^N)`, whose plateau is `emax`. No value was changed. The check below
+compares both readings with the right-hand part of the published curves,
+digitised by the maintainers by locating the curve's pixel row, against the
+axis ticks, in columns that hold no data points.
+
+```{r gate2-data}
+# Digitised fitted curves (log10 units). One pixel row is 0.074 log10 and the
+# line is about 2 pixels thick. Figure 4 is the Figure 3 curve stretched
+# horizontally by the larger combined index, so its columns sit at larger x.
+drawn <- bind_rows(
+  tibble(index = "enr", organ = rep(organs, each = 6),
+         x = rep(c(12, 21, 28.4, 36, 43.3, 54.5), 3),
+         E = c(-2.14, -3.60, -4.29, -4.80, -5.14, -5.43,
+               -1.53, -2.79, -3.40, -3.90, -4.20, -4.49,
+               -1.82, -3.01, -3.47, -3.76, -3.90, -4.01)),
+  tibble(index = "enrcip", organ = rep(organs, each = 6),
+         x = rep(c(14, 24, 32.3, 41, 49.5, 62), 3),
+         E = c(-2.21, -3.60, -4.29, -4.82, -5.14, -5.41,
+               -1.56, -2.74, -3.39, -3.90, -4.19, -4.48,
+               -1.95, -3.02, -3.48, -3.76, -3.89, NA))
+) |>
+  filter(!is.na(E))
+```
+
+```{r solve-helper}
+# Solve one static exposure per row and key the result by an explicit index
+# column, so comparisons join by value rather than trusting row order. The
+# combined-index models get the whole index through AUC_ENRO with
+# AUC_CIPROFLOXACIN = 0, which is exact because the model only uses their sum.
+solve_index <- function(organ, index, aucmic) {
+  mod <- readModelDb(paste0("Xiao_2018_enrofloxacin_chicken_", organ, "_", index))
+  ev <- data.frame(id = seq_along(aucmic), time = 96, evid = 0, amt = NA_real_,
+                   AUC_ENRO = aucmic * 0.5, key = seq_along(aucmic))
+  if (index == "enrcip") ev$AUC_CIPROFLOXACIN <- 0
+  out <- rxode2::rxSolve(mod, ev, keep = "key", returnType = "data.frame")
+  stopifnot(nrow(out) == length(aucmic), !anyNA(out$Cc))
+  out$Cc[order(out$key)]
+}
+literal_form <- function(x, e0, emax, ec50, hill) e0 + emax * x^hill / (ec50^hill + x^hill)
+```
+
+```{r gate2}
+cmp <- drawn |>
+  left_join(tab45, by = c("index", "organ")) |>
+  group_by(index, organ) |>
+  mutate(E_packaged = solve_index(organ[1], index[1], x),
+         E_literal = literal_form(x, e0, emax, ec50, hill)) |>
+  ungroup()
+tail_err <- cmp |>
+  filter(x >= 36) |>
+  group_by(index, organ) |>
+  summarise(err_packaged = mean(abs(E_packaged - E)),
+            err_literal = mean(abs(E_literal - E)), .groups = "drop")
+tail_err |>
+  dplyr::rename("Index" = index, "Organ" = organ,
+                "Mean |error|, packaged form" = err_packaged,
+                "Mean |error|, literal '+ Emax' form" = err_literal) |>
+  knitr::kable(digits = 2)
+
+# GATE 2: over the right-hand part of every published curve (index >= 36),
+# the packaged form is within 0.6 log10 of the drawn line (0.06-0.55; the
+# larger misses are the curves whose tabulated N is steepest, see below),
+# while the literal form misses it by more than 1.2 log10 and by at least
+# twice as much as the packaged form in every panel.
+stopifnot(
+  all(tail_err$err_packaged < 0.6),
+  all(tail_err$err_literal > 1.2),
+  all(tail_err$err_literal > 2 * tail_err$err_packaged)
+)
+```
+
+# What the tabulated EC50 and N do not reproduce
+
+With E0 and Emax fixed as above, the tabulated EC50 and N should reproduce two
+other things the paper prints: the AUC0-24/MIC for 1, 3 and 4 log10 killing
+(E = -1, -3, -4) in Tables 4 and 5, and the shape of the drawn curves. They
+reproduce neither exactly, under either reading of Emax. The tables below make
+the size of the discrepancy explicit; nothing was tuned to remove it.
+
+```{r targets}
+tgt <- tab45 |>
+  tidyr::pivot_longer(c(t1, t3, t4), names_to = "level", values_to = "aucmic") |>
+  mutate(E_target = c(t1 = -1, t3 = -3, t4 = -4)[level]) |>
+  group_by(index, organ) |>
+  mutate(E_packaged = solve_index(organ[1], index[1], aucmic),
+         E_literal = literal_form(aucmic, e0, emax, ec50, hill)) |>
+  ungroup()
+tgt |>
+  select(index, organ, E_target, aucmic, E_packaged, E_literal) |>
+  dplyr::rename("Index" = index, "Organ" = organ, "Target E" = E_target,
+                "Published AUC0-24/MIC" = aucmic,
+                "E, packaged form" = E_packaged,
+                "E, literal form" = E_literal) |>
+  knitr::kable(digits = 2)
+```
+
+```{r mid-curve}
+cmp |>
+  filter(x < 36) |>
+  select(index, organ, x, E, E_packaged) |>
+  dplyr::rename("Index" = index, "Organ" = organ, "AUC0-24/MIC" = x,
+                "Drawn curve" = E, "Packaged model" = E_packaged) |>
+  knitr::kable(digits = 2)
+```
+
+The packaged curves fall off later and more steeply than the drawn ones: the
+tabulated Hill coefficients are 2.4-4.9, whereas the drawn curves bend like a
+coefficient of about 1.6-1.8, and Figure 4's curves are Figure 3's stretched
+along the x-axis although Table 5's coefficients are up to 1.9 units larger
+than Table 4's. The published kill targets are not reproduced either; the
+3-log targets correspond to packaged predictions of
+`r paste(sprintf('%.1f', range(tgt$E_packaged[tgt$E_target == -3])), collapse = ' to ')`
+log10. The
+packaged parameters are the paper's tabulated estimates and are kept verbatim.
+
+```{r shape-gates}
+# Structural checks that hold whatever the source discrepancies: zero
+# exposure returns E0, and the effect falls monotonically to Emax.
+for (i in seq_len(nrow(tab45))) {
+  e <- solve_index(tab45$organ[i], tab45$index[i], c(0, 1, 5, 10, 20, 40, 80, 1e4))
+  stopifnot(abs(e[1] - tab45$e0[i]) < 1e-12, all(diff(e) < 0),
+            abs(e[8] - tab45$emax[i]) < 1e-3)
+}
+```
+
+# Replicating Figures 3 and 4 -- the fitted curves
+
+```{r figures-3-4, fig.height = 6, fig.cap = "Packaged curves (lines) against the curves drawn in Figures 3 (enrofloxacin index) and 4 (combined index) of Xiao 2018 (points, digitised), with the published 1-, 3- and 4-log10 kill targets of Tables 4 and 5 (crosses). x-axis ranges follow the published panels."}
+sweep <- bind_rows(lapply(indices, function(ix) {
+  bind_rows(lapply(organs, function(o) {
+    x <- seq(0, if (ix == "enr") 62 else 71, by = 0.5)
+    tibble(index = ix, organ = o, x = x, E = solve_index(o, ix, x))
+  }))
+}))
+lab <- c(enr = "Enrofloxacin index (Figure 3)",
+         enrcip = "Enrofloxacin + ciprofloxacin index (Figure 4)")
+ggplot(sweep, aes(x, E)) +
+  geom_line() +
+  geom_point(data = drawn, colour = "grey40") +
+  geom_point(data = tgt, aes(aucmic, E_target), shape = 4, size = 2.5, colour = "firebrick") +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  facet_grid(index ~ organ, labeller = labeller(index = lab)) +
+  labs(x = "AUC0-24/MIC (h)", y = "E (change in log10 CFU/mL or CFU/g)") +
+  theme_bw()
+```
+
+# Dose-response in each organ
+
+The predicted change in load at each efficacy-study dose, with exposure from
+the Gate 1 regressions (control = 0). For the combined index both covariates
+are supplied separately, as a user would.
+
+```{r dose-response}
+dose_tab <- bind_rows(tibble(dose = 0, auc_enr = 0, auc_cip = 0),
+                      doses |> select(dose, auc_enr, auc_cip))
+dr <- bind_rows(lapply(organs, function(o) {
+  m_enr <- readModelDb(paste0("Xiao_2018_enrofloxacin_chicken_", o, "_enr"))
+  m_cmb <- readModelDb(paste0("Xiao_2018_enrofloxacin_chicken_", o, "_enrcip"))
+  ev <- data.frame(id = seq_len(nrow(dose_tab)), time = 96, evid = 0, amt = NA_real_,
+                   AUC_ENRO = dose_tab$auc_enr, AUC_CIPROFLOXACIN = dose_tab$auc_cip,
+                   key = seq_len(nrow(dose_tab)))
+  a <- rxode2::rxSolve(m_enr, ev, keep = "key", returnType = "data.frame")
+  b <- rxode2::rxSolve(m_cmb, ev, keep = "key", returnType = "data.frame")
+  stopifnot(nrow(a) == nrow(ev), nrow(b) == nrow(ev))
+  tibble(organ = o, dose = dose_tab$dose,
+         E_enr = a$Cc[order(a$key)], E_enrcip = b$Cc[order(b$key)])
+}))
+stopifnot(!anyNA(dr$E_enr), !anyNA(dr$E_enrcip))
+dr |>
+  dplyr::rename("Organ" = organ, "Dose (mg/kg/day)" = dose,
+                "E, enrofloxacin index" = E_enr,
+                "E, combined index" = E_enrcip) |>
+  knitr::kable(digits = 2)
+```
+
+```{r dose-gate}
+# The paper's conclusion: for the same effect the liver needs the highest
+# exposure. The AUC0-24/MIC at which each packaged model first reaches a
+# 3 log10 reduction (0.05 grid), for both indices:
+grid_x <- seq(0, 80, by = 0.05)
+x3 <- tab45 |>
+  select(index, organ) |>
+  rowwise() |>
+  mutate(aucmic_3log = grid_x[which(solve_index(organ, index, grid_x) <= -3)[1]]) |>
+  ungroup()
+x3 |>
+  dplyr::rename("Index" = index, "Organ" = organ,
+                "AUC0-24/MIC for E = -3, packaged" = aucmic_3log) |>
+  knitr::kable(digits = 2)
+stopifnot(!anyNA(x3$aucmic_3log))
+stopifnot(all(x3 |> group_by(index) |>
+                summarise(ok = organ[which.max(aucmic_3log)] == "liver") |>
+                pull(ok)))
+```
+
+# Why there is no PKNCA section
+
+PKNCA validation does not apply. The six models are pharmacodynamic only: Xiao
+2018 published non-compartmental PK (Tables 2 and 3) and no structural PK
+model, so there is no simulated concentration-time profile to integrate. The
+Table 2 and 3 exposures are used instead as *inputs*, and Gate 1 checks them:
+the dose-exposure regressions refitted from the tables reproduce both
+published r^2 values and fifteen of the sixteen published AUC0-24/MIC values.
+No volume, absorption rate or clearance split is reported from which to
+rebuild a compartmental model; the tabulated CL/F of ciprofloxacin
+(0.67-3.96 mL/h/kg) is not a clearance of the metabolite in any usable sense
+(dose / AUC0-24 would be over 1600 mL/h/kg).
+
+# Assumptions, deviations and errata
+
+**Adjudicated readings**
+
+- **Emax is the absolute maximal effect.** The printed equation adds Emax to
+  E0, and the Methods call Emax a difference from E0. Gate 2 shows that the
+  published curves, the abstract and the lung 4-log targets all require the
+  curve to level off at Emax itself. The packaged models use `e0 + (emax - e0)
+  * ...`. No value was changed.
+- **The ciprofloxacin index at 20 mg/kg is 9.08, not 13.24.** Gate 1 shows the
+  printed 13.24 is neither the regression nor the measured value and that
+  Figure 4 plots the 20 mg/kg group at the regression-based combined index.
+- **The combined index sums the two AUCs over one MIC.** Table 5 is described
+  as using "the combined concentration of enrofloxacin and ciprofloxacin";
+  both drugs have an MIC of 0.5 ug/mL, so summing the AUCs and dividing by
+  0.5 equals summing the two per-drug indices.
+
+**Source inconsistencies (not resolved, no value adjusted)**
+
+- **The tabulated EC50 and N reproduce neither the kill targets nor the drawn
+  curves.** See the section above. Which of the three (table, targets, figure)
+  reflects the WinNonlin fit cannot be decided from the paper. The packaged
+  values are Tables 4 and 5 verbatim.
+- **Elimination targets differ between the abstract and Table 5.** The
+  abstract and Conclusions give the combined AUC0-24/MIC for bacterial
+  elimination (4 log10) as 32.13 (blood), 58.52 (liver) and 46.22 (lung);
+  Table 5 prints 32.13, 60.52 and 57.24.
+- **Units printed loosely.** The Results give AUC0-24 in h and Table 4 and 5
+  give Emax and E0 in log10 CFU/mL for all three organs; the liver and lung
+  loads are per gram (Figures 3 and 4, Results 'E. coli infection model').
+
+**Not reported by the paper**
+
+- **No residual error and no variability.** Only R^2 is given for each fit, so
+  `addSd` is FIXED at 0 and no eta parameters are present. The models are for
+  deterministic typical-value simulation and cannot produce a VPC.
+- **Single-dose exposure, three-dose treatment.** The index uses the serum
+  AUC0-24 after one dose, while the chicks were dosed daily for 3 days. With a
+  10-11 h enrofloxacin and 19-27 h ciprofloxacin half-life the daily exposure
+  rises over the course; the models carry the paper's single-dose definition.
+- **Time from challenge to the first dose** is not stated for the efficacy
+  study; the infection was confirmed 24 h after challenge.
+- **No structural PK model and no time course of bacterial load.** The readout
+  is a cross-sectional count per dose group 24 h after the last dose, so the
+  models predict the change directly rather than integrating a bacterial
+  density.
+- No erratum or correction was found on Europe PMC (checked 2026-12-25).

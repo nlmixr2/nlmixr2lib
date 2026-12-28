@@ -1,0 +1,33 @@
+names:
+- FORM_SARSCOV2IGG_HYPERIMMUNE
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the anti-SARS-CoV-2 antibodies were given as a hyperimmune globulin
+  (COVIg: an IgG concentrate fractionated from pooled plasma of at least 1000 donors,
+  including convalescent donations); 0 = they were given as single-donor convalescent
+  plasma (ConvP). Both are intravenous polyclonal products and the modelled analyte
+  is the same (serum anti-spike IgG, as a CLIA binding-antibody titre), so the indicator
+  distinguishes two product types rather than two routes or analytes.'
+reference_category: 0 (convalescent plasma).
+source_aliases:
+- alias: COVIg
+  note: '`COVIg` (the exponent in Huygens 2024''s printed V2 equation); `CONVP` (the
+    Table 2 footnote''s name for the same contrast with the opposite coding, `FORM_SARSCOV2IGG_HYPERIMMUNE
+    = 1 - CONVP`).'
+  from: header
+- alias: CONVP
+  note: '`COVIg` (the exponent in Huygens 2024''s printed V2 equation); `CONVP` (the
+    Table 2 footnote''s name for the same contrast with the opposite coding, `FORM_SARSCOV2IGG_HYPERIMMUNE
+    = 1 - CONVP`).'
+  from: header
+example_models: Huygens_2024_antiSarsCov2IgG.R
+notes: 'Auto-approved member of the `FORM_<drug>_<formulation>` canonical family.
+  Time-fixed within a dosing occasion; in the founding trial a subject could receive
+  COVIg first and ConvP later, so set it per dose record when a dataset carries both.
+  Distinct from `FORM_TABLET` / `FORM_CAPSULE`-style dosage-form indicators: here
+  the contrast is the manufacturing route of a polyclonal antibody product (pooled
+  and fractionated versus single-donor plasma).'
+gloss: canonical for the hyperimmune anti-SARS-CoV-2 globulin vs convalescent plasma
+  product indicator
+section: Formulation / assay / study

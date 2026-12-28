@@ -1,0 +1,15 @@
+names:
+- form_t50
+type: bare-pk
+role: Time on treatment at which half of [[form_time_max]] has been reached, in the
+  same
+source_aliases:
+- alias: TC50
+  note: '`TC50` -- Chudasama 2026 (CPT) Supplementary Table S1, "time to reach half-maximal
+    decrease'
+  from: bullet
+example_models: Chudasama_2026_enfortumab_mmae.R
+notes: Named without a `time` infix because `t50` already denotes a time, matching
+gloss: canonical half-time of a time-varying change in a metabolite / payload formation
+  rate
+section: Paper-named mechanistic parameters

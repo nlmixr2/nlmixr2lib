@@ -1,0 +1,17 @@
+names:
+- prob_ccyr
+role: Probability (0..1) that a patient with Philadelphia chromosome-positive chronic
+  myeloid leukaemia achieves a COMPLETE CYTOGENETIC RESPONSE (no Ph-positive metaphases)
+  at any time on treatment (cumulative response), in a static landmark exposure-efficacy
+  logistic model.
+source_aliases:
+- alias: CCyR
+  note: '`CCyR`, `cumulative CCyR`, `complete cytogenetic response`.'
+  from: header
+example_models: Garrett_2023_bosutinib_ccyr.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A CUMULATIVE
+  (best-ever) response, as for `prob_mmr`; a response at a fixed visit is a different
+  endpoint. Defined only for Ph-positive patients, so the analysis population is narrower
+  than that of `prob_mmr` from the same trials.
+gloss: canonical complete-cytogenetic-response probability output
+section: Paper-specific PD-endpoint output states

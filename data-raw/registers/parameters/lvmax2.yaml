@@ -1,0 +1,9 @@
+names:
+- lvmax2
+type: paper-named-param
+role: Log-transformed second-pathway Michaelis-Menten Vmax.
+example_models:
+- Andersson_2017_nicotinicAcid_lean_rat.R
+- Lu_2014_sglt_qsp.R
+gloss: canonical log-transformed second-pathway Michaelis-Menten Vmax
+section: Paper-named mechanistic parameters

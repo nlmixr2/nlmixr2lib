@@ -1,0 +1,30 @@
+names:
+- HEPIMP_MODSEV
+type: binary
+scope: general
+units: (binary)
+description: '1 = moderate or severe hepatic impairment, 0 = normal hepatic function
+  or mild impairment. Composite indicator used by source papers that pool the moderate
+  and severe subgroups because the severe subgroup alone is too small to support a
+  separate covariate-effect estimate. Distinct from `HEPIMP_MOD_OR_MISSING` (which
+  pools moderate cases with missing-data cases, not with severe cases). The classification
+  scheme that defines the cut points is paper-specific and must be documented in per-model
+  `covariateData[[HEPIMP_MODSEV]]$notes`. Two schemes are commonly encountered:'
+reference_category: 0 (normal hepatic function or mild impairment; the indicator is
+  mutually exclusive with HEPIMP_MILD, so all-zero on both indicators corresponds
+  to the normal-function reference and HEPIMP_MILD=1 with HEPIMP_MODSEV=0 corresponds
+  to mild-only).
+example_models:
+- vanderWalt_2013_dapagliflozin.R
+- Nguyen_2019_cabozantinib_liver_dysfunction.R
+- Eleveld_2025_remimazolam.R
+notes: Use this column when a model pools moderate-and-severe hepatic impairment under
+  a single coefficient (typically because the severe subgroup alone is too small to
+  estimate as its own effect). The classification scheme (NCI ODWG vs Child-Pugh vs
+  other) is paper-specific and must be documented per-model. Companion to `HEPIMP_MILD`
+  (mild only) and `HEPIMP_SEV` (severe only). Distinct from `HEPIMP_MOD_OR_MISSING`
+  (which pools moderate cases with subjects whose hepatic-function data are missing/unknown,
+  not with severe cases). The composite mod-or-sev pooling is a different load-bearing
+  convention than the mod-or-missing pooling, so the two canonicals must remain separate.
+gloss: canonical for composite moderate-or-severe hepatic impairment indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

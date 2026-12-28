@@ -1,0 +1,18 @@
+names:
+- ldtpeak_invgauss2
+type: log-transformed-pk
+role: Log of the delay between the peaks of the first and the second inverse-Gaussian
+  input densities, `tpeak_invgauss2 = tpeak_invgauss1 + dtpeak_invgauss2`. Encoding
+  the second peak as a strictly positive increment keeps the two absorption phases
+  ordered and non-overlapping. Bare counterpart inside `model` is `dtpeak_invgauss2`
+  (time).
+source_aliases:
+- alias: dT2max
+  note: '`dT2max`, `dTmax_2` -- Leven 2020 Table 3 and Appendix A MLXTRAN.'
+  from: bullet
+example_models: Leven_2020_roscovitine.R
+notes: A third density would continue the numbering (`ldtpeak_invgauss3`, measured
+  from the second peak).
+gloss: canonical log-transformed peak-time increment of the second inverse-Gaussian
+  input density
+section: Log-transformed structural PK parameters

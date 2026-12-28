@@ -1,0 +1,9 @@
+names:
+- cl_2c9
+type: bare-pk
+role: Bare counterpart of `lcl_2c9`. CYP2C9-mediated metabolic clearance arm; multiplied
+  by a CYP2C9 diplotype relative activity and by a coadministered CYP2C9 perpetrator's
+  relative activity.
+example_models: Huth_2019_siponimod.R
+gloss: canonical bare CYP2C9-mediated clearance arm
+section: Bare structural PK parameters

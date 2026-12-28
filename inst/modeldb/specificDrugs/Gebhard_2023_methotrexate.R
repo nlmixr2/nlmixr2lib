@@ -101,7 +101,7 @@ Gebhard_2023_methotrexate <- function() {
     # -------------------------------------------------------------------------
     lfdepot      <- fixed(log(1));     label("F0: bioavailability anchor before the dose-dependent reduction (fraction)") # Gebhard 2023 Suppl Table S1: the printed formula is 1 - 0.77 * MTX / (15.01 + MTX), i.e. an anchor of 1
     limax_fdepot <- fixed(log(0.77));  label("Imax: maximum fractional reduction in bioavailability (unitless)")     # Gebhard 2023 Suppl Table S1: numerator coefficient 0.77
-    ld50_fdepot  <- fixed(log(15.01)); label("D50: MTX dose giving half the maximal bioavailability reduction (mg/m^2)")  # Gebhard 2023 Suppl Table S1: denominator constant 15.01 mg/m^2
+    lfdepot_dose50  <- fixed(log(15.01)); label("D50: MTX dose giving half the maximal bioavailability reduction (mg/m^2)")  # Gebhard 2023 Suppl Table S1: denominator constant 15.01 mg/m^2
 
     # =========================================================================
     # Red-cell layer -- ESTIMATED on the whole data set, Gebhard 2023 Table 2
@@ -136,7 +136,7 @@ Gebhard_2023_methotrexate <- function() {
   model({
     # ---- 1. Dose-dependent bioavailability (Suppl Table S1) ----
     imax_fdepot <- exp(limax_fdepot)
-    d50_fdepot  <- exp(ld50_fdepot)
+    d50_fdepot  <- exp(lfdepot_dose50)
     fdepot <- exp(lfdepot) *
       (1 - imax_fdepot * DOSE_MTX_MGM2 / (d50_fdepot + DOSE_MTX_MGM2))
 

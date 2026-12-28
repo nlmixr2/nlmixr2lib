@@ -1,0 +1,695 @@
+---
+title: "Lithium (Methaneethorn 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lithium (Methaneethorn 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r citation, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Methaneethorn_2019_lithium"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Article: [Hum Psychopharmacol Clin Exp. 2019;34:e2697](https://doi.org/10.1002/hup.2697)
+
+# Population
+
+Methaneethorn and Sringam (2019) retrospectively collected routine
+therapeutic-drug-monitoring serum lithium trough concentrations from Thai
+patients with DSM-IV bipolar disorder and acute mania hospitalized at Somdet
+Chaopraya Institute of Psychiatry Hospital, Thailand (Methods 2.1, Table 2).
+The model-building dataset comprised 222 patients with mean (+/- SD) body
+weight 64.6 +/- 14.4 kg (range 40.0-106.0 kg; centering median 65 kg), height
+162.4 +/- 8.8 cm (range 139.0-187.0 cm), body mass index 24.4 +/- 4.7 kg/m^2
+(range 16.0-42.1 kg/m^2), serum creatinine 0.8 +/- 0.2 mg/dL (range
+0.4-1.6 mg/dL; only 5 patients exceeded 1.2 mg/dL), and age 37.5 +/- 14.4
+years (range 16.0-75.0 years; centering median 38 years; 214 [96.4%] aged
+18-65 years and 8 [3.6%] older than 65 years). Table 2 reports 106 males
+(51.5%) and 100 females (48.5%) in the model-building set (summing to 206 of
+222). Patients received oral lithium carbonate at 300-1,500 mg/day (mean
+848.6 +/- 231.4 mg/day; 13.6 +/- 4.2 mg/kg/day) two or three times daily, and
+steady state was assumed after more than 5 days on the same dosage. Morning
+pre-dose trough serum samples were assayed by ion-selective electrode
+(SpotLyte, Menarini Diagnostics; LLOQ 0.01 mEq/L, no samples BLQ). An
+independent external validation cohort of 40 patients (mean weight 58.9 kg,
+mean age 41.2 years, 57.5% female, mean dose 847.5 mg/day) yielded MAPE 9.14%
+and RMSE 16.96%.
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Methaneethorn_2019_lithium"))$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Methaneethorn_2019_lithium.R`. The table
+below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structure: 1-compartment, first-order absorption and elimination (`depot -> central`) | n/a | Methods 2.3.1 (ADVAN2 TRANS2, p. 2); Results 3.2 (p. 3) |
+| `lka` | `fixed(log(0.462))` (1/h) | Table 4 (p. 5), `Ka = 0.462 [fixed]`; Results 3.2 (p. 3, Jermain et al. 1991) |
+| `lcl` | `log(1.43)` (L/h) | Table 4 (p. 5), `CL/F = 1.43 [1.34, 1.52]`, RSE 3.11%; Equation p. 5 |
+| `lvc` | `fixed(log(54.0))` (L) | Table 4 (p. 5), `V/F = 54.0 [fixed]`; Results 3.2 (p. 3, Murphy 2011) |
+| `e_wt_cl` | `0.425` (unitless) | Table 4 (p. 5), `Weight on CL/F = 0.425 [0.155, 0.695]`, RSE 32.5%; Equation p. 5 `(WT/65)^0.425` |
+| `e_age_cl` | `-0.242` (unitless) | Table 4 (p. 5), `Age on CL/F = -0.242 [-0.374, -0.110]`, RSE 27.9%; Equation p. 5 `(age/38)^(-0.242)` |
+| `etalcl` | `0.141` (variance; 37.5% CV) | Table 4 (p. 5), `BSV of CL/F = 0.141 [0.0959, 0.186]`, RSE 16.3%, `%CV = 37.5`; shrinkage 10.5% (Results 3.2, p. 4) |
+| `addSd` | `4.36` (mg/L) | Table 4 (p. 5), `RV (mg/L) = 19.0 [0.635, 37.4]`, RSE 49.3%, `SD = 4.36`; shrinkage 54.9% (Results 3.2, p. 4) |
+| `cl` covariate equation | `1.43 * (WT/65)^0.425 * (AGE/38)^(-0.242) * exp(etalcl)` | Final equation (p. 5); Abstract (p. 1) |
+| `d/dt(depot)`, `d/dt(central)` | `-ka * depot`, `ka * depot - kel * central` | Methods 2.3.1 (ADVAN2 TRANS2, p. 2) |
+| `Cc ~ add(addSd)` | Additive residual error on mg/L lithium carbonate | Table 1 (p. 2); Results 3.2 (p. 4); Table 4 (p. 5) |
+
+## Units and lithium carbonate stoichiometry
+
+Lithium carbonate (`Li2CO3`, molecular weight 73.89 g/mol) provides 2 mEq (2 mmol)
+of monovalent lithium ion (`Li+`) per mmol of salt, so:
+
+$$1\text{ mEq/L} = 1\text{ mmol/L} = \frac{73.89}{2}\text{ mg/L} = 36.945\text{ mg/L}\text{ of lithium carbonate.}$$
+
+Three pieces of evidence in the paper confirm that the NONMEM fit operated with
+doses in mg of lithium carbonate and concentrations in mg/L of lithium carbonate:
+
+1. Table 4 reports `RV (mg/L) = 19.0 [0.635, 37.4]` with `SD = 4.36`, corresponding
+   to `4.36 / 36.945 = 0.118 mEq/L`.
+2. Table 3 reports positive NONMEM minimum objective function values
+   (`1,304.164` for the base model and `1,281.934` for the final model), which
+   requires residual variance greater than 1 (as on the `mg/L` scale,
+   `sigma^2 = 19.0`, whereas on the `mEq/L` scale `sigma^2 = 0.0139` would yield
+   negative MOFVs).
+3. Table 5's simulated 5th-to-95th-percentile spread matches `addSd = 4.36 mg/L`
+   divided by `36.945 mg/mEq` (shown below).
+
+The packaged model therefore keeps doses in `mg` of lithium carbonate and `Cc` in
+`mg/L` of lithium carbonate without modifying any Table 4 parameter. Divide `Cc`
+by `36.945` to express predictions in clinical `mEq/L` (`mmol/L`).
+
+```{r helpers}
+MG_LI2CO3_PER_MEQ <- 73.89 / 2 # 36.945 mg Li2CO3 per mEq (mmol) Li+
+
+cl_typical <- function(wt = 65, age = 38) {
+  1.43 * (wt / 65)^0.425 * (age / 38)^(-0.242)
+}
+
+# Closed-form steady-state concentration (mg/L Li2CO3) at time `t_post` after a
+# dose `dose_mg` repeated every `tau` hours for a 1-cmt oral model.
+css_analytic_mgL <- function(dose_mg, tau, t_post, cl = 1.43, vc = 54.0, ka = 0.462) {
+  kel <- cl / vc
+  dose_mg * (ka / (vc * (ka - kel))) *
+    (exp(-kel * t_post) / (1 - exp(-kel * tau)) -
+      exp(-ka * t_post) / (1 - exp(-ka * tau)))
+}
+
+# Truncated normal sampler using base R (no extra dependencies).
+rtruncnorm_base <- function(n, mean, sd, lo, hi) {
+  out <- numeric(n)
+  filled <- 0L
+  while (filled < n) {
+    cand <- rnorm(n - filled, mean = mean, sd = sd)
+    keep <- cand[cand >= lo & cand <= hi]
+    take <- min(length(keep), n - filled)
+    if (take > 0L) {
+      out[(filled + 1L):(filled + take)] <- keep[seq_len(take)]
+      filled <- filled + take
+    }
+  }
+  out
+}
+
+# Build a multi-dose event table (explicit run-in to steady state).
+# `id_offset` keeps subject IDs disjoint across arms.
+make_cohort <- function(n, dose_mg, tau, days, obs_times,
+                        wt_vec, age_vec, treatment, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt_vec,
+    AGE = age_vec,
+    dose_mg = dose_mg,
+    tau = tau,
+    treatment = treatment
+  )
+  dose_times <- seq(0, days * 24 - tau, by = tau)
+  doses <- tidyr::crossing(subj, time = dose_times) |>
+    dplyr::mutate(evid = 1L, cmt = "depot", amt = dose_mg)
+  obs <- tidyr::crossing(subj, time = obs_times) |>
+    dplyr::mutate(evid = 0L, cmt = "central", amt = 0)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::relocate(id, time, evid, amt, cmt)
+}
+```
+
+# Virtual cohort
+
+Original patient-level data are not publicly available. To evaluate steady-state
+lithium exposure under the published dosing regimens (`300`, `600`, and `900 mg`),
+we construct two virtual cohorts with 200 subjects per arm (within the 200/arm
+simulation budget):
+
+1. A **demographic cohort** approximating Table 2 (`WT` truncated normal
+   mean 64.6 kg, SD 14.4 kg, range 40.0-106.0 kg; `AGE` truncated normal
+   mean 37.5 years, SD 14.4 years, range 16.0-75.0 years) dosed twice daily
+   (`q12h`) for 14 days (336 h, >12 elimination half-lives at typical
+   `t1/2 = ln(2) * 54 / 1.43 = 26.2 h`).
+2. A **typical-covariate cohort** (`WT = 65 kg`, `AGE = 38 years`) simulated
+   under both `q12h` (true twice-daily dosing) and `q24h` sampled 12 h
+   post-dose to compare directly against Table 5 of the paper.
+
+```{r cohort}
+set.seed(20190313)
+n_per <- 200L
+doses_mg <- c(300, 600, 900)
+days_runin <- 14
+t_ss_start <- days_runin * 24 - 12 # 324 h (final q12h dose)
+t_ss_end <- days_runin * 24        # 336 h (steady-state trough)
+obs_grid_bid <- c(0, seq(t_ss_start, t_ss_end, by = 0.5))
+
+events_bid_pop <- dplyr::bind_rows(lapply(seq_along(doses_mg), function(i) {
+  d <- doses_mg[i]
+  make_cohort(
+    n = n_per,
+    dose_mg = d,
+    tau = 12,
+    days = days_runin,
+    obs_times = obs_grid_bid,
+    wt_vec = rtruncnorm_base(n_per, 64.6, 14.4, 40.0, 106.0),
+    age_vec = rtruncnorm_base(n_per, 37.5, 14.4, 16.0, 75.0),
+    treatment = paste(d, "mg b.i.d."),
+    id_offset = (i - 1L) * n_per
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_bid_pop[, c("id", "time", "evid")])))
+
+# Typical-covariate cohort (WT = 65 kg, AGE = 38 years) under q12h and q24h
+# (sampled 12 h post-dose at steady state, t = 324 h after q24h dose at 312 h).
+events_t5_bid <- dplyr::bind_rows(lapply(seq_along(doses_mg), function(i) {
+  d <- doses_mg[i]
+  make_cohort(
+    n = n_per,
+    dose_mg = d,
+    tau = 12,
+    days = days_runin,
+    obs_times = t_ss_end,
+    wt_vec = rep(65, n_per),
+    age_vec = rep(38, n_per),
+    treatment = paste(d, "mg q12h (12 h trough)"),
+    id_offset = (i - 1L) * n_per
+  )
+}))
+
+events_t5_qd <- dplyr::bind_rows(lapply(seq_along(doses_mg), function(i) {
+  d <- doses_mg[i]
+  make_cohort(
+    n = n_per,
+    dose_mg = d,
+    tau = 24,
+    days = days_runin,
+    obs_times = (days_runin - 1) * 24 + 12, # 324 h = 12 h after day-13 dose (312 h)
+    wt_vec = rep(65, n_per),
+    age_vec = rep(38, n_per),
+    treatment = paste(d, "mg q24h (12 h post-dose)"),
+    id_offset = (length(doses_mg) + i - 1L) * n_per
+  )
+}))
+
+events_t5 <- dplyr::bind_rows(events_t5_bid, events_t5_qd)
+stopifnot(!anyDuplicated(unique(events_t5[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Methaneethorn_2019_lithium")
+
+rxode2::rxSetSeed(20190515)
+sim_bid_pop <- rxode2::rxSolve(
+  mod,
+  events = events_bid_pop,
+  keep = c("treatment", "dose_mg", "WT", "AGE")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    Cc_mEqL = Cc / MG_LI2CO3_PER_MEQ,
+    sim_mEqL = sim / MG_LI2CO3_PER_MEQ
+  )
+
+rxode2::rxSetSeed(20190516)
+sim_t5 <- rxode2::rxSolve(
+  mod,
+  events = events_t5,
+  keep = c("treatment", "dose_mg", "tau")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    Cc_mEqL = Cc / MG_LI2CO3_PER_MEQ,
+    sim_mEqL = sim / MG_LI2CO3_PER_MEQ
+  )
+
+# Numeric non-negativity guard on structural prediction Cc (pattern 13).
+stopifnot(
+  all(is.finite(sim_bid_pop$Cc)),
+  all(sim_bid_pop$Cc >= -1e-6 * max(sim_bid_pop$Cc, na.rm = TRUE))
+)
+```
+
+# Replicate published results
+
+## Steady-state concentration-time profiles and Table 5 trough comparison
+
+Methaneethorn and Sringam (2019) do not include a simulated VPC figure (Figures
+1 and 2 are diagnostic goodness-of-fit and external-validation scatter plots of
+observed patient data); their simulation results are tabulated in **Table 5**
+(p. 6) as the 5th, 50th, and 95th percentiles of simulated lithium trough
+concentrations (in mEq/L) at 300, 600, and 900 mg.
+
+Notice an important discrepancy in the published Table 5:
+
+* Under true twice-daily dosing (`300`, `600`, and `900 mg` every 12 h), a
+  typical patient (`CL/F = 1.43 L/h`, `V/F = 54 L`, `Ka = 0.462 1/h`) has
+  steady-state 12-hour troughs of **0.43, 0.85, and 1.28 mEq/L** respectively.
+  This matches clinical lithium pharmacology, the Discussion statement (p. 7)
+  that doses below `600 mg b.i.d.` fall below `0.8 mEq/L` and doses above
+  `900 mg b.i.d.` exceed `1.2 mEq/L`, and Figure 1 (where the study's mean
+  daily dose of `848.6 mg/day`, or `424.3 mg` b.i.d., corresponds to a
+  typical steady-state trough of `0.60 mEq/L`, right at the center of the
+  `0.2-1.5 mEq/L` population-prediction axis).
+* Under once-daily dosing (`300`, `600`, and `900 mg` every 24 h) sampled 12 h
+  post-dose (including BSV and additive RV `addSd = 4.36 mg/L`), the model
+  produces medians of **0.26, 0.50, and 0.75 mEq/L** and 5th-95th intervals of
+  **~0.02-0.53, ~0.19-0.95, and ~0.35-1.38 mEq/L**, matching every entry of
+  Table 5 (`0.04/0.26/0.53`, `0.21/0.50/0.94`, `0.37/0.75/1.36 mEq/L`). This
+  indicates that Table 5 was simulated with a 24-hour dosing interval (`II = 24`)
+  sampled at 12 hours post-dose (or once-daily bedtime dosing mislabelled as
+  `b.i.d.`), while simultaneously confirming the `mg/L` lithium carbonate scale
+  and `addSd = 4.36 mg/L` (`0.118 mEq/L`).
+
+```{r table-5-compare}
+published_t5 <- tibble::tibble(
+  dose_mg = c(300, 600, 900),
+  pub_p05 = c(0.04, 0.21, 0.37),
+  pub_p50 = c(0.26, 0.50, 0.75),
+  pub_p95 = c(0.53, 0.94, 1.36)
+)
+
+sim_t5_summary <- sim_t5 |>
+  dplyr::group_by(tau, dose_mg) |>
+  dplyr::summarise(
+    p05 = quantile(sim_mEqL, 0.05),
+    p50 = quantile(sim_mEqL, 0.50),
+    p95 = quantile(sim_mEqL, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    Schedule = ifelse(tau == 24, "Simulated q24h (12 h post-dose)", "Simulated q12h (true b.i.d. trough)")
+  ) |>
+  dplyr::left_join(published_t5, by = "dose_mg") |>
+  dplyr::arrange(dplyr::desc(tau), dose_mg)
+
+sim_t5_summary |>
+  dplyr::select(Schedule, dose_mg, pub_p05, p05, pub_p50, p50, pub_p95, p95) |>
+  dplyr::rename(
+    "Dose (mg)" = dose_mg,
+    "Table 5 P05 (mEq/L)" = pub_p05,
+    "Sim P05 (mEq/L)" = p05,
+    "Table 5 P50 (mEq/L)" = pub_p50,
+    "Sim P50 (mEq/L)" = p50,
+    "Table 5 P95 (mEq/L)" = pub_p95,
+    "Sim P95 (mEq/L)" = p95
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Comparison of simulated lithium trough percentiles (BSV + RV, WT = 65 kg, AGE = 38 years, n = 200/arm) against Table 5 of Methaneethorn and Sringam (2019)."
+  )
+
+# Gate on the q24h @ 12h match against Table 5 medians and the closed-form
+# typical steady-state trough for the study mean daily dose (848.6 mg/day).
+# With n = 200 per arm and BSV CV = 37.5%, the sampling SE of the median is
+# ~3.3%; a 15% bound provides >4 SE headroom across thread counts while still
+# catching any unit, dose, or CL/F transcription error (which shifts by >=40%).
+qd_rows <- sim_t5_summary |> dplyr::filter(tau == 24)
+stopifnot(
+  nrow(qd_rows) == 3L,
+  max(abs(qd_rows$p50 / qd_rows$pub_p50 - 1)) < 0.15
+)
+
+# Deterministic check: closed-form steady-state trough at the study mean dose
+# (848.6 mg/day = 424.3 mg q12h) lies right in the center of Figure 1 (~0.60 mEq/L).
+study_mean_trough_mEqL <- css_analytic_mgL(848.6 / 2, tau = 12, t_post = 12) / MG_LI2CO3_PER_MEQ
+stopifnot(abs(study_mean_trough_mEqL - 0.602) < 0.01)
+```
+
+```{r figure-steady-state-vpc}
+# Visual summary of steady-state lithium profiles across the three b.i.d. arms
+# in the demographic virtual cohort (matching Table 2 WT and AGE distributions).
+vpc_bid <- sim_bid_pop |>
+  dplyr::filter(time >= t_ss_start) |>
+  dplyr::mutate(
+    tad = time - t_ss_start,
+    treatment = factor(treatment, levels = paste(doses_mg, "mg b.i.d."))
+  ) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc_mEqL, 0.05),
+    Q50 = quantile(Cc_mEqL, 0.50),
+    Q95 = quantile(Cc_mEqL, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_bid, aes(x = tad, y = Q50)) +
+  annotate("rect", xmin = 0, xmax = 12, ymin = 0.6, ymax = 1.2,
+           fill = "grey85", alpha = 0.5) +
+  geom_hline(yintercept = c(0.6, 1.2), linetype = "dashed", colour = "firebrick") +
+  geom_hline(yintercept = 0.8, linetype = "dotted", colour = "firebrick") +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4", linewidth = 0.9) +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time after steady-state dose (h)",
+    y = "Serum lithium concentration (mEq/L)",
+    title = "Simulated steady-state lithium profiles (twice-daily dosing)",
+    caption = paste(
+      "Simulated from Methaneethorn and Sringam (2019) final model (n = 200/arm, demographic WT and AGE, BSV only).",
+      "Shaded band: general therapeutic window 0.6-1.2 mEq/L; dotted line: 0.8 mEq/L acute-mania minimum.",
+      sep = "\n"
+    )
+  ) +
+  theme_bw()
+```
+
+## Covariate effects on apparent clearance and steady-state trough
+
+The final clearance relationship (`CL/F = 1.43 * (WT/65)^0.425 * (AGE/38)^(-0.242)`)
+predicts higher lithium clearance in heavier and younger patients and lower
+clearance in lighter and older patients. The deterministic (`zeroRe()`) check
+below verifies the `rxode2` ODE solution against the analytical 1-compartment
+steady-state formula across the Table 2 weight (`40-106 kg`) and age
+(`16-75 years`) ranges at `600 mg b.i.d.`.
+
+```{r covariate-profiles}
+cov_grid <- tidyr::expand_grid(
+  WT = c(45, 65, 95),
+  AGE = seq(20, 75, by = 5)
+) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+dose_times_cov <- seq(0, days_runin * 24 - 12, by = 12)
+events_cov <- dplyr::bind_rows(
+  tidyr::crossing(cov_grid, time = dose_times_cov) |>
+    dplyr::mutate(evid = 1L, cmt = "depot", amt = 600),
+  cov_grid |>
+    dplyr::mutate(time = days_runin * 24, evid = 0L, cmt = "central", amt = 0)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::relocate(id, time, evid, amt, cmt)
+
+mod_typ <- mod |> rxode2::zeroRe()
+sim_cov <- rxode2::rxSolve(
+  mod_typ,
+  events = events_cov,
+  keep = c("WT", "AGE"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == days_runin * 24) |>
+  dplyr::mutate(
+    Cc_mEqL = Cc / MG_LI2CO3_PER_MEQ,
+    cl_closed = cl_typical(WT, AGE),
+    Cc_analytic_mEqL = css_analytic_mgL(600, tau = 12, t_post = 12, cl = cl_closed) / MG_LI2CO3_PER_MEQ,
+    rel_err = abs(Cc_mEqL / Cc_analytic_mEqL - 1)
+  )
+
+# 14 days (336 h) is ~8.7 half-lives even for the slowest-clearing corner
+# (WT = 45 kg, AGE = 75 y, CL/F = 1.05 L/h, t1/2 = 35.6 h -> residual < 0.25%).
+# Check ODE matches analytic steady state within 0.5% across the entire grid.
+stopifnot(nrow(sim_cov) == nrow(cov_grid), max(sim_cov$rel_err) < 0.005)
+
+ggplot(sim_cov, aes(x = AGE, y = Cc_mEqL, colour = factor(paste(WT, "kg"), levels = c("45 kg", "65 kg", "95 kg")))) +
+  geom_hline(yintercept = c(0.6, 1.2), linetype = "dashed", colour = "grey50") +
+  geom_hline(yintercept = 0.8, linetype = "dotted", colour = "grey50") +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 1.8) +
+  labs(
+    x = "Age (years)",
+    y = "Typical steady-state trough (mEq/L)",
+    colour = "Body weight",
+    title = "Effect of body weight and age on steady-state lithium trough (600 mg b.i.d.)",
+    caption = "Typical-value simulation (zeroRe) from Methaneethorn and Sringam (2019)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+The source paper does not report non-compartmental parameters (`Cmax`, `Tmax`,
+`AUC`, or `t1/2`), so PKNCA is used to verify internal consistency of the
+packaged model on two regimes (typical covariates `WT = 65 kg`, `AGE = 38 years`,
+`n = 200` per arm):
+
+1. **Single-dose NCA** (`300`, `600`, and `900 mg` single oral dose, dense
+   sampling `0-240 h`, ~9 half-lives): confirms `AUC0-inf = Dose / (CL/F)` and
+   terminal half-life `t1/2 = ln(2) * 54 / 1.43 = 26.2 h`.
+2. **Steady-state NCA** (`300`, `600`, and `900 mg b.i.d.` over the final
+   12-hour interval `324-336 h`): confirms `AUCtau = Dose / (CL/F)` and reports
+   `Cmax`, `Cmin`, `Cav`, and `AUCtau` in both `mg/L` (native model unit) and
+   `mEq/L`.
+
+```{r pknca-single-dose}
+obs_sd <- c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 18, 24, 36, 48, 72, 96, 120, 168, 240)
+events_sd <- dplyr::bind_rows(lapply(seq_along(doses_mg), function(i) {
+  d <- doses_mg[i]
+  subj <- tibble::tibble(
+    id = (i - 1L) * n_per + seq_len(n_per),
+    WT = 65,
+    AGE = 38,
+    dose_mg = d,
+    treatment = paste(d, "mg single dose")
+  )
+  doses <- subj |> dplyr::mutate(time = 0, evid = 1L, cmt = "depot", amt = d)
+  obs <- tidyr::crossing(subj, time = obs_sd) |>
+    dplyr::mutate(evid = 0L, cmt = "central", amt = 0)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::relocate(id, time, evid, amt, cmt)
+}))
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(20190517)
+sim_sd <- rxode2::rxSolve(mod, events = events_sd, keep = c("treatment", "dose_mg")) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_sd <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure every (id, treatment) has a time = 0, Cc = 0 row for PKNCA.
+conc_sd <- dplyr::bind_rows(
+  conc_sd,
+  conc_sd |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_sd <- PKNCA::PKNCAconc(
+  conc_sd, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_obj_sd <- PKNCA::PKNCAdose(
+  dose_sd, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_sd, dose_obj_sd, intervals = intervals_sd))
+nca_sd_df <- as.data.frame(nca_sd)
+
+sd_summary <- nca_sd_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median_val = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = paste(doses_mg, "mg single dose")),
+    expected_aucinf = doses_mg[match(treatment, paste(doses_mg, "mg single dose"))] / 1.43,
+    expected_thalf = log(2) * 54.0 / 1.43
+  ) |>
+  dplyr::arrange(treatment)
+
+sd_summary |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, expected_aucinf, half.life, expected_thalf) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Expected Dose/(CL/F) (mg*h/L)" = expected_aucinf,
+    "Half-life (h)" = half.life,
+    "Expected t1/2 (h)" = expected_thalf
+  ) |>
+  knitr::kable(digits = 2, caption = "Single-dose PKNCA medians (WT = 65 kg, AGE = 38 years, n = 200/arm; native lithium carbonate mg/L units).")
+
+# With n = 200 and CL/F CV = 37.5%, median sampling SE is ~3.3%; a 15% bound
+# gives >4 SE headroom across thread counts while catching any structural bug.
+stopifnot(
+  nrow(sd_summary) == 3L,
+  max(abs(sd_summary$aucinf.obs / sd_summary$expected_aucinf - 1)) < 0.15,
+  max(abs(sd_summary$half.life / sd_summary$expected_thalf - 1)) < 0.15
+)
+```
+
+```{r pknca-steady-state}
+events_ss_nca <- dplyr::bind_rows(lapply(seq_along(doses_mg), function(i) {
+  d <- doses_mg[i]
+  make_cohort(
+    n = n_per,
+    dose_mg = d,
+    tau = 12,
+    days = days_runin,
+    obs_times = c(0, seq(t_ss_start, t_ss_end, by = 0.25)),
+    wt_vec = rep(65, n_per),
+    age_vec = rep(38, n_per),
+    treatment = paste(d, "mg b.i.d."),
+    id_offset = (i - 1L) * n_per
+  )
+}))
+stopifnot(!anyDuplicated(unique(events_ss_nca[, c("id", "time", "evid")])))
+
+rxode2::rxSetSeed(20190518)
+sim_ss_nca <- rxode2::rxSolve(mod, events = events_ss_nca, keep = c("treatment", "dose_mg")) |>
+  as.data.frame()
+
+stopifnot(all(sim_ss_nca$Cc >= -1e-6 * max(sim_ss_nca$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_ss <- sim_ss_nca |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ss <- events_ss_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_ss <- PKNCA::PKNCAconc(
+  conc_ss, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_obj_ss <- PKNCA::PKNCAdose(
+  dose_ss, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_ss <- data.frame(
+  start = t_ss_start,
+  end = t_ss_end,
+  cmax = TRUE,
+  cmin = TRUE,
+  cav = TRUE,
+  auclast = TRUE
+)
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_ss, dose_obj_ss, intervals = intervals_ss))
+nca_ss_df <- as.data.frame(nca_ss)
+
+ss_summary <- nca_ss_df |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "cav", "auclast")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(median_val = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = paste(doses_mg, "mg b.i.d.")),
+    cmin_mEqL = cmin / MG_LI2CO3_PER_MEQ,
+    cav_mEqL = cav / MG_LI2CO3_PER_MEQ,
+    expected_auctau = doses_mg[match(treatment, paste(doses_mg, "mg b.i.d."))] / 1.43
+  ) |>
+  dplyr::arrange(treatment)
+
+ss_summary |>
+  dplyr::select(treatment, cmax, cmin, cmin_mEqL, cav_mEqL, auclast, expected_auctau) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax,ss (mg/L)" = cmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "Cmin,ss (mEq/L)" = cmin_mEqL,
+    "Cav,ss (mEq/L)" = cav_mEqL,
+    "AUCtau (mg*h/L)" = auclast,
+    "Expected Dose/(CL/F) (mg*h/L)" = expected_auctau
+  ) |>
+  knitr::kable(digits = 2, caption = "Steady-state PKNCA medians over 324-336 h (WT = 65 kg, AGE = 38 years, n = 200/arm).")
+
+stopifnot(
+  nrow(ss_summary) == 3L,
+  max(abs(ss_summary$auclast / ss_summary$expected_auctau - 1)) < 0.15
+)
+```
+
+# Assumptions and deviations
+
+- **Abstract `Ka` typographical error.** The Abstract (p. 1) prints `0.426 hr^-1 (fixed)`,
+  whereas Results Section 3.2 (p. 3), Table 4 (p. 5), and the cited source
+  (Jermain, Crismon, & Martin, 1991; `ln(2) / 1.5 h = 0.462 h^-1`) all give
+  `0.462 hr^-1`. The model uses `0.462 1/h`.
+- **Discussion covariate-exponent discrepancy.** The Discussion (p. 6) mentions
+  weight and age exponents of `0.419` and `-0.229`, whereas the Abstract (p. 1),
+  Table 4 (p. 5, including 95% confidence intervals, %RSE, and 1,000-run
+  bootstrap medians), the printed final `CL/F` equation (p. 5), and the
+  sensitivity-analysis ranges (p. 4) all report `0.425` and `-0.242`. The model
+  uses `0.425` and `-0.242`.
+- **Table 5 dosing schedule.** Table 5 labels its rows `300`, `600`, and
+  `900 mg b.i.d.`, but its published 5th, 50th, and 95th percentiles
+  (`0.04/0.26/0.53`, `0.21/0.50/0.94`, and `0.37/0.75/1.36 mEq/L`) are
+  reproduced only when `300`, `600`, and `900 mg` are dosed every 24 h and
+  sampled 12 h post-dose; true twice-daily (`q12h`) dosing gives steady-state
+  12-h trough medians of `0.43`, `0.85`, and `1.28 mEq/L` (which match the
+  Discussion's dosing guidance and the observed Figure 1 range for the cohort
+  mean dose of `848.6 mg/day`). Both schedules are tabulated above.
+- **Concentration and dosing units.** Table 4 prints `RV (mg/L) = 19.0 (SD = 4.36)`
+  and Table 3 prints positive NONMEM MOFVs (`1,304.164` to `1,281.934`),
+  confirming that NONMEM operated in mg and mg/L of lithium carbonate
+  (`Li2CO3`). The packaged model preserves those units directly (`mg` and
+  `mg/L`) without rescaling `addSd`; divide `Cc` by `36.945` (`73.89 / 2`) to
+  convert to serum lithium in `mEq/L` (`mmol/L`).
+- **Residual error SD precision.** Table 4 reports variance `19.0 (mg/L)^2`
+  (`sqrt(19.0) = 4.3589 mg/L`) and printed `SD = 4.36 mg/L`. The model uses
+  the printed `4.36 mg/L` (a 0.025% difference from `sqrt(19.0)`).
+- **Table 2 sex counts.** Table 2 reports 106 males (51.5%) and 100 females
+  (48.5%) out of `N = 222` model-building patients (summing to 206, leaving 16
+  records unstated). Sex was not retained in the final model.
+- **Figures 1 and 2.** Both figures in the paper are observed-versus-predicted
+  and residual diagnostic plots requiring individual clinical observations, which
+  are not publicly available. The model's typical steady-state trough for the
+  cohort's mean daily dose (`848.6 mg/day`, `0.60 mEq/L`) matches the center of
+  Figure 1 (`0.2-1.5 mEq/L`).
+- **Screened covariates not retained.** Sex, BMI, serum creatinine, and
+  creatinine clearance (Table 3) are recorded in `covariatesDataExcluded`; the
+  five co-prescribed medications tested and excluded (risperidone, diazepam,
+  clonazepam, valproic acid, and perphenazine) are documented in
+  `population$notes`.
+- **Supplements and errata.** No supplementary material was published with
+  Methaneethorn and Sringam (2019). All model values were verified directly
+  against the published article (`Hum Psychopharmacol Clin Exp. 2019;34:e2697`,
+  `doi:10.1002/hup.2697`); no online erratum database query was available in
+  the offline build environment.

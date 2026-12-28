@@ -1,0 +1,9 @@
+names:
+- lk_kidney_urine
+type: paper-named-param
+role: Log-transformed kidney-to-urine transfer rate constant.
+example_models:
+- Hodges_2023_ec.R
+- Neira_2021_i131iopofosine.R
+gloss: canonical log-transformed kidney-to-urine transfer rate constant
+section: Paper-named mechanistic parameters

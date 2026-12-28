@@ -1,0 +1,23 @@
+names:
+- CYP2C9_S13_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level CYP2C9*13 allele count: 0 = no *13 allele,
+  1 = one *13 allele, 2 = two *13 alleles. Time-invariant (germline genotype). The
+  *13 allele (rs72558187, L90P) encodes a markedly reduced-function CYP2C9 isoform
+  first identified in, and largely confined to, East-Asian (Chinese and Korean) populations.
+  Registered per the extension rule in `CYP2C9_S1_COUNT` Notes. Units: 0/1/2 alleles
+  per subject.'
+source_aliases:
+- alias: CYP2C9
+  note: '`CYP2C9` (genotype string such as `"*1/*13"`): derive `CYP2C9_S13_COUNT =
+    (number of *13 matches in the genotype string)`.'
+  from: bullet
+example_models: Aoyama_2017_meloxicam_pkpd.R
+notes: 'Reference: (continuous). See `CYP2C9_S1_COUNT` for the broader rationale.
+  A *13 carrier is pooled into the intermediate-metaboliser level by phenotype canonicals
+  such as `CYP2C9_EM` / `CYP2C9_PM_IM`; use this count column when the source resolves
+  *13 separately.'
+gloss: canonical for CYP2C9*13 reduced-function allele count
+section: Pharmacogenomic SNPs
