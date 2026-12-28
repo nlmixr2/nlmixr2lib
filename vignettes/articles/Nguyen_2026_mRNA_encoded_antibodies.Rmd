@@ -1,0 +1,342 @@
+---
+title: "mRNA-encoded antibody translational scaling (Nguyen 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{mRNA-encoded antibody translational scaling (Nguyen 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Nguyen et al. developed a cross-species translational mechanistic model for
+antibodies expressed *in vivo* from intravenously administered mRNA-lipid
+nanoparticle (mRNA-LNP) therapeutics. The dosed mRNA-LNP is eliminated by a
+first-order process and, while it persists, drives first-order translation of
+the encoded antibody (the mRNA-LNP is **not** consumed as antibody is made).
+The translated antibody then follows ordinary linear two- (or one-)
+compartment disposition. Every parameter is a simple allometric power function
+of body weight, `P = P0 * WT^alpha` (Table 2, eqs 2-4), so one parameter set
+spans mouse, rat, nonhuman primate (NHP) and human.
+
+The paper reports three molecules and two parameterisations, packaged here as
+seven model files:
+
+* **Joint multispecies fits** (Table 3) - all species fit together, parameters
+  reported at `WT = 1 kg`:
+  * `Nguyen_2026_bnt141` - BNT141, encoding RiboMab01 (full IgG1,
+    zolbetuximab sequence, anti-CLDN18.2); two-compartment antibody disposition.
+  * `Nguyen_2026_bnt142` - BNT142, encoding RiboMab02.1 (bispecific
+    CLDN6 x CD3 T-cell engager); one-compartment antibody disposition (only one
+    elimination phase was observed).
+* **Single-species fits** (Supporting Information Tables S3-S5), parameters
+  reported per kg of the fitted species' reference weight, each carrying the
+  paper's fixed single-species projection exponents so that `WT = 70`
+  reproduces the human prediction of Figures 6-7 and Table 4:
+  * `Nguyen_2026_bnt141_mouse`, `Nguyen_2026_bnt141_nhp` (Table S3).
+  * `Nguyen_2026_bnt142_mouse`, `Nguyen_2026_bnt142_nhp` (Table S4).
+  * `Nguyen_2026_mrna1944_nhp` - external validation molecule mRNA-1944,
+    encoding CHKV-24 (full IgG1 against chikungunya virus) (Table S5).
+
+* Citation: `r rxode2::rxode(readModelDb("Nguyen_2026_bnt141"))$reference`
+* Article: <https://doi.org/10.1021/acs.molpharmaceut.5c01615>
+* Supplement: <https://doi.org/10.1021/acs.molpharmaceut.5c01615> (Supporting
+  Information, Tables S1-S5)
+
+# Population
+
+The models were calibrated on BioNTech preclinical data and on two phase I/II
+oncology trials. BNT141 (BNT141-01, NCT04683939) enrolled patients with
+advanced unresectable or metastatic CLDN18.2-positive solid tumours; serum
+RiboMab01 was sampled predose, at end of infusion and at 3, 6, 24, 48, 72,
+168, 336 and 504 h. BNT142 (BNT142-01, NCT05262530) enrolled patients with
+CLDN6-positive advanced solid tumours; serum RiboMab02.1 was sampled predose,
+end of infusion and 3, 6, 10 (optional), 24, 48 and 168 h. Preclinical data
+came from mouse, rat and NHP (BNT141) and mouse and NHP (BNT142); mRNA-1944
+preclinical data (NCT03829384) were available only in NHP. The fits used the
+typical species body weights 0.025 kg (mouse), 0.25 kg (rat), 2.5 kg (NHP) and
+70 kg (human) rather than individual weights (Methods).
+
+The per-model `population` metadata is available via, for example,
+`readModelDb("Nguyen_2026_bnt141")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded next to each `ini()` entry in the model
+files under `inst/modeldb/specificDrugs/`. The joint multispecies fits are
+reproduced here (Table 3).
+
+| Parameter | BNT141 (RiboMab01) | BNT142 (RiboMab02.1) | Source |
+|-----------|--------------------|-----------------------|--------|
+| `kel_mrna` at 1 kg (1/h)  | 0.041 | 0.0282 | Table 3 |
+| `ksyn` at 1 kg (1/h)      | 0.27  | 0.043  | Table 3 |
+| `cl` at 1 kg (mL/h)       | 0.28  | 7.68   | Table 3 |
+| `vc` at 1 kg (mL)         | 40.1 (fixed) | 58.4 (fixed) | Table 3 (Tables S1/S2) |
+| `vp` at 1 kg (mL)         | 45.6 (fixed) | --   | Table 3 (Table S1) |
+| `q` at 1 kg (mL/h)        | 1.02  | --     | Table 3 |
+| exponent `e_wt_kel_mrna`  | -0.14 | -0.042 | Table 3 |
+| exponent `e_wt_ksyn`      | -0.43 | -0.59  | Table 3 |
+| exponent `e_wt_cl`        | 0.79  | 0.80   | Table 3 |
+| exponent `e_wt_vc`/`e_wt_vp` | 1 (fixed) | 1 (fixed) | Table 3 |
+| exponent `e_wt_q`         | 1.03  | --     | Table 3 |
+| `d/dt(lnp_mrna)`, `d/dt(central)`, `d/dt(peripheral1)` | eqs 2-4 | eqs 2-3 | Table 2 |
+
+Single-species estimates (Tables S3-S5) are traced in the respective files.
+Neither the IIV variances nor the residual-error SD are reported in the paper;
+the packaged models therefore carry typical values only and a fixed zero
+proportional residual error.
+
+# Multispecies translational fits (Figures 4 and 5)
+
+The joint fits carry body weight as a covariate. Setting `WT` to each species'
+typical weight and dosing the labelled regimen reproduces the solid prediction
+lines of Figures 4 (BNT141) and 5 (BNT142). There is no between-subject
+variability, so the typical profile is the prediction median.
+
+```{r helpers}
+# One IV bolus of `dose_ug` into the mRNA-LNP state, optionally repeated.
+make_events <- function(dose_ug, tmax, ii = 0, addl = 0, by = NULL) {
+  by <- if (is.null(by)) tmax / 300 else by
+  d <- if (ii > 0) {
+    rxode2::et(amt = dose_ug, cmt = "lnp_mrna", ii = ii, addl = addl)
+  } else {
+    rxode2::et(amt = dose_ug, cmt = "lnp_mrna")
+  }
+  d |> rxode2::et(seq(0, tmax, by = by))
+}
+
+solve_typical <- function(model_name, WT, dose_ug, tmax, ii = 0, addl = 0) {
+  mod <- rxode2::rxode(readModelDb(model_name))
+  ev <- make_events(dose_ug, tmax, ii, addl)
+  as.data.frame(rxode2::rxSolve(mod, c(WT = WT), ev))
+}
+```
+
+```{r figure-4}
+# Replicates Figure 4 of Nguyen 2026: translated RiboMab01 from BNT141 across
+# mouse, rat, NHP and human. Doses are mg/kg * WT * 1000 = ug.
+f4 <- dplyr::bind_rows(
+  solve_typical("Nguyen_2026_bnt141", 0.025, 0.4 * 0.025 * 1000, tmax = 21 * 24) |>
+    mutate(species = "Mouse 0.4 mg/kg"),
+  solve_typical("Nguyen_2026_bnt141", 0.25, 0.4 * 0.25 * 1000, tmax = 14 * 24) |>
+    mutate(species = "Rat 0.4 mg/kg"),
+  solve_typical("Nguyen_2026_bnt141", 2.5, 1.6 * 2.5 * 1000, tmax = 35 * 24, ii = 168, addl = 2) |>
+    mutate(species = "NHP 1.6 mg/kg weekly x3"),
+  solve_typical("Nguyen_2026_bnt141", 70, 0.6 * 70 * 1000, tmax = 84 * 24, ii = 504, addl = 3) |>
+    mutate(species = "Human 0.6 mg/kg q3w")
+)
+
+ggplot(f4, aes(time / 24, Cc)) +
+  geom_line() +
+  facet_wrap(~species, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "Translated RiboMab01 (ug/mL)",
+    title = "Figure 4 - BNT141 translational-model prediction",
+    caption = "Replicates the solid prediction lines of Figure 4 of Nguyen 2026."
+  )
+```
+
+```{r figure-5}
+# Replicates Figure 5 of Nguyen 2026: translated RiboMab02.1 from BNT142.
+# RiboMab02.1 concentrations are reported in ng/mL (= 1000 * ug/mL).
+f5 <- dplyr::bind_rows(
+  solve_typical("Nguyen_2026_bnt142", 0.025, 1200 * 0.025, tmax = 14 * 24) |>
+    mutate(species = "Mouse 1200 ug/kg"),
+  solve_typical("Nguyen_2026_bnt142", 2.5, 150 * 2.5, tmax = 7 * 24) |>
+    mutate(species = "NHP 150 ug/kg"),
+  solve_typical("Nguyen_2026_bnt142", 70, 100 * 70, tmax = 21 * 24, ii = 168, addl = 2) |>
+    mutate(species = "Human 100 ug/kg weekly")
+)
+
+ggplot(f5, aes(time / 24, Cc * 1000)) +
+  geom_line() +
+  facet_wrap(~species, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "Translated RiboMab02.1 (ng/mL)",
+    title = "Figure 5 - BNT142 translational-model prediction",
+    caption = "Replicates the solid prediction lines of Figure 5 of Nguyen 2026."
+  )
+```
+
+# Single-species human predictions (Figures 6-7, Table 4)
+
+The single-species files project the mouse or NHP fit to `WT = 70` using the
+paper's fixed exponents. The strongest, tune-free validation is the paper's own
+Table 4: the dose-normalised human DCmax (`Cmax / dose`) and DAUC
+(`AUC0-inf / dose`) predicted from NHP data. Because the model is linear in
+dose, DCmax and DAUC are dose-independent; a single IV dose at `WT = 70`
+reproduces them.
+
+```{r table4-gate}
+# Dose-normalised exposure at WT = 70 from a single IV dose, computed directly
+# (max and trapezoidal AUC with analytic terminal tail). The result is
+# independent of the dose chosen because the model is linear.
+dnexp <- function(model_name, dose_mgkg) {
+  mod <- rxode2::rxode(readModelDb(model_name))
+  D <- dose_mgkg * 70 * 1000 # ug
+  ev <- rxode2::et(amt = D, cmt = "lnp_mrna") |> rxode2::et(seq(0, 20000, by = 2))
+  d <- as.data.frame(rxode2::rxSolve(mod, c(WT = 70), ev))
+  cmax <- max(d$Cc)
+  n <- nrow(d)
+  auc <- sum(diff(d$time) * (d$Cc[-n] + d$Cc[-1]) / 2)
+  c(DCmax = cmax / D, DAUC = auc / D)
+}
+
+pred_row <- function(label, model_name, dose_mgkg) {
+  e <- dnexp(model_name, dose_mgkg)
+  tibble::tibble(compound = label, DCmax = e[["DCmax"]], DAUC = e[["DAUC"]])
+}
+pred <- dplyr::bind_rows(
+  pred_row("BNT141 (NHP->human)", "Nguyen_2026_bnt141_nhp", 0.3),
+  pred_row("BNT142 (NHP->human)", "Nguyen_2026_bnt142_nhp", 0.05),
+  pred_row("mRNA-1944 (NHP->human)", "Nguyen_2026_mrna1944_nhp", 0.3)
+)
+
+# Reported human predictions from NHP data (Table 4).
+reported <- tibble::tribble(
+  ~compound,                 ~DCmax_rep, ~DAUC_rep,
+  "BNT141 (NHP->human)",     8.00e-4,    0.33,
+  "BNT142 (NHP->human)",     1.45e-5,    0.0012,
+  "mRNA-1944 (NHP->human)",  2.23e-4,    0.28
+)
+
+cmp <- pred |>
+  dplyr::left_join(reported, by = "compound") |>
+  dplyr::mutate(
+    DCmax_fold = DCmax / DCmax_rep,
+    DAUC_fold = DAUC / DAUC_rep
+  )
+
+cmp |>
+  dplyr::transmute(
+    Compound = compound,
+    `DCmax (model, 1/mL)` = signif(DCmax, 3),
+    `DCmax (Table 4)` = signif(DCmax_rep, 3),
+    `DAUC (model, h/mL)` = signif(DAUC, 3),
+    `DAUC (Table 4)` = signif(DAUC_rep, 3),
+    `fold DCmax` = round(DCmax_fold, 2),
+    `fold DAUC` = round(DAUC_fold, 2)
+  ) |>
+  knitr::kable(
+    caption = "Model-derived vs. Table 4 human predictions from NHP data.",
+    align = c("l", "r", "r", "r", "r", "r", "r")
+  )
+
+# Structural gate: the packaged models must reproduce the paper's reported
+# human predictions. A mis-transcribed parameter, exponent or reference weight
+# moves these by far more than the rounding headroom below.
+stopifnot(
+  all(abs(log(cmp$DCmax_fold)) < log(1.20)),
+  all(abs(log(cmp$DAUC_fold)) < log(1.20))
+)
+```
+
+```{r figure-7}
+# Replicates Figure 7 of Nguyen 2026: mRNA-1944 CHKV-24 human-scale prediction
+# from NHP, over the first 56 days (0.3 mg/kg single dose), in ug/mL.
+f7 <- solve_typical("Nguyen_2026_mrna1944_nhp", 70, 0.3 * 70 * 1000, tmax = 56 * 24)
+
+ggplot(f7, aes(time / 24, Cc)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "Translated CHKV-24 (ug/mL)",
+    title = "Figure 7 - mRNA-1944 human prediction from NHP (first 56 days)",
+    caption = "Replicates the solid prediction line of Figure 7B of Nguyen 2026."
+  )
+```
+
+# PKNCA summary of the human predictions
+
+For completeness, standard NCA parameters of the three single-dose human
+predictions are computed with PKNCA. These are deterministic profiles (no
+between-subject variability), so one profile per compound suffices.
+
+```{r pknca}
+nca_profiles <- dplyr::bind_rows(
+  solve_typical("Nguyen_2026_bnt141_nhp", 70, 0.3 * 70 * 1000, tmax = 20000, 0, 0)[c("time", "Cc")] |>
+    mutate(compound = "BNT141"),
+  solve_typical("Nguyen_2026_bnt142_nhp", 70, 0.05 * 70 * 1000, tmax = 20000, 0, 0)[c("time", "Cc")] |>
+    mutate(compound = "BNT142"),
+  solve_typical("Nguyen_2026_mrna1944_nhp", 70, 0.3 * 70 * 1000, tmax = 20000, 0, 0)[c("time", "Cc")] |>
+    mutate(compound = "mRNA-1944")
+) |>
+  dplyr::mutate(id = 1L)
+
+conc_obj <- PKNCA::PKNCAconc(
+  nca_profiles |> dplyr::filter(!is.na(Cc)),
+  Cc ~ time | compound + id
+)
+
+dose_df <- tibble::tribble(
+  ~compound,   ~time, ~amt,
+  "BNT141",    0,     0.3 * 70 * 1000,
+  "BNT142",    0,     0.05 * 70 * 1000,
+  "mRNA-1944", 0,     0.3 * 70 * 1000
+) |> dplyr::mutate(id = 1L)
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | compound + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+as.data.frame(nca_res) |>
+  dplyr::select(compound, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename(
+    Compound = compound,
+    `Cmax (ug/mL)` = cmax,
+    `Tmax (h)` = tmax,
+    `AUC0-inf (ug*h/mL)` = aucinf.obs,
+    `t1/2 (h)` = half.life
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary of the single-dose human predictions.",
+    digits = 4
+  )
+```
+
+# Assumptions and deviations
+
+- **No IIV or residual error are packaged.** The paper states log-normal random
+  effects and a proportional residual error but reports neither the IIV
+  variances nor the residual SD. The maintainers therefore packaged typical
+  values only, with the proportional residual error fixed at zero. Simulated
+  profiles are deterministic typical-value (prediction-median) curves, which is
+  exactly what the Figure 4-7 solid lines represent.
+- **mRNA-LNP as a non-consumed translation template.** The dosed entity
+  (`lnp_mrna`, the paper's state M) is eliminated first-order and drives
+  antibody synthesis without being consumed (Table 2, eq 2-3). It is a dosing
+  compartment but not an absorption depot, hence the paper-specific compartment
+  name rather than `depot`.
+- **Allometric parameterisation.** The joint multispecies files report each
+  parameter at `WT = 1 kg` with its estimated exponent (`P0 * WT^alpha`,
+  Table 2). The single-species files report parameters per kg of the fitted
+  species' reference weight and apply the paper's fixed projection exponents
+  (-0.10 on mRNA elimination; -0.51 (mouse) or 0 (NHP) on translation; 0.80 on
+  CL; 1 on volumes; 0.65 on Q) relative to that reference (0.025 kg mouse,
+  2.5 kg NHP), so `WT = 70` yields the Figure 6-7 / Table 4 human predictions.
+- **Fixed volumes.** RiboMab01 volumes were fixed from recombinant
+  IMAB362/zolbetuximab data (Tables S1, Figure S1); RiboMab02.1 and the
+  single-species mRNA-1944 volumes were fixed from published monoclonal- and
+  bispecific-antibody averages (Tables S2, S3-S5 footnotes). These are encoded
+  with `fixed()`.
+- **Species of the NHP cohorts** is not stated in the source beyond "nonhuman
+  primate"; the `population$species` field records it as such.
+- No correction or erratum notice was found for this article as of 2026-12-23.

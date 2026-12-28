@@ -186,9 +186,9 @@ Grevel_2019_sorafenib <- function() {
     etalcl ~ 0.2 # Table S3 omega(1,1) IIV CL = 0.2 (95% CI 0.2-0.3)
     etalvc ~ 0.4 # Table S3 omega(2,2) IIV V1 = 0.4 (95% CI 0.2-0.7)
 
-    propSdIntensive <- 0.3
+    propSd_intensive <- 0.3
     label("Proportional residual SD, occasions with several samples (fraction)") # Table S3 theta4 'Proportional error' = 0.3 (95% CI 0.3-0.4); sigma(1,1) = 1 fixed
-    propSdSparse <- 0.5
+    propSd_sparse <- 0.5
     label("Proportional residual SD, occasions with a single sample (fraction)") # Table S3 theta6 'Proportional error single-observation' = 0.5 (95% CI 0.5-0.6)
   })
 
@@ -220,8 +220,8 @@ Grevel_2019_sorafenib <- function() {
     # Figure S2: Ct = A4 / V1 * (1 + eps), eps ~ N(0, sigma_nSamples^2) with
     # sigma = theta4 on multiple-observation and theta6 on single-observation
     # occasions; the additive component (theta5) is fixed to 0 and omitted.
-    propSd <- propSdIntensive * SAMPLE_INTENSIVE +
-      propSdSparse * (1 - SAMPLE_INTENSIVE)
+    propSd <- propSd_intensive * SAMPLE_INTENSIVE +
+      propSd_sparse * (1 - SAMPLE_INTENSIVE)
     Cc ~ prop(propSd)
   })
 }

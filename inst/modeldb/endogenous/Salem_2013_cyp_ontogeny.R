@@ -87,6 +87,11 @@ Salem_2013_cyp_ontogeny <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "cyp3a4_hill",
+    "cyp3a4_t50"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 10000L,

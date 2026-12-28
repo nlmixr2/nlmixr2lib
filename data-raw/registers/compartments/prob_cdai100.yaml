@@ -1,0 +1,19 @@
+names:
+- prob_cdai100
+role: Probability (0..1) that a patient with Crohn's disease has a clinical response
+  defined as a reduction of at least 100 points from baseline in the Crohn's Disease
+  Activity Index (CDAI-100). STUDY-ARM proportion in the founding model.
+source_aliases:
+- alias: CDAI100
+  note: '`CDAI-100`, `CDAI100`, `cdai100` (Yu 2022 dataset column).'
+  from: header
+- alias: cdai100
+  note: '`CDAI-100`, `CDAI100`, `cdai100` (Yu 2022 dataset column).'
+  from: header
+example_models: Yu_2022_crohns_cdai100_mbma.R
+notes: See `prob_cdai150`. CDAI-100 and CDAI-70 are CUMULATIVE thresholds on one change
+  scale (`prob_cdai70 >= prob_cdai100` within an arm), but the founding paper fits
+  them to different trial sets as independent models, so nothing in the models enforces
+  the ordering.
+gloss: canonical CDAI-100 clinical-response rate output
+section: Survival / dropout cumulative-hazard compartments

@@ -23,6 +23,16 @@ Girard_2012_pimasertib <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "b02",
+    "b11",
+    "b12",
+    "b21",
+    "b22",
+    "emax0",
+    "llambda"
+  )
+
   compartmentData <- list(
     central = list(analyte = "pimasertib", units = NA_character_, specimen = "plasma", verified = FALSE),
     cumhaz = list(

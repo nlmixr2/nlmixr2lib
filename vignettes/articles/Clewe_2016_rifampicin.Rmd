@@ -44,7 +44,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 
 | nlmixr2 parameter | NONMEM source             | Bundle .mod $THETA / $OMEGA / $SIGMA | .lst final estimate | Back-transformed value |
 |-------------------|---------------------------|--------------------------------------|---------------------|------------------------|
-| `lkg`             | `THETA(1)` kG             | 0.206361                             | TH 1 = 2.06E-01     | kG = 0.206 /day        |
+| `lkgrow`             | `THETA(1)` kG             | 0.206361                             | TH 1 = 2.06E-01     | kG = 0.206 /day        |
 | `lkfslin`         | `THETA(2)` kFSLIN (/100)  | 0.1657                               | TH 2 = 1.66E-01     | kFSLIN = 1.66e-3 /day^2 |
 | `lkfn`            | `THETA(3)` kFN (/1e6)     | 0.9                                  | TH 3 = 8.97E-01     | kFN = 8.97e-7 /day     |
 | `lksf`            | `THETA(4)` kSF (/10)      | 0.14478                              | TH 4 = 1.45E-01     | kSF = 0.0145 /day      |

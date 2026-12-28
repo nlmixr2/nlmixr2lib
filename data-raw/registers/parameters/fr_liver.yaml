@@ -1,0 +1,18 @@
+names:
+- fr_liver
+type: paper-named-param
+role: Global fraction (0-1) of normal hepatocellular function in chronic liver disease,
+  which scales several hepatic rate parameters at once by paper-specific functions
+  of it (1 = normal).
+source_aliases:
+- alias: FR
+  note: '`FR` -- Levitt 2023 eqs. 15-16 and Table 6 (''functional impairment parameter'';
+    VM and RBile scale by FR, P, RGlu and RMRP by `kappa * FR` with `kappa = 8 / (1
+    + 7 * FR)`).'
+  from: bullet
+example_models: Levitt_2023_bilirubin.R
+notes: The mapping from `fr_liver` to each rate is defined in the model body, not
+  by the name; read the model. Not a Child-Pugh or MELD score and not a covariate
+  column. Ratified 2026-12-10 with the Levitt 2023 extraction.
+gloss: canonical hepatic functional-impairment fraction
+section: Paper-named mechanistic parameters

@@ -1,0 +1,48 @@
+names:
+- T_HEMODIAL_INIT
+type: continuous
+scope: general
+units: month
+description: 'Elapsed time since the subject was first established on maintenance
+  intermittent hemodialysis for end-stage kidney disease -- the quantity nephrology
+  calls dialysis vintage. A per-subject baseline duration measured in months or years,
+  NOT a within-record clock: it is fixed for the duration of a typical popPK study.
+  Its pharmacokinetic role is as a **surrogate for residual renal function**, which
+  decays progressively after dialysis is started and which cannot be measured directly
+  in maintenance-dialysis patients because serum creatinine there is dominated by
+  time since the last session. A drug with a residual-renal elimination route therefore
+  shows FALLING interdialytic clearance as this covariate rises. Units: Document per-model
+  via `covariateData[[T_HEMODIAL_INIT]]$units` when a paper reports years or days.'
+source_aliases:
+- alias: TOH
+  note: '`TOH` -- "time on haemodialysis", the Duke 2024 Methods and Table 1 label
+    and the symbol used in its Table S3 Pmetrics model file. Read the definition,
+    not the abbreviation: "time ON haemodialysis" here means months since therapy
+    was STARTED, not minutes elapsed within the current session.'
+  from: bullet
+example_models: Duke_2024_cefazolin.R
+notes: 'Reference: supplied as a duration and normally entered as a centred inverse-power
+  term against the cohort median. `Duke_2024_cefazolin.R` uses `(59 / T_HEMODIAL_INIT)^0.28`,
+  where 59 months is that cohort''s median. Must be strictly positive whenever it
+  enters a denominator. Third and slowest member of the intermittent-hemodialysis
+  time family, and the one that must not be confused with the other two. `RRT_HEMODIAL_ACTIVE`
+  is the seconds-to-hours gate saying whether a session is running right now; `T_POST_HEMODIAL`
+  is the hours-scale interdialytic clock measuring time since the last session ENDED
+  and resetting at every session; `T_HEMODIAL_INIT` is the months-to-years clock measuring
+  time since the THERAPY began and never resets. The three are dimensionally and physiologically
+  distinct -- session gating, interdialytic fluid accumulation, and progressive loss
+  of residual renal function respectively -- so a value from one can never substitute
+  for another. Named in the `T_<event>` elapsed-time family alongside `T_NUT_SUPP`
+  (time since start of nutritional supplementation) and `T_ABT` (time since start
+  of add-back therapy), both of which likewise measure time from the initiation of
+  an ongoing therapy; the explicit `_INIT` token is what keeps it unambiguous against
+  a "duration of the current session" reading, which a bare `T_HEMODIAL` would invite.
+  Duke 2024 states this covariate had not previously been included in a pharmacokinetic
+  model for patients requiring intermittent hemodialysis, so this entry has one founding
+  example; a future paper reporting it should reuse this column and record its functional
+  form in `covariateData[[T_HEMODIAL_INIT]]$notes`. A peritoneal-dialysis or continuous-RRT
+  paper reporting the same quantity should register a modality-matched sibling rather
+  than reusing this column, following the `RRT_<modality>_<kind>` precedent.'
+gloss: canonical for time since the initiation of maintenance hemodialysis therapy
+  ("dialysis vintage")
+section: Renal-replacement-therapy (RRT) family -- section-header policy

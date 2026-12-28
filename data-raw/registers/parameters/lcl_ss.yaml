@@ -1,0 +1,8 @@
+names:
+- lcl_ss
+type: log-transformed-pk
+role: Steady-state component of a time-varying clearance decomposition `CL_total(t)
+  = CL_ss + CL_time(t)`.
+example_models: Lee_2023_patritumab.R
+gloss: canonical log-transformed steady-state clearance arm
+section: Log-transformed structural PK parameters

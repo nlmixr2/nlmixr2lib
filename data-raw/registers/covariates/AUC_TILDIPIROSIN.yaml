@@ -1,0 +1,30 @@
+names:
+- AUC_TILDIPIROSIN
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Tildipirosin area under the serum concentration-time curve over the
+  current 24 h interval (AUC24h), used as the numerator of the AUC24h/MIC index that
+  drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model in place of a
+  PK ODE. Lei 2018 dosed pigs 4 mg/kg intravenously and intramuscularly, derived AUC
+  non-compartmentally in WinNonlin, and incubated *Pasteurella multocida* in serum
+  collected after the intramuscular dose; the PD model consumes the exposure directly
+  as a covariate and divides it by its own `mic` parameter. Units: equivalently `mg*h/L`.
+  Document per-model via `covariateData[[AUC_TILDIPIROSIN]]$units` if a different
+  exposure unit is reported.'
+example_models: Lei_2018_tildipirosin.R
+notes: 'Reference: set to 0 for drug-free control records so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to the zero-exposure value
+  `e0`. Specific scope -- tildipirosin-specific, tied to a 24 h interval-AUC convention.
+  Member of the `AUC_<DRUG>` family; the full INN is spelled out (as in `AUC_CEFTIOFUR`)
+  because the short forms collide with other names in this register (`TILM` is tilmicosin
+  in `AUCMIC_TILM`; `TILD` reads as tildrakizumab, cf. `CONMED_TILDRAKIZUMAB_DOSE`).
+  Follows the `AUCMIC_TYLO` entry''s rule for choosing between the `AUC_<DRUG>` and
+  ratio-carrying `AUCMIC_<DRUG>` families: Lei 2018 reports the challenge strain''s
+  serum MIC (0.5 ug/mL, Table 1), and that MIC splits the paper''s own index exactly
+  (Table 2 intramuscular AUC24h 3.94 / 0.5 = Table 3 AUC24h/MIC 7.88 h), so the absolute-AUC
+  form plus a model `mic` parameter is used. The index is not divided by 24 h. This
+  is TOTAL (bound + unbound) exposure; the unbound counterpart is `AUCU_TILDIPIROSIN`,
+  and the two must not be substituted for each other.'
+gloss: canonical for the per-24-h-interval serum AUC of tildipirosin
+section: Drug exposure metrics

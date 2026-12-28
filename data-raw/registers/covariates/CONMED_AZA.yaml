@@ -1,0 +1,16 @@
+names:
+- CONMED_AZA
+type: binary
+scope: general
+units: (binary)
+description: 1 = on concomitant azathioprine at the PK observation, 0 = not on azathioprine.
+reference_category: 0 (no concomitant azathioprine).
+source_aliases:
+- alias: AZA
+  note: '`AZA` -- used in `Rosario_2015_vedolizumab.R`.'
+  from: header
+example_models: Rosario_2015_vedolizumab.R
+notes: Thiopurine immunomodulator used as maintenance therapy in IBD. Standard convention
+  is baseline-use-only, but time-varying use is permitted; document per-model.
+gloss: canonical for concomitant azathioprine
+section: Concomitant / prior medication

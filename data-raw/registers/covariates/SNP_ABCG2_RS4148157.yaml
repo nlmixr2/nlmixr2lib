@@ -1,0 +1,28 @@
+names:
+- SNP_ABCG2_RS4148157
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *ABCG2* (BCRP) rs4148157 single-nucleotide
+  polymorphism (G > A; intron 11, population MAF ~0.10). 1 = at least one variant
+  (A) allele present (heterozygous AG or homozygous AA carrier); 0 = homozygous wild-type
+  (GG).
+reference_category: 0 (homozygous wild-type GG).
+source_aliases:
+- alias: GENECAT
+  note: '`GENECAT` -- Roberts 2016 (paper Results ''Population Pharmacokinetic Analysis''
+    section: the individual-Ka equation Ka_i = Ka_pop * exp(theta_1 * GENECAT), with
+    GENECAT = 1 for AG / AA and 0 for GG).'
+  from: bullet
+example_models: Roberts_2016_topotecan.R
+notes: 'Time-fixed per subject (germline genotype). Variant carrier rate in the Roberts
+  2016 paediatric brain-tumour cohort: 19% (10 of 52 successfully genotyped patients;
+  9 AG heterozygotes plus 1 AA homozygote, with AA and AG pooled because only one
+  AA homozygote was present). The rs4148157 variant is intronic and is in strong linkage
+  disequilibrium with the better-characterised rs2231142 variant (Q141K, exon 6);
+  Roberts 2016 Discussion proposes that rs4148157 may be acting as a surrogate marker
+  for rs2231142 in this analysis. ABCG2 (also called BCRP, breast cancer resistance
+  protein) is an intestinal and hepatic efflux transporter that influences oral bioavailability
+  of topotecan and other substrates.'
+gloss: canonical for ABCG2 rs4148157 variant indicator
+section: Pharmacogenomic SNPs
