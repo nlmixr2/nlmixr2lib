@@ -209,7 +209,8 @@ Yao_2025_flurbiprofen_s <- function() {
     # assigned values of 1 or higher." Table 2 lists one coefficient
     # for GA and one for GG, so AA (n = 12) is the reference group and
     # the two indicators enter a single exponential:
-    #   CL = tvCL * exp(e_GA * I(GA) + e_GG * I(GG)) * exp(eta)
+    #   CL = tvCL * exp(cov_snp_abcb1_rs1045642_ga_cl * I(GA) +
+    #        cov_snp_abcb1_rs1045642_gg_cl * I(GG)) * exp(eta)
     # Sign check against the Discussion: "the GA genotype of the ABCB1
     # gene inhibits the clearance of S-flurbiprofen, while the GG
     # genotype increases its clearance rate" -- exp(-1.52) = 0.219

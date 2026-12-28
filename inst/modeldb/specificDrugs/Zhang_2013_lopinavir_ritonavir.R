@@ -205,7 +205,7 @@ Zhang_2013_lopinavir_ritonavir <- function() {
     cov_rif_fdepot           <- log(0.75 / 1)
     label("Log shift on LPV F for CONMED_RIF = 1 in adults; = log(0.75) (unitless)")     # Table 2 col 1 LPV adults with-RIF F = 0.75 (0.74, 0.76)
     cov_child_rif_fdepot     <- log(0.33 / (0.79 * 0.75))
-    label("Log interaction shift on LPV F for CHILD * CONMED_RIF; =log(0.33/(0.79*0.75)) (unitless)") # Table 2 col 2 LPV children with-RIF F = 0.33 (0.31, 0.35); interaction so that exp(0+e_child+e_rif+cov_child_rif)=0.33
+    label("Log interaction shift on LPV F for CHILD * CONMED_RIF; =log(0.33/(0.79*0.75)) (unitless)") # Table 2 col 2 LPV children with-RIF F = 0.33 (0.31, 0.35); interaction so that exp(cov_child_fdepot + cov_rif_fdepot + cov_child_rif_fdepot)=0.33
 
     # Ritonavir bioavailability anchors (adult-no-RIF = 1 FIX = reference).
     lfdepot_rtv            <- fixed(log(1))

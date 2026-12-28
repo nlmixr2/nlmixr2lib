@@ -9,9 +9,27 @@
   `e_` for a data column, so adding a covariate effect by piping silently made
   it a covariate. The prefixed forms follow: `le_` is `lcov_` and `etae_` is
   `etacov_`. Code that names these parameters, such as `ini(e_wt_cl = 0.75)`,
-  needs updating. `checkModelConventions()` reports the retired prefix as an
-  error, and `data-raw/rename-covariate-effect-prefix.R` renames the models of
+  needs updating. In about 20 models a derived multiplier already had the name
+  its coefficient now takes; the multiplier is now `mult_<covariate>_<parameter>`,
+  so a simulated column or a reference to `cov_wt_cl` there means the
+  coefficient. Drug effects and extraction ratios (`e_kill`, `e_renal`) keep
+  their names. As for other log-scale parameters such as `lcl`, piping does not
+  recognise a new `lcov_` name without `rxode2::rxSetPipingAuto()`.
+  `checkModelConventions()` reports the retired prefix as an error, and `data-raw/rename-covariate-effect-prefix.R` renames the models of
   an open branch.
+
+- Models whose source fitted log-transformed data with additive residual error
+  now use `lnorm(expSd)` instead of `prop(propSd)`. NONMEM's
+  `Y = LOG(F) + EPS(1)` is log-normal in linear space, not proportional: it
+  cannot simulate negative concentrations and its spread is wider when the SD is
+  large. About 280 models change, including the ones that motivated the review
+  (such as `BuilBruna_2015_lanreotide`, `Chan_2023_nirmatrelvir` and
+  `Nguyen_2019_cabozantinib`). The estimates themselves are unchanged, but the
+  residual parameters are renamed from `propSd*` to `expSd*`, so code that names
+  them needs updating. Where the log-scale error combined a proportional and an
+  additive part, the additive part is `pow(addSd, powExp)` with `powExp` fixed at
+  -1. `checkModelConventions()` now reports a residual SD that is labelled as
+  being on the log scale but used in `prop()`.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -57,14 +57,14 @@ Dao_2020_sultiame <- function() {
     lbtot <- log(97.1);   label("Maximal erythrocyte binding capacity BTOT (mg)")                         # Output_real_*.lst FINAL THETA TH 5 = 9.71E+01 (BTOT)
     lkoff <- log(0.796);  label("Erythrocyte->plasma dissociation rate KOFF (1/h)")                       # Output_real_*.lst FINAL THETA TH 6 = 7.96E-01 (KOFF)
     lka   <- fixed(log(1)); label("First-order absorption rate KA (1/h)")                          # Output_real_*.lst FINAL THETA TH 7 = 1.00E+00 (KA, '1 FIX' in $THETA)
-    lcov_renal <- log(0.247);  label("Renal extraction fraction QREN; bounded 0-1 in source (unitless)")       # Output_real_*.lst FINAL THETA TH 8 = 2.47E-01 (QREN)
+    le_renal <- log(0.247);  label("Renal extraction fraction QREN; bounded 0-1 in source (unitless)")       # Output_real_*.lst FINAL THETA TH 8 = 2.47E-01 (QREN)
 
     # Inter-individual variability - diagonal $OMEGA on the linear parameter scale
     # (NONMEM source: 'CL = THETA(1) * EXP(ETA(1))', etc.). The variance applies on the
     # log-transformed scale used here (lcl, lv2, lqren, lbtot).
     etalcl   ~ 0.0761    # Output_real_*.lst FINAL OMEGA(1,1) = 7.61E-02 (IIV CL)
     etalvc   ~ 0.00858   # Output_real_*.lst FINAL OMEGA(2,2) = 8.58E-03 (IIV V2 in source = lvc here)
-    etalcov_renal ~ 0.0995    # Output_real_*.lst FINAL OMEGA(3,3) = 9.95E-02 (IIV QREN); ETA3 attached to QREN per .mod $PK ordering
+    etale_renal ~ 0.0995    # Output_real_*.lst FINAL OMEGA(3,3) = 9.95E-02 (IIV QREN); ETA3 attached to QREN per .mod $PK ordering
     etalbtot ~ 0.0145    # Output_real_*.lst FINAL OMEGA(4,4) = 1.45E-02 (IIV BTOT); ETA4 attached to BTOT per .mod $PK ordering
 
     # Residual error - in the source $ERROR block EPS(1) is fixed to 1 (SIGMA = 1 FIX)
@@ -88,7 +88,7 @@ Dao_2020_sultiame <- function() {
     btot <- exp(lbtot + etalbtot)
     koff <- exp(lkoff)
     ka   <- exp(lka)
-    cov_renal <- exp(lcov_renal + etalcov_renal)
+    e_renal <- exp(le_renal + etale_renal)
 
     # Plasma elimination rate (1/h) - 'KE = CL/V2' in source $PK; here ke = cl/vc.
     ke <- cl / vc
@@ -102,7 +102,7 @@ Dao_2020_sultiame <- function() {
     d/dt(depot)        <- -ka * depot
     d/dt(central)      <-  ka * depot - ke * central - kon * central * (btot - erythrocytes) + koff * erythrocytes
     d/dt(erythrocytes) <-  kon * central * (btot - erythrocytes) - koff * erythrocytes
-    d/dt(urine)        <-  ke * central * cov_renal
+    d/dt(urine)        <-  ke * central * e_renal
 
     # Observation outputs.
     #   Cc      - plasma concentration (mg/L), canonical central-compartment output

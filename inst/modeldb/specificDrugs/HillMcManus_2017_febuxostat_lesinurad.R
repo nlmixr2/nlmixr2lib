@@ -128,7 +128,7 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     #   EC50_2 = (Emax_2 * EC_D50) / (E0 / (E0 - E_Dmax / 2) - 1) - EC_D50
     # ============================================================
     e0                 <- fixed(6.77);   label("Lesinurad reference baseline sUA E0 used in direct-Emax derivation (mg/dL)")  # Table 1 theta_13, Literature
-    lcov_dmax            <- log(2.55);     label("Lesinurad direct-Emax maximum reduction in sUA E_Dmax (mg/dL)")               # Table 1 theta_14, Literature; eta4 SD^2 = 0.346
+    le_dmax            <- log(2.55);     label("Lesinurad direct-Emax maximum reduction in sUA E_Dmax (mg/dL)")               # Table 1 theta_14, Literature; eta4 SD^2 = 0.346
     cov_crcl_e_dmax_lesn <- fixed(0.564);  label("Lesinurad CrCl power exponent on E_Dmax; reference 87 mL/min (unitless)")     # Table 1 theta_15, Literature
     ec_d50             <- fixed(0.0974); label("Lesinurad direct-Emax EC_D50 (mg/dL)")                                         # Table 1 theta_16, Literature
 
@@ -149,7 +149,7 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     #                      assumed to vary according to eta_3 with a coefficient of variation of 20%").
     #                      The Table 1 SD^2 = 0.2 entries appear in BOTH theta_10 and theta_12 rows
     #                      because the same eta_3 acts on both. CV 20% -> log(1 + 0.20^2) = 0.0392.
-    #   etalcov_dmax        eta_4 on E_Dmax (Table 1 theta_14 SD^2 = 0.346).
+    #   etale_dmax        eta_4 on E_Dmax (Table 1 theta_14 SD^2 = 0.346).
     # ============================================================
     etalka_febx       ~ log(1 + 1.76^2)
     etalcl_febx       ~ log(1 + 0.183^2)
@@ -159,7 +159,7 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     etalvp_lesn       ~ log(1 + 0.205^2)
     etaltlag_lesn     ~ log(1 + 0.389^2)
     etalic501_lic502  ~ 0.0392
-    etalcov_dmax        ~ 0.346
+    etale_dmax        ~ 0.346
   })
 
   model({
@@ -210,7 +210,7 @@ HillMcManus_2017_febuxostat_lesinurad <- function() {
     ic50_2 <- exp(lic502 + etalic501_lic502)
 
     # Lesinurad direct-Emax parameters with CrCl covariate (Table 1 footnote)
-    cov_dmax_i <- exp(lcov_dmax + etalcov_dmax) * (CRCL / 87)^cov_crcl_e_dmax_lesn
+    cov_dmax_i <- exp(le_dmax + etale_dmax) * (CRCL / 87)^cov_crcl_e_dmax_lesn
 
     # Indirect-response derivation from direct-Emax (Hill-McManus 2017 p. 146)
     emax_2 <- e0 / (e0 - cov_dmax_i)        - 1

@@ -109,8 +109,8 @@ Hopkins_2017_doxycycline <- function() {
     # additive on the depot lag time so a Doryx MPC fed subject carries
     # 0.115 + 0.203 = 0.318 h of total lag (Discussion paragraph 5).
     # =========================================================================
-    e_alag1   <- 0.115  ; label("Absorption lag for Doryx MPC and Doryx capsule (h)")    # Hopkins 2017 Table 3 ALAG1 (Theta 12) = 0.115 h (%SE 24.4)
-    e_ftlag2  <- 0.203  ; label("Additional absorption lag in the fed state (h)")        # Hopkins 2017 Table 3 FTLAG2 (Theta 13) = 0.203 h (%SE 14.2)
+    cov_form_tlag   <- 0.115  ; label("Absorption lag for Doryx MPC and Doryx capsule (h)")    # Hopkins 2017 Table 3 ALAG1 (Theta 12) = 0.115 h (%SE 24.4)
+    cov_fed_tlag  <- 0.203  ; label("Additional absorption lag in the fed state (h)")        # Hopkins 2017 Table 3 FTLAG2 (Theta 13) = 0.203 h (%SE 14.2)
 
     # =========================================================================
     # Covariate effects (Hopkins 2017 Table 3 'Covariate effects' block).
@@ -194,7 +194,7 @@ Hopkins_2017_doxycycline <- function() {
     #    whenever the formulation is Doryx MPC or Doryx capsule (the two
     #    indicators are mutually exclusive). FTLAG2 = 0.203 h adds in the
     #    fed state regardless of formulation. The two lags are additive.
-    alag(depot) <- e_alag1 * (FORM_DOX_DORYX_MPC + FORM_CAPSULE) + e_ftlag2 * FED
+    alag(depot) <- cov_form_tlag * (FORM_DOX_DORYX_MPC + FORM_CAPSULE) + cov_fed_tlag * FED
 
     # 6. Observation in micrograms per liter (= ng/mL).
     Cc <- 1000 * central / vc

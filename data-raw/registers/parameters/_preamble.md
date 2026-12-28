@@ -70,7 +70,7 @@ required for them, and `covEffectPattern` already admits the `cov_` forms.
   component" elsewhere in the library.
 - `_num` / `_den` -- position within a **rational** covariate expression of the
   form `(a*C1 + b*C2 + c) / (d*C1 + e*C2 + f)`, inserted before the final
-  parameter token would be for a bare name and appended for an `cov_` name:
+  parameter token would be for a bare name and appended for a `cov_` name:
   `cov_age_k12_num` and `cov_age_k12_den` are the two age coefficients of the k12
   ratio. Use these **only** when the numerator and denominator have no
   pharmacological identity of their own. When they do -- a saturable / Hill

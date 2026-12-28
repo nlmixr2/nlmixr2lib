@@ -1071,7 +1071,7 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Known Parameters
     biget0 <- fixed(0.933924819052066); label("BigET0 (not stated)") # calcNomParams.R line 342: derived, 4 * 1000/mw_BigET; 'pg/ml converted to pmol/l  https://doi.org/10.1016/j.lfs.2012.08.008; value: 0.9339248'
-    cov_ece_biget <- fixed(0.000264); label("E ECE BigET (L/pmol/min)") # calcNomParams.R line 349: derived, Kcat_ET1/Km_ET1; 'L/pmol/min'
+    e_ece_biget <- fixed(0.000264); label("E ECE BigET (L/pmol/min)") # calcNomParams.R line 349: derived, Kcat_ET1/Km_ET1; 'L/pmol/min'
     kd_et1 <- fixed(400); label("Kd ET1 (pmol/L)") # calcNomParams.R line 364: 400; 'pmol/L'
 
     # Parameters to be estimated
@@ -1548,7 +1548,7 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # ------------------------- ET1 production from Big-ET
     # pmol/min
-      ET1_production_from_BIGET <-  cov_ece_biget * BigET * ece_conc * v_big_et
+      ET1_production_from_BIGET <-  e_ece_biget * BigET * ece_conc * v_big_et
 
     # ------------------------- ET1 distribution between compartments
     # pmol/min

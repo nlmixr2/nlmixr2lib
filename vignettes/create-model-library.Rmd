@@ -154,7 +154,7 @@ cov_alb_vc      # ALB effect on Vc
 cov_ada_cl      # ADA effect on CL
 ```
 
-Never reverse the order (`e_cl_wt` is wrong).
+Never reverse the order (`cov_cl_wt` is wrong).
 
 A power-form `cov_<cov>_<param>` is the exponent on the parameter itself,
 `(WT / ref)^cov_wt_cl`, so that anything reading the value by name (allometric
@@ -181,7 +181,7 @@ token:
 
 Categorical / binary covariates each get their own parameter — do not
 omit the parameter token. `cov_asian_cl`, `cov_black_cl`, `cov_multiracial_cl`
-are correct; `e_asian` (no parameter token) is not.
+are correct; `cov_asian` (no parameter token) is not.
 
 ## Time-varying covariates in simulations
 

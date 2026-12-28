@@ -151,7 +151,7 @@ Hanan_2026_peginterferon_alfa_24wk_mbma <- function() {
         "d. It is a treatment-arm definition, NOT an additive",
         "covariate effect, which is why the model file carries two",
         "intercepts (logitp_mono, logitp_comb) rather than one",
-        "intercept plus an cov_conmed_nuc_* coefficient - that is the",
+        "intercept plus a cov_conmed_nuc_* coefficient - that is the",
         "form the paper estimated and reports in Table 2.",
         "",
         "The class token NUC is used rather than the paper's",

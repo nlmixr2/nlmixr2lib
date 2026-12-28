@@ -236,7 +236,8 @@ Yao_2025_flurbiprofen_r <- function() {
     # assigned values of 1 or higher." Table 3 lists one coefficient
     # for GA and one for GG, so AA (n = 17) is the reference group and
     # the two indicators enter a single exponential:
-    #   CL = tvCL * exp(e_GA * I(GA) + e_GG * I(GG)) * exp(eta)
+    #   CL = tvCL * exp(cov_snp_por_rs1057868_ga_cl * I(GA) +
+    #        cov_snp_por_rs1057868_gg_cl * I(GG)) * exp(eta)
     # Sign check against the Discussion: "the GA and GG genotypes of
     # the POR gene significantly inhibit the clearance of
     # R-flurbiprofen compared to the AA genotype" -- exp(-0.29) = 0.748

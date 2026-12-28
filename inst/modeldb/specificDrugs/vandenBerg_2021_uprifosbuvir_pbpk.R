@@ -206,7 +206,7 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     lkm6g          <- fixed(log(0.106));  label("Gut M6 absorption rate constant (1/h)")                                  # TH(10); Table 1
     lk2m5g         <- fixed(log(0.402));  label("Rate gut M5 -> M5 transit chain; K3M5g = K2M5g (1/h)")             # TH(12); Table 1
     lkelm6g_50000  <- fixed(log(6.10));   label("Conc-dep gut M6 elimination rate at 50,000 nmol gut M6; tablet (1/h)")   # TH(11); Table 1
-    cov_pow_kelm6g   <- fixed(1.39);        label("Power exponent on the conc-dep gut M6 elimination; tablet (unitless)")                 # TH(41); Table 1
+    e_pow_kelm6g   <- fixed(1.39);        label("Power exponent on the conc-dep gut M6 elimination; tablet (unitless)")                 # TH(41); Table 1
 
     # ---------- Systemic (parent) ----------
     lclint_hepatic      <- fixed(log(82.6));   label("Uprifosbuvir intrinsic hepatic clearance; unbound-blood basis (L/h)")    # TH(14); Table 1
@@ -219,7 +219,7 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     lkunuc1        <- fixed(log(13.3));   label("Rate constant UXP -> M6; NONMEM parameterises as THETA/1000 (1/h)")          # TH(20); Table 1 note i (natural 0.0133 1/h)
     lkucxp         <- fixed(log(0.785));  label("Rate constant UXP -> CXP; kCUXP = kUCXP (1/h)")                    # TH(21); Table 1
     lkeluxp_50000  <- fixed(log(0.481));  label("Conc-dep UXP -> CXP additional rate at 50,000 nmol UXP (1/h)")           # TH(43); Table 1
-    cov_pow_keluxp   <- fixed(1.34);        label("Power exponent on the conc-dep UXP -> CXP rate (unitless)")                             # TH(44); Table 1
+    e_pow_keluxp   <- fixed(1.34);        label("Power exponent on the conc-dep UXP -> CXP rate (unitless)")                             # TH(44); Table 1
     lkcnuc         <- fixed(log(33.8));   label("Rate constant CXP -> M5 transit; NONMEM parameterises as THETA/1000 (1/h)")  # TH(23); Table 1 note k (natural 0.0338 1/h)
     lkcnuc2        <- fixed(log(0.122));  label("Rate constant transit CXP-M5 -> central M5 (1/h)")                       # TH(37); Table 1
 
@@ -365,7 +365,7 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     tkelm6g_cap <- exp(lkelm6g_50000_cap) *
       exp(cov_dose_kelm6g_cap * (DOSE - 150))
     tkelm6g     <- (1 - FORM_CAPSULE) * tkelm6g_tab + FORM_CAPSULE * tkelm6g_cap
-    pow_kelm6g  <- cov_pow_kelm6g
+    pow_kelm6g  <- e_pow_kelm6g
 
     # Hepatic extraction (parent, well-stirred model)
     cl_int_h_tv <- exp(lclint_hepatic + etalclint_hepatic) *
@@ -391,7 +391,7 @@ vandenBerg_2021_uprifosbuvir_pbpk <- function() {
     kcnuc  <- exp(lkcnuc) / 1000     # NONMEM parameterises as THETA/1000
     kcnuc2 <- exp(lkcnuc2)
     tkeluxp <- exp(lkeluxp_50000)
-    pow_keluxp <- cov_pow_keluxp
+    pow_keluxp <- e_pow_keluxp
 
     # Metabolite clearances (V = Vc for both M5 and M6; TH(25) = TH(27) = 1 FIX)
     hcv_cl_m5 <- 1.0 + HCV_POS * (cov_hcv_cl_m5 - 1)

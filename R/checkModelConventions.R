@@ -1755,6 +1755,26 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# `ini()` parameters that start with `e_` and are not covariate effects: drug
+# effects, extraction ratios and rate constants. The list is shared with
+# data-raw/rename-covariate-effect-prefix.R, which leaves them alone.
+.notCovariateEffect <- c(
+  "e_a2",
+  "e_dmax",
+  "e_ece_biget",
+  "e_ehc",
+  "e_fm",
+  "e_fmet",
+  "e_fmpag",
+  "e_inter",
+  "e_kill",
+  "e_pow_kelm6g",
+  "e_pow_keluxp",
+  "e_raf",
+  "e_renal",
+  "e_switch"
+)
+
 # Flag a covariate effect spelled with the retired `e_` prefix. rxode2 model
 # piping recognises `cov` as the start of a parameter name (see
 # `rxode2::rxSetPipingAuto()`) and not `e_`, so `e_wt_cl` added by piping is
@@ -1766,8 +1786,8 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (length(lead) == 0L) {
     return(issues)
   }
-  renamed <- paste0("cov_", substring(nm, nchar(lead) + 3L))
-  if (!grepl(conv$covEffectPattern, renamed)) {
+  base <- substring(nm, nchar(lead) + 1L)
+  if (base %in% .notCovariateEffect) {
     return(issues)
   }
   rbind(
@@ -1780,7 +1800,14 @@ checkModelConventions <- function(model, verbose = TRUE) {
         "'%s' uses the retired covariate-effect prefix 'e_', which rxode2 model piping takes for a covariate.",
         nm
       ),
-      sprintf("Rename to '%s%s'.", lead, renamed)
+      sprintf(
+        paste0(
+          "Rename to '%scov_%s'. If it is not a covariate effect, ",
+          "use a name that does not start with 'e_'."
+        ),
+        lead,
+        substring(base, 3L)
+      )
     )
   )
 }
@@ -3382,6 +3409,9 @@ checkModelConventions <- function(model, verbose = TRUE) {
   for (e in exprs) {
     hits <- .offsetExponentOffenders(e, hits)
   }
+  # A derived multiplier may also start with `cov_`; only an estimated exponent
+  # is a coefficient.
+  hits <- Filter(function(h) h$param %in% ui$iniDf$name, hits)
   seen <- character(0)
   for (h in hits) {
     key <- paste(h$param, h$expr)

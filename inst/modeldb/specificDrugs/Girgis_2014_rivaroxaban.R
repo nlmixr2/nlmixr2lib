@@ -1,5 +1,5 @@
 Girgis_2014_rivaroxaban <- function() {
-  description <- "Population PK/PD model for oral rivaroxaban in patients with non-valvular atrial fibrillation (Girgis 2014; ROCKET AF PK/PD substudy, 161 patients with time-matched samples: 801 PK, 786 PT, 742 PiCT, 799 factor Xa activity). An oral one-compartment model with first-order absorption describes the PK, with age and serum creatinine on CL/F and lean body mass and age on V/F. Three direct-effect PD outputs share the predicted plasma concentration as driver: prothrombin time (PT, s) and prothrombinase-induced clotting time (PiCT, s) each follow a linear-intercept model with a concentration-declining exponent, Base * (1 - e_crcl * (CrCl - 76)) + Slope * Cc^(1 - n_eff * Cc), with creatinine clearance on both the baseline and the exponent-decline rate; chromogenic factor Xa activity (FXa, % of control plasma) falls with concentration through an inhibitory Emax relationship, E0 * (1 - Emax * Cc / (EC50 + Cc)), with a stated-but-unquantified age effect on the baseline."
+  description <- "Population PK/PD model for oral rivaroxaban in patients with non-valvular atrial fibrillation (Girgis 2014; ROCKET AF PK/PD substudy, 161 patients with time-matched samples: 801 PK, 786 PT, 742 PiCT, 799 factor Xa activity). An oral one-compartment model with first-order absorption describes the PK, with age and serum creatinine on CL/F and lean body mass and age on V/F. Three direct-effect PD outputs share the predicted plasma concentration as driver: prothrombin time (PT, s) and prothrombinase-induced clotting time (PiCT, s) each follow a linear-intercept model with a concentration-declining exponent, Base * (1 - cov_crcl_rbase_PT * (CrCl - 76)) + Slope * Cc^(1 - n_eff * Cc), with creatinine clearance on both the baseline and the exponent-decline rate; chromogenic factor Xa activity (FXa, % of control plasma) falls with concentration through an inhibitory Emax relationship, E0 * (1 - Emax * Cc / (EC50 + Cc)), with a stated-but-unquantified age effect on the baseline."
   reference <- paste(
     "Girgis IG, Patel MR, Peters GR, Moore KT, Mahaffey KW, Nessel CC,",
     "Halperin JL, Califf RM, Fox KAA, Becker RC.",
@@ -210,7 +210,7 @@ Girgis_2014_rivaroxaban <- function() {
     # central in mg, vc in L -> mg/L; x 1000 gives ug/L (= the paper's ug/L Cp).
     Cc <- central / vc * 1000
 
-    # Prothrombin time: PT = Base * (1 - e_crcl * (CrCl - 76)) + Slope *
+    # Prothrombin time: PT = Base * (1 - cov_crcl_rbase_PT * (CrCl - 76)) + Slope *
     # Cc^((1 - n_eff * Cc) * exp(eta)), n_eff = n * (1 + cov_crcl_exp *
     # (CrCl - 76)) (Table 3 AF footnote equation). The IIV multiplies the whole
     # exponent, reproducing the Figure 1D spread.

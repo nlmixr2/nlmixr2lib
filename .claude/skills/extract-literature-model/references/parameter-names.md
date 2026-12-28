@@ -884,7 +884,7 @@ Canonical form: `cov_<cov>_<param>` (`<cov>` first, `<param>` second). Examples:
 `cov_wt_cl`, `cov_ada_cl`, `cov_black_cl`. Never reverse the order
 (`cov_cl_wt` is wrong).
 
-Power-style effect: keep the same naming and apply as `cov^cov_<cov>_<param>` if
+Power-style effect: keep the same naming and apply as `COV^cov_<cov>_<param>` if
 the source parameterizes it that way; comment the form.
 
 ### Three-token covariate effects

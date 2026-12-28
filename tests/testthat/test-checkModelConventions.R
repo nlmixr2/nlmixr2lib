@@ -4465,14 +4465,23 @@ test_that("the retired covariate-effect prefix is an error that names the replac
     e_wt_cl = "cov_wt_cl",
     le_wt_cl = "lcov_wt_cl",
     etae_wt_cl = "etacov_wt_cl",
-    etale_wt_cl = "etalcov_wt_cl"
+    etale_wt_cl = "etalcov_wt_cl",
+    e_sexf = "cov_sexf",
+    e_drug_emax = "cov_drug_emax"
   )
   for (nm in names(retired)) {
     iss <- nlmixr2lib:::.checkRetiredCovEffectPrefix(nm, conv)
     expect_equal(iss$severity, "error", info = nm)
-    expect_equal(iss$suggestion, sprintf("Rename to '%s'.", retired[[nm]]), info = nm)
+    expect_equal(
+      iss$suggestion,
+      sprintf(
+        "Rename to '%s'. If it is not a covariate effect, use a name that does not start with 'e_'.",
+        retired[[nm]]
+      ),
+      info = nm
+    )
   }
-  for (nm in c("cov_wt_cl", "lcov_wt_cl", "le0", "emax", "e0", "lec50")) {
+  for (nm in c("cov_wt_cl", "lcov_wt_cl", "le0", "emax", "e0", "lec50", "e_kill", "le_renal", "etale_renal")) {
     expect_equal(nrow(nlmixr2lib:::.checkRetiredCovEffectPrefix(nm, conv)), 0L, info = nm)
   }
 })

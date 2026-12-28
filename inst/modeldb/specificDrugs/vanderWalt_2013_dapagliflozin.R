@@ -128,7 +128,7 @@ vanderWalt_2013_dapagliflozin <- function() {
         "CRCL with intercept zero on CLM (cl_d3og = th_cl_d3og * CRCL,",
         "similarly); (iii) proportional-change-from-the-mean (centered",
         "at 80.14 mL/min, the pooled-cohort mean) on the dapagliflozin",
-        "to D3OG formation clearance CLP_M15, applied as (1 + e_crcl *",
+        "to D3OG formation clearance CLP_M15, applied as (1 + cov_crcl_cl_form_d3og *",
         "(CRCL - 80.14)). Population range across the three contributing",
         "studies: 13 to 143 mL/min."
       ),

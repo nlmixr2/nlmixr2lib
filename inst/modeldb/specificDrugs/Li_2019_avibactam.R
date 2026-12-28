@@ -269,7 +269,7 @@ Li_2019_avibactam <- function() {
     # Table 2: theta6 'CL estimate for patients on dialysis' = 20.8 L/h (RSE
     # 9.6%). An ABSOLUTE clearance that replaces the reference-clearance
     # construction for dialysis patients, not a multiplier - hence an lcl_*
-    # parameter rather than an cov_* covariate effect (control stream: 'IF
+    # parameter rather than a cov_* covariate effect (control stream: 'IF
     # (DIAL.EQ.0) THEN CLT1 = THETA(1)*CLPP*CLESRD ELSE CLT1 = THETA(6)').
 
     # =====================================================================

@@ -486,7 +486,7 @@ Xie_2025_aztreonam_avibactam <- function() {
     # Table S3: CL_AVI_DIAL (theta12) = 17.9 L/h (RSE 11.2%). An ABSOLUTE
     # clearance that replaces the reference-plus-nCrCL construction for
     # dialysis patients, not a multiplier - hence an lcl_* parameter rather
-    # than an cov_* covariate effect. See covariateData$RRT_HEMODIAL_STATUS.
+    # than a cov_* covariate effect. See covariateData$RRT_HEMODIAL_STATUS.
 
     # =====================================================================
     # Body-weight allometry (Xie 2025 Results). The exponents are FIXED and

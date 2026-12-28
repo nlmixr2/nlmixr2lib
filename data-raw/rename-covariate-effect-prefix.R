@@ -12,20 +12,18 @@
 # articles, registers) is renamed when it is one of those names, extends one
 # (`e_wt_cl_i`), or abbreviates one (`e_wt_`, `e_<cov>_<param>`).
 
-# `ini()` parameters that are not covariate effects.
-notCovariateEffect <- c(
-  "e_a2",
-  "e_alag1",
-  "e_ehc",
-  "e_fm",
-  "e_fmet",
-  "e_fmpag",
-  "e_ftlag2",
-  "e_inter",
-  "e_kill",
-  "e_raf",
-  "e_switch"
-)
+# The names `checkModelConventions()` accepts with the `e_` prefix, read from the
+# source so that the script does not depend on the installed package.
+readNotCovariateEffect <- function(file = "R/checkModelConventions.R") {
+  for (e in as.list(parse(file, keep.source = FALSE))) {
+    if (is.call(e) && identical(e[[2]], as.name(".notCovariateEffect"))) {
+      return(eval(e[[3]], baseenv()))
+    }
+  }
+  stop(".notCovariateEffect was not found in ", file)
+}
+
+notCovariateEffect <- readNotCovariateEffect()
 
 assignedNames <- function(x) {
   if (!is.call(x)) {
@@ -134,15 +132,20 @@ modelClashes <- function(names, effects) {
   intersect(sub("^e_", "cov_", own), names$model)
 }
 
-# An article may refer to a multiplier of the model it documents.
-clashesOf <- function(file, clashes) {
-  stem <- sub("[.](R|Rmd)$", "", basename(file))
-  unique(unlist(clashes[startsWith(names(clashes), stem) | startsWith(rep(stem, length(clashes)), names(clashes))]))
+# An article may refer to a multiplier of a model it documents: the one that
+# shares its name, or one it names in its text.
+clashesOf <- function(file, text, clashes) {
+  used <- names(clashes) == sub("[.](R|Rmd)$", "", basename(file))
+  if (endsWith(file, ".Rmd")) {
+    words <- unique(unlist(strsplit(text, "[^A-Za-z0-9_]+")))
+    used <- used | names(clashes) %in% words
+  }
+  unique(unlist(clashes[used]))
 }
 
 renameFile <- function(file, effects, prefixes, clashes, write) {
   old <- readText(file)
-  new <- renameTokens(moveMultipliers(old, clashesOf(file, clashes)), effects, prefixes)
+  new <- renameTokens(moveMultipliers(old, clashesOf(file, old, clashes)), effects, prefixes)
   if (identical(old, new)) {
     return(FALSE)
   }
@@ -172,14 +175,21 @@ trackedFiles <- function() {
   files[keep & file.exists(files)]
 }
 
-renameAll <- function(write = TRUE, cores = 4L) {
+stopOnFailure <- function(results, files, what) {
+  failed <- vapply(results, function(x) is.null(x) || inherits(x, "try-error"), NA)
+  if (any(failed)) {
+    stop("could not ", what, ": ", paste(files[failed], collapse = ", "))
+  }
+}
+
+# Forked workers do not exist on Windows.
+defaultCores <- function() if (.Platform$OS.type == "windows") 1L else 4L
+
+renameAll <- function(write = TRUE, cores = defaultCores()) {
   files <- trackedFiles()
   models <- files[startsWith(files, "inst/modeldb/") & endsWith(files, ".R")]
   named <- parallel::mclapply(models, modelNames, mc.cores = cores)
-  failed <- vapply(named, inherits, NA, what = "try-error")
-  if (any(failed)) {
-    stop("could not read: ", paste(models[failed], collapse = ", "))
-  }
+  stopOnFailure(named, models, "read")
   iniNames <- lapply(named, `[[`, "ini")
   # After the first run the names exist only in their new spelling; they are
   # still needed for a branch that carries articles or registers in the old one.
@@ -192,7 +202,13 @@ renameAll <- function(write = TRUE, cores = 4L) {
   clashes <- lapply(named, modelClashes, effects = effects)
   names(clashes) <- sub("[.]R$", "", basename(models))
   clashes <- clashes[lengths(clashes) > 0L]
-  changed <- unlist(parallel::mclapply(
+  registers <- grep("^data-raw/registers/.*/(eta)?l?e_[^/]*[.]yaml$", files, value = TRUE)
+  registers <- registers[lengths(lapply(sub("[.]yaml$", "", basename(registers)), effectBase)) > 0L]
+  renamed <- file.path(dirname(registers), sub("^((eta)?l?)e_", "\\1cov_", basename(registers)))
+  if (any(file.exists(renamed))) {
+    stop("both spellings exist; merge into one file first: ", paste(renamed[file.exists(renamed)], collapse = ", "))
+  }
+  results <- parallel::mclapply(
     files,
     renameFile,
     effects = effects,
@@ -200,9 +216,9 @@ renameAll <- function(write = TRUE, cores = 4L) {
     clashes = clashes,
     write = write,
     mc.cores = cores
-  ))
-  registers <- grep("^data-raw/registers/.*/(eta)?l?e_[^/]*[.]yaml$", files, value = TRUE)
-  renamed <- file.path(dirname(registers), sub("^((eta)?l?)e_", "\\1cov_", basename(registers)))
+  )
+  stopOnFailure(results, files, "rename in")
+  changed <- unlist(results)
   if (write) {
     file.rename(registers, renamed)
   }

@@ -51,8 +51,8 @@ Every parameter is anchored to its source location in an in-file comment in `ins
 | `lf1cap` (F1CAP) | 0.978 | Table 3 Theta 9 |
 | `cov_fed_ktr_tab` (COVFED, Doryx tablet / capsule food on KTR) | -0.209 | Table 3 Theta 10 |
 | `cov_fed_ktr_mpc` (COVFED2, Doryx MPC food on KTR) | -0.549 | Table 3 Theta 11 |
-| `e_alag1` (ALAG1) | 0.115 h | Table 3 Theta 12 |
-| `e_ftlag2` (FTLAG2) | 0.203 h | Table 3 Theta 13 |
+| `cov_form_tlag` (ALAG1) | 0.115 h | Table 3 Theta 12 |
+| `cov_fed_tlag` (FTLAG2) | 0.203 h | Table 3 Theta 13 |
 | `cov_fed_relf` (COVFEDF, magnitude of food-induced F decrease) | 0.105 | Table 3 Theta 19; Discussion paragraph 5 |
 | `cov_sex_cl` (COVSEX) | 0.144 (+14.4 % CL in females) | Table 3 Theta 20 |
 | `propSd` (RUV_PROP) | 0.196 (19.6 % CV) | Table 3 Theta 1 |

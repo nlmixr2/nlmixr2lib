@@ -154,13 +154,13 @@ Frederiksen_2021_tedatioxetine <- function() {
     # The fasted value is the log-scale base; the food effect is encoded in
     # the canonical linear-deviation form (as in the sibling
     # Frederiksen_2023_brexpiprazole model): the fed value is
-    # base * (1 + e_fed) with e_fed = 0.0286/11.1 - 1. This is algebraically
+    # base * (1 + cov_fed_k_precursor_luaa37208_form) with cov_fed_k_precursor_luaa37208_form = 0.0286/11.1 - 1. This is algebraically
     # identical to the control stream's KGMET = (THETA3*(1-FED)+THETA13*FED)
     # * exp(eta).
     lk_precursor_luaa37208_form <- log(11.1)
     label("Pre-systemic Lu AA37208-precursor formation rate constant, fasted (1/h)") # Table 2, row 'Absorption rate constant, Lu AA37208 (ka,met) fasted' [control-stream KGMET fasting, THETA(3)]: 11.1 1/h (35.6 %RSE)
     cov_fed_k_precursor_luaa37208_form <- -0.99742
-    label("Food effect on the pre-systemic formation rate constant; fractional deviation (unitless)") # Table 2: fed value [control-stream KGMET fed, THETA(13)] 0.0286 1/h; e_fed = 0.0286/11.1 - 1 = -0.99742
+    label("Food effect on the pre-systemic formation rate constant; fractional deviation (unitless)") # Table 2: fed value [control-stream KGMET fed, THETA(13)] 0.0286 1/h; cov_fed_k_precursor_luaa37208_form = 0.0286/11.1 - 1 = -0.99742
 
     # ---- Precursor to Lu AA37208 conversion ----
     # Control stream $DES eq 2: A(2) drains by KAMET into central_luaa37208.
@@ -233,7 +233,7 @@ Frederiksen_2021_tedatioxetine <- function() {
     #    simple line, then combined).
     ka <- exp(lka + etalka)
     # Food effect on the pre-systemic formation rate (control-stream KGMET),
-    # in the canonical linear-deviation form: fasted base * (1 + e_fed * FED).
+    # in the canonical linear-deviation form: fasted base * (1 + cov_fed_k_precursor_luaa37208_form * FED).
     k_precursor_luaa37208_form <- exp(lk_precursor_luaa37208_form + etalk_precursor_luaa37208_form) *
       (1 + cov_fed_k_precursor_luaa37208_form * FED)
     k_luaa37208_form <- exp(lk_luaa37208_form + etalk_luaa37208_form)
