@@ -96,6 +96,12 @@ navbar:
         href: articles/Apgar_2018_ALXN1540.html
       - text: "ALXN1540 rat qsp (Apgar 2018)"
         href: articles/Apgar_2018_ALXN1540.html
+      - text: "AMG211 qsp (Yoneyama 2022)"
+        href: articles/Yoneyama_2022_bcma_tce_platform.html
+      - text: "AMG420 invitro (Yoneyama 2022)"
+        href: articles/Yoneyama_2022_bcma_tce_platform.html
+      - text: "AMG420 qsp (Yoneyama 2022)"
+        href: articles/Yoneyama_2022_bcma_tce_platform.html
       - text: "AN11251 human (Han 2023)"
         href: articles/Han_2023_AN11251.html
       - text: "APTM aucmic (Yang 2026)"
@@ -11826,6 +11832,10 @@ navbar:
         href: articles/Betts_2020_her2_adc_translation.html
       - text: "PF06804103 pdx37622 mouse tgi (Betts 2020)"
         href: articles/Betts_2020_her2_adc_translation.html
+      - text: "PF06863135 invitro (Yoneyama 2022)"
+        href: articles/Yoneyama_2022_bcma_tce_platform.html
+      - text: "PF06863135 qsp (Yoneyama 2022)"
+        href: articles/Yoneyama_2022_bcma_tce_platform.html
       - text: "PGDM1400 (Mayer 2024)"
         href: articles/Mayer_2024_hiv_bnab_ls.html
       - text: "PGDM1400LS (Huang 2025)"
@@ -23082,6 +23092,7 @@ articles:
   - articles/Yoneyama_2017_emicizumab
   - articles/Yoneyama_2019_irinotecan
   - articles/Yoneyama_2020_luvadaxistat
+  - articles/Yoneyama_2022_bcma_tce_platform
   - articles/Yoo_2009_cilostazol
   - articles/Yoo_2025_benzylpenicillin
   - articles/Yoon_2013_metformin

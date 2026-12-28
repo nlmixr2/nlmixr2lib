@@ -1,0 +1,135 @@
+Yoneyama_2022_dAb2_mouse_pbpk <- function() {
+  description <- paste(
+    "Preclinical (mouse). PBPK (simplified two-pore minimal PBPK). Five-compartment",
+    "molecular-size-dependent two-pore biodistribution model for domain antibody",
+    "dAb2 (25.6 kDa) in mice across plasma, bone marrow interstitial space,",
+    "spleen interstitial space, lumped other tissue interstitial space and lymph",
+    "node, using Sepp et al. lymphatic flows (5 ODE states, Section 2.2,",
+    "S1 Text Tables A-B, Fig 3B; Yoneyama 2022 PLoS Comput Biol)."
+  )
+  reference <- paste(
+    "Yoneyama T, Kim MS, Piatkov K, Wang H, Zhu AZX.",
+    "Leveraging a physiologically-based quantitative translational modeling",
+    "platform for designing B cell maturation antigen-targeting bispecific",
+    "T cell engagers for treatment of multiple myeloma.",
+    "PLoS Comput Biol. 2022;18(7):e1009715.",
+    "doi:10.1371/journal.pcbi.1009715."
+  )
+  vignette <- "Yoneyama_2022_bcma_tce_platform"
+
+  # Time is hours (matching S1 Text Tables A-B and Fig 3B). Every ODE state
+  # holds dAb2 amount per kg body weight (nmol/kg), so dividing by per-kg
+  # volume (L/kg) yields nM. For 25.6 kDa dAb2, 10 mg/kg = 10e6 / 25600 =
+  # 390.625 nmol/kg.
+  units <- list(time = "h", dosing = "nmol/kg", concentration = "nM")
+  dosing <- "central"
+
+  compartmentData <- list(
+    central = list(analyte = "domain antibody dAb2 (25.6 kDa)", units = "nmol/kg", specimen = "plasma", verified = TRUE),
+    bonemarrow = list(analyte = "domain antibody dAb2 (25.6 kDa)", units = "nmol/kg", specimen = "tissue", verified = TRUE),
+    spleen = list(analyte = "domain antibody dAb2 (25.6 kDa)", units = "nmol/kg", specimen = "tissue", verified = TRUE),
+    other = list(analyte = "domain antibody dAb2 (25.6 kDa)", units = "nmol/kg", specimen = "tissue", verified = TRUE),
+    lymph = list(analyte = "domain antibody dAb2 (25.6 kDa)", units = "nmol/kg", specimen = "lymph", verified = TRUE)
+  )
+
+  covariateData <- list()
+
+  population <- list(
+    species = "mouse",
+    n_subjects = NA_integer_,
+    disease_state = "healthy mice (Sepp et al. 2015 domain antibody dAb2 biodistribution dataset)",
+    dose_range = "10 mg/kg single IV bolus (Fig 3B)",
+    notes = paste(
+      "Simplified two-pore minimal PBPK model verified against mouse plasma,",
+      "bone marrow and spleen dAb2 profiles (S1 Text Tables A-B, Fig 3B).",
+      "Only systemic plasma CL was estimated (0.254 L/h/kg, 6.9% RSE);",
+      "lymphatic flows follow Sepp et al. (2015)."
+    )
+  )
+
+  ini({
+    # Systemic plasma clearance (S1 Text Table A: estimated from mouse plasma PK)
+    lcl <- log(0.254); label("Systemic plasma clearance of 25.6 kDa dAb2 in mouse (L/h/kg)") # S1 Text Table A: CL = 0.254 (6.9% RSE)
+
+    # Two-pore parameters for 25.6 kDa dAb2 (S1 Text Table A, Eqs S15-S23)
+    ae_drug     <- fixed(2.43);   label("Stokes-Einstein radius of 25.6 kDa dAb2 (nm)") # S1 Text Table A: ae = 2.43
+    sigvl_drug  <- fixed(0.0507); label("Large-pore vascular reflection coefficient for 25.6 kDa dAb2 (unitless)") # S1 Text Table A: sigvL = 0.0507
+    sigvs_drug  <- fixed(0.695);  label("Small-pore vascular reflection coefficient for 25.6 kDa dAb2 (unitless)") # S1 Text Table A: sigvS = 0.695
+    al_a0l_drug <- fixed(0.605);  label("Fractional accessible large-pore area for 25.6 kDa dAb2 (unitless)") # S1 Text Table A: AL/A0L = 0.605
+    as_a0s_drug <- fixed(0.0281); label("Fractional accessible small-pore area for 25.6 kDa dAb2 (unitless)") # S1 Text Table A: AS/A0S = 0.0281
+    rl_pore     <- fixed(22.85);  label("Endothelial large-pore radius (nm)") # S1 Text Table A (ref 2): rL = 22.85
+    rs_pore     <- fixed(4.44);   label("Endothelial small-pore radius (nm)") # S1 Text Table A (ref 2): rS = 4.44
+    alpha_l     <- fixed(0.042);  label("Fractional hydraulic conductance of large pores (unitless)") # Table 2 & Section 1 text = 0.042 (S1 Text Table A misprints 0.024; 0.042 + 0.958 = 1)
+    alpha_s     <- fixed(0.958);  label("Fractional hydraulic conductance of small pores (unitless)") # S1 Text Table A (ref 2): alphaS = 0.958
+    xj_iso      <- fixed(0.38);   label("Isogravimetric lymph flow coefficient (unitless)") # S1 Text Table A (ref 2): xj = 0.38
+    starling_dp <- fixed(1);      label("Starling net transvascular pressure difference (mmHg)") # S1 Text Table A (ref 2): DeltaP - sigma_a*DeltaPi = 1
+
+    # Mouse physiological volumes and flows (S1 Text Table B; Sepp et al. lymph flows)
+    lvc     <- fixed(log(0.0337)); label("Mouse plasma volume per kg body weight (L/kg)") # S1 Text Table B (ref 4): plasma = 0.0337
+    v_bm    <- fixed(0.0188);      label("Mouse bone marrow interstitial volume (L/kg)") # S1 Text Table B: bone marrow IS = 0.0188
+    v_sp    <- fixed(0.000907);    label("Mouse spleen interstitial volume (L/kg)") # S1 Text Table B: spleen IS = 0.000907
+    v_other <- fixed(0.156);       label("Mouse other tissue interstitial volume (L/kg)") # S1 Text Table B: other tissue IS = 0.156
+    v_ln    <- fixed(0.00404);     label("Mouse lymph node volume (L/kg)") # S1 Text Table B: lymph node = 0.00404
+    v_bmv   <- fixed(0.00222);     label("Mouse bone marrow vascular plasma volume (L/kg)") # S1 Text Table B: bone marrow plasma = 0.00222
+    v_spv   <- fixed(0.00055);     label("Mouse spleen vascular plasma volume (L/kg)") # S1 Text Table B: spleen plasma = 0.00055
+    v_totbm <- fixed(0.101);       label("Mouse total bone marrow volume (L/kg)") # S1 Text Table B: bone marrow total = 0.101
+    v_totsp <- fixed(0.00454);     label("Mouse total spleen volume (L/kg)") # S1 Text Table B: spleen total = 0.00454
+
+    q_bm    <- fixed(0.54);     label("Mouse bone marrow plasma flow rate (L/h/kg)") # S1 Text Table B: bone marrow Q = 0.54
+    q_sp    <- fixed(0.29);     label("Mouse spleen plasma flow rate (L/h/kg)") # S1 Text Table B: spleen Q = 0.29
+    q_other <- fixed(12.49);    label("Mouse other tissue plasma flow rate (L/h/kg)") # S1 Text Table B: other tissue Q = 12.49
+    l_bm    <- fixed(0.010);    label("Mouse bone marrow lymphatic flow rate, Sepp et al. (L/h/kg)") # S1 Text Table B (ref 3): L_BM = 0.010
+    l_sp    <- fixed(0.000024); label("Mouse spleen lymphatic flow rate, Sepp et al. (L/h/kg)") # S1 Text Table B (ref 3): L_SP = 0.000024
+    l_other <- fixed(0.0516);   label("Mouse other tissue lymphatic flow rate, Sepp et al. (L/h/kg)") # S1 Text Table B (ref 3): L_Tis = 0.0516
+    sigis   <- fixed(0.2);      label("Lymphatic reflection coefficient across tissues (unitless)") # S1 Text Table B (ref 4): 0.2
+
+    # Residual error (S1 Text Table A)
+    propSd <- 0.39; label("Proportional residual error on mouse dAb2 plasma concentration (fraction)") # S1 Text Table A: Proportional error = 0.39
+  })
+
+  model({
+    cl <- exp(lcl)
+    vc <- exp(lvc)
+
+    # Two-pore generalized diffusion and convection factors (S1 Text Eqs S11-S18)
+    c_tp     <- (8.3144626 * 310.15 / (6 * 3.141592653589793 * 6.02214076e23)) *
+                (8 / (starling_dp * 133.322368)) * 1e27
+    xpl      <- c_tp * (1 / ae_drug) * al_a0l_drug * (alpha_l / (rl_pore * rl_pore))
+    xps      <- c_tp * (1 / ae_drug) * as_a0s_drug * (alpha_s / (rs_pore * rs_pore))
+    pel      <- (alpha_l + xj_iso) * (1 - sigvl_drug) / xpl
+    pes      <- (alpha_s - xj_iso) * (1 - sigvs_drug) / xps
+    psgen    <- (xpl * pel) / (exp(pel) - 1) + (xps * pes) / (exp(pes) - 1)
+    jgen     <- 1 - (alpha_l + xj_iso) * sigvl_drug - (alpha_s - xj_iso) * sigvs_drug
+
+    l_ln     <- l_bm + l_sp + l_other
+    qp_bm    <- (q_bm    * l_bm    * (psgen + jgen)) / ((q_bm    - l_bm)    + l_bm    * (psgen + jgen))
+    qml_bm   <- ((q_bm   - l_bm)   * l_bm    * psgen) / ((q_bm    - l_bm)    + l_bm    * (psgen + jgen))
+    qp_sp    <- (q_sp    * l_sp    * (psgen + jgen)) / ((q_sp    - l_sp)    + l_sp    * (psgen + jgen))
+    qml_sp   <- ((q_sp   - l_sp)   * l_sp    * psgen) / ((q_sp    - l_sp)    + l_sp    * (psgen + jgen))
+    qp_other <- (q_other * l_other * (psgen + jgen)) / ((q_other - l_other) + l_other * (psgen + jgen))
+    qml_oth  <- ((q_other - l_other) * l_other * psgen) / ((q_other - l_other) + l_other * (psgen + jgen))
+
+    c_bl    <- central    / vc
+    c_bm    <- bonemarrow / v_bm
+    c_sp    <- spleen     / v_sp
+    c_other <- other      / v_other
+    c_ln    <- lymph      / v_ln
+
+    # Simplified two-pore mPBPK ODEs (Fig 1B, S1 Text Fig B)
+    d/dt(central)    <- -(cl / vc) * central + l_ln * c_ln -
+                        (qp_bm * c_bl - qml_bm * c_bm) -
+                        (qp_sp * c_bl - qml_sp * c_sp) -
+                        (qp_other * c_bl - qml_oth * c_other)
+    d/dt(bonemarrow) <- (qp_bm * c_bl - qml_bm * c_bm) - l_bm * (1 - sigis) * c_bm
+    d/dt(spleen)     <- (qp_sp * c_bl - qml_sp * c_sp) - l_sp * (1 - sigis) * c_sp
+    d/dt(other)      <- (qp_other * c_bl - qml_oth * c_other) - l_other * (1 - sigis) * c_other
+    d/dt(lymph)      <- l_bm * (1 - sigis) * c_bm + l_sp * (1 - sigis) * c_sp +
+                        l_other * (1 - sigis) * c_other - l_ln * c_ln
+
+    # Total tissue concentrations (S1 Text Eq S24, Fig 3B)
+    Ctot_bm <- (c_bl * v_bmv + c_bm * v_bm) / v_totbm
+    Ctot_sp <- (c_bl * v_spv + c_sp * v_sp) / v_totsp
+    Cc      <- c_bl
+    Cc ~ prop(propSd)
+  })
+}
