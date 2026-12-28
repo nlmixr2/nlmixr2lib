@@ -89,6 +89,8 @@
 
 - Add Deshpande 2018 benzylpenicillin in tuberculosis ([doi:10.1128/AAC.02232-17](https://doi.org/10.1128/AAC.02232-17)) -- static in-vitro *M. tuberculosis* concentration-effect models with and without avibactam, and Monte Carlo PK priors for preterm infants, pregnant women and nonpregnant adults.
 
+- Add Lei 2018b tildipirosin ex vivo PK/PD against *Haemophilus parasuis* ([doi:10.18632/oncotarget.23018](https://doi.org/10.18632/oncotarget.23018)) -- healthy pigs after 4 mg/kg intramuscularly.
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.

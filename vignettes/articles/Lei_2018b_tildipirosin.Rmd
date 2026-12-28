@@ -1,0 +1,421 @@
+---
+title: "Tildipirosin PK/PD against Haemophilus parasuis in pigs (Lei 2018b)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tildipirosin PK/PD against Haemophilus parasuis in pigs (Lei 2018b)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Lei Z, Liu Q, Yang B, Ahmed S, Cao J, He Q. (2018). The
+  pharmacokinetic-pharmacodynamic modeling and cut-off values of tildipirosin
+  against *Haemophilus parasuis*. Oncotarget 9(2):1673-1690.
+* Article: <https://doi.org/10.18632/oncotarget.23018>
+
+This is a different paper from the same group's tildipirosin study against
+*Pasteurella multocida* (`Lei_2018_tildipirosin`, Front Pharmacol 2018); the
+year suffix `b` keeps the two apart.
+
+Lei 2018 gave pigs a single 4 mg/kg intramuscular dose of tildipirosin and used
+samples collected after the dose *ex vivo*, in broth containing 50% pig serum,
+to challenge *H. parasuis* SH0165. The change in bacterial count over 24 h of
+incubation was related to the PK/PD index AUC24h/MIC with an **inhibitory
+sigmoid Emax model** (Methods eq 1). The packaged model is that fit:
+
+$$E = e_0 - (e_0 - e_{max}) \frac{C^N}{C^N + EC_{50}^N}, \qquad C = \frac{AUC_{24h}}{MIC}$$
+
+where `E` is the signed change in log10 CFU/mL over 24 h, `e0` is that change
+in drug-free medium (net growth) and `emax` the change at saturating exposure
+(net kill). The paper labels these the other way round: its `Emax` row
+(2.48) is the drug-free change and its `E0` row (-5.99) the maximal effect
+(Table 4 footnote).
+
+Two features of the source shape the packaged model.
+
+* **There is no PK model to package.** The plasma concentrations were analysed
+  non-compartmentally in WinNonlin, and only NCA summaries are printed
+  (Table 3). The Methods mention a two-compartment model for the epithelial
+  lining fluid, but none of its parameters are reported. Drug exposure
+  therefore enters as the externally supplied covariate `AUC_TILDIPIROSIN`
+  (plasma AUC over a 24 h interval, in h*ug/mL), which the model divides by
+  the fixed *ex vivo* MIC of SH0165 (`mic = 0.25` ug/mL). With no simulated
+  concentration-time profile there is no PKNCA section; the checks below are
+  the ones appropriate to a PD-only model.
+* **The printed EC50 is inconsistent with the rest of the paper.** All four
+  sigmoid parameters are transcribed from Table 4 as printed, including
+  `EC50 = 61.92 h`. That value does not reproduce Table 4's own AUC24h/MIC
+  targets or the fitted curve of Figure 8, which both correspond to an EC50
+  of about 40 h. The maintainers kept the printed value and did not
+  substitute or tune one; Validations 1 and 2 show the size of the
+  discrepancy so that a user can judge it.
+
+# Population
+
+Fourteen healthy crossbred (Duroc x Large White x Landrace) pigs of 25-30 kg
+were used: two for method development and twelve for the PK study, six in a
+bronchoalveolar-lavage group and six in a blood-sampling group (Methods,
+"Animals" and "PK study design"). Each received a single 4 mg/kg
+intramuscular dose. Plasma was sampled from 0.25 h to 10 days and assayed by
+HPLC. For the *ex vivo* time-kill assay, samples taken before and up to 24 h
+after the dose were incubated with SH0165 at 10^6 CFU/mL for 24 h.
+
+SH0165 was chosen from 164 *H. parasuis* isolates from pig lungs, collected in
+ten Chinese provinces in 2014-2016 (tildipirosin MIC50 0.25 ug/mL, MIC90
+2 ug/mL). Its MIC is 2 ug/mL in tryptic soy broth and 0.25 ug/mL in broth with
+50% pig serum (Abstract; Discussion).
+
+```{r population}
+mod_fn <- readModelDb("Lei_2018b_tildipirosin")
+pop <- mod_fn()$population
+shown <- c("species", "n_subjects", "n_studies", "weight_range",
+           "disease_state", "dose_range", "regions")
+data.frame(
+  Field = shown,
+  Value = vapply(pop[shown], function(x) paste(as.character(x), collapse = "; "), character(1))
+) |>
+  knitr::kable(row.names = FALSE)
+```
+
+# Source trace
+
+| Quantity | Symbol in file | Source location |
+|---|---|---|
+| Sigmoid Emax equation | `eff_log10 <- e0 - (e0 - emax) * ce^hill / (ce^hill + ec50^hill)` | Methods eq 1 ("PK/PD integration analysis") |
+| PK/PD index | `ce <- AUC_TILDIPIROSIN / mic` | Methods eq 1 text: `C` is the AUC24h/MIC ratio |
+| Drug-free 24 h change | `e0 = 2.48` | Table 4, row `Emax` (2.48 +/- 0.27 LgCFU/ml) |
+| Maximal 24 h change | `emax = -5.99` | Table 4, row `E0` (-5.99 +/- 0.34 LgCFU/ml) |
+| Half-maximal index | `lec50 = log(61.92)` | Table 4, row `EC50` (61.92 +/- 6.12 h), as printed |
+| Hill coefficient | `lhill = log(1.96)` | Table 4, row `N` (1.96 +/- 0.92) |
+| *Ex vivo* MIC of SH0165 | `mic = fixed(0.25)` | Abstract; Discussion (MIC in 50% serum) |
+| Starting inoculum | `log10_cfu0 = fixed(6)` | Methods, "In vitro and ex vivo growth, time-kill curves" (10^6 CFU/ml) |
+| Residual SD | `addSd = fixed(0)` | Not reported; only a correlation of 0.992 (Discussion) |
+| Bacterial ODE | `d/dt(bact) <- log(10) * (eff_log10 / 24) * bact` | Encoding of the 24 h difference; checked below |
+
+## Parameter table (paper versus file)
+
+```{r params}
+ini_df <- as.data.frame(rxode2::rxode(mod_fn)$iniDf)
+val <- setNames(ini_df$est, ini_df$name)
+pars <- list(
+  e0   = val[["e0"]],
+  emax = val[["emax"]],
+  ec50 = exp(val[["lec50"]]),
+  hill = exp(val[["lhill"]]),
+  mic  = val[["mic"]]
+)
+paper <- c(e0 = 2.48, emax = -5.99, ec50 = 61.92, hill = 1.96, mic = 0.25)
+stopifnot(
+  max(abs(unlist(pars[names(paper)]) - paper)) < 1e-12,
+  # Table 4 also prints the span 'Emax-E0' = 8.47.
+  abs((pars$e0 - pars$emax) - 8.47) < 1e-12
+)
+data.frame(
+  Parameter = c("e0 (paper 'Emax')", "emax (paper 'E0')", "EC50 (h)", "N", "MIC (ug/mL)"),
+  `Lei 2018` = c("2.48", "-5.99", "61.92", "1.96", "0.25"),
+  `Model file` = signif(unlist(pars), 4),
+  check.names = FALSE
+) |>
+  knitr::kable(row.names = FALSE)
+```
+
+# Validation 1: PK/PD index targets (Table 4)
+
+Table 4 reports the AUC24h/MIC needed for bacteriostatic (E = 0), bactericidal
+(E = -3) and eradication (E = -4) activity. The equation inverts in closed
+form, `C = EC50 * ((e0 - E) / (E - emax))^(1/N)`, and solving the packaged
+model numerically gives the same values. With the printed EC50 the model
+needs 50-61% more exposure than the paper reports for every target. The last
+column holds `e0`, `emax` and `N` at their Table 4 values and back-solves the
+EC50 each published target implies: all three are close to 40 h.
+
+```{r targets}
+effect_of <- function(ce, p = pars, ec50 = p$ec50) {
+  p$e0 - (p$e0 - p$emax) * ce^p$hill / (ce^p$hill + ec50^p$hill)
+}
+index_for <- function(E, p = pars, ec50 = p$ec50) {
+  ec50 * ((p$e0 - E) / (E - p$emax))^(1 / p$hill)
+}
+tgt <- data.frame(
+  Activity = c("Bacteriostatic (E = 0)", "Bactericidal (E = -3)", "Eradication (E = -4)"),
+  E = c(0, -3, -4),
+  published = c(26.35, 52.27, 73.29)
+)
+tgt$model <- vapply(tgt$E, function(E) {
+  stats::uniroot(function(x) effect_of(x) - E, c(1e-3, 1000), tol = 1e-10)$root
+}, numeric(1))
+tgt$pct_diff <- 100 * (tgt$model - tgt$published) / tgt$published
+tgt$ec50_implied <- tgt$published / index_for(tgt$E, ec50 = 1)
+stopifnot(
+  # The numerical solve of the packaged model matches the closed form.
+  max(abs(tgt$model - index_for(tgt$E))) < 1e-6,
+  # The discrepancy documented in the Errata: +50% to +61% with the printed EC50.
+  all(tgt$pct_diff > 45 & tgt$pct_diff < 65),
+  all(abs(tgt$ec50_implied - 40) < 2)
+)
+tgt |>
+  mutate(model = round(model, 2), pct_diff = round(pct_diff, 1),
+         ec50_implied = round(ec50_implied, 2)) |>
+  dplyr::rename(
+    "Target E (log10 CFU/mL)" = E,
+    "Lei 2018 AUC24h/MIC (h)" = published,
+    "Model AUC24h/MIC (h)" = model,
+    "Difference (%)" = pct_diff,
+    "EC50 implied by target (h)" = ec50_implied
+  ) |>
+  knitr::kable()
+```
+
+# Validation 2: the fitted curve of Figure 8
+
+Figure 8 plots the nine *ex vivo* observations and the predicted line. The
+maintainers digitized the line from the published raster image at
+AUC24h/MIC = 0 to 140 h (axis ticks calibrated in pixels; the line is hidden
+behind the markers near 10 h). A free four-parameter sigmoid fit to those
+points returns `e0` = 2.68, `emax` = -5.99, `EC50` = 39.7 h and `N` = 1.96:
+`emax` and `N` match Table 4, `EC50` does not. The packaged curve misses the
+drawn line by about 1.2 log10 CFU/mL (root mean square); the same Table 4
+parameters with EC50 = 39.8 h would miss it by about 0.1.
+
+The observations are digitized more roughly: five markers overlap between
+AUC24h/MIC = 0 and 14 h, and their positions are approximate.
+
+```{r figure-8}
+fig8_line <- data.frame(
+  aucmic = c(0, 5, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140),
+  effect = c(2.676, 2.528, 0.891, -0.500, -1.695, -2.609, -3.331, -3.846,
+             -4.228, -4.532, -4.766, -4.961, -5.106, -5.215, -5.312)
+)
+fig8_obs <- data.frame(
+  aucmic = c(0.1, 8.5, 10.8, 12.5, 13.4, 22.0, 47.1, 85.3, 123.9),
+  effect = c(2.61, 2.20, 2.30, 1.90, 2.30, -0.13, -1.75, -4.99, -4.99)
+)
+rmse <- function(ec50) sqrt(mean((effect_of(fig8_line$aucmic, ec50 = ec50) - fig8_line$effect)^2))
+rmse_tab <- data.frame(
+  Curve = c("Packaged model (EC50 = 61.92 h, Table 4)", "Table 4 with EC50 = 39.81 h"),
+  `RMSE vs Figure 8 line (log10 CFU/mL)` = round(c(rmse(pars$ec50), rmse(39.81)), 3),
+  check.names = FALSE
+)
+stopifnot(rmse(pars$ec50) > 1, rmse(39.81) < 0.2)
+knitr::kable(rmse_tab)
+
+grid <- data.frame(aucmic = seq(0, 140, length.out = 561))
+curves <- bind_rows(
+  data.frame(grid, effect = effect_of(grid$aucmic), curve = "Packaged model (EC50 = 61.92 h)"),
+  data.frame(grid, effect = effect_of(grid$aucmic, ec50 = 39.81), curve = "Table 4 with EC50 = 39.81 h (comparison only)")
+)
+ggplot(curves, aes(aucmic, effect)) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dotted", colour = "grey40") +
+  geom_line(aes(colour = curve, linetype = curve), linewidth = 0.8) +
+  geom_point(data = fig8_line, shape = 4, colour = "navy", size = 2) +
+  geom_point(data = fig8_obs, shape = 21, colour = "firebrick", size = 2.5) +
+  scale_colour_manual(values = c("steelblue", "grey50")) +
+  labs(
+    x = "Ex vivo AUC24h/MIC (h)",
+    y = "E, change in log10 CFU/mL over 24 h",
+    colour = NULL, linetype = NULL,
+    title = "Replicates Figure 8 of Lei 2018",
+    subtitle = "Crosses: published predicted line, digitized. Circles: observations, digitized.\nDotted lines: E = 0, -3 and -4"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+# Validation 3: study exposure and the dose equation (Tables 3, 4 and 5)
+
+The *ex vivo* MIC splits the paper's own indices: the Table 3 plasma AUC24h
+(4.25 h*ug/mL) and Cmax (1.01 ug/mL) divided by 0.25 ug/mL give 17.0 h and
+4.04, against 17.12 h and 4.06 in Table 4 (which are probably means of
+per-animal ratios). The 50%-target doses of Table 5 then follow from the
+dose equation `Dose = (AUC/MIC) x MIC x CL / (fu x F)` with the Table 4
+targets, the *ex vivo* MIC, the plasma CLb of Table 3 (0.283 L/h/kg; the
+paper writes L/h, but 4 mg/kg / 14.16 h*ug/mL = 0.283) and `fu = F = 1`
+(the paper says binding was ignored).
+
+```{r dose-eq}
+idx <- data.frame(
+  Index = c("AUC24h/MIC (h)", "Cmax/MIC"),
+  published = c(17.12, 4.06),
+  recomputed = c(4.25, 1.01) / pars$mic
+)
+idx$pct_diff <- 100 * (idx$recomputed - idx$published) / idx$published
+stopifnot(all(abs(idx$pct_diff) < 1))
+
+dose_tab <- data.frame(
+  Activity = tgt$Activity,
+  published = c(1.85, 3.67, 5.16),
+  recomputed = tgt$published * pars$mic * 0.283
+)
+dose_tab$pct_diff <- 100 * (dose_tab$recomputed - dose_tab$published) / dose_tab$published
+stopifnot(all(abs(dose_tab$pct_diff) < 1.5))
+
+idx |>
+  mutate(recomputed = round(recomputed, 2), pct_diff = round(pct_diff, 2)) |>
+  dplyr::rename("Lei 2018 Table 4" = published, "Table 3 / MIC" = recomputed,
+                "Difference (%)" = pct_diff) |>
+  knitr::kable()
+dose_tab |>
+  mutate(recomputed = round(recomputed, 3), pct_diff = round(pct_diff, 2)) |>
+  dplyr::rename(
+    "Lei 2018 dose, 50% target (mg/kg)" = published,
+    "Dose equation (mg/kg)" = recomputed,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+```
+
+The dose equation uses the published targets, not the EC50, so this check is
+unaffected by the EC50 discrepancy. The 90%-target column of Table 5 comes
+from a Monte Carlo simulation whose input distributions are not reported, so
+it is not recomputed here.
+
+# Validation 4: probability of target attainment (Table 6)
+
+The first row of Table 6 gives the probability that a single 4 mg/kg
+intramuscular dose reaches the bactericidal target of 52.27 h at six fixed
+MICs. The Methods state that AUC24h was taken as log-normal; with the Table 3
+plasma mean and SD (4.25 +/- 0.60 h*ug/mL) the attainment probability has a
+closed form that reproduces the published Monte Carlo result within its
+sampling noise.
+
+```{r pta}
+mics <- c(0.03125, 0.0625, 0.125, 0.25, 0.5, 1)
+sdlog <- sqrt(log(1 + (0.60 / 4.25)^2))
+meanlog <- log(4.25) - sdlog^2 / 2
+pta <- 100 * stats::plnorm(52.27 * mics, meanlog, sdlog, lower.tail = FALSE)
+pta_pub <- c(100, 96.54, 0.12, 0, 0, 0)
+stopifnot(max(abs(pta - pta_pub)) < 0.5)
+data.frame(
+  `MIC (ug/mL)` = mics,
+  `Lei 2018 PTA (%)` = pta_pub,
+  `Closed form (%)` = round(pta, 2),
+  check.names = FALSE
+) |>
+  knitr::kable()
+```
+
+The other two rows of Table 6 (4.17 and 5.78 mg/kg) could not be reproduced
+from the printed inputs and are not checked.
+
+# Time-kill trajectories from the ODE
+
+The checks above exercise the `ini()` values and the algebra. This section
+solves the packaged model, which spreads each 24 h change uniformly over the
+incubation, at the study exposure (AUC24h = 4.25 h*ug/mL after 4 mg/kg
+intramuscularly) and at the exposures of the paper's three published targets.
+Because of the EC50 discrepancy, the packaged model predicts a smaller kill
+at those exposures than the paper's labels state.
+
+```{r timekill}
+mod <- rxode2::rxode(mod_fn)
+solve_at <- function(auc, t_end = 24, by_h = 0.25) {
+  ev <- data.frame(id = 1L, time = seq(0, t_end, by = by_h),
+                   AUC_TILDIPIROSIN = auc, amt = 0, evid = 0)
+  as.data.frame(rxode2::rxSolve(mod, events = ev, keep = "AUC_TILDIPIROSIN"))
+}
+auc24_im <- 4.25
+levels_ <- c(
+  `Drug-free control` = 0,
+  `4 mg/kg i.m. (Table 3)` = auc24_im,
+  `Published bacteriostatic target` = 26.35 * pars$mic,
+  `Published bactericidal target` = 52.27 * pars$mic,
+  `Published eradication target` = 73.29 * pars$mic
+)
+traj <- do.call(rbind, lapply(names(levels_), function(lb) {
+  s <- solve_at(levels_[[lb]])
+  s$scenario <- factor(lb, levels = names(levels_))
+  s
+}))
+ggplot(traj, aes(time, log_cfu, colour = scenario)) +
+  geom_line(linewidth = 0.7) +
+  labs(x = "Ex vivo incubation time (h)", y = "log10 CFU/mL", colour = NULL,
+       title = "Ex vivo 24 h time-kill trajectories (packaged model)",
+       subtitle = "Starting inoculum 1 x 10^6 CFU/mL") +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+```
+
+At the study exposure (AUC24h/MIC = 17 h) the bacteria still grow by about
+1.9 logs. This is consistent with the paper's conclusion that 4 mg/kg does
+not reach the bactericidal target.
+
+## Encoding checks
+
+These read the ODE state `bact` rather than the observation `log_cfu`, because
+the observation carries a 1-CFU/mL floor (`log10(bact + 1)`) that is a
+numerical guard, not part of the paper's model.
+
+```{r encoding}
+end_change <- function(auc) {
+  s <- solve_at(auc, by_h = 24)
+  log10(s$bact[s$time == 24]) - log10(s$bact[s$time == 0])
+}
+probe <- 12
+c1 <- end_change(probe) - effect_of(probe / pars$mic)
+c2 <- end_change(0) - pars$e0
+c3 <- end_change(1e5) - pars$emax
+stopifnot(abs(c1) < 1e-5, abs(c2) < 1e-5, abs(c3) < 1e-3)
+data.frame(
+  Check = c("24 h change equals algebraic E (AUC24h = 12 h*ug/mL)",
+            "Drug-free control 24 h change equals e0",
+            "Saturating exposure 24 h change approaches emax"),
+  `Absolute deviation (log10 CFU/mL)` = signif(abs(c(c1, c2, c3)), 3),
+  check.names = FALSE
+) |>
+  knitr::kable()
+```
+
+# Assumptions and deviations
+
+* **EC50 as printed.** `EC50 = 61.92 h` is Table 4 verbatim. It is
+  inconsistent with the paper's own targets and Figure 8 (see Errata). The
+  maintainers did not substitute the value of about 40 h those imply, so that
+  the file reproduces the published table; users reproducing the paper's
+  targets or doses should be aware of the difference.
+* **Parameter roles.** The paper's `Emax` row is the drug-free change and its
+  `E0` row the maximal effect; they are `e0` and `emax` in the file.
+* **No PK model.** Only non-compartmental PK is reported, so exposure is a
+  covariate. `AUC_TILDIPIROSIN` is the plasma AUC over the 24 h window; set it
+  to 0 for drug-free records.
+* **Ex vivo MIC.** The MIC in broth with 50% serum (0.25 ug/mL) is used, not
+  the broth MIC (2 ug/mL), because the model was fitted *ex vivo* and that MIC
+  reproduces the paper's indices. Change `mic` to apply the model to another
+  isolate.
+* **No variability.** Table 4 gives mean +/- SD of the parameters but no
+  variance model or residual SD, so there are no etas and `addSd` is fixed at
+  0. The model is for typical-value simulation.
+
+# Errata and internal inconsistencies in the source
+
+* **Table 4 EC50.** With the printed `EC50 = 61.92 h` and the other Table 4
+  parameters, the AUC24h/MIC for E = 0, -3 and -4 is 39.5, 84.4 and 113.1 h,
+  50-61% above the 26.35, 52.27 and 73.29 h printed in the same table. Each
+  printed target implies an EC50 of 38.4-41.3 h, and a sigmoid fit to the
+  digitized Figure 8 line gives 39.7 h with `emax` and `N` matching Table 4.
+  The targets, not the EC50, feed Tables 5 and 6.
+* **Figure 8 intercept.** The drawn line starts at about +2.68 log10 CFU/mL,
+  against the Table 4 value of +2.48 (`Emax`); Table 4's span
+  (`Emax-E0` = 8.47) agrees with the printed 2.48 and -5.99.
+* The Methods say the *ex vivo* samples were "ileum content samples", but the
+  rest of the paper (Abstract, Results, Discussion, Table 4 title) describes
+  plasma or serum. The sampling times are given as 0, 0.25, 1, 2, 4, 6, 12 and
+  24 h in the Methods and 0, 0.5, 1, 2, 4, 6, 12 and 24 h in the Results.
+* "Doses estimation" in the Methods describes E = -1 as a 99.9% reduction and
+  E = -3 as a 99.99% reduction, while the Results and Tables 4-6 use E = 0, -3
+  and -4. The Table 4 levels are used.
+* The dose equation names `MIC90` (2 ug/mL), but the published doses are
+  reproduced only with the *ex vivo* MIC of SH0165 (0.25 ug/mL); with the
+  MIC90 they would be eight times larger.
+* The CLb row of Table 3 has units "L/h"; the value equals dose / AUC in
+  L/h/kg.
+* The literature was checked on 2026-12-26 for errata and corrections to
+  Lei 2018 (Europe PMC); none were found.

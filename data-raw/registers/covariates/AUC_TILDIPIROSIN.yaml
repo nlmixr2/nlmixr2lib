@@ -12,7 +12,15 @@ description: 'Tildipirosin area under the serum concentration-time curve over th
   as a covariate and divides it by its own `mic` parameter. Units: equivalently `mg*h/L`.
   Document per-model via `covariateData[[AUC_TILDIPIROSIN]]$units` if a different
   exposure unit is reported.'
-example_models: Lei_2018_tildipirosin.R
+source_aliases:
+- alias: AUC24h
+  note: '`AUC24h` -- Lei 2018b (Oncotarget) Table 3 plasma row (4.25 +/- 0.60 h*ug/mL
+    after 4 mg/kg intramuscularly) and numerator of the Table 4 index `AUC24h/MIC`
+    (17.12 h with the ex vivo MIC of 0.25 ug/mL).'
+  from: bullet
+example_models:
+- Lei_2018_tildipirosin.R
+- Lei_2018b_tildipirosin.R
 notes: 'Reference: set to 0 for drug-free control records so the sigmoid term vanishes
   and the predicted 24 h change in log10 CFU/mL reduces to the zero-exposure value
   `e0`. Specific scope -- tildipirosin-specific, tied to a 24 h interval-AUC convention.
