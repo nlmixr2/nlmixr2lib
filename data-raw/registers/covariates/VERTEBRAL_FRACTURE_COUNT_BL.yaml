@@ -1,0 +1,26 @@
+names:
+- VERTEBRAL_FRACTURE_COUNT_BL
+type: count
+scope: general
+units: (count)
+description: 'Number of vertebral fractures a subject has at study entry (prevalent
+  fractures, usually read from baseline spine radiographs), as an integer count. Time-fixed
+  per subject. A standard fracture-risk factor in osteoporosis trials. Units: number
+  of prevalent vertebral fractures.'
+source_aliases:
+- alias: NUMVFB
+  note: '`NUMVFB` ("number of baseline vertebral fractures") -- Kasai 2021 Tables
+    2 and 4.'
+  from: bullet
+example_models:
+- Kasai_2021_zoledronicAcid_fracture_tracp5b.R
+- Kasai_2021_zoledronicAcid_fracture_bmd.R
+notes: 'Reference: 0 (no prevalent vertebral fracture). Enters log-linearly without
+  centring in the founding example (`log(lambda) = ... + theta3 * VERTEBRAL_FRACTURE_COUNT_BL`).
+  Kept as a single count because the founding paper estimates one coefficient per
+  fracture; a paper that splits the count into bands (0 / 1 / 2 or more) would use
+  binary indicators alongside this entry instead. Counts vertebral fractures only,
+  not prior fractures at other sites, and is a baseline value, not a count of new
+  fractures during the study (which is an outcome).'
+gloss: canonical for number of prevalent vertebral fractures at baseline
+section: Bone biomarkers

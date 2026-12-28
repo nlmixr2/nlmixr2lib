@@ -1,0 +1,22 @@
+names:
+- la0_vitreous
+- a0_vitreous
+type: paper-named-param
+role: Fitted initial AMOUNT of drug in the named compartment at time zero, in the
+  model's dosing units, used as `<cmt>(0) <- a0_<cmt>` when the subjects enter the
+  data already exposed (residual drug from prior chronic dosing) and the model has
+  no volume to turn a concentration into an amount. `la0_<cmt>` is the log-transformed
+  `ini()` form; inside `model()` the bare name is `a0_<cmt>`; IIV is `etala0_<cmt>`.
+source_aliases:
+- alias: PK0
+  note: '`PK0` -- Hermes 2025 Eq. 5 and Table (0.30 mg in the vitreous).'
+  from: bullet
+example_models: Hermes_2025_aflibercept_ranibizumab.R
+notes: 'Opens the `la0_<cmt>` family; the suffix is the compartment that receives
+  the amount. Distinct from `lc0` / `c0`, which is a baseline CONCENTRATION (applied
+  as an additive offset or as `central(0) <- c0 * vc`); the amount-versus-concentration
+  split follows the library''s `Ac` / `Cc` convention. Distinct from `lrbase`, the
+  baseline of a PD state. A very large IIV is expected for the same reason as for
+  `lc0`: the term absorbs each subject''s unknown dosing history.'
+gloss: canonical log-transformed and bare initial drug amount in a compartment
+section: Paper-named mechanistic parameters

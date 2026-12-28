@@ -1,0 +1,19 @@
+names:
+- FENTANYL_DAILY
+type: binary
+scope: general
+units: (binary)
+description: 1 = the participant reported using fentanyl (illicitly manufactured fentanyl
+  or analogues) every day at baseline, 0 = less than daily or no fentanyl use. Subject-level,
+  time-fixed substance-use-history flag.
+reference_category: 0 (no daily fentanyl use).
+example_models: Lohmer_2026_buprenorphine_opioidUse.R
+notes: Decomposed from the paper's composite 'daily fentanyl and amphetamine/methamphetamine
+  co-use' so the substance-use history stays reusable; form the composite in `model()`.
+  Lohmer 2026 imputed the flag as 0 for the whole 2015-2016 study because fentanyl
+  was not assessed then. Nested in `FENTANYL_GE2_DAILY` in the sense that fentanyl
+  at least twice a day implies daily use; carry both columns when a model uses both,
+  rather than deriving one from the other, since the source reports them as separate
+  questionnaire items (49.4% daily vs 44.0% >= 2 times/day in Lohmer 2026 Study 2).
+gloss: canonical for daily illicit fentanyl use at baseline indicator
+section: Lifestyle / medical history

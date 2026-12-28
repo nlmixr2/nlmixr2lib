@@ -1,0 +1,25 @@
+names:
+- CONC_DIVALENT_CATION_UM
+type: continuous
+scope: specific
+units: umol/L
+description: Sum of Mg2+ and Ca2+ molar concentration in the growth medium
+source_aliases:
+- alias: Ccations
+  note: '`Ccations` -- spelling in `Bulitta_2010_colistin_PAO1.R`, `Bulitta_2010_colistin_URMC1.R`,
+    `Bulitta_2010_colistin_URMC2.R`.'
+  from: bullet
+example_models:
+- Bulitta_2010_colistin_PAO1.R
+- Bulitta_2010_colistin_URMC1.R
+- Bulitta_2010_colistin_URMC2.R
+notes: 'Reference: continuous; the reference is read from the model equations Sum
+  of the supplemented Mg2+ and Ca2+ concentrations in LB broth. Per Bulitta 2010 Table
+  1 footnote (f) the supplemented concentrations were 0.514 mmol/L Mg2+ and 0.624
+  mmol/L Ca2+ (sum 1.138 mmol/L = 1138 umol/L), and the sum was used in the receptor-occupancy
+  model. Set to 1138 by default to recover the published fits; set to a smaller value
+  (e.g. the EDTA-derived free-ion estimate of 0.06 mmol/L = 60 umol/L, paper Results
+  paragraph 5) to simulate cation-chelated conditions. In-vitro experimental input
+  -- not in inst/references/covariate-columns.md.'
+gloss: canonical for calcium plus magnesium concentration in the growth medium
+section: Drug exposure metrics

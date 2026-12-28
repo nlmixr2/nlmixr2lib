@@ -1,0 +1,512 @@
+---
+title: "Galphimine-A (Abarca Vargas 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Galphimine-A (Abarca Vargas 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models, include = FALSE}
+ui_p1 <- rxode2::rxode(readModelDb("AbarcaVargas_2014_galphimineA_mouse_plasma_1cmt"))
+ui_p2 <- rxode2::rxode(readModelDb("AbarcaVargas_2014_galphimineA_mouse_plasma_2cmt"))
+ui_br <- rxode2::rxode(readModelDb("AbarcaVargas_2014_galphimineA_mouse_brain"))
+```
+
+Abarca Vargas et al. (2014) investigated the single-dose oral pharmacokinetics
+of galphimine-A (G-A), an anxiolytic nor-secotriterpene from *Galphimia glauca*,
+in mouse plasma and brain tissue using the PKSolver Excel add-in. The authors
+reported three separate deterministic compartmental models, packaged here as
+three companion model files:
+
+* **Plasma one-compartment model** (`AbarcaVargas_2014_galphimineA_mouse_plasma_1cmt`,
+  selected as the preferred plasma model by AIC and SC):
+  `r ui_p1$description`
+* **Plasma two-compartment model** (`AbarcaVargas_2014_galphimineA_mouse_plasma_2cmt`,
+  co-reported in the Abstract, Table 5, and Figure 3):
+  `r ui_p2$description`
+* **Brain one-compartment model** (`AbarcaVargas_2014_galphimineA_mouse_brain`,
+  fitted independently to brain tissue homogenate concentrations, Table 6):
+  `r ui_br$description`
+
+* Citation: `r ui_p1$reference`
+* Article: [Molecules 2014;19(3):3120-3134](https://doi.org/10.3390/molecules19033120)
+* Open-access full text: [PMC6270976](https://pmc.ncbi.nlm.nih.gov/articles/PMC6270976/)
+
+# Population
+
+The pharmacokinetic study was conducted in 88 healthy ICR albino mice
+(30-36 g, Harlan Mexico) housed at 8 animals per cage under standard
+laboratory conditions (25 degC, 12 h light/dark cycle, free access to food and
+water) and acclimated for three weeks prior to dosing (Sections 3.4 and 3.7).
+Animals were randomly allocated into 11 destructive-sampling groups of 8 mice
+each and administered a single oral dose of 200 mg/kg galphimine-A dissolved
+in 5% beta-cyclodextrin solution. Sex was not reported.
+
+Under ether-induced anesthesia, retroorbital blood samples (700-1000 uL) were
+collected into heparinized microtubes at 0, 5, 10, 15, 30, 60, 120, 240, 480,
+720, and 1440 min post-dose, centrifuged, frozen at -70 degC, and lyophilized.
+Immediately after blood collection, each mouse was perfused with isotonic
+saline solution via cardiac puncture (draining via the femoral vein until clear)
+before brain excision. Brains were weighed wet, frozen at -70 degC, lyophilized,
+and re-weighed to determine brain water volume, allowing brain galphimine-A
+content measured by HPLC-DAD (220 nm; LOQ 0.12 ug/mL in plasma, 0.09 ug/mL in
+brain) to be expressed as concentration in ug/mL (Sections 2.2, 3.7, and 3.8).
+Observed mean +/- SEM plasma and brain concentrations are reported in Table 4.
+
+The same population metadata are available programmatically via
+`rxode2::rxode(readModelDb("AbarcaVargas_2014_galphimineA_mouse_plasma_1cmt"))$population`
+(and analogously for the two companion models).
+
+# Source trace
+
+Every parameter value and differential equation is traced in-file inside
+`inst/modeldb/specificDrugs/AbarcaVargas_2014_galphimineA_mouse_plasma_1cmt.R`,
+`AbarcaVargas_2014_galphimineA_mouse_plasma_2cmt.R`, and
+`AbarcaVargas_2014_galphimineA_mouse_brain.R`. The table below collects the
+complete source mapping across all three models. Note that the paper's volume
+unit `(mg/kg)/(ug/mL)` simplifies identically to `L/kg` (since
+`1 ug/mL = 1 mg/L`), and `(mg/kg)/(ug/mL)/min` simplifies to `L/min/kg`.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| Plasma 1-cmt | `lka` (`ka`) | `log(0.182)` (0.182 1/min) | Table 5, One-Compartament Value |
+| Plasma 1-cmt | `lcl` (`CL/F`) | `log(0.092)` (0.092 L/min/kg) | Table 5, One-Compartament Value |
+| Plasma 1-cmt | `lvc` (`V/F`) | `log(57.59)` (57.59 L/kg) | Table 5, One-Compartament Value |
+| Plasma 1-cmt | `addSd` | `fixed(0)` (0 ug/mL) | Not reported (Section 3.16 PKSolver mean fit) |
+| Plasma 1-cmt | `d/dt(depot)`, `d/dt(central)`, `Cc` | 1-cmt oral ODE (`kel = cl/vc`) | Section 2.3 Eq. 1; Table 5 |
+| Plasma 2-cmt | `lka` (`ka`) | `log(0.164)` (0.164 1/min) | Table 5, Two-Compartament Value |
+| Plasma 2-cmt | `lcl` (`CL/F`) | `log(0.098)` (0.098 L/min/kg) | Table 5, Two-Compartament Value |
+| Plasma 2-cmt | `lvc` (`V/F`) | `log(55.49)` (55.49 L/kg) | Table 5, Two-Compartament Value |
+| Plasma 2-cmt | `lk12` (`k12`) | `log(0.00017)` (0.00017 1/min) | Table 5, Two-Compartament Value |
+| Plasma 2-cmt | `lk21` (`k21`) | `log(0.00195)` (0.00195 1/min) | Table 5, Two-Compartament Value |
+| Plasma 2-cmt | `addSd` | `fixed(0)` (0 ug/mL) | Not reported (Section 3.16 PKSolver mean fit) |
+| Plasma 2-cmt | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)`, `Cc` | 2-cmt oral ODE (`kel = cl/vc`) | Section 2.3 Eq. 2; Table 5 |
+| Brain 1-cmt | `lka` (`ka`) | `log(0.051)` (0.051 1/min) | Table 6, brain tissue |
+| Brain 1-cmt | `lcl` (`CL/F`) | `log(0.057)` (0.057 L/min/kg) | Table 6, brain tissue |
+| Brain 1-cmt | `lvc` (`V/F`) | `log(68.16)` (68.16 L/kg) | Table 6, brain tissue |
+| Brain 1-cmt | `addSd` | `fixed(0)` (0 ug/mL) | Not reported (Section 3.16 PKSolver mean fit) |
+| Brain 1-cmt | `d/dt(depot)`, `d/dt(central)`, `Cc` | 1-cmt oral ODE (`kel = cl/vc`) | Section 2.3; Table 6 |
+
+# Simulation
+
+Because Abarca Vargas et al. (2014) fitted deterministic mean concentration-time
+profiles without inter-individual variability or covariates, each model is
+simulated as a single typical animal receiving a single 200 mg/kg oral dose
+into `depot`, with dense sampling from 0 to 1440 min (24 h) that includes
+every Table 4 sampling time (0, 5, 10, 15, 30, 60, 120, 240, 480, 720, and
+1440 min).
+
+```{r simulate}
+obs_times <- sort(unique(c(
+  seq(0, 60, by = 0.5),
+  seq(60, 240, by = 2),
+  seq(240, 1440, by = 10),
+  c(0, 5, 10, 15, 30, 60, 120, 240, 480, 720, 1440)
+)))
+
+make_events <- function(id_val, treatment_label) {
+  dose_row <- tibble::tibble(
+    id = id_val,
+    time = 0,
+    evid = 1L,
+    amt = 200,
+    cmt = "depot",
+    treatment = treatment_label
+  )
+  obs_rows <- tibble::tibble(
+    id = id_val,
+    time = obs_times,
+    evid = 0L,
+    amt = NA_real_,
+    cmt = "central",
+    treatment = treatment_label
+  )
+  dplyr::bind_rows(dose_row, obs_rows)
+}
+
+ev_p1 <- make_events(1L, "Plasma 1-cmt (200 mg/kg PO)")
+ev_p2 <- make_events(2L, "Plasma 2-cmt (200 mg/kg PO)")
+ev_br <- make_events(3L, "Brain 1-cmt (200 mg/kg PO)")
+
+solve_one <- function(ui, ev) {
+  out <- rxode2::rxSolve(
+    ui,
+    events = ev,
+    keep = "treatment",
+    rtol = 1e-10,
+    atol = 1e-12
+  ) |>
+    as.data.frame()
+  if (is.null(out$id)) {
+    out$id <- unique(ev$id)
+  }
+  out
+}
+
+sim_p1 <- solve_one(ui_p1, ev_p1)
+sim_p2 <- solve_one(ui_p2, ev_p2)
+sim_br <- solve_one(ui_br, ev_br)
+
+sim_all <- dplyr::bind_rows(sim_p1, sim_p2, sim_br)
+events_all <- dplyr::bind_rows(ev_p1, ev_p2, ev_br)
+
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+stopifnot(all(sim_all$Cc >= -1e-6 * max(sim_all$Cc, na.rm = TRUE)))
+```
+
+# Replicate published figures
+
+Observed mean +/- SEM concentrations from Abarca Vargas et al. (2014) Table 4
+(n = 8 mice per time point) are entered below so the simulated model curves can
+be compared directly against the published experimental profiles.
+
+```{r observed-table4}
+obs_table4 <- tibble::tribble(
+  ~time, ~plasma_mean, ~plasma_sem, ~brain_mean, ~brain_sem,
+      5,         2.47,        0.43,        0.00,       0.00,
+     10,         2.57,        0.52,        0.88,       0.33,
+     15,         2.79,        0.79,        1.48,       0.58,
+     30,         3.70,        0.70,        3.44,       0.50,
+     60,         3.44,        0.35,        3.01,       0.59,
+    120,         2.95,        0.43,        2.50,       0.58,
+    240,         2.33,        0.42,        2.18,       0.48,
+    480,         1.44,        0.37,        1.78,       0.37,
+    720,         0.96,        0.21,        0.55,       0.18,
+   1440,         0.31,        0.02,        0.32,       0.14
+)
+```
+
+```{r figure-3, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 3 of Abarca Vargas et al. (2014): plasma concentration-time
+# profiles for the one-compartment and two-compartment models overlaid on
+# Table 4 experimental observations.
+plasma_curves <- dplyr::bind_rows(
+  sim_p1 |> dplyr::mutate(model = "One-compartment (Table 5)"),
+  sim_p2 |> dplyr::mutate(model = "Two-compartment (Table 5)")
+)
+
+ggplot() +
+  geom_line(
+    data = plasma_curves,
+    aes(x = time, y = Cc, linetype = model, colour = model),
+    linewidth = 0.8
+  ) +
+  geom_errorbar(
+    data = obs_table4,
+    aes(
+      x = time,
+      ymin = pmax(plasma_mean - plasma_sem, 0),
+      ymax = plasma_mean + plasma_sem
+    ),
+    width = 25,
+    colour = "grey45",
+    alpha = 0.7
+  ) +
+  geom_point(
+    data = obs_table4,
+    aes(x = time, y = plasma_mean),
+    shape = 21,
+    fill = "white",
+    colour = "firebrick",
+    size = 2.6,
+    stroke = 0.9
+  ) +
+  scale_colour_manual(
+    values = c(
+      "One-compartment (Table 5)" = "#1b4f72",
+      "Two-compartment (Table 5)" = "#2874a6"
+    )
+  ) +
+  scale_linetype_manual(
+    values = c(
+      "One-compartment (Table 5)" = "dashed",
+      "Two-compartment (Table 5)" = "solid"
+    )
+  ) +
+  coord_cartesian(xlim = c(0, 1600), ylim = c(0, 4.5)) +
+  labs(
+    x = "Time (min)",
+    y = "Plasma galphimine-A concentration (ug/mL)",
+    colour = "Model",
+    linetype = "Model",
+    title = "Figure 3 replication -- Plasma galphimine-A after 200 mg/kg oral dose",
+    caption = paste(
+      "Replicates Figure 3 of Abarca Vargas et al. (2014). Open red circles:",
+      "Table 4 mean plasma concentrations (error bars: +/- SEM, n = 8).",
+      "Note: the published Figure 3 caption swaps solid and dashed labels;",
+      "the solid curve in the published figure corresponds to the 2-cmt fit (Cmax 3.42 ug/mL)."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+The simulated plasma profiles match Figure 3 of Abarca Vargas et al. (2014):
+the two-compartment curve reaches a slightly higher peak (`3.42 ug/mL` vs
+`3.33 ug/mL`) and tracks closer to the observed means at 480, 720, and
+1440 min (`1.49`, `0.98`, and `0.31 ug/mL` vs observed `1.44`, `0.96`, and
+`0.31 ug/mL`), whereas the one-compartment curve sits slightly above the
+terminal observations (`1.63`, `1.11`, and `0.35 ug/mL`) but is favoured by
+parsimony criteria (AIC `-6.1575` vs `-4.6565`; SC `-5.2498` vs `-3.1436`).
+
+```{r figure-brain, fig.width = 7, fig.height = 4.5}
+# Companion brain tissue profile (Table 6 one-compartment model vs Table 4
+# observed brain concentrations, with plasma 1-cmt shown for reference).
+brain_and_plasma <- dplyr::bind_rows(
+  sim_br |> dplyr::mutate(matrix = "Brain 1-cmt model (Table 6)"),
+  sim_p1 |> dplyr::mutate(matrix = "Plasma 1-cmt model (Table 5)")
+)
+
+ggplot() +
+  geom_line(
+    data = brain_and_plasma,
+    aes(x = time, y = Cc, colour = matrix, linetype = matrix),
+    linewidth = 0.8
+  ) +
+  geom_errorbar(
+    data = obs_table4,
+    aes(
+      x = time,
+      ymin = pmax(brain_mean - brain_sem, 0),
+      ymax = brain_mean + brain_sem
+    ),
+    width = 25,
+    colour = "grey45",
+    alpha = 0.7
+  ) +
+  geom_point(
+    data = obs_table4,
+    aes(x = time, y = brain_mean),
+    shape = 21,
+    fill = "white",
+    colour = "#1e8449",
+    size = 2.6,
+    stroke = 0.9
+  ) +
+  scale_colour_manual(
+    values = c(
+      "Brain 1-cmt model (Table 6)" = "#1e8449",
+      "Plasma 1-cmt model (Table 5)" = "#1b4f72"
+    )
+  ) +
+  scale_linetype_manual(
+    values = c(
+      "Brain 1-cmt model (Table 6)" = "solid",
+      "Plasma 1-cmt model (Table 5)" = "dotted"
+    )
+  ) +
+  coord_cartesian(xlim = c(0, 1600), ylim = c(0, 4.5)) +
+  labs(
+    x = "Time (min)",
+    y = "Galphimine-A concentration (ug/mL)",
+    colour = "Curve",
+    linetype = "Curve",
+    title = "Brain tissue galphimine-A profile (Table 6) vs. plasma 1-cmt model",
+    caption = paste(
+      "Open green circles: Table 4 mean brain tissue concentrations (+/- SEM, n = 8).",
+      "Solid green curve: Table 6 standalone one-compartment brain model."
+    )
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is performed on all three simulated profiles using
+`PKNCA` with explicit unit declarations (`ug/mL`, `min`, `mg/kg`) and a
+treatment grouping variable (`Cc ~ time | treatment + id`).
+
+```{r pknca}
+sim_nca <- sim_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time = 0, Cc = 0 row per (id, treatment) for extravascular AUC0-*.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events_all |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "min"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+```
+
+## Comparison against published NCA
+
+Tables 5 and 6 of Abarca Vargas et al. (2014) report `Cmax`, `Tmax`,
+`AUC0-1440 min` (corresponding to `auclast` on the 0-1440 min window), and
+`AUC0->inf` (`aucinf.obs`) for each of the three fitted models.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                    ~cmax, ~tmax, ~auclast, ~aucinf.obs,
+  "Plasma 1-cmt (200 mg/kg PO)",  3.33, 26.16,  1951.58,     2170.15,
+  "Plasma 2-cmt (200 mg/kg PO)",  3.42, 27.35,  1824.95,     2030.23,
+  "Brain 1-cmt (200 mg/kg PO)",   2.74, 81.59,  1912.49,     3519.23
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "treatment",
+  units         = c(
+    cmax       = "ug/mL",
+    tmax       = "min",
+    auclast    = "ug*min/mL",
+    aucinf.obs = "ug*min/mL"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated vs. published PK metrics from Tables 5 and 6 of Abarca Vargas et al. (2014).",
+    attr(cmp, "footnote")
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r validate-assertions}
+res_tbl <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+
+ref_long <- published |>
+  tidyr::pivot_longer(-treatment, names_to = "PPTESTCD", values_to = "ref")
+
+check_df <- dplyr::inner_join(res_tbl, ref_long, by = c("treatment", "PPTESTCD")) |>
+  dplyr::mutate(
+    pct_diff = 100 * (PPORRES - ref) / ref,
+    known_deviation = (treatment == "Brain 1-cmt (200 mg/kg PO)" & PPTESTCD == "auclast")
+  )
+
+# All 11 non-deviant metrics across the 3 models match Tables 5 and 6 within 2%.
+stopifnot(nrow(check_df) == 12L)
+stopifnot(all(abs(check_df$pct_diff[!check_df$known_deviation]) < 2))
+```
+
+Eleven of the twelve published metrics across all three models agree with
+Tables 5 and 6 to within 1.5%:
+
+* **Plasma 1-compartment**: `Cmax` (`3.33 ug/mL`), `Tmax` (`26.5 min` on the
+  0.5 min grid vs `26.16 min`), `AUC0-1440` (`1954.1` vs `1951.58 ug*min/mL`),
+  and `AUC0-inf` (`2173.9` vs `2170.15 ug*min/mL`) all match within 1.3%.
+* **Plasma 2-compartment**: `Cmax` (`3.42 ug/mL`), `Tmax` (`27.5 min` vs
+  `27.35 min`), `AUC0-1440` (`1833.9` vs `1824.95 ug*min/mL`), and `AUC0-inf`
+  (`2040.8` vs `2030.23 ug*min/mL`) all match within 0.6%.
+* **Brain 1-compartment**: `Cmax` (`2.74 ug/mL`), `Tmax` (`82.0 min` vs
+  `81.59 min`), and `AUC0-inf` (`3508.8` vs `3519.23 ug*min/mL`) all match
+  within 0.5%. The single starred row (`AUC0-1440`: simulated `2438.9` vs
+  Table 6 `1912.49 ug*min/mL`, `+27.5%`) reflects an internal inconsistency in
+  Table 6 itself: integrating the exact Table 6 one-compartment curve
+  (`A = 2.98 ug/mL`, `ka = 0.0513 1/min`, `k10 = 0.000834 1/min`) yields
+  `1912.53 ug*min/mL` at `t = 960 min` (16 h), indicating that the Table 6
+  `AUC0-1440 min` entry was evaluated up to 960 min rather than 1440 min.
+
+```{r check-brain-960}
+# Confirm via PKNCA that the Table 6 brain curve integrates to 1912.5 ug*min/mL at 960 min.
+nca_br_960 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(
+      sim_nca |> dplyr::filter(treatment == "Brain 1-cmt (200 mg/kg PO)"),
+      Cc ~ time | treatment + id,
+      concu = "ug/mL",
+      timeu = "min"
+    ),
+    PKNCA::PKNCAdose(
+      dose_df |> dplyr::filter(treatment == "Brain 1-cmt (200 mg/kg PO)"),
+      amt ~ time | treatment + id,
+      doseu = "mg/kg"
+    ),
+    intervals = data.frame(start = 0, end = 960, auclast = TRUE)
+  )
+)
+auc_br_960 <- nca_br_960$result$PPORRES[nca_br_960$result$PPTESTCD == "auclast"]
+stopifnot(length(auc_br_960) == 1L, abs(auc_br_960 - 1912.49) / 1912.49 < 0.01)
+```
+
+# Assumptions and deviations
+
+* **Deterministic models without IIV or residual variance.** Abarca Vargas et
+  al. (2014) fitted mean concentration-time profiles from destructive mouse
+  sampling using the PKSolver Excel add-in and did not report inter-individual
+  variability or residual-error variance estimates. Accordingly, no random
+  effects (`eta`) are included, and `addSd` is fixed at `0` in all three model
+  files so that simulations reproduce the exact published typical-value curves
+  without inventing unobserved variability.
+* **Three standalone models matching the authors' analysis.** The authors
+  fitted the plasma data to both one-compartment and two-compartment models
+  (preferring the one-compartment model by AIC/SC while retaining the
+  two-compartment model in the Abstract, Table 5, Figure 3, and Discussion)
+  and fitted the brain tissue data independently to a standalone
+  one-compartment extravascular model (Table 6). All three are packaged as
+  separate model files rather than inventing an unestimated plasma-to-brain
+  coupling.
+* **Clearance-volume parameterisation (`CL/F`, `V/F`) vs. rounded `k10`.**
+  In Table 5 (two-compartment) and Table 6 (brain), the printed four-decimal
+  `k10` values (`0.0017` and `0.0008 1/min`) are truncated/rounded relative to
+  the ratio `(CL/F) / (V/F)` (`0.098 / 55.49 = 0.001766 1/min` and
+  `0.057 / 68.16 = 0.000836 1/min`). Encoding `lcl` and `lvc` directly from
+  the tabulated `CL/F` and `V/F` reproduces the published `AUC0-inf` within
+  0.5% for both models (whereas using the truncated `k10` would inflate
+  `AUC0-inf` by 4.2-4.4%).
+* **Source-paper errata noted during verification:**
+  1. *Table 6 `AUC0-1440 min`*: printed as `1912.49 ug/mL*min`, which matches
+     the Table 6 model's exact integral from 0 to 960 min (`1912.5 ug*min/mL`)
+     rather than 0 to 1440 min (`2439 ug*min/mL`), while `Cmax`, `Tmax`,
+     `AUC0-inf`, and `MRT` all agree with the tabulated parameters within 0.5%.
+  2. *Tables 5 and 6 `t1/2ka` units*: printed as `1/min` instead of `min`.
+  3. *Section 2.3 Equation 2*: the third exponential term for the
+     two-compartment model prints `e^(-kd t)` instead of `e^(-ka t)`.
+  4. *Figure 3 caption*: the solid and dashed line labels are swapped relative
+     to the plotted curves (the solid curve in Figure 3 peaks at `3.42 ug/mL`
+     and tracks the two-compartment fit; the dashed curve peaks at `3.33 ug/mL`
+     and tracks the one-compartment fit).
+  5. *Published corrections*: no erratum or corrigendum is recorded in the
+     PMC6270976 article metadata (last updated 2024-11-12).

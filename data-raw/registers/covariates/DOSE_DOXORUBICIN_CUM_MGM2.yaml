@@ -1,0 +1,24 @@
+names:
+- DOSE_DOXORUBICIN_CUM_MGM2
+type: continuous
+scope: specific
+units: mg/m^2
+description: Running total of the doxorubicin dose the subject has received, up to
+  and including the current chemotherapy cycle, normalized to body surface area, in
+  mg/m^2. Constant within a cycle (occasion) and stepping up between cycles; with
+  the standard 60 mg/m^2 per cycle it takes the values 60, 120, 180 and 240 mg/m^2
+  for cycles 1-4.
+example_models: Dabour_2026_doxorubicin.R
+notes: 'Reference: enters the GDF15 baseline as a power function normalized to one
+  cycle, `(DOSE_DOXORUBICIN_CUM_MGM2 / 60)^0.352` (`Dabour_2026_doxorubicin.R`), so
+  the column must be strictly positive. Member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family with the `CUM` qualifier for a running total, following `DOSE_MF_CUM_MGKG`.
+  Distinct from `PRIOR_ANTHRACYCLINE_DOSE`, which counts only the anthracycline received
+  BEFORE the first analysed dose (0 for a cycle-1 subject, so it cannot feed a power
+  function) and is time-fixed per subject; this column includes the current cycle''s
+  dose and changes between the occasions of a multi-cycle study. When a paper''s running
+  total includes other anthracyclines converted to doxorubicin equivalents, register
+  a class-level sibling rather than overloading this drug-specific name.'
+gloss: canonical for cumulative doxorubicin dose through the current cycle, per body
+  surface area
+section: Inflammation markers
