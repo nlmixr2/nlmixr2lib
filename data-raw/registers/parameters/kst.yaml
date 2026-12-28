@@ -1,0 +1,28 @@
+names:
+- kst
+- kfeces
+- kbile
+type: bare-pk
+role: Bare counterparts of `lkst`, `lkfeces` and `lkbile`. `kst` empties a `stomach`
+  depot into the intestinal lumen; `kfeces` removes unabsorbed drug from the intestinal
+  lumen as faeces, in competition with `ka`; `kbile` moves parent drug out of `liver`
+  into `gut_lumen` or a terminal bile sink. All are 1 / time.
+source_aliases:
+- alias: Kst
+  note: '`Kst`, `kt_sto`, `kg` -- gastric emptying.'
+  from: bullet
+- alias: ke
+  note: '`ke`, `Kgut`, `kint`, `kF` -- faecal excretion.'
+  from: bullet
+- alias: KbileC
+  note: '`KbileC`, `kbi`, `Kbile` -- biliary excretion.'
+  from: bullet
+example_models:
+- Ai_2024_ractopamine_goat_pbpk.R
+- Zhang_2024_f53b_mouse_pbpk.R
+- Yang_2025_matrine_pig_pbpk.R
+notes: Some PBPK models compute these in place as `model()` literals rather than exponentiating
+  an `ini()` entry; register them in `ini()` whenever the source paper reports them
+  as optimised quantities.
+gloss: canonical bare gastrointestinal transit and enterohepatic rate constants
+section: Bare structural PK parameters

@@ -1,0 +1,20 @@
+names:
+- eosinophil_cationic_protein_sputum
+role: Concentration of eosinophil cationic protein (ECP) in induced sputum (ng/mL),
+  an airway-inflammation biomarker of asthma, carried as an indirect-response turnover
+  state and observed as a PD output.
+source_aliases:
+- alias: R_sputumECP
+  note: '`sputum ECP`, `R_sputumECP`, `kin,sputumECP` / `kout,sputumECP` (its turnover
+    rate constants) -- Back 2020 Methods 2.3.1 and Table 2.'
+  from: header
+example_models: Back_2020_budesonide_formoterol.R
+notes: 'Ratified by the maintainers 2026-12-07 in the spelled-out form, following
+  the standing preference for spelled-out tokens over abbreviations. The specimen
+  suffix is load-bearing: sputum and serum ECP are different measurements that the
+  source paper notes correlate differently with lung function, so a serum ECP output
+  would be a separate `eosinophil_cationic_protein_serum` entry. The `compartmentData`
+  specimen is `not applicable` because it is a PD turnover state; the matrix is carried
+  by the name.'
+gloss: canonical sputum eosinophil cationic protein
+section: Paper-specific PD-endpoint output states

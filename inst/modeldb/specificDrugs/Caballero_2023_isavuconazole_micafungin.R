@@ -12,6 +12,10 @@ Caballero_2023_isavuconazole_micafungin <- function() {
   # CMCF CISV) and follow the `c<drug>` bath-concentration family (`cmem`,
   # `ctob`); they are not registered canonicals, so they are declared here.
   paper_specific_compartments <- c("cisv", "cmcf")
+  paper_specific_parameters <- c(
+    "inter",
+    "lklag"
+  )
 
   compartmentData <- list(
     log_cfu = list(
@@ -50,8 +54,8 @@ Caballero_2023_isavuconazole_micafungin <- function() {
     # ---- Fungal growth (Table 1, column ISV + MCF) --------------------------
     lkgrow <- fixed(log(0.145)); label("Fungal growth rate constant (1/h)") # Table 1: k growth = 0.145 h-1 (fixed); Data S3 $THETA (0.145) FIX
     lklag <- log(0.158); label("Rate constant of the delay in fungal growth, alpha (1/h)") # Table 1: alpha = 0.158 (RSE 4%, 95% CI 0.145-0.171)
-    log10cfumax <- fixed(8); label("Maximum fungal density Nmax (log10 CFU/mL)") # Table 1: N max = 8 log CFU/mL (fixed); Data S3 $THETA (8.00) FIX
-    log10cfu0 <- fixed(5.35); label("Starting inoculum (log10 CFU/mL)") # Methods: starting inoculum 1-5 x 10^5 CFU/mL; log10 of the geometric midpoint sqrt(1 x 5) x 10^5 = 5.35, not a model estimate (Data S3 enters it per well through AMT)
+    log10_cfumax <- fixed(8); label("Maximum fungal density Nmax (log10 CFU/mL)") # Table 1: N max = 8 log CFU/mL (fixed); Data S3 $THETA (8.00) FIX
+    log10_cfu0 <- fixed(5.35); label("Starting inoculum (log10 CFU/mL)") # Methods: starting inoculum 1-5 x 10^5 CFU/mL; log10 of the geometric midpoint sqrt(1 x 5) x 10^5 = 5.35, not a model estimate (Data S3 enters it per well through AMT)
 
     # ---- Isavuconazole kill (Table 1) ----------------------------------------
     lemax_isv <- log(0.0176); label("Maximum kill rate constant of isavuconazole (1/h)") # Table 1: E maxISV = 0.0176 h-1 (RSE 3%, 95% CI 0.0164-0.0186)
@@ -103,8 +107,8 @@ Caballero_2023_isavuconazole_micafungin <- function() {
     # The state N is the log10 count itself (Nmax is in log CFU/mL and the
     # Data S3 prediction IPRED = A(1) is compared directly with log CFU/mL).
     # t is the time since the start of the experiment.
-    log_cfu(0) <- log10cfu0
-    d/dt(log_cfu) <- (kgrow * (1 - log_cfu / log10cfumax) * (1 - exp(-klag * t)) - ekill) * log_cfu
+    log_cfu(0) <- log10_cfu0
+    d/dt(log_cfu) <- (kgrow * (1 - log_cfu / log10_cfumax) * (1 - exp(-klag * t)) - ekill) * log_cfu
 
     log_cfu ~ add(addSd)
   })

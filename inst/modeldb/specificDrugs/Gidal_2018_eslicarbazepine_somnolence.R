@@ -79,7 +79,6 @@ Gidal_2018_eslicarbazepine_somnolence <- function() {
       ),
       units = "mg/day",
       type = "continuous",
-      reference_category = "0 mg/day (placebo)",
       notes = paste(
         "Carried as a dose level rather than as two separate indicator",
         "columns; model() derives the paper's two indicator variables as",
@@ -87,7 +86,8 @@ Gidal_2018_eslicarbazepine_somnolence <- function() {
         "three values are meaningful. This is the FIRST-WEEK dose, not the",
         "randomised maintenance dose. Somnolence carries the largest",
         "starting-dose shifts of the paper's three TEAE models (2.47 and",
-        "4.22 on the logit)."
+        "4.22 on the logit).",
+        "Reference: 0 mg/day (placebo)."
       ),
       source_name = "400 mg_i and 800 mg_i (Eq. E-5)"
     ),

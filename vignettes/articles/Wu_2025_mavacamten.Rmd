@@ -69,7 +69,7 @@ The same information is available programmatically via
 | `lslope` (kMAVA, ref.) | log(0.00291) | Table 2, 'Log(kMAVA.REF), log(1/(ng/mL))' |
 | `e_lvot_gradient_valsalva_bl_slope` | 0.31 | Table 2, 'Log(kMAVA) ~ log(VLVOTg0/74.1)' |
 | `e_region_china_slope` (VLVOTg) | -0.351 | Table 2, 'Chinese on kMAVA' |
-| `lkpbo` | log(0.178 /week) | Table 2, 'kPBO, 1/wk' |
+| `lkplacebo` | log(0.178 /week) | Table 2, 'kPBO, 1/wk' |
 | `pbomax` | 0.851 (fixed) | Table 2, 'VLVOTgPBOMAX', and footnote |
 | `etalrbase`, `etalslope` | 37%, 65.8% CV; r = 0.449 | Table 2, IIV rows |
 | `expSd_lvot_gradient_valsalva` | 0.434 | Table 2, 'Residual SD (exponential error)' |

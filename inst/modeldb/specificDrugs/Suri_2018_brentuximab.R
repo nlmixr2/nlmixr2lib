@@ -3,6 +3,7 @@ Suri_2018_brentuximab <- function() {
   reference <- "Suri A, Mould DR, Liu Y, Jang G, Venkatakrishnan K. Population PK and Exposure-Response Relationships for the Antibody-Drug Conjugate Brentuximab Vedotin in CTCL Patients in the Phase III ALCANZA Study. Clin Pharmacol Ther. 2018;104(5):989-999. doi:10.1002/cpt.1037. PMID 29377077."
   vignette <- "Suri_2018_brentuximab"
   paper_specific_compartments <- c("lag")
+  paper_specific_parameters <- c("lklag_mmae")
 
   units <- list(
     time = "h",

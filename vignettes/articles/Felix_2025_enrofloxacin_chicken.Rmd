@@ -1,0 +1,434 @@
+---
+title: "Enrofloxacin in broiler chickens (Felix 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin in broiler chickens (Felix 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Felix_2025_enrofloxacin_chicken"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Felix_2025_enrofloxacin_chicken"))$description`
+* Article: <https://doi.org/10.5455/ovj.2025.v15.i9.52> (open access, PMC12587882)
+
+Felix et al. re-analysed the raw plasma concentrations of a single 10 mg/kg
+enrofloxacin dose given intravenously or by oral gavage to broiler chickens
+(Kruse 2008) with a nonlinear mixed-effects model in Monolix 2024R1, then used
+the model in Monte Carlo simulations of single oral doses of 10, 20, 30 and
+50 mg/kg to compute the probability of target attainment (PTA) of two
+unbound-AUC targets against *E. coli*: fAUC24/MIC >= 28.32 (the in vivo
+eradication target of Xiao et al. 2018) and fAUC24/MIC >= 125 (the general
+fluoroquinolone target for Gram-negative bacteria).
+
+# Population
+
+Twelve clinically healthy male Cobb broilers aged 38-40 days and weighing on
+average 2.27 kg (SD 0.95 kg) each received one 10 mg/kg dose of a 5%
+enrofloxacin solution in physiological saline (Bayer, purity 98.7%), six
+intravenously and six by oral gavage (Methods, "Dataset"). The data come from a
+thesis at the Universidad Nacional del Litoral, Santa Fe, Argentina (Kruse
+2008), and the individual concentrations are printed in Supplemental Tables S1
+(intravenous) and S2 (oral). No covariate analysis was performed.
+
+The same information is available programmatically via
+`readModelDb("Felix_2025_enrofloxacin_chicken")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` | log(0.42) 1/h | Table 1, Ka |
+| `lcl` | log(209.50) mL/h/kg | Table 1, Cl |
+| `lvc` | log(785.50) mL/kg | Table 1, V1 |
+| `lq` | log(1647.54) mL/h/kg | Table 1, Q |
+| `lvp` | log(3234.73) mL/kg | Table 1, V2 |
+| `lfdepot` | fixed(log(0.87)) | Table 1, F = 0.87 "Fixed" (from Kruse 2008); Methods |
+| `fu` | fixed(0.78) | Methods "Simulation and PTA analysis": 22% protein binding (Bugyei et al. 1999) |
+| `etalka`, `etalcl`, `etalvp` block | SD 0.42, 0.26, 0.62 | Table 1, omega ka / Cl / V2 |
+| correlations in the block | -0.90 (ka-Cl), -0.91 (ka-V2), 0.96 (V2-Cl) | Table 1, Correlations |
+| `etalq` | SD 0.73 | Table 1, omega Q |
+| `propSd` | 0.17 | Table 1, b (proportional) |
+| Two-compartment model, first-order absorption, linear elimination | n/a | Results, "Pharmacokinetic analysis"; Abstract |
+| `Cu <- fu * Cc` | n/a | Supplemental File F1 (`fCc`), Methods "Simulation and PTA analysis" |
+| fAUC24 = integral of Cu from 0 to 24 h | n/a | Supplemental File F1 (`AUC24 = AUCt2 - AUCt1`, t1 = 0, t2 = 24) |
+
+The covariances in the `ini()` block are the printed correlations times the two
+omegas, for example cov(ka, Cl) = -0.9 x 0.42 x 0.26 = -0.09828.
+
+# Observed data (Supplemental Tables S1 and S2)
+
+```{r observed}
+iv_times <- c(0.083, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 36)
+iv_conc <- rbind(
+  c(7.78, 7.22, 9.53, 10.5, 9.89, 11.2),
+  c(5.25, 4.21, 4.87, 5.62, 6.22, 7.04),
+  c(2.02, 1.73, 3.11, 2.65, 2.33, 2.42),
+  c(1.92, 1.68, 2.13, 2.44, 2.08, 2.01),
+  c(1.89, 1.38, 2.01, 2.22, 1.9, 1.85),
+  c(1.64, 1.11, 2.34, 2, 1.84, 1.71),
+  c(1.34, 1.05, 1.63, 1.12, 1.24, 1.34),
+  c(1.18, 0.95, 1.29, 1.04, 1.15, 1.11),
+  c(1.19, 1.14, 1.4, 0.74, 1.13, 1.1),
+  c(0.59, 0.5, 0.56, 0.54, 0.56, 0.53),
+  c(0.38, 0, 0.44, 0.43, 0.32, 0.31)
+)
+po_times <- c(0, 0.25, 0.75, 1.5, 2, 3, 4, 6, 8, 12, 24, 36)
+po_conc <- rbind(
+  c(0, 0, 0, 0, NA, 0),
+  c(0.52, 0.79, 1.42, 1.09, NA, 1.55),
+  c(0.83, 1.13, 1.95, 1.29, NA, 2.76),
+  c(0.92, 2.01, 2.64, 2.64, 4.05, 3.63),
+  c(1.22, 2.05, 2.89, 2.91, 4.43, 3.89),
+  c(NA, 1.98, 2.85, 2.85, NA, NA),
+  c(1.03, 1.91, 3.1, 3.05, 4.49, NA),
+  c(0.84, 1.41, 2.05, 1.98, 3.8, NA),
+  c(0.69, 0.95, 1.57, 1.56, 2.27, 2.29),
+  c(0.28, 0.83, 1.1, 1.1, 1.75, 1.34),
+  c(0.2, 0.66, 0.86, 0.69, 0.8, 0.65),
+  c(0, 0.45, 0.4, 0.39, 0.45, 0.45)
+)
+to_long <- function(times, conc, route) {
+  data.frame(
+    time = rep(times, times = ncol(conc)),
+    bird = rep(seq_len(ncol(conc)), each = length(times)),
+    Cc = as.vector(conc),
+    route = route
+  )
+}
+obs <- bind_rows(
+  to_long(iv_times, iv_conc, "IV"),
+  to_long(po_times, po_conc, "Oral")
+) |>
+  mutate(id = bird + ifelse(route == "Oral", 100L, 0L)) |>
+  filter(!is.na(Cc)) |>
+  # A 0 after the first dose time is below the limit of quantification
+  # (IV bird 2 and oral bird 1 at 36 h); drop it. The oral pre-dose 0 stays.
+  filter(!(Cc == 0 & time > 0))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Felix_2025_enrofloxacin_chicken")
+n_per_arm <- 200
+obs_grid <- sort(unique(c(seq(0, 36, by = 0.25), iv_times, po_times)))
+
+make_route <- function(route, n, dose, id_offset) {
+  ids <- id_offset + seq_len(n)
+  dose_cmt <- if (route == "IV") "central" else "depot"
+  doses <- data.frame(
+    id = ids, time = 0, amt = dose, cmt = dose_cmt, evid = 1L
+  )
+  obs_rows <- expand.grid(id = ids, time = obs_grid) |>
+    mutate(amt = 0, cmt = "central", evid = 0L)
+  bind_rows(doses, obs_rows) |>
+    mutate(route = route) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_route("IV", n_per_arm, 10, 0L),
+  make_route("Oral", n_per_arm, 10, 1000L)
+)
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+
+rxode2::rxSetSeed(20251)
+sim <- rxode2::rxSolve(mod, events = events, keep = "route") |>
+  as.data.frame()
+sim_typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = events |> filter(id %in% c(1L, 1001L)), keep = "route") |>
+  as.data.frame()
+```
+
+## Replicates Figure 3 (VPC by route)
+
+```{r figure-3}
+vpc <- sim |>
+  filter(time > 0) |>
+  group_by(route, time) |>
+  summarise(
+    lo = quantile(sim, 0.025),
+    med = median(sim),
+    hi = quantile(sim, 0.975),
+    .groups = "drop"
+  )
+obs_med <- obs |>
+  filter(time > 0) |>
+  group_by(route, time) |>
+  summarise(med = median(Cc), .groups = "drop")
+
+ggplot(vpc, aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue4") +
+  geom_point(data = obs |> filter(time > 0), aes(time, Cc), colour = "grey30", size = 1) +
+  geom_line(data = obs_med, aes(time, med), colour = "black", linetype = "dashed") +
+  facet_wrap(~route, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Enrofloxacin (ug/mL)",
+    title = "Simulated 2.5th-97.5th percentiles and median vs observed data",
+    caption = paste(
+      "Replicates Figure 3 of Felix 2025 (200 simulated birds per route).",
+      "Points: Supplemental Tables S1-S2; dashed: observed median."
+    )
+  )
+```
+
+The paper's pcVPC (Figure 3) shows a predicted oral median band of about
+1.5-1.95 ug/mL at 2 h, below the observed median peak of about 2.9 ug/mL,
+and an intravenous median that falls to about 0.6 ug/mL at 24 h. The packaged
+model reproduces both:
+
+```{r figure-3-check}
+fig3 <- vpc |>
+  filter((route == "Oral" & time == 2) | (route == "IV" & time %in% c(0.25, 24)))
+knitr::kable(fig3, digits = 2, caption = "Simulated percentiles at the Figure 3 landmarks.")
+
+stopifnot(
+  # Oral median at 2 h (Figure 3 right panel, centre of the 1.5-1.95 ug/mL
+  # band read by eye; the tolerance covers the reading).
+  abs(fig3$med[fig3$route == "Oral"] / 1.75 - 1) < 0.25,
+  # IV median at 24 h (Figure 3 left panel, ~0.6 ug/mL).
+  abs(fig3$med[fig3$route == "IV" & fig3$time == 24] / 0.6 - 1) < 0.2
+)
+```
+
+## Typical-value exposure against the closed form
+
+For a linear model the area under the curve to infinity is F x Dose / CL
+whatever the distribution parameters, so a long typical-value solve must
+reproduce it to numerical precision.
+
+```{r closed-form}
+long_ev <- bind_rows(
+  data.frame(id = 1L, time = 0, amt = 10, cmt = "central", evid = 1L, route = "IV"),
+  data.frame(id = 2L, time = 0, amt = 10, cmt = "depot", evid = 1L, route = "Oral")
+)
+long_ev <- bind_rows(
+  long_ev,
+  expand.grid(id = 1:2, time = c(seq(0, 48, 0.02), seq(48.5, 1500, 0.5))) |>
+    mutate(amt = 0, cmt = "central", evid = 0L, route = ifelse(id == 1L, "IV", "Oral"))
+) |>
+  arrange(id, time, desc(evid))
+typ_long <- rxode2::rxSolve(rxode2::zeroRe(mod), events = long_ev, keep = "route") |>
+  as.data.frame()
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+auc_chk <- typ_long |>
+  group_by(route) |>
+  summarise(auc_num = trap(time, Cc), fauc24 = trap(time[time <= 24], Cu[time <= 24]), .groups = "drop") |>
+  mutate(auc_closed = ifelse(route == "IV", 1, 0.87) * 10 * 1000 / 209.5)
+knitr::kable(auc_chk, digits = 3, caption = "Typical AUC0-inf (ug*h/mL): trapezoid vs F x Dose / CL; typical fAUC24.")
+stopifnot(all(abs(auc_chk$auc_num / auc_chk$auc_closed - 1) < 0.005))
+```
+
+# PKNCA validation
+
+The paper reports no NCA table. The observed concentrations of Supplemental
+Tables S1-S2 are run through the same PKNCA setup as the simulated cohort, and
+the observed medians are the reference.
+
+```{r pknca}
+# PKNCA reserves the column name `route`, so the grouping column is `treatment`.
+nca_run <- function(conc, ids_routes) {
+  conc <- rename(conc, treatment = route)
+  conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+  dose_df <- ids_routes |>
+    rename(treatment = route) |>
+    mutate(time = 0, amt = 10, admin = ifelse(treatment == "IV", "intravascular", "extravascular"))
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "admin")
+  # The intravenous AUC starts at the first sample (5 min): auclast is not
+  # back-extrapolated to the bolus, so a 0-h start would leave it missing.
+  intervals <- data.frame(
+    treatment = c("IV", "Oral"), start = c(0.083, 0), end = 36,
+    cmax = TRUE, tmax = c(FALSE, TRUE), auclast = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+# Simulated: every sampling time of the study design, IPRED concentrations.
+# The IV records start at the first post-dose sample (the bolus is back-extrapolated);
+# the oral records keep their pre-dose zero.
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  filter((route == "IV" & time %in% iv_times) | (route == "Oral" & time %in% po_times)) |>
+  select(id, time, Cc, route)
+sim_res <- nca_run(sim_nca, distinct(sim_nca, id, route))
+
+obs_nca <- obs |>
+  filter(!(route == "IV" & time == 0)) |>
+  select(id, time, Cc, route)
+obs_nca <- bind_rows(
+  obs_nca,
+  obs_nca |> filter(route == "Oral") |> distinct(id, route) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, route, time, .keep_all = TRUE) |>
+  arrange(id, time)
+obs_res <- nca_run(obs_nca, distinct(obs_nca, id, route))
+
+reference <- as.data.frame(obs_res) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(value = median(PPORRES), .groups = "drop") |>
+  pivot_wider(names_from = PPTESTCD, values_from = value)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_res,
+  reference = reference,
+  by = "treatment",
+  params = c("cmax", "tmax", "auclast"),
+  units = c(cmax = "ug/mL", tmax = "h", auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated (200 birds per route) vs observed (6 birds per route) NCA medians; AUC over 0.083-36 h (IV) and 0-36 h (oral). * differs by >20%."
+)
+```
+
+The intravenous medians agree within 20%. The oral Cmax and AUC0-36 of the
+simulated cohort are lower, and its Tmax earlier, than those of the six
+observed birds: the typical model
+predicts an oral peak of about 1.7 ug/mL, while the observed median peak is
+about 2.9 ug/mL, higher even than the intravenous concentrations at the same
+times. This is the misfit the paper's own Figure 3 shows (observed median above
+the predicted median band at the oral peak); it is a property of the published
+estimates, which fit the intravenous and oral data jointly with F fixed at
+87%, and not of the packaging.
+
+# Replicates Figure 4 (probability of target attainment)
+
+Each simulated bird receives one oral dose of 10, 20, 30 or 50 mg/kg. Its
+fAUC24 is the trapezoidal integral of `Cu` over 0-24 h on a 0.05 h grid, as in
+Supplemental File F1, and the PTA at an MIC is the fraction of birds with
+fAUC24/MIC at or above the target.
+
+```{r pta}
+doses <- c(10, 20, 30, 50)
+pta_grid <- seq(0, 24, by = 0.05)
+pta_ev <- bind_rows(lapply(seq_along(doses), function(i) {
+  ids <- i * 10000L + seq_len(n_per_arm)
+  bind_rows(
+    data.frame(id = ids, time = 0, amt = doses[i], cmt = "depot", evid = 1L),
+    expand.grid(id = ids, time = pta_grid) |> mutate(amt = 0, cmt = "central", evid = 0L)
+  ) |>
+    mutate(dose = doses[i])
+})) |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20252)
+pta_sim <- rxode2::rxSolve(mod, events = pta_ev, keep = "dose") |> as.data.frame()
+fauc <- pta_sim |>
+  group_by(id, dose) |>
+  summarise(fauc24 = trap(time, Cu), .groups = "drop")
+
+mics <- c(0.004, 0.008, 0.016, 0.03, 0.06, 0.125, 0.25, 0.5, 1, 2, 4, 8)
+pta <- expand.grid(mic = mics, target = c(28.32, 125), dose = doses) |>
+  rowwise() |>
+  mutate(pta = 100 * mean(fauc$fauc24[fauc$dose == dose] / mic >= target)) |>
+  ungroup()
+
+ggplot(pta, aes(mic, pta, colour = factor(dose))) +
+  geom_line() +
+  geom_point(size = 1) +
+  geom_hline(yintercept = 90, linetype = "dashed") +
+  scale_x_log10(breaks = mics, labels = mics) +
+  scale_colour_manual(values = c("10" = "darkgreen", "20" = "blue", "30" = "gold3", "50" = "red")) +
+  facet_wrap(~target, labeller = label_both) +
+  labs(
+    x = "MIC (ug/mL)", y = "PTA (%)", colour = "Dose (mg/kg)",
+    caption = "Replicates Figure 4 of Felix 2025 (200 simulated birds per dose)."
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+The Results text quotes these PTA values from Figure 4:
+
+```{r pta-compare}
+published_pta <- tibble::tribble(
+  ~target, ~dose, ~mic, ~pta_paper,
+  28.32, 10, 0.25, 96,
+  28.32, 20, 0.5, 96,
+  28.32, 30, 0.5, 100,
+  28.32, 50, 2, 96,
+  125, 10, 0.06, 95,
+  125, 20, 0.125, 94,
+  125, 30, 0.125, 99,
+  125, 50, 0.5, 93
+)
+pta_cmp <- published_pta |>
+  left_join(pta, by = c("target", "dose", "mic")) |>
+  rename(
+    "Target fAUC24/MIC" = target, "Dose (mg/kg)" = dose, "MIC (ug/mL)" = mic,
+    "PTA paper (%)" = pta_paper, "PTA simulated (%)" = pta
+  )
+knitr::kable(pta_cmp, digits = c(2, 0, 3, 0, 1), caption = "PTA at the MICs quoted in the Results text.")
+
+pta_at <- function(tg, d, m) pta$pta[pta$target == tg & pta$dose == d & pta$mic == m]
+stopifnot(
+  # The paper's conclusions at the ECOFF (0.125 ug/mL) and one dilution above:
+  # 10 mg/kg reaches >= 90% for fAUC24/MIC >= 28.32 up to MIC 0.25 ...
+  pta_at(28.32, 10, 0.25) >= 90,
+  # ... and for fAUC24/MIC >= 125 up to MIC 0.06 but not at the ECOFF ...
+  pta_at(125, 10, 0.06) >= 90,
+  pta_at(125, 10, 0.125) < 90,
+  # ... where 20 mg/kg is needed.
+  pta_at(125, 20, 0.125) >= 90
+)
+```
+
+The packaged model reproduces the paper's conclusions: 10 mg/kg is adequate
+for the fAUC24/MIC >= 28.32 target at the ECOFF of 0.125 ug/mL but not for the
+fAUC24/MIC >= 125 target, which needs 20 mg/kg. The 50 mg/kg curve matches
+Figure 4 closely. The 10, 20 and 30 mg/kg curves of Figure 4 lie to the left of
+the simulated ones (for example, at 10 mg/kg and MIC 0.5 ug/mL Figure 4 shows
+about 62% for the 28.32 target and the simulation
+`r round(pta_at(28.32, 10, 0.5))`%), so in the falling part of those curves
+the simulated PTA is higher than the published one. See the next section for
+why no single set of parameters can reproduce all four published curves.
+
+# Assumptions and deviations
+
+* **PTA curves in Figure 4 are not dose-proportional.** The model is linear,
+  so fAUC24 scales with dose and the PTA can depend only on Dose/MIC. Figure 4
+  and the Results text break this: 10 mg/kg at MIC 0.25 (Dose/MIC = 40) and
+  20 mg/kg at MIC 0.5 (also 40) both give 96% for the 28.32 target, consistent
+  with each other, but 50 mg/kg at MIC 2 (Dose/MIC = 25) also gives 96% while
+  10 mg/kg at MIC 0.5 (Dose/MIC = 20) gives about 62%. The same mismatch holds
+  for the 125 target (50 mg/kg at MIC 0.5, Dose/MIC = 100, gives 93%, while
+  20 mg/kg at MIC 0.125, Dose/MIC = 160, gives 94%). The 10, 20 and 30 mg/kg
+  curves of Figure 4 therefore come from lower exposures per mg/kg than the
+  50 mg/kg curve, by roughly a factor of 0.75-0.8; that factor is close to
+  fu = 0.78, consistent with the unbound fraction having been applied twice in
+  those three arms, but the paper does not say. The packaged parameters are
+  those of Table 1 and are not adjusted; they reproduce the 50 mg/kg curve and
+  the paper's PTA-based conclusions at the ECOFF.
+* **Omega scale.** Table 1 prints the between-subject variability as "omega
+  (%)": 42, 26, 73 and 62. Monolix reports omega as the standard deviation of
+  the log-normal random effect, so these are read as SDs of 0.42, 0.26, 0.73
+  and 0.62 and squared to the variances in `ini()`.
+* **No IIV on V1.** Supplemental Table S3 states that omega V1 was fixed
+  because its CV was below 5% in the intravenous base model, and Table 1 lists
+  no omega V1 for the final joint model. Its value is not printed, so V1 is
+  given no random effect here.
+* **Correlations.** Table 1 gives three correlations among ka, Cl and V2; Q
+  is uncorrelated. The covariance matrix built from them is positive definite.
+* **Per-kg parameters.** Clearances and volumes are per kg body weight and
+  doses are mg/kg, as in the paper; there is no body-weight covariate.
+* **Unbound fraction.** The paper's simulations assumed 22% plasma protein
+  binding (fu = 0.78) from Bugyei et al. (1999); it is included as a fixed
+  parameter and the unbound concentration is the output `Cu`.
+* **Below-quantification values.** The two zeros after dosing in Supplemental
+  Tables S1-S2 (intravenous bird 2 and oral bird 1 at 36 h) are treated as
+  below the limit of quantification and omitted from the observed NCA.
+* **Errata.** No erratum or correction was found for the article (search of
+  the journal site and PubMed, 2026-12-22).

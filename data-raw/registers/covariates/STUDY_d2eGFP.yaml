@@ -1,0 +1,29 @@
+names:
+- STUDY_d2eGFP
+type: binary
+scope: specific
+units: (binary)
+description: 1 = cell transfected with destabilized eGFP (d2eGFP, mRNA construct pVAXA120-d2EGFP,
+  ~6.6 h protein half-life via C-terminal PEST sequence); 0 = cell transfected with
+  eGFP (mRNA construct pVAXA120-eGFP, ~22.8 h protein half-life). Cohort indicator
+  in the Frohlich 2018 multi-experiment NLME single-cell translation-kinetics analysis
+  used to select between the two reporter-construct cohorts (Experiment 1 eGFP vs
+  Experiment 2 d2eGFP). All structural and ribosomal-binding parameters (mRNA degradation,
+  ribosome-mRNA binding rate x m0, ribosome catalytic rate, R0/m0, fluorescence offset,
+  transfection-onset time, scale x m0) are shared between cohorts; only the protein
+  degradation rate (`gamma_eGFP` for STUDY_d2eGFP = 0 vs `gamma_d2eGFP` for STUDY_d2eGFP
+  = 1) and its IIV variance differ.
+reference_category: 0 (eGFP cohort -- the stable reporter; this is the cohort with
+  the slower protein degradation rate ~0.030 1/h and the larger between-cell IIV variance
+  on it).
+example_models: Frohlich_2018_mRNA_translation.R
+notes: Specific scope because the cohort is tied to the Frohlich 2018 in-vitro reporter-mRNA
+  assay (eGFP vs d2eGFP). Cell-level (time-fixed) indicator; set once per cell from
+  the transfection-construct identifier. Conceptually analogous to a single-study
+  two-arm cohort indicator (e.g. `STUDY_FARLETUZUMAB_PHASE2`, `STUDY_NIPOCALIMAB_PHASE1`),
+  but the contrast is between two reporter mRNA constructs measured under the same
+  physical / imaging protocol rather than between trial phases.
+gloss: canonical for Frohlich 2018 multi-experiment NLME reporter-construct cohort
+  indicator
+section: Formulation / assay / study
+case_exempt: yes

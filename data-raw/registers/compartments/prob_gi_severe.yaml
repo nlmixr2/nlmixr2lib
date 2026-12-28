@@ -1,0 +1,13 @@
+names:
+- prob_gi_severe
+role: Probability of a SEVERE treatment-emergent gastrointestinal-disorder adverse
+  event, the strictest of the cumulative severity thresholds. Landmark safety endpoint,
+  one binary record per subject.
+example_models: Kubota_2018_naldemedine_gi_severe_phase3.R
+notes: See `prob_gi_mild_or_worse` for why the three severity thresholds are cumulative
+  but independently fitted. A severe-only threshold is often unestimable in a small
+  study because no severe event occurs -- the founding paper has no phase 2b counterpart
+  to this model for exactly that reason -- so the absence of a severe-threshold companion
+  alongside a mild and moderate pair is informative, not an omission.
+gloss: canonical severe gastrointestinal-disorder probability output
+section: Survival / dropout cumulative-hazard compartments

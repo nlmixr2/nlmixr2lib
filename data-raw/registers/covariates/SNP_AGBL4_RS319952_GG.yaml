@@ -1,0 +1,29 @@
+names:
+- SNP_AGBL4_RS319952_GG
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary genotype indicator for the *AGBL4* (ATP/GTP-binding protein-like
+  4, also known as *CCP6*) single-nucleotide polymorphism rs319952 (A>G). 1 = subject''s
+  reported genotype is GG (homozygous for the G allele); 0 = otherwise (the pooled
+  AA and AG groups). Time-fixed per subject (germline genotype). *AGBL4* encodes a
+  cytosolic carboxypeptidase that removes glutamate residues from the carboxy-terminus
+  of tubulin; it has no known direct role in drug metabolism, and the association
+  with bedaquiline clearance is empirical. Named by the reported genotype letters
+  rather than by wild-type / variant status: the A allele is the reference (major)
+  allele in the founding cohort, so GG is the minor-allele homozygote.'
+reference_category: 0 (the AA and AG genotypes pooled; A is the reference allele).
+example_models: Zou_2022_bedaquiline.R
+notes: 'First *AGBL4* entry in the register. The founding source (Zou 2022) genotyped
+  AA/AG/GG = 31/39/13 of 99 Chinese MDR-TB patients, with 16 ungenotyped; the ungenotyped
+  subjects were imputed to the most frequent class (AG) and therefore entered the
+  fit with this indicator = 0. The AA+AG pooling (rather than a paired `_HET` / `_HOM`
+  contrast) is the source''s own finding: rs319952 was retained as a GG-versus-AA&AG
+  dichotomy in the backward-elimination step. A future extraction that resolves all
+  three strata should register a paired `SNP_AGBL4_RS319952_HET` on the usual `_HET`
+  / `_HOM` pattern rather than redefining this column''s reference. The association
+  was reported for antituberculosis drug-induced liver toxicity in an Ethiopian GWAS
+  but not reproduced in the Chinese Han population; its mechanistic link to bedaquiline
+  clearance is unestablished.'
+gloss: canonical for AGBL4 rs319952 homozygous GG genotype indicator
+section: Pharmacogenomic SNPs

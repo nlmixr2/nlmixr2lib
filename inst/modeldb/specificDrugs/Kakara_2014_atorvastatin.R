@@ -144,7 +144,7 @@ Kakara_2014_atorvastatin <- function() {
     # to describe interindividual and residual variabilities.",
     # Methods, Population pharmacodynamic analysis).
     # ---------------------------------------------------------------
-    lbase  <- log(152);   label("Baseline LDL-C at reference age 62 y (mg/dL)")               # Kakara 2014 Table 2 (Baseline = 152, RSE 1.06%)
+    lrbase  <- log(152);   label("Baseline LDL-C at reference age 62 y (mg/dL)")               # Kakara 2014 Table 2 (Baseline = 152, RSE 1.06%)
     lkin   <- log(32.8);  label("LDL-C synthesis rate constant Kin (mg/dL/day)")              # Kakara 2014 Table 2 (Kin = 32.8, RSE 8.81%)
     limax  <- log(0.567); label("Maximum statin-driven inhibition of Kin Imax (fraction)")    # Kakara 2014 Table 2 (Imax = 0.567, RSE 7.72%)
     lid50  <- log(2.22);  label("Atorvastatin daily dose at 50% of Imax ID50,atorva (mg/day)") # Kakara 2014 Table 2 (ID50,Atorvastatin = 2.22, RSE 32.3%)
@@ -164,7 +164,7 @@ Kakara_2014_atorvastatin <- function() {
     # fit; the per-statin model files therefore each carry the same
     # log(1 + 0.554^2) on etalid50.
     # ---------------------------------------------------------------
-    etalbase ~ 0.02225  # log(1 + 0.150^2);  Kakara 2014 Table 2 Baseline IIV  CV 15.0%
+    etalrbase ~ 0.02225  # log(1 + 0.150^2);  Kakara 2014 Table 2 Baseline IIV  CV 15.0%
     etalimax ~ log(1 + 0.414^2)  # Kakara 2014 Table 2 Imax     IIV  CV 41.4%
     etalid50 ~ log(1 + 0.554^2)  # Kakara 2014 Table 2 ID50     IIV  CV 55.4% (shared across atorvastatin, pitavastatin, rosuvastatin)
 
@@ -192,7 +192,7 @@ Kakara_2014_atorvastatin <- function() {
     # ---------------------------------------------------------------
     # 2. Individual structural parameters.
     # ---------------------------------------------------------------
-    base_i <- exp(lbase + etalbase) * age_factor
+    base_i <- exp(lrbase + etalrbase) * age_factor
     imax_i <- exp(limax + etalimax)
     id50_i <- exp(lid50 + etalid50)
     kin    <- exp(lkin)

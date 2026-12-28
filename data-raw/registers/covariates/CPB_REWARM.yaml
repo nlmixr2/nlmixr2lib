@@ -1,0 +1,30 @@
+names:
+- CPB_REWARM
+type: binary
+scope: general
+units: (binary)
+description: 1 = the observation or dosing record falls within the rewarming phase
+  of cardiopulmonary bypass, i.e. from the start of active rewarming until separation
+  from the bypass circuit; 0 = pre-CPB, during the CPB phase proper, or post-CPB.
+  Time-varying within subject. Mutually exclusive with `CPB_ON`. Separates the rewarming
+  manoeuvre from the preceding hypothermic bypass phase, which matters when a paper
+  finds a covariate effect whose window is one but not the other (e.g. a clearance
+  effect that persists through rewarming while a hemodilution-driven volume effect
+  does not). The rewarming target is paper-specific (e.g. a rectal temperature of
+  at least 36 C before separation from CPB) -- document the per-model boundary in
+  `covariateData[[CPB_REWARM]]$notes`.
+reference_category: 0 (pre-CPB, CPB proper, or post-CPB).
+example_models: Khaowroongrueng_2024_sufentanil.R
+notes: 'General scope for the same reason as `CPB_ON`. The pair exists so that two
+  different covariate windows over one bypass run are separately addressable: a shared
+  effect across both is written `e_<cov>_<param>^(CPB_ON + CPB_REWARM)` (the sum is
+  0 or 1 because the indicators are mutually exclusive), while a CPB-only or rewarming-only
+  effect uses the single indicator. Do NOT encode a shared effect by widening `CPB_ON`
+  to include rewarming -- that would make the two canonicals overlap and silently
+  break any model that needs the narrow window. Distinct from `T_CPB` (time-fixed
+  total bypass duration) and `INTRAOP` (whole active-surgery window). If a future
+  paper retains a distinct post-CPB effect, register a sibling `CPB_POST` rather than
+  reusing either of these; in the absence of such an indicator the post-CPB phase
+  collapses onto the pre-CPB reference.'
+gloss: canonical for cardiopulmonary bypass rewarming phase indicator
+section: Surgical history / disease state

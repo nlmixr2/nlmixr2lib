@@ -1,0 +1,25 @@
+names:
+- fa
+type: paper-named-param
+role: Fraction of an administered oral dose that crosses the apical enterocyte membrane,
+  i.e. the first of the three factors of oral bioavailability `F = fa * (1 - egut)
+  * (1 - eh)`. Unitless, bounded in [0, 1]. Distinguished from bioavailability itself
+  because a first-pass-resolved oral model needs the absorption step to stay separate
+  from the two metabolic-extraction steps, so that a coadministered enzyme modulator
+  changes only the latter.
+source_aliases:
+- alias: fa
+  note: '`fa`, `f_a`, `Fa`, `F_abs` -- the usual compound-table and PBPK spellings.'
+  from: bullet
+example_models: Ezuruike_2018_ethinylestradiol.R
+notes: 'Distinct from `lfdepot` / `fdepot`, which carry RELATIVE bioavailability (an
+  apparent, often covariate-driven scaling of the whole depot input) rather than the
+  mechanistic absorbed fraction: a model can carry both, with `fdepot` computed in
+  `model()` as the `fa * (1 - egut) * (1 - eh)` product. Distinct also from `fg`,
+  used in `Pei_2023_tacrolimus_pbpk.R` for the fraction of the oral dose absorbed
+  INTO a modelled gut compartment of a whole-body PBPK, where the subsequent gut-wall
+  loss is carried by the gut compartment''s own ODE rather than by an extraction ratio.
+  Reserve `fa` for the lumen-to-enterocyte step of the three-factor bioavailability
+  product.'
+gloss: canonical fraction of the oral dose absorbed from the gut lumen
+section: Paper-named mechanistic parameters

@@ -1,0 +1,23 @@
+names:
+- CONMED_ETRAVIRINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject is receiving etravirine (a second-generation non-nucleoside
+  reverse transcriptase inhibitor); 0 = no etravirine.
+reference_category: 0 (no etravirine).
+source_aliases:
+- alias: ETV
+  note: '`ETV` -- used in `Courlet_2021_rosuvastatin.R` (Courlet 2021 Table 2 `theta
+    ETV`).'
+  from: bullet
+- alias: ETR
+  note: '`ETR` -- the usual antiretroviral-literature abbreviation.'
+  from: bullet
+example_models: Courlet_2021_rosuvastatin.R
+notes: Etravirine is a weak CYP3A4 inducer and CYP2C9/2C19 inhibitor, but the founding
+  effect is on the lipid profile, not a PK interaction; the paper attributes it either
+  to etravirine itself or to switching away from lipid-adverse regimens. Not part
+  of `CONMED_NNRTI_IND` (inducing NNRTIs efavirenz / nevirapine only).
+gloss: canonical for concomitant etravirine indicator
+section: Concomitant / prior medication

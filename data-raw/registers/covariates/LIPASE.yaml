@@ -1,0 +1,21 @@
+names:
+- LIPASE
+type: continuous
+scope: general
+units: U/L
+description: 'Blood (serum or plasma) lipase activity (baseline or time-varying).
+  Routine clinical-chemistry pancreatic enzyme; the companion of `AMYL`. Units: SI;
+  canonical, matching the `AMYL` / `AST` / `ALT` / `ALP` / `GGT` / `LDH` enzyme family;
+  IU/L is used interchangeably. Document per-model via `covariateData[[LIPASE]]$units`.'
+source_aliases:
+- alias: LPS
+  note: '`LPS` / `BLPS` (baseline lipase) -- Yang 2025 analysis-script column names
+    (Data S2).'
+  from: bullet
+example_models: Yang_2025_axatilimab_amylase_lipase_increase.R
+notes: 'Reference: used centred, `(LIPASE - ref)`, or with power scaling `(LIPASE
+  / ref)^exponent`. Reference values observed: 33 U/L (Yang 2025 axatilimab safety-population
+  median). Name reserved in the `AMYL` entry. Per-model `covariateData[[LIPASE]]$notes`
+  should state baseline-versus-time-varying status.'
+gloss: canonical for blood lipase activity
+section: Renal-replacement-therapy (RRT) family -- section-header policy

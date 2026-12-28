@@ -1,0 +1,32 @@
+names:
+- CONMED_ECULIZUMAB
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject is receiving eculizumab concurrently with the modelled drug
+  at the current time; 0 = the subject is not on eculizumab at the current time. **Time-varying**
+  within a subject: it turns on and off as the co-treatment period starts and stops,
+  which is what distinguishes it from the baseline-status sibling `CONMED_ECULIZUMAB_BL`.'
+reference_category: 0 (no concurrent eculizumab; monotherapy with the modelled drug
+  at the current time).
+source_aliases:
+- alias: ECU
+  note: '`ECU` -- Crass 2024 ESM Table 1 LDH control stream `$INPUT` column.'
+  from: bullet
+- alias: C5I
+  note: '`C5I`, `ECULI`, `ECZ` -- plausible alternative NONMEM `$INPUT` forms; document
+    the per-model source column in `covariateData[[CONMED_ECULIZUMAB]]$source_name`.'
+  from: bullet
+example_models: Crass_2024_pegcetacoplan_ldh.R
+notes: Eculizumab is a humanised monoclonal antibody against complement component
+  C5 and the long-standing standard of care in paroxysmal nocturnal hemoglobinuria
+  and atypical haemolytic uraemic syndrome; because it blocks terminal complement
+  it profoundly suppresses intravascular haemolysis markers (notably serum lactate
+  dehydrogenase), so it is a load-bearing covariate for any PD model whose endpoint
+  is a haemolysis biomarker. Well-formed member of the auto-approved `CONMED_<INN>`
+  family. Distinct from the disease-state canonical `DIS_PNH`, which records the indication
+  rather than the comedication, and from `CONMED_ECULIZUMAB_BL`, which is the time-fixed
+  baseline status.
+gloss: canonical for concurrent eculizumab (complement C5 inhibitor) coadministration
+  indicator
+section: Concomitant / prior medication
