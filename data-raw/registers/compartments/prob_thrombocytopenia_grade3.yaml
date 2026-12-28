@@ -1,0 +1,18 @@
+names:
+- prob_thrombocytopenia_grade3
+role: Probability (0..1) that a patient experiences thrombocytopenia of CTCAE grade
+  3 or worse as a reported treatment-emergent adverse event, in a static landmark
+  exposure-safety logistic model. The severity-qualified sibling of `prob_thrombocytopenia`.
+example_models:
+- Samineni_2022_venetoclax_thrombocytopenia.R
+- Samineni_2022_venetoclax_thrombocytopenia_base.R
+- Gupta_2017b_ixazomib_thrombocytopenia_grade3.R
+- Akce_2021_niraparib_thrombocytopenia.R
+notes: 'A probability output in `[0, 1]`. Kept apart from `prob_thrombocytopenia`
+  (ungraded adverse-event term) for the same reason `prob_neutropenia_grade3` is kept
+  apart from `prob_neutropenia`: the grade threshold defines a different endpoint
+  at a different event rate. Distinct from `prob_plt_decrease`, the LABORATORY-derived
+  grade >= 3 endpoint read off platelet counts. The `_grade3` suffix means "grade
+  3 or worse".'
+gloss: canonical severe-thrombocytopenia adverse-event probability output
+section: Paper-specific PD-endpoint output states

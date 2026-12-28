@@ -1,0 +1,596 @@
+---
+title: "Vancomycin (Bury 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vancomycin (Bury 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Bury_2019_vancomycin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Bury_2019_vancomycin"))$description`
+* Article: [Eur J Clin Pharmacol 2019;75(7):921-928](https://doi.org/10.1007/s00228-019-02657-6)
+* Supplement: [Electronic Supplementary Material (228_2019_2657_MOESM1_ESM.pdf)](https://static-content.springer.com/esm/art%3A10.1007%2Fs00228-019-02657-6/MediaObjects/228_2019_2657_MOESM1_ESM.pdf)
+
+# Population
+
+Bury et al. (2019) conducted a retrospective, matched cohort study of 116 hospitalized adults treated with intravenous vancomycin for at least 2 days for bacteriologically documented or suspected gram-positive infections at Catharina Hospital Eindhoven (The Netherlands, 2010-2016; Table 1 and Table 2, p. 925). Three cohorts matched on age, sex, and year of treatment were enrolled: 39 patients with hematological malignancy (acute myeloid leukemia 23, Hodgkin's or non-Hodgkin's lymphoma 8, acute lymphoblastic leukemia 2, other 6; 80% on chemotherapy), 39 patients with solid tumors (gastrointestinal 28, urogenital 7, breast 3, CNS 1; 33% on chemotherapy), and 38 patients without cancer. Patients receiving a single vancomycin dose or undergoing dialysis were excluded.
+
+Across the full cohort (mean +/- SD age 61.4 +/- 13.4 years; 49 females [42.2%]; median BMI 25.5 kg/m^2 [IQR 5.9]), 742 paired plasma vancomycin concentration-time observations were available for population PK modeling (Emit 2000 immunoassay, calibration range 0-50 mg/L). Baseline renal function summarized as natural-log Cockcroft-Gault creatinine clearance had a median of 4.53 (IQR 0.69), corresponding to a median of 92.8 mL/min, and spanned approximately 10-340 mL/min across treatment (Supplementary Fig 1E). Fat-free mass (Janmahasatian equation) spanned approximately 32-94 kg (Supplementary Fig 1F). Thirty-one patients (26.7%) were neutropenic (29 with hematological malignancy), defined as absolute neutrophil count (ANC) < 1.5 cells/nL or total WBC <= 0.10 cells/nL when WBC was too low for a differential count.
+
+The same population metadata is available programmatically via `readModelDb("Bury_2019_vancomycin")()$population` (or `rxode2::rxode(readModelDb("Bury_2019_vancomycin"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded as inline comments in `inst/modeldb/specificDrugs/Bury_2019_vancomycin.R` and consolidated below. All final model equations and parameter estimates come from the Electronic Supplementary Material (pp. 2-4, Supplementary Table I, Final model column).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`theta1`, typical CL at CRCL = 104 mL/min, non-neutropenic) | `log(3.22)` (3.22 L/h; 95% CI 2.97-3.48) | Supplement Table I (Final model), p. 4 |
+| `e_crcl_cl` (`theta2`, linear CRCL slope on CL) | `0.00834` 1/(mL/min) (95% CI 0.00738-0.00928) | Supplement Table I (Final model), p. 4 |
+| `e_dis_neutropenia_cl` (`theta3`, fold change in CL with neutropenia) | `1.277` (95% CI 1.102-1.462; +27.7%, p = 0.00157) | Supplement Table I (Final model), p. 4; Abstract & Results p. 924 |
+| `lq` (`theta4`, typical Q at FFM = 57.2 kg) | `log(4.03)` (4.03 L/h; 95% CI 2.81-5.22) | Supplement Table I (Final model), p. 4 |
+| `lvc` (`theta5`, typical V1 at FFM = 57.2 kg) | `log(45.8)` (45.8 L; 95% CI 40.8-51.1) | Supplement Table I (Final model), p. 4 |
+| `lvp` (`theta6`, typical V2 at FFM = 57.2 kg) | `log(51.7)` (51.7 L; 95% CI 37.2-66.2) | Supplement Table I (Final model), p. 4 |
+| `e_ffm_q` (allometric FFM exponent on Q) | `fixed(0.75)` | Supplement p. 2 (`Q = theta4 * (FFM/57.2)^0.75`) |
+| `e_ffm_vc_vp` (allometric FFM exponent on V1 and V2) | `fixed(1)` | Supplement p. 3 (`V1 = theta5 * (FFM/57.2)`, `V2 = theta6 * (FFM/57.2)`) |
+| `etalcl` (IIV on CL) | `log(0.310^2 + 1) = 0.09176` (31.0% CV; shrinkage 8.7%) | Supplement Table I (Final model), p. 4 |
+| `etalvc` (IIV on V1) | `log(0.352^2 + 1) = 0.11681` (35.2% CV; shrinkage 26.1%) | Supplement Table I (Final model), p. 4 |
+| `etalvp` (IIV on V2) | `log(0.978^2 + 1) = 0.67115` (97.8% CV; shrinkage 32.5%) | Supplement Table I (Final model), p. 4 |
+| `addSd` (additive residual SD) | `2.07` mg/L (shrinkage 19.4%; 95% CI 1.70-2.44) | Supplement Table I (Final model), p. 4 |
+| `propSd` (proportional residual SD) | `0.167` (16.7%; shrinkage 13.1%; 95% CI 14.7-18.4%) | Supplement Table I (Final model), p. 4 |
+| `cl` covariate equation | `exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 104)) * e_dis_neutropenia_cl^DIS_NEUTROPENIA` | Supplement p. 2 (see Assumptions and deviations for printed `+` typo) |
+| `q`, `vc`, `vp` allometric equations | `exp(lq) * (FFM/57.2)^0.75`, `exp(lvc + etalvc) * (FFM/57.2)`, `exp(lvp + etalvp) * (FFM/57.2)` | Supplement pp. 2-3; Methods p. 923 (FFM ref 57.2 kg = 70 kg, 1.80 m male) |
+| Rate constants and two-compartment ODEs | `kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp` | Supplement p. 2 (`k10 = CL/V1`, `k12 = Q/V1`, `k21 = Q/V2`) |
+
+# Virtual cohort
+
+Original clinical observations are not publicly available. Below we construct:
+
+1. **Typical-subject event tables** matching Bury 2019's simulation study (Results p. 924; Figure 2): a 70 kg, 1.80 m male (`FFM = 57.2 kg`) with normal renal function (`CRCL = 104 mL/min`) receiving either continuous infusion (1800 mg/day non-neutropenic, 1800 mg/day neutropenic, 2250 mg/day neutropenic) or intermittent infusion every 8 h (600 mg TID non-neutropenic, 600 mg TID neutropenic, 750 mg TID neutropenic).
+2. **A stochastic virtual cohort** (100 virtual adults per regimen arm, total 300 subjects) with covariate distributions approximating Table 1 and Supplementary Figs 1E-1F (`CRCL` log-normal around median 92.8 mL/min, truncated to 15-300 mL/min; `FFM` normal around 57.2 kg, truncated to 35-90 kg) for stochastic steady-state PKNCA and concentration-time envelope checks.
+
+```{r cohort}
+set.seed(20190315)
+
+# Helper to build steady-state continuous infusion event table (360 h run-in + 24 h observation; >13 terminal half-lives)
+make_cont_typical <- function(id, daily_dose, neut, label) {
+  rate_mgh <- daily_dose / 24
+  dose_row <- tibble::tibble(
+    id = id,
+    time = 0,
+    amt = daily_dose * 16,
+    rate = rate_mgh,
+    evid = 1L,
+    cmt = "central",
+    CRCL = 104,
+    FFM = 57.2,
+    DIS_NEUTROPENIA = neut,
+    treatment = label
+  )
+  obs_rows <- tibble::tibble(
+    id = id,
+    time = seq(360, 384, by = 0.5),
+    amt = NA_real_,
+    rate = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    CRCL = 104,
+    FFM = 57.2,
+    DIS_NEUTROPENIA = neut,
+    treatment = label
+  )
+  dplyr::bind_rows(dose_row, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Helper to build steady-state intermittent infusion event table (q8h at 300 mg/h;
+# 45 doses run-in = 360 h, then 3 dosing intervals observed from 360 to 384 h).
+make_inter_typical <- function(id, dose_mg, neut, label, inf_rate = 300) {
+  dose_times <- seq(0, 376, by = 8)
+  dose_rows <- tibble::tibble(
+    id = id,
+    time = dose_times,
+    amt = dose_mg,
+    rate = inf_rate,
+    evid = 1L,
+    cmt = "central",
+    CRCL = 104,
+    FFM = 57.2,
+    DIS_NEUTROPENIA = neut,
+    treatment = label
+  )
+  obs_times <- sort(unique(c(seq(360, 384, by = 0.25), 360 + dose_mg / inf_rate,
+                             368 + dose_mg / inf_rate, 376 + dose_mg / inf_rate)))
+  obs_rows <- tibble::tibble(
+    id = id,
+    time = obs_times,
+    amt = NA_real_,
+    rate = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    CRCL = 104,
+    FFM = 57.2,
+    DIS_NEUTROPENIA = neut,
+    treatment = label
+  )
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_fig2a <- dplyr::bind_rows(
+  make_cont_typical(1L, 1800, 0L, "Non-neutropenia (1800 mg/day)"),
+  make_cont_typical(2L, 1800, 1L, "Neutropenia (1800 mg/day)"),
+  make_cont_typical(3L, 2250, 1L, "Neutropenia (2250 mg/day)")
+)
+stopifnot(!anyDuplicated(unique(events_fig2a[, c("id", "time", "evid")])))
+
+events_fig2b <- dplyr::bind_rows(
+  make_inter_typical(1L, 600, 0L, "Non-neutropenia (600 mg TID)"),
+  make_inter_typical(2L, 600, 1L, "Neutropenia (600 mg TID)"),
+  make_inter_typical(3L, 750, 1L, "Neutropenia (750 mg TID)")
+)
+stopifnot(!anyDuplicated(unique(events_fig2b[, c("id", "time", "evid")])))
+
+# Stochastic virtual cohort (n = 100 per arm, <= 200 cap) for steady-state intermittent PKNCA
+make_stoch_cohort <- function(n, dose_mg, neut, label, id_offset = 0L, inf_rate = 300) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    CRCL = pmin(pmax(exp(rnorm(n, mean = 4.53, sd = 0.69 / 1.349)), 15), 300),
+    FFM = pmin(pmax(rnorm(n, mean = 57.2, sd = 10.0), 35), 90),
+    DIS_NEUTROPENIA = as.integer(neut),
+    treatment = label
+  )
+  dose_times <- seq(0, 168, by = 8)
+  obs_times <- sort(unique(c(seq(168, 176, by = 0.5), 168 + dose_mg / inf_rate)))
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(amt = dose_mg, rate = inf_rate, evid = 1L, cmt = "central")
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 100L
+events_stoch <- dplyr::bind_rows(
+  make_stoch_cohort(n_per_arm, 600, 0L, "Non-neutropenia (600 mg TID)", id_offset = 0L),
+  make_stoch_cohort(n_per_arm, 600, 1L, "Neutropenia (600 mg TID)", id_offset = n_per_arm),
+  make_stoch_cohort(n_per_arm, 750, 1L, "Neutropenia (750 mg TID)", id_offset = 2L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_stoch[, c("id", "time", "evid")])))
+
+# Stochastic single-dose cohort matching study prevalence (26.7% neutropenic, n = 150)
+# over 0-24 h after a 1000 mg 2-h IV infusion (for Supplementary Fig 1G envelope check).
+n_vpc <- 150L
+subj_vpc <- tibble::tibble(
+  id = seq_len(n_vpc),
+  CRCL = pmin(pmax(exp(rnorm(n_vpc, mean = 4.53, sd = 0.69 / 1.349)), 15), 300),
+  FFM = pmin(pmax(rnorm(n_vpc, mean = 57.2, sd = 10.0), 35), 90),
+  DIS_NEUTROPENIA = as.integer(runif(n_vpc) < (31 / 116))
+)
+events_vpc <- dplyr::bind_rows(
+  subj_vpc |> dplyr::mutate(time = 0, amt = 1000, rate = 500, evid = 1L, cmt = "central"),
+  subj_vpc |> tidyr::crossing(time = seq(0, 24, by = 0.5)) |>
+    dplyr::mutate(amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(events_vpc[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- rxode2::rxode(readModelDb("Bury_2019_vancomycin"))
+mod_typical <- mod |> rxode2::zeroRe()
+
+# Typical-value steady-state profiles for Figure 2a and Figure 2b
+sim_fig2a <- rxode2::rxSolve(
+  mod_typical,
+  events = events_fig2a,
+  keep = c("treatment", "DIS_NEUTROPENIA"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(time_24 = time - 360)
+
+sim_fig2b <- rxode2::rxSolve(
+  mod_typical,
+  events = events_fig2b,
+  keep = c("treatment", "DIS_NEUTROPENIA"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::mutate(time_24 = time - 360)
+
+# Stochastic steady-state simulation across the 3 intermittent arms
+sim_stoch <- rxode2::rxSolve(
+  mod,
+  events = events_stoch,
+  keep = c("treatment", "CRCL", "FFM", "DIS_NEUTROPENIA"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+# Stochastic 0-24 h post-infusion simulation for Supplementary Fig 1G envelope
+sim_vpc <- rxode2::rxSolve(
+  mod,
+  events = events_vpc,
+  keep = c("CRCL", "FFM", "DIS_NEUTROPENIA"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+## Figure 2a -- Continuous infusion vancomycin
+
+For the typical 70 kg, 1.80 m male (`FFM = 57.2 kg`, `CRCL = 104 mL/min`), steady-state continuous infusion concentrations are `Css = Rate / CL`:
+
+* Non-neutropenic, 1800 mg/day (75 mg/h): `75 / 3.22 = 23.29 mg/L` (within the 20-25 mg/L target window).
+* Neutropenic, 1800 mg/day (75 mg/h): `75 / (3.22 * 1.277) = 18.24 mg/L` (subtherapeutic, below 20 mg/L).
+* Neutropenic, 2250 mg/day (+25%, 93.75 mg/h): `93.75 / (3.22 * 1.277) = 22.80 mg/L` (restored into the 20-25 mg/L target window).
+
+```{r figure-2a, fig.width = 7, fig.height = 4.2}
+# Verify typical continuous-infusion steady-state concentrations match analytic Rate / CL
+css_check <- sim_fig2a |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(css = mean(Cc), .groups = "drop")
+
+expected_css <- c(
+  "Non-neutropenia (1800 mg/day)" = 75 / 3.22,
+  "Neutropenia (1800 mg/day)" = 75 / (3.22 * 1.277),
+  "Neutropenia (2250 mg/day)" = 93.75 / (3.22 * 1.277)
+)
+stopifnot(all(names(expected_css) %in% css_check$treatment))
+for (nm in names(expected_css)) {
+  v <- css_check$css[css_check$treatment == nm]
+  stopifnot(length(v) == 1L, abs(v / expected_css[[nm]] - 1) < 1e-3)
+}
+
+sim_fig2a |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c(
+        "Non-neutropenia (1800 mg/day)",
+        "Neutropenia (1800 mg/day)",
+        "Neutropenia (2250 mg/day)"
+      )
+    )
+  ) |>
+  ggplot(aes(x = time_24, y = Cc, linetype = treatment)) +
+  annotate("rect", xmin = 0, xmax = 24, ymin = 20, ymax = 25,
+           fill = "grey80", alpha = 0.5) +
+  geom_line(linewidth = 0.8) +
+  scale_linetype_manual(values = c("solid", "dotdash", "dotted")) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4), limits = c(0, 24)) +
+  scale_y_continuous(breaks = seq(0, 30, by = 5), limits = c(0, 30)) +
+  labs(
+    x = "Time (h)",
+    y = "Vancomycin concentration (mg/L)",
+    linetype = NULL,
+    title = "Figure 2a -- Continuous infusion vancomycin (steady state)",
+    caption = "Replicates Figure 2, panel a of Bury et al. (2019). Shaded band: 20-25 mg/L target."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 2b -- Intermittent infusion vancomycin
+
+Under intermittent q8h infusions at 300 mg/h (600 mg over 2.0 h; 750 mg over 2.5 h), the non-neutropenic regimen maintains steady-state troughs of 18.8 mg/L (within the 15-20 mg/L therapeutic range), the standard 600 mg TID dose in neutropenia drops to subtherapeutic troughs of 14.0 mg/L, and increasing the maintenance dose by 25% to 750 mg TID restores steady-state troughs to 17.8 mg/L.
+
+```{r figure-2b, fig.width = 7, fig.height = 4.2}
+inter_check <- sim_fig2b |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    cmin = min(Cc),
+    cmax = max(Cc),
+    .groups = "drop"
+  )
+
+# Confirm therapeutic target attainment matches Figure 2b narrative
+cmin_non <- inter_check$cmin[inter_check$treatment == "Non-neutropenia (600 mg TID)"]
+cmin_n18 <- inter_check$cmin[inter_check$treatment == "Neutropenia (600 mg TID)"]
+cmin_n22 <- inter_check$cmin[inter_check$treatment == "Neutropenia (750 mg TID)"]
+stopifnot(
+  length(cmin_non) == 1L && cmin_non >= 15 && cmin_non <= 20,
+  length(cmin_n18) == 1L && cmin_n18 < 15,
+  length(cmin_n22) == 1L && cmin_n22 >= 15 && cmin_n22 <= 20
+)
+
+sim_fig2b |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c(
+        "Non-neutropenia (600 mg TID)",
+        "Neutropenia (600 mg TID)",
+        "Neutropenia (750 mg TID)"
+      )
+    )
+  ) |>
+  ggplot(aes(x = time_24, y = Cc, linetype = treatment)) +
+  annotate("rect", xmin = 0, xmax = 24, ymin = 15, ymax = 20,
+           fill = "grey80", alpha = 0.5) +
+  geom_line(linewidth = 0.8) +
+  scale_linetype_manual(values = c("solid", "dotdash", "dotted")) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4), limits = c(0, 24)) +
+  scale_y_continuous(breaks = seq(0, 30, by = 5), limits = c(0, 30)) +
+  labs(
+    x = "Time (h)",
+    y = "Vancomycin concentration (mg/L)",
+    linetype = NULL,
+    title = "Figure 2b -- Intermittent infusion vancomycin (steady state, TID)",
+    caption = "Replicates Figure 2, panel b of Bury et al. (2019). Shaded band: 15-20 mg/L trough target."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Supplementary Figure 1G -- Population concentration-time profile (VPC-style envelope)
+
+The stochastic simulation below displays the 5th, 50th, and 95th percentiles of plasma vancomycin concentrations over 0-24 h after a 1000 mg 2-h IV infusion in a virtual cohort approximating the study population (26.7% neutropenic, `CRCL` and `FFM` sampled from the study ranges). Consistent with the biphasic profile in Supplementary Fig 1G, concentrations show a rapid post-infusion distribution drop followed by a slower elimination phase.
+
+```{r figure-s1g, fig.width = 7, fig.height = 4.2}
+vpc_summary <- sim_vpc |>
+  dplyr::filter(!is.na(Cc), time >= 2) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_summary, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "grey70", alpha = 0.45) +
+  geom_line(linewidth = 0.9) +
+  scale_x_continuous(breaks = seq(0, 25, by = 5), limits = c(0, 24)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Simulated vancomycin concentration (mg/L)",
+    title = "Population 5th-95th percentile envelope after a 1000 mg 2-h infusion",
+    caption = "Illustrates the biphasic disposition profile shown in Supplementary Fig 1G of Bury et al. (2019)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Steady-state intermittent dosing (stochastic cohort, n = 100 per arm)
+
+We compute steady-state NCA metrics (`cmax`, `cmin`, `auclast` over the 8-h dosing interval `[168, 176]` h, and `cav`) using `PKNCA` stratified by `treatment`.
+
+```{r pknca-stoch}
+stopifnot(all(sim_stoch$Cc >= -1e-6 * max(sim_stoch$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca_ss <- sim_stoch |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_nca_ss <- events_stoch |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ss <- PKNCA::PKNCAconc(
+  sim_nca_ss,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_ss <- PKNCA::PKNCAdose(
+  dose_nca_ss,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start = 168,
+  end = 176,
+  cmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_res_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ss, dose_ss, intervals = intervals_ss))
+
+ss_summary <- as.data.frame(nca_res_ss$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median = median(PPORRES, na.rm = TRUE),
+    q05 = quantile(PPORRES, 0.05, na.rm = TRUE),
+    q95 = quantile(PPORRES, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    summary_str = sprintf("%.1f (%.1f-%.1f)", median, q05, q95)
+  ) |>
+  dplyr::select(treatment, PPTESTCD, summary_str) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::select(treatment, cmax, cmin, cav, auclast) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax,ss (mg/L)" = cmax,
+    "Cmin,ss (mg/L)" = cmin,
+    "Cavg,ss (mg/L)" = cav,
+    "AUC0-8h,ss (mg*h/L)" = auclast
+  )
+
+knitr::kable(
+  ss_summary,
+  caption = "Steady-state PKNCA summary (median and 5th-95th percentiles, n = 100 virtual adults per arm)."
+)
+```
+
+## Single-dose NCA and comparison against published typical-subject targets
+
+Bury et al. (2019) do not report an observed clinical NCA table; instead, their quantitative validation benchmarks are the typical-patient steady-state continuous infusion concentrations in Figure 2a (23.29, 18.24, and 22.80 mg/L) and the 27.7% clearance increase in neutropenia. Below we run PKNCA on both the continuous-infusion steady-state profiles (using `nlmixr2lib::ncaComparisonTable()` against the Figure 2a targets) and a single 1000 mg 2-h IV infusion in typical non-neutropenic versus neutropenic subjects to confirm `AUC0-inf = Dose / CL` and two-compartment terminal half-life.
+
+```{r nca-compare}
+# 1. PKNCA on Figure 2a continuous-infusion steady-state profiles vs Figure 2a reference values
+sim_nca_2a <- sim_fig2a |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_nca_2a <- events_fig2a |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_2a <- PKNCA::PKNCAconc(
+  sim_nca_2a,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_2a <- PKNCA::PKNCAdose(
+  dose_nca_2a,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+intervals_2a <- data.frame(
+  start = 360,
+  end = 384,
+  cav = TRUE,
+  auclast = TRUE
+)
+nca_res_2a <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_2a, dose_2a, intervals = intervals_2a))
+
+published_2a <- tibble::tribble(
+  ~treatment,                      ~cav,   ~auclast,
+  "Non-neutropenia (1800 mg/day)", 23.29,  559.0,
+  "Neutropenia (1800 mg/day)",     18.24,  437.7,
+  "Neutropenia (2250 mg/day)",     22.80,  547.2
+)
+
+cmp_2a <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res_2a,
+  reference = published_2a,
+  by = "treatment",
+  units = c(cav = "mg/L", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_2a,
+  caption = "Simulated vs. Figure 2a steady-state continuous infusion targets (typical 70 kg, 1.80 m male, CRCL = 104 mL/min). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# 2. Single-dose 1000 mg 2-h IV infusion in typical non-neutropenic vs neutropenic patient
+mk_sd <- function(id, neut, label) {
+  d_row <- tibble::tibble(
+    id = id, time = 0, amt = 1000, rate = 500, evid = 1L, cmt = "central",
+    CRCL = 104, FFM = 57.2, DIS_NEUTROPENIA = neut, treatment = label
+  )
+  o_rows <- tibble::tibble(
+    id = id,
+    time = sort(unique(c(0, seq(0.5, 4, by = 0.5), seq(6, 240, by = 4)))),
+    amt = NA_real_, rate = NA_real_, evid = 0L, cmt = "central",
+    CRCL = 104, FFM = 57.2, DIS_NEUTROPENIA = neut, treatment = label
+  )
+  dplyr::bind_rows(d_row, o_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_sd <- dplyr::bind_rows(
+  mk_sd(1L, 0L, "Non-neutropenia (1000 mg SD)"),
+  mk_sd(2L, 1L, "Neutropenia (1000 mg SD)")
+)
+sim_sd <- rxode2::rxSolve(
+  mod_typical, events = ev_sd, keep = c("treatment"),
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+sim_nca_sd <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row per (id, treatment)
+sim_nca_sd <- dplyr::bind_rows(
+  sim_nca_sd,
+  sim_nca_sd |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_nca_sd <- ev_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+nca_res_sd <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_nca_sd, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_nca_sd, amt ~ time | treatment + id, doseu = "mg"),
+    intervals = data.frame(
+      start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+      aucinf.obs = TRUE, half.life = TRUE
+    )
+  )
+)
+
+sd_tbl <- as.data.frame(nca_res_sd$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    cl_nca = 1000 / aucinf.obs
+  )
+
+# Confirm PKNCA AUC0-inf recovers analytic Dose / CL within 1%
+cl_non_nca <- sd_tbl$cl_nca[sd_tbl$treatment == "Non-neutropenia (1000 mg SD)"]
+cl_neut_nca <- sd_tbl$cl_nca[sd_tbl$treatment == "Neutropenia (1000 mg SD)"]
+stopifnot(
+  abs(cl_non_nca / 3.22 - 1) < 0.01,
+  abs(cl_neut_nca / (3.22 * 1.277) - 1) < 0.01
+)
+
+sd_tbl |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, cl_nca, half.life) |>
+  dplyr::rename(
+    "Group" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "CL = Dose/AUC0-inf (L/h)" = cl_nca,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Typical-subject single-dose PKNCA (1000 mg 2-h IV infusion, FFM = 57.2 kg, CRCL = 104 mL/min)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Printed typo in the clearance equation (Supplement p. 2):** The Electronic Supplementary Material prints `CL = theta1 + (1 + theta2 x (CLCR - 104)) x theta3^NEUTROPENIA` with a `+` sign after `theta1`. In this package implementation, the multiplicative form `CL = theta1 * (1 + theta2 * (CLCR - 104)) * theta3^NEUTROPENIA` is used. This is uniquely established by (1) the prose definition immediately beneath the equation ("`theta1` is the estimation for the typical vancomycin clearance (in L/h) for an individual with a creatinine clearance (CLCR) of 104 mL/min"), (2) the reported 27.7% increase in clearance with `theta3 = 1.277`, (3) the Staatz et al. (2005) starting model (`CL = theta1 * (1 + theta2 * (CLCR - 57))`), and (4) exact reproduction of Figure 2 panel a steady-state concentrations (23.29, 18.24, and 22.80 mg/L; the literal `+` form would yield 17.77 mg/L for the non-neutropenic patient).
+- **Inter-individual variability variance conversion:** Supplementary Table I reports exponential IIV as CV% (CL 31.0%, V1 35.2%, V2 97.8%). These are converted to log-normal variances via `omega^2 = log(CV^2 + 1)` (`0.09176`, `0.11681`, `0.67115`) per `nlmixr2lib` conventions. No off-diagonal IIV covariances and no IIV on `Q` were reported.
+- **Intermittent infusion duration in Figure 2b:** The paper specifies 600 mg TID (1800 mg/day) and 750 mg TID (2250 mg/day) without stating the infusion rate in the figure caption. Visual inspection of Figure 2b shows peaks at 2.0 h for the 600 mg infusions and at 2.5 h for the 750 mg infusion, matching a constant 300 mg/h infusion rate (2.0 h for 600 mg; 2.5 h for 750 mg) and reproducing all three steady-state curves in Figure 2b.
+- **Canonical covariate registration (`DIS_NEUTROPENIA`):** Bury et al. modeled neutropenia as a binary covariate (`NEUTROPENIA`: 1 = ANC < 1.5 cells/nL or WBC <= 0.10 cells/nL; 0 = ANC >= 1.5 cells/nL or WBC > 4 cells/nL without clinical suspicion of neutropenia) rather than continuous ANC (`NEUT`), because ~51% of patients lacked differential ANC counts. The maintainers registered `DIS_NEUTROPENIA` as the general-scope binary neutropenia indicator in `inst/references/covariate-columns.md`.
+- **Virtual cohort covariate distributions:** Individual patient-level weights, heights, and dosing histories are not published. The stochastic virtual cohort samples `CRCL` from a log-normal distribution matching Table 1 (`ln(CLCR)` median 4.53, IQR 0.69, truncated to 15-300 mL/min per Supplementary Fig 1E) and `FFM` from a normal distribution centered at 57.2 kg (SD 10 kg, truncated to 35-90 kg per Supplementary Fig 1F).
+- **Main text typesetting note (p. 924):** In the Results text, the counts of patients with available ANC vs. non-differential WBC are printed as `5756 (4948%)` and `4950 (4243%)` (adjacent proof-revision figures corresponding to 57 or 56 and 49 or 50, summing with the 10 [9%] low-WBC patients to the 116 enrolled patients). This does not affect any model equation or parameter value.
+- **Errata check:** Crossref and EuropePMC metadata for `doi:10.1007/s00228-019-02657-6` (PMID 30877327) were checked on 2026-12-19; no published errata or corrigenda were found.

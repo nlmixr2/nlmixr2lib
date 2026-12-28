@@ -1,0 +1,34 @@
+names:
+- CONMED_NUC
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject (or, in a meta-analysis, the treatment arm) received a nucleos(t)ide
+  analogue (NA) antiviral -- entecavir, tenofovir disoproxil fumarate, tenofovir alafenamide,
+  lamivudine, adefovir, telbivudine or another agent of the class -- concomitantly
+  with the index therapy; 0 = no concomitant nucleos(t)ide analogue. In chronic hepatitis
+  B, NAs suppress HBV replication by inhibiting the viral reverse transcriptase and
+  are the standard-of-care backbone that immunomodulatory agents are added to, so
+  the indicator most often distinguishes combination therapy from monotherapy.
+reference_category: 0 (no concomitant nucleos(t)ide analogue; i.e. index-drug monotherapy).
+example_models:
+- Hanan_2026_peginterferon_alfa_eot_mbma.R
+- Hanan_2026_peginterferon_alfa_24wk_mbma.R
+notes: Class-level member of the `CONMED_` family, alongside `CONMED_AZOLE`, `CONMED_ABX`,
+  `CONMED_AED` and `CONMED_DIUR`, which are likewise drug classes rather than single
+  INNs; register a drug-specific sibling (`CONMED_ENTECAVIR`, `CONMED_TENOFOVIR`)
+  when a paper resolves the class into individual agents with their own coefficients
+  rather than overloading this column. **The class token is `NUC`, not the `NA` abbreviation
+  used throughout the hepatitis B literature, because `NA` is R's missing-value literal**
+  and a column of that name is a latent bug in any downstream data-assembly step.
+  Per-model `covariateData[["CONMED_NUC"]]$notes` must document (1) which agents are
+  pooled into the indicator, and (2) the exposure window the flag refers to -- in
+  Hanan 2026 it marks NA coadministration *during* the Peg-IFNalpha course, while
+  whether the protocol permitted NA to be *continued after* Peg-IFNalpha cessation
+  is a separate covariate (screened in that paper's 24-week model and not retained).
+  Note also that in the founding models the indicator is a treatment-arm definition
+  selecting between two estimated intercepts, not an additive covariate effect with
+  its own coefficient; that is the form the authors estimated.
+gloss: canonical for concomitant nucleos(t)ide analogue antiviral coadministration
+  indicator
+section: Concomitant / prior medication

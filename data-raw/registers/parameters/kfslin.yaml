@@ -1,0 +1,10 @@
+names:
+- kfslin
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  kfslin: slope of linear time-dependent fast-to-slow bacterial transfer rate.
+example_models: Clewe_2018_rifampicin.R
+gloss: canonical slope of linear time-dependent fast-to-slow bacterial transfer rate,
+  Clewe 2018 models
+section: Parameters shared within one model lineage

@@ -1,0 +1,23 @@
+names:
+- STUDY_WRIGHT2016
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject from Study 4 of the Hishe 2023 oxypurinol five-study pooled
+  analysis (the low-dose data reported in Wright 2016 / Wright 2018 Br J Clin Pharmacol),
+  0 = another of the five pooled studies. Subject-level (time-fixed).
+reference_category: 0 (another of the five Hishe 2023 studies; the Study-5 / Stamp
+  2017 cohort is the all-zeros reference).
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` -- Hishe 2023 Appendix S2 `$ERROR` block, `IF(STUDY.EQ.4)` selecting
+    the Study-4 residual error.'
+  from: bullet
+example_models: Hishe_2023_oxypurinol.R
+notes: Auto-approved member of the `STUDY_<id>` family. Sibling of `STUDY_STAMP2011`,
+  `STUDY_STAMP2012` and `STUDY_STAMP2013` in the same paper. The Hishe 2023 NONMEM
+  code labels this study `STUDY.EQ.4`; the NONMEM `STUDY.EQ.7` used for the Study-5
+  residual is the all-zeros reference here.
+gloss: canonical for the Wright 2016/2018 low-dose study indicator (Hishe 2023 Study
+  4)
+section: In-vitro signaling-network perturbation inputs

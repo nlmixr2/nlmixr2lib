@@ -1,0 +1,39 @@
+names:
+- prob_orr_central
+role: 'Probability (0..1) that a patient achieves an overall response (complete response,
+  including uncertified CR, or partial response) as adjudicated by **independent central
+  review**, in a static landmark exposure-response logistic model. The central-vs-investigator
+  distinction is load-bearing and is why this is a separate canonical from `prob_orr_investigator`:
+  the two adjudications are separate endpoints fit as separate models on different
+  analysis sets, and central review is the regulatory-grade assessment.'
+example_models:
+- Fukae_2024_valemetostat_orr_central.R
+- Liu_2024_saf189s_orr.R
+- Babel_2026_telisotuzumab_orr.R
+- Gupta_2022_brigatinib_orr.R
+- Connarn_2023_idecabtageneVicleucel_orr.R
+- Wu_2025_idecabtageneVicleucel_orr.R
+- Wu_2025_idecabtageneVicleucel_dose_orr.R
+- Sangro_2023_nivolumab_ipilimumab_orr.R
+- Sathe_2025b_sacituzumab_orr.R
+- Li_2025_patritumabDeruxtecan_orr.R
+- Sinnollareddy_2026_epcoritamab_orr.R
+- Gupta_2017b_ixazomib_pr.R
+- Passey_2023_tisotumabVedotin_orr_adc_auc.R
+- Passey_2023_tisotumabVedotin_orr_adc_cmax.R
+- Passey_2023_tisotumabVedotin_orr_adc_cavg.R
+- Passey_2023_tisotumabVedotin_orr_mmae_auc.R
+- Passey_2023_tisotumabVedotin_orr_mmae_cmax.R
+- Passey_2023_tisotumabVedotin_orr_mmae_cavg.R
+- Yin_2021b_trastuzumabDeruxtecan_orr.R
+- FernandezTeruel_2022_lurbinectedin_orr.R
+notes: 'A probability output in `[0, 1]`, not a concentration or an amount. Follows
+  the `prob_<endpoint>` output-naming shape founded by `prob_roc` and extended by
+  `prob_scc`. Static (no time dimension): unlike `prob_scc`, which is a state-occupancy
+  probability evolving under a multistate ODE, this is a landmark probability evaluated
+  once per subject from baseline covariates and a scalar exposure metric. Founding
+  models expose it with a small placeholder residual so the nlmixr2 observation machinery
+  accepts the model; the source analysis uses an exact Bernoulli likelihood and estimates
+  no residual error.'
+gloss: canonical central-assessment overall-response probability output
+section: Paper-specific PD-endpoint output states

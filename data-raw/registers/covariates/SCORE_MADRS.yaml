@@ -1,0 +1,39 @@
+names:
+- SCORE_MADRS
+type: continuous
+scope: general
+units: (score)
+description: 'Montgomery-Asberg Depression Rating Scale total score: ten clinician-rated
+  items (apparent sadness, reported sadness, inner tension, reduced sleep, reduced
+  appetite, concentration difficulties, lassitude, inability to feel, pessimistic
+  thoughts, suicidal thoughts), each scored 0-6 at interview, total 0-60. Higher values
+  = more severe depression. The standard severity instrument in antidepressant trials;
+  remission is conventionally defined as a total score below 10. Units: SCORE_MADRS
+  units, 0-60 score.'
+source_aliases:
+- alias: MADRS_W1
+  note: '`MADRS_W1` -- NONMEM `$INPUT` column name in Shigetome 2025 Text S3, carrying
+    the score one week after starting treatment.'
+  from: bullet
+- alias: MADRS_BASE
+  note: '`MADRS_BASE` / `MADRSW0` -- the same instrument at baseline; screened but
+    not retained in Shigetome 2025.'
+  from: bullet
+example_models: Shigetome_2025_paroxetine_madrs.R
+notes: 'Reference: covariate effects are centred or normalised on a cohort value;
+  record which assessment timepoint the column carries in `covariateData[[SCORE_MADRS]]$notes`.
+  Reference value observed: 28.64 (the week-1 cohort value in Shigetome 2025). Canonical
+  name is `SCORE_MADRS` with no timepoint suffix, matching the `SCORE_MMSE` / `SCORE_EASI`
+  / `AGE` / `WT` convention where baseline-versus-time-varying status and the specific
+  assessment visit are recorded in `covariateData[[SCORE_MADRS]]$notes` rather than
+  in the column name. Direction of severity is the same as `SCORE_CDR_SOB` / `SCORE_ADAS_COG`
+  and the opposite of `SCORE_MMSE` (high = healthy), so covariate-effect signs are
+  not transferable between them. When a model''s *endpoint* is derived from MADRS
+  (e.g. an enhancement rate defined as the percentage reduction from the baseline
+  score), the baseline score defines the endpoint and is not a covariate; only a separately-timed
+  score such as the week-1 value belongs in this column. Distinct from the Hamilton
+  Depression Rating Scale (HAM-D, see `SCORE_HAMD`), Beck Depression Inventory and
+  Quick Inventory of Depressive Symptomatology, which are different instruments on
+  different scales and need their own canonicals.'
+gloss: canonical for Montgomery-Asberg Depression Rating Scale score
+section: Disease severity scores

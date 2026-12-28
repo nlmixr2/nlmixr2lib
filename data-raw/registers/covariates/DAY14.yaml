@@ -1,0 +1,32 @@
+names:
+- DAY14
+type: binary
+scope: general
+units: (binary)
+description: 'Binary within-subject landmark indicator: 1 = the observation falls
+  on or after day 14 of treatment, 0 = the observation falls before day 14. Time-varying
+  within subject -- gates a step change in a typical-value PK or PD parameter that
+  the source paper estimates separately for the first two weeks of treatment and for
+  day 14 onwards. The mechanism is paper-defined and recorded per model: nutritional
+  recovery plus auto-induction of hepatic metabolism in the Archary 2019 / MATCH trial
+  of severely malnourished HIV-infected children; a higher maximal biomarker inhibition
+  after 14 days of repeated dosing in Taneja 2019.'
+reference_category: 0 (before day 14; e.g., day 1 of treatment).
+example_models:
+- Archary_2019_abacavir.R
+- Archary_2019_lamivudine.R
+- Taneja_2019_glpg1690.R
+notes: Promoted to general scope because the cutoff and the within-subject-landmark
+  shape recur independently of the Archary 2019 re-feeding window; the mechanism behind
+  the step is paper-specific and belongs in `covariateData[[DAY14]]$notes`. When the
+  effect applies to only one study or study part of a pooled analysis, gate it with
+  the matching `STUDY_<id>` indicator rather than minting a compound canonical. Studies
+  that test a similar within-subject step change with a different cutoff (day 7, day
+  28, etc.) should register a new canonical (e.g., `DAY28`; see the sibling `DAY21`).
+  Distinct from `OCC` and `ooc<n>` (which decompose multi-occasion sampling for IOV),
+  from `TRT_PHASE` (which gates active-vs-baseline study-phase contributions), and
+  from `EARLY_ART` (which is a between-subject randomization-arm indicator, not a
+  within-subject landmark). Data assemblers can derive `DAY14 = as.integer(time_post_treatment_start_days
+  >= 14)` for a regularly-sampled multi-day study.
+gloss: canonical for day-14-post-treatment-initiation landmark indicator
+section: Occasion / period (IOV)

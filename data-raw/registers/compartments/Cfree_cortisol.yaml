@@ -1,0 +1,18 @@
+names:
+- Cfree_cortisol
+role: 'Unbound (free) cortisol in plasma or serum, derived algebraically from total
+  cortisol and its binding proteins rather than measured. In the founding model it
+  comes from the Coolens equation, with total cortisol T and corticosteroid-binding
+  globulin G in umol/L: `Z = 0.0167 + 0.182 * (G - T)` and `U = sqrt(Z^2 + 0.0122
+  * T) - Z`. Units follow the model, ng/mL in the founding example.'
+source_aliases:
+- alias: U
+  note: '`U` -- Guan 2020 Equations 1-2 (the Coolens free serum cortisol).'
+  from: bullet
+example_models: Guan_2020_oxitriptan.R
+notes: 'Follows the `Cfree_<species>` form already used for unbound drug and target
+  concentrations (`Cfree_target`). Distinct from [[cortisol]], the total concentration.
+  Usually not observed itself: it is an intermediate that another output depends on,
+  so it carries no residual error.'
+gloss: canonical unbound plasma / serum cortisol output
+section: Endogenous metabolic species

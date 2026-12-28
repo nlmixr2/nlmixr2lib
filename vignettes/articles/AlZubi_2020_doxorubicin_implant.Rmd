@@ -86,7 +86,7 @@ ablated, 80% ablated, not ablated) and three sustained-release rate constants
 | `pv`, `pi_vas`, `pi_tum`, `pi_nor`, `sigma_*`, `plym` | Table 4 | 2080, 2666, 2000, 1333 Pa; 0.82 / 0.91; 0 Pa |
 | `pinf` | Eq. 28 | not printed; 0 Pa (see Assumptions) |
 | `vmax_cell`, `ke_cell`, `kc_cell`, `phie` | Table 2 | 4.67e-3 ng/(s 10^5 cells), 2.19e-4 kg/m^3, 1.37 ng/10^5 cells, 0.4 |
-| `dc0`, `kgrow`, `kdeath`, `kcrowd`, `kmax`, `ec50` | Table 2 | 1e10 10^5 cells/m^3, 5.78e-6, 2.78e-6 1/s, 3e-16 m^3/(s 10^5 cells), 1.67e-5 1/s, 0.5 ng/10^5 cells |
+| `dc0`, `kgrow`, `kdeath`, `kcrowd`, `kkill`, `ec50` | Table 2 | 1e10 10^5 cells/m^3, 5.78e-6, 2.78e-6 1/s, 3e-16 m^3/(s 10^5 cells), 1.67e-5 1/s, 0.5 ng/10^5 cells |
 
 # Discretisation
 

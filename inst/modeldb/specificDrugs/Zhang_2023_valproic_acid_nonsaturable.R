@@ -17,6 +17,8 @@ Zhang_2023_valproic_acid_nonsaturable <- function() {
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
+  paper_specific_parameters <- c("lns_pb")
+
   compartmentData <- list(
     depot = list(analyte = "valproic acid", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(

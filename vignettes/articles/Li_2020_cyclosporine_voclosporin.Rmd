@@ -1,0 +1,830 @@
+---
+title: "Cyclosporine and voclosporin (Li 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cyclosporine and voclosporin (Li 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Li et al. (2020) analyzed the dose- and time-dependent pharmacokinetic (PK)
+disposition of two calcineurin inhibitors, **voclosporin** and
+**cyclosporine**, in healthy adult subjects to explain their distinct clinical
+efficacy and safety profiles across psoriasis, renal transplantation, uveitis,
+and lupus nephritis. Digitized mean plasma concentration-time profiles from six
+published healthy-volunteer studies were analyzed in NONMEM 7.2 (`ADVAN4
+TRANS4`) as **12 independent two-compartment linear oral PK models** (5 single
+ascending doses of voclosporin, Day 1 and Day 10 of repeated 0.4 mg/kg
+voclosporin dosing, and 5 single doses of cyclosporine).
+
+Per the library convention of replicating the published modeling structure,
+each independent fit is packaged as its own model file and documented together
+in this article:
+
+* Voclosporin single ascending doses (Table 2, 70 kg reference):
+  `Li_2020_voclosporin_0p25mgkg`, `Li_2020_voclosporin_0p5mgkg`,
+  `Li_2020_voclosporin_1p5mgkg`, `Li_2020_voclosporin_3mgkg`,
+  `Li_2020_voclosporin_4p5mgkg`
+* Voclosporin repeated 0.4 mg/kg dosing (Table 3, 75 kg reference):
+  `Li_2020_voclosporin_0p4mgkg_day1`, `Li_2020_voclosporin_0p4mgkg_day10`
+* Cyclosporine single doses (Tables 1 and 2):
+  `Li_2020_cyclosporine_300mg`, `Li_2020_cyclosporine_350mg`,
+  `Li_2020_cyclosporine_400mg`, `Li_2020_cyclosporine_700mg`,
+  `Li_2020_cyclosporine_1400mg`
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2020_voclosporin_4p5mgkg"))$reference`
+* Article: [Clin Pharmacol 2020;12:83-96](https://doi.org/10.2147/CPAA.S255789)
+* Open-access full text: [PMC7335848](https://pmc.ncbi.nlm.nih.gov/articles/PMC7335848/)
+
+# Population
+
+All 12 models describe healthy adult volunteers whose published mean plasma
+concentration-time profiles were digitized from six literature manuscripts
+(Methods, "Cyclosporine and Voclosporin Plasma Concentration-Time Data"):
+
+* **Voclosporin single ascending doses (0.25, 0.5, 1.5, 3, and 4.5 mg/kg):**
+  healthy subjects from Mayo et al. (2013, reference 10). Compartmental volumes
+  and clearances are tabulated for a 70 kg reference adult in Table 2 (footnote
+  a), giving nominal doses of 17.5, 35, 105, 210, and 315 mg; Table 1 also
+  tabulates the 4.5 mg/kg fit scaled to a 75 kg adult (337.5 mg).
+* **Voclosporin repeated dosing (0.4 mg/kg Day 1 and Day 10):** healthy
+  subjects from the control cohort of an organ-impairment / DDI program
+  (Methods cites Ling et al. 2013, reference 11, and Groll et al. 2017,
+  reference 12; Table 3 footnote a prints reference 12, which is a cyclosporine
+  study, so the 0.4 mg/kg voclosporin data originate from reference 11). Table 3
+  evaluates parameters for a 75 kg reference adult (30 mg every 12 h).
+* **Cyclosporine 300 mg and 400 mg single doses:** healthy adults from the
+  control arms of two drug-drug interaction studies using newer microemulsion
+  formulations (Groll et al. 2017, reference 12, 300 mg; Bifano et al. 2015,
+  reference 13, 400 mg).
+* **Cyclosporine 350, 700, and 1400 mg single doses:** healthy Caucasian adults
+  receiving the older oral drinking-solution formulation (Reymond et al. 1988,
+  reference 9).
+
+Li et al. (2020) did not tabulate subject counts, age ranges, or sex ratios for
+the digitized healthy-subject studies, so `n_subjects` is recorded as `NA` in
+each model's `population` metadata. The same metadata are accessible
+programmatically, for example via
+`readModelDb("Li_2020_voclosporin_0p25mgkg")()$population`:
+
+```{r population-meta}
+str(rxode2::rxode(readModelDb("Li_2020_voclosporin_0p25mgkg"))$population)
+```
+
+# Source trace
+
+Every model shares the same two-compartment linear oral disposition structure
+(`ADVAN4 TRANS4`, Methods "Compartmental PK Analyses"):
+
+| Equation / element | Expression | Source location |
+|---|---|---|
+| `d/dt(depot)` | `-ka * depot` | Methods, Compartmental PK Analyses (`ADVAN4 TRANS4`, first-order `KA`) |
+| `d/dt(central)` | `ka * depot - kel * central - k12 * central + k21 * peripheral1` | Methods, Compartmental PK Analyses (`kel = CL/V2`, `k23 = Q/V2`, `k32 = Q/V3`) |
+| `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Methods, Compartmental PK Analyses (`ADVAN4 TRANS4`) |
+| `alag(depot)` | `tlag` (4 models with printed `Tlag`) | Table 1 (CsA 300 and 400 mg); Table 3 (VCS 0.4 mg/kg Day 1 and Day 10) |
+| `Cc` | `central / vc * 1000` (mg/L to ng/mL) | Units in Tables 1-3 (`ng/mL`, doses in `mg`, volumes in `L`) |
+| `propSd` | `fixed(0)` | Methods (ln-transformed concentrations -> proportional in linear space; residual magnitude not reported) |
+
+The table below collects all primary `ini()` parameter values across the 12
+model files and pairs each with its exact table and column in Li et al. (2020):
+
+```{r source-trace-table}
+model_spec <- tibble::tribble(
+  ~model, ~drug, ~regimen, ~dose_mg, ~ref_wt_kg, ~t_end, ~regimen_type, ~source_loc,
+  "Li_2020_voclosporin_0p25mgkg",      "Voclosporin",  "VCS 0.25 mg/kg SD",    17.5,  70, 24, "sd", "Table 2, Voclosporin 0.25 mg/kg",
+  "Li_2020_voclosporin_0p5mgkg",       "Voclosporin",  "VCS 0.5 mg/kg SD",     35.0,  70, 24, "sd", "Table 2, Voclosporin 0.5 mg/kg",
+  "Li_2020_voclosporin_1p5mgkg",       "Voclosporin",  "VCS 1.5 mg/kg SD",    105.0,  70, 48, "sd", "Table 2, Voclosporin 1.5 mg/kg",
+  "Li_2020_voclosporin_3mgkg",         "Voclosporin",  "VCS 3 mg/kg SD",      210.0,  70, 72, "sd", "Table 2, Voclosporin 3 mg/kg",
+  "Li_2020_voclosporin_4p5mgkg",       "Voclosporin",  "VCS 4.5 mg/kg SD",    315.0,  70, 72, "sd", "Table 2, Voclosporin 4.5 mg/kg (75 kg in Table 1)",
+  "Li_2020_voclosporin_0p4mgkg_day1",  "Voclosporin",  "VCS 0.4 mg/kg Day 1",  30.0,  75, 12, "sd", "Table 3, PK from Day 1",
+  "Li_2020_voclosporin_0p4mgkg_day10", "Voclosporin",  "VCS 0.4 mg/kg Day 10", 30.0,  75, 12, "ss", "Table 3, PK from Day 10",
+  "Li_2020_cyclosporine_300mg",        "Cyclosporine", "CsA 300 mg SD",       300.0,  NA, 37, "sd", "Tables 1 and 2, Cyclosporine 300 mg",
+  "Li_2020_cyclosporine_350mg",        "Cyclosporine", "CsA 350 mg SD",       350.0,  NA, 37, "sd", "Table 2, Cyclosporine 350 mg",
+  "Li_2020_cyclosporine_400mg",        "Cyclosporine", "CsA 400 mg SD",       400.0,  NA, 72, "sd", "Tables 1 and 2, Cyclosporine 400 mg",
+  "Li_2020_cyclosporine_700mg",        "Cyclosporine", "CsA 700 mg SD",       700.0,  NA, 61, "sd", "Table 2, Cyclosporine 700 mg",
+  "Li_2020_cyclosporine_1400mg",       "Cyclosporine", "CsA 1400 mg SD",     1400.0,  NA, 72, "sd", "Table 2, Cyclosporine 1400 mg"
+)
+
+extract_params <- function(model_name) {
+  ui <- rxode2::rxode(readModelDb(model_name))
+  th <- ui$theta
+  tibble::tibble(
+    model = model_name,
+    ka    = exp(th[["lka"]]),
+    vc    = exp(th[["lvc"]]),
+    vp    = exp(th[["lvp"]]),
+    q     = exp(th[["lq"]]),
+    cl    = exp(th[["lcl"]]),
+    tlag  = if ("ltlag" %in% names(th)) exp(th[["ltlag"]]) else NA_real_
+  )
+}
+
+param_tbl <- dplyr::bind_rows(lapply(model_spec$model, extract_params)) |>
+  dplyr::left_join(
+    model_spec |> dplyr::select(model, regimen, source_loc),
+    by = "model"
+  ) |>
+  dplyr::select(model, ka, vc, vp, q, cl, tlag, source_loc)
+
+param_tbl |>
+  dplyr::mutate(
+    tlag_chr = ifelse(is.na(tlag), "--", sprintf("%.3g", tlag))
+  ) |>
+  dplyr::select(model, ka, vc, vp, q, cl, tlag_chr, source_loc) |>
+  dplyr::rename(
+    "Model"           = model,
+    "KA (1/h)"        = ka,
+    "V2/F (L)"        = vc,
+    "V3/F (L)"        = vp,
+    "Q/F (L/h)"       = q,
+    "CL/F (L/h)"      = cl,
+    "Tlag (h)"        = tlag_chr,
+    "Source location" = source_loc
+  ) |>
+  knitr::kable(digits = 2, caption = "Primary structural parameters across all 12 Li (2020) models.")
+```
+
+# Virtual cohort
+
+Original digitized plasma concentration-time datasets are not publicly
+distributed as supplementary tables, and Li et al. (2020) estimated
+typical-value parameters on mean curves with no between-subject variability
+(IIV) or covariates. Each arm is therefore simulated as a deterministic typical
+adult subject (1 subject per regimen, 12 subjects with disjoint integer IDs
+1 through 12):
+
+* **Single-dose arms (IDs 1-6 and 8-12):** one oral dose into `depot` at
+  `time = 0` with a fine observation grid (`cmt = "central"`) covering 0 to
+  `t_end` (matching the sampling horizon of Figures 2-5, plus a dense
+  absorption grid from 0 to 6 h so `Cmax`, `Tmax`, and `AUC` are resolved
+  accurately).
+* **Day 10 repeated-dose voclosporin arm (ID 7):** 30 mg (0.4 mg/kg in a 75 kg
+  subject) orally every 12 h for 10 days (20 doses, `time = 0, 12, ..., 228`
+  h), with dense observations over the Day 10 dosing interval (`228` to `240`
+  h, plotted as `0` to `12` h post-dose to match Figure 5).
+
+```{r cohort}
+make_sd_events <- function(id, dose_mg, t_end, treatment) {
+  obs_times <- sort(unique(c(
+    seq(0, 6, by = 0.05),
+    seq(6, min(24, t_end), by = 0.25),
+    if (t_end > 24) seq(24, t_end, by = 0.5)
+  )))
+  obs_times <- obs_times[obs_times <= t_end]
+  dose_row <- tibble::tibble(
+    id = as.integer(id),
+    time = 0,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "depot",
+    treatment = treatment
+  )
+  obs_rows <- tibble::tibble(
+    id = as.integer(id),
+    time = obs_times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    treatment = treatment
+  )
+  dplyr::bind_rows(dose_row, obs_rows)
+}
+
+make_day10_events <- function(id, dose_mg, treatment, ii = 12, n_doses = 20L) {
+  t_last_dose <- (n_doses - 1L) * ii
+  dose_times <- seq(0, t_last_dose, by = ii)
+  obs_times <- sort(unique(c(
+    t_last_dose + seq(0, 4, by = 0.05),
+    t_last_dose + seq(4, ii, by = 0.25)
+  )))
+  dose_rows <- tibble::tibble(
+    id = as.integer(id),
+    time = dose_times,
+    amt = dose_mg,
+    evid = 1L,
+    cmt = "depot",
+    treatment = treatment
+  )
+  obs_rows <- tibble::tibble(
+    id = as.integer(id),
+    time = obs_times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    treatment = treatment
+  )
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+event_list <- lapply(seq_len(nrow(model_spec)), function(i) {
+  row <- model_spec[i, ]
+  if (row$regimen_type == "sd") {
+    make_sd_events(id = i, dose_mg = row$dose_mg, t_end = row$t_end, treatment = row$regimen)
+  } else {
+    make_day10_events(id = i, dose_mg = row$dose_mg, treatment = row$regimen)
+  }
+})
+names(event_list) <- model_spec$model
+
+events_all <- dplyr::bind_rows(event_list)
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+Each of the 12 models is loaded via `readModelDb()` and solved numerically with
+`rxode2::rxSolve()` (`rtol = 1e-10`, `atol = 1e-12`, `addlKeepsCov = FALSE`).
+As a structural verification gate, every single-dose ODE solution is compared
+against the exact closed-form biexponential solution for a two-compartment
+oral model, and every model's derived ratios and micro-constants (`V3/V2`,
+`Q/CL`, `k23`, `k32`, `kel`) are checked against Tables 1-3 of Li et al.
+(2020).
+
+```{r simulate}
+closed_form_2cmt_oral <- function(t, dose_mg, ka, vc, vp, q, cl, tlag = 0) {
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  b <- k10 + k12 + k21
+  disc <- sqrt(b^2 - 4 * k10 * k21)
+  alpha <- (b + disc) / 2
+  beta <- (b - disc) / 2
+  dt <- t - tlag
+  out <- numeric(length(t))
+  pos <- dt > 0
+  tt <- dt[pos]
+  A <- ka * (k21 - alpha) / ((ka - alpha) * (beta - alpha))
+  B <- ka * (k21 - beta) / ((ka - beta) * (alpha - beta))
+  C <- ka * (k21 - ka) / ((alpha - ka) * (beta - ka))
+  out[pos] <- (dose_mg * 1000 / vc) *
+    (A * exp(-alpha * tt) + B * exp(-beta * tt) + C * exp(-ka * tt))
+  out
+}
+
+sim_list <- vector("list", nrow(model_spec))
+gate_rows <- vector("list", nrow(model_spec))
+
+for (i in seq_len(nrow(model_spec))) {
+  row <- model_spec[i, ]
+  mod <- readModelDb(row$model)
+  ev <- event_list[[row$model]]
+
+  s <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep = "treatment",
+    rtol = 1e-10,
+    atol = 1e-12,
+    addlKeepsCov = FALSE
+  ) |>
+    as.data.frame()
+
+  if (is.null(s$id)) {
+    s$id <- as.integer(i)
+  }
+
+  # Guard against tiny numerical undershoot in the far tail
+  stopifnot(all(s$Cc >= -1e-6 * max(s$Cc, na.rm = TRUE), na.rm = TRUE))
+  s$Cc <- pmax(s$Cc, 0)
+  s$model <- row$model
+  s$drug <- row$drug
+  s$regimen_type <- row$regimen_type
+  s$dose_mg <- row$dose_mg
+
+  # Analytic closed-form check on all post-absorption points (Cc > 1e-4 * Cmax)
+  p <- param_tbl[param_tbl$model == row$model, ]
+  tlag_val <- ifelse(is.na(p$tlag), 0, p$tlag)
+  if (row$regimen_type == "sd") {
+    cf <- closed_form_2cmt_oral(
+      s$time, row$dose_mg, p$ka, p$vc, p$vp, p$q, p$cl, tlag_val
+    )
+  } else {
+    # Exact superposition of 20 doses every 12 h
+    cf <- numeric(nrow(s))
+    for (d in 0:19) {
+      cf <- cf + closed_form_2cmt_oral(
+        s$time - d * 12, row$dose_mg, p$ka, p$vc, p$vp, p$q, p$cl, tlag_val
+      )
+    }
+  }
+  mask <- cf > 1e-4 * max(cf)
+  max_rel_err <- max(abs(s$Cc[mask] / cf[mask] - 1))
+  stopifnot(max_rel_err < 1e-6)
+
+  gate_rows[[i]] <- tibble::tibble(
+    model = row$model,
+    v3_v2 = p$vp / p$vc,
+    q_cl = p$q / p$cl,
+    k23 = p$q / p$vc,
+    k32 = p$q / p$vp,
+    kel = p$cl / p$vc,
+    max_rel_err = max_rel_err
+  )
+  sim_list[[i]] <- s
+}
+
+sim_all <- dplyr::bind_rows(sim_list)
+gate_tbl <- dplyr::bind_rows(gate_rows)
+
+gate_tbl |>
+  dplyr::mutate(max_rel_err_chr = sprintf("%.2e", max_rel_err)) |>
+  dplyr::select(model, v3_v2, q_cl, k23, k32, kel, max_rel_err_chr) |>
+  dplyr::rename(
+    "Model"               = model,
+    "V3/V2"               = v3_v2,
+    "Q/CL"                = q_cl,
+    "k23 (1/h)"           = k23,
+    "k32 (1/h)"           = k32,
+    "kel (1/h)"           = kel,
+    "ODE vs analytic err" = max_rel_err_chr
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Derived disposition ratios, micro-constants (matching Tables 1-3 of Li 2020), and ODE vs closed-form maximum relative error."
+  )
+```
+
+# Replicate published figures
+
+## Figure 2: Cyclosporine (300 and 400 mg) versus Voclosporin (4.5 mg/kg)
+
+Replicates Figure 2 of Li et al. (2020), comparing plasma concentration-time
+profiles at comparable nominal doses (300-400 mg) on linear (A) and semi-log
+(B) scales. Note that `Li_2020_voclosporin_4p5mgkg` (315 mg in a 70 kg adult)
+produces the exact same concentration-time curve as the Table 1 75 kg scaling
+(337.5 mg), because dose, volumes, and clearances scale identically with body
+weight.
+
+```{r figure-2}
+fig2_df <- sim_all |>
+  dplyr::filter(model %in% c(
+    "Li_2020_cyclosporine_300mg",
+    "Li_2020_cyclosporine_400mg",
+    "Li_2020_voclosporin_4p5mgkg"
+  )) |>
+  dplyr::mutate(
+    label = factor(
+      dplyr::case_when(
+        model == "Li_2020_cyclosporine_300mg" ~ "Cyclosporine (300 mg)",
+        model == "Li_2020_cyclosporine_400mg" ~ "Cyclosporine (400 mg)",
+        TRUE ~ "Voclosporin (4.5 mg/kg)"
+      ),
+      levels = c("Cyclosporine (300 mg)", "Cyclosporine (400 mg)", "Voclosporin (4.5 mg/kg)")
+    )
+  )
+
+ggplot(fig2_df, aes(x = time, y = Cc, colour = label)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (ng/mL)",
+    colour = NULL,
+    title = "Figure 2A - Cyclosporine (300, 400 mg) vs Voclosporin (4.5 mg/kg), linear scale",
+    caption = "Replicates Figure 2A of Li et al. (2020)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+ggplot(fig2_df |> dplyr::filter(Cc >= 5), aes(x = time, y = Cc, colour = label)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (ng/mL)",
+    colour = NULL,
+    title = "Figure 2B - Cyclosporine (300, 400 mg) vs Voclosporin (4.5 mg/kg), semi-log scale",
+    caption = "Replicates Figure 2B of Li et al. (2020)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 3: Single doses of voclosporin (0.25 to 4.5 mg/kg)
+
+Replicates Figure 3 of Li et al. (2020), illustrating the pronounced
+dose-dependent non-linearity of voclosporin across 0.25, 0.4 (Day 1), 0.5, 1.5,
+3, and 4.5 mg/kg on linear (A) and semi-log (B) scales.
+
+```{r figure-3}
+fig3_df <- sim_all |>
+  dplyr::filter(
+    drug == "Voclosporin",
+    regimen_type == "sd"
+  ) |>
+  dplyr::mutate(
+    label = factor(
+      dplyr::case_when(
+        model == "Li_2020_voclosporin_0p25mgkg"     ~ "0.25 mg/kg",
+        model == "Li_2020_voclosporin_0p4mgkg_day1" ~ "0.4 mg/kg (Day 1)",
+        model == "Li_2020_voclosporin_0p5mgkg"      ~ "0.5 mg/kg",
+        model == "Li_2020_voclosporin_1p5mgkg"      ~ "1.5 mg/kg",
+        model == "Li_2020_voclosporin_3mgkg"        ~ "3 mg/kg",
+        TRUE                                        ~ "4.5 mg/kg"
+      ),
+      levels = c("0.25 mg/kg", "0.4 mg/kg (Day 1)", "0.5 mg/kg", "1.5 mg/kg", "3 mg/kg", "4.5 mg/kg")
+    )
+  )
+
+ggplot(fig3_df, aes(x = time, y = Cc, colour = label)) +
+  geom_line(linewidth = 0.85) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (ng/mL)",
+    colour = "Voclosporin dose",
+    title = "Figure 3A - Single doses of voclosporin, linear scale",
+    caption = "Replicates Figure 3A of Li et al. (2020)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+ggplot(fig3_df |> dplyr::filter(Cc >= 0.5), aes(x = time, y = Cc, colour = label)) +
+  geom_line(linewidth = 0.85) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (ng/mL)",
+    colour = "Voclosporin dose",
+    title = "Figure 3B - Single doses of voclosporin, semi-log scale",
+    caption = "Replicates Figure 3B of Li et al. (2020)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 4: Single doses of cyclosporine (300 to 1400 mg)
+
+Replicates Figure 4 of Li et al. (2020) across the five single oral doses of
+cyclosporine (300 and 400 mg newer formulations; 350, 700, and 1400 mg older
+drinking-solution formulation) on linear (A) and semi-log (B) scales.
+
+```{r figure-4}
+fig4_df <- sim_all |>
+  dplyr::filter(drug == "Cyclosporine") |>
+  dplyr::mutate(
+    label = factor(
+      dplyr::case_when(
+        model == "Li_2020_cyclosporine_300mg"  ~ "300 mg",
+        model == "Li_2020_cyclosporine_350mg"  ~ "350 mg",
+        model == "Li_2020_cyclosporine_400mg"  ~ "400 mg",
+        model == "Li_2020_cyclosporine_700mg"  ~ "700 mg",
+        TRUE                                   ~ "1400 mg"
+      ),
+      levels = c("300 mg", "350 mg", "400 mg", "700 mg", "1400 mg")
+    )
+  )
+
+ggplot(fig4_df, aes(x = time, y = Cc, colour = label)) +
+  geom_line(linewidth = 0.85) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (ng/mL)",
+    colour = "Cyclosporine dose",
+    title = "Figure 4A - Single doses of cyclosporine, linear scale",
+    caption = "Replicates Figure 4A of Li et al. (2020)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+ggplot(fig4_df |> dplyr::filter(Cc >= 5), aes(x = time, y = Cc, colour = label)) +
+  geom_line(linewidth = 0.85) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (ng/mL)",
+    colour = "Cyclosporine dose",
+    title = "Figure 4B - Single doses of cyclosporine, semi-log scale",
+    caption = "Replicates Figure 4B of Li et al. (2020)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 5: Single (Day 1) and multiple (Day 10) doses of voclosporin 0.4 mg/kg
+
+Replicates Figure 5 of Li et al. (2020), comparing Day 1 single-dose and Day 10
+steady-state (30 mg every 12 h in a 75 kg subject) voclosporin profiles over
+0-12 h post-dose. Because the peripheral volume triples from 167.3 L on Day 1
+to 502.5 L on Day 10 while `CL/F` is nearly unchanged (68.7 vs 65.6 L/h),
+steady-state trough concentration rises to `r round(sim_all$Cc[sim_all$model == "Li_2020_voclosporin_0p4mgkg_day10" & sim_all$time == 228], 1)` ng/mL
+and the post-peak decline flattens relative to Day 1.
+
+```{r figure-5}
+fig5_df <- sim_all |>
+  dplyr::filter(model %in% c(
+    "Li_2020_voclosporin_0p4mgkg_day1",
+    "Li_2020_voclosporin_0p4mgkg_day10"
+  )) |>
+  dplyr::mutate(
+    t_post = ifelse(model == "Li_2020_voclosporin_0p4mgkg_day10", time - 228, time),
+    label = factor(
+      ifelse(model == "Li_2020_voclosporin_0p4mgkg_day1", "Day 1", "Day 10"),
+      levels = c("Day 1", "Day 10")
+    )
+  )
+
+ggplot(fig5_df, aes(x = t_post, y = Cc, colour = label)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Concentration (ng/mL)",
+    colour = NULL,
+    title = "Figure 5A - Voclosporin 0.4 mg/kg Day 1 vs Day 10, linear scale",
+    caption = "Replicates Figure 5A of Li et al. (2020)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+
+ggplot(fig5_df |> dplyr::filter(Cc >= 2), aes(x = t_post, y = Cc, colour = label)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)",
+    y = "Concentration (ng/mL)",
+    colour = NULL,
+    title = "Figure 5B - Voclosporin 0.4 mg/kg Day 1 vs Day 10, semi-log scale",
+    caption = "Replicates Figure 5B of Li et al. (2020)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+# PKNCA validation
+
+Non-compartmental parameters are computed with `PKNCA` for all 12 arms, using
+separate single-dose (`0` to `Inf`) and Day 10 steady-state (`228` to `240` h)
+intervals with explicit unit declarations (`concu = "ng/mL"`, `timeu = "h"`,
+`doseu = "mg"`).
+
+```{r pknca}
+# 1. Single-dose arms (11 arms: 5 VCS SAD + VCS 0.4 mg/kg Day 1 + 5 CsA SD)
+sim_sd_nca <- sim_all |>
+  dplyr::filter(regimen_type == "sd", !is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (Cc = 0 pre-dose for extravascular dosing)
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd <- events_all |>
+  dplyr::filter(evid == 1L, treatment %in% unique(sim_sd_nca$treatment)) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd))
+
+# 2. Day 10 steady-state arm (VCS 0.4 mg/kg q12h, final interval 228-240 h)
+sim_ss_nca <- sim_all |>
+  dplyr::filter(regimen_type == "ss", !is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_ss <- events_all |>
+  dplyr::filter(evid == 1L, treatment == "VCS 0.4 mg/kg Day 10") |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_ss_obj <- PKNCA::PKNCAconc(
+  sim_ss_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_ss_obj <- PKNCA::PKNCAdose(
+  dose_ss,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 228,
+  end     = 240,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  clast.obs = TRUE
+)
+
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_ss_obj, dose_ss_obj, intervals = intervals_ss))
+
+# Combine full PKNCA summary table across all 12 arms
+nca_summary_tbl <- dplyr::bind_rows(
+  as.data.frame(nca_sd$result),
+  as.data.frame(nca_ss$result)
+) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = model_spec$regimen)
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_summary_tbl |>
+  dplyr::rename(
+    "Treatment"            = treatment,
+    "Cmax (ng/mL)"         = cmax,
+    "Tmax (h)"             = tmax,
+    "AUClast (ng*h/mL)"    = auclast,
+    "AUC0-inf (ng*h/mL)"   = aucinf.obs,
+    "Half-life (h)"        = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated PKNCA summary across all 12 Li (2020) models (Day 10 parameters evaluated over the 12 h steady-state interval 228-240 h)."
+  )
+```
+
+## Comparison against published NCA
+
+The published non-compartmental `Cmax` and `AUC` values from Tables 1, 2, and 3
+of Li et al. (2020) are compared side by side against the simulated PKNCA
+estimates. For cyclosporine 300 mg and 400 mg, Table 2 transposes the `Cmax`
+and `AUC` rows relative to Table 1; the correctly ordered Table 1 values are
+used as the reference below. For single-dose arms, the published `AUC` is
+compared against simulated `AUC0-inf (obs)`; for Day 10 steady-state
+voclosporin (0.4 mg/kg q12h), the published dosing-interval `AUC` is compared
+against simulated `AUC0-12,ss` (`auclast` over 228-240 h).
+
+```{r nca_compare}
+sim_combined <- dplyr::bind_rows(
+  as.data.frame(nca_sd$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES),
+  as.data.frame(nca_ss$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+    dplyr::select(treatment, PPTESTCD, PPORRES)
+)
+
+published_long <- tibble::tribble(
+  ~treatment,             ~PPTESTCD,    ~PPORRES,
+  "VCS 0.25 mg/kg SD",    "cmax",          32.0,
+  "VCS 0.25 mg/kg SD",    "aucinf.obs",   142.9,
+  "VCS 0.5 mg/kg SD",     "cmax",          77.0,
+  "VCS 0.5 mg/kg SD",     "aucinf.obs",   354.4,
+  "VCS 1.5 mg/kg SD",     "cmax",         459.0,
+  "VCS 1.5 mg/kg SD",     "aucinf.obs",  2166.5,
+  "VCS 3 mg/kg SD",       "cmax",         874.9,
+  "VCS 3 mg/kg SD",       "aucinf.obs",  5079.6,
+  "VCS 4.5 mg/kg SD",     "cmax",         955.5,
+  "VCS 4.5 mg/kg SD",     "aucinf.obs",  7693.6,
+  "VCS 0.4 mg/kg Day 1",  "cmax",         122.0,
+  "VCS 0.4 mg/kg Day 1",  "aucinf.obs",   445.0,
+  "VCS 0.4 mg/kg Day 10", "cmax",         142.0,
+  "VCS 0.4 mg/kg Day 10", "auclast",      576.0,
+  "CsA 300 mg SD",        "cmax",        1340.0,
+  "CsA 300 mg SD",        "aucinf.obs",  7043.0,
+  "CsA 350 mg SD",        "cmax",        1430.0,
+  "CsA 350 mg SD",        "aucinf.obs",  7727.0,
+  "CsA 400 mg SD",        "cmax",        1504.0,
+  "CsA 400 mg SD",        "aucinf.obs",  7825.0,
+  "CsA 700 mg SD",        "cmax",        1559.0,
+  "CsA 700 mg SD",        "aucinf.obs",  9241.0,
+  "CsA 1400 mg SD",       "cmax",        2279.0,
+  "CsA 1400 mg SD",       "aucinf.obs", 20476.0
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_combined,
+  reference     = published_long,
+  by            = "treatment",
+  units         = c(
+    cmax       = "ng/mL",
+    aucinf.obs = "ng*h/mL",
+    auclast    = "ng*h/mL"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated vs. published NCA across all 12 Li (2020) models.",
+    attr(cmp, "footnote")
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+Ten of the twelve `AUC` comparisons agree with published NCA within 16% (and
+all five single-ascending-dose voclosporin `AUC0-inf` values agree within
+0.3-10.4%). Every row flagged with `*` (>20% discrepancy) reflects a documented
+difference between the published WinNonlin NCA summary and the published NONMEM
+compartmental fit rather than a transcription error:
+
+1. **Cyclosporine 350 mg (`Cmax` -36.6%, `AUC0-inf` -26.9%):** Table 2 reports
+   an NCA `CL/F` of 41.8 L/h (`AUC` = 7727 ng*h/mL) alongside a NONMEM
+   compartmental `CL/F` of 62 L/h (`350,000 / 62 = 5645` ng*h/mL), so the
+   printed compartmental clearance itself accounts for the entire 27% AUC
+   offset.
+2. **Voclosporin 0.4 mg/kg Day 10 (`Cmax` -22.6%, `AUClast` -20.6%):** Table 3
+   prints NCA `Cmax` = 142 ng/mL and `AUC` = 576 ng*h/mL, whereas the plotted
+   Day 10 curve in Figure 5 peaks near 98 ng/mL (with an observed 0-12 h area
+   near 450 ng*h/mL) and the Table 3 compartmental `CL/F` of 65.6 L/h fixes
+   steady-state `AUC0-12,ss` at `30,000 / 65.6 = 457.3` ng*h/mL and `Cmax` at
+   109.9 ng/mL.
+3. **Single-dose peak concentrations for voclosporin 3 mg/kg (-20.5%) and
+   cyclosporine 400, 700, and 1400 mg (-20.6% to -23.7%):** Two-compartment
+   first-order absorption models fitted to ln-transformed mean curves weight
+   the terminal phase equally with the sharp absorption peak, systematically
+   smoothing `Cmax` by ~20% below the discrete observed peak while matching
+   total `AUC0-inf` within 0.3-7.6%.
+
+# Assumptions and deviations
+
+* **12 independent models, no unified nonlinear model:** Li et al. (2020)
+  demonstrated dose- and time-dependent non-linearity by fitting separate
+  linear two-compartment models (`ADVAN4 TRANS4`) to each dose/day mean profile
+  rather than estimating a single pooled target-mediated or Michaelis-Menten
+  model. All 12 independent fits are preserved as 12 `.R` files tied to this
+  single article.
+* **No between-subject variability and unreported residual error:** Because
+  each model was fitted to a single digitized mean curve, no IIV (`$OMEGA`) was
+  estimated. Methods notes that concentrations were natural-log transformed
+  prior to fitting in NONMEM (additive on the log scale maps to proportional
+  residual error in linear space), but no residual error magnitude was printed;
+  `propSd` is therefore encoded as `fixed(0)`.
+* **Reference body weight scaling for voclosporin:** Voclosporin doses were
+  administered in `mg/kg`, and Li et al. (2020) multiplied the per-kg volumes
+  and clearances by a nominal adult weight: 70 kg in Table 2 (footnote a) and
+  75 kg in Table 1 and Table 3. `WT` was not estimated as a covariate and is
+  recorded in `covariatesDataExcluded`. For `Li_2020_voclosporin_4p5mgkg`,
+  Table 2's 70 kg parameterization (`V2/F = 225 L`, `V3/F = 253 L`,
+  `Q/F = 14.6 L/h`, `CL/F = 40.2 L/h`) is used for consistency across the five
+  single ascending doses; Table 1's 75 kg numbers (`241.5`, `271.5`, `15.6`,
+  `43.05`) are exact 75/70 multiples and yield identical concentrations for a
+  4.5 mg/kg dose.
+* **Absorption lag time (`Tlag`):** Included (`ltlag` with `alag(depot) <-
+  tlag`) for the four fits where Li et al. (2020) printed a non-blank `Tlag`
+  (cyclosporine 300 mg = 0.45 h and 400 mg = 0.40 h in Table 1; voclosporin
+  0.4 mg/kg Day 1 and Day 10 = 0.458 h in Table 3), and omitted where `Tlag`
+  was blank or absent (voclosporin single doses in Table 2 and cyclosporine
+  drinking-solution doses in Table 2), consistent with the immediate early rise
+  seen in Figures 3B and 4B.
+* **Source-table typographical quirks noted without tuning:**
+  * Table 2 swaps the NCA `Cmax` and `AUC` cells for cyclosporine 300 mg
+    (`7043` / `1340`) and 400 mg (`7825` / `1504`); Table 1 prints them in the
+    correct rows (`Cmax` 1340 and 1504 ng/mL; `AUC` 7043 and 7825 ng*h/mL).
+  * Table 2 NCA `CL/F` and `V/F` rows for voclosporin reflect a 75 kg subject
+    (`V/F = 1200 L = 16 L/kg * 75 kg` as in Table 1), whereas the Compartmental
+    Analysis rows reflect the 70 kg subject named in footnote a.
+  * Table 3 footnote a cites reference 12 (Groll 2017, a cyclosporine study),
+    whereas Methods identifies the 0.4 mg/kg multiple-dose voclosporin data as
+    coming from the organ-impairment control cohort (Ling et al. 2013,
+    reference 11).
+  * Table 3 Day 10 NCA (`Cmax = 142 ng/mL`, `AUC = 576 ng*h/mL`) and Table 2
+    cyclosporine 350 mg NCA (`CL/F = 41.8 L/h`) diverge from the corresponding
+    compartmental parameter estimates as detailed in the NCA comparison above;
+    no parameter was tuned.
+* **Assay specimen label:** Li et al. (2020) consistently describes the
+  digitized profiles as "plasma concentration-time data" throughout Abstract,
+  Methods, Results, and Tables 1-3, so `compartmentData$central$specimen` is
+  set to `"plasma"` to match the source text (even though several original
+  calcineurin-inhibitor clinical trials assayed whole blood).
+* **Erratum / correction provenance:** The PMC open-access JATS XML record
+  (`PMC7335848`, version 1, `doi:10.2147/CPAA.S255789`) carries no published
+  erratum or correction notice as of this extraction.

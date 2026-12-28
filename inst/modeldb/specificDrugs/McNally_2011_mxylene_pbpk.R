@@ -150,10 +150,10 @@ McNally_2011_mxylene_pbpk <- function() {
     fq_liver <- fixed(0.25); label("Liver blood flow, fraction of cardiac output (fraction)") # Table 1, QliC
 
     # --- Tissue masses, fraction of body mass ---------------------------------
-    fv_rapidly_perfused <- fixed(0.09); label("Rapidly perfused tissue mass, fraction of body mass (fraction)") # Table 1, VrpdC
-    fv_slowly_perfused <- fixed(0.604); label("Slowly perfused tissue mass, fraction of body mass (fraction)") # Table 1, VspdC
-    fv_fat <- fixed(0.19); label("Adipose mass, fraction of body mass (fraction)") # Table 1, VfaC
-    fv_liver <- fixed(0.0257); label("Liver mass, fraction of body mass (fraction)") # Table 1, VliC
+    fvol_rapidly_perfused <- fixed(0.09); label("Rapidly perfused tissue mass, fraction of body mass (fraction)") # Table 1, VrpdC
+    fvol_slowly_perfused <- fixed(0.604); label("Slowly perfused tissue mass, fraction of body mass (fraction)") # Table 1, VspdC
+    fvol_fat <- fixed(0.19); label("Adipose mass, fraction of body mass (fraction)") # Table 1, VfaC
+    fvol_liver <- fixed(0.0257); label("Liver mass, fraction of body mass (fraction)") # Table 1, VliC
 
     # --- Partition coefficients (tissue:air and blood:air) -------------------
     pc_blood_air <- fixed(19); label("Blood:air partition coefficient (unitless)") # Table 1, Pba
@@ -203,11 +203,11 @@ McNally_2011_mxylene_pbpk <- function() {
     q_fat <- fq_fat / fq_total * qc
     q_liver <- fq_liver / fq_total * qc
 
-    fv_total <- fv_rapidly_perfused + fv_slowly_perfused + fv_fat + fv_liver # CSL, vti
-    v_rapidly_perfused <- fv_rapidly_perfused / fv_total * WT
-    v_slowly_perfused <- fv_slowly_perfused / fv_total * WT
-    v_fat <- fv_fat / fv_total * WT
-    v_liver <- fv_liver * WT
+    fv_total <- fvol_rapidly_perfused + fvol_slowly_perfused + fvol_fat + fvol_liver # CSL, vti
+    v_rapidly_perfused <- fvol_rapidly_perfused / fv_total * WT
+    v_slowly_perfused <- fvol_slowly_perfused / fv_total * WT
+    v_fat <- fvol_fat / fv_total * WT
+    v_liver <- fvol_liver * WT
 
     # Tissue:blood partition coefficients from tissue:air / blood:air
     pc_rapidly_perfused <- pc_rapidly_perfused_air / pc_blood_air

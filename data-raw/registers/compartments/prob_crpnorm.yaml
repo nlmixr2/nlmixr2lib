@@ -1,0 +1,19 @@
+names:
+- prob_crpnorm
+role: 'Probability (0..1) that a patient''s serum C-reactive protein (CRP) is within
+  the normal range at a landmark visit, in a static logistic exposure-response model.
+  A biochemical endpoint alone: no symptom or endoscopic criterion is part of it.'
+source_aliases:
+- alias: CRPFL2
+  note: '`CRPFL2`, `C-reactive protein normalization (less than 10 mg/L) at week 54`
+    -- Mould 2026 Figure 1B and Supplementary Table 2.'
+  from: header
+example_models: Mould_2026_infliximab_crpnorm.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Record
+  the CRP threshold per model**: the founding model uses < 10 mg/L, whereas biochemical-remission
+  definitions elsewhere use thresholds as low as 3 or 5 mg/L, so rates under different
+  thresholds are not comparable. Distinct from `prob_clinbiorem`, which also requires
+  clinical remission, and from the covariate `CRP`, which carries a measured CRP value
+  as model input.'
+gloss: canonical C-reactive-protein-normalisation probability output
+section: Paper-specific PD-endpoint output states

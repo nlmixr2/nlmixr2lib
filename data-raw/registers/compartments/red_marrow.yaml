@@ -1,0 +1,17 @@
+names:
+- red_marrow
+role: Bare red-marrow tissue compartment in whole-body PBPK extractions that split
+  bone marrow into its red (haematopoietic, highly perfused) and yellow (adipose-rich,
+  poorly perfused) fractions, as the GastroPlus default physiologies do. Total tissue
+  (well-stirred) drug amount; perfused from `arterial` and drained to `venous`.
+example_models:
+- Tan_2021_cefadroxil_mouse_pbpk.R
+- Tan_2021_cefadroxil_rat_pbpk.R
+- Tan_2021_cefadroxil_human_pbpk.R
+notes: 'Use `bonemarrow` when a model carries a single undivided marrow pool. Use
+  `red_marrow` and `yellow_marrow` together when the source resolves the two fractions;
+  they differ several-fold in perfusion per unit volume (Tan 2021 mouse: 0.0163 vs
+  0.0016 mL/s per mL) and usually in partition coefficient, so neither is an alias
+  of `bonemarrow`.'
+gloss: canonical bare red (haematopoietic) bone-marrow compartment
+section: Paper-specific PD-endpoint output states

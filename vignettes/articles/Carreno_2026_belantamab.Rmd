@@ -473,7 +473,7 @@ cohort_bvd <- make_cohort(n_pat, list(
 ))
 eta_kva <- draw_eta(mod_kva, n_pat)
 eta_pk <- eta_kva[, c("etalcl", "etalvc", "etalq", "etalvp", "etacl_time_max", "etalcl_t50")]
-mp_names <- c("etalkg", "etalkd", "etallambda", "etalslope", "etala50")
+mp_names <- c("etalkgrow", "etalkd", "etallambda", "etalslope", "etala50")
 eta_mp_bvd <- draw_eta(mod_bvd, n_pat)[, mp_names]
 
 n_cyc_bvd <- ceiling(50 * 30.4375 / 21)
