@@ -124,6 +124,7 @@ example_models:
 - Sun_2026_enrofloxacin_chicken.R
 - Li_2026_adalimumab.R
 - Segal_2025_diazepam.R
+- Cascino_2022_diazepam.R
 - Badawi_2024_venetoclax.R
 - Chen_2023_posaconazole.R
 - Song_2014_edoxaban.R

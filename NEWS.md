@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ho 2022 morphine ([doi:10.1002/jcph.2105](https://doi.org/10.1002/jcph.2105)) -- ex vivo human term placental cotyledon perfusion.
+- Add Cascino 2022 diazepam nasal spray ([doi:10.1111/epi.17249](https://doi.org/10.1111/epi.17249)) -- healthy adults and patients with epilepsy aged 6-59 years.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -1,0 +1,371 @@
+---
+title: "Diazepam nasal spray (Cascino 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Diazepam nasal spray (Cascino 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Cascino_2022_diazepam"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Cascino_2022_diazepam"))$description`
+* Article: <https://doi.org/10.1111/epi.17249> (open access)
+
+Cascino 2022 combines a long-term safety analysis of second doses of
+diazepam nasal spray (Valtoco) given within 4 h of the first with a
+population PK model built on three phase 1 studies. The model has two
+compartments, first-order absorption from the nasal depot, first-order
+elimination and allometric body-weight scaling. It was used to simulate a
+second 20-mg dose given 1 min to 4 h after the first.
+
+Cascino 2022 prints the model structure and the IIV, but not the typical
+values. The same authors reprinted the final estimates of this model in
+Supplementary Table S1 of Segal 2025 (Epilepsia 66:3231), column
+'Original model, ages 6-59 (N=126)'. Its five IIV values are identical to
+those in Cascino 2022 Results, which confirms that it is the same fit. The
+packaged model uses that column. The re-estimation of Segal 2025, with 2-5
+year-olds added, is packaged separately as `Segal_2025_diazepam`.
+
+# Population
+
+The PK dataset holds 126 participants (Cascino 2022 Table 3): 78 healthy
+adult volunteers (45 male, 33 female; median age 36 years, range 18-55;
+median weight 85 kg, range 52-109) from two crossover studies, and 48
+patients with epilepsy (22 male, 26 female; median age 27.5 years, range
+6-59; median weight 67.6 kg, range 18.6-106) studied during seizure and
+non-seizure periods. Doses were 5, 10, 15 or 20 mg, chosen by age and weight
+(0.3 mg/kg at 6-11 years, 0.2 mg/kg at 12 years and older). One healthy
+volunteer period gave 2 x 10 mg 4 h apart.
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Cascino_2022_diazepam"))$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Two-compartment model, first-order absorption and elimination | -- | Cascino 2022 Results 'Population pharmacokinetic model' |
+| Allometric weight covariate | -- | Cascino 2022 Results; equations in Segal 2025 Table S1 |
+| `lka` (ka) | 0.572 1/h | Segal 2025 Table S1, original model |
+| `lcl` (CL/F at 70 kg) | 2.25 L/h | Segal 2025 Table S1, original model |
+| `lvc` (V2/F at 70 kg) | 49.2 L | Segal 2025 Table S1, original model |
+| `lvp` (V3/F at 70 kg) | 173 L | Segal 2025 Table S1, original model |
+| `lq` (Q/F at 70 kg) | 26.5 L/h | Segal 2025 Table S1, original model |
+| `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Segal 2025 Table S1 equations for CL/F and Q/F |
+| `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Segal 2025 Table S1 equations for V2/F and V3/F |
+| `etalka` | 36.2 %CV -> 0.12314 | Cascino 2022 Results (same in Table S1) |
+| `etalcl` | 41.8 %CV -> 0.16103 | Cascino 2022 Results (same in Table S1) |
+| `etalvc` | 45.5 %CV -> 0.18816 | Cascino 2022 Results (same in Table S1) |
+| `etalvp` | 47.1 %CV -> 0.20036 | Cascino 2022 Results (same in Table S1) |
+| `etalq` | 66.2 %CV -> 0.36342 | Cascino 2022 Results (same in Table S1) |
+| `e_dis_healthy_ka` (healthy-volunteer effect on log ka) | 0 (fixed) | named in Cascino 2022 Results; value not reported |
+| `addSd`, `propSd` | 0 (fixed) | not reported |
+| `Cc = central / vc * 1000` | mg/L to ng/mL | units |
+
+# Event-table helper
+
+All simulations here are of patients with epilepsy (`DIS_HEALTHY = 0`), as in
+the paper's figures. A second dose, when present, goes into the same depot.
+
+```{r helper}
+make_events <- function(n, dose, wt, interval = NA_real_, times,
+                        regimen, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- data.frame(id = ids, time = 0, evid = 1L, amt = dose, cmt = "depot")
+  if (!is.na(interval)) {
+    doses <- rbind(doses,
+      data.frame(id = ids, time = interval, evid = 1L, amt = dose, cmt = "depot"))
+  }
+  obs <- expand.grid(id = ids, time = times)
+  obs$evid <- 0L
+  obs$amt <- 0
+  obs$cmt <- "central"
+  ev <- rbind(doses, obs)
+  ev$WT <- wt
+  ev$DIS_HEALTHY <- 0L
+  ev$regimen <- regimen
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+mod <- readModelDb("Cascino_2022_diazepam")
+```
+
+# Figure 2: typical concentration-time profiles
+
+Figure 2 shows model-predicted profiles over 12 h for three typical patients
+(A: 5 mg, 20 kg; B: 20 mg, 90 kg; C: 10 mg, 28 kg), after a single dose and
+after a second equal dose 1 min to 4 h after the first. The values below were
+read off the figure by the maintainers: the single-dose peak, its time, and
+the 12-h concentration after one dose and after a second dose at 1 min.
+
+```{r fig2}
+fig2 <- tibble::tribble(
+  ~panel,          ~dose, ~WT, ~cmax_pub, ~tmax_pub, ~c12_pub, ~c12_2x_pub,
+  "A: 5 mg, 20 kg",  5,   20,  88,        2.7,       64.5,     129,
+  "B: 20 mg, 90 kg", 20,  90,  96,        3.0,       62,       124,
+  "C: 10 mg, 28 kg", 10,  28,  132,       2.8,       94,       188
+)
+intervals <- c("Single dose" = NA, "1 min" = 1 / 60, "10 min" = 10 / 60,
+               "0.5 h" = 0.5, "1 h" = 1, "2 h" = 2, "3 h" = 3, "4 h" = 4)
+fig2_events <- list()
+k <- 0L
+for (i in seq_len(nrow(fig2))) {
+  for (j in seq_along(intervals)) {
+    ev <- make_events(1L, fig2$dose[i], fig2$WT[i], intervals[[j]],
+      times = seq(0, 12, by = 0.05), regimen = names(intervals)[j],
+      id_offset = k)
+    ev$panel <- fig2$panel[i]
+    fig2_events[[length(fig2_events) + 1L]] <- ev
+    k <- k + 1L
+  }
+}
+fig2_events <- bind_rows(fig2_events)
+sim_fig2 <- rxode2::rxSolve(rxode2::zeroRe(mod), events = fig2_events,
+  keep = c("panel", "regimen")) |> as.data.frame()
+stopifnot(!anyNA(sim_fig2$Cc))
+
+sim_fig2$regimen <- factor(sim_fig2$regimen, levels = names(intervals))
+ggplot(sim_fig2, aes(time, Cc, colour = regimen)) +
+  geom_line() +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Time (h)", y = "Diazepam Cc (ng/mL)", colour = NULL,
+       title = "Typical-patient profiles, single dose and second dose",
+       caption = "Replicates Figure 2 of Cascino 2022.")
+```
+
+```{r fig2-compare}
+fig2_cmp <- sim_fig2 |>
+  group_by(panel) |>
+  summarise(
+    cmax_sim = max(Cc[regimen == "Single dose"]),
+    tmax_sim = time[regimen == "Single dose"][which.max(Cc[regimen == "Single dose"])],
+    c12_sim = Cc[regimen == "Single dose" & time == 12],
+    c12_2x_sim = Cc[regimen == "1 min" & time == 12],
+    .groups = "drop"
+  ) |>
+  inner_join(fig2, by = "panel")
+fig2_cmp |>
+  select(panel, c12_pub, c12_sim, c12_2x_pub, c12_2x_sim,
+         cmax_pub, cmax_sim, tmax_pub, tmax_sim) |>
+  dplyr::rename(
+    "Typical patient" = panel,
+    "C12 single, published" = c12_pub, "C12 single, simulated" = c12_sim,
+    "C12 2 doses (1 min), published" = c12_2x_pub,
+    "C12 2 doses (1 min), simulated" = c12_2x_sim,
+    "Cmax single, published" = cmax_pub, "Cmax single, simulated" = cmax_sim,
+    "Tmax single, published (h)" = tmax_pub, "Tmax single, simulated (h)" = tmax_sim
+  ) |>
+  knitr::kable(digits = 1,
+    caption = "Typical-patient values vs. Cascino 2022 Figure 2 (ng/mL unless stated).")
+```
+
+The 12-h concentrations, set by CL/F, the volumes and the allometry, agree
+within a few percent after one dose and after two. The peak does not: the
+simulated single-dose Tmax is about 2 h against about 3 h in the figure, and
+Cmax is about 35% higher. This is the signature of a slower absorption in
+patients than the printed ka, i.e. of the patient effect on ka that the paper
+retained but did not print (see Assumptions and deviations).
+
+```{r fig2-check}
+stopifnot(
+  # Disposition: CL/F, V2/F, V3/F, Q/F and the allometry set C12.
+  all(abs(fig2_cmp$c12_sim / fig2_cmp$c12_pub - 1) < 0.15),
+  all(abs(fig2_cmp$c12_2x_sim / fig2_cmp$c12_2x_pub - 1) < 0.15)
+)
+```
+
+# Figure 1: Cmax after a second dose at different intervals
+
+Figure 1 shows box plots of model-predicted Cmax for 20 mg in patients aged
+12 years or older with a median weight of 90 kg, after a single dose and after
+a second dose at intervals from 1 min to 4 h. The paper used 250 simulated
+patients per regimen; 200 are used here. All patients weigh 90 kg, because
+the paper does not give the weight distribution it sampled.
+
+```{r fig1-sim}
+rxode2::rxSetSeed(20220330)
+n_arm <- 200L
+fig1_int <- c("1 min" = 1 / 60, "5 min" = 5 / 60, "10 min" = 10 / 60,
+              "0.5 h" = 0.5, "1 h" = 1, "2 h" = 2, "3 h" = 3, "4 h" = 4,
+              "Single dose" = NA)
+fig1_times <- sort(unique(c(seq(0, 12, by = 0.1), seq(12.5, 48, by = 0.5))))
+fig1_events <- bind_rows(lapply(seq_along(fig1_int), function(j) {
+  make_events(n_arm, 20, 90, fig1_int[[j]], times = fig1_times,
+    regimen = names(fig1_int)[j], id_offset = (j - 1L) * n_arm)
+}))
+stopifnot(!anyDuplicated(fig1_events[fig1_events$evid == 1 &
+  fig1_events$time == 0, "id"]))
+sim_fig1 <- rxode2::rxSolve(mod, events = fig1_events,
+  keep = c("regimen")) |> as.data.frame()
+stopifnot(
+  !anyNA(sim_fig1$Cc),
+  all(sim_fig1$Cc >= -1e-6 * max(sim_fig1$Cc))
+)
+```
+
+PKNCA computes Cmax, and AUC over 0-48 h, for each simulated patient, grouped
+by regimen.
+
+```{r fig1-nca, message = FALSE}
+conc_df <- sim_fig1 |>
+  select(id, time, Cc, regimen) |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup()
+dose_df <- fig1_events |>
+  filter(evid == 1) |>
+  select(id, time, amt, regimen)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_df, Cc ~ time | regimen + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id),
+  intervals = data.frame(start = 0, end = 48, cmax = TRUE, tmax = TRUE,
+                         auclast = TRUE)
+))
+nca_df <- as.data.frame(nca) |>
+  mutate(regimen = factor(regimen, levels = names(fig1_int)))
+
+ggplot(filter(nca_df, PPTESTCD == "cmax"), aes(regimen, PPORRES)) +
+  geom_boxplot(outlier.shape = NA, coef = 1.5) +
+  coord_cartesian(ylim = c(0, 1000)) +
+  labs(x = "Dosing interval", y = "Model-predicted Cmax (ng/mL)",
+       title = "Cmax after a second 20-mg dose, 90-kg patients",
+       caption = "Replicates Figure 1 of Cascino 2022.")
+```
+
+The published medians below were read off Figure 1 by the maintainers.
+
+```{r fig1-compare}
+fig1_pub <- tibble::tribble(
+  ~regimen,      ~cmax,
+  "1 min",       283,
+  "5 min",       288,
+  "10 min",      297,
+  "0.5 h",       255,
+  "1 h",         278,
+  "2 h",         270,
+  "3 h",         268,
+  "4 h",         263,
+  "Single dose", 130
+)
+sim_med <- nca_df |>
+  filter(PPTESTCD == "cmax") |>
+  group_by(regimen) |>
+  summarise(PPTESTCD = "cmax", PPORRES = median(PPORRES), .groups = "drop") |>
+  mutate(regimen = as.character(regimen))
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_med,
+  reference = fig1_pub,
+  by = "regimen",
+  units = c(cmax = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Median simulated Cmax vs. Cascino 2022 Figure 1 medians.",
+  "* differs from the reference by >20%."))
+```
+
+The paper states that a second dose raises Cmax by about 65% and mean AUC
+about twofold compared with a single dose.
+
+```{r fig1-ratios}
+ratios <- nca_df |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  group_by(regimen, PPTESTCD) |>
+  summarise(mean = mean(PPORRES), median = median(PPORRES), .groups = "drop")
+single <- ratios |> filter(regimen == "Single dose") |>
+  select(PPTESTCD, mean_1 = mean, median_1 = median)
+ratio_tab <- ratios |>
+  filter(regimen != "Single dose") |>
+  inner_join(single, by = "PPTESTCD") |>
+  mutate(mean_ratio = mean / mean_1, median_ratio = median / median_1) |>
+  select(regimen, PPTESTCD, mean_ratio, median_ratio)
+ratio_tab |>
+  dplyr::rename("Dosing interval" = regimen, "Parameter" = PPTESTCD,
+                "Mean ratio vs single dose" = mean_ratio,
+                "Median ratio vs single dose" = median_ratio) |>
+  knitr::kable(digits = 2,
+    caption = "Second-dose exposure relative to a single 20-mg dose (AUC over 0-48 h).")
+```
+
+```{r fig1-check}
+auc_ratio <- ratio_tab$mean_ratio[ratio_tab$PPTESTCD == "auclast"]
+cmax_med <- sim_med |> inner_join(fig1_pub, by = "regimen")
+stopifnot(
+  # Linear kinetics: a second equal dose doubles AUC. Each regimen is an
+  # independent random cohort, so the per-regimen ratio carries a few
+  # percent of sampling noise; assert the centre tightly and the envelope
+  # loosely.
+  abs(median(auc_ratio) - 2) < 0.1,
+  all(auc_ratio > 1.7 & auc_ratio < 2.3),
+  # The paper's central result: Cmax is similar across all intervals.
+  max(cmax_med$PPORRES[cmax_med$regimen != "Single dose"]) /
+    min(cmax_med$PPORRES[cmax_med$regimen != "Single dose"]) < 1.4,
+  # Median Cmax per regimen within 30% of Figure 1.
+  abs(median(cmax_med$PPORRES / cmax_med$cmax) - 1) < 0.3
+)
+```
+
+Mean AUC roughly doubles after a second dose, as the paper reports, and
+median Cmax is similar for every interval from 1 min to 4 h, which is the
+paper's main pharmacokinetic finding. The simulated medians sit below the
+Figure 1 medians for the second doses and close to them for the single dose.
+The interquartile range of Figure 1 is wider than simulated here, likely
+because the paper sampled body weight around its 90-kg median while all
+patients here weigh 90 kg. The simulated Cmax ratio falls from about 2 for
+second doses within 10 min to about 1.6 for a second dose at 4 h, when part of
+the first dose has already been eliminated; the paper's "approximately 65%"
+matches the 4-h interval of the current label, while its Figure 1 medians
+roughly double at every interval.
+
+# Assumptions and deviations
+
+* **Source of the typical values.** Cascino 2022 prints the structure and the
+  IIV but no typical values. The typical values are the 'Original model, ages
+  6-59 (N=126)' column of Segal 2025 Supplementary Table S1, by the same
+  group, whose IIV values match Cascino 2022 exactly. The allometric equations
+  and fixed exponents (0.75 on CL/F and Q/F, 1 on the volumes, reference
+  70 kg) are also taken from that table.
+* **Covariate on ka (unreported).** Cascino 2022 states that population
+  (healthy volunteer or patient) was included as a covariate on ka, but
+  prints no value, form or reference population, and the Table S1 equation
+  prints `ka = THETA_ka` with no covariate. The effect is kept in the model
+  structure as `e_dis_healthy_ka * DIS_HEALTHY` on log(ka) with the
+  coefficient fixed to 0, so predictions equal the model as printed and a
+  user can supply a value. Figure 2 suggests that the printed ka of
+  0.572 1/h is the healthy-volunteer value: disposition reproduces, but in
+  patients the model peaks about 1 h earlier and about 35% higher than the
+  figure. The maintainers did not fit a patient ka to the figures. Use the
+  model with caution for the first hours of the profile in patients.
+* **`DIS_HEALTHY` coding.** 1 = healthy adult volunteer, 0 = patient with
+  epilepsy. All simulations here use 0. With the coefficient fixed to 0 the
+  column has no effect, but it must be supplied.
+* **IIV conversion.** IIV is reported as %CV and converted to log-normal
+  variance as omega^2 = log(CV^2 + 1). No covariances are reported, so the
+  omega matrix is diagonal.
+* **Residual error.** The residual-error model and its magnitude are not
+  reported, so additive and proportional terms are both carried with `addSd`
+  and `propSd` fixed to 0 and simulations are noise-free. Supply values
+  before using the model to simulate observations.
+* **Bioavailability.** All parameters are apparent (/F) values for the
+  intranasal route. Bioavailability is not identified; doses go to `depot`
+  unscaled.
+* **Figure values.** Figure 1 medians and Figure 2 peaks and 12-h
+  concentrations were read off the published figures by the maintainers.
+  Figure 2 is treated as typical-value profiles; its caption says the
+  simulations used 250 patients per regimen without saying which summary is
+  plotted, and the median and mean of a 250-patient simulation are within a
+  few percent of the typical profile at 12 h.
+* **Figure 1 cohort.** 200 patients per regimen (the paper used 250), all at
+  90 kg.
+* **Errata.** No erratum or correction to Cascino 2022 was found in Europe
+  PMC (checked December 2026).
