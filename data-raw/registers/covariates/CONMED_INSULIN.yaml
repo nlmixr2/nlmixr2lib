@@ -1,0 +1,41 @@
+names:
+- CONMED_INSULIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is on background (exogenous) insulin therapy, 0 = not. Time-fixed
+  at baseline in the founding example ("insulin co-therapy at baseline"); permits
+  a time-varying form when a study tracks insulin start / stop, document per-model
+  via `covariateData[[CONMED_INSULIN]]$notes`.
+reference_category: 0 (no background insulin).
+source_aliases:
+- alias: INS
+  note: '`INS` (insulin co-therapy flag; do NOT confuse with the `INS` canonical,
+    which is a plasma insulin concentration time course), `PROG_INS`, `BASE_INS` (the
+    per-parameter switches built from it in Rascher 2025).'
+  from: header
+- alias: INS
+  note: '`INS` (insulin co-therapy flag; do NOT confuse with the `INS` canonical,
+    which is a plasma insulin concentration time course), `PROG_INS`, `BASE_INS` (the
+    per-parameter switches built from it in Rascher 2025).'
+  from: header
+- alias: PROG_INS
+  note: '`INS` (insulin co-therapy flag; do NOT confuse with the `INS` canonical,
+    which is a plasma insulin concentration time course), `PROG_INS`, `BASE_INS` (the
+    per-parameter switches built from it in Rascher 2025).'
+  from: header
+- alias: BASE_INS
+  note: '`INS` (insulin co-therapy flag; do NOT confuse with the `INS` canonical,
+    which is a plasma insulin concentration time course), `PROG_INS`, `BASE_INS` (the
+    per-parameter switches built from it in Rascher 2025).'
+  from: header
+example_models:
+- Rascher_2025_empagliflozin_hba1c.R
+- Goeyvaerts_2026_canagliflozin.R
+notes: Follows the `CONMED_<INN>` concomitant-medication pattern (`CONMED_METFORMIN`,
+  `CONMED_SULFONYLUREA`, `CONMED_PIOGLITAZONE`). A binary on / off indicator, distinct
+  from `INSDOSE_BL` (baseline total daily insulin DOSE in U/kg/day), `INSDT_CSII`
+  (insulin delivery device), `INS` / `INS_BL` (plasma insulin CONCENTRATION, a measured
+  biomarker).
+gloss: canonical for background insulin co-therapy indicator
+section: Concomitant / prior medication

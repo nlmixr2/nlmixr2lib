@@ -1,0 +1,547 @@
+---
+title: "Meropenem (Muro 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem (Muro 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Muro_2011_meropenem"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Muro_2011_meropenem"))$description`
+* Article: [J Clin Pharm Ther (2011) 36(2):230-236](https://doi.org/10.1111/j.1365-2710.2010.01171.x)
+
+# Population
+
+The model was developed from 68 serum meropenem concentrations collected from
+68 Japanese adult inpatients (47 male, 21 female; 30.9% female) treated at
+Iizuka Hospital (Fukuoka, Japan) between August 2007 and July 2008 (Table 1,
+p. 232). Blood samples were selected from routine clinical specimens obtained
+after the third dose interval of intravenous meropenem and assayed by HPLC-UV
+(LLOQ 0.1 ug/mL, CV < 1.30%; Methods, p. 231). Baseline demographics (Table 1,
+p. 232) were:
+
+* Age: mean 71.5 +/- 13.5 years, median 74.0 years (range 25-91 years)
+* Actual body weight: mean 52.1 +/- 13.9 kg, median 49.2 kg (range 30.7-107 kg)
+* Serum creatinine (SCR): mean 1.1 +/- 0.9 mg/dL, median 0.7 mg/dL (range 0.1-4.5 mg/dL)
+* Cockcroft-Gault creatinine clearance (CLCR): mean 65.5 +/- 55.8 mL/min, median 51.8 mL/min (range 8.8-406 mL/min)
+* Serum albumin: mean 2.4 +/- 0.6 g/dL, median 2.3 g/dL (range 1.1-4.0 g/dL)
+* Serum total protein: mean 5.5 +/- 0.9 g/dL, median 5.5 g/dL (range 3.6-8.2 g/dL)
+
+Seven covariates (gender, age, actual body weight, modified serum creatinine,
+modified Cockcroft-Gault creatinine clearance, serum albumin, and serum total
+protein) were screened on clearance by forward inclusion (P < 0.05) and
+backward elimination (P < 0.01) in NONMEM VI using the first-order (FO) method.
+Only modified serum creatinine (`mSCR`, with values below the hospital lower
+normal limit of 0.4 mg/dL floored to 0.4 mg/dL) was retained in the final
+model. Inter-individual variability on volume of distribution could not be
+estimated, so covariates on V were not tested.
+
+The same population summary is available programmatically via
+`readModelDb("Muro_2011_meropenem")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as in-file comments next to each
+`ini()` line in `inst/modeldb/specificDrugs/Muro_2011_meropenem.R` and
+collected below for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | `log(11.1)` (CL = 11.1 L/h; RSE 8.59%) | Table 3 (p. 233); final model equation (p. 234) |
+| `lvc` | `log(33.6)` (V = 33.6 L; RSE 12.1%) | Table 3 (p. 233); final model equation (p. 234) |
+| `e_creat_cl` | `fixed(-1)` (PWSCR = -1 Fixed; estimated -0.997, dOFV +0.001) | Table 2 & Table 3 (p. 233); Results (p. 234) |
+| `etalcl` | `0.240151` (`log(0.521^2 + 1)` from IIV CL = 52.1% CV; RSE 21.4%) | Methods Eq. 2 (p. 231); Table 3 (p. 233) |
+| `addSd` | `0.827` ug/mL (RSE 48.7%; bootstrap median 0.806, 95% CI 0.315-1.16) | Methods Eq. 3 (p. 231); Results & Table 3 (p. 233) |
+| `mscr <- max(CREAT, 0.4)` | Lower normal limit floor 0.4 mg/dL | Methods (p. 232); Table 2 footnote (p. 233); Results (p. 234) |
+| `cl <- exp(lcl + etalcl) * (mscr / 0.7)^e_creat_cl` | Median SCR reference = 0.7 mg/dL | Table 1 (p. 232); Table 2 (p. 233); Results (p. 234) |
+| `vc <- exp(lvc)` | No IIV on V | Results (p. 233); Discussion (p. 236) |
+| `d/dt(central) <- -kel * central` | One-compartment IV disposition (`kel = cl / vc`) | Results (p. 233) |
+| `Cc <- central / vc; Cc ~ add(addSd)` | Serum concentration (ug/mL = mg/L), additive residual error | Methods Eq. 3 (p. 231); Results (p. 233) |
+
+# Virtual cohort
+
+Original patient observations and per-patient dosing regimens were not
+published. To reproduce the published concentration range (Figure 1, 0-25 h
+post-dose after the third dose interval) and examine the renal-function
+covariate relationship (Figure 3), we construct:
+
+1. A steady-state population cohort (`n = 100` per dose regimen, 500 mg and
+   1000 mg IV infused over 0.5 h every 8 h, sampled after the third dosing
+   interval) with serum creatinine sampled from a truncated log-normal
+   distribution matching Table 1 (median ~0.7 mg/dL, range 0.1-4.5 mg/dL).
+2. A single-dose stratified cohort (`n = 100` per renal-function stratum,
+   500 mg IV infused over 0.5 h) at three fixed `CREAT` levels spanning the
+   Table 1 range: 0.3 mg/dL (below the 0.4 mg/dL hospital floor, so
+   `mSCR = 0.4` mg/dL), 0.7 mg/dL (cohort median), and 2.1 mg/dL (3x median,
+   moderate renal impairment).
+
+```{r cohort}
+set.seed(20110230)
+
+# Helper: build a steady-state IV infusion cohort (observed after the 3rd dose interval)
+make_ss_cohort <- function(n, dose_mg, id_offset = 0L, treatment_label) {
+  # Sample CREAT approximating Table 1 (median 0.7, range 0.1-4.5 mg/dL)
+  creat_vals <- pmin(pmax(rlnorm(n, meanlog = log(0.75), sdlog = 0.65), 0.1), 4.5)
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    CREAT = creat_vals,
+    treatment = treatment_label
+  )
+
+  # 4 doses q8h (0, 8, 16, 24 h), 0.5 h IV infusion; observe 24-48 h (0-24 h after 4th dose)
+  doses <- subj |>
+    tidyr::crossing(time = c(0, 8, 16, 24)) |>
+    mutate(amt = dose_mg, dur = 0.5, evid = 1L, cmt = "central")
+
+  obs_times <- c(24, 24.25, 24.5, 25, 26, 27, 28, 30, 32, 34, 36, 40, 44, 48)
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_ss <- dplyr::bind_rows(
+  make_ss_cohort(100L, dose_mg = 500,  id_offset =   0L, treatment_label = "500 mg q8h (0.5 h IV)"),
+  make_ss_cohort(100L, dose_mg = 1000, id_offset = 100L, treatment_label = "1000 mg q8h (0.5 h IV)")
+)
+stopifnot(!anyDuplicated(events_ss[, c("id", "time", "evid")]))
+
+# Helper: build a single-dose cohort stratified by fixed CREAT for PKNCA validation
+make_sd_stratum <- function(n, creat_val, id_offset = 0L, treatment_label) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    CREAT = creat_val,
+    treatment = treatment_label
+  )
+
+  doses <- subj |>
+    mutate(time = 0, amt = 500, dur = 0.5, evid = 1L, cmt = "central")
+
+  obs_times <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48)
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_sd <- dplyr::bind_rows(
+  make_sd_stratum(100L, creat_val = 0.3, id_offset =   0L, treatment_label = "SCR 0.3 mg/dL (mSCR = 0.4)"),
+  make_sd_stratum(100L, creat_val = 0.7, id_offset = 100L, treatment_label = "SCR 0.7 mg/dL (median)"),
+  make_sd_stratum(100L, creat_val = 2.1, id_offset = 200L, treatment_label = "SCR 2.1 mg/dL (3x median)")
+)
+stopifnot(!anyDuplicated(events_sd[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Muro_2011_meropenem")
+mod_typical <- mod |> rxode2::zeroRe()
+
+# Steady-state population simulation (after 3rd dosing interval)
+sim_ss <- rxode2::rxSolve(
+  mod,
+  events = events_ss,
+  keep = c("CREAT", "treatment")
+) |>
+  as.data.frame() |>
+  mutate(tad = time - 24)
+
+# Single-dose stochastic simulation across renal-function strata
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = c("CREAT", "treatment")
+) |>
+  as.data.frame()
+
+# Single-dose typical-value simulation (1 subject per renal-function stratum)
+events_sd_typ <- dplyr::bind_rows(
+  make_sd_stratum(1L, creat_val = 0.3, id_offset = 0L, treatment_label = "SCR 0.3 mg/dL (mSCR = 0.4)"),
+  make_sd_stratum(1L, creat_val = 0.7, id_offset = 1L, treatment_label = "SCR 0.7 mg/dL (median)"),
+  make_sd_stratum(1L, creat_val = 2.1, id_offset = 2L, treatment_label = "SCR 2.1 mg/dL (3x median)")
+)
+sim_sd_typ <- rxode2::rxSolve(
+  mod_typical,
+  events = events_sd_typ,
+  keep = c("CREAT", "treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Sanity check: concentrations are finite and non-negative up to integrator noise
+stopifnot(
+  all(is.finite(sim_ss$Cc)),
+  all(is.finite(sim_sd$Cc)),
+  all(is.finite(sim_sd_typ$Cc)),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc)),
+  all(sim_sd_typ$Cc >= -1e-6 * max(sim_sd_typ$Cc))
+)
+```
+
+# Replicate published figures
+
+## Concentration-time profile (Figure 1)
+
+Figure 1 of Muro et al. (2011, p. 232) shows a semi-logarithmic plot of
+observed serum meropenem concentrations (spanning approximately 0.1 to 42 ug/mL)
+versus time after administration (0 to 25 h) across the 68 inpatients after the
+third dose interval. The plot below reproduces this semi-logarithmic
+concentration-time view for virtual Japanese adult cohorts receiving 500 mg or
+1000 mg IV q8h over 0.5 h, showing median and 5th-95th percentile ribbons over
+0-24 h after the fourth dose.
+
+```{r figure-1, fig.width = 7, fig.height = 4.2}
+# Replicates the concentration-time scale and spread of Figure 1 of Muro 2011.
+vpc_ss <- sim_ss |>
+  dplyr::filter(tad >= 0) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::filter(Q50 > 0.05)
+
+ggplot(vpc_ss, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.05), ymax = Q95), alpha = 0.25, fill = "steelblue") +
+  geom_line(linewidth = 0.9, color = "steelblue4") +
+  facet_wrap(~ treatment) +
+  scale_y_log10(limits = c(0.05, 100)) +
+  labs(
+    x = "Time after meropenem administration (h)",
+    y = "Meropenem concentration (ug/mL)",
+    title = "Simulated meropenem concentrations after the third dose interval",
+    caption = "Illustrates the concentration-time profile of Figure 1 of Muro et al. (2011); shaded band is 5th-95th percentile."
+  ) +
+  theme_bw()
+```
+
+## Modified serum creatinine effect on clearance (Figure 3)
+
+Figure 3 of Muro et al. (2011, p. 235) demonstrates that the strong negative
+correlation between modified serum creatinine (`mSCR`) and individual clearance
+random effects (`ETA for CL`) in the base model ($R^2 = 0.23, P < 0.01$, Fig. 3a)
+disappears in the final model ($R^2 = 0.0023, P = 0.35$, Fig. 3b). Below we
+verify both the exact deterministic covariate curve
+$\text{CL} = 11.1 \times (\max(\text{SCR}, 0.4) / 0.7)^{-1}$ (showing the
+0.4 mg/dL floor plateau at 19.425 L/h) and the absence of residual dependence
+between `mSCR` and simulated `etalcl` in the final model.
+
+```{r figure-3, fig.width = 7, fig.height = 3.8}
+# Verify exact deterministic CL vs SCR curve across Table 1 range (0.1 to 4.5 mg/dL)
+scr_grid <- tibble(
+  id = seq_len(45L),
+  CREAT = seq(0.1, 4.5, by = 0.1),
+  time = 0,
+  amt = 500,
+  dur = 0.5,
+  evid = 1L,
+  cmt = "central"
+)
+scr_obs <- scr_grid |>
+  mutate(time = 1, amt = NA_real_, dur = NA_real_, evid = 0L)
+scr_ev <- dplyr::bind_rows(scr_grid, scr_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_cl_curve <- rxode2::rxSolve(
+  mod_typical,
+  events = scr_ev,
+  keep = "CREAT",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame() |>
+  dplyr::filter(time == 1) |>
+  mutate(
+    mscr_expected = pmax(CREAT, 0.4),
+    cl_expected = 11.1 * (mscr_expected / 0.7)^(-1)
+  )
+
+# Deterministic identity check against Muro 2011 final model equation (p. 234)
+stopifnot(max(abs(sim_cl_curve$cl / sim_cl_curve$cl_expected - 1)) < 1e-10)
+
+# Extract per-subject simulated CL and implied eta from the 500 mg steady-state cohort
+subj_eta <- sim_ss |>
+  dplyr::filter(treatment == "500 mg q8h (0.5 h IV)", tad == 1) |>
+  mutate(
+    mscr = pmax(CREAT, 0.4),
+    cl_typ = 11.1 * (mscr / 0.7)^(-1),
+    eta_cl = log(cl / cl_typ)
+  )
+
+p_cl <- ggplot(sim_cl_curve, aes(x = CREAT, y = cl)) +
+  geom_vline(xintercept = 0.4, linetype = "dashed", color = "grey50") +
+  geom_vline(xintercept = 0.7, linetype = "dotted", color = "steelblue4") +
+  geom_line(linewidth = 1, color = "steelblue4") +
+  geom_point(
+    data = subj_eta,
+    aes(x = CREAT, y = cl),
+    alpha = 0.35, size = 1.5, color = "firebrick"
+  ) +
+  annotate("text", x = 0.42, y = 2.5, label = "mSCR floor\n0.4 mg/dL", hjust = 0, size = 3) +
+  annotate("text", x = 0.74, y = 28, label = "Median SCR\n0.7 mg/dL", hjust = 0, size = 3, color = "steelblue4") +
+  labs(
+    x = "Serum creatinine, SCR (mg/dL)",
+    y = "Meropenem clearance, CL (L/h)",
+    title = "Clearance vs. serum creatinine (typical curve and simulated individuals)",
+    caption = "Solid line: typical CL = 11.1 * (max(SCR, 0.4) / 0.7)^(-1); points: simulated individuals (IIV 52.1% CV)."
+  ) +
+  theme_bw()
+
+print(p_cl)
+```
+
+```{r figure-3b, fig.width = 6, fig.height = 3.8}
+# Replicates Figure 3(b) of Muro 2011: mSCR vs. ETA for CL in the final model.
+r2_final <- summary(lm(mscr ~ eta_cl, data = subj_eta))$r.squared
+# Under independent eta_cl (n = 100), E[R^2] = 1/98 ~= 0.010; 0.15 gives ample
+# cross-thread headroom while still catching a missing mSCR covariate (R^2 ~= 0.23 in Fig 3a).
+stopifnot(r2_final < 0.15)
+
+ggplot(subj_eta, aes(x = eta_cl, y = mscr)) +
+  geom_point(alpha = 0.6, color = "steelblue4") +
+  geom_smooth(method = "lm", se = FALSE, color = "black", linewidth = 0.7) +
+  labs(
+    x = "ETA for CL",
+    y = "mSCR (mg/dL)",
+    title = "Figure 3(b) -- mSCR vs. ETA for CL in the final model",
+    caption = paste0("Replicates Figure 3(b) of Muro et al. (2011); simulated R^2 = ", round(r2_final, 4), ".")
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Muro et al. (2011) do not report an external NCA table; instead, they report
+final population parameter estimates for a one-compartment IV model (Table 3,
+p. 233). For a one-compartment IV infusion of dose $D = 500\text{ mg}$ over
+$T_{\text{inf}} = 0.5\text{ h}$, the exact analytical NCA metrics for a typical
+subject are:
+
+* $\text{CL} = 11.1 \times (\text{mSCR} / 0.7)^{-1}$, $k_{\text{el}} = \text{CL} / 33.6$
+* $\text{AUC}_{0\text{-}\infty} = D / \text{CL}$
+* $t_{1/2} = \ln(2) / k_{\text{el}}$
+* $C_{\max} = \frac{D}{T_{\text{inf}} \cdot \text{CL}} (1 - e^{-k_{\text{el}} T_{\text{inf}}})$ at $T_{\max} = 0.5\text{ h}$
+
+We compute PKNCA metrics on both the typical-value simulation (compared
+directly against the exact analytical targets via `nlmixr2lib::ncaComparisonTable()`)
+and the stochastic virtual cohorts (`n = 100` per renal-function stratum).
+
+```{r pknca}
+# Prepare typical-value concentrations (floor integrator noise, drop numerically-zero tail)
+sim_typ_nca <- sim_sd_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists for every (id, treatment)
+sim_typ_nca <- dplyr::bind_rows(
+  sim_typ_nca,
+  sim_typ_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_typ_df <- events_sd_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_typ_obj <- PKNCA::PKNCAconc(
+  sim_typ_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_typ_obj <- PKNCA::PKNCAdose(
+  dose_typ_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_typ_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ_obj, dose_typ_obj, intervals = intervals_sd)
+)
+
+# Stochastic cohort PKNCA across the 3 renal-function strata (n = 100 each)
+sim_sd_nca <- sim_sd |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_df <- events_sd |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+```
+
+## Comparison against analytical one-compartment reference
+
+```{r nca-compare}
+# Exact analytical 1-compartment reference values from Muro 2011 Table 3 parameters
+ref_calc <- tibble::tibble(
+  treatment = c(
+    "SCR 0.3 mg/dL (mSCR = 0.4)",
+    "SCR 0.7 mg/dL (median)",
+    "SCR 2.1 mg/dL (3x median)"
+  ),
+  creat = c(0.3, 0.7, 2.1)
+) |>
+  mutate(
+    mscr       = pmax(creat, 0.4),
+    cl         = 11.1 * (mscr / 0.7)^(-1),
+    kel        = cl / 33.6,
+    cmax       = (500 / (0.5 * cl)) * (1 - exp(-kel * 0.5)),
+    tmax       = 0.5,
+    aucinf.obs = 500 / cl,
+    half.life  = log(2) / kel
+  ) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life)
+
+cmp_typ <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_typ_res,
+  reference     = ref_calc,
+  by            = "treatment",
+  units         = c(
+    cmax       = "ug/mL",
+    tmax       = "h",
+    aucinf.obs = "ug*h/mL",
+    half.life  = "h"
+  ),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_typ,
+  caption = "Typical-value PKNCA vs. exact analytical one-compartment values derived from Muro et al. (2011) Table 3 (500 mg IV over 0.5 h). * differs by >5%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic PKNCA metrics must closely match the closed-form 1-compartment values
+# (minor linear-up/log-down trapezoidal discretization is < 1% on this dense grid)
+pct_vals <- as.numeric(gsub("[%*+ ]", "", cmp_typ[["% diff"]]))
+stopifnot(all(is.finite(pct_vals)), max(abs(pct_vals)) < 2)
+```
+
+```{r nca-stochastic}
+# Summarize stochastic cohort PKNCA (median and 5th-95th percentiles, n = 100/stratum)
+stoch_summary <- as.data.frame(nca_sd_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    summary_str = sprintf(
+      "%.2f (%.2f - %.2f)",
+      median(PPORRES, na.rm = TRUE),
+      quantile(PPORRES, 0.05, na.rm = TRUE),
+      quantile(PPORRES, 0.95, na.rm = TRUE)
+    ),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = summary_str) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Renal stratum"             = treatment,
+    "Cmax (ug/mL)"              = cmax,
+    "Tmax (h)"                  = tmax,
+    "AUC0-inf (ug*h/mL)"        = aucinf.obs,
+    "Half-life (h)"             = half.life
+  )
+
+knitr::kable(
+  stoch_summary,
+  caption = "Stochastic virtual cohort PKNCA summary after a single 500 mg IV infusion over 0.5 h (median and 5th-95th percentile; n = 100 per stratum)."
+)
+```
+
+# Assumptions and deviations
+
+* **Dosing regimen in virtual simulations:** Muro et al. (2011) report that
+  samples were obtained after the third dose interval of intravenous meropenem
+  (0-25 h post-dose, Methods p. 231 and Fig. 1) but do not tabulate individual
+  dose amounts, infusion durations, or dosing intervals. Virtual cohorts above
+  use standard Japanese adult IV meropenem regimens (500 mg and 1000 mg infused
+  over 0.5 h every 8 h, and 500 mg single-dose 0.5 h IV infusions for PKNCA).
+* **Random-effect and residual-error scale in Table 3:** Table 3 (p. 233)
+  labels the random-effect rows `omega_2 (IIV CL; %)` = 52.1 (RSE 21.4%;
+  bootstrap median 50.4, RSE 23.7%, 95% CI 39.6-61.7) and
+  `sigma_2 (ug/mL)` = 0.827 (RSE 48.7%; bootstrap median 0.806, RSE 55.5%,
+  95% CI 0.315-1.16), and the prose (pp. 230 and 234) prints `0.827% ug/mL`.
+  Both the declared units (`%` and `ug/mL`) and the bootstrap 95% confidence
+  interval widths -- whose implied relative standard errors (~11.2% for IIV CL
+  and ~26.8% for residual variability) are half the reported NONMEM variance
+  RSEs (23.7% and 55.5%) -- confirm that `52.1%` is the IIV CV% and `0.827 ug/mL`
+  is the additive residual standard deviation (`addSd = 0.827`). Following
+  `nlmixr2lib` conventions for exponential IIV, `52.1%` CV is converted to
+  log-normal variance via $\omega^2 = \log(0.521^2 + 1) = 0.240151$ (under the
+  small-variance approximation $\text{CV} \approx \omega$, $\omega^2$ would be
+  $0.521^2 = 0.2714$).
+* **Modified serum creatinine floor:** The hospital lower normal limit floor
+  (`if SCR < 0.4, mSCR = 0.4 mg/dL`) is implemented inside `model()` as
+  `mscr <- max(CREAT, 0.4)`, so users supply raw serum creatinine in mg/dL in
+  the canonical `CREAT` column.
+* **Specimen metadata:** `compartmentData$central$specimen` is set to `"serum"`
+  matching the paper's Methods section (p. 231), which defines $C_{ij}$ as the
+  measured serum concentration.
+* **Virtual SCR distribution:** Because individual patient demographics were
+  not published, the steady-state virtual cohort samples `CREAT` from a
+  truncated log-normal distribution (`meanlog = log(0.75)`, `sdlog = 0.65`,
+  clamped to `[0.1, 4.5]` mg/dL) approximating Table 1 (median 0.7 mg/dL, mean
+  1.1 mg/dL, range 0.1-4.5 mg/dL).
+* **Errata and supplements:** No supplementary material was published with the
+  article, and no errata or corrigenda were identified as of 2026-12-19.

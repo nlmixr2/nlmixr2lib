@@ -1,0 +1,30 @@
+names:
+- DOSE_FROVATRIPTAN_MG
+type: continuous
+scope: specific
+units: mg
+description: Single oral frovatriptan dose, in mg. In a model-based meta-analysis,
+  the dose ASSIGNED TO A STUDY ARM rather than taken by an individual patient; set
+  to 0 for any arm (placebo or another drug) that does not receive frovatriptan. Record
+  the aggregation grain in each model's `covariateData[[DOSE_FROVATRIPTAN_MG]]$notes`.
+source_aliases:
+- alias: Dose1Txt
+  note: '`Dose1Txt`..`Dose4Txt` (with drug code for frovatriptan) -- used in `Mawdsley_2016_triptans_mbma.R`
+    (Mawdsley 2016 Supplementary Material trial table `TriptansReformatted.xlsx`;
+    arm doses 2.5 and 5 mg).'
+  from: bullet
+example_models: Mawdsley_2016_triptans_mbma.R
+notes: 'Reference: in the founding model it is divided by the frovatriptan common
+  dose of 2.5 mg (the single dose on the US label) and the standardized dose `x` enters
+  an agent-specific Emax term `emax_frovatriptan * x / (exp(led50_frovatriptan) +
+  x)` on the logit of the arm''s headache-free-at-2-h rate; a value of 0 makes the
+  term exactly 0. Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family. One column
+  per triptan (`DOSE_ELETRIPTAN_MG`, `DOSE_SUMATRIPTAN_MG`, `DOSE_FROVATRIPTAN_MG`,
+  `DOSE_ALMOTRIPTAN_MG`, `DOSE_ZOLMITRIPTAN_MG`, `DOSE_NARATRIPTAN_MG`, `DOSE_RIZATRIPTAN_MG`)
+  rather than a single dose column plus an agent code, so that each agent''s dose-response
+  term reads its own column and a placebo arm is the all-zero row; a trial arm carries
+  a non-zero value in at most one of them. The column holds the dose in mg, not the
+  multiple of the common dose that the source analysis used; the common dose is applied
+  inside `model()`.'
+gloss: canonical for single frovatriptan dose
+section: Drug exposure metrics

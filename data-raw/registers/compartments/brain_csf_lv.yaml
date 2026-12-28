@@ -1,0 +1,10 @@
+names:
+- brain_csf_lv
+role: 'Cerebrospinal-fluid compartment in the lateral ventricle, the first CSF compartment
+  downstream of choroid-plexus secretion in the rat ventricular system. Used by mechanistic
+  intra-brain SBPK models that resolve CSF anatomical subregions; drug enters via
+  blood-CSF barrier transport from plasma and via parenchymal brain-ECF flow, and
+  exits to `brain_csf_tfv` at the CSF flow rate `Q_CSF` (rat: ~2.2 uL/min).'
+example_models: Westerhout_2013_quinidine.R
+gloss: canonical CSF lateral-ventricle compartment
+section: Brain-region namespace

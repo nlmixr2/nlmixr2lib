@@ -1,0 +1,501 @@
+---
+title: "Teicoplanin (Nakayama 2006)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Teicoplanin (Nakayama 2006)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Nakayama K, Gemma H, Kaibara A, Niwa T. Population pharmacokinetics of
+teicoplanin in adult patients. *Jpn J Chemother* 2006;54(1):1-6.
+<https://doi.org/10.11250/chemotherapy1995.54.1>
+
+The paper (Japanese text, English abstract and tables) fitted a
+two-compartment model in NONMEM V to routine therapeutic-drug-monitoring
+concentrations from 120 Japanese adult inpatients with MRSA infection. Its
+model-building table (Table 2) ends with **two** final models that the
+authors present side by side (Table 3) and recommend choosing between
+according to which laboratory values are available:
+
+| nlmixr2lib model | Paper | Clearance (L/h) |
+|------------------|-------|-----------------|
+| `Nakayama_2006_teicoplanin_crcl`    | model 6 | `0.00498 x Ccr + 0.00426 x WT` |
+| `Nakayama_2006_teicoplanin_crclalb` | model 7 | `0.0117 x Ccr / Alb + 0.00468 x WT` |
+
+Ccr is the Cockcroft-Gault creatinine clearance in mL/min (not
+normalised to body surface area), Alb the serum albumin in g/dL and WT the
+body weight in kg. Both clearance equations pass through the origin; there is
+no intercept and no centring. Model 7 has the slightly lower objective
+function (1047.849 vs 1052.114); the authors judge model 6 the more
+practical because albumin is not always measured. These parameter sets are
+the ones built into Japanese teicoplanin TDM software.
+
+```{r load}
+mod6 <- rxode2::rxode2(readModelDb("Nakayama_2006_teicoplanin_crcl"))
+mod7 <- rxode2::rxode2(readModelDb("Nakayama_2006_teicoplanin_crclalb"))
+```
+
+# Population
+
+120 adults (84 men, 36 women) treated with teicoplanin for MRSA infection at
+Fukuroi Municipal Hospital (Shizuoka, Japan) between August 1998 and
+September 2004; patients on haemodialysis were excluded (Table 1):
+
+| Characteristic | Mean +/- SD | Range |
+|----------------|-------------|-------|
+| Age (years) | 75.5 +/- 11.6 | 18-96 |
+| Body weight (kg) | 45.1 +/- 8.8 | 27.0-75.0 |
+| Creatinine clearance, Cockcroft-Gault (mL/min) | 49.7 +/- 23.8 | 5.3-154.3 |
+| Serum creatinine (mg/dL) | 0.97 +/- 0.67 | 0.23-5.00 |
+| Serum albumin (g/dL) | 2.56 +/- 0.61 | 1.10-4.90 |
+| Day-1 dose per administration (mg) | 381 +/- 107 | 200-800 |
+
+Dosing followed the Japanese label: 400 or 800 mg on day 1 given as two
+doses, then 200 or 400 mg once daily, each as a 1-hour infusion, with
+adjustments by the treating physician. 305 serum concentrations were
+measured by fluorescence polarisation immunoassay, 0.8-66.3 h after the
+start of the latest infusion and clustered 72-96 h after the first dose
+(Fig. 1).
+
+```{r population}
+str(mod6$meta$population)
+```
+
+# Source trace
+
+| Parameter / equation | Model 6 | Model 7 | Source |
+|----------------------|---------|---------|--------|
+| `e_crcl_cl` (L/h per mL/min) | 0.00498 | -- | Table 3, theta_slope_Ccr |
+| `e_crcl_alb_ratio_cl` (L/h per (mL/min)/(g/dL)) | -- | 0.0117 | Table 3, theta_slope_Ccr/Alb |
+| `e_wt_cl` (L/h per kg) | 0.00426 | 0.00468 | Table 3, theta_slope_wt |
+| `lvc` | log(10.4) | log(10.3) | Table 3, V (L) |
+| `lk12` | log(0.380) | log(0.384) | Table 3, k12 (1/h) |
+| `lk21` | log(0.0485) | log(0.0492) | Table 3, k21 (1/h) |
+| `etalcl` | log(1 + 0.221^2) | log(1 + 0.225^2) | Table 3, eta_CL (%CV) |
+| `etalvc` | log(1 + 0.267^2) | log(1 + 0.261^2) | Table 3, eta_V (%CV) |
+| `etalk21` | log(1 + 0.245^2) | log(1 + 0.226^2) | Table 3, eta_k21 (%CV) |
+| `propSd` | 0.156 | 0.158 | Section II Results, intra-individual variability |
+| `CL = slope x Ccr (or Ccr/Alb) + slope x wt` | yes | yes | Table 2 rows 6 and 7; Table 3 header; Discussion |
+| Two-compartment model, parameters CL, V, k12, k21 | yes | yes | Section I.6 (ADVAN3, PREDPP) |
+| `CL_j = CL_pop (1 + eta_j)`, IIV on CL, V and k21 only, no covariances | yes | yes | Section I.6 |
+| `Cp_ij = Cp_hat_ij (1 + eps_ij)` | yes | yes | Section I.6 |
+
+The bracketed percentages in Table 3 (V 33.9 / 35.3%, k12 39.5 / 40.6%, k21
+9.4 / 9.1%) are the precision of the estimates, not between-subject
+variability.
+
+# Deterministic checks against the paper
+
+The Discussion substitutes the cohort means (45.1 kg, 49.7 mL/min, 2.56 g/dL)
+into both equations and reports a clearance of 0.44 L/h for each; it also
+reports 0.69 L/h (0.015 L/h/kg) for model 6 at Ccr = 100 mL/min and 45.1 kg.
+Oda et al. (2013, see below) computed a steady-state volume of 91.9 L
+(2.1 L/kg) from the model-6 parameters.
+
+```{r typical-checks}
+typ_cl <- function(mod, WT, CRCL, ALB_gdl) {
+  ev <- data.frame(id = 1, time = 0, amt = 0, evid = 0, cmt = "central",
+                   WT = WT, CRCL = CRCL, ALB = ALB_gdl * 10)
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+  s$cl[1]
+}
+cl6_mean <- typ_cl(mod6, 45.1, 49.7, 2.56)
+cl7_mean <- typ_cl(mod7, 45.1, 49.7, 2.56)
+cl6_ccr100 <- typ_cl(mod6, 45.1, 100, 2.56)
+
+ini6 <- mod6$theta
+vdss6 <- exp(ini6[["lvc"]]) * (1 + exp(ini6[["lk12"]]) / exp(ini6[["lk21"]]))
+
+checks <- data.frame(
+  Quantity = c("CL, model 6, cohort means (L/h)",
+               "CL, model 7, cohort means (L/h)",
+               "CL, model 6, Ccr 100 mL/min, 45.1 kg (L/h)",
+               "Vdss, model 6 (L)"),
+  Packaged = round(c(cl6_mean, cl7_mean, cl6_ccr100, vdss6), 3),
+  Published = c(0.44, 0.44, 0.69, 91.9),
+  Source = c("Discussion", "Discussion", "Discussion", "Oda 2013, Methods")
+)
+knitr::kable(checks)
+
+stopifnot(
+  abs(cl6_mean - 0.44) < 0.005,
+  abs(cl7_mean - 0.44) < 0.005,
+  abs(cl6_ccr100 - 0.69) < 0.005,
+  abs(vdss6 - 91.9) < 0.05
+)
+```
+
+# Reproducing Oda 2013 Tables 8 and 9
+
+Oda K, Kasada T, Yamashita T, Nishida O, Takeshita Y. Estimating teicoplanin
+loading dose by revising its volume of distribution in the population
+pharmacokinetic parameter. *Jpn J Pharm Health Care Sci* 2013;39(10):587-598
+(doi:10.5649/jjphcs.39.587) used the model-6 parameters to predict early
+troughs in 36 patients, found the population predictions biased low, and
+searched a grid of central volumes for the one that made the mean
+prediction error zero. That value, 6.6 L, is a recalibration of a single
+parameter against another cohort, not a refit, so it is not supplied as a
+separate model; it can be applied with `ini(lvc = log(6.6))`.
+
+Oda Tables 8 and 9 list typical-value (population-mean) troughs 48 h after
+the first dose, computed with the model-6 equations and Vc = 6.6 L, all
+doses as 1-hour infusions: either four equal loading doses every 12 h (Table
+8), or two equal loading doses 12 h apart followed by 400 mg at 24 h (Table
+9). The tables are reproduced below.
+
+```{r oda-tables}
+oda_wt <- c(90, 80, 70, 60, 50, 40)
+oda_tab <- function(regimen, ...) {
+  vals <- rbind(...)
+  data.frame(regimen = regimen,
+             WT = rep(oda_wt, each = 6),
+             col = rep(1:6, times = 6),
+             printed = as.vector(t(vals)))
+}
+oda <- bind_rows(
+  oda_tab("Table 8: 600 mg q12h x 4",
+    c(17.9, 18.6, 19.4, 20.3, 21.2, 22.1), c(18.5, 19.3, 20.1, 21.0, 22.0, 23.0),
+    c(19.2, 20.0, 20.9, 21.8, 22.8, 23.9), c(19.9, 20.8, 21.7, 22.7, 23.7, 24.8),
+    c(20.6, 21.6, 22.5, 23.6, 24.7, 25.8), c(21.4, 22.4, 23.4, 24.5, 25.7, 26.9)),
+  oda_tab("Table 8: 400 mg q12h x 4",
+    c(11.9, 12.4, 13.0, 13.5, 14.1, 14.7), c(12.4, 12.9, 13.4, 14.0, 14.6, 15.3),
+    c(12.8, 13.3, 13.9, 14.6, 15.2, 15.9), c(13.3, 13.8, 14.5, 15.1, 15.8, 16.6),
+    c(13.8, 14.4, 15.0, 15.7, 16.4, 17.2), c(14.3, 14.9, 15.6, 16.3, 17.1, 17.9)),
+  oda_tab("Table 9: 1000 mg q12h x 2 + 400 mg",
+    c(15.8, 16.6, 17.4, 18.2, 19.1, 20.1), c(16.5, 17.3, 18.1, 19.0, 19.9, 21.0),
+    c(17.1, 18.0, 18.9, 19.8, 20.8, 21.9), c(17.9, 18.7, 19.7, 20.7, 21.7, 22.9),
+    c(18.6, 19.5, 20.5, 21.6, 22.7, 23.9), c(19.4, 20.4, 21.4, 22.6, 23.8, 25.1)),
+  oda_tab("Table 9: 800 mg q12h x 2 + 400 mg",
+    c(13.3, 13.9, 14.6, 15.3, 16.0, 16.8), c(13.8, 14.5, 15.2, 15.9, 16.7, 17.6),
+    c(14.4, 15.1, 15.8, 16.6, 17.4, 18.3), c(15.0, 15.7, 16.5, 17.3, 18.2, 19.2),
+    c(15.6, 16.4, 17.2, 18.1, 19.0, 20.0), c(16.3, 17.1, 17.9, 18.9, 19.9, 21.0)),
+  oda_tab("Table 9: 600 mg q12h x 2 + 400 mg",
+    c(10.8, 11.3, 11.8, 12.3, 12.9, 13.6), c(11.2, 11.7, 12.3, 12.9, 13.5, 14.2),
+    c(11.6, 12.2, 12.8, 13.4, 14.1, 14.8), c(12.1, 12.7, 13.3, 14.0, 14.7, 15.4),
+    c(12.6, 13.2, 13.9, 14.6, 15.3, 16.1), c(13.1, 13.8, 14.5, 15.2, 16.0, 16.9)),
+  oda_tab("Table 9: 400 mg q12h x 2 + 400 mg",
+    c(8.2, 8.6, 9.0, 9.4, 9.9, 10.3), c(8.5, 8.9, 9.3, 9.8, 10.3, 10.8),
+    c(8.9, 9.3, 9.7, 10.2, 10.7, 11.2), c(9.2, 9.7, 10.1, 10.6, 11.1, 11.7),
+    c(9.6, 10.0, 10.5, 11.1, 11.6, 12.2), c(10.0, 10.5, 11.0, 11.5, 12.1, 12.8))
+) |>
+  mutate(
+    ccr_printed = c(100, 90, 60, 30, 10, 5)[col],
+    ccr_10step = c(100, 90, 80, 70, 60, 50)[col]
+  )
+
+regimen_doses <- list(
+  "Table 8: 600 mg q12h x 4" = c(600, 600, 600, 600),
+  "Table 8: 400 mg q12h x 4" = c(400, 400, 400, 400),
+  "Table 9: 1000 mg q12h x 2 + 400 mg" = c(1000, 1000, 400),
+  "Table 9: 800 mg q12h x 2 + 400 mg" = c(800, 800, 400),
+  "Table 9: 600 mg q12h x 2 + 400 mg" = c(600, 600, 400),
+  "Table 9: 400 mg q12h x 2 + 400 mg" = c(400, 400, 400)
+)
+
+mod6_oda <- mod6 |> rxode2::ini(lvc = log(6.6)) |> rxode2::zeroRe()
+
+trough48 <- function(regimen, WT, CRCL) {
+  amt <- regimen_doses[[regimen]]
+  ev <- data.frame(
+    id = 1, time = c(0, 12, 24, 36)[seq_along(amt)], amt = amt,
+    rate = amt / 1, evid = 1, cmt = "central"
+  ) |>
+    bind_rows(data.frame(id = 1, time = 48, amt = 0, rate = 0, evid = 0, cmt = "central")) |>
+    mutate(WT = WT, CRCL = CRCL)
+  s <- rxode2::rxSolve(mod6_oda, ev, returnType = "data.frame",
+                       rtol = 1e-10, atol = 1e-12)
+  s$Cc[s$time == 48]
+}
+
+oda <- oda |>
+  rowwise() |>
+  mutate(
+    sim_printed_ccr = trough48(regimen, WT, ccr_printed),
+    sim_10step_ccr = trough48(regimen, WT, ccr_10step)
+  ) |>
+  ungroup()
+```
+
+The column headings printed in both tables read Ccr = 100, 90, 60, 30, 10
+and 5 mL/min. The model reproduces the 100 and 90 mL/min columns, where the
+two readings agree, within 0.06 mg/L; the other columns are reproduced to
+the same precision only when they are read as Ccr = 80, 70, 60 and
+50 mL/min, and miss by several mg/L under the printed headings. Under the
+10 mL/min reading about nine cells in ten round to the printed value and
+none differs by more than 0.07 mg/L, a residual consistent with a slightly
+different numerical calculation (for example a closed-form solution with
+truncated output) rather than a different parameter:
+
+```{r oda-compare}
+oda_summary <- oda |>
+  group_by(Column = paste0("printed ", ccr_printed, " / ", ccr_10step, " mL/min")) |>
+  summarise(
+    `Max abs diff, printed heading` = max(abs(sim_printed_ccr - printed)),
+    `Max abs diff, 10 mL/min steps` = max(abs(sim_10step_ccr - printed)),
+    .groups = "drop"
+  ) |>
+  arrange(desc(Column))
+knitr::kable(oda_summary, digits = 2)
+
+# All 216 printed cells under the 10 mL/min reading: no cell off by a full
+# printed digit, and most identical after rounding. A wrong CL slope, Vc,
+# k12, k21 or infusion length moves these troughs by 0.5 mg/L or more.
+# Measured: max |diff| 0.064 mg/L, 92% identical after rounding.
+stopifnot(
+  max(abs(oda$sim_10step_ccr - oda$printed)) < 0.1,
+  mean(round(oda$sim_10step_ccr, 1) == oda$printed) > 0.8
+)
+```
+
+```{r oda-plot, fig.cap = "Oda 2013 Tables 8 and 9 (points) against the packaged model 6 with Vc = 6.6 L (lines), troughs 48 h after the first dose, with the Ccr columns read in 10 mL/min steps."}
+ggplot(oda, aes(ccr_10step, colour = factor(WT))) +
+  geom_line(aes(y = sim_10step_ccr)) +
+  geom_point(aes(y = printed)) +
+  facet_wrap(~regimen, ncol = 2) +
+  labs(x = "Creatinine clearance (mL/min)", y = "Trough at 48 h (mg/L)",
+       colour = "Weight (kg)") +
+  theme_bw()
+```
+
+# Virtual cohort
+
+Covariates are drawn independently (the paper reports no correlations) from
+normal distributions with the Table 1 means and SDs, truncated to the Table
+1 ranges; creatinine clearance is drawn log-normally with the same mean and
+SD because its distribution is right-skewed (mean 49.7, maximum 154.3).
+
+```{r cohort}
+set.seed(20061)
+n_per_arm <- 150L
+
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rnorm(sum(bad), mean, sd)
+  x
+}
+rtrunc_lnorm <- function(n, mean, sd, lo, hi) {
+  s2 <- log(1 + (sd / mean)^2)
+  x <- rlnorm(n, log(mean) - s2 / 2, sqrt(s2))
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rlnorm(sum(bad), log(mean) - s2 / 2, sqrt(s2))
+  x
+}
+make_cohort <- function(n, id0) {
+  data.frame(
+    id = id0 + seq_len(n),
+    WT = rtrunc_norm(n, 45.1, 8.8, 27.0, 75.0),
+    CRCL = rtrunc_lnorm(n, 49.7, 23.8, 5.3, 154.3),
+    ALB = 10 * rtrunc_norm(n, 2.56, 0.61, 1.10, 4.90)
+  )
+}
+```
+
+# Simulation of the labelled regimens
+
+The two regimens of the paper's Methods are simulated with each model: a
+low regimen (200 mg every 12 h on day 1, then 200 mg once daily) and a high
+regimen (400 mg every 12 h on day 1, then 400 mg once daily), all as 1-hour
+infusions, over the first five days.
+
+```{r regimens}
+regimen_events <- function(cohort, dose, regimen) {
+  dose_t <- c(0, 12, seq(24, 96, by = 24))
+  obs_t <- sort(unique(c(seq(0, 120, by = 1), dose_t + 1)))
+  doses <- tidyr::crossing(cohort, time = dose_t) |>
+    mutate(amt = dose, rate = dose, evid = 1, cmt = "central")
+  obs <- tidyr::crossing(cohort, time = obs_t) |>
+    mutate(amt = 0, rate = 0, evid = 0, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    mutate(regimen = regimen)
+}
+coh_lo <- make_cohort(n_per_arm, 0)
+coh_hi <- make_cohort(n_per_arm, 1000)
+ev_reg <- bind_rows(
+  regimen_events(coh_lo, 200, "200 mg (day 1 x 2, then daily)"),
+  regimen_events(coh_hi, 400, "400 mg (day 1 x 2, then daily)")
+)
+
+sim_reg <- bind_rows(
+  rxode2::rxSolve(mod6, ev_reg, keep = "regimen", returnType = "data.frame") |>
+    mutate(model = "Model 6 (Ccr + WT)"),
+  rxode2::rxSolve(mod7, ev_reg, keep = "regimen", returnType = "data.frame") |>
+    mutate(model = "Model 7 (Ccr/Alb + WT)")
+)
+```
+
+```{r vpc, fig.cap = "Simulated serum teicoplanin (median and 5th-95th percentile, residual error included) after the labelled loading and maintenance regimens. Compare the range of Nakayama 2006 Fig. 1, whose concentrations 48-120 h after the first dose lie mostly between about 3 and 45 ug/mL."}
+sim_reg |>
+  group_by(model, regimen, time) |>
+  summarise(
+    med = median(sim), lo = quantile(sim, 0.05), hi = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_grid(model ~ regimen) +
+  labs(x = "Time after first dose (h)", y = "Teicoplanin (mg/L)") +
+  theme_bw()
+```
+
+```{r troughs}
+trough_tab <- sim_reg |>
+  filter(time %in% c(24, 48, 72, 96)) |>
+  group_by(model, regimen, `Time (h)` = time) |>
+  summarise(
+    `Median Cc (mg/L)` = median(Cc),
+    `5th pct` = quantile(Cc, 0.05),
+    `95th pct` = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+knitr::kable(trough_tab, digits = 1)
+```
+
+The two models give nearly the same exposure for this cohort, as the
+paper reports from its goodness-of-fit comparison (Figs. 2 and 3).
+
+```{r model-agreement}
+med_by_model <- sim_reg |>
+  filter(time == 96) |>
+  group_by(model) |>
+  summarise(med = median(Cc), .groups = "drop")
+# The two clearance equations agree at the cohort means to 0.002 L/h
+# (Discussion: both 0.44 L/h); the medians of two independent 300-subject
+# draws differ by sampling noise only.
+stopifnot(abs(diff(med_by_model$med)) / mean(med_by_model$med) < 0.15)
+```
+
+# PKNCA validation
+
+The paper reports no non-compartmental results. NCA is run on a single
+400 mg 1-hour infusion, sampled for 60 days because the terminal half-life
+in this elderly, renally impaired cohort is long, and the AUC is checked
+against the model's own dose / CL for each subject.
+
+```{r nca-sim}
+coh_nca <- make_cohort(100L, 5000)
+nca_t <- sort(unique(c(0, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 12, 24, 48, 72,
+                       seq(96, 1440, by = 48))))
+ev_nca <- bind_rows(
+  coh_nca |> mutate(time = 0, amt = 400, rate = 400, evid = 1, cmt = "central"),
+  tidyr::crossing(coh_nca, time = nca_t) |>
+    mutate(amt = 0, rate = 0, evid = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim_nca <- bind_rows(
+  rxode2::rxSolve(rxode2::zeroRe(mod6, "sigma"), ev_nca, returnType = "data.frame") |>
+    mutate(treatment = "Model 6"),
+  rxode2::rxSolve(rxode2::zeroRe(mod7, "sigma"), ev_nca, returnType = "data.frame") |>
+    mutate(treatment = "Model 7")
+)
+stopifnot(all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc, na.rm = TRUE), na.rm = TRUE))
+
+conc_nca <- sim_nca |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, treatment)
+dose_nca <- ev_nca |>
+  filter(evid == 1) |>
+  select(id, time, amt) |>
+  tidyr::crossing(treatment = c("Model 6", "Model 7"))
+
+conc_obj <- PKNCA::PKNCAconc(conc_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_summary <- summary(nca_res)
+knitr::kable(nca_summary)
+```
+
+```{r nca-check}
+auc_chk <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(treatment, id, auc = PPORRES) |>
+  left_join(
+    sim_nca |> group_by(treatment, id) |> summarise(cl = first(cl), .groups = "drop"),
+    by = c("treatment", "id")
+  ) |>
+  mutate(pct_diff = 100 * (auc / (400 / cl) - 1))
+
+auc_chk |>
+  group_by(treatment) |>
+  summarise(
+    `Median AUCinf (mg*h/L)` = median(auc),
+    `Median dose/CL (mg*h/L)` = median(400 / cl),
+    `Median % difference` = median(pct_diff),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 1)
+
+# AUCinf = dose / CL for a linear model; trapezoidal error and the
+# extrapolated tail are the only sources of difference.
+stopifnot(
+  abs(median(auc_chk$pct_diff)) < 5,
+  quantile(abs(auc_chk$pct_diff), 0.9) < 15
+)
+```
+
+The terminal half-life of about one week reflects this elderly cohort with a
+mean Cockcroft-Gault clearance of 50 mL/min. The paper's Discussion cites a
+gamma-phase half-life of 46-56 h in a Japanese phase 1 study of healthy men
+aged 22-39 years analysed with a three-compartment model; a two-compartment
+model fitted to sparse trough-weighted TDM data does not separate those
+phases.
+
+# Assumptions and deviations
+
+* **IIV form.** The paper writes `CL_j = CL_pop (1 + eta_j)` with `eta ~
+  N(0, omega^2)` and reports %CV = 100 x omega. The packaged models use the
+  log-normal form `exp(eta)` with `omega^2 = log(1 + CV^2)`, which keeps
+  the reported CV and avoids negative individual values; median individual
+  parameters are about 1-3% below the typical value instead of equal to it.
+* **No typical clearance parameter.** Clearance is a sum of two covariate
+  slopes with no intercept, so the CL random effect `etalcl` multiplies the
+  whole sum and has no `lcl` partner (declared in `paper_specific_etas`).
+* **Units.** Albumin must be supplied in g/L (the package-wide
+  convention); model 7 divides it by 10 internally so that the published
+  slope, calibrated on g/dL, is used unchanged. Ccr is the raw
+  Cockcroft-Gault value in mL/min; the body weight used inside the
+  Cockcroft-Gault equation is not stated.
+* **Extrapolation.** Neither equation has an intercept, so CL tends to the
+  weight term alone as Ccr approaches zero, and model 7 clearance rises
+  without bound as albumin falls. The data covered Ccr 5.3-154.3 mL/min and
+  albumin 1.10-4.90 g/dL; patients on haemodialysis were excluded.
+* **Virtual cohort.** Covariates are drawn independently; age and sex are
+  not model covariates and are not simulated.
+* **Oda 2013 Tables 8 and 9.** Their column headings read Ccr = 100, 90, 60,
+  30, 10, 5 mL/min, but every cell is reproduced only when the columns are
+  read as 100, 90, 80, 70, 60, 50 mL/min. The model is not adjusted to fit
+  either reading; the comparison is reported as found.
+* **Central volume revision.** The Oda 2013 Vc of 6.6 L is used here only to
+  reproduce their tables. It is a one-parameter recalibration against a
+  different cohort's early troughs, not a re-estimation of the model, and
+  the packaged models keep the published Vc of 10.4 L (model 6) and 10.3 L
+  (model 7).
+
+# Errata
+
+No erratum or correction for Nakayama 2006 was found (literature check,
+December 2026).

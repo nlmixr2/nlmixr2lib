@@ -1,0 +1,38 @@
+names:
+- PEEP
+type: continuous
+scope: specific
+units: mmHg
+description: 'Positive end expiratory pressure (PEEP) applied at the end of the expiratory
+  phase during positive-pressure mechanical ventilation. Airway pressure setting maintained
+  above atmospheric to prevent alveolar collapse; range 0-20 mmHg (0-25 cmH2O) in
+  adult ICU cohorts. Time-varying within an ICU stay as ventilator settings are adjusted;
+  source papers may use it as an admission value or a time-varying covariate -- document
+  per-model in `covariateData[[PEEP]]$notes`. Higher PEEP raises intrathoracic pressure,
+  decreases venous return and cardiac output, and can compromise hepatic blood flow
+  (total hepatic blood flow decreases 4%, 12%, 32% at PEEP 10, 15, 20 mmHg respectively).
+  Units: the unit reported in Swart 2004 Table 3. Some ICU literature uses cmH2O (1
+  cmH2O = 0.736 mmHg); when the source paper uses cmH2O the convention should be documented
+  in `covariateData[[PEEP]]$notes` and values converted to mmHg for consistency across
+  models.'
+source_aliases:
+- alias: PEEP
+  note: '`PEEP` -- printed column label in Swart 2004 Table 3 and formula label in
+    Table 4; used in `Swart_2004_lorazepam.R`.'
+  from: bullet
+example_models: Swart_2004_lorazepam.R
+notes: 'Reference: typically used with centred linear scaling. Reference values observed:
+  5 mmHg (Swart 2004 lorazepam CL formula centring value; representative of routine
+  "protective" PEEP in mechanically-ventilated ICU adults). Specific scope because
+  PEEP is meaningful only for mechanically-ventilated cohorts. Distinct from `MECH_VENT`
+  (binary invasive-mechanical-ventilation status) which is a treatment-status flag,
+  not a quantitative pressure -- `MECH_VENT` cannot substitute for `PEEP` because
+  every subject in a PEEP-covariate model already has `MECH_VENT = 1`. The Swart 2004
+  rationale (Discussion) links PEEP to hepatic blood flow, so PEEP as a covariate
+  is expected to matter most for low-hepatic-extraction-ratio drugs (lorazepam ER
+  ~ 0.06). Future ICU popPK papers reusing PEEP with the same quantitative encoding
+  can extend `Example models`; scope may be promoted to general after multiple papers.
+  Per-model `covariateData[[PEEP]]$notes` must document whether the value is admission
+  PEEP, time-varying PEEP, or a cohort summary.'
+gloss: canonical for positive end expiratory pressure
+section: Vital signs

@@ -1,0 +1,10 @@
+names:
+- age_ref
+type: paper-named-param
+role: Reference age.
+example_models:
+- KreeftmeijerVegter_2015_levamisole.R
+- Li_2025_amikacin.R
+- Onita_2025_sulbactam.R
+gloss: canonical reference age
+section: Paper-named mechanistic parameters

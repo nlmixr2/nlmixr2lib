@@ -1,0 +1,18 @@
+names:
+- FORM_LENACAPAVIR_SCAQ
+type: binary
+scope: specific
+units: (binary)
+description: 1 = lenacapavir injections are the subcutaneous aqueous suspension (phase
+  1 GS-US-200-4070 and phase 1b GS-US-200-4072), 0 = another injectable lenacapavir
+  formulation. Subject-level (time-fixed).
+reference_category: '0 (with `FORM_LENACAPAVIR_IM_ETOH5` and `FORM_LENACAPAVIR_IM_ETOH10`
+  also 0: the subcutaneous PEG/water solution of GS-US-200-4358, the clinical twice-yearly
+  formulation).'
+example_models: Kim_2026_lenacapavir.R
+notes: Member of the `FORM_<drug>_<formulation>` family. The three lenacapavir formulation
+  indicators are mutually exclusive. The source fitted the same aqueous suspension
+  separately to the healthy-volunteer and the HIV-infected study, so the formulation
+  alone does not identify a parameter set.
+gloss: canonical for the lenacapavir subcutaneous aqueous-suspension formulation indicator
+section: Formulation / assay / study

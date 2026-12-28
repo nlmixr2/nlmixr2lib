@@ -1,0 +1,456 @@
+---
+title: "Pemetrexed and total platinum in mesothelioma (FDA 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pemetrexed and total platinum in mesothelioma (FDA 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+The FDA Clinical Pharmacology Review of the ALIMTA (pemetrexed) supplement
+NDA 21-462/SE1-015 (approval letter 2008-09-26) contains a pharmacometric
+review (Appendix 4.2) of two population PK models that the **sponsor (Eli
+Lilly) fitted** in NONMEM V with FOCEI. Both models pool Japanese patients
+from Study ME01 with Western patients from Study JMCH, all with malignant
+pleural mesothelioma:
+
+* `FDA_2008_pemetrexed`: a three-compartment model for pemetrexed (LY231514),
+  FDA Table 2.
+* `FDA_2008_cisplatin`: a two-compartment model for total plasma platinum
+  after cisplatin, FDA Table 3.
+
+The FDA reviewer (Young-Jin Moon) re-ran each model on each study separately
+to check that the combined estimates were not driven by JMCH. These
+per-study fits appear in the "JMCH only" and "ME01 only" columns of the same
+tables. They are sensitivity analyses and are not packaged. The packaged
+models use the "Combined" column, which is the sponsor's final model.
+
+* Citation (pemetrexed): `r rxode2::rxode(readModelDb("FDA_2008_pemetrexed"))$reference`
+* Citation (total platinum): `r rxode2::rxode(readModelDb("FDA_2008_cisplatin"))$reference`
+* Review: <https://www.accessdata.fda.gov/drugsatfda_docs/nda/2008/021462s015.pdf>
+
+No journal publication reporting these estimates was found. Other pemetrexed
+models in nlmixr2lib (`deRouw_2021_pemetrexed`, `Cao_2022_pemetrexed`,
+`Morita_2026_pemetrexed`) and cisplatin models (`Urien_2004_cisplatin`,
+`Royer_2011_cisplatin`, `Boer_2015_cisplatin`) come from other data sets and
+are not the same models.
+
+# Population
+
+Study ME01 was a single-arm Phase 1/2 study in 25 Japanese patients. They
+received pemetrexed 500 mg/m^2 IV over 10 min, followed 30 min later by
+cisplatin 60 or 75 mg/m^2 IV over 2 h, on Day 1 of each 21-day cycle, with
+sparse sampling in Cycles 1 and 3. Study JMCH was a randomized Phase 3 study
+in Western patients. Arm A received the same pemetrexed + cisplatin 75 mg/m^2
+regimen; Arm B received cisplatin 75 mg/m^2 alone. The pemetrexed data set had
+94 patients (25 ME01 + 69 JMCH). The platinum data set had 155 patients
+(25 ME01 + 59 JMCH Arm A + 71 JMCH Arm B) (review pp. 7 and 31). The review
+prints no baseline-demographics table. Body weight differed between the
+studies: FDA Figure 3 shows medians of about 58 kg (ME01) and 81 kg (JMCH).
+
+```{r population}
+readModelDb("FDA_2008_pemetrexed")()$population$notes
+readModelDb("FDA_2008_cisplatin")()$population$notes
+```
+
+# Source trace
+
+| Model | Equation / parameter | Value | Source location |
+|-------|----------------------|-------|-----------------|
+| pemetrexed | structure: 3-compartment IV, proportional residual error | n/a | Review p. 31 (Appendix 4.2, '1) LY231514') |
+| pemetrexed | `lcl` | log(82.7/1000) (82.7 mL/min) | FDA Table 2, TVCL, Combined |
+| pemetrexed | `e_crcl_cl` | 0.512 | FDA Table 2, 'Effect of CRCL on CL (theta1)' |
+| pemetrexed | `lvc` | log(8.07) | FDA Table 2, TVV1 |
+| pemetrexed | `lq` | log(0.899/1000) (0.899 mL/min) | FDA Table 2, TVQ2 (V1 and V2) |
+| pemetrexed | `lvp` | log(1.36) | FDA Table 2, TVV2 |
+| pemetrexed | `lq2` | log(39.4/1000) (39.4 mL/min) | FDA Table 2, TVQ3 (V1 and V3) |
+| pemetrexed | `lvp2` | log(5.03) | FDA Table 2, TVV3 |
+| pemetrexed | `etalcl`, `etalvp2` | 0.138^2, 0.422^2 | FDA Table 2, interpatient variability 13.8%, 42.2% |
+| pemetrexed | `propSd` | 0.301 | FDA Table 2, residual error 30.1% |
+| pemetrexed | `cl = TVCL * (CRCL/90)^theta1` | n/a | Form and reference assumed (footnote 'a' not printed) |
+| platinum | structure: 2-compartment IV, CRCL on CL, study on V1, WT on V2 | n/a | Review p. 34 ('2) Total Platinum') |
+| platinum | `lcl` | log(0.694) | FDA Table 3, TVCL (L/h), Combined |
+| platinum | `e_crcl_cl` | 0.465 | FDA Table 3, 'Effect of CGCL on CL (theta1)' |
+| platinum | `lvc_study308` | log(26.5) | FDA Table 3, 'Study JMCH TVV1' |
+| platinum | `lvc_study101` | log(12.8) | FDA Table 3, 'Study ME01 TVV1' |
+| platinum | `lq` | log(25.6) | FDA Table 3, row printed 'TVQ3 (L/h)' |
+| platinum | `lvp` | log(56.9) | FDA Table 3, row printed 'TVV3 (L)' |
+| platinum | `e_wt_vp` | 0.981 | FDA Table 3, 'Effect of WTV on V2 (theta2)' |
+| platinum | `etalcl`, `etalvc`, `etalvp` | 0.0848^2, 0.432^2, 0.273^2 | FDA Table 3, interpatient variability 8.48%, 43.2%, 27.3% |
+| platinum | `propSd` | 0.137 | FDA Table 3, residual error 13.7% |
+| platinum | `cl = TVCL * (CRCL/90)^theta1`, `vp = TVV2 * (WT/76)^theta2` | n/a | Forms and references assumed (footnote 'a' not printed) |
+
+# Virtual cohort
+
+The observed data are not public. The review does not print renal function,
+body surface area or body-weight distributions, so the cohorts are built as
+follows.
+
+* **Body weight**: log-normal around the FDA Figure 3 medians (58 kg ME01,
+  81 kg JMCH), with spreads matching the box-plot interquartile ranges, and
+  truncated to the plotted whisker ranges.
+* **Body surface area** (for mg/m^2 dosing): median 1.61 m^2 (ME01) and
+  1.90 m^2 (JMCH). These are back-calculated from post-hoc Tables 2 and 3 as
+  CL divided by CL per m^2, scaled by (WT / median WT)^0.5.
+* **Creatinine clearance**: medians of 84 mL/min (ME01) and 99 mL/min (JMCH),
+  back-solved from the post-hoc median pemetrexed clearances (80.0 and
+  87.0 mL/min) through the pemetrexed covariate equation, with a log-normal
+  spread (SD 0.25).
+
+```{r cohort}
+set.seed(2008)
+n_per_study <- 100L
+
+crcl_med <- c(
+  ME01 = 90 * (80.0 / 82.7)^(1 / 0.512),
+  JMCH = 90 * (87.0 / 82.7)^(1 / 0.512)
+)
+crcl_med
+
+make_subjects <- function(n, study, id_offset) {
+  is_me01 <- study == "ME01"
+  wt_med <- if (is_me01) 58 else 81
+  wt_sd <- if (is_me01) 0.19 else 0.14
+  wt_lim <- if (is_me01) c(40, 80) else c(55, 115)
+  bsa_med <- if (is_me01) 1.61 else 1.90
+  wt <- pmin(pmax(wt_med * exp(rnorm(n, 0, wt_sd)), wt_lim[1]), wt_lim[2])
+  data.frame(
+    id = id_offset + seq_len(n),
+    study = study,
+    RACE_JAPANESE = as.integer(is_me01),
+    WT = wt,
+    BSA = bsa_med * (wt / wt_med)^0.5,
+    CRCL = pmin(pmax(crcl_med[[study]] * exp(rnorm(n, 0, 0.25)), 30), 200)
+  )
+}
+
+subjects <- dplyr::bind_rows(
+  make_subjects(n_per_study, "ME01", 0L),
+  make_subjects(n_per_study, "JMCH", n_per_study)
+)
+stopifnot(!anyDuplicated(subjects$id))
+
+subjects |>
+  group_by(study) |>
+  summarise(
+    n = n(),
+    WT_median = median(WT),
+    BSA_median = median(BSA),
+    CRCL_median = median(CRCL),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2, caption = "Virtual cohort covariates by study.")
+```
+
+Each subject gets one cycle. Pemetrexed 500 mg/m^2 is given as a 10-min
+infusion (pemetrexed model, time in minutes). Cisplatin 75 mg/m^2 is given as
+a 2-h infusion (platinum model, time in hours, with the infusion start as
+time zero).
+
+```{r events}
+make_events <- function(subj, amt_per_m2, dur, obs_times) {
+  dose <- subj |>
+    mutate(time = 0, amt = amt_per_m2 * BSA, rate = amt / dur, evid = 1L, cmt = "central")
+  obs <- subj[rep(seq_len(nrow(subj)), each = length(obs_times)), ] |>
+    mutate(time = rep(obs_times, nrow(subj)), amt = 0, rate = 0, evid = 0L, cmt = "central")
+  bind_rows(dose, obs) |> arrange(id, time, desc(evid))
+}
+
+obs_pem_min <- c(0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 720, 960, 1440, 2160, 2880, 4320)
+obs_pt_h <- c(0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 12, 24, 48, 72, 96, 144, 192, 264, 336, 420, 504)
+
+ev_pem <- make_events(subjects, 500, 10, obs_pem_min)
+ev_pt <- make_events(subjects, 75, 2, obs_pt_h)
+```
+
+# Simulation
+
+```{r simulate}
+mod_pem <- readModelDb("FDA_2008_pemetrexed")
+mod_pt <- readModelDb("FDA_2008_cisplatin")
+
+rxode2::rxSetSeed(2008)
+sim_pem <- rxode2::rxSolve(mod_pem, events = ev_pem, keep = c("study", "BSA")) |>
+  as.data.frame() |>
+  mutate(time_h = time / 60)
+sim_pt <- rxode2::rxSolve(mod_pt, events = ev_pt, keep = c("study", "BSA")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim_pem$Cc), !anyNA(sim_pt$Cc))
+```
+
+## Concentration-time profiles
+
+```{r vpc-pem, fig.width = 7, fig.height = 4}
+sim_pem |>
+  filter(time_h > 0) |>
+  group_by(study, time_h) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time_h, Q50, colour = study, fill = study)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time from start of infusion (h)", y = "Pemetrexed Cc (ug/mL)",
+    title = "Pemetrexed 500 mg/m^2, simulated median and 90% interval",
+    caption = "Compare with FDA Figure 1 (observed data, Cycles 1 and 3)."
+  )
+```
+
+```{r vpc-pt, fig.width = 7, fig.height = 4}
+sim_pt |>
+  filter(time > 0) |>
+  group_by(study, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50, colour = study, fill = study)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time from start of cisplatin infusion (h)",
+    y = "Total platinum Cc (ug/mL, cisplatin equivalents)",
+    title = "Cisplatin 75 mg/m^2, simulated total platinum, median and 90% interval"
+  )
+```
+
+## Individual volumes by study (FDA Figures 4 and 5)
+
+FDA Figures 4 and 5 (left panels) are box plots of the individual post-hoc
+total-platinum V1 and V2 by study. Read from the figures, the medians are
+about 12.8 L (ME01) and 26 L (JMCH) for V1, and about 42 L and 58 L for V2.
+The V2 medians depend on the assumed 76 kg reference weight.
+
+```{r fig4-5, fig.width = 7, fig.height = 3.5}
+indiv_pt <- sim_pt |>
+  group_by(id) |>
+  slice(1) |>
+  ungroup() |>
+  select(id, study, vc, vp)
+
+indiv_pt |>
+  pivot_longer(c(vc, vp), names_to = "parameter", values_to = "value") |>
+  mutate(parameter = recode(parameter, vc = "V1 (L)", vp = "V2 (L)")) |>
+  ggplot(aes(study, value)) +
+  geom_boxplot() +
+  facet_wrap(~parameter, scales = "free_y") +
+  labs(
+    x = NULL, y = "Individual volume (L)",
+    caption = "Replicates the left panels of FDA Figures 4 and 5."
+  )
+
+vol_med <- indiv_pt |>
+  group_by(study) |>
+  summarise(V1 = median(vc), V2 = median(vp), .groups = "drop")
+vol_ref <- data.frame(study = c("JMCH", "ME01"), V1_fig = c(26, 12.8), V2_fig = c(58, 42))
+vol_cmp <- left_join(vol_med, vol_ref, by = "study")
+vol_cmp |>
+  dplyr::rename(
+    "Study" = study, "Simulated V1 median (L)" = V1, "Simulated V2 median (L)" = V2,
+    "FDA Fig. 4 V1 median (L)" = V1_fig, "FDA Fig. 5 V2 median (L)" = V2_fig
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  # Fig. 5 medians were read off the plot to about +/-2 L.
+  all(abs(vol_cmp$V2 / vol_cmp$V2_fig - 1) < 0.15),
+  all(abs(vol_cmp$V1 / vol_cmp$V1_fig - 1) < 0.15)
+)
+```
+
+## Steady-state volume
+
+The post-hoc pemetrexed Vss medians are 14.4 L (ME01) and 14.3 L (JMCH)
+(post-hoc Table 2). The typical-value Vss of the pemetrexed model is
+V1 + V2 + V3:
+
+```{r vss}
+th_pem <- rxode2::rxode2(mod_pem)$theta
+vss_pem <- unname(exp(th_pem["lvc"]) + exp(th_pem["lvp"]) + exp(th_pem["lvp2"]))
+vss_pem
+
+# Typical total-platinum Vss = V1(study) + V2 at the study median weight;
+# post-hoc Table 3 medians are 53.7 L (ME01) and 83.5 / 86.2 L (JMCH A / B).
+th_pt <- rxode2::rxode2(mod_pt)$theta
+vss_pt <- c(
+  ME01 = unname(exp(th_pt["lvc_study101"]) + exp(th_pt["lvp"]) * (58 / 76)^th_pt["e_wt_vp"]),
+  JMCH = unname(exp(th_pt["lvc_study308"]) + exp(th_pt["lvp"]) * (81 / 76)^th_pt["e_wt_vp"])
+)
+vss_pt
+
+stopifnot(
+  abs(vss_pem / 14.35 - 1) < 0.05,
+  abs(vss_pt[["ME01"]] / 53.7 - 1) < 0.10,
+  abs(vss_pt[["JMCH"]] / 84.85 - 1) < 0.10
+)
+```
+
+# PKNCA validation
+
+```{r pknca-pem}
+nca_pem_conc <- sim_pem |>
+  filter(!is.na(Cc)) |>
+  select(id, time = time_h, Cc, study)
+nca_pem_dose <- ev_pem |>
+  filter(evid == 1) |>
+  select(id, time, amt, study)
+
+int_pem <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+res_pem <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_pem_conc, Cc ~ time | study + id),
+  PKNCA::PKNCAdose(nca_pem_dose, amt ~ time | study + id),
+  intervals = int_pem
+))
+```
+
+```{r pknca-pt}
+nca_pt_conc <- sim_pt |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, study)
+nca_pt_dose <- ev_pt |>
+  filter(evid == 1) |>
+  select(id, time, amt, study)
+
+int_pt <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+res_pt <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_pt_conc, Cc ~ time | study + id),
+  PKNCA::PKNCAdose(nca_pt_dose, amt ~ time | study + id),
+  intervals = int_pt
+))
+```
+
+## Comparison against the post-hoc AUCs
+
+The review gives post-hoc AUC medians per study (post-hoc Tables 2 and 3,
+review p. 6) but no observed NCA. For total platinum, JMCH Arm A (192) and
+Arm B (197 ug*h/mL) are both reported; the model has no pemetrexed effect,
+so the reference used here is Arm A, the combination arm.
+
+```{r nca-compare}
+ref_pem <- tibble::tribble(
+  ~study, ~aucinf.obs,
+  "ME01", 162,
+  "JMCH", 180
+)
+ref_pt <- tibble::tribble(
+  ~study, ~aucinf.obs,
+  "ME01", 173,
+  "JMCH", 192
+)
+
+cmp_pem <- nlmixr2lib::ncaComparisonTable(
+  simulated = res_pem, reference = ref_pem, by = "study",
+  params = "aucinf.obs", units = c(aucinf.obs = "ug*h/mL"), tolerance_pct = 20
+)
+cmp_pt <- nlmixr2lib::ncaComparisonTable(
+  simulated = res_pt, reference = ref_pt, by = "study",
+  params = "aucinf.obs", units = c(aucinf.obs = "ug*h/mL"), tolerance_pct = 20
+)
+knitr::kable(cmp_pem, caption = "Pemetrexed: simulated vs post-hoc median AUC. * differs by >20%.")
+knitr::kable(cmp_pt, caption = "Total platinum: simulated vs post-hoc median AUC. * differs by >20%.")
+```
+
+```{r nca-assert}
+auc_med <- function(res) {
+  as.data.frame(res) |>
+    filter(PPTESTCD == "aucinf.obs") |>
+    group_by(study) |>
+    summarise(auc = median(PPORRES), .groups = "drop")
+}
+auc_pem <- left_join(auc_med(res_pem), ref_pem, by = "study")
+auc_pt <- left_join(auc_med(res_pt), ref_pt, by = "study")
+auc_pem
+auc_pt
+
+stopifnot(
+  # Pemetrexed: the cohort CRCL was back-solved from the post-hoc CL, so this
+  # checks dose, BSA and units rather than the model; a mL/min vs L/h slip
+  # moves it 60-fold.
+  all(abs(auc_pem$auc / auc_pem$aucinf.obs - 1) < 0.10),
+  # Platinum: independent of the assumed CRCL reference. A wrong TVCL,
+  # exponent or dose basis (cisplatin vs platinum mass, 0.65-fold) misses.
+  all(abs(auc_pt$auc / auc_pt$aucinf.obs - 1) < 0.15)
+)
+```
+
+The total-platinum terminal half-life from the simulation is:
+
+```{r half-life}
+as.data.frame(res_pt) |>
+  filter(PPTESTCD == "half.life") |>
+  group_by(study) |>
+  summarise(median_half_life_h = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  knitr::kable(digits = 1)
+```
+
+# Assumptions and deviations
+
+- **Covariate equations and reference values are not printed.** In FDA
+  Tables 2 and 3, "Clearance" carries a superscript "a", but the footnote is
+  missing from both tables and from the rest of the review. The maintainers
+  ruled on the following forms:
+  - The CRCL effects are power functions of the printed exponents,
+    `CL = TVCL * (CRCL / 90)^theta1`. The 90 mL/min reference is the "normal
+    renal function" creatinine clearance in the ALIMTA label.
+  - The body-weight effect on platinum V2 is `V2 = TVV2 * (WT / 76)^theta2`.
+    76 kg is the approximate pooled median weight implied by FDA Figure 3,
+    and it reproduces the per-study V2 medians of FDA Figure 5.
+
+  A linear-centred form, or a different reference, would change individual
+  predictions away from the reference covariates. The platinum
+  clearance-and-AUC check above does not depend on the CRCL reference,
+  because the cohort CRCL is back-solved with the same reference.
+- **Reading FDA Table 3.** The table is a degraded bitmap. Read at 1200 dpi,
+  with the digit shapes compared against unambiguous digits elsewhere in the
+  table and confirmed by OCR at three resolutions, the Combined values are:
+  TVCL 0.694 L/h (the third digit matches the "9" of 0.981, not the "8" of
+  8.48%), JMCH TVV1 26.5 L and V2 56.9 L. Lower-resolution reads give 0.684,
+  26.6 and 56.0. The differences are at most 1.6% and do not affect the
+  validation.
+- **Prose vs table for theta1 (platinum).** The text above FDA Table 3 quotes
+  the CRCL effect as 0.465 for JMCH and 0.443 for the combined data. The table
+  itself prints 0.465 (%SEE 21.2) under Combined and 0.443 under JMCH only.
+  The table value under Combined, 0.465, is used.
+- **Mislabelled rows.** In FDA Table 3, the two-compartment intercompartmental
+  clearance and peripheral volume are printed as "TVQ3" and "TVV3". The
+  covariate row calls the peripheral volume V2 and the creatinine clearance
+  "CGCL". They are encoded as `lq`, `lvp` and `CRCL`.
+- **Study code on V1.** The sponsor's covariate is the study code (PRO: 101 =
+  ME01, 308 = JMCH). Every ME01 patient was Japanese and every JMCH patient
+  was Western, so it is encoded with the `RACE_JAPANESE` indicator selecting
+  the per-study typical volumes `lvc_study101` / `lvc_study308`. The review
+  notes that the study effect on V1 may be confounded by body weight.
+- **Interpatient variability.** The tables print variability as a percentage
+  without saying how it was computed. It is taken as 100 * sqrt(omega^2), so
+  omega^2 = (CV/100)^2. Under the alternative log(1 + CV^2) the variances
+  would be up to 8% smaller (V1 43.2%).
+- **Dose basis for platinum.** The post-hoc AUCs equal the cisplatin dose
+  divided by the post-hoc clearance, so doses are cisplatin mg and
+  concentrations are total platinum in cisplatin-equivalent ug/mL. The JMCH
+  assay reported ng Pt/mL and the ME01 assay ng cisplatin/mL (review p. 31).
+  The review does not say how the sponsor reconciled the two.
+- **Cohort covariates.** Creatinine clearance and body surface area were
+  back-solved from the post-hoc tables. Body weight was read from FDA
+  Figure 3. All ME01 subjects receive 75 mg/m^2 cisplatin: some ME01 patients
+  received 60 mg/m^2, but the split is not printed, and the post-hoc AUC x CL
+  of about 71 mg/m^2 suggests most received 75.
+- **Not packaged.** The reviewer's single-study re-fits ("JMCH only", "ME01
+  only" columns) are not packaged. FDA Figure 1 shows observed data and
+  cannot be reproduced. The covariate scatter plots (FDA Figure 2 and the
+  right panels of Figures 4 and 5) are redacted.

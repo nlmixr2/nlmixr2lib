@@ -1,0 +1,19 @@
+names:
+- CHEART_11OH_TETRAHYDROCANNABINOL_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Instantaneous TOTAL 11-hydroxy-delta-9-tetrahydrocannabinol (11-OH-THC,
+  the active metabolite of THC) concentration in the heart tissue, supplied directly
+  as a time-varying covariate column. Like its parent sibling it is the concentration
+  of the compartment that drives an effect compartment inside the consuming model.
+  Units: 11-OH-THC MW = 330.46 g/mol, so 1 umol/L = 330.46 ng/mL.'
+example_models: Qian_2025_tetrahydrocannabinol.R
+notes: 'Reference: feeds `d/dt(effect_11oh) <- ke0_11oh * (CHEART_11OH_TETRAHYDROCANNABINOL_UM
+  - effect_11oh)`. Set to 0 for drug-free records. Qian 2025 prints no 11-OH-THC concentration
+  profile. Specific scope. Metabolite sibling of `CHEART_TETRAHYDROCANNABINOL_UM`;
+  see that entry for the matrix-prefix rationale. After intravenous 11-OH-THC the
+  parent column is 0 and this column alone drives the effect.'
+gloss: canonical for instantaneous total 11-hydroxy-THC heart-tissue concentration
+  as a time-varying PD driver
+section: Drug exposure metrics

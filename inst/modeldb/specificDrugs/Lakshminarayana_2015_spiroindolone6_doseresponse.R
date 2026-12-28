@@ -43,6 +43,8 @@ Lakshminarayana_2015_spiroindolone6_doseresponse <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpmin")
+
   compartmentData <- list(
     parasites = list(
       analyte = "Plasmodium berghei GFP ANKA-infected erythrocytes",
