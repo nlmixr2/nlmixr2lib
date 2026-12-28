@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bustamante 2022 UBMC-4 ([doi:10.3390/pathogens11060616](https://doi.org/10.3390/pathogens11060616)) -- healthy adult BALB/c mice (preclinical).
+- Add Kim 2022 fexuprazan and esomeprazole acid-suppression PK-PD ([doi:10.3390/ph15060709](https://doi.org/10.3390/ph15060709)) -- healthy adults.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

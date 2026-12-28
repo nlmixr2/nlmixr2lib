@@ -5992,12 +5992,8 @@ navbar:
         href: articles/Gidal_2018_eslicarbazepine_exposure_response.html
       - text: "Eslicarbazepine weekly seizures (Gidal 2018)"
         href: articles/Gidal_2018_eslicarbazepine_exposure_response.html
-      - text: "Esomeprazole iv (FDA 2014)"
-        href: articles/FDA_2014_esomeprazole.html
-      - text: "Esomeprazole iv hepatic (FDA 2014)"
-        href: articles/FDA_2014_esomeprazole.html
-      - text: "Esomeprazole oral (FDA 2014)"
-        href: articles/FDA_2014_esomeprazole.html
+      - text: "Esomeprazole (Kim 2022)"
+        href: articles/Kim_2022_fexuprazan.html
       - text: "Esomeprazole reviewer (FDA 2009)"
         href: articles/FDA_2009_esomeprazole.html
       - text: "Estradiol (FDA 2002)"
@@ -6452,8 +6448,12 @@ navbar:
         href: articles/Jang_2023_fexofenadine.html
       - text: "Fexofenadine oatp2b1 (Jang 2023)"
         href: articles/Jang_2023_fexofenadine.html
+      - text: "Fexuprazan onecompartment (Kim 2022)"
+        href: articles/Kim_2022_fexuprazan.html
       - text: "Fexuprazan pbpk (Jeong 2021)"
         href: articles/Jeong_2021_fexuprazan.html
+      - text: "Fexuprazan pbpk (Kim 2022)"
+        href: articles/Kim_2022_fexuprazan.html
       - text: "Fibrinogen (Bellon 2020)"
         href: articles/Bellon_2020_fibrinogen.html
       - text: "FidanacogeneElaparvovec (Wojciechowski 2025)"
@@ -20211,6 +20211,7 @@ articles:
   - articles/Kim_2021_lidocaine_rat
   - articles/Kim_2022_SCR430_rat_pbpk
   - articles/Kim_2022_baloxavir
+  - articles/Kim_2022_fexuprazan
   - articles/Kim_2022_piperacillin_tazobactam
   - articles/Kim_2023_DMD_6MWD_FF
   - articles/Kim_2023_camostat
