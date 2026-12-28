@@ -189,6 +189,8 @@
 
 - Add Ye 2021 koumine ([doi:10.3389/fphar.2021.640318](https://doi.org/10.3389/fphar.2021.640318)) -- rats with streptozotocin-induced diabetic neuropathic pain and naive rats (PK-PD of the anti-allodynic effect).
 
+- Add Bosley 2021 L-serine (SimBiology and NONMEM population fits) ([doi:10.3389/fphar.2021.643179](https://doi.org/10.3389/fphar.2021.643179)) -- healthy adult men given oral L-serine.
+
 - Add FDA 2018 sargramostim population PK models (`FDA_2018_sargramostim_final` and `FDA_2018_sargramostim_revised`, [BLA 103362/S-5240 review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2018/103362Orig1s5240.pdf)) -- healthy adults (Studies 15367 and 309404; Study 309404 alone) supporting H-ARS adult and pediatric dose selection.
 
 - Add FDA 2017 peginterferon alfa-2a (PEGASYS, BLA 103964/S-5270) sponsor and FDA reviewer population PK models (`FDA_2017_peginterferonAlfa2a_sponsor` and `FDA_2017_peginterferonAlfa2a_reviewer`) -- pooled adult chronic hepatitis B/C (including renal impairment) and pediatric chronic hepatitis B patients aged 3 to <18 years.
