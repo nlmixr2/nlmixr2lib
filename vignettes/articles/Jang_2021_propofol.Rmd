@@ -1,0 +1,380 @@
+---
+title: "Propofol pediatric sedation scale (Jang 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propofol pediatric sedation scale (Jang 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jang_2021_propofol"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Jang_2021_propofol"))$description`
+* Article: [BMC Anesthesiol. 2021;21(1):222](https://doi.org/10.1186/s12871-021-01446-y) ([PMC8427954](https://pmc.ncbi.nlm.nih.gov/articles/PMC8427954/))
+
+This is a population pharmacodynamic (PD) sigmoid Emax exposure-response model relating the effect-site concentration (`Ce`) of propofol to the University of Michigan Sedation Scale (UMSS, scores 0 to 4) during anesthesia induction in young children. The model contains no pharmacokinetic (PK) ODE layer: per-record propofol effect-site concentration (ug/mL) is supplied externally via the canonical covariate `CEFFECT`, and the model evaluates both the cumulative probabilities `P(UMSS >= n)` (`n = 1..4`) and Jang 2021's category-specific probabilities `P(UMSS = n)` (`n = 0..4`).
+
+# Population
+
+Jang et al. (2021) conducted a prospective single-centre study at Seoul National University Hospital, Seoul, South Korea (ClinicalTrials.gov NCT03195686). Thirty-two children aged 3 to 6 years scheduled for surgery under general anesthesia lasting more than 1 hour were recruited, and **30 patients** completed the study (two were excluded due to incomplete data collection). Patients with obstructive sleep apnea, expected difficult airway management, or conditions affected by propofol (such as mitochondrial disease) were excluded.
+
+Baseline demographics from Jang 2021 Table 2 (mean and SD unless noted):
+
+* **Sex:** 16 male / 14 female (46.7% female)
+* **Age:** 4.8 (SD 0.95) years (eligibility range 3 to 6 years)
+* **Height:** 109.6 (SD 9.4) cm
+* **Weight:** 19.2 (SD 4.8) kg
+* **Surgery types listed in Table 2:** 19 otolaryngeal, 3 orthopedic, 2 plastic, 3 urologic (27 listed across the four rows for the 30-patient cohort)
+
+All patients received intravenous midazolam 0.1 mg/kg premedication and intravenous lidocaine 0.5 mg/kg, followed by effect-site target-controlled infusion (TCI) of propofol driven by Kim and Choi's 2015 pediatric propofol model (ASAN pump software with a Pilot Anesthesia 2 syringe pump). Target `Ce` started at 1 ug/mL, was held for 2 minutes after reaching target to ensure equilibration, and increased in 1 ug/mL steps up to 6 ug/mL. UMSS was scored every 20 seconds by a pediatric anesthesiologist blinded to `Ce`: 0 awake and alert, 1 minimally sedated, 2 moderately sedated, 3 deeply sedated, and 4 unarousable (Table 1). Only induction data prior to rocuronium (0.6 mg/kg) and remifentanil were modeled, yielding **237 pairs** of `(Ce, UMSS)` observations.
+
+The same population metadata is stored on the model object:
+
+```{r population-meta}
+ui <- rxode2::rxode(readModelDb("Jang_2021_propofol"))
+str(ui$population)
+```
+
+# Source trace
+
+The per-parameter provenance is recorded as in-file comments next to each `ini()` entry in `inst/modeldb/specificDrugs/Jang_2021_propofol.R`. The table below summarizes every parameter and structural equation.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lec50_umss1` (`Ce50, UMSS >= 1`) | `log(1.84)` ug/mL (RSE 8.3%, 95% CI 1.54-2.14; bootstrap median 1.85, 95% CI 1.67-2.04) | Jang 2021 Table 3 |
+| `lec50_umss2` (`Ce50, UMSS >= 2`) | `log(2.64)` ug/mL (RSE 8.6%, 95% CI 2.20-3.08; bootstrap median 2.66, 95% CI 2.40-2.97) | Jang 2021 Table 3 |
+| `lec50_umss3` (`Ce50, UMSS >= 3`) | `log(3.98)` ug/mL (RSE 4.1%, 95% CI 3.66-4.30; bootstrap median 4.00, 95% CI 3.79-4.19) | Jang 2021 Table 3 |
+| `lec50_umss4` (`Ce50, UMSS >= 4`) | `log(4.78)` ug/mL (RSE 2.7%, 95% CI 4.53-5.03; bootstrap median 4.81, 95% CI 4.64-4.96) | Jang 2021 Table 3 |
+| `hill` (`gamma`) | `5.76` (RSE 15.6%, 95% CI 4.00-7.52; bootstrap median 5.78, 95% CI 4.89-7.32) | Jang 2021 Table 3 |
+| Inter-individual variability | Fixed to 0 (omitted; naive pooled data approach due to > 30% shrinkage) | Jang 2021 Table 3 footnote and Discussion |
+| `addSd_prob_umss_ge1` | `fixed(0.001)` (placeholder additive residual; not from source) | See Assumptions and deviations |
+| `prob_umss_ge<n>` (`n = 1..4`) | `Ce^gamma / (Ce50_n^gamma + Ce^gamma)` | Jang 2021 Methods equation 1; Figure 2A |
+| `prob_umss<n>` (`n = 0..4`) | `prod_{k=0..n} P(UMSS >= k) * prod_{k=n+1..4} (1 - P(UMSS >= k))`, with `P(UMSS >= 0) = 1` | Jang 2021 Methods equation 2; Figure 2B |
+| Modal predicted UMSS score | Category `n` maximizing `prob_umss<n>` at given `Ce` | Jang 2021 Methods, Table 4, Figure 3B |
+| Estimation likelihood | Bernoulli (`L = R * P + (1 - R) * (1 - P)`), NONMEM 7.4.4 Laplace method | Jang 2021 Methods, Model building and evaluation |
+
+# Virtual cohort and simulation
+
+Because Jang 2021 is a deterministic naive-pooled exposure-response model (no random effects and no ODE time evolution), we evaluate the packaged model across a fine `CEFFECT` grid from 0 to 10 ug/mL (matching the horizontal axis of Jang 2021 Figure 2), augmented with exact grid points at the four published `Ce50` values (1.84, 2.64, 3.98, and 4.78 ug/mL).
+
+```{r cohort-and-simulate}
+mod <- readModelDb("Jang_2021_propofol")
+
+ce_grid <- sort(unique(c(seq(0, 10, by = 0.01), 1.84, 2.64, 3.98, 4.78)))
+
+events <- tibble::tibble(
+  id      = 1L,
+  time    = seq_along(ce_grid) - 1L,
+  evid    = 0L,
+  CEFFECT = ce_grid
+)
+
+sim <- rxode2::rxSolve(mod, events = events, keep = c("CEFFECT")) |>
+  as.data.frame()
+
+# Add the modal predicted UMSS score per Jang 2021 (category maximizing P(UMSS = n)).
+prob_mat <- as.matrix(sim[, paste0("prob_umss", 0:4)])
+sim$umss_pred <- max.col(prob_mat, ties.method = "first") - 1L
+sim$prob_sum  <- rowSums(prob_mat)
+
+head(sim[, c("CEFFECT", "prob_umss_ge1", "prob_umss_ge2", "prob_umss_ge3", "prob_umss_ge4", "umss_pred")])
+```
+
+# Replicate published figures
+
+## Figure 2A -- Cumulative probabilities P(UMSS >= n)
+
+```{r figure-2a, fig.cap = "Replicates Figure 2A of Jang 2021: probability that the UMSS score is n or greater (n = 1, 2, 3, 4) versus propofol effect-site concentration."}
+fig2a_df <- sim |>
+  dplyr::select(CEFFECT, prob_umss_ge1, prob_umss_ge2, prob_umss_ge3, prob_umss_ge4) |>
+  tidyr::pivot_longer(
+    cols = starts_with("prob_umss_ge"),
+    names_to = "curve",
+    values_to = "probability"
+  ) |>
+  dplyr::mutate(
+    curve = factor(
+      curve,
+      levels = c("prob_umss_ge1", "prob_umss_ge2", "prob_umss_ge3", "prob_umss_ge4"),
+      labels = c("P(UMSS >= 1)", "P(UMSS >= 2)", "P(UMSS >= 3)", "P(UMSS >= 4)")
+    )
+  )
+
+ggplot(fig2a_df, aes(x = CEFFECT, y = probability, colour = curve)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 0.5, linetype = 3, alpha = 0.4) +
+  geom_vline(xintercept = c(1.84, 2.64, 3.98, 4.78), linetype = 2, alpha = 0.35) +
+  scale_colour_manual(values = c(
+    "P(UMSS >= 1)" = "#5B9BD5",
+    "P(UMSS >= 2)" = "#00B050",
+    "P(UMSS >= 3)" = "#FFC000",
+    "P(UMSS >= 4)" = "#ED7D31"
+  )) +
+  scale_x_continuous(breaks = 0:10, limits = c(0, 10)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.2), limits = c(0, 1)) +
+  labs(
+    x = "Effect-site concentration (Ce) of propofol (ug/mL)",
+    y = "Probability",
+    colour = NULL,
+    title = "Figure 2A -- Cumulative UMSS probabilities vs propofol Ce",
+    caption = "Replicates Figure 2A of Jang 2021. Dashed verticals mark Ce50 = 1.84, 2.64, 3.98, 4.78 ug/mL."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 2B -- Category-specific probabilities P(UMSS = n)
+
+```{r figure-2b, fig.cap = "Replicates Figure 2B of Jang 2021: probability of each specific UMSS score (n = 1, 2, 3, 4) versus propofol effect-site concentration using Jang 2021 Methods equation 2."}
+fig2b_df <- sim |>
+  dplyr::select(CEFFECT, prob_umss1, prob_umss2, prob_umss3, prob_umss4) |>
+  tidyr::pivot_longer(
+    cols = starts_with("prob_umss"),
+    names_to = "curve",
+    values_to = "probability"
+  ) |>
+  dplyr::mutate(
+    curve = factor(
+      curve,
+      levels = c("prob_umss1", "prob_umss2", "prob_umss3", "prob_umss4"),
+      labels = c("P(UMSS = 1)", "P(UMSS = 2)", "P(UMSS = 3)", "P(UMSS = 4)")
+    )
+  )
+
+ggplot(fig2b_df, aes(x = CEFFECT, y = probability, colour = curve)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c(
+    "P(UMSS = 1)" = "#5B9BD5",
+    "P(UMSS = 2)" = "#00B050",
+    "P(UMSS = 3)" = "#FFC000",
+    "P(UMSS = 4)" = "#ED7D31"
+  )) +
+  scale_x_continuous(breaks = 0:10, limits = c(0, 10)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.2), limits = c(0, 1)) +
+  labs(
+    x = "Effect-site concentration (Ce) of propofol (ug/mL)",
+    y = "Probability",
+    colour = NULL,
+    title = "Figure 2B -- Category-specific UMSS probabilities vs propofol Ce",
+    caption = "Replicates Figure 2B of Jang 2021 (UMSS = 1, 2, 3, 4 shown as in the source figure)."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 3B -- Predicted UMSS distribution by Ce bin
+
+Jang 2021 Figure 3B shows the proportions of modal predicted UMSS scores within six `Ce` intervals (`0.5 <= Ce < 1.5`, `1.5 <= Ce < 2.5`, `2.5 <= Ce < 3.5`, `3.5 <= Ce < 4.5`, `4.5 <= Ce < 5.5`, and `5.5 <= Ce`, truncated at the maximum study target of 6.0 ug/mL). Because the exact empirical `Ce` values of the 237 observations are not published, we illustrate Figure 3B over a uniform `Ce` grid spanning 0.5 to 6.0 ug/mL; every transition between adjacent scores matches Table 4 and Figure 3B.
+
+```{r figure-3b, fig.cap = "Illustrates Figure 3B of Jang 2021: proportion of modal predicted UMSS scores across the six propofol Ce bins on a uniform 0.5-6.0 ug/mL grid."}
+fig3b_df <- sim |>
+  dplyr::filter(CEFFECT >= 0.5, CEFFECT <= 6.0) |>
+  dplyr::mutate(
+    ce_bin = cut(
+      CEFFECT,
+      breaks = c(0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.01),
+      right = FALSE,
+      labels = c(
+        "0.5 <= Ce < 1.5",
+        "1.5 <= Ce < 2.5",
+        "2.5 <= Ce < 3.5",
+        "3.5 <= Ce < 4.5",
+        "4.5 <= Ce < 5.5",
+        "5.5 <= Ce"
+      )
+    ),
+    umss_label = factor(paste0("UMSS=", umss_pred), levels = paste0("UMSS=", 4:0))
+  ) |>
+  dplyr::count(ce_bin, umss_label) |>
+  dplyr::group_by(ce_bin) |>
+  dplyr::mutate(pct = 100 * n / sum(n)) |>
+  dplyr::ungroup()
+
+ggplot(fig3b_df, aes(x = ce_bin, y = pct, fill = umss_label)) +
+  geom_col(colour = "grey30", width = 0.55) +
+  scale_fill_manual(values = c(
+    "UMSS=0" = "#FFFFFF",
+    "UMSS=1" = "#5B9BD5",
+    "UMSS=2" = "#00B050",
+    "UMSS=3" = "#FFC000",
+    "UMSS=4" = "#ED7D31"
+  )) +
+  scale_y_continuous(breaks = seq(0, 100, by = 20), labels = function(x) paste0(x, "%")) +
+  labs(
+    x = "Propofol effect-site concentration bin (ug/mL)",
+    y = "Predicted proportion",
+    fill = NULL,
+    title = "Figure 3B -- Predicted modal UMSS distribution across Ce bins (uniform grid)",
+    caption = "Replicates the transition structure of Figure 3B of Jang 2021; exact bar heights in the source reflect the empirical Ce distribution."
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "bottom",
+    axis.text.x = element_text(angle = 20, hjust = 1)
+  )
+```
+
+# Comparison against published anchors
+
+Because Jang 2021 is a static pharmacodynamic probability model with no continuous PK concentration-time profile, PKNCA is not applicable. Instead, we verify the packaged model deterministically against all published numeric anchors in Table 3, Table 4, and Figure 2.
+
+## Table 3 Ce50 and boundary checks
+
+At `Ce = Ce50`, each cumulative probability must equal 0.5 exactly; at `Ce = 0`, all cumulative probabilities must equal 0 and `prob_umss0` must equal 1.
+
+```{r anchor-table3}
+ce50_targets <- tibble::tibble(
+  threshold  = c("UMSS >= 1", "UMSS >= 2", "UMSS >= 3", "UMSS >= 4"),
+  paper_ce50 = c(1.84, 2.64, 3.98, 4.78),
+  col_name   = c("prob_umss_ge1", "prob_umss_ge2", "prob_umss_ge3", "prob_umss_ge4")
+)
+
+ce50_check <- ce50_targets |>
+  dplyr::rowwise() |>
+  dplyr::mutate(
+    sim_prob_at_ce50 = sim[[col_name]][sim$CEFFECT == paper_ce50][1],
+    sim_prob_at_zero = sim[[col_name]][sim$CEFFECT == 0][1]
+  ) |>
+  dplyr::ungroup()
+
+stopifnot(
+  all(abs(ce50_check$sim_prob_at_ce50 - 0.5) < 1e-12),
+  all(ce50_check$sim_prob_at_zero == 0),
+  abs(sim$prob_umss0[sim$CEFFECT == 0][1] - 1) < 1e-12
+)
+
+ce50_check |>
+  dplyr::select(threshold, paper_ce50, sim_prob_at_ce50, sim_prob_at_zero) |>
+  dplyr::rename(
+    "Threshold"            = threshold,
+    "Published Ce50 (ug/mL)" = paper_ce50,
+    "Simulated P at Ce50"  = sim_prob_at_ce50,
+    "Simulated P at Ce = 0" = sim_prob_at_zero
+  ) |>
+  knitr::kable(
+    digits = 6,
+    caption = "Verification of Jang 2021 Table 3 Ce50 anchors and zero-concentration boundary conditions."
+  )
+```
+
+## Table 4 modal UMSS score ranges and Figure 2B peaks
+
+Under Jang 2021's independent-product formula (Methods equation 2), the ratio `P(UMSS = n) / P(UMSS = n - 1)` equals `P(UMSS >= n) / (1 - P(UMSS >= n))`, which crosses 1 at `Ce = Ce50` for threshold `n`. The modal UMSS score transitions therefore occur at exactly `1.84`, `2.64`, `3.98`, and `4.78` ug/mL, matching Jang 2021 Table 4 when rounded to one decimal place.
+
+```{r anchor-table4}
+modal_ranges <- sim |>
+  dplyr::group_by(umss_pred) |>
+  dplyr::summarise(
+    ce_min = min(CEFFECT),
+    ce_max = max(CEFFECT),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    published_range = c(
+      "Ce < 1.9",
+      "1.9 <= Ce < 2.7",
+      "2.7 <= Ce < 4.0",
+      "4.0 <= Ce < 4.8",
+      "Ce >= 4.8"
+    ),
+    exact_cutpoints = c(
+      "Ce < 1.84",
+      "1.84 <= Ce < 2.64",
+      "2.64 <= Ce < 3.98",
+      "3.98 <= Ce < 4.78",
+      "Ce >= 4.78"
+    )
+  )
+
+# Every UMSS level 0..4 must appear as a modal category, with cutpoints matching Table 3.
+stopifnot(
+  identical(modal_ranges$umss_pred, 0:4),
+  # Within one 0.01 ug/mL grid step of the analytic Table 3 Ce50 boundaries
+  # (exact tie between adjacent scores occurs at Ce = Ce50).
+  abs(modal_ranges$ce_min[modal_ranges$umss_pred == 1L] - 1.84) <= 0.015,
+  abs(modal_ranges$ce_min[modal_ranges$umss_pred == 2L] - 2.64) <= 0.015,
+  abs(modal_ranges$ce_min[modal_ranges$umss_pred == 3L] - 3.98) <= 0.015,
+  abs(modal_ranges$ce_min[modal_ranges$umss_pred == 4L] - 4.78) <= 0.015
+)
+
+modal_ranges |>
+  dplyr::select(umss_pred, published_range, exact_cutpoints, ce_min, ce_max) |>
+  dplyr::rename(
+    "UMSS score"               = umss_pred,
+    "Jang 2021 Table 4 (ug/mL)" = published_range,
+    "Analytic cutpoints (ug/mL)" = exact_cutpoints,
+    "Grid min Ce (ug/mL)"      = ce_min,
+    "Grid max Ce (ug/mL)"      = ce_max
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated modal UMSS score ranges compared against Jang 2021 Table 4."
+  )
+```
+
+We also check the peak locations and heights of the category-specific curves in Figure 2B and compare them against the standard cumulative-differencing alternative (`P(UMSS = n) = P(UMSS >= n) - P(UMSS >= n + 1)`):
+
+```{r figure2b-peaks}
+peaks_prod <- tibble::tibble(
+  score = 1:3,
+  peak_ce_product = vapply(1:3, function(k) {
+    col <- paste0("prob_umss", k)
+    sim$CEFFECT[which.max(sim[[col]])]
+  }, numeric(1)),
+  peak_prob_product = vapply(1:3, function(k) {
+    col <- paste0("prob_umss", k)
+    max(sim[[col]])
+  }, numeric(1)),
+  peak_prob_diff = c(
+    max(sim$prob_umss_ge1 - sim$prob_umss_ge2),
+    max(sim$prob_umss_ge2 - sim$prob_umss_ge3),
+    max(sim$prob_umss_ge3 - sim$prob_umss_ge4)
+  )
+)
+
+# Confirm Figure 2B visual hallmarks: P(UMSS=1) peaks slightly above P(UMSS=2),
+# both just above 0.5, and P(UMSS=3) peaks around 0.37 near Ce = 4.45 ug/mL.
+stopifnot(
+  peaks_prod$peak_prob_product[1] > 0.52 && peaks_prod$peak_prob_product[1] < 0.53,
+  peaks_prod$peak_prob_product[2] > 0.51 && peaks_prod$peak_prob_product[2] < 0.52,
+  peaks_prod$peak_prob_product[3] > 0.37 && peaks_prod$peak_prob_product[3] < 0.38
+)
+
+peaks_prod |>
+  dplyr::rename(
+    "UMSS score"                         = score,
+    "Peak Ce, Jang Eq. 2 (ug/mL)"        = peak_ce_product,
+    "Peak probability, Jang Eq. 2"       = peak_prob_product,
+    "Peak probability, cumulative diff." = peak_prob_diff
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "Peak locations and heights of P(UMSS = 1, 2, 3) under Jang 2021 equation 2 (reproducing Figure 2B) versus standard cumulative differencing."
+  )
+```
+
+# Assumptions and deviations
+
+* **No PK layer; `CEFFECT` supplied externally.** Jang 2021 did not measure plasma propofol concentrations and did not fit a PK model. Propofol effect-site concentrations were delivered by the ASAN TCI pump using Kim and Choi's 2015 pediatric propofol model (Choi et al., *J Pharmacokinet Pharmacodyn* 2015;42:163-177) and entered NONMEM directly as an exogenous regressor. The packaged model therefore has no ODE states and accepts propofol `Ce` (ug/mL) in `CEFFECT`. As reported in Jang 2021 Figure 4, Kim and Choi's model predicts `Ce` 24.2% (95% CI 21.8-26.6%) higher than the Kataria model and 27.9% (95% CI 25.1-30.7%) higher than the Paedfusor model; users pairing this PD model with those PK parameter sets should account for that offset as advised by the authors.
+* **Faithful retention of Jang 2021's independent-product category probability equation.** Jang 2021 Methods equation 2 defines `P(UMSS = n)` as the product of `P(UMSS >= k)` for `k = 0..n` and `1 - P(UMSS >= k)` for `k = n+1..4` (treating the binarized thresholds as independent). Under this formula, the five category probabilities sum to less than 1 for positive finite `Ce` (reaching a minimum sum of `r sprintf("%.3f", min(sim$prob_sum))` near Ce = `r sprintf("%.2f", sim$CEFFECT[which.min(sim$prob_sum)])` ug/mL), whereas standard cumulative differencing (`P(UMSS >= n) - P(UMSS >= n + 1)`) sums to 1. The model retains Jang 2021's exact product equation because it reproduces Figure 2B (including `P(UMSS = 1)` peaking at 0.523 above `P(UMSS = 2)` at 0.512, and `P(UMSS = 3)` peaking at 0.373) and Table 4 (where UMSS = 3 is modal on `[3.98, 4.78)` ug/mL, whereas under cumulative differencing UMSS = 3 is never the highest-probability category). Users who require normalized ordinal category probabilities summing to 1 can compute `1 - prob_umss_ge1`, `prob_umss_ge1 - prob_umss_ge2`, `prob_umss_ge2 - prob_umss_ge3`, `prob_umss_ge3 - prob_umss_ge4`, and `prob_umss_ge4` directly from the returned cumulative-probability columns.
+* **Likelihood simplification (placeholder additive residual).** Jang 2021 fit binarized `UMSS >= n` indicators with a Bernoulli likelihood via NONMEM 7.4.4's Laplace method and estimated no residual error. Because `rxode2` / `nlmixr2` require an observation declaration, the model attaches a small fixed placeholder additive residual (`addSd_prob_umss_ge1 = fixed(0.001)`) to `prob_umss_ge1`. All nine probability columns (`prob_umss_ge1..4` and `prob_umss0..4`) are returned deterministically by `rxode2::rxSolve()`.
+* **No inter-individual variability.** Jang 2021 fixed IIV on all `Ce50` parameters and `gamma` to zero (naive pooled data approach) because including IIV produced > 30% shrinkage on every parameter except `Ce50` for `UMSS >= 2` without substantially reducing the objective function value. No `eta` terms are included in `ini()`.
+* **No PKNCA validation block.** This is a static PD exposure-response probability model without a continuous concentration-time trajectory; PKNCA NCA metrics are not applicable. The Figure 2 curve replications, Table 3 `Ce50` checks, and Table 4 modal cutpoint checks serve as the validation suite.
+* **Table 2 surgery counts.** Jang 2021 Table 2 reports `n = 30` completed patients (16 male, 14 female), while the four enumerated surgery rows sum to 27 (19 otolaryngeal, 3 orthopedic, 2 plastic, 3 urologic). The counts are recorded verbatim as published.
+* **Supplements and errata.** No supplementary files accompany BMC Anesthesiol 2021;21:222, and a check of EuropePMC (PMID 34503455) on 2026-12-26 identified no errata, corrigenda, or retractions.
