@@ -1,0 +1,644 @@
+---
+title: "Remimazolam (Kim 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Remimazolam (Kim 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(tibble)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kim_2022_remimazolam"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kim_2022_remimazolam"))$description`
+* Article: [Anesth Pain Med (Seoul) 2022;17(3):262-270](https://doi.org/10.17085/apm.21121) ([PMC9346207](https://pmc.ncbi.nlm.nih.gov/articles/PMC9346207/))
+* Upstream PK backbone: [Schuttler et al. Anesthesiology 2020;132(4):636-651](https://doi.org/10.1097/ALN.0000000000003103) (all fixed typical-value PK and `ke0` parameters are tabulated in Kim 2022 Table 1)
+
+# Population
+
+Kim et al. (2022) retrospectively reviewed medical records and Asan Pump
+effect-site simulation files from **81 ASA physical status I-II Korean adult
+surgical patients** who underwent elective general surgery under total
+intravenous anesthesia with remimazolam and remifentanil at Asan Medical
+Center, Seoul, between August 4 and October 12, 2021 (Kim 2022 Table 2).
+Patients received remimazolam induction at either **6 mg/kg/h** (n = 40) or
+**12 mg/kg/h** (n = 41) until loss of responsiveness (LOR, unresponsive to
+loud verbal commands; median 1.9 min, cumulative dose 0.3 mg/kg), followed
+by **0.3-2.0 mg/kg/h** (median 0.7 mg/kg/h, IQR 0.5-0.9) to maintain
+bispectral index (BIS) below 60, with remifentanil effect-site
+target-controlled infusion (Minto model, 3-20 ng/mL) started after LOR.
+
+Across the 81 patients, age was 56.6 +/- 12.7 years (observed range
+approximately 24-82 years in Figure 2), body weight median was 58.5 kg
+(IQR 51.2-66.5 kg), 51/81 (63.0%) were female, and ASA I/II counts were
+40/41. Mean total infusion duration was 106.5 +/- 54.5 min and median total
+remimazolam dose was 140.1 mg (IQR 80.4-185.2 mg). Recovery of
+responsiveness (ROR) was defined as eye-opening in response to loud verbal
+commands during emergence after discontinuation of remimazolam.
+
+The same information is available programmatically via the model's
+`population` metadata (`rxode2::rxode(readModelDb("Kim_2022_remimazolam"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Kim_2022_remimazolam.R`. The
+table below collects every parameter and structural equation in one place.
+
+| Equation / parameter | Value | Source location |
+| --- | --- | --- |
+| `lvc` (`V1` per kg) | `fixed(log(0.0627))` L/kg (`V1 = 0.0627 * WT`) | Kim 2022 Table 1 (Schuttler 2020 PK backbone) |
+| `lvp` (`V2`) | `fixed(log(14.5))` L | Kim 2022 Table 1 (Schuttler 2020) |
+| `lvp2` (`V3`) | `fixed(log(15.5))` L | Kim 2022 Table 1 (Schuttler 2020) |
+| `lcl` (`CL`) | `fixed(log(1.14))` L/min | Kim 2022 Table 1 (Schuttler 2020) |
+| `lq` (`Q2`) | `fixed(log(1.04))` L/min | Kim 2022 Table 1 (Schuttler 2020) |
+| `lq2` (`Q3`) | `fixed(log(0.19))` L/min | Kim 2022 Table 1 (Schuttler 2020) |
+| `lke0` (`ke0`) | `fixed(log(0.27))` 1/min | Kim 2022 Table 1 (Schuttler 2020, MOAA/S) |
+| `lec50` (`theta1`) | `log(0.632)` ug/mL (RSE 9.7%; bootstrap 0.637, 95% CI 0.50-0.841) | Kim 2022 Table 3 Final model; Figure 4 caption |
+| `e_age_ec50` (`-theta2`) | `-0.205` ug/mL per 56 years (RSE 25.5%; bootstrap 0.201, 95% CI 0.092-0.321) | Kim 2022 Table 3 Final model (`theta1 - theta2 * (age/56)`); Figure 4 caption |
+| `hill` (`gamma`) | `32.3` (RSE 33.7%; bootstrap 32.8, 95% CI 3.720-120.0; IIV fixed to 0) | Kim 2022 Table 3 Final model; Methods |
+| `etalec50` (IIV on `Ce50,ROR`) | `0.271578` (`omega^2 = log(1 + 0.5586^2)`, CV 55.86%, log-normal) | Kim 2022 Methods; Table 3 Final model |
+| `addSd_prob_ror` | `fixed(0.001)` (placeholder; source likelihood is Bernoulli) | Not from source; see Assumptions and deviations |
+| `d/dt(central)`, `peripheral1`, `peripheral2` | Linear 3-compartment IV disposition (`Cc = central / vc`, mg/L = ug/mL) | Kim 2022 Methods and Table 1 |
+| `d/dt(effect)` | `ke0 * (Cc - effect)` | Kim 2022 Methods and Table 1 |
+| `ec50` | `(exp(lec50) + e_age_ec50 * (AGE / 56)) * exp(etalec50)` | Kim 2022 Table 3 Final model and Methods |
+| `prob_ror` | `1 - Ce^gamma / (Ce50^gamma + Ce^gamma) = 1 / (1 + (Ce / Ce50)^gamma)` | Kim 2022 Methods Equations 1-2 |
+
+# Virtual cohort
+
+Original individual patient trajectories are not publicly available. Below we
+construct:
+
+1. A deterministic three-age typical-value cohort (30, 50, and 80 years; WT =
+   58.5 kg) undergoing a brief high-rate induction followed by emergence
+   washout, to trace `prob_ror` directly across the effect-site concentration
+   range 0-1.0 ug/mL and replicate Kim 2022 Figure 4.
+2. A two-arm virtual surgical cohort (100 patients per arm, 200 total; within
+   the 200/arm cap) with body weight and age distributions matched to Kim
+   2022 Table 2, receiving the 6 mg/kg/h (2.2 min induction + 0.6 mg/kg/h
+   maintenance) and 12 mg/kg/h (1.9 min induction + 0.8 mg/kg/h maintenance)
+   regimens through 106.5 min of anesthesia and 60 min of emergence.
+3. A two-arm single-induction PK cohort (50 patients per arm, 100 total)
+   followed for 720 min after induction infusion to verify `Cc` NCA
+   properties (`AUC0-inf = Dose / CL`) via `PKNCA`.
+
+```{r cohort}
+set.seed(20220731)
+
+mod <- readModelDb("Kim_2022_remimazolam")
+mod_typical <- mod |> rxode2::zeroRe()
+
+# 1. Deterministic washout cohort for Figure 4 (ages 30, 50, 80 years).
+# A 3-min infusion at 12 mg/kg/h (0.2 mg/kg/min) drives Ce > 1.2 ug/mL, then
+# washout over 0-180 min sweeps Ce smoothly from > 1.0 down to < 0.05 ug/mL.
+wt_ref <- 58.5
+ages_fig4 <- c(30, 50, 80)
+dur_wash <- 3.0
+amt_wash <- 0.2 * wt_ref * dur_wash
+
+obs_times_fig4 <- sort(unique(c(
+  seq(0, 6, by = 0.05),
+  seq(6, 30, by = 0.05),
+  seq(30, 120, by = 0.5)
+)))
+
+events_fig4 <- dplyr::bind_rows(lapply(seq_along(ages_fig4), function(i) {
+  dose_row <- tibble::tibble(
+    id = i,
+    time = 0,
+    evid = 1L,
+    cmt = "central",
+    amt = amt_wash,
+    dur = dur_wash,
+    WT = wt_ref,
+    AGE = ages_fig4[i],
+    age_label = paste("Age", ages_fig4[i])
+  )
+  obs_rows <- tibble::tibble(
+    id = i,
+    time = obs_times_fig4,
+    evid = 0L,
+    cmt = "central",
+    amt = NA_real_,
+    dur = NA_real_,
+    WT = wt_ref,
+    AGE = ages_fig4[i],
+    age_label = paste("Age", ages_fig4[i])
+  )
+  dplyr::bind_rows(dose_row, obs_rows)
+}))
+stopifnot(!anyDuplicated(unique(events_fig4[, c("id", "time", "evid")])))
+
+# 2. Virtual surgical cohort (n = 100 per induction arm, disjoint IDs).
+make_surgical_cohort <- function(n, ind_rate_mgkgh, ind_dur_min,
+                                 maint_rate_mgkgh, total_dur_min,
+                                 age_mean, age_sd, wt_med, wt_iqr,
+                                 treatment_label, id_offset = 0L) {
+  wt_sd_log <- (log(wt_iqr[2]) - log(wt_iqr[1])) / (2 * qnorm(0.75))
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = pmin(pmax(rlnorm(n, log(wt_med), wt_sd_log), 38), 110),
+    AGE = pmin(pmax(rnorm(n, age_mean, age_sd), 22), 85),
+    treatment = treatment_label
+  )
+  obs_grid <- sort(unique(c(
+    0, ind_dur_min, seq(0.5, 5, by = 0.5),
+    seq(10, total_dur_min, by = 10),
+    total_dur_min,
+    seq(total_dur_min + 0.5, total_dur_min + 60, by = 0.5)
+  )))
+
+  doses_ind <- subj |>
+    dplyr::mutate(
+      time = 0,
+      evid = 1L,
+      cmt = "central",
+      amt = (ind_rate_mgkgh / 60) * WT * ind_dur_min,
+      dur = ind_dur_min
+    )
+  doses_maint <- subj |>
+    dplyr::mutate(
+      time = ind_dur_min,
+      evid = 1L,
+      cmt = "central",
+      amt = (maint_rate_mgkgh / 60) * WT * (total_dur_min - ind_dur_min),
+      dur = total_dur_min - ind_dur_min
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_grid) |>
+    dplyr::mutate(
+      evid = 0L,
+      cmt = "central",
+      amt = NA_real_,
+      dur = NA_real_
+    )
+
+  dplyr::bind_rows(doses_ind, doses_maint, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_surg <- dplyr::bind_rows(
+  make_surgical_cohort(
+    n = 100L,
+    ind_rate_mgkgh = 6,
+    ind_dur_min = 2.2,
+    maint_rate_mgkgh = 0.6,
+    total_dur_min = 106.5,
+    age_mean = 53.7,
+    age_sd = 14.3,
+    wt_med = 56.7,
+    wt_iqr = c(51.1, 66.6),
+    treatment_label = "6 mg/kg/h induction",
+    id_offset = 0L
+  ),
+  make_surgical_cohort(
+    n = 100L,
+    ind_rate_mgkgh = 12,
+    ind_dur_min = 1.9,
+    maint_rate_mgkgh = 0.8,
+    total_dur_min = 106.5,
+    age_mean = 59.4,
+    age_sd = 10.5,
+    wt_med = 60.6,
+    wt_iqr = c(51.2, 66.7),
+    treatment_label = "12 mg/kg/h induction",
+    id_offset = 100L
+  )
+)
+stopifnot(!anyDuplicated(unique(events_surg[, c("id", "time", "evid")])))
+
+# 3. Single-induction PK cohort for PKNCA verification (n = 50 per arm).
+make_pk_cohort <- function(n, ind_rate_mgkgh, ind_dur_min, wt_med, wt_iqr,
+                           treatment_label, id_offset = 0L) {
+  wt_sd_log <- (log(wt_iqr[2]) - log(wt_iqr[1])) / (2 * qnorm(0.75))
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = pmin(pmax(rlnorm(n, log(wt_med), wt_sd_log), 40), 105),
+    AGE = 56,
+    treatment = treatment_label
+  )
+  obs_grid <- sort(unique(c(
+    0, 0.25, 0.5, 1, 1.5, ind_dur_min,
+    seq(2.5, 10, by = 0.5),
+    seq(12, 60, by = 2),
+    seq(70, 240, by = 10),
+    seq(270, 720, by = 30)
+  )))
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      evid = 1L,
+      cmt = "central",
+      amt = (ind_rate_mgkgh / 60) * WT * ind_dur_min,
+      dur = ind_dur_min
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_grid) |>
+    dplyr::mutate(
+      evid = 0L,
+      cmt = "central",
+      amt = NA_real_,
+      dur = NA_real_
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_pk <- dplyr::bind_rows(
+  make_pk_cohort(50L, 6, 2.2, 56.7, c(51.1, 66.6), "6 mg/kg/h (2.2 min)", id_offset = 0L),
+  make_pk_cohort(50L, 12, 1.9, 60.6, c(51.2, 66.7), "12 mg/kg/h (1.9 min)", id_offset = 50L)
+)
+stopifnot(!anyDuplicated(unique(events_pk[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+# Typical-value washout solve for Figure 4 (zeroRe removes IIV on Ce50,ROR).
+sim_fig4 <- rxode2::rxSolve(
+  mod_typical,
+  events = events_fig4,
+  keep = c("AGE", "age_label"),
+  rtol = 1e-9,
+  atol = 1e-11
+) |> as.data.frame()
+
+# Stochastic surgical cohort solve (includes log-normal IIV on Ce50,ROR).
+sim_surg <- rxode2::rxSolve(
+  mod,
+  events = events_surg,
+  keep = c("treatment", "WT", "AGE")
+) |> as.data.frame()
+
+# Single-induction PK solve for PKNCA validation.
+sim_pk <- rxode2::rxSolve(
+  mod_typical,
+  events = events_pk,
+  keep = c("treatment", "WT"),
+  rtol = 1e-9,
+  atol = 1e-11
+) |> as.data.frame()
+
+stopifnot(
+  all(sim_fig4$Cc >= -1e-6 * max(sim_fig4$Cc, na.rm = TRUE)),
+  all(sim_surg$Cc >= -1e-6 * max(sim_surg$Cc, na.rm = TRUE)),
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE)),
+  all(is.finite(sim_fig4$prob_ror)),
+  all(is.finite(sim_surg$prob_ror))
+)
+```
+
+# Replicate published figures
+
+## Figure 4 -- Probability of recovery of responsiveness versus Ce by age
+
+Kim et al. (2022) Figure 4 plots the population-predicted probability of ROR
+versus remimazolam effect-site concentration (`Ce`, ug/mL) for hypothetical
+patients aged 30, 50, and 80 years. Below we extract the washout phase
+(after the peak `Ce`, where `Ce` decreases monotonically through 1.0 to
+0.0 ug/mL) from the `rxSolve()` output of `mod_typical` and check the
+simulated `Ce50,ROR` and `Ce95,ROR` against the exact values reported in Kim
+2022 Results and Figure 4 caption.
+
+```{r figure-4}
+# Restrict to the post-peak washout trajectory (Ce descending from peak).
+washout_fig4 <- sim_fig4 |>
+  dplyr::group_by(id, AGE, age_label) |>
+  dplyr::mutate(t_peak = time[which.max(effect)]) |>
+  dplyr::filter(time >= t_peak, effect <= 1.0) |>
+  dplyr::ungroup()
+
+ggplot(washout_fig4, aes(x = effect, y = prob_ror, color = factor(age_label, levels = c("Age 80", "Age 50", "Age 30")))) +
+  geom_line(linewidth = 1.0) +
+  scale_x_continuous(limits = c(0, 1.0), breaks = seq(0, 1.0, by = 0.2)) +
+  scale_y_continuous(limits = c(0, 1.0), breaks = c(0, 0.5, 1.0)) +
+  labs(
+    x = "Remimazolam effect-site concentration (ug/mL)",
+    y = "Probability for ROR",
+    color = NULL,
+    title = "Figure 4 -- Probability of recovery of responsiveness vs. Ce by age",
+    caption = "Replicates Figure 4 of Kim et al. (2022) using rxSolve() on Kim_2022_remimazolam (typical values)."
+  ) +
+  theme_bw()
+
+# Interpolate Ce50,ROR and Ce95,ROR directly from the simulated washout curves.
+sim_thresholds <- washout_fig4 |>
+  dplyr::group_by(AGE) |>
+  dplyr::summarise(
+    sim_ce50 = approx(x = prob_ror, y = effect, xout = 0.50, ties = mean)$y,
+    sim_ce95 = approx(x = prob_ror, y = effect, xout = 0.95, ties = mean)$y,
+    .groups = "drop"
+  )
+
+pub_thresholds <- tibble::tribble(
+  ~AGE, ~pub_ce50, ~pub_ce95,
+  30,   0.52,      0.48,
+  50,   0.45,      0.41,
+  80,   0.34,      0.31
+)
+
+fig4_cmp <- dplyr::left_join(pub_thresholds, sim_thresholds, by = "AGE") |>
+  dplyr::mutate(
+    diff_ce50 = sim_ce50 - pub_ce50,
+    diff_ce95 = sim_ce95 - pub_ce95
+  )
+
+# Deterministic agreement with Figure 4 / Results (reported to 2 decimals).
+stopifnot(
+  nrow(fig4_cmp) == 3L,
+  all(abs(fig4_cmp$diff_ce50) < 0.005),
+  all(abs(fig4_cmp$diff_ce95) < 0.005)
+)
+
+fig4_cmp |>
+  dplyr::mutate(
+    sim_ce50 = round(sim_ce50, 3),
+    sim_ce95 = round(sim_ce95, 3),
+    diff_ce50 = round(diff_ce50, 4),
+    diff_ce95 = round(diff_ce95, 4)
+  ) |>
+  dplyr::rename(
+    "Age (years)" = AGE,
+    "Published Ce50,ROR (ug/mL)" = pub_ce50,
+    "Simulated Ce50,ROR (ug/mL)" = sim_ce50,
+    "Ce50 diff (ug/mL)" = diff_ce50,
+    "Published Ce95,ROR (ug/mL)" = pub_ce95,
+    "Simulated Ce95,ROR (ug/mL)" = sim_ce95,
+    "Ce95 diff (ug/mL)" = diff_ce95
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published Ce50,ROR and Ce95,ROR across ages 30, 50, and 80 years (Kim 2022 Results and Figure 4)."
+  )
+```
+
+## Figures 1 and 3 -- Simulated induction Ce at LOR and emergence Ce at ROR
+
+Using the virtual surgical cohort (100 patients per arm), we compare:
+
+- **Induction (`Figure 1` context):** Simulated `Ce` at the median induction
+  durations reported by Kim 2022 (`2.2 min` for 6 mg/kg/h vs. `1.9 min` for
+  12 mg/kg/h). Kim 2022 reported median (IQR) `Ce` at LOR of `0.5 (0.4, 0.7)`
+  ug/mL at 6 mg/kg/h and `0.8 (0.7, 0.9)` ug/mL at 12 mg/kg/h.
+- **Emergence (`Figure 3` context):** Simulated `Ce` and `prob_ror`
+  trajectories after stopping the maintenance infusion at 106.5 min, along
+  with each virtual patient's individual `Ce50,ROR` (reflecting the 55.86% CV
+  log-normal IIV and linear age effect). Kim 2022 observed median (IQR)
+  simulated `Ce` at ROR of `0.3 (0.2, 0.4)` ug/mL.
+
+```{r figure-1-and-3}
+lor_ce <- sim_surg |>
+  dplyr::filter(
+    (treatment == "6 mg/kg/h induction" & abs(time - 2.2) < 1e-6) |
+    (treatment == "12 mg/kg/h induction" & abs(time - 1.9) < 1e-6)
+  )
+
+lor_summary <- lor_ce |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_median_ce = median(effect),
+    sim_q25_ce = quantile(effect, 0.25),
+    sim_q75_ce = quantile(effect, 0.75),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    pub_median_iqr = dplyr::if_else(
+      treatment == "6 mg/kg/h induction",
+      "0.5 (0.4, 0.7)",
+      "0.8 (0.7, 0.9)"
+    )
+  )
+
+# Confirm 12 mg/kg/h yields higher Ce at median LOR time than 6 mg/kg/h.
+ce_6 <- lor_summary$sim_median_ce[lor_summary$treatment == "6 mg/kg/h induction"]
+ce_12 <- lor_summary$sim_median_ce[lor_summary$treatment == "12 mg/kg/h induction"]
+stopifnot(length(ce_6) == 1L, length(ce_12) == 1L, ce_12 > ce_6, ce_6 > 0.4, ce_6 < 0.7, ce_12 > 0.7, ce_12 < 1.1)
+
+lor_summary |>
+  dplyr::mutate(
+    sim_median_ce = round(sim_median_ce, 2),
+    sim_q25_ce = round(sim_q25_ce, 2),
+    sim_q75_ce = round(sim_q75_ce, 2)
+  ) |>
+  dplyr::rename(
+    "Induction regimen" = treatment,
+    "Simulated median Ce (ug/mL)" = sim_median_ce,
+    "Simulated Q25 Ce (ug/mL)" = sim_q25_ce,
+    "Simulated Q75 Ce (ug/mL)" = sim_q75_ce,
+    "Published LOR Ce median (IQR, ug/mL)" = pub_median_iqr
+  ) |>
+  knitr::kable(
+    caption = "Simulated effect-site concentration at the published median LOR times (2.2 min at 6 mg/kg/h; 1.9 min at 12 mg/kg/h) compared with Kim 2022 Figure 1."
+  )
+
+# Emergence trajectory: Ce and population P(ROR) after stopping at 106.5 min.
+emerg <- sim_surg |>
+  dplyr::filter(time >= 106.5) |>
+  dplyr::mutate(time_post_stop = time - 106.5) |>
+  dplyr::group_by(treatment, time_post_stop) |>
+  dplyr::summarise(
+    ce_q50 = median(effect),
+    ce_q05 = quantile(effect, 0.05),
+    ce_q95 = quantile(effect, 0.95),
+    pror_mean = mean(prob_ror),
+    pror_q25 = quantile(prob_ror, 0.25),
+    pror_q75 = quantile(prob_ror, 0.75),
+    .groups = "drop"
+  )
+
+ggplot(emerg, aes(x = time_post_stop, y = ce_q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = ce_q05, ymax = ce_q95), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.3, linetype = "dashed", color = "grey30") +
+  annotate("text", x = 45, y = 0.33, label = "Published median ROR Ce (0.3 ug/mL)", size = 3.2) +
+  labs(
+    x = "Time after stopping remimazolam infusion (min)",
+    y = "Simulated remimazolam Ce (ug/mL)",
+    color = NULL,
+    fill = NULL,
+    title = "Emergence effect-site washout (context for Kim 2022 Figure 3)",
+    caption = "Solid lines: median simulated Ce; shaded bands: 5th-95th percentiles across 100 virtual patients per arm."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Kim et al. (2022) did not report plasma NCA tables because remimazolam plasma
+concentrations were not assayed; the paper simulated `Ce` using the fixed
+Schuttler 2020 three-compartment PK parameters (Table 1). To verify the
+packaged PK layer and dimensional consistency (`mg` dose, `L` volumes,
+`L/min` clearances, `ug/mL` = `mg/L` concentrations), we compute plasma NCA
+with `PKNCA` on the single-induction cohort (`6 mg/kg/h` for 2.2 min and
+`12 mg/kg/h` for 1.9 min, followed for 720 min) and verify that `AUC0-inf`
+reproduces the exact linear-system identity `Dose / CL` (`CL = 1.14 L/min`).
+
+```{r pknca}
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists for every (id, treatment) so PKNCA anchors AUC0-inf cleanly.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events_pk |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "min"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Verify the exact mass-balance identity AUC0-inf = Dose / CL (CL = 1.14 L/min).
+auc_check <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(dose_df |> dplyr::select(id, treatment, amt), by = c("id", "treatment")) |>
+  dplyr::mutate(
+    analytic_aucinf = amt / 1.14,
+    pct_err = 100 * (PPORRES - analytic_aucinf) / analytic_aucinf
+  )
+
+stopifnot(
+  nrow(auc_check) == 100L,
+  all(is.finite(auc_check$pct_err)),
+  max(abs(auc_check$pct_err)) < 5
+)
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median_val = median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+  dplyr::left_join(
+    auc_check |>
+      dplyr::group_by(treatment) |>
+      dplyr::summarise(
+        median_analytic_aucinf = median(analytic_aucinf),
+        max_abs_pct_err = max(abs(pct_err)),
+        .groups = "drop"
+      ),
+    by = "treatment"
+  ) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, median_analytic_aucinf, max_abs_pct_err, half.life)
+
+nca_summary |>
+  dplyr::mutate(
+    cmax = round(cmax, 2),
+    tmax = round(tmax, 2),
+    auclast = round(auclast, 2),
+    aucinf.obs = round(aucinf.obs, 2),
+    median_analytic_aucinf = round(median_analytic_aucinf, 2),
+    max_abs_pct_err = round(max_abs_pct_err, 2),
+    half.life = round(half.life, 1)
+  ) |>
+  dplyr::rename(
+    "Induction regimen" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (min)" = tmax,
+    "AUClast (ug*min/mL)" = auclast,
+    "AUC0-inf (ug*min/mL)" = aucinf.obs,
+    "Analytic Dose/CL (ug*min/mL)" = median_analytic_aucinf,
+    "Max |% err| vs Dose/CL" = max_abs_pct_err,
+    "Terminal t1/2 (min)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary of simulated remimazolam plasma PK (Schuttler 2020 backbone in Kim 2022 Table 1) and mass-balance check against Dose/CL."
+  )
+```
+
+# Assumptions and deviations
+
+- **Fixed PK backbone reproduced inline:** Kim et al. (2022) did not measure
+  remimazolam plasma concentrations; instead, Asan Pump simulated individual
+  effect-site concentrations (`Ce`) deterministically using the
+  three-compartment PK parameters and `ke0` from Schuttler et al. (2020), all
+  seven of which are printed in Kim 2022 Table 1 with no PK IIV. Those seven
+  parameters are encoded inline wrapped in `fixed()` so the model is
+  self-contained and directly accepts remimazolam IV dosing (`mg`, `min`)
+  with `WT` and `AGE`.
+- **Bernoulli likelihood vs. probability observation:** Kim et al. (2022)
+  estimated the ROR model in NONMEM VII level 5 using a binary Bernoulli
+  likelihood (`LIKELIHOOD LAPLACE METHOD = conditional`) over observed 0/1
+  responsiveness states, which has no continuous residual-error term. To make
+  the model directly usable with standard `rxode2`/`nlmixr2` simulation
+  workflows, `Kim_2022_remimazolam` exposes the deterministic individual
+  probability `prob_ror` with a tiny placeholder additive residual SD
+  (`addSd_prob_ror <- fixed(0.001)`, not from the source paper). Users
+  wishing to generate binary ROR realizations can sample
+  `rbinom(n, 1, prob_ror)` from the `rxSolve()` output.
+- **Numerical form of the sigmoid Emax equation:** Kim 2022 Equation 1 writes
+  `1 - Ce^gamma / (Ce50^gamma + Ce^gamma)`. Because `gamma = 32.3` is steep
+  and non-integer, `model()` evaluates the algebraically identical ratio form
+  `1 / (1 + (max(effect, 0) / ec50)^hill)` to prevent `NaN` from tiny
+  negative ODE solver noise near `t = 0` or floating-point overflow/underflow
+  when raising concentrations to the 32.3 power.
+- **Endpoint registration (`prob_ror`):** The maintainers documented
+  `prob_ror` in `inst/references/compartment-names.md` as distinct from
+  `prob_roc` (recovery of consciousness), matching the Kim 2022 Discussion
+  distinction between responsiveness to loud verbal commands (LOR/ROR) and
+  absence/recovery of consciousness (LOC/ROC).
+- **Typographical errors noted in the source publication:**
+  - Kim 2022 Table 1 footnote cites reference `[13]` (Minto 1997,
+    remifentanil) instead of `[8]` (Schuttler 2020, remimazolam); Methods
+    prose correctly cites Schuttler et al. `[8]`.
+  - Kim 2022 Table 3 caption refers to "Population Pharmacokinetic Parameter
+    Estimates ... of the Final Pharmacodynamic Model", prints `(ug/kg)`
+    instead of `(ug/mL)` beneath the Final `Ce50,ROR` equation, and its
+    footnote defines `ROR` as "loss of responsiveness". The Basic model row,
+    Results prose, and Figure 4 caption all confirm `Ce50,ROR` is in `ug/mL`
+    and `ROR` is recovery of responsiveness.
+  - Kim 2022 Table 2 prints identical height median (IQR) `159.1 (153.5, 186.0)`
+    cm across Total and both subgroups, and prints Total infusion duration
+    mean `106.5` min below both subgroup means (`121.3` and `117.0` min).
+    Height is not a covariate in the model.
+- **Virtual cohort approximations:** Because individual maintenance infusion
+  histories and surgical durations are not published, the virtual surgical
+  cohort uses the subgroup median induction durations (`2.2` and `1.9` min),
+  subgroup median maintenance rates (`0.6` and `0.8` mg/kg/h), and mean total
+  duration (`106.5` min) from Kim 2022 Table 2. Co-administered remifentanil
+  (Minto TCI, 3-20 ng/mL after LOR) is not modeled in Kim 2022's NONMEM PD
+  analysis.
+- **Errata check:** No corrigendum or erratum tag (`<related-article>`) is
+  present in the PMC JATS XML record (`PMC9346207`, last changed 2026-08-09).

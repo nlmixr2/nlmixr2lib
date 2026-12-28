@@ -13496,6 +13496,8 @@ navbar:
         href: articles/Colin_2025_remimazolam.html
       - text: "Remimazolam (Eleveld 2025)"
         href: articles/Eleveld_2025_remimazolam.html
+      - text: "Remimazolam (Kim 2022)"
+        href: articles/Kim_2022_remimazolam.html
       - text: "Remimazolam (Liang 2026)"
         href: articles/Liang_2026_remimazolam.html
       - text: "Remimazolam (Suzuki 2025)"
@@ -20307,6 +20309,7 @@ articles:
   - articles/Kim_2022_baloxavir
   - articles/Kim_2022_fexuprazan
   - articles/Kim_2022_piperacillin_tazobactam
+  - articles/Kim_2022_remimazolam
   - articles/Kim_2023_DMD_6MWD_FF
   - articles/Kim_2023_camostat
   - articles/Kim_2023_levonorgestrel_implantRelease

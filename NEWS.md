@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ji 2022 cefoperazone and sulbactam population PK models ([doi:10.3389/fphar.2022.856792](https://doi.org/10.3389/fphar.2022.856792)) -- healthy adult male volunteers receiving 3:1 cefoperazone/sulbactam 30-min IV infusions.
+- Add Kim 2022 remimazolam ([doi:10.17085/apm.21121](https://doi.org/10.17085/apm.21121)) -- ASA I-II Korean adult surgical patients undergoing general anesthesia (documents the `prob_ror` probability output).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
