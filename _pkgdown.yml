@@ -16208,6 +16208,8 @@ navbar:
         href: articles/Herrgardh_2023_insulin_resistance_digital_twin.html
       - text: "Topotecan (Leger 2004)"
         href: articles/Leger_2004_topotecan.html
+      - text: "Topotecan (Li 2022)"
+        href: articles/Li_2022_topotecan.html
       - text: "Topotecan (Patel 2014)"
         href: articles/Patel_2014_neutropenia_schedule.html
       - text: "Topotecan (Roberts 2016)"
@@ -20691,6 +20693,7 @@ articles:
   - articles/Li_2022_gumokimab
   - articles/Li_2022_haloperidol
   - articles/Li_2022_paroxetine
+  - articles/Li_2022_topotecan
   - articles/Li_2023_HFB30132A
   - articles/Li_2023_RC88
   - articles/Li_2023_TQB3203

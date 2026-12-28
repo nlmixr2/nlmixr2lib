@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Cruz-Loya 2022 levothyroxine and liothyronine thyroid hormone regulation QSP (p-THYROSIM) ([doi:10.3389/fendo.2022.888429](https://doi.org/10.3389/fendo.2022.888429)) -- healthy euthyroid volunteers and hypothyroid / thyroidectomized adults across sex and BMI.
+- Add Li 2022 topotecan ([doi:10.1007/s40261-022-01179-x](https://doi.org/10.1007/s40261-022-01179-x)) -- adult patients with extensive-stage small-cell lung cancer.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
