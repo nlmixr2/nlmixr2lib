@@ -18,7 +18,7 @@ readModelDb <- function(name) {
 # The path of the file of the registered model `name`: the registry's filename
 # when it exists as given, else that file within the package.
 .modelDbFile <- function(name) {
-  .modeldb <- readRDS(system.file("modeldb.rds", package = "nlmixr2lib"))
+  .modeldb <- .modelDbIndex(system.file("modeldb.rds", package = "nlmixr2lib"))
   if (!(name %in% .modeldb$name)) {
     stop("'name' not in database")
   }
@@ -27,4 +27,28 @@ readModelDb <- function(name) {
     .fileName <- system.file(file.path("modeldb", .fileName), package = "nlmixr2lib")
   }
   .fileName
+}
+
+# The last registry index read, and the file state it was read from.
+.modelDbIndexCache <- new.env(parent = emptyenv())
+
+# The `name` and `filename` columns of the registry at `path`. Decompressing the
+# registry takes about 0.4 s and a by-name convention check looks a model up
+# twice, so the columns are kept for the session. The file's size and
+# modification time are part of the key because buildModelDb() rewrites the
+# registry within a session.
+.modelDbIndex <- function(path) {
+  key <- list(path = path, size = file.size(path), mtime = file.mtime(path))
+  if (!identical(key, .modelDbIndexCache$key)) {
+    registry <- readRDS(path)
+    # Without this a registry that lost a column would report every model as
+    # "not in database".
+    absent <- setdiff(c("name", "filename"), names(registry))
+    if (length(absent)) {
+      stop("model registry '", path, "' has no column ", paste0("'", absent, "'", collapse = ", "), call. = FALSE)
+    }
+    .modelDbIndexCache$index <- as.list(registry)[c("name", "filename")]
+    .modelDbIndexCache$key <- key
+  }
+  .modelDbIndexCache$index
 }

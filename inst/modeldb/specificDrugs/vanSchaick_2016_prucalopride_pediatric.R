@@ -160,8 +160,8 @@ vanSchaick_2016_prucalopride_pediatric <- function() {
     # PRU-USA-12)". A variance reading would give sqrt(0.142) = 37.7%
     # and sqrt(0.35) = 59.2%, contradicting both the table's own
     # parentheticals and the prose. --------
-    expSdPRU <- 0.142; label("Log-scale residual SD, PRU-USA-12 (unitless)")  # Table 3: Residual error PRU-USA-12 = 0.142 (14%), RSE 9.8%
-    expSdSPD <- 0.35;  label("Log-scale residual SD, SPD555-303 (unitless)")  # Table 3: Residual error SPD555-303 = 0.35 (35%), RSE 16%
+    expSd_pru <- 0.142; label("Log-scale residual SD, PRU-USA-12 (unitless)")  # Table 3: Residual error PRU-USA-12 = 0.142 (14%), RSE 9.8%
+    expSd_spd <- 0.35;  label("Log-scale residual SD, SPD555-303 (unitless)")  # Table 3: Residual error SPD555-303 = 0.35 (35%), RSE 16%
   })
 
   model({
@@ -224,7 +224,7 @@ vanSchaick_2016_prucalopride_pediatric <- function() {
 
     # Study-specific log-scale residual SD (Table 3), switched on the
     # same study indicator as clearance.
-    expSd <- expSdSPD * STUDY_SPD555303 + expSdPRU * (1 - STUDY_SPD555303)
+    expSd <- expSd_spd * STUDY_SPD555303 + expSd_pru * (1 - STUDY_SPD555303)
     Cc ~ lnorm(expSd)
   })
 }

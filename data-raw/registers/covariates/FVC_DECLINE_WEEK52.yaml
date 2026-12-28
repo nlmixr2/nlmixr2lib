@@ -1,0 +1,29 @@
+names:
+- FVC_DECLINE_WEEK52
+type: continuous
+scope: specific
+units: L
+description: Decline in absolute forced vital capacity from baseline to week 52, FVC(baseline)
+  - FVC(week 52), in litres. POSITIVE values are a LOSS of lung volume; a patient
+  whose FVC rose has a negative value. One value per subject, time-fixed, summarising
+  the first year of follow-up.
+source_aliases:
+- alias: PFW52
+  note: '`PFW52`, `deltaFVC baseline->wk52` -- Tang 2020 Equation 8 and the final
+    NONMEM control stream (the ''P'' marks a model PREDICTION).'
+  from: bullet
+example_models: Tang_2020_nintedanib_exacerbation.R
+notes: 'Reference: continuous; Tang 2020 centres it at 0.15 L, the INPULSIS median,
+  inside a log-linear hazard term `exp(e_fvcdecline_haz * (FVC_DECLINE_WEEK52 - 0.15))`.
+  Sign follows the source, which states the covariate as a decline: positive = loss,
+  so a larger value raises the hazard. This is the opposite sign to the library''s
+  signed change-from-baseline convention (`<state>cfb`, `RCFB6_SLD`), where a loss
+  is negative; never feed FVC(week 52) - FVC(baseline) into this column without flipping
+  the sign. In Tang 2020 the value is the INDIVIDUAL PREDICTION of a linear FVC disease-progression
+  model (`Tang_2020_nintedanib_fvc.R`), without residual error, rather than an observed
+  spirometric change; a model that uses an observed change should say so in its own
+  notes. Generalises to other weeks as `FVC_DECLINE_WEEK<N>` (Tang 2020 screened weeks
+  4, 6, 12, 24, 36 and 52); register a `FVC_PCTPRED_DECLINE_WEEK<N>` sibling for the
+  percent-predicted form rather than overloading this name.'
+gloss: canonical for the decline in absolute FVC from baseline to week 52
+section: Pulmonary / lung-disease biomarkers

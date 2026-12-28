@@ -1,0 +1,8 @@
+names:
+- lymph
+role: Lymph compartment in the Cao 2013 mAb mPBPK family.
+example_models:
+- Cao_2013_MEDI528.R
+- Yuan_2019_concizumab.R
+gloss: canonical mPBPK lymph compartment
+section: mPBPK exception (Cao 2013 family)

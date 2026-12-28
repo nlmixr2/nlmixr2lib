@@ -1,0 +1,11 @@
+names:
+- gomp_haz
+type: paper-named-param
+role: Gompertz hazard shape parameter, the coefficient of time on the log hazard.
+example_models:
+- Abrantes_2020_octocogAlfa.R
+- Hong_2026_datopotamab_os.R
+- Keutzer_2023_linezolid_anemia.R
+gloss: canonical Gompertz hazard shape parameter, the coefficient of time on the log
+  hazard
+section: Paper-named mechanistic parameters

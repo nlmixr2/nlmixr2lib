@@ -1,0 +1,25 @@
+names:
+- CONC_LEFAMULIN_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Applied (static) lefamulin concentration in the medium of an in-vitro
+  time-kill experiment, supplied as an exogenous covariate that drives the sigmoidal
+  Emax bacterial-kill function. Distinct from a state-derived plasma concentration
+  (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an applied experimental
+  concentration in the in-vitro matrix. Lefamulin was stable over the 24 h experiment
+  (degradation rate fitted to zero), so the concentration is time-invariant and drives
+  the kill function directly without a drug state.'
+source_aliases:
+- alias: C
+  note: '`C` (van Os 2024 Supplementary material, Equations in vitro PD model, drug-effect
+    equation).'
+  from: header
+example_models: vanOs_2024_lefamulin_pd.R
+notes: 'Reference: continuous. Scales the sigmoidal Emax kill rate. Specific scope
+  because the value is bound to lefamulin and to the in-vitro assay design. Member
+  of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_MEROPENEM_MGL`,
+  `CONC_CEFTAZIDIME_MGL`, `CONC_VANCOMYCIN_MGL`).'
+gloss: canonical for static in-vitro lefamulin concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

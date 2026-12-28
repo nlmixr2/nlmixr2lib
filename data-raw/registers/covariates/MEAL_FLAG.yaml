@@ -1,0 +1,32 @@
+names:
+- MEAL_FLAG
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the current observation time falls within a meal window (typically
+  lunch or dinner, ~1 hour duration each); 0 = no meal-driven physiological perturbation
+  active. Distinct from `FED` (per-dose-record fed-vs-fasted indicator): MEAL_FLAG
+  is a time-varying intra-day flag that switches on at meal onset, stays on through
+  the meal duration, and switches off afterward. Used by enterohepatic-recirculation
+  / gallbladder-contraction models that need to scale post-prandial transport rate
+  constants for the duration of a meal.'
+reference_category: 0 (no meal effect active at this time).
+example_models:
+- Zuo_2016_UDCA.R
+- Edwards_2016_obeticholicAcid_pbpk.R
+notes: 'Specific scope because the operational definition (meal duration, schedule,
+  magnitude of the rate-constant scaling) is paper-defined. Two materially different
+  encodings are in use and must not be conflated: a **multiplicative scaling** of
+  an always-active biliary-to-intestinal rate constant (`Zuo_2016_UDCA.R`, x35.33
+  during the window) versus an **on/off gate** where the emptying flux is exactly
+  zero outside the window (`Edwards_2016_obeticholicAcid_pbpk.R`). Read the source''s
+  gallbladder mechanism before choosing; the gated form makes the gallbladder a true
+  fill-and-discharge reservoir, the scaled form does not. Meal duration is likewise
+  paper-defined (1 h in Zuo 2016, 90 min in Edwards 2016). Time-varying: must be supplied
+  at every observation row in the event dataset. Pair with `SNACK_FLAG` for studies
+  that distinguish meal and snack effects. Distinct from `FED` and `FED_HIGHFAT` (per-dose-record
+  meal-state indicators tied to a single dosing event); MEAL_FLAG is decoupled from
+  any specific dose record and instead drives ongoing physiology over a multi-hour
+  window.'
+gloss: canonical for intra-day meal-window indicator (time-varying)
+section: Formulation / assay / study

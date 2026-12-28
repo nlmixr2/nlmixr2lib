@@ -1,0 +1,12 @@
+names:
+- vitreous
+role: Bare vitreous-humor compartment used in ocular PBPK extractions. In a model
+  that carries both eyes, the bare name is the injected (study) eye and the untreated
+  eye is `vitreous_fellow`.
+source_aliases:
+- alias: A1
+  note: '`A1` -- Bihorel 2026 Figure 1 (''Study eye (A1, V1)'').'
+  from: bullet
+example_models: Bihorel_2026_aflibercept.R
+gloss: canonical bare vitreous compartment
+section: Paper-specific PD-endpoint output states

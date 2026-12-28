@@ -1,0 +1,34 @@
+names:
+- CP_RACSOTALOL_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous plasma concentration of rac-sotalol (racemic 4-[1-hydroxy-2-(propan-2-ylamino)ethyl]-N-methyl-benzene-sulfonamide;
+  class III antiarrhythmic with non-selective beta-adrenoceptor blocking activity)
+  supplied directly as a time-varying covariate column rather than computed from a
+  coupled PK model. Used in PD-only linear exposure-response models that take rac-sotalol
+  exposure as an external input to a concentration-DeltaQTc equation.
+example_models:
+- Darpo_2014_racSotalol_QTcI.R
+- Darpo_2014_racSotalol_QTcF.R
+notes: 'Reference: enters as a linear-slope term in the concentration-DeltaQTc expression
+  `DeltaQTcI = e0 + slope * CP_RACSOTALOL_UGML +...` (Darpo 2014 Table 1 and Figure
+  6 captions; the slope is reported in ms per ug/mL, so no in-model unit rescaling
+  is needed). Set to 0 outside the drug-exposure window (the concentration-slope term
+  then collapses to 0). Reference values observed: Tmax 2.8 h (men) / 2.9 h (women);
+  Cmax 1.4 ug/mL (men, range 0.9-1.9) / 1.8 ug/mL (women, range 1.1-2.8); AUC_inf
+  14.6 (men) / 17.1 (women) ug/mL*h after a single 160 mg oral dose (Darpo 2014 Results
+  ''Rac-sotalol pharmacokinetic profile'' and Figure 1). Specific scope; rac-sotalol-specific.
+  The drug-specific naming follows the established `CP_<drug>_<units>` precedent (`CP_OXY_NGML`,
+  `CP_FBX_NGML`, `CP_LSN_NGML`, `CP_MORPH_NGML`, `CP_RIF_UM`, `CP_REM_NGML`, `CP_GLASDEGIB_NGML`).
+  The "rac" prefix is preserved from the source paper because Darpo 2014 consistently
+  uses "rac-sotalol" to distinguish the dosed racemate (Betapace) from d-sotalol (the
+  dextro-isomer studied separately in the SWORD trial cited in the Darpo Discussion).
+  Darpo 2014 fit the PD model directly to observed plasma concentrations because no
+  structural population PK model was estimated -- the paper characterised rac-sotalol
+  PK with NCA only (descriptive Cmax / Tmax / AUC). Users wishing to drive the PD
+  model from a simulated PK source must supply their own concentration trajectory;
+  no rac-sotalol popPK model exists in the nlmixr2lib registry.'
+gloss: canonical for instantaneous rac-sotalol plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

@@ -1,0 +1,25 @@
+names:
+- DIS_PJIA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = polyarticular juvenile idiopathic arthritis (pJIA) patient, 0 = non-pJIA
+  (e.g., adult rheumatoid arthritis or other indication). Time-fixed per subject.
+reference_category: 0 (non-pJIA subject; the complement group is defined per-model
+  -- typically adult RA in pooled abatacept analyses).
+source_aliases:
+- alias: JIA
+  note: '`JIA` -- used in `Gandhi_2021_abatacept.R` and `Zhong_2026_abatacept.R`.'
+  from: bullet
+example_models:
+- Gandhi_2021_abatacept.R
+- Zhong_2026_abatacept.R
+notes: 'Used when a population PK model pools pJIA patients with a non-pJIA reference
+  population (e.g., Gandhi 2021: pooled adult RA + pediatric pJIA; Zhong 2026: pooled
+  adult RA + pediatric pJIA + adult/pediatric HM) and pJIA disease/age status is tested
+  as a PK covariate (typically on bioavailability rather than CL). Distinct from `CHILD`
+  and `ADOLESCENT`, which are pure age-band indicators independent of indication.
+  Scope: specific; promote to general if a third paper pools pJIA with a non-pJIA
+  reference and the reference category remains adult RA.'
+gloss: canonical for polyarticular juvenile idiopathic arthritis disease-state indicator
+section: Disease state (cross-population indicators)

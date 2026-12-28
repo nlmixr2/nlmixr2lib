@@ -1,0 +1,480 @@
+---
+title: "Infliximab (Dreesen 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Infliximab (Dreesen 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Dreesen_2019_infliximab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Dreesen_2019_infliximab"))$description`
+* Article: <https://doi.org/10.1111/bcp.13859> (open access, PMC6422726)
+
+Dreesen 2019 developed, in sequence, (i) a one-compartment population PK model
+of infliximab during induction therapy in ulcerative colitis (UC), with
+interindividual and interoccasion variability, and (ii) an exposure-response
+(ER) model in which an infliximab exposure metric drives ordered transitions
+of the Mayo endoscopic subscore (MES) from baseline 3 or 2 to post-induction
+3, 2 or <= 1. Four exposure metrics were compared (Table 3); the cumulative
+AUC up to the time of endoscopy (CAUC~endoscopy~) gave the lowest objective
+function and is the metric packaged here. The NONMEM control streams of both
+models are printed in Appendices A and B of the article.
+
+The packaged model carries both layers. The PK layer integrates the
+cumulative AUC as the state `auc_central` (as the authors' `$DES` block does),
+and the output `prob_endoimp` is the probability that a patient with a
+baseline MES of 2 or 3 reaches a post-induction MES of 0 or 1 (the paper's
+"mucosal healing", here registered as endoscopic improvement) given the
+cumulative AUC at the time the output is read. Read `prob_endoimp` at the
+time of the endoscopy.
+
+A baseline-covariate re-fit of this PK model (CRP and albumin dropped) was
+published later and is packaged separately as `Faelens_2021_infliximab`.
+
+# Population
+
+204 adults with UC who started infliximab at University Hospitals Leuven,
+Belgium, between 2000 and 2013 (retrospective biobank cohort; Section 2.1,
+Table 1): 43% female, median age 40 years (IQR 28-51), median weight 72 kg
+(IQR 61-82), median fat-free mass (FFM) 52 kg (IQR 42-60), median baseline
+C-reactive protein (CRP) 6.1 mg/L (IQR 2.4-19.9), median albumin 42.0 g/L
+(IQR 38.8-43.9), 44% on corticosteroids and 60% with pancolitis at baseline.
+Baseline MES was 1/2/3 in 7/96/98 patients (3 missing). Most patients
+received 5 mg/kg infusions at days 0, 14, 42 and 98. The PK data were 583
+trough concentrations. The ER model was fitted to the 159 patients with a
+baseline MES of 2 or 3 and a post-induction endoscopy between days 31 and
+127; 91 (57%) of them reached MES <= 1.
+
+The same metadata is available programmatically via
+`rxode2::rxode(readModelDb("Dreesen_2019_infliximab"))$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|------:|-----------------|
+| ke, baseline MES 1 | 0.0521 /day | Table 2 final model; control stream THETA(3) |
+| ke, baseline MES 2 (reference) | 0.0543 /day | Table 2 final model; THETA(2) |
+| ke, baseline MES 3 | 0.0667 /day | Table 2 final model; THETA(1) |
+| CRP exponent on ke (reference 6.1 mg/L) | 0.0859 | Table 2; Equation 11; THETA(6) |
+| Albumin exponent on ke (reference 42 g/L) | -0.808 | Table 2; Equation 11; THETA(5) |
+| V (reference patient) | 6.34 L | Table 2; THETA(8) |
+| FFM exponent on V (reference 52 kg) | 0.544 | Table 2; Equation 12; THETA(9) |
+| Corticosteroid fold change on V | 1.33 | Table 2; Equation 12; THETA(7) |
+| Pancolitis fold change on V | 1.23 | Table 2; Equation 12; THETA(10) |
+| IIV variance, ke | 0.0853 | Table 2 |
+| IIV variance, V | 0.0681 | Table 2 |
+| IOV variance, ke (each of occasions 1-4) | 0.0343 | Table 2; Equation 11; `$OMEGA BLOCK(1) SAME` |
+| IOV variance, V | 0 (removed) | Table 2 footnote d |
+| Proportional residual variance | 0.0362 (SD 0.190) | Table 2 |
+| Additive residual variance | 0.09 (SD 0.3 mg/L), fixed | Table 2; Section 3.2.1 (= LLOQ) |
+| CAUC~endoscopy,50~ 3 -> 2 | 305 mg/L*day | Table 3 |
+| CAUC~endoscopy,50~ 2 -> 1,0 | 1400 mg/L*day | Table 3 |
+| Hill coefficients | 1 (fixed) | Discussion; Appendix B `1 FIX` |
+| `d/dt(central) = -kel * central` | | Appendix A `$DES` |
+| `d/dt(auc_central) = Cc` | | Appendix A `$DES` (CUMAUC compartment) |
+| Transition fractions | | Section 2.5.2; Figure 1; Appendix B `$PRED` |
+| `Y = IPRED * (1 + ERR(1)) + ERR(2)` | | Appendix A `$ERROR` |
+
+The three MES-specific elimination rate constants are carried as the MES 2
+value plus two log fold changes (`e_mayo1_kel = log(0.0521 / 0.0543)`,
+`e_mayo3_kel = log(0.0667 / 0.0543)`), which reproduces the source's
+categorical lookup exactly. The paper's (ke, V) parameterisation is kept;
+clearance is derived as `cl = kel * vc`.
+
+# Typical-value checks against the text
+
+Section 3.2.2 quotes the covariate effects as percentage changes and the
+typical half-life by baseline MES. These are closed-form functions of the
+`ini()` values, so the checks are tight.
+
+```{r typical-checks}
+mod <- readModelDb("Dreesen_2019_infliximab")
+ui <- rxode2::rxode(mod)
+th <- setNames(ui$iniDf$est, ui$iniDf$name)
+
+ke2 <- exp(th[["lkel"]])
+ke3 <- exp(th[["lkel"]] + th[["e_mayo3_kel"]])
+checks <- tibble::tribble(
+  ~quantity, ~model, ~paper,
+  "t1/2, MES 3, CRP 6.1, ALB 42 (day)", log(2) / ke3, 10.4,
+  "t1/2, MES 2, CRP 6.1, ALB 42 (day)", log(2) / ke2, 12.8,
+  "ke change, CRP 5 -> 20 mg/L (%)", 100 * ((20 / 5)^th[["e_crp_kel"]] - 1), 13,
+  "ke change, ALB 45 -> 35 g/L (%)", 100 * ((35 / 45)^th[["e_alb_kel"]] - 1), 23,
+  "ke change, MES 3 vs 2 (%)", 100 * (ke3 / ke2 - 1), 23,
+  "V change, corticosteroids (%)", 100 * (th[["e_conmed_steroid_vc"]] - 1), 33,
+  "V change, pancolitis (%)", 100 * (th[["e_disext_ep_vc"]] - 1), 23,
+  "V change, FFM 40 -> 60 kg (%)", 100 * ((60 / 40)^th[["e_ffm_vc"]] - 1), 25
+)
+knitr::kable(checks, digits = 2, caption = "Closed-form typical values vs Dreesen 2019 Section 3.2.2.")
+# Each paper value is printed to 2-3 significant figures.
+stopifnot(all(abs(checks$model - checks$paper) <= 0.6))
+```
+
+The model has two endpoints (`Cc` and `prob_endoimp`), so observation rows
+carry `dvid = 1` to attach them to the concentration endpoint; every row of
+the solve still returns both `Cc` and `prob_endoimp`. A typical-patient solve
+confirms the packaged ODE gives the same terminal
+half-life as the closed form.
+
+```{r typical-solve}
+typ_ev <- data.frame(
+  id = 1, time = c(0, seq(1, 70, by = 1)), amt = c(350, rep(NA, 70)),
+  rate = c(350 / (2 / 24), rep(NA, 70)), evid = c(1, rep(0, 70)), cmt = "central",
+  dvid = c(NA, rep(1, 70)),
+  SCORE_MAYO_E = 3, ALB = 42, CRP = 6.1, FFM = 52, CONMED_STEROID = 0,
+  DISEXT_EP = 0, OCC = 1
+)
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), typ_ev)
+tail_pts <- typ[typ$time >= 20, ]
+fit_hl <- log(2) / -coef(lm(log(Cc) ~ time, data = tail_pts))[["time"]]
+fit_hl
+stopifnot(abs(fit_hl - log(2) / ke3) < 1e-3)
+```
+
+# Exposure-response targets
+
+The packaged probability is conditional on the patient's own baseline MES.
+The paper's targets (Section 3.3) are population fractions:
+`P(MES <= 1) = P3baseline * p32 * p210 + (1 - P3baseline) * p210`, where
+`P3baseline` is the estimated share of patients starting at MES 3. Its
+estimate is not printed; Table 1's share of MES 3 among patients with a
+baseline MES of 2 or 3 (98 / 194 = 0.505) is used below, which reproduces
+every CAUC target to within one percentage point. The day-14 trough targets
+use the Table 3 C~14~ model's X50 values (that alternative-metric model is
+not packaged; it shares the same structure).
+
+```{r er-targets}
+p3b <- 98 / (98 + 96)
+pop_heal <- function(x, x50_32, x50_210) {
+  p32 <- x / (x + x50_32)
+  p210 <- x / (x + x50_210)
+  p3b * p32 * p210 + (1 - p3b) * p210
+}
+auc50_32 <- exp(th[["lauc50_mes3to2"]])
+auc50_210 <- exp(th[["lauc50_mes2to01"]])
+targets <- tibble::tribble(
+  ~metric, ~value, ~paper_pct,
+  "CAUC (mg/L*day)", 2015, 55,
+  "CAUC (mg/L*day)", 3752, 70,
+  "CAUC (mg/L*day)", 4792, 75,
+  "C14 (mg/L)", 18.8, 55,
+  "C14 (mg/L)", 35.1, 70,
+  "C14 (mg/L)", 49.8, 75
+) |>
+  mutate(
+    model_pct = 100 * ifelse(
+      metric == "C14 (mg/L)",
+      pop_heal(value, 2.8, 13.1),
+      pop_heal(value, auc50_32, auc50_210)
+    )
+  )
+knitr::kable(targets, digits = 1, caption = "Population probability of MES <= 1 at the Section 3.3 targets.")
+cauc_rows <- targets$metric == "CAUC (mg/L*day)"
+stopifnot(all(abs(targets$model_pct[cauc_rows] - targets$paper_pct[cauc_rows]) < 1))
+```
+
+The C~14~ 75% target (49.8 mg/L) gives 77% with the printed X50 values; the
+two lower C~14~ targets and all three CAUC targets match. This is a
+property of the alternative C~14~ model only and does not affect the
+packaged CAUC model.
+
+The packaged model gives the same curves as Figure 4: the probability of
+remaining at (or moving to) MES 3 is `1 - p32` from either baseline, and the
+probability of MES > 1 is one minus the endoscopic-improvement probability.
+
+```{r figure-4, fig.width = 7, fig.height = 4}
+grid_auc <- seq(0, 10000, by = 50)
+fig4 <- tibble(
+  cauc = grid_auc,
+  `MES 3` = 1 - grid_auc / (grid_auc + auc50_32),
+  `MES > 1` = 1 - pop_heal(grid_auc, auc50_32, auc50_210)
+) |>
+  pivot_longer(-cauc, names_to = "state", values_to = "fraction")
+ggplot(fig4, aes(cauc, fraction, colour = state)) +
+  geom_line(linewidth = 1) +
+  scale_colour_manual(values = c("MES 3" = "firebrick", "MES > 1" = "forestgreen")) +
+  labs(
+    x = "Cumulative AUC up to endoscopy (mg/L*day)",
+    y = "Predicted fraction of patients",
+    colour = "Post-induction state",
+    caption = "Replicates the predicted lines of Figure 4 of Dreesen 2019."
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort
+
+The original dataset is not public. Covariates are drawn from distributions
+matching Table 1: weight log-normal (median 72 kg, IQR 61-82), 43% female,
+height normal by sex, FFM from the Janmahasatian formula (as in the source),
+CRP log-normal (median 6.1, IQR 2.4-19.9 mg/L), albumin normal (median 42,
+IQR 38.8-43.9 g/L), corticosteroids 44%, pancolitis 60%, and baseline MES
+1/2/3 in proportion 7/96/98. Covariates are held at their baseline value.
+
+```{r cohort}
+set.seed(20190309)
+rxode2::rxSetSeed(20190309)
+
+janmahasatian_ffm <- function(wt_kg, ht_m, sexf) {
+  bmi <- wt_kg / ht_m^2
+  ifelse(
+    sexf == 1,
+    9.27e3 * wt_kg / (8.78e3 + 244 * bmi),
+    9.27e3 * wt_kg / (6.68e3 + 216 * bmi)
+  )
+}
+
+make_cohort <- function(n, dose_mgkg, treatment, id_offset) {
+  tibble(
+    id = id_offset + seq_len(n),
+    SEXF = rbinom(n, 1, 0.43),
+    WT = pmin(pmax(rlnorm(n, log(72), log(82 / 61) / 1.349), 40), 140),
+    HT = pmin(pmax(rnorm(n, ifelse(SEXF == 1, 1.66, 1.79), 0.07), 1.45), 2.05),
+    FFM = janmahasatian_ffm(WT, HT, SEXF),
+    CRP = pmin(pmax(rlnorm(n, log(6.1), log(19.9 / 2.4) / 1.349), 0.2), 250),
+    ALB = pmin(pmax(rnorm(n, 42, (43.9 - 38.8) / 1.349), 20), 52),
+    CONMED_STEROID = rbinom(n, 1, 0.44),
+    DISEXT_EP = rbinom(n, 1, 0.60),
+    SCORE_MAYO_E = sample(1:3, n, replace = TRUE, prob = c(7, 96, 98)),
+    treatment = treatment,
+    dose_mgkg = dose_mgkg
+  )
+}
+
+n_arm <- 200
+cohort <- bind_rows(
+  make_cohort(n_arm, 5, "5 mg/kg", 0L),
+  make_cohort(n_arm, 10, "10 mg/kg", n_arm)
+)
+summary(cohort[, c("WT", "FFM", "CRP", "ALB")])
+
+dose_times <- c(0, 14, 42)
+tinf <- 2 / 24
+obs_times <- seq(0, 84, by = 0.5)
+
+dose_rows <- cohort |>
+  crossing(time = dose_times) |>
+  mutate(amt = dose_mgkg * WT, rate = amt / tinf, evid = 1, dvid = NA_real_)
+obs_rows <- cohort |>
+  crossing(time = obs_times) |>
+  mutate(amt = NA_real_, rate = NA_real_, evid = 0, dvid = 1)
+events <- bind_rows(dose_rows, obs_rows) |>
+  mutate(
+    cmt = "central",
+    # Occasion = induction dosing interval (Equation 11 FLAG(1)-FLAG(3))
+    OCC = findInterval(time, dose_times)
+  ) |>
+  arrange(id, time, desc(evid)) |>
+  select(
+    id, time, amt, rate, evid, cmt, dvid, OCC, SCORE_MAYO_E, ALB, CRP, FFM,
+    CONMED_STEROID, DISEXT_EP, treatment, WT
+  )
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+Replicates the design of Figure 5: 5 or 10 mg/kg infused over 2 hours at days
+0, 14 and 42, with between-subject, between-occasion and residual
+variability.
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events = events, keep = c("treatment", "SCORE_MAYO_E"))
+sim <- as.data.frame(sim)
+stopifnot(!anyNA(sim$Cc), !anyNA(sim$prob_endoimp))
+```
+
+```{r figure-5ab, fig.width = 7, fig.height = 4}
+# The pre-dose row at time 0 has no drug and cannot be shown on a log axis.
+sim |>
+  filter(time >= 0.5) |>
+  group_by(treatment, time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(treatment = factor(treatment, c("5 mg/kg", "10 mg/kg"))) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "Infliximab concentration (mg/L)",
+    caption = "Median and 90% prediction interval; replicates Figure 5A-B of Dreesen 2019."
+  ) +
+  theme_bw()
+```
+
+```{r figure-5cf, fig.width = 7, fig.height = 5}
+day84 <- sim |>
+  filter(time == 84) |>
+  select(id, treatment, SCORE_MAYO_E, cauc84 = auc_central, prob_endoimp)
+stopifnot(nrow(day84) == 2 * n_arm)
+
+# The packaged ER output equals the Appendix B transition algebra evaluated on
+# the solved cumulative AUC (same drawn parameters, so the bound is tight).
+er_closed <- with(day84, {
+  p32 <- cauc84 / (cauc84 + auc50_32)
+  p210 <- cauc84 / (cauc84 + auc50_210)
+  ifelse(SCORE_MAYO_E == 3, p32 * p210, p210)
+})
+stopifnot(max(abs(day84$prob_endoimp - er_closed)) < 1e-10)
+
+day84 |>
+  filter(SCORE_MAYO_E %in% c(2, 3)) |>
+  pivot_longer(c(cauc84, prob_endoimp), names_to = "metric") |>
+  mutate(
+    metric = recode(metric, cauc84 = "CAUC84 (mg/L*day)", prob_endoimp = "P(MES <= 1)"),
+    treatment = factor(treatment, c("5 mg/kg", "10 mg/kg"))
+  ) |>
+  ggplot(aes(value)) +
+  geom_histogram(bins = 30) +
+  facet_grid(treatment ~ metric, scales = "free_x") +
+  labs(caption = "Replicates Figure 5C-F of Dreesen 2019 (patients with baseline MES 2 or 3).") +
+  theme_bw()
+```
+
+```{r figure-5-summary}
+fig5 <- day84 |>
+  group_by(treatment) |>
+  summarise(
+    cauc84_median = median(cauc84),
+    cauc84_p05 = quantile(cauc84, 0.05),
+    cauc84_p95 = quantile(cauc84, 0.95),
+    mean_prob_pct = 100 * mean(prob_endoimp[SCORE_MAYO_E %in% c(2, 3)]),
+    .groups = "drop"
+  ) |>
+  left_join(
+    tibble::tribble(
+      ~treatment, ~paper_median, ~paper_p05, ~paper_p95, ~paper_prob_pct,
+      "5 mg/kg", 2187, 929, 4773, 56,
+      "10 mg/kg", 4366, 1808, 9572, 72
+    ),
+    by = "treatment"
+  )
+fig5 |>
+  rename(
+    "Regimen" = treatment,
+    "CAUC84 median" = cauc84_median, "CAUC84 5th pct" = cauc84_p05,
+    "CAUC84 95th pct" = cauc84_p95, "Mean P(MES <= 1), %" = mean_prob_pct,
+    "Paper median" = paper_median, "Paper 5th pct" = paper_p05,
+    "Paper 95th pct" = paper_p95, "Paper mean P, %" = paper_prob_pct
+  ) |>
+  knitr::kable(digits = 0, caption = "Simulated vs Dreesen 2019 Section 3.4 (CAUC in mg/L*day).")
+
+stopifnot(
+  # A mis-transcribed ke, V or dose unit moves the median CAUC by tens of percent.
+  all(abs(fig5$cauc84_median / fig5$paper_median - 1) < 0.15),
+  all(abs(fig5$mean_prob_pct - fig5$paper_prob_pct) < 7)
+)
+```
+
+# PKNCA validation
+
+PKNCA's AUC over days 0-84 of each simulated profile is compared with the
+paper's median CAUC84, and checked against the model's own cumulative-AUC
+state.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 84, auclast = TRUE, cmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tribble(
+  ~treatment, ~auclast,
+  "5 mg/kg", 2187,
+  "10 mg/kg", 4366
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "mg*day/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated (PKNCA, median) vs published median CAUC84. * differs by >20%.")
+
+nca_auc <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, treatment, auclast = PPORRES) |>
+  inner_join(day84, by = c("id", "treatment"))
+# Trapezoidal AUC on a 0.5-day grid vs the integrated state.
+stopifnot(
+  nrow(nca_auc) == 2 * n_arm,
+  quantile(abs(nca_auc$auclast / nca_auc$cauc84 - 1), 0.9) < 0.02
+)
+```
+
+# Assumptions and deviations
+
+- **Exposure-response output.** The source fits a categorical likelihood on the
+  observed baseline-to-post-induction MES transition. The packaged
+  `prob_endoimp` is the per-patient probability of reaching MES <= 1 given the
+  patient's own baseline MES (2 or 3), built from the transition fractions of
+  Figure 1 and Appendix B (from MES 3: `p32 * p210`; from MES 2: `p210`). The
+  population share of baseline MES 3 (`P3baseline`, estimated but not printed)
+  is not part of the per-patient model. A placeholder additive residual
+  (`addSd_prob_endoimp = 0.001`) lets nlmixr2 accept the model; it is not from
+  the source. `prob_endoimp` is not defined for a baseline MES of 1, a
+  population the ER analysis excluded; for such patients the output follows
+  the MES 2 branch and should not be used.
+- **Appendix B likelihood row for 2 -> 3.** The printed `$PRED` assigns
+  `Y = P2B * FP32` to observed 2 -> 3 transitions, whereas the text, Figure 1
+  and the code's own `FCHECK` and `FX3` lines use `FP23 = 1 - p32`. The
+  estimates in Table 3 come from that fit; the packaged model follows the
+  equations in the text (`P(post MES 3) = 1 - p32` from either baseline),
+  which reproduce the paper's CAUC targets (table above).
+- **Alternative exposure metrics.** Table 3 also reports ER fits driven by
+  cumulative dose, CAUC to day 14 and the day-14 trough. These were compared
+  during model selection; only the selected CAUC~endoscopy~ model is
+  packaged. The C~14~ X50 values are used above only to check the paper's
+  trough targets.
+- **Missing baseline MES.** The control stream estimates a fourth typical ke
+  for missing baseline MES (`MPRE = -99`) whose value is not reported. The
+  packaged model supports MES 1, 2 and 3 only.
+- **Interoccasion variability.** Coded as four explicit occasion slots
+  (`etaiov_lkel_1`-`_4`, the last three fixed equal to the first), matching
+  the control stream's `FLAG` multiplexers and `$OMEGA BLOCK(1) SAME`. An
+  occasion is a dosing interval; records with `OCC` outside 1-4 carry no
+  interoccasion effect, as the source excluded occasions above 4. IOV on V
+  was fixed to zero in the final model (Table 2 footnote d) and is omitted.
+  The occasion multiplexers place these etas outside a mu-referenced
+  position, so rxode2 prints "some etas defaulted to non-mu referenced" when
+  the model loads; the note is expected and does not affect simulation.
+- **Time-varying covariates.** CRP, albumin and FFM were time-varying in the
+  source with backward step (next observation carried backward)
+  interpolation. The simulations here hold each patient's covariates at
+  baseline values; supply time-varying columns (with
+  `covsInterpolation = "nocb"` to match the source) where the histories are
+  known.
+- **Infusion duration.** Not reported; 2 hours (the labelled duration) is
+  assumed. It has a negligible effect on troughs and on CAUC84.
+- **Virtual cohort.** Built from the Table 1 medians and IQRs as described in
+  "Virtual cohort"; the paper resampled the observed patients. The paper
+  simulated 50 000 patients; 200 per regimen are used here, so the 5th and
+  95th percentiles carry Monte-Carlo noise. Patients with a baseline MES of 1
+  contribute to the PK summaries but not to the mean probability of
+  endoscopic improvement.
+- **Errata.** No correction notice was found in Europe PMC or on the journal
+  page (checked 2026-12-10).
