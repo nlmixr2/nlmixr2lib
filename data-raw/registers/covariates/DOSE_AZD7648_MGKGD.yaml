@@ -1,0 +1,35 @@
+names:
+- DOSE_AZD7648_MGKGD
+type: continuous
+scope: specific
+units: mg/kg/day
+description: Total daily dose of co-administered AZD7648 (a DNA-dependent protein
+  kinase inhibitor) in mg per kg body weight per day. Carried on every record so a
+  drug-drug-interaction equation can read the co-medication dose level without back-computing
+  it from the AZD7648 event records. It is the total across the dosing day, so a 75
+  mg/kg twice-daily regimen carries the value 150. Zero for olaparib monotherapy and
+  for vehicle controls.
+source_aliases:
+- alias: CMDDOS
+  note: '`CMDDOS` -- used in `DeJongh_2025_olaparib_mouse.R` (olaparib population-PK
+    NONMEM dataset, co-medication dose column).'
+  from: bullet
+- alias: AZD7648
+  note: '`AZD7648` / `DOSE_AZD (mg/kg)` -- used in `DeJongh_2025_azd7648_olaparib_xenograft_mouse.R`
+    (PK-PD dataset, supplementary file 7 of DeJongh 2025).'
+  from: bullet
+example_models:
+- DeJongh_2025_olaparib_mouse.R
+- DeJongh_2025_azd7648_olaparib_xenograft_mouse.R
+notes: 'Reference: enters as the driver of the Emax-shaped clearance-interaction term
+  `CmS = 1 - DOSE_AZD7648_MGKGD / (DOSE_AZD7648_MGKGD + CmD50)` of DeJongh 2025 Equations
+  7-8, with `CmD50 = 82.5 mg/kg/day`. `DOSE_AZD7648_MGKGD = 0` gives `CmS = 1` (no
+  interaction, olaparib clearance unchanged); `DOSE_AZD7648_MGKGD = 82.5` halves olaparib
+  clearance. Sibling canonical in the `DOSE_<DRUG>_MGKGD` family for daily co-medication
+  doses, as anticipated by the `DOSE_RTV_MGKG` notes ("Drug-self-dose covariates for
+  other drugs should register sibling canonicals (e.g., `DOSE_<DRUG>_MGKG` for per-administration
+  or `DOSE_<DRUG>_MGKGD` for daily)"). Specific scope because the CmD50 value is tied
+  to the DeJongh 2025 mouse analysis, and because only one source study (S1734) contained
+  olaparib arms with and without AZD7648 co-treatment.'
+gloss: canonical for concomitant AZD7648 total daily dose per kg body weight
+section: Receptor-binding ligand selection and pharmacological-chain inputs

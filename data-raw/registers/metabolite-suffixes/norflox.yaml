@@ -1,0 +1,24 @@
+names:
+- norflox
+role: Norfloxacin species suffix. Norfloxacin is both a marketed fluoroquinolone antibacterial
+  in its own right and one of the two main metabolites of pefloxacin, formed by N-demethylation,
+  so the suffix serves parent + metabolite extractions in which pefloxacin is the
+  parent (`urine_norflox`, `Aurine_norflox`, `logitfm_norflox`, `addSd_Aurine_norflox`)
+  and would equally serve a combination model in which norfloxacin is a sibling drug.
+  Directly parallels the registered `cipro` suffix, which carries ciprofloxacin in
+  exactly that dual parent-drug / metabolite role.
+source_aliases:
+- alias: NOR
+  note: '`NOR` / `FM_NOR` / `URINO` -- Bulitta 2019 Table 3 row labels and supplementary
+    Figure S3 SADAPT-TRAN state and parameter names.'
+  from: bullet
+example_models: Bulitta_2019_pefloxacin.R
+notes: Spelled `norflox` rather than `nor` on the `norfluox` (norfluoxetine) / `norcloz`
+  (norclozapine) precedent, where the `nor` prefix is always carried together with
+  enough of the parent stem to identify the compound. A bare `nor` would be ambiguous
+  across the whole N-demethyl family. Note that in the founding example norfloxacin
+  plasma concentrations were **not** measured, so no metabolite clearance or volume
+  is identifiable and the suffix appears only on urinary-excretion states and the
+  formation fraction -- there is no `central_norflox` or `Cc_norflox` in that model.
+gloss: canonical norfloxacin metabolite / sibling-drug suffix
+section: Metabolite / sibling-drug / payload suffixes

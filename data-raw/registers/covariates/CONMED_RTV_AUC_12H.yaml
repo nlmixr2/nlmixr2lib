@@ -1,0 +1,56 @@
+names:
+- CONMED_RTV_AUC_12H
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Per-subject (time-fixed within an evaluated regimen) ritonavir AUC over
+  a 12-hour dosing interval (q12h, BID ritonavir), used as a co-medication exposure
+  covariate driving boosted-protease-inhibitor (lopinavir, atazanavir, darunavir,
+  etc.) clearance in popPK models that account for ritonavir''s CYP3A4-inhibition
+  effect on a BID regimen. In Crommentuyn 2005 the value is computed per-subject as
+  DOSE_RTV / CL_RTV using individual Bayesian CL_RTV estimates from the Kappelhoff
+  et al. 2005 ritonavir popPK model (Crommentuyn 2005 reference [19], Br J Clin Pharmacol
+  59:174-82), and feeds the lopinavir CL/F inverse-saturable form `cl = exp(lcl) *
+  (auc50 / (auc50 + CONMED_RTV_AUC_12H)) * IND` with `auc50 = 2.26 mg*h/L` (Crommentuyn
+  2005 Methods Equations 1-2; Table 2). Units: document per-model via `covariateData[[CONMED_RTV_AUC_12H]]$units`
+  if a different exposure unit is reported.'
+source_aliases:
+- alias: AUC12h
+  note: '`AUC12h` -- printed name in Crommentuyn 2005 (Methods Equations 1-2; Results
+    page 6; Table 2 row 3). The paper writes the subscript `12h` to denote the BID
+    dosing-interval AUC; the column name is registered with the `12h` token in the
+    column name to keep the q12h-BID convention visible without relying on subscripts.'
+  from: bullet
+- alias: AUCRIT
+  note: '`AUCRIT` -- printed name in Chen 2024 (Equation 1, Table 3 row `dCLdAUCRIT`,
+    Table 4 column header, Figure 1B). Chen 2024 writes the subscript `RIT` for ritonavir
+    and reports the quantity as `mg/L*h`; the ritonavir regimen is 100 mg q12h throughout,
+    so the value is the 12 h dosing-interval AUC and belongs to this canonical rather
+    than the q24h `AUC_RTV` / `CONMED_RTV_AUC`.'
+  from: bullet
+example_models:
+- Crommentuyn_2005_lopinavir.R
+- vonHentig_2009_saquinavir.R
+- Chen_2024_nirmatrelvir.R
+- FDA_2012_saquinavir_reviewer.R
+- FDA_2012_saquinavir_sponsor.R
+notes: 'Reference: enters via the inverse-saturable form `auc50 / (auc50 + CONMED_RTV_AUC_12H)`
+  (Crommentuyn 2005) or via a centred power form (vonHentig 2009, Chen 2024). Reference
+  values observed: 3.58 mg*h/L (Crommentuyn 2005 cohort median across 122 HIV-1-infected
+  adults on BID LPV/r; range 0.85-18.77), 6.70355 mg*h/L (vonHentig 2009 cohort median),
+  8.9 mg*h/L (FDA 2012 saquinavir reviewer model centring constant), 12.2 mg*h/L (Chen
+  2024 centring constant for critically ill adults on nirmatrelvir/ritonavir; the
+  higher value reflects the reduced ritonavir CL/F of an ICU cohort, whose companion
+  ritonavir model gives a typical CL/F of 10.3 L/h against roughly 13 L/h in the ambulatory
+  HIV cohorts). Specific scope -- column meaning is tied to ritonavir as the booster
+  drug AND to the q12h-BID dosing-interval AUC convention. Sibling of `AUC_RTV` (which
+  is the q24h once-daily form, Dickinson 2009 cohort median 7.52 mg*h/L). The two
+  canonicals capture chemically-identical ritonavir AUC but at different dosing-interval
+  scopes; never overload them. For simulation users without observed per-subject ritonavir
+  AUC, the Crommentuyn 2005 cohort median 3.58 mg*h/L reproduces typical-value behaviour
+  (the value at which the inverse-saturable form gives CL/F = 5.73 L/h in the lopinavir
+  + ritonavir steady-state simulation, matching the paper''s reported per-cohort-median
+  CL/F).'
+gloss: canonical for ritonavir AUC over the 0-12 h q12h dosing interval (BID ritonavir
+  regimens)
+section: Concomitant / prior medication

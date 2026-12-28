@@ -1,0 +1,41 @@
+names:
+- CONMED_CYP3A4_INH_WEAK
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject / dose-record with concomitant coadministration of a weak
+  CYP3A4 inhibitor (FDA/EMA classification of "weak": AUC increase >= 1.25-fold and
+  < 2-fold for a sensitive CYP3A4 substrate; representative agents include cimetidine,
+  ranitidine, amlodipine, fluvoxamine and amiodarone), 0 = no weak CYP3A4 inhibitor
+  coadministration during the observation window (whether no CYP3A4 inhibitor at all,
+  or a moderate or strong inhibitor only). Time-varying per record. Strength-stratified
+  companion to the broader `CONMED_CYP3A4_INH` and sibling to `CONMED_CYP3A4_INH_STRONG`
+  and `CONMED_CYP3A4_INH_MOD`; distinct from `CONMED_CYP3A4_INH_HI` / `CONMED_CYP3A4_INH_LO`,
+  which stratify by cumulative exposure duration rather than by inhibitor-strength
+  category.'
+reference_category: 0 (no weak CYP3A4 inhibitor coadministration). When the full strength-stratified
+  triple is used together, all three of `CONMED_CYP3A4_INH_WEAK`, `CONMED_CYP3A4_INH_MOD`
+  and `CONMED_CYP3A4_INH_STRONG` = 0 selects the "no CYP3A4 inhibitor" reference.
+source_aliases:
+- alias: WCYP3A4INH1
+  note: '`WCYP3A4INH1` -- the NONMEM control-stream column name in `Willmann_2018a_rivaroxaban.R`
+    (Willmann 2018a Supplementary Data S9, `run12` `$INPUT`). Its numeric suffix is
+    a category code and carries no meaning beyond distinguishing the five comedication
+    columns of that dataset.'
+  from: bullet
+example_models:
+- Willmann_2018a_rivaroxaban.R
+- Jiang_2021_ivosidenib.R
+notes: 'Per-model `covariateData[[CONMED_CYP3A4_INH_WEAK]]$notes` must document which
+  specific agents the source paper classified as weak; Willmann 2018a does not name
+  them. Use this canonical only when the source estimates the weak stratum as its
+  own coefficient -- most popPK analyses pool weak inhibitors into the reference (see
+  the `CONMED_CYP3A4_INH_MOD` entry, where `Wada_2023_sparsentan.R` does exactly that),
+  and reusing a coefficient across strength strata is not valid. A caution that generalises
+  beyond this canonical: in the founding model the *strong*-inhibitor coefficient
+  is effectively null (0.978) because strong inhibitors were a protocol exclusion
+  and only 6 of 5,041 patients received one, so the strength ordering of the three
+  estimated coefficients is NOT monotonic and must not be read as a dose-response
+  in inhibitor potency.'
+gloss: canonical for concomitant weak CYP3A4 inhibitor coadministration indicator
+section: Concomitant / prior medication

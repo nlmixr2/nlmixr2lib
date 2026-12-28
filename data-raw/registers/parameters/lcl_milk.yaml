@@ -1,0 +1,26 @@
+names:
+- lcl_milk
+type: log-transformed-pk
+role: 'One-way clearance (volume / time) carrying drug or tracer out of the mother''s
+  central compartment and into the breastfed infant through breast milk, in a dyad
+  model that lumps milk with the maternal central compartment instead of carrying
+  a separate `milk` state. It is the lactation arm of the mother''s total clearance,
+  on the same principle as the route-specific arms `lcl_renal` and `lcl_nonrenal`:
+  the mother''s total elimination contains it, and only this arm delivers to `infant_central`.
+  Inside `model()` the bare `cl_milk` gives the transfer rate constant `kmilkinf <-
+  cl_milk / vc`.'
+source_aliases:
+- alias: CLmb
+  note: '`CLmb` -- Liu 2019 (J Pharmacokinet Pharmacodyn) Eq. 2, ''water clearance
+    from mother to infant''.'
+  from: bullet
+example_models:
+- Liu_2019_deuterium.R
+- Liu_2019b_deuterium.R
+notes: Not an alias of `lq_milk`, which is a two-way exchange with a separate `milk`
+  compartment, nor of `kmilkinf`, which is a rate constant applied to a milk AMOUNT.
+  Use `lcl_milk` when the source estimates the lactation transfer as a clearance from
+  the maternal body pool.
+gloss: canonical log-transformed lactation-route clearance from mother to breastfed
+  infant
+section: Paper-named mechanistic parameters

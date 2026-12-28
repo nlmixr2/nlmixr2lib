@@ -1,0 +1,39 @@
+names:
+- MIX_FAST_GROW
+type: binary
+scope: general
+units: (binary)
+description: Per-subject latent mixture-model class indicator for the fast-tumor-growth
+  phenotype in a longitudinal tumor-burden mixture model. 1 = subject classified to
+  the fast tumor-growth (rapid early progression) subpopulation; 0 = subject classified
+  to some other tumor-dynamic phenotype. Not a measured clinical covariate -- the
+  assignment is the per-subject latent-class index from a NONMEM `$MIXTURE` block.
+  Time-fixed per subject. In mixtures with more than two classes this indicator is
+  paired with one or more sibling `MIX_*` indicators (e.g. `MIX_NO_GROW`) so that
+  an all-zero pattern denotes the reference class; a three-class mixture is therefore
+  encoded as two binaries rather than a single integer class index, matching the register's
+  standing preference for decomposed binary indicators over integer-coded categories.
+reference_category: 0 (not the fast-growth class). In the founding Feng 2019 three-class
+  mixture the reference pattern `MIX_FAST_GROW = 0` and `MIX_NO_GROW = 0` denotes
+  the intermediate tumor-growth-and-shrinkage subpopulation.
+source_aliases:
+- alias: MIXTURE
+  note: '`MIXTURE` -- NONMEM `$MIXTURE` block class index; in the Feng 2019 estimation
+    run component 1 is the fast-TG subpopulation, so `MIX_FAST_GROW = as.integer(MIXTURE
+    == 1)`.'
+  from: header
+example_models:
+- Feng_2019_ipilimumab.R
+- Barbolosi_2017_radioiodine.R
+notes: Pre-named by the `MIX_LARGE_BASE` register entry's Notes block ("mixture indicators
+  from unrelated dichotomies (e.g., fast / slow tumor-growth phenotypes) should register
+  a new canonical name (`MIX_FAST_GROW`, etc.)"). Population probability of `MIX_FAST_GROW
+  = 1` is recorded per-model in `covariateData[[MIX_FAST_GROW]]$notes`; in Feng 2019
+  it is `TP1 / (1 + TP1 + TP2) = 1.20 / 3.078 = 0.390` (Table 2 footnote e). Distinct
+  from `MIX_LARGE_BASE`, which indexes a bimodal *baseline size* mixture rather than
+  a growth-rate phenotype; a model may in principle carry both. General scope because
+  a fast-vs-other tumor-growth phenotype mixture recurs across oncology tumor-dynamics
+  models (immune-checkpoint inhibitors in particular, where a subset of patients progress
+  rapidly while others reach a durable steady state).
+gloss: 'canonical for latent mixture-model class indicator: fast-tumor-growth subpopulation'
+section: Occasion / period (IOV)
