@@ -1,0 +1,454 @@
+---
+title: "Cefotaxime (Shang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefotaxime (Shang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Shang_2022_cefotaxime"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Shang_2022_cefotaxime"))$description`
+* Article: [Front Pharmacol 2022;13:916253](https://doi.org/10.3389/fphar.2022.916253)
+
+# Population
+
+Shang 2022 ran a prospective, open-label, real-world study in the
+neonatal intensive care unit of the Affiliated Hospital of Xuzhou
+Medical University (Jiangsu, China). It enrolled newborns no older than
+72 h who met the NICE criteria for starting antibiotics for early-onset
+sepsis (EOS). All received intravenous cefotaxime 50 mg/kg twice daily
+(BID), infused over 30 min. Of the 54 infants enrolled, 51 (31 male, 20
+female) completed treatment. Their 101 opportunistic (scavenged) plasma
+samples, at most two per infant, were used for the population PK model
+(Abstract; Methods 'Sampling and determination of cefotaxime'). Table 1
+gives median (range) gestational age (GA) 35.7 (30.0-41.1) weeks,
+postnatal age (PNA) 1.0 (1.0-3.0) days, postmenstrual age (PMA) 35.9
+(30.1-41.3) weeks, and birth and current weight both 2310 (1220-3970) g.
+Cefotaxime started a median 3.07 h (range 1.0-55.6) after birth and
+lasted a median 6.6 days (range 1.5-15.5) (Supplementary Table S1). The
+same information is available programmatically via
+`rxode2::rxode(readModelDb("Shang_2022_cefotaxime"))$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One-compartment, first-order elimination | n/a | Results 'Pharmacokinetic analysis and target attainment' paragraph 1 |
+| `lvc` (theta1) | 0.873 L | Table 2, row 'theta1' under V |
+| `lcl` (theta2) | 0.0803 L/h | Table 2, row 'theta2' under CL |
+| `e_wt_cl` (theta3) | 1.68 (estimated) | Table 2, row 'theta3' under CL; Results paragraph 2 ('allometric estimated size approach') |
+| `e_pna_cl` (theta4) | 0.444 | Table 2, row 'theta4' (Fage) |
+| `etalvc` | 0.04356 = log(0.211^2 + 1) | Table 2, IIV V 21.1% |
+| `etalcl` | 0.03922 = log(0.200^2 + 1) | Table 2, IIV CL 20.0% |
+| `propSd` | 0.142 | Table 2, residual variability 14.2%; Results paragraph 1 (proportional) |
+| V = theta1 | n/a | Table 2 |
+| CL = theta2 * (CW/2310)^theta3 * Fage | n/a | Table 2 (CW in grams) |
+| Fage = (PNA/1)^theta4 | n/a | Table 2 (PNA in days) |
+| IIV exponential model | n/a | Methods 'Pharmacokinetic analysis' equation |
+| 50 mg/kg BID, 30-min IV infusion | n/a | Methods 'Clinical procedures' |
+| fu = 0.60 (40% protein binding), target 70% fT > MIC, MIC 2 mg/L | n/a | Methods 'Pharmacokinetic-pharmacodynamic target attainment' |
+
+# Virtual cohort
+
+The individual covariates are not published, so 200 virtual neonates are
+drawn from the Table 1 summaries. Current weight is log-normal with the
+Table 1 median (2.31 kg) and a log-scale SD of 0.25, truncated to the
+1.22-3.97 kg range; Table 1 reports identical birth and current weight,
+so weight is held constant over the course. The age at the first dose
+is log-normal with the Supplementary Table S1 median (3.07 h) and a
+log-scale SD of 1.1, truncated to 1.0-55.6 h. PNA is supplied on the
+day-of-life scale implied by Table 1 (median 1.0, minimum 1.0 day for
+infants dosed a median 3 h after birth): PNA in days = 1 + hours since
+birth / 24, advancing with time during the simulation.
+
+```{r cohort}
+set.seed(20220907)
+
+n_subj <- 200L
+
+rtrunc_lnorm <- function(n, meanlog, sdlog, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rlnorm(4L * n, meanlog, sdlog)
+    out <- c(out, x[x >= lower & x <= upper])
+  }
+  out[seq_len(n)]
+}
+
+cohort <- tibble(
+  id = seq_len(n_subj),
+  WT = rtrunc_lnorm(n_subj, log(2.31), 0.25, 1.22, 3.97),
+  age0_h = rtrunc_lnorm(n_subj, log(3.07), 1.1, 1.0, 55.6)
+) |>
+  mutate(pna0_days = 1 + age0_h / 24)
+
+cohort |>
+  summarise(
+    N = n(),
+    `CW median (kg)` = median(WT),
+    `CW range (kg)` = sprintf("%.2f-%.2f", min(WT), max(WT)),
+    `PNA at first dose, median (days)` = median(pna0_days),
+    `PNA at first dose, range (days)` = sprintf("%.2f-%.2f", min(pna0_days), max(pna0_days))
+  ) |>
+  knitr::kable(digits = 2, caption = "Virtual cohort covariates.")
+```
+
+# Typical-value check
+
+At the reference subject (CW 2.31 kg, PNA 1 day) the model returns
+exactly theta1 and theta2.
+
+```{r typical}
+mod <- readModelDb("Shang_2022_cefotaxime")
+
+ref_ev <- data.frame(
+  id = 1L, time = c(0, 1), evid = c(1L, 0L), amt = c(50 * 2.31, 0),
+  rate = c(50 * 2.31 / 0.5, 0), cmt = "central",
+  WT = 2.31, PNA = 1 / 30.4375
+)
+ref <- rxode2::rxSolve(rxode2::zeroRe(mod), ref_ev) |> as.data.frame()
+stopifnot(
+  abs(ref$vc[1] / 0.873 - 1) < 1e-6,
+  abs(ref$cl[1] / 0.0803 - 1) < 1e-6
+)
+c(V_per_kg = ref$vc[1] / 2.31, CL_per_kg = ref$cl[1] / 2.31,
+  half_life_h = log(2) * ref$vc[1] / ref$cl[1])
+```
+
+Results paragraph 2 reports median (range) individual weight-normalised
+CL of 0.04 (0.02-0.09) L/h/kg and V of 0.36 (0.21-0.63) L/kg, and a
+steady-state AUC0-24 (dose / CL) of 974-5755 mg*h/L. The same summaries
+are computed below from the virtual cohort with IIV, at each infant's
+PNA on the first day of treatment.
+
+```{r ebe-summary}
+ind_ev <- cohort |>
+  mutate(time = 0, evid = 0L, amt = 0, cmt = "central", PNA = pna0_days / 30.4375) |>
+  select(id, time, evid, amt, cmt, WT, PNA)
+
+rxode2::rxSetSeed(20220907)
+ind <- rxode2::rxSolve(mod, events = ind_ev, keep = "WT") |>
+  as.data.frame() |>
+  mutate(
+    cl_kg = cl / WT,
+    v_kg = vc / WT,
+    auc24 = 100 * WT / cl # 50 mg/kg BID = 100 mg/kg/day
+  )
+
+published <- tibble(
+  quantity = c("CL (L/h/kg)", "V (L/kg)", "AUC0-24 at steady state (mg*h/L)"),
+  published = c("0.04 (0.02-0.09)", "0.36 (0.21-0.63)", "range 974-5755")
+)
+simulated <- tibble(
+  quantity = published$quantity,
+  simulated = c(
+    sprintf("%.3f (%.3f-%.3f)", median(ind$cl_kg), min(ind$cl_kg), max(ind$cl_kg)),
+    sprintf("%.2f (%.2f-%.2f)", median(ind$v_kg), min(ind$v_kg), max(ind$v_kg)),
+    sprintf("%.0f (%.0f-%.0f)", median(ind$auc24), min(ind$auc24), max(ind$auc24))
+  )
+)
+published |>
+  inner_join(simulated, by = "quantity") |>
+  rename(
+    "Quantity" = quantity,
+    "Shang 2022, median (range)" = published,
+    "Virtual cohort, median (range)" = simulated
+  ) |>
+  knitr::kable(caption = "Individual weight-normalised parameters and AUC0-24: published versus virtual cohort.")
+
+# The medians are set by the typical values (0.0803 L/h and 0.873 L at
+# 2.31 kg); a mis-transcribed theta or a weight entered in grams moves
+# them several-fold. Bounds sit well outside the cohort-to-cohort spread
+# of the median at n = 200 (a few percent).
+stopifnot(
+  median(ind$cl_kg) > 0.025, median(ind$cl_kg) < 0.06,
+  median(ind$v_kg) > 0.28, median(ind$v_kg) < 0.48,
+  median(ind$auc24) > 974, median(ind$auc24) < 5755
+)
+```
+
+The virtual-cohort medians sit close to the published individual
+estimates. The published ranges come from the authors' empirical Bayes
+estimates of 51 infants and are narrower than those of 200 simulated
+infants.
+
+# Simulation
+
+Fourteen doses of 50 mg/kg every 12 h (a 7-day course, close to the
+6.6-day median duration), each infused over 30 min, with PNA advancing
+with time.
+
+```{r simulate}
+n_dose <- 14L
+tau <- 12
+tinf <- 0.5
+
+doses <- cohort |>
+  cross_join(tibble(dose_n = seq_len(n_dose))) |>
+  mutate(
+    time = (dose_n - 1) * tau,
+    evid = 1L,
+    amt = 50 * WT,
+    rate = amt / tinf
+  )
+obs <- cohort |>
+  cross_join(tibble(time = sort(unique(c(seq(0, n_dose * tau, by = 0.25), 0.7 * tau + tau * (0:13)))))) |>
+  mutate(evid = 0L, amt = 0, rate = 0)
+
+events <- bind_rows(doses, obs) |>
+  mutate(
+    cmt = "central",
+    PNA = (pna0_days + time / 24) / 30.4375 # day-of-life PNA, canonical months
+  ) |>
+  select(id, time, evid, amt, rate, cmt, WT, PNA) |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20220907)
+sim <- rxode2::rxSolve(mod, events = events, keep = "WT") |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Replicate Figure 2: concentration versus time since last dose
+
+Figure 2 of Shang 2022 is a prediction-corrected VPC against time since
+the last dose. The observed samples were scavenged at unrecorded points
+of the course, so the figure below pools the simulated concentrations
+(with residual error) over the first three days of treatment, when the
+infants' PNA matched Table 1, and bins them by time since the last
+dose. The published median falls from about 200 mg/L shortly after the
+end of infusion to about 60 mg/L at 8 h and about 20-25 mg/L at 14 h.
+
+```{r figure2, fig.width = 7, fig.height = 5}
+vpc_df <- sim |>
+  filter(time <= 72) |>
+  mutate(
+    tad = time - tau * pmin(floor(time / tau), n_dose - 1),
+    tad_bin = cut(tad, breaks = seq(0, 12, by = 1), include.lowest = TRUE, right = FALSE)
+  ) |>
+  filter(tad >= 0.5) |>
+  group_by(tad_bin) |>
+  summarise(
+    tad = median(tad),
+    p05 = quantile(sim, 0.05),
+    p50 = quantile(sim, 0.50),
+    p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(tad)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line(aes(y = p50), linewidth = 1) +
+  geom_line(aes(y = p05), linetype = "dashed") +
+  geom_line(aes(y = p95), linetype = "dashed") +
+  labs(
+    x = "Time since last dose (h)",
+    y = "Cefotaxime concentration (mg/L)",
+    caption = paste(
+      "Replicates Figure 2 of Shang 2022 with a virtual cohort:",
+      "simulated median and 5th-95th percentiles, first 72 h of treatment."
+    )
+  ) +
+  theme_bw()
+```
+
+# Target attainment
+
+The paper's target is a free concentration above an MIC of 2 mg/L for at
+least 70% of the dosing interval, with 40% protein binding (fu = 0.60).
+For a one-compartment model with a short infusion, the free
+concentration at 70% of the interval (8.4 h after the start of the dose)
+is the deciding point. Shang 2022 reports that 100% of its 51 infants
+attained the target at steady state with 50 mg/kg BID (Results;
+Supplementary Table S1). The check below uses the sixth dose interval
+(60-72 h), after at least four elimination half-lives for nearly all
+infants.
+
+```{r pta}
+fu <- 0.60
+mic <- 2
+
+pta_df <- sim |>
+  filter(abs(time - (60 + 0.7 * tau)) < 1e-6) |>
+  mutate(free_c = fu * Cc, attained = free_c > mic)
+stopifnot(nrow(pta_df) == n_subj)
+
+pta_df |>
+  summarise(
+    `Infants` = n(),
+    `Median free conc. at 70% of tau (mg/L)` = median(free_c),
+    `5th percentile (mg/L)` = quantile(free_c, 0.05),
+    `PTA (%)` = 100 * mean(attained)
+  ) |>
+  knitr::kable(digits = 1, caption = "70% fT > MIC (2 mg/L) over the sixth dose interval.")
+
+# The paper reports 100%. A virtual cohort can draw an infant with high
+# weight, high CL eta and low V eta that falls short, so the gate admits
+# a few misses; a two-fold error in CL or V drops PTA far below 90%.
+stopifnot(mean(pta_df$attained) >= 0.90)
+```
+
+As in the paper, virtually every infant reaches the target with 50 mg/kg
+BID.
+
+# PKNCA validation
+
+Two NCA analyses are run. The first is a deterministic single 50 mg/kg
+dose in the reference subject (CW 2.31 kg) with PNA held at 1 day, where
+AUC0-inf must equal dose / CL (1438 mg*h/L) and the half-life must equal
+log(2) * V / CL (7.54 h). The second is the stochastic cohort over the
+day-3 dosing interval (48-72 h, two doses), giving AUC0-24 to compare
+with the published 974-5755 mg*h/L range.
+
+```{r pknca-ref}
+ref_dose <- 50 * 2.31
+ref_ev2 <- bind_rows(
+  data.frame(id = 1L, time = 0, evid = 1L, amt = ref_dose, rate = ref_dose / tinf),
+  data.frame(id = 1L, time = c(0, seq(0.25, 2, by = 0.25), seq(3, 96, by = 1)),
+             evid = 0L, amt = 0, rate = 0)
+) |>
+  mutate(cmt = "central", WT = 2.31, PNA = 1 / 30.4375) |>
+  arrange(time, desc(evid))
+
+sim_ref <- rxode2::rxSolve(rxode2::zeroRe(mod), ref_ev2) |>
+  as.data.frame() |>
+  mutate(id = 1L, treatment = "Reference subject, single dose")
+
+conc_ref <- sim_ref |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_ref <- data.frame(id = 1L, time = 0, amt = ref_dose, duration = tinf,
+                       treatment = "Reference subject, single dose")
+
+nca_ref <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_ref, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_ref, amt ~ time | treatment + id, doseu = "mg", duration = "duration"),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                         aucinf.obs = TRUE, half.life = TRUE)
+))
+res_ref <- as.data.frame(nca_ref$result)
+auc_ref <- res_ref$PPORRES[res_ref$PPTESTCD == "aucinf.obs"]
+hl_ref <- res_ref$PPORRES[res_ref$PPTESTCD == "half.life"]
+stopifnot(length(auc_ref) == 1L, length(hl_ref) == 1L)
+
+tibble(
+  Quantity = c("AUC0-inf (mg*h/L)", "Half-life (h)"),
+  PKNCA = c(auc_ref, hl_ref),
+  Expected = c(ref_dose / 0.0803, log(2) * 0.873 / 0.0803)
+) |>
+  mutate(`Difference (%)` = 100 * (PKNCA / Expected - 1)) |>
+  knitr::kable(digits = 2, caption = "Reference subject: PKNCA versus closed-form values.")
+
+# Deterministic solve; trapezoid and extrapolation error is well below 1%.
+stopifnot(
+  abs(auc_ref / (ref_dose / 0.0803) - 1) < 0.01,
+  abs(hl_ref / (log(2) * 0.873 / 0.0803) - 1) < 0.01
+)
+```
+
+```{r pknca-cohort}
+t_start <- 48
+t_end <- 72
+
+conc_df <- sim |>
+  filter(!is.na(Cc), time >= t_start, time <= t_end) |>
+  mutate(treatment = "50 mg/kg BID") |>
+  select(id, time, Cc, treatment)
+
+dose_df <- doses |>
+  filter(time >= t_start, time < t_end) |>
+  mutate(treatment = "50 mg/kg BID", duration = tinf) |>
+  select(id, time, amt, duration, treatment)
+
+nca_obj <- PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg", duration = "duration"),
+  intervals = data.frame(start = t_start, end = t_end,
+                         cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE)
+)
+nca_res <- PKNCA::pk.nca(nca_obj)
+knitr::kable(summary(nca_res),
+             caption = "Simulated NCA over 48-72 h (third day of treatment), 50 mg/kg BID.")
+```
+
+# Comparison against published NCA
+
+The paper gives no point NCA estimates; it reports only the range of the
+steady-state AUC0-24 computed as daily dose / individual CL.
+
+```{r nca-compare}
+auc24_sim <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "auclast") |>
+  pull(PPORRES)
+stopifnot(length(auc24_sim) == n_subj)
+
+tibble(
+  Source = c("Shang 2022 (dose / CL, 51 infants)", "Virtual cohort (PKNCA, 48-72 h)"),
+  Minimum = c(974, min(auc24_sim)),
+  Median = c(NA, median(auc24_sim)),
+  Maximum = c(5755, max(auc24_sim))
+) |>
+  knitr::kable(digits = 0, caption = "AUC0-24 (mg*h/L): published range versus virtual cohort.")
+
+# Median within the published range; a unit or CL error moves it outside.
+stopifnot(median(auc24_sim) > 974, median(auc24_sim) < 5755)
+```
+
+The median simulated AUC0-24 over the third day of treatment lies inside
+the published range. It is lower than the dose / CL summary computed
+above at each infant's first-day PNA, because CL rises with PNA
+(exponent 0.444) as treatment proceeds; the paper does not state at
+which PNA its individual CL values, and hence its AUC0-24 range, were
+evaluated.
+
+# Assumptions and deviations
+
+- **PNA scale.** Table 2 gives Fage = (PNA/1)^theta4 with PNA in days.
+  Table 1 reports a minimum PNA of 1.0 day although treatment started a
+  median 3.07 h after birth, so PNA in the source appears to be day of
+  life (day of birth = day 1). The vignette uses PNA = 1 + hours since
+  birth / 24, advancing with time. The package's canonical `PNA` column
+  is in months; `model()` converts with PNA * 30.4375. On an
+  elapsed-time scale a 3-h-old infant would get a CL 60% lower, so users
+  should supply PNA on the day-of-life scale.
+- **No weight effect on V.** Table 2 gives V = theta1 with no covariate,
+  although the Results say current weight entered the model 'using the
+  allometric estimated size approach'. The Table 2 equations are
+  followed: weight acts on CL only, with the estimated exponent 1.68.
+  The reported weight-normalised V range (0.21-0.63 L/kg) matches a
+  fixed 0.873 L spread over 1.22-3.97 kg, which supports this reading.
+- **Weight units.** The paper uses current weight in grams centred on
+  2310 g. The packaged model takes `WT` in kg centred on 2.31 kg, which
+  is numerically identical.
+- **IIV conversion.** Table 2 reports IIV as a percentage for an
+  exponential model; it is converted with omega^2 = log(CV^2 + 1).
+  Residual variability (14.2%) is encoded as a proportional SD of 0.142.
+- **Infusion duration.** Methods state the dose was given 'within 30
+  min'; a 30-min infusion is used throughout.
+- **Virtual cohort.** The individual covariates are not published. The
+  weight and age-at-first-dose distributions are log-normal with the
+  published medians and assumed log-scale SDs, truncated to the
+  published ranges; weight is held constant because Table 1 reports the
+  same birth and current weight. GA, birth weight and PMA were screened
+  but not retained and are not simulated.
+- **Target attainment.** The paper evaluated target attainment with
+  each infant's empirical Bayes estimates at steady state; the vignette
+  uses simulated infants over the sixth dose interval with time-varying
+  PNA and no residual error.
+- **Figure 2.** The published figure is a prediction-corrected VPC of
+  the observed data; without the observed data and sampling times, the
+  vignette shows simulated percentiles against time since the last dose
+  for comparison by eye.
