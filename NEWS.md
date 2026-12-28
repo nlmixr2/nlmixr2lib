@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Isberner 2022 dabrafenib and trametinib VAMS-to-serum conversion models (`Isberner_2022_dabrafenib`, `Isberner_2022_trametinib`; Cancers 2022;14:4566) -- adults with BRAF V600-mutant melanoma who self-sampled capillary blood at home. The Balakirouchenane 2020 serum PK models (the base dabrafenib / hydroxy-dabrafenib model and the final trametinib model) gain a haematocrit-dependent whole-blood output `Cblood`: dilution only for dabrafenib, and an estimated blood-cell to plasma partition coefficient (Kbp 4.62, log-normal IIV) for trametinib. Requires the `HCT` covariate (percent).
+- Add Brookfield 2021 magnesium sulfate ([doi:10.1016/j.xagr.2021.100018](https://doi.org/10.1016/j.xagr.2021.100018)) -- women with preeclampsia receiving the intramuscular Pritchard regimen (Nigeria) or intravenous magnesium (United States).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

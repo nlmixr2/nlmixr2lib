@@ -9788,6 +9788,8 @@ navbar:
         href: articles/Upton_2005_magnesium.html
       - text: "Magnesium sulfate (Easterling 2018)"
         href: articles/Easterling_2018_magnesium_sulfate.html
+      - text: "MagnesiumSulfate (Brookfield 2021)"
+        href: articles/Brookfield_2021_magnesiumSulfate.html
       - text: "MagnesiumSulfate (Deng 2024)"
         href: articles/Deng_2024_magnesiumSulfate.html
       - text: "MagnesiumSulfate (Du 2019)"
@@ -18631,6 +18633,7 @@ articles:
   - articles/Britz_2019_fluvoxamine
   - articles/Brochot_2015_darunavir
   - articles/Broeker_2018_tigecycline
+  - articles/Brookfield_2021_magnesiumSulfate
   - articles/Brooks_2021_tacrolimus
   - articles/Brooks_2024_linezolid_anemia
   - articles/Brooks_2026_thiotepa
