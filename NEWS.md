@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Maarbjerg 2022 piperacillin ([doi:10.1002/cnr2.1585](https://doi.org/10.1002/cnr2.1585)) -- febrile children aged 1-17 years with cancer given intermittent or continuous-infusion piperacillin-tazobactam.
+- Add Huang 2022 aditoprim/sulfamethoxazole ex vivo PK/PD against *Glaesserella parasuis* ([doi:10.3390/pharmaceutics14102058](https://doi.org/10.3390/pharmaceutics14102058)) -- pulmonary epithelial lining fluid from healthy and *G. parasuis*-infected pigs.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
