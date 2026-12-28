@@ -67,7 +67,7 @@ str(mod$population)
 | `lq` | log(56.8) L/h per 70 kg | Table 3, theta Q mean |
 | `lvc` | log(52.0) L per 70 kg | Table 3, theta V1 mean |
 | `lvp` | log(70.4) L per 70 kg | Table 3, theta V2 mean |
-| `ltm50_cl` | log(42.5) weeks | Table 3, theta TE50 mean |
+| `ltmat50` | log(42.5) weeks | Table 3, theta TE50 mean |
 | `lhill_cl` | log(2.45) | Table 3, theta Hill mean |
 | `e_wt_cl`, `e_wt_q` | 0.75 (fixed) | Methods equation 5 |
 | `e_wt_vc`, `e_wt_vp` | 1 (fixed) | Methods equation 5 |

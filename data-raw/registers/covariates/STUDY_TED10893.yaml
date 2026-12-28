@@ -1,0 +1,21 @@
+names:
+- STUDY_TED10893
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary study indicator in pooled isatuximab multiple-myeloma analyses:
+  1 = patient enrolled in phase I/II study TED10893 (NCT01084252: I-P2S1, I-P2S2,
+  Id-P2S2 cohorts), 0 = patient enrolled in phase Ib combination study TCD14079 (NCT02283775:
+  IPd-P1 cohort, reference). Subject-level (time-fixed).'
+reference_category: 0 (TCD14079 / NCT02283775).
+source_aliases:
+- alias: STUD
+  note: '`STUD`, `STUD_TED10893` -- Pitoy 2024 Table 3 (`beta_M0,STUD_TED10893 = -0.36`)
+    and Figure S5G (`TCD14079` vs `TED10893`). Same orientation, no value transformation.'
+  from: bullet
+example_models: Pitoy_2024_isatuximab.R
+notes: Member of the `STUDY_<id>` family. Keeps Table 3's parameterization directly
+  with TCD14079 as the 0 reference (verified against Figure S5G of Pitoy 2024 Supplement
+  1).
+gloss: canonical for the isatuximab phase I/II study TED10893 / NCT01084252 indicator
+section: In-vitro signaling-network perturbation inputs

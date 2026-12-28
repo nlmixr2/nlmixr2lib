@@ -68,7 +68,7 @@ were assigned the reference LIC of 0.98 mg/g and no transfusional iron
 | efflux | Vmax,efflux * sFe/(Km,efflux + sFe) * (a * sFe/2886.2 * exp(-b * cFe))^c | Eq. 1-4 |
 | `kin_fe` / `kin_fe_tdt` | 0.28 / 0.07 umol/L/h | Table 1, k_in (Healthy / TDT) |
 | `kout_fe` | 0.28 umol/L/h | Table 1, k_out |
-| `vol_sfe`, `vol_cfe` | 1.69 L, 5.40 L | Table 1 |
+| `v_liver`, `vol_cfe` | 1.69 L, 5.40 L | Table 1 |
 | `vmax_uptake`, `km_uptake`, `k_cfe_uptake` | 0.306687 umol/L/h, 15.2 umol/L, 1e-6 1/h | Table 1 |
 | `vmax_efflux`, `km_efflux` | 43 umol/L/h, 1e6 umol/L | Table 1 |
 | `hep_a`, `hep_b`, `hep_c` | 1.66 g/mg, 0.036 L/umol, 0.135 | Table 1 |

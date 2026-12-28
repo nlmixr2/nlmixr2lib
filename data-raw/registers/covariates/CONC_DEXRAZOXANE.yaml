@@ -1,0 +1,15 @@
+names:
+- CONC_DEXRAZOXANE
+type: continuous
+scope: specific
+units: uM
+description: Nominal dexrazoxane concentration applied to the well
+example_models:
+- Mody_2023_doxorubicin_dexrazoxane_static_jimt1.R
+- Mody_2023_doxorubicin_dexrazoxane_static_mdamb468.R
+notes: 'Reference: continuous; the reference is read from the model equations Experimentally
+  controlled assay input, constant over the 72 h exposure. Levels used: 6.25, 12.5,
+  25, 50, 100 and 200 uM (Figure 2A). In-vitro experimental input -- not in inst/references/covariate-columns.md
+  (see the CONC_DOXORUBICIN note).'
+gloss: canonical for nominal dexrazoxane concentration applied to the well
+section: Drug exposure metrics

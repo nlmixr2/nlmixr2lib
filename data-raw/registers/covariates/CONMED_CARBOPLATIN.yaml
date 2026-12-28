@@ -1,0 +1,45 @@
+names:
+- CONMED_CARBOPLATIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = the modelled drug's observation was collected while the subject was
+  concurrently receiving carboplatin as the co-administered antineoplastic, 0 = no
+  concomitant carboplatin. Carboplatin is a second-generation platinum alkylating
+  agent given predominantly as a doublet backbone with a taxane. A per-INN member
+  of the `CONMED_*` family, used when a source paper resolves carboplatin as its own
+  co-administration stratum rather than pooling it into a generic platinum ([[CONMED_PLATIN]])
+  or chemotherapy-backbone ([[CONMED_CHEMO]]) indicator.
+reference_category: 0 (not on concomitant carboplatin). The substantive meaning of
+  the zero level is set by the source paper's stratification and must be documented
+  per model -- in `Faessel_2019_pevonedistat.R` the zero level pools pevonedistat
+  monotherapy with pevonedistat plus azacitidine, docetaxel or gemcitabine, none of
+  which affected pevonedistat clearance.
+source_aliases:
+- alias: ConCarboTax
+  note: '`ConCarboTax` -- used in `Faessel_2019_pevonedistat.R` (Faessel 2019 Table
+    3 displayed equation `CL = theta1 * (BSA/1.73)^theta15 * (1 + theta7 * ConCarboTax)`).
+    The source column is a single indicator for the **carboplatin + paclitaxel doublet**,
+    so it decomposes to `CONMED_CARBOPLATIN * CONMED_PACLITAXEL`; in that analysis
+    dataset the two agents were only ever given together, so the product reproduces
+    the source indicator exactly.'
+  from: bullet
+example_models: Faessel_2019_pevonedistat.R
+notes: Auto-approved as a well-formed `CONMED_<INN>` member during the Faessel 2019
+  pevonedistat extraction (PMC6848912). **Carries no dose information** -- where a
+  model needs the carboplatin dose or exposure, that enters through [[DOSE_CARBOPLATIN_MGKG]]
+  or [[AUC_CARBO]], which are separate columns with separate meanings. Distinct from
+  [[CONMED_PLATIN]], which pools any platinum (cisplatin, carboplatin, oxaliplatin,
+  nedaplatin, satraplatin), and from [[CONMED_CHEMO]], which pools any chemotherapy
+  backbone including paclitaxel + carboplatin; use this per-INN column only when the
+  source paper's covariate is carboplatin-specific and separable from other cytotoxics.
+  **Papers frequently estimate a single coefficient for a doublet rather than for
+  either agent alone.** The register's convention is to keep one column per INN and
+  to form the doublet in `model()` as the product of the two indicators, rather than
+  registering a fused `CONMED_CARBOPLATIN_PACLITAXEL` name -- this keeps each agent
+  greppable and lets a later paper that does separate them reuse the same columns.
+  Record the doublet construction in each model's `covariateData` notes. The mechanism
+  of the pevonedistat clearance reduction is unknown and neither carboplatin nor paclitaxel
+  is an established drug-drug-interaction perpetrator (Faessel 2019 section 4.2).
+gloss: canonical for concomitant carboplatin coadministration indicator
+section: Concomitant / prior medication

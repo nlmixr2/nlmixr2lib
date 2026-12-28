@@ -1,0 +1,23 @@
+names:
+- complex_a
+- complex_b
+role: 'The two **binary** drug-target complexes of a generic two-target binding model:
+  `complex_a` is drug bound to target A only (the paper''s `RC_A`), `complex_b` drug
+  bound to target B only (`RC_B`). Each can further cross-link with the opposite free
+  receptor to form the ternary complex `trimer`, which is what distinguishes this
+  pair from the single-target `complex`. Carries a concentration; in the founding
+  example each has its own internalisation rate.'
+source_aliases:
+- alias: RC_A
+  note: '`RC_A`, `RC_B` -- Schropp 2019 Eqs 5-6 typeset names.'
+  from: bullet
+- alias: RCA
+  note: '`RCA`, `RCB` -- Schropp 2019 supplement notation.'
+  from: bullet
+example_models: Schropp_2019_bsab_tmdd_full.R
+notes: Paired with `target_a` / `target_b`; the same identity-versus-location caveat
+  applies. Under a quasi-equilibrium approximation these species become algebraic
+  rather than integrated (`complex_a = C*R_A/K_D1`), in which case they are ordinary
+  `model()` locals and not compartments at all -- see `Schropp_2019_bsab_tmdd_qe.R`.
+gloss: canonical generic two-target binary-complex pair
+section: Standard drug-disposition compartments

@@ -1,0 +1,47 @@
+names:
+- FORM_CPX351_FROZEN
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the intravenous CPX-351 dose was prepared from the frozen liposomal
+  suspension (the early-development presentation used throughout the phase 1 study
+  101), 0 = the dose was prepared from the lyophilized powder reconstituted before
+  infusion (the commercial presentation used in the phase 2 study 206 and the phase
+  3 study 301; the typical-value reference). CPX-351 is a dual-drug liposome co-encapsulating
+  cytarabine and daunorubicin at a fixed 5:1 molar ratio, so the covariate describes
+  the drug *product*, not either analyte separately. Study-fixed per subject in the
+  founding source: all 38 study-101 patients received the frozen formulation and all
+  157 study-206/301 patients the lyophilized, which makes formulation perfectly confounded
+  with study and therefore inseparable from a study effect in that dataset. Set it
+  per dose record if a future dataset changes formulation within a subject.'
+reference_category: 0 (lyophilized formulation; the commercial presentation and the
+  typical-value reference for every parameter in Wang 2019 Table 2, per its footnote
+  b).
+source_aliases:
+- alias: Formulation
+  note: '`Formulation` -- Wang 2019 Table 1 row ''Formulation, n (%)'' with levels
+    ''Frozen'' and ''Lyophilized''; the canonical orientation takes Lyophilized as
+    the reference, matching the paper''s typical-value convention, so no value flip
+    is needed relative to the tabulated multipliers.'
+  from: bullet
+example_models:
+- Wang_2019_daunorubicin_cpx351.R
+- Wang_2019_cytarabine_cpx351.R
+notes: 'Well-formed member of the auto-approved `FORM_<drug>_<formulation>` family,
+  alongside `FORM_PEGCET_LYOPHILIZED`, `FORM_ASV_LIQUID`, `FORM_VOSO_SOLN02`, `FORM_ABA_PHASE2`,
+  `FORM_PEX_PHASE1`, `FORM_GEF_F02` and `FORM_DTG_DT`. Deliberately NOT folded into
+  `FORM_PEGCET_LYOPHILIZED` even though both contrast a lyophilisate with a non-lyophilised
+  presentation: there the lyophilisate is the *indicator* level and a ready-to-use
+  solution the reference, here the lyophilisate is the *reference* and the frozen
+  suspension the indicator, so reusing that name would invert the reference category.
+  Also distinct from the generic `FORM_POWDER` family, which is scoped to oral powder-versus-tablet
+  dissolution comparisons; the mechanism at stake here is liposome integrity through
+  a freeze-thaw versus a freeze-drying process for an intravenous product. Because
+  the effect is confounded with study in the founding source, treat a fitted `FORM_CPX351_FROZEN`
+  coefficient as a combined formulation-plus-study term rather than as a pure formulation
+  effect; Wang 2019''s Discussion separately reports that ''study phase had no measurable
+  effect on the pharmacokinetics of CPX-351'', but that assessment could not be made
+  independently of formulation. Scope: specific because the frozen-versus-lyophilized
+  contrast is defined by the CPX-351 development programme.'
+gloss: canonical for the frozen vs lyophilized CPX-351 liposome formulation indicator
+section: Formulation / assay / study

@@ -1,0 +1,32 @@
+names:
+- GSTA1_RM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject's *GSTA1* promoter diplotype places them in the rapid-metabolizer
+  group (higher predicted promoter activity, therefore higher glutathione-S-transferase
+  A1 expression and faster conjugation of GSTA1 substrates such as busulfan); 0 =
+  subject is a normal or poor metabolizer. Time-fixed per subject (germline genotype-derived
+  phenotype). Designed to be paired with `GSTA1_PM` so that both indicators = 0 selects
+  the normal-metabolizer reference group.
+reference_category: 0. When paired with `GSTA1_PM` (the Nava 2018 two-indicator encoding),
+  `GSTA1_RM = 0` and `GSTA1_PM = 0` together indicate a normal metabolizer -- the
+  reference against which both multiplicative clearance factors are reported.
+example_models: Nava_2018_busulfan.R
+notes: 'Member of the `<GENE>_<phenotype>` paired-binary-indicator family whose pattern
+  the `CYP2D6_PM` / `CYP2D6_EM` / `CYP2D6_IM` / `CYP2D6_UM` and `CYP2C9_EM` / `CYP2B6_IM`
+  entries document. The `_RM` suffix (rapid) is used rather than `_UM` (ultrarapid)
+  because the source paper''s own three-level vocabulary is rapid / normal / poor;
+  `_UM` remains reserved for sources that describe a gene-duplication-driven ultrarapid
+  stratum. Which subset of the family a model carries depends on how the source stratifies:
+  a source reporting only a poor-vs-not dichotomy needs `GSTA1_PM` alone; Nava 2018
+  resolves rapid and poor against a normal reference and so carries both. A `GSTA1_NM`
+  normal-metabolizer indicator is deliberately NOT registered -- the normal group
+  is the implicit reference (both indicators = 0), exactly as IM is for the Sherwin
+  2012 `CYP2D6_PM` + `CYP2D6_EM` pairing -- and should only be added if a future source
+  makes normal a non-reference stratum. Distinct from `GST_BL_NMOL_MIN_ML`, which
+  carries a *measured* baseline glutathione-S-transferase enzyme activity rather than
+  a genotype-derived phenotype class; a paper offering both should prefer the continuous
+  measurement.'
+gloss: canonical for GSTA1 rapid-metabolizer diplotype-group indicator
+section: Concomitant / prior medication

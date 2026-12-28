@@ -71,7 +71,7 @@ The tables below collect them.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `S(t) = exp(-lambda * (1 + theta_ldac_alone * LDAC_alone) * t)` | n/a | Lin 2020 Results page 4 typeset equation; Fig. 1b annotation |
-| `llam_haz` (lambda for glasdegib + LDAC) | log(0.00253) (1/day) | Lin 2020 page 4: 0.00253, RSE 13.82% |
+| `lhaz_base` (lambda for glasdegib + LDAC) | log(0.00253) (1/day) | Lin 2020 page 4: 0.00253, RSE 13.82% |
 | `e_ldac_alone` (theta_ldac_alone) | 1.376 | Lin 2020 page 4: 1.376, RSE 37.74% (138% increase in base hazard for LDAC alone) |
 | Hazard ratio glasdegib + LDAC vs LDAC alone | 0.421 (computed) | Lin 2020 abstract / page 4: published HR 0.42 (95% CI 0.28-0.66) |
 | Estimated IIV on lambda | none | Source NONMEM TTE fit with no subject-level random effects |
@@ -82,7 +82,7 @@ The tables below collect them.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `S(t) = exp(-lambda * t)` | n/a | Lin 2020 Results page 5; Fig. 3 annotation |
-| `llam_haz` (lambda) | log(0.00246) (1/day) | Lin 2020 page 5: 0.00246, RSE 14.19% |
+| `lhaz_base` (lambda) | log(0.00246) (1/day) | Lin 2020 page 5: 0.00246, RSE 14.19% |
 | Covariates retained after SCM backward elimination | none | Lin 2020 page 5: seven glasdegib exposure metrics (raw and log-transformed) plus ECOG and cytogenetic risk were tested; none survived |
 
 ## Lin_2020_glasdegib_decitabine (exploratory pooled Phase 1b + Phase 2, n = 162)
@@ -90,7 +90,7 @@ The tables below collect them.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `S(t) = exp(-lambda * (1 - theta_gl_ldac * GL_LDAC_arm) * (1 - theta_gl_dec * GL_DEC_arm) * t)` | n/a | Lin 2020 Results page 6 typeset equation |
-| `llam_haz` (lambda for LDAC alone) | log(0.00540) (1/day) | Lin 2020 page 6: 0.00540, RSE 14.1% |
+| `lhaz_base` (lambda for LDAC alone) | log(0.00540) (1/day) | Lin 2020 page 6: 0.00540, RSE 14.1% |
 | `e_gl_ldac_haz` (theta_gl_ldac) | 0.480 | Lin 2020 page 6 equation: 0.480 (= 48.0% hazard reduction for glasdegib + LDAC) |
 | `e_gl_dec_haz` (theta_gl_dec) | 0.618 | Lin 2020 page 6 prose / equation: ~61.8% hazard reduction for glasdegib + decitabine (95% CI of change in base hazard -95.0% to -28.6%) |
 

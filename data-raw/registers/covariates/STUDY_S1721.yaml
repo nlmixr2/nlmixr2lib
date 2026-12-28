@@ -1,0 +1,18 @@
+names:
+- STUDY_S1721
+type: binary
+scope: specific
+units: (binary)
+description: 1 = animal enrolled in mouse study S1721 (50, 75 or 100 mg/kg olaparib
+  as single and multiple oral doses in nude mice); 0 = the reference study S11448.
+  Selects the study-specific relative oral bioavailability of olaparib.
+reference_category: 0 (study S11448).
+source_aliases:
+- alias: STUDY
+  note: derived from the `STUDY` column of the olaparib NONMEM dataset (`STUDY ==
+    1721` -> 1).
+  from: header
+example_models: DeJongh_2025_olaparib_mouse.R
+notes: See `STUDY_S1143`.
+gloss: canonical for DeJongh 2025 olaparib mouse study S1721 cohort indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

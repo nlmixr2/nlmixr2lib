@@ -71,6 +71,12 @@ Ternant_2017_ckmb <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lbtot",
+    "lktr1",
+    "lntr1"
+  )
+
   compartmentData <- list(
     central = list(
       analyte = "creatine kinase MB isoenzyme",

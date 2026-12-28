@@ -24,6 +24,8 @@ Peters_2016_ilofotaseAlfa <- function() {
   vignette <- "Peters_2016_ilofotaseAlfa"
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
 
+  paper_specific_parameters <- c("lk41")
+
   compartmentData <- list(
     central = list(analyte = "ilofotase alfa", units = "ug", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "ilofotase alfa", units = "ug", specimen = "tissue", verified = TRUE),

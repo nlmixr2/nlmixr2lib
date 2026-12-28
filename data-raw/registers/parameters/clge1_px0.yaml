@@ -1,0 +1,33 @@
+names:
+- clge1_px0
+- clge1_px1
+- clge1_px2
+- clge1_px3
+- clge2_px0
+- clge2_px1
+- clge2_px2
+- clge2_px3
+- clge3_px0
+- clge3_px1
+- clge3_px2
+- clge3_px3
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  clge1_px0: cumulative logit for grade at least 1 given previous grade 0.
+  clge1_px1: cumulative logit for grade at least 1 given previous grade 1.
+  clge1_px2: cumulative logit for grade at least 1 given previous grade 2.
+  clge1_px3: cumulative logit for grade at least 1 given previous grade 3 or higher.
+  clge2_px0: cumulative logit for grade at least 2 given previous grade 0.
+  clge2_px1: cumulative logit for grade at least 2 given previous grade 1.
+  clge2_px2: cumulative logit for grade at least 2 given previous grade 2.
+  clge2_px3: cumulative logit for grade at least 2 given previous grade 3 or higher.
+  clge3_px0: cumulative logit for grade at least 3 given previous grade 0.
+  clge3_px1: cumulative logit for grade at least 3 given previous grade 1.
+  clge3_px2: cumulative logit for grade at least 3 given previous grade 2.
+  clge3_px3: cumulative logit for grade at least 3 given previous grade 3 or higher.
+example_models:
+- Hansson_2013_sunitinib_hfs.R
+- Hansson_2013c_sunitinib.R
+gloss: canonical parameters shared by the Hansson 2013 and Hansson 2013c models
+section: Parameters shared within one model lineage

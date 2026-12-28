@@ -1,0 +1,33 @@
+names:
+- SNP_SLC22A2_808GT
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *SLC22A2* (OCT2) c.808G>T single-nucleotide
+  polymorphism (protein change A270S / p.Ala270Ser; widely reported in the pharmacogenomic
+  literature as rs316019). 1 = at least one variant (T) allele present (heterozygous
+  808GT or homozygous 808TT carrier); 0 = homozygous wild-type 808GG. Time-fixed per
+  subject (germline genotype).
+reference_category: 0 (homozygous wild-type 808GG).
+source_aliases:
+- alias: OCT2
+  note: '`OCT2` / `SLC22A2 c.808G>T` -- Zhou 2026 (Methods: GG coded 0, GT coded 1;
+    Supplementary Table S1: 79 GG + 15 GT + 0 TT in a Brazilian chronic-neuropathic-pain
+    cohort, so again only heterozygotes inform the effect).'
+  from: bullet
+example_models:
+- Yoon_2013_metformin.R
+- Zhou_2026_gabapentin.R
+notes: Position-based canonical name because the source paper reports the SNP by nucleotide
+  position and protein change without an accompanying rsID; the SLC22A2 A270S variant
+  is nevertheless documented across the pharmacogenomic literature as rs316019 and
+  downstream extractions that report the rsID directly may register a paired canonical
+  `SNP_SLC22A2_RS316019` with an alias link back to this entry. OCT2 (organic cation
+  transporter 2) is the basolateral renal-tubule uptake transporter for organic cations,
+  including metformin; the A270S substitution reduces cellular metformin uptake in
+  HEK293 in-vitro transport assays. In the Yoon 2013 Korean-male healthy-volunteer
+  cohort the 808G>T variant allele frequency was 7.8% (Table I), comparable to previously
+  reported frequencies of 16.8% in Japanese-Asian and 16% in European-American populations
+  (Yoon 2013 Table I 'Asian' and 'European' columns).
+gloss: canonical for SLC22A2 (OCT2) c.808G>T A270S variant carrier indicator
+section: Pharmacogenomic SNPs
