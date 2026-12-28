@@ -1,0 +1,23 @@
+names:
+- lvss
+type: log-transformed-pk
+role: Total steady-state volume of distribution `Vss = Vc + Vp` in two-compartment
+  models parameterised with NONMEM `ADVAN3`/`ADVAN4` `TRANS3` (`CL, V, Q, VSS`), where
+  peripheral volume is derived as `vp <- vss - vc` (volume). Bare form inside `model()`
+  is `vss`.
+source_aliases:
+- alias: VSS
+  note: '`VSS`, `Vss`, `Vss/F` -- FDA NDA 022214 (2008) Table 6 / Table 4 (anastrozole
+    Sponsor model COVMOD207, `Vss/F = 194 L`).'
+  from: bullet
+example_models:
+- FDA_2008_anastrozole_sponsor.R
+- Kenmotsu_2017_docetaxel.R
+- Litjens_2023_linezolid_cns_pbpk.R
+- Matsuki_2025_vancomycin.R
+notes: Use `lvss` only when the source estimates `Vss` directly as a primary parameter
+  (e.g. NONMEM `TRANS3`) and `vp = vss - vc` cannot be rewritten as an independent
+  `lvp` without altering covariate or IIV propagation. Supported by `pkTrans("vss")`
+  (`k21 <- q / (vss - vc)`). Ratified 2026-12-25.
+gloss: canonical log-transformed steady-state volume of distribution
+section: Log-transformed structural PK parameters

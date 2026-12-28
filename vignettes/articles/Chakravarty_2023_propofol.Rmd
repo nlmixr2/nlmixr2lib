@@ -1,0 +1,428 @@
+---
+title: "Propofol LFP marker of unconsciousness in rhesus macaques (Chakravarty 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propofol LFP marker of unconsciousness in rhesus macaques (Chakravarty 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Chakravarty et al. built a closed-loop anesthesia delivery (CLAD) system that
+controls propofol-induced unconsciousness in rhesus macaques. The controlled
+variable is a marker of unconsciousness (MOU): the 20-30 Hz power of a
+prefrontal local field potential (LFP) in dB, divided by its median over the
+5 minutes before the propofol infusion started. Lower MOU means deeper
+unconsciousness. To design each animal's controller the authors fitted a
+propofol PK-PD model to one system-identification session per animal by
+nonlinear least squares. Those two fits are packaged here as two model files,
+one per animal, because the authors fitted each animal separately and report
+no between-animal variability:
+
+* `Chakravarty_2023_propofol_nhpA` -- animal NHP-A (fit shown in Fig. 3D).
+* `Chakravarty_2023_propofol_nhpB` -- animal NHP-B (fit shown in Fig. 3C).
+
+* Article: <https://doi.org/10.1093/pnasnexus/pgad293> (PNAS Nexus 2(10):pgad293; PMCID PMC10619513)
+* Supplementary information: Tables S1-S4 and Figs. S1-S4 (MOU selection,
+  controller block diagrams, CLAD performance); it contains no further model
+  parameters.
+
+The structure is the same for both animals (Methods, "PK-PD model and related
+parameter estimation"):
+
+* PK, Eq. 1, a two-compartment mamillary model in modal form:
+  `dx/dt = A x + B u`, with `A = diag(lambda1, lambda2)`,
+  `lambda2 < lambda1 < 0`, `B = [1, 1]^T` and `u(t)` the infusion rate (mg/min).
+* Effect-site amount, Eq. 2: `xe = x1 - x2` (mg), i.e. Eq. 6,
+  `xe(t) = integral of (exp(lambda1 s) - exp(lambda2 s)) u(t - s) ds`.
+* PD, Eq. 3: `MOU = beta0 - betamax * (xe/beta50)^betac / (1 + (xe/beta50)^betac)`.
+
+```{r load-models}
+mod_a <- rxode2::rxode2(readModelDb("Chakravarty_2023_propofol_nhpA"))
+mod_b <- rxode2::rxode2(readModelDb("Chakravarty_2023_propofol_nhpB"))
+```
+
+# Population
+
+Two male rhesus macaques (*Macaca mulatta*) took part (Methods, "Experimental
+subjects and vascular access"): NHP-A, 14 years and about 13 kg, and NHP-B,
+16 years and about 14 kg. Each had two chronically implanted 8 x 8 Utah
+microelectrode arrays in frontal cortex (supplemental eye field and
+ventrolateral prefrontal cortex in NHP-A; dorsolateral and ventrolateral
+prefrontal cortex in NHP-B). Propofol was infused through an
+ear-vein catheter with a computer-controlled syringe pump while the animals sat
+head-fixed and breathed room air spontaneously. The NHP-A parameters come from
+the chronologically last of 10 system-identification sessions in that animal,
+and the NHP-B parameters from its single session, a constant 3.38 mg/min
+infusion for 60 min (Fig. 2A). Nine closed-loop sessions followed (six in
+NHP-A, three in NHP-B). The same information is stored in each model's
+`population` metadata.
+
+# Source trace
+
+| Quantity | NHP-A | NHP-B | Model name | Source |
+|---|---|---|---|---|
+| PK structure | modal 2-compartment | same | `central`, `effect` | Eqs. 1, 2 and 6; Fig. 3A |
+| PD structure | sigmoid decrease | same | `mou` | Eq. 3; Fig. 3A |
+| `-lambda2` (1/min) | 509.4326 | 509.4326 | `lalpha` | Methods, last paragraph of the PK-PD estimation section |
+| `-lambda1` (1/min) | 0.0425 | 0.0377 | `lbeta` | same |
+| `betamax` | 5.2299 | 5.6826 | `lemax` | same |
+| `beta50` (mg) | 249.8976 | 327.1569 | `lec50` | same |
+| `betac` | 1.7543 | 1.6261 | `hill` | same |
+| `beta0` | 1.29 (fixed) | 1.13 (fixed) | `le0` | not printed; digitised from Figs. 3D and 3C (see below) |
+| residual SD | 0.02 | 0.02 | `addSd` | Methods, "Controller design", last paragraph |
+
+The Methods print the two estimate tuples `(betamax, beta50, betac, lambda1,
+lambda2)` as "(5.6826, 327.1569, 1.6261, -0.0377, -509.4326) and (5.2299,
+249.8976, 1.7543, -0.0425, -509.4326)" and assign them to "Fig. 3A and B".
+Panels A and B of Fig. 3 are a schematic and a simulation; the two fits are
+panels C (NHP-B) and D (NHP-A). The first tuple is NHP-B: with the 3.38 mg/min
+infusion of Fig. 3C it gives an effect-site amount of 80 mg at 60 min, which is
+what the middle panel of Fig. 3C shows, while the second tuple gives 73 mg. The
+check below makes this explicit.
+
+```{r tuple-assignment}
+xe_infusion <- function(t, rate, t_stop, lambda1, lambda2) {
+  # Eq. 6 for a constant infusion from 0 to t_stop.
+  term <- function(l) {
+    te <- pmin(t, t_stop)
+    rate * (exp(l * (t - te)) - exp(l * t)) / (-l)
+  }
+  term(lambda1) - term(lambda2)
+}
+tuple_check <- data.frame(
+  tuple = c("first (NHP-B)", "second (NHP-A)"),
+  xe_60 = c(
+    xe_infusion(60, 3.38, 60, -0.0377, -509.4326),
+    xe_infusion(60, 3.38, 60, -0.0425, -509.4326)
+  )
+)
+knitr::kable(
+  tuple_check |> dplyr::rename("Estimate tuple" = tuple, "xe at 60 min of 3.38 mg/min (mg)" = xe_60),
+  digits = 1,
+  caption = "Effect-site amount at the end of the Fig. 3C infusion under each printed tuple; Fig. 3C shows about 80 mg."
+)
+stopifnot(abs(tuple_check$xe_60[1] - 80) < 2, abs(tuple_check$xe_60[2] - 80) > 5)
+```
+
+## Baseline MOU (beta0)
+
+`beta0` was not estimated; the authors set it to "the maximum value that the
+MOU attains before starting its descent during a monotonically nondecreasing
+infusion rate". Its value is not printed. The maintainers digitised the red
+fitted curves in the lower panels of Figs. 3C and 3D and back-solved `beta0`
+from Eq. 3 at each point, using the printed `betamax`, `beta50` and `betac` and
+the effect-site amount implied by the infusion. For NHP-B the infusion is the
+printed 3.38 mg/min over 0-60 min; for NHP-A only the 6.9-23.5 min window was
+used, where the infusion is a constant 3.55 mg/min read off the upper panel of
+Fig. 3D. The back-solved values are almost constant along each curve
+(NHP-B 1.125-1.137 between the 10th and 90th percentiles, median 1.130; NHP-A
+1.283-1.293, median 1.287), which also confirms the tuple assignment above. They
+are rounded to 1.13 and 1.29 and fixed in the model files.
+
+# Model structure check
+
+The paper's modal form drives both modal states with the same infusion. The
+packaged models use the equivalent two-state chain with one dosing compartment:
+`central` decays at `alpha = -lambda2` and feeds `effect` at `alpha - beta`,
+which is cleared at `beta = -lambda1`. Its `effect` state has the impulse
+response `exp(-beta t) - exp(-alpha t)`, which is Eq. 6 exactly. Both sides of
+this check use the same parameters, so the only difference is ODE solver error
+and the bound is tight.
+
+```{r structure-check}
+ev_b <- rxode2::et(amt = 3.38 * 60, rate = 3.38, cmt = "central") |>
+  rxode2::et(seq(0, 120, by = 0.5), cmt = "central")
+sim_b <- as.data.frame(rxode2::rxSolve(mod_b, ev_b, returnType = "data.frame"))
+sim_b$xe_closed <- xe_infusion(sim_b$time, 3.38, 60, -0.0377, -509.4326)
+max_rel <- max(abs(sim_b$effect - sim_b$xe_closed)[sim_b$time > 0] /
+  sim_b$xe_closed[sim_b$time > 0])
+max_rel
+stopifnot(max_rel < 1e-4)
+```
+
+# Replicate Figure 3C (NHP-B)
+
+NHP-B received a constant 3.38 mg/min for 60 min (Fig. 2A and Fig. 3C, top).
+The model is valid over the period of unconsciousness, from loss of
+consciousness (LOC, the magenta line, at about 17.4 min) onward. The points are the maintainers'
+digitisation of the red fitted curve.
+
+```{r fig3c, fig.height = 6}
+fig3c_digitised <- data.frame(
+  time = c(17.9, 22.1, 26.1, 30.0, 33.9, 37.9, 42.1, 46.1, 50.0, 53.9, 57.9, 62.1, 66.1, 70.0, 73.9, 77.9),
+  mou = c(0.917, 0.863, 0.821, 0.780, 0.750, 0.714, 0.690, 0.661, 0.643, 0.625, 0.607, 0.673, 0.762, 0.839, 0.899, 0.952)
+)
+plot_b <- sim_b |>
+  dplyr::filter(time <= 82) |>
+  dplyr::mutate(u = ifelse(time < 60, 3.38, 0)) |>
+  dplyr::select(time, `u (mg/min)` = u, `xe (mg)` = effect, MOU = mou) |>
+  tidyr::pivot_longer(-time, names_to = "panel") |>
+  dplyr::mutate(panel = factor(panel, levels = c("u (mg/min)", "xe (mg)", "MOU")))
+ggplot(plot_b, aes(time, value)) +
+  geom_line(colour = "red") +
+  geom_point(
+    data = dplyr::mutate(fig3c_digitised, panel = factor("MOU", levels = levels(plot_b$panel)), value = mou),
+    colour = "black", size = 1
+  ) +
+  geom_vline(xintercept = 17.4, colour = "magenta") +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Time (min)", y = NULL, caption = "Replicates Figure 3C of Chakravarty 2023 (black: digitised fitted curve).")
+```
+
+```{r fig3c-check}
+pred_c <- approx(sim_b$time, sim_b$mou, fig3c_digitised$time)$y
+diff_c <- pred_c - fig3c_digitised$mou
+c(median = median(diff_c), max_abs = max(abs(diff_c)))
+# Both curves are deterministic; the tolerance covers digitisation error
+# (one pixel is about 0.012 MOU units in Fig. 3C).
+stopifnot(abs(median(diff_c)) < 0.01, max(abs(diff_c)) < 0.03)
+```
+
+# Replicate Figure 3D (NHP-A)
+
+The NHP-A fitting session switched the infusion on and off (Fig. 3D, top). The
+maintainers read the schedule off that panel: 3.55 mg/min from 0 to 24.7 min,
+then 3.7 mg/min over 32.2-49.4, 52.6-60.0 and 78.4-86.7 min, and nothing in
+between. After 86.7 min the rate oscillates too fast to digitise, so the
+comparison stops at 86 min. LOC (the magenta line) was at about 6.3 min.
+
+```{r fig3d, fig.height = 6}
+schedule_a <- data.frame(
+  start = c(0, 32.2, 52.6, 78.4),
+  end = c(24.7, 49.4, 60.0, 86.7),
+  rate = c(3.55, 3.7, 3.7, 3.7)
+)
+ev_a <- rxode2::et(seq(0, 86, by = 0.5), cmt = "central")
+for (i in seq_len(nrow(schedule_a))) {
+  ev_a <- rxode2::et(
+    ev_a,
+    time = schedule_a$start[i],
+    amt = schedule_a$rate[i] * (schedule_a$end[i] - schedule_a$start[i]),
+    rate = schedule_a$rate[i],
+    cmt = "central"
+  )
+}
+sim_a <- as.data.frame(rxode2::rxSolve(mod_a, ev_a, returnType = "data.frame"))
+u_at <- function(t) {
+  vapply(t, function(tt) {
+    on <- tt >= schedule_a$start & tt < schedule_a$end
+    if (any(on)) schedule_a$rate[on][1] else 0
+  }, numeric(1))
+}
+fig3d_digitised <- data.frame(
+  time = c(6.9, 11.2, 15.1, 19.0, 22.9, 26.9, 31.2, 35.1, 39.0, 42.9, 46.9, 51.2, 55.1, 59.0, 62.9, 66.9, 71.2, 75.1, 79.0, 82.9),
+  mou = c(1.215, 1.157, 1.093, 1.035, 0.971, 0.994, 1.070, 1.047, 0.983, 0.936, 0.878, 0.901, 0.919, 0.872, 0.936, 1.021, 1.087, 1.140, 1.157, 1.087)
+)
+plot_a <- sim_a |>
+  dplyr::mutate(u = u_at(time)) |>
+  dplyr::select(time, `u (mg/min)` = u, `xe (mg)` = effect, MOU = mou) |>
+  tidyr::pivot_longer(-time, names_to = "panel") |>
+  dplyr::mutate(panel = factor(panel, levels = c("u (mg/min)", "xe (mg)", "MOU")))
+ggplot(plot_a, aes(time, value)) +
+  geom_line(colour = "red") +
+  geom_point(
+    data = dplyr::mutate(fig3d_digitised, panel = factor("MOU", levels = levels(plot_a$panel)), value = mou),
+    colour = "black", size = 1
+  ) +
+  geom_vline(xintercept = 6.3, colour = "magenta") +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Time (min)", y = NULL, caption = "Replicates Figure 3D of Chakravarty 2023 (black: digitised fitted curve).")
+```
+
+```{r fig3d-check}
+pred_d <- approx(sim_a$time, sim_a$mou, fig3d_digitised$time)$y
+diff_d <- pred_d - fig3d_digitised$mou
+c(median = median(diff_d), max_abs = max(abs(diff_d)))
+# Deterministic on both sides; the tolerance covers digitisation of the
+# curve and of the infusion schedule (one pixel is about 0.012 MOU units).
+stopifnot(abs(median(diff_d)) < 0.01, max(abs(diff_d)) < 0.03)
+```
+
+# Steady state used for controller design
+
+The controller was designed on the model linearised about the steady-state
+infusion `uss = 0.285 mg/kg/min` (Eqs. 8 and 9): `xss = -A^-1 B uss`, so
+`xe,ss = uss * (1/beta - 1/alpha)`, and `yss` is Eq. 3 at `xe,ss`. With the
+approximate body weights (13 kg and 14 kg) the table below gives these values
+and checks them against a long constant-infusion solve.
+
+```{r steady-state}
+ss_case <- data.frame(
+  animal = c("NHP-A", "NHP-B"),
+  wt = c(13, 14),
+  beta = c(0.0425, 0.0377),
+  e0 = c(1.29, 1.13), emax = c(5.2299, 5.6826),
+  ec50 = c(249.8976, 327.1569), hill = c(1.7543, 1.6261)
+) |>
+  dplyr::mutate(
+    uss = 0.285 * wt,
+    xe_ss = uss * (1 / beta - 1 / 509.4326),
+    y_ss = e0 - emax * (xe_ss / ec50)^hill / (1 + (xe_ss / ec50)^hill)
+  )
+solve_ss <- function(mod, rate) {
+  ev <- rxode2::et(amt = rate * 600, rate = rate, cmt = "central") |>
+    rxode2::et(600, cmt = "central")
+  s <- as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+  s[s$time == 600, c("effect", "mou")]
+}
+ss_num <- rbind(solve_ss(mod_a, ss_case$uss[1]), solve_ss(mod_b, ss_case$uss[2]))
+ss_case$xe_solved <- ss_num$effect
+ss_case$y_solved <- ss_num$mou
+knitr::kable(
+  ss_case |>
+    dplyr::select(animal, uss, xe_ss, xe_solved, y_ss, y_solved) |>
+    dplyr::rename(
+      "Animal" = animal, "uss (mg/min)" = uss, "xe,ss Eq. 9 (mg)" = xe_ss,
+      "xe at 600 min (mg)" = xe_solved, "yss Eq. 3" = y_ss, "MOU at 600 min" = y_solved
+    ),
+  digits = 3,
+  caption = "Steady state at 0.285 mg/kg/min: closed form (Eqs. 8-9 and 3) against the packaged model."
+)
+stopifnot(all(abs(ss_case$xe_solved / ss_case$xe_ss - 1) < 1e-3))
+# Both steady-state MOUs lie below the lower closed-loop target of their
+# animal (0.95 for NHP-A, 0.75 for NHP-B; Table S3).
+stopifnot(all(ss_case$y_ss < c(0.95, 0.75)))
+```
+
+Held to steady state, 0.285 mg/kg/min would take the MOU to
+`r round(ss_case$y_ss[1], 2)` in NHP-A and `r round(ss_case$y_ss[2], 2)` in
+NHP-B, deeper than every closed-loop target (0.95-1.05 for NHP-A, 0.75-0.90 for
+NHP-B; Table S3). This matches the Discussion's observation that a constant
+infusion makes unconsciousness progressively more profound. It also explains
+why the controller set the infusion to zero for 3-8 min when it took over in the
+Target Plan 1 sessions, and why it averaged about 0.2 mg/kg/min over the
+closed-loop segments (Table S3, `uavg`).
+
+# Effect-site amount: PKNCA check
+
+The paper reports no NCA. As a check on the disposition, PKNCA is run on the
+effect-site amount after the Fig. 3C-style infusion (3.38 mg/min for 60 min) in
+both animals. The terminal half-life should equal `log(2) / beta`
+(`-lambda1` is the slow eigenvalue) and the peak should fall at the end of the
+infusion.
+
+```{r pknca}
+ev_nca <- rxode2::et(amt = 3.38 * 60, rate = 3.38, cmt = "central") |>
+  rxode2::et(c(0, seq(1, 360, by = 1)), cmt = "central")
+nca_input <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(mod_a, ev_nca, returnType = "data.frame")) |>
+    dplyr::mutate(animal = "NHP-A"),
+  as.data.frame(rxode2::rxSolve(mod_b, ev_nca, returnType = "data.frame")) |>
+    dplyr::mutate(animal = "NHP-B")
+) |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::select(id, animal, time, xe = effect) |>
+  dplyr::filter(!is.na(xe))
+dose_df <- data.frame(id = 1L, animal = c("NHP-A", "NHP-B"), time = 0, amt = 3.38 * 60)
+conc_obj <- PKNCA::PKNCAconc(nca_input, xe ~ time | animal / id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | animal + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+reference <- data.frame(
+  animal = c("NHP-A", "NHP-B"),
+  cmax = c(xe_infusion(60, 3.38, 60, -0.0425, -509.4326), xe_infusion(60, 3.38, 60, -0.0377, -509.4326)),
+  tmax = 60,
+  half.life = log(2) / c(0.0425, 0.0377)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "animal",
+  params = c("cmax", "tmax", "half.life"),
+  units = c(cmax = "mg", tmax = "min", half.life = "min"),
+  label_first_column = "NCA parameter",
+  tolerance_pct = 2
+)
+knitr::kable(cmp, caption = "Effect-site amount after 3.38 mg/min for 60 min: PKNCA on the packaged models (Simulated) against Eq. 6 and log(2)/beta (Reference).")
+nca_num <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::left_join(reference, by = "animal")
+stopifnot(all(abs(nca_num$PPORRES / nca_num$half.life - 1) < 0.02))
+```
+
+# Illustrative simulation with residual noise
+
+For the in-silico controller tests the authors added zero-mean Gaussian noise
+with SD 0.02 to the model output (Methods, "Controller design"). The packaged
+residual error `mou ~ add(addSd)` reproduces that. Below, NHP-A receives the
+30-min open-loop stage of every session, 0.285 mg/kg/min (3.7 mg/min, Results,
+"CLAD system controls MOU in live experiments"), observed every 20 s as in the
+CLAD duty cycle. The model applies only after LOC; the initial rise of the
+measured MOU (the biphasic response noted in the Discussion) is not part of it.
+
+```{r noisy}
+rxode2::rxSetSeed(20231)
+ev_noise <- rxode2::et(amt = 3.7 * 30, rate = 3.7, cmt = "central") |>
+  rxode2::et(seq(0, 30, by = 1 / 3), cmt = "central")
+sim_noise <- as.data.frame(rxode2::rxSolve(mod_a, ev_noise, returnType = "data.frame"))
+ggplot(sim_noise, aes(time)) +
+  geom_point(aes(y = sim), colour = "steelblue", size = 0.8) +
+  geom_line(aes(y = mou), colour = "red") +
+  labs(
+    x = "Time (min)", y = "MOU",
+    caption = "NHP-A, 3.7 mg/min open-loop stage: model prediction (red) and one noisy realisation (blue)."
+  )
+```
+
+# Assumptions and deviations
+
+* **Modal form encoded as an equivalent chain.** Eq. 1 doses both modal states;
+  the packaged models dose one state, `central`, which decays at `alpha` and
+  feeds `effect` at `alpha - beta`. The effect-site amount is identical to
+  Eq. 6, as the structure check confirms. `central` is a realisation state, not
+  a plasma amount: the paper's PK has no measured concentration, and in a true
+  mamillary model the effect-site amount is only proportional to `x1 - x2`
+  (the authors absorb the factor into `beta50`). Dose propofol as an infusion
+  into `central` in mg with the rate in mg/min.
+* **`beta0` digitised.** Not printed; read off Figs. 3C and 3D as described
+  above and fixed. The NHP-A value also used an infusion rate (3.55 mg/min) read
+  off Fig. 3D.
+* **Estimate tuples.** The Methods assign the tuples to "Fig. 3A and B"; they
+  are the Fig. 3C (NHP-B) and Fig. 3D (NHP-A) fits, in that order. The same
+  paragraph also calls the fit errors those of "Fig. 3A and B" (5.94% and
+  5.13%).
+* **Identical fast eigenvalue.** Both fits print `lambda2 = -509.4326`, the
+  same to seven significant figures. The paper does not say whether it stayed at
+  its initial value (derived from a Japanese macaque propofol model) or was
+  fixed; it is carried as printed and not marked fixed. At 509 1/min the fast
+  mode has a half-life of about 0.08 s, so it has no visible effect at the 20-s
+  MOU resolution. The constraint printed for Eq. 7, `-10,000 < lambda1 < lambda2 < 0`,
+  contradicts the `lambda2 < lambda1` ordering stated for Eq. 1; the printed
+  estimates follow Eq. 1.
+* **Effect-site amount as `lec50`.** `beta50` is an effect-site *amount* in mg,
+  not a concentration. It uses the `lec50` name with the units stated in its
+  label, as `Paris_2023_nusinersen_qsp` and `Ruppel_2017_insulin` do for
+  amount-driven sigmoids.
+* **Hill coefficient on its natural scale.** `betac` was estimated directly
+  (bounded to 0.1-20), so it is carried as `hill`, not `lhill`.
+* **Output name.** The output is called `mou`, the paper's name. No canonical
+  observation name covers a baseline-normalised LFP band power, so the
+  convention check reports `mou` as a non-canonical single output.
+* **Residual error.** The paper estimated no residual model. The 0.02 SD is
+  the noise the authors added in their simulations, which they derived from the
+  residuals of the best-fitting model. It is applied to both animals.
+* **Validity range.** The model was fitted only over the period of
+  unconsciousness (Eq. 4 sums from loss to recovery of consciousness) and does
+  not describe induction, emergence or the early rise in the measured MOU.
+* **No variability between animals.** Each file is a single animal's fit; there
+  are no random effects, so `rxode2::zeroRe()` is not needed.
+* **Out of scope.** The linear quadratic integral controller (Eqs. 10-31) and
+  the closed-loop experiments of Figs. 4-6 use these models but are a control
+  design, not part of the PK-PD model, and are not packaged.
+* **Literature check.** A EuropePMC search on 2026-12-09 found no erratum or
+  correction; the only linked record is a bioRxiv preprint.

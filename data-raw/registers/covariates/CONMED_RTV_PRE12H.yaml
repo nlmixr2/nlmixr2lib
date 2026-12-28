@@ -1,0 +1,25 @@
+names:
+- CONMED_RTV_PRE12H
+type: binary
+scope: specific
+units: (binary)
+description: 'Per dose record: 1 = a ritonavir dose was given 12 h before THIS dose
+  of the co-administered (victim) drug, so the booster was already on board when the
+  dose was absorbed; 0 = ritonavir was given together with this dose and not 12 h
+  earlier. Captures the time-dependent (mechanism-based) part of ritonavir''s CYP3A4
+  inhibition, which a single `CONMED_RTV` flag cannot separate from the competitive
+  part. With twice-daily co-dosing of both drugs every dose after the first carries
+  1 and the first dose carries 0.'
+reference_category: 0 (ritonavir given simultaneously with the victim-drug dose).
+example_models:
+- Yao_2025_simnotrelvir.R
+- Yao_2025_simnotrelvir_healthy.R
+notes: 'The timing-qualifier shape follows `CONMED_PANCRELIPASE_PRE30`. Defined per
+  dose record, not per subject: a subject on a ritonavir lead-in regimen carries 1
+  on every victim-drug dose, while a subject starting both drugs together carries
+  0 on the first dose only. Document in `covariateData[[CONMED_RTV_PRE12H]]$notes`
+  how the flag was coded in the source dataset when the paper says. Extend the family
+  (`CONMED_RTV_PRE24H`, ...) rather than repurposing this column if a study tests
+  a different lead-in interval.'
+gloss: canonical for ritonavir having been dosed 12 h before the victim-drug dose
+section: Concomitant / prior medication

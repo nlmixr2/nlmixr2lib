@@ -1,0 +1,18 @@
+names:
+- lrbase_susceptible
+- rbase_susceptible
+type: paper-named-param
+role: Log-transformed initial (pre-epidemic baseline) size of the `susceptible` population
+  pool at season start `t = 0` (`susceptible(0) <- rbase_susceptible`), in the units
+  of the `susceptible` state. Inside `model()` the bare name is `rbase_susceptible`.
+source_aliases:
+- alias: A0
+  note: '`A0`, `tvA0` -- used in `Otani_2022_influenza.R` (Table 1 and Supplementary
+    Material 1 Phoenix NLME code).'
+  from: bullet
+example_models: Otani_2022_influenza.R
+notes: Ratified by the maintainers 2026-12-07. Extends the canonical `lrbase_<state>`
+  baseline family (alongside `lrbase` and `lrbase_target`) to compartmental epidemic
+  models.
+gloss: canonical log-transformed initial epidemic susceptible pool
+section: Paper-named mechanistic parameters

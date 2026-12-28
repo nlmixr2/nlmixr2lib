@@ -1,0 +1,37 @@
+names:
+- AUC_ENROFLOXACIN_LUNG_72H
+type: continuous
+scope: specific
+units: ug*h/g
+description: 'Cumulative area under the total lung-tissue concentration-time curve
+  over a 72 h (3-day once-daily) treatment course (`AUC72h`) of enrofloxacin plus
+  its active metabolite ciprofloxacin (in enrofloxacin molar equivalents), used as
+  the numerator of the lung `AUC72h/MIC` PK/PD index that drives an inhibitory sigmoid
+  Emax model with no PK compartment. Wei 2024 measured lung homogenate concentrations
+  by HPLC (Table 4, ug/g) in *Klebsiella pneumoniae*-infected young chicks, derived
+  single-dose AUC24h and AUC72h non-compartmentally in Phoenix 8.4 (Table 6, printed
+  as ug*h/mL, treating 1 g lung tissue as 1 mL), and superposed three daily doses
+  to obtain cumulative 72 h exposure; the consuming model divides AUC_ENROFLOXACIN_LUNG_72H
+  by its fixed `mic` parameter (0.125 ug/mL for strain ZJ42). Units: ug*h/g (treated
+  as ug*h/mL by Wei 2024 when dividing by MIC in ug/mL to yield h). Document per-model
+  via `covariateData[[AUC_ENROFLOXACIN_LUNG_72H]]$units`.'
+source_aliases:
+- alias: AUC72h
+  note: '`AUC72h` -- Wei 2024 Materials and Methods, ''PK / PD Integration and Modeling'',
+    and Table 8 (numerator of lung `AUC72h/MIC`). As in plasma, Table 6 prints single-dose
+    `AUC72h` (5.55-66.65 ug*h/mL) while Table 8 uses the 3-day cumulative multiple-dose
+    AUC.'
+  from: bullet
+example_models: Wei_2024_enrofloxacin_lung_aucmic.R
+notes: 'Reference: set to 0 for untreated blank-control records so the sigmoid term
+  vanishes and the predicted 72 h change in lung log10 CFU/mL reduces to `e0`. Founding-model
+  cumulative 72 h lung exposures (Table 8 `AUC72h/MIC` x 0.125 ug/mL): 0.660, 16.658,
+  24.360, 29.159, 66.891 and 196.286 ug*h/g for 2.5, 5, 7.5, 10, 20 and 40 mg/kg once
+  daily for 3 days (matching `(AUC24h + 2 * AUC72h)` from single-dose Table 6 within
+  0.2%). Lung-matrix sibling of `AUC_ENROFLOXACIN_72H` in the `AUC_<DRUG>` family,
+  parallel to `AUC_DANOFLOXACIN_LUNG` and `AUC_DANOFLOXACIN_SERUM`. Distinct from
+  `AUC_ENRO` (24 h intestinal-content AUC in Li 2017) in both window and matrix. Split
+  form with a model `mic` parameter per the `AUCMIC_TYLO` rule.'
+gloss: canonical for cumulative 72 h lung-tissue AUC of enrofloxacin plus active ciprofloxacin
+  metabolite
+section: Drug exposure metrics

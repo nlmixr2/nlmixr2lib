@@ -56,7 +56,7 @@ and 8 completers per arm). The same information is available from
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lmtt` (MTT) | 3.24 h | Table 2 |
-| `lnn` (NN) | 1.72 | Table 2 |
+| `lntr` (NN) | 1.72 | Table 2 |
 | `lka` (ka) | 1.6 1/h | Table 2 |
 | `lcl` (CL) | 3.33 L/h | Table 2 |
 | `lvc` (V) | 8.17 L | Table 2 |
