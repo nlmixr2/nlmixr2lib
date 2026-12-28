@@ -776,6 +776,8 @@ navbar:
         href: articles/Kanodia_2021_ampreloxetine.html
       - text: "Amrubicin (Makino 2026)"
         href: articles/Makino_2026_amrubicin.html
+      - text: "Amubarvimab cyno (Haraya 2023)"
+        href: articles/Haraya_2023_fcrn_engineered_mab_allometry.html
       - text: "Amyloid (vanMaanen 2025)"
         href: articles/vanMaanen_2025_amyloid.html
       - text: "Anacetrapib (Krishna 2011)"
@@ -3294,6 +3296,8 @@ navbar:
         href: articles/Luo_2024_CES1_cirrhosis.html
       - text: "Cilgavimab (Clegg 2024)"
         href: articles/Clegg_2024_tixagevimab_cilgavimab.html
+      - text: "Cilgavimab cyno (Haraya 2023)"
+        href: articles/Haraya_2023_fcrn_engineered_mab_allometry.html
       - text: "Cilostazol (Yoo 2009)"
         href: articles/Yoo_2009_cilostazol.html
       - text: "Cimetidine (Hanke 2020)"
@@ -5134,6 +5138,8 @@ navbar:
         href: articles/Wolthuis_2025_eliglustat.html
       - text: "Elinzanetant (Willmann 2024)"
         href: articles/Willmann_2024_elinzanetant.html
+      - text: "Elipovimab cyno (Haraya 2023)"
+        href: articles/Haraya_2023_fcrn_engineered_mab_allometry.html
       - text: "Elotuzumab (Ide 2020)"
         href: articles/Ide_2020_elotuzumab.html
       - text: "Elotuzumab (Ide 2022)"
@@ -10040,6 +10046,8 @@ navbar:
         href: articles/Hosseini_2020_mosunetuzumab_qsp.html
       - text: "Mosunetuzumab orr (Li 2025)"
         href: articles/Li_2025_mosunetuzumab.html
+      - text: "MotavizumabYTE cyno (Haraya 2023)"
+        href: articles/Haraya_2023_fcrn_engineered_mab_allometry.html
       - text: "Motesanib (Gosselin 2015)"
         href: articles/Gosselin_2015_motesanib.html
       - text: "Moxidectin (Hofmann 2022)"
@@ -13210,6 +13218,8 @@ navbar:
         href: articles/Petrov_2024_romiplostim.html
       - text: "Romiplostim (Wang 2010)"
         href: articles/Wang_2010_romiplostim.html
+      - text: "Romlusevimab cyno (Haraya 2023)"
+        href: articles/Haraya_2023_fcrn_engineered_mab_allometry.html
       - text: "Romosozumab (Stein 2018)"
         href: articles/Stein_2018_mAb_nonlinear_PK.html
       - text: "Ropeginterferon (Qin 2025)"
@@ -13978,6 +13988,8 @@ navbar:
         href: articles/Sayama_2021_krasG12C_qsp.html
       - text: "Sotrovimab (Sager 2023)"
         href: articles/Sager_2023_sotrovimab.html
+      - text: "Sotrovimab cyno (Haraya 2023)"
+        href: articles/Haraya_2023_fcrn_engineered_mab_allometry.html
       - text: "Sotrovimab progression (Sager 2023)"
         href: articles/Sager_2023_sotrovimab.html
       - text: "SoybeanOilLipidEmulsion (Fukushima 2022)"
@@ -15102,6 +15114,8 @@ navbar:
         href: articles/Beaulieu_2024_tixagevimab_cilgavimab.html
       - text: "Tixagevimab cilgavimab (Clegg 2024)"
         href: articles/Clegg_2024_tixagevimab_cilgavimab.html
+      - text: "Tixagevimab cyno (Haraya 2023)"
+        href: articles/Haraya_2023_fcrn_engineered_mab_allometry.html
       - text: "Tkm130803 silpol2 (Scott 2020)"
         href: articles/Scott_2020_tkm130803.html
       - text: "Tkm130803 sivp35 (Scott 2020)"
@@ -15780,6 +15794,8 @@ navbar:
         href: articles/Mayer_2024_hiv_bnab_ls.html
       - text: "VRC01LS (Mayer 2024)"
         href: articles/Mayer_2024_hiv_bnab_ls.html
+      - text: "VRC01LS cyno (Haraya 2023)"
+        href: articles/Haraya_2023_fcrn_engineered_mab_allometry.html
       - text: "VRC07523LS (Chawana 2025)"
         href: articles/Chawana_2025_VRC07523LS.html
       - text: "VRC07523LS (Huang 2025)"
@@ -15792,6 +15808,8 @@ navbar:
         href: articles/Mayer_2024_hiv_bnab_ls.html
       - text: "VRC07523LS (Smith 2026)"
         href: articles/Smith_2026_VRC07523LS.html
+      - text: "VRC07523LS cyno (Haraya 2023)"
+        href: articles/Haraya_2023_fcrn_engineered_mab_allometry.html
       - text: "Vaborbactam (Li 2026)"
         href: articles/Li_2026_meropenem_vaborbactam.html
       - text: "Vaborbactam (Trang 2021)"
@@ -18554,6 +18572,7 @@ articles:
   - articles/Hao_2013_azithromycin_mouse
   - articles/Hao_2018_tacrolimus
   - articles/Harada_2025_cyanide_pbpk
+  - articles/Haraya_2023_fcrn_engineered_mab_allometry
   - articles/Hard_2017_aripiprazole_lauroxil
   - articles/Hard_2017b_aripiprazole_lauroxil
   - articles/Hard_2018_aripiprazole_lauroxil_nanocrystal

@@ -1,0 +1,364 @@
+---
+title: "Allometric scaling of FcRn-engineered monoclonal antibodies (Haraya 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Allometric scaling of FcRn-engineered monoclonal antibodies (Haraya 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 8, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Haraya 2023 collected linear two-compartment PK parameters (clearance CL,
+central volume Vc, inter-compartmental clearance Q, peripheral volume Vp) of
+nine therapeutic IgG1 antibodies carrying FcRn-binding Fc mutations -- five with
+the YTE (M252Y/S254T/T256E) mutation and four with the LS (M428L/N434S)
+mutation -- in both cynomolgus monkeys and humans (Table 1). All nine show
+linear, non-target-mediated PK in both species. The study asks how to project
+the human parameters from the monkey parameters by allometric scaling, and finds
+that the exponents long used for ordinary antibodies (CL 0.8, Q 0.75, Vc 1.0,
+Vp 0.95) over-predict CL and Q for FcRn-engineered antibodies. A grid search in
+0.05 steps gives a set of optimised exponents (CL 0.55, Q 0.6, Vc 0.95, Vp 0.95)
+that predicts the human parameters, and the human plasma concentration-time
+profiles, markedly better.
+
+Each packaged model carries one antibody's cynomolgus monkey parameters at a
+3 kg reference weight and scales them to any body weight with the optimised
+exponents, so solving at `WT = 3` returns the monkey model and solving at a
+human body weight returns the paper's predicted human model. The nine antibodies
+share the same structure, so the paper contributes **nine** model files:
+
+```{r models}
+mabs <- tibble::tribble(
+  ~stem, ~label, ~target, ~mut,
+  "motavizumabYTE", "Motavizumab-YTE", "RSV", "YTE",
+  "tixagevimab", "Tixagevimab", "SARS-CoV-2", "YTE",
+  "cilgavimab", "Cilgavimab", "SARS-CoV-2", "YTE",
+  "amubarvimab", "Amubarvimab", "SARS-CoV-2", "YTE",
+  "romlusevimab", "Romlusevimab", "SARS-CoV-2", "YTE",
+  "sotrovimab", "Sotrovimab", "SARS-CoV-2", "LS",
+  "VRC01LS", "VRC01-LS", "HIV", "LS",
+  "VRC07523LS", "VRC07-523LS", "HIV", "LS",
+  "elipovimab", "Elipovimab", "HIV", "LS"
+)
+mabs$model <- sprintf("Haraya_2023_%s_cyno", mabs$stem)
+uis <- lapply(mabs$model, function(m) rxode2::rxode2(readModelDb(m)))
+names(uis) <- mabs$model
+nrow(mabs)
+```
+
+* Citation: `r uis[[1]]$reference`
+* Article: [BioDrugs 2023;37(1):99-108](https://doi.org/10.1007/s40259-022-00566-2)
+
+Example description (motavizumab-YTE):
+
+```{r description, echo = FALSE}
+cat(strwrap(uis[["Haraya_2023_motavizumabYTE_cyno"]]$description, 76), sep = "\n")
+```
+
+# Population
+
+The source parameters are pooled from published cynomolgus monkey and human
+studies for each antibody (Table 1). The antibodies target respiratory
+syncytial virus (motavizumab-YTE), SARS-CoV-2 (tixagevimab, cilgavimab,
+amubarvimab, romlusevimab, sotrovimab) and HIV-1 (VRC01-LS, VRC07-523LS,
+elipovimab). To isolate the FcRn effect from target-mediated disposition, only
+antibodies with linear PK in both species were included. Where a source study
+reported no body weight, Haraya 2023 used 3 kg for cynomolgus monkeys and 75 kg
+for humans; where a source reported no parameters, the authors re-fitted
+digitised concentration-time profiles in SAAM II.
+
+The same information is available programmatically via each model's
+`population` metadata, e.g.
+`readModelDb("Haraya_2023_sotrovimab_cyno")()$population`.
+
+# Source trace
+
+Every model shares one `model()` block: a linear two-compartment model with
+body-weight allometric scaling,
+`cl = exp(lcl) * (WT/3)^e_wt_cl` (and likewise for Vc, Q, Vp), micro-constants
+`kel = cl/vc`, `k12 = q/vc`, `k21 = q/vp`, an IV bolus into `central`, and
+`Cc = central/vc`. Parameters are stored in absolute units (L/day, L) at the
+3 kg reference, so the dose is entered in mg and `Cc` is in mg/L = ug/mL, the
+units of Figure 3.
+
+| Quantity | Source location |
+|----------|-----------------|
+| Two-compartment structure | Methods, Data Collection |
+| Scaling equation `P_h = P_m (BW_h/BW_m)^e` | Methods, equations (a)-(d) |
+| `lcl`, `lvc`, `lq`, `lvp` (monkey values, mL/day/kg and mL/kg) | Table 1, "Cynomolgus monkeys" columns |
+| `e_wt_cl` = 0.55, `e_wt_q` = 0.6, `e_wt_vc` = 0.95, `e_wt_vp` = 0.95 | Results 3.2 and Abstract (optimised exponents) |
+| Conventional exponents 0.8 / 0.75 / 1.0 / 0.95 | Methods 2.2 |
+| Observed human parameters (validation target) | Table 1, "Humans" columns |
+| `propSd` | not reported (typical-value model); held at 0 |
+
+```{r source-trace-table}
+monkey <- tibble::tribble(
+  ~stem, ~CLm, ~Qm, ~Vcm, ~Vpm, ~CLh, ~Qh, ~Vch, ~Vph,
+  "motavizumabYTE", 2.54, 20.5, 51.0, 27.3, 0.60, 5.70, 27.4, 36.8,
+  "tixagevimab", 3.45, 20.8, 35.5, 39.1, 0.56, 7.21, 38.8, 32.0,
+  "cilgavimab", 2.64, 23.9, 36.9, 44.3, 0.56, 6.13, 30.9, 36.0,
+  "amubarvimab", 3.36, 26.5, 40.4, 48.8, 0.98, 5.69, 32.1, 29.3,
+  "romlusevimab", 2.82, 17.2, 46.2, 59.7, 0.78, 5.23, 40.1, 40.6,
+  "sotrovimab", 3.74, 28.6, 39.7, 49.7, 1.48, 9.23, 33.4, 57.2,
+  "VRC01LS", 4.28, 27.8, 39.3, 45.9, 0.51, 7.89, 23.4, 27.0,
+  "VRC07523LS", 7.54, 22.0, 44.3, 63.2, 1.64, 8.81, 31.2, 52.2,
+  "elipovimab", 7.16, 21.9, 37.3, 50.4, 2.49, 5.18, 41.3, 46.5
+)
+stopifnot(nrow(monkey) == 9, setequal(monkey$stem, mabs$stem))
+```
+
+The packaged monkey parameters are read back from the model files and must equal
+the Table 1 cynomolgus monkey columns (in mL/day/kg and mL/kg, i.e. the absolute
+values at 3 kg divided by 3 kg, then by 1000 for the mL-to-L conversion):
+
+```{r recover-monkey}
+monkey_from_model <- do.call(rbind, lapply(mabs$model, function(m) {
+  th <- uis[[m]]$theta
+  # Stored in L/day and L at 3 kg; back to mL/day/kg and mL/kg.
+  data.frame(
+    stem = gsub("^Haraya_2023_|_cyno$", "", m),
+    CLm = exp(th[["lcl"]]) / 3 * 1000,
+    Qm = exp(th[["lq"]]) / 3 * 1000,
+    Vcm = exp(th[["lvc"]]) / 3 * 1000,
+    Vpm = exp(th[["lvp"]]) / 3 * 1000
+  )
+}))
+chk <- dplyr::left_join(monkey, monkey_from_model, by = "stem", suffix = c("", ".mod"))
+stopifnot(
+  max(abs(chk$CLm - chk$CLm.mod)) < 1e-6,
+  max(abs(chk$Qm - chk$Qm.mod)) < 1e-6,
+  max(abs(chk$Vcm - chk$Vcm.mod)) < 1e-6,
+  max(abs(chk$Vpm - chk$Vpm.mod)) < 1e-6
+)
+```
+
+# Reproduce Figure 2: predicted vs observed human parameters
+
+Figure 2 reports the fraction of the nine antibodies whose human CL, Q, Vc and
+Vp, predicted from the monkey parameters with the optimised exponents, fall
+within 1.5-fold of the observed human values. The prediction a model file makes
+is exactly its parameters solved at the human weight (75 kg), so this ties the
+packaged models to the paper's headline result.
+
+```{r fig2-predict}
+bw_h <- 75
+pred_h <- do.call(rbind, lapply(mabs$model, function(m) {
+  th <- uis[[m]]$theta
+  f <- function(lpar, e) exp(th[[lpar]]) * (bw_h / 3)^th[[e]]
+  data.frame(
+    stem = gsub("^Haraya_2023_|_cyno$", "", m),
+    # back to weight-normalised human units for comparison with Table 1
+    CLp = f("lcl", "e_wt_cl") / bw_h * 1000,
+    Qp = f("lq", "e_wt_q") / bw_h * 1000,
+    Vcp = f("lvc", "e_wt_vc") / bw_h * 1000,
+    Vpp = f("lvp", "e_wt_vp") / bw_h * 1000
+  )
+}))
+fig2 <- dplyr::left_join(monkey, pred_h, by = "stem")
+within15 <- function(pred, obs) mean(abs(log(pred / obs)) <= log(1.5))
+acc <- c(
+  CL = within15(fig2$CLp, fig2$CLh),
+  Q = within15(fig2$Qp, fig2$Qh),
+  Vc = within15(fig2$Vcp, fig2$Vch),
+  Vp = within15(fig2$Vpp, fig2$Vph)
+)
+round(100 * acc)
+```
+
+```{r fig2-assert}
+# Results 3.2: optimised exponents give 78% (CL), 100% (Q), 89% (Vc), 89% (Vp)
+# within 1.5-fold. 7/9, 9/9, 8/9, 8/9.
+stopifnot(
+  round(100 * acc[["CL"]]) == 78,
+  round(100 * acc[["Q"]]) == 100,
+  round(100 * acc[["Vc"]]) == 89,
+  round(100 * acc[["Vp"]]) == 89
+)
+```
+
+```{r fig2-plot, fig.height = 4}
+plt <- fig2 |>
+  transmute(stem,
+    CL = CLp / CLh, Q = Qp / Qh, Vc = Vcp / Vch, Vp = Vpp / Vph
+  ) |>
+  tidyr::pivot_longer(c(CL, Q, Vc, Vp), names_to = "Parameter", values_to = "ratio")
+ggplot(plt, aes(Parameter, ratio)) +
+  geom_hline(yintercept = 1, linewidth = 0.3) +
+  geom_hline(yintercept = c(1 / 1.5, 1.5), linetype = 2, linewidth = 0.3) +
+  geom_point(position = position_jitter(width = 0.1, height = 0), size = 1.5) +
+  scale_y_log10() +
+  labs(
+    x = NULL, y = "predicted / observed (human)",
+    title = "Optimised allometric scaling (replicates Figure 2)"
+  ) +
+  theme_bw()
+```
+
+For comparison, the conventional exponents (CL 0.8, Q 0.75) over-predict CL and
+Q, as Figure 1 shows:
+
+```{r fig1-conventional}
+conv <- c(CL = 0.8, Q = 0.75, Vc = 1.0, Vp = 0.95)
+pred_conv <- fig2 |>
+  transmute(
+    stem,
+    CLp = CLm * (bw_h / 3)^(conv[["CL"]] - 1),
+    Qp = Qm * (bw_h / 3)^(conv[["Q"]] - 1),
+    Vcp = Vcm * (bw_h / 3)^(conv[["Vc"]] - 1),
+    Vpp = Vpm * (bw_h / 3)^(conv[["Vp"]] - 1)
+  )
+acc_conv <- c(
+  CL = within15(pred_conv$CLp, fig2$CLh),
+  Vc = within15(pred_conv$Vcp, fig2$Vch),
+  Vp = within15(pred_conv$Vpp, fig2$Vph)
+)
+round(100 * acc_conv)
+# CL collapses to 11% (1/9) with the conventional exponent; Vc and Vp are
+# unchanged because their optimised and conventional exponents nearly coincide.
+stopifnot(round(100 * acc_conv[["CL"]]) == 11)
+```
+
+The conventional Q accuracy that the paper reports (56%) is not reproduced
+exactly here (this computation gives 44%, one antibody fewer): Haraya 2023 used
+each study's actual body weight where it was reported, whereas Table 1 prints
+only the weight-normalised parameters, so the exact monkey-to-human weight ratio
+for a borderline antibody is not recoverable from the published table. The CL,
+Vc and Vp accuracies, which do not sit on a 1.5-fold boundary for any antibody,
+reproduce exactly.
+
+# Reproduce Figure 3: predicted human concentration-time profiles
+
+Figure 3 overlays the predicted human profiles (optimised exponents) on the
+observed concentrations for seven antibodies (tixagevimab and cilgavimab had no
+human profile data). Below, the packaged models are solved at 75 kg for a
+representative dose of each, reproducing the shape and magnitude of the
+optimised-exponent curves. Doses are from the Figure 3 caption; weight-based
+doses use 75 kg.
+
+```{r fig3-doses}
+doses <- tibble::tribble(
+  ~stem, ~dose_mg, ~dose_label,
+  "motavizumabYTE", 15 * 75, "15 mg/kg",
+  "amubarvimab", 1500, "1500 mg",
+  "romlusevimab", 1500, "1500 mg",
+  "sotrovimab", 500, "500 mg",
+  "VRC01LS", 20 * 75, "20 mg/kg",
+  "VRC07523LS", 20 * 75, "20 mg/kg",
+  "elipovimab", 500, "500 mg"
+)
+doses <- dplyr::left_join(doses, mabs, by = "stem")
+```
+
+```{r fig3-sim, fig.height = 5}
+fine <- seq(0, 200, by = 0.5)
+sim <- bind_rows(lapply(seq_len(nrow(doses)), function(i) {
+  m <- doses$model[i]
+  ev <- rxode2::et(amt = doses$dose_mg[i], cmt = "central") |>
+    rxode2::et(fine)
+  # Human weight: all parameters scale from 3 kg to 75 kg inside the model.
+  s <- rxode2::rxSolve(uis[[m]], ev, params = c(WT = 75), returnType = "data.frame")
+  s$label <- sprintf("%s (%s)", doses$label[i], doses$dose_label[i])
+  s
+}))
+stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
+
+ggplot(dplyr::filter(sim, Cc >= 0.1), aes(time, Cc)) +
+  geom_line() +
+  facet_wrap(~label, scales = "free_x") +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "Predicted plasma concentration (ug/mL)",
+    title = "Predicted human profiles, optimised exponents (replicates Figure 3)"
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+For a two-compartment IV bolus the total exposure is exactly `AUCinf = Dose / CL`.
+PKNCA on a densely sampled predicted human profile recovers the human CL that the
+model computes at 75 kg, a deterministic known-answer check on the scaling and
+the ODE solve.
+
+```{r pknca}
+nca_times <- sort(unique(c(
+  seq(0, 2, by = 0.05), seq(2, 14, by = 0.5), seq(14, 200, by = 2)
+)))
+nca_sim <- bind_rows(lapply(seq_len(nrow(doses)), function(i) {
+  m <- doses$model[i]
+  ev <- rxode2::et(amt = doses$dose_mg[i], cmt = "central") |>
+    rxode2::et(nca_times)
+  s <- rxode2::rxSolve(uis[[m]], ev, params = c(WT = 75), returnType = "data.frame")
+  s$stem <- doses$stem[i]
+  s$dose_mg <- doses$dose_mg[i]
+  s
+}))
+stopifnot(!anyNA(nca_sim$Cc), all(nca_sim$Cc >= -1e-6 * max(nca_sim$Cc)))
+
+conc <- nca_sim |>
+  dplyr::group_by(stem) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  select(stem, time, Cc)
+dose_df <- distinct(select(nca_sim, stem, dose_mg)) |>
+  mutate(time = 0)
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | stem)
+o_dose <- PKNCA::PKNCAdose(dose_df, dose_mg ~ time | stem, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cl.obs = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+res <- as.data.frame(nca)
+```
+
+```{r pknca-assert}
+# Human CL the model computes at 75 kg (mL/day/kg -> compare to PKNCA cl.obs in mL/day).
+cl_model <- vapply(doses$model, function(m) {
+  th <- uis[[m]]$theta
+  exp(th[["lcl"]]) * (75 / 3)^th[["e_wt_cl"]] * 1000 # L/day -> mL/day
+}, numeric(1))
+names(cl_model) <- doses$stem
+cl_nca <- res |>
+  dplyr::filter(PPTESTCD == "cl.obs") |>
+  transmute(stem, cl_nca = PPORRES * 1000) # L/day -> mL/day
+cl_cmp <- dplyr::left_join(cl_nca, tibble::tibble(stem = names(cl_model), cl_model = cl_model), by = "stem")
+cl_cmp$pct_diff <- 100 * (cl_cmp$cl_nca - cl_cmp$cl_model) / cl_cmp$cl_model
+knitr::kable(cl_cmp, digits = c(0, 1, 1, 2))
+# NCA recovers the model CL to well under a percent (pure numerical error).
+stopifnot(max(abs(cl_cmp$pct_diff)) < 1)
+```
+
+# Assumptions and deviations
+
+* **Typical-value model.** Haraya 2023 reports no between-subject variability
+  or residual-error model (the parameters are pooled point estimates per
+  antibody), so `propSd` is held at `fixed(0)` and there are no `eta` terms.
+* **Optimised exponents only.** Each model carries the paper's optimised
+  exponents (CL 0.55, Q 0.6, Vc 0.95, Vp 0.95) as fixed structural constants.
+  The conventional exponents are reproduced in the vignette narrative for
+  comparison but are not stored in the model files.
+* **Body weight reference.** Parameters are stored at a 3 kg cynomolgus monkey
+  reference. `WT = 3` returns the monkey model; `WT = 75` returns the paper's
+  predicted human model. The exponents were optimised for the monkey-to-human
+  step, not for within-species weight differences, so extrapolating to weights
+  far from 3 kg or 75 kg is outside the paper's scope.
+* **Figure 3 doses.** The representative doses are taken from the Figure 3
+  caption; weight-based doses (mg/kg) assume 75 kg. The observed concentrations
+  in Figure 3 were digitised by the original authors and are not reproduced
+  here; the vignette shows the predicted optimised-exponent curves only.
+* **Conventional Q accuracy.** The paper's 56% figure for conventional-exponent
+  Q is not reproduced exactly (this computation gives 44%) because Table 1
+  prints weight-normalised parameters, so the per-antibody monkey-to-human
+  weight ratios the authors used where a study reported actual body weights are
+  not recoverable. The CL, Vc and Vp accuracies reproduce exactly.
+```
