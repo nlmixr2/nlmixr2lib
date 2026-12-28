@@ -1,0 +1,21 @@
+names:
+- CXM
+role: Serum collagen type X marker (CXM), a degradation fragment of type X collagen
+  produced by hypertrophic chondrocytes during endochondral ossification and a biomarker
+  of growth-plate activity, in pg/mL. Uppercase to match the sibling bone biomarker
+  outputs (`P1NP`, `OSTCALC`).
+source_aliases:
+- alias: CXM
+  note: '`CXM`, `collagen type X marker` -- Chan 2022 Methods and Table 4; `mean CXM`
+    there is the patient''s mean over the on-treatment visits.'
+  from: bullet
+example_models:
+- Chan_2022_vosoritide_cxm_cmax.R
+- Chan_2022_vosoritide_cxm_auclast.R
+notes: An absolute concentration, so it takes no `cfb` suffix; a model of the change
+  from baseline should register a sibling under the `<state>cfb` convention. Each
+  model states whether the value is a single measurement or a mean over visits. Measured
+  in the founding study by a relative quantitative electrochemiluminescence assay
+  with a limit of detection of 914 pg/mL.
+gloss: canonical collagen type X marker
+section: Standard clinical PD-output biomarkers

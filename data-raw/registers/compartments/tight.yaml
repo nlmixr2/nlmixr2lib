@@ -1,0 +1,13 @@
+names:
+- tight
+role: Tight-junction tissue compartment in the Cao 2013 mAb mPBPK family.
+source_aliases:
+- alias: sigma1
+  note: '`sigma1` -- deprecated paper-mechanistic name (per the 2026-05-28 naming
+    audit R9 rename).'
+  from: bullet
+example_models:
+- Cao_2013_MEDI528.R
+- Yuan_2019_concizumab.R
+gloss: canonical mPBPK tight-tissue compartment
+section: mPBPK exception (Cao 2013 family)

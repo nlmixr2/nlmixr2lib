@@ -1,0 +1,20 @@
+names:
+- lpow_saliva
+- pow_saliva
+type: paper-named-param
+role: Dimensionless exponent of the power-function serum-to-saliva link `Csaliva <-
+  rsaliva * C^pow_saliva`. `pow_saliva = 1` reduces the link to the proportional form;
+  `pow_saliva > 1` makes the saliva-to-serum ratio rise with concentration. Inside
+  `model()` the bare name is `pow_saliva`. `lpow_saliva` is used in `ini()` because
+  the exponent is strictly positive. The saliva member of the `pow_<destination>`
+  family founded by `pow_elf`.
+source_aliases:
+- alias: gamma
+  note: '`gamma` -- Guan 2020 Equation 7 and Table 2.'
+  from: bullet
+example_models: Guan_2020_oxitriptan.R
+notes: Pairs one-to-one with `lrsaliva`; neither can be read without the other, because
+  the units of `rsaliva` depend on the exponent. Ratified by the maintainers on 2026-12-07
+  with the Guan 2020 extraction.
+gloss: canonical exponent of a serum-to-saliva power link
+section: Paper-named mechanistic parameters

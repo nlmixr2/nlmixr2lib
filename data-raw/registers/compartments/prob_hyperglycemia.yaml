@@ -1,0 +1,18 @@
+names:
+- prob_hyperglycemia
+role: Probability (0..1) that a patient experiences a hyperglycemia adverse event
+  of ANY CTCAE grade, in a static landmark exposure-safety logistic model. Hyperglycemia
+  is the characteristic class toxicity of ALK tyrosine-kinase inhibitors built on
+  the ceritinib scaffold, because ALK belongs to the insulin-receptor tyrosine-kinase
+  superfamily and its ATP-binding site is shared with the insulin receptor, so potent
+  ALK inhibition carries on-target off-tumour insulin-receptor blockade with it.
+example_models: Liu_2024_saf189s_hyperglycemia.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape founded
+  by `prob_roc`. ANY-grade, which is why it is distinct from the severity-qualified
+  sibling `prob_hyperglycemia_grade2`; a source paper that fits both must expose both,
+  because the two carry materially different exposure slopes. Distinct from a modelled
+  plasma-glucose *concentration* state in a semi-mechanistic glucose-insulin model:
+  this is the probability of crossing a categorical toxicity threshold, not a glucose
+  value.'
+gloss: canonical hyperglycemia adverse-event probability output
+section: Paper-specific PD-endpoint output states

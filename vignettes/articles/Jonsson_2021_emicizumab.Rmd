@@ -1,0 +1,637 @@
+---
+title: "Emicizumab exposure-bleeding count model (Jonsson 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Emicizumab exposure-bleeding count model (Jonsson 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+```{r setup, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jonsson_2021_emicizumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Jonsson_2021_emicizumab"))$description`
+* Article: [doi:10.1007/s40262-021-01006-0](https://doi.org/10.1007/s40262-021-01006-0)
+  (open access, CC BY-NC 4.0; electronic supplementary material with the
+  study-level visual predictive checks)
+* Upstream PK model: [doi:10.1007/s40262-020-00904-z](https://doi.org/10.1007/s40262-020-00904-z),
+  packaged as `modellib("Retout_2020_emicizumab")`.
+
+Jonsson 2021 relates the daily count of treated bleeds to the daily emicizumab
+plasma concentration in persons with hemophilia A (PwHA), pooling six studies
+(the Japanese phase I/II study, HAVEN 1-4 and a non-intervention study). The
+concentrations were predicted every 24 h from the individual post-hoc
+estimates of the Retout 2020 population PK model (Section 2.2). The bleed
+count on day `t` follows a generalized Poisson distribution (Eq. 6) with rate
+
+```
+lambda(i, t) = lambda0 * exp(eta_i) / (1 + C(i, t) / IC50 + PLX(i, t) * theta_PLX)
+```
+
+which is Eq. 5 with Imax fixed to 1. `PLX` is 1 on days of factor VIII (FVIII)
+prophylaxis (`CONMED_FVIII` in the packaged model).
+
+The packaged model carries the Retout 2020 PK model with its published values
+fixed, so it can be dosed directly. The bleed count is encoded with an exact
+generalized-Poisson log-likelihood, `ll(bleed_count)`, that reads the observed
+daily count from `DV`. `rxSolve()` returns the rate `lambda`, the count mean
+`bleed_mean = lambda / (1 - delta)` and the log-probability `ll_bleed_count`
+at every observation record. Counts are drawn in R below.
+
+# Population
+
+`r rxode2::rxode(readModelDb("Jonsson_2021_emicizumab"))$population$notes`
+
+From Jonsson 2021 Table 1: 445 PwHA, 385 of them treated with emicizumab;
+median age 29 years (range 1.22-77), median body weight 68.5 kg
+(9.5-156 kg); 227 (51%) with FVIII inhibitors. The HAVEN 2 pediatric study
+contributed 61 PwHA (median age 7.1 years, median weight 22.6 kg). Only
+treated bleeds were analysed. The median annualized bleeding rate (ABR)
+without emicizumab was 9.03 (range 0-97).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Daily bleed count distribution | generalized Poisson | Jonsson 2021 Eq. 6; Results 3.3 |
+| Baseline daily bleed count `lambda0` (`lrbase`) | 0.0238 event/day | Table 2 |
+| IIV on `lambda0` (`etalrbase`) | variance 1.73 | Table 2; Eqs. 1-2 |
+| `IC50` (`lic50`) | 3.58 ug/mL | Table 2 |
+| `Imax` (`imax`) | 1 (fixed) | Results 3.3 |
+| `theta_PLX` (`e_conmed_fviii_rbase`) | 0.811 | Table 2; Eq. 5 |
+| Dispersion `delta` (`dispersion_gp`) | 0.0244 | Table 2; Eq. 6 |
+| Rate equation | `lambda0,i * (1 - (E + PLX * theta) / (1 + E + PLX * theta))`, `E = C / IC50` | Eq. 5 and the preceding display |
+| PK structure and all PK values | one-compartment, first-order SC absorption | Retout 2020 Table 4 and Section 3.1 (via Jonsson 2021 Section 2.2) |
+
+# Closed-form checks against the paper
+
+Several statements in Jonsson 2021 are deterministic functions of the Table 2
+estimates, which makes them direct tests of the packaged parameters and of
+the reading of Eq. 5.
+
+* FVIII prophylaxis "corresponds to a 44.7% reduction in bleeding hazard, as
+  calculated from Eq. (5)" (Results 3.3). The Discussion gives the earlier
+  RTTE model's estimate, `theta_PLX = 0.314`, as a 23.9% reduction. Both
+  equal `1 - 1 / (1 + theta)`, which fixes the grouping of Eq. 5.
+* The simulated mean ABR without emicizumab or other prophylaxis is 21.1
+  (Results 3.4). Under the model this is
+  `365.25 * lambda0 * exp(omega^2 / 2) / (1 - delta)`: the log-normal mean of
+  `lambda0,i`, and the generalized-Poisson mean `lambda / (1 - delta)`.
+* At 53.5 ug/mL, the average steady-state concentration over the three
+  regimens, the predicted mean ABR is 1.28, a 94.0% reduction from baseline
+  (Abstract, Discussion).
+
+```{r closed-form}
+mod <- readModelDb("Jonsson_2021_emicizumab")
+ui <- rxode2::rxode(mod)
+th <- setNames(ui$iniDf$est, ui$iniDf$name)
+omega <- ui$omega
+
+lambda0 <- exp(th[["lrbase"]])
+ic50 <- exp(th[["lic50"]])
+delta <- th[["dispersion_gp"]]
+theta_plx <- th[["e_conmed_fviii_rbase"]]
+om2 <- omega["etalrbase", "etalrbase"]
+
+# Population mean ABR at a constant concentration conc, without FVIII.
+mean_abr <- function(conc) {
+  365.25 * lambda0 * exp(om2 / 2) / (1 - delta) / (1 + conc / ic50)
+}
+
+closed <- tibble::tribble(
+  ~Claim, ~Paper, ~Packaged,
+  "Bleed-rate reduction with FVIII prophylaxis (%)", 44.7, 100 * (1 - 1 / (1 + theta_plx)),
+  "Same, earlier RTTE estimate theta_PLX = 0.314 (%)", 23.9, 100 * (1 - 1 / (1 + 0.314)),
+  "Mean ABR without emicizumab", 21.1, mean_abr(0),
+  "Mean ABR at 53.5 ug/mL", 1.28, mean_abr(53.5),
+  "ABR reduction at 53.5 ug/mL (%)", 94.0, 100 * (1 - mean_abr(53.5) / mean_abr(0))
+)
+knitr::kable(closed, digits = 2, caption = "Statements in Jonsson 2021 (Results 3.3-3.4, Abstract, Discussion) against the packaged model.")
+
+# The two FVIII rows and the no-drug ABR are exact functions of the printed
+# estimates; 1 - 1/1.811 = 44.78% is the paper's 44.7% truncated. Reading
+# Eq. 5 as lambda0 * (1 - E) / (1 + E) instead gives a 100% reduction for
+# theta = 1, and leaving out the generalized-Poisson mean factor gives an
+# ABR of 20.6. The 53.5 ug/mL rows differ by 3.7% and 0.3 points; see the
+# text below.
+stopifnot(
+  abs(100 * (1 - 1 / (1 + theta_plx)) - 44.7) < 0.15,
+  abs(100 * (1 - 1 / 1.314) - 23.9) < 0.05,
+  abs(mean_abr(0) / 21.1 - 1) < 0.005,
+  abs(mean_abr(53.5) / 1.28 - 1) < 0.05,
+  abs(100 * (1 - mean_abr(53.5) / mean_abr(0)) - 94.0) < 0.5
+)
+```
+
+The no-drug ABR matches to 0.3%. At 53.5 ug/mL the packaged point estimates
+give 1.33 rather than 1.28. The paper's simulation sampled the population
+parameters from their uncertainty in 1500 replicate trials of 1000 PwHA
+(Section 2.3.5) and does not say whether the reported value is the mean or
+the median over replicates. The uncertainty in `IC50` alone moves the mean by
+less than 0.1%, so the remaining difference is attributed to how the
+replicates were summarised.
+
+# Likelihood checks
+
+The generalized-Poisson probabilities must sum to 1 over `y = 0, 1, 2, ...`
+and their mean must equal `bleed_mean`. Each count is placed on its own
+typical-value subject with a fixed concentration history, so `exp(ll)` is
+the probability mass function at that rate.
+
+```{r likelihood-check}
+mod_typ <- rxode2::zeroRe(ui)
+
+# Every solve below is on the zero-variance model. Where per-subject etas are
+# supplied as event-table columns, rxode2 warns that a multi-subject solve
+# has no omega, which is intended here. Muffle that one warning only.
+muffle_no_omega <- function(w) {
+  if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+    invokeRestart("muffleWarning")
+  }
+}
+solve_typ <- function(events, ...) {
+  withCallingHandlers(
+    rxode2::rxSolve(mod_typ, events = events, useLinCmt = FALSE, ...),
+    warning = muffle_no_omega
+  )
+}
+
+# Two subjects' rates: an untreated typical PwHA (no dose, so Cc = 0 and
+# lambda = lambda0) and an untreated PwHA with eta = +3 SD on lambda0.
+lik_events <- tidyr::expand_grid(case = 1:2, DV = 0:40) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    time = 1, amt = 0, evid = 0L, cmt = "central", dvid = 1L,
+    WT = 70, ALB = 45, AGE = 30, RACE_BLACK = 0, CONMED_FVIII = 0,
+    etalcl = 0, etalvc = 0, etalka = 0,
+    etalrbase = ifelse(case == 1, 0, 3 * sqrt(om2))
+  ) |>
+  as.data.frame()
+lik <- solve_typ(lik_events, keep = c("DV", "case")) |>
+  as.data.frame()
+
+lik_sum <- lik |>
+  dplyr::group_by(case) |>
+  dplyr::summarise(
+    lambda = dplyr::first(lambda),
+    total = sum(exp(ll_bleed_count)),
+    mean_count = sum(DV * exp(ll_bleed_count)),
+    bleed_mean = dplyr::first(bleed_mean),
+    .groups = "drop"
+  )
+knitr::kable(lik_sum, digits = 6, caption = "Generalized-Poisson probabilities summed over y = 0-40.")
+
+stopifnot(
+  abs(lik_sum$lambda[1] - lambda0) < 1e-12,
+  all(abs(lik_sum$total - 1) < 1e-10),
+  all(abs(lik_sum$mean_count / lik_sum$bleed_mean - 1) < 1e-8)
+)
+```
+
+# Replicate Figure 4: mean ABR against concentration
+
+Figure 4 of Jonsson 2021 plots the simulated mean ABR against a constant
+daily emicizumab concentration, with no other prophylaxis, and shades the
+2.5th-97.5th percentiles over 1500 replicate trials of 1000 PwHA. The trial
+replicates sampled the population parameters from their uncertainty. Here
+200 replicates of 1000 PwHA draw each parameter from a normal distribution
+with the standard error implied by its Table 2 95% interval (correlations
+between estimates are not reported, so they are drawn independently), and
+then draw `eta` for `lambda0`. Each replicate's mean ABR is the mean of the
+subjects' expected counts over 365.25 days; drawing the counts as well would
+add a little Poisson spread to the band.
+
+```{r fig4}
+set.seed(20210312)
+conc_grid <- c(seq(0, 10, by = 0.5), seq(11, 104, by = 1))
+se_from_ci <- function(lo, hi) (hi - lo) / (2 * stats::qnorm(0.975))
+n_rep <- 200
+n_subj <- 1000
+rep_par <- tibble::tibble(
+  rep = seq_len(n_rep),
+  lambda0 = stats::rnorm(n_rep, 0.0238, se_from_ci(0.0206, 0.0270)),
+  delta = stats::rnorm(n_rep, 0.0244, se_from_ci(0.0164, 0.0324)),
+  ic50 = stats::rnorm(n_rep, 3.58, se_from_ci(3.03, 4.14)),
+  om2 = stats::rnorm(n_rep, 1.73, se_from_ci(1.37, 2.09))
+)
+rep_par$mean_rel <- vapply(
+  rep_par$om2,
+  function(v) mean(exp(stats::rnorm(n_subj, 0, sqrt(v)))),
+  numeric(1)
+)
+
+fig4 <- tidyr::crossing(rep_par, conc = conc_grid) |>
+  dplyr::mutate(abr = 365.25 * lambda0 * mean_rel / (1 - delta) / (1 + conc / ic50)) |>
+  dplyr::group_by(conc) |>
+  dplyr::summarise(
+    lo = stats::quantile(abr, 0.025),
+    hi = stats::quantile(abr, 0.975),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(mean = mean_abr(conc))
+```
+
+The horizontal bars mark the range from the mean steady-state trough to the
+mean maximum concentration over a dosing interval for each maintenance
+regimen. They come from the PK simulation of the virtual cohort below.
+
+# Virtual cohort and regimens
+
+The individual data are not public. The virtual cohort approximates Table 1:
+14% pediatric (HAVEN 2, age 1-12 years, weight-for-age), the rest adolescent
+or adult (median age about 33 years, median weight about 74 kg), albumin
+centred on 45 g/L, 8% Black. The same 150 individuals, with the same random
+effects, receive each maintenance regimen after a 4-week 3 mg/kg QW loading
+phase: 1.5 mg/kg QW, 3 mg/kg Q2W and 6 mg/kg Q4W. Random effects are drawn
+in R from the packaged `omega` and passed as event-table columns to the
+zero-variance model, so the cohort is the same on every machine.
+
+```{r cohort}
+set.seed(20210313)
+
+rtrunc_lnorm <- function(n, median, sdlog, lo, hi) {
+  x <- stats::rlnorm(n, log(median), sdlog)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- stats::rlnorm(sum(bad), log(median), sdlog)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  x <- stats::rnorm(n, mean, sd)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- stats::rnorm(sum(bad), mean, sd)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+# Approximate median weight-for-age (10 kg at 1 year, 46 kg at 12 years)
+# with 15% lognormal spread, redrawn into the HAVEN 2 range 9.5-63 kg.
+rped_wt <- function(age) {
+  med <- 10 * exp(0.139 * (age - 1))
+  x <- med * exp(stats::rnorm(length(age), 0, 0.15))
+  bad <- x < 9.5 | x > 63
+  while (any(bad)) {
+    x[bad] <- med[bad] * exp(stats::rnorm(sum(bad), 0, 0.15))
+    bad <- x < 9.5 | x > 63
+  }
+  x
+}
+
+n_ped <- 20
+n_adult <- 130
+cohort <- tibble::tibble(
+  id = seq_len(n_ped + n_adult),
+  AGE = c(stats::runif(n_ped, 1, 12), rtrunc_lnorm(n_adult, 33, 0.40, 12, 77))
+) |>
+  dplyr::mutate(
+    WT = c(rped_wt(AGE[seq_len(n_ped)]), rtrunc_lnorm(n_adult, 74, 0.20, 40, 156)),
+    ALB = rtrunc_norm(dplyr::n(), 45, 3.5, 33, 57),
+    RACE_BLACK = stats::rbinom(dplyr::n(), 1, 0.08),
+    CONMED_FVIII = 0L
+  )
+z <- matrix(stats::rnorm(nrow(cohort) * ncol(omega)), nrow(cohort), ncol(omega))
+eta <- z %*% chol(omega)
+colnames(eta) <- colnames(omega)
+cohort <- dplyr::bind_cols(cohort, tibble::as_tibble(eta))
+summary(cohort[, c("AGE", "WT", "ALB", "RACE_BLACK")])
+```
+
+```{r simulate}
+t_end <- 392
+regimens <- tibble::tribble(
+  ~regimen, ~mgkg, ~tau,
+  "1.5 mg/kg QW", 1.5, 7,
+  "3 mg/kg Q2W", 3, 14,
+  "6 mg/kg Q4W", 6, 28
+)
+
+# Daily observation records (the paper's 24-h concentration grid) plus a
+# 6-h grid over the final dosing interval for the steady-state NCA. Doses
+# are sorted before observations at the same time.
+make_events <- function(subj, mgkg, tau) {
+  maint <- seq(28, t_end - tau, by = tau)
+  dose <- tidyr::crossing(
+    subj,
+    tibble::tibble(time = c(0, 7, 14, 21, maint), mgkg_dose = c(rep(3, 4), rep(mgkg, length(maint))))
+  ) |>
+    dplyr::mutate(amt = mgkg_dose * WT, evid = 1L, cmt = "depot", dvid = NA_integer_) |>
+    dplyr::select(-mgkg_dose)
+  obs_times <- sort(unique(c(0:t_end, seq(t_end - tau, t_end, by = 0.25))))
+  obs <- tidyr::crossing(subj, tibble::tibble(time = obs_times)) |>
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+
+sim <- lapply(seq_len(nrow(regimens)), function(i) {
+  r <- regimens[i, ]
+  solve_typ(make_events(cohort, r$mgkg, r$tau), rtol = 1e-8, atol = 1e-10) |>
+    as.data.frame() |>
+    dplyr::mutate(regimen = r$regimen, tau = r$tau)
+}) |>
+  dplyr::bind_rows()
+
+# The explicit etas must have reached the solve.
+chk_eta <- sim |>
+  dplyr::filter(time == 0, regimen == regimens$regimen[1]) |>
+  dplyr::distinct(id, rbase) |>
+  dplyr::left_join(cohort, by = "id")
+stopifnot(
+  nrow(chk_eta) == nrow(cohort),
+  max(abs(chk_eta$rbase / (lambda0 * exp(chk_eta$etalrbase)) - 1)) < 1e-10
+)
+```
+
+# PKNCA of the steady-state interval
+
+The final dosing interval of each regimen is analysed with PKNCA. Jonsson
+2021 reports 53.5 ug/mL as the average steady-state concentration over all
+three regimens, taken from Retout 2020, and the fifth percentiles of the
+steady-state trough as 28.4, 24.9 and 17.7 ug/mL (Results 3.4).
+
+```{r pknca}
+conc_ss <- sim |>
+  dplyr::filter(!is.na(Cc), time >= t_end - tau) |>
+  dplyr::select(id, regimen, time, Cc)
+dose_ss <- lapply(seq_len(nrow(regimens)), function(i) {
+  make_events(cohort, regimens$mgkg[i], regimens$tau[i]) |>
+    dplyr::filter(evid == 1) |>
+    dplyr::mutate(regimen = regimens$regimen[i])
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::select(id, regimen, time, amt)
+
+conc_obj <- PKNCA::PKNCAconc(conc_ss, Cc ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(dose_ss, amt ~ time | regimen + id)
+intervals <- regimens |>
+  dplyr::transmute(
+    regimen,
+    start = t_end - tau, end = t_end,
+    cmax = TRUE, cmin = TRUE, cav = TRUE
+  ) |>
+  as.data.frame()
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tibble(regimen = regimens$regimen, cav = 53.5)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "regimen",
+  units = c(cav = "ug/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Median steady-state average concentration (PKNCA) against the cross-regimen average of 53.5 ug/mL cited by Jonsson 2021. * differs by >20%."
+)
+
+res_ss <- as.data.frame(nca_res$result) |>
+  dplyr::select(id, regimen, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+trough <- res_ss |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    cav_median = stats::median(cav),
+    cmin_p05 = stats::quantile(cmin, 0.05),
+    cmin_mean = mean(cmin),
+    cmax_mean = mean(cmax),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(cmin_p05_paper = c(28.4, 24.9, 17.7))
+trough |>
+  dplyr::rename(
+    Regimen = regimen,
+    "Median Cav (ug/mL)" = cav_median,
+    "Cmin 5th pct (ug/mL)" = cmin_p05,
+    "Cmin 5th pct, paper (ug/mL)" = cmin_p05_paper,
+    "Mean Cmin (ug/mL)" = cmin_mean,
+    "Mean Cmax (ug/mL)" = cmax_mean
+  ) |>
+  knitr::kable(digits = 1, caption = "Steady-state exposure of the virtual cohort.")
+
+# Structural gate on the cohort centre: a mis-transcribed CL/F, V/F, dose or
+# unit moves every median by tens of percent. The cohort only approximates
+# the analysis population, so the bound is 15%. The fifth percentile is a
+# tail of a 150-subject cohort and is only checked for the regimen ordering
+# the paper reports (QW highest, Q4W lowest).
+stopifnot(
+  all(abs(trough$cav_median / 53.5 - 1) < 0.15),
+  trough$cmin_p05[1] > trough$cmin_p05[2],
+  trough$cmin_p05[2] > trough$cmin_p05[3]
+)
+```
+
+```{r fig4-plot}
+bars <- trough |>
+  dplyr::mutate(
+    label = c("QW", "Q2W", "Q4W"),
+    y = c(9, 6.5, 4)
+  )
+ggplot(fig4, aes(conc)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey60") +
+  geom_line(aes(y = mean)) +
+  geom_segment(
+    data = bars,
+    aes(x = cmin_mean, xend = cmax_mean, y = y, yend = y),
+    linewidth = 4, colour = "grey75"
+  ) +
+  geom_text(data = bars, aes(x = (cmin_mean + cmax_mean) / 2, y = y, label = label), size = 3) +
+  labs(
+    x = "Daily emicizumab concentration (ug/mL)",
+    y = "Mean ABR",
+    caption = "Replicates Figure 4 of Jonsson 2021."
+  ) +
+  theme_bw()
+```
+
+# Bleeding under the three regimens
+
+Daily rates come from the PK-driven solve above. The expected ABR of each
+subject is the sum of the daily count means over the maintenance year (days
+29-392), scaled to 365.25 days; the same subjects without emicizumab have an
+expected ABR of `365.25 * lambda0,i / (1 - delta)`. Daily counts are then
+drawn from the generalized Poisson distribution in R.
+
+```{r rgenpois}
+# Inverse-CDF draw from the generalized Poisson of Eq. 6. ymax = 40 covers
+# every rate in this cohort: the dropped tail mass is checked below.
+rgenpois <- function(lambda, delta, ymax = 40L) {
+  y <- 0:ymax
+  pmf <- exp(outer(lambda, y, function(l, k) {
+    log(l) + (k - 1) * log(l + k * delta) - l - k * delta - lgamma(k + 1)
+  }))
+  cdf <- pmf
+  for (j in seq_along(y)[-1]) cdf[, j] <- cdf[, j - 1] + pmf[, j]
+  stopifnot(all(cdf[, ncol(cdf)] > 1 - 1e-10))
+  u <- stats::runif(length(lambda))
+  rowSums(u > cdf)
+}
+```
+
+```{r abr}
+daily <- sim |>
+  dplyr::filter(time %in% 29:t_end) |>
+  dplyr::select(id, regimen, time, Cc, lambda, bleed_mean)
+
+set.seed(20210314)
+daily$count <- rgenpois(daily$lambda, delta)
+
+abr <- daily |>
+  dplyr::group_by(regimen, id) |>
+  dplyr::summarise(
+    abr_expected = sum(bleed_mean) * 365.25 / dplyr::n(),
+    abr_drawn = sum(count) * 365.25 / dplyr::n(),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    dplyr::transmute(cohort, id, abr_untreated = 365.25 * lambda0 * exp(etalrbase) / (1 - delta)),
+    by = "id"
+  )
+abr_sum <- abr |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    mean_abr_untreated = mean(abr_untreated),
+    mean_abr_expected = mean(abr_expected),
+    mean_abr_drawn = mean(abr_drawn),
+    reduction_pct = 100 * (1 - mean(abr_expected) / mean(abr_untreated)),
+    pct_zero_bleeds = 100 * mean(abr_drawn == 0),
+    .groups = "drop"
+  )
+abr_sum |>
+  dplyr::rename(
+    Regimen = regimen,
+    "Mean ABR, untreated" = mean_abr_untreated,
+    "Mean ABR, expected" = mean_abr_expected,
+    "Mean ABR, drawn counts" = mean_abr_drawn,
+    "Reduction (%)" = reduction_pct,
+    "PwHA with zero bleeds (%)" = pct_zero_bleeds
+  ) |>
+  knitr::kable(digits = 2, caption = "Annualized bleeding rate over the maintenance year in the virtual cohort.")
+
+# The paper's conclusion: all three regimens keep concentrations near the
+# plateau of the effect, about a 94% reduction at the 53.5 ug/mL average.
+# These are expected values from R-drawn random effects, so they are the
+# same on every machine. A mis-transcribed IC50 (for example 35.8) drops the
+# reduction below 70%.
+stopifnot(
+  all(abr_sum$reduction_pct > 90),
+  all(abr_sum$reduction_pct < 97),
+  max(abr_sum$mean_abr_expected) / min(abr_sum$mean_abr_expected) < 1.3
+)
+```
+
+The Q4W regimen loses slightly more of its effect than QW because its trough
+falls lower, but all three stay near the plateau, as the paper concludes.
+
+# Daily bleed fractions (Figures 2 and 3)
+
+The visual predictive checks show the fraction of PwHA with 0, 1, 2 or more
+than 2 treated bleeds on a day. Without emicizumab, the fraction with a
+single daily bleed "fluctuates between 2 and 5%" (Results 3.3). The model's
+population fraction is the expectation over `eta` of the generalized-Poisson
+probability. The pooled non-intervention data include some days of FVIII
+prophylaxis in PwHA without inhibitors, which lowers the observed fractions
+slightly; both cases are shown.
+
+```{r fig2}
+gp_pmf <- function(y, lambda) {
+  exp(log(lambda) + (y - 1) * log(lambda + y * delta) - lambda - y * delta - lgamma(y + 1))
+}
+pop_frac <- function(y, rel) {
+  stats::integrate(
+    function(e) gp_pmf(y, rel * lambda0 * exp(e)) * stats::dnorm(e, 0, sqrt(om2)),
+    lower = -10 * sqrt(om2), upper = 10 * sqrt(om2), rel.tol = 1e-10
+  )$value
+}
+fig2 <- tidyr::crossing(
+  setting = c("No prophylaxis", "FVIII prophylaxis"),
+  y = 0:2
+) |>
+  dplyr::mutate(
+    rel = ifelse(setting == "FVIII prophylaxis", 1 / (1 + theta_plx), 1),
+    fraction = mapply(pop_frac, y, rel)
+  ) |>
+  dplyr::select(-rel)
+knitr::kable(fig2, digits = 4, caption = "Model-predicted fraction of PwHA with y treated bleeds on a day without emicizumab.")
+
+p1 <- fig2$fraction[fig2$setting == "No prophylaxis" & fig2$y == 1]
+stopifnot(p1 > 0.02, p1 < 0.05)
+
+frac_emi <- daily |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    frac_one_bleed = mean(count == 1),
+    frac_two_or_more = mean(count >= 2),
+    .groups = "drop"
+  )
+knitr::kable(frac_emi, digits = 4, caption = "Fraction of subject-days with 1 or more than 1 treated bleed during the maintenance year (drawn counts).")
+```
+
+Under emicizumab the daily fraction with a bleed falls to about a tenth of
+the untreated value, in line with the much lower observed fractions in
+Figure 3.
+
+# Assumptions and deviations
+
+- **PK model.** The paper predicted concentrations from each PwHA's post-hoc
+  PK estimates under the Retout 2020 model. The packaged model carries that
+  population model with every published value fixed, so a simulated PwHA
+  draws new PK random effects. To reproduce the analysis on observed data,
+  supply individual PK estimates as `etalcl`, `etalvc` and `etalka` columns.
+  The PK values and their sign conventions are documented in the Retout 2020
+  vignette.
+- **Daily concentration.** The paper used the concentration every 24 h from
+  the first dose. The model evaluates `Cc` at each observation record, so
+  daily bleed counts should be recorded on one observation record per day.
+- **Reading of Eq. 5.** The printed equation does not show its grouping
+  clearly. The model uses
+  `lambda0,i * (1 - (E + PLX * theta) / (1 + E + PLX * theta))`, the
+  Imax form with the FVIII term added to the emicizumab effect. This is the
+  only reading that gives the paper's 44.7% FVIII reduction and the earlier
+  RTTE model's 23.9% (closed-form checks above).
+- **Imax.** Eq. 5 contains no Imax symbol because Imax was fixed to 1. The
+  model carries `imax = fixed(1)` multiplying the inhibitory fraction, which
+  reproduces Eq. 5 exactly.
+- **Generalized Poisson.** Eq. 6 is Consul's form with rate `lambda` and
+  dispersion `delta`. Its mean is `lambda / (1 - delta)`, not `lambda`,
+  although Table 2 calls `lambda0` the expected mean daily count. The
+  difference is 2.5%, and the paper's simulated untreated ABR of 21.1
+  matches the `lambda / (1 - delta)` mean (21.16; 20.65 without the factor).
+- **Fixed effects without IIV.** IIV on `theta_PLX` and `delta` was unstable
+  and not retained (Results 3.3); only `lambda0` has IIV.
+- **FVIII prophylaxis.** `CONMED_FVIII` is supplied per day by the user. In
+  the source studies it applied only to PwHA without FVIII inhibitors, before
+  emicizumab and during its first week.
+- **Figure 4 band.** The parameter uncertainty is drawn independently from
+  the Table 2 95% intervals (no covariance matrix was published), 200 rather
+  than 1500 replicates, using expected rather than drawn counts.
+- **Virtual cohort.** Covariates are drawn from distributions chosen to match
+  the Table 1 medians and ranges. Albumin and race are not reported in
+  Jonsson 2021 and follow the Retout 2020 population.
+- **Estimation.** The paper used SAEM followed by MCMC Bayesian estimation in
+  NONMEM 7.3; Table 2 reports point estimates with intervals from 2000
+  posterior samples.
+- **Errata.** No correction notice for Jonsson 2021 was found in Crossref or
+  Europe PMC as of 2026-12-03.

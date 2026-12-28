@@ -1,0 +1,22 @@
+names:
+- DIS_VABP
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's index infection is ventilator-associated bacterial
+  pneumonia (VABP), 0 = otherwise. Member of the mutually exclusive `DIS_<infection>`
+  cohort-indicator set. See `DIS_HABP` for the shared-reference-category discipline.
+reference_category: 0 (no VABP; shared all-zero reference documented per model).
+example_models:
+- Cammarata_2024_sulbactam_durlobactam.R
+- VanWart_2025_telavancin.R
+- Xie_2025_aztreonam_avibactam.R
+notes: Sibling to `DIS_HABP` and `DIS_CIAI`. When a source paper merges the pneumonia
+  arms into one coefficient, keep the covariate COLUMNS distinct and apply the shared
+  coefficient to their sum inside `model()` -- do not collapse to a single `DIS_HABP_VABP`
+  column, because sibling analyses (and the same paper's other analyte) may separate
+  them again. Both ratifying models so far merge them, in different groupings (Cammarata
+  2024 across HABP + VABP, Xie 2025 across cIAI + HAP + VAP), which is exactly why
+  the columns stay separate.
+gloss: canonical for ventilator-associated bacterial pneumonia infection-type indicator
+section: Disease state (cross-population indicators)

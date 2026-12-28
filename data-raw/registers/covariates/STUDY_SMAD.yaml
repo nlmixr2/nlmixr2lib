@@ -1,0 +1,23 @@
+names:
+- STUDY_SMAD
+type: binary
+scope: specific
+units: (binary)
+description: 'Study indicator: 1 = the single-and-multiple-ascending-dose study (NCT01954238),
+  0 = the first-in-human single-ascending-dose study (NCT01651234).'
+reference_category: 0 (single-ascending-dose study, NCT01651234)
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` -- source spelling in `Choi_2016_gcc4401c.R`; no value transformation.'
+  from: bullet
+example_models: Choi_2016_gcc4401c.R
+notes: 'Switches three things. (i) The apparent central volume, encoding the relative
+  accuracy of the two bioanalytical assays: the supplementary control stream sets
+  S2 = V2/1000 and, for STUDY = 2, S2 = (V2/1000)/THETA(10) with THETA(10) = 0.82,
+  i.e. plasma concentrations measured in the S&MAD study are about 18% lower on average
+  than those of the SAD study (Choi 2016 Eqs. 7-8 and Table 2 footnote d). (ii) The
+  sigmoidicity of the coagulation-factor-X PD model (Table 3a). (iii) The EC50 of
+  the two prothrombin-time PD models and the Emax of the aPTT PD model (Table 3d,
+  3e, 3f).'
+gloss: canonical for single- and multiple-ascending-dose study indicator
+section: Formulation / assay / study

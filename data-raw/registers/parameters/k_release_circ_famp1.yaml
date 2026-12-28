@@ -1,0 +1,29 @@
+names:
+- k_release_circ_famp1
+- k_release_circ_famp2
+type: paper-named-param
+role: 'Dimensionless fractional amplitudes of the harmonics of a cosine circadian
+  rhythm on the first-order release rate `k_release` of a precursor-pool model: `release
+  <- k_release * (1 + k_release_circ_famp1 * cos(2 * pi * (t - tacro1) / P1) + k_release_circ_famp2
+  * cos(2 * pi * (t - tacro2) / P2)) * pool`. Harmonic `<n>` pairs with acrophase
+  `tacro<n>`; the periods are structural constants stated in the model comments.'
+source_aliases:
+- alias: AMP1
+  note: '`AMP1`, `AMP2` / ''Amplitude cos 24 h'', ''Amplitude cos 12 h'' -- van Esdonk
+    2020 Online Resource 6 PRL code and Table 2 (0.168 and 0.095, each with log-normal
+    IIV).'
+  from: bullet
+example_models: vanEsdonk_2020_bim23b065_prl.R
+notes: 'The `k_release` member of the `<param>_circ_famp<n>` family of [[kin_circ_famp1]];
+  the same numbering rule applies (harmonics numbered in the order the source lists
+  them). Carried on the linear scale as printed; a log-normal IIV enters as `k_release_circ_famp1
+  * exp(etak_release_circ_famp1)`. Extends the `<param>_circ_famp_<qualifier>` family
+  of [[cl_circ_famp_day]] to a production rate and to a numbered multi-harmonic rhythm:
+  the `_<n>` suffix numbers harmonics in the order the source lists them, not by period.
+  Linear (never log-transformed) because the amplitudes are fractions estimated on
+  the natural scale and may be signed. Distinct from `lamp` / `ltacro`, which carry
+  an ABSOLUTE amplitude in the state''s units on a single 24-h cosine. A single-harmonic
+  rhythm on `kin` drops the number (`kin_circ_famp`, `tacro`).'
+gloss: canonical fractional amplitudes of a multi-harmonic cosine rhythm on a pool
+  release rate
+section: Paper-named mechanistic parameters

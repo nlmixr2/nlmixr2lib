@@ -1,0 +1,21 @@
+names:
+- CONC_GSK3529246_NM
+type: continuous
+scope: specific
+units: nM
+description: Plasma concentration of GSK3529246, the active metabolite composite of
+  molibresib, at the time of each observation. Time-varying within subject. In the
+  founding model it is the individual concentration predicted by the Krishnatry 2021
+  population PK model at each ECG time.
+source_aliases:
+- alias: GSK3529246
+  note: '`GSK3529246` -- Krishnatry 2022 Figure S1b.'
+  from: bullet
+example_models: Krishnatry_2022_molibresib_QTcF.R
+notes: 'Reference: enters as `CONC_GSK3529246_NM^P` with an occasion-specific exponent
+  P. A member of the `CONC_<DRUG>_<UNITS>` family. The unit is inferred, not printed
+  beside the parameter table: the model reproduces Krishnatry 2022 Table 4b only with
+  the printed ng/mL Cmax converted to nM at 396 g/mol.'
+gloss: canonical for in-vivo GSK3529246 plasma concentration driving a concentration-QTc
+  model
+section: Drug exposure metrics

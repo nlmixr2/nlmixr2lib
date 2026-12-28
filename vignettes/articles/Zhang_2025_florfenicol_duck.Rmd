@@ -1,0 +1,481 @@
+---
+title: "Florfenicol against Riemerella anatipestifer in ducks (Zhang 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Florfenicol against Riemerella anatipestifer in ducks (Zhang 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Zhang 2025 reports two side-by-side inhibitory sigmoid Emax PK/PD-index models
+describing the in vivo antibacterial activity of florfenicol (FF) against
+*Riemerella anatipestifer* in ducks, packaged here as two model files sharing
+this vignette:
+
+| Model file | PK/PD index driver | Source |
+|---|---|---|
+| `Zhang_2025_florfenicol_duck_aucmic` | Total plasma `AUC24h/MIC` (`AUC_FLOR / mic`) | Table 3, `AUC24h/MIC(h)` column |
+| `Zhang_2025_florfenicol_duck_cmaxmic` | Total plasma `Cmax/MIC` (`CMAX / mic`) | Table 3, `Cmax/MIC` column |
+
+* Citation: `r rxode2::rxode(readModelDb("Zhang_2025_florfenicol_duck_aucmic"))$reference`
+* Article: <https://doi.org/10.1016/j.psj.2024.104635> (PMID: 39647361; PMCID: PMC11667036, open access)
+
+```{r descriptions, results = "asis"}
+for (m in c("Zhang_2025_florfenicol_duck_aucmic", "Zhang_2025_florfenicol_duck_cmaxmic")) {
+  cat("**`", m, "`** -- ", rxode2::rxode(readModelDb(m))$description, "\n\n", sep = "")
+}
+```
+
+# Population
+
+Seven-day-old common shelducks (*Tadorna tadorna*) weighing 130-150 g were
+obtained from a commercial farm in Guangxi, China, and acclimatised for 1 week
+on antibacterial-free feed and clean water before experimental inoculation
+(Animal Ethics Committee of South China Agricultural University approval
+`2022A022`). Systemic *R. anatipestifer* infection was induced by
+intraperitoneal injection of 1 mL saline containing `10^9` CFU/mL of strain
+CVCC3857 (Chinese Veterinary Microorganism Culture Collection Center, Beijing),
+whose florfenicol MIC was 1 ug/mL in both broth medium and duck plasma.
+Clinical signs appeared by 12 h post-inoculation with approximately 20%
+mortality; antimicrobial therapy began at 12 h, when pre-treatment bacterial
+loads were 4.38 log10 CFU/mL in blood and 6.11-7.67 log10 CFU/mL across heart,
+liver, spleen, lung, kidney and brain (Figure 2).
+
+* **Pharmacokinetic cohort (n = 256 surviving infected ducks):** Four groups of
+  64 ducks received a single intramuscular (i.m.) dose of 2.5, 10, 20 or 40
+  mg/kg florfenicol; plasma, lung and liver samples were collected from 8 ducks
+  per dose at 0.5, 1, 2, 4, 6, 8, 12 and 24 h and assayed by HPLC-MS/MS
+  (concentrations at 24 h were below the limit of detection). Plasma protein
+  binding measured by equilibrium dialysis at 0.1, 1 and 10 ug/mL averaged
+  12.17% (`fu = 0.8783`).
+* **Pharmacodynamic cohort (n = 128 surviving infected ducks):** Two regimens
+  were evaluated over 24 h (n = 8 ducks per dose group plus n = 8 untreated
+  saline controls per regimen): a single i.m. dose (5, 10, 15, 20, 30, 40 or
+  80 mg/kg; bacteriostatic only, maximum reduction 1.66 log10 CFU/mL, Figure 4)
+  and a split-dose regimen of two i.m. injections at 0 and 12 h (2.5, 5, 10,
+  15, 20, 30 or 40 mg/kg per injection; bactericidal effects in all six tissues
+  at doses >= 20 mg/kg per injection, Figure 5).
+* **Clinical isolate survey (n = 164 isolates):** *R. anatipestifer* isolates
+  collected from brains of infected ducks in Guangdong (n = 76) and Guizhou
+  (n = 88), China, 2017-2022, had florfenicol MICs spanning 0.25-16 ug/mL
+  (`MIC50 = 4 ug/mL`, `MIC90 = 8 ug/mL`, ECOFF `COWT = 1 ug/mL`; Table 1,
+  Figure 1).
+
+The same information is available programmatically via each model's
+`population` metadata:
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Zhang_2025_florfenicol_duck_aucmic"))$population
+str(pop[c("species", "n_subjects", "weight_range", "organism")], max.level = 1, width = 78)
+```
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment naming its source location. The
+table below collects all model equations and parameter estimates in one place.
+Note that Zhang 2025's labels `Emax` (untreated control change) and `E0`
+(maximal antibacterial effect) are inverted relative to `nlmixr2lib` canonical
+roles (`e0` at zero exposure, `emax` at saturating exposure); the algebraic
+form and every numeric value are unchanged.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `E = e0 - (e0 - emax) * Ce^hill / (ec50^hill + Ce^hill)` | n/a | Materials and methods, "PK and PD analyses", printed equation (with canonical label mapping `e0 <- paper Emax`, `emax <- paper E0`) |
+| `e0` (paper `Emax`), AUC model | `0.51 log10 CFU/mL` | Table 3, `AUC24h/MIC(h)` column, row `Emax (Log10CFU/mL)` |
+| `emax` (paper `E0`), AUC model | `-6.71 log10 CFU/mL` | Table 3, `AUC24h/MIC(h)` column, row `E0 (Log10CFU/mL)` |
+| `lec50` (`EC50`), AUC model | `log(69.15)` (`69.15 h`) | Table 3, `AUC24h/MIC(h)` column, row `EC50` |
+| `hill` (`N`), AUC model | `0.34` (unitless) | Table 3, `AUC24h/MIC(h)` column, row `Hill's slope` |
+| `e0` (paper `Emax`), Cmax model | `0.51 log10 CFU/mL` | Table 3, `Cmax/MIC` column, row `Emax (Log10CFU/mL)` |
+| `emax` (paper `E0`), Cmax model | `-7.4 log10 CFU/mL` | Table 3, `Cmax/MIC` column, row `E0 (Log10CFU/mL)` |
+| `lec50` (`EC50`), Cmax model | `log(29.35)` (`29.35`) | Table 3, `Cmax/MIC` column, row `EC50` |
+| `hill` (`N`), Cmax model | `0.34` (unitless) | Table 3, `Cmax/MIC` column, row `Hill's slope` |
+| `mic` (both models) | `1 ug/mL` (fixed) | Results, "MIC and ECOFF determination": CVCC3857 MIC = `1 ug/mL` in broth and duck plasma |
+| `addSd` (both models) | `0 log10 CFU/mL` (fixed) | Not reported; Table 3 gives `R^2 = 0.930` only, with no residual SD or SEs |
+| `AUC24h/MIC = F * Dose * fu / (Cl * MIC)` | `Cl/F = 0.75 +/- 0.09 L/h/kg`, `fu = 0.8783` | Materials and methods, "PK/PD cutoff determination and dosage calculation"; Table 2; Results |
+| `Dose = (Cl/F) * (AUC24h/MIC_target) * MIC / fu` | target `58.56 h` | Materials and methods, "PK/PD cutoff determination and dosage calculation"; Table 3; Fig. 8 |
+
+## Dimensional analysis
+
+Both packaged models are static algebraic exposure-response relations with no
+ODE states:
+
+* `Zhang_2025_florfenicol_duck_aucmic`: `aucmic = AUC_FLOR / mic` has units
+  `(h*ug/mL) / (ug/mL) = h`, matching `ec50 = 69.15 h`. The Hill fraction
+  `aucmic^hill / (ec50^hill + aucmic^hill)` is dimensionless, so `Cc` inherits
+  the units of `e0` and `emax` (`log10 CFU/mL`).
+* `Zhang_2025_florfenicol_duck_cmaxmic`: `cmaxmic = CMAX / mic` has units
+  `(ug/mL) / (ug/mL) = unitless`, matching `ec50 = 29.35` (unitless). The Hill
+  fraction is dimensionless and `Cc` has units of `log10 CFU/mL`.
+
+# Non-compartmental PK summary (Table 2)
+
+Zhang 2025 analysed plasma, lung and liver florfenicol concentration-time
+profiles non-compartmentally in WinNonlin 6.1 and published no compartmental PK
+model. Table 2's plasma parameters provide the exposure inputs that link the
+split-dose regimens to Figure 6.
+
+```{r table2-pk}
+tab2_plasma <- tibble::tribble(
+  ~dose_mgkg, ~tmax_h, ~cmax_ugml, ~t12_h, ~auc_ughml, ~vdf_lkg, ~clf_lhkg, ~mrt_h,
+  2.5,        0.5,     1.86,       1.78,   2.86,       2.22,     0.86,      1.66,
+  10.0,       0.5,     13.20,      1.61,   15.47,      1.48,     0.64,      1.49,
+  20.0,       0.5,     16.30,      1.46,   25.54,      1.70,     0.81,      1.68,
+  40.0,       0.5,     25.40,      1.81,   58.79,      1.76,     0.67,      1.83
+) |>
+  mutate(
+    auc24_q12h = 2 * auc_ughml
+  )
+
+tab2_plasma |>
+  rename(
+    "Single dose (mg/kg)"       = dose_mgkg,
+    "Tmax (h)"                  = tmax_h,
+    "Cmax (ug/mL)"              = cmax_ugml,
+    "T1/2kel (h)"               = t12_h,
+    "Single-dose AUC (ug*h/mL)" = auc_ughml,
+    "Vd/F (L/kg)"               = vdf_lkg,
+    "Cl/F (L/h/kg)"             = clf_lhkg,
+    "MRT (h)"                   = mrt_h,
+    "24 h q12h AUC (ug*h/mL)"   = auc24_q12h
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Zhang 2025 Table 2 plasma non-compartmental PK parameters and corresponding 24 h split-dose (q12h) total AUC."
+  )
+```
+
+Because `T1/2kel = 1.67 h`, two injections separated by 12 h (>7 half-lives)
+exhibit negligible accumulation (<1% carryover): the 24 h plasma AUC is twice
+the single-dose AUC (up to `117.58 ug*h/mL` at 40 mg/kg q12h, matching the
+rightmost data cluster near `AUC24h/MIC = 118` in Figure 6), and the peak
+concentration after each injection equals the single-dose `Cmax`.
+
+# Simulation and validation
+
+Both models are deterministic (typical-value only; no IIV and `addSd = 0`). We
+evaluate them across the exposure ranges of Figure 6 via `rxode2::rxSolve()`.
+
+```{r simulate}
+mod_auc  <- readModelDb("Zhang_2025_florfenicol_duck_aucmic")
+mod_cmax <- readModelDb("Zhang_2025_florfenicol_duck_cmaxmic")
+
+solve_static <- function(mod, cov_name, cov_values) {
+  ev <- data.frame(
+    id   = seq_along(cov_values),
+    time = 24,
+    evid = 0,
+    amt  = NA_real_
+  )
+  ev[[cov_name]] <- cov_values
+  out <- rxode2::rxSolve(mod, events = ev, keep = cov_name, returnType = "data.frame")
+  stopifnot(nrow(out) == length(cov_values), !anyNA(out$Cc))
+  tibble(exposure = as.numeric(out[[cov_name]]), delta_e = out$Cc)
+}
+
+grid_auc  <- sort(unique(c(0, 58.56, 69.15, seq(0, 120, by = 0.5))))
+grid_cmax <- sort(unique(c(0, 15.10, 29.35, seq(0, 30, by = 0.2))))
+
+sim_auc  <- solve_static(mod_auc,  "AUC_FLOR", grid_auc)
+sim_cmax <- solve_static(mod_cmax, "CMAX",     grid_cmax)
+```
+
+## Replicate Figure 6 -- inhibitory sigmoid Emax curves
+
+```{r figure-6, fig.cap = "Replicates Figure 6 (AUC24h/MIC and Cmax/MIC panels) of Zhang 2025: predicted 24 h change in bacterial count versus each PK/PD index (MIC = 1 ug/mL)."}
+fig6_df <- dplyr::bind_rows(
+  sim_auc  |> mutate(panel = "AUC24h/MIC (h; R^2 = 0.930)"),
+  sim_cmax |> mutate(panel = "Cmax/MIC (unitless; R^2 = 0.930)")
+)
+
+targets_df <- tibble::tribble(
+  ~panel,                             ~x_target, ~y_target, ~label,
+  "AUC24h/MIC (h; R^2 = 0.930)",      58.56,     -3.0,      "Target = 58.56 h",
+  "Cmax/MIC (unitless; R^2 = 0.930)", 15.10,     -3.0,      "Target = 15.10"
+)
+
+ggplot(fig6_df, aes(exposure, delta_e)) +
+  geom_line(colour = "navy", linewidth = 0.8) +
+  geom_hline(yintercept = -3, linetype = "dashed", colour = "grey45") +
+  geom_vline(data = targets_df, aes(xintercept = x_target),
+             linetype = "dotted", colour = "firebrick") +
+  geom_point(data = targets_df, aes(x_target, y_target),
+             colour = "firebrick", size = 2.5) +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_y_continuous(limits = c(-4.0, 1.0), breaks = seq(-4.0, 1.0, by = 0.5)) +
+  labs(
+    x = "PK/PD index (at MIC = 1 ug/mL)",
+    y = "Delta E (log10 CFU/mL)",
+    title = "Figure 6 -- inhibitory sigmoid Emax exposure-response curves",
+    caption = paste(
+      "Replicates Figure 6 of Zhang 2025 (AUC24h/MIC and Cmax/MIC panels).",
+      "Red markers: published bactericidal (E = -3 log10 CFU/mL) targets from Table 3."
+    )
+  ) +
+  theme_minimal()
+```
+
+## Validation gates: Table 3 targets and dose-response checks
+
+```{r table3-gates}
+# Gate 1: Zero-exposure control equals e0 = +0.51 log10 CFU/mL in both models.
+e0_auc_sim  <- sim_auc$delta_e[sim_auc$exposure == 0]
+e0_cmax_sim <- sim_cmax$delta_e[sim_cmax$exposure == 0]
+stopifnot(length(e0_auc_sim) == 1L,  abs(e0_auc_sim  - 0.51) < 1e-12)
+stopifnot(length(e0_cmax_sim) == 1L, abs(e0_cmax_sim - 0.51) < 1e-12)
+
+# Gate 2: At Ce = EC50, each sigmoid equals (e0 + emax) / 2 exactly.
+mid_auc_sim  <- sim_auc$delta_e[sim_auc$exposure == 69.15]
+mid_cmax_sim <- sim_cmax$delta_e[sim_cmax$exposure == 29.35]
+stopifnot(length(mid_auc_sim) == 1L,  abs(mid_auc_sim  - (0.51 - 6.71) / 2) < 1e-10)
+stopifnot(length(mid_cmax_sim) == 1L, abs(mid_cmax_sim - (0.51 - 7.40) / 2) < 1e-10)
+
+# Gate 3: Published Table 3 bactericidal (3 log10 CFU/mL drop) targets.
+e_at_5856 <- sim_auc$delta_e[sim_auc$exposure == 58.56]
+e_at_1510 <- sim_cmax$delta_e[sim_cmax$exposure == 15.10]
+
+# Exact inverse of the packaged Table 3 parameters for E = -3:
+inv_auc  <- 69.15 * ((0.51 - (-3)) / ((-3) - (-6.71)))^(1 / 0.34)
+inv_cmax <- 29.35 * ((0.51 - (-3)) / ((-3) - (-7.40)))^(1 / 0.34)
+
+target_cmp <- tibble::tribble(
+  ~index,       ~published_target, ~exact_inverse, ~model_e_at_target,
+  "AUC24h/MIC", 58.56,             inv_auc,        e_at_5856,
+  "Cmax/MIC",   15.10,             inv_cmax,       e_at_1510
+) |>
+  mutate(pct_diff_target = 100 * (exact_inverse - published_target) / published_target)
+
+target_cmp |>
+  rename(
+    "PK/PD index"                    = index,
+    "Published 3-log target"         = published_target,
+    "Model exact inverse (E = -3)"   = exact_inverse,
+    "Model Delta E at target"        = model_e_at_target,
+    "Target difference (%)"          = pct_diff_target
+  ) |>
+  knitr::kable(
+    digits = c(0, 2, 2, 4, 2),
+    caption = "Verification of Zhang 2025 Table 3 bactericidal targets (E = -3 log10 CFU/mL)."
+  )
+
+# Both packaged models hit E = -3.00 at the published targets within 0.005 log10 CFU/mL
+# (and back-solve the published target values within 0.5%, consistent with 2-decimal rounding).
+stopifnot(abs(e_at_5856 - (-3)) < 0.005)
+stopifnot(abs(e_at_1510 - (-3)) < 0.001)
+stopifnot(all(abs(target_cmp$pct_diff_target) < 0.5))
+```
+
+```{r dose-response-check}
+# Gate 4: Evaluate both models at the four Table 2 split-dose plasma exposures.
+pred_tab2_auc  <- solve_static(mod_auc,  "AUC_FLOR", tab2_plasma$auc24_q12h)
+pred_tab2_cmax <- solve_static(mod_cmax, "CMAX",     tab2_plasma$cmax_ugml)
+
+dose_summary <- tab2_plasma |>
+  transmute(
+    dose_q12h  = dose_mgkg,
+    auc24_q12h = auc24_q12h,
+    cmax_ugml  = cmax_ugml,
+    pred_auc   = pred_tab2_auc$delta_e,
+    pred_cmax  = pred_tab2_cmax$delta_e
+  )
+
+dose_summary |>
+  rename(
+    "q12h dose (mg/kg)"                = dose_q12h,
+    "Total 24 h AUC (ug*h/mL)"         = auc24_q12h,
+    "Plasma Cmax (ug/mL)"              = cmax_ugml,
+    "Predicted Delta E, AUC/MIC model" = pred_auc,
+    "Predicted Delta E, Cmax/MIC model" = pred_cmax
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Predicted 24 h bacterial count change (log10 CFU/mL) at Table 2 split-dose exposures (MIC = 1 ug/mL)."
+  )
+
+# Monotonic bacterial reduction with increasing dose, crossing -3 log10 CFU/mL by 40 mg/kg q12h.
+stopifnot(all(diff(dose_summary$pred_auc) < 0))
+stopifnot(all(diff(dose_summary$pred_cmax) < 0))
+stopifnot(dose_summary$pred_auc[dose_summary$dose_q12h == 40] < -3)
+stopifnot(dose_summary$pred_cmax[dose_summary$dose_q12h == 40] < -3)
+```
+
+## Reproducing Table 4 PTA, PK/PD cutoff (Figure 7) and population dose (Figure 8)
+
+Zhang 2025 derives the PK/PD cutoff (`COPD = 1 ug/mL`) and population 90%
+coverage dose (`431 mg/kg` over 24 h) from the Table 3 bactericidal target
+(`AUC24h/MIC = 58.56 h`), plasma `Cl/F = 0.75 +/- 0.09 L/h/kg` (Table 2),
+unbound fraction `fu = 0.8783`, and the Table 1 MIC distribution of 164
+clinical isolates. Evaluating the exact analytical probability distribution
+avoids Monte Carlo sampling variance and directly checks internal consistency
+across Tables 1-4 and Figures 7-8.
+
+```{r cutoff-and-dose}
+fu      <- 0.8783
+target  <- 58.56
+cl_mean <- 0.75
+cl_sd   <- 0.09
+sdlog   <- sqrt(log(1 + (cl_sd / cl_mean)^2))
+meanlog <- log(cl_mean) - 0.5 * sdlog^2
+
+# Table 4 PTA comparison at 20, 30 and 40 mg/kg twice daily (24 h dose = 40, 60, 80 mg/kg).
+pub_tab4 <- tibble::tribble(
+  ~dose_q12h, ~mic, ~pub_pta,
+  20,         0.25, 100.00,
+  20,         0.50, 100.00,
+  20,         1.00,   5.03,
+  20,         2.00,   0.00,
+  30,         0.25, 100.00,
+  30,         0.50, 100.00,
+  30,         1.00,  95.57,
+  30,         2.00,   0.07,
+  40,         0.25, 100.00,
+  40,         0.50, 100.00,
+  40,         1.00, 100.00,
+  40,         2.00,   5.15
+) |>
+  mutate(
+    cl_crit   = (2 * dose_q12h) * fu / (target * mic),
+    pta_norm  = 100 * pnorm(cl_crit, mean = cl_mean, sd = cl_sd),
+    pta_lnorm = 100 * plnorm(cl_crit, meanlog = meanlog, sdlog = sdlog)
+  )
+
+pub_tab4 |>
+  select(dose_q12h, mic, pub_pta, pta_norm, pta_lnorm) |>
+  rename(
+    "q12h dose (mg/kg)"          = dose_q12h,
+    "MIC (ug/mL)"                = mic,
+    "Published PTA (%, Table 4)" = pub_pta,
+    "Analytical PTA, Normal (%)" = pta_norm,
+    "Analytical PTA, Lognormal (%)" = pta_lnorm
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Published Table 4 PTAs versus exact analytical PTAs using Cl/F = 0.75 +/- 0.09 L/h/kg, fu = 0.8783 and target AUC24h/MIC = 58.56 h."
+  )
+
+# Table 1 MIC distribution of 164 clinical R. anatipestifer isolates.
+tab1_mic <- tibble::tribble(
+  ~mic,  ~count,
+  0.25,  4L,
+  0.50,  24L,
+  1.00,  16L,
+  2.00,  27L,
+  4.00,  65L,
+  8.00,  15L,
+  16.00, 13L
+) |>
+  mutate(prob = count / sum(count))
+
+stopifnot(sum(tab1_mic$count) == 164L)
+
+# Exact 90th-percentile 24 h dose covering the Table 1 MIC distribution:
+# Dose_24h = (Cl/F) * target * MIC / fu
+cdf_dose_lnorm <- function(d) {
+  sum(tab1_mic$prob * plnorm(d * fu / (target * tab1_mic$mic),
+                             meanlog = meanlog, sdlog = sdlog))
+}
+dose_90_lnorm <- uniroot(function(d) cdf_dose_lnorm(d) - 0.90, c(1, 2000))$root
+cat(sprintf(
+  "Analytical 90%% population 24 h dose (lognormal Cl/F): %.1f mg/kg (published Fig. 8: 431 mg/kg)\n",
+  dose_90_lnorm
+))
+
+# Gate 5: Reproduces COPD = 1 ug/mL at 30 mg/kg q12h (PTA >= 90% at MIC 1, < 1% at MIC 2)
+# and the 90% coverage 24 h population dose within 2% of published 431 mg/kg.
+pta_30_mic1 <- pub_tab4$pta_lnorm[pub_tab4$dose_q12h == 30 & pub_tab4$mic == 1]
+pta_30_mic2 <- pub_tab4$pta_lnorm[pub_tab4$dose_q12h == 30 & pub_tab4$mic == 2]
+stopifnot(pta_30_mic1 >= 90, pta_30_mic2 < 1)
+stopifnot(abs(dose_90_lnorm - 431) / 431 < 0.02)
+```
+
+```{r figure-7-8, fig.cap = "Replicates Figure 7 (PTA cutoff curve at 30 mg/kg q12h) and Figure 8 (cumulative 24 h dose coverage across the 164 clinical isolates) of Zhang 2025."}
+dose_curve <- tibble(
+  dose24 = seq(0, 750, by = 5),
+  cov_pct = 100 * vapply(seq(0, 750, by = 5), cdf_dose_lnorm, numeric(1))
+)
+
+ggplot(dose_curve, aes(dose24, cov_pct)) +
+  geom_line(colour = "navy", linewidth = 0.8) +
+  geom_hline(yintercept = 90, linetype = "dashed", colour = "grey45") +
+  geom_vline(xintercept = 431, linetype = "dotted", colour = "firebrick") +
+  annotate("point", x = dose_90_lnorm, y = 90, colour = "firebrick", size = 2.5) +
+  labs(
+    x = "24 h florfenicol dose (mg/kg)",
+    y = "Target attainment across 164 clinical isolates (%)",
+    title = "Figure 8 -- population 24 h dose coverage across Table 1 MIC distribution",
+    caption = paste(
+      "Replicates Figure 8 of Zhang 2025 analytically (lognormal Cl/F = 0.75 +/- 0.09 L/h/kg,",
+      "fu = 0.8783, target AUC24h/MIC = 58.56 h). Dotted line: published 90% dose (431 mg/kg)."
+    )
+  ) +
+  theme_minimal()
+```
+
+# Why there is no PKNCA section
+
+PKNCA validation is not applicable to these models. Both packaged models are
+static algebraic pharmacodynamic models with no plasma PK compartment, because
+Zhang 2025 analysed its plasma, lung and liver concentration-time profiles
+non-compartmentally in WinNonlin 6.1 and published no compartmental PK model
+(Table 2 is the NCA summary itself, not a parametric fit). There is therefore
+no simulated concentration-time profile to pass to `PKNCA::pk.nca()`. Instead,
+Table 2's NCA summary values (`AUC`, `Cmax`, `Cl/F`) serve as inputs and are
+validated through the dose-response, Table 3 target, Table 4 PTA and Figure 8
+population-dose checks above.
+
+# Assumptions, deviations and errata
+
+* **Inverted parameter labels (`Emax` and `E0`).** Zhang 2025 defines `Emax` as
+  the 24 h change in the untreated model group (`+0.51 log10 CFU/mL`) and `E0`
+  as the maximum antibacterial effect (`-6.71` or `-7.4 log10 CFU/mL`), the
+  reverse of `nlmixr2lib` conventions. Both model files map the paper's `Emax`
+  onto canonical `e0` and the paper's `E0` onto canonical `emax`, keeping the
+  equation algebraically identical and altering no numerical value.
+* **Natural-scale Hill coefficient.** Zhang 2025 does not state that the Hill
+  slope (`N = 0.34`) was estimated on the log scale; both models therefore
+  store `hill <- 0.34` on its natural scale.
+* **Total plasma exposure basis.** Figure 6 plots the split-dose regimens up to
+  `AUC24h/MIC ~= 118 h` (`2 x 58.79 / 1 = 117.58 h`), confirming that the
+  Table 3 sigmoid fits use TOTAL plasma florfenicol exposure (`AUC_FLOR`,
+  `CMAX`). The unbound fraction (`fu = 0.8783`, mean protein binding 12.17%)
+  enters only the Monte Carlo cutoff and population dose equations.
+* **Direct 24 h change output (`Cc`) without a bacterial ODE.** Pre-treatment
+  bacterial counts differed by more than three orders of magnitude across the
+  seven sampled matrices (4.38 log10 CFU/mL in blood up to 7.67 log10 CFU/mL in
+  liver, Figure 2), and Figure 6 pools all seven matrices per dose level. Both
+  models therefore output the signed 24 h change `Cc` directly rather than
+  integrating a single-tissue bacterial state from an arbitrary baseline.
+* **No BSV or residual error reported.** Table 3 reports point estimates and
+  `R^2 = 0.930` only (no standard errors, BSV or residual SD). Neither model
+  includes `eta` parameters, and `addSd` is held at 0 (`fixed(0)`) for
+  deterministic typical-value simulation.
+* **`%T > MIC` fit not packaged.** Figure 6 includes a `%T > MIC` curve
+  (`R^2 = 0.858`), but its sigmoid parameters are neither tabulated in Table 3
+  nor printed inside the figure panel; only the two tabulated models
+  (`AUC24h/MIC` and `Cmax/MIC`) are packaged.
+* **Minor typographical discrepancies in the source paper (no effect on Table 3
+  parameter values):**
+  1. Table 2 prints liver `Tmax = 12.5 h` across all four dose groups, whereas
+     Figure 3 clearly shows liver concentrations peaking at `0.5 h` (matching
+     plasma and lung; 12.5 h was not a sampling time).
+  2. Plasma `Cmax` at 2.5 mg/kg is `1.86 ug/mL` in Table 2 versus `1.62 ug/mL`
+     in Results prose, and at 20 mg/kg is `16.30 ug/mL` in Table 2 versus
+     `14.7 ug/mL` in Discussion prose (the Figure 6 `Cmax/MIC` data clusters
+     align with 1.6 and 14.8).
+  3. Results prose prints `0858` (missing decimal point) for the `%T > MIC`
+     `R^2 = 0.858` (printed with the decimal point in Discussion and Figure 6).
+  4. The Figure 4 legend lists `60 mg/kg` in place of the `15 mg/kg` dose
+     listed in Materials and methods for the single-dose PD arm.
+* **Supplements and errata.** No supplementary files accompany the article and
+  no erratum or corrigendum is linked in the PMC JATS XML record
+  (`PMC11667036`) as of 2026-12-20.
