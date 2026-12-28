@@ -1,0 +1,56 @@
+names:
+- ACT_BASE
+type: continuous
+scope: general
+units: s
+description: 'Pre-heparin baseline activated clotting time (ACT) in seconds -- the
+  clotting time of a whole-blood sample activated with a particulate activator (celite,
+  kaolin or glass beads), read on a point-of-care coagulometer at the bedside or in
+  the procedure room. Time-fixed per subject: measured once, before the first intraprocedural
+  heparin dose. ACT is the standard intraprocedural monitor of high-dose unfractionated-heparin
+  anticoagulation (cardiopulmonary bypass, percutaneous coronary intervention, catheter
+  ablation) precisely because aPTT saturates at the heparin concentrations those procedures
+  require, and because a whole-blood point-of-care assay returns a result in minutes.
+  In heparin PK-PD models the baseline enters the ACT prediction as an additive constant,
+  so the model returns to the subject''s own pre-heparin value when heparin is eliminated.'
+source_aliases:
+- alias: BASEACT
+  note: '`BASEACT` -- used in `Edrich_2015_heparin.R` (the per-subject data item added
+    to every prediction in the Edrich 2015 supplement `$ERROR` block, `Predicted_ACT
+    = F*KACT + BASEACT`).'
+  from: bullet
+- alias: ACT0
+  note: '`ACT0`, `ACT_0`, `BL_ACT`, `baseline ACT` -- other spellings seen in cardiac-anaesthesia
+    and electrophysiology data extracts and prose. Same orientation and scale, no
+    value transformation.'
+  from: bullet
+example_models: Edrich_2015_heparin.R
+notes: 'Reference: subject-specific measured baseline. Document the per-model simulation
+  default in `covariateData[[ACT_BASE]]$notes`; `Edrich_2015_heparin.R` uses the Edrich
+  2015 Table 1 group medians 144 s (no chronic anticoagulant), 155 s (dabigatran),
+  169 s (warfarin INR < 2) and 182 s (warfarin INR >= 2), which differ significantly
+  by group and are one of that paper''s findings. **The bare token `ACT` must NOT
+  be used as the canonical column name.** A heparin PK-PD model''s own observation
+  variable is the paper-named `ACT` (following the `aPTT` / `ECT` precedent for non-PK
+  paper-named outputs in `compartment-names.md`), so a covariate column called `ACT`
+  would collide with the observable inside `model()`. The `_BASE` suffix follows the
+  established `<ANALYTE>_BASE` family (`WT_BASE`, `BSA_BASE`, `CRCL_BASE`, `TBILI_BASE`,
+  `INR_BASE`, `NPT_BASE`, `ALP_BASE`) and is what disambiguates the two. The plain
+  `<ANALYTE>_BASE` shape is preferred over a unit-suffixed `ACT_SEC_BASE`: `PT_SEC`
+  needed its unit token because the register already recorded bare `PT` with an unrelated
+  meaning under `DIS_GERD`, whereas nothing else in the register claims `ACT`, and
+  the `_BASE` suffix alone resolves the observable collision. **Not interconvertible
+  with any other clotting-time canonical in this register.** ACT, `PT_SEC` (prothrombin
+  time in seconds, citrated plasma plus tissue factor, extrinsic arm) and aPTT are
+  three different assays on different specimens with different activators and different
+  dynamic ranges; `INR_BASE` and `PTR` are unitless ratios derived from prothrombin
+  *time*, and `NPT_BASE` is a protein mass concentration in mg/L. An ACT is a number
+  in the hundreds of seconds, so a baseline value near 1 is itself sufficient evidence
+  that a paper''s column is an INR rather than an ACT. Because ACT is activator- and
+  instrument-dependent, models using this column should record the device and its
+  measurement range where the source states them; Edrich 2015 used a Hemochron Signature
+  Elite whole-blood microcoagulation system with a Hemochron Jr cartridge (International
+  Technidyne, Edison, NJ) with a 0-400 s range, and that 400 s ceiling right-censors
+  much of its post-heparin data. Naming ratified by the maintainers (PMC4327399).'
+gloss: canonical for baseline activated clotting time
+section: Coagulation / hemostasis biomarkers

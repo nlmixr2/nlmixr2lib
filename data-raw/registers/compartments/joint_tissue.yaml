@@ -1,0 +1,16 @@
+names:
+- joint_tissue
+role: The tissues of a joint cavity other than the synovial fluid (synovium, capsule,
+  cartilage, periprosthetic tissue) lumped into one distribution compartment that
+  exchanges only with `synovial`, never directly with `central`. Volume `v_joint_tissue`;
+  exchange clearance `q_joint_tissue`.
+source_aliases:
+- alias: C3
+  note: '`C3` / `V3` -- Liu 2026 Methods Eqs. 2-3 and Figure 1 (''Other tissues in
+    joint cavity (V3)'').'
+  from: bullet
+example_models: Liu_2026_vancomycin.R
+notes: Not sampled in the founding example; it is identified from the shape of the
+  synovial-fluid profile. Ratified 2026-12-23 with the Liu 2026 extraction.
+gloss: canonical intra-articular tissue compartment
+section: Semi-physiological organ states

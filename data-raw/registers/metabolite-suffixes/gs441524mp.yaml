@@ -1,0 +1,48 @@
+names:
+- gs441524mp
+role: The nucleoside monophosphate of GS-441524 (GS-441524-MP), the intracellular
+  branch point of remdesivir activation. It is formed from the alanine metabolite
+  GS-704277 by phosphoramidase cleavage, is phosphorylated onward by host kinases
+  to the active triphosphate GS-443902, and exchanges reversibly with the nucleoside
+  GS-441524 by dephosphorylation / phosphorylation. Like the triphosphate it is charged
+  and does not cross cell membranes, so it exists only as an intracellular pool (`pbmc_gs441524mp`,
+  `int_<tissue>_gs441524mp`).
+source_aliases:
+- alias: MP
+  note: '`MP`, `nucleoside monophosphate` (Gallo 2021 Figures 1 and 2 and Table S3
+    column tokens `amp`, `mpn`, `nmp`, `mptn`); `GS-441524-MP` (the form used in the
+    `gs704277` entry above).'
+  from: header
+- alias: amp
+  note: '`MP`, `nucleoside monophosphate` (Gallo 2021 Figures 1 and 2 and Table S3
+    column tokens `amp`, `mpn`, `nmp`, `mptn`); `GS-441524-MP` (the form used in the
+    `gs704277` entry above).'
+  from: header
+- alias: mpn
+  note: '`MP`, `nucleoside monophosphate` (Gallo 2021 Figures 1 and 2 and Table S3
+    column tokens `amp`, `mpn`, `nmp`, `mptn`); `GS-441524-MP` (the form used in the
+    `gs704277` entry above).'
+  from: header
+- alias: nmp
+  note: '`MP`, `nucleoside monophosphate` (Gallo 2021 Figures 1 and 2 and Table S3
+    column tokens `amp`, `mpn`, `nmp`, `mptn`); `GS-441524-MP` (the form used in the
+    `gs704277` entry above).'
+  from: header
+- alias: mptn
+  note: '`MP`, `nucleoside monophosphate` (Gallo 2021 Figures 1 and 2 and Table S3
+    column tokens `amp`, `mpn`, `nmp`, `mptn`); `GS-441524-MP` (the form used in the
+    `gs704277` entry above).'
+  from: header
+- alias: gs704277
+  note: '`MP`, `nucleoside monophosphate` (Gallo 2021 Figures 1 and 2 and Table S3
+    column tokens `amp`, `mpn`, `nmp`, `mptn`); `GS-441524-MP` (the form used in the
+    `gs704277` entry above).'
+  from: header
+example_models: Gallo_2021_remdesivir_pbpk.R
+notes: 'Named by appending the phosphorylation state to the nucleoside''s development
+  code, following the `tfvdp` / `ftctp` precedent (parent token plus `dp` / `tp`),
+  because no development code of its own is used for this species in the remdesivir
+  literature. Do not shorten it to `mp`: a bare `mp` would read as "monophosphate
+  of the parent", and the parent here is remdesivir, not GS-441524.'
+gloss: canonical GS-441524 monophosphate remdesivir metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

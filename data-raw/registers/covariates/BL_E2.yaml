@@ -1,0 +1,37 @@
+names:
+- BL_E2
+type: continuous
+scope: specific
+units: pg/mL
+description: 'Subject-specific observed baseline (pre-treatment) serum oestradiol
+  (E2, 17-beta-oestradiol) concentration. Distinct from any model-ESTIMATED baseline:
+  this is the measured value carried as a covariate, used in Pohl 2022 to scale the
+  magnitude of the linzagolix drug effect on oestradiol ("the linzagolix drug effect
+  was assumed to be related to observed baseline E2 by an estimated exponent", Supporting
+  Information section 3.2). Units: Document per-model via `covariateData[[BL_E2]]$units`;
+  pmol/L is the other common clinical unit (1 pg/mL = 3.671 pmol/L for oestradiol,
+  MW 272.38 g/mol).'
+source_aliases:
+- alias: E2BASE
+  note: '`E2BASE` -- printed name in the Pohl 2022 Supporting Information section
+    3.2 core PK-E2 equation (`E2_BASE`).'
+  from: bullet
+example_models: Pohl_2022_linzagolix_e2.R
+notes: 'Reference: enters as a normalised power term `(BL_E2 / 52)^theta`. The 52
+  pg/mL normalisation constant of Pohl 2022 is printed only inside the Supporting
+  Information equation, not in any table. Study medians: 53.0 pg/mL (EDELWEISS endometriosis
+  patients), 44.0 (KLH1204 Japanese endometriosis patients), 25.0 and 20.5 (the two
+  healthy-volunteer studies) -- Pohl 2022 Table 3. Member of the existing `BL_<biomarker>`
+  family (`BL_PARP_PBL`, `BL_TGN_RBC`, `BL_MTX_RBC`), following the same "observed
+  baseline of a measured analyte, carried as a covariate" role. Specific scope because
+  the column is meaningful only for models of ovarian-axis suppression (GnRH agonists
+  and antagonists, aromatase inhibitors, combined oral contraceptives). Note the pharmacological
+  subtlety that makes this column load-bearing rather than cosmetic: in a menses-anchored
+  trial the pre-treatment sample is drawn at the NADIR of the menstrual oestradiol
+  cycle, so `BL_E2` systematically understates a subject''s cycle-average oestradiol
+  -- which is why Pohl 2022 needed a separate apparent-placebo-rise term (Table 5,
+  "Placebo increase factor") alongside this covariate. Do not confuse the two: `BL_E2`
+  scales the drug effect, the placebo term describes loss of cycle synchronisation
+  over the trial.'
+gloss: canonical for baseline serum oestradiol concentration
+section: Inflammation markers

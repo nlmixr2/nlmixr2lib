@@ -215,7 +215,7 @@ between them at `sd50` = 7.55 ug/mL.
 ```{r residual}
 theta <- rxode2::rxode(mod)$theta
 w_at <- function(conc) {
-  theta[["sdL"]] - (theta[["sdL"]] - theta[["sdH"]]) * conc / (theta[["sd50"]] + conc)
+  theta[["sdl"]] - (theta[["sdl"]] - theta[["sdh"]]) * conc / (theta[["sd50"]] + conc)
 }
 knitr::kable(data.frame(
   `Concentration (ug/mL)` = c(0.00405, 7.55, 100, 500),

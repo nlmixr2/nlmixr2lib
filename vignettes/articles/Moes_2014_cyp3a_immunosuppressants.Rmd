@@ -1,0 +1,528 @@
+---
+title: "Cyclosporine, everolimus and tacrolimus CYP3A pharmacogenetics (Moes 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cyclosporine, everolimus and tacrolimus CYP3A pharmacogenetics (Moes 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Moes DJAR, Swen JJ, den Hartigh J, van der Straaten T, van der
+  Heide JJH, Sanders JS, Bemelman FJ, de Fijter JW, Guchelaar HJ. Effect of
+  CYP3A4\*22, CYP3A5\*3, and CYP3A Combined Genotypes on Cyclosporine,
+  Everolimus, and Tacrolimus Pharmacokinetics in Renal Transplantation. CPT
+  Pharmacometrics Syst Pharmacol. 2014;3(2):e100.
+  doi:10.1038/psp.2013.78
+* Article: <https://doi.org/10.1038/psp.2013.78> (open access)
+* Models: `Moes_2014_cyclosporine`, `Moes_2014_everolimus` and
+  `Moes_2014_tacrolimus`.
+
+Moes et al. fitted three independent NONMEM (FOCE-I) population PK models to
+therapeutic-drug-monitoring AUC profiles of the three CYP3A-metabolised
+immunosuppressants in adult renal transplant recipients, and tested the
+CYP3A4\*22 and CYP3A5\*3 genotypes (alone and combined) as covariates on
+apparent clearance. All three are two-compartment models with first-order
+elimination. Cyclosporine absorption passes through one transit compartment;
+everolimus and tacrolimus absorption has a lag time. The paper's
+supplementary NONMEM control streams (supplementary models 1-3) give the
+functional form of every covariate effect and random effect; the parameter
+values are the Table 4 final-model estimates.
+
+Retained covariates:
+
+* Cyclosporine: body weight on CL/F and Vc/F, CYP3A4\*22 carriage on CL/F
+  (-15%), and prednisolone >= 20 mg/day on ka (-45%) and bioavailability
+  (-12%).
+* Everolimus: ideal body weight on Vc/F, and the dose on CL/F (an apparent
+  dose-clearance relationship that the authors attribute to AUC-targeted
+  dose titration). No CYP3A genotype was retained.
+* Tacrolimus: CYP3A5\*1 carriage (+52%) and hematocrit on CL/F, and
+  prednisolone <= 25 mg/day on bioavailability (+31.4%).
+
+# Population
+
+Three cohorts of adult renal transplant recipients treated in the
+Netherlands (Table 1, Results 'Clinical details'):
+
+* **Cyclosporine** -- 298 patients (187 men, 111 women; 88% Caucasian),
+  age 51 +/- 13 years (18-73), weight 77 +/- 15 kg (41-141), studied up to
+  6 months after transplantation on cyclosporine (Neoral) + prednisolone +
+  mycophenolate sodium; 6,800 whole-blood concentrations measured by
+  fluorescence polarization immunoassay (FPIA).
+* **Everolimus** -- 97 stable patients (62 men, 35 women; 86% Caucasian),
+  age 51 +/- 13 years (22-71), weight 79 +/- 15 kg (50-129), studied 6-24
+  months after transplantation on everolimus (Certican) + prednisolone
+  duotherapy; 1,807 concentrations measured by LC-MS/MS or FPIA.
+* **Tacrolimus** -- 101 patients (56 men, 45 women; 77% Caucasian), age
+  51 +/- 14 years (15-77), weight 76 +/- 14 kg (40-114), studied at the
+  first two monitoring occasions after transplantation (median 2 weeks) on
+  tacrolimus (Prograft) + prednisolone + mycophenolate mofetil; 921
+  concentrations measured by LC-MS/MS.
+
+Dosing was twice daily and titrated to AUC0-12h targets. The genotype
+distributions are in Table 2. The same information is available
+programmatically, e.g. `readModelDb("Moes_2014_tacrolimus")$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The table
+collects them. "Table 4" is the 'Final model' column of Table 4; "CS" is the
+supplementary NONMEM control stream of the same drug.
+
+| Model | Parameter | Value | Source |
+|-------|-----------|-------|--------|
+| cyclosporine | `lka` | log(2.16) 1/h | Table 4 Ka |
+| cyclosporine | `lcl` | log(15.6) L/h | Table 4 CL/F |
+| cyclosporine | `lvc` | log(56) L | Table 4 Vc/F |
+| cyclosporine | `lq` | log(13) L/h | Table 4 Q/F |
+| cyclosporine | `lvp` | log(90.4) L | Table 4 Vp/F |
+| cyclosporine | `lfdepot` | fixed(log(0.5)) | Table 4 'F (fixed)'; CS `$THETA (.5 FIX)` |
+| cyclosporine | `e_wt_cl`, `e_wt_vc` | 0.3, 0.61 | Table 4 'BW on CL/F', 'BW on Vc/F'; CS `(BW/76)**THETA` |
+| cyclosporine | `e_snp_cyp3a4_rs35599367_cl` | -0.15 | Table 4 'CYP3A4\*22 on CL/F'; CS `TVCL*(1+COV1)` |
+| cyclosporine | `e_pred_dose_high_fdepot` | -0.12 | Table 4 'DDPR >= 20 mg' (F); CS `TVF1` |
+| cyclosporine | `e_pred_dose_high_ka` | -0.45 | Table 4 'DDPR >= 20 mg' (Ka); CS `TVKA` |
+| cyclosporine | `etalka`, `etalcl`, `etalvc` | 49%, 22.6%, 42.3% CV | Table 4 IIV |
+| cyclosporine | `etaiov_lfdepot_1`...`_5` | 21.7% CV | Table 4 IOV F; CS five `$OMEGA BLOCK(1)` (SAME) |
+| cyclosporine | `expSd` | 0.297 | Table 4 'sigma1 (additive error)'; CS `Y = LOG(F) + ERR(1)` |
+| cyclosporine | transit compartment | depot -> transit -> central at ka | Figure 1; CS ADVAN5 `K14 = KA`, `K42 = K14` |
+| everolimus | `lka` | log(7) 1/h | Table 4 Ka |
+| everolimus | `lcl` | log(16.7) L/h | Table 4 CL/F |
+| everolimus | `lvc` | log(140) L | Table 4 Vc/F |
+| everolimus | `lq` | log(43.1) L/h | Table 4 Q/F |
+| everolimus | `lvp` | log(343) L | Table 4 Vp/F |
+| everolimus | `ltlag` | log(0.71) h | Table 4 Lagtime |
+| everolimus | `lfdepot` | fixed(log(1)) | Table 4 'F (fixed)'; CS `$THETA 1 FIXED` |
+| everolimus | `e_ibw_vc` | -0.96 | Table 4 'IBW on Vc/F'; CS `(65.75/IWT)**THETA(9)` |
+| everolimus | `e_dose_everolimus_cl` | 0.34 | Table 4 'Dose CL/F (TDM effect)'; CS `(DOSE/2.5)**THETA(8)` |
+| everolimus | `etalcl`, `etalvc`, `etalka` | 28.9%, 30.6%, 111% CV | Table 4 IIV |
+| everolimus | `etaiov_lka_1`...`_4` | 127.3% CV | Table 4 IOV Ka; CS four `$OMEGA BLOCK(1)` (SAME) |
+| everolimus | `etaiov_lfdepot_1`...`_4` | 26.3% CV | Table 4 IOV F; CS four `$OMEGA BLOCK(1)` (SAME) |
+| everolimus | `propSd_Cc_lcms` | 0.145 | Table 4 'sigma1 (proportional error) LCMS' |
+| everolimus | `propSd_Cc_immuno`, `addSd_Cc_immuno` | 0.066, 1.06 ug/L | Table 4 'sigma2' and 'sigma3' FPIA; CS `$ERROR` by DVID |
+| tacrolimus | `lka` | log(0.55) 1/h | Table 4 Ka |
+| tacrolimus | `lcl` | log(6.27) L/h | Table 4 CL/F |
+| tacrolimus | `lvc` | log(25.5) L | Table 4 Vc/F |
+| tacrolimus | `lq` | log(21) L/h | Table 4 Q/F |
+| tacrolimus | `lvp` | fixed(log(500)) L | Table 4 'Vp/F (fixed)'; CS `$THETA 500 FIXED` |
+| tacrolimus | `ltlag` | log(0.81) h | Table 4 Lagtime |
+| tacrolimus | `lfdepot` | fixed(log(0.23)) | Table 4 'F (fixed)'; CS `$THETA 0.23 FIXED` |
+| tacrolimus | `e_cyp3a5_expr_cl` | 0.52 | Table 4 'CYP3A5\*3 on CL/F'; CS `THETA(3)*(1+COV1)` |
+| tacrolimus | `e_hct_cl` | -0.587 | Table 4 'HTC on CL/F'; CS `(HT/0.341)**THETA(10)` |
+| tacrolimus | `e_pred_dose_low_fdepot` | 0.314 | Table 4 'DDPR <= 25 mg'; CS `F1 = ...*(1+COV2)` |
+| tacrolimus | `etalcl`, `etalvc`, `etalfdepot` | 39.1%, 124.9%, 39.2% CV | Table 4 IIV |
+| tacrolimus | `etaiov_lfdepot_1`, `_2` | 29.3% CV | Table 4 IOV F; CS two `$OMEGA BLOCK(1)` (SAME) |
+| tacrolimus | `propSd` | 0.174 | Table 4 'sigma1 (proportional error)' |
+
+# Virtual cohort and simulation design
+
+The original data are not public. Every subject below is simulated at
+steady state on twice-daily dosing (a single `ss = 1`, `ii = 12` dose
+record) and observed densely over the following 12-hour interval. Each
+subject stays on one occasion (`OCC = 1`) and keeps its covariates constant,
+so no dose is paired with a different record's covariates.
+
+Two kinds of subject are used:
+
+* **Reference patients** (typical values, random effects zeroed) at the
+  Table 1 mean per-administration dose of each drug: cyclosporine 177 mg
+  (76 kg, CYP3A4\*22 non-carrier, prednisolone 10 mg/day), everolimus
+  2.49 mg (ideal body weight 65.75 kg, so `DOSE_EVEROLIMUS_MGD` = 4.98) and
+  tacrolimus 4.2 mg (CYP3A5 nonexpresser, hematocrit 34.1%) at prednisolone
+  10 mg/day (<= 25, low dose) and 30 mg/day (> 25, high dose).
+* **Stochastic cohorts** of 200 subjects per drug, with covariates drawn
+  from the Table 1 / Table 2 summaries (normal distributions redrawn into
+  the reported or +/- 2.5 SD ranges; genotype carriage at the cohort
+  frequencies), all at prednisolone 10 mg/day and the Table 1 mean dose.
+
+```{r helpers}
+# Build one steady-state twice-daily dose plus a 0-12 h observation grid per
+# subject. covs is a data.frame with one row per subject (column id) holding
+# that model's covariates.
+make_ss_events <- function(covs, amt, obs_times = seq(0, 12, by = 0.05)) {
+  dose <- data.frame(
+    id = covs$id, time = 0, evid = 1L, amt = amt, ii = 12, ss = 1L,
+    cmt = "depot"
+  )
+  obs <- data.frame(
+    id = rep(covs$id, each = length(obs_times)),
+    time = rep(obs_times, times = nrow(covs)),
+    evid = 0L, amt = 0, ii = 0, ss = 0L, cmt = "central"
+  )
+  ev <- rbind(dose, obs)
+  ev <- dplyr::left_join(ev, covs, by = "id")
+  ev[order(ev$id, ev$time, -ev$evid), ]
+}
+
+# Normal draws redrawn (not clamped) until they fall inside [lo, hi].
+rnorm_band <- function(n, mean, sd, lo, hi) {
+  x <- stats::rnorm(n, mean, sd)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- stats::rnorm(sum(bad), mean, sd)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+```
+
+```{r models}
+mod_csa <- readModelDb("Moes_2014_cyclosporine")
+mod_evr <- readModelDb("Moes_2014_everolimus")
+mod_tac <- readModelDb("Moes_2014_tacrolimus")
+```
+
+## Reference patients (typical values)
+
+```{r typical}
+dose_mg <- c(cyclosporine = 177, everolimus = 2.49, tacrolimus = 4.2)
+
+ref_csa <- data.frame(
+  id = 1L, WT = 76, SNP_CYP3A4_RS35599367 = 0L, PRED_DOSE = 10, OCC = 1L
+)
+ref_evr <- data.frame(
+  id = 1L, IBW = 65.75, DOSE_EVEROLIMUS_MGD = 2 * dose_mg[["everolimus"]],
+  IMMUNOASSAY = 0L, OCC = 1L
+)
+ref_tac <- data.frame(
+  id = 1:2, CYP3A5_EXPR = 0L, HCT = 34.1, PRED_DOSE = c(10, 30), OCC = 1L
+)
+
+solve_typical <- function(mod, covs, amt, drug) {
+  ev <- make_ss_events(covs, amt)
+  out <- rxode2::rxSolve(
+    rxode2::zeroRe(mod),
+    events = ev, addlKeepsCov = FALSE, keep = setdiff(names(covs), "id")
+  ) |>
+    as.data.frame()
+  # rxSolve() drops the id column when the events hold a single subject.
+  if (!"id" %in% names(out)) out$id <- covs$id[1]
+  dplyr::mutate(out, drug = drug)
+}
+
+typ_csa <- solve_typical(mod_csa, ref_csa, dose_mg[["cyclosporine"]], "cyclosporine")
+typ_evr <- solve_typical(mod_evr, ref_evr, dose_mg[["everolimus"]], "everolimus")
+typ_tac <- solve_typical(mod_tac, ref_tac, dose_mg[["tacrolimus"]], "tacrolimus") |>
+  dplyr::mutate(drug = ifelse(PRED_DOSE <= 25, "tacrolimus, pred 10 mg/day", "tacrolimus, pred 30 mg/day"))
+
+typ <- dplyr::bind_rows(
+  dplyr::select(typ_csa, id, time, Cc, cl, fdepot, drug),
+  dplyr::select(typ_evr, id, time, Cc, cl, fdepot, drug),
+  dplyr::select(typ_tac, id, time, Cc, cl, fdepot, drug)
+)
+```
+
+```{r typical-plot, fig.width = 8, fig.height = 3.5}
+ggplot(typ, aes(time, Cc, colour = drug)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = "Whole-blood concentration (ug/L)",
+    colour = NULL,
+    title = "Typical steady-state profiles at the Table 1 mean doses"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Stochastic cohorts
+
+```{r cohort}
+rxode2::rxSetSeed(20141L)
+set.seed(20141L)
+n_sub <- 200L
+
+coh_csa <- data.frame(
+  id = seq_len(n_sub),
+  WT = rnorm_band(n_sub, 77, 15, 41, 141),
+  SNP_CYP3A4_RS35599367 = stats::rbinom(n_sub, 1, 34 / 298),
+  PRED_DOSE = 10,
+  OCC = 1L
+)
+coh_evr <- data.frame(
+  id = seq_len(n_sub),
+  IBW = rnorm_band(n_sub, 67, 8, 67 - 2.5 * 8, 67 + 2.5 * 8),
+  DOSE_EVEROLIMUS_MGD = 2 * dose_mg[["everolimus"]],
+  IMMUNOASSAY = 0L,
+  OCC = 1L
+)
+coh_tac <- data.frame(
+  id = seq_len(n_sub),
+  CYP3A5_EXPR = stats::rbinom(n_sub, 1, 22 / 101),
+  HCT = rnorm_band(n_sub, 34, 4, 34 - 2.5 * 4, 34 + 2.5 * 4),
+  PRED_DOSE = 10,
+  OCC = 1L
+)
+
+obs_grid <- c(0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12)
+solve_cohort <- function(mod, covs, amt, drug) {
+  ev <- make_ss_events(covs, amt, obs_times = obs_grid)
+  rxode2::rxSolve(mod, events = ev, addlKeepsCov = FALSE) |>
+    as.data.frame() |>
+    dplyr::mutate(drug = drug)
+}
+
+sim_coh <- dplyr::bind_rows(
+  solve_cohort(mod_csa, coh_csa, dose_mg[["cyclosporine"]], "cyclosporine") |>
+    dplyr::select(id, time, Cc, sim, drug),
+  solve_cohort(mod_evr, coh_evr, dose_mg[["everolimus"]], "everolimus") |>
+    dplyr::select(id, time, Cc, sim, drug),
+  solve_cohort(mod_tac, coh_tac, dose_mg[["tacrolimus"]], "tacrolimus") |>
+    dplyr::select(id, time, Cc, sim, drug)
+)
+stopifnot(!anyNA(sim_coh$Cc), all(sim_coh$Cc > 0))
+```
+
+# Replicate published figures
+
+## Figure 3 -- concentration-time percentiles
+
+Figure 3 of the paper shows prediction-corrected VPCs (10th, 50th and 90th
+percentiles) over the 0-12 h dosing interval. The prediction correction
+removes the between-patient dose differences that therapeutic drug
+monitoring produced, so the bands below -- simulated at one fixed dose per
+drug with the model's full between-subject and residual variability -- are a
+visual analogue of the figure, not a reproduction of it. The published
+medians run from about 200-300 ug/L (trough) to about 1,000 ug/L (peak) for
+cyclosporine, about 10 to 20 ug/L for everolimus and about 12 to 20 ug/L for
+tacrolimus.
+
+```{r figure-3, fig.width = 8, fig.height = 3.5}
+pct <- sim_coh |>
+  dplyr::group_by(drug, time) |>
+  dplyr::summarise(
+    p10 = stats::quantile(sim, 0.10),
+    p50 = stats::quantile(sim, 0.50),
+    p90 = stats::quantile(sim, 0.90),
+    .groups = "drop"
+  )
+
+ggplot(pct, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue4") +
+  facet_wrap(~drug, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = "Time after administration (h)",
+    y = "Whole-blood concentration (ug/L)",
+    title = "Simulated 10th, 50th and 90th percentiles at steady state",
+    caption = "Visual analogue of Figure 3 of Moes 2014 (n = 200 per drug)."
+  ) +
+  theme_bw()
+```
+
+## Genotype effects on clearance (Table 3 and Figure 2)
+
+The packaged models carry the final-model genotype effects. The ratio of
+typical clearance between genotype groups is compared below with the
+univariate effects of Table 3 (which differ slightly because the final model
+estimated them jointly with the other covariates).
+
+```{r genotype-cl}
+geno <- dplyr::bind_rows(
+  solve_typical(
+    mod_csa,
+    data.frame(id = 1:2, WT = 76, SNP_CYP3A4_RS35599367 = c(0L, 1L), PRED_DOSE = 10, OCC = 1L),
+    dose_mg[["cyclosporine"]], "cyclosporine"
+  ) |>
+    dplyr::filter(time == 0) |>
+    dplyr::transmute(drug, group = ifelse(SNP_CYP3A4_RS35599367 == 1, "CYP3A4*22 carrier", "CYP3A4*1/*1"), cl),
+  solve_typical(
+    mod_tac,
+    data.frame(id = 1:2, CYP3A5_EXPR = c(0L, 1L), HCT = 34.1, PRED_DOSE = 10, OCC = 1L),
+    dose_mg[["tacrolimus"]], "tacrolimus"
+  ) |>
+    dplyr::filter(time == 0) |>
+    dplyr::transmute(drug, group = ifelse(CYP3A5_EXPR == 1, "CYP3A5*1 carrier", "CYP3A5*3/*3"), cl)
+)
+
+geno_tab <- geno |>
+  dplyr::group_by(drug) |>
+  dplyr::mutate(pct_vs_ref = 100 * (cl / cl[1] - 1)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(table3 = c(0, -14.5, 0, 53))
+
+geno_tab |>
+  dplyr::rename(
+    "Drug" = drug, "Genotype" = group, "Typical CL (L/h)" = cl,
+    "Model % vs reference" = pct_vs_ref, "Table 3 univariate %" = table3
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical clearance by genotype (reference subject).")
+
+# Structural: the genotype contrasts are the Table 4 coefficients.
+stopifnot(
+  abs(geno_tab$pct_vs_ref[2] - (-15)) < 1e-6,
+  abs(geno_tab$pct_vs_ref[4] - 52) < 1e-6
+)
+```
+
+# PKNCA validation
+
+## Steady-state AUC0-12 against the closed form
+
+At steady state the AUC over one dosing interval equals F x Dose / CL. The
+two sides use the same parameters, so only trapezoid error on the 0.05 h
+grid separates them.
+
+```{r nca-typical}
+typ_nca_in <- typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = drug)
+
+conc_typ <- PKNCA::PKNCAconc(typ_nca_in, Cc ~ time | treatment + id)
+dose_typ <- typ_nca_in |>
+  dplyr::filter(time == 0) |>
+  dplyr::distinct(treatment, id) |>
+  dplyr::mutate(
+    time = 0,
+    amt = unname(dose_mg[sub(",.*", "", treatment)])
+  )
+dose_obj_typ <- PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = 12, auclast = TRUE, cmax = TRUE, tmax = TRUE,
+  ctrough = TRUE
+)
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_typ, dose_obj_typ,
+  intervals = intervals,
+  options = list(auc.method = "linear")
+))
+nca_typ_res <- as.data.frame(nca_typ$result)
+
+closed <- typ |>
+  dplyr::filter(time == 0) |>
+  dplyr::mutate(
+    treatment = drug,
+    auclast = fdepot * unname(dose_mg[sub(",.*", "", drug)]) / cl * 1000
+  ) |>
+  dplyr::select(treatment, auclast)
+
+cmp_closed <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ_res,
+  reference = closed,
+  by = "treatment",
+  params = "auclast",
+  units = c(auclast = "ug*h/L"),
+  tolerance_pct = 1
+)
+knitr::kable(cmp_closed, caption = "Steady-state AUC0-12: PKNCA on the packaged models (Simulated) against F x Dose / CL (Reference).")
+
+gate_closed <- nca_typ_res |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(closed, by = "treatment") |>
+  dplyr::mutate(pct = 100 * (PPORRES / auclast - 1))
+stopifnot(nrow(gate_closed) == 4L, all(abs(gate_closed$pct) < 1))
+```
+
+## Comparison against the published exposure summary (Table 1)
+
+Table 1 reports the observed mean AUC0-12 and trough concentration in each
+cohort at the mean doses used above. The observed values come from
+dose-titrated patients with a mix of covariates, so the reference-patient
+values are expected to be close, not identical. For tacrolimus the prednisolone
+dose of the Table 1 visits is not reported; the two reference patients
+bracket it.
+
+```{r nca-table1}
+table1 <- data.frame(
+  treatment = c("cyclosporine", "everolimus", "tacrolimus, pred 10 mg/day", "tacrolimus, pred 30 mg/day"),
+  auclast = c(5648, 150, 170, 170),
+  ctrough = c(219, 9.3, 10.8, 10.8)
+)
+cmp_t1 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ_res,
+  reference = table1,
+  by = "treatment",
+  params = c("auclast", "ctrough"),
+  units = c(auclast = "ug*h/L", ctrough = "ug/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_t1, caption = "Reference-patient steady-state AUC0-12 and trough (Simulated) against the Table 1 cohort means (Reference).")
+if (!is.null(attr(cmp_t1, "footnote"))) cat(attr(cmp_t1, "footnote"), "\n")
+
+auc_typ <- nca_typ_res |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(treatment, PPORRES)
+auc_of <- function(trt) auc_typ$PPORRES[auc_typ$treatment == trt]
+stopifnot(
+  # A mis-transcribed CL, F or unit moves these by tens of percent.
+  abs(auc_of("cyclosporine") / 5648 - 1) < 0.05,
+  abs(auc_of("everolimus") / 150 - 1) < 0.05,
+  # The tacrolimus cohort mean lies between the high- and low-prednisolone
+  # reference patients.
+  auc_of("tacrolimus, pred 30 mg/day") < 170,
+  auc_of("tacrolimus, pred 10 mg/day") > 170
+)
+```
+
+The cyclosporine and everolimus reference patients reproduce the Table 1
+mean AUC0-12 within a few percent. The tacrolimus Table 1 mean (170 ug\*h/L)
+falls between the high- and low-prednisolone reference patients; Table 1
+pools CYP3A5 expressers (lower AUC) with nonexpressers. The trough rows
+differ more because Table 1 averages observed pre-dose concentrations of
+titrated patients, while the reference patient shows the model's trough at
+one dose. The cyclosporine reference trough is about 11% and the everolimus
+trough about 6% below the cohort mean, and the two tacrolimus reference
+troughs bracket it. The simulated cohort medians in the Figure 3 analogue
+(cyclosporine about 200 ug/L at trough and 1,000 ug/L at 1 h, everolimus about
+9 and 20 ug/L, tacrolimus about 11 and 22 ug/L) sit on the published medians.
+
+# Assumptions and deviations
+
+* **CV% to variance.** Table 4 reports between-subject and inter-occasion
+  variability as CV%. The variances are `log(1 + CV^2)`, the convention of
+  this library (and of the same group's `Moes_2016_tacrolimus`). If the
+  authors' CV% was `sqrt(omega^2)`, the large terms (everolimus IIV and IOV
+  on ka, tacrolimus IIV on Vc) would have larger variances than encoded.
+* **Residual-error scale.** The proportional errors in Table 4 are in percent
+  and are encoded as fractions (14.5% -> 0.145). The cyclosporine additive
+  error on log-transformed concentrations (0.297) is taken to be a standard
+  deviation, consistent with the other residual rows of the same table
+  (which are SD-scale percentages) and with the control stream's initial
+  variance 0.0754 (SD 0.275); it is encoded as `lnorm(expSd)`.
+* **Unreported covariances.** The control streams estimate a CL-Vc
+  covariance (cyclosporine, everolimus) and a CL-Vc-F covariance block
+  (tacrolimus). The paper reports only the variances, so the models are
+  diagonal.
+* **Cyclosporine week-specific bioavailability terms.** The cyclosporine
+  control stream contains three further bioavailability terms tied to
+  visit weeks 21, 39 and 26 (THETA(10)-THETA(12)). They are absent from the
+  final covariate list in the Results and from Table 4, and weeks 21 and 39
+  are not visits of the cyclosporine study, so the model follows the
+  published final model and omits them.
+* **Tacrolimus prednisolone threshold.** The Results text says "prednisolone
+  dose >= 25 mg on F", while Table 4 ('DDPR <= 25 mg') and the control
+  stream (PREDGROUP 1 = '>25 mg', effect when PREDGROUP > 1) put 25 mg in
+  the low-dose group. The model follows Table 4 and the control stream:
+  bioavailability is 31.4% higher at `PRED_DOSE <= 25`.
+* **Everolimus dose effect.** The control stream uses the per-administration
+  dose, `(DOSE/2.5)^0.34`. The canonical covariate is the daily dose, so for
+  the twice-daily regimen the model uses `(DOSE_EVEROLIMUS_MGD / 5)^0.34`.
+  The paper attributes the effect to dose titration under therapeutic drug
+  monitoring; it is not a nonlinear elimination process.
+* **Occasions.** `OCC` indexes the occasions of the control streams
+  (cyclosporine: visit weeks 1, 2, 6, 12, 26; everolimus: weeks 32, 52, 78,
+  104; tacrolimus: the first two monitoring occasions). The simulations here
+  keep each subject on one occasion with constant covariates and pass
+  `addlKeepsCov = FALSE` explicitly, so each lagged dose takes the
+  covariates of its own interval.
+* **Hematocrit units.** The tacrolimus control stream uses hematocrit as a
+  fraction (reference 0.341); the canonical `HCT` column is in percent, so
+  the reference is 34.1%.
+* **Units.** Doses are in mg and concentrations in ug/L; each model reports
+  `Cc = central / vc * 1000`. The cyclosporine control stream's `S2 = V2/1000`
+  with dose in mg is the same scaling.
+* **Virtual covariates.** Ideal body weight and hematocrit have no reported
+  range, so the cohort draws are redrawn into +/- 2.5 SD of the Table 1
+  mean. All cohort subjects take prednisolone 10 mg/day (the maintenance
+  dose of the protocols).

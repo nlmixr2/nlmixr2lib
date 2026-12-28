@@ -1,0 +1,19 @@
+names:
+- STUDY_NCT04995029
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject belongs to NCT04995029, the 2021-2024 randomised double-blind
+  study of monthly extended-release buprenorphine (BUP-XR) 100 mg vs 300 mg maintenance
+  in adults with opioid use disorder and high-risk opioid use (US and Canada); 0 =
+  the 2015-2016 pivotal phase 3 study NCT02357901. Subject-level (time-fixed).
+reference_category: 0 (NCT02357901, Lohmer 2026 'Study 1').
+example_models:
+- Lohmer_2026_buprenorphine_opioidUse.R
+- Lohmer_2026_buprenorphine_craving.R
+notes: Auto-approved member of the `STUDY_<id>` family. The study term stands for
+  a more severe, fentanyl-exposed population with slower response rather than a design
+  difference alone, so setting it to 1 for a simulated population is a statement about
+  that population.
+gloss: canonical for the BUP-XR high-risk fentanyl-era study NCT04995029 indicator
+section: In-vitro signaling-network perturbation inputs
