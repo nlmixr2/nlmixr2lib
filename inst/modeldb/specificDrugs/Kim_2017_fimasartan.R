@@ -77,7 +77,7 @@ Kim_2017_fimasartan <- function() {
     lq    <- log(3.40);    label("Apparent inter-compartmental clearance Q/F (L/h)")                                   # Kim 2017 Table 2: Q = 3.40 L/h, RSE 12.4 %
     ld2   <- log(0.583);   label("Virtual duration of the zero-order absorption arm D2 (h)")                           # Kim 2017 Table 2: D2 = 0.583 h, RSE 9.8 %
     ltlag  <- log(2.0);     label("Absorption lag time of the first-order arm LAG (h)")                                 # Kim 2017 Table 2: LAG = 2.0 h, bootstrap median 2.0 (1.4-2.5); RSE 0.1 % in the table appears to be a typo given the bootstrap CI -- see vignette Errata
-    logitalpha <- qlogis(0.642); label("Logit of the proportionality constant alpha for the zero-order absorption fraction; F2 = alpha * F (unitless)")  # Kim 2017 Table 2: alpha = 0.642, RSE 7.4 % -- bounded to [0,1] via logit so the simulated zero-order fraction respects 0 <= F2/F <= 1
+    logitf_zero_order <- qlogis(0.642); label("Logit of the proportionality constant alpha for the zero-order absorption fraction; F2 = alpha * F (unitless)")  # Kim 2017 Table 2: alpha = 0.642, RSE 7.4 % -- bounded to [0,1] via logit so the simulated zero-order fraction respects 0 <= F2/F <= 1
 
     # Bioavailability anchor and hepatic-impairment increments. F (total)
     # = 0.18 (healthy, fixed) + IL1 * HEPIMP_MILD + IL2 * HEPIMP_MODSEV.
@@ -102,7 +102,7 @@ Kim_2017_fimasartan <- function() {
     etalcl       ~ log(1 + 0.399^2)    # Kim 2017 Table 2: omega_CL/F = 39.9 % CV, RSE 15.8 %
     etalvc       ~ log(1 + 1.214^2)    # Kim 2017 Table 2: omega_V2/F = 121.4 % CV, RSE 41.3 %
     etalka       ~ log(1 + 0.635^2)    # Kim 2017 Table 2: omega_Ka  = 63.5 % CV, RSE 18.0 %
-    etalogitalpha ~ log(1 + 0.695^2)   # Kim 2017 Table 2: omega_alpha = 69.5 % CV, RSE 43.8 %
+    etalogitf_zero_order ~ log(1 + 0.695^2)   # Kim 2017 Table 2: omega_alpha = 69.5 % CV, RSE 43.8 %
 
     # Residual error -- Kim 2017 Table 2 (proportional + small fixed
     # additive). The additive component is reported as 'fix' (held at
@@ -186,13 +186,13 @@ Kim_2017_fimasartan <- function() {
     q     <- exp(lq)
     d2    <- exp(ld2)
     lag_t <- exp(ltlag)
-    alpha <- expit(logitalpha + etalogitalpha)
+    f_zero_order <- expit(logitf_zero_order + etalogitf_zero_order)
 
     # Total relative bioavailability and the split into first-order
     # (depot) and zero-order (central infusion) fractions.
     f_total <- fhealthy + il1 * HEPIMP_MILD + il2 * HEPIMP_MODSEV
-    f1      <- (1 - alpha) * f_total
-    f2      <- alpha       * f_total
+    f1      <- (1 - f_zero_order) * f_total
+    f2      <- f_zero_order       * f_total
 
     # ====================================================================
     # PK ODE system -- 2-compartment with parallel mixed absorption

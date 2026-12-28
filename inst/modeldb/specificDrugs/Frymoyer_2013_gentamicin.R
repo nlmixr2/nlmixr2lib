@@ -1,11 +1,15 @@
 Frymoyer_2013_gentamicin <- function() {
-  description <- "One-compartment IV population PK model for gentamicin in 29 term neonates with hypoxic ischemic encephalopathy (HIE) receiving therapeutic hypothermia (Frymoyer 2013), with fixed allometric birth-weight scaling (exponent 0.75 on CL, 1 on Vc, reference 3.3 kg) and a power effect of serum creatinine on PNA day 1 on CL (reference 0.9 mg/dL)."
+  description <- "One-compartment IV population PK model for gentamicin in 29 term neonates with hypoxic ischemic encephalopathy (HIE) receiving therapeutic hypothermia (Frymoyer 2013), with fixed allometric birth-weight scaling (exponent 0.75 on CL, 1 on Vc, reference 3.3 kg) and a power effect of serum creatinine on PNA day 1 on CL (reference 1 mg/dL)."
   reference <- paste(
     "Frymoyer A, Meng L, Bonifacio SL, Verotta D, Guglielmo BJ.",
     "Gentamicin pharmacokinetics and dosing in neonates with hypoxic ischemic",
     "encephalopathy receiving hypothermia.",
     "Pharmacotherapy. 2013;33(7):718-726.",
     "doi:10.1002/phar.1263.",
+    "The CL equation is reprinted in Frymoyer A, Lee S, Bonifacio SL, et al.",
+    "Every 36-h gentamicin dosing in neonates with hypoxic-ischemic",
+    "encephalopathy receiving hypothermia. J Perinatol. 2013;33(10):778-782.",
+    "doi:10.1038/jp.2013.59.",
     sep = " "
   )
   vignette <- "Frymoyer_2013_gentamicin"
@@ -43,12 +47,16 @@ Frymoyer_2013_gentamicin <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject (a single SCr value drawn on PNA day 1).",
-        "Reference 0.9 mg/dL is the cohort median (Table 1 IQR 0.8-1.2 mg/dL).",
-        "Enters CL as a power effect (CREAT/0.9)^e_creat_cl with",
-        "e_creat_cl = -0.566 so that higher SCr lowers CL. Cross-check from",
-        "Results: 'a typical neonate with SCr 1.4 mg/dL had a clearance 27%",
-        "lower than a neonate with SCr 0.8 mg/dL' = (1.4/0.8)^-0.566 = 0.729,",
-        "i.e. 27.1% lower (Results 'Population Pharmacokinetic Analysis')."
+        "Enters CL as a power effect (CREAT/1 mg/dL)^e_creat_cl with",
+        "e_creat_cl = -0.566, as printed in the Table 2 footnote equation",
+        "CL (L/h) = 0.111 x (Birthweight/3.3 kg)^0.75 x (1/Cr, mg/dl)^0.566",
+        "and reprinted in Frymoyer 2013 J Perinatol Methods. The reference",
+        "is therefore 1 mg/dL, not the cohort median 0.9 mg/dL (Table 1 IQR",
+        "0.8-1.2): the Discussion gives CL = 0.118 L/h (0.036 L/h/kg) for",
+        "the typical neonate with BW 3.3 kg and SCr 0.9 mg/dL, which is",
+        "0.111 x (1/0.9)^0.566 = 0.1178 L/h. Results cross-check: 'a typical",
+        "neonate with SCr 1.4 mg/dL had a clearance 27% lower than a neonate",
+        "with SCr 0.8 mg/dL' = (1.4/0.8)^-0.566 = 0.729, i.e. 27.1% lower."
       ),
       source_name = "SCr"
     )
@@ -160,10 +168,10 @@ Frymoyer_2013_gentamicin <- function() {
   )
 
   ini({
-    # Structural PK parameters (Frymoyer 2013 Table 2 'Final Model' column),
-    # reported at the typical neonate body weight 3.3 kg and SCr 0.9 mg/dL.
-    # All log-transformed.
-    lcl <- log(0.111); label("Clearance at reference BW = 3.3 kg, SCr = 0.9 mg/dL (L/h)") # Frymoyer 2013 Table 2 final-model 'Typical Value of CL' = 0.111 L/h (RSE 4.2%)
+    # Structural PK parameters (Frymoyer 2013 Table 2 'Final Model' column).
+    # Per the Table 2 footnote equation, 0.111 L/h is CL at BW 3.3 kg and
+    # SCr 1 mg/dL. All log-transformed.
+    lcl <- log(0.111); label("Clearance at reference BW = 3.3 kg, SCr = 1 mg/dL (L/h)") # Frymoyer 2013 Table 2 final-model 'Typical Value of CL' = 0.111 L/h (RSE 4.2%); reference per Table 2 footnote equation
     lvc <- log(1.56);  label("Volume of distribution at reference BW = 3.3 kg (L)")        # Frymoyer 2013 Table 2 final-model 'V' = 1.56 L (RSE 4.7%)
 
     # Allometric birth-weight exponents. Frymoyer 2013 Methods 'Population
@@ -174,13 +182,12 @@ Frymoyer_2013_gentamicin <- function() {
     e_wt_birth_cl <- fixed(0.75); label("Allometric birth-weight exponent on CL (unitless)") # Frymoyer 2013 Methods: BW exponent on CL fixed at 0.75
     e_wt_birth_vc <- fixed(1.0);  label("Allometric birth-weight exponent on Vc (unitless)")  # Frymoyer 2013 Methods: BW exponent on V fixed at 1
 
-    # Power effect of serum creatinine (PNA day 1) on CL, centred on the
-    # cohort median 0.9 mg/dL. Table 2 prints the exponent magnitude (0.566)
-    # while the direction is conveyed by the Results narrative: 'a typical
+    # Power effect of serum creatinine (PNA day 1) on CL. The Table 2
+    # footnote prints the term as (1/Cr)^0.566, i.e. (CREAT/1)^-0.566,
+    # so higher SCr lowers CL; the Results narrative agrees ('a typical
     # neonate with SCr 1.4 mg/dL had a clearance 27% lower than a neonate
-    # with SCr 0.8 mg/dL'. (1.4/0.8)^(-0.566) = 0.729 -> 27.1% lower, so
-    # the model exponent applied to (CREAT/0.9) is -0.566.
-    e_creat_cl <- -0.566; label("Power exponent of (CREAT/0.9 mg/dL) on CL (unitless)")    # Frymoyer 2013 Table 2 final-model 'Exponent accounting for SCr effect on CL' = 0.566 (RSE 21.9%); sign assigned per Results narrative
+    # with SCr 0.8 mg/dL': (1.4/0.8)^(-0.566) = 0.729).
+    e_creat_cl <- -0.566; label("Power exponent of (CREAT/1 mg/dL) on CL (unitless)")    # Frymoyer 2013 Table 2 final-model 'Exponent accounting for SCr effect on CL' = 0.566 (RSE 21.9%); sign from the footnote term (1/Cr)^0.566
 
     # Inter-individual variability (Frymoyer 2013 Table 2 final-model
     # 'Inter-individual variability of CL, %CV' = 16.1%). Reported as
@@ -199,11 +206,10 @@ Frymoyer_2013_gentamicin <- function() {
   })
 
   model({
-    # ----- Derived covariate terms (centred on cohort medians) -----
-    # BW reference 3.3 kg (typical neonate per Abstract and Discussion;
-    # cohort median 3.32 kg per Table 1). CREAT reference 0.9 mg/dL
-    # (cohort median per Table 1 IQR 0.8-1.2).
-    f_creat_cl <- (CREAT / 0.9) ^ e_creat_cl
+    # ----- Derived covariate terms -----
+    # References from the Table 2 footnote equation: BW 3.3 kg, SCr
+    # 1 mg/dL (the SCr term is printed as (1/Cr)^0.566).
+    f_creat_cl <- (CREAT / 1) ^ e_creat_cl
 
     # ----- Individual PK parameters -----
     cl <- exp(lcl + etalcl) * (WT_BIRTH / 3.3) ^ e_wt_birth_cl * f_creat_cl

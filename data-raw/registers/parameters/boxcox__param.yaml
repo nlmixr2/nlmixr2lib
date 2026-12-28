@@ -1,0 +1,29 @@
+kind: pattern
+pattern:
+- boxcox_<param>
+type: paper-named-param
+role: Estimated shape parameter (lambda) of a Box-Cox transformation applied to the
+  *interindividual* random effect of `<param>`, used when a paper reports that the
+  eta distribution deviates visibly from log-normal. Unitless and signed. Because
+  rxode2's `boxCox` attaches to the residual-error model and cannot be applied to
+  an eta, the transform is written out explicitly in `model` in the Petersson (2009)
+  form `phi_<param> <- (exp(eta<param>)^lambda - 1) / lambda`, followed by `<param>
+  <- exp(l<param> + phi_<param>)`. A Box-Cox shape is a structural THETA, so it belongs
+  in `ini` (wrapped in `fixed` only when the paper fixed it).
+source_aliases:
+- alias: LAMBDA
+  note: '`LAMBDA`, `SHAPE` -- common NONMEM `$THETA` labels for the same quantity.'
+  from: bullet
+example_models:
+- Siebinga_2024_lu177psmaIT.R
+- Agergaard_2025_tacrolimus.R
+- Tanneau_2020_bedaquiline.R
+notes: Name the entry after the parameter whose eta is transformed, spelled as that
+  parameter appears in `ini()`, so `boxcox_lkgrow` transforms `etalkgrow`. **Distinct
+  from `lambda_<output>`** -- e.g. `lambda_ca125` in `Wilbaux_2014_ovarianCancer_ca125.R`,
+  which is a Box-Cox transform of the *residual error*, declared through `rxode2::boxCox()`
+  inside the error model and carried in the `paper_specific_residual_sds` metadata
+  field. That mechanism cannot express an eta transform, which is why this separate
+  canonical exists; do not conflate the two.
+gloss: canonical Box-Cox shape parameter for an interindividual random-effect distribution
+section: Nested (multi-level) random effects

@@ -1,0 +1,33 @@
+names:
+- CP_PROPOFOL_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous plasma concentration of propofol, supplied directly as
+  a time-varying covariate column rather than computed from a coupled PK model. Used
+  in PD-only anaesthesia models fitted against the plasma concentration that a target-controlled-infusion
+  (TCI) controller predicted from its embedded PK model (typically Schnider 1998),
+  when propofol was never assayed.
+source_aliases:
+- alias: CPropo
+  note: '`CPropo` -- Garraza-Obaldia 2024 Equation (3); the Schnider-predicted plasma
+    concentration.'
+  from: bullet
+example_models:
+- GarrazaObaldia_2024_propofol_remifentanil.R
+- Barbosa_2009_propofol_onpump.R
+- Barbosa_2009_propofol_offpump.R
+notes: 'Reference: enters as the concentration argument of an Emax expression. Set
+  to 0 before induction and after washout. Reference values observed: effect-site
+  TCI targets of about 0.8-5.1 ug/mL in Garraza-Obaldia 2024 (Table S1), against a
+  fitted C50 of 8.79 ug/mL for inhibition of MAP production. Specific scope; follows
+  the `CP_<drug>_<units>` precedent. Distinct from `CEFFECT` (an effect-site concentration,
+  which Garraza-Obaldia 2024 tested and rejected) and from `CONMED_PROPOFOL_CC` (a
+  *measured* propofol concentration acting as the perpetrator on another drug''s clearance).
+  The column may be either a model prediction (Garraza-Obaldia 2024, a TCI-controller
+  output that inherits the bias of whichever PK model the pump ran) or a direct assay
+  (Barbosa 2009, HPLC); record which, and the source PK model where predicted, in
+  `covariateData[[CP_PROPOFOL_UGML]]$notes`.'
+gloss: canonical for instantaneous predicted plasma propofol concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

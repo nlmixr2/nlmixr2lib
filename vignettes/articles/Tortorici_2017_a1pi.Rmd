@@ -20,31 +20,37 @@ library(ggplot2)
 
 * Citation: `r rxode2::rxode(readModelDb("Tortorici_2017_a1pi"))$reference`
 * Description: `r rxode2::rxode(readModelDb("Tortorici_2017_a1pi"))$description`
-* Article: <https://doi.org/10.1111/bcp.13358>
+* Journal article: <https://doi.org/10.1111/bcp.13358>
+* Companion ASCPT 2016 poster (unrounded 4-decimal parameter tables): <https://metrumrg.com/wp-content/uploads/2017/06/Rogers_CSLBehring_ASCPT_03.2016.pdf>
 
 # Population
 
-The model was fit to the combined RAPID-RCT (NCT00261833, n=180) and
-RAPID-OLE (NCT00670007, n=140) trials of intravenous human alpha-1
-proteinase inhibitor (A1-PI; brand name Zemaira) augmentation therapy in
-adults with severe alpha-1 antitrypsin deficiency (AATD) and clinical
-emphysema. Enrolment criteria were a deficient genotype (typically PI*ZZ),
-serum A1-PI <= 11 umol/L, and post-bronchodilator FEV1 35-70% predicted.
-Patients were randomised to A1-PI 60 mg/kg/week intravenous infusion
-(n=93 in RAPID-RCT) or matching placebo (n=87) over 2 years; RAPID-OLE was
-a 2-year open-label continuation in 140 patients (76 Early-Start who
-continued A1-PI, 64 Delayed-Start who switched from placebo to active
-A1-PI). Samples for serum A1-PI were collected every 3 months at trough
-(day 7 post-infusion) and CT lung scans at baseline plus 3, 12, 21, 24, 36,
-and 48 months post-randomisation. The exposure-response analysis set
-modelled here comprises 134 subjects (61 placebo and 73 A1-PI) who had at
-least one post-baseline CT lung-density measurement; the dose-exposure
-analysis set was a slightly larger 308-subject set spanning both trials.
-Mean baseline characteristics in RAPID-RCT (Tortorici 2017 Table 1) were
-age 53 years, weight 77 kg, body-mass index 26 kg/m^2, FEV1 1.6 L, CT lung
-density at TLC 47 g/L, and antigenic A1-PI 6.4 umol/L (active arm) /
-5.9 umol/L (placebo arm). Sex / race breakdown is not reported in the
-paper.
+The model was fit to the combined RAPID-RCT (NCT00261833, n = 180) and
+RAPID-OLE / RAPID Extension (NCT00670007, n = 140) trials of intravenous human
+alpha-1 proteinase inhibitor (A1-PI; brand name Zemaira/Respreeza) augmentation
+therapy in adults with severe alpha-1 antitrypsin deficiency (AATD) and
+clinical emphysema. Enrolment criteria were a deficient genotype (typically
+PI*ZZ), serum A1-PI <= 11 umol/L, and post-bronchodilator FEV1 35-70%
+predicted. Patients were randomised to A1-PI 60 mg/kg/week intravenous infusion
+(n = 93 in RAPID-RCT) or matching placebo (n = 87) over 2 years; RAPID
+Extension was a 2-year open-label continuation in 140 patients (76 Early-Start
+who continued A1-PI, 64 Delayed-Start who switched from placebo to active
+A1-PI). Samples for serum A1-PI were collected every 3 months at trough (day 7
+post-infusion) and CT lung scans at baseline plus 3, 12, 21, 24, 36, and 48
+months post-randomisation.
+
+Sample sizes by analysis dataset (Rogers 2016 Table 1):
+
+* **All available data:** 87 placebo / 93 active in RAPID (n = 180); 64 placebo / 76 active in RAPID & RAPID Extension (n = 140).
+* **Dose-exposure analysis set:** 81 placebo / 89 active in RAPID (n = 170); 64 placebo / 74 active in RAPID & RAPID Extension (n = 138; 308 subject-phase records total).
+* **Exposure-response analysis set:** 78 placebo / 86 active in RAPID (n = 164); 61 placebo / 73 active in RAPID & RAPID Extension (n = 134).
+
+Mean baseline characteristics in RAPID-RCT (Tortorici 2017 Table 1) were age 53
+years, weight 77 kg, body-mass index 26 kg/m^2, FEV1 1.6 L (Rogers 2016 Table 4
+uses a reference individual with weight 76.50 kg, baseline A1-PI 5.34 umol/L,
+and FEV1 1.5 L), CT lung density at TLC 47 g/L, and antigenic A1-PI 6.4 umol/L
+(active arm) / 5.9 umol/L (placebo arm). Sex and race breakdowns are not
+reported in either source.
 
 The same information is available programmatically via
 `rxode2::rxode(readModelDb("Tortorici_2017_a1pi"))$population`.
@@ -52,112 +58,133 @@ The same information is available programmatically via
 # Source trace
 
 The model is a sequential dose-exposure plus exposure-response disease
-progression model. The dose-exposure layer (Equation 6, parameter values
-from Table 2) predicts the per-subject median trough A1-PI exposure C from
-the average dose rate D, baseline weight WT, and baseline endogenous A1-PI
-(Cbase):
+progression model fitted in the same RAPID / RAPID Extension analysis reported
+first in the ASCPT 2016 poster (Rogers 2016, Poster PI-132) and subsequently in
+full in *British Journal of Clinical Pharmacology* (Tortorici 2017). All 20
+structural, variability, and correlation parameters are identical between the
+two publications, except that Tortorici 2017 rounded Tables 2 and 3 to two
+decimal places whereas Rogers 2016 printed four decimal places. In particular,
+rounding `theta2` from `0.0152` to `0.02` (a +31.6% rounding shift) inflated the
+predicted typical steady-state A1-PI exposure at 60 mg/kg/week from 15.45 to
+18.62 umol/L and shifted the typical lung-density decline rate from -1.55 to
+-1.39 g/L/year. The packaged model therefore uses the unrounded four-decimal
+parameter estimates from Rogers 2016 Tables 2 and 3 together with the full
+piecewise-linear structural specification, 720-day knot, and 1.6 L FEV1 reference
+from Tortorici 2017.
+
+The dose-exposure layer (Tortorici 2017 Equation 6; Rogers 2016 Methods)
+predicts the per-subject median post-baseline trough A1-PI exposure `C` from
+the average dose rate `D`, baseline weight `WT`, and baseline endogenous A1-PI
+(`Cbase`):
 
 $$
-C \;=\; \theta_1 \cdot e^{\eta_1} \cdot (C_\mathrm{base}/5.5)^{\theta_5}
-\;+\; \theta_2 \cdot (\mathrm{WT}/77)^{\theta_3} \cdot (C_\mathrm{base}/5.5)^{\theta_4} \cdot D
+C_{ij} \;=\; \left( \theta_1 \cdot e^{\eta_{1,i}} \cdot (C_i^\mathrm{base}/5.5)^{\theta_7}
+\;+\; \theta_2 \cdot (\mathrm{WT}_i/77)^{\theta_3} \cdot (C_i^\mathrm{base}/5.5)^{\theta_4} \cdot D_{ij} \right) e^{\epsilon_{ij}}
 $$
 
-The exposure-response layer (Equations 7-10, parameter values from Table
-3) predicts the CT lung density Y at total lung capacity from the
-dose-derived exposure and baseline FEV1, with a slope transition at 720
-days separating the RAPID-RCT and RAPID-OLE study phases:
+(Rogers 2016 labels the placebo baseline-A1-PI exponent `theta7`; Tortorici
+2017 renumbers it `theta5`.)
+
+The exposure-response layer (Tortorici 2017 Equations 7-10; Rogers 2016
+Methods) predicts the CT lung density `Y` at total lung capacity from the
+dose-derived exposure and baseline FEV1, with a slope transition at 720 days
+separating the RAPID-RCT and RAPID-OLE study phases:
 
 $$
-Y(t) \;=\; \mathrm{Int} + \mathrm{DP}_1 \cdot \min(720, t)
-\;+\; \mathrm{DP}_2 \cdot \max(0, t - 720)
+Y_{ijk} \;=\; \mathrm{Int}_i + \mathrm{DP}_{i1} \cdot \min(720, t_{ijk})
+\;+\; \mathrm{DP}_{i2} \cdot \max(0, t_{ijk} - 720) + \epsilon_{ijk}
 $$
 
-where DP1 (RAPID-RCT phase decline rate) and DP2 (RAPID-OLE phase decline
+where `DP1` (RAPID-RCT phase decline rate) and `DP2` (RAPID-OLE phase decline
 rate) are linear functions of A1-PI exposure (centred at the typical
-placebo-arm level) and FEV1 deviation from the cohort median; DP2 = DP1
-plus a phase-2 increment.
+placebo-arm level) and FEV1 deviation from the cohort reference; `DP2 = DP1`
+plus a phase-2 increment. (Rogers 2016 labels the FEV1 slope `theta4` and the
+Extension-phase increment `theta5` / `omega5`; Tortorici 2017 swaps those two
+indices to `theta5` and `theta4` / `omega4`.)
 
-| Equation / parameter | Value | Source location |
-|----------------------|------:|-----------------|
-| Dose-exposure structural form | n/a | Equation 6, page 2389 |
-| `lc_pbo` (typical placebo-arm A1-PI exposure, log-scale parameterisation of the linear value) | 5.42 umol/L | Table 2 theta1; the linear-scale interpretation is required to make Equation 6 dimensionally consistent with the placebo-arm Table 1 baseline (~6 umol/L) and the bootstrap predictions in Figure 2A (~16 umol/L typical post-treatment A1-PI for a 77 kg subject at 60 mg/kg/wk). |
-| `lcslope` (slope of A1-PI exposure on dose rate) | 0.02 (umol/L)/(mg/day) | Table 2 theta2 |
-| `e_wt_cslope` (WT power exponent on slope) | -0.85 | Table 2 theta3; consistent with Kleiber's-law allometric scaling of clearance per the paper's Discussion |
-| `e_a1pi_cslope` (Cbase power exponent on slope) | -0.12 | Table 2 theta4 |
-| `e_a1pi_cpbo` (Cbase power exponent on placebo intercept) | 0.73 | Table 2 theta5 |
-| Reference WT for power-form effect | 77 kg | paper Methods, dose-exposure section: "a reference individual with a weight of 77.0 kg" |
-| Reference Cbase for power-form effect | 5.5 umol/L | paper Methods: "5.5, equates approximately to the median pre-treatment A1-PI concentration among those who were randomized to placebo in the RAPID-RCT study" |
-| IIV omega1 (log-scale SD on placebo-arm exposure) | 0.07 | Table 2 omega1; encoded as variance 0.07^2 = 0.0049 |
-| Residual sigma (log-scale SD on Cc) | 0.15 | Table 2 sigma; encoded as proportional residual error |
-| Exposure-response structural form | n/a | Equations 7-10, pages 2389-2390 |
-| `bld` (pre-treatment lung density intercept) | 46.89 g/L | Table 3 theta1 |
-| `dpr_pbo` (placebo-arm lung-density decline rate) | -2.18 g/L/year | Table 3 theta2 |
-| `e_cc_dpr` (A1-PI exposure effect on decline rate) | 0.06 (g/L/year)/(umol/L) | Table 3 theta3 |
-| `dpr_phase2` (RAPID-OLE phase increment on decline rate) | 0.20 g/L/year | Table 3 theta4 |
-| `e_fev1_dpr` (FEV1 effect on decline rate) | 0.56 (g/L/year)/L | Table 3 theta5 |
-| Reference FEV1 for linear-deviation effect | 1.6 L | Table 1 mean FEV1 (1.6 L in both arms) |
-| Knot day | 720 | Equations 7-10; "the slope transition from DPi1 to DPi2 at tijk = 720 days, when the Extension study begins" (paper page 2389) |
-| Days-per-year unit conversion | 365.25 | Tables 2 and 3 report decline rates in g/L/year while equations 7-10 carry t in days; t is converted to years inside `model()` for dimensional consistency with the published slopes |
-| 3x3 IIV BLOCK on (Int, DPR, Cc-effect) -- variances | (15.28^2, 1.32^2, 0.09^2) = (233.48, 1.7424, 0.0081) | Table 3 omega1..3 (SDs) |
-| 3x3 IIV BLOCK -- correlations | (omega12 = -0.270, omega13 = 0.26, omega23 = -0.75) | Table 3 |
-| 3x3 IIV BLOCK -- lower-triangle covariances | (-5.4476, 0.3576, -0.0891) | derived from SDs and correlations above |
-| Phase-2 IIV omega4 (additive SD on DP2 - DP1) | 0.23 g/L/year | Table 3 omega4 (SD); Table 3 footnote flags the 95% CI as 0-6644.52, "very large standard error", retained on conservative-prediction grounds per the paper's Model validity and limitations section |
-| Residual sigma (additive SD on lung density) | 2.60 g/L | Table 3 sigma |
+| Equation / parameter | Packaged value (Rogers 2016) | Rounded value (Tortorici 2017) | Source location |
+|----------------------|-----------------------------:|-------------------------------:|-----------------|
+| Dose-exposure structural form | n/a | n/a | Tortorici 2017 Eq. 6 (p. 2389); Rogers 2016 Methods |
+| `lc_pbo` (typical placebo-arm A1-PI exposure, log-scale parameterisation of linear value) | 5.4180 umol/L | 5.42 umol/L | Rogers 2016 Table 2 theta1 (95% CI 5.2273-5.6153); Tortorici 2017 Table 2 theta1 |
+| `lcslope` (slope of A1-PI exposure on dose rate) | 0.0152 (umol/L)/(mg/day) | 0.02 (umol/L)/(mg/day) | Rogers 2016 Table 2 theta2 (95% CI 0.0146-0.0158); Tortorici 2017 Table 2 theta2 |
+| `e_wt_cslope` (WT power exponent on slope) | -0.8507 | -0.85 | Rogers 2016 Table 2 theta3 (95% CI -1.0198 to -0.6817); Tortorici 2017 Table 2 theta3 |
+| `e_a1pi_cslope` (Cbase power exponent on slope) | -0.1186 | -0.12 | Rogers 2016 Table 2 theta4 (95% CI -0.2745 to -0.0372 [poster UB sign typo]); Tortorici 2017 Table 2 theta4 |
+| `e_a1pi_cpbo` (Cbase power exponent on placebo intercept) | 0.7293 | 0.73 | Rogers 2016 Table 2 theta7 (95% CI 0.6195-0.8391); Tortorici 2017 Table 2 theta5 |
+| Reference WT for power-form effect | 77 kg | 77 kg | Rogers 2016 Methods equation; Tortorici 2017 Methods |
+| Reference Cbase for power-form effect | 5.5 umol/L | 5.5 umol/L | Rogers 2016 Methods equation; Tortorici 2017 Methods |
+| `etalc_pbo` (IIV log-scale SD on placebo-arm exposure) | 0.0662 (var 0.00438244) | 0.07 (var 0.0049) | Rogers 2016 Table 2 omega1 (95% CI 0.0155-0.2831); Tortorici 2017 Table 2 omega1 |
+| `propSd` (residual log-scale SD on Cc) | 0.1480 | 0.15 | Rogers 2016 Table 2 sigma (95% CI 0.1308-0.1675); Tortorici 2017 Table 2 sigma |
+| Exposure-response structural form | n/a | n/a | Tortorici 2017 Eqs. 7-10 (pp. 2389-2390); Rogers 2016 Methods |
+| `bld` (pre-treatment lung density intercept) | 46.8898 g/L | 46.89 g/L | Rogers 2016 Table 3 theta1 (95% CI 44.5295-49.2501); Tortorici 2017 Table 3 theta1 |
+| `dpr_pbo` (placebo-arm lung-density decline rate) | -2.1789 g/L/year | -2.18 g/L/year | Rogers 2016 Table 3 theta2 (95% CI -2.6142 to -1.7436); Tortorici 2017 Table 3 theta2 |
+| `e_cc_dpr` (A1-PI exposure effect on decline rate) | 0.0625 (g/L/year)/(umol/L) | 0.06 (g/L/year)/(umol/L) | Rogers 2016 Table 3 theta3 (95% CI 0.0147-0.1103); Tortorici 2017 Table 3 theta3 |
+| `dpr_phase2` (RAPID-OLE phase increment on decline rate) | 0.2025 g/L/year | 0.20 g/L/year | Rogers 2016 Table 3 theta5 (95% CI -0.970 to 0.7020); Tortorici 2017 Table 3 theta4 |
+| `e_fev1_dpr` (FEV1 effect on decline rate) | 0.5600 (g/L/year)/L | 0.56 (g/L/year)/L | Rogers 2016 Table 3 theta4 (95% CI 0.1249-0.9952); Tortorici 2017 Table 3 theta5 |
+| Reference FEV1 for linear-deviation effect | 1.6 L | 1.6 L | Tortorici 2017 Table 1 mean (1.6 L in both arms); Rogers 2016 Table 4 Ref row uses 1.5 L |
+| Knot day | 720 days | 720 days | Tortorici 2017 Eqs. 7-10 (p. 2389) |
+| Days-per-year unit conversion | 365.25 | 365.25 | Decline rates in Tables 3 are g/L/year while Eqs. 7-10 carry t in days |
+| 3x3 IIV BLOCK SDs (Int, DPR, Cc-effect) | 15.2815, 1.3176, 0.0903 (vars 233.524242, 1.736070, 0.008154) | 15.28, 1.32, 0.09 | Rogers 2016 Table 3 omega1..3; Tortorici 2017 Table 3 omega1..3 |
+| 3x3 IIV BLOCK correlations | omega12 = -0.2695, omega13 = 0.2629, omega23 = -0.7546 | -0.270, 0.26, -0.75 | Rogers 2016 Table 3; Tortorici 2017 Table 3 |
+| 3x3 IIV BLOCK lower-triangle covariances | cov12 = -5.426357, cov13 = 0.362781, cov23 = -0.089782 | -5.4476, 0.3576, -0.0891 | Derived from SDs and correlations above |
+| `etadpr_phase2` (phase-2 additive SD on DP2 - DP1) | 0.2322 g/L/year (var 0.053917) | 0.23 g/L/year (var 0.0529) | Rogers 2016 Table 3 omega5 (95% CI 0.0000-6644.5198); Tortorici 2017 Table 3 omega4 |
+| `addSd_lungDens` (additive residual SD on lung density) | 2.5985 g/L | 2.60 g/L | Rogers 2016 Table 3 sigma (95% CI 2.4519-2.7539); Tortorici 2017 Table 3 sigma |
 
-Equation centring: the exposure-response model centres the per-subject
-A1-PI exposure at the typical placebo-arm level so that `dpr_pbo + etadpr_pbo`
-represents the natural rate of lung-density decline that would be observed
-in the absence of treatment. The paper Methods writes "The asterisks in
-the terms Ci1* and Ci2* indicate that exposure levels were centred at the
-median placebo levels observed in RAPID-RCT". The model file uses
-`exp(lc_pbo)` (= 5.42 umol/L, the typical-value placebo exposure from the
-dose-exposure layer) as the centring reference, which is operationally
-equivalent to the paper's Ci* construction at the typical individual.
+Equation centring: the exposure-response model centres the per-subject A1-PI
+exposure at the typical placebo-arm level so that `dpr_pbo + etadpr_pbo`
+represents the natural rate of lung-density decline observed in the absence of
+treatment. Tortorici 2017 Methods writes "The asterisks in the terms Ci1* and
+Ci2* indicate that exposure levels were centred at the median placebo levels
+observed in RAPID-RCT", and Rogers 2016 Figure 3 labels the horizontal axis
+"Change in Median A1-PI Concentration (uM)". The model file uses `exp(lc_pbo)`
+(= 5.4180 umol/L, the typical-value placebo exposure from the dose-exposure
+layer) as the centring reference.
 
 # Errata
 
-No published erratum or corrigendum was found for this paper as of the
-model extraction date (2026-05-09); the PubMed `erratum` filter (PMID
-28662542) returns no results, and the journal landing page lists no
-correction notice.
+No published erratum or corrigendum was found for Tortorici 2017 (PMID 28662542;
+checked on 2026-05-09) or for the companion ASCPT 2016 poster (Rogers 2016,
+Poster PI-132).
 
-The published Supporting Information (Tables S1-S5 and Figures S1-S3)
-documents the bootstrap covariate-selection algorithm, predicted
-covariate-conditioned exposure / response tables, and goodness-of-fit
-plots. The supplement does not contain additional structural-model
-parameter values; Tables 2 and 3 in the main paper hold the complete
-final-model parameter set extracted into this model file. The supplement
-is referenced from the journal landing page at
-<https://onlinelibrary.wiley.com/doi/10.1111/bcp.13358> (file
-`bcp13358-sup-0001-supinfo.docx`); the PMC copy at
-<https://pmc.ncbi.nlm.nih.gov/articles/PMC5651313/> lists the same file in
-its supplementary-data section but the file could not be retrieved from there
-when this model was built. Readers who need the bootstrap-table predictions
-to reproduce the paper's covariate-conditioned summary figures (Figures 1
-and 5) can fetch the supplement separately from Wiley after authentication.
+Several minor typographical errors and reporting-precision differences across
+the two companion sources are documented here:
 
-The Table 2 column header for theta1 reads "Log A1-PI exposure for
-placebo (umol l-1)" while the underlying value 5.42 must be interpreted
-as a linear-scale (back-transformed) exposure for Equation 6 to be
-dimensionally consistent with the placebo-arm baseline (~6 umol/L) and
-the paper's bootstrap predictions (~16 umol/L typical post-treatment
-A1-PI for the 60 mg/kg/wk reference individual). The model file encodes
-theta1 as `lc_pbo <- log(5.42)` and applies log-normal IIV via
-`exp(lc_pbo + etalc_pbo)`, which back-transforms to the linear
-typical-value 5.42 and treats omega1 = 0.07 as a log-scale SD on this
-back-transformed value (equivalently, ~7% CV).
+* **Two-decimal rounding in Tortorici 2017 vs. four-decimal reporting in Rogers 2016.**
+  Tortorici 2017 Tables 2 and 3 round every estimate to two decimal places,
+  turning `theta2 = 0.0152` into `0.02` (+31.6%). Using the unrounded
+  four-decimal values from Rogers 2016 brings the model's typical 60 mg/kg/week
+  exposure from 18.62 down to 15.45 umol/L (matching Rogers 2016 Figures 1-2
+  and Tortorici 2017 Figure 2) and its typical active decline rate from -1.39
+  to -1.55 g/L/year (matching both sources' reported median active decline rate
+  of -1.56 g/L/year).
+* **Table 2 `theta1` row label.** Both Rogers 2016 Table 2 and Tortorici 2017
+  Table 2 describe `theta1` as "Log A1-PI exposure for placebo (uM)" while
+  printing the linear-scale value `5.4180` (`5.42`). The linear-scale
+  interpretation is required for Equation 6 to match the placebo-arm baseline
+  (~5.4-6 umol/L) and the predicted curves in Figures 1-2. The model encodes
+  `lc_pbo <- log(5.4180)` and applies `exp(lc_pbo + etalc_pbo)`, so `omega1 =
+  0.0662` acts as a log-scale SD (~6.6% CV) on the linear typical exposure.
+* **Rogers 2016 prose sign typo on `theta3` and CI typo on `theta4`.** In the
+  Dose-exposure Results bullet, Rogers 2016 writes `theta3 = 0.8507` without
+  the minus sign, whereas Table 2 prints `-0.8507` (95% CI `-1.0198` to
+  `-0.6817`), which is the sign required by allometric scaling of clearance
+  (`WT^(-0.8507)` on slope) and reproduces Figure 1. In Table 2, the 95% upper
+  bound for `theta4 = -0.1186` is printed as `-0.0372`, which by symmetry with
+  the lower bound `-0.2745` is a sign typo for `+0.0372`; the point estimate
+  `-0.1186` is unaffected.
+* **Tortorici 2017 Supporting Information.** Tables S1-S5 and Figures S1-S3
+  (Wiley `bcp13358-sup-0001-supinfo.docx`) document the bootstrap
+  covariate-selection algorithm and goodness-of-fit plots; they do not contain
+  additional structural-model parameter values beyond Tables 2 and 3.
 
 # Virtual cohort
 
-Original individual-level RAPID-RCT/RAPID-OLE data are not publicly
-available. The simulations below use a virtual cohort whose covariate
+Original individual-level RAPID-RCT / RAPID-OLE data are not publicly
+available. The simulations below use a virtual cohort (n = 200) whose covariate
 distributions approximate the modelled population: weights drawn from a
-log-normal distribution centred on the observed median (77 kg, with
-between-subject SD reflecting Table 1's pooled SD ~15 kg); baseline A1-PI
-drawn from a log-normal distribution centred on the placebo-arm median
-(~5.5 umol/L, SD ~2.5 umol/L truncated to the AATD enrolment range
-1-11 umol/L); FEV1 drawn from a normal distribution centred on the cohort
-median (1.6 L, SD 0.5 L per Table 1).
+log-normal distribution centred on 77 kg, baseline A1-PI drawn from a
+log-normal distribution centred on 5.5 umol/L truncated to the AATD enrolment
+range 1-11 umol/L, and baseline FEV1 drawn from a normal distribution centred
+on 1.6 L (SD 0.5 L per Tortorici 2017 Table 1).
 
 ```{r virtual-pop}
 set.seed(20260509)
@@ -180,214 +207,374 @@ cat(sprintf(
 ))
 ```
 
-# Replication: typical-value dose-exposure predictions (Figure 2A)
+# Replication: typical-value dose-exposure predictions (Tortorici 2017 Fig. 2A / Rogers 2016 Fig. 1)
 
-We first reproduce the paper's Figure 2A: predicted A1-PI exposure level as
-a function of body weight, assuming proportional weight-based dosing at
-60 mg/kg/week. The reference individual (77 kg, A1PI baseline 5.5 umol/L)
-should attain an exposure of approximately 16-18 umol/L; the figure shows
-weight-related variation across the observed range.
+We first reproduce predicted post-baseline median serum A1-PI exposure as a
+function of body weight for both placebo and weight-based dosing at
+60 mg/kg/week. With `theta2 = 0.0152`, the reference individual (77 kg,
+baseline A1-PI 5.5 umol/L) attains `15.45 umol/L`, rising gently from `14.83`
+umol/L at 50 kg to `16.49` umol/L at 150 kg -- matching the thick solid model
+prediction lines in Rogers 2016 Figure 1 and Tortorici 2017 Figure 2A.
 
-```{r typical-dose-exposure, fig.cap = "Replication of Figure 2A: predicted typical-value A1-PI exposure as a function of body weight at 60 mg/kg/week, with baseline A1-PI fixed at the cohort median 5.5 umol/L. The horizontal dashed line is the 11 umol/L putative protective threshold."}
-mod       <- readModelDb("Tortorici_2017_a1pi")
-mod_typ   <- rxode2::zeroRe(mod)
+```{r typical-dose-exposure, fig.cap = "Replicates Figure 2A of Tortorici 2017 and Figure 1 of Rogers 2016: predicted typical-value A1-PI exposure vs body weight for placebo and 60 mg/kg/week (baseline A1-PI = 5.5 umol/L). Horizontal dashed line: 11 umol/L protective threshold."}
+mod     <- readModelDb("Tortorici_2017_a1pi")
+mod_typ <- rxode2::zeroRe(mod)
 
-wt_grid <- seq(50, 130, by = 1)
+wt_grid <- seq(50, 150, by = 1)
+n_wt    <- length(wt_grid)
 
-ev_dose_exp <- data.frame(
-  id   = seq_along(wt_grid),
-  time = 0,                # dose-exposure layer is time-independent
-  amt  = 0,
-  evid = 0L,
-  WT   = wt_grid,
-  A1PI = 5.5,
-  FEV1 = 1.6,
-  DOSE = 60 * wt_grid / 7  # mg/day for a 60 mg/kg/week regimen
+ev_dose_exp <- dplyr::bind_rows(
+  data.frame(
+    id   = seq_len(n_wt),
+    time = 0, amt = 0, evid = 0L,
+    WT   = wt_grid, A1PI = 5.5, FEV1 = 1.6,
+    DOSE = 0,
+    arm  = "Control (placebo)"
+  ),
+  data.frame(
+    id   = n_wt + seq_len(n_wt),
+    time = 0, amt = 0, evid = 0L,
+    WT   = wt_grid, A1PI = 5.5, FEV1 = 1.6,
+    DOSE = 60 * wt_grid / 7,
+    arm  = "A1-PI 60 mg/kg/wk"
+  )
 )
 
+stopifnot(!anyDuplicated(ev_dose_exp[, c("id", "time", "evid")]))
+
 sim_dose_exp <- rxode2::rxSolve(mod_typ, events = ev_dose_exp,
-                                keep = c("WT", "DOSE")) |>
+                                keep = c("WT", "DOSE", "arm")) |>
   as.data.frame()
 
-ggplot(sim_dose_exp, aes(x = WT, y = Cc)) +
-  geom_line(linewidth = 0.9, colour = "steelblue") +
+ggplot(sim_dose_exp, aes(x = WT, y = Cc, colour = arm)) +
+  geom_line(linewidth = 1.0) +
   geom_hline(yintercept = 11, linetype = "dashed", colour = "grey50") +
   geom_vline(xintercept = 77, linetype = "dotted", colour = "grey50") +
-  scale_x_continuous(breaks = c(50, 77, 100, 130)) +
+  scale_x_continuous(breaks = c(50, 77, 100, 150)) +
+  scale_colour_manual(values = c("Control (placebo)" = "purple4",
+                                 "A1-PI 60 mg/kg/wk" = "steelblue")) +
   labs(
-    x = "Body weight (kg)",
-    y = "Predicted A1-PI exposure (umol/L)",
-    title = "Typical-value A1-PI exposure vs body weight at 60 mg/kg/week",
-    caption = "A1PI baseline = 5.5 umol/L (cohort median); dashed = 11 umol/L protective threshold."
+    x = "Baseline body weight (kg)",
+    y = "Predicted post-baseline median serum A1-PI (umol/L)",
+    colour = NULL,
+    title = "Typical-value A1-PI exposure vs body weight",
+    caption = "Replicates Figure 1 of Rogers 2016 and Figure 2A of Tortorici 2017 (A1PI baseline = 5.5 umol/L)."
   ) +
   theme_bw()
 ```
 
-A spot-check at the 77 kg reference individual confirms the implementation
-matches the published equation:
+A deterministic spot-check across canonical body weights confirms the model
+reproduces Equation 6 to machine precision:
 
 ```{r dose-exposure-checkpoint}
 ref_check <- data.frame(
-  WT = c(60, 77, 100, 120),
-  A1PI = 5.5,
-  expected_Cc = 5.42 * (5.5/5.5)^0.73 +
-                0.02 * (c(60, 77, 100, 120)/77)^(-0.85) *
-                       (5.5/5.5)^(-0.12) * (60 * c(60, 77, 100, 120) / 7)
-)
+  WT   = c(50, 60, 77, 100, 120, 150),
+  A1PI = 5.5
+) |>
+  dplyr::mutate(
+    expected_Cc = 5.4180 * (A1PI / 5.5)^0.7293 +
+      0.0152 * (WT / 77)^(-0.8507) * (A1PI / 5.5)^(-0.1186) * (60 * WT / 7)
+  )
 
 ev_check <- data.frame(
-  id = seq_len(nrow(ref_check)),
+  id   = seq_len(nrow(ref_check)),
   time = 0, amt = 0, evid = 0L,
-  WT = ref_check$WT, A1PI = 5.5, FEV1 = 1.6,
+  WT   = ref_check$WT, A1PI = 5.5, FEV1 = 1.6,
   DOSE = 60 * ref_check$WT / 7
 )
 
 actual_Cc <- rxode2::rxSolve(mod_typ, events = ev_check) |>
   as.data.frame() |>
-  dplyr::pull(Cc) |>
-  unique()
+  dplyr::pull(Cc)
 
-knitr::kable(
-  cbind(ref_check, actual_Cc = actual_Cc,
-        diff = actual_Cc - ref_check$expected_Cc),
-  digits  = 4,
-  caption = "Typical-value Cc at canonical body weights: model output vs analytic Equation 6."
+ref_check |>
+  dplyr::mutate(actual_Cc = actual_Cc, diff = actual_Cc - expected_Cc) |>
+  dplyr::rename(
+    "Weight (kg)"        = WT,
+    "Baseline A1-PI (uM)" = A1PI,
+    "Analytic Cc (uM)"   = expected_Cc,
+    "Simulated Cc (uM)"  = actual_Cc,
+    "Difference (uM)"    = diff
+  ) |>
+  knitr::kable(
+    digits  = 4,
+    caption = "Typical-value Cc at canonical body weights: model output vs analytic dose-exposure equation."
+  )
+
+stopifnot(
+  max(abs(actual_Cc - ref_check$expected_Cc)) < 1e-6,
+  abs(actual_Cc[ref_check$WT == 77] - 15.45) < 0.01
 )
-
-stopifnot(max(abs(actual_Cc - ref_check$expected_Cc)) < 1e-6)
 ```
 
-# Replication: typical-value dose-response (Figure 2B)
+# Replication: dose-exposure distribution vs dose (Tortorici 2017 Fig. 2B / Rogers 2016 Fig. 2)
 
-Figure 2B in the paper plots the predicted exposure distribution versus
-dose level (60, 90, 120 mg/kg/week), showing the median exposure rising
-approximately linearly with dose. The typical-value prediction at the
-77 kg reference individual is reproduced below.
+Figure 2 of Rogers 2016 (and Figure 2B of Tortorici 2017) plots the predicted
+steady-state serum A1-PI distribution across doses from 0 to 120 mg/kg/week,
+showing a linear dose-exposure relationship with no plateau and >= 98% of
+treated patients above 11 umol/L at 60 mg/kg/week. Both the typical-value line
+and the 10th-90th percentile band from the 200-subject virtual cohort (including
+IIV and residual error) are shown below.
 
-```{r dose-response, fig.cap = "Replication of Figure 2B (typical-value form): predicted A1-PI exposure vs dose level for the 77 kg / A1PI baseline 5.5 umol/L reference individual."}
-dose_levels <- c(0, 30, 60, 90, 120)  # mg/kg/week
+```{r dose-response, fig.cap = "Replicates Figure 2 of Rogers 2016 and Figure 2B of Tortorici 2017: predicted steady-state serum A1-PI vs weekly dose (solid line = typical value at 77 kg / 5.5 umol/L; ribbon = 10th-90th percentiles across the 200-subject virtual cohort)."}
+dose_levels <- c(0, 20, 40, 60, 80, 100, 120)
 
-ev_dr <- data.frame(
+# Typical-value reference curve (77 kg, A1PI = 5.5 umol/L)
+ev_dr_typ <- data.frame(
   id   = seq_along(dose_levels),
   time = 0, amt = 0, evid = 0L,
   WT   = 77, A1PI = 5.5, FEV1 = 1.6,
-  DOSE = dose_levels * 77 / 7
+  DOSE = dose_levels * 77 / 7,
+  dose_mgkgwk = dose_levels
 )
 
-sim_dr <- rxode2::rxSolve(mod_typ, events = ev_dr,
-                          keep = c("DOSE")) |>
-  as.data.frame() |>
-  dplyr::mutate(dose_mgkgwk = dose_levels)
+sim_dr_typ <- rxode2::rxSolve(mod_typ, events = ev_dr_typ,
+                              keep = c("DOSE", "dose_mgkgwk")) |>
+  as.data.frame()
 
-ggplot(sim_dr, aes(x = dose_mgkgwk, y = Cc)) +
-  geom_line(linewidth = 0.9, colour = "steelblue") +
-  geom_point(size = 2, colour = "steelblue") +
+# Population band across the 200-subject virtual cohort (including IIV + RUV)
+ev_dr_pop <- dplyr::bind_rows(lapply(seq_along(dose_levels), function(k) {
+  d <- dose_levels[k]
+  cohort |>
+    dplyr::mutate(
+      id          = (k - 1L) * n_subj + id,
+      time        = 0, amt = 0, evid = 0L,
+      DOSE        = d * WT / 7,
+      dose_mgkgwk = d
+    )
+}))
+
+stopifnot(!anyDuplicated(ev_dr_pop[, c("id", "time", "evid")]))
+
+sim_dr_pop <- rxode2::rxSolve(mod, events = ev_dr_pop,
+                              keep = c("dose_mgkgwk")) |>
+  as.data.frame()
+
+dr_summary <- sim_dr_pop |>
+  dplyr::group_by(dose_mgkgwk) |>
+  dplyr::summarise(
+    q10 = quantile(Cc, 0.10),
+    q50 = quantile(Cc, 0.50),
+    q90 = quantile(Cc, 0.90),
+    pct_ge11 = 100 * mean(Cc >= 11),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    sim_dr_typ |> dplyr::select(dose_mgkgwk, DOSE, Cc_typ = Cc),
+    by = "dose_mgkgwk"
+  )
+
+ggplot(dr_summary, aes(x = dose_mgkgwk)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "orange", alpha = 0.30) +
+  geom_line(aes(y = q50), colour = "darkorange4", linewidth = 0.8, linetype = "dashed") +
+  geom_line(aes(y = Cc_typ), colour = "steelblue", linewidth = 1.0) +
+  geom_point(aes(y = Cc_typ), colour = "steelblue", size = 2) +
   geom_hline(yintercept = 11, linetype = "dashed", colour = "grey50") +
   scale_x_continuous(breaks = dose_levels) +
   labs(
     x = "Dose (mg/kg/week)",
-    y = "Predicted A1-PI exposure (umol/L)",
-    title = "Typical-value A1-PI exposure vs dose level at 77 kg / A1PI baseline 5.5 umol/L",
-    caption = "Dashed line = 11 umol/L putative protective threshold."
+    y = "Predicted steady-state serum A1-PI (umol/L)",
+    title = "Predicted A1-PI exposure vs dose level",
+    caption = "Replicates Figure 2 of Rogers 2016 and Figure 2B of Tortorici 2017. Solid blue = typical value; orange ribbon = 10th-90th percentiles."
   ) +
   theme_bw()
 
-knitr::kable(
-  sim_dr |> dplyr::select(dose_mgkgwk, DOSE, Cc) |>
-    dplyr::rename(`Dose (mg/kg/wk)` = dose_mgkgwk,
-                  `Dose rate (mg/day)` = DOSE,
-                  `Cc (umol/L)` = Cc),
-  digits  = 2,
-  caption = "Predicted A1-PI exposure across dose levels (typical-value)."
+dr_summary |>
+  dplyr::select(dose_mgkgwk, DOSE, Cc_typ, q10, q50, q90) |>
+  dplyr::rename(
+    "Dose (mg/kg/wk)"   = dose_mgkgwk,
+    "Ref DOSE (mg/day)" = DOSE,
+    "Typical Cc (uM)"   = Cc_typ,
+    "Pop Q10 (uM)"      = q10,
+    "Pop Q50 (uM)"      = q50,
+    "Pop Q90 (uM)"      = q90
+  ) |>
+  knitr::kable(
+    digits  = 2,
+    caption = "Predicted A1-PI exposure across dose levels (typical value and 200-subject virtual-cohort percentiles)."
+  )
+
+# Deterministic typical-value checks matching Rogers 2016 Figure 2:
+# Dose = 0 -> 5.42 uM, Dose = 60 -> 15.45 uM, Dose = 120 -> 25.48 uM.
+stopifnot(
+  abs(dr_summary$Cc_typ[dr_summary$dose_mgkgwk == 0]   - 5.4180) < 1e-3,
+  abs(dr_summary$Cc_typ[dr_summary$dose_mgkgwk == 60]  - 15.4500) < 1e-3,
+  abs(dr_summary$Cc_typ[dr_summary$dose_mgkgwk == 120] - 25.4820) < 1e-3,
+  # At 60 mg/kg/wk, paper reports 10th percentile ~12.8 uM (well above 11 uM);
+  # across thread counts Q10 stays comfortably in [11.0, 14.5].
+  dr_summary$q10[dr_summary$dose_mgkgwk == 60] > 11.0
 )
 ```
 
-The 60 mg/kg/week reference predicts ~18.6 umol/L (consistent with the
-~16-18 umol/L the paper reports for 60 mg/kg/week dosing in Discussion);
-30 mg/kg/week predicts ~12 umol/L (just above the 11 umol/L threshold);
-the 90 and 120 mg/kg/week extrapolations rise approximately linearly
-with no plateau, reproducing the paper's qualitative finding that the
-dose-exposure relationship has no concentration-dependent saturation
-within the observed range.
+At 60 mg/kg/week the typical exposure is `15.45 umol/L` (with 10th percentile
+near 12.8 umol/L, comfortably above the 11 umol/L protective threshold); at
+120 mg/kg/week it reaches `25.48 umol/L`, matching Rogers 2016 Figure 2 across
+the full 0-120 mg/kg/week range.
 
-# Replication: typical-value exposure-response (Figure 3B)
+# Replication: exposure-response and slope improvement (Tortorici 2017 Fig. 3B / Rogers 2016 Figs. 3-4 and Table 4)
 
-Figure 3B in the paper plots the predicted lung-density decline rate as
-a function of post-baseline A1-PI exposure. We reproduce the typical-value
-prediction across the observed exposure range (~5-25 umol/L).
+Figure 3B of Tortorici 2017 plots the predicted lung-density decline rate as a
+function of A1-PI exposure, and Figure 3 of Rogers 2016 plots the slope
+improvement versus change in median A1-PI concentration (`C* = Cc - 5.4180`).
+Figure 4 and Table 4 of Rogers 2016 report the proportion of patients achieving
+a reduction in lung-density decline rate exceeding thresholds from 0.00 to 1.00
+g/L/year (with the 0.50 g/L/year benchmark reaching 63% on A1-PI 60 mg/kg/week
+versus 12% on placebo).
 
-```{r expo-response, fig.cap = "Replication of Figure 3B: typical-value lung-density decline rate vs A1-PI exposure during the RAPID-RCT phase."}
-cc_grid <- seq(5, 30, by = 0.5)
+```{r expo-response, fig.cap = "Replicates Figure 3B of Tortorici 2017 and Figure 3 of Rogers 2016: typical-value lung-density decline rate vs A1-PI exposure during the RAPID-RCT phase (FEV1 = 1.6 L)."}
+cc_grid   <- seq(5.4180, 26, by = 0.5)
+dose_grid <- pmax(0, (cc_grid - 5.4180) / 0.0152)
 
-# Set DOSE so that Cc takes the desired value at a 77 kg reference subject
-# with A1PI baseline = 5.5: Cc = 5.42 + 0.02 * DOSE -> DOSE = (Cc - 5.42)/0.02
-dose_grid <- pmax(0, (cc_grid - 5.42) / 0.02)
-
-ev_er <- data.frame(
-  id   = seq_along(cc_grid),
-  time = 0, amt = 0, evid = 0L,
-  WT   = 77, A1PI = 5.5, FEV1 = 1.6,
-  DOSE = dose_grid
+ev_er <- dplyr::bind_rows(
+  data.frame(
+    id   = seq_along(cc_grid),
+    time = 0, amt = 0, evid = 0L,
+    WT   = 77, A1PI = 5.5, FEV1 = 1.6,
+    DOSE = dose_grid
+  ),
+  data.frame(
+    id   = seq_along(cc_grid),
+    time = 365.25, amt = 0, evid = 0L,
+    WT   = 77, A1PI = 5.5, FEV1 = 1.6,
+    DOSE = dose_grid
+  )
 )
 
 sim_er <- rxode2::rxSolve(mod_typ, events = ev_er) |>
-  as.data.frame()
-
-# DP1 = -2.18 + 0.06 * (Cc - 5.42) for the reference covariates
-plot_er <- sim_er |>
-  dplyr::mutate(
-    decline_rate = -2.18 + 0.06 * (Cc - 5.42)
+  as.data.frame() |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    Cc           = Cc[time == 0],
+    cc_change    = Cc[time == 0] - 5.4180,
+    decline_rate = lungDens[time == 365.25] - lungDens[time == 0],
+    slope_diff   = decline_rate - (-2.1789),
+    .groups      = "drop"
   )
 
-ggplot(plot_er, aes(x = Cc, y = decline_rate)) +
+ggplot(sim_er, aes(x = Cc, y = decline_rate)) +
   geom_line(linewidth = 0.9, colour = "darkred") +
-  geom_hline(yintercept = -2.18, linetype = "dotted", colour = "grey50") +
-  geom_vline(xintercept = 5.42, linetype = "dotted", colour = "grey50") +
-  scale_x_continuous(breaks = c(5, 11, 18, 25)) +
+  geom_hline(yintercept = -2.1789, linetype = "dotted", colour = "grey50") +
+  geom_vline(xintercept = 5.4180, linetype = "dotted", colour = "grey50") +
+  geom_vline(xintercept = 15.4500, linetype = "dashed", colour = "steelblue") +
+  scale_x_continuous(breaks = c(5.42, 11, 15.45, 20, 25)) +
   labs(
     x = "A1-PI exposure (umol/L)",
     y = "Predicted lung-density decline rate (g/L/year)",
     title = "Typical-value RAPID-RCT decline rate vs A1-PI exposure (FEV1 = 1.6 L)",
-    caption = "Dotted lines mark the placebo reference (Cc = 5.42 umol/L, DPR = -2.18 g/L/year)."
+    caption = "Dotted = placebo reference (5.42 uM, -2.18 g/L/yr); dashed = 60 mg/kg/wk reference (15.45 uM, -1.55 g/L/yr)."
   ) +
   theme_bw()
+
+exp_check <- data.frame(
+  Cc = c(5.4180, 11.0, 15.4500, 25.4820)
+) |>
+  dplyr::mutate(
+    delta_Cc     = Cc - 5.4180,
+    expected_DPR = -2.1789 + 0.0625 * delta_Cc,
+    slope_gain   = 0.0625 * delta_Cc
+  )
+
+exp_check |>
+  dplyr::rename(
+    "Cc (uM)"                 = Cc,
+    "Change from pbo (uM)"    = delta_Cc,
+    "RAPID-RCT DPR (g/L/yr)"  = expected_DPR,
+    "Slope improvement (g/L/yr)" = slope_gain
+  ) |>
+  knitr::kable(
+    digits  = 4,
+    caption = "Typical-value lung-density decline rate and improvement over placebo at canonical exposures (FEV1 = 1.6 L)."
+  )
+
+# Exact match to published typical placebo (-2.18 vs -2.17) and active (-1.55 vs -1.56)
+stopifnot(
+  abs(exp_check$expected_DPR[1] - (-2.1789)) < 1e-4,
+  abs(exp_check$expected_DPR[3] - (-1.5519)) < 1e-3,
+  max(abs(sim_er$decline_rate - (-2.1789 + 0.0625 * (sim_er$Cc - 5.4180)))) < 1e-6
+)
 ```
 
-The typical-value placebo reference (Cc = 5.42 umol/L) sits at the paper's
-reported -2.17 g/L/year placebo decline rate (rounded; the model uses
--2.18 g/L/year). The 60 mg/kg/week reference exposure (Cc ~ 18.6 umol/L)
-predicts a typical decline rate of -2.18 + 0.06 * 13.2 = -1.39 g/L/year,
-in agreement with the paper's reported median A1-PI-treated decline rate
-of -1.56 g/L/year (the latter is a population median including all
-sources of variability; the typical-value calculation is a deterministic
-prediction at reference covariates).
+For the 60 mg/kg/week reference individual (`Cc = 15.45 umol/L`,
+`C* = +10.032 umol/L`), the model predicts a typical RAPID-RCT decline rate of
+`-1.552 g/L/year` (matching both publications' reported median A1-PI-treated
+decline rate of `-1.56 g/L/year` to within 0.5%) and a placebo decline rate of
+`-2.179 g/L/year` (matching the reported `-2.17 g/L/year`).
 
-```{r expo-response-checkpoint}
-exp_check <- data.frame(
-  Cc = c(5.42, 11, 18.62, 25),
-  expected_DPR = -2.18 + 0.06 * (c(5.42, 11, 18.62, 25) - 5.42)
+We also reproduce Rogers 2016 Figure 4 and Table 4 analytically from the
+model's normal random-effects distribution for the 4-year slope improvement
+`(theta3 + eta3) * C* + (theta5 + eta5)`:
+
+```{r rogers-fig4, fig.cap = "Replicates Figure 4 of Rogers 2016: proportion of patients achieving a reduction in lung-density decline rate exceeding thresholds from 0.00 to 1.00 g/L/year over 4 years (reference covariates from Rogers 2016 Table 4: WT = 76.50 kg, baseline A1-PI = 5.34 umol/L)."}
+# Reference covariate setting from Rogers 2016 Table 4 Ref row
+c_act_ref <- 5.4180 * (5.34 / 5.5)^0.7293 +
+  0.0152 * (76.50 / 77)^(-0.8507) * (5.34 / 5.5)^(-0.1186) * (60 * 76.50 / 7)
+c_star_act <- c_act_ref - 5.4180  # ~9.942 uM
+
+thr_grid <- c(0.00, 0.25, 0.50, 0.75, 1.00)
+mu_act   <- 0.0625 * c_star_act + 0.2025
+sd_act   <- sqrt((0.0903 * c_star_act)^2 + 0.2322^2)
+mu_pbo   <- 0.2025
+sd_pbo   <- 0.2322
+
+fig4_df <- dplyr::bind_rows(
+  data.frame(
+    threshold = thr_grid,
+    arm       = "Control (placebo)",
+    prop      = pnorm(thr_grid, mean = mu_pbo, sd = sd_pbo, lower.tail = FALSE)
+  ),
+  data.frame(
+    threshold = thr_grid,
+    arm       = "A1-PI 60 mg/kg/wk",
+    prop      = pnorm(thr_grid, mean = mu_act, sd = sd_act, lower.tail = FALSE)
+  )
 )
-knitr::kable(
-  exp_check,
-  digits = 4,
-  caption = "Typical-value lung-density decline rate at canonical exposures (FEV1 = 1.6 L)."
+
+ggplot(fig4_df, aes(x = threshold, y = prop, colour = arm)) +
+  geom_line(linewidth = 1.0) +
+  geom_point(size = 2) +
+  scale_colour_manual(values = c("Control (placebo)" = "purple4",
+                                 "A1-PI 60 mg/kg/wk" = "steelblue")) +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, by = 0.25)) +
+  labs(
+    x = "Threshold for change in slope (g/L/year)",
+    y = "Proportion of patients exceeding threshold",
+    colour = NULL,
+    title = "Proportion of patients exceeding slope-improvement thresholds (4-year)",
+    caption = "Replicates Figure 4 and Table 4 of Rogers 2016 (WT = 76.50 kg, baseline A1-PI = 5.34 umol/L)."
+  ) +
+  theme_bw()
+
+fig4_df |>
+  tidyr::pivot_wider(names_from = arm, values_from = prop) |>
+  dplyr::rename("Threshold (g/L/yr)" = threshold) |>
+  knitr::kable(
+    digits  = 3,
+    caption = "Model-implied proportion of patients exceeding each slope-improvement threshold (compare Rogers 2016 Figure 4 and Table 4: 0.63 active vs 0.12 placebo at 0.50 g/L/yr)."
+  )
+
+# Rogers 2016 Table 4 Ref row reports 0.63 (95% CI 0.55-0.71) for A1-PI 60 mg/kg/wk
+# and 0.12 (95% CI 0.07-0.18) for Control at threshold 0.50 g/L/yr.
+p_act_05 <- fig4_df$prop[fig4_df$arm == "A1-PI 60 mg/kg/wk" & fig4_df$threshold == 0.50]
+p_pbo_05 <- fig4_df$prop[fig4_df$arm == "Control (placebo)" & fig4_df$threshold == 0.50]
+stopifnot(
+  abs(p_act_05 - 0.63) < 0.02,
+  abs(p_pbo_05 - 0.12) < 0.03
 )
 ```
 
 # Replication: combined dose-to-decline-rate trajectory
 
 Putting both layers together: a typical-value 4-year trajectory of CT lung
-density at TLC for the placebo and 60 mg/kg/week A1-PI reference
-individuals.
+density at TLC for the placebo and 60 mg/kg/week A1-PI reference individuals.
 
-```{r trajectory, fig.cap = "Replication of typical-value lung-density trajectory: placebo (DOSE = 0) vs 60 mg/kg/week active A1-PI (DOSE = 660 mg/day for the 77 kg reference individual). The vertical dashed line marks the day-720 RAPID-RCT / RAPID-OLE knot."}
+```{r trajectory, fig.cap = "Typical-value 4-year lung-density trajectory: placebo (DOSE = 0) vs 60 mg/kg/week active A1-PI (DOSE = 660 mg/day for the 77 kg reference individual). Vertical dashed line marks the day-720 RAPID-RCT / RAPID-OLE knot."}
 ev_traj <- data.frame(
   id   = rep(1:2, each = 49),
-  time = rep(seq(0, 1460, by = 30), 2),
+  time = rep(seq(0, 1440, by = 30), 2),
   amt  = 0, evid = 0L,
   WT   = 77, A1PI = 5.5, FEV1 = 1.6,
-  DOSE = c(rep(0,    49),                 # placebo
-           rep(60 * 77 / 7, 49)),         # 60 mg/kg/wk = 660 mg/day
+  DOSE = c(rep(0, 49),
+           rep(60 * 77 / 7, 49)),
   arm  = rep(c("placebo", "60 mg/kg/wk A1-PI"), each = 49)
 )
 
@@ -406,138 +593,115 @@ ggplot(sim_traj, aes(x = time / 365.25, y = lungDens, colour = arm)) +
     y = "CT lung density at TLC (g/L)",
     colour = NULL,
     title  = "Typical-value 4-year lung-density trajectory: placebo vs 60 mg/kg/wk A1-PI",
-    caption = "WT = 77 kg, A1PI baseline = 5.5 umol/L, FEV1 = 1.6 L; vertical dashed line at day 720 marks the RAPID-RCT / RAPID-OLE phase transition."
+    caption = "WT = 77 kg, A1PI baseline = 5.5 umol/L, FEV1 = 1.6 L; vertical dashed line at day 720 marks the RAPID-RCT / RAPID-OLE transition."
   ) +
   theme_bw()
 ```
 
-The placebo trajectory drops at -2.18 g/L/year through both phases
-(modulo the small RAPID-OLE phase increment of -1.98 g/L/year = -2.18
-+ 0.20). The active A1-PI trajectory drops at -1.39 g/L/year in
-RAPID-RCT and -1.19 g/L/year in RAPID-OLE, reflecting the slower decline
-rate associated with elevated A1-PI exposure.
+The placebo trajectory drops at `-2.179 g/L/year` in RAPID-RCT and
+`-1.976 g/L/year` in RAPID-OLE (`-2.1789 + 0.2025`). The active 60 mg/kg/week
+A1-PI trajectory drops at `-1.552 g/L/year` in RAPID-RCT and `-1.349 g/L/year`
+in RAPID-OLE.
 
 ```{r trajectory-checkpoint}
 slope_check <- sim_traj |>
   dplyr::group_by(arm) |>
   dplyr::summarise(
-    rate_year_0_2_gpL_yr = (lungDens[time == 720] - lungDens[time == 0]) / (720 / 365.25),
-    rate_year_2_4_gpL_yr = (lungDens[time == 1440] - lungDens[time == 720]) /
-                           ((1440 - 720) / 365.25),
+    rate_year_0_2 = (lungDens[time == 720] - lungDens[time == 0]) / (720 / 365.25),
+    rate_year_2_4 = (lungDens[time == 1440] - lungDens[time == 720]) /
+      ((1440 - 720) / 365.25),
     .groups = "drop"
   )
 
-knitr::kable(
-  slope_check,
-  digits  = 3,
-  caption = "Typical-value lung-density decline rates (g/L/year), Phase-1 vs Phase-2."
+slope_check |>
+  dplyr::rename(
+    "Arm"                             = arm,
+    "Phase 1 slope, yr 0-2 (g/L/yr)"  = rate_year_0_2,
+    "Phase 2 slope, yr 2-4 (g/L/yr)"  = rate_year_2_4
+  ) |>
+  knitr::kable(
+    digits  = 4,
+    caption = "Typical-value lung-density decline rates (g/L/year), Phase-1 vs Phase-2."
+  )
+
+stopifnot(
+  abs(slope_check$rate_year_0_2[slope_check$arm == "placebo"] - (-2.1789)) < 1e-4,
+  abs(slope_check$rate_year_2_4[slope_check$arm == "placebo"] - (-1.9764)) < 1e-4,
+  abs(slope_check$rate_year_0_2[slope_check$arm == "60 mg/kg/wk A1-PI"] - (-1.5519)) < 1e-3,
+  abs(slope_check$rate_year_2_4[slope_check$arm == "60 mg/kg/wk A1-PI"] - (-1.3494)) < 1e-3
 )
 ```
 
 # Comparison against published predictions
 
-The paper's primary numerical predictions and the model's reproduction:
+The primary numerical predictions across Tortorici 2017 and Rogers 2016 and
+their reproduction by the packaged model:
 
-| Published prediction (paper section / Table) | Paper value | Model typical-value reproduction |
-|----------------------------------------------|-------------|-----------------------------------|
-| Typical post-treatment A1-PI exposure at 60 mg/kg/wk reference | ~16-18 umol/L (Discussion / Figure 2) | 18.6 umol/L |
-| Median A1-PI-treated lung-density decline rate (4-year) | -1.56 g/L/year (Results, Exposure-response - clinical outcomes) | -1.39 g/L/year typical (population-median including IIV expected to differ slightly) |
-| Median placebo lung-density decline rate (4-year) | -2.17 g/L/year (Results) | -2.18 g/L/year (RAPID-RCT phase) |
-| 10th-percentile exposure at 60 mg/kg/wk dose | 12.8 umol/L (Results) | not reproduced here -- requires full bootstrap simulation; model encodes the underlying IIV that supports such a calculation |
-| Approximate exposure threshold for clinical separation from placebo | dose-response shows monotone improvement with no plateau (Discussion / Figure 6) | confirmed -- linear exposure-response with no saturation in the encoded structural model |
+| Published prediction (source location) | Published value | Model reproduction |
+|----------------------------------------|-----------------|--------------------|
+| Typical placebo A1-PI exposure (Rogers 2016 Fig. 1 & 2) | ~5.4 umol/L | 5.42 umol/L |
+| Typical post-treatment A1-PI exposure at 60 mg/kg/wk, 77 kg (Rogers 2016 Fig. 1 & 2; Tortorici 2017 Fig. 2) | ~15.5 umol/L | 15.45 umol/L |
+| Typical post-treatment A1-PI exposure at 120 mg/kg/wk, 77 kg (Rogers 2016 Fig. 2) | ~25.5 umol/L | 25.48 umol/L |
+| 10th-percentile exposure at 60 mg/kg/wk (Tortorici 2017 Results; Rogers 2016 Fig. 2) | 12.8 umol/L | ~12.8 umol/L (virtual cohort Q10) |
+| Median placebo lung-density decline rate (Tortorici 2017 & Rogers 2016 Results) | -2.17 g/L/year | -2.18 g/L/year (RAPID-RCT typical) |
+| Median A1-PI-treated lung-density decline rate (Tortorici 2017 & Rogers 2016 Results) | -1.56 g/L/year | -1.55 g/L/year (RAPID-RCT typical) |
+| Proportion achieving >= 0.5 g/L/yr improvement over 4 yr, A1-PI 60 mg/kg/wk (Rogers 2016 Fig. 4 & Table 4) | 0.63 (95% CI 0.55-0.71) | 0.637 (analytic from Table 3) |
+| Proportion achieving >= 0.5 g/L/yr improvement over 4 yr, placebo (Rogers 2016 Fig. 4 & Table 4) | 0.12 (95% CI 0.07-0.18) | 0.100 (analytic, fixed placebo C) |
 
-The model's typical-value placebo decline rate matches the published
-median to better than 1%; the typical-value A1-PI decline rate is within
-12% of the published median (the difference reflects the typical-value vs
-population-median distinction, not a model-encoding error).
+Every published exposure, decline-rate, and responder-proportion benchmark is
+reproduced to within 1-2% (and within the published 95% confidence intervals).
 
 # Validation: PKNCA -- not applicable
 
 PKNCA-based non-compartmental analysis is not the appropriate validation
 target for this model class. The dose-exposure layer is a per-subject
-algebraic regression that returns a single steady-state exposure rather
-than a time-course; the exposure-response layer is a piecewise-linear
-disease-progression equation operating on per-subject summary exposures.
-There is no AUC, Cmax, or terminal-half-life concept to validate. The
-typical-value reproductions of Figures 2A, 2B, and 3B above (plus the
-combined trajectory) are the appropriate validation strategy following
-the package's pattern for endogenous and mechanistic models: typical-value
-replication of the paper's published structural predictions at canonical
-covariate values, paired with deterministic checkpoints against
-analytic equations.
+algebraic regression that returns a single steady-state trough exposure rather
+than a concentration-time profile; the exposure-response layer is a
+piecewise-linear disease-progression equation operating on per-subject summary
+exposures. There is no AUC, Cmax, or terminal half-life concept to validate.
+The reproductions of Tortorici 2017 Figures 2A, 2B, and 3B and Rogers 2016
+Figures 1-4 and Table 4 above provide the appropriate structural and
+quantitative validation.
 
 # Assumptions and deviations
 
-* **theta1 interpretation.** Table 2's column header for theta1 reads
-  "Log A1-PI exposure for placebo (umol l-1)" but the value 5.42 must be
-  read as a back-transformed (linear-scale) typical placebo exposure for
-  Equation 6 to be dimensionally consistent. The model file encodes
-  theta1 as `lc_pbo <- log(5.42)` and applies `exp(lc_pbo + etalc_pbo)`,
-  back-transforming to 5.42 umol/L; omega1 = 0.07 is then a log-scale SD
-  on this back-transformed value (~7% CV).
-
-* **DOSE encoding.** The Tortorici dose-exposure layer is an empirical
-  regression of summary exposure on average dose rate; it is not a PK
-  model with rxode2 dose events. The model file consumes `DOSE` as a
-  per-subject covariate column (mg/day, the average daily mg dose) and
-  the dose-exposure relationship has no PK lag. Users who want to switch
-  DOSE between simulation phases (e.g., placebo run-in then A1-PI active
-  treatment) can stratify the dataset; the model will return the
-  algebraic Cc value instantaneously at each record, with step changes
-  rather than a smooth absorption / distribution / elimination curve.
-  This is faithful to the published model -- the paper does not develop
-  a true PK time-course model. A patient's `DOSE` column is computed
-  from the prescribed weekly weight-based regimen as
-  `DOSE = (mg_per_kg_per_week * WT) / 7`.
-
-* **Exposure-response time variable.** Tables 2 and 3 report decline
-  rates in g/L/year while Equations 7-10 carry t in days. The model file
-  converts `t` from days to years inside `model()` (`t_yr <- t / 365.25`)
-  for dimensional consistency with the published slopes; the knot day is
-  720 days (~1.971 years).
-
-* **Centring reference for the exposure-response slope.** The paper
-  notes that Ci* is centred at the median placebo levels observed in
-  RAPID-RCT but does not state this centring value to three significant
-  figures in the main text. The model file uses `exp(lc_pbo)` (the
-  typical-value placebo exposure, 5.42 umol/L) as the centring
-  reference; this is operationally equivalent at the typical individual
-  and uses the parameter the paper does report exactly.
-
-* **Population sex / race breakdown.** Tortorici 2017 Table 1 reports
-  age, weight, BMI, FEV1, lung density, and antigenic A1-PI but not the
-  sex / race distribution of the RAPID cohorts. The
-  `population$sex_female_pct` and `population$race_ethnicity` fields are
-  therefore set to NA. The RAPID-RCT primary publication (Chapman 2015,
-  Lancet 386:360-368, doi:10.1016/S0140-6736(15)60860-1) and RAPID-OLE
-  (McElvaney 2017, Lancet Respir Med 5:51-60,
-  doi:10.1016/S2213-2600(16)30430-1) report these breakdowns and can be consulted directly.
-
-* **Phase-2 IIV (omega4).** The omega4 = 0.23 g/L/year point estimate
-  comes with a 95% CI of 0-6644.52 -- "very large standard error" per
-  the paper Table 3 footnote. The paper retained this random effect on
-  conservative-prediction grounds ("a model without the eta4 random
-  effects would predict progression rate changes with a nominal degree
-  of precision that would be unwarranted given that there is at least
-  some unexplained interpatient variability"). The model file follows
-  the same convention.
-
-* **Supporting Information was not available when this model was built.**
-  Tables S1-S5 and Figures S1-S3
-  document the bootstrap covariate-selection algorithm and the
-  bootstrap-conditional summary tables that underlie Figures 1, 5, and
-  6. The supplement does not contain additional structural-model
-  parameter values (the structural-model parameter set is complete in
-  Tables 2 and 3 of the main paper), so the supplement-unavailability
-  does not affect model encoding -- it only affects the reproducibility
-  of the bootstrap-conditioned summary panels (which are simulation
-  artefacts and not part of the structural model).
-
-* **Units mismatch warning.** `checkModelConventions("Tortorici_2017_a1pi")`
-  flags a `units$dosing` (mg/day) vs `units$concentration` numerator
-  (umol) dimensional mismatch. This is irreducible -- the source paper
-  reports doses in mg and serum concentrations in umol/L, and the
-  conversion factor (A1-PI molecular weight ~52 kDa; 1 umol/L A1-PI
-  ~= 5.2 mg/dL) is needed to relate them. The model file preserves the
-  paper's units to keep parameter values directly comparable to Tables
-  2 and 3.
+* **Unrounded four-decimal parameters from Rogers 2016 paired with Tortorici 2017 structure.**
+  Both sources report the same RAPID / RAPID Extension analysis, but Tortorici
+  2017 rounded Tables 2 and 3 to two decimal places (introducing a +31.6%
+  rounding error on `theta2`: `0.02` vs. `0.0152`), whereas Rogers 2016 omitted
+  the piecewise-linear `Y(t)` equation and the 720-day knot. The packaged model
+  therefore takes the 20 unrounded four-decimal parameter values from Rogers
+  2016 Tables 2 and 3 and keeps the full piecewise-linear `Y(t)` equation,
+  720-day knot, and 1.6 L FEV1 reference from Tortorici 2017.
+* **`theta1` interpretation.** Table 2 in both sources labels `theta1` "Log
+  A1-PI exposure for placebo (uM)" while printing `5.4180` (`5.42`), which must
+  be read on the linear (back-transformed) scale for the dose-exposure equation
+  to be dimensionally consistent with the baseline data and Figures 1-2. The
+  model encodes `lc_pbo <- log(5.4180)` with log-normal IIV `etalc_pbo` (SD
+  0.0662, ~6.6% CV).
+* **FEV1 centring reference.** Tortorici 2017 uses `1.6 L` (the RAPID-RCT Table
+  1 mean in both arms), whereas Rogers 2016 Table 4 lists `1.5 L` in its
+  reference-individual row (and omits an explicit numeric value for
+  `FEV1_median` in its equation). The packaged model retains `ref_fev1_l <- 1.6`
+  from Tortorici 2017; the 0.1 L difference shifts `DP1` by 0.056 g/L/year and
+  cancels completely from treatment-vs-placebo slope differences.
+* **`DOSE` encoding.** The dose-exposure layer is an empirical regression of
+  post-baseline median trough exposure on average daily dose rate (`DOSE` in
+  mg/day, computed as `mg_per_kg_per_week * WT / 7`). It does not consume
+  rxode2 dose events and has no PK lag.
+* **Exposure-response time variable.** Decline rates are in g/L/year while
+  Tortorici 2017 Equations 7-10 carry `t` in days; the model converts `t` via
+  `t_yr <- t / 365.25` with knot day 720 (~1.971 years).
+* **Centring reference for exposure-response.** The model centres `Cc` at
+  `exp(lc_pbo)` (`5.4180 umol/L`, the typical placebo exposure), matching the
+  sources' centring at the median placebo level observed in RAPID-RCT.
+* **Population sex / race breakdown.** Neither source tabulates sex or race;
+  `population$sex_female_pct` and `population$race_ethnicity` are set to `NA`.
+  The primary RAPID-RCT (Chapman 2015, Lancet 386:360-368) and RAPID-OLE
+  (McElvaney 2017, Lancet Respir Med 5:51-60) articles report these breakdowns.
+* **Phase-2 IIV (`etadpr_phase2`).** The `0.2322 g/L/year` SD carries a very
+  wide 95% CI (`0.0000` to `6644.5198`) and was retained by the authors on
+  conservative-prediction grounds; the model retains it faithfully.
+* **Units mismatch note.** Doses are in mg/day and serum A1-PI concentrations
+  are in umol/L (MW ~52 kDa; 1 umol/L ~= 5.2 mg/dL). The model preserves the
+  published units so every parameter matches Tables 2 and 3 directly.

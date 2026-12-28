@@ -1,0 +1,16 @@
+names:
+- DOSE_ANIFROLUMAB_MG
+type: continuous
+scope: specific
+units: mg
+description: Per-arm anifrolumab dose amount (mg IV q4w); 0 if the arm did not receive
+  anifrolumab.
+example_models: Goteti_2024_SLE_mbma.R
+notes: 'Reference: continuous; the reference is read from the model equations MBMA
+  study-arm-level covariate. The paper fit a continuous Emax dose-response for the
+  anifrolumab i.v. q4w regimen across three doses (150, 300, 1000 mg; Goteti 2024
+  Table 1). Enters the drug-effect xi_ij via (Dose * Emax) / (Dose + ED50) with Emax_ANIF
+  = 0.257 and ED50_ANIF = 259 mg (Table 4). Only used for the anifrolumab i.v. q4w
+  regimen; other routes / frequencies are not covered by this continuous dose-response.'
+gloss: canonical for per-arm anifrolumab dose amount (mg IV q4w)
+section: Inflammation markers

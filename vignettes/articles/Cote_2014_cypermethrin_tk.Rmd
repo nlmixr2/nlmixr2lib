@@ -1,0 +1,319 @@
+---
+title: "Cypermethrin / permethrin toxicokinetics (Cote 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cypermethrin / permethrin toxicokinetics (Cote 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Cote_2014_cypermethrin_tk")()$reference`
+* Description: `r readModelDb("Cote_2014_cypermethrin_tk")()$description`
+* Article: <https://doi.org/10.1371/journal.pone.0088517>
+
+Cote et al. built one shared multi-compartment toxicokinetic (TK) model for two
+pyrethroid insecticides, cypermethrin and permethrin, to support exposure
+reconstruction from urinary biomarkers. Because the two compounds share a common
+metabolism and give near-identical urinary time courses, a single parameter set
+describes both. The model is deterministic: it carries no between-subject or
+residual variability and is intended for simulation, not estimation.
+
+The structural parameters were determined by deterministic best-fit (least
+squares, MathCad) to the individual and average urinary-excretion time courses
+of cis-DCCA, trans-DCCA and 3-PBA in volunteers given a single oral (3.3 mg) or
+dermal (31 mg) dose of cypermethrin (Woollen et al. 1992), then evaluated against
+independent permethrin dermal data (Tomalik-Scharte et al. 2005).
+
+# Population
+
+Model development used the Woollen et al. (1992) study: `r readModelDb("Cote_2014_cypermethrin_tk")()$population$n_subjects`
+healthy adult volunteers given a single oral dose of 3.3 mg cypermethrin
+(cis:trans 50:50) and a separate group of 6 given a dermal dose of 31 mg (4
+subjects overlapping). Model evaluation used the Tomalik-Scharte et al. (2005)
+permethrin data in healthy volunteers and scabies patients (6 per group). The
+`population` metadata is available programmatically:
+
+```{r population}
+readModelDb("Cote_2014_cypermethrin_tk")()$population
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source location
+in the paper; the table below collects them.
+
+| Parameter | Value | Units | Source |
+|-----------|-------|-------|--------|
+| `kaoral_cis` / `kaoral_trans` | 0.317 / 0.457 | 1/h | Table 2 (oral absorption) |
+| `kaderm_cis` / `kaderm_trans` | 0.033 / 0.047 | 1/h | Model-inferences text (Table 2 rows transposed; see below) |
+| `kbs_cis` / `kbs_trans` | 3.20 / 10.4 | 1/h | Table 2 (blood -> storage) |
+| `ksb_cis` / `ksb_trans` | 0.041 / 0.072 | 1/h | Table 2 (storage -> blood) |
+| `kmet_cis` / `kmet_trans` | 13.9 / 20.8 | 1/h | Table 2 (`kmetabolism`) |
+| `kelim_cisdcca` / `kelim_transdcca` / `kelim_3pba` | 0.184 / 0.157 / 0.095 | 1/h | Table 2 (`kelim`) |
+| `w_cisdcca` / `w_transdcca` / `w_3pba` | 0.6081 / 1.5022 / 0.2553 | 1/h^2 | derived from Table 2 asymptotic urinary % (see below) |
+| `foral` | 0.80 (fixed) | fraction | Results text |
+| `fderm_cis` / `fderm_trans` | 0.0125 / 0.0082 | fraction | Table 2 (`fabs_dermal` 1.25% / 0.820%) |
+
+The ODE system reproduces Appendix S1 of the paper (one input compartment per
+route, a lumped blood pool, a slow storage pool, metabolite urinary-excretion and
+cumulative-urine states), with the metabolite layer recast into the identifiable
+quantities omega and kelim (see Assumptions and deviations).
+
+### Units of every ODE term
+
+| Term | Units |
+|------|-------|
+| state `oral_*`, `skin_*`, `blood_*`, `storage_*`, `urine_*` | umol (amount) |
+| state `qu_*` | umol/h (urinary excretion rate) |
+| `k*` rate constants (`kaoral`, `kaderm`, `kbs`, `ksb`, `kmet`, `kelim`) | 1/h |
+| `w_*` = kBM x kMU | 1/h^2 |
+| `k* * (amount)` | umol/h, matching `d/dt(amount)` |
+| `w_* * blood` | (1/h^2)(umol) = umol/h^2, matching `d/dt(qu_*)` = (umol/h)/h |
+
+# A reproducible dosing helper
+
+```{r helper}
+mod <- readModelDb("Cote_2014_cypermethrin_tk")
+
+# Nominal administered dose of 1 umol parent, split 50:50 cis:trans. The model's
+# f() applies the absorbed fraction (foral / fderm) internally, so urine_* /
+# 1.0 * 100 is the cumulative excretion as % of the administered dose.
+solve_route <- function(route = c("oral", "dermal"), tmax = 600, by = 0.25) {
+  route <- match.arg(route)
+  cmt_cis <- if (route == "oral") "oral_cis" else "skin_cis"
+  cmt_trans <- if (route == "oral") "oral_trans" else "skin_trans"
+  ev <- et() |>
+    et(amt = 0.5, cmt = cmt_cis) |>
+    et(amt = 0.5, cmt = cmt_trans) |>
+    et(seq(0, tmax, by = by))
+  rxode2::rxSolve(mod, ev, atol = 1e-10, rtol = 1e-10, returnType = "data.frame")
+}
+
+frac_at <- function(s, tt, col) s[[col]][which.min(abs(s$time - tt))]
+```
+
+# Oral exposure: known-answer validation
+
+The asymptotic urinary recovery (as % of the administered dose) is set by the
+model's omega / kelim parameters; the time course of recovery is an independent
+consequence of the full kinetics and was **not** tuned.
+
+```{r oral-validate}
+so <- solve_route("oral")
+sl <- so[nrow(so), ]
+
+asym <- c(cisDCCA = sl$urine_cisdcca, transDCCA = sl$urine_transdcca, `3PBA` = sl$urine_3pba)
+asym_paper <- c(cisDCCA = 0.0951, transDCCA = 0.184, `3PBA` = 0.129)
+
+# Fraction of each metabolite's eventual urinary total recovered by 12 and 24 h.
+rec <- function(tt, col) frac_at(so, tt, col) / sl[[col]]
+f12 <- c(cis = rec(12, "urine_cisdcca"), trans = rec(12, "urine_transdcca"))
+f24 <- c(cis = rec(24, "urine_cisdcca"), trans = rec(24, "urine_transdcca"))
+
+knitr::kable(
+  tibble::tibble(
+    Quantity = c("Asymptotic cis-DCCA", "Asymptotic trans-DCCA", "Asymptotic 3-PBA",
+                 "12 h recovery, cis-DCCA", "12 h recovery, trans-DCCA",
+                 "24 h recovery, cis-DCCA", "24 h recovery, trans-DCCA"),
+    Model = c(asym, f12["cis"], f12["trans"], f24["cis"], f24["trans"]),
+    Paper = c(asym_paper, 0.652, 0.579, 0.867, 0.813)
+  ),
+  digits = 3,
+  caption = "Oral cypermethrin: model vs. Cote 2014 (Table 2 and Model inferences)."
+)
+
+# Asymptotic recoveries reproduce the paper's reported % of dose; the 12/24 h
+# recovery fractions are independent checks of the kinetics.
+stopifnot(
+  all(abs(asym - asym_paper) / asym_paper < 0.02),
+  abs(f12["cis"] - 0.652) < 0.01, abs(f12["trans"] - 0.579) < 0.01,
+  abs(f24["cis"] - 0.867) < 0.01, abs(f24["trans"] - 0.813) < 0.01
+)
+```
+
+```{r oral-figure}
+# Replicates the cumulative panels of Figures 3B and 4B of Cote 2014: cumulative
+# urinary excretion (% of administered dose) over 120 h after oral cypermethrin.
+so |>
+  filter(time <= 120) |>
+  transmute(time,
+    `cis-DCCA` = 100 * urine_cisdcca,
+    `trans-DCCA` = 100 * urine_transdcca,
+    `3-PBA` = 100 * urine_3pba
+  ) |>
+  pivot_longer(-time, names_to = "Metabolite", values_to = "pct") |>
+  ggplot(aes(time, pct, colour = Metabolite)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (h)", y = "Cumulative urinary excretion (% of dose)",
+       title = "Oral cypermethrin: cumulative urinary biomarkers",
+       caption = "Replicates cumulative panels of Figures 3B / 4B of Cote 2014.") +
+  theme_bw()
+```
+
+# Dermal exposure: known-answer validation
+
+```{r dermal-validate}
+sd <- solve_route("dermal", tmax = 1500, by = 0.5)
+sld <- sd[nrow(sd), ]
+recd <- function(tt, col) sd[[col]][which.min(abs(sd$time - tt))] / sld[[col]]
+d12 <- c(cis = recd(12, "urine_cisdcca"), trans = recd(12, "urine_transdcca"))
+d24 <- c(cis = recd(24, "urine_cisdcca"), trans = recd(24, "urine_transdcca"))
+
+# Time to recover half of the eventual total urinary metabolites.
+tot <- sd$urine_cisdcca + sd$urine_transdcca + sd$urine_3pba
+t50_dermal <- sd$time[which.min(abs(tot / tail(tot, 1) - 0.5))]
+
+knitr::kable(
+  tibble::tibble(
+    Quantity = c("12 h recovery, cis-DCCA", "12 h recovery, trans-DCCA",
+                 "24 h recovery, cis-DCCA", "24 h recovery, trans-DCCA",
+                 "Half-recovery time (h)"),
+    Model = c(d12["cis"], d12["trans"], d24["cis"], d24["trans"], t50_dermal),
+    Paper = c(0.171, 0.185, 0.407, 0.437, 31.2)
+  ),
+  digits = 3,
+  caption = "Dermal exposure: model vs. Cote 2014 Model inferences."
+)
+
+stopifnot(
+  abs(d12["cis"] - 0.171) < 0.01, abs(d12["trans"] - 0.185) < 0.01,
+  abs(d24["cis"] - 0.407) < 0.025, abs(d24["trans"] - 0.437) < 0.01,
+  abs(t50_dermal - 31.2) < 2
+)
+```
+
+```{r dermal-figure}
+# Replicates the cumulative panels of Figures 5B / 6B of Cote 2014: cumulative
+# urinary excretion (% of dose) over 120 h after dermal cypermethrin. The much
+# lower levels reflect the small (~1%) dermal absorbed fraction.
+sd |>
+  filter(time <= 120) |>
+  transmute(time,
+    `cis-DCCA` = 100 * urine_cisdcca,
+    `trans-DCCA` = 100 * urine_transdcca,
+    `3-PBA` = 100 * urine_3pba
+  ) |>
+  pivot_longer(-time, names_to = "Metabolite", values_to = "pct") |>
+  ggplot(aes(time, pct, colour = Metabolite)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (h)", y = "Cumulative urinary excretion (% of dose)",
+       title = "Dermal cypermethrin: cumulative urinary biomarkers",
+       caption = "Replicates cumulative panels of Figures 5B / 6B of Cote 2014.") +
+  theme_bw()
+```
+
+# Repeated oral exposure
+
+Figure 10 of Cote 2014 simulates a repeated oral exposure three times per day for
+10 days at one tenth of the Woollen dose. Reproduced here as blood, storage and
+cumulative urine trajectories: a daily rise with a rapidly-reached steady-state
+envelope.
+
+```{r repeated}
+# Three oral doses/day (07:30, 12:30, 18:30 -> hours 7.5, 12.5, 18.5 within each
+# 24 h day) for 10 days, each 1/30 of the daily 0.33 mg (so 0.11 mg/day total),
+# 50:50 cis:trans. In nominal units one Woollen dose = 1 umol, so 1/10 of it per
+# day = 0.1 umol/day, split over 3 doses.
+per_dose <- 0.1 / 3
+day_times <- rep(seq(0, 9) * 24, each = 3) + rep(c(7.5, 12.5, 18.5), times = 10)
+ev_rep <- et()
+for (tt in day_times) {
+  ev_rep <- ev_rep |>
+    et(amt = 0.5 * per_dose, cmt = "oral_cis", time = tt) |>
+    et(amt = 0.5 * per_dose, cmt = "oral_trans", time = tt)
+}
+ev_rep <- ev_rep |> et(seq(0, 10 * 24, by = 0.5))
+srep <- rxode2::rxSolve(mod, ev_rep, atol = 1e-9, rtol = 1e-9, returnType = "data.frame")
+
+srep |>
+  transmute(time,
+    `blood (cis+trans)` = blood_cis + blood_trans,
+    `storage (cis+trans)` = storage_cis + storage_trans
+  ) |>
+  pivot_longer(-time, names_to = "Compartment", values_to = "amt") |>
+  ggplot(aes(time, amt, colour = Compartment)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Parent amount (umol)",
+       title = "Repeated oral exposure: parent in blood and storage tissues",
+       caption = "Replicates Figure 10A/B of Cote 2014 (steady-state envelope reached quickly).") +
+  theme_bw()
+
+# Storage accumulates across days while blood reaches a daily-cycling envelope.
+stopifnot(max(srep$storage_cis + srep$storage_trans) > max(srep$blood_cis + srep$blood_trans))
+```
+
+# Mass balance and clearance
+
+The parent isomers clear essentially completely from blood and storage within a
+few days of a single dose, consistent with the paper's statement that elimination
+is complete within 3-5 days.
+
+```{r massbalance}
+late <- so[so$time >= 240, ]
+stopifnot(
+  all(late$blood_cis + late$blood_trans < 1e-4),
+  all(late$storage_cis + late$storage_trans < 1e-4)
+)
+cat(sprintf("Parent remaining at 240 h: blood = %.2e, storage = %.2e umol\n",
+            tail(so$blood_cis + so$blood_trans, 1),
+            tail(so$storage_cis + so$storage_trans, 1)))
+```
+
+# Assumptions and deviations
+
+- **Table 2 dermal-absorption transposition.** Table 2 lists
+  `kabs_dermal_cis = 0.047` and `kabs_dermal_trans = 0.033`, but the paper's
+  Model-inferences text gives the dermal absorption rate constant as
+  "0.033/0.047 h-1 (cis/trans)", and the paper repeatedly states that the
+  trans-isomer absorbs faster than the cis-isomer (as also seen in the oral rates,
+  cis 0.317 < trans 0.457). The maintainers therefore use `kaderm_cis = 0.033`
+  and `kaderm_trans = 0.047`. With this assignment the model reproduces the
+  paper's own dermal predictions (12/24 h recovery 17.1/18.5% and 40.7/43.7%, and
+  a 31.2 h half-recovery time); the transposed Table 2 values do not.
+
+- **omega = kBM x kMU is derived.** The paper's individual blood-to-metabolite
+  formation rate (kBM) and metabolite-to-urine excretion rate (kMU) are not
+  separately identifiable from urinary data; only their product
+  omega = kBM x kMU and the sum kelim = kMU + kMF are. The model therefore tracks
+  the urinary excretion-rate state `qu = kMU x (metabolite body burden)` directly,
+  which depends only on omega and kelim. The omega values were computed from the
+  reported asymptotic urinary recovery via the model's exact mass-balance identity
+  `omega = (urinary fraction of total dose) x kelim x kmet / (absorbed isomer fraction of dose)`,
+  using the fixed oral absorbed fraction 0.80 and the 50:50 cis:trans Woollen dose
+  (absorbed isomer fraction 0.40). omega is a kinetic constant and is therefore
+  route- and scenario-independent once derived.
+
+- **Inhalation omitted.** The paper's concept figure includes a respiratory input
+  route, but no respiratory absorption rate constant is reported, so the
+  inhalation compartment is not encoded. Oral and dermal routes are fully
+  supported.
+
+- **Feces and unobserved metabolites not tracked.** The paper's conceptual model
+  carries fecal-excretion and unobserved-metabolite compartments for mass-balance
+  completeness, but reports no fecal fractions and the feces split (kMF relative to
+  kMU) is not identifiable. These sinks are represented implicitly through kelim
+  (= kMU + kMF) and kmet (= kBM + kBM_not_observed); the model's urinary biomarker
+  predictions, the only quantities the paper reports, are unaffected.
+
+- **3-PBA dermal multiplicative factor.** The paper notes that a multiplicative
+  factor had to be applied to reproduce dermal 3-PBA levels, attributing it to a
+  possible dermal contribution to metabolism. No such factor is applied here; the
+  dermal 3-PBA prediction should be read with that caveat.
+
+- **Permethrin uses the identical parameter set.** The parameters were estimated
+  from cypermethrin data and, per the paper, reproduce permethrin urinary data
+  without change (Tomalik-Scharte et al. 2005). The model is named for
+  cypermethrin, the parameter-source drug, but applies to both pyrethroids.
+
+- **No correction notice** for this article was found as of 2026-12-24.

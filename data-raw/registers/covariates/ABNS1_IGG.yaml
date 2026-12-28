@@ -1,0 +1,30 @@
+names:
+- ABNS1_IGG
+type: continuous
+scope: specific
+units: relative units
+description: 'Level of IgG antibody specific to the dengue virus non-structural protein
+  1 (NS1) antigen, measured by sandwich ELISA against purified NS1 from all four serotypes.
+  Stored on the assay''s LINEAR scale; apply any log transform inside `model()`. In
+  the founding model it is measured once per patient (day 5 after fever onset) and
+  used as a time-fixed covariate. Units: normalised to internal controls (pooled convalescent
+  sera with anti-NS1 antibodies at fixed dilutions); document the assay per model
+  via `covariateData[[ABNS1_IGG]]$units`.'
+source_aliases:
+- alias: IGGN
+  note: '`IGGN` (''NS1 specific IgG (nature log-transformed)''; `ABNS1_IGG = exp(IGGN)`)
+    -- used in `Ding_2024_ivermectin.R`.'
+  from: bullet
+example_models: Ding_2024_ivermectin.R
+notes: 'Reference: enters as a hockey stick above a cut point. Cut point observed:
+  4 on the natural-log scale = exp(4) = 54.6 relative units on the linear scale (Ding
+  2024). Antigen-specific antibody against a VIRAL antigen, not an anti-drug antibody:
+  distinct from `ADA_*`, `CONC_ADA_*` and the pre-existing anti-PEG `ABPEG_<isotype>`
+  family above, and from total serum `IGG`. Isotype is carried in the name because
+  the founding paper screened anti-NS1 IgA, IgM and IgG and retained only IgG; register
+  `ABNS1_IGM` / `ABNS1_IGA` siblings if a later model retains another isotype. Not
+  the NS1 antigen itself, which is a modelled output (the `ns1` state) in the founding
+  model. The founding paper measured it at a single time point, so a model that uses
+  a time-varying anti-NS1 IgG should say so in its notes.'
+gloss: canonical for anti-dengue-NS1 IgG antibody level
+section: Concomitant / prior medication

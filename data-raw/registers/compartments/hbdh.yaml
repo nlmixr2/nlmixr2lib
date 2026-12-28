@@ -1,0 +1,20 @@
+names:
+- hbdh
+role: Plasma or serum alpha-hydroxybutyrate dehydrogenase (HBDH) enzyme activity biomarker,
+  a cardiac-enriched lactate dehydrogenase (LDH1/LDH2) isoenzyme marker used to monitor
+  myocardial injury.
+source_aliases:
+- alias: HBDH
+  note: '`HBDH` -- Jia 2024 Tables 6-7 and Figures 1 and 5.'
+  from: header
+example_models:
+- Jia_2024_salidroside_hbdh_rat.R
+- Jia_2024_rhodiosin_hbdh_rat.R
+- Jia_2024_tyrosol_hbdh_rat.R
+- Jia_2024_gallicAcid_hbdh_rat.R
+- Jia_2024_kaempferol_hbdh_rat.R
+notes: Keeps the clinical enzyme-activity abbreviation alongside its four already-registered
+  myocardial/injury enzyme siblings (`ast`, `cpk`, `ldh`, `sod`). Distinct from total
+  `ldh`, which Jia 2024 measures and fits separately.
+gloss: canonical alpha-hydroxybutyrate dehydrogenase PD output
+section: Lab values and endogenous biomarker compartments

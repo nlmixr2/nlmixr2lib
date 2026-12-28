@@ -1,0 +1,32 @@
+names:
+- DIS_NEUTROPENIA
+type: binary
+scope: general
+units: (binary)
+description: 1 = neutropenia present at the start of (or during) the modeled PK interval,
+  0 = neutropenia absent. General-scope binary clinical-state indicator in the `DIS_<CONDITION>`
+  family; the paper-specific hematologic definition (absolute neutrophil count threshold,
+  and any white-blood-cell count or clinical fallback when differential counts are
+  unavailable) MUST be recorded in each model's `covariateData[[DIS_NEUTROPENIA]]$notes`.
+  Used as a binary co-condition indicator on PK parameters (typically clearance of
+  renally eliminated antimicrobials such as vancomycin or beta-lactams) when neutropenic
+  and non-neutropenic patients are pooled.
+reference_category: 0 (non-neutropenic).
+source_aliases:
+- alias: NEUTROPENIA
+  note: '`NEUTROPENIA` -- used in `Bury_2019_vancomycin.R` (Bury 2019 Methods p. 923
+    and Supplement p. 2: 1 = ANC < 1.5 cells/nL, or WBC <= 0.10 cells/nL when too
+    low for a differential count; 0 = ANC >= 1.5 cells/nL, or WBC > 4 cells/nL without
+    clinical suspicion of neutropenia when no differential count was available; same
+    orientation as the canonical).'
+  from: bullet
+example_models: Bury_2019_vancomycin.R
+notes: Distinct from [[NEUT]], which is the continuous absolute neutrophil count (cells/nL
+  or 10^9/L) -- `DIS_NEUTROPENIA` is used when a paper models neutropenia as a binary
+  clinical status, including cohorts where differential ANC is missing in a subset
+  of subjects who are classified by total WBC and clinical criteria (as in Bury 2019,
+  where ~51% of patients lacked differential ANC). Threshold-free general name so
+  papers using other ANC cutoffs (e.g. < 0.5 or < 1.0 cells/nL) can share the same
+  canonical while documenting their cutoff in `covariateData`.
+gloss: canonical for binary neutropenia status indicator
+section: Disease state (cross-population indicators)

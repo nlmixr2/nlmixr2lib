@@ -1,0 +1,34 @@
+names:
+- lq2
+type: log-transformed-pk
+role: Inter-compartmental clearance that feeds the second peripheral compartment (volume
+  / time). In the usual parallel (mammillary) layout the flow originates in `central`.
+source_aliases:
+- alias: Q3
+  note: '`Q3` (third inter-compartmental clearance as numbered in Tuffal 2023, where
+    `Q1` is not defined and the numbering follows the compartment index `V3` rather
+    than the clearance index) -- used in `Tuffal_2023_avalglucosidase_alfa.R`.'
+  from: header
+- alias: Q1
+  note: '`Q3` (third inter-compartmental clearance as numbered in Tuffal 2023, where
+    `Q1` is not defined and the numbering follows the compartment index `V3` rather
+    than the clearance index) -- used in `Tuffal_2023_avalglucosidase_alfa.R`.'
+  from: header
+- alias: V3
+  note: '`Q3` (third inter-compartmental clearance as numbered in Tuffal 2023, where
+    `Q1` is not defined and the numbering follows the compartment index `V3` rather
+    than the clearance index) -- used in `Tuffal_2023_avalglucosidase_alfa.R`.'
+  from: header
+example_models: Tuffal_2023_avalglucosidase_alfa.R
+notes: 'Pairs with `peripheral2` and `lvp2`. **Series ("concatenated") peripheral
+  chains:** some papers arrange the peripheral compartments in series, so `peripheral2`
+  is fed from `peripheral1` rather than from `central`. `lq2` remains the correct
+  canonical in that case -- it is still "the second inter-compartmental clearance,
+  the one that feeds `peripheral2`", and the source compartment is read off the ODEs
+  rather than inferred from the parameter name. Do not introduce a parallel inter-peripheral
+  canonical (`lq_p1p2` or similar) for this shape. Example: `Tuffal_2023_avalglucosidase_alfa.R`,
+  where the paper''s fixed `Q3` = 1.87 L/h carries drug one-way from `peripheral1`
+  into `peripheral2`. When such a chain also returns drug directly to `central`, that
+  return flow is `lqpc`, not `lq2`.'
+gloss: canonical log-transformed second inter-compartmental clearance
+section: Log-transformed structural PK parameters

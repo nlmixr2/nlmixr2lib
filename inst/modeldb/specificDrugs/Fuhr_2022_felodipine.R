@@ -82,6 +82,11 @@ Fuhr_2022_felodipine <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "phase12_dbp",
+    "phase24_dbp"
+  )
+
   population <- list(
     species = "human",
     n_subjects = NA_integer_,

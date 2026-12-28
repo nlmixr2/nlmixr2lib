@@ -1,0 +1,20 @@
+names:
+- STUDY_NAI114346
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in study NAI114346 (NCT01353729; randomized placebo-controlled
+  four-way crossover thorough-QT study of single 600 mg and 1200 mg intravenous zanamivir
+  doses in 39 healthy adults), 0 = other.
+reference_category: 0 (the other seven pooled phase I-III intravenous zanamivir studies).
+source_aliases:
+- alias: STDY
+  note: '`Study (NAI114346)` / `STDY` -- Zuo 2020 Table 2 row "V1/V2 ~ Study (NAI114346)";
+    Figure 1 labels it STDY.'
+  from: header
+example_models: Zuo_2020_zanamivir.R
+notes: A healthy-volunteer study, so the effect does not enter any patient simulation
+  (Zuo 2020 Discussion); set to 0 for prospective simulations.
+gloss: canonical for the GSK NAI114346 intravenous zanamivir cardiac-conduction study
+  indicator
+section: Formulation / assay / study
