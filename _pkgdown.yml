@@ -6540,6 +6540,12 @@ navbar:
         href: articles/Guenther_2025_gadolinium_contrast_agents.html
       - text: "Gadoquatrane pediatric (Sutter 2026)"
         href: articles/Sutter_2026_gadoquatrane.html
+      - text: "Gadoterate adult (FDA 2017)"
+        href: articles/FDA_2017_gadoterate.html
+      - text: "Gadoterate pediatric applicant (FDA 2017)"
+        href: articles/FDA_2017_gadoterate.html
+      - text: "Gadoterate pediatric reviewer (FDA 2017)"
+        href: articles/FDA_2017_gadoterate.html
       - text: "Gadoxetate rat pbpk (Melillo 2023)"
         href: articles/Melillo_2023_gadoxetate_rat_pbpk.html
       - text: "Gadoxetate rat pbpk (Scotcher 2021)"
@@ -18186,7 +18192,7 @@ articles:
   - articles/FDA_2017_amphetamine
   - articles/FDA_2017_buprenorphine
   - articles/FDA_2017_daptomycin
-  - articles/FDA_2017_eslicarbazepine
+  - articles/FDA_2017_gadoterate
   - articles/FDA_2017_ledipasvir_sofosbuvir
   - articles/FDA_2017_nivolumab
   - articles/FDA_2017_nivolumab_mcrc

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2011 darunavir population PK model (NDA 202895 ORIG-1, Pediatric Clinical Pharmacology / Pharmacometrics Review, Tibotec sponsor fit) -- HIV-1-infected pediatric (3 to <18 years) and adult patients receiving ritonavir-boosted darunavir twice daily.
+- Add FDA 2017 gadoterate meglumine (Dotarem) adult (`FDA_2017_gadoterate_adult`), FDA reviewer pediatric (`FDA_2017_gadoterate_pediatric_reviewer`), and applicant pediatric (`FDA_2017_gadoterate_pediatric_applicant`) population PK models ([FDA NDA 204781 SUPPL-1 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/174_204781S1-gadoterate-clinpharm-prea.pdf)) -- healthy adults (Study DGD-3-48) and pediatric patients aged birth to 23 months undergoing contrast-enhanced MRI (Study DGD-44-063).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
