@@ -1,0 +1,31 @@
+names:
+- AUC_VERUB
+type: continuous
+scope: specific
+units: uM*h
+description: 'Time-varying verubecestat plasma AUC over the once-daily 24 h dosing
+  interval at steady state, used as the driver of the inhibitory Emax sigmoid on the
+  amyloid plaque formation rate Kin in the van Maanen 2025 amyloid plaque turnover
+  model (paper Eq 4: `Inh_verub = Imax * AUC_VERUB / (AUC_VERUB + AUC50)`). The van
+  Maanen 2025 analysis derives individual AUC_VERUB from the upstream Dockendorf 2022
+  verubecestat population PK model (cited in Table S1). Units: micromolar * hour.
+  Must be in the same units as the model''s AUC50 parameter (uM*h) so the sigmoid
+  AUC/(AUC + AUC50) is dimensionless. Document per-model via `covariateData[[AUC_VERUB]]$units`.'
+source_aliases:
+- alias: AUC_verub
+  note: '`AUC_verub` -- printed name in van Maanen 2025 Eq 4 and Figure 1.'
+  from: bullet
+example_models: vanMaanen_2025_amyloid.R
+notes: 'Reference: enters via Emax-sigmoid form `Imax * AUC / (AUC + AUC50)`. Set
+  to 0 in periods where verubecestat is not administered so the inhibition term vanishes
+  and Kin returns to its typical (undrugged) value. Typical AUC values reverse-computed
+  from the paper''s Table S5 stable-plaque predictions and AUC50 = 0.392 uM*h: 40
+  mg daily -> approximately 4.4 uM*h (91.8% inhibition); 11.9 mg -> approximately
+  1.44 uM*h (78.7%); 2.9 mg -> approximately 0.35 uM*h (47.2%); 1.7 mg -> approximately
+  0.21 uM*h (34.5%). Specific scope because the value is intrinsically tied to verubecestat
+  (BACE1 inhibitor) and the once-daily 24 h dosing-interval AUC convention. Sibling
+  drug-specific AUC canonicals (`AUC_CARBO`, `AUC_GEM`, `AUC_BAST_FW`, `AUC_PAZO`,
+  `AUC_GCV`, `AUC_LCM`, `AUC_CBZ`, `AUC_RTV`, `AUC_EMPA`, `AUC_ADU`, `AUC_DON`, `AUC_GAN`,
+  `AUC_LEC`) follow the same `AUC_<DRUG>` naming pattern.'
+gloss: canonical for verubecestat AUC over the 24 h dosing interval at steady state
+section: Drug exposure metrics

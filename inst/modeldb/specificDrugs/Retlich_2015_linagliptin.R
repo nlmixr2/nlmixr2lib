@@ -197,24 +197,24 @@ Retlich_2015_linagliptin <- function() {
     propSd <- 0.136;  label("Proportional residual error for linagliptin plasma concentration; phase 1 value (fraction)")  # Table 4 row r_prop,phase 2a
 
     # ---- PD structural parameters (Retlich 2015 Table 5) ----
-    lbsl  <- log(10700);    label("Typical baseline plasma DPP-4 activity for males; BSL_male, RFU (unitless)")  # Table 5 row BSL_male
-    e_sex_bsl  <- 865;           label("Additive shift in BSL for SEXF = 1; RFU, female - male (unitless)")           # Table 5 row BSL_female: 10700 + 865 = 11565
+    lrbase  <- log(10700);    label("Typical baseline plasma DPP-4 activity for males; BSL_male, RFU (unitless)")  # Table 5 row BSL_male
+    e_sex_rbase  <- 865;           label("Additive shift in BSL for SEXF = 1; RFU, female - male (unitless)")           # Table 5 row BSL_female: 10700 + 865 = 11565
     emax       <- 0.924;         label("Maximum fractional decrease in DPP-4 activity; Emax/100 (unitless)")          # Table 5 row Emax (92.4 %)
     lec50      <- log(3.06);     label("Linagliptin concentration giving half-maximum DPP-4 inhibition (nmol/L)")  # Table 5 row EC50
     hill       <- 3.22;          label("Hill coefficient of the sigmoid Emax PD model (unitless)")                      # Table 5 row HILL
 
     # ---- PD covariate effects (Retlich 2015 Table 5 footnotes b and c) ----
     e_bsl_ec50    <- 7.92e-5;   label("Fractional change in EC50 per RFU BSL_i deviation from 11,600 RFU; = 0.00792 % per RFU (unitless)") # Table 5 row BSL_EC50
-    e_ggt_bsl     <- 0.00153;   label("Fractional change in BSL per U/L GGT deviation from 32.3 U/L when GGT <= 175; = 0.153 % per U/L (1/(U/L))") # Table 5 row GGT_BSL
+    e_ggt_rbase     <- 0.00153;   label("Fractional change in BSL per U/L GGT deviation from 32.3 U/L when GGT <= 175; = 0.153 % per U/L (1/(U/L))") # Table 5 row GGT_BSL
     e_ggt_bsl_hi  <- 0.213;     label("Constant fractional shift in BSL when GGT > 175 U/L; = 21.3 % (unitless)")  # Table 5 row GGT_BSL2
-    e_alt_bsl     <- 0.00175;   label("Fractional change in BSL per U/L ALT deviation from 28.8 U/L; = 0.175 % per U/L (1/(U/L))")  # Table 5 row ALT_BSL
-    e_fpg_bsl     <- 0.0146;    label("Fractional change in BSL per mmol/L FPG deviation from 8.90 mmol/L; = 1.46 % per mmol/L (1/(mmol/L))")  # Table 5 row FPG_BSL
-    e_trig_bsl    <- 0.000294;  label("Fractional change in BSL per mg/dL TRIG deviation from 160 mg/dL; = 0.0294 % per mg/dL (1/(mg/dL))")  # Table 5 row TRIG_BSL
-    e_tchol_bsl   <- 0.000261;  label("Fractional change in BSL per mg/dL TCHOL deviation from 183 mg/dL; = 0.0261 % per mg/dL (1/(mg/dL))") # Table 5 row CHOL_BSL
+    e_alt_rbase     <- 0.00175;   label("Fractional change in BSL per U/L ALT deviation from 28.8 U/L; = 0.175 % per U/L (1/(U/L))")  # Table 5 row ALT_BSL
+    e_fpg_rbase     <- 0.0146;    label("Fractional change in BSL per mmol/L FPG deviation from 8.90 mmol/L; = 1.46 % per mmol/L (1/(mmol/L))")  # Table 5 row FPG_BSL
+    e_trig_rbase    <- 0.000294;  label("Fractional change in BSL per mg/dL TRIG deviation from 160 mg/dL; = 0.0294 % per mg/dL (1/(mg/dL))")  # Table 5 row TRIG_BSL
+    e_tchol_rbase   <- 0.000261;  label("Fractional change in BSL per mg/dL TCHOL deviation from 183 mg/dL; = 0.0261 % per mg/dL (1/(mg/dL))") # Table 5 row CHOL_BSL
     e_trig_ec50   <- -0.000153; label("Fractional change in EC50 per mg/dL TRIG deviation from 160 mg/dL; = -0.0153 % per mg/dL (1/(mg/dL))") # Table 5 row TRIG_EC50
 
     # ---- PD inter-individual variability (Retlich 2015 Table 5) ----
-    etalbsl   ~ log(1 + 0.169^2)  # (CV 16.9%)  Table 5 row xBSL
+    etalrbase   ~ log(1 + 0.169^2)  # (CV 16.9%)  Table 5 row xBSL
     etalec50  ~ log(1 + 0.154^2)  # (CV 15.4%)  Table 5 row xEC50
 
     # ---- PD residual error (Retlich 2015 Table 5) ----
@@ -313,22 +313,22 @@ Retlich_2015_linagliptin <- function() {
 
     # ---- PD: sigmoid Emax of plasma DPP-4 activity vs total plasma linagliptin (Retlich 2015 Table 5) ----
     # Piecewise GGT effect on BSL: linear deviation below the threshold, constant +21.3 % above.
-    ggt_lt    <- 1 + e_ggt_bsl * (GGT - ref_ggt_pd)
+    ggt_lt    <- 1 + e_ggt_rbase * (GGT - ref_ggt_pd)
     ggt_hi    <- 1 + e_ggt_bsl_hi
     ggt_below <- (GGT <= 175)
     ggt_eff   <- ggt_below * ggt_lt + (1 - ggt_below) * ggt_hi
 
-    bsl_pop <- exp(lbsl) + e_sex_bsl * SEXF
-    bsl     <- bsl_pop *
+    bsl_pop <- exp(lrbase) + e_sex_rbase * SEXF
+    rbase     <- bsl_pop *
                ggt_eff *
-               (1 + e_alt_bsl   * (ALT   - ref_alt)) *
-               (1 + e_fpg_bsl   * (FPG   - ref_fpg)) *
-               (1 + e_trig_bsl  * (TRIG  - ref_trig)) *
-               (1 + e_tchol_bsl * (TCHOL - ref_tchol)) *
-               exp(etalbsl)
+               (1 + e_alt_rbase   * (ALT   - ref_alt)) *
+               (1 + e_fpg_rbase   * (FPG   - ref_fpg)) *
+               (1 + e_trig_rbase  * (TRIG  - ref_trig)) *
+               (1 + e_tchol_rbase * (TCHOL - ref_tchol)) *
+               exp(etalrbase)
 
     ec50 <- exp(lec50) *
-            (1 + e_bsl_ec50  * (bsl - ref_bsl_ec50)) *
+            (1 + e_bsl_ec50  * (rbase - ref_bsl_ec50)) *
             (1 + e_trig_ec50 * (TRIG - ref_trig)) *
             exp(etalec50)
 
@@ -337,7 +337,7 @@ Retlich_2015_linagliptin <- function() {
     # max(ctot_c, 0): past washout, integration noise can take ctot_c
     # slightly negative, where the non-integer Hill power is NaN.
     ctot_c_pos <- max(ctot_c, 0)
-    Dpp4Act <- bsl * (1 - emax * ctot_c_pos^hill / (ec50^hill + ctot_c_pos^hill))
+    Dpp4Act <- rbase * (1 - emax * ctot_c_pos^hill / (ec50^hill + ctot_c_pos^hill))
     Dpp4Act ~ prop(propSd_Dpp4Act)
   })
 }

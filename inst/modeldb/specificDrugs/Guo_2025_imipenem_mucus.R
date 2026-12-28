@@ -562,13 +562,13 @@ Guo_2025_imipenem_mucus <- function() {
     mw <- fixed(500); label("Molecular weight used to express bound drug in mol/L (g/mol)") # deposited code pde_pkpd_emax() uses 500 g/mol (not printed in the article)
 
     # Bacterial PD (Eqs. S2-S3, Table S2, from Guo 2024 bioRxiv); rates per second converted in model()
-    kgs <- fixed(1.67e-4); label("Natural growth rate of the susceptible subpopulation (1/s)") # Table S2 kgs = 1.67e-4 sec^-1
-    kgr <- fixed(0); label("Natural growth rate of the resistant subpopulation (1/s)") # Table S2 kgr = 0 sec^-1
-    ksr <- fixed(9.86e-6); label("Transfer rate from susceptible to resistant bacteria (1/s)") # Table S2 ksr = 9.86e-6 sec^-1
+    kgrow_susceptible <- fixed(1.67e-4); label("Natural growth rate of the susceptible subpopulation (1/s)") # Table S2 kgs = 1.67e-4 sec^-1
+    kgrow_resistant <- fixed(0); label("Natural growth rate of the resistant subpopulation (1/s)") # Table S2 kgr = 0 sec^-1
+    kmut <- fixed(9.86e-6); label("Transfer rate from susceptible to resistant bacteria (1/s)") # Table S2 ksr = 9.86e-6 sec^-1
     slope_s <- fixed(2.38e-4); label("Linear kill coefficient on the susceptible subpopulation (L/(mg*s))") # Table S2 Slope_s = 2.38e-4 L/mg*sec
     slope_r <- fixed(3.78e-5); label("Linear kill coefficient on the resistant subpopulation (L/(mg*s))") # Table S2 Slope_r = 3.78e-5 L/mg*sec
-    log10b0 <- fixed(5.67); label("Baseline total bacterial density, all susceptible (log10 CFU/mL)") # Table S2 B0 = 5.67 log10 CFU/mL
-    log10bmax <- fixed(9.52); label("Bacterial density in stationary phase (log10 CFU/mL)") # Table S2 Bmax = 9.52 log10 CFU/mL
+    log10_cfu0 <- fixed(5.67); label("Baseline total bacterial density, all susceptible (log10 CFU/mL)") # Table S2 B0 = 5.67 log10 CFU/mL
+    log10_cfumax <- fixed(9.52); label("Bacterial density in stationary phase (log10 CFU/mL)") # Table S2 Bmax = 9.52 log10 CFU/mL
 
     # Per-node offsets of the baseline log10 density; 0 gives the homogeneous baseline
     dlog10b0_slab1 <- fixed(0); label("Offset of the node-1 baseline from log10b0 (log10 CFU/mL)") # 0 = homogeneous baseline (Fig. S1); gradient baselines set per node
@@ -628,12 +628,12 @@ Guo_2025_imipenem_mucus <- function() {
     koffh <- koff * 3600
 
     # Bacterial PD rates converted to 1/h; densities in CFU/mL
-    kgsh <- kgs * 3600
-    kgrh <- kgr * 3600
-    ksrh <- ksr * 3600
+    kgsh <- kgrow_susceptible * 3600
+    kgrh <- kgrow_resistant * 3600
+    ksrh <- kmut * 3600
     slopesh <- slope_s * 3600
     sloperh <- slope_r * 3600
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     # Free drug, nodes 2-20 (node 1 = boundary, node 21 = node 20)
     d/dt(mucus_free_slab2) <- kdiff * (Cmucus_bc - 2 * mucus_free_slab2 + mucus_free_slab3) - konh * (mucin - mucus_bound_slab2 / (1000 * mw)) * mucus_free_slab2 + koffh * mucus_bound_slab2 - kel_mcc * mucus_free_slab2
@@ -718,26 +718,26 @@ Guo_2025_imipenem_mucus <- function() {
     d/dt(bact_susceptible_slab20) <- (1 - (bact_susceptible_slab20 + bact_resistant_slab20) / bmax) * kgsh * bact_susceptible_slab20 - slopesh * mucus_free_slab20 * bact_susceptible_slab20 - ksrh * bact_susceptible_slab20
     d/dt(bact_resistant_slab20) <- (1 - (bact_susceptible_slab20 + bact_resistant_slab20) / bmax) * kgrh * bact_resistant_slab20 - sloperh * mucus_free_slab20 * bact_resistant_slab20 + ksrh * bact_susceptible_slab20
     # Baseline inoculum: 10^log10b0 CFU/mL in every node, shifted per node by dlog10b0_slab<n>
-    bact_susceptible_slab1(0) <- 10^(log10b0 + dlog10b0_slab1)
-    bact_susceptible_slab2(0) <- 10^(log10b0 + dlog10b0_slab2)
-    bact_susceptible_slab3(0) <- 10^(log10b0 + dlog10b0_slab3)
-    bact_susceptible_slab4(0) <- 10^(log10b0 + dlog10b0_slab4)
-    bact_susceptible_slab5(0) <- 10^(log10b0 + dlog10b0_slab5)
-    bact_susceptible_slab6(0) <- 10^(log10b0 + dlog10b0_slab6)
-    bact_susceptible_slab7(0) <- 10^(log10b0 + dlog10b0_slab7)
-    bact_susceptible_slab8(0) <- 10^(log10b0 + dlog10b0_slab8)
-    bact_susceptible_slab9(0) <- 10^(log10b0 + dlog10b0_slab9)
-    bact_susceptible_slab10(0) <- 10^(log10b0 + dlog10b0_slab10)
-    bact_susceptible_slab11(0) <- 10^(log10b0 + dlog10b0_slab11)
-    bact_susceptible_slab12(0) <- 10^(log10b0 + dlog10b0_slab12)
-    bact_susceptible_slab13(0) <- 10^(log10b0 + dlog10b0_slab13)
-    bact_susceptible_slab14(0) <- 10^(log10b0 + dlog10b0_slab14)
-    bact_susceptible_slab15(0) <- 10^(log10b0 + dlog10b0_slab15)
-    bact_susceptible_slab16(0) <- 10^(log10b0 + dlog10b0_slab16)
-    bact_susceptible_slab17(0) <- 10^(log10b0 + dlog10b0_slab17)
-    bact_susceptible_slab18(0) <- 10^(log10b0 + dlog10b0_slab18)
-    bact_susceptible_slab19(0) <- 10^(log10b0 + dlog10b0_slab19)
-    bact_susceptible_slab20(0) <- 10^(log10b0 + dlog10b0_slab20)
+    bact_susceptible_slab1(0) <- 10^(log10_cfu0 + dlog10b0_slab1)
+    bact_susceptible_slab2(0) <- 10^(log10_cfu0 + dlog10b0_slab2)
+    bact_susceptible_slab3(0) <- 10^(log10_cfu0 + dlog10b0_slab3)
+    bact_susceptible_slab4(0) <- 10^(log10_cfu0 + dlog10b0_slab4)
+    bact_susceptible_slab5(0) <- 10^(log10_cfu0 + dlog10b0_slab5)
+    bact_susceptible_slab6(0) <- 10^(log10_cfu0 + dlog10b0_slab6)
+    bact_susceptible_slab7(0) <- 10^(log10_cfu0 + dlog10b0_slab7)
+    bact_susceptible_slab8(0) <- 10^(log10_cfu0 + dlog10b0_slab8)
+    bact_susceptible_slab9(0) <- 10^(log10_cfu0 + dlog10b0_slab9)
+    bact_susceptible_slab10(0) <- 10^(log10_cfu0 + dlog10b0_slab10)
+    bact_susceptible_slab11(0) <- 10^(log10_cfu0 + dlog10b0_slab11)
+    bact_susceptible_slab12(0) <- 10^(log10_cfu0 + dlog10b0_slab12)
+    bact_susceptible_slab13(0) <- 10^(log10_cfu0 + dlog10b0_slab13)
+    bact_susceptible_slab14(0) <- 10^(log10_cfu0 + dlog10b0_slab14)
+    bact_susceptible_slab15(0) <- 10^(log10_cfu0 + dlog10b0_slab15)
+    bact_susceptible_slab16(0) <- 10^(log10_cfu0 + dlog10b0_slab16)
+    bact_susceptible_slab17(0) <- 10^(log10_cfu0 + dlog10b0_slab17)
+    bact_susceptible_slab18(0) <- 10^(log10_cfu0 + dlog10b0_slab18)
+    bact_susceptible_slab19(0) <- 10^(log10_cfu0 + dlog10b0_slab19)
+    bact_susceptible_slab20(0) <- 10^(log10_cfu0 + dlog10b0_slab20)
     
     # Spatial summaries over the 21 grid nodes (node 21 = node 20)
     Cmucus_free_mean <- (Cmucus_bc + mucus_free_slab2 + mucus_free_slab3 + mucus_free_slab4 + mucus_free_slab5 + mucus_free_slab6 + mucus_free_slab7 + mucus_free_slab8 + mucus_free_slab9 + mucus_free_slab10 + mucus_free_slab11 + mucus_free_slab12 + mucus_free_slab13 + mucus_free_slab14 + mucus_free_slab15 + mucus_free_slab16 + mucus_free_slab17 + mucus_free_slab18 + mucus_free_slab19 + mucus_free_slab20 + mucus_free_slab20) / 21

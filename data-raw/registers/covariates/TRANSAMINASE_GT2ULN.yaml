@@ -1,0 +1,17 @@
+names:
+- TRANSAMINASE_GT2ULN
+type: binary
+scope: general
+units: (binary)
+description: 1 = aspartate aminotransferase OR alanine aminotransferase greater than
+  2 x the laboratory upper limit of normal at the observation, 0 = both at or below
+  2 x ULN.
+reference_category: 0 (AST and ALT both <= 2 x ULN).
+example_models: Majid_2016_phenobarbital.R
+notes: 'A threshold indicator derived from [[AST]] and [[ALT]] relative to each laboratory''s
+  own ULN, so it cannot be recomputed from the continuous enzyme columns without the
+  ULN. The 2 x ULN cut-off is part of the definition; a paper using a different multiple
+  (1 x, 3 x, 5 x ULN) needs its own canonical. Not a hepatic-impairment classification:
+  see the [[HEPIMP]] family for NCI ODWG / Child-Pugh categories.'
+gloss: canonical for AST or ALT above twice the upper limit of normal
+section: Renal-replacement-therapy (RRT) family -- section-header policy

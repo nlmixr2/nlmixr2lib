@@ -1,0 +1,12 @@
+names:
+- vp_stomach
+role: Vascular concentration in the stomach in membrane-limited PBPK. One of the four
+  splanchnic organs (with `vp_spleen`, `vp_small_intestine`, `vp_large_intestine`)
+  whose venous outflow drains into `vp_liver` through the hepatic portal vein rather
+  than returning directly to venous blood.
+example_models:
+- Echterhof_2026_phage_mouse_pbpk.R
+- Echterhof_2026_phage_rat_pbpk.R
+- Echterhof_2026_phage_human_pbpk.R
+gloss: canonical PBPK stomach vascular concentration
+section: PBPK vascular-concentration compartments (vp_<organ> namespace)

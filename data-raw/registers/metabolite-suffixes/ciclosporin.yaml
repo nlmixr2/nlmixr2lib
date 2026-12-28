@@ -1,0 +1,13 @@
+names:
+- ciclosporin
+role: Ciclosporin (cyclosporine A, OATP1B / MRP2 inhibitor) perpetrator drug suffix,
+  used when a model carries ciclosporin's own PK as coupled ODE states to drive a
+  concentration-dependent hepatic-transporter inhibition term on a co-modelled substrate.
+  Spelled out per the new-canonical policy (a coined abbreviation such as `csa` already
+  denotes an unrelated "chromogenic substrate assay" fragment in the factor-VIII models).
+example_models: Melillo_2023_gadoxetate_rat_pbpk.R
+notes: Distinct from the covariate canonicals `CONMED_CSA` (binary co-administration
+  indicator) and `CONMED_CSA_DOSE` (total daily dose). Use the compartment suffix
+  only when the ciclosporin PK is carried as ODE states inside the model file.
+gloss: canonical ciclosporin perpetrator drug suffix
+section: Transporter-DDI perpetrator drug suffixes
