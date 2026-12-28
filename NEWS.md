@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ji 2022 GWN323 and DTA-1.mIgG2a translational and clinical PK/PD models ([doi:10.1111/cts.13355](https://doi.org/10.1111/cts.13355)) -- preclinical Colon26 mouse PK/TGI, allometrically scaled human PK/TGI projection, Phase I clinical two-compartment popPK in advanced solid tumors, and ex-vivo human PBMC IL-2 stimulation sigmoidal Emax PD (registers `CONC_GWN323_MGL`).
+- Add Lootens 2022 aflatoxin B1 in vitro microsomal (HLM) and recombinant CYP3A4 / CYP1A2 substrate-depletion and well-stirred IVIVE models ([doi:10.3389/fmicb.2022.988083](https://doi.org/10.3389/fmicb.2022.988083)) -- pooled human liver microsomes (150 donors), CYP3A4 Supersomes, and CYP1A2 EasyCYP bactosomes.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
