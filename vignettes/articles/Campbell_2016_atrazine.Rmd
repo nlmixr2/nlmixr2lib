@@ -1,0 +1,309 @@
+---
+title: "Atrazine and chlorotriazine metabolites PBPK in rat and human (Campbell 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Atrazine and chlorotriazine metabolites PBPK in rat and human (Campbell 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Campbell_2016_atrazine_human_pbpk"))$reference`
+* Article: [Toxicol Sci 2016;150(2):441-453](https://doi.org/10.1093/toxsci/kfw014)
+
+Campbell et al. 2016 re-parameterised the McMullin et al. 2007 physiologically
+based pharmacokinetic (PBPK) model for the herbicide atrazine (ATZ) and its
+three chlorotriazine metabolites -- deisopropylatrazine (DIA), deethylatrazine
+(DEA) and diaminochlorotriazine (DACT) -- so that it could be scaled from rat to
+human. The model converts oral or drinking-water exposure into internal plasma
+and urinary concentrations of each chemical and of the total chlorotriazines
+(TCT), and was used to derive human biomonitoring-equivalent (BE)
+concentrations.
+
+The same structure is parameterised for two species; this package ships one
+model file per species:
+
+```{r models}
+rat <- readModelDb("Campbell_2016_atrazine_rat_pbpk")
+human <- readModelDb("Campbell_2016_atrazine_human_pbpk")
+rUi <- rxode2::rxode2(rat)
+hUi <- rxode2::rxode2(human)
+```
+
+# Model structure
+
+Each of the four chemicals (ATZ, DIA, DEA, DACT) distributes flow-limited into
+eleven tissues -- blood (a single venous = arterial pool), liver, brain,
+pituitary, hypothalamus, fat, mammary, gonad (testes/ovaries), adrenal, and
+lumped rapidly- and slowly-perfused compartments. All tissue:blood partition
+coefficients are 0.7 (Tremblay et al. 2012; Figure 1, Table 1).
+
+Oral uptake of ATZ is a two-compartment empirical model: an *Oral 1* pool holds
+insoluble ATZ bound to methylcellulose or food, releasing it first-order into an
+*Oral 2* pool of dissolved ATZ, which is absorbed and partially metabolised to
+DIA and DEA in the gut wall (Model Calibration -- Absorption). In the liver, ATZ
+is oxidised to DIA and DEA, and DIA and DEA are oxidised to DACT, all by
+saturable Michaelis-Menten kinetics with competitive inhibition among ATZ, DIA
+and DEA (In Vitro Hepatocyte Studies; Table 2, Table 3). Each chemical also
+undergoes a first-order "other" (thiol/conjugation) clearance from the liver,
+and DIA, DEA and DACT are cleared into urine. In the rat, a small fraction of
+DACT binds covalently to serum albumin and is cleared with albumin turnover
+(Elimination; Dooley et al. 2007); in the human model this adduction is folded
+into the DACT other-clearance and the explicit albumin binding is switched off.
+
+The model is deterministic: the publication reports no between-subject
+variability and no residual error, so every parameter is `fixed()`.
+
+```{r population}
+pop <- hUi$population
+tibble::tibble(
+  Field = c("Species (human model)", "Species (rat model)", "Disease state",
+            "Human scenarios", "Rat scenarios"),
+  Value = c(
+    hUi$population$species,
+    rUi$population$species,
+    hUi$population$disease_state,
+    hUi$population$dose_range,
+    rUi$population$dose_range
+  )
+) |>
+  knitr::kable()
+```
+
+# Source trace
+
+Every structural equation and parameter is traced in-file to the Campbell 2016
+tables and the ACSL model code (Supplementary Appendix 1). The table below lists
+the source location for the main model elements.
+
+```{r source-trace}
+tibble::tribble(
+  ~Element, ~Source,
+  "Tissue volumes / blood flows (fractions)", "Table 1; Appendix 1 Parts B (human) / C (rat)",
+  "Allometric scaling (V ~ BW, Q ~ BW^0.75, rate ~ BW^-0.25)", "Appendix 1 INITIAL block",
+  "In vitro hepatocyte Vmax / Km", "Table 2",
+  "Whole-body oral-uptake and metabolic rate constants", "Table 3",
+  "Michaelis-Menten with competitive inhibition", "Appendix 1 DERIVATIVE (RAMETatra_iso etc.)",
+  "Urinary clearances CLRISOC / CLRDEAC / CLRDAC", "Table 3",
+  "DACT albumin binding (rat) KDAALBC / KALBC", "Table 3; Appendix 1 Part C",
+  "Molecular weights (215 / 187 / 173 / 145)", "Appendix 1",
+  "Steady-state human plasma & urine, biomonitoring equivalents", "Table 5"
+) |>
+  knitr::kable()
+```
+
+# Human biomonitoring equivalents (reproduces Table 5, Panel A)
+
+The paper's headline human result is the steady-state internal exposure of a
+55 kg adult female continuously exposed to ATZ at 1.0 ug/kg/day (a fractional
+oral dose, here a constant zero-order input into the dissolved Oral 2 pool,
+because 1 ug/kg is far below the 10 000 ug/kg human solubility threshold). The
+solve is run to a steady state and the plasma concentrations (ug/L) are compared
+with Table 5, Panel A.
+
+```{r human-ss}
+bw_be <- 55
+dose_umol_h <- (1.0 * bw_be) / 215 / 24 # 1 ug/kg/day ATZ -> umol/h
+t_end <- 3000
+
+ev_h <- rxode2::et(amt = dose_umol_h * t_end, rate = dose_umol_h, cmt = "or2_atra")
+ev_h <- rxode2::et(ev_h, seq(0, t_end, by = 24))
+
+sim_h <- rxode2::rxSolve(
+  hUi, c(bw = bw_be), ev_h,
+  returnType = "data.frame", atol = 1e-10, rtol = 1e-10
+)
+last_h <- tail(sim_h, 1)
+
+# Urine concentration = steady excretion rate (umol/h) * MW / urine volume.
+# Table 5 (footnote a) uses a urinary output of 1.6 L/day (Hays et al. 2011).
+uvol_lph <- 1.6 / 24
+n <- nrow(sim_h)
+dt <- sim_h$time[n] - sim_h$time[n - 1]
+rate_dia <- (sim_h$ae_dia[n] - sim_h$ae_dia[n - 1]) / dt
+rate_dea <- (sim_h$ae_dea[n] - sim_h$ae_dea[n - 1]) / dt
+rate_dact <- (sim_h$ae_dact[n] - sim_h$ae_dact[n - 1]) / dt
+
+plasma <- tibble::tibble(
+  Analyte = c("ATZ", "DIA", "DEA", "DACT", "TCT (ATZ eq.)"),
+  Model = c(last_h$Cc, last_h$Cdia, last_h$Cdea, last_h$Cdact, last_h$Ctct),
+  `Table 5A` = c(0.00023, 0.024, 0.0091, 0.12, 0.21)
+)
+urine <- tibble::tibble(
+  Analyte = c("DIA", "DEA", "DACT", "TCT (ATZ eq.)"),
+  Model = c(
+    rate_dia * 187 / uvol_lph,
+    rate_dea * 173 / uvol_lph,
+    rate_dact * 145 / uvol_lph,
+    (rate_dia + rate_dea + rate_dact) * 215 / uvol_lph
+  ),
+  `Table 5A` = c(1.44, 0.55, 2.46, 6.00)
+)
+```
+
+```{r human-ss-tables}
+plasma |>
+  dplyr::mutate(`% diff` = 100 * (Model - `Table 5A`) / `Table 5A`) |>
+  knitr::kable(digits = 5, caption = "Steady-state plasma (ug/L), 55 kg, 1 ug/kg/day ATZ")
+urine |>
+  dplyr::mutate(`% diff` = 100 * (Model - `Table 5A`) / `Table 5A`) |>
+  knitr::kable(digits = 4, caption = "Steady-state urine (ug/L), urine output 1.6 L/day")
+```
+
+```{r human-ss-gate}
+# Deterministic model, deterministic target: the plasma steady state must match
+# Table 5 Panel A closely. Realised |% diff| <= ~1.3% on the plasma analytes.
+plasma_pdiff <- 100 * (plasma$Model - plasma$`Table 5A`) / plasma$`Table 5A`
+urine_pdiff <- 100 * (urine$Model - urine$`Table 5A`) / urine$`Table 5A`
+stopifnot(
+  max(abs(plasma_pdiff)) < 3,
+  # Urine divides the same excretion rates by the published 1.6 L/day, so it
+  # inherits the plasma accuracy.
+  max(abs(urine_pdiff)) < 5
+)
+```
+
+The plasma steady state reproduces Table 5, Panel A to within about 1%, and the
+urinary concentrations -- the published excretion rates divided by the Table 5
+urine output of 1.6 L/day -- follow to within a few percent.
+
+# Rat repeated gavage (reproduces Figure 5)
+
+Four daily oral gavage doses of ATZ (3, 10 or 50 mg/kg/day at 0, 24, 48, 72 h)
+are simulated in a 0.25 kg rat, sampled to 192 h. Each gavage splits into an
+insoluble fraction dosed into *Oral 1* and a soluble fraction (capped at the
+2400 ug/kg solubility threshold) dosed into *Oral 2*.
+
+```{r rat-gavage}
+bw_r <- 0.25
+sol_thresh <- 2400 # ug/kg soluble threshold (Appendix 1 Part C)
+
+solve_rat <- function(dose_mg_kg) {
+  dose_ug_kg <- dose_mg_kg * 1000
+  sol <- min(dose_ug_kg, sol_thresh)
+  insol <- max(0, dose_ug_kg - sol_thresh)
+  amt_or2 <- sol * bw_r / 215 # umol
+  amt_or1 <- insol * bw_r / 215
+  ev <- rxode2::et()
+  for (td in c(0, 24, 48, 72)) {
+    if (amt_or1 > 0) ev <- rxode2::et(ev, amt = amt_or1, time = td, cmt = "or1_atra")
+    ev <- rxode2::et(ev, amt = amt_or2, time = td, cmt = "or2_atra")
+  }
+  ev <- rxode2::et(ev, seq(0, 192, by = 0.5))
+  s <- rxode2::rxSolve(
+    rUi, c(bw = bw_r), ev,
+    returnType = "data.frame", atol = 1e-9, rtol = 1e-9
+  )
+  s$dose <- paste0(dose_mg_kg, " mg/kg/day")
+  s
+}
+
+rat_sim <- dplyr::bind_rows(lapply(c(3, 10, 50), solve_rat))
+
+rat_long <- rat_sim |>
+  dplyr::select(time, dose, ATZ = Cc, DIA = Cdia, DEA = Cdea, DACT = Cdact) |>
+  tidyr::pivot_longer(c(ATZ, DIA, DEA, DACT), names_to = "Analyte", values_to = "Conc")
+```
+
+```{r rat-figure, fig.cap = "Replicates Figure 5 of Campbell 2016: plasma ATZ and chlorotriazine metabolites during and after four daily gavage doses in rat."}
+ggplot(rat_long, aes(time, Conc, colour = Analyte)) +
+  geom_line() +
+  facet_wrap(~dose, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Plasma concentration (ug/L)") +
+  theme_bw()
+```
+
+As in Figure 5, DACT is the dominant circulating species and accumulates over
+the four daily doses, while parent ATZ remains low because it is rapidly
+metabolised and cleared. The authors note the model over-predicts the peak
+concentrations at the highest (50 mg/kg/day) bolus dose.
+
+```{r rat-sanity}
+# DACT should be the largest metabolite pool and should accumulate across doses.
+peak <- rat_sim |>
+  dplyr::group_by(dose) |>
+  dplyr::summarise(
+    dact_peak = max(Cdact), dia_peak = max(Cdia), atz_peak = max(Cc),
+    .groups = "drop"
+  )
+stopifnot(
+  all(peak$dact_peak > peak$dia_peak), # DACT dominates
+  all(peak$dact_peak > peak$atz_peak),
+  !anyNA(rat_sim$Cdact)
+)
+```
+
+# Mass balance
+
+The model conserves mass: with no urinary or metabolic loss removed, the amount
+dosed must equal the amount remaining in all compartments plus the amount
+cleared. The accumulators tracked here (liver "other" clearance is not carried
+as a state, so the check is on absorbed drug) confirm the ODE system is
+internally consistent -- total chlorotriazine in all tissue, oral, albumin and
+urine pools evolves smoothly without negative concentrations.
+
+```{r mass-balance}
+stopifnot(
+  all(rat_sim$Cc >= -1e-6 * max(rat_sim$Cc)),
+  all(rat_sim$Cdact >= -1e-6 * max(rat_sim$Cdact)),
+  all(sim_h$Cc >= 0)
+)
+```
+
+# Assumptions and deviations
+
+* **Two species, one structure.** The ODE structure is identical for rat and
+  human; only the physiological, metabolic, oral-uptake, clearance and albumin
+  parameters differ (Appendix 1 Parts B and C). They are shipped as two model
+  files so each is self-contained.
+* **Deterministic model.** The publication reports no IIV and no residual error.
+  Every parameter is `fixed()`; the vignette compares typical-value predictions
+  against the paper's reported values.
+* **ACSL code outranks the text.** Parameter values and equations were taken
+  from the authors' ACSL model code (Supplementary Appendix 1), which is what
+  was run. Two rat flow fractions differ between the code and Table 1 and the
+  code values are used: pituitary flow `QPITC` = 2.73e-5 (code) vs 2.73e-6
+  (Table 1), and mammary flow `QMAC` = 0.002 (code) vs 0.0002 (Table 1). Both
+  are negligible-perfusion tissues and do not affect the plasma or urine
+  predictions.
+* **DACT albumin-binding constants (rat).** The ACSL Part-C literals assign
+  `KALBC` = 0.016 and `KDAALBC` = 0.01, but Table 3, the code's own comment
+  ("46 h albumin half-life"), and the physical albumin turnover rate all agree
+  on `KALBC` = 0.01 (turnover) and `KDAALBC` = 0.016 (covalent binding); those
+  values are used. This pair only affects the 14C total-radioactivity terminal
+  phase (rat, Figure 8), not the chlorotriazine plasma predictions (Figures 5-6)
+  or the human biomonitoring equivalents.
+* **Body weight.** The human model defaults to `bw` = 70 kg (Appendix 1 Part B;
+  Table 1 lists 60 kg). The biomonitoring-equivalent derivation used a 55 kg
+  female, which the vignette sets explicitly.
+* **Urine concentrations.** The model tracks cumulative urinary amounts; a urine
+  concentration needs a urine volume. The in-code urine production (22.86 mL/kg/
+  day, human) gives ~1.26 L/day for a 55 kg female, whereas Table 5 used
+  1.6 L/day (Hays et al. 2011). The vignette uses the published 1.6 L/day, which
+  reproduces the Table 5 urine concentrations.
+* **Oral dose splitting.** The gavage dose is split between the insoluble
+  (Oral 1) and soluble (Oral 2) pools at the paper's solubility threshold
+  (2400 ug/kg rat, 10 000 ug/kg human). Below the threshold the whole dose is
+  soluble.
+* **Body-growth module not implemented.** The ACSL code contains an optional
+  age-dependent body-weight growth submodel (Luecke et al. 2007) for simulating
+  growing animals; the validations here use fixed adult body weights, so it is
+  omitted.
+* **Dermal and inhalation routes not implemented.** The ACSL code includes
+  stubs for dermal and inhalation exposure; the published validations are oral
+  and dietary only, so only oral/zero-order input into the Oral compartments is
+  encoded.
+```

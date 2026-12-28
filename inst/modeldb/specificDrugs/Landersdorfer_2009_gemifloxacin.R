@@ -13,6 +13,8 @@ Landersdorfer_2009_gemifloxacin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("lki")
+
   compartmentData <- list(
     depot = list(analyte = "gemifloxacin", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "gemifloxacin", units = "mg", specimen = "plasma", verified = FALSE),
@@ -65,7 +67,7 @@ Landersdorfer_2009_gemifloxacin <- function() {
     lvc       <- log(89.5);  label("Central volume of distribution V1 (L)")                          # Table 3, V1 column (shared between arms)
     lvp       <- log(160);   label("Peripheral volume of distribution V2 (L)")                       # Table 3, V2 column (shared between arms)
     lq        <- log(39.8);  label("Inter-compartmental clearance CL_IC (L/h)")                      # Table 3, CL_IC column (shared between arms)
-    lcl_nonren <- log(25.2); label("Non-renal clearance, gemifloxacin alone (L/h)")                  # Table 3, "Without probenecid" row, CL_NR column
+    lcl_nonrenal <- log(25.2); label("Non-renal clearance, gemifloxacin alone (L/h)")                  # Table 3, "Without probenecid" row, CL_NR column
     lvmax     <- log(113);   label("Maximum rate of renal tubular secretion Vmax_R (mg/h)")          # Table 3, V_max_R column (shared between arms)
     lkm       <- log(9.16);  label("Half-saturation gemifloxacin concentration for renal tubular secretion Km_R (mg/L)")  # Table 3, Km_R column (shared between arms)
     lki       <- log(69.3);  label("Competitive inhibition constant of probenecid at the renal tubular transporter Kic (mg/L)")  # Table 3, K_ic column (shared between arms; only meaningful when probenecid is co-administered)
@@ -79,7 +81,7 @@ Landersdorfer_2009_gemifloxacin <- function() {
     # param = param_baseline * (1 + e_prob_<param> * CONMED_PROBENECID).
     e_prob_ka        <- fixed( 0.06913); label("Probenecid effect on absorption rate Ka, expressed as a fold-change (unitless)")            # 0.897 / 0.839 - 1; Table 3
     e_prob_ltlag     <- fixed(-0.42152); label("Probenecid effect on absorption lag Tlag, expressed as a fold-change (unitless)")           # 0.129 / 0.223 - 1; Table 3
-    e_prob_cl_nonren <- fixed(-0.16667); label("Probenecid effect on non-renal clearance CL_NR, expressed as a fold-change (unitless)")     # 21.0 / 25.2  - 1; Table 3
+    e_prob_cl_nonrenal <- fixed(-0.16667); label("Probenecid effect on non-renal clearance CL_NR, expressed as a fold-change (unitless)")     # 21.0 / 25.2  - 1; Table 3
 
     # IIV -- between-subject log-normal variances computed from the
     # Landersdorfer 2009 Table 3 "%coefficient of variation" entries via the
@@ -91,7 +93,7 @@ Landersdorfer_2009_gemifloxacin <- function() {
     # the "Assumptions and deviations" section of the validation vignette).
     etalka       ~ 0.32527  # Ka  CV = 62% (Without arm);   log(1 + 0.62^2) = 0.32527
     etaltlag     ~ 0.73314  # Tlag CV = 104% (both arms);   log(1 + 1.04^2) = 0.73314
-    etalcl_nonren ~ 0.06541 # CL_NR CV = 26% (Without arm); log(1 + 0.26^2) = 0.06541
+    etalcl_nonrenal ~ 0.06541 # CL_NR CV = 26% (Without arm); log(1 + 0.26^2) = 0.06541
     etalvc       ~ 0.32527  # V1  CV = 62%;                 log(1 + 0.62^2) = 0.32527
     etalvp       ~ 0.09176  # V2  CV = 31%;                 log(1 + 0.31^2) = 0.09176
     etalq        ~ 0.28998  # CL_IC CV = 58%;               log(1 + 0.58^2) = 0.28998
@@ -129,7 +131,7 @@ Landersdorfer_2009_gemifloxacin <- function() {
     # below via the time-varying CP_PRB_MGL covariate.
     ka         <- exp(lka        + etalka)        * (1 + e_prob_ka        * CONMED_PROBENECID)
     tlag       <- exp(ltlag      + etaltlag)      * (1 + e_prob_ltlag     * CONMED_PROBENECID)
-    cl_nonren  <- exp(lcl_nonren + etalcl_nonren) * (1 + e_prob_cl_nonren * CONMED_PROBENECID)
+    cl_nonrenal  <- exp(lcl_nonrenal + etalcl_nonrenal) * (1 + e_prob_cl_nonrenal * CONMED_PROBENECID)
     vc         <- exp(lvc        + etalvc)
     vp         <- exp(lvp        + etalvp)
     q          <- exp(lq         + etalq)
@@ -149,7 +151,7 @@ Landersdorfer_2009_gemifloxacin <- function() {
     # Total mass elimination rate from central = (CL_R + CL_NR) * C plus
     # distribution to / from peripheral1 via Q.
     d/dt(depot)       <- -ka * depot
-    d/dt(central)     <-  ka * depot - cl_filt * Cc - vmax * Cc / (km * (1 + CP_PRB_MGL / ki) + Cc) - cl_nonren * Cc - q * Cc + q * peripheral1 / vp
+    d/dt(central)     <-  ka * depot - cl_filt * Cc - vmax * Cc / (km * (1 + CP_PRB_MGL / ki) + Cc) - cl_nonrenal * Cc - q * Cc + q * peripheral1 / vp
     d/dt(peripheral1) <-  q * Cc - q * peripheral1 / vp
 
     alag(depot) <- tlag

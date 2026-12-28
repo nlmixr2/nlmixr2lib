@@ -135,7 +135,7 @@ Trang_2021_vaborbactam <- function() {
     # CL = (CLNR + CLR,max * eGFR^h / (eGFR50^h + eGFR^h))
     #      * (1 + theta_CL * Phase) * (HTCM/168)^theta_HT
     # (functional form from the FDA review; see covariateData).
-    lcl_nonren <- log(0.157)
+    lcl_nonrenal <- log(0.157)
     label("Nonrenal clearance, phase 3 patient, 168 cm (L/h)") # Table 3, 'CL NR' = 0.157 L/h (%SEM 12.7)
     lcl_renal_max <- log(8.86)
     label("Maximal renal clearance, phase 3 patient, 168 cm (L/h)") # Table 3, 'CL R,max' = 8.86 L/h (%SEM 3.50)
@@ -192,13 +192,13 @@ Trang_2021_vaborbactam <- function() {
     crcl50 <- exp(lcrcl50)
 
     # Nonrenal and renal clearance arms.
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal <- exp(lcl_renal_max) * CRCL^hill / (crcl50^hill + CRCL^hill)
-    frac_renal <- cl_renal / (cl_nonren + cl_renal)
+    frac_renal <- cl_renal / (cl_nonrenal + cl_renal)
 
     # 2. Individual PK parameters. Phase and height scale total CL; the
     #    renal fraction is carried unchanged into the urine arm.
-    cl <- (cl_nonren + cl_renal) * (1 + e_phase1_cl * phase1) *
+    cl <- (cl_nonrenal + cl_renal) * (1 + e_phase1_cl * phase1) *
       (HT / 168)^e_ht_cl * exp(etalcl)
     vc <- exp(lvc + etalvc) * (1 + e_phase1_vc * phase1) * (BSA / 1.88)^e_bsa_vc
     q <- exp(lq + etalq)

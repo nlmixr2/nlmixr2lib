@@ -1,0 +1,27 @@
+names:
+- HSCT_URD_7OF8
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient received an allogeneic hematopoietic stem cell transplant
+  (HSCT) from an unrelated donor (URD) HLA-matched at 7 of 8 alleles (single-allele
+  mismatch), 0 = otherwise (the union of patients not in this transplant cohort, including
+  non-HSCT patients and HSCT recipients matched at all 8 alleles). Time-fixed per
+  subject.
+reference_category: 0 (not in the 7-of-8-matched HSCT cohort; the complement group
+  is paper-defined -- for Zhong 2026 it pools the RA + pJIA studies and the 8-of-8-matched
+  HSCT cohort, with the latter encoded by the parallel `HSCT_URD_8OF8` indicator).
+source_aliases:
+- alias: COHORT7
+  note: '`COHORT7` -- used in `Zhong_2026_abatacept.R` (Zhong 2026 NM-TRAN indicator
+    for ABA2 study Cohort 7/8).'
+  from: bullet
+example_models: Zhong_2026_abatacept.R
+notes: 'Used together with `HSCT_URD_8OF8` to decompose a three-level "transplant
+  cohort" categorical (non-HSCT-cohort / 7-of-8 / 8-of-8) into two orthogonal binary
+  indicators. The 7-of-8 cohort represents a higher GvHD-risk population because of
+  the single-allele HLA mismatch. Scope: specific because the reference complement
+  (the union of non-transplant disease cohorts pooled in the source analysis) is paper-defined.'
+gloss: canonical for hematopoietic stem cell transplant from a 7-of-8 HLA-matched
+  unrelated donor
+section: Disease state (cross-population indicators)

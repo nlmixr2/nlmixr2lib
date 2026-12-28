@@ -1,0 +1,15 @@
+names:
+- ka_burst
+type: bare-pk
+role: Bare counterpart of `lka_burst`. First-order rate constant (1 / time) of the
+  fastest (initial-burst / rapid-release) route of a parallel three-or-more-route
+  release input function, above the `ka_fast` / `ka_slow` tiers.
+example_models:
+- Jusko_2025_dexamethasone_human.R
+- Jusko_2025_dexamethasone_rabbit.R
+- Jusko_2025_betamethasone_rat.R
+notes: See the `lka_burst` entry for the ruling and for the boundary against `ka_fast`
+  / `ka_slow`.
+gloss: canonical bare rate constant of the initial-burst route of a parallel multi-route
+  depot release
+section: Paper-named mechanistic parameters

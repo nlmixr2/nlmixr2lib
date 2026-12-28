@@ -1,0 +1,23 @@
+names:
+- ASSAY_DXA_LUNAR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = bone mineral density measured on a GE Lunar dual-energy X-ray absorptiometry
+  (DXA) scanner; 0 = measured on a Hologic scanner. Time-fixed per subject when each
+  subject stays on the scanner type used at screening. The two manufacturers' calibrations
+  give systematically different areal BMD for the same bone (GE Lunar reads higher),
+  so pooled multicentre analyses estimate a scanner-specific baseline.
+reference_category: 0 = Hologic.
+source_aliases:
+- alias: LSP_MANU
+  note: '`LSP_MANU` -- Abbas Suleiman 2020 NONMEM control stream (lumbar spine scanner
+    manufacturer; `LSP_MANU.EQ.2` = GE Lunar); `ASSAY_DXA_LUNAR = (LSP_MANU == 2)`.'
+  from: bullet
+example_models: AbbasSuleiman_2020_elagolix.R
+notes: A measurement-system effect, not a patient property, so it sits in the `ASSAY_<method>`
+  family with the bioanalytical-method indicators even though DXA is an imaging device.
+  Scanners from other manufacturers (e.g. Norland) need a sibling indicator (`ASSAY_DXA_NORLAND`)
+  rather than overloading this one.
+gloss: canonical for the GE Lunar vs Hologic DXA scanner indicator
+section: Formulation / assay / study
