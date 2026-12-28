@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2021 benzo[a]pyrene and 3-OHBaP rat PBK model ([doi:10.1007/s00204-021-03128-7](https://doi.org/10.1007/s00204-021-03128-7)) -- deterministic whole-body in vitro-in silico rat PBK model with intravenous, intratracheal and oral dosing.
+- Add Huang 2021 tylosin lung-tissue PK and ex vivo Mycoplasma gallisepticum PD ([doi:10.3389/fmicb.2021.712473](https://doi.org/10.3389/fmicb.2021.712473)) -- healthy and infected white-feather broiler chickens.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

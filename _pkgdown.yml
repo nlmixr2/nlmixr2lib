@@ -16188,16 +16188,10 @@ navbar:
         href: articles/Lee_2023_tylosin.html
       - text: "Tylosin Pmultocida infected (Lee 2023)"
         href: articles/Lee_2023_tylosin.html
-      - text: "Tylosin Sdelphini timekill (Ronaghinia 2021)"
-        href: articles/Ronaghinia_2021_tylosin.html
-      - text: "Tylosin faucmic (Ronaghinia 2021)"
-        href: articles/Ronaghinia_2021_tylosin.html
-      - text: "Tylosin ftmic (Ronaghinia 2021)"
-        href: articles/Ronaghinia_2021_tylosin.html
-      - text: "Tylosin mink (Ronaghinia 2021)"
-        href: articles/Ronaghinia_2021_tylosin.html
-      - text: "Tylosin mink pkpd (Ronaghinia 2021)"
-        href: articles/Ronaghinia_2021_tylosin.html
+      - text: "Tylosin chicken healthy (Huang 2021)"
+        href: articles/Huang_2021_tylosin_chicken.html
+      - text: "Tylosin chicken infected (Huang 2021)"
+        href: articles/Huang_2021_tylosin_chicken.html
       - text: "Tylvalosin turkey (Elbadawy 2019)"
         href: articles/Elbadawy_2019_tylvalosin_turkey.html
       - text: "Tyrosol ast rat (Jia 2024)"
@@ -19487,6 +19481,7 @@ articles:
   - articles/Huang_2020_tilmicosin
   - articles/Huang_2021_amisulpride
   - articles/Huang_2021_cholecalciferol_pbpk
+  - articles/Huang_2021_tylosin_chicken
   - articles/Huang_2022_avilamycin
   - articles/Huang_2022_tacrolimus
   - articles/Huang_2023_vrc01
