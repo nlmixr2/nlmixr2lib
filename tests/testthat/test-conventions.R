@@ -491,3 +491,52 @@ test_that(".classifyCovEffect classifies a stratum-suffixed effect", {
   expect_equal(nlmixr2lib:::.classifyCovEffect("e_wt_cl_female", conv), "stratum")
   expect_equal(nlmixr2lib:::.classifyCovEffect("e_wt_cl_xyz", conv), "unknown")
 })
+
+test_that("the covariate register's pattern entries are compiled and matched", {
+  conv <- .nlmixr2libConventions()
+
+  # The covariate register carries pattern entries at all. Before these were
+  # added it carried none, and nothing consumed them.
+  expect_gte(length(conv$covariatePlaceholderPatterns), 8L)
+
+  # A member of a patterned family is accepted without its own register entry.
+  # These are the spellings extractions actually proposed.
+  for (nm in c(
+    "STUDY_MT103_205_211",
+    "AUC_FILGOTINIB_EFF",
+    "DOSE_ENTECAVIR_UG",
+    "CP_ZILEUTON_UGML",
+    "CONC_BAZ",
+    "TRT_FOO",
+    "FORM_BAR",
+    "DIS_NEUTROPENIA"
+  )) {
+    expect_true(
+      .covariateMatchesPlaceholder(nm, conv),
+      info = paste(nm, "should match a registered covariate pattern")
+    )
+  }
+
+  # The pattern is anchored: an unrelated prefix is not swept in, and a bare
+  # canonical is not matched by a family pattern.
+  expect_false(.covariateMatchesPlaceholder("NOTAFAMILY_X", conv))
+  expect_false(.covariateMatchesPlaceholder("WT", conv))
+  expect_false(.covariateMatchesPlaceholder("STUDYX", conv))
+
+  # A name that merely contains a family prefix is not a member of it.
+  expect_false(.covariateMatchesPlaceholder("PRESTUDY_A", conv))
+})
+
+test_that("a patterned covariate does not warn as unregistered", {
+  conv <- .nlmixr2libConventions()
+  # STUDY_MT103_205_211 is not an enumerated entry ...
+  expect_false("STUDY_MT103_205_211" %in% names(conv$canonicalCovariates))
+  # ... but it is covered, so the checker has nothing to report about its name.
+  expect_true(.covariateMatchesPlaceholder("STUDY_MT103_205_211", conv))
+})
+
+test_that("the parameter patterns added for label families compile", {
+  pats <- .parameterPlaceholderPatterns()
+  expect_true(any(grepl("^\\^lrmax_", pats)))
+  expect_true(any(grepl("^\\^slope_", pats)))
+})
