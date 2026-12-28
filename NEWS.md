@@ -46,7 +46,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Shet 2016 HIV-1 subtype C viral decay ([doi:10.1097/QAI.0000000000001101](https://doi.org/10.1097/QAI.0000000000001101)) -- Indian adults with chronic HIV-1C infection starting first-line ART with >95% adherence.
+- Add Xiao 2017 HIV antiretroviral therapy viral-dynamics model ([doi:10.1186/s12976-016-0047-0](https://doi.org/10.1186/s12976-016-0047-0)) -- adults with HIV on first-line combination ART in China.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
