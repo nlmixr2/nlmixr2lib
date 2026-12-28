@@ -1,0 +1,37 @@
+names:
+- DBIL
+type: continuous
+scope: general
+units: umol/L
+description: 'Direct (conjugated) serum bilirubin concentration. Distinct from `TBILI`:
+  direct bilirubin is the water-soluble glucuronide-conjugated fraction processed
+  by hepatocytes and excreted in bile, so a rise in DBIL specifically flags impaired
+  biliary excretion / cholestasis or intrahepatic shunting, whereas total bilirubin
+  also captures unconjugated (indirect) hyperbilirubinaemia from haemolysis or Gilbert-type
+  conjugation defects. Units: SI; canonical as of 2026-06-19. US-convention papers
+  report in mg/dL; convert via `DBIL_umolL = DBIL_mgdL * 17.1` on data ingestion.
+  1 mg/dL = 17.1 umol/L. Models calibrated to mg/dL must apply an inline conversion
+  in `model` (e.g., `dbil_mgdL <- DBIL / 17.1`).'
+example_models:
+- Chen_2015_voriconazole.R
+- Li_2023_TQB3203.R
+notes: 'Reference: used with power scaling `(DBIL / ref)^exponent`. Reference values
+  observed: 2.6 umol/L (Chen 2015 voriconazole Chinese ICU cohort population median),
+  2.82 umol/L (Li 2023 TQ-B3203 Chinese advanced-solid-tumor cohort population median).
+  Hepatic-function / cholestasis-specific marker. Unit varies by paper (US convention
+  mg/dL, SI convention umol/L; 1 mg/dL ~= 17.1 umol/L). Distinct entry from `TBILI`
+  because direct vs total are not interchangeable: total = direct + indirect, and
+  the two fractions track different pathophysiologic processes. Promoted from `Scope:
+  specific` to `Scope: general` alongside the Li 2023 TQ-B3203 extraction, which is
+  the corroborating second model the prior note required: it uses DBIL with the same
+  semantics as the founding example (SI umol/L, median-normalized negative power exponent
+  on clearance, interpreted as impaired biliary excretion lowering clearance) in an
+  unrelated drug and cohort. Both registered uses are median-normalized power effects
+  on a clearance term, so the reference value is always a cohort median rather than
+  a fixed clinical threshold -- record the per-model median in `covariateData[[DBIL]]$notes`.
+  Li 2023 additionally illustrates that a paper may retain DBIL on an inter-compartmental
+  clearance as well as on elimination clearance; an inter-compartmental effect changes
+  the concentration-time shape (and therefore Cmax) without changing AUC0-inf, which
+  depends only on dose and elimination clearance.'
+gloss: canonical for direct (conjugated) bilirubin
+section: Renal-replacement-therapy (RRT) family -- section-header policy

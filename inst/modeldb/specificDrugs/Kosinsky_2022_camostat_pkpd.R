@@ -46,6 +46,8 @@ Kosinsky_2022_camostat_pkpd <- function() {
   # (e.g. 200 mg = 404431 nmol). The MW is a standard chemical constant
   # (PubChem CID 5284360), documented in the vignette; the paper reports
   # only FOY-251 MW = 313 g/mol (Methods).
+  paper_specific_parameters <- c("lki")
+
   compartmentData <- list(
     depot = list(
       analyte = "FOY-251 (camostat-equimolar)",

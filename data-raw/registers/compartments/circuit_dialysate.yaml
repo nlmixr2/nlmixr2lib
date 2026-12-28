@@ -1,0 +1,25 @@
+names:
+- circuit_dialysate
+role: Dialysate-side volume of a hemofilter or dialyser, separated from [[circuit_plasma]]
+  by the semipermeable membrane. Gains drug by diffusion down the unbound concentration
+  gradient and by convection with the filtrate, and drains to [[circuit_effluent]]
+  at the effluent flow rate.
+source_aliases:
+- alias: Effluent
+  note: '`Effluent`, `Aeff` -- Adamiszak 2025 Figure 1 and mlxtran. **The paper''s
+    word is "Effluent", but the state is this one, not [[circuit_effluent]]:** it
+    gains drug from the filter at `Qeff / VCRRT` and drains onward at `Qeff / VEffluent`,
+    so it is a flow-through mixing volume whose concentration is the effluent assay,
+    not the accumulating bag.'
+  from: bullet
+example_models:
+- McKnite_2026_midazolam_crrt.R
+- Adamiszak_2025_ceftaroline.R
+notes: The membrane permeability-surface product `D * SA / h` is typically several
+  orders of magnitude larger than every other circuit flow, so this state usually
+  sits at quasi-equilibrium with the unbound plasma concentration; carry it as a state
+  anyway, because it is what the effluent assay measures. A source that labels a flow-through
+  effluent-line volume "effluent" maps here; [[circuit_effluent]] is reserved for
+  a state nothing leaves.
+gloss: canonical hemofilter dialysate compartment
+section: Extracorporeal circuit compartments (`circuit_*` / `reservoir_*` namespace)

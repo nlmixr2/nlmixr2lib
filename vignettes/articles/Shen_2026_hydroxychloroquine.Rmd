@@ -1,0 +1,572 @@
+---
+title: "Hydroxychloroquine (Shen 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hydroxychloroquine (Shen 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Shen_2026_hydroxychloroquine")()$reference`
+* Description: `r readModelDb("Shen_2026_hydroxychloroquine")()$description`
+* Article: <https://doi.org/10.3389/fphar.2026.1984722>
+
+# Population
+
+Shen 2026 analysed real-world therapeutic drug monitoring (TDM) data from
+a single centre in Nanjing, China (October 2023 - October 2025): 580
+adults with systemic lupus erythematosus (SLE) who had taken oral
+hydroxychloroquine (HCQ) continuously for more than 3 months contributed
+872 whole-blood trough concentrations (Table 1). 536 patients (92.4%) were
+women. Across the observations the median age was 33 years (range 16-70),
+median body weight 58 kg (IQR 52-65, range 26-107), median albumin
+38.3 g/L and median MDRD eGFR 134.35 mL/min/1.73 m^2 (range 4.4-293.4).
+Most observations were on 400 mg/day (76.3%) or 200 mg/day (19.2%), given
+twice daily (80.0%), once daily (15.8%) or three times daily (4.1%).
+
+Every sample was drawn just before the next scheduled dose and was
+modelled in NONMEM (FOCEI) as a steady-state dose (SS = 1) with the
+observation at the nominal time since the last dose (TLAST = 8, 12 or
+24 h for three-times-daily, twice-daily and once-daily regimens).
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure | One compartment, first-order absorption | Methods 'Population pharmacokinetic modeling'; Results 'Base model' |
+| `lcl` | CL/F = 23.862 L/h (reference: WT 59.290826 kg, SEXN = 0) | Table 3 THETA1 |
+| `lka` | KA = 0.77 1/h, fixed | Table 3 THETA2; Methods 'Fixed-parameter sensitivity analysis' |
+| `lvc` | V/F = 1220 L, fixed | Table 3 THETA3; Methods 'Fixed-parameter sensitivity analysis' |
+| `e_wt_cl` | 0.247429 (power on WT/59.290826) | Table 3 THETA4; final-model equation in Results 'Final model' |
+| `e_male_cl` | 0.268169 (exponential on SEXN, 1 = male) | Table 3 THETA5; final-model equation; Methods 'Covariate analysis' (SEXN coding) |
+| `etalcl` | omega^2 = 0.241728 | Table 3 OMEGA11 |
+| `propSd` | sigma^2 = 0.101962, SD = 0.3193 | Table 3 SIGMA11; Methods (proportional model Y = F x (1 + eps)) |
+| CL/F equation | `23.862 * (WT/59.290826)^0.247429 * exp(0.268169 * SEXN)` | Results 'Final model' |
+| IIV form | `P_i = TVP * exp(eta_i)` | Methods 'Population pharmacokinetic modeling' |
+| Concentration units | ng/mL whole blood (dose mg, V/F L, x 1000) | Table 1; Figure 2 axis |
+
+# Model
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Shen_2026_hydroxychloroquine"))
+mod_typ <- rxode2::zeroRe(mod)
+p <- as.list(mod$theta)
+cl_ref <- exp(p$lcl)
+ka_ref <- exp(p$lka)
+v_ref <- exp(p$lvc)
+c(CL = cl_ref, KA = ka_ref, V = v_ref, t_half_h = log(2) * v_ref / cl_ref)
+```
+
+The fixed V/F of 1220 L with CL/F of 23.9 L/h implies an elimination
+half-life of about 35 h, so steady state is reached within about a week.
+
+# Typical-value steady-state troughs: closed form
+
+At steady state after repeated oral doses `D` every `tau` hours, the
+one-compartment model has the closed-form concentration
+
+`C(t) = D ka / (V (ka - k)) * [exp(-k t) / (1 - exp(-k tau)) - exp(-ka t) / (1 - exp(-ka tau))]`
+
+with `k = CL/V`. The rxode2 steady-state solve (`ss = 1`) must reproduce it
+at the trough `t = tau` for every regimen. Both sides use the same
+parameters, so the difference is pure numerical error and a tight bound is
+appropriate.
+
+```{r closed-form}
+css_closed <- function(t, dose, tau, cl, v, ka) {
+  k <- cl / v
+  1000 *
+    dose *
+    ka /
+    (v * (ka - k)) *
+    (exp(-k * t) / (1 - exp(-k * tau)) - exp(-ka * t) / (1 - exp(-ka * tau)))
+}
+
+regimens <- tibble::tribble(
+  ~regimen         , ~dose , ~tau ,
+  "100 mg tid"     ,   100 ,    8 ,
+  "100 mg bid"     ,   100 ,   12 ,
+  "200 mg bid"     ,   200 ,   12 ,
+  "100 mg qd"      ,   100 ,   24 ,
+  "200 mg qd"      ,   200 ,   24 ,
+  "400 mg qd"      ,   400 ,   24
+) |>
+  mutate(id = row_number())
+
+ref_subjects <- tidyr::crossing(
+  regimens,
+  tibble::tibble(WT = c(59.290826, 45, 80), SEXF = c(1, 1, 0))
+) |>
+  mutate(id = row_number())
+
+ev_trough <- bind_rows(
+  ref_subjects |>
+    transmute(
+      id,
+      time = 0,
+      amt = dose,
+      ii = tau,
+      ss = 1,
+      evid = 1,
+      cmt = "depot",
+      WT,
+      SEXF
+    ),
+  ref_subjects |>
+    transmute(
+      id,
+      time = tau,
+      amt = 0,
+      ii = 0,
+      ss = 0,
+      evid = 0,
+      cmt = "central",
+      WT,
+      SEXF
+    )
+) |>
+  arrange(id, time, desc(evid))
+
+sim_trough <- rxode2::rxSolve(mod_typ, ev_trough, returnType = "data.frame") |>
+  select(id, time, Cc)
+
+chk_closed <- ref_subjects |>
+  left_join(sim_trough, by = "id") |>
+  mutate(
+    cl_i = cl_ref * (WT / 59.290826)^p$e_wt_cl * exp(p$e_male_cl * (1 - SEXF)),
+    Cc_closed = css_closed(tau, dose, tau, cl_i, v_ref, ka_ref),
+    pct_diff = 100 * (Cc - Cc_closed) / Cc_closed
+  )
+
+chk_closed |>
+  select(regimen, WT, SEXF, Cc, Cc_closed, pct_diff) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Weight (kg)" = WT,
+    "SEXF" = SEXF,
+    "rxode2 trough (ng/mL)" = Cc,
+    "Closed-form trough (ng/mL)" = Cc_closed,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 1, 0, 1, 1, 4))
+
+stopifnot(
+  !anyNA(chk_closed$Cc),
+  all(abs(chk_closed$pct_diff) < 0.1)
+)
+```
+
+The CL/F ratio between a man and a woman of the same weight is
+`exp(0.268169)` = `r round(exp(p$e_male_cl), 3)`, the 30.7% higher apparent
+clearance in men reported in Results 'Final model'.
+
+```{r male-ratio}
+stopifnot(abs(exp(p$e_male_cl) - 1.307) < 0.001)
+```
+
+# PKNCA: AUC over a steady-state dosing interval
+
+For a linear model at steady state, the AUC over one dosing interval equals
+`Dose / CL`. PKNCA is run on dense typical-value steady-state profiles of
+the reference woman (59.29 kg) for each regimen.
+
+```{r pknca}
+ref_regimens <- regimens |> mutate(WT = 59.290826, SEXF = 1)
+
+ev_profile <- bind_rows(
+  ref_regimens |>
+    transmute(
+      id,
+      time = 0,
+      amt = dose,
+      ii = tau,
+      ss = 1,
+      evid = 1,
+      cmt = "depot",
+      WT,
+      SEXF
+    ),
+  ref_regimens |>
+    tidyr::crossing(frac = seq(0, 1, by = 1 / 96)) |>
+    transmute(
+      id,
+      time = frac * tau,
+      amt = 0,
+      ii = 0,
+      ss = 0,
+      evid = 0,
+      cmt = "central",
+      WT,
+      SEXF
+    )
+) |>
+  arrange(id, time, desc(evid))
+
+sim_profile <- rxode2::rxSolve(
+  mod_typ,
+  ev_profile,
+  returnType = "data.frame"
+) |>
+  left_join(regimens |> select(id, regimen, dose, tau), by = "id")
+
+conc_df <- sim_profile |>
+  dplyr::filter(!is.na(Cc)) |>
+  select(id, time, Cc, regimen)
+dose_df <- regimens |>
+  transmute(id, time = 0, dose, regimen)
+
+intervals <- regimens |>
+  transmute(
+    id,
+    regimen,
+    start = 0,
+    end = tau,
+    auclast = TRUE,
+    cmax = TRUE,
+    cmin = TRUE,
+    cav = TRUE
+  )
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | regimen + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | regimen + id)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  select(regimen, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(regimens |> select(regimen, dose, tau), by = "regimen") |>
+  mutate(
+    auc_theory = 1000 * dose / cl_ref,
+    cav_theory = auc_theory / tau,
+    pct_diff_auc = 100 * (auclast - auc_theory) / auc_theory
+  )
+
+nca_wide |>
+  select(regimen, cmax, cmin, cav, auclast, auc_theory, pct_diff_auc) |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Cmax,ss (ng/mL)" = cmax,
+    "Cmin,ss (ng/mL)" = cmin,
+    "Cavg,ss (ng/mL)" = cav,
+    "AUCtau PKNCA (ng*h/mL)" = auclast,
+    "Dose/CL (ng*h/mL)" = auc_theory,
+    "% difference" = pct_diff_auc
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(all(abs(nca_wide$pct_diff_auc) < 0.5))
+```
+
+With this fixed volume the steady-state trough is about 9% below the
+average concentration on twice-daily dosing, which provides 80% of the
+observations, and about 20% below it on once-daily dosing. A trough
+sample is therefore governed mainly by CL/F, which is why the paper
+estimates CL/F and fixes KA and V/F.
+
+# Replication of Figure 2 (VPC stratified by TLAST)
+
+Figure 2 shows, for each TLAST stratum, the simulated median of the
+5th, 50th and 95th percentiles (dashed bars). The maintainers digitised
+those simulated medians from the figure. The paper does not tabulate the
+daily dose within each TLAST stratum; the regimen mix below is the one
+that reproduces both the dose and the frequency counts of Table 1 (see
+Assumptions and deviations).
+
+```{r figure2-digitised}
+fig2 <- tibble::tribble(
+  ~tlast , ~pctl , ~published ,
+       8 , "p05" ,        222 ,
+       8 , "p50" ,        475 ,
+       8 , "p95" ,        965 ,
+      12 , "p05" ,        232 ,
+      12 , "p50" ,        586 ,
+      12 , "p95" ,       1339 ,
+      24 , "p05" ,         93 ,
+      24 , "p50" ,        261 ,
+      24 , "p95" ,        606
+)
+
+# Observations per regimen inferred from Table 1 (see Assumptions)
+regimen_mix <- tibble::tribble(
+  ~regimen     , ~dose , ~tau , ~n_obs ,
+  "100 mg tid" ,   100 ,    8 ,     36 ,
+  "200 mg bid" ,   200 ,   12 ,    665 ,
+  "100 mg bid" ,   100 ,   12 ,     33 ,
+  "200 mg qd"  ,   200 ,   24 ,    134 ,
+  "100 mg qd"  ,   100 ,   24 ,      4
+)
+stopifnot(
+  sum(regimen_mix$n_obs) == 872,
+  sum(regimen_mix$n_obs[regimen_mix$tau == 12]) == 698,
+  sum(regimen_mix$n_obs[regimen_mix$tau == 24]) == 138,
+  sum(regimen_mix$n_obs[regimen_mix$dose * 24 / regimen_mix$tau == 400]) ==
+    665,
+  sum(regimen_mix$n_obs[regimen_mix$dose * 24 / regimen_mix$tau == 200]) ==
+    167
+)
+```
+
+## Typical-value gate
+
+The typical individual of the cohort (a 58-kg woman, the Table 1 median
+weight) is solved deterministically on each regimen; the stratum median is
+the observation-weighted median of those troughs. Because the IIV and the
+proportional residual error are both median-preserving, the simulated VPC
+median of a stratum is close to the typical-value trough.
+
+```{r typical-gate}
+typ_ev <- regimen_mix |>
+  mutate(id = row_number(), WT = 58, SEXF = 1)
+ev_typ <- bind_rows(
+  typ_ev |>
+    transmute(
+      id,
+      time = 0,
+      amt = dose,
+      ii = tau,
+      ss = 1,
+      evid = 1,
+      cmt = "depot",
+      WT,
+      SEXF
+    ),
+  typ_ev |>
+    transmute(
+      id,
+      time = tau,
+      amt = 0,
+      ii = 0,
+      ss = 0,
+      evid = 0,
+      cmt = "central",
+      WT,
+      SEXF
+    )
+) |>
+  arrange(id, time, desc(evid))
+
+typ_trough <- rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame") |>
+  select(id, Cc) |>
+  left_join(typ_ev, by = "id")
+
+weighted_median <- function(x, w) {
+  o <- order(x)
+  x[o][which(cumsum(w[o]) >= sum(w) / 2)[1]]
+}
+
+typ_gate <- typ_trough |>
+  group_by(tlast = tau) |>
+  summarise(typical = weighted_median(Cc, n_obs), .groups = "drop") |>
+  left_join(fig2 |> dplyr::filter(pctl == "p50"), by = "tlast") |>
+  mutate(pct_diff = 100 * (typical - published) / published)
+
+typ_gate |>
+  select(tlast, typical, published, pct_diff) |>
+  dplyr::rename(
+    "TLAST (h)" = tlast,
+    "Typical-value trough (ng/mL)" = typical,
+    "Figure 2 simulated median (ng/mL, digitised)" = published,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(all(abs(typ_gate$pct_diff) < 15))
+```
+
+All three strata agree within 10%, with the typical woman's trough 5-9%
+above the digitised medians in every stratum. A uniform offset of that
+size is expected from the gate's construction rather than from the
+parameters: the paper's simulated cohort includes 7.6% men, whose CL/F is
+31% higher, and the exact regimen mix within each stratum is inferred.
+The stochastic cohort below, which includes men, brings the medians
+closer.
+
+## Stochastic VPC
+
+A virtual cohort of 200 subjects per regimen arm is simulated with the
+full IIV and residual error. Body weight is drawn log-normally with median
+58 kg and the Table 1 interquartile range (52-65 kg), redrawing values
+outside the observed 26-107 kg range; 92.4% of subjects are women. The
+percentiles of each TLAST stratum are weighted by the inferred number of
+observations per regimen.
+
+```{r vpc-sim}
+set.seed(20261224)
+rxode2::rxSetSeed(20261224)
+n_per_arm <- 200
+
+draw_wt <- function(n) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- exp(rnorm(n, log(58), (log(65) - log(52)) / (2 * qnorm(0.75))))
+    out <- c(out, x[x >= 26 & x <= 107])
+  }
+  out[seq_len(n)]
+}
+
+cohort <- regimen_mix |>
+  mutate(arm = row_number()) |>
+  tidyr::uncount(n_per_arm) |>
+  mutate(
+    id = row_number(),
+    WT = draw_wt(n()),
+    SEXF = rbinom(n(), 1, 0.924)
+  )
+
+ev_vpc <- bind_rows(
+  cohort |>
+    transmute(
+      id,
+      time = 0,
+      amt = dose,
+      ii = tau,
+      ss = 1,
+      evid = 1,
+      cmt = "depot",
+      WT,
+      SEXF
+    ),
+  cohort |>
+    transmute(
+      id,
+      time = tau,
+      amt = 0,
+      ii = 0,
+      ss = 0,
+      evid = 0,
+      cmt = "central",
+      WT,
+      SEXF
+    )
+) |>
+  arrange(id, time, desc(evid))
+
+sim_vpc <- rxode2::rxSolve(mod, ev_vpc, returnType = "data.frame") |>
+  select(id, sim) |>
+  left_join(cohort |> select(id, tau, n_obs), by = "id")
+
+wquant <- function(x, w, q) {
+  o <- order(x)
+  cw <- cumsum(w[o]) / sum(w)
+  x[o][which(cw >= q)[1]]
+}
+
+# Percentiles of the full stratum, and of the stratum after discarding
+# values outside its own 5th-95th percentiles (the trimming named in the
+# Figure 2 subtitle): the 5th and 95th percentiles of the trimmed data are
+# the 9.5th and 90.5th percentiles of the untrimmed data.
+vpc_sum <- sim_vpc |>
+  group_by(tlast = tau) |>
+  summarise(
+    p05 = wquant(sim, n_obs, 0.05),
+    p50 = wquant(sim, n_obs, 0.50),
+    p95 = wquant(sim, n_obs, 0.95),
+    t05 = wquant(sim, n_obs, 0.05 + 0.05 * 0.90),
+    t95 = wquant(sim, n_obs, 0.05 + 0.95 * 0.90),
+    .groups = "drop"
+  ) |>
+  mutate(t50 = p50) |>
+  tidyr::pivot_longer(-tlast, names_to = "key", values_to = "value") |>
+  mutate(
+    pctl = paste0("p", substr(key, 2, 3)),
+    kind = ifelse(substr(key, 1, 1) == "p", "untrimmed", "trimmed")
+  ) |>
+  select(-key) |>
+  tidyr::pivot_wider(names_from = kind, values_from = value) |>
+  left_join(fig2, by = c("tlast", "pctl")) |>
+  mutate(pct_diff_trimmed = 100 * (trimmed - published) / published)
+
+vpc_sum |>
+  dplyr::rename(
+    "TLAST (h)" = tlast,
+    "Percentile" = pctl,
+    "Packaged model, untrimmed (ng/mL)" = untrimmed,
+    "Packaged model, 5-95% trimmed (ng/mL)" = trimmed,
+    "Figure 2 simulated (ng/mL, digitised)" = published,
+    "% difference (trimmed)" = pct_diff_trimmed
+  ) |>
+  knitr::kable(digits = 0)
+
+med_chk <- vpc_sum |> dplyr::filter(pctl == "p50")
+stopifnot(
+  # Centre only: a 200-per-arm cohort's tails depend on the random stream.
+  all(abs(med_chk$pct_diff_trimmed) < 20)
+)
+```
+
+```{r vpc-plot, fig.cap = "Replicates Figure 2 of Shen 2026: simulated 5th, 50th and 95th percentiles of trough whole-blood HCQ concentration by nominal time since last dose (points: packaged model after within-stratum 5%-95% trimming; crosses: digitised simulated values from the paper)."}
+ggplot(vpc_sum, aes(x = pctl, colour = pctl)) +
+  geom_point(aes(y = trimmed), size = 3) +
+  geom_point(aes(y = published), shape = 4, size = 3, colour = "black") +
+  facet_wrap(~tlast, labeller = label_both) +
+  labs(
+    x = "Percentile",
+    y = "HCQ whole-blood trough (ng/mL)",
+    colour = NULL
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+Without trimming, the packaged model's 5th and 95th percentiles lie well
+outside the paper's bars; applying the within-stratum 5%-95% trimming
+named in the Figure 2 subtitle brings them within 8% of the published
+values, except the 5th percentile of the 36-observation 8-h stratum, which
+suggests that the bars are percentiles of the trimmed simulations.
+How the paper trimmed is not described beyond that subtitle, so the tail
+comparison is shown but not asserted on; only the medians, which trimming
+does not move, are checked. The extremes of a 200-per-arm cohort also
+depend on the random-number stream.
+
+# Assumptions and deviations
+
+* **Regimen mix in the VPC.** The paper reports the daily dose and the
+  dosing frequency separately (Table 1) but not their cross-tabulation.
+  The mix used here (100 mg tid 36, 200 mg bid 665, 100 mg bid 33,
+  200 mg qd 134, 100 mg qd 4 observations) reproduces every dose and
+  frequency count of Table 1 (the 36 three-times-daily observations match
+  the 36 at 300 mg/day, the 665 at 400 mg/day are taken as 200 mg bid and
+  the remaining counts follow). Other cross-tabulations are possible, for
+  example 400 mg once daily; it affects only the Figure 2 comparison, not
+  the model.
+* **Salt form of the dose.** The paper gives doses as 'HCQ daily dose'
+  without naming the salt. CL/F is apparent clearance relative to the
+  dose as recorded, so the model is used with doses in the same units the
+  paper used (the labelled tablet strength); no salt correction is
+  applied.
+* **Sex coding.** The paper's SEXN (1 = male) is expressed through the
+  canonical `SEXF` (1 = female) as `SEXN = 1 - SEXF`; the coefficient and
+  the reference category (women) are unchanged.
+* **Body weight distribution.** The virtual cohort's weight is log-normal
+  with the Table 1 median and interquartile range; the paper reports no
+  distributional form. Age, eGFR and albumin were tested but not retained
+  (Table 2) and are listed in `covariatesDataExcluded`.
+* **Fixed KA and V/F.** KA (0.77 1/h) and V/F (1220 L) were fixed by the
+  authors to literature values; Supplementary Table S1 refits the final
+  model with four alternative KA / V/F pairs (KA 0.5 or 2.0 1/h; V/F 4000
+  or 5522 L). Those refits are a sensitivity analysis, not the reported
+  final model, and are not packaged. Because the data are steady-state
+  troughs with a 35-h half-life, the model is informative about CL/F and
+  exposure at steady state, not about absorption or the early
+  concentration-time course.
+* **Exploratory laboratory associations.** The post hoc generalised
+  estimating equation analysis of C3, C4, CRP, ESR and anti-dsDNA against
+  HCQ concentration (Supplementary Table S2) is a statistical association
+  study, not a pharmacodynamic model, and is not encoded.
+* **Nominal sampling times.** As in the paper, each trough is placed at
+  the nominal end of its dosing interval; individual adherence and the
+  actual time since last dose were not available.

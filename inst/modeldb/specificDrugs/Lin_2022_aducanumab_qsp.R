@@ -80,6 +80,7 @@ Lin_2022_aducanumab_qsp <- function() {
     "mab_aolig_fcr_bisf",
     "mab_aplaq_fcr_bisf"
   )
+  paper_specific_parameters <- c("lkcleave")
 
   units <- list(
     time = "day",
@@ -337,8 +338,8 @@ Lin_2022_aducanumab_qsp <- function() {
 
     # ---- Physiologic volumes --------------------------------------------
     lvc <- fixed(log(3)); label("Plasma volume (L)") # Supplementary Model Code, % Compartments: vplasma 3
-    lvcsf <- fixed(log(0.139)); label("CSF volume (L)") # Supplementary Model Code, % Compartments: vcsf 0.139
-    lvbisf <- fixed(log(0.261)); label("Brain interstitial fluid volume (L)") # Supplementary Model Code, % Compartments: vbisf 0.261
+    lv_csf <- fixed(log(0.139)); label("CSF volume (L)") # Supplementary Model Code, % Compartments: vcsf 0.139
+    lv_brain_interstitial <- fixed(log(0.261)); label("Brain interstitial fluid volume (L)") # Supplementary Model Code, % Compartments: vbisf 0.261
 
     # ---- APP synthesis and degradation ----------------------------------
     lkclearapp <- log(4.8135e-05 * 86400); label("APP degradation rate constant kclearAPP (1/day)") # Code kclearAPP 4.8135e-05 /s; Table S2 4.81e-5 /s, 'Fitted to SILK data'
@@ -444,8 +445,8 @@ Lin_2022_aducanumab_qsp <- function() {
     # 1. Parameters on the natural scale (per day)
     # =====================================================================
     vc <- exp(lvc)
-    vcsf <- exp(lvcsf)
-    vbisf <- exp(lvbisf)
+    v_csf <- exp(lv_csf)
+    v_brain_interstitial <- exp(lv_brain_interstitial)
 
     kclearapp <- exp(lkclearapp)
     ksynthapp_plasma <- exp(lksynthapp_plasma)
@@ -543,18 +544,18 @@ Lin_2022_aducanumab_qsp <- function() {
     t_baces_pb <- k14bace * baces_plasma - k41bace * baces_bisf
     # -- CSF ---------------------------------------------------------------
     r_m2g_c <- km2g * abeta_csf - kg2m_csf * aolig_csf
-    r_mab_abeta_c <- konpp * mab_csf * abeta_csf / vcsf - koffma0 * mab_abeta_csf
-    r_mab_aolig_c <- konpp * mab_csf * aolig_csf / vcsf - koffma1 * mab_aolig_csf
+    r_mab_abeta_c <- konpp * mab_csf * abeta_csf / v_csf - koffma0 * mab_abeta_csf
+    r_mab_aolig_c <- konpp * mab_csf * aolig_csf / v_csf - koffma1 * mab_aolig_csf
     # -- Brain ISF ---------------------------------------------------------
-    r_app_bace_b <- konpp * app_bisf * bace_bisf / vbisf - koffbace * app_bace_bisf
-    r_ctfb_gamma_b <- konpp * ctfb_bisf * gamma_bisf / vbisf - koffgamma * ctfb_gamma_bisf
+    r_app_bace_b <- konpp * app_bisf * bace_bisf / v_brain_interstitial - koffbace * app_bace_bisf
+    r_ctfb_gamma_b <- konpp * ctfb_bisf * gamma_bisf / v_brain_interstitial - koffgamma * ctfb_gamma_bisf
     r_m2g_b <- km2g * abeta_bisf - kg2m_bisf * aolig_bisf
     r_g2p_b <- kg2p * aolig_bisf - kp2g_bisf * aplaq_bisf
-    r_mab_abeta_b <- konpp * mab_bisf * abeta_bisf / vbisf - koffma0 * mab_abeta_bisf
-    r_mab_aolig_b <- konpp * mab_bisf * aolig_bisf / vbisf - koffma1 * mab_aolig_bisf
-    r_mab_aplaq_b <- konpd * mab_bisf * aplaq_bisf / vbisf - koffma2 * mab_aplaq_bisf
-    r_fcr_aolig_b <- konpf * mab_aolig_bisf * fcr_bisf / vbisf - koffpf * mab_aolig_fcr_bisf
-    r_fcr_aplaq_b <- konpf * mab_aplaq_bisf * fcr_bisf / vbisf - koffpf * mab_aplaq_fcr_bisf
+    r_mab_abeta_b <- konpp * mab_bisf * abeta_bisf / v_brain_interstitial - koffma0 * mab_abeta_bisf
+    r_mab_aolig_b <- konpp * mab_bisf * aolig_bisf / v_brain_interstitial - koffma1 * mab_aolig_bisf
+    r_mab_aplaq_b <- konpd * mab_bisf * aplaq_bisf / v_brain_interstitial - koffma2 * mab_aplaq_bisf
+    r_fcr_aolig_b <- konpf * mab_aolig_bisf * fcr_bisf / v_brain_interstitial - koffpf * mab_aolig_fcr_bisf
+    r_fcr_aplaq_b <- konpf * mab_aplaq_bisf * fcr_bisf / v_brain_interstitial - koffpf * mab_aplaq_fcr_bisf
     adcp_aolig <- kcatadcp * mab_aolig_fcr_bisf
     adcp_aplaq <- kcatadcp * mab_aplaq_fcr_bisf
     # -- Brain ISF -> CSF (one-way) ---------------------------------------
@@ -669,7 +670,7 @@ Lin_2022_aducanumab_qsp <- function() {
     # totalmAbPlasma, total aducanumab in plasma (ug/mL), Figure 2a
     Cc <- (central + mab_abeta_plasma + mab_aolig_plasma) / vc * mw_adu * 1e-6
     # totalmAbCSF, total aducanumab in CSF (ug/mL), Figure S2
-    Ccsf <- (mab_csf + mab_abeta_csf + mab_aolig_csf) / vcsf * mw_adu * 1e-6
+    Ccsf <- (mab_csf + mab_abeta_csf + mab_aolig_csf) / v_csf * mw_adu * 1e-6
     # totalAbetaPlasma, total A-beta in plasma (pg/mL), Figure 2b
     abeta_plasma_total <- (abeta_plasma + mab_abeta_plasma + aolig_plasma + mab_aolig_plasma) /
       vc * mw_abeta
@@ -678,11 +679,11 @@ Lin_2022_aducanumab_qsp <- function() {
     # complexes). The paper equates this with the percent change in
     # composite SUVR above a cutoff of 1.0 (Methods, 'SUVR data
     # processing'); Figures 2c, 3, 4 and 6.
-    plaque_bisf <- (aplaq_bisf + mab_aplaq_bisf + mab_aplaq_fcr_bisf) / vbisf
+    plaque_bisf <- (aplaq_bisf + mab_aplaq_bisf + mab_aplaq_fcr_bisf) / v_brain_interstitial
     pct_plaque <- 100 * ((aplaq_bisf + mab_aplaq_bisf + mab_aplaq_fcr_bisf) / 1502.537143 - 1)
     # Free (unbound) soluble oligomer in brain ISF (nM) and its percent
     # change from the S3 steady state (96.12773625 nmol); Figure 5.
-    aolig_free_bisf <- aolig_bisf / vbisf
+    aolig_free_bisf <- aolig_bisf / v_brain_interstitial
     pct_aolig_free <- 100 * (aolig_bisf / 96.12773625 - 1)
 
     # Deterministic QSP: the paper reports no between-subject variability

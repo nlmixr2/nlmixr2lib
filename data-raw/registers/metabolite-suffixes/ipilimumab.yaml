@@ -1,0 +1,28 @@
+names:
+- ipilimumab
+role: Ipilimumab drug-name suffix for two-drug ipilimumab + nivolumab models, covering
+  its compartments (`central_ipilimumab`, `peripheral1_ipilimumab`, `auc_central_ipilimumab`),
+  parameters (`lcl_ipilimumab`, `lvc_ipilimumab`, `lq_ipilimumab`, `lvp_ipilimumab`,
+  `cl_time_max_ipilimumab`, `lcl_t50_ipilimumab`, `cl_time_hill_ipilimumab`, `etalcl_ipilimumab`,
+  ...), the output `Cc_ipilimumab` and its residual SDs `propSd_ipilimumab` / `addSd_ipilimumab`.
+source_aliases:
+- alias: IPI
+  note: '`IPI` -- Zielhuis 2026 control-stream prefix (`IPI_CL`, `IPI_V1`, `IPICENTRAL`).'
+  from: header
+- alias: IPI_CL
+  note: '`IPI` -- Zielhuis 2026 control-stream prefix (`IPI_CL`, `IPI_V1`, `IPICENTRAL`).'
+  from: header
+- alias: IPI_V1
+  note: '`IPI` -- Zielhuis 2026 control-stream prefix (`IPI_CL`, `IPI_V1`, `IPICENTRAL`).'
+  from: header
+- alias: IPICENTRAL
+  note: '`IPI` -- Zielhuis 2026 control-stream prefix (`IPI_CL`, `IPI_V1`, `IPICENTRAL`).'
+  from: header
+example_models: Zielhuis_2026_ipilimumab_nivolumab.R
+notes: Full INN name (lowercase) per the `sunitinib` / `sorafenib` / `trastuzumab`
+  precedent for whole co-administered agents. Both arms are suffixed because the two
+  antibodies enter the combined model symmetrically. Standalone ipilimumab models
+  (`Sanghavi_2020_ipilimumab.R`, `Feng_2014_ipilimumab.R`, ...) keep bare canonical
+  names.
+gloss: canonical ipilimumab drug-name suffix
+section: K-PD virtual drug compartments
