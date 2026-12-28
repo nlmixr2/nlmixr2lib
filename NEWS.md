@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wright 2020 hormonal contraception menstrual-cycle QSP model ([doi:10.1371/journal.pcbi.1007848](https://doi.org/10.1371/journal.pcbi.1007848)) — normally cycling women; a 13-state delay differential equation model of progestin, estrogen and combined contraception.
+- Add Fors 2020 rifampicin, isoniazid, pyrazinamide and ethambutol tuberculosis QSP model ([doi:10.1371/journal.pcbi.1008107](https://doi.org/10.1371/journal.pcbi.1008107)) -- 58-state multi-drug host-immune, granuloma and mono-resistance systems pharmacology model (TBsim) for active pulmonary tuberculosis.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

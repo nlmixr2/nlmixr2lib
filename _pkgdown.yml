@@ -13196,8 +13196,8 @@ navbar:
         href: articles/Almond_2016_cyp3a4_induction.html
       - text: "Rifampicin invivo (Almond 2016)"
         href: articles/Almond_2016_cyp3a4_induction.html
-      - text: "Rifampicin mouse (Bartelink 2017)"
-        href: articles/Bartelink_2017_tuberculosis.html
+      - text: "Rifampicin isoniazid pyrazinamide ethambutol qsp (Fors 2020)"
+        href: articles/Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp.html
       - text: "Rifampicin mouse (Ernest 2023)"
         href: articles/Ernest_2023_tuberculosis_eba.html
       - text: "Rifampicin mouse (VanDenBerg 2025)"
@@ -18615,6 +18615,7 @@ articles:
   - articles/FornCuni_2026_bedaquiline
   - articles/Fornari_2019_carboplatin_myelosuppression
   - articles/Fornari_2020_azd5153_stability
+  - articles/Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp
   - articles/Foster_2023_enrofloxacin_cat
   - articles/Fostvedt_2021_glasdegib
   - articles/Fouad_2021_diacerein
