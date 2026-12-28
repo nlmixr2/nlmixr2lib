@@ -21,6 +21,7 @@ Beredaki_2023_micafungin_eucast <- function() {
   #   dosing interval only; the numerator of the paper's PK/PD index. Follows
   #   the windowed-AUC accumulator precedent in Kuchimanchi_2018_evolocumab_ldlc.
   paper_specific_compartments <- c("fauc_0_24", "bact")
+  paper_specific_parameters <- c("tcmax")
 
   population <- list(
     species = "in vitro (four Candida albicans clinical isolates; two-compartment closed dialysis/diffusion PK/PD model)",

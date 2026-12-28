@@ -1,0 +1,15 @@
+names:
+- FORM_SOLIFENACIN_B
+type: binary
+scope: specific
+units: (binary)
+description: 1 = solifenacin succinate suspension formulation B of the GIRAFFE single-ascending-dose
+  trial (905-CL-075), 0 = formulation A (and all other records).
+reference_category: 0 (formulation A).
+example_models: Tannenbaum_2020_solifenacin_oab.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. The paper does
+  not describe the two suspensions or say which one the LION phase III trial used;
+  LION records take 0.
+gloss: canonical for the solifenacin GIRAFFE single-dose-trial suspension formulation
+  B indicator
+section: Formulation / assay / study

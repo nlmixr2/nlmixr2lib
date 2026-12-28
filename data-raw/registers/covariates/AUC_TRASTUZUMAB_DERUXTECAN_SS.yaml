@@ -1,0 +1,40 @@
+names:
+- AUC_TRASTUZUMAB_DERUXTECAN_SS
+type: continuous
+scope: specific
+units: ug*day/mL
+description: Per-subject, time-fixed model-predicted area under the serum concentration-time
+  curve of INTACT trastuzumab deruxtecan (T-DXd, the antibody-drug conjugate, not
+  the released DXd payload) over one 21-day (Q3W) dosing interval at steady state,
+  used as the exposure regressor in exposure-response analyses. Derived from the individual
+  empirical-Bayes parameters of the Yin 2021 population PK model (`Yin_2021_trastuzumabDeruxtecan.R`),
+  not observed; for that linear model it equals the dose in mg divided by the individual
+  clearance in L/day.
+source_aliases:
+- alias: AUCSS_TOTAL
+  note: '`AUCSS_TOTAL` -- printed name in the FDA review of BLA 761139 SUPPL-28 (Applicant
+    Table 41 and the final ILD equation), in ng*h/mL; divide by 24000 to convert to
+    ug*day/mL.'
+  from: bullet
+example_models:
+- FDA_2024_trastuzumabDeruxtecan_ild.R
+- Yin_2021b_trastuzumabDeruxtecan_discontinuation.R
+- Yin_2021b_trastuzumabDeruxtecan_ild.R
+notes: 'Reference: a continuous exposure regressor entering linearly and **uncentred**
+  in the founding models, so a logistic intercept is the logit at zero exposure and
+  a Cox relative hazard is 1 at zero exposure. In `FDA_2024_trastuzumabDeruxtecan_ild.R`
+  it instead enters divided by the median, 699.957 ug*day/mL (printed as 16798965
+  ng*h/mL). Reference distribution (Yin 2021b Figure 4a and 4c, 639-patient safety
+  set, mostly 5.4 or 6.4 mg/kg Q3W): 5th percentile 459, 25th 676, median 846, 75th
+  1026.5 and 95th 1302.1 ug*day/mL. Follows the `AUC_<DRUG>_SS` pattern of `AUC_IPAT_SS`,
+  `AUC_VENETOCLAX_SS` and `AUC_AXATILIMAB_SS`, with the drug spelled out as in the
+  covariate-naming rule and the two-word INN joined by an underscore as in `TRT_POLATUZUMAB_VEDOTIN`
+  and `AUC_PEGINTERFERON_ALFA_2B` (the older `AUC_DATODXD` keeps its abbreviation).
+  Intact antibody-drug conjugate, ug*day/mL. Do not supply a Cycle-1 AUC or a released-payload
+  AUC. Document the per-model units via `covariateData[[AUC_TRASTUZUMAB_DERUXTECAN_SS]]$units`.
+  Sibling Yin 2021b models that select an average concentration (intact T-DXd in ug/mL,
+  or the DXd payload in ng/mL) use the generic [[CAV]] column, and the steady-state
+  peak uses [[CMAX]]; check the per-model units before supplying them.'
+gloss: canonical for steady-state intact trastuzumab deruxtecan AUC over the 21-day
+  dosing interval
+section: Drug exposure metrics

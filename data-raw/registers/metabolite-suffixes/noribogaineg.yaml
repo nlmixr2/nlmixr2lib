@@ -1,0 +1,17 @@
+names:
+- noribogaineg
+role: Noribogaine glucuronide, the phase-II conjugate of `noribogaine` and the terminal
+  species of the ibogaine metabolic chain. Carries `central_noribogaineg` with output
+  `Cc_noribogaineg`.
+source_aliases:
+- alias: NIG
+  note: '`NIG` / `noribogaineglucuronide` / `CL_noribogluc` / `V5` -- Knuijver 2024
+    main text, Figure 1 and Supplemental Table S2.'
+  from: bullet
+example_models: Knuijver_2024_ibogaine.R
+notes: A single composite token for the glucuronide conjugate of a named metabolite,
+  following the `sn38g` / `m3g` / `m6g` / `ohtamg` convention. The paper's own abbreviation
+  `NIG` is kept as a source alias rather than used as the token, because it does not
+  name the aglycone.
+gloss: canonical noribogaine-glucuronide suffix
+section: Metabolite / sibling-drug / payload suffixes

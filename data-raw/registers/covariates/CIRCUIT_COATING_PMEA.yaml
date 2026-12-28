@@ -1,0 +1,15 @@
+names:
+- CIRCUIT_COATING_PMEA
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator that the extracorporeal circuit's internal polymer surfaces
+  carry a poly-2-methoxyethyl acrylate (PMEA; e.g., Terumo Xcoating) biocompatible
+  coating. 1 = PMEA coating; 0 = non-PMEA coating (e.g., heparin-based Rheoparin or
+  phosphorylcholine PH.I.S.I.O). Time-fixed per circuit run.
+reference_category: 0 (non-PMEA coating, e.g., Rheoparin or PH.I.S.I.O).
+example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+notes: Ratified by the maintainers 2026-12-19 (spelling `COATING`, not `COAT`). Selects
+  between the `pmea` and `nopmea` circuit-coating stratum levels in `parameter-names.md`.
+gloss: canonical for poly-2-methoxyethyl acrylate extracorporeal circuit coating indicator
+section: Surgical history / disease state

@@ -255,8 +255,13 @@ Choi_2011_remifentanil <- function() {
     #   net_effect = 1 - Emax * CE^gamma / (CE^gamma + CE50^gamma)
     #                + Emax * CT^gamma / (CT^gamma + CT50^gamma)
     # -------------------------------------------------------------------
-    ce_gam <- effect^hill
-    ct_gam <- tolerance^hill
+    # max(x, 0): past washout, integration noise can take the effect and
+    # tolerance compartments slightly negative, where the non-integer Hill
+    # power is NaN.
+    effect_pos <- max(effect, 0)
+    tolerance_pos <- max(tolerance, 0)
+    ce_gam <- effect_pos^hill
+    ct_gam <- tolerance_pos^hill
     tlmc <- 1 -
       emax * ce_gam / (ce_gam + ec50^hill) +
       emax * ct_gam / (ct_gam + ct50^hill)

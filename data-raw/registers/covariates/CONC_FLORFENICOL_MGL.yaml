@@ -1,0 +1,36 @@
+names:
+- CONC_FLORFENICOL_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Static (time-invariant) florfenicol concentration applied to the medium
+  of an in-vitro time-kill experiment, supplied as an exogenous covariate that drives
+  the sigmoidal Emax bacterial killing rate. Distinct from a state-derived plasma
+  concentration (`Cc`), from the florfenicol PK/PD-index covariates `AUCMIC_FLOR`
+  / `AUC_FLOR` (which carry an integrated 24 h exposure, not an instantaneous concentration),
+  and from `CONMED_*` clinical co-administration indicators: this is an applied experimental
+  concentration in the in-vitro matrix.'
+source_aliases:
+- alias: C
+  note: '`C` (Mead 2025 Appendix B, the florfenicol concentration C in the Hill killing
+    term).'
+  from: header
+example_models:
+- Mead_2025_florfenicol_Apleuropneumoniae.R
+- Mead_2025_florfenicol_Pmultocida.R
+- Mead_2025_florfenicol_Gparasuis.R
+notes: 'Reference: 0 mg/L is the drug-free growth control. Mead 2025 applied florfenicol
+  at fixed multiples of each isolate''s MIC (0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4,
+  6, 8 and 16 x MIC; isolate MICs 0.12-0.60 mg/L), assumed constant over the 24 h
+  assay. Specific scope because the value is bound to florfenicol and to the in-vitro
+  assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL`
+  family (siblings `CONC_COLISTIN_MGL`, `CONC_MEROPENEM_MGL`, `CONC_CEFTAZIDIME_MGL`,
+  `CONC_AVIBACTAM_MGL`, `CONC_FOSFOMYCIN_MGL`); like every member it spells the drug
+  out rather than using an abbreviation. Carried without a PK ODE state because the
+  concentration is assumed constant over the 24 h experiment; a user driving one of
+  these models from a plasma profile can instead supply the covariate time-varying.
+  Distinct in kind from `AUCMIC_FLOR`, the integrated-exposure PK/PD-index driver
+  used by the Dorey 2017 florfenicol sigmoid Emax models.'
+gloss: canonical for static in-vitro florfenicol concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

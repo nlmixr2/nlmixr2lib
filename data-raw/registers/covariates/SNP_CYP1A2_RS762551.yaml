@@ -1,0 +1,29 @@
+names:
+- SNP_CYP1A2_RS762551
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for carriage of at least one VARIANT allele at the CYP1A2
+  rs762551 promoter single-nucleotide polymorphism (c.-163C>A, CYP1A2*1F), as the
+  source paper labels its genotypes `wt` and `v`. 1 = wt/v or v/v; 0 = wt/wt. Time-fixed
+  per subject (germline genotype).
+reference_category: 0 (wt/wt).
+source_aliases:
+- alias: CYP1A2_v
+  note: '`CYP1A2_v` -- Sima 2022 (Table 4 footnote: ''CYP1A2_v is at least one variant
+    allele in the CYP1A2 genotype''; Table 2 genotype rows `wt/wt`, `wt/v`, `v/v`).'
+  from: bullet
+example_models: Sima_2022_ciprofloxacin.R
+notes: 'Registered as the bare `SNP_<GENE>_RS<rsid>` variant-carrier form, without
+  an allele letter, because Sima 2022 does not say which nucleotide it calls the variant
+  allele, and its genotype frequencies (wt/wt 20.7%, wt/v 65.5%, v/v 13.8% in 29 Czech
+  patients) do not settle it. **Not interchangeable with `SNP_CYP1A2_RS762551_C_CARRIER`**:
+  a C-carrier indicator groups AC with CC, an A-carrier indicator groups AC with AA,
+  and the two disagree for every homozygote. Pharmacogenetic nomenclature usually
+  treats C as the reference (*1A) and A as the variant (*1F), but papers are not consistent,
+  which is why the letter cannot be assumed; a source that names the allele letter
+  should register a lettered sibling (`SNP_CYP1A2_RS762551_A_CARRIER`) rather than
+  reuse this column.'
+gloss: canonical for CYP1A2 rs762551 variant-allele carrier indicator, variant allele
+  unspecified by the source
+section: Pharmacogenomic SNPs

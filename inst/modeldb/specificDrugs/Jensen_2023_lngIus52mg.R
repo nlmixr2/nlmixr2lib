@@ -42,6 +42,8 @@ Jensen_2023_lngIus52mg <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lri")
+
   compartmentData <- list(
     depot = list(analyte = "LNG", units = NA_character_, specimen = "administration site", verified = FALSE),
     central = list(analyte = "unbound LNG", units = NA_character_, specimen = "plasma", verified = FALSE),
