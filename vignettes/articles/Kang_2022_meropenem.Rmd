@@ -1,0 +1,608 @@
+---
+title: "Meropenem (Kang 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Meropenem (Kang 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta}
+mod_meta <- rxode2::rxode2(readModelDb("Kang_2022_meropenem"))$meta
+```
+
+* Citation: `r mod_meta$reference`
+* Description: `r mod_meta$description`
+* Article (DOI): <https://doi.org/10.3390/jcm11226621>
+
+`Kang_2022_meropenem` is a two-compartment population PK model for
+meropenem in critically ill adult cardiac patients who were sampled while
+on venoarterial extracorporeal membrane oxygenation (VA-ECMO) or after
+weaning from it. The only covariate retained in the final model is the use
+of continuous renal replacement therapy (CRRT), which lowers clearance to
+0.44 times the non-CRRT value. ECMO status, ECMO flow, time since ECMO
+initiation or termination, Cockcroft-Gault CrCL and MDRD eGFR were all
+screened and not retained.
+
+This article checks the packaged model against the paper's final-model
+equations (Results, Equations 1-4), Table 2 (parameter estimates), and
+Supplementary Table S1 (probability of target attainment, PTA, for 18
+meropenem regimens with and without CRRT).
+
+# Population
+
+Thirteen adults on VA-ECMO who received meropenem in the cardiac intensive
+care unit of Severance Hospital (Seoul, South Korea) between May 2016 and
+January 2019 were enrolled (Kang 2022 Table 1). Eleven received ECMO for
+acute myocardial infarction; the others had ventricular fibrillation
+arrest. Six patients were sampled during ECMO (ECMO-ON; five on CRRT) and
+nine after weaning (ECMO-OFF; two on CRRT); two patients contributed data in
+both periods. The median age was 55 years (IQR 53-58), the median weight
+67.4 kg (IQR 57-74.6), 3 of 13 were female, the median APACHE II score was
+30 and the median MDRD eGFR among non-CRRT patients was 70.4
+mL/min/1.73 m^2 (all above 30). CRRT was continuous venovenous
+hemodiafiltration.
+
+Patients with normal renal function received meropenem 1 g as a 20-min
+infusion every 8 h; patients with eGFR below 30 mL/min/1.73 m^2 or on CRRT
+received 1 g every 12 h. Plasma was sampled before the dose, at 0.5, 1, 3
+and 6 h, and before the next dose; the LC-MS assay had an LLOQ of 0.1 mg/L.
+The model was estimated in NONMEM 7.4.1 with FOCE-I.
+
+```{r population}
+str(mod_meta$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source. The
+table collects them.
+
+| Model element | Value | Source |
+|---|---|---|
+| `lcl` (CL without CRRT) | log(3.79) L/h | Table 2, final model, CL = 3.79 (RSE 26%); Equation 1 |
+| `lvc` (V1) | log(2.4) L | Table 2, final model, V1 = 2.4 (RSE 38%); Equation 2 |
+| `lvp` (V2) | log(8.56) L | Table 2, final model, V2 = 8.56 (RSE 22%); Equation 3 |
+| `lq` (Q) | log(21.3) L/h | Table 2, final model, Q = 21.3 (RSE 17%); Equation 4 |
+| `e_crrt_cl` | 0.44 | Table 2, final model, theta_CRRT on CL = 0.44 (RSE 30%); Equation 1 |
+| `etalcl` | 0.19978 = log(0.471^2 + 1) | Table 2, IIV CL = 47.1 %CV |
+| `etalvp` | 0.17690 = log(0.44^2 + 1) | Table 2, IIV V2 = 44 %CV |
+| `propSd` | 0.473 | Table 2, residual unexplained variability = 47.3 %CV; Results, exponential error model |
+| `cl <- exp(lcl + etalcl) * e_crrt_cl^RRT_CRRT_STATUS` | | Equation 1: CL = 3.79 x 0.44^CRRT (CRRT = 1 when used, 0 otherwise) |
+| Two-compartment ODEs | | Results: "best fitted by a two-compartment model with IIV on CL and peripheral volume of distribution (V2)" |
+| `Cc ~ prop(propSd)` | | Results: "The RUV was best explained by an exponential error model" |
+
+# Typical-value clearance (Equation 1)
+
+```{r typical-cl}
+cl_tab <- data.frame(CRRT = c("No CRRT", "CRRT")) |>
+  mutate(
+    `CL (L/h)` = 3.79 * 0.44^c(0, 1),
+    `t1/2 beta (h)` = vapply(
+      c(0, 1),
+      function(crrt) {
+        cl <- 3.79 * 0.44^crrt
+        k10 <- cl / 2.4
+        k12 <- 21.3 / 2.4
+        k21 <- 21.3 / 8.56
+        s <- k10 + k12 + k21
+        beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+        log(2) / beta
+      },
+      numeric(1)
+    )
+  )
+knitr::kable(cl_tab, digits = 2)
+```
+
+Equation 1 gives 3.79 L/h without CRRT and 1.67 L/h with CRRT. The Results
+text after Equation 1 states the two values with the labels exchanged
+("3.79 L/h and 1.67 L/h in patients with CRRT and without CRRT"); the
+equation, its definition of the indicator, Table 2 (theta_CRRT = 0.44) and
+the Discussion ("CL was 0.44 times lower in patients with CRRT") all agree
+that CRRT lowers clearance, so the model follows the equation.
+
+# Virtual cohort
+
+The Monte Carlo check below uses 200 virtual patients per regimen. Their
+random effects are drawn in base R with a fixed seed and passed to the
+solver as event-data columns, so the cohort is the same on every machine
+and every rxode2 build. The same 200 patients are reused for every regimen
+and both CRRT states (common random numbers), which makes the comparisons
+between regimens sharper than independent cohorts would.
+
+```{r cohort}
+n_sub <- 200L
+omega <- c(etalcl = log(0.471^2 + 1), etalvp = log(0.44^2 + 1))
+set.seed(20221121)
+etas <- data.frame(
+  id = seq_len(n_sub),
+  etalcl = rnorm(n_sub, 0, sqrt(omega[["etalcl"]])),
+  etalvp = rnorm(n_sub, 0, sqrt(omega[["etalvp"]]))
+)
+# Guard: the draws carry the intended spread.
+stopifnot(
+  abs(sd(etas$etalcl) / sqrt(omega[["etalcl"]]) - 1) < 0.15,
+  abs(sd(etas$etalvp) / sqrt(omega[["etalvp"]]) - 1) < 0.15
+)
+
+# The 18 regimens of Supplementary Table S1 (doses in mg, infusion
+# duration in h, dosing interval in h). The q12h extended infusions of
+# 0.5 g have no entries in Table S1 and are not simulated.
+regimens <- tibble::tribble(
+  ~tau, ~practice, ~dur, ~dose,
+  12, "IA", 1 / 3, 1000,
+  12, "IA", 1 / 3, 2000,
+  12, "EI over 3 h", 3, 1000,
+  12, "EI over 3 h", 3, 2000,
+  12, "EI over 6 h", 6, 1000,
+  12, "EI over 6 h", 6, 2000,
+  8, "IA", 1 / 3, 500,
+  8, "IA", 1 / 3, 1000,
+  8, "IA", 1 / 3, 2000,
+  8, "EI over 3 h", 3, 500,
+  8, "EI over 3 h", 3, 1000,
+  8, "EI over 3 h", 3, 2000,
+  8, "EI over 6 h", 6, 500,
+  8, "EI over 6 h", 6, 1000,
+  8, "EI over 6 h", 6, 2000,
+  8, "CI", 8, 500,
+  8, "CI", 8, 1000,
+  8, "CI", 8, 2000
+) |>
+  mutate(regimen = sprintf("%g g q%gh %s", dose / 1000, tau, practice))
+
+arms <- tidyr::expand_grid(regimens, RRT_CRRT_STATUS = c(0L, 1L)) |>
+  mutate(arm = row_number())
+
+make_arm <- function(a) {
+  r <- arms[a, ]
+  dose_times <- seq(0, 24 - r$tau, by = r$tau)
+  doses <- tidyr::expand_grid(id = etas$id, time = dose_times) |>
+    mutate(evid = 1L, amt = r$dose, rate = r$dose / r$dur)
+  obs <- tidyr::expand_grid(id = etas$id, time = 0:24) |>
+    mutate(evid = 0L, amt = 0, rate = 0)
+  bind_rows(doses, obs) |>
+    left_join(etas, by = "id") |>
+    mutate(
+      cmt = "central",
+      RRT_CRRT_STATUS = r$RRT_CRRT_STATUS,
+      arm = r$arm,
+      id = id + (r$arm - 1L) * n_sub
+    ) |>
+    arrange(id, time, desc(evid))
+}
+events <- bind_rows(lapply(arms$arm, make_arm))
+stopifnot(
+  length(unique(events$id)) == nrow(arms) * n_sub,
+  !anyNA(events$etalcl)
+)
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Kang_2022_meropenem")
+mod_typ <- rxode2::zeroRe(mod)
+
+# Solve the typical-value model with the etas carried as columns of `ev`
+# (zero for a typical-value solve).
+solve_with_etas <- function(ev, keep = c("arm", "RRT_CRRT_STATUS")) {
+  out <- withCallingHandlers(
+    rxode2::rxSolve(
+      mod_typ,
+      events = ev,
+      omega = NA,
+      keep = keep,
+      returnType = "data.frame"
+    ),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  stopifnot(!anyNA(out$Cc), all(out$Cc >= -1e-6 * max(out$Cc)))
+  out
+}
+sim <- solve_with_etas(events)
+
+# Guard: the event-data etas reached the solve (CL varies across subjects
+# that share a CRRT state).
+cl_check <- sim |>
+  filter(arm == 1) |>
+  group_by(id) |>
+  summarise(cl = first(cl), .groups = "drop")
+stopifnot(sd(log(cl_check$cl)) > 0.3)
+```
+
+# Concentration-time profiles
+
+Typical-value and 5th-95th percentile profiles for the two protocol
+regimens: 1 g every 8 h without CRRT and 1 g every 12 h with CRRT.
+
+```{r figure-profiles}
+proto <- arms |>
+  filter(
+    (regimen == "1 g q8h IA" & RRT_CRRT_STATUS == 0L) |
+      (regimen == "1 g q12h IA" & RRT_CRRT_STATUS == 1L)
+  ) |>
+  mutate(label = ifelse(RRT_CRRT_STATUS == 1L, "1 g q12h, CRRT", "1 g q8h, no CRRT"))
+
+ev_typ <- bind_rows(lapply(seq_len(nrow(proto)), function(i) {
+  r <- proto[i, ]
+  rxode2::et(
+    amt = r$dose,
+    rate = r$dose / r$dur,
+    ii = r$tau,
+    addl = 24 / r$tau - 1,
+    cmt = "central"
+  ) |>
+    rxode2::et(seq(0, 24, by = 0.05), cmt = "central") |>
+    as.data.frame() |>
+    mutate(
+      id = i,
+      RRT_CRRT_STATUS = r$RRT_CRRT_STATUS,
+      label = r$label,
+      etalcl = 0,
+      etalvp = 0
+    )
+}))
+sim_typ <- solve_with_etas(ev_typ, keep = "label")
+
+band <- sim |>
+  inner_join(proto |> select(arm, label), by = "arm") |>
+  group_by(label, time) |>
+  summarise(
+    lo = quantile(Cc, 0.05),
+    hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot() +
+  geom_ribbon(data = band, aes(time, ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line(data = sim_typ, aes(time, Cc)) +
+  geom_hline(yintercept = c(2, 8), linetype = "dotted") +
+  facet_wrap(~label) +
+  scale_y_continuous() +
+  labs(
+    x = "Time since first dose (h)",
+    y = "Meropenem plasma concentration (mg/L)",
+    caption = paste(
+      "Line: typical value. Band: 5th-95th percentile of 200 virtual patients",
+      "(hourly). Dotted: MIC 2 and 8 mg/L."
+    )
+  ) +
+  theme_minimal()
+```
+
+# Probability of target attainment (Supplementary Table S1)
+
+Kang 2022 simulated 10,000 patients per regimen over the first 24 h,
+computed the percentage of time above the MIC "by linear interpolation",
+and counted the patients reaching 40% and 100% fT > MIC at MICs of 2 and
+8 mg/L. The paper does not state the simulation time grid, the window over
+which fT > MIC was evaluated, or whether residual error was included. The
+reading that reproduces Table S1 is the one used below: simulated
+observations including the exponential residual error (as a NONMEM
+`$SIMULATION` of `DV` produces), on an hourly grid, interpolated linearly,
+over the last dosing interval inside the 24 h (16-24 h for q8h and 12-24 h
+for q12h). A summary table below repeats the calculation without the
+residual error: the 100% fT > MIC cells then come out higher than Table S1,
+because a single noisy observation below the MIC fails the 100% target.
+
+```{r pta}
+time_above <- function(t, conc, mic) {
+  a <- conc - mic
+  dt <- diff(t)
+  a1 <- head(a, -1)
+  a2 <- tail(a, -1)
+  frac <- ifelse(
+    a1 > 0 & a2 > 0, 1,
+    ifelse(a1 <= 0 & a2 <= 0, 0, pmax(a1, a2) / abs(a2 - a1))
+  )
+  sum(dt * frac) / (max(t) - min(t))
+}
+
+# PTA per arm from a solve: hourly observations over the last dosing
+# interval in the first 24 h, with exponential residual error drawn in base R.
+pta_from <- function(s, seed, sd_ruv = 0.473) {
+  set.seed(seed)
+  s |>
+    inner_join(arms |> select(arm, tau), by = "arm") |>
+    filter(time >= 24 - tau) |>
+    mutate(dv = Cc * exp(rnorm(n(), 0, sd_ruv))) |>
+    group_by(arm, id) |>
+    summarise(
+      ft2 = time_above(time, dv, 2),
+      ft8 = time_above(time, dv, 8),
+      .groups = "drop"
+    ) |>
+    group_by(arm) |>
+    summarise(
+      t40_mic2 = 100 * mean(ft2 >= 0.4),
+      t40_mic8 = 100 * mean(ft8 >= 0.4),
+      t100_mic2 = 100 * mean(ft2 >= 1),
+      t100_mic8 = 100 * mean(ft8 >= 1),
+      .groups = "drop"
+    ) |>
+    inner_join(arms, by = "arm")
+}
+pta_sim <- pta_from(sim, 20221122)
+
+# Supplementary Table S1, in the order of `regimens`; columns are
+# 40% fT>MIC (MIC 2, 8) and 100% fT>MIC (MIC 2, 8), without then with CRRT.
+s1 <- matrix(
+  c(
+    96.5, 80.4, 41.3, 11.2, 100, 99.2, 90, 61.9,
+    98.7, 91.7, 56, 24.6, 100, 99.8, 94.9, 80.5,
+    99.7, 93.6, 51, 15.5, 100, 99.9, 93.7, 70.2,
+    99.9, 98.5, 65.8, 32.8, 100, 100, 97.1, 86.2,
+    100, 99.8, 66.1, 24, 100, 100, 97.4, 80.2,
+    100, 100, 79.6, 47.1, 100, 100, 98.9, 92.9,
+    98.6, 81.9, 55.6, 13.6, 100, 99.4, 95.2, 68.1,
+    99.6, 94.9, 72.3, 34.1, 100, 99.9, 98.2, 86.9,
+    99.9, 98.6, 83.2, 55.6, 100, 100, 99.3, 95.2,
+    100, 98.2, 70.2, 21.1, 100, 100, 98.2, 77.5,
+    100, 99.9, 84, 47.8, 100, 100, 99.4, 93.1,
+    100, 100, 91.6, 70.2, 100, 100, 99.8, 98.2,
+    100, 98.6, 90.2, 36.6, 100, 100, 99.7, 87.6,
+    100, 100, 97.1, 71.7, 100, 100, 100, 98.3,
+    100, 100, 99.1, 90.2, 100, 100, 100, 99.7,
+    100, 97.5, 99.1, 48.6, 100, 99.9, 100, 92.3,
+    100, 99.9, 100, 88.8, 100, 100, 100, 99.5,
+    100, 100, 100, 99.1, 100, 100, 100, 100
+  ),
+  ncol = 8,
+  byrow = TRUE
+)
+pta_ref <- bind_rows(
+  regimens |>
+    mutate(RRT_CRRT_STATUS = 0L) |>
+    bind_cols(as.data.frame(s1[, 1:4])),
+  regimens |>
+    mutate(RRT_CRRT_STATUS = 1L) |>
+    bind_cols(as.data.frame(s1[, 5:8]))
+) |>
+  rename(t40_mic2 = V1, t40_mic8 = V2, t100_mic2 = V3, t100_mic8 = V4)
+
+pta_long <- function(d, value) {
+  d |>
+    select(regimen, RRT_CRRT_STATUS, starts_with("t")) |>
+    select(-tau) |>
+    pivot_longer(starts_with("t"), names_to = "target", values_to = value)
+}
+pta_cmp <- inner_join(
+  pta_long(pta_sim, "simulated"),
+  pta_long(pta_ref, "published"),
+  by = c("regimen", "RRT_CRRT_STATUS", "target")
+) |>
+  mutate(diff = simulated - published)
+stopifnot(nrow(pta_cmp) == 18 * 2 * 4)
+
+pta_cmp |>
+  mutate(
+    CRRT = ifelse(RRT_CRRT_STATUS == 1L, "yes", "no"),
+    target = factor(
+      target,
+      levels = c("t40_mic2", "t40_mic8", "t100_mic2", "t100_mic8"),
+      labels = c("40% fT>MIC, MIC 2", "40% fT>MIC, MIC 8", "100% fT>MIC, MIC 2", "100% fT>MIC, MIC 8")
+    ),
+    cell = sprintf("%.1f (%.1f)", simulated, published)
+  ) |>
+  select(regimen, CRRT, target, cell) |>
+  pivot_wider(names_from = target, values_from = cell) |>
+  rename(Regimen = regimen) |>
+  knitr::kable(caption = "PTA (%) simulated with 200 virtual patients per regimen; Kang 2022 Supplementary Table S1 (10,000 patients) in parentheses. IA: 20-min infusion; EI: extended infusion; CI: continuous infusion.")
+```
+
+```{r pta-summary}
+pta_summary <- pta_cmp |>
+  mutate(target_group = ifelse(grepl("^t40", target), "40% fT>MIC", "100% fT>MIC")) |>
+  group_by(target_group) |>
+  summarise(
+    `median difference` = median(diff),
+    `median absolute difference` = median(abs(diff)),
+    `90th percentile absolute difference` = quantile(abs(diff), 0.9),
+    .groups = "drop"
+  )
+knitr::kable(pta_summary, digits = 1, caption = "Simulated minus published PTA (percentage points).")
+
+stopifnot(
+  # A transcription error in CL, the CRRT factor or the IIV scale moves
+  # these cells by tens of points; 200 patients per arm give a binomial
+  # standard error of up to 3.5 points per cell.
+  abs(median(pta_cmp$diff)) < 2,
+  median(abs(pta_cmp$diff)) < 3,
+  quantile(abs(pta_cmp$diff), 0.9) < 9
+)
+
+# The same patients without residual error.
+pta_noruv <- pta_from(sim, 20221122, sd_ruv = 0)
+noruv_cmp <- inner_join(
+  pta_long(pta_noruv, "simulated"),
+  pta_long(pta_ref, "published"),
+  by = c("regimen", "RRT_CRRT_STATUS", "target")
+) |>
+  mutate(
+    diff = simulated - published,
+    target_group = ifelse(grepl("^t40", target), "40% fT>MIC", "100% fT>MIC")
+  ) |>
+  group_by(target_group) |>
+  summarise(
+    `median difference` = median(diff),
+    `90th percentile absolute difference` = quantile(abs(diff), 0.9),
+    .groups = "drop"
+  )
+knitr::kable(noruv_cmp, digits = 1, caption = "Simulated without residual error minus published PTA (percentage points).")
+stopifnot(noruv_cmp$`median difference`[noruv_cmp$target_group == "100% fT>MIC"] > 2)
+```
+
+The simulated PTA reproduces Table S1 across all 144 cells to within the
+Monte Carlo error of a 200-patient cohort.
+
+## How Table 2 expresses the variability
+
+Table 2 lists the random effects as "% CV" under a row headed
+"(omega^2)". The packaged model reads the values as CVs. The alternative
+reading, that 47.1 and 44 are variances (omega^2 = 0.471 and 0.44), is
+tested by rescaling the same virtual patients' random effects and
+repeating the PTA calculation. The comparison uses the 40% fT > MIC
+cells, which barely depend on residual error, and of those only the ones
+Table S1 does not report as 99.5% or higher: a cell at 100% under both
+readings says nothing about the spread.
+
+```{r variance-reading}
+scale_cl <- sqrt(0.471 / omega[["etalcl"]])
+scale_vp <- sqrt(0.44 / omega[["etalvp"]])
+sim_var <- solve_with_etas(
+  events |> mutate(etalcl = etalcl * scale_cl, etalvp = etalvp * scale_vp)
+)
+pta_var <- pta_from(sim_var, 20221122)
+
+reading_cmp <- bind_rows(
+  `CV (packaged model)` = pta_cmp,
+  `variance` = inner_join(
+    pta_long(pta_var, "simulated"),
+    pta_long(pta_ref, "published"),
+    by = c("regimen", "RRT_CRRT_STATUS", "target")
+  ) |>
+    mutate(diff = simulated - published),
+  .id = "reading"
+) |>
+  filter(target %in% c("t40_mic2", "t40_mic8"), published < 99.5) |>
+  group_by(reading) |>
+  summarise(
+    cells = n(),
+    `median difference` = median(diff),
+    `median absolute difference` = median(abs(diff)),
+    .groups = "drop"
+  )
+knitr::kable(reading_cmp, digits = 1, caption = "40% fT>MIC cells below 99.5% in Table S1, simulated minus published PTA (percentage points), by reading of the Table 2 variability.")
+
+med_diff <- setNames(reading_cmp$`median difference`, reading_cmp$reading)
+stopifnot(
+  # Read as CVs the informative cells are centred on Table S1; read as
+  # variances they sit systematically below it.
+  abs(med_diff[["CV (packaged model)"]]) < 2.5,
+  med_diff[["variance"]] < -2.5
+)
+```
+
+Read as variances, the wider spread of clearance pulls the 40% fT > MIC
+cells below Table S1; read as CVs, they match.
+
+# PKNCA check against the closed form
+
+Over a steady-state dosing interval, AUC equals dose divided by clearance.
+The typical-value model is solved to steady state for the two protocol
+regimens and PKNCA computes AUC over the interval.
+
+```{r pknca}
+ss_ev <- bind_rows(lapply(seq_len(nrow(proto)), function(i) {
+  r <- proto[i, ]
+  rxode2::et(
+    amt = r$dose,
+    rate = r$dose / r$dur,
+    ii = r$tau,
+    addl = 9,
+    cmt = "central"
+  ) |>
+    rxode2::et(seq(0, 10 * r$tau, by = 0.05), cmt = "central") |>
+    as.data.frame() |>
+    mutate(
+      id = i,
+      RRT_CRRT_STATUS = r$RRT_CRRT_STATUS,
+      label = r$label,
+      tau = r$tau,
+      dose = r$dose,
+      etalcl = 0,
+      etalvp = 0
+    )
+}))
+sim_ss <- solve_with_etas(ss_ev, keep = c("label", "tau", "dose"))
+
+conc_df <- sim_ss |> select(id, label, time, Cc)
+dose_df <- ss_ev |>
+  filter(evid == 1) |>
+  select(id, label, time, amt)
+intervals <- proto |>
+  mutate(id = seq_len(n()), start = 9 * tau, end = 10 * tau) |>
+  select(id, label, start, end) |>
+  mutate(auclast = TRUE, cmax = TRUE, cmin = TRUE)
+
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_df, Cc ~ time | label + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | label + id),
+  intervals = intervals,
+  options = list(auc.method = "linear")
+))
+nca_res <- as.data.frame(nca$result) |>
+  select(label, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  inner_join(
+    proto |> transmute(label, expected_auc = dose / (3.79 * 0.44^RRT_CRRT_STATUS)),
+    by = "label"
+  ) |>
+  mutate(pct_diff = 100 * (auclast - expected_auc) / expected_auc)
+
+nca_res |>
+  rename(
+    Regimen = label,
+    `Cmax (mg/L)` = cmax,
+    `Cmin (mg/L)` = cmin,
+    `AUCtau (mg h/L)` = auclast,
+    `Dose/CL (mg h/L)` = expected_auc,
+    `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# Same parameters on both sides; the difference is trapezoid error only.
+stopifnot(all(abs(nca_res$pct_diff) < 1))
+```
+
+# Assumptions and deviations
+
+* **Inter-individual variability scale.** Table 2 labels the random effects
+  "% CV" under a row headed "(omega^2)". The values are taken as CVs and
+  converted with omega^2 = log(CV^2 + 1). The PTA replication above
+  supports this reading over reading the values as variances.
+* **Residual error.** The paper's exponential error model,
+  Y = F x exp(EPS), fitted with FOCE-I to untransformed concentrations, is
+  encoded as a proportional error with SD 0.473 (the reported 47.3% CV).
+  The PTA replication applies the residual error multiplicatively
+  (`exp(rnorm(0, 0.473))`), as a NONMEM simulation of the exponential
+  model does.
+* **CRRT clearance in the Results text.** The sentence after Equation 1
+  assigns 3.79 L/h to patients with CRRT and 1.67 L/h to patients without.
+  The equation, its indicator definition, Table 2 and the Discussion all
+  give the reverse; the model follows the equation.
+* **PTA simulation settings.** The time grid, the evaluation window and the
+  use of residual error are not stated in the paper. The settings used
+  here (hourly simulated observations with residual error, last dosing
+  interval in the first 24 h) are the ones that reproduce Table S1; the
+  table rows for 0.5 g every 12 h by extended infusion are empty in the
+  paper and are not simulated.
+* **Unbound fraction.** The paper's PK/PD index is stated as fT > MIC but
+  compares total concentrations (Discussion: "the total drug concentration
+  is above the MIC"); no protein-binding correction is applied here either.
+* **ECMO.** ECMO status was screened and not retained, so the model has no
+  ECMO term and applies equally to patients on and off VA-ECMO in the
+  studied population.
