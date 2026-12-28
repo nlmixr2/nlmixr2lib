@@ -19,7 +19,10 @@ source_aliases:
     -- used in `Qi_2024_vosoritide.R`; only the 0.2 mg/mL level carries an effect,
     so the three-level column collapses to this single binary indicator.'
   from: bullet
-example_models: Qi_2024_vosoritide.R
+example_models:
+- Qi_2024_vosoritide.R
+- FDA_2023_vosoritide_sponsor.R
+- FDA_2023_vosoritide_reviewer.R
 notes: Specific scope because the effect is tied to vosoritide's reconstituted-solution
   strengths. The 0.2 mg/mL solution was used only in study 111-202 of the pooled five-trial
   analysis, so the indicator is 0 for every phase III and commercial record. Qi 2024

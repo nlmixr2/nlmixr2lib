@@ -16666,6 +16666,10 @@ navbar:
         href: articles/Chan_2022_vosoritide.html
       - text: "Vosoritide cxm cmax (Chan 2022)"
         href: articles/Chan_2022_vosoritide.html
+      - text: "Vosoritide reviewer (FDA 2023)"
+        href: articles/FDA_2023_vosoritide.html
+      - text: "Vosoritide sponsor (FDA 2023)"
+        href: articles/FDA_2023_vosoritide.html
       - text: "Voxelotor (Savic 2022)"
         href: articles/Savic_2022_voxelotor.html
       - text: "Vrc01 (Huang 2017)"
@@ -18244,7 +18248,7 @@ articles:
   - articles/FDA_2022_tecovirimat
   - articles/FDA_2022_upadacitinib
   - articles/FDA_2023_avapritinib
-  - articles/FDA_2023_zanubrutinib
+  - articles/FDA_2023_vosoritide
   - articles/FDA_2024_selpercatinib
   - articles/FDA_2024_trastuzumabDeruxtecan
   - articles/Facius_2018_roflumilast

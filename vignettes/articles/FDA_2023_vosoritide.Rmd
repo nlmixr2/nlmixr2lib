@@ -1,0 +1,742 @@
+---
+title: "Vosoritide (FDA 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vosoritide (FDA 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article documents and validates the two updated population pharmacokinetic
+(popPK) models for subcutaneous vosoritide (Voxzogo, BMN 111) reported in the
+U.S. Food and Drug Administration (FDA) Integrated Review for supplemental New
+Drug Application NDA 214938/S-002 (approval date October 20, 2023; expanding the
+indication from pediatric patients aged 5 years and older to all pediatric
+patients with achondroplasia and open epiphyses):
+
+* **Sponsor's Final PK Model (`FDA_2023_vosoritide_sponsor`)** -- fitted by the
+  sponsor (BioMarin Pharmaceutical Inc.) and reported in Section 14.5.1, Table
+  45 (p. 113) and Table 46 (p. 117, "Applicant's Model").
+* **FDA Reviewer's Updated Final PK Model (`FDA_2023_vosoritide_reviewer`)** --
+  fitted by the FDA pharmacometrics reviewer and reported in Section 14.5.1,
+  Reviewer's Comments (pp. 116-117) and Table 46 (p. 117, "Reviewer's Updated
+  Final").
+
+```{r model-meta, echo = FALSE, results = "asis"}
+mod_sponsor_ui <- rxode2::rxode2(readModelDb("FDA_2023_vosoritide_sponsor"))
+mod_reviewer_ui <- rxode2::rxode2(readModelDb("FDA_2023_vosoritide_reviewer"))
+cat("* Sponsor model citation: ", mod_sponsor_ui$reference, "\n", sep = "")
+cat("* Reviewer model citation: ", mod_reviewer_ui$reference, "\n", sep = "")
+```
+
+* Regulatory review PDF:
+  <https://www.accessdata.fda.gov/drugsatfda_docs/nda/2025/214938Orig1s002.pdf>
+
+## Relationship to existing library models
+
+`nlmixr2lib` already includes `Qi_2024_vosoritide`, which encodes the
+predecessor five-study popPK model from the original NDA submission (N = 158
+subjects aged 0.95-15 years, weight 9-74.5 kg, containing only 8 interim
+sentinel subjects from Trial 111-206; CL/F = 47.47 L/h, V/F = 17.99 L, weight
+exponent on CL/F = 0.356), as well as the exposure-response models in
+`Chan_2022_vosoritide_*` (Phase 2/3 Emax models for annualized growth velocity,
+cGMP, and collagen X marker in children aged 5 years and older).
+
+NDA 214938/S-002 updates the popPK database with the full 52-week Trial 111-206
+cohort (N = 43 subjects aged 4.5 months to under 5 years, weight 5.20-19.1 kg,
+contributing 1411 observations), expanding the pooled dataset to N = 191
+subjects and 6022 PK samples. Adding the younger cohort materially changed the
+estimated parameters (typical CL/F decreased from 47.47 to 31.50 L/h in the
+sponsor model and 26.31 L/h in the reviewer model; V/F decreased from 17.99 to
+13.60 L and 12.06 L; the weight exponent on CL/F rose from 0.356 to 0.53 in the
+sponsor model and 0.387 in the reviewer model).
+
+Both NDA 214938/S-002 models retain the one-compartment structural form with
+first-order elimination and **change-point first-order absorption** (fast early
+absorption rate constant `ka_early` before the change-point time, switching to
+slow late absorption rate constant `ka_late` from the change-point onward). The
+FDA reviewer modified the sponsor's model in two ways (pp. 116-117):
+
+1. Re-parameterizing the change-point time from an additive normal distribution
+   (`tkacut + etatkacut` in `FDA_2023_vosoritide_sponsor`) to a log-normal
+   distribution (`exp(ltkacut + etaltkacut)` in
+   `FDA_2023_vosoritide_reviewer`), which reduced the objective function value
+   (OFV) by 130 points.
+2. Estimating a 58.2% correlation between the subject-level random effects on
+   CL/F and Vc/F (`etalcl` and `etalvc`), which reduced OFV by 23 points (1 df,
+   p < 0.001) and prevented implausible CL/V combinations during weight-band
+   dosing simulations.
+
+## Simulation requirements
+
+Both models carry study-level (nested) random effects indexed by `SIDN`
+(`etalcl_study ~ ... | SIDN`, `etalvc_study ~ ... | SIDN`), matching the
+hierarchical structure of `Qi_2024_vosoritide`:
+
+1. Event tables must include a `SIDN` column with **at least two distinct
+   `SIDN` values** so `rxode2` resolves the nested random-effects block.
+2. `omega = model$omega` must be passed explicitly to `rxode2::rxSolve()` when
+   simulating with random effects because the nested `omega` is a list of
+   matrices keyed by level.
+3. Every `rxSolve()` call passes `useLinCmt = FALSE` so `rxode2` integrates the
+   inline change-point ODEs numerically rather than attempting an analytic
+   one-compartment conversion.
+
+```{r sim-helpers}
+mod_sponsor <- mod_sponsor_ui
+mod_reviewer <- mod_reviewer_ui
+mod_sponsor_typ <- rxode2::zeroRe(mod_sponsor, which = "omega")
+mod_reviewer_typ <- rxode2::zeroRe(mod_reviewer, which = "omega")
+
+#' Solve an event table using the nested-omega and ODE settings required here.
+solve_voso <- function(model, events, keep = character()) {
+  stopifnot("SIDN" %in% names(events))
+  stopifnot(dplyr::n_distinct(events$SIDN) >= 2L)
+  rxode2::rxSolve(
+    model,
+    events = events,
+    keep = keep,
+    omega = model$omega,
+    useLinCmt = FALSE
+  ) |>
+    as.data.frame()
+}
+
+#' Build dosing and observation rows for one subject profile.
+#' Doses land in `depot` and observations sit on `central` (both declared ODE
+#' states); rxode2 returns the algebraic observable `Cc` automatically.
+make_profile <- function(id, wt, dose_ug, sidn, times = seq(0, 5, by = 1 / 12),
+                         soln02 = 0, elisa = 0) {
+  dplyr::bind_rows(
+    tibble::tibble(time = 0, amt = dose_ug, evid = 1L, cmt = "depot"),
+    tibble::tibble(time = times, amt = NA_real_, evid = 0L, cmt = "central")
+  ) |>
+    dplyr::mutate(
+      id = id,
+      WT = wt,
+      SIDN = sidn,
+      FORM_VOSO_SOLN02 = soln02,
+      ELISA = elisa
+    ) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+```
+
+# Population
+
+The pooled popPK dataset contained 6022 plasma vosoritide concentrations from
+191 pediatric patients with achondroplasia across five BioMarin clinical trials
+(NDA 214938/S-002 Section 14.5.1, Tables 42-44, pp. 110-111), including 925
+below-limit-of-quantification (BLQ) observations handled with the M3 likelihood
+method:
+
+* **Study 111-202**: Phase 2 open-label dose-escalation study (2.5, 7.5, 15, or
+  30 ug/kg/day SC) in children aged 5-14 years (35 dosed; N = 29 in the PK
+  dataset, age 5.00-11.0 years, weight 15.6-36.4 kg, 16 female).
+* **Study 111-205**: Phase 2 open-label extension of 111-202 (15 or 30
+  ug/kg/day; 30 dosed; N = 29 in the PK dataset, age 7.00-13.0 years, weight
+  19.4-41.3 kg, 16 female).
+* **Study 111-206**: Phase 2 randomized, double-blind, placebo-controlled trial
+  in infants and young children aged 0 to under 60 months (15 ug/kg/day for
+  Cohort 1 aged 2 to <5 years; 30 ug/kg/day for Cohorts 2 and 3 aged <2 years,
+  adjusted to 15 ug/kg/day at age 2 years; N = 43 vosoritide subjects in the PK
+  dataset, age 0.372-4.98 years [4.5 months to 5 years], weight 5.20-19.1 kg,
+  18 female, contributing 1411 observations including 270 BLQ).
+* **Study 111-301**: Phase 3 randomized, double-blind, placebo-controlled trial
+  (15 ug/kg/day; N = 60 vosoritide subjects, age 5.07-13.1 years, weight
+  13.6-53.0 kg, 29 female).
+* **Study 111-302**: Phase 3 open-label extension of 111-301 (15 ug/kg/day;
+  N = 119 including placebo crossovers, age 6.00-15.0 years, weight 13.0-74.5
+  kg, 56 female).
+
+Across the 191 unique subjects (29 + 43 + 119), age spanned 0.372 to 15.0
+years, body weight spanned 5.20 to 74.5 kg, and 90 (47.1%) were female. Samples
+from Studies 111-202 and 111-205 were assayed by ELISA (LLOQ 0.391 ug/L), while
+samples from Studies 111-206, 111-301, and 111-302 were assayed by ECLA/ECL
+(LLOQ 0.137 ug/L; Table 43, p. 110). The 0.2 mg/mL dosing solution was used
+only in Study 111-202 for doses below 65 ug; all other studies and commercial
+formulations used 0.8 mg/mL or 2.0 mg/mL solutions.
+
+The same metadata are stored programmatically in each model's `population` list
+(`rxode2::rxode(readModelDb("FDA_2023_vosoritide_reviewer"))$population`).
+
+# Source trace
+
+Every `ini()` parameter in `FDA_2023_vosoritide_sponsor.R` and
+`FDA_2023_vosoritide_reviewer.R` carries an inline source-trace comment. Both
+models are audited side-by-side below against NDA 214938/S-002 Tables 45 and 46
+(pp. 113, 116-117).
+
+| Equation / parameter | Sponsor model (`FDA_2023_vosoritide_sponsor`) | Reviewer model (`FDA_2023_vosoritide_reviewer`) | Source location (NDA 214938/S-002) |
+|---|---|---|---|
+| `CL/F = exp(lcl + etalcl + etalcl_study) * (WT/20)^e_wt_cl` | Power scaling on 20 kg ref | Power scaling on 20 kg ref | Table 45 Equations (p. 113) |
+| `Vc/F = exp(lvc + etalvc + etalvc_study) * (WT/20)^e_wt_vc` | Power scaling on 20 kg ref | Power scaling on 20 kg ref | Table 45 Equations (p. 113) |
+| Change-point absorption switch (`ka_early` for `tad < t_change`, else `ka_late`) | `t_change = tkacut + etatkacut` (normal) | `tkacut = exp(ltkacut + etaltkacut)` (log-normal) | Table 45 Equations (p. 113); Reviewer's Comments (p. 116) |
+| Relative bioavailability `f(depot) = exp(e_form_voso_soln02_fdepot * FORM_VOSO_SOLN02 + e_time_fdepot * tafd()/10000)` | `Form3 = 1.64` if `SOLNC = 0.2` | `Form3 = 1.59` if `SOLNC = 0.2` | Table 45 Equations (p. 113); Table 46 (p. 117) |
+| `lcl` (CL/F at 20 kg) | `log(31.50)` L/h (1.70% SE) | `log(26.31)` L/h (1.8% RSE) | Table 45 (p. 113); Table 46 (p. 117) |
+| `lvc` (Vc/F at 20 kg) | `log(13.60)` L (2.70% SE) | `log(12.06)` L (2.5% RSE) | Table 45 (p. 113); Table 46 (p. 117) |
+| `lka_early` (Ka1) | `log(1.55)` 1/h (19.20% SE) | `log(1.45)` 1/h (18.6% RSE) | Table 45 (p. 113); Table 46 (p. 117) |
+| `lka_late` (Ka2) | `log(0.03)` 1/h (2.50% SE) | `log(0.02)` 1/h (2.1% RSE) | Table 45 (p. 113); Table 46 (p. 117) |
+| `tkacut` / `ltkacut` (change-point) | `0.26` h (7.30% SE) | `log(0.19)` h (2.5% RSE) | Table 45 (p. 113); Table 46 (p. 117) |
+| `e_wt_cl` (WT exponent on CL/F) | `0.53` (11.40% SE) | `0.387` (16.1% RSE) | Table 45 (p. 113); Table 46 (p. 117) |
+| `e_wt_vc` (WT exponent on Vc/F) | `1.08` (5.40% SE) | `0.874` (7.4% RSE) | Table 45 (p. 113); Table 46 (p. 117) |
+| `e_form_voso_soln02_fdepot` (0.2 mg/mL solution on F) | `log(1.64)` (13.20% SE) | `log(1.59)` (14.5% RSE) | Table 45 (p. 113); Table 46 (p. 117) |
+| `e_time_fdepot` (time on F, per 10000 h) | `0.24` (6.30% SE) | `0.208` (7.3% RSE) | Table 45 (p. 113); Table 46 (p. 117) |
+| `etalcl` (IIV CL/F) | `0.282^2 = 0.079524` (28.20%) | `0.399^2 = 0.159201` (39.9%) | Table 45 (p. 113); Table 46 (p. 117) |
+| `etalvc` (IIV Vc/F) | `0.209^2 = 0.043681` (20.90%) | `0.312^2 = 0.097344` (31.2%) | Table 45 (p. 113); Table 46 (p. 117) |
+| `cov(etalcl, etalvc)` | n/a (diagonal) | `0.582 * 0.399 * 0.312 = 0.072452` (58.2% corr) | Reviewer's Comments (p. 116); Table 46 (p. 117) |
+| `etatkacut` / `etaltkacut` (IIV change-point) | `fixed(0.05)` (22.4% FIXED) | `fixed(0.05)` (22.4% FIXED) | Table 45 (p. 113); Table 46 (p. 117) |
+| `etalcl_study` (IIV CL/F by study, `| SIDN`) | `0.222^2 = 0.049284` (22.20%) | `0.202^2 = 0.040804` (20.2%) | Table 45 (p. 113); Table 46 (p. 117) |
+| `etalvc_study` (IIV Vc/F by study, `| SIDN`) | `0.033^2 = 0.001089` (3.30%) | `0.025^2 = 0.000625` (2.5%) | Table 45 (p. 113); Table 46 (p. 117) |
+| `expSd_Cc_elisa` (log-additive SD, ELISA) | `0.669` (1.60% SE) | `0.675` (1.6% RSE) | Table 45 (p. 113); Table 46 (p. 117) |
+| `expSd_Cc_eclia` (log-additive SD, ECL) | `0.667` (1.20% SE) | `0.668` (1.2% RSE) | Table 45 (p. 113); Table 46 (p. 117) |
+
+# Virtual cohort
+
+Individual patient data are not public. To replicate the weight-band dosing
+simulations in Section 14.5.2.1 (Figures 24-27 and Figure 3), a virtual cohort
+is constructed spanning the twelve approved and newly proposed weight bands
+from 3 kg to 120 kg (Tables 5 and 6, pp. 42 and 45). Each band carries 80
+virtual subjects (well within the 200-per-arm cap), with weights drawn
+uniformly inside each band (exact integer weight for the 3, 4, and 5 kg
+single-kg bands). `SIDN` cycles over three study levels (`1L`, `2L`, `3L`),
+`FORM_VOSO_SOLN02 = 0` (commercial 0.8 or 2.0 mg/mL strengths), and `ELISA = 0`
+(ECL assay).
+
+```{r cohort}
+set.seed(20231020)
+
+bands <- tibble::tribble(
+  ~band,    ~wt_lo, ~wt_hi, ~dose_mg,
+  "3",       3,      3,      0.096,
+  "4",       4,      4,      0.12,
+  "5",       5,      5,      0.16,
+  "6-7",     6,      7,      0.20,
+  "8-11",    8,     11,      0.24,
+  "12-16",  12,     16,      0.28,
+  "17-21",  17,     21,      0.32,
+  "22-32",  22,     32,      0.40,
+  "33-43",  33,     43,      0.50,
+  "44-59",  44,     59,      0.60,
+  "60-89",  60,     89,      0.70,
+  "90-120", 90,    120,      0.80
+)
+
+n_band <- 80L
+obs_times <- sort(unique(c(seq(0, 1, by = 1 / 30), seq(1, 5, by = 1 / 12))))
+
+events <- dplyr::bind_rows(lapply(seq_len(nrow(bands)), function(i) {
+  b <- bands[i, ]
+  wts <- if (b$wt_lo == b$wt_hi) {
+    rep(b$wt_lo, n_band)
+  } else {
+    stats::runif(n_band, b$wt_lo, b$wt_hi)
+  }
+  ids <- (i - 1L) * n_band + seq_len(n_band)
+  dplyr::bind_rows(lapply(seq_len(n_band), function(j) {
+    make_profile(
+      id = ids[j],
+      wt = wts[j],
+      dose_ug = b$dose_mg * 1000,
+      sidn = ((ids[j] - 1L) %% 3L) + 1L,
+      times = obs_times
+    )
+  })) |>
+    dplyr::mutate(band = b$band)
+}))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+stopifnot(dplyr::n_distinct(events$SIDN) >= 2L)
+```
+
+# Simulation
+
+Both models are simulated on the identical virtual cohort over 0 to 5 h after a
+Day-1 subcutaneous dose. Subject counts, non-negativity, and study-level random
+effect nesting (`assertDrawsPerLevel(..., by = "SIDN", n = 1L)`) are checked
+explicitly.
+
+```{r simulate}
+sim_sponsor <- solve_voso(mod_sponsor, events, keep = c("band", "WT"))
+sim_reviewer <- solve_voso(mod_reviewer, events, keep = c("band", "WT"))
+
+stopifnot(
+  dplyr::n_distinct(sim_sponsor$id) == dplyr::n_distinct(events$id),
+  dplyr::n_distinct(sim_reviewer$id) == dplyr::n_distinct(events$id),
+  all(sim_sponsor$Cc >= -1e-6 * max(sim_sponsor$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_reviewer$Cc >= -1e-6 * max(sim_reviewer$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+
+# Verify study-level (above-subject) nesting: each SIDN level carries one
+# shared study-level draw across the subjects assigned to that study.
+nlmixr2lib:::assertDrawsPerLevel(
+  sim_sponsor,
+  eta = c("etalcl_study", "etalvc_study"),
+  by = "SIDN",
+  n = 1L
+)
+nlmixr2lib:::assertDrawsPerLevel(
+  sim_reviewer,
+  eta = c("etalcl_study", "etalvc_study"),
+  by = "SIDN",
+  n = 1L
+)
+```
+
+## Typical-value profiles: Sponsor vs Reviewer vs Qi 2024
+
+To visualize the structural and parameter differences across the three
+vosoritide popPK models in `nlmixr2lib`, we compare deterministic typical-value
+profiles (`rxode2::zeroRe()`) at three representative body weights (3 kg at
+0.096 mg, 10 kg at 0.24 mg, and 20 kg at 0.32 mg).
+
+```{r typical-compare}
+mod_qi_typ <- rxode2::zeroRe(rxode2::rxode2(readModelDb("Qi_2024_vosoritide")), which = "omega")
+
+typ_grid <- tibble::tribble(
+  ~scenario,           ~wt, ~dose_ug,
+  "3 kg (0.096 mg)",     3,       96,
+  "10 kg (0.24 mg)",    10,      240,
+  "20 kg (0.32 mg)",    20,      320
+)
+
+typ_events <- dplyr::bind_rows(lapply(seq_len(nrow(typ_grid)), function(i) {
+  g <- typ_grid[i, ]
+  dplyr::bind_rows(
+    make_profile(2L * i - 1L, g$wt, g$dose_ug, sidn = 1L, times = seq(0, 5, by = 1 / 60)),
+    make_profile(2L * i, g$wt, g$dose_ug, sidn = 2L, times = seq(0, 5, by = 1 / 60))
+  ) |>
+    dplyr::mutate(scenario = g$scenario)
+}))
+
+typ_all <- dplyr::bind_rows(
+  solve_voso(mod_sponsor_typ, typ_events, keep = "scenario") |>
+    dplyr::filter(id %% 2L == 1L) |>
+    dplyr::mutate(model = "FDA 2023 Sponsor (Table 45/46)"),
+  solve_voso(mod_reviewer_typ, typ_events, keep = "scenario") |>
+    dplyr::filter(id %% 2L == 1L) |>
+    dplyr::mutate(model = "FDA 2023 Reviewer (Table 46)"),
+  solve_voso(mod_qi_typ, typ_events, keep = "scenario") |>
+    dplyr::filter(id %% 2L == 1L) |>
+    dplyr::mutate(model = "Qi 2024 Predecessor (original NDA)")
+) |>
+  dplyr::mutate(scenario = factor(scenario, levels = typ_grid$scenario))
+
+ggplot(typ_all, aes(time, Cc, color = model)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~scenario, scales = "free_y") +
+  labs(
+    x = "Time after dose (h)",
+    y = "Typical vosoritide concentration (ug/L)",
+    color = NULL,
+    title = "Typical-value day-1 profiles across vosoritide popPK models",
+    caption = "Comparison of FDA 2023 sponsor and reviewer models against predecessor Qi 2024."
+  ) +
+  theme(legend.position = "top")
+```
+
+The absorption change-point kink appears earliest in the FDA reviewer model
+(0.19 h), next in the sponsor model (0.26 h), and latest in the predecessor Qi
+2024 model (0.31 h). Lower CL/F and V/F in the updated 191-subject models shift
+typical concentrations upward relative to Qi 2024, most visibly in the 3 kg
+infant scenario.
+
+# PKNCA validation
+
+Individual exposure metrics (`Cmax`, `Tmax`, and `AUC0-5h`) are computed with
+`PKNCA` on both simulated cohorts. Because vosoritide is administered
+subcutaneously, a pre-dose `time = 0, Cc = 0` record is guaranteed for every
+subject.
+
+```{r pknca}
+run_pknca <- function(sim_df, ev_df, model_label) {
+  sim_nca <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0), model = model_label) |>
+    dplyr::select(id, time, Cc, band, model)
+
+  sim_nca <- dplyr::bind_rows(
+    sim_nca,
+    sim_nca |>
+      dplyr::distinct(id, band, model) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(model, band, id, time, .keep_all = TRUE) |>
+    dplyr::arrange(model, band, id, time)
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1) |>
+    dplyr::mutate(model = model_label) |>
+    dplyr::select(id, time, amt, band, model)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    sim_nca,
+    Cc ~ time | model + band + id,
+    concu = "ug/L",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | model + band + id,
+    doseu = "ug"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = 5,
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_sponsor <- run_pknca(sim_sponsor, events, "Sponsor")
+nca_reviewer <- run_pknca(sim_reviewer, events, "Reviewer")
+
+nca_all <- dplyr::bind_rows(
+  as.data.frame(nca_sponsor$result),
+  as.data.frame(nca_reviewer$result)
+) |>
+  dplyr::mutate(band = factor(band, levels = bands$band))
+```
+
+# Replicate published figures
+
+## Figures 24 and 25: Sponsor model weight-band AUC0-5h and Cmax
+
+NDA 214938/S-002 Figures 24 and 25 (pp. 119-120) display the median and
+5th-95th percentile intervals of individual predicted `AUC0-5h` (in pg*min/mL;
+1 ug*h/L = 60,000 pg*min/mL) and `Cmax` (in pg/mL; 1 ug/L = 1,000 pg/mL) from
+the sponsor's popPK model alongside the Study 111-301 observed reference
+distribution at 15 ug/kg (`AUC0-t`: 70,500 / 210,000 / 653,000 pg*min/mL;
+`Cmax`: 2,060 / 4,910 / 11,600 pg/mL).
+
+```{r figure-24-25}
+sponsor_sum <- nca_all |>
+  dplyr::filter(model == "Sponsor", PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::mutate(
+    val = dplyr::if_else(PPTESTCD == "auclast", PPORRES * 60000, PPORRES * 1000),
+    metric = dplyr::if_else(
+      PPTESTCD == "auclast",
+      "AUC0-5h (pg*min/mL)",
+      "Cmax (pg/mL)"
+    )
+  ) |>
+  dplyr::group_by(band, metric) |>
+  dplyr::summarise(
+    p05 = stats::quantile(val, 0.05),
+    p50 = stats::quantile(val, 0.50),
+    p95 = stats::quantile(val, 0.95),
+    .groups = "drop"
+  )
+
+ref_lines_24_25 <- tibble::tribble(
+  ~metric,               ~p05_ref, ~p50_ref, ~p95_ref,
+  "AUC0-5h (pg*min/mL)",    70500,   210000,   653000,
+  "Cmax (pg/mL)",            2060,     4910,    11600
+)
+
+ggplot(sponsor_sum, aes(y = band, x = p50)) +
+  geom_vline(
+    data = ref_lines_24_25,
+    aes(xintercept = p50_ref),
+    color = "firebrick",
+    linewidth = 0.7
+  ) +
+  geom_vline(
+    data = ref_lines_24_25,
+    aes(xintercept = p05_ref),
+    color = "firebrick",
+    linetype = "dashed",
+    linewidth = 0.6
+  ) +
+  geom_vline(
+    data = ref_lines_24_25,
+    aes(xintercept = p95_ref),
+    color = "firebrick",
+    linetype = "dashed",
+    linewidth = 0.6
+  ) +
+  geom_errorbar(aes(xmin = p05, xmax = p95), orientation = "y", width = 0.3) +
+  geom_point(size = 2) +
+  facet_wrap(~metric, scales = "free_x") +
+  labs(
+    x = NULL,
+    y = "Weight band (kg)",
+    title = "Sponsor model: simulated AUC0-5h and Cmax across weight bands",
+    caption = "Replicates Figures 24 and 25 of FDA NDA 214938/S-002 (median and 5th-95th percentiles vs Study 111-301 observed lines)."
+  )
+```
+
+Notice the low 5th-percentile Cmax tail in the sponsor model: because the
+sponsor encoded the change-point as an additive normal variable
+(`Change = theta7 + eta9` with fixed variance 0.05, SD = 0.224 h around 0.26
+h), approximately 12% of simulated subjects draw `t_change <= 0` and absorb
+solely at the slow rate `ka_late = 0.03 1/h`. That exact low-tail behavior is
+visible in Figure 25 of the FDA review (p. 120) and motivated the reviewer's
+log-normal re-parameterization (p. 116).
+
+## Figures 3, 26, and 27: FDA Reviewer model weight-band AUC0-5h and Cmax
+
+NDA 214938/S-002 Figures 3, 26, and 27 (pp. 45, 121-122) display boxplots of
+simulated `AUC0-5h` (ng*min/mL; 1 ug*h/L = 60 ng*min/mL) and `Cmax` (pg/mL)
+from the FDA reviewer's updated PK model across the 12 weight bands, compared
+with the Study 111-301 reference lines (`AUC0-t`: 70.5 / 210 / 653 ng*min/mL;
+`Cmax`: 2,060 / 4,910 / 11,600 pg/mL).
+
+```{r figure-26-27}
+rev_plot <- nca_all |>
+  dplyr::filter(model == "Reviewer", PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::mutate(
+    val = dplyr::if_else(PPTESTCD == "auclast", PPORRES * 60, PPORRES * 1000),
+    metric = dplyr::if_else(
+      PPTESTCD == "auclast",
+      "AUC[0-5h] (ng*min/mL)",
+      "Cmax (pg/mL)"
+    )
+  )
+
+ref_lines_26_27 <- tibble::tribble(
+  ~metric,                 ~p05_ref, ~p50_ref, ~p95_ref,
+  "AUC[0-5h] (ng*min/mL)",     70.5,      210,      653,
+  "Cmax (pg/mL)",              2060,     4910,    11600
+)
+
+ggplot(rev_plot, aes(x = band, y = val)) +
+  geom_boxplot(outlier.size = 0.5, fill = "grey92") +
+  geom_hline(
+    data = ref_lines_26_27,
+    aes(yintercept = p50_ref),
+    color = "steelblue4",
+    linewidth = 0.7
+  ) +
+  geom_hline(
+    data = ref_lines_26_27,
+    aes(yintercept = p05_ref),
+    color = "steelblue4",
+    linetype = "dashed",
+    linewidth = 0.6
+  ) +
+  geom_hline(
+    data = ref_lines_26_27,
+    aes(yintercept = p95_ref),
+    color = "steelblue4",
+    linetype = "dashed",
+    linewidth = 0.6
+  ) +
+  facet_wrap(~metric, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Weight bands (kg)",
+    y = NULL,
+    title = "FDA Reviewer model: simulated AUC0-5h and Cmax across weight bands",
+    caption = "Replicates Figures 3, 26, and 27 of FDA NDA 214938/S-002 (boxplots vs Study 111-301 observed lines)."
+  ) +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+As in Figures 26 and 27 of the review, the log-normal change-point eliminates
+the collapsed low-Cmax tail, median simulated `AUC0-5h` at 3 and 4 kg sits in
+the lower half of the Study 111-301 reference range (approximately 130-150
+ng*min/mL), and exposures across 5 to 120 kg cluster tightly around the Study
+111-301 medians (210 ng*min/mL and 4,910 pg/mL).
+
+## Comparison against published NCA
+
+We compare typical-value NCA predictions from both models against the observed
+Study 111-301 median exposure at 15 ug/kg (`Cmax` = 4.91 ug/L, `AUC0-t` =
+3.50 ug*h/L, from Figures 24-27 footnotes; evaluated at the 20 kg reference
+weight receiving 15 ug/kg = 300 ug) and against the midpoints of the observed
+Cohort 1 (15 ug/kg, evaluated at 14 kg = 210 ug) and Cohort 2/3 (30 ug/kg,
+evaluated at 8 kg = 240 ug) mean NCA ranges reported in Trial 111-206 (Section
+14.2, pp. 97-98: Cohort 1 Cmax 4.35-5.85 ug/L, AUC0-t 2.20-4.70 ug*h/L, Tmax
+0.25-0.27 h; Cohort 2 Cmax 6.98-14.50 ug/L, AUC0-t 6.08-11.20 ug*h/L, Tmax
+0.22-0.25 h).
+
+```{r nca-compare}
+ref_cohorts <- tibble::tribble(
+  ~regimen,                              ~wt, ~dose_ug,
+  "Study 111-301 (15 ug/kg, 20 kg)",      20,      300,
+  "Trial 111-206 Cohort 1 (15 ug/kg)",    14,      210,
+  "Trial 111-206 Cohort 2 (30 ug/kg)",     8,      240
+)
+
+ref_events <- dplyr::bind_rows(lapply(seq_len(nrow(ref_cohorts)), function(i) {
+  r <- ref_cohorts[i, ]
+  dplyr::bind_rows(
+    make_profile(2L * i - 1L, r$wt, r$dose_ug, sidn = 1L, times = seq(0, 5, by = 1 / 60)),
+    make_profile(2L * i, r$wt, r$dose_ug, sidn = 2L, times = seq(0, 5, by = 1 / 60))
+  ) |>
+    dplyr::mutate(regimen = r$regimen)
+}))
+
+run_typ_nca <- function(mod_typ, ev_df) {
+  sim_t <- solve_voso(mod_typ, ev_df, keep = "regimen") |>
+    dplyr::filter(id %% 2L == 1L, !is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, regimen)
+  sim_t <- dplyr::bind_rows(
+    sim_t,
+    sim_t |> dplyr::distinct(id, regimen) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(regimen, id, time, .keep_all = TRUE) |>
+    dplyr::arrange(regimen, id, time)
+  dose_t <- ev_df |>
+    dplyr::filter(evid == 1, id %% 2L == 1L) |>
+    dplyr::select(id, time, amt, regimen)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_t, Cc ~ time | regimen + id, concu = "ug/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_t, amt ~ time | regimen + id, doseu = "ug"),
+    intervals = data.frame(start = 0, end = 5, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+  ))
+}
+
+typ_nca_sponsor <- run_typ_nca(mod_sponsor_typ, ref_events)
+typ_nca_reviewer <- run_typ_nca(mod_reviewer_typ, ref_events)
+
+published_ref <- tibble::tribble(
+  ~regimen,                              ~cmax,                ~tmax,                 ~auclast,
+  "Study 111-301 (15 ug/kg, 20 kg)",      4.91,                 0.25,                  3.50,
+  "Trial 111-206 Cohort 1 (15 ug/kg)",    mean(c(4.35, 5.85)),  mean(c(0.25, 0.27)),   mean(c(2.20, 4.70)),
+  "Trial 111-206 Cohort 2 (30 ug/kg)",    mean(c(6.98, 14.50)), mean(c(0.22, 0.25)),   mean(c(6.08, 11.20))
+)
+
+cmp_sponsor <- nlmixr2lib::ncaComparisonTable(
+  simulated = typ_nca_sponsor,
+  reference = published_ref,
+  by = "regimen",
+  units = c(cmax = "ug/L", tmax = "h", auclast = "ug*h/L"),
+  tolerance_pct = 20
+)
+cmp_reviewer <- nlmixr2lib::ncaComparisonTable(
+  simulated = typ_nca_reviewer,
+  reference = published_ref,
+  by = "regimen",
+  units = c(cmax = "ug/L", tmax = "h", auclast = "ug*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_sponsor,
+  caption = "Sponsor model (FDA_2023_vosoritide_sponsor): Day-1 typical-value NCA vs observed Study 111-301 medians and Trial 111-206 visit-mean midpoints. * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+knitr::kable(
+  cmp_reviewer,
+  caption = "FDA Reviewer model (FDA_2023_vosoritide_reviewer): Day-1 typical-value NCA vs observed Study 111-301 medians and Trial 111-206 visit-mean midpoints. * differs by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+For Study 111-301 (15 ug/kg at 20 kg) and Trial 111-206 Cohort 1 (15 ug/kg),
+Day-1 typical-value `Cmax` and `AUC0-5h` from both models align closely with
+the observed benchmarks. For Trial 111-206 Cohort 2 (30 ug/kg), Day-1 simulated
+`AUC0-5h` is lower than the multi-visit observed midpoint across Weeks 1-52
+because both models include the exponential rise in relative bioavailability
+with treatment duration (`exp(e_time_fdepot * tafd() / 10000)`), Trial 111-206
+reports arithmetic visit means rather than geometric typical values, and the
+FDA review notes that exposures increased from Day 1 to Week 52 across cohorts
+(p. 103) and that the popPK model slightly underestimates observed Cmax
+(pp. 116, 118). `Tmax` is pinned near the change-point (`0.26 h` sponsor,
+`0.19 h` reviewer). Terminal half-life is not compared because `ka_late`
+(`0.03` or `0.02 1/h`) is much slower than `kel` (`~2.2-2.3 1/h`), placing the
+post-change-point tail in flip-flop kinetics rather than reflecting the
+observed 19-41 min disposition half-life captured during short post-dose
+sampling.
+
+```{r sanity-checks}
+# Deterministic structural checks on typical values (thread-independent)
+sp_typ_20 <- solve_voso(
+  mod_sponsor_typ,
+  dplyr::bind_rows(
+    make_profile(1L, 20, 300, sidn = 1L, times = c(0, 1)),
+    make_profile(2L, 20, 300, sidn = 2L, times = c(0, 1))
+  )
+) |>
+  dplyr::filter(id == 1L)
+rv_typ_20 <- solve_voso(
+  mod_reviewer_typ,
+  dplyr::bind_rows(
+    make_profile(1L, 20, 300, sidn = 1L, times = c(0, 1)),
+    make_profile(2L, 20, 300, sidn = 2L, times = c(0, 1))
+  )
+) |>
+  dplyr::filter(id == 1L)
+
+stopifnot(
+  abs(dplyr::first(sp_typ_20$cl) - 31.50) < 1e-6,
+  abs(dplyr::first(sp_typ_20$vc) - 13.60) < 1e-6,
+  abs(dplyr::first(rv_typ_20$cl) - 26.31) < 1e-6,
+  abs(dplyr::first(rv_typ_20$vc) - 12.06) < 1e-6
+)
+```
+
+# Assumptions and deviations
+
+* **Two models packaged (sponsor and FDA reviewer).** NDA 214938/S-002 prints
+  full parameter estimates for both the sponsor's final popPK model (Table 45
+  and Table 46 "Applicant's Model") and the FDA reviewer's re-parameterized
+  final popPK model (Table 46 "Reviewer's Updated Final"). Both are packaged
+  separately (`FDA_2023_vosoritide_sponsor` and `FDA_2023_vosoritide_reviewer`)
+  and share this article.
+* **Variability scale in Tables 45 and 46.** Both columns of Table 46 and
+  Table 45 print the fixed change-point IIV as `22.4% FIXED` (`22.4 Fixed`),
+  which matches `100 * sqrt(0.05) = 22.36 -> 22.4` rather than the exact
+  log-normal transform `100 * sqrt(exp(0.05) - 1) = 22.6`. Every IIV percentage
+  in Tables 45 and 46 is therefore mapped via `omega^2 = (CV/100)^2` and, for
+  the reviewer's 58.2% CL/F-Vc/F correlation,
+  `cov = 0.582 * 0.399 * 0.312 = 0.072452`. This matches the convention used in
+  the predecessor model `Qi_2024_vosoritide` and agrees with Table 46's direct
+  SD reporting for log-additive residual errors (`0.669`/`0.667` sponsor;
+  `0.675`/`0.668` reviewer).
+* **Change-point distribution in sponsor vs reviewer models.** Table 45 prints
+  `Change = theta7 + eta9`, and the FDA reviewer's comments (p. 116) confirm
+  that the sponsor's model treated the change-point as normally distributed
+  (with a lower bound of 0.25 h on the typical value), whereas the reviewer
+  changed it to log-normal (`CP = EXP(MU_5 + ETA(5))`), lowering OFV by 130
+  points. `FDA_2023_vosoritide_sponsor` preserves the sponsor's additive normal
+  form (`t_change <- tkacut + etatkacut`, which reproduces the low 5th
+  percentile of Cmax seen in Figure 25), while `FDA_2023_vosoritide_reviewer`
+  implements the log-normal form (`tkacut <- exp(ltkacut + etaltkacut)`).
+* **Prose typo for `Ka2` on p. 111.** The narrative on p. 111 states
+  "a slower absorption rate constant (Ka2 of 0.33 h-1)", whereas Table 45
+  (p. 113: `0.03`, %SE 2.50%, bootstrap 0.02-0.03) and Table 46 (p. 117:
+  `0.03 (2.5)`) both report `0.03 1/h`. The table value `0.03 1/h` is used.
+* **Prose mention of a bioavailability plateau on p. 111.** The narrative on
+  p. 111 states that relative bioavailability "was modeled to change over time
+  until reaching a plateau using exponential function (see equations Table 45)",
+  but the printed equation in Table 45 is `F = exp(theta16 * Time/10000) * Form3`
+  with no plateau parameter (identical to `Qi_2024_vosoritide`). The printed
+  equation is implemented faithfully.
+* **Study-level nesting (`SIDN`).** `SIDN` is an opaque integer grouping column
+  representing study-level variability above the subject, matching
+  `Qi_2024_vosoritide`. Virtual cohorts cycle subjects across three study
+  levels (`1L`, `2L`, `3L`) and assert `n = 1L` distinct draw per `SIDN` level
+  via `assertDrawsPerLevel()`.
+* **Additional analyses in NDA 214938/S-002 not packaged as standalone models.**
+  Four ancillary analyses appear in Section 14.5 without complete rebuildable
+  parameter tables: (1) a reviewer sensitivity analysis fixing allometric
+  exponents to 0.75/1.0 (p. 120; no parameters printed); (2) a reviewer
+  sensitivity analysis adding a Rhodin 2009 renal maturation function on CL/F
+  (p. 122, Figures 28-29; only the re-estimated CL/F weight exponent 0.236 is
+  printed alongside literature PMA50 = 47.7 weeks and Hill = 3.4); (3)
+  exposure-efficacy linear regressions for height Z-score and AGV at Week 52
+  (Section 14.5.2.2, Figures 30-31; no statistically significant relationships
+  and no regression coefficients printed); and (4) the reviewer's exploratory
+  linear mixed-effect model of time-matched change from pre-dose heart rate vs
+  vosoritide concentration (Section 14.5.2.3, p. 127, Figure 33; prose prints
+  intercept 6.3 bpm and slopes 1.19 bpm/(ng/mL) for Cohort 2 and 1.08
+  bpm/(ng/mL) for Cohort 3, but omits the Cohort 1 slope plotted in Figure 33,
+  all random-effect variances, and residual error).

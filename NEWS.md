@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2023 zanubrutinib population PK model (NDA 213217-S007, January 19, 2023; sponsor-fitted update to `Ou_2021_zanubrutinib` adding Phase 3 CLL/SLL studies BGB-3111-304 and BGB-3111-305) -- healthy volunteers and adults with B-cell malignancies.
+- Add FDA 2023 vosoritide (Voxzogo, NDA 214938/S-002; [FDA Integrated Review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2025/214938Orig1s002.pdf)), sponsor and FDA reviewer updated population PK models -- pediatric patients aged 4.5 months to 15 years with achondroplasia.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
