@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jang 2021 imipenem and relebactam CRRT Monte Carlo PK models ([doi:10.3390/antibiotics10101184](https://doi.org/10.3390/antibiotics10101184)) -- critically ill anuric adults receiving continuous renal replacement therapy.
+- Add Sancho-Araiz 2021 E7 long-peptide antigen + poly(I:C) + anti-PD-1 semi-mechanistic K-PD immuno-oncology QSP model ([doi:10.3390/cancers13205049](https://doi.org/10.3390/cancers13205049)) -- female C57BL/6J mice bearing non-inflamed (cold) subcutaneous TC-1/A9 tumors.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
