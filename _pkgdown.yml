@@ -16842,6 +16842,8 @@ navbar:
         href: articles/Areberg_2014_vortioxetine.html
       - text: "Vortioxetine (Frederiksen 2021)"
         href: articles/Frederiksen_2021_vortioxetine.html
+      - text: "Vortioxetine (Miao 2019)"
+        href: articles/Miao_2019_vortioxetine.html
       - text: "Vortioxetine (Naik 2016)"
         href: articles/Naik_2016_vortioxetine.html
       - text: "Vortioxetine rol (Wilson 2015)"
@@ -20187,6 +20189,7 @@ articles:
   - articles/Mian_2020_acetaminophen_placentaperfusion
   - articles/Mian_2021_acetaminophen_placentaperfusion
   - articles/Miano_2024_tacrolimus
+  - articles/Miao_2019_vortioxetine
   - articles/Miao_2023_teclistamab
   - articles/Michalickova_2020_riociguat
   - articles/Michalon_2025_cliramitug
