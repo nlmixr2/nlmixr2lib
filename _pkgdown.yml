@@ -7130,6 +7130,8 @@ navbar:
         href: articles/OlssonGisleskog_2025_ibrutinib.html
       - text: "Ibrutinib (Ouerdani 2025)"
         href: articles/Ouerdani_2025_ibrutinib.html
+      - text: "Ibrutinib atrial fibrillation (OlssonGisleskog 2025)"
+        href: articles/OlssonGisleskog_2025_ibrutinib.html
       - text: "Ibrutinib bp (Ibrahim 2025)"
         href: articles/Ibrahim_2025_ibrutinib.html
       - text: "Ibrutinib cll (Cadot 2024)"
@@ -7144,6 +7146,8 @@ navbar:
         href: articles/Ibrahim_2023_ibrutinib.html
       - text: "Ibrutinib dbp (Ibrahim 2023)"
         href: articles/Ibrahim_2023_ibrutinib.html
+      - text: "Ibrutinib hemorrhage (OlssonGisleskog 2025)"
+        href: articles/OlssonGisleskog_2025_ibrutinib.html
       - text: "Ibrutinib leukocyte spd (Ibrahim 2023)"
         href: articles/Ibrahim_2023_ibrutinib.html
       - text: "Ibrutinib sbp (Ibrahim 2023)"

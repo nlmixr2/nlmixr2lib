@@ -1,0 +1,21 @@
+names:
+- prob_atrial_fibrillation
+role: Probability (0..1) that a patient experiences treatment-emergent atrial fibrillation
+  (any grade) over the safety observation period, in a static landmark exposure-safety
+  logistic regression model.
+source_aliases:
+- alias: Predicted incidence of atrial fibrillation
+  note: '`Predicted incidence of atrial fibrillation` / `Afib` -- Olsson Gisleskog
+    2025 Results 3.3, Figure 3A, and Table 4.'
+  from: bullet
+example_models:
+- OlssonGisleskog_2025_ibrutinib_atrial_fibrillation.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape and is
+  shape-validated by `conv$probOutputRegex`, so no separate ruling was needed; this
+  entry is the required clinical-endpoint documentation. Represents the landmark
+  incidence of any-grade treatment-emergent atrial fibrillation (a class adverse event
+  of Bruton''s tyrosine kinase inhibitors such as ibrutinib), not a time-to-event
+  hazard or an ECG interval measurement. The source likelihood is Bernoulli, so the
+  model carries a fixed placeholder additive residual (`addSd_prob_atrial_fibrillation`).'
+gloss: canonical any-grade atrial fibrillation adverse-event probability output
+section: Paper-specific PD-endpoint output states

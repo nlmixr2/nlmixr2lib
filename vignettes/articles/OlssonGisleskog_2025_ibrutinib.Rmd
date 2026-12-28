@@ -8,7 +8,7 @@ vignette: >
 ---
 
 ```{r setup, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
 library(nlmixr2lib)
 library(PKNCA)
 library(rxode2)
@@ -17,24 +17,36 @@ library(tidyr)
 library(ggplot2)
 ```
 
-# Model and source
+# Models and source
+
+Olsson Gisleskog 2025 reports one population PK model (fitted in NONMEM 7.3.0)
+and two significant exposure-safety logistic regressions (fitted in R on the
+259-patient ibrutinib arm excluding placebo). Each fitted model is packaged as
+its own file, tied together by this article:
 
 ```{r model}
 mod <- rxode2::rxode(readModelDb("OlssonGisleskog_2025_ibrutinib"))
+mod_afib <- rxode2::rxode(
+  readModelDb("OlssonGisleskog_2025_ibrutinib_atrial_fibrillation")
+)
+mod_hem <- rxode2::rxode(
+  readModelDb("OlssonGisleskog_2025_ibrutinib_hemorrhage")
+)
 ```
 
 * Citation: `r mod$reference`
-* Description: `r mod$description`
 * Article: <https://doi.org/10.1002/psp4.70061>
 * Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12521056/>
 
-This model is the population PK backbone from the phase 3 SHINE study
-(NCT01776840) of ibrutinib 560 mg once daily added to bendamustine plus
-rituximab in previously untreated mantle cell lymphoma. The paper pairs the PK
-model with an exposure-response analysis; the exposure-response models are
-static logistic regressions rather than ODE systems, so they are reproduced in
-the narrative below (see *Exposure-response*) rather than packaged as separate
-model files.
+| Model file | Fitted in | Analysis set | What it predicts |
+|---|---|---|---|
+| `OlssonGisleskog_2025_ibrutinib` | NONMEM 7.3.0, 2-cmt sequential zero/first-order PK | 2070 plasma concentrations from 259 SHINE ibrutinib-arm patients | Plasma ibrutinib concentration `Cc` (ng/mL) |
+| `OlssonGisleskog_2025_ibrutinib_atrial_fibrillation` | R, static binomial logistic regression | 259 SHINE ibrutinib-arm patients (excluding placebo) | `prob_atrial_fibrillation`, probability of any-grade atrial fibrillation |
+| `OlssonGisleskog_2025_ibrutinib_hemorrhage` | R, static binomial logistic regression | 259 SHINE ibrutinib-arm patients (excluding placebo) | `prob_hemorrhage`, probability of any-grade hemorrhage |
+
+* PK model description: `r mod$description`
+* Atrial fibrillation E-R description: `r mod_afib$description`
+* Any hemorrhage E-R description: `r mod_hem$description`
 
 # Population
 
@@ -63,6 +75,8 @@ The same information is available programmatically via the model's `population`
 metadata (`readModelDb("OlssonGisleskog_2025_ibrutinib")()$population`).
 
 # Source trace
+
+## `OlssonGisleskog_2025_ibrutinib`
 
 Every `ini()` entry in
 `inst/modeldb/specificDrugs/OlssonGisleskog_2025_ibrutinib.R` carries an
@@ -101,6 +115,25 @@ Results section quotes a change relative to them.
 | Published exposures used as the validation target | AUCtau,ss 425 (267), Cmax 74.5 (48.3), Ctrough 3.90 (2.64) ng.h/mL or ng/mL, mean (SD) | Results 3.1, final paragraph |
 | AUCtau,ss quartile boundaries | 57.7 / 234 / 349 / 581 / 1864 ng.h/mL | Table 3 column headers |
 | Exposure-response: atrial fibrillation and any hemorrhage incidences | see *Exposure-response* below | Table 4 |
+
+## `OlssonGisleskog_2025_ibrutinib_atrial_fibrillation`
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `prob_atrial_fibrillation = expit(logit_ref + e_auc_ibru_logit * AUC_IBRU)` | n/a | Methods 2.3, Results 3.3 (p = 0.0281 within ibrutinib arm; no covariates retained in Table S4), Figure 3A, Table 4 |
+| `logit_ref` | -2.411606 | **Back-solved** by logit-scale OLS from Table 4 (10.6%, 11.9%, 15.1% at 235, 349, 579 h*ng/mL; Table S2 not in OA package) |
+| `e_auc_ibru_logit` | 0.001181289 1/(h*ng/mL) | **Back-solved** from Table 4 (same logit-scale OLS; Table S2 not in OA package) |
+| `addSd_prob_atrial_fibrillation` | 0.001 FIX | **Not from source**; placeholder additive SD so rxode2 accepts the deterministic probability output (source likelihood is Bernoulli) |
+
+## `OlssonGisleskog_2025_ibrutinib_hemorrhage`
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `prob_hemorrhage = expit(logit_ref + e_auc_ibru_logit * AUC_IBRU + e_conmed_cyp3a4_inh_logit * CONMED_CYP3A4_INH)` | n/a | Methods 2.3, Results 3.3 (p = 0.00548 for AUCtau,ss; CYP3A inhibitor retained in Table S5/S6 with no interaction), Figure 3C, Table 4 |
+| `logit_ref` | -1.279295 | **Back-solved** by logit-scale OLS from Table 4 no-CYP3A-inhibitor row (26.8%, 29.4%, 35.3% at 235, 349, 579 h*ng/mL; Table S6 not in OA package) |
+| `e_auc_ibru_logit` | 0.001161804 1/(h*ng/mL) | **Back-solved** from Table 4 no-CYP3A-inhibitor row (Table S6 not in OA package) |
+| `e_conmed_cyp3a4_inh_logit` | 0.6229168 | **Back-solved** from Table 4 as the mean of the three per-percentile logit shifts between Any and None CYP3A inhibitor (0.6201, 0.6268, 0.6219; Table S6 not in OA package) |
+| `addSd_prob_hemorrhage` | 0.001 FIX | **Not from source**; placeholder additive SD so rxode2 accepts the deterministic probability output (source likelihood is Bernoulli) |
 
 # Prandial states and covariate effects
 
@@ -617,17 +650,19 @@ stopifnot(
 
 # Exposure-response
 
-The paper's two significant exposure-response models are static logistic
-regressions of event occurrence on AUCtau,ss -- not ODE systems -- so they are
-reproduced here rather than packaged as model files. The same precedent applies
-in `Yin_2021_pexidartinib.R`.
+The paper's two significant exposure-response models are static binomial
+logistic regressions of event occurrence on `AUCtau,ss` (and concomitant CYP3A
+inhibitor comedication for any hemorrhage), packaged as the companion models
+`OlssonGisleskog_2025_ibrutinib_atrial_fibrillation` and
+`OlssonGisleskog_2025_ibrutinib_hemorrhage`.
 
-The coefficient tables (Tables S2 and S6) were not available when this model was
-built, so the coefficients are **recovered by inverting the logit** at the three
-AUCtau,ss percentiles that main-text Table 4 tabulates. Three points determine a
-two-parameter line with one degree of freedom left over, so the recovery is
-falsifiable rather than merely fitted -- and the residual check below shows it
-reproduces all three published incidences exactly at the reported precision.
+The coefficient tables (Tables S2 and S6) were not included in the open-access
+package, so the packaged coefficients are **back-solved by inverting the logit**
+at the three `AUCtau,ss` percentiles that main-text Table 4 tabulates. Three
+points determine a two-parameter line with one degree of freedom left over, so
+the recovery is falsifiable rather than merely fitted -- and the verification
+below confirms that solving the packaged companion models reproduces all nine
+published cells identically at the reported 0.1-percentage-point precision.
 
 ```{r er-recover}
 inv_logit <- function(x) 1 / (1 + exp(-x))
@@ -661,17 +696,35 @@ er <- list(
   hem_cyp3a = mean(cyp3a_offsets)
 )
 
+# Confirm the coefficients stored in the packaged companion model files match
+# the Table 4 back-solve above.
+th_afib <- mod_afib$theta
+th_hem <- mod_hem$theta
+stopifnot(
+  abs(th_afib[["logit_ref"]] - er$afib_b0) < 1e-5,
+  abs(th_afib[["e_auc_ibru_logit"]] - er$afib_b1) < 1e-8,
+  abs(th_hem[["logit_ref"]] - er$hem_b0) < 1e-5,
+  abs(th_hem[["e_auc_ibru_logit"]] - er$hem_b1) < 1e-8,
+  abs(th_hem[["e_conmed_cyp3a4_inh_logit"]] - er$hem_cyp3a) < 1e-6
+)
+
 knitr::kable(
   tibble::tibble(
     Model = c("Atrial fibrillation", "Atrial fibrillation",
               "Any hemorrhage", "Any hemorrhage", "Any hemorrhage"),
+    Parameter = c("logit_ref", "e_auc_ibru_logit",
+                  "logit_ref", "e_auc_ibru_logit",
+                  "e_conmed_cyp3a4_inh_logit"),
     Term = c("Intercept", "AUCtau,ss slope (per ng*h/mL)",
              "Intercept", "AUCtau,ss slope (per ng*h/mL)",
              "Any CYP3A inhibitor (logit offset)"),
-    Estimate = signif(c(er$afib_b0, er$afib_b1, er$hem_b0, er$hem_b1,
-                        er$hem_cyp3a), 4)
+    Estimate = signif(c(
+      th_afib[["logit_ref"]], th_afib[["e_auc_ibru_logit"]],
+      th_hem[["logit_ref"]], th_hem[["e_auc_ibru_logit"]],
+      th_hem[["e_conmed_cyp3a4_inh_logit"]]
+    ), 4)
   ),
-  caption = "Logistic exposure-response coefficients recovered from Olsson Gisleskog 2025 Table 4. Tables S2 / S6, which report them directly, were not available when this model was built."
+  caption = "Back-solved logistic exposure-response coefficients packaged in OlssonGisleskog_2025_ibrutinib_atrial_fibrillation and OlssonGisleskog_2025_ibrutinib_hemorrhage (recovered from Olsson Gisleskog 2025 Table 4; Tables S2 and S6 were not in the open-access package)."
 )
 ```
 
@@ -683,9 +736,41 @@ was no significant interaction between the effects of ibrutinib AUCtau,ss and
 of CYP3A inhibitor comedication" (Results 3.3).
 
 ```{r er-verify}
+# Helpers that evaluate the packaged static logistic models via rxSolve().
+# Both models carry no random effects, so omega-free notices are suppressed
+# here rather than repeated on every call; sigma = NA yields the exact
+# deterministic event probability without the placeholder residual.
+solve_afib <- function(auc) {
+  ev <- data.frame(
+    id = seq_along(auc), time = 0, amt = 0, evid = 0L,
+    AUC_IBRU = auc
+  )
+  out <- suppressWarnings(as.data.frame(rxode2::rxSolve(
+    mod_afib, ev, sigma = NA, returnType = "data.frame"
+  )))
+  out$prob_atrial_fibrillation
+}
+
+solve_hem <- function(auc, cyp3a) {
+  ev <- data.frame(
+    id = seq_along(auc), time = 0, amt = 0, evid = 0L,
+    AUC_IBRU = auc,
+    CONMED_CYP3A4_INH = cyp3a
+  )
+  out <- suppressWarnings(as.data.frame(rxode2::rxSolve(
+    mod_hem, ev, sigma = NA, returnType = "data.frame"
+  )))
+  out$prob_hemorrhage
+}
+
 tab4_chk <- tab4 |>
   dplyr::mutate(
     predicted = dplyr::case_when(
+      endpoint == "Atrial fibrillation" ~ 100 * solve_afib(auc),
+      cyp3a == "None" ~ 100 * solve_hem(auc, 0),
+      TRUE ~ 100 * solve_hem(auc, 1)
+    ),
+    inline_ref = dplyr::case_when(
       endpoint == "Atrial fibrillation" ~
         100 * inv_logit(er$afib_b0 + er$afib_b1 * auc),
       cyp3a == "None" ~ 100 * inv_logit(er$hem_b0 + er$hem_b1 * auc),
@@ -697,16 +782,22 @@ tab4_chk <- tab4 |>
 knitr::kable(
   tab4_chk |>
     dplyr::mutate(predicted = round(predicted, 1), abs_diff = round(abs_diff, 3)) |>
+    dplyr::select(endpoint, cyp3a, auc, pct, predicted, abs_diff) |>
     dplyr::rename(
       Endpoint = endpoint, "CYP3A inhibitor" = cyp3a,
       "AUCtau,ss (ng*h/mL)" = auc, "Published (%)" = pct,
-      "Recovered model (%)" = predicted, "Absolute difference (pp)" = abs_diff
+      "Packaged model (%)" = predicted, "Absolute difference (pp)" = abs_diff
     ),
-  caption = "Recovered logistic models reproduce all nine cells of Olsson Gisleskog 2025 Table 4."
+  caption = "Packaged companion logistic models reproduce all nine cells of Olsson Gisleskog 2025 Table 4."
 )
 
-# Every published cell reproduced to within the reported 0.1-pp precision.
-stopifnot(max(tab4_chk$abs_diff) < 0.06)
+# Every published cell reproduced identically at the reported 0.1-pp precision,
+# and matching the inline back-solved regression exactly.
+stopifnot(
+  max(tab4_chk$abs_diff) < 0.06,
+  all(round(tab4_chk$predicted, 1) == tab4_chk$pct),
+  max(abs(tab4_chk$predicted - tab4_chk$inline_ref)) < 1e-4
+)
 ```
 
 ## Replication of Figure 3
@@ -718,22 +809,22 @@ er_curves <- dplyr::bind_rows(
   auc_range |> dplyr::mutate(
     panel = "A: Atrial fibrillation",
     grp = "All patients",
-    pct = 100 * inv_logit(er$afib_b0 + er$afib_b1 * auc)
+    pct = 100 * solve_afib(auc)
   ),
   auc_range |> dplyr::mutate(
     panel = "B: Any hemorrhage",
     grp = "No CYP3A inhibitor",
-    pct = 100 * inv_logit(er$hem_b0 + er$hem_b1 * auc)
+    pct = 100 * solve_hem(auc, 0)
   ),
   auc_range |> dplyr::mutate(
     panel = "C: Any hemorrhage by CYP3A inhibitor",
     grp = "None",
-    pct = 100 * inv_logit(er$hem_b0 + er$hem_b1 * auc)
+    pct = 100 * solve_hem(auc, 0)
   ),
   auc_range |> dplyr::mutate(
     panel = "C: Any hemorrhage by CYP3A inhibitor",
     grp = "Any",
-    pct = 100 * inv_logit(er$hem_b0 + er$hem_b1 * auc + er$hem_cyp3a)
+    pct = 100 * solve_hem(auc, 1)
   )
 )
 
@@ -765,10 +856,11 @@ ggplot(er_curves, aes(auc, pct, colour = grp)) +
     colour = NULL,
     title = "Exposure-response for atrial fibrillation and any hemorrhage",
     caption = paste(
-      "Replicates Figure 3A-C of Olsson Gisleskog 2025 (model curves only;",
-      "the observed per-quartile frequencies and confidence bands need the",
-      "patient-level dataset). Open points are the Table 4 values; dashed",
-      "lines are the 25th and 75th AUCtau,ss percentiles."
+      "Replicates Figure 3A-C of Olsson Gisleskog 2025 using the packaged",
+      "companion models (model curves only; the observed per-quartile",
+      "frequencies and confidence bands need the patient-level dataset).",
+      "Open points are the Table 4 values; dashed lines are the 25th and",
+      "75th AUCtau,ss percentiles."
     )
   ) +
   theme_bw() +
@@ -780,10 +872,18 @@ ggplot(er_curves, aes(auc, pct, colour = grp)) +
 ```{r er-apply}
 er_cohort <- tibble::tibble(auc = auc_sim) |>
   dplyr::mutate(
-    p_afib = inv_logit(er$afib_b0 + er$afib_b1 * auc),
-    p_hem_none = inv_logit(er$hem_b0 + er$hem_b1 * auc),
-    p_hem_any = inv_logit(er$hem_b0 + er$hem_b1 * auc + er$hem_cyp3a)
+    p_afib = solve_afib(auc),
+    p_hem_none = solve_hem(auc, 0),
+    p_hem_any = solve_hem(auc, 1)
   )
+
+# Confirm cohort predictions from the packaged companion models match the
+# inline logit formulas identically.
+stopifnot(
+  max(abs(er_cohort$p_afib - inv_logit(er$afib_b0 + er$afib_b1 * auc_sim))) < 1e-6,
+  max(abs(er_cohort$p_hem_none - inv_logit(er$hem_b0 + er$hem_b1 * auc_sim))) < 1e-6,
+  max(abs(er_cohort$p_hem_any - inv_logit(er$hem_b0 + er$hem_b1 * auc_sim + er$hem_cyp3a))) < 1e-6
+)
 
 knitr::kable(
   tibble::tibble(
@@ -795,7 +895,7 @@ knitr::kable(
     ), 1),
     `SHINE observed (%)` = c(13.9, 31.6, 47.8)
   ),
-  caption = "Mean predicted incidence over the simulated exposure distribution, against the SHINE observed incidences (Introduction para 4 for atrial fibrillation; Results 3.3 for the hemorrhage split by CYP3A-inhibitor comedication)."
+  caption = "Mean predicted incidence from the packaged companion E-R models over the simulated exposure distribution, against the SHINE observed incidences (Introduction para 4 for atrial fibrillation; Results 3.3 for the hemorrhage split by CYP3A-inhibitor comedication)."
 )
 ```
 
@@ -896,16 +996,19 @@ partly determined by that comedication, whereas the simulated cohort carries
    added 10 July 2025). The correction affects figure rendering only, not any
    parameter value.
 
-8. **Tables S1-S6 were not available when this model was built.** Table S2
-   (exposure-response coefficients within the ibrutinib arm), Table S3
-   (covariate subgroups tested), Tables
-   S4/S5 (covariate screening results) and Table S6 (final hemorrhage model
-   coefficients) are cited in the text but were not in the open-access package.
-   The exposure-response coefficients are therefore recovered from main-text
-   Table 4 by logit inversion, which reproduces all nine published cells to the
-   reported 0.1-percentage-point precision (see *Exposure-response*). Should the
-   supplement become available, the recovered coefficients should be replaced by
-   the tabulated ones.
+8. **Tables S1-S6 were not available when these models were built, so the
+   packaged exposure-response logistic coefficients are back-solved from main-text
+   Table 4.** Table S2 (exposure-response coefficients within the ibrutinib arm),
+   Table S3 (covariate subgroups tested), Tables S4/S5 (covariate screening
+   results) and Table S6 (final hemorrhage model coefficients) are cited in the
+   text but were not included in the open-access package. The coefficients
+   packaged in `OlssonGisleskog_2025_ibrutinib_atrial_fibrillation` and
+   `OlssonGisleskog_2025_ibrutinib_hemorrhage` are therefore back-solved from
+   main-text Table 4 by logit inversion, flagged as back-solved inline in both
+   model files, and reproduce all nine published cells identically to the
+   reported 0.1-percentage-point precision (see *Exposure-response*). Should
+   Tables S2 and S6 become available (for example via author correspondence),
+   the back-solved values should be replaced by the tabulated estimates.
 
 ## Modelling assumptions made in this vignette
 
@@ -932,6 +1035,14 @@ partly determined by that comedication, whereas the simulated cohort carries
    exposure-response prognostic factors, not as PK covariates; they are recorded
    in the model file's `covariatesDataExcluded` list.
 
-5. **The exposure-response models are not packaged as model files.** They are
-   static logistic regressions with no ODE component, matching the precedent set
-   by `Yin_2021_pexidartinib.R` in this package.
+5. **Companion exposure-response models use back-solved Table 4 coefficients and
+   a placeholder residual SD.** `OlssonGisleskog_2025_ibrutinib_atrial_fibrillation`
+   and `OlssonGisleskog_2025_ibrutinib_hemorrhage` are static landmark binomial
+   logistic regressions with no ODE state and no between-subject random effects.
+   Because the source likelihood is Bernoulli with no estimated residual error,
+   each file carries a fixed placeholder additive residual SD (`fixed(0.001)`)
+   solely so rxode2 accepts the observation; simulations use `sigma = NA` to
+   evaluate the exact deterministic event probability. The unadjusted
+   hemorrhage-only intermediate fit of Table S2 / Figure 3B is not packaged
+   separately because Table 4 tabulates only the final CYP3A-inhibitor-adjusted
+   model (Table S6 / Figure 3C).

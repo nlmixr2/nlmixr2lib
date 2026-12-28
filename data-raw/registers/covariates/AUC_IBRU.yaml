@@ -17,6 +17,11 @@ source_aliases:
   note: '`DAILYAUC` -- printed name in the Ibrahim 2023 nlmixr control streams (Supporting
     Information S4, `auc <- DAILYAUC` in run100 / run200 / run300).'
   from: bullet
+- alias: AUCtau,ss
+  note: '`AUCtau,ss` -- printed name in Olsson Gisleskog 2025 (Table 3, Table 4,
+    Figure 3) for steady-state 24 h plasma ibrutinib AUC (ng*h/mL, numerically identical
+    to h*ng/mL).'
+  from: bullet
 example_models:
 - Ibrahim_2023_ibrutinib_leukocyte_spd.R
 - Ibrahim_2023_ibrutinib_sbp.R
@@ -24,6 +29,8 @@ example_models:
 - Ibrahim_2025_ibrutinib_cll.R
 - Ibrahim_2025_ibrutinib_bp.R
 - Ibrahim_2025_ibrutinib_venetoclax.R
+- OlssonGisleskog_2025_ibrutinib_atrial_fibrillation.R
+- OlssonGisleskog_2025_ibrutinib_hemorrhage.R
 notes: 'Reference: enters saturable Emax / Imax forms of the shape `AUC_IBRU / (AUC50
   + AUC_IBRU)` rather than a centred-deviation or power form. Reference (half-maximal)
   values observed: 34.1 h*ng/mL for inhibition of phosphorylated-Btk production (Ibrahim
