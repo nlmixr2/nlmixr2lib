@@ -186,13 +186,13 @@ ini({ lcrcl_hinge <- log(37.7); label("Breakpoint above which the CL/F vs CrCl r
 model({
   cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
   crcl_hinge <- exp(lcrcl_hinge)
-  cl         <- cl_nonrenal + e_crcl_cl_renal * exp(etae_crcl_cl_renal) * min(CRCL, crcl_hinge)
+  cl         <- cl_nonrenal + cov_crcl_cl_renal * exp(etacov_crcl_cl_renal) * min(CRCL, crcl_hinge)
 })
 ```
 
 `min()` is exact in rxode2, so the clamp needs no smooth-step workaround.
 The plateau is NOT a separate parameter -- by continuity it is
-`cl_nonrenal + e_crcl_cl_renal * crcl_hinge` -- so a source tabulating an
+`cl_nonrenal + cov_crcl_cl_renal * crcl_hinge` -- so a source tabulating an
 intercept, a slope and a breakpoint but no plateau is reporting this shape.
 
 - NOT `<cov>50`: there is no half-maximal point in a hinge (`pna50`, `ec50`
@@ -214,11 +214,11 @@ the **metabolite has the lowercase paper-name suffix** at the end:
 ```
 # Parent ADC
 lcl, lvc, lq, lvp                 # canonical, unsuffixed
-e_wt_cl, e_alb_cl, e_wt_vc        # parent covariate effects
+cov_wt_cl, cov_alb_cl, cov_wt_vc        # parent covariate effects
 
 # MMAE metabolite
 lcl_mmae, lvc_mmae, lq_mmae       # _mmae suffix
-e_wt_cl_mmae, e_alb_cl_mmae       # metabolite covariate effects
+cov_wt_cl_mmae, cov_alb_cl_mmae       # metabolite covariate effects
 ```
 
 Do **not** suffix the parent with `_adc`, `_dato`, `_t-dm1`, etc. — the
@@ -560,7 +560,7 @@ suffixed: `lrbase_tumor`, `lrbase_anc`).
 baseline is the drug-free concentration of the molecule the drug BINDS --
 its target, receptor or a neutralised ligand (R0 of a TMDD, binding or
 receptor-occupancy model, free or total) -- use `lrbase_target` /
-`rbase_target` (`etalrbase_target`, `e_<cov>_rbase_target`). PD baselines
+`rbase_target` (`etalrbase_target`, `cov_<cov>_rbase_target`). PD baselines
 (biomarkers, cell counts, scores, tumour size, enzyme activity, a protein
 an antisense drug lowers without binding, an endogenous copy of the drug)
 keep `lrbase`.
@@ -781,7 +781,7 @@ written as a fractional change of the baseline, `S(t) = rbase * (1 +
 slope_dp * t)`, so its units are 1/time; use `lslope_dp` (IIV
 `etalslope_dp`) when the slope is constrained positive, and `slope_dp *
 exp(etaslope_dp)` for a signed slope with log-normal IIV. Covariates that
-scale the whole trajectory are `e_<cov>_rbase`. Examples:
+scale the whole trajectory are `cov_<cov>_rbase`. Examples:
 `Aziz_2025_T2DM_egfr.R` (-0.0041 per year on eGFR), `Mori_2018_zoledronicAcid.R`.
 Not the same as `slope_placebo` / `slope_drug` (absolute slopes, `S0 +
 slope * t`).
@@ -848,7 +848,7 @@ Examples:
 ```r
 lcl       <- log(0.225)            ; label("Clearance (L/h)")        # estimated
 lcl       <- fixed(log(2))         ; label("Clearance (L/h)")        # fixed log-transformed value: log() goes inside fixed()
-e_wt_cl   <- fixed(0.75)           ; label("Allometric exp on CL (unitless)") # fixed
+cov_wt_cl   <- fixed(0.75)           ; label("Allometric exp on CL (unitless)") # fixed
 lfdepot   <- fixed(log(1))         ; label("Bioavailability (fraction)") # fixed anchor (log of 1 = 0)
 etalcl    ~ 0.32                                                     # estimated IIV
 etalvc    ~ fixed(0.18)                                              # fixed IIV
@@ -880,11 +880,11 @@ A combined uniform-binomial (CUB) count likelihood's mixture weight is `logitpin
 
 ## Covariate-effect parameters
 
-Canonical form: `e_<cov>_<param>` (`<cov>` first, `<param>` second). Examples:
-`e_wt_cl`, `e_ada_cl`, `e_black_cl`. Never reverse the order
-(`e_cl_wt` is wrong).
+Canonical form: `cov_<cov>_<param>` (`<cov>` first, `<param>` second). Examples:
+`cov_wt_cl`, `cov_ada_cl`, `cov_black_cl`. Never reverse the order
+(`cov_cl_wt` is wrong).
 
-Power-style effect: keep the same naming and apply as `cov^e_cov_param` if
+Power-style effect: keep the same naming and apply as `cov^cov_<cov>_<param>` if
 the source parameterizes it that way; comment the form.
 
 ### Three-token covariate effects
@@ -893,28 +893,28 @@ When a covariate effect is tied to a specific metabolite, a paired
 parameter (shared exponent), or a multi-component CL arm, append the
 appropriate token at the end:
 
-- **Metabolite-suffixed**: `e_<cov>_<param>_<metab>`. Examples:
-  `e_wt_cl_mmae`, `e_alb_cl_dxd`, `e_creat_cl_sn38`. The `<metab>` token
+- **Metabolite-suffixed**: `cov_<cov>_<param>_<metab>`. Examples:
+  `cov_wt_cl_mmae`, `cov_alb_cl_dxd`, `cov_creat_cl_sn38`. The `<metab>` token
   must be one of the registered metabolites in
   `R/conventions.R::registeredMetabolites`.
 - **Shared exponent (single estimated value applied to two parameters)**:
-  `e_<cov>_<param1>_<param2>`. Examples: `e_wt_cl_q` (shared WT exponent on
-  CL and Q), `e_wt_vc_vp` (shared WT exponent on Vc and Vp). The
+  `cov_<cov>_<param1>_<param2>`. Examples: `cov_wt_cl_q` (shared WT exponent on
+  CL and Q), `cov_wt_vc_vp` (shared WT exponent on Vc and Vp). The
   `<param2>` token must be a bare PK parameter
   (`pkBareParams`). Source-paper terms like `clq`, `vss`, `vcvp` translate
   to: `clq` → `cl_q`; `vss` → `vc_vp` (Vss = Vc + Vp); `vcvp` → `vc_vp`.
-- **Multi-component CL**: `e_<cov>_cl_ss` or `e_<cov>_cl_time` or `e_<cov>_cl_renal`. Examples: `e_wt_cl_ss`, `e_alb_cl_time`. Source-paper terms `clinf` / `clss` → `cl_ss`; `clt` → `cl_time`.
+- **Multi-component CL**: `cov_<cov>_cl_ss` or `cov_<cov>_cl_time` or `cov_<cov>_cl_renal`. Examples: `cov_wt_cl_ss`, `cov_alb_cl_time`. Source-paper terms `clinf` / `clss` → `cl_ss`; `clt` → `cl_time`.
 
 ### Hyperbolic covariate half-points (`<cov>50_<param>`)
 
 When a continuous covariate changes a parameter through a hill = 1 (or
-sigmoid) Emax term, `param <- exp(lparam) * (1 +/- e_<cov>_<param> * COV^hill / (<cov>50_<param>^hill + COV^hill))`,
+sigmoid) Emax term, `param <- exp(lparam) * (1 +/- cov_<cov>_<param> * COV^hill / (<cov>50_<param>^hill + COV^hill))`,
 name the maximal fractional change with the ordinary covariate-effect
-grammar (`e_<cov>_<param>`, log form `le_<cov>_<param>`, IIV
-`etale_<cov>_<param>`) and the half-point `<cov>50_<param>` (log form
+grammar (`cov_<cov>_<param>`, log form `lcov_<cov>_<param>`, IIV
+`etalcov_<cov>_<param>`) and the half-point `<cov>50_<param>` (log form
 `l<cov>50_<param>`). Registered members: `age50_kel` (chronological age in
 years; `Ogungbenro_2019_simvastatin.R`) and `vload50_cl` (plasma viral load
-on the linear scale; `Smith_2026_VRC07523LS.R`, with `e_vload_cl` and a
+on the linear scale; `Smith_2026_VRC07523LS.R`, with `cov_vload_cl` and a
 time-varying `HIV_VLOAD`). Do not name these as PD `ec50` / `emax`: the
 driver is a covariate, not a drug concentration.
 
@@ -922,8 +922,8 @@ driver is a covariate, not a drug concentration.
 
 Some canonical covariates contain underscores (e.g., `RACE_BLACK`,
 `RACE_ASIAN`, `ADA_TITER`, `PRIOR_GAST`). The covariate-effect name
-preserves the underscore: `e_race_black_cl`, `e_race_asian_vc`,
-`e_ada_titer_cl`. The `checkModelConventions()` covariate-effect regex
+preserves the underscore: `cov_race_black_cl`, `cov_race_asian_vc`,
+`cov_ada_titer_cl`. The `checkModelConventions()` covariate-effect regex
 accepts these without complaint.
 
 ### Categorical / binary covariate effects
@@ -932,13 +932,13 @@ When the same parameter is modified by a set of binary indicators (e.g.,
 race indicators), give each indicator its own covariate-effect parameter:
 
 ```r
-e_asian_cl       # CL effect for Asian (vs reference)
-e_black_cl       # CL effect for Black (vs reference)
-e_multiracial_cl # CL effect for Multiracial (vs reference)
+cov_asian_cl       # CL effect for Asian (vs reference)
+cov_black_cl       # CL effect for Black (vs reference)
+cov_multiracial_cl # CL effect for Multiracial (vs reference)
 ```
 
-Do not lump them under a single `e_race_cl` (ambiguous); do not omit the
-parameter token (`e_asian` is wrong — it must end in `_cl` or `_vc` or
+Do not lump them under a single `cov_race_cl` (ambiguous); do not omit the
+parameter token (`cov_asian` is wrong — it must end in `_cl` or `_vc` or
 similar to identify what it modifies).
 
 ### Stratum-suffixed parameters
@@ -951,8 +951,8 @@ suffix naming the stratum:
 ```r
 lcl_agegt2     <- log(2.59) ; label("Typical clearance for age > 2 years ... (L/h)")
 lcl_agele2     <- log(1.98) ; label("Typical clearance for age <= 2 years ... (L/h)")
-e_wt_cl_agegt2 <- 0.38      ; label("Power exponent on (WT/12) for CL, age > 2 years (unitless)")
-e_wt_cl_agele2 <- 0.739     ; label("Power exponent on (WT/12) for CL, age <= 2 years (unitless)")
+cov_wt_cl_agegt2 <- 0.38      ; label("Power exponent on (WT/12) for CL, age > 2 years (unitless)")
+cov_wt_cl_agele2 <- 0.739     ; label("Power exponent on (WT/12) for CL, age <= 2 years (unitless)")
 ```
 
 Rules:
@@ -976,7 +976,7 @@ Rules:
   keeps its bare canonical name. Suffixing a shared parameter falsely implies
   the paper estimated it more than once.
 - **Applies on top of any canonical form**, including the covariate-effect
-  grammar: `e_<cov>_<param>_<stratum>`. This is *not* one of the three-token
+  grammar: `cov_<cov>_<param>_<stratum>`. This is *not* one of the three-token
   forms above -- the trailing token is a stratum label, not a metabolite, a
   second PK parameter, or a CL component. Disambiguate by what the token names:
   a registered metabolite (`R/conventions.R::registeredMetabolites`) -> the
@@ -1008,7 +1008,7 @@ and mixture class, the level must come from the vocabulary in the
 accept it. A residual error takes the output between the canonical stem and
 the level: `propSd_Cc_iv`, `expSd_m1_phase3`, `expSd_Cc_hv` (never
 `CcpropSdIv` / `propSdPhase1` / `expSdHv`). A factor that scales one residual
-SD in a subgroup is a covariate effect, not a level value (`e_phase12_sd`). A
+SD in a subgroup is a covariate effect, not a level value (`cov_phase12_sd`). A
 stratifier outside that list (age band, centre, formulation, sampling site,
 feeding state) is a new family: sidecar-ask before minting its levels.
 
@@ -1159,8 +1159,8 @@ half-maximal induction and belongs to the concentration factor, not to
 pre-dose trough held constant across the dosing interval.
 
 Prefix `l` for the log scale (`lcl_t50`), `eta` for the IIV partner
-(`etacl_time_max`), `e_<cov>_` for a covariate effect
-(`e_nhl_cl_exp_kdes`).
+(`etacl_time_max`), `cov_<cov>_` for a covariate effect
+(`cov_nhl_cl_exp_kdes`).
 
 **The magnitude and the time Hill coefficient follow the source's scale**
 (maintainers' ruling 2026-12-01). The magnitude is `cl_time_max`, bare and

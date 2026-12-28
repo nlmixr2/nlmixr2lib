@@ -117,11 +117,11 @@ When the source defines a log-scale weight `W`, match it exactly:
 
 - `TVCL = THETA(1) * (WT/70)**THETA(2)` → power-form effect in `model()`:
   ```r
-  cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+  cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
   ```
-  with `lcl <- log(<THETA1>)` and `e_wt_cl <- <THETA2>` in `ini()`.
-- `TVCL = THETA(1) * EXP(THETA(2) * (AGE - 40))` → exponential form: `cl <- exp(lcl + etalcl) * exp(e_age_cl * (AGE - 40))` with `e_age_cl <- <THETA2>`.
-- `IF (SEX.EQ.1) TVCL = TVCL * THETA(2)` → multiplicative categorical effect: `cl <- exp(lcl + etalcl) * (1 + e_sex_cl * SEX)` (binary `SEX`) or `cl <- exp(lcl + etalcl) * exp(log(<THETA2>) * SEX)` if the paper uses the multiplicative-from-1 form. Match the paper's convention; mark the reference category in `covariateData[[<COV>]]$reference_category`.
+  with `lcl <- log(<THETA1>)` and `cov_wt_cl <- <THETA2>` in `ini()`.
+- `TVCL = THETA(1) * EXP(THETA(2) * (AGE - 40))` → exponential form: `cl <- exp(lcl + etalcl) * exp(cov_age_cl * (AGE - 40))` with `cov_age_cl <- <THETA2>`.
+- `IF (SEX.EQ.1) TVCL = TVCL * THETA(2)` → multiplicative categorical effect: `cl <- exp(lcl + etalcl) * (1 + cov_sex_cl * SEX)` (binary `SEX`) or `cl <- exp(lcl + etalcl) * exp(log(<THETA2>) * SEX)` if the paper uses the multiplicative-from-1 form. Match the paper's convention; mark the reference category in `covariateData[[<COV>]]$reference_category`.
 - Hill / sigmoidal covariate forms (e.g., maturation): translate the symbolic form directly; do not "simplify" to a generic shape that loses parameter identifiability.
 
 ## NONMEM constants and shortcuts

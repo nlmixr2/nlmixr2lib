@@ -26,8 +26,8 @@
 #' `central`); that every ODE state can leave zero, through an input term in
 #' its `d/dt()`, a non-zero initial condition, or a dose; that no model()
 #' statement is a bare expression (an operator-led continuation line that R
-#' parses as a statement of its own); that no covariate effect `e_<cov>_<param>`
-#' is offset by a constant inside an exponent, as in `(WT / 65)^(1 + e_wt_cl)`
+#' parses as a statement of its own); that no covariate effect `cov_<cov>_<param>`
+#' is offset by a constant inside an exponent, as in `(WT / 65)^(1 + cov_wt_cl)`
 #' (category `offset_covariate_exponent`); and, in a source tree, that the article
 #' of a model with a below-subject `eta ~ variance | G` eta calls the internal
 #' `assertDrawsPerLevel()` on its simulation (category `nesting_assertion`).
@@ -524,7 +524,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
   if (.isPkParam(name, conv)) {
     return("canonical_pk")
   }
-  if (grepl(conv$covEffectPattern, name) && startsWith(name, "e_")) {
+  if (grepl(conv$covEffectPattern, name) && startsWith(name, "cov_")) {
     return("cov_effect")
   }
   if (!is.null(.parseStratifiedName(name, conv))) {
@@ -1657,6 +1657,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
         )
       )
     }
+    issues <- rbind(issues, .checkRetiredCovEffectPrefix(nm, conv))
     issues <- rbind(issues, .checkDeprecatedVolumeOrVmaxName(nm, conv))
     issues <- rbind(issues, .checkDeprecatedAdcSuffix(nm, conv))
     issues <- rbind(issues, .checkDeprecatedCovEffectSuffix(nm, conv))
@@ -1725,7 +1726,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # Flag the parent `_adc` suffix: a parent-side ADC parameter should drop
 # the `_adc` since the parent uses canonical names. Detect both
-# parameter names (lcl_adc) and covariate-effect names (e_wt_cl_adc).
+# parameter names (lcl_adc) and covariate-effect names (cov_wt_cl_adc).
 .checkDeprecatedAdcSuffix <- function(nm, conv) {
   issues <- .emptyIssues()
   if (endsWith(nm, "_adc")) {
@@ -1751,27 +1752,57 @@ checkModelConventions <- function(model, verbose = TRUE) {
   issues
 }
 
+# Flag a covariate effect spelled with the retired `e_` prefix. rxode2 model
+# piping recognises `cov` as the start of a parameter name (see
+# `rxode2::rxSetPipingAuto()`) and not `e_`, so `e_wt_cl` added by piping is
+# taken for a covariate. The prefix is matched on its own and under the `l`,
+# `eta` and `etal` forms.
+.checkRetiredCovEffectPrefix <- function(nm, conv) {
+  issues <- .emptyIssues()
+  lead <- regmatches(nm, regexpr("^(eta)?l?(?=e_)", nm, perl = TRUE))
+  if (length(lead) == 0L) {
+    return(issues)
+  }
+  renamed <- paste0("cov_", substring(nm, nchar(lead) + 3L))
+  if (!grepl(conv$covEffectPattern, renamed)) {
+    return(issues)
+  }
+  rbind(
+    issues,
+    .issue(
+      "deprecated_names",
+      "error",
+      nm,
+      sprintf(
+        "'%s' uses the retired covariate-effect prefix 'e_', which rxode2 model piping takes for a covariate.",
+        nm
+      ),
+      sprintf("Rename to '%s%s'.", lead, renamed)
+    )
+  )
+}
+
 # Flag covariate-effect names whose parameter token is a deprecated
 # numbered or synthesized form. Examples of expected renames: the
 # deprecated tokens "v" and "v1" become "vc" (e.g. an effect named
-# e_wt_v should become e_wt_vc) and "v2" becomes "vp" (verify against
+# cov_wt_v should become cov_wt_vc) and "v2" becomes "vp" (verify against
 # the source paper); the run-together tokens "clq" and "vcvp" become
 # "cl_q" and "vc_vp" with an underscore separator; "clinf" and "clt"
 # become "cl_ss" and "cl_time" respectively; and "vss" and "clss"
 # become "vc_vp" and "cl_ss".
 .checkDeprecatedCovEffectSuffix <- function(nm, conv) {
   issues <- .emptyIssues()
-  if (!startsWith(nm, "e_")) {
+  if (!startsWith(nm, "cov_")) {
     return(issues)
   }
   if (!grepl(conv$covEffectPattern, nm)) {
     return(issues)
   }
-  # Reverse-order: e_<param>_<cov>(_<extra>)*. Detect when the FIRST
+  # Reverse-order: cov_<param>_<cov>(_<extra>)*. Detect when the FIRST
   # token is a bare PK parameter (cl, vc, vp, q, ka, ...) and the SECOND
   # token (or the joined remainder for compound covariates) maps to a
-  # known canonical covariate. The canonical order is e_<cov>_<param>.
-  rest <- substr(nm, 3, nchar(nm))
+  # known canonical covariate. The canonical order is cov_<cov>_<param>.
+  rest <- substring(nm, nchar("cov_") + 1L)
   parts <- strsplit(rest, "_", fixed = TRUE)[[1]]
   if (length(parts) >= 2) {
     first <- parts[1]
@@ -1802,11 +1833,11 @@ checkModelConventions <- function(model, verbose = TRUE) {
           sprintf(
             paste0(
               "'%s' looks like a reversed-order covariate effect ",
-              "(e_<param>_<cov>); the canonical order is e_<cov>_<param>."
+              "(cov_<param>_<cov>); the canonical order is cov_<cov>_<param>."
             ),
             nm
           ),
-          sprintf("Rename to e_<cov>_<param>; verify the covariate identity in the source.")
+          sprintf("Rename to cov_<cov>_<param>; verify the covariate identity in the source.")
         )
       )
       return(issues)
@@ -3157,15 +3188,15 @@ checkModelConventions <- function(model, verbose = TRUE) {
 
 # Covariate exponent with a numeric offset ----------------------------------
 #
-# Everywhere in the library `e_<cov>_<param>` is the power exponent on the
-# parameter itself, `(WT / 70)^e_wt_cl`. A source equation written per
-# kilogram invites `(WT / 65)^(1 + e_wt_cl)`, where `e_wt_cl` is the exponent
-# on the per-kg parameter and the exponent on CL is `1 + e_wt_cl`. Anything
+# Everywhere in the library `cov_<cov>_<param>` is the power exponent on the
+# parameter itself, `(WT / 70)^cov_wt_cl`. A source equation written per
+# kilogram invites `(WT / 65)^(1 + cov_wt_cl)`, where `cov_wt_cl` is the exponent
+# on the per-kg parameter and the exponent on CL is `1 + cov_wt_cl`. Anything
 # that reads the theta by name -- allometric rescaling to another weight, a
 # covariate-effect summary -- then gets the wrong value: -0.313 instead of
 # 0.687 for the Fasanmade infliximab CL.
 #
-# Flagged: an exponent that is an `e_` parameter plus or minus a numeric
+# Flagged: an exponent that is a `cov_` parameter plus or minus a numeric
 # constant, in either order -- `^(1 + e)`, `^(e + 1)`, `^(e - 1)`, `^(1 - e)`,
 # `^(0.75 + e)`, `^(-1 + e)`.
 #
@@ -3190,12 +3221,12 @@ checkModelConventions <- function(model, verbose = TRUE) {
 }
 
 .isCovEffectSymbol <- function(x) {
-  is.name(x) && grepl("^e_", as.character(x))
+  is.name(x) && grepl("^cov_", as.character(x))
 }
 
-# For an exponent of the form `const +/- e_x` or `e_x +/- const`, the effect
+# For an exponent of the form `const +/- cov_x` or `cov_x +/- const`, the effect
 # name, the sign it enters with and the constant offset, so the exponent is
-# `sign * e_x + offset`; NULL for any other exponent.
+# `sign * cov_x + offset`; NULL for any other exponent.
 .offsetExponentParts <- function(ex) {
   ex <- .stripExprParens(ex)
   if (!is.call(ex) || length(ex) != 3L || !is.name(ex[[1]])) {
@@ -3326,9 +3357,9 @@ checkModelConventions <- function(model, verbose = TRUE) {
           substr(h$expr, 1, 120)
         ),
         paste(
-          "Write the power term as `(COV / ref)^e_<cov>_<param>` and fold the",
-          "offset into the value in ini(), e.g. `e_wt_cl <- 1 + (-0.313)` for a",
-          "per-kg source exponent of -0.313, so `e_<cov>_<param>` is the",
+          "Write the power term as `(COV / ref)^cov_<cov>_<param>` and fold the",
+          "offset into the value in ini(), e.g. `cov_wt_cl <- 1 + (-0.313)` for a",
+          "per-kg source exponent of -0.313, so `cov_<cov>_<param>` is the",
           "exponent on the parameter as it is everywhere else in the library.",
           "`COV * (COV / ref)^(e - 1)` is accepted: it equals",
           "`ref * (COV / ref)^e`."

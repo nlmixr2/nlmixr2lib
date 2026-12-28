@@ -106,13 +106,13 @@ Related references:
     # If F1 was fixed to 1: lfdepot <- fixed(log(1)); label("Bioavailability (fraction)") # <source location>
 
     # Allometric / maturation parameters (if applicable)
-    # Estimated:           e_wt_cl <- <value>; label("Allometric exponent on CL (unitless)")
-    # Fixed at canonical:  e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")
-    e_wt_cl <- <value>; label("Allometric exponent on CL (unitless)")  # <source location>
+    # Estimated:           cov_wt_cl <- <value>; label("Allometric exponent on CL (unitless)")
+    # Fixed at canonical:  cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless)")
+    cov_wt_cl <- <value>; label("Allometric exponent on CL (unitless)")  # <source location>
 
     # Covariate effects — one per covariate/parameter combination
     # Wrap in fixed() if the paper held this coefficient constant.
-    e_<cov>_<param> <- <value>; label("<Effect of <cov> on <param>> (<unit>)")  # <source location>
+    cov_<cov>_<param> <- <value>; label("<Effect of <cov> on <param>> (<unit>)")  # <source location>
 
     # IIV — eta + transformed parameter name. Use a block for correlated IIV.
     # Use ~ fixed(<var>) for IIVs the paper held constant from a prior publication.
@@ -144,12 +144,12 @@ Related references:
 
     # 1. Derived terms
     # maturation_cl <- 1 - (1 - beta_cl) * exp(-age_term * log(2) / t50_cl)
-    # race_cl       <- 1 + e_race_black_cl * RACE_BLACK
+    # race_cl       <- 1 + cov_race_black_cl * RACE_BLACK
 
     # 2. Individual parameters
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / <ref_wt>)^e_wt_cl  # * maturation_cl * race_cl ...
-    vc <- exp(lvc + etalvc) * (WT / <ref_wt>)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / <ref_wt>)^cov_wt_cl  # * maturation_cl * race_cl ...
+    vc <- exp(lvc + etalvc) * (WT / <ref_wt>)^cov_wt_vc_vp
 
     # 3. Micro-constants (if using explicit ODEs)
     kel <- cl / vc
@@ -178,10 +178,10 @@ Related references:
   ```r
   model({
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (WT / <ref_wt>)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / <ref_wt>)^e_wt_vc_vp
-    vp <- exp(lvp) * (WT / <ref_wt>)^e_wt_vc_vp
-    q  <- exp(lq)  * (WT / <ref_wt>)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / <ref_wt>)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / <ref_wt>)^cov_wt_vc_vp
+    vp <- exp(lvp) * (WT / <ref_wt>)^cov_wt_vc_vp
+    q  <- exp(lq)  * (WT / <ref_wt>)^cov_wt_cl
     Cc <- linCmt()
     Cc ~ prop(propSd)
   })

@@ -794,7 +794,7 @@ test_that("a normalising constant held in a named variable is found", {
     neg <- -2
     twice <- 1
     twice <- 2
-    cl <- exp(lcl) * (1 + e_wt * (WT - ref_wt)) * (AGE - twice)
+    cl <- exp(lcl) * (1 + cov_wt * (WT - ref_wt)) * (AGE - twice)
   })
   # `twice` has no single value, so it is left out.
   expect_identical(.probeConstantAssignments(body), c(ref_wt = 88, neg = -2))

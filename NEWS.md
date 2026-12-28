@@ -2,6 +2,17 @@
 
 # development version
 
+- Covariate-effect parameters are now named `cov_<covariate>_<parameter>`
+  (`cov_wt_cl`) instead of `e_<covariate>_<parameter>` (`e_wt_cl`), in every
+  model, article and naming register. rxode2 model piping takes a new name that
+  starts with `cov` for an estimated parameter but took one that starts with
+  `e_` for a data column, so adding a covariate effect by piping silently made
+  it a covariate. The prefixed forms follow: `le_` is `lcov_` and `etae_` is
+  `etacov_`. Code that names these parameters, such as `ini(e_wt_cl = 0.75)`,
+  needs updating. `checkModelConventions()` reports the retired prefix as an
+  error, and `data-raw/rename-covariate-effect-prefix.R` renames the models of
+  an open branch.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

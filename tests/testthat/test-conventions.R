@@ -202,16 +202,16 @@ test_that(".classifyCovEffect assigns every third-token category", {
   # existing one) changes one of these exact values.
   conv <- nlmixr2lib:::.nlmixr2libConventions()
   f <- function(nm) nlmixr2lib:::.classifyCovEffect(nm, conv)
-  expect_equal(f("e_wt_cl"), "two_token")
-  expect_equal(f("e_wt_cl_mmae"), "metabolite")
-  expect_equal(f("e_wt_cl_renal"), "component")
-  expect_equal(f("e_wt_cl_q"), "shared")
-  expect_equal(f("e_wt_cl_bdecoef"), "bde")
-  expect_equal(f("e_wt_cl_bdeexp"), "bde")
-  expect_equal(f("e_wt_cl_notatoken"), "unknown")
+  expect_equal(f("cov_wt_cl"), "two_token")
+  expect_equal(f("cov_wt_cl_mmae"), "metabolite")
+  expect_equal(f("cov_wt_cl_renal"), "component")
+  expect_equal(f("cov_wt_cl_q"), "shared")
+  expect_equal(f("cov_wt_cl_bdecoef"), "bde")
+  expect_equal(f("cov_wt_cl_bdeexp"), "bde")
+  expect_equal(f("cov_wt_cl_notatoken"), "unknown")
   # Not covariate-effect names at all.
   expect_equal(f("lcl"), NA_character_)
-  expect_equal(f("e_wt"), NA_character_)
+  expect_equal(f("cov_wt"), NA_character_)
 })
 
 test_that("BDE shape tokens are disjoint from the other third-token sets", {
@@ -336,7 +336,7 @@ test_that(".parseStratifiedName reads every stratifier's levels", {
   expect_equal(f("lcl_study2b")[["stratifier"]], "study")
   expect_equal(f("lcl_phase12")[["stratifier"]], "study")
   # covariate effect as stem
-  expect_equal(f("e_wt_cl_iv")[c("stem", "level")], c(stem = "e_wt_cl", level = "iv"))
+  expect_equal(f("cov_wt_cl_iv")[c("stem", "level")], c(stem = "cov_wt_cl", level = "iv"))
   # residual error
   expect_equal(
     f("propSd_Cc_iv"),
@@ -488,8 +488,8 @@ test_that("stratum levels are disjoint from metabolite suffixes and CL component
 
 test_that(".classifyCovEffect classifies a stratum-suffixed effect", {
   conv <- nlmixr2lib:::.nlmixr2libConventions()
-  expect_equal(nlmixr2lib:::.classifyCovEffect("e_wt_cl_female", conv), "stratum")
-  expect_equal(nlmixr2lib:::.classifyCovEffect("e_wt_cl_xyz", conv), "unknown")
+  expect_equal(nlmixr2lib:::.classifyCovEffect("cov_wt_cl_female", conv), "stratum")
+  expect_equal(nlmixr2lib:::.classifyCovEffect("cov_wt_cl_xyz", conv), "unknown")
 })
 
 test_that("the covariate register's pattern entries are compiled and matched", {

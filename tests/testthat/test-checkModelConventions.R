@@ -428,11 +428,11 @@ test_that("a covariate alias without declared source_name produces a warning", {
     ini({
       lcl <- 1; label("a")
       lvc <- 1; label("b")
-      e_ada_cl <- 0.5; label("c")
+      cov_ada_cl <- 0.5; label("c")
       propSd <- 0.1; label("d")
     })
     model({
-      cl <- exp(lcl) * exp(e_ada_cl * ADA)
+      cl <- exp(lcl) * exp(cov_ada_cl * ADA)
       vc <- exp(lvc)
       kel <- cl / vc
       d/dt(central) <- -kel * central
@@ -457,11 +457,11 @@ test_that("declared alias via source_name produces no alias warning", {
     ini({
       lcl <- 1; label("a")
       lvc <- 1; label("b")
-      e_ada_cl <- 0.5; label("c")
+      cov_ada_cl <- 0.5; label("c")
       propSd <- 0.1; label("d")
     })
     model({
-      cl <- exp(lcl) * exp(e_ada_cl * ADA_POS)
+      cl <- exp(lcl) * exp(cov_ada_cl * ADA_POS)
       vc <- exp(lvc)
       kel <- cl / vc
       d/dt(central) <- -kel * central
@@ -675,11 +675,11 @@ test_that("a scope-general canonical covariate produces no scope warning in any 
     ini({
       lcl <- 1; label("a")
       lvc <- 1; label("b")
-      e_crp_cl <- 0.05; label("c")
+      cov_crp_cl <- 0.05; label("c")
       propSd <- 0.1; label("d")
     })
     model({
-      cl <- exp(lcl) * (CRP / 5)^e_crp_cl
+      cl <- exp(lcl) * (CRP / 5)^cov_crp_cl
       vc <- exp(lvc)
       kel <- cl / vc
       d/dt(central) <- -kel * central
@@ -706,11 +706,11 @@ test_that("a scope-specific canonical covariate in an unapproved model raises a 
     ini({
       lcl <- 1; label("a")
       lvc <- 1; label("b")
-      e_dp2_cl <- 1.3; label("c")
+      cov_dp2_cl <- 1.3; label("c")
       propSd <- 0.1; label("d")
     })
     model({
-      cl <- exp(lcl) * e_dp2_cl^FORM_DP2
+      cl <- exp(lcl) * cov_dp2_cl^FORM_DP2
       vc <- exp(lvc)
       kel <- cl / vc
       d/dt(central) <- -kel * central
@@ -974,7 +974,7 @@ test_that("proper-lumped states and a second organ deep pool are canonical", {
   expect_false(nlmixr2lib:::.matchesCompartment("gut_deep3", conv))
 })
 
-test_that("shared-exponent covariate effects (e_<cov>_<param1>_<param2>) are accepted", {
+test_that("shared-exponent covariate effects (cov_<cov>_<param1>_<param2>) are accepted", {
   good <- function() {
     description <- "Shared allometric exponent"
     reference <- "R"
@@ -987,15 +987,15 @@ test_that("shared-exponent covariate effects (e_<cov>_<param1>_<param2>) are acc
       lvc <- 1; label("Vc (L)")
       lq  <- 1; label("Q  (L/day)")
       lvp <- 1; label("Vp (L)")
-      e_wt_cl_q  <- 0.75; label("Shared WT exponent on CL and Q (unitless)")
-      e_wt_vc_vp <- 1.0;  label("Shared WT exponent on Vc and Vp (unitless)")
+      cov_wt_cl_q  <- 0.75; label("Shared WT exponent on CL and Q (unitless)")
+      cov_wt_vc_vp <- 1.0;  label("Shared WT exponent on Vc and Vp (unitless)")
       propSd <- 0.1; label("Proportional residual error (fraction)")
     })
     model({
-      cl <- exp(lcl) * (WT / 70)^e_wt_cl_q
-      vc <- exp(lvc) * (WT / 70)^e_wt_vc_vp
-      q  <- exp(lq)  * (WT / 70)^e_wt_cl_q
-      vp <- exp(lvp) * (WT / 70)^e_wt_vc_vp
+      cl <- exp(lcl) * (WT / 70)^cov_wt_cl_q
+      vc <- exp(lvc) * (WT / 70)^cov_wt_vc_vp
+      q  <- exp(lq)  * (WT / 70)^cov_wt_cl_q
+      vp <- exp(lvp) * (WT / 70)^cov_wt_vc_vp
       kel <- cl / vc
       k12 <- q  / vc
       k21 <- q  / vp
@@ -1012,7 +1012,7 @@ test_that("shared-exponent covariate effects (e_<cov>_<param1>_<param2>) are acc
   expect_equal(nrow(naming), 0)
 })
 
-test_that("multi-component CL covariate effects (e_<cov>_cl_ss, e_<cov>_cl_time) are accepted", {
+test_that("multi-component CL covariate effects (cov_<cov>_cl_ss, cov_<cov>_cl_time) are accepted", {
   good <- function() {
     description <- "Time-varying CL"
     reference <- "R"
@@ -1024,13 +1024,13 @@ test_that("multi-component CL covariate effects (e_<cov>_cl_ss, e_<cov>_cl_time)
       lcl_ss <- 1;   label("Steady-state CL (L/day)")
       lcl_time <- 1; label("Time-varying CL (L/day)")
       lvc <- 1;      label("Vc (L)")
-      e_wt_cl_ss   <- 0.75; label("WT exponent on CL_ss (unitless)")
-      e_wt_cl_time <- 0.5;  label("WT exponent on CL_time (unitless)")
+      cov_wt_cl_ss   <- 0.75; label("WT exponent on CL_ss (unitless)")
+      cov_wt_cl_time <- 0.5;  label("WT exponent on CL_time (unitless)")
       propSd <- 0.1; label("Proportional residual error (fraction)")
     })
     model({
-      cl_ss   <- exp(lcl_ss)   * (WT / 70)^e_wt_cl_ss
-      cl_time <- exp(lcl_time) * (WT / 70)^e_wt_cl_time
+      cl_ss   <- exp(lcl_ss)   * (WT / 70)^cov_wt_cl_ss
+      cl_time <- exp(lcl_time) * (WT / 70)^cov_wt_cl_time
       vc <- exp(lvc)
       d/dt(central) <- -(cl_ss + cl_time * exp(-0.1 * t)) / vc * central
       Cc <- central / vc
@@ -1133,14 +1133,14 @@ test_that("deprecated covariate-effect suffixes are flagged with rename suggesti
     ini({
       lcl <- 1; label("a (L/day)")
       lvc <- 1; label("b (L)")
-      e_wt_v   <- 1.0; label("c1 (unitless)")
-      e_wt_clq <- 0.75; label("c2 (unitless)")
-      e_wt_vss <- 1.0; label("c3 (unitless)")
+      cov_wt_v   <- 1.0; label("c1 (unitless)")
+      cov_wt_clq <- 0.75; label("c2 (unitless)")
+      cov_wt_vss <- 1.0; label("c3 (unitless)")
       propSd <- 0.1; label("d (fraction)")
     })
     model({
-      cl <- exp(lcl) * (WT / 70)^e_wt_clq
-      vc <- exp(lvc) * (WT / 70)^e_wt_v * (WT / 70)^e_wt_vss
+      cl <- exp(lcl) * (WT / 70)^cov_wt_clq
+      vc <- exp(lvc) * (WT / 70)^cov_wt_v * (WT / 70)^cov_wt_vss
       d/dt(central) <- -cl / vc * central
       Cc <- central / vc
       Cc ~ prop(propSd)
@@ -1148,15 +1148,15 @@ test_that("deprecated covariate-effect suffixes are flagged with rename suggesti
   }
   res <- suppressWarnings(checkModelConventions(bad, verbose = FALSE))
   dep <- res[res$category == "deprecated_names", ]
-  expect_true("e_wt_v" %in% dep$name)
-  expect_true("e_wt_clq" %in% dep$name)
-  expect_true("e_wt_vss" %in% dep$name)
-  expect_match(dep$suggestion[dep$name == "e_wt_v"], "vc")
-  expect_match(dep$suggestion[dep$name == "e_wt_clq"], "cl_q")
-  expect_match(dep$suggestion[dep$name == "e_wt_vss"], "vc_vp")
+  expect_true("cov_wt_v" %in% dep$name)
+  expect_true("cov_wt_clq" %in% dep$name)
+  expect_true("cov_wt_vss" %in% dep$name)
+  expect_match(dep$suggestion[dep$name == "cov_wt_v"], "vc")
+  expect_match(dep$suggestion[dep$name == "cov_wt_clq"], "cl_q")
+  expect_match(dep$suggestion[dep$name == "cov_wt_vss"], "vc_vp")
 })
 
-test_that("reversed-order covariate effects (e_<param>_<cov>) are flagged", {
+test_that("reversed-order covariate effects (cov_<param>_<cov>) are flagged", {
   bad <- function() {
     description <- "A"
     reference <- "R"
@@ -1167,11 +1167,11 @@ test_that("reversed-order covariate effects (e_<param>_<cov>) are flagged", {
     ini({
       lcl <- 1; label("a (L/day)")
       lvc <- 1; label("b (L)")
-      e_cl_wt <- 0.75; label("c (unitless)")
+      cov_cl_wt <- 0.75; label("c (unitless)")
       propSd <- 0.1; label("d (fraction)")
     })
     model({
-      cl <- exp(lcl) * (WT / 70)^e_cl_wt
+      cl <- exp(lcl) * (WT / 70)^cov_cl_wt
       vc <- exp(lvc)
       d/dt(central) <- -cl / vc * central
       Cc <- central / vc
@@ -1179,7 +1179,7 @@ test_that("reversed-order covariate effects (e_<param>_<cov>) are flagged", {
     })
   }
   res <- suppressWarnings(checkModelConventions(bad, verbose = FALSE))
-  dep <- res[res$category == "deprecated_names" & res$name == "e_cl_wt", ]
+  dep <- res[res$category == "deprecated_names" & res$name == "cov_cl_wt", ]
   expect_equal(nrow(dep), 1)
   expect_match(dep$message, "reversed-order")
 })
@@ -1397,7 +1397,7 @@ test_that("retired parameter names are flagged as errors with the replacement", 
   hit <- res[res$name == "allo_cl" & res$category == "deprecated_names", ]
   expect_equal(nrow(hit), 1L)
   expect_equal(hit$severity, "error")
-  expect_match(hit$suggestion, "e_wt_cl", fixed = TRUE)
+  expect_match(hit$suggestion, "cov_wt_cl", fixed = TRUE)
 })
 
 test_that("every renamedParameters entry maps to a different, non-empty name", {
@@ -1437,11 +1437,11 @@ test_that("a label claiming a value is fixed while fix is FALSE is flagged", {
     ini({
       lcl <- 1;   label("Clearance (CL, L/day)")
       lvc <- 1;   label("Central volume (Vc, L)")
-      e_wt_cl <- 0.75; label("Allometric exponent on CL (unitless; FIXED)")
+      cov_wt_cl <- 0.75; label("Allometric exponent on CL (unitless; FIXED)")
       propSd <- 0.1; label("Proportional residual error (fraction)")
     })
     model({
-      cl <- exp(lcl) * (WT / 70)^e_wt_cl
+      cl <- exp(lcl) * (WT / 70)^cov_wt_cl
       vc <- exp(lvc)
       d/dt(central) <- -cl / vc * central
       Cc <- central / vc
@@ -1451,7 +1451,7 @@ test_that("a label claiming a value is fixed while fix is FALSE is flagged", {
   res <- suppressWarnings(checkModelConventions(claims, verbose = FALSE))
   hit <- res[res$category == "fixed_label_disagreement", ]
   expect_equal(nrow(hit), 1L)
-  expect_equal(hit$name, "e_wt_cl")
+  expect_equal(hit$name, "cov_wt_cl")
   expect_equal(hit$severity, "error")
 })
 
@@ -1463,11 +1463,11 @@ test_that("wrapping the same parameter in fixed() clears the disagreement", {
     ini({
       lcl <- 1;   label("Clearance (CL, L/day)")
       lvc <- 1;   label("Central volume (Vc, L)")
-      e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless; FIXED)")
+      cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless; FIXED)")
       propSd <- 0.1; label("Proportional residual error (fraction)")
     })
     model({
-      cl <- exp(lcl) * (WT / 70)^e_wt_cl
+      cl <- exp(lcl) * (WT / 70)^cov_wt_cl
       vc <- exp(lvc)
       d/dt(central) <- -cl / vc * central
       Cc <- central / vc
@@ -1487,11 +1487,11 @@ test_that("a plain label on an estimated parameter is not flagged", {
     ini({
       lcl <- 1;   label("Clearance (CL, L/day)")
       lvc <- 1;   label("Central volume (Vc, L)")
-      e_wt_cl <- 0.75; label("Allometric exponent on CL (unitless)")
+      cov_wt_cl <- 0.75; label("Allometric exponent on CL (unitless)")
       propSd <- 0.1; label("Proportional residual error (fraction)")
     })
     model({
-      cl <- exp(lcl) * (WT / 70)^e_wt_cl
+      cl <- exp(lcl) * (WT / 70)^cov_wt_cl
       vc <- exp(lvc)
       d/dt(central) <- -cl / vc * central
       Cc <- central / vc
@@ -1966,7 +1966,7 @@ test_that("a per-dosing-day compounded clearance with a paper-style name is flag
 })
 
 test_that("a linear-in-time clearance with a covariate-style slope name is flagged", {
-  # `e_t_cl` reads as a covariate effect of a column named `t`; the linear form
+  # `cov_t_cl` reads as a covariate effect of a column named `t`; the linear form
   # must use `cl_time_slope` so it can be found by name.
   covariateStyle <- function() {
     description <- "A"
@@ -1975,11 +1975,11 @@ test_that("a linear-in-time clearance with a covariate-style slope name is flagg
     ini({
       lcl <- 1;        label("Clearance at the start of treatment (CL, L/h)")
       lvc <- 1;        label("Central volume (Vc, L)")
-      e_t_cl <- 0.002; label("Fractional increase in CL per hour (1/h)")
+      cov_t_cl <- 0.002; label("Fractional increase in CL per hour (1/h)")
       propSd <- 0.1;   label("Proportional residual error (fraction)")
     })
     model({
-      cl <- exp(lcl) * (1 + e_t_cl * t)
+      cl <- exp(lcl) * (1 + cov_t_cl * t)
       vc <- exp(lvc)
       d/dt(central) <- -cl / vc * central
       Cc <- central / vc
@@ -2072,11 +2072,11 @@ test_that("a label repeating what fixed() already states is flagged", {
     ini({
       lcl <- 1; label("Clearance (CL, L/day)")
       lvc <- 1; label("Central volume (Vc, L)")
-      e_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless; fixed)")
+      cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL (unitless; fixed)")
       propSd <- 0.1; label("Proportional residual error (fraction)")
     })
     model({
-      cl <- exp(lcl) * (WT / 70)^e_wt_cl
+      cl <- exp(lcl) * (WT / 70)^cov_wt_cl
       vc <- exp(lvc)
       d/dt(central) <- -cl / vc * central
       Cc <- central / vc
@@ -2086,7 +2086,7 @@ test_that("a label repeating what fixed() already states is flagged", {
   res <- suppressWarnings(checkModelConventions(redundant, verbose = FALSE))
   hit <- res[res$category == "fixed_label_redundant", ]
   expect_equal(nrow(hit), 1L)
-  expect_equal(hit$name, "e_wt_cl")
+  expect_equal(hit$name, "cov_wt_cl")
   expect_equal(hit$severity, "error")
 })
 
@@ -2914,7 +2914,7 @@ test_that("shapes that merely resemble an inverse logit are NOT detected", {
     # a typical value over a logistic factor -- SchaedeliStark 2024 balovaptan
     # divides CL exactly this way; the exp() arguments differ
     "exp(a)/(1 + exp(b))",
-    "exp(lcl + etalcl)/(1 + exp(e_age_cl * (age50_cl - AGE)))",
+    "exp(lcl + etalcl)/(1 + exp(cov_age_cl * (age50_cl - AGE)))",
     # ordinary division
     "exp(x)/vc",
     "central/vc"
@@ -2986,12 +2986,12 @@ test_that("a logistic DIVISOR is left alone even though it looks similar", {
     ini({
       lcl <- 1;   label("Clearance (CL, L/day)")
       lvc <- 1;   label("Central volume (Vc, L)")
-      e_age_cl <- 0.1; label("Logistic age slope on CL (per year)")
+      cov_age_cl <- 0.1; label("Logistic age slope on CL (per year)")
       age50_cl <- 40;  label("Age at half the CL effect (year)")
       propSd <- 0.1; label("Proportional residual error (fraction)")
     })
     model({
-      cl <- exp(lcl) / (1 + exp(e_age_cl * (age50_cl - AGE)))
+      cl <- exp(lcl) / (1 + exp(cov_age_cl * (age50_cl - AGE)))
       vc <- exp(lvc)
       d/dt(central) <- -cl / vc * central
       Cc <- central / vc
@@ -3022,10 +3022,10 @@ test_that("no shipped model spells an inverse logit by hand", {
 
 # Covariate exponent with a numeric offset ----------------------------------
 #
-# `e_<cov>_<param>` must be the exponent on the parameter itself. The negative
+# `cov_<cov>_<param>` must be the exponent on the parameter itself. The negative
 # cases matter as much as the positive ones: the Redhi form
 # `WT * (WT / ref)^(e - 1)` equals `ref * (WT / ref)^e`, and a covariate effect
-# used as a BASE, `e_sexm_cl^(1 - SEXF)`, is not an exponent at all.
+# used as a BASE, `cov_sexm_cl^(1 - SEXF)`, is not an exponent at all.
 
 .offsetExponentParams <- function(txt) {
   vapply(nlmixr2lib:::.offsetExponentOffenders(str2lang(txt)), function(h) h$param, character(1))
@@ -3033,22 +3033,22 @@ test_that("no shipped model spells an inverse logit by hand", {
 
 test_that("offset exponents on a covariate effect are detected", {
   cases <- c(
-    "cl <- exp(lcl) * (WT / 65)^(1 + e_wt_cl)" = "e_wt_cl",
-    "cl <- exp(lcl) * (WT / 65)^(e_wt_cl + 1)" = "e_wt_cl",
-    "cl <- exp(lcl) * (WT / 65)^(1 - e_wt_cl)" = "e_wt_cl",
-    "cl <- exp(lcl) * (WT / 65)^(0.75 + e_wt_cl)" = "e_wt_cl",
-    "cl <- exp(lcl) * (WT / 65)^(-1 + e_wt_cl)" = "e_wt_cl",
-    "cl <- exp(lcl) * (WT / 65)^((1 + e_wt_cl))" = "e_wt_cl",
-    "cl <- exp(lcl) * (WT / 65)**(1 + e_wt_cl)" = "e_wt_cl",
-    "vc <- (WT / 65)^(1 + e_wt_vc)" = "e_wt_vc",
+    "cl <- exp(lcl) * (WT / 65)^(1 + cov_wt_cl)" = "cov_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^(cov_wt_cl + 1)" = "cov_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^(1 - cov_wt_cl)" = "cov_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^(0.75 + cov_wt_cl)" = "cov_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^(-1 + cov_wt_cl)" = "cov_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^((1 + cov_wt_cl))" = "cov_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)**(1 + cov_wt_cl)" = "cov_wt_cl",
+    "vc <- (WT / 65)^(1 + cov_wt_vc)" = "cov_wt_vc",
     # the -1 form WITHOUT the compensating covariate factor
-    "cl <- exp(lcl) * (WT / 72.4)^(e_wt_cl - 1)" = "e_wt_cl",
+    "cl <- exp(lcl) * (WT / 72.4)^(cov_wt_cl - 1)" = "cov_wt_cl",
     # a different covariate as the factor does not cancel the offset
-    "cl <- exp(lcl) * AGE * (WT / 72.4)^(e_wt_cl - 1)" = "e_wt_cl",
+    "cl <- exp(lcl) * AGE * (WT / 72.4)^(cov_wt_cl - 1)" = "cov_wt_cl",
     # the +1 form is not cancelled by a covariate factor
-    "cl <- exp(lcl) * WT * (WT / 72.4)^(e_wt_cl + 1)" = "e_wt_cl",
+    "cl <- exp(lcl) * WT * (WT / 72.4)^(cov_wt_cl + 1)" = "cov_wt_cl",
     # nested inside another call
-    "cl <- exp(lcl + etalcl) * exp(log(WT / 65) * 1) * ((WT / 65)^(1 + e_wt_cl))" = "e_wt_cl"
+    "cl <- exp(lcl + etalcl) * exp(log(WT / 65) * 1) * ((WT / 65)^(1 + cov_wt_cl))" = "cov_wt_cl"
   )
   for (txt in names(cases)) {
     expect_equal(.offsetExponentParams(txt), cases[[txt]], info = txt)
@@ -3058,21 +3058,21 @@ test_that("offset exponents on a covariate effect are detected", {
 test_that("covariate power terms that are not offset exponents are NOT detected", {
   cases <- c(
     # ordinary power on the parameter
-    "cl <- exp(lcl) * (WT / 65)^e_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^cov_wt_cl",
     # Redhi 2026 berzosertib: WT * (WT / ref)^(e - 1) == ref * (WT / ref)^e
-    "cl <- exp(lcl + etalcl) * WT * (WT / 72.4)^(e_wt_cl - 1)",
-    "cl <- WT * (WT / 72.4)^(e_wt_cl - 1) * exp(lcl + etalcl)",
-    "cl <- exp(lcl) * (WT * (WT / 72.4)^(e_wt_cl - 1))",
-    "cl <- exp(lcl) * WT * (WT / 72.4)^(-1 + e_wt_cl)",
+    "cl <- exp(lcl + etalcl) * WT * (WT / 72.4)^(cov_wt_cl - 1)",
+    "cl <- WT * (WT / 72.4)^(cov_wt_cl - 1) * exp(lcl + etalcl)",
+    "cl <- exp(lcl) * (WT * (WT / 72.4)^(cov_wt_cl - 1))",
+    "cl <- exp(lcl) * WT * (WT / 72.4)^(-1 + cov_wt_cl)",
     # a covariate effect as the BASE of a power (Gibiansky 2022, Yao 2018)
-    "cl <- exp(lcl) * e_sexm_cl^(1 - SEXF)",
-    "cl <- exp(lcl) * e_race_cl^(1 - RACE_WHITE)",
+    "cl <- exp(lcl) * cov_sexm_cl^(1 - SEXF)",
+    "cl <- exp(lcl) * cov_race_cl^(1 - RACE_WHITE)",
     # an offset on something that is not a covariate effect
     "x <- (WT / 65)^(1 + hill)",
     "x <- 1.2^(1 - alpha)",
     # an exponent that is a sum of two effects, or a slope on a covariate
-    "cl <- exp(lcl) * (WT / 65)^(e_wt_cl + e_wt_cl_ped)",
-    "cl <- exp(lcl) * (WT / 65)^(1 + e_wt_cl * PED)"
+    "cl <- exp(lcl) * (WT / 65)^(cov_wt_cl + cov_wt_cl_ped)",
+    "cl <- exp(lcl) * (WT / 65)^(1 + cov_wt_cl * PED)"
   )
   for (txt in cases) {
     expect_equal(.offsetExponentParams(txt), character(0), info = txt)
@@ -3087,11 +3087,11 @@ test_that("a model with an offset covariate exponent is an error", {
     ini({
       lcl <- 1;   label("Clearance (CL, L/day)")
       lvc <- 1;   label("Central volume (Vc, L)")
-      e_wt_cl <- -0.313; label("Power exponent of body weight on per-kg CL (unitless)")
+      cov_wt_cl <- -0.313; label("Power exponent of body weight on per-kg CL (unitless)")
       propSd <- 0.1; label("Proportional residual error (fraction)")
     })
     model({
-      cl <- exp(lcl) * (WT / 65)^(1 + e_wt_cl)
+      cl <- exp(lcl) * (WT / 65)^(1 + cov_wt_cl)
       vc <- exp(lvc)
       d/dt(central) <- -cl / vc * central
       Cc <- central / vc
@@ -3102,9 +3102,9 @@ test_that("a model with an offset covariate exponent is an error", {
   hit <- res[res$category == "offset_covariate_exponent", ]
   expect_equal(nrow(hit), 1L)
   expect_equal(hit$severity[[1]], "error")
-  expect_equal(hit$name[[1]], "e_wt_cl")
-  expect_true(grepl("(WT/65)^(1 + e_wt_cl)", hit$message[[1]], fixed = TRUE))
-  expect_true(grepl("e_wt_cl <- 1 + (-0.313)", hit$suggestion[[1]], fixed = TRUE))
+  expect_equal(hit$name[[1]], "cov_wt_cl")
+  expect_true(grepl("(WT/65)^(1 + cov_wt_cl)", hit$message[[1]], fixed = TRUE))
+  expect_true(grepl("cov_wt_cl <- 1 + (-0.313)", hit$suggestion[[1]], fixed = TRUE))
 })
 
 test_that("the Redhi form and a plain exponent raise no offset issue", {
@@ -3115,13 +3115,13 @@ test_that("the Redhi form and a plain exponent raise no offset issue", {
     ini({
       lcl <- 1;   label("Clearance (CL, L/day)")
       lvc <- 1;   label("Central volume (Vc, L)")
-      e_wt_cl <- 0.75; label("Power exponent of body weight on CL (unitless)")
-      e_wt_vc <- 1 + (-0.233); label("Power exponent of body weight on Vc (unitless)")
+      cov_wt_cl <- 0.75; label("Power exponent of body weight on CL (unitless)")
+      cov_wt_vc <- 1 + (-0.233); label("Power exponent of body weight on Vc (unitless)")
       propSd <- 0.1; label("Proportional residual error (fraction)")
     })
     model({
-      cl <- exp(lcl) * WT * (WT / 72.4)^(e_wt_cl - 1)
-      vc <- exp(lvc) * (WT / 65)^e_wt_vc
+      cl <- exp(lcl) * WT * (WT / 72.4)^(cov_wt_cl - 1)
+      vc <- exp(lvc) * (WT / 65)^cov_wt_vc
       d/dt(central) <- -cl / vc * central
       Cc <- central / vc
       Cc ~ prop(propSd)
@@ -3218,11 +3218,11 @@ test_that(".checkCentralConcentrationName fires in BOTH directions", {
       units <- list(time = 'h', dosing = 'mg', concentration = 'mg/L')
       ini({
         logit_ref <- -12.9; label('Logit intercept (unitless logit)')
-        e_auc_hemo_logit <- 0.981; label('Log-odds per unit exposure (mL/(ug*h))')
+        cov_auc_hemo_logit <- 0.981; label('Log-odds per unit exposure (mL/(ug*h))')
         addSd_%s <- fixed(0.001); label('Placeholder additive residual SD')
       })
       model({
-        logit_ep <- logit_ref + e_auc_hemo_logit * AUC_HEMO
+        logit_ep <- logit_ref + cov_auc_hemo_logit * AUC_HEMO
         %s <- expit(logit_ep)
         %s ~ add(addSd_%s)
       })
@@ -3729,7 +3729,7 @@ test_that("a model that cannot be read is reported by the dead-state check", {
     ada$negative_value <- negativeValue
   }
   iniLines <- c(
-    list(quote(lcl <- 1), quote(lvc <- 3), quote(e_ada_cl <- 0.03)),
+    list(quote(lcl <- 1), quote(lvc <- 3), quote(cov_ada_cl <- 0.03)),
     extraIni,
     list(quote(etalcl ~ 0.1), quote(propSd <- 0.1))
   )
@@ -3761,7 +3761,7 @@ test_that("a model that cannot be read is reported by the dead-state check", {
 }
 
 test_that("a titre effect must be neutral at its negative_value", {
-  logForm <- quote(cl <- exp(lcl + etalcl) * (1 + e_ada_cl * log(ADA_TITER)))
+  logForm <- quote(cl <- exp(lcl + etalcl) * (1 + cov_ada_cl * log(ADA_TITER)))
   expect_equal(nrow(.crRefIssues(.crCheckModel(logForm, 1))), 0L)
 
   wrong <- .crRefIssues(.crCheckModel(logForm, 0))
@@ -3773,7 +3773,7 @@ test_that("a titre effect must be neutral at its negative_value", {
   expect_equal(nrow(missing), 1L)
   expect_match(missing$message, "no numeric `negative_value`")
 
-  threshold <- quote(cl <- exp(lcl + etalcl) * (1 + e_ada_cl * (ADA_TITER >= 128)))
+  threshold <- quote(cl <- exp(lcl + etalcl) * (1 + cov_ada_cl * (ADA_TITER >= 128)))
   expect_equal(nrow(.crRefIssues(.crCheckModel(threshold, 0))), 0L)
   expect_equal(nrow(.crRefIssues(.crCheckModel(threshold, 256))), 1L)
 })
@@ -3787,7 +3787,7 @@ test_that("a titre effect switched off by a gate passes at negative_value", {
     extraIni = list(quote(lkdec <- -1)),
     extraModel = list(
       quote(adaOn <- (ADA_TITER > 3)),
-      quote(pool <- adaOn * (3^ADA_TITER / 81)^e_ada_cl),
+      quote(pool <- adaOn * (3^ADA_TITER / 81)^cov_ada_cl),
       quote(koff <- exp(-exp(lkdec) * (ADA_TITER - 4)))
     )
   )
@@ -3795,7 +3795,7 @@ test_that("a titre effect switched off by a gate passes at negative_value", {
 })
 
 test_that("an effect whose reference cannot be read is an error", {
-  f <- .crCheckModel(quote(cl <- exp(lcl + etalcl) * lgamma(ADA_TITER) * e_ada_cl), 0)
+  f <- .crCheckModel(quote(cl <- exp(lcl + etalcl) * lgamma(ADA_TITER) * cov_ada_cl), 0)
   res <- .crRefIssues(f)
   expect_true(any(res$severity == "error" & grepl("cannot be read from the equation", res$message)))
 })
@@ -3887,13 +3887,13 @@ test_that("a covariate whose units carry prose is an error, and the bare unit cl
           label("Clearance (CL, L/day)")
           lvc <- 1
           label("Volume (V, L)")
-          e_pain_cl <- 0.1
+          cov_pain_cl <- 0.1
           label("Effect of pain on CL (unitless)")
           propSd <- 0.1
           label("Proportional residual error (fraction)")
         })
         model({
-          cl <- exp(lcl) * (PAIN / 50)^e_pain_cl
+          cl <- exp(lcl) * (PAIN / 50)^cov_pain_cl
           vc <- exp(lvc)
           kel <- cl / vc
           d / dt(central) <- -kel * central
@@ -4114,7 +4114,7 @@ test_that("registered names and members of registered families pass the registra
     "lrbase_target_cd3_bonemarrow",
     "rpg0_os",
     "lclin_liver",
-    "e_wt_cl",
+    "cov_wt_cl",
     "lcl_female"
   )) {
     expect_equal(nrow(.registrationIssues(nm)), 0L, info = nm)
@@ -4203,7 +4203,7 @@ test_that("a conforming name, or another short form, is not taken for an abbrevi
     "k_recovery_te",
     "kmu",
     "propSd",
-    "e_wt_cl"
+    "cov_wt_cl"
   )
   expect_identical(
     vapply(ok, nlmixr2lib:::.spelledOutParameterName, character(1), USE.NAMES = FALSE),
@@ -4389,7 +4389,7 @@ test_that("unregistered-parameter-names.txt matches the unregistered names the m
 
 # A one-compartment model whose clearance is `clLine`, with one covariateData
 # entry `entry` for covariate `cov`.
-.crEntryModel <- function(clLine, cov, entry, extraIni = list(quote(e_cov <- 0.5))) {
+.crEntryModel <- function(clLine, cov, entry, extraIni = list(quote(cov_eff <- 0.5))) {
   iniLines <- c(list(quote(lcl <- 1), quote(lvc <- 3)), extraIni, list(quote(etalcl ~ 0.1), quote(propSd <- 0.1)))
   modelLines <- list(
     clLine,
@@ -4415,12 +4415,12 @@ test_that("unregistered-parameter-names.txt matches the unregistered names the m
 .crWt <- list(description = "Body weight", units = "kg", type = "continuous")
 
 test_that("an unreadable effect passes only with a no_reference reason, and a readable one must not carry it", {
-  odd <- quote(cl <- exp(lcl + etalcl) * lgamma(WT) * e_cov)
+  odd <- quote(cl <- exp(lcl + etalcl) * lgamma(WT) * cov_eff)
   expect_equal(nrow(.crRefIssues(.crEntryModel(odd, "WT", .crWt))), 1L)
   declared <- c(.crWt, list(no_reference = "Physiological input with no reference."))
   expect_equal(nrow(.crRefIssues(.crEntryModel(odd, "WT", declared))), 0L)
 
-  readable <- quote(cl <- exp(lcl + etalcl) * (WT / 70)^e_cov)
+  readable <- quote(cl <- exp(lcl + etalcl) * (WT / 70)^cov_eff)
   expect_equal(nrow(.crRefIssues(.crEntryModel(readable, "WT", .crWt))), 0L)
   stale <- .crRefIssues(.crEntryModel(readable, "WT", declared))
   expect_equal(nrow(stale), 1L)
@@ -4431,7 +4431,7 @@ test_that("an unreadable effect passes only with a no_reference reason, and a re
 })
 
 test_that("covariateData entries hold only known fields and no stored continuous reference", {
-  readable <- quote(cl <- exp(lcl + etalcl) * (WT / 70)^e_cov)
+  readable <- quote(cl <- exp(lcl + etalcl) * (WT / 70)^cov_eff)
   legacy <- .crRefIssues(.crEntryModel(readable, "WT", c(.crWt, list(reference_value = 70))))
   expect_equal(nrow(legacy), 1L)
   expect_match(legacy$message, "unknown field `reference_value`")
@@ -4451,10 +4451,49 @@ test_that("covariateData entries hold only known fields and no stored continuous
 
 test_that("a covariate that is neither canonical nor an alias does not break the reference check", {
   f <- .crEntryModel(
-    quote(cl <- exp(lcl + etalcl) * (ZZ_NOT_REGISTERED / 70)^e_cov),
+    quote(cl <- exp(lcl + etalcl) * (ZZ_NOT_REGISTERED / 70)^cov_eff),
     "ZZ_NOT_REGISTERED",
     list(description = "Unregistered", units = "kg", type = "continuous")
   )
   expect_no_error(res <- .crRefIssues(f))
   expect_equal(nrow(res), 0L)
+})
+
+test_that("the retired covariate-effect prefix is an error that names the replacement", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  retired <- c(
+    e_wt_cl = "cov_wt_cl",
+    le_wt_cl = "lcov_wt_cl",
+    etae_wt_cl = "etacov_wt_cl",
+    etale_wt_cl = "etalcov_wt_cl"
+  )
+  for (nm in names(retired)) {
+    iss <- nlmixr2lib:::.checkRetiredCovEffectPrefix(nm, conv)
+    expect_equal(iss$severity, "error", info = nm)
+    expect_equal(iss$suggestion, sprintf("Rename to '%s'.", retired[[nm]]), info = nm)
+  }
+  for (nm in c("cov_wt_cl", "lcov_wt_cl", "le0", "emax", "e0", "lec50")) {
+    expect_equal(nrow(nlmixr2lib:::.checkRetiredCovEffectPrefix(nm, conv)), 0L, info = nm)
+  }
+})
+
+test_that("piping recognises a new covariate effect as an estimated parameter", {
+  mod <- function() {
+    ini({
+      lcl <- 1
+      lvc <- 3
+      propSd <- 0.3
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  ui <- suppressMessages(rxode2::rxode2(mod))
+  piped <- suppressMessages(rxode2::model(ui, cl <- exp(lcl) * (WT / 70)^cov_wt_cl))
+  expect_true("cov_wt_cl" %in% piped$iniDf$name)
+  expect_equal(piped$allCovs, "WT")
 })

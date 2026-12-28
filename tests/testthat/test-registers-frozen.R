@@ -76,6 +76,8 @@ test_that("every markdown entry still has a YAML entry, so nothing was stranded"
       USE.NAMES = FALSE
     )
     first <- first[grepl("^[A-Za-z0-9_][A-Za-z0-9_]*$", first)]
+    # The frozen markdown still spells covariate effects `e_<cov>_<param>`.
+    first <- sub("^((eta)?l?)e_", "\\1cov_", first)
     expect_identical(
       sort(setdiff(first, registered)),
       character(0),
