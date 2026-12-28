@@ -292,6 +292,10 @@ conc_obj_dact <- PKNCA::PKNCAconc(
   timeu   = "hr"
 )
 
+# DACT reaches its formation Tmax around 6 h (typical elimination half-life
+# 5.4 h), so 6-12 h multiple-dose intervals do not provide an evaluable
+# terminal phase for NCA half-life; DACT half-life is compared analytically
+# from log(2) * V_dact / CL_dact in the table below.
 intervals_dact <- data.frame(
   start      = 0,
   end        = c(12, 8, 6, 12),
@@ -300,7 +304,7 @@ intervals_dact <- data.frame(
   cmax       = TRUE,
   tmax       = TRUE,
   auclast    = TRUE,
-  half.life  = TRUE
+  half.life  = FALSE
 )
 
 nca_dact <- PKNCA::pk.nca(

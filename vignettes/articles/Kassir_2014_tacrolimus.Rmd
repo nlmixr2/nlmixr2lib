@@ -110,8 +110,10 @@ make_cohort <- function(n, wt,
                         id_offset = 0L) {
   per_dose <- dose_mg_per_kg_per_day * wt / 2
   dose_times <- seq(from = 0, by = 12, length.out = n_days * 2)
-  obs_times  <- sort(unique(c(seq(0, n_days * 24, by = 0.5),
-                              dose_times + c(0.25, 0.5, 1, 1.5, 2, 3, 4, 8))))
+  obs_times  <- sort(unique(c(
+    seq(0, n_days * 24, by = 0.5),
+    as.numeric(outer(dose_times, c(0.25, 0.5, 1, 1.5, 2, 3, 4, 8), "+"))
+  )))
 
   per_subject <- function(i) {
     id_i  <- id_offset + i

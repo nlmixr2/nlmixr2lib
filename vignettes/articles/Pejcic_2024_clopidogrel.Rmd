@@ -438,7 +438,10 @@ PKNCA block, and each is run twice -- once on the individual-prediction scale
 paper's proportional residual error). The published means are means of
 *observed* subject Cmax values, so the observed-data scale is the like-for-like
 comparator; the individual-prediction scale is shown alongside to make the size
-of the residual-error contribution visible.
+of the residual-error contribution visible. Tiny negative ODE solver noise in
+`ipredSim` and occasional negative draws from the linear-scale proportional
+residual error (`sim`) are floored at `0` before PKNCA (with pre-dose `time = 0`
+set to `0`) so the sampling time grid remains intact.
 
 ```{r pknca-data}
 nca_times <- sim |>
@@ -451,8 +454,11 @@ nca_long <- sim |>
   semi_join(nca_times, by = c("study", "time")) |>
   select(id, time, arm, study, analyte, ipredSim, sim) |>
   tidyr::pivot_longer(c(ipredSim, sim), names_to = "scale", values_to = "Cc") |>
-  mutate(scale = if_else(scale == "ipredSim",
-                         "Individual prediction", "With residual error")) |>
+  mutate(
+    scale = if_else(scale == "ipredSim",
+                    "Individual prediction", "With residual error"),
+    Cc = if_else(time == 0, 0, pmax(Cc, 0))
+  ) |>
   filter(!is.na(Cc))
 
 # Guarantee a time = 0 row per profile; pre-dose concentration is zero for an

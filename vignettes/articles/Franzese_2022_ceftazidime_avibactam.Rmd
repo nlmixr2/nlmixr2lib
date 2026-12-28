@@ -119,6 +119,9 @@ baseCov <- data.frame(
   STUDY_CAZAVI_PED_PHASE2 = 0
 )
 
+uiCazTyp <- rxode2::zeroRe(uiCaz)
+uiAviTyp <- rxode2::zeroRe(uiAvi)
+
 typicalParams <- function(ui, ...) {
   cov <- baseCov
   ch <- list(...)
@@ -129,58 +132,58 @@ typicalParams <- function(ui, ...) {
     dur = c(2, 0), cmt = "central"
   )
   ev <- cbind(ev, cov[rep(1L, 2L), , drop = FALSE])
-  s <- rxode2::rxSolve(rxode2::zeroRe(ui), ev, returnType = "data.frame")
+  s <- rxode2::rxSolve(ui, ev, returnType = "data.frame")
   c(cl = s$cl[1], vc = s$vc[1], q = s$q[1], vp = s$vp[1])
 }
 
 crefCaz <- 1 / 0.0103036 # CRCL where the ceftazidime spline equals 1
-refCaz <- typicalParams(uiCaz, CRCL = crefCaz)
-refAvi <- typicalParams(uiAvi)
+refCaz <- typicalParams(uiCazTyp, CRCL = crefCaz)
+refAvi <- typicalParams(uiAviTyp)
 emaxWt <- function(wt) wt / (53.5 + wt) * (53.5 + 70) / 70
 
 checks <- tribble(
   ~Check, ~Analyte, ~Model, ~Expected,
   "CL at reference (L/h)", "Ceftazidime", unname(refCaz["cl"]), 7.75,
   "CL, CRCL 300 / CRCL 150 (cap)", "Ceftazidime",
-  unname(typicalParams(uiCaz, CRCL = 300)["cl"] / typicalParams(uiCaz, CRCL = 150)["cl"]), 1,
+  unname(typicalParams(uiCazTyp, CRCL = 300)["cl"] / typicalParams(uiCazTyp, CRCL = 150)["cl"]), 1,
   "CL, CRCL 150 / reference", "Ceftazidime",
-  unname(typicalParams(uiCaz, CRCL = 150)["cl"] / refCaz["cl"]), 0.0103036 * 100 + 0.00125182 * 50,
+  unname(typicalParams(uiCazTyp, CRCL = 150)["cl"] / refCaz["cl"]), 0.0103036 * 100 + 0.00125182 * 50,
   "CL, WT 53.5 / 70 kg (Emax at WT50)", "Ceftazidime",
-  unname(typicalParams(uiCaz, CRCL = crefCaz, WT = 53.5)["cl"] / refCaz["cl"]), 0.5 * (1 + 53.5 / 70),
+  unname(typicalParams(uiCazTyp, CRCL = crefCaz, WT = 53.5)["cl"] / refCaz["cl"]), 0.5 * (1 + 53.5 / 70),
   "CL, WT 15 / 70 kg", "Ceftazidime",
-  unname(typicalParams(uiCaz, CRCL = crefCaz, WT = 15)["cl"] / refCaz["cl"]), emaxWt(15),
+  unname(typicalParams(uiCazTyp, CRCL = crefCaz, WT = 15)["cl"] / refCaz["cl"]), emaxWt(15),
   "CL, AGE 1 y at PMA 47.7 wk / reference", "Ceftazidime",
-  unname(typicalParams(uiCaz, CRCL = crefCaz, AGE = 1, PAGE = 47.7)["cl"] / refCaz["cl"]), 0.5,
+  unname(typicalParams(uiCazTyp, CRCL = crefCaz, AGE = 1, PAGE = 47.7)["cl"] / refCaz["cl"]), 0.5,
   "Q, WT 35 / 70 kg", "Ceftazidime",
-  unname(typicalParams(uiCaz, CRCL = crefCaz, WT = 35)["q"] / refCaz["q"]), 0.5^0.67,
-  "CL, cIAI", "Ceftazidime", unname(typicalParams(uiCaz, CRCL = crefCaz, DIS_CIAI = 1)["cl"] / refCaz["cl"]), 1.33,
-  "CL, HAP", "Ceftazidime", unname(typicalParams(uiCaz, CRCL = crefCaz, DIS_HABP = 1)["cl"] / refCaz["cl"]), 1.1,
-  "Vc, cUTI", "Ceftazidime", unname(typicalParams(uiCaz, CRCL = crefCaz, DIS_CUTI = 1)["vc"] / refCaz["vc"]), 1.49,
+  unname(typicalParams(uiCazTyp, CRCL = crefCaz, WT = 35)["q"] / refCaz["q"]), 0.5^0.67,
+  "CL, cIAI", "Ceftazidime", unname(typicalParams(uiCazTyp, CRCL = crefCaz, DIS_CIAI = 1)["cl"] / refCaz["cl"]), 1.33,
+  "CL, HAP", "Ceftazidime", unname(typicalParams(uiCazTyp, CRCL = crefCaz, DIS_HABP = 1)["cl"] / refCaz["cl"]), 1.1,
+  "Vc, cUTI", "Ceftazidime", unname(typicalParams(uiCazTyp, CRCL = crefCaz, DIS_CUTI = 1)["vc"] / refCaz["vc"]), 1.49,
   "Vc, VAP + ventilator", "Ceftazidime",
-  unname(typicalParams(uiCaz, CRCL = crefCaz, DIS_VABP = 1, MECH_VENT = 1)["vc"] / refCaz["vc"]), 1.83 * 1.202,
-  "CL, Chinese", "Ceftazidime", unname(typicalParams(uiCaz, CRCL = crefCaz, RACE_CHINESE = 1)["cl"] / refCaz["cl"]), 1 - 0.0844,
-  "CL, Japanese", "Ceftazidime", unname(typicalParams(uiCaz, CRCL = crefCaz, RACE_JAPANESE = 1)["cl"] / refCaz["cl"]), 1,
-  "Vc, Japanese", "Ceftazidime", unname(typicalParams(uiCaz, CRCL = crefCaz, RACE_JAPANESE = 1)["vc"] / refCaz["vc"]), 1 - 0.135,
+  unname(typicalParams(uiCazTyp, CRCL = crefCaz, DIS_VABP = 1, MECH_VENT = 1)["vc"] / refCaz["vc"]), 1.83 * 1.202,
+  "CL, Chinese", "Ceftazidime", unname(typicalParams(uiCazTyp, CRCL = crefCaz, RACE_CHINESE = 1)["cl"] / refCaz["cl"]), 1 - 0.0844,
+  "CL, Japanese", "Ceftazidime", unname(typicalParams(uiCazTyp, CRCL = crefCaz, RACE_JAPANESE = 1)["cl"] / refCaz["cl"]), 1,
+  "Vc, Japanese", "Ceftazidime", unname(typicalParams(uiCazTyp, CRCL = crefCaz, RACE_JAPANESE = 1)["vc"] / refCaz["vc"]), 1 - 0.135,
   "CL at reference (L/h)", "Avibactam", unname(refAvi["cl"]), 10.7,
-  "CL, CRCL 150 / 80", "Avibactam", unname(typicalParams(uiAvi, CRCL = 150)["cl"] / refAvi["cl"]), 1 + 0.00344 * 70,
-  "CL, CRCL 250 / 80 (cap)", "Avibactam", unname(typicalParams(uiAvi, CRCL = 250)["cl"] / refAvi["cl"]), 1 + 0.00344 * 70,
-  "CL, CRCL 40 / 80", "Avibactam", unname(typicalParams(uiAvi, CRCL = 40)["cl"] / refAvi["cl"]), 0.5^0.986,
-  "CL, ESRD (any CRCL)", "Avibactam", unname(typicalParams(uiAvi, CRCL = 5, RENALIMP_ESRD = 1)["cl"] / refAvi["cl"]), 0.0674,
+  "CL, CRCL 150 / 80", "Avibactam", unname(typicalParams(uiAviTyp, CRCL = 150)["cl"] / refAvi["cl"]), 1 + 0.00344 * 70,
+  "CL, CRCL 250 / 80 (cap)", "Avibactam", unname(typicalParams(uiAviTyp, CRCL = 250)["cl"] / refAvi["cl"]), 1 + 0.00344 * 70,
+  "CL, CRCL 40 / 80", "Avibactam", unname(typicalParams(uiAviTyp, CRCL = 40)["cl"] / refAvi["cl"]), 0.5^0.986,
+  "CL, ESRD (any CRCL)", "Avibactam", unname(typicalParams(uiAviTyp, CRCL = 5, RENALIMP_ESRD = 1)["cl"] / refAvi["cl"]), 0.0674,
   "CL, ESRD on hemodialysis (L/h)", "Avibactam",
-  unname(typicalParams(uiAvi, CRCL = 5, RENALIMP_ESRD = 1, RRT_HEMODIAL_STATUS = 1)["cl"]), 21.1,
-  "CL, WT 35 / 70 kg", "Avibactam", unname(typicalParams(uiAvi, WT = 35)["cl"] / refAvi["cl"]), 0.5^0.67,
-  "Vp, WT 35 / 70 kg", "Avibactam", unname(typicalParams(uiAvi, WT = 35)["vp"] / refAvi["vp"]), 0.5,
+  unname(typicalParams(uiAviTyp, CRCL = 5, RENALIMP_ESRD = 1, RRT_HEMODIAL_STATUS = 1)["cl"]), 21.1,
+  "CL, WT 35 / 70 kg", "Avibactam", unname(typicalParams(uiAviTyp, WT = 35)["cl"] / refAvi["cl"]), 0.5^0.67,
+  "Vp, WT 35 / 70 kg", "Avibactam", unname(typicalParams(uiAviTyp, WT = 35)["vp"] / refAvi["vp"]), 0.5,
   "CL, AGE 1 y at PMA 47.7 wk", "Avibactam",
-  unname(typicalParams(uiAvi, AGE = 1, PAGE = 47.7, CRCL = 150)["cl"] / refAvi["cl"]), 0.5,
-  "CL, APACHE II elevated", "Avibactam", unname(typicalParams(uiAvi, APACHE_II_SEV = 1)["cl"] / refAvi["cl"]), 1 - 0.192,
+  unname(typicalParams(uiAviTyp, AGE = 1, PAGE = 47.7, CRCL = 150)["cl"] / refAvi["cl"]), 0.5,
+  "CL, APACHE II elevated", "Avibactam", unname(typicalParams(uiAviTyp, APACHE_II_SEV = 1)["cl"] / refAvi["cl"]), 1 - 0.192,
   "CL, adult phase II cIAI study", "Avibactam",
-  unname(typicalParams(uiAvi, DIS_CIAI = 1, STUDY_CIAI_PH2 = 1)["cl"] / refAvi["cl"]), 1.431,
+  unname(typicalParams(uiAviTyp, DIS_CIAI = 1, STUDY_CIAI_PH2 = 1)["cl"] / refAvi["cl"]), 1.431,
   "Vc, adult phase II cIAI study", "Avibactam",
-  unname(typicalParams(uiAvi, DIS_CIAI = 1, STUDY_CIAI_PH2 = 1)["vc"] / refAvi["vc"]), 1 + 2.17,
-  "Vc, phase III or pediatric cIAI", "Avibactam", unname(typicalParams(uiAvi, DIS_CIAI = 1)["vc"] / refAvi["vc"]), 1.214,
-  "Vc, cUTI", "Avibactam", unname(typicalParams(uiAvi, DIS_CUTI = 1)["vc"] / refAvi["vc"]), 1.412,
+  unname(typicalParams(uiAviTyp, DIS_CIAI = 1, STUDY_CIAI_PH2 = 1)["vc"] / refAvi["vc"]), 1 + 2.17,
+  "Vc, phase III or pediatric cIAI", "Avibactam", unname(typicalParams(uiAviTyp, DIS_CIAI = 1)["vc"] / refAvi["vc"]), 1.214,
+  "Vc, cUTI", "Avibactam", unname(typicalParams(uiAviTyp, DIS_CUTI = 1)["vc"] / refAvi["vc"]), 1.412,
   "Vc, HAP + ventilator", "Avibactam",
-  unname(typicalParams(uiAvi, DIS_HABP = 1, MECH_VENT = 1)["vc"] / refAvi["vc"]), 1.214 * 1.267
+  unname(typicalParams(uiAviTyp, DIS_HABP = 1, MECH_VENT = 1)["vc"] / refAvi["vc"]), 1.214 * 1.267
 ) |>
   mutate(`Rel. diff` = Model / Expected - 1)
 
@@ -531,8 +534,8 @@ ceftazidime spline is lowest relative to its own reference.
 ```{r ratio}
 ratioGrid <- expand.grid(WT = c(10, 15, 20, 30, 45), CRCL = c(90, 100, 125, 150))
 ratioGrid$ratio <- mapply(function(wt, crcl) {
-  typicalParams(uiAvi, WT = wt, CRCL = crcl, AGE = 8)["cl"] /
-    typicalParams(uiCaz, WT = wt, CRCL = crcl, AGE = 8)["cl"]
+  typicalParams(uiAviTyp, WT = wt, CRCL = crcl, AGE = 8)["cl"] /
+    typicalParams(uiCazTyp, WT = wt, CRCL = crcl, AGE = 8)["cl"]
 }, ratioGrid$WT, ratioGrid$CRCL)
 
 # Franzese 2022 Table 2 (erratum), phase I and phase II cUTI cohorts: no

@@ -273,7 +273,11 @@ dose_times <- c(0, 28, 56)
 obs_84 <- sort(unique(c(seq(0, 7, by = 0.05), seq(7, 84, by = 0.25))))
 events <- dplyr::bind_rows(lapply(seq_len(nrow(subjects)), function(i) {
   s <- subjects[i, ]
-  cbind(ivt_events(dose_times, s$dose, obs_84, id = s$id), s[, setdiff(names(s), c("id", "dose"))])
+  cbind(
+    ivt_events(dose_times, s$dose, obs_84, id = s$id),
+    s[, setdiff(names(s), c("id", "dose"))],
+    row.names = NULL
+  )
 }))
 ```
 

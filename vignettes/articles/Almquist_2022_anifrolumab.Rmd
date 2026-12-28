@@ -353,9 +353,10 @@ publish a per-dose NCA table; we report simulated values for reference
 and quote the paper-reported scalar checks below.
 
 ```{r pknca}
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 sim_pk <- sim_dose_panel |>
   filter(dose_grp == "300 mg", !is.na(Cc)) |>
-  transmute(id, time, Cc, treatment = dose_grp)
+  transmute(id, time, Cc = pmax(Cc, 0), treatment = dose_grp)
 
 dose_pk <- dose_panel |>
   filter(dose_grp == "300 mg", evid == 1) |>

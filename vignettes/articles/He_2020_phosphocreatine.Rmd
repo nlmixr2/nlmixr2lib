@@ -443,8 +443,9 @@ dose_df <- cohort |>
   transmute(id, treatment = group, time = 0, amt = g_to_umol(dose_g))
 
 run_nca <- function(conc_col) {
+  # Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
   conc_df <- nca_sim |>
-    transmute(id, treatment, time, conc = .data[[conc_col]]) |>
+    transmute(id, treatment, time, conc = pmax(.data[[conc_col]], 0)) |>
     filter(!is.na(conc))
   conc_obj <- PKNCA::PKNCAconc(conc_df, conc ~ time | treatment + id)
   dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)

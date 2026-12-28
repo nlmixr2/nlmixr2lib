@@ -215,7 +215,9 @@ sim_nca <- sim |>
   pivot_longer(c(Cc, Cc_ceftaroline, Cc_m1), names_to = "analyte", values_to = "Cc") |>
   mutate(analyte = recode(analyte, Cc = "Ceftaroline fosamil",
                           Cc_ceftaroline = "Ceftaroline", Cc_m1 = "Ceftaroline M-1")) |>
-  filter(!is.na(Cc))
+  filter(!is.na(Cc)) |>
+  # Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
+  mutate(Cc = pmax(Cc, 0))
 stopifnot(all(sim_nca$time >= 0), any(sim_nca$time == 0))
 
 dose_df <- events |>

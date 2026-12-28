@@ -259,7 +259,8 @@ nominal <- c(0, 0.25, 0.5, 1, 2, 4, 8, 24, 48, 96, 168, 240, 336, 504, 672)
 run_nca <- function(df, conc_col, end_time) {
   conc_df <- df |>
     filter(time %in% nominal, time <= end_time) |>
-    mutate(conc = .data[[conc_col]]) |>
+    # Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
+    mutate(conc = pmax(.data[[conc_col]], 0)) |>
     filter(!is.na(conc)) |>
     select(id, time, conc, dose_group)
   conc_df <- bind_rows(

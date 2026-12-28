@@ -434,14 +434,32 @@ dose_obj <- PKNCA::PKNCAdose(
   doseu = "mg"
 )
 
-intervals <- data.frame(
-  start = 0,
-  end = Inf,
-  cmax = TRUE,
-  tmax = TRUE,
-  aucinf.obs = TRUE,
-  half.life = TRUE
-)
+# On the sparse 11-point 0-24 h grid with residual error and a ~30 h model
+# half-life in moderate hepatic dysfunction, a small fraction of simulated
+# profiles peak at >= 8 h and have fewer than 3 post-Tmax observations. Request
+# half-life and AUCinf only for profiles meeting PKNCA's 3-point evaluability
+# requirement while retaining Cmax and Tmax for all subjects.
+hl_evaluable <- sim_nca |>
+  dplyr::group_by(group, id) |>
+  dplyr::summarise(
+    tmax_obs = time[which.max(Cobs)],
+    n_post_tmax = sum(time > tmax_obs & Cobs > 0),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(can_hl = n_post_tmax >= 3L)
+
+intervals <- hl_evaluable |>
+  dplyr::transmute(
+    group,
+    id,
+    start = 0,
+    end = Inf,
+    cmax = TRUE,
+    tmax = TRUE,
+    aucinf.obs = can_hl,
+    half.life = can_hl
+  ) |>
+  as.data.frame()
 
 nca_res <- PKNCA::pk.nca(
   PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)

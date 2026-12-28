@@ -708,6 +708,7 @@ sparse_dose_obj <- PKNCA::PKNCAdose(
 sparse_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
   sparse_conc_obj, sparse_dose_obj,
   intervals = data.frame(
+    treatment = c("Elderly, dose 1", "Elderly, dose 7"),
     start = c(0, 2016), end = c(336, 2352), cmax = TRUE, tmax = TRUE
   )
 ))

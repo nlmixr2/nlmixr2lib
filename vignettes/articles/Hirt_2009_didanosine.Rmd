@@ -201,8 +201,11 @@ knitr::kable(sim_table, digits = 3,
 # PKNCA validation
 
 ```{r pknca}
+# Keep the time = 0 anchor row for AUC and floor tiny negative ODE solver noise
+# in the far tail at 0 (keeping the time grid intact).
 sim_nca <- sim |>
-  filter(!is.na(Cc), time > 0) |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
   select(id, time, Cc, treatment, BSA)
 
 dose_df <- events |>

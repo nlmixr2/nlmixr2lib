@@ -529,7 +529,7 @@ conc_obj <- PKNCA::PKNCAconc(
 )
 
 dose_df <- events |>
-  dplyr::filter(evid == 1) |>
+  dplyr::filter(evid == 1, dose_mg > 0) |>
   dplyr::select(id, time, amt, treatment)
 
 dose_obj <- PKNCA::PKNCAdose(

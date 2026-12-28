@@ -353,7 +353,7 @@ intervals <- ss_windows |>
     auclast = TRUE,
     cav     = TRUE
   ) |>
-  dplyr::select(start, end, cmax, tmax, cmin, auclast, cav)
+  dplyr::select(cohort, start, end, cmax, tmax, cmin, auclast, cav)
 
 nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj,
                              intervals = as.data.frame(intervals))

@@ -622,7 +622,8 @@ over the paper's own 19-point sampling schedule.
 ```{r pknca}
 sim_nca <- sim_ok |>
   filter(!is.na(Cc)) |>
-  transmute(id, time, occasion, Cc)
+  # Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
+  transmute(id, time, occasion, Cc = pmax(Cc, 0))
 
 # Guarantee a time-zero record per subject-occasion; pre-dose Cc = 0 is correct
 # for an extravascular dose. Filtering on `time > 0` or `Cc > 0` here would drop
@@ -696,7 +697,7 @@ typical_nca <- function(occ_label) {
   s <- rxode2::rxSolve(mod, ev, omega = NA, atol = 1e-12, rtol = 1e-12,
                        hmax = 0.02) |>
     as.data.frame() |>
-    transmute(id = 1L, time, occasion = occ_label, Cc)
+    transmute(id = 1L, time, occasion = occ_label, Cc = pmax(Cc, 0))
 
   r <- PKNCA::pk.nca(PKNCA::PKNCAdata(
     PKNCA::PKNCAconc(s, Cc ~ time | occasion + id),

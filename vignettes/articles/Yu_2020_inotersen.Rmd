@@ -300,6 +300,7 @@ conc <- bind_rows(lapply(names(periods), function(p) {
     filter(time >= 0, time <= tau_by_reg[as.character(regimen)])
 })) |>
   mutate(regimen = as.character(regimen)) |>
+  filter(!(regimen == "Loading + 300 mg QW" & period == "Day 1")) |>
   select(id, time, Cc, regimen, period)
 
 doses <- bind_rows(lapply(names(periods), function(p) {
@@ -308,6 +309,7 @@ doses <- bind_rows(lapply(names(periods), function(p) {
     mutate(time = time - periods[[p]], period = p) |>
     filter(time >= 0, time < tau)
 })) |>
+  filter(!(regimen == "Loading + 300 mg QW" & period == "Day 1")) |>
   select(id, time, amt, regimen, period)
 
 intervals <- expand.grid(

@@ -181,8 +181,10 @@ observed median in Figure 2b.
 # PKNCA validation
 
 ```{r pknca}
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 pk_nca_conc <- sim_pk |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, admin)
 pk_nca_dose <- ev_pk |>
   dplyr::filter(evid == 1L) |>

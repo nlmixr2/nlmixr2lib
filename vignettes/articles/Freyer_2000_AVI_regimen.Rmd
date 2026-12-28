@@ -362,10 +362,11 @@ are guaranteed by construction (each drug's observation grid starts at
 adding a `time > 0` clause that would drop the anchor row.
 
 ```{r pknca-dox}
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 sim_dox_nca <- sim_dox |>
   filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc) |>
-  mutate(treatment = "AVI day 1")
+  mutate(Cc = pmax(Cc, 0), treatment = "AVI day 1")
 
 dose_dox_nca <- events_dox |>
   filter(evid == 1) |>
@@ -389,7 +390,7 @@ sim_eto_nca <- sim_eto |>
   filter(time <= 24) |>
   filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc) |>
-  mutate(treatment = "AVI day 1")
+  mutate(Cc = pmax(Cc, 0), treatment = "AVI day 1")
 
 dose_eto_nca <- events_eto |>
   filter(evid == 1, time == 0) |>
@@ -412,7 +413,7 @@ sim_ifo_nca <- sim_ifo |>
   filter(time <= 24) |>
   filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc) |>
-  mutate(treatment = "AVI day 1")
+  mutate(Cc = pmax(Cc, 0), treatment = "AVI day 1")
 
 dose_ifo_nca <- events_ifo |>
   filter(evid == 1, time == 0) |>

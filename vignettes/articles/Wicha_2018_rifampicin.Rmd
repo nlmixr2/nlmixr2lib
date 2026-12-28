@@ -315,9 +315,10 @@ encoded before the PD layer is judged.
 ```{r pknca}
 # Stochastic-VPC simulation, day-1 dose (post preincubation), one
 # 24-hour interval.
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 nca_window <- sim_vpc |>
   dplyr::filter(time >= preincub, time <= preincub + 1) |>
-  dplyr::mutate(tad_h = (time - preincub) * 24) |>
+  dplyr::mutate(tad_h = (time - preincub) * 24, Cc = pmax(Cc, 0)) |>
   dplyr::filter(!is.na(Cc)) |>
   dplyr::select(id, tad_h, Cc, mgkg_label)
 

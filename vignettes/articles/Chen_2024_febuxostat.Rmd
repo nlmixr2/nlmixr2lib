@@ -256,8 +256,9 @@ stopifnot(
 
 ```{r figure-1, fig.cap = "Replicates Figure 1 of Chen 2024."}
 sim |>
+  dplyr::filter(time > 0) |>
   dplyr::group_by(treatment, time) |>
-  dplyr::summarise(mean_c = mean(sim), sd_c = stats::sd(sim), .groups = "drop") |>
+  dplyr::summarise(mean_c = mean(pmax(sim, 0)), sd_c = stats::sd(pmax(sim, 0)), .groups = "drop") |>
   dplyr::mutate(
     prandial = ifelse(grepl("fasting", treatment), "(A) Fasted", "(B) Fed"),
     dose     = ifelse(grepl("^20", treatment), "20 mg", "80 mg")
@@ -333,6 +334,7 @@ fig5b <- rxode2::rxSolve(mod, fig5b_events, omega = NA, keep = "treatment") |>
   dplyr::mutate(panel = "(B) 60 mg, WT = 50-80 kg")
 
 dplyr::bind_rows(fig5a, fig5b) |>
+  dplyr::filter(time > 0) |>
   ggplot(aes(time, Cc, colour = treatment)) +
   geom_line() +
   facet_wrap(~panel, scales = "free_y") +
@@ -390,10 +392,19 @@ stopifnot(diff(range(auc_by_dose$auc_per_mg)) / mean(auc_by_dose$auc_per_mg) < 1
 
 # PKNCA validation
 
+The model's published linear-scale combined residual error (`addSd = 2.14 ng/mL`,
+`propSd = 0.12`) can draw slightly negative simulated observations at `time = 0`
+and in the low-concentration tail. Pre-dose (`time = 0`) concentrations are set
+to `0` and negative post-dose draws are floored at `0` before PKNCA so the
+sampling time grid remains intact.
+
 ```{r pknca}
 sim_nca <- sim |>
   dplyr::filter(!is.na(sim)) |>
-  dplyr::select(id, time, treatment, dose_mg, Cc = sim)
+  dplyr::transmute(
+    id, time, treatment, dose_mg,
+    Cc = dplyr::if_else(time == 0, 0, pmax(sim, 0))
+  )
 
 # Guarantee a time = 0 row per subject (extravascular pre-dose Cc = 0).
 sim_nca <- dplyr::bind_rows(
@@ -610,7 +621,10 @@ cauc_nca <- function(frel, seed = 424242) {
     as.data.frame()
   d <- s |>
     dplyr::filter(!is.na(sim)) |>
-    dplyr::select(id, time, treatment, Cc = sim)
+    dplyr::transmute(
+      id, time, treatment,
+      Cc = dplyr::if_else(time == 0, 0, pmax(sim, 0))
+    )
   d <- dplyr::bind_rows(
     d, d |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
   ) |>
