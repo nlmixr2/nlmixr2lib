@@ -74,7 +74,7 @@ Bacteria can transition between pools via the rate constants `ksp`
 (S -> P) and `kps` (P -> S; held fixed at 0 because the data did not
 identify a back-conversion rate). Both pools experience first-order
 natural death at rate `kd`. Only the susceptible pool grows (with a
-logistic carrying-capacity limit at `nmax`) and only the susceptible
+logistic carrying-capacity limit at `popmax`) and only the susceptible
 pool is killed by the drug (Emax kill with `kmax` and `ec50`).
 Two delay-onset terms `(1 - exp(-dgs*t))` and `(1 - exp(-dks*t))`
 turn growth and killing on smoothly from 0 to 1 over the first ~hours
@@ -111,10 +111,10 @@ residual SIGMA.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lks`              | log(1.19)              | Table 1, structural (ks)               |
-| `lkmax`            | log(1.65)              | Table 1, structural (kmax)             |
+| `lkkill`            | log(1.65)              | Table 1, structural (kmax)             |
 | `lec50` (RWJ-416457) | log(0.41)            | Table 1, EC50 RWJ-416457               |
 | `lec50` (linezolid)  | log(1.39)            | Table 1, EC50 linezolid                |
-| `lnmax`            | fixed(log(3.39e9))     | Table 1, Nmax (FIXED)                  |
+| `lpopmax`            | fixed(log(3.39e9))     | Table 1, Nmax (FIXED)                  |
 | `ldgs`             | fixed(log(0.24))       | Table 1, dgs (FIXED from growth control) |
 | `ldks`             | log(0.50)              | Table 1, dks                           |
 | `lksp`             | log(0.004)             | Table 1, ksp                           |
@@ -125,7 +125,7 @@ residual SIGMA.
 | `kdeg` linezolid   | fixed(0)               | Results 'Drug stability' (stable)      |
 | `lninit`           | fixed(log(5e5))        | Methods 'Organisms'                    |
 | `etalks`           | omega^2 = 0.013        | Table 1, eta(ks)                       |
-| `etalnmax`         | omega^2 = 0.219        | Table 1, eta(Nmax)                     |
+| `etalpopmax`         | omega^2 = 0.219        | Table 1, eta(Nmax)                     |
 | `etaldgs`          | omega^2 = 0.184        | Table 1, eta(dgs)                      |
 | `etaldks`          | omega^2 = 0.079        | Table 1, eta(dks)                      |
 | `addSd`            | 0.234 (log10 SD)       | Table 1, residual variability (0.29 nat-log variance; see Assumptions) |

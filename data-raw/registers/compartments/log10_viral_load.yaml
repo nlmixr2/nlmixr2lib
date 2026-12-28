@@ -1,0 +1,21 @@
+names:
+- log10_viral_load
+role: Log10-transformed viral load, the observed output of a viral-kinetics model.
+  The linear-scale state is `virus` (or a model-specific extracellular pool such as
+  `vextra`); this is the log10 of it, usually with a small epsilon floor to keep the
+  transform finite once the virus is driven toward clearance.
+example_models:
+- Canini_2015_danoprevir.R
+- Canini_2018_setrobuvir.R
+- Dodds_2021_covid19_viralkinetic.R
+- Wang_2018_daclatasvir_asunaprevir.R
+- PiresdeMello_2018_zika_FAV_HFIM.R
+- PiresdeMello_2018_zika_FAV_IFN_RBV.R
+- Cody_2023_nogapendekinAlfaInbakicept_monkey.R
+notes: Spelled out rather than the earlier `Vlog10`, which was used by four models
+  without ever being registered and reads as a variable name rather than a quantity.
+  Distinct from `viral_load`, which is the LINEAR-scale output, and from `d_viral_load`,
+  which is a change from baseline. Do NOT name this `Cc` -- see the naming rule under
+  `central`; two of these models did, and the drug concentration went unnamed.
+gloss: canonical log10 viral-load PD output
+section: Standard clinical PD-output biomarkers

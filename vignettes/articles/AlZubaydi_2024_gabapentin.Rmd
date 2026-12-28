@@ -74,7 +74,7 @@ here for review:
 | `lvc` (Vd) | 44.61 L (RSE 15.94%) | Table 2; bootstrap median 45.99, 95% CI 32.84-65.91 |
 | `e_creat_cl` (beta Cl_SCR) | -0.89 (RSE 16.94%) | Table 2; bootstrap median -1.12, 95% CI -1.66 to -0.58 |
 | `ldmax_fdepot` (Dmax) | 823, **fixed** | Equation 1 text, fixed to Carlsson 2009 (ref 20); Table S1 "823 (fixed)" |
-| `ld50_fdepot` (D50) | 1120, **fixed** | Equation 1 text, fixed to Carlsson 2009 (ref 20); Table S1 "1120 (fixed)" |
+| `lfdepot_dose50` (D50) | 1120, **fixed** | Equation 1 text, fixed to Carlsson 2009 (ref 20); Table S1 "1120 (fixed)" |
 | `etalcl` | 0.0784 variance (= 0.28^2) | Table 2 omega Cl = 0.28 **SD** (footnote "omega: standard deviation") |
 | `etalvc` | 0.5929 variance (= 0.77^2) | Table 2 omega Vd = 0.77 **SD** (same footnote) |
 | `addSd` | 2.03 ug/mL | Table 2 a = 2.03 (RSE 17.5%); "a: constant error model" |

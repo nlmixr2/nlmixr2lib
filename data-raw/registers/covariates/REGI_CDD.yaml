@@ -1,0 +1,33 @@
+names:
+- REGI_CDD
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the subject''s oral regimen is continuous daily dosing (CDD, no
+  planned off-treatment weeks), 0 = an intermittent schedule with planned treatment
+  breaks (for sunitinib: 4 weeks on / 2 off, 2 on / 1 off, or 2 on / 2 off). Per-subject
+  regimen-level indicator.'
+reference_category: 0 (intermittent on/off schedule; Schedule 4/2 for most patients
+  in `Khosravan_2021_sunitinib_sld.R` and `Khosravan_2021_sunitinib_dbp.R`).
+source_aliases:
+- alias: SCH_CDD
+  note: '`SCH_CDD` (`SCHCDD`) -- Khosravan 2021 sunitinib Eqs. 6 and 10.'
+  from: bullet
+- alias: SCH
+  note: '`SCH` -- Khosravan 2016 sunitinib ESM, coded 1 for continuous daily dosing.'
+  from: bullet
+example_models:
+- Khosravan_2021_sunitinib_sld.R
+- Khosravan_2021_sunitinib_dbp.R
+- Khosravan_2016_sunitinib_sld.R
+- Khosravan_2016_sunitinib_lymphocytes.R
+notes: 'Member of the `REGI_*` regimen-indicator family. The dosing records already
+  carry the schedule, so the indicator does not encode exposure: it is an empirical
+  regimen-level effect. In Khosravan 2021 only one study (A6181047, 26 adults with
+  GIST on 37.5 mg daily) used continuous daily dosing, so the effect cannot be separated
+  from a study effect; an effect on a pre-treatment baseline (as on the SLD baseline)
+  can only be a cohort difference. Distinct from `REGI_QD` (once-daily vs twice-daily
+  frequency): every arm here is once daily, and the contrast is the presence of planned
+  off-treatment weeks.'
+gloss: canonical for continuous-daily-dosing vs intermittent on/off schedule indicator
+section: Formulation / assay / study

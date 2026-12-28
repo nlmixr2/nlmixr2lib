@@ -1,0 +1,18 @@
+names:
+- ltcirc_shift
+type: log-transformed-pk
+role: Log-scale time (time units) by which the start of the diurnal phase of a 24-h
+  periodic circadian waveform is shifted relative to the model time origin; the waveform
+  is evaluated at `t - tcirc_shift`.
+source_aliases:
+- alias: tchr
+  note: '`tchr` -- Prado-Velasco 2020 Table 3 ("thetatchr", 0.7 h, fixed), the circadian
+    phase shift relative to the morning dose.'
+  from: bullet
+example_models: PradoVelasco_2020_tacrolimus.R
+notes: 'Ratified by the maintainers 2026-12-07 (PMC7200804). Distinct from `ltacro`,
+  the time of day at which a rhythm PEAKS: a trapezoidal waveform has a plateau, not
+  a peak, and `tcirc_shift` marks where the waveform''s own phase origin falls. Pairs
+  with [[lcirc_night_ratio]].'
+gloss: canonical log-transformed time shift of a circadian waveform
+section: Log-transformed structural PK parameters

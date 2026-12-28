@@ -1,0 +1,31 @@
+names:
+- AUC_HCTZ
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Per-subject steady-state area under the hydrochlorothiazide plasma concentration-time
+  curve over the 24 h dosing interval, AUCss, computed as Dose / (CL/F) from the individual
+  post hoc Bayesian clearance estimate of a hydrochlorothiazide population PK model.
+  Units: document per-model via `covariateData[[AUC_HCTZ]]$units` if a different exposure
+  unit is reported.'
+source_aliases:
+- alias: AUCHCTZ
+  note: '`AUCHCTZ` -- Song 2013 Results notation for the hydrochlorothiazide steady-state
+    exposure entering the exposure-response models.'
+  from: bullet
+example_models:
+- Song_2013_olmesartan_amlodipine_hydrochlorothiazide_dbp.R
+- Song_2013_olmesartan_amlodipine_hydrochlorothiazide_sbp.R
+notes: 'Reference: enters via a LINEAR slope form `slope_hctz * AUC_HCTZ / 1000` on
+  the blood-pressure drug-effect term, the slope being reported per 1000 ng*h/mL.
+  Set `AUC_HCTZ = 0` to drop hydrochlorothiazide from the combination. Reference values
+  observed: slopes -3.3 mmHg (diastolic) and -9.38 mmHg (systolic) per 1000 ng*h/mL
+  in Song 2013 Table 3. Specific scope because the column meaning is tied to hydrochlorothiazide
+  and to the q24h steady-state AUC convention. Member of the `AUC_<DRUG>` family.
+  The upstream model that generates this column is `modellib(''Song_2013_hydrochlorothiazide'')`.
+  Unlike its olmesartan and amlodipine siblings the hydrochlorothiazide arm is unsaturated
+  over the studied 12.5-25 mg dose range, so the per-1000-unit slope convention matters:
+  supplying the raw AUC to a model expecting the divided form overstates the diuretic
+  effect by three orders of magnitude.'
+gloss: canonical for per-subject steady-state AUC of hydrochlorothiazide
+section: Receptor-binding ligand selection and pharmacological-chain inputs

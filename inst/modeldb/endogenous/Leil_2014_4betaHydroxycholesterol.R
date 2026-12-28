@@ -14,6 +14,11 @@ Leil_2014_4betaHydroxycholesterol <- function() {
   dosing <- c("depot", "central", "depot_ketoconazole")
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")
 
+  paper_specific_parameters <- c(
+    "lki",
+    "tind"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "midazolam", units = "mg", specimen = "administration site", verified = TRUE),
     transit1 = list(analyte = "midazolam", units = "mg", specimen = "administration site", verified = TRUE),
@@ -103,7 +108,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     label("Midazolam Km (umol/L)") # Table 1 K_m_m 2.10 (0.064)
     lfu <- log(0.040)
     label("Midazolam fraction unbound in plasma (unitless)") # Table 1 F_us 0.040 (0.0009)
-    lqh <- log(80)
+    lq_liver <- log(80)
     label("Hepatic blood flow QH (L/h)") # Table 1 'Q Hepatic blood flow' 80 (0.078)
     lmtt <- log(0.544)
     label("Midazolam mean gut transit time MTT (h)") # Table 1 MTT 0.544 (0.057)
@@ -177,7 +182,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     etalvmax ~ 0.2304 # Table 1 posterior ISV V_max_m 0.48 -> 0.48^2
     etalkm ~ 0.001369 # Table 1 posterior ISV K_m_m 0.037 -> 0.037^2
     etalfu ~ 0.001369 # Table 1 posterior ISV F_us 0.037 -> 0.037^2
-    etalqh ~ 0.001521 # Table 1 posterior ISV Q 0.039 -> 0.039^2
+    etalq_liver ~ 0.001521 # Table 1 posterior ISV Q 0.039 -> 0.039^2
     etalmtt ~ 0.2401 # Table 1 posterior ISV MTT 0.49 -> 0.49^2
     etalogitfdepot_ketoconazole ~ 0.001369 # Table 1 posterior ISV F_K 0.037 -> 0.037^2
     etalka_ketoconazole ~ 0.001369 # Table 1 posterior ISV K_A 0.037 -> 0.037^2
@@ -223,7 +228,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     vmax <- exp(lvmax + etalvmax)
     km <- exp(lkm + etalkm)
     fu <- exp(lfu + etalfu)
-    qh <- exp(lqh + etalqh)
+    q_liver <- exp(lq_liver + etalq_liver)
     mtt <- exp(lmtt + etalmtt)
     ktr <- 3 / mtt
 
@@ -274,12 +279,12 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     cmdz_um <- central / vc * 1000 / 326 # midazolam in umol/L (MW 326 g/mol)
     clint_liver <- fu * vmax * enzyme_liver / (km * inh + fu * cmdz_um)
     clint_gut <- fu * vmax * enzyme_gut / (km * inh + fu * cmdz_um)
-    cl_liver <- qh * clint_liver / (qh + clint_liver)
-    cl_gut <- qh * clint_gut / (qh + clint_gut)
+    cl_liver <- q_liver * clint_liver / (q_liver + clint_liver)
+    cl_gut <- q_liver * clint_gut / (q_liver + clint_gut)
 
     # Ketoconazole saturable clearance ---------------------------------------
     clint_ketoconazole <- vmax_ketoconazole / (km_ketoconazole + Cc_ketoconazole)
-    cl_ketoconazole <- qh * clint_ketoconazole / (qh + clint_ketoconazole)
+    cl_ketoconazole <- q_liver * clint_ketoconazole / (q_liver + clint_ketoconazole)
 
     # ODEs -------------------------------------------------------------------
     d/dt(depot) <- -ktr * depot

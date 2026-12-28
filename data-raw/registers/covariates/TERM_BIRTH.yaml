@@ -1,0 +1,38 @@
+names:
+- TERM_BIRTH
+type: binary
+scope: general
+units: (binary)
+description: 'Binary indicator of term-vs-preterm birth status; `1` = term birth,
+  `0` = preterm birth. Time-fixed per subject. The gestational-age cutoff separating
+  the two levels is the source paper''s own: 37 weeks is the conventional obstetric
+  definition (Allegaert 2015), but papers do use other cutoffs (Knebel 2011 defines
+  preterm as gestational age < 38 weeks) and the cutoff actually used must be recorded
+  per-model in `covariateData[[TERM_BIRTH]]$notes`. In Allegaert 2015 (paracetamol
+  PK in young women) the indicator selects between two typical-value clearances for
+  the sulphate-formation pathway; in Knebel 2011 it selects between two values of
+  the maturation half-time AG50.'
+reference_category: varies by effect form; document per-model. Allegaert 2015 uses
+  the symmetric `CL = TERM_BIRTH * theta_term + (1 - TERM_BIRTH) * theta_preterm`
+  selection -- so neither category is "the multiplicative reference", and both per-stratum
+  clearances are estimated parameters. Knebel 2011 instead makes term birth the reference
+  and multiplies the maturation half-time by an estimated factor raised to `(1 - TERM_BIRTH)`,
+  so `0` (preterm) is the effect-carrying level.
+source_aliases:
+- alias: TERM
+  note: '`TERM` (Allegaert 2015 NONMEM column; same orientation, no transformation)
+    -- used in `Allegaert_2015_paracetamol.R`.'
+  from: bullet
+example_models:
+- Allegaert_2015_paracetamol.R
+- Knebel_2011_pantoprazole.R
+notes: 'Distinct from `GA` (continuous gestational age in weeks): `TERM_BIRTH` is
+  the binarized version. Use `GA` when the source paper carries gestational age as
+  a continuous covariate; use `TERM_BIRTH` only when the paper itself dichotomizes.
+  Do not derive `TERM_BIRTH` from `GA` programmatically inside `model` -- the cutoff
+  convention belongs in data assembly, not the model file, and papers disagree on
+  the cutoff (37 vs 38 weeks). Scope promoted from `specific` to `general` on 2026-08-26
+  alongside the Knebel 2011 pantoprazole extraction, a second and independent paper
+  dichotomizing gestational age at birth into term vs preterm.'
+gloss: canonical for term-vs-preterm birth indicator
+section: Pregnancy / hormonal status

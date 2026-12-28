@@ -1,0 +1,8 @@
+names:
+- brain_cortex
+role: Brain cortex extracellular drug compartment.
+example_models:
+- Grimm_2023_gantenerumab.R
+- Grimm_2023_trontinemab.R
+gloss: canonical brain cortex compartment
+section: Brain-region namespace

@@ -1,0 +1,11 @@
+names:
+- oxfsfn
+role: Oxfendazole sulfone metabolite suffix. Oxfendazole sulfone is formed from oxfendazole
+  both by first-pass metabolism during absorption and systemically from the oxfendazole
+  central compartment. Drives `central_oxfsfn`, `Cc_oxfsfn`, `lcl_oxfsfn`, `lvc_oxfsfn`,
+  `expSd_oxfsfn` and the first-pass fraction `logitfm_oxfsfn` / `fm_oxfsfn`.
+example_models: Assmus_2026_oxfendazole.R
+notes: Kept separate from `sfn`, which stays scoped to omeprazole sulfone, so that
+  each sulfone token names one parent.
+gloss: canonical oxfendazole sulfone suffix
+section: Per-paper additions (2026-05-28 naming audit)

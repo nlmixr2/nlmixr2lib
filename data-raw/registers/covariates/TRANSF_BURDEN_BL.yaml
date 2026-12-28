@@ -1,0 +1,26 @@
+names:
+- TRANSF_BURDEN_BL
+type: continuous
+scope: specific
+units: RBC units/24 weeks
+description: 'Pre-treatment red-blood-cell (RBC) transfusion burden, the number of
+  RBC units transfused over a fixed look-back window before the first dose. A disease-severity
+  covariate for transfusion-dependent anemias (beta-thalassemia, lower-risk myelodysplastic
+  syndromes). Time-fixed per subject. Units: the look-back window varies between trials
+  (12, 16 or 24 weeks); document the window in `covariateData[[TRANSF_BURDEN_BL]]$units`
+  and rescale before reusing a model with data on a different window.'
+source_aliases:
+- alias: RBCT
+  note: '`RBCT` / `RBCT burden (units/24 weeks)` -- Chen 2021 Table 1, Table 2 and
+    the final covariate equations.'
+  from: bullet
+example_models: Chen_2021_luspatercept.R
+notes: 'Reference: continuous. Reference values observed: centred at 14 RBC units/24
+  weeks (Chen 2021, the rounded dataset median 14.1; range 0-34.0). Distinct from
+  any time-varying transfusion EVENT (an RBC transfusion given during the study, which
+  is a dosing-like input to a hemoglobin model, not a baseline covariate) and from
+  a binary transfusion-dependence indicator; a model that uses only "transfusion-dependent
+  yes/no" should register a separate binary canonical. Promote to `general` if a second
+  drug''s model uses the same count covariate.'
+gloss: canonical for baseline red-blood-cell transfusion burden
+section: Hematology

@@ -1,0 +1,434 @@
+---
+title: "Recombinant chicken interferon-alpha PK by three routes in broiler chickens (Zhao 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Recombinant chicken interferon-alpha PK by three routes in broiler chickens (Zhao 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Recombinant chicken interferon-alpha (rChIFN-alpha) is a type-I interferon
+produced by prokaryotic expression and studied as an antiviral and adjuvant in
+poultry. Zhao 2017 is the first report of its pharmacokinetics in chickens.
+Twenty-four 30-day-old Arbor Acres broilers (half male, half female, 756-860 g)
+were split into three groups of eight and each given a single
+`r format(1e6, scientific = TRUE)` IU/kg dose of rChIFN-alpha by the
+**intravenous**, **intramuscular**, or **subcutaneous** route. Serum interferon
+was measured as an antiviral *titer* (reciprocal dilution, IU/mL) by a
+cytopathic-effect inhibition bioassay in VSV-infected chicken embryo
+fibroblasts, not by an immunoassay of mass concentration.
+
+The authors fitted each route separately (DAS and WinNonlin, noncompartmental
+plus compartmental summaries) and selected **different structural models for
+different routes** (Table 1): a two-compartment model for the intravenous data
+and a one-compartment first-order-absorption model for the intramuscular and
+subcutaneous data. The paper therefore contributes **three** independent model
+files:
+
+```{r models}
+chifn_models <- c(
+  "Zhao_2017_interferonAlfa_chicken_iv",   # 2-compartment IV disposition
+  "Zhao_2017_interferonAlfa_chicken_im",   # 1-compartment first-order absorption
+  "Zhao_2017_interferonAlfa_chicken_sc"    # 1-compartment first-order absorption
+)
+
+mod_iv <- rxode2::rxode(readModelDb(chifn_models[1]))
+mod_im <- rxode2::rxode(readModelDb(chifn_models[2]))
+mod_sc <- rxode2::rxode(readModelDb(chifn_models[3]))
+```
+
+* Citation: `r mod_iv$reference`
+* Article: [J Vet Med Sci 2017;79(2):314-319](https://doi.org/10.1292/jvms.15-0681)
+
+```{r description}
+chifn_parsed <- stats::setNames(list(mod_iv, mod_im, mod_sc), chifn_models)
+for (m in chifn_models) {
+  cat(m, "\n", sep = "")
+  cat(strwrap(chifn_parsed[[m]]$description, 76), sep = "\n")
+  cat("\n\n")
+}
+```
+
+A single per-bird dose is used throughout: the study dose of
+`r format(1e6, scientific = TRUE)` IU/kg at the cohort mean body weight of 0.8 kg
+is `r format(8e5, scientific = TRUE)` IU.
+
+```{r dose}
+dose_iu <- 8e5 # 1.0e6 IU/kg x 0.8 kg mean body weight
+```
+
+# Population
+
+```{r population}
+str(mod_iv$population)
+```
+
+The same three route groups share the design: eight birds each, both sexes
+(no sex difference in PK was found), serum sampled at 0, 0.25, 0.5, 1, 2, 4, 6,
+8, 12, 24, 30, 36 and 72 h. The bioassay titer is the dependent variable in all
+three models.
+
+# Source trace
+
+Each model file carries the origin of every value as an in-file comment next to
+its `ini()` entry; the table collects them. Every structural quantity comes from
+Zhao 2017 Table 1 ("The main pharmacokinetic parameters of rChIFN-alpha for
+injection"). The two one-compartment models carry the rate constants and volumes
+*derived* from the tabulated half-lives and AUC; the two-compartment model
+carries volumes and clearances derived from the tabulated CL, K10, Vdss and
+terminal half-life.
+
+| Model / parameter | Packaged value | Source location |
+|---|---|---|
+| **`..._iv` (two-compartment)** | | |
+| `lcl` clearance CL | 187.61 mL/h | Table 1, CL (IV), unit read as mL/h |
+| `lvc` central volume V1 | 58.81 mL | derived `CL/K10`; Table 1 CL and K10 3.19 |
+| `lvp` peripheral volume V2 | 341.19 mL | derived `Vdss - V1`; Table 1 Vdss 0.40 l |
+| `lq` intercompartmental Q | 71.95 mL/h | derived `k21*V2`; Table 1 K10, Vdss, T1/2beta 4.61 h |
+| **`..._im` (one-compartment)** | | |
+| `lka` absorption rate | 0.666488 /h | derived `ln(2)/1.04 h`; Table 1 T1/2ka (IM) |
+| `lcl` apparent CL/F | 218.914 mL/h | derived `Dose/AUC`; Table 1 AUC 3,654.41 (IM) |
+| `lvc` apparent V/F | 1958.12 mL | derived `CL/F / (ln(2)/6.20 h)`; Table 1 T1/2beta (IM) |
+| **`..._sc` (one-compartment)** | | |
+| `lka` absorption rate | 0.420089 /h | derived `ln(2)/1.65 h`; Table 1 T1/2ka (SC) |
+| `lcl` apparent CL/F | 674.133 mL/h | derived `Dose/AUC`; Table 1 AUC 1,186.71 (SC) |
+| `lvc` apparent V/F | 4892.02 mL | derived `CL/F / (ln(2)/5.03 h)`; Table 1 T1/2beta (SC) |
+| `addSd` (all three) | 0 (fixed) | not reported; see Errata |
+
+## Reconstructing the two-compartment disposition from Table 1
+
+Table 1 reports the intravenous fit as clearance (CL), elimination rate constant
+(K10), steady-state volume (Vdss) and terminal half-life (T1/2beta) rather than
+as micro-rate constants, so the packaged `vc`/`vp`/`q` are a transformation of
+those four numbers. The chunk performs the transformation and solves it back,
+confirming the packaged values regenerate Table 1.
+
+```{r derive-iv}
+CL <- 187.61
+K10 <- 3.19
+Vdss <- 400 # 0.40 l expressed as mL
+beta <- log(2) / 4.61
+
+v1 <- CL / K10
+R <- Vdss / v1 # = (k12 + k21)/k21
+# alpha*beta = K10*k21 and alpha + beta = K10 + R*k21 give k21:
+k21 <- (K10 - beta) / (K10 / beta - R)
+k12 <- (R - 1) * k21
+alpha <- K10 * k21 / beta
+vp <- Vdss - v1
+q <- k21 * vp
+
+data.frame(
+  quantity = c("CL (mL/h)", "K10 (1/h)", "Vdss (mL)", "T1/2beta (h)"),
+  published = c(CL, K10, Vdss, 4.61),
+  recovered = round(c(
+    exp(mod_iv$theta[["lcl"]]),
+    exp(mod_iv$theta[["lcl"]]) / exp(mod_iv$theta[["lvc"]]),
+    exp(mod_iv$theta[["lvc"]]) + exp(mod_iv$theta[["lvp"]]),
+    log(2) / beta
+  ), 3)
+) |>
+  dplyr::rename(
+    "Table 1 quantity" = quantity,
+    "Published" = published,
+    "Recovered from packaged model" = recovered
+  ) |>
+  knitr::kable(caption = "The packaged vc/vp/cl/q regenerate Table 1 (IV) exactly.")
+```
+
+# A note on the concentration scale
+
+The dependent variable is an antiviral *titer* (reciprocal of the dilution that
+inhibits 50% of the cytopathic effect), which the figures plot in IU/mL on an
+axis topping out near 1,100 (IV), 440 (IM) and 110 (SC). The compartmental
+parameters imply a *mass/volume-like* concentration `Dose/V` that is not on the
+same normalisation as the bioassay titer: with `V1` of 58.8 mL the IV model's
+back-extrapolated `Cc(0)` is about 13,600 IU/mL, roughly twelve times the
+figure's titer peak. The two scales are not reconciled anywhere in the paper and
+cannot be reconciled from it, so the **absolute height** of the simulated curve
+is not comparable to the figures. What *is* comparable, and what the validation
+below checks, is the internal self-consistency of Table 1: the clearances,
+half-lives, AUCs, absorption peak times and bioavailabilities, all of which the
+packaged models reproduce (the structural shape), independent of the titer-scale
+offset.
+
+# Virtual cohort
+
+Zhao 2017 fitted each route separately and reported only summary parameters, so
+none of the three models carries between-subject variability or a residual-error
+model (see Errata). The simulations are deterministic single typical-animal
+profiles at the studied dose, on the paper's own sampling schedule augmented with
+a dense grid for plotting and for a grid-independent NCA T_max.
+
+```{r cohort}
+obs_times <- c(0, 0.25, 0.5, 1, 2, 4, 6, 8, 12, 24, 30, 36, 72)
+
+grid_iv <- sort(unique(c(obs_times, seq(0, 48, length.out = 481), seq(0, 2, by = 0.005))))
+# Refine the extravascular grids around the absorption peak so NCA T_max
+# reflects the model, not the observation spacing.
+grid_ev <- sort(unique(c(obs_times, seq(0, 48, length.out = 481), seq(1, 6, by = 0.005))))
+
+ev_iv <- as.data.frame(
+  rxode2::et(amt = dose_iu, cmt = "central") |>
+    rxode2::et(grid_iv)
+)
+ev_iv$id <- 1L
+
+make_ev_ev <- function() {
+  e <- as.data.frame(
+    rxode2::et(amt = dose_iu, cmt = "depot") |>
+      rxode2::et(grid_ev, cmt = "central")
+  )
+  e$id <- 1L
+  e
+}
+ev_im <- make_ev_ev()
+ev_sc <- make_ev_ev()
+
+c(iv_rows = nrow(ev_iv), im_rows = nrow(ev_im), sc_rows = nrow(ev_sc))
+```
+
+# Simulation
+
+```{r simulate}
+sim_iv <- rxode2::rxSolve(mod_iv, ev_iv, returnType = "data.frame", addDosing = FALSE)
+sim_im <- rxode2::rxSolve(mod_im, ev_im, returnType = "data.frame", addDosing = FALSE)
+sim_sc <- rxode2::rxSolve(mod_sc, ev_sc, returnType = "data.frame", addDosing = FALSE)
+
+stopifnot(nrow(sim_iv) > 0, nrow(sim_im) > 0, nrow(sim_sc) > 0)
+stopifnot(!anyNA(sim_iv$Cc), !anyNA(sim_im$Cc), !anyNA(sim_sc$Cc))
+```
+
+# Replicate published figures
+
+The three panels replicate the *shape* of Figures 1-3 (intravenous biexponential
+decline; intramuscular and subcutaneous absorption-then-decline). The y-axes are
+the model's own `Dose/V` scale, which differs from the figures' titer scale by a
+constant factor (see "A note on the concentration scale"); the point of these
+panels is the time course, not the height.
+
+```{r fig1, fig.cap = "Replicates the shape of Figure 1 of Zhao 2017 (intravenous)."}
+ggplot(sim_iv, aes(time, Cc)) +
+  geom_line(linewidth = 1) +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "rChIFN-alpha (IU/mL, model scale, log)",
+    subtitle = "Two-compartment IV model; biphasic decline, terminal t1/2 4.61 h (Table 1)."
+  ) +
+  theme_bw()
+```
+
+```{r fig23, fig.cap = "Replicates the shape of Figures 2 and 3 of Zhao 2017 (intramuscular and subcutaneous)."}
+ev_both <- dplyr::bind_rows(
+  dplyr::mutate(sim_im, route = "Intramuscular"),
+  dplyr::mutate(sim_sc, route = "Subcutaneous")
+)
+ggplot(ev_both, aes(time, Cc)) +
+  geom_line(linewidth = 1) +
+  geom_vline(
+    data = data.frame(route = c("Intramuscular", "Subcutaneous"), tmax = c(3.21, 3.95)),
+    aes(xintercept = tmax), linetype = "dotted", colour = "firebrick"
+  ) +
+  facet_wrap(~route, scales = "free_y") +
+  coord_cartesian(xlim = c(0, 24)) +
+  labs(
+    x = "Time (h)", y = "rChIFN-alpha (IU/mL, model scale)",
+    subtitle = "Red dotted line: the tabulated T_max (Table 1) the model reproduces."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+NCA is run on each simulated profile and compared against Table 1. The titer
+scale cancels in every parameter except C_max (clearances are `Dose/AUC`,
+half-lives and T_max are scale-free), so the comparison is meaningful despite the
+scale offset discussed above; the single exception is noted in the comparison.
+
+```{r pknca}
+nca_input <- dplyr::bind_rows(
+  dplyr::transmute(sim_iv, id = 1L, treatment = "IV", time, Cc),
+  dplyr::transmute(sim_im, id = 2L, treatment = "IM", time, Cc),
+  dplyr::transmute(sim_sc, id = 3L, treatment = "SC", time, Cc)
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::arrange(treatment, id, time)
+
+stopifnot(all(tapply(nca_input$time, nca_input$id, min) == 0))
+
+conc_obj <- PKNCA::PKNCAconc(nca_input, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  data.frame(id = 1:3, time = 0, amt = dose_iu, treatment = c("IV", "IM", "SC")),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+```{r nca-compare}
+# Table 1. The intravenous row has no T_max (bolus) and no separate absorption
+# summary; the extravascular rows have no CL column (only CL/F, which equals
+# Dose/AUC by construction and so is not an independent check). The Cmax values
+# are read in IU/mL: the garbled "x10^4 IU/l" column header is inconsistent with
+# the figures' IU/mL axes, under which the subcutaneous Cmax (94.87) matches the
+# model to three significant figures.
+published_nca <- tibble::tribble(
+  ~treatment, ~PPTESTCD, ~PPORRES,
+  "IV", "cl.obs", 187.61, # Table 1 CL
+  "IV", "aucinf.obs", 4419.60, # Table 1 AUC
+  "IV", "half.life", 4.61, # Table 1 T1/2beta
+  "IM", "cmax", 363.06, # Table 1 Cmax (read IU/mL)
+  "IM", "tmax", 3.21, # Table 1 Tmax
+  "IM", "aucinf.obs", 3654.41, # Table 1 AUC
+  "IM", "half.life", 6.20, # Table 1 T1/2beta
+  "SC", "cmax", 94.87, # Table 1 Cmax (read IU/mL)
+  "SC", "tmax", 3.95, # Table 1 Tmax
+  "SC", "aucinf.obs", 1186.71, # Table 1 AUC
+  "SC", "half.life", 5.03 # Table 1 T1/2beta
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "treatment",
+  params = c("cmax", "tmax", "aucinf.obs", "half.life", "cl.obs"),
+  units = c(
+    cmax = "IU/mL", tmax = "h", aucinf.obs = "h*IU/mL",
+    half.life = "h", cl.obs = "mL/h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(cmp, caption = paste(
+  "Simulated versus published NCA (Zhao 2017 Table 1). * marks a difference",
+  "above 20%."
+))
+```
+
+```{r nca-assert}
+# Pull the simulated NCA back out for targeted assertions that do not depend on
+# the ncaComparisonTable star formatting.
+nca_df <- as.data.frame(nca_res)
+getv <- function(trt, p) {
+  v <- nca_df$PPORRES[nca_df$treatment == trt & nca_df$PPTESTCD == p]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+# Structural self-consistency of Table 1, reproduced to a few percent:
+stopifnot(abs(getv("IV", "cl.obs") - 187.61) / 187.61 < 0.01) # CL exact
+stopifnot(abs(getv("IV", "aucinf.obs") - 4419.60) / 4419.60 < 0.04) # Dose/CL, rounding
+stopifnot(abs(getv("IV", "half.life") - 4.61) / 4.61 < 0.02) # terminal t1/2
+stopifnot(abs(getv("IM", "aucinf.obs") - 3654.41) / 3654.41 < 0.01) # Dose/(CL/F)
+stopifnot(abs(getv("IM", "tmax") - 3.21) / 3.21 < 0.02) # analytic T_max vs tabulated
+stopifnot(abs(getv("IM", "half.life") - 6.20) / 6.20 < 0.02)
+stopifnot(abs(getv("SC", "aucinf.obs") - 1186.71) / 1186.71 < 0.01)
+stopifnot(abs(getv("SC", "tmax") - 3.95) / 3.95 < 0.02)
+stopifnot(abs(getv("SC", "half.life") - 5.03) / 5.03 < 0.02)
+# The subcutaneous Cmax is an independent cross-check (derived from ka, ke, V/F,
+# not from the AUC) and reproduces the tabulated value to 3 significant figures.
+stopifnot(abs(getv("SC", "cmax") - 94.87) / 94.87 < 0.01)
+```
+
+Every structural parameter reproduces Table 1 within a few percent, and the
+subcutaneous C_max reproduces it to three significant figures (asserted above,
+not merely claimed). The one starred row is **intramuscular C_max**: the model
+gives about 285 IU/mL against the tabulated 363, a ~21% gap. This is a
+paper-internal inconsistency, not a transcription error: the intramuscular
+C_max that follows from the tabulated T1/2ka, T1/2beta and AUC is ~285, the
+table prints 363, and Figure 2 peaks higher still (~440). The three disagree
+among themselves, so no single packaged value can match all of them; the model
+is kept faithful to the rate constants and AUC (which reproduce exactly), and the
+tabulated C_max is treated as the outlier.
+
+## Absolute bioavailability
+
+Zhao 2017 reports relative bioavailabilities of **82.80%** (intramuscular) and
+**26.85%** (subcutaneous) from the AUC ratio to the intravenous group. Both are
+reproduced by the packaged models' AUCs.
+
+```{r bioavailability}
+auc_iv <- getv("IV", "aucinf.obs")
+data.frame(
+  route = c("Intramuscular", "Subcutaneous"),
+  reported = c(82.80, 26.85),
+  from_model = round(100 * c(getv("IM", "aucinf.obs"), getv("SC", "aucinf.obs")) / auc_iv, 2),
+  from_table = round(100 * c(3654.41, 1186.71) / 4419.60, 2)
+) |>
+  dplyr::rename(
+    "Route" = route,
+    "Reported F (%)" = reported,
+    "F from simulated AUCs (%)" = from_model,
+    "F from Table 1 AUCs (%)" = from_table
+  ) |>
+  knitr::kable(caption = paste(
+    "Relative bioavailability by three routes: the reported value, the ratio of",
+    "the two simulated AUCs, and the ratio of the published AUCs."
+  ))
+
+stopifnot(abs(100 * getv("IM", "aucinf.obs") / auc_iv - 82.80) < 3)
+stopifnot(abs(100 * getv("SC", "aucinf.obs") / auc_iv - 26.85) < 1.5)
+```
+
+# Assumptions and deviations
+
+* **Titer scale, not mass concentration.** The dependent variable is a bioassay
+  antiviral titer (reciprocal dilution, IU/mL), and the compartmental `Dose/V`
+  concentration the parameters imply is on a different normalisation, about
+  twelve-fold above the figure titers. The models are faithful to Table 1's
+  clearances, volumes, half-lives and AUCs; their absolute curve height is not
+  comparable to the figures and should not be read as a titer.
+
+* **Volume unit read as mL (clearance as mL/h).** Table 1 prints CL as "l/hr"
+  and Vdss as "l", but with a per-bird dose of
+  `r format(8e5, scientific = TRUE)` IU the reading that makes `Dose/CL` equal
+  the tabulated AUC (4,264 vs 4,419.60 IU*h/mL, 3.5% apart from rounding) is
+  CL in mL/h and V in mL. The same 3.5% rounding gap appears in the alternative
+  litre reading (`Dose/AUC` = 181 vs CL 187.61 L/h); only the concentration unit
+  differs, and the mL reading is carried so that `Cc` is in the figures' IU/mL.
+
+* **Rate constants and apparent volumes are derived, not printed.** The
+  one-compartment models carry `ka = ln(2)/T1/2ka`, `ke = ln(2)/T1/2beta`,
+  `CL/F = Dose/AUC` and `V/F = CL/F / ke`, all from Table 1. The analytic
+  `T_max = ln(ka/ke)/(ka - ke)` then reproduces the separately tabulated T_max
+  (IM 3.22 vs 3.21; SC 3.95 vs 3.95), an independent self-consistency check that
+  did not enter the derivation.
+
+* **Intramuscular C_max is a documented paper-internal inconsistency.** The
+  C_max implied by the IM rate constants and AUC (~285 IU/mL), the tabulated IM
+  C_max (363), and the Figure 2 peak (~440) disagree among themselves. The model
+  is kept faithful to the rate constants and AUC; the tabulated C_max is treated
+  as the outlier and not matched.
+
+* **No between-subject variability or residual error.** Zhao 2017 reports only
+  group means and SDs of individually derived NCA/compartmental parameters, with
+  no variance model, so every structural parameter is `fixed()` at the published
+  mean and the residual SD is `fixed(0)`. The models are deterministic
+  typical-animal profiles.
+
+* **Two structural models for one drug.** The authors selected a
+  two-compartment model for the intravenous route and a one-compartment
+  first-order-absorption model for the intramuscular and subcutaneous routes
+  (Table 1 and Results). Each route is therefore a separate file, as fitted.
+
+* **No supplement and no erratum.** EuropePMC lists no supplementary material
+  and no correction for this article (checked 2026-12-25); all values are from
+  the main-text Table 1.
+```

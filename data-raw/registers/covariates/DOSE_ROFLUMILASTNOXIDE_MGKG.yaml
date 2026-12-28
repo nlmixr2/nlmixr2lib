@@ -1,0 +1,18 @@
+names:
+- DOSE_ROFLUMILASTNOXIDE_MGKG
+type: continuous
+scope: specific
+units: mg/kg/day
+description: The once-daily oral dose of roflumilast N-oxide (the active metabolite
+  of roflumilast, given as the administered compound) received by the animal's treatment
+  group, normalised to body weight. Per-subject (per-group) covariate. 0 for animals
+  that did not receive roflumilast N-oxide.
+example_models: Plock_2017_TAK648_mouse.R
+notes: 'Reference: none (continuous; 0 = no roflumilast N-oxide). Well-formed member
+  of the auto-approved `DOSE_<DRUG>_<UNITS>` family. N-oxide dosing yields mainly
+  N-oxide exposure plus a small roflumilast exposure (2.6% of the N-oxide AUC in the
+  founding source); the founding model uses the two apparent clearances estimated
+  after N-oxide dosing.'
+gloss: canonical for the once-daily roflumilast N-oxide dose of the treatment group,
+  in mg/kg/day
+section: Inflammation markers
