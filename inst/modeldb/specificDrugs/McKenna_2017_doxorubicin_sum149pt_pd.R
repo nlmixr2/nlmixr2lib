@@ -52,7 +52,7 @@ McKenna_2017_doxorubicin_sum149pt_pd <- function() {
 
   ini({
     lkgrow   <- log(0.0269) ; label("Proliferation rate constant kp (1/h)")  # Results, Doxorubicin treatment response: kp = 2.69 x 10^-2 hr^-1 for SUM-149PT
-    lcellmax <- log(38100) ; label("Carrying capacity of untreated control wells theta (cells)")  # Results, Doxorubicin treatment response: theta = 3.81 x 10^4 for SUM-149PT (Fig S3)
+    lpopmax <- log(38100) ; label("Carrying capacity of untreated control wells theta (cells)")  # Results, Doxorubicin treatment response: theta = 3.81 x 10^4 for SUM-149PT (Fig S3)
 
     # Knot 0 is the 9.77 nM x 6 h condition (2500 nM / 2^8, medium AUC 58.6 nM*h); knot n is the condition with 2^n times its AUC. Its CB,max is the companion PK model's value, 0.02624 nM per nM*h x 58.59 nM*h, which matches the Fig 5 abscissae.
     cbmax_n00 <- fixed(1.538) ; label("CB,max at knot 0 (nM)")  # derived: McKenna_2017_doxorubicin_sum149pt_pk CB,max for 9.77 nM x 6 h (back-solved from the Figs 3-4 printed CB,max values)
@@ -138,7 +138,7 @@ McKenna_2017_doxorubicin_sum149pt_pd <- function() {
 
   model({
     kgrow   <- exp(lkgrow)
-    cellmax <- exp(lcellmax)
+    popmax <- exp(lpopmax)
 
     # Position of the treatment on the knot lattice: knot n sits at
     # cbmax_n00 * 2^n, so s_cb = log2(CONC_DNA_BOUND_MAX_DOXORUBICIN_NM / cbmax_n00), clamped to the
@@ -228,8 +228,8 @@ McKenna_2017_doxorubicin_sum149pt_pd <- function() {
     if (CONC_DNA_BOUND_MAX_DOXORUBICIN_NM <= 0) {
       kd_a    <- 0
       kd_b    <- 0
-      theta_a <- cellmax
-      theta_b <- cellmax
+      theta_a <- popmax
+      theta_b <- popmax
       w_b     <- 1
     }
     w_a <- 1 - w_b

@@ -1,0 +1,20 @@
+names:
+- FORM_MMV390048_B
+type: binary
+scope: specific
+units: (binary)
+description: 1 = MMV390048 tablet formulation B, 0 = any other formulation (the reference
+  is tartaric acid tablet formulation A).
+reference_category: 0 (tablet formulation A, tartaric acid).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- McCarthy 2020 Supplementary Table S4 (1 = formulation A, 2 = formulation
+    B, 3 = powder-in-bottle); derive `FORM_MMV390048_B = as.integer(FORM == 2)`.'
+  from: bullet
+example_models: McCarthy_2020_mmv390048.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. Formulation
+  B is the second tablet of the formulation optimisation study (NCT02554799); the
+  McCarthy 2020 main text names the two tablets "tartaric acid and Syloid". Use together
+  with `FORM_MMV390048_PIB`; both 0 is tablet A.
+gloss: canonical for the MMV390048 tablet formulation B indicator
+section: Formulation / assay / study

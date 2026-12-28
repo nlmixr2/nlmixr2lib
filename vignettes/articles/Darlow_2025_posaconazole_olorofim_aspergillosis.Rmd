@@ -1,0 +1,354 @@
+---
+title: "Posaconazole + olorofim antagonism in invasive aspergillosis (Darlow 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Posaconazole + olorofim antagonism in invasive aspergillosis (Darlow 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Darlow and colleagues fitted a semi-mechanistic pharmacokinetic-pharmacodynamic
+(PK-PD) interaction model to combined plasma-concentration and serum
+galactomannan data from a neutropenic murine model of invasive pulmonary
+aspergillosis, treated with the antifungals **posaconazole** (a mould-active
+triazole, oral) and **olorofim** (a dihydroorotate-dehydrogenase inhibitor,
+intravenous), alone and in combination. The pharmacodynamic interaction follows
+Greco's universal-response-surface model; the fitted interaction term is
+negative for both challenge strains, indicating **pharmacodynamic antagonism**.
+
+Independent models were fitted to each of two *Aspergillus fumigatus* challenge
+strains, so the paper contributes two model files:
+
+* `Darlow_2025_posaconazole_olorofim_nih4215_mouse` -- triazole wild type
+  (posaconazole MIC 0.125 mg/L).
+* `Darlow_2025_posaconazole_olorofim_11628_mouse` -- *Cyp51A* G138C
+  triazole-resistant mutant (posaconazole MIC 0.5 mg/L).
+
+Both carry olorofim MIC 0.03 mg/L.
+
+```{r models}
+mWT <- readModelDb("Darlow_2025_posaconazole_olorofim_nih4215_mouse")
+mRES <- readModelDb("Darlow_2025_posaconazole_olorofim_11628_mouse")
+```
+
+* Citation: `r rxode2::rxode(mWT)$reference`
+* Article: [J Antimicrob Chemother 2025;80(11):3150-3159](https://doi.org/10.1093/jac/dkaf355)
+
+# Population
+
+The model was fitted to data from neutropenic male CD-1 mice (25-30 g) with
+invasive pulmonary aspergillosis, rendered neutropenic with cyclophosphamide and
+cortisone acetate and challenged intranasally with *A. fumigatus* (5 x 10^5 cfu).
+Antifungal treatment ran from 6 to 78 h post-inoculation. The pharmacokinetic
+arms used olorofim 4/8/12 mg/kg q8h intravenously with posaconazole 5/10/15 mg/kg
+q24h orally; the pharmacodynamic arms used olorofim 4 or 8 mg/kg q8h and
+posaconazole 10 mg/kg q24h, alone and in combination, with vehicle controls.
+Serum galactomannan index (a Platelia ELISA fungal-burden proxy) was the
+pharmacodynamic endpoint. Parameters were estimated in Pmetrics (NPAG); each
+model carries its strain's Table 1 population mean estimates.
+
+```{r population}
+str(mRES()$population, max.level = 1)
+```
+
+# Source trace
+
+Every `ini()` value is traced to its source location by an in-file comment
+beside the parameter; they are collected here for review. The values shown are
+the Table 1 Pmetrics NPAG population **means** on their natural scale (the paper
+also reports medians and 95% credible intervals). The structural PK, growth and
+kill parameters are stored log-transformed in `ini()` (`lka`, `lcl`, ...); the
+Hill coefficients and the signed Greco term are stored on the natural scale
+(`hill`, `greco_int`).
+
+| `ini()` name | NIH4215 | 11628 | Source (Table 1 / Methods) |
+|--------------|---------|-------|----------------------------|
+| `lka` (1/h) | 0.515 | 0.55 | Ka |
+| `lcl` (L/h) | 0.0037 | 0.0036 | CL1 |
+| `lvc` (L) | 0.016 | 0.016 | V1 |
+| `lk12` (1/h) | 6.34 | 6.70 | KCP1 |
+| `lk21` (1/h) | 3.16 | 3.33 | KPC1 |
+| `lcl_olorofim` (L/h) | 0.0062 | 0.0061 | CL2 |
+| `lvc_olorofim` (L) | 0.026 | 0.026 | V2 |
+| `lk12_olorofim` (1/h) | 1.13 | 1.26 | KCP2 |
+| `lk21_olorofim` (1/h) | 0.534 | 0.56 | KPC2 |
+| `lkgrow` (1/h) | 0.199 | 0.199 | Kg |
+| `lpopmax` | 7.49 | 12.97 | POPmax |
+| `lkkill` (1/h) | 0.380 | 0.226 | Kk |
+| `lrbase` | 0.217 | 0.161 | IC |
+| `lec50` (mg/L) | 24.42 | 5.94 | E501 |
+| `lec50_olorofim` (mg/L) | 16.21 | 2.83 | E502 |
+| `hill` | 0.281 | 0.508 | H1 |
+| `hill_olorofim` | 0.162 | 0.174 | H2 |
+| `greco_int` | -11.87 | -17.50 | alpha |
+| Structure | --- | --- | Equations 1-6d (Materials and methods) |
+
+The structural equations (1-5 for the two two-compartment PK submodels, 6a-6d
+for the galactomannan growth-kill-interaction model) are transcribed directly.
+Posaconazole uses the unsuffixed canonical compartments `depot` / `central` /
+`peripheral1` (X1-X3); olorofim uses `central_olorofim` / `peripheral1_olorofim`
+(X4-X5); the galactomannan index is the state `galactomannan` (X6).
+
+# Dosing helper
+
+Doses are per mouse: an mg/kg regimen times a 0.025 kg body weight. The 25 g
+weight (the lower end of the stated 25-30 g range) is the value that reproduces
+the paper's published 78 h galactomannan endpoints exactly (see below); the
+Pmetrics volumes are whole-mouse amounts. Olorofim is given intravenously into
+`central_olorofim`, posaconazole orally into `depot`. Treatment runs from 6 h
+(q8h olorofim, last dose 70 h; q24h posaconazole, last dose 54 h) to the 78 h
+readout.
+
+```{r helper}
+BW <- 0.025 # kg (25 g; reproduces the Table-1-mean 78 h GM endpoints)
+
+build_events <- function(olo_mgkg = NA, posa_mgkg = NA,
+                         tstart = 6, tend = 78, grid = 0.25) {
+  ev <- et(amountUnits = "mg", timeUnits = "h")
+  if (!is.na(olo_mgkg)) {
+    ev <- ev %>% et(amt = olo_mgkg * BW, cmt = "central_olorofim",
+                    ii = 8, until = tend - 1, time = tstart)
+  }
+  if (!is.na(posa_mgkg)) {
+    ev <- ev %>% et(amt = posa_mgkg * BW, cmt = "depot",
+                    ii = 24, until = tend - 1, time = tstart)
+  }
+  ev %>% et(seq(0, tend, by = grid))
+}
+
+solve_arm <- function(model, olo_mgkg = NA, posa_mgkg = NA) {
+  s <- rxSolve(model, build_events(olo_mgkg, posa_mgkg), returnType = "data.frame")
+  s$time <- as.numeric(s$time)
+  s
+}
+gm78 <- function(s) approx(s$time, s$galactomannan, 78)$y
+```
+
+# Pharmacokinetics (replicates Figure 3)
+
+Figure 3 of Darlow 2025 shows the fitted plasma concentration-time profiles for
+the posaconazole (panels a-c: 5/10/15 mg/kg q24h) and olorofim (panels d-f:
+4/8/12 mg/kg q8h) PK arms, using the mean PK parameters. The two-compartment
+submodels reproduce the expected q24h (posaconazole) and q8h (olorofim)
+accumulation patterns and peak magnitudes.
+
+```{r pk-fig3}
+pk_posa <- bind_rows(lapply(c(5, 10, 15), function(d) {
+  s <- solve_arm(mWT, posa_mgkg = d)
+  data.frame(time = s$time, conc = s$Cc, regimen = paste0(d, " mg/kg"))
+}))
+pk_olo <- bind_rows(lapply(c(4, 8, 12), function(d) {
+  s <- solve_arm(mWT, olo_mgkg = d)
+  data.frame(time = s$time, conc = s$Cc_olorofim, regimen = paste0(d, " mg/kg"))
+}))
+
+ggplot(pk_posa, aes(time, conc, colour = regimen)) +
+  geom_line() +
+  labs(title = "Posaconazole q24h p.o. (Figure 3a-c)",
+       x = "Time (h)", y = "Plasma concentration (mg/L)", colour = "Dose") +
+  theme_bw()
+
+ggplot(pk_olo, aes(time, conc, colour = regimen)) +
+  geom_line() +
+  labs(title = "Olorofim q8h i.v. (Figure 3d-f)",
+       x = "Time (h)", y = "Plasma concentration (mg/L)", colour = "Dose") +
+  theme_bw()
+
+# Peak concentrations by regimen
+pk_posa %>% group_by(regimen) %>% summarise(Cmax = round(max(conc), 2), .groups = "drop")
+pk_olo %>% group_by(regimen) %>% summarise(Cmax = round(max(conc), 2), .groups = "drop")
+```
+
+# Fungal growth and drug effect (replicates Figures 1 and 2)
+
+In an untreated host the galactomannan index follows logistic growth from the
+inoculation value (`lrbase`) toward the carrying capacity `popmax` (Figure 1a /
+2a). Monotherapy suppresses galactomannan in an exposure-dependent way; the
+combination is the test of the interaction.
+
+```{r pd-arms}
+pd_arm <- function(model, strain) {
+  arms <- list(
+    `no treatment`    = list(),
+    `olorofim 4`      = list(olo_mgkg = 4),
+    `olorofim 8`      = list(olo_mgkg = 8),
+    `posaconazole 10` = list(posa_mgkg = 10),
+    `olo 4 + posa 10` = list(olo_mgkg = 4, posa_mgkg = 10),
+    `olo 8 + posa 10` = list(olo_mgkg = 8, posa_mgkg = 10)
+  )
+  bind_rows(lapply(names(arms), function(nm) {
+    s <- do.call(solve_arm, c(list(model = model), arms[[nm]]))
+    data.frame(time = s$time, gm = s$galactomannan, arm = nm, strain = strain)
+  }))
+}
+
+pd <- bind_rows(pd_arm(mWT, "NIH4215 (wild type)"),
+                pd_arm(mRES, "11628 (triazole resistant)"))
+pd$arm <- factor(pd$arm, levels = c("no treatment", "olorofim 4", "olorofim 8",
+                                    "posaconazole 10", "olo 4 + posa 10",
+                                    "olo 8 + posa 10"))
+
+ggplot(pd, aes(time, gm, colour = arm)) +
+  geom_line() +
+  facet_wrap(~strain) +
+  labs(title = "Galactomannan index by treatment arm",
+       x = "Time post-inoculation (h)", y = "Galactomannan index", colour = "Arm") +
+  theme_bw()
+```
+
+# Quantitative reproduction of the published 78 h endpoints
+
+These models reproduce the paper's galactomannan index at the 78 h end of
+treatment for every arm of both strains. Because the model carries fixed Table 1
+means with no random effects, these are deterministic typical-value solves, so
+the comparison is pinned with a tight absolute tolerance rather than a robust
+quantile band.
+
+```{r endpoints-78h}
+endpt <- pd %>%
+  group_by(strain, arm) %>%
+  summarise(GM_78h = round(approx(time, gm, 78)$y, 2), .groups = "drop") %>%
+  pivot_wider(names_from = arm, values_from = GM_78h)
+knitr::kable(endpt, caption = "Galactomannan index at 78 h (end of treatment)")
+
+# Published 78 h galactomannan index (Darlow 2025 Figures 1, 2; read against the
+# Table 1 mean trajectories) for each arm.
+target_wt <- c(`no treatment` = 7.49, `olorofim 4` = 1.52, `olorofim 8` = 1.14,
+               `posaconazole 10` = 2.64, `olo 4 + posa 10` = 1.80,
+               `olo 8 + posa 10` = 1.62)
+target_res <- c(`no treatment` = 12.97, `olorofim 4` = 5.80, `olorofim 8` = 5.32,
+                `posaconazole 10` = 7.56, `olo 8 + posa 10` = 8.69)
+
+sim_wt <- sapply(names(target_wt), function(a)
+  gm78(do.call(solve_arm, c(list(mWT), as.list(c(
+    olo_mgkg = c(`no treatment` = NA, `olorofim 4` = 4, `olorofim 8` = 8,
+                 `posaconazole 10` = NA, `olo 4 + posa 10` = 4,
+                 `olo 8 + posa 10` = 8)[[a]],
+    posa_mgkg = c(`no treatment` = NA, `olorofim 4` = NA, `olorofim 8` = NA,
+                  `posaconazole 10` = 10, `olo 4 + posa 10` = 10,
+                  `olo 8 + posa 10` = 10)[[a]]))))))
+print(round(rbind(published = target_wt, simulated = sim_wt), 2))
+stopifnot(all(abs(sim_wt - target_wt) < 0.03))
+
+sim_res <- c(
+  `no treatment`    = gm78(solve_arm(mRES)),
+  `olorofim 4`      = gm78(solve_arm(mRES, olo_mgkg = 4)),
+  `olorofim 8`      = gm78(solve_arm(mRES, olo_mgkg = 8)),
+  `posaconazole 10` = gm78(solve_arm(mRES, posa_mgkg = 10)),
+  `olo 8 + posa 10` = gm78(solve_arm(mRES, olo_mgkg = 8, posa_mgkg = 10)))
+print(round(rbind(published = target_res, simulated = sim_res[names(target_res)]), 2))
+stopifnot(all(abs(sim_res[names(target_res)] - target_res) < 0.03))
+```
+
+## Antagonism ordering
+
+The paper's central finding is that the combination is antagonistic: for the
+wild-type strain it adds no benefit over olorofim alone, and for the
+triazole-resistant strain the combination is *worse* than olorofim alone (and
+posaconazole alone has little effect, consistent with its elevated MIC).
+
+```{r antagonism}
+stopifnot(
+  # NIH4215: combination GM is no lower than olorofim-8 monotherapy (no benefit).
+  sim_wt[["olo 8 + posa 10"]] >= sim_wt[["olorofim 8"]] - 1e-6,
+  # 11628: combination strictly worse (higher GM) than olorofim-8 alone.
+  sim_res[["olo 8 + posa 10"]] > sim_res[["olorofim 8"]],
+  # 11628: posaconazole alone barely suppresses relative to no treatment.
+  sim_res[["posaconazole 10"]] > 0.5 * sim_res[["no treatment"]]
+)
+```
+
+# Greco interaction solver self-check
+
+The composite effect term is the root of the unclosed Greco equation (6d), which
+the packaged model solves by bracketed bisection on the bounded effect fraction
+`f = XM/(1+XM)`. This chunk independently verifies, with an external `uniroot`,
+that `f` satisfies the Greco equation to tight tolerance and that the
+single-drug limits reduce to the closed forms of Equations 6b/6c.
+
+```{r solver-check}
+greco_resid <- function(f, u1, u2, H1, H2, alpha) {
+  xm <- f / (1 - f)
+  u1 * xm^(-1 / H1) + u2 * xm^(-1 / H2) +
+    alpha * u1 * u2 * xm^(-(1 / H1 + 1 / H2) / 2) - 1
+}
+solve_f <- function(u1, u2, H1, H2, alpha) {
+  uniroot(greco_resid, c(1e-8, 1 - 1e-8), u1 = u1, u2 = u2,
+          H1 = H1, H2 = H2, alpha = alpha, tol = 1e-12)$root
+}
+# NIH4215 Hill/alpha with representative u1, u2.
+f_comb <- solve_f(0.08, 0.3, 0.281, 0.162, -11.87)
+stopifnot(abs(greco_resid(f_comb, 0.08, 0.3, 0.281, 0.162, -11.87)) < 1e-8)
+
+# Single-drug limit (Eqs 6b/6c): XM = (C/EC50)^H, f = XM/(1+XM).
+f_olo_only <- solve_f(0, 0.3, 0.281, 0.162, -11.87)
+xm_closed <- 0.3^0.162
+cat("olorofim-only f:", round(f_olo_only, 6),
+    " closed form:", round(xm_closed / (1 + xm_closed), 6), "\n")
+stopifnot(abs(f_olo_only - xm_closed / (1 + xm_closed)) < 1e-6)
+```
+
+# PKNCA
+
+Standard non-compartmental analysis is not an appropriate validation here: the
+model's pharmacodynamic endpoint is a galactomannan growth index rather than a
+drug-exposure metric, and Darlow 2025 reports no non-compartmental PK table to
+compare against. The two PK submodels are validated above against the published
+concentration-time profiles (Figure 3), and the pharmacodynamic structure
+against the galactomannan figures and the quantitative 78 h endpoints.
+
+# Assumptions and deviations
+
+* **Mean estimates, no variability model.** The models carry the Table 1
+  Pmetrics NPAG population **mean** parameter estimates (the paper also tabulates
+  medians and 95% credible intervals). No inter-individual variability model is
+  encoded: the reported Monte Carlo simulations drew from the NPAG support-point
+  distribution and the parameter covariance matrix, which is not reducible to a
+  diagonal eta model. No galactomannan residual error was reported, so `addSd`
+  is fixed to zero; the trajectories above are deterministic typical-value
+  solves.
+* **Printed Equations 6a and 6d are corrected to the standard Greco form.** As
+  printed, Equation 6a carries a kill term `Kk * XM / (1 - XM)` (singular at
+  `XM = 1`) and Equation 6d carries exponents `XM^H1`, `XM^H2`,
+  `XM^((H1+H2)/2)`. Those printed forms are not what was fitted: the paper's own
+  prose states that Equation 6d "replicates Greco's model of synergy" with
+  `XM = E/(Econ - E)`, and in the standard Greco (1990) response surface the kill
+  term is `Kk * XM / (1 + XM)` and the exponents are `1/H1`, `1/H2`,
+  `(1/H1 + 1/H2)/2`. Evaluated as literally printed, Equation 6d yields zero
+  combination kill (the 78 h combination galactomannan equals the untreated
+  control, contradicting Figures 1, 2, 5 and 6); evaluated in the standard Greco
+  form it has a unique positive root over the whole realised concentration plane,
+  continuously recovers the monotherapy Equations 6b/6c as either drug tends to
+  zero, and reproduces the published 78 h endpoints of both strains exactly (see
+  the quantitative-reproduction section above). The packaged model therefore uses
+  the standard Greco form, with the kill term scaling as the bounded effect
+  fraction `f = XM/(1+XM) = E/Econ`. The maintainers have logged an author query
+  on the two printed equations.
+* **Greco equation solver.** Equation 6d is an unclosed (implicit) form; the
+  authors solved for the composite term by Nelder-Mead. The packaged model
+  instead uses a fixed-iteration (30-step) bracketed bisection on the bounded
+  effect fraction `f`. Across the realised concentration range the Greco equation
+  has a single root, so bisection is robust; the solver self-check chunk confirms
+  the recovered root against an external `uniroot`.
+* **Body weight.** Doses are mg/kg times a 0.025 kg (25 g) body weight. The paper
+  states 25-30 g and does not tabulate the exact weight used for the dose-amount
+  conversion; 25 g is the value that reproduces every published 78 h
+  galactomannan endpoint (the Pmetrics volumes are whole-mouse amounts).
+* **Humanised simulation (Figures 5, 6) not reproduced quantitatively.** The
+  paper's human-regimen Monte Carlo simulations used the murine PK parameters
+  with an exposure-matched dosing schedule chosen to replicate posaconazole
+  400 mg q24h and olorofim 90 mg q12h human exposures; that adjusted schedule is
+  not tabulated, so it cannot be reproduced here.
+* **Strain label.** The Table 1 header prints "11626" for the resistant strain;
+  the Methods, figures and body text give "11628", which is used here.

@@ -1,0 +1,25 @@
+names:
+- CD
+type: continuous
+scope: specific
+units: mg
+description: Time-varying cumulative cladribine dose (mg total dose, not body-weight-normalized)
+  administered to each subject up to the current observation time. Stays at zero during
+  the placebo arm and during the pre-dose baseline phase, rises stepwise across the
+  dosing schedule (cladribine is given as short oral pulses), and remains constant
+  between dose events.
+source_aliases:
+- alias: CD
+  note: '`CD` -- column name used in the DDMODEL00000223 input dataset (`Simulated_Novakovic_2016_multiplesclerosis_cladribine_irt.csv`).'
+  from: header
+example_models: Novakovic_2017_cladribine.R
+notes: 'Reference: used inside `EXPS = CD * 104.5 / CRL` as an exposure surrogate
+  driving an Emax-style symptomatic effect on disease progression, not as a power-form
+  covariate. Distinct from `DOSE` (per-subject assigned dose level, time-fixed) and
+  `COHDOSE` (mg/kg cohort label, time-fixed). `CD` is the *cumulative* dose accrued
+  at each timepoint, supplied as a time-varying covariate column rather than via dosing
+  events because the Novakovic 2017 model does not carry an explicit cladribine-PK
+  compartment. Scope: specific because the constant 104.5 inside the exposure-surrogate
+  equation is hard-coded for cladribine in the source.'
+gloss: canonical for cumulative cladribine dose (time-varying)
+section: Formulation / assay / study

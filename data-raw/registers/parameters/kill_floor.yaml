@@ -1,0 +1,22 @@
+names:
+- kill_floor
+type: paper-named-param
+role: Unitless asymptotic multiple of the kill rate that remains once a time-decaying
+  (resistance) drug effect has worn off, in a Claret-type TGI model of the form `d/dt(tumor_size)
+  = p * tumor_size - kkill * (kill_floor + exp(-res * t)) * E(C) * tumor_size`. At
+  `t = 0` the effect is `kkill * (1 + kill_floor) * E(C)`; as `t -> Inf` it falls
+  to `kkill * kill_floor * E(C)` instead of to zero. Inside `model()` the bare name
+  is `kill_floor` (not `floor`, which is an rxode2 / R function); the log-transformed
+  `lkill_floor` form is used in `ini()` because the value is strictly positive.
+source_aliases:
+- alias: FLOOR
+  note: '`FLOOR` -- Chudasama 2026 Table S9 and control stream (''Residual treatment
+    effect at time infinity'').'
+  from: bullet
+example_models: Chudasama_2026_enfortumab.R
+notes: 'Distinct from `res` (the decay rate of the time-dependent part) and from `kkill`
+  (the maximum kill rate it multiplies). Not a fraction of the initial effect: the
+  initial multiplier is `1 + kill_floor`, so the long-run share of the initial effect
+  is `kill_floor / (1 + kill_floor)`. Ratified by the maintainers 2026-11-20.'
+gloss: canonical residual-kill floor of a resistance-damped TGI kill rate
+section: Paper-named mechanistic parameters

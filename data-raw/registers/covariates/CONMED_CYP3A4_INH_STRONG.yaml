@@ -1,0 +1,38 @@
+names:
+- CONMED_CYP3A4_INH_STRONG
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject / dose-record with concomitant coadministration of a strong
+  CYP3A4 inhibitor (FDA/EMA classification of "strong": AUC increase >= 5-fold for
+  a sensitive CYP3A4 substrate; representative agents include itraconazole, ketoconazole,
+  posaconazole, voriconazole, clarithromycin, and ritonavir-boosted regimens), 0 =
+  no strong CYP3A4 inhibitor coadministration during the observation window (whether
+  no CYP3A4 inhibitor at all, or a weak/moderate inhibitor only). Time-varying per
+  record. Companion canonical to the broader `CONMED_CYP3A4_INH` that stratifies specifically
+  by FDA/EMA inhibitor-strength tier -- distinct from `CONMED_CYP3A4_INH_HI` (which
+  stratifies by cumulative exposure duration rather than by inhibitor-strength category).'
+reference_category: 0 (no strong CYP3A4 inhibitor coadministration; subject may still
+  be on a weak or moderate CYP3A4 inhibitor).
+source_aliases:
+- alias: DDICYPSH
+  note: '`DDICYPSH` -- used in `Mitra_2026_ziftomenib.R` (Kura Oncology KOMET-001
+    + KO-MEN-003 NONMEM control-stream column; strong CYP3A4 inhibitor coadministration
+    during a ziftomenib dose record; dominant driver in the R/R AML cohort is prophylactic
+    antifungal azole use).'
+  from: bullet
+example_models:
+- Mitra_2026_ziftomenib.R
+- Kemal_2026_nemtabrutinib.R
+- Jiang_2021_ivosidenib.R
+- Courlet_2021_amlodipine.R
+- Courlet_2020_atorvastatin.R
+- Fudio_2023_lurbinectedin.R
+notes: Companion canonical to `CONMED_CYP3A4_INH` (which pools any inhibitor strength
+  into a single 0/1 indicator) and to `CONMED_CYP3A4_INH_HI` / `CONMED_CYP3A4_INH_LO`
+  (which stratify by cumulative exposure duration rather than by inhibitor-strength
+  category). Future extractions that need the sibling moderate- and weak-strength
+  indicators should register `CONMED_CYP3A4_INH_MOD` and `CONMED_CYP3A4_INH_WEAK`
+  following the same pattern.
+gloss: canonical for concomitant strong CYP3A4 inhibitor coadministration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

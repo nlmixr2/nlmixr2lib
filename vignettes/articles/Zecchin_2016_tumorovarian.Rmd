@@ -37,12 +37,12 @@ Equations were extracted from `Executable_SLD.mod` (`$PK` and `$DES` blocks) and
 |--------------------------------|--------------------------------|------------------------------------------------------------------------------------------------|
 | `d/dt(tumor_size)`              | n/a                            | `Executable_SLD.mod` `$DES` (`DADT(1) = KG/1000 * A(1) - (KD0/1000 * E0 + KD1/100 * E1) * A(1)`) |
 | Initial tumour size            | `ibase * 1000` mm              | `Executable_SLD.mod` `$PK` (`A_0(1) = IBASE*1000`)                                            |
-| `lkg` (tumour growth rate)     | `log(0.611)`                   | `Output_real_SLD.lst` FINAL TH1                                                               |
+| `lkgrow` (tumour growth rate)     | `log(0.611)`                   | `Output_real_SLD.lst` FINAL TH1                                                               |
 | `lkd0` (carboplatin death)     | `log(0.0497)`                  | `Output_real_SLD.lst` FINAL TH2                                                               |
 | `lkd1` (gemcitabine death)     | `log(0.0164)`                  | `Output_real_SLD.lst` FINAL TH3                                                               |
 | `libase` (baseline SLD, m)     | `log(0.0713)`                  | `Output_real_SLD.lst` FINAL TH4                                                               |
 | `addSd_tumor_size` (mm)         | `18.4`                         | `Output_real_SLD.lst` FINAL TH5                                                               |
-| `etalkg`                       | `1.72`                         | `Output_real_SLD.lst` FINAL OMEGA(1,1)                                                        |
+| `etalkgrow`                       | `1.72`                         | `Output_real_SLD.lst` FINAL OMEGA(1,1)                                                        |
 | `etalkd0_kd1` (shared)         | `1.09`                         | `Output_real_SLD.lst` FINAL OMEGA(2,2) -- shared by KD0 and KD1 per `$PK` block               |
 | `etalibase`                    | `0.515`                        | `Output_real_SLD.lst` FINAL OMEGA(3,3)                                                        |
 
@@ -141,12 +141,12 @@ ggplot(typical_summary, aes(time, median_SLD, colour = arm)) +
 The expected qualitative pattern holds:
 
 * **Tumour shrinks during treatment.** Both arms show a downward trajectory while AUC_CARBO and AUC_GEM are non-zero (cycles 1-6, days 0-126). The combination arm declines faster than the carboplatin-only arm because both cytotoxic-death terms contribute additively (`kd0 * AUC_CARBO + kd1 * AUC_GEM`, `$DES` block).
-* **Tumour regrows after treatment ends.** Once the AUC inputs drop to zero (after day 126), the death terms vanish and the growth term `kg * tumor_size` takes over, producing exponential regrowth. This matches the model's structural assumption of no resistance.
+* **Tumour regrows after treatment ends.** Once the AUC inputs drop to zero (after day 126), the death terms vanish and the growth term `kgrow * tumor_size` takes over, producing exponential regrowth. This matches the model's structural assumption of no resistance.
 * **Initial value tracks `IBASE * 1000`.** At time 0 the trajectory begins at `exp(libase) * 1000` ~= 71 mm, exactly the published baseline-SLD scale.
 
 # Stochastic simulation (between-subject variability)
 
-Including the model's IIV (typical of the source dataset's variability -- `etalkg ~ 1.72`, `etalkd0_kd1 ~ 1.09`, `etalibase ~ 0.515`) shows the population spread of trajectories. The shared `etalkd0_kd1` introduces strong correlation between an individual's response to carboplatin and their response to gemcitabine, which is the source paper's mechanistic assumption (a single underlying "drug-sensitivity" scale per subject).
+Including the model's IIV (typical of the source dataset's variability -- `etalkgrow ~ 1.72`, `etalkd0_kd1 ~ 1.09`, `etalibase ~ 0.515`) shows the population spread of trajectories. The shared `etalkd0_kd1` introduces strong correlation between an individual's response to carboplatin and their response to gemcitabine, which is the source paper's mechanistic assumption (a single underlying "drug-sensitivity" scale per subject).
 
 ```{r simulate-iiv}
 sim_iiv <- rxode2::rxSolve(

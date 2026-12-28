@@ -1,0 +1,10 @@
+names:
+- vp_subcutaneous
+role: Vascular concentration in the subcutaneous injection-site compartment
+source_aliases:
+- alias: SC
+  note: '`SC` -- Kumar 2024 Figure 1 / Table 1.'
+  from: bullet
+example_models: Kumar_2024_mAb_popPBPK_sc.R
+gloss: canonical PBPK subcutaneous-injection-site vascular concentration
+section: PBPK vascular-concentration compartments (vp_<organ> namespace)

@@ -1,0 +1,45 @@
+names:
+- CYP2D6_UM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is a CYP2D6 ultrarapid metabolizer (genotype encoding greater-than-normal
+  enzyme activity, arising from gene duplication or multiplication of a functional
+  allele; e.g. `*1/*1xN` or `*1/*2xN`); 0 = subject is an extensive, intermediate,
+  or poor metabolizer. Time-fixed per subject (germline genotype-derived phenotype).
+reference_category: '0 (extensive, intermediate, or poor metabolizer). As with the
+  other members of this family, what the all-indicators-zero state means depends on
+  which siblings the model carries: paired with `CYP2D6_EM` and `CYP2D6_PM` alone
+  (Mao 2012), all-zero is whatever stratum the source leaves as its intercept -- in
+  Mao 2012 that is the "genotype not collected" group rather than a phenotype, which
+  the model''s `covariateData` notes must state explicitly.'
+source_aliases:
+- alias: URM
+  note: '`URM` -- used in `Mao_2012_vernakalant.R` (Mao 2012 Table I CYP2D6 genotype
+    rows and Table III "EM/URM" clearance stratum). Note that "URM" and "UM" are used
+    interchangeably in the literature for this phenotype; the canonical follows the
+    `CYP2C19_UM` / `UGT2B17_UM` spelling anticipated by the sibling entries.'
+  from: bullet
+example_models:
+- Mao_2012_vernakalant.R
+- Puszkiel_2021_tamoxifen.R
+- Puszkiel_2021_tamoxifen_diplotype.R
+notes: 'Fourth member of the `CYP2D6_<phenotype>` paired-binary-indicator family (`CYP2D6_PM`,
+  `CYP2D6_EM`, `CYP2D6_IM`). Registration was pre-authorized by the `CYP2D6_EM` entry,
+  which states that "UM (ultrarapid metabolizer) -- when present in a source cohort
+  -- must be handled by registering an additional paired `CYP2D6_UM` indicator on
+  the same pattern; this is not yet needed for any existing model and is deferred
+  until a UM-aware paper is extracted." Mao 2012 is that UM-aware paper. Which subset
+  of the family a model carries depends on how the source stratifies: `CYP2D6_PM`
+  alone for a binary PM-vs-non-PM dichotomy (Knights 2015), `CYP2D6_PM` + `CYP2D6_EM`
+  with IM as the implicit reference (Sherwin 2012), `CYP2D6_PM` + `CYP2D6_IM` when
+  EM + UM is the pooled reference (Nguyen 2025), and `CYP2D6_PM` + `CYP2D6_EM` + `CYP2D6_UM`
+  when the source resolves the ultrarapid stratum separately or pools it with EM against
+  a third reference group (Mao 2012). Adding `CYP2D6_UM` alongside `CYP2D6_EM` is
+  what lets a model reproduce an EM+UM pooled effect without violating either canonical''s
+  definition. Distinct from the continuous `CYP2D6` activity-score canonical, which
+  is the right choice when a source reports a probe-derived continuous activity number
+  (an ultrarapid metabolizer typically maps to an activity score of 2 or above under
+  the CPIC mapping) rather than a categorical phenotype.'
+gloss: canonical for CYP2D6 ultrarapid-metabolizer phenotype indicator
+section: Concomitant / prior medication

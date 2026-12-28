@@ -1,0 +1,17 @@
+names:
+- TIMEKILL_EXPERIMENT
+type: categorical
+scope: specific
+units: (categorical)
+description: Within-subject experiment index used to flag dynamic-system experiments
+  (ID2 > 18)
+reference_category: n/a -- continuous; the reference is read from the model equations
+source_aliases:
+- alias: ID2
+  note: '`ID2` -- spelling in `Mohamed_2016_colistin_meropenem.R`.'
+  from: bullet
+example_models: Mohamed_2016_colistin_meropenem.R
+notes: 'Drives the dynamic-system growth-rate scaling KGDxS = 1 + THETA(35) when TIMEKILL_EXPERIMENT
+  > 18; KGDxS = 1 otherwise. Source: .mod $PK lines 126-127.'
+gloss: canonical for index of the experiment within an in-vitro time-kill series
+section: Drug exposure metrics

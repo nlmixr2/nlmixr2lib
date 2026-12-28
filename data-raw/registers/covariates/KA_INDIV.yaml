@@ -1,0 +1,20 @@
+names:
+- KA_INDIV
+type: continuous
+scope: specific
+units: 1/h
+description: 'Individual point estimate of the modelled drug''s first-order absorption
+  rate constant from the depot, supplied per-subject as a fixed data column. Companion
+  to `CL_INDIV`, `VC_INDIV`, `Q_INDIV` and `VP_INDIV` in sequential PK->PD encodings
+  with first-order extravascular absorption. Units: 1/h in the founding model; document
+  per-model via `covariateData[[KA_INDIV]]$units`.'
+source_aliases:
+- alias: KAi
+  note: '`KAi` -- NONMEM data column in Du 2026 Data S1.'
+  from: header
+example_models: Du_2026_cendakimab.R
+notes: 'Reference: used directly inside `model` as `ka <- KA_INDIV` in place of an
+  estimated `ka <- exp(lka + etalka)`. See `CL_INDIV` notes for the broader convention.
+  Distinct from `KTR_INDIV`, the rate of a transit-compartment absorption chain.'
+gloss: canonical for per-subject empirical-Bayes first-order absorption rate constant
+section: Drug exposure metrics

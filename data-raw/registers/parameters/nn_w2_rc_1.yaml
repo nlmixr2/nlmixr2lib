@@ -1,0 +1,18 @@
+names:
+- nn_w2_rc_1
+- nn_w2_rc_2
+- nn_w2_rc_3
+- nn_w2_rc_4
+- nn_w2_rc_5
+type: paper-named-param
+role: Hidden-to-output-layer weights of the same five-neuron network. These carry
+  the units of the quantity the network returns -- here a production rate, so response
+  units per time.
+source_aliases:
+- alias: Wrc_21
+  note: '`Wrc_21` .. `Wrc_25` -- pmxNODE / Monolix names in the Braem 2026 Data S2
+    deposit.'
+  from: bullet
+example_models: Bram_2026_warfarin_node.R
+gloss: canonical NODE hidden-to-output weights, response-compartment production network
+section: Neural-ODE (NODE) network parameters
