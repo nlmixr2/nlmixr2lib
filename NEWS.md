@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2019 liraglutide (`FDA_2019_liraglutide`; FDA Pediatric Clinical Pharmacology Review, NDA 022341 SUPPL-31, approved 2019-06-17) -- sponsor-fitted one-compartment population PK model in pediatric (10 to <18 years) and adult patients with type 2 diabetes mellitus across four pooled clinical trials (NN2211-3659, NN2211-1800, NN2211-3534, NN2211-3673).
+- Add FDA 2017 eslicarbazepine adult monotherapy population PK model (NDA 022416 SUPPL-9, [Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/200_22416S009%20eslicarbazepine%20clinpharm%20prea.pdf)) -- healthy adult volunteers and adults with partial-onset seizures receiving eslicarbazepine acetate monotherapy (sponsor model fitted by Sunovion Pharmaceuticals Inc., n = 876).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

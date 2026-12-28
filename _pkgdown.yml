@@ -5644,6 +5644,8 @@ navbar:
         href: articles/Jin_2009_escitalopram.html
       - text: "Esketamine (PerezRuixo 2020)"
         href: articles/PerezRuixo_2020_esketamine.html
+      - text: "Eslicarbazepine (FDA 2017)"
+        href: articles/FDA_2017_eslicarbazepine.html
       - text: "Eslicarbazepine (Gidal 2018)"
         href: articles/Gidal_2018_eslicarbazepine_exposure_response.html
       - text: "Eslicarbazepine (Sunkaraneni 2018)"
@@ -18178,7 +18180,7 @@ articles:
   - articles/FDA_2017_amphetamine
   - articles/FDA_2017_buprenorphine
   - articles/FDA_2017_daptomycin
-  - articles/FDA_2017_fosphenytoin
+  - articles/FDA_2017_eslicarbazepine
   - articles/FDA_2017_ledipasvir_sofosbuvir
   - articles/FDA_2017_nivolumab
   - articles/FDA_2017_nivolumab_mcrc
