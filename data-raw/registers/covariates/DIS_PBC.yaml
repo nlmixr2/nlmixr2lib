@@ -1,0 +1,25 @@
+names:
+- DIS_PBC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with primary biliary cirrhosis (PBC), an autoimmune destruction
+  of intrahepatic bile ducts causing chronic cholestasis; 0 = non-PBC subject (healthy
+  reference cohort or other non-PBC reference). Time-fixed per subject.
+reference_category: 0 (non-PBC subject; complement reference is paper-defined -- for
+  Zuo 2016 the reference is the pooled healthy-adult cohort from Xiang 2011 / Dilger
+  2012 / Hess 2004).
+example_models:
+- Ooi_2026_elafibranor.R
+- Ooi_2026_elafibranor_gft1007.R
+- Zuo_2016_UDCA.R
+notes: 'Used when a systems / popPK model adapts a healthy-state structural model
+  to a PBC population via fixed disease-state scaling on hepatic-excretion rate constants.
+  Scope: specific because the structural adaptation form (which K parameters are scaled,
+  by how much) is paper-defined; future PBC extractions that re-estimate or alter
+  the scaling pattern can extend the example-models list. Distinct from `DIS_HEPATIMP`
+  (hepatic-impairment severity categorical), `DBIL` (direct bilirubin biomarker),
+  and `ALP` (cholestasis biomarker), which describe pathophysiology rather than the
+  disease label itself.'
+gloss: canonical for primary biliary cirrhosis disease-state indicator
+section: Disease state (cross-population indicators)

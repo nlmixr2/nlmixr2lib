@@ -9,6 +9,8 @@ Sathe_2024_sacituzumab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("max_red_tab")
+
   compartmentData <- list(
     central = list(analyte = "SG", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "SG", units = "mg", specimen = "plasma", verified = FALSE),
@@ -116,7 +118,7 @@ Sathe_2024_sacituzumab <- function() {
     e_alb_cl_tab   <- -0.735; label("Baseline-albumin power exponent on tAB CL (unitless)")                              # Sathe 2024 Table 3
     e_tumor_cl_tab <- -0.134; label("Tumor-type 'Other' fractional change on tAB CL; unitless (unitless)")          # Sathe 2024 Table 3
     e_sex_vc_tab    <-  0.121; label("Male-sex fractional change on tAB V1; applied when SEXF = 0; unitless (unitless)") # Sathe 2024 Table 3
-    maxRed_tab <- 16.7;    label("tAB CL maximum relative reduction at t -> infinity (%)")                              # Sathe 2024 Table 3
+    max_red_tab <- 16.7;    label("tAB CL maximum relative reduction at t -> infinity (%)")                              # Sathe 2024 Table 3
     keff_tab   <- 6.08e-4; label("tAB CL time-decline rate constant; half-time ~48 days (1/h)")                          # Sathe 2024 Table 3
 
     # ============================================================
@@ -183,7 +185,7 @@ Sathe_2024_sacituzumab <- function() {
     alb_cl_tab_factor <- (ALB / 38) ^ e_alb_cl_tab
     tumor_cl_tab_factor <- 1 + e_tumor_cl_tab * TUMTP_OTHER
     sex_vc_tab_factor    <- 1 + e_sex_vc_tab    * (1 - SEXF)
-    td_cl_tab_factor    <- 1 - (maxRed_tab / 100) * (1 - exp(-keff_tab * t))
+    td_cl_tab_factor    <- 1 - (max_red_tab / 100) * (1 - exp(-keff_tab * t))
 
     cl_tab <- exp(lcl_tab + etalcl_tab) * bwt_cl_tab_factor * alb_cl_tab_factor *
              tumor_cl_tab_factor * td_cl_tab_factor

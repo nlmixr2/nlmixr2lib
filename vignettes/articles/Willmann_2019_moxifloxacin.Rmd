@@ -84,9 +84,9 @@ refers to the supplementary parameter table of the final model `O6/run021`;
 | `e_wt_vc_vp_vp2` | `fixed(1)` | Methods "Pediatric popPK model"; control stream `WGHT` on `TV2`, `TV3`, `TV4` |
 | `etalcl` | `0.113` | Table S2 CL omega^2 = 0.113, CV 34.6%, eta-shrinkage 4.43% |
 | `etalvc` | `0.257` | Table S2 V2 omega^2 = 0.257, CV 54.1%, eta-shrinkage 16.5% |
-| `propSdPh1Iv` | `sqrt(0.0233)` | Table S2 "11826, IV" sigma^2 = 0.0233, CV 15.3% |
-| `propSdPh3Iv` | `sqrt(0.114)` | Table S2 "11643, IV" sigma^2 = 0.114, CV 33.8% |
-| `propSdPh3Oral` | `sqrt(0.226)` | Table S2 "11643, PO" sigma^2 = 0.226, CV 47.5% |
+| `propSd_phase1_iv` | `sqrt(0.0233)` | Table S2 "11826, IV" sigma^2 = 0.0233, CV 15.3% |
+| `propSd_phase3_iv` | `sqrt(0.114)` | Table S2 "11643, IV" sigma^2 = 0.114, CV 33.8% |
+| `propSd_phase3_oral` | `sqrt(0.226)` | Table S2 "11643, PO" sigma^2 = 0.226, CV 47.5% |
 | Three-compartment ODE system with first-order absorption | n/a | Control stream `$SUBROUTINE ADVAN12 TRANS4`; Results "PopPK model in children" |
 | Absorption lag `ALAG1` fixed at 0 (structurally absent) | n/a | Control stream `$THETA` entry 6, `0 FIX`; not listed in Table S2 |
 | IIV on `ka` and on `F` fixed at 0 (omitted) | n/a | Control stream `$OMEGA` entries 1 and 4, `0.0 FIX` |

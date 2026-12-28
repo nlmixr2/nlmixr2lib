@@ -1,0 +1,28 @@
+names:
+- SWOL_28JOINT
+type: continuous
+scope: general
+units: (count)
+description: 'Swollen joint count on the 28-joint (DAS28) scale (integer 0-28; component
+  of the DAS28 composite). Baseline value is typical; document time-varying use in
+  per-model `notes`. Units: 0-28.'
+source_aliases:
+- alias: SWOL
+  note: '`SWOL` -- used in `Li_2019_abatacept.R` (Li 2019 Methods abbreviation).'
+  from: bullet
+- alias: SJ28
+  note: '`SJ28` -- used in `Williams_2016_rituximab_das28cfb.R` (Williams 2016 Supplemental
+    Methods g_i covariate function).'
+  from: bullet
+example_models:
+- Li_2019_abatacept.R
+- Williams_2016_rituximab_das28cfb.R
+notes: 'Reference: used as a shifted power term `((SWOL_28JOINT + 1)/(<ref> + 1))^exponent`
+  to avoid the zero-count edge case. Reference value observed: 16 in Li 2019 (approximate
+  dataset median of the popPK cohort); 12 in Williams 2016 (median of DAS28cfb PK/PD
+  dataset). The `_28JOINT` suffix distinguishes this from the 66-joint swollen count
+  (`SWOL_66JOINT`) used in the extended ACR joint set. Canonical name drops the `BL`
+  prefix to match the `SCORE_EASI` / `AGE` / `WT` / `ALB` convention where baseline-vs-time-varying
+  status is documented in `covariateData` notes rather than the column name.'
+gloss: canonical for 28-joint swollen joint count
+section: Concomitant / prior medication

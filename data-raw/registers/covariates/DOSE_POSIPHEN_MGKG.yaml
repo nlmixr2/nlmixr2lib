@@ -1,0 +1,17 @@
+names:
+- DOSE_POSIPHEN_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Posiphen dose administered on the current dose record, normalised to
+  body weight
+example_models: Maccecchini_2024_posiphen.R
+notes: 'Reference: continuous; the reference is read from the model equations Per-dose-record
+  covariate. Enters ka, Km and relative bioavailability as power functions normalised
+  to 0.54 mg/kg. The reference value is not printed in the paper; it was back-solved
+  from Figure 5c, which is exactly a power function of dose with the printed exponent
+  (fitted 0.311 vs printed 0.312) and crosses F = 1 at 0.54 mg/kg at every one of
+  its 15 digitised points (range 0.530-0.543). Well-formed member of the auto-approved
+  `DOSE_<DRUG>_<UNITS>` family (cf. `DOSE_CARBOPLATIN_MGKG`).'
+gloss: canonical for posiphen dose administered on the current dose record
+section: Inflammation markers

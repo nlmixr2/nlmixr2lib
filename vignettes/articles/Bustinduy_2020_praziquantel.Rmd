@@ -74,7 +74,7 @@ Table 2. The next section explains why the mean is used rather than the median.
 | `lk21` (Kpc) | 15.816 1/h | Table 2, row `Kpc (h-1)`, mean (median 13.996) |
 | `lk_central_milk` (Kcb) | 18.750 1/h | Table 2, row `Kcb (h-1)`, mean (median 19.301) |
 | `lk_milk_central` (Kbc) | 17.816 1/h | Table 2, row `Kbc (h-1)`, mean (median 17.077) |
-| `lvmilk` (Vb/F) | 612.130 L | Table 2, row `Vb/F (liter)`, mean (median 563.802) |
+| `lv_milk` (Vb/F) | 612.130 L | Table 2, row `Vb/F (liter)`, mean (median 563.802) |
 | `ltlag` (Lag) | 0.772 h | Table 2, row `Lag (h)`, mean (median 0.868) |
 | `lfdepot` (F) | `fixed(log(1))` | Not estimated; all clearances and volumes in Table 2 are `/F` |
 | `eta*` variances | `log(CV^2 + 1)` | Table 2 `CV (%)` column (see identity check below) |
@@ -82,7 +82,7 @@ Table 2. The next section explains why the mean is used rather than the median.
 | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(milk)` | n/a | Methods, equations (1)-(4), with the typesetting corrections listed in Errata |
 | `alag(depot)` | n/a | Methods: "A lag function ... was applied between the oral administration of PZQ and the appearance of drug in the central compartment" |
 | `Cc <- central / vc` | n/a | Methods, output equation `Y(1)` (printed with `X(1)`; see Errata) |
-| `Cmilk <- milk / vmilk` | n/a | Methods, output equation `Y(2) = X(4) / Vb` |
+| `Cmilk <- milk / v_milk` | n/a | Methods, output equation `Y(2) = X(4) / Vb` |
 | No covariates | n/a | Results: "Hence, covariates were not incorporated into the structural model" |
 
 Table 2 prints `CV (%)` alongside `Mean` and `SD`. For every row, `SD / Mean`
@@ -150,7 +150,7 @@ as_theta <- function(p) {
     lka = log(p[["ka"]]), lcl = log(p[["cl"]]), lvc = log(p[["vc"]]),
     lk12 = log(p[["kcp"]]), lk21 = log(p[["kpc"]]),
     lk_central_milk = log(p[["kcb"]]), lk_milk_central = log(p[["kbc"]]),
-    lvmilk = log(p[["vb"]]), ltlag = log(p[["tlag"]])
+    lv_milk = log(p[["vb"]]), ltlag = log(p[["tlag"]])
   )
 }
 

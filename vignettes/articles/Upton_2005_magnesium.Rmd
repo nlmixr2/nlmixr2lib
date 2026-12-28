@@ -1,0 +1,356 @@
+---
+title: "Magnesium cardiovascular PK-PD in sheep (Upton 2005)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Magnesium cardiovascular PK-PD in sheep (Upton 2005)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Upton_2005_magnesium_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Upton_2005_magnesium_qsp"))$description`
+* Article: [BMC Pharmacol 5:5 (2005)](https://doi.org/10.1186/1471-2210-5-5)
+
+This is a deterministic kinetic-dynamic model, not a population model. Upton and
+Ludbrook built a **recirculatory pharmacokinetic model** of intravenous magnesium
+(lung, body/extracellular and deep/intracellular distribution pools, with a
+first-pass through the lungs that is diluted by the cardiac output) and linked it
+to a **constrained Frank-Starling-baroreceptor cardiovascular model** (two
+dynamic blood-volume compartments, arterial and venous). Two feedbacks close the
+loop: the arterial magnesium concentration lowers systemic vascular resistance
+and raises venous compliance, and the cardiovascular model's cardiac output feeds
+back onto magnesium disposition, so magnesium alters its own kinetics.
+
+Because the cardiovascular and kinetic data were averaged across sheep, the model
+represents the response of the *average* sheep and carries no between-animal
+variability and no residual error (every `ini()` entry is `fixed()`, and the
+residual SDs are `fixed(0)`). It is therefore a typical-value simulator.
+
+The structural equations and parameter values below are taken from the published
+Scientist model code (Additional File 4), which is authoritative for the model
+implementation, cross-checked against Tables 1, 2 and 4 of the paper.
+
+# Population
+
+The model was developed and validated against two previously published data sets
+collected in a conscious, chronically instrumented sheep preparation.
+
+* **Data set 1** (model development): 30 mmol magnesium given intravenously over
+  2 min to 5 sheep, with arterial and coronary-sinus magnesium concentration,
+  cardiac output, mean arterial pressure, heart rate, a contractility index
+  (dp/dt) and a filling-pressure index (left ventricular end-diastolic pressure)
+  measured to 25 min.
+* **Data set 2** (validation): 30 mmol magnesium given over 5 min to a separate
+  5 sheep, with arterial magnesium, cardiac output and mean arterial pressure.
+
+The baseline (pre-drug) haemodynamic targets the model was constructed to
+reproduce are compiled in Table 1 of the paper. The same metadata are available
+programmatically:
+
+```{r population}
+readModelDb("Upton_2005_magnesium_qsp")()$population
+```
+
+# Source trace
+
+Each `ini()` entry carries an in-file comment pointing to its source; the table
+collects them. "AF4" is the published Scientist model code (Additional File 4).
+
+| Parameter | Value | Units | Source |
+|-----------|-------|-------|--------|
+| `Vlung` | 0.888 | L | Table 4; AF4 |
+| `Vbody` | 4.023 | L | Table 4; AF4 |
+| `CL` | 0.00207 | L/min | Table 4 (sd > estimate, low renal clearance); AF4 |
+| `PS` | 0.589 | L/min | Table 4; AF4 |
+| `Vdeep` | 8.631 | L | Table 4; AF4 |
+| `carte` | 0.86 | mmol/L | AF4 (endogenous arterial magnesium) |
+| `CPLratio` | 20 | unitless | Table 2 |
+| `Vblood` | 3.5 | L | Table 2 |
+| `MAPset` | 100 | mmHg | Table 2 |
+| `HRgain` | 1.8 | beats/min/mmHg | Table 2 |
+| `CNT` | 3000 | mmHg/s | Table 2 |
+| `S1`, `S2` | 1, 1 | unitless | AF4 (baseline sympathetic tone) |
+| `svr_slope`, `svr_int`, `svr_thr` | -1.75874, 21.68329, 2.662873 | - | Eq. 9; AF4 |
+| `cplv_lo`, `cplv_hi`, `cplv_thr` | 0.45, 0.50, 2 | L/mmHg, L/mmHg, mmol/L | Eq. 10; AF4 |
+| `dose`, `tau` | 30, 2 | mmol, min | Methods (Data set 1) |
+
+| Equation | Source |
+|----------|--------|
+| Recirculatory ODEs `Vlung*Cartx' = R0 + CO*(Cvenx-Cartx)`, etc. | AF4 |
+| SVR link (threshold-linear) | Eq. 9 / Fig. 11A |
+| CPLv link (threshold step) | Eq. 10 / Fig. 11B |
+| Frank-Starling pressure-volume and logistic stroke-volume curves | AF4 (constrained model); Figs. 6-7 |
+| Baroreceptor heart-rate control `HR = MAPset + MAPdelta*HRgain*S1` | Eq. 7; AF4 |
+
+Structural shape constants that live as literals in `model()` are also from AF4:
+the stressed-pressure scaling factors (`xa = 3`, `xv = 0.06`), the logistic
+stroke-volume curve (`SVlim = 5.1`, `SV50 = 2.55`, `nSV = 1.9`), the
+contractility unit-conversion factor (`kc = 1e-5`), and the heart-rate clamp
+(0-220).
+
+# Simulation helper
+
+The model's three error-model outputs (`Cc` = total arterial magnesium, `CO` =
+cardiac output, `MAP` = mean arterial pressure) are algebraic, so observation
+rows are tagged with `dvid = 1L`; rxode2 then returns every model column at each
+observation time. The magnesium infusion is an empirical forcing function keyed
+on time, so the solver step is capped (`hmax <= tau`) to resolve the square-wave
+infusion, and each run starts 5 min before the dose so the cardiovascular system
+reaches its pumping baseline before magnesium is given.
+
+```{r helper}
+mod <- readModelDb("Upton_2005_magnesium_qsp")
+
+solve_mg <- function(tau = 2, dose = 30, times = seq(-5, 25, by = 0.1)) {
+  ev <- as.data.frame(rxode2::et(times))
+  ev$dvid <- 1L
+  as.data.frame(rxode2::rxSolve(
+    mod, ev,
+    params = c(tau = tau, dose = dose),
+    hmax = 0.05
+  ))
+}
+```
+
+# Baseline haemodynamics (Table 1)
+
+With no magnesium (`dose = 0`) the coupled model settles to a steady
+cardiovascular state. These values should match the "Model derived Value" column
+of Table 1, which is the whole point of the constrained parameterisation.
+
+```{r baseline}
+base <- solve_mg(dose = 0)
+bl <- base[nrow(base), ] # fully equilibrated (t = 25 min)
+baseline_tbl <- tibble::tibble(
+  Variable = c("Cardiac output (L/min)", "Mean arterial pressure (mmHg)",
+               "Heart rate (beats/min)", "Central venous pressure (mmHg)",
+               "Stroke volume (L)", "Systemic vascular resistance (RU)"),
+  `Table 1 (model-derived)` = c(5.8, 100.9, 98.3, 2.00, 0.059, 17.0),
+  Reproduced = round(c(bl$CO, bl$MAP, bl$HR, bl$CVP, bl$SV, bl$SVR), 3)
+)
+knitr::kable(baseline_tbl, caption = "Baseline cardiovascular variables: Table 1 vs. the packaged model.")
+
+# Deterministic model, so these are tight bounds (no random cohort).
+stopifnot(
+  abs(bl$CO - 5.8) < 0.3,
+  abs(bl$MAP - 100.9) < 1.5,
+  abs(bl$HR - 98.3) < 1.5,
+  abs(bl$CVP - 2.00) < 0.15,
+  abs(bl$SV - 0.059) < 0.004,
+  abs(bl$SVR - 17.0) < 0.1
+)
+```
+
+# Concentration-effect link functions (Figure 11)
+
+Magnesium's two retained cardiovascular effects are a threshold-linear drop in
+systemic vascular resistance and a threshold step up in venous compliance.
+
+```{r links, fig.height = 3.5}
+cart <- seq(0, 8, by = 0.02)
+link <- tibble::tibble(
+  Cart = cart,
+  `SVR (RU), Fig. 11A` = ifelse(cart < 2.662873, 17, -1.75874 * cart + 21.68329),
+  `Venous compliance (L/mmHg), Fig. 11B` = ifelse(cart < 2, 0.45, 0.50)
+) |>
+  pivot_longer(-Cart, names_to = "link", values_to = "value")
+
+ggplot(link, aes(Cart, value)) +
+  geom_line(colour = "steelblue") +
+  facet_wrap(~link, scales = "free_y") +
+  labs(x = "Arterial magnesium (mmol/L)", y = NULL,
+       title = "Figure 11: concentration-effect link functions")
+```
+
+# Data set 1: cardiovascular time-course (Figures 8, 10)
+
+For the 2-min infusion (Data set 1), magnesium drops systemic vascular resistance
+with a compensating baroreflex rise in heart rate, so mean arterial pressure
+falls only modestly while cardiac output rises. The radar plots of Figure 8 show
+these as a shape that evolves over time; here the same information is plotted as
+each variable's percentage change from baseline.
+
+```{r ds1, fig.height = 4}
+ds1 <- solve_mg(tau = 2)
+bl1 <- ds1[which.min(abs(ds1$time + 0.1)), ]
+ds1_pct <- ds1 |>
+  filter(time >= 0) |>
+  transmute(
+    time,
+    `Arterial Mg` = 100 * Cc / bl1$Cc,
+    `Cardiac output` = 100 * CO / bl1$CO,
+    `Heart rate` = 100 * HR / bl1$HR,
+    `Mean arterial pressure` = 100 * MAP / bl1$MAP,
+    SVR = 100 * SVR / bl1$SVR
+  ) |>
+  pivot_longer(-time, names_to = "Variable", values_to = "pct")
+
+ggplot(ds1_pct, aes(time, pct, colour = Variable)) +
+  geom_line() +
+  geom_hline(yintercept = 100, linetype = "dashed", colour = "grey60") +
+  labs(x = "Time (min)", y = "% of baseline",
+       title = "Data set 1 (30 mmol over 2 min): cardiovascular response",
+       caption = "The evolving pattern reproduced as radar plots in Figure 8.")
+
+# Lowest MAP for Data set 1 was 76% of baseline (paper, Methods/Results).
+min_map_pct_ds1 <- 100 * min(ds1$MAP[ds1$time >= 0]) / bl1$MAP
+stopifnot(min_map_pct_ds1 > 70, min_map_pct_ds1 < 85)
+```
+
+# Data set 2: validation (Figure 13)
+
+The model developed on Data set 1 is used to **predict** Data set 2 (the same
+30 mmol dose, but infused over 5 min instead of 2 min). The only change is the
+infusion duration (`tau = 5`). The observed data are the maintainers'
+digitisation of Figure 13.
+
+```{r ds2, fig.height = 6}
+ds2 <- solve_mg(tau = 5)
+bl2 <- ds2[which.min(abs(ds2$time + 0.1)), ]
+
+# Maintainer digitisation of the observed points in Figure 13.
+obs_cartx <- tibble::tribble(
+  ~time, ~value,
+  0, 0, 3, 4.05, 5, 5.35, 7, 3.85, 10, 3.2, 15, 2.55, 25, 2.05
+)
+obs_co <- tibble::tribble(
+  ~time, ~value,
+  0, 100, 2, 118, 4, 140, 6, 127, 8, 117, 10, 110, 15, 98, 25, 105
+)
+obs_map <- tibble::tribble(
+  ~time, ~value,
+  0, 100, 1, 97, 2.5, 94, 4, 94, 5, 91, 6.5, 87, 7.5, 89,
+  10, 91, 12.5, 91, 15, 92, 20, 94, 25, 102
+)
+
+pred <- ds2 |>
+  filter(time >= 0) |>
+  transmute(
+    time,
+    `Arterial Mg (exogenous)` = Cartx,
+    `Cardiac output (% baseline)` = 100 * CO / bl2$CO,
+    `Mean arterial pressure (% baseline)` = 100 * MAP / bl2$MAP
+  ) |>
+  pivot_longer(-time, names_to = "panel", values_to = "value")
+
+obs <- bind_rows(
+  mutate(obs_cartx, panel = "Arterial Mg (exogenous)"),
+  mutate(obs_co, panel = "Cardiac output (% baseline)"),
+  mutate(obs_map, panel = "Mean arterial pressure (% baseline)")
+)
+
+ggplot(pred, aes(time, value)) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = obs, aes(time, value), colour = "black") +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Time (min)", y = NULL,
+       title = "Figure 13: predicted (line) vs. observed (points) for Data set 2",
+       caption = "Observed points digitised by the maintainers from Figure 13.")
+```
+
+The paper reports mean prediction errors of 0.02%, 3.0% and 6.1% for arterial
+magnesium, cardiac output and mean arterial pressure respectively, with mean
+arterial pressure the least accurate (the model over-estimates the rate of
+blood-pressure recovery after the infusion). The packaged model reproduces the
+published prediction lines.
+
+```{r ds2-checks}
+pred_at <- function(times) approx(ds2$time, ds2$Cartx, xout = times)$y
+
+# Peak exogenous arterial magnesium ~ 5.4 mmol/L at the end of the 5-min infusion.
+cartx_peak <- max(ds2$Cartx[ds2$time >= 0])
+cartx_tpeak <- ds2$time[ds2$time >= 0][which.max(ds2$Cartx[ds2$time >= 0])]
+
+# Median absolute percentage error of the model against the digitised points
+# (non-zero points only). Deterministic model + digitisation error, so a modest
+# absolute bound is appropriate; the paper's own errors are a few percent.
+d_cartx <- obs_cartx |> filter(value > 0) |>
+  mutate(pred = pred_at(time), ape = 100 * abs(pred - value) / value)
+co_pred <- function(t) 100 * approx(ds2$time, ds2$CO, xout = t)$y / bl2$CO
+map_pred <- function(t) 100 * approx(ds2$time, ds2$MAP, xout = t)$y / bl2$MAP
+d_co <- obs_co |> filter(time > 0) |>
+  mutate(pred = co_pred(time), ape = 100 * abs(pred - value) / value)
+d_map <- obs_map |> filter(time > 0) |>
+  mutate(pred = map_pred(time), ape = 100 * abs(pred - value) / value)
+
+validation_tbl <- tibble::tibble(
+  Output = c("Arterial Mg", "Cardiac output", "Mean arterial pressure"),
+  `Median abs % error` = round(c(median(d_cartx$ape), median(d_co$ape), median(d_map$ape)), 1)
+)
+knitr::kable(validation_tbl, caption = "Model vs. digitised Figure 13 (median absolute percentage error).")
+
+stopifnot(
+  cartx_peak > 5.0, cartx_peak < 5.8, # paper: ~5.4 mmol/L
+  abs(cartx_tpeak - 5) < 0.3, # peak at end of the 5-min infusion
+  median(d_cartx$ape) < 12,
+  median(d_co$ape) < 15,
+  median(d_map$ape) < 15
+)
+```
+
+# Dimensional check
+
+The recirculatory ODEs are written in the paper's concentration form
+`V * dC/dt = (flows)`; the packaged model divides the volume through so each
+`d/dt` has units of concentration per time.
+
+| ODE | Left side | Right side | Check |
+|-----|-----------|------------|-------|
+| `d/dt(cartx)` | mmol/L / min | (mmol/min + L/min x mmol/L) / L | ok |
+| `d/dt(cvenx)` | mmol/L / min | (L/min x mmol/L) / L | ok |
+| `d/dt(cdeepx)` | mmol/L / min | (L/min x mmol/L) / L | ok |
+| `d/dt(vv)`, `d/dt(va)` | L / min | L/min (cardiac output / venous return) | ok |
+
+The infusion forcing `R0 = dose/tau` delivers `dose` mmol over `tau` min
+(6 mmol/min for Data set 1, 30 mmol total), entering the lung mass balance as a
+rate; dividing by `Vlung` gives the concentration derivative. Systemic vascular
+resistance has units mmHg min/L (the paper's "resistance units", RU), so
+`MAP = CO x SVR` (approximately, since MAP >> CVP) is dimensionally
+`L/min x mmHg min/L = mmHg`.
+
+# Assumptions and deviations
+
+- **Deterministic average-sheep model.** The paper fitted time-courses averaged
+  across sheep and did not report between-animal variability or a residual-error
+  model, so the packaged model carries none (every parameter is `fixed()` and
+  the residual SDs are `fixed(0)`). It is a typical-value simulator.
+- **Concentration-form ODEs re-expressed per state.** The authors' Scientist code
+  (Additional File 4) writes the recirculatory pharmacokinetics as
+  `V * dC/dt = (flows)`. The packaged model divides the volume through so each
+  state carries a plain concentration derivative; this is an exact rewriting, not
+  a structural change.
+- **Infusion as a forcing function.** The 30 mmol dose is delivered by the
+  time-keyed zero-order forcing function `R0 = pulse(dose, start, tau)` of
+  Additional File 4, reproduced as `R0 = (t >= tdose & t < tdose + tau) * dose /
+  tau`, rather than as an rxode2 dosing event, because the recirculatory states
+  are concentrations. Set `tau = 5` to reproduce the validation Data set 2.
+- **Pre-dose equilibration.** The cardiovascular states start at the unstressed
+  (heart-not-pumping) blood-volume partition, as coded in Additional File 4, and
+  reach the pumping baseline over the first few minutes. Simulations start 5 min
+  before the dose (matching the authors' `-5 < t < 30` run window) so the
+  baseline is established before magnesium is given.
+- **S1, S2 and contractility fixed from baseline.** Of the four cardiovascular
+  parameters that could be fitted to the magnesium data (SVR, CPLv, CNT, S2),
+  only SVR and CPLv showed concentration-dependent changes with usable link
+  functions (Figure 11). The link functions hold contractility (CNT) and the
+  sympathetic-tone coefficient S2 at their baseline values, as the authors did in
+  the final model; S1 was not reliably fitted and is held at 1.
+- **Observed points in Figure 13 are a maintainer digitisation.** The arterial
+  magnesium, cardiac output and mean arterial pressure points plotted against the
+  model predictions were digitised by the maintainers from Figure 13; small
+  reading errors are expected and are the reason the validation bounds are on
+  median absolute percentage error rather than exact agreement.
+- **No correction notice** for this article was found as of 2026-12 (checked
+  PubMed and the publisher landing page).
+```

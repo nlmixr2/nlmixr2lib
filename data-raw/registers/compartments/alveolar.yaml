@@ -1,0 +1,30 @@
+names:
+- alveolar
+role: Alveolar parenchyma -- the peripheral lung tissue remaining after the trachea
+  and bronchi are removed -- as a distinct target tissue in regional-lung distribution
+  models. Holds the total tissue drug amount; the tissue concentration is `alveolar
+  / v_alveolar`. Sibling of `trachea` and `bronchi`.
+source_aliases:
+- alias: A
+  note: '`A`, ''alveolar parenchyma'', ''parenchyma'' -- Himstedt 2020 Figure 2, Table
+    1 (`QA`, `Kp,A`) and Supplementary Material 2 (`Parenchyma`, `CA`).'
+  from: header
+- alias: QA
+  note: '`A`, ''alveolar parenchyma'', ''parenchyma'' -- Himstedt 2020 Figure 2, Table
+    1 (`QA`, `Kp,A`) and Supplementary Material 2 (`Parenchyma`, `CA`).'
+  from: header
+- alias: Parenchyma
+  note: '`A`, ''alveolar parenchyma'', ''parenchyma'' -- Himstedt 2020 Figure 2, Table
+    1 (`QA`, `Kp,A`) and Supplementary Material 2 (`Parenchyma`, `CA`).'
+  from: header
+- alias: CA
+  note: '`A`, ''alveolar parenchyma'', ''parenchyma'' -- Himstedt 2020 Figure 2, Table
+    1 (`QA`, `Kp,A`) and Supplementary Material 2 (`Parenchyma`, `CA`).'
+  from: header
+example_models: Himstedt_2020_lung_retention_rat.R
+notes: 'Ratified by the maintainers 2026-12-07 (PMC7284631). Not `lung`: `lung` is
+  the whole organ, and the founding paper fits a separate whole-lung comparator. Distinct
+  from `a_pulmonary` (the in-series gas-exchange compartment of inhalation PBPK models)
+  and from the `palv_o2` / `palv_co2` partial-pressure outputs.'
+gloss: canonical bare alveolar-parenchyma tissue compartment
+section: Paper-specific PD-endpoint output states

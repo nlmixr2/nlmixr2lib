@@ -1,0 +1,34 @@
+names:
+- CYP2C9_S1_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level CYP2C9*1 allele count: 0 = no *1 allele,
+  1 = one *1 allele (heterozygous), 2 = two *1 alleles (homozygous wild-type). Time-invariant
+  (germline genotype). Paired with `CYP2C9_S2_COUNT` and `CYP2C9_S3_COUNT` to encode
+  the three loss-of-function-allele dosage form used by Hamberg-family warfarin models,
+  where the subject''s CL is the sum of per-allele CL contributions across the two
+  CYP2C9 alleles. The three count columns sum to 2 for each subject. Units: 0/1/2
+  alleles per subject.'
+source_aliases:
+- alias: CYP2C9
+  note: '`CYP2C9` (genotype string such as `"*1/*1"`, `"*1/*3"`): derive `CYP2C9_S1_COUNT
+    = (length of *1 matches in the genotype string)`. The model `Xia_2024_warfarin.R`
+    carries the source `CYP2C9` genotype string mapped to the three count columns.'
+  from: bullet
+example_models:
+- Xia_2024_warfarin.R
+- Huth_2019_siponimod.R
+notes: 'Reference: (continuous). Used directly as a multiplier on a fixed per-allele
+  CL contribution (0.174 L/h per *1 allele in Hamberg / Xia 2024). Hamberg''s warfarin
+  K-PD model parameterises CL as a sum of two per-allele CL contributions (one per
+  CYP2C9 allele on each chromosome), which is more flexible than a single genotype
+  indicator because it naturally accommodates any combination of *1, *2, *3 alleles
+  (six diplotypes: *1/*1, *1/*2, *1/*3, *2/*2, *2/*3, *3/*3). When a paper reports
+  additional CYP2C9 alleles (e.g. *5, *6, *8, *11), register parallel canonicals (`CYP2C9_S5_COUNT`
+  etc.) rather than overloading the existing three counts. Distinct from the categorical
+  phenotype canonicals `CYP3A5_EXPR` (binary expresser) and from continuous-activity
+  scores like `CYP3A4` -- the count form preserves loss-of-function-allele dosage
+  exactly.'
+gloss: canonical for CYP2C9*1 (wild-type) allele count
+section: Pharmacogenomic SNPs

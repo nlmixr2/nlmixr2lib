@@ -1,0 +1,20 @@
+names:
+- lvc_wtslope
+type: log-transformed-pk
+role: 'Volume per unit of normalised body weight in an ADDITIVE central-volume model,
+  `vc <- exp(lvc_wtslope + etalvc_wtslope) * (WT / ref) + <weight-independent component>`:
+  the central volume a subject of the reference weight carries in proportion to weight,
+  in litres. Each component may carry its own eta (`etalvc_wtslope`).'
+source_aliases:
+- alias: THETA5
+  note: '`THETA5` -- Ternant 2008 infliximab, as re-fitted in Kim 2025 Data S1 model
+    #3 (`Vc = THETA5*(WT/67) + THETA_sex`).'
+  from: bullet
+example_models: Kim_2025_infliximab_ternant.R
+notes: 'Ratified 2026-12-02. A volume, not an exponent: the allometric exponent of
+  a multiplicative `vc * (WT / ref)^e` is `e_wt_vc`, which this name must not be confused
+  with. The `wtslope` token keeps the name from parsing as a covariate (`_wt`) or
+  a stratum level. For another parameter, substitute its stem (`lcl_wtslope`).'
+gloss: canonical log-transformed body-weight-proportional component of an additive
+  central volume
+section: Log-transformed structural PK parameters

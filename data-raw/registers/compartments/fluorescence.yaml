@@ -1,0 +1,19 @@
+names:
+- fluorescence
+role: Single-output observation variable holding a raw fluorescence plate-reader signal
+  in relative fluorescence units (RFU) per culture well, for example a protease-based
+  viable-cell fluorescence readout. The scale is specific to the instrument and assay
+  chemistry. Used as the dependent variable of static in-vitro concentration-response
+  curves, e.g. `fluorescence = e0 - imax * C^hill / (ic50^hill + C^hill)`.
+source_aliases:
+- alias: RFU
+  note: '`RFU` -- Tompkins 2026 Methods ''Statistics'' and the Figure 1f y-axis.'
+  from: bullet
+example_models: Tompkins_2026_romidepsin_rfu.R
+notes: 'An absolute assay signal on a linear scale: distinct from `viability` (percent
+  of an untreated control, even when the underlying readout is fluorescent), from
+  `logfluor` (the log of a single-cell imaging intensity), and from `gfp` (a reporter-protein
+  state). Record the readout''s units (RFU, and which assay) in the model''s `units`
+  metadata. Not an ODE state.'
+gloss: canonical raw fluorescence assay signal (in-vitro readout)
+section: In-vitro single-cell mRNA-translation states (Frohlich 2018 QSP)

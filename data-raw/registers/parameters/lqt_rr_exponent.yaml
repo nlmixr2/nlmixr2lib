@@ -1,0 +1,9 @@
+names:
+- lqt_rr_exponent
+type: paper-named-param
+role: Log-transformed QT-RR heart-rate correction exponent.
+example_models:
+- Cirincione_2017_mealQT_24h.R
+- Davis_2008_maraviroc.R
+gloss: canonical log-transformed QT-RR heart-rate correction exponent
+section: Paper-named mechanistic parameters

@@ -1,0 +1,27 @@
+names:
+- ROUTE_INTRATRACHEAL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dose record administered by the intratracheal (IT) route; 0 = intravenous
+  (IV) administration. Per-dose-record / per-subject covariate flagging pulmonary
+  intratracheal instillation when a whole-body PBPK or popPK pools IV and intratracheal
+  data in one structural model and the intratracheal arm carries fitted route scalars
+  and a different dose-entry compartment. The token is spelled out (not `ROUTE_ITR`)
+  because the abbreviated `ROUTE_IT` canonical is already taken for the intratumoral-vs-IV
+  indicator; intratracheal and intratumoral are different routes that must not share
+  a column.
+reference_category: 0 (IV; the bolus enters the plasma / central pool). The intratracheal
+  dose instead enters the lung interstitial space, and the route-scaled parameter
+  values apply.
+example_models: Sharma_2026_mycobacteriophage_mouse_pbpk.R
+notes: 'This is the per-dose-record covariate-equation indicator, distinct from the
+  dosing-event `cmt` column that names the target compartment (an IT dose enters `is_lung`,
+  an IV dose enters `plasma`). When simulating IT doses, set `ROUTE_INTRATRACHEAL
+  = 1` on the dose record(s) and dose into the lung interstitial space; set `ROUTE_INTRATRACHEAL
+  = 0` for IV dose records and dose into plasma. Scope: specific because the IT-vs-IV
+  contrast and the parameters it modifies are paper-specific. Distinct from `ROUTE_IT`
+  (intratumoral), `ROUTE_IV` (IV-vs-SC) and `ROUTE_IP` (IP-vs-non-IP); `ROUTE_INTRATRACHEAL`
+  is the pulmonary-instillation indicator.'
+gloss: canonical for intratracheal-vs-IV administration route indicator
+section: Formulation / assay / study
