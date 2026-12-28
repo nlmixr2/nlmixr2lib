@@ -1,0 +1,35 @@
+names:
+- MORTRISK_HIGH
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject meets the paper-defined "high mortality risk" composite
+  criteria at study entry; 0 = subject is in the low or intermediate risk strata.
+  Subject-level baseline indicator. The defining criteria are paper-specific: in Thuo
+  2011 (severe malnutrition cohort, following Berkley et al. Arch Dis Child 2003),
+  a child is "high risk" if any one of the following is present: depressed conscious
+  state, bradycardia (heart rate < 80 bpm), evidence of shock (capillary refill time
+  >= 2 s, temperature gradient or weak pulse), or hypoglycaemia (blood glucose < 3
+  mmol/L); "intermediate risk" is any one of deep acidotic breathing, severe dehydration
+  with diarrhoea, lethargy, hyponatraemia (Na < 125 mmol/L), or hypokalaemia (K <
+  2.5 mmol/L); "low risk" is none of the above. The canonical column collapses the
+  intermediate and low strata into the 0 reference because the Thuo 2011 model only
+  retains the high-vs-not-high contrast as a covariate on CL.'
+reference_category: 0 (low or intermediate mortality risk).
+source_aliases:
+- alias: HIGHRISK
+  note: '`HIGHRISK` / `RISK` (Thuo 2011 NONMEM notation; paper writes "high risk"
+    in prose and structural equations as `[1 + theta3 * (high risk)]`) -- used in
+    `Thuo_2011_ciprofloxacin.R`.'
+  from: bullet
+example_models: Thuo_2011_ciprofloxacin.R
+notes: Specific scope because the underlying definition of "high mortality risk" is
+  paper-defined (Thuo 2011 follows Berkley 2003's three-stratum risk score for severely
+  malnourished children). Distinct from `SAPS_II` (continuous adult-ICU severity score),
+  `RACHS1` (paediatric cardiac surgery risk category), and `ORG_FAIL_COUNT` (integer
+  organ-failure count) -- each is its own canonical with paper-specific scoring rules.
+  Future paediatric-severe-malnutrition popPK papers that retain the Berkley 2003
+  three-stratum score (or a close variant) can reuse this canonical; per-model `covariateData[[MORTRISK_HIGH]]$notes`
+  must document the exact criteria the source paper used.
+gloss: canonical for high-mortality-risk composite indicator
+section: Critical-illness severity

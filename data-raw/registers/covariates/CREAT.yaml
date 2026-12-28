@@ -1,0 +1,38 @@
+names:
+- CREAT
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Serum creatinine concentration (baseline or time-varying). Units: umol/L
+  or mg/dL -- document the unit used in each model via `covariateData[[CREAT]]$units`.'
+source_aliases:
+- alias: CRE
+  note: '`CRE` (umol/L, reference 70.73) -- used in `Thakre_2022_risankizumab.R`.'
+  from: bullet
+- alias: SCR
+  note: '`SCR` -- common clinical-PK abbreviation; also Llanos-Paez 2020 source column
+    for the patient''s individual serum creatinine.'
+  from: bullet
+- alias: Serum_creatinine
+  note: '`Serum_creatinine` -- the NONMEM `$INPUT` column in `Ding_2026_vancomycin.R`
+    (umol/L), abbreviated `Scr` in that stream''s `$PK` block.'
+  from: bullet
+- alias: CREATININE
+  note: '`CREATININE` -- the NONMEM `$INPUT` column in `Yang_2026_voriconazole.R`
+    (umol/L, reference 68).'
+  from: bullet
+example_models:
+- Thakre_2022_risankizumab.R
+- Hennig_2013_tobra.R
+- Llanos_2017_gentamicin.R
+- LlanosPaez_2020_gentamicin.R
+- Alikhani_2025_gentamicin_tobramycin_bamor1.R
+- Tong_2026_amikacin_gentamicin_tobramycin.R
+- Leroux_2021_vancomycin_creatinine.R
+- Yang_2026_voriconazole.R
+- Vora_2021_oxypurinol.R
+notes: 'Reference: used with power scaling `(CREAT / ref)^exponent`. `CREAT` chosen
+  over the shorter `CRE`/`SCR` as the NONMEM/clinical-PK convention that is unambiguous.
+  Per-model reference values must be documented in `covariateData[[CREAT]]$notes`.'
+gloss: canonical for serum creatinine
+section: Renal / hepatic function

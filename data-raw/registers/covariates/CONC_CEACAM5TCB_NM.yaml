@@ -1,0 +1,32 @@
+names:
+- CONC_CEACAM5TCB_NM
+type: continuous
+scope: specific
+units: nM
+description: Applied (time-invariant) concentration of the CEACAM5 x CD3 T-cell bispecific
+  CEACAM5-TCB (cibisatamab's high-affinity variant for the same CEA / CEACAM5 target)
+  in the medium of an in-vitro tumor-cell / PBMC co-culture, supplied as an exogenous
+  covariate that drives the sigmoidal tumor-cell killing rate. Applied experimental
+  concentration in the in-vitro matrix; distinct from a state-derived plasma or tumor
+  concentration and from the `CP_<drug>` plasma-PD-driver family.
+source_aliases:
+- alias: TCB
+  note: '`TCB` -- the generic independent-variable name of the Van De Vyver 2022 dose-response
+    equations (Eq. 1, Eqs. 4-8).'
+  from: bullet
+example_models:
+- VanDeVyver_2022_ceacam5tcb_cx1_invitro.R
+- VanDeVyver_2022_ceacam5tcb_mkn45_invitro.R
+notes: 'Reference: enters the killing rate `kmax * C / (EC50 + C)` (Van De Vyver 2022
+  Eq. 4), with the value converted nM -> pM inside model() because Table S1 reports
+  EC50 in pM. Set to 0 for the drug-free control well, where no drug effect acts and
+  the tumor pool grows logistically to its carrying capacity. Specific scope because
+  the value is bound to CEACAM5-TCB and to the in-vitro co-culture design. Member
+  of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM siblings
+  `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`); registered as its own column rather than
+  reusing `CONC_CIBISATAMAB_NM` because CEACAM5-TCB is a distinct molecule (a higher-affinity
+  anti-CEA T-cell bispecific) tested head-to-head against cibisatamab in the founding
+  paper.'
+gloss: canonical for static in-vitro CEACAM5-TCB concentration driving tumor-cell
+  killing in a tumor-cell / PBMC co-culture
+section: Drug exposure metrics

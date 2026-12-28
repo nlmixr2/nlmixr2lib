@@ -1,0 +1,16 @@
+names:
+- STUDY_DJABAROUTI2026EXP2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = animal from the second IB114 xenograft experiment of Djabarouti et
+  al. 2026 (vehicle versus pazopanib 80 mg/kg BID); 0 = the first experiment (vehicle
+  versus pazopanib 40 mg/kg BID). Per subject.
+reference_category: 0 (experiment 1, whose vehicle group 'control 1' is the reference
+  for the Gompertz growth rate alpha).
+example_models: Djabarouti_2026_pazopanib_ib114_mouse.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. The id names the
+  publication because the two experiments are batches within one study rather than
+  registered trials (cf. `STUDY_NYMAN2020DEXA`).
+gloss: canonical for the Djabarouti 2026 second IB114 experiment indicator
+section: Formulation / assay / study

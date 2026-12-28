@@ -1,0 +1,31 @@
+names:
+- WT_REL_PCT
+type: continuous
+scope: specific
+units: '%'
+description: The body weight on which the administered dose was calculated, expressed
+  as a percentage of the animal's (or patient's) true body weight. 100 means the dose
+  was computed on the true weight; 120 means the weight was overestimated by 20 %,
+  so the amount actually given per kg of true weight is 20 % above the nominal mg/kg
+  dose. Represents the error of a visually estimated or otherwise approximate body
+  weight, not a physiological property. Time-fixed per dose.
+source_aliases:
+- alias: BW
+  note: '`BW` -- Toutain 2010 Table 1 (''BW (no units) (relative value)'', nominal
+    100) and Eq. 5 (`Yz = F x BW x Dose x Rss / Vz`); used in `Toutain_2010_iv1cmt_shortdt_horse.R`
+    and `Toutain_2010_iv1cmt_longdt_horse.R`.'
+  from: bullet
+example_models:
+- Toutain_2010_iv1cmt_shortdt_horse.R
+- Toutain_2010_iv1cmt_longdt_horse.R
+notes: 'Reference: enters as a linear multiplier on the dose, `f(central) <- F * WT_REL_PCT
+  / 100`; nominal value 100. Range observed: 80-120 % (Toutain 2010, discrete uniform).
+  Kept on the paper''s percentage scale rather than converted to a 0.8-1.2 ratio,
+  so the paper''s own column passes through unchanged. Distinct from `WT` (the true
+  body weight in kg, used for allometric scaling): a model using both would scale
+  disposition with `WT` and the delivered dose with `WT_REL_PCT`. Distinct from a
+  dose-amount covariate such as `DOSE_<drug>_<units>`, which records the nominal dose
+  rather than the error in delivering it. Specific scope until a second paper uses
+  it.'
+gloss: canonical for the dosing body weight as a percentage of the true body weight
+section: Demographics

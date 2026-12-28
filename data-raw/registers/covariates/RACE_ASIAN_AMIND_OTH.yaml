@@ -1,0 +1,23 @@
+names:
+- RACE_ASIAN_AMIND_OTH
+type: binary
+scope: specific
+units: (binary)
+description: 1 = Asian, American Indian / Alaska Native, or Other race; 0 = White
+  or Black. Composite indicator that pools the smaller-N race groups in a population
+  dominated by White and Black subjects, with White + Black serving as the reference
+  category. Distinct from `RACE_ASIAN_AMIND_MULTI` (Clegg 2024 grouping that includes
+  Multiracial; pooled against a different reference), from `RACE_ASIAN_OTH` (within-Asian-population
+  sub-indicator), and from `RACE_BLACK_OTH` (different composite).
+reference_category: 0 = White or Black (the larger-N pooled group used as the reference
+  in the source paper).
+example_models: Frey_2013_tocilizumab.R
+notes: 'Specific scope because the composite grouping is defined by the source paper''s
+  analysis plan rather than by a uniform external standard. Do not combine with the
+  decomposed `RACE_ASIAN`, `RACE_OTHER`, etc. indicators in the same model; the composite
+  indicator is mutually exclusive with the decomposition. Frey 2013 uses TWO distinct
+  race covariates: this `RACE_ASIAN_AMIND_OTH` indicator on Kout (DAS28-PD-side; pools
+  Asian + AmInd + Other vs White+Black) AND the within-Asian `RACE_ASIAN_OTH` indicator
+  on CL (PK-side; isolates the "Other Asian" subgroup within the Asian-only cohort).'
+gloss: canonical for composite Asian / American Indian / Other group
+section: Race / ethnicity

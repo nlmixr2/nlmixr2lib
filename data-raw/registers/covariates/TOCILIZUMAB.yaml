@@ -1,0 +1,20 @@
+names:
+- TOCILIZUMAB
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary treatment indicator: 1 = the arm (or subject) received tocilizumab,
+  0 = the arm (or subject) received placebo or a different active treatment. In a
+  model-based meta-analysis (MBMA) it is a property of the trial arm; in a patient-level
+  model pooling several drugs it is a property of the individual patient (see `EPHEDRINE`
+  for the same per-patient use). Drug class: an interleukin-6 receptor antagonist.'
+reference_category: 0 (the arm received placebo or a different active treatment).
+example_models:
+- Leil_2021_rheumatoidArthritis_das28_mbma.R
+- Kovalenko_2020_sarilumab_tocilizumab_anc.R
+notes: MBMA study-arm-level treatment indicator in the bare-INN per-drug arm-indicator
+  family (siblings `ETANERCEPT`, `NAPROXEN`, `TRAMADOL`, ...); see the `ETANERCEPT`
+  entry Notes for the naming rule. Mutually exclusive with the other Leil 2021 drug
+  indicators; all zero marks a background-therapy (placebo) arm.
+gloss: canonical for tocilizumab treatment-arm indicator
+section: Formulation / assay / study

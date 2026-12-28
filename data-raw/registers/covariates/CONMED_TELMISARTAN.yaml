@@ -1,0 +1,22 @@
+names:
+- CONMED_TELMISARTAN
+type: binary
+scope: general
+units: (binary)
+description: 1 = telmisartan (an angiotensin II receptor blocker and an inhibitor
+  of OATP1B1, NTCP, BSEP, MRP3 and MRP4) is co-administered or co-incubated, 0 = it
+  is not. Telmisartan is a standard probe perpetrator in hepatic-transporter interaction
+  work because it inhibits uptake and efflux simultaneously yet is not hepatotoxic,
+  which makes it a useful negative control for the interplay of multiple transporters.
+reference_category: '0 = telmisartan absent. Carries no magnitude information: the
+  perpetrator exposure enters through a concentration column and this indicator selects
+  the matching potency parameters.'
+example_models: Guo_2016_taurocholate_schh.R
+notes: General scope; a well-formed member of the `CONMED_<INN>` family using the
+  full INN. Mutually exclusive with the other inhibitor indicator in any model that
+  selects a single perpetrator's potency set. Telmisartan is also extensively bound
+  inside hepatocytes (cellular unbound fraction 0.09-0.13 in the founding example),
+  so a model using this indicator together with `CONC_INHIBITOR_CELL_UM` must be explicit
+  about whether the supplied intracellular concentration is total or unbound.
+gloss: canonical for concomitant telmisartan coadministration indicator
+section: Concomitant / prior medication

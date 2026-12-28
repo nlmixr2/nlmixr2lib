@@ -108,16 +108,16 @@ Terranova_2013_drugC1_gemcitabine_mouse <- function() {
     lk21_gemcitabine <- fixed(log(45.2)); label("Gemcitabine peripheral-to-central rate constant (1/day)") # Supplementary Table 1 'Gemcytabine': K21 = 45.2 1/day
 
     # --- Tumor growth and single-agent effects: Supplementary Table 2, Experiment a ---
-    ltumorExpGrowth <- log(0.149); label("Exponential-phase tumor growth rate lambda0 (1/day)") # Supplementary Table 2 Experiment a: lambda0 = 0.149 1/day
-    ltumorLinGrowth <- log(0.203); label("Linear-phase tumor growth rate lambda1 (g/day)") # Supplementary Table 2 Experiment a: lambda1 = 0.203 g/day
+    ltumor_exp_growth <- log(0.149); label("Exponential-phase tumor growth rate lambda0 (1/day)") # Supplementary Table 2 Experiment a: lambda0 = 0.149 1/day
+    ltumor_lin_growth <- log(0.203); label("Linear-phase tumor growth rate lambda1 (g/day)") # Supplementary Table 2 Experiment a: lambda1 = 0.203 g/day
     # Terranova 2013 keeps the Simeoni 2004 growth equation (Methods, Pharmacodynamic
     # model) without printing psi; Simeoni 2004 sets psi = 20 for a sharp switch.
     psi <- fixed(20); label("Exponential-to-linear growth switch sharpness psi (unitless)") # Simeoni 2004: psi = 20 (not printed in Terranova 2013)
     lrbase_tumor <- log(0.0566); label("Tumor weight at implantation w0 (g)") # Supplementary Table 2 Experiment a: w0 = 0.0566 g
-    ldamageTransit_drugc1 <- log(2.24); label("Drug C1 damaged-cell transit rate constant k1a (1/day)") # Supplementary Table 2 Experiment a: k1A = 2.24 1/day
-    ldrugSlope_drugc1 <- log(0.0512); label("Drug C1 potency k2a (1/(uM*day))") # Supplementary Table 2 Experiment a: k2A = 0.0512 1/(uM*day)
-    ldamageTransit_gemcitabine <- log(1.68); label("Gemcitabine damaged-cell transit rate constant k1b (1/day)") # Supplementary Table 2 Experiment a: k1B = 1.68 1/day
-    ldrugSlope_gemcitabine <- log(0.0984); label("Gemcitabine potency k2b (1/(uM*day))") # Supplementary Table 2 Experiment a: k2B = 0.0984 1/(uM*day)
+    ldamage_transit_drugc1 <- log(2.24); label("Drug C1 damaged-cell transit rate constant k1a (1/day)") # Supplementary Table 2 Experiment a: k1A = 2.24 1/day
+    ldrug_slope_drugc1 <- log(0.0512); label("Drug C1 potency k2a (1/(uM*day))") # Supplementary Table 2 Experiment a: k2A = 0.0512 1/(uM*day)
+    ldamage_transit_gemcitabine <- log(1.68); label("Gemcitabine damaged-cell transit rate constant k1b (1/day)") # Supplementary Table 2 Experiment a: k1B = 1.68 1/day
+    ldrug_slope_gemcitabine <- log(0.0984); label("Gemcitabine potency k2b (1/(uM*day))") # Supplementary Table 2 Experiment a: k2B = 0.0984 1/(uM*day)
 
     # --- Drug-effect interaction: Results ---
     # The Results print the unit as uM^-2 day^-2; Equation 1 multiplies gamma by
@@ -149,13 +149,13 @@ Terranova_2013_drugC1_gemcitabine_mouse <- function() {
     Cc_gemcitabine <- central_gemcitabine / vc_gemcitabine
 
     # --- Tumor growth inhibition (Terranova 2013 Equations 1-3, Figure 1 right panel) ---
-    tumorExpGrowth <- exp(ltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
     rbase_tumor <- exp(lrbase_tumor)
-    damageTransit_drugc1 <- exp(ldamageTransit_drugc1)
-    drugSlope_drugc1 <- exp(ldrugSlope_drugc1)
-    damageTransit_gemcitabine <- exp(ldamageTransit_gemcitabine)
-    drugSlope_gemcitabine <- exp(ldrugSlope_gemcitabine)
+    damageTransit_drugc1 <- exp(ldamage_transit_drugc1)
+    drugSlope_drugc1 <- exp(ldrug_slope_drugc1)
+    damageTransit_gemcitabine <- exp(ldamage_transit_gemcitabine)
+    drugSlope_gemcitabine <- exp(ldrug_slope_gemcitabine)
 
     killRate_drugc1 <- drugSlope_drugc1 * Cc_drugc1
     killRate_gemcitabine <- drugSlope_gemcitabine * Cc_gemcitabine

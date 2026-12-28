@@ -1,0 +1,18 @@
+names:
+- lttp_slope
+type: paper-named-param
+role: 'Log-transformed slope of a linear-in-time time-to-positivity trajectory `ttp
+  = rbase_ttp + ttp_slope * t`: the increase in TTP per unit of treatment time (day
+  of TTP per day when both are in days). Inside `model()` the bare name is `ttp_slope`.'
+source_aliases:
+- alias: ALPHA
+  note: '`ALPHA` / `Slope` -- Solans 2023 Supplementary ''Model Equations'' and Table
+    2 (printed in days^-1).'
+  from: bullet
+example_models: Solans_2023_TB_ttp.R
+notes: 'Ratified 2026-12-10. A linear slope, not a first-order rate constant: an exponential
+  approach to a TTP plateau uses a rate constant (`lalpha_exp` in `You_2026_moxifloxacin_ttp28d.R`).
+  Distinct from `lslope` (steepness of a logistic exposure-response sigmoid) and from
+  `slope_placebo` / `slope_drug` (disease-progression slopes).'
+gloss: canonical log-transformed linear rate of rise of time to positivity
+section: Paper-named mechanistic parameters

@@ -1,0 +1,31 @@
+names:
+- lk_cerv_csf
+- lk_csf_cerv
+- lk_csf_lumb
+- lk_csf_pons
+- lk_csf_thor
+- lk_lumb_csf
+- lk_pons_csf
+- lk_thor_csf
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lk_cerv_csf: log-transformed cervical spinal-cord to CSF transfer rate constant
+    of a CNS model.
+  lk_csf_cerv: log-transformed CSF to cervical spinal-cord transfer rate constant
+    of a CNS model.
+  lk_csf_lumb: log-transformed CSF to lumbar spinal-cord transfer rate constant of
+    a CNS model.
+  lk_csf_pons: log-transformed CSF to pons transfer rate constant of a CNS model.
+  lk_csf_thor: log-transformed CSF to thoracic spinal-cord transfer rate constant
+    of a CNS model.
+  lk_lumb_csf: log-transformed lumbar spinal-cord to CSF transfer rate constant of
+    a CNS model.
+  lk_pons_csf: log-transformed pons to CSF transfer rate constant of a CNS model.
+  lk_thor_csf: log-transformed thoracic spinal-cord to CSF transfer rate constant
+    of a CNS model.
+example_models:
+- Biliouris_2018_nusinersen.R
+- Paris_2023_nusinersen_qsp.R
+gloss: canonical parameters shared by the Biliouris 2018 and Paris 2023 models
+section: Parameters shared within one model lineage

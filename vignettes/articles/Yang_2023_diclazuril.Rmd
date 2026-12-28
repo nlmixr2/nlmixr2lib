@@ -89,15 +89,15 @@ review:
 | `qc_skin` | 0.1505 | Supplement `constant qcsk` (Table 3 prints only the skin + fat sum) |
 | `qc_fat` | 0.1 | Supplement `constant qcfa` (Table 3 prints only the skin + fat sum) |
 | `v_other`, `q_other` | 0.0778, 0.2193 | Table 3 footnotes 7 and 8 (balance of BW / of CO) |
-| `lk_mus` (`Pmu`) | 0.1299 | Table 3 / Section 3.1 (area method) |
-| `lk_skf` (`Psf`) | 0.0955 | Table 3 / Section 3.1 (area method) |
-| `lk_kid` (`Pki`) | 0.6813 | Table 3 / Section 3.1 (area method) |
-| `lk_liv` (`Pli`) | 0.9613 | Table 3 + footnote 5 / Section 3.1 (optimised) |
-| `lk_lun` (`Plu`) | 0.5603 | Table 3 + footnote 5 / Section 3.1 (optimised) |
-| `lk_res` (`Pre`) | 1.2965 | Table 3 + footnote 5 / Section 3.1 (optimised) |
+| `lkp_muscle` (`Pmu`) | 0.1299 | Table 3 / Section 3.1 (area method) |
+| `lkp_skin_fat` (`Psf`) | 0.0955 | Table 3 / Section 3.1 (area method) |
+| `lkp_kidney` (`Pki`) | 0.6813 | Table 3 / Section 3.1 (area method) |
+| `lkp_liver` (`Pli`) | 0.9613 | Table 3 + footnote 5 / Section 3.1 (optimised) |
+| `lkp_lung` (`Plu`) | 0.5603 | Table 3 + footnote 5 / Section 3.1 (optimised) |
+| `lkp_other` (`Pre`) | 1.2965 | Table 3 + footnote 5 / Section 3.1 (optimised) |
 | `lka` (`Ka`) | 0.1234 1/h | Section 3.1 / Table 4 (optimised) |
-| `lkgut` (`Kgut`) | 0.3838 1/h | Section 3.1 / Table 4 (optimised) |
-| `lclhe` (`Clhe`) | 0.00344 L/h/kg | Section 3.1 / Table 4 (optimised) |
+| `lkfeces` (`Kgut`) | 0.3838 1/h | Section 3.1 / Table 4 (optimised) |
+| `lcl_hepatic_per_kg` (`Clhe`) | 0.00344 L/h/kg | Section 3.1 / Table 4 (optimised) |
 | `d/dt(a_gut)` | n/a | Table 2 "Intestinal contents"; supplement `ragicon` |
 | `d/dt(liver)` | n/a | Table 2 "Liver"; supplement `rali` |
 | `d/dt(kidney)` | n/a | Table 2 "Kidney"; supplement `raki` |
@@ -235,8 +235,8 @@ total absorbed to total administered (Section 3.1).
 
 ```{r bioavailability}
 p  <- mod$theta
-ka <- exp(p[["lka"]]); kgut <- exp(p[["lkgut"]])
-f_closed <- ka / (ka + kgut)
+ka <- exp(p[["lka"]]); kfeces <- exp(p[["lkfeces"]])
+f_closed <- ka / (ka + kfeces)
 cat(sprintf("Ka/(Ka+Kgut) = %.4f%%   published = 24.32%%\n", 100 * f_closed))
 stopifnot(abs(100 * f_closed - 24.32) < 0.05)
 ```
@@ -253,8 +253,8 @@ mb_one <- function(df, dose_per_day, n_days, wt) {
   trap <- function(y) sum(diff(df$time) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
   in_body <- with(df, a_gut + liver + kidney + skin_fat + muscle + other +
                     lung + arterial + venous)
-  fecal   <- kgut * trap(df$a_gut)
-  hepatic <- exp(p[["lclhe"]]) * wt * trap(df$Cliver / exp(p[["lk_liv"]]))
+  fecal   <- kfeces * trap(df$a_gut)
+  hepatic <- exp(p[["lcl_hepatic_per_kg"]]) * wt * trap(df$Cliver / exp(p[["lkp_liver"]]))
   dosed   <- dose_per_day * n_days
   tibble::tibble(
     Dosed = dosed, `In body` = utils::tail(in_body, 1),
