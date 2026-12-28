@@ -1,0 +1,379 @@
+---
+title: "Universal dexmedetomidine model (Morse 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Universal dexmedetomidine model (Morse 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Morse_2020_dexmedetomidine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Morse_2020_dexmedetomidine"))$description`
+* Article: <https://doi.org/10.3390/jcm9113480> (open access; PMC7692360)
+* Supplement: Table S1 (characteristics of the pooled paediatric studies) and
+  Figures S1-S2.
+
+Morse, Cortinez and Anderson pooled dexmedetomidine concentrations from five
+published sources (Hannivoort healthy adults, Potts children, Cortinez and
+Rolle normal-weight and obese adults, Talke healthy adults) and fitted a single
+"universal" three-compartment model applicable from neonates to obese adults.
+Size enters through allometric theory: clearances scale with fat-free mass and
+volumes with normal fat mass. Clearance additionally carries a
+postmenstrual-age maturation function. The parameters packaged here are the
+Table 1 final estimates (medians of 1000 bootstrap replicates).
+
+A published comment (Eleveld et al., J Clin Med 2021, PMC8304917) and the
+authors' reply (PMC8306792) debate whether the model's relatively large central
+volume (V1 25.2 L/70 kg) is appropriate for driving target-controlled-infusion
+loading doses. Neither revises any parameter of the fitted model; no erratum or
+correction notice for the article was found in Europe PMC or PubMed as of
+2026-12-26.
+
+# Population
+
+```{r population}
+str(rxode2::rxode(readModelDb("Morse_2020_dexmedetomidine"))$population)
+```
+
+The pooled analysis used 2145 dexmedetomidine concentrations from 202
+individuals spanning 40.6 postmenstrual weeks to 70.8 years and 3.1 to 152 kg
+(Abstract; Results). The Hannivoort contribution is not measured data: 18
+individuals representative of that study's demographics were drawn from a local
+database and their concentrations simulated from the published Hannivoort
+model, then pooled with the measured data of the other four sources
+(Methods 2.1). Figure 2 shows the distribution of age, fat-free mass, weight
+and height in the pooled population.
+
+# Model structure
+
+The disposition is a three-compartment model with first-order elimination
+(central, a rapidly and a slowly equilibrating peripheral compartment), time in
+minutes and concentration in ug/L. The size and maturation model is:
+
+* *Fat-free mass* (`FFM`) is the size descriptor for the clearances, entered as
+  a normal fat mass with the fat fraction fixed to zero (Table 1 `FFATCL` =
+  0 FIX), so `NFM_CL = FFM`, standardised to 56.1 kg (the fat-free mass of a
+  70 kg, 1.76 m male; Methods 2.3.2).
+* *Normal fat mass* for the volumes adds a fraction `FFATV` = 0.293 of the fat
+  mass `FAT = WT - FFM` to the fat-free mass (Eqs. 13-14), standardised to the
+  same reference.
+* *Allometric exponents* are the theory-based 3/4 for clearances and 1 for
+  volumes (Eq. 4).
+* *Maturation* of clearance follows `PMA^Hill / (TM50^Hill + PMA^Hill)` with
+  `TM50` = 52.4 weeks and the Hill coefficient fixed to 1 (Eq. 16; Table 1).
+
+In the source data, fat-free mass was measured by DXA in the Cortinez and Rolle
+adults, and predicted elsewhere: the Al-Sallami paediatric equations (Eqs.
+9-10) for the pooled children and the Janmahasatian adult equations (Eqs.
+11-12) for the Talke adults. The packaged model takes `FFM` as a supplied
+covariate, so a user reproducing the model chooses the appropriate equation for
+their cohort.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing at its source.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL, standard, mature) | `log(0.897)` L/min | Table 1 'CL (L/min/70 kg)' |
+| `lvc` (V1, standard) | `log(25.2)` L | Table 1 'V1 (L/70 kg)' |
+| `lq` (Q2, standard) | `log(1.68)` L/min | Table 1 'Q2 (L/min/70kg)' |
+| `lvp` (V2, standard) | `log(34.4)` L | Table 1 'V2 (L/70kg)' |
+| `lq2` (Q3, standard) | `log(0.62)` L/min | Table 1 'Q3 (L/min/70 kg)' |
+| `lvp2` (V3, standard) | `log(65.4)` L | Table 1 'V3 (L/70 kg)' |
+| `ffat_cl` | 0 (fixed) | Table 1 'FFATCL' = 0 FIX |
+| `ffat_v` | 0.293 | Table 1 'FFATV' |
+| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Eq. 4; Table 1 note |
+| `ltmat50` | `log(52.4)` weeks PMA | Table 1 'TM50' |
+| `hill_mat` | 1 (fixed) | Table 1 'Hill' = 1 FIX |
+| NFM `FFM + Ffat * (WT - FFM)`, standard 56.1 / 70 kg | n/a | Eqs. 13-15; Methods 2.3.2 |
+| Maturation `PMA^Hill / (TM50^Hill + PMA^Hill)` on CL only | n/a | Eq. 16 |
+| Three-compartment ODEs | n/a | Methods 2.3.1 |
+| `etalcl` ... `etalvp2` | 0.358^2, 1.039^2, 0.632^2, 0.418^2, 0.897^2, 0.616^2 | Table 1 'PPV (%)' (PPV% = sqrt(variance)) |
+| `etaRUV` | 0.32^2 | Table 1 'etaRUV 0.32' |
+| `propSd` | 0.19 | Table 1 'Proportional Residual Error (%)' |
+| `addSd` | 0.004 ug/L | Table 1 'Additive Residual Error' |
+| `sqrt((Cc * propSd)^2 + addSd^2) * exp(etaRUV)` | n/a | Eqs. 7-8 |
+
+```{r model}
+mod <- readModelDb("Morse_2020_dexmedetomidine")
+mod_typical <- rxode2::zeroRe(mod)
+```
+
+Fat-free mass is predicted here with the Janmahasatian adult equations (Eqs.
+11-12 of the paper) so that the deterministic checks below are self-contained:
+
+```{r ffm-helper}
+ffm_adult <- function(wt, ht_cm, sexf) {
+  bmi <- wt / (ht_cm / 100)^2
+  whs_max <- ifelse(sexf == 1, 8780, 6680)
+  whs_add <- ifelse(sexf == 1, 244, 216)
+  9270 * wt / (whs_max + whs_add * bmi)
+}
+```
+
+# Clearance maturation (Figure 4)
+
+Figure 4 plots the population-mean clearance, standardised to 70 kg fat-free
+mass, against postmenstrual age. The curve below is the packaged model at the
+standard size (`FFM` = `WT` = 56.1 kg so the size factor is 1), compared with
+values read from the figure by the maintainers: about 0.3 L/min at 28 weeks
+(the left end), 0.65 L/min at 100 weeks and 0.88 L/min at the 1000+ week
+plateau.
+
+```{r figure-4}
+pma_grid <- exp(seq(log(28), log(3000), length.out = 90))
+fig4_ev <- data.frame(
+  id = seq_along(pma_grid), time = 0, evid = 0, amt = 0, cmt = "central",
+  WT = 56.1, FFM = 56.1, PAGE = pma_grid
+)
+fig4 <- rxode2::rxSolve(mod_typical, events = fig4_ev, returnType = "data.frame") |>
+  mutate(PAGE = pma_grid[id])
+
+cl_at <- function(pma) stats::approx(log(fig4$PAGE), fig4$cl, xout = log(pma))$y
+fig4_check <- data.frame(
+  pma_weeks = c(28, 100, 1000),
+  digitised = c(0.30, 0.65, 0.88),
+  model = cl_at(c(28, 100, 1000))
+) |>
+  mutate(pct_diff = 100 * (model - digitised) / digitised)
+knitr::kable(fig4_check, digits = 3)
+
+stopifnot(
+  # Figure digitisation on a log-x axis is good to roughly a tenth of the
+  # value; a mis-transcribed TM50 or CL would move the whole curve far more.
+  # The published figure was drawn with the maturation Hill initially
+  # estimated at 1.15; fixing it to 1 (dOBJ 2.1) barely shifts the curve.
+  all(abs(fig4_check$pct_diff) < 12)
+)
+
+ggplot(fig4, aes(PAGE, cl)) +
+  geom_line() +
+  scale_x_log10() +
+  coord_cartesian(ylim = c(0, 3)) +
+  labs(x = "Postmenstrual age (weeks)", y = "Clearance (L/min/70 kg FFM)")
+```
+
+*Replicates the population-mean line of Figure 4 of Morse 2020.*
+
+# Typical clearances and infusion rates (Table 3)
+
+Table 3 lists eight representative subjects from a term neonate to a 20-year-old
+adult, with the clearance the model predicts for each and the maintenance
+infusion rate that maintains a simulated plasma concentration of 1 mcg/L. The
+clearance column is a direct deterministic check of the whole size-plus-
+maturation structure: feeding each subject's weight, predicted fat-free mass
+and postmenstrual age through the packaged model should reproduce it.
+
+```{r table-3}
+tab3 <- data.frame(
+  label = c("Term neonate", "3 months", "6 months", "1 year", "3 years",
+            "6 years", "12 years", "20 years"),
+  age_yr = c(0, 0.25, 0.5, 1, 3, 6, 12, 20),
+  WT = c(3.6, 6, 7.8, 10, 14, 21, 40, 70),
+  HT = c(50, 62, 67, 75, 95, 115, 149, 175),
+  cl_paper = c(0.05, 0.08, 0.11, 0.15, 0.25, 0.36, 0.60, 0.87)
+) |>
+  mutate(
+    FFM = ffm_adult(WT, HT, sexf = 0),
+    PAGE = 40 + age_yr * 52.18
+  )
+
+tab3_ev <- tab3 |>
+  transmute(id = row_number(), time = 0, evid = 0, amt = 0, cmt = "central",
+            WT, FFM, PAGE)
+tab3_sim <- rxode2::rxSolve(mod_typical, events = tab3_ev, returnType = "data.frame")
+tab3$cl_model <- tab3_sim$cl
+tab3 <- tab3 |> mutate(pct_diff = 100 * (cl_model - cl_paper) / cl_paper)
+
+tab3 |>
+  select(label, WT, FFM, PAGE, cl_paper, cl_model, pct_diff) |>
+  dplyr::rename(
+    "Subject" = label, "Weight (kg)" = WT, "FFM (kg)" = FFM,
+    "PMA (weeks)" = PAGE, "CL paper (L/min)" = cl_paper,
+    "CL model (L/min)" = cl_model, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # Structural known-answer gate against the paper's own printed clearances.
+  # A mis-transcribed CL, TM50, exponent or reference size moves these by tens
+  # of percent. Fat-free mass for Table 3 is reconstructed with the adult
+  # Janmahasatian equation (the paper does not state which FFM equation it used
+  # for the simulated subjects), which accounts for the few-percent residual.
+  abs(median(tab3$pct_diff)) < 5,
+  quantile(abs(tab3$pct_diff), 0.9) < 10
+)
+```
+
+*Reproduces the Clearance column of Table 3 of Morse 2020.*
+
+# Simulated adult cohort
+
+A stochastic cohort of 150 adults is given the Hannivoort-style regimen the
+authors used to develop the loading dose (2 mcg/kg over 10 min, then 1 mcg/kg/h
+for 2 h; Methods 2.1). Weights are drawn around 70 kg and fat-free mass from
+the adult equation, with postmenstrual age set well past maturation.
+
+```{r cohort}
+set.seed(20200)
+rxode2::rxSetSeed(20200)
+n_sub <- 150
+cohort <- data.frame(id = seq_len(n_sub)) |>
+  mutate(
+    sexf = stats::rbinom(n_sub, 1, 0.5),
+    WT = 70 * exp(stats::rnorm(n_sub, 0, 0.18)),
+    HT = stats::rnorm(n_sub, 172, 9),
+    age_yr = stats::runif(n_sub, 20, 60),
+    FFM = ffm_adult(WT, HT, sexf),
+    PAGE = 40 + age_yr * 52.18
+  )
+
+infusion_end <- 130
+obs_times <- c(0, 5, 10, 20, 30, 45, 60, 90, 120, 130, 150, 180, 240)
+cohort_ev <- bind_rows(
+  cohort |> transmute(id, WT, FFM, PAGE, time = 0, evid = 1, cmt = "central",
+                      amt = 2 * WT, rate = 2 * WT / 10),
+  cohort |> transmute(id, WT, FFM, PAGE, time = 10, evid = 1, cmt = "central",
+                      amt = 1 * WT * (infusion_end - 10) / 60, rate = 1 * WT / 60),
+  cohort |> tidyr::crossing(time = obs_times) |>
+    transmute(id, WT, FFM, PAGE, time, evid = 0, cmt = "central", amt = 0, rate = 0)
+) |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(mod, events = cohort_ev, returnType = "data.frame")
+vpc <- sim |>
+  filter(time %in% obs_times[-1]) |>
+  group_by(time) |>
+  summarise(p10 = quantile(Cc, 0.10), p50 = median(Cc), p90 = quantile(Cc, 0.90),
+            .groups = "drop")
+knitr::kable(vpc, digits = 2)
+
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "lightblue", alpha = 0.6) +
+  geom_line(aes(y = p50), colour = "red") +
+  geom_vline(xintercept = infusion_end, linetype = "dotted") +
+  scale_y_log10() +
+  labs(x = "Time (min)", y = "Dexmedetomidine concentration (ug/L)",
+       caption = "Median and 10th-90th percentiles of 150 simulated adults")
+
+stopifnot(
+  # The regimen was designed around a ~1 ug/L working concentration; the
+  # typical adult sits in a plausible band through the maintenance infusion.
+  all(vpc$p50[vpc$time >= 30 & vpc$time <= 120] > 0.4 &
+        vpc$p50[vpc$time >= 30 & vpc$time <= 120] < 2.5)
+)
+```
+
+# PKNCA validation
+
+Morse 2020 reports no NCA, so PKNCA is run on two typical-value single-dose
+solves (a 70 kg adult and the 10 kg one-year-old of Table 3), each given
+2 mcg/kg over 10 min, and the check is that the extrapolated AUC reproduces the
+model's own clearance, `AUCinf = Dose / CL`.
+
+```{r pknca}
+nca_subjects <- data.frame(
+  id = 1:2,
+  group = c("adult 70 kg", "child 10 kg"),
+  WT = c(70, 10),
+  HT = c(175, 75),
+  age_yr = c(30, 1)
+) |>
+  mutate(FFM = ffm_adult(WT, HT, sexf = 0), PAGE = 40 + age_yr * 52.18)
+
+nca_times <- sort(unique(c(seq(0, 60, by = 5), seq(60, 600, by = 30),
+                           seq(600, 6000, by = 120))))
+nca_ev <- bind_rows(
+  nca_subjects |> transmute(id, group, WT, FFM, PAGE, time = 0, evid = 1,
+                            cmt = "central", amt = 2 * WT, rate = 2 * WT / 10),
+  nca_subjects |> tidyr::crossing(time = nca_times) |>
+    transmute(id, group, WT, FFM, PAGE, time, evid = 0, cmt = "central",
+              amt = 0, rate = 0)
+) |>
+  arrange(id, time, desc(evid))
+nca_sim <- rxode2::rxSolve(mod_typical, events = nca_ev, returnType = "data.frame") |>
+  left_join(nca_subjects |> select(id, group), by = "id")
+
+conc_df <- nca_sim |> filter(!is.na(Cc)) |> select(id, group, time, Cc)
+dose_df <- nca_subjects |> transmute(id, group, time = 0, amt = 2 * WT)
+
+conc_obj <- PKNCAconc(conc_df, Cc ~ time | group + id)
+dose_obj <- PKNCAdose(dose_df, amt ~ time | group + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_tab <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  select(group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(nca_sim |> group_by(group) |> summarise(cl = first(cl), .groups = "drop"),
+            by = "group") |>
+  left_join(dose_df |> select(group, amt), by = "group") |>
+  mutate(auc_expected = amt / cl,
+         pct_diff = 100 * (aucinf.obs - auc_expected) / auc_expected)
+
+nca_tab |>
+  dplyr::rename(
+    "Group" = group, "Cmax (ug/L)" = cmax, "AUC0-inf (ug*min/L)" = aucinf.obs,
+    "t1/2 terminal (min)" = half.life, "CL (L/min)" = cl, "Dose (ug)" = amt,
+    "Dose / CL" = auc_expected, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(
+  # Deterministic solves against the model's own clearance: only trapezoidal
+  # and extrapolation error separate the two.
+  all(abs(nca_tab$pct_diff) < 2)
+)
+```
+
+# Assumptions and deviations
+
+* **Covariances not encoded.** Table 1 reports only the PPV of each structural
+  parameter, so the six etas are packaged as a diagonal OMEGA. Stochastic
+  simulations therefore omit between-parameter correlations; typical-value
+  predictions are unaffected.
+* **Additive residual units.** Table 1 prints the additive residual error as
+  0.004 "ug/mL". Concentrations in the paper are in ug/L (sedation target
+  1 mcg/L), and 0.004 ug/mL = 4 ug/L would exceed the working range, so the
+  value is taken as 0.004 ug/L. It is in any case dominated by the 19%
+  proportional term at clinical concentrations.
+* **Fat-free mass is a supplied covariate.** The paper used three different FFM
+  equations across its data sources (Al-Sallami for children, Janmahasatian for
+  the Talke adults, DXA measurement for Cortinez and Rolle). The packaged model
+  takes `FFM` directly; the deterministic checks here reconstruct it with the
+  adult Janmahasatian equation, which the paper does not confirm was used for
+  the Table 3 simulated subjects, accounting for the few-percent residual in
+  the Table 3 reproduction.
+* **Maturation Hill fixed to 1.** The Hill coefficient was estimated at 1.15
+  (95% CI 0.79, 1.90) and then fixed to 1 for the final model (dOBJ 2.1, no
+  change in model performance; Results). The packaged model uses the final
+  Hill = 1. Figures 4 and 5 of the paper appear to have been drawn before this
+  fixing, but the two curves are visually indistinguishable.
+* **Time unit.** Clearances are kept in L/min as published, so the model's time
+  unit is minutes.
+* **Postmenstrual age in weeks.** The register default for `PAGE` is months;
+  this model declares weeks because TM50 is in weeks. For term-born subjects use
+  approximately 40 + 52.18 * age in years.
+* **Hannivoort data were simulated.** 18 of the 202 pooled individuals are not
+  measured subjects but simulated concentrations from the published Hannivoort
+  model (Methods 2.1); this is a property of the source data set, not of the
+  packaged model.
+* **Loading-dose debate.** A comment and reply (PMC8304917, PMC8306792) discuss
+  whether the model's V1 is suitable for target-controlled-infusion loading
+  doses. This is a clinical-use discussion and does not change any fitted
+  parameter.

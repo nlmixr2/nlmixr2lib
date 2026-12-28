@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Goyal 2020 SARS-CoV-2 within-host viral dynamics, remdesivir and broadly neutralizing antibody QSP models ([doi:10.1126/sciadv.abc7112](https://doi.org/10.1126/sciadv.abc7112)) -- untreated COVID-19 patients (Singapore, Germany, South Korea, France) with coupled antiviral PK/PD.
+- Add Morse 2020 dexmedetomidine ([doi:10.3390/jcm9113480](https://doi.org/10.3390/jcm9113480)) -- a universal three-compartment model for neonates through obese adults.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
