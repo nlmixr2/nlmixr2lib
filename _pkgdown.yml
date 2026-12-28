@@ -11508,6 +11508,8 @@ navbar:
         href: articles/Daryaee_2016_saFabI.html
       - text: "Pac1OncolyticVirus qsp (LeSauteurRobitaille 2023)"
         href: articles/LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp.html
+      - text: "Paclitaxel (Gota 2021)"
+        href: articles/Gota_2021_paclitaxel.html
       - text: "Paclitaxel (He 2022)"
         href: articles/He_2022_paclitaxel.html
       - text: "Paclitaxel (Janssen 2023)"
@@ -18990,6 +18992,7 @@ articles:
   - articles/Gordon_1998_chloroform
   - articles/Goryanin_2026_semaglutide_aging_qsp
   - articles/Gosselin_2015_motesanib
+  - articles/Gota_2021_paclitaxel
   - articles/Goteti_2024_SLE_mbma
   - articles/Goti_2018_vancomycin
   - articles/Gotta_2025_cefepime_infant_neurotoxicity
