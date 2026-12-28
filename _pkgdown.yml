@@ -16324,10 +16324,8 @@ navbar:
         href: articles/Zhou_2017b_tulathromycin.html
       - text: "Tulathromycin pkpd transudate (Zhou 2017)"
         href: articles/Zhou_2017_tulathromycin.html
-      - text: "Tulathromycin serum auc168mic (Guo 2021)"
-        href: articles/Guo_2021_tulathromycin.html
-      - text: "Tulathromycin serum auc72mic (Guo 2021)"
-        href: articles/Guo_2021_tulathromycin.html
+      - text: "Tulathromycin tmic (Yao 2022)"
+        href: articles/Yao_2022_tulathromycin.html
       - text: "Tumor targeted bsab mpbpk (Spinosa 2026)"
         href: articles/Spinosa_2026_bispecific_mpbpk.html
       - text: "TuroctocogAlfa (Tiede 2021)"
@@ -22816,6 +22814,7 @@ articles:
   - articles/Yano_1993_theophylline
   - articles/Yao_2018_guselkumab
   - articles/Yao_2021_chloroquine
+  - articles/Yao_2022_tulathromycin
   - articles/Yao_2023_sglt2_inhibitors
   - articles/Yao_2025_acalabrutinib
   - articles/Yao_2025_flurbiprofen
