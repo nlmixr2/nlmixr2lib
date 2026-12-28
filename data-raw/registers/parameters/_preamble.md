@@ -395,7 +395,7 @@ so `buildModelDb()` aborts on it.
   (f p n u m c d k M G; ASCII `u` for micro); `labelUnitUnprefixable` (min, h,
   day, week, month, year, mmHg, cmH2O, degC, ppm, TCID50, K); counted entities
   `labelUnitEntities` (cells, CFU, copies, molecules, receptors, virions,
-  parasites, events, ..., count); and the generic templates' placeholders
+  parasites, events, punches, ..., count); and the generic templates' placeholders
   (`time_unit`, `vol_unit`, ...).
 - A power of ten may scale a unit: `10^9 cells/L`, `1e-3/min`, `1e-6 cm/s`;
   a space is allowed only after such a number (`mL/min/1.73 m^2`).

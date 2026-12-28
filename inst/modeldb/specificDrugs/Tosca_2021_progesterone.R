@@ -36,6 +36,22 @@ Tosca_2021_progesterone <- function() {
 
   paper_specific_etas <- c("etaivivc_inhib")
 
+  # Release-phase amounts of the Eq. 1 in vitro profile, one set per charged
+  # dose, and the coefficients of the Eq. 7 dose polynomial.
+  paper_specific_parameters <- c(
+    "lamt_burst_125",
+    "lamt_fast_125",
+    "lamt_burst_375",
+    "lamt_fast_375",
+    "lamt_burst_750",
+    "lamt_fast_750",
+    "lamt_burst_1500",
+    "lamt_fast_1500",
+    "ivivc_inhib_c0",
+    "ivivc_inhib_c1",
+    "ivivc_inhib_c2"
+  )
+
   compartmentData <- list(
     depot2 = list(analyte = "progesterone", units = "mg", specimen = "administration site", verified = TRUE),
     depot = list(analyte = "progesterone", units = "mg", specimen = "administration site", verified = TRUE),
@@ -108,12 +124,12 @@ Tosca_2021_progesterone <- function() {
     lkrel_fast_375 <- fixed(log(0.0846)); label("375 mg ring (batch B): fast in vitro release rate constant alpha (1/h)") # Table 5, 375 mg: alpha = 0.0846 [1]
     lkrel_slow_375 <- fixed(log(0.0059)); label("375 mg ring (batch B): slow in vitro release rate constant beta (1/h)") # Table 5, 375 mg: beta = 0.0059 [<1]
 
-    lamt_burst_750 <- fixed(log(9.45)); label("750 mg ring (batch C): immediate in vitro burst release P0, fixed to the 375 mg value (mg)") # Section 3.1.1 / Table 5, 750 mg: P0 = 9.5 [fix] (9.45, the 375 mg estimate)
+    lamt_burst_750 <- fixed(log(9.45)); label("750 mg ring (batch C): immediate in vitro burst release P0 (mg)") # Section 3.1.1 / Table 5, 750 mg: P0 = 9.5 [fix] (9.45, the 375 mg estimate)
     lamt_fast_750 <- fixed(log(130)); label("750 mg ring (batch C): amount in the fast in vitro release phase A (mg)") # Table 5, 750 mg: A = 130 [1]
     lkrel_fast_750 <- fixed(log(0.0721)); label("750 mg ring (batch C): fast in vitro release rate constant alpha (1/h)") # Table 5, 750 mg: alpha = 0.0721 [1]
     lkrel_slow_750 <- fixed(log(0.00361)); label("750 mg ring (batch C): slow in vitro release rate constant beta (1/h)") # Table 5, 750 mg: beta = 0.00361 [1]
 
-    lamt_burst_1500 <- fixed(log(9.45)); label("1500 mg ring (batch D): immediate in vitro burst release P0, fixed to the 375 mg value (mg)") # Section 3.1.1 / Table 5, 1500 mg: P0 = 9.5 [fix] (9.45, the 375 mg estimate)
+    lamt_burst_1500 <- fixed(log(9.45)); label("1500 mg ring (batch D): immediate in vitro burst release P0 (mg)") # Section 3.1.1 / Table 5, 1500 mg: P0 = 9.5 [fix] (9.45, the 375 mg estimate)
     lamt_fast_1500 <- fixed(log(318)); label("1500 mg ring (batch D): amount in the fast in vitro release phase A (mg)") # Table 5, 1500 mg: A = 318 [1]
     lkrel_fast_1500 <- fixed(log(0.0656)); label("1500 mg ring (batch D): fast in vitro release rate constant alpha (1/h)") # Table 5, 1500 mg: alpha = 0.0656 [3]
     lkrel_slow_1500 <- fixed(log(0.0033)); label("1500 mg ring (batch D): slow in vitro release rate constant beta (1/h)") # Table 5, 1500 mg: beta = 0.0033 [<1]

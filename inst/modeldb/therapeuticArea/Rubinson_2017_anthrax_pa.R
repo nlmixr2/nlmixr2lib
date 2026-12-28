@@ -7,7 +7,7 @@ Rubinson_2017_anthrax_pa <- function() {
     "there is no ODE and no exogenous dosing. The profile is a composite",
     "modified-Gompertz plus second-exponential-growth curve (rise, plateau,",
     "second rise); after antibiotic treatment at time ttx the bacterial",
-    "source is sterilised and PA is cleared monoexponentially at kelmPA.",
+    "source is sterilised and PA is cleared monoexponentially at kel_pa (kelmPA).",
     "The shipped default (ttx very large) is the antibiotic-RESISTANT /",
     "untreated case (uninterrupted growth); set ttx to a finite time post",
     "exposure (h) for the antibiotic-SENSITIVE case. Typical values are the",
@@ -34,10 +34,12 @@ Rubinson_2017_anthrax_pa <- function() {
     sep = " "
   )
 
-  paper_specific_compartments <- "pa"
+  # Gompertz and second-growth-phase constants (Corey 2013 Equations 7-10) and
+  # the antibiotic treatment-time scenario switch.
+  paper_specific_parameters <- c("lag_phase1", "lag_phase2", "mum", "mum2", "a_plateau", "ttx")
 
   compartmentData <- list(
-    pa = list(
+    protective_antigen = list(
       analyte = "Bacillus anthracis protective antigen (PA)",
       units = "ng/mL",
       specimen = "plasma",
@@ -92,17 +94,17 @@ Rubinson_2017_anthrax_pa <- function() {
     # estimated here. Natural scale (mechanistic growth constants).
     n0 <- fixed(1.20)
     label("PA concentration at time 0, N0 (ng/mL)") # Table A3, Human Median N0 = 1.20
-    lambda <- fixed(112)
+    lag_phase1 <- fixed(112)
     label("Lag time of the first (Gompertz) growth phase, lambda (h)") # Table A3, Human Median lambda = 112
     mum <- fixed(0.332)
     label("Maximum specific growth rate, first phase, mum (1/h)") # Table A3, Human Median mum = 0.332
     a_plateau <- fixed(12.81)
     label("Plateau magnitude A = ln(Nasymptote/N0), first phase (unitless)") # Table A3, Human Median A = 12.81
-    lambda2 <- fixed(244)
+    lag_phase2 <- fixed(244)
     label("Lag time of the second growth phase, lambda2 (h)") # Table A3, Human Median lambda2 = 244
     mum2 <- fixed(0.48)
     label("Maximum specific growth rate, second phase, mum2 (1/h)") # Table A3, Human Median mum,2 = 0.48
-    kelmPA <- fixed(0.0368)
+    kel_pa <- fixed(0.0368)
     label("First-order PA elimination rate after antibiotic treatment, kelmPA (1/h)") # Table A3, kelmPA = 0.0368 (rabbit value, carried to human)
 
     # Antibiotic treatment time (h post spore exposure). Scenario switch,
@@ -135,16 +137,16 @@ Rubinson_2017_anthrax_pa <- function() {
     # Evaluation time tt is capped at the treatment time ttx so the frozen
     # pre-treatment value is finite even when ttx is the 1e6 default.
     tt <- min(time, ttx)
-    alpha <- log(n0) + a_i * exp(-exp((mum * exp(1) / a_i) * (lambda - tt) + 1))
-    beta_raw <- exp(mum2_i * (tt - lambda2)) - 1
-    beta <- (beta_raw + abs(beta_raw)) / 2 # = max(beta_raw, 0): beta = 0 before lambda2
+    alpha <- log(n0) + a_i * exp(-exp((mum * exp(1) / a_i) * (lag_phase1 - tt) + 1))
+    beta_raw <- exp(mum2_i * (tt - lag_phase2)) - 1
+    beta <- (beta_raw + abs(beta_raw)) / 2 # = max(beta_raw, 0): beta = 0 before lag_phase2
     pa_tt <- exp(alpha) + beta
 
     # For times after antibiotic treatment (ttx), the bacterial source is
     # sterilised and PA is cleared monoexponentially (Equation 10). Before
     # ttx, pa_tt already holds the growth value (tt = time).
-    pa <- pa_tt * exp(-kelmPA * (time - min(time, ttx)))
+    protective_antigen <- pa_tt * exp(-kel_pa * (time - min(time, ttx)))
 
-    pa ~ prop(propSd)
+    protective_antigen ~ prop(propSd)
   })
 }

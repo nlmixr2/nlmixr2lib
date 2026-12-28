@@ -1118,6 +1118,8 @@
     "particles",
     "organism",
     "organisms",
+    "punch",
+    "punches",
     "genome",
     "genomes",
     "vg",

@@ -1,0 +1,12 @@
+names:
+- osi413
+role: OSI-413, an active O-desmethyl metabolite of erlotinib.
+source_aliases:
+- alias: OSI-413
+  note: '`OSI-413` (Kim 2017 text and Table 3).'
+  from: bullet
+example_models: Kim_2017_erlotinib_rat.R
+notes: Carries `central_osi413`, `peripheral1_osi413`, `Cc_osi413` and `propSd_osi413`.
+  Paired with [[osi420]].
+gloss: canonical OSI-413 erlotinib-metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

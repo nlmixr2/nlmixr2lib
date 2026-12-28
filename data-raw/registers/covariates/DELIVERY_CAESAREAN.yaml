@@ -1,0 +1,19 @@
+names:
+- DELIVERY_CAESAREAN
+type: binary
+scope: general
+units: (binary)
+description: 1 = delivery by caesarean section, 0 = vaginal delivery. Time-fixed per delivery;
+  describes the mother in a maternal model and the infant's own birth in a neonatal model.
+reference_category: 0 (vaginal delivery).
+source_aliases:
+- alias: MOD
+  note: '`MOD` (mode of delivery; 1 = C-section, 0 = vaginal) -- used in `vanDonge_2021_creatinine.R`.'
+  from: bullet
+example_models:
+- vanDonge_2021_creatinine.R
+- Deferm_2025_lactation_physiology.R
+notes: Distinct from [[DAY_DELIVERY]] (sample taken on the day of delivery) and [[TERM_BIRTH]]
+  (term versus preterm birth). Deferm 2025 screened it and did not retain it.
+gloss: canonical for caesarean-section delivery indicator
+section: Pregnancy / hormonal status
