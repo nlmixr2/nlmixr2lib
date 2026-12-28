@@ -1,0 +1,23 @@
+names:
+- DOSE_RIBAVIRIN_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Ribavirin dose administered to the animal group, in mg/kg body weight,
+  used as the driver of ribavirin's dose-dependent Emax effect in a within-host viral-dynamics
+  model that has no PK compartment. A per-group constant, not a time-course.
+source_aliases:
+- alias: DR
+  note: '`DR` -- Carrillo-Bustamante 2017 symbol for the given ribavirin dose.'
+  from: bullet
+example_models: CarrilloBustamante_2017_ribavirin_qsp.R
+notes: 'Reference: enters as the Emax effectiveness `gamma = DOSE_RIBAVIRIN_MGKG /
+  (DOSE_RIBAVIRIN_MGKG + ED50R)`; 0 = ribavirin not administered (placebo and favipiravir-only
+  groups), for which `gamma = 0`. Distinct from `DOSE_RBV_MGD`, which is a total daily
+  oral ribavirin co-medication dose in mg/day (not weight-normalised) recorded as
+  a concomitant-medication intensity in chronic-HCV popPK models. This column is the
+  modelled drug''s own weight-normalised per-kg dose in a preclinical LASV viral-dynamics
+  model, so both the units (mg/kg vs mg/day) and the role (own-drug driver vs co-med)
+  differ. Gated to `[t_treat_start, t_treat_end]` in the model.'
+gloss: canonical for per-group ribavirin dose in mg/kg
+section: Drug exposure metrics

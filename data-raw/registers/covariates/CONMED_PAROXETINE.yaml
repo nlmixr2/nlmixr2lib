@@ -1,0 +1,44 @@
+names:
+- CONMED_PAROXETINE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is co-prescribed paroxetine (SSRI antidepressant; a potent
+  mechanism-based inhibitor of CYP2D6 and itself a CYP2D6 substrate) at the PK observation,
+  0 = no concomitant paroxetine. Time-fixed at the analysis baseline in the founding
+  source, which draws comedication status from a retrospective medical record system;
+  time-varying encoding is appropriate wherever paroxetine start / stop events are
+  captured.
+reference_category: 0 (no concomitant paroxetine).
+source_aliases:
+- alias: PAR
+  note: '`PAR` -- used in `Zhang_2025_olanzapine.R` (Zhang 2025 Equation 6: "PAR represents
+    paroxetine; when patients took paroxetine, PAR was 1, otherwise PAR was 0"; same
+    0/1 orientation).'
+  from: bullet
+- alias: PRX
+  note: '`PRX` -- used in `Yan_2026_mirtazapine.R` (Yan 2026 Methods: "For concomitant
+    medication, a COV of 1 represents co-administration and 0 represents no co-administration";
+    same 0/1 orientation).'
+  from: bullet
+example_models:
+- Zhang_2025_olanzapine.R
+- Yan_2026_mirtazapine.R
+notes: 'Paroxetine appears in the popPK literature on both sides of the DDI -- as
+  the victim drug (`Kim_2015_paroxetine.R`, `Shigetome_2025_paroxetine.R`, where paroxetine''s
+  own disposition is modelled) and, here, as the perpetrator on a co-prescribed CYP2D6
+  substrate. Use `CONMED_PAROXETINE` only for the perpetrator role; a model of paroxetine
+  itself does not need a covariate for the drug being modelled. Distinct from `CYP2D6_PM`:
+  the comedication indicator captures a phenoconversion-like exposure shift in patients
+  of unrecorded genotype, whereas `CYP2D6_PM` captures the germline poor-metaboliser
+  phenotype, and a study measuring both should carry both columns. Parallel in construction
+  to `CONMED_ARIPIPRAZOLE` (`Zhang_2024_olanzapine.R`), the same group''s companion
+  analysis of olanzapine in schizophrenia; the two models differ in perpetrator drug
+  and population but share the structural model and the linear-shift covariate form.
+  General scope since a second model (`Yan_2026_mirtazapine.R`) registered paroxetine
+  as a perpetrator covariate. Zhang 2025''s cohort prevalence was 18 of 72 patients
+  (25.0%, Table 2), so the -0.289 estimate rests on a reasonably sized exposed subgroup,
+  but its bootstrap 95% interval [-0.420, -0.078] still reaches close to no effect
+  and should be quoted alongside the point estimate.'
+gloss: canonical for concomitant paroxetine coadministration indicator
+section: Concomitant / prior medication

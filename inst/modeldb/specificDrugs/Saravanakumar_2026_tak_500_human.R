@@ -54,7 +54,7 @@ Saravanakumar_2026_tak_500_human <- function() {
 
     # ADC-specific values carried from the monkey TAK-500 model.
     lkdec <- fixed(log(0.0324)); label("First-order deconjugation rate constant of the ADC to deconjugated antibody (1/h)") # Table 2 'TV (kdec), 1/h' 0.0324; Methods assumption 2 'kdec in human ... same as that in monkey'
-    dar <- fixed(4.6); label("Mean drug-to-antibody ratio of clinical TAK-500; mol TAK-676 per mol antibody (mol/mol)") # Methods assumption 3 'DAR of 4.6 (average)'; Figure 4 caption says DAR 4 (see vignette)
+    mdar <- fixed(4.6); label("Mean drug-to-antibody ratio of clinical TAK-500; mol TAK-676 per mol antibody (mol/mol)") # Methods assumption 3 'DAR of 4.6 (average)'; Figure 4 caption says DAR 4 (see vignette)
 
     # Human CCR2 occupancy -- Supplementary Table S5 'RO parameters'.
     lrbase_target <- fixed(log(21509)); label("Baseline unbound CCR2 on monocytes, RO0; MESF (unitless)") # Table S5 'TV (ROb), MESF' 21509
@@ -94,7 +94,7 @@ Saravanakumar_2026_tak_500_human <- function() {
 
     # Equations 5-6
     Cc_tab <- (central + central_dar0) / vc
-    Cc <- dar * central / vc
+    Cc <- mdar * central / vc
 
     # Equation 22 driven by total antibody; RO (%) as plotted in Figure 4B.
     freeCCR2 <- rbase_target * (1 - imax * Cc_tab / (ic50 + Cc_tab))

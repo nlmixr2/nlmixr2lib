@@ -1,0 +1,19 @@
+names:
+- rbase_circ_famp
+type: paper-named-param
+role: 'Dimensionless fractional amplitude of a single-harmonic 24-hour cosinor rhythm
+  that multiplies a baseline (mesor) level: `state = rbase * (1 + rbase_circ_famp
+  * cos(2 * pi / 24 * (TCLOCK - tacro)))`. Pairs with the acrophase `ltacro` / `tacro`
+  and the mesor `lrbase`.'
+example_models:
+- Bienert_2010_heartRate.R
+- Bienert_2010_bodyTemperature.R
+notes: The single-harmonic member, on a baseline level, of the `<param>_circ_famp`
+  family of [[cl_circ_famp_day]] and [[kin_circ_famp1]] (with `kin_circ_famp2`); the
+  `cl_circ_famp_day` entry names the biomarker-baseline generalisation. The numbered
+  multi-harmonic members on a baseline are [[rbase_circ_famp1]] (with `rbase_circ_famp2`,
+  `rbase_circ_famp3`); keep this bare form for a single-harmonic rhythm. Linear because
+  the amplitude is a signed fraction estimated on the natural scale. Distinct from
+  `lamp`, which carries an ABSOLUTE amplitude in the state's own units.
+gloss: canonical fractional amplitude of a 24-hour cosine rhythm on a baseline level
+section: Paper-named mechanistic parameters

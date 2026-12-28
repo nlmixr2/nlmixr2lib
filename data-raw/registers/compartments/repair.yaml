@@ -1,0 +1,12 @@
+names:
+- repair
+role: Dimensionless repair (resilience) capacity in a damage-repair aging model; induced
+  by treatment, decays first order, clears `damage` and suppresses `frailty`.
+source_aliases:
+- alias: REP
+  note: '`REP` -- Goryanin 2026 SBML species ''Repair capacity (a.u.)''.'
+  from: bullet
+example_models: Goryanin_2026_semaglutide_aging_qsp.R
+notes: Arbitrary units.
+gloss: canonical repair-capacity aging state
+section: Semaglutide response and aging-layer QSP states (Goryanin 2026)

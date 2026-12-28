@@ -119,6 +119,11 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "intercept",
+    "krec"
+  )
+
   population <- list(
     species = "human",
     n_subjects = 401L,

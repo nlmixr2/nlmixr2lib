@@ -1,0 +1,25 @@
+names:
+- STUDY_ELLISCONNELL2022
+type: binary
+scope: specific
+units: (binary)
+description: 1 = macaque from the Ellis-Connell et al. 2022 N-803 study of SIVmac239M-infected,
+  antiretroviral-naive rhesus macaques with high pre-treatment viral load (about 5-7
+  log CEQ/mL; J Virol 2022;96(20)); 0 = macaque from the Ellis-Connell et al. 2018
+  N-803 study of SIVmac239-infected macaques with low viral load (about 3-4 log CEQ/mL;
+  J Virol 2018;92(3)). Subject-level (time-fixed).
+reference_category: 0 (Ellis-Connell 2018 low-viral-load cohort, Cohort 1 of Cody
+  2023).
+source_aliases:
+- alias: cohort
+  note: '`cohort` (2 = high viral load) -- `N803_shared_2.m` of the Cody 2023 code
+    deposit; `STUDY_ELLISCONNELL2022 = cohort - 1`.'
+  from: bullet
+example_models: Cody_2023_nogapendekinAlfaInbakicept_monkey.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. The id names the
+  source publication because the two calibration cohorts are separate studies identified
+  in the founding paper only as Cohort 1 and Cohort 2. In the founding model both
+  cohorts' fitted pre-treatment values enter the shared constants, so the indicator
+  only switches the initial state; it is not a multiplicative effect on any parameter.
+gloss: canonical for the Ellis-Connell 2022 high-viral-load SIV N-803 cohort indicator
+section: Formulation / assay / study

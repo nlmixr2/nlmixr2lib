@@ -1,0 +1,37 @@
+names:
+- CP_MOXIFLOXACIN_NM
+type: continuous
+scope: specific
+units: nM
+description: Instantaneous plasma concentration of moxifloxacin (a fluoroquinolone
+  antibacterial used as the positive-control QT-prolonging reference compound in thorough-QT
+  work), supplied directly as a time-varying covariate column rather than computed
+  from a coupled PK model. Used in the PD-only concentration-QT models of Dubois 2016,
+  which take moxifloxacin exposure as an external input to the linear concentration-effect
+  term of an absolute-QT model (QT-RR power correction plus a 24-h circadian baseline
+  plus `slope * C`).
+source_aliases:
+- alias: C
+  note: '`C` (Dubois 2016 Eq. 1, "the concentration of drug at the time of QT measurements")
+    -- the predicted (popPK, dogs and humans) or deconvolved (monkeys) moxifloxacin
+    plasma concentration; no value transformation.'
+  from: bullet
+example_models:
+- Dubois_2016_moxifloxacin_dog.R
+- Dubois_2016_moxifloxacin_monkey.R
+- Dubois_2016_moxifloxacin_human.R
+notes: 'Reference: enters as the linear term `slope_i * CP_MOXIFLOXACIN_NM`; the slope
+  is reported in ms per nM (Dubois 2016 Table IV), so no in-model unit rescaling is
+  needed. Set to 0 at the pre-dose baseline / placebo records, whereupon the drug
+  term collapses to 0. Reference values observed (Cmax, Dubois 2016 Table IV): 112,930
+  nM in dogs (3/10/30 mg/kg), 31,400 nM in cynomolgus monkeys (90 mg/kg) and 10,300
+  nM in humans (400 mg oral). Specific scope; plasma matrix; molar units. Member of
+  the `CP_<drug>_<units>` family and, within it, of the concentration-QTc PD-driver
+  group (`CP_VALEMETOSTAT_NGML`, `CP_OLMESARTAN_NGML`, `CP_FRUQUINTINIB_NGML`). Molar
+  (nM) rather than mass units because Dubois 2016 reports both the concentrations
+  and the drug-specific slope in molar units (ms/nM). Distinct from `Morganroth_2015_moxifloxacin.R`,
+  a separate moxifloxacin QTc model that drives its placebo-corrected DeltaDeltaQTcF
+  endpoint from an embedded 1-compartment PK `Cc` in ug/mL rather than from this covariate.'
+gloss: canonical for instantaneous moxifloxacin plasma concentration as a time-varying
+  concentration-QT driver
+section: Drug exposure metrics

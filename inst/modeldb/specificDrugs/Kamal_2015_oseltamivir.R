@@ -101,7 +101,7 @@ Kamal_2015_oseltamivir <- function() {
     # entries are the back-transformed linear-scale estimates.
     lbeta_inf  <- log(7.41e-4); label("Target-cell infection rate beta ((TCID50/mL)^-1*day^-1)")        # Table 2: beta = 7.41E-4, %SEM 10
     lp_prod    <- log(2.0e-4);  label("Viral production rate per infected cell p (TCID50/mL*day^-1)")   # Table 2: p = 2.0E-4, %SEM 9
-    lc_clr     <- log(3.33);    label("Free-virus clearance rate c (1/day)")                              # Table 2: c = 3.33, %SEM 22
+    lkel_virus     <- log(3.33);    label("Free-virus clearance rate c (1/day)")                              # Table 2: c = 3.33, %SEM 22
     ldelta_clr <- log(2.49);    label("Infected-cell clearance rate delta (1/day)")                       # Table 2: delta = 2.49, %SEM 28
 
     # Oseltamivir-effect Hill function on log10(p) (Kamal 2015 Equation
@@ -137,7 +137,7 @@ Kamal_2015_oseltamivir <- function() {
     # typical-value-only.
     beta_inf  <- exp(lbeta_inf)
     p_prod    <- exp(lp_prod + etalp_prod)
-    c_clr     <- exp(lc_clr)
+    kel_virus     <- exp(lkel_virus)
     delta_clr <- exp(ldelta_clr)
     emax      <- exp(lemax + etalemax)
     ed50      <- exp(led50)
@@ -165,7 +165,7 @@ Kamal_2015_oseltamivir <- function() {
     # (V) are declared as paper_specific_compartments above.
     d/dt(target_cells)   <- -beta_inf * target_cells * virus
     d/dt(infected_cells) <-  beta_inf * target_cells * virus - delta_clr * infected_cells
-    d/dt(virus)          <-  p_eff * infected_cells - c_clr * virus
+    d/dt(virus)          <-  p_eff * infected_cells - kel_virus * virus
 
     # Initial conditions per Kamal 2015 Methods (Influenza model and
     # oseltamivir pharmacodynamics section), inherited from Baccam et

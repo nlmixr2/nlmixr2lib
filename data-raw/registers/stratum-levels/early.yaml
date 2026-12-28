@@ -1,0 +1,20 @@
+names:
+- early
+- late
+type_qualifier: time window
+role: Subgroup of a residual error estimated separately for samples taken early and
+  late after a dose (or after the start of an infusion), split at a cut-off the paper
+  states. The cut-off belongs in the parameter's label.
+example_models:
+- Bukkems_2021_raltegravir.R
+- Vong_2021_tofacitinib.R
+- Xie_2019_tofacitinib.R
+- Chang_2024_tofacitinib.R
+- Lalovic_2020_lemborexant.R
+- Ou_2021_zanubrutinib.R
+- Morcos_2023_copanlisib.R
+notes: Ratified 2026-12-02. Not for the two asymptotes of a residual error that changes
+  continuously with time (`propSd_early` / `propSd_late` in `SchaedeliStark_2024_balovaptan.R`),
+  which is one function, not two subgroups.
+gloss: time-window stratum levels
+section: Stratum-suffixed parameters

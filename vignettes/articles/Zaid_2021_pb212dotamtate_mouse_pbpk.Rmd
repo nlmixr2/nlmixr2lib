@@ -181,7 +181,7 @@ fitted_tissues <- c("kidney", "liver", "spleen", "pancreas", "tumor", "lung")
 # as an output column.
 tissue_mass_g <- function(sim, tissues) {
   vapply(tissues, function(x) {
-    1000 * if (x == "tumor") th[["vtot_tumor"]] else sim[[paste0("vtot_", x)]][1]
+    1000 * if (x == "tumor") th[["v_tumor"]] else sim[[paste0("vtot_", x)]][1]
   }, numeric(1))
 }
 ```
@@ -666,7 +666,7 @@ neither has an optimum.
 
 ```{r reading-a}
 mod_a <- mod |>
-  rxode2::model(rfree_tumor <- rdens_tumor * vtot_tumor - pb_bnd_tumor - bis_bnd_tumor - cold_bnd_tumor) |>
+  rxode2::model(rfree_tumor <- rdens_tumor * v_tumor - pb_bnd_tumor - bis_bnd_tumor - cold_bnd_tumor) |>
   rxode2::model(rfree_liver <- rdens_liver * vtot_liver - pb_bnd_liver - bis_bnd_liver - cold_bnd_liver) |>
   rxode2::model(rfree_spleen <- rdens_spleen * vtot_spleen - pb_bnd_spleen - bis_bnd_spleen - cold_bnd_spleen) |>
   rxode2::model(rfree_pancreas <- rdens_pancreas * vtot_pancreas - pb_bnd_pancreas - bis_bnd_pancreas - cold_bnd_pancreas) |>

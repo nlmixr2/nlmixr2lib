@@ -1,0 +1,18 @@
+names:
+- AUC_BUSULFAN_FIRST
+type: continuous
+scope: specific
+units: mg*h/L
+description: Per-subject busulfan plasma AUC from time zero to infinity after the
+  first dose of a conditioning course, computed as the first dose divided by the individual
+  (empirical-Bayes) clearance. For a linear one-compartment model this equals the
+  steady-state AUC over one dosing interval at that dose. Supplied as a data column,
+  typically from a population PK model, not computed by the consuming model.
+example_models: Huang_2026_busulfan_efs.R
+notes: 'Reference: Huang 2026 dichotomises it at 4.5 mg*h/L (reference >= 4.5). Cohort
+  median 4.5 mg*h/L, range 1.8-10.5. Member of the `AUC_<DRUG>` family with a window
+  qualifier. A per-course cumulative busulfan AUC is the separate `AUC_BUSULFAN_COURSE`.
+  Sources reporting busulfan AUC in uM*min convert with 1 mg*h/L = 243.6 uM*min (MW
+  246.3 g/mol).'
+gloss: canonical for first-dose busulfan AUC0-inf
+section: Drug exposure metrics

@@ -1,0 +1,27 @@
+names:
+- MET_GE4
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator dichotomising the count of baseline metastatic sites
+  at 4, 1 = patient has four or more documented metastatic sites at baseline, 0 =
+  patient has zero to three metastatic sites at baseline. Time-fixed per subject.
+  Treated as a surrogate for tumor burden in oncology mAb popPK analyses.
+reference_category: 0 (fewer than four metastatic sites at baseline).
+source_aliases:
+- alias: MET
+  note: '`MET` -- used in `Bruno_2005_trastuzumab.R` (Bruno 2005 Methods: "MET=1 if
+    number of metastatic sites=4 or greater; otherwise MET=0"). When a source paper
+    supplies the raw integer count column (`NMET`, `N_METS`, etc.) rather than the
+    pre-binarised indicator, derive `MET_GE4 = as.integer(NMET >= 4)`.'
+  from: bullet
+example_models: Bruno_2005_trastuzumab.R
+notes: 'The >= 4 split is the dichotomisation used by Bruno 2005 to capture "patients
+  with four or more metastatic sites" as a high-tumor-burden subgroup. Scope: general
+  so future oncology popPK papers using the same dichotomisation can reuse this canonical
+  column. If a future paper uses a different split (e.g. >= 2 or >= 5), register a
+  separate `MET_GEN` canonical rather than overloading this entry. A `MET_GE4 = 1`
+  patient may also have `LMET = 1`; the two columns are not mutually exclusive (liver-only
+  metastases would have `LMET = 1`, `MET_GE4 = 0`).'
+gloss: canonical for baseline number of metastatic sites >= 4 indicator
+section: Oncology

@@ -1,0 +1,21 @@
+names:
+- lprop_cont
+- prop_cont
+type: paper-named-param
+role: 'Log-transformed unitless multiplier that turns an individual''s constant assay
+  baseline into the contaminating amount present at time zero in a contamination sub-population:
+  `central_contam(0) <- MIX_<class> * rbase_<x> * prop_cont`. Inside `model()` the
+  bare name is `prop_cont`.'
+source_aliases:
+- alias: Propcont
+  note: '`Propcont`, `PROP`, `SCALE` -- Thorsted 2019 Table 2, Eq 1 and S1 Text `$THETA(6)`.'
+  from: bullet
+example_models: Thorsted_2019_endotoxin.R
+notes: 'Ratified 2026-09-22 with the Thorsted 2019 endotoxin extraction (PMC6383944).
+  Pairs with the `central_contam` compartment. Distinct from `lrbase`, which is the
+  constant assay baseline itself, and from a bioavailability or dose fraction: the
+  factor scales a baseline the model already estimates, so it has no meaning without
+  that baseline.'
+gloss: canonical log-transformed proportionality of a measured baseline to a pre-study
+  contaminating amount
+section: Paper-named mechanistic parameters

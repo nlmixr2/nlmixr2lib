@@ -1,0 +1,12 @@
+names:
+- exposure
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  exposure: body-weight-normalized daily environmental or oral chemical intake.
+example_models:
+- Thomaseth_1998_tcdd.R
+- Verner_2008_persistentOrganicPollutants_pbpk.R
+gloss: canonical body-weight-normalized daily environmental or oral chemical intake,
+  Thomaseth 1998 and Verner 2008 models
+section: Parameters shared within one model lineage
