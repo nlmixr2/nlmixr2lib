@@ -17,7 +17,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Grit 2022 acyclovir / valacyclovir and VZV viral load ([doi:10.3390/pharmaceutics14112311](https://doi.org/10.3390/pharmaceutics14112311)) -- patients on acyclovir TDM (PK) and four immunocompromised patients with VZV viraemia (PD).
+- Add Li 2022 polymyxin B ([doi:10.3390/pharmaceutics14112323](https://doi.org/10.3390/pharmaceutics14112323)) -- adult ICU patients with multidrug-resistant Gram-negative infections.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
