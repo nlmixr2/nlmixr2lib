@@ -12338,8 +12338,12 @@ navbar:
         href: articles/Inauen_2026_pfos_livestock.html
       - text: "Pfuroylamphenmulin (Xia 2025)"
         href: articles/Xia_2025_pfuroylamphenmulin.html
-      - text: "Pgt121 (Stephenson 2021)"
-        href: articles/Stephenson_2021_pgt121.html
+      - text: "Pgdm1400 hivInfected (Julg 2022)"
+        href: articles/Julg_2022_pgdm1400_pgt121_vrc07523ls.html
+      - text: "Pgdm1400 hivUninfected (Julg 2022)"
+        href: articles/Julg_2022_pgdm1400_pgt121_vrc07523ls.html
+      - text: "Pgt121 hivInfected (Julg 2022)"
+        href: articles/Julg_2022_pgdm1400_pgt121_vrc07523ls.html
       - text: "Phage human pbpk (Echterhof 2026)"
         href: articles/Echterhof_2026_phage_pbpk.html
       - text: "Phage mouse pbpk (Echterhof 2026)"
@@ -17504,6 +17508,8 @@ navbar:
         href: articles/Reeves_2023_vrc01.html
       - text: "Vrc01 (Seaton 2023)"
         href: articles/Seaton_2023_vrc01.html
+      - text: "Vrc07523ls hivInfected (Julg 2022)"
+        href: articles/Julg_2022_pgdm1400_pgt121_vrc07523ls.html
       - text: "Vupanorsen (Ahn 2023)"
         href: articles/Ahn_2023_vupanorsen.html
       - text: "Vutrisiran (Sten 2023)"
@@ -20026,6 +20032,7 @@ articles:
   - articles/Jost_2019_cytarabine
   - articles/Jost_2020_mercaptopurine
   - articles/Jovanovic_2026_adalimumab
+  - articles/Julg_2022_pgdm1400_pgt121_vrc07523ls
   - articles/Jullien_2005_abacavir
   - articles/Jullien_2006_lopinavir
   - articles/Jullien_2014_mefloquine

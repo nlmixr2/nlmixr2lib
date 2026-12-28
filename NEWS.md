@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zhang 2020 rat generic PBK models for 17alpha-ethinylestradiol, genistein, coumestrol, and methoxychlor ([doi:10.1093/toxsci/kfz216](https://doi.org/10.1093/toxsci/kfz216)) -- deterministic in vitro-in silico Sprague-Dawley rat PBK models with 7-subcompartment intestinal transit and sex-specific liver S9 clearance.
+- Add Julg 2022 PGDM1400, PGT121, and VRC07-523LS ([doi:10.1038/s41591-022-01815-1](https://doi.org/10.1038/s41591-022-01815-1)) -- HIV-uninfected adults and viremic adults living with HIV-1 not on antiretroviral therapy.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
