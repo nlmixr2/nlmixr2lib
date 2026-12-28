@@ -10786,6 +10786,8 @@ navbar:
         href: articles/Kosinsky_2026_olokizumab.html
       - text: "Olokizumab das28crp (Kosinsky 2026)"
         href: articles/Kosinsky_2026_olokizumab.html
+      - text: "Olopatadine (FDA 2009)"
+        href: articles/FDA_2009_olopatadine.html
       - text: "Olopatadine (Fidler 2018)"
         href: articles/Fidler_2018_olopatadine.html
       - text: "Olpasiran 1cmt (Sten 2023)"
@@ -18111,6 +18113,7 @@ articles:
   - articles/FDA_2009_esomeprazole
   - articles/FDA_2009_gadobenate
   - articles/FDA_2009_olanzapine
+  - articles/FDA_2009_olopatadine
   - articles/FDA_2009_zidovudine
   - articles/FDA_2009_ziprasidone
   - articles/FDA_2010_alfuzosin
