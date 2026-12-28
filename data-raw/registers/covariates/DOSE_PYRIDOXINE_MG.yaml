@@ -1,0 +1,17 @@
+names:
+- DOSE_PYRIDOXINE_MG
+type: continuous
+scope: specific
+units: mg
+description: Daily dose of pyridoxine (vitamin B6) given as prophylaxis alongside
+  the modelled drug, typically to prevent the pyridoxine-antagonist neuropathy of
+  cycloserine / terizidone or isoniazid in tuberculosis treatment.
+example_models: Court_2021_cycloserine_neuropathy.R
+notes: 'Reference: 150 mg daily in `Court_2021_cycloserine_neuropathy.R`. Values observed:
+  150 and 200 mg daily (Court 2021 Table 1). Member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family. Pyridoxine is the co-administered prophylactic, not the modelled drug; the
+  column carries its magnitude because the source contrasts two dose levels rather
+  than presence versus absence.'
+gloss: canonical for the daily prophylactic pyridoxine dose co-administered with the
+  modelled drug, in milligrams
+section: Drug exposure metrics
