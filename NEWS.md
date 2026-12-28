@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Su 2022 dexmedetomidine + sufentanil intubation response surface ([doi:10.1177/15593258221092367](https://doi.org/10.1177/15593258221092367)) -- female adults undergoing gynaecological surgery under propofol anaesthesia induction.
+- Add Zhao 2022 chlorpyrifos PBK toxicokinetics, Supersome and HLM-biphasic variants ([doi:10.1007/s00204-022-03251-z](https://doi.org/10.1007/s00204-022-03251-z)) -- average adult Caucasian; whole-body physiologically based kinetic model of chlorpyrifos, chlorpyrifos-oxon and TCPy.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
