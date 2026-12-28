@@ -1,0 +1,32 @@
+names: lalpha
+type: log-transformed-pk
+role: Log of the fastest hybrid rate constant `alpha` / `lambda1` of a two- or three-compartment
+  disposition (1 / time). For a two-compartment disposition it is the larger eigenvalue
+  satisfying `alpha + beta = kel + k12 + k21` and `alpha * beta = kel * k21`; for
+  a three-compartment (tri-exponential) disposition it is the largest of the three,
+  with `lbeta` the second and `lgamma_disp` the terminal exponent. Bare form inside
+  `model()` is `alpha`. Used when a source estimates the model on its macro (bi- or
+  tri-exponential) scale rather than by `cl` / `vc` / `q` / `vp`; the micro-constants
+  are then derived inside `model()`.
+source_aliases:
+- alias: Alpha
+  note: '`Alpha` -- Zhang 2025 Supplementary Table S2.'
+  from: bullet
+- alias: lambda1
+  note: '`lambda1` / `l1` -- Paioni 2021 Section 2.3 and Table 3 ("apparent rate constant
+    of distribution").'
+  from: bullet
+example_models:
+- Zhang_2025_cefiderocol.R
+- Paioni_2021_gentamicin.R
+- Kinsale_2024_islatravir_rat.R
+- Reed_2024_fentanyl_horse.R
+- Toutain_2019_florfenicol_cattle.R
+notes: Ratified 2026-09-29 with the Paioni 2021 extraction (PMC8541459); `Zhang_2025_cefiderocol.R`
+  shipped the same name and meaning earlier without an entry. The terminal-phase sibling
+  is `lbeta` (Zhang 2025), which is distinct from the registered `lbeta_cl` (exponential-nonlinear-clearance
+  slope). Distinct from `lkdist` (Braem 2026), which is numerically the same fast
+  exponent but decays an additive distribution-phase flux in a model with no peripheral
+  state.
+gloss: canonical log-transformed distribution-phase hybrid disposition rate constant
+section: Log-transformed structural PK parameters

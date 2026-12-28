@@ -1,0 +1,13 @@
+names:
+- scale_bmd
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  scale_bmd: linear scaling factor coupling bone-turnover marker change to bone mineral
+    density change.
+example_models:
+- Kasai_2021_zoledronicAcid_fracture_bmd.R
+- Mori_2018_zoledronicAcid.R
+gloss: canonical linear scaling factor coupling bone-turnover marker change to bone
+  mineral density change, Kasai 2021 and Mori 2018 models
+section: Parameters shared within one model lineage

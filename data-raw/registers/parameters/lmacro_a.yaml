@@ -1,0 +1,35 @@
+names:
+- lmacro_a
+- lmacro_b
+- lmacro_c
+type: log-transformed-pk
+role: Log of the intercepts A, B and C of a bi- or tri-exponential disposition `C(t)
+  = A exp(-alpha t) + B exp(-beta t) + C exp(-gamma t)`, each paired with the exponent
+  of the same rank (`lalpha`, `lbeta`, `lgamma_disp`). Units are concentration, either
+  per unit dose or at a stated reference dose; the model file divides by the reference
+  dose inside `model()` and derives `vc` (= dose / (A + B + C)) and the micro-constants
+  from the coefficients and exponents. For an extravascular closed form `C(t) = A
+  exp(-alpha t) + B exp(-beta t) - (A + B) exp(-ka t)` the coefficients carry the
+  absorption factor `ka / (ka - lambda)`; the model file removes it (`A_iv = A (ka
+  - alpha) / ka`) before deriving `vc` and the micro-constants, which then reproduce
+  the closed form exactly. Bare forms inside `model()` are `macro_a`, `macro_b`, `macro_c`.
+source_aliases:
+- alias: A
+  note: '`A`, `B`, `C` / `tvA`, `tvB`, `tvC` -- Reed 2024 Table 2 (Phoenix NLME macro-constant
+    parameterisation, pg/mL at a 2 mg IV dose).'
+  from: bullet
+- alias: A
+  note: '`A`, `B` / `tvA`, `tvB` -- Toutain 2019 Equation 1 and Table 2 (Phoenix NLME
+    closed-form extravascular two-compartment model, ug/mL at a 40 mg/kg SC dose).'
+  from: bullet
+example_models:
+- Reed_2024_fentanyl_horse.R
+- Toutain_2019_florfenicol_cattle.R
+notes: Ratified by the maintainers 2026-12-10. Use these only when the source estimates
+  the coefficients as parameters with their own between-subject variability; when
+  they are fixed-effect only, derive `lvc` and `lk21` (and `lk31`) in `ini()` instead,
+  as the `lbeta` entry describes. The `macro_` prefix keeps the single-letter coefficient
+  names clear of the many bare `a` / `b` / `c` shape terms elsewhere in the register.
+gloss: canonical log-transformed macro-constant coefficients of a multi-exponential
+  disposition
+section: Log-transformed structural PK parameters

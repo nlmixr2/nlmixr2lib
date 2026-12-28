@@ -1,0 +1,10 @@
+names:
+- ph_lys
+type: paper-named-param
+role: Lysosomal pH.
+example_models:
+- Bartelink_2022_afatinib_pbpk.R
+- Gulave_2025_morphine_pbpk.R
+- Hirasawa_2022_acetaminophen_microdialysis_rat_pbpk.R
+gloss: canonical lysosomal pH
+section: Paper-named mechanistic parameters

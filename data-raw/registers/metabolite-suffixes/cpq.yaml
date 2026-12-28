@@ -1,0 +1,12 @@
+names:
+- cpq
+role: Carboxyprimaquine, the major circulating metabolite of primaquine formed by
+  monoamine-oxidase-A-mediated oxidative deamination of the terminal amine of the
+  aminopentyl side chain. Conversion is 1:1 molar, which is why joint primaquine +
+  carboxyprimaquine models are parameterised on the molar scale. Used in parent +
+  metabolite simultaneous popPK extractions.
+example_models:
+- Wattanakul_2024_primaquine.R
+- Wattanakul_2024_primaquine_motherinfant.R
+gloss: canonical carboxyprimaquine suffix
+section: Metabolite / sibling-drug / payload suffixes

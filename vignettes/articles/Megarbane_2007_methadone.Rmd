@@ -1,0 +1,314 @@
+---
+title: "Methadone-induced respiratory depression TK/TD (Megarbane 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methadone-induced respiratory depression TK/TD (Megarbane 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Megarbane_2007_methadone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Megarbane_2007_methadone"))$description`
+* Article: [Crit Care 2007;11(1):R5](https://doi.org/10.1186/cc5150)
+
+This case report describes a 44-year-old methadone-maintained man who
+intentionally ingested a 240 mg (3.14 mg/kg) oral overdose of racemic
+R,S-methadone (together with 2 mg flunitrazepam) and was found comatose with
+respiratory depression. He was treated in intensive care with an intravenous
+naloxone infusion whose rate was titrated to maintain a respiratory rate above
+12 breaths/min. The authors used the naloxone infusion rate as a surrogate
+toxicodynamic marker of methadone-induced respiratory depression and related it
+to plasma methadone concentration.
+
+Three model files are packaged from this paper, all sharing this vignette:
+
+* `Megarbane_2007_methadone` -- the racemic (R,S)-methadone TK plus the
+  TK/TD relationship (naloxone rate vs R,S concentration, Figure 2a).
+* `Megarbane_2007_R_methadone` -- the pharmacologically active R-enantiomer TK
+  plus the TK/TD relationship (naloxone rate vs R concentration, Figure 2b).
+* `Megarbane_2007_S_methadone` -- the S-enantiomer TK only; the authors fit no
+  TK/TD relationship for S-methadone, considering its respiratory effects to
+  mirror those of R-methadone.
+
+The toxicokinetics in all three were determined by noncompartmental analysis
+(WinNonlin Pro 3.0) of eight venous samples drawn 2.7-30.5 h after ingestion;
+each enantiomer was quantified by a validated chiral HPLC assay. Because the
+first sample was drawn at 2.7 h (near the observed peak) and absorption was not
+characterised, each model is reconstructed as a one-compartment model with the
+apparent oral dose (CL/F, Vz/F) administered directly to the central
+compartment, reproducing the characterised mono-exponential elimination phase.
+
+# Population
+
+A single patient (`n = 1`): a 44-year-old man, approximately 76 kg
+(back-calculated from 240 mg = 3.14 mg/kg), maintained on 70 mg/day methadone
+for heroin addiction, with depression and treated hyperthyroidism. On
+presentation he had a Glasgow Coma Score of 3, pinpoint pupils, a respiratory
+rate of 10 breaths/min and an SpO2 of 75% (Materials and methods). The initial
+plasma R,S-methadone concentration was 1,204 ng/mL at 2.7 h (Table 1).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Megarbane_2007_methadone")()$population`).
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry; they are collected here for review. Concentrations in the paper are in
+ng/mL; the packaged models work in mg/L (1 mg/L = 1000 ng/mL), so the EC50
+values below are stored as mg/L.
+
+| Equation / parameter | Value (model units) | Source location |
+|----------------------|---------------------|-----------------|
+| `lcl` (R,S) | 9.1 L/h | Table 1, R,S-methadone Clt/F |
+| `lvc` (R,S) | 189 L | Table 1, R,S-methadone Vz/F |
+| `lcl` (R) | 9.1 L/h | Table 1, R-methadone Clt/F |
+| `lvc` (R) | 211 L | Table 1, R-methadone Vz/F |
+| `lcl` (S) | 9.0 L/h | Table 1, S-methadone Clt/F |
+| `lvc` (S) | 170 L | Table 1, S-methadone Vz/F |
+| `lec50` (R,S) | 0.334 mg/L (334 ng/mL) | Table 2, R,S-methadone EC50 |
+| `hill` (R,S) | 10.0 | Table 2, R,S-methadone gamma |
+| `lec50` (R) | 0.173 mg/L (173 ng/mL) | Table 2, R-methadone EC50 |
+| `hill` (R) | 7.8 | Table 2, R-methadone gamma |
+| `lemax` (R,S) | 0.34 mg/h | Figure 2a (digitised plateau; not tabulated) |
+| `lemax` (R) | 0.36 mg/h | Figure 2b (digitised plateau; not tabulated) |
+| `e0` | 0 mg/h | Figure 2 (digitised baseline, approx 0; not tabulated) |
+| TK/TD equation `E = E0 + Emax*C^hill/(EC50^hill + C^hill)` | n/a | Results, TK/TD paragraph |
+| `d/dt(central) = -kel*central` | n/a | first-order toxicokinetics (Results; Figure 1) |
+
+# Toxicokinetics: reproduce the concentration-time decline (Figure 1)
+
+Each enantiomer is simulated at its typical values after the single oral dose
+(racemic 240 mg; each enantiomer approximately 120 mg of the racemic dose). The
+mono-exponential decline and its enantiomer-specific slopes reproduce Figure 1.
+
+```{r tk-sim}
+dose_mg <- c(
+  "R,S-methadone" = 240, # racemic overdose (Materials and methods)
+  "R-methadone"   = 120, # approximately half the racemic dose
+  "S-methadone"   = 120
+)
+model_name <- c(
+  "R,S-methadone" = "Megarbane_2007_methadone",
+  "R-methadone"   = "Megarbane_2007_R_methadone",
+  "S-methadone"   = "Megarbane_2007_S_methadone"
+)
+
+tgrid <- seq(0, 150, by = 0.1)
+
+sim_one <- function(drug) {
+  mod <- readModelDb(model_name[[drug]])
+  # Observation records point at the ODE state `central` and carry dvid = 1 so
+  # the two-endpoint model (Cc, naloxoneRate) resolves; rxode2 returns every
+  # algebraic observable as a column regardless. Single bolus into `central`.
+  dose <- data.frame(id = 1L, time = 0, amt = dose_mg[[drug]], evid = 1L, cmt = "central")
+  obs <- data.frame(id = 1L, time = tgrid, amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  ev <- dplyr::bind_rows(dose, obs) |> dplyr::arrange(time, dplyr::desc(evid))
+  rxode2::rxSolve(mod, events = ev, returnType = "data.frame") |>
+    dplyr::mutate(drug = drug, Cc_ngml = Cc * 1000)
+}
+
+sim <- dplyr::bind_rows(lapply(names(dose_mg), sim_one))
+```
+
+```{r figure-1, fig.width = 6, fig.height = 4}
+# Replicates Figure 1 of Megarbane 2007: plasma methadone concentrations
+# (log scale) vs time after ingestion, by enantiomer / racemate.
+sim |>
+  dplyr::filter(time >= 2.7, time <= 30.5, Cc_ngml > 0) |>
+  ggplot(aes(time, Cc_ngml, colour = drug)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after ingestion (h)", y = "Plasma methadone (ng/mL)",
+    colour = NULL,
+    title = "Figure 1 - plasma methadone decline",
+    caption = "Replicates Figure 1 of Megarbane 2007 (elimination phase)."
+  )
+```
+
+# PKNCA validation against Table 1
+
+Noncompartmental analysis of the simulated profiles should recover the
+toxicokinetic parameters in Table 1. AUCinf and half-life are the robust
+comparables here: for a one-compartment model dosed into the central
+compartment, `AUCinf = Dose / (CL/F)` and `t1/2 = ln(2) * (Vz/F) / (CL/F)`, so a
+match confirms the clearance and volume were transcribed correctly. The modelled
+peak occurs at `t = 0` (the back-extrapolated C0), slightly above the observed
+2.7 h peak, so Cmax is compared for magnitude only.
+
+```{r pknca}
+# PKNCA in the paper's units (ng/mL, ng*h/mL). Keep the concentration column
+# named Cc (nlmixr2lib convention); it holds ng/mL here.
+sim_nca <- sim |>
+  dplyr::transmute(id = as.integer(factor(drug)), drug, time, Cc = Cc_ngml) |>
+  dplyr::filter(!is.na(Cc))
+
+# Time-zero row is already present (grid starts at 0); guarantee it defensively.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, drug) |> dplyr::mutate(time = 0, Cc = NA_real_)
+) |>
+  dplyr::arrange(id, drug, time) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::distinct(id, drug, time, .keep_all = TRUE)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | drug + id)
+
+dose_df <- data.frame(
+  id   = as.integer(factor(names(dose_mg))),
+  drug = names(dose_mg),
+  time = 0,
+  amt  = unname(dose_mg)
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | drug + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~drug,            ~cmax, ~aucinf.obs, ~half.life,
+  "R,S-methadone",  1204,  26508,       14.5,
+  "R-methadone",    566,   13241,       16.1,
+  "S-methadone",    637,   13385,       13.2
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by        = "drug",
+  units     = c(cmax = "ng/mL", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. Table 1 of Megarbane 2007. * differs by >20%."
+)
+```
+
+AUCinf and half-life reproduce Table 1 to within rounding for all three forms,
+confirming the apparent clearance and volume. Cmax is within 20% in magnitude;
+its timing differs by construction (see Assumptions).
+
+```{r tk-assert}
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(drug, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+chk <- nca_wide |>
+  dplyr::left_join(published, by = "drug", suffix = c("_sim", "_pub")) |>
+  dplyr::mutate(
+    auc_pct = 100 * (aucinf.obs_sim - aucinf.obs_pub) / aucinf.obs_pub,
+    thl_pct = 100 * (half.life_sim - half.life_pub) / half.life_pub
+  )
+
+# Deterministic one-compartment solve vs the paper's reported NCA: the only
+# difference is rounding in the published table (one decimal place on t1/2),
+# so a tight bound is correct here.
+stopifnot(
+  all(abs(chk$auc_pct) < 2),
+  all(abs(chk$thl_pct) < 2)
+)
+```
+
+# Toxicodynamics: reproduce the sigmoidal Emax relationship (Figure 2)
+
+Tracing the packaged model's `naloxoneRate` against its own `Cc` as the
+concentration declines reproduces the sigmoidal naloxone-rate-vs-concentration
+curves of Figure 2 (panel a, racemic R,S; panel b, R-enantiomer).
+
+```{r figure-2, fig.width = 6, fig.height = 4}
+# Replicates Figure 2 of Megarbane 2007: naloxone infusion rate vs plasma
+# methadone concentration (the direct sigmoidal Emax relationship).
+sim |>
+  dplyr::filter(drug != "S-methadone") |>
+  ggplot(aes(Cc_ngml, naloxoneRate, colour = drug)) +
+  geom_line() +
+  labs(
+    x = "Plasma methadone (ng/mL)", y = "Naloxone infusion rate (mg/h)",
+    colour = NULL,
+    title = "Figure 2 - naloxone rate vs methadone concentration",
+    caption = "Replicates Figure 2a (R,S) and 2b (R) of Megarbane 2007."
+  )
+```
+
+```{r td-assert}
+# Published EC50 / gamma / digitised Emax (mg/L, unitless, mg/h).
+td <- tibble::tribble(
+  ~drug,           ~ec50_mgL, ~emax,
+  "R,S-methadone", 0.334,     0.34,
+  "R-methadone",   0.173,     0.36
+)
+
+# naloxoneRate at the trajectory point closest to EC50 should be Emax/2.
+rate_at_conc <- function(d, cval) {
+  s <- sim[sim$drug == d, ]
+  s$naloxoneRate[which.min(abs(s$Cc - cval))]
+}
+# Plateau: the maximum rate along the trajectory approaches Emax (the initial
+# concentration is well above EC50).
+plateau_rate <- function(d) max(sim$naloxoneRate[sim$drug == d])
+
+td$row_at_ec50 <- mapply(rate_at_conc, td$drug, td$ec50_mgL)
+td$plateau     <- vapply(td$drug, plateau_rate, numeric(1))
+td$half_max    <- td$emax / 2
+
+# Deterministic: at C = EC50 the sigmoid equals Emax/2, and at the peak
+# concentration it approaches Emax. These confirm EC50, gamma and Emax were
+# loaded correctly; a mis-transcribed EC50 would move the half-maximal point.
+stopifnot(
+  all(abs(td$row_at_ec50 - td$half_max) / td$emax < 0.05),
+  all(abs(td$plateau - td$emax) / td$emax < 0.01)
+)
+```
+
+# Assumptions and deviations
+
+- **One-compartment reconstruction of a noncompartmental analysis.** The paper
+  reports apparent clearance (Clt/F) and volume (Vz/F) from noncompartmental
+  analysis, not a fitted compartmental model. The maintainers reconstructed a
+  one-compartment model from these values. Because the first sample was drawn at
+  2.7 h, near the observed peak, and absorption was not characterised, the
+  apparent oral dose is administered directly to the central compartment. The
+  model therefore reproduces the characterised mono-exponential elimination
+  phase; it does not represent the (uncharacterised) absorption phase.
+- **Modelled peak timing.** The modelled concentration peaks at `t = 0` (the
+  back-extrapolated C0 = Dose / (Vz/F)), whereas the observed peak was at 2.7 h.
+  The two differ in timing; the magnitudes are close (e.g. racemic C0 ~1270 ng/mL
+  vs observed 1204 ng/mL at 2.7 h). AUCinf and half-life, not Cmax timing, are
+  used as the toxicokinetic validation targets.
+- **Enantiomer dose split.** The 240 mg racemic dose is modelled as
+  approximately 120 mg of each enantiomer; the observed enantiomer peaks (R 566
+  + S 637 = 1203 ng/mL) sum to the racemic peak (1204 ng/mL), consistent with an
+  even split.
+- **Figure-digitised Emax and baseline.** The maximum naloxone infusion rate
+  (Emax approximately 0.34 mg/h for R,S and 0.36 mg/h for R) and the baseline
+  rate (E0 approximately 0 mg/h) were digitised by the maintainers from Figure
+  2; the paper tabulates only EC50 and the Hill coefficient (Table 2).
+  Approximately +/-10% uncertainty is estimated from the figure resolution.
+- **No between-subject variability and no residual error.** This is a single
+  patient; the paper reports no population variability or residual-error
+  estimates, so the models carry none (residual error is set to `fixed(0)`).
+- **No S-methadone TK/TD.** The authors fit no toxicodynamic relationship for
+  S-methadone, judging its respiratory effects to mirror those of R-methadone,
+  so `Megarbane_2007_S_methadone` provides toxicokinetics only.
+- **Correction notice.** No erratum or correction notice for this article was
+  found as of 2026-12-24.
+```

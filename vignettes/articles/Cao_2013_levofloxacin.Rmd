@@ -1,0 +1,383 @@
+---
+title: "Levofloxacin (Cao 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Levofloxacin (Cao 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Cao_2013_levofloxacin_sd"))$reference`
+* Single-dose model: `r rxode2::rxode(readModelDb("Cao_2013_levofloxacin_sd"))$description`
+* Multiple-dose model: `r rxode2::rxode(readModelDb("Cao_2013_levofloxacin_md"))$description`
+* Article: <https://doi.org/10.1111/jcpt.12074> (open access, PMC4285945)
+
+Cao 2013 gave levofloxacin 750 mg as a 1.5 h intravenous infusion to healthy
+Chinese men, once in one cohort and once daily for 7 days in another, and
+used the results for a Monte Carlo probability-of-target-attainment analysis
+for community-acquired pneumonia. Each subject's plasma profile was fitted
+separately in WinNonlin with a two-compartment model, and Table 1 reports
+the mean and SD of the individual estimates for each phase. The two phases
+gave significantly different parameters (every compartmental parameter
+differs at P < 0.01, Table 1 footnote e), so each column is packaged as its
+own model:
+
+* `Cao_2013_levofloxacin_sd` -- single-dose column;
+* `Cao_2013_levofloxacin_md` -- multiple-dose column (fit to all 7 days).
+
+The PK/PD analysis (cumulative fraction of response, Figure 2; probability
+of target attainment, Figure 3) drew steady-state `AUC0-24` and `Cmax` from
+log-normal distributions built on the non-compartmental results, not from
+the compartmental model, and it has no concentration-effect model, so there
+is no pharmacodynamic layer to package. The model-based version of the
+Table 2 ratios is shown below.
+
+# Population
+
+Nine healthy Chinese men (age 23.51 +/- 2.00 years, weight 65.67 +/- 4.60 kg,
+creatinine clearance 138.0 +/- 13.28 mL/min) took part in the open-label
+single-dose phase. Twelve different healthy men were randomized 3:1 to
+levofloxacin or placebo in the double-blind multiple-dose phase; the nine
+levofloxacin recipients (24.56 +/- 2.41 years, 60.39 +/- 4.61 kg, creatinine
+clearance 125.9 +/- 16.5 mL/min) are the modelled cohort (Methods,
+'Subjects'). The study was run at Huashan Hospital, Shanghai.
+
+# Source trace
+
+| Item | Single-dose model | Multiple-dose model | Source |
+|---|---|---|---|
+| Structure: 2 compartments, first-order elimination from central, constant-rate infusion | same | same | Methods 'Pharmacokinetic calculation'; Figure 1 |
+| `lcl` (CL) | log(10.2) L/h | log(7.84) L/h | Table 1, compartmental 'CL (L/h)' |
+| `lvc` (V1) | log(67.8) L | log(31.6) L | Table 1, compartmental 'V1 (L)' |
+| `lq` (Q) | log(13.8) L/h | log(37.2) L/h | Table 1, compartmental 'Q (L/h)' |
+| `lvp` (V2) | log(29.2) L | log(43.4) L | Table 1, compartmental 'V2 (L)' |
+| Residual error: power, exponent 0.5, SD fixed at 0 | same | same | Methods: 'The weight of 1/C was used in the calculation' |
+| Dose 750 mg over 1.5 h (q24h x 7 days for the multiple-dose phase) | -- | -- | Methods 'Single-dose study' / 'Multiple-dose study' |
+
+# Macro versus micro parameter sets
+
+Table 1 prints both a macro set (CL, Q, V1, V2) and micro constants (K12,
+K21, T1/2,Ke) for each phase. Means of non-linear functions of individual
+estimates are not mutually consistent, so the two sets give slightly
+different models. Both are checked against the printed distribution and
+elimination half-lives.
+
+```{r halflife}
+hl_2cmt <- function(k10, k12, k21) {
+  s <- k10 + k12 + k21
+  p <- k10 * k21
+  roots <- c(alpha = (s + sqrt(s^2 - 4 * p)) / 2, beta = (s - sqrt(s^2 - 4 * p)) / 2)
+  log(2) / roots
+}
+
+hl_tab <- dplyr::bind_rows(
+  data.frame(
+    phase = "Single dose", set = "Macro (CL, Q, V1, V2) - packaged",
+    t(hl_2cmt(10.2 / 67.8, 13.8 / 67.8, 13.8 / 29.2))
+  ),
+  data.frame(
+    phase = "Single dose", set = "Micro (T1/2,Ke, K12, K21)",
+    t(hl_2cmt(log(2) / 4.62, 0.220, 0.465))
+  ),
+  data.frame(phase = "Single dose", set = "Published", alpha = 1.02, beta = 7.19),
+  data.frame(
+    phase = "Multiple dose", set = "Macro (CL, Q, V1, V2) - packaged",
+    t(hl_2cmt(7.84 / 31.6, 37.2 / 31.6, 37.2 / 43.4))
+  ),
+  data.frame(
+    phase = "Multiple dose", set = "Micro (T1/2,Ke, K12, K21)",
+    t(hl_2cmt(log(2) / 2.82, 1.26, 0.897))
+  ),
+  data.frame(phase = "Multiple dose", set = "Published", alpha = 0.305, beta = 7.22)
+)
+
+hl_tab |>
+  dplyr::mutate(alpha = signif(alpha, 3), beta = signif(beta, 3)) |>
+  dplyr::rename(
+    Phase = phase, `Parameter set` = set,
+    `T1/2,alpha (h)` = alpha, `T1/2,beta (h)` = beta
+  ) |>
+  knitr::kable(caption = "Half-lives implied by each Table 1 parameter set.")
+
+macro <- hl_tab[grepl("^Macro", hl_tab$set), ]
+pub <- hl_tab[hl_tab$set == "Published", ]
+# A transcription error in CL, Q, V1 or V2 would move these by far more than
+# the few percent that separates a mean of individual fits from the fit of
+# the means.
+stopifnot(
+  all(abs(macro$beta / pub$beta - 1) < 0.03),
+  all(abs(macro$alpha / pub$alpha - 1) < 0.10)
+)
+```
+
+Both sets reproduce the published half-lives within a few percent in both
+phases. The macro set is packaged because CL, Q, V1 and V2 are then the
+printed values and both phases share one parameterisation.
+
+# Replicate Figure 1
+
+```{r sim}
+mod_sd <- rxode2::rxode2(readModelDb("Cao_2013_levofloxacin_sd"))
+mod_md <- rxode2::rxode2(readModelDb("Cao_2013_levofloxacin_md"))
+
+grid_sd <- sort(unique(round(c(seq(0, 75, by = 0.05), 1.5), 4)))
+ev_sd <- rxode2::et(amt = 750, dur = 1.5, cmt = "central") |>
+  rxode2::et(grid_sd, cmt = "central")
+sim_sd <- as.data.frame(rxode2::rxSolve(mod_sd, ev_sd)) |>
+  dplyr::mutate(model = "Single dose")
+
+# Rounded so that each dose time (0, 24, ..., 144 h) is an exact grid point;
+# the Day 7 NCA below starts at 144 h.
+grid_md <- sort(unique(round(c(seq(0, 144 + 75, by = 0.05), 24 * (0:6), 1.5 + 24 * (0:6)), 4)))
+ev_md <- rxode2::et(amt = 750, dur = 1.5, ii = 24, addl = 6, cmt = "central") |>
+  rxode2::et(grid_md, cmt = "central")
+sim_md <- as.data.frame(rxode2::rxSolve(mod_md, ev_md)) |>
+  dplyr::mutate(model = "Multiple dose")
+```
+
+```{r figure1, fig.width = 7, fig.height = 4.5}
+dplyr::bind_rows(sim_sd, sim_md) |>
+  dplyr::filter(Cc > 0.005) |>
+  ggplot(aes(time, Cc, colour = model)) +
+  geom_line() +
+  scale_y_log10() +
+  scale_colour_manual(values = c("Single dose" = "red", "Multiple dose" = "blue")) +
+  scale_x_continuous(breaks = seq(0, 240, by = 48)) +
+  labs(
+    x = "Time (h)", y = "Levofloxacin concentration (ug/mL)", colour = NULL,
+    caption = "Replicates the model lines of Figure 1 of Cao 2013 (typical values)."
+  ) +
+  theme_bw()
+```
+
+The inset of Figure 1 shows the fitted lines over the first 4 h. Read from
+the inset by the maintainers, the fitted concentration at the end of the
+first infusion (1.5 h) is about 9 ug/mL for the single-dose fit and about
+13 ug/mL for the multiple-dose fit.
+
+```{r figure1-inset}
+c_eoi <- c(
+  single = sim_sd$Cc[sim_sd$time == 1.5],
+  multiple = sim_md$Cc[sim_md$time == 1.5]
+)
+knitr::kable(
+  data.frame(
+    Model = c("Single dose", "Multiple dose"),
+    `Figure 1 inset, read (ug/mL)` = c(9, 13),
+    `Packaged model (ug/mL)` = signif(unname(c_eoi), 3),
+    check.names = FALSE
+  ),
+  caption = "End-of-infusion concentration on Day 1."
+)
+# Values read from a figure carry about 0.5 ug/mL reading error.
+stopifnot(
+  abs(c_eoi[["single"]] / 9 - 1) < 0.15,
+  abs(c_eoi[["multiple"]] / 13 - 1) < 0.15
+)
+```
+
+# PKNCA validation
+
+NCA of the typical-value profiles on a 0.05 h grid. The multiple-dose profile
+is split into its Day 1 and Day 7 dosing intervals, each with time measured
+from the start of that day's infusion, so the comparison matches the Table 1
+non-compartmental columns 'First Dose' and 'Last Dose'. Day 1 data stop at
+24 h, as the paper's Day 1 sampling did, so its `AUC0-inf` and half-life are
+extrapolated from the first dosing interval alone.
+
+```{r pknca}
+nca_conc <- dplyr::bind_rows(
+  sim_sd |>
+    dplyr::mutate(treatment = "Single dose"),
+  sim_md |>
+    dplyr::filter(time <= 24) |>
+    dplyr::mutate(treatment = "Multiple dose, Day 1"),
+  sim_md |>
+    dplyr::filter(time >= 144) |>
+    dplyr::mutate(time = time - 144, treatment = "Multiple dose, Day 7")
+) |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::select(id, treatment, time, Cc)
+
+# The Day 1 and Day 7 windows are cut from one profile; each must keep its
+# own time-zero record (the pre-dose concentration) for PKNCA.
+stopifnot(all(tapply(nca_conc$time, nca_conc$treatment, min) == 0))
+
+nca_dose <- data.frame(
+  id = 1L,
+  treatment = c("Single dose", "Multiple dose, Day 1", "Multiple dose, Day 7"),
+  time = 0, amt = 750, dur = 1.5
+)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  nca_dose, amt ~ time | treatment + id,
+  route = "intravascular", duration = "dur"
+)
+intervals <- dplyr::bind_rows(
+  data.frame(
+    treatment = c("Single dose", "Multiple dose, Day 1"),
+    start = 0, end = Inf,
+    cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE, vz.obs = TRUE
+  ),
+  data.frame(
+    treatment = c("Single dose", "Multiple dose, Day 1", "Multiple dose, Day 7"),
+    start = 0, end = 24, auclast = TRUE
+  ),
+  data.frame(
+    treatment = "Multiple dose, Day 7",
+    start = 0, end = Inf, cmax = TRUE, half.life = TRUE
+  )
+) |>
+  dplyr::mutate(dplyr::across(where(is.logical), ~ dplyr::coalesce(.x, FALSE)))
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- data.frame(
+  treatment = c("Single dose", "Multiple dose, Day 1", "Multiple dose, Day 7"),
+  cmax = c(14.9, 17.7, 13.3),
+  auclast = c(73.3, 90.1, 94.1),
+  aucinf.obs = c(80.1, 99.3, NA),
+  half.life = c(7.75, 7.52, 6.91),
+  cl.obs = c(9.58, 8.46, NA),
+  vz.obs = c(107.3, 91.3, NA)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ug/mL", auclast = "h*ug/mL", aucinf.obs = "h*ug/mL",
+    half.life = "h", cl.obs = "L/h", vz.obs = "L"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "NCA of the typical-value profiles vs. Table 1 non-compartmental",
+    "columns (means of nine subjects). AUC0-24 is reported as auclast over",
+    "0-24 h. * differs from reference by >20%."
+  )
+)
+```
+
+```{r pknca-checks}
+nca_long <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, start, end, PPTESTCD, PPORRES)
+get_nca <- function(trt, code) {
+  nca_long$PPORRES[nca_long$treatment == trt & nca_long$PPTESTCD == code]
+}
+
+stopifnot(
+  # Exposure: a mis-transcribed CL or a wrong dose unit moves these by tens of
+  # percent. Means of individual NCA AUCs exceed dose / mean CL (Jensen).
+  abs(get_nca("Single dose", "aucinf.obs") / 80.1 - 1) < 0.12,
+  abs(get_nca("Multiple dose, Day 1", "auclast") / 90.1 - 1) < 0.10,
+  abs(get_nca("Multiple dose, Day 7", "auclast") / 94.1 - 1) < 0.05,
+  abs(get_nca("Multiple dose, Day 7", "cmax") / 13.3 - 1) < 0.05,
+  # Terminal half-life: the beta phase of the packaged models.
+  abs(get_nca("Single dose", "half.life") / 7.75 - 1) < 0.12,
+  abs(get_nca("Multiple dose, Day 7", "half.life") / 6.91 - 1) < 0.10,
+  # Closed form of the model itself: AUC0-inf = dose / CL for the single
+  # dose, and AUC over a steady-state interval = dose / CL on Day 7.
+  abs(get_nca("Single dose", "aucinf.obs") / (750 / 10.2) - 1) < 0.01,
+  abs(get_nca("Multiple dose, Day 7", "auclast") / (750 / 7.84) - 1) < 0.01
+)
+```
+
+The packaged models reproduce the published exposure (`AUC`), clearance,
+volume, terminal half-life and Day 7 `Cmax` to within about 12%. PKNCA
+labels the clearance and volume rows `CL/F` and `Vz/F`; for this
+intravenous dose they are `CL` and `Vz`. The model `AUC` sits a few percent
+below the published means, as expected: a mean of individual `AUC` values
+exceeds the dose divided by the mean clearance.
+
+Only the single-dose and Day 1 `Cmax` rows differ by more than 20%. That is
+a property of the paper's own fits rather than of the transcription. The
+observed mean `Cmax` (14.9 and 17.7 ug/mL) is well above the fitted
+end-of-infusion concentration, and the paper's own fitted lines in the
+Figure 1 inset show the same underprediction (about 9 and 13 ug/mL,
+reproduced above): the 1/C weighting gives little weight to the peak.
+
+# Model-based PK/PD ratios (Table 2)
+
+Table 2 divides the Day 7 non-compartmental `fCmax` and `fAUC0-24` (unbound
+fraction 0.7) by the MIC90 of each pathogen. The same ratios from the
+packaged multiple-dose model are:
+
+```{r table2}
+fu <- 0.7
+cmax_ss <- get_nca("Multiple dose, Day 7", "cmax")
+auc_ss <- get_nca("Multiple dose, Day 7", "auclast")
+table2 <- data.frame(
+  bacteria = c(
+    "Streptococcus pneumoniae", "Haemophilus influenzae",
+    "Klebsiella pneumoniae", "MSSA", "MRSA"
+  ),
+  mic90 = c(1, 0.5, 0.5, 0.25, 32),
+  pub_cmax_mic = c(9.3, 18.6, 18.6, 37.2, 0.3),
+  pub_auc_mic = c(65.9, 131.7, 131.7, 263.5, 2.06)
+) |>
+  dplyr::mutate(
+    sim_cmax_mic = signif(fu * cmax_ss / mic90, 3),
+    sim_auc_mic = signif(fu * auc_ss / mic90, 3)
+  )
+table2 |>
+  dplyr::rename(
+    Bacteria = bacteria, `MIC90 (ug/mL)` = mic90,
+    `fCmax/MIC90 (Table 2)` = pub_cmax_mic, `fCmax/MIC90 (model)` = sim_cmax_mic,
+    `fAUC24/MIC90 (Table 2)` = pub_auc_mic, `fAUC24/MIC90 (model)` = sim_auc_mic
+  ) |>
+  knitr::kable(caption = "Replicates the 750 mg columns of Table 2 of Cao 2013.")
+
+stopifnot(
+  all(abs(table2$sim_auc_mic / table2$pub_auc_mic - 1) < 0.05),
+  all(abs(table2$sim_cmax_mic / table2$pub_cmax_mic - 1) < 0.10)
+)
+```
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Table 1 reports the mean and
+  SD of nine individual WinNonlin fits per phase. No population typical
+  values, between-subject variances or residual-error magnitude exist; the
+  models carry the Table 1 means as fixed typical values, no
+  between-subject variability, and a residual SD fixed at zero. The SDs in
+  Table 1 describe the spread of individual estimates and are not omegas.
+- **Residual-error form.** The individual fits used weight 1/C, i.e. a
+  residual variance proportional to the concentration. This is encoded as a
+  power error model with exponent 0.5 (SD proportional to `C^0.5`) and its
+  coefficient fixed at 0 because no value was reported.
+- **Two models, not one.** The single-dose and multiple-dose fits were made
+  in different subjects and differ significantly in every parameter
+  (Table 1 footnote e). The paper offers no covariate that explains the
+  difference, so the two columns are packaged as separate models rather than
+  as one model with a phase switch.
+- **Macro set over micro constants.** Both Table 1 parameter sets are
+  shown above; the macro set (CL, Q, V1, V2) is packaged.
+- **Covariates.** The Discussion reports Pearson correlations of the
+  individual estimates with creatinine clearance, body weight and age.
+  These are univariate correlations, not covariate models, and no slope or
+  functional form is given, so no covariate is included.
+- **PK/PD simulations not reproduced.** The cumulative fraction of response
+  and probability-of-target-attainment results (Figures 2 and 3) came from a
+  MATLAB Monte Carlo simulation of log-normal `AUC` and `Cmax`
+  distributions combined with MIC distributions from a separate
+  surveillance study. They use no compartmental model, so only the
+  deterministic Table 2 ratios are replicated.
+- **Errata.** A search of Europe PMC on 2026-12-24 found no erratum or
+  correction for this article.

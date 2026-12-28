@@ -117,10 +117,10 @@ rows sourced from *Assumed Value* or *Literature* are fixed, rows sourced from
 | `limax_osimertinib` (`Imax_osi`) | 22.872, fixed | Table S19, Literature (doi:10.1158/1535-7163.MCT-16-0142) |
 | `lec50_osimertinib` (`EC50_osi,plasma`) | 48.866 ug/L | Table S19, IVIVE from EC50 = 14.49 nM in medium (Figure 7G,H) |
 | `lgamma_osimertinib` (`gamma_osi`) | 2, fixed | Table S19, Assumed Value |
-| `ltumorExpGrowth` (`Lambda_0`) | 0.1032 1/day | Table S19, Curve Fitting (Figure 8E) |
-| `ltumorLinGrowth` (`Lambda_1`) | 51.08 mm3/day | Table S19, Curve Fitting (Figure 8E) |
-| `ldamageRate` (`k1`) | 0.016 1/day | Table S19, Curve Fitting |
-| `ldamageTransit` (`k2`) | 0.0045 1/day | Table S19, Curve Fitting |
+| `ltumor_exp_growth` (`Lambda_0`) | 0.1032 1/day | Table S19, Curve Fitting (Figure 8E) |
+| `ltumor_lin_growth` (`Lambda_1`) | 51.08 mm3/day | Table S19, Curve Fitting (Figure 8E) |
+| `ldamage_rate` (`k1`) | 0.016 1/day | Table S19, Curve Fitting |
+| `ldamage_transit` (`k2`) | 0.0045 1/day | Table S19, Curve Fitting |
 | `lemax_folate` (`Emax_folate`) | 49.5 | Table S19, IVIVE |
 | `lec50_folate` (`EC50_folate`) | 0.5, fixed | Table S19, Assumed Value |
 | `lkbim` (`k_bim`) | 211, fixed | Table S19, Literature (doi:10.1158/1535-7163.MCT-16-0142) |
@@ -207,7 +207,7 @@ baseline_dev <- max(abs(ctl$folate - 1), abs(ctl$enzyme_folate - 1))
 # 2. lambda0: switching off the damage chain leaves a pure Simeoni growth
 #    curve whose early log-slope is exactly Lambda_0.
 growth_only <- as.data.frame(rxode2::rxSolve(
-  rxode2::ini(tv, ldamageRate = log(1e-10)),
+  rxode2::ini(tv, ldamage_rate = log(1e-10)),
   rxode2::et(seq(0, 3, by = 0.01)), atol = 1e-10, rtol = 1e-10))
 lam0_hat <- unname(coef(lm(
   log(x_total_unperturbed) ~ time,

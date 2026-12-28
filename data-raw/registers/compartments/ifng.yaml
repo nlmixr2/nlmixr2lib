@@ -1,0 +1,24 @@
+names:
+- ifng
+role: Interferon-gamma turnover state, in whatever mass or activity concentration
+  units the source assay reports (pg/mL in the founding example). Endogenous zero-order
+  production plus a stimulated production term, with first-order elimination. IFN-gamma
+  is one of the three mediators (with IL-6 and IL-10) whose elevation defines cytokine
+  release syndrome after CAR T-cell infusion.
+source_aliases:
+- alias: IFNY
+  note: '`IFNY`, `IFN-gamma`, `IFNg`, `IFN gamma` -- prose, table and figure-axis
+    notation.'
+  from: bullet
+example_models:
+- Hardiansyah_2019_CART_upn1_qsp.R
+- Hardiansyah_2019_CART_upn3_qsp.R
+- Liao_2026_tozinameran_ifng.R
+notes: 'The sibling name anticipated by the `ifna` entry below, which ratified the
+  interferon-subtype-letter convention on 2026-09-02 precisely so that IFN-beta and
+  IFN-gamma would get `ifnb` and `ifng` without an asymmetric retrofit. No separate
+  ratification by the maintainers was sought for `ifng`: it is the name the existing
+  register entry names in advance, applied to the analyte that entry describes. The
+  residual-error name is the standard non-parent-output form `addSd_ifng` / `propSd_ifng`.'
+gloss: canonical gamma-interferon indirect-response state
+section: Inflammatory-mediator PD states

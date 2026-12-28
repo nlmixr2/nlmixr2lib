@@ -1,0 +1,29 @@
+names:
+- AUC_OMADACYCLINE_ELF
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Per-subject (time-fixed) epithelial-lining-fluid (ELF) area under the
+  concentration-time curve of omadacycline (PTK 0796) over a 24 h treatment period,
+  used as the numerator of the ELF 24-h AUC/MIC index driving a pulmonary pharmacodynamic
+  exposure-response model that carries no PK ODE. Lepak 2017 obtained mouse ELF concentrations
+  from bronchoalveolar lavage (BAL) fluid by urea dilution correction (`[drug]_ELF
+  = [drug]_BAL * ([urea]_plasma / [urea]_BAL)`) after single subcutaneous doses of
+  0.5, 2, 8 and 32 mg/kg, derived ELF AUC0-inf non-compartmentally (0.47 to 16.76
+  mg*h/L, linear across doses, Figure 2), and interpolated/extrapolated linearly to
+  the q12h efficacy doses. The model divides `AUC_OMADACYCLINE_ELF` by the isolate
+  `MIC` covariate to form the 24-h ELF AUC/MIC index. Units: Document per-model via
+  `covariateData[[AUC_OMADACYCLINE_ELF]]$units`.'
+example_models: Lepak_2017_omadacycline_elf_mouse.R
+notes: 'Reference: set to 0 for untreated controls so the Hill term vanishes (`effect
+  = 0`) and the predicted 24-h change from start of therapy reduces to the untreated-control
+  growth `e0`. Tissue-matrix member of the `AUC_<DRUG>` family; the `_ELF` suffix
+  upper-cases the ratified compartment canonical `elf` (parallel to `AUC_CEFEPIME_BRAIN_CORTEX`
+  and `AUC_CEFEPIME_BRAIN_HIPPOCAMPUS` following the `brain_<region>` compartment
+  namespace) and establishes the spelling for the `*_ELF` covariate family. Distinct
+  from the bare plasma exposure [[AUC_OMADACYCLINE]]: plasma and ELF exposures of
+  the same drug measure different biological matrices (total plasma vs urea-corrected
+  BAL/ELF) and are not interchangeable, so the matrix belongs in the column name rather
+  than a model-level note.'
+gloss: canonical for 24-h epithelial-lining-fluid AUC of omadacycline
+section: Drug exposure metrics

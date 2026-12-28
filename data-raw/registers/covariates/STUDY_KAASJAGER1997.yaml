@@ -1,0 +1,19 @@
+names:
+- STUDY_KAASJAGER1997
+type: binary
+scope: specific
+units: (binary)
+description: 1 = simulate the Kaasjager et al. (1997) ascending-rate ET-1 infusion
+  study (6 healthy subjects, 0.5, 1.0, and 2.0 ng/kg/min for 60 min each) in the Hallow
+  2024 endothelin-1 QSP model; 0 = Hunter et al. (2017) Big ET-1 infusion reference
+  study (the default). Subject-level (time-fixed). Mutually exclusive with `STUDY_PARKER1999`.
+reference_category: 0 (Hunter 2017, `[ECE] = 98 nmol/L`).
+source_aliases:
+- alias: Kaasjager
+  note: '`Kaasjager` -- Hallow 2024 Table 1 row `[ECE]` (`Kaasjager: 27 (10.7%) nmol/L`).'
+  from: bullet
+example_models: Hallow_2024_endothelin1_qsp.R
+notes: Auto-approved member of the `STUDY_<id>` family. Sibling of `STUDY_PARKER1999`
+  in the same paper.
+gloss: canonical for the Kaasjager 1997 graded ET-1 infusion study indicator
+section: In-vitro signaling-network perturbation inputs
