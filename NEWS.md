@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Chalmers 2022 brensocatib ([doi:10.1007/s40262-022-01147-w](https://doi.org/10.1007/s40262-022-01147-w)) -- healthy adults and adults with non-cystic fibrosis bronchiectasis (phase 2 WILLOW).
+- Add Zhang 2022 tilmicosin PK/PD index ([doi:10.3389/fvets.2022.952599](https://doi.org/10.3389/fvets.2022.952599)) -- chickens infected with *Mycoplasma gallisepticum*, lung AUC/MIC sigmoid Emax.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
