@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Cortes-Rios 2022 circadian chronopharmacology PK-PD models for ten first-line antihypertensives (amlodipine, nifedipine, valsartan, olmesartan, telmisartan, lisinopril, ramipril, enalapril, spirapril, perindopril) ([doi:10.1371/journal.pcbi.1010711](https://doi.org/10.1371/journal.pcbi.1010711)) -- adults with grade I-II essential hypertension.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

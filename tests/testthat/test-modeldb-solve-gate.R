@@ -287,8 +287,18 @@ probeUnsupportedModels <- c(
 # (2) Genuinely BROKEN models, quarantined so this gate can go green while the
 # defects are recorded rather than hidden. Each entry names the model and the
 # defect that stops it solving; remove the entry in the commit that fixes it.
-# None is known.
-knownBrokenModels <- character(0)
+knownBrokenModels <- c(
+  # CortesRios_2022_lisinopril is a degenerate published fit. Its fitted
+  # circadian absorption amplitude (S1 Text Table D, Aa = -48.919) exceeds the
+  # mean absorption rate (Ka = 0.039) in magnitude, so Ka(t) = Ka + Aa*cos(...)
+  # swings strongly negative, the depot and concentration grow without bound and
+  # turn negative, and the near-zero Hill term central^n (n = 0.026) is
+  # non-finite for a negative concentration. The model therefore does not
+  # integrate. It is recorded faithfully as published (the other nine
+  # Cortes-Rios 2022 drug models reproduce the paper's Tables 3-4); remove this
+  # entry only if the paper's parameters are ever corrected.
+  "CortesRios_2022_lisinopril"
+)
 
 # (3) Models a dose does not reach because of a recorded model defect. Only the
 # dead-dose check exempts them; every other check still runs on them, and the
