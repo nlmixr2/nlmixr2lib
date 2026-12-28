@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jacobse 2021 adalimumab ([doi:10.1111/bcp.14729](https://doi.org/10.1111/bcp.14729)) -- healthy adults receiving intradermal hollow microneedle vs. subcutaneous adalimumab.
+- Add Eldon 2021 inhaled vardenafil (RT234) population PK ([doi:10.1089/jamp.2020.1651](https://doi.org/10.1089/jamp.2020.1651)) -- healthy adult volunteers receiving ascending multiple inhaled doses.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
