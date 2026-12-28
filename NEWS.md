@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ki 2022 propofol MOAA/S sedation probability ([doi:10.4097/kja.21327](https://doi.org/10.4097/kja.21327)) -- adults undergoing colorectal-cancer surgery, with and without preoperative chemotherapy.
+- Add Su 2022 dexmedetomidine + sufentanil intubation response surface ([doi:10.1177/15593258221092367](https://doi.org/10.1177/15593258221092367)) -- female adults undergoing gynaecological surgery under propofol anaesthesia induction.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

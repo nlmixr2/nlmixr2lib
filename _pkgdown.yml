@@ -4588,6 +4588,8 @@ navbar:
         href: articles/vanDijkman_2019_dexmedetomidine.html
       - text: "Dexmedetomidine rat (Sato 2025)"
         href: articles/Sato_2025_dexmedetomidine_rat.html
+      - text: "Dexmedetomidine sufentanil (Su 2022)"
+        href: articles/Su_2022_dexmedetomidine_sufentanil.html
       - text: "Dextroamphetamine (Castelli 2022)"
         href: articles/Castelli_2022_dextroamphetamine.html
       - text: "Dextroamphetamine (Dolder 2017)"
@@ -22017,6 +22019,7 @@ articles:
   - articles/Sturm_2021_oseltamivir
   - articles/Sturrock_2018_bevacizumab_folfox
   - articles/Su_2016_dexmedetomidine
+  - articles/Su_2022_dexmedetomidine_sufentanil
   - articles/Su_2024_tigecycline
   - articles/Su_2025_dual_targeted_cart
   - articles/Subramanian_2023_lenacapavir
