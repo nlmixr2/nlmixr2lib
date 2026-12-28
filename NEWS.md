@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Al Jalali 2023 vancomycin population PK model (`AlJalali_2023_vancomycin`, [Al Jalali et al. 2023](https://doi.org/10.1007/s40262-022-01190-7)) -- two-compartment IV model in healthy adult male volunteers jointly modelling total plasma, ultrafiltrate, raw intravascular microdialysate, and retrodialysis relative recovery.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
