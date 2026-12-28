@@ -1,0 +1,25 @@
+names:
+- CONC_TARIQUIDAR_NM
+type: continuous
+scope: specific
+units: nM
+description: Applied (time-invariant during incubation) tariquidar (TQR) concentration
+  in the well of an in-vitro doxorubicin cellular-uptake assay, applied 1 h before
+  doxorubicin and supplied as an exogenous covariate. TQR is a third-generation MDR1
+  (P-glycoprotein) efflux inhibitor; raising its concentration lowers the doxorubicin
+  efflux rate constant kFE and so raises intracellular accumulation. Applied experimental
+  concentration in the in-vitro matrix; distinct from the binary co-administration
+  indicator `CONMED_TARIQUIDAR` (which marks presence/absence of tariquidar in a blood-brain-barrier
+  transport design) and from a state-derived plasma concentration (`Cc`).
+example_models: McKenna_2019_doxorubicin_mdamb468mdr1.R
+notes: 'Reference: drives the efflux rate `kFE` through a digitised piecewise-linear
+  relationship; set to 0 for the doxorubicin-monotherapy control well (kFE at its
+  printed monotherapy value). Specific scope because the value is bound to tariquidar
+  and to the in-vitro doxorubicin-uptake design. Member of the in-vitro applied-drug-concentration
+  `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`,
+  `CONC_TRASTUZUMAB_NM`, `CONC_NU7441_NM`). The continuous-concentration form is deliberately
+  separate from the binary [[CONMED_TARIQUIDAR]]: here the dose-response of the efflux
+  inhibition is the modelled quantity, not merely the presence of the inhibitor.'
+gloss: canonical for static in-vitro tariquidar concentration modulating a doxorubicin
+  cellular-uptake PK model
+section: Drug exposure metrics

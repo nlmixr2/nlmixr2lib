@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bang 2019 propofol and mitral annular systolic velocity decline ([doi:10.3346/jkms.2019.34.e132](https://doi.org/10.3346/jkms.2019.34.e132)) -- adults undergoing mitral valve surgery under propofol-remifentanil anaesthesia.
+- Add McKenna 2019 doxorubicin equivalent-dose cellular PK with tariquidar and NU7441 sensitizers ([doi:10.3389/fphys.2019.00616](https://doi.org/10.3389/fphys.2019.00616)) -- in vitro triple-negative breast cancer cell lines (MDA-MB-468_MDR1, SUM-149PT, MDA-MB-468_H2B).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

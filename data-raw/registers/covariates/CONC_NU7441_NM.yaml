@@ -1,0 +1,25 @@
+names:
+- CONC_NU7441_NM
+type: continuous
+scope: specific
+units: nM
+description: Applied (time-invariant during incubation) NU7441 concentration in the
+  well of an in-vitro doxorubicin cellular assay, applied 1 h before doxorubicin and
+  supplied as an exogenous covariate. NU7441 is a DNA-PK inhibitor; it does not change
+  doxorubicin uptake but, by impairing DNA repair, raises the functional net binding
+  rate constant kFB (binding plus impaired repair) estimated from treatment response
+  via the equivalent-dose metric. NU7441 is a development code with no INN. Applied
+  experimental concentration in the in-vitro matrix; distinct from a state-derived
+  plasma concentration (`Cc`).
+example_models: McKenna_2019_doxorubicin_sum149pt.R
+notes: 'Reference: drives the functional binding rate `kFB` through a digitised piecewise-linear
+  relationship; set to 0 for the doxorubicin-monotherapy control well (kFB at the
+  directly-measured uptake value). Specific scope because the value is bound to NU7441
+  and to the in-vitro doxorubicin-response design. Member of the in-vitro applied-drug-concentration
+  `CONC_<drug>_<units>` family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`,
+  `CONC_TRASTUZUMAB_NM`, `CONC_TARIQUIDAR_NM`). The functional kFB driven by this
+  column is an equivalent-dose quantity (binding plus impaired DNA repair) that the
+  founding paper states is not directly comparable to the uptake-study kFB.'
+gloss: canonical for static in-vitro NU7441 concentration modulating a doxorubicin
+  functional-binding PK model
+section: Drug exposure metrics
