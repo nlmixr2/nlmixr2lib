@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Levitt 2004 PKQuest whole-body and antecubital-vein (arm) PBPK models for ethanol, thiopental, 99mTc-DTPA, and R-ketamine ([doi:10.1186/1472-6904-4-2](https://doi.org/10.1186/1472-6904-4-2)) -- simultaneous arterial and peripheral-vein blood/plasma disposition in adult volunteers and patients.
+- Add Zhao 2014 azithromycin and chloroquine ([doi:10.1186/1475-2875-13-36](https://doi.org/10.1186/1475-2875-13-36)) -- healthy adults and children with uncomplicated falciparum malaria taking the fixed-dose combination tablet.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
