@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Burgert 2021 artefenomel (OZ439) and MMV390048 (MMV048) exponential within-host malaria PK/PD models ([doi:10.1128/AAC.01539-20](https://doi.org/10.1128/AAC.01539-20)) -- malaria-naive adults in *P. falciparum* (3D7) volunteer infection studies.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
