@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Mullauer 2012 (R)-[11C]verapamil rat and human plasma + brain PET population PK models with tariquidar P-gp inhibition and pilocarpine-induced status epilepticus covariates ([doi:10.1186/2191-219X-2-58](https://doi.org/10.1186/2191-219X-2-58)) -- naive and 48-h post pilocarpine-SE female Sprague-Dawley rats (n = 21) and healthy human male volunteers (n = 5) (registers the covariate `DIS_POSTSE_PILOCARPINE`).
+- Add Takahashi 2012 dacomitinib longitudinal tumor-size model ([doi:10.1007/s10637-011-9789-z](https://doi.org/10.1007/s10637-011-9789-z)) -- Japanese adults with advanced solid tumors (Wang 2009 exponential shrinkage plus linear progression, with EGFR mutation status on shrinkage rate).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

@@ -1,5 +1,4 @@
-names:
-- TUM_EGFR_MUT
+names: TUM_EGFR_MUT
 type: binary
 scope: specific
 units: (binary)
@@ -22,6 +21,7 @@ example_models:
 - Chatterjee_2016_pembrolizumab.R
 - Li_2025_patritumabDeruxtecan_plt_decrease.R
 - Nagase_2020_gefitinib_nsclc_tgi.R
+- Takahashi_2012_dacomitinib.R
 notes: 'Member of the `TUM_<MARKER>` somatic-tumour-genotype family (`TUM_TP53_MUT`,
   `TUM_1P19Q_CODEL`, `TUM_IGHV_MUT`), NOT of the `SNP_<GENE>_RS<rsid>` germline-pharmacogenomics
   family: this column encodes a tumour-cell mutation that changes tumour biology and
