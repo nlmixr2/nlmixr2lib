@@ -12038,6 +12038,8 @@ navbar:
         href: articles/Galimberti_2024_ponatinib.html
       - text: "Ponatinib qsp (Wan 2025)"
         href: articles/Wan_2025_tki_cardiotoxicity.html
+      - text: "Ponazuril piglet (Wang 2022)"
+        href: articles/Wang_2022_ponazuril_piglet.html
       - text: "Ponezumab (Nicholas 2009)"
         href: articles/Nicholas_2009_ponezumab.html
       - text: "Posaconazole (Boonsathorn 2019)"
@@ -21412,6 +21414,7 @@ articles:
   - articles/Wang_2022_latamoxef
   - articles/Wang_2022_mycophenolic_acid
   - articles/Wang_2022_ornithinePhenylacetate
+  - articles/Wang_2022_ponazuril_piglet
   - articles/Wang_2022_tralokinumab
   - articles/Wang_2022_ustekinumab
   - articles/Wang_2022_venlafaxine
