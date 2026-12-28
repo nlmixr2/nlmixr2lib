@@ -27,6 +27,8 @@ Ibrahim_2023_ibrutinib_competing_risk <- function() {
   )
   vignette <- "Ibrahim_2023_ibrutinib"
   paper_specific_compartments <- c("s_alive", "s_dropout", "s_death")
+  paper_specific_parameters <- c("llambda12")
+
   units <- list(
     time = "month",
     dosing = "n/a (no drug-dosing events; the model propagates state-occupancy probabilities)",

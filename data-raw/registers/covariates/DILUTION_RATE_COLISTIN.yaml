@@ -1,0 +1,17 @@
+names:
+- DILUTION_RATE_COLISTIN
+type: continuous
+scope: specific
+units: 1/h
+description: Per-row bath dilution rate applied to the colistin compartment
+source_aliases:
+- alias: DILcol
+  note: '`DILcol` -- spelling in `Mohamed_2016_colistin_meropenem.R`.'
+  from: bullet
+example_models: Mohamed_2016_colistin_meropenem.R
+notes: 'Reference: continuous; the reference is read from the model equations Read
+  directly from the dataset on each integration interval; appears additively with
+  KE2 in d/dt(col). Non-zero only for dynamic (ID2 > 18) experiments.'
+gloss: canonical for medium dilution rate applied to colistin in a dynamic time-kill
+  system
+section: Drug exposure metrics

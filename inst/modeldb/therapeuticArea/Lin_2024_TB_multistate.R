@@ -46,6 +46,10 @@ Lin_2024_TB_multistate <- function() {
     "s_dropout",
     "s_death"
   )
+  paper_specific_parameters <- c(
+    "llambda23",
+    "llambda32"
+  )
 
   units <- list(
     time = "week",

@@ -1,0 +1,41 @@
+names:
+- HCT_PRIOR
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject had at least one prior haematopoietic cell transplant
+  (HCT) **before** the index event of the analysis (a subsequent HCT, or -- as in
+  the CAR-T founding example -- before an unrelated index therapy such as CAR-T infusion),
+  0 = no prior HCT (transplant-naive prior to the index event). A history of prior
+  transplantation marks a heavily pre-treated recipient with greater cumulative marrow
+  and organ injury. The prior transplant may be autologous or allogeneic; document
+  the type in `covariateData[[HCT_PRIOR]]$notes` when the source specifies it (Mueller-Schoell
+  2021 records a prior *autologous* stem cell transplant).
+reference_category: 0 (no prior HCT; "naive" in the source's wording).
+source_aliases:
+- alias: PSCT
+  note: '`PSCT` (prior study HSCT) -- Chen 2021 Methods, Table 1, Table 4, and Figure
+    2 (20% of pooled R/R ALL patients had prior HSCT).'
+  from: bullet
+example_models:
+- Sun_2025_maribavir_vomiting.R
+- Sun_2025_maribavir_immunosuppressant_increase.R
+- MuellerSchoell_2021_axicabtageneCiloleucel_qsp.R
+- Zavrelova_2025_tacrolimus.R
+- Chen_2021_inotuzumabOzogamicin_mrd_trt.R
+notes: 'The underlying source column is a COUNT (0, 1 or 2 prior transplants) that
+  the analysis collapsed to a binary. Registered as binary because that is the form
+  fitted; a future paper that fits the count itself should register `HCT_N_PRIOR`
+  rather than overloading this name. **Distinct from `TX_HCT`**, which marks whether
+  the subject is an HCT recipient at all (versus a solid-organ-transplant recipient
+  or a non-transplant subject); in an all-HCT cohort `TX_HCT` is uniformly 1 while
+  `HCT_PRIOR` still discriminates. **Distinct from `HCT_POST`**, which marks hematopoietic
+  cell transplantation performed AFTER the study therapy. Promoted from `Scope: specific`
+  to `Scope: general` on the strength of a second, independent source (Mueller-Schoell
+  2021) using the column with identical value semantics in a non-transplant (CAR-T)
+  cohort, where a prior autologous stem cell transplant before the index therapy is
+  the fitted contrast. The generalising step is that the index event need not itself
+  be an HCT -- the column marks a prior HCT before whatever the analysis''s index
+  therapy is; the transplant type and index event are documented per model.'
+gloss: canonical for prior haematopoietic cell transplantation indicator
+section: Disease / treatment history

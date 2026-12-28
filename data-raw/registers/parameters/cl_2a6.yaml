@@ -1,0 +1,8 @@
+names:
+- cl_2a6
+type: bare-pk
+role: Bare counterpart of `lcl_2a6`. CYP2A6-mediated metabolic clearance arm; dynamically
+  multiplied by `enzyme_2a6(t)` for the autoinduction contribution.
+example_models: Heathman_2024_efavirenz.R
+gloss: canonical bare CYP2A6-mediated clearance arm
+section: Bare structural PK parameters

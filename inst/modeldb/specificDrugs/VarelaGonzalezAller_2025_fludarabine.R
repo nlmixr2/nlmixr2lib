@@ -341,7 +341,7 @@ VarelaGonzalezAller_2025_fludarabine <- function() {
     # Non-renal clearance arm, referenced to the axi-cel cohort. Registered
     # multi-component CL canonical `lcl_nonren` (parameter-names.md
     # "Multi-component clearance"); the paper names this arm CL_non-renal.
-    lcl_nonren <- log(4.4);  label("Non-renal clearance arm at WT = 70 kg, axi-cel (L/h)")   # Table 2 row 'CL': theta_CART=1 = 4.4 (RSE 1.2%)
+    lcl_nonrenal <- log(4.4);  label("Non-renal clearance arm at WT = 70 kg, axi-cel (L/h)")   # Table 2 row 'CL': theta_CART=1 = 4.4 (RSE 1.2%)
 
     # Renal clearance arm at the cohort-median CRCL of 96 mL/min. Registered
     # multi-component CL canonical `lcl_renal`; the paper names this arm
@@ -366,7 +366,7 @@ VarelaGonzalezAller_2025_fludarabine <- function() {
     # CAR T-cell product effect on the non-renal clearance arm, re-expressed
     # from the paper's two-level categorical intercept onto an axi-cel
     # reference: 3.9 / 4.4 = 0.886364, so 4.4 x 0.886364 = 3.9 exactly.
-    e_tisacel_cl_nonren <- 3.9 / 4.4; label("Tisagenlecleucel multiplicative factor on the non-renal clearance arm; power-form base (unitless)") # Table 2 row 'CL': theta_CART=2 = 3.9 (RSE 0.9%) relative to theta_CART=1 = 4.4
+    e_tisacel_cl_nonrenal <- 3.9 / 4.4; label("Tisagenlecleucel multiplicative factor on the non-renal clearance arm; power-form base (unitless)") # Table 2 row 'CL': theta_CART=2 = 3.9 (RSE 0.9%) relative to theta_CART=1 = 4.4
 
     # Inter-individual variability. Table 2 reports IIV as %CV and the note
     # printed above Table 2 gives the transform explicitly: 'Interindividual
@@ -410,9 +410,9 @@ VarelaGonzalezAller_2025_fludarabine <- function() {
     # same fixed allometric weight exponent, exactly as printed above Table 2:
     # CL = [CL_non-renal + CL_renal] x f(WGT). The correlated log-normal BSV
     # multiplies the combined total, matching the single CL row in Table 2.
-    cl_nonren <- exp(lcl_nonren) * e_tisacel_cl_nonren^CONMED_TISACEL
+    cl_nonrenal <- exp(lcl_nonrenal) * e_tisacel_cl_nonrenal^CONMED_TISACEL
     cl_renal  <- exp(lcl_renal)  * (CRCL / 96)
-    cl        <- (cl_nonren + cl_renal) * (WT / 70)^e_wt_cl_q * exp(etalcl)
+    cl        <- (cl_nonrenal + cl_renal) * (WT / 70)^e_wt_cl_q * exp(etalcl)
 
     # Distribution clearances and volumes. Volumes scale with g(WGT) = WGT/70;
     # distribution clearances with f(WGT) = (WGT/70)^(3/4).

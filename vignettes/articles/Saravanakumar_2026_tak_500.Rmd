@@ -138,7 +138,7 @@ Every `ini()` value carries an in-file comment naming its source. Collected:
 | tak_500_cyno | `lvmax` | log(0.104) nmol/h | Table 2 TV(Vmax) |
 | tak_500_cyno | `lkm` | log(21.58) nM | Table 2 TV(Km) |
 | tak_500_cyno | `lk12`, `lk21` | log(0.0177), log(0.0118) 1/h | Table 2 TV(kpt), TV(ktp) |
-| tak_500_cyno | `dar` | 4.6 (fixed) | Table 2 TV(DAR) Fixed |
+| tak_500_cyno | `mdar` | 4.6 (fixed) | Table 2 TV(DAR) Fixed |
 | tak_500_cyno | `lkdec` | log(0.0324) 1/h | Table 2 TV(kdec) |
 | tak_500_cyno | `lrbase_mono` | log(167) cells/uL | Table 2 TV(Monocytes) |
 | tak_500_cyno | `lk12_mono`, `lk21_mono` | log(1.96), log(0.055) 1/h | Table 2 TV(kin), TV(kout) |
@@ -168,7 +168,7 @@ Every `ini()` value carries an in-file comment naming its source. Collected:
 | plozalizumab_human | `propSd`, `propSd_freeCCR2` | 0.16, 0.23 | Table S5 proportional errors |
 | tak_500_human | disposition, RO and IIV | as plozalizumab_human, fixed | Table S5; Methods assumption 1 |
 | tak_500_human | `lkdec` | log(0.0324) 1/h, fixed | Table 2; Methods assumption 2 |
-| tak_500_human | `dar` | 4.6, fixed | Methods assumption 3 |
+| tak_500_human | `mdar` | 4.6, fixed | Methods assumption 3 |
 | all | ADC / antibody ODEs | | Equations 1-4 (ADC), 15-16 and 19-20 (plozalizumab) |
 | all | outputs | | Equations 5-6, 9-12, 17, 21-22 |
 

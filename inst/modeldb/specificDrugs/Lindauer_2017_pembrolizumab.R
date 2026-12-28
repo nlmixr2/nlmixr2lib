@@ -39,6 +39,7 @@ Lindauer_2017_pembrolizumab <- function() {
     "target_tumor",
     "tumor_vol"
   )
+  paper_specific_parameters <- c("koff_pd1")
 
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
@@ -125,10 +126,10 @@ Lindauer_2017_pembrolizumab <- function() {
     # Lindauer 2017 Table 1 "Value in mouse" column (the human column is
     # marked '-' for these rows, meaning the mouse value carries over).
     # ----------------------------------------------------------------------
-    f_v_es     <- fixed(0.005); label("Endosomal-space volume as fraction of total tumor volume (unitless)")                  # Lindauer 2017 Table 1 row V_es = 0.5% of V_tot (Shah & Betts)
-    f_v_is     <- fixed(0.55);  label("Interstitial-space volume as fraction of total tumor volume (unitless)")               # Lindauer 2017 Table 1 row V_is = 55% of V_tot (Shah & Betts)
-    f_v_vs     <- fixed(0.07);  label("Vascular-space volume as fraction of total tumor volume (unitless)")                   # Lindauer 2017 Table 1 row V_vs = 7% of V_tot (Shah & Betts)
-    plq_norm   <- fixed(304.8); label("Tumor plasma flow per unit tissue volume; = 12.7 1/h * 24 (1/day)")                    # Lindauer 2017 Table 1 row PLQ = 12.7 L/h/L tissue (Shah & Betts)
+    fvol_tumor_endosomal     <- fixed(0.005); label("Endosomal-space volume as fraction of total tumor volume (unitless)")                  # Lindauer 2017 Table 1 row V_es = 0.5% of V_tot (Shah & Betts)
+    fvol_tumor_interstitial     <- fixed(0.55);  label("Interstitial-space volume as fraction of total tumor volume (unitless)")               # Lindauer 2017 Table 1 row V_is = 55% of V_tot (Shah & Betts)
+    fvol_tumor_vascular     <- fixed(0.07);  label("Vascular-space volume as fraction of total tumor volume (unitless)")                   # Lindauer 2017 Table 1 row V_vs = 7% of V_tot (Shah & Betts)
+    q_tumor_per_volume   <- fixed(304.8); label("Tumor plasma flow per unit tissue volume; = 12.7 1/h * 24 (1/day)")                    # Lindauer 2017 Table 1 row PLQ = 12.7 L/h/L tissue (Shah & Betts)
     f_lymph    <- fixed(0.002); label("Lymph flow as fraction of plasma flow (unitless)")                                     # Lindauer 2017 Table 1 row L = 0.2% of plasma flow (Shah & Betts)
     clup_norm  <- fixed(0.8784); label("Endosomal pinocytosis per unit endosomal-space volume; = 0.0366 1/h * 24 (1/day)")    # Lindauer 2017 Table 1 row CLup = 0.0366 L/h/L endosomal (Shah & Betts)
     kdeg_endo  <- fixed(1029.6); label("Endosomal degradation rate constant of free antibody; = 42.9 1/h * 24 (1/day)")       # Lindauer 2017 Table 1 row Kdeg = 42.9 1/h (Shah & Betts)
@@ -253,12 +254,12 @@ Lindauer_2017_pembrolizumab <- function() {
     # ---- Tumor volume and the three Shah-Betts sub-volumes (in L) ----
     # tumor_vol is tracked in mL; multiply by 1e-3 to get L.
     tv_L  <- tumor_vol * 1e-3
-    v_vs  <- f_v_vs * tv_L
-    v_is  <- f_v_is * tv_L
-    v_es  <- f_v_es * tv_L
+    v_vs  <- fvol_tumor_vascular * tv_L
+    v_is  <- fvol_tumor_interstitial * tv_L
+    v_es  <- fvol_tumor_endosomal * tv_L
 
     # ---- Tumor flow rates (L/day) ----
-    plq_total  <- plq_norm  * tv_L           # plasma flow to tumor (L/day)
+    plq_total  <- q_tumor_per_volume  * tv_L           # plasma flow to tumor (L/day)
     l_total    <- f_lymph   * plq_total      # lymph flow (L/day)
     clup_total <- clup_norm * v_es           # endosomal pinocytosis (L/day)
 
@@ -384,7 +385,7 @@ Lindauer_2017_pembrolizumab <- function() {
     # (no drug) the steady-state amount equals MPD1_t(0). Setting
     # k_out = kdeg_pd1 and choosing k_in = kdeg_pd1 * MPD1_t(0) gives
     # the right baseline.
-    kin_tumor <- kdeg_pd1 * tmulti * C_PD1_b * (rbase * 1e-3 * f_v_is)
+    kin_tumor <- kdeg_pd1 * tmulti * C_PD1_b * (rbase * 1e-3 * fvol_tumor_interstitial)
     d/dt(target_tumor) <-
         kin_tumor * (1 + emax_tp * PD1t / (ec50_tp + PD1t)) -
       kdeg_pd1  * target_tumor
@@ -404,7 +405,7 @@ Lindauer_2017_pembrolizumab <- function() {
     tumor_es_b(0)    <- 0
     complex_blood(0) <- 0
     complex_tumor(0) <- 0
-    target_tumor(0)  <- tmulti * C_PD1_b * (rbase * 1e-3 * f_v_is)
+    target_tumor(0)  <- tmulti * C_PD1_b * (rbase * 1e-3 * fvol_tumor_interstitial)
     tumor_vol(0)     <- rbase
 
     # ---- Observation variables and residual error ----
