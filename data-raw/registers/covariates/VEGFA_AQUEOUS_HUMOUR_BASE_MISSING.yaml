@@ -1,0 +1,22 @@
+names:
+- VEGFA_AQUEOUS_HUMOUR_BASE_MISSING
+type: binary
+scope: specific
+units: (binary)
+description: 1 = no pre-dose aqueous-humour free VEGF-A was measured for this subject,
+  so the model's population baseline is used; 0 = baseline measured (`VEGFA_AQUEOUS_HUMOUR_BASE`
+  holds it). Time-fixed per subject.
+reference_category: 0 (baseline measured).
+source_aliases:
+- alias: BASE4
+  note: '`BASE4` missing -- Diack 2024 Results: ''The predicted baseline values of
+    VEGF-A and Ang-2 were estimated for patients who had missing baseline values'';
+    the NONMEM missing-value code is not published.'
+  from: bullet
+example_models: Diack_2024_faricimab_vegfa.R
+notes: Member of the `<COV>_MISSING` family (`AAG_MISSING`, `ADA_MISSING`). Here the
+  flag switches the baseline between two structurally different sources -- the measurement
+  with a residual-scaled random effect, or a typical value with an estimated IIV --
+  rather than shifting a typical value.
+gloss: canonical for missing-observed-baseline aqueous-humour VEGF-A indicator
+section: Cardiometabolic / target biomarkers

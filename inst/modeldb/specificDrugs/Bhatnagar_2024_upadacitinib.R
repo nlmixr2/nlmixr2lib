@@ -149,7 +149,7 @@ Bhatnagar_2024_upadacitinib <- function() {
     label("Absorption lag time of the extended-release tablet (h)")
     # Table S3 "Extended-Release Lag time (h) 0.154 (FIX)"; control-stream THETA(4) = -1.87, exp(-1.87) = 0.1541. Applied to BOTH absorption arms (ALAG1 = ALAG2 = LAG).
 
-    logitalpha <- fixed(qlogis(0.745))
+    logitf_zero_order <- fixed(qlogis(0.745))
     label("Logit of the fraction of the absorbed extended-release dose entering by the zero-order process (unitless)")
     # Table S3 "Fraction of Extended-Release Dose Absorbed through Zero-Order Process (%) 74.5 (FIX)"; control-stream THETA(5) = 1.07 entering as INFRAC = exp(THETA5)/(1+exp(THETA5)) = 0.7446, i.e. the source itself parameterizes this fraction on the logit scale.
 
@@ -243,7 +243,7 @@ Bhatnagar_2024_upadacitinib <- function() {
     # and multiplying the zero-order fraction by the indicator collapses the
     # immediate-release dose onto the first-order arm alone.
     ftot  <- exp(lfrel_er * FORM_UPA_ER)
-    alpha <- expit(logitalpha) * FORM_UPA_ER
+    f_zero_order <- expit(logitf_zero_order) * FORM_UPA_ER
 
     cl <- exp(lcl + etalcl +
                 e_crcl_cl * log(CRCL / ref_crcl) +
@@ -285,8 +285,8 @@ Bhatnagar_2024_upadacitinib <- function() {
     #    Control stream: F1 = TBIO*(1-INFRAC), F2 = TBIO*INFRAC, D2 = INDUR,
     #    ALAG1 = ALAG2 = LAG.
     # ----------------------------------------------------------------------
-    f(depot)     <- ftot * (1 - alpha)
-    f(central)   <- ftot * alpha
+    f(depot)     <- ftot * (1 - f_zero_order)
+    f(central)   <- ftot * f_zero_order
     dur(central) <- d2
     alag(depot)   <- tlag
     alag(central) <- tlag

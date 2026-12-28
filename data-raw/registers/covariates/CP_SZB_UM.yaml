@@ -1,0 +1,36 @@
+names:
+- CP_SZB_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Concentration of schizandrol B (SZB), the more potent of the two schizandrol
+  lignans of the Wuzhi capsule (a standardised ethanolic extract of *Schisandra sphenanthera*
+  fruit, co-prescribed with tacrolimus in Chinese transplant care), supplied directly
+  as a covariate column rather than computed from a coupled PK model. Founding use
+  is in-vitro: the inhibitor concentration `I` driving both the reversible-inhibition
+  term `1/(1 + CP_SZB_UM/ki)` and the mechanism-based inactivation-rate terms `kinact
+  * CP_SZB_UM / (KI + CP_SZB_UM)` of a CYP3A4/CYP3A5 inhibition assay. The column
+  is defined generally, so a plasma or unbound site-of-interaction concentration can
+  use the same name; the per-model `covariateData` entry states which sense is required.
+  Units: equivalent to uM.'
+source_aliases:
+- alias: I
+  note: '`I` (He 2022, the inhibitor concentration in the Dixon-plot and double-reciprocal-plot
+    analyses).'
+  from: bullet
+example_models: He_2022_schizandrolB_cyp3a.R
+notes: 'Reference: enters either a reversible-inhibition factor `1/(1 + CP_SZB_UM/ki)`
+  or an inactivation-rate term `kinact * CP_SZB_UM / (KI + CP_SZB_UM)`. Set to 0 for
+  the vehicle-control condition, at which the reversible factors are 1 and the relative-activity
+  states stay at 1 for all time. Reference values: 0, 1, 2, 4 uM (reversible assays)
+  and 0, 0.1, 0.2, 0.5, 1, 2 uM (pooled-CYP3A inactivation), 0, 0.5, 1, 2, 4, 8 uM
+  (CYP3A4), 0, 2, 4, 8, 16 uM (CYP3A5) (He 2022 Methods 4.3, 4.4). Specific scope;
+  schizandrol-B-specific. Same `CP_<drug>_<units>` family and non-plasma-matrix reuse
+  pattern as [[CP_SZA_UM]], with which it is the sibling column from the same paper
+  (schizandrol B is the more potent of the two schizandrol lignans). The token is
+  the INN-less lignan common name (SZB). Distinct from the concomitant-medication
+  indicator [[CONMED_WUZHI]], which is a 0/1 whole-capsule flag rather than a numeric
+  single-constituent incubation concentration.'
+gloss: canonical for the schizandrol B concentration in an in-vitro CYP inhibition
+  incubation
+section: Receptor-binding ligand selection and pharmacological-chain inputs

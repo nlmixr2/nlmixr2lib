@@ -32,6 +32,7 @@ Henin_2012_felodipine <- function() {
   )
   vignette <- "Henin_2012_gastrointestinal_transit_time_absorption"
   paper_specific_compartments <- c("fundus", "antrum", "proximal_si", "distal_si", "colon")
+  paper_specific_parameters <- c("sig")
 
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
@@ -75,7 +76,8 @@ Henin_2012_felodipine <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Per-subject covariate. Population MRT and VRT are fasted/fed-dependent; the vignette shows an example of sampling IP_FA and its siblings from these distributions.",
-      source_name = "IP_FA"
+      source_name = "IP_FA",
+      no_reference = "Individual time of a logistic switch in time (intestinal transit); it has no reference value."
     ),
     IP_APSI = list(
       description = "Individual inflection-point time (h) for tablet transition from antrum to proximal small intestine (STEP value 0.5). Sampled as MRT_antrum * exp(eta_antrum) with MRT_antrum = 0.32 h (fasted) or 1.58 h (fed) and eta ~ N(0, VRT_antrum) with VRT_antrum = 0.15 (fasted) or 2.50 (fed) h^2 per Table II.",
@@ -160,7 +162,7 @@ Henin_2012_felodipine <- function() {
     # ------------------------------------------------------------------
     logiteh      <- 0         ; label("Logit hepatic extraction ratio EH; logit(0.50) = 0 (unitless)")                            # Table I: EH = 0.50 (RSE 3.5%); logit(0.5) = 0
     qh_per_kg075 <- fixed(3.5); label("Liver blood flow allometric constant QH (L/h/kg^0.75)")                   # Table I: QH = 3.5 L/h/kg^0.75 FIXED
-    vliver_perkg <- fixed(0.0143); label("Liver volume per kg body weight Vliver (L/kg)")                         # Table I: Vliver = 0.0143 L/kg FIXED
+    fvol_liver <- fixed(0.0143); label("Liver volume per kg body weight Vliver (L/kg)")                         # Table I: Vliver = 0.0143 L/kg FIXED
 
     # ------------------------------------------------------------------
     # Systemic disposition (Table I). Central and two peripheral
@@ -243,7 +245,7 @@ Henin_2012_felodipine <- function() {
 
     # Semi-physiological liver: allometric flow, per-kg volume.
     qh             <- qh_per_kg075 * WT^0.75
-    vliver_i       <- vliver_perkg * WT
+    vliver_i       <- fvol_liver * WT
 
     # Systemic disposition.
     vc             <- exp(lvc + etalvc)

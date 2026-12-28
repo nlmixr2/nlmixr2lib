@@ -1,0 +1,52 @@
+names:
+- AUC_ENRO
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Enrofloxacin area under the concentration-time curve over 24 h (AUC24h)
+  in the matrix the consuming model was fitted in (chicken intestinal contents for
+  Li 2017, serum for Xiao 2018), used as the numerator of the AUC24h/MIC index that
+  drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model against an enteric
+  pathogen. Li 2017 dosed broilers 10 mg/kg orally, measured enrofloxacin in serum
+  and intestinal contents by HPLC, derived AUC non-compartmentally in WinNonlin 5.2.1,
+  and incubated *Salmonella* Typhimurium in the intestinal contents to build ex vivo
+  time-kill curves; because that source publishes no structural PK model, the PD model
+  consumes AUC_ENRO directly as a covariate. Units: equivalently `mg*h/L`; Li 2017
+  also writes intestinal concentrations as ug/g. Document per-model via `covariateData[[AUC_ENRO]]$units`
+  if a different exposure unit is reported.'
+source_aliases:
+- alias: AUC24h
+  note: '`AUC24h` / `AUC0-24` -- numerator of the PK/PD index `AUC24h/MIC` in Li 2017
+    Methods ("Design of dosage by PK/PD modeling", dose equation 1), Table 1 (row
+    `AUC0-24`: 188.6 h*ug/mL healthy, 351.8 h*ug/mL infected, intestinal contents),
+    Table 2 (target rows) and Supplementary Table S1 (row `AUC24h/MIC`: 1572 h healthy,
+    2932 h infected).'
+  from: bullet
+example_models:
+- Li_2017_enrofloxacin_chicken_healthy.R
+- Li_2017_enrofloxacin_chicken_infected.R
+- Xiao_2018_enrofloxacin_chicken_blood_enr.R
+- Xiao_2018_enrofloxacin_chicken_liver_enr.R
+- Xiao_2018_enrofloxacin_chicken_lung_enr.R
+- Xiao_2018_enrofloxacin_chicken_blood_enrcip.R
+- Xiao_2018_enrofloxacin_chicken_liver_enrcip.R
+- Xiao_2018_enrofloxacin_chicken_lung_enrcip.R
+- Sang_2015_enrofloxacin_chicken_healthy_pkpd_index.R
+- Sang_2015_enrofloxacin_chicken_infected_pkpd_index.R
+notes: 'Reference: set to 0 for drug-free control records so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to the zero-exposure value
+  `e0`. Specific scope -- enrofloxacin-specific, and tied to a 24 h AUC convention
+  and to the intestinal-content matrix of the founding models; a serum or tissue enrofloxacin
+  AUC driving a different model should document its matrix in `covariateData[[AUC_ENRO]]$notes`.
+  Member of the `AUC_<DRUG>` family. Follows the `AUCMIC_TYLO` entry''s rule for choosing
+  between the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families: Li 2017 reports
+  the challenge strain''s intestinal-content MIC (0.12 ug/mL), and that MIC reconstructs
+  the paper''s own index column exactly (188.6 / 0.12 = 1572 h and 351.8 / 0.12 =
+  2932 h, Supplementary Table S1), so the absolute-AUC form plus a model `mic` parameter
+  is used. As in `AUC_CEFTIOFUR` and unlike `AUC_CEFQ`, the index is **not** divided
+  by 24 h. Xiao 2018 uses the column for the serum AUC0-24 after one oral dose, as
+  that entry''s per-model notes say; the two matrices differ about tenfold at the
+  same dose, so a value must be supplied in the matrix the consuming model was fitted
+  in.'
+gloss: canonical for the 24 h AUC of enrofloxacin; the matrix is documented per model
+section: Drug exposure metrics

@@ -1,0 +1,26 @@
+names:
+- dme
+- namd
+type_qualifier: population
+role: Subgroup of a parameter estimated separately in patients with diabetic macular
+  edema (`dme`, `DIS_DME` = 1) and with neovascular age-related macular degeneration
+  (`namd`, `DIS_DME` = 0), in analyses pooling the two diseases.
+source_aliases:
+- alias: DME
+  note: '`DME` / `nAMD` subscripts (`BASE_DME`, `BASE_nAMD`); `wet AMD`.'
+  from: header
+- alias: nAMD
+  note: '`DME` / `nAMD` subscripts (`BASE_DME`, `BASE_nAMD`); `wet AMD`.'
+  from: header
+- alias: BASE_DME
+  note: '`DME` / `nAMD` subscripts (`BASE_DME`, `BASE_nAMD`); `wet AMD`.'
+  from: header
+- alias: BASE_nAMD
+  note: '`DME` / `nAMD` subscripts (`BASE_DME`, `BASE_nAMD`); `wet AMD`.'
+  from: header
+example_models: Diack_2024_faricimab_vegfa.R
+notes: Two diseases rather than healthy vs diseased, so these sit beside `hv` / `patient`
+  under the population stratifier as named disease levels, the way `nsclc_nonsquam`
+  names a tumour type.
+gloss: retinal-disease population stratum levels
+section: Stratum-suffixed parameters

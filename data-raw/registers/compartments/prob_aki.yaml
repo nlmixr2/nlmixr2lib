@@ -1,0 +1,27 @@
+names:
+- prob_aki
+role: Probability (0..1) that a patient develops acute kidney injury meeting a laboratory
+  / urine-output criterion set (KDIGO, any stage) during drug therapy, in a static
+  landmark exposure-safety logistic model.
+source_aliases:
+- alias: AKI
+  note: '`AKI`, `drug-induced AKI`, `nephrotoxicity` (when defined by KDIGO / RIFLE
+    / AKIN criteria).'
+  from: header
+- alias: nephrotoxicity
+  note: '`AKI`, `drug-induced AKI`, `nephrotoxicity` (when defined by KDIGO / RIFLE
+    / AKIN criteria).'
+  from: header
+example_models:
+- Wang_2023_polymyxinB_aki.R
+- Wang_2023_polymyxinB_aki_cmid.R
+- Matsuki_2025_vancomycin_aki_high_risk.R
+- Matsuki_2025_vancomycin_aki_low_risk.R
+- Matsuki_2025_vancomycin_aki_all.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Record
+  the criterion set (KDIGO, RIFLE, AKIN), any stage threshold, and the ascertainment
+  window per model. Distinct from `prob_renal_disorder`, an investigator-reported
+  adverse-event term without a laboratory definition, and from the `KDIGO_AKI_1/_2/_3`
+  covariate indicators, which are INPUTS describing a stage already present.
+gloss: canonical criteria-defined acute-kidney-injury probability output
+section: Paper-specific PD-endpoint output states

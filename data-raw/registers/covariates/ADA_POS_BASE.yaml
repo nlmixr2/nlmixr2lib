@@ -1,0 +1,18 @@
+names:
+- ADA_POS_BASE
+type: binary
+scope: general
+units: (binary)
+description: 1 = antidrug-antibody-positive in the pre-dose (baseline) sample, 0 =
+  ADA-negative at baseline. Pre-existing (treatment-unrelated) ADA status, fixed per
+  subject.
+reference_category: 0 (ADA-negative at baseline).
+example_models: vanderWalt_2025_avelumab.R
+notes: 'Follows the `<X>_BASE` pattern for a time-fixed baseline paired with a time-varying
+  column of the same quantity (`WT_BASE` / `WT`, `CRCL_BASE`): `ADA_POS` is the time-varying
+  (or ever-positive) status, `ADA_POS_BASE` the value in the pre-dose sample only.
+  Do not use `ADA_POS_BASE` for "ever ADA-positive during treatment"; that is `ADA_POS`
+  with its time frame documented per model.'
+gloss: canonical for anti-drug antibody positive status at baseline (time-fixed, paired
+  with time-varying ADA_POS)
+section: Concomitant / prior medication
