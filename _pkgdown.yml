@@ -15438,6 +15438,8 @@ navbar:
         href: articles/Christie_2025_thiafentanil.html
       - text: "Thiamethoxam rat (Bednarska 2013)"
         href: articles/Bednarska_2013_thiamethoxam.html
+      - text: "Thiamine (Gallant 2021)"
+        href: articles/Gallant_2021_thiamine.html
       - text: "Thimerosal (Burbacher 2005)"
         href: articles/Burbacher_2005_mercury.html
       - text: "Thioguanine (Bayoumy 2025)"
@@ -18946,6 +18948,7 @@ articles:
   - articles/Galileya_2023_pediatric_tb_drugs
   - articles/Galimberti_2024_ponatinib
   - articles/Gall_2023_intestinal_epithelium_toxicity
+  - articles/Gallant_2021_thiamine
   - articles/GallegoHernandez_2026_linezolid
   - articles/Gallo_2021_remdesivir_pbpk
   - articles/Galluppi_2016_BIIB023
