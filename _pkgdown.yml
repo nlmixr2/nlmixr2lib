@@ -14432,6 +14432,8 @@ navbar:
         href: articles/FDA_2016_secukinumab.html
       - text: "Secukinumab (RodriguezFernandez 2024)"
         href: articles/RodriguezFernandez_2024_secukinumab.html
+      - text: "Secukinumab (Soenen 2022)"
+        href: articles/Soenen_2022_secukinumab.html
       - text: "Secukinumab as w16 asas20 (Dumortier 2025)"
         href: articles/Dumortier_2025_secukinumab.html
       - text: "Secukinumab as w16 asas40 (Dumortier 2025)"
@@ -14464,6 +14466,12 @@ navbar:
         href: articles/Ayyar_2022_il17a_target_engagement.html
       - text: "Secukinumab mpbpk (Ayyar 2022)"
         href: articles/Ayyar_2022_il17a_target_engagement.html
+      - text: "Secukinumab pasi le2 (Soenen 2022)"
+        href: articles/Soenen_2022_secukinumab.html
+      - text: "Secukinumab pasi le2 or pasi90 (Soenen 2022)"
+        href: articles/Soenen_2022_secukinumab.html
+      - text: "Secukinumab pasi90 (Soenen 2022)"
+        href: articles/Soenen_2022_secukinumab.html
       - text: "Secukinumab psa w16 acr20 (Dumortier 2025)"
         href: articles/Dumortier_2025_secukinumab.html
       - text: "Secukinumab psa w16 acr50 (Dumortier 2025)"
@@ -22096,6 +22104,7 @@ articles:
   - articles/Snowden_2018_pbpk_chemotaxis_reduction
   - articles/So_2014_cefazolin
   - articles/Soehoel_2022_tralokinumab
+  - articles/Soenen_2022_secukinumab
   - articles/Soeorg_2026_meropenem_colistin_polymyxinB
   - articles/Soheili_2026_glucosamine
   - articles/Sokolov_2019_antipcsk9_qsp

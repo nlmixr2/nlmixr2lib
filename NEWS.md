@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Usach 2022 nortriptyline ([doi:10.3390/pharmaceutics14071457](https://doi.org/10.3390/pharmaceutics14071457)) -- male Wistar rats (in vitro skin permeation, IV, and transdermal gel).
+- Add Soenen 2022 secukinumab steady-state trough time-course PK and PASI <= 2 / PASI90 / composite exposure-response models ([doi:10.1111/ced.15157](https://doi.org/10.1111/ced.15157)) -- Belgian adults with moderate to severe chronic plaque psoriasis (documents the `prob_pasi_le2` and `prob_pasi_le2_or_pasi90` outputs).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

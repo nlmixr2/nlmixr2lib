@@ -1,0 +1,603 @@
+---
+title: "Secukinumab steady-state trough and PASI exposure-response (Soenen 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Secukinumab steady-state trough and PASI exposure-response (Soenen 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models, include = FALSE}
+ui_pk    <- rxode2::rxode(readModelDb("Soenen_2022_secukinumab"))
+ui_pasi2 <- rxode2::rxode(readModelDb("Soenen_2022_secukinumab_pasi_le2"))
+ui_p90   <- rxode2::rxode(readModelDb("Soenen_2022_secukinumab_pasi90"))
+ui_comp  <- rxode2::rxode(readModelDb("Soenen_2022_secukinumab_pasi_le2_or_pasi90"))
+```
+
+* Citation: `r ui_pk$reference`
+* Article: [Clin Exp Dermatol 2022;47(7):1324-1336](https://doi.org/10.1111/ced.15157) ([PMC9320967](https://pmc.ncbi.nlm.nih.gov/articles/PMC9320967/))
+
+Soenen et al. (2022) developed four independent models in the prospective
+BIOLOPTIM-SEC therapeutic drug monitoring study (NCT04080661):
+
+1. **`Soenen_2022_secukinumab`** -- `r ui_pk$description`
+2. **`Soenen_2022_secukinumab_pasi_le2`** -- `r ui_pasi2$description`
+3. **`Soenen_2022_secukinumab_pasi90`** -- `r ui_p90$description`
+4. **`Soenen_2022_secukinumab_pasi_le2_or_pasi90`** -- `r ui_comp$description`
+
+# Population
+
+The BIOLOPTIM-SEC multicentre prospective study enrolled 78 adults aged >= 18
+years with moderate to severe chronic plaque psoriasis receiving standard
+maintenance secukinumab 300 mg subcutaneously (every 4 weeks or every month,
+administered as two 150 mg 1 mL prefilled syringes/pens) across three Belgian
+dermatology centres (Table 1 of Soenen 2022). Of the 78 enrolled patients, 76
+(97.4%) were White and 2 (2.6%) Hispanic/Latino; 49 (62.8%) were male and 29
+(37.2%) female. Table 1 reports a median age of 47.5 years (IQR 37.0-60),
+median body weight of 83.5 kg (IQR 74.4-94.2), median height of 174.0 cm (IQR
+168.0-180.0), median BMI of 27.3 kg/m^2 (IQR 24.9-31.5), median baseline PASI
+of 11.0 (IQR 8.4-15.0), and median disease duration of 17.0 years (IQR
+10.0-28.0); 35 patients (44.9%) were biologic-experienced.
+
+Fourteen patients lacked steady-state trough serum samples (Week 24 onwards)
+and were excluded from pharmacokinetic and exposure-response modelling, leaving
+64 patients who contributed 121 steady-state trough concentrations (sampled
+from Week 24 to Week 308 in Figure 1) paired with PASI disease-activity
+assessments. The median BMI of the 64-patient PK analysis subset was 27.1
+kg/m^2 (used as the reference BMI in Equation 1). Secukinumab trough
+concentrations were quantified using a validated in-house ELISA (LOD 0.16 mg/L,
+LOQ 0.5 mg/L, mean accuracy 109%, intra-assay CV 5%, inter-assay CV 11%).
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Soenen_2022_secukinumab"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as an inline comment next to each
+`ini()` entry in the four model files under `inst/modeldb/specificDrugs/`. The
+table below collects every equation and parameter value for review.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| `Soenen_2022_secukinumab` | `Cc = slope * (time - 24) + exp(lc0 + etalc0) * (BMI / 27.1)^e_bmi_c0` | n/a | Equation 1 (Results), Figure 1 |
+| `Soenen_2022_secukinumab` | `lc0` (typical Week-24 trough at BMI 27.1 kg/m^2) | `log(39.1)` mg/L | Equation 1; Supplementary Table S2, Final PK model Intercept = 39.1 (6.6% RSE; bootstrap 39.4, 95% CI 34.4-44.9) |
+| `Soenen_2022_secukinumab` | `e_bmi_c0` (power exponent of BMI/27.1) | `-0.785` | Equation 1; Supplementary Table S2, Final PK model BMI on intercept = -0.785 (32.7% RSE; bootstrap -0.780, 95% CI -1.33 to -0.330) |
+| `Soenen_2022_secukinumab` | `slope` (linear time slope, Weeks >= 24) | `-0.034` mg/(L*week) | Equation 1; Supplementary Table S2, Final PK model Slope = -0.034 (53.5% RSE; bootstrap -0.034, 95% CI -0.07 to -0.0005) |
+| `Soenen_2022_secukinumab` | `etalc0` (IIV variance on Week-24 intercept) | `0.06787` (`26.5%` CV) | Supplementary Table S2, Final PK model IIV of intercept = 26.5% (24.9% RSE, 15.0% shrinkage); `log(0.265^2 + 1)` |
+| `Soenen_2022_secukinumab` | `propSd` (proportional residual error SD) | `0.244` (`24.4%`) | Supplementary Table S2, Final PK model Proportional residual error = 24.4% (15.6% RSE, 18.5% shrinkage) |
+| All three response models | `prob = expit(logit_ref + etalogit_ref + e_ctrough_logit * CTROUGH)` | n/a | Equation 2 (Results), Figure 2 |
+| `Soenen_2022_secukinumab_pasi_le2` | `logit_ref` | `-0.886` | Supplementary Table S2, PASI <= 2 Final model Intercept = -0.886 (142% RSE; bootstrap -0.982, 95% CI -5.02 to 4.33) |
+| `Soenen_2022_secukinumab_pasi_le2` | `e_ctrough_logit` | `0.062` 1/(mg/L) | Supplementary Table S2, PASI <= 2 Final model Slope = 0.062 (49.7% RSE; bootstrap 0.0646, 95% CI -0.0285 to 0.201) |
+| `Soenen_2022_secukinumab_pasi_le2` | `etalogit_ref` (random-intercept variance) | `7.93` (SD 2.816) | Supplementary Table S2, PASI <= 2 Final model IIV of intercept = 7.93 (reported %RSE 35.5 = `100 * sqrt(7.93) / 7.93`) |
+| `Soenen_2022_secukinumab_pasi_le2` | `addSd_prob_pasi_le2` | `fixed(0.001)` | Placeholder residual (source likelihood is Bernoulli; not from source) |
+| `Soenen_2022_secukinumab_pasi90` | `logit_ref` | `-1.67` | Supplementary Table S2, Delta PASI >= 90 Final model Intercept = -1.67 (57.9% RSE; bootstrap -1.74, 95% CI -5.23 to 0.125) |
+| `Soenen_2022_secukinumab_pasi90` | `e_ctrough_logit` | `0.0614` 1/(mg/L) | Supplementary Table S2, Delta PASI >= 90 Final model Slope = 0.0614 (40.3% RSE; bootstrap 0.0628, 95% CI 0.0203 to 0.164) |
+| `Soenen_2022_secukinumab_pasi90` | `etalogit_ref` (random-intercept variance) | `4.02` (SD 2.005) | Supplementary Table S2, Delta PASI >= 90 Final model IIV of intercept = 4.02 (reported %RSE 49.9 = `100 * sqrt(4.02) / 4.02`) |
+| `Soenen_2022_secukinumab_pasi90` | `addSd_prob_pasi90` | `fixed(0.001)` | Placeholder residual (source likelihood is Bernoulli; not from source) |
+| `Soenen_2022_secukinumab_pasi_le2_or_pasi90` | `logit_ref` | `-1.14` | Supplementary Table S2, PASI <= 2 or Delta PASI >= 90 Final model Intercept = -1.14 (141% RSE; bootstrap -1.185, 95% CI -5.85 to 2.30) |
+| `Soenen_2022_secukinumab_pasi_le2_or_pasi90` | `e_ctrough_logit` | `0.0943` 1/(mg/L) | Supplementary Table S2, PASI <= 2 or Delta PASI >= 90 Final model Slope = 0.0943 (49.6% RSE; bootstrap 0.0952, 95% CI 0.0312 to 0.341) |
+| `Soenen_2022_secukinumab_pasi_le2_or_pasi90` | `etalogit_ref` (random-intercept variance) | `13.6` (SD 3.688) | Supplementary Table S2, PASI <= 2 or Delta PASI >= 90 Final model IIV of intercept = 13.6 (reported %RSE 27.1 = `100 * sqrt(13.6) / 13.6`) |
+| `Soenen_2022_secukinumab_pasi_le2_or_pasi90` | `addSd_prob_pasi_le2_or_pasi90` | `fixed(0.001)` | Placeholder residual (source likelihood is Bernoulli; not from source) |
+
+# Virtual cohort
+
+Original patient-level observations from BIOLOPTIM-SEC are not publicly
+available. We generate a virtual cohort of 150 adults whose BMI distribution
+approximates the study cohort (log-normal centred on the PK reference median
+BMI of 27.1 kg/m^2 with an interquartile range near the Table 1 IQR of
+24.9-31.5 kg/m^2, truncated to 18-45 kg/m^2).
+
+```{r cohort}
+set.seed(202207)
+
+n_subj <- 150L
+# Log-normal SD derived from Table 1 IQR (24.9 to 31.5 kg/m^2):
+# log(31.5 / 24.9) / (2 * qnorm(0.75)) ~= 0.174
+bmi_sd_log <- log(31.5 / 24.9) / (2 * qnorm(0.75))
+subj_pk <- tibble(
+  id  = seq_len(n_subj),
+  BMI = pmin(pmax(rlnorm(n_subj, meanlog = log(27.1), sdlog = bmi_sd_log), 18), 45)
+)
+
+# Maintenance-phase sampling grid from Week 24 to Week 308 (matching Figure 1)
+time_grid <- sort(unique(c(seq(24, 308, by = 4), 54)))
+
+events_pk <- subj_pk |>
+  tidyr::crossing(time = time_grid) |>
+  dplyr::mutate(evid = 0L, amt = 0) |>
+  dplyr::arrange(id, time)
+
+stopifnot(!anyDuplicated(events_pk[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+## Steady-state trough concentration time course
+
+We run both a stochastic simulation (with between-subject variability and
+proportional residual error) on the 150-subject virtual cohort and a
+deterministic typical-value simulation (`rxode2::zeroRe()`) at the reference
+BMI (`27.1 kg/m^2`) and high BMI (`37.1 kg/m^2`) evaluated in the paper.
+
+```{r sim-pk}
+mod_pk <- readModelDb("Soenen_2022_secukinumab")
+mod_pk_typ <- mod_pk |> rxode2::zeroRe()
+
+# Stochastic simulation (IIV only, sigma = NA, for individual trough trajectories)
+sim_pk_iiv <- rxode2::rxSolve(
+  mod_pk,
+  events = events_pk,
+  sigma = NA,
+  keep = "BMI"
+) |>
+  as.data.frame()
+
+# Stochastic simulation including residual error (for prediction intervals)
+sim_pk_full <- rxode2::rxSolve(
+  mod_pk,
+  events = events_pk,
+  keep = "BMI"
+) |>
+  as.data.frame()
+
+# Deterministic typical-value profiles at BMI = 27.1 and 37.1 kg/m^2
+events_pk_typ <- tibble(
+  id = c(1L, 2L),
+  BMI = c(27.1, 37.1),
+  bmi_label = c("Typical BMI = 27.1 kg/m^2", "High BMI = 37.1 kg/m^2")
+) |>
+  tidyr::crossing(time = time_grid) |>
+  dplyr::mutate(evid = 0L, amt = 0) |>
+  dplyr::arrange(id, time)
+
+sim_pk_typ <- rxode2::rxSolve(
+  mod_pk_typ,
+  events = events_pk_typ,
+  keep = c("BMI", "bmi_label")
+) |>
+  as.data.frame()
+```
+
+## Exposure-response probabilities across steady-state trough concentrations
+
+We evaluate all three response models deterministically (`zeroRe()`) across the
+published Figure 2 steady-state trough range (`12.0` to `88.6 mg/L`), as well
+as at the exact benchmark concentrations reported in Table 2 and Figure 2
+(`39.1`, `45.2`, and `62.9 mg/L`). We also run a stochastic simulation across
+150 virtual subjects to inspect individual-level probability spread induced by
+the random intercept.
+
+```{r sim-er}
+tc_grid <- sort(unique(c(seq(12.0, 88.6, by = 0.5), 12.0, 29.3, 37.8, 39.1, 45.2, 49.7, 62.9, 88.6)))
+
+events_er_typ <- tibble(
+  id = seq_along(tc_grid),
+  time = 0,
+  evid = 0L,
+  amt = 0,
+  CTROUGH = tc_grid
+)
+
+solve_er_typical <- function(model_name, prob_col, endpoint_label) {
+  mod_typ <- readModelDb(model_name) |> rxode2::zeroRe()
+  out <- rxode2::rxSolve(mod_typ, events = events_er_typ, keep = "CTROUGH") |>
+    as.data.frame()
+  if (is.null(out$id)) out$id <- 1L
+  tibble(
+    CTROUGH  = out$CTROUGH,
+    prob     = out[[prob_col]],
+    endpoint = endpoint_label
+  )
+}
+
+er_typ_all <- dplyr::bind_rows(
+  solve_er_typical("Soenen_2022_secukinumab_pasi_le2", "prob_pasi_le2", "(a) PASI <= 2"),
+  solve_er_typical("Soenen_2022_secukinumab_pasi90", "prob_pasi90", "(b) PASI90 (Delta PASI >= 90%)"),
+  solve_er_typical("Soenen_2022_secukinumab_pasi_le2_or_pasi90", "prob_pasi_le2_or_pasi90", "(c) PASI <= 2 or PASI90")
+)
+
+# Coupled PK-to-ER simulation across three representative BMI levels at Week 24
+bmi_strata <- tibble(
+  bmi_val   = c(22.0, 27.1, 37.1),
+  bmi_group = factor(
+    c("BMI 22.0 kg/m^2", "BMI 27.1 kg/m^2 (Ref)", "BMI 37.1 kg/m^2"),
+    levels = c("BMI 22.0 kg/m^2", "BMI 27.1 kg/m^2 (Ref)", "BMI 37.1 kg/m^2")
+  )
+)
+
+events_bmi_wk24 <- dplyr::bind_rows(lapply(seq_len(nrow(bmi_strata)), function(k) {
+  tibble(
+    id        = (k - 1L) * 150L + seq_len(150L),
+    time      = 24,
+    evid      = 0L,
+    amt       = 0,
+    BMI       = bmi_strata$bmi_val[k],
+    bmi_group = as.character(bmi_strata$bmi_group[k])
+  )
+}))
+stopifnot(!anyDuplicated(events_bmi_wk24[, c("id", "time", "evid")]))
+
+sim_bmi_wk24 <- rxode2::rxSolve(
+  mod_pk,
+  events = events_bmi_wk24,
+  sigma = NA,
+  keep = c("BMI", "bmi_group")
+) |>
+  as.data.frame()
+
+events_coupled <- sim_bmi_wk24 |>
+  dplyr::transmute(
+    id        = id,
+    time      = 0,
+    evid      = 0L,
+    amt       = 0,
+    CTROUGH   = Cc,
+    bmi_group = bmi_group
+  )
+
+solve_coupled_typ <- function(model_name, prob_col, endpoint_label) {
+  mod_typ <- readModelDb(model_name) |> rxode2::zeroRe()
+  out <- rxode2::rxSolve(mod_typ, events = events_coupled, keep = c("CTROUGH", "bmi_group")) |>
+    as.data.frame()
+  tibble(
+    id        = out$id,
+    CTROUGH   = out$CTROUGH,
+    bmi_group = factor(out$bmi_group, levels = levels(bmi_strata$bmi_group)),
+    prob      = out[[prob_col]],
+    endpoint  = endpoint_label
+  )
+}
+
+coupled_all <- dplyr::bind_rows(
+  solve_coupled_typ("Soenen_2022_secukinumab_pasi_le2", "prob_pasi_le2", "PASI <= 2"),
+  solve_coupled_typ("Soenen_2022_secukinumab_pasi90", "prob_pasi90", "PASI90"),
+  solve_coupled_typ("Soenen_2022_secukinumab_pasi_le2_or_pasi90", "prob_pasi_le2_or_pasi90", "PASI <= 2 or PASI90")
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- Secukinumab trough concentration over maintenance duration
+
+```{r figure-1}
+# Replicates Figure 1 of Soenen 2022: steady-state secukinumab trough
+# concentration versus time on treatment (Weeks 24-308).
+pk_summary <- sim_pk_full |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+sample_ids <- seq_len(25L)
+sim_pk_sample <- sim_pk_iiv |>
+  dplyr::filter(id %in% sample_ids)
+
+ggplot() +
+  geom_ribbon(
+    data = pk_summary,
+    aes(x = time, ymin = Q05, ymax = Q95),
+    fill = "grey80",
+    alpha = 0.5
+  ) +
+  geom_line(
+    data = sim_pk_sample,
+    aes(x = time, y = Cc, group = id),
+    colour = "steelblue",
+    alpha = 0.35,
+    linewidth = 0.4
+  ) +
+  geom_line(
+    data = sim_pk_typ |> dplyr::filter(BMI == 27.1),
+    aes(x = time, y = Cc),
+    colour = "black",
+    linetype = "dashed",
+    linewidth = 1.0
+  ) +
+  geom_line(
+    data = sim_pk_typ |> dplyr::filter(BMI == 37.1),
+    aes(x = time, y = Cc),
+    colour = "firebrick",
+    linetype = "dotted",
+    linewidth = 0.9
+  ) +
+  labs(
+    x = "Time on secukinumab treatment (weeks)",
+    y = "Secukinumab trough concentration (mg/L)",
+    title = "Figure 1 -- Secukinumab steady-state trough vs. treatment duration",
+    subtitle = "Black dashed: typical BMI 27.1 kg/m^2; red dotted: BMI 37.1 kg/m^2; ribbon: 5th-95th pct",
+    caption = "Replicates Figure 1 of Soenen et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+## Figure 2 -- Probability of optimal clinical response vs. trough concentration
+
+```{r figure-2, fig.height = 7.5}
+# Replicates Figure 2 of Soenen 2022: predicted probability of optimal clinical
+# response across steady-state secukinumab trough concentrations (12.0-88.6 mg/L)
+# for all three response definitions, with published lower (39.1 mg/L) and upper
+# (45.2 and 62.9 mg/L) therapeutic-window coordinates marked.
+er_thresholds <- tibble(
+  endpoint = c(
+    "(a) PASI <= 2",
+    "(b) PASI90 (Delta PASI >= 90%)",
+    "(c) PASI <= 2 or PASI90"
+  ),
+  tc_low   = c(39.1, 39.1, 39.1),
+  prob_low = c(
+    plogis(-0.886 + 0.062 * 39.1),
+    plogis(-1.67 + 0.0614 * 39.1),
+    plogis(-1.14 + 0.0943 * 39.1)
+  ),
+  tc_high  = c(45.2, 62.9, NA_real_)
+)
+
+ggplot(er_typ_all, aes(x = CTROUGH, y = prob)) +
+  geom_line(colour = "forestgreen", linewidth = 1.0) +
+  geom_vline(
+    data = er_thresholds,
+    aes(xintercept = tc_low),
+    colour = "purple3",
+    linetype = "dashed"
+  ) +
+  geom_point(
+    data = er_thresholds,
+    aes(x = tc_low, y = prob_low),
+    colour = "purple3",
+    size = 2.5
+  ) +
+  geom_vline(
+    data = er_thresholds |> dplyr::filter(!is.na(tc_high)),
+    aes(xintercept = tc_high),
+    colour = "royalblue",
+    linetype = "dashed"
+  ) +
+  facet_wrap(~endpoint, ncol = 1) +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, by = 0.2)) +
+  labs(
+    x = "Secukinumab trough concentration at steady state (mg/L)",
+    y = "Typical probability of optimal clinical response",
+    title = "Figure 2 -- Exposure-response curves by clinical response definition",
+    subtitle = "Purple dashed: minimum effective threshold (39.1 mg/L); blue dashed: published upper limits",
+    caption = "Replicates the median predicted curves of Figure 2(a-c) of Soenen et al. (2022)."
+  ) +
+  theme_bw()
+```
+
+## Coupled PK-to-response illustration across BMI strata
+
+```{r coupled-bmi-plot}
+ggplot(coupled_all, aes(x = bmi_group, y = prob, fill = bmi_group)) +
+  geom_boxplot(alpha = 0.7, outlier.alpha = 0.3) +
+  facet_wrap(~endpoint) +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(
+    x = NULL,
+    y = "Predicted response probability (from Week-24 trough)",
+    title = "Impact of BMI on Week-24 predicted clinical response probability",
+    subtitle = "Individual Week-24 troughs from Soenen_2022_secukinumab driving each response model",
+    caption = "Illustrates the BMI-underexposure mechanism discussed in Soenen et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 20, hjust = 1)
+  )
+```
+
+# Quantitative validation against published benchmarks
+
+Because `Soenen_2022_secukinumab` is an empirical longitudinal trough
+concentration model during maintenance therapy (no compartmental ODE and no
+dosing events) and the three response models are static logistic mixed-effects
+regressions, classical non-compartmental analysis (PKNCA: Cmax, Tmax, AUC,
+half-life) does not apply. Instead, we verify exact reproduction of every
+published quantitative benchmark from Equations 1-2, the Results text, Table 2,
+and Figures 1-2, plus stochastic sanity checks on the virtual cohort.
+
+```{r validation-benchmarks}
+# Deterministic PK benchmarks
+tc_wk24_ref <- sim_pk_typ |>
+  dplyr::filter(BMI == 27.1, time == 24) |>
+  dplyr::pull(Cc)
+tc_wk24_bmi37 <- sim_pk_typ |>
+  dplyr::filter(BMI == 37.1, time == 24) |>
+  dplyr::pull(Cc)
+tc_wk54_ref <- sim_pk_typ |>
+  dplyr::filter(BMI == 27.1, time == 54) |>
+  dplyr::pull(Cc)
+tc_wk308_ref <- sim_pk_typ |>
+  dplyr::filter(BMI == 27.1, time == 308) |>
+  dplyr::pull(Cc)
+
+# Deterministic ER benchmarks at CTROUGH = 39.1 mg/L (Table 2)
+p39_pasi2 <- er_typ_all |>
+  dplyr::filter(endpoint == "(a) PASI <= 2", CTROUGH == 39.1) |>
+  dplyr::pull(prob) * 100
+p39_p90 <- er_typ_all |>
+  dplyr::filter(endpoint == "(b) PASI90 (Delta PASI >= 90%)", CTROUGH == 39.1) |>
+  dplyr::pull(prob) * 100
+p39_comp <- er_typ_all |>
+  dplyr::filter(endpoint == "(c) PASI <= 2 or PASI90", CTROUGH == 39.1) |>
+  dplyr::pull(prob) * 100
+
+stopifnot(
+  length(tc_wk24_ref) == 1L,
+  length(tc_wk24_bmi37) == 1L,
+  length(tc_wk54_ref) == 1L,
+  length(tc_wk308_ref) == 1L,
+  length(p39_pasi2) == 1L,
+  length(p39_p90) == 1L,
+  length(p39_comp) == 1L
+)
+
+# Deterministic accuracy assertions (tight tolerances against printed numbers)
+stopifnot(abs(tc_wk24_ref - 39.1) < 1e-6)
+stopifnot(abs(tc_wk24_bmi37 - 30.56) < 0.05)
+stopifnot(abs((tc_wk24_ref - tc_wk54_ref) - 1.02) < 1e-6)
+stopifnot(abs(p39_pasi2 - 82.5) < 0.3)
+stopifnot(abs(p39_p90 - 67.6) < 0.2)
+stopifnot(abs(p39_comp - 92.7) < 0.1)
+
+# Stochastic sanity assertions (robust across solver thread counts)
+# At Week 24 in the 150-subject cohort (median BMI 27.1, IIV 26.5% CV),
+# the cohort median trough is centred near 39.1 mg/L with SE ~ 1.1 mg/L.
+med_wk24_sim <- sim_pk_iiv |>
+  dplyr::filter(time == 24) |>
+  dplyr::summarise(m = median(Cc)) |>
+  dplyr::pull(m)
+stopifnot(
+  all(is.finite(sim_pk_iiv$Cc)),
+  med_wk24_sim > 32 && med_wk24_sim < 46,
+  all(er_typ_all$prob > 0 & er_typ_all$prob < 1)
+)
+
+# Stochastic simulation with random intercept for each response model
+sim_er_stoch <- function(model_name, prob_col) {
+  mod <- readModelDb(model_name)
+  ev <- tibble(
+    id = seq_len(150L),
+    time = 0,
+    evid = 0L,
+    amt = 0,
+    CTROUGH = 39.1
+  )
+  out <- rxode2::rxSolve(mod, events = ev, sigma = NA) |> as.data.frame()
+  p <- out[[prob_col]]
+  stopifnot(all(is.finite(p)), all(p >= 0 & p <= 1))
+  c(median = median(p), mean = mean(p))
+}
+st_pasi2 <- sim_er_stoch("Soenen_2022_secukinumab_pasi_le2", "prob_pasi_le2")
+st_p90   <- sim_er_stoch("Soenen_2022_secukinumab_pasi90", "prob_pasi90")
+st_comp  <- sim_er_stoch("Soenen_2022_secukinumab_pasi_le2_or_pasi90", "prob_pasi_le2_or_pasi90")
+
+# Because the logit random intercept is symmetric around 0, the stochastic median
+# probability at CTROUGH = 39.1 mg/L tracks the typical-value probability (with
+# sampling variability across 150 subjects given SD_logit = 2.0-3.7).
+stopifnot(
+  st_pasi2["median"] > 0.55 && st_pasi2["median"] < 0.98,
+  st_p90["median"] > 0.40 && st_p90["median"] < 0.90,
+  st_comp["median"] > 0.70 && st_comp["median"] < 0.995
+)
+
+benchmark_tbl <- tibble(
+  quantity = c(
+    "Typical Week-24 TC at BMI 27.1 kg/m^2 (mg/L)",
+    "Typical Week-24 TC at BMI 37.1 kg/m^2 (mg/L)",
+    "Typical Week-24 to Week-54 TC decline (mg/L)",
+    "Typical Week-308 TC at BMI 27.1 kg/m^2 (mg/L)",
+    "Typical P(PASI <= 2) at TC = 39.1 mg/L (%)",
+    "Typical P(PASI90) at TC = 39.1 mg/L (%)",
+    "Typical P(PASI <= 2 or PASI90) at TC = 39.1 mg/L (%)"
+  ),
+  published = c(
+    "39.1 (Results, Eq. 1, Table S2)",
+    "30.6 (Results)",
+    "1.3 (Results prose; Eq. 1 slope * 30 wk = 1.02)",
+    "~29.4 (Figure 1 dashed line)",
+    "82.5 (Table 2, Figure 2a)",
+    "67.6 (Table 2, Figure 2b)",
+    "92.7 (Table 2, Figure 2c)"
+  ),
+  simulated = sprintf(
+    "%.2f",
+    c(
+      tc_wk24_ref,
+      tc_wk24_bmi37,
+      tc_wk24_ref - tc_wk54_ref,
+      tc_wk308_ref,
+      p39_pasi2,
+      p39_p90,
+      p39_comp
+    )
+  )
+)
+
+benchmark_tbl |>
+  dplyr::rename(
+    "Benchmark quantity" = quantity,
+    "Published value"    = published,
+    "Simulated value"    = simulated
+  ) |>
+  knitr::kable(
+    caption = "Comparison of deterministic model predictions against benchmarks reported in Soenen et al. (2022)."
+  )
+```
+
+# Assumptions and deviations
+
+* **Empirical trough PK model and static logistic ER models (no PKNCA):**
+  Soenen et al. (2022) did not develop a compartmental absorption-disposition
+  PK model; instead they fitted a NONMEM linear mixed-effects time-course model
+  to maintenance-phase steady-state trough concentrations (`time >= 24 weeks`)
+  and three separate R `lme4::glmer` mixed-effects logistic models to binary
+  PASI outcomes. Because there are no dosing events or concentration-time PK
+  profiles, PKNCA non-compartmental metrics (Cmax, Tmax, AUC, half-life) are
+  not applicable, and validation is performed directly against Equations 1-2,
+  Table 2, and Figures 1-2.
+* **Random-intercept variance in the three `glmer` response models:**
+  Supplementary Table S2 carries the row label `IIV of intercept (%)` for both
+  the NONMEM PK model (`26.5`, `%RSE 24.9 [15.0% shrinkage]`) and the three
+  `lme4::glmer` response models (`7.93` with `%RSE 35.5` for PASI <= 2; `4.02`
+  with `%RSE 49.9` for PASI90; `13.6` with `%RSE 27.1` for PASI <= 2 or
+  PASI90). Across all six GLMM rows (base and final for all three endpoints),
+  the printed `%RSE` satisfies `100 * sqrt(val) / val` to all three reported
+  significant digits (`15.8 -> 25.16%`, `7.93 -> 35.51%`, `5.84 -> 41.38%`,
+  `4.02 -> 49.88%`, `20.1 -> 22.30%`, `13.6 -> 27.12%`). This identity shows
+  that the tabulated values are `lme4::glmer` random-intercept **variances** on
+  the logit scale (with `Std.Dev. / Variance * 100` reported in the `%RSE`
+  column), rather than log-normal `%CV` values. Accordingly, `etalogit_ref` is
+  encoded directly with variance `7.93`, `4.02`, and `13.6` (logit-scale SDs
+  2.816, 2.005, and 3.688). By contrast, `26.5%` in the NONMEM PK model is a
+  true log-normal `%CV` and is converted to `omega^2 = log(0.265^2 + 1) = 0.06787`.
+* **Figure 2 prediction intervals:**
+  The dashed 90% prediction bands in Figure 2 of Soenen et al. (2022) are
+  narrowest near the cohort median trough (~39 mg/L) and widen at both ends of
+  the concentration range, reflecting fixed-effect parameter uncertainty across
+  the 2000 bootstrap replicates rather than individual random-intercept spread.
+  The packaged models reproduce the published median probability curves via
+  `zeroRe()`, while keeping the subject-level random intercept `etalogit_ref`
+  available for patient-level simulation.
+* **Placeholder residual error on probability outputs:**
+  The three exposure-response models use a Bernoulli likelihood with no
+  continuous residual-error parameter. Following package convention for
+  probability-output models, each file includes a small fixed additive residual
+  (`addSd_prob_* <- fixed(0.001)`) so `rxSolve()` can simulate the response
+  probability directly.
+* **Minor internal discrepancies in the source publication:**
+  - *Week 24 to Week 54 trough decrease:* Results prose reports a decrease of
+    `1.3 mg/L` from Week 24 to Week 54, whereas Equation 1, Supplementary Table
+    S2, and Figure 1 all agree on a slope of `-0.034 mg/L/week`, which yields a
+    `1.02 mg/L` decrease over 30 weeks (`-0.034 * 30`). Equation 1 and Table S2
+    are implemented verbatim.
+  - *Baseline demographics:* Table 1 (n = 78) reports median age 47.5 years and
+    median BMI 27.3 kg/m^2, whereas Results prose states 48.5 years and 28.4
+    kg/m^2; Equation 1 centres BMI at 27.1 kg/m^2 (the median of the n = 64 PK
+    subset). Table 1 also prints diabetes prevalence as `5 (37.2)` for n = 78
+    (6.4% by count; 37.2% matches the cardiovascular disorder row below).
+  - *Table S2 `%CV` footnote formula:* The Table S2 footnote prints
+    `sqrt(exp(variance^2) - 1) * 100%`, a typographical variant of the standard
+    NONMEM log-normal formula `sqrt(exp(omega^2) - 1) * 100%` where `omega^2`
+    is the variance; the standard formula is used for `etalc0`.
+* **Errata check:**
+  No erratum or corrigendum was identified in the published PMC article XML or
+  metadata as of 2026-12-27 (offline check without live publisher feed access).

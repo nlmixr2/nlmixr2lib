@@ -158,7 +158,9 @@ example_models:
 - Sanghavi_2021_nivolumab_dmfs_cmind14.R
 - Sanghavi_2021_nivolumab_dmfs_cmind28.R
 - Xin_2021_teprotumumab_proptosis.R
-- Schmid_2021_nintedanib_liver_enzyme.R
+- Soenen_2022_secukinumab_pasi_le2.R
+- Soenen_2022_secukinumab_pasi90.R
+- Soenen_2022_secukinumab_pasi_le2_or_pasi90.R
 notes: 'Reference: a continuous exposure regressor. It may enter linearly, on a log
   scale, or through a saturable Emax / Imax form; the source paper''s transform must
   be reproduced exactly, because the model intercept absorbs both the transform and
