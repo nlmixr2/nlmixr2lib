@@ -1,0 +1,8 @@
+names:
+- monomer_isf
+role: Free inactive monomeric tryptase concentration in the airway ISF (nM); generated
+  by spontaneous tetramer dissociation and by mAb-induced tetramer disruption, eliminated
+  first-order, and bound by free mAb.
+example_models: Rymut_2023_anti_tryptase.R
+gloss: canonical free monomeric tryptase in airway ISF
+section: Airway interstitial-fluid (ISF) mAb / target species

@@ -1,0 +1,38 @@
+names:
+- IC50_CTLA4
+type: continuous
+scope: specific
+units: nM
+description: 'Half-maximal inhibitory concentration of an anti-CTLA-4 antibody (ipilimumab,
+  tremelimumab) for inhibition of ligand (CD80/CD86) binding to human CTLA-4, measured
+  in vitro. Supplied as a per-record data column so that one model can pool several
+  anti-CTLA-4 antibodies on a common potency-normalized exposure scale, `C_norm =
+  CAV / IC50_CTLA4`. Units: document per model via `covariateData[[IC50_CTLA4]]$units`;
+  only the ratio `CAV / IC50_CTLA4` enters a model, so both columns must share one
+  unit -- the Zhang 2022 models use ng/mL as their source prints.'
+source_aliases:
+- alias: IC50
+  note: '`IC50` -- Shulgin 2020 Supplemental Methods table (ipilimumab 13.3 nM, tremelimumab
+    0.65 nM; human CTLA-4 expressed on CHO or HEK cells). The exposure axis the Shulgin
+    2020 coefficients were fitted on corresponds to 1.33 nM for ipilimumab -- every
+    ipilimumab regimen plots 10-fold higher in the paper''s Figure 2 than the printed
+    13.3 nM gives -- so those models document 1.33 nM as the value to supply.'
+  from: bullet
+example_models:
+- Shulgin_2020_ici_trae34_mbma.R
+- Shulgin_2020_ici_trae34_covariate_mbma.R
+- Shulgin_2020_ici_gi_imae34_mbma.R
+- Shulgin_2020_ici_hepatic_imae34_mbma.R
+- Zhang_2022_ici_irae_mbma.R
+- Zhang_2022_ici_irae_grade3_mbma.R
+notes: 'Reference: enters as the denominator of a potency-normalized exposure ratio.
+  Member of the `IC50_<TARGET>` family founded by `IC50_SERT`. Must be strictly positive
+  on every record, including records whose regimen contains no anti-CTLA-4 antibody
+  (where the paired `CAV` is 0); a zero denominator produces NaN rather than a zero
+  exposure. The ratio assumes the potencies of the pooled antibodies were measured
+  in comparable assays -- the Shulgin 2020 values differ twenty-fold, so supplying
+  one drug''s potency with the other''s concentration moves the normalized exposure
+  by more than an order of magnitude.'
+gloss: canonical for in vitro CTLA-4 ligand-binding inhibitory potency of an anti-CTLA-4
+  antibody supplied as a data column
+section: Receptor-binding ligand selection and pharmacological-chain inputs

@@ -1,0 +1,52 @@
+names:
+- MIX_FAST_ELIM
+type: binary
+scope: general
+units: (binary)
+description: Per-subject latent mixture-model class indicator from a `$MIXTURE` NONMEM
+  block describing a bimodal apparent-clearance distribution. 1 = subject classified
+  to the high-CL / fast-eliminator subpopulation; 0 = subject classified to the low-CL
+  / slow-eliminator subpopulation. Not a measured clinical covariate -- the mixture
+  assignment is a posterior latent-class index from the NONMEM `$MIXTURE` block. One
+  assignment per subject, time-fixed.
+reference_category: 0 (low-CL / slow-eliminator subpopulation).
+source_aliases:
+- alias: MIXTURE
+  note: '`MIXTURE` -- NONMEM `$MIXTURE` block class index in the Morris 2011 estimation
+    run (component 1 = high-CL with P = 0.251, component 2 = low-CL with P = 0.749);
+    the binary indicator is `MIX_FAST_ELIM = as.integer(MIXTURE == 1)`.'
+  from: bullet
+- alias: MIXNUM
+  note: '`MIXNUM` -- NONMEM `$MIX` class index in the Rossouw 2026 isoniazid run (`P(1)
+    = THETA(10)` = 0.695 for fast/intermediate acetylators, MIXNUM = 1); the binary
+    indicator is `MIX_FAST_ELIM = as.integer(MIXNUM == 1)`.'
+  from: bullet
+example_models:
+- Morris_2011_telapristone.R
+- Wilkins_2011_isoniazid.R
+- Cazaubon_2019_mitotane.R
+- Aruldhas_2019_isoniazid.R
+- Barrett_2008_methotrexate.R
+- Rossouw_2026_isoniazid.R
+- Thorsted_2020_cefuroxime_endotoxin.R
+notes: 'Pre-named by the `MIX_PDI` register entry''s Notes block ("mixture indicators
+  from unrelated dichotomies should register a new canonical name (e.g., `MIX_FAST_ELIM`
+  for a fast/slow eliminator mixture)"). Population probability of `MIX_FAST_ELIM
+  = 1` is recorded per-model in `covariateData[[MIX_FAST_ELIM]]$notes`; in Morris
+  2011 it is 0.251 (Table II, "Probability" row, RSE 61.0%). The Morris 2011 Discussion
+  attributes the bimodal CL distribution to polymorphic CYP3A5 (functional CYP3A5
+  present in 10-40% of Caucasians, ~50% of African Americans, ~33% of Asians) but
+  does not test the genotype hypothesis directly; the mixture indicator is therefore
+  a latent-class label, not a CYP3A5-genotype indicator. For typical-value simulation
+  set `MIX_FAST_ELIM = 1` (fast eliminator; lower steady-state exposure, ~12 h elimination
+  half-life per Morris 2011 Results) or `MIX_FAST_ELIM = 0` (slow eliminator; higher
+  steady-state exposure, ~35 h half-life). For population simulation, draw `MIX_FAST_ELIM
+  ~ Bernoulli(0.251)` per subject. Scope: general because the fast/slow-eliminator
+  dichotomy is a recurring popPK concept across drugs metabolized by polymorphic enzymes
+  (CYP2C9*2/*3, CYP2C19*2, CYP3A5*3, NAT2 slow/fast acetylators); future popPK papers
+  fitting a `$MIXTURE` on CL should re-use this canonical rather than introducing
+  per-drug-specific `MIX_<drug>_FAST` names. The reference category (= 0 = slow eliminator)
+  is chosen so the binary numerically matches the paper''s mixture-indicator orientation.'
+gloss: 'canonical for binary mixture-model class indicator: fast (high-CL) vs slow
+  (low-CL) eliminator subpopulation'
+section: Occasion / period (IOV)

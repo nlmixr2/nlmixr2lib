@@ -1,0 +1,420 @@
+---
+title: "Rituximab in glomerular disease (Larrosa-Garcia 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rituximab in glomerular disease (Larrosa-Garcia 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+mod <- readModelDb("LarrosaGarcia_2025_rituximab")
+ui <- rxode2::rxode(mod)
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.1097/FTD.0000000000001353> (open access,
+  PMC12588639)
+
+Larrosa-Garcia 2025 studied rituximab in adults with glomerular disease
+(membranous nephropathy, MN; ANCA-associated vasculitis, AAV; idiopathic
+nephrotic syndrome, INS) in the single-centre NEFRTX trial. Each of the 35
+treatment cases was fitted **individually** with an open one-compartment model
+in WinNonlin, by log-linear and by nonlinear regression; the authors kept the
+log-linear estimates (Results, Table 2). The individual half-lives were then
+regressed on baseline covariates. Simple regressions (Supplemental Digital
+Content 6) were followed by a backward multiple regression. The final equation
+keeps 24-hour proteinuria and serum albumin (Table 3), and Figure 1, titled
+"Pharmacokinetic model of rituximab in patients with glomerular disease",
+prints it:
+
+$$t_{1/2} = 515.0 - 108.6 \cdot \log \mathrm{PROT_u} + 39.5 \cdot \mathrm{ALB_p}$$
+
+The packaged model is the one-compartment model with this half-life
+equation. The elimination rate constant is `log(2) / thalf`, and the volume of
+distribution is the mean individual estimate, 78.9 mL/kg. Because no
+mixed-effects model was fitted, there is no between-subject variability and no
+residual-error model; every parameter is a fixed typical value.
+
+# Population
+
+```{r population, echo = FALSE}
+pop <- mod()$population
+str(pop[c("n_subjects", "n_cases", "age_mean", "weight_mean", "sex_female_pct")])
+```
+
+Larrosa-Garcia 2025 Table 1 describes the 35 cases (30 patients; 5 patients
+were enrolled for a second course more than 6 months after the first). Mean age
+was 63.4 years (SD 17.6), weight 70.9 kg (SD 13.9), and 57.1% were men. The
+diagnoses were MN (14), AAV (12) and INS (9). Mean 24-hour proteinuria was
+6.139 g (SD 8.270), with nephrotic syndrome in 14 cases. Mean serum albumin was
+3.30 g/dL (SD 0.96). 24 cases (68.6%) had received rituximab before (more than
+6 months earlier, with undetectable concentrations at baseline). Rituximab
+(Rixathon) was given as 1 g (26 cases) or 0.5 g (9 cases) on day 1, and again
+at the same dose on day 14 in 20 cases (Results). Serum was sampled on days 1,
+7, 14, 28 and 45.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure: one compartment, first-order elimination, IV input | -- | Methods, Pharmacokinetic Analysis; Results |
+| `lthalf` (half-life intercept) | 515.0 h | Table 3 'Constant'; Figure 1 |
+| `e_upro_bl_thalf` (slope on log10 proteinuria, mg/24 h) | -108.6 h | Table 3 'Proteinuria (Log, g/24 h)'; Figure 1 (printed '108,6') |
+| `e_alb_thalf` (slope on albumin, g/dL) | 39.5 h per g/dL | Table 3 'Albumin (g/dL)'; Figure 1 legend |
+| `kel = log(2) / thalf` | -- | standard one-compartment identity; Methods list t1/2 and Kel among the model parameters |
+| `lvc` (volume per kg) | 78.9 mL/kg = 0.0789 L/kg | Table 2, linear-regression column, 'Vd (mL/kg)' |
+| `vc = Vd x WT`, `cl = kel x vc` | -- | per-kg units of Table 2 |
+| `addSd` | 0 (fixed) | no residual-error model; individual fits only |
+| Units of the half-life equation (hours; log10 of mg/24 h; g/dL) | -- | pinned by the cohort means (next section) |
+
+# Units of the half-life equation
+
+Table 3 labels the proteinuria term "Log, g/24 h" but gives neither the base
+of the logarithm nor the unit of the half-life. The half-life must be in hours:
+in days, the intercept alone would be 515 days against an observed mean of
+11.6 days. The remaining ambiguity is settled by a property of ordinary least
+squares: the fitted line passes through the means of the data. So
+`515.0 - 108.6 * mean(log PROT) + 39.5 * 3.30` must equal the mean half-life,
+11.6 days = 278.4 h (Table 2, linear-regression column), and that fixes the
+geometric mean proteinuria each reading implies:
+
+```{r units}
+mean_log <- (515.0 + 39.5 * 3.30 - 11.6 * 24) / 108.6
+readings <- tibble::tribble(
+  ~reading, ~implied_geometric_mean,
+  "log10, mg/24 h", sprintf("%.0f mg/24 h", 10^mean_log),
+  "log10, g/24 h", sprintf("%.0f g/24 h", 10^mean_log),
+  "ln, g/24 h", sprintf("%.1f g/24 h", exp(mean_log)),
+  "ln, mg/24 h", sprintf("%.1f mg/24 h", exp(mean_log))
+)
+knitr::kable(
+  readings |> dplyr::rename("Reading of 'log PROT'" = reading, "Implied geometric mean proteinuria" = implied_geometric_mean),
+  caption = sprintf("mean(log PROT) = %.3f implied by the regression and the cohort means.", mean_log)
+)
+stopifnot(abs(10^mean_log - 2393) < 5)
+```
+
+The cohort's arithmetic mean proteinuria is 6.139 g/24 h, a strongly
+right-skewed variable (SD 8.270). Only the first reading gives a plausible
+geometric mean, 2.39 g/24 h. It is also the 2.4 g/24 h cut-off the paper uses
+to split the cohort in Table 4, which looks like the cohort's geometric mean or
+median. The model therefore applies `log10()` to the proteinuria in mg/24 h.
+Albumin is in g/dL, as printed (in g/L, the albumin term alone would add about
+1300 h).
+
+# Closed-form check against the diagnosis subgroups
+
+Table 4 gives the mean half-life in each diagnosis. Supplemental Digital
+Content 3 gives the same subgroups' mean proteinuria and albumin, so the
+equation can be evaluated at each subgroup's means. It is evaluated at
+log(mean proteinuria) rather than mean(log proteinuria), which is not reported.
+Because log(mean) exceeds mean(log), the prediction should fall somewhat below
+the observed mean half-life.
+
+```{r subgroups}
+thalf_h <- function(upro_g, alb_gdl) 515.0 - 108.6 * log10(upro_g * 1000) + 39.5 * alb_gdl
+diag_chk <- tibble::tribble(
+  ~diagnosis, ~upro_g, ~alb_gdl, ~thalf_obs_d,
+  "MN", 8.994, 3.20, 9.1,
+  "AAV", 1.018, 4.03, 15.1,
+  "INS", 8.525, 2.47, 10.7
+) |>
+  dplyr::mutate(
+    thalf_pred_d = thalf_h(upro_g, alb_gdl) / 24,
+    pct_diff = 100 * (thalf_pred_d / thalf_obs_d - 1)
+  )
+knitr::kable(
+  diag_chk |>
+    dplyr::rename(
+      "Diagnosis" = diagnosis,
+      "Mean proteinuria (g/24 h)" = upro_g,
+      "Mean albumin (g/dL)" = alb_gdl,
+      "Observed mean t1/2 (d)" = thalf_obs_d,
+      "Equation at subgroup means (d)" = thalf_pred_d,
+      "Difference (%)" = pct_diff
+    ),
+  digits = 1,
+  caption = "Half-life equation at the diagnosis-subgroup means (Supplemental Digital Content 3) vs the observed subgroup means (Table 4)."
+)
+# MN and AAV reproduce to within 5%; INS is 28% low, because its mean albumin
+# (2.47 g/dL) and mean proteinuria (8.5 g/24 h) come from a widely spread group.
+# Deterministic arithmetic, so the bounds are exact.
+stopifnot(
+  all(abs(diag_chk$pct_diff[diag_chk$diagnosis %in% c("MN", "AAV")]) < 5),
+  all(diag_chk$pct_diff < 0)
+)
+```
+
+The equation reproduces the MN and AAV mean half-lives to within 5%. Under
+any of the other readings of the logarithm, every subgroup's prediction moves
+by more than 10 days. The INS prediction is 28% low. That is the direction
+Jensen's inequality predicts, and the INS group has the widest spread of
+proteinuria (SD 8.9 g/24 h around a mean of 8.5).
+
+# Virtual cohort
+
+The paper reports means and SDs only. The virtual cohort draws body weight
+and albumin from normal distributions with the Table 1 mean and SD, truncated
+to plausible ranges. Proteinuria is drawn from a log-normal with the geometric
+mean of 2.39 g/24 h implied above, and the log-scale SD (1.015) that gives the
+Table 1 coefficient of variation (8.270 / 6.139). Doses follow the Results:
+1 g in 74.3% of cases and 0.5 g otherwise, with a second, identical dose on
+day 14 in 57.1%. The infusion rate was individualised and is not reported; a
+4-hour infusion is assumed. The model has no random effects, so the cohort
+spread comes only from the covariates.
+
+```{r cohort}
+set.seed(20251)
+n_sub <- 200
+trunc_norm <- function(n, mean, sd, lo, hi) pmin(pmax(rnorm(n, mean, sd), lo), hi)
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  WT = trunc_norm(n_sub, 70.9, 13.9, 40, 120),
+  ALB = 10 * trunc_norm(n_sub, 3.30, 0.96, 1.5, 5.0), # g/dL -> canonical g/L
+  UPRO_BL = exp(rnorm(n_sub, log(2.393), 1.015)),
+  dose_mg = ifelse(runif(n_sub) < 0.743, 1000, 500),
+  two_doses = runif(n_sub) < 0.571
+) |>
+  dplyr::mutate(
+    regimen = paste0(dose_mg / 1000, " g x ", ifelse(two_doses, "2", "1")),
+    proteinuria = ifelse(UPRO_BL < 2.4, "<2.4 g/24 h", ">=2.4 g/24 h")
+  )
+
+obs_times <- sort(unique(c(seq(0, 1080, by = 6), 4, 340)))
+build_events <- function(cohort, obs_times) {
+  doses <- cohort |>
+    dplyr::slice(rep(seq_len(dplyr::n()), ifelse(cohort$two_doses, 2, 1))) |>
+    dplyr::group_by(id) |>
+    dplyr::mutate(time = c(0, 336)[dplyr::row_number()]) |>
+    dplyr::ungroup() |>
+    dplyr::mutate(evid = 1L, cmt = "central", amt = dose_mg, rate = dose_mg / 4)
+  obs <- tidyr::crossing(cohort, time = obs_times) |>
+    dplyr::mutate(evid = 0L, cmt = "central", amt = 0, rate = 0)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::select(id, time, evid, cmt, amt, rate, WT, ALB, UPRO_BL, regimen, proteinuria)
+}
+events <- build_events(cohort, obs_times)
+dplyr::count(cohort, regimen)
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events, keep = c("regimen", "proteinuria")) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc), all(sim$thalf > 0))
+```
+
+## Typical profiles across proteinuria
+
+The paper's Supplemental Digital Content 5 plots the observed individual
+concentrations without model predictions, so there is no published prediction
+to overlay. The figure shows the typical profile of a 70.9 kg patient with
+albumin 3.30 g/dL after 1 g on days 1 and 14, at three levels of proteinuria.
+
+```{r typical-profiles}
+typ <- tibble::tibble(
+  id = 1:3, WT = 70.9, ALB = 33.0, UPRO_BL = c(0.5, 2.4, 10),
+  dose_mg = 1000, two_doses = TRUE,
+  regimen = "1 g x 2", proteinuria = paste(c(0.5, 2.4, 10), "g/24 h")
+)
+sim_typ <- rxode2::rxSolve(mod, build_events(typ, seq(0, 1080, by = 2)), keep = "proteinuria") |>
+  as.data.frame()
+ggplot(sim_typ, aes(time / 24, Cc, colour = proteinuria)) +
+  geom_line() +
+  labs(
+    x = "Time (days)", y = "Rituximab (ug/mL)", colour = "Proteinuria",
+    title = "Typical rituximab profiles, 1 g on days 1 and 14"
+  ) +
+  theme_bw()
+```
+
+## Half-life against proteinuria and albumin
+
+This figure plots the Figure 1 / Table 3 equation over the observed ranges.
+
+```{r thalf-surface}
+grid <- tidyr::crossing(upro_g = 10^seq(-1, 1.5, length.out = 60), alb_gdl = c(2.0, 3.3, 4.5)) |>
+  dplyr::mutate(thalf_d = thalf_h(upro_g, alb_gdl) / 24)
+ggplot(grid, aes(upro_g, thalf_d, colour = factor(alb_gdl))) +
+  geom_line() +
+  scale_x_log10() +
+  labs(
+    x = "24-hour proteinuria (g/24 h, log scale)", y = "Rituximab half-life (days)",
+    colour = "Albumin (g/dL)",
+    title = "Larrosa-Garcia 2025 Table 3 / Figure 1 half-life equation"
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+The simulated profiles are analysed with PKNCA. Cmax is taken over the
+first dosing interval (0-336 h), and the terminal half-life and AUC0-inf over
+the whole course. This matches Table 2's "AUC for both doses".
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, regimen, proteinuria)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::mutate(duration = 4) |>
+  dplyr::select(id, time, amt, duration, regimen, proteinuria)
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | regimen + proteinuria + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + proteinuria + id, duration = "duration")
+intervals <- data.frame(
+  start = c(0, 0),
+  end = c(336, Inf),
+  cmax = c(TRUE, FALSE),
+  half.life = c(FALSE, TRUE),
+  aucinf.obs = c(FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_ind <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "half.life", "aucinf.obs")) |>
+  dplyr::select(id, regimen, proteinuria, PPTESTCD, PPORRES)
+```
+
+## Comparison against published values
+
+Table 2 (all 35 cases) and Table 4 (split at proteinuria 2.4 g/24 h) report
+**means** of the individual estimates. The simulated rows below are the means
+over the virtual cohort, in the same groups. Half-lives are converted from
+days to hours.
+
+```{r nca-compare}
+sim_mean <- dplyr::bind_rows(
+  nca_ind |> dplyr::mutate(group = "All cases"),
+  nca_ind |> dplyr::mutate(group = paste("Proteinuria", proteinuria))
+) |>
+  dplyr::group_by(group, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+
+published <- tibble::tribble(
+  ~group, ~cmax, ~half.life, ~aucinf.obs,
+  "All cases", 179.4, 11.6 * 24, 117756.1,
+  "Proteinuria <2.4 g/24 h", 165.7, 14.9 * 24, 146282.6,
+  "Proteinuria >=2.4 g/24 h", 193.9, 8.0 * 24, 87551.6
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_mean,
+  reference = published,
+  by = "group",
+  units = c(cmax = "ug/mL", half.life = "h", aucinf.obs = "ug*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated cohort means vs. Larrosa-Garcia 2025 Table 2 (linear-regression column) and Table 4 (proteinuria split). * differs from the reference by more than 20%.")
+```
+
+```{r nca-assert}
+chk <- sim_mean |>
+  dplyr::inner_join(
+    published |> tidyr::pivot_longer(-group, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("group", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / ref - 1))
+# The covariate draw uses R's own RNG (set.seed), not rxode2's, and the model
+# has no random effects, so these values do not change across rxode2 builds.
+# A mis-transcribed volume moves Cmax by its own size; a wrong logarithm base
+# or unit moves every half-life by more than 50%.
+stopifnot(
+  abs(chk$pct_diff[chk$group == "All cases" & chk$PPTESTCD == "cmax"]) < 15,
+  abs(chk$pct_diff[chk$group == "All cases" & chk$PPTESTCD == "half.life"]) < 15,
+  # The split must reproduce the direction of Table 4: measured ratio 1.34
+  # against the published 14.9 / 8.0 = 1.86 (see the narrative for why the
+  # simulated split is narrower). A sign error on either slope inverts it.
+  with(
+    chk[chk$PPTESTCD == "half.life", ],
+    PPORRES[group == "Proteinuria <2.4 g/24 h"] > 1.2 * PPORRES[group == "Proteinuria >=2.4 g/24 h"]
+  )
+)
+```
+
+The overall mean half-life matches Table 2 (within 2%), but only by
+construction: the cohort's proteinuria distribution was centred on the
+geometric mean that the same identity implies. The independent checks are the
+diagnosis subgroups above and Cmax. A 1 g infusion gives close to
+dose / (78.9 mL/kg x 70.9 kg) = 179 ug/mL. The cohort mean is about 11% lower
+because a quarter of the cohort receives 0.5 g. The paper's own mean Cmax
+(179.4 ug/mL) mixes the two dose levels too, so part of this gap may come from
+how the paper defined Cmax across one- and two-dose courses, which it does not
+say.
+
+The proteinuria split reproduces the direction of the Table 4 difference,
+but not its full size. The simulated half-life ratio between the halves is
+about 1.3, against 1.86 published, and the >= 2.4 g/24 h half-life is flagged
+(about 23% above Table 4). Two things blur it. Within each half, the
+simulated proteinuria and albumin are drawn independently, while in patients
+with nephrotic-range proteinuria albumin is low (Supplemental Digital
+Content 3). And the regression explains only about half the variance in
+half-life (R^2 = 0.509).
+
+The AUC rows are compared for completeness but are the least reliable target.
+Table 2's AUC is the mean of the individual one-compartment AUCs over each
+case's own course (one or two doses, 0.5 or 1 g). It is dominated by a few
+cases with very long half-lives (SD 88,228 around a mean of 117,756 ug*h/mL),
+which a covariate-only model does not produce. The mean individual clearance in
+Table 2 (0.30 mL/h/kg) is also not the clearance of the mean patient: the
+typical patient here has kel x Vd = log(2) / 278 h x 78.9 mL/kg = 0.20 mL/h/kg.
+The 0.30 is a mean of ratios, pulled up by the fast-eliminating cases.
+
+# Assumptions and deviations
+
+* **Typical-value model.** Larrosa-Garcia 2025 fitted each case separately
+  and summarised the estimates (two-stage approach), so there are no
+  population typical values, between-subject variances or residual-error
+  estimates. All parameters are fixed; `addSd` is fixed at zero.
+* **Units of the half-life regression.** Table 3 prints "Proteinuria (Log,
+  g/24 h)" without a logarithm base, and gives no unit for the half-life. The
+  model uses log10 of proteinuria in **mg**/24 h and a half-life in hours,
+  the only reading consistent with the cohort means (see *Units of the
+  half-life equation*) and with the diagnosis-subgroup means. The paper's own
+  cut-off, 2.4 g/24 h, equals the implied geometric mean. The covariate column
+  `UPRO_BL` is in the canonical g/day and is converted in `model()`.
+* **Albumin** is the canonical `ALB` column in g/L, converted to the g/dL the
+  regression was fitted in (`alb_gdL <- ALB * 0.1`).
+* **Covariates are baseline values.** The regression uses the day-1
+  proteinuria and albumin, and the authors note that it does not account for
+  rituximab's effect on these over time (Discussion). The model holds them
+  fixed.
+* **Volume of distribution** is the Table 2 mean of the individual
+  linear-regression estimates (78.9 mL/kg), scaled linearly by body weight as
+  its units imply. Weight did not affect the half-life (Supplemental Digital
+  Content 6, p = 0.253), so it enters only through the volume. The nonlinear-
+  regression estimates in Table 2 (Vd 58.4 mL/kg, t1/2 7.1 days) were not
+  selected by the authors and are not packaged.
+* **Range of validity.** The equation is linear in log10(proteinuria) and in
+  albumin, so it is not bounded. At 0.5 g/24 h and 4.5 g/dL it gives 16.7
+  days, and at 30 g/24 h and 1.5 g/dL 3.7 days. Proteinuria must be above zero. The
+  study covered 35 cases with mean proteinuria 6.1 g/24 h; extrapolation
+  beyond that range is not supported by the source.
+* **Infusion duration** was individualised and not reported; the vignette
+  assumes 4 hours. The model takes any infusion or bolus.
+* **Virtual cohort.** Body weight and albumin are truncated normal draws from
+  the Table 1 means and SDs. Proteinuria is log-normal with the implied
+  geometric mean of 2.39 g/24 h and the Table 1 coefficient of variation. The
+  three covariates are drawn independently, although albumin and proteinuria
+  are negatively correlated in this population.
+* **Covariates screened but not retained** (UACR, sex, age, CRP, anti-drug
+  antibodies, and others in Supplemental Digital Content 6) are documented in
+  the model's `covariatesDataExcluded`. UACR was significant on its own
+  (R^2 = 0.345) but was not retained; 24-hour proteinuria was preferred as the
+  gold-standard measure.
+* No erratum or correction is linked to this article in Europe PMC (checked
+  2026-12-22; the only linked record is the preprint).

@@ -1,0 +1,41 @@
+names:
+- CONMED_FLUCONAZOLE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered fluconazole during the observation interval
+  (typically 200 mg once daily oral), 0 = no concomitant fluconazole. Fluconazole
+  is an FDA index **moderate** CYP3A4 inhibitor and is also a moderate CYP2C9 / CYP2C19
+  inhibitor, so per-model `notes` should record which pathway the source paper attributes
+  the interaction to. Distinct from the class-level [[CONMED_AZOLE]] (any azole antifungal)
+  and from [[CONMED_CYP3A4_INH_MOD]] (any moderate CYP3A4 inhibitor) when a paper
+  singles out fluconazole as the index moderate-inhibitor probe in a dedicated DDI
+  arm. Per-subject time-varying when a DDI study spans on / off fluconazole periods;
+  time-fixed on the on-treatment day of a fixed-sequence DDI arm.
+reference_category: 0 (no concomitant fluconazole).
+source_aliases:
+- alias: fluconazole
+  note: '`fluconazole` -- used in `Jaiswal_2025_dordaviprone.R` (Jaiswal 2025 Figure
+    3 forest plot arm, fluconazole 200 mg once daily).'
+  from: bullet
+example_models:
+- Comisar_2025_rimegepant.R
+- Jaiswal_2025_dordaviprone.R
+- Huth_2019_siponimod.R
+- Jiang_2021_ivosidenib.R
+notes: 'Auto-approved member of the `CONMED_<INN>` family (INN = fluconazole). Sibling
+  of [[CONMED_ITRACONAZOLE]]: the two are registered separately, rather than under
+  a shared azole or CYP3A4-inhibitor class canonical, because dedicated phase 1 DDI
+  programmes commonly run a moderate (fluconazole) and a strong (itraconazole) probe
+  in the same study and estimate distinct effect sizes -- pooling them into one indicator
+  would discard exactly the contrast the DDI arm was designed to measure. Use the
+  class-level [[CONMED_AZOLE]] or [[CONMED_CYP3A4_INH_MOD]] only when the source itself
+  pools. Also a sibling of [[CONMED_ERYTHROMYCIN]], [[CONMED_CIMETIDINE]] and [[CONMED_RIFAMPICIN]],
+  added with the Jaiswal 2025 dordaviprone extraction: fluconazole and erythromycin
+  are both index *moderate* inhibitors but produce measurably different victim exposures
+  there (dordaviprone AUC ratios 2.48 and 2.68 respectively), a second argument for
+  per-drug indicators over a pooled moderate-inhibitor covariate whenever the source
+  reports each arm separately.'
+gloss: canonical for concomitant fluconazole (moderate CYP3A4 inhibitor) coadministration
+  indicator
+section: Concomitant / prior medication

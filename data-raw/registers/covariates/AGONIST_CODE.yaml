@@ -1,0 +1,34 @@
+names:
+- AGONIST_CODE
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Integer 1..4 selecting which vasoactive agonist from the Grzesk 2016
+  Table I CRC panel occupies the agonist slot of the sigmoidal Emax concentration-response
+  model at simulation time. The same compiled model can simulate any of the four agonists
+  by varying AGONIST_CODE per record (or per simulation arm). Mapping (preserved verbatim
+  in `Grzesk_2016_m3M3FBS.R::ini` parameter names): 1 = phenylephrine (PHE; alpha1-adrenergic
+  receptor agonist); 2 = arg-vasopressin (AVP; V1 vasopressin receptor agonist); 3
+  = mastoparan-7 (heterotrimeric G-protein direct activator); 4 = Bay K8644 (L-type
+  voltage-gated calcium channel agonist). Out-of-range values cause every dispatch
+  indicator to evaluate to 0, which zeros the sigmoidal Emax expression rather than
+  throwing an error.'
+reference_category: n/a (every value selects a distinct (EC50, Emax) parameter pair;
+  companion `M3M3FBS_PRESENT` selects within each agonist between the control and
+  +m-3M3FBS sub-pairs).
+example_models: Grzesk_2016_m3M3FBS.R
+notes: Specific scope because the integer-to-agonist mapping is anchored to Grzesk
+  2016 Table I row order. The Grzesk-group sibling papers (Biomed Rep 2 / 2014 pertussis
+  toxin; Mol Med Report 5 / 2012 calcium blockers; Exp Ther Med 4 / 2012; etc.) reuse
+  the same isolated-perfused-tail-artery scaffold with overlapping agonist panels
+  (PHE / AVP / mastoparan-7 are common across the series; the third "channel" probe
+  varies); a future extraction of any of those papers can extend the integer mapping
+  at row 5+ rather than re-introduce a parallel selector canonical. Distinct from
+  `OPIOID_ID` / `ANTAGONIST_ID` (Mann 2022 opioid-binding panel) because the agonists
+  here are not within a single receptor-binding family -- PHE, AVP, mastoparan-7,
+  and Bay K8644 hit four mechanistically distinct contractile pathways (alpha1, V1,
+  G-protein direct, L-type Ca channel), and the model uses agonist-specific (EC50,
+  Emax) pairs rather than a shared binding-kinetic parameter set.
+gloss: canonical for vasoactive-agonist ligand selector in the Grzesk 2016 vascular-reactivity
+  sigmoidal Emax CRC model
+section: Receptor-binding ligand selection and pharmacological-chain inputs
