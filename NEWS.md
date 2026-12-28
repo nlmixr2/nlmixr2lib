@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2015 amphetamine extended-release oral suspension (Dyanavel XR, NDA 208147) population PK models -- sponsor joint d-/l-amphetamine model (`FDA_2015_amphetamine_sponsor`) and FDA reviewer independent d- and l-amphetamine models (`FDA_2015_amphetamine_reviewer_d`, `FDA_2015_amphetamine_reviewer_l`) in healthy adults and children aged 6-12 years with ADHD.
+- Add FDA 2020 venetoclax population PK model (`FDA_2020_venetoclax`, FDA CDER Multi-disciplinary Review for sNDA 208573 S-20/S-21, October 16, 2020) -- sponsor-fitted two-compartment model across 771 adults with acute myeloid leukemia adding Asian race on relative bioavailability and concomitant azacitidine on central volume.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
