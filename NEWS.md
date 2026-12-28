@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Vanhove 2021 THR-149 intravitreal-to-systemic PK models in rabbit and human projection ([doi:10.1007/s10928-021-09773-w](https://doi.org/10.1007/s10928-021-09773-w)) -- New Zealand White rabbits (IVT vitreous, IV plasma, and bilateral IVT-to-plasma PK) and 70 kg adult human projection.
+- Add Gao 2021 PARP inhibitors (olaparib, niraparib, rucaparib) PFS MBMA ([doi:10.3389/fphar.2021.771836](https://doi.org/10.3389/fphar.2021.771836)) -- women with recurrent ovarian cancer receiving maintenance therapy (registers the `prob_pfs` output).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

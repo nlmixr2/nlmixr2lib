@@ -1,0 +1,525 @@
+---
+title: "PARP inhibitors progression-free survival in recurrent ovarian cancer (Gao 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{PARP inhibitors progression-free survival in recurrent ovarian cancer (Gao 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", error = FALSE,
+  fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Gao_2021_parpi_roc_pfs_mbma"))
+```
+
+* Citation: `r mod$reference`
+* Article: <https://doi.org/10.3389/fphar.2021.771836>
+* PMC full text: <https://pmc.ncbi.nlm.nih.gov/articles/PMC8606554/>
+* Supplementary Material (Table S1, Figures S1-S5):
+  <https://www.frontiersin.org/articles/10.3389/fphar.2021.771836/full#supplementary-material>
+* Description: `r mod$description`
+
+# Population
+
+The analysis pooled study-arm-level progression-free survival (PFS) Kaplan-Meier
+curves from published randomised controlled trials of FDA-approved PARP
+inhibitors (olaparib, niraparib, and rucaparib) as maintenance therapy in
+patients with recurrent ovarian cancer (ROC). A systematic search of PubMed,
+EMBASE, and the Cochrane Library through 6 February 2020 screened 922 records,
+reviewed 206 full-text articles, and retained **8 randomised trials** (Kaye
+2012, Ledermann 2014 [Study 19], Oza 2015 [Study 41], Mirza 2016 [NOVA],
+Coleman 2017 [ARIEL3], Pujade-Lauraine 2017 [SOLO2], Mirza 2019 [AVANOVA2], and
+Liu 2019), comprising **16 treatment arms** and **1,169 patients** (Gao 2021
+Results, Table 1, Supplementary Table S1, and Supplementary Figure S5).
+
+Baseline demographics across the 16 arms (Gao 2021 Table 1): all patients were
+adult women with recurrent ovarian cancer, with arm median ages ranging from
+53.5 to 67.0 years (overall median 58.1 years). Across biomarker strata, 669
+patients (9 arms) had BRCA mutations (BRCAm), 100 (3 arms) were BRCA wild-type
+(BRCAwt), and 400 (4 arms) were HRD-positive (HRDp). Median ECOG performance
+status across arms was 70.0% ECOG 0 (range 50.0-84.0%) and 28.0% ECOG 1 (range
+15.0-40.6%). Most patients had platinum-sensitive ROC (1,105 patients) and 64
+(two arms of Kaye 2012) had partially platinum-resistant ROC. By treatment
+regimen, 1,077 patients received PARPi monotherapy and 92 received PARPi
+combination therapy (with cediranib, bevacizumab, or chemotherapy). Per Results
+text, 501 patients received olaparib (400-800 mg/day), 302 received niraparib
+(300 mg QD), and 366 received rucaparib (1,200 mg/day); dose did not enter the
+model.
+
+The same summary is stored programmatically in the model's `population`
+metadata (`readModelDb("Gao_2021_parpi_roc_pfs_mbma")()$population`).
+
+# Source trace
+
+Every `ini()` parameter in
+`inst/modeldb/therapeuticArea/oncology/Gao_2021_parpi_roc_pfs_mbma.R` carries
+an in-file comment pointing to its source table or equation. The table below
+collects all equations and parameters in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Log-normal hazard `h(t)` and survivor `S(t) = 1 - Phi((ln(t) - mu)/sigma)` | n/a | Methods "Model Building", Eqs. 4 and 5 |
+| Inter-study variability `P_i = P_pop * exp(eta_i)` | n/a | Methods "Model Building", Eq. 6 |
+| Binomial-SE-weighted combined residual error | n/a | Methods "Model Building", Eqs. 7 and 8 |
+| Categorical covariate model `mu_pop = 2.96 * (1 + theta_Combo)` | n/a | Methods Eq. 10; Results "Model Establishment", Eq. 11 |
+| `lsigma_pfs` (`sigma`, log-normal scale) | `log(0.999)` | Table 2, row `sigma` = 0.999 (SE 4.1%, bootstrap median 0.997, 95% CI 0.921-1.083) |
+| `lmu_pfs` (`mu`, combination therapy reference) | `log(2.96)` | Table 2, row `mu` = 2.96 (SE 3.4%, bootstrap median 2.96, 95% CI 2.68-3.19) and Eq. 11 |
+| `e_mono_mu_pfs` (`theta_Combo`, monotherapy shift) | `-0.215` | Table 2, row `Combo on mu` = -0.215 (SE 22.3%, bootstrap median -0.213) and Eq. 11 |
+| `eta_study_lsigma_pfs` (between-study variance on `log(sigma)`) | `0.142^2 = 0.020164` | Table 2, row `eta(sigma)` = 0.142 (SE 15.0%, bootstrap 0.134, 95% CI 0.070-0.171); SD scale verified against Figure S4 |
+| `eta_study_lmu_pfs` (between-study variance on `log(mu)`) | `0.159^2 = 0.025281` | Table 2, row `eta(mu)` = 0.159 (SE 11.5%, bootstrap 0.150, 95% CI 0.104-0.186); SD scale verified against Figure S4 |
+| `addSd` (unit-SE additive residual SD multiplier) | `1.241` | Table 2, row `eps(add)` = 1.241 (SE 20.4%, bootstrap 1.200, 95% CI 0.456-1.694) |
+| `propSd` (unit-SE proportional residual SD multiplier) | `0.429` | Table 2, row `eps(pop)` [typo for `prop`] = 0.429 (SE 26.5%, bootstrap 0.432, 95% CI 0.269-0.715) |
+| Time unit = month | n/a | Figures 1, 2, S3, S4, S5 (`Time (mon)` / `Time (month)`) and Table 3 |
+| Study population and demographics | n/a | Results, Table 1, and Supplementary Table S1 |
+
+The chunk below checks every tabulated parameter in `mod` against Table 2 so
+any transcription error fails the render.
+
+```{r check-ini}
+theta <- mod$theta
+published_theta <- c(
+  lsigma_pfs    = log(0.999),
+  lmu_pfs       = log(2.96),
+  e_mono_mu_pfs = -0.215,
+  addSd         = 1.241,
+  propSd        = 0.429
+)
+stopifnot(
+  setequal(names(theta), names(published_theta)),
+  isTRUE(all.equal(theta[names(published_theta)], published_theta, tolerance = 1e-12))
+)
+
+published_omega <- c(
+  eta_study_lsigma_pfs = 0.142^2,
+  eta_study_lmu_pfs    = 0.159^2
+)
+stopifnot(
+  isTRUE(all.equal(
+    diag(mod$omega)[names(published_omega)],
+    published_omega,
+    tolerance = 1e-12
+  ))
+)
+```
+
+# Structural model
+
+Four candidate parametric hazard functions (exponential, Gompertz, Weibull, and
+log-normal; Eqs. 1-4) were evaluated in NONMEM 7.3 (FOCE). The log-normal
+hazard function was selected on OFV and parameter precision:
+
+$$h(t) = \frac{(\sigma t \sqrt{2\pi})^{-1} \exp\!\left(-\tfrac{1}{2} Z^2\right)}{1 - \Phi(Z)},
+\qquad Z = \frac{\ln t - \mu}{\sigma},$$
+
+whose exact survivor function $S(t) = \exp\!\left(-\int_0^t h(u)\,du\right)$ is
+
+$$S(t) = 1 - \Phi\!\left(\frac{\ln t - \mu}{\sigma}\right),$$
+
+with median PFS time $t_{\text{med}} = \exp(\mu)$ in months. Therapy type
+(monotherapy versus combination therapy) was the only covariate retained by
+forward inclusion ($p < 0.1$) and backward elimination ($p < 0.05$), entering
+proportionally on $\mu$ (Eq. 11):
+
+$$\mu_{\text{pop}} = 2.96 \times \left(1 - 0.215 \cdot \mathrm{CONMED\_ANTINEO\_NONE}\right),$$
+
+where `CONMED_ANTINEO_NONE = 0` denotes PARPi combination therapy (reference)
+and `CONMED_ANTINEO_NONE = 1` denotes PARPi monotherapy. Between-study random
+effects act exponentially on both $\sigma$ and $\mu$ (Eq. 6), and the combined
+additive plus proportional residual error is scaled by the arm's binomial
+standard error $\mathrm{SE} = \sqrt{S(t)(1 - S(t)) / N_{\mathrm{ARM}}}$
+(Eqs. 7-8).
+
+```{r covariates}
+mod$covariates
+```
+
+# Validation
+
+There is no PKNCA section in this vignette: this is an aggregate-level
+time-to-event MBMA with no drug concentration, no dose event, and no PK
+compartment, so `Cmax`, `AUC`, and PK half-life are undefined. Instead, the
+chunks below verify the implementation through closed-form agreement,
+survivor-function and hazard-integral identities, probit linearisation,
+typical-value median PFS checks, and replication of Supplementary Figure S4 and
+Figure 1.
+
+## Closed-form, survivor, and probit-linearisation gates
+
+The chunk below simulates 200 virtual study arms (100 monotherapy, 100
+combination therapy, with disjoint subject IDs) over 0-60 months, joins the
+realised between-study etas back from `sim$params`, and verifies exact
+agreement with independent R formulas for `prob_pfs`, `median_pfs`,
+`hazard_pfs`, and `cumhazard_pfs`.
+
+```{r closed-form-gate}
+rxode2::rxSetSeed(20261226)
+
+n_per_arm <- 100L
+grid_t <- seq(0, 60, by = 1)
+
+make_arms <- function(n, mono_flag, label, n_arm = 73L, id_offset = 0L) {
+  tibble(
+    id                  = id_offset + seq_len(n),
+    CONMED_ANTINEO_NONE = as.numeric(mono_flag),
+    N_ARM               = as.numeric(n_arm),
+    regimen             = label
+  ) |>
+    tidyr::expand_grid(time = grid_t) |>
+    mutate(evid = 0L)
+}
+
+events <- bind_rows(
+  make_arms(n_per_arm, mono_flag = 1, label = "Monotherapy", id_offset = 0L),
+  make_arms(n_per_arm, mono_flag = 0, label = "Combination therapy", id_offset = n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+
+sim <- rxode2::rxSolve(
+  mod, events = events,
+  keep = c("regimen", "CONMED_ANTINEO_NONE", "N_ARM")
+)
+
+etas <- as.data.frame(sim$params)[, c("id", "eta_study_lsigma_pfs", "eta_study_lmu_pfs")]
+etas$id <- as.integer(as.character(etas$id))
+
+closed <- as.data.frame(sim) |>
+  mutate(id = as.integer(id)) |>
+  left_join(etas, by = "id") |>
+  mutate(
+    sigma_ref  = 0.999 * exp(eta_study_lsigma_pfs),
+    mu_ref     = 2.96 * exp(eta_study_lmu_pfs) * (1 - 0.215 * CONMED_ANTINEO_NONE),
+    tmed_ref   = exp(mu_ref),
+    t_pos      = time + 1e-6,
+    z_ref      = (log(t_pos) - mu_ref) / sigma_ref,
+    prob_ref   = 1 - pnorm(z_ref),
+    pdf_ref    = dnorm(z_ref) / (t_pos * sigma_ref),
+    haz_ref    = pdf_ref / (prob_ref + 1e-30),
+    cumhaz_ref = -log(prob_ref + 1e-30)
+  )
+
+stopifnot(
+  nrow(closed) == 2L * n_per_arm * length(grid_t),
+  !anyNA(closed[, c("sigma_pfs", "mu_pfs", "median_pfs", "prob_pfs", "hazard_pfs", "cumhazard_pfs")]),
+  max(abs(closed$sigma_pfs - closed$sigma_ref)) < 1e-12,
+  max(abs(closed$mu_pfs - closed$mu_ref)) < 1e-12,
+  max(abs(closed$median_pfs - closed$tmed_ref)) < 1e-10,
+  max(abs(closed$prob_pfs - closed$prob_ref)) < 1e-12,
+  max(abs(closed$hazard_pfs - closed$haz_ref)) < 1e-12,
+  max(abs(closed$cumhazard_pfs - closed$cumhaz_ref)) < 1e-10
+)
+
+# Survivor properties: S(0) == 1, bounded in (0, 1], strictly decreasing in t.
+mono_check <- closed |>
+  arrange(id, time) |>
+  group_by(id) |>
+  summarise(max_step = max(diff(prob_pfs)), .groups = "drop")
+
+stopifnot(
+  max(abs(closed$prob_pfs[closed$time == 0] - 1)) < 1e-12,
+  all(closed$prob_pfs > 0),
+  all(closed$prob_pfs <= 1),
+  nrow(mono_check) == 2L * n_per_arm,
+  all(mono_check$max_step < 0)
+)
+
+# Probit linearisation: qnorm(1 - S(t)) = (log(t) - mu) / sigma for t > 0.
+probit_check <- closed |>
+  filter(time > 0) |>
+  group_by(id) |>
+  summarise(
+    slope = coef(lm(qnorm(1 - prob_pfs) ~ log(time)))[[2]],
+    intercept = coef(lm(qnorm(1 - prob_pfs) ~ log(time)))[[1]],
+    sigma_pfs = first(sigma_pfs),
+    mu_pfs = first(mu_pfs),
+    .groups = "drop"
+  )
+
+stopifnot(
+  nrow(probit_check) == 2L * n_per_arm,
+  max(abs(probit_check$slope - 1 / probit_check$sigma_pfs)) < 1e-5,
+  max(abs(probit_check$intercept + probit_check$mu_pfs / probit_check$sigma_pfs)) < 1e-4
+)
+
+c(
+  max_prob_err   = max(abs(closed$prob_pfs - closed$prob_ref)),
+  max_probit_err = max(abs(probit_check$slope - 1 / probit_check$sigma_pfs))
+)
+```
+
+## Typical-value predictions and hazard-integral identity
+
+Zeroing out the between-study random effects (`rxode2::zeroRe(mod)`) yields the
+population typical curves directly from Table 2 and Eq. 11. The chunk below
+verifies that:
+
+1. `prob_pfs` crosses `0.5` at `t = median_pfs` for both monotherapy (10.21
+   months) and combination therapy (19.30 months);
+2. numerical integration of the instantaneous hazard `hazard_pfs` (Eq. 4) from
+   0 to $t$ reproduces `cumhazard_pfs = -log(prob_pfs)` (Eq. 5); and
+3. the typical curves match the green median dashed lines of Supplementary
+   Figure S4 at 10, 20, 30, and 60 months.
+
+```{r typical-gate}
+tv <- rxode2::zeroRe(mod)
+
+ev_tv <- bind_rows(
+  tibble(id = 1L, time = c(0, 10, exp(2.96 * (1 - 0.215)), 20, 30, 60),
+         evid = 0L, CONMED_ANTINEO_NONE = 1, N_ARM = 73, regimen = "Monotherapy"),
+  tibble(id = 2L, time = c(0, 10, exp(2.96), 20, 30, 60),
+         evid = 0L, CONMED_ANTINEO_NONE = 0, N_ARM = 73, regimen = "Combination therapy")
+)
+
+sim_tv <- rxode2::rxSolve(tv, ev_tv, keep = c("regimen", "CONMED_ANTINEO_NONE")) |>
+  as.data.frame()
+
+tmed_mono  <- unique(sim_tv$median_pfs[sim_tv$regimen == "Monotherapy"])
+tmed_combo <- unique(sim_tv$median_pfs[sim_tv$regimen == "Combination therapy"])
+
+p_at_med_mono <- sim_tv$prob_pfs[
+  sim_tv$regimen == "Monotherapy" & abs(sim_tv$time - tmed_mono) < 1e-6
+]
+p_at_med_combo <- sim_tv$prob_pfs[
+  sim_tv$regimen == "Combination therapy" & abs(sim_tv$time - tmed_combo) < 1e-6
+]
+
+# Verify Eq. 5 numerically: int_0^t h(u) du == -log(S(t)) at t = 20 months.
+h_fn <- function(u, mu, sig) {
+  z <- (log(u) - mu) / sig
+  dnorm(z) / (u * sig * (1 - pnorm(z)))
+}
+H_int_mono  <- integrate(h_fn, lower = 1e-9, upper = 20, mu = 2.96 * 0.785, sig = 0.999)$value
+H_int_combo <- integrate(h_fn, lower = 1e-9, upper = 20, mu = 2.96,         sig = 0.999)$value
+H_mod_mono  <- sim_tv$cumhazard_pfs[sim_tv$regimen == "Monotherapy" & sim_tv$time == 20]
+H_mod_combo <- sim_tv$cumhazard_pfs[sim_tv$regimen == "Combination therapy" & sim_tv$time == 20]
+
+stopifnot(
+  length(p_at_med_mono) == 1L,
+  length(p_at_med_combo) == 1L,
+  abs(tmed_mono - exp(2.96 * 0.785)) < 1e-8,
+  abs(tmed_combo - exp(2.96)) < 1e-8,
+  abs(p_at_med_mono - 0.5) < 1e-6,
+  abs(p_at_med_combo - 0.5) < 1e-6,
+  abs(H_int_mono - H_mod_mono) < 1e-6,
+  abs(H_int_combo - H_mod_combo) < 1e-6,
+  abs((tmed_combo / tmed_mono) - exp(2.96 * 0.215)) < 1e-8
+)
+
+tv_summary <- sim_tv |>
+  filter(time %in% c(10, 20, 30, 60)) |>
+  select(regimen, time, prob_pfs, hazard_pfs, median_pfs)
+
+tv_summary |>
+  dplyr::rename(
+    "Regimen" = regimen,
+    "Time (month)" = time,
+    "Typical PFS S(t)" = prob_pfs,
+    "Hazard h(t) (1/month)" = hazard_pfs,
+    "Typical median PFS (month)" = median_pfs
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Typical-value NONMEM final-model predictions (Table 2, Eq. 11) matching Supplementary Figure S4."
+  )
+```
+
+## Replication of Supplementary Figure S4 (VPC of the final model)
+
+Supplementary Figure S4 of Gao 2021 shows the visual predictive check (VPC) of
+the final NONMEM model stratified by monotherapy and combination therapy,
+plotting the predicted median (green dashed line) and 95% prediction interval
+(2.5th to 97.5th percentiles) over 0-60 months. Original digitised trial
+observations are not publicly available; the figure below reproduces the
+model's 95% between-study prediction band and median across 200 simulated study
+arms per regimen (`n = 200` per arm).
+
+```{r figure-s4-vpc, fig.height = 4.5}
+rxode2::rxSetSeed(20261226)
+
+n_vpc <- 200L
+vpc_grid <- seq(0, 60, by = 1)
+vpc_events <- bind_rows(
+  make_arms(n_vpc, mono_flag = 1, label = "Monotherapy", id_offset = 0L),
+  make_arms(n_vpc, mono_flag = 0, label = "Combination therapy", id_offset = n_vpc)
+) |>
+  filter(time %in% vpc_grid)
+
+stopifnot(!anyDuplicated(unique(vpc_events[, c("id", "time", "evid")])))
+
+vpc_sim <- rxode2::rxSolve(
+  mod, events = vpc_events,
+  keep = c("regimen", "CONMED_ANTINEO_NONE")
+) |>
+  as.data.frame()
+
+vpc_q <- vpc_sim |>
+  group_by(regimen, time) |>
+  summarise(
+    p025 = quantile(prob_pfs, 0.025),
+    p50  = quantile(prob_pfs, 0.500),
+    p975 = quantile(prob_pfs, 0.975),
+    .groups = "drop"
+  ) |>
+  mutate(regimen = factor(regimen, levels = c("Monotherapy", "Combination therapy")))
+
+# Structural properties of the simulated VPC (thread-count independent).
+stopifnot(
+  nrow(vpc_q) == 2L * length(vpc_grid),
+  all(vpc_q$p50 >= vpc_q$p025),
+  all(vpc_q$p50 <= vpc_q$p975),
+  all(vpc_q$p50[vpc_q$regimen == "Combination therapy" & vpc_q$time %in% c(10, 20, 30)] >
+      vpc_q$p50[vpc_q$regimen == "Monotherapy" & vpc_q$time %in% c(10, 20, 30)])
+)
+
+ggplot(vpc_q, aes(x = time)) +
+  geom_ribbon(aes(ymin = p025, ymax = p975), fill = "grey70", alpha = 0.45) +
+  geom_line(aes(y = p50), colour = "forestgreen", linetype = "dashed", linewidth = 0.9) +
+  geom_line(aes(y = p025), colour = "grey45", linewidth = 0.5) +
+  geom_line(aes(y = p975), colour = "grey45", linewidth = 0.5) +
+  facet_wrap(~regimen) +
+  coord_cartesian(xlim = c(0, 60), ylim = c(0, 1)) +
+  labs(
+    x = "Time (month)",
+    y = "PFS",
+    title = "Supplementary Figure S4 -- VPC of the final model",
+    caption = "Replicates Supplementary Figure S4 of Gao 2021: model-predicted median (green dashed) and 95% between-study prediction band (2.5th-97.5th percentiles, 200 simulated arms per regimen). Observed trial points are not publicly available."
+  ) +
+  theme_bw()
+```
+
+## Replication of Figure 1 layout (Monotherapy vs Combination therapy)
+
+Figure 1 of Gao 2021 compares typical PFS curves for monotherapy and
+combination therapy on a single panel with 90% confidence bands. As noted in
+*Assumptions and deviations* below, the paper generated Figure 1 (median PFS
+8.5 and 16.0 months) and Figure 2 / Table 3 by pooling per-arm post-hoc EBEs in
+a second-stage single-arm random-effects meta-analysis, rather than directly
+from the NONMEM population typical parameters of Table 2 (which give median PFS
+10.21 and 19.30 months, matching Supplementary Figure S4). The ratio between
+combination therapy and monotherapy is identical in both (`19.30 / 10.21 =
+1.89` vs `16.0 / 8.5 = 1.88`). The figure below overlays the final NONMEM
+model's typical-value curves and 90% between-study bands (5th-95th percentiles)
+in the layout of Figure 1.
+
+```{r figure-1-overlay, fig.height = 4.5}
+fig1_q <- vpc_sim |>
+  group_by(regimen, time) |>
+  summarise(
+    p05 = quantile(prob_pfs, 0.05),
+    p50 = quantile(prob_pfs, 0.50),
+    p95 = quantile(prob_pfs, 0.95),
+    .groups = "drop"
+  )
+
+ev_tv_dense <- bind_rows(
+  tibble(id = 1L, time = vpc_grid, evid = 0L, CONMED_ANTINEO_NONE = 1, N_ARM = 73, regimen = "Monotherapy"),
+  tibble(id = 2L, time = vpc_grid, evid = 0L, CONMED_ANTINEO_NONE = 0, N_ARM = 73, regimen = "Combination therapy")
+)
+tv_dense <- rxode2::rxSolve(tv, ev_tv_dense, keep = c("regimen")) |>
+  as.data.frame()
+
+ggplot(fig1_q, aes(x = time, fill = regimen, colour = regimen)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25, colour = NA) +
+  geom_line(data = tv_dense, aes(y = prob_pfs), linetype = "dashed", linewidth = 0.9) +
+  coord_cartesian(xlim = c(0, 60), ylim = c(0, 1)) +
+  labs(
+    x = "Time (month)",
+    y = "PFS",
+    colour = "Regimen",
+    fill = "Regimen",
+    title = "Figure 1 layout -- Monotherapy vs Combination therapy PFS",
+    caption = "Replicates the layout of Figure 1 of Gao 2021 using the final NONMEM model (Table 2, Eq. 11): typical-value curves (dashed; median PFS 10.2 and 19.3 months) and 90% between-study bands (shaded)."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Simulation scope is study-arm level.** This is an aggregate-data MBMA fitted
+  to digitised arm-level Kaplan-Meier curves. Both random effects
+  (`eta_study_lsigma_pfs`, `eta_study_lmu_pfs`) represent **between-study**
+  variability, not between-subject variability. A single simulated `id`
+  represents one trial arm, not an individual patient.
+* **Scale of Table 2 variability parameters (`eta` and `eps`).** Gao 2021
+  Table 2 tabulates `eta(sigma) = 0.142 (15.0%)`, `eta(mu) = 0.159 (11.5%)`,
+  `eps(add) = 1.241 (20.4%)`, and `eps(pop) = 0.429 (26.5%)` without stating
+  whether the printed values are standard deviations or variances. Two
+  independent checks establish that the Table 2 values are **standard
+  deviations**:
+  1. Reading `0.142` and `0.159` as variances (`SD = 0.377` and `0.399`) under
+     Eq. 6 (`P_i = P_pop * exp(eta_i)`) yields a monotherapy 95% VPC band of
+     `[0.06, 1.00]` at 10 months and `[0.00, 0.83]` at 60 months, which is
+     ruled out by Supplementary Figure S4 (`[0.32, 0.75]` at 10 months and
+     `[0.01, 0.14]` at 60 months). Reading them as SDs (`omega^2 = 0.142^2 =
+     0.020164` and `0.159^2 = 0.025281`) matches Supplementary Figure S4.
+  2. With 16 arms (`df = 15`), the theoretical minimum RSE of a variance
+     estimate is `sqrt(2 / 15) = 36.5%`, whereas the RSE of an SD is half that
+     (`18.3%`), consistent with Table 2's reported `15.0%` and `11.5%`.
+  By consistency within the same Table 2 block, `addSd = 1.241` and `propSd =
+  0.429` are likewise encoded as SD multipliers on `SE_arm`.
+* **Binomial standard error evaluated at predicted `prob_pfs`.** Eq. 8 defines
+  `SE_ji = sqrt(Obs_ji * (1 - Obs_ji) / N_i)` using observed PFS. For forward
+  simulation without observed data, `model()` evaluates `se_arm =
+  sqrt(max(prob_pfs * (1 - prob_pfs), 0) / N_ARM)`, following the established
+  library MBMA convention (`He_2021_psoriasis_pasi75_mbma`,
+  `Yu_2022_crohns_cdai150_mbma`).
+* **NONMEM population typical curves (Supplementary Figure S4) vs second-stage
+  meta-analysis curves (Figures 1-2 and Table 3).** In Methods "Model
+  Simulation", Gao 2021 pooled each arm's post-hoc EBEs via a single-arm
+  random-effects meta-analysis in R to generate subgroup curves (Figure 2,
+  Table 3) and the pooled monotherapy/combination medians in Figure 1 (8.5 and
+  16.0 months, with higher tail survival at 60 months). The packaged model
+  faithfully implements the published NONMEM final model (Table 2, Eq. 11),
+  whose typical medians are 10.21 and 19.30 months and whose curves reproduce
+  Supplementary Figure S4 directly; the individual-arm EBEs are not published,
+  so the second-stage subgroup meta-analyses of Figure 2 / Table 3 cannot be
+  reconstructed from the paper alone.
+* **Small time-zero offset (`t + 1e-6`).** Adding `1e-6` months keeps `log(t)`
+  finite at `t = 0`, where `prob_pfs` evaluates to 1 to machine precision while
+  shifting `t >= 1` month by less than `1e-6`.
+* **Sensitivity analysis excluded.** Table 2's right-hand column reports a
+  sensitivity analysis deleting the four open-label trials (`sigma = 1.030`,
+  `mu = 3.48`, `Combo on mu = -0.265`). Per library policy, robustness checks
+  not selected as the final model are excluded from extraction.
+* **Screened-and-excluded covariates.** Age, ECOG 0/1 percentages, biomarker
+  status (BRCAm/BRCAwt/HRDp), platinum sensitivity, trial blinding, and
+  individual PARPi agent were screened and not retained in the final NONMEM
+  model; all are documented in `covariatesDataExcluded`.
+
+# Errata
+
+* **Table 2 residual label typo.** The last row of Table 2 prints `eps(pop)`
+  (0.429, SE 26.5%) for the proportional residual error term `eps(prop)`
+  defined in Methods ("proportional residual and added residual errors",
+  Eq. 7). Encoded here as `propSd = 0.429`.
+* **Table 2 bootstrap upper CI sign.** Table 2 prints the bootstrap 95% CI for
+  `Combo on mu` (-0.215, SE 22.3%) as `-0.302~0.108`. Because `SE = 0.215 *
+  0.223 = 0.048` gives a symmetric normal-approximation 95% CI of
+  `[-0.309, -0.121]` and the covariate passed backward elimination at
+  `p < 0.05`, the upper bound `0.108` almost certainly lost a minus sign in
+  typesetting (`-0.108`). The point estimate `-0.215` is unaffected.
+* **Internal patient-count discrepancies in Gao 2021.** Results "Characteristics
+  of the Included Studies" states combination therapy comprised 21 bevacizumab,
+  43 cediranib, and 28 chemotherapy patients (sum = 92), whereas Results "Model
+  Simulation" states 28 bevacizumab, 44 cediranib, and 20 chemotherapy patients
+  (sum = 92; Supplementary Table S1 lists 44 patients in Liu 2019 cediranib
+  combination and 20 BRCAm patients in Oza 2015 Study 41). In addition, Table 1
+  drug-treatment rows sum to 501 olaparib, 294 rucaparib (text states 366), and
+  372 niraparib (text states 302), totalling 1,167 across drugs versus 1,169 in
+  the Sample size row. None of these demographic counts enters the final model
+  equations.
+* **Published errata check.** No correction or corrigendum notice was found in
+  the article's PMC archival metadata as of 2026-12-26 (an online check of the
+  publisher's landing page was not possible in the offline build environment).
