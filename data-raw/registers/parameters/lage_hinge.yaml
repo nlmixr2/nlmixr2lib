@@ -1,0 +1,10 @@
+names:
+- lage_hinge
+type: paper-named-param
+role: Log-transformed age breakpoint of a piecewise age covariate relationship.
+example_models:
+- Abe_2009_linezolid.R
+- Galileya_2023_isoniazid.R
+- Storset_2024_risperidone.R
+gloss: canonical log-transformed age breakpoint of a piecewise age covariate relationship
+section: Paper-named mechanistic parameters

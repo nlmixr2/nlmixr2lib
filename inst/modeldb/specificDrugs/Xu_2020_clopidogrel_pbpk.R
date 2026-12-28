@@ -58,6 +58,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     "wall_colon_h4",
     "aggregation"
   )
+  paper_specific_parameters <- c("pbsf")
 
   covariateData <- list(
     CYP2C19_UM = list(
@@ -343,7 +344,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     q_skin_min <- fixed(0.21);    label("Skin blood flow (L/min)")                   # Table 1 Skin
     q_kidney_min <- fixed(0.89);  label("Kidney blood flow (L/min)")                 # Table 1 Kidney
     q_spleen_min <- fixed(0.16);  label("Spleen blood flow (L/min)")                 # Table 1 Spleen
-    q_ha_min <- fixed(0.42);      label("Hepatic-artery blood flow Qliv (L/min)")    # Table 1 Liver (Qliv of Eq 11)
+    q_hepatic_artery_min <- fixed(0.42);      label("Hepatic-artery blood flow Qliv (L/min)")    # Table 1 Liver (Qliv of Eq 11)
     q_other_min <- fixed(0.68);   label("Rest-of-body blood flow (L/min)")           # Table 1 ROB
     q_wall_stomach_min <- fixed(0.13);  label("Stomach wall blood flow (L/min)")     # Table 1 Stomach
     q_wall_duodenum_min <- fixed(0.08); label("Duodenum wall blood flow (L/min)")    # Table 1 Duodenum
@@ -354,7 +355,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
 
     # ---- Clopidogrel physicochemistry and Kt/p (Table 2, 'CLOP') ----------
     fu <- fixed(0.02);     label("Clopidogrel fraction unbound in plasma (unitless)")          # Table 2 fup
-    bp <- fixed(0.57);     label("Clopidogrel blood-to-plasma ratio Rbp (unitless)")           # Table 2 Rbp
+    bpr <- fixed(0.57);     label("Clopidogrel blood-to-plasma ratio Rbp (unitless)")           # Table 2 Rbp
     fumic <- fixed(0.015); label("Clopidogrel fraction unbound in hepatic microsomes (unitless)") # Table 2 fumic
     fu_gut <- fixed(0.02); label("Clopidogrel fraction unbound in gut wall fugut (unitless)")   # Methods 'In gut lumen': fugut 0.02
     lkp_adipose <- fixed(log(6.634)); label("Clopidogrel adipose:plasma partition coefficient (unitless)") # Table 2 Adipose
@@ -371,7 +372,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
 
     # ---- 2-oxo-clopidogrel (Table 2, '2-oxo-CLOP') ------------------------
     fu_oxoclop <- fixed(0.0742);   label("2-oxo-clopidogrel fraction unbound in plasma (unitless)")    # Table 2 fup
-    bp_oxoclop <- fixed(0.68);     label("2-oxo-clopidogrel blood-to-plasma ratio (unitless)")         # Table 2 Rbp
+    bpr_oxoclop <- fixed(0.68);     label("2-oxo-clopidogrel blood-to-plasma ratio (unitless)")         # Table 2 Rbp
     fumic_oxoclop <- fixed(0.180); label("2-oxo-clopidogrel fraction unbound in microsomes (unitless)") # Table 2 fumic
     lkp_adipose_oxoclop <- fixed(log(0.151)); label("2-oxo-clopidogrel adipose Kt/p (unitless)") # Table 2 Adipose
     lkp_brain_oxoclop <- fixed(log(8.784));   label("2-oxo-clopidogrel brain Kt/p (unitless)")   # Table 2 Brain
@@ -387,7 +388,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
 
     # ---- CLOP-AM, the H4 active thiol (Table 2, 'CLOP-AM') ----------------
     fu_h4 <- fixed(0.0791); label("CLOP-AM fraction unbound in plasma (unitless)") # Table 2 fup
-    bp_h4 <- fixed(0.58);   label("CLOP-AM blood-to-plasma ratio (unitless)")      # Table 2 Rbp
+    bpr_h4 <- fixed(0.58);   label("CLOP-AM blood-to-plasma ratio (unitless)")      # Table 2 Rbp
     lkp_adipose_h4 <- fixed(log(0.098)); label("CLOP-AM adipose Kt/p (unitless)") # Table 2 Adipose
     lkp_brain_h4 <- fixed(log(3.544));   label("CLOP-AM brain Kt/p (unitless)")   # Table 2 Brain
     lkp_gut_h4 <- fixed(log(1.811));     label("CLOP-AM gut Kt/p (unitless)")     # Table 2 Gut
@@ -493,7 +494,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     q_skin <- 60 * q_skin_min * fq
     q_kidney <- 60 * q_kidney_min * fq
     q_spleen <- 60 * q_spleen_min * fq
-    q_ha <- 60 * q_ha_min * fq
+    q_ha <- 60 * q_hepatic_artery_min * fq
     q_other <- 60 * q_other_min * fq
     q_wall_stomach <- 60 * q_wall_stomach_min * fq
     q_wall_duodenum <- 60 * q_wall_duodenum_min * fq
@@ -530,19 +531,19 @@ Xu_2020_clopidogrel_pbpk <- function() {
     # All states are amounts in mg and concentrations in mg/L. The
     # venous-equivalent concentration leaving tissue t is C_t / Kt/b.
     # ---- clopidogrel: tissue-to-blood partition coefficients Kt/b = Kt/p / Rbp ----
-    kb_lung <- exp(lkp_lung) / bp
-    kb_heart <- exp(lkp_heart) / bp
-    kb_brain <- exp(lkp_brain) / bp
-    kb_muscle <- exp(lkp_muscle) / bp
-    kb_adipose <- exp(lkp_adipose) / bp
-    kb_skin <- exp(lkp_skin) / bp
-    kb_kidney <- exp(lkp_kidney) / bp
-    kb_spleen <- exp(lkp_spleen) / bp
-    kb_liver <- exp(lkp_liver) / bp
-    kb_other <- exp(lkp_other) / bp
-    kb_gut <- exp(lkp_gut) / bp
+    kb_lung <- exp(lkp_lung) / bpr
+    kb_heart <- exp(lkp_heart) / bpr
+    kb_brain <- exp(lkp_brain) / bpr
+    kb_muscle <- exp(lkp_muscle) / bpr
+    kb_adipose <- exp(lkp_adipose) / bpr
+    kb_skin <- exp(lkp_skin) / bpr
+    kb_kidney <- exp(lkp_kidney) / bpr
+    kb_spleen <- exp(lkp_spleen) / bpr
+    kb_liver <- exp(lkp_liver) / bpr
+    kb_other <- exp(lkp_other) / bpr
+    kb_gut <- exp(lkp_gut) / bpr
     kb_stomach <- kb_gut # stomach-wall Kt/p not printed; the gut value is assumed
-    fub <- fu / bp
+    fub <- fu / bpr
 
     c_arterial <- arterial / v_arterial
     c_venous <- venous / v_venous
@@ -570,19 +571,19 @@ Xu_2020_clopidogrel_pbpk <- function() {
     cu_liver <- cv_liver * fub
 
     # ---- 2-oxo-clopidogrel: tissue-to-blood partition coefficients Kt/b = Kt/p / Rbp ----
-    kb_lung_oxoclop <- exp(lkp_lung_oxoclop) / bp_oxoclop
-    kb_heart_oxoclop <- exp(lkp_heart_oxoclop) / bp_oxoclop
-    kb_brain_oxoclop <- exp(lkp_brain_oxoclop) / bp_oxoclop
-    kb_muscle_oxoclop <- exp(lkp_muscle_oxoclop) / bp_oxoclop
-    kb_adipose_oxoclop <- exp(lkp_adipose_oxoclop) / bp_oxoclop
-    kb_skin_oxoclop <- exp(lkp_skin_oxoclop) / bp_oxoclop
-    kb_kidney_oxoclop <- exp(lkp_kidney_oxoclop) / bp_oxoclop
-    kb_spleen_oxoclop <- exp(lkp_spleen_oxoclop) / bp_oxoclop
-    kb_liver_oxoclop <- exp(lkp_liver_oxoclop) / bp_oxoclop
-    kb_other_oxoclop <- exp(lkp_other_oxoclop) / bp_oxoclop
-    kb_gut_oxoclop <- exp(lkp_gut_oxoclop) / bp_oxoclop
+    kb_lung_oxoclop <- exp(lkp_lung_oxoclop) / bpr_oxoclop
+    kb_heart_oxoclop <- exp(lkp_heart_oxoclop) / bpr_oxoclop
+    kb_brain_oxoclop <- exp(lkp_brain_oxoclop) / bpr_oxoclop
+    kb_muscle_oxoclop <- exp(lkp_muscle_oxoclop) / bpr_oxoclop
+    kb_adipose_oxoclop <- exp(lkp_adipose_oxoclop) / bpr_oxoclop
+    kb_skin_oxoclop <- exp(lkp_skin_oxoclop) / bpr_oxoclop
+    kb_kidney_oxoclop <- exp(lkp_kidney_oxoclop) / bpr_oxoclop
+    kb_spleen_oxoclop <- exp(lkp_spleen_oxoclop) / bpr_oxoclop
+    kb_liver_oxoclop <- exp(lkp_liver_oxoclop) / bpr_oxoclop
+    kb_other_oxoclop <- exp(lkp_other_oxoclop) / bpr_oxoclop
+    kb_gut_oxoclop <- exp(lkp_gut_oxoclop) / bpr_oxoclop
     kb_stomach_oxoclop <- kb_gut_oxoclop # stomach-wall Kt/p not printed; the gut value is assumed
-    fub_oxoclop <- fu_oxoclop / bp_oxoclop
+    fub_oxoclop <- fu_oxoclop / bpr_oxoclop
 
     c_arterial_oxoclop <- arterial_oxoclop / v_arterial
     c_venous_oxoclop <- venous_oxoclop / v_venous
@@ -610,19 +611,19 @@ Xu_2020_clopidogrel_pbpk <- function() {
     cu_liver_oxoclop <- cv_liver_oxoclop * fub_oxoclop
 
     # ---- CLOP-AM (H4): tissue-to-blood partition coefficients Kt/b = Kt/p / Rbp ----
-    kb_lung_h4 <- exp(lkp_lung_h4) / bp_h4
-    kb_heart_h4 <- exp(lkp_heart_h4) / bp_h4
-    kb_brain_h4 <- exp(lkp_brain_h4) / bp_h4
-    kb_muscle_h4 <- exp(lkp_muscle_h4) / bp_h4
-    kb_adipose_h4 <- exp(lkp_adipose_h4) / bp_h4
-    kb_skin_h4 <- exp(lkp_skin_h4) / bp_h4
-    kb_kidney_h4 <- exp(lkp_kidney_h4) / bp_h4
-    kb_spleen_h4 <- exp(lkp_spleen_h4) / bp_h4
-    kb_liver_h4 <- exp(lkp_liver_h4) / bp_h4
-    kb_other_h4 <- exp(lkp_other_h4) / bp_h4
-    kb_gut_h4 <- exp(lkp_gut_h4) / bp_h4
+    kb_lung_h4 <- exp(lkp_lung_h4) / bpr_h4
+    kb_heart_h4 <- exp(lkp_heart_h4) / bpr_h4
+    kb_brain_h4 <- exp(lkp_brain_h4) / bpr_h4
+    kb_muscle_h4 <- exp(lkp_muscle_h4) / bpr_h4
+    kb_adipose_h4 <- exp(lkp_adipose_h4) / bpr_h4
+    kb_skin_h4 <- exp(lkp_skin_h4) / bpr_h4
+    kb_kidney_h4 <- exp(lkp_kidney_h4) / bpr_h4
+    kb_spleen_h4 <- exp(lkp_spleen_h4) / bpr_h4
+    kb_liver_h4 <- exp(lkp_liver_h4) / bpr_h4
+    kb_other_h4 <- exp(lkp_other_h4) / bpr_h4
+    kb_gut_h4 <- exp(lkp_gut_h4) / bpr_h4
     kb_stomach_h4 <- kb_gut_h4 # stomach-wall Kt/p not printed; the gut value is assumed
-    fub_h4 <- fu_h4 / bp_h4
+    fub_h4 <- fu_h4 / bpr_h4
 
     c_arterial_h4 <- arterial_h4 / v_arterial
     c_venous_h4 <- venous_h4 / v_venous
@@ -787,9 +788,9 @@ Xu_2020_clopidogrel_pbpk <- function() {
 
     # ================= Outputs ============================================
     # Venous plasma concentrations in ng/mL (blood mg/L / Rbp x 1000).
-    Cc <- 1000 * c_venous / bp
-    Cc_oxoclop <- 1000 * c_venous_oxoclop / bp_oxoclop
-    Cc_h4 <- 1000 * c_venous_h4 / bp_h4
+    Cc <- 1000 * c_venous / bpr
+    Cc_oxoclop <- 1000 * c_venous_oxoclop / bpr_oxoclop
+    Cc_h4 <- 1000 * c_venous_h4 / bpr_h4
     IPA <- (1 - aggregation) * 100
 
     Cc ~ prop(propSd)

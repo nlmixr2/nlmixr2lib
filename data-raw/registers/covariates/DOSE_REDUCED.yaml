@@ -1,0 +1,42 @@
+names:
+- DOSE_REDUCED
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject's dose of the modelled drug was reduced at some point
+  during the treatment course; 0 = the subject remained on the assigned dose throughout.
+  A per-subject summary of what happened DURING treatment, so it is time-fixed in
+  the sense that one value describes the whole course. Reductions may be protocol-mandated
+  (a data-monitoring-committee decision that moves a whole arm down), toxicity-driven
+  per patient (a haematologic or hepatic stopping rule), or both in the same trial.
+reference_category: 0 (no dose reduction).
+source_aliases:
+- alias: REDUCEDF
+  note: '`REDUCEDF` -- R factor in the `coxph()` calls of the FDA review of NDA 213246
+    SUPPL-8 (levels `No` / `Reduction`; the term `REDUCEDFReduction` is `DOSE_REDUCED
+    = 1`).'
+  from: bullet
+example_models:
+- FDA_2022_selpercatinib_alt.R
+- FDA_2022_selpercatinib_ast.R
+- FDA_2022_selpercatinib_hypertension.R
+- FDA_2022_selpercatinib_hypersensitivity.R
+- Riggs_2012_albinterferon_svr_gt1.R
+- Riggs_2012_albinterferon_svr_gt23.R
+notes: 'Semantically DISTINCT from `DOSE_HIGH` / `DOSE_LOW` / the `DOSE_<N>MG` family,
+  all of which record which dose COHORT a subject was assigned to at randomisation.
+  This column records a mid-course modification and is therefore a consequence of
+  what happened on study, not a design variable. That makes it a confounded predictor
+  in any outcome model: patients whose dose was reduced are, by construction, patients
+  who had a toxicity or who were in the higher-dose arm, so a coefficient on this
+  indicator must not be read causally. Riggs 2012 makes exactly that point, reporting
+  a near-null effect on efficacy as the expected consequence of there being no marked
+  exposure-response relationship to begin with. When the exposure metric in the same
+  model is itself computed over the ACTUAL dosing history (as `CSS_ALBIFN` is), the
+  exposure consequence of the reduction is already absorbed there and this indicator
+  carries only the residual, non-exposure-mediated association. Specific scope because
+  the reduction rules are protocol-specific; document the trial''s reduction criteria
+  in `covariateData[[DOSE_REDUCED]]$notes`. A model needing the magnitude rather than
+  the fact of the reduction should carry the per-record dose instead.'
+gloss: canonical for within-course dose-reduction indicator
+section: Formulation / assay / study

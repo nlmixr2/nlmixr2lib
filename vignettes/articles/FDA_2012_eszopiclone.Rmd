@@ -1,0 +1,393 @@
+---
+title: "Eszopiclone in children and adolescents (FDA 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Eszopiclone in children and adolescents (FDA 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("FDA_2012_eszopiclone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("FDA_2012_eszopiclone"))$description`
+* Regulatory review: <https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/21476%20eszopiclone%20clinpharm%20bpca.pdf>
+
+The model was fitted by the **sponsor** (Sunovion Pharmaceuticals Inc.,
+population PK report Study 008037). The FDA Pharmacometrics Review (Section
+VIII of the Clinical Pharmacology Review of the Lunesta pediatric supplement,
+signed August 19, 2012) reproduces the sponsor's final parameter table (Table
+2) and its simulations (Table 3) and concludes that "the sponsor's population
+PK analyses are acceptable". The FDA reviewer did not re-estimate the model.
+
+The review's title page gives the supplement as "21-476/S0045"; Drugs@FDA
+files the pediatric action of October 10, 2012 under SUPPL-26. Both refer to
+the same pediatric written-request submission.
+
+The review also prints power-model dose-proportionality regressions of NCA
+Cmax and AUC for each study. Those are statistical summaries of the NCA
+results, not a pharmacometric model, and are used below only as observed
+references. The review reports no exposure-response model with coefficients
+("There was no apparent relationship observed between PK and PD").
+
+No other eszopiclone or zopiclone model is in the library.
+
+# Population
+
+The sponsor pooled two single-dose Phase 1 studies in patients with attention
+deficit hyperactivity disorder (ADHD)-associated insomnia (Pharmacometrics
+Review Table 1, review p. 28):
+
+* Study 190-201: 36 adolescents aged 12 to 17 years (mean weight 58.29 kg, SD
+  16.57, median 56.95, range 30.4 to 101.8), single doses of 1, 2 or 3 mg;
+  samples at 0.5, 1, 1.5, 2, 4, 6, 8, 10, 12 and 18 h.
+* Study 190-202: 49 children aged 6 to 11 years (mean weight 33.46 kg, SD
+  10.94, median 30.80, range 19.5 to 61.2), single doses of 0.6, 1, 2 or 3 mg;
+  samples at 0.5, 1, 1.5, 2, 6, 12 and 18 h.
+
+Of the 85 subjects 36.5% were female, 72.9% White and 20.0% Black or African
+American. About 43% took a methylphenidate-like agent and 29% an
+amphetamine-like agent concomitantly; neither, nor sex, race, creatinine
+clearance, bilirubin or ALT, affected the PK. Body weight was the only
+covariate retained.
+
+# Source trace
+
+| Parameter | Value | Source |
+|---|---|---|
+| ka | 1.33 1/h | Table 2 (%SEM 13.8) |
+| Lag time | 0.295 h | Table 2 (%SEM 12.6) |
+| CL/F (at 40 kg) | 13.1 L/h | Table 2 (%SEM 3.3) |
+| Weight exponent on CL/F | 0.425 | Table 2 (%SEM 13.7) |
+| V/F (at 40 kg) | 89.8 L | Table 2 (%SEM 3.4) |
+| Weight exponent on V/F | 0.720 | Table 2 (%SEM 11.7) |
+| IIV ka | 105.4 %CV, omega^2 = 1.054^2 | Table 2 |
+| IIV lag time | 72.5 %CV, omega^2 = 0.725^2 | Table 2 |
+| Covariance ka-lag time | -0.196 | Table 2 |
+| IIV CL/F | 28.7 %CV, omega^2 = 0.287^2 | Table 2 |
+| IIV V/F | 22.0 %CV, omega^2 = 0.220^2 | Table 2 |
+| Covariance CL/F-V/F | 0.0475 | Table 2 |
+| Residual error | SD 0.21 on log concentration | Table 2 and footnote |
+| Reference weight | 40 kg | Not printed; chosen by the maintainers (see below) |
+
+The %CV column is read as 100 * sqrt(omega^2). The implied correlations,
+-0.26 between ka and lag time and 0.75 between CL/F and V/F, are well inside
+(-1, 1).
+
+```{r model}
+mod <- readModelDb("FDA_2012_eszopiclone")
+ui <- rxode2::rxode(mod)
+ui
+```
+
+# Reproducing the review's simulation summary (Table 3)
+
+The sponsor simulated 500 subjects per cell for single doses of 1 and 2 mg in
+children aged 6 to 11 years and 2 and 3 mg in adolescents aged 12 to 17 years,
+and tabulated the individual AUC, Cmax, Tmax, elimination half-life and
+absorption half-life (Table 3, review p. 30). The review does not say how the
+simulated weights were drawn. Here each cell draws weights from a log-normal
+distribution matched to the median and mean of the corresponding study in
+Table 1, truncated to its observed range.
+
+```{r cohort-helpers}
+draw_weights <- function(n, med, mean_wt, lo, hi) {
+  sg <- sqrt(2 * log(mean_wt / med))
+  w <- exp(rnorm(n * 5, log(med), sg))
+  w <- w[w >= lo & w <= hi]
+  w[seq_len(n)]
+}
+
+make_cell <- function(n, dose, wts, id0, times) {
+  ids <- id0 + seq_len(n)
+  dose_rows <- data.frame(id = ids, time = 0, amt = dose, evid = 1L, cmt = "depot", WT = wts)
+  obs_rows <- expand.grid(time = times, id = ids)
+  obs_rows$amt <- 0
+  obs_rows$evid <- 0L
+  obs_rows$cmt <- "central"
+  obs_rows$WT <- wts[match(obs_rows$id, ids)]
+  bind_rows(dose_rows, obs_rows) |> arrange(id, time, desc(evid))
+}
+```
+
+```{r table3-sim}
+rxode2::rxSetSeed(20121010)
+n_cell <- 500L
+grid <- seq(0, 36, by = 0.05)
+cells <- tribble(
+  ~cell, ~age_group, ~dose, ~med, ~mean_wt, ~lo, ~hi,
+  "6-11 y, 1 mg", "6-11 y", 1, 30.80, 33.46, 19.5, 61.2,
+  "6-11 y, 2 mg", "6-11 y", 2, 30.80, 33.46, 19.5, 61.2,
+  "12-17 y, 2 mg", "12-17 y", 2, 56.95, 58.29, 30.4, 101.8,
+  "12-17 y, 3 mg", "12-17 y", 3, 56.95, 58.29, 30.4, 101.8
+)
+ev_t3 <- bind_rows(lapply(seq_len(nrow(cells)), function(i) {
+  w <- draw_weights(n_cell, cells$med[i], cells$mean_wt[i], cells$lo[i], cells$hi[i])
+  make_cell(n_cell, cells$dose[i], w, (i - 1L) * n_cell, grid) |>
+    mutate(cell = cells$cell[i])
+}))
+sim_t3 <- rxode2::rxSolve(mod, events = ev_t3, keep = "cell", returnType = "data.frame")
+
+indiv_t3 <- sim_t3 |>
+  group_by(id, cell) |>
+  summarise(
+    cl = first(cl), kel = first(kel), ka = first(ka),
+    cmax = max(ipredSim), tmax = time[which.max(ipredSim)],
+    .groups = "drop"
+  ) |>
+  left_join(select(cells, cell, dose), by = "cell") |>
+  mutate(
+    auc = 1000 * dose / cl,
+    thalf = log(2) / kel,
+    tabs = log(2) / ka
+  )
+```
+
+`ipredSim` is the concentration without residual error, the quantity Table 3
+summarises; AUC is dose / (CL/F), the AUC from zero to infinity of a single
+dose.
+
+```{r table3-compare}
+table3 <- tribble(
+  ~cell, ~metric, ~stat, ~review,
+  "6-11 y, 1 mg", "AUC", "mean", 88.08, "6-11 y, 1 mg", "AUC", "median", 85.88,
+  "6-11 y, 2 mg", "AUC", "mean", 175.73, "6-11 y, 2 mg", "AUC", "median", 164.73,
+  "12-17 y, 2 mg", "AUC", "mean", 133.83, "12-17 y, 2 mg", "AUC", "median", 126.60,
+  "12-17 y, 3 mg", "AUC", "mean", 198.48, "12-17 y, 3 mg", "AUC", "median", 188.42,
+  "6-11 y, 1 mg", "Cmax", "mean", 10.06, "6-11 y, 1 mg", "Cmax", "median", 9.75,
+  "6-11 y, 2 mg", "Cmax", "mean", 19.97, "6-11 y, 2 mg", "Cmax", "median", 18.95,
+  "12-17 y, 2 mg", "Cmax", "mean", 12.95, "12-17 y, 2 mg", "Cmax", "median", 12.49,
+  "12-17 y, 3 mg", "Cmax", "mean", 19.16, "12-17 y, 3 mg", "Cmax", "median", 18.38,
+  "6-11 y, 1 mg", "Tmax", "median", 2.16, "6-11 y, 2 mg", "Tmax", "median", 2.18,
+  "12-17 y, 2 mg", "Tmax", "median", 2.27, "12-17 y, 3 mg", "Tmax", "median", 2.30,
+  "6-11 y, 1 mg", "t1/2", "mean", 4.56, "6-11 y, 1 mg", "t1/2", "median", 4.46,
+  "6-11 y, 2 mg", "t1/2", "mean", 4.54, "6-11 y, 2 mg", "t1/2", "median", 4.46,
+  "12-17 y, 2 mg", "t1/2", "mean", 5.45, "12-17 y, 2 mg", "t1/2", "median", 5.34,
+  "12-17 y, 3 mg", "t1/2", "mean", 5.47, "12-17 y, 3 mg", "t1/2", "median", 5.30,
+  "6-11 y, 1 mg", "absorption t1/2", "median", 0.51, "6-11 y, 2 mg", "absorption t1/2", "median", 0.51,
+  "12-17 y, 2 mg", "absorption t1/2", "median", 0.51, "12-17 y, 3 mg", "absorption t1/2", "median", 0.49
+)
+
+sim_stats <- indiv_t3 |>
+  select(cell, AUC = auc, Cmax = cmax, Tmax = tmax, `t1/2` = thalf, `absorption t1/2` = tabs) |>
+  pivot_longer(-cell, names_to = "metric") |>
+  group_by(cell, metric) |>
+  summarise(mean = mean(value), median = median(value), .groups = "drop") |>
+  pivot_longer(c(mean, median), names_to = "stat", values_to = "simulated")
+
+t3_check <- table3 |>
+  left_join(sim_stats, by = c("cell", "metric", "stat")) |>
+  mutate(pct_diff = 100 * (simulated / review - 1))
+knitr::kable(t3_check, digits = c(0, 0, 0, 2, 2, 1))
+```
+
+```{r table3-gate}
+# AUC, Cmax and elimination half-life carry the weight effects and the
+# reference weight; a wrong clearance, volume, exponent or reference weight
+# (70 kg moves the AUC medians by +26-33%) shifts every cell together.
+core <- t3_check |> filter(metric %in% c("AUC", "Cmax", "t1/2"))
+stopifnot(
+  abs(median(core$pct_diff)) < 5,
+  quantile(abs(core$pct_diff), 0.9) < 10
+)
+# Tmax rests on a coarse sampling grid in the sponsor's simulation; the
+# absorption half-life median is ln(2)/ka of the typical subject.
+other <- t3_check |> filter(!metric %in% c("AUC", "Cmax", "t1/2"))
+stopifnot(abs(median(other$pct_diff)) < 10)
+```
+
+## Variability convention
+
+Table 3 also gives the spread of the individual absorption half-lives (mean
+0.82 to 0.91 h, SD 1.03 to 1.39 h across the four cells). For a log-normal ka
+this spread depends only on omega^2(ka), and it separates the two common
+readings of a %CV column:
+
+```{r omega-convention}
+tabs_typ <- log(2) / 1.33
+conv <- tibble(
+  reading = c("omega^2 = (CV/100)^2 (used)", "omega^2 = log(1 + (CV/100)^2)"),
+  omega2 = c(1.054^2, log(1 + 1.054^2))
+) |>
+  mutate(
+    mean_tabs = tabs_typ * exp(omega2 / 2),
+    sd_tabs = mean_tabs * sqrt(exp(omega2) - 1)
+  )
+knitr::kable(conv, digits = 3)
+review_tabs <- c(mean = mean(c(0.86, 0.82, 0.91, 0.90)), sd = mean(c(1.17, 1.03, 1.39, 1.10)))
+review_tabs
+stopifnot(
+  abs(conv$mean_tabs[1] / review_tabs[["mean"]] - 1) < abs(conv$mean_tabs[2] / review_tabs[["mean"]] - 1),
+  abs(conv$sd_tabs[1] / review_tabs[["sd"]] - 1) < abs(conv$sd_tabs[2] / review_tabs[["sd"]] - 1)
+)
+```
+
+The (CV/100)^2 reading gives a mean of 0.91 h and an SD of 1.30 h against the
+review's 0.87 h and 1.17 h; the log(1 + CV^2) reading gives 0.76 h and
+0.80 h.
+
+## Reference weight
+
+Table 2 gives the weight effects as power functions but not the weight they
+are centred on. The typical-subject AUC at each study's median weight
+(Table 1) is compared below with the Table 3 medians for three candidate
+reference weights: 40 kg (used), the pooled mean of 44.0 kg, and the adult
+70 kg.
+
+```{r reference-weight}
+ref_tab <- expand.grid(ref = c(40, 43.98, 70), cell = cells$cell, stringsAsFactors = FALSE) |>
+  left_join(cells, by = "cell") |>
+  mutate(auc_typ = 1000 * dose / (13.1 * (med / ref)^0.425)) |>
+  left_join(table3 |> filter(metric == "AUC", stat == "median") |> select(cell, review), by = "cell") |>
+  mutate(pct_diff = 100 * (auc_typ / review - 1))
+knitr::kable(
+  ref_tab |> select(ref, cell, auc_typ, review, pct_diff),
+  digits = c(2, 0, 1, 2, 1)
+)
+```
+
+At 40 kg the typical-subject AUC lies within 5% of every Table 3 median; at
+70 kg it is 26 to 33% too high. The review's elimination half-lives, which
+depend on the weight through (WT/ref)^(0.720 - 0.425), point to the same
+range independently of CL/F.
+
+# Simulated versus observed NCA (Studies 190-201 and 190-202)
+
+Each study arm is simulated with its own sampling schedule, dose and arm size
+from the NCA tables of the individual study reviews, with weights drawn as
+above, and analysed with PKNCA.
+
+```{r nca-sim}
+rxode2::rxSetSeed(2012)
+n_rep <- 20L # replicate each arm to steady the simulated means
+arms <- tribble(
+  ~study, ~dose, ~n, ~med, ~mean_wt, ~lo, ~hi,
+  "190-201", 1, 11, 56.95, 58.29, 30.4, 101.8,
+  "190-201", 2, 12, 56.95, 58.29, 30.4, 101.8,
+  "190-201", 3, 12, 56.95, 58.29, 30.4, 101.8,
+  "190-202", 0.6, 9, 30.80, 33.46, 19.5, 61.2,
+  "190-202", 1, 13, 30.80, 33.46, 19.5, 61.2,
+  "190-202", 2, 11, 30.80, 33.46, 19.5, 61.2,
+  "190-202", 3, 12, 30.80, 33.46, 19.5, 61.2
+)
+times_201 <- c(0.5, 1, 1.5, 2, 4, 6, 8, 10, 12, 18)
+times_202 <- c(0.5, 1, 1.5, 2, 6, 12, 18)
+id0 <- 0L
+ev_list <- vector("list", nrow(arms))
+for (i in seq_len(nrow(arms))) {
+  n_i <- arms$n[i] * n_rep
+  w <- draw_weights(n_i, arms$med[i], arms$mean_wt[i], arms$lo[i], arms$hi[i])
+  tt <- if (arms$study[i] == "190-201") times_201 else times_202
+  ev_list[[i]] <- make_cell(n_i, arms$dose[i], w, id0, tt) |>
+    mutate(study = arms$study[i], dose_mg = arms$dose[i])
+  id0 <- id0 + n_i
+}
+ev_nca <- bind_rows(ev_list)
+sim_nca <- rxode2::rxSolve(mod, events = ev_nca, keep = c("study", "dose_mg"), returnType = "data.frame")
+```
+
+```{r nca-run}
+conc <- sim_nca |>
+  filter(time > 0) |>
+  select(id, time, Cc, study, dose_mg) |>
+  bind_rows(distinct(sim_nca, id, study, dose_mg) |> mutate(time = 0, Cc = 0)) |>
+  arrange(id, time)
+doses <- ev_nca |> filter(evid == 1L) |> select(id, time, amt, study, dose_mg)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | study + dose_mg + id)
+dose_obj <- PKNCA::PKNCAdose(doses, amt ~ time | study + dose_mg + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+sim_summary <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  group_by(study, dose_mg, PPTESTCD) |>
+  summarise(
+    simulated = if (first(PPTESTCD) == "tmax") median(PPORRES, na.rm = TRUE) else mean(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  )
+```
+
+The observed values are the arithmetic means (median for Tmax) from the
+review's study tables (review pp. 12 and 19).
+
+```{r nca-compare}
+observed <- tribble(
+  ~study, ~dose_mg, ~PPTESTCD, ~observed,
+  "190-201", 1, "cmax", 6.62, "190-201", 2, "cmax", 13.6, "190-201", 3, "cmax", 22.9,
+  "190-201", 1, "aucinf.obs", 54.4, "190-201", 2, "aucinf.obs", 126, "190-201", 3, "aucinf.obs", 229,
+  "190-201", 1, "half.life", 4.66, "190-201", 2, "half.life", 5.30, "190-201", 3, "half.life", 5.52,
+  "190-201", 1, "tmax", 1.50, "190-201", 2, "tmax", 3.00, "190-201", 3, "tmax", 2.00,
+  "190-202", 0.6, "cmax", 8.44, "190-202", 1, "cmax", 11.8, "190-202", 2, "cmax", 20.2, "190-202", 3, "cmax", 29.0,
+  "190-202", 0.6, "aucinf.obs", 65.0, "190-202", 1, "aucinf.obs", 95.4, "190-202", 2, "aucinf.obs", 187, "190-202", 3, "aucinf.obs", 242,
+  "190-202", 0.6, "half.life", 3.93, "190-202", 1, "half.life", 4.41, "190-202", 2, "half.life", 5.67, "190-202", 3, "half.life", 4.75,
+  "190-202", 0.6, "tmax", 2.00, "190-202", 1, "tmax", 1.53, "190-202", 2, "tmax", 1.52, "190-202", 3, "tmax", 2.00
+)
+nca_check <- observed |>
+  left_join(sim_summary, by = c("study", "dose_mg", "PPTESTCD")) |>
+  mutate(pct_diff = 100 * (simulated / observed - 1))
+knitr::kable(nca_check, digits = c(0, 1, 0, 2, 2, 1))
+```
+
+```{r nca-gate}
+# Exposure across all seven arms: the observed means rest on 6 to 13
+# subjects per arm, so the gate is on the centre of the arm-level
+# differences, not on each arm.
+expo <- nca_check |> filter(PPTESTCD %in% c("cmax", "aucinf.obs"))
+stopifnot(
+  abs(median(expo$pct_diff)) < 20,
+  quantile(abs(expo$pct_diff), 0.9) < 50
+)
+```
+
+The 0.6 mg arm in children is the largest outlier: its observed Cmax (8.44
+ng/mL) and AUC (65.0 ng*h/mL, n = 6) are far above dose proportionality with
+the 1 mg arm, and the review's own power-model slope for AUC(0-inf) in Study
+190-202 is 0.833. A linear model cannot follow that arm.
+
+```{r profiles, fig.cap = "Simulated median and 90% interval of eszopiclone concentrations after a single dose, by study and dose (no residual error)."}
+sim_nca |>
+  filter(time > 0) |>
+  group_by(study, dose_mg, time) |>
+  summarise(
+    med = median(ipredSim), lo = quantile(ipredSim, 0.05), hi = quantile(ipredSim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med, colour = factor(dose_mg), fill = factor(dose_mg))) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~study) +
+  labs(x = "Time after dose (h)", y = "Eszopiclone (ng/mL)", colour = "Dose (mg)", fill = "Dose (mg)")
+```
+
+# Assumptions and deviations
+
+* **Reference weight 40 kg (not printed).** Table 2 gives power exponents on
+  weight for CL/F and V/F but no centring weight, and the review cites no
+  equation. The maintainers chose 40 kg: a rounded value at the centre of the
+  pooled data (pooled mean 44.0 kg; study medians 30.8 and 56.95 kg) that
+  reproduces the review's Table 3 simulated AUC, Cmax and half-life medians
+  within 8%. The sponsor's actual reference (probably the pooled median, which
+  is not printed) may differ by a few kilograms; a 70 kg reference is ruled
+  out by Table 3.
+* **IIV convention.** Table 2's %CV is read as 100 * sqrt(omega^2), and the
+  covariances are taken as printed on the variance scale. The spread of the
+  Table 3 absorption half-lives supports this reading over log(1 + CV^2).
+* **Residual error.** "Standard deviation in log concentration units" is
+  encoded as a log-normal residual error with SD 0.21 (`lnorm(expSd)`).
+* **Simulated weights.** The review does not say how the sponsor drew weights
+  for the Table 3 simulations; this article draws them from log-normal
+  distributions matched to Table 1.
+* **Supplement number.** The review's title page reads "21-476/S0045";
+  Drugs@FDA lists the pediatric action of 2012-10-10 as SUPPL-26.

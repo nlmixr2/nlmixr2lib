@@ -1,0 +1,34 @@
+names:
+- RR_DELTA
+type: continuous
+scope: general
+units: ms
+description: 'Baseline-adjusted, time-matched placebo-adjusted change in the electrocardiographic
+  RR interval (the "double-delta" DeltaDeltaRR): the change of RR from the subject''s
+  predose baseline in the active-treatment period, minus the change from baseline
+  at the matching time in the same subject''s placebo period, `RR_DELTA = (RR - RR_baseline)_active
+  - (RR - RR_baseline)_placebo`. Positive values are relative RR lengthening (heart-rate
+  slowing); `RR_DELTA = 0` means no drug-related change in heart rate. Time-varying.
+  Consumed as a regressor in concentration-QTc models that correct for heart rate
+  by regression rather than (or on top of) a formula-based QT correction.'
+source_aliases:
+- alias: DeltaDeltaRR
+  note: '`DeltaDeltaRR` / `DeltaDeltaRR_ij` -- Song 2016 Equation 1 and Table 2 (written
+    with Greek capital deltas); RR = 60000 / heart rate in ms; baseline = mean of
+    three predose values of the period; same orientation, no value transformation.'
+  from: bullet
+example_models:
+- Song_2016_olmesartan_QTc.R
+- Song_2016_olmesartan_QTcF.R
+- Song_2016_olmesartan_QTcP.R
+notes: 'Reference: entered uncentred as a linear term; `RR_DELTA = 0` is the heart-rate-neutral
+  anchor at which the model intercept is defined. Member of the signed, comparator-adjusted
+  `<BIOMARKER>_DELTA` family (`LDLC_DELTA`, `PGE2_DELTA`), with the same sign convention
+  (active minus comparator). Distinct from the PD output `d_rr`, which is the single-delta
+  change from baseline observed as a model endpoint, and from `rr`, the absolute interval:
+  `RR_DELTA` is a placebo-adjusted covariate column supplied to the model, on the
+  order of -350 to +300 ms in the founding thorough QTc study (Song 2016 Figure 1).
+  Supply it on the same scale as the endpoint: a model whose observation is placebo-adjusted
+  (DeltaDeltaQTc) needs the placebo-adjusted RR, not the single-delta change.'
+gloss: canonical for baseline-adjusted, placebo-adjusted change in the RR interval
+section: Vital signs

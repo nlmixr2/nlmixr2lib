@@ -1,0 +1,21 @@
+names:
+- b1_vipn
+- b2b1_cs_vipn
+- b2b1_nm_vipn
+- b_prev_vipn
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  b1_vipn: logit intercept for peripheral neuropathy grade at least one given previous
+    grade zero.
+  b2b1_cs_vipn: logit increment from grade one to two for constipation and sensory
+    neuropathy subscores.
+  b2b1_nm_vipn: logit increment from grade one to two for neuralgia and motor neuropathy
+    subscores.
+  b_prev_vipn: logit shift when previous peripheral neuropathy subscore grade exceeds
+    zero.
+example_models:
+- Centanni_2024_vincristine.R
+- Centanni_2026_vincristine.R
+gloss: canonical parameters shared by the Centanni 2024 and Centanni 2026 models
+section: Parameters shared within one model lineage

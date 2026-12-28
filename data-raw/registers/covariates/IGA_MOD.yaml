@@ -1,0 +1,18 @@
+names:
+- IGA_MOD
+type: binary
+scope: specific
+units: (binary)
+description: 'Per-subject indicator of baseline atopic-dermatitis severity on the
+  Investigator''s Global Assessment: 1 = baseline IGA 3 (moderate), 0 = baseline IGA
+  4 (severe).'
+reference_category: 0 (severe, baseline IGA 4).
+example_models:
+- Briggs_2023_dupilumab_iga.R
+- FDA_2022_upadacitinib_tcs_iga01.R
+notes: The per-subject companion of the arm-level `IGA_MOD_PCT`. Defined only for
+  the moderate-to-severe populations of systemic-therapy trials, where baseline IGA
+  is 3 or 4; a population that includes mild disease (IGA 2) needs a baseline score
+  column instead. Shaped like the per-subject severity indicators `HEPIMP_MOD` / `RENALIMP_MOD`.
+gloss: canonical for moderate baseline IGA severity indicator
+section: Formulation / assay / study

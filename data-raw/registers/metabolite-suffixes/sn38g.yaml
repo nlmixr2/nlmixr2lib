@@ -1,0 +1,18 @@
+names:
+- sn38g
+role: SN-38G (7-ethyl-10-hydroxy-camptothecin glucuronide), the UGT1A1-mediated phase-II
+  conjugate of `sn38` and the principal inactivation route for irinotecan's active
+  metabolite. One composite token rather than `sn38_gluc`, following the two-layer-metabolite
+  convention that a conjugate of a named metabolite gets a single suffix (compare
+  `m3g` / `m6g` for the morphine glucuronides and `acmpag` for the MPA acyl-glucuronide).
+  SN-38G is deconjugated back to SN-38 by intestinal bacterial beta-glucuronidase,
+  so models carrying this suffix generally also carry an enterohepatic-recycling path.
+example_models:
+- Toshimoto_2017_irinotecan_pbpk.R
+- Minichmayr_2021_irinotecan.R
+notes: 'Distinct from the generic `gluc` suffix, which names an unspecified glucuronide
+  of the parent compound: a model that carries BOTH a parent glucuronide and an SN-38
+  glucuronide needs the two tokens to be separable. Distinct from `sn38`, which is
+  the aglycone.'
+gloss: canonical SN-38 glucuronide suffix
+section: Metabolite / sibling-drug / payload suffixes

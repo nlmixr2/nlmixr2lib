@@ -1,0 +1,42 @@
+names:
+- CONMED_TARIQUIDAR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject co-administered tariquidar (a third-generation P-glycoprotein
+  / breast-cancer-resistance-protein inhibitor used as an experimental probe to block
+  efflux at the blood-brain barrier), 0 = vehicle-only / no concomitant tariquidar.
+  Time-fixed per subject in the Syvanen 2011 source study (single 15 mg/kg IV bolus
+  given 20-30 min before the PET tracer injection means the indicator is operationally
+  constant across the 60-minute PET acquisition window); time-varying use in future
+  per-occasion studies is permitted.
+reference_category: 0 (no tariquidar co-administration; vehicle is 5% glucose in saline).
+example_models:
+- Syvanen_2011_verapamil_rat.R
+- Syvanen_2012_quinidine_rat.R
+- Westerhout_2013_quinidine.R
+- Chiang_2024_ondansetron_male_rat.R
+- Chiang_2024_ondansetron_female_rat.R
+- Yamamoto_2017b_paliperidone_rat.R
+- Yamamoto_2017b_phenytoin_rat.R
+- Yamamoto_2017b_quinidine_rat.R
+- Yamamoto_2017b_risperidone_rat.R
+- Mullauer_2012_verapamil_rat.R
+- Mullauer_2012_verapamil_human.R
+notes: 'Scope: specific because the only source is the Syvanen 2011 rat PET BBB-transport
+  paper and the canonical column meaning is intrinsically tied to the experimental
+  P-gp blockade design rather than a general clinical-coadministration indicator.
+  Per-model `covariateData[[CONMED_TARIQUIDAR]]$notes` must document the dose / regimen
+  of tariquidar used (Syvanen 2011: 15 mg/kg IV bolus in 3 mL/kg of 5% glucose in
+  saline, administered 20-30 min before the radiotracer) and any per-subject vs per-record
+  time-varying convention. Analogous to [[CONMED_PROBENECID]] in the Xie 2000 rat
+  BBB-transport paper -- both are experimentally-administered transporter inhibitors
+  used to dissect a tracer''s brain-vs-plasma distribution, encoded as a binary co-administration
+  indicator regardless of the inhibitor''s clinical use case. Future preclinical-PET
+  extractions that test tariquidar (or a related Pgp inhibitor like elacridar / zosuquidar
+  with comparable mechanism) on a different probe-substrate should reuse this canonical
+  when the inhibitor is tariquidar; structurally distinct P-gp inhibitors should register
+  a separate canonical with the inhibitor''s INN in the name (e.g., `CONMED_ELACRIDAR`).'
+gloss: canonical for concomitant tariquidar (P-glycoprotein inhibitor) co-administration
+  indicator
+section: Envenomation / venom source

@@ -1,0 +1,23 @@
+names:
+- AUC_TREOSULFAN_COURSE
+type: continuous
+scope: specific
+units: mg*h/L
+description: Per-subject cumulative treosulfan plasma AUC(0-inf) over the whole three-dose
+  conditioning course, computed as the sum of the administered doses divided by the
+  individual clearance from a population PK model. Not dose-normalised. Supplied as
+  a data column, not computed by the consuming model.
+example_models:
+- Chiesa_2020_treosulfan_success.R
+- Chiesa_2020_treosulfan_mortality.R
+- Chiesa_2020_treosulfan_engraftment.R
+- Chiesa_2020_treosulfan.R
+notes: 'Reference: continuous. Chiesa 2020 enters it as its natural logarithm in a
+  quadratic complementary log-log success model, and per 1,000 mg*h/L (= per g*h/L)
+  in Cox models. Cohort medians 4,521 / 5,204 / 4,590 mg*h/L for 30 / 36 / 42 g/m^2
+  courses; proposed target 4,800 mg*h/L (range 3,840-6,000). Member of the `AUC_<DRUG>`
+  family with a course qualifier, parallel to `AUC_BUSULFAN_COURSE`. A single-dose
+  treosulfan AUC is one third of this value only when all three doses and clearances
+  are equal; do not supply a single-dose value under this name.'
+gloss: canonical for cumulative treosulfan AUC over a conditioning course
+section: Drug exposure metrics

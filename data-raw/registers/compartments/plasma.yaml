@@ -1,0 +1,15 @@
+names:
+- plasma
+role: Plasma compartment in the Cao 2013 mAb mPBPK family; also the single plasma
+  pool of whole-body flow-limited PBPK models that carry no separate arterial and
+  venous blood.
+source_aliases:
+- alias: APlas_free
+  note: '`APlas_free` (Chou 2022 deposited mrgsolve code).'
+  from: header
+example_models:
+- Cao_2013_MEDI528.R
+- Yuan_2019_concizumab.R
+- Chou_2022_flunixin_cattle_pbpk.R
+gloss: canonical mPBPK plasma compartment
+section: mPBPK exception (Cao 2013 family)
