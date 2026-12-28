@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bansal 2022 human alternative and terminal complement pathway QSP model (`Bansal_2022_complement_qsp`, [doi:10.3389/fphar.2022.855743](https://doi.org/10.3389/fphar.2022.855743)) -- 286-state, 562-reaction plasma and erythrocyte-surface complement dynamics model covering healthy baseline, regulator deficiencies (CD59/PNH, FH/aHUS, CR1/SLE, DAF), and target inhibition.
+- Add Mathad 2022 rifapentine (+ 25-O-desacetyl rifapentine) and isoniazid population PK models ([doi:10.1093/cid/ciab665](https://doi.org/10.1093/cid/ciab665)) -- pregnant and postpartum women living with and without HIV on once-weekly 3HP tuberculosis preventive therapy (IMPAACT 2001).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

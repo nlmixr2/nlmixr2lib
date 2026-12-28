@@ -1,0 +1,775 @@
+---
+title: "Rifapentine and isoniazid in pregnancy (Mathad 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rifapentine and isoniazid in pregnancy (Mathad 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Mathad et al. (2022) evaluated the pharmacokinetics and safety of 12 weekly
+directly observed doses of rifapentine (900 mg) plus isoniazid (900 mg)
+(the 3HP tuberculosis preventive therapy regimen) in 50 pregnant and
+postpartum women living with and without HIV in IMPAACT 2001 (NCT02651259).
+Two independent population PK models were developed in NONMEM 7.4 and are
+packaged separately in `nlmixr2lib`:
+
+* `Mathad_2022_rifapentine`: `r rxode2::rxode(readModelDb("Mathad_2022_rifapentine"))$description`
+* `Mathad_2022_isoniazid`: `r rxode2::rxode(readModelDb("Mathad_2022_isoniazid"))$description`
+* Citation: `r rxode2::rxode(readModelDb("Mathad_2022_rifapentine"))$reference`
+* Article: <https://doi.org/10.1093/cid/ciab665>
+* Open-access full text (PMC): <https://pmc.ncbi.nlm.nih.gov/articles/PMC9070820/>
+
+All structural details and final parameter estimates come from the main
+article (Table 2, Results, Figures 2-4) and the published Supplementary
+Data (Supplemental Materials pp. 1-3, Supplemental Tables 1-2, and
+Supplemental Figures 1-2).
+
+# Population
+
+IMPAACT 2001 enrolled 50 adult pregnant women (aged >= 18 years; median 27
+years, IQR 20-32; median weight 61 kg, IQR 56-67) with singleton
+pregnancies across Haiti, Kenya, Malawi, Thailand, and Zimbabwe (Mathad
+2022, Table 1). Cohort 1 enrolled 25 women in the second trimester (14 to
+<28 weeks gestation; median 20 weeks, IQR 16-24), and Cohort 2 enrolled 25
+women in the third trimester (28 to <=34 weeks gestation; median 30 weeks,
+IQR 28-31). Race/ethnicity in Table 1 was 62% Black African non-Hispanic,
+32% Black Caribbean non-Hispanic, and 6% Asian/Pacific Islander. Twenty
+participants (40%, 10 per cohort) were living with HIV and receiving
+efavirenz-based antiretroviral therapy (median CD4 count 510 cells/mm^3,
+IQR 390-877).
+
+Participants received 12 weekly directly observed oral doses of 900 mg
+rifapentine and 900 mg isoniazid with pyridoxine. Intensive PK sampling
+occurred after dose 1 (pre-dose and 0.5, 1, 2, 4, 5, 8, 12, 24, 48, and
+72 h post-dose), and sparse sampling occurred after dose 12 (1, 4, 24, and
+48 h post-dose; third trimester in Cohort 1 and postpartum in Cohort 2).
+Concentrations below the LLOQ (0.0391 mg/L for rifapentine; 0.105 mg/L for
+isoniazid) were excluded from modeling.
+
+The structured demographic metadata are available programmatically via
+`rxode2::rxode(readModelDb("Mathad_2022_rifapentine"))$population` and
+`rxode2::rxode(readModelDb("Mathad_2022_isoniazid"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline beside every `ini()` entry
+in `inst/modeldb/specificDrugs/Mathad_2022_rifapentine.R` and
+`inst/modeldb/specificDrugs/Mathad_2022_isoniazid.R`. The tables below
+summarize every parameter and structural equation.
+
+## Rifapentine / 25-O-desacetyl rifapentine (`Mathad_2022_rifapentine`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (HIV-negative postpartum CL/F) | `log(1.53)` L/h | Supplemental Table 1 (`1.53`, RSE 8%); Main Table 2 |
+| `e_preg_cl` (HIV-negative antepartum vs postpartum) | `log(1.20 / 1.53)` | Supplemental Table 1 (`1.20`, RSE 6% vs `1.53`) |
+| `e_hiv_pos_cl` (HIV-positive vs HIV-negative postpartum) | `log(1.60 / 1.53)` | Supplemental Table 1 (`1.60`, RSE 11% vs `1.53`) |
+| `e_hiv_pos_preg_cl` (HIV x pregnancy interaction) | `log((1.56 / 1.60) / (1.20 / 1.53))` | Supplemental Table 1 (`1.56`, RSE 7% for HIV+ antepartum) |
+| `lvc` (parent V/F) | `log(29.4)` L | Supplemental Table 1 (`29.4`, RSE 4%) |
+| `lfdepot` (bioavailability F) | `fixed(log(1))` | Supplemental Table 1 (`1`, dagger footnote: fixed) |
+| `lmtt` (mean transit time) | `log(2.80)` h | Supplemental Table 1 (`2.80`, RSE 7%) |
+| `lcl_desrpt` (CLmet/(F*fm)) | `log(2.75)` L/h | Supplemental Table 1 (`2.75`, RSE 7%); Main Table 2 |
+| `lvc_desrpt` (Vmet/(F*fm)) | `log(17.8)` L | Supplemental Table 1 (`17.8`, RSE 7%) |
+| `etalcl` (IIV on CL/F) | `log(1 + 0.0970^2)` | Supplemental Table 1 (`9.70% CV`, RSE 30%) |
+| `etalvc` (IIV on V/F) | `log(1 + 0.166^2)` | Supplemental Table 1 (`16.6% CV`, RSE 30%) |
+| `etalfdepot` (IIV on F) | `log(1 + 0.251^2)` | Supplemental Table 1 (`25.1% CV`, RSE 11%) |
+| `etalmtt` (IIV on MTT) | `log(1 + 0.460^2)` | Supplemental Table 1 (`46.0% CV`, RSE 20%) |
+| `etalcl_desrpt` (IIV on CLmet/(F*fm)) | `log(1 + 0.229^2)` | Supplemental Table 1 (`22.9% CV`, RSE 17%) |
+| `addSd` (parent additive error) | `0.326` mg/L | Supplemental Table 1 (`0.326 mcg/mL`, RSE 61%) |
+| `propSd` (parent proportional error) | `0.350` | Supplemental Table 1 (`35.0% CV`, RSE 11%) |
+| `addSd_desrpt` (metabolite additive error) | `0.0677` mg/L | Supplemental Table 1 (`0.0677 mcg/mL`, RSE 60%) |
+| `propSd_desrpt` (metabolite proportional error) | `0.422` | Supplemental Table 1 (`42.2% CV`, RSE 6%) |
+| Absorption ODEs (`depot -> transit1..3 -> central`, `ktr = 4/mtt`) | 3 transit compartments | Supplemental Materials p. 2 |
+| Disposition ODEs (`central -> central_desrpt`, `fm = 1`) | 1-cmt parent + 1-cmt metabolite | Supplemental Materials p. 2 |
+
+## Isoniazid (`Mathad_2022_isoniazid`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (slow-acetylator CL/F) | `log(11.7)` L/h | Supplemental Table 2 (`11.7`, RSE 12%) |
+| `e_mix_fast_elim_cl` (fast vs slow log-ratio) | `log(40.8 / 11.7)` | Supplemental Table 2 (`40.8`, RSE 6% vs `11.7`) |
+| `lvc` (apparent volume V/F) | `log(85.6)` L | Supplemental Table 2 (`85.6`, RSE 6%) |
+| `lmtt` (mean transit time) | `log(1.16)` h | Supplemental Table 2 (`1.16`, RSE 11%) |
+| `Pslow_acetylator` (mixture proportion; applied via `MIX_FAST_ELIM`) | `0.706` (`P_fast = 0.294`) | Supplemental Table 2 (`0.706`, RSE 10%) |
+| `etalmtt` (IIV on MTT) | `log(1 + 0.517^2)` | Supplemental Table 2 (`51.7% CV`, RSE 14%) |
+| `propSd` (proportional error) | `0.376` | Supplemental Table 2 (`37.6% CV`, RSE 7%) |
+| Absorption and disposition ODEs (`depot -> transit1..2 -> central`, `ktr = 3/mtt`) | 2 transit compartments, 1-cmt | Supplemental Materials pp. 2-3 |
+
+# Virtual cohort
+
+Original individual-level trial data are not publicly available. Below we
+construct virtual cohorts matching the IMPAACT 2001 dosing regimen (900 mg
+once weekly) and strata:
+
+* **Rifapentine / desacetyl rifapentine**: 100 virtual women in each of
+  the four HIV-by-pregnancy strata (400 total, disjoint IDs) receiving 12
+  weekly 900 mg doses (`ii = 168 h`, `addl = 11`), sampled across the
+  twelfth dosing interval (`0` to `168 h` after dose 12, matching steady
+  state and including the intensive 0-72 h VPC grid).
+* **Isoniazid**: 100 slow acetylators and 100 fast acetylators (200 total,
+  disjoint IDs) for stratified VPCs replicating Supplemental Figure 2,
+  plus a separate 200-subject population cohort with `MIX_FAST_ELIM ~
+  Bernoulli(1 - 0.706)` (fixed mixture fraction 0.294 fast / 0.706 slow)
+  for overall population exposure comparison against Figure 3 and Results.
+
+```{r cohort}
+set.seed(20220501L)
+
+# Rifapentine virtual cohort: 100 participants per HIV x pregnancy stratum.
+# 12 weekly 900 mg doses; observations placed across the 12th dosing interval
+# (t = 1848 to 2016 h, i.e., TAD = 0 to 168 h) on the ODE state "central"
+# with dvid = 1L (multi-endpoint parent + metabolite model).
+rpt_t_dose12 <- 11 * 168
+rpt_tad_grid <- c(0, 0.5, 1, 2, 3, 4, 5, 6, 8, 12, 16, 24, 36, 48, 60, 72, 96, 120, 144, 168)
+
+make_rpt_stratum <- function(n, hiv_pos, preg, label, id_offset) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    amt = 900,
+    evid = 1L,
+    cmt = "depot",
+    dvid = NA_integer_,
+    ii = 168,
+    addl = 11L,
+    HIV_POS = hiv_pos,
+    PREG = preg,
+    stratum = label
+  )
+  obs <- tidyr::crossing(id = ids, tad = rpt_tad_grid) |>
+    dplyr::mutate(
+      time = rpt_t_dose12 + tad,
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L,
+      ii = NA_real_,
+      addl = NA_integer_,
+      HIV_POS = hiv_pos,
+      PREG = preg,
+      stratum = label
+    ) |>
+    dplyr::select(-tad)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events_rpt <- dplyr::bind_rows(
+  make_rpt_stratum(100L, 0L, 1L, "HIV-negative, antepartum", 0L),
+  make_rpt_stratum(100L, 0L, 0L, "HIV-negative, postpartum", 100L),
+  make_rpt_stratum(100L, 1L, 1L, "HIV-positive, antepartum", 200L),
+  make_rpt_stratum(100L, 1L, 0L, "HIV-positive, postpartum", 300L)
+)
+stopifnot(!anyDuplicated(unique(events_rpt[, c("id", "time", "evid")])))
+
+# Isoniazid virtual cohorts: single 900 mg dose (half-life 1.5-5.1 h so
+# weekly dosing has negligible accumulation; AUC0-inf == AUCss).
+inh_time_grid <- c(0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24, 36, 48)
+
+make_inh_cohort <- function(n, mix_fast_vec, label_vec, id_offset) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    MIX_FAST_ELIM = as.integer(mix_fast_vec),
+    acetylator = label_vec
+  )
+  doses <- subj |>
+    dplyr::mutate(time = 0, amt = 900, evid = 1L, cmt = "depot")
+  obs <- subj |>
+    tidyr::crossing(time = inh_time_grid) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# Stratified cohort (100 slow + 100 fast) for Supplemental Figure 2 VPC
+events_inh_strat <- dplyr::bind_rows(
+  make_inh_cohort(100L, rep(0L, 100L), rep("Slow acetylator", 100L), 0L),
+  make_inh_cohort(100L, rep(1L, 100L), rep("Fast acetylator", 100L), 100L)
+)
+stopifnot(!anyDuplicated(unique(events_inh_strat[, c("id", "time", "evid")])))
+
+# Population cohort (200 subjects, exact 70.6% slow / 29.4% fast split:
+# 141 slow, 59 fast) for pooled exposure comparison against Results/Figure 3.
+n_inh_pop <- 200L
+n_inh_slow <- round(0.706 * n_inh_pop)
+n_inh_fast <- n_inh_pop - n_inh_slow
+events_inh_pop <- make_inh_cohort(
+  n = n_inh_pop,
+  mix_fast_vec = c(rep(0L, n_inh_slow), rep(1L, n_inh_fast)),
+  label_vec = rep("Pooled population", n_inh_pop),
+  id_offset = 1000L
+)
+stopifnot(!anyDuplicated(unique(events_inh_pop[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We simulate both stochastic cohorts (retaining inter-individual variability)
+and deterministic typical-value profiles (`rxode2::zeroRe()`). Grouping
+labels and covariates are carried directly through `rxSolve(..., keep = ...)`.
+
+```{r simulate}
+mod_rpt <- readModelDb("Mathad_2022_rifapentine")
+mod_inh <- readModelDb("Mathad_2022_isoniazid")
+
+sim_rpt <- rxode2::rxSolve(
+  mod_rpt,
+  events = events_rpt,
+  keep = c("stratum", "HIV_POS", "PREG"),
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    tad = time - rpt_t_dose12,
+    hiv_label = ifelse(HIV_POS == 1, "HIV-positive", "HIV-negative"),
+    preg_label = ifelse(PREG == 1, "Antepartum", "Postpartum")
+  )
+
+sim_inh_strat <- rxode2::rxSolve(
+  mod_inh,
+  events = events_inh_strat,
+  keep = c("acetylator", "MIX_FAST_ELIM"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+sim_inh_pop <- rxode2::rxSolve(
+  mod_inh,
+  events = events_inh_pop,
+  keep = c("acetylator", "MIX_FAST_ELIM"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+# Deterministic typical-value check for all four RPT strata and both INH classes
+ev_rpt_typ <- dplyr::bind_rows(
+  make_rpt_stratum(1L, 0L, 1L, "HIV-negative, antepartum", 0L),
+  make_rpt_stratum(1L, 0L, 0L, "HIV-negative, postpartum", 1L),
+  make_rpt_stratum(1L, 1L, 1L, "HIV-positive, antepartum", 2L),
+  make_rpt_stratum(1L, 1L, 0L, "HIV-positive, postpartum", 3L)
+)
+sim_rpt_typ <- rxode2::rxSolve(
+  mod_rpt |> rxode2::zeroRe(),
+  events = ev_rpt_typ,
+  keep = c("stratum", "HIV_POS", "PREG"),
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6
+) |>
+  as.data.frame()
+
+ev_inh_typ <- dplyr::bind_rows(
+  make_inh_cohort(1L, 0L, "Slow acetylator", 0L),
+  make_inh_cohort(1L, 1L, "Fast acetylator", 1L)
+)
+sim_inh_typ <- rxode2::rxSolve(
+  mod_inh |> rxode2::zeroRe(),
+  events = ev_inh_typ,
+  keep = c("acetylator", "MIX_FAST_ELIM"),
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+# Verify exact stratum typical clearances against Supplemental Tables 1 and 2
+rpt_cl_check <- sim_rpt_typ |>
+  dplyr::group_by(stratum) |>
+  dplyr::summarise(cl_sim = mean(cl), .groups = "drop")
+rpt_cl_expected <- c(
+  "HIV-negative, antepartum" = 1.20,
+  "HIV-negative, postpartum" = 1.53,
+  "HIV-positive, antepartum" = 1.56,
+  "HIV-positive, postpartum" = 1.60
+)
+stopifnot(max(abs(rpt_cl_check$cl_sim - rpt_cl_expected[rpt_cl_check$stratum])) < 1e-10)
+
+inh_cl_check <- sim_inh_typ |>
+  dplyr::group_by(acetylator) |>
+  dplyr::summarise(cl_sim = mean(cl), .groups = "drop")
+inh_cl_expected <- c("Slow acetylator" = 11.7, "Fast acetylator" = 40.8)
+stopifnot(max(abs(inh_cl_check$cl_sim - inh_cl_expected[inh_cl_check$acetylator])) < 1e-10)
+```
+
+# Replicate published figures
+
+## Rifapentine by HIV and pregnancy status (Figures 2 and 4)
+
+Figures 2 and 4 of Mathad et al. (2022) show rifapentine plasma
+concentration-time profiles over 0-72 h on a log10 y-axis, demonstrating
+30% higher antepartum clearance in women living with HIV (1.56 vs 1.20 L/h)
+and 28% higher postpartum versus antepartum clearance in HIV-negative women
+(1.53 vs 1.20 L/h), with minimal antepartum-postpartum change in
+HIV-positive women (1.56 vs 1.60 L/h).
+
+```{r figure-2-4-rpt, fig.width = 7, fig.height = 4}
+# Replicates Figures 2 and 4 of Mathad 2022: log-scale rifapentine profiles
+# over 0-72 h by HIV status and pregnancy status.
+rpt_vpc_log <- sim_rpt |>
+  dplyr::filter(tad > 0, tad <= 72) |>
+  dplyr::group_by(hiv_label, preg_label, tad) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(rpt_vpc_log, aes(x = tad, y = Q50, color = preg_label, fill = preg_label)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.039), ymax = Q95), alpha = 0.2, color = NA) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~hiv_label) +
+  scale_y_log10(limits = c(0.039, 80)) +
+  scale_x_continuous(breaks = c(0, 12, 24, 48, 72)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Rifapentine concentration (mg/L)",
+    color = "Pregnancy status",
+    fill = "Pregnancy status",
+    title = "Rifapentine concentration-time VPC by HIV and pregnancy status",
+    caption = "Replicates Figures 2 and 4 of Mathad et al. (2022) (median and 5th-95th percentiles)."
+  ) +
+  theme_bw()
+```
+
+## Rifapentine and 25-O-desacetyl rifapentine VPCs (Supplemental Figure 1)
+
+Supplemental Figure 1 of Mathad et al. (2022) displays linear-scale VPCs
+over 0-72 h for (a) rifapentine and (b) 25-O-desacetyl rifapentine during
+pregnancy, stratified by HIV status. Because second- and third-trimester
+clearances were pooled in the final model, both trimesters share the same
+antepartum model predictions.
+
+```{r supp-figure-1-rpt-desrpt, fig.width = 7, fig.height = 5}
+# Replicates Supplemental Figure 1 of Mathad 2022: linear-scale VPCs for
+# antepartum rifapentine and 25-O-desacetyl rifapentine by HIV status.
+rpt_supp1 <- sim_rpt |>
+  dplyr::filter(PREG == 1, tad >= 0, tad <= 72) |>
+  dplyr::select(id, tad, hiv_label, Cc, Cc_desrpt) |>
+  tidyr::pivot_longer(
+    cols = c(Cc, Cc_desrpt),
+    names_to = "analyte",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    analyte = dplyr::recode(
+      analyte,
+      Cc = "(a) Rifapentine",
+      Cc_desrpt = "(b) Desacetyl rifapentine"
+    )
+  ) |>
+  dplyr::group_by(analyte, hiv_label, tad) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(conc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(conc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(conc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(rpt_supp1, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  geom_line(aes(y = Q05), color = "firebrick", linetype = "dashed", linewidth = 0.6) +
+  geom_line(aes(y = Q95), color = "firebrick", linetype = "dashed", linewidth = 0.6) +
+  facet_grid(analyte ~ hiv_label, scales = "free_y") +
+  scale_x_continuous(breaks = c(0, 12, 24, 36, 48, 60, 72)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Plasma concentration (mg/L)",
+    title = "Antepartum rifapentine and 25-O-desacetyl rifapentine VPC",
+    caption = "Replicates Supplemental Figure 1 of Mathad et al. (2022) (median, 5th and 95th percentiles)."
+  ) +
+  theme_bw()
+```
+
+## Isoniazid stratified by acetylator phenotype (Supplemental Figure 2 and Figure 3)
+
+Supplemental Figure 2 of Mathad et al. (2022) shows the isoniazid VPC over
+1-4 h post-dose stratified by fast versus slow acetylators, while Figure 3
+shows pooled concentrations at 1, 2, and 4 h post-dose.
+
+```{r supp-figure-2-inh, fig.width = 7, fig.height = 4}
+# Replicates Supplemental Figure 2 of Mathad 2022: isoniazid VPC over 0-4 h
+# stratified by acetylator phenotype (fast vs slow).
+inh_vpc <- sim_inh_strat |>
+  dplyr::filter(time >= 0, time <= 4) |>
+  dplyr::group_by(acetylator, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(inh_vpc, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "firebrick", linewidth = 0.9) +
+  geom_line(aes(y = Q05), color = "firebrick", linetype = "dashed", linewidth = 0.6) +
+  geom_line(aes(y = Q95), color = "firebrick", linetype = "dashed", linewidth = 0.6) +
+  facet_wrap(~acetylator) +
+  scale_x_continuous(breaks = c(0, 1, 2, 3, 4)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Isoniazid concentration (mg/L)",
+    title = "Isoniazid concentration-time VPC by acetylator phenotype",
+    caption = "Replicates Supplemental Figure 2 of Mathad et al. (2022) (median, 5th and 95th percentiles)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run `PKNCA` on the simulated rifapentine steady-state interval (dose 12,
+`0` to `168 h` post-dose), on 25-O-desacetyl rifapentine over the same
+steady-state interval, and on the isoniazid cohorts (`0` to `Inf`, equal to
+steady-state `AUCss` under once-weekly dosing).
+
+```{r pknca-rpt}
+# Guard against tiny numerical undershoot from the ODE solver before PKNCA
+stopifnot(all(sim_rpt$Cc >= -1e-6 * max(sim_rpt$Cc, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim_rpt$Cc_desrpt >= -1e-6 * max(sim_rpt$Cc_desrpt, na.rm = TRUE), na.rm = TRUE))
+
+# Parent rifapentine at steady state (dose 12, TAD 0..168 h)
+sim_rpt_nca <- sim_rpt |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0), time = tad) |>
+  dplyr::select(id, time, Cc, stratum)
+
+dose_rpt_nca <- sim_rpt_nca |>
+  dplyr::distinct(id, stratum) |>
+  dplyr::mutate(time = 0, amt = 900)
+
+conc_rpt_obj <- PKNCA::PKNCAconc(
+  sim_rpt_nca,
+  Cc ~ time | stratum + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_rpt_obj <- PKNCA::PKNCAdose(
+  dose_rpt_nca,
+  amt ~ time | stratum + id,
+  doseu = "mg"
+)
+
+intervals_rpt <- data.frame(
+  start = 0,
+  end = 168,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  half.life = TRUE
+)
+
+nca_rpt <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_rpt_obj, dose_rpt_obj, intervals = intervals_rpt)
+)
+
+# 25-O-desacetyl rifapentine metabolite at steady state (dose 12, TAD 0..168 h)
+sim_desrpt_nca <- sim_rpt |>
+  dplyr::filter(!is.na(Cc_desrpt)) |>
+  dplyr::mutate(Cc = pmax(Cc_desrpt, 0), time = tad) |>
+  dplyr::select(id, time, Cc, stratum)
+
+conc_desrpt_obj <- PKNCA::PKNCAconc(
+  sim_desrpt_nca,
+  Cc ~ time | stratum + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+nca_desrpt <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_desrpt_obj, dose_rpt_obj, intervals = intervals_rpt)
+)
+```
+
+```{r pknca-inh}
+stopifnot(all(sim_inh_pop$Cc >= -1e-6 * max(sim_inh_pop$Cc, na.rm = TRUE), na.rm = TRUE))
+stopifnot(all(sim_inh_strat$Cc >= -1e-6 * max(sim_inh_strat$Cc, na.rm = TRUE), na.rm = TRUE))
+
+prep_inh_nca <- function(sim_df) {
+  sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::group_by(id) |>
+    dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    dplyr::ungroup() |>
+    dplyr::select(id, time, Cc, acetylator)
+}
+
+sim_inh_pop_nca <- prep_inh_nca(sim_inh_pop)
+dose_inh_pop_nca <- sim_inh_pop_nca |>
+  dplyr::distinct(id, acetylator) |>
+  dplyr::mutate(time = 0, amt = 900)
+
+conc_inh_pop_obj <- PKNCA::PKNCAconc(
+  sim_inh_pop_nca,
+  Cc ~ time | acetylator + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_inh_pop_obj <- PKNCA::PKNCAdose(
+  dose_inh_pop_nca,
+  amt ~ time | acetylator + id,
+  doseu = "mg"
+)
+intervals_inh <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_inh_pop <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_inh_pop_obj, dose_inh_pop_obj, intervals = intervals_inh)
+)
+
+sim_inh_strat_nca <- prep_inh_nca(sim_inh_strat)
+dose_inh_strat_nca <- sim_inh_strat_nca |>
+  dplyr::distinct(id, acetylator) |>
+  dplyr::mutate(time = 0, amt = 900)
+conc_inh_strat_obj <- PKNCA::PKNCAconc(
+  sim_inh_strat_nca,
+  Cc ~ time | acetylator + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_inh_strat_obj <- PKNCA::PKNCAdose(
+  dose_inh_strat_nca,
+  amt ~ time | acetylator + id,
+  doseu = "mg"
+)
+nca_inh_strat <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_inh_strat_obj, dose_inh_strat_obj, intervals = intervals_inh)
+)
+```
+
+## Comparison against published NCA
+
+### Rifapentine steady-state exposure (Table 2)
+
+Table 2 of Mathad et al. (2022) reports model-based median steady-state
+`AUCss` by HIV and pregnancy status after weekly 900 mg dosing, alongside
+overall observed median `Cmax` (27.4 mg/L, IQR 24.7-34.6) and `Cmin` at
+72 h (1.05 mg/L, IQR 0.455-2.01).
+
+```{r nca-compare-rpt}
+published_rpt <- tibble::tribble(
+  ~stratum,                   ~auclast,
+  "HIV-negative, antepartum", 786,
+  "HIV-negative, postpartum", 673,
+  "HIV-positive, antepartum", 522,
+  "HIV-positive, postpartum", 554
+)
+
+cmp_rpt <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_rpt,
+  reference = published_rpt,
+  by = "stratum",
+  units = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_rpt,
+  caption = "Simulated vs published rifapentine steady-state AUC (Table 2 of Mathad 2022). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Assert simulated stratum medians are within 25% of Table 2 (analytic
+# Dose/CL values are 750, 588, 577, 562 mg*h/L, differing from the 50-woman
+# empirical Bayes medians by -4.6% to -12.6%).
+rpt_auc_med <- as.data.frame(nca_rpt$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(stratum) |>
+  dplyr::summarise(sim_med = stats::median(PPORRES), .groups = "drop") |>
+  dplyr::inner_join(published_rpt, by = "stratum") |>
+  dplyr::mutate(pct_diff = 100 * (sim_med - auclast) / auclast)
+stopifnot(nrow(rpt_auc_med) == 4L)
+# Across solver thread counts, sampling variability around the 100-subject
+# stratum median adds ~3-4% on top of the -12.6% HIV-negative postpartum
+# analytical offset; a 25% gate comfortably covers Monte Carlo noise while
+# catching any mis-transcribed clearance, volume, or dose unit.
+stopifnot(max(abs(rpt_auc_med$pct_diff)) < 25)
+```
+
+For overall rifapentine `Cmax` and 72-h concentration (`Cmin`) across an
+IMPAACT 2001-like antepartum mix (60% HIV-negative, 40% HIV-positive) and
+for 25-O-desacetyl rifapentine steady-state exposure:
+
+```{r nca-summary-rpt-desrpt}
+rpt_overall_cmax <- as.data.frame(nca_rpt$result) |>
+  dplyr::filter(PPTESTCD == "cmax", grepl("antepartum", stratum)) |>
+  dplyr::summarise(
+    median_cmax = stats::median(PPORRES),
+    q25 = stats::quantile(PPORRES, 0.25),
+    q75 = stats::quantile(PPORRES, 0.75)
+  )
+
+rpt_c72 <- sim_rpt |>
+  dplyr::filter(PREG == 1, tad == 72) |>
+  dplyr::summarise(
+    median_c72 = stats::median(Cc),
+    q25 = stats::quantile(Cc, 0.25),
+    q75 = stats::quantile(Cc, 0.75)
+  )
+
+desrpt_summary <- as.data.frame(nca_desrpt$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  dplyr::group_by(stratum, PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med)
+
+desrpt_summary |>
+  dplyr::select(stratum, cmax, tmax, auclast, half.life) |>
+  dplyr::rename(
+    "Stratum" = stratum,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-168 (mg*h/L)" = auclast,
+    "Half-life (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated 25-O-desacetyl rifapentine steady-state NCA medians by stratum (900 mg weekly)."
+  )
+```
+
+In the antepartum simulation, median rifapentine `Cmax` is
+`r round(rpt_overall_cmax$median_cmax, 1)` mg/L (IQR
+`r round(rpt_overall_cmax$q25, 1)`-`r round(rpt_overall_cmax$q75, 1)`),
+close to the published overall observed median of 27.4 mg/L (IQR
+24.7-34.6; Table 2), and median 72-h concentration is
+`r round(rpt_c72$median_c72, 2)` mg/L (IQR `r round(rpt_c72$q25, 2)`-`r round(rpt_c72$q75, 2)`),
+consistent with the published median `Cmin` of 1.05 mg/L (IQR 0.455-2.01;
+Table 2). Simulated antepartum 25-O-desacetyl rifapentine peak
+concentrations (~8-10 mg/L at ~12 h) also align with Supplemental Figure 1b.
+
+### Isoniazid population exposure (Results and Figure 3)
+
+Mathad et al. (2022) report a population median isoniazid `AUCss` of 78.2
+mg*h/L (IQR 21.9-78.2) and median `Cmax` of 7.74 mg/L (IQR 5.68-10.6)
+across the full cohort (Results and Figure 3 caption). Because the final
+isoniazid model includes no IIV on `CL/F` or `V/F` and assigns 70.6% of
+participants to the slow-acetylator class (`CL/F = 11.7 L/h`, analytic
+`AUCss = 900 / 11.7 = 76.9 mg*h/L`) and 29.4% to the fast-acetylator class
+(`CL/F = 40.8 L/h`, analytic `AUCss = 900 / 40.8 = 22.1 mg*h/L`), both the
+50th and 75th percentiles of `AUCss` fall at the slow-acetylator value while
+the 25th percentile falls at the fast-acetylator value.
+
+```{r nca-compare-inh}
+published_inh <- tibble::tribble(
+  ~acetylator,         ~cmax, ~aucinf.obs,
+  "Pooled population", 7.74,  78.2
+)
+
+cmp_inh <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_inh_pop,
+  reference = published_inh,
+  by = "acetylator",
+  units = c(cmax = "mg/L", aucinf.obs = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_inh,
+  caption = "Simulated vs published isoniazid population NCA (Results and Figure 3 of Mathad 2022). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+inh_strat_summary <- as.data.frame(nca_inh_strat$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(acetylator, PPTESTCD) |>
+  dplyr::summarise(med = stats::median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med)
+
+inh_strat_summary |>
+  dplyr::select(acetylator, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Acetylator class" = acetylator,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (mg*h/L)" = aucinf.obs,
+    "Half-life (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated isoniazid NCA medians stratified by acetylator phenotype (900 mg dose)."
+  )
+
+# Assert pooled isoniazid Cmax and AUC0-inf agree within 15% of published medians
+inh_pop_check <- as.data.frame(nca_inh_pop$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(sim_med = stats::median(PPORRES), .groups = "drop")
+inh_ref_vec <- c(cmax = 7.74, aucinf.obs = 78.2)
+inh_pct_err <- 100 * (inh_pop_check$sim_med - inh_ref_vec[inh_pop_check$PPTESTCD]) /
+  inh_ref_vec[inh_pop_check$PPTESTCD]
+stopifnot(nrow(inh_pop_check) == 2L)
+# Deterministic slow-class AUC is 76.9 (-1.6% vs 78.2) and Cmax is ~7.5-7.9
+# (within ~5% of 7.74); 15% accommodates Monte Carlo jitter on MTT IIV.
+stopifnot(max(abs(inh_pct_err)) < 15)
+```
+
+# Assumptions and deviations
+
+- **Four-stratum rifapentine clearance encoding.** Supplemental Table 1
+  estimates four separate `CL/F` values across the 2 x 2 HIV-by-pregnancy
+  table (`1.20`, `1.53`, `1.56`, and `1.60 L/h`). To conform to the
+  canonical `HIV_POS` (reference `0` = HIV-negative) and `PREG` (reference
+  `0` = non-pregnant/postpartum) covariate conventions without introducing
+  unregistered stratum-specific parameter names, `lcl` is anchored at the
+  HIV-negative postpartum reference (`1.53 L/h`) and three exact log-ratio
+  covariate parameters (`e_preg_cl`, `e_hiv_pos_cl`, `e_hiv_pos_preg_cl`)
+  recover all four published clearances identically.
+- **Transit-compartment absorption chain.** The Supplemental Materials
+  describe three transit compartments with estimated `MTT` for rifapentine
+  and two transit compartments with estimated `MTT` for isoniazid, with no
+  separate absorption rate constant `ka`. Both are encoded as explicit
+  first-order chains with `ka = ktr = (N + 1) / MTT` (`4 / mtt` for
+  rifapentine and `3 / mtt` for isoniazid). Simulations match the published
+  absorption profiles in Supplemental Figures 1 and 2 and the reported peak
+  concentrations for both drugs.
+- **Metabolite mass-balance conversion.** Supplemental Materials p. 2 state
+  that parent and metabolite were modeled together assuming complete
+  conversion (`fm = 1`), yielding apparent metabolite parameters
+  `CLmet/(F*fm)` and `Vmet/(F*fm)`. Consistent with that formulation and
+  the `Savic_2017_rifapentine` model from the same group, parent
+  elimination feeds `central_desrpt` directly on the mass scale (`mg`);
+  the rifapentine-to-desacetyl-rifapentine molecular-weight ratio
+  (`834.99 / 877.03 = 0.952`) is absorbed into the apparent metabolite
+  clearance and volume.
+- **Isoniazid mixture model.** NONMEM's `$MIX` latent-class assignment is
+  not available natively in `rxode2`/`nlmixr2`; following the library's
+  established pattern (`Aruldhas_2019_isoniazid`, `Wilkins_2011_isoniazid`),
+  acetylator status is supplied as the binary per-subject covariate
+  `MIX_FAST_ELIM` (`0` = slow acetylator, `1` = fast acetylator). Users
+  simulating an ungenotyped population should draw `MIX_FAST_ELIM ~
+  Bernoulli(1 - 0.706)` per subject to match the published
+  `Pslow_acetylator = 0.706`.
+- **Minor source-text inconsistencies.** (1) The Results prose states that
+  72% of participants were Black African, which matches Cohort 2 (`18/25`)
+  rather than the overall cohort in Table 1 (`31/50`, 62%); `population`
+  records the Table 1 overall breakdown. (2) For antepartum rifapentine
+  `AUCss`, the Results prose quotes 5th-95th percentiles of 445-664 and
+  639-904 mg*h/L (HIV-positive and HIV-negative), whereas Table 2 reports
+  359-803 and 549-1171 mg*h/L (which Figure 2 labels as IQR); the medians
+  (`522` and `786` mg*h/L) agree across all three locations and are used as
+  the comparison targets. (3) Supplemental Table 1 lists additive residual
+  error in `mcg/mL` while Main Table 2 uses `mg/L`; these units are
+  numerically identical and are standardized to `mg/L`.
+- **Covariate interpolation and errata.** All simulations hold covariates
+  constant within each stratum and pass `covsInterpolation = "locf"`
+  explicitly. No correction notice was present in the PMC version 1
+  publication record; online publisher erratum lookup was not available at
+  extraction time.
