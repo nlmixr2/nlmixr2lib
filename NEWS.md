@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Imperial 2022 linezolid ([doi:10.1093/cid/ciab699](https://doi.org/10.1093/cid/ciab699)) -- adults with extensively drug-resistant tuberculosis in the Nix-TB trial: a 2-compartment Michaelis-Menten PK model and three sequential toxicodynamic models for peripheral neuropathy, hemoglobin and platelet count.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

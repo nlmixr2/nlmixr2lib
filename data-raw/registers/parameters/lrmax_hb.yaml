@@ -1,0 +1,27 @@
+names:
+- lrmax_hb
+type: paper-named-param
+role: 'Log-transformed maximum attainable *level* of hemoglobin (g/dL) under the
+  logistic-growth term of a hemoglobin recovery model -- the carrying capacity the
+  hemoglobin level climbs toward as the underlying disease (here tuberculosis)
+  improves on treatment. A member of the `lrmax_<output>` plateau-level family, the
+  counterpart of `lrbase` for the hemoglobin state, which starts at a non-zero
+  baseline (`Hb0`). Inside `model()` the bare name is `rmax_hb`; the paired IIV is
+  `etalrmax_hb`.'
+source_aliases:
+- alias: TRT_cap
+  note: '`TRT_cap` (maximum hemoglobin level for the logistic-growth function
+    describing improved hemoglobin upon initiating anti-TB treatment) -- Imperial
+    2022 Supplemental Tables 4 and 5.'
+  from: bullet
+example_models: Imperial_2022_linezolid_hemoglobin.R
+notes: 'Registered 2026-12-28 with the Imperial 2022 linezolid extraction
+  (PMC9155613; operator naming sidecar request-001, option A). Because `hb` is the
+  canonical hemoglobin state and starts at a non-zero baseline (`Hb0`), the growth
+  ceiling is `lrmax_hb`, not `lemax` (an increment for states that start at zero,
+  such as `emax_bwloss`) and not `lbmax` (a binding capacity or bacterial density).
+  Pairs with `lrbase` (the baseline) and `lkgrow` (the growth rate). Register
+  additional `lrmax_<output>` members as new endpoints appear rather than reusing an
+  existing one.'
+gloss: canonical log-transformed maximum attainable hemoglobin level in a logistic-growth recovery model
+section: Paper-named mechanistic parameters

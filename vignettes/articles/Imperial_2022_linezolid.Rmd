@@ -1,0 +1,404 @@
+---
+title: "Linezolid toxicodynamics in drug-resistant tuberculosis (Imperial 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Linezolid toxicodynamics in drug-resistant tuberculosis (Imperial 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+set.seed(2022)
+rxode2::rxSetSeed(2022)
+
+# Build an explicit multi-subject event table (one row per id) so that
+# inter-individual variability is drawn per subject and per-subject covariates
+# (SEXF) can be attached. rxode2 draws one eta set per unique id.
+build_ev <- function(amt, ii, until, obs_times, n, extra = NULL) {
+  d <- expand.grid(id = seq_len(n), time = seq(0, until, by = ii))
+  d$amt <- amt
+  d$evid <- 1L
+  d$cmt <- "depot"
+  o <- expand.grid(id = seq_len(n), time = obs_times)
+  o$amt <- 0
+  o$evid <- 0L
+  o$cmt <- "depot"
+  ev <- rbind(d[c("id", "time", "amt", "evid", "cmt")], o[c("id", "time", "amt", "evid", "cmt")])
+  ev <- ev[order(ev$id, ev$time, -ev$evid), ]
+  if (!is.null(extra)) ev <- dplyr::left_join(ev, extra, by = "id")
+  ev
+}
+```
+
+# Model and source
+
+Imperial et al. (2022) analysed the phase-3 Nix-TB trial (NCT02333799) to
+describe linezolid exposure and its three dose-limiting toxicities in adults
+with extensively drug-resistant tuberculosis (XDR-TB) or treatment-intolerant /
+nonresponsive multidrug-resistant tuberculosis (TI/NR MDR-TB) treated with the
+6-month bedaquiline + pretomanid + linezolid (BPaL) regimen. A two-compartment
+oral population PK model with Michaelis-Menten elimination drives three
+sequential toxicodynamic models. The paper's four models are packaged here as
+four files, all sharing this one validation article:
+
+| Model file | Endpoint | Structure |
+|---|---|---|
+| `Imperial_2022_linezolid` | plasma linezolid | 2-compartment oral, Michaelis-Menten elimination |
+| `Imperial_2022_linezolid_neuropathy` | peripheral neuropathy category (0-3) | effect compartment + proportional-odds, sigmoidal Emax on the logits |
+| `Imperial_2022_linezolid_hemoglobin` | hemoglobin level | indirect response (synthesis inhibition) + logistic growth toward a treatment ceiling |
+| `Imperial_2022_linezolid_platelet` | platelet count | Friberg myelosuppression, sigmoidal inhibition of proliferation |
+
+Each toxicodynamic file embeds the PK model with its parameters fixed, exactly
+as the paper's sequential fit used individual PK profiles to drive the response
+models.
+
+* Citation: `r readModelDb("Imperial_2022_linezolid")()$reference`
+* Article: <https://doi.org/10.1093/cid/ciab699> (PMC9155613)
+
+```{r load}
+pk <- readModelDb("Imperial_2022_linezolid")
+neuro <- readModelDb("Imperial_2022_linezolid_neuropathy")
+hb <- readModelDb("Imperial_2022_linezolid_hemoglobin")
+plt <- readModelDb("Imperial_2022_linezolid_platelet")
+```
+
+# Population
+
+Eighty-eight of 109 Nix-TB participants formed the model-development set (16
+testing, 5 excluded). Patients started linezolid at 1200 mg daily (600 mg twice
+daily for the first 44 enrolled, 1200 mg once daily thereafter) within BPaL,
+with dose reductions, interruptions and discontinuations recorded and modelled.
+Pretreatment medians: age 31-36 years, weight 54-59 kg, 48% female, 42-54%
+living with HIV (Table 1). Hemoglobin rose during treatment (12.1 to 13.5 g/dL)
+while platelet count fell (354 to 262 x 10^9/L). No demographic covariate
+(age, sex, weight, body mass index or HIV status) was retained on any PK or
+toxicodynamic parameter, except an 11% lower pretreatment hemoglobin in women.
+
+# Source trace
+
+Every parameter is traced to its source location in an in-file comment; the
+table below collects the structural equations and the parameter tables.
+
+| Component | Source |
+|---|---|
+| PK differential equations (2-cmt, Michaelis-Menten) | Supp Table 1 |
+| PK parameter estimates (CLint 7.9, Km 16, Vc 49, ka 1.1, Q 0.8, Vp 14; two time-split proportional errors) | Supp Table 2 |
+| Neuropathy proportional-odds structure, effect compartment, sigmoidal Emax | Supplemental Methods |
+| Neuropathy estimates (theta1-3, ke0, Emax_PN, ICE50_PN, HILL_PN) | Supp Table 3 |
+| Hemoglobin indirect-response + logistic-growth equation | Supp Table 4 |
+| Hemoglobin estimates (Hb0, kout, TRT_rate, TRT_cap, IC50_Hb, Emax_Hb FIX, HILL_Hb FIX, sex effect, correlations) | Supp Table 5 |
+| Platelet Friberg differential equations | Supp Table 6 |
+| Platelet estimates (Circ0, MTT, gamma, IC50, Emax, HILL, correlations) | Supp Table 7 |
+| Simulated steady-state PK metrics and toxicity rates | Table 3 |
+
+# Pharmacokinetics
+
+## Steady-state profile (replicates Figure 4A)
+
+```{r pk-typical}
+regimens <- tibble::tibble(
+  regimen = c("300 mg q12h", "600 mg q24h", "600 mg q12h", "1200 mg q24h"),
+  amt = c(300, 600, 600, 1200),
+  ii = c(12, 24, 12, 24)
+)
+
+pk_typical <- function(amt, ii) {
+  ev <- rxode2::et(amt = amt, ii = ii, until = 24 * 16, cmt = "depot")
+  ev <- rxode2::et(ev, seq(24 * 14, 24 * 15, length.out = 97))
+  s <- rxode2::rxSolve(rxode2::zeroRe(pk()), ev)
+  as.data.frame(s) |>
+    dplyr::filter(time >= 24 * 14) |>
+    dplyr::mutate(time = time - 24 * 14)
+}
+
+typ_pk <- do.call(rbind, lapply(seq_len(nrow(regimens)), function(i) {
+  d <- pk_typical(regimens$amt[i], regimens$ii[i])
+  d$regimen <- regimens$regimen[i]
+  d
+}))
+stopifnot(!anyNA(typ_pk$Cc), all(typ_pk$Cc >= -1e-6 * max(typ_pk$Cc)))
+
+ggplot(typ_pk, aes(time, Cc, colour = regimen)) +
+  geom_line() +
+  geom_hline(yintercept = 0.5, linetype = 2) +
+  labs(x = "Time within a 24-h steady-state interval (h)", y = "Linezolid (mg/L)",
+       colour = "Regimen", caption = "Dashed line: MIC90 0.5 mg/L. Replicates Figure 4A.")
+```
+
+## Steady-state NCA against Table 3
+
+A cohort of 200 virtual patients per regimen is taken to steady state and one
+24-h interval is characterised by NCA. Table 3 reports the simulated
+steady-state Cmax, Cmin and AUC (over 24 h) evaluated 2 weeks after treatment
+initiation.
+
+```{r pk-nca}
+n_sub <- 200L
+
+sim_interval <- function(amt, ii, label) {
+  ev <- build_ev(amt, ii, 24 * 15 - 1, seq(24 * 14, 24 * 15, by = 0.25), n_sub)
+  s <- as.data.frame(rxode2::rxSolve(pk(), ev))
+  s |>
+    dplyr::filter(time >= 24 * 14) |>
+    dplyr::mutate(time = time - 24 * 14, regimen = label) |>
+    dplyr::select(id, regimen, time, Cc)
+}
+
+conc <- do.call(rbind, lapply(seq_len(nrow(regimens)), function(i) {
+  sim_interval(regimens$amt[i], regimens$ii[i], regimens$regimen[i])
+}))
+stopifnot(!anyNA(conc$Cc), all(conc$Cc >= -1e-6 * max(conc$Cc)))
+
+# Doses falling inside the shifted 0-24 h interval: one at 0 (q24h), two at
+# 0 and 12 h (q12h).
+doses <- do.call(rbind, lapply(seq_len(nrow(regimens)), function(i) {
+  dt <- seq(0, 24 - regimens$ii[i], by = regimens$ii[i])
+  d <- expand.grid(id = seq_len(n_sub), time = dt)
+  d$regimen <- regimens$regimen[i]
+  d$amt <- regimens$amt[i]
+  d[c("id", "regimen", "time", "amt")]
+}))
+
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | regimen + id)
+o_dose <- PKNCA::PKNCAdose(doses, amt ~ time | regimen + id)
+intervals <- data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE, cmin = TRUE)
+nca <- as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals)))
+
+sim_nca <- nca |>
+  dplyr::select(regimen, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Table 3 published medians (steady state, 2 weeks after initiation)
+ref_nca <- tibble::tribble(
+  ~regimen,        ~cmax, ~cmin, ~auclast,
+  "300 mg q12h",       6,  2.1,       91,
+  "600 mg q24h",       9,  1.0,       99,
+  "600 mg q12h",      14,  6.6,      249,
+  "1200 mg q24h",     22,  3.9,      273
+)
+
+nlmixr2lib::ncaComparisonTable(
+  sim_nca, ref_nca, by = "regimen",
+  params = c("cmax", "cmin", "auclast"),
+  units = c(cmax = "mg/L", cmin = "mg/L", auclast = "mg*h/L")
+)
+```
+
+The structural check: a mis-transcribed clearance, volume or dose would shift
+median AUC and Cmax by tens of percent. The saturable elimination makes AUC
+rise less than dose-proportionally (273 vs 99 mg*h/L from 1200 to 600 mg once
+daily), which the model reproduces.
+
+```{r pk-nca-assert}
+sim_med <- sim_nca |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(cmax = median(cmax), cmin = median(cmin), auc = median(auclast),
+                   .groups = "drop") |>
+  dplyr::left_join(ref_nca, by = "regimen", suffix = c("_sim", "_ref"))
+stopifnot(
+  all(abs(sim_med$cmax_sim / sim_med$cmax - 1) < 0.30),
+  all(abs(sim_med$auc / sim_med$auclast - 1) < 0.30)
+)
+```
+
+# Peripheral neuropathy (replicates Table 3 / Figure 2D)
+
+The proportional-odds model gives, for each patient, the probability of each
+neuropathy category. The expected population percentages at 6 months are the
+mean per-patient probabilities, marginalising over the large base-logit random
+effect.
+
+```{r neuro}
+neuro_probs <- function(amt, ii, label) {
+  ev <- build_ev(amt, ii, 24 * 180, 24 * 180, n_sub)
+  s <- as.data.frame(rxode2::rxSolve(neuro(), ev))
+  tibble::tibble(
+    regimen = label,
+    Normal = mean(s$p0), Minimal = mean(s$p1), Modest = mean(s$p2),
+    Severe = mean(1 - s$p0 - s$p1 - s$p2)
+  )
+}
+neuro_tab <- dplyr::bind_rows(
+  neuro_probs(600, 24, "600 mg q24h"),
+  neuro_probs(1200, 24, "1200 mg q24h")
+)
+neuro_tab |>
+  dplyr::mutate(dplyr::across(Normal:Severe, ~ round(100 * .x))) |>
+  dplyr::rename("Regimen" = regimen) |>
+  knitr::kable(caption = "Expected % of each neuropathy category at 6 months (cf. Table 3).")
+```
+
+Table 3 reports, at 6 months, severe neuropathy in 5% of patients on 600 mg and
+19% on 1200 mg once daily, and normal scores in 64% vs 35%. The simulated
+percentages reproduce the strong dose dependence.
+
+```{r neuro-assert}
+sev <- setNames(neuro_tab$Severe, neuro_tab$regimen)
+nrm <- setNames(neuro_tab$Normal, neuro_tab$regimen)
+stopifnot(
+  sev[["1200 mg q24h"]] > 2 * sev[["600 mg q24h"]],   # strong dose dependence
+  sev[["1200 mg q24h"]] > 0.10, sev[["1200 mg q24h"]] < 0.30,
+  sev[["600 mg q24h"]] < 0.12,
+  nrm[["600 mg q24h"]] > nrm[["1200 mg q24h"]]
+)
+```
+
+# Hemoglobin (replicates Figure 4B / Table 3)
+
+Severe anemia is a Division of Microbiology and Infectious Disease grade >= 3
+event, hemoglobin < 8 g/dL. The hemoglobin model combines synthesis inhibition
+by linezolid with a logistic rise toward a treatment ceiling: at 600 mg the
+disease-recovery growth dominates and the median hemoglobin rises, while at
+1200 mg the stronger synthesis inhibition holds the median down and a tail of
+patients drops into severe anemia.
+
+```{r hb}
+sex_female_pct <- 48
+idsex <- data.frame(
+  id = seq_len(n_sub),
+  SEXF = as.integer(seq_len(n_sub) <= round(sex_female_pct / 100 * n_sub))
+)
+hb_cohort <- function(amt, ii, label) {
+  ev <- build_ev(amt, ii, 24 * 180, seq(0, 24 * 180, by = 24 * 7), n_sub, extra = idsex)
+  s <- as.data.frame(rxode2::rxSolve(hb(), ev))
+  s$regimen <- label
+  s
+}
+hb_sim <- dplyr::bind_rows(
+  hb_cohort(600, 24, "600 mg q24h"),
+  hb_cohort(1200, 24, "1200 mg q24h")
+)
+stopifnot(!anyNA(hb_sim$hb), !anyNA(hb_sim$sim))
+
+hb_summary <- hb_sim |>
+  dplyr::group_by(regimen, week = time / (24 * 7)) |>
+  dplyr::summarise(med = median(hb), lo = quantile(hb, 0.05), hi = quantile(hb, 0.95),
+                   .groups = "drop")
+ggplot(hb_summary, aes(week, med, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 8, linetype = 2, colour = "red") +
+  labs(x = "Weeks of treatment", y = "Hemoglobin (g/dL)",
+       caption = "Red line: grade-3 anemia threshold 8 g/dL. Replicates Figure 4B.")
+
+# Severe anemia is a DMID grade-3 event on the *measured* hemoglobin, so it is
+# classified on the simulated observation `sim` (structural level plus the
+# additive residual error), not on the underlying state.
+hb_sev <- hb_sim |>
+  dplyr::group_by(regimen, id) |>
+  dplyr::summarise(min_hb = min(sim), .groups = "drop") |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(severe_pct = 100 * mean(min_hb < 8), .groups = "drop")
+hb_sev |>
+  dplyr::rename("Regimen" = regimen, "Severe anemia (%)" = severe_pct) |>
+  knitr::kable(digits = 1, caption = "Simulated severe anemia (measured Hb < 8 g/dL); Table 3 reports 1% (600) and 15% (1200).")
+```
+
+```{r hb-assert}
+sa <- setNames(hb_sev$severe_pct, hb_sev$regimen)
+med_end <- hb_summary |> dplyr::filter(week == max(week))
+# A per-cohort tail statistic is seed- and rxode2-build-sensitive (it varied
+# ~9-17% at 1200 mg and ~1-3% at 600 mg across seeds), so the assertions test
+# the dose ordering and plausible ranges, not the exact percentage.
+stopifnot(
+  sa[["1200 mg q24h"]] > sa[["600 mg q24h"]],       # more anemia at the higher dose
+  sa[["1200 mg q24h"]] > 4, sa[["1200 mg q24h"]] < 30,
+  sa[["600 mg q24h"]] < 8,
+  all(med_end$med > 10 & med_end$med < 16)           # median stays in a plausible band
+)
+```
+
+# Platelet count (replicates Figure 4C / Table 3)
+
+Severe thrombocytopenia (platelets < 50 x 10^9/L) was rare at every dose
+(< 1%). The Friberg model reproduces the shallow, self-correcting decline.
+
+```{r plt}
+plt_cohort <- function(amt, ii, label) {
+  ev <- build_ev(amt, ii, 24 * 180, seq(0, 24 * 180, by = 24 * 7), n_sub)
+  s <- as.data.frame(rxode2::rxSolve(plt(), ev))
+  s$regimen <- label
+  s
+}
+plt_sim <- dplyr::bind_rows(
+  plt_cohort(600, 24, "600 mg q24h"),
+  plt_cohort(1200, 24, "1200 mg q24h")
+)
+stopifnot(!anyNA(plt_sim$circ), all(plt_sim$circ >= -1e-6 * max(plt_sim$circ)))
+
+plt_summary <- plt_sim |>
+  dplyr::group_by(regimen, week = time / (24 * 7)) |>
+  dplyr::summarise(med = median(circ), lo = quantile(circ, 0.05), hi = quantile(circ, 0.95),
+                   .groups = "drop")
+ggplot(plt_summary, aes(week, med, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 50, linetype = 2, colour = "red") +
+  labs(x = "Weeks of treatment", y = "Platelet count (10^9/L)",
+       caption = "Red line: grade-3 thrombocytopenia threshold 50 x 10^9/L. Replicates Figure 4C.")
+
+plt_sev <- plt_sim |>
+  dplyr::group_by(regimen, id) |>
+  dplyr::summarise(min_plt = min(circ), .groups = "drop") |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(severe_pct = 100 * mean(min_plt < 50), .groups = "drop")
+plt_sev |>
+  dplyr::rename("Regimen" = regimen, "Severe thrombocytopenia (%)" = severe_pct) |>
+  knitr::kable(digits = 2, caption = "Simulated severe thrombocytopenia; Table 3 reports < 1% at all doses.")
+```
+
+```{r plt-assert}
+med_plt_end <- plt_summary |> dplyr::filter(week == max(week))
+stopifnot(
+  all(plt_sev$severe_pct < 5),                       # rare at every dose
+  all(med_plt_end$med > 150 & med_plt_end$med < 352) # falls below baseline, well above severe
+)
+```
+
+# Assumptions and deviations
+
+* **Sequential PK embedded as fixed.** Each toxicodynamic file embeds the PK
+  model (Supp Table 2) with its parameters and inter-individual variances
+  fixed, reproducing the paper's sequential fit in which individual
+  concentration-time profiles drove the response models.
+* **Interoccasion variability on CLint omitted from the toxicodynamic files.**
+  The PK model (Supp Table 2) additionally reported a 26% interoccasion CV on
+  CLint. It is a within-occasion nuisance term that averages out over the
+  multi-month hematologic and neuropathy time course, so it is not carried into
+  the embedded PK driver of the three toxicodynamic files, nor into the
+  stand-alone PK model (which represents a single occasion). The between-subject
+  variability that the visual predictive checks rely on is fully retained.
+* **Random-effect correlations read as standard Pearson correlations.** Supp
+  Tables 5 and 7 state the correlation formula omega_ab / (omega_a^2 + omega_b^2),
+  which is not a standard correlation and yields values with magnitude greater
+  than one; the printed values (-0.42, -0.61, -0.69 for hemoglobin; 0.21, -0.35,
+  -0.68 for platelets) are in [-1, 1] and are read as standard Pearson
+  correlations when building the covariance blocks.
+* **Hemoglobin elimination reported as 1/kout.** Supp Table 5 reports the
+  reciprocal 1/kout (3649 h) and its inter-individual variability and
+  correlations on that reciprocal; the model parameterises kout, so the sign of
+  every covariance involving kout is flipped relative to the table. Variances
+  are unchanged.
+* **Toxicity classification.** Severe anemia is a grade on the *measured*
+  hemoglobin, so it is classified on the simulated observation (structural level
+  plus additive residual error), which reproduces the paper's ~15% at 1200 mg
+  and ~1% at 600 mg; severe thrombocytopenia is classified on the simulated
+  platelet state. Both are per-cohort tail statistics that vary with the random
+  seed and rxode2 build, so the assertions test the dose ordering and plausible
+  ranges rather than exact percentages.
+* **Fixed structural constants.** Emax_Hb (100%) and HILL_Hb (10) are fixed
+  (Supp Table 5); the saturable elimination is written as Vmax*Cp/(Km + Cp) with
+  Vmax = CLint*Km (Supp Table 1).
+
+# Session info
+
+```{r session}
+sessionInfo()
+```

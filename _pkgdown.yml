@@ -8570,6 +8570,8 @@ navbar:
         href: articles/GallegoHernandez_2026_linezolid.html
       - text: "Linezolid (GarciaPrats 2019)"
         href: articles/GarciaPrats_2019_linezolid.html
+      - text: "Linezolid (Imperial 2022)"
+        href: articles/Imperial_2022_linezolid.html
       - text: "Linezolid (Kengo 2024)"
         href: articles/Kengo_2024_clofazimine_ddi.html
       - text: "Linezolid (Milakovic 2024)"
@@ -8636,6 +8638,8 @@ navbar:
         href: articles/Mao_2021_linezolid_fosfomycin.html
       - text: "Linezolid fosfomycin strain6 (Mao 2021)"
         href: articles/Mao_2021_linezolid_fosfomycin.html
+      - text: "Linezolid hemoglobin (Imperial 2022)"
+        href: articles/Imperial_2022_linezolid.html
       - text: "Linezolid hfim (Prebonnaud 2025)"
         href: articles/Prebonnaud_2025_linezolid_hfim.html
       - text: "Linezolid hfs adr (Srivastava 2017)"
@@ -8660,8 +8664,12 @@ navbar:
         href: articles/Wu_2022_linezolid.html
       - text: "Linezolid neonate (Srivastava 2016)"
         href: articles/Srivastava_2016_faropenem_linezolid_moxifloxacin.html
+      - text: "Linezolid neuropathy (Imperial 2022)"
+        href: articles/Imperial_2022_linezolid.html
       - text: "Linezolid neuropathy (Keutzer 2023)"
         href: articles/Keutzer_2023_linezolid.html
+      - text: "Linezolid platelet (Imperial 2022)"
+        href: articles/Imperial_2022_linezolid.html
       - text: "Linezolid platelets (Keutzer 2023)"
         href: articles/Keutzer_2023_linezolid.html
       - text: "Linvencorvir (Cosson 2021)"
@@ -18802,6 +18810,7 @@ articles:
   - articles/Igler_2021_antimicrobial_resistance_qsp
   - articles/Iida_2008_nicorandil
   - articles/Iihara_2026_nk1_receptor_occupancy
+  - articles/Imperial_2022_linezolid
   - articles/Inauen_2025_livestock_growth
   - articles/Inauen_2026_pfos_livestock
   - articles/Innes_2018_stavudine
