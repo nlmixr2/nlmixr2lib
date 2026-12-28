@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Buszko 2021 ticagrelor and active metabolite AR-C124910XX (placebo and concomitant IV morphine arms) ([doi:10.3389/fphys.2021.663170](https://doi.org/10.3389/fphys.2021.663170)) -- healthy adults.
+- Add Herrera 2021 apixaban ([doi:10.3389/fvets.2021.702821](https://doi.org/10.3389/fvets.2021.702821)) -- healthy mixed-breed dogs (preclinical).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

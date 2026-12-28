@@ -916,6 +916,8 @@ navbar:
         href: articles/Ueshima_2018_apixaban.html
       - text: "Apixaban asian subgroups (Cirincione 2018)"
         href: articles/Cirincione_2018_apixaban.html
+      - text: "Apixaban dog (Herrera 2021)"
+        href: articles/Herrera_2021_apixaban_dog.html
       - text: "Apixaban pbpk (Tsuchitani 2026)"
         href: articles/Tsuchitani_2026_apixaban_pbpk.html
       - text: "Apocynin mouse (Liu 2020)"
@@ -19312,7 +19314,7 @@ articles:
   - articles/Hermes_2025_aflibercept_ranibizumab
   - articles/HernandezLozano_2019_erlotinib
   - articles/HernandezLozano_2025_apramycin
-  - articles/Hernandez_2020_brexanolone
+  - articles/Herrera_2021_apixaban_dog
   - articles/Herrgardh_2023_insulin_resistance_digital_twin
   - articles/Heuberger_2018_salbutamol
   - articles/Hibma_2023_DMD_NSAA
