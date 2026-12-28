@@ -4,6 +4,8 @@ names:
 - STIM_IL6_NORM
 - STIM_TNFA_NORM
 - STIM_DHT_NORM
+- STIM_HGF_NORM
+- STIM_TGFB_NORM
 type: continuous
 scope: specific
 units: (fraction)
@@ -11,26 +13,43 @@ description: 'Activity assigned to the named ligand''s input node in a logic / l
   signaling network, on the model''s own normalized `[0, 1]` activity scale. The reference
   level is the model''s normalized basal value (0.5 in the log2-fold-change normalization
   CellNOptR uses, where 0.5 corresponds to a log2 fold change of zero), and 1 means
-  the ligand was applied to the culture. The five members cover epidermal growth factor
-  (EGF), insulin-like growth factor 1 (IGF-1), interleukin-6 (IL-6), tumour necrosis
-  factor alpha (TNF-alpha) and the androgen dihydrotestosterone (DHT). Units: fraction
+  the ligand was applied to the culture. The seven members cover epidermal growth
+  factor (EGF), insulin-like growth factor 1 (IGF-1), interleukin-6 (IL-6), tumour
+  necrosis factor alpha (TNF-alpha), the androgen dihydrotestosterone (DHT), hepatocyte
+  growth factor (HGF) and transforming growth factor beta (TGF-beta). Units: fraction
   of maximal activity, `[0, 1]`.'
-example_models: Traynard_2017_prostateSignaling_qsp.R
+example_models:
+- Traynard_2017_prostateSignaling_qsp.R
+- Eduati_2017_crcSignaling_car1_qsp.R
+- Eduati_2017_crcSignaling_cck81_qsp.R
+- Eduati_2017_crcSignaling_colo320hsr_qsp.R
+- Eduati_2017_crcSignaling_difi_qsp.R
+- Eduati_2017_crcSignaling_hct116_qsp.R
+- Eduati_2017_crcSignaling_ht115_qsp.R
+- Eduati_2017_crcSignaling_ht29_qsp.R
+- Eduati_2017_crcSignaling_skco1_qsp.R
+- Eduati_2017_crcSignaling_snuc2b_qsp.R
+- Eduati_2017_crcSignaling_snuc5_qsp.R
+- Eduati_2017_crcSignaling_sw1116_qsp.R
+- Eduati_2017_crcSignaling_sw1463_qsp.R
+- Eduati_2017_crcSignaling_sw620_qsp.R
+- Eduati_2017_crcSignaling_sw837_qsp.R
 notes: 'Reference: the model''s normalized basal activity -- 0.5 for the CellNOptR
   log2-fold-change normalization, which is the value the founding model uses. Not
   0: an unstimulated input node in that normalization sits at basal, not at zero activity.
-  Reference values observed: Traynard 2017 used 0.5 / 1 only. Member of the in-vitro
-  applied-stimulus `STIM_<agent>_<units>` family (siblings `STIM_ARTESUNATE_NM`, `STIM_CHLOROQUINE_NM`,
-  `STIM_LUMEFANTRINE_NM`, `STIM_MEFLOQUINE_NM`, `STIM_QUININE_MM`), and shares that
-  family''s defining property: the value is what contacts the target directly, with
-  no PK layer. It differs from those siblings in its units token: the applied molar
-  concentration is reported in the upstream data paper rather than in the modeling
-  paper, and the model itself is written on a normalized activity scale, so `_NORM`
-  records a unitless `[0, 1]` activity rather than a concentration. Use `_NORM` only
-  when the model genuinely consumes a normalized activity; when an applied concentration
-  is available and the model consumes it, register a concentration-unit member instead.
-  Distinct from `CAV` and the `CP_<drug>` family (systemic plasma exposure) and from
-  `CONC_<drug>_MGL` (in-vitro antibacterial bath concentration in mg/L).'
+  Reference values observed: Traynard 2017 and Eduati 2017 used 0.5 / 1 only. Member
+  of the in-vitro applied-stimulus `STIM_<agent>_<units>` family (siblings `STIM_ARTESUNATE_NM`,
+  `STIM_CHLOROQUINE_NM`, `STIM_LUMEFANTRINE_NM`, `STIM_MEFLOQUINE_NM`, `STIM_QUININE_MM`),
+  and shares that family''s defining property: the value is what contacts the target
+  directly, with no PK layer. It differs from those siblings in its units token: the
+  applied molar concentration is reported in the upstream data paper rather than in
+  the modeling paper, and the model itself is written on a normalized activity scale,
+  so `_NORM` records a unitless `[0, 1]` activity rather than a concentration. Use
+  `_NORM` only when the model genuinely consumes a normalized activity; when an applied
+  concentration is available and the model consumes it, register a concentration-unit
+  member instead. Distinct from `CAV` and the `CP_<drug>` family (systemic plasma
+  exposure) and from `CONC_<drug>_MGL` (in-vitro antibacterial bath concentration
+  in mg/L).'
 gloss: canonical for the normalized activity of an applied ligand input node in a
   logic-based signaling-network model
 section: In-vitro signaling-network perturbation inputs
