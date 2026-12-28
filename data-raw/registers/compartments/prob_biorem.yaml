@@ -1,0 +1,18 @@
+names:
+- prob_biorem
+role: Probability (0..1) that a patient with inflammatory bowel disease is in BIOCHEMICAL
+  remission -- normal inflammatory markers, with no symptom score in the definition
+  -- at a landmark assessment, in a logistic exposure-response model.
+example_models:
+- Straatmijer_2023_ustekinumab_w8_biorem_w12.R
+- Straatmijer_2023_ustekinumab_w8_biorem_w24.R
+- Straatmijer_2023_ustekinumab_w16_biorem_w24.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Record
+  the marker thresholds per model**: in the founding paper biochemical remission is
+  CRP <= 5 mg/L and faecal calprotectin <= 250 mg/kg, with a single available marker
+  used when the other was missing and missing outcomes counted as non-remission. Distinct
+  from `prob_clinbiorem`, which additionally requires clinical (symptom-score) remission
+  and is a strict subset of this endpoint at the same assessment, and from `prob_clinrem`,
+  which ignores the markers; the three are not interchangeable.'
+gloss: canonical biochemical-remission probability output
+section: Paper-specific PD-endpoint output states

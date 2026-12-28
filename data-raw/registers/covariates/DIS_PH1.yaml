@@ -1,0 +1,34 @@
+names:
+- DIS_PH1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with primary hyperoxaluria type 1 (PH1, autosomal-recessive
+  `AGXT` mutation causing alanine-glyoxylate aminotransferase deficiency and hepatic
+  oxalate overproduction), 0 = subject without PH1 pooled in the source analysis (primary
+  hyperoxaluria type 2 or type 3 patient, or healthy volunteer). Time-fixed per subject.
+reference_category: 0 (non-PH1 subject; the complement group is paper-defined -- for
+  Zhang 2025 it pools PH2 patients and healthy volunteers).
+source_aliases:
+- alias: PH
+  note: '`PH` -- Zhang 2025 Table 2 covariate-formula footnote, defined there as "PH
+    = 1 for PH1 subjects and 0 for PH2 and healthy volunteers".'
+  from: bullet
+- alias: PH1
+  note: '`PH1`, `PHTYPE`, `DPH1` -- plausible alternative NONMEM `$INPUT` forms.'
+  from: bullet
+example_models:
+- Zhang_2025_nedosiran.R
+- Zhang_2025_nedosiran_uoxcr.R
+- Zhang_2024_nedosiran.R
+notes: 'Primary hyperoxaluria is a group of three genetically distinct disorders of
+  hepatic glyoxylate metabolism; PH1 accounts for 70-80% of cases and is the most
+  severe. Register a sibling `DIS_PH2` / `DIS_PH3` only if a future paper distinguishes
+  those subtypes as their own indicators rather than pooling them into the reference
+  category. Covariate-effect parameters drop the `DIS_` prefix per the `DIS_CANCER`
+  -> `e_cancer_*` convention; use `e_ph1_<param>`. Scope: specific because the reference
+  category is paper-defined (whether healthy volunteers, PH2 patients, or both are
+  pooled into it varies by analysis). Distinct from `DIS_HEALTHY`, which is a healthy-volunteer
+  cohort indicator: a PH2 patient is neither `DIS_PH1 = 1` nor `DIS_HEALTHY = 1`.'
+gloss: canonical for primary hyperoxaluria type 1 disease-state indicator
+section: Disease state (cross-population indicators)

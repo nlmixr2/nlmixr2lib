@@ -1,0 +1,12 @@
+names:
+- prob_hypoalbuminemia
+role: Probability (0..1) that a patient experiences grade >= 1 hypoalbuminaemia (here
+  causally related to the drug) as an adverse event, in a static landmark exposure-safety
+  logistic model.
+example_models:
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. US spelling.
+  An adverse-event term, not the serum albumin covariate `ALB`.
+gloss: canonical hypoalbuminaemia adverse-event probability output
+section: Paper-specific PD-endpoint output states

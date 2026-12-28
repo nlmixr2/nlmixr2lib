@@ -1,0 +1,27 @@
+names:
+- CP_MK3577_NM
+type: continuous
+scope: specific
+units: nM
+description: Instantaneous MK-3577 plasma concentration in nM supplied as a time-varying
+  regressor that drives the Imax inhibition of glucagon stimulation on glucose production
+  (IC50,MK = 13.9 nM) and the Emax stimulation of glucagon secretion (EC50,MK = 575
+  nM FIX). Set to 0 for placebo subjects and for time points before any MK-3577 dose.
+source_aliases:
+- alias: CMK
+  note: '`CMK` -- source spelling in `Peng_2014_MK3577.R`, `Peng_2014_MK3577_t2dm.R`;
+    no value transformation.'
+  from: bullet
+example_models:
+- Peng_2014_MK3577.R
+- Peng_2014_MK3577_t2dm.R
+notes: 'Reference: continuous; the reference is read from the model equations Supplied
+  externally because the Peng 2014 PDF does not report the MK-3577 absorption rate
+  ka, apparent volume V/F, or molecular weight needed to derive a mg-dose-to-nM-plasma
+  profile internally. Users with access to a published or internal MK-3577 PK model
+  should simulate that PK separately and feed the resulting Cp profile in nM through
+  this column. For demonstration the validation vignette uses a stylised one-compartment
+  first-order absorption profile with placeholder ka / V / MW values that are documented
+  in the vignette Errata section as illustrative only.'
+gloss: canonical for instantaneous MK-3577 plasma concentration
+section: Drug exposure metrics

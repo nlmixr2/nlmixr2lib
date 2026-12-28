@@ -1,0 +1,33 @@
+names:
+- CONC_DNA_BOUND_MAX_DOXORUBICIN_NM
+type: continuous
+scope: specific
+units: nM
+description: 'Maximum concentration of doxorubicin in the DNA-bound intracellular
+  compartment reached during and after one in-vitro treatment (a timed exposure of
+  cultured cells to doxorubicin in the medium), supplied as a per-simulation covariate.
+  It is a summary statistic of the whole treatment, not a time-varying concentration:
+  a cellular PK model is run forward with the treatment''s medium concentration time
+  course and the maximum of the bound state is taken. Because the bound pool releases
+  no drug, the maximum is the bound concentration once the free intracellular pool
+  has washed out. The PD model indexes its drug-effect parameters by this value.'
+example_models:
+- McKenna_2017_doxorubicin_sum149pt_pd.R
+- McKenna_2017_doxorubicin_mdamb231_pd.R
+- McKenna_2017_doxorubicin_mdamb453_pd.R
+- McKenna_2017_doxorubicin_mdamb468_pd.R
+notes: 'Reference: the drug-effect parameters are piecewise-linear in log2(`CONC_DNA_BOUND_MAX_DOXORUBICIN_NM`);
+  0 is the untreated control. Specific scope: the value is a model output of one drug''s
+  cellular PK model in one cell line, so it is comparable only between models that
+  share that PK model. The name follows the spelled-out `CONC_<qualifiers>_<DRUG>_<UNIT>`
+  shape of `CONC_INHIBITOR_MEDIUM_UNBOUND_UM` and `CP_DOXORUBICIN_NGML` (qualifiers:
+  DNA-bound pool, maximum over the treatment); a later in-vitro model of another DNA-binding
+  drug should register a sibling (`CONC_DNA_BOUND_MAX_<DRUG>_<UNIT>`) rather than
+  reuse this one. Distinct from `CMAX` (maximum plasma concentration over a dosing
+  interval) and from `CONC_INHIBITOR_CELL_UM` (a measured, per-record intracellular
+  concentration that drives an inhibition term directly). Each model''s `covariateData[[CONC_DNA_BOUND_MAX_DOXORUBICIN_NM]]$notes`
+  must name the companion PK model that produces the value and the simulation horizon
+  needed for the free pool to wash out.'
+gloss: canonical for the maximum DNA-bound intracellular doxorubicin concentration
+  of an in-vitro treatment, supplied as a data column
+section: Drug exposure metrics
