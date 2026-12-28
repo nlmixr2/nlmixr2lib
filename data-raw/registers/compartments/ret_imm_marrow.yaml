@@ -1,0 +1,8 @@
+names:
+- ret_imm_marrow
+role: Immature (RNA-rich) reticulocytes resident in the bone marrow, fed by the erythroid
+  precursor pool and leaving either by premature release into blood or by maturing
+  in the marrow.
+example_models: Rognas_2025_bitopertin.R
+gloss: canonical immature bone-marrow reticulocyte pool
+section: Erythropoiesis cascade states

@@ -63,6 +63,12 @@ Kim_2019_sildenafil_dog <- function() {
 
   dosing <- "depot"
 
+  paper_specific_parameters <- c(
+    "lam50",
+    "lklag",
+    "ltget"
+  )
+
   compartmentData <- list(
     depot = list(
       analyte = "sildenafil (undissolved, in the tablet)",

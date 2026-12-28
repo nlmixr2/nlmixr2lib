@@ -1,0 +1,24 @@
+names:
+- REGION_MOLDOVA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site in Moldova, 0 = otherwise. Country-level study-site indicator
+  used when a multi-regional trial reports a Moldova-vs-other contrast in popPK /
+  PD parameters.
+reference_category: 0 (non-Moldova sites; specific reference set varies per model
+  -- in Cantillon 2018 the reference is the pooled USA, India, Philippines and Malaysia
+  sites).
+example_models: Cantillon_2018_brilaroxazine.R
+notes: 'Specific scope. A worked example of a region indicator that the source authors
+  interpret as a MEASUREMENT artefact rather than as pharmacology: Cantillon 2018
+  found the site effect on the PANSS endpoint only, with no geographic-site effect
+  on the pharmacokinetics, and reads it as an isolated rating discrepancy at one multi-centre
+  site ("such data would be considered as an outlier"). Encode the effect as published,
+  but a downstream user reproducing the paper''s base dose-response relationship should
+  set the indicator to 0. A sign flip of this magnitude on a PD parameter is the signature
+  of a single-site artefact rather than a regional pharmacological difference -- contrast
+  the `REGION_JAPAN` entries, where the effects are modest multiplicative shifts on
+  clearance.'
+gloss: canonical for Moldova study-site / enrollment-country indicator
+section: Geographic / enrollment-country indicators

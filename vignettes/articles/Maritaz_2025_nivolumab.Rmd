@@ -1,0 +1,747 @@
+---
+title: "Nivolumab (Maritaz 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nivolumab (Maritaz 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(tibble)
+library(knitr)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Maritaz_2025_nivolumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Maritaz_2025_nivolumab"))$description`
+* Article: [J Immunother Cancer 2025;13(1):e010059](https://doi.org/10.1136/jitc-2024-010059)
+* Open-access full text: [PMC11749330](https://pmc.ncbi.nlm.nih.gov/articles/PMC11749330/)
+
+# Population
+
+The population pharmacokinetic (PPK) model was developed in Monolix (SAEM) using
+394 nivolumab plasma concentrations quantified by a validated LC-MS/MS assay
+(total free plus bound nivolumab; calibration range 2.5 to 500 mg/L) pooled
+across 175 adult cancer patients from two French clinical trials (Main Table 1
+and Additional file 1 Supplementary Tables S4 and S9):
+
+- **NIVOREN** (*n* = 137, 237 PK samples): multicenter phase II trial in adults
+  with metastatic renal cell carcinoma (RCC) after failure of anti-angiogenic
+  agents, receiving nivolumab 3 mg/kg as a 60-minute intravenous (IV) infusion
+  every 2 weeks (Q2W). Patients were 75.2% male (103 men, 34 women), median age
+  64.0 years (range 33.0-82.0 years in Main Table 1; 34-82 years in Table S9),
+  mean body weight 75 kg (SD 14.3 kg), and ECOG performance status 0/1/2/3 of
+  55/60/15/2 (*n* = 132 reported in Table S9; Main Table 1 reports 0-1: 116
+  [87.9%] and 2-3: 16 [12.1%]).
+- **NIVIPIT** (*n* = 38, 157 PK samples): randomized phase I/II trial in adults
+  with metastatic melanoma, receiving nivolumab 1 mg/kg IV Q3W for the first 4
+  cycles in combination with intratumoral ipilimumab, followed by nivolumab
+  3 mg/kg IV over 60 minutes Q2W monotherapy. Patients were 68.4% male (26 men,
+  12 women), age range 27-78 years, mean body weight 79 kg (SD 14.8 kg), and
+  ECOG performance status 0/1/2 of 26/11/0 (*n* = 37 reported in Table S9).
+
+PK samples were scheduled across 10 cycles: Cycle 1 (post), Cycle 2 (pre/post),
+Cycle 3, Cycle 4 (pre/post), Cycle 5, Cycle 7, Cycle 10, Cycle 13, Cycle 15,
+and Cycle 20 (Additional file 1, Supplementary Methods). The same demographic
+summary is available programmatically via
+`readModelDb("Maritaz_2025_nivolumab")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline next to each `ini()` entry in
+`inst/modeldb/specificDrugs/Maritaz_2025_nivolumab.R` and consolidated below.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`Cl_pop`) | `log(0.0014)` L/h (SE 0.00034, RSE 24.6%) | Additional file 1, Table S10 |
+| `lvc` (`VC_pop`) | `log(3.52)` L (SE 0.2, RSE 5.8%) | Additional file 1, Table S10 |
+| `lq` (`Q_pop`, fixed) | `fixed(log(0.032))` L/h (blank SE/RSE) | Additional file 1, Table S10; fixed from Bajaj 2017 |
+| `lvp` (`VP_pop`, fixed) | `fixed(log(2.78))` L (blank SE/RSE) | Additional file 1, Table S10; fixed from Bajaj 2017 |
+| `e_conmed_ipi_any_cl` (`Beta_Cl_infusion modality (IV)`) | `0.82` (SE 0.2, RSE 24.5%), applied to `1 - CONMED_IPI_ANY` | Additional file 1, Table S10 and Table S11 (`Beta_Cl_IV`) |
+| `e_tumtp_mel_cl` (`Beta_Cl_Tumor type`) | `1.21` (SE 0.18, RSE 14.7%), applied to `TUMTP_MEL` | Additional file 1, Table S10 |
+| `e_ecog_ge1_cl` (`Beta_Cl_ECOG PS`) | `0.38` (SE 0.18, RSE 47.3%), applied to `ECOG_GE1` | Additional file 1, Table S10 |
+| `e_sexf_cl` (`Beta_Cl_Sex`) | `0.59` (SE 0.11, RSE 19.2%), applied to `1 - SEXF` | Additional file 1, Table S10 |
+| `etalcl` (`Omega_Cl` SD = 0.25) | `0.25^2` = 0.0625 (SE 0.077, RSE 31.1%) | Additional file 1, Table S10 (Monolix SD squared) |
+| `etalvc` (`Omega_VC` SD = 0.29) | `0.29^2` = 0.0841 (SE 0.048, RSE 16.7%) | Additional file 1, Table S10 (Monolix SD squared) |
+| `etalvp` (`Omega_VP` SD = 0.1, fixed) | `fixed(0.1^2)` = 0.01 (blank SE/RSE) | Additional file 1, Table S10 (Monolix SD squared; blank SE/RSE) |
+| `etaiov_cl_1` (`Gamma_Cl` SD = 0.76) | `0.76^2` = 0.5776 (SE 0.064, RSE 8.43%) | Additional file 1, Table S10 (Monolix IOV SD squared) |
+| `etaiov_cl_2` .. `etaiov_cl_10` | `fixed(0.76^2)` = 0.5776 | Shared IOV variance across 10 scheduled PK cycles (Supplement Methods) |
+| `propSd` (`B`) | `0.31` fraction (SE 0.024, RSE 7.52%) | Additional file 1, Table S10 (Monolix proportional error) |
+| `cl` equation | `exp(lcl + etalcl + iov_cl) * exp(0.82*(1-CONMED_IPI_ANY) + 1.21*TUMTP_MEL + 0.38*ECOG_GE1 + 0.59*(1-SEXF))` | Monolix log-linear covariate form verified against Main Table 2 |
+| `d/dt(central)`, `d/dt(peripheral1)` | Two-compartment linear IV infusion model | Additional file 1, Supplementary Results ("Development of the PPK model") |
+| `Cc` and residual error | `Cc <- central / vc`; `Cc ~ prop(propSd)` (mg / L = ug/mL) | Additional file 1, Table S10 and Supplementary Methods |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. Below we construct
+two virtual cohorts matching the published NIVOREN (RCC, *n* = 150) and NIVIPIT
+(melanoma, *n* = 150) covariate distributions from Main Table 1 and
+Supplementary Tables S4 and S9, with disjoint subject IDs across cohorts.
+
+```{r cohort}
+set.seed(20250106)
+
+# Helper to construct a NIVOREN virtual cohort (metastatic RCC, 3 mg/kg IV over
+# 1 h Q2W for 10 cycles; CONMED_IPI_ANY = 0 throughout).
+make_nivoren <- function(n = 150L, id_offset = 0L) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    treatment = "NIVOREN (RCC, 3 mg/kg Q2W)",
+    WT = pmin(pmax(rnorm(n, mean = 75, sd = 14.3), 40), 130),
+    SEXF = rbinom(n, 1L, prob = 34 / 137),
+    ECOG_GE1 = rbinom(n, 1L, prob = 77 / 132),
+    TUMTP_MEL = 0L,
+    CONMED_IPI_ANY = 0L
+  )
+
+  doses <- subj |>
+    tidyr::crossing(cycle = 1:10) |>
+    mutate(
+      time = (cycle - 1) * 336,
+      amt = 3 * WT,
+      dur = 1,
+      evid = 1L,
+      cmt = "central",
+      OCC = as.integer(cycle)
+    ) |>
+    select(-cycle)
+
+  # Dense sampling within Cycles 1, 3, and 7 for PKNCA plus cycle-end troughs
+  # across Cycles 1-10. Pre-dose troughs sit 0.1 h before the next dose so
+  # they remain inside the closing cycle's occasion under locf.
+  cycle_grid <- c(0, 1, 2, 4, 8, 24, 48, 96, 168, 240, 335.9)
+  obs_times <- sort(unique(c(
+    cycle_grid,
+    672 + cycle_grid,
+    2016 + cycle_grid,
+    (1:10) * 336 - 0.1
+  )))
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      OCC = NA_integer_
+    )
+
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    group_by(id) |>
+    tidyr::fill(OCC, CONMED_IPI_ANY, .direction = "down") |>
+    ungroup()
+}
+
+# Helper to construct a NIVIPIT virtual cohort (metastatic melanoma, 1 mg/kg IV
+# Q3W x 4 with intratumoral ipilimumab [CONMED_IPI_ANY = 1], followed by
+# 3 mg/kg IV Q2W x 6 monotherapy [CONMED_IPI_ANY = 0]).
+make_nivipit <- function(n = 150L, id_offset = 150L) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    treatment = "NIVIPIT (Melanoma, 1 mg/kg Q3W x4 + Ipi -> 3 mg/kg Q2W)",
+    WT = pmin(pmax(rnorm(n, mean = 79, sd = 14.8), 45), 135),
+    SEXF = rbinom(n, 1L, prob = 12 / 38),
+    ECOG_GE1 = rbinom(n, 1L, prob = 11 / 37),
+    TUMTP_MEL = 1L
+  )
+
+  dose_sched <- tibble(
+    cycle = 1:10,
+    time = c(0, 504, 1008, 1512, 2016, 2352, 2688, 3024, 3360, 3696),
+    dose_mgkg = c(rep(1, 4), rep(3, 6)),
+    CONMED_IPI_ANY = c(rep(1L, 4), rep(0L, 6))
+  )
+
+  doses <- subj |>
+    tidyr::crossing(dose_sched) |>
+    mutate(
+      amt = dose_mgkg * WT,
+      dur = 1,
+      evid = 1L,
+      cmt = "central",
+      OCC = as.integer(cycle)
+    ) |>
+    select(-cycle, -dose_mgkg)
+
+  obs_times <- sort(unique(c(
+    0, 1, 4, 24, 72, 168, 336, 503.9,
+    505, 672, 1007.9,
+    1009, 1200, 1511.9,
+    1513, 1750, 2015.9,
+    2017, 2184, 2351.9,
+    2353, 2520, 2687.9,
+    2689, 2856, 3023.9,
+    3025, 3192, 3359.9,
+    3361, 3528, 3695.9,
+    3697, 3864, 4031.9
+  )))
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central",
+      OCC = NA_integer_,
+      CONMED_IPI_ANY = NA_integer_
+    )
+
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid)) |>
+    group_by(id) |>
+    tidyr::fill(OCC, CONMED_IPI_ANY, .direction = "down") |>
+    ungroup()
+}
+
+ev_nivoren <- make_nivoren(n = 150L, id_offset = 0L)
+ev_nivipit <- make_nivipit(n = 150L, id_offset = 150L)
+events <- bind_rows(ev_nivoren, ev_nivipit)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Maritaz_2025_nivolumab")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT", "SEXF", "ECOG_GE1", "TUMTP_MEL", "CONMED_IPI_ANY", "OCC"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(is.finite(sim$Cc)),
+  all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE))
+)
+```
+
+We also compute deterministic typical-value predictions (`zeroRe()`) across the
+covariate strata and check closed-form structural identities (`AUC0-inf = Dose / CL`
+and `Vss = Vc + Vp`) after a single 225 mg (3 mg/kg in a 75 kg patient) 1-hour
+IV infusion.
+
+```{r simulate-typical}
+mod_typ <- mod |> rxode2::zeroRe()
+
+strata <- tibble(
+  id = 1:6,
+  stratum = c(
+    "RCC, IV-only, Female, ECOG 0",
+    "RCC, IV-only, Female, ECOG >= 1",
+    "RCC, IV-only, Male, ECOG 0",
+    "RCC, IV-only, Male, ECOG >= 1",
+    "Melanoma, IT Ipi + IV (C1-4), Male, ECOG 0",
+    "Melanoma, IV-only (C5+), Male, ECOG 0"
+  ),
+  TUMTP_MEL = c(0L, 0L, 0L, 0L, 1L, 1L),
+  CONMED_IPI_ANY = c(0L, 0L, 0L, 0L, 1L, 0L),
+  SEXF = c(1L, 1L, 0L, 0L, 0L, 0L),
+  ECOG_GE1 = c(0L, 1L, 0L, 1L, 0L, 0L),
+  OCC = 1L
+)
+
+ev_sd_typ <- bind_rows(
+  strata |> mutate(time = 0, amt = 225, dur = 1, evid = 1L, cmt = "central"),
+  strata |>
+    tidyr::crossing(time = c(0, 0.5, 1, 2, 4, 8, 12, 24, 48, 96, 168, 336, 504, 672, 1008, 1500, 2000, 3000, 4000)) |>
+    mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_sd_typ,
+  keep = c("stratum", "TUMTP_MEL", "CONMED_IPI_ANY", "SEXF", "ECOG_GE1"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+typ_summary <- sim_typ |>
+  group_by(id, stratum) |>
+  summarise(
+    CL_mLh = first(cl) * 1000,
+    Vc_L = first(vc),
+    Vp_L = first(vp),
+    Vss_L = first(vc) + first(vp),
+    Cmax_ugmL = max(Cc),
+    .groups = "drop"
+  )
+
+# Exact structural verification against Table S10 closed form
+expected_cl_mLh <- 1.4 * exp(
+  0.82 * (1 - strata$CONMED_IPI_ANY) +
+    1.21 * strata$TUMTP_MEL +
+    0.38 * strata$ECOG_GE1 +
+    0.59 * (1 - strata$SEXF)
+)
+stopifnot(max(abs(typ_summary$CL_mLh / expected_cl_mLh - 1)) < 1e-10)
+stopifnot(max(abs(typ_summary$Vss_L - (3.52 + 2.78))) < 1e-10)
+
+typ_summary |>
+  select(-id) |>
+  dplyr::rename(
+    "Covariate stratum" = stratum,
+    "Typical CL (mL/h)" = CL_mLh,
+    "Vc (L)" = Vc_L,
+    "Vp (L)" = Vp_L,
+    "Vss (L)" = Vss_L,
+    "Single-dose 225 mg Cmax (ug/mL)" = Cmax_ugmL
+  ) |>
+  knitr::kable(digits = 2, caption = "Typical-value PK parameters across covariate strata (225 mg 1-h IV infusion).")
+```
+
+# Replicate published figures
+
+## Supplementary Figure S12 -- Distribution of PK parameters
+
+Supplementary Figure S12 of Maritaz et al. (2025) shows the population density
+histograms of individual clearance (`Cl`, L/h), central volume (`V1`, L), and
+peripheral volume (`VP`, L; mislabelled `V1` on the x-axis of Panel C in the
+published supplement). Below we replicate the three-panel distribution from
+Cycle 1 of the pooled virtual cohort (*n* = 300).
+
+```{r figure-s12, fig.width = 7, fig.height = 6}
+# Replicates Supplementary Figure S12 of Maritaz 2025: distributions of CL, Vc, and Vp.
+param_c1 <- sim |>
+  filter(time == 1) |>
+  select(id, treatment, cl, vc, vp) |>
+  pivot_longer(
+    cols = c(cl, vc, vp),
+    names_to = "parameter",
+    values_to = "value"
+  ) |>
+  mutate(
+    parameter = factor(
+      parameter,
+      levels = c("cl", "vc", "vp"),
+      labels = c("A: Clearance CL (L/h)", "B: Central volume Vc (L)", "C: Peripheral volume Vp (L)")
+    )
+  )
+
+ggplot(param_c1, aes(x = value)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 30, fill = "steelblue", alpha = 0.65, color = "white") +
+  geom_density(linewidth = 0.8, color = "black") +
+  facet_wrap(~parameter, scales = "free", ncol = 1) +
+  labs(
+    x = "Individual parameter value",
+    y = "Density",
+    title = "Supplementary Figure S12 -- Simulated PK parameter distributions",
+    caption = "Replicates Supplementary Figure S12 of Maritaz et al. (2025) across pooled virtual NIVOREN and NIVIPIT cohorts."
+  ) +
+  theme_bw()
+```
+
+## Supplementary Figure S13 -- Visual predictive check in NIVOREN (RCC)
+
+Supplementary Figure S13 of Maritaz et al. (2025) displays the prediction-corrected
+VPC of nivolumab plasma concentration in the NIVOREN renal cell carcinoma cohort
+(3 mg/kg Q2W). In the published plot, observed 10th, 50th, and 90th percentiles
+rise from Cycle 3 (median 48.0 ug/mL; ~21 to 83 ug/mL 10th-90th range) to
+Cycle 7 (median 72.6 ug/mL; ~25 to 125 ug/mL 10th-90th range) and approach
+steady state thereafter. Below we plot the simulated 10th, 50th, and 90th
+percentiles of cycle-end trough concentrations over 10 cycles (~4.6 months)
+with the published Main Table 2 medians overlaid.
+
+```{r figure-s13, fig.width = 7, fig.height = 4.5}
+# Replicates Supplementary Figure S13 of Maritaz 2025: NIVOREN RCC VPC of trough concentrations.
+nivoren_troughs <- sim |>
+  filter(
+    treatment == "NIVOREN (RCC, 3 mg/kg Q2W)",
+    time %in% ((1:10) * 336 - 0.1)
+  ) |>
+  mutate(
+    cycle = as.integer(round((time + 0.1) / 336)),
+    time_months = (time + 0.1) / (24 * 30.4375)
+  ) |>
+  group_by(cycle, time_months) |>
+  summarise(
+    Q10 = quantile(Cc, 0.10, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q90 = quantile(Cc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+pub_t2_points <- tibble(
+  cycle = c(3L, 7L),
+  time_months = c(3 * 336, 7 * 336) / (24 * 30.4375),
+  pub_median = c(48.0, 72.6),
+  label = c("Table 2 Cycle 3 median (48.0 ug/mL)", "Table 2 Cycle 7 median (72.6 ug/mL)")
+)
+
+ggplot(nivoren_troughs, aes(x = time_months, y = Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "steelblue4", linewidth = 1) +
+  geom_point(data = pub_t2_points, aes(x = time_months, y = pub_median), color = "firebrick", size = 3) +
+  labs(
+    x = "Time on therapy (months)",
+    y = "Nivolumab trough plasma concentration (ug/mL)",
+    title = "Supplementary Figure S13 -- NIVOREN RCC trough VPC (10th, 50th, 90th percentiles)",
+    caption = "Replicates Supplementary Figure S13 of Maritaz et al. (2025). Red points show Main Table 2 medians at Cycles 3 and 7."
+  ) +
+  theme_bw()
+```
+
+## Cohort comparison -- NIVOREN (RCC) vs NIVIPIT (Melanoma)
+
+```{r figure-cohorts, fig.width = 7.5, fig.height = 4.5}
+cohort_summary <- sim |>
+  group_by(treatment, time) |>
+  summarise(
+    Q10 = quantile(Cc, 0.10, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q90 = quantile(Cc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(time_days = time / 24)
+
+ggplot(cohort_summary, aes(x = time_days, y = Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "darkcyan", alpha = 0.22) +
+  geom_line(color = "darkcyan", linewidth = 0.8) +
+  facet_wrap(~treatment, scales = "free_x") +
+  labs(
+    x = "Time (days)",
+    y = "Nivolumab plasma concentration (ug/mL)",
+    title = "Simulated concentration-time profiles in NIVOREN and NIVIPIT",
+    caption = "Shaded band: 10th-90th percentiles across n = 150 virtual patients per trial (with IIV and 10-occasion IOV on CL)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run two PKNCA analyses:
+
+1. **Single-dose NCA** over 0 to 4000 hours (`OCC = 1`) for both trials' Cycle 1
+   regimens (NIVOREN 3 mg/kg IV monotherapy vs NIVIPIT 1 mg/kg IV with
+   intratumoral ipilimumab), verifying single-dose Cmax, AUC0-inf, and terminal
+   half-life.
+2. **Multi-dose NIVOREN Cycle 1, Cycle 3, and Cycle 7 NCA** (`0-336 h`,
+   `672-1008 h`, `2016-2352 h`), directly comparing simulated cycle trough
+   concentrations (`ctau`) against Main Table 2.
+
+```{r pknca-single-dose}
+set.seed(20250107)
+sd_times <- c(0, 0.5, 1, 2, 4, 8, 12, 24, 48, 96, 168, 240, 336, 504, 672, 1008, 1500, 2000, 3000, 4000)
+
+make_sd_cohort <- function(n, treatment, wt_mean, wt_sd, wt_min, wt_max,
+                           p_female, p_ecog1, tumtp_mel, conmed_ipi, dose_mgkg, id_offset) {
+  subj <- tibble(
+    id = id_offset + seq_len(n),
+    treatment = treatment,
+    WT = pmin(pmax(rnorm(n, wt_mean, wt_sd), wt_min), wt_max),
+    SEXF = rbinom(n, 1L, p_female),
+    ECOG_GE1 = rbinom(n, 1L, p_ecog1),
+    TUMTP_MEL = tumtp_mel,
+    CONMED_IPI_ANY = conmed_ipi,
+    OCC = 1L
+  )
+  doses <- subj |>
+    mutate(time = 0, amt = dose_mgkg * WT, dur = 1, evid = 1L, cmt = "central")
+  obs <- subj |>
+    tidyr::crossing(time = sd_times) |>
+    mutate(amt = NA_real_, dur = NA_real_, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+ev_sd <- bind_rows(
+  make_sd_cohort(150L, "NIVOREN Cycle 1 (3 mg/kg IV)", 75, 14.3, 40, 130, 34 / 137, 77 / 132, 0L, 0L, 3, 0L),
+  make_sd_cohort(150L, "NIVIPIT Cycle 1 (1 mg/kg IV + IT Ipi)", 79, 14.8, 45, 135, 12 / 38, 11 / 37, 1L, 1L, 1, 150L)
+)
+stopifnot(!anyDuplicated(unique(ev_sd[, c("id", "time", "evid")])))
+
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = ev_sd,
+  keep = c("treatment", "WT"),
+  covsInterpolation = "locf"
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_sd_nca <- sim_sd |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  ungroup() |>
+  select(id, time, Cc, treatment)
+
+# Guarantee time = 0 row per (id, treatment)
+sim_sd_nca <- bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_sd <- ev_sd |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_sd_obj <- PKNCA::PKNCAconc(sim_sd_nca, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h")
+dose_sd_obj <- PKNCA::PKNCAdose(dose_sd, amt ~ time | treatment + id, doseu = "mg")
+
+intervals_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd))
+
+sd_summary <- as.data.frame(nca_sd_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    median_val = median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+  select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Cohort / Regimen" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (ug*h/mL)" = aucinf.obs,
+    "Terminal half-life (h)" = half.life
+  )
+
+knitr::kable(sd_summary, digits = 1, caption = "Single-dose PKNCA medians across virtual cohorts (n = 150 per arm, OCC = 1).")
+```
+
+```{r pknca-multidose}
+# Multi-dose PKNCA over NIVOREN Cycles 1, 3, and 7 (tau = 336 h)
+sim_niv_md <- sim |>
+  filter(treatment == "NIVOREN (RCC, 3 mg/kg Q2W)", !is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, treatment)
+
+# Ensure exact interval endpoints (336, 1008, 2352 h) exist alongside 0 h for PKNCA
+sim_niv_md <- sim_niv_md |>
+  mutate(
+    time = case_when(
+      abs(time - 335.9) < 0.05 ~ 336,
+      abs(time - 1007.9) < 0.05 ~ 1008,
+      abs(time - 2351.9) < 0.05 ~ 2352,
+      TRUE ~ time
+    )
+  )
+
+sim_niv_md <- bind_rows(
+  sim_niv_md,
+  sim_niv_md |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_niv_md <- ev_nivoren |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_md_obj <- PKNCA::PKNCAconc(sim_niv_md, Cc ~ time | treatment + id, concu = "ug/mL", timeu = "h")
+dose_md_obj <- PKNCA::PKNCAdose(dose_niv_md, amt ~ time | treatment + id, doseu = "mg")
+
+intervals_md <- data.frame(
+  start = c(0, 672, 2016),
+  end = c(336, 1008, 2352),
+  cmax = TRUE,
+  clast.obs = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+
+nca_md_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_md_obj, dose_md_obj, intervals = intervals_md))
+```
+
+## Comparison against published NCA and Table 2 PK summaries
+
+Main Table 2 of Maritaz et al. (2025) does not report full non-compartmental
+AUC or half-life tables, but reports median (range) NIVOREN clearance, volume
+of distribution, and nivolumab plasma concentrations at Cycle 3 (48.0 ug/mL)
+and Cycle 7 (72.6 ug/mL). Below we compare the PKNCA end-of-cycle trough
+concentrations (`clast.obs` at the end of Cycle 3 and Cycle 7) against Main
+Table 2 via `nlmixr2lib::ncaComparisonTable()`, and summarize simulated vs
+published clearance and central volume.
+
+```{r nca-compare}
+md_res_df <- as.data.frame(nca_md_res$result) |>
+  filter(start %in% c(672, 2016), PPTESTCD == "clast.obs") |>
+  mutate(
+    cycle_group = ifelse(start == 672, "NIVOREN Cycle 3", "NIVOREN Cycle 7")
+  )
+
+published_t2 <- tibble::tribble(
+  ~cycle_group,      ~clast.obs,
+  "NIVOREN Cycle 3", 48.0,
+  "NIVOREN Cycle 7", 72.6
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = md_res_df,
+  reference = published_t2,
+  by = "cycle_group",
+  units = c(clast.obs = "ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. published NIVOREN trough concentrations (Main Table 2). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Check that simulated Cycle 3 and Cycle 7 medians track Table 2 within 25%
+# across Monte Carlo thread counts (typical discrepancy ~7-12%).
+c3_med <- median(md_res_df$PPORRES[md_res_df$cycle_group == "NIVOREN Cycle 3"], na.rm = TRUE)
+c7_med <- median(md_res_df$PPORRES[md_res_df$cycle_group == "NIVOREN Cycle 7"], na.rm = TRUE)
+stopifnot(
+  abs(c3_med / 48.0 - 1) < 0.25,
+  abs(c7_med / 72.6 - 1) < 0.25
+)
+```
+
+```{r table2-cl-vd-compare}
+niv_param_check <- sim |>
+  filter(
+    treatment == "NIVOREN (RCC, 3 mg/kg Q2W)",
+    time %in% c(1, 671.9, 2015.9)
+  ) |>
+  mutate(
+    cycle = case_when(
+      time == 1 ~ "Cycle 1",
+      abs(time - 671.9) < 0.1 ~ "Cycle 3",
+      TRUE ~ "Cycle 7"
+    )
+  ) |>
+  group_by(cycle) |>
+  summarise(
+    sim_cl_med = median(cl * 1000, na.rm = TRUE),
+    sim_vc_med = median(vc, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  left_join(
+    tibble(
+      cycle = c("Cycle 1", "Cycle 3", "Cycle 7"),
+      pub_cl_med = c(6.0, 6.0, 6.1),
+      pub_vc_med = c(3.4, 3.4, 3.3)
+    ),
+    by = "cycle"
+  ) |>
+  mutate(
+    cl_pct_diff = 100 * (sim_cl_med - pub_cl_med) / pub_cl_med,
+    vc_pct_diff = 100 * (sim_vc_med - pub_vc_med) / pub_vc_med
+  )
+
+# Robust center checks across solver thread counts (CL median ~5.4-6.4 mL/h vs 6.0; Vc ~3.4-3.7 L vs 3.4)
+stopifnot(
+  all(abs(niv_param_check$cl_pct_diff) < 25),
+  all(abs(niv_param_check$vc_pct_diff) < 15)
+)
+
+niv_param_check |>
+  dplyr::rename(
+    "Cycle" = cycle,
+    "Simulated CL median (mL/h)" = sim_cl_med,
+    "Published CL median (mL/h)" = pub_cl_med,
+    "CL % diff" = cl_pct_diff,
+    "Simulated Vc median (L)" = sim_vc_med,
+    "Published Vc median (L)" = pub_vc_med,
+    "Vc % diff" = vc_pct_diff
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated vs. published NIVOREN median clearance and central volume (Main Table 2).")
+```
+
+Note that Main Table 2 labels concentrations simply as "nivolumab concentration
+at Cycle 3" (48.0 ug/mL) and "at Cycle 7" (72.6 ug/mL) without specifying
+pre-dose vs end-of-cycle timing. End-of-cycle troughs (`t = 1008 h` after 3
+doses and `t = 2352 h` after 7 doses) match Main Table 2 within roughly 7-10%;
+pre-dose Cycle 3 (`t = 672 h`, after 2 doses) sits around 37-40 ug/mL and
+pre-dose Cycle 7 (`t = 2016 h`, after 6 doses) sits around 63-68 ug/mL.
+
+# Assumptions and deviations
+
+- **Unprinted covariate equations and reference categories (pending author
+  clarification):** Neither the main article nor Additional file 1 prints the
+  structural covariate equation or states the reference categories for Tumor
+  type, infusion modality, Sex, or ECOG PS. Following Monolix's standard
+  log-linear form `CL = Cl_pop * exp(sum beta_k * X_k)`, cross-checking against
+  Main Table 2 (NIVOREN RCC cohort, 100% IV-only, 75.2% male: median CL =
+  6.0 mL/h, Cycle 3 trough = 48.0 ug/mL, Cycle 7 trough = 72.6 ug/mL) uniquely
+  determines three orientations:
+  - *Tumor type*: RCC = 0 (reference), melanoma = 1 (`TUMTP_MEL`). Reversing
+    to RCC = 1 inflates typical male RCC CL to 19.2 mL/h (>3-fold above Table 2
+    median and above the 11.0 mL/h cohort maximum).
+  - *Infusion modality*: Table S10 names the row `Beta_Cl_infusion modality (IV)`
+    (Table S11: `Beta_Cl_IV`), so IV nivolumab monotherapy = 1 (`1 - CONMED_IPI_ANY`)
+    and IV nivolumab + intratumoral ipilimumab = 0 (reference).
+  - *Sex*: Female = 0 (reference), male = 1 (`1 - SEXF`), matching the cited
+    Bajaj et al. (2017) model and reproducing the 6.0 mL/h NIVOREN median CL.
+    The canonical `SEXF` (1 = female, 0 = male) column is inverted in `model()`
+    as `(1 - SEXF)` to preserve the printed coefficient `0.59`.
+- **ECOG PS encoding (pending author clarification):** Supplementary Table S10
+  reports `Beta_Cl_ECOG PS = 0.38` (RSE 47.3%) without specifying how ECOG PS
+  was coded. The maintainers adopted `ECOG_GE1` (binary 1 if ECOG >= 1, 0 if
+  ECOG = 0), matching the cited Bajaj et al. (2017) base model
+  (`Bajaj_2017_nivolumab`) and populated in both trials (11/37 in NIVIPIT,
+  77/132 in NIVOREN). Two alternative readings are possible and not cleanly
+  separated by Main Table 2 alone: (1) `ECOG_GE2` (binary >= 2 vs 0-1, matching
+  Main Table 1 grouping; 0 NIVIPIT and 17/132 NIVOREN patients, yielding
+  simulated NIVOREN median CL ~5.4 mL/h), and (2) ordinal `WHO_PS` (0, 1, 2, 3;
+  yielding simulated NIVOREN median CL ~6.7 mL/h).
+- **Reuse of `CONMED_IPI_ANY` and time-varying coding within NIVIPIT:** The
+  model reuses canonical `CONMED_IPI_ANY` inverted as `(1 - CONMED_IPI_ANY)` so
+  the printed coefficient `0.82` applies to IV-only nivolumab monotherapy. In
+  NIVIPIT, concomitant ipilimumab was administered intratumorally during the
+  first 4 cycles (1 mg/kg IV nivolumab Q3W) before switching to IV nivolumab
+  monotherapy (3 mg/kg Q2W) from Cycle 5 onward (Supplement Table S4). Coding
+  `CONMED_IPI_ANY` as time-varying within NIVIPIT (`1` for Cycles 1-4, `0` from
+  Cycle 5 onward; `0` throughout NIVOREN) is required so that
+  `Beta_Cl_infusion modality (IV)` and `Beta_Cl_Tumor type` are not collinear.
+- **Fixed status of `Omega_VP` (pending author clarification):** Supplementary
+  Table S10 prints `Omega_VP = 0.1` with blank SE and RSE (similarly to `Q_pop`
+  and `VP_pop`, which the prose explicitly states were fixed from Bajaj 2017),
+  whereas neighbouring estimated random-effect rows carry SE and RSE. Following
+  the Monolix reporting convention, `etalvp` is wrapped in `fixed(0.1^2)`.
+- **Inter-occasion variability occasion count and covariate interpolation:**
+  Supplementary Table S10 reports `Gamma_Cl = 0.76` (RSE 8.43%, variance
+  `0.76^2 = 0.5776`) without specifying an explicit occasion count. Ten
+  occasions (`OCC = 1..10`) are encoded to match the 10 scheduled PK sampling
+  cycles listed in Supplement Methods (C1, C2, C3, C4, C5, C7, C10, C13, C15,
+  C20), with occasions 2-10 sharing the occasion-1 variance via `fixed(0.76^2)`.
+  Event tables are constructed for `covsInterpolation = "locf"` (each dose
+  record sets the `OCC` and `CONMED_IPI_ANY` values carried down across the
+  observation records of that dosing interval), passed explicitly to `rxSolve()`.
+- **Published figure and table discrepancies:**
+  - Supplementary Figure S12 Panel C prints `V1` on the x-axis for the
+    peripheral volume `VP` distribution (centered near 2.78 L).
+  - Supplementary Figure S13 labels the x-axis "Time after previous dose
+    (hours)" with tick marks 0 to 6, whereas the plotted sampling clusters
+    (0, ~0.65, 2, 3, ~4.7, ~6.3) correspond to study time in months from
+    treatment start through Cycle 20.
+  - Main Table 1 lists NIVOREN age range 33.0-82.0 years and ECOG 0-1 / 2-3
+    counts of 116 / 16 (*n* = 132), whereas Supplement Table S9 lists age range
+    34-82 years and ECOG 0/1/2/3 counts of 55/60/15/2 (0-1 = 115, 2-3 = 17).
+- **Errata check:** No correction or erratum notice appears in the on-disk
+  PMC11749330 record reviewed on 2026-12-21.

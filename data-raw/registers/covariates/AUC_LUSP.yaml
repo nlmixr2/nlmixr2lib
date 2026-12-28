@@ -1,0 +1,34 @@
+names:
+- AUC_LUSP
+type: continuous
+scope: specific
+units: ug*day/mL
+description: Luspatercept area under the serum concentration-time curve over the 21-day
+  (once every 3 weeks) dosing interval at steady state, used as the exposure driver
+  of landmark exposure-response models. Chen 2021 derives it outside the population
+  PK run as dose / individual CL/F (empirical Bayes estimate), which is exact for
+  the linear one-compartment luspatercept model. Time-fixed per subject in the founding
+  models, which all use the STARTING dose (`AUCss`); the same paper's time-averaged
+  `AUCavg` (cumulative dose / CL/F / treatment days x 21) and event-interval `AUC_TEAE`
+  metrics coincide with it only while a patient is on the starting dose.
+source_aliases:
+- alias: AUCss
+  note: '`AUCss` -- Chen 2021 Figures 2A, 2B, 4A and 4B.'
+  from: bullet
+example_models:
+- Chen_2021_luspatercept_hb_change.R
+- Chen_2021_luspatercept_hb_response.R
+- Chen_2021_luspatercept_teae_grade3.R
+- Chen_2021_luspatercept_bone_pain.R
+- Chen_2021_luspatercept.R
+notes: 'Reference: enters the regressions untransformed and uncentred, so each intercept
+  is an extrapolation to zero exposure (placebo patients were excluded from the founding
+  fits). Reference values observed: mean 129 ug*day/mL after 1 mg/kg (Chen 2021 Results);
+  plotted range about 13-301 ug*day/mL. Specific scope because the column meaning
+  is tied to luspatercept and its q3w dosing interval. Member of the `AUC_<DRUG>`
+  family (`AUC_NALD`, `AUC_LEN`, ...). A future luspatercept model using the time-averaged
+  `AUCavg` or a cumulative AUC should register a parallel canonical rather than overload
+  this one, because under titration-to-response dosing those metrics diverge from
+  the starting-dose value.'
+gloss: canonical for luspatercept steady-state AUC over the 3-week dosing interval
+section: Drug exposure metrics

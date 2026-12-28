@@ -1,0 +1,656 @@
+---
+title: "Propofol (Kim 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propofol (Kim 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod_fn <- readModelDb("Kim_2010_propofol")
+mod_ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Article: [Korean J Anesthesiol 2010;58(3):231-238](https://doi.org/10.4097/kjae.2010.58.3.231) ([PMC2872834](https://pmc.ncbi.nlm.nih.gov/articles/PMC2872834/))
+
+# Population
+
+The study enrolled 90 ASA physical status I female patients (aged 20-60 years;
+body weight within 70%-150% of ideal body weight) scheduled for gynecologic
+surgery under general anesthesia at Ajou University Hospital (Suwon, South
+Korea). Exclusion criteria included medications acting on the central nervous
+system, chronic pain, and neurological disorders. Patients received
+glycopyrrolate 0.2 mg IV as premedication and lidocaine 30 mg IV before
+propofol induction; no other sedatives were administered before or during the
+10-minute study period.
+
+Subjects were randomized equally (n = 30 per group) to three propofol (1%
+Diprivan) target-controlled infusion (TCI) plasma concentration targets
+delivered by a Graseby 3500 syringe pump controlled via STANPUMP (maximum
+infusion rate 1,200 mL/h = 200 mg/min; 10-second update interval): Group I
+(5.4 ug/mL), Group II (8.1 ug/mL), and Group III (10.8 ug/mL). Baseline
+demographics did not differ significantly among groups (Kim 2010 Table 1):
+mean +/- SD age was 34.7 +/- 6.9, 36.6 +/- 8.1, and 36.2 +/- 10.5 years;
+body weight 56.6 +/- 6.9, 57.4 +/- 6.3, and 58.4 +/- 7.9 kg; height
+161.3 +/- 4.0, 158.9 +/- 4.8, and 158.6 +/- 6.3 cm; and lean body mass
+42.1 +/- 3.29, 41.9 +/- 3.10, and 41.2 +/- 4.50 kg in Groups I, II, and III,
+respectively. Loss of responsiveness (LOR) was assessed every 10 seconds by a
+blinded investigator using mild shoulder prodding and verbal command to open
+the eyes.
+
+The same metadata are available programmatically via
+`rxode2::rxode(readModelDb("Kim_2010_propofol"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Kim_2010_propofol.R` and consolidated below.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvc` (`Vc`) | `log(4.27)` L (fixed) | Kim 2010 Table 2 (p. 232): `Vc (L) = 4.27` (Schnider 1998) |
+| `lcl` (`Cl1` intercept) | `log(1.89)` L/min (fixed) | Kim 2010 Table 2 footnote (p. 232): `Cl1 = 1.89 + 0.0456 (mass - 77) - 0.0681 (lbm - 59) + 0.0264 (height - 177)` |
+| `e_wt_cl` | `0.0456` L/min/kg (fixed) | Kim 2010 Table 2 footnote (p. 232) |
+| `e_lbm_cl` | `-0.0681` L/min/kg (fixed) | Kim 2010 Table 2 footnote (p. 232) |
+| `e_ht_cl` | `0.0264` L/min/cm (fixed) | Kim 2010 Table 2 footnote (p. 232) |
+| `lq` (`Cl2` intercept) | `log(1.29)` L/min (fixed) | Kim 2010 Table 2 footnote (p. 232): `Cl2 = 1.29 - 0.024 (age - 53)` |
+| `e_age_q` | `-0.024` L/min/year (fixed) | Kim 2010 Table 2 footnote (p. 232) |
+| `lvp` (`V2` intercept) | `log(18.9)` L (fixed) | Kim 2010 Table 2 footnote (p. 232): `V2 = 18.9 - 0.391 (age - 53)` |
+| `e_age_vp` | `-0.391` L/year (fixed) | Kim 2010 Table 2 footnote (p. 232) |
+| `lk13` (`K13`) | `log(0.1958)` 1/min (fixed) | Kim 2010 Table 2 (p. 232): `K13 (/min) = 0.1958` |
+| `lk31` (`K31`) | `log(0.0035)` 1/min (fixed) | Kim 2010 Table 2 (p. 232): `K31 (/min) = 0.0035` |
+| `lke0` (`ke0`) | `log(0.3692)` 1/min | Kim 2010 Abstract, Results (p. 236), Fig. 4, Table 5, Table 6 (primary Concentration-Probability-Time link method; secondary median-Ce method: `0.3788 /min`) |
+| `lec50` (`Ce50`) | `log(4.52)` ug/mL | Kim 2010 Table 5 (p. 236), column `0.3692*`: `Ce50 = 4.52` ug/mL (95% CI 4.46-4.57; Table 5 prints unit typo `g/ml`) |
+| `slope` | `1.265272` mL/ug | Derived from Kim 2010 Table 5 (`ke0 = 0.3692 /min`): `qnorm(0.95) / (Ce95 - Ce50) = 1.644854 / (5.82 - 4.52)`; linear-Ce probit form verified against Table 4 (`R^2 = 0.9999`) |
+| `kel`, `k12`, `k21` | `cl/vc`, `q/vc`, `q/vp` | Kim 2010 Table 2 (p. 232): `K10 = Cl1/4.27`, `K12 = Cl2/4.27`, `K21 = Cl2/V2` |
+| `d/dt(central)`, `peripheral1`, `peripheral2` | 3-cmt mammillary PK | Kim 2010 Materials and Methods (p. 232) & Table 2 |
+| `d/dt(effect)` | `ke0 * (Cc - effect)` | Kim 2010 Discussion (p. 237): effect-site convolution with `ke0 * exp(-ke0 * t)` |
+| `prob_lor` | `pnorm(slope * (effect - ec50))` | Kim 2010 Materials and Methods (p. 234), Fig. 3, Table 5 (SPSS probit regression of LOR vs `Ce`) |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. Below we generate
+a virtual cohort of 90 ASA I female patients (30 per TCI group, matching the
+exact trial design and Table 1 covariate means and SDs, truncated to the
+protocol age eligibility window of 20-60 years) with lean body mass computed
+via the James female equation (`LBM = 1.07 * WT - 148 * (WT / HT)^2`), which
+matches the LBM values reported in Kim 2010 Table 1.
+
+```{r cohort}
+set.seed(201003)
+
+# Discrete 10-second STANPUMP-like plasma TCI controller for the Schnider
+# 3-compartment model (maximum infusion rate 1,200 mL/h = 200 mg/min of 1%
+# propofol, per Kim 2010 Materials and Methods, pp. 232-233).
+build_tci_subject <- function(id, age, wt, ht, lbm, cp_target, treatment,
+                              t_end = 10, dt = 10 / 60, max_rate = 200) {
+  vc <- 4.27
+  cl1 <- 1.89 + 0.0456 * (wt - 77) - 0.0681 * (lbm - 59) + 0.0264 * (ht - 177)
+  cl2 <- 1.29 - 0.024 * (age - 53)
+  v2 <- 18.9 - 0.391 * (age - 53)
+  k10 <- cl1 / vc
+  k12 <- cl2 / vc
+  k13 <- 0.1958
+  k21 <- cl2 / v2
+  k31 <- 0.0035
+
+  A <- matrix(c(
+    -(k10 + k12 + k13), k21, k31,
+    k12, -k21, 0,
+    k13, 0, -k31
+  ), nrow = 3, byrow = TRUE)
+  eig <- eigen(A)
+  E <- Re(eig$vectors %*% diag(exp(eig$values * dt)) %*% solve(eig$vectors))
+  B <- solve(A, E - diag(3)) %*% c(1, 0, 0)
+
+  n_steps <- as.integer(round(t_end / dt))
+  x <- c(0, 0, 0)
+  rates <- numeric(n_steps)
+  for (k in seq_len(n_steps)) {
+    x_free <- as.numeric(E %*% x)
+    r_need <- (cp_target * vc - x_free[1]) / B[1]
+    r <- min(max(r_need, 0), max_rate)
+    rates[k] <- r
+    x <- x_free + r * as.numeric(B)
+  }
+
+  times <- (seq_len(n_steps) - 1) * dt
+  dose_idx <- which(rates > 1e-6)
+  doses <- tibble::tibble(
+    id = id,
+    time = times[dose_idx],
+    amt = rates[dose_idx] * dt,
+    dur = dt * 0.9999,
+    evid = 1L,
+    cmt = "central",
+    AGE = age,
+    WT = wt,
+    HT = ht,
+    LBM = lbm,
+    treatment = treatment
+  )
+  obs <- tibble::tibble(
+    id = id,
+    time = seq(0, t_end, by = dt),
+    amt = NA_real_,
+    dur = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    AGE = age,
+    WT = wt,
+    HT = ht,
+    LBM = lbm,
+    treatment = treatment
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+make_tci_cohort <- function(n, age_m, age_sd, wt_m, wt_sd, ht_m, ht_sd,
+                            cp_target, treatment, id_offset = 0L) {
+  age <- pmin(pmax(rnorm(n, age_m, age_sd), 20), 60)
+  wt <- pmin(pmax(rnorm(n, wt_m, wt_sd), 40), 85)
+  ht <- pmin(pmax(rnorm(n, ht_m, ht_sd), 145), 180)
+  lbm <- 1.07 * wt - 148 * (wt / ht)^2
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    AGE = age,
+    WT = wt,
+    HT = ht,
+    LBM = lbm,
+    cp_target = cp_target,
+    treatment = treatment
+  )
+  ev <- purrr::pmap_dfr(
+    list(subj$id, subj$AGE, subj$WT, subj$HT, subj$LBM),
+    \(id, a, w, h, l) build_tci_subject(id, a, w, h, l, cp_target, treatment)
+  )
+  list(subjects = subj, events = ev)
+}
+
+c1 <- make_tci_cohort(30, 34.7, 6.9, 56.6, 6.9, 161.3, 4.0, 5.4,
+                      "Group I (Cp 5.4 ug/mL)", id_offset = 0L)
+c2 <- make_tci_cohort(30, 36.6, 8.1, 57.4, 6.3, 158.9, 4.8, 8.1,
+                      "Group II (Cp 8.1 ug/mL)", id_offset = 30L)
+c3 <- make_tci_cohort(30, 36.2, 10.5, 58.4, 7.9, 158.6, 6.3, 10.8,
+                      "Group III (Cp 10.8 ug/mL)", id_offset = 60L)
+
+tci_subjects <- dplyr::bind_rows(c1$subjects, c2$subjects, c3$subjects)
+tci_events <- dplyr::bind_rows(c1$events, c2$events, c3$events)
+stopifnot(!anyDuplicated(unique(tci_events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim_tci <- rxode2::rxSolve(
+  mod_ui,
+  events = tci_events,
+  keep = c("treatment", "AGE", "WT", "HT", "LBM"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(!is.na(sim_tci$Cc)))
+stopifnot(all(sim_tci$Cc >= -1e-6 * max(sim_tci$Cc)))
+stopifnot(all(sim_tci$prob_lor >= 0 & sim_tci$prob_lor <= 1))
+```
+
+# Replicate published figures and tables
+
+## Figure 1: Plasma and effect-site equilibration at Cp = 8.1 ug/mL
+
+Kim 2010 Figure 1 illustrates the time course of plasma (`Cc`) and effect-site
+(`effect`) concentrations during a plasma-targeted TCI of 8.1 ug/mL, showing
+that `effect` reaches 1/2 (4.05 ug/mL), 3/4 (6.075 ug/mL), and 7/8
+(7.0875 ug/mL) of `Cp` after 1, 2, and 3 multiples of `t1/2ke0 = ln(2)/ke0`
+(1.878 min for `ke0 = 0.3692 /min`).
+
+```{r figure-1, fig.width = 6.5, fig.height = 4.2}
+# Replicates Figure 1 of Kim 2010 for a typical Group II patient (36.6 yr,
+# 57.4 kg, 158.9 cm, LBM 41.9 kg) targeting Cp = 8.1 ug/mL.
+ev_fig1 <- build_tci_subject(
+  id = 1L, age = 36.6, wt = 57.4, ht = 158.9, lbm = 41.9,
+  cp_target = 8.1, treatment = "Cp 8.1 ug/mL", t_end = 8
+)
+sim_fig1 <- rxode2::rxSolve(
+  mod_ui, events = ev_fig1, rtol = 1e-8, atol = 1e-10, maxsteps = 1e6
+) |>
+  as.data.frame()
+
+t_half_ke0 <- log(2) / 0.3692
+ref_lines <- tibble::tibble(
+  mult = c("1 x t1/2ke0", "2 x t1/2ke0", "3 x t1/2ke0"),
+  t_mark = c(1, 2, 3) * t_half_ke0,
+  ce_mark = c(0.5, 0.75, 0.875) * 8.1
+)
+
+sim_fig1_long <- sim_fig1 |>
+  dplyr::select(time, Cc, effect) |>
+  tidyr::pivot_longer(cols = c(Cc, effect),
+                      names_to = "compartment", values_to = "conc") |>
+  dplyr::mutate(
+    compartment = ifelse(compartment == "Cc", "Plasma (Cp)", "Effect site (Ce)")
+  )
+
+ggplot(sim_fig1_long, aes(x = time, y = conc, linetype = compartment)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(data = ref_lines, aes(yintercept = ce_mark),
+             linetype = "dotdash", color = "grey45") +
+  geom_vline(data = ref_lines, aes(xintercept = t_mark),
+             linetype = "dotdash", color = "grey45") +
+  scale_linetype_manual(values = c("Plasma (Cp)" = "dotted", "Effect site (Ce)" = "solid")) +
+  labs(
+    x = "Time (min)",
+    y = "Propofol concentration (ug/mL)",
+    linetype = NULL,
+    title = "Figure 1 -- Plasma and effect-site concentrations (Cp target 8.1 ug/mL)",
+    caption = "Replicates Figure 1 of Kim 2010 with ke0 = 0.3692 /min (t1/2ke0 = 1.88 min)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Figure 3 and Table 3: Probability of LOR versus Ce and time across TCI arms
+
+Kim 2010 Figure 3 links the probit probability of LOR versus `Ce` to the
+probability of LOR versus time during TCI induction, and Table 3 summarizes
+time to LOR and cumulative propofol infused until LOR across Groups I-III.
+
+```{r figure-3, fig.width = 7.2, fig.height = 4.0}
+# Replicates the Concentration-Probability-Time relationship of Kim 2010 Fig. 3
+# across the three TCI target arms (Groups I, II, and III).
+p_ce <- tibble::tibble(Ce = seq(1, 7, by = 0.05)) |>
+  dplyr::mutate(prob_lor = pnorm(1.265272 * (Ce - 4.52)))
+
+p_time <- sim_tci |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    prob_med = median(prob_lor),
+    prob_q05 = quantile(prob_lor, 0.05),
+    prob_q95 = quantile(prob_lor, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(time_sec = time * 60)
+
+ggplot(p_time, aes(x = time_sec, y = prob_med, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = prob_q05, ymax = prob_q95), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.85) +
+  geom_hline(yintercept = c(0.5, 0.95), linetype = "dashed", color = "grey50") +
+  coord_cartesian(xlim = c(0, 480)) +
+  labs(
+    x = "Time from start of TCI (sec)",
+    y = "Predicted probability of LOR",
+    color = NULL,
+    fill = NULL,
+    title = "Figure 3 -- Predicted probability of LOR versus time by TCI target",
+    caption = "Replicates the probability-time link of Kim 2010 Fig. 3 and Table 3 (N = 30/arm)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Comparison against published Table 3, Table 5, and Table 6 endpoints
+
+```{r pd-tci-comparison}
+# 1. Table 3 comparison: median time to LOR (defined by prob_lor >= 0.5) and
+#    cumulative propofol infused until LOR across the 90 virtual patients.
+dose_by_id <- tci_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, dose_time = time, amt)
+
+lor_summary <- sim_tci |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(
+    t_lor_min = time[which(prob_lor >= 0.5)[1]],
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(dose_by_id, by = "id", relationship = "many-to-many") |>
+  dplyr::filter(dose_time < t_lor_min) |>
+  dplyr::group_by(id, treatment, t_lor_min) |>
+  dplyr::summarise(cum_mg = sum(amt), .groups = "drop") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_t_lor_sec = round(median(t_lor_min * 60), 1),
+    sim_dose_mg = round(mean(cum_mg), 1),
+    .groups = "drop"
+  )
+
+pub_tab3 <- tibble::tibble(
+  treatment = c(
+    "Group I (Cp 5.4 ug/mL)",
+    "Group II (Cp 8.1 ug/mL)",
+    "Group III (Cp 10.8 ug/mL)"
+  ),
+  pub_t_lor_sec = c(320, 160, 90),
+  pub_dose_mg = c(138.1, 118.5, 107.3)
+)
+
+tab3_cmp <- pub_tab3 |>
+  dplyr::left_join(lor_summary, by = "treatment") |>
+  dplyr::mutate(
+    t_lor_diff_pct = round(100 * (sim_t_lor_sec - pub_t_lor_sec) / pub_t_lor_sec, 1),
+    dose_diff_pct = round(100 * (sim_dose_mg - pub_dose_mg) / pub_dose_mg, 1)
+  )
+
+stopifnot(nrow(tab3_cmp) == 3L)
+stopifnot(all(abs(tab3_cmp$t_lor_diff_pct) < 20))
+stopifnot(all(abs(tab3_cmp$dose_diff_pct) < 20))
+
+tab3_cmp |>
+  dplyr::rename(
+    "TCI Group" = treatment,
+    "Published median LOR (sec)" = pub_t_lor_sec,
+    "Simulated median LOR (sec)" = sim_t_lor_sec,
+    "LOR time % diff" = t_lor_diff_pct,
+    "Published mean dose (mg)" = pub_dose_mg,
+    "Simulated mean dose (mg)" = sim_dose_mg,
+    "Dose % diff" = dose_diff_pct
+  ) |>
+  knitr::kable(
+    caption = "Table 3 comparison: simulated (N = 30/arm) versus published LOR timing and cumulative propofol dose.",
+    align = c("l", "r", "r", "r", "r", "r", "r")
+  )
+```
+
+```{r table-5-and-6}
+# 2. Table 5 & Table 6 comparison: bolus time-to-peak effect (t_peak) and
+#    t1/2ke0 for the Kim 2010 primary ke0 (0.3692 /min), secondary ke0
+#    (0.3788 /min), and Schnider ke0 (0.456 /min), plus the Table 6 subject
+#    (female, 35 yr, 56 kg, 166 cm, targeting Ce = 5.4 ug/mL).
+age_t6 <- 35
+wt_t6 <- 56
+ht_t6 <- 166
+lbm_t6 <- 1.07 * wt_t6 - 148 * (wt_t6 / ht_t6)^2
+
+ev_bolus_t6 <- tibble::tibble(
+  id = 1L,
+  time = c(0, seq(0, 5, by = 0.01)),
+  amt = c(1, rep(NA_real_, 501)),
+  evid = c(1L, rep(0L, 501)),
+  cmt = "central",
+  AGE = age_t6,
+  WT = wt_t6,
+  HT = ht_t6,
+  LBM = lbm_t6
+)
+
+eval_ke0 <- function(ke0_val, label_txt, pub_tpeak_sec, pub_t12) {
+  s <- rxode2::rxSolve(
+    mod_ui, ev_bolus_t6,
+    params = c(lke0 = log(ke0_val)),
+    rtol = 1e-10, atol = 1e-12
+  ) |>
+    as.data.frame()
+  idx <- which.max(s$effect)
+  tpeak_min <- s$time[idx]
+  bolus_mg_kg <- (5.4 / s$effect[idx]) / wt_t6
+  tibble::tibble(
+    method = label_txt,
+    ke0 = ke0_val,
+    sim_t12 = round(log(2) / ke0_val, 2),
+    pub_t12 = pub_t12,
+    sim_tpeak_sec = round(tpeak_min * 60, 1),
+    pub_tpeak_sec = pub_tpeak_sec,
+    sim_bolus_mg_kg = round(bolus_mg_kg, 2)
+  )
+}
+
+ke0_cmp <- dplyr::bind_rows(
+  eval_ke0(0.2000, "Sensitivity low ke0 (Table 6)", 121, round(log(2) / 0.2, 2)),
+  eval_ke0(0.3692, "Kim 2010 primary link method (encoded)", 95, 1.87),
+  eval_ke0(0.3788, "Kim 2010 secondary median-Ce method", NA_real_, 1.83),
+  eval_ke0(0.4560, "Schnider 1999 reference", 90, 1.52)
+)
+
+# Verify exact probit recovery at Ce50 and Ce95 for the encoded model
+p_at_ce50 <- pnorm(1.265272 * (4.52 - 4.52))
+p_at_ce95 <- pnorm(1.265272 * (5.82 - 4.52))
+stopifnot(abs(p_at_ce50 - 0.50) < 1e-6)
+stopifnot(abs(p_at_ce95 - 0.95) < 1e-5)
+
+ke0_cmp |>
+  dplyr::rename(
+    "ke0 Source" = method,
+    "ke0 (/min)" = ke0,
+    "Simulated t1/2ke0 (min)" = sim_t12,
+    "Published t1/2ke0 (min)" = pub_t12,
+    "Simulated bolus t_peak (sec)" = sim_tpeak_sec,
+    "Published Table 6 t_peak (sec)" = pub_tpeak_sec,
+    "Simulated instantaneous bolus for Ce = 5.4 (mg/kg)" = sim_bolus_mg_kg
+  ) |>
+  knitr::kable(
+    caption = "Table 5 and Table 6 comparison across ke0 values for the reference female patient (35 yr, 56 kg, 166 cm).",
+    align = c("l", "r", "r", "r", "r", "r", "r")
+  )
+```
+
+Note that Table 6 reports STANPUMP effect-site TCI initial bolus doses
+(2.49, 1.61, and 1.25 mg/kg at `ke0 = 0.2`, `0.3692`, and `0.456 /min`) under
+discrete 10-second pump updates with a 1,200 mL/h rate cap followed by a
+continuous maintenance infusion, whereas the table above shows the idealized
+single instantaneous bolus without a concurrent maintenance infusion (which
+gives slightly higher bolus doses because no post-bolus infusion supports
+`Ce` before `t_peak`, while `t_peak` agrees within 1-6 seconds).
+
+# PKNCA validation
+
+Kim 2010 does not report plasma non-compartmental analysis (NCA) summary
+tables because plasma concentrations were driven by the fixed Schnider 1998
+TCI PK model rather than assayed. To validate the packaged 3-compartment PK
+implementation with `PKNCA`, we simulate single IV infusions (100 mg and
+200 mg over 0.5 min, covering the Table 3 induction dose range) across 30
+virtual female patients per arm over 0-720 min and verify dose
+proportionality and exact recovery of Schnider clearance (`CL = Dose / AUC0-inf`).
+
+```{r pknca}
+make_bolus_cohort <- function(n, dose_mg, treatment, id_offset = 0L) {
+  subj <- tci_subjects |>
+    dplyr::slice(seq_len(n)) |>
+    dplyr::mutate(
+      id = id_offset + seq_len(n),
+      treatment = treatment
+    ) |>
+    dplyr::select(id, AGE, WT, HT, LBM, treatment)
+
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = dose_mg,
+      dur = 0.5,
+      evid = 1L,
+      cmt = "central"
+    )
+
+  obs_times <- c(
+    0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 7.5, 10, 15, 20, 30, 45,
+    60, 90, 120, 180, 240, 360, 480, 600, 720
+  )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      dur = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+bolus_events <- dplyr::bind_rows(
+  make_bolus_cohort(30, 100, "100 mg IV (0.5 min)", id_offset = 0L),
+  make_bolus_cohort(30, 200, "200 mg IV (0.5 min)", id_offset = 30L)
+)
+stopifnot(!anyDuplicated(unique(bolus_events[, c("id", "time", "evid")])))
+
+sim_bolus <- rxode2::rxSolve(
+  mod_ui,
+  events = bolus_events,
+  keep = c("treatment", "AGE", "WT", "HT", "LBM"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_bolus$Cc >= -1e-6 * max(sim_bolus$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# PKNCA input: keep time = 0 rows (filter only !is.na(Cc)) and floor tiny
+# numeric solver undershoot.
+sim_nca <- sim_bolus |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "min"
+)
+
+dose_df <- bolus_events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+# Verify Schnider clearance recovery: Dose / AUCinf_obs (L/min) vs Cl1 formula
+nca_cl_check <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(
+    bolus_events |>
+      dplyr::filter(evid == 1L) |>
+      dplyr::mutate(
+        cl_formula = 1.89 + 0.0456 * (WT - 77) - 0.0681 * (LBM - 59) +
+          0.0264 * (HT - 177)
+      ) |>
+      dplyr::select(id, amt, cl_formula),
+    by = "id"
+  ) |>
+  dplyr::mutate(
+    cl_nca = amt / PPORRES,
+    rel_err_pct = 100 * (cl_nca - cl_formula) / cl_formula
+  )
+
+# Linear 3-cmt IV infusion over 720 min (~2.5 terminal half-lives): PKNCA
+# AUCinf_obs recovers exact Cl1 within a few percent (trapezoid + tail extrap).
+stopifnot(max(abs(nca_cl_check$rel_err_pct)) < 5)
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    med = round(median(PPORRES, na.rm = TRUE), 2),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_summary |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (min)" = tmax,
+    "AUClast (min*ug/mL)" = auclast,
+    "AUC0-inf (min*ug/mL)" = aucinf.obs,
+    "Terminal t1/2 (min)" = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated median PKNCA parameters for single IV propofol infusions (0.5 min, N = 30/arm).",
+    align = c("l", "r", "r", "r", "r", "r")
+  )
+```
+
+Across all 60 simulated virtual patients, PKNCA-derived clearance
+(`Dose / AUC0-inf`) matches the analytical Schnider 1998 clearance equation
+within `r round(max(abs(nca_cl_check$rel_err_pct)), 2)`%, and `Cmax` and
+`AUC0-inf` scale linearly with dose (exact 2.0-fold ratio between 200 mg and
+100 mg).
+
+# Assumptions and deviations
+
+- **Primary versus secondary `ke0` estimate**: Kim et al. (2010) evaluated two
+  estimation methods on the same 90-patient cohort: the primary
+  Concentration-Probability-Time link method (`ke0 = 0.3692 /min`,
+  `Ce50 = 4.52 ug/mL`, `Ce95 = 5.82 ug/mL`; named in the article title and
+  carried into the Table 6 TCI dosing simulations) and a corroborating
+  minimal-discrepancy median-`Ce` method (`ke0 = 0.3788 /min`,
+  `Ce50 = 4.56 ug/mL`, `Ce95 = 5.86 ug/mL`), which the authors noted produced
+  statistically indistinguishable effect-site concentrations. The packaged
+  model encodes the primary estimate (`0.3692 /min`); both are compared in the
+  table above.
+- **Probit slope derivation and Table 5 unit typo**: Kim 2010 reports `Ce50`
+  and `Ce95` from SPSS probit regression rather than printing the regression
+  slope explicitly. Symmetry of Table 4 (`P_LOR` = 0.20, 0.50, 0.80, 0.95 at
+  `Ce` = 4.05, 4.725, 5.40, 6.075 ug/mL for `ke0 = 0.40 /min`) confirms
+  linear-`Ce` probit regression (`R^2 = 0.9999`), from which
+  `slope = qnorm(0.95) / (Ce95 - Ce50) = 1.644854 / (5.82 - 4.52) = 1.265272 mL/ug`
+  is uniquely determined. Table 5 prints `g/ml` on the `Ce50` and `Ce95` rows
+  as a typographical error for `ug/ml` (the preceding `Ce` row, prose, and
+  Figure 3 all use `ug/ml`).
+- **Deterministic structural model (no IIV or residual error)**: Kim 2010 did
+  not estimate inter-individual variability or residual unexplained variability
+  on PK or PD parameters; plasma concentrations were predicted deterministically
+  from the Schnider 1998 PK equations (Table 2). The model therefore carries no
+  random-effect (`eta`) or residual-error terms, and between-subject variation
+  in the virtual cohort arises from baseline covariate distributions (`AGE`,
+  `WT`, `HT`, `LBM`).
+- **Lean body mass (`LBM`) input**: Kim 2010 Table 2 uses `lbm` directly in the
+  `Cl1` equation without printing the LBM formula, while Table 1 lists cohort
+  LBM values matching the James female formula
+  (`LBM = 1.07 * WT - 148 * (WT / HT)^2`) used internally by STANPUMP. The
+  model accepts `LBM` directly as a canonical covariate column; the vignette
+  computes it via the James female formula.
+- **TCI controller approximation**: The vignette reproduces the STANPUMP
+  10-second update, 1,200 mL/h maximum-rate plasma TCI algorithm via an exact
+  linear 3-compartment step controller. Small differences in Table 6 initial
+  bolus values reflect the difference between a single instantaneous bolus and
+  STANPUMP's rate-capped discrete effect-site TCI schedule.
+- **Errata check**: No published errata or corrigenda were found for
+  `doi:10.4097/kjae.2010.58.3.231` (PMID 20498770) on PubMed or CrossRef as of
+  2026-12-25.

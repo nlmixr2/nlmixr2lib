@@ -1,0 +1,110 @@
+names:
+- CMAX
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Maximum plasma concentration of the modelled drug over a dosing interval,
+  supplied as a data column. The peak-exposure counterpart of `CAV`: use `CMAX` when
+  the model''s exposure-response driver is the peak rather than the interval average.
+  As with `CAV`, the value is an input the user supplies -- typically an individual
+  empirical-Bayes prediction from a previously published population PK model, or a
+  study-arm-level summary in a model-based meta-analysis -- not a quantity the model
+  derives. Units: document per model via `covariateData[[CMAX]]$units`; mg/L, ug/mL
+  and nM are all common in source papers.'
+source_aliases:
+- alias: Cmax
+  note: '`Cmax`, `CMAX`, `Cmax,ss` -- standard spellings.'
+  from: bullet
+- alias: CMAXSS
+  note: '`CMAXSS` / `Css,max` -- Majid 2024 supplement Text S2 `$INPUT` / `$PRED`
+    and Table 2; the steady-state maximum serum concentration of a monoclonal antibody,
+    in ug/mL.'
+  from: bullet
+example_models:
+- Majid_2024_lecanemab_ariae.R
+- Panday_2025_sert_tremor_cmax_mbma.R
+- Chen_2021_lorlatinib_hypercholesterolemia.R
+- Chan_2025_atezolizumab_sae.R
+- Gidal_2018_eslicarbazepine_somnolence.R
+- Assmus_2022_emodepside_teae_interest.R
+- Assmus_2022_emodepside_eye_disorder.R
+- Assmus_2022_emodepside_nervous_system_disorder.R
+- Assmus_2022_emodepside_teae_drug_related.R
+- Marier_2021_teduglutide_ppsv.R
+- Shemesh_2020_atezolizumab_orr_cmax.R
+- Shemesh_2020_atezolizumab_aeg34_cmax.R
+- Shemesh_2020_atezolizumab_aesi_cmax.R
+- Cosson_2018_basimglurant_dizziness.R
+- Song_2024_maribavir_fatigue.R
+- Li_2025_patritumabDeruxtecan_plt_decrease.R
+- Li_2025_patritumabDeruxtecan_anc_decrease.R
+- Li_2025_patritumabDeruxtecan_dose_reduction.R
+- Li_2025_patritumabDeruxtecan_ild.R
+- Perello_2024_hexasodiumFytate_hydroxyapatite.R
+- Perello_2024_hexasodiumFytate_cac.R
+- Yeung_2025_indomethacin_uop.R
+- Lakshminarayana_2015_cipargamin_cmaxtre.R
+- Masters_2026_sasanlimab_teae_grade2.R
+- Masters_2026_sasanlimab_teae_grade3.R
+- Masters_2026_sasanlimab_irae_grade3.R
+- Sinnollareddy_2026_epcoritamab_3step_crs_grade2_dose1.R
+- Sinnollareddy_2026_epcoritamab_3step_crs_grade2_dose3.R
+- Sinnollareddy_2026_epcoritamab_3step_crs_grade2_dose4.R
+- Sinnollareddy_2026_epcoritamab_3step_crs_dose1.R
+- Sinnollareddy_2026_epcoritamab_3step_crs_dose2.R
+- Sinnollareddy_2026_epcoritamab_3step_crs_dose3.R
+- Sinnollareddy_2026_epcoritamab_3step_crs_dose4.R
+- Sinnollareddy_2026_epcoritamab_3step_crs_dose5.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+- Chen_2025_tarlatamab_orr_cmax.R
+- Chen_2025_tarlatamab_dcr_cmax.R
+- Chen_2025_tarlatamab_btsr_cmax.R
+- Chen_2025_tarlatamab_pfs_cmax.R
+- Chen_2025_tarlatamab_os_cmax.R
+- Chen_2025_tarlatamab_crs_grade3_cmax.R
+- Owen_2010_bendamustine_nausea.R
+- Passey_2023_tisotumabVedotin_dose_interruption_adc_cmax.R
+- Passey_2023_tisotumabVedotin_dose_reduction_adc_cmax.R
+- Passey_2023_tisotumabVedotin_discontinuation_adc_cmax.R
+- Passey_2023_tisotumabVedotin_bleeding_grade2_adc_cmax.R
+- Passey_2023_tisotumabVedotin_neuropathy_grade2_adc_cmax.R
+- Passey_2023_tisotumabVedotin_ocular_grade2_adc_cmax.R
+- Passey_2023_tisotumabVedotin_orr_adc_cmax.R
+- Passey_2023_tisotumabVedotin_sae_related_adc_cmax.R
+- Passey_2023_tisotumabVedotin_sae_adc_cmax.R
+- Passey_2023_tisotumabVedotin_sae_related_mmae_cmax.R
+- Passey_2023_tisotumabVedotin_sae_mmae_cmax.R
+- Passey_2023_tisotumabVedotin_orr_mmae_cmax.R
+- Irby_2025_elranatamab.R
+- Cerou_2026_tusamitamab_dmae.R
+- Konishi_2026_ustekinumab_pasi75_w12.R
+- Konishi_2026_ustekinumab_pasicfb_w12.R
+- Yagishita_2024_atezolizumab_aesi_cmax.R
+- Chan_2022_vosoritide_agv_cmax.R
+- Chan_2022_vosoritide_cxm_cmax.R
+- Chan_2022_vosoritide_cgmp_cmax_phase2.R
+- Chan_2022_vosoritide_cgmp_cmax_phase3.R
+- Darwish_2024_trofinetide_csbs.R
+- Darwish_2024_trofinetide_rttcomc.R
+- Morrissey_2019_atezolizumab_aeg35_cmax.R
+- Morrissey_2019_atezolizumab_aesi_cmax.R
+- Sanghavi_2021_nivolumab_ae_grade3.R
+- Sanghavi_2021_nivolumab_imae_grade2.R
+- Yin_2021b_trastuzumabDeruxtecan_ild_grade3.R
+notes: 'Reference: enters via a sigmoidal Emax form. `AUC_ANDRO = 0` makes the sigmoid
+  vanish exactly and leaves the baseline effect. Reference values observed (Songvut
+  2026 Table 2, 30 mg andrographolide per dose): single-dose day-1 AUC(0-4 h) 28.54
+  +/- 8.72 ug*h/L, AUC(0-inf) 32.81 +/- 8.91 ug*h/L; day-5 AUC(0-4 h) under q8h dosing
+  30.12 +/- 15.83 ug*h/L with an observed range of roughly 8-57 ug*h/L (Figure 5).
+  Specific scope for the same reason as `CAV` -- the value is intrinsically tied to
+  the modelled drug, with no shared meaning across drugs or studies. Each model''s
+  `covariateData[[CMAX]]$notes` must state (a) whether the value is a TOTAL or an
+  UNBOUND concentration, (b) whether it is a single-dose or steady-state Cmax, and
+  (c) how it was derived (empirical-Bayes from a named upstream popPK model, a study-arm
+  summary, or a label-reported value). Distinct from `CMAX_M1`, which is specifically
+  the month-1 maximum concentration in its founding model. Where a model needs both
+  the peak and the interval average, use `CMAX` and `CAV` together rather than inventing
+  a combined column; where it needs the trough, use `CTROUGH` (next entry).'
+gloss: canonical for maximum drug plasma concentration over a dosing interval supplied
+  as a data column
+section: Receptor-binding ligand selection and pharmacological-chain inputs

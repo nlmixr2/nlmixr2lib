@@ -1,0 +1,499 @@
+---
+title: "Molnupiravir SARS-CoV-2 clinical trial simulation (Esmaeili 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Molnupiravir SARS-CoV-2 clinical trial simulation (Esmaeili 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(PKNCA)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Esmaeili_2025_molnupiravir_covid19")()$reference`
+* Article: [J Clin Invest 135(21):e192052](https://doi.org/10.1172/JCI192052)
+
+Esmaeili et al. (2025) built a clinical-trial-simulation platform for
+molnupiravir against SARS-CoV-2 by merging three sub-models:
+
+1. a within-host **viral-dynamics (VID)** model (the Owens/Ke refractory-cell
+   structure the group fit to 1510 infections in the National Basketball
+   Association (NBA) cohort),
+2. a 2-compartment **pharmacokinetic (PK)** model fit to phase I plasma
+   concentrations of molnupiravir (50-800 mg twice daily), and
+3. an in vitro **pharmacodynamic (PD)** Hill model (Delta variant, Calu-3
+   cells) relating plasma concentration to antiviral efficacy.
+
+The combined model converts a fraction `eps(t)` of newly produced virions into
+drug-mutated, non-infectious virions (`virus_mut`); the remainder are
+non-mutated and infectious (`virus`). Because PCR detects both pools, the paper
+argues that the **total** viral RNA measured in trials underestimates the true
+reduction in **non-mutated** viral RNA. The model exposes both pools as outputs.
+
+A single parameter, the **potency adjustment factor** `paf` (= in vivo EC50 /
+in vitro EC50), captures how much more (or less) potent the drug is in vivo than
+the in vitro assay implies. The paper estimates `paf` per trial: 0.13
+(PANORAMIC), 0.14 (PLATCOV) and 2.64 (MOVe-OUT); the joint individual-fit
+population value (0.162) is shipped as the typical value.
+
+Full-precision parameter values were taken from the authors' deposit
+(<https://github.com/sEsmaeili/MolnupiravirModeling>), which carries the
+executed Monolix population-parameter files and the Python ODE implementation.
+Where the deposit and the printed tables agree they are interchangeable; the few
+places they differ are noted in *Assumptions and deviations*.
+
+# Population
+
+```{r population}
+pop <- readModelDb("Esmaeili_2025_molnupiravir_covid19")()$population
+tibble::tibble(
+  field = names(pop),
+  value = vapply(
+    pop, function(v) if (is.null(v)) "NULL" else as.character(v), character(1)
+  )
+) |>
+  knitr::kable(caption = "Model `population` metadata (Esmaeili 2025).")
+```
+
+The viral-dynamic and `paf` parameters were estimated jointly on Omicron-infected
+individuals from the NBA cohort (untreated, informing the viral upslope) and the
+treated and control arms of the PLATCOV and PANORAMIC trials. The PK model was
+fit separately to phase I healthy-volunteer data and the PD model to in vitro
+dose-response data; both were fixed when fitting the combined model.
+
+# Source trace
+
+Every `ini()` value and every `model()` term traces to a specific location in
+the paper, its supplement, or the authors' deposit. Per-line provenance is in
+`inst/modeldb/specificDrugs/Esmaeili_2025_molnupiravir_covid19.R`.
+
+| Element | Value / expression | Source |
+|---|---|---|
+| `log10beta` | -7.3023 (log10 mL/copy/day) | Table S4 |
+| `log10pi` | 2.7749 (log10 copies/cell/day) | Table S4 |
+| `log10rho` | -1.4723 (log10 1/day) | Table S4 |
+| `log10phi` | -4.9954 (log10 mL/cell/day) | Table S4 |
+| `delta` | 1.6443 /day | Table S4 |
+| `m` | 19.086 /day | Table S4 |
+| `tau` | 8.3389 day | Table S4 |
+| `tzero` | 1.5750 day (logit on [0.75, 20]) | Table S4 / deposit |
+| `paf` | 0.162 (log10paf = -0.7898) | Table S4 |
+| `k` | 4 /day (fixed) | Table S4 (Ke et al.) |
+| `c` (gamma) | 15 /day (fixed) | Table S4 (Goyal et al.) |
+| `Vzero` | 97 copies/mL (fixed) | Table S4 |
+| `T0` | 1e7 cells/mL (fixed) | Table S4 / deposit `SetInit` |
+| `ka` | 21.763 /day (fixed) | Table S1 |
+| `kLP` | 1.3055 /day (fixed) | Table S1 |
+| `kCL` | 19.039 /day (fixed) | Table S1 |
+| `kPL1`, `alpha` | 324.14, -1.013 (kPL = kPL1*Dose^alpha) | Table S1 |
+| `Vol` | 133944 mL (fixed) | Table S1 |
+| `MolMass` | 329.31 g/mol (fixed) | deposit |
+| `Emax`, `EC50`, `n` | 1, 0.177 umol/L, 2.05 (fixed) | Table S2 |
+| PK error `b` | 0.406 (proportional) | Table S1 / deposit |
+| VL error `a` | 0.4 log10 copies/mL (additive) | Table S4 |
+| `d/dt(central)` etc. | Equation 2 | Methods "PK model" + Fig 1B |
+| VID ODEs | Equations 1A-1D | Methods "Viral dynamics model" + Fig 1A |
+| production split `eps` | Equations 4A-4B | Methods "Combined PKPD and VL models" |
+| `eps` Hill, in vivo EC50 = paf*EC50 | Hill equation + Eq 5 | Methods "PD model", "paf" |
+| `conc = central*1e6/Vol/MolMass` | mg/mL -> umol/L | deposit `VLPKPD` |
+| `prodon = (infected >= 1)` | production off below one infected cell | deposit `VLPKPD` |
+
+```{r helpers}
+mod <- readModelDb("Esmaeili_2025_molnupiravir_covid19")
+
+# Build a data-frame event table for this multi-output model: observation rows
+# carry dvid = 1 and cmt = NA (the derived outputs Cc, log10_viral_load and
+# log10_viral_load_nonmutated are returned as columns regardless), oral doses go
+# to the depot compartment, and the dose level is carried as the covariate
+# DOSE_MOLNUPIRAVIR_MG on every row (it drives the dose-dependent rate kPL).
+mk_events <- function(obs_times, dose_times = NULL, dose = 800) {
+  obs <- data.frame(
+    time = obs_times, evid = 0L, amt = 0, cmt = NA_character_,
+    dvid = 1L, DOSE_MOLNUPIRAVIR_MG = dose
+  )
+  if (!is.null(dose_times)) {
+    dos <- data.frame(
+      time = dose_times, evid = 1L, amt = dose, cmt = "depot",
+      dvid = 0L, DOSE_MOLNUPIRAVIR_MG = dose
+    )
+    obs <- rbind(dos, obs)
+  }
+  obs[order(obs$time, -obs$evid), ]
+}
+```
+
+# Pharmacokinetics and average efficacy (Figure 8)
+
+The PK and PD layers are deterministic (the combined model carries no PK IIV and
+treats the in vitro assay SDs as assay accuracy, not between-subject
+variability). This makes Figure 8 a clean, tune-free check.
+
+## Plasma concentration during 800 mg twice-daily dosing (Figure 8A)
+
+```{r fig8a}
+ev_pk <- mk_events(seq(0, 7, by = 0.005), dose_times = seq(0, 4.5, by = 0.5))
+pk <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events = ev_pk,
+  returnType = "data.frame", atol = 1e-10, rtol = 1e-10
+)
+
+peak_cc <- max(pk$Cc)
+trough_cc <- min(pk$Cc[pk$time > 4.0 & pk$time < 4.5])
+sprintf(
+  "Peak plasma molnupiravir = %.2f umol/L; late trough ~ %.3f umol/L",
+  peak_cc, trough_cc
+)
+
+ec50 <- 0.177
+ggplot(pk[pk$time <= 7, ], aes(time, Cc)) +
+  geom_line() +
+  geom_hline(yintercept = ec50, linetype = "dashed", colour = "blue") +
+  geom_hline(yintercept = 0.13 * ec50, linetype = "dashed", colour = "darkgreen") +
+  geom_hline(yintercept = 2.64 * ec50, linetype = "dashed", colour = "red") +
+  scale_y_log10(limits = c(0.01, 10)) +
+  labs(
+    x = "Days since start of treatment", y = "Plasma molnupiravir (umol/L)",
+    title = "Figure 8A: molnupiravir plasma concentration, 800 mg twice daily",
+    caption = paste(
+      "Dashed lines: in vitro EC50 (paf=1, blue), in vivo EC50 at paf=0.13",
+      "(green) and paf=2.64 (red)."
+    )
+  )
+```
+
+The peak (~7 umol/L) and late trough (~0.04 umol/L) match Figure 8A: at the
+Omicron-trial `paf` values the trough stays above the in vivo EC50, whereas at
+the MOVe-OUT `paf` (2.64) the drug falls below its in vivo EC50 between doses.
+
+## Average efficacy over 5 days of treatment (Figure 8C)
+
+Average efficacy is the time-average of the Hill efficacy `eps(t)` over the
+5-day treatment window (paper Equation 3). It is a function of the PK profile
+and `paf` only, so it reproduces Figure 8C exactly.
+
+```{r fig8c}
+emax <- 1
+hill <- 2.05
+pk5 <- pk[pk$time <= 5, ]
+average_efficacy <- function(paf) {
+  cc <- pmax(pk5$Cc, 1e-8)
+  eps <- emax * cc^hill / ((paf * ec50)^hill + cc^hill)
+  sum((eps[-1] + eps[-length(eps)]) / 2 * diff(pk5$time)) /
+    (max(pk5$time) - min(pk5$time))
+}
+
+ave_tab <- tibble::tibble(
+  trial = c("PANORAMIC", "PLATCOV", "in vitro", "MOVe-OUT"),
+  paf = c(0.13, 0.14, 1.0, 2.64),
+  simulated_pct = round(100 * vapply(paf, average_efficacy, numeric(1)), 1),
+  paper_pct = c(95, 94, NA, 53)
+)
+ave_tab |>
+  dplyr::rename(
+    "Trial" = trial, "paf" = paf,
+    "Average efficacy, simulated (%)" = simulated_pct,
+    "Average efficacy, paper (%)" = paper_pct
+  ) |>
+  knitr::kable(caption = "Average molnupiravir efficacy over 5 days (Figure 8C).")
+
+# Deterministic closed check: PK + PD are fixed, so these must match the paper
+# to within rounding.
+stopifnot(
+  abs(100 * average_efficacy(0.14) - 94) < 2,
+  abs(100 * average_efficacy(0.13) - 95) < 2,
+  abs(100 * average_efficacy(2.64) - 53) < 2
+)
+```
+
+# PK non-compartmental check (Cc)
+
+A single 800 mg dose gives a clean NCA on the plasma concentration output.
+The paper reports no NCA; this is an internal consistency layer.
+
+```{r pknca}
+ev_single <- mk_events(seq(0, 2, by = 0.01), dose_times = 0)
+pk_single <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events = ev_single,
+  returnType = "data.frame", atol = 1e-10, rtol = 1e-10
+) |>
+  dplyr::mutate(id = 1L)
+
+conc_df <- pk_single |>
+  dplyr::select(id, time, Cc) |>
+  dplyr::filter(!is.na(Cc))
+
+o_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ time | id)
+o_dose <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, time = 0, dose = 800), dose ~ time | id
+)
+o_data <- PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = data.frame(
+    start = 0, end = 2, cmax = TRUE, tmax = TRUE,
+    auclast = TRUE, half.life = TRUE
+  )
+)
+res <- suppressMessages(PKNCA::pk.nca(o_data))
+as.data.frame(res) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  dplyr::mutate(PPORRES = signif(PPORRES, 4)) |>
+  dplyr::rename(
+    "NCA parameter" = PPTESTCD, "Value (single 800 mg dose)" = PPORRES
+  ) |>
+  knitr::kable(caption = "Single-dose NCA on plasma molnupiravir (umol/L, days).")
+```
+
+The short terminal half-life (hours) is consistent with the paper's repeated
+emphasis on molnupiravir's short plasma half-life driving large peak-to-trough
+swings in antiviral efficacy.
+
+# Viral dynamics: natural history (untreated)
+
+With no dosing events the central compartment stays empty, efficacy `eps` is
+zero, and the model reduces to the untreated VID system. Time is days since
+infection; symptom onset is `tzero` days later.
+
+```{r natural-history}
+nat <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), events = mk_events(seq(0, 30, by = 0.05)),
+  returnType = "data.frame", atol = 1e-9, rtol = 1e-9
+)
+
+peak_row <- nat[which.max(nat$log10_viral_load), ]
+sprintf(
+  paste(
+    "Untreated peak total viral load = %.2f log10 copies/mL at %.2f days",
+    "post infection (%.2f days post symptom onset)"
+  ),
+  peak_row$log10_viral_load, peak_row$time, peak_row$tsymptom
+)
+
+# Structural: an NBA-Omicron-fit viral peak sits in the high-6 to 8 log10 range
+# a few days after infection.
+stopifnot(
+  peak_row$log10_viral_load > 6.5, peak_row$log10_viral_load < 8.5,
+  peak_row$time > 2, peak_row$time < 6
+)
+
+ggplot(nat, aes(tsymptom, log10_viral_load)) +
+  geom_line() +
+  labs(
+    x = "Days since symptom onset", y = "Total viral load (log10 copies/mL)",
+    title = "Untreated SARS-CoV-2 viral dynamics (typical individual)",
+    caption = "Owens/Ke refractory-cell model, Esmaeili 2025 Table S4 typical values."
+  )
+```
+
+# Treatment effect: PCR underestimates non-mutated reduction (Table 1)
+
+Treating a typical individual with 800 mg twice daily lowers total viral load
+and, because a fraction of production is diverted to the non-infectious mutated
+pool, lowers the **non-mutated** pool further still. The gap between total and
+non-mutated viral RNA on treatment is the paper's central result (Figure 7,
+Table 1).
+
+```{r treatment}
+tzero_typ <- 1.57503
+# treatment starts ~2 days after symptom onset (trial enrollment window)
+trt_start <- tzero_typ + 2
+trt <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = mk_events(
+    seq(0, 30, by = 0.05),
+    dose_times = trt_start + seq(0, 4.5, by = 0.5)
+  ),
+  returnType = "data.frame", atol = 1e-9, rtol = 1e-9
+)
+
+day5 <- function(df, col) approx(df$tsymptom, df[[col]], xout = 5)$y
+res_tab <- tibble::tibble(
+  quantity = c(
+    "Total VL, control (day 5)", "Total VL, treatment (day 5)",
+    "Non-mutated VL, treatment (day 5)",
+    "Total off- minus on-treatment (log10)",
+    "Total on-treatment minus non-mutated (log10)"
+  ),
+  value = c(
+    day5(nat, "log10_viral_load"), day5(trt, "log10_viral_load"),
+    day5(trt, "log10_viral_load_nonmutated"),
+    day5(nat, "log10_viral_load") - day5(trt, "log10_viral_load"),
+    day5(trt, "log10_viral_load") - day5(trt, "log10_viral_load_nonmutated")
+  )
+)
+res_tab |>
+  dplyr::mutate(value = round(value, 2)) |>
+  dplyr::rename("Quantity" = quantity, "log10 copies/mL" = value) |>
+  knitr::kable(caption = "Day-5 viral load, typical individual (paf = 0.162).")
+
+# Direction checks (the paper's qualitative findings; a single typical
+# trajectory overshoots the population-mean drops, so bounds are generous):
+# treatment lowers total VL, and non-mutated < total on treatment.
+stopifnot(
+  day5(nat, "log10_viral_load") > day5(trt, "log10_viral_load"),
+  day5(trt, "log10_viral_load") > day5(trt, "log10_viral_load_nonmutated")
+)
+
+trt_long <- trt |>
+  dplyr::transmute(
+    tsymptom,
+    `total (V + Vm)` = log10_viral_load,
+    `non-mutated (V)` = log10_viral_load_nonmutated
+  ) |>
+  tidyr::pivot_longer(-tsymptom, names_to = "pool", values_to = "log10vl")
+ggplot(trt_long, aes(tsymptom, log10vl, colour = pool)) +
+  geom_line() +
+  geom_line(
+    data = nat, aes(tsymptom, log10_viral_load), colour = "grey50",
+    linetype = "dashed", inherit.aes = FALSE
+  ) +
+  coord_cartesian(xlim = c(0, 20)) +
+  labs(
+    x = "Days since symptom onset", y = "Viral load (log10 copies/mL)",
+    colour = "On treatment",
+    title = "Molnupiravir: total vs non-mutated viral RNA",
+    caption = paste(
+      "Dashed grey: untreated total. Non-mutated RNA (what the drug truly",
+      "suppresses) falls below total RNA (what PCR detects)."
+    )
+  )
+```
+
+# Virtual cohort: distribution of viral load drop
+
+A modest virtual cohort (200 per arm) illustrates the between-subject spread the
+model produces, including the occasional increase in viral load after therapy
+the paper highlights. Treatment is placed at a fixed time post infection for the
+cohort illustration (per-subject symptom timing is suppressed; see *Assumptions
+and deviations*). "Baseline" is the viral load at treatment start and the drop is
+measured 5 days later.
+
+```{r cohort}
+rxode2::rxSetSeed(42)
+n_arm <- 200L
+base_day <- 3.5
+follow_day <- base_day + 5
+sample_times <- sort(unique(c(seq(0, 20, by = 0.25), base_day, follow_day)))
+
+sim_arm <- function(treated) {
+  ev <- if (treated) {
+    mk_events(sample_times, dose_times = base_day + seq(0, 4.5, by = 0.5))
+  } else {
+    mk_events(sample_times)
+  }
+  rxode2::rxSolve(
+    mod, events = ev, nSub = n_arm,
+    returnType = "data.frame", atol = 1e-8, rtol = 1e-8
+  )
+}
+
+ctl_c <- sim_arm(FALSE)
+trt_c <- sim_arm(TRUE)
+
+drop_at <- function(df) {
+  df |>
+    dplyr::group_by(sim.id) |>
+    dplyr::summarise(
+      base = log10_viral_load[which.min(abs(time - base_day))],
+      d = log10_viral_load[which.min(abs(time - follow_day))],
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(drop = base - d)
+}
+ctl_drop <- drop_at(ctl_c)$drop
+trt_drop <- drop_at(trt_c)$drop
+sprintf(
+  paste(
+    "Median drop in total VL over 5 days from treatment start:",
+    "control %.2f, treatment %.2f log10 (treatment minus control %.2f)"
+  ),
+  median(ctl_drop), median(trt_drop), median(trt_drop) - median(ctl_drop)
+)
+
+# Directional: treated subjects clear faster on median.
+stopifnot(median(trt_drop) > median(ctl_drop))
+
+tibble::tibble(
+  arm = rep(
+    c("control", "molnupiravir"), c(length(ctl_drop), length(trt_drop))
+  ),
+  drop = c(ctl_drop, trt_drop)
+) |>
+  ggplot(aes(drop, fill = arm)) +
+  geom_histogram(alpha = 0.5, position = "identity", bins = 30) +
+  labs(
+    x = "Drop in total viral load over 5 days from treatment start (log10 copies/mL)",
+    y = "Count", fill = "Arm",
+    title = "Virtual-cohort viral load drop (200 per arm)",
+    caption = "Treated arm clears faster on median; a tail shows post-therapy increases."
+  )
+```
+
+# Assumptions and deviations
+
+- **Time origin.** Model time is days since infection (initial conditions set at
+  `t = 0`: susceptible pool `T0` and inoculum `Vzero`). Symptom onset is `tzero`
+  days later. The authors integrate each subject from `t = -tzero` with symptom
+  onset at 0; the shift is algebraically identical and `tsymptom = t - tzero` is
+  output for plotting against trial time. Acquired immunity activates `tau` days
+  after symptom onset (`t > tzero + tau`).
+- **Dose-dependent `kPL`.** The plasma-to-peripheral rate is
+  `kPL = kPL1 * DOSE_MOLNUPIRAVIR_MG^alpha` with `kPL1 = 324.14` and
+  `alpha = -1.013` (Supplemental Table 1, 800 mg row; the per-dose `kPL1` rows
+  span 323.6-330.3 and are effectively dose-invariant). The authors' deposit
+  carries `kPL1 = 3.26e8` in a nanogram-dose convention; with the dose in mg it
+  is equivalent to the Table S1 value and both reproduce Figure 8A (peak ~7
+  umol/L, trough ~0.04 umol/L). `DOSE_MOLNUPIRAVIR_MG` must be positive wherever
+  `kPL` is evaluated, so it is set to the planned dose even for control
+  subjects, who receive no dosing events (central compartment and `eps` stay
+  zero regardless).
+- **Molar-mass conversion.** Plasma concentration is `central*1e6/Vol/MolMass`
+  with `MolMass = 329.31` g/mol, the deposit's value (molnupiravir prodrug mass).
+  The in vitro EC50 and Cc are therefore both in umol/L.
+- **PK and PD have no between-subject variability.** The combined model assigns
+  the population PK values to every subject and treats the in vitro assay SDs
+  (Supplemental Table 2: EC50 SE 6.6 nMol, Hill SE 0.22) as assay accuracy, not
+  IIV, so they are not encoded. IIV is carried on the viral-dynamic parameters
+  and `paf` only (Supplemental Table 4), including the correlated blocks
+  {pi, phi, delta} and {tau, rho}.
+- **`paf` typical value.** The shipped `paf` (0.162) is the joint individual-fit
+  population value (Supplemental Table 4). The trial-specific endpoint-fit values
+  (PLATCOV 0.13, PANORAMIC 0.19, MOVe-OUT 2.64) are reproduced in the Figure 8C
+  table by overriding `paf`; set `log10paf <- log10(<value>)` to simulate a
+  specific trial.
+- **Cohort / vaccine covariates not encoded.** The joint fit used a cohort
+  covariate (NBA natural-history vs clinical trial) on `tau` and `tzero`
+  (deviations +0.163 and +0.334 for NBA) and a vaccine-status covariate on `tau`
+  (deviation -0.008, RSE 434%, indistinguishable from zero). The shipped typical
+  values are the clinical-trial reference category (the simulation target); the
+  negligible vaccine covariate is not encoded and the NBA deviations are recorded
+  here rather than as a shipped covariate.
+- **Production switch.** Virion production is gated by `prodon = (infected >= 1)`
+  (deposit `VLPKPD`): below one productively infected cell, production stops and
+  the virus simply clears. This prevents regrowth from an infinitesimal
+  infected-cell count and is load-bearing for the clearance phase.
+- **Virtual-cohort timing.** For the typical-individual reproductions treatment
+  is placed relative to the subject's own symptom onset (`tzero + delay`). For
+  the 200-per-arm virtual cohort, per-subject symptom timing is suppressed and
+  treatment is placed at a fixed time post infection, which is adequate to
+  illustrate the between-subject spread but is not the paper's per-subject
+  enrollment model. A single typical trajectory (`zeroRe`) overshoots the
+  population-mean day-5 drops reported in Table 1 because these viral-dynamic
+  fits carry very large IIV; the model is validated on structure and direction
+  (treatment lowers viral load; non-mutated RNA falls below total RNA; average
+  efficacy matches Figure 8C) rather than on the tight population-mean values.
+- **Non-mutated residual error.** Only total viral RNA was fit (additive error
+  `a = 0.4`). The non-mutated output is a model projection; it is given the same
+  additive error so it can be simulated as an observable, but the paper reports
+  no separate residual for it.
+```

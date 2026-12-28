@@ -16,6 +16,11 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
   )
 
   paper_specific_compartments <- c("bact_s", "bact_r", "bact_d", "r_adapt")
+  paper_specific_parameters <- c(
+    "kill_max",
+    "mgt_r",
+    "mgt_s"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -119,7 +124,7 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # S_max FIXED at 300 per Cheah 2016 Results paragraph 3 ("the
     # maximal attenuation in killing (i.e., extent of adaptive
     # resistance; S_max) [was fixed] to 300") and Table 1.
-    s_max <- fixed(300)
+    smax <- fixed(300)
     label("Maximal fold reduction in effective polymyxin concentration via adaptive resistance; S_max; per Cheah 2016 Results / Table 1 (unitless)")  # Cheah 2016 Table 1 (fixed) + Results paragraph 3
     # SC50 is the half-saturation polymyxin concentration in the Stim
     # equation. Cheah 2016 does NOT report SC50 anywhere; Table 1 lists
@@ -258,13 +263,13 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     # effective polymyxin concentration (Stim)" but the printed Eq 8
     # uses C_polymyxin -- trust the equation, per the maintainers' policy.
     # ---------------------------------------------------------------
-    stim <- s_max * Cc / ((sc50) + (Cc))
+    stim <- smax * Cc / ((sc50) + (Cc))
 
     # ---------------------------------------------------------------
     # Fitness cost (Eq 10): only active when G_inhib_max > 0.
     # For ATCC 19606, G_inhib_max is fixed at 0 (Table 1 NE).
     # ---------------------------------------------------------------
-    f_cost <- g_inhib_max * r_adapt / s_max
+    f_cost <- g_inhib_max * r_adapt / smax
 
     # ---------------------------------------------------------------
     # Total OBSERVABLE viable count CFU_total (Eq 11 = CFU_S + CFU_R)

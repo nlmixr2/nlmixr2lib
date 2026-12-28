@@ -168,6 +168,8 @@ Williams_2016_rituximab_das28cfb <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lthalfrec")
+
   population <- list(
     species = "human",
     n_subjects = 214L,

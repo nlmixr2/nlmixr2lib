@@ -95,7 +95,7 @@ entry in `inst/modeldb/specificDrugs/Fimbo_2023_ivermectin.R`.
 | `lvp` (Vp/F) | 207.1 L | Table 2, row "Vp (L)", RSE 11% |
 | `lmtt` (MTT) | 1.523 h | Table 2, row "MTT (h)", RSE 5% |
 | `lka` (ka) | 0.7082 /h | Table 2, row "K a (/h)", RSE 17% |
-| `nn_fix` (NN) | 6 (fixed) | Table 2, row "NN" = "6 (Fixed to this value)"; Data S3 `$THETA (6) FIX` |
+| `ntr` (NN) | 6 (fixed) | Table 2, row "NN" = "6 (Fixed to this value)"; Data S3 `$THETA (6) FIX` |
 | `lfdepot` (reference F) | 1 (fixed) | Results: "F1 was fixed to 1"; Data S3 `TVBIO = 1 * (1 + THETA(10))**DOSE3MG` |
 | `e_wt_cl` | 0.75 (fixed) | Results equation `CLi = CLpop x (WT/70)^0.75`; Data S3 `TVCL = THETA(1) * (WT/70)**0.75` |
 | `e_wt_vc` | 1 (fixed) | Results equation `Vci = Vcpop x (WT/70)`; Data S3 `TVV2 = THETA(2) * (WT/70)` |

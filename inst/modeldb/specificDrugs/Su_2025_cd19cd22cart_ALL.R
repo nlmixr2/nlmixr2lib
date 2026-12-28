@@ -62,6 +62,7 @@ Su_2025_cd19cd22cart_ALL <- function() {
     "tumor_pb",
     "tumor_bm"
   )
+  paper_specific_parameters <- c("lrm")
 
   units <- list(
     time = "day",

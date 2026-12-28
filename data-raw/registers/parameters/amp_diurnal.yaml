@@ -1,0 +1,9 @@
+names:
+- amp_diurnal
+type: paper-named-param
+role: Fractional amplitude of a diurnal cosine rhythm on clearance.
+example_models:
+- Bienczak_2016_nevirapine.R
+- Willmann_2024_elinzanetant.R
+gloss: canonical fractional amplitude of a diurnal cosine rhythm on clearance
+section: Paper-named mechanistic parameters

@@ -1,0 +1,20 @@
+names:
+- CONMED_AMODIAQUINE
+type: binary
+scope: specific
+units: (binary)
+description: Coadministration of amodiaquine (triple ACT versus artemether-lumefantrine
+  alone)
+reference_category: n/a -- not stated by the model
+example_models: Ding_2026_lumefantrine.R
+notes: 'Screened as a binary drug-drug-interaction covariate on every PK parameter
+  of lumefantrine and desbutyl-lumefantrine, and additionally assessed by a 500-bootstrap
+  full covariate model, but NOT retained: Ding 2026 Results 3.1.3, ''Coadministration
+  of amodiaquine did not affect the PK properties of lumefantrine. This was further
+  confirmed by the full covariate model, which showed no significant DDI effect of
+  amodiaquine on the main primary PK parameters of lumefantrine (Figure S9)'', and
+  the same for desbutyl-lumefantrine. The final model therefore has no amodiaquine
+  term, and this single model serves both the artemether-lumefantrine and the artemether-lumefantrine-amodiaquine
+  arms.'
+gloss: canonical for coadministration of amodiaquine
+section: Pregnancy / hormonal status

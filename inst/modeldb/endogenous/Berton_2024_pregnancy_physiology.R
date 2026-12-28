@@ -205,13 +205,13 @@ Berton_2024_pregnancy_physiology <- function() {
     label("FC on the percent-of-cardiac-output flows, postpartum (40 to 55 weeks), linear GA coefficient (1/week)") # Suppl. Table 2 'Blood flows FC, Postpartum, > 40': 0.0073*GesAge + 0.595
     qfrac_pp_c0 <- fixed(0.595)
     label("FC on the percent-of-cardiac-output flows, postpartum (40 to 55 weeks), intercept (unitless)") # Suppl. Table 2 'Blood flows FC, Postpartum, > 40'
-    qbrain_c2 <- fixed(-1.24e-04)
+    q_brain_c2 <- fixed(-1.24e-04)
     label("Absolute brain blood flow FC (0 to 82.4 weeks), quadratic GA coefficient (1/week^2)") # Suppl. Table 2 'Brain blood flow FC, <= 82.4': (-1.24E-04*GesAge^2 + 1.13E-02*GesAge + 1) / Cardiac Output FC
-    qbrain_c1 <- fixed(1.13e-02)
+    q_brain_c1 <- fixed(1.13e-02)
     label("Absolute brain blood flow FC (0 to 82.4 weeks), linear GA coefficient (1/week)") # Suppl. Table 2 'Brain blood flow FC, <= 82.4'
-    qkidney_c2 <- fixed(-1.03e-03)
+    q_kidney_c2 <- fixed(-1.03e-03)
     label("Absolute kidney blood flow FC (0 to 40.7 weeks), quadratic GA coefficient (1/week^2)") # Suppl. Table 2 'Kidney blood flow FC, Pregnant, <= 40.7': (-1.03E-03*GesAge^2 + 4.19E-02*GesAge + 1) / Cardiac Output FC
-    qkidney_c1 <- fixed(4.19e-02)
+    q_kidney_c1 <- fixed(4.19e-02)
     label("Absolute kidney blood flow FC (0 to 40.7 weeks), linear GA coefficient (1/week)") # Suppl. Table 2 'Kidney blood flow FC, Pregnant, <= 40.7'
     quterus_preg_c2 <- fixed(2.62e-03)
     label("Uterus blood flow FC, pregnancy, quadratic GA coefficient (1/week^2)") # Suppl. Table 2 'Uterus blood flow FC, Pregnant, <= 40': 2.62E-03*GesAge^2 + 1.83E-01*GesAge + 1
@@ -444,9 +444,9 @@ Berton_2024_pregnancy_physiology <- function() {
 
     # Brain and kidney: the regressions give the change in ABSOLUTE flow,
     # so the percent is divided by the cardiac-output FC.
-    fc_qbrain <- (ga <= 82.4) * (qbrain_c2 * ga^2 + qbrain_c1 * ga + 1) / fc_co + (ga > 82.4)
+    fc_qbrain <- (ga <= 82.4) * (q_brain_c2 * ga^2 + q_brain_c1 * ga + 1) / fc_co + (ga > 82.4)
     fq_brain <- exp(-0.48 * bsa_np + 0.04 * sexf + 3.5) * fc_qbrain
-    fc_qkidney <- (ga <= 40.7) * (qkidney_c2 * ga^2 + qkidney_c1 * ga + 1) / fc_co + (ga > 40.7)
+    fc_qkidney <- (ga <= 40.7) * (q_kidney_c2 * ga^2 + q_kidney_c1 * ga + 1) / fc_co + (ga > 40.7)
     fq_kidney <- (-8.7 * bsa_np + 0.29 * ht - 0.081 * AGE - 13) * fc_qkidney
 
     # Uterus flow is part of the muscle flow.

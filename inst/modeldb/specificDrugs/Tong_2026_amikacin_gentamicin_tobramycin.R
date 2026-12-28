@@ -31,6 +31,8 @@ Tong_2026_amikacin_gentamicin_tobramycin <- function() {
   # The same states carry whichever aminoglycoside the subject received
   # (TRT_AMIKACIN / TRT_GENTAMICIN / TRT_TOBRAMYCIN). Serum concentrations
   # (Methods, 'Patient Data Collection').
+  paper_specific_parameters <- c("ltdec50")
+
   compartmentData <- list(
     central = list(analyte = "amikacin, gentamicin or tobramycin", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(
