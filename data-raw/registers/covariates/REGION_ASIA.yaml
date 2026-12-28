@@ -1,0 +1,28 @@
+names:
+- REGION_ASIA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site (geographical location) in Asia, 0 = study site elsewhere.
+  Continent-level grouping for multi-regional trials that contrast Asia with a pooled
+  North America / Europe / Rest-of-World reference.
+reference_category: 0 (non-Asian study sites; in Huh 2025 the pooled North America,
+  Europe and Rest of World locations).
+source_aliases:
+- alias: LOCATIONAf
+  note: '`LOCATIONAf` (Huh 2025 Supplement 2: ''Effect of Geographical Location (Asia,
+    North America/Europe/Rest of World)''); printed in Table 2 as ''Effect of Asia
+    (geographical location) on theta0''.'
+  from: bullet
+example_models:
+- Huh_2025_ritlecitinib_infections.R
+- Huh_2025_ritlecitinib_rash.R
+notes: 'Broader than `REGION_EASTASIA` and `REGION_SOUTHEASTASIA` and narrower than
+  `REGION_ASIAPACIFIC` (which also takes in Oceania): the source reports the location
+  only as ''Asia'' without listing countries, so it is not mapped onto the East Asian
+  grouping. Distinct from `RACE_ASIAN` (ancestry): Huh 2025 screened race (Black,
+  Asian, White, Other) separately as `RACEf` and retained only the location. Sibling
+  of the other continent-level `REGION_*` indicators (`REGION_EUROPE`, `REGION_NORTHAMERICA`,
+  `REGION_ROW`).'
+gloss: canonical for Asia study-site indicator
+section: Geographic / enrollment-country indicators

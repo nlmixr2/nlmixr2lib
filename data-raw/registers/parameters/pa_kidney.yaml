@@ -1,0 +1,25 @@
+names:
+- pa_kidney
+- pa_liver
+- pa_lung
+- pa_other
+- pa_spleen
+- pa_tumor
+type: paper-named-param
+role: Permeability coefficient between blood and tissue as a fraction of the tissue
+  blood flow, by tissue.
+name_notes:
+  pa_kidney: dimensionless kidney permeability-area diffusion-limitation coefficient.
+  pa_liver: dimensionless liver permeability-area diffusion-limitation coefficient
+    as fraction of blood flow.
+  pa_lung: dimensionless lung permeability-area diffusion-limitation coefficient.
+  pa_other: dimensionless rest-of-body permeability-area diffusion-limitation coefficient.
+  pa_spleen: dimensionless spleen permeability-area diffusion-limitation coefficient.
+  pa_tumor: dimensionless tumour permeability-area diffusion-limitation coefficient.
+example_models:
+- Cheng_2020_goldNanoparticles_mouse_pbpk.R
+- Zhang_2019_rgdGoldNanorod_mouse_pbpk.R
+- Liu_2022_dioxin_mixture_pbpk.R
+gloss: canonical permeability coefficient between blood and tissue as a fraction of
+  the tissue blood flow, by tissue
+section: Paper-named mechanistic parameters

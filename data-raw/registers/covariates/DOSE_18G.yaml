@@ -1,0 +1,34 @@
+names:
+- DOSE_18G
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject or dose record is in the 18 g dose-level cohort, 0 = any
+  other dose level. Gram-scale member of the `DOSE_<N><UNIT>` dose-level-indicator
+  family, for drugs dosed in grams rather than milligrams.
+reference_category: 0 (any non-18 g dose level; for Darwish 2025 the reference comprises
+  the 6-12 g therapeutic weight-banded doses).
+source_aliases:
+- alias: DoseGrp1
+  note: '`DoseGrp1` -- used in `Darwish_2025a_trofinetide.R` and `Darwish_2025b_trofinetide.R`
+    (Darwish 2025 Results, definition of the `DoseGrp1_I` indicator variable in the
+    typical-value equation for F1).'
+  from: bullet
+example_models:
+- Darwish_2025a_trofinetide.R
+- Darwish_2025b_trofinetide.R
+notes: 'Sibling of the milligram-scale `DOSE_1P8MG` / `DOSE_10MG` / `DOSE_50MG` /
+  `DOSE_70MG` / `DOSE_130MG` / `DOSE_260MG` / `DOSE_400MG` entries; the unit token
+  is `G` rather than `MG` because trofinetide is dosed in grams throughout its literature
+  and spelling this as `DOSE_18000MG` would be gratuitously unreadable. Follow the
+  same `P`-for-decimal-point convention as `DOSE_1P8MG` if a fractional-gram sibling
+  is ever needed. The covariate-effect parameter form is `e_dose18g_<param>`: unlike
+  the `DIS_`/`FORM_`/`AE_` families, the `DOSE` token is retained because it carries
+  the semantic content (the effect is *about* the dose level) rather than being a
+  bare family prefix. Mutually exclusive with `DOSE_24G`; both = 0 selects the therapeutic-dose
+  reference. Distinct from the abstract `DOSE_HIGH`, which names the "in the highest
+  cohort" role without fixing a numerical value -- use the numerically-explicit entries
+  when a source estimates a separate effect for each of two or more named supratherapeutic
+  levels, as Darwish 2025 does.'
+gloss: canonical for 18 g dose-level indicator
+section: Formulation / assay / study

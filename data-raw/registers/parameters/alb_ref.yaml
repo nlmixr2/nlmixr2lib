@@ -1,0 +1,9 @@
+names:
+- alb_ref
+type: paper-named-param
+role: Reference plasma albumin concentration.
+example_models:
+- Tang_2026_datopotamab_sae.R
+- Zhang_2025_abemaciclib_qsp.R
+gloss: canonical reference plasma albumin concentration
+section: Paper-named mechanistic parameters

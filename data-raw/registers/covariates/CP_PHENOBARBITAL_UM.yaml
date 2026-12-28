@@ -1,0 +1,30 @@
+names:
+- CP_PHENOBARBITAL_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Instantaneous concentration of phenobarbital supplied directly as a
+  time-varying covariate column rather than computed from a coupled PK model, used
+  as the perpetrator-drug input to a CYP3A4 induction Emax term. Founding use is an
+  in-vitro hepatocyte culture-medium concentration; the per-model `covariateData`
+  entry states which sense (medium, plasma, unbound site-of-interaction) is required.
+  Units: equivalent to uM; phenobarbital MW = 232 g/mol so 1 umol/L = 0.232 mg/L.'
+source_aliases:
+- alias: It
+  note: '`It` (Almond 2016 Eqs. 3 and 4, the perpetrator concentration at time t in
+    liver or gut).'
+  from: bullet
+example_models: Almond_2016_phenobarbital_invitro.R
+notes: 'Reference: enters a three-parameter Emax induction term `fold = 1 + emax *
+  CP_PHENOBARBITAL_UM / (ec50 + CP_PHENOBARBITAL_UM)`. Set to 0 for the vehicle-control
+  / no-perpetrator condition, at which the term collapses to `fold = 1`. Specific
+  scope; phenobarbital-specific. Follows the established `CP_<drug>_<units>` family.
+  Phenobarbital is by far the least potent of the six inducers Almond 2016 characterised,
+  which is why its founding concentration ladder reaches 3000 uM. Orientation for
+  clinically driven use: the clinical DDI study of Almond 2016 Table 4 maintained
+  plasma phenobarbital at 10-20 ug/mL, i.e. roughly 43-86 umol/L, which is an order
+  of magnitude BELOW the in-vitro ec50 -- a plasma-driven induction term will therefore
+  sit far down the rising limb of the curve, not on its plateau.'
+gloss: canonical for instantaneous phenobarbital concentration as a time-varying CYP-perpetrator
+  covariate
+section: Drug exposure metrics

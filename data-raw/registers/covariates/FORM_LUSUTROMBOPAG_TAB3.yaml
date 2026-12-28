@@ -1,0 +1,16 @@
+names:
+- FORM_LUSUTROMBOPAG_TAB3
+type: binary
+scope: specific
+units: (binary)
+description: Dose given as the 3 mg tablet in the fed state. Sibling of `FORM_LUSUTROMBOPAG_SOLFED`,
+  whose reference applies.
+reference_category: 0. 0 (oral solution fasted when all seven `FORM_LUSUTROMBOPAG_*`
+  indicators are 0).
+example_models: Katsube_2019_lusutrombopag.R
+notes: Relative F1 0.843 (estimated, Table 2). The marketed tablet; used in the phase
+  3 studies 1304M0631, 1338M0633 and 1423M0634 and in study 1525M0627. Set this indicator
+  to 1 to simulate the approved 3 mg once-daily regimen. Member of the auto-approved
+  `FORM_<drug>_<formulation>` family.
+gloss: canonical for dose given as the 3 mg tablet in the fed state
+section: Formulation / assay / study

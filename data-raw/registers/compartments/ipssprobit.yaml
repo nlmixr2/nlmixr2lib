@@ -1,0 +1,34 @@
+names:
+- ipssprobit
+role: 'Observation variable of a bounded-integer model of the total International
+  Prostate Symptom Score. The 36 integer IPSS values 0-35 are ordered categories whose
+  boundaries are `qnorm((1:35) / 36)`; `ipssprobit` is the individual latent value
+  on that probit scale, and the observed score is the category it falls in after adding
+  a normal error with the scaling SD g: `IPSS = floor(36 * pnorm(ipssprobit + g *
+  eps))`, capped at 35. Encoded as `ipssprobit ~ add(g)`, exactly as `pasiprobit`;
+  the median score on the continuous scale is `ipss <- probitInv(ipssprobit, 0, 36)`.
+  Not an ODE state; it has no physical units.'
+source_aliases:
+- alias: IPRED
+  note: '`IPRED` -- Lyauk 2021 Supplemental Material section 3.1 NONMEM `$PRED` (`IPRED
+    = BASE + ASY*(1-EXP(-LOG(2)/TPROG*TIME)) + SLPREL*TIME + DRUG`, compared with
+    the cut-offs `CO1`-`CO35`).'
+  from: header
+- alias: CO1
+  note: '`IPRED` -- Lyauk 2021 Supplemental Material section 3.1 NONMEM `$PRED` (`IPRED
+    = BASE + ASY*(1-EXP(-LOG(2)/TPROG*TIME)) + SLPREL*TIME + DRUG`, compared with
+    the cut-offs `CO1`-`CO35`).'
+  from: header
+- alias: CO35
+  note: '`IPRED` -- Lyauk 2021 Supplemental Material section 3.1 NONMEM `$PRED` (`IPRED
+    = BASE + ASY*(1-EXP(-LOG(2)/TPROG*TIME)) + SLPREL*TIME + DRUG`, compared with
+    the cut-offs `CO1`-`CO35`).'
+  from: header
+example_models:
+- Lyauk_2021_degarelix_ipss_bi.R
+- Lyauk_2021_degarelix_ipss_bi_giiv_drift.R
+- Lyauk_2021_degarelix_ipss_bi_giiv.R
+notes: The `<score>probit` member for `ipss`, following the family rule stated under
+  `pasiprobit`. Distinct from `ipss`, which holds the score on its 0-35 scale.
+gloss: canonical latent IPSS value on the probit scale of a bounded-integer model
+section: PASI psoriasis-severity score

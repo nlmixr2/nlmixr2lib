@@ -1,0 +1,15 @@
+names:
+- damaged_cells5
+role: Fifth damaged-cell transit compartment; the terminal state of a five-member
+  damaged / necrotic-cell clearance chain, from which cells are eliminated.
+source_aliases:
+- alias: N_n4
+  note: '`N_n4` -- Braniff 2025 notation for the terminal necrotic clearance-delay
+    compartment.'
+  from: bullet
+example_models: Braniff_2025_lorlatinib_qsp.R
+notes: 'In Braniff 2025 this terminal state is load-bearing beyond simple clearance:
+  it appears in the shell-to-core transfer rate `kn`, and its initial value is bounded
+  by the paper''s no-spontaneous-shrinkage constraint `N_n4 < kg0 * tau * N_p`.'
+gloss: canonical fifth damaged-cell transit compartment
+section: Tumor growth inhibition (TGI) states

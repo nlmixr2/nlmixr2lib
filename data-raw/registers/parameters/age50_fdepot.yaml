@@ -1,0 +1,10 @@
+names:
+- age50_fdepot
+type: paper-named-param
+role: Chronological age at half of an age effect on depot bioavailability.
+example_models:
+- Goncalves_2017_primaquine.R
+- Jamois_2025_tocilizumab_crs.R
+- Storset_2014_tacrolimus_hematocrit.R
+gloss: canonical chronological age at half of an age effect on depot bioavailability
+section: Paper-named mechanistic parameters

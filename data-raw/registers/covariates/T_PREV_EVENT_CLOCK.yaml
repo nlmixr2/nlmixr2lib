@@ -1,0 +1,33 @@
+names:
+- T_PREV_EVENT_CLOCK
+type: continuous
+scope: specific
+units: h
+description: Time on the model clock of the subject's most recent previous genital
+  tract infection, 0 before the first one.
+source_aliases:
+- alias: TP
+  note: '`TP` -- source spelling in `Koomen_2020_dapagliflozin_gti.R`, `Koomen_2020_dapagliflozin_uti.R`;
+    no value transformation.'
+  from: bullet
+- alias: TP
+  note: '`TP` -- Koomen 2020 Supplements 7 and 8 NONMEM code (`IF(NEWIND.NE.2) TP
+    = 0`, `DADT(1) = LAM*SHP*(LAM*(T-TP)+DEL)**(SHP-1)...`), set to the event time
+    after each event.'
+  from: bullet
+example_models:
+- Koomen_2020_dapagliflozin_gti.R
+- Koomen_2020_dapagliflozin_uti.R
+notes: 'Reference: continuous; the reference is read from the model equations The
+  source NONMEM code integrates the hazard on T - TP, where TP is reset to 0 for each
+  new subject (IF(NEWIND.NE.2) TP = 0) and moves to the event time after each event.
+  Supply it as a step function of time (constant between events, last observation
+  carried forward); for a forward simulation without simulated events, set it to 0
+  so the hazard runs on time since study start. The RTTE sibling of `T_STATE_ENTRY`,
+  which anchors the sojourn clock of a semi-Markov multistate model; The `_CLOCK`
+  suffix marks it as a clock time and keeps it apart from the time-since members of
+  the `T_<event>` family (`T_PREVOBS`, `T_LASTDOSE`). Pairs with `N_PREV_EVENT` when
+  the hazard also depends on the number of previous events.'
+gloss: canonical for time on the model clock of the subject's most recent previous
+  genital tract infection
+section: Nutritional status
