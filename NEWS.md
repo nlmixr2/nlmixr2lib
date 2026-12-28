@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hipp 2021 basmisanil GABAA-alpha5 receptor occupancy ([doi:10.1038/s41598-021-87307-7](https://doi.org/10.1038/s41598-021-87307-7)) -- in vitro human recombinant alpha5-beta3-gamma2 receptors, female Sprague-Dawley rats, and healthy human volunteers.
+- Add Gao 2021 mycophenolic acid enterohepatic-recirculation models for IV, oral and supralingual (dorsal-tongue patch) delivery ([doi:10.3390/pharmaceutics13040574](https://doi.org/10.3390/pharmaceutics13040574)) -- male Sprague-Dawley rats.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
