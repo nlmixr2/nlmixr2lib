@@ -1,0 +1,23 @@
+names:
+- TUM_RES_T790M
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator, 1 = a pre-existing resistant subclone (clone 0) carries
+  the EGFR T790M gatekeeper mutation; 0 = no T790M subclone. Time-fixed per subject
+  in the ISELA model (the subclone pre-exists and is selected under treatment). Member
+  of the mutually exclusive `TUM_RES_<MECHANISM>` one-hot set (`TUM_RES_T790M`, `TUM_RES_MET_AMP`,
+  `TUM_RES_BRAF`, `TUM_RES_PIK3CA`); all four 0 means no resistant subclone (the model
+  runs in single-clone mode, `living_res = 0`).
+reference_category: all four `TUM_RES_*` = 0 (no resistant subclone).
+source_aliases:
+- alias: willEGFRT790MbeTreatmentInduced
+  note: '`willEGFRT790MbeTreatmentInduced` -- L''Hostis 2023 deposited `EgfrPathway.ant`.'
+  from: bullet
+example_models: LHostis_2023_gefitinib_qsp.R
+notes: Opens the `TUM_RES_<MECHANISM>` family of acquired (treatment-induced) resistance
+  alterations borne by the ISELA clone-0 subclone, distinct from the clonal-driver
+  `TUM_<GENE>_MUT` family present in all clones from baseline. T790M cannot co-occur
+  with an exon 20 insertion in the model (both lie on exon 20).
+gloss: canonical for clone-0 acquired EGFR T790M resistance alteration indicator
+section: Oncology

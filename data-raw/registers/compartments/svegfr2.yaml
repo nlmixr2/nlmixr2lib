@@ -1,0 +1,9 @@
+names:
+- svegfr2
+role: Soluble vascular endothelial growth factor receptor 2 plasma compartment used
+  by indirect-response biomarker PD models for angiogenesis inhibitors.
+example_models:
+- AitOudhia_2016_sunitinib.R
+- Hansson_2013a_sunitinib.R
+gloss: canonical soluble VEGFR-2 plasma compartment
+section: Soluble-receptor biomarkers

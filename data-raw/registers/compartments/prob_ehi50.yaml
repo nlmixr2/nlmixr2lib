@@ -1,0 +1,17 @@
+names:
+- prob_ehi50
+role: Probability (0..1) that a patient with inflammatory bowel disease has an Endoscopic
+  Healing Index (EHI) score above 50 points, the threshold the assay uses to flag
+  endoscopically ACTIVE disease, in a logistic exposure-response model.
+example_models:
+- Yarur_2025_ustekinumab_ehi50_cl.R
+- Yarur_2025_ustekinumab_ehi50_ctrough.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  EHI is a 0-100 serum multi-analyte score (13 proteins including CRP), not an endoscopy:
+  it is a SURROGATE for endoscopic activity, validated at > 50 points with 30% sensitivity
+  / 87% specificity for SES-CD > 6 in Crohn''s disease and 77% / 88% for Mayo endoscopic
+  subscore > 1 in ulcerative colitis. The event is ADVERSE (active disease), the opposite
+  orientation to `prob_endorem` and `prob_endoimp`, so exposure slopes carry the opposite
+  sign. Distinct from those two canonicals, which score endoscopy directly.'
+gloss: canonical endoscopic-healing-index-above-50 probability output
+section: Paper-specific PD-endpoint output states

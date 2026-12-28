@@ -1,0 +1,19 @@
+names:
+- FORM_ITRACONAZOLE_SLOW
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the tablet dose is the slow-release itraconazole ASD tablet (HPMCAS-M
+  spray-dried dispersion, 1% sodium starch glycolate), 0 = the fast- or medium-release
+  tablet.
+reference_category: 0 (fast-release tablet when `FORM_ITRACONAZOLE_MEDIUM` is also
+  0).
+source_aliases:
+- alias: Slow
+  note: '`Slow` -- Coutinho 2025 Table II and Table V row label.'
+  from: bullet
+example_models: Coutinho_2025_itraconazole_ivivc.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. See `FORM_ITRACONAZOLE_MEDIUM`.
+gloss: canonical for the slow-release itraconazole amorphous solid dispersion tablet
+  indicator
+section: Formulation / assay / study

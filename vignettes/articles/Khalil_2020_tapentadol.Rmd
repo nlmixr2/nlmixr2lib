@@ -87,7 +87,7 @@ source. They are collected here.
 | `lka` (Ka) | 2.19 1/h | 2.16 1/h | Table 3, row `Ka (h-1)` |
 | `lfdepot` (F_adult) | 0.349 | 0.265 | Table 3, row `F` |
 | `ltlag` (TLAG) | 0.266 h | 0.266 h | Table 3, row `TLAG (h)` |
-| `ltm50_cl` (PMA50) | 34.8 weeks | 36.7 weeks | Table 3, row `PMA50 (wks)` |
+| `ltmat50` (PMA50) | 34.8 weeks | 36.7 weeks | Table 3, row `PMA50 (wks)` |
 | `hill_mat` | 1 (fixed) | 1 (fixed) | Table 3, row `HILL exponent` |
 | `e_pna_fdepot` (k) | 0.122 1/week | 0.0599 1/week | Table 3, row `k (wks-1)` |
 | `e_wt_cl` | 0.75 (fixed) | 0.603 | Table 3, row `Exponent CL-WT` |
@@ -141,7 +141,7 @@ adult |>
 # Discussion, 'Factors Influencing Tapentadol PK Parameters Across Age': with
 # PMA50 about 35 weeks, '80% of maturation is expected to be achieved at a PMA
 # of about 140 weeks'. For a Hill exponent of 1, PMA(80%) = 4 * PMA50.
-pma80 <- 4 * exp(typ("fixed", "ltm50_cl"))
+pma80 <- 4 * exp(typ("fixed", "ltmat50"))
 
 # Figure 4D (fixed exponents): V/F per kg does not depend on weight when the V
 # exponent is 1, so it isolates the F maturation equation. Read off the figure:
@@ -222,7 +222,7 @@ arms <- tibble::tribble(
 auc_typ <- function(m, d) {
   pna_wk <- d$pna_mo * 30.4375 / 7
   pma <- d$ga + pna_wk
-  tm50 <- exp(typ(m, "ltm50_cl"))
+  tm50 <- exp(typ(m, "ltmat50"))
   cl <- exp(typ(m, "lcl")) * pma / (pma + tm50) * (d$wt / 70)^typ(m, "e_wt_cl")
   f <- ifelse(d$route == "PO",
               exp(typ(m, "lfdepot")) * (1 + exp(-typ(m, "e_pna_fdepot") * pna_wk)), 1)

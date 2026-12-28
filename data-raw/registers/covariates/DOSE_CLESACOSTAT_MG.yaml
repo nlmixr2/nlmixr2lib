@@ -1,0 +1,17 @@
+names:
+- DOSE_CLESACOSTAT_MG
+type: continuous
+scope: specific
+units: mg
+description: Clesacostat amount given at each administration, in mg. Per-dose-record
+  covariate; equals the `amt` of the administration.
+source_aliases:
+- alias: DOSE2
+  note: '`DOSE2` -- Hughes 2025 Supplement Code S2 `$INPUT` (''actual clesacostat
+    dose'').'
+  from: bullet
+example_models: Hughes_2025_clesacostat.R
+notes: 'Reference: selects a stepwise relative-bioavailability factor (below 100 mg
+  is the reference). Member of the auto-approved `DOSE_<drug>_<units>` family.'
+gloss: canonical for the clesacostat amount per administration in milligrams
+section: Drug exposure metrics

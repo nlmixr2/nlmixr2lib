@@ -75,7 +75,7 @@ initial assignment, reaction and ODE.
 | `k21` (1/h) | 5.75e-3 | 0.0907 | Table 1; Table S5 |
 | `vc` (L) | 2.47 | 1.14e-3 | Table 1 (Vcen); Table S5 |
 | `vp` (L) | 2.99 | 1.71e-3 | Table 1 (Vper); Table S5 |
-| `vtumor` (L) | 0.01 | 1.70e-4 | Table 1 (Vtum); Methods |
+| `v_tumor` (L) | 0.01 | 1.70e-4 | Table 1 (Vtum); Methods |
 | `pdist` | 0.61 | 0.61 | Results (tumor-to-serum ratio at 24 h); Data S1 #29 |
 | `fint` | 0.55 | 0.55 | Methods; Data S1 #30 |
 | `kon` (L/nmol/h) | 11.85 | 11.85 | Table 1; Table S4 |

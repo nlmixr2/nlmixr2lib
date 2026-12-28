@@ -1,0 +1,27 @@
+names:
+- CONC_PFOS_WATER_NGL
+type: continuous
+scope: specific
+units: ng/L
+description: Perfluorooctane sulfonate (PFOS) concentration in the drinking water
+  an animal consumes, supplied as an exogenous time-varying covariate. Drinking-water
+  intake is modelled from forage dry-matter intake (4 L per kg DMI for the growing
+  animal, Equation 7 of the founding model) and a constant 56.47 L/d for the lactating
+  cow, so the water PFOS intake is a volume times this concentration. There is no
+  administered dose; the column is one of three dietary exposure drivers. `CONC_PFOS_WATER_NGL
+  = 0` represents uncontaminated water.
+source_aliases:
+- alias: CONCH2O
+  note: '`CONCH2O` -- the column name in the Edhlund 2025 supplementary workbook (worksheets
+    SW8 / SW12 / SW21), in ng/L.'
+  from: bullet
+example_models: Edhlund_2025_pfos_cattle.R
+notes: 'Reference: `0` is uncontaminated water and contributes no PFOS, the natural
+  unexposed reference. Specific scope; bound to PFOS. Sibling of `CONC_PFOS_FEED_NGKG`
+  and `CONC_PFOS_SOIL_NGKG`, distinguished by the *matrix* (drinking water) and the
+  volume units (ng/L rather than ng/kg dry). The water-intake rule (4 L/kg DMI, or
+  the cow constant) is a structural model constant, not part of this covariate. Register
+  a per-analyte sibling for a different PFAS rather than genericising.'
+gloss: canonical for PFOS concentration in drinking water driving a livestock oral-exposure
+  toxicokinetic model
+section: Drug exposure metrics

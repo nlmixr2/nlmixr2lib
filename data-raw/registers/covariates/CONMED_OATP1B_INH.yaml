@@ -1,0 +1,30 @@
+names:
+- CONMED_OATP1B_INH
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject coadministered an inhibitor of the hepatic uptake transporters
+  OATP1B1 (SLCO1B1) and/or OATP1B3 (SLCO1B3) during the observation interval, 0 =
+  no concomitant OATP1B1/1B3 inhibitor. Inhibiting OATP1B-mediated hepatic uptake
+  raises the systemic exposure of OATP1B substrates by reducing first-pass hepatic
+  extraction and hepatic clearance; depending on how the source paper parameterises
+  it the effect may land on apparent clearance or on relative bioavailability. Use
+  this canonical when the source enters OATP1B-inhibitor coadministration as a binary
+  indicator, regardless of which inhibitor potencies it pools into the `1` category.
+reference_category: 0 (no OATP1B1/1B3-inhibitor coadministration).
+example_models: Rich_2026_momelotinib.R
+notes: 'Transporter-class member of the `CONMED_<pathway>_INH` family, following `CONMED_PGP_INH`
+  (P-glycoprotein), which is the founding transporter-class precedent, and the enzyme-class
+  `CONMED_CYP3A4_INH` / `CONMED_CYP2D6_INH`. `OATP1B` deliberately covers OATP1B1
+  and OATP1B3 jointly: clinical inhibitors are not selective between the two paralogues,
+  papers almost always report them as a pair, and the register already uses "OATP1B"
+  as the pathway label in the `CP_RIF_UM` and `CP_GDC_UM` entries. Register separate
+  `CONMED_OATP1B1_INH` / `CONMED_OATP1B3_INH` canonicals only if a source genuinely
+  resolves the two. Distinct from `CP_RIF_UM` / `CP_GDC_UM`, which carry an instantaneous
+  perpetrator *concentration* driving a mechanistic competitive-inhibition term rather
+  than a static on/off flag; use those when the model needs the graded time course.
+  Per-model `covariateData[[CONMED_OATP1B_INH]]$notes` must list the agents the source
+  pooled into the `1` category, or record that the source does not say (Rich 2026
+  does not).'
+gloss: canonical for concomitant OATP1B1 / OATP1B3 inhibitor coadministration indicator
+section: Concomitant / prior medication

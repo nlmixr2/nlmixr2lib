@@ -221,6 +221,8 @@ Yu_2022_crohns_dcdai_mbma <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkdrug")
+
   population <- list(
     species = "human",
     n_subjects = 12846L,

@@ -1,0 +1,16 @@
+names:
+- STUDY_NIGERIA1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = participant of Nigeria study 1 (Parikh et al.) in the Francis 2020
+  WWARN meta-analysis, a multiple-dose study sampling after the observed 6th (last)
+  dose with the previous doses self-administered; 0 = participant of any other study
+  in that pooled analysis. Per-subject (study-fixed) binary indicator.
+reference_category: 0 (any other study of the Francis 2020 pooled set).
+example_models: Francis_2020_lumefantrine.R
+notes: Distinct from Nigeria study 2 of the same analysis, which is identified by
+  its dried-blood-spot matrix (`SAMPLE_DBS`) rather than a study term. Sibling of
+  the other `STUDY_<id>` members.
+gloss: canonical for the Nigeria study 1 artemether-lumefantrine cohort indicator
+section: Formulation / assay / study

@@ -312,7 +312,7 @@ Hendriks_2012_doxorubicin_liposomal_human_qsp <- function() {
     # Human and tumor physiology. Lengths in dm, volumes in L, flows per
     # kg tissue. Tumor geometry is carried from the mouse model.
     # ==================================================================
-    bloodvolume <- fixed(4.85)
+    v_blood <- fixed(4.85)
     label("Human blood volume (L)") # Supplementary human workbook / model code bloodvolume = 4.85 L
     tissuedensity <- fixed(1)
     label("Tissue density (kg/L)") # Table 1 tissuedensity = 1 kg/l
@@ -322,7 +322,7 @@ Hendriks_2012_doxorubicin_liposomal_human_qsp <- function() {
     label("Tumor weight (kg)") # Supplementary human workbook / model code tumorweight = 0.02 kg
     q_tumor <- fixed(0.0282)
     label("Blood flow into tumor per kg tumor Qtumor (L/min/kg)") # Table 1 human Qtumor = 2.82E-02 l/min/kg
-    l_tumor <- fixed(0)
+    q_lymph_tumor_density <- fixed(0)
     label("Lymph flow out of tumor per kg tumor Ltumor (L/min/kg)") # Table 1 Ltumor = 0 l/min/kg
     mvd_tumor <- fixed(250)
     label("Microvessel density in tumor MVD_tumor; vessels (count/mm^2)") # Table 1 MVD_tumor = 250 #/mm2
@@ -355,7 +355,7 @@ Hendriks_2012_doxorubicin_liposomal_human_qsp <- function() {
     label("Heart weight (kg)") # Supplementary human workbook heartweight = 0.33 kg
     q_heart <- fixed(0.72727273)
     label("Blood flow into heart per kg heart Qheart (L/min/kg)") # Supplementary human workbook Qheart = 0.727273 L/min/kg
-    l_heart <- fixed(7.5e-5)
+    q_lymph_heart_density <- fixed(7.5e-5)
     label("Lymph flow out of heart per kg heart Lheart (L/min/kg)") # Supplementary human workbook Lheart = 7.5e-5 L/min/kg
     mvd_heart <- fixed(1650)
     label("Microvessel density in heart MVD_heart; vessels (count/mm^2)") # Supplementary human workbook MVD_heart = 1650 #/mm2
@@ -419,9 +419,9 @@ Hendriks_2012_doxorubicin_liposomal_human_qsp <- function() {
     ncell_heart <- vcell_heart / cellvol_heart
 
     # --- Concentrations (nM) in each space. -----------------------------
-    c_dox <- central / bloodvolume
-    c_lipo <- central_lipo / bloodvolume
-    c_lipid <- central_lipid / bloodvolume
+    c_dox <- central / v_blood
+    c_lipo <- central_lipo / v_blood
+    c_lipid <- central_lipid / v_blood
     c_cap_tumor_dox <- cap_tumor_dox / vcap_tumor
     c_cap_tumor_lipo <- cap_tumor_lipo / vcap_tumor
     c_cap_tumor_lipid <- cap_tumor_lipid / vcap_tumor
@@ -445,8 +445,8 @@ Hendriks_2012_doxorubicin_liposomal_human_qsp <- function() {
 
     # --- Tumor fluxes (nmol/min). --------------------------------------
     flow_in_tumor <- q_tumor * tumorweight
-    flow_out_tumor <- (q_tumor - l_tumor) * tumorweight
-    lymph_tumor <- l_tumor * tumorweight
+    flow_out_tumor <- (q_tumor - q_lymph_tumor_density) * tumorweight
+    lymph_tumor <- q_lymph_tumor_density * tumorweight
     tv_tumor_dox <- (tvf_in_tumor_dox * c_cap_tumor_dox - tvf_out_tumor_dox * c_int_tumor_dox) *
       capsa_tumor * tumorweight
     tv_tumor_lipo <- (tvf_in_tumor_lipo * c_cap_tumor_lipo - tvf_out_tumor_lipo * c_int_tumor_lipo) *
@@ -463,8 +463,8 @@ Hendriks_2012_doxorubicin_liposomal_human_qsp <- function() {
 
     # --- Heart fluxes (nmol/min). --------------------------------------
     flow_in_heart <- q_heart * heartweight
-    flow_out_heart <- (q_heart - l_heart) * heartweight
-    lymph_heart <- l_heart * heartweight
+    flow_out_heart <- (q_heart - q_lymph_heart_density) * heartweight
+    lymph_heart <- q_lymph_heart_density * heartweight
     tv_heart_dox <- (tvf_in_heart_dox * c_cap_heart_dox - tvf_out_heart_dox * c_int_heart_dox) *
       capsa_heart * heartweight
     tv_heart_lipo <- (tvf_in_heart_lipo * c_cap_heart_lipo - tvf_out_heart_lipo * c_int_heart_lipo) *

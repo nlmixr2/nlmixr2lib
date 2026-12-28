@@ -1,0 +1,27 @@
+names:
+- em_ptc
+- f_transcellular
+- ph_ptc
+- sa_cd
+- sa_dt
+- sa_loh
+- sa_pt
+- temp_body
+- z_creatinine
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  em_ptc: basolateral membrane potential of the proximal tubule cell.
+  f_transcellular: transcellular fraction of proximal tubule epithelial permeability.
+  ph_ptc: intracellular pH of the proximal tubule cell.
+  sa_cd: collecting duct epithelial surface area.
+  sa_dt: distal tubule epithelial surface area.
+  sa_loh: loop of Henle epithelial surface area.
+  sa_pt: proximal tubule epithelial surface area.
+  temp_body: physiological body temperature.
+  z_creatinine: ionic charge number of cationic creatinine.
+example_models:
+- Scotcher_2020_creatinine_bidirectionalOCT2.R
+- Takita_2020_creatinine_bidirectionalOCT2.R
+gloss: canonical parameters shared by the Scotcher 2020 and Takita 2020 models
+section: Parameters shared within one model lineage

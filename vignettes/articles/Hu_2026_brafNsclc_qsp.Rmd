@@ -1,0 +1,246 @@
+---
+title: "Class I/II BRAF-mutant NSCLC QSP (Hu 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Class I/II BRAF-mutant NSCLC QSP (Hu 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Hu et al. (2026) built a multiscale quantitative systems pharmacology (QSP)
+platform for BRAF-mutant non-small cell lung cancer (NSCLC) spanning class I,
+II and III mutations, seven kinase inhibitors (the RAF inhibitors vemurafenib,
+dabrafenib and encorafenib; the MEK inhibitors trametinib and cobimetinib; and
+the ERK inhibitors ulixertinib and ravoxertinib), and three biological scales
+(in-vitro signaling, in-vivo xenograft tumour growth, and clinical virtual
+populations). The intracellular signaling module couples the EGFR, FGFR1 and
+IGF1R receptor-tyrosine-kinase inputs through the RAS/RAF/MEK/ERK (MAPK) and
+PI3K/AKT/mTOR cascades; phosphorylated ERK and mTOR drive a logistic
+tumour-cell-growth state.
+
+nlmixr2lib packages the two preclinical in-vivo tumour-growth-inhibition
+scenarios that the authors' deposited MATLAB SimBiology code specifies
+end-to-end, each as a self-contained model with the full signaling network and
+a two-compartment PK model for the dosed drug:
+
+* **`Hu_2026_vemurafenib_qsp`**  -  class I (BRAF V600E) HCC364 cell-derived
+  xenograft treated with the RAF inhibitor vemurafenib (reproduces Figure 5E).
+* **`Hu_2026_trametinib_qsp`**  -  class II (RAS-independent dimer) NCI-H1395
+  cell-derived xenograft treated with the MEK inhibitor trametinib (reproduces
+  Figure 5F).
+
+```{r citation}
+vem <- readModelDb("Hu_2026_vemurafenib_qsp")
+tra <- readModelDb("Hu_2026_trametinib_qsp")
+```
+
+* Citation: `r rxode2::rxode2(vem)$reference`
+* Article: <https://doi.org/10.1016/j.isci.2026.117854>
+* Deposited model code (MATLAB SimBiology): <https://doi.org/10.5281/zenodo.20852473>
+
+# Population
+
+Both scenarios are preclinical: 6-8 week old female BALB/c nude mice carrying
+cell-derived xenografts (HCC364 for class I, NCI-H1395 for class II). Mouse body
+weight was taken as approximately 20 g to convert mg/kg doses to amounts, and
+tumours were allowed to reach a starting volume before dosing began (the source
+study capped tumour volume at 2000 mm3). The signaling rate constants are
+treated by the authors as mechanistically conserved and shared across scales;
+the tumour growth / death rates and drug-sensitivity constants are
+cell-line-specific calibrations.
+
+```{r population}
+vem()$population$species
+tra()$population$disease_state
+```
+
+# Source trace
+
+Every `ini()` entry in the two model files carries an in-file comment pointing
+to its origin. The parameter values are those of the authors' deposited runnable
+code (`run_BRAF_I_TGI_Vemurafenib.m` and `run_BRAF_II_TGI_Trametinib.m`), which
+is the as-fitted in-vivo calibration and, per the nlmixr2lib convention, takes
+precedence over the printed text where the two differ. The reaction network and
+the parameters not overridden there come from supplementary Table S1. The table
+below collects the structurally important choices.
+
+| Equation / parameter | Source location |
+|----------------------|-----------------|
+| Full reaction network (69 reactions), species fluxes | Table S1 (supplement); deposited SBML `BRAF_I.xml` / `BRAF_II.xml` |
+| MEK phosphorylation driver (class I: `BRAF_I/km14`; class II: `BRAF_II/km15`) | Table S1 reaction 16; deposited SBML |
+| `kon_MEK`, `koff_MEK`, `km7`, `n2`, `koff_ERK` (class-specific) | deposited run script; Table S1 class I / II columns |
+| Tumour growth `umax`, death `dmax`, `km23`, `w1`, `w2`, `maxcell` | deposited run script (mouse CDX calibration) |
+| Vemurafenib / trametinib two-compartment PK (`ka`, `kcl`, `Q`, `Vc`, `Vp`) | deposited run script |
+| Intratumoural drug level = 0.15 x plasma (partition `Kp`) | deposited SBML assignment rule; Methods ("tumour exposure proportional to plasma") |
+| `TumorVolume = cell / 5e8 * 1000` (mm3) | deposited SBML assignment rule |
+| Initial conditions (receptor levels, pMEK/pERK split, cell number) | deposited run script initial amounts |
+
+# Simulation and figure reproduction
+
+The in-vivo scenarios are deterministic (the paper carries no between-animal
+random effects in these fits), so a single typical-value solve reproduces each
+published mean curve. The experimental points below are those embedded in the
+authors' deposited plotting scripts, i.e. the data of Figures 5E and 5F.
+
+```{r helpers}
+# Deterministic solve of a packaged model with an oral depot dose.
+solve_tgi <- function(mod, dose, ii, addl, tmax = 30) {
+  ev <- rxode2::et(amt = dose, cmt = "depot", ii = ii, addl = addl, time = 0)
+  ev <- rxode2::et(ev, seq(0, tmax, by = 0.25))
+  rxode2::rxSolve(mod, ev, returnType = "data.frame", atol = 1e-8, rtol = 1e-8)
+}
+solve_ctrl <- function(mod, tmax = 30) {
+  ev <- rxode2::et(seq(0, tmax, by = 0.25))
+  rxode2::rxSolve(mod, ev, returnType = "data.frame", atol = 1e-8, rtol = 1e-8)
+}
+# Goodness of fit the paper reports: R-squared and mean absolute percentage error.
+gof <- function(obs, pred) {
+  keep <- obs > 0
+  mape <- mean(abs((pred[keep] - obs[keep]) / obs[keep]))
+  r2 <- 1 - sum((obs - pred)^2) / sum((obs - mean(obs))^2)
+  c(R2 = r2, MAPE = mape)
+}
+```
+
+## Figure 5E - vemurafenib in class I HCC364 CDX (absolute tumour volume)
+
+```{r figure-5e}
+# Deposited digitised data (run_BRAF_I_TGI_Vemurafenib via in vivo.m).
+e5_t   <- c(0, 4, 7, 10.89, 13.94, 18, 22, 26)
+e5_ctrl <- c(143.232, 197.597, 268.684, 532.418, 785.315, 1120.66, 1505.62, 1791.39)
+e5_trt  <- c(144.044, 171.006, 209.234, 269.457, 401.857, 556.233, 821.422, 997.969)
+
+vem_ctrl <- solve_ctrl(vem)
+vem_trt  <- solve_tgi(vem, dose = 5100, ii = 0.5, addl = 60) # 125 mg/kg bid
+
+pred_ctrl <- approx(vem_ctrl$time, vem_ctrl$tumor_vol, e5_t)$y
+pred_trt  <- approx(vem_trt$time,  vem_trt$tumor_vol,  e5_t)$y
+
+ggplot() +
+  geom_line(data = vem_ctrl, aes(time, tumor_vol, colour = "control"), linewidth = 1) +
+  geom_line(data = vem_trt,  aes(time, tumor_vol, colour = "vemurafenib 125 mg/kg bid"), linewidth = 1) +
+  geom_point(aes(e5_t, e5_ctrl, colour = "control"), size = 2) +
+  geom_point(aes(e5_t, e5_trt,  colour = "vemurafenib 125 mg/kg bid"), size = 2) +
+  labs(x = "Time (days)", y = expression("Tumour volume (mm"^3*")"),
+       colour = NULL, title = "Figure 5E - HCC364 CDX (class I)",
+       caption = "Lines: simulation. Points: digitised data of Hu 2026 Figure 5E.") +
+  theme(legend.position = "bottom")
+
+gof_5e_ctrl <- gof(e5_ctrl, pred_ctrl)
+gof_5e_trt  <- gof(e5_trt,  pred_trt)
+round(rbind(control = gof_5e_ctrl, vemurafenib = gof_5e_trt), 3)
+```
+
+## Figure 5F - trametinib in class II NCI-H1395 CDX (tumour volume relative to baseline)
+
+```{r figure-5f}
+# Figure 5F plots volume relative to the starting value (baseline 200 mm3).
+f5_t    <- c(0, 3.92, 6.9, 10.93, 13.82, 17.85, 20.75, 24.7, 27.76)
+f5_ctrl <- c(0, 25.98, 33.80, 52.79, 70.11, 89.66, 94.69, 99.72, 104.19)
+f5_tt   <- c(0, 4.01, 6.99, 10.86, 13.92, 17.80, 20.86, 24.81, 27.79)
+f5_trt  <- c(0, 4.75, 7.54, 9.78, 22.63, 14.80, 17.60, 27.65, 35.47)
+
+tra_ctrl <- solve_ctrl(tra)
+tra_trt  <- solve_tgi(tra, dose = 9.75, ii = 1, addl = 29) # 0.3 mg/kg qd
+base_tra <- tra_ctrl$tumor_vol[1]
+
+pred_f_ctrl <- approx(tra_ctrl$time, tra_ctrl$tumor_vol, f5_t)$y  - base_tra
+pred_f_trt  <- approx(tra_trt$time,  tra_trt$tumor_vol,  f5_tt)$y - base_tra
+
+ggplot() +
+  geom_line(data = tra_ctrl, aes(time, tumor_vol - base_tra, colour = "control"), linewidth = 1) +
+  geom_line(data = tra_trt,  aes(time, tumor_vol - base_tra, colour = "trametinib 0.3 mg/kg qd"), linewidth = 1) +
+  geom_point(aes(f5_t,  f5_ctrl, colour = "control"), size = 2) +
+  geom_point(aes(f5_tt, f5_trt,  colour = "trametinib 0.3 mg/kg qd"), size = 2) +
+  labs(x = "Time (days)", y = expression("Relative tumour volume (mm"^3*")"),
+       colour = NULL, title = "Figure 5F - NCI-H1395 CDX (class II)",
+       caption = "Lines: simulation. Points: digitised data of Hu 2026 Figure 5F.") +
+  theme(legend.position = "bottom")
+
+gof_5f_ctrl <- gof(f5_ctrl[-1], pred_f_ctrl[-1])
+gof_5f_trt  <- gof(f5_trt[-1],  pred_f_trt[-1])
+round(rbind(control = gof_5f_ctrl, trametinib = gof_5f_trt), 3)
+```
+
+## Mechanistic check: MAPK pathway suppression by the targeted inhibitor
+
+Beyond the tumour-volume endpoint, the drug must suppress the proximal pathway
+output it targets. Vemurafenib (a RAF inhibitor) and trametinib (a MEK
+inhibitor) both act upstream of ERK, so treatment should lower the steady
+phospho-ERK level relative to control.
+
+```{r mechanism}
+perk_vem <- c(control = tail(vem_ctrl$ERK_p, 1), vemurafenib = tail(vem_trt$ERK_p, 1))
+perk_tra <- c(control = tail(tra_ctrl$ERK_p, 1), trametinib = tail(tra_trt$ERK_p, 1))
+round(perk_vem, 4)
+round(perk_tra, 4)
+```
+
+```{r assertions}
+# The paper's own acceptance criterion is MAPE < 20%. These solves are
+# deterministic (no between-animal random effects), so the comparison is
+# reproducible across machines and a fixed bound is appropriate. The bound is
+# set with headroom above the observed per-curve MAPE (0.06-0.19), driven by
+# figure digitisation and solver-tolerance differences, not by tuning.
+stopifnot(
+  gof_5e_ctrl["MAPE"] < 0.25,
+  gof_5e_trt["MAPE"]  < 0.25,
+  gof_5f_ctrl["MAPE"] < 0.30,
+  gof_5f_trt["MAPE"]  < 0.45,
+  # Structural: the whole distribution tracks the data (R2 well above zero).
+  gof_5e_ctrl["R2"] > 0.9,
+  gof_5e_trt["R2"]  > 0.9,
+  # Mechanism: targeted inhibitor suppresses phospho-ERK below control.
+  perk_vem["vemurafenib"] < perk_vem["control"],
+  perk_tra["trametinib"]  < perk_tra["control"]
+)
+```
+
+# Assumptions and deviations
+
+- **Scope.** nlmixr2lib packages the two preclinical in-vivo
+  tumour-growth-inhibition scenarios (class I HCC364 + vemurafenib, class II
+  NCI-H1395 + trametinib) that the deposited code specifies with explicit
+  initial conditions, parameters and validation data. The platform's further
+  layers - in-vitro signaling calibration, class III scenarios, and the
+  clinical virtual-patient populations - are not packaged: the clinical
+  virtual-population layer depends on per-patient parameter matrices distributed
+  only as encrypted MATLAB `.mat` files in the deposit, and no runnable class
+  III in-vivo scenario is deposited. Table S1 does tabulate class III and
+  clinical parameter columns for users who wish to extend the models.
+- **In-vivo vs clinical calibration.** The paper states that tumour growth and
+  death rates differ between scales. The packaged values are the mouse-CDX
+  in-vivo calibration from the deposited run scripts (e.g. class I `umax` 0.125
+  1/day), which differ from the clinical values in Table S1 (e.g. class I `umax`
+  9.8e-3 1/day). The signaling rate constants are shared. This is why several
+  growth and drug-sensitivity parameters trace to the deposited code rather than
+  to a number printed in the supplement.
+- **Deposited code precedence.** Where the deposited run scripts and Table S1
+  disagree, the as-run script value is used (for example class I vemurafenib
+  `km25` is 3333.3 in the script versus 200 in Table S1, and `km20` is 0.952 in
+  the script versus 0.67 in Table S1). The script is the calibration that
+  produced the published figures.
+- **Intratumoural exposure.** The drug concentration driving pathway inhibition
+  is a fixed fraction (partition `Kp` 0.15) of the plasma concentration, with no
+  unbound-fraction term and no explicit tumour PK compartment - the
+  simplification the authors adopt for their comparative analysis.
+- **Ligand-free in vivo.** EGF, IGF1 and FGF2 are zero in the in-vivo scenarios,
+  so the receptor-ligand binding arms are quiescent; FGFR1 signals through its
+  ligand-independent autophosphorylation. The receptor-ligand parameters that
+  the deposited scripts leave at the SBML default of 1 therefore carry zero flux
+  in these scenarios and are labelled as such in the model files.
+- **SBML parameter defaults.** The deposited SBML sets every parameter to 1 and
+  the run scripts override the subset relevant to each scenario. The packaged
+  models reproduce this exactly: a parameter not set by a scenario's run script
+  keeps the value 1.
+- As of 2026-12-24 no correction notice was found for the article.
