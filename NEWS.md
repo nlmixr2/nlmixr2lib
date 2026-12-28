@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Deshpande 2025 tigecycline companion in-vitro exposure-response models ([doi:10.3389/fphar.2025.1682477](https://doi.org/10.3389/fphar.2025.1682477)) -- static time-kill and hollow-fibre *Mycobacterium avium*-complex lung disease models.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

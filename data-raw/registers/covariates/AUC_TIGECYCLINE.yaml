@@ -1,0 +1,31 @@
+names:
+- AUC_TIGECYCLINE
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Tigecycline area under the concentration-time curve over one 24 h dosing
+  interval (AUC0-24), supplied as a static exposure column to an exposure-response
+  model that has no PK ODE of its own. In the founding models it is the AUC0-24 of
+  the hollow-fiber central compartment, run to mimic intrapulmonary epithelial lining
+  fluid (ELF) tigecycline exposures; the ATCC#700898 model divides it by its fixed
+  `mic` parameter (2 mg/L) and the five-strain clinical model divides it by the isolate
+  `MIC` covariate to form the AUC0-24/MIC index. Units: Document per-model via
+  `covariateData[[AUC_TIGECYCLINE]]$units`.'
+example_models:
+- Deshpande_2025_tigecycline_hfs_atcc.R
+- Deshpande_2025_tigecycline_hfs_clinical.R
+notes: 'Reference: set to 0 for non-treated control records, where the sigmoid Emax
+  term vanishes and the prediction equals the drug-free control value. Founding-model
+  exposures: 0-481.6 mg*h/L (AUC0-24/MIC 0-240.8 against MIC 2 mg/L) in the ATCC#700898
+  HFS-MAC study, and 20.02-140.5 mg*h/L (AUC0-24/MIC 2.5-141 across five isolates with
+  MICs 1-8 mg/L) in the five-strain HFS-MAC study. Member of the `AUC_<DRUG>` family,
+  which `AUC_EMPA`''s Notes declare extensible; INN spelled out, as for `AUC_ETHAMBUTOL`
+  and `AUC_ERAVACYCLINE`. The absolute-AUC form (rather than an `AUCMIC_<DRUG>` ratio
+  column) follows the `AUCMIC_TYLO` rule because Deshpande 2025 reports every strain''s
+  MIC in Table 1 and those MICs reproduce the paper''s own AUC0-24/MIC values (Figure
+  2A and Figure 3A-C). Not a plasma AUC: the human Monte Carlo PK model of the same
+  paper (`Deshpande_2025_tigecycline.R`) evaluates efficacy against epithelial-lining-fluid
+  AUC0-24 (`Celf`), so a user pairing the two should take the AUC of `Celf`, not of `Cc`.'
+gloss: canonical for tigecycline AUC over a 24 h dosing interval, as the numerator
+  of the AUC0-24/MIC index
+section: Drug exposure metrics
