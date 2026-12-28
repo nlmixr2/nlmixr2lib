@@ -16,6 +16,8 @@
 # After the parallel pass, call pkgdown::build_site_github_pages(lazy = TRUE,
 # clean = FALSE) so pkgdown handles the non-article sections (reference, news,
 # search, ...) and skips already-rendered articles via its mtime lazy check.
+# The model search index is then written into the site and the size of every
+# file checked against what GitHub will accept.
 #
 # The PKGDOWN_WORKERS env var is the single managed knob. Blank => use
 # parallel::detectCores(); a positive integer overrides (e.g. to cap memory).
@@ -331,11 +333,21 @@ if (sharded) {
 
 log_line("Building non-article sections (reference, news, sitemap, ...)")
 t1 <- Sys.time()
+# pkgdown's search index (search.json) is one file, which the navbar search box
+# downloads whole and GitHub refuses over 100 MB. pkgdown indexes every section
+# of every page, and the model articles alone came to 137 MB of it, so they are
+# left out here; .writeModelSearchIndex() then adds one short record per
+# article, and writes the index the model search page reads
+# (docs/model-search/).
 pkgdown::build_site_github_pages(
   new_process = FALSE,
   install     = FALSE,
   clean       = FALSE,
-  lazy        = TRUE
+  lazy        = TRUE,
+  override    = list(search = list(exclude = nlmixr2lib:::.modelSearchExcludedPaths(".")))
 )
+nlmixr2lib:::.writeModelSearchIndex(pkg$dst_path, ".", url = pkg$meta$url)
+site_mb <- nlmixr2lib:::.assertSiteFileSizes(pkg$dst_path)
+log_line("Site size: ", round(site_mb), " MB")
 log_line("Wrap-up build finished in ", format(Sys.time() - t1))
 log_line("Total pkgdown build time: ", format(Sys.time() - t0))
