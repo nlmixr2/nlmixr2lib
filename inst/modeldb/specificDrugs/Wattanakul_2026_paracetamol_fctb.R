@@ -18,6 +18,8 @@ Wattanakul_2026_paracetamol_fctb <- function() {
     concentration = "probability (sur is the probability that sustained fever clearance (FCT-B) has not yet occurred)"
   )
 
+  paper_specific_parameters <- c("llambda")
+
   compartmentData <- list(
     cumhaz = list(
       analyte = "cumulative hazard of sustained fever clearance (FCT-B)",

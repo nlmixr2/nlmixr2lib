@@ -1,0 +1,28 @@
+names:
+- DICLOFENAC
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary study-arm treatment indicator: 1 = the arm received diclofenac,
+  0 = it did not. A property of the trial arm in a model-based meta-analysis (MBMA),
+  not of an individual patient.'
+reference_category: 0 (arm did not receive diclofenac).
+source_aliases:
+- alias: dic
+  note: '`dic` -- used in `Sethi_2024_acetaminophen_diclofenac_mbma.R` (Sethi 2024
+    Table 1 Treatments column; the parameter is `e.dic` in Table 3).'
+  from: bullet
+example_models: Sethi_2024_acetaminophen_diclofenac_mbma.R
+notes: MBMA study-arm-level treatment indicator, sibling of `NAPROXEN`, `TRAMADOL`,
+  `TAPENTADOL` and `ACETAMINOPHEN` in the per-drug MBMA arm-indicator family. Specific
+  scope. **The route is not encoded in the indicator and must be documented per model.**
+  In the founding model every diclofenac arm was *systemic* (oral, rectal or intravenous,
+  75-100 mg) even though the source paper's title concerns topical diclofenac -- Sethi
+  2024 Supplementary Table S5 labels its rows "Systemic diclofenac", and the paper's
+  move from systemic to topical is a qualitative Discussion extrapolation, not a fitted
+  effect. A future extraction that distinguishes topical from systemic diclofenac
+  arms should carry a separate `FORM_DICLOFENAC_TOPICAL`-style formulation indicator
+  alongside this one. Dose-independent in the founding model (75 mg and 100 mg arms
+  share one effect).
+gloss: canonical for diclofenac treatment-arm indicator
+section: Formulation / assay / study

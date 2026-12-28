@@ -1,0 +1,19 @@
+names:
+- drugx2
+role: Drug-name suffix for the hypothetical compound 2 of the Lill 2022 malaria combination
+  example (`depot_drugx2`, `central_drugx2`, `peripheral1_drugx2`, `lka_drugx2`, `ltlag_drugx2`,
+  `lcl_drugx2`, `lvc_drugx2`, `lq_drugx2`, `lvp_drugx2`, `lemax_drugx2`, `lec50_drugx2`,
+  `lhill_drugx2`, `Cc_drugx2`).
+source_aliases:
+- alias: x2
+  note: '`x2` -- the Lill 2022 symbol suffix; `Drug2` / `compound two` in the parameter
+    descriptions and text.'
+  from: header
+- alias: Drug2
+  note: '`x2` -- the Lill 2022 symbol suffix; `Drug2` / `compound two` in the parameter
+    descriptions and text.'
+  from: header
+example_models: Lill_2022_oral2cmt_malariaBliss.R
+notes: Hypothetical compound with obfuscated values; see `drugx1`.
+gloss: canonical Lill 2022 hypothetical compound 2 suffix
+section: K-PD virtual drug compartments

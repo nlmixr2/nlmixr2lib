@@ -1,0 +1,13 @@
+names:
+- MEAL_SEMISOLID
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for semi-solid meal (pudding, rice cereal, or oatmeal
+  per Methods).
+reference_category: 0 (not semi-solid)
+example_models: Bonner_2015_gastric_emptying.R
+notes: Bonner 2015 Table 3 theta_Semi_solid = 1.61. Mutually exclusive with the other
+  MEAL_* indicators.
+gloss: canonical for binary indicator for semi-solid meal
+section: Formulation / assay / study

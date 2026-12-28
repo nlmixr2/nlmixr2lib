@@ -220,9 +220,9 @@ Edrich_2015_heparin <- function() {
     # never reported. It is taken as 0 here, i.e. V1 is exactly the
     # per-kg blood volume times weight. Recorded in vignette Errata.
     # =================================================================
-    lvc_male <- fixed(log(0.075))
+    lfvol_blood_male <- fixed(log(0.075))
     label("Blood volume per kg body weight, males (L/kg)")                                    # Supplement $PK: V1 = (0.075 - 0.005*(M1F2-1))*WT; M1F2 = 1 for male
-    lvc_female <- fixed(log(0.070))
+    lfvol_blood_female <- fixed(log(0.070))
     label("Blood volume per kg body weight, females (L/kg)")                                  # Supplement $PK: same expression with M1F2 = 2 for female
 
     # =================================================================
@@ -314,7 +314,7 @@ Edrich_2015_heparin <- function() {
     # by sex, times body weight. Linear in WT by construction, not via
     # an estimated allometric exponent.
     cl <- exp(lcl)
-    vc <- (exp(lvc_male) * (1 - SEXF) + exp(lvc_female) * SEXF) * WT
+    vc <- (exp(lfvol_blood_male) * (1 - SEXF) + exp(lfvol_blood_female) * SEXF) * WT
     slope <- exp(lslope) * groupmod
 
     kel <- cl / vc

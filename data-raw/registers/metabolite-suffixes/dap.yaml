@@ -1,0 +1,6 @@
+names:
+- dap
+role: Daptomycin drug suffix in combination antibiotic models.
+notes: Same token as the bare `dap` drug-state compartment.
+gloss: canonical daptomycin drug suffix
+section: Antibiotic combination drug suffixes

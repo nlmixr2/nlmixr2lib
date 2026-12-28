@@ -1,0 +1,25 @@
+names:
+- FORM_CYSTEAMINE_SUSTAINED_RELEASE
+- FORM_CYSTEAMINE_DELAYED_RELEASE
+type: binary
+scope: specific
+units: (binary)
+description: Cysteamine bitartrate formulation indicators against the immediate-release
+  Cystagon capsule reference. `FORM_CYSTEAMINE_SUSTAINED_RELEASE` = 1 for the sustained-release
+  PO-001 capsule (cysteamine bitartrate pellets coated with Eudragit RS); `FORM_CYSTEAMINE_DELAYED_RELEASE`
+  = 1 for delayed-release, enteric-coated Procysbi. Mutually exclusive; both 0 selects
+  Cystagon. Per-dose-record indicators (each subject received all three in a cross-over).
+reference_category: 0 for both (immediate-release Cystagon).
+source_aliases:
+- alias: Procysbi
+  note: '`Procysbi` / `DR` -- Berends 2021 product name and ''delayed-release'' wording
+    for `FORM_CYSTEAMINE_DELAYED_RELEASE`.'
+  from: bullet
+example_models: Berends_2021_cysteamine.R
+notes: 'Members of the `FORM_<drug>_<formulation>` family. The sustained-release indicator
+  names the PO-001 product: a different sustained-release cysteamine formulation with
+  its own release constants should register its own sibling rather than reuse this
+  one. Doses are given in mg of cysteamine base for all three products.'
+gloss: canonical for the sustained-release (PO-001) and delayed-release (Procysbi)
+  cysteamine bitartrate formulation indicators
+section: Formulation / assay / study

@@ -1,0 +1,589 @@
+---
+title: "Ceftaroline fosamil and ceftaroline (Chan 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftaroline fosamil and ceftaroline (Chan 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Chan_2021_ceftaroline")()$reference`
+* Article: <https://doi.org/10.1002/psp4.12608> (open access, PMC8213416)
+* Supporting information: Table S3 (final parameter estimates), Supplementary
+  Results (NONMEM control stream of the final model, run 9) and Supplementary
+  Methods (simulation covariates).
+
+Ceftaroline fosamil is an N-phosphono prodrug that plasma phosphatases convert
+rapidly to ceftaroline, an anti-MRSA cephalosporin. Chan 2021 updated the
+pediatric population PK model of Riccobene 2017 (nlmixr2lib model
+`Riccobene_2017_ceftaroline`) with 529 more adults from five studies, including
+the high-dose COVERS trial (600 mg by 2 h infusion every 8 h in cSSTI). The
+updated model was then used to simulate steady-state exposure and probability of
+target attainment (PTA) for high-dose pediatric regimens, and matched those to
+adults on the COVERS regimen. The selected regimens (12, 10 or 8 mg/kg by 2 h
+infusion every 8 h for children over 2 years with normal or mildly, moderately
+or severely impaired renal function; 10 mg/kg for infants aged 2 months to 2
+years) entered the European product information in 2019.
+
+The model shares its covariate structure with `Riccobene_2017_ceftaroline`
+(same NONMEM THETA numbering) and is re-estimated on the larger dataset; the
+maturation parameters were fixed to the earlier analysis.
+
+# Population
+
+```{r population}
+pop <- readModelDb("Chan_2021_ceftaroline")()$population
+str(pop[c("n_subjects", "n_studies", "age_range", "weight_range",
+          "sex_female_pct", "disease_state")])
+```
+
+The final dataset held 2762 ceftaroline fosamil and 8860 ceftaroline
+concentrations from 1248 subjects: 304 children (Table 2: 23 aged 28 days or
+younger, 64 aged 28 days to 2 years, 102 aged 2 to 6 years, 73 aged 6 to 12
+years and 42 aged 12 to 18 years) and 944 adults (Table 3: 632 with normal renal
+function, 216, 68 and 14 with mild, moderate and severe impairment, and 14 with
+end-stage renal disease). 579 subjects (46%) were female. The children had
+cSSTI, community-acquired pneumonia (CAP) or another suspected or confirmed
+infection; the adults were healthy subjects, subjects with renal impairment, or
+patients with cSSTI or CAP.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Two-compartment prodrug + two-compartment ceftaroline, complete molar conversion | structure | NONMEM code (ADVAN5; K14 = CL/VC into ACENT; 'assume fraction metabolized is 1'); Methods |
+| `lcl` (CLcf) | 281 L/h at 70 kg | Table S3, final model |
+| `lvc` (Vccf) | 12.6 L | Table S3 |
+| `lq` (Q1cf) | 11.5 L/h | Table S3 |
+| `lvp` (Vp1cf) | 9.81 L | Table S3 |
+| `lka` (ka1cf, intramuscular) | 0.544 1/h, fixed | Table S3; code THETA(5) = -0.609 FIX |
+| `lfdepot` (FIMcf) | 1, fixed | NONMEM code THETA(6) = 1 FIX, BIO = THETA(6) (Table S3 prints 2.72; see Errata) |
+| `lcl_ceftaroline` (CLc, healthy) | 3.23 x e = 8.78 L/h | Table S3 CLc = 3.23; code adds THETA(16)**PAT (= 1 when PAT = 0) inside the exponent |
+| `lvc_ceftaroline` (Vcc, healthy) | 3.90 x e = 10.6 L | Table S3 Vcc = 3.90; code adds THETA(15)**PAT inside the exponent |
+| `lq_ceftaroline` (Qc) | 5.59 L/h | Table S3 |
+| `lvp_ceftaroline` (Vpc) | 9.23 L | Table S3 |
+| `lcl_hemodialysis_ceftaroline` (CLdial) | 11.1 L/h | Table S3; code `LNCLL = THETA(14)` when DIAL = 2 |
+| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1, fixed; 70 kg | NONMEM code CLWT, VWT; Methods |
+| `e_crcl_cl_ceftaroline` | 0.468 on (nCrCL/80) | Table S3; code COV3 (DIAL = 0, NCRL < 80, AGE > 2) |
+| `e_age_cl_ceftaroline` | -0.733 on (AGE/50) | Table S3; code COV5 (AGE > 50) |
+| `e_rrt_hemodial_status_cl_ceftaroline` | 0.305 | Table S3 'ESRD'; code COV4 (DIAL = 1) |
+| `e_dis_healthy_cl_ceftaroline` | 3.17 / e = 1.166 | Table S3 'PAT' on CLc; Results 'overall ... effect on CLc was 1.16' |
+| `e_dis_healthy_vc_ceftaroline` | 4.69 / e = 1.725 | Table S3 'PAT' on Vcc; Results 'overall 1.73' |
+| `tmat50` | 47.7 weeks, fixed | NONMEM code TM50 = 47.7 |
+| `lhill_mat` | 0.467 (Hill 1.60), fixed | NONMEM code THETA(17) FIX; Table S3 |
+| `e_page_vc_ceftaroline` (Bvol) | exp(0.534) = 1.71, fixed | NONMEM code THETA(18) FIX; Table S3 |
+| `thalf_vc_ceftaroline` (Tvol) | exp(1.71) = 5.53 weeks, fixed | NONMEM code THETA(19) FIX; Table S3 |
+| Maturation gates (AGE <= 2), 33-week pivot | structure | NONMEM code COV8, COV9, VMAT |
+| `etalcl`, `etalvc` block | 1.70, 1.88, 2.39 | Table S3 Omega1.1, 2.1, 2.2 |
+| `etalcl_ceftaroline`, `etalvc_ceftaroline` block | 0.0983, 0.0561, 0.182 | Table S3 Omega3.3, 4.3, 4.4 |
+| `etalka` | 0.114, fixed | Table S3 Omega5.5 |
+| `etalvp_ceftaroline` | 0.0346 | Table S3 Omega6.6 |
+| `propSd` | sqrt(0.124) = 0.352 | Table S3 sigma1.1; additive sigma 0 FIX in code |
+| `propSd_ceftaroline` | sqrt(0.0516) = 0.227 | Table S3 sigma2.2; additive sigma 0 FIX in code |
+| Free fraction 0.8 for fT>MIC (simulation only) | 0.8 | Methods, Exposure and PTA simulations |
+
+# Virtual cohort
+
+The article simulated 30,000 adults and 10,000 to 60,000 children per dose and
+renal-function category, drawing covariates from CDC growth charts (infants) and
+from multivariate normal distributions fitted to clinical-trial subjects
+(Supplementary Methods). Those distributions are not published, so the cohort
+here is a stand-in (see Assumptions): 200 subjects per arm, all patients
+(`DIS_HEALTHY = 0`), age uniform within each age band, weight log-normal around
+an approximate sex-averaged CDC median weight for age, and, as in the article,
+creatinine clearance 150 mL/min/1.73 m^2 for normal renal function and uniform
+within the band (50-80, 30-50, 10-30) for impairment. Postmenstrual age is age
+in weeks plus 40, the control stream's rule when postnatal age in weeks is
+missing. Truncation is by reject-and-redraw, never by clamping.
+
+```{r cohort}
+rxode2::rxSetSeed(20210310)
+set.seed(20210310)
+
+draw_trunc <- function(n, gen, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- gen(n)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+# Approximate sex-averaged CDC 50th-percentile weight for age (years, kg).
+cdc_age <- c(0.167, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+             12, 13, 14, 15, 16, 17, 18)
+cdc_wt  <- c(5.4, 6.2, 7.6, 8.7, 9.6, 10.9, 12.3, 14.2, 16.2, 18.3, 20.6, 23.0,
+             25.7, 28.6, 32.0, 36.0, 40.5, 45.5, 50.5, 54.5, 57.5, 60.0, 61.5)
+median_wt <- function(age) approx(cdc_age, cdc_wt, xout = age, rule = 2)$y
+
+n_per_arm <- 200
+
+arms <- tibble::tribble(
+  ~arm,                 ~renal,     ~age_lo, ~age_hi, ~mgkg, ~max_mg, ~crcl_lo, ~crcl_hi,
+  "Adults normal",      "normal",   18,      90,      NA,    600,     150,      150,
+  "12-<18 y normal",    "normal",   12,      18,      12,    600,     150,      150,
+  "6-<12 y normal",     "normal",    6,      12,      12,    600,     150,      150,
+  "2-<6 y normal",      "normal",    2,       6,      12,    600,     150,      150,
+  "12-<24 mo normal",   "normal",    1,       2,      10,    Inf,     150,      150,
+  "2-<12 mo normal",    "normal",    2 / 12,  1,      10,    Inf,     150,      150,
+  "12-<18 y mild",      "mild",     12,      18,      12,    600,      50,       80,
+  "6-<12 y mild",       "mild",      6,      12,      12,    600,      50,       80,
+  "2-<6 y mild",        "mild",      2,       6,      12,    600,      50,       80,
+  "12-<18 y moderate",  "moderate", 12,      18,      10,    400,      30,       50,
+  "6-<12 y moderate",   "moderate",  6,      12,      10,    400,      30,       50,
+  "2-<6 y moderate",    "moderate",  2,       6,      10,    400,      30,       50,
+  "12-<18 y severe",    "severe",   12,      18,       8,    300,      10,       30,
+  "6-<12 y severe",     "severe",    6,      12,       8,    300,      10,       30,
+  "2-<6 y severe",      "severe",    2,       6,       8,    300,      10,       30
+) |>
+  mutate(arm = factor(arm, levels = arm))
+
+cohort <- arms |>
+  rowwise() |>
+  reframe(
+    arm = arm, renal = renal, mgkg = mgkg, max_mg = max_mg,
+    AGE = if (age_lo >= 18) {
+      draw_trunc(n_per_arm, function(k) rnorm(k, 47, 16), age_lo, age_hi)
+    } else {
+      # Open interval: a child drawn at exactly 2 years would switch band.
+      draw_trunc(n_per_arm, function(k) runif(k, age_lo, age_hi),
+                 age_lo + 1e-6, age_hi - 1e-6)
+    },
+    CRCL = runif(n_per_arm, crcl_lo, crcl_hi)
+  ) |>
+  mutate(
+    sdlog = case_when(AGE >= 18 ~ 0.22, AGE < 2 ~ 0.12, TRUE ~ 0.18),
+    wt_med = if_else(AGE >= 18, 78, median_wt(AGE)),
+    WT = mapply(function(m, s) draw_trunc(1, function(k) rlnorm(k, log(m), s), 0.5 * m, 2 * m),
+                wt_med, sdlog),
+    PAGE = AGE * 52 + 40,
+    dose_mg = if_else(is.na(mgkg), 600, pmin(mgkg * WT, max_mg)),
+    id = row_number(),
+    DIS_HEALTHY = 0, RRT_HEMODIAL_STATUS = 0, RRT_HEMODIAL_ACTIVE = 0
+  ) |>
+  select(-sdlog, -wt_med)
+
+cohort |>
+  group_by(arm) |>
+  summarise(n = n(), AGE = median(AGE), WT = median(WT), CRCL = median(CRCL),
+            dose = median(dose_mg), .groups = "drop") |>
+  mutate(across(c(AGE, WT, CRCL, dose), ~ signif(.x, 3))) |>
+  dplyr::rename("Arm" = arm, "N" = n, "Median age (y)" = AGE,
+                "Median weight (kg)" = WT,
+                "Median nCrCL (mL/min/1.73 m^2)" = CRCL,
+                "Median dose (mg)" = dose) |>
+  knitr::kable()
+```
+
+# Simulation
+
+Every arm receives ceftaroline fosamil by 2 h intravenous infusion every 8 h.
+Steady state is imposed with `ss = 1` on the first dose, and two further doses
+(`addl = 2`) give one steady-state 24 h day, observed on a 0.1 h grid. Residual
+error is not used: `Cc_ceftaroline` is the individual prediction.
+
+```{r simulate}
+mod <- readModelDb("Chan_2021_ceftaroline")
+
+dose_rows <- cohort |>
+  mutate(time = 0, amt = dose_mg, dur = 2, evid = 1L, ii = 8, addl = 2L, ss = 1L,
+         cmt = "central", dvid = NA_integer_)
+
+obs_rows <- cohort |>
+  tidyr::crossing(time = seq(0, 24, by = 0.1)) |>
+  mutate(amt = NA_real_, dur = NA_real_, evid = 0L, ii = 0, addl = 0L, ss = 0L,
+         cmt = NA_character_, dvid = 2L)
+
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+# One rxSolve call per renal-function group keeps each call small;
+# useLinCmt = FALSE keeps the two-endpoint dvid mapping intact.
+sim <- lapply(unique(events$renal), function(r) {
+  ev_r <- events[events$renal == r, , drop = FALSE]
+  rxode2::rxSolve(
+    mod, events = ev_r,
+    keep = c("arm", "renal", "dose_mg"),
+    useLinCmt = FALSE, maxsteps = 1e6, method = "lsoda"
+  ) |> as.data.frame()
+}) |> bind_rows()
+
+stopifnot(nrow(sim) == nrow(obs_rows), !anyNA(sim$Cc_ceftaroline),
+          all(is.finite(sim$Cc_ceftaroline)))
+```
+
+## Structural identity: AUC over a steady-state day is the formation rate over clearance
+
+Ceftaroline fosamil is converted completely, mol for mol, so the steady-state
+ceftaroline AUC over 24 h is `3 * dose * (604.7 / 684.7) / CLc`. Both sides use
+the same drawn parameters; the only difference is trapezoidal error, so the
+bound is tight.
+
+```{r identity}
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+
+ident <- sim |>
+  group_by(id) |>
+  summarise(auc24 = trap(time, Cc_ceftaroline), cl = first(cl_ceftaroline),
+            dose_mg = first(dose_mg), .groups = "drop") |>
+  mutate(expected = 3 * dose_mg * (604.7 / 684.7) / cl,
+         rel_err = auc24 / expected - 1)
+
+cat("max |relative error| of AUC24,ss vs 3 x dose x MW ratio / CLc:",
+    signif(max(abs(ident$rel_err)), 3), "\n")
+stopifnot(max(abs(ident$rel_err)) < 0.005)
+```
+
+## Typical values: healthy subject and patient
+
+The control stream adds `THETA^PAT` inside the exponent of CLc and Vcc, so the
+patient-to-healthy ratios are 3.17/e and 4.69/e (see Errata). The check below
+pins the packaged typical values for a 70 kg, 40-year-old adult with normal
+renal function against those numbers and against the 'overall' patient effects
+of 1.16 (CLc) and 1.73 (Vcc) printed in the Results.
+
+```{r typical}
+tv_ev <- data.frame(
+  id = 1:2, time = 0, amt = 600, dur = 2, evid = 1L, cmt = "central",
+  WT = 70, AGE = 40, PAGE = 40 * 52 + 40, CRCL = 150,
+  DIS_HEALTHY = c(1, 0), RRT_HEMODIAL_STATUS = 0, RRT_HEMODIAL_ACTIVE = 0
+)
+tv_ev <- bind_rows(tv_ev, tv_ev |> mutate(time = 1, amt = NA, dur = NA, evid = 0L,
+                                          cmt = NA_character_, dvid = 2L)) |>
+  arrange(id, time)
+# zeroRe() removes the omegas on purpose; muffle only rxode2's note about it.
+tv <- withCallingHandlers(
+  rxode2::rxSolve(rxode2::zeroRe(mod), events = tv_ev, useLinCmt = FALSE),
+  warning = function(w) {
+    if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+      invokeRestart("muffleWarning")
+    }
+  }
+) |>
+  as.data.frame() |>
+  group_by(id) |>
+  slice(1) |>
+  ungroup()
+
+tv_tab <- data.frame(
+  subject = c("Healthy", "Patient"),
+  cl_ceftaroline = tv$cl_ceftaroline,
+  vc_ceftaroline = tv$vc_ceftaroline
+)
+knitr::kable(tv_tab |> mutate(across(where(is.numeric), ~ signif(.x, 4))) |>
+               dplyr::rename("Subject" = subject, "CLc (L/h)" = cl_ceftaroline,
+                             "Vcc (L)" = vc_ceftaroline))
+
+stopifnot(
+  abs(tv_tab$cl_ceftaroline[1] / (3.23 * exp(1)) - 1) < 1e-6,
+  abs(tv_tab$cl_ceftaroline[2] / (3.23 * 3.17) - 1) < 1e-6,
+  abs(tv_tab$vc_ceftaroline[2] / (3.90 * 4.69) - 1) < 1e-6,
+  abs(tv_tab$cl_ceftaroline[2] / tv_tab$cl_ceftaroline[1] - 1.16) < 0.01,
+  abs(tv_tab$vc_ceftaroline[2] / tv_tab$vc_ceftaroline[1] - 1.73) < 0.01
+)
+```
+
+## Steady-state profiles (normal renal function)
+
+```{r fig-profiles, fig.height = 5}
+sim |>
+  filter(renal == "normal") |>
+  group_by(arm, time) |>
+  summarise(med = median(Cc_ceftaroline),
+            lo = quantile(Cc_ceftaroline, 0.05),
+            hi = quantile(Cc_ceftaroline, 0.95), .groups = "drop") |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_line() +
+  facet_wrap(~arm, ncol = 3) +
+  scale_y_log10() +
+  labs(x = "Time over one steady-state day (h)",
+       y = "Total ceftaroline (mg/L)",
+       title = "Simulated steady-state ceftaroline, median and 90% interval") +
+  theme_bw(base_size = 9)
+```
+
+# PKNCA validation against Table 4
+
+PKNCA computes Cmax,ss and AUC0-24,ss over the steady-state day for each
+simulated subject. `ncaComparisonTable()` pools them by median per arm and sets
+them beside the medians of Table 4 (the median over 100 simulated trials of the
+per-trial median). `auclast` here is the AUC over the 0-24 h steady-state day.
+
+```{r pknca}
+conc_df <- sim |>
+  select(id, arm, time, Cc_ceftaroline) |>
+  filter(!is.na(Cc_ceftaroline)) |>
+  as.data.frame()
+stopifnot(all(table(conc_df$id[conc_df$time == 0]) == 1))
+
+dose_nca <- cohort |>
+  select(id, arm, dose_mg) |>
+  tidyr::crossing(time = c(0, 8, 16)) |>
+  mutate(dur = 2) |>
+  as.data.frame()
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc_ceftaroline ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, dose_mg ~ time | arm + id, duration = "dur")
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, auclast = TRUE)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Table 4 medians. The adult row is the normal-renal-function adult row.
+published <- tibble::tribble(
+  ~arm,                 ~cmax, ~auclast,
+  "Adults normal",      18.4,  155,
+  "12-<18 y normal",    21.7,  173,
+  "6-<12 y normal",     23.5,  178,
+  "2-<6 y normal",      21.4,  153,
+  "12-<24 mo normal",   19.2,  146,
+  "2-<12 mo normal",    20.3,  168,
+  "12-<18 y mild",      23.2,  193,
+  "6-<12 y mild",       24.9,  197,
+  "2-<6 y mild",        22.7,  170,
+  "12-<18 y moderate",  18.2,  168,
+  "6-<12 y moderate",   23.1,  201,
+  "2-<6 y moderate",    21.7,  178,
+  "12-<18 y severe",    17.0,  178,
+  "6-<12 y severe",     22.3,  222,
+  "2-<6 y severe",      21.2,  200
+) |>
+  mutate(arm = factor(arm, levels = levels(arms$arm))) |>
+  as.data.frame()
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "arm",
+  params        = c("cmax", "auclast"),
+  units         = c(cmax = "mg/L", auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Replicates the Cmax,ss and AUC24,ss columns of Table 4 of Chan 2021 (2 h infusions every 8 h). * marks rows differing by more than 20%."
+)
+```
+
+```{r pknca-gate}
+nca_med <- as.data.frame(nca_res) |>
+  filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  group_by(arm, PPTESTCD) |>
+  summarise(sim = median(PPORRES), .groups = "drop") |>
+  left_join(published |> pivot_longer(c(cmax, auclast), names_to = "PPTESTCD",
+                                      values_to = "pub"),
+            by = c("arm", "PPTESTCD")) |>
+  mutate(pct_diff = 100 * (sim / pub - 1))
+
+# The PKNCA AUC0-24 agrees with the closed form above.
+auc_chk <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, auclast = PPORRES) |>
+  left_join(ident |> select(id, expected), by = "id")
+stopifnot(nrow(auc_chk) == nrow(cohort),
+          max(abs(auc_chk$auclast / auc_chk$expected - 1)) < 0.005)
+
+# Table 4 also prints each pediatric median as a ratio to the adult median.
+ratio_chk <- nca_med |>
+  group_by(PPTESTCD) |>
+  mutate(sim_ratio = sim / sim[arm == "Adults normal"],
+         pub_ratio = pub / pub[arm == "Adults normal"]) |>
+  ungroup() |>
+  filter(arm != "Adults normal") |>
+  mutate(ratio_pct_diff = 100 * (sim_ratio / pub_ratio - 1))
+
+auc_med <- nca_med |> filter(PPTESTCD == "auclast")
+cmax_ratio <- ratio_chk |> filter(PPTESTCD == "cmax")
+
+stopifnot(
+  # AUC24,ss: a mis-transcribed clearance, dose rule or molar conversion
+  # moves every arm by tens of percent.
+  abs(median(auc_med$pct_diff)) < 5,
+  quantile(abs(auc_med$pct_diff), 0.9) < 15,
+  # Cmax,ss relative to adults (the 'Cmax,ss ratio to adults' column).
+  abs(median(cmax_ratio$ratio_pct_diff)) < 5,
+  quantile(abs(cmax_ratio$ratio_pct_diff), 0.9) < 15
+)
+```
+
+AUC24,ss agrees with Table 4 in every arm, and so do the pediatric-to-adult
+Cmax,ss ratios. The absolute Cmax,ss, however, is about 20% below Table 4 in
+every arm, adults included (median difference
+`r round(median(nca_med$pct_diff[nca_med$PPTESTCD == "cmax"]), 1)`%). A common
+offset of this kind, with AUC and the ratios intact, points to how Cmax,ss was
+summarised in the article rather than to the model. One explanation that fits:
+taking the maximum of profiles that carry residual error inflates Cmax, because
+the maximum of several noisy points near the peak lies above the true peak.
+The chunk below adds the model's own proportional residual error
+(SD 0.227) to the simulated profiles on a 0.5 h grid and takes the maximum. The
+article does not say whether its Cmax,ss included residual error, so this is a
+plausible explanation, not a reproduction.
+
+```{r cmax-sensitivity}
+set.seed(20210310)
+cmax_noise <- sim |>
+  filter(abs(time * 2 - round(time * 2)) < 1e-9) |>
+  mutate(y = Cc_ceftaroline * (1 + 0.2272 * rnorm(n()))) |>
+  group_by(arm, id) |>
+  summarise(cmax = max(y), .groups = "drop") |>
+  group_by(arm) |>
+  summarise(sim_noise = median(cmax), .groups = "drop") |>
+  left_join(nca_med |> filter(PPTESTCD == "cmax") |> select(arm, sim, pub),
+            by = "arm") |>
+  mutate(pct_noise = 100 * (sim_noise / pub - 1))
+
+cmax_noise |>
+  mutate(across(where(is.numeric), ~ round(.x, 1))) |>
+  select(arm, pub, sim, sim_noise, pct_noise) |>
+  dplyr::rename("Arm" = arm, "Table 4 Cmax,ss (mg/L)" = pub,
+                "Simulated, no residual error (mg/L)" = sim,
+                "Simulated, with residual error (mg/L)" = sim_noise,
+                "Difference with residual error (%)" = pct_noise) |>
+  knitr::kable()
+```
+
+# Probability of target attainment (Table 4)
+
+%fT>MIC is the percentage of the dosing interval during which the free
+concentration (80% of total, Methods) exceeds the MIC. It is computed over the
+first steady-state interval (0-8 h).
+
+```{r pta}
+fu <- 0.8
+ft <- sim |>
+  filter(time < 8) |>
+  tidyr::crossing(mic = c(2, 4)) |>
+  group_by(arm, id, mic) |>
+  summarise(ftmic = 100 * mean(fu * Cc_ceftaroline > mic), .groups = "drop")
+
+pta_sim <- ft |>
+  group_by(arm, mic) |>
+  summarise(pta = 100 * mean(ftmic >= 35), .groups = "drop")
+
+pta_pub <- tibble::tribble(
+  ~arm,                 ~pta_2, ~pta_4,
+  "Adults normal",      99.7,   82.7,
+  "12-<18 y normal",    99.8,   90.2,
+  "6-<12 y normal",     99.8,   91.8,
+  "2-<6 y normal",      99.5,   81.8,
+  "12-<24 mo normal",   99.7,   80.8,
+  "2-<12 mo normal",    99.9,   90.8,
+  "12-<18 y mild",     100.0,   94.6,
+  "6-<12 y mild",      100.0,   95.3,
+  "2-<6 y mild",        99.8,   89.7,
+  "12-<18 y moderate", 100.0,   88.7,
+  "6-<12 y moderate",  100.0,   96.8,
+  "2-<6 y moderate",   100.0,   93.2,
+  "12-<18 y severe",   100.0,   91.2,
+  "6-<12 y severe",    100.0,   98.7,
+  "2-<6 y severe",     100.0,   97.2
+) |>
+  pivot_longer(c(pta_2, pta_4), names_to = "mic", values_to = "pub") |>
+  mutate(mic = as.numeric(sub("pta_", "", mic)),
+         arm = factor(arm, levels = levels(arms$arm)))
+
+pta_cmp <- pta_sim |>
+  left_join(pta_pub, by = c("arm", "mic")) |>
+  mutate(diff = pta - pub)
+
+pta_cmp |>
+  mutate(across(c(pta, pub, diff), ~ round(.x, 1))) |>
+  pivot_wider(names_from = mic, values_from = c(pub, pta, diff)) |>
+  select(arm, pub_2, pta_2, pub_4, pta_4, diff_4) |>
+  dplyr::rename("Arm" = arm,
+                "Published PTA, MIC 2 (%)" = pub_2, "Simulated PTA, MIC 2 (%)" = pta_2,
+                "Published PTA, MIC 4 (%)" = pub_4, "Simulated PTA, MIC 4 (%)" = pta_4,
+                "Difference, MIC 4 (points)" = diff_4) |>
+  knitr::kable(caption = "Replicates the 35% fT>MIC columns of Table 4 of Chan 2021.")
+
+stopifnot(
+  # MIC 2 mg/L: the article reports 99.5-100% in every arm.
+  median(pta_cmp$pta[pta_cmp$mic == 2]) > 98,
+  # MIC 4 mg/L: centre and envelope of the difference across the 15 arms.
+  abs(median(pta_cmp$diff[pta_cmp$mic == 4])) < 6,
+  quantile(abs(pta_cmp$diff[pta_cmp$mic == 4]), 0.9) < 15
+)
+```
+
+# Assumptions and deviations
+
+## Errata and departures from a literal reading of the source
+
+* **Patient effect enters as `THETA^PAT` inside the exponent.** The control
+  stream defines `COV7 = THETA(16)**PAT` and `COV6 = THETA(15)**PAT` and adds
+  them to the log typical values of CLc and Vcc. Because `THETA^0 = 1`, a
+  healthy subject carries `+1` in the exponent and a patient carries `+THETA`.
+  Table S3 prints `exp(THETA)` for every log-scale THETA (3.23 for CLc, 3.17 for
+  the CLc patient term, 3.90 and 4.69 for Vcc), so the model as fitted has
+  healthy-subject CLc = 3.23 x e = 8.78 L/h and Vcc = 3.90 x e = 10.6 L, and
+  patient-to-healthy ratios of 3.17/e = 1.166 and 4.69/e = 1.725. Those ratios
+  are the 'overall combined patient/indication effect' of 1.16 on CLc and 1.73
+  on Vcc stated in the Results, which confirms the reading. The model is
+  reparameterised to that healthy-reference form; patient predictions equal
+  `3.23 x 3.17` and `3.90 x 4.69`, the literal product of the printed values.
+  Reading Table S3 at face value (healthy CLc 3.23 L/h, patient multiplier 3.17)
+  gives the same patient predictions but healthy-subject clearance and volume
+  2.7-fold too low; the healthy-subject CLc of the sibling model
+  `Das_2019_ceftaroline` (8.12 L/h, overlapping data) agrees with 8.78 L/h.
+* **Intramuscular bioavailability.** Table S3 prints FIMcf (theta6) = 2.72 FIX,
+  which is `exp(1)`: the table back-transformed this THETA like the others, but
+  the control stream sets `THETA(6) = 1 FIX` and uses it untransformed
+  (`BIO = THETA(6)`). Bioavailability is 1. All studies of this analysis dosed
+  intravenously, so it is not informed by these data.
+* **Units.** The model was fitted in micromol and micromol/L with a molar 100%
+  conversion. This implementation doses ceftaroline fosamil in mg and reports
+  both analytes in mg/L: the conversion flux is scaled by the molar-mass ratio
+  604.7/684.7 (ceftaroline / ceftaroline fosamil, g/mol; the constants of
+  `Das_2019_ceftaroline` and `Chauzy_2022_ceftaroline`). Molar masses are not
+  printed in the article. The residual error is proportional only, so it needs
+  no conversion.
+* **Maturation and renal function at 2 years or younger.** In the control
+  stream the creatinine clearance term applies only above 2 years, and the
+  maturation function applies alone at 2 years or younger. The article's
+  simulations of infants with mild renal impairment additionally scaled the
+  maturation function for renal impairment (Supplementary Methods), a
+  simulation device that is not part of the fitted model and is not
+  implemented. The two infant mild-impairment rows of Table 4 are therefore not
+  compared.
+
+* **Absolute Cmax,ss of Table 4.** The packaged model reproduces AUC24,ss and
+  the pediatric-to-adult Cmax,ss ratios of Table 4 but gives an absolute
+  Cmax,ss about 20% lower in every arm. The control stream is unambiguous about
+  the structure (two-compartment ceftaroline, patient effect on Vcc), and the
+  Results confirm the 1.73-fold patient effect on Vcc, so the model is not
+  adjusted. Removing the patient effect on Vcc, or simulating 1 h instead of
+  2 h infusions, would each raise the typical adult Cmax,ss to about 18-20 mg/L,
+  but both contradict the article. Adding the residual error before taking the
+  maximum, which the article may have done, also closes most of the gap (see
+  the sensitivity chunk).
+
+## Simulation assumptions
+
+* The simulation covariate distributions of the article are not published. The
+  stand-in cohort (approximate CDC median weight for age with log-normal spread;
+  adults with weight median 78 kg and age normal around 47 years) is an
+  assumption. Creatinine clearance follows the article: 150 mL/min/1.73 m^2 for
+  normal renal function and uniform within the band for impairment.
+* Every simulated subject is a patient (`DIS_HEALTHY = 0`), as in the article.
+* Postmenstrual age is age in weeks plus 40 for every subject (the control
+  stream's rule when postnatal age in weeks is missing, with gestational age
+  40 weeks).
+* The adult reference arm is the normal-renal-function adult row of Table 4;
+  the renal-impairment sections of Table 4 repeat an adult arm drawn from a
+  different covariate set (18.7 mg/L, 158 mg*h/L), which is not simulated.
+* 200 simulated subjects per arm, against 10,000 to 60,000 in the article.
+* The Figures of the article are prediction-corrected visual predictive checks
+  and observed data, which need the clinical dataset and are not reproduced.

@@ -1,0 +1,10 @@
+names:
+- rtot
+type: paper-named-param
+role: Bare total target concentration.
+example_models:
+- Kim_2024_carmrna_invitro_qsp.R
+- Sten_2023_fitusiran_mpbpk_human.R
+- Weng_2015_PF05231023_dio_mouse_qsp.R
+gloss: canonical bare total target concentration
+section: Paper-named mechanistic parameters

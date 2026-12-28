@@ -1,0 +1,13 @@
+names:
+- prob_neurotox_grade3
+role: Probability (0..1) that a patient experiences a grade >= 3 neurologic-toxicity
+  adverse event -- a composite that includes immune effector cell-associated neurotoxicity
+  syndrome (ICANS) together with other neurologic events -- during treatment with
+  a T-cell-engaging therapy, in a static landmark exposure-safety logistic model.
+example_models: Chen_2025_tarlatamab_neurotox_grade3_cavg.R
+notes: 'A probability output in `[0, 1]`; regex-validated, so this entry is documentation
+  rather than a gate. Broader than `prob_icans` (ICANS alone, any grade): the composite
+  neurologic-event definition is the source''s and should be stated per model. Keep
+  the two apart because the event sets and the grade thresholds both differ.'
+gloss: canonical severe-neurologic-toxicity probability output
+section: MBMA placebo / drug arm output compartments

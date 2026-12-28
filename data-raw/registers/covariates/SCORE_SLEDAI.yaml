@@ -1,0 +1,33 @@
+names:
+- SCORE_SLEDAI
+type: continuous
+scope: general
+units: (score)
+description: 'Systemic Lupus Erythematosus Disease Activity Index score, a weighted
+  composite of 24 clinical and laboratory features scoring 1-8 points each and summed
+  to a total of 0-105. Higher values indicate more active SLE disease. Time-fixed
+  at baseline in most SLE trials but can be time-varying when measured at follow-up.
+  In model-based meta-analyses of SLE, the *per-arm mean baseline* SLEDAI (rather
+  than an individual score) is the modelled covariate. Units: 0-105.'
+source_aliases:
+- alias: SLEDAI
+  note: '`SLEDAI` -- printed name in Goteti 2024 Table 2 / Table 3 / equations; same
+    orientation, no transformation.'
+  from: bullet
+example_models:
+- Goteti_2024_SLE_mbma.R
+- Wu_2025_belimumab_sri.R
+notes: 'Reference: used centered on a per-paper reference value (10.5 in Goteti 2024,
+  the across-arm mean baseline SLEDAI across the 81 study arms). Enters via `(1 +
+  beta * (SCORE_SLEDAI - reference))` on latent disease activity. SLEDAI has several
+  closely related scoring variants (SLEDAI-2K, SELENA-SLEDAI); the numeric range and
+  interpretation are similar and papers use SLEDAI as an umbrella label. When a paper
+  uses a specific variant, document in `covariateData[[SCORE_SLEDAI]]$notes`. Distinct
+  from disease-specific composite outcomes like BICLA / SRI / LLDAS / CLASI (which
+  are treatment-response composites, not disease-activity scores). Follows the `SCORE_*`
+  family pattern (`SCORE_EASI`, `SCORE_MGADL`, `SCORE_CDAI`, etc.); canonical name
+  is `SCORE_SLEDAI` without a `B` or `BL` prefix to match the `AGE` / `WT` / `ALB`
+  pattern where baseline vs time-varying status is recorded in `notes` rather than
+  the column name.'
+gloss: canonical for Systemic Lupus Erythematosus Disease Activity Index
+section: Inflammatory-bowel-disease disease-activity covariates
