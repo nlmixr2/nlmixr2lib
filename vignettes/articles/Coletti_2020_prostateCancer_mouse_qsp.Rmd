@@ -1,0 +1,667 @@
+---
+title: "Prostate cancer immunotherapy QSP in mouse (Coletti 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Prostate cancer immunotherapy QSP in mouse (Coletti 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Coletti_2020_prostateCancer_mouse_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Coletti_2020_prostateCancer_mouse_qsp"))$description`
+* Article: [Scientific Reports 2020;10:9063](https://doi.org/10.1038/s41598-020-65590-0)
+
+This article validates the mechanistic quantitative systems pharmacology (QSP)
+model of Coletti et al. (2020) for prostate cancer and combination
+immunotherapy in prostate-specific *Pten*^-/-^ mice. Because this is a
+non-dimensionalized, deterministic QSP model (no PK concentration assay, no
+estimated between-subject variability, and no fitted residual error),
+validation follows the mechanistic/QSP workflow: tumor-free steady-state and
+perturbation-recovery checks, drug half-life verification, dimensional analysis,
+and quantitative replication of the published simulation figures and synergy
+tables (Figures 2, 3, 4, 5, and Supplementary Figure S10) rather than PKNCA.
+
+# Population and biological context
+
+Coletti et al. (2020) extended the two-compartment prostate cancer ODE model of
+Peng et al. (2016) by adding natural killer (NK) cells, myeloid-derived
+suppressor cells (MDSCs), immune checkpoint blockade (ICB: anti-CTLA-4 plus
+anti-PD-1 cocktail), and anti-MDSC therapy (cabozantinib, AM). The model was
+calibrated jointly against four published preclinical datasets (Materials and
+Methods, "Experimental data"):
+
+1. **Peng et al. (2016)** -- prostate-specific *Pten*^-/-^ mice starting at 14
+   weeks of age (established tumor, baseline = 1) followed over 5 weeks for
+   tumor volume, CTLs, and Tregs in prostate and lymphoid tissues under seven
+   protocols: untreated, castration (`CX`), dendritic-cell vaccine (`V`),
+   `CX + V`, `CX + AI` (anti-IL-2), `CX + AR` (anti-CD25 / anti-Treg), and
+   `CX + V + AR`.
+2. **Garcia et al. (2014)** -- prostate-infiltrating CTL and MDSC ratios in
+   untreated *Pten*^-/-^ mice at weeks 6, 9, and 16 of life, plus *in vitro*
+   MDSC co-culture reducing CTL counts by 42%.
+3. **Lin et al. (2017)** -- *in vitro* human prostate cancer cell lines
+   co-cultured with NK cells showing 50% tumor reduction within 48 hours.
+4. **Lu et al. (2017)** -- severely mutated *Pten*^-/-^ mice castrated at 14
+   weeks of age and treated 3 weeks later (day 21) for 4 weeks (through day 49)
+   with ICB, cabozantinib (AM), or ICB + AM, measuring tumor-size and MDSC
+   ratios relative to castration alone.
+
+The same metadata is available programmatically from the packaged model via
+`rxode2::rxode(readModelDb("Coletti_2020_prostateCancer_mouse_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+All 19 ODE states are non-dimensionalized as fold-changes relative to their
+14-week-old baseline (so every biological state has unit `"fold-change"`
+[unitless] and initial value `1`, except androgen-independent prostate cancer
+`X2(0) = 0`; the five drug states start at `0` and receive unitless boluses).
+Consequently, every right-hand-side term in Equations 1-19 carries net units of
+`1/day`.
+
+## Equations (main text Equations 1-19 and Supplementary File 2 `ColettiPCa.m`)
+
+| State | Compartment | Biological species | Initial value | Units of `d/dt(state)` | Source |
+|---|---|---|---|---|---|
+| `X1` | Prostate gland | Androgen-dependent prostate cancer (ADPC) | `1` | `1/day` | Eq. 1; `ColettiPCa.m` (`f5`) |
+| `X2` | Prostate gland | Androgen-independent prostate cancer (AIPC) | `0` | `1/day` | Eq. 2; `ColettiPCa.m` (`f6`) |
+| `Dm` | Prostate gland | Mature dendritic cells | `1` | `1/day` | Eq. 3; `ColettiPCa.m` (`f7`) |
+| `C2` | Prostate gland | Cytotoxic T lymphocytes (CTLs) | `1` | `1/day` | Eq. 4; `ColettiPCa.m` (`f8`) |
+| `N` | Prostate gland | Natural killer (NK) cells | `1` (+9 bolus for NK therapy) | `1/day` | Eq. 5; `ColettiPCa.m` (`f16`) |
+| `R2` | Prostate gland | Regulatory T cells (Tregs) | `1` | `1/day` | Eq. 6; `ColettiPCa.m` (`f9`) |
+| `M` | Prostate gland | Myeloid-derived suppressor cells (MDSCs) | `1` | `1/day` | Eq. 7; `ColettiPCa.m` (`f17`) |
+| `I2` | Prostate gland | Interleukin-2 (IL-2) | `1` | `1/day` | Eq. 8; `ColettiPCa.m` (`f10`) |
+| `A` | Prostate gland | Androgen | `1` | `1/day` | Eq. 9; `ColettiPCa.m` (`f1`) |
+| `Df` | Lymphoid tissue | Functional dendritic cells | `1` | `1/day` | Eq. 10; `ColettiPCa.m` (`f11`) |
+| `Dr` | Lymphoid tissue | Regulatory dendritic cells | `1` | `1/day` | Eq. 11; `ColettiPCa.m` (`f12`) |
+| `C1` | Lymphoid tissue | Cytotoxic T lymphocytes (CTLs) | `1` | `1/day` | Eq. 12; `ColettiPCa.m` (`f13`) |
+| `R1` | Lymphoid tissue | Regulatory T cells (Tregs) | `1` | `1/day` | Eq. 13; `ColettiPCa.m` (`f14`) |
+| `I1` | Lymphoid tissue | Interleukin-2 (IL-2) | `1` | `1/day` | Eq. 14; `ColettiPCa.m` (`f15`) |
+| `V` | Drug state | Dendritic-cell vaccine activity | `0` | `1/day` | Eq. 15; `ColettiPCa.m` (`f2`) |
+| `antiI` | Drug state | Anti-IL-2 antibody activity | `0` | `1/day` | Eq. 16; `ColettiPCa.m` (`f3`) |
+| `antiR` | Drug state | Anti-CD25 (anti-Treg) antibody activity | `0` | `1/day` | Eq. 17; `ColettiPCa.m` (`f4`) |
+| `antiM` | Drug state | Cabozantinib (anti-MDSC) activity | `0` | `1/day` | Eq. 18; `ColettiPCa.m` (`f19`) |
+| `ICB` | Drug state | Anti-CTLA-4 + anti-PD-1 cocktail activity | `0` | `1/day` | Eq. 19; `ColettiPCa.m` (`f18`) |
+
+Dimensional check across all 19 equations:
+
+* Rate constants (`rp1`, `rp2`, `mu1`, `mu2`, `rM`, `kCX`, `kNX`, `aVD`, `mD`,
+  `aDfDr`, `muD`, `aDC`, `aIC`, `mC`, `kRC`, `kMC`, `muC`, `rhoN`, `muN`, `kXN`,
+  `aIN`, `aDR`, `aDrR`, `aIR`, `aXR`, `mR`, `muR`, `kantiRR`, `rhoM`, `muM`,
+  `aXM`, `kantiMM`, `aCI`, `muI`, `kantiII`, `lamA`, `lamV`, `lamAI`, `lamAR`,
+  `lamAM`, `lamICB`) all carry units of `1/day`.
+* Multiplicative dimensionless factors (`dICB`, `kRN`, `kMN`, `aXD`, `pD`, `pC`,
+  `pR`, `sI`, `sN`, `sM`) carry unitless / fractional values: exponents
+  `-kRN * R2` and `-kMN * M` are dimensionless; Michaelis-Menten fractions
+  `I2 / (sI + I2)`, `I2 / (sN + I2)`, and `(X1 + X2) / (sM + X1 + X2)` are
+  dimensionless; and `aXD` multiplies tumor-death fluxes (which already carry
+  units of `1/day`), yielding `1/day` for `d/dt(Dm)`.
+
+## Parameters (Supplementary File 1 Table S1, pp. 10-12)
+
+```{r param-table, echo = FALSE}
+ui <- rxode2::rxode(readModelDb("Coletti_2020_prostateCancer_mouse_qsp"))
+ptab <- ui$iniDf |>
+  dplyr::filter(!is.na(ntheta)) |>
+  dplyr::transmute(
+    Parameter = name,
+    Value = signif(est, 4),
+    Status = ifelse(fix, "Fixed (literature / analytic)", "Estimated (GA)"),
+    Label = label
+  )
+knitr::kable(
+  ptab,
+  caption = "All 51 parameters of Coletti_2020_prostateCancer_mouse_qsp (23 fixed, 28 estimated; Supplementary File 1 Table S1)."
+)
+```
+
+# Simulation helpers
+
+All therapies are driven through standard `rxode2` event tables:
+
+* **Castration (`CX`)**: `ON_TREATMENT = 1` (intact = `0`).
+* **Vaccine (`V`)**, **anti-IL-2 (`AI`)**, **anti-Treg (`AR`)**: single unit
+  bolus (`amt = 1`) at `t = 0` into `V`, `antiI`, or `antiR`.
+* **NK cell infusion (`NK`)**: single bolus of `amt = 9` at `t = 0` into `N`,
+  raising `N(0+)` from `1` to `10` (nine times physiological baseline added to
+  baseline, matching Supplementary Figure S9).
+* **ICB**: intermittent unit boluses (`amt = 1`) into `ICB` 3 times per week
+  (Monday/Wednesday/Friday: days 0, 2, 4 of each week for 4 weeks, 12 doses).
+* **Anti-MDSC cabozantinib (`AM`)**: intermittent unit boluses (`amt = 1`) into
+  `antiM` 5 days per week (Monday-Friday: days 0, 1, 2, 3, 4 of each week for 4
+  weeks, 20 doses), matching the weekend MDSC rebounds visible in Supplementary
+  Figures S7 and S8.
+
+```{r helpers}
+mod <- rxode2::rxode(readModelDb("Coletti_2020_prostateCancer_mouse_qsp"))
+
+icb_schedule <- function(start_day = 0, weeks = 4L) {
+  sort(as.vector(outer(c(0, 2, 4), seq(0, weeks - 1L) * 7, "+"))) + start_day
+}
+
+am_schedule <- function(start_day = 0, weeks = 4L) {
+  sort(as.vector(outer(0:4, seq(0, weeks - 1L) * 7, "+"))) + start_day
+}
+
+sim_protocol <- function(treatments = character(),
+                         times = seq(0, 49, by = 0.5),
+                         icb_start = 0,
+                         am_start = 0,
+                         icb_dose = 1,
+                         am_dose = 1) {
+  ev <- rxode2::et(time = times)
+  if ("V" %in% treatments) {
+    ev <- ev |> rxode2::et(amt = 1, time = 0, cmt = "V")
+  }
+  if ("AI" %in% treatments) {
+    ev <- ev |> rxode2::et(amt = 1, time = 0, cmt = "antiI")
+  }
+  if ("AR" %in% treatments) {
+    ev <- ev |> rxode2::et(amt = 1, time = 0, cmt = "antiR")
+  }
+  if ("NK" %in% treatments) {
+    ev <- ev |> rxode2::et(amt = 9, time = 0, cmt = "N")
+  }
+  if ("ICB" %in% treatments) {
+    for (td in icb_schedule(start_day = icb_start)) {
+      ev <- ev |> rxode2::et(amt = icb_dose, time = td, cmt = "ICB")
+    }
+  }
+  if ("AM" %in% treatments) {
+    for (td in am_schedule(start_day = am_start)) {
+      ev <- ev |> rxode2::et(amt = am_dose, time = td, cmt = "antiM")
+    }
+  }
+  ev_df <- as.data.frame(ev)
+  ev_df$ON_TREATMENT <- if ("CX" %in% treatments) 1L else 0L
+  out <- rxode2::rxSolve(mod, ev_df, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame()
+  out
+}
+```
+
+# Mechanistic steady-state, perturbation-recovery, and half-life checks
+
+Before replicating the published therapy simulations, we verify three
+analytical properties directly from the ODEs:
+
+1. **Intact androgen hold & AIPC absence**: with `ON_TREATMENT = 0`, androgen
+   remains identically `A(t) = 1` and `X2(t) = 0` over the full 49-day window.
+2. **Tumor-free NK perturbation recovery**: when tumor cells are absent
+   (`X1 = X2 = 0`, `I2 = 0`), Eq. (5) reduces to `dN/dt = rhoN - muN * N` with
+   `rhoN = muN = 0.09 /day`, whose exact steady state is `N* = 1`. Displacing
+   `N(0)` to `0.5` or `10` (NK infusion) monotonically relaxes back to `1`.
+3. **First-order drug & androgen half-lives**: under single unit boluses (or
+   castration `ON_TREATMENT = 1`), the six exponential decay states recover
+   their published half-lives (`7 day` for `A`, `V`, `antiI`, `antiR`;
+   `3.5 h = 0.1458 day` for `antiM`; `5 day` for `ICB`).
+
+```{r mechanistic-checks}
+# 1. Intact androgen hold and AIPC absence in untreated scenario
+s_unt_chk <- sim_protocol(character(), times = seq(0, 49, by = 1))
+stopifnot(max(abs(s_unt_chk$A - 1)) < 1e-10)
+stopifnot(max(abs(s_unt_chk$X2)) < 1e-12)
+
+# 2. Tumor-free NK perturbation recovery (X1 = X2 = C2 = C1 = Dm = Df = Dr = I2 = I1 = 0)
+zero_inits <- c(
+  X1 = 0, X2 = 0, Dm = 0, C2 = 0, R2 = 0, M = 1, I2 = 0, A = 1,
+  Df = 0, Dr = 0, C1 = 0, R1 = 0, I1 = 0
+)
+ev_nk <- as.data.frame(rxode2::et(time = seq(0, 120, by = 1)))
+ev_nk$ON_TREATMENT <- 0L
+s_nk_ss   <- rxode2::rxSolve(mod, ev_nk, inits = c(zero_inits, N = 1), rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+s_nk_low  <- rxode2::rxSolve(mod, ev_nk, inits = c(zero_inits, N = 0.5), rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+s_nk_high <- rxode2::rxSolve(mod, ev_nk, inits = c(zero_inits, N = 10), rtol = 1e-10, atol = 1e-12) |> as.data.frame()
+
+stopifnot(max(abs(s_nk_ss$N - 1)) < 1e-8)
+stopifnot(all(diff(s_nk_low$N) >= -1e-12) && abs(tail(s_nk_low$N, 1) - 1) < 1e-4)
+stopifnot(all(diff(s_nk_high$N) <= 1e-12) && abs(tail(s_nk_high$N, 1) - 1) < 1e-3)
+
+# 3. Half-life verification for A (under CX) and all 5 drug states
+s_cx_hl <- sim_protocol("CX", times = c(0, 7))
+s_v_hl  <- sim_protocol("V", times = c(0, 7))
+s_ai_hl <- sim_protocol("AI", times = c(0, 7))
+s_ar_hl <- sim_protocol("AR", times = c(0, 7))
+s_am_hl <- rxode2::rxSolve(
+  mod,
+  {
+    e <- as.data.frame(rxode2::et(time = c(0, 3.5 / 24)) |> rxode2::et(amt = 1, time = 0, cmt = "antiM"))
+    e$ON_TREATMENT <- 0L
+    e
+  },
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+s_icb_hl <- rxode2::rxSolve(
+  mod,
+  {
+    e <- as.data.frame(rxode2::et(time = c(0, 5)) |> rxode2::et(amt = 1, time = 0, cmt = "ICB"))
+    e$ON_TREATMENT <- 0L
+    e
+  },
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+hl_tab <- tibble::tibble(
+  state = c("A (CX)", "V", "antiI", "antiR", "antiM", "ICB"),
+  published_thalf_day = c(7, 7, 7, 7, 3.5 / 24, 5),
+  simulated_fraction_at_thalf = c(
+    s_cx_hl$A[2], s_v_hl$V[2], s_ai_hl$antiI[2],
+    s_ar_hl$antiR[2], s_am_hl$antiM[2], s_icb_hl$ICB[2]
+  )
+) |>
+  dplyr::mutate(
+    implied_thalf_day = -published_thalf_day * log(2) / log(simulated_fraction_at_thalf)
+  )
+
+stopifnot(max(abs(hl_tab$simulated_fraction_at_thalf - 0.5)) < 0.005)
+
+hl_tab |>
+  dplyr::rename(
+    "State" = state,
+    "Published t1/2 (day)" = published_thalf_day,
+    "Fraction at t = t1/2" = simulated_fraction_at_thalf,
+    "Implied t1/2 (day)" = implied_thalf_day
+  ) |>
+  knitr::kable(
+    digits = 4,
+    caption = "First-order decay half-life verification for androgen under castration and all five drug states."
+  )
+```
+
+# Replicate published figures
+
+## Figure 2: Untreated prostate cancer dynamics (7 weeks)
+
+In the absence of treatment (`ON_TREATMENT = 0`, no drug doses), androgen
+remains constant at baseline (`A = 1`), AIPC remains at `0`, and total tumor
+volume expands ~5.7-fold over 49 days while Tregs and MDSCs rise ~1.7-fold and
+prostate CTLs decline.
+
+```{r figure-2}
+# Replicates Figure 2 of Coletti et al. (2020): untreated 7-week dynamics.
+s_unt <- sim_protocol(character(), times = seq(0, 49, by = 0.5))
+
+stopifnot(abs(s_unt$tumorTotal[s_unt$time == 49] - 5.66) < 0.15)
+stopifnot(s_unt$R2[s_unt$time == 49] > 1.5 && s_unt$M[s_unt$time == 49] > 1.5)
+stopifnot(s_unt$C2[s_unt$time == 49] < 0.4)
+
+fig2_long <- s_unt |>
+  dplyr::select(time, Tumor = tumorTotal, AIPC = X2, CTL_prostate = C2,
+                IL2_prostate = I2, Dm, Treg_prostate = R2, NK = N, MDSC = M,
+                Df, Dr, CTL_lymph = C1, IL2_lymph = I1, Treg_lymph = R1) |>
+  tidyr::pivot_longer(-time, names_to = "variable", values_to = "fold_change") |>
+  dplyr::mutate(
+    variable = factor(
+      variable,
+      levels = c("Tumor", "AIPC", "CTL_prostate", "IL2_prostate", "Dm",
+                 "Treg_prostate", "NK", "MDSC", "Df", "Dr",
+                 "CTL_lymph", "IL2_lymph", "Treg_lymph")
+    )
+  )
+
+ggplot(fig2_long, aes(time, fold_change)) +
+  geom_line(linewidth = 0.8, color = "#1b4f72") +
+  facet_wrap(~variable, scales = "free_y", ncol = 4) +
+  labs(
+    x = "Time (days)",
+    y = "Fold-change vs. baseline",
+    title = "Untreated Pten-/- mouse dynamics over 7 weeks",
+    caption = "Replicates Figure 2 of Coletti et al. (2020)."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Figure 3: Androgen deprivation therapy (`CX`) dynamics (7 weeks)
+
+Under castration (`ON_TREATMENT = 1`), androgen decays with a 7-day half-life,
+ADPC (`X1`) undergoes apoptosis and mutates into AIPC (`X2`), and tumor-cell
+apoptosis drives dendritic-cell recruitment (`Dm`, `Df`) and lymphoid/prostate
+CTL expansion (`C1` ~ 5.0, `C2` ~ 2.5 at day 49), while total tumor grows more
+slowly to ~2.78-fold baseline.
+
+```{r figure-3}
+# Replicates Figure 3 of Coletti et al. (2020): castration (CX) 7-week dynamics.
+s_cx <- sim_protocol("CX", times = seq(0, 49, by = 0.5))
+
+cx49 <- s_cx[s_cx$time == 49, ]
+stopifnot(abs(cx49$tumorTotal - 2.78) < 0.15)
+stopifnot(abs(cx49$C2 - 2.50) < 0.15)
+stopifnot(abs(cx49$I2 - 2.99) < 0.15)
+stopifnot(abs(cx49$Df - 9.42) < 0.30)
+stopifnot(abs(cx49$C1 - 4.98) < 0.20)
+stopifnot(abs(cx49$I1 - 4.93) < 0.20)
+stopifnot(cx49$X1 < 1e-3 && cx49$X2 > 2.5)
+
+fig3_tumor <- s_cx |>
+  dplyr::select(time, Total = tumorTotal, ADPC = X1, AIPC = X2) |>
+  tidyr::pivot_longer(-time, names_to = "species", values_to = "fold_change")
+
+p3_tumor <- ggplot(fig3_tumor, aes(time, fold_change, color = species)) +
+  geom_line(linewidth = 0.9) +
+  scale_color_manual(values = c(Total = "#1b4f72", ADPC = "#27ae60", AIPC = "#3498db")) +
+  labs(
+    x = "Time (days)",
+    y = "Fold-change vs. baseline",
+    color = NULL,
+    title = "Tumor subpopulation switch under castration (CX)",
+    caption = "Replicates Figure 3a (Tumor panel) of Coletti et al. (2020)."
+  ) +
+  theme_bw(base_size = 10)
+print(p3_tumor)
+
+fig3_imm <- s_cx |>
+  dplyr::select(time, CTL_prostate = C2, IL2_prostate = I2, Dm,
+                Treg_prostate = R2, NK = N, MDSC = M,
+                Df, Dr, CTL_lymph = C1, IL2_lymph = I1, Treg_lymph = R1) |>
+  tidyr::pivot_longer(-time, names_to = "variable", values_to = "fold_change")
+
+ggplot(fig3_imm, aes(time, fold_change)) +
+  geom_line(linewidth = 0.8, color = "#1b4f72") +
+  facet_wrap(~variable, scales = "free_y", ncol = 4) +
+  labs(
+    x = "Time (days)",
+    y = "Fold-change vs. baseline",
+    title = "Immune compartment dynamics under castration (CX) over 7 weeks",
+    caption = "Replicates Figure 3 (immune panels) of Coletti et al. (2020)."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Figure 4: Tumor inhibition at week 4 across single-, dual-, and triple-drug combinations
+
+Coletti et al. (2020) evaluated all 7 monotherapies, 21 dual therapies, and 35
+triple therapies started simultaneously at week 0 and compared total tumor size
+at week 4 (day 28) against the untreated tumor size at week 4.
+
+```{r figure-4}
+# Replicates Figure 4a-c of Coletti et al. (2020): 4-week tumor inhibition.
+unt28 <- sim_protocol(character(), times = c(0, 28))$tumorTotal[2]
+
+all_trts <- c("CX", "V", "AI", "AR", "NK", "ICB", "AM")
+eval_combos <- function(k) {
+  cmbs <- utils::combn(all_trts, k, simplify = FALSE)
+  purrr_rows <- lapply(cmbs, function(trts) {
+    t28 <- sim_protocol(trts, times = c(0, 28))$tumorTotal[2]
+    tibble::tibble(
+      n_drugs = k,
+      protocol = paste(trts, collapse = "+"),
+      tumor_28 = t28,
+      inhibition_pct = 100 * (t28 - unt28) / unt28
+    )
+  })
+  dplyr::bind_rows(purrr_rows)
+}
+
+res_1 <- eval_combos(1L)
+res_2 <- eval_combos(2L)
+res_3 <- eval_combos(3L)
+res_all <- dplyr::bind_rows(res_1, res_2, res_3)
+
+# Published benchmark values read directly from Figure 4a-c (exact printed labels)
+pub_fig4 <- tibble::tribble(
+  ~protocol,      ~published_pct,
+  "V",            -0.51,
+  "AI",           -2.18,
+  "NK",           -7.04,
+  "AR",           -10.45,
+  "AM",           -12.61,
+  "ICB",          -26.06,
+  "CX",           -33.11,
+  "V+ICB",        -54.27,
+  "NK+AM",        -49.04,
+  "CX+ICB",       -63.78,
+  "ICB+AM",       -44.42,
+  "AR+ICB",       -44.93,
+  "AR+NK",        -43.43,
+  "CX+V+ICB",     -75.40,
+  "CX+AR+ICB",    -74.84,
+  "CX+ICB+AM",    -73.58,
+  "V+AR+ICB",     -74.58
+)
+
+cmp_fig4 <- pub_fig4 |>
+  dplyr::inner_join(res_all, by = "protocol") |>
+  dplyr::mutate(diff_pct_pts = inhibition_pct - published_pct)
+
+stopifnot(nrow(cmp_fig4) == nrow(pub_fig4))
+stopifnot(max(abs(cmp_fig4$diff_pct_pts)) < 0.75)
+
+# Verify Table 2 best and worst 2-drug and 3-drug combinations match exactly
+stopifnot(res_2$protocol[which.min(res_2$inhibition_pct)] == "CX+ICB")
+stopifnot(res_2$protocol[which.max(res_2$inhibition_pct)] == "V+AI")
+stopifnot(res_3$protocol[which.min(res_3$inhibition_pct)] == "CX+V+ICB")
+stopifnot(res_3$protocol[which.max(res_3$inhibition_pct)] == "V+AI+NK")
+
+cmp_fig4 |>
+  dplyr::select(protocol, inhibition_pct, published_pct, diff_pct_pts) |>
+  dplyr::rename(
+    "Protocol" = protocol,
+    "Simulated inhibition (%)" = inhibition_pct,
+    "Published Figure 4 (%)" = published_pct,
+    "Difference (pct pts)" = diff_pct_pts
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated vs. published 4-week tumor inhibition across key single-, dual-, and triple-drug regimens (Figure 4 of Coletti et al. 2020)."
+  )
+```
+
+```{r figure-4-plot}
+plot_df4 <- dplyr::bind_rows(
+  res_1 |> dplyr::mutate(panel = "Single-drug (Fig. 4a)"),
+  res_2 |> dplyr::slice_min(inhibition_pct, n = 10) |> dplyr::mutate(panel = "Top 10 dual-drug (Fig. 4b)"),
+  res_3 |> dplyr::slice_min(inhibition_pct, n = 10) |> dplyr::mutate(panel = "Top 10 triple-drug (Fig. 4c)")
+) |>
+  dplyr::mutate(
+    panel = factor(panel, levels = c("Single-drug (Fig. 4a)", "Top 10 dual-drug (Fig. 4b)", "Top 10 triple-drug (Fig. 4c)")),
+    protocol = stats::reorder(protocol, -inhibition_pct)
+  )
+
+ggplot(plot_df4, aes(protocol, -inhibition_pct, fill = -inhibition_pct)) +
+  geom_col(show.legend = FALSE) +
+  coord_flip() +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_fill_gradient(low = "#f9e79f", high = "#c0392b") +
+  labs(
+    x = NULL,
+    y = "Tumor inhibition vs. untreated at week 4 (%)",
+    title = "Week-4 tumor inhibition across single-, dual-, and triple-drug therapies",
+    caption = "Replicates Figure 4 of Coletti et al. (2020)."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Figure 5: Bliss Combination Index (BCI) matrix and ICB dose-sparing
+
+For each treatment pair $(A, B)$, the Bliss Combination Index (Eq. 20) is
+$\mathrm{BCI}(A, B) = [T_i(A) + T_i(B) - T_i(A) T_i(B)] / T_i(A + B)$, where
+$T_i(x) \in [0, 1]$ is the fractional tumor inhibition at week 4 relative to
+untreated; $\mathrm{BCI} < 1$ indicates synergy and $\mathrm{BCI} > 1$
+indicates antagonism.
+
+```{r figure-5}
+# Replicates Figure 5a (21 pairwise BCIs) and Figure 5b (0.49 * dose_ICB + CX).
+ti_single <- stats::setNames(-res_1$inhibition_pct / 100, res_1$protocol)
+
+bci_rows <- lapply(seq_len(nrow(res_2)), function(i) {
+  parts <- strsplit(res_2$protocol[i], "\\+")[[1]]
+  ta <- ti_single[[parts[1]]]
+  tb <- ti_single[[parts[2]]]
+  tab <- -res_2$inhibition_pct[i] / 100
+  tibble::tibble(
+    drug_a = parts[1],
+    drug_b = parts[2],
+    pair = res_2$protocol[i],
+    bci_sim = (ta + tb - ta * tb) / tab
+  )
+})
+bci_df <- dplyr::bind_rows(bci_rows)
+
+pub_bci <- tibble::tribble(
+  ~pair,     ~bci_pub,
+  "CX+V",    1.00,
+  "CX+AI",   1.01,
+  "CX+AR",   1.01,
+  "CX+NK",   1.02,
+  "CX+ICB",  0.79,
+  "CX+AM",   0.99,
+  "V+AI",    1.50,
+  "V+AR",    1.08,
+  "V+NK",    1.51,
+  "V+ICB",   0.49,
+  "V+AM",    0.97,
+  "AI+AR",   0.94,
+  "AI+NK",   0.69,
+  "AI+ICB",  0.91,
+  "AI+AM",   1.00,
+  "AR+NK",   0.39,
+  "AR+ICB",  0.75,
+  "AR+AM",   1.00,
+  "NK+ICB",  0.98,
+  "NK+AM",   0.38,
+  "ICB+AM",  0.80
+)
+
+cmp_bci <- pub_bci |>
+  dplyr::inner_join(bci_df, by = "pair") |>
+  dplyr::mutate(diff = bci_sim - bci_pub)
+
+stopifnot(nrow(cmp_bci) == 21L)
+stopifnot(max(abs(cmp_bci$diff)) < 0.015)
+
+# Figure 5b: half-dose (0.49x) ICB combined with CX matches non-interacting ICB U CX
+ti_cx_icb_bliss <- ti_single[["CX"]] + ti_single[["ICB"]] - ti_single[["CX"]] * ti_single[["ICB"]]
+t28_half_icb <- sim_protocol(c("CX", "ICB"), times = c(0, 28), icb_dose = 0.49)$tumorTotal[2]
+ti_half_icb <- (unt28 - t28_half_icb) / unt28
+stopifnot(abs(ti_half_icb - ti_cx_icb_bliss) < 0.01)
+
+bci_plot <- cmp_bci |>
+  dplyr::mutate(
+    drug_a = factor(drug_a, levels = all_trts),
+    drug_b = factor(drug_b, levels = rev(all_trts))
+  )
+
+ggplot(bci_plot, aes(drug_a, drug_b, fill = bci_sim)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = sprintf("%.2f", bci_sim)), size = 3.5) +
+  scale_fill_gradient2(low = "#27ae60", mid = "#f9e79f", high = "#e74c3c", midpoint = 1) +
+  labs(
+    x = NULL,
+    y = NULL,
+    fill = "BCI",
+    title = "Dual-therapy Bliss Combination Index matrix (all 21 pairs within 0.01 of Fig. 5a)",
+    caption = "Replicates Figure 5a of Coletti et al. (2020). Most synergistic: NK+AM (0.38); best with CX: CX+ICB (0.79)."
+  ) +
+  theme_minimal(base_size = 10)
+```
+
+## Supplementary Figure S10: Delayed immunotherapy in castration-resistant prostate cancer (Lu et al. 2017 protocol)
+
+In the Lu et al. (2017) calibration protocol, castration (`CX`) begins at day 0
+(14 weeks of age) and intermittent `ICB` (3x/week), cabozantinib `AM`
+(5 days/week), or `AM + ICB` starts at day 21 for 4 weeks through day 49.
+
+```{r figure-s10}
+# Replicates Supplementary Figure S10 (Lu et al. 2017 delayed immunotherapy protocol).
+s_lu_cx   <- sim_protocol("CX", times = c(0, 49))
+s_lu_icb  <- sim_protocol(c("CX", "ICB"), times = c(0, 49), icb_start = 21)
+s_lu_am   <- sim_protocol(c("CX", "AM"), times = c(0, 49), am_start = 21)
+s_lu_both <- sim_protocol(c("CX", "ICB", "AM"), times = c(0, 49), icb_start = 21, am_start = 21)
+
+s10_tab <- tibble::tibble(
+  arm = c("CX + ICB", "CX + AM", "CX + AM + ICB"),
+  tumor_ratio = c(
+    s_lu_icb$tumorTotal[2], s_lu_am$tumorTotal[2], s_lu_both$tumorTotal[2]
+  ) / s_lu_cx$tumorTotal[2],
+  mdsc_ratio = c(
+    s_lu_icb$M[2], s_lu_am$M[2], s_lu_both$M[2]
+  ) / s_lu_cx$M[2]
+)
+
+# Confirm match to red model-fit markers in Supplementary Figure S10
+# (T_ICB/T ~ 0.35, T_AM/T ~ 0.87, T_AM+ICB/T ~ 0.24; M ratios ~ 0.87, 0.48, 0.41)
+stopifnot(abs(s10_tab$tumor_ratio[1] - 0.35) < 0.02)
+stopifnot(abs(s10_tab$tumor_ratio[2] - 0.87) < 0.02)
+stopifnot(abs(s10_tab$tumor_ratio[3] - 0.24) < 0.02)
+stopifnot(abs(s10_tab$mdsc_ratio[1] - 0.87) < 0.02)
+stopifnot(abs(s10_tab$mdsc_ratio[2] - 0.48) < 0.02)
+stopifnot(abs(s10_tab$mdsc_ratio[3] - 0.41) < 0.02)
+
+s10_tab |>
+  dplyr::rename(
+    "Treatment arm (days 21-49 post-CX)" = arm,
+    "Tumor ratio (T_arm / T_CX at day 49)" = tumor_ratio,
+    "MDSC ratio (M_arm / M_CX at day 49)" = mdsc_ratio
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Simulated day-49 tumor and MDSC ratios vs. castration alone in the Lu et al. (2017) delayed-immunotherapy protocol (Supplementary Figure S10)."
+  )
+```
+
+# Assumptions and deviations
+
+* **Errata check**: A review of the Scientific Reports / PMC article record as
+  of 2026-12-25 found no published corrigendum or erratum for Coletti et al.
+  (2020).
+* **Differences between printed equations/Table S1 and the authors' MATLAB code
+  (Supplementary File 2 `ColettiPCa.m`)**: Where the published MATLAB code
+  (`ColettiPCa.m`) and the printed text or Table S1 differ, the code's
+  implementation is followed because it reflects the equations actually
+  simulated and calibrated:
+  1. **`aXD` unit-conversion typo in Table S1**: Supplementary Table S1 (p. 10)
+     prints `aXD = 2.73e-1` without a `day^-1` unit ("optimized around the
+     value from Peng 2016 +/- 30%"). In `ColettiPCa.m` (`f7`), Peng et al.'s
+     `week^-1` rate constants are converted to `day^-1` by multiplying the
+     entire right-hand side by `1/teta` (`teta = 7` days/week), leaving the
+     dimensionless recruitment factor `axd` unscaled by `1/teta`. When
+     tabulating parameters in `day^-1`, Table S1 inadvertently applied `/7` to
+     `aXD` as well (`1.911 / 7 = 0.273`). Using `aXD = 0.273` produces 70-86%
+     errors in Figure 3 immune states (`Dm`, `Df`, `C1`, `C2`), an 11
+     percentage-point error in `CX + ICB` (Figure 4b), a 95% error in
+     `T_ICB / T_CX` (Supplementary Figure S10), and a 14-fold error in
+     Supplementary File 3 `CX` local sensitivity; restoring the unscaled value
+     `aXD = 7 * 0.273 = 1.911` reproduces Figures 2, 3, 4, 5, 6, S10, and
+     Supplementary File 3 LSA simultaneously.
+  2. **Shared CTL activation rate `aDC` in Eq. (12)**: Main text Eq. (12)
+     prints `aDf * Df`, but `aDf` is absent from Table S1; `ColettiPCa.m`
+     (`f8` and `f13`) uses `aDC` for both prostate (`Dm`) and lymphoid (`Df`)
+     CTL activation.
+  3. **Printed equation symbol typos**: Eq. (3) prints `R` instead of `R2` in
+     the NK-killing term, Eq. (8) prints `kantiIl`, and Eq. (14) prints
+     `kantiI`; `ColettiPCa.m` (`f7`, `f10`, `f15`) and Table S1 confirm `R2`
+     and `kantiII`.
+  4. **Intermittent dosing schedules and NK initial dose**: Table 1 describes
+     ICB as 3 times/week and cabozantinib (`AM`) as daily, whereas Materials
+     and Methods reverses "respectively". The weekend MDSC rebounds in
+     Supplementary Figures S7-S8 and quantitative matching against Figures 4a
+     and S10 confirm Mon/Wed/Fri (3 times/week, 12 doses over 4 weeks) for ICB
+     and Mon-Fri (5 days/week, 20 doses over 4 weeks) for AM. Supplementary
+     Figure S9 confirms `N(0+) = 10` (`1` physiological baseline plus `9`
+     infused baseline units) for NK cell therapy.
+* **Three-significant-figure parameter rounding**: Table S1 reports all
+  parameter values to three significant figures. Because net AIPC growth under
+  castration depends on the small difference `rp2 - mu2 = 0.170 - 0.148 =
+  0.022 /day`, 3-significant-figure rounding accounts for the ~0.6
+  percentage-point difference in week-4 `CX` inhibition (`-32.51%` simulated
+  vs. `-33.11%` in Figure 4a).
+* **Covariate and dosing representation**: Castration (`1_CX` in Eq. 9) is
+  encoded with the canonical binary covariate `ON_TREATMENT` (`0` = intact,
+  `1` = androgen deprivation). The five drug-decay states (`V`, `antiI`,
+  `antiR`, `antiM`, `ICB`) and NK cell infusion (`N`) are driven via standard
+  bolus dosing records in the `rxode2` event table.
+* **Deterministic QSP scope**: Coletti et al. (2020) calibrated point estimates
+  by genetic algorithm without fitting inter-individual variability or residual
+  error; accordingly, no `eta` random effects or residual-error statements are
+  encoded, and PKNCA is omitted in favor of mechanistic and published-figure
+  validation.

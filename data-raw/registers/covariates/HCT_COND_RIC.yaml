@@ -1,0 +1,33 @@
+names:
+- HCT_COND_RIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received reduced-intensity conditioning (RIC) chemotherapy
+  prior to allogeneic hematopoietic cell transplantation, 0 = subject received myeloablative
+  conditioning (MAC). Conditioning intensity is fixed per subject for the analysis
+  window (the conditioning regimen was completed before transplantation, before any
+  of the post-transplant tacrolimus PK observations). RIC regimens use lower-dose
+  chemotherapy / radiotherapy to preserve some host haematopoiesis and rely on graft-versus-tumour
+  effect for cytoreduction; MAC regimens deliver high-dose chemotherapy and / or total-body
+  irradiation that fully ablates host marrow.
+reference_category: 0 (myeloablative conditioning, MAC).
+source_aliases:
+- alias: RIC
+  note: '`RIC` (Dunlap 2025 NM-TRAN convention; binary 0 / 1) -- used directly in
+    `Dunlap_2025_tacrolimus.R`.'
+  from: bullet
+example_models: Dunlap_2025_tacrolimus.R
+notes: 'Conditioning regimen intensity has been reported to associate with post-transplant
+  tacrolimus apparent clearance, likely via gut / hepatic CYP3A activity, GVHD-related
+  inflammatory response, and post-transplant haematopoietic state. The paper-specific
+  definition of "RIC" follows the source publication''s own classification (e.g.,
+  Dunlap 2025 follows the institutional protocol at UNCMC, which pools non-myeloablative
+  conditioning regimens into the RIC category when assigning the binary indicator);
+  document the source paper''s RIC criteria in `covariateData[[HCT_COND_RIC]]$notes`.
+  When a future paper distinguishes a third intensity tier (non-myeloablative, NMA)
+  as a separate covariate level rather than pooling NMA into RIC, register a parallel
+  canonical (e.g. `HCT_COND_NMA`) instead of overloading `HCT_COND_RIC`. Scope: specific
+  because the column is meaningful only for allo-HCT recipients.'
+gloss: canonical for reduced-intensity conditioning regimen indicator
+section: Disease / treatment history

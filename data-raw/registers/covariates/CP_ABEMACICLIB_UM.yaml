@@ -1,0 +1,41 @@
+names:
+- CP_ABEMACICLIB_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Instantaneous total abemaciclib concentration in systemic plasma, supplied
+  directly as a time-varying covariate column rather than computed from a coupled
+  PK model. Serves as the input function ("forcing function") of a permeability-limited
+  CNS PBPK model: it drives delivery into the brain-blood compartment through the
+  cerebral-blood-flow term `Qbrain * (CP_ABEMACICLIB_UM - Cbb)` and is never depleted
+  by CNS uptake, so systemic and CNS pharmacokinetics are one-way coupled. Values
+  must be interpolated linearly between the supplied times. Units: equivalent to uM;
+  abemaciclib MW = 506.6 g/mol so 1 umol/L = 0.507 mg/L = 507 ng/mL.'
+source_aliases:
+- alias: Plasma1
+  note: '`Plasma1` (Wickramasinghe 2025 Table S2 input-file template; the paired sampling
+    times are the `Time1` column).'
+  from: bullet
+- alias: Cart
+  note: '`Cart` (Data S1 of the same paper, the arterial concentration symbol in the
+    brain-blood differential equation).'
+  from: bullet
+example_models: Wickramasinghe_2025_abemaciclib_cns_pbpk.R
+notes: 'Reference: enters linearly as the donor concentration of the cerebral blood
+  flow term. Reference peak: the population-mean profile of Wickramasinghe 2025 Table
+  S2, determined in glioblastoma patients on twice-daily oral abemaciclib, reaches
+  0.4191 umol/L (about 212 ng/mL) at 124.61 h with a median inter-peak interval of
+  11.4 h. Specific scope; abemaciclib-specific. Follows the established `CP_<drug>_<units>`
+  precedent (`CP_RIF_UM`, `CP_GDC_UM`, `CP_GLASDEGIB_NGML`, `CP_RITUXIMAB_UGML`),
+  using the full INN rather than an abbreviation. Distinct in role from the perpetrator-drug
+  members of the family (`CP_RIF_UM`, `CP_GDC_UM`), which enter a competitive-inhibition
+  denominator: this one is a physiological input function, so a downstream user who
+  substitutes their own profile changes the model''s driving exposure rather than
+  the strength of an interaction. The 9-CNS ODE system is linear and homogeneous in
+  concentration, so any self-consistent concentration unit may be used provided the
+  supplied plasma profile and the interpreted compartment outputs share it; umol/L
+  is the unit implied by the abemaciclib values in the Wickramasinghe 2025 template,
+  whose own figure axes are labelled only "Concentrations".'
+gloss: canonical for instantaneous abemaciclib plasma concentration as a time-varying
+  CNS-PBPK input function
+section: Receptor-binding ligand selection and pharmacological-chain inputs

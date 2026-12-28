@@ -1,0 +1,317 @@
+---
+title: "Acetaminophen (Holladay 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Acetaminophen (Holladay 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Holladay_2023_acetaminophen"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Holladay_2023_acetaminophen"))$description`
+* Article: <https://doi.org/10.1111/pan.14579> (open access, PMC10100048)
+
+# Population
+
+Holladay 2023 prospectively studied 30 children aged 2 to 6 years (median
+3.59 years, range 2.06 to 6.31) undergoing median sternotomy with
+cardiopulmonary bypass (CPB) at Nationwide Children's Hospital (NCT04278625):
+15 with cyanotic heart disease (Fontan palliation) and 15 with acyanotic
+disease (two-ventricle repair). Median weight was 14 kg (range 8.9 to 22.7 kg),
+median height 97.4 cm, and 14 of 30 (46.7%) were female (Table 1). After
+separation from CPB and modified ultrafiltration, each child received a single
+15 mg/kg intravenous acetaminophen dose over 15 to 20 minutes, followed by
+seven arterial plasma samples between 15 minutes and 6 hours (208
+concentrations in total; LLOQ 0.50 mg/L).
+
+The same information is available programmatically via
+`readModelDb("Holladay_2023_acetaminophen")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source in
+`inst/modeldb/specificDrugs/Holladay_2023_acetaminophen.R`. Final estimates
+come from Table 2; the model structure comes from the NM-TRAN code in
+Appendix S1.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` | log(15.3) L/h/70 kg | Table 2: CL = 15.3 |
+| `lq` | log(45.4) L/h/70 kg | Table 2: Q2 = 45.4 |
+| `lvc` | log(33.5) L/70 kg | Table 2: V1 = 33.5 |
+| `lvp` | log(32.1) L/70 kg | Table 2: V2 = 32.1 |
+| `e_wt_cl` | 0.75 (fixed) | Methods Eq. 1 (exponent 3/4 for clearances); Appendix S1 `FSZ_CL` |
+| `e_wt_vc` | 1 (fixed) | Methods Eq. 1 (exponent 1 for volumes); Appendix S1 `FSZ_V` |
+| `etalcl` | 0.049284 | Table 2 PPV 22.2% (omega^2 = 0.222^2) |
+| `etalq` | 0.050176 | Table 2 PPV 22.4% |
+| `etalvc` | 0.053824 | Table 2 PPV 23.2% |
+| `etalvp` | 0.047089 | Table 2 PPV 21.7% |
+| `addSd` | 0.152 mg/L | Table 2 RUVADD |
+| `propSd` | 0.071 | Table 2 RUVPROP = 7.1% |
+| `cl = exp(lcl + etalcl) * (WT/70)^0.75` (same for `q`); `vc`, `vp` linear in WT/70 | n/a | Methods Eqs. 1-2; Appendix S1 `$PK` |
+| `d/dt(central)`, `d/dt(peripheral1)` | n/a | Appendix S1 `$DES` (`DADT(1)`, `DADT(2)`) |
+| `Cc ~ add(addSd) + prop(propSd)` | n/a | Methods Eq. 4; Appendix S1 `$ERROR` `SD = SQRT(PROP^2 + ADD^2)` |
+
+# Virtual cohort
+
+The observed data are not public. A virtual cohort of 200 children is drawn
+with body weight log-normal around the Table 1 median of 14 kg (log-scale SD
+0.2), redrawn until every weight lies inside the observed 8.9 to 22.7 kg range.
+Each child receives 15 mg/kg over 15 minutes (0.25 h), the short end of the
+reported 15 to 20 minute infusion. Time is measured from the start of the
+infusion. The observation grid matches the protocol sampling windows and is
+extended to 24 h for the non-compartmental analysis.
+
+```{r cohort}
+set.seed(2023)
+rxode2::rxSetSeed(2023)
+
+n_sub <- 200
+draw_wt <- function(n) {
+  wt <- numeric(0)
+  while (length(wt) < n) {
+    w <- 14 * exp(rnorm(n, 0, 0.2))
+    wt <- c(wt, w[w >= 8.9 & w <= 22.7])
+  }
+  wt[seq_len(n)]
+}
+
+subjects <- tibble(
+  id = seq_len(n_sub),
+  treatment = "15 mg/kg IV over 15 min",
+  WT = draw_wt(n_sub)
+) |>
+  mutate(amt = 15 * WT)
+stopifnot(max(table(subjects$treatment)) <= 200)
+
+obs_times <- sort(unique(c(
+  0, 0.25, 0.33, 0.5, 0.67, 0.83, 1, 1.25, 1.5, 2, 3, 4, 5, 6, 8, 12, 16, 24
+)))
+
+dose_rows <- subjects |>
+  transmute(id, treatment, WT, time = 0, evid = 1, amt, dur = 0.25, cmt = "central")
+obs_rows <- subjects |>
+  select(id, treatment, WT) |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(evid = 0, amt = 0, dur = 0, cmt = "central")
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Holladay_2023_acetaminophen")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "WT"),
+  returnType = "data.frame"
+)
+```
+
+# Replicate published figures
+
+## Figure 1 and Figure 2: concentration-time profiles
+
+Figure 1 shows the observed concentrations of all 30 children over 6 hours:
+roughly 13 to 28 mg/L at the first sample after the infusion, 7 to 12 mg/L at
+1 hour, and 1.2 to 4.7 mg/L at 6 hours. The plot below shows the median and the
+5th to 95th percentile band of the simulated individual predictions (no
+residual error) over the same window.
+
+```{r figure-1}
+sim |>
+  filter(time > 0, time <= 6) |>
+  group_by(time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = median(Cc),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  labs(
+    x = "Time (h)",
+    y = "Acetaminophen concentration (mg/L)",
+    caption = "Simulated median and 90% interval, 200 virtual children; compare Figure 1 of Holladay 2023."
+  )
+```
+
+The right-hand panel of Figure 2 (the prediction-corrected VPC) shows the median
+of the prediction-corrected observations. Its points were read off the figure
+by the maintainers and are compared below with the typical-value profile of a
+14 kg child (the cohort median weight) given 210 mg over 15 minutes. The first
+bin (end of infusion, where the concentration changes fastest and the
+prediction correction is largest) and the bin at about 2.3 h (a step in the
+plotted median between two adjacent bins) are not used.
+
+```{r figure-2}
+fig2 <- tibble::tribble(
+  ~time, ~median_obs,
+  0.5, 15.0,
+  1.0, 10.3,
+  1.4, 8.5,
+  2.0, 6.8,
+  4.0, 3.5,
+  6.0, 2.0
+)
+
+ev_typ <- bind_rows(
+  tibble(id = 1, time = 0, evid = 1, amt = 210, dur = 0.25, cmt = "central", WT = 14),
+  tibble(id = 1, time = sort(unique(c(seq(0, 6, by = 0.05), fig2$time))), evid = 0, amt = 0, dur = 0, cmt = "central", WT = 14)
+) |>
+  arrange(time, desc(evid))
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), events = ev_typ, returnType = "data.frame")
+
+fig2_cmp <- fig2 |>
+  left_join(select(typ, time, Cc), by = "time") |>
+  mutate(pct_diff = 100 * (Cc - median_obs) / median_obs)
+
+ggplot(filter(typ, time > 0), aes(time, Cc)) +
+  geom_line(colour = "red") +
+  geom_point(data = fig2, aes(time, median_obs)) +
+  labs(
+    x = "Time (h)",
+    y = "Acetaminophen concentration (mg/L)",
+    caption = "Red: typical-value prediction, 14 kg child. Points: Figure 2 (right) median, read off the figure."
+  )
+
+fig2_cmp |>
+  mutate(Cc = signif(Cc, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Figure 2 median (mg/L)" = median_obs,
+    "Typical value (mg/L)" = Cc,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+
+# The points are read off a small figure (about +/-0.3 mg/L) and are medians
+# of prediction-corrected observations, not a typical-value curve, so the
+# tolerance is loose. A mis-transcribed CL, V1 or dose unit moves several
+# points by 30% or more.
+stopifnot(
+  abs(median(fig2_cmp$pct_diff)) < 10,
+  max(abs(fig2_cmp$pct_diff)) < 20
+)
+```
+
+# PKNCA validation
+
+Holladay 2023 reports no non-compartmental results. PKNCA is run on the
+virtual cohort to give the exposure implied by the model and to check that
+the simulated AUC from 0 to infinity equals dose divided by each child's own
+clearance.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  events |> filter(evid == 1) |> select(id, time, amt, treatment),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res)
+
+nca_tab |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(
+    median = signif(median(PPORRES, na.rm = TRUE), 3),
+    p05 = signif(quantile(PPORRES, 0.05, na.rm = TRUE), 3),
+    p95 = signif(quantile(PPORRES, 0.95, na.rm = TRUE), 3),
+    .groups = "drop"
+  ) |>
+  mutate(PPTESTCD = recode(
+    PPTESTCD,
+    cmax = "Cmax (mg/L)", tmax = "Tmax (h)",
+    aucinf.obs = "AUC0-inf (mg*h/L)", half.life = "Terminal t1/2 (h)"
+  )) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "NCA parameter" = PPTESTCD,
+    "Median" = median,
+    "5th percentile" = p05,
+    "95th percentile" = p95
+  ) |>
+  knitr::kable()
+
+# AUC0-inf * individual CL must recover the dose. Trapezoid and
+# lambda-z extrapolation error on the sampling grid is about 1%, so the
+# bounds leave room for subjects with a slow terminal phase.
+auc_chk <- nca_tab |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(id, aucinf = PPORRES) |>
+  left_join(
+    sim |> group_by(id) |> summarise(cl = first(cl), .groups = "drop"),
+    by = "id"
+  ) |>
+  left_join(select(subjects, id, amt), by = "id") |>
+  mutate(ratio = aucinf * cl / amt)
+summary(auc_chk$ratio)
+stopifnot(
+  abs(median(auc_chk$ratio) - 1) < 0.05,
+  quantile(abs(auc_chk$ratio - 1), 0.9) < 0.1
+)
+```
+
+For a typical 14 kg child, CL is `r signif(15.3 * (14 / 70)^0.75, 3)`
+L/h and the steady-state volume (V1 + V2) is `r signif((33.5 + 32.1) * 14 / 70, 3)`
+L (0.94 L/kg).
+
+# Assumptions and deviations
+
+* **Final model.** Table 3 lists the allometric 2-compartment model (OBJ
+  166.985) and three variants adding a cyanosis factor on clearance, volume, or
+  both. None reduced the OBJ significantly (Results), and Table 2 lists no
+  cyanosis factor, so the packaged model is the allometric model without one.
+  The cyanosis indicator is recorded in `covariatesDataExcluded`.
+* **Appendix S1 values are initial estimates.** The NM-TRAN code carries the
+  cyanosis factors and `$THETA` / `$OMEGA` values (for example CL 16.3, V1 34.7)
+  that differ from Table 2; it is used for the structure only, and every value
+  comes from Table 2.
+* **Diagonal IIV.** Appendix S1 estimates a 4 x 4 `$OMEGA BLOCK` on CL, V1, Q2
+  and V2, but the paper reports only the variances (Table 2 PPV%) and no final
+  covariances. The off-diagonal values in Appendix S1 are initial estimates, so
+  the packaged model has a diagonal IIV matrix. Simulated between-subject
+  spread in derived quantities (such as AUC) may therefore differ from the
+  study's.
+* **PPV% to variance.** The Methods state that the CV% is the square root of
+  the variance estimate, so omega^2 = (PPV%/100)^2. The Table 2 footnote's
+  "PPV% = variance of the population parameter" is read as shorthand for this.
+* **Residual error.** Eq. 4 includes a between-subject random effect on the
+  residual SD; the Results state its variance was fixed at 0 in the final model
+  (Table 2 "0 FIX"), so it is omitted. The remaining error is the
+  variance-sum combination of an additive and a proportional term, which is
+  nlmixr2's default `add() + prop()` form.
+* **Abstract typo.** The abstract gives the V2 confidence interval as
+  25.9-38.8, which is also the value it prints for V1; Table 2 gives
+  24.6-42.2 for V1 and 25.9-38.8 for V2. Interval values are not used by the
+  model.
+* **Infusion timing.** The infusion lasted 15 to 20 minutes; the simulations
+  use 15 minutes, with time measured from the start of the infusion, matching
+  the first observations at about 0.25 h in Figure 1.
+* **Virtual cohort.** Weight only; the model has no other covariates. The
+  distribution is centred on the Table 1 median and limited to its range; the
+  shape of the observed distribution (Figure S1) is not reproduced.

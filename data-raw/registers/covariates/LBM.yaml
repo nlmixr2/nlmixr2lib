@@ -1,0 +1,36 @@
+names:
+- LBM
+type: continuous
+scope: general
+units: kg
+description: Lean body mass.
+source_aliases:
+- alias: LBW
+  note: '`LBW` (lean body weight) -- synonym; same biological quantity (total body
+    weight minus body fat). Hemophilia popPK literature typically uses `LBW` (Hume
+    or James formula) where mAb / general literature uses `LBM`. Used in `Garmann_2017_BAY81_8973.R`
+    (reference 51.1 kg) and `Li_2023_TQB3203.R` (reference 49.53 kg).'
+  from: bullet
+example_models:
+- Kyhl_2016_nalmefene.R
+- Garmann_2017_BAY81_8973.R
+- Schoemaker_2017_brivaracetam.R
+- Lee_2025_levofloxacin.R
+- Li_2023_TQB3203.R
+- Yu_2020_inotersen.R
+- Huygens_2024_antiSarsCov2IgG.R
+- Aoyama_2017_meloxicam.R
+- Shah_2019_factorviii.R
+- AnlikerOrt_2023_ACT10146470.R
+notes: The body-composition formula varies by source paper (James, Boer, Hume) and
+  materially changes the value at a given weight and height; record the formula the
+  source used in `covariateData[[LBM]]$notes`. The James formulae are `LBM (female)
+  = 1.07 * TBW - 148 * (TBW / height)^2` and `LBM (male) = 1.1 * TBW - 128 * (TBW
+  / height)^2`, with TBW in kg and height in cm. When a paper reports LBM/LBW without
+  naming the formula (as in `Li_2023_TQB3203.R`), say so explicitly in the per-model
+  notes and record the cohort median and range so a downstream user can check that
+  whatever formula they apply reproduces the source distribution -- the formulae differ
+  by several kg at a given height and weight, which directly rescales any median-normalized
+  power effect.
+gloss: canonical for lean body mass
+section: Demographics

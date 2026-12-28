@@ -1,0 +1,21 @@
+names:
+- lamt_fo
+type: log-transformed-pk
+role: Log of the maximum amount of a dose (dose units) absorbed by the first-order
+  arm of a parallel zero-/first-order absorption model. Inside `model` the bare `amt_fo`
+  sets the first-order fraction `ffo = min(1, amt_fo / dose)`; the remaining `1 -
+  ffo` of the bioavailable dose enters central zero-order (usually at a rate `r1`).
+  Small doses are therefore absorbed entirely first-order and only the excess over
+  `amt_fo` is zero-order.
+source_aliases:
+- alias: AK1
+  note: '`AK1` -- Wojciechowski 2022 Table 2 (''AK1, mg'') and Online Resource 2 (`POPAK1`,
+    `POPFK1 = POPAK1/DOSE`, capped at 1).'
+  from: bullet
+example_models: Wojciechowski_2022_abrocitinib.R
+notes: 'An amount, not a fraction: distinct from `logitffo` / `lffo` (a dose-independent
+  fraction to the first-order site), `ld1` / `ld2` (zero-order durations) and `lr1`
+  (zero-order rate). Needs the per-administration dose as a covariate column because
+  the split is evaluated at the dose.'
+gloss: canonical log-transformed first-order absorbed-amount cap
+section: Log-transformed structural PK parameters

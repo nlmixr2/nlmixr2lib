@@ -1,0 +1,16 @@
+names:
+- lktr_depot2
+- ktr_depot2
+type: paper-named-param
+role: First-order rate constant (1 / time) governing the absorption transit chain
+  originating from a second parallel depot compartment `depot2` (distinct from `depot`,
+  which uses `lktr` / `ktr`), when a multi-formulation model assigns separate absorption
+  transit chains to two independent dosing compartments. Log-transformed in `ini()`
+  as `lktr_depot2`, bare inside `model()` as `ktr_depot2`. Exact parallel to `lka_depot2`
+  / `ka_depot2`.
+example_models: Chen_2023_posaconazole.R
+notes: Ratified 2026-12-19 alongside `Chen_2023_posaconazole.R`. Distinct from `lktr_slow`
+  / `lktr_fast`, which name speed-ordered parallel release fractions of a single formulation
+  rather than two distinct dosing compartments (`depot` and `depot2`).
+gloss: canonical transit rate constant of a second parallel depot
+section: Paper-named mechanistic parameters

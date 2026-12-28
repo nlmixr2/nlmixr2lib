@@ -1,0 +1,22 @@
+names:
+- CONC_DAPT_NM
+type: continuous
+scope: specific
+units: nM
+description: Applied (time-invariant) concentration of the gamma-secretase inhibitor
+  DAPT in the medium of an in-vitro cell culture, supplied as an exogenous covariate
+  that inhibits gamma-secretase cleavage of the APP C-terminal fragments C83 and C99.
+  Applied experimental concentration in the in-vitro matrix; distinct from a state-derived
+  plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+example_models:
+- Ortega_2013_dapt_hekappwt_invitro.R
+- Ortega_2013_dapt_hekappswe_invitro.R
+notes: 'Reference: enters the mixed-inhibition gamma-secretase rate laws `Vm / (1
+  + X/Kic)` and `(1 + X/Kiu) / (1 + X/Kic)` of Ortega 2013 Table 2 as `X`; set to
+  0 for the drug-free control incubation that defines the A-beta reference level.
+  Specific scope because the value is bound to DAPT and to the in-vitro culture design.
+  Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (nM
+  siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`, `CONC_DPH111122_NM`, `CONC_SEMAGACESTAT_NM`).'
+gloss: canonical for static in-vitro DAPT concentration driving a gamma-secretase
+  inhibition model
+section: Drug exposure metrics

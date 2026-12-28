@@ -1,0 +1,16 @@
+names:
+- formoterol
+role: Formoterol drug-name suffix for fixed-dose-combination models in which neither
+  agent is the parent, covering its inhalation depots (`depot_lung_formoterol`, `depot_oral_formoterol`),
+  its PK compartment `central_formoterol`, its concentration `Cc_formoterol` and the
+  associated parameters (`lka_lung_formoterol`, `lka_oral_formoterol`, `lfdepot_lung_formoterol`,
+  `lcl_formoterol`, `lvc_formoterol`, `propSd_formoterol`).
+source_aliases:
+- alias: FMT
+  note: '`FMT` -- Back 2020 Figure 2 and Methods 2.3.1 (`C_lung^FMT`).'
+  from: bullet
+example_models: Back_2020_budesonide_formoterol.R
+notes: Full INN name (lowercase), matching the `budesonide` sibling. Ratified by the
+  maintainers 2026-12-07. A formoterol-only model keeps the bare canonical names.
+gloss: canonical formoterol sibling-drug suffix
+section: K-PD virtual drug compartments

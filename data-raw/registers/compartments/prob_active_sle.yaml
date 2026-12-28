@@ -1,0 +1,21 @@
+names:
+- prob_active_sle
+role: 'Probability (0..1) that a patient with systemic lupus erythematosus has active
+  disease, defined by an SLE Disease Activity Index (SLEDAI) score at or above a cut-off
+  at the (landmark) assessment. The cut-off is part of the definition and is recorded
+  per model: SLEDAI >= 6 in the Chen 2020 models, SLEDAI > 6 in `Zahr_2021_hydroxychloroquine.R`.'
+example_models:
+- Chen_2020_mycophenolic_acid_active_sle_auc.R
+- Chen_2020_mycophenolic_acid_active_sle_ctrough.R
+- Zahr_2021_hydroxychloroquine.R
+notes: A per-subject probability in `[0, 1]` from a binomial logistic regression;
+  follows the `prob_<endpoint>` output shape validated by `conv$probOutputRegex`.
+  Oriented towards ACTIVE disease, so it falls as exposure rises; the complement is
+  the probability of disease control that Chen 2020 Table 3 calls "probability of
+  efficacy". The models expose it with a small placeholder additive residual so the
+  nlmixr2 observation machinery accepts the model; the source likelihood is Bernoulli.
+  Distinct from `prob_sri` (a response composite, not a disease-activity state) and
+  from the score covariate `SCORE_SLEDAI`. A model using another SLEDAI cut-off reuses
+  this name and states the cut-off in its own description.
+gloss: canonical probability of active systemic lupus erythematosus output
+section: Paper-specific PD-endpoint output states

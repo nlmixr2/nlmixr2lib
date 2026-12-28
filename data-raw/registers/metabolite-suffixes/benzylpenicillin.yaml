@@ -1,0 +1,7 @@
+names:
+- benzylpenicillin
+role: Benzylpenicillin (penicillin G) as a non-parent analyte in a multi-drug model
+  (`central_benzylpenicillin`, `peripheral1_benzylpenicillin`, `Cc_benzylpenicillin`).
+example_models: Favie_2020_neonatalHypothermia.R
+gloss: canonical benzylpenicillin sibling-drug suffix
+section: Pooled multi-drug neonatal PK sibling-drug suffixes (Favie 2020)

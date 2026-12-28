@@ -85,7 +85,7 @@ May_2025_potravitug <- function() {
     lv_kidney <- fixed(log(0.005)); label("Kidney interstitial space volume VKIS (L)") # Table S1 row VKIS = 0.005 L (Shah and Betts 2012)
     lthalf_ab <- log(31.4); label("Potravitug catabolic half-life, all compartments (day)") # Table S1 row Potravitug t1/2 = 31.4 d, fit to clinical data
     ltdist_ab <- log(52.4); label("Potravitug inter-compartmental distribution half-life Tdist (h)") # Table S1 row Tdist Potravitug = 52.4 (unit not printed; hours, see vignette)
-    lpdist_ab <- log(0.441); label("Potravitug tissue:blood partition coefficient Pdist (unitless)") # Table S1 row Pdist Potravitug = 0.441, fit to clinical data
+    lpc_tissue_ab <- log(0.441); label("Potravitug tissue:blood partition coefficient Pdist (unitless)") # Table S1 row Pdist Potravitug = 0.441, fit to clinical data
 
     # VP1 (BKPyV major capsid protein) baseline and turnover
     vp1_per_virion <- fixed(360); label("VP1 copies per BKPyV particle (count)") # Table S1 row VP1 per virus = 360 (Stehle 1996)
@@ -119,7 +119,7 @@ May_2025_potravitug <- function() {
     # rate constants; at equilibrium C_j / C_i = Pdist and k_ij + k_ji =
     # ln2/Tdist. The same Pdist and Tdist apply to peripheral and kidney.
     tdist <- exp(ltdist_ab)
-    pdist <- exp(lpdist_ab)
+    pdist <- exp(lpc_tissue_ab)
     k_cp <- log(2) / tdist * pdist / (pdist + vc / vp)
     k_pc <- log(2) / tdist / (1 + pdist * vp / vc)
     k_ck <- log(2) / tdist * pdist / (pdist + vc / v_kidney)
