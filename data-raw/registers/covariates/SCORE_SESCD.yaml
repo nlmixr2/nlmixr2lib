@@ -1,0 +1,35 @@
+names:
+- SCORE_SESCD
+type: continuous
+scope: general
+units: (score)
+description: 'Simple Endoscopic Score for Crohn''s Disease (SES-CD), the standardised
+  ileocolonoscopic severity instrument. Four variables (ulcer size, ulcerated surface,
+  affected surface, presence of narrowing) are each scored 0-3 in each of five bowel
+  segments, giving a total of 0-56. Higher values indicate more severe endoscopic
+  disease. Baseline value unless a model states otherwise. Defined only for patients
+  with a CD diagnosis; set to the reference value (or gate via the indicator) for
+  UC patients. Units: 0-56.'
+example_models:
+- Moein_2025_etrolizumab.R
+- Moein_2025_etrolizumab_induction_endorem.R
+- Moein_2025_etrolizumab_maintenance_endorem.R
+notes: 'Reference: a continuous regressor. Both centred-exponential forms `exp(theta
+  * (SCORE_SESCD - ref))` and power scaling `(SCORE_SESCD / ref)^exponent` occur;
+  reproduce the source form exactly, because the intercept or typical value absorbs
+  the centring. Reference 12 used in Moein 2025 (the CD baseline median in that pooled
+  analysis, and the value UC subjects are assigned so the effect cancels). The endoscopic
+  counterpart of the symptom-based `SCORE_CDAI`, and the CD analogue of the UC endoscopic
+  instrument `SCORE_MAYO_E`; a paper reporting both SES-CD and CDAI is reporting two
+  genuinely different constructs (objective mucosal damage versus patient-reported
+  activity) and both belong in the model that retained them. Mutually exclusive with
+  `SCORE_MAYO_E` in pooled UC+CD populations: each patient has exactly one endoscopic
+  score. Gate via the `IBD_CD` indicator when pooling, or -- as Moein 2025 does --
+  assign UC subjects the reference value so a centred effect cancels identically.
+  Where a model''s covariate-effect percentiles are computed over CD patients only
+  (Moein 2025 Figure 1), record that in the per-model `covariateData[[SCORE_SESCD]]$notes`,
+  because the covariate''s distribution is not the pooled one. Ratified canonically
+  by the maintainers on 2026-09-11 alongside the Moein 2025 etrolizumab extraction
+  as a well-formed member of the already-populated `SCORE_<instrument>` family.'
+gloss: canonical for Simple Endoscopic Score for Crohn's Disease
+section: Inflammatory-bowel-disease disease-activity covariates

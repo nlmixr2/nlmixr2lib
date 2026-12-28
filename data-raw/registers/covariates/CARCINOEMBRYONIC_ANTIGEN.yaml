@@ -1,0 +1,31 @@
+names:
+- CARCINOEMBRYONIC_ANTIGEN
+type: continuous
+scope: general
+units: ng/mL
+description: Circulating (serum or plasma) carcinoembryonic antigen concentration,
+  usually at baseline. CEA is the shed form of the CEACAM5 tumour antigen and a tumour-burden
+  marker in colorectal, lung and gastric cancer; for CEACAM5-targeted biologics it
+  can act as a soluble antigen sink.
+source_aliases:
+- alias: LOGSHED
+  note: '`LOGSHED` -- Cerou 2026 Table S2 (''LOG10 value of circulating CEA (pg/mL)'');
+    supply the concentration in ng/mL and form `log10(CARCINOEMBRYONIC_ANTIGEN * 1000)`
+    inside `model()`.'
+  from: bullet
+- alias: CEA
+  note: '`CEA` (tumour-marker sense) -- Cerou 2026 Data S2 covariate column (ng/mL).
+    Not a usable short name here: the bare token `CEA` is already the source alias
+    of `CONC_CIBISATAMAB_NM`, the cibisatamab (CEA T-cell bispecific) concentration
+    of `Sanchez_2023_ro7122290_invitro.R`.'
+  from: bullet
+example_models: Cerou_2026_tusamitamab_poppk.R
+notes: 'Reference: the source transform must be reproduced exactly. Reference values
+  observed: 56.53 ng/mL (Cerou 2026 Phase I median, entering as `log10(CARCINOEMBRYONIC_ANTIGEN
+  * 1000) - 4.752`, i.e. log10 of the concentration in pg/mL centred on log10(56530)).
+  Stored in the clinical unit ng/mL; a model that uses a log or pg/mL form converts
+  inline rather than carrying the transform or unit in the column name. Spelled out,
+  like `BICARBONATE`, `PARATHYROID_HORMONE` and `SEX_HORMONE_BINDING_GLOBULIN`, which
+  also avoids the existing `CEA` alias.'
+gloss: canonical for circulating carcinoembryonic antigen (CEA, CEACAM5) concentration
+section: Laboratory / disease-activity

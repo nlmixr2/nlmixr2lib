@@ -1,0 +1,19 @@
+names:
+- brain_ecf
+role: 'Brain parenchymal extracellular fluid (interstitial fluid surrounding brain
+  cells) in systems-based PK (SBPK) and mechanistic brain-distribution models that
+  distinguish brain parenchymal ECF from CSF as separate mass-balance compartments.
+  Drug enters via passive and / or transporter-mediated clearance from plasma and
+  flows toward the CSF ventricular system at the physiological brain-ECF flow rate
+  `Q_ECF` (rat: ~0.2 uL/min).'
+example_models: Westerhout_2013_quinidine.R
+notes: Distinct from `brain_csf` (the cerebrospinal-fluid compartment) and from the
+  bare `ecf` (the general brain / tumor extracellular-fluid compartment used by simpler
+  microdialysis models without an explicit CSF compartment, e.g., `Campagne_2019_cyclophosphamide_mouse.R`).
+  Pre-2026-06-24 `brain_ecf` was a deprecated alias of `brain_csf`; the maintainers
+  restored the name 2026-06-24 under the role-based `brain_<region>` namespace so
+  SBPK papers that distinguish parenchymal ECF from CSF can encode both. Existing
+  pre-2026-06-24 models using `brain_csf` for the parenchymal extracellular compartment
+  (e.g., Syvanen 2012) are NOT retrofitted.
+gloss: canonical brain parenchymal extracellular-fluid compartment
+section: Brain-region namespace

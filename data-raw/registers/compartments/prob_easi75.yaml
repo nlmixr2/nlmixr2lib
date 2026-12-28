@@ -1,0 +1,38 @@
+names:
+- prob_easi75
+role: 'Probability that an atopic-dermatitis patient achieves EASI-75, i.e. at least
+  a 75% reduction from that patient''s own baseline in the Eczema Area and Severity
+  Index, the primary efficacy criterion of essentially every moderate-to-severe AD
+  trial. Unlike the `prob_asas20` / `prob_asas40` pair this output is genuinely LONGITUDINAL:
+  the founding model describes how the responder rate rises from approximately zero
+  at randomisation to a plateau over the double-blind period, with Weeks 12 and 16
+  the conventional read-out visits.'
+source_aliases:
+- alias: P_ij
+  note: '`P_ij` -- `Serrano_2026_atopicDermatitis_placebo_mbma.R` (Serrano 2026 Methods
+    2.4: "P_ij is the probability of achieving EASI-75 response").'
+  from: header
+example_models:
+- Serrano_2026_atopicDermatitis_placebo_mbma.R
+- Mohamed_2021_upadacitinib_easi75.R
+- FDA_2022_upadacitinib_easi75.R
+notes: 'A probability output in `[0, 1]`, not a concentration or an amount. Follows
+  the `prob_<endpoint>` output-naming shape founded by `prob_roc`, with the 75% threshold
+  carried in the name in the manner of `prob_seizure50` and `prob_hivrna_lt50`. **The
+  threshold is load-bearing**: AD trials routinely also report EASI-50 and EASI-90,
+  and a model fitted to one of those is a different endpoint that should register
+  a sibling canonical (`prob_easi50`, `prob_easi90`) rather than overload this one
+  -- Serrano 2026''s own Discussion proposes exactly such a joint EASI-50 / 75 / 90
+  model as future work. **Distinct from the covariate `SCORE_EASI`**, which is the
+  EASI score itself on its 0-72 scale; this output is a responder probability derived
+  from a 75% relative reduction in that score, so a model carrying both is normal
+  (the founding model uses arm-mean `SCORE_EASI` as a covariate on `prob_easi75`).
+  The grain is per-model and must be documented: the founding model is an MBMA whose
+  output is a STUDY-ARM proportion, whereas a subject-level exposure-response extraction
+  would expose the same name as an individual response probability. The founding model
+  exposes the output with a small placeholder additive residual so the nlmixr2 likelihood
+  machinery accepts the forward-simulation model; the source''s own residual is the
+  binomial sampling variance of an arm proportion, `P*(1-P)/N`, which depends on arm
+  size and so cannot be carried in `ini()`.'
+gloss: canonical EASI-75 response probability output
+section: Paper-specific PD-endpoint output states

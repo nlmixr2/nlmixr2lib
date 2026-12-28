@@ -1,0 +1,10 @@
+names:
+- tnf
+role: TNF-alpha indirect-response state (pg/mL) with LPS-stimulated zero-order production
+  inhibited log-linearly by baicalein, and first-order elimination; drives the downstream
+  IL-6 and iNOS responses via delay states.
+example_models:
+- Xiang_2018_baicalein.R
+- Swierczek_2023_dexamethasone.R
+gloss: canonical TNF-alpha indirect-response state
+section: Inflammatory-mediator PD states

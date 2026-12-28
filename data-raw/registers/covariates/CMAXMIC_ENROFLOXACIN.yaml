@@ -1,0 +1,16 @@
+names:
+- CMAXMIC_ENROFLOXACIN
+type: continuous
+scope: specific
+units: (unitless)
+description: 'Enrofloxacin PK/PD index formed as the peak concentration divided by
+  the MIC of the challenge isolate, supplied to an antibacterial inhibitory sigmoid
+  Emax PK/PD-index model as an ALREADY-FORMED RATIO. Member of the `CMAXMIC_<DRUG>`
+  family founded by `CMAXMIC_CEFQ`; see that entry and `AUCMIC_TYLO` for the ratio-versus-split
+  rule. Units: a concentration divided by a concentration.'
+example_models: Wei_2023_enrofloxacin_cmaxmic.R
+notes: 'Reference: set to 0 for the drug-free growth control so the sigmoid term vanishes
+  and the predicted change reduces to the zero-exposure value `e0`. Specific scope
+  -- enrofloxacin-specific. Ratio-carrying rationale as for `AUCMIC_ENROFLOXACIN`.'
+gloss: canonical for the enrofloxacin Cmax/MIC PK/PD index, carried as a ratio
+section: Drug exposure metrics

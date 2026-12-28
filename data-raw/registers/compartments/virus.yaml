@@ -1,0 +1,14 @@
+names:
+- virus
+role: Free-virus / virion pool (Neumann state V); produced by productively-infected
+  cells (drug-inhibited via the combination antiviral effect) and cleared first-order;
+  the log10 of this state is the viral-load output.
+example_models:
+- Wang_2018_daclatasvir_asunaprevir.R
+- Kim_2024_islatravir.R
+- Rong_2010_telaprevir.R
+- Chen_2026_oncolyticVirotherapy_alleeGompertz.R
+- Chen_2026_oncolyticVirotherapy_alleeLogistic.R
+- Cody_2023_nogapendekinAlfaInbakicept_monkey.R
+gloss: canonical free-virus / virion pool
+section: Radiation tumor-growth-inhibition states

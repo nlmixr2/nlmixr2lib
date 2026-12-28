@@ -1,0 +1,23 @@
+names:
+- CPAPILLA_TUBULAR_IOPAMIDOL_HU
+type: continuous
+scope: specific
+units: HU
+description: 'Tubular-transit component of the CT enhancement in a renal-papilla region
+  of interest (the strip of parenchyma where filtrate outflow converges) during dynamic
+  contrast-enhanced CT after an iopamidol bolus: the papilla enhancement above baseline
+  minus its vascular (perfusion) component. Supplied as a time-varying covariate column;
+  it is the measured contrast output function that drives tubular outflow in a renal
+  tracer-kinetic model. Units: Hounsfield units above the pre-contrast baseline.'
+example_models: Jiang_2019_iopamidol.R
+notes: 'Reference: used as a time-varying regressor declared `linear(CPAPILLA_TUBULAR_IOPAMIDOL_HU)`;
+  0 until filtered contrast reaches the papilla. Specific scope. Named in the tissue-matrix
+  pattern `C<TISSUE>_<DRUG>_<UNITS>` of `CHEART_TETRAHYDROCANNABINOL_UM`, with a `_TUBULAR`
+  qualifier because only one component of the papilla signal is used. It is a derived
+  quantity: the founding paper fits the perfusion component of the papilla curve with
+  the vascular equation over the early phase and subtracts it, without tabulating
+  the fitted perfusion parameters, so the decomposition must be repeated by the user
+  (the founding model''s vignette documents one reconstruction).'
+gloss: canonical for the tubular-transit (filtration) component of the renal-papilla
+  CT enhancement after an iopamidol bolus
+section: Receptor-binding ligand selection and pharmacological-chain inputs
