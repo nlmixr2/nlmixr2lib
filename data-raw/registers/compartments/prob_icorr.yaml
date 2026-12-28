@@ -1,0 +1,22 @@
+names:
+- prob_icorr
+role: Probability (0..1) that a patient achieves an intracranial objective response
+  -- a complete or partial response of central-nervous-system lesions, scored by independent
+  central review -- in a static landmark exposure-efficacy logistic model.
+example_models:
+- Chen_2021_lorlatinib_icorr.R
+- Gupta_2022_brigatinib_iorr.R
+- Gupta_2020_brigatinib_iorr.R
+- Gupta_2020_brigatinib_iorr_eot.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Distinct
+  from `prob_orr_central` and `prob_orr_investigator`**, which score whole-body RECIST
+  response: intracranial response is assessed on CNS lesions only, in the subset of
+  patients with baseline brain metastasis, and can dissociate from the systemic response
+  for a drug selected for blood-brain-barrier penetration -- which is exactly why
+  the founding paper models it separately. The canonical carries no commitment to
+  which assessor scored the response; the founding model uses independent central
+  review, and a paper reporting both central and investigator intracranial assessments
+  should follow the `prob_orr_central` / `prob_orr_investigator` precedent and suffix
+  accordingly.'
+gloss: canonical intracranial-objective-response probability output
+section: Paper-specific PD-endpoint output states

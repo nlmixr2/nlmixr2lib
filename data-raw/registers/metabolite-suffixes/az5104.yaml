@@ -1,0 +1,7 @@
+names:
+- az5104
+role: AZ5104 (N-desmethyl osimertinib), active EGFR-inhibitor metabolite of osimertinib
+  formed predominantly via CYP3A4/5.
+example_models: Brown_2017_osimertinib.R
+gloss: canonical AZ5104 osimertinib metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,20 @@
+names:
+- DOSE_260MG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject or dose record is in the 260 mg dose-level cohort, 0 = any
+  other dose level. Route-neutral; per-record or per-subject depending on the source
+  design (per-dose-record for Hajjar 2018's adult Pompe-disease ATB200+AT2221 study
+  where the AT2221 dose changes across successive dosing occasions within a subject).
+reference_category: 0 (any non-260 mg dose level in the source study; for Hajjar 2018
+  paired with `DOSE_130MG = 0` to select the no-AT2221 reference for ATB200 linear
+  CL).
+example_models: Hajjar_2018_cipaglucosidase.R
+notes: Sibling of `DOSE_50MG`, `DOSE_70MG`, `DOSE_130MG`, and `DOSE_400MG`; member
+  of the `DOSE_<N>MG` family of dose-level indicators. In Hajjar 2018 the indicator
+  marks the AT2221 (miglustat) co-administration dose paired with the same-occasion
+  20 mg/kg ATB200 IV infusion; mutual exclusivity with `DOSE_130MG` is enforced by
+  the study design.
+gloss: canonical for 260 mg dose-level indicator
+section: Formulation / assay / study
