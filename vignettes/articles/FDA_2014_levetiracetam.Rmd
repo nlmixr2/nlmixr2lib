@@ -66,11 +66,11 @@ sex or race.
 |---|---|---|
 | Structure: 2-compartment, IV infusion, rate constants k12 and k21 | -- | Table 2 'Rate constant' rows; Section 2.2.5 |
 | `lcl` (thetaCL) | 1.90 L/h | Table 2 |
-| `e_wt_cl` (thetaBW,CL) | 0.53 | Table 2 |
+| `cov_wt_cl` (thetaBW,CL) | 0.53 | Table 2 |
 | `lage50_cl` (thetaMF,CL) | 0.181 year | Table 2; unit from Figure 3 (below) |
 | `hill` (thetaMF,exp,CL) | 1.56 | Table 2 |
 | `lvc` (thetaV) | 11.9 L | Table 2 |
-| `e_wt_vc` (thetaBW,V) | 0.776 | Table 2 |
+| `cov_wt_vc` (thetaBW,V) | 0.776 | Table 2 |
 | `lk12` (thetak12) | 8.72 1/h | Table 2, 'k12 = thetak12' |
 | `lk21_ratio` (thetascal,k21) | 0.633 | Table 2, 'k21 = thetak12 * thetascal,k21' |
 | `etalcl`, `etalvc`, `etalk12` | 22.7%, 20.4%, 143.5% | Table 2 'Estimate in %CV' |

@@ -106,19 +106,19 @@ collects every equation and parameter across all four models.
 |---|---|---|---|
 | All four | `logit(P) = alpha + beta_cav * ln(1 + CAV) [+ beta_sledai * I(SCORE_SLEDAI >= 10)]` | n/a | Supplementary Data S1 (Logistic regression evaluating Cave as a continuous variable) and Supplementary Table S4; natural log verified against Figures 2 and 4 |
 | `Chia_2022b_anifrolumab_bicla` | `logite0` | `-0.22` (SE `0.17`, `t = -1.30`) | Supplementary Table S4, BICLA all patients, 'Intercept, alpha' |
-| `Chia_2022b_anifrolumab_bicla` | `e_cav_bicla` | `0.18` (SE `0.05`, `t = 3.93`) | Supplementary Table S4, BICLA all patients, 'Log (1+Cave)' |
-| `Chia_2022b_anifrolumab_bicla` | `e_sledai10_bicla` | `-0.25` (SE `0.17`, `t = -1.43`) | Supplementary Table S4, BICLA all patients, 'Baseline SLEDAI-2K (>=10)' |
+| `Chia_2022b_anifrolumab_bicla` | `cov_cav_bicla` | `0.18` (SE `0.05`, `t = 3.93`) | Supplementary Table S4, BICLA all patients, 'Log (1+Cave)' |
+| `Chia_2022b_anifrolumab_bicla` | `cov_sledai10_bicla` | `-0.25` (SE `0.17`, `t = -1.43`) | Supplementary Table S4, BICLA all patients, 'Baseline SLEDAI-2K (>=10)' |
 | `Chia_2022b_anifrolumab_bicla` | `addSd_prob_bicla` | `fixed(0.001)` | Placeholder residual (source likelihood is Bernoulli; not from source) |
 | `Chia_2022b_anifrolumab_bicla_ifngshigh` | `logite0` | `-0.47` (SE `0.13`, `t = -3.49`) | Supplementary Table S4, BICLA IFNGS-high, 'Intercept, alpha' |
-| `Chia_2022b_anifrolumab_bicla_ifngshigh` | `e_cav_bicla` | `0.22` (SE `0.05`, `t = 4.31`) | Supplementary Table S4, BICLA IFNGS-high, 'Log (1+Cave)' |
+| `Chia_2022b_anifrolumab_bicla_ifngshigh` | `cov_cav_bicla` | `0.22` (SE `0.05`, `t = 4.31`) | Supplementary Table S4, BICLA IFNGS-high, 'Log (1+Cave)' |
 | `Chia_2022b_anifrolumab_bicla_ifngshigh` | `addSd_prob_bicla` | `fixed(0.001)` | Placeholder residual (source likelihood is Bernoulli; not from source) |
 | `Chia_2022b_anifrolumab_sri4` | `logite0` | `-0.21` (SE `0.17`, `t = -1.22`) | Supplementary Table S4, SRI(4) all patients, 'Intercept, alpha' |
-| `Chia_2022b_anifrolumab_sri4` | `e_cav_sri` | `0.12` (SE `0.05`, `t = 2.61`) | Supplementary Table S4, SRI(4) all patients, 'Log (1+Cave)' |
-| `Chia_2022b_anifrolumab_sri4` | `e_sledai10_sri` | `0.47` (SE `0.17`, `t = 2.69`) | Supplementary Table S4, SRI(4) all patients, 'Baseline SLEDAI-2K (>=10)' |
+| `Chia_2022b_anifrolumab_sri4` | `cov_cav_sri` | `0.12` (SE `0.05`, `t = 2.61`) | Supplementary Table S4, SRI(4) all patients, 'Log (1+Cave)' |
+| `Chia_2022b_anifrolumab_sri4` | `cov_sledai10_sri` | `0.47` (SE `0.17`, `t = 2.69`) | Supplementary Table S4, SRI(4) all patients, 'Baseline SLEDAI-2K (>=10)' |
 | `Chia_2022b_anifrolumab_sri4` | `addSd_prob_sri` | `fixed(0.001)` | Placeholder residual (source likelihood is Bernoulli; not from source) |
 | `Chia_2022b_anifrolumab_sri4_ifngshigh` | `logite0` | `-0.23` (SE `0.19`, `t = -1.20`) | Supplementary Table S4, SRI(4) IFNGS-high, 'Intercept, alpha' |
-| `Chia_2022b_anifrolumab_sri4_ifngshigh` | `e_cav_sri` | `0.18` (SE `0.05`, `t = 3.45`) | Supplementary Table S4, SRI(4) IFNGS-high, 'Log (1+Cave)' |
-| `Chia_2022b_anifrolumab_sri4_ifngshigh` | `e_sledai10_sri` | `0.41` (SE `0.20`, `t = 2.09`) | Supplementary Table S4, SRI(4) IFNGS-high, 'Baseline SLEDAI-2K (>=10)' |
+| `Chia_2022b_anifrolumab_sri4_ifngshigh` | `cov_cav_sri` | `0.18` (SE `0.05`, `t = 3.45`) | Supplementary Table S4, SRI(4) IFNGS-high, 'Log (1+Cave)' |
+| `Chia_2022b_anifrolumab_sri4_ifngshigh` | `cov_sledai10_sri` | `0.41` (SE `0.20`, `t = 2.09`) | Supplementary Table S4, SRI(4) IFNGS-high, 'Baseline SLEDAI-2K (>=10)' |
 | `Chia_2022b_anifrolumab_sri4_ifngshigh` | `addSd_prob_sri` | `fixed(0.001)` | Placeholder residual (source likelihood is Bernoulli; not from source) |
 
 # Deterministic verification of all four exposure-response models

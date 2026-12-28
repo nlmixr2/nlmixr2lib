@@ -110,7 +110,7 @@ FDA_2014_levetiracetam <- function() {
     # Table 10:7). The table prints the thetas but not the equations.
     lcl <- log(1.90)
     label("Clearance of a fully matured child at the 22 kg reference weight (L/h)") # Table 2: thetaCL = 1.90 L/h [1.57-2.23], precision 8.79%
-    e_wt_cl <- 0.53
+    cov_wt_cl <- 0.53
     label("Allometric exponent of body weight on CL (unitless)") # Table 2: thetaBW,CL = 0.53 [0.293-0.767], precision 22.8%
     lage50_cl <- log(0.181)
     label("Age at half-maturation of CL (year)") # Table 2: thetaMF,CL = 0.181 [0.035-0.327], precision 41.2%; unit years inferred from Figure 3 (vignette)
@@ -119,7 +119,7 @@ FDA_2014_levetiracetam <- function() {
 
     lvc <- log(11.9)
     label("Central volume at the 70 kg reference weight (L)") # Table 2: thetaV = 11.9 L [10.5-13.3], precision 6.21%
-    e_wt_vc <- 0.776
+    cov_wt_vc <- 0.776
     label("Allometric exponent of body weight on V (unitless)") # Table 2: thetaBW,V = 0.776 [0.664-0.888], precision 7.35%
 
     lk12 <- log(8.72)
@@ -146,8 +146,8 @@ FDA_2014_levetiracetam <- function() {
     # Sigmoid age-maturation of CL, AGE in years (review Section 2.3.1).
     mat_cl <- AGE^hill / (exp(lage50_cl)^hill + AGE^hill)
 
-    cl <- exp(lcl + etalcl) * (WT / wt_ref_cl)^e_wt_cl * mat_cl
-    vc <- exp(lvc + etalvc) * (WT / wt_ref_vc)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / wt_ref_cl)^cov_wt_cl * mat_cl
+    vc <- exp(lvc + etalvc) * (WT / wt_ref_vc)^cov_wt_vc
     # Table 2: k12 carries the IIV; k21 is the TYPICAL k12 times the ratio.
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk12 + lk21_ratio)

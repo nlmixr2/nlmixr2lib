@@ -141,7 +141,7 @@ vanDonge_2021_creatinine <- function() {
   ini({
     # Scr at birth, Eq. 2; Table 2 legend 'Median GA was set at 26.73 weeks'.
     lrbase <- log(0.597); label("Serum creatinine at birth for GA 26.73 weeks, Creabirth (mg/dL)") # Table 2 'Creabirth (mg/dl)' = 0.597 (RSE 2.31%)
-    e_ga_rbase <- 1.6; label("Power exponent of GA/26.73 on Scr at birth (unitless)") # Table 2 'GA effect on Creabirth' = 1.6 (RSE 21.6%)
+    cov_ga_rbase <- 1.6; label("Power exponent of GA/26.73 on Scr at birth (unitless)") # Table 2 'GA effect on Creabirth' = 1.6 (RSE 21.6%)
 
     lksyn <- log(3.55); label("Creatinine production rate, kinproduction (mg/day)") # Table 2 'Kinproduction (mg/day)' = 3.55 (RSE 1.44%)
 
@@ -149,13 +149,13 @@ vanDonge_2021_creatinine <- function() {
     # prints the relationship CLBL_i = CLBL_pop * (1 + 2.73) without and
     # CLBL_pop * (1 + 2.55) with ibuprofen.
     lcl_pna0 <- log(0.075); label("Baseline creatinine clearance before its ibuprofen factor, CLBL_pop (L/day)") # Table 2 'CLBL (L/day)' = 0.075 (RSE 3.95%)
-    e_noibu_cl_pna0 <- 2.73; label("Factor term on CLBL without ibuprofen, CLBL * (1 + 2.73) (unitless)") # Table 2 'IBU effect on CLBL (no/yes)' = 2.73 (RSE 0.29%)
-    e_conmed_ibuprofen_cl_pna0 <- 2.55; label("Factor term on CLBL with ibuprofen, CLBL * (1 + 2.55) (unitless)") # Table 2 'IBU effect on CLBL (no/yes)' = 2.55 (RSE 0.61%)
+    cov_noibu_cl_pna0 <- 2.73; label("Factor term on CLBL without ibuprofen, CLBL * (1 + 2.73) (unitless)") # Table 2 'IBU effect on CLBL (no/yes)' = 2.73 (RSE 0.29%)
+    cov_conmed_ibuprofen_cl_pna0 <- 2.55; label("Factor term on CLBL with ibuprofen, CLBL * (1 + 2.55) (unitless)") # Table 2 'IBU effect on CLBL (no/yes)' = 2.55 (RSE 0.61%)
 
     lcl_matspan <- log(0.874); label("Maximum additional creatinine clearance gained after birth, Emax (L/day)") # Table 2 'Emax (day-1)' = 0.874 (RSE 0.36%); Eq. 4 and Results text give the unit as L/day
     lpna50 <- log(21.1); label("Postnatal age at half of Emax for GA 26.73 weeks, vaginal delivery, t50 (day)") # Table 2 't50 (days)' = 21.1 (RSE 8.72%)
-    e_ga_pna50 <- -2.35; label("Power exponent of GA/26.73 on t50 (unitless)") # Table 2 'GA effect on t50' = -2.35 (RSE 36.3%)
-    e_delivery_caesarean_pna50 <- -0.24; label("Fractional change in t50 with caesarean delivery (unitless)") # Table 2 'MOD effect on t50' = -0.24 (RSE 47%)
+    cov_ga_pna50 <- -2.35; label("Power exponent of GA/26.73 on t50 (unitless)") # Table 2 'GA effect on t50' = -2.35 (RSE 36.3%)
+    cov_delivery_caesarean_pna50 <- -0.24; label("Fractional change in t50 with caesarean delivery (unitless)") # Table 2 'MOD effect on t50' = -0.24 (RSE 47%)
     hill <- 1.31; label("Hill coefficient of the postnatal clearance increase (unitless)") # Table 2 'Hill' = 1.31 (RSE 4.79%)
 
     # Log-normal IIV; Table 2 'IIV' column prints omega (SD) with CV% in
@@ -172,15 +172,15 @@ vanDonge_2021_creatinine <- function() {
     # Model time is postnatal age in days (Eq. 4, 't is the time after birth').
     pna_d <- t
 
-    rbase <- exp(lrbase + etalrbase) * (GA / 26.73)^e_ga_rbase
+    rbase <- exp(lrbase + etalrbase) * (GA / 26.73)^cov_ga_rbase
     ksyn <- exp(lksyn)
 
     cl_pna0 <- exp(lcl_pna0 + etalcl_pna0) *
-      (1 + e_noibu_cl_pna0 * (1 - CONMED_IBUPROFEN) +
-        e_conmed_ibuprofen_cl_pna0 * CONMED_IBUPROFEN)
+      (1 + cov_noibu_cl_pna0 * (1 - CONMED_IBUPROFEN) +
+        cov_conmed_ibuprofen_cl_pna0 * CONMED_IBUPROFEN)
     cl_matspan <- exp(lcl_matspan)
-    pna50 <- exp(lpna50 + etalpna50) * (GA / 26.73)^e_ga_pna50 *
-      (1 + e_delivery_caesarean_pna50 * DELIVERY_CAESAREAN)
+    pna50 <- exp(lpna50 + etalpna50) * (GA / 26.73)^cov_ga_pna50 *
+      (1 + cov_delivery_caesarean_pna50 * DELIVERY_CAESAREAN)
     hill_i <- hill * exp(etahill)
 
     # Eq. 4: CL(t) in L/day, Vd = 0.7 L/kg x current weight.

@@ -67,14 +67,14 @@ str(mod_pk()$population)
 | Structure | one compartment, IV; `d/dt(auc_central) = Cc` | Results; Supplement 1 `$DES` |
 | `lcl` | log(5.06 L/h) | Table 3 |
 | `lvc` | log(92.7 L) | Table 3 |
-| `e_crcl_cl` | 1.04, `CL = TVCL * (CRCL/114.13)^1.04` | Table 3; Equation 1; Supplement 1 `$PK` (centring value) |
+| `cov_crcl_cl` | 1.04, `CL = TVCL * (CRCL/114.13)^1.04` | Table 3; Equation 1; Supplement 1 `$PK` (centring value) |
 | `etalcl` | log(0.269^2 + 1) = 0.0699 | Table 3 (26.9 %CV) |
 | `etalvc` | log(0.671^2 + 1) = 0.3717 | Table 3 (67.1 %CV) |
 | `etaiov_lcl` | log(0.185^2 + 1) = 0.0337, per occasion | Table 3 (18.5 %CV); Supplement 1 `$OMEGA BLOCK(1) SAME` |
 | `propSd`, `addSd` | 0.187, 2.6 mg/L; independent epsilons | Table 3; Supplement 1 `$ERROR` |
 | `logit_ref` | -11.9 | Table 4 'Intercept' |
-| `e_auc_logit` | 0.282 per doubling of AUCcum | Table 4 'Log2(AUCcum)' |
-| `e_occ_logit` | 3.89 for occasion >= 2 | Table 4 'OCC >= 2' |
+| `cov_auc_logit` | 0.282 per doubling of AUCcum | Table 4 'Log2(AUCcum)' |
+| `cov_occ_logit` | 3.89 for occasion >= 2 | Table 4 'OCC >= 2' |
 | `etalogit_ref` | variance 22.7 | Table 4 random effect 'ID' |
 | `etaiov_logit_ref` | variance 6.27, per occasion | Table 4 random effect 'OCC:ID' |
 | `addSd_prob_aki` | fixed 0.001 | Not from source (Bernoulli likelihood); see Assumptions |
@@ -206,10 +206,10 @@ higher (95% CI 3-816) on a second or later occasion.
 ```{r er-coefficients}
 th <- mod_aki()$theta
 ors <- c(
-  or_doubling = exp(th[["e_auc_logit"]]),
+  or_doubling = exp(th[["cov_auc_logit"]]),
   or_doubling_lo = exp(0.104),
   or_doubling_hi = exp(0.460),
-  or_occ = exp(th[["e_occ_logit"]]),
+  or_occ = exp(th[["cov_occ_logit"]]),
   or_occ_lo = exp(1.07),
   or_occ_hi = exp(6.71)
 )

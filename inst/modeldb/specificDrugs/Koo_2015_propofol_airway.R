@@ -171,7 +171,7 @@ Koo_2015_propofol_airway <- function() {
     # Ce50(4) carries the AHI covariate as a linear-additive centred
     # form Ce50(4) = theta1 - theta2 * (AHI - 46); theta1 is stored as
     # log(1.98) so the typical intercept enters via exp(lec50_ge4), and
-    # the AHI slope e_ahi_ec50_ge4 = -0.012 (theta2 = 0.012 with a
+    # the AHI slope cov_ahi_ec50_ge4 = -0.012 (theta2 = 0.012 with a
     # negative sign in the equation). The Table 3 'Interindividual
     # variability (%CV)' column reports the log-scale VARIANCE (omega^2)
     # with the %CV in parentheses. lambda has no IIV (Table 3 shows '-';
@@ -184,7 +184,7 @@ Koo_2015_propofol_airway <- function() {
     lec50_ge4 <- log(1.98); label("Log of propofol Ce50 intercept (theta1) for severe airway obstruction >= 4 at AHI = 46 (ug/mL)") # Table 3 Airway C50(4) theta1 = 1.98 ug/mL (RSE 6.52%)
 
     # ----- AHI covariate on Ce50(4): Ce50(4) = 1.98 - 0.012 * (AHI - 46) -----
-    e_ahi_ec50_ge4 <- -0.012; label("Additive linear AHI slope on severe-obstruction Ce50, centred at AHI = 46, i.e. ug/mL per event/hour (ug*h/mL)") # Table 3 Airway C50(4) = theta1 - theta2 * (AHI - 46); theta2 = 0.012 (RSE 48.39%), enters with a negative sign
+    cov_ahi_ec50_ge4 <- -0.012; label("Additive linear AHI slope on severe-obstruction Ce50, centred at AHI = 46, i.e. ug/mL per event/hour (ug*h/mL)") # Table 3 Airway C50(4) = theta1 - theta2 * (AHI - 46); theta2 = 0.012 (RSE 48.39%), enters with a negative sign
 
     # ----- Hill steepness lambda by obstruction threshold (unitless, no IIV) -----
     hill_ge2 <- 26.3; label("Sigmoid steepness lambda for airway obstruction >= 2 (unitless)") # Table 3 Airway lambda(2) = 26.3 (RSE 26.08%)
@@ -216,7 +216,7 @@ Koo_2015_propofol_airway <- function() {
     # log-normal IIV encoding of the sibling Koo_2012_propofol.R).
     ec50_ge2 <- exp(lec50_ge2 + etalec50_ge2)
     ec50_ge3 <- exp(lec50_ge3 + etalec50_ge3)
-    ec50_ge4 <- (exp(lec50_ge4) + e_ahi_ec50_ge4 * (APNEA_HYPOPNEA_INDEX - 46)) * exp(etalec50_ge4)
+    ec50_ge4 <- (exp(lec50_ge4) + cov_ahi_ec50_ge4 * (APNEA_HYPOPNEA_INDEX - 46)) * exp(etalec50_ge4)
 
     # Stimulatory sigmoid Emax (ascending logistic): P increases from 0 at
     # Ce = 0 to 1 as Ce -> Inf, with P = 0.5 at Ce = Ce50 (Koo 2015 eq.

@@ -64,7 +64,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | Airway `lec50_ge2` | log(1.53) | Table 3 Airway C50(2) = 1.53 ug/mL (RSE 3.59%) |
 | Airway `lec50_ge3` | log(1.64) | Table 3 Airway C50(3) = 1.64 ug/mL (RSE 3.09%) |
 | Airway `lec50_ge4` (theta1) | log(1.98) | Table 3 Airway C50(4) intercept theta1 = 1.98 ug/mL (RSE 6.52%) |
-| Airway `e_ahi_ec50_ge4` | -0.012 | Table 3 Airway C50(4) = theta1 - theta2*(AHI-46); theta2 = 0.012 (RSE 48.39%) |
+| Airway `cov_ahi_ec50_ge4` | -0.012 | Table 3 Airway C50(4) = theta1 - theta2*(AHI-46); theta2 = 0.012 (RSE 48.39%) |
 | Airway `hill_ge2..ge4` | 26.3 / 14.4 / 7.68 | Table 3 Airway lambda(2..4) |
 | Airway `etalec50_ge2..ge4` (variance) | 0.016 / 0.016 / 0.065 | Table 3 Airway IIV %CV column (log-scale variance) |
 | Sigmoid equation | `P = Ce^lambda / (Ce^lambda + Ce50^lambda)` | Materials and Methods, eq. image ymj-56-1408-e001.jpg |

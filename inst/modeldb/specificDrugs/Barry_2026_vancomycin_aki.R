@@ -130,8 +130,8 @@ Barry_2026_vancomycin_aki <- function() {
     # AUCcum' = exp(0.282) - 1 (exp(0.104), exp(0.460) for the CI); and 'about
     # 48 times higher (95% CI: 3-816 times)' = exp(3.89) for OCC >= 2.
     logit_ref <- -11.9; label("Logit of the AKI probability at log2(AUCcum) = 0 (1 mg*h/L) on the first occasion (unitless)") # Table 4: Intercept -11.9 (95% CI -15.6, -8.2), SE 1.89
-    e_auc_logit <- 0.282; label("Log-odds of AKI per doubling of cumulative vancomycin AUC (unitless)") # Table 4: Log2(AUCcum) 0.282 (95% CI 0.104, 0.460), SE 0.091
-    e_occ_logit <- 3.89; label("Log-odds of AKI on a second or later dosing occasion vs the first (unitless)") # Table 4: OCC >= 2 3.89 (95% CI 1.07, 6.71), SE 1.44
+    cov_auc_logit <- 0.282; label("Log-odds of AKI per doubling of cumulative vancomycin AUC (unitless)") # Table 4: Log2(AUCcum) 0.282 (95% CI 0.104, 0.460), SE 0.091
+    cov_occ_logit <- 3.89; label("Log-odds of AKI on a second or later dosing occasion vs the first (unitless)") # Table 4: OCC >= 2 3.89 (95% CI 1.07, 6.71), SE 1.44
 
     # Random intercepts on the logit scale (normal, not log-normal); Table 4
     # prints variances.
@@ -146,8 +146,8 @@ Barry_2026_vancomycin_aki <- function() {
     if (OCC >= 2) occ_ge2 <- 1
 
     logit_aki <- logit_ref + etalogit_ref + etaiov_logit_ref +
-      e_auc_logit * log2(AUC_VANCOMYCIN_CUM) +
-      e_occ_logit * occ_ge2
+      cov_auc_logit * log2(AUC_VANCOMYCIN_CUM) +
+      cov_occ_logit * occ_ge2
 
     prob_aki <- expit(logit_aki)
 

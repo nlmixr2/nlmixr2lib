@@ -142,9 +142,9 @@ Kleist_2022_homoarginine <- function() {
     lc0 <- log(2.77); label("Endogenous homoarginine baseline concentration BSL (umol/L)") # Table 2, theta6 = 2.77 umol/L
 
     # Covariate effects (power form)
-    e_ibw_cl <- 1.4; label("Power exponent of IBW on CL; reference 75 kg (unitless)") # Table 2, theta7 = 1.4
-    e_age_vc <- -1.86; label("Power exponent of AGE on V2; reference 29 years (unitless)") # Table 2, theta8 = -1.86
-    e_ibw_vp <- 1.27; label("Power exponent of IBW on V3; reference 75 kg (unitless)") # Table 2, theta9 = 1.27
+    cov_ibw_cl <- 1.4; label("Power exponent of IBW on CL; reference 75 kg (unitless)") # Table 2, theta7 = 1.4
+    cov_age_vc <- -1.86; label("Power exponent of AGE on V2; reference 29 years (unitless)") # Table 2, theta8 = -1.86
+    cov_ibw_vp <- 1.27; label("Power exponent of IBW on V3; reference 75 kg (unitless)") # Table 2, theta9 = 1.27
 
     # Inter-individual variability, reported as variances (omega^2). IIV on
     # V3 was removed from the final model (Results).
@@ -162,9 +162,9 @@ Kleist_2022_homoarginine <- function() {
 
   model({
     # 1. Covariate terms (Table 2 equations)
-    ibw_cl <- (IBW / 75)^e_ibw_cl
-    age_vc <- (AGE / 29)^e_age_vc
-    ibw_vp <- (IBW / 75)^e_ibw_vp
+    ibw_cl <- (IBW / 75)^cov_ibw_cl
+    age_vc <- (AGE / 29)^cov_age_vc
+    ibw_vp <- (IBW / 75)^cov_ibw_vp
 
     # 2. Individual parameters (P_i = theta * exp(eta_i), Methods)
     ka <- exp(lka)

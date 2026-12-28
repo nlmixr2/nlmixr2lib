@@ -152,7 +152,7 @@ Barry_2026_vancomycin <- function() {
     # used here.
     lcl <- log(5.06); label("Clearance at CRCL = 114.13 mL/min (L/h)") # Table 3: CL = 5.06 L/h (RSE 4.4%)
     lvc <- log(92.7); label("Volume of distribution (L)") # Table 3: V = 92.7 L (RSE 12.4%)
-    e_crcl_cl <- 1.04; label("Power exponent of CRCL (reference 114.13 mL/min) on CL (unitless)") # Table 3: theta CrCL~CL = 1.04 (RSE 8.5%); Equation 1
+    cov_crcl_cl <- 1.04; label("Power exponent of CRCL (reference 114.13 mL/min) on CL (unitless)") # Table 3: theta CrCL~CL = 1.04 (RSE 8.5%); Equation 1
 
     # Between-subject variability. Table 3 prints %CV; converted with
     # omega^2 = log(CV^2 + 1). The control stream's $OMEGA values (0.0694,
@@ -173,7 +173,7 @@ Barry_2026_vancomycin <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl + etaiov_lcl) * (CRCL / 114.13)^e_crcl_cl
+    cl <- exp(lcl + etalcl + etaiov_lcl) * (CRCL / 114.13)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

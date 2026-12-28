@@ -77,8 +77,8 @@ trace <- tibble::tribble(
   "lvc_dhcq", "log(6788) L", "Table 2 'V/FDHCQ (L)' = 6788 (RSE 72.9%)",
   "lcl_dhcq", "log(22.2) L/h (at 70 kg)", "Table 2 'CL/FDHCQ (L/hour/70 kg)' = 22.2 (RSE 19.5%)",
   "fm (fixed)", "0.18", "Methods (ref 23, Karunajeewa 2010); Supplemental Figure 1",
-  "e_wt_cl", "0.59", "Table 2 'Exponential scaling of weight/70 on HCQ CL/F' (RSE 85.5%); Eq. 12",
-  "e_wt_cl_dhcq", "1.20", "Table 2 'Exponential scaling of weight/70 on DHCQ CL/F' (RSE 45.4%); Eq. 13",
+  "cov_wt_cl", "0.59", "Table 2 'Exponential scaling of weight/70 on HCQ CL/F' (RSE 85.5%); Eq. 12",
+  "cov_wt_cl_dhcq", "1.20", "Table 2 'Exponential scaling of weight/70 on DHCQ CL/F' (RSE 45.4%); Eq. 13",
   "etalcl (variance)", "0.121104 (= 0.348^2)", "Table 2 BSV 'CL/F' = 34.8% (100*sqrt(var)); Supplement p. 10 exact CV = 35.9%",
   "etalvc (variance)", "0.664225 (= 0.815^2)", "Table 2 BSV 'V/F' = 81.5% (100*sqrt(var)); Supplement p. 10 exact CV = 97.1%",
   "etalcl_dhcq (variance)", "0.229441 (= 0.479^2)", "Table 2 BSV 'CL/FDHCQ' = 47.9% (100*sqrt(var)); Supplement p. 10 exact CV = 50.7%",
@@ -198,8 +198,8 @@ check_sd <- nca_sd_df |>
   tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
   dplyr::left_join(sd_weights |> dplyr::select(id, WT), by = "id") |>
   dplyr::mutate(
-    cl_hcq = exp(th[["lcl"]]) * (WT / 70)^th[["e_wt_cl"]],
-    cl_dhcq = exp(th[["lcl_dhcq"]]) * (WT / 70)^th[["e_wt_cl_dhcq"]],
+    cl_hcq = exp(th[["lcl"]]) * (WT / 70)^th[["cov_wt_cl"]],
+    cl_dhcq = exp(th[["lcl_dhcq"]]) * (WT / 70)^th[["cov_wt_cl_dhcq"]],
     cl_analyte = ifelse(analyte == "HCQ", cl_hcq, cl_dhcq),
     cleared_mg = cl_analyte * aucinf.obs / 1000,
     expected_mg = ifelse(analyte == "HCQ", 300, 300 * fm_val * mw_dhcq / mw_hcq),
@@ -235,11 +235,11 @@ check_sd |>
 Participants in Balevic et al. (2022) had been on oral HCQ sulfate for at least
 3 months prior to baseline and were followed for an additional 6 months
 (Supplemental Figure 6 spans ~2,000-7,000 h). Because HCQ has a typical
-elimination half-life of `r round(log(2) * exp(th[["lvc"]]) / (exp(th[["lcl"]]) * (66/70)^th[["e_wt_cl"]]) / 24, 1)`
+elimination half-life of `r round(log(2) * exp(th[["lvc"]]) / (exp(th[["lcl"]]) * (66/70)^th[["cov_wt_cl"]]) / 24, 1)`
 days at the median weight of 66 kg, 90 days of daily dosing reaches ~83% of
 asymptotic steady state, while 270 days reaches >99%. At steady state the
 model-predicted molar ratio `HCQ:DHCQ` equals `CL_DHCQ / (fm * CL_HCQ)` =
-`r round((exp(th[["lcl_dhcq"]]) * (66/70)^th[["e_wt_cl_dhcq"]]) / (fm_val * exp(th[["lcl"]]) * (66/70)^th[["e_wt_cl"]]), 2)`
+`r round((exp(th[["lcl_dhcq"]]) * (66/70)^th[["cov_wt_cl_dhcq"]]) / (fm_val * exp(th[["lcl"]]) * (66/70)^th[["cov_wt_cl"]]), 2)`
 at 66 kg (and `r round(exp(th[["lcl_dhcq"]]) / (fm_val * exp(th[["lcl"]])), 2)`
 at 70 kg), closely matching the observed median molar ratio of 1.99 reported in
 Results and Supplemental Figure 2.
@@ -288,8 +288,8 @@ sim_acc <- sim_acc |>
     molar_ratio = hcq_nmol_mL / dhcq_nmol_mL
   )
 
-ss_molar_ratio_66 <- (exp(th[["lcl_dhcq"]]) * (66 / 70)^th[["e_wt_cl_dhcq"]]) /
-  (fm_val * exp(th[["lcl"]]) * (66 / 70)^th[["e_wt_cl"]])
+ss_molar_ratio_66 <- (exp(th[["lcl_dhcq"]]) * (66 / 70)^th[["cov_wt_cl_dhcq"]]) /
+  (fm_val * exp(th[["lcl"]]) * (66 / 70)^th[["cov_wt_cl"]])
 stopifnot(abs(tail(sim_acc$molar_ratio, 1) / ss_molar_ratio_66 - 1) < 0.02)
 
 sim_acc |>
@@ -427,9 +427,9 @@ concentration (`ng/mL/mg`) against total body weight (`kg`) with a LOESS smooth,
 showing a decline across the 39-118 kg paediatric weight range. Because HCQ
 clearance scales with `(WT / 70)^0.59`, the typical-value steady-state
 dose-normalised concentration `1000 / (24 * CL/F)` declines monotonically from
-`r round(1000 / (24 * exp(th[["lcl"]]) * (39/70)^th[["e_wt_cl"]]), 2)` ng/mL/mg
+`r round(1000 / (24 * exp(th[["lcl"]]) * (39/70)^th[["cov_wt_cl"]]), 2)` ng/mL/mg
 at 39 kg to
-`r round(1000 / (24 * exp(th[["lcl"]]) * (118/70)^th[["e_wt_cl"]]), 2)` ng/mL/mg
+`r round(1000 / (24 * exp(th[["lcl"]]) * (118/70)^th[["cov_wt_cl"]]), 2)` ng/mL/mg
 at 118 kg.
 
 ```{r figure-1}
@@ -439,7 +439,7 @@ fig1_df <- sim_clin |>
 
 typ_curve <- tibble::tibble(WT = seq(39, 118, by = 1)) |>
   dplyr::mutate(
-    typ_dn = 1000 / (24 * exp(th[["lcl"]]) * (WT / 70)^th[["e_wt_cl"]])
+    typ_dn = 1000 / (24 * exp(th[["lcl"]]) * (WT / 70)^th[["cov_wt_cl"]])
   )
 
 # Deterministic check on the typical-value weight-scaling trend

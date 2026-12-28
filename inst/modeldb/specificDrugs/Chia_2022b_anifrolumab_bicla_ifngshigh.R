@@ -99,7 +99,7 @@ Chia_2022b_anifrolumab_bicla_ifngshigh <- function() {
   ini({
     # Supplementary Table S4: 'BICLA response in IFNGS-high patients who completed treatment (n=305)'
     logite0 <- -0.47; label("Logit of Week-52 BICLA response probability at zero anifrolumab exposure in IFNGS-high patients (unitless)") # Table S4 'Intercept, alpha' = -0.47 (SE 0.13, t = -3.49)
-    e_cav_bicla <- 0.22; label("Log-odds of Week-52 BICLA response per unit increase in ln(1 + Cave), with Cave in ug/mL (unitless)") # Table S4 'Log (1+Cave)' = 0.22 (SE 0.05, t = 4.31)
+    cov_cav_bicla <- 0.22; label("Log-odds of Week-52 BICLA response per unit increase in ln(1 + Cave), with Cave in ug/mL (unitless)") # Table S4 'Log (1+Cave)' = 0.22 (SE 0.05, t = 4.31)
 
     # Bernoulli likelihood in the source; placeholder additive residual allows
     # rxode2 / nlmixr2 observation handling and is not a published quantity.
@@ -108,7 +108,7 @@ Chia_2022b_anifrolumab_bicla_ifngshigh <- function() {
 
   model({
     # Supplementary Data S1 and Table S4: logit(P) = alpha + beta_cav * ln(1 + Cave)
-    logit_bicla <- logite0 + e_cav_bicla * log(1 + CAV)
+    logit_bicla <- logite0 + cov_cav_bicla * log(1 + CAV)
     prob_bicla <- expit(logit_bicla)
 
     prob_bicla ~ add(addSd_prob_bicla)

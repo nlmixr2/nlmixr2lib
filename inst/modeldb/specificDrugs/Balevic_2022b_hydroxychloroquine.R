@@ -149,8 +149,8 @@ Balevic_2022b_hydroxychloroquine <- function() {
     fm <- fixed(0.18); label("Fraction of hydroxychloroquine clearance forming desethylhydroxychloroquine (fraction)") # Methods; Supplemental Figure 1 'Fixed Formation CL (HCQ CL/F * 0.18)'
 
     # Estimated allometric body-weight exponents (Table 2; Eqs. 12-13)
-    e_wt_cl <- 0.59; label("Allometric exponent of weight/70 on hydroxychloroquine CL/F (unitless)") # Table 2 'Exponential scaling of weight/70 on HCQ CL/F' = 0.59 (RSE 85.5%)
-    e_wt_cl_dhcq <- 1.20; label("Allometric exponent of weight/70 on desethylhydroxychloroquine CL/F (unitless)") # Table 2 'Exponential scaling of weight/70 on DHCQ CL/F' = 1.20 (RSE 45.4%)
+    cov_wt_cl <- 0.59; label("Allometric exponent of weight/70 on hydroxychloroquine CL/F (unitless)") # Table 2 'Exponential scaling of weight/70 on HCQ CL/F' = 0.59 (RSE 85.5%)
+    cov_wt_cl_dhcq <- 1.20; label("Allometric exponent of weight/70 on desethylhydroxychloroquine CL/F (unitless)") # Table 2 'Exponential scaling of weight/70 on DHCQ CL/F' = 1.20 (RSE 45.4%)
 
     # Between-subject variability (Table 2; Methods defines %CV = 100*sqrt(omega^2),
     # confirmed by Supplement p. 10 exact %CV = 100*sqrt(exp(omega^2) - 1):
@@ -173,9 +173,9 @@ Balevic_2022b_hydroxychloroquine <- function() {
     # Individual PK parameters (Eqs. 8-13)
     ka <- exp(lka)
     tlag <- exp(ltlag)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     vc <- exp(lvc + etalvc)
-    cl_dhcq <- exp(lcl_dhcq + etalcl_dhcq) * (WT / 70)^e_wt_cl_dhcq
+    cl_dhcq <- exp(lcl_dhcq + etalcl_dhcq) * (WT / 70)^cov_wt_cl_dhcq
     vc_dhcq <- exp(lvc_dhcq)
 
     # Elimination rate constants (Supplemental Figure 1)

@@ -113,8 +113,8 @@ Chia_2022b_anifrolumab_sri4 <- function() {
   ini({
     # Supplementary Table S4: 'SRI(4) response in all patients who completed treatment'
     logite0 <- -0.21; label("Logit of Week-52 SRI(4) response probability at zero anifrolumab exposure and baseline SLEDAI-2K below 10 (unitless)") # Table S4 'Intercept, alpha' = -0.21 (SE 0.17, t = -1.22)
-    e_cav_sri <- 0.12; label("Log-odds of Week-52 SRI(4) response per unit increase in ln(1 + Cave), with Cave in ug/mL (unitless)") # Table S4 'Log (1+Cave)' = 0.12 (SE 0.05, t = 2.61)
-    e_sledai10_sri <- 0.47; label("Log-odds shift for baseline SLEDAI-2K of 10 or more versus below 10 (unitless)") # Table S4 'Baseline SLEDAI-2K (>=10)' = 0.47 (SE 0.17, t = 2.69)
+    cov_cav_sri <- 0.12; label("Log-odds of Week-52 SRI(4) response per unit increase in ln(1 + Cave), with Cave in ug/mL (unitless)") # Table S4 'Log (1+Cave)' = 0.12 (SE 0.05, t = 2.61)
+    cov_sledai10_sri <- 0.47; label("Log-odds shift for baseline SLEDAI-2K of 10 or more versus below 10 (unitless)") # Table S4 'Baseline SLEDAI-2K (>=10)' = 0.47 (SE 0.17, t = 2.69)
 
     # Bernoulli likelihood in the source; placeholder additive residual allows
     # rxode2 / nlmixr2 observation handling and is not a published quantity.
@@ -126,7 +126,7 @@ Chia_2022b_anifrolumab_sri4 <- function() {
     if (SCORE_SLEDAI >= 10) sledai10 <- 1
 
     # Supplementary Data S1 and Table S4: logit(P) = alpha + beta_cav * ln(1 + Cave) + beta_sledai * I(SLEDAI-2K >= 10)
-    logit_sri <- logite0 + e_cav_sri * log(1 + CAV) + e_sledai10_sri * sledai10
+    logit_sri <- logite0 + cov_cav_sri * log(1 + CAV) + cov_sledai10_sri * sledai10
     prob_sri <- expit(logit_sri)
 
     prob_sri ~ add(addSd_prob_sri)
