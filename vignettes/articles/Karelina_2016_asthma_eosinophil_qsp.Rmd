@@ -1,0 +1,330 @@
+---
+title: "Eosinophil dynamics under anti-interleukin therapy (Karelina 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Eosinophil dynamics under anti-interleukin therapy (Karelina 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Karelina_2016_asthma_eosinophil_qsp"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Karelina_2016_asthma_eosinophil_qsp"))$description`
+* Article: <https://doi.org/10.1002/psp4.12129>
+
+Karelina and colleagues built a quantitative systems-pharmacology (QSP) model of
+blood and airway eosinophil (EOS) dynamics in asthma to explain why anti-IL-13
+antibodies (tralokinumab, lebrikizumab) *raise* the blood EOS count while
+anti-IL-5 antibodies (mepolizumab) *lower* it, even though both reduce airway
+eosinophilia and asthma exacerbations. The model couples eighteen ordinary
+differential equations: IL-5 (bone marrow, blood, airway), IL-13 (blood,
+airway), eotaxin and periostin (blood, airway), inactive and activated
+eosinophils (bone marrow, blood, airway), and the pharmacokinetics of
+mepolizumab (one-compartment IV) and tralokinumab (two-compartment SC). Cytokines
+regulate eosinophil maturation, chemotaxis, activation and apoptosis; drug effect
+enters as free-cytokine suppression through a standard binding (Kd) equation.
+
+```{r loadmodel}
+mod <- rxode2::rxode2(readModelDb("Karelina_2016_asthma_eosinophil_qsp"))
+```
+
+# Population and biological context
+
+The model is a mechanistic description calibrated to pooled literature
+steady-state levels rather than an individual-patient dataset. It reproduces
+cytokine and eosinophil homeostasis in healthy subjects and in subjects with
+mild/moderate/severe asthma (Figure 2 of the source; supplement Table S6),
+antibody pharmacokinetics and cytokine-binding affinities taken from published
+literature (supplement Section 3, Table S9), and the in-vitro dose-response data
+that fix the individual cytokine effect functions (supplement Table S8).
+
+Healthy and asthmatic states differ by two switches only, per the source Methods:
+
+* `nonEos_syn_il` -- IL-5/IL-13 production by non-eosinophil cells (Th2 and mast
+  cells). Zero in health, switched on in asthma.
+* `ba_activ` -- a potentiation factor representing other proinflammatory
+  mediators that sensitise eotaxin/periostin production and eosinophil migration
+  and activation. One in health, elevated in asthma.
+
+Both are exposed as model parameters. The file ships the asthmatic defaults; the
+healthy state is obtained by overriding both at solve time.
+
+```{r population}
+readModelDb("Karelina_2016_asthma_eosinophil_qsp")()$population[c("species", "disease_state")]
+```
+
+# Source trace
+
+Every structural value is a published point estimate from supplement Table S8
+(eosinophil/cytokine model) and Table S9 (antibody PK). Six parameters
+(`ksyn_etxn`, `ksyn_pstn`, `kel_etxn`, `kel_pstn`, `kmigr_bm_bld`, `kmatur_bm`)
+are not tabulated as numbers; the authors express them from the healthy
+steady-state levels via supplement Eq. S42, so they are computed inside
+`model()` from the Table S6 anchors (see Assumptions and deviations for one
+correction). The per-parameter origin is recorded as an in-file comment next to
+each `ini()` entry; the table below collects the structural blocks.
+
+| Block | Parameters | Source |
+|-------|------------|--------|
+| Cytokine effect functions (chemotaxis, activation, apoptosis, synthesis) | `Fmax_*`, `EC50_*`, `il5_apop`, `il13_apop`, `kil13_syn_*` | Table S8 rows 1-18 |
+| Volumes, flows, transport, elimination | `AW`, `BLD`, `BM`, `Qlymph_bm`, `Qsp`, `ktr_bm_bld_il5`, `kel_il5`, `kel_il13`, `ktr_aw` | Table S8 rows 19-27, 38 |
+| Maturation / activation / apoptosis rates | `EC50_il5_matur`, `Fmax_il5_matur`, `kdeact`, `kact`, `kapop_base`, `min_apop`, `kmigr_bld_aw` | Table S8 rows 28-37 |
+| Cytokine synthesis by activated EOS | `ksyn_il5`, `ksyn_il13` | Table S8 rows 35-36 |
+| Disease / treatment switches | `ba_activ`, `nonEos_syn_il`, `antiIL13_reduce` | Table S8 rows 32, 39; Eq. S54 |
+| Healthy steady-state anchors (feed Eq. S42) | `*_ss` | Table S6 |
+| Antibody PK and binding | `MW_*`, `CV_*`, `CL_*`, `Vp_tralo`, `Q_tralo`, `kabs_tralo`, `F_tralo`, `Kd_*` | Table S9 |
+
+## Units of the ODE terms
+
+The states carry mixed units, so a dimensional check is part of the source
+trace. Cytokines are in pM, eosinophils in 10^6 cell/L, antibody states in mg
+(plasma concentrations in mg/L after dividing by volume), and time in hours.
+Each reaction rate `V*` is written to include its compartment-volume factor so
+that every `d/dt(state)` divides by that compartment volume and lands in
+[state units]/hour. For example `d/dt(etxnbld) = (Vtr_aw_bld_etxn -
+Vel_bld_etxn)/BLD`, with both `V` terms in pM*L/hour and `BLD` in L, gives
+pM/hour.
+
+# Steady-state reproduction (Figure 2)
+
+The system is seeded at the healthy anchors and must be run to its steady state
+before any comparison, because the shipped defaults are the asthmatic switches.
+We equilibrate the asthmatic system and, separately, the healthy system
+(`ba_activ = 1`, `nonEos_syn_il = 0`).
+
+```{r equilibrate}
+states <- c(
+  "il5bld", "il5aw", "il5bm", "il13bld", "il13aw", "etxnaw", "etxnbld",
+  "pstnaw", "pstnbld", "eosbm", "eosbld", "eosaw", "eosabld", "eosaaw",
+  "mepo_central", "tralo_depot", "tralo_central", "tralo_peripheral"
+)
+
+equilibrate <- function(params = NULL, tmax = 50000) {
+  ev <- rxode2::et(seq(0, tmax, by = 250))
+  args <- list(object = mod, events = ev)
+  if (!is.null(params)) args$params <- params
+  s <- as.data.frame(do.call(rxode2::rxSolve, args))
+  last <- tail(s, 1)
+  setNames(as.numeric(last[states]), states)
+}
+
+asthma_ss <- equilibrate()
+healthy_ss <- equilibrate(params = c(ba_activ = 1, nonEos_syn_il = 0))
+
+tot <- function(ss) {
+  c(
+    `blood EOS total` = unname(ss["eosbld"] + ss["eosabld"]),
+    `airway EOS total` = unname(ss["eosaw"] + ss["eosaaw"]),
+    `blood eotaxin` = unname(ss["etxnbld"]),
+    `blood periostin` = unname(ss["pstnbld"]),
+    `airway eotaxin` = unname(ss["etxnaw"]),
+    `airway periostin` = unname(ss["pstnaw"])
+  )
+}
+
+fig2 <- data.frame(
+  quantity = names(tot(healthy_ss)),
+  healthy = round(tot(healthy_ss), 3),
+  asthma = round(tot(asthma_ss), 3),
+  row.names = NULL
+)
+fig2 |> knitr::kable(caption = "Model steady states, healthy vs asthma (Figure 2).")
+```
+
+The healthy blood cytokine steady states reproduce the Table S6 anchors closely
+(blood eotaxin `r round(healthy_ss["etxnbld"], 2)` pM vs 8.0 pM; blood periostin
+`r round(healthy_ss["pstnbld"], 3)` pM vs 0.455 pM), and the healthy airway EOS
+total is near the ~30 (10^6 cell/L) target. The asthmatic switches raise blood
+and airway eosinophils and the airway cytokines, as in Figure 2. The absolute
+eosinophil totals and the active/inactive split carry a known offset discussed
+under Assumptions and deviations.
+
+# Eosinophil response to therapy (Figure 3)
+
+Treatment simulations start from the asthmatic steady state (drug states zeroed)
+and dose antibody at time zero. Mepolizumab is given 250 mg and 750 mg IV every
+4 weeks; tralokinumab is given 300 mg SC every 2 weeks with the 15% reduction in
+other-cytokine activity that the source applies to anti-IL-13 treatment
+(`antiIL13_reduce = 0.85`).
+
+```{r treat}
+wk <- 7 * 24
+grid <- seq(0, 42 * wk, by = 24)
+asthma0 <- asthma_ss
+asthma0[c("mepo_central", "tralo_depot", "tralo_central", "tralo_peripheral")] <- 0
+
+solve_arm <- function(ev, params = NULL) {
+  args <- list(object = mod, events = ev, inits = asthma0)
+  if (!is.null(params)) args$params <- params
+  as.data.frame(do.call(rxode2::rxSolve, args))
+}
+
+mepo_ev <- function(mg) {
+  rxode2::et(amt = mg, cmt = "mepo_central", time = 0, ii = 4 * wk, addl = 9) |>
+    rxode2::et(grid)
+}
+tralo_ev <- rxode2::et(amt = 300, cmt = "tralo_depot", time = 0, ii = 2 * wk, addl = 19) |>
+  rxode2::et(grid)
+
+arms <- bind_rows(
+  solve_arm(mepo_ev(250)) |> mutate(arm = "mepolizumab 250 mg Q4W"),
+  solve_arm(mepo_ev(750)) |> mutate(arm = "mepolizumab 750 mg Q4W"),
+  solve_arm(tralo_ev, params = c(antiIL13_reduce = 0.85)) |>
+    mutate(arm = "tralokinumab 300 mg Q2W")
+)
+
+plt <- arms |>
+  mutate(week = time / wk) |>
+  select(week, arm, `blood total` = eostot_bld, `airway total` = eostot_aw) |>
+  pivot_longer(c(`blood total`, `airway total`), names_to = "site", values_to = "eos")
+
+ggplot(plt, aes(week, eos, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~site, scales = "free_y") +
+  labs(
+    x = "Weeks of treatment", y = "Total eosinophils (10^6 cell/L)",
+    colour = NULL,
+    title = "Replicates Figure 3 of Karelina 2016: total EOS, blood and airway"
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r treat-summary}
+bl_bld <- unname(asthma_ss["eosbld"] + asthma_ss["eosabld"])
+bl_aw <- unname(asthma_ss["eosaw"] + asthma_ss["eosaaw"])
+
+pct <- function(d, extreme) {
+  nb <- extreme(d$eostot_bld)
+  na <- min(d$eostot_aw)
+  c(
+    `blood EOS change (%)` = round(100 * (nb - bl_bld) / bl_bld, 1),
+    `airway EOS change (%)` = round(100 * (na - bl_aw) / bl_aw, 1)
+  )
+}
+
+summ <- rbind(
+  `mepolizumab 250 mg` = pct(solve_arm(mepo_ev(250)), min),
+  `mepolizumab 750 mg` = pct(solve_arm(mepo_ev(750)), min),
+  `tralokinumab 300 mg` = pct(solve_arm(tralo_ev, c(antiIL13_reduce = 0.85)), max)
+)
+summ |> knitr::kable(caption = "Peak on-treatment eosinophil change from asthmatic baseline.")
+
+# Qualitative checks that pin the published direction and rough magnitude.
+mepo250 <- solve_arm(mepo_ev(250))
+mepo750 <- solve_arm(mepo_ev(750))
+tralo <- solve_arm(tralo_ev, c(antiIL13_reduce = 0.85))
+stopifnot(
+  # anti-IL-5 lowers blood EOS, near-maximal and dose-independent (Figure 3b).
+  (min(mepo250$eostot_bld) - bl_bld) / bl_bld < -0.5,
+  (min(mepo750$eostot_bld) - bl_bld) / bl_bld < -0.5,
+  # anti-IL-5 drives airway EOS to near-complete depletion.
+  min(mepo750$eostot_aw) / bl_aw < 0.1,
+  # anti-IL-13 RAISES blood EOS but LOWERS airway EOS (the paper's key result).
+  max(tralo$eostot_bld) > bl_bld,
+  min(tralo$eostot_aw) < bl_aw
+)
+```
+
+The model reproduces the central finding of the paper: anti-IL-5 (mepolizumab)
+lowers eosinophils everywhere, with a near-maximal and dose-independent blood
+reduction across 250-750 mg and near-complete airway depletion, whereas
+anti-IL-13 (tralokinumab) *raises* blood eosinophils while still lowering airway
+eosinophils. The blood increase arises because blockade of eotaxin/periostin
+production sequesters eosinophils in the blood by cutting their trafficking to
+the airway.
+
+# Periostin response to tralokinumab (Figure 4)
+
+Serum periostin falls during tralokinumab treatment because its airway
+production is IL-13-driven.
+
+```{r periostin}
+bl_pstn <- unname(asthma_ss["pstnbld"])
+pstn <- tralo |>
+  mutate(week = time / wk, periostin_pct = 100 * (pstnbld - bl_pstn) / bl_pstn)
+
+ggplot(pstn, aes(week, periostin_pct)) +
+  geom_line(linewidth = 0.8, colour = "#2b8cbe") +
+  labs(
+    x = "Weeks of treatment", y = "Blood periostin change (%)",
+    title = "Replicates Figure 4a of Karelina 2016: periostin under tralokinumab"
+  )
+
+periostin_drop <- round(100 * (min(tralo$pstnbld) - bl_pstn) / bl_pstn, 1)
+cat("Model-predicted periostin decrease:", periostin_drop, "%\n")
+stopifnot(min(tralo$pstnbld) < bl_pstn) # periostin must fall under anti-IL-13
+```
+
+# Mass balance at the asthmatic steady state
+
+As an internal consistency check, the total blood-eosinophil balance (bone-marrow
+inflow equals airway migration plus apoptosis, since activation and deactivation
+cancel in the inactive+activated sum) must hold at the equilibrated state.
+
+```{r massbalance}
+inflow <- asthma_ss["eosbm"] # proportional to bone-marrow -> blood migration
+drift <- function(ss) {
+  ev <- rxode2::et(c(0, 1))
+  s <- as.data.frame(rxode2::rxSolve(mod, ev, inits = ss))
+  max(abs(diff(s$eostot_bld)), abs(diff(s$eostot_aw)))
+}
+cat("Max 1-hour drift in total EOS at the equilibrated state:",
+    signif(drift(asthma_ss), 3), "(10^6 cell/L)\n")
+stopifnot(drift(asthma_ss) < 1) # equilibrated: the state barely moves
+```
+
+# Assumptions and deviations
+
+* **Eq. S42 correction for `kmigr_bm_bld`.** As printed, supplement Eq. S42
+  expresses the bone-marrow-to-blood eosinophil migration rate with an
+  eosinophil-activation term `kact * (1 + ...)`, derived from the *inactive*
+  blood-EOS balance (Eq. S41) with the deactivation inflow dropped. The published
+  ODEs S11/S13 recycle (activation and deactivation are internal exchange, not a
+  net loss), so with `kact` = 136/hour this term inflates the maturation flux by
+  roughly 7000-fold and the model overshoots its own Figure 2 steady states by
+  about 10^4. The packaged model instead derives `kmigr_bm_bld` from the *total*
+  (inactive + activated) blood-EOS balance of S11 + S13, where activation and
+  deactivation cancel -- a derivation from the paper's own ODEs, not a fit to the
+  figure. With this correction the healthy airway EOS total and the healthy blood
+  cytokines reproduce Table S6 near-exactly, and the asthmatic eosinophil totals
+  land within about a factor of two of Figure 2, consistent with the high
+  literature variability the authors note.
+* **`kact` kept as printed.** Table S8 lists `kact` = 1.36e2 /hour. With this
+  value the activated/total EOS fraction equilibrates near 0.58 (healthy) and
+  0.82 (asthma), above the ~0.11 and ~0.27 implied by Figure 2. A value near 13.6
+  /hour would reproduce the split almost exactly, but the printed value is used
+  here without modification; changing it would be tuning to the figure. The
+  total eosinophil counts and the direction and rough magnitude of every
+  treatment response are unaffected by the split.
+* **Periostin response.** The corrected model predicts an approximately
+  `r abs(periostin_drop)`% fall in serum periostin under tralokinumab. The source
+  model predicted ~40%, which the authors noted was about twofold greater than the
+  observed ~20%; the packaged model therefore sits closer to the observed data
+  than the original prediction, a consequence of the same baseline recalibration.
+* **Periostin molar conversion.** Table S6 reports periostin in pg/mL. A
+  molecular weight of 93 kDa was used to convert to pM (pM = pg/mL x 0.010753);
+  eotaxin used 10 kDa (pM = pg/mL x 0.1).
+* **Ground-truth model not on disk.** The authors' executable implementation was
+  built in DBSolve Optimum (supplement Section 4) and is not publicly deposited.
+  The packaged model is transcribed from the supplement equations and tables; an
+  author query for the DBSolve model remains open. All structure, rate laws, PK
+  and binding equations are transcribed as published.
+* **No inter-individual variability.** The model is deterministic. The source
+  captured parameter uncertainty by Hessian Monte-Carlo sampling (supplement
+  Table S10), a simulation overlay not reproduced here, so there are no `eta`
+  terms and no residual-error model.
+* **Additional anti-IL-13 agents.** Lebrikizumab and dupilumab are discussed in
+  the source but have no dedicated PK module; they can be approximated with the
+  `il13_block` switch (a forced fractional IL-13 blockade) rather than an
+  antibody PK model.
+```

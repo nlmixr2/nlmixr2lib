@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Foerster 2016 in vitro time-kill pharmacodynamics of nine antimicrobials against *Neisseria gonorrhoeae* ([doi:10.1186/s12866-016-0838-9](https://doi.org/10.1186/s12866-016-0838-9)) -- 14 Regoes net-growth Hill fits: nine antimicrobials in the susceptible DG666 strain and ciprofloxacin in five resistant WHO reference strains.
+- Add Karelina 2016 eosinophil QSP under anti-interleukin therapy (mepolizumab, tralokinumab) ([doi:10.1002/psp4.12129](https://doi.org/10.1002/psp4.12129)) -- healthy subjects and subjects with asthma.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
