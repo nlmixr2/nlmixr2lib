@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Karelina 2016 eosinophil QSP under anti-interleukin therapy (mepolizumab, tralokinumab) ([doi:10.1002/psp4.12129](https://doi.org/10.1002/psp4.12129)) -- healthy subjects and subjects with asthma.
+- Add Yu 2017 sarafloxacin ex vivo PK/PD-integration model ([doi:10.1186/s12917-017-0964-0](https://doi.org/10.1186/s12917-017-0964-0)) -- healthy Muscovy ducks (ex vivo serum against avian pathogenic *Escherichia coli* O78; registers the `AUC_SARAFLOXACIN` covariate).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

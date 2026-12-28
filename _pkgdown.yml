@@ -13632,6 +13632,8 @@ navbar:
         href: articles/Baranda_2024_sar439459.html
       - text: "Sar442257 qsp (Abrams 2022)"
         href: articles/Abrams_2022_sar442257_qsp.html
+      - text: "Sarafloxacin duck (Yu 2017)"
+        href: articles/Yu_2017_sarafloxacin_duck.html
       - text: "Sargramostim final (FDA 2018)"
         href: articles/FDA_2018_sargramostim.html
       - text: "Sargramostim revised (FDA 2018)"
@@ -21989,6 +21991,7 @@ articles:
   - articles/Yu_2016b_cefquinome
   - articles/Yu_2017_cefquinome
   - articles/Yu_2017_mycophenolic_acid
+  - articles/Yu_2017_sarafloxacin_duck
   - articles/Yu_2020_inotersen
   - articles/Yu_2021_polymyxinB
   - articles/Yu_2022_colistinSulfate
