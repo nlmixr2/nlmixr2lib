@@ -114,12 +114,12 @@ PerezRuixo_2025_posdinemab <- function() {
 
     # ----- Residual unexplained variability (Table 2) ------------------------
     # Paper Methods: "an additive error model after natural logarithmic
-    # transformation was used", which is proportional in linear space. Table 2
+    # transformation was used", which is lnorm(). Table 2
     # sigma values match the IIV CV% column convention (bare percentages).
-    propSd         <- 0.0873; label("Proportional residual error on serum posdinemab; sigma_1 = 8.73 (fraction)")        # Table 2: sigma_1 8.73
-    propSd_Ccsf      <- 0.164;  label("Proportional residual error on CSF posdinemab; sigma_2 = 16.4 (fraction)")          # Table 2: sigma_2 16.4
-    propSd_TotalTau  <- 0.112;  label("Proportional residual error on CSF total p217+tau; sigma_3 = 11.2 (fraction)")      # Table 2: sigma_3 11.2
-    propSd_FreeTau   <- 0.133;  label("Proportional residual error on CSF free p217+tau; sigma_4 = 13.3 (fraction)")       # Table 2: sigma_4 13.3
+    expSd         <- 0.0873; label("Residual SD on the log scale, serum posdinemab; sigma_1 = 8.73 (unitless)")        # Table 2: sigma_1 8.73
+    expSd_Ccsf      <- 0.164;  label("Residual SD on the log scale, CSF posdinemab; sigma_2 = 16.4 (unitless)")          # Table 2: sigma_2 16.4
+    expSd_TotalTau  <- 0.112;  label("Residual SD on the log scale, CSF total p217+tau; sigma_3 = 11.2 (unitless)")      # Table 2: sigma_3 11.2
+    expSd_FreeTau   <- 0.133;  label("Residual SD on the log scale, CSF free p217+tau; sigma_4 = 13.3 (unitless)")       # Table 2: sigma_4 13.3
   })
 
   model({
@@ -208,9 +208,9 @@ PerezRuixo_2025_posdinemab <- function() {
     TotalTau <- target + complex
     FreeTau  <- target
 
-    Cc       ~ prop(propSd)
-    Ccsf     ~ prop(propSd_Ccsf)
-    TotalTau ~ prop(propSd_TotalTau)
-    FreeTau  ~ prop(propSd_FreeTau)
+    Cc       ~ lnorm(expSd)
+    Ccsf     ~ lnorm(expSd_Ccsf)
+    TotalTau ~ lnorm(expSd_TotalTau)
+    FreeTau  ~ lnorm(expSd_FreeTau)
   })
 }
