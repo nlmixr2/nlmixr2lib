@@ -13,7 +13,8 @@
   residual parameters are renamed from `propSd*` to `expSd*`, so code that names
   them needs updating. Where the log-scale error combined a proportional and an
   additive part, the additive part is `pow(addSd, powExp)` with `powExp` fixed
-  at -1. `checkModelConventions()` now reports a residual SD that is labelled as
+  at -1; its SD is infinite at a zero prediction, so leave pre-dose rows out
+  when simulating residual error. `checkModelConventions()` now reports a residual SD that is labelled as
   being on the log scale but used in `prop()`.
 
 - The naming registers are now package data. `compartmentRegister`,
