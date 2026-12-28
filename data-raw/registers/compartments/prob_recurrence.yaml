@@ -1,0 +1,15 @@
+names:
+- prob_recurrence
+role: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this
+  entry is documentation, not a gate. The probability that a patient treated for
+  malaria has at least one recurrent parasitaemia of the same species within a follow-up
+  window of stated length (Watson 2022: 4 months after enrolment), regardless of whether
+  the recurrence is a relapse, a recrudescence or a reinfection.'
+example_models: Watson_2022_tafenoquine_recurrence.R
+notes: 'The window length belongs to the model and must be stated in its `description`;
+  a 4-month and a 6-month recurrence probability are not interchangeable, because
+  a longer window adds reinfections. Distinct from `prob_relapse`, which counts only
+  relapses of an underlying disease in one assessment period, and from a time-to-first-recurrence
+  hazard, which also uses the timing of the event.'
+gloss: probability of any malaria recurrence within a follow-up window
+section: Paper-specific PD-endpoint output states

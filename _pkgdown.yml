@@ -14438,8 +14438,12 @@ navbar:
         href: articles/Edstein_2001_tafenoquine.html
       - text: "Tafenoquine (Thakkar 2018)"
         href: articles/Thakkar_2018_tafenoquine.html
+      - text: "Tafenoquine (Watson 2022)"
+        href: articles/Watson_2022_tafenoquine.html
       - text: "Tafenoquine QTcF (Green 2014)"
         href: articles/Green_2014_tafenoquine_QTcF.html
+      - text: "Tafenoquine recurrence (Watson 2022)"
+        href: articles/Watson_2022_tafenoquine.html
       - text: "Tafolecimab (Yan 2023)"
         href: articles/Yan_2023_tafolecimab.html
       - text: "Tak 071 (Jia 2025)"
@@ -21461,6 +21465,7 @@ articles:
   - articles/Watson_2010_liraglutide
   - articles/Watson_2019_fexinidazole
   - articles/Watson_2019_tapentadol
+  - articles/Watson_2022_tafenoquine
   - articles/Watt_2015_fluconazole
   - articles/Watt_2026_methadone
   - articles/Wattanakul_2016_paracetamol

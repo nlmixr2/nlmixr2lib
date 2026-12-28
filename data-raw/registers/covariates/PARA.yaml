@@ -28,6 +28,7 @@ example_models:
 - Tarning_2012_dihydroartemisinin.R
 - Ding_2024_piperaquine.R
 - Ding_2026_lumefantrine.R
+- Watson_2022_tafenoquine_recurrence.R
 - Hien_2017_cipargamin.R
 notes: 'Reference: used with log-transformed linear forms `(1 + e * log10(PARA))`
   or `(1 + e * (log10(PARA) - ref))` when the source paper applies the log transform
