@@ -60,6 +60,8 @@ example_models:
 - Jia_2026_aprocitentan_pd.R
 - Chon_2024_remimazolam_moaas.R
 - Chon_2024_remimazolam_emergence.R
+- Bang_2019_propofol_sm10.R
+- Bang_2019_propofol_sm20.R
 - Chui_2021_moxifloxacin_dog_hysteresis_ddQTcI.R
 - Chui_2021_moxifloxacin_nhp_hysteresis_ddQTcI.R
 notes: 'Reference: enters directly as the concentration argument C in a sigmoid Emax

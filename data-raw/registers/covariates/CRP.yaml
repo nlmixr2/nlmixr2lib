@@ -51,6 +51,7 @@ example_models:
 - Eser_2021_infliximab.R
 - Kosinsky_2026_olokizumab_das28crp.R
 - Kosinsky_2026_olokizumab_cdai.R
+- Li_2022_haloperidol.R
 - Neupane_2022_midazolam.R
 notes: 'Reference: used with power scaling `(CRP / ref)^exponent` or exponential effects
   `exp(coef * (CRP - ref))`. Reference values observed: 4.23 mg/L (Moein 2022, IBD

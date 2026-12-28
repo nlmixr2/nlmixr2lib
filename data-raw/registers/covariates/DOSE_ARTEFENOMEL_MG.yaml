@@ -26,8 +26,8 @@ source_aliases:
 - alias: DOSELEVEL
   note: '`DOSELEVEL` -- Burgert 2021 Supplemental Data Set S1 (OZ439 Monolix model;
     studied doses 100, 200 and 500 mg; enters as `(DOSE_ARTEFENOMEL_MG / 200)^e_dose_cl`
-    on apparent clearance, with the Monolix reference the 200 mg balanced-design
-    median rather than the 500 mg reference the McCarthy / Andrews models use).'
+    on apparent clearance, with the Monolix reference the 200 mg balanced-design median
+    rather than the 500 mg reference the McCarthy / Andrews models use).'
   from: bullet
 example_models:
 - McCarthy_2016_artefenomel.R
@@ -35,7 +35,7 @@ example_models:
 - Andrews_2021_artefenomel.R
 - Andrews_2021_artefenomel_fullstudy.R
 - Burgert_2021_artefenomel.R
-notes: 'Reference: enters as `(DOSE_ARTEFENOMEL_MG / 500)^e_dose_cl` with reference
+notes: 'Reference: enters as `(DOSE_ARTEFENOMEL_MG / 500)^cov_dose_cl` with reference
   dose 500 mg (the highest study dose, at which the typical CL/F of 40.9 L/h is reported).
   Follows the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: `DOSE_CIPARGAMIN_MG`,
   `DOSE_CABAMIQUINE_MG`). Populate this column and the dose-record `amt` with the

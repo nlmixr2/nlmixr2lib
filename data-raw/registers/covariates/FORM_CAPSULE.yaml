@@ -27,7 +27,6 @@ source_aliases:
     model files before the `FORM_*` rename.'
   from: bullet
 example_models:
-- Galley_2022_melatonin.R
 - Hennig_2006_itraconazole.R
 - Hennig_2007_itraconazole.R
 - Gupta_2016_lenvatinib.R
@@ -57,7 +56,11 @@ example_models:
 - Goeyvaerts_2026_mosnodenvir.R
 - FDA_2023_avapritinib.R
 - Romanski_2024_ritlecitinib.R
+- Comisar_2025a_rimegepant.R
+- Comisar_2025b_rimegepant.R
+- FDA_2015_aprepitant.R
 - FDA_2021_avapritinib.R
+- Galley_2022_melatonin.R
 notes: Scoped specific because the complement reference category is paper-defined
   (solution for Hennig itraconazole, tablet for Gupta lenvatinib). Sibling to `FORM_TABLET`
   (Kyhl 2016 / Tikiso 2021 tablet vs solution) under the `FORM_*` family. Future formulation-comparison

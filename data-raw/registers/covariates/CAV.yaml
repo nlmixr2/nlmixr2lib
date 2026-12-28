@@ -315,6 +315,14 @@ example_models:
 - Yin_2021b_trastuzumabDeruxtecan_orr.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia.R
 - Yin_2021b_trastuzumabDeruxtecan_anemia_grade3.R
+- Chia_2022b_anifrolumab_bicla.R
+- Chia_2022b_anifrolumab_bicla_ifngshigh.R
+- Chia_2022b_anifrolumab_sri4.R
+- Chia_2022b_anifrolumab_sri4_ifngshigh.R
+- FDA_2021_avapritinib_teae.R
+- FDA_2021_avapritinib_mttr.R
+- RuizGarcia_2021_glasdegib_qt_prolonged.R
+- Lin_2020_glasdegib.R
 - Gupta_2022b_mobocertinib_orr.R
 - Gupta_2022b_mobocertinib_teae_grade3.R
 - Gupta_2022b_mobocertinib_trae_grade3.R

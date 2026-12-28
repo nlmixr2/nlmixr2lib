@@ -81,7 +81,6 @@ example_models:
 - Bhagunde_2019_relebactam.R
 - Kubota_2018_naldemedine.R
 - Thakkar_2018_tafenoquine.R
-- Watson_2022_tafenoquine.R
 - Nicolas_2019_alirocumab.R
 - Kim_2019_voriconazole.R
 - Alghamdi_2019_cycloserine.R
@@ -125,7 +124,6 @@ example_models:
 - Sun_2026_enrofloxacin_chicken.R
 - Li_2026_adalimumab.R
 - Segal_2025_diazepam.R
-- Cascino_2022_diazepam.R
 - Badawi_2024_venetoclax.R
 - Chen_2023_posaconazole.R
 - Song_2014_edoxaban.R
@@ -142,6 +140,11 @@ example_models:
 - Zwart_2021_iohexol.R
 - Mohamed_2020_upadacitinib_pstat3.R
 - Mohamed_2020_upadacitinib_pstat5.R
+- FDA_2020_venetoclax.R
+- FDA_2023_zanubrutinib.R
+- Poels_2021_dacomitinib_osimertinib.R
+- Cascino_2022_diazepam.R
+- Watson_2022_tafenoquine.R
 - Yu_2022_polymyxinB.R
 notes: 'Used when a population PK model pools healthy participants with patients across
   heterogeneous indications and the healthy-vs-patient contrast is retained as a covariate.

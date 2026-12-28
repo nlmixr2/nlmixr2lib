@@ -16,6 +16,11 @@ source_aliases:
   note: '`psi_min`, `Psimin`, the Greek `psi_min` -- Regoes 2004, Yu 2016 and Foerster
     2016 notation.'
   from: bullet
+example_models:
+- Lee_2023_amikacin.R
+- Yu_2016_apidaecin_melittin.R
+- Yu_2016_cecropinA_pexiganan_apidaecin.R
+- Foerster_2016_ciprofloxacin.R
 notes: 'Ratified by the maintainers 2026-12-24 with the Yu 2016 extraction. **Distinct
   from `emax`**, whose register entry explicitly warns against using it for an attained
   plateau *level*: `psimin` is the net-growth-rate asymptote `psi(Inf)`, while the
@@ -26,4 +31,3 @@ notes: 'Ratified by the maintainers 2026-12-24 with the Yu 2016 extraction. **Di
   with `psimax`, `zmic` and `hill`.'
 gloss: canonical saturating net kill rate of the Regoes Hill function
 section: Paper-named mechanistic parameters
-example_models: Foerster_2016_ciprofloxacin.R

@@ -18,6 +18,7 @@ example_models:
 - Lee_2023_amikacin.R
 - Yu_2016_apidaecin_melittin.R
 - Yu_2016_cecropinA_pexiganan_apidaecin.R
+- Foerster_2016_ciprofloxacin.R
 notes: Ratified by the maintainers 2026-12-24 with the Yu 2016 extraction. **Distinct
   from `mic`**, which is a *measured*, *fixed* broth-microdilution (CLSI / EUCAST
   / Etest) susceptibility value held `fixed()` and used only to form a PK/PD index;
@@ -29,4 +30,3 @@ notes: Ratified by the maintainers 2026-12-24 with the Yu 2016 extraction. **Dis
   `psimax` and `psimin`.
 gloss: canonical estimated pharmacodynamic MIC of the Regoes net-growth Hill function
 section: Paper-named mechanistic parameters
-example_models: Foerster_2016_ciprofloxacin.R

@@ -54,6 +54,8 @@ example_models:
 - Gupta_1999_oxybutynin_drymouth_study1.R
 - Gupta_1999_oxybutynin_drymouth_study2.R
 - Turk_2023_metformin.R
+- Comisar_2025a_rimegepant.R
+- Gallant_2021_thiamine.R
 - Marshall_2021_ertugliflozin_auc.R
 - Marshall_2021_ertugliflozin_cmax.R
 - Marshall_2021_ertugliflozin_ugt1a9_auc.R

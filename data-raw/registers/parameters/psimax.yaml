@@ -16,6 +16,11 @@ source_aliases:
   note: '`psi_max`, `Psimax`, the Greek `psi_max` -- Regoes 2004, Yu 2016 and Foerster
     2016 notation.'
   from: bullet
+example_models:
+- Lee_2023_amikacin.R
+- Yu_2016_apidaecin_melittin.R
+- Yu_2016_cecropinA_pexiganan_apidaecin.R
+- Foerster_2016_ciprofloxacin.R
 notes: 'Ratified by the maintainers 2026-12-24 with the Yu 2016 extraction. Distinct
   from `e0` (a generic PD baseline *level*, not a rate) and from `kgrow` (a life-cycle-anchored,
   usually fixed, first-order multiplication-rate constant): `psimax` is an estimated
@@ -24,4 +29,3 @@ notes: 'Ratified by the maintainers 2026-12-24 with the Yu 2016 extraction. Dist
   (Yu 2016 equation 3), so `psimax` is NOT the increment `emax`.'
 gloss: canonical drug-free net bacterial growth rate of the Regoes Hill function
 section: Paper-named mechanistic parameters
-example_models: Foerster_2016_ciprofloxacin.R

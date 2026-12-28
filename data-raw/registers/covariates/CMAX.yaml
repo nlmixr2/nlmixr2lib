@@ -90,6 +90,8 @@ example_models:
 - Sanghavi_2021_nivolumab_ae_grade3.R
 - Sanghavi_2021_nivolumab_imae_grade2.R
 - Yin_2021b_trastuzumabDeruxtecan_ild_grade3.R
+- Pariser_2021_glycopyrronium_anticholinergic_ae.R
+- Pariser_2021_glycopyrronium_anticholinergic_ae_grade.R
 - Huang_2025_dexmedetomidine_sedation.R
 notes: 'Reference: enters via a sigmoidal Emax form. `AUC_ANDRO = 0` makes the sigmoid
   vanish exactly and leaves the baseline effect. Reference values observed (Songvut

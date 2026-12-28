@@ -158,6 +158,17 @@ example_models:
 - Sanghavi_2021_nivolumab_dmfs_cmind14.R
 - Sanghavi_2021_nivolumab_dmfs_cmind28.R
 - Xin_2021_teprotumumab_proptosis.R
+- Panetta_2021_sorafenib_hfsr.R
+- Bienczak_2016_efavirenz_virologic_c24h_cutoff.R
+- Jia_2020_posaconazole_prophylaxis_success.R
+- Jia_2020_posaconazole_clinical_success.R
+- RuizGarcia_2021_glasdegib_muscle_spasms.R
+- RuizGarcia_2021_glasdegib_renal_toxicity.R
+- Lin_2020_glasdegib.R
+- Schmid_2021_nintedanib_liver_enzyme.R
+- Soenen_2022_secukinumab_pasi_le2.R
+- Soenen_2022_secukinumab_pasi90.R
+- Soenen_2022_secukinumab_pasi_le2_or_pasi90.R
 - Kassir_2022_etrolizumab_hibiscus_induction_clinrem.R
 - Kassir_2022_etrolizumab_hibiscus_induction_endoimp.R
 - Kassir_2022_etrolizumab_hickory_induction_clinrem.R
