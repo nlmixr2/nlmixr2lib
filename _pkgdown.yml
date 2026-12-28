@@ -2500,8 +2500,8 @@ navbar:
         href: articles/Evelo_1993_butadiene.html
       - text: "Butanediol rat (Fung 2008)"
         href: articles/Fung_2008_butanediol_rat.html
-      - text: "Butorphanol cat (Pypendop 2021)"
-        href: articles/Pypendop_2021_butorphanol_cat.html
+      - text: "Butorphanol donkey (Ebner 2022)"
+        href: articles/Ebner_2022_butorphanol_donkey.html
       - text: "Bw00112 human (Wu 2026)"
         href: articles/Wu_2026_galnac_sirna_kpd.html
       - text: "C3G (Jeon 2012)"
@@ -19252,6 +19252,7 @@ articles:
   - articles/Eaton_2025_dabigatran_sheep
   - articles/Eaton_2026_dabigatran_idarucizumab_sheep_cpb
   - articles/Ebihara_2025_tebipenem
+  - articles/Ebner_2022_butorphanol_donkey
   - articles/Echterhof_2026_phage_pbpk
   - articles/Eckernas_2022_dimethyltryptamine
   - articles/Eckernas_2023_dimethyltryptamine_EEG

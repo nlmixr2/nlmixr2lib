@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Jonczyk 2022 tapentadol updated parent and joint parent-metabolite (tapentadol-O-glucuronide and tapentadol-O-sulfate) models ([doi:10.2147/JPR.S364902](https://doi.org/10.2147/JPR.S364902)) -- pooled pediatric cohorts from birth to <18 years including multiple-dose oral solution in children aged 2 to <7 years.
+- Add Ebner 2022 butorphanol ([doi:10.3389/fvets.2022.979794](https://doi.org/10.3389/fvets.2022.979794)) -- healthy adult gelded donkeys (two-compartment IV PK).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
