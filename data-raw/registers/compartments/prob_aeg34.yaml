@@ -1,0 +1,18 @@
+names:
+- prob_aeg34
+role: Probability (0..1) that a patient experiences **any** CTCAE grade 3 or grade
+  4 adverse event, in a static landmark exposure-safety logistic model. Distinct from
+  `prob_teae_grade3`, whose endpoint is any grade >= 3 event and therefore also counts
+  grade 5 (fatal) events, and from the grade 3-5 output `prob_aeg35` of `Chan_2025_atezolizumab_aeg35.R`;
+  the three severity windows are separate endpoints with different event counts, so
+  a grade 3/4 regression must not be reused as a grade >= 3 one.
+example_models:
+- Shemesh_2020_atezolizumab_aeg34_auc.R
+- Shemesh_2020_atezolizumab_aeg34_ctrough.R
+- Shemesh_2020_atezolizumab_aeg34_cmax.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `aeg<lo><hi>` token names the CTCAE grade window, as in `prob_aeg35`. Composite
+  across preferred terms, so it overlaps with (is not a competing risk against) any
+  single-term adverse-event output.
+gloss: canonical grade-3-or-4-adverse-event probability output
+section: Paper-specific PD-endpoint output states

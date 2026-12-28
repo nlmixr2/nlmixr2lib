@@ -1,0 +1,13 @@
+names:
+- prob_pasi_le2_or_pasi90
+role: Probability (0..1) that a patient with plaque psoriasis achieves optimal clinical
+  response defined by the composite criterion of either an absolute PASI <= 2 OR at
+  least a 90% reduction in PASI from baseline (PASI90).
+example_models: Soenen_2022_secukinumab_pasi_le2_or_pasi90.R
+notes: A probability output in `[0, 1]`, not a PASI score; follows the regex-validated
+  `prob_<endpoint>` family. Distinct from the individual component endpoints `prob_pasi_le2`
+  and `prob_pasi90`, which are fitted separately in Soenen 2022 Table S2 with distinct
+  intercepts, slopes, and random-intercept variances. Carries a placeholder additive
+  residual because the source likelihood is Bernoulli.
+gloss: canonical composite PASI <= 2 or PASI90 responder-probability output
+section: Survival / dropout cumulative-hazard compartments

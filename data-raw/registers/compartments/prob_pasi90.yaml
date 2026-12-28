@@ -1,0 +1,19 @@
+names:
+- prob_pasi90
+role: Probability (0..1) that a patient with plaque psoriasis achieves at least a
+  90% reduction from their own baseline Psoriasis Area and Severity Index (PASI90).
+  Stricter sibling of `prob_pasi75`.
+source_aliases:
+- alias: PASI90
+  note: '`PASI90`, `P(PASI90)`, `Pr(PASI90)`.'
+  from: header
+example_models:
+- He_2021_psoriasis_pasi90_mbma.R
+- Checchio_2017_psoriasis_pasi75_longitudinal_mbma.R
+- Dumortier_2025_secukinumab_psa_w16_pasi90.R
+- Dumortier_2025_secukinumab_psa_w52_pasi90.R
+- Soenen_2022_secukinumab_pasi90.R
+notes: See `prob_pasi75`. A directly fitted PASI90 model and a PASI75 model rescaled
+  to PASI90 are different evidence and should be distinguished in any comparison.
+gloss: canonical PASI90 responder-rate output
+section: Survival / dropout cumulative-hazard compartments

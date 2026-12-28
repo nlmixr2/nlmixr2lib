@@ -36,6 +36,8 @@ Reinecke_2018_levonorgestrel_implant <- function() {
     concentration = "ng/L (total and unbound LNG in serum); SHBG in nmol/L; residual implant content in mg"
   )
 
+  paper_specific_parameters <- c("lri")
+
   compartmentData <- list(
     depot = list(analyte = "levonorgestrel", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "levonorgestrel", units = "mg", specimen = "serum", verified = TRUE),

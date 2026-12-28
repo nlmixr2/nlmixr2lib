@@ -1,0 +1,408 @@
+---
+title: "Palbociclib concentration-QTc (Durairaj 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Palbociclib concentration-QTc (Durairaj 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Durairaj 2018 reports the QTc evaluation substudy of PALOMA-2, in which
+postmenopausal women with ER+/HER2- advanced breast cancer received palbociclib
+125 mg once daily (3 weeks on, 1 week off) with letrozole. Absolute QTc
+intervals were related to time-matched palbociclib plasma concentrations by a
+linear mixed-effects model with one intercept per nominal time point and
+correlated random effects on the intercept and slope (Eq. (2)). The paper fits
+the model with three heart-rate corrections, and each fit is packaged as its
+own model file:
+
+| Model | Correction | Output |
+|-------|------------|--------|
+| `Durairaj_2018_palbociclib_QTcS` | study-specific, QT / RR^0.351 (primary exposure-response endpoint) | `QTcS` |
+| `Durairaj_2018_palbociclib_QTcF` | Fridericia, QT / RR^(1/3) (prespecified primary endpoint of the substudy) | `QTcF` |
+| `Durairaj_2018_palbociclib_QTcB` | Bazett, QT / RR^0.5 | `QTc` |
+
+* Citation: `r rxode2::rxode(readModelDb("Durairaj_2018_palbociclib_QTcS"))$reference`
+* Article: <https://doi.org/10.1097/CAD.0000000000000589>
+* Supplemental Digital Content 4 (parameter estimates): <http://links.lww.com/ACD/A238>
+
+The models are PD-only. The palbociclib plasma concentration enters as the
+time-varying covariate `CP_PALBOCICLIB_NGML` (ng/mL), and the nominal ECG time
+point as `NTIME` (0, 2, 4, 6 or 8 h).
+
+# Population
+
+The concentration-QTc analysis used 320 matched PK-ECG pairs from 70 women in
+the palbociclib plus letrozole arm of the QTc evaluation substudy (mean age
+61.2 years, range 36-86; mean baseline weight 75.2 kg, range 48.1-157). Table 1
+of the paper reports the 77 palbociclib-arm patients of the QTc evaluation
+population as 81.8% White, 2.6% Black, 9.1% Asian and 6.5% other or unreported.
+Triplicate ECGs were recorded at 0, 2, 4, 6 and 8 h on the day before treatment
+(Day 0, baseline, entered with a concentration of 0) and at clock-time-matched
+points after the dose on Cycle 1 Day 14, each followed by a PK sample. The same
+information is available programmatically via
+`readModelDb("Durairaj_2018_palbociclib_QTcS")()$population`.
+
+# Source trace
+
+All estimates come from Supplemental Digital Content 4, Table 2 ("Parameter
+Estimates for the Final Concentration-QTc Models"). Table 2 prints the random
+effects as standard deviations (omega1 in ms, omega2 in ms/(ng/mL)) with their
+correlation, and the residual error as a standard deviation (sigma, ms).
+
+| Parameter | QTcS | QTcF | QTcB | Source |
+|-----------|------|------|------|--------|
+| Model equation | | | | Eq. (2): QTc_ij = theta_(time j) + eta1_i + (theta6 + eta2_i) Conc_ij + eps_ij |
+| `e0` (theta1, 0 h) | 414 | 412 | 426 | SDC4 Table 2 |
+| theta2 (2 h); `e_ntime2_e0` = theta2 - theta1 | 417; 3 | 415; 3 | 430; 4 | SDC4 Table 2 |
+| theta3 (4 h); `e_ntime4_e0` | 416; 2 | 414; 2 | 430; 4 | SDC4 Table 2 |
+| theta4 (6 h); `e_ntime6_e0` | 415; 1 | 414; 2 | 430; 4 | SDC4 Table 2 |
+| theta5 (8 h); `e_ntime8_e0` | 414; 0 | 412; 0 | 429; 3 | SDC4 Table 2 |
+| `slope` (theta6, ms/(ng/mL)) | 0.0347 | 0.0355 | 0.0272 | SDC4 Table 2; Results text (QTcS, QTcF) |
+| SD of `etae0` (omega1, ms) | 15.4 | 15.6 | 17.6 | SDC4 Table 2 |
+| SD of `etaslope` (omega2, ms/(ng/mL)) | 0.0988 | 0.100 | 0.0982 | SDC4 Table 2 |
+| corr(`etae0`, `etaslope`) | -0.263 | -0.270 | -0.285 | SDC4 Table 2 |
+| `addSd` (sigma, ms) | 7.14 | 7.21 | 8.25 | SDC4 Table 2 |
+| Study-specific exponent of QTcS | 0.351 | | | SDC2 Section 2.3 |
+
+```{r load-models}
+mods <- c(
+  QTcS = "Durairaj_2018_palbociclib_QTcS",
+  QTcF = "Durairaj_2018_palbociclib_QTcF",
+  QTcB = "Durairaj_2018_palbociclib_QTcB"
+)
+outs <- c(QTcS = "QTcS", QTcF = "QTcF", QTcB = "QTc")
+ui <- lapply(mods, function(m) rxode2::rxode(readModelDb(m)))
+theta <- sapply(ui, function(u) u$theta)
+knitr::kable(signif(theta, 4), caption = "Fixed effects of the three packaged models.")
+```
+
+# Reproducing Table 4: drug effect at the steady-state Cmax
+
+Table 4 gives the mean drug-induced change in QTc, with its 90% confidence
+interval, at the observed steady-state mean (116.6 ng/mL) and median
+(117.0 ng/mL) palbociclib Cmax. Under Eq. (2) the drug-induced change is
+`slope * C`, so the point estimates check the packaged slopes directly. The
+interval is `C * (slope +/- 1.645 SE)`, where the SE of the slope is recovered
+from its printed 95% confidence interval as `(upper - lower) / (2 * 1.96)`.
+
+```{r table4}
+slope_ci95 <- list(
+  QTcS = c(0.00776, 0.0616),
+  QTcF = c(0.00826, 0.0628),
+  QTcB = c(-0.000536, 0.0549)
+)
+t4 <- data.frame(
+  correction = rep(c("QTcS", "QTcF", "QTcB"), each = 2),
+  stat = rep(c("Mean", "Median"), 3),
+  cmax = rep(c(116.6, 117.0), 3),
+  paper = c(4.04, 4.05, 4.14, 4.16, 3.17, 3.18),
+  paper_lo = c(1.41, 1.41, 1.48, 1.48, 0.458, 0.460),
+  paper_hi = c(6.67, 6.69, 6.81, 6.83, 5.88, 5.90)
+)
+t4$slope <- theta["slope", t4$correction]
+t4$se <- vapply(t4$correction, function(k) diff(slope_ci95[[k]]) / (2 * qnorm(0.975)), numeric(1))
+t4$model <- t4$slope * t4$cmax
+t4$model_lo <- t4$cmax * (t4$slope - qnorm(0.95) * t4$se)
+t4$model_hi <- t4$cmax * (t4$slope + qnorm(0.95) * t4$se)
+
+t4 |>
+  dplyr::transmute(
+    correction, stat, cmax,
+    "Paper (ms)" = sprintf("%.2f (%.3g-%.3g)", paper, paper_lo, paper_hi),
+    "Model (ms)" = sprintf("%.3f (%.3f-%.3f)", model, model_lo, model_hi)
+  ) |>
+  dplyr::rename("Correction" = correction, "Statistic" = stat, "Cmax (ng/mL)" = cmax) |>
+  knitr::kable(caption = "Replicates Table 4 of Durairaj 2018.")
+
+# The printed slopes carry three significant figures; +/- 0.00005 ms/(ng/mL)
+# at 117 ng/mL is 0.006 ms, and Table 4 rounds to 0.01 ms.
+stopifnot(
+  nrow(t4) == 6,
+  all(abs(t4$model - t4$paper) < 0.012),
+  all(abs(t4$model_lo - t4$paper_lo) < 0.03),
+  all(abs(t4$model_hi - t4$paper_hi) < 0.03)
+)
+```
+
+All six point estimates match to within the rounding of the printed slope. The
+residual differences of up to 0.01 ms are that rounding: for each correction,
+the range of unrounded slopes that reproduces both Table 4 rows rounds to the
+printed slope.
+
+```{r table4-backsolve}
+bs <- t4 |>
+  dplyr::group_by(correction) |>
+  dplyr::summarise(
+    lo = max((paper - 0.005) / cmax),
+    hi = min((paper + 0.005) / cmax),
+    printed = dplyr::first(slope)
+  ) |>
+  dplyr::mutate(contains_printed = signif(lo, 3) <= printed & signif(hi, 3) >= printed)
+knitr::kable(bs, digits = 6, caption = "Range of slopes consistent with both Table 4 rows.")
+stopifnot(all(bs$lo < bs$hi), all(bs$contains_printed))
+```
+
+# Intercepts against the observed baseline
+
+The intercepts are the drug-free QTc at each nominal time. The paper reports
+the observed baseline QTcF and QTcS averages as 412-414 ms and 413-415 ms
+across the nominal time points (Results, "Exposure-response analysis of ECG
+data"). The intercepts also use the drug-on Day 14 data, so they need not equal
+the baseline means, but a transcription or unit error would move them by far
+more than the few ms seen here.
+
+```{r intercepts}
+int_tab <- sapply(names(mods), function(k) {
+  th <- theta[, k]
+  th["e0"] + c(0, th[c("e_ntime2_e0", "e_ntime4_e0", "e_ntime6_e0", "e_ntime8_e0")])
+})
+rownames(int_tab) <- paste0(c(0, 2, 4, 6, 8), " h")
+knitr::kable(int_tab, caption = "Model intercept (drug-free QTc, ms) at each nominal time.")
+stopifnot(
+  all(abs(int_tab[, "QTcS"] - 414) <= 3),
+  all(abs(int_tab[, "QTcF"] - 413) <= 3)
+)
+```
+
+# Driving the models from a dose
+
+The paper fits the models to observed concentrations and characterises the PK
+by non-compartmental analysis only. To illustrate use of the QTc models from a
+dose, the concentrations here come from `Royer_2021_palbociclib`, a
+one-compartment model fitted to routine-care therapeutic drug monitoring
+samples from women with metastatic breast cancer, at its reference creatinine
+clearance (78.9 mL/min). Its output `Cc` is in ug/L, which equals ng/mL.
+Seventy patients receive 125 mg once daily from Day 1 to Day 14.
+
+```{r pk-sim, message = FALSE}
+n_sub <- 70
+pk_mod <- readModelDb("Royer_2021_palbociclib")
+d14 <- 13 * 24 # time of the Day 14 dose, Day 1 dose at time 0
+dose_tbl <- data.frame(time = seq(0, d14, by = 24), amt = 125)
+obs_times <- d14 + seq(0, 24, by = 0.5)
+
+pk_events <- dplyr::bind_rows(
+  merge(data.frame(id = seq_len(n_sub)), dose_tbl |> dplyr::mutate(evid = 1L, cmt = "depot"), by = NULL),
+  merge(data.frame(id = seq_len(n_sub)), data.frame(time = obs_times, amt = 0, evid = 0L, cmt = "central"), by = NULL)
+) |>
+  dplyr::mutate(CRCL = 78.9) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+rxode2::rxSetSeed(20180301)
+pk_sim <- as.data.frame(rxode2::rxSolve(pk_mod, events = pk_events, returnType = "data.frame")) |>
+  dplyr::select(id, time, Cc)
+stopifnot(!anyNA(pk_sim$Cc))
+```
+
+## PKNCA on the driving concentrations
+
+```{r pknca}
+pk_nca <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(treatment = "palbociclib 125 mg QD")
+conc_obj <- PKNCA::PKNCAconc(pk_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  merge(data.frame(id = seq_len(n_sub), treatment = "palbociclib 125 mg QD"), dose_tbl, by = NULL),
+  amt ~ time | treatment + id
+)
+intervals <- data.frame(start = d14, end = d14 + 24, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+sim_long <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+# Durairaj 2018 Results 'Plasma pharmacokinetics of palbociclib': geometric
+# mean Cmax and AUC0-24 and median tmax on Cycle 1 Day 14.
+ref_tbl <- data.frame(
+  treatment = "palbociclib 125 mg QD",
+  cmax = 110.4,
+  tmax = 5.83,
+  auclast = 1992
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_long,
+  reference = ref_tbl,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated median NCA of the Royer 2021 driver against the Cycle 1 Day 14 NCA of Durairaj 2018. AUC0-24 is reported as AUClast over the dosing interval.")
+```
+
+```{r pknca-footnote, echo = FALSE, results = "asis"}
+if (!is.null(attr(cmp, "footnote"))) cat(attr(cmp, "footnote"), "\n")
+```
+
+```{r pknca-check}
+cmax_med <- median(sim_long$PPORRES[sim_long$PPTESTCD == "cmax"])
+auc_med <- median(sim_long$PPORRES[sim_long$PPTESTCD == "auclast"])
+# Structural check on the driver: a dose or unit slip moves these by far more
+# than 30%. The median, not an extreme, is asserted.
+stopifnot(
+  abs(cmax_med / 110.4 - 1) < 0.3,
+  abs(auc_med / 1992 - 1) < 0.3
+)
+```
+
+The Royer 2021 driver lands close to the PALOMA-2 steady-state Cmax and AUC0-24,
+so it is a reasonable input for the QTc models. Its tmax is later than the
+observed median of 5.83 h because of its slow absorption (ka 0.187 1/h); the
+QTc models are direct-effect, so this moves the time of the largest effect, not
+its size. A user with observed concentrations should supply those instead.
+
+## Simulated QTc on Day 0 and Cycle 1 Day 14
+
+Each simulated patient has five drug-free Day 0 records and five Cycle 1 Day 14
+records at the same nominal times, the latter carrying the driver's
+concentration at that time after the dose. The PD time axis only orders the
+records: Day 0 is placed at 0-8 h and Day 14 at 336-344 h.
+
+```{r qtc-sim}
+ecg_times <- c(0, 2, 4, 6, 8)
+conc_d14 <- pk_sim |>
+  dplyr::filter(time %in% (d14 + ecg_times)) |>
+  dplyr::transmute(id, NTIME = time - d14, CP_PALBOCICLIB_NGML = Cc)
+stopifnot(nrow(conc_d14) == n_sub * length(ecg_times))
+
+pd_data <- dplyr::bind_rows(
+  expand.grid(id = seq_len(n_sub), NTIME = ecg_times) |>
+    dplyr::mutate(day = "Day 0", time = NTIME, CP_PALBOCICLIB_NGML = 0),
+  conc_d14 |> dplyr::mutate(day = "C1D14", time = 336 + NTIME)
+) |>
+  dplyr::mutate(evid = 0L, amt = 0) |>
+  dplyr::arrange(id, time)
+
+sim_qtc <- dplyr::bind_rows(lapply(names(mods), function(k) {
+  rxode2::rxSetSeed(20180302)
+  s <- as.data.frame(rxode2::rxSolve(readModelDb(mods[[k]]), events = pd_data, keep = "day", returnType = "data.frame"))
+  data.frame(correction = k, id = s$id, day = s$day, NTIME = s$NTIME, conc = s$CP_PALBOCICLIB_NGML, qtc = s$sim)
+}))
+stopifnot(nrow(sim_qtc) == 3 * nrow(pd_data), !anyNA(sim_qtc$qtc))
+```
+
+The change from the time-matched Day 0 value is the comparison the paper makes
+in Table 2 (least-squares means from a separate random-effects model of the
+observed data, which also contain any drug-independent day-to-day change).
+
+```{r dqtc, fig.cap = "Simulated change from time-matched Day 0 QTc on Cycle 1 Day 14 (mean and 90% interval of the mean over 70 simulated patients) against the Table 2 least-squares means (90% CI) for the palbociclib plus letrozole arm."}
+dqtc <- sim_qtc |>
+  dplyr::select(correction, id, day, NTIME, qtc) |>
+  tidyr::pivot_wider(names_from = day, values_from = qtc) |>
+  dplyr::mutate(dqtc = C1D14 - `Day 0`) |>
+  dplyr::group_by(correction, NTIME) |>
+  dplyr::summarise(
+    mean = mean(dqtc),
+    lo = mean - qnorm(0.95) * sd(dqtc) / sqrt(dplyr::n()),
+    hi = mean + qnorm(0.95) * sd(dqtc) / sqrt(dplyr::n()),
+    .groups = "drop"
+  )
+# Durairaj 2018 Table 2, palbociclib + letrozole, LS mean (90% CI).
+tab2 <- data.frame(
+  correction = rep(c("QTcS", "QTcF", "QTcB"), each = 5),
+  NTIME = rep(ecg_times, 3),
+  mean = c(0.80, 3.32, 2.76, 4.49, 0.94, 1.10, 3.68, 2.86, 4.57, 1.21, -0.11, 1.46, 2.58, 4.03, -0.17),
+  lo = c(-1.67, 0.79, 0.23, 1.96, -1.60, -1.39, 1.12, 0.31, 2.01, -1.36, -2.83, -1.34, -0.22, 1.24, -2.98),
+  hi = c(3.26, 5.85, 5.30, 7.02, 3.48, 3.58, 6.23, 5.41, 7.12, 3.77, 2.61, 4.25, 5.38, 6.83, 2.64)
+)
+ggplot(dplyr::bind_rows(
+  dplyr::mutate(dqtc, source = "Model (simulated)"),
+  dplyr::mutate(tab2, source = "Durairaj 2018 Table 2")
+), aes(NTIME, mean, colour = source)) +
+  geom_pointrange(aes(ymin = lo, ymax = hi), position = position_dodge(width = 0.8)) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  facet_wrap(~correction) +
+  labs(x = "Nominal time after the Cycle 1 Day 14 dose (h)", y = "Change from time-matched Day 0 (ms)", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r dqtc-check}
+# The model's mean change is slope * concentration (about 2-4 ms over the day).
+# The centre across the five time points is asserted against the centre of
+# Table 2 and the ICH E14 10 ms threshold, not any single noisy time point.
+dq_centre <- dqtc |>
+  dplyr::group_by(correction) |>
+  dplyr::summarise(model = mean(mean), upper = max(hi))
+tab2_centre <- tab2 |>
+  dplyr::group_by(correction) |>
+  dplyr::summarise(paper = mean(mean))
+chk <- dplyr::left_join(dq_centre, tab2_centre, by = "correction")
+knitr::kable(chk, digits = 2, caption = "Mean change from baseline over the five time points (ms); 'upper' is the largest upper 90% bound of the simulated mean.")
+# Expected model centre is slope * mean concentration, about 3 ms; the SE of
+# the five-point cohort mean is about 1 ms. A mis-transcribed slope or a unit
+# slip on the concentration moves the centre by tens of ms.
+stopifnot(nrow(chk) == 3, all(abs(chk$model - chk$paper) < 5))
+# Typical drug effect at the highest Day 14 concentration in the driver
+# cohort's median profile, from the parameters alone (no sampling noise).
+c_peak <- pk_sim |>
+  dplyr::filter(time %in% (d14 + ecg_times)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(conc = median(Cc)) |>
+  dplyr::pull(conc) |>
+  max()
+stopifnot(all(theta["slope", ] * c_peak < 10))
+```
+
+The simulated mean change is about 3 ms (the slope times the day's
+concentrations), within about 1 ms of the centre of Table 2. Table 2 rises at
+6 h and falls at 0 h and 8 h by more than the concentration profile explains;
+the model has no term for a drug-independent time-by-day change, and the
+placebo arm of Table 2 shows changes of similar size (0.7-3.1 ms for QTcS), so
+this pattern is not a drug effect. At the median peak concentration of the day
+(`r round(c_peak)` ng/mL) the typical drug effect is
+`r paste(sprintf("%.1f", theta["slope", ] * c_peak), collapse = ", ")` ms for
+QTcS, QTcF and QTcB, well below the 10 ms threshold of regulatory concern.
+
+## Concentration-QTc relationship
+
+```{r cqtc, fig.cap = "Simulated QTcS against palbociclib concentration (points: Day 0 at 0 ng/mL and Cycle 1 Day 14), with the population-typical line at the 0 h intercept. Compare Supplemental Digital Content 3 Fig. 4A."}
+typ <- data.frame(conc = seq(0, max(sim_qtc$conc), length.out = 50))
+typ$qtc <- theta["e0", "QTcS"] + theta["slope", "QTcS"] * typ$conc
+ggplot(dplyr::filter(sim_qtc, correction == "QTcS"), aes(conc, qtc)) +
+  geom_point(alpha = 0.3) +
+  geom_line(data = typ, colour = "red", linewidth = 1) +
+  labs(x = "Palbociclib concentration (ng/mL)", y = "QTcS (ms)") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Intercept parameterisation.** Eq. (2) and Table 2 give one absolute
+  intercept per nominal time point (theta1 to theta5). The packaged models keep
+  theta1 as `e0` and enter the later time points as differences from it
+  (`e_ntime2_e0` to `e_ntime8_e0`, the register's `NTIME` form). The intercepts
+  are printed to the nearest ms, so each difference carries that rounding.
+* **Nominal time on Day 0.** The Day 0 baseline ECGs were taken at clock times
+  matched to the 0, 2, 4, 6 and 8 h post-dose ECGs of Cycle 1 Day 14, and the
+  same intercepts apply. `NTIME` on a Day 0 record is that matched slot.
+  `model()` bins `NTIME` to the nearest scheduled level; values above 8 h take
+  the 8 h intercept, an extrapolation outside the sampled window.
+* **Random effects.** Table 2 prints standard deviations and a correlation; the
+  variance-covariance block is built as squared SDs and correlation times both
+  SDs.
+* **Bazett output name.** The Bazett model's output is named `QTc`, following
+  the nlmixr2lib rule that `QTcB` is an alias of the generic `QTc`.
+* **RR-interval model not packaged.** Eq. (1) fits the same structure to the RR
+  interval, but the paper reports only its slope (0.0442 ms/(ng/mL), 95% CI
+  -0.265 to 0.354) and none of its five intercepts or variance components, so
+  it cannot be reproduced.
+* **Concentration driver.** The paper has no population PK model; the
+  concentrations used above come from `Royer_2021_palbociclib` at its reference
+  creatinine clearance, a different (routine-care) population.
+* **Source images.** In the PubMed Central copy of the article the image given
+  for Table 1 belongs to another article, and the Eq. (1) image is blank. Table 1
+  and Eq. (1) were read from the publisher PDF.

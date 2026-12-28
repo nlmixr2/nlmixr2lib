@@ -1,0 +1,7 @@
+names:
+- cfu
+role: 'Linear colony-forming-unit count PD output. In Clewe 2016 rifampicin: `cfu
+  = fbugs + sbugs` with proportional residual error.'
+example_models: Clewe_2016_rifampicin.R
+gloss: canonical colony-forming-unit count
+section: Standard clinical PD-output biomarkers

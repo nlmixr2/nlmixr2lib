@@ -1,0 +1,7 @@
+names:
+- lkgrow
+type: paper-named-param
+role: Log-transformed counterpart of `kgrow` for use in `ini`.
+example_models: Hien_2017_cipargamin.R
+gloss: canonical log-transformed growth-rate parameter
+section: Paper-named mechanistic parameters
