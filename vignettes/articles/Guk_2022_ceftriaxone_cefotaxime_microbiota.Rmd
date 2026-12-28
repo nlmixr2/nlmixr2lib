@@ -1,0 +1,701 @@
+---
+title: "Ceftriaxone and cefotaxime gut microbiota dynamics (Guk 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftriaxone and cefotaxime gut microbiota dynamics (Guk 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Guk et al. (2022) developed a two-stage quantitative systems pharmacology (QSP)
+and nonlinear mixed-effects modeling framework to quantify antibiotic-induced
+perturbation and ecological interactions in the human gut microbiota following a
+3-day intravenous course of ceftriaxone (CRO) or cefotaxime (CTX). Both stages
+are packaged in `nlmixr2lib` as separate files matching the authors' sequential
+estimation design:
+
+* **Stage 1 (gut antibiotic exposure and susceptible Gram-negative bacilli PK/PD):**
+  `Guk_2022_ceftriaxone_cefotaxime_gnb_qsp`
+  * Citation: `r rxode2::rxode(readModelDb("Guk_2022_ceftriaxone_cefotaxime_gnb_qsp"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Guk_2022_ceftriaxone_cefotaxime_gnb_qsp"))$description`
+* **Stage 2 (seven-family generalized Lotka-Volterra ecological QSP model):**
+  `Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp`
+  * Citation: `r rxode2::rxode(readModelDb("Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp"))$reference`
+  * Description: `r rxode2::rxode(readModelDb("Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp"))$description`
+* Article: [CPT Pharmacometrics Syst Pharmacol 2022;11(7):906-918](https://doi.org/10.1002/psp4.12806) (PMCID: PMC9286716; PMID: 35583200)
+
+# Population
+
+Data were drawn from the CEREMI randomized open-label clinical trial
+(NCT02659033) conducted at Bichat-Claude Bernard Hospital (Paris, France) in 22
+healthy adult volunteers aged 18-65 years with no antibiotic exposure in the
+preceding 3 months and no hospitalization in the preceding 6 months (Methods,
+p. 907). Participants were randomized 1:1 to receive 30-min intravenous
+infusions for 3 days of either:
+
+* **Ceftriaxone (CRO, n = 11):** 1 g once daily (q24h; infusions at 0, 24, and
+  48 h, end of last infusion `T_TRT = 2 + 0.5/24 = 2.0208` day).
+* **Cefotaxime (CTX, n = 11):** 1 g three times daily (q8h; 9 infusions at 0,
+  8, ..., 64 h, end of last infusion `T_TRT = 64.5/24 = 2.6875` day).
+
+Thirteen fecal samples were collected per volunteer (days -15, -7, -1, 1, 2, 3,
+4, 7, 10, 15, 30, 90, and 180) for plating of susceptible Gram-negative enteric
+bacilli (GNB; 286 measurements, Stage 1). Seven occasions (days -15, -1, 4, 7,
+10, 30, and 180) were profiled by 16S rRNA V4 sequencing multiplied by total
+bacterial counts from SYBR Green I flow cytometry to obtain absolute counts
+(log10 CFU/g) for the seven significantly perturbed bacterial families
+(Stage 2): *Lachnospiraceae*, *Veillonellaceae*, *Bifidobacteriaceae*,
+*Tannerellaceae*, *Akkermansiaceae*, *Peptostreptococcaceae*, and
+*Eggerthellaceae*.
+
+The same population metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Guk_2022_ceftriaxone_cefotaxime_gnb_qsp"))$population`
+and
+`rxode2::rxode(readModelDb("Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp"))$population`.
+
+# Source trace and dimensional analysis
+
+Per-parameter source locations are also recorded inline in
+`inst/modeldb/specificDrugs/Guk_2022_ceftriaxone_cefotaxime_gnb_qsp.R` and
+`inst/modeldb/specificDrugs/Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp.R`.
+
+## Stage 1 parameters and equations
+
+| Parameter / equation | Value | Units | Source location |
+|---|---|---|---|
+| `lka` | `log(0.99)` | `1/day` | Supporting Information S1, Table S1 (`ka = 0.99`, RSE 0.05%, `omega = 0 fix`) |
+| `lkel` | `log(0.21)` | `1/day` | Table S1 (`ke = 0.21`, RSE 23.90%; ceftriaxone reference) |
+| `e_trt_cefotaxime_kel` | `1.57` | `unitless` | Table S1 (`beta_{ke,CTX} = 1.57`, RSE 28.70%; `0.21 * exp(1.57) = 1.01/day`) |
+| `lkgrow_gnb` | `log(7.75)` | `1/day` | Table S1 (`alpha_GNB = 7.75`, RSE 0.24%) |
+| `rbase_gnb` | `7.37` | `log10 CFU/g` | Table S1 (`GNB_0 = 7.37`, RSE 2.93%) |
+| `lgamma_gnb` | `log(12.70)` | `1/day` | Table S1 (`gamma = 12.70`, RSE 5.39%) |
+| `etalkel` | `0.4225` (`0.65^2`) | variance | Table S1 (`omega_ke = 0.65`, RSE 29.00%) |
+| `etarbase_gnb`, `etalgamma_gnb` | `fixed(0)` | variance | Table S1 SD cells blank (unreported); held at `fixed(0)` |
+| `addSd_log_cfu` | `1.20` | `log10 CFU/g` | Table S1 (`sigma_inter,GNB = 1.20`, RSE 4.91%) |
+| `cf(t)` | piecewise | `unitless` | Main text Eqs. 2-3 (p. 908); Text S1 |
+| `d/dt(bact_susceptible)` | ODE | `log10 CFU/g / day` | Main text Eq. 1 (p. 908), exact log10 chain-rule transform |
+
+## Stage 2 parameters and equations
+
+| Parameter / equation | Value | Units | Source location |
+|---|---|---|---|
+| `lka`, `lkel`, `e_trt_cefotaxime_kel`, `etalkel` | `fixed(...)` | `1/day`, `unitless`, var | Inherited from Stage 1 (Table S1; regressors in Text S2) |
+| `rbase_lac`, `_vei`, `_bif`, `_tan`, `_akk`, `_pep`, `_egg` | `10.50, 9.86, 9.54, 9.16, 8.97, 8.97, 9.08` | `log10 CFU/g` | Main text Table 1 (`N0`) |
+| `lmu_lac`, `_vei`, `_bif`, `_tan`, `_akk`, `_pep`, `_egg` | `log(3.55, 0.27, 0.18, 0.06, 5.31, 0.60, 18.4)` | `1e-9 g/(CFU*day)` | Main text Table 1 (`mu_kk`) |
+| `lgamma_lac`, `_vei`, `_bif`, `_tan`, `_akk`, `_pep`, `_egg` | `log(26.2, 1.42, 1.07, 2.63, 1.88, 1.05, 1.32)` | `1/day` | Main text Table 1 (`gamma`) |
+| `mu_lac_egg` (`Lac -> Egg`) | `+0.8` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 42.1%, p < 0.0001) |
+| `mu_bif_egg` (`Bif -> Egg`) | `-4.3` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 31.5%, p < 0.0001) |
+| `mu_bif_tan` (`Bif -> Tan`) | `-0.4` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 25.6%, p < 0.0001) |
+| `mu_pep_egg` (`Pep -> Egg`) | `+16.3` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 40.2%, p < 0.0001) |
+| `mu_egg_akk` (`Egg -> Akk`) | `+9.8` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 31.5%, p < 0.0001) |
+| `etarbase_*` (SD^2) | `0.19^2, 0.26^2, 0.15^2, 0.43^2, 0.57^2, 0.27^2, 0.39^2` | `(log10 CFU/g)^2` | Main text Table 1 (`omega_N0`; additive Normal on log10 scale) |
+| `etalmu_*` (SD^2) | `0.71^2, 0.31^2, 0.22^2, 0.78^2, 0.46^2, 0.55^2, 0.56^2` | variance | Main text Table 1 (`omega_mukk`) |
+| `etalgamma_pep`, `etalgamma_vei` (SD^2) | `0.35^2`, `0.85^2` | variance | Main text Table 1 (`omega_gamma`); `0.85` assigned to `Vei.` per Table S4 and Table 2 |
+| `addSd_log10_*` | `0.23, 0.28, 0.55, 0.69, 0.34, 0.44, 0.35` | `log10 CFU/g` | Main text Table 1 (`sigma_inter,N`) |
+| `alpha_k` | Eq. 5 | `1/day` | Main text Eq. 5 (p. 908); Text S2 |
+| `d/dt(bact_*)` | 7 coupled ODEs | `log10 CFU/g / day` | Main text Eq. 4 (p. 908); Text S2 (5 final edges), exact log10 chain-rule transform |
+
+## Dimensional analysis
+
+Because every bacterial abundance state is integrated on the `log10(CFU/g)`
+scale via the chain rule `d(log10 N)/dt = (1 / ln 10) * (1 / N) * dN/dt`, every
+rate inside the parentheses must have dimension `1/day`:
+
+| Term | Factor dimensions | Resulting dimension |
+|---|---|---|
+| `cf` | `(1 - exp(-[1/day]*[day])) / (1 - exp(-[1/day]*[day]))` or `exp(-[1/day]*[day])` | `unitless` |
+| `kgrow_gnb * (1 - 10^(y - y0))` | `[1/day] * [unitless]` | `1/day` |
+| `gamma_k * cf` | `[1/day] * [unitless]` | `1/day` |
+| `u_k = 10^(y_k - 9)` | `CFU/g / 10^9` | `10^9 CFU/g` |
+| `mu_kk * u_k` and `mu_{k',k} * u_{k'}` | `[1e-9 g/(CFU*day)] * [10^9 CFU/g]` | `1/day` |
+| `alpha_k = mu_kk * u0_k - sum_{k'!=k} mu_{k',k} * u0_{k'}` | `[1/day] - [1/day]` | `1/day` |
+| `(1 / ln 10) * (rate in 1/day)` | `[log10 CFU/g] * [1/day]` | `log10 CFU/g / day` |
+
+Every ODE right-hand side carries units of `log10 CFU/g / day`, matching
+`d/dt(bact_*)`.
+
+# Steady-state hold and flux balance
+
+Without antibiotic exposure (`T_TRT = 0`, so `cf = 0` identically), both models
+must sit at exact equilibrium (`d/dt = 0`) at their baseline counts `N_0` for
+arbitrary duration. We check both the symbolic/numerical flux sum at baseline
+and a 180-day ODE integration at tight solver tolerances (`rtol = 1e-10`,
+`atol = 1e-12`).
+
+```{r steady-state-and-flux}
+mod_gnb <- rxode2::rxode(readModelDb("Guk_2022_ceftriaxone_cefotaxime_gnb_qsp"))
+mod_eco <- rxode2::rxode(readModelDb("Guk_2022_ceftriaxone_cefotaxime_microbiota_qsp"))
+
+# 1. Symbolic/numerical flux check at baseline (typical values, cf = 0)
+bl_eco <- c(
+  akk = 8.97, bif = 9.54, egg = 9.08, lac = 10.50,
+  pep = 8.97, tan = 9.16, vei = 9.86
+)
+u0 <- 10^(bl_eco - 9)
+mu_diag <- c(akk = 5.31, bif = 0.18, egg = 18.4, lac = 3.55, pep = 0.60, tan = 0.06, vei = 0.27)
+alpha_bl <- c(
+  akk = mu_diag[["akk"]] * u0[["akk"]] - 9.8 * u0[["egg"]],
+  bif = mu_diag[["bif"]] * u0[["bif"]],
+  egg = mu_diag[["egg"]] * u0[["egg"]] - 0.8 * u0[["lac"]] - (-4.3) * u0[["bif"]] - 16.3 * u0[["pep"]],
+  lac = mu_diag[["lac"]] * u0[["lac"]],
+  pep = mu_diag[["pep"]] * u0[["pep"]],
+  tan = mu_diag[["tan"]] * u0[["tan"]] - (-0.4) * u0[["bif"]],
+  vei = mu_diag[["vei"]] * u0[["vei"]]
+)
+rhs_bl <- c(
+  akk = alpha_bl[["akk"]] - mu_diag[["akk"]] * u0[["akk"]] + 9.8 * u0[["egg"]],
+  bif = alpha_bl[["bif"]] - mu_diag[["bif"]] * u0[["bif"]],
+  egg = alpha_bl[["egg"]] - mu_diag[["egg"]] * u0[["egg"]] + 0.8 * u0[["lac"]] + (-4.3) * u0[["bif"]] + 16.3 * u0[["pep"]],
+  lac = alpha_bl[["lac"]] - mu_diag[["lac"]] * u0[["lac"]],
+  pep = alpha_bl[["pep"]] - mu_diag[["pep"]] * u0[["pep"]],
+  tan = alpha_bl[["tan"]] - mu_diag[["tan"]] * u0[["tan"]] + (-0.4) * u0[["bif"]],
+  vei = alpha_bl[["vei"]] - mu_diag[["vei"]] * u0[["vei"]]
+)
+stopifnot(max(abs(rhs_bl)) < 1e-12)
+
+# 2. 180-day drug-free steady-state hold (T_TRT = 0)
+ev_ss1 <- data.frame(
+  id = 1L, time = seq(0, 180, by = 1), evid = 0L, amt = NA_real_,
+  TRT_CEFOTAXIME = 0, T_TRT = 0
+)
+s1_ss <- rxode2::rxSolve(
+  mod_gnb |> rxode2::zeroRe(), ev_ss1,
+  rtol = 1e-10, atol = 1e-12
+)
+drift_gnb <- max(abs(s1_ss$log_cfu - 7.37))
+
+ev_ss2 <- data.frame(
+  id = 1L, time = seq(0, 180, by = 1), evid = 0L, amt = NA_real_,
+  dvid = 1L, TRT_CEFOTAXIME = 0, T_TRT = 0
+)
+s2_ss <- rxode2::rxSolve(
+  mod_eco |> rxode2::zeroRe(), ev_ss2,
+  rtol = 1e-10, atol = 1e-12
+)
+obs_cols <- paste0("log10_", names(bl_eco))
+drift_eco <- vapply(
+  seq_along(bl_eco),
+  function(i) max(abs(s2_ss[[obs_cols[i]]] - bl_eco[[i]])),
+  numeric(1)
+)
+names(drift_eco) <- names(bl_eco)
+
+stopifnot(drift_gnb < 1e-8, max(drift_eco) < 1e-8)
+
+tibble::tibble(
+  state = c("GNB (Stage 1)", names(bl_eco)),
+  baseline = c(7.37, unname(bl_eco)),
+  alpha_day = c(7.75, round(unname(alpha_bl), 3)),
+  max_abs_drift = signif(c(drift_gnb, unname(drift_eco)), 3)
+) |>
+  dplyr::rename(
+    "State" = state,
+    "Baseline (log10 CFU/g)" = baseline,
+    "Intrinsic rate alpha_k (1/day)" = alpha_day,
+    "Max 180-day drift (log10 CFU/g)" = max_abs_drift
+  ) |>
+  knitr::kable(caption = "Drug-free steady-state flux balance and 180-day hold.")
+```
+
+# Perturbation-recovery check
+
+Displacing all bacterial states simultaneously by `-1` or `+1` `log10 CFU/g`
+from baseline in the absence of antibiotics (`T_TRT = 0`) tests local stability
+of the coupled generalized Lotka-Volterra equilibrium. All seven families
+return to their reported baselines within 180 days.
+
+```{r perturbation-recovery}
+cmt_names <- c(
+  "bact_akkermansiaceae", "bact_bifidobacteriaceae", "bact_eggerthellaceae",
+  "bact_lachnospiraceae", "bact_peptostreptococcaceae", "bact_tannerellaceae",
+  "bact_veillonellaceae"
+)
+inits_low <- setNames(unname(bl_eco) - 1, cmt_names)
+inits_hi  <- setNames(unname(bl_eco) + 1, cmt_names)
+
+ev_rec <- data.frame(
+  id = 1L, time = c(seq(0, 15, by = 0.25), seq(16, 60, by = 1), 90, 180),
+  evid = 0L, amt = NA_real_, dvid = 1L, TRT_CEFOTAXIME = 0, T_TRT = 0
+)
+s_low <- rxode2::rxSolve(
+  mod_eco |> rxode2::zeroRe(), ev_rec, inits = inits_low,
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame() |> dplyr::mutate(perturbation = "Baseline - 1 log10")
+s_hi <- rxode2::rxSolve(
+  mod_eco |> rxode2::zeroRe(), ev_rec, inits = inits_hi,
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame() |> dplyr::mutate(perturbation = "Baseline + 1 log10")
+
+end_low <- s_low[nrow(s_low), obs_cols]
+end_hi  <- s_hi[nrow(s_hi), obs_cols]
+stopifnot(
+  max(abs(as.numeric(end_low) - unname(bl_eco))) < 1e-4,
+  max(abs(as.numeric(end_hi) - unname(bl_eco))) < 1e-4
+)
+
+fam_labels <- c(
+  log10_lac = "Lachnospiraceae",
+  log10_vei = "Veillonellaceae",
+  log10_bif = "Bifidobacteriaceae",
+  log10_tan = "Tannerellaceae",
+  log10_akk = "Akkermansiaceae",
+  log10_pep = "Peptostreptococcaceae",
+  log10_egg = "Eggerthellaceae"
+)
+bl_df <- tibble::tibble(
+  family = factor(fam_labels[obs_cols], levels = unname(fam_labels)),
+  baseline = unname(bl_eco)
+)
+
+dplyr::bind_rows(s_low, s_hi) |>
+  dplyr::filter(time <= 30) |>
+  dplyr::select(time, perturbation, dplyr::all_of(obs_cols)) |>
+  tidyr::pivot_longer(
+    cols = dplyr::all_of(obs_cols),
+    names_to = "obs",
+    values_to = "log10_cfu"
+  ) |>
+  dplyr::mutate(family = factor(fam_labels[obs], levels = unname(fam_labels))) |>
+  ggplot(aes(time, log10_cfu, colour = perturbation)) +
+  geom_hline(data = bl_df, aes(yintercept = baseline), linetype = "dashed", colour = "grey45") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~family, scales = "free_y", ncol = 4) +
+  labs(
+    x = "Time (day)",
+    y = "Bacterial abundance (log10 CFU/g)",
+    colour = "Initial state",
+    title = "Drug-free perturbation recovery of the seven-family ecological equilibrium",
+    caption = "All seven states converge to baseline (dashed line) from +/- 1 log10 CFU/g displacement."
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom")
+```
+
+# Stage 1 validation: replicating Figure S1A
+
+In Supporting Information Figure S1 Panel A, Guk et al. plot the typical-value
+reconstructed gut antibiotic exposure `Cf(t)` (left axis, 0 to 1) alongside the
+susceptible GNB trajectory (right axis, 0 to 8 `log10 CFU/g`) over days 0-30
+for ceftriaxone (`TRT_CEFOTAXIME = 0`, `T_TRT = 2.0208` day) and cefotaxime
+(`TRT_CEFOTAXIME = 1`, `T_TRT = 2.6875` day).
+
+```{r figure-s1a}
+# Replicates Figure S1 Panel A of Guk 2022
+ev_s1a <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = seq(0, 30, by = 0.05), evid = 0L, amt = NA_real_,
+    TRT_CEFOTAXIME = 0, T_TRT = 2 + 0.5 / 24, treatment = "Ceftriaxone (CRO)"
+  ),
+  tibble::tibble(
+    id = 2L, time = seq(0, 30, by = 0.05), evid = 0L, amt = NA_real_,
+    TRT_CEFOTAXIME = 1, T_TRT = 64.5 / 24, treatment = "Cefotaxime (CTX)"
+  )
+)
+stopifnot(!anyDuplicated(unique(ev_s1a[, c("id", "time", "evid")])))
+
+sim_s1a <- rxode2::rxSolve(
+  mod_gnb |> rxode2::zeroRe(),
+  events = ev_s1a,
+  keep = c("treatment", "TRT_CEFOTAXIME", "T_TRT"),
+  rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+
+s1a_metrics <- sim_s1a |>
+  dplyr::group_by(treatment, T_TRT) |>
+  dplyr::summarise(
+    kel_day = dplyr::first(kel),
+    t90_pk_day = dplyr::first(T_TRT) + log(10) / dplyr::first(kel),
+    nadir_log10 = min(log_cfu),
+    t_nadir_day = time[which.min(log_cfu)],
+    t95_gnb_day = {
+      imin <- which.min(log_cfu)
+      idx <- which(log_cfu[imin:dplyr::n()] >= 0.95 * 7.37)[1]
+      time[imin + idx - 1L]
+    },
+    .groups = "drop"
+  )
+
+# Quantitative checks against Results p. 909 and Figure S1A
+cro_m <- s1a_metrics[s1a_metrics$treatment == "Ceftriaxone (CRO)", ]
+ctx_m <- s1a_metrics[s1a_metrics$treatment == "Cefotaxime (CTX)", ]
+stopifnot(
+  abs(cro_m$kel_day - 0.21) < 1e-6,
+  abs(ctx_m$kel_day - 1.0094) < 0.002,
+  abs(cro_m$nadir_log10 - 2.54) < 0.10,
+  abs(ctx_m$nadir_log10 - 3.43) < 0.10,
+  cro_m$t90_pk_day > ctx_m$t90_pk_day + 5,
+  cro_m$t95_gnb_day > ctx_m$t95_gnb_day + 2
+)
+
+s1a_metrics |>
+  dplyr::mutate(
+    published_t90 = c("4.9 [4.0; 7.3]", "12.7 [5.3; 26.1]"),
+    published_t95 = c("4.6 [3.5; 8.0]", "7.9 [5.4; 14.4]")
+  ) |>
+  dplyr::select(treatment, kel_day, nadir_log10, t90_pk_day, published_t90, t95_gnb_day, published_t95) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "kel (1/day)" = kel_day,
+    "GNB nadir (log10 CFU/g)" = nadir_log10,
+    "Sim t90% PK (day)" = t90_pk_day,
+    "Published t90% PK median [range]" = published_t90,
+    "Sim t95% GNB (day)" = t95_gnb_day,
+    "Published t95% GNB median [range]" = published_t95
+  ) |>
+  knitr::kable(digits = 2, caption = "Stage 1 typical-value metrics vs Guk 2022 Results (p. 909) and Figure S1A.")
+
+# Dual-scale plot matching Figure S1A (left axis Cf 0-1; right axis GNB 0-8)
+ggplot(sim_s1a, aes(time)) +
+  geom_line(aes(y = cf, linetype = "Apparent gut PK (Cf)"), linewidth = 0.8, colour = "#1f78b4") +
+  geom_line(aes(y = log_cfu / 8, linetype = "Susceptible GNB counts"), linewidth = 0.9, colour = "#33a02c") +
+  facet_wrap(~treatment) +
+  scale_y_continuous(
+    name = "Antibiotic gut exposure Cf (unitless)",
+    limits = c(0, 1.02),
+    sec.axis = sec_axis(~ . * 8, name = "GNB counts (log10 CFU/g)")
+  ) +
+  scale_linetype_manual(values = c("Apparent gut PK (Cf)" = "dashed", "Susceptible GNB counts" = "solid")) +
+  labs(
+    x = "Time (day)",
+    linetype = NULL,
+    title = "Figure S1A replication: typical gut antibiotic exposure and susceptible GNB kinetics",
+    caption = "Replicates Figure S1 Panel A of Guk 2022 (CRO nadir 2.54, CTX nadir 3.43 log10 CFU/g)."
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom")
+```
+
+# Stage 2 virtual cohort: replicating Figure S4 and Table 2
+
+Original individual fecal counts from the CEREMI trial are not publicly
+available. We simulate a virtual cohort of 200 subjects per treatment arm
+(400 total; within the 200/arm cap) with disjoint subject IDs (`1..200` for
+ceftriaxone, `201..400` for cefotaxime) and compare simulated medians against
+published Table 2 and Figure S4.
+
+```{r stage2-cohort}
+set.seed(202207)
+
+make_arm_events <- function(n, is_ctx, t_trt, label, id_offset = 0L) {
+  times_grid <- c(-14, -1, seq(0, 15, by = 0.25), seq(16, 30, by = 1), 60, 90, 180)
+  tidyr::crossing(
+    id = id_offset + seq_len(n),
+    time = times_grid
+  ) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      dvid = 1L,
+      TRT_CEFOTAXIME = is_ctx,
+      T_TRT = t_trt,
+      treatment = label
+    )
+}
+
+n_per_arm <- 200L
+events_eco <- dplyr::bind_rows(
+  make_arm_events(n_per_arm, 0, 2 + 0.5 / 24, "Ceftriaxone (CRO)", id_offset = 0L),
+  make_arm_events(n_per_arm, 1, 64.5 / 24, "Cefotaxime (CTX)", id_offset = n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_eco[, c("id", "time", "evid")])))
+
+sim_eco <- rxode2::rxSolve(
+  mod_eco,
+  events = events_eco,
+  keep = c("treatment", "TRT_CEFOTAXIME"),
+  maxsteps = 1e6
+) |> as.data.frame()
+
+stopifnot(!anyNA(sim_eco$log10_akk), !anyNA(sim_eco$log10_lac))
+```
+
+## Replication of Figure S4 (visual predictive check)
+
+```{r figure-s4}
+# Replicates Figure S4 of Guk 2022: pooled VPC across all 7 bacterial families
+vpc_df <- sim_eco |>
+  dplyr::select(id, time, dplyr::all_of(obs_cols)) |>
+  tidyr::pivot_longer(
+    cols = dplyr::all_of(obs_cols),
+    names_to = "obs",
+    values_to = "log10_cfu"
+  ) |>
+  dplyr::mutate(family = factor(fam_labels[obs], levels = unname(fam_labels))) |>
+  dplyr::group_by(family, time) |>
+  dplyr::summarise(
+    Q05 = quantile(log10_cfu, 0.05, na.rm = TRUE),
+    Q50 = quantile(log10_cfu, 0.50, na.rm = TRUE),
+    Q95 = quantile(log10_cfu, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#f768a1", alpha = 0.25) +
+  geom_line(linetype = "dashed", linewidth = 0.7) +
+  facet_wrap(~family, scales = "free_y", ncol = 2) +
+  coord_cartesian(xlim = c(-14, 180)) +
+  labs(
+    x = "Time (day)",
+    y = "Bacterial counts (log10 CFU/g)",
+    title = "Figure S4 replication: simulated VPC (median and 5th-95th percentiles, N = 400)",
+    caption = "Replicates Figure S4 of Guk 2022 across the seven modeled bacterial families."
+  ) +
+  theme_bw(base_size = 10)
+```
+
+## Comparison against Table 2 (maximal loss and time to 95% baseline recovery)
+
+```{r table-2-comparison}
+sim_post <- sim_eco |>
+  dplyr::filter(time >= 0) |>
+  dplyr::select(id, treatment, time, dplyr::all_of(obs_cols)) |>
+  tidyr::pivot_longer(
+    cols = dplyr::all_of(obs_cols),
+    names_to = "obs",
+    values_to = "y"
+  ) |>
+  dplyr::mutate(family = factor(fam_labels[obs], levels = unname(fam_labels)))
+
+per_subj <- sim_post |>
+  dplyr::group_by(id, treatment, family) |>
+  dplyr::summarise(
+    y0 = y[time == 0][1],
+    ymin = min(y),
+    max_loss = y0 - ymin,
+    t95 = {
+      if (ymin >= 0.95 * y0) {
+        0
+      } else {
+        imin <- which.min(y)
+        after <- which(y[imin:dplyr::n()] >= 0.95 * y0)
+        if (length(after) == 0L) 180 else time[imin + after[1] - 1L]
+      }
+    },
+    .groups = "drop"
+  )
+
+sim_tab2 <- per_subj |>
+  dplyr::group_by(family, treatment) |>
+  dplyr::summarise(
+    med_loss = median(max_loss),
+    med_t95 = median(t95),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(
+    names_from = treatment,
+    values_from = c(med_loss, med_t95)
+  )
+
+pub_tab2 <- tibble::tribble(
+  ~family,                 ~pub_loss_cro, ~pub_loss_ctx, ~pub_t95_cro, ~pub_t95_ctx,
+  "Lachnospiraceae",       0.1,           0.1,           0.0,          0.0,
+  "Veillonellaceae",       0.7,           0.5,           4.9,          0.0,
+  "Bifidobacteriaceae",    0.7,           0.7,           7.1,          5.6,
+  "Tannerellaceae",        1.9,           1.6,          13.7,          6.2,
+  "Akkermansiaceae",       1.3,           1.4,          11.3,          4.2,
+  "Peptostreptococcaceae", 1.0,           0.7,          10.3,          5.9,
+  "Eggerthellaceae",       0.3,           0.9,           0.0,          3.5
+) |>
+  dplyr::mutate(family = factor(family, levels = unname(fam_labels)))
+
+cmp_tab2 <- dplyr::left_join(pub_tab2, sim_tab2, by = "family")
+
+# Deterministic typical-value CRO vs CTX check (thread-count-invariant):
+# Exact zeroRe() values: Tan CRO 14.85 vs CTX 7.85 d (diff 7.0 d);
+# Akk CRO 6.25 vs CTX 4.25 d (diff 2.0 d).
+ev_typ2 <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = seq(0, 60, by = 0.05), evid = 0L, amt = NA_real_,
+                 dvid = 1L, TRT_CEFOTAXIME = 0, T_TRT = 2 + 0.5 / 24, treatment = "CRO"),
+  tibble::tibble(id = 2L, time = seq(0, 60, by = 0.05), evid = 0L, amt = NA_real_,
+                 dvid = 1L, TRT_CEFOTAXIME = 1, T_TRT = 64.5 / 24, treatment = "CTX")
+)
+sim_typ2 <- rxode2::rxSolve(
+  mod_eco |> rxode2::zeroRe(), ev_typ2, keep = "treatment",
+  rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+calc_t95 <- function(df, col) {
+  y <- df[[col]]; y0 <- y[1]; imin <- which.min(y)
+  after <- which(y[imin:length(y)] >= 0.95 * y0)
+  df$time[imin + after[1] - 1L]
+}
+typ_cro <- sim_typ2[sim_typ2$treatment == "CRO", ]
+typ_ctx <- sim_typ2[sim_typ2$treatment == "CTX", ]
+stopifnot(
+  calc_t95(typ_cro, "log10_tan") - calc_t95(typ_ctx, "log10_tan") > 5.0,
+  calc_t95(typ_cro, "log10_akk") - calc_t95(typ_ctx, "log10_akk") > 1.5
+)
+
+# Thread-count-robust stochastic cohort checks (realised across 1 / 2 / 4 / 16 threads:
+# Tan t95 diff 6.00 / 8.75 / 9.00 / 7.75 d; Akk t95 diff 1.75 / 1.00 / 4.25 / 2.25 d;
+# Tan CRO loss ~1.8-2.0, Lac loss ~0.10-0.13 log10 CFU/g).
+tan_row <- cmp_tab2[cmp_tab2$family == "Tannerellaceae", ]
+akk_row <- cmp_tab2[cmp_tab2$family == "Akkermansiaceae", ]
+lac_row <- cmp_tab2[cmp_tab2$family == "Lachnospiraceae", ]
+stopifnot(
+  tan_row[["med_loss_Ceftriaxone (CRO)"]] > 1.2,
+  tan_row[["med_loss_Cefotaxime (CTX)"]] > 1.1,
+  lac_row[["med_loss_Ceftriaxone (CRO)"]] < 0.3,
+  lac_row[["med_loss_Cefotaxime (CTX)"]] < 0.3,
+  tan_row[["med_t95_Ceftriaxone (CRO)"]] > tan_row[["med_t95_Cefotaxime (CTX)"]] + 3.0,
+  akk_row[["med_t95_Ceftriaxone (CRO)"]] > akk_row[["med_t95_Cefotaxime (CTX)"]]
+)
+
+cmp_tab2 |>
+  dplyr::select(
+    family,
+    `med_loss_Ceftriaxone (CRO)`, pub_loss_cro,
+    `med_loss_Cefotaxime (CTX)`, pub_loss_ctx,
+    `med_t95_Ceftriaxone (CRO)`, pub_t95_cro,
+    `med_t95_Cefotaxime (CTX)`, pub_t95_ctx
+  ) |>
+  dplyr::rename(
+    "Family" = family,
+    "Sim CRO loss" = `med_loss_Ceftriaxone (CRO)`,
+    "Pub CRO loss" = pub_loss_cro,
+    "Sim CTX loss" = `med_loss_Cefotaxime (CTX)`,
+    "Pub CTX loss" = pub_loss_ctx,
+    "Sim CRO t95 (d)" = `med_t95_Ceftriaxone (CRO)`,
+    "Pub CRO t95 (d)" = pub_t95_cro,
+    "Sim CTX t95 (d)" = `med_t95_Cefotaxime (CTX)`,
+    "Pub CTX t95 (d)" = pub_t95_ctx
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated (N = 200/arm) vs published Table 2 medians for maximal reduction (log10 CFU/g) and time to return to 95% of baseline (days)."
+  )
+```
+
+# Ecological interaction ablation (Figure 2 network effect)
+
+Setting all five pairwise interaction parameters (`mu_lac_egg`, `mu_bif_egg`,
+`mu_bif_tan`, `mu_pep_egg`, `mu_egg_akk`) to zero isolates the ecological
+coupling identified in Figure 2 of Guk et al. (2022). Because *Bifidobacteriaceae*
+inhibits both *Tannerellaceae* and *Eggerthellaceae* while *Eggerthellaceae*
+stimulates *Akkermansiaceae*, removing those edges alters the post-antibiotic
+nadir and rebound of the downstream families even under identical direct killing
+rates.
+
+```{r interaction-ablation}
+mod_eco_no_int <- mod_eco |>
+  rxode2::zeroRe() |>
+  rxode2::ini(
+    mu_lac_egg = 0,
+    mu_bif_egg = 0,
+    mu_bif_tan = 0,
+    mu_pep_egg = 0,
+    mu_egg_akk = 0
+  )
+
+ev_typ <- data.frame(
+  id = 1L, time = seq(0, 30, by = 0.1), evid = 0L, amt = NA_real_,
+  dvid = 1L, TRT_CEFOTAXIME = 0, T_TRT = 2 + 0.5 / 24
+)
+
+s_with <- rxode2::rxSolve(mod_eco |> rxode2::zeroRe(), ev_typ, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame() |>
+  dplyr::mutate(scenario = "With 5 interactions (final model)")
+s_without <- rxode2::rxSolve(mod_eco_no_int, ev_typ, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame() |>
+  dplyr::mutate(scenario = "Interactions zeroed (same gamma)")
+
+coupled_cols <- c("log10_akk", "log10_egg", "log10_tan")
+dplyr::bind_rows(s_with, s_without) |>
+  dplyr::select(time, scenario, dplyr::all_of(coupled_cols)) |>
+  tidyr::pivot_longer(cols = dplyr::all_of(coupled_cols), names_to = "obs", values_to = "y") |>
+  dplyr::mutate(family = factor(fam_labels[obs], levels = unname(fam_labels))) |>
+  ggplot(aes(time, y, colour = scenario, linetype = scenario)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~family, scales = "free_y") +
+  labs(
+    x = "Time (day)",
+    y = "Bacterial abundance (log10 CFU/g)",
+    colour = NULL,
+    linetype = NULL,
+    title = "Impact of the Figure 2 ecological interaction network under typical ceftriaxone exposure",
+    caption = "Typical-value CRO trajectories with vs without the five pairwise interaction terms of Table 1."
+  ) +
+  theme_bw(base_size = 10) +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+1. **Stage 1 antibiotic kill term (main text Eq. 1 vs Supporting Information Text S1):**
+   Main text Equation 1 (p. 908) and the Table S1 caption define a linear kill
+   term `-gamma_GNB * C(t) * N_GNB`, whereas the Monolix code in Supporting
+   Information Text S1 writes `-E * log(1 + Cf) * S`. Direct simulation against
+   Figure S1 Panel A confirms that the linear form reproduces the published
+   population nadirs quantitatively (`2.54` vs ~`2.5` `log10 CFU/g` for CRO and
+   `3.43` vs ~`3.4` `log10 CFU/g` for CTX), whereas `log(1 + Cf)` yields nadirs
+   of `5.86` and `5.88` (> 2.5 `log10` units too high). The packaged Stage 1
+   model implements the Figure S1A-verified linear form.
+2. **Unpublished Stage 1 PD random effects in Table S1:**
+   Methods (p. 908) states that inter-individual variability was introduced on
+   `ke`, `gamma_GNB`, and `N_GNB0`, but Table S1 leaves the random-effect SD
+   cells blank for `alpha_GNB`, `GNB_0`, and `gamma`. Rather than inventing
+   variances, the packaged Stage 1 model encodes `etarbase_gnb ~ fixed(0)` and
+   `etalgamma_gnb ~ fixed(0)` while retaining the published `etalkel ~ 0.4225`
+   (`SD = 0.65`).
+3. **Stage 2 backward-deleted interactions in Supporting Information Text S2:**
+   Supporting Information Text S2 lists all eight pairwise interaction terms
+   from round 8 of forward selection (Table S3), including three terms that were
+   subsequently removed during backward deletion (`mu_{Akk.,Tan.}`,
+   `mu_{Vei.,Pep.}`, and `mu_{Bif.,Lac.}`). The packaged Stage 2 model
+   implements the five final retained interactions reported in Main Text
+   Table 1 and Figure 2.
+4. **Baseline abundance IIV scale (`omega_N0` in Table 1):**
+   Table 1 groups `omega_N0` under the heading "Standard deviations of the
+   exponential random effects" while tabulating `N0` in `log10 CFU/g`. Applying
+   `N0 * exp(eta)` directly to `log10` values produces physically impossible
+   abundances (e.g. up to `10^27 CFU/g` for *Akkermansiaceae*), whereas an
+   additive Normal random effect on `log10 CFU/g` (`N0_i = N0 + eta_N0`,
+   equivalently `10^eta_N0` exponential variability on linear CFU/g) reproduces
+   the observed individual baseline spans in Figures 1 and 3 and the VPC ribbon
+   widths in Figure S4.
+5. **Table 1 vs Table S4 / Table 2 transposition of `omega_gamma = 0.85`:**
+   Main Text Table 1 prints `omega_gamma = 0.85 (RSE 23.6%)` in the
+   *Lachnospiraceae* (`Lac.`) column and `0 fix` in the adjacent
+   *Veillonellaceae* (`Vei.`) column. However, Supporting Information Table S4
+   reports the 22 individual empirical Bayes estimates of `gamma` in the final
+   model with interactions as `26.2 (26.2; 26.2)` (zero spread) for
+   *Lachnospiraceae* and `1.6 (0.4; 7.2)` (18-fold spread consistent with
+   `SD = 0.85`) for *Veillonellaceae*; Figure 4 ratios and Table 2 summaries
+   agree with Table S4, whereas placing `SD = 0.85` on *Lachnospiraceae* causes
+   unphysical upper-tail *Lachnospiraceae* extinctions (> 30 `log10 CFU/g` loss
+   vs Table 2 max `3.1`) and under-predicts *Veillonellaceae* spread. The
+   maintainers therefore assigned `etalgamma_vei ~ 0.7225` (`0.85^2`) to
+   *Veillonellaceae* and no IIV to *Lachnospiraceae*.
+6. **Exact log10-state ODE reformulation and interaction-rate units:**
+   Table 1 prints the header units of `mu_kk` and `mu_{k',k}` as
+   `x10^-9 log10 CFU/g/day`, whereas Equations 4-5 and Text S2 multiply `mu` by
+   linear bacterial abundance `N_k = 10^y_k` (in `CFU/g`), so the true
+   dimensional unit is `1e-9 g/(CFU*day)`. Both packaged models integrate the
+   exact chain-rule transformation `d(log10 N_k)/dt = (1/ln 10) * (1/N_k) * dN_k/dt`,
+   which is mathematically identical to Equations 1 and 4 while guaranteeing
+   strict positivity of linear abundances and eliminating linear-space stiffness
+   warnings across stochastic simulations.
+7. **Treatment-end covariate `T_TRT` and new canonical `TRT_CEFOTAXIME`:**
+   In the CEREMI 3-day 30-min IV regimens, the end of the last infusion occurs
+   at `T_TRT = 2 + 0.5/24 = 2.0208` day for ceftriaxone (q24h at 0, 24, 48 h)
+   and `T_TRT = 64.5/24 = 2.6875` day for cefotaxime (q8h at 0..64 h). The
+   maintainers ratified `TRT_CEFOTAXIME` in the `TRT_<INN>` covariate family to
+   encode the cefotaxime vs ceftriaxone arm indicator (`beta_{ke,CTX} = 1.57`).
+8. **Errata check:**
+   No published erratum or corrigendum was present in the EuropePMC / PMC
+   full-text record (PMC9286716) as of 2026-12-28.
