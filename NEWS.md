@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2012 etravirine ([NDA 022187/S-009](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/22187_etravirine_clinpharm_prea.pdf)) -- HIV-1 infected treatment-experienced adults and children/adolescents aged 6 to <18 years.
+- Add FDA 2012 bendamustine and metabolite M3 population PK models (`FDA_2012_bendamustine` and `FDA_2012_bendamustine_m3`, [NDA 022249 SUPPL-12 Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/022249Orig1s012_bendamustine%20clinpharm_bpca.pdf)) -- pediatric patients aged 1-19 years with relapsed or refractory acute leukemia (ALL or AML).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

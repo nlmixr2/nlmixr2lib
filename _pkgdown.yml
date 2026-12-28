@@ -1724,8 +1724,12 @@ navbar:
         href: articles/Luo_2024_CES1_cirrhosis.html
       - text: "Benazeprilat (FDA 1991)"
         href: articles/FDA_1991_benazepril.html
+      - text: "Bendamustine (FDA 2012)"
+        href: articles/FDA_2012_bendamustine.html
       - text: "Bendamustine (Owen 2010)"
         href: articles/Owen_2010_bendamustine.html
+      - text: "Bendamustine m3 (FDA 2012)"
+        href: articles/FDA_2012_bendamustine.html
       - text: "Bendamustine m3 (Owen 2010)"
         href: articles/Owen_2010_bendamustine.html
       - text: "Bendamustine m4 (Owen 2010)"
@@ -18147,7 +18151,7 @@ articles:
   - articles/FDA_2010_alfuzosin
   - articles/FDA_2010_fulvestrant
   - articles/FDA_2011_eculizumab
-  - articles/FDA_2011_ixabepilone
+  - articles/FDA_2012_bendamustine
   - articles/FDA_2012_eszopiclone
   - articles/FDA_2012_etravirine
   - articles/FDA_2012_fosamprenavir
