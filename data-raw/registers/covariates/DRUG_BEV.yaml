@@ -1,0 +1,38 @@
+names:
+- DRUG_BEV
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received bevacizumab in addition to the trial's chemotherapy
+  backbone; 0 = subject received the chemotherapy backbone alone. Per-subject (time-fixed)
+  binary indicator carrying the add-on randomisation in trials where bevacizumab is
+  given on top of a shared cytotoxic regimen rather than head-to-head against a comparator
+  drug. Used in non-PK / non-exposure survival and disease-progression models where
+  the bevacizumab effect enters the structural equations as a categorical on/off term
+  rather than as an exposure-driven response.
+reference_category: 0 (chemotherapy backbone alone, no bevacizumab).
+source_aliases:
+- alias: Bevacizumab
+  note: '`Bevacizumab` -- Claret 2014 (J Clin Pharmacol 54(3):253-257) Table 3 covariate
+    row label; the source arms are "Bev + Chemo" versus "Chemo" in the E4599 study
+    (Claret 2014 Table 1). Coded 1/0.'
+  from: bullet
+- alias: BEV
+  note: '`BEV` / `AVASTIN` -- common NONMEM column-name variants for a bevacizumab-arm
+    flag.'
+  from: bullet
+example_models:
+- Claret_2014_DCR_PFS_nsclc.R
+- Claret_2014_DCR_OS_nsclc.R
+notes: 'Member of the `DRUG_<INN>` family alongside `DRUG_ORMU`, `DRUG_PRED` and `DRUG_OBI`.
+  Those three carry head-to-head contrasts between two named active products; `DRUG_BEV`
+  carries an add-on contrast (drug plus backbone versus backbone alone), which is
+  the more common oncology randomisation. The distinction matters for the reference
+  category: the `DRUG_BEV` reference arm receives active chemotherapy, so this is
+  NOT interchangeable with `ON_TREATMENT` (active versus placebo) or `PLACEBO` (placebo-arm
+  membership). Where a source paper pools several bevacizumab-containing arms with
+  differing backbones, document the backbone regimens per arm in `covariateData[[DRUG_BEV]]$notes`;
+  where a paper differentiates bevacizumab dose levels with distinct parameters, register
+  a per-arm categorical (`TRT`) instead of overloading this binary.'
+gloss: canonical for bevacizumab add-on treatment-arm indicator
+section: Formulation / assay / study

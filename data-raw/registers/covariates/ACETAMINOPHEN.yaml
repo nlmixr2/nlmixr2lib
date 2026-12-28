@@ -1,0 +1,26 @@
+names:
+- ACETAMINOPHEN
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary study-arm treatment indicator: 1 = the arm received systemic
+  acetaminophen (paracetamol), 0 = it did not. A property of the trial arm in a model-based
+  meta-analysis (MBMA), not of an individual patient.'
+reference_category: 0 (arm did not receive acetaminophen).
+source_aliases:
+- alias: ace
+  note: '`ace` -- used in `Sethi_2024_acetaminophen_diclofenac_mbma.R` (Sethi 2024
+    Table 1 Treatments column; the parameter is `e.ace` in Table 3).'
+  from: bullet
+example_models: Sethi_2024_acetaminophen_diclofenac_mbma.R
+notes: 'MBMA study-arm-level treatment indicator, sibling of `NAPROXEN`, `TRAMADOL`
+  and `TAPENTADOL` in the per-drug MBMA arm-indicator family. Specific scope. Distinct
+  from `CONMED_PARA`, which flags *concomitant* paracetamol taken alongside the drug
+  under study at an individual-patient observation; use `ACETAMINOPHEN` when acetaminophen
+  is itself a randomised study treatment at the trial-arm level. Dose-independent
+  in the founding model: Sethi 2024 pooled arms at 1000-2400 mg because five trials
+  could not identify a dose-response, so a future extraction that *does* fit an acetaminophen
+  dose-response should pair this indicator with a `CONMED_ACETAMINOPHEN_DOSE`-style
+  dose column rather than overload the indicator.'
+gloss: canonical for acetaminophen (paracetamol) treatment-arm indicator
+section: Formulation / assay / study

@@ -1,0 +1,21 @@
+names:
+- FORM_SAR_DP2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = sarilumab drug product 2 formulation (used in some phase I studies
+  and the dose-ranging phase II study), 0 = other drug product (DP1 or DP3; DP3 is
+  the commercial formulation).
+reference_category: 0 (DP1 or DP3).
+source_aliases:
+- alias: FORM_DP2
+  note: '`FORM_DP2` -- prior canonical name (pre-2026-06-19 standardization audit).'
+  from: bullet
+- alias: DP2
+  note: '`DP2` -- used in `Xu_2019_sarilumab.R`.'
+  from: bullet
+example_models: Xu_2019_sarilumab.R
+notes: Affects both CLO/F (1.30x multiplier) and Ka (0.663x multiplier) in Xu 2019.
+  Set to 0 for routine commercial-formulation simulation.
+gloss: canonical for sarilumab drug-product version 2 indicator
+section: Formulation / assay / study

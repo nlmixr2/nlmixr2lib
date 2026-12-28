@@ -1,0 +1,63 @@
+names:
+- AUC_LEN
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Lenvatinib area under the plasma concentration-time curve over the once-daily
+  24 h dosing interval at steady state, used as the drug-exposure driver of PK/PD
+  models in which lenvatinib exposure acts on serum biomarker turnover or on tumor
+  growth inhibition. Time-varying step-wise: held constant between assessments and
+  updated when the dose level changes (or when treatment is interrupted or stopped).
+  Majid 2024 derives it inside the upstream population PK run as `AUC = 1000 * F1
+  * DGRP / CL` -- 1000 x relative bioavailability x current daily dose (mg) divided
+  by the individual apparent clearance (L/h) -- and carries it into the two downstream
+  PK/PD runs as a data column. Two closely related conventions occur in that paper
+  and are pooled onto this single canonical: the value at the time of the biomarker
+  assessment (`LENAUC`, biomarker model) and the average over the interval between
+  two tumor assessments computed from the average dose in that interval (`LEVAVAUC`,
+  tumor model); record which one applies via `covariateData[[AUC_LEN]]$notes`. Units:
+  equivalently `ug*h/L`. Must be in the same units as the model''s EC50 so the Emax
+  term is dimensionless. Note that the Majid 2024 tumor control stream (Text S3) rescales
+  the column to `ug*h/mL` with `AUC = LEVAVAUC/1000` and divides its carried EC50
+  values by 1000 to match; the register keeps the untransformed `ng*h/mL` scale so
+  the column is interchangeable across the biomarker and tumor models. Document per-model
+  via `covariateData[[AUC_LEN]]$units`.'
+source_aliases:
+- alias: LENAUC
+  note: '`LENAUC` (Majid 2024 Text S2 biomarker control stream; lenvatinib AUC at
+    the time of the biomarker assessment).'
+  from: bullet
+- alias: LEVAVAUC
+  note: '`LEVAVAUC` (Majid 2024 Text S3 tumor control stream; lenvatinib average AUC
+    based on the average dose between two tumor assessments).'
+  from: bullet
+- alias: AUC
+  note: '`AUC` / `DNAUC` (Majid 2024 Text S1 population PK `$TABLE` output columns;
+    `DNAUC` is the dose-normalised form `AUC * 24 / DGRP` and is NOT this canonical).'
+  from: bullet
+example_models:
+- Majid_2024_lenvatinib_biomarkers.R
+- Majid_2024_lenvatinib_tumor.R
+- Majid_2024_lenvatinib_tumor_asdeposited.R
+- Tamai_2017_lenvatinib_teae_dosemod.R
+- Hayato_2018_lenvatinib_tumor.R
+- Hayato_2018_lenvatinib_teae_dosemod.R
+notes: 'Reference: enters via Emax / sigmoid-Emax forms `Emax * AUC^gamma / (EC50^gamma
+  + AUC^gamma)` (biomarker turnover) and `Emax * AUC / (AUC + EC50 * exp(lambda*t))`
+  (tumor growth inhibition). Set to 0 for placebo subjects and for off-treatment periods;
+  both forms then vanish exactly, leaving the disease-progression / pure-growth dynamics.
+  Reference values observed: the common biomarker EC50 is 930 ng*h/mL and the tumor
+  EC50 is 1420 ng*h/mL (Majid 2024 Tables 2 and 3); records above 10 000 ng*h/mL were
+  excluded from the biomarker fit (Text S2 `$DATA IGNORE`). Specific scope because
+  the column meaning is tied to lenvatinib and to the once-daily steady-state 24 h
+  AUC convention. Member of the `AUC_<DRUG>` family (`AUC_CARBO`, `AUC_GEM`, `AUC_GCV`,
+  `AUC_PAZO`, `AUC_RTV`, `AUC_VERUB`, `AUC_ADU`, `AUC_DON`, `AUC_GAN`, `AUC_LEC`,
+  `AUC_IBRU`, `AUC_LCM`, `AUC_CBZ`, `AUC_AMPH`); `AUC_PAZO` is the closest structural
+  analogue, being likewise a per-period mean AUC of a tyrosine-kinase inhibitor driving
+  a tumour-growth / angiogenesis model in place of a PK ODE, and the `AUC_PAZO` entry
+  explicitly directs that a different TKI be given its own sibling canonical rather
+  than reusing that name. A future lenvatinib model using a different exposure metric
+  (Cmax, Ctrough, or a cumulative rather than per-interval AUC) should register a
+  parallel canonical rather than overload `AUC_LEN`.'
+gloss: canonical for lenvatinib steady-state daily AUC
+section: Drug exposure metrics

@@ -1,0 +1,407 @@
+---
+title: "Iopofosine I-131 (131I-CLR1404) biokinetics (Neira 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Iopofosine I-131 (131I-CLR1404) biokinetics (Neira 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Neira_2021_i131iopofosine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Neira_2021_i131iopofosine"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics13091497> (open access, PMC8465706)
+* Supplement (full ODE system, Eqs. SM1-SM9): <https://www.mdpi.com/article/10.3390/pharmaceutics13091497/s1>
+
+131I-CLR1404 (18-(p-[131I]iodophenyl)octadecyl phosphocholine; INN iopofosine
+I-131, development name CLR 131) is a radioiodinated phospholipid ether analogue
+for molecular radiotherapy; its 124I-labelled twin is the PET imaging partner.
+Neira 2021 built a biokinetic compartmental model for dosimetry: every state is
+the activity in a compartment, expressed as a percentage of the injected
+activity, and every state loses activity by the physical decay of 131I.
+
+# Population
+
+The organ and tumor time-activity curves come from one triple-negative breast
+cancer patient (Besemer 2019) who received a pre-treatment 124I-CLR1404 PET
+injection (data to 120 h) followed by a therapeutic 131I-CLR1404 injection
+imaged with SPECT (120-505 h); the 124I data were converted to 131I activity
+by correcting for physical decay. Organ activity concentrations were turned
+into whole-organ activities with ICRP reference adult female organ masses
+(Neira 2021 Table 1), and the 38 g tumor mass reported by Besemer 2019. Blood
+and urine activity curves were not reported for that patient and were taken as
+cohort means from the 131I-CLR1404 phase 1 study (Grudzinski 2017). No age or
+weight is given for either source. The model is therefore a single
+typical-patient biokinetic description with no between-subject variability.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Neira_2021_i131iopofosine"))$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment naming its source; the table
+collects them. Rate constants are Neira 2021 Table 3 (1/h); blood fractions are
+Table 3 'Blood Fraction [%]' converted to fractions.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lambda_phy` | ln(2) / (8.0252 d x 24 h/d) = 0.003599 1/h, fixed | Eq. 5 and Eqs. SM1-SM9 (symbol only); 131I half-life from ICRP Publication 107 (not printed in the paper) |
+| `lk_central_heart` | log(0.23) | Table 3 'Blood to heart fast' |
+| `lk_heart_central` | log(6.8) | Table 3 'Heart fast to blood' |
+| `lk_heart_heart_deep` | log(9.3e-4) | Table 3 'Heart fast to slow' |
+| `lk_central_kidney` | log(1.2e-2) | Table 3 'Blood to kidney fast' |
+| `lk_kidney_central` | log(0.41) | Table 3 'Kidney fast to blood' |
+| `lk_kidney_kidney_deep` | log(2.1e-3) | Table 3 'Kidney fast to slow' |
+| `lk_kidney_urine` | log(1.9e-2) | Table 3 'Kidney fast to urine' |
+| `lk_central_tumor` | log(1.7e-2) | Table 3 'Blood to tumor fast' |
+| `lk_tumor_central` | log(20) | Table 3 'Tumor fast to blood' |
+| `lk_tumor_tumor_deep` | log(0.10) | Table 3 'Tumor fast to slow' |
+| `lk_tumor_deep_tumor` | log(2.6e-2) | Table 3 'Tumor slow to fast' |
+| `lk_central_lung` | log(3.4e-3) | Table 3 'Blood to lung fast' |
+| `lk_lung_central` | log(5.0e-2) | Table 3 'Lung fast to blood' |
+| `lk_lung_lung_deep` | log(3.6e-3) | Table 3 'Lung fast to slow' |
+| `lk_central_liver` | log(6.1e-2) | Table 3 'Blood to liver fast' |
+| `lk_liver_central` | log(0.92) | Table 3 'Liver fast to blood' |
+| `lk_liver_liver_deep` | log(2.5e-3) | Table 3 'Liver fast to slow' |
+| `lk_central_bonemarrow` | log(1.0e-3) | Table 3 'Blood to BM fast' |
+| `lk_bonemarrow_central` | log(2.9e-2) | Table 3 'BM fast to blood' |
+| `lk_bonemarrow_bonemarrow_deep` | log(2.0e-3) | Table 3 'BM fast to slow' |
+| `lk_central_other` | log(3.6e-2) | Table 3 'Blood to RT fast' (RT = remaining tissues) |
+| `lk_other_central` | log(2.8e-2) | Table 3 'RT fast to blood' |
+| `lk_other_other_deep` | log(1.1e-3) | Table 3 'RT fast to RT slow' |
+| `lk_central_spleen` | log(1.6e-5) | Table 3 'Blood to spleen' |
+| `fblood_heart` | 0.008 | Table 3 'Heart wall' 0.8% |
+| `fblood_kidney` | 0.027 | Table 3 'Kidneys' 2.7% |
+| `fblood_lung` | 0.077 | Table 3 'Lungs' 7.7% |
+| `fblood_liver` | 0.082 | Table 3 'Liver' 8.2% |
+| `fblood_bonemarrow` | 0.039 | Table 3 'Bone marrow' 3.9% |
+| `fblood_spleen` | 0.013 | Table 3 'Spleen' 1.3% |
+| `propSd_A<organ>` | 0.05, fixed | Methods 2.1: '5% relative uncertainties were considered for each experimental point' |
+| `d/dt(central)` | n/a | Eq. SM1 |
+| `d/dt(<organ>)`, `d/dt(<organ>_deep)` for heart, lungs, liver, bone marrow, remaining tissues | n/a | Eqs. SM2-SM3 (slow compartment is a sink) |
+| `d/dt(spleen)` | n/a | Eq. SM4; Results 3.2-3.3 (fast-to-slow converged to zero; spleen-to-blood removed by the Sobol analysis) |
+| `d/dt(tumor)`, `d/dt(tumor_deep)` | n/a | Eqs. SM5-SM6 |
+| `d/dt(kidney)`, `d/dt(kidney_deep)`, `d/dt(urine)` | n/a | Eqs. SM7-SM9 |
+| `A<organ> = <organ> + <organ>_deep + fblood_<organ> * central` | n/a | Eq. 2; tumor and bladder blood fractions zero (Methods 2.3) |
+
+## Units
+
+| Quantity | Units | Note |
+|----------|-------|------|
+| every state, every `A<organ>` output | % of injected activity | dose `amt = 100` into `central` |
+| every rate constant, `lambda_phy` | 1/h | each term `k * y` is %IA/h, matching `d/dt(y)` |
+| `fblood_<organ>` | fraction | multiplies the blood activity, giving %IA |
+
+Each ODE term is a rate constant (1/h) times an activity (%IA), so every right
+hand side is in %IA/h, the units of `d/dt(state)`. The measured organ activity
+adds a dimensionless fraction of the blood activity to tissue activities, so it
+stays in %IA.
+
+# Simulation
+
+A single deterministic patient receives 100% of the injected activity as an
+intravenous bolus into blood (`central`). The model has no random effects, so
+one solve is the paper's best-fit curve.
+
+```{r simulate}
+mod <- readModelDb("Neira_2021_i131iopofosine")
+
+obs_times <- sort(unique(c(
+  seq(0, 2, by = 0.01),
+  seq(2, 48, by = 0.05),
+  seq(48, 3000, by = 0.5)
+)))
+# Seven outputs carry an error model, so observation rows name the ODE state
+# and a dvid; rxode2 returns every algebraic output (Aheart, ..., Aurine) as a
+# column at each observation time regardless of which endpoint the row is.
+ev <- rbind(
+  data.frame(id = 1L, time = 0, amt = 100, evid = 1L, cmt = "central", dvid = NA_integer_),
+  data.frame(id = 1L, time = obs_times, amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+)
+
+sim <- rxode2::rxSolve(mod, ev, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+state_cols <- c(
+  "central", "heart", "heart_deep", "kidney", "kidney_deep", "lung",
+  "lung_deep", "liver", "liver_deep", "bonemarrow", "bonemarrow_deep",
+  "other", "other_deep", "spleen", "tumor", "tumor_deep", "urine"
+)
+stopifnot(all(state_cols %in% names(sim)), nrow(sim) == length(obs_times))
+```
+
+## Mass balance
+
+All 17 compartments are closed except for physical decay, which removes the
+same fraction of every compartment per unit time. The total activity must
+therefore equal `100 * exp(-lambda * t)` exactly; this is the check that every
+transfer term appears with opposite signs in its donor and recipient equations.
+
+```{r mass-balance}
+lambda <- log(2) / (8.0252 * 24)
+total <- rowSums(sim[, state_cols])
+rel_err <- max(abs(total / (100 * exp(-lambda * sim$time)) - 1))
+rel_err
+stopifnot(rel_err < 1e-6)
+```
+
+## Replicates Figure 4 of Neira 2021
+
+Organ activity split into the fast, slow (deep) and blood components that
+Figure 4 draws as dashed lines.
+
+```{r fig4, fig.width = 8, fig.height = 5.5}
+organs <- tibble::tribble(
+  ~organ,        ~fast,        ~slow,             ~fblood,
+  "Heart wall",  "heart",      "heart_deep",      "fblood_heart",
+  "Kidneys",     "kidney",     "kidney_deep",     "fblood_kidney",
+  "Lungs",       "lung",       "lung_deep",       "fblood_lung",
+  "Liver",       "liver",      "liver_deep",      "fblood_liver",
+  "Bone marrow", "bonemarrow", "bonemarrow_deep", "fblood_bonemarrow",
+  "Spleen",      "spleen",     NA_character_,     "fblood_spleen"
+)
+fblood <- setNames(
+  rxode2::rxode(mod)$iniDf$est,
+  rxode2::rxode(mod)$iniDf$name
+)[organs$fblood]
+stopifnot(!anyNA(fblood))
+
+fig4 <- bind_rows(lapply(seq_len(nrow(organs)), function(i) {
+  slow <- if (is.na(organs$slow[i])) 0 else sim[[organs$slow[i]]]
+  tibble(
+    organ = organs$organ[i],
+    time = sim$time,
+    fast = sim[[organs$fast[i]]],
+    slow = slow,
+    blood = fblood[[i]] * sim$central
+  )
+})) |>
+  filter(time <= 505) |>
+  mutate(total = fast + slow + blood) |>
+  pivot_longer(c(total, fast, slow, blood), names_to = "component") |>
+  mutate(organ = factor(organ, levels = organs$organ))
+
+ggplot(fig4, aes(time, value, colour = component, linetype = component)) +
+  geom_line() +
+  facet_wrap(~organ, scales = "free_y") +
+  scale_linetype_manual(values = c(total = "solid", fast = "dashed",
+                                   slow = "dotted", blood = "longdash")) +
+  labs(x = "Time (h)", y = "Activity (% of injected)",
+       title = "Replicates Figure 4 of Neira 2021",
+       caption = "131I physical decay included; spleen is a single compartment.")
+```
+
+The early organ activity is dominated by the blood component in the liver,
+lungs and spleen and by the fast tissue compartment in the heart wall, while
+the slow compartments rise over the first ~200 h, as in the published panels.
+
+## Replicates Figure 5 of Neira 2021
+
+```{r fig5, fig.width = 8, fig.height = 3.5}
+fig5 <- bind_rows(
+  tibble(panel = "(a) Blood", time = sim$time, component = "total",
+         value = sim$Ablood),
+  tibble(panel = "(b) Urine (cumulative, decayed)", time = sim$time,
+         component = "total", value = sim$Aurine),
+  tibble(panel = "(c) Tumor", time = sim$time, component = "total",
+         value = sim$Atumor),
+  tibble(panel = "(c) Tumor", time = sim$time, component = "fast",
+         value = sim$tumor),
+  tibble(panel = "(c) Tumor", time = sim$time, component = "slow",
+         value = sim$tumor_deep)
+) |>
+  filter(time <= ifelse(panel == "(c) Tumor", 505, 1000))
+
+ggplot(fig5, aes(time, value, colour = component)) +
+  geom_line() +
+  facet_wrap(~panel, scales = "free") +
+  labs(x = "Time (h)", y = "Activity (% of injected)",
+       title = "Replicates Figure 5 of Neira 2021")
+```
+
+Landmarks read off the model curves of Figure 5: the urine curve peaks near
+1.9% between 200 and 300 h, and the tumor activity peaks near 0.125% at roughly
+40-50 h, with the slow component carrying most of it. The packaged model's
+urine peak sits about 8% above the published curve, the same gap as the
+bladder's cumulated activity below.
+
+```{r fig5-landmarks}
+peak <- function(t, y) c(time = t[which.max(y)], value = max(y))
+landmarks <- rbind(
+  Urine = peak(sim$time, sim$Aurine),
+  Tumor = peak(sim$time, sim$Atumor)
+)
+landmarks
+stopifnot(
+  landmarks["Urine", "value"] > 1.7, landmarks["Urine", "value"] < 2.1,
+  landmarks["Urine", "time"] > 180, landmarks["Urine", "time"] < 320,
+  landmarks["Tumor", "value"] > 0.11, landmarks["Tumor", "value"] < 0.14,
+  landmarks["Tumor", "time"] > 30, landmarks["Tumor", "time"] < 70
+)
+```
+
+# Cumulated activity (PKNCA)
+
+Table 5 reports the full-model cumulated (time-integrated) activity `A~` in
+%IA x h for each organ and the urinary-bladder contents. Those integrals include
+131I physical decay. PKNCA computes the area under each organ's activity curve
+from 0 to infinity (`aucinf.obs`) and from 0 to 1000 h, with the organ as the
+grouping variable.
+
+```{r pknca}
+organ_cols <- c(
+  "Heart wall" = "Aheart", "Kidneys" = "Akidney", "Tumor" = "Atumor",
+  "Lungs" = "Alung", "Liver" = "Aliver", "Bone marrow" = "Abonemarrow",
+  "Spleen" = "Aspleen", "Bladder" = "Aurine"
+)
+stopifnot(all(organ_cols %in% names(sim)))
+
+conc_df <- bind_rows(lapply(names(organ_cols), function(nm) {
+  tibble(id = 1L, organ = nm, time = sim$time, conc = sim[[organ_cols[[nm]]]])
+})) |>
+  filter(!is.na(conc))
+# Solver undershoot at the tail would be in the 1e-12 range; assert it is noise
+stopifnot(all(conc_df$conc >= -1e-9))
+conc_df$conc <- pmax(conc_df$conc, 0)
+
+dose_df <- tibble(id = 1L, organ = names(organ_cols), time = 0, amt = 100)
+
+o_conc <- PKNCA::PKNCAconc(conc_df, conc ~ time | organ + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | organ + id, route = "intravascular")
+intervals <- data.frame(
+  start = c(0, 0), end = c(Inf, 1000),
+  aucinf.obs = c(TRUE, FALSE), auclast = c(FALSE, TRUE)
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  o_conc, o_dose,
+  intervals = intervals,
+  options = list(progress = FALSE)
+))
+nca_res <- as.data.frame(nca$result)
+```
+
+```{r nca-compare}
+table5 <- tibble::tribble(
+  ~organ,        ~aucinf.obs,
+  "Heart wall",  482.60,
+  "Kidneys",     648.14,
+  "Tumor",       33.65,
+  "Lungs",       1878.90,
+  "Liver",       1761.30,
+  "Bone marrow", 824.43,
+  "Spleen",      162.27,
+  "Bladder",     1272.20
+)
+
+sim_inf <- nca_res |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  select(organ, PPTESTCD, PPORRES)
+stopifnot(nrow(sim_inf) == nrow(table5), !anyNA(sim_inf$PPORRES))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = as.data.frame(sim_inf),
+  reference = as.data.frame(table5),
+  by = "organ",
+  units = c(aucinf.obs = "%IA*h"),
+  tolerance_pct = 10
+)
+knitr::kable(
+  cmp, digits = 1,
+  caption = paste(
+    "Cumulated activity, simulated (0 to infinity) vs. Neira 2021 Table 5",
+    "full-model values. * differs by more than 10%."
+  )
+)
+```
+
+```{r nca-assert}
+pct_inf <- with(
+  inner_join(sim_inf, table5, by = "organ"),
+  100 * (PPORRES / aucinf.obs - 1)
+)
+names(pct_inf) <- sim_inf$organ
+round(pct_inf, 1)
+# Deterministic model (no random draws), so the exact extreme is reproducible.
+# The residual differences come from Table 3 printing each rate constant to two
+# significant figures.
+stopifnot(abs(median(pct_inf)) < 3, all(abs(pct_inf) < 9))
+```
+
+The paper does not state the upper limit of its integrals. Truncating at
+1000 h, the right edge of the blood and urine panels of Figure 5, gives a
+similar agreement with a different pattern of signs:
+
+```{r nca-1000}
+sim_1000 <- nca_res |>
+  filter(PPTESTCD == "auclast") |>
+  select(organ, auc0_1000 = PPORRES) |>
+  inner_join(table5, by = "organ") |>
+  mutate(pct_diff = 100 * (auc0_1000 / aucinf.obs - 1))
+stopifnot(nrow(sim_1000) == nrow(table5))
+sim_1000 |>
+  dplyr::rename(
+    "Organ" = organ,
+    "Simulated AUC0-1000 (%IA*h)" = auc0_1000,
+    "Table 5 A~ (%IA*h)" = aucinf.obs,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+With either reading every organ is within 8%, and the largest single gap is the
+bladder integrated to infinity (+7.8%). The urinary-bladder curve depends on the
+kidney-to-urine constant and on the kidney exchange constants (each printed to
+two significant figures, with 20-60% Monte Carlo uncertainty), so a gap of this
+size is consistent with rounding of Table 3 rather than a structural error.
+
+# Assumptions and deviations
+
+* **131I physical half-life.** Eq. 5 and the supplement's ODEs subtract
+  `lambda * y` from every compartment, and the Figure 4 and 5 captions state
+  that experimental and modelled activities include 131I physical decay, but the
+  paper never prints `lambda`. The maintainers used the 131I half-life of
+  8.0252 days (ICRP Publication 107), `lambda = ln(2) / 192.6 h = 0.003599 1/h`.
+  Including decay is what makes the simulated integrals match Table 5; without
+  it they would be several-fold larger.
+* **Blood fraction.** Eq. 2 adds `f_s * y_blood` to the tissue compartments of
+  organ `s`, where `y_blood` is the activity of the whole blood pool, so `f_s`
+  is the fraction of the total blood volume held inside the organ (the paper's
+  reference values come from ICRP 89 Table 7.7.2, regional blood volumes). It
+  is not the organ's vascular volume per organ volume. Tumor and bladder blood
+  fractions are zero, as in Methods 2.3.
+* **Measurement error.** The paper fitted by weighted least squares with 5%
+  relative uncertainty on each organ point (10% on the three SPECT tumor
+  points) and the cohort standard deviation on each blood and urine point. The
+  organ outputs carry a fixed 5% proportional error to record that weighting;
+  the blood (`Ablood`) and urine (`Aurine`) outputs carry no error model,
+  because their weights were per-time-point data, not a model parameter.
+* **Uncertainty.** Table 3's '+/-' values are standard deviations of 100
+  Monte Carlo refits to perturbed data, a parameter uncertainty, not
+  between-subject variability. The model has no random effects.
+* **Urinary bladder.** The bladder compartment never voids; it is the
+  cumulative excreted activity, decaying physically, which is what the urine
+  data of Grudzinski 2017 measure (Figure 5b).
+* **Isotope.** The model is the 131I form. The same rate constants describe
+  124I-CLR1404 biokinetics, but with a different `lambda_phy`
+  (124I half-life 4.18 days); a user simulating 124I PET imaging would replace
+  that one fixed value.
+* **Models not extracted.** The paper also fits the same structure to
+  124I-CLR1404 PET data in four xenograft mouse lines (Figure 7 and Figures
+  SM2-SM5) and evaluates a simplified one-compartment-per-organ variant and
+  bi- and mono-exponential fits (Table 5). None of those fits' parameter values
+  are printed, so they cannot be packaged.
+* **Literature check.** Europe PMC lists no erratum or correction linked to
+  Neira 2021 (PMID 34575575), and a search for a published erratum on the
+  first author and CLR1404 returned none (checked 2026-12-05).

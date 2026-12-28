@@ -1,0 +1,32 @@
+names: prob_ror
+role: Probability (0..1) that a patient emerging from general anesthesia has recovered
+  responsiveness (responding to loud verbal commands / verbal stimuli and mild shaking;
+  eye-opening to verbal command). Falls from 1 at zero effect-site concentration towards
+  0 at high concentration, `prob_ror = 1 - Ce^hill_ror / (Ce^hill_ror + ec50_ror^hill_ror)`.
+  The binary observation it is fitted through is named `ror` (1 = responsive, 0 =
+  not yet responsive). Follows the `prob_<endpoint>` shape.
+source_aliases:
+- alias: P_ROR
+  note: '`P_ROR`, `P(ROR)` -- Chon 2024 Figure 4 and Methods 2.5.'
+  from: header
+- alias: Prob
+  note: '`Prob` / `Probability of recovery of responsiveness` -- Kim 2022 Methods
+    Equations 1-2.'
+  from: header
+example_models:
+- Chon_2024_remimazolam_emergence.R
+- Kim_2022_remimazolam.R
+notes: 'Time-varying. A responsiveness threshold (verbal stimulus plus mild shaking,
+  roughly MOAA/S 2 or higher), not a full-consciousness or orientation threshold,
+  so it is distinct from `prob_roc`, whose source models score return of consciousness
+  by their own criteria. Distinct from `prob_extubation`, which marks recovery of
+  spontaneous breathing and usually happens at a lower effect-site concentration.
+  Distinct from `prob_roc` (recovery of consciousness, e.g. OAA/S >= 3 in `Koo_2012_propofol.R`):
+  Kim 2022 Discussion explicitly distinguishes responsiveness to loud verbal stimuli
+  (LOR / ROR) from consciousness (LOC / ROC), noting that effect-site concentrations
+  for unresponsiveness and loss/recovery of consciousness can differ. Like `prob_roc`,
+  the source analysis uses an exact Bernoulli likelihood (`LIKELIHOOD LAPLACE METHOD
+  = conditional` in NONMEM) with no observation residual error, so the packaged model
+  exposes a tiny placeholder additive residual SD (`addSd_prob_ror`) flagged as non-source-derived.'
+gloss: canonical probability of recovery of responsiveness during emergence from anesthesia
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,32 @@
+names:
+- CP_DORZAGLIATIN_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of dorzagliatin (HMS5552, a dual-acting
+  glucokinase activator) supplied directly as a time-varying covariate column rather
+  than computed from a coupled PK model. Used in PD-only exposure-response models
+  that take dorzagliatin exposure as an external input to a concentration-effect equation
+  (e.g., a sigmoid Emax on the percent reduction in fasting plasma glucose).
+source_aliases:
+- alias: C
+  note: '`C`, `Ce` (Jin 2025 Table 5 and Equation 6; values in ng/mL).'
+  from: bullet
+example_models:
+- Jin_2025_dorzagliatin.R
+- Jin_2025_dorzagliatin_wx390.R
+- Jin_2025_dorzagliatin_alpelisib.R
+notes: 'Reference: enters as the driving concentration of the sigmoid Emax expression
+  `fpg_reduction = e0 + emax * CP_DORZAGLIATIN_NGML^hill / (ec50^hill + CP_DORZAGLIATIN_NGML^hill)`
+  (Jin 2025 Equation 6). At 0 the output equals the fitted baseline `e0`, not 0. Reference
+  values observed: mean dorzagliatin Cmax in mice after 10 mg/kg orally was 1331 ng/mL
+  alone, 1777 ng/mL with WX390 and 2013 ng/mL with alpelisib (Jin 2025 Table 3), against
+  fitted EC50 values of 740, 490 and 660 ng/mL. Specific scope; dorzagliatin-specific.
+  Follows the established `CP_<drug>_<units>` precedent (`CP_ORISMILAST_NGML`, `CP_PROPRANOLOL_NGML`).
+  Jin 2025 fitted a two-compartment first-order-absorption PK model in Phoenix but
+  published none of its parameter values, so the PD models must be driven by a user-supplied
+  concentration. A human dorzagliatin population PK model is in the registry (`Wang_2023_dorzagliatin.R`)
+  but describes humans, not the mice in which these PD curves were fitted.'
+gloss: canonical for instantaneous dorzagliatin plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

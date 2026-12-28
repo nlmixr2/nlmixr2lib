@@ -1,0 +1,28 @@
+names:
+- lrmax_map
+- lrmax_sbp
+- lrmax_hr
+type: paper-named-param
+role: 'Log-transformed maximum attainable *level* of a PD endpoint under maximal drug
+  effect, in the endpoint''s own clinical units (mmHg, beats/min,...) -- the plateau-level
+  counterpart of `lrbase`. Used when the source paper estimates the ceiling of the
+  response rather than the increment, so the Emax term must be recovered as a difference:
+  `emax_map <- rmax_map - MEAN_ARTERIAL_PRESSURE_BL`. Inside `model()` the bare names
+  are `rmax_map`, `rmax_sbp`, `rmax_hr`; the per-output suffix follows the registered
+  multi-analyte precedent.'
+source_aliases:
+- alias: MAXMAP
+  note: '`MAXMAP`, `MAXSBP`, `MAXHR` -- Dings 2026 Table A1 parameter labels.'
+  from: bullet
+example_models: Dings_2026_cafedrine_theodrenaline_ephedrine.R
+notes: 'The plateau-level sibling of `lrbase`; `lemax` is explicitly **not** a substitute
+  because it denotes an increment, so a model that reported `lemax = log(77.8)` for
+  a 77.8 beats/min ceiling above an 84 beats/min baseline would predict a rise where
+  the paper predicts a fall. A signed consequence worth noting: because the ceiling
+  can sit *below* the baseline, the recovered `emax` may be negative (in the founding
+  model `rmax_hr - HR_BL` = 77.8 - 84 = -6.2 beats/min for cafedrine/theodrenaline,
+  and +5.5 for ephedrine after its +15% effect) -- which is exactly the paper''s finding
+  that one drug is heart-rate-neutral. Register additional `lrmax_<output>` members
+  as new endpoints appear rather than reusing an existing one.'
+gloss: canonical log-transformed maximum attainable plateau level of a PD output
+section: Paper-named mechanistic parameters

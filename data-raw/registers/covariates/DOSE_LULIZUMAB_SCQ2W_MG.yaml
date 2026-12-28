@@ -1,0 +1,17 @@
+names:
+- DOSE_LULIZUMAB_SCQ2W_MG
+type: continuous
+scope: specific
+units: mg
+description: Per-arm lulizumab pegol dose amount for the s.c. q2w regimen (mg); 0
+  if the arm did not receive lulizumab pegol s.c. q2w. Do NOT use for the 12.5 mg
+  s.c. q.w. lulizumab pegol arm (which uses a discrete effect via CONMED_XI_DISCRETE).
+example_models: Goteti_2024_SLE_mbma.R
+notes: 'Reference: continuous; the reference is read from the model equations MBMA
+  study-arm-level covariate. Continuous Emax dose-response for the lulizumab pegol
+  s.c. q2w regimen across three doses (1.25, 5, 12.5 mg; Goteti 2024 Table 1). Enters
+  xi_ij via (Dose * Emax) / (Dose + ED50) with Emax_LULI = 0.165 and ED50_LULI = 9.47
+  mg (Table 4). The 12.5 mg s.c. q.w. lulizumab pegol regimen has its own discrete-effect
+  value 0.206 (Table 4); pass that as CONMED_XI_DISCRETE.'
+gloss: canonical for per-arm lulizumab pegol dose, subcutaneous every 2 weeks
+section: Inflammation markers
