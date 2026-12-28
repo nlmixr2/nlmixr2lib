@@ -1,0 +1,6 @@
+names:
+- serum
+role: Generic serum compartment.
+example_models: Aksenov_2018_uricAcid.R
+gloss: canonical generic serum compartment
+section: Lab values and endogenous biomarker compartments

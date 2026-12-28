@@ -1,0 +1,11 @@
+names:
+- isf
+role: Interstitial-fluid (extravascular extracellular space, EES) physiologic compartment
+  used by mechanistic mAb / TMDD models with multiple body-fluid distribution volumes
+  and by two-compartment exchange DCE-MRI tracer-kinetic models.
+example_models:
+- PerezRuixo_2025_posdinemab.R
+- Wang_2019_gadopentetate_sc.R
+- Wang_2019_gadopentetate_aath.R
+gloss: canonical interstitial-fluid compartment
+section: Semi-physiological organ states

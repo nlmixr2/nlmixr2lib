@@ -1,0 +1,33 @@
+names:
+- CP_GADOPENTETATE_MM
+type: continuous
+scope: specific
+units: mmol/L
+description: 'Instantaneous arterial plasma concentration of gadopentetate dimeglumine
+  (Gd-DTPA, Magnevist) sampled from an artery (e.g. iliac artery) during dynamic contrast-enhanced
+  magnetic resonance imaging (DCE-MRI), supplied directly as a time-varying covariate
+  column (the measured or assumed arterial input function, AIF) rather than computed
+  from a coupled systemic PK model. Units: mmol/L (mM).'
+source_aliases:
+- alias: AIF
+  note: '`AIF` -- Wang 2019 Eqs. 1a, 2, 3 and Section 2.4 (arterial input function
+    sampled from an iliac-artery voxel at 2 s temporal resolution after an IV bolus
+    of 0.1 mmol/kg gadopentetate dimeglumine at 2 mL/s).'
+  from: bullet
+example_models:
+- Wang_2019_gadopentetate_sc.R
+- Wang_2019_gadopentetate_aath.R
+- Wang_2019_gadopentetate_dp.R
+notes: 'Reference: used as a time-varying regressor declared `linear(CP_GADOPENTETATE_MM)`
+  so rxode2 interpolates linearly between DCE-MRI acquisition times; 0 before contrast
+  arrival. Specific scope; gadopentetate-specific. Follows the `CP_<DRUG>_<UNITS>`
+  input-function family (`CP_ERLOTINIB_KBQML`, `CP_IOPAMIDOL_HU`, `CP_ABEMACICLIB_UM`).
+  Because all three two-compartment exchange models are linear and homogeneous in
+  concentration, any self-consistent concentration unit may be used provided the supplied
+  AIF and the interpreted tissue concentration `Cc` share it; mmol/L (mM) is the standard
+  DCE-MRI gadolinium concentration unit following a 0.1 mmol/kg IV bolus. Supply plasma
+  AIF (i.e. already converted from arterial whole blood by 1 / (1 - Hct) if measured
+  in blood, as expected by the operational equations in Wang 2019 Eqs. 1-3).'
+gloss: canonical for instantaneous arterial plasma gadopentetate concentration as
+  the arterial input function of a DCE-MRI tracer-kinetic model
+section: Receptor-binding ligand selection and pharmacological-chain inputs

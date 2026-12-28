@@ -1,0 +1,22 @@
+names:
+- a_thyroid
+role: Whole-thyroid organ compartment in mass-balance PBPK extractions, carried as
+  a single perfusion-limited (flow-limited) lump holding the drug amount in the thyroid
+  gland. Flow-limited on `Q_thyroid * (CA - C_thyroid/P_thyroid)`. The thyroid is
+  the endpoint of endocrine-disruptor PBPK models, so the thyroid concentration (`a_thyroid
+  / v_thyroid`) is a reported output alongside blood.
+source_aliases:
+- alias: ATHBP
+  note: '`ATHBP` / `CTHBP` / `CVTHBP` -- Bigonne 2025 (deposited Python code and paper
+    Figure 1 / Table 3).'
+  from: bullet
+example_models: Bigonne_2025_bisphenolA_pbpk.R
+notes: This is the single-organ, perfusion-limited form and is distinct from the registered
+  diffusion-limited thyroid pair `a_thyroid_blood` + `a_thyroid_tissue` (`Decrane_2023_oxyfluorfen_*.R`),
+  which split the thyroid into a vascular and a tissue sub-compartment exchanging
+  across a permeability-area product. A well-formed member of the enumerated `a_<organ>`
+  amount namespace (alongside `a_gonads`, `a_heart`, `a_spleen`), which is not covered
+  by `pbpkSubCompartmentRegex`, so the organ token needs its own entry even though
+  the family is mature.
+gloss: canonical PBPK thyroid-amount compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

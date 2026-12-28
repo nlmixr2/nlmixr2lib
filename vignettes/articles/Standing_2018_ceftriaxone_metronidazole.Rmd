@@ -84,7 +84,7 @@ value carries an in-file comment to its source.
 | `e_creat_cl` | -0.261234 | Stream THETA(10); Table 2 -0.26 |
 | `e_dis_edema_wt` | -0.255959 | Stream THETA(11); Results '26%' |
 | `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods 'allometric scaling'; stream `$PK` |
-| `pma50_cl`, `h_pma_cl` | 47.7 weeks, 3.4 (fixed) | Stream `$PK`; Rhodin 2009 (paper ref 10) |
+| `tmat50_cl`, `h_pma_cl` | 47.7 weeks, 3.4 (fixed) | Stream `$PK`; Rhodin 2009 (paper ref 10) |
 | `etalcl`, `etalvc` block | 0.174903, 0.0807096, 0.18196 | Stream `$OMEGA BLOCK(2)` |
 | `etalbmax_pb` | 0.172225 | Stream `$OMEGA` (ETA(3) on BM) |
 | `propSd`, `addSd` (total) | 0.1904, 0.2236 mg/L | Stream `$SIGMA` 0.0362471 and 0.05 (variances) |

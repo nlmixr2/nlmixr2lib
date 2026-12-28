@@ -57,7 +57,7 @@ review:
 | `lka1` (first-order absorption rate)                    | log(0.62) = -0.478      | Table 3 ka1 = 0.62 1/h (RSE 9.13%) |
 | `lka2` (transit -> central absorption rate)             | log(0.29) = -1.238      | Table 3 ka2 = 0.29 1/h (RSE 6.89%) |
 | `lmtt` (mean transit time)                              | log(1.94) = 0.663       | Table 3 MTT = 1.94 h (RSE 9.89%) |
-| `ln` (number of transit compartments)                   | log(11) = 2.398         | Table 3 n = 11 (RSE 23.2%); estimated as a continuous value via the analytical input form |
+| `lntr` (number of transit compartments)                   | log(11) = 2.398         | Table 3 n = 11 (RSE 23.2%); estimated as a continuous value via the analytical input form |
 | `lalag1` (first-order absorption lag)                   | log(0.24) = -1.427      | Table 3 ALAG1 = 0.24 h (RSE 1.32%) |
 | `lfr` (fraction routed via transit chain)               | log(0.56) = -0.580      | Table 3 f = 0.56 (RSE 6.18%); the remaining 1 - f = 0.44 is routed via the first-order arm |
 | `etalcl` (BSV CL, variance)                             | 0.0337                  | Table 3 BSV(CL/F) = 18.5% CV (omega^2 = log(1 + 0.185^2)) |

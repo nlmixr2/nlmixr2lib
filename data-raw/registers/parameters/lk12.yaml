@@ -1,0 +1,39 @@
+names:
+- lk12
+- lk21
+- lk13
+- lk31
+type: log-transformed-pk
+role: The `ini` forms of the canonical bare `k12` / `k21` / `k13` / `k31` rate constants
+  -- first-order distribution between `central` and `peripheral1` (`lk12` / `lk21`)
+  or `peripheral2` (`lk13` / `lk31`), in 1 / time. Used as the primary estimated quantities
+  when a source paper parameterises distribution by rate constants rather than by
+  an inter-compartmental clearance and a peripheral volume, which is what NONMEM ADVAN4
+  / ADVAN11 and Pmetrics / ADAPT models typically report, and which is forced when
+  the dependent variable is an amount so peripheral volumes are not identifiable.
+source_aliases:
+- alias: k_23
+  note: '`k_23` / `k_32` -- Marier 2002 Table 1, under the depot = 1, central = 2,
+    peripheral = 3 numbering.'
+  from: bullet
+- alias: kcp
+  note: '`kcp` / `kpc` -- Kovalenko 2021 Table 1 (central-to-peripheral / peripheral-to-central);
+    the four `Kovalenko_2021_dupilumab_*.R` and three `Kovalenko_2020_dupilumab*.R`
+    models, renamed from `lkcp` / `lkpc` 2026-12-01. Not the cell-transfer `lkcp_cell`
+    / `lkpc_cell`.'
+  from: bullet
+example_models:
+- Marier_2002_tobramycin_rat_liposomal.R
+- Marier_2002_tobramycin_rat_conventional.R
+- Stott_2023_flucytosine.R
+- Blair_2004_raltitrexed.R
+- Ekhart_2008_carboplatin.R
+notes: Bare counterparts of `k12` / `k21` / `k13` / `k31`; see those entries for the
+  topology each index is bound to. The canonical nlmixr2 numbering treats `central`
+  as 1 and the peripherals as 2 / 3 after the depot is split out, so a source paper's
+  own subscripts must be re-mapped rather than transcribed -- `k_23` and `K24` both
+  become `lk12` in the example models above. Prefer a role-based `k_<from>_<to>` name
+  (or `kin_<tissue>` / `kout_<tissue>`) whenever the compartment at the far end is
+  anatomically named rather than a generic `peripheral<n>`.
+gloss: canonical log-transformed inter-compartmental rate constants
+section: Log-transformed structural PK parameters

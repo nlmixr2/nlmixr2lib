@@ -1,0 +1,17 @@
+names:
+- baddrugeffectvas
+role: 'Single-item ''bad drug effect'' visual analog scale (VAS) output: a 100-mm
+  unipolar line from ''not at all'' (0) to ''extremely'' (100), read as percent. Rates
+  the negative (disliked, unpleasant or anxious) component of a drug''s subjective
+  effect. ABSOLUTE reading bounded on 0-100.'
+example_models:
+- Dolder_2017_lysergide_baddrugeffect.R
+- Holze_2021_lysergide_baddrugeffect.R
+- Holze_2021_lysergide_anydrugeffect.R
+notes: 'The sibling anticipated in the `anydrugeffectvas` notes; companion of `anydrugeffectvas`
+  and `gooddrugeffectvas` on the same Basel VAS panel. Unlike those two, a bad drug
+  effect is reported by only some participants and often transiently, so a typical-value
+  fit to it describes responders: Dolder 2017 could not estimate it in about a third
+  of subjects, who never rated it above 5 percent.'
+gloss: canonical 'bad drug effect' VAS output compartment
+section: Psychedelic subjective-effect scores
