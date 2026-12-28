@@ -1,0 +1,16 @@
+names:
+- enrichment_galactosylceramide
+role: Observed change-from-baseline deuterium enrichment fraction (dimensionless,
+  0-1) of beta-D-galactosylceramide (beta-GalC) in cerebrospinal fluid, computed algebraically
+  as the product of `galactosylceramide_fast` and the individual fast-turnover fraction.
+source_aliases:
+- alias: Enrichment_BGalC
+  note: '`Enrichment_BGalC` / `Enrichment beta-GalC in CSF` -- Kanhai 2016 Supplement
+    Eq. 6 and Kanhai 2022 Figure 1.'
+  from: bullet
+example_models: Kanhai_2022_deuterium.R
+notes: Algebraic output (not an ODE state), spelled out per the maintainers' output-naming
+  convention. Represents the average deuterium fraction across the 78 measurable hydrogen
+  atoms of CSF beta-GalC.
+gloss: canonical CSF beta-galactosylceramide deuterium-enrichment output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,697 @@
+---
+title: "Deuterium oxide myelin lipid labeling (Kanhai 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Deuterium oxide myelin lipid labeling (Kanhai 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Kanhai et al. (2022) quantify the in vivo turnover of two cerebrospinal fluid
+(CSF) myelin breakdown lipids -- beta-D-galactosylceramide (beta-GalC) and
+N-octadecanoyl-sulfatide (NO-Sulf) -- in patients with progressive multiple
+sclerosis (MS) compared with healthy adults using a 70-day oral deuterium oxide
+(D2O) labeling protocol and a precursor-product compartmental model fitted in
+NONMEM 7.3.0 (FOCE-I). Body-water deuterium enrichment (measured in weekly urine
+samples) serves as the precursor driving deuterium incorporation into the
+fast-turnover pools of CSF beta-GalC and NO-Sulf (measured by tandem mass
+spectrometry across up to five lumbar punctures over 1 to 2 years).
+
+The 2022 publication states that the compartmental modeling methodology is
+identical to the authors' earlier healthy-volunteer study (Kanhai et al. 2016)
+and presents the schematic (Figure 1) and pooled parameter estimates (Table 2);
+the explicit differential equations (Eqs. 1-6) are published in the
+Supplementary Material of Kanhai et al. (2016).
+
+* Citation: `r rxode2::rxode(readModelDb("Kanhai_2022_deuterium"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kanhai_2022_deuterium"))$description`
+* Article (Kanhai 2022): <https://doi.org/10.1111/cts.13181> (open access, PMCID PMC8932820)
+* Upstream equations source (Kanhai 2016): <https://doi.org/10.1111/cts.12416> (open access, PMCID PMC5351000; Supplementary Material `CTS-9-321-s001.docx`)
+
+# Population
+
+The final model was fitted to a pooled dataset of 11 adult human subjects from
+two studies conducted at the Centre for Human Drug Research (Leiden, The
+Netherlands) using an identical labeling protocol (120 mL of 70% D2O orally
+daily for 70 consecutive days, corresponding to 84 mL/day of pure D2O):
+
+* **Healthy adults (Kanhai 2016, Table 1):** n = 6 (2 male, 4 female; 67%
+  female), mean age 28.2 years (range 19-67), mean body weight 67.5 kg (range
+  56.8-87.5), mean height 1.75 m (range 1.64-1.90), mean BMI 21.9 kg/m^2
+  (range 19.3-25.3). CSF NO-Sulf measurements from this cohort were unpublished
+  in 2016 and analyzed jointly in Kanhai (2022).
+* **Progressive MS patients (Kanhai 2022, Table 1):** n = 5 completers analyzed
+  (4 male, 1 female; 20% female; 6 enrolled plus 2 replacements, 3 dropouts
+  excluded), primary or secondary progressive MS by revised McDonald criteria
+  for at least 1 year (mean disease duration 17.8 years, range 10-32), mean age
+  54.6 years (range 41-65), mean body weight 69.1 kg (range 55.3-79.6), mean
+  height 1.77 m (range 1.65-1.84), mean BMI 22.1 kg/m^2 (range 18.3-24.1).
+
+Across the 11 pooled subjects, 5/11 (45.5%) were female, age spanned 19-67
+years, and weight spanned 55.3-87.5 kg. The Watson (1980) theoretical estimate
+of total body water (`BODYWATER_L`) was normalized to the study population
+reference mean of 35.6 L (Kanhai 2022 Table 2 footnote a; Kanhai 2016
+Supplement Eq. 2).
+
+The same metadata is available programmatically via
+`readModelDb("Kanhai_2022_deuterium")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an inline comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Kanhai_2022_deuterium.R`. The table below
+collects every parameter and structural equation in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (typical daily water intake `DWI` at `BODYWATER_L = 35.6 L`) | `log(3.39)` (3.39 L/day, RSE 8.7%) | Kanhai 2022 Table 2, footnote a |
+| `lvc` (total body water pool `BW`) | `log(38.7)` (38.7 L, RSE 4.9%) | Kanhai 2022 Table 2 |
+| `lkout_galactosylceramide_fast` (`K_fast, beta-GalC`) | `log(0.00186)` (0.00186 1/day, RSE 11%) | Kanhai 2022 Table 2, Figure 1 |
+| `lkout_sulfatide_fast` (`K_fast, NO-Sulf`) | `log(0.00714)` (0.00714 1/day, RSE 9.6%) | Kanhai 2022 Table 2, Figure 1 |
+| `frac_galactosylceramide_fast` (`F_fast, beta-GalC`, healthy) | `0.344` (RSE 12%) | Kanhai 2022 Table 2, Figure 1 |
+| `frac_sulfatide_fast` (`F_fast, NO-Sulf`, healthy) | `0.366` (RSE 15%) | Kanhai 2022 Table 2, Figure 1 |
+| `e_dis_multiple_sclerosis_frac_galactosylceramide_fast` (MS/healthy ratio) | `0.817` (RSE 6.8%, 95% CI 0.71-0.93) | Kanhai 2022 Table 2, Results |
+| `e_dis_multiple_sclerosis_frac_sulfatide_fast` (MS/healthy ratio) | `0.506` (RSE 16%, 95% CI 0.35-0.66) | Kanhai 2022 Table 2, Results |
+| `etalcl` (IIV on `DWI`) | `0.07968393` (`log(0.288^2 + 1)`, 28.8% CV, RSE 45%) | Kanhai 2022 Table 2 |
+| `etafrac_galactosylceramide_fast` (IIV on beta-GalC fast fraction) | `0.00546107` (`log(0.074^2 + 1)`, 7.4% CV, RSE 93.1%) | Kanhai 2022 Table 2 |
+| `etafrac_sulfatide_fast` (IIV on NO-Sulf fast fraction) | `0.05737128` (`log(0.243^2 + 1)`, 24.3% CV, RSE 32%) | Kanhai 2022 Table 2 |
+| `addSd` (body water additive residual SD) | `0.00163` (RSE 39%) | Kanhai 2022 Table 2 |
+| `addSd_enrichment_galactosylceramide` (beta-GalC additive residual SD) | `0.00011` (RSE 26%) | Kanhai 2022 Table 2 |
+| `addSd_enrichment_sulfatide` (NO-Sulf additive residual SD) | `0.00044` (RSE 44%) | Kanhai 2022 Table 2 |
+| `kbw = (ddd + cl) / vc` | n/a | Kanhai 2016 Supplement Eq. 1 |
+| `cl = exp(lcl + etalcl) * (BODYWATER_L / 35.6)` | n/a | Kanhai 2016 Supplement Eq. 2; Kanhai 2022 Table 2 footnote a |
+| `d/dt(central) = ddd - kbw * central` (`Cc = central / vc = A1`) | n/a | Kanhai 2016 Supplement Eqs. 1, 3, 4 |
+| `d/dt(galactosylceramide_fast) = kout_galactosylceramide_fast * (Cc - galactosylceramide_fast)` | n/a | Kanhai 2016 Supplement Eq. 5; Kanhai 2022 Figure 1 |
+| `d/dt(sulfatide_fast) = kout_sulfatide_fast * (Cc - sulfatide_fast)` | n/a | Kanhai 2022 Figure 1 (parallel to Kanhai 2016 Supplement Eq. 5) |
+| `enrichment_galactosylceramide = galactosylceramide_fast * frac_galc` | n/a | Kanhai 2016 Supplement Eq. 6; Kanhai 2022 Figure 1 |
+| `enrichment_sulfatide = sulfatide_fast * frac_sulf` | n/a | Kanhai 2022 Figure 1 (parallel to Kanhai 2016 Supplement Eq. 6) |
+
+## Dimensional analysis
+
+Every state, intermediate rate, and ODE right-hand side is verified below.
+Storing `central` as the volume of pure D2O in body water (L) and dividing by
+`vc` (L) reproduces Kanhai 2016 Supplement Eqs. 1, 3 and 4 identically because
+`kbw * Df = ((ddd + cl) / vc) * (ddd / (ddd + cl)) = ddd / vc`.
+
+| Quantity / term | Expression | Units | Check |
+|---|---|---|---|
+| `DOSE_D2O_MLD` | Covariate input | `mL/day` | 84 mL/day (= 120 mL * 70%) during labeling; 0 after |
+| `ddd` | `DOSE_D2O_MLD / 1000` | `L/day` | `mL/day / (1000 mL/L) = L/day` |
+| `cl` | `exp(lcl + etalcl) * (BODYWATER_L / 35.6)` | `L/day` | `(L/day) * (L / L) = L/day` |
+| `vc` | `exp(lvc)` | `L` | Body water pool volume |
+| `kbw` | `(ddd + cl) / vc` | `1/day` | `(L/day) / L = 1/day` |
+| `d/dt(central)` | `ddd - kbw * central` | `L/day` | `L/day - (1/day) * L = L/day`; state `central` in `L` |
+| `Cc` | `central / vc` | `fraction` | `L / L = dimensionless fraction` |
+| `d/dt(galactosylceramide_fast)` | `kout_galactosylceramide_fast * (Cc - galactosylceramide_fast)` | `fraction/day` | `(1/day) * fraction = fraction/day`; state in `fraction` |
+| `d/dt(sulfatide_fast)` | `kout_sulfatide_fast * (Cc - sulfatide_fast)` | `fraction/day` | `(1/day) * fraction = fraction/day`; state in `fraction` |
+| `enrichment_galactosylceramide` | `galactosylceramide_fast * frac_galc` | `fraction` | `fraction * fraction = fraction` |
+| `enrichment_sulfatide` | `sulfatide_fast * frac_sulf` | `fraction` | `fraction * fraction = fraction` |
+
+# Mechanistic and analytical verification
+
+Because this is a precursor-product isotope turnover model driven by a
+time-varying intake covariate rather than a standard bolus/infusion PK assay,
+validation combines four mechanistic checks -- baseline zero-enrichment hold,
+perturbation washout recovery, constant-input steady-state mass balance, and
+exact closed-form analytical trajectory verification -- followed by replication
+of Kanhai (2022) Figures 2-5 and quantitative comparison against published
+metrics.
+
+```{r mechanistic-checks}
+mod_raw <- readModelDb("Kanhai_2022_deuterium")
+mod_typ <- rxode2::rxode(mod_raw) |> rxode2::zeroRe()
+
+# 1. Baseline zero-dosing steady-state hold (Kanhai 2022 Results:
+#    "Without the administration of water, no deuterium would be incorporated,
+#    and the deuterium fraction would stay zero.")
+ev_zero <- data.frame(
+  id = 1L,
+  time = seq(0, 700, by = 10),
+  evid = 0L,
+  dvid = 1L,
+  DOSE_D2O_MLD = 0,
+  BODYWATER_L = 35.6,
+  DIS_MULTIPLE_SCLEROSIS = 0
+)
+sim_zero <- rxode2::rxSolve(
+  mod_typ, ev_zero,
+  covsInterpolation = "locf",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+max_zero_drift <- max(abs(c(
+  sim_zero$Cc,
+  sim_zero$enrichment_galactosylceramide,
+  sim_zero$enrichment_sulfatide
+)))
+stopifnot(max_zero_drift < 1e-12)
+
+# 2. Perturbation recovery: displace all three states above baseline with zero
+#    D2O intake and verify exponential return to zero at the exact turnover rates
+ev_pert <- data.frame(
+  id = 1L,
+  time = seq(0, 3000, by = 25),
+  evid = 0L,
+  dvid = 1L,
+  DOSE_D2O_MLD = 0,
+  BODYWATER_L = 35.6,
+  DIS_MULTIPLE_SCLEROSIS = 0
+)
+sim_pert <- rxode2::rxSolve(
+  mod_typ, ev_pert,
+  inits = c(
+    central = 38.7 * 0.03,
+    galactosylceramide_fast = 0.02,
+    sulfatide_fast = 0.02
+  ),
+  covsInterpolation = "locf",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+# Over 3000 days (~8.0 beta-GalC half-lives), all three displaced states
+# decay to near zero (galactosylceramide_fast ~ 7.8e-5, sulfatide_fast < 1e-10).
+stopifnot(
+  tail(sim_pert$Cc, 1) < 1e-12,
+  tail(sim_pert$sulfatide_fast, 1) < 1e-9,
+  tail(sim_pert$galactosylceramide_fast, 1) < 1e-4,
+  all(diff(sim_pert$Cc) <= 1e-12)
+)
+
+# 3. Constant-input steady-state mass balance (DOSE_D2O_MLD = 84 indefinitely):
+#    Cc_ss = ddd / (ddd + cl); galactosylceramide_fast_ss = sulfatide_fast_ss = Cc_ss
+ddd_l <- 0.084
+cl_typ <- 3.39
+vc_typ <- 38.7
+df_ss <- ddd_l / (ddd_l + cl_typ)
+ev_ss <- data.frame(
+  id = 1L,
+  time = c(0, 500, 2000, 6000),
+  evid = 0L,
+  dvid = 1L,
+  DOSE_D2O_MLD = 84,
+  BODYWATER_L = 35.6,
+  DIS_MULTIPLE_SCLEROSIS = 0
+)
+sim_ss <- rxode2::rxSolve(
+  mod_typ, ev_ss,
+  covsInterpolation = "locf",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+ss_row <- tail(sim_ss, 1)
+stopifnot(
+  abs(ss_row$Cc - df_ss) < 1e-10,
+  abs(ss_row$galactosylceramide_fast - df_ss) < 1e-6,
+  abs(ss_row$sulfatide_fast - df_ss) < 1e-10,
+  abs(ss_row$enrichment_galactosylceramide - df_ss * 0.344) < 1e-6,
+  abs(ss_row$enrichment_sulfatide - df_ss * 0.366) < 1e-10
+)
+
+# 4. Exact closed-form analytical solution for 70-day labeling + 630-day washout
+times_typ <- sort(unique(c(
+  seq(0, 120, by = 1),
+  seq(120, 700, by = 5),
+  35, 70, 82, 93, 94, 167, 500, 700
+)))
+ev_typ <- dplyr::bind_rows(
+  data.frame(
+    id = 1L, time = times_typ, evid = 0L, dvid = 1L,
+    DOSE_D2O_MLD = ifelse(times_typ < 70, 84, 0),
+    BODYWATER_L = 35.6, DIS_MULTIPLE_SCLEROSIS = 0,
+    cohort = "Healthy"
+  ),
+  data.frame(
+    id = 2L, time = times_typ, evid = 0L, dvid = 1L,
+    DOSE_D2O_MLD = ifelse(times_typ < 70, 84, 0),
+    BODYWATER_L = 35.6, DIS_MULTIPLE_SCLEROSIS = 1,
+    cohort = "Progressive MS"
+  )
+)
+sim_typ <- rxode2::rxSolve(
+  mod_typ, ev_typ,
+  keep = c("cohort", "DIS_MULTIPLE_SCLEROSIS"),
+  covsInterpolation = "locf",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+kbw_on <- (ddd_l + cl_typ) / vc_typ
+kbw_off <- cl_typ / vc_typ
+cc_70 <- df_ss * (1 - exp(-kbw_on * 70))
+a2_closed <- function(t, k) {
+  a2_on <- function(tt) {
+    df_ss * (1 - (kbw_on * exp(-k * tt) - k * exp(-kbw_on * tt)) / (kbw_on - k))
+  }
+  a2_70 <- a2_on(70)
+  ifelse(
+    t <= 70,
+    a2_on(t),
+    a2_70 * exp(-k * (t - 70)) +
+      cc_70 * k / (kbw_off - k) * (exp(-k * (t - 70)) - exp(-kbw_off * (t - 70)))
+  )
+}
+d_hv <- sim_typ |> dplyr::filter(id == 1L)
+d_ms <- sim_typ |> dplyr::filter(id == 2L)
+cc_ana <- ifelse(
+  d_hv$time <= 70,
+  df_ss * (1 - exp(-kbw_on * d_hv$time)),
+  cc_70 * exp(-kbw_off * (d_hv$time - 70))
+)
+galc_ana <- a2_closed(d_hv$time, 0.00186) * 0.344
+sulf_ana <- a2_closed(d_hv$time, 0.00714) * 0.366
+
+err_cc <- max(abs(d_hv$Cc - cc_ana))
+err_galc <- max(abs(d_hv$enrichment_galactosylceramide - galc_ana))
+err_sulf <- max(abs(d_hv$enrichment_sulfatide - sulf_ana))
+
+# Measured on numeric ODE path with rtol=1e-10, atol=1e-12: ~2e-12 / 2e-14 / 2e-13
+stopifnot(err_cc < 1e-9, err_galc < 1e-10, err_sulf < 1e-10)
+stopifnot(
+  max(abs(d_ms$enrichment_galactosylceramide[-1] / d_hv$enrichment_galactosylceramide[-1] - 0.817)) < 1e-10,
+  max(abs(d_ms$enrichment_sulfatide[-1] / d_hv$enrichment_sulfatide[-1] - 0.506)) < 1e-10
+)
+
+# Terminal washout half-life recovery well after body-water washout (days 300-700)
+fit_hl <- function(df, col, tmin = 300, tmax = 700) {
+  sub <- df[df$time >= tmin & df$time <= tmax, ]
+  slope <- coef(lm(log(sub[[col]]) ~ sub$time))[[2]]
+  -log(2) / slope
+}
+hl_bw_sim <- fit_hl(d_hv, "Cc", tmin = 75, tmax = 120)
+hl_galc_sim <- fit_hl(d_hv, "enrichment_galactosylceramide", tmin = 300, tmax = 700)
+hl_sulf_sim <- fit_hl(d_hv, "enrichment_sulfatide", tmin = 250, tmax = 500)
+
+mech_tbl <- tibble::tibble(
+  check = c(
+    "Zero-dose baseline hold (0-700 days)",
+    "Constant-input steady state (Cc vs Df = 0.02418)",
+    "Closed-form agreement: body water Cc(t)",
+    "Closed-form agreement: beta-GalC enrichment(t)",
+    "Closed-form agreement: NO-Sulf enrichment(t)",
+    "Washout half-life: body water (t1/2 = log(2)*BW/DWI)",
+    "Washout half-life: beta-GalC (t1/2 = log(2)/K_GalC)",
+    "Washout half-life: NO-Sulf (t1/2 = log(2)/K_Sulf)"
+  ),
+  measured = c(
+    sprintf("%.2e", max_zero_drift),
+    sprintf("%.6f (target %.6f)", ss_row$Cc, df_ss),
+    sprintf("max |err| = %.2e", err_cc),
+    sprintf("max |err| = %.2e", err_galc),
+    sprintf("max |err| = %.2e", err_sulf),
+    sprintf("%.2f days (analytic %.2f)", hl_bw_sim, log(2) * vc_typ / cl_typ),
+    sprintf("%.1f days (analytic %.1f)", hl_galc_sim, log(2) / 0.00186),
+    sprintf("%.1f days (analytic %.1f)", hl_sulf_sim, log(2) / 0.00714)
+  )
+)
+
+mech_tbl |>
+  dplyr::rename(
+    "Verification check" = check,
+    "Result" = measured
+  ) |>
+  knitr::kable(caption = "Mechanistic and analytical verification of the Kanhai (2022) model.")
+```
+
+# Virtual cohort
+
+Original individual-level observations and Watson total body water values are
+not publicly available. To reproduce the published interindividual spread
+(Figures 2-4), we construct a virtual cohort of 100 healthy adults and 100
+progressive MS patients (200 total, disjoint subject IDs) following the 70-day
+labeling protocol (`DOSE_D2O_MLD = 84` mL/day for `time < 70` days, `0` mL/day
+from day 70 onward). Because Kanhai (2022) reports mean weight 67.5-69.1 kg and
+height 1.75-1.77 m with a pooled Watson TBW reference mean of 35.6 L,
+`BODYWATER_L` is drawn from a truncated normal distribution centered at 35.6 L
+(SD 5.0 L, bounded to 25-50 L) to reflect adult body-size variability across
+both sexes.
+
+```{r cohort}
+set.seed(20220324)
+
+obs_times <- sort(unique(c(
+  seq(0, 100, by = 2),
+  seq(110, 250, by = 10),
+  seq(275, 700, by = 25),
+  35, 70, 82, 93, 94, 167, 500, 700
+)))
+
+make_cohort <- function(n, ms_flag, label, id_offset = 0L) {
+  tbw <- pmin(pmax(rnorm(n, mean = 35.6, sd = 5.0), 25), 50)
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    BODYWATER_L = tbw,
+    DIS_MULTIPLE_SCLEROSIS = ms_flag,
+    cohort = label
+  )
+  subj |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      evid = 0L,
+      dvid = 1L,
+      DOSE_D2O_MLD = ifelse(time < 70, 84, 0)
+    )
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(100L, ms_flag = 0L, label = "Healthy", id_offset = 0L),
+  make_cohort(100L, ms_flag = 1L, label = "Progressive MS", id_offset = 100L)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve the full stochastic model (including between-subject variability on
+daily water intake and both lipid fast-turnover fractions, without residual
+measurement noise so VPC bands show true biological enrichment distributions)
+with `covsInterpolation = "locf"`.
+
+```{r simulate}
+mod_iiv <- rxode2::rxode(mod_raw) |> rxode2::zeroRe("sigma")
+sim <- rxode2::rxSolve(
+  mod_iiv,
+  events = events,
+  keep = c("cohort", "BODYWATER_L", "DIS_MULTIPLE_SCLEROSIS"),
+  covsInterpolation = "locf",
+  rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+
+stopifnot(
+  all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE)),
+  all(sim$enrichment_galactosylceramide >= -1e-6 * max(sim$enrichment_galactosylceramide, na.rm = TRUE)),
+  all(sim$enrichment_sulfatide >= -1e-6 * max(sim$enrichment_sulfatide, na.rm = TRUE))
+)
+```
+
+# Replicate published figures
+
+## Figure 5: Typical healthy vs. progressive MS CSF lipid enrichment
+
+Figure 5 of Kanhai (2022) displays the typical-value model predictions for a
+reference subject (`BODYWATER_L = 35.6 L`) receiving 120 mL of 70% D2O daily
+for 70 consecutive days: beta-GalC over 0-700 days (left) and NO-Sulf over
+0-500 days (right), contrasting healthy subjects (black) against progressive MS
+patients (green).
+
+```{r figure-5, fig.height = 4.2}
+fig5_df <- dplyr::bind_rows(
+  sim_typ |>
+    dplyr::transmute(
+      time, cohort,
+      analyte = "beta-GalC",
+      enrichment = enrichment_galactosylceramide
+    ),
+  sim_typ |>
+    dplyr::filter(time <= 500) |>
+    dplyr::transmute(
+      time, cohort,
+      analyte = "NO-Sulf",
+      enrichment = enrichment_sulfatide
+    )
+) |>
+  dplyr::mutate(
+    analyte = factor(analyte, levels = c("beta-GalC", "NO-Sulf")),
+    cohort = factor(cohort, levels = c("Healthy", "Progressive MS"))
+  )
+
+ggplot(fig5_df, aes(x = time, y = enrichment, color = cohort)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~analyte, scales = "free") +
+  scale_color_manual(values = c("Healthy" = "black", "Progressive MS" = "#009E2A")) +
+  labs(
+    x = "Time (days)",
+    y = "Deuterium fraction in CSF lipid",
+    color = NULL,
+    title = "Figure 5 -- Typical-value CSF myelin lipid enrichment (Healthy vs. Progressive MS)",
+    caption = "Replicates Figure 5 of Kanhai et al. (2022): 120 mL 70% D2O daily for 70 days, BODYWATER_L = 35.6 L."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 2: Body water deuterium enrichment
+
+Figure 2 of Kanhai (2022) shows individual and population body-water deuterium
+enrichment over days 0-100, reaching steady-state enrichment near day 70
+(observed peak range 0.017-0.037 in Kanhai 2022 and 0.015-0.039 in Kanhai 2016)
+and declining rapidly after labeling stops.
+
+```{r figure-2}
+bw_vpc <- sim |>
+  dplyr::filter(time <= 100) |>
+  dplyr::group_by(cohort, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(bw_vpc, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "steelblue4", linewidth = 0.8) +
+  geom_vline(xintercept = 70, linetype = "dashed", color = "grey30") +
+  facet_wrap(~cohort) +
+  labs(
+    x = "Time (days)",
+    y = "Deuterium fraction in body water",
+    title = "Figure 2 -- Body water deuterium enrichment VPC (median and 5th-95th percentiles)",
+    caption = "Replicates Figure 2 of Kanhai et al. (2022). Vertical dashed line marks end of 70-day labeling."
+  ) +
+  theme_bw()
+```
+
+## Figures 3 and 4: Virtual cohort CSF beta-GalC and NO-Sulf enrichment
+
+Figures 3 and 4 of Kanhai (2022) plot individual and population CSF deuterium
+enrichment over 0-700 days for beta-GalC and over 0-250 / 0-500 days for
+NO-Sulf in healthy volunteers and progressive MS patients.
+
+```{r figure-3-4, fig.height = 5.5}
+lipid_vpc <- dplyr::bind_rows(
+  sim |>
+    dplyr::group_by(cohort, time) |>
+    dplyr::summarise(
+      Q05 = quantile(enrichment_galactosylceramide, 0.05, na.rm = TRUE),
+      Q50 = quantile(enrichment_galactosylceramide, 0.50, na.rm = TRUE),
+      Q95 = quantile(enrichment_galactosylceramide, 0.95, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(analyte = "beta-GalC (Figure 3)"),
+  sim |>
+    dplyr::filter(time <= 500) |>
+    dplyr::group_by(cohort, time) |>
+    dplyr::summarise(
+      Q05 = quantile(enrichment_sulfatide, 0.05, na.rm = TRUE),
+      Q50 = quantile(enrichment_sulfatide, 0.50, na.rm = TRUE),
+      Q95 = quantile(enrichment_sulfatide, 0.95, na.rm = TRUE),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(analyte = "NO-Sulf (Figure 4)")
+) |>
+  dplyr::mutate(analyte = factor(analyte, levels = c("beta-GalC (Figure 3)", "NO-Sulf (Figure 4)")))
+
+ggplot(lipid_vpc, aes(x = time, y = Q50, color = cohort, fill = cohort)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.20, color = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = 70, linetype = "dashed", color = "grey30") +
+  facet_wrap(~analyte, scales = "free", ncol = 1) +
+  scale_color_manual(values = c("Healthy" = "black", "Progressive MS" = "#009E2A")) +
+  scale_fill_manual(values = c("Healthy" = "grey40", "Progressive MS" = "#009E2A")) +
+  labs(
+    x = "Time (days)",
+    y = "Deuterium fraction in CSF lipid",
+    color = NULL,
+    fill = NULL,
+    title = "Figures 3 and 4 -- CSF beta-GalC and NO-Sulf enrichment VPCs",
+    caption = "Replicates Figures 3 and 4 of Kanhai et al. (2022). Median and 5th-95th percentile bands across n = 100 per group."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Comparison against published summary metrics
+
+```{r summary-compare}
+peak_stats <- sim |>
+  dplyr::group_by(cohort, id) |>
+  dplyr::summarise(
+    bw_peak = max(Cc),
+    galc_peak = max(enrichment_galactosylceramide),
+    sulf_peak = max(enrichment_sulfatide),
+    galc_d167_pct = 100 * enrichment_galactosylceramide[time == 167] / max(enrichment_galactosylceramide),
+    galc_d700_pct = 100 * enrichment_galactosylceramide[time == 700] / max(enrichment_galactosylceramide),
+    .groups = "drop"
+  )
+
+hv_typ_galc_pk <- max(d_hv$enrichment_galactosylceramide)
+ms_typ_galc_pk <- max(d_ms$enrichment_galactosylceramide)
+hv_typ_sulf_pk <- max(d_hv$enrichment_sulfatide)
+ms_typ_sulf_pk <- max(d_ms$enrichment_sulfatide)
+
+hv_galc_tmax <- d_hv$time[which.max(d_hv$enrichment_galactosylceramide)]
+hv_sulf_tmax <- d_hv$time[which.max(d_hv$enrichment_sulfatide)]
+
+hv_sub <- peak_stats |> dplyr::filter(cohort == "Healthy")
+ms_sub <- peak_stats |> dplyr::filter(cohort == "Progressive MS")
+
+# Deterministic Figure 5 / Table 2 sanity assertions
+stopifnot(
+  abs(hv_typ_galc_pk - 0.000974) < 1e-5,
+  abs(ms_typ_galc_pk - 0.000796) < 1e-5,
+  abs(hv_typ_sulf_pk - 0.003216) < 1e-5,
+  abs(ms_typ_sulf_pk - 0.001627) < 1e-5,
+  hv_galc_tmax >= 90 && hv_galc_tmax <= 98,
+  hv_sulf_tmax >= 78 && hv_sulf_tmax <= 86
+)
+
+# Cohort-level assertions with generous headroom across solver thread counts
+# (median body-water peak ~0.024, typical 5th-95th ~0.014-0.041; MS median
+# NO-Sulf peak ~half of healthy median)
+stopifnot(
+  median(hv_sub$bw_peak) > 0.018 && median(hv_sub$bw_peak) < 0.032,
+  median(ms_sub$galc_peak) < median(hv_sub$galc_peak),
+  median(ms_sub$sulf_peak) < 0.70 * median(hv_sub$sulf_peak)
+)
+
+cmp_tbl <- tibble::tibble(
+  metric = c(
+    "Body water washout half-life (days)",
+    "Body water peak deuterium fraction",
+    "beta-GalC turnover half-life (days)",
+    "beta-GalC peak fraction, Healthy (typical / 5th-95th)",
+    "beta-GalC peak fraction, MS (typical / 5th-95th)",
+    "beta-GalC time of peak (days)",
+    "beta-GalC retention at day 167 (% of peak)",
+    "beta-GalC retention at day 700 (% of peak)",
+    "NO-Sulf turnover half-life (days)",
+    "NO-Sulf peak fraction, Healthy (typical / 5th-95th)",
+    "NO-Sulf peak fraction, MS (typical / 5th-95th)",
+    "NO-Sulf time of peak (days)",
+    "MS vs. Healthy fast-fraction ratio (beta-GalC / NO-Sulf)"
+  ),
+  published = c(
+    "8.0 (Kanhai 2022 Results; 7.91 from Table 2 BW 38.7 L)",
+    "0.017-0.037 observed range (Kanhai 2022 Results)",
+    "373 (Kanhai 2022 Abstract & Results)",
+    "~0.00097 typical (Fig. 5); 0.0005-0.0014 observed (Kanhai 2016)",
+    "~0.00080 typical (Fig. 5); 0.00047-0.0015 observed (Kanhai 2022)",
+    "~94 (Fig. 5)",
+    "71-100% observed in MS; mean 92% in healthy",
+    "24-60% at 1.5-2.0 yr in MS; mean 41% in healthy",
+    "96.5 printed (97.1 from log(2)/0.00714)",
+    "~0.0032 typical (Fig. 5); 0.0026-0.0041 observed (Fig. 4)*",
+    "~0.0016 typical (Fig. 5); 0.0010-0.0018 observed (Fig. 4)*",
+    "~82 (Fig. 5)",
+    "0.817 / 0.506 (Table 2; 18.3% / 49.4% lower in MS)"
+  ),
+  simulated = c(
+    sprintf("%.2f", hl_bw_sim),
+    sprintf("%.4f typical; %.4f-%.4f (5th-95th)", d_hv$Cc[d_hv$time == 70],
+            quantile(peak_stats$bw_peak, 0.05), quantile(peak_stats$bw_peak, 0.95)),
+    sprintf("%.1f", hl_galc_sim),
+    sprintf("%.5f / %.5f-%.5f", hv_typ_galc_pk,
+            quantile(hv_sub$galc_peak, 0.05), quantile(hv_sub$galc_peak, 0.95)),
+    sprintf("%.5f / %.5f-%.5f", ms_typ_galc_pk,
+            quantile(ms_sub$galc_peak, 0.05), quantile(ms_sub$galc_peak, 0.95)),
+    sprintf("%.0f", hv_galc_tmax),
+    sprintf("%.1f%% typical (median %.1f%%)",
+            100 * d_hv$enrichment_galactosylceramide[d_hv$time == 167] / hv_typ_galc_pk,
+            median(peak_stats$galc_d167_pct)),
+    sprintf("%.1f%% typical (median %.1f%%)",
+            100 * d_hv$enrichment_galactosylceramide[d_hv$time == 700] / hv_typ_galc_pk,
+            median(peak_stats$galc_d700_pct)),
+    sprintf("%.1f", hl_sulf_sim),
+    sprintf("%.5f / %.5f-%.5f", hv_typ_sulf_pk,
+            quantile(hv_sub$sulf_peak, 0.05), quantile(hv_sub$sulf_peak, 0.95)),
+    sprintf("%.5f / %.5f-%.5f", ms_typ_sulf_pk,
+            quantile(ms_sub$sulf_peak, 0.05), quantile(ms_sub$sulf_peak, 0.95)),
+    sprintf("%.0f", hv_sulf_tmax),
+    sprintf("%.3f / %.3f", ms_typ_galc_pk / hv_typ_galc_pk, ms_typ_sulf_pk / hv_typ_sulf_pk)
+  )
+)
+
+cmp_tbl |>
+  dplyr::rename(
+    "Metric" = metric,
+    "Published (Kanhai 2022 / 2016)" = published,
+    "Simulated" = simulated
+  ) |>
+  knitr::kable(caption = "Simulated vs. published enrichment and turnover metrics. *See Assumptions and deviations regarding the cohort-label swap in the Results prose for NO-Sulf.")
+```
+
+# Assumptions and deviations
+
+* **Upstream structural equations:** Kanhai (2022) prints no explicit
+  differential equations, noting that the compartmental methodology is identical
+  to Kanhai (2016). Equations 1-6 are implemented verbatim from the
+  Supplementary Material of Kanhai et al. (2016) (PMCID PMC5351000).
+* **D2O dosing covariate (`DOSE_D2O_MLD`) and interpolation rule (`locf`):**
+  Kanhai (2016) Supplement Eq. 1 places the daily pure D2O intake `DDD` in both
+  the body-water influx and the turnover outflow rate constant
+  `Kbw = (DDD + DWI) / BW`. To reproduce Eqs. 1-4 exactly without dropping `DDD`
+  from the outflow term, daily intake is supplied as the time-varying covariate
+  `DOSE_D2O_MLD` (84 mL/day for `time < 70` days, 0 mL/day from day 70 onward;
+  divided by 1000 inside `model()` to obtain L/day) with no dose events
+  (`evid = 0`, `dvid = 1`). All simulations explicitly pass
+  `covsInterpolation = "locf"` so that the step change from 84 to 0 mL/day takes
+  effect at `time = 70` days; evaluating the same event grid under `"nocb"`
+  shifts peak body-water enrichment by ~0.002 (~8%) on a 1-day grid because the
+  day-70 zero value is applied retroactively to day 69-70.
+* **Total body water (`BODYWATER_L`) and virtual cohort:** The authors supplied
+  each subject's Watson (1980) total body water as a NONMEM data item
+  normalized to 35.6 L. The model mirrors that data item directly via
+  `BODYWATER_L` rather than re-computing Watson's regression coefficients inside
+  `model()`. Because individual Watson TBW values are not tabulated in Kanhai
+  (2022) or Kanhai (2016), the virtual cohort draws `BODYWATER_L` from
+  `N(35.6, 5.0^2)` truncated to 25-50 L.
+* **Canonical naming ratified by the maintainers:** The library registers
+  `DOSE_D2O_MLD`, `BODYWATER_L`, and `DIS_MULTIPLE_SCLEROSIS` in
+  `inst/references/covariate-columns.md`; the compartments
+  `galactosylceramide_fast`, `sulfatide_fast` and algebraic outputs
+  `enrichment_galactosylceramide`, `enrichment_sulfatide` in
+  `inst/references/compartment-names.md` (spelling out `sulfatide` to avoid
+  collision with the `sulf` sulphate-conjugate metabolite suffix); and the
+  parameters `lkout_galactosylceramide_fast`, `lkout_sulfatide_fast`,
+  `frac_galactosylceramide_fast`, and `frac_sulfatide_fast` in
+  `inst/references/parameter-names.md`.
+* **IIV variance conversion:** Table 2 reports log-normal interindividual
+  variability as CV% (28.8%, 7.4%, and 24.3%). These are converted to log-scale
+  variances via `omega^2 = log(CV^2 + 1)` (`0.07968393`, `0.00546107`, and
+  `0.05737128`).
+* **Source-paper errata and internal discrepancies:**
+  1. *Body water pool volume (`38.7 L` vs. `38.9 L`):* Table 2 reports
+     `Body water pool, L = 38.7 (4.9%)`, whereas the Results text prints
+     `38.9 L` ("correspond to a turnover rate constant of 0.087 or a body water
+     half-life of 8.0 days"). The model uses Table 2 (`38.7 L`), which gives a
+     washout rate constant of `3.39 / 38.7 = 0.0876 1/day` and half-life of
+     `7.91 days`.
+  2. *NO-Sulf maximum enrichment cohort swap in Results text:* The Results
+     section states "Maximum enrichment ranged from 0.0010 to 0.0018 in healthy
+     subjects, and from 0.0026 to 0.0041 in patients with MS (see Table 2 and
+     Figure 4)." Visual inspection of Figure 4 and Figure 5 -- together with
+     Table 2 (`Relative fraction in MS patients = 0.506`, i.e., 49.4% lower in
+     MS) -- confirms that the healthy and MS labels were transposed in that
+     sentence: healthy subjects peaked at 0.0026-0.0041 and progressive MS
+     patients peaked at 0.0010-0.0018.
+  3. *NO-Sulf percent reduction in Discussion:* The Discussion writes "49.9%
+     lower for NO-Sulf", whereas the Abstract, Results, and Table 2 (`1 - 0.506`)
+     agree on 49.4% lower.
+  4. *NO-Sulf turnover half-life:* Table 2 gives `0.00714 1/day`, for which
+     `log(2) / 0.00714 = 97.1 days`, vs. `96.5 days` printed in the Abstract and
+     Results (reflecting rounding of the printed rate constant).
+  5. *Minor citation / supplement labeling notes:* Table 2 footnote a cites
+     reference 24 (NONMEM 7.3.0) instead of reference 25 (Watson 1980, cited
+     correctly in Methods). Results refers to MRI normalized peak-height changes
+     as Table S1, whereas the published online supplement contains concomitant
+     medications as Supplementary Table 1 and an MRI-vs-NO-Sulf correlation
+     figure as Supplementary Figure 1; neither affects the compartmental model.
+  6. *Correction notice check:* The EuropePMC JATS XML (PMCID PMC8932820,
+     acquired 2026-10-25) carries no linked erratum or corrigendum notice.

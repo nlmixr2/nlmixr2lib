@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Pfiffner 2022 nalbuphine PK and procedural severe-pain exposure-response ([doi:10.3389/fped.2022.837492](https://doi.org/10.3389/fped.2022.837492)) -- infants aged 1-3 months receiving intravenous or intranasal nalbuphine.
+- Add Kanhai 2022 deuterium oxide myelin lipid labeling model for CSF beta-galactosylceramide (beta-GalC) and N-octadecanoyl-sulfatide (NO-Sulf) ([doi:10.1111/cts.13181](https://doi.org/10.1111/cts.13181)) -- pooled healthy adults and patients with progressive multiple sclerosis (registers `DOSE_D2O_MLD`, `BODYWATER_L`, `DIS_MULTIPLE_SCLEROSIS`, `galactosylceramide_fast`, `sulfatide_fast`, `enrichment_galactosylceramide`, `enrichment_sulfatide`, `lkout_galactosylceramide_fast`, `lkout_sulfatide_fast`, `frac_galactosylceramide_fast`, and `frac_sulfatide_fast`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

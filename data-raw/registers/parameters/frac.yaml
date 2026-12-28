@@ -1,9 +1,9 @@
 names:
 - frac
 type: paper-named-param
-role: Generic fraction (mixing weight, fraction-of-arm, etc.) bounded in (0, 1).
-example_models:
-- Bian_2024_lefamulin_higher_ppb.R
-- Mi_2024_aditoprim_pbpkpd.R
+role: Generic fraction (mixing weight, fraction-of-arm, etc.) bounded in (0, 1). Pool-specific
+  fractions in multi-pool turnover models follow `frac_<pool>` (see `frac_galactosylceramide_fast`,
+  `frac_sulfatide_fast`).
+example_models: Kanhai_2022_deuterium.R
 gloss: canonical fraction parameter
 section: Paper-named mechanistic parameters

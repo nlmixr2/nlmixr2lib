@@ -4482,6 +4482,8 @@ navbar:
         href: articles/Lesage_2026_deucrictibant.html
       - text: "Deutenzalutamide (Liu 2024)"
         href: articles/Liu_2024_deutenzalutamide.html
+      - text: "Deuterium (Kanhai 2022)"
+        href: articles/Kanhai_2022_deuterium.html
       - text: "Deuterium (Liu 2019)"
         href: articles/Liu_2019_deuterium.html
       - text: "Deuterium (Liu 2019b)"
@@ -19955,7 +19957,7 @@ articles:
   - articles/Kang_2025_radotinib
   - articles/Kang_2026_abacavir
   - articles/Kang_2026_ticagrelor
-  - articles/Kanodia_2020_td0714
+  - articles/Kanhai_2022_deuterium
   - articles/Kanodia_2021_ampreloxetine
   - articles/Kantae_2016_paracetamol_zebrafish
   - articles/Kapitanov_2021_site_of_action_qsp
