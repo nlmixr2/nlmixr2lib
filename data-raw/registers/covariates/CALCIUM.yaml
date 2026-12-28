@@ -27,8 +27,8 @@ source_aliases:
   from: bullet
 - alias: CA
   note: '`CA`, `CA++`, `SERUM_CA`, `Serum calcium` -- common source-paper printed
-    forms; `Gu_2025_rivaroxaban.R` carries a documented-only bare `CA` (screened,
-    not retained) that should move to `CALCIUM` on its next touch.'
+    forms; Gu 2025 (rivaroxaban) prints `Ca` for a screened, not-retained serum calcium,
+    documented as `CALCIUM` in `Gu_2025_rivaroxaban.R` `covariatesDataExcluded`.'
   from: bullet
 example_models:
 - Huang_2024_risperidone_panss.R

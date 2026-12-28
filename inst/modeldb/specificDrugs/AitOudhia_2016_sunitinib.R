@@ -50,7 +50,7 @@ AitOudhia_2016_sunitinib <- function() {
     central_su12662 = list(analyte = "SU12662", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1_su12662 = list(analyte = "SU12662", units = "mg", specimen = "plasma", verified = FALSE),
     svegfr2 = list(analyte = "sVEGFR2", units = "mg", specimen = "plasma", verified = FALSE),
-    tumor = list(analyte = "sunitinib", units = "mg", specimen = "tumor", verified = FALSE)
+    tumor = list(analyte = "tumour volume", units = "mm^3", specimen = "tumor", verified = FALSE)
   )
 
   covariateData <- list(
