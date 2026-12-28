@@ -24,8 +24,56 @@ Ma_2020_sarilumab_anc <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Baseline weight; used on Kout with a power function centred at the median 71 kg (Ma 2020 Table 4 footnote b).",
+      notes = "Baseline weight for PD (Kout power function centred at 71 kg, Ma 2020 Table 4 footnote b) and time-varying body weight for PK (power effects on CLO/F and Vm centred at 71 kg, Xu 2019 Table 3).",
       source_name = "WT"
+    ),
+    SEXF = list(
+      description = "Biological sex indicator, 1 = female, 0 = male",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (male; SEXF term evaluates to 1 and has no effect)",
+      notes = "Xu 2019 codes SEX=1 for female in the final-model equation for CLO/F. The maintainers confirmed this encoding based on the paper's narrative that male patients have higher apparent clearance and lower AUC0-14d than female patients.",
+      source_name = "SEX"
+    ),
+    ADA_POS = list(
+      description = "Anti-drug antibody positivity (time-varying in final PK model)",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (ADA-negative; typical patient)",
+      notes = "Time-varying ADA indicator on CLO/F (primary covariate assessment in Xu 2019). The typical patient is ADA-negative.",
+      source_name = "ADA"
+    ),
+    FORM_SAR_DP2 = list(
+      description = "Sarilumab drug product 2 indicator (DP2 formulation)",
+      units = "(binary)",
+      type = "binary",
+      reference_category = "0 (DP1 or DP3; DP3 is the commercial product)",
+      notes = "DP2 was used in some phase I studies and the dose-ranging phase II study; it is not the marketed formulation. Affects both Ka and CLO/F in the Xu 2019 PK backbone. Set to 0 for routine commercial-formulation simulation.",
+      source_name = "DP2"
+    ),
+    ALBR = list(
+      description = "Serum albumin normalized to the laboratory upper limit of normal",
+      units = "(ratio)",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Applied as (ALBR / 0.78)^e_albr_vmax on Vmax in the Xu 2019 PK backbone. Reference 0.78 corresponds to a median serum albumin of 38 g/L at a typical ULN of ~48.7 g/L per Xu 2019 final-model narrative.",
+      source_name = "ALBR"
+    ),
+    CRCL = list(
+      description = "Body-surface-area-normalized creatinine clearance (measured CrCl; CRCL = 1.73 * CrCl / BSA)",
+      units = "mL/min/1.73 m^2",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Xu 2019 defines the Vm covariate term as (1.73 * CrCl / BSA / 100)^theta13 where CrCl is in mL/min and BSA in m^2; this canonical column carries the precomputed 1.73*CrCl/BSA value with reference 100 mL/min/1.73 m^2. Mapped to the canonical general-scope CRCL covariate (which also accepts MDRD-estimated eGFR in the same units); the measured-CrCl vs estimated-eGFR distinction is documented here in the description.",
+      source_name = "1.73*CrCl/BSA"
+    ),
+    CRP = list(
+      description = "Baseline (pre-treatment) C-reactive protein; time-fixed per subject",
+      units = "mg/L",
+      type = "continuous",
+      reference_category = NULL,
+      notes = "Applied as (CRP / 14.2)^e_crp_vmax on Vmax per Xu 2019 Table 3 and the Vmax equation. Reference 14.2 mg/L is the median of the Xu 2019 Pop-PK dataset. Source column 'BLCRP' (baseline CRP) maps to the canonical general-scope CRP covariate; the baseline-only semantics are documented here in the covariateData entry.",
+      source_name = "BLCRP"
     ),
     SMOKE = list(
       description = "Current smoker at baseline",
@@ -65,12 +113,12 @@ Ma_2020_sarilumab_anc <- function() {
 
   ini({
     # ---------------------------------------------------------------------
-    # PK backbone (typical-value parameters from Xu 2019 Table 3; reference
-    # patient is a 71 kg female, albumin 38 g/L, CrCl 100 mL/min, baseline
-    # CRP 14.2 mg/L, ADA-negative, drug product DP1 or DP3). PK covariates
-    # (weight, albumin, CrCl, BLCRP, ADA, DP2, sex) are NOT included here;
-    # they live in the companion Xu_2019_sarilumab.R file. This file
-    # simulates ANC for the typical PK patient.
+    # PK backbone (final PopPK model from Xu 2019 Table 3; Ma 2020 ran
+    # sequentially using individual PK parameters derived from Xu 2019).
+    # Reference covariate values: 71 kg, SEXF = 0 (male; female multiplier
+    # 0.846 on CLO/F), ALBR = 0.78 (38 g/L at typical ULN ~48.7 g/L),
+    # CRCL = 100 mL/min/1.73 m^2, baseline CRP = 14.2 mg/L, ADA-negative,
+    # non-DP2 drug product (DP1 or DP3).
     # ---------------------------------------------------------------------
     lvmax <- log(8.06);   label("Sarilumab Michaelis-Menten maximum elimination rate (mg/day)")      # Xu 2019 Table 3
     lkm   <- log(0.939);  label("Sarilumab Michaelis-Menten constant (mg/L)")                        # Xu 2019 Table 3
@@ -79,6 +127,18 @@ Ma_2020_sarilumab_anc <- function() {
     lka   <- log(0.136);  label("Absorption rate constant (1/day)")                                  # Xu 2019 Table 3
     lq    <- log(0.156);  label("Apparent intercompartmental clearance (L/day)")                    # Xu 2019 Table 3
     lvp   <- log(5.23);   label("Apparent peripheral volume of distribution (L)")                  # Xu 2019 Table 3
+
+    # PK covariate exponents and multiplicative effects (Xu 2019 Table 3 and
+    # final-model equations for Vm, CLO/F, and Ka)
+    e_wt_cl     <-  0.885;  label("Power exponent of WT/71 on CLO/F (unitless)")                 # Xu 2019 Table 3: WT effect on CLO/F
+    e_wt_vmax   <-  0.516;  label("Power exponent of WT/71 on Vmax (unitless)")                  # Xu 2019 Table 3: WT effect on Vm
+    e_albr_vmax <- -0.844;  label("Power exponent of ALBR/0.78 on Vmax (unitless)")              # Xu 2019 Table 3: ALBR effect on Vm
+    e_crcl_vmax <-  0.212;  label("Power exponent of CRCL/100 on Vmax (unitless)")               # Xu 2019 Table 3: CrCl effect on Vm
+    e_crp_vmax  <-  0.0299; label("Power exponent of CRP/14.2 on Vmax (unitless)")               # Xu 2019 Table 3: baseline CRP effect on Vm
+    e_dp2_ka    <-  0.663;  label("Multiplier on Ka for drug product DP2 (unitless)")            # Xu 2019 Table 3: DP2 effect on Ka
+    e_ada_cl    <-  1.43;   label("Multiplier on CLO/F for ADA-positive (unitless)")             # Xu 2019 Table 3: ADA effect on CLO/F
+    e_dp2_cl    <-  1.30;   label("Multiplier on CLO/F for drug product DP2 (unitless)")         # Xu 2019 Table 3: DP2 effect on CLO/F
+    e_sexf_cl   <-  0.846;  label("Multiplier on CLO/F for female sex (unitless)")               # Xu 2019 Table 3: SEX effect on CLO/F; SEX=1=female as confirmed by the maintainers
 
     # ---------------------------------------------------------------------
     # PD parameters (Ma 2020 Table 4 ANC PopPK/PD)
@@ -99,10 +159,10 @@ Ma_2020_sarilumab_anc <- function() {
 
     lhill <- log(0.862); label("Hill coefficient for sigmoidicity of ANC effect (unitless)")  # Ma 2020 Table 4
 
-    # Covariate effect parameters (power-form exponents)
-    cov_wt_kout       <- 0.875; label("Weight exponent on Kout; ref 71 kg (unitless)")                           # Ma 2020 Table 4
-    cov_smoke_rbase    <- 1.15;  label("Smoking multiplier on baseline ANC, power form on SMOKE (unitless)")      # Ma 2020 Table 4
-    cov_pricort_emax  <- 0.819; label("Prior corticosteroid multiplier on Emax, power form on PRICORT (unitless)")  # Ma 2020 Table 4
+    # PD covariate effect parameters (power-form exponents)
+    e_wt_kout       <- 0.875; label("Weight exponent on Kout; ref 71 kg (unitless)")                           # Ma 2020 Table 4
+    e_smoke_rbase    <- 1.15;  label("Smoking multiplier on baseline ANC, power form on SMOKE (unitless)")      # Ma 2020 Table 4
+    e_pricort_emax  <- 0.819; label("Prior corticosteroid multiplier on Emax, power form on PRICORT (unitless)")  # Ma 2020 Table 4
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (omega^2 = log(CV^2 + 1))
@@ -140,13 +200,22 @@ Ma_2020_sarilumab_anc <- function() {
   model({
     # -------------------------------------------------------------------
     # PK: 2-compartment with first-order absorption and parallel linear
-    # + Michaelis-Menten elimination from the central compartment.
+    # + Michaelis-Menten elimination from the central compartment
+    # (Xu 2019 final covariate model).
     # -------------------------------------------------------------------
-    vmax <- exp(lvmax + etalvmax)
+    vmax <- exp(lvmax + etalvmax) *
+      (WT / 71)^e_wt_vmax *
+      (ALBR / 0.78)^e_albr_vmax *
+      (CRCL / 100)^e_crcl_vmax *
+      (CRP / 14.2)^e_crp_vmax
     km   <- exp(lkm)
     vc   <- exp(lvc + etalvc)
-    cl   <- exp(lcl + etalcl)
-    ka   <- exp(lka + etalka)
+    cl   <- exp(lcl + etalcl) *
+      (WT / 71)^e_wt_cl *
+      e_ada_cl^ADA_POS *
+      e_dp2_cl^FORM_SAR_DP2 *
+      e_sexf_cl^SEXF
+    ka   <- exp(lka + etalka) * e_dp2_ka^FORM_SAR_DP2
     q    <- exp(lq)
     vp   <- exp(lvp)
 

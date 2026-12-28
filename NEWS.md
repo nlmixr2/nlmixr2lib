@@ -2,7 +2,7 @@
 
 # development version
 
-- Add FDA 2023 vosoritide (Voxzogo, NDA 214938/S-002; [FDA Integrated Review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2025/214938Orig1s002.pdf)), sponsor and FDA reviewer updated population PK models -- pediatric patients aged 4.5 months to 15 years with achondroplasia.
+- Add the Xu 2019 final PopPK covariate layer (`WT`, `SEXF`, `ADA_POS`, `FORM_SAR_DP2`, `ALBR`, `CRCL`, `CRP`) to `Ma_2020_sarilumab_anc` so the sequential PopPK/PD model carries the same PK covariates as `Xu_2019_sarilumab`, and add `Ma_2020_sarilumab_anc.R` to `example_models` for the specific-scope covariates `ALBR` and `FORM_SAR_DP2`.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

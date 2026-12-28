@@ -29,14 +29,15 @@ library(PKNCA)
 
 The model is a semi-mechanistic indirect-response PopPK/PD model in which
 sarilumab concentrations **stimulate** the first-order elimination rate of
-absolute neutrophil count (ANC) — mechanistically, margination of
+absolute neutrophil count (ANC) -- mechanistically, margination of
 functional neutrophils from circulation to the vascular wall or tissue
-(Ma 2020). The sarilumab PK backbone is the two-compartment model with
-first-order absorption and parallel linear + Michaelis–Menten elimination
-published by Xu et al. 2019 (companion paper from the same sponsor).
+(Ma 2020). Ma 2020 used a sequential PopPK/PD approach driven by individual
+sarilumab PK parameters derived from the companion Xu et al. 2019 final
+PopPK model (two-compartment with first-order absorption, parallel linear
+plus Michaelis-Menten elimination, and full PK covariates).
 
-* Ma 2020: [Clin Pharmacokinet 59(11):1451–1466](https://doi.org/10.1007/s40262-020-00899-7) (PMID 32451909).
-* Xu 2019: [Clin Pharmacokinet 58(11):1455–1467](https://doi.org/10.1007/s40262-019-00765-1) (PMID 31055792).
+* Ma 2020: [Clin Pharmacokinet 59(11):1451-1466](https://doi.org/10.1007/s40262-020-00899-7) (PMID 32451909).
+* Xu 2019: [Clin Pharmacokinet 58(11):1455-1467](https://doi.org/10.1007/s40262-019-00765-1) (PMID 31055792).
 
 ```{r citation-and-population}
 mod <- readModelDb("Ma_2020_sarilumab_anc")
@@ -52,7 +53,13 @@ NCT01709578 [TARGET], NCT01768572 [ASCERTAIN]); Ma 2020 Table 1. Baseline
 demographics (Ma 2020 Table 2): mean age 51.7 years (SD 12.1); mean
 weight 74.1 kg (SD 18.7); 82.2% female; 84.8% Caucasian; 14.2% smokers;
 97.7% on concomitant methotrexate; 63.8% with prior corticosteroid
-treatment; mean baseline ANC 5.38 × 10⁹/L (Table 4).
+treatment; mean baseline CRP 23.8 mg/L (SD 25.6); mean baseline ANC
+5.38 x 10^9/L (Table 4). Additional PK-covariate distributions from the
+Xu 2019 Table 2 PopPK dataset (N = 1770): median albumin 38 g/L
+(ULN-normalized ALBR reference 0.78), median CrCl 104.8 mL/min
+(BSA-normalized reference 100 mL/min/1.73 m^2), median baseline CRP
+14.2 mg/L, 18% ADA-positive, and 76% on commercial drug product DP3
+(20% DP2, 4% DP1).
 
 # Source trace
 
@@ -62,7 +69,7 @@ The table below collects them in one place for review.
 
 | Equation / parameter | Value | Source location |
 | --- | --- | --- |
-| PK structure (2-cmt SC, linear + MM) | n/a | Xu 2019 Fig. 1 (base model scheme) |
+| PK structure (2-cmt SC, linear + MM) | n/a | Xu 2019 Fig. 1 and Final Population Model |
 | Vm (mg/day) | 8.06 | Xu 2019 Table 3 |
 | Km (mg/L) | 0.939 | Xu 2019 Table 3 |
 | Vc/F (L) | 2.08 | Xu 2019 Table 3 |
@@ -70,33 +77,48 @@ The table below collects them in one place for review.
 | Ka (1/day) | 0.136 | Xu 2019 Table 3 |
 | Q/F (L/day) | 0.156 | Xu 2019 Table 3 |
 | Vp/F (L) | 5.23 | Xu 2019 Table 3 |
-| PK IIV (CV% on Vm, CLO, Vc, Ka; block Vm/CLO r=-0.566) | 32.4 / 55.3 / 37.3 / 32.1 | Xu 2019 Table 3 |
-| PK residual error (log-scale variance) | σ² = 0.395 → expSd ≈ 0.629 | Xu 2019 Table 3 |
-| PD structure (indirect response, stim on Kout) | Eff = Emax·C^γ/(EC50^γ+C^γ); dANC/dt = Kin − Kout·(1+Eff)·ANC | Ma 2020 Fig. 1 + methods text |
-| Baseline ANC BASE (10⁹/L) | 5.38 | Ma 2020 Table 4 |
+| `e_wt_cl` (WT/71 exponent on CLO/F) | 0.885 | Xu 2019 Table 3 |
+| `e_wt_vmax` (WT/71 exponent on Vm) | 0.516 | Xu 2019 Table 3 |
+| `e_albr_vmax` (ALBR/0.78 exponent on Vm) | -0.844 | Xu 2019 Table 3 |
+| `e_crcl_vmax` (CRCL/100 exponent on Vm) | 0.212 | Xu 2019 Table 3 |
+| `e_crp_vmax` (CRP/14.2 exponent on Vm) | 0.0299 | Xu 2019 Table 3 |
+| `e_dp2_ka` (DP2 multiplier on Ka) | 0.663 | Xu 2019 Table 3 |
+| `e_ada_cl` (ADA multiplier on CLO/F) | 1.43 | Xu 2019 Table 3 |
+| `e_dp2_cl` (DP2 multiplier on CLO/F) | 1.30 | Xu 2019 Table 3 |
+| `e_sexf_cl` (SEX multiplier on CLO/F, female = 1) | 0.846 | Xu 2019 Table 3 |
+| PK IIV (CV% on Vm, CLO, Vc, Ka; block Vm/CLO r = -0.566) | 32.4 / 55.3 / 37.3 / 32.1 | Xu 2019 Table 3 |
+| PK residual error (log-scale variance -> proportional) | sigma^2 = 0.395 -> propSd ~ 0.629 | Xu 2019 Table 3 |
+| PD structure (indirect response, stim on Kout) | Eff = Emax*C^gamma/(EC50^gamma+C^gamma); dANC/dt = Kin - Kout*(1+Eff)*ANC | Ma 2020 Fig. 1 + Methods |
+| Baseline ANC BASE (10^9/L) | 5.38 | Ma 2020 Table 4 |
 | Emax (unitless) | 1.50 | Ma 2020 Table 4 |
 | EC50 (mg/L) | 10.3 | Ma 2020 Table 4 |
 | **Kout (1/day)** | **2.11 (corrected from published typo "211"; see Assumptions and deviations)** | **Ma 2020 Table 4 (bootstrap median; published estimate 2.17)** |
-| γ Hill coefficient | 0.862 | Ma 2020 Table 4 |
+| gamma Hill coefficient | 0.862 | Ma 2020 Table 4 |
 | Smoking on BASE (power) | 1.15 | Ma 2020 Table 4 |
 | Weight on Kout (power, ref 71 kg) | 0.875 | Ma 2020 Table 4 (footnote b) |
 | PRICORT on Emax (power) | 0.819 | Ma 2020 Table 4 |
-| PD IIV (CV% on BASE, Emax, EC50, Kout, γ) | 32.1 / 61.9 / 36.9 / 227 / 80.4 | Ma 2020 Table 4 |
+| PD IIV (CV% on BASE, Emax, EC50, Kout, gamma) | 32.1 / 61.9 / 36.9 / 227 / 80.4 | Ma 2020 Table 4 |
 | PD residual error (proportional, CV%) | 28.2 | Ma 2020 Table 4 |
 
 ## Covariate column naming
 
 | Source column | Canonical column used here |
 | --- | --- |
-| Body weight | `WT` (kg; reference 71 kg) |
-| Smoking | `SMOKE` (new canonical; see `covariate-columns.md`) |
-| PRICORT | `PRICORT` (new canonical; see `covariate-columns.md`) |
+| Body weight (`WT`) | `WT` (kg; reference 71 kg on CLO/F, Vm, and Kout) |
+| Sex (`SEX`, 1 = female) | `SEXF` (binary; 1 = female, 0 = male) |
+| Anti-drug antibody (`ADA`) | `ADA_POS` (binary; 1 = ADA-positive, 0 = ADA-negative) |
+| Drug product 2 (`DP2`) | `FORM_SAR_DP2` (binary; 1 = DP2, 0 = DP1/DP3) |
+| Albumin/ULN (`ALBR`) | `ALBR` (ratio; reference 0.78) |
+| BSA-normalized CrCl (`1.73*CrCl/BSA`) | `CRCL` (mL/min/1.73 m^2; reference 100) |
+| Baseline CRP (`BLCRP`) | `CRP` (mg/L; reference 14.2) |
+| Smoking (`Smoking`) | `SMOKE` (binary; 1 = smoker, 0 = non-smoker) |
+| Prior corticosteroid (`PRICORT`) | `PRICORT` (binary; 1 = prior corticosteroid, 0 = none) |
 
 # Virtual cohort
 
 The original observed data are not public. The cohort below draws
 subjects whose covariate distributions approximate the Ma 2020 ANC
-dataset (Table 2).
+dataset (Table 2) and the Xu 2019 PopPK dataset (Table 2).
 
 ```{r virtual-pop}
 set.seed(2020)
@@ -104,11 +126,17 @@ n_subj <- 100
 regimens <- c("150 q2w", "200 q2w")
 
 pop <- tibble(
-  id      = seq_len(n_subj),
-  WT      = pmax(40, pmin(140, round(rnorm(n_subj, mean = 74.1, sd = 18.7), 1))),
-  SMOKE   = rbinom(n_subj, 1, 0.142),
-  PRICORT = rbinom(n_subj, 1, 0.638),
-  regimen = rep(regimens, length.out = n_subj)
+  id           = seq_len(n_subj),
+  WT           = pmax(40, pmin(140, round(rnorm(n_subj, mean = 74.1, sd = 18.7), 1))),
+  SEXF         = rbinom(n_subj, 1, 0.822),
+  ADA_POS      = rbinom(n_subj, 1, 0.18),
+  FORM_SAR_DP2 = 0L,
+  ALBR         = pmax(0.50, pmin(1.05, round(rnorm(n_subj, mean = 0.78, sd = 0.08), 3))),
+  CRCL         = pmax(40, pmin(200, round(rnorm(n_subj, mean = 100, sd = 25), 1))),
+  CRP          = pmax(0.5, round(rlnorm(n_subj, log(14.2) - 0.5 * 0.9^2, 0.9), 2)),
+  SMOKE        = rbinom(n_subj, 1, 0.142),
+  PRICORT      = rbinom(n_subj, 1, 0.638),
+  regimen      = rep(regimens, length.out = n_subj)
 ) |>
   mutate(
     dose_mg = ifelse(regimen == "150 q2w", 150, 200)
@@ -136,24 +164,39 @@ obs_dvid <- function(ev_df) {
   ifelse(ev_df$evid == 0L, match(ev_df$cmt, c("central", "effect")), NA_integer_)
 }
 
+attach_covs <- function(ev_df, sub) {
+  ev_df$WT           <- sub$WT
+  ev_df$SEXF         <- sub$SEXF
+  ev_df$ADA_POS      <- sub$ADA_POS
+  ev_df$FORM_SAR_DP2 <- sub$FORM_SAR_DP2
+  ev_df$ALBR         <- sub$ALBR
+  ev_df$CRCL         <- sub$CRCL
+  ev_df$CRP          <- sub$CRP
+  ev_df$SMOKE        <- sub$SMOKE
+  ev_df$PRICORT      <- sub$PRICORT
+  ev_df
+}
+
 sim_one <- function(sub, seed_offset = 0L) {
   ev <- rxode2::et(amt = sub$dose_mg, ii = 14, until = 168, cmt = "depot") |>
     rxode2::et(seq(0, 168, by = 7), cmt = "central") |>
     rxode2::et(seq(0, 168, by = 7), cmt = "effect")
   ev_df <- as.data.frame(ev)
-  ev_df$dvid    <- obs_dvid(ev_df)
-  ev_df$id      <- sub$id
-  ev_df$WT      <- sub$WT
-  ev_df$SMOKE   <- sub$SMOKE
-  ev_df$PRICORT <- sub$PRICORT
+  ev_df$dvid <- obs_dvid(ev_df)
+  ev_df$id   <- sub$id
+  ev_df      <- attach_covs(ev_df, sub)
   # Carry per-subject grouping labels into the events table so that
   # rxSolve(keep = ...) can attach them to the simulation output, avoiding
   # a fragile post-rxSolve left_join from `pop`.
   ev_df$regimen <- sub$regimen
   ev_df$dose_mg <- sub$dose_mg
   set.seed(2020L + sub$id + seed_offset)
-  out <- rxode2::rxSolve(mod, ev_df, returnType = "data.frame",
-                         keep = c("regimen", "dose_mg"))
+  out <- rxode2::rxSolve(
+    mod, ev_df,
+    rtol = 1e-8, atol = 1e-10,
+    returnType = "data.frame",
+    keep = c("regimen", "dose_mg")
+  )
   # A subject whose ODE solve fails stops the render, but NaN in an algebraic
   # output (a non-integer power of a negative value) does not; check every
   # simulated column used below.
@@ -181,9 +224,7 @@ events <- pop |>
     ev_df <- as.data.frame(ev)
     ev_df$dvid    <- obs_dvid(ev_df)
     ev_df$id      <- sub$id
-    ev_df$WT      <- sub$WT
-    ev_df$SMOKE   <- sub$SMOKE
-    ev_df$PRICORT <- sub$PRICORT
+    ev_df         <- attach_covs(ev_df, sub)
     ev_df$regimen <- sub$regimen
     ev_df
   }) |>
@@ -194,11 +235,19 @@ head(sim)
 ```
 
 For deterministic typical-value traces (no between-subject variability),
-solve with `rxode2::zeroRe()`. Two typical subjects (one per regimen) fit
-inside the working subset of the multi-endpoint solver.
+solve with `rxode2::zeroRe()` for the Xu 2019 typical female patient
+(71 kg, `SEXF = 1`, `ADA_POS = 0`, `FORM_SAR_DP2 = 0`, `ALBR = 0.78`,
+`CRCL = 100` mL/min/1.73 m^2, `CRP = 14.2` mg/L, `SMOKE = 0`,
+`PRICORT = 0`). Two typical subjects (one per regimen) fit inside the
+working subset of the multi-endpoint solver.
 
 ```{r simulate-typical}
 mod_typ <- rxode2::zeroRe(mod)
+
+typ_covs <- list(
+  WT = 71, SEXF = 1L, ADA_POS = 0L, FORM_SAR_DP2 = 0L,
+  ALBR = 0.78, CRCL = 100, CRP = 14.2, SMOKE = 0L, PRICORT = 0L
+)
 
 typ_template <- pop |>
   dplyr::distinct(regimen, dose_mg) |>
@@ -211,16 +260,18 @@ typ_events <- typ_template |>
       rxode2::et(seq(0, 168, by = 1), cmt = "central") |>
       rxode2::et(seq(0, 168, by = 1), cmt = "effect")
     ev_df <- as.data.frame(ev)
-    ev_df$dvid    <- obs_dvid(ev_df)
-    ev_df$id <- sub$id
-    ev_df$WT <- 71
-    ev_df$SMOKE <- 0L
-    ev_df$PRICORT <- 0L
+    ev_df$dvid <- obs_dvid(ev_df)
+    ev_df$id   <- sub$id
+    ev_df      <- attach_covs(ev_df, typ_covs)
     ev_df
   }) |>
   dplyr::bind_rows()
 
-sim_typ <- rxode2::rxSolve(mod_typ, typ_events, returnType = "data.frame") |>
+sim_typ <- rxode2::rxSolve(
+  mod_typ, typ_events,
+  rtol = 1e-8, atol = 1e-10,
+  returnType = "data.frame"
+) |>
   dplyr::left_join(typ_template, by = "id")
 # Simulated columns used below are finite.
 stopifnot(
@@ -231,11 +282,11 @@ stopifnot(
 
 # Replicate published figures
 
-## Figure 5 — ANC time profiles (200 mg vs 150 mg q2w)
+## Figure 5 -- ANC time profiles (200 mg vs 150 mg q2w)
 
 ```{r figure-5-anc}
 # Replicates Figure 5 of Ma 2020 (ANC time profiles, observed vs predicted,
-# 200 mg q2w and 150 mg q2w). Black line: typical-value. Ribbon: simulated
+# 200 mg q2w and 150 mg q2w). Solid line: typical-value. Ribbon: simulated
 # 5th/95th percentiles across the virtual cohort.
 summary_anc <- sim |>
   dplyr::group_by(time, regimen) |>
@@ -254,13 +305,13 @@ ggplot() +
   labs(
     x = "Time (days)",
     y = expression(ANC~(10^9/L)),
-    title = "Figure 5 — Simulated ANC vs. time by regimen",
+    title = "Figure 5 -- Simulated ANC vs. time by regimen",
     caption = "Replicates the structure of Figure 5 of Ma 2020 (ANC time profiles, 150 vs 200 mg q2w)."
   ) +
   theme_minimal()
 ```
 
-## Sarilumab concentration — typical-value companion
+## Sarilumab concentration -- typical-value companion
 
 ```{r figure-cc}
 typ_pk <- sim_typ
@@ -269,8 +320,8 @@ ggplot(typ_pk, aes(time, Cc, color = regimen)) +
   labs(
     x = "Time (days)",
     y = "Sarilumab Cc (mg/L)",
-    title = "Typical-value sarilumab PK (Xu 2019 backbone)",
-    caption = "Companion PK driver for the Ma 2020 ANC PopPK/PD model."
+    title = "Typical-value sarilumab PK (Xu 2019 final covariate backbone)",
+    caption = "Companion PK driver for the Ma 2020 ANC PopPK/PD model (71 kg female reference patient)."
   ) +
   theme_minimal()
 ```
@@ -281,8 +332,8 @@ This is an indirect-response model with a circulating endogenous species
 (neutrophils) rather than a simple drug-PK model, so the primary
 validation targets are (1) steady-state baseline, (2) dose-response at
 steady state, and (3) return to baseline after drug withdrawal. Classical
-NCA on ANC would not be meaningful. The sarilumab PK leg is validated
-with PKNCA below.
+NCA on ANC would not be meaningful. The sarilumab PK leg and its
+covariate effects are validated with PKNCA below.
 
 ## Steady-state baseline (no drug)
 
@@ -291,11 +342,16 @@ With no sarilumab dose, ANC must sit at `BASE` for all time. Confirm:
 ```{r baseline-check}
 ev_placebo <- as.data.frame(rxode2::et(seq(0, 56, by = 1), cmt = "effect"))
 ev_placebo$dvid <- obs_dvid(ev_placebo)
-ev_placebo$WT <- 71; ev_placebo$SMOKE <- 0; ev_placebo$PRICORT <- 0
-baseline_sim <- rxode2::rxSolve(mod_typ, ev_placebo, returnType = "data.frame")
+ev_placebo <- attach_covs(ev_placebo, typ_covs)
+baseline_sim <- rxode2::rxSolve(
+  mod_typ, ev_placebo,
+  rtol = 1e-8, atol = 1e-10,
+  returnType = "data.frame"
+)
 # Simulated columns used below are finite.
 stopifnot(
-  all(is.finite(baseline_sim$effect))
+  all(is.finite(baseline_sim$effect)),
+  max(abs(baseline_sim$effect - 5.38)) < 1e-6
 )
 range(baseline_sim$effect)
 ```
@@ -303,8 +359,8 @@ range(baseline_sim$effect)
 ## Dose-response at steady state
 
 Published value: at median trough of 200 mg q2w the predicted ANC
-reduction from baseline is **39%** (i.e. nadir ANC ≈ 0.61 × 5.38 ≈ 3.28
-× 10⁹/L). For 150 mg q2w: **31%** (nadir ≈ 3.71).
+reduction from baseline is **39%** (i.e. ANC ~ 0.61 * 5.38 ~ 3.28
+x 10^9/L). For 150 mg q2w: **31%** (ANC ~ 3.71 x 10^9/L).
 
 ```{r steady-state-check}
 ss_ranges <- typ_anc |>
@@ -329,11 +385,17 @@ Ma 2020 reports that ANC returns to baseline approximately 2 weeks after a
 single 200 mg subcutaneous dose. Confirm:
 
 ```{r recovery-check}
-ev_single <- as.data.frame(rxode2::et(amt = 200, cmt = "depot") |>
-  rxode2::et(seq(0, 56, by = 1), cmt = "effect"))
+ev_single <- as.data.frame(
+  rxode2::et(amt = 200, cmt = "depot") |>
+    rxode2::et(seq(0, 56, by = 1), cmt = "effect")
+)
 ev_single$dvid <- obs_dvid(ev_single)
-ev_single$WT <- 71; ev_single$SMOKE <- 0; ev_single$PRICORT <- 0
-recovery_sim <- rxode2::rxSolve(mod_typ, ev_single, returnType = "data.frame")
+ev_single <- attach_covs(ev_single, typ_covs)
+recovery_sim <- rxode2::rxSolve(
+  mod_typ, ev_single,
+  rtol = 1e-8, atol = 1e-10,
+  returnType = "data.frame"
+)
 # Simulated columns used below are finite.
 stopifnot(
   all(is.finite(recovery_sim$effect))
@@ -349,10 +411,10 @@ within_baseline
 
 # PKNCA validation (sarilumab PK)
 
-Run PKNCA on the sarilumab concentration leg. The paper reports that a
-**two-fold** increase in steady-state AUC₀–₁₄ is observed when escalating
-from 150 to 200 mg q2w (abstract of Xu 2019), consistent with saturation
-of the non-linear Michaelis–Menten pathway.
+Run PKNCA on the sarilumab concentration leg. Xu 2019 reports that a
+**two-fold** increase in steady-state AUC0-14d is observed when escalating
+from 150 to 200 mg q2w, consistent with saturation of the non-linear
+Michaelis-Menten pathway.
 
 ```{r pknca-cc}
 # rxSolve emits one row per observation record, so with both Cc and ANC
@@ -372,30 +434,147 @@ dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id)
 
 # Steady-state interval: last dose (day 168-14 = 154) to 168
 intervals <- data.frame(
-  start = 154,
-  end   = 168,
-  cmax  = TRUE,
-  cmin  = TRUE,
+  start   = 154,
+  end     = 168,
+  cmax    = TRUE,
+  cmin    = TRUE,
   auclast = TRUE,
-  tmax  = TRUE
+  tmax    = TRUE
 )
 
-nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
-nca_res  <- PKNCA::pk.nca(nca_data)
+nca_data    <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res     <- PKNCA::pk.nca(nca_data)
 nca_summary <- summary(nca_res)
 knitr::kable(nca_summary,
              caption = "Steady-state NCA (day 154-168) for sarilumab by regimen.")
+```
+
+## PK covariate sensitivity vs. Xu 2019
+
+Xu 2019 ("Impact of Covariates on Sarilumab Exposure") reports the
+steady-state `AUC0-14d` percent change relative to the typical 71 kg female
+patient (`CRCL = 100` mL/min/1.73 m^2, `ALBR = 0.78`, `CRP = 14.2` mg/L,
+`ADA_POS = 0`, `FORM_SAR_DP2 = 0`) when varying one PK covariate at a time
+to its 25th/75th percentiles or alternate category. In particular,
+decreasing `CRCL` from 100 to 83 mL/min/1.73 m^2 increases `AUC0-14d` by
+8% (150 mg q2w) and 4% (200 mg q2w), whereas increasing `CRCL` to 120
+decreases `AUC0-14d` by 7% (150 mg q2w) and 5% (200 mg q2w). The check
+below exercises every embedded PK covariate through PKNCA and records the
+resulting steady-state ANC nadir alongside the exposure shift.
+
+```{r pk-covariate-sensitivity}
+cov_scenarios <- tibble::tribble(
+  ~scenario,         ~WT,  ~SEXF, ~ADA_POS, ~FORM_SAR_DP2, ~ALBR,       ~CRCL, ~CRP, ~xu_150, ~xu_200,
+  "Reference",        71,    1L,      0L,            0L,    0.78,       100,   14.2,    0,       0,
+  "CRCL 83",          71,    1L,      0L,            0L,    0.78,        83,   14.2,    8,       4,
+  "CRCL 120",         71,    1L,      0L,            0L,    0.78,       120,   14.2,   -7,      -5,
+  "WT 62 kg",         62,    1L,      0L,            0L,    0.78,       100,   14.2,   25,      20,
+  "WT 83 kg",         83,    1L,      0L,            0L,    0.78,       100,   14.2,  -23,     -20,
+  "ALBR 34.8/48.7",   71,    1L,      0L,            0L,    34.8/48.7,  100,   14.2,  -15,      -9,
+  "ALBR 40.2/48.7",   71,    1L,      0L,            0L,    40.2/48.7,  100,   14.2,    8,       5,
+  "CRP 6.63",         71,    1L,      0L,            0L,    0.78,       100,    6.63,  NA,      NA,
+  "CRP 28.3",         71,    1L,      0L,            0L,    0.78,       100,   28.3,   NA,      NA,
+  "Male (SEXF=0)",    71,    0L,      0L,            0L,    0.78,       100,   14.2,  -12,     -14,
+  "ADA-positive",     71,    1L,      1L,            0L,    0.78,       100,   14.2,  -24,     -28,
+  "DP2 formulation",  71,    1L,      0L,            1L,    0.78,       100,   14.2,   NA,      NA
+)
+
+solve_cov_case <- function(dose, s) {
+  ev <- rxode2::et(amt = dose, ii = 14, until = 168, cmt = "depot") |>
+    rxode2::et(seq(154, 168, by = 0.5), cmt = "central") |>
+    rxode2::et(seq(154, 168, by = 0.5), cmt = "effect")
+  df <- as.data.frame(ev)
+  df$dvid         <- obs_dvid(df)
+  df$id           <- 1L
+  df$WT           <- s$WT
+  df$SEXF         <- s$SEXF
+  df$ADA_POS      <- s$ADA_POS
+  df$FORM_SAR_DP2 <- s$FORM_SAR_DP2
+  df$ALBR         <- s$ALBR
+  df$CRCL         <- s$CRCL
+  df$CRP          <- s$CRP
+  df$SMOKE        <- 0L
+  df$PRICORT      <- 0L
+  out <- rxode2::rxSolve(
+    mod_typ, df,
+    rtol = 1e-8, atol = 1e-10,
+    returnType = "data.frame"
+  )
+  out |>
+    dplyr::distinct(time, .keep_all = TRUE) |>
+    dplyr::arrange(time) |>
+    dplyr::mutate(regimen = paste0(dose, " q2w"), scenario = s$scenario)
+}
+
+cov_sims <- lapply(c(150, 200), function(dose) {
+  lapply(seq_len(nrow(cov_scenarios)), function(i) solve_cov_case(dose, cov_scenarios[i, ])) |>
+    dplyr::bind_rows()
+}) |>
+  dplyr::bind_rows()
+
+cov_conc <- PKNCA::PKNCAconc(as.data.frame(cov_sims), Cc ~ time | regimen + scenario)
+cov_dose <- tidyr::crossing(regimen = c("150 q2w", "200 q2w"), scenario = cov_scenarios$scenario) |>
+  dplyr::mutate(time = 154, amt = ifelse(regimen == "150 q2w", 150, 200))
+cov_dose_obj <- PKNCA::PKNCAdose(as.data.frame(cov_dose), amt ~ time | regimen + scenario)
+cov_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  cov_conc, cov_dose_obj,
+  intervals = data.frame(start = 154, end = 168, auclast = TRUE)
+))
+
+cov_anc <- cov_sims |>
+  dplyr::group_by(regimen, scenario) |>
+  dplyr::summarise(anc_nadir = min(effect), .groups = "drop")
+
+cov_check <- as.data.frame(cov_nca$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(regimen, scenario, auc0_14 = PPORRES) |>
+  dplyr::left_join(cov_anc, by = c("regimen", "scenario")) |>
+  dplyr::group_by(regimen) |>
+  dplyr::mutate(
+    sim_pct_diff = 100 * (auc0_14 / auc0_14[scenario == "Reference"] - 1)
+  ) |>
+  dplyr::ungroup() |>
+  dplyr::left_join(
+    cov_scenarios |>
+      dplyr::select(scenario, `150 q2w` = xu_150, `200 q2w` = xu_200) |>
+      tidyr::pivot_longer(c(`150 q2w`, `200 q2w`), names_to = "regimen", values_to = "xu_2019_pct"),
+    by = c("regimen", "scenario")
+  )
+
+# Deterministic typical-value check against Xu 2019 published exposure shifts:
+# every reported numeric shift agrees within 2 percentage points, CRP shifts
+# are < 5%, and DP2 exposure is lower by < 22% (Xu 2019 narrative).
+num_rows <- cov_check |> dplyr::filter(!is.na(xu_2019_pct))
+crp_rows <- cov_check |> dplyr::filter(grepl("^CRP ", scenario))
+dp2_rows <- cov_check |> dplyr::filter(scenario == "DP2 formulation")
+
+stopifnot(
+  nrow(num_rows) == 18L,
+  all(abs(num_rows$sim_pct_diff - num_rows$xu_2019_pct) < 2.0),
+  all(abs(crp_rows$sim_pct_diff) < 5.0),
+  all(dp2_rows$sim_pct_diff < 0 & abs(dp2_rows$sim_pct_diff) < 22.0)
+)
+
+cov_check |>
+  dplyr::mutate(
+    auc0_14 = round(auc0_14, 1),
+    sim_pct_diff = round(sim_pct_diff, 1),
+    anc_nadir = round(anc_nadir, 2)
+  ) |>
+  knitr::kable(
+    caption = "Steady-state sarilumab AUC0-14d (PKNCA) and ANC nadir across Xu 2019 PK covariate shifts vs. Xu 2019 reported percent changes."
+  )
 ```
 
 # Assumptions and deviations
 
 * **Kout typo correction (Table 4).** Ma 2020 Table 4 prints the ANC
   turnover rate constant as
-  > K_out, day⁻¹: Estimate 2.17 (%RSE 35.3, 95% CI 0.638–3.71);
-  > Bootstrap median (95% CI) **211 (1.67–2.88)**.
+  > K_out, day^-1: Estimate 2.17 (%RSE 35.3, 95% CI 0.638-3.71);
+  > Bootstrap median (95% CI) **211 (1.67-2.88)**.
   The bootstrap median "211" is almost certainly a decimal-point error:
-  the accompanying 95% confidence interval (1.67–2.88) brackets 2.11 but
-  not 211 (a 100× discrepancy). A neutrophil turnover rate constant of
+  the accompanying 95% confidence interval (1.67-2.88) brackets 2.11 but
+  not 211 (a 100x discrepancy). A neutrophil turnover rate constant of
   ~2/day (half-life ~8 h) is physiologically consistent with the
   literature on neutrophil margination/demargination; 211/day (half-life
   ~5 min) is not.
@@ -404,29 +583,45 @@ knitr::kable(nca_summary,
   agree. The reported population-mean estimate (2.17, %RSE 35.3) is very
   close to 2.11 and produces indistinguishable simulated ANC profiles at
   the labelled doses. The IIV %RSE on Kout, also printed in Table 4 as
-  "227 / bootstrap 232 (198–279)", is retained as published.
+  "227 / bootstrap 232 (198-279)", is retained as published.
   This correction is documented inline above the `lkout` entry in
   `inst/modeldb/specificDrugs/Ma_2020_sarilumab_anc.R`. Readers who need
   to reproduce the (implausible) published bootstrap median exactly can
   replace `log(2.11)` with `log(211)` in that file, though the resulting
   ANC trajectory will not match Ma 2020 Figure 5.
-* **PK backbone from Xu 2019, typical-value only.** The sarilumab PK
-  leg uses Xu 2019's two-compartment + linear + Michaelis–Menten model
-  at its reference (71 kg female, albumin 38 g/L, CrCl 100 mL/min, CRP
-  14.2 mg/L, ADA-negative, DP1/DP3). Xu 2019 covariate effects on PK
-  parameters (body weight, albumin, CrCl, CRP, ADA, DP2, sex) are
-  **not** reproduced in this file; they live in the companion
-  `Xu_2019_sarilumab.R` model. The sibling DAS28-CRP PD model
-  (`Ma_2020_sarilumab_das28crp.R`) makes the same choice for consistency.
+* **Full Xu 2019 covariate PopPK backbone.** Ma 2020 developed the ANC
+  PopPK/PD model sequentially using individual sarilumab PK parameters
+  derived from the Xu 2019 final PopPK model (including MAP/EBE estimates
+  for NCT01709578). Accordingly, this file embeds the full Xu 2019
+  covariate layer (`WT`, `SEXF`, `ADA_POS`, `FORM_SAR_DP2`, `ALBR`,
+  `CRCL`, `CRP`) with the exact parameter names, estimates, and reference
+  values used in `Xu_2019_sarilumab.R`.
+  * **SEX encoding.** Xu 2019 codes `SEX = 1` for female in the `CLO/F`
+    equation (`e_sexf_cl = 0.846`, matching the narrative that male
+    patients have higher apparent clearance and lower `AUC0-14d` than
+    female patients). Thus `SEXF = 0` (male) is the algebraic reference
+    where `e_sexf_cl^SEXF = 1`, while `SEXF = 1` (female, 82.2% of the
+    ANC cohort) is the Xu 2019 narrative typical patient used in the
+    typical-value checks above.
+  * **CRCL pre-computation.** Xu 2019 writes the renal covariate term on
+    `Vmax` as `(1.73 * CrCl / BSA / 100)^0.212`; the canonical `CRCL`
+    column carries the pre-computed `1.73 * CrCl / BSA` value in
+    mL/min/1.73 m^2 with reference 100.
+  * **ALBR reference.** `ALBR = 0.78` corresponds to a median serum
+    albumin of 38 g/L divided by a typical laboratory ULN of ~48.7 g/L
+    per Xu 2019.
 * **PK IIV retained (Xu 2019), PD IIV retained (Ma 2020).** Both sets
   of between-subject variability are carried in `ini()` so stochastic
   VPCs from this file are reasonable. Use `rxode2::zeroRe(mod)` to
   suppress IIV for typical-value plots.
 * **Covariate distributions in the virtual cohort** are drawn
-  independently from the marginal distributions in Ma 2020 Table 2
-  (ANC dataset): 14.2% smokers, 63.8% with prior corticosteroid,
-  weight ~ N(74.1, 18.7²) truncated to [40, 140]. Correlations between
-  covariates are not modelled.
+  independently from the marginal distributions in Ma 2020 Table 2 (ANC
+  dataset: 82.2% female, 14.2% smokers, 63.8% with prior corticosteroid,
+  weight ~ N(74.1, 18.7^2) truncated to [40, 140]) and Xu 2019 Table 2
+  (18% ADA-positive, commercial DP3 `FORM_SAR_DP2 = 0`, `ALBR` ~
+  N(0.78, 0.08^2) truncated to [0.50, 1.05], `CRCL` ~ N(100, 25^2)
+  truncated to [40, 200], baseline `CRP` log-normal around median
+  14.2 mg/L). Correlations between covariates are not modelled.
 * **Race is not a covariate of this PD model** (84.8% Caucasian in
   Ma 2020 Table 2; no RACE_* column is required).
 * **The companion DAS28-CRP model** (`Ma_2020_sarilumab_das28crp.R`,
