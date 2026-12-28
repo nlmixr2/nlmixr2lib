@@ -486,10 +486,8 @@ navbar:
         href: articles/Zhou_2018_alisertib.html
       - text: "Alisertib stomatitis (Zhou 2022)"
         href: articles/Zhou_2022_alisertib.html
-      - text: "Alitretinoin pga (Schmith 2015)"
-        href: articles/Schmith_2015_alitretinoin_che.html
-      - text: "Alitretinoin triglyceride (Schmith 2015)"
-        href: articles/Schmith_2015_alitretinoin_che.html
+      - text: "Allopurinol (Chu 2022)"
+        href: articles/Chu_2022_allopurinol.html
       - text: "Allopurinol (Chu 2024)"
         href: articles/Chu_2024_allopurinol.html
       - text: "Allopurinol (Wright 2013)"
@@ -18531,6 +18529,7 @@ articles:
   - articles/Choy_2016_T2DM_WHIG
   - articles/Christie_2025_thiafentanil
   - articles/Chu_2016_vegf165b
+  - articles/Chu_2022_allopurinol
   - articles/Chu_2024_allopurinol
   - articles/Chu_2024_paromomycin_miltefosine
   - articles/Chu_2025_eumycetoma

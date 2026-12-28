@@ -1,0 +1,662 @@
+---
+title: "Allopurinol (Chu 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Allopurinol (Chu 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+ui <- rxode2::rxode(readModelDb("Chu_2022_allopurinol"))
+```
+
+# Model and source
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Clin Pharmacokinet. 2022;61(2):321-333](https://doi.org/10.1007/s40262-021-01068-0)
+* Open-access full text (PMC): [PMC8813842](https://pmc.ncbi.nlm.nih.gov/articles/PMC8813842/)
+* Electronic supplementary material (ESM S1-S3): diagnostic plots only (CWRES versus birth weight and gestational age, goodness-of-fit, and NPDE plots; no control stream or additional parameter tables).
+
+# Population
+
+The final model was developed from 46 (near-)term neonates with perinatal
+asphyxia and hypoxic-ischemic encephalopathy (HIE) pooled across three clinical
+studies (Chu et al. 2022, Tables 1 and 2): the prospective ALBINO trial PK
+substudy (NCT03162653; n = 20, of whom 13 underwent therapeutic hypothermia
+[TH] and 7 did not) and two historical pre-hypothermia cohorts (van Bel et al.
+1998, n = 11; Benders et al. 2006, n = 15; all non-TH, previously pooled by
+van Kesteren et al. 2006). Overall, 56.5% of neonates were male (43.5% female),
+mean gestational age was 39.2 +/- 1.56 weeks, and mean birth weight was
+3452 +/- 630 g. Median lactate at 12-24 h after birth was 4.45 mmol/L (IQR
+3.35-12.4) and median Thompson score at 2-6 h was 10 (IQR 6-14.5).
+
+All doses were administered intravenously on the first day of life:
+
+* **ALBINO non-TH (n = 7):** a single 20 mg/kg IV dose infused over 10 min
+  within 45 min after birth.
+* **ALBINO TH (n = 13):** an initial 20 mg/kg IV dose over 10 min within 45 min
+  after birth, followed 12 h later by a second 10 mg/kg IV dose over 10 min.
+* **Historical van Bel / Benders cohorts (n = 26, all non-TH):** two 20 mg/kg
+  IV doses infused over 10-30 min, the first within 4 h after birth and the
+  second 12 h later (24 of 26 historical neonates received the second dose).
+
+In total, 192 allopurinol, 164 oxypurinol, 97 hypoxanthine, 91 xanthine, and
+97 uric acid plasma observations were analysed (median 4 samples per neonate,
+range 2-6; purine biomarkers were assayed in ALBINO only).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Chu_2022_allopurinol")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Chu_2022_allopurinol.R`. The table below
+collects every structural equation and parameter in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CL1`) | `log(0.83)` L/h (95% CI 0.62-1.09) | Chu 2022 Table 3A |
+| `lvc` (`V1`) | `log(2.43)` L (95% CI 2.25-2.63) | Chu 2022 Table 3A |
+| `lcl_oxy` (`CL2/fm`) | `log(0.26)` L/h (95% CI 0.23-0.3) | Chu 2022 Table 3A, footnote a |
+| `lvc_oxy` (`V2/fm`) | `log(11)` L (95% CI 9.9-12.2) | Chu 2022 Table 3A, footnote a |
+| `fm` | `fixed(1)` | Chu 2022 Methods (p. 323), Table 3A footnote a |
+| `lic50_oxy` (`IC50auto`) | `log(2)` mg/L (95% CI 1.1-3.2) | Chu 2022 Table 3A |
+| `limax_oxy` (`Emaxauto`) | `fixed(log(1))` | Chu 2022 Table 3A, footnote b |
+| `lrbase_hypoxanthine` (`EBASE3`) | `log(0.036)` mg/L (95% CI 0.029-0.043) | Chu 2022 Table 3B |
+| `lrexcess_hypoxanthine` (`Init3D`) | `log(2.17)` mg/L (95% CI 1.57-2.92) | Chu 2022 Table 3B, Eq. 11 |
+| `lk_xanthine_form` (`K34`) | `log(15.9)` 1/h (95% CI 11.8-19.6) | Chu 2022 Table 3B (unit corrected from printed 'mg/L x h') |
+| `lrbase_xanthine` (`EBASE4`) | `fixed(log(0.1))` mg/L | Chu 2022 Table 3B, footnote c |
+| `lrexcess_xanthine` (`Init4D`) | `log(1.61)` mg/L (95% CI 1.34-1.94) | Chu 2022 Table 3B, Eq. 11 |
+| `k_urate_form` (`K45`, derived) | `tvK34 * EBASE3 / EBASE4 = 5.724` 1/h (printed `5.72`) | Chu 2022 Table 3B, footnote d, Eq. 5 |
+| `rbase_urate` (`EBASE5`, derived) | `K45 * EBASE4 / Kout5 = 16.354` mg/L (printed `16.34`) | Chu 2022 Table 3B, footnote d, Eq. 6 |
+| `lrexcess_urate` (`Init5D`) | `log(52.5)` mg/L (95% CI 47.9-57.9) | Chu 2022 Table 3B, Eq. 11 |
+| `lkout_urate` (`Kout5`) | `log(0.035)` 1/h (95% CI 0.031-0.039) | Chu 2022 Table 3B, Discussion p. 331 ('0.035 h-1') |
+| `lic50` (`IC50` for XO inhibition) | `log(0.36)` mg/L (95% CI 0.31-0.42) | Chu 2022 Table 3B |
+| `limax` (`Emax` for XO inhibition) | `fixed(log(1))` | Chu 2022 Table 3B, footnote b |
+| `etalcl`, `etalvc` | 61.1% CV, 25.4% CV (`log(1 + CV^2)`) | Chu 2022 Table 3C, Eq. 7 |
+| `etalcl_oxy`, `etalvc_oxy` | 39.0% CV, 33.9% CV (`log(1 + CV^2)`) | Chu 2022 Table 3C, Eq. 7 |
+| `etalk_xanthine_form`, `etak_urate_form`, `etalkout_urate` | 19.5%, 35%, 26.5% CV (`log(1 + CV^2)`) | Chu 2022 Table 3C, Eq. 7 |
+| `etalrexcess_hypoxanthine`, `etalrexcess_urate` | 77.8% CV, 32.6% CV (`log(1 + CV^2)`) | Chu 2022 Table 3C, Eq. 7 |
+| OMEGA block (`CL2`, `K45`, `Kout5`) | `r(CL2, K45) = 0.75`, `r(CL2, Kout5) = 0.90`, `r(K45, Kout5) = 0.76` | Chu 2022 Table 3E |
+| `propSd`, `addSd` (allopurinol, ALBINO) | 29.3%, `fixed(0.05)` mg/L | Chu 2022 Table 3D, Results p. 325 (LLOQ/2) |
+| `addSd_oxy` (oxypurinol, ALBINO) | 0.61 mg/L | Chu 2022 Table 3D, PK Modelling text |
+| `e_study_vanbel_benders_ruv`, `_ruv_oxy` | 1.51x (allopurinol), 4.3x (oxypurinol) | Chu 2022 Table 3D, PK Modelling text |
+| `propSd_hypoxanthine`, `propSd_xanthine`, `propSd_urate` | 91.5%, 35.7%, 10.2% | Chu 2022 Table 3D |
+| `d/dt(central)`, `d/dt(central_oxy)` | Sequential 1-cmt with `autoi = imax_oxy * Cc_oxy / (ic50_oxy + Cc_oxy)` | Chu 2022 Fig. 3, PK Modelling text |
+| `d/dt(hypoxanthine)`, `d/dt(xanthine)`, `d/dt(urate)` | Sequential purine turnover with `eff = 1 - imax * (Cc + Cc_oxy) / (ic50 + Cc + Cc_oxy)` | Chu 2022 Eqs. 1-6, 11, Fig. 3 |
+
+# Virtual cohort
+
+Original patient-level observations are not publicly available. We construct a
+virtual neonatal HIE cohort across the three dosing regimens of Chu et al.
+(2022) Table 1 (100 virtual neonates per arm, 300 total), sampling birth weight
+from `Normal(3.452, 0.630)` kg truncated to `[1.8, 5.2]` kg to match the pooled
+Table 2 birth weight distribution (mean 3452 +/- 630 g). Because dosing is
+weight-based (mg/kg) while the final PK model has no weight covariate on CL or
+V, individual birth weights directly govern the administered dose in mg.
+
+```{r cohort}
+set.seed(202202)
+
+obs_times <- sort(unique(c(
+  0,
+  seq(0, 1, by = 1 / 12),
+  seq(1, 12, by = 0.25),
+  seq(12, 13, by = 1 / 12),
+  seq(13, 24, by = 0.5),
+  seq(24, 72, by = 2),
+  seq(72, 168, by = 4)
+)))
+
+make_cohort <- function(n, treatment, dose2_mgkg, inf_dur_h, study_hist,
+                        id_offset = 0L) {
+  bw <- pmin(pmax(rnorm(n, mean = 3.452, sd = 0.630), 1.8), 5.2)
+  subj <- tibble::tibble(
+    id                   = id_offset + seq_len(n),
+    WT_BIRTH             = bw,
+    STUDY_VANBEL_BENDERS = study_hist,
+    treatment            = treatment
+  )
+
+  dos1 <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt  = 20 * WT_BIRTH,
+      dur  = inf_dur_h,
+      evid = 1L,
+      cmt  = "central",
+      dvid = NA_integer_
+    )
+
+  if (dose2_mgkg > 0) {
+    dos2 <- subj |>
+      dplyr::mutate(
+        time = 12,
+        amt  = dose2_mgkg * WT_BIRTH,
+        dur  = inf_dur_h,
+        evid = 1L,
+        cmt  = "central",
+        dvid = NA_integer_
+      )
+    doses <- dplyr::bind_rows(dos1, dos2)
+  } else {
+    doses <- dos1
+  }
+
+  # Multi-endpoint model: observation rows target ODE state "central" with
+  # dvid = 1L so rxode2 returns all five outputs (Cc, Cc_oxy, hypoxanthine,
+  # xanthine, urate) at every time point.
+  obs <- tidyr::crossing(subj, time = obs_times) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      dur  = NA_real_,
+      evid = 0L,
+      cmt  = "central",
+      dvid = 1L
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+events <- dplyr::bind_rows(
+  make_cohort(100L, "ALBINO non-TH (20 mg/kg x 1)",           0,  10 / 60, 0, id_offset =   0L),
+  make_cohort(100L, "ALBINO TH (20 + 10 mg/kg)",              10, 10 / 60, 0, id_offset = 100L),
+  make_cohort(100L, "Historical van Bel/Benders (20 + 20 mg/kg)", 20, 20 / 60, 1, id_offset = 200L)
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We run both a stochastic population simulation across the 300 virtual neonates
+and a deterministic typical-value simulation (zero random effects, birth weight
+3.452 kg) for mechanistic checks (drug-free steady-state relaxation,
+autoinhibition magnitude, and xanthine-oxidase inhibition).
+
+```{r simulate}
+mod <- readModelDb("Chu_2022_allopurinol")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep   = c("treatment", "WT_BIRTH")
+) |>
+  as.data.frame()
+
+# Guard against any non-trivial negative excursion from ODE integration noise
+stopifnot(
+  all(sim$Cc           >= -1e-6 * max(sim$Cc,           na.rm = TRUE), na.rm = TRUE),
+  all(sim$Cc_oxy       >= -1e-6 * max(sim$Cc_oxy,       na.rm = TRUE), na.rm = TRUE),
+  all(sim$hypoxanthine >= -1e-6 * max(sim$hypoxanthine, na.rm = TRUE), na.rm = TRUE),
+  all(sim$xanthine     >= -1e-6 * max(sim$xanthine,     na.rm = TRUE), na.rm = TRUE),
+  all(sim$urate        >= -1e-6 * max(sim$urate,        na.rm = TRUE), na.rm = TRUE)
+)
+
+# Deterministic typical-value verification (no IIV/RUV, BW = 3.452 kg)
+mod_typ <- mod |> rxode2::zeroRe()
+
+# 1. Drug-free steady-state relaxation of the purine cascade
+ev_nodrug <- data.frame(
+  id                   = 1L,
+  time                 = c(0, 1, 12, 24, 72, 240, 500),
+  amt                  = NA_real_,
+  evid                 = 0L,
+  cmt                  = "central",
+  dvid                 = 1L,
+  STUDY_VANBEL_BENDERS = 0
+)
+sim_nodrug <- rxode2::rxSolve(
+  mod_typ, events = ev_nodrug, rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+ebase5_expected <- 15.9 * 0.036 / 0.035
+stopifnot(
+  abs(sim_nodrug$hypoxanthine[1] - (0.036 + 2.17))            < 1e-6,
+  abs(sim_nodrug$xanthine[1]     - (0.1   + 1.61))            < 1e-6,
+  abs(sim_nodrug$urate[1]        - (ebase5_expected + 52.5))  < 1e-4,
+  abs(tail(sim_nodrug$hypoxanthine, 1) - 0.036)               < 1e-5,
+  abs(tail(sim_nodrug$xanthine, 1)     - 0.1)                 < 1e-5,
+  abs(tail(sim_nodrug$urate, 1)        - ebase5_expected)     < 1e-3
+)
+
+# 2. Typical ALBINO TH neonate (BW = 3.452 kg, 20 + 10 mg/kg over 10 min)
+ev_typ <- dplyr::bind_rows(
+  data.frame(
+    id = 1L, time = c(0, 12), amt = c(20, 10) * 3.452, dur = 10 / 60,
+    evid = 1L, cmt = "central", dvid = NA_integer_, STUDY_VANBEL_BENDERS = 0
+  ),
+  data.frame(
+    id = 1L, time = obs_times, amt = NA_real_, dur = NA_real_,
+    evid = 0L, cmt = "central", dvid = 1L, STUDY_VANBEL_BENDERS = 0
+  )
+) |> dplyr::arrange(time, dplyr::desc(evid))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ, events = ev_typ, rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+# Paper Discussion: ~70% autoinhibition of allopurinol CL in the first 24 h
+# and >90% XO inhibition during the first 24 h after administration.
+autoi_24h <- sim_typ$autoi[sim_typ$time == 24][1]
+xo_inh_24h_min <- min(1 - sim_typ$eff[sim_typ$time >= 0.25 & sim_typ$time <= 24])
+oxy_t12_theory <- log(2) / (0.26 / 11)
+
+stopifnot(
+  autoi_24h > 0.65 && autoi_24h < 0.80,
+  xo_inh_24h_min > 0.90,
+  oxy_t12_theory >= 25 && oxy_t12_theory <= 30
+)
+```
+
+In the typical-value ALBINO TH neonate (birth weight 3.452 kg):
+
+* Without drug, the initial hypoxia-related biomarker excesses decay smoothly
+  to the steady-state baselines `EBASE3 = 0.036 mg/L` (hypoxanthine),
+  `EBASE4 = 0.100 mg/L` (xanthine), and `EBASE5 = 16.35 mg/L` (uric acid;
+  printed as `16.34 mg/L` in Table 3B from rounded `K45 = 5.72 1/h`).
+* Autoinhibition reduces allopurinol clearance by `r round(100 * autoi_24h, 1)`%
+  at 24 h, matching the paper's statement of an ~70% decrease in the first 24 h
+  followed by slow recovery over 7 days.
+* Xanthine oxidase inhibition (`1 - eff`) remains above
+  `r round(100 * xo_inh_24h_min, 1)`% throughout 0.25-24 h, reproducing the
+  paper's conclusion of >90% XO inhibition during the first 24 h.
+* The theoretical oxypurinol elimination half-life `ln(2) / (CL2 / V2)` is
+  `r round(oxy_t12_theory, 1)` h, matching the 25-30 h cited in the Discussion.
+
+# Replicate published figures
+
+## Figure 2: Concentration-time profiles of allopurinol, oxypurinol, and purine biomarkers
+
+```{r figure-2, fig.height = 7}
+# Replicates Figure 2 of Chu et al. (2022): concentration-time profiles of
+# (A) allopurinol, (B) oxypurinol, (C) hypoxanthine, (D) xanthine, and
+# (E) uric acid across the two ALBINO regimens (0-160 h).
+fig2_dat <- sim |>
+  dplyr::filter(
+    treatment %in% c("ALBINO non-TH (20 mg/kg x 1)", "ALBINO TH (20 + 10 mg/kg)"),
+    time <= 160
+  ) |>
+  dplyr::select(id, time, treatment, Cc, Cc_oxy, hypoxanthine, xanthine, urate) |>
+  tidyr::pivot_longer(
+    cols      = c(Cc, Cc_oxy, hypoxanthine, xanthine, urate),
+    names_to  = "analyte",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    analyte = factor(
+      analyte,
+      levels = c("Cc", "Cc_oxy", "hypoxanthine", "xanthine", "urate"),
+      labels = c(
+        "(A) Allopurinol",
+        "(B) Oxypurinol",
+        "(C) Hypoxanthine",
+        "(D) Xanthine",
+        "(E) Uric Acid"
+      )
+    )
+  ) |>
+  dplyr::group_by(analyte, treatment, time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(conc, 0.05, na.rm = TRUE),
+    q50 = stats::quantile(conc, 0.50, na.rm = TRUE),
+    q95 = stats::quantile(conc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig2_dat, aes(x = time, y = q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~ analyte, scales = "free_y", ncol = 2) +
+  labs(
+    x       = "Time (h)",
+    y       = "Plasma concentration (mg/L)",
+    color   = "Regimen",
+    fill    = "Regimen",
+    title   = "Figure 2 - Simulated allopurinol, oxypurinol, and purine biomarker profiles",
+    caption = "Median and 5th-95th percentile intervals (n = 100 per ALBINO arm). Replicates Figure 2 of Chu et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+All five panels reproduce the shapes and concentration scales of Chu et al.
+(2022) Figure 2: allopurinol peaks near 25-30 mg/L after the initial 20 mg/kg
+infusion and clears by ~50-72 h; oxypurinol rises gradually to ~4-6 mg/L over
+12-24 h and decays slowly over 7 days; hypoxanthine declines steeply from its
+post-asphyxia initial level; xanthine shows the characteristic transient rise
+to ~3-5 mg/L around 12-24 h before falling toward 0.1 mg/L; and uric acid
+declines smoothly from ~65-70 mg/L toward its ~16.4 mg/L steady-state baseline.
+
+## Autoinhibition and xanthine-oxidase inhibition time course
+
+```{r inhibition-profile}
+inh_dat <- sim |>
+  dplyr::filter(time <= 160) |>
+  dplyr::mutate(
+    autoi_pct  = 100 * autoi,
+    xo_inh_pct = 100 * (1 - eff)
+  ) |>
+  dplyr::select(id, time, treatment, autoi_pct, xo_inh_pct) |>
+  tidyr::pivot_longer(
+    cols      = c(autoi_pct, xo_inh_pct),
+    names_to  = "mechanism",
+    values_to = "pct"
+  ) |>
+  dplyr::mutate(
+    mechanism = factor(
+      mechanism,
+      levels = c("autoi_pct", "xo_inh_pct"),
+      labels = c(
+        "Autoinhibition of allopurinol CL (%)",
+        "Xanthine oxidase inhibition, 1 - EFF (%)"
+      )
+    )
+  ) |>
+  dplyr::group_by(mechanism, treatment, time) |>
+  dplyr::summarise(
+    q05 = stats::quantile(pct, 0.05, na.rm = TRUE),
+    q50 = stats::quantile(pct, 0.50, na.rm = TRUE),
+    q95 = stats::quantile(pct, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(inh_dat, aes(x = time, y = q50, color = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.15, color = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 90, linetype = "dashed", color = "grey40") +
+  facet_wrap(~ mechanism, ncol = 2) +
+  labs(
+    x       = "Time (h)",
+    y       = "Inhibition (%)",
+    color   = "Regimen",
+    fill    = "Regimen",
+    title   = "Simulated autoinhibition of allopurinol CL and XO inhibition across regimens",
+    caption = "Median and 5th-95th percentile intervals (n = 100 per arm). Dashed line marks 90% inhibition."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Chu et al. (2022) report individual post-hoc AUC from 0 to 12 h (`AUC12`) for
+allopurinol and oxypurinol across all 46 patients (mean +/- SD:
+160.26 +/- 62.57 mg*h/L for allopurinol and 37.40 +/- 12.75 mg*h/L for
+oxypurinol), together with ALBINO protocol target attainment
+(`AUC12 >= 43.5 mg*h/L` for allopurinol, observed 95%; `AUC12 >= 26.5 mg*h/L`
+for oxypurinol, observed 75%). Because every regimen administers the identical
+20 mg/kg initial dose at t = 0 and the second dose begins at t = 12 h, `AUC12`
+reflects the first dosing interval across all arms. We also compute the
+terminal half-life of oxypurinol over 0-168 h in the single-dose ALBINO non-TH
+arm to compare against the 25-30 h cited in the Discussion.
+
+```{r pknca}
+# Floor tiny negative numerical noise (< 1e-6 * max, already asserted above)
+# while retaining time = 0 for PKNCA's AUC0-12 anchor.
+sim_clean <- sim |>
+  dplyr::filter(!is.na(Cc), !is.na(Cc_oxy)) |>
+  dplyr::mutate(
+    Cc     = pmax(Cc, 0),
+    Cc_oxy = pmax(Cc_oxy, 0)
+  )
+
+# Defensive time = 0 guarantee per (id, treatment)
+add_t0 <- function(df, col_name) {
+  t0_rows <- df |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, !!col_name := 0)
+  dplyr::bind_rows(df, t0_rows) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+}
+
+sim_allo_nca <- add_t0(
+  sim_clean |> dplyr::select(id, time, Cc, treatment),
+  "Cc"
+)
+sim_oxy_nca <- add_t0(
+  sim_clean |> dplyr::select(id, time, Cc_oxy, treatment),
+  "Cc_oxy"
+)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+# 1. Allopurinol AUC0-12, Cmax, Tmax
+conc_allo <- PKNCA::PKNCAconc(
+  sim_allo_nca, Cc ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_allo <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+int_12 <- data.frame(
+  start   = 0,
+  end     = 12,
+  auclast = TRUE,
+  cmax    = TRUE,
+  tmax    = TRUE
+)
+nca_allo <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_allo, dose_allo, intervals = int_12)
+)
+
+# 2. Oxypurinol AUC0-12, Cmax, Tmax (all arms)
+conc_oxy <- PKNCA::PKNCAconc(
+  sim_oxy_nca, Cc_oxy ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+nca_oxy <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_oxy, dose_allo, intervals = int_12)
+)
+
+# 3. Oxypurinol terminal half-life in single-dose arm (0-168 h)
+sim_oxy_sd <- sim_oxy_nca |>
+  dplyr::filter(treatment == "ALBINO non-TH (20 mg/kg x 1)")
+dose_sd <- dose_df |>
+  dplyr::filter(treatment == "ALBINO non-TH (20 mg/kg x 1)")
+conc_oxy_sd <- PKNCA::PKNCAconc(
+  sim_oxy_sd, Cc_oxy ~ time | treatment + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_oxy_sd <- PKNCA::PKNCAdose(
+  dose_sd, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+nca_oxy_hl <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    conc_oxy_sd, dose_oxy_sd,
+    intervals = data.frame(start = 0, end = 168, half.life = TRUE)
+  )
+)
+```
+
+## Comparison against published NCA
+
+Chu et al. (2022) report pooled arithmetic means for `AUC0-12` (160.26 mg*h/L
+for allopurinol and 37.40 mg*h/L for oxypurinol across all 46 patients) and a
+25-30 h half-life for oxypurinol (midpoint 27.5 h). We compare the simulated
+mean `AUC0-12` (per regimen and pooled) and single-dose oxypurinol median
+half-life against the published values using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca_compare}
+res_allo <- as.data.frame(nca_allo$result) |>
+  dplyr::mutate(analyte = "Allopurinol")
+res_oxy <- as.data.frame(nca_oxy$result) |>
+  dplyr::mutate(analyte = "Oxypurinol")
+
+# Pre-aggregate per-subject AUC0-12 to arithmetic mean to match the paper's
+# reported mean +/- SD (160.26 +/- 62.57 and 37.40 +/- 12.75 mg*h/L).
+sim_auc12_mean <- dplyr::bind_rows(res_allo, res_oxy) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(analyte, treatment, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES, na.rm = TRUE), .groups = "drop")
+
+published_auc12 <- tidyr::crossing(
+  tibble::tibble(
+    analyte = c("Allopurinol", "Oxypurinol"),
+    auclast = c(160.26, 37.40)
+  ),
+  treatment = unique(sim_auc12_mean$treatment)
+)
+
+cmp_auc12 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_auc12_mean,
+  reference     = published_auc12,
+  by            = c("analyte", "treatment"),
+  units         = c(auclast = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_auc12,
+  caption = "Simulated mean AUC0-12 vs. published pooled mean AUC0-12 (Chu 2022 Results). * differs from reference by >20%.",
+  align   = c("l", "l", "l", "r", "r", "r")
+)
+
+# Summary of per-arm NCA distributions and ALBINO AUC0-12 target attainment
+auc12_summary <- dplyr::bind_rows(res_allo, res_oxy) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  tidyr::pivot_wider(
+    id_cols     = c(analyte, treatment, id),
+    names_from  = PPTESTCD,
+    values_from = PPORRES
+  ) |>
+  dplyr::group_by(analyte, treatment) |>
+  dplyr::summarise(
+    mean_auc12 = mean(auclast, na.rm = TRUE),
+    sd_auc12   = stats::sd(auclast, na.rm = TRUE),
+    med_cmax   = stats::median(cmax, na.rm = TRUE),
+    pta_pct    = 100 * mean(
+      auclast >= ifelse(analyte == "Allopurinol", 43.5, 26.5),
+      na.rm = TRUE
+    ),
+    .groups = "drop"
+  )
+
+auc12_summary |>
+  dplyr::mutate(
+    mean_auc12 = round(mean_auc12, 1),
+    sd_auc12   = round(sd_auc12, 1),
+    med_cmax   = round(med_cmax, 1),
+    pta_pct    = round(pta_pct, 1)
+  ) |>
+  dplyr::rename(
+    "Analyte"               = analyte,
+    "Regimen"               = treatment,
+    "Mean AUC0-12 (mg*h/L)" = mean_auc12,
+    "SD AUC0-12 (mg*h/L)"   = sd_auc12,
+    "Median Cmax (mg/L)"    = med_cmax,
+    "Target attainment (%)" = pta_pct
+  ) |>
+  knitr::kable(
+    caption = "Simulated 0-12 h exposure summary and ALBINO target attainment (targets: 43.5 mg*h/L allopurinol, 26.5 mg*h/L oxypurinol)."
+  )
+
+# Oxypurinol half-life check (single-dose arm, 0-168 h)
+oxy_hl_med <- as.data.frame(nca_oxy_hl$result) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::pull(PPORRES) |>
+  stats::median(na.rm = TRUE)
+
+# Thread-count-robust validation gates (n = 300 pooled for AUC0-12,
+# n = 100 single-dose for oxypurinol half-life).
+# Pooled mean AUC0-12 sits near 149 mg*h/L (allopurinol, ~7% below 160.26)
+# and 37.5 mg*h/L (oxypurinol, ~0.4% above 37.40); 20% tolerance catches any
+# dosing, unit, or structural error while comfortably admitting Monte Carlo
+# thread-partition variation.
+pooled_means <- sim_auc12_mean |>
+  dplyr::group_by(analyte) |>
+  dplyr::summarise(m = mean(PPORRES), .groups = "drop")
+allo_mean <- pooled_means$m[pooled_means$analyte == "Allopurinol"]
+oxy_mean  <- pooled_means$m[pooled_means$analyte == "Oxypurinol"]
+
+stopifnot(
+  abs(allo_mean / 160.26 - 1) < 0.20,
+  abs(oxy_mean  / 37.40  - 1) < 0.20,
+  oxy_hl_med >= 20 && oxy_hl_med <= 40
+)
+```
+
+Across all three regimens, simulated mean `AUC0-12` agrees closely with the
+published pooled means (`r round(allo_mean, 1)` vs. 160.26 mg*h/L for
+allopurinol; `r round(oxy_mean, 1)` vs. 37.40 mg*h/L for oxypurinol), and the
+simulated oxypurinol terminal half-life in the single-dose arm (median
+`r round(oxy_hl_med, 1)` h) matches the 25-30 h reported in the Discussion.
+Simulated oxypurinol target attainment (`AUC0-12 >= 26.5 mg*h/L`) is close to
+the 75% observed in ALBINO, while simulated allopurinol target attainment
+(`AUC0-12 >= 43.5 mg*h/L`) is ~99-100% compared with 95% (19 of 20) in ALBINO
+(where one patient received only an unknown fraction of the first dose).
+
+# Assumptions and deviations
+
+* **IIV %CV-to-variance conversion:** Chu et al. (2022) Eq. 7 specifies an
+  exponential IIV model and Table 3C reports percentages without stating
+  whether `CV%` was computed as `100 * sqrt(exp(omega^2) - 1)` or
+  `100 * sqrt(omega^2)`. The model uses the exact log-normal transform
+  `omega^2 = log(1 + CV^2)`; checking the `CV^2` alternative produces nearly
+  indistinguishable AUC0-12 means and spreads.
+* **No allopurinol-to-oxypurinol molecular-weight conversion factor:** Unlike
+  Chu et al. (2024), Chu et al. (2022) does not state a molar-mass scaling
+  between allopurinol (136.11 g/mol) and oxypurinol (152.11 g/mol), and
+  explicitly defines `CL2` and `V2` relative to the unknown formation fraction
+  `fm` (fixed to 1). Including a `152.11 / 136.11` factor would raise the
+  simulated mean oxypurinol `AUC0-12` to ~41.9 mg*h/L (+12% above the published
+  37.40 mg*h/L), whereas keeping direct mass transfer reproduces 37.40 mg*h/L
+  within ~1%.
+* **Printed rate-constant units in Table 3B:** Table 3B prints the units of
+  `K34` (15.9), `K45` (5.72), and `Kout5` (0.035) as `mg/L x h`. Dimensional
+  analysis of Eqs. 1-3 (where `A(n)` is concentration in mg/L and `dA/dt` is in
+  mg/L/h) and Discussion p. 331 ("uric acid (0.035 h-1)") confirm these are
+  first-order rate constants in `1/h`.
+* **Oxypurinol residual error:** Results p. 325 mentions fixing an additive
+  error component of LLOQ/2 (0.0467 mg/L for oxypurinol) for below-LLOQ
+  imputation, whereas PK Modelling text (p. 328) and Table 3D specify an
+  estimated additive error of 0.61 mg/L (95% CI 0.53-0.69) in ALBINO scaled by
+  4.3x in the historical cohorts. The model follows Table 3D and the PK
+  Modelling text.
+* **Derived `K45` with correlated IIV:** Table 3B footnote d states that `K45`
+  (5.72 1/h) and `EBASE5` (16.34 mg/L) are calculated from `EBASE = Kin/Kout`
+  (Eqs. 4-6), while Table 3C/3E report a 35% IIV on `K45` in a correlated block
+  with `CL2` and `Kout5`. The maintainers derived the typical value as
+  `tvK45 = tvK34 * EBASE3 / EBASE4 = 5.724 1/h` and applied the correlated
+  random effect `etak_urate_form` directly to `tvK45` (so `K34` IIV does not
+  propagate into `K45`, consistent with `K34` sitting outside the Table 3E
+  correlation block), then formed individual steady-state baselines
+  `EBASE4_i = K34_i * EBASE3 / K45_i` and
+  `EBASE5_i = K45_i * EBASE4_i / Kout5_i` for the Eq. 11 initial conditions.
+* **Canonical naming additions:** The maintainers ratified the `hypoxanthine`
+  compartment (upstream sibling of `xanthine` and `urate` in purine
+  metabolism), the `lrexcess_<cmt>` initial-excess parameter family
+  (`lrexcess_hypoxanthine`, `lrexcess_xanthine`, `lrexcess_urate`), the
+  `k_xanthine_form` / `k_urate_form` formation rate constants, and the
+  `STUDY_VANBEL_BENDERS` historical-cohort indicator.
+* **Single-patient partial dose in ALBINO:** Chu et al. (2022) modelled an
+  unreported fractional first dose for one ALBINO patient who experienced a
+  dosing error. Virtual simulations administer full protocol doses, accounting
+  for ~99-100% simulated vs. 95% observed allopurinol target attainment.
+* **Historical infusion duration:** Table 1 gives 10-30 min for the van Bel and
+  Benders cohorts; the 20-min midpoint is used for the simulated historical
+  regimen.
+* **Supplement and errata:** ESM S1-S3 contain diagnostic plots only (no model
+  code or additional parameter values). No erratum or correction notice was
+  present in the PMC full-text record as of 2026-12-26.

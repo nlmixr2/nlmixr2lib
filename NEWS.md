@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Panusitthikorn 2022 cisatracurium ([doi:10.1186/s12871-022-01571-2](https://doi.org/10.1186/s12871-022-01571-2)) -- critically ill adult ICU patients with respiratory failure.
+- Add Chu 2022 allopurinol, oxypurinol, and purine-biomarker (hypoxanthine, xanthine, uric acid) PK/PD model ([doi:10.1007/s40262-021-01068-0](https://doi.org/10.1007/s40262-021-01068-0)) -- (near-)term neonates with hypoxic-ischemic encephalopathy from the ALBINO trial and historical van Bel / Benders cohorts (registers the `hypoxanthine` compartment, the `lrexcess_<cmt>` initial-excess parameter family, `k_xanthine_form` / `k_urate_form`, and `STUDY_VANBEL_BENDERS`).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

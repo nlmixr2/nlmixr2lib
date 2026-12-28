@@ -16,6 +16,8 @@ names:
 - k_endox_form
 - k_ndmtam_form
 - k_ohtam_form
+- k_urate_form
+- k_xanthine_form
 type: paper-named-param
 role: First-order rate constant for formation of a downstream species, named for what
   it FORMS rather than for the pool it drains. The family shape is `k_<destination>_form`,
@@ -41,6 +43,11 @@ source_aliases:
     of the 5-FU precursor to 5-FU (`lk_5fu_form`, the same quantity Urien 2005 calls
     `K34`).'
   from: bullet
+- alias: K34
+  note: '`K34`, `K45` -- Chu 2022 Eqs. 1-3 and Table 3B, first-order xanthine-oxidase
+    conversion rate constants for `hypoxanthine -> xanthine` (`lk_xanthine_form`)
+    and `xanthine -> urate` (`k_urate_form`).'
+  from: bullet
 example_models:
 - Urien_2005_capecitabine.R
 - NA_NA_lidocaine.R
@@ -50,6 +57,7 @@ example_models:
 - Dahmane_2013_tamoxifen.R
 - Drevin_2022_daunorubicin.R
 - Jacobs_2019_capecitabine.R
+- Chu_2022_allopurinol.R
 notes: The pattern predates this register (in use since the Urien 2005 and DDMoRe
   lidocaine extractions); formalised on 2026-09-23 alongside the Kim 2017 tegafur
   extraction, under the maintainers' ruling of 2026-09-21 (PMC6151713). A new member
