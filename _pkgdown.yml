@@ -16498,6 +16498,8 @@ navbar:
         href: articles/Nordmeier_2021_tramadol_u47700.html
       - text: "UDCA (Zuo 2016)"
         href: articles/Zuo_2016_UDCA.html
+      - text: "Ubmc4 mouse (Bustamante 2022)"
+        href: articles/Bustamante_2022_ubmc4_mouse.html
       - text: "Ubrogepant (Li 2020)"
         href: articles/Li_2020_ubrogepant.html
       - text: "Ubrogepant placebodelinked (Li 2020)"
@@ -18408,6 +18410,7 @@ articles:
   - articles/Busse_2021_piperacillin
   - articles/Busse_2022_meropenem
   - articles/Busso_2017_exerciseTraining
+  - articles/Bustamante_2022_ubmc4_mouse
   - articles/Bustinduy_2016_praziquantel
   - articles/Bustinduy_2020_praziquantel
   - articles/Bustion_2025_diarylquinolines_rabbit
