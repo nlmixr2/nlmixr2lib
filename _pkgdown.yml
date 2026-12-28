@@ -194,6 +194,8 @@ navbar:
         href: articles/Yao_2025_acalabrutinib.html
       - text: "Acalabrutinib teae grade3 (Yao 2025)"
         href: articles/Yao_2025_acalabrutinib.html
+      - text: "Acepromazine camel (Kandeel 2021)"
+        href: articles/Kandeel_2021_acepromazine_camel.html
       - text: "Acetaminophen (Franke 2015)"
         href: articles/Franke_2015_oxycodone_acetaminophen.html
       - text: "Acetaminophen (Hammer 2020)"
@@ -19004,6 +19006,7 @@ articles:
   - articles/Kamp_2026_tacrolimus
   - articles/KandadiMuralidharan_2022_aducanumab
   - articles/Kandala_2022_covid19Vaccine
+  - articles/Kandeel_2021_acepromazine_camel
   - articles/Kane_2021_fosfomycin
   - articles/Kang_2020_adalimumab
   - articles/Kang_2020_cefpirome

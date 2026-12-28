@@ -1,0 +1,343 @@
+---
+title: "Acepromazine in Arabian camels (Kandeel 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Acepromazine in Arabian camels (Kandeel 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kandeel_2021_acepromazine_camel"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kandeel_2021_acepromazine_camel"))$description`
+* Article: <https://doi.org/10.3389/fvets.2021.725841>
+
+Kandeel 2021 gave six Arabian camels a single intravenous dose of
+acepromazine and followed serum concentrations for 24 h alongside sedation
+score, heart rate, respiratory rate, rectal temperature, haematology and
+blood leukocyte markers. Each camel's concentration-time curve was fitted
+with a two-compartment intravenous-bolus model in PKSolver, and Table 1
+reports the mean (SD) of the individual estimates. That model is packaged
+here. The clinical and haematological endpoints were compared over time
+with non-parametric tests only; no exposure-response or PK/PD model was
+fitted to them, so there is no PD layer to package.
+
+# Population
+
+Six adult female Arabian (dromedary) camels from the King Faisal University
+Camel Research Center (Al-Hofuf, Saudi Arabia), weighing 436.7 +/- 84 kg and
+aged 6.7 +/- 0.8 years, assessed as healthy and fasted for 48 h before the
+study (Methods, "Animal Handling and Drug Administration"). Each received
+acepromazine (Calmivet, 5 mg/mL) 0.1 mg/kg into the right jugular vein.
+Serum was sampled from a catheter in the left jugular vein before and 5, 10,
+15 and 30 min and 1, 2, 4, 6, 12 and 24 h after the dose and assayed by
+HPLC-UV (LOQ 0.1 ng/mL; calibration linear from 0.1 to 40 ng/mL).
+
+```{r population}
+str(rxode2::rxode(readModelDb("Kandeel_2021_acepromazine_camel"))$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lvc` (central volume) | log(2.5471) L/kg | Dose 100 ug/kg (Methods, 0.1 mg/kg) / Table 1 'C0' 39.26 ng/mL; see Assumptions |
+| `lkel` (k10) | log(0.77) 1/h | Table 1, row 'k10' |
+| `lk12` (k12) | log(5.31) 1/h | Table 1, row 'k12' |
+| `lk21` (k21) | log(0.71) 1/h | Table 1, row 'k21' |
+| `propSd` | fixed(0) | Not reported (two-stage individual fits) |
+| Two-compartment IV bolus, elimination from central | n/a | Methods 'Pharmacokinetic Analysis'; Results 'Pharmacokinetic Analysis' |
+| Concentration unit ng/mL | n/a | Methods 'Standard Solutions and Calibration' (0.01-80 ng/mL, LOQ 0.1 ng/mL); Figure 1 axes |
+| Dose 0.1 mg/kg IV bolus | 100 ug/kg | Methods 'Animal Handling and Drug Administration' |
+| Macro-constants A, alpha, B, beta (checks) | 35.59, 6.71, 3.67, 0.08 | Table 1 |
+| AUC0-t, t1/2 alpha, t1/2 beta, MRT, Vss (checks) | 44.56, 0.10, 9.40, 12.25, 20.01 | Table 1 |
+
+# Reproducing the printed bi-exponential
+
+Table 1 gives the bi-exponential coefficients of the mean fit,
+C(t) = A exp(-alpha t) + B exp(-beta t) with A = 35.59, alpha = 6.71 1/h,
+B = 3.67 and beta = 0.08 1/h. The packaged model, built from Dose / C0 and
+the printed k10, k12 and k21, must reproduce that curve. The two sides are
+not identical parameter sets -- Table 1 lists the mean of six individual
+values for each quantity, and a mean of beta values is not the beta of the
+mean micro-constants -- so the comparison allows a few percent.
+
+```{r known-answer}
+mod <- readModelDb("Kandeel_2021_acepromazine_camel")
+ui <- rxode2::rxode(mod)
+th <- setNames(ui$iniDf$est, ui$iniDf$name)
+
+dose <- 100 # ug/kg, 0.1 mg/kg
+t_samp <- c(5, 10, 15, 30) / 60
+t_samp <- c(t_samp, 1, 2, 4, 6, 12, 24)
+
+ev_samp <- rxode2::et(amt = dose, cmt = "central") |>
+  rxode2::et(t_samp, cmt = "central")
+sim_samp <- rxode2::rxSolve(mod, events = ev_samp) |> as.data.frame()
+stopifnot(!anyNA(sim_samp$Cc))
+
+biexp <- tibble::tibble(
+  time = t_samp,
+  printed = 35.59 * exp(-6.71 * t_samp) + 3.67 * exp(-0.08 * t_samp),
+  Cc = sim_samp$Cc[match(t_samp, sim_samp$time)]
+) |>
+  dplyr::mutate(pct_diff = 100 * (Cc / printed - 1))
+
+biexp |>
+  dplyr::mutate(
+    printed = signif(printed, 4),
+    Cc = signif(Cc, 4),
+    pct_diff = round(pct_diff, 1)
+  ) |>
+  dplyr::rename(
+    "Time (h)" = time,
+    "Table 1 bi-exponential (ng/mL)" = printed,
+    "Packaged model (ng/mL)" = Cc,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Packaged model vs. the bi-exponential printed in Table 1, at the sampling times.")
+
+# Deterministic comparison: both curves are closed-form functions of printed
+# Table 1 values, differing only by averaging and rounding.
+stopifnot(all(abs(biexp$pct_diff) < 5))
+```
+
+# Secondary parameters against Table 1
+
+```{r secondary}
+vc <- exp(th[["lvc"]])
+k10 <- exp(th[["lkel"]])
+k12 <- exp(th[["lk12"]])
+k21 <- exp(th[["lk21"]])
+s <- k10 + k12 + k21
+alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+c0 <- dose / vc
+a_coef <- c0 * (alpha - k21) / (alpha - beta)
+b_coef <- c0 * (k21 - beta) / (alpha - beta)
+cl <- k10 * vc
+vp <- k12 * vc / k21
+auc_t <- a_coef / alpha * (1 - exp(-alpha * 24)) +
+  b_coef / beta * (1 - exp(-beta * 24))
+
+model_vals <- c(
+  a = a_coef, alpha = alpha, b = b_coef, beta = beta,
+  half_alpha = log(2) / alpha, half_beta = log(2) / beta,
+  c0 = c0, auc_t = auc_t, mrt = (vc + vp) / cl,
+  v = vc, cl = cl, v2 = vp, cl2 = k12 * vc, vss = vc + vp
+)
+table1 <- c(
+  a = 35.59, alpha = 6.71, b = 3.67, beta = 0.08,
+  half_alpha = 0.10, half_beta = 9.40,
+  c0 = 39.26, auc_t = 44.56, mrt = 12.25,
+  v = 0.26, cl = 0.19, v2 = 20.00, cl2 = 10.00, vss = 20.01
+)
+labels <- c(
+  a = "A (ng/mL)", alpha = "alpha (1/h)", b = "B (ng/mL)", beta = "beta (1/h)",
+  half_alpha = "t1/2 alpha (h)", half_beta = "t1/2 beta (h)",
+  c0 = "C0 (ng/mL)", auc_t = "AUC0-24 (h*ng/mL)", mrt = "MRT (h)",
+  v = "V (L/kg)", cl = "CL (L/h/kg)", v2 = "V2 (L/kg)",
+  cl2 = "CL2 (L/h/kg)", vss = "Vss (L/kg)"
+)
+
+secondary <- tibble::tibble(
+  parameter = labels[names(table1)],
+  model = signif(model_vals[names(table1)], 4),
+  table1 = table1,
+  pct_diff = round(100 * (model_vals[names(table1)] / table1 - 1), 1)
+)
+secondary |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Packaged model" = model,
+    "Table 1" = table1,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Closed-form secondary parameters of the packaged model vs. Table 1.")
+
+# The curve-defining quantities (macro-constants, C0, AUC0-24) are recovered
+# to within rounding of the printed values.
+curve_rows <- c("a", "alpha", "b", "c0", "auc_t")
+stopifnot(all(abs(model_vals[curve_rows] / table1[curve_rows] - 1) < 0.02))
+# The printed V and CL are 10-fold below what the curve implies (see
+# Assumptions); this pins that the packaged model follows the curve.
+stopifnot(
+  abs(model_vals[["v"]] / table1[["v"]] - 10) < 1,
+  abs(model_vals[["cl"]] / table1[["cl"]] - 10) < 1
+)
+```
+
+The bi-exponential coefficients, C0 and AUC0-24 agree with Table 1 within
+1.5%. Beta, t1/2 beta, MRT and Vss differ by 2-10%: Table 1 averages each
+of these over the six camels, and the mean of a nonlinear function of the
+micro-constants (a half-life, a ratio) is not that function of the mean
+micro-constants. The printed V and CL are a factor 10 below the packaged
+values. The printed V2 (20.00 L/kg) is close to the packaged 19.05 L/kg,
+but the printed CL2 (10.00 L/h/kg) is 26% below k12 x vc = 13.5 L/h/kg, so
+V2 and CL2 do not reproduce the printed k12 and k21 either. The
+Assumptions section explains why the model follows the curve.
+
+# Replicate Figure 1
+
+Figure 1B shows the mean (SD) serum concentrations of the six camels on a
+log scale, with the fitted curve. The points below are approximate values
+read by the maintainers from Figure 1B at 1 h and later, where the points
+are well separated; the early points (5-30 min) overlap on the figure and
+are not reproduced.
+
+```{r figure-1}
+t_grid <- sort(unique(c(seq(0, 1, by = 0.005), seq(1, 24, by = 0.05))))
+ev_grid <- rxode2::et(amt = dose, cmt = "central") |>
+  rxode2::et(t_grid, cmt = "central")
+sim_grid <- rxode2::rxSolve(mod, events = ev_grid) |> as.data.frame()
+stopifnot(!anyNA(sim_grid$Cc))
+
+# Approximate means read from Figure 1B (ng/mL).
+fig1b <- tibble::tibble(
+  time = c(1, 2, 4, 6, 12, 24),
+  Cc = c(4.1, 2.9, 2.1, 1.7, 1.6, 0.55)
+)
+
+ggplot() +
+  geom_line(data = sim_grid[sim_grid$time > 0, ], aes(time, Cc), colour = "steelblue") +
+  geom_point(data = fig1b, aes(time, Cc), shape = 1, colour = "firebrick", size = 2) +
+  scale_y_log10(limits = c(0.1, 100)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Acepromazine serum concentration (ng/mL)",
+    caption = paste(
+      "Replicates Figure 1B of Kandeel 2021 (line: packaged model, 0.1 mg/kg IV;",
+      "open circles: approximate observed means read from the figure)."
+    )
+  )
+```
+
+The packaged curve has the shape of Figure 1B: a distribution phase that
+falls from about 39 ng/mL to about 3.5 ng/mL within the first hour, then a
+terminal phase reaching about 0.5 ng/mL at 24 h.
+
+# PKNCA validation
+
+NCA of the typical-value profile on a fine grid to 24 h, the last sampling
+time. Table 1's AUC0-t, t1/2 beta and MRT are the reference values; its V
+and CL are not used because of the factor-10 discrepancy described below.
+
+```{r pknca}
+sim_nca <- sim_grid |>
+  dplyr::mutate(id = 1L, treatment = "Acepromazine 0.1 mg/kg IV") |>
+  dplyr::select(id, treatment, time, Cc)
+stopifnot(
+  !anyNA(sim_nca$Cc),
+  all(sim_nca$Cc >= -1e-6 * max(sim_nca$Cc)),
+  any(sim_nca$time == 0)
+)
+
+dose_df <- data.frame(
+  id = 1L, treatment = "Acepromazine 0.1 mg/kg IV", time = 0, amt = dose
+)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  route = "intravascular"
+)
+intervals <- data.frame(
+  start = 0, end = 24,
+  auclast = TRUE, half.life = TRUE, mrt.obs = TRUE, aucinf.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tibble(
+  treatment = "Acepromazine 0.1 mg/kg IV",
+  auclast = 44.56, half.life = 9.40, mrt.obs = 12.25
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(auclast = "h*ng/mL", half.life = "h", mrt.obs = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "NCA of the typical-value profile vs. Table 1. * differs from reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(start == 0, end == 24) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# NCA of the solved profile recovers the closed-form AUC0-24 and terminal
+# half-life of the same parameters, and Table 1's AUC0-t.
+stopifnot(
+  abs(nca_wide$auclast / auc_t - 1) < 0.01,
+  abs(nca_wide$half.life / (log(2) / beta) - 1) < 0.02,
+  abs(nca_wide$aucinf.obs / (dose / cl) - 1) < 0.01,
+  abs(nca_wide$auclast / 44.56 - 1) < 0.02
+)
+```
+
+AUC0-24 matches Table 1 within 0.1%. The terminal half-life (8.5 h vs.
+9.40 h) and MRT are within 20%; the shortfall is the averaging effect
+described under the secondary parameters, not a structural difference.
+
+# Assumptions and deviations
+
+- **Concentration units in Table 1.** Table 1 labels A, B and C0 "ug/ml"
+  and AUC0-t "ug/ml*h". The assay was calibrated from 0.01 to 80 ng/mL with
+  an LOQ of 0.1 ng/mL (Methods), Figure 1 is plotted in ng/mL, and the
+  Table 1 bi-exponential evaluated in ng/mL traces Figure 1B (about 24 ng/mL
+  at 5 min and 0.54 ng/mL at 24 h). The Table 1 unit labels are therefore
+  treated as a misprint for ng/mL and ng/mL*h.
+- **Central volume and clearance.** Table 1 prints V = 0.26 L/kg and
+  CL = 0.19 L/h/kg. For a 100 ug/kg dose and C0 = 39.26 ng/mL, the central
+  volume must be Dose / C0 = 2.547 L/kg, and k10 x V = 1.961 L/h/kg
+  (Dose / AUC0-inf from the printed macro-constants gives 1.954 L/h/kg).
+  The printed values are a factor 10 lower, as a x100 instead of x1000
+  conversion of PKSolver's (mg/kg)/(ng/mL) output would give. The printed
+  V2 (20.00 L/kg) and CL2 (10.00 L/h/kg) are of the x1000 magnitude but do
+  not match the printed k12 and k21 either (k12 x 2.547 = 13.5 L/h/kg;
+  13.5 / 0.71 = 19.0 L/kg), and the printed Vss (20.01) is not V + V2 for
+  either V. The packaged model keeps the twelve mutually consistent Table 1
+  values (A, alpha, B, beta, k10, k12, k21, both half-lives, C0, AUC0-t,
+  MRT) by taking the central volume from Dose / C0 and the rate constants
+  as printed. The implied values are vc = 2.547 L/kg, CL = 1.961 L/h/kg,
+  Q = 13.53 L/h/kg, Vp = 19.05 L/kg and Vss = 21.6 L/kg. The Results text
+  (V = 0.26 L/kg) and the Discussion's comparison of camel and horse
+  clearance rest on the printed values and should be read with the
+  implied clearance (about 2 L/h/kg) in mind. No published correction
+  resolves the discrepancy.
+- **Mean of individual fits.** The authors fitted each camel separately and
+  report the mean (SD) of each parameter across the six camels. The packaged
+  model is a typical-value model built from those means; the mean
+  micro-constants do not exactly reproduce the mean half-lives, MRT and
+  Vss, which are averages of nonlinear functions of each camel's values.
+  The between-camel SDs in Table 1 (for example k10 0.77 +/- 0.25 1/h,
+  t1/2 beta 9.40 +/- 2.94 h) describe the spread of individual estimates in
+  six animals, not a population variance, so no between-animal variability
+  is carried.
+- **Residual error.** No residual-error model was reported; `propSd` is
+  fixed at 0 so that simulations give the typical-value curve.
+- **No PD model.** Sedation score (Table 2, Figure 2), heart rate,
+  respiratory rate, temperature (Figures 3-5), haematology (Table 3) and
+  leukocyte markers (Figures 6-8) were analysed descriptively only. The
+  authors note that peak sedation (70-90 min) did not track serum
+  concentration.
+- **Figure 1B points.** The observed means overlaid above were read
+  approximately from Figure 1B by the maintainers and are shown for
+  orientation only; no check depends on them.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  (checked 2026-12-28).
