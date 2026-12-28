@@ -1,0 +1,21 @@
+names:
+- lkm_elf
+- km_elf
+type: paper-named-param
+role: 'Half-saturation constant of the saturable direct-response plasma-to-ELF link,
+  `Celf <- emax_elf * Cc / (km_elf + Cc)`: the TOTAL plasma concentration at which
+  the ELF concentration reaches half of `emax_elf`. Carries concentration units. Inside
+  `model()` the bare name is `km_elf`; `lkm_elf` is used in `ini()`.'
+example_models: Dimelow_2018_ceftazidime.R
+notes: 'Registered 2026-09-19 with the Dimelow 2018 extraction as a well-formed member
+  of the documented `km_<process>` disambiguation family (`km_reab`, `km_rbc`, `km_pah`,
+  `km_trans`), using the `elf` destination token already carried by the `elf` compartment
+  and by `lq_elf` / `lv_elf` / `lcl_elf` / `lq_elf_lung` / `kp_elf`. Distinct from
+  a metabolic or transporter `km`: nothing is eliminated here, so there is no paired
+  `vmax` -- the paired parameter is the concentration `lemax_elf`. Note that a very
+  large reported %CV on this parameter (97% in the founding example) is characteristic:
+  the half-saturation point of a link fitted over a bounded concentration range is
+  weakly identified, and it is the main reason a cohort simulated from a diagonal
+  OMEGA over-disperses the ELF tails relative to the published percentiles.'
+gloss: canonical plasma concentration giving half the maximum ELF concentration
+section: Paper-named mechanistic parameters

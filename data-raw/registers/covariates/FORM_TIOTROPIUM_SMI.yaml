@@ -1,0 +1,22 @@
+names:
+- FORM_TIOTROPIUM_SMI
+type: binary
+scope: specific
+units: (binary)
+description: 1 = tiotropium was delivered by the Respimat soft-mist inhaler, 0 = by
+  the Spiriva HandiHaler dry-powder inhaler (the model reference).
+reference_category: 0 (HandiHaler dry-powder inhaler).
+source_aliases:
+- alias: dosfrm1SM
+  note: '`dosfrm1SM` / `dosfrm2SM` / `dosfrm3SM` -- the Yang 2026 control streams
+    set a single `SMI` flag if any treatment slot is a soft-mist formulation.'
+  from: bullet
+example_models: Yang_2026_copd_fev1_adipd_mbma.R
+notes: A genuine formulation / device covariate, unlike its sibling `FORM_TIOTROPIUM_OPENLABEL`.
+  The two devices deliver very different nominal doses for a similar effect (5 versus
+  18 ug/day), so a meta-analysis pooling them on nominal dose without this indicator
+  would badly misestimate tiotropium potency. The founding control stream records
+  that there are "no occurances of tio being given as HandiHaler with another drug
+  as SMI", which is what allows a single arm-level flag rather than a per-slot one.
+gloss: canonical for the tiotropium soft-mist-inhaler device indicator
+section: COPD FEV1 meta-analysis columns

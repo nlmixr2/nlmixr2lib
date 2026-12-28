@@ -1,0 +1,347 @@
+---
+title: "Insulin aspart U100 and U20 in young children (Ruan 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Insulin aspart U100 and U20 in young children (Ruan 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ruan_2015_insulinAspart_U100"))$reference`
+* Description (U100): `r rxode2::rxode(readModelDb("Ruan_2015_insulinAspart_U100"))$description`
+* Description (U20): `r rxode2::rxode(readModelDb("Ruan_2015_insulinAspart_U20"))$description`
+* Article: <https://doi.org/10.1007/s00125-014-3483-6> (open access, PMC4351431)
+
+Ruan 2015 compared standard-strength (100 U/mL) insulin aspart with aspart
+diluted 1:5 in saline (20 U/mL) in eleven pump-treated children aged 3-6
+years with type 1 diabetes, each studied once with each strength during an
+overnight closed-loop visit. Plasma insulin was described with the Cambridge
+group's two-compartment subcutaneous insulin model (Electronic supplementary
+material (ESM) Methods, Eqs. 1-3):
+
+$$\frac{di_1}{dt} = u(t) - \frac{i_1}{t_{max}}, \qquad
+  \frac{di_2}{dt} = \frac{i_1 - i_2}{t_{max}}, \qquad
+  I_{plasma} = \frac{1000}{t_{max}\,MCR_I\,W}\, i_2 + ins_c$$
+
+where $u(t)$ is the pump delivery (boluses and basal infusion), $i_1$ and
+$i_2$ are insulin amounts (U) in two subcutaneous depots, $MCR_I$ is the
+metabolic clearance rate per kg, $W$ is body weight and $ins_c$ is a constant
+background insulin concentration. Plasma equilibration is taken as
+instantaneous, so there is no plasma volume: plasma insulin is the rate of
+appearance divided by clearance. Because both depots empty at the same rate
+$1/t_{max}$, the plasma peak after a bolus falls exactly at $t_{max}$.
+
+The three parameters were estimated for each child and visit separately by
+Bayesian fitting in WinBUGS with vague log-normal priors, and Table 1 reports
+the cohort summary for each strength. The paper found no difference between
+strengths (paired tests, p = 0.47-0.66) except a smaller between-child spread
+of $t_{max}$ with diluted insulin (SD 8.7 vs 14.4 min). Each strength is
+packaged as its own model because each column of Table 1 summarises a
+separate set of fits:
+
+* `Ruan_2015_insulinAspart_U100` -- standard strength;
+* `Ruan_2015_insulinAspart_U20` -- 1:5 diluted.
+
+Doses are in insulin units for both; dilution changes only the volume
+delivered (the pump settings were multiplied by five during the U20 visit).
+
+# Population
+
+Eleven children (six male; age 5.07 +/- 1.12 years, range 3.75-6.96; HbA1c
+7.6% +/- 1.3%; BMI SD score 1.0 +/- 0.8; diabetes duration 2.2 +/- 1.0 years;
+total daily dose 12.9 (10.6-16.5) U/day and 0.65 (0.59-0.69) U/kg/day; fasting
+C-peptide 5 (5-17.1) pmol/L) took part in a randomised two-period crossover
+(NCT01557634) at the Wellcome Trust Clinical Research Facility, Cambridge, UK.
+Body weight is not tabulated; the ratio of the median total daily dose to the
+median weight-normalised dose (12.9 / 0.65) implies about 20 kg, which is used
+as the typical weight below.
+
+```{r population}
+str(readModelDb("Ruan_2015_insulinAspart_U100")()$population)
+```
+
+# Source trace
+
+| Equation / parameter | U100 value | U20 value | Source location |
+|----------------------|-----------|-----------|-----------------|
+| `d/dt(depot)`, `d/dt(transit1)` | -- | -- | ESM Methods, Eqs. 1-2 |
+| `Cc` | -- | -- | ESM Methods, Eq. 3, converted from mU/L to pmol/L |
+| `lka` = log(1/tmax) | log(1/59.2) 1/min | log(1/61.6) 1/min | Table 1, row 'tmax (min)', means (SD 14.4 / 8.7) |
+| `lcl` (MCRI) | log(1.98e-2) L/kg/min | log(1.89e-2) L/kg/min | Table 1, row 'MCRI', means (SD 0.99e-2 / 0.82e-2) |
+| `lrbase` (insc) | log(34) pmol/L | log(23) pmol/L | Table 1, row 'insc', medians (IQR 1-72 / 3-65) |
+| `propSd` | 0.06, fixed | 0.06, fixed | Methods 'Pharmacokinetics' and ESM Methods: measurement error CV 6%, assumed |
+| mU/L to pmol/L factor 6 | -- | -- | ESM Table D1 insc 5.6 (0.2, 12.0) mU/L vs Table 1 34 (1-72) pmol/L for the same U100 estimates |
+| `WT` = 20 kg (vignette only) | -- | -- | Derived: 12.9 U/day / 0.65 U/kg/day (Abstract, Methods 'Participants') |
+
+```{r models}
+mod_u100 <- rxode2::rxode2(readModelDb("Ruan_2015_insulinAspart_U100"))
+mod_u20 <- rxode2::rxode2(readModelDb("Ruan_2015_insulinAspart_U20"))
+
+theta <- function(mod) {
+  th <- mod$theta
+  c(
+    tmax = 1 / exp(th[["lka"]]),
+    mcri = exp(th[["lcl"]]),
+    insc = exp(th[["lrbase"]])
+  )
+}
+th <- rbind(U100 = theta(mod_u100), U20 = theta(mod_u20))
+knitr::kable(th, digits = 4, caption = "Typical values (tmax in min, MCRI in L/kg/min, insc in pmol/L).")
+
+wt_typ <- 20
+```
+
+# Single prandial bolus
+
+A single 1 U bolus into the first subcutaneous depot, solved for the typical
+20 kg child. The exogenous part of plasma insulin (`Cc` minus the background
+`insc`) has closed forms that the solve must reproduce:
+
+* peak time $t_{max}$;
+* peak height $6000 \cdot D / (e \cdot t_{max} \cdot MCR_I \cdot W)$ pmol/L;
+* area $6000 \cdot D / (MCR_I \cdot W)$ pmol*min/L, i.e. AUC x clearance = dose.
+
+```{r bolus}
+dose_u <- 1
+obs_times <- seq(0, 1500, by = 0.5)
+
+solve_bolus <- function(mod, label) {
+  ev <- rxode2::et(amt = dose_u, cmt = "depot", time = 0) |>
+    rxode2::et(time = obs_times, cmt = "depot")
+  ev <- as.data.frame(ev)
+  ev$WT <- wt_typ
+  sim <- as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+  sim$treatment <- label
+  sim$Cexo <- sim$Cc - exp(mod$theta[["lrbase"]])
+  sim
+}
+
+sim_bolus <- dplyr::bind_rows(
+  solve_bolus(mod_u100, "U100"),
+  solve_bolus(mod_u20, "U20")
+)
+
+ggplot(sim_bolus, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  coord_cartesian(xlim = c(0, 600)) +
+  labs(
+    x = "Time after bolus (min)", y = "Plasma insulin (pmol/L)",
+    colour = "Strength",
+    title = "Typical plasma insulin after a 1 U bolus, 20 kg child"
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+NCA of the exogenous insulin profile (background removed) for each strength.
+`tmax` is compared with Table 1; Table 1 reports no Cmax or AUC, so those are
+checked against the closed forms instead.
+
+```{r pknca}
+conc_df <- sim_bolus |>
+  dplyr::filter(!is.na(Cexo)) |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::select(id, treatment, time, Cexo)
+
+dose_df <- data.frame(
+  id = 1L, treatment = c("U100", "U20"), time = 0, amt = dose_u
+)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cexo ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals,
+                   options = list(auc.method = "linear"))
+)
+
+published <- tibble::tibble(
+  treatment = c("U100", "U20"),
+  tmax = c(59.2, 61.6)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  params = "tmax",
+  units = c(tmax = "min"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Time to peak of the typical-value profile vs. Table 1 (means of eleven individual fits). * differs from reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    data.frame(treatment = rownames(th), th, row.names = NULL),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    cmax_closed = 6000 * dose_u / (exp(1) * tmax.y * mcri * wt_typ),
+    auc_closed = 6000 * dose_u / (mcri * wt_typ)
+  )
+
+nca_wide |>
+  dplyr::select(
+    Strength = treatment,
+    "tmax NCA (min)" = tmax.x, "tmax model (min)" = tmax.y,
+    "Cmax NCA (pmol/L)" = cmax, "Cmax closed form" = cmax_closed,
+    "AUCinf NCA (pmol*min/L)" = aucinf.obs, "AUC closed form" = auc_closed
+  ) |>
+  knitr::kable(digits = 2, caption = "NCA of the exogenous profile vs. closed forms.")
+
+# The typical-value solve has no random effects, so NCA and closed form differ
+# only by grid and integration error: tmax within the 0.5 min grid, Cmax and
+# AUC within 0.5%.
+stopifnot(
+  all(abs(nca_wide$tmax.x - nca_wide$tmax.y) <= 0.5),
+  all(abs(nca_wide$cmax / nca_wide$cmax_closed - 1) < 0.005),
+  all(abs(nca_wide$aucinf.obs / nca_wide$auc_closed - 1) < 0.005),
+  all(abs(nca_wide$tmax.x / published$tmax - 1) < 0.01)
+)
+```
+
+Both rows match Table 1, which is the expected result: in this model the
+time to peak is the parameter $t_{max}$ itself.
+
+# Background and steady state under basal delivery
+
+Before any dose, plasma insulin is the background `insc` (34 and 23 pmol/L).
+Under a constant basal rate $R$ the subcutaneous depots fill to $R \cdot
+t_{max}$ each and plasma insulin settles at $6000 \cdot R / (MCR_I \cdot W) +
+ins_c$; it reaches that level independently of $t_{max}$. The check below
+infuses 0.3 U/h, in the range of the overnight closed-loop rates in Figure 1.
+
+```{r basal}
+basal_u_per_h <- 0.3
+basal_rate <- basal_u_per_h / 60 # U/min
+
+solve_basal <- function(mod, label) {
+  ev <- rxode2::et(time = 0, cmt = "depot") |>
+    rxode2::et(amt = basal_rate * 3000, rate = basal_rate, cmt = "depot", time = 0) |>
+    rxode2::et(time = c(0, 60, 120, 240, 480, 1440, 2880), cmt = "depot")
+  ev <- as.data.frame(ev)
+  ev$WT <- wt_typ
+  sim <- as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+  sim$treatment <- label
+  sim
+}
+
+sim_basal <- dplyr::bind_rows(
+  solve_basal(mod_u100, "U100"),
+  solve_basal(mod_u20, "U20")
+) |>
+  dplyr::filter(time %in% c(0, 2880)) |>
+  dplyr::left_join(
+    data.frame(treatment = rownames(th), th, row.names = NULL),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    expected = ifelse(time == 0, insc, 6000 * basal_rate / (mcri * wt_typ) + insc)
+  )
+
+sim_basal |>
+  dplyr::select(Strength = treatment, "Time (min)" = time, "Cc (pmol/L)" = Cc, "Expected (pmol/L)" = expected) |>
+  dplyr::distinct() |>
+  knitr::kable(digits = 2)
+
+stopifnot(all(abs(sim_basal$Cc / sim_basal$expected - 1) < 1e-4))
+```
+
+# Illustration of Figure 1
+
+Figure 1 shows one child's two visits: split meal boluses of 1.6 U and 0.8 U
+(diluted) or 1.8 U and 1.6 U (standard) at about 0 and 60 min, on top of a
+closed-loop basal rate that varied between 0 and about 0.75 U/h. That child's
+individual parameters and the recorded pump delivery are not published, so
+the figure cannot be reproduced. The panel below drives the typical-value
+models with the printed bolus sizes and a constant basal rate of 0.3 U/h
+(started a day earlier, so the depots are at steady state at the meal) to
+show the shape of the profile. The typical child clears insulin faster than
+the child in Figure 1, whose peaks reach about 520 and 1,040 pmol/L.
+
+```{r figure1}
+run_in <- 1440
+fig1_case <- function(mod, label, bolus) {
+  ev <- rxode2::et(amt = basal_rate * (run_in + 900), rate = basal_rate,
+                   cmt = "depot", time = 0) |>
+    rxode2::et(amt = bolus[1], cmt = "depot", time = run_in) |>
+    rxode2::et(amt = bolus[2], cmt = "depot", time = run_in + 60) |>
+    rxode2::et(time = seq(run_in - 30, run_in + 900, by = 5), cmt = "depot")
+  ev <- as.data.frame(ev)
+  ev$WT <- wt_typ
+  sim <- as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+  sim$treatment <- label
+  sim$time <- sim$time - run_in
+  sim
+}
+
+sim_fig1 <- dplyr::bind_rows(
+  fig1_case(mod_u20, "a: diluted U20 (1.6 U + 0.8 U)", c(1.6, 0.8)),
+  fig1_case(mod_u100, "b: standard U100 (1.8 U + 1.6 U)", c(1.8, 1.6))
+)
+
+ggplot(sim_fig1, aes(time, Cc)) +
+  geom_line(colour = "red") +
+  geom_vline(xintercept = 0, linetype = "dotted") +
+  facet_wrap(~treatment, ncol = 1, scales = "free_y") +
+  labs(
+    x = "Time (min)", y = "Plasma insulin (pmol/L)",
+    title = "Typical-value illustration of the Figure 1 dosing pattern",
+    caption = "Illustration of Figure 1 of Ruan 2015 (bolus sizes from the figure; constant 0.3 U/h basal)."
+  ) +
+  theme_bw()
+
+peaks <- sim_fig1 |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(peak = max(Cc), t_peak = time[which.max(Cc)], .groups = "drop")
+knitr::kable(peaks, digits = 1, caption = "Typical-value peaks for the Figure 1 dosing pattern.")
+```
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Each child and visit was
+  fitted separately; Table 1 gives the mean (tmax, MCRI) or median (insc) of
+  the eleven individual posterior medians. These summaries are packaged as
+  typical values. The between-child SDs and IQRs in Table 1 are spreads of
+  individual estimates, not population variances, so no between-subject
+  variability is carried. A cohort simulated from the typical values will
+  not reproduce the spread of individual profiles.
+- **Insc is a median.** The background concentration is summarised by its
+  median because its distribution is skewed; the mean is not reported.
+- **Concentration units.** ESM Eq. 3 gives plasma insulin in mU/L, while
+  Table 1 and Figure 1 use pmol/L. The model returns pmol/L using 6 pmol/L
+  per mU/L, the factor that maps the paper's own ESM Table D1 background
+  values (5.6, IQR 0.2-12.0 mU/L) onto Table 1 (34, IQR 1-72 pmol/L) and that
+  matches the aspart convention of 1 U = 6 nmol.
+- **Residual error.** The 6% CV measurement error was assumed by the authors,
+  not estimated; it is fixed in `ini()`.
+- **Body weight.** Weight enters through the per-kg clearance. The paper does
+  not report weights; the 20 kg used in this article is the ratio of the
+  median total daily dose to the median per-kg daily dose.
+- **Formulation effect.** The two files differ only in their Table 1
+  values; the paper found none of the differences statistically
+  significant. No formulation covariate is encoded.
+- **Figure 1 is illustrative only.** The individual parameters and the
+  recorded closed-loop delivery of the child in Figure 1 are not published,
+  so the figure is not reproduced or used as a check.

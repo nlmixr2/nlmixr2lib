@@ -1,0 +1,20 @@
+names:
+- VITAMIN_B12
+type: continuous
+scope: general
+units: pmol/L
+description: 'Serum vitamin B12 (total cobalamin) concentration. Per-record patient-level
+  covariate; time-varying when measured at each visit. Units: multiply pg/mL by 0.738
+  to convert.'
+example_models: Koomen_2023_tacrolimus.R
+notes: 'Reference: used with median-normalised power scaling `(VITAMIN_B12 / ref)^exponent`.
+  Reference value observed: 320 pmol/L (Koomen 2023 cohort median; Table 1 mean 401.2
+  +/- 257.4 pmol/L). Spelled out rather than abbreviated (`B12`, `VITB12`, `COB`)
+  following the standing preference for new canonicals. A source that reports vitamin
+  B12 in pg/mL (common in North American laboratories) must convert both the per-subject
+  values and the reference value before recording them against this column. Distinct
+  from folate and from holotranscobalamin (the "active B12" fraction), which should
+  get their own entries if a model uses them. Name ratified by the maintainers with
+  the Koomen 2023 extraction.'
+gloss: canonical for serum vitamin B12 (cobalamin) concentration
+section: Nutritional status

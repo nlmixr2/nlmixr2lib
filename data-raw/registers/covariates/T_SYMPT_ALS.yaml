@@ -1,0 +1,29 @@
+names:
+- T_SYMPT_ALS
+type: continuous
+scope: general
+units: month
+description: Time elapsed between the onset of the first symptom of amyotrophic lateral
+  sclerosis (ALS) and study entry (enrolment), in months. Continuous time-fixed covariate;
+  per-subject, or the arm mean / median in a model-based meta-analysis. Measured from
+  SYMPTOM onset, not from the formal diagnosis, which in ALS typically comes about
+  a year later; a model that needs time since diagnosis should register a separate
+  `T_DIAG_ALS`.
+source_aliases:
+- alias: DURATION
+  note: '`DURATION`, `disease duration` -- Cai 2024 main-text Equation 1, Table 1
+    (''Disease duration, month'') and Results (''the time from first symptom onset
+    to enrollment'').'
+  from: bullet
+example_models:
+- Cai_2024_als_os_placebo_mbma.R
+- Cai_2024_als_alsfrsr_placebo_mbma.R
+notes: 'Reference: continuous; centring is done inside `model()`. Reference value
+  observed: 17.8 months (Cai 2024, median across the 30 placebo OS arms). Member of
+  the auto-approved `T_<event>` family; sibling of `T_SYMPT_BPH` (symptom duration,
+  years) and `T_DIAG_CD` / `T_DIAG_RA` (time since diagnosis). The disease token follows
+  those siblings'' abbreviated form. Units are months, as the founding paper fits
+  the coefficient per month; `T_SYMPT_BPH` is in years, so do not pool the two.'
+gloss: canonical for time from first amyotrophic lateral sclerosis symptom to study
+  entry
+section: Disease / treatment history

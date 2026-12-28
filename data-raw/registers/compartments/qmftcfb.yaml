@@ -1,0 +1,14 @@
+names:
+- qmftcfb
+role: Change from baseline in the Quick Motor Function Test total raw score (score
+  points on the 0-64 scale), the observation of a model that fits the change score
+  directly. Higher = improvement.
+source_aliases:
+- alias: dQMFT
+  note: '`dQMFT` -- Rachedi 2025 equation notation.'
+  from: header
+example_models: Rachedi_2025_avalglucosidaseAlfa_qmft.R
+notes: '`cfb` suffix as in `das28cfb`. The baseline score itself is the covariate
+  `SCORE_QMFT`; a model of the absolute score should register a companion `qmft`.'
+gloss: canonical QMFT total raw score change-from-baseline output
+section: Pompe-disease motor-function scores

@@ -1,0 +1,495 @@
+---
+title: "Caspofungin during hypovolaemic shock and fluid loading in pigs (Roch 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Caspofungin during hypovolaemic shock and fluid loading in pigs (Roch 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Roch et al. (2011) evaluated the effect of deep hypovolaemic shock followed by
+goal-directed isotonic saline fluid loading on the plasma and pulmonary
+pharmacokinetics of caspofungin in anaesthetised, mechanically ventilated pigs.
+Each pig received a single 70 mg 1-hour intravenous infusion of caspofungin
+acetate, and arterial plasma concentrations were sampled over 4 hours before
+euthanasia and lung-tissue harvesting.
+
+Plasma concentration-time data were analysed in Monolix version 3.1 release 2
+using a two-compartment mammillary population pharmacokinetic model fitted
+independently to the control group (n = 16) and the hypovolaemic-shock group
+(n = 12). Because the two experimental arms were estimated as separate
+population models with distinct typical values, between-subject variances and
+residual errors, the paper contributes two model files:
+
+```{r models}
+mod_ctl <- rxode2::rxode(readModelDb("Roch_2011_caspofungin_pig_control"))
+mod_shk <- rxode2::rxode(readModelDb("Roch_2011_caspofungin_pig_shock"))
+```
+
+* Citation: `r mod_ctl$reference`
+* Article: [Crit Care 2011;15(5):R219](https://doi.org/10.1186/cc10455) ([PMC3334764](https://pmc.ncbi.nlm.nih.gov/articles/PMC3334764/))
+
+```{r descriptions, echo = FALSE, results = "asis"}
+cat("* **Control model** (`Roch_2011_caspofungin_pig_control`): ", mod_ctl$description, "\n\n", sep = "")
+cat("* **Shock model** (`Roch_2011_caspofungin_pig_shock`): ", mod_shk$description, "\n", sep = "")
+```
+
+# Population
+
+Twenty-eight 4-month-old pigs weighing 40 +/- 3 kg (mean +/- SD) were
+anaesthetised (midazolam, fentanyl, pancuronium), tracheotomised and
+mechanically ventilated with continuous maintenance saline (3 mL/kg/h; Roch
+2011, Materials and methods). Sixteen pigs served as controls without
+haemorrhage or fluid loading. Twelve pigs underwent 2 hours of controlled
+carotid bleeding (39 +/- 7 mL/kg blood withdrawn to maintain mean arterial
+pressure 40-45 mmHg, >40% decrease in cardiac index, and mixed venous oxygen
+saturation <30%), followed by 4 hours of goal-directed isotonic saline
+resuscitation (90 +/- 17 mL/kg cumulative saline infused). Extravascular lung
+water index was higher in the shock group than in the control group (9.3 +/-
+1.6 vs 5.7 +/- 1 mL/kg; P < 0.01).
+
+All animals received a single 70 mg 1-hour intravenous infusion of caspofungin
+acetate (diluted in 50 mL saline) into the right atrium, initiated at the
+beginning of resuscitation in the shock group. Arterial EDTA blood samples were
+drawn predose and at 15, 30, 60, 90, 120, 180 and 240 min after infusion start
+and assayed by HPLC with fluorescence detection (LLOQ 0.3 ug/mL). Sex and breed
+were not reported.
+
+The same metadata are stored programmatically on each model's `$population`
+slot (for example `readModelDb("Roch_2011_caspofungin_pig_control")()$population`):
+
+```{r population-table}
+pop_tbl <- dplyr::bind_rows(
+  lapply(
+    list(Control = mod_ctl, Shock = mod_shk),
+    function(m) {
+      p <- m$population
+      data.frame(
+        Species = p$species,
+        N = p$n_subjects,
+        Age = p$age_median,
+        Weight = p$weight_range,
+        Dose = p$dose_range,
+        check.names = FALSE
+      )
+    }
+  ),
+  .id = "Group"
+)
+knitr::kable(
+  pop_tbl,
+  caption = "Study population summary (Roch 2011, Materials and methods and Table 2)."
+)
+```
+
+# Source trace
+
+The per-parameter provenance is recorded inline in
+`inst/modeldb/specificDrugs/Roch_2011_caspofungin_pig_control.R` and
+`inst/modeldb/specificDrugs/Roch_2011_caspofungin_pig_shock.R`. The table below
+collects every equation and `ini()` parameter for both models.
+
+| Equation / parameter | Control (n = 16) | Shock (n = 12) | Source location |
+| --- | --- | --- | --- |
+| Structure: 2-compartment mammillary model, IV infusion into `central` | -- | -- | Methods, Caspofungin pharmacokinetic analysis |
+| `d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1` | -- | -- | Methods, Caspofungin pharmacokinetic analysis |
+| `d/dt(peripheral1) <- k12 * central - k21 * peripheral1` | -- | -- | Methods, Caspofungin pharmacokinetic analysis |
+| `Cc <- central / vc` (mg / L == ug/mL) | -- | -- | Methods, Tables 1-2 |
+| `lcl` (CL, L/h) | `log(0.29)` (RSE 20%) | `log(0.21)` (RSE 26%) | Table 2, CL (L/hour) |
+| `lvc` (V1, L) | `log(0.98)` (RSE 24%) | `log(0.96)` (RSE 45%) | Table 2, V1 (L) |
+| `lq` (Q, L/h) | `log(4.23)` (RSE 30%) | `log(8.16)` (RSE 39%, P < 0.05) | Table 2, Q (L/hour) |
+| `lvp` (V2, L) | `log(1.43)` (RSE 12%) | `log(2.8)` (RSE 15%, P < 0.05) | Table 2, V2 (L) |
+| `etalcl` (IIV on CL, `log(1 + CV^2)`) | `log(1 + 0.75^2)` (RSE 39%) | `log(1 + 0.25^2)` (RSE 21%) | Table 2, omega (CL) (%) |
+| `etalvc` (IIV on V1, `log(1 + CV^2)`) | `log(1 + 0.80^2)` (RSE 36%) | `log(1 + 0.10^2)` (RSE 37%) | Table 2, omega (V1) (%) |
+| `etalq` (IIV on Q, `log(1 + CV^2)`) | `log(1 + 0.54^2)` (RSE 35%) | `log(1 + 0.10^2)` (RSE 32%) | Table 2, omega (Q) (%) |
+| `etalvp` (IIV on V2, `log(1 + CV^2)`) | `log(1 + 0.19^2)` (RSE 34%) | `log(1 + 0.10^2)` (RSE 35%) | Table 2, omega (V2) (%) |
+| `propSd` (proportional residual SD, fraction) | `0.34` (RSE 8%) | `0.28` (RSE 13%) | Table 2, sigma (%) |
+
+# Virtual cohort
+
+Original individual concentration-time data are not publicly available. Neither
+model includes covariates, so the virtual cohort consists of 200 simulated pigs
+per arm (control and hypovolaemic shock, with disjoint subject IDs) receiving
+the study regimen of 70 mg caspofungin infused intravenously over 1 hour into
+`central` and sampled at the exact study times (0, 15, 30, 60, 90, 120, 180 and
+240 min).
+
+```{r cohort}
+set.seed(20110920L)
+
+n_per_arm <- 200L
+obs_times_h <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4)
+
+make_cohort <- function(n, treatment_label, id_offset = 0L, times = obs_times_h) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    evid = 1L,
+    amt = 70,
+    dur = 1,
+    cmt = "central",
+    treatment = treatment_label
+  )
+  obs <- tidyr::crossing(id = ids, time = times) |>
+    dplyr::mutate(
+      evid = 0L,
+      amt = NA_real_,
+      dur = NA_real_,
+      cmt = "central",
+      treatment = treatment_label
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_ctl <- make_cohort(n_per_arm, "Control", id_offset = 0L)
+ev_shk <- make_cohort(n_per_arm, "Shock", id_offset = n_per_arm)
+events <- dplyr::bind_rows(ev_ctl, ev_shk)
+
+stopifnot(!anyDuplicated(events[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+We run both stochastic simulations (including between-subject variability) for
+the 200-pig-per-arm virtual cohorts and deterministic typical-value simulations
+(random effects zeroed via `rxode2::zeroRe()`).
+
+```{r simulate}
+sim_ctl <- rxode2::rxSolve(mod_ctl, events = ev_ctl, keep = "treatment") |>
+  as.data.frame()
+sim_shk <- rxode2::rxSolve(mod_shk, events = ev_shk, keep = "treatment") |>
+  as.data.frame()
+sim <- dplyr::bind_rows(sim_ctl, sim_shk)
+
+# Deterministic typical-value trajectories on the study sampling grid and a dense grid
+ev_typ_ctl <- make_cohort(1L, "Control", id_offset = 0L)
+ev_typ_shk <- make_cohort(1L, "Shock", id_offset = 1L)
+sim_typ <- dplyr::bind_rows(
+  rxode2::rxSolve(rxode2::zeroRe(mod_ctl), events = ev_typ_ctl, keep = "treatment") |>
+    as.data.frame() |>
+    dplyr::mutate(id = 1L),
+  rxode2::rxSolve(rxode2::zeroRe(mod_shk), events = ev_typ_shk, keep = "treatment") |>
+    as.data.frame() |>
+    dplyr::mutate(id = 2L)
+)
+
+dense_times <- seq(0, 4, by = 0.05)
+sim_typ_dense <- dplyr::bind_rows(
+  rxode2::rxSolve(
+    rxode2::zeroRe(mod_ctl),
+    events = make_cohort(1L, "Control", id_offset = 0L, times = dense_times),
+    keep = "treatment"
+  ) |>
+    as.data.frame(),
+  rxode2::rxSolve(
+    rxode2::zeroRe(mod_shk),
+    events = make_cohort(1L, "Shock", id_offset = 1L, times = dense_times),
+    keep = "treatment"
+  ) |>
+    as.data.frame()
+)
+
+# Relative non-negativity guard for numeric ODE integration
+stopifnot(
+  all(!is.na(sim$Cc)),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(!is.na(sim_typ$Cc)),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+```
+
+# Replicate published figures
+
+```{r figure-4, fig.cap = "Replicates Figure 4 of Roch 2011: simulated plasma caspofungin concentration-time profiles in control (grey) and hypovolaemic-shock (white) pigs after a 70 mg 1-h IV infusion (n = 200 virtual pigs per group). Boxes show the 25th-75th percentiles with the median bar; whiskers show the 5th-95th percentiles. Diamonds mark the published Table 1 medians at 60 min (Cmax) and 240 min (Cp)."}
+fig4_sum <- sim |>
+  dplyr::filter(round(time * 60) %in% c(15, 30, 60, 90, 120, 180, 240)) |>
+  dplyr::mutate(
+    time_min = factor(round(time * 60), levels = c(15, 30, 60, 90, 120, 180, 240)),
+    treatment = factor(treatment, levels = c("Control", "Shock"))
+  ) |>
+  dplyr::group_by(treatment, time_min) |>
+  dplyr::summarise(
+    q05 = stats::quantile(Cc, 0.05, na.rm = TRUE),
+    q25 = stats::quantile(Cc, 0.25, na.rm = TRUE),
+    q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    q75 = stats::quantile(Cc, 0.75, na.rm = TRUE),
+    q95 = stats::quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+table1_pts <- tibble::tibble(
+  treatment = factor(c("Control", "Shock", "Control", "Shock"), levels = c("Control", "Shock")),
+  time_min = factor(c(60, 60, 240, 240), levels = c(15, 30, 60, 90, 120, 180, 240)),
+  obs_med = c(33.1, 21.6, 20.7, 16.1)
+)
+
+ggplot2::ggplot(fig4_sum, ggplot2::aes(x = time_min, fill = treatment)) +
+  ggplot2::geom_boxplot(
+    ggplot2::aes(ymin = q05, lower = q25, middle = q50, upper = q75, ymax = q95),
+    stat = "identity",
+    position = ggplot2::position_dodge(width = 0.75),
+    width = 0.6,
+    colour = "black"
+  ) +
+  ggplot2::geom_point(
+    data = table1_pts,
+    ggplot2::aes(x = time_min, y = obs_med, group = treatment),
+    position = ggplot2::position_dodge(width = 0.75),
+    shape = 23,
+    size = 2.8,
+    fill = "firebrick",
+    colour = "black",
+    inherit.aes = FALSE
+  ) +
+  ggplot2::scale_fill_manual(values = c(Control = "grey70", Shock = "white")) +
+  ggplot2::coord_cartesian(ylim = c(0, 50)) +
+  ggplot2::labs(
+    x = "Time (min)",
+    y = "Plasma caspofungin concentration (ug/mL)",
+    fill = "Group",
+    title = "Figure 4 -- Simulated caspofungin plasma concentration-time profile",
+    caption = "Replicates Figure 4 of Roch 2011 (red diamonds: published Table 1 medians at 60 and 240 min)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+```{r typical-profile, fig.cap = "Typical-value (zero random effects) plasma caspofungin profiles over 0-4 h for control and hypovolaemic-shock pigs following a 70 mg 1-h IV infusion."}
+ggplot2::ggplot(sim_typ_dense, ggplot2::aes(x = time * 60, y = Cc, colour = treatment)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::labs(
+    x = "Time (min)",
+    y = "Typical plasma caspofungin concentration (ug/mL)",
+    colour = "Group",
+    title = "Typical-value caspofungin profiles (Control vs Shock)"
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+Roch 2011 computed AUC0->4h by the trapezoidal rule over the 0-4 h study
+sampling grid and reported median `Cmax` (at end of the 1-h infusion),
+`AUC0->4h`, and `Cp` (plasma concentration at 4 h, corresponding to PKNCA
+`clast.obs`) in Table 1. We evaluate PKNCA on the same 0-4 h sampling grid for
+both the stochastic virtual cohort and the deterministic typical-value
+profiles.
+
+```{r pknca}
+prep_nca_conc <- function(df) {
+  out <- df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+  dplyr::bind_rows(
+    out,
+    out |>
+      dplyr::distinct(id, treatment) |>
+      dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+}
+
+run_pknca_0_4 <- function(sim_df, ev_df) {
+  conc_df <- prep_nca_conc(sim_df)
+  stopifnot(all(tapply(conc_df$time, conc_df$treatment, min) == 0))
+
+  dose_df <- ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::mutate(duration = dur) |>
+    dplyr::select(id, time, amt, duration, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc_df,
+    Cc ~ time | treatment + id,
+    concu = "ug/mL",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "mg",
+    duration = "duration",
+    route = "intravascular"
+  )
+  intervals <- data.frame(
+    start = 0,
+    end = 4,
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE,
+    clast.obs = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_stoch <- run_pknca_0_4(sim, events)
+nca_typ <- run_pknca_0_4(sim_typ, dplyr::bind_rows(ev_typ_ctl, ev_typ_shk))
+```
+
+## Comparison against published NCA
+
+Table 1 of Roch 2011 reports observed plasma medians (interquartile ranges):
+in the control group (`n = 16`), Cmax 33.1 (28.1-38.3) ug/mL, AUC0->4h 80.8
+(78.3-96.9) ug*h/mL, and Cp at 4 h 20.7 (17.4-23.1) ug/mL; in the shock group
+(`n = 12`), Cmax 21.6 (20.7-22.3) ug/mL, AUC0->4h 60.3 (58.4-66.4) ug*h/mL, and
+Cp at 4 h 16.1 (12.5-17.4) ug/mL.
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~treatment, ~cmax, ~auclast, ~clast.obs,
+  "Control",   33.1,     80.8,       20.7,
+  "Shock",     21.6,     60.3,       16.1
+)
+
+cmp_stoch <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_stoch,
+  reference = published_nca,
+  by = "treatment",
+  params = c("cmax", "auclast", "clast.obs"),
+  units = c(cmax = "ug/mL", auclast = "ug*h/mL", clast.obs = "ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_stoch,
+  caption = paste(
+    "Simulated virtual-cohort medians (n = 200 per arm) versus Roch 2011 Table 1 medians.",
+    "* marks a difference above 20%. AUClast corresponds to Table 1 AUC0->4h and Clast to Cp at 4 h."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-compare-typical}
+cmp_typ <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ,
+  reference = published_nca,
+  by = "treatment",
+  params = c("cmax", "auclast", "clast.obs"),
+  units = c(cmax = "ug/mL", auclast = "ug*h/mL", clast.obs = "ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_typ,
+  caption = paste(
+    "Deterministic typical-value NCA versus Roch 2011 Table 1 medians.",
+    "AUClast corresponds to Table 1 AUC0->4h and Clast to Cp at 4 h."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca-assert}
+# 1. Deterministic typical-value checks against Roch 2011 Table 1 medians.
+# Measured exact ODE values:
+#   Control: Cmax -3.4%, AUC0-4h +6.1%, Cp(4h) -11.4%
+#   Shock:   Cmax +3.4%, AUC0-4h +4.2%, Cp(4h)  -7.3%
+typ_chk <- as.data.frame(nca_typ$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "clast.obs")) |>
+  dplyr::select(treatment, PPTESTCD, sim_val = PPORRES) |>
+  dplyr::inner_join(
+    tidyr::pivot_longer(published_nca, -treatment, names_to = "PPTESTCD", values_to = "ref_val"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (sim_val / ref_val - 1))
+
+stopifnot(
+  nrow(typ_chk) == 6L,
+  all(abs(typ_chk$pct_diff) < 15)
+)
+
+# 2. Cohort-level checks sized for any Monte Carlo draw of n = 200 per arm
+# across thread counts.
+stoch_med <- as.data.frame(nca_stoch$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "clast.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(sim_med = stats::median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  dplyr::inner_join(
+    tidyr::pivot_longer(published_nca, -treatment, names_to = "PPTESTCD", values_to = "ref_val"),
+    by = c("treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (sim_med / ref_val - 1))
+
+cmax_ctl <- stoch_med$sim_med[stoch_med$treatment == "Control" & stoch_med$PPTESTCD == "cmax"]
+cmax_shk <- stoch_med$sim_med[stoch_med$treatment == "Shock" & stoch_med$PPTESTCD == "cmax"]
+auc_ctl <- stoch_med$sim_med[stoch_med$treatment == "Control" & stoch_med$PPTESTCD == "auclast"]
+auc_shk <- stoch_med$sim_med[stoch_med$treatment == "Shock" & stoch_med$PPTESTCD == "auclast"]
+
+stopifnot(
+  nrow(stoch_med) == 6L,
+  # Shock group IIV is modest (10-25%): true stochastic medians sit within ~8% of Table 1
+  all(abs(stoch_med$pct_diff[stoch_med$treatment == "Shock"]) < 20),
+  # Control Cmax and AUC0-4h sit within ~7% in expectation; allow 20% for n=200 high-IIV draws
+  all(abs(stoch_med$pct_diff[stoch_med$treatment == "Control" & stoch_med$PPTESTCD != "clast.obs"]) < 20),
+  # Main paper finding: shock + fluid loading lowers Cmax (~30-35%) and AUC0-4h (~25%)
+  cmax_shk < cmax_ctl * 0.85,
+  auc_shk < auc_ctl * 0.90
+)
+```
+
+Every deterministic typical-value exposure metric falls within 12% of the
+published Table 1 medians (`Cmax` -3.4% control and +3.4% shock; `AUC0->4h`
++6.1% control and +4.2% shock; `Cp` at 4 h -11.4% control and -7.3% shock), and
+reproduces the paper's core finding of markedly lower early plasma exposure in
+the shock group (typical `Cmax` 30% lower and `AUC0->4h` 27% lower vs published
+35% and 25% reductions). In the stochastic virtual cohort, Control `Cp` at 4 h
+sits slightly lower (~16-17 ug/mL vs published median 20.7 ug/mL, near the 20%
+threshold) because the high reported control-group IIV on CL (75%) and V1 (80%)
+shifts the right-skewed multi-exponential distribution downward relative to the
+typical-value curve (18.35 ug/mL).
+
+# Assumptions and deviations
+
+* **Two independent model files.** Roch 2011 fitted the control group (`n = 16`)
+  and hypovolaemic-shock group (`n = 12`) as separate two-compartment
+  population PK models in Monolix 3.1 release 2 with separate structural
+  parameters, between-subject variabilities, and residual errors (Table 2).
+  The extraction therefore provides two model files
+  (`Roch_2011_caspofungin_pig_control` and `Roch_2011_caspofungin_pig_shock`)
+  rather than combining them into a single covariate model.
+* **IIV scale (`omega (%)`).** Table 2 reports inter-individual variability as
+  `omega (%)` without printing the transformation formula. Following standard
+  log-normal parameterisation (`omega^2 = log(1 + CV^2)`), the percentages are
+  converted as `log(1 + (pct/100)^2)`. Interpreting the printed values instead
+  as raw log-scale standard deviations (`omega^2 = (pct/100)^2`) yields
+  virtually identical simulations in the shock group (where `omega` is 10-25%)
+  and slightly wider spread in the control group (where `omega` is 75-80% on CL
+  and V1).
+* **Residual error form (`sigma (%)`).** Table 2 reports residual variability
+  as a single percentage (`sigma (%)` = 34% control, 28% shock), encoded as a
+  proportional residual error (`propSd = 0.34` and `0.28`, `Cc ~ prop(propSd)`).
+  No additive residual error component was reported.
+* **No covariates.** The Monolix models contained no covariates; all 28 pigs
+  were 4-month-old animals with a narrow weight range (40 +/- 3 kg).
+* **Derived `Vd` in Table 2.** Table 2 lists `Vd` = 2.5 L (control) and 3.9 L
+  (shock) without RSEs, whereas the sum of typical `V1 + V2` is 2.41 L
+  (0.98 + 1.43 L) and 3.76 L (0.96 + 2.8 L). The small difference reflects
+  summarisation of individual `V1 + V2` estimates across animals; `V1` (`vc`)
+  and `V2` (`vp`) are the primary estimated parameters packaged in `ini()`.
+* **Lung tissue concentrations not modelled.** Lung tissue caspofungin
+  concentrations (`Ct`: median 1.64 ug/g control vs 1.22 ug/g shock, P = 0.001)
+  were measured at a single terminal time point (4 h after euthanasia) and
+  evaluated solely by the tissue-to-plasma ratio `R = (Ct / Cp) x 100` (7.28%
+  vs 7.76%, P = 0.862; Table 1). Lung tissue was not included as a compartment
+  in the authors' two-compartment model.
+* **Observation window.** In vivo sampling terminated at 4 h because the
+  anaesthetised shock preparation did not permit longer follow-up; extrapolation
+  of these parameter estimates beyond 4 h should be treated with caution.
+* **Errata.** No erratum or correction notice was present in the PMC article
+  record (`PMC3334764`, version 1) as of 2026-12-24.

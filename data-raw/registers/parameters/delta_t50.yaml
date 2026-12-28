@@ -1,0 +1,16 @@
+names:
+- delta_t50
+type: bare-pk
+role: Time at which half of [[delta_time_max]] has been reached. Log form `ldelta_t50`,
+  IIV `etaldelta_t50`. Units are the model's time unit.
+source_aliases:
+- alias: T50
+  note: '`T50` -- Cao 2021 Table 1 ''Time of half immune activation'' (days since
+    symptom onset); `T50` in `model_22.txt`.'
+  from: bullet
+example_models: Cao_2021_covid19_ivdm.R
+notes: Named without a `time` infix because `t50` already denotes a time, matching
+  [[cl_t50]] and [[kin_t50]].
+gloss: canonical half-time of a sigmoidal-in-time rise of the infected-cell death
+  rate
+section: Paper-named mechanistic parameters

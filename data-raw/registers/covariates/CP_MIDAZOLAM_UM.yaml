@@ -1,0 +1,19 @@
+names:
+- CP_MIDAZOLAM_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Concentration of midazolam, the CYP3A4 probe substrate, in an in-vitro
+  microsomal incubation, supplied directly as a covariate. The substrate concentration
+  `S` of the 1-hydroxylation velocity used to measure CYP3A4 activity and its inhibition.
+  Nominal (added, total) concentration. Units: equivalent to uM.'
+example_models:
+- Schulz_2022_voriconazole_cypinhibition.R
+- Schulz_2022_voriconazoleNoxide_cypinhibition.R
+- Schulz_2022_hydroxyvoriconazole_cypinhibition.R
+notes: 'Reference: the velocity is 0 at 0. Studied at 0.767-30.7 uM in the inhibition
+  fits (Schulz 2022). Specific scope; midazolam-specific as an in-vitro probe-substrate
+  concentration. Not for an in-vivo midazolam plasma concentration.'
+gloss: canonical for the midazolam concentration in an in-vitro CYP3A4 marker-reaction
+  incubation
+section: Receptor-binding ligand selection and pharmacological-chain inputs

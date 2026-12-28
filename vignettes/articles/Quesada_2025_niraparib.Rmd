@@ -1,0 +1,391 @@
+---
+title: "Niraparib exposure-response in recurrent ovarian cancer (Quesada 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Niraparib exposure-response in recurrent ovarian cancer (Quesada 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Quesada 2025 is the pharmacokinetic-pharmacodynamic substudy of the French
+GINECO NiQoLe phase IV study of niraparib maintenance in platinum-sensitive
+recurrent ovarian cancer. Two concentrations per patient (day 8 and day 90,
+drawn at any time in the dosing interval) were fitted with a population PK
+model, whose individual post hoc parameters gave each patient's predicted
+steady-state trough at day 8 (Cmin,ss). That trough was then related to
+dose-limiting toxicity (DLT), patient-reported adverse events and
+progression-free survival with standard statistical models.
+
+Two models are packaged:
+
+* `Quesada_2025_niraparib`:
+  `r rxode2::rxode(readModelDb("Quesada_2025_niraparib"))$description`
+* `Quesada_2025_niraparib_dlt`:
+  `r rxode2::rxode(readModelDb("Quesada_2025_niraparib_dlt"))$description`
+
+The other exposure-response analyses of the paper (the logistic model of
+early DLT and the Cox model of progression-free survival) are not packaged;
+the reasons are given under *Assumptions and deviations*.
+
+Citation: Quesada S, Puszkiel A, Jouinot A, et al. Exposure-response
+relationship of niraparib in maintenance therapy for recurrent ovarian cancer:
+ancillary analysis of the French GINECO-NiQoLe study. *ESMO Open*.
+2025;10(5):105054.
+[doi:10.1016/j.esmoop.2025.105054](https://doi.org/10.1016/j.esmoop.2025.105054).
+No correction notice was listed for the article in Europe PMC as of
+2026-12-21.
+
+# Population
+
+Forty-nine of the 139 NiQoLe patients took part (Table 1): all women, median
+age 70.5 years (IQR 65.2-74.8), 82% with high-grade serous histology, median
+Cockcroft-Gault eGFR 71.0 mL/min. The starting dose was individualised:
+200 mg once daily for body weight below 77 kg and/or platelets below
+150 G/L (n = 39, 80%), 300 mg once daily otherwise (n = 10). Doses could
+then be reduced in 100 mg steps after toxicity. The DLT analyses used 44
+patients (35 at 200 mg, 9 at 300 mg); five patients followed for less than
+3 months without an early DLT were excluded.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| Structure: one compartment, first-order absorption, linear elimination | -- | Results, Population PK analysis; Supplementary Material S1 |
+| `lka` (fixed) | log(0.85) 1/h | Supplementary Table S2; literature value from the EMA assessment report |
+| `lcl` | log(11.4) L/h (RSE 8.6%) | Supplementary Table S2; Discussion |
+| `lvc` | log(1014) L (RSE 48%) | Supplementary Table S2; Discussion |
+| `etalcl` | 0.33^2 = 0.1089 (omega 0.33 as SD, RSE 18%) | Supplementary Table S2; Results ('IIV ... 33%') |
+| `propSd` | 0.34 (RSE 15%) | Supplementary Table S2 |
+| `ctrough_cut` (fixed) | 686 ng/mL | Results, Exposure-DLT relationship (Q4 of day-8 Cmin,ss) |
+| `bmi_cut` (fixed) | 25 kg/m^2 | Supplementary Table S3 categories |
+| `e_ctrough_cut_haz` | log(8.74) | Supplementary Table S3, multivariate, Q4 vs Q1-Q3 |
+| `e_bmi_cut_haz` | log(0.26) | Supplementary Table S3, multivariate, BMI >= 25 vs < 25 |
+| `e_dose_low_haz` | log(0.89) | Supplementary Table S3, multivariate, 200 vs 300 mg starting dose |
+| `lhr`, `hr` | linear predictor and relative hazard | Methods, Statistical analysis (Cox proportional hazards) |
+
+# Virtual cohort and simulation
+
+The PK model has no covariates, so the cohort is two arms of 200 virtual
+patients each, at the two starting doses, dosed once daily for 90 days.
+Observations are taken over day 1, day 8 (the paper's first sampling day) and
+day 90.
+
+```{r simulate}
+mod_pk <- readModelDb("Quesada_2025_niraparib")
+
+n_per_arm <- 200
+tau <- 24
+n_doses <- 90
+obs_times <- sort(unique(c(
+  seq(0, 24, by = 0.5),
+  seq(168, 192, by = 1),
+  seq((n_doses - 1) * tau, n_doses * tau, by = 1)
+)))
+
+make_arm <- function(dose, id0) {
+  ids <- id0 + seq_len(n_per_arm)
+  doses <- expand.grid(id = ids, time = (seq_len(n_doses) - 1) * tau) |>
+    mutate(evid = 1L, amt = dose, cmt = "depot")
+  obs <- expand.grid(id = ids, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+  bind_rows(doses, obs) |>
+    mutate(treatment = paste(dose, "mg QD"), dose = dose)
+}
+
+events <- bind_rows(make_arm(200, 0), make_arm(300, n_per_arm)) |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20250411)
+sim <- rxode2::rxSolve(mod_pk, events, keep = c("treatment", "dose"),
+                       returnType = "data.frame")
+sim$treatment <- factor(sim$treatment, levels = c("200 mg QD", "300 mg QD"))
+```
+
+```{r profile-plot, fig.cap = "Simulated niraparib concentrations on day 8 (median and 5th-95th percentiles, 200 virtual patients per arm). The dashed line is the 686 ng/mL fourth-quartile threshold of Quesada 2025."}
+sim |>
+  filter(time >= 168, time <= 192) |>
+  group_by(treatment, time) |>
+  summarise(med = median(Cc), lo = quantile(Cc, 0.05),
+            hi = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(time - 168, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 686, linetype = "dashed") +
+  labs(x = "Time after the day-8 dose (h)", y = "Niraparib (ng/mL)",
+       colour = NULL, fill = NULL)
+```
+
+# Typical-value check against the closed form
+
+With between-subject variability removed, the trough before the eighth dose
+must equal the one-compartment oral superposition solution exactly. This
+compares the model with its own parameters, so a tight bound is correct.
+
+```{r closed-form}
+ctrough_closed <- function(dose, cl, v, ka, n, tau) {
+  k <- cl / v
+  a <- dose / v * ka / (ka - k)
+  1000 * a * (exp(-k * tau) * (1 - exp(-n * k * tau)) / (1 - exp(-k * tau)) -
+                exp(-ka * tau) * (1 - exp(-n * ka * tau)) / (1 - exp(-ka * tau)))
+}
+
+ev_typ <- data.frame(
+  id = 1L,
+  time = c(0, 168, 2136),
+  evid = c(1L, 0L, 0L),
+  amt = c(200, 0, 0),
+  ii = c(24, 0, 0),
+  addl = c(89L, 0L, 0L),
+  cmt = c("depot", "central", "central")
+)
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod_pk), ev_typ,
+                       returnType = "data.frame")
+
+closed <- c(
+  ctrough_closed(200, 11.4, 1014, 0.85, n = 7, tau = 24),
+  ctrough_closed(200, 11.4, 1014, 0.85, n = 89, tau = 24)
+)
+check_typ <- data.frame(
+  Landmark = c("Trough before dose 8 (168 h)", "Trough before dose 90 (2136 h)"),
+  `rxSolve (ng/mL)` = typ$Cc,
+  `Closed form (ng/mL)` = closed,
+  check.names = FALSE
+)
+knitr::kable(check_typ, digits = 1,
+             caption = "Typical-value troughs at 200 mg once daily.")
+stopifnot(all(abs(typ$Cc / closed - 1) < 1e-3))
+```
+
+# PKNCA validation
+
+```{r pknca, message = FALSE, warning = FALSE}
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id,
+                             concu = "ng/mL", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id,
+                             doseu = "mg")
+
+intervals <- data.frame(
+  start   = c(0, 168, (n_doses - 1) * tau),
+  end     = c(24, 192, n_doses * tau),
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE,
+  cav     = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals))
+nca_df <- as.data.frame(nca_res) |>
+  mutate(day = case_when(start == 0 ~ "Day 1",
+                         start == 168 ~ "Day 8",
+                         TRUE ~ "Day 90"))
+
+nca_df |>
+  group_by(treatment, day, PPTESTCD) |>
+  summarise(median = stats::median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    Arm = treatment, Interval = day, `Cmax (ng/mL)` = cmax,
+    `Tmax (h)` = tmax, `Cmin (ng/mL)` = cmin,
+    `AUC0-24 (ng*h/mL)` = auclast, `Cav (ng/mL)` = cav
+  ) |>
+  knitr::kable(digits = 1,
+               caption = "Median simulated NCA parameters by arm and dosing interval.")
+```
+
+At steady state the interval average must equal dose / (CL/F x tau) for every
+virtual patient, whatever its draw. That is a check of the solve and of the
+units (mg, L, h to ng/mL):
+
+```{r cav-identity}
+cl_i <- sim |>
+  distinct(id, treatment, dose, cl)
+cav_chk <- nca_df |>
+  filter(day == "Day 90", PPTESTCD == "cav") |>
+  left_join(cl_i, by = c("id", "treatment")) |>
+  mutate(expected = 1000 * dose / (cl * tau),
+         pct_diff = 100 * (PPORRES / expected - 1))
+stopifnot(
+  abs(median(cav_chk$pct_diff)) < 1,
+  quantile(abs(cav_chk$pct_diff), 0.9) < 2
+)
+```
+
+## Comparison against the published day-8 troughs
+
+The paper reports the model-predicted day-8 Cmin,ss by starting dose: median
+427 ng/mL (IQR 365-508) at 200 mg and 746 ng/mL (IQR 470-955) at 300 mg,
+and 438 ng/mL (IQR 365-686) over all 49 patients.
+
+```{r nca-compare}
+sim_d8 <- nca_df |>
+  filter(day == "Day 8", PPTESTCD == "cmin") |>
+  select(treatment, id, cmin = PPORRES)
+
+published <- tibble::tribble(
+  ~treatment,  ~cmin,
+  "200 mg QD", 427,
+  "300 mg QD", 746
+) |>
+  mutate(treatment = factor(treatment, levels = levels(sim$treatment)))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_d8,
+  reference     = published,
+  by            = "treatment",
+  params        = "cmin",
+  units         = c(cmin = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated vs published median day-8 Cmin,ss. * marks rows differing by >20%.")
+```
+
+```{r d8-quartiles}
+d8_q <- sim_d8 |>
+  group_by(treatment) |>
+  summarise(q25 = quantile(cmin, 0.25), median = median(cmin),
+            q75 = quantile(cmin, 0.75), pct_q4 = 100 * mean(cmin >= 686),
+            .groups = "drop")
+d8_q |>
+  mutate(published = c("365 / 427 / 508", "470 / 746 / 955")) |>
+  dplyr::rename(Arm = treatment, `Q25 (ng/mL)` = q25,
+                `Median (ng/mL)` = median, `Q75 (ng/mL)` = q75,
+                `% at or above 686 ng/mL` = pct_q4,
+                `Published Q25 / median / Q75` = published) |>
+  knitr::kable(digits = 0, caption = "Simulated day-8 Cmin,ss quartiles against the published empirical-Bayes summaries.")
+
+# The median of the simulated troughs sits at the typical-value trough,
+# because the trough is monotone in CL/F and V/F carries no IIV.
+typ_d8 <- c(ctrough_closed(200, 11.4, 1014, 0.85, n = 7, tau = 24),
+            ctrough_closed(300, 11.4, 1014, 0.85, n = 7, tau = 24))
+stopifnot(all(abs(d8_q$median / typ_d8 - 1) < 0.10))
+```
+
+The packaged model, with the printed estimates, predicts a median day-8
+trough of about 550 ng/mL at 200 mg, about 30% above the paper's
+427 ng/mL, and about 820 ng/mL at 300 mg, 10% above 746 ng/mL. The paper's values are
+medians of individual Simulx predictions from post hoc parameters, so they
+reflect the 49 patients' own clearances rather than the population
+distribution; a typical CL/F of about 15 L/h would be needed to centre the
+200 mg arm on 427 ng/mL. CL/F = 11.4 L/h is printed twice (Supplementary
+Table S2 and the Discussion), so it is kept as published and not adjusted.
+The upper tail is reproduced better: in a 39:10 mix of the two arms about
+29% of the simulated troughs lie at or above 686 ng/mL, close to the 25%
+implied by the paper's definition of that value as the fourth-quartile
+boundary.
+
+# Time to dose-limiting toxicity (relative hazard)
+
+The Cox model returns only the hazard relative to the reference patient
+(day-8 Cmin,ss below 686 ng/mL, BMI below 25 kg/m^2, 300 mg starting dose).
+Evaluating it over the eight covariate combinations recovers the printed
+hazard ratios and their products:
+
+```{r dlt-grid}
+mod_dlt <- readModelDb("Quesada_2025_niraparib_dlt")
+grid <- expand.grid(CTROUGH = c(500, 800), BMI = c(22, 28), DOSE_LOW = c(0, 1)) |>
+  mutate(id = row_number(), time = 0, evid = 0L)
+hr_grid <- rxode2::rxSolve(mod_dlt, grid, returnType = "data.frame",
+                           keep = c("CTROUGH", "BMI", "DOSE_LOW"))
+expected_hr <- with(grid, 8.74^(CTROUGH >= 686) * 0.26^(BMI >= 25) * 0.89^DOSE_LOW)
+hr_grid |>
+  transmute(`Day-8 Cmin,ss (ng/mL)` = CTROUGH, `BMI (kg/m^2)` = BMI,
+            `Starting dose` = ifelse(DOSE_LOW == 1, "200 mg", "300 mg"),
+            `Relative hazard` = hr) |>
+  knitr::kable(digits = 3, caption = "Relative hazard of a first DLT by covariate combination.")
+stopifnot(all(abs(hr_grid$hr / expected_hr - 1) < 1e-10))
+```
+
+Feeding the simulated day-8 troughs through the Cox model shows how the
+threshold splits the two starting doses. BMI is assigned by arm with the
+Table 1 proportions of BMI >= 25 kg/m^2 (46% at 200 mg, 90% at 300 mg).
+
+```{r dlt-sim, fig.cap = "Relative hazard of a first DLT for the simulated day-8 troughs, by starting dose. The reference (hazard 1) is a patient below 686 ng/mL with BMI below 25 kg/m^2 on 300 mg."}
+set.seed(20250411)
+dlt_in <- sim_d8 |>
+  mutate(DOSE_LOW = as.integer(treatment == "200 mg QD"),
+         p_bmi = ifelse(DOSE_LOW == 1, 18 / 39, 9 / 10),
+         BMI = ifelse(stats::runif(n()) < p_bmi, 28, 22),
+         CTROUGH = cmin, time = 0, evid = 0L)
+dlt_out <- rxode2::rxSolve(mod_dlt, select(dlt_in, id, time, evid, CTROUGH, BMI, DOSE_LOW),
+                           returnType = "data.frame", keep = "CTROUGH") |>
+  left_join(select(dlt_in, id, treatment), by = "id")
+
+ggplot(dlt_out, aes(treatment, hr)) +
+  geom_jitter(width = 0.2, height = 0, alpha = 0.4) +
+  scale_y_log10() +
+  labs(x = NULL, y = "Relative hazard of a first DLT (log scale)")
+```
+
+The paper's Kaplan-Meier estimate of median DLT-free survival was 45 days
+(95% CI 28 days to not reached) above 686 ng/mL versus 198 days (120 days to
+not reached) below it (Figure 2A). These are *published values, not model
+predictions*: the Cox fit has no baseline hazard, so the package model cannot
+produce a survivor function.
+
+# Assumptions and deviations
+
+- **Omega convention.** Monolix reports `omega` as the standard deviation of
+  the random effect, so the CL/F variance is 0.33^2 = 0.1089; the Results
+  describe it as 33% IIV, which agrees.
+- **Day-8 trough miss.** With the printed CL/F and V/F, the simulated median
+  day-8 trough is about 30% above the paper's 427 ng/mL at 200 mg and 10% above
+  746 ng/mL at 300 mg (see the comparison above). The paper's values are
+  medians of post hoc predictions over its own 49 patients; the estimates are
+  shipped as printed and no parameter was adjusted to close the gap.
+- **Day 8 landmark.** The day-8 trough is taken as the concentration just
+  before the eighth daily dose (168 h). The paper calls it steady state;
+  with t1/2 = ln 2 x V/F / (CL/F) = 62 h the model is at about 85% of steady
+  state then.
+- **Hazard ratios.** Supplementary Table S3 reports the multivariate time-to-DLT
+  model as hazard ratios; the Results quote the exposure term as 'OR 8.74',
+  which is the same number from the same Cox model. The table's BMI category
+  (>= 25 kg/m^2) is used rather than the text's '>25'.
+- **Starting dose, not current dose.** The dose term of the Cox model is the
+  starting dose; later reductions are not represented.
+- **Logistic model of early DLT not packaged.** Table 2's multivariate
+  logistic model (day-8 Cmin,ss in Q4: OR 27.92; haemoglobin below 12 g/dL:
+  OR 4.01; starting dose: OR 0.44) has no printed intercept, and the
+  direction of the dose term is not stated (the row's comparison level is
+  300 mg in the univariate column, while the Abstract and Results attribute
+  the OR to 'the 200-mg starting dose'). The maintainers tried to recover the
+  intercept from the logistic score equations over the printed margins
+  (44 patients, 19 early DLTs, 9 of 10 in Q4, 15 of 26 with low
+  haemoglobin), but the joint distribution of the three covariates is not
+  reported and the per-stratum solutions disagreed by about 1 logit, so the
+  model cannot be written down faithfully. The univariate 'odds ratios' of
+  Table 2 equal exp(risk difference) from the printed counts (for example
+  Q4: 90% vs 29% gives exp(0.61) = 1.83), so they are not logistic odds
+  ratios; the continuous multivariate OR of 1.85 per 100 ng/mL is reported
+  without its adjustment coefficients ('data not shown').
+- **Cox model of progression-free survival not packaged.** Its only
+  niraparib term is the starting dose, and in Table 3 the multivariate FIGO
+  and starting-dose rows carry identical values (HR 1.24, 95% CI 0.54-2.85,
+  P = 0.61), so at least one row is a transcription duplicate. Day-8 Cmin,ss
+  was not associated with PFS (HR 1.000 per 100 ng/mL, P = 0.65).
+- **Virtual BMI.** For the DLT illustration, BMI is drawn as 22 or
+  28 kg/m^2 by arm with the Table 1 proportions; only the side of 25 kg/m^2
+  matters to the model.
