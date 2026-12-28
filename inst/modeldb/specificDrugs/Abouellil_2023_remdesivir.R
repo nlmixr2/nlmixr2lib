@@ -113,13 +113,13 @@ Abouellil_2023_remdesivir <- function() {
     # the selected structure visible; simulations are free of residual
     # noise.
     propSd <- fixed(0)
-    label("Proportional residual SD, remdesivir (fraction); magnitude not reported") # Results: proportional error model selected, value not reported
+    label("Proportional residual SD, remdesivir; magnitude not reported (fraction)") # Results: proportional error model selected, value not reported
     addSd_gs704277 <- fixed(0)
-    label("Additive residual SD, GS-704277 (nmol/L); magnitude not reported") # Results: combined error model selected, value not reported
+    label("Additive residual SD, GS-704277; magnitude not reported (nmol/L)") # Results: combined error model selected, value not reported
     propSd_gs704277 <- fixed(0)
-    label("Proportional residual SD, GS-704277 (fraction); magnitude not reported") # Results: combined error model selected, value not reported
+    label("Proportional residual SD, GS-704277; magnitude not reported (fraction)") # Results: combined error model selected, value not reported
     propSd_gs441524 <- fixed(0)
-    label("Proportional residual SD, GS-441524 (fraction); magnitude not reported") # Results: proportional error model selected, value not reported
+    label("Proportional residual SD, GS-441524; magnitude not reported (fraction)") # Results: proportional error model selected, value not reported
   })
 
   model({

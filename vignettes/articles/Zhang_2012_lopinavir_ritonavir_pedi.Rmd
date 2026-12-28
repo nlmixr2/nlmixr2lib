@@ -131,8 +131,11 @@ build_events <- function(cohort, wt, lpv_mgkg, rtv_mgkg, conmed_rif,
                    time = 0, cmt = "depot")
   ev <- rxode2::et(ev, amt = amt_rtv, addl = n_doses - 1L, ii = tau_h,
                    time = 0, cmt = "depot_rtv")
-  ev <- rxode2::et(ev, seq(0, days * 24, by = 0.5), cmt = "Cc")
+  ev <- rxode2::et(ev, seq(0, days * 24, by = 0.5), cmt = "central")
   df <- as.data.frame(ev)
+  # Observations on the lopinavir `central` ODE state; dvid 1 = Cc (the
+  # first of the model's `~` lines), Cc_rtv is returned on the same rows.
+  df$dvid <- ifelse(df$evid == 0L, 1L, NA_integer_)
   df$id <- id_int
   df$WT <- wt
   df$CONMED_RIF <- conmed_rif

@@ -73,11 +73,11 @@ Suri_2019_brentuximab_fn_adc <- function() {
     # Cross-check: the implied G-CSF odds reduction 1 - exp(bG) = 56% lies
     # in the paper's stated '55-81%' reduction.
     # ==================================================================
-    b0_fn        <- -2.849;  label("Logit of febrile neutropenia probability at zero ADC AUC/time without G-CSF (logit)")  # digitised from Suri 2019 Figure 4c; no printed value exists
-    e_auc_fn     <- 0.02504; label("Log-odds of febrile neutropenia per ug*day/mL of ADC AUC/time (logit per ug*day/mL)") # digitised from Suri 2019 Figure 4c; no printed value exists
-    e_conmed_gcsf_fn <- -0.8137; label("Log-odds shift of febrile neutropenia with primary G-CSF prophylaxis (logit)")   # digitised from Suri 2019 Figure 4c; no printed value exists
+    b0_fn        <- -2.849;  label("Logit of febrile neutropenia probability at zero ADC AUC/time without G-CSF (unitless)")  # digitised from Suri 2019 Figure 4c; no printed value exists
+    e_auc_fn     <- 0.02504; label("Log-odds of febrile neutropenia per ug*day/mL of ADC AUC/time (1/(ug*day/mL))") # digitised from Suri 2019 Figure 4c; no printed value exists
+    e_conmed_gcsf_fn <- -0.8137; label("Log-odds shift of febrile neutropenia with primary G-CSF prophylaxis (unitless)")   # digitised from Suri 2019 Figure 4c; no printed value exists
 
-    addSd_prob_febrile_neutropenia <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_febrile_neutropenia <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

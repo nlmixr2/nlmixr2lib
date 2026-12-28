@@ -10,10 +10,10 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     "subpopulations with EC50 = 2.24 ug/mL, while in peripheral blood it multiplies the natural CLL death rate with",
     "EC50 = 0.04 ug/mL and a very large Emax (3465), which is what drives the deep measurable-residual-disease (MRD)",
     "responses the paper simulates. All venetoclax terms vanish at zero venetoclax concentration, so setting",
-    "CONC_VEN_MGL = 0 reduces this model exactly to the ibrutinib monotherapy model. Adds `mrd`, the peripheral-blood",
+    "CONC_VENETOCLAX_MGL = 0 reduces this model exactly to the ibrutinib monotherapy model. Adds `mrd`, the peripheral-blood",
     "MRD percentage (CLL cells as a percentage of total leukocytes), which is the paper's combination-therapy",
     "endpoint. Neither drug has a PK compartment here: ibrutinib enters through the time-varying covariate AUC_IBRU",
-    "and venetoclax through the time-varying covariate CONC_VEN_MGL. Sister model files from the same paper:",
+    "and venetoclax through the time-varying covariate CONC_VENETOCLAX_MGL. Sister model files from the same paper:",
     "modellib('Ibrahim_2025_ibrutinib_cll'), modellib('Ibrahim_2025_ibrutinib_bp')."
   )
   reference <- paste(
@@ -37,9 +37,17 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     "cll_subpop3",
     "cll_bld"
   )
+  paper_specific_parameters <- c(
+    "lkh",
+    "llambda_dec",
+    "lslp2",
+    "lslp3",
+    "pbtk_base"
+  )
+
   units <- list(
     time = "day",
-    dosing = "n/a (no drug-dosing events; ibrutinib and venetoclax exposure enter as the time-varying covariates AUC_IBRU and CONC_VEN_MGL)",
+    dosing = "n/a (no drug-dosing events; ibrutinib and venetoclax exposure enter as the time-varying covariates AUC_IBRU and CONC_VENETOCLAX_MGL)",
     concentration = "leukocyte and lymphocyte counts in 10^9 cells/L; SPD in cm^2; spleen volume in cc; MRD in percent (no output is a drug concentration)"
   )
 
@@ -91,9 +99,9 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
       ),
       source_name = "auc"
     ),
-    CONC_VEN_MGL = list(
+    CONC_VENETOCLAX_MGL = list(
       description = "Venetoclax plasma concentration.",
-      units = "ug/mL (equivalently mg/L)",
+      units = "ug/mL",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -102,11 +110,12 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
         "concentration-time profiles with the two-compartment population PK model of Jones et al.",
         "(AAPS J. 2016;18(5):1192-1202), which is neither reproduced in the paper nor part of nlmixr2lib, so",
         "downstream users must supply the concentrations from that model or from observed data.",
-        "Set CONC_VEN_MGL = 0 for an ibrutinib-monotherapy arm: every venetoclax term vanishes and the model reduces",
+        "Set CONC_VENETOCLAX_MGL = 0 for an ibrutinib-monotherapy arm: every venetoclax term vanishes and the model reduces",
         "exactly to modellib('Ibrahim_2025_ibrutinib_cll'). The dosing schedule the paper simulated was a venetoclax",
         "ramp-up starting after ibrutinib cycle 2 or 3 at 20 mg/day with weekly escalation through 50, 100 and",
         "200 mg/day to a maintenance dose of 400 mg/day (Methods 2.4).",
-        "The two EC50 values are on this scale (0.04 ug/mL in blood, 2.24 ug/mL in tissue; Table S2)."
+        "The two EC50 values are on this scale (0.04 ug/mL in blood, 2.24 ug/mL in tissue; Table S2).",
+        "Units: equivalently mg/L."
       ),
       source_name = "Ct,venetoclax"
     ),
@@ -156,14 +165,14 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
 
     # --- pBtk turnover -------------------------------------------------
     pbtk_base    <- fixed(1)
-    label("Baseline phosphorylated-Btk level (relative quantity; 1 = 100% active)")  # Table 1 'pBtkbaseline (%) = 100 FIX'
+    label("Baseline phosphorylated-Btk level; relative quantity; 1 = 100% active (unitless)")  # Table 1 'pBtkbaseline (%) = 100 FIX'
     lkout_pbtk   <- log(0.524)
     label("Log turnover (elimination) rate constant of pBtk in treatment-naive patients (1/day)")  # Table 1 kout,pBtk,TN = 0.524 (95% CI 0.496-0.554)
     e_rr_kout_pbtk <- log(1.76)
     label("Log fold-change in the pBtk turnover rate constant in relapsed/refractory patients (unitless)")  # Table 1 'R/R effect on kout,pBtk = 1.76' (95% CI 0.631-4.90)
     imax_pbtk    <- fixed(1)
     label("Maximum inhibition of pBtk production by ibrutinib (unitless)")  # Table 1 'IMAX = 1 FIX'
-    liauc50_pbtk <- log(28.4)
+    lauc50_pbtk <- log(28.4)
     label("Log daily AUC(0-24) giving 50% of maximum pBtk-production inhibition (h*ng/mL)")  # Table 1 IAUC50,pBtk = 28.4 (95% CI 20.4-39.5)
 
     # --- CLL cell and biomarker baselines -------------------------------
@@ -178,16 +187,16 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     e_rr_rbase_spd    <- log(1.58)
     label("Log fold-change in baseline SPD in relapsed/refractory patients (unitless)")  # Table 1 'R/R effect on SPDbaseline = 1.58' (95% CI 1.00-2.49)
     lrbase_spleen     <- log(314)
-    label("Log baseline spleen volume (cc)")  # Table 1 SPLEENbaseline = 314 (95% CI 214-463)
+    label("Log baseline spleen volume (mL)")  # Table 1 SPLEENbaseline = 314 (95% CI 214-463)
     lleuknrm_tn       <- log(37.3)
     label("Log normal (non-leukaemic) leukocyte number in peripheral blood, treatment-naive patients (10^9 cells)")  # Table 1 LEUKnrm,TN = 37.3 (95% CI 32.6-42.6)
     lleuknrm_rr       <- log(19.9)
     label("Log normal (non-leukaemic) leukocyte number in peripheral blood, relapsed/refractory patients (10^9 cells)")  # Table 1 LEUKnrm,R/R = 19.9 (95% CI 14-28.3)
     lspdnrm           <- log(2.70)
     label("Log normal (non-leukaemic) lymph-node size (cm^2)")  # Table 1 SPDnrm = 2.70 (95% CI 1.98-3.67)
-    lspleennrm        <- log(252)
-    label("Log normal (non-leukaemic) spleen volume (cc)")  # Table 1 SPLEENnrm = 252 (95% CI 200-317)
-    vbld              <- fixed(5)
+    lv_spleen_normal        <- log(252)
+    label("Log normal (non-leukaemic) spleen volume (mL)")  # Table 1 SPLEENnrm = 252 (95% CI 200-317)
+    v_blood              <- fixed(5)
     label("Blood volume used to convert peripheral-blood cell numbers to counts per litre (L)")  # Table 1 'Vbld (L) = 5 FIX'
     logit_flymphocyte <- log(0.310 / (1 - 0.310))
     label("Logit of the fraction of the normal lymphocyte count relative to the normal leukocyte count (unitless)")  # Table 1 f_lymphocyte = 0.310 (95% CI 0.253-0.374)
@@ -213,7 +222,7 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     label("Log slope of the ibrutinib stimulatory effect on detachment of cll_subpop2 from stroma (unitless)")  # Table 1 slp3 = 0.140 (95% CI 0.106-0.183)
 
     # --- subpopulation fractions (logit scale) --------------------------
-    logit_f1 <- log(0.483 / (1 - 0.483))
+    logitf_slow_detaching <- log(0.483 / (1 - 0.483))
     label("Logit of f1, the fraction of stroma-attached CLL cells that belong to the slow-detaching second subpopulation (unitless)")  # Table 1 f1 = 0.483 (95% CI 0.444-0.522)
     logit_f2 <- log(0.246 / (1 - 0.246))
     label("Logit of f2, the fraction of CLLtiss,baseline that belongs to the released third subpopulation (unitless)")  # Table 1 f2 = 0.246 (95% CI 0.202-0.297)
@@ -269,12 +278,12 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     etalrbase_spleen    ~ 0.78300    # Table 1 SPLEENbaseline CV% = 109 -> ln(1 + 1.09^2)
     etalleuknrm_tn      ~ 0.115556   # Table 1 LEUKnrm,TN CV% = 35 -> ln(1 + 0.35^2)
     etalleuknrm_rr      ~ 0.417684   # Table 1 LEUKnrm,R/R CV% = 72 -> ln(1 + 0.72^2)
-    etalspleennrm       ~ 0.316354   # Table 1 SPLEENnrm CV% = 61 -> ln(1 + 0.61^2)
-    etalogit_f1         ~ 2.74188    # Table 1 f1 CV% = 381 -> ln(1 + 3.81^2)
+    etalv_spleen_normal       ~ 0.316354   # Table 1 SPLEENnrm CV% = 61 -> ln(1 + 0.61^2)
+    etalogitf_slow_detaching         ~ 2.74188    # Table 1 f1 CV% = 381 -> ln(1 + 3.81^2)
     etalogit_f2         ~ 1.09463    # Table 1 f2 CV% = 141 -> ln(1 + 1.41^2)
     etalkp              ~ 0.75308    # Table 1 kp CV% = 106 -> ln(1 + 1.06^2)
     etalkh              ~ 3.72440    # Table 1 kh CV% = 636 -> ln(1 + 6.36^2)
-    etaliauc50_pbtk     ~ 2.99621    # Table 1 IAUC50,pBtk CV% = 436 -> ln(1 + 4.36^2)
+    etalauc50_pbtk     ~ 2.99621    # Table 1 IAUC50,pBtk CV% = 436 -> ln(1 + 4.36^2)
     etalkd_tiss         ~ 1.64131    # Table 1 kd,tiss CV% = 204 -> ln(1 + 2.04^2)
     etallambda_dec      ~ 1.20639    # Table 1 lambda_dec CV% = 153 -> ln(1 + 1.53^2)
     etalspdnrm_rad      ~ 0.63313    # Table 1 footnote d inter-radiologist variability in SPDnrm = 94% -> ln(1 + 0.94^2)
@@ -284,13 +293,13 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
 
     # --- residual error --------------------------------------------------
     expSd_leukocyte    <- 0.20
-    label("Log-scale (log-normal) residual error SD for leukocyte count (unitless on the log scale)")  # Table 1 'RUV leukocyte count (%) = 20'
+    label("Log-scale (log-normal) residual error SD for leukocyte count; unitless on the log scale (unitless)")  # Table 1 'RUV leukocyte count (%) = 20'
     expSd_lymphocyte   <- 0.21
-    label("Log-scale (log-normal) residual error SD for lymphocyte count (unitless on the log scale)")  # Table 1 'RUV lymphocyte count (%) = 21'
+    label("Log-scale (log-normal) residual error SD for lymphocyte count; unitless on the log scale (unitless)")  # Table 1 'RUV lymphocyte count (%) = 21'
     expSd_tumorSpd     <- 0.27
-    label("Log-scale (log-normal) residual error SD for total SPD (unitless on the log scale)")  # Table 1 'RUV SPD (%) = 27'
+    label("Log-scale (log-normal) residual error SD for total SPD; unitless on the log scale (unitless)")  # Table 1 'RUV SPD (%) = 27'
     expSd_spleenVolume <- 0.13
-    label("Log-scale (log-normal) residual error SD for spleen volume (unitless on the log scale)")  # Table 1 'RUV spleen volume (%) = 13'
+    label("Log-scale (log-normal) residual error SD for spleen volume; unitless on the log scale (unitless)")  # Table 1 'RUV spleen volume (%) = 13'
   })
 
   model({
@@ -305,7 +314,7 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
 
     clltiss0   <- exp(lrbase_clltiss + etalrbase_clltiss)
     spleenbase <- exp(lrbase_spleen + etalrbase_spleen)
-    spleennrm  <- exp(lspleennrm + etalspleennrm)
+    v_spleen_normal  <- exp(lv_spleen_normal + etalv_spleen_normal)
     leuknrm_tn <- exp(lleuknrm_tn + etalleuknrm_tn)
     leuknrm_rr <- exp(lleuknrm_rr + etalleuknrm_rr)
     # Two random effects applied as a product of exponentials: rxode2
@@ -322,13 +331,13 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     # two bare population parameters in one expression. Arithmetic unchanged.
     kout_pbtk_tn <- exp(lkout_pbtk + etalkout_pbtk)
     kout_pbtk_rr <- exp((lkout_pbtk + e_rr_kout_pbtk) + etalkout_pbtk)
-    iauc50_pbtk  <- exp(liauc50_pbtk + etaliauc50_pbtk)
+    iauc50_pbtk  <- exp(lauc50_pbtk + etalauc50_pbtk)
     lambda_dec   <- exp(llambda_dec + etallambda_dec)
 
     kd_bld_tn <- exp(lkd_bld + etalrbase_clltiss * sc_kdb)
     kd_bld_rr <- exp((lkd_bld + e_rr_kd_bld) + etalrbase_clltiss * sc_kdb)
 
-    odds_f1 <- exp(logit_f1 + etalogit_f1)
+    odds_f1 <- exp(logitf_slow_detaching + etalogitf_slow_detaching)
     f1      <- odds_f1 / (1 + odds_f1)
     odds_f2 <- exp(logit_f2 + etalogit_f2)
     f2      <- odds_f2 / (1 + odds_f2)
@@ -366,12 +375,12 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     # ------------------------------------------------------------------
     # 4. Venetoclax effects (Table S2 footnote a). Both site-specific
     #    terms are scaled by kd,bld, so they inherit its TN/RR covariate.
-    #    Each vanishes at CONC_VEN_MGL = 0, and the blood term collapses to
+    #    Each vanishes at CONC_VENETOCLAX_MGL = 0, and the blood term collapses to
     #    kd_bld itself, so the whole model reduces to the ibrutinib
     #    monotherapy model when venetoclax is absent.
     # ------------------------------------------------------------------
-    ven_sat_tiss <- CONC_VEN_MGL / (ec50_ven_tiss + CONC_VEN_MGL)
-    ven_sat_bld  <- CONC_VEN_MGL / (ec50_ven_bld + CONC_VEN_MGL)
+    ven_sat_tiss <- CONC_VENETOCLAX_MGL / (ec50_ven_tiss + CONC_VENETOCLAX_MGL)
+    ven_sat_bld  <- CONC_VENETOCLAX_MGL / (ec50_ven_bld + CONC_VENETOCLAX_MGL)
 
     # additional death rate constant on the tissue subpopulations
     ven_kill_tiss12 <- kd_bld * emax_ven_tiss12 * ven_sat_tiss
@@ -415,9 +424,9 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     cll_tiss_total <- cll_subpop1 + cll_subpop2 + cll_subpop3
 
     tumorSpd     <- cll_tiss_total * (spdbase / clltiss0) + spdnrm
-    spleenVolume <- cll_tiss_total * (spleenbase / clltiss0) + spleennrm
-    leukocyte    <- (cll_bld + leuknrm) / vbld
-    lymphocyte   <- (cll_bld + leuknrm * f_lymphocyte) / vbld
+    spleenVolume <- cll_tiss_total * (spleenbase / clltiss0) + v_spleen_normal
+    leukocyte    <- (cll_bld + leuknrm) / v_blood
+    lymphocyte   <- (cll_bld + leuknrm * f_lymphocyte) / v_blood
 
     totalCll     <- cll_bld + cll_tiss_total
     btkOccupancy <- (pbtk_base - pbtk) * 100

@@ -111,14 +111,14 @@ naming its source location. Collected here for review:
 | `e_cyp3a4_ind_strong_cl` | log(2.01) | Table 1, "Strong CYP3A4 inducer on CL/F" (see Errata) |
 | `e_oatp1b_inh_fdepot` | log(1.64) | Table 1, "OATP1B1/1B3 inhibitor on relative bioavailability" |
 | `etalcl`, `etalvc`, `etalktr`, `etalka` | 0.650^2, 0.476^2, 0.910^2, 0.532^2 | Table 1, "Interindividual variability" (omega SD scale; see Errata) |
-| `propSdPh3`, `propSdPh12`, `addSdPh12` | 0.584, 0.343, 1.47 ng/mL | Table 1, momelotinib "Residual error" block |
+| `propSd_Cc_phase3`, `propSd_Cc_phase12`, `addSd_Cc_phase12` | 0.584, 0.343, 1.47 ng/mL | Table 1, momelotinib "Residual error" block |
 | `lcl_m21`, `lvc_m21`, `lvp_m21`, `lq_m21` | 24.9 L/h, 2.77 L, 45.7 L, 8.84 L/h | Table 1, M21 "Typical values" |
 | `logitfm` | logit(0.640) | Methods, "Fmet ... fixed at 0.64"; Table 1 footnote |
 | `e_clmmb_cl_m21` | 0.481 | Table 1, "CL/F of momelotinib on CLm/F" |
 | `e_crcl_base_cl_m21` | 0.418 | Table 1, "CrCL at baseline on CLm/F" |
 | `e_hepimp_*_fm` | -0.359, -0.679, -1.84 | Table 1, "... on fraction metabolized (logit scale)" |
 | `etalcl_m21`, `etalvc_m21` | 0.371^2, 2.39^2 | Table 1, M21 "Interindividual variability" |
-| `propSdPh3_m21`, `propSdPh12_m21`, `addSdPh12_m21` | 0.517, 0.337, 1.86 ng/mL | Table 1 (Continued), M21 "Residual error" |
+| `propSd_m21_phase3`, `propSd_m21_phase12`, `addSd_m21_phase12` | 0.517, 0.337, 1.86 ng/mL | Table 1 (Continued), M21 "Residual error" |
 | Six-transit + k~a~ absorption topology | n/a | Supplemental Table S3, run `mmb-2cmt-erlang6-ka-altv` |
 | Phase III vs phase I/II residual split | n/a | Supplemental Table S3, run `...-errph3`; Table 1 residual rows |
 | `tam = Cc + 0.4 * Cc_m21` | R~p~ = 0.4 | Simulations; potency from Zheng 2018 (doi:10.1124/dmd.117.078899) |
@@ -164,20 +164,17 @@ add_covariates <- function(df, covariates) {
 
 # Build a dosing + observation event table for `n` subjects.
 #
-# Observation rows carry cmt = "Cc". This model declares TWO endpoints
-# (Cc and Cc_m21), and rxode2 requires observation records of a
-# multiple-endpoint model to name an endpoint rather than an ODE state --
-# observing cmt = "central" errors out. Cc and Cc_m21 already occupy
-# compartment slots 12 and 13 by virtue of their residual-error
-# declarations, so naming Cc here injects nothing and leaves the eleven
-# ODE states in slots 1-11 untouched. rxSolve returns every model
-# variable (Cc, Cc_m21, tam) at each observation row regardless.
+# Observation rows sit on the ODE state `central`. This model declares TWO
+# endpoints (Cc and Cc_m21), so each observation row also carries
+# dvid = 1L to pick the Cc endpoint; without a dvid, rxode2 rejects an
+# observation on an ODE state of a multiple-endpoint model. rxSolve returns
+# every model variable (Cc, Cc_m21, tam) at each observation row regardless.
 make_events <- function(n, covariates, scenario = "reference", id_offset = 0L) {
   ids <- id_offset + seq_len(n)
   doses <- tidyr::expand_grid(id = ids, time = seq(0, last_dose, by = tau)) |>
     dplyr::mutate(evid = 1L, amt = dose_amt, cmt = "depot")
   obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
-    dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc")
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
   dplyr::bind_rows(doses, obs) |>
     dplyr::arrange(id, time, dplyr::desc(evid)) |>
     dplyr::mutate(scenario = scenario) |>

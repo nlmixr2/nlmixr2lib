@@ -107,7 +107,7 @@ Every `ini()` value carries an in-file comment naming its source location in
 | `lvp` (Vp)           | 1.74 L | Table 3, "Peripheral volume of distribution, Vp (L)" |
 | `lka` (Ka)           | 0.0126 1/h | Table 3, "Absorption rate constant, Ka (h-1)" |
 | `logitfdepot` (F1)   | 56.6% | Table 3, "Subcutaneous bioavailability, F (%)"; logit scale per `$PK` |
-| `lrbase` (R0)        | 1.84 nM | Table 3, "Baseline receptor level, R0 (nM)" |
+| `lrbase_target` (R0)        | 1.84 nM | Table 3, "Baseline receptor level, R0 (nM)" |
 | `lkdeg` (Kdeg)       | 0.097 1/h | Table 3, "Receptor degradation rate constant, Kdeg (h-1)" |
 | `lkss` (Kss)         | 0.0296 nM | Table 3, "Quasi steady-state rate constant, Kss (nM)" |
 | `lkint` (Kint)       | 0.000141 1/h | Table 3, "Complex elimination rate constant Kint (h-1)" |
@@ -118,7 +118,7 @@ Every `ini()` value carries an in-file comment naming its source location in
 | `etalvc`             | CV 18.1% | Table 3, "Between subject variability for Vc (CV%)" |
 | `etalcl`             | CV 24.9% | Table 3, "Between subject variability for CL (CV%)" |
 | `etalq`              | CV 91.6% | Table 3, "Between subject variability for Q (CV%)" |
-| `etalrbase`          | CV 42.8% | Table 3, "Between subject variability for R0 (CV%)" |
+| `etalrbase_target`          | CV 42.8% | Table 3, "Between subject variability for R0 (CV%)" |
 | `etalka`             | CV 51.1% | Table 3, "Between subject variability for Ka (CV%)" |
 | `etalogitfdepot`     | CV 42.1% | Table 3, "Between subject variability for F1 (CV%)" |
 | `etalvp`             | fixed 0 | Section 3.2; Supporting Information `$OMEGA`, `0 FIX ; ETA_VP` |
@@ -534,7 +534,7 @@ Under the QSS approximation the free receptor concentration is
 
 ```{r figure-s6, fig.height = 4}
 q4w_doses <- c(120, 360, 540)
-r0 <- exp(ui$theta[["lrbase"]])
+r0 <- exp(ui$theta[["lrbase_target"]])
 
 s6 <- dplyr::bind_rows(lapply(q4w_doses, function(dose) {
   ev <- rxode2::et(amt = dose, ii = WEEK * 4, until = WEEK * 12, cmt = "depot") |>

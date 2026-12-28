@@ -45,6 +45,8 @@ Osborne_2025_lidocaine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkaag")
+
   compartmentData <- list(
     depot_ip = list(analyte = "lidocaine", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "lidocaine unbound", units = "mg", specimen = "plasma", verified = TRUE),
@@ -71,29 +73,29 @@ Osborne_2025_lidocaine <- function() {
   ini({
     # Unbound lidocaine PK, standardised to 70 kg. Values from supplementary
     # model code 1 $THETA (final estimates; they match Table 2).
-    ltabs <- log(0.543); label("Intraperitoneal absorption half-life (h)") # Code 1 POP_TABS_IP = 0.543; Table 2 t1/2abs = 0.54 h
+    lthalf_abs <- log(0.543); label("Intraperitoneal absorption half-life (h)") # Code 1 POP_TABS_IP = 0.543; Table 2 t1/2abs = 0.54 h
     lfdepot <- log(0.664); label("Fraction of the intraperitoneal dose reaching plasma (fraction)") # Code 1 POP_FFPM = 0.664; Table 2 F = 0.66
-    lcl <- log(121); label("Unbound clearance (L/h/70 kg)") # Table 2 CLU = 121 L/h/70 kg
-    lvc <- log(103); label("Central volume of unbound lidocaine (L/70 kg)") # Table 2 V1 = 103 L/70 kg
-    lq <- log(195); label("Intercompartmental clearance (L/h/70 kg)") # Table 2 Q = 195 L/h/70 kg
-    lvp <- log(555); label("Peripheral volume of unbound lidocaine (L/70 kg)") # Table 2 V2 = 555 L/70 kg
-    lvip <- fixed(log(0.1)); label("Volume of the intraperitoneal compartment (L/70 kg)") # Table 2 VIP = 0.1 L/70 kg, held constant (Methods)
+    lcl <- log(121); label("Unbound clearance; for a 70 kg reference (L/h)") # Table 2 CLU = 121 L/h/70 kg
+    lvc <- log(103); label("Central volume of unbound lidocaine; for a 70 kg reference (L)") # Table 2 V1 = 103 L/70 kg
+    lq <- log(195); label("Intercompartmental clearance; for a 70 kg reference (L/h)") # Table 2 Q = 195 L/h/70 kg
+    lvp <- log(555); label("Peripheral volume of unbound lidocaine; for a 70 kg reference (L)") # Table 2 V2 = 555 L/70 kg
+    lv_intraperitoneal <- fixed(log(0.1)); label("Volume of the intraperitoneal compartment; for a 70 kg reference (L)") # Table 2 VIP = 0.1 L/70 kg, held constant (Methods)
     e_wt_cl <- fixed(0.75); label("Allometric exponent on clearances and AAG production (unitless)") # Supplementary Methods 1 Eq. 11; code 1 FSZCL
     e_wt_vc <- fixed(1); label("Allometric exponent on volumes (unitless)") # Supplementary Methods 1; code 1 FSZV
     e_wt_tabs <- fixed(0.25); label("Allometric exponent on the absorption half-life (unitless)") # Code 1 FSZT = FSZV^0.25
 
     # AAG turnover and lidocaine binding (Table 2 'AAG model' / 'Total binding model')
-    lkin_aag <- log(0.0579); label("AAG production rate (umol/h/70 kg)") # Code 1 POP_RATEIN = 0.0579; Table 2 RATEIN_AAG = 0.058
-    lcl_aag <- log(0.00627); label("AAG clearance (L/h/70 kg)") # Table 2 CL_AAG = 0.00627 (code 1 initial 0.0063)
-    lvc_aag <- fixed(log(3.5)); label("Plasma volume for AAG (L/70 kg)") # Table 2 V_AAG = 3.5 L/70 kg, held constant (code 1: plasma volume of a 70 kg male)
+    lkin_aag <- log(0.0579); label("AAG production rate; for a 70 kg reference (umol/h)") # Code 1 POP_RATEIN = 0.0579; Table 2 RATEIN_AAG = 0.058
+    lcl_aag <- log(0.00627); label("AAG clearance; for a 70 kg reference (L/h)") # Table 2 CL_AAG = 0.00627 (code 1 initial 0.0063)
+    lvc_aag <- fixed(log(3.5)); label("Plasma volume for AAG; for a 70 kg reference (L)") # Table 2 V_AAG = 3.5 L/70 kg, held constant (code 1: plasma volume of a 70 kg male)
     lthalf_stim <- log(34.64); label("Half-life of the surgical stimulus on AAG synthesis (h)") # Table 2 t1/2 = 34.64 h
     lslope_stim <- log(11.9); label("Slope of AAG synthesis on the surgical stimulus (unitless)") # Code 1 POPSLOPE = 11.9; Table 2 Slope = 12
     lkaag <- log(2.98); label("Lidocaine-AAG dissociation constant KD (umol/L)") # Table 2 KD = 2.98 umol/L
-    ltm50_kin_aag <- fixed(log(32)); label("Postmenstrual age at 50% maturation of AAG production (weeks)") # Code 1 POPPMA50 = 32 weeks, held constant
+    ltm50_kin_aag <- fixed(log(32)); label("Postmenstrual age at 50% maturation of AAG production (week)") # Code 1 POPPMA50 = 32 weeks, held constant
     lhill_kin_aag <- fixed(log(8.94)); label("Hill coefficient of AAG production maturation (unitless)") # Code 1 POPHILL = 8.94, held constant
 
     # Pain-score PD (Table 3; supplementary model code 2)
-    le0 <- fixed(log(10)); label("Baseline pain score without analgesia (VAS cm)") # Table 3 E0 = 10.0 VAS cm, held constant
+    le0 <- fixed(log(10)); label("Baseline pain score without analgesia; VAS (cm)") # Table 3 E0 = 10.0 VAS cm, held constant
     lec50 <- fixed(log(0.206)); label("Unbound lidocaine concentration at half-maximal effect (mg/L)") # Code 2 POP_C50 = 0.206; Table 3 C50 = 0.21 mg/L, taken from the literature
     logitemax <- logit(0.593); label("Maximal fractional drug reduction of the pain score, logit scale (unitless)") # Code 2 POP_EMAX = 0.593; Table 3 Emax = 0.59
     lhill <- log(4); label("Hill coefficient of the lidocaine effect (unitless)") # Table 3 HILL = 4
@@ -104,7 +106,7 @@ Osborne_2025_lidocaine <- function() {
     # IIV. Table 2 / 3 %PPV = sqrt(omega) * 100. The BLOCK(5) carries FIX on its
     # last element in code 1, which in NONMEM holds the whole block constant.
     # Order: TABS, CLU, VU, Q, V2.
-    etaltabs + etalcl + etalvc + etalq + etalvp ~ fixed(c(
+    etalthalf_abs + etalcl + etalvc + etalq + etalvp ~ fixed(c(
       0.385,
       -0.11, 0.058,
       -0.197, 0.00722, 0.195,
@@ -126,7 +128,7 @@ Osborne_2025_lidocaine <- function() {
     addSd_Cunbound <- 0.0304; label("Additive residual SD, unbound lidocaine (mg/L)") # Code 1 SD_LUN = 0.0304; Table 2 Erradd,LUB = 0.03
     propSd_aag <- sqrt(0.0372); label("Proportional residual SD, AAG (fraction)") # Code 1 SIGMA ERRCV = 0.0372 (variance); SD = 0.1929
     propSd_score <- 0.462; label("Proportional residual SD, pain score (fraction)") # Code 2 CV_PDE = 0.462 (Table 3 Errprop,PD 68% = sqrt(0.462))
-    addSd_score <- 0.127; label("Additive residual SD, pain score (VAS cm)") # Code 2 SD_PDE = 0.127; Table 3 Erradd,PD = 0.13
+    addSd_score <- 0.127; label("Additive residual SD, pain score; VAS (cm)") # Code 2 SD_PDE = 0.127; Table 3 Erradd,PD = 0.13
   })
 
   model({
@@ -139,14 +141,14 @@ Osborne_2025_lidocaine <- function() {
     fmat <- PAGE^hill_kin_aag / (PAGE^hill_kin_aag + tm50_kin_aag^hill_kin_aag)
 
     # Unbound lidocaine PK
-    tabs <- exp(ltabs + etaltabs) * fsz_t
+    tabs <- exp(lthalf_abs + etalthalf_abs) * fsz_t
     ka <- log(2) / tabs
     fdepot <- exp(lfdepot)
     cl <- exp(lcl + etalcl) * fsz_cl
     vc <- exp(lvc + etalvc) * fsz_v
     q <- exp(lq + etalq) * fsz_cl
     vp <- exp(lvp + etalvp) * fsz_v
-    vip <- exp(lvip) * fsz_v
+    v_intraperitoneal <- exp(lv_intraperitoneal) * fsz_v
 
     kel <- cl / vc
     k12 <- q / vc
@@ -172,7 +174,7 @@ Osborne_2025_lidocaine <- function() {
     aag(0) <- kin_aag / cl_aag
 
     Cunbound <- central / vc
-    Cip <- depot_ip / vip
+    Cip <- depot_ip / v_intraperitoneal
     fu <- 1 / (1 + aag / kaag)
     Cc <- Cunbound / fu
 

@@ -145,7 +145,7 @@ Sundell_2025_balcinrenone_QTcF <- function() {
     # Table S1 'theta1 (active arm)' = 0.359 (95% CI -1.648, 2.366), reference 'Placebo arm'
 
     slope <- -0.003
-    label("Concentration-DeltaQTcF slope theta2 (ms per umol/L)")
+    label("Concentration-DeltaQTcF slope theta2 (ms/(umol/L))")
     # Table S1 'theta2 (slope concentration)' = -0.003 (95% CI -0.181, 0.176); Abstract 'ms/umol/L'
 
     # Nominal-time intercept shifts theta3 against the 'Time = 0' reference.
@@ -198,7 +198,7 @@ Sundell_2025_balcinrenone_QTcF <- function() {
     # Table S1 'theta3 (time = 48)' = -2.128 (95% CI -3.920, -0.336)
 
     e_qtc_bl_e0 <- -0.052
-    label("Effect of centered baseline QTcF on the intercept, theta4 (ms per ms)")
+    label("Effect of centered baseline QTcF on the intercept, theta4 (ms/ms)")
     # Table S1 'theta4 (BQTcF-mean BQTcF)' = -0.052 (95% CI -0.108, 0.003)
 
     # Random effects h0_i (intercept) and h2_i (slope) with an unstructured
@@ -211,7 +211,7 @@ Sundell_2025_balcinrenone_QTcF <- function() {
     etaslope ~ fixed(0)
 
     addSd <- fixed(0)
-    label("Additive residual error SD on DeltaQTcF (ms; zero because the source does not report it)")
+    label("Additive residual error SD on DeltaQTcF; zero because the source does not report it (ms)")
   })
 
   model({

@@ -157,7 +157,7 @@ Wu_2022_treprostinil <- function() {
     # Central volume. Table 3: 'Vss (L/kg) predicted' = 0.42. At the
     # 70 kg reference weight: 0.42 L/kg * 70 kg = 29.4 L.
     lvc <- fixed(log(29.4))
-    label("Central compartment volume vc (L) at the 70 kg reference weight")
+    label("Central compartment volume vc at the 70 kg reference weight (L)")
 
     # Renal arm of clearance. Table 4: 'CL R (L/h)' = 0.9; section 2.2:
     # renal clearance assumed to be 2% of the total in vivo clearance
@@ -172,7 +172,7 @@ Wu_2022_treprostinil <- function() {
     # reproduce: 43 - 0.9 = 42.1 L/h. It lumps the CYP2C8 and CYP2C9
     # hepatic arms, biliary clearance and the 2.6 L/h additional systemic
     # clearance of Table 4.
-    lcl_nonren <- fixed(log(42.1))
+    lcl_nonrenal <- fixed(log(42.1))
     label("Non-renal plasma clearance CL_nonren (L/h)")
 
     # Wu 2022 is a PBPK simulation analysis, not a population-PK fit. It
@@ -181,7 +181,7 @@ Wu_2022_treprostinil <- function() {
     # fixed at zero, which makes this a deterministic typical-value
     # simulation model.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({
@@ -192,8 +192,8 @@ Wu_2022_treprostinil <- function() {
     # ------------------------------------------------------------------
     vc         <- exp(lvc)
     cl_renal   <- exp(lcl_renal)
-    cl_nonren  <- exp(lcl_nonren)
-    cl         <- cl_renal + cl_nonren
+    cl_nonrenal  <- exp(lcl_nonrenal)
+    cl         <- cl_renal + cl_nonrenal
 
     # ------------------------------------------------------------------
     # 2. Micro-constant for elimination.

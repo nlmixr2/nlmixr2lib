@@ -3,6 +3,7 @@ Zhao_2025_nivolumab <- function() {
   reference <- "Zhao Y, Vezina H, Hu Z, Kondic A, Zhu L, Roy A. Model-informed drug development of subcutaneous nivolumab: comparison of pharmacokinetic analysis methodologies using clinical trial simulation. CPT Pharmacometrics Syst Pharmacol. 2025;14(12):2107-2117. doi:10.1002/psp4.70120"
   vignette <- "Zhao_2025_nivolumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. verified = TRUE because the source control streams
@@ -183,8 +184,8 @@ Zhao_2025_nivolumab <- function() {
     # 26.1 percent reduction. T50 is reported in hours and converted to days
     # (/ 24); the ratio t^HILL / (T50^HILL + t^HILL) is unit-invariant provided
     # t and T50 share a unit.
-    cl_time_max  <- -0.303;     label("Maximal fractional change in CL, Emax_REF (unitless, log scale)")                # Table S2: Emax_REF = -0.303
-    cl_t50       <-  1.40e3 / 24; label("Time at which the change in CL is 50%% of Emax (days)")                        # Table S2: T50 = 1.40e3 h; / 24 = 58.33 days
+    cl_time_max  <- -0.303;     label("Maximal fractional change in CL, Emax_REF; log scale (unitless)")                # Table S2: Emax_REF = -0.303
+    cl_t50       <-  1.40e3 / 24; label("Time at which the change in CL is 50%% of Emax (day)")                        # Table S2: T50 = 1.40e3 h; / 24 = 58.33 days
     cl_time_hill <-  2.82;      label("Hill / sigmoidicity exponent of time on CL (unitless)")                          # Table S2: HILL = 2.82
 
     # Inter-individual variability (Table S2 'Random effects'). Reported as

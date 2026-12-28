@@ -211,17 +211,17 @@ build_events <- function(subj) {
     DOSE = dose_mg
   )
 
-  # Two observation rows per time per subject (Cc and Occ), since the model
-  # has two outputs. rxSolve emits the full state in wide form for each row;
-  # using cmt = "Cc" or "Occ" tells rxode2 which residual-error layer that
-  # row would be evaluated under during a fit, but in simulation mode both
-  # output columns are populated identically at every row.
+  # One observation row per time per subject, on the ODE state `central`
+  # with dvid = 1 (the Cc endpoint; the model has two, Cc and Occ). dvid
+  # tells rxode2 which residual-error layer the row is evaluated under; in
+  # simulation mode both output columns are populated at every row.
   obs <- tibble(
     id   = subj$id,
     time = obs_times,
     amt  = NA_real_,
     evid = 0L,
-    cmt  = "Cc",
+    cmt  = "central",
+    dvid = 1L,
     DOSE = dose_mg
   )
 
@@ -232,7 +232,7 @@ d_sim <- pop |>
   split(seq_len(nrow(pop))) |>
   lapply(build_events) |>
   bind_rows() |>
-  select(id, time, amt, evid, cmt, DOSE)
+  select(id, time, amt, evid, cmt, dvid, DOSE)
 
 stopifnot(sum(d_sim$evid == 1L) > 0)
 nrow(d_sim)

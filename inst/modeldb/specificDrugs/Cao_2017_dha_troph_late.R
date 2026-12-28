@@ -79,7 +79,7 @@ Cao_2017_dha_troph_late <- function() {
     # Stage-specific NLME estimates -- LATE TROPHOZOITE stage (Cao 2017 Table 1).
     # =====================================================================
 
-    lambda <- fixed(2.0906)
+    k_stress_accumulation <- fixed(2.0906)
     label("Stress accumulation rate lambda (1/h)")
     # Cao 2017 Table 1, Late trophozoite stage: lambda = 2.0906 /h
     # (SE 0.2909; model-based 95% CI 1.5203-2.6608). Half-life of the
@@ -102,15 +102,15 @@ Cao_2017_dha_troph_late <- function() {
     # per eq 8.
 
     hill <- fixed(1.7892)
-    label("Hill coefficient (paper symbol gamma; unitless; across stages)")
+    label("Hill coefficient; paper symbol gamma; across stages (unitless)")
     # Cao 2017 Table 1 footnote a: fixed at 1.7892.
 
-    Cstar <- fixed(0.1)
+    cstar <- fixed(0.1)
     label("Drug-concentration threshold for stress accumulation C* (nM)")
     # Cao 2017 Fig 6 legend: C* = 0.1 nM.
 
     kdrug_pulse <- fixed(log(2) / 8)
-    label("DHA elimination rate during a drug pulse (1/h); default in vitro t1/2 = 8 h")
+    label("DHA elimination rate during a drug pulse; default in vitro t1/2 = 8 h (1/h)")
     # Cao 2017 page 5: in vitro DHA half-life ~8 h (reference 21).
     # Override to log(2)/0.9 ~ 0.770 /h for in vivo simulation (eq 18).
 
@@ -119,7 +119,7 @@ Cao_2017_dha_troph_late <- function() {
     # Fast first-order approximation of the paper's instantaneous reset.
 
     tend_pulse <- fixed(6)
-    label("End time of in vitro DHA pulse (h); user-overridable")
+    label("End time of in vitro DHA pulse; user-overridable (h)")
     # Klonis 2013 (Cao 2017 reference 7) tested pulses of 1, 2, 4, 6 h.
     # For in vivo simulation set tend_pulse large.
   })
@@ -142,10 +142,10 @@ Cao_2017_dha_troph_late <- function() {
     # =====================================================================
     # 2. Dynamic stress (paper eq 6 + Fig 6 legend reset specification).
     # =====================================================================
-    above_thresh <- (central > Cstar)
+    above_thresh <- (central > cstar)
     # Stress reset only kicks in while drug is below C* AND stress is
     # itself still > 1e-9 (same numerical-noise floor used on central).
-    d/dt(stress) <- above_thresh * (lambda * (1 - stress)) +
+    d/dt(stress) <- above_thresh * (k_stress_accumulation * (1 - stress)) +
                     (1 - above_thresh) * (-kreset * stress) *
                       (stress > 1e-9)
     stress(0) <- 0

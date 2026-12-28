@@ -26,6 +26,7 @@ OlssonGisleskog_2021_nicotine_oral <- function() {
   )
   vignette <- "OlssonGisleskog_2021_nicotine"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central", "transit1")
 
   compartmentData <- list(
     depot = list(analyte = "nicotine", units = "mg", specimen = "administration site", verified = TRUE),
@@ -114,9 +115,9 @@ OlssonGisleskog_2021_nicotine_oral <- function() {
     label("Time after the first dose of 50% onset of the clearance increase, Start (h)") # Table 4 'Start (h)' 5.29
     lcl_time_dur <- log(1.92)
     label("Duration of the clearance increase, Duration (h)") # Table 4 'Duration (h)' 1.92
-    lcl_time_max <- log(0.773)
+    cl_time_max <- 0.773
     label("Maximal fractional clearance increase, Emax (fraction)") # Table 4 'Emax (%)' 77.3
-    lcl_time_hill <- log(12.3)
+    cl_time_hill <- 12.3
     label("Steepness of onset and offset of the clearance increase, pow (unitless)") # Table 4 'pow' 12.3
 
     lfcentral <- log(4.92)
@@ -159,8 +160,6 @@ OlssonGisleskog_2021_nicotine_oral <- function() {
     tafd_oral <- tafd(depot)
     if (is.na(tafd_oral)) tafd_oral <- 0
     if (tafd_oral < 1e-6) tafd_oral <- 1e-6
-    cl_time_max <- exp(lcl_time_max)
-    cl_time_hill <- exp(lcl_time_hill)
     cl_t50 <- exp(lcl_t50)
     cl_time_dur <- exp(lcl_time_dur + etalcl_time_dur)
     cl_t_end <- cl_t50 + cl_time_dur

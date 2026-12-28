@@ -132,7 +132,7 @@ Muangkasem_2025_ertapenem <- function() {
     lbmax <- log(0.316); label("Albumin-binding capacity Bmax at ALB = 1 g/L (mg/L)") # Results: Bmax power-law constant 0.316
     e_alb_bmax <- 1.611; label("Power exponent of ALB on Bmax (unitless)") # Results: Bmax power coefficient 1.611
     lkd <- log(3.301); label("Equilibrium dissociation constant KD at ALB = 0 g/L (mg/L)") # Results: KD exponential constant 3.301
-    e_alb_kd <- 0.082; label("Exponential coefficient of ALB on KD (per g/L)") # Results: KD exponential coefficient 0.082
+    e_alb_kd <- 0.082; label("Exponential coefficient of ALB on KD (1/(g/L))") # Results: KD exponential coefficient 0.082
 
     # IIV: exponential (log-normal) random effects, omega^2 = log(1 + CV^2).
     # No eta on Q (reported IIV 0%).
@@ -142,7 +142,7 @@ Muangkasem_2025_ertapenem <- function() {
 
     # Residual error: not reported (simulation-only paper). Zero rather than
     # invented; see the vignette Assumptions and deviations.
-    propSd <- fixed(0); label("Proportional residual error on total concentration (fraction; ZERO - not reported in source)") # not reported
+    propSd <- fixed(0); label("Proportional residual error on total concentration; ZERO - not reported in source (fraction)") # not reported
   })
   model({
     cl <- exp(lcl + etalcl) * (CRCL / 78)^e_crcl_cl

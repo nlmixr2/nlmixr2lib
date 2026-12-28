@@ -157,8 +157,8 @@ Li_2025_polymyxinB <- function() {
     # Residual variability -- one proportional error for both matrices (Results;
     # Table 2 has a single row). nlmixr2 needs one parameter per endpoint, so
     # the single estimate is carried twice with the same value.
-    propSd <- 0.43; label("Proportional residual error, plasma (fraction; shared with ELF in source)") # Table 2: Proportional error = 0.43 (RSE 13%)
-    propSd_Celf <- 0.43; label("Proportional residual error, ELF (fraction; shared with plasma in source)") # Table 2: Proportional error = 0.43 (RSE 13%)
+    propSd <- 0.43; label("Proportional residual error, plasma; shared with ELF in source (fraction)") # Table 2: Proportional error = 0.43 (RSE 13%)
+    propSd_Celf <- 0.43; label("Proportional residual error, ELF; shared with plasma in source (fraction)") # Table 2: Proportional error = 0.43 (RSE 13%)
   })
   model({
     # Individual parameters.

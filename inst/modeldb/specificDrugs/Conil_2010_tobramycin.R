@@ -73,8 +73,8 @@ Conil_2010_tobramycin <- function() {
     # Covariate effects on CL: linear-additive deviations from the reference
     # covariate values, applied to the typical (intercept) CL exp(lcl).
     # Form (Conil 2010 Table 2 equation): TVCL = THETA1 + THETA2*(COCK-94) + THETA3*(HEIG-172).
-    e_crcl_cl <- 0.020; label("Slope of CL per (CRCL - 94 mL/min) (L/h per mL/min)") # Conil 2010 Table 2: THETA(2) = 0.020 L/h per mL/min (Final model n=49)
-    e_ht_cl   <- 0.052; label("Slope of CL per (HT - 172 cm) (L/h per cm)")          # Conil 2010 Table 2: THETA(3) = 0.052 L/h per cm   (Final model n=49)
+    e_crcl_cl <- 0.020; label("Slope of CL per (CRCL - 94 mL/min) (L/h/(mL/min))") # Conil 2010 Table 2: THETA(2) = 0.020 L/h per mL/min (Final model n=49)
+    e_ht_cl   <- 0.052; label("Slope of CL per (HT - 172 cm) (L/h/cm)")          # Conil 2010 Table 2: THETA(3) = 0.052 L/h per cm   (Final model n=49)
 
     # Inter-individual variability (Conil 2010 Table 2, 'Final model' column).
     # Omega values are variances on the log-scale because the paper applies

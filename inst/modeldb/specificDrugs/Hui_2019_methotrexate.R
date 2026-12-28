@@ -107,7 +107,7 @@ Hui_2019_methotrexate <- function() {
     ),
     OCC = list(
       description = "Integer-valued occasion indicator (one high-dose methotrexate course per occasion)",
-      units = "(integer)",
+      units = "(categorical)",
       type = "categorical",
       reference_category = NULL,
       notes = paste(
@@ -123,7 +123,8 @@ Hui_2019_methotrexate <- function() {
         "value -- Wang reports a SINGLE shared IOV variance, so every slot",
         "carries the same variance and only the first is estimable; the slot",
         "count merely bounds how many distinct courses a user can encode.",
-        "Set OCC = 1 for a single-course simulation."
+        "Set OCC = 1 for a single-course simulation.",
+        "Units: integer."
       ),
       source_name = "OCC"
     )

@@ -181,7 +181,7 @@ vanderLaan_2023_levofloxacin <- function() {
     e_wt_vc_vp <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Methods: allometric scaling on all volumes (Anderson and Holford)
 
     # Postmenstrual-age maturation of CL (Hill function)
-    ltm50_cl <- log(12.7); label("Postmenstrual age at 50% maturation of CL (months)") # Table 2 'Postmenstrual age at which 50% of maturation is reached' = 12.7 (11.2, 14.1)
+    ltmat50 <- log(12.7); label("Postmenstrual age at 50% maturation of CL (month)") # Table 2 'Postmenstrual age at which 50% of maturation is reached' = 12.7 (11.2, 14.1)
     lhill_cl <- log(3.95); label("Hill coefficient of the CL maturation function (unitless)") # Table 2 'Shape factor of the curve' = 3.95 (2.74, 4.79)
 
     # Formulation effect on bioavailability
@@ -227,7 +227,7 @@ vanderLaan_2023_levofloxacin <- function() {
     # 2. Maturation of CL with postmenstrual age (months), PMA = postnatal
     # age + 9 months of assumed term gestation.
     pma <- AGE * 12 + 9
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     hill_cl <- exp(lhill_cl)
     mat_cl <- pma^hill_cl / (pma^hill_cl + tm50_cl^hill_cl)
 

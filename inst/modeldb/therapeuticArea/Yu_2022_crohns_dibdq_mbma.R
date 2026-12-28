@@ -261,7 +261,7 @@ Yu_2022_crohns_dibdq_mbma <- function() {
 
     # ---- Placebo (the source estimates it non-parametrically) --------------
     e0_d_ibdq <- fixed(17.36)
-    label("Placebo change from baseline at the typical simulated trial, Week 12 (points)")
+    label("Placebo change from baseline at the typical simulated trial, Week 12 (unitless)")
     # Results 'Model Simulation': 'The placebo effect was simulated as 17.36
     # with a longitudinal model'.
     # The fitted model estimates one placebo value per trial and visit (gnls
@@ -277,59 +277,59 @@ Yu_2022_crohns_dibdq_mbma <- function() {
 
     # ---- Drug effects (Supplementary Table 7, 'Emax' block) ----
     emax_infliximab <- 15.72
-    label("Effect of infliximab at any dose (points)")
+    label("Effect of infliximab at any dose (unitless)")
     # Supplementary Table 7, 'Infliximab' = 15.72 (95% CI 7.59, 23.85).
     emax_natalizumab <- 2.72
-    label("Effect of natalizumab at any dose (points)")
+    label("Effect of natalizumab at any dose (unitless)")
     # Supplementary Table 7, 'Natalizumab' = 2.72 (95% CI 0.66, 4.79).
     emax_cdp571 <- 3.93
-    label("Effect of CDP571 at any dose (points)")
+    label("Effect of CDP571 at any dose (unitless)")
     # Supplementary Table 7, 'CDP571' = 3.93 (95% CI 0.55, 7.31).
     emax_etanercept <- -1.51
-    label("Effect of etanercept at any dose (points)")
+    label("Effect of etanercept at any dose (unitless)")
     # Supplementary Table 7, 'Etanercept' = -1.51 (95% CI -26.40, 23.38).
     emax_certolizumab <- 0.31
-    label("Effect of certolizumab pegol at any dose (points)")
+    label("Effect of certolizumab pegol at any dose (unitless)")
     # Supplementary Table 7, 'Certolizumab pegol' = 0.31 (95% CI -0.19, 0.82).
     slope_adalimumab <- 0.1
-    label("Linear dose-response slope of adalimumab (points per mg)")
+    label("Linear dose-response slope of adalimumab (1/mg)")
     # Supplementary Table 7 and main-text Table 2, 'Adalimumab (slope)' = 0.10
     # (95% CI 0.05, 0.15).
     emax_vedolizumab <- 0.97
-    label("Effect of vedolizumab at any dose (points)")
+    label("Effect of vedolizumab at any dose (unitless)")
     # Supplementary Table 7, 'Vedolizumab' = 0.97 (95% CI -1.80, 3.75).
     emax_semapimod <- -1.3
-    label("Effect of semapimod at any dose (points)")
+    label("Effect of semapimod at any dose (unitless)")
     # Supplementary Table 7, 'Semapimod' = -1.30 (95% CI -27.19, 24.60).
     emax_apilimod <- -8.26
-    label("Effect of apilimod at any dose (points)")
+    label("Effect of apilimod at any dose (unitless)")
     # Supplementary Table 7, 'Apilimod' = -8.26 (95% CI -41.19, 24.68).
     emax_filgotinib <- 6.74
-    label("Effect of filgotinib at any dose (points)")
+    label("Effect of filgotinib at any dose (unitless)")
     # Supplementary Table 7, 'Filgotinib' = 6.74 (95% CI -0.05, 13.54).
     emax_tofacitinib <- 52.74
-    label("Effect of tofacitinib at any dose (points)")
+    label("Effect of tofacitinib at any dose (unitless)")
     # Supplementary Table 7, 'Tofacitinib' = 52.74 (95% CI 39.23, 66.25).
     emax_abatacept <- -3.54
-    label("Effect of abatacept at any dose (points)")
+    label("Effect of abatacept at any dose (unitless)")
     # Supplementary Table 7, 'Abatacept' = -3.54 (95% CI -4.35, -2.72).
     slope_risankizumab <- 0.05
-    label("Linear dose-response slope of risankizumab (points per mg)")
+    label("Linear dose-response slope of risankizumab (1/mg)")
     # Supplementary Table 7 and main-text Table 2, 'Risankizumab (slope)' =
     # 0.05 (95% CI 0.01, 0.10).
     emax_upadacitinib <- 4.7
-    label("Effect of upadacitinib at any dose (points)")
+    label("Effect of upadacitinib at any dose (unitless)")
     # Supplementary Table 7, 'Upadacitinib' = 4.70 (95% CI -1.57, 10.97).
     emax_fontolizumab <- -0.34
-    label("Effect of fontolizumab at any dose (points)")
+    label("Effect of fontolizumab at any dose (unitless)")
     # Supplementary Table 7, 'Fontolizumab' = -0.34 (95% CI -4.02, 3.35).
     emax_vercirnon <- 3.54
-    label("Effect of vercirnon at any dose (points)")
+    label("Effect of vercirnon at any dose (unitless)")
     # Supplementary Table 7, 'Vercirnon' = 3.54 (95% CI -5.84, 12.93).
 
     # ---- Residual error ------------------------------------------------------
     addSd <- fixed(31.1)
-    label("Between-patient SD of the change; arm-mean residual SD is addSd/sqrt(N_ARM) (points)")
+    label("Between-patient SD of the change; arm-mean residual SD is addSd/sqrt(N_ARM) (unitless)")
     # NOT REPORTED in the paper. The source weights each arm by its own
     # reported SD/sqrt(N) (varFixed(~SD^2/no)) with an estimated scale
     # factor. Encoded at unit scale with the median arm SD of the 'IBDQ'

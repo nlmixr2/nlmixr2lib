@@ -282,9 +282,9 @@ Terranova_2021_berzosertib <- function() {
 
     # Residual error: combined additive and proportional (Table 3).
     propSd <- 0.22
-    label("Proportional residual error (SD, fraction)") # Table 3 'Proportional residual error [sd]' = 0.22 (RSE 4.6%)
+    label("Proportional residual error; SD (fraction)") # Table 3 'Proportional residual error [sd]' = 0.22 (RSE 4.6%)
     addSd <- 1.73
-    label("Additive residual error (SD, ng/mL)") # Table 3 'Additive residual error [ng/mL]' = 1.73 (RSE 19%)
+    label("Additive residual error; SD (ng/mL)") # Table 3 'Additive residual error [ng/mL]' = 1.73 (RSE 19%)
   })
   model({
     # Individual parameters (Terranova 2021 Methods, covariate equations:

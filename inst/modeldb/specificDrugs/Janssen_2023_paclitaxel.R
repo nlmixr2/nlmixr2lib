@@ -80,7 +80,7 @@ Janssen_2023_paclitaxel <- function() {
 
     # --- Drug-specific disposition constants --------------------------------
     fu_ref <- fixed(0.05); label("Unbound fraction in plasma at EGA = 0 (unitless)")                # Table 1: 95% protein binding (paclitaxel binds albumin; Sect. 3.2)
-    f_renal <- fixed(0.06); label("Fraction of total elimination that is renal (unitless)")         # Table 1, paclitaxel column, CL_R = 6%
+    fe <- fixed(0.06); label("Fraction of total elimination that is renal (unitless)")         # Table 1, paclitaxel column, CL_R = 6%
 
     # --- IIV (Table 1 reports CV% for V3, VM_EL, VM_TR, KM_TR and Q2) ------
     # omega^2 = log(CV^2 + 1)
@@ -91,7 +91,7 @@ Janssen_2023_paclitaxel <- function() {
     etalq2 ~ fixed(log(1 + 0.495^2))  # Table 1: Q2    IIV 49.5% CV
 
     # --- Residual error -----------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)")  # Janssen 2023 reports predictions, never a residual-error model
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)")  # Janssen 2023 reports predictions, never a residual-error model
   })
 
   model({
@@ -134,7 +134,7 @@ Janssen_2023_paclitaxel <- function() {
     # Eqs. 10-13"). The numeric value of VM_EL (umol/h) is substituted for
     # CL (L/h) in the Eq 5-13 clearance cascade. This is dimensionally
     # inconsistent but is what reproduces Table 3 (see vignette Errata).
-    clr0 <- vmax_el0 * f_renal
+    clr0 <- vmax_el0 * fe
     clh0 <- vmax_el0 - clr0
     clint0 <- -(clh0 * qhp0) / (clh0 * fu_ref - qhp0 * fu_ref)             # Eq 11, well-stirred rearrangement
     clint <- clint0 * cyp3a4 / 100                                         # Eq 12 with Eq 13 (CYP3A4 only; CYP2C8 held at the non-pregnant value, Sect. 2.1.2)

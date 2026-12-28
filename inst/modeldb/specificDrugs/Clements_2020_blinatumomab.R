@@ -83,7 +83,7 @@ Clements_2020_blinatumomab <- function() {
     # NONMEM W = THETA * EXP(ETA), so the per-subject log-scale residual SD is
     # expSd * exp(etaexpSd). Both follow the approximate-%CV convention above.
     # =========================================================================
-    expSd <- 0.559; label("Residual error SD, additive on the natural-log scale (log-scale SD)") # Table 3 'Residual variability (%CV)' = 55.9 (RSE 3.99%)
+    expSd <- 0.559; label("Residual error SD, additive on the natural-log scale (unitless)") # Table 3 'Residual variability (%CV)' = 55.9 (RSE 3.99%)
     etaexpSd ~ 0.4134 # Table 3 'omega EPS' = 64.3 %CV (RSE 14.5%), inter-subject variability in residual variability; variance = 0.643^2
   })
 

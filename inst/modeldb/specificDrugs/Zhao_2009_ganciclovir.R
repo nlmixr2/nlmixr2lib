@@ -25,6 +25,7 @@ Zhao_2009_ganciclovir <- function() {
   )
   vignette <- "Yang_2023_ganciclovir_model_repository"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -121,7 +122,7 @@ Zhao_2009_ganciclovir <- function() {
     # arm and `lcl_nonren` for the weight-proportional arm. Reference subject:
     # CLcr = 89 mL/min, WT = 28 kg -> CL/F = 8.04 + 3.62 = 11.66 L/h.
     lcl_renal  <- log(8.04); label("Renal-function arm of apparent oral clearance at CLcr = 89 mL/min (L/h)") # Yang 2023 Table 3 (Zhao 2009): 8.04 * (CLcr/89)^2.93
-    lcl_nonren <- log(3.62); label("Weight-proportional arm of apparent oral clearance at WT = 28 kg (L/h)")  # Yang 2023 Table 3 (Zhao 2009): + 3.62 * (BW/28)
+    lcl_nonrenal <- log(3.62); label("Weight-proportional arm of apparent oral clearance at WT = 28 kg (L/h)")  # Yang 2023 Table 3 (Zhao 2009): + 3.62 * (BW/28)
     lvc        <- log(5.2) ; label("Apparent central volume Vc/F (L)")                                        # Yang 2023 Table 3 (Zhao 2009): Vc/F = 5.2
     lq         <- log(3.97); label("Apparent inter-compartmental clearance Q/F (L/h)")                        # Yang 2023 Table 3 (Zhao 2009): Q/F = 3.97
     lvp        <- log(30.7); label("Apparent peripheral volume Vp/F (L)")                                     # Yang 2023 Table 3 (Zhao 2009): Vp/F = 30.7
@@ -131,8 +132,8 @@ Zhao_2009_ganciclovir <- function() {
     # Covariate effects. The CLcr exponent 2.93 is transcribed verbatim from
     # Yang 2023 Table 3 (see covariateData[[CRCL]]$notes for the flag). The weight
     # exponent is 1 (linear) as printed and is encoded as fixed.
-    e_crcl_cl <- 2.93    ; label("Power exponent of CLcr on the renal arm of CL/F (unitless; reference 89 mL/min)")   # Yang 2023 Table 3 (Zhao 2009): (CLcr/89)^2.93
-    e_wt_cl   <- fixed(1); label("Power exponent of WT on the weight arm of CL/F (unitless; linear, reference 28 kg)") # Yang 2023 Table 3 (Zhao 2009): (BW/28)
+    e_crcl_cl <- 2.93    ; label("Power exponent of CLcr on the renal arm of CL/F; reference 89 mL/min (unitless)")   # Yang 2023 Table 3 (Zhao 2009): (CLcr/89)^2.93
+    e_wt_cl   <- fixed(1); label("Power exponent of WT on the weight arm of CL/F; linear, reference 28 kg (unitless)") # Yang 2023 Table 3 (Zhao 2009): (BW/28)
 
     # Between-subject variability. Yang 2023 Methods: %CV = sqrt(omega^2) * 100%,
     # so variance = (BSV% / 100)^2. The source reports a single BSV for CL/F, which
@@ -147,15 +148,15 @@ Zhao_2009_ganciclovir <- function() {
     # equivalent to an additive residual on the log scale, which nlmixr2 expresses
     # as a proportional error in linear space (matching the encoding used for the
     # other exponential-residual models in this repository).
-    propSd <- 0.2093; label("Proportional residual error (fraction; exponential residual in the source)")  # Yang 2023 Table 3 (Zhao 2009): 20.93% exponential error
+    propSd <- 0.2093; label("Proportional residual error; exponential residual in the source (fraction)")  # Yang 2023 Table 3 (Zhao 2009): 20.93% exponential error
   })
 
   model({
     # Two-component additive apparent clearance; the single reported CL/F eta is
     # applied to the sum.
     cl_renal  <- exp(lcl_renal)  * (CRCL / 89)^e_crcl_cl
-    cl_nonren <- exp(lcl_nonren) * (WT / 28)^e_wt_cl
-    cl <- (cl_renal + cl_nonren) * exp(etalcl)
+    cl_nonrenal <- exp(lcl_nonrenal) * (WT / 28)^e_wt_cl
+    cl <- (cl_renal + cl_nonrenal) * exp(etalcl)
 
     vc <- exp(lvc + etalvc)
     q  <- exp(lq)

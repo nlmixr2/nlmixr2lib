@@ -88,8 +88,8 @@ Chen_2021_luspatercept <- function() {
     # Structural PK parameters - Chen 2021 Table 2 final-model NONMEM
     # estimates. Reference subject: 70 kg, 46 g/L baseline albumin,
     # baseline transfusion burden 14 RBC units/24 weeks.
-    lcl <- log(0.532); label("Apparent clearance CL/F (L/day) at reference covariates")        # Chen 2021 Table 2: CL/F = 0.532 L/day
-    lvc <- log(8.39);  label("Apparent central volume V1/F (L) at reference covariates")       # Chen 2021 Table 2: V1/F = 8.39 L
+    lcl <- log(0.532); label("Apparent clearance CL/F at reference covariates (L/day)")        # Chen 2021 Table 2: CL/F = 0.532 L/day
+    lvc <- log(8.39);  label("Apparent central volume V1/F at reference covariates (L)")       # Chen 2021 Table 2: V1/F = 8.39 L
     lka <- log(0.409); label("Absorption rate Ka (1/day)")                                     # Chen 2021 Table 2: Ka = 0.409 1/day
 
     # Covariate effects - Chen 2021 Table 2 and the final-model covariate
@@ -98,9 +98,9 @@ Chen_2021_luspatercept <- function() {
     # V1/F = 8.39 * (Weight/70)^0.705 * e^(-0.0141 * [RBCT - 14]).
     e_wt_cl               <-  0.806;  label("Power exponent of (WT/70 kg) on CL/F (unitless)")                          # Chen 2021 Table 2: Weight on CL/F = 0.806
     e_alb_cl              <- -0.881;  label("Power exponent of (ALB/46 g/L) on CL/F (unitless)")                        # Chen 2021 Table 2: Albumin on CL/F = -0.881
-    e_transf_burden_bl_cl <- -0.0118; label("Exponential coefficient of (TRANSF_BURDEN_BL - 14) on CL/F (per RBC unit/24 weeks)") # Chen 2021 Table 2: RBCT burden on CL/F = -0.0118
+    e_transf_burden_bl_cl <- -0.0118; label("Exponential coefficient of (TRANSF_BURDEN_BL - 14) on CL/F; per RBC unit/24 weeks (not stated)") # Chen 2021 Table 2: RBCT burden on CL/F = -0.0118
     e_wt_vc               <-  0.705;  label("Power exponent of (WT/70 kg) on V1/F (unitless)")                          # Chen 2021 Table 2: Weight on V1/F = 0.705
-    e_transf_burden_bl_vc <- -0.0141; label("Exponential coefficient of (TRANSF_BURDEN_BL - 14) on V1/F (per RBC unit/24 weeks)") # Chen 2021 Table 2: RBCT burden on V1/F = -0.0141
+    e_transf_burden_bl_vc <- -0.0141; label("Exponential coefficient of (TRANSF_BURDEN_BL - 14) on V1/F; per RBC unit/24 weeks (not stated)") # Chen 2021 Table 2: RBCT burden on V1/F = -0.0141
 
     # Inter-individual variability - Chen 2021 Table 2 reports IIV of CL/F
     # 34.7% and of V1/F 27.6% for an exponential IIV model (Methods). These

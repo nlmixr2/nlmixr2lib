@@ -3,6 +3,7 @@ Luo_2020_immunoglobulin <- function() {
   reference <- "Luo D, Baheti G, Tortorici MA, Hofmann J, Rojavin MA. Pharmacometric analysis of IgPro10 in Japanese and non-Japanese patients with primary immunodeficiency. Clin Ther. 2020;42(1):196-209.e5. doi:10.1016/j.clinthera.2019.11.013 -- parameter values transcribed from the secondary source: van der Zeeuw SL, van Tilburg SJ, Jacobs BC, Koch BCP, Dalm VASH, Crombag MBS, Preijers T. Population pharmacokinetics and pharmacodynamics of immunoglobulins: a systematic review. Clin Pharmacokinet. 2026;65(6):811-36. doi:10.1007/s40262-026-01641-5, Table 4 (reference 41)"
   vignette <- "vanderZeeuw_2026_immunoglobulin"
   units <- list(time = "day", dosing = "g", concentration = "g/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(
@@ -24,6 +25,8 @@ Luo_2020_immunoglobulin <- function() {
       source_name = "Ethnicity (Japanese / non-Japanese)"
     )
   )
+
+  paper_specific_parameters <- c("bl_igg")
 
   compartmentData <- list(
     depot = list(analyte = "immunoglobulin G", units = "g", specimen = "administration site", verified = TRUE),
@@ -82,7 +85,7 @@ Luo_2020_immunoglobulin <- function() {
     # 'Unclear' in BOTH residual columns for this row, with footnote b:
     # 'Multiple proportional errors are reported but unclear how they are
     # incorporated'. Set to zero rather than invented; see the vignette Errata.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not transcribable from source)")  # van der Zeeuw 2026 Table 4: Prop = 'Unclear' (footnote b)
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not transcribable from source (fraction)")  # van der Zeeuw 2026 Table 4: Prop = 'Unclear' (footnote b)
   })
   model({
     cl     <- exp(lcl     + etalcl)     * (WT / 58.7)^e_wt_cl

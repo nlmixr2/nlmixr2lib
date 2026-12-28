@@ -90,8 +90,8 @@ table collects them.
 | `etalcl_acp`, `etalvc_acp`, `etalq_acp`, `etalvp_acp` | 0.0173, 0.131, 0.329, 0.0824 | Table 3 BSV 13.2, 37.4, 62.4, 29.3 (CV%) |
 | `etaiov_mtt_1..4` | 0.941 | Table 3 BOV MTT 125 (CV%); four occasions (footnote a) |
 | `etaiov_fdepot_1..4` | 0.247 | Table 3 BOV F1 52.9 (CV%) |
-| `expSdIntensive`, `expSdSparse` | 0.641, 0.925 | Table 3 RE parent, rich and sparse (SD) |
-| `expSdIntensive_acp`, `expSdSparse_acp` | 0.36, 0.401 | Table 3 RE metabolite, rich and sparse (SD) |
+| `expSd_Cc_intensive`, `expSd_Cc_sparse` | 0.641, 0.925 | Table 3 RE parent, rich and sparse (SD) |
+| `expSd_acp_intensive`, `expSd_acp_sparse` | 0.36, 0.401 | Table 3 RE metabolite, rich and sparse (SD) |
 | Covariate form `TVP * (1 + Pcov)` | n/a | Methods equation; Table 3 footnote b |
 | Transit chain, absorption depot, `ktr = (ntr + 1) / mtt` | n/a | Figure 1 and its legend |
 | Molar formation `fm * CL/F * Cp` into ACP-5862 | n/a | Methods; MW acalabrutinib 465.5 (Methods "E-R analyses") |
@@ -554,10 +554,10 @@ stopifnot(
 - **Per-dose BOV in the exposure simulation.** Each dose receives a fresh F1
   and MTT draw by changing `etaiov_*_1` at every dose on `OCC = 1`. Users
   simulating the four analysis occasions should instead supply `OCC` 1-4.
-  Because rxode2 has no `| OCC` random-effect level, the occasion etas are
-  expanded with indicators; rxode2 therefore warns that these etas are not
-  mu-referenced, which only affects the speed of a future estimation run,
-  not simulation.
+  Because rxode2's `| OCC` level shares one draw per occasion when no
+  subject has two or more occasions, the occasion etas are expanded with
+  indicators; rxode2 therefore warns that these etas are not mu-referenced,
+  which only affects the speed of a future estimation run, not simulation.
 - **Residual error.** The rich and sparse residual SDs are selected by
   `SAMPLE_INTENSIVE`. Below-LLOQ handling (M3) is an estimation feature and
   is not part of the model.

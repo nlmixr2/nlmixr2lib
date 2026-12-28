@@ -63,7 +63,7 @@ collects them in one place for review.
 | `lka` (typical Phase II / patient) | log(9.025 /day) | Lu 2015 Table 2: exp(h4) = 9.025 day^-1 |
 | `lcl` (typical CLunbound at AGE = 60 y) | log(1326 L/day) | Lu 2015 Table 2: exp(h1) = 1326 L/day |
 | `lvc` (typical Vc at WT = 75 kg) | log(58.0 L) | Lu 2015 Table 2: exp(h2) = 58.0 L |
-| `lkdAAG` (dissociation constant for AAG binding) | log(0.056 uM) | Lu 2015 Table 2: exp(h3) = 0.056 uM (printed as "mM" in Table 2 but described in text + Figure 4 + Discussion as uM; uM is the dimensionally consistent unit given AAG is in uM and Css is in uM) |
+| `lkd_aag` (dissociation constant for AAG binding) | log(0.056 uM) | Lu 2015 Table 2: exp(h3) = 0.056 uM (printed as "mM" in Table 2 but described in text + Figure 4 + Discussion as uM; uM is the dimensionally consistent unit given AAG is in uM and Css is in uM) |
 | `e_age_cl` (power exponent of AGE on CLunbound) | -0.527 | Lu 2015 Table 2: h9 = -0.527 |
 | `e_wt_vc` (power exponent of WT on Vc) | 0.660 | Lu 2015 Table 2: h10 = 0.660 |
 | `e_healthy_ka` (HV effect on log(ka)) | 0.671 | Lu 2015 Table 2: h5 = 0.671 |
@@ -71,7 +71,7 @@ collects them in one place for review.
 | `e_form_phaseI_f` (Phase I formulation effect on log(F)) | -1.061 = log(0.346) | Lu 2015 Table 2: exp(h6) = 0.346 |
 | `e_healthy_f` (HV effect on log(F) gated on Phase I) | 0.881 | Lu 2015 Table 2: h7 = 0.881 |
 | `etalcl + etalvc` block (CLunbound + Vc IIV with correlation 0.55) | c(0.21278, 0.11003, 0.18804) | Lu 2015 Table 2 IIV (CLunbound 48.7% CV, Vc 45.5% CV) + Results paragraph after Eq. 6 (rho = 0.55) |
-| `etalkdAAG` (KDAAG IIV) | 0.03810 | Lu 2015 Table 2: 19.7% CV |
+| `etalkd_aag` (KDAAG IIV) | 0.03810 | Lu 2015 Table 2: 19.7% CV |
 | `propSd` (total residual error) | 0.267 | Lu 2015 Table 2: 26.7% CV (additive on log-transformed data) |
 | `propSd_Cu` (unbound residual error) | 0.424 | Lu 2015 Table 2: 42.4% CV (additive on log-transformed data) |
 | F = 1 for Phase II / commercial formulation (reference) | n/a | Lu 2015 Eq. 4 |
@@ -109,7 +109,7 @@ make_dose_rows <- function(ids, amt, ii, until) {
 }
 make_obs_rows <- function(ids, times) {
   tidyr::expand_grid(id = ids, time = times) |>
-    dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc")
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
 }
 
 # Single 150 mg dose, dense sampling over 0-14 days (terminal half-life ~12 d)
@@ -152,7 +152,7 @@ aag_dose <- tidyr::expand_grid(
 ) |>
   dplyr::mutate(evid = 1L, amt = 150, cmt = "depot")
 aag_obs <- tidyr::expand_grid(id = aag_cohort$id, time = ss_times) |>
-  dplyr::mutate(evid = 0L, amt = 0, cmt = "Cc")
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
 aag_events <- dplyr::bind_rows(aag_dose, aag_obs) |>
   dplyr::left_join(aag_cohort, by = "id") |>
   dplyr::arrange(id, time, dplyr::desc(evid))
@@ -402,7 +402,7 @@ knitr::kable(summary(nca_res),
   that "Intersubject variability ... was not estimated for the
   absorption parameters (F and ka) due to the limited data in the
   absorption phase"; the model reproduces this by including
-  `etalcl + etalvc` and `etalkdAAG` but no etalka / etallfdepot.
+  `etalcl + etalvc` and `etalkd_aag` but no etalka / etallfdepot.
 - **KDAAG unit printed as "mM" in Table 2 is uM.** Lu 2015 Table 2
   reports `exp(h3) = Dissociation constant, KDAAG (mM) = 0.056` but
   every other passage of the paper consistently uses uM (e.g.,

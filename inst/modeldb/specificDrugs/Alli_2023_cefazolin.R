@@ -85,7 +85,7 @@ Alli_2023_cefazolin <- function() {
     lk31 <- log(195.91)
     label("Unbound-to-central rate constant ktc, scaled by Bmax inside PB (1/h)") # Table 2 ktc mean 195.91 (SD 25.34, CV 12.94%, median 188.90)
     lbmax <- log(1.01)
-    label("Maximal binding capacity Bmax multiplying ktc in PB (g/L, as tabulated)") # Table 2 Bmax mean 1.01 (SD 0.46, CV 45.23%, median 0.87)
+    label("Maximal binding capacity Bmax multiplying ktc in PB; as tabulated (g/L)") # Table 2 Bmax mean 1.01 (SD 0.46, CV 45.23%, median 0.87)
     lkns <- log(15.14)
     label("Non-saturable protein-binding term NS added in PB (1/h)") # Table 2 NS mean 15.14 (SD 3.75, CV 24.79%, median 15.20); no unit printed
 

@@ -21,13 +21,14 @@ Landersdorfer_2013_nisin_linezolid <- function() {
   # broth concentrations in the static time-kill (and sequential
   # combination) experiments. They are supplied as time-varying
   # covariates from the event data, not estimated PK profiles.
-  depends <- c("Cnis", "Clin")
+  depends <- c("CONC_NISIN_MGL", "CONC_LINEZOLID_MGL")
 
   # prot_pool is a paper-mechanistic compartment (the protein
   # constituent pool P; Eq 6) that linezolid depletes; depletion of
   # the pool then raises Inh_Rep (Eq 7) and reduces successful
   # replication for the Lin-S populations.
   paper_specific_compartments <- c("prot_pool")
+  paper_specific_parameters <- c("lk2r")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -74,7 +75,7 @@ Landersdorfer_2013_nisin_linezolid <- function() {
   )
 
   covariateData <- list(
-    Cnis = list(
+    CONC_NISIN_MGL = list(
       description = "Nisin concentration in the broth medium",
       units = "mg/L",
       type = "continuous",
@@ -82,7 +83,7 @@ Landersdorfer_2013_nisin_linezolid <- function() {
       notes = "Time-varying covariate supplied externally. Static time-kill: held at 4, 8, 32, or 128 mg/L for monotherapy and at 8, 16, or 32 mg/L for simultaneous combinations with linezolid. Sequential combinations: held at 8 or 32 mg/L for the 1.5-h pretreatment then set to 0 at ~1.75 h. In-vitro experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
       source_name = "Nisin concentration (paper Methods, Combinations and Time-kill experiments)"
     ),
-    Clin = list(
+    CONC_LINEZOLID_MGL = list(
       description = "Linezolid concentration in the broth medium",
       units = "mg/L",
       type = "continuous",
@@ -114,7 +115,7 @@ Landersdorfer_2013_nisin_linezolid <- function() {
     # Replication rate constant k21 (state 2 -> 2*state 1 doubling step),
     # shared across subpopulations and fixed per Table 1.
     lk21 <- fixed(log(50))
-    label("Replication rate constant k21 (1/h; state 2 -> 2*state 1 doubling)")  # Landersdorfer 2013 Table 1, "k21 = 50 (fixed)"
+    label("Replication rate constant k21; state 2 -> 2*state 1 doubling (1/h)")  # Landersdorfer 2013 Table 1, "k21 = 50 (fixed)"
 
     # Mean generation time for the slow state 1 -> state 2 transition.
     # Table 1 row "Nis_s/Lin_s and Nis_i/Lin_s = 83.9 min" (the two
@@ -124,9 +125,9 @@ Landersdorfer_2013_nisin_linezolid <- function() {
     label("Mean generation time, Nis-S/Lin-S and Nis-I/Lin-S subpopulations (min)")  # Landersdorfer 2013 Table 1
 
     # Initial total inoculum and carrying capacity (log10 CFU/mL).
-    log10cfu0   <- 7.88
+    log10_cfu0   <- 7.88
     label("Initial total inoculum (log10 CFU/mL)")  # Landersdorfer 2013 Table 1 (Log10 initial inoculum)
-    log10cfumax <- 9.38
+    log10_cfumax <- 9.38
     label("Maximum population size (log10 CFU/mL)")  # Landersdorfer 2013 Table 1 (Log10 CFUmax)
 
     # =============================================================
@@ -136,9 +137,9 @@ Landersdorfer_2013_nisin_linezolid <- function() {
     # and mutation frequency seeds each less-susceptible population at
     # t = 0; the Nis-S/Lin-S population is the remainder.
     log10mf_is <- -2.88
-    label("log10 mutation frequency for Nis-I/Lin-S subpopulation (log10 fraction; unitless)")  # Landersdorfer 2013 Table 1
+    label("log10 mutation frequency for Nis-I/Lin-S subpopulation; unitless (log10 fraction)")  # Landersdorfer 2013 Table 1
     log10mf_ri <- -4.15
-    label("log10 mutation frequency for Nis-R/Lin-I subpopulation (log10 fraction; unitless)")  # Landersdorfer 2013 Table 1
+    label("log10 mutation frequency for Nis-R/Lin-I subpopulation; unitless (log10 fraction)")  # Landersdorfer 2013 Table 1
 
     # =============================================================
     # Biofitness reduction factor (multiply k12_base) for Nis-R/Lin-I
@@ -219,7 +220,7 @@ Landersdorfer_2013_nisin_linezolid <- function() {
     #    linezolid concentration. Effective growth rate is reduced by
     #    multiplying k12 by (1 - Inh_k12); see vignette Assumptions
     #    for the reading of Eq 5.
-    clin_h    <- Clin^hill_k12
+    clin_h    <- CONC_LINEZOLID_MGL^hill_k12
     inh_k12   <- imax_k12 * clin_h / (clin_h + ic50_k12^hill_k12)
     growth_mult <- 1 - inh_k12
     k12_ss    <- k12_base * growth_mult
@@ -245,20 +246,20 @@ Landersdorfer_2013_nisin_linezolid <- function() {
 
     # 5. Replication factor REP (Eq 3, saturating form):
     #    REP = 2 * CFUmax / (CFUmax + CFUall)
-    cfumax <- 10^log10cfumax
+    cfumax <- 10^log10_cfumax
     REP    <- 2 * cfumax / (cfumax + CFUall)
 
     # 6. Per-population per-state killing rates from nisin (1/h).
     #    Linezolid does not contribute a direct kill term; killing of
     #    the Lin-S populations is driven by Inh_Rep (replication
     #    failure) and the slowing of the growth rate via Inh_k12.
-    kill_ss <- k2s * Cnis
-    kill_is <- k2i * Cnis
-    kill_ri <- k2r * Cnis
+    kill_ss <- k2s * CONC_NISIN_MGL
+    kill_is <- k2i * CONC_NISIN_MGL
+    kill_ri <- k2r * CONC_NISIN_MGL
 
     # 7. Protein pool turnover (Eq 6). Baseline P = 1; linezolid
     #    depletes P by reducing the saturation factor on synthesis.
-    d/dt(prot_pool) <- k_prot * ((1 - Clin / (Clin + ic50_prot)) - prot_pool)
+    d/dt(prot_pool) <- k_prot * ((1 - CONC_LINEZOLID_MGL / (CONC_LINEZOLID_MGL + ic50_prot)) - prot_pool)
 
     # 8. Two-state life-cycle ODEs per population (Eqs 5, 9 for the
     #    Lin-S populations; the Nis-R/Lin-I population drops the
@@ -285,7 +286,7 @@ Landersdorfer_2013_nisin_linezolid <- function() {
     #    All bacteria are placed in state 1 (state 2 = 0) since k21
     #    is rapid. Protein pool starts at its hypothetical baseline
     #    of 1.0 (100%).
-    total0  <- 10^log10cfu0
+    total0  <- 10^log10_cfu0
     frac_is <- 10^log10mf_is
     frac_ri <- 10^log10mf_ri
     frac_ss <- 1 - frac_is - frac_ri

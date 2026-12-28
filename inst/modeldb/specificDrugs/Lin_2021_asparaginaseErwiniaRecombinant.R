@@ -3,6 +3,7 @@ Lin_2021_asparaginaseErwiniaRecombinant <- function() {
   reference <- "Lin T, Dumas T, Kaullen J, Berry NS, Choi MR, Zomorodi K, Silverman JA. Population pharmacokinetic model development and simulation for recombinant Erwinia asparaginase produced in Pseudomonas fluorescens (JZP-458). Clin Pharmacol Drug Dev. 2021;10(12):1503-1513. doi:10.1002/cpdd.1002"
   vignette <- "Lin_2021_asparaginaseErwiniaRecombinant"
   units <- list(time = "h", dosing = "IU", concentration = "IU/mL")
+  dosing <- c("depot", "central")
 
   # Amounts are asparaginase ACTIVITY units (IU), not mass: the assay reads
   # serum asparaginase activity in IU/mL and the zero-order absorption rate is
@@ -96,7 +97,7 @@ Lin_2021_asparaginaseErwiniaRecombinant <- function() {
     lcl <- log(146)          ; label("Clearance CL for a 70 kg adult (mL/h)")             # Lin 2021 Table 2 (CL 146 x (WT/70)^0.863 mL/h, 95% CI 128.4-163.6, RSE 6.15%); Results 'CL (mL/h) = 146 (mL/h) x (weight [kg]/70)^0.863'
     lvc <- log(3030)         ; label("Central volume of distribution Vd (mL)")            # Lin 2021 Table 2 (Vd 3030 mL, 95% CI 2655-3405, RSE 6.32%); footnote 'IV, Vd = 3.03 L'
     lka <- log(0.0348)       ; label("First-order absorption rate constant ka (1/h)")     # Lin 2021 Table 2 (ka 0.0348 1/h, 95% CI 0.02942-0.04018, RSE 7.89%)
-    lr1 <- log(4000)         ; label("Zero-order input rate R1 into depot (IU/h)")        # Lin 2021 Table 2 (Zero-order absorption 4000 IU/h, 95% CI 1569-6431, RSE 31.01%)
+    lr_depot <- log(4000)         ; label("Zero-order input rate R1 into depot (IU/h)")        # Lin 2021 Table 2 (Zero-order absorption 4000 IU/h, 95% CI 1569-6431, RSE 31.01%)
     lfdepot <- log(0.365)    ; label("Intramuscular bioavailability F relative to IV (fraction)") # Lin 2021 Table 2 (F 0.365, 95% CI 0.3074-0.4226, RSE 8.05%); Results 'bioavailability at 36.5%'
 
     # Allometric weight exponent on CL. Table 2 prints it only inside the CL
@@ -129,7 +130,7 @@ Lin_2021_asparaginaseErwiniaRecombinant <- function() {
     cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
     vc <- exp(lvc + etalvc)
     ka <- exp(lka)
-    r1 <- exp(lr1)
+    r_depot <- exp(lr_depot)
     fdepot <- exp(lfdepot)
     kel <- cl / vc
 
@@ -143,14 +144,14 @@ Lin_2021_asparaginaseErwiniaRecombinant <- function() {
     d/dt(central) <- ka * depot - kel * central
 
     # 3. Intramuscular bioavailability and the zero-order depot input, giving
-    #    the NONMEM R1 semantics: the input duration is fdepot * amt / r1.
+    #    the NONMEM R1 semantics: the input duration is fdepot * amt / r_depot.
     #    Intramuscular dose records MUST carry `rate = -1`; with the default
     #    `rate = 0` rxode2 silently ignores the modelled rate and gives an
     #    instantaneous bolus into the depot. Intravenous records into
     #    `central` carry their own infusion rate (or `dur = 2`) and are not
     #    affected by fdepot.
     f(depot) <- fdepot
-    rate(depot) <- r1
+    rate(depot) <- r_depot
 
     # 4. Observation: serum asparaginase activity (SAA) in IU/mL.
     Cc <- central / vc

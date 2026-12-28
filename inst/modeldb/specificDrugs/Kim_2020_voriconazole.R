@@ -18,6 +18,7 @@ Kim_2020_voriconazole <- function() {
   )
   vignette <- "Kim_2020_voriconazole"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     # Oral doses only (Figure 2: 'Oral dose -> Bioavailability (F) -> Gut').
@@ -55,7 +56,7 @@ Kim_2020_voriconazole <- function() {
 
     # Saliva:plasma concentration scale factor applied to the plasma compartment
     # (Figure 2; Results: scale factor preferred over a separate saliva compartment, dOFV -102.7).
-    lfsaliva <- log(0.501); label("Saliva:plasma concentration scale factor (unitless)") # Table 4 theta_5 = 0.501 (RSE 4%; bootstrap 0.499 [0.458-0.541])
+    lkp_saliva <- log(0.501); label("Saliva:plasma concentration scale factor (unitless)") # Table 4 theta_5 = 0.501 (RSE 4%; bootstrap 0.499 [0.458-0.541])
 
     # IIV on CL only; IIV on V was not estimable (99% shrinkage, Results).
     etalcl ~ 0.136  # Table 4 CL omega^2 = 0.136 (36.9% CV; RSE 42%; bootstrap 0.115)
@@ -69,7 +70,7 @@ Kim_2020_voriconazole <- function() {
     ka <- exp(lka)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc)
-    fsaliva <- exp(lfsaliva)
+    kp_saliva <- exp(lkp_saliva)
 
     kel <- cl / vc
 
@@ -81,7 +82,7 @@ Kim_2020_voriconazole <- function() {
     # Plasma is the central concentration; saliva is that concentration scaled
     # by fsaliva (Figure 2).
     Cc <- central / vc
-    Csaliva <- fsaliva * Cc
+    Csaliva <- kp_saliva * Cc
 
     Cc ~ prop(propSd)
     Csaliva ~ prop(propSd_Csaliva)

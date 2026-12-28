@@ -120,13 +120,13 @@ Kuchimanchi_2018_evolocumab_ldlc <- function() {
     lka     <- fixed(log(0.319)); label("Absorption rate constant ka (1/day)")                       # Table 3: ka = 0.319 day^-1 (FIXED from phase 1a dense-data modeling)
     lcl     <- log(0.105);        label("Linear clearance CL for an 84 kg reference patient (L/day)") # Table 3: CL = 0.105 L/day (updated phase 3 popPK model)
     lvc     <- log(5.18);         label("Central volume of distribution V for an 84 kg male reference patient (L)") # Table 3: V = 5.18 L
-    lfdepot <- fixed(log(0.72));  label("Subcutaneous bioavailability F (fraction; IV reference)")    # Table 3: F = 0.72 (FIXED; SC absolute bioavailability relative to IV)
+    lfdepot <- fixed(log(0.72));  label("Subcutaneous bioavailability F; IV reference (fraction)")    # Table 3: F = 0.72 (FIXED; SC absolute bioavailability relative to IV)
 
     # ---- Michaelis-Menten (target-mediated) elimination from central ----
     # Paper parameterization: dC/dt-like rate = Vmax * C / (km + C), with both
     # Vmax and km reported in target-concentration units (nM). In the rxode2
     # mass-based ODE we multiply by V to get mass/day (see model() block).
-    lvmax   <- fixed(log(9.85));  label("Nonlinear clearance capacity Vmax (nM/day; concentration-per-time form)") # Table 3: Vmax = 9.85 nM/day (FIXED in updated phase 3 popPK model)
+    lvmax   <- fixed(log(9.85));  label("Nonlinear clearance capacity Vmax; concentration-per-time form (nM/day)") # Table 3: Vmax = 9.85 nM/day (FIXED in updated phase 3 popPK model)
     lkm     <- fixed(log(27.3));  label("Michaelis-Menten constant km (nM)")                          # Table 3: km = 27.3 nM (FIXED)
 
     # ---- PK covariate exponents (Table 3) ----
@@ -159,7 +159,7 @@ Kuchimanchi_2018_evolocumab_ldlc <- function() {
     # ug/mL inside model() using the evolocumab molecular weight of 141,800
     # g/mol (MW_EVO) so the residual applies directly to Cc (ug/mL).
     propSd    <- 0.282;  label("Proportional residual error on Cc (fraction)")                       # Table 3: Residual proportional error = 0.282 (RSE 1.12%)
-    addSd_nM  <- 5.41;   label("Additive residual error on Cc (nM; converted to ug/mL inside model)") # Table 3: Residual additive error = 5.41 nM (RSE 2.50%)
+    addSd_nM  <- 5.41;   label("Additive residual error on Cc; converted to ug/mL inside model (nM)") # Table 3: Residual additive error = 5.41 nM (RSE 2.50%)
 
     # ===========================================================================
     # PD / exposure-response parameters (Table 4, Emax-on-AUC LDL-C model)
@@ -169,7 +169,7 @@ Kuchimanchi_2018_evolocumab_ldlc <- function() {
     # Reported parameter values are the population typical values from
     # Table 4 (n = 1314 patients pooled across 4 phase 2 studies).
     lrbase   <- log(150);   label("Typical baseline LDL-C for the reference patient (mg/dL)")        # Table 4: Baseline LDL-C = 150 mg/dL (RSE 0.92%)
-    lemax    <- log(99.7);  label("Magnitude of the maximal LDL-C reduction (mg/dL; sign applied in model)") # Table 4: Emax = -99.7 mg/dL (RSE 2.17%); paper sign is negative (reduction from baseline)
+    lemax    <- log(99.7);  label("Magnitude of the maximal LDL-C reduction; sign applied in model (mg/dL)") # Table 4: Emax = -99.7 mg/dL (RSE 2.17%); paper sign is negative (reduction from baseline)
     lec50    <- log(51.5);  label("AUC wk8-12 producing half-maximal LDL-C reduction at the Q2W reference (ug/mL*day)") # Table 4: EC50 = 51.5 (ug/mL)*day at Q2W (RSE 9.79%)
     lreg_qm  <- log(2.30);  label("Log of EC50 multiplier for the QM regimen (REGI_QM) relative to Q2W (unitless)") # Table 4: REG (QM/Q2W EC50 multiplier) = 2.30 (RSE 10.3%); paper formula EC50 * REG^i with i = REGI_QM
 

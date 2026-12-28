@@ -140,7 +140,7 @@ Lee_2016_raltegravir <- function() {
     # the parent central concentration. This maps to the nlmixr2lib paper-
     # named parameter `kmet` (formation rate constant from parent central
     # to metabolite); see R/conventions.R::paperNamedParams.
-    lkmet_gluc <- log(0.0324); label("Glucuronide formation rate constant kmet (= FMET; 1/h)")    # Table 2: FMET = 0.0324 (RSE 10.4%)
+    lkmet_gluc <- log(0.0324); label("Glucuronide formation rate constant kmet; = FMET (1/h)")    # Table 2: FMET = 0.0324 (RSE 10.4%)
     lcl_gluc   <- log(0.715);  label("Glucuronide first-order clearance CL_GLU (L/h)")            # Table 2: CL_GLU = 0.715 L/h (RSE 10.2%)
     lvc_gluc   <- fixed(log(1)); label("Glucuronide volume of distribution V_GLU (L)")     # Table 2: V_GLU = 1 L FIXED
 
@@ -177,8 +177,8 @@ Lee_2016_raltegravir <- function() {
     # nlmixr2 proportional residual on the linear-concentration scale
     # (the standing convention). Table 2 gives
     # SD values directly: sigma_RAL = 0.15, sigma_GLU = 0.18.
-    propSd      <- 0.15; label("Proportional residual SD for raltegravir parent (fraction; SD on log scale)") # Table 2: sigma_RAL = 0.15 (RSE 3.2%); paper Methods: additive on log-transformed
-    propSd_gluc <- 0.18; label("Proportional residual SD for raltegravir glucuronide (fraction; SD on log scale)") # Table 2: sigma_GLU = 0.18 (RSE 2.6%); paper Methods: additive on log-transformed
+    propSd      <- 0.15; label("Proportional residual SD for raltegravir parent; SD on log scale (fraction)") # Table 2: sigma_RAL = 0.15 (RSE 3.2%); paper Methods: additive on log-transformed
+    propSd_gluc <- 0.18; label("Proportional residual SD for raltegravir glucuronide; SD on log scale (fraction)") # Table 2: sigma_GLU = 0.18 (RSE 2.6%); paper Methods: additive on log-transformed
   })
 
   model({

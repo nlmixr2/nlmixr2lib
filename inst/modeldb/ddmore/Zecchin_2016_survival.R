@@ -43,50 +43,50 @@ Zecchin_2016_survival <- function() {
   covariateData <- list(
     KG = list(
       description = "Subject-specific tumour-size first-order growth rate constant carried over (as an empirical-Bayes posterior) from the upstream Zecchin 2016 SLD model (DDMODEL00000217). Used inside the inline SLD ODE term `KG / 1000 * tumor_size`.",
-      units = "(1/day) * 1000 (source NONMEM convention; the `/1000` rescaling is applied inside the model)",
+      units = "10^-3/day",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Supplied directly in the dataset (column `KG` in DDMODEL00000218 NONMEM `$INPUT`; identical column shipped in the bundle's Simulated_OS.csv). When this OS model is used standalone, populate `KG` per subject by first fitting `Zecchin_2016_tumorovarian` and extracting the per-subject empirical-Bayes posterior of `lkg + etalkg`. Bundle simulated-dataset typical values: ~0.85 (bundle subject 1).",
+      notes = "Time-fixed per subject. Supplied directly in the dataset (column `KG` in DDMODEL00000218 NONMEM `$INPUT`; identical column shipped in the bundle's Simulated_OS.csv). When this OS model is used standalone, populate `KG` per subject by first fitting `Zecchin_2016_tumorovarian` and extracting the per-subject empirical-Bayes posterior of `lkg + etalkg`. Bundle simulated-dataset typical values: ~0.85 (bundle subject 1). Units: the column holds the rate in 1/day multiplied by 1000 (source NONMEM convention; the `/1000` rescaling is applied inside the model).",
       source_name = "KG"
     ),
     KD0 = list(
       description = "Subject-specific carboplatin-driven tumour-size death rate constant carried over (as an empirical-Bayes posterior) from the upstream Zecchin 2016 SLD model. Pairs with `AUC_CARBO` inside the SLD ODE term `KD0 / 1000 * AUC_CARBO * tumor_size`.",
-      units = "(1/day per AUC_CARBO unit) * 1000 (source NONMEM convention; the `/1000` rescaling is applied inside the model)",
+      units = "10^-3/day/(mg*min/mL)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Supplied directly in the dataset (column `KD0` in DDMODEL00000218 NONMEM `$INPUT`; identical column shipped in the bundle's Simulated_OS.csv). The source SLD model (DDMODEL00000217) wires a single shared `ETA(2)` onto both `KD0` and `KD1`, so per-subject `KD0` and `KD1` are correlated 1:1 in the empirical-Bayes posterior. Bundle simulated-dataset typical values: ~0.06 (bundle subject 1).",
+      notes = "Time-fixed per subject. Supplied directly in the dataset (column `KD0` in DDMODEL00000218 NONMEM `$INPUT`; identical column shipped in the bundle's Simulated_OS.csv). The source SLD model (DDMODEL00000217) wires a single shared `ETA(2)` onto both `KD0` and `KD1`, so per-subject `KD0` and `KD1` are correlated 1:1 in the empirical-Bayes posterior. Bundle simulated-dataset typical values: ~0.06 (bundle subject 1). Units: the column holds the rate in 1/day per AUC_CARBO unit multiplied by 1000 (source NONMEM convention; the `/1000` rescaling is applied inside the model).",
       source_name = "KD0"
     ),
     KD1 = list(
       description = "Subject-specific gemcitabine-driven tumour-size death rate constant carried over (as an empirical-Bayes posterior) from the upstream Zecchin 2016 SLD model. Pairs with `AUC_GEM` inside the SLD ODE term `KD1 / 100 * AUC_GEM * tumor_size`.",
-      units = "(1/day per AUC_GEM unit) * 100 (source NONMEM convention; the `/100` rescaling is applied inside the model)",
+      units = "10^-2/day/(mol*day/10^6 cells)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Supplied directly in the dataset (column `KD1` in DDMODEL00000218 NONMEM `$INPUT`; identical column shipped in the bundle's Simulated_OS.csv). Shares ETA(2) with `KD0` in the source SLD fit (see KD0 notes). Bundle simulated-dataset typical values: ~0.02 (bundle subject 1).",
+      notes = "Time-fixed per subject. Supplied directly in the dataset (column `KD1` in DDMODEL00000218 NONMEM `$INPUT`; identical column shipped in the bundle's Simulated_OS.csv). Shares ETA(2) with `KD0` in the source SLD fit (see KD0 notes). Bundle simulated-dataset typical values: ~0.02 (bundle subject 1). Units: the column holds the rate in 1/day per AUC_GEM unit multiplied by 100 (source NONMEM convention; the `/100` rescaling is applied inside the model).",
       source_name = "KD1"
     ),
     IBASE = list(
       description = "Subject-specific baseline tumour-size estimate carried over (as an empirical-Bayes posterior) from the upstream Zecchin 2016 SLD model. Sets the SLD ODE initial state (`tumor_size(0) = IBASE * 1000`, in mm) and the denominator of the time-varying tumour-size ratio (`mmbas = IBASE * 1000`).",
-      units = "metres (source NONMEM convention; the `*1000` conversion to mm is applied inside the model)",
+      units = "metres",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject. Distinct from the canonical `TUM_SLD` covariate, which carries the *measured* baseline SLD in mm. `IBASE` is the *fitted* baseline from the upstream IPP run and is the value the SLD ODE integrates from. Bundle simulated-dataset typical values: ~0.04-0.50 m (bundle subject 1: 0.285 m = 285 mm).",
+      notes = "Time-fixed per subject. Distinct from the canonical `TUM_SLD` covariate, which carries the *measured* baseline SLD in mm. `IBASE` is the *fitted* baseline from the upstream IPP run and is the value the SLD ODE integrates from. Bundle simulated-dataset typical values: ~0.04-0.50 m (bundle subject 1: 0.285 m = 285 mm). Units: source NONMEM convention; the `*1000` conversion to mm is applied inside the model.",
       source_name = "IBASE"
     ),
     AUC_CARBO = list(
       description = "Per-cycle average AUC of carboplatin (time-varying drug-exposure covariate driving the carboplatin cytotoxic-death term inside the inline SLD ODE).",
-      units = "carboplatin AUC units (mg*min/mL)",
+      units = "mg*min/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Held step-wise constant within each chemotherapy cycle and reset at the start of the next cycle. Set to 0 in cycles where carboplatin is not administered. The DDMORE bundle's Simulated_OS.csv encodes this column as `AUC0`; the source `$INPUT` NM-TRAN column is `CB`.",
+      notes = "Time-varying. Held step-wise constant within each chemotherapy cycle and reset at the start of the next cycle. Set to 0 in cycles where carboplatin is not administered. The DDMORE bundle's Simulated_OS.csv encodes this column as `AUC0`; the source `$INPUT` NM-TRAN column is `CB`. Units: carboplatin AUC units.",
       source_name = "CB"
     ),
     AUC_GEM = list(
       description = "Per-cycle average AUC of gemcitabine (parent plus active intracellular metabolite per Zecchin 2016 Methods); time-varying drug-exposure covariate driving the gemcitabine cytotoxic-death term inside the inline SLD ODE.",
-      units = "gemcitabine AUC units (paper composite mol*day / 10^6 cells)",
+      units = "mol*day/10^6 cells",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Held step-wise constant within each chemotherapy cycle and reset at the start of the next cycle. Set to 0 in carboplatin-monotherapy cycles. The DDMORE bundle's Simulated_OS.csv encodes this column as `AUC1`; the source `$INPUT` NM-TRAN column is `G`.",
+      notes = "Time-varying. Held step-wise constant within each chemotherapy cycle and reset at the start of the next cycle. Set to 0 in carboplatin-monotherapy cycles. The DDMORE bundle's Simulated_OS.csv encodes this column as `AUC1`; the source `$INPUT` NM-TRAN column is `G`. Units: gemcitabine AUC units (paper composite).",
       source_name = "G"
     ),
     NEW_LESION = list(

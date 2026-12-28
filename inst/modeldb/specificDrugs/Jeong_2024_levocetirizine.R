@@ -254,9 +254,9 @@ Jeong_2024_levocetirizine <- function() {
     # lists only Kin, Kout, Imax, IC50 and gamma), so they are carried as
     # fixed(0). See the vignette Assumptions and deviations section.
     # ========================================================================
-    expSd <- 0.11; label("Log-scale residual SD on levocetirizine Cc (log-additive error)") # Jeong 2024 Table S7: epsilon = 0.11 (SE 0.01, CV 11.04%; bootstrap median 0.11, 95% CI 0.09-0.13)
-    addSd_wheal <- fixed(0); label("Additive residual SD on the wheal size (% of pre-dose response)") # Jeong 2024 Table S8 reports no residual-error term for the pharmacodynamic model
-    addSd_flare <- fixed(0); label("Additive residual SD on the flare size (% of pre-dose response)") # Jeong 2024 Table S8 reports no residual-error term for the pharmacodynamic model
+    expSd <- 0.11; label("Log-scale residual SD on levocetirizine Cc; log-additive error (unitless)") # Jeong 2024 Table S7: epsilon = 0.11 (SE 0.01, CV 11.04%; bootstrap median 0.11, 95% CI 0.09-0.13)
+    addSd_wheal <- fixed(0); label("Additive residual SD on the wheal size; % of pre-dose response (%)") # Jeong 2024 Table S8 reports no residual-error term for the pharmacodynamic model
+    addSd_flare <- fixed(0); label("Additive residual SD on the flare size; % of pre-dose response (%)") # Jeong 2024 Table S8 reports no residual-error term for the pharmacodynamic model
   })
 
   model({
@@ -307,8 +307,11 @@ Jeong_2024_levocetirizine <- function() {
     ic50_flare <- exp(lic50_flare)
     hill_flare <- exp(lhill_flare)
 
-    inh_wheal <- imax_wheal * Cc^hill_wheal / (ic50_wheal^hill_wheal + Cc^hill_wheal)
-    inh_flare <- imax_flare * Cc^hill_flare / (ic50_flare^hill_flare + Cc^hill_flare)
+    # max(Cc, 0): past washout, integration noise can take Cc slightly
+    # negative, where the non-integer Hill powers are NaN.
+    cc_pos <- max(Cc, 0)
+    inh_wheal <- imax_wheal * cc_pos^hill_wheal / (ic50_wheal^hill_wheal + cc_pos^hill_wheal)
+    inh_flare <- imax_flare * cc_pos^hill_flare / (ic50_flare^hill_flare + cc_pos^hill_flare)
 
     d/dt(wheal) <- kin_wheal * (1 - inh_wheal) - kout_wheal * wheal
     d/dt(flare) <- kin_flare * (1 - inh_flare) - kout_flare * flare

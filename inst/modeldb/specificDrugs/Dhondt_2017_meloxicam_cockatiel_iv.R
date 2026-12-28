@@ -129,8 +129,8 @@ Dhondt_2017_meloxicam_cockatiel_iv <- function() {
     # not carried here; see the vignette 'Assumptions and deviations'
     # section.
     # ------------------------------------------------------------------
-    lvc <- log(0.173); label("Volume of distribution Vd (log L/kg)") # Table 3, IV CF 1: Vd = 0.173 L/kg (RSE 11.74%)
-    lcl <- log(0.388); label("Total body clearance Cl (log L/h/kg)") # Table 3, IV CF 1: Cl = 0.388 L/h.kg (RSE 10.19%)
+    lvc <- log(0.173); label("Volume of distribution Vd (L/kg)") # Table 3, IV CF 1: Vd = 0.173 L/kg (RSE 11.74%)
+    lcl <- log(0.388); label("Total body clearance Cl (L/h/kg)") # Table 3, IV CF 1: Cl = 0.388 L/h.kg (RSE 10.19%)
 
     # ------------------------------------------------------------------
     # IIV -- Dhondt 2017 Table 3, 'omega' column, read as the SD of eta on

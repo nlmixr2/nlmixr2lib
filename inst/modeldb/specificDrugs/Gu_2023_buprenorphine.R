@@ -25,6 +25,7 @@ Gu_2023_buprenorphine <- function() {
   )
   vignette <- "Gu_2023_buprenorphine_naloxone"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("transit1", "depot")
 
   # Amounts are mg of buprenorphine; norbuprenorphine is carried in
   # buprenorphine-mass equivalents (no molecular-weight conversion in the
@@ -152,7 +153,7 @@ Gu_2023_buprenorphine <- function() {
     lntr <- fixed(log(8))
     label("Number of transit compartments (unitless)") # Figure 1A 'Transit n=8'; control stream THETA(6) = 8 FIX
     e_nswallows_fdepot <- -0.035
-    label("Linear change in relative bioavailability per additional swallow from 3 (1/swallow)") # Table 4 'The effect of NOS on F' = -0.035
+    label("Linear change in relative bioavailability per additional swallow from 3; 1/swallow (1/count)") # Table 4 'The effect of NOS on F' = -0.035
 
     # Norbuprenorphine. The control stream assigns 264 to the clearance
     # (TVCLM = THETA(10)) and 22.2 to the central volume (TVV4 = THETA(9));

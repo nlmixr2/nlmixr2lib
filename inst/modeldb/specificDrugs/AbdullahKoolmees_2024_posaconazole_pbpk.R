@@ -39,7 +39,7 @@ AbdullahKoolmees_2024_posaconazole_pbpk <- function() {
   covariateData <- list(
     FU = list(
       description = "Fraction of posaconazole unbound in plasma",
-      units = "fraction (unitless)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -195,7 +195,7 @@ AbdullahKoolmees_2024_posaconazole_pbpk <- function() {
     kpu_other   <- fixed(7.09);  label("Kpu, rest of the body (unitless)")  # Table 3 'Rest of the body'
 
     # ---- Posaconazole drug-specific parameters ---------------------------
-    bp      <- fixed(1);           label("Blood:plasma concentration ratio (unitless)")   # Table 1 'Blood:plasma ratio (BP)'
+    bpr      <- fixed(1);           label("Blood:plasma concentration ratio (unitless)")   # Table 1 'Blood:plasma ratio (BP)'
     lka     <- fixed(log(0.795));  label("First-order absorption rate constant (1/h)")    # supplement `KaP <- 0.795` (Pena-Lorenzo tablet popPK); Table 1 prints 0.96 - see vignette Errata
     lfdepot <- fixed(log(0.08));   label("Oral bioavailability factor on the absorption rate (unitless)")  # supplement `FP <- 0.08`; Discussion 'we tested the worst-case scenario of only 8% availability'; Table 1 prints 25% - see vignette Errata
 
@@ -209,7 +209,7 @@ AbdullahKoolmees_2024_posaconazole_pbpk <- function() {
     # ---- Residual error --------------------------------------------------
     # The source performed one deterministic simulation per scenario and
     # reports no residual-error model; fixed at zero rather than invented.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported by the source)")  # Methods 2.4: single-patient simulation, no variability estimated
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported by the source (fraction)")  # Methods 2.4: single-patient simulation, no variability estimated
   })
 
   model({
@@ -275,48 +275,48 @@ AbdullahKoolmees_2024_posaconazole_pbpk <- function() {
     d/dt(depot) <- -ka * fa * depot
 
     # Non-eliminating perfusion-limited tissues (equation 8).
-    d/dt(adipose) <- q_adipose * c_arterial - q_adipose * ((adipose / v_adipose) / (kp_adipose / bp))
-    d/dt(bone)    <- q_bone    * c_arterial - q_bone    * ((bone    / v_bone)    / (kp_bone    / bp))
-    d/dt(brain)   <- q_brain   * c_arterial - q_brain   * ((brain   / v_brain)   / (kp_brain   / bp))
-    d/dt(heart)   <- q_heart   * c_arterial - q_heart   * ((heart   / v_heart)   / (kp_heart   / bp))
-    d/dt(muscle)  <- q_muscle  * c_arterial - q_muscle  * ((muscle  / v_muscle)  / (kp_muscle  / bp))
-    d/dt(spleen)  <- q_spleen  * c_arterial - q_spleen  * ((spleen  / v_spleen)  / (kp_spleen  / bp))
-    d/dt(other)   <- q_other   * c_arterial - q_other   * ((other   / v_other)   / (kp_other   / bp))
+    d/dt(adipose) <- q_adipose * c_arterial - q_adipose * ((adipose / v_adipose) / (kp_adipose / bpr))
+    d/dt(bone)    <- q_bone    * c_arterial - q_bone    * ((bone    / v_bone)    / (kp_bone    / bpr))
+    d/dt(brain)   <- q_brain   * c_arterial - q_brain   * ((brain   / v_brain)   / (kp_brain   / bpr))
+    d/dt(heart)   <- q_heart   * c_arterial - q_heart   * ((heart   / v_heart)   / (kp_heart   / bpr))
+    d/dt(muscle)  <- q_muscle  * c_arterial - q_muscle  * ((muscle  / v_muscle)  / (kp_muscle  / bpr))
+    d/dt(spleen)  <- q_spleen  * c_arterial - q_spleen  * ((spleen  / v_spleen)  / (kp_spleen  / bpr))
+    d/dt(other)   <- q_other   * c_arterial - q_other   * ((other   / v_other)   / (kp_other   / bpr))
 
     # Kidney is a non-eliminating compartment in the posaconazole ODE
     # system: the supplement's posaconazole function carries no renal
     # clearance term even though Table S1 attributes 13% of elimination to
     # the renal route. See the vignette Errata.
-    d/dt(kidney) <- q_kidney * c_arterial - q_kidney * ((kidney / v_kidney) / (kp_kidney / bp))
+    d/dt(kidney) <- q_kidney * c_arterial - q_kidney * ((kidney / v_kidney) / (kp_kidney / bpr))
 
     # Lung sits between the venous pool and the arterial pool (equation 9).
-    d/dt(lung) <- q_lung * c_venous - q_lung * ((lung / v_lung) / (kp_lung / bp))
+    d/dt(lung) <- q_lung * c_venous - q_lung * ((lung / v_lung) / (kp_lung / bpr))
 
     # Gut wall, receiving absorbed drug from the lumen (equations 12-13).
-    d/dt(gut) <- q_gut * c_arterial - q_gut * ((gut / v_gut) / (kp_gut / bp)) +
+    d/dt(gut) <- q_gut * c_arterial - q_gut * ((gut / v_gut) / (kp_gut / bpr)) +
                  ka * fa * depot
 
     # Liver: hepatic-artery inflow plus portal inflow from gut and spleen,
     # minus hepatic venous outflow and linear clearance of unbound drug.
-    d/dt(liver) <- q_gut    * ((gut    / v_gut)    / (kp_gut    / bp)) +
-                   q_spleen * ((spleen / v_spleen) / (kp_spleen / bp)) +
+    d/dt(liver) <- q_gut    * ((gut    / v_gut)    / (kp_gut    / bpr)) +
+                   q_spleen * ((spleen / v_spleen) / (kp_spleen / bpr)) +
                    q_ha     * c_arterial -
-                   q_liver  * ((liver  / v_liver)  / (kp_liver  / bp)) -
-                   clh_eff * ((c_liver * FU) / (kp_liver / bp))
+                   q_liver  * ((liver  / v_liver)  / (kp_liver  / bpr)) -
+                   clh_eff * ((c_liver * FU) / (kp_liver / bpr))
 
     # Venous pool (equation 10).
     d/dt(venous) <- -q_lung * c_venous +
-                     q_adipose * ((adipose / v_adipose) / (kp_adipose / bp)) +
-                     q_heart   * ((heart   / v_heart)   / (kp_heart   / bp)) +
-                     q_brain   * ((brain   / v_brain)   / (kp_brain   / bp)) +
-                     q_bone    * ((bone    / v_bone)    / (kp_bone    / bp)) +
-                     q_muscle  * ((muscle  / v_muscle)  / (kp_muscle  / bp)) +
-                     q_kidney  * ((kidney  / v_kidney)  / (kp_kidney  / bp)) +
-                     q_liver   * ((liver   / v_liver)   / (kp_liver   / bp)) +
-                     q_other   * ((other   / v_other)   / (kp_other   / bp))
+                     q_adipose * ((adipose / v_adipose) / (kp_adipose / bpr)) +
+                     q_heart   * ((heart   / v_heart)   / (kp_heart   / bpr)) +
+                     q_brain   * ((brain   / v_brain)   / (kp_brain   / bpr)) +
+                     q_bone    * ((bone    / v_bone)    / (kp_bone    / bpr)) +
+                     q_muscle  * ((muscle  / v_muscle)  / (kp_muscle  / bpr)) +
+                     q_kidney  * ((kidney  / v_kidney)  / (kp_kidney  / bpr)) +
+                     q_liver   * ((liver   / v_liver)   / (kp_liver   / bpr)) +
+                     q_other   * ((other   / v_other)   / (kp_other   / bpr))
 
     # Arterial pool (equation 11).
-    d/dt(arterial) <- q_lung * ((lung / v_lung) / (kp_lung / bp)) -
+    d/dt(arterial) <- q_lung * ((lung / v_lung) / (kp_lung / bpr)) -
                       (q_adipose + q_heart + q_brain + q_bone + q_muscle +
                        q_kidney + q_gut + q_spleen + q_ha + q_other) * c_arterial
 
@@ -324,7 +324,7 @@ AbdullahKoolmees_2024_posaconazole_pbpk <- function() {
     # Total venous plasma concentration (supplement `capture_CP =
     # Cvenous / bpP`). Tissue concentrations are exposed for the Table 6
     # lung and liver comparisons.
-    Cc     <- c_venous / bp
+    Cc     <- c_venous / bpr
     Clung  <- lung  / v_lung
     Cliver <- c_liver
 

@@ -213,11 +213,15 @@ make_subject <- function(id, wt_kg, alb_gL, sexf_ind, tumtp_bc_ind,
     cycle_starts,
     cycle_troughs
   )))
-  obs <- rxode2::et(obs_times, cmt = "Cc")
+  obs <- rxode2::et(obs_times, cmt = "central")
   # Convert to data.frame before attaching covariates so columns survive
   # the per-subject rbind and downstream rxSolve event-table handling
   # (rxode2's as.data.frame.rxEt method drops non-canonical columns).
   ev <- as.data.frame(rbind(doses, obs))
+  # Observation rows name the ODE state `central` (behind Cc) and carry
+  # dvid = 1 (Cc, the first `~` line), which this two-endpoint model needs to
+  # route a state-named observation row.
+  ev$dvid <- ifelse(ev$evid == 0L, 1L, NA_integer_)
   ev$id <- id
   ev$WT  <- wt_kg
   ev$ALB <- alb_gL
@@ -256,7 +260,9 @@ ref_dose <- 5.6 * ref_wt
 typ_events <- rxode2::et() |>
   rxode2::et(amt = ref_dose, cmt = "central",
              ii = cycle_dy, addl = n_cycles - 1L, time = 0) |>
-  rxode2::et(seq(0.05, n_cycles * cycle_dy, length.out = 1500), cmt = "Cc")
+  rxode2::et(seq(0.05, n_cycles * cycle_dy, length.out = 1500), cmt = "central") |>
+  as.data.frame()
+typ_events$dvid <- ifelse(typ_events$evid == 0L, 1L, NA_integer_)
 typ_events$WT  <- ref_wt
 typ_events$ALB <- 39
 typ_events$SEXF <- 0

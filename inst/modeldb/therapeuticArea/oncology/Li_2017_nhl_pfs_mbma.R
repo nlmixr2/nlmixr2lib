@@ -146,7 +146,6 @@ Li_2017_nhl_pfs_mbma <- function() {
       description = "Study-arm-level percentage (0-100) of the cohort whose NHL histology is follicular lymphoma (FL).",
       units = "%",
       type = "continuous",
-      reference_category = "0% (no FL patients); the model's reference histology is 100% mantle cell lymphoma, i.e. all three of TUMTP_FL_PCT, TUMTP_DLBCL_PCT and TUMTP_OTHER_NHL_PCT at 0",
       notes = paste(
         "MBMA study-arm-level covariate; the aggregate counterpart of the",
         "individual-level binary TUMTP_FL. Li 2017 screened 'percentage of",
@@ -166,7 +165,8 @@ Li_2017_nhl_pfs_mbma <- function() {
         "precedent in Franzese_2026_pdl1_nsclc_mbma. Supplying a fraction",
         "in this column instead of a percent shrinks every histology",
         "effect to a 100th of its size and is invisible in any summary",
-        "statistic of the column itself."
+        "statistic of the column itself.",
+        "Reference: 0% (no FL patients); the model's reference histology is 100% mantle cell lymphoma, i.e. all three of TUMTP_FL_PCT, TUMTP_DLBCL_PCT and TUMTP_OTHER_NHL_PCT at 0."
       ),
       source_name = "Percentage of patients with follicular lymphoma (Li 2017 Methods; Table 1 'NHL subtype'; Table S1 'Follicular lymphoma on lambda')"
     ),
@@ -174,7 +174,6 @@ Li_2017_nhl_pfs_mbma <- function() {
       description = "Study-arm-level percentage (0-100) of the cohort whose NHL histology is diffuse large B-cell lymphoma (DLBCL).",
       units = "%",
       type = "continuous",
-      reference_category = "0% (no DLBCL patients); the reference histology is 100% MCL",
       notes = paste(
         "MBMA study-arm-level covariate; the aggregate counterpart of the",
         "individual-level binary TUMTP_DLBCL. The largest histology",
@@ -184,7 +183,8 @@ Li_2017_nhl_pfs_mbma <- function() {
         "consistent with DLBCL being the aggressive high-grade subtype.",
         "Scale is percent (0-100) and model() divides by 100 -- see the",
         "TUMTP_FL_PCT notes for why the fraction-versus-percent reading",
-        "is settled by Figure 3B rather than assumed."
+        "is settled by Figure 3B rather than assumed.",
+        "Reference: 0% (no DLBCL patients); the reference histology is 100% MCL."
       ),
       source_name = "Percentage of patients with DLBCL (Li 2017 Methods; Table 1 'NHL subtype'; Table S1 'DLBCL on lambda')"
     ),
@@ -192,7 +192,6 @@ Li_2017_nhl_pfs_mbma <- function() {
       description = "Study-arm-level percentage (0-100) of the cohort whose NHL histology is neither follicular lymphoma, nor DLBCL, nor mantle cell lymphoma (e.g. peripheral T-cell lymphoma, marginal zone lymphoma).",
       units = "%",
       type = "continuous",
-      reference_category = "0% (no other-NHL patients); the reference histology is 100% MCL",
       notes = paste(
         "MBMA study-arm-level covariate; the aggregate counterpart of the",
         "individual-level binary TUMTP_OTHER_NHL, but with a narrower",
@@ -209,7 +208,8 @@ Li_2017_nhl_pfs_mbma <- function() {
         "the tumor-subtype block. Treat exp(-0.17) = 0.84 as",
         "indistinguishable from 1, matching the paper's own statement",
         "that other subtypes were 'similar to the MCL patient",
-        "population'. Scale is percent (0-100); model() divides by 100."
+        "population'. Scale is percent (0-100); model() divides by 100.",
+        "Reference: 0% (no other-NHL patients); the reference histology is 100% MCL."
       ),
       source_name = "Percentage of patients with other NHL subtypes (Li 2017 Methods; Table 1 'NHL subtype' 'Other'; Table S1 'Other lymphomas on lambda')"
     ),
@@ -217,7 +217,6 @@ Li_2017_nhl_pfs_mbma <- function() {
       description = "Study-arm-level percentage (0-100) of the cohort that is treatment-naive, i.e. receiving the trial regimen as first-line therapy with no prior anticancer treatment for NHL.",
       units = "%",
       type = "continuous",
-      reference_category = "100% (an all-treatment-naive cohort) -- this is the model's reference level, NOT 0%",
       notes = paste(
         "MBMA study-arm-level covariate; the aggregate counterpart of the",
         "individual-level binary LINE_1L, whose 1 = first-line /",
@@ -242,7 +241,8 @@ Li_2017_nhl_pfs_mbma <- function() {
         "cohorts had under a tenth the median PFS time; so this linear",
         "column approximates what is really a threshold at two prior",
         "lines, and the approximation is the source model's, not this",
-        "extraction's. Scale is percent (0-100)."
+        "extraction's. Scale is percent (0-100).",
+        "Reference: 100% (an all-treatment-naive cohort) -- this is the model's reference level, NOT 0%."
       ),
       source_name = "Percentage of patients with different numbers of prior treatments (naive, 1, 2+) (Li 2017 Methods); '% experienced patients on lambda' (Table S1 coefficient row)"
     )
@@ -304,6 +304,8 @@ Li_2017_nhl_pfs_mbma <- function() {
       notes = "Screened on both lambda and k and ELIMINATED in backward elimination, so no coefficient exists. Cohort values (as fractions in the source): median 0.86, range 0-1; not reported in 33 cohorts (21.3%) (Li 2017 Table 1). Documented here only; no register entry is minted for a covariate that never reaches model()."
     )
   )
+
+  paper_specific_parameters <- c("llambda")
 
   population <- list(
     species = "human",
@@ -388,10 +390,10 @@ Li_2017_nhl_pfs_mbma <- function() {
     # ==================================================================
 
     lk <- log(0.79)
-    label("Weibull shape parameter k, the Weibull slope (log scale; unitless)") # Table S1 Final Model, row 'k' = 0.79 (RSE 4.3%, 95% CI 0.72, 0.85). Log-transformed here to keep k > 0; the source estimated it on the natural scale.
+    label("Weibull shape parameter k, the Weibull slope; log scale (unitless)") # Table S1 Final Model, row 'k' = 0.79 (RSE 4.3%, 95% CI 0.72, 0.85). Log-transformed here to keep k > 0; the source estimated it on the natural scale.
 
     llambda <- log(110)
-    label("Weibull scale parameter lambda for the reference cohort (log scale; log-months)") # Table S1 Final Model, row 'lambda' = 110 (RSE 26.5%, 95% CI 52.8, 167.2). Months, per the Figure 2 visual-predictive-check x-axis 'Time(month)'.
+    label("Weibull scale parameter lambda for the reference cohort; log scale (month)") # Table S1 Final Model, row 'lambda' = 110 (RSE 26.5%, 95% CI 52.8, 167.2). Months, per the Figure 2 visual-predictive-check x-axis 'Time(month)'.
 
     # ------------------------------------------------------------------
     # Covariate effects on log-lambda. All are log-linear (the
@@ -412,28 +414,28 @@ Li_2017_nhl_pfs_mbma <- function() {
     # ------------------------------------------------------------------
 
     e_norituximab_llambda <- -1.13
-    label("Effect on log-lambda of the cohort NOT receiving rituximab (log scale; unitless)") # Table S1 Final Model, row 'No rituximab on lambda' = -1.13 (RSE 9.4%, 95% CI -1.34, -0.92). Applies to (1 - CONMED_RITUX): exp(1.13) = 3.10-fold longer median PFS with rituximab, the 'Rituximab' point in Figure 3A.
+    label("Effect on log-lambda of the cohort NOT receiving rituximab; log scale (unitless)") # Table S1 Final Model, row 'No rituximab on lambda' = -1.13 (RSE 9.4%, 95% CI -1.34, -0.92). Applies to (1 - CONMED_RITUX): exp(1.13) = 3.10-fold longer median PFS with rituximab, the 'Rituximab' point in Figure 3A.
 
     e_chop_llambda <- 0.819
-    label("Effect on log-lambda of a CHOP or CHOP-like regimen (log scale; unitless)") # Table S1 Final Model, row 'CHOP/CHOP-like on lambda' = 0.819 (RSE 26.7%, 95% CI 0.39, 1.25); exp(0.819) = 2.27-fold, the 'CHOP/CHOP-like' point in Figure 3A.
+    label("Effect on log-lambda of a CHOP or CHOP-like regimen; log scale (unitless)") # Table S1 Final Model, row 'CHOP/CHOP-like on lambda' = 0.819 (RSE 26.7%, 95% CI 0.39, 1.25); exp(0.819) = 2.27-fold, the 'CHOP/CHOP-like' point in Figure 3A.
 
     e_nonchemoother_llambda <- 0.813
-    label("Effect on log-lambda of any other non-chemotherapy drug in the regimen (log scale; unitless)") # Table S1 Final Model, row 'Other drugs on lambda' = 0.813 (RSE 8%, 95% CI 0.69, 0.94); exp(0.813) = 2.25-fold, the 'Other drugs' point in Figure 3A.
+    label("Effect on log-lambda of any other non-chemotherapy drug in the regimen; log scale (unitless)") # Table S1 Final Model, row 'Other drugs on lambda' = 0.813 (RSE 8%, 95% CI 0.69, 0.94); exp(0.813) = 2.25-fold, the 'Other drugs' point in Figure 3A.
 
     e_bendamustine_llambda <- 1.39
-    label("Effect on log-lambda of bendamustine in the regimen (log scale; unitless)") # Table S1 Final Model, row 'Bendamustine on lambda' = 1.39 (RSE 15.7%, 95% CI 0.96, 1.82); exp(1.39) = 4.01-fold, the largest treatment effect and the 'Bendamustine' point in Figure 3A.
+    label("Effect on log-lambda of bendamustine in the regimen; log scale (unitless)") # Table S1 Final Model, row 'Bendamustine on lambda' = 1.39 (RSE 15.7%, 95% CI 0.96, 1.82); exp(1.39) = 4.01-fold, the largest treatment effect and the 'Bendamustine' point in Figure 3A.
 
     e_fl_llambda <- 0.46
-    label("Effect on log-lambda per unit fraction of follicular-lymphoma patients in the cohort (log scale; unitless)") # Table S1 Final Model, row 'Follicular lymphoma on lambda' = 0.46 (RSE 25%, 95% CI 0.23, 0.68); exp(0.46) = 1.58, the 60% longer median PFS versus MCL quoted in the Abstract and plotted in Figure 3B.
+    label("Effect on log-lambda per unit fraction of follicular-lymphoma patients in the cohort; log scale (unitless)") # Table S1 Final Model, row 'Follicular lymphoma on lambda' = 0.46 (RSE 25%, 95% CI 0.23, 0.68); exp(0.46) = 1.58, the 60% longer median PFS versus MCL quoted in the Abstract and plotted in Figure 3B.
 
     e_dlbcl_llambda <- -1.41
-    label("Effect on log-lambda per unit fraction of DLBCL patients in the cohort (log scale; unitless)") # Table S1 Final Model, row 'DLBCL on lambda' = -1.41 (RSE 8.5%, 95% CI -1.64, -1.18); exp(-1.41) = 0.244, the '25% of MCL' median PFS quoted in the Abstract and plotted in Figure 3B.
+    label("Effect on log-lambda per unit fraction of DLBCL patients in the cohort; log scale (unitless)") # Table S1 Final Model, row 'DLBCL on lambda' = -1.41 (RSE 8.5%, 95% CI -1.64, -1.18); exp(-1.41) = 0.244, the '25% of MCL' median PFS quoted in the Abstract and plotted in Figure 3B.
 
     e_othernhl_llambda <- -0.17
-    label("Effect on log-lambda per unit fraction of other-NHL patients in the cohort (log scale; unitless)") # Table S1 Final Model, row 'Other lymphomas on lambda' = -0.17 (RSE 113%, 95% CI -0.54, 0.21 -- brackets zero); exp(-0.17) = 0.84, reported as 'similar to the MCL patient population' (Figure 3B).
+    label("Effect on log-lambda per unit fraction of other-NHL patients in the cohort; log scale (unitless)") # Table S1 Final Model, row 'Other lymphomas on lambda' = -0.17 (RSE 113%, 95% CI -0.54, 0.21 -- brackets zero); exp(-0.17) = 0.84, reported as 'similar to the MCL patient population' (Figure 3B).
 
     e_experienced_llambda <- -1.85
-    label("Effect on log-lambda per unit fraction of treatment-experienced patients in the cohort (log scale; unitless)") # Table S1 Final Model, row '% experienced patients on lambda' = -1.85 (RSE 12.8%, 95% CI -2.32, -1.39). Applies to (100 - LINE_1L_PCT)/100; exp(-1.85) = 0.157, the 'All experienced patients' point in Figure 3C.
+    label("Effect on log-lambda per unit fraction of treatment-experienced patients in the cohort; log scale (unitless)") # Table S1 Final Model, row '% experienced patients on lambda' = -1.85 (RSE 12.8%, 95% CI -2.32, -1.39). Applies to (100 - LINE_1L_PCT)/100; exp(-1.85) = 0.157, the 'All experienced patients' point in Figure 3C.
 
     # ==================================================================
     # BETWEEN-STUDY variability. This is an MBMA: the random effects are
@@ -490,7 +492,7 @@ Li_2017_nhl_pfs_mbma <- function() {
     # ==================================================================
 
     expSd <- 1.0954451
-    label("Residual-error scalar, as an SD on the ln(-ln(PFS)) = ln(cumhaz) scale, for an observation whose own standard error is 1 (unitless); the per-observation SD is expSd * SE_i and the SE_i weighting is applied downstream, not here") # Table S1 Final Model, row 'sigma^2' (residual error scalar variance) = 1.2 (RSE 14.0%, shrinkage 3.4%); NONMEM variance -> SD = sqrt(1.2) = 1.0954451
+    label("Residual-error scalar, as an SD on the ln(-ln(PFS)) = ln(cumhaz) scale, for an observation whose own standard error is 1; the per-observation SD is expSd * SE_i and the SE_i weighting is applied downstream, not here (unitless)") # Table S1 Final Model, row 'sigma^2' (residual error scalar variance) = 1.2 (RSE 14.0%, shrinkage 3.4%); NONMEM variance -> SD = sqrt(1.2) = 1.0954451
   })
 
   model({

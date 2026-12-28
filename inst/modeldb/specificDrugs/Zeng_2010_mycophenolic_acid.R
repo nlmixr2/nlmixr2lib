@@ -11,6 +11,7 @@ Zeng_2010_mycophenolic_acid <- function() {
   )
   vignette <- "Zeng_2010_mycophenolic_acid"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -72,11 +73,11 @@ Zeng_2010_mycophenolic_acid <- function() {
     # WT = 27.9 kg on ciclosporin the typical CL/F is 6.42 * (1 + 1.09) = 13.42
     # L/h matching the Discussion).
     lka     <- log(0.39);    label("First-order absorption rate constant ka (1/h)")                                            # Zeng 2010 Table 3 final ka = 0.39 1/h
-    lcl     <- log(6.42);    label("Apparent oral / IV clearance CL/F intercept (L/h) for the linear-WT scaling form")         # Zeng 2010 Table 3 final theta_1 (CL) = 6.42 L/h
+    lcl     <- log(6.42);    label("Apparent oral / IV clearance CL/F intercept for the linear-WT scaling form (L/h)")         # Zeng 2010 Table 3 final theta_1 (CL) = 6.42 L/h
     lvc     <- log(7.24);    label("Apparent central volume of distribution V1/F (L)")                                         # Zeng 2010 Table 3 final V1 = 7.24 L
     lq      <- log(3.74);    label("Apparent inter-compartmental clearance Q/F (L/h)")                                         # Zeng 2010 Table 3 final Q = 3.74 L/h
     lvp     <- log(16.80);   label("Apparent peripheral volume of distribution V2/F (L)")                                      # Zeng 2010 Table 3 final V2 = 16.80 L
-    lfdepot <- log(0.48);    label("Oral bioavailability F (dimensionless fraction)")                                          # Zeng 2010 Table 3 final F = 0.48
+    lfdepot <- log(0.48);    label("Oral bioavailability F (fraction)")                                          # Zeng 2010 Table 3 final F = 0.48
 
     # Covariate effects (Zeng 2010 Table 2 final covariate model 4):
     #   TVCL = theta_1 * (1 + theta_7 * WT/27.9) * (1 + theta_8 * CYTA)
@@ -85,7 +86,7 @@ Zeng_2010_mycophenolic_acid <- function() {
     # ciclosporin) so the model() block applies e_csa_cl via the absence
     # indicator (1 - CONMED_CSA) to recover the paper's CYTA encoding.
     e_wt_cl  <- 1.09;        label("Linear scaling slope of CL/F on WT/27.9 (unitless)")                                       # Zeng 2010 Table 3 final theta_7 (Weight factor) = 1.09
-    e_csa_cl <- -0.60;       label("Additive effect of (1 - CONMED_CSA) on CL/F (unitless; -0.60 means 60% lower CL on tacrolimus relative to ciclosporin)") # Zeng 2010 Table 3 final theta_8 (Concomitant ciclosporin factor) = -0.60
+    e_csa_cl <- -0.60;       label("Additive effect of (1 - CONMED_CSA) on CL/F; 0.60 means 60% lower CL on tacrolimus relative to ciclosporin (unitless)") # Zeng 2010 Table 3 final theta_8 (Concomitant ciclosporin factor) = -0.60
 
     # Inter-individual variability. Zeng 2010 used an exponential IIV model
     # (theta_i = theta * exp(eta_i)) and reported per-parameter omega values
@@ -101,7 +102,7 @@ Zeng_2010_mycophenolic_acid <- function() {
     # residual error model: Y = Y_pred * exp(eps_1) with eps_1 ~ N(0, sigma^2),
     # which is the same as nlmixr2's ~ lnorm(expSd). Table 3 reports
     # sigma_1 = 0.48 directly on the log scale.
-    expSd      <- 0.48;      label("Log-normal residual error SD (on log scale)")                                              # Zeng 2010 Table 3 final sigma_1 = 0.48 (exponential error model)
+    expSd      <- 0.48;      label("Log-normal residual error SD; on log scale (unitless)")                                              # Zeng 2010 Table 3 final sigma_1 = 0.48 (exponential error model)
   })
 
   model({

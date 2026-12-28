@@ -166,10 +166,10 @@ Hajjar_2018_cipaglucosidase <- function() {
     # estimates' column. All values entered as point estimates (no fixed()
     # wrapper) because the poster reports a non-zero RSE for each.
     # =========================================================================
-    lcl   <- log(0.569);  label("Linear clearance CL (L/h, at WT 70 kg, no AT2221)")                              # Hajjar 2018 Table 2: CL = 0.569 L/h (RSE 27.2%)
-    lvc   <- log(2.63);   label("Central volume of distribution Vc (L, at WT 70 kg)")                             # Hajjar 2018 Table 2: Vc = 2.63 L (RSE 19.1%)
-    lq    <- log(0.151);  label("Inter-compartmental clearance Q (L/h, at WT 70 kg)")                             # Hajjar 2018 Table 2: Q = 0.151 L/h (RSE 13.3%)
-    lvp   <- log(0.85);   label("Peripheral volume of distribution Vp (L, at WT 70 kg)")                          # Hajjar 2018 Table 2: Vp = 0.85 L (RSE 8.51%)
+    lcl   <- log(0.569);  label("Linear clearance CL; at WT 70 kg, no AT2221 (L/h)")                              # Hajjar 2018 Table 2: CL = 0.569 L/h (RSE 27.2%)
+    lvc   <- log(2.63);   label("Central volume of distribution Vc; at WT 70 kg (L)")                             # Hajjar 2018 Table 2: Vc = 2.63 L (RSE 19.1%)
+    lq    <- log(0.151);  label("Inter-compartmental clearance Q; at WT 70 kg (L/h)")                             # Hajjar 2018 Table 2: Q = 0.151 L/h (RSE 13.3%)
+    lvp   <- log(0.85);   label("Peripheral volume of distribution Vp; at WT 70 kg (L)")                          # Hajjar 2018 Table 2: Vp = 0.85 L (RSE 8.51%)
 
     # Michaelis-Menten saturable elimination from the central compartment. The
     # poster reports Vmax = 98.6 with units 'ug/L*h' and Km = 62.4 ug/mL. The
@@ -184,8 +184,8 @@ Hajjar_2018_cipaglucosidase <- function() {
     # requires the MM arm to remove ~700 mg over a few hours of saturated
     # elimination -- consistent with Vmax = 98.6 mg/h). Encoded accordingly
     # and documented in the vignette Errata.
-    lvmax <- log(98.6);   label("Michaelis-Menten Vmax (mg/h, at WT 70 kg; see vignette Errata for unit reconciliation)")  # Hajjar 2018 Table 2: Vmax = 98.6 (RSE 16.5%); source unit 'ug/L*h' reinterpreted as mg/h on dimensional grounds
-    lkm   <- log(62.4);   label("Michaelis-Menten Km (mg/L = ug/mL)")                                             # Hajjar 2018 Table 2: Km = 62.4 ug/mL (RSE 18.2%); 62.4 ug/mL identically 62.4 mg/L
+    lvmax <- log(98.6);   label("Michaelis-Menten Vmax; at WT 70 kg; see vignette Errata for unit reconciliation (mg/h)")  # Hajjar 2018 Table 2: Vmax = 98.6 (RSE 16.5%); source unit 'ug/L*h' reinterpreted as mg/h on dimensional grounds
+    lkm   <- log(62.4);   label("Michaelis-Menten Km (mg/L)")                                             # Hajjar 2018 Table 2: Km = 62.4 ug/mL (RSE 18.2%); 62.4 ug/mL identically 62.4 mg/L
 
     # =========================================================================
     # AT2221 (miglustat) co-administration effects on ATB200 linear CL.
@@ -204,8 +204,8 @@ Hajjar_2018_cipaglucosidase <- function() {
     # respectively'). Applied to ALL clearances (CL, Q, Vmax-mass-flow)
     # and ALL volumes (Vc, Vp) via the canonical Anderson-Holford scaling.
     # =========================================================================
-    e_wt_cl <- fixed(0.75);  label("Allometric exponent on clearances (unitless; theoretical 0.75)")     # Hajjar 2018 Methods 'Modeling' bullet: exponents fixed to 0.75 and 1
-    e_wt_vc_vp  <- fixed(1.00);  label("Allometric exponent on volumes (unitless; theoretical 1.00)")        # Hajjar 2018 Methods 'Modeling' bullet: exponents fixed to 0.75 and 1
+    e_wt_cl <- fixed(0.75);  label("Allometric exponent on clearances; theoretical 0.75 (unitless)")     # Hajjar 2018 Methods 'Modeling' bullet: exponents fixed to 0.75 and 1
+    e_wt_vc_vp  <- fixed(1.00);  label("Allometric exponent on volumes; theoretical 1.00 (unitless)")        # Hajjar 2018 Methods 'Modeling' bullet: exponents fixed to 0.75 and 1
 
     # =========================================================================
     # Between-subject variability (Hajjar 2018 Table 2 'BSV' column reported
@@ -226,7 +226,7 @@ Hajjar_2018_cipaglucosidase <- function() {
     # rather than a linear-scale additive variance. Encoded as propSd =
     # sqrt(0.0317) = 0.178 on the linear-scale concentration.
     # =========================================================================
-    propSd <- 0.1780449; label("Proportional residual error (fraction CV) on linear-scale concentration")          # Hajjar 2018 Table 2: variance = 0.0317; SD = sqrt(0.0317)
+    propSd <- 0.1780449; label("Proportional residual error (fraction CV) on linear-scale concentration (fraction)")          # Hajjar 2018 Table 2: variance = 0.0317; SD = sqrt(0.0317)
   })
 
   model({

@@ -236,7 +236,7 @@ Zhou_2025_fruquintinib_QTcP_parent <- function() {
     # RSE 56.2%; 95% CI -0.233, 4.89; P = 0.0756).
 
     slope <- 0.00778
-    label("Linear fruquintinib-concentration slope on DeltaQTcP (ms per ng/mL; NOT statistically significant)")
+    label("Linear fruquintinib-concentration slope on DeltaQTcP; NOT statistically significant (ms/(ng/mL))")
     # Zhou 2025 Supplementary Table 5 'Fruquintinib Conc. Slope' =
     # 0.00778 (SE 0.00524; RSE 67.4%; 95% CI -0.00247, 0.018;
     # P = 0.1377). Also quoted verbatim in the main text (Results
@@ -279,7 +279,7 @@ Zhou_2025_fruquintinib_QTcP_parent <- function() {
     # RSE 242%; 95% CI -1.32, 2.02; P = 0.6797).
 
     e_qtc_bl_e0 <- -0.105
-    label("Effect of mean-centered baseline QTcP on the intercept (additive, ms per ms)")
+    label("Effect of mean-centered baseline QTcP on the intercept; additive (ms/ms)")
     # Zhou 2025 Supplementary Table 5 'Baseline QTcP' = -0.105
     # (SE 0.0309; RSE 29.4%; 95% CI -0.166, -0.0442; P = 0.0008).
 

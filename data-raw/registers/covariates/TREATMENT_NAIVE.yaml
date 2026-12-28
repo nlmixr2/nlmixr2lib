@@ -1,0 +1,27 @@
+names:
+- TREATMENT_NAIVE
+type: binary
+scope: specific
+units: (binary)
+description: Treatment-naive DME patient indicator (1 = treatment-naive, 0 = previously
+  treated)
+reference_category: 0 (previously treated)
+source_aliases:
+- alias: Naive
+  note: '`Naive` -- spelling in `Diack_2024_faricimab_dme_q4w_q8w.R`.'
+  from: bullet
+- alias: Naive
+  note: '`Naive` -- Diack 2024 Table 2 (''Naive patients with DME'', 77.4% naive)
+    and Supplementary Table S3 (''Naive'', log-odds coefficient -0.6854 for Q4W/Q8W
+    dosing at Week 52).'
+  from: bullet
+example_models: Diack_2024_faricimab_dme_q4w_q8w.R
+notes: 77.4% of pooled DME patients were treatment-naive (Table 2). Negative log-odds
+  coefficient (-0.6854) lowers the probability of requiring Q4W or Q8W dosing at Week
+  52 (higher probability of extending to Q12W/Q16W; Results). Uses the `TREATMENT_`
+  prefix rather than `TRT_` because `TRT_` is reserved for randomised treatment-arm
+  indicators (`TRT_RANIBIZUMAB`, `TRT_T2DM_NAIVE`). Distinct from drug-class-specific
+  `PRIOR_*` indicators (`PRIOR_BIO`, `PRIOR_TNF`, `PRIOR_CHEMO`), which have the opposite
+  coding direction (1 = previously exposed).
+gloss: canonical for no earlier treatment for the indication
+section: Formulation / assay / study

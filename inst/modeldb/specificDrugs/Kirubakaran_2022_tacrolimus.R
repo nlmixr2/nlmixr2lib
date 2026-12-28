@@ -51,7 +51,7 @@ Kirubakaran_2022_tacrolimus <- function() {
     ),
     HCT = list(
       description = "Haematocrit (volume fraction of red blood cells)",
-      units = "fraction (e.g., 0.26)",
+      units = "(fraction)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
@@ -60,7 +60,8 @@ Kirubakaran_2022_tacrolimus <- function() {
         "median HCT in the model-building dataset (Table 1 reports median 0.26 ",
         "in the cohort, but the model-internal centring constant is 0.34). ",
         "Time-varying (carried forward up to one month if missing). Source ",
-        "reports HCT as a fraction; do not pass percent values."
+        "reports HCT as a fraction; do not pass percent values.",
+        " Units: e.g., 0.26."
       ),
       source_name = "HCT"
     ),

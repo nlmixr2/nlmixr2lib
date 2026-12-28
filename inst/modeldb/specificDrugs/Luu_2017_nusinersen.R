@@ -7,6 +7,7 @@ Luu_2017_nusinersen <- function() {
     dosing = "mg",
     concentration = "ng/mL"
   )
+  dosing <- "csf"
 
   # cns_tissue is the lumped CNS-tissue compartment that pairs with csf in
   # the CSF subsystem. The paper describes it as "a lumped compartment
@@ -55,24 +56,24 @@ Luu_2017_nusinersen <- function() {
   ini({
     # ---- Structural parameters: final-model typical values (Luu 2017 Table 2) ----
     lcl          <- log(2.36);   label("Plasma clearance CL_p (L/h)")                                                  # Luu 2017 Table 2 final: 2.36 L/h (%RSE 5.04)
-    lcl_csf      <- log(0.136);  label("CSF clearance CL_CSF (one-way CSF to plasma transport; L/h)")                  # Luu 2017 Table 2 final: 0.136 L/h (%RSE 9.12)
-    lq           <- log(0.568);  label("Plasma inter-compartmental clearance Q_p (central <-> peripheral1; L/h)")      # Luu 2017 Table 2 final: 0.568 L/h (%RSE 11.7)
-    lqcsf        <- log(0.0712); label("CSF inter-compartmental clearance Q_CSF (csf <-> cns_tissue; L/h)")            # Luu 2017 Table 2 final: 0.0712 L/h (%RSE 19.5)
+    lcl_csf      <- log(0.136);  label("CSF clearance CL_CSF; one-way CSF to plasma transport (L/h)")                  # Luu 2017 Table 2 final: 0.136 L/h (%RSE 9.12)
+    lq           <- log(0.568);  label("Plasma inter-compartmental clearance Q_p; central <-> peripheral1 (L/h)")      # Luu 2017 Table 2 final: 0.568 L/h (%RSE 11.7)
+    lq_csf_cns_tissue        <- log(0.0712); label("CSF inter-compartmental clearance Q_CSF; csf <-> cns_tissue (L/h)")            # Luu 2017 Table 2 final: 0.0712 L/h (%RSE 19.5)
     lvc          <- log(29.0);   label("Plasma volume V_p (L)")                                                        # Luu 2017 Table 2 final: 29.0 L (%RSE 11.4)
     lvp          <- log(418);    label("Systemic-tissue volume V_systemic_tissue (L)")                                 # Luu 2017 Table 2 final: 418 L (%RSE 20.9)
-    lvcsf        <- log(0.433);  label("CSF volume V_CSF (L)")                                                         # Luu 2017 Table 2 final: 0.433 L (%RSE 21.7)
+    lv_csf        <- log(0.433);  label("CSF volume V_CSF (L)")                                                         # Luu 2017 Table 2 final: 0.433 L (%RSE 21.7)
     lvcns        <- log(263);    label("CNS-tissue volume V_CNS_tissue (L)")                                           # Luu 2017 Table 2 final: 263 L (%RSE 18.9)
 
     # ---- Baseline body-weight covariate effects (Luu 2017 Table 2; Equations 5-7) ----
     # MBWT (median baseline body weight) = 15.2 kg (Luu 2017 Table 1).
-    e_wt_cl     <- 0.689;  label("Power exponent on (BWT/MBWT) for CL_p")                          # Luu 2017 Table 2 final: 0.689 (%RSE 12.2)
-    e_wt_vcsf   <- 0.596;  label("Power exponent on (BWT/MBWT) for V_CSF")                         # Luu 2017 Table 2 final: 0.596 (%RSE 52.3)
+    e_wt_cl     <- 0.689;  label("Power exponent on (BWT/MBWT) for CL_p (unitless)")                          # Luu 2017 Table 2 final: 0.689 (%RSE 12.2)
+    e_wt_v_csf   <- 0.596;  label("Power exponent on (BWT/MBWT) for V_CSF (unitless)")                         # Luu 2017 Table 2 final: 0.596 (%RSE 52.3)
     e_wt_vc     <- 0.047;  label("Linear coefficient on (BWT - MBWT) for V_p (1/kg)")              # Luu 2017 Table 2 final: 0.047 (%RSE 21.7)
 
     # ---- IIV (Luu 2017 Table 2 final-model %IIV; omega^2 = ln(1 + CV^2)) ----
     etalcl     ~ 0.0834   # CL_p   IIV 29.5%  -> ln(1 + 0.295^2)
     etalcl_csf ~ 0.0578   # CL_CSF IIV 24.4%  -> ln(1 + 0.244^2)
-    etalvcsf   ~ 0.5746   # V_CSF  IIV 88.1%  -> ln(1 + 0.881^2)
+    etalv_csf   ~ 0.5746   # V_CSF  IIV 88.1%  -> ln(1 + 0.881^2)
     etalvc     ~ 0.1416   # V_p    IIV 39.0%  -> ln(1 + 0.390^2)
     # Inter-occasion variability of 38.1% CV was estimated on CL_CSF in the
     # original NONMEM model (Luu 2017 Table 2 IOV row) but is not encoded
@@ -88,8 +89,8 @@ Luu_2017_nusinersen <- function() {
     # (~70% CV). It is applied identically to plasma Cc and CSF Ccsf
     # because the paper does not separate the two endpoints. See vignette
     # "Assumptions and deviations".
-    propSd      <- sqrt(0.494); label("Plasma proportional residual SD (fraction; sqrt(NONMEM $SIGMA = 0.494))")
-    propSd_Ccsf <- sqrt(0.494); label("CSF proportional residual SD (fraction; sqrt(NONMEM $SIGMA = 0.494))")
+    propSd      <- sqrt(0.494); label("Plasma proportional residual SD; sqrt(NONMEM $SIGMA = 0.494) (fraction)")
+    propSd_Ccsf <- sqrt(0.494); label("CSF proportional residual SD; sqrt(NONMEM $SIGMA = 0.494) (fraction)")
   })
 
   model({
@@ -101,16 +102,16 @@ Luu_2017_nusinersen <- function() {
     cl     <- exp(lcl     + etalcl)     * (WT / MBWT)^e_wt_cl        # Equation 7
     cl_csf <- exp(lcl_csf + etalcl_csf)
     q      <- exp(lq)
-    qcsf   <- exp(lqcsf)
+    q_csf_cns_tissue   <- exp(lq_csf_cns_tissue)
     vc     <- exp(lvc     + etalvc)     * (1 + e_wt_vc * (WT - MBWT)) # Equation 6
     vp     <- exp(lvp)
-    vcsf   <- exp(lvcsf   + etalvcsf)   * (WT / MBWT)^e_wt_vcsf       # Equation 5
+    v_csf   <- exp(lv_csf   + etalv_csf)   * (WT / MBWT)^e_wt_v_csf       # Equation 5
     vcns   <- exp(lvcns)
 
     # Concentrations. Volume in L, mass in ug after f(csf) unit conversion:
     # mass [ug] / volume [L] = ng/mL.
     Cc   <- central     / vc     # plasma concentration (ng/mL)
-    Ccsf <- csf         / vcsf   # CSF concentration (ng/mL)
+    Ccsf <- csf         / v_csf   # CSF concentration (ng/mL)
     Ccns <- cns_tissue  / vcns   # CNS-tissue concentration (derived; not observed)
     Cp   <- peripheral1 / vp     # systemic-tissue concentration (derived; not observed)
 
@@ -122,8 +123,8 @@ Luu_2017_nusinersen <- function() {
     # from CSF to plasma but no transport rate constant from the plasma
     # to the CSF"). Plasma subsystem: central <-> peripheral1 via Q_p;
     # central -> elimination via CL_p.
-    d/dt(csf)         <- -qcsf * Ccsf + qcsf * Ccns - cl_csf * Ccsf
-    d/dt(cns_tissue)  <-  qcsf * Ccsf - qcsf * Ccns
+    d/dt(csf)         <- -q_csf_cns_tissue * Ccsf + q_csf_cns_tissue * Ccns - cl_csf * Ccsf
+    d/dt(cns_tissue)  <-  q_csf_cns_tissue * Ccsf - q_csf_cns_tissue * Ccns
     d/dt(central)     <-  cl_csf * Ccsf - q * Cc + q * Cp - cl * Cc
     d/dt(peripheral1) <-  q * Cc - q * Cp
 

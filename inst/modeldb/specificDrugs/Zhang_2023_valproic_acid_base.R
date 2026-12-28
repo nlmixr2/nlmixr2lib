@@ -81,8 +81,8 @@ Zhang_2023_valproic_acid_base <- function() {
     # for a multi-level formulation-specific Ka).
     # ----------------------------------------------------------------
     lka <- fixed(log(2.64)); label("Absorption rate constant, oral syrup reference (1/h)")            # Zhang 2023 Supplementary Table S3 footnote (syrup Ka = 2.64 1/h)
-    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
-    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
+    e_form_tablet_ka <- fixed(log(1.57 / 2.64)); label("Log-ratio shift on Ka for conventional tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (conventional tablet Ka = 1.57 1/h)
+    e_form_vpa_sr_ka <- fixed(log(0.46 / 2.64)); label("Log-ratio shift on Ka for sustained-release tablet vs syrup (unitless)") # Zhang 2023 Supplementary Table S3 footnote (SR tablet Ka = 0.46 1/h)
 
     # ----------------------------------------------------------------
     # Structural parameters (Zhang 2023 Supplementary Table S3, "Base
@@ -106,7 +106,7 @@ Zhang_2023_valproic_acid_base <- function() {
     # ----------------------------------------------------------------
     # Residual error - combined proportional + additive
     # ----------------------------------------------------------------
-    propSd <- 0.089; label("Proportional residual SD (fraction; 8.9%)")          # Zhang 2023 Supplementary Table S3 base model (residual error 8.9%, 29.1% RSE)
+    propSd <- 0.089; label("Proportional residual SD; 8.9% (fraction)")          # Zhang 2023 Supplementary Table S3 base model (residual error 8.9%, 29.1% RSE)
     addSd  <- 6.3;   label("Additive residual SD (mg/L)")                        # Zhang 2023 Supplementary Table S3 base model (residual error 6.3 mg/L, 35.6% RSE)
   })
 

@@ -212,7 +212,7 @@ Guidi_2019_artesunate <- function() {
     # Age effect on F1. Table 2 footnote form:
     #   F1 = F1_pop * (1 + theta_age_F1 * (AGE - MAGE) / MAGE), MAGE = 2.6 y
     e_age_fdepot <- -0.68
-    label("Effect of age on artesunate F1 (fractional deviation from 2.6 years)") # Guidi 2019 Table 2: theta_age F1 = -0.68 (RSE 19%)
+    label("Effect of age on artesunate F1; fractional deviation from 2.6 years (unitless)") # Guidi 2019 Table 2: theta_age F1 = -0.68 (RSE 19%)
 
     # Treatment-day effect on F1. Table 2 footnote form:
     #   F1 = F1_pop * (1 + theta_day_F1 * Q1), Q1 = 0 on the first
@@ -225,7 +225,7 @@ Guidi_2019_artesunate <- function() {
     # magnitude rather than the back-transformed ratio); it is reproduced
     # exactly here.
     e_day2_fdepot <- -0.29
-    label("Effect of treatment day 2-3 on artesunate F1 (multiplicative deviation)") # Guidi 2019 Table 2: theta_day F1 = -0.29 (RSE 54%)
+    label("Effect of treatment day 2-3 on artesunate F1; multiplicative deviation (unitless)") # Guidi 2019 Table 2: theta_day F1 = -0.29 (RSE 54%)
 
     # ---- Artesunate disposition ---------------------------------------
     # Ka could not be estimated from these data because at most one sample
@@ -285,11 +285,11 @@ Guidi_2019_artesunate <- function() {
     propSd <- 0.79
     label("Proportional residual SD for artesunate (fraction)") # Guidi 2019 Table 2: sigma_prop,AS = 79% CV (RSE 8%)
     addSd <- 0.0023
-    label("Additive residual SD for artesunate (umol/L = nmol/mL)") # Guidi 2019 Table 2: sigma_add,AS = 0.0023 nmol/mL (RSE 3%)
+    label("Additive residual SD for artesunate (umol/L)") # Guidi 2019 Table 2: sigma_add,AS = 0.0023 nmol/mL (RSE 3%)
     propSd_dihydroart <- 0.60
     label("Proportional residual SD for dihydroartemisinin (fraction)") # Guidi 2019 Table 2: sigma_prop,DHA = 60% CV (RSE 9%)
     addSd_dihydroart <- 0.0042
-    label("Additive residual SD for dihydroartemisinin (umol/L = nmol/mL)") # Guidi 2019 Table 2: sigma_add,DHA = 0.0042 nmol/mL (RSE 13%)
+    label("Additive residual SD for dihydroartemisinin (umol/L)") # Guidi 2019 Table 2: sigma_add,DHA = 0.0042 nmol/mL (RSE 13%)
   })
 
   model({

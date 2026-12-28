@@ -101,9 +101,9 @@ McKnite_2026_midazolam_crrt <- function() {
     # carried in L/h to match units$time; the paper prints blood flow in
     # mL/min and the rest in mL/h.
     # ------------------------------------------------------------------
-    qbfr <- fixed(4.8); label("Blood flow rate through the circuit, Q_BFR (L/h)")               # Methods 2.5: "blood flow rate, 80 mL/min" = 4.8 L/h
+    q_blood_circuit <- fixed(4.8); label("Blood flow rate through the circuit, Q_BFR (L/h)")               # Methods 2.5: "blood flow rate, 80 mL/min" = 4.8 L/h
     qdia <- fixed(0.4); label("Dialysate flow rate, Q_DIA (L/h)")                               # Methods 2.5: "dialysate flow rate, 400 mL/min". The printed "mL/min" is a unit typo -- 400 mL/min = 24 L/h exceeds the PrisMax maximum dialysate rate and would be 5x the blood flow, every other flow in the same sentence is mL/h, and the deposited MoBi project stores the patient Q_DIA at mL/h scale. Read as 400 mL/h = 0.4 L/h; see the vignette Errata
-    qpbp <- fixed(0.3); label("Pre-blood pump flow rate, Q_PBP (L/h)")                          # Methods 2.5: "pre-blood pump, 300 mL/h"
+    q_pre_blood_pump <- fixed(0.3); label("Pre-blood pump flow rate, Q_PBP (L/h)")                          # Methods 2.5: "pre-blood pump, 300 mL/h"
     qrep <- fixed(0.1); label("Total replacement fluid flow rate, Q_REP (L/h)")                 # Methods 2.5: "replacement fluids, 100 mL/h"
     qpfr <- fixed(0); label("Patient fluid removal rate, Q_PFR (L/h)")                          # Methods 2.5: "patient fluid removal, 0 mL/h"
     hct <- fixed(0.30); label("Hematocrit of the circulating blood (fraction)")                 # Methods 2.5: "a reservoir volume of 600 mL and hematocrit of 0.30 were used, representing the average values obtained across three replicates of ex vivo experiments"
@@ -111,9 +111,9 @@ McKnite_2026_midazolam_crrt <- function() {
     # ------------------------------------------------------------------
     # Circuit volumes (Methods 2.5, HF1000 hemofilter)
     # ------------------------------------------------------------------
-    vreservoir <- fixed(0.600); label("Blood reservoir volume (L)")                             # Methods 2.5: "a reservoir volume of 600 mL"
-    vfilter <- fixed(0.165); label("Hemofilter plus circuit blood volume (L)")                  # Methods 2.5: "filter volume 165 mL ... The filter volume represented both the HF1000 filter and circuit prime volumes to account for the additional volume of the circuit". Consistent with Table S3, which lists 165 mL as the HF1000 circuit blood volume
-    vdialysate <- fixed(0.0591); label("Hemofilter dialysate-side volume (L)")                  # Methods 2.5: "dialysate volume 59.1 mL ... The volume of dialysate was equivalent to HF1000 filter prime volume"
+    v_reservoir <- fixed(0.600); label("Blood reservoir volume (L)")                             # Methods 2.5: "a reservoir volume of 600 mL"
+    v_filter <- fixed(0.165); label("Hemofilter plus circuit blood volume (L)")                  # Methods 2.5: "filter volume 165 mL ... The filter volume represented both the HF1000 filter and circuit prime volumes to account for the additional volume of the circuit". Consistent with Table S3, which lists 165 mL as the HF1000 circuit blood volume
+    v_dialysate <- fixed(0.0591); label("Hemofilter dialysate-side volume (L)")                  # Methods 2.5: "dialysate volume 59.1 mL ... The volume of dialysate was equivalent to HF1000 filter prime volume"
 
     # ------------------------------------------------------------------
     # Hemofilter membrane geometry and transport (Methods 2.5; the
@@ -129,7 +129,7 @@ McKnite_2026_midazolam_crrt <- function() {
     # Midazolam properties (Table 1 and the deposited MoBi project)
     # ------------------------------------------------------------------
     fu <- fixed(0.02); label("Fraction of midazolam unbound in plasma (unitless)")              # Table 1: optimized fraction unbound 2.0% (literature values 3.0 and 1.6%). Corroborated by the deposited MoBi project, Midazolam "Fraction unbound (plasma, reference value)" = 0.02
-    krbc <- fixed(0.2492); label("Red-cell to plasma midazolam concentration ratio (unitless)") # NOT PRINTED IN THE PAPER. PK-Sim computes this internally; evaluated here from the deposited MoBi project's own stored formula K_rbc = (f_water_rbc + f_lipids_rbc * 10^LogMA + f_proteins_rbc * KProt) * fu with KProt = (0.81 + 0.11 * 10^LogMA) / 24.92 * 5, LogMA = Lipophilicity = 2.98577 (Table 1 rounds it to 2.99), f_water_rbc 0.625, f_lipids_rbc 0.005, f_proteins_rbc 0.325 and fu 0.02, all stored in the project. Independent check: the implied blood-to-plasma ratio krbc * hct + 1 - hct = 0.775 at hematocrit 0.30 matches the published midazolam value
+    kp_rbc <- fixed(0.2492); label("Red-cell to plasma midazolam concentration ratio (unitless)") # NOT PRINTED IN THE PAPER. PK-Sim computes this internally; evaluated here from the deposited MoBi project's own stored formula K_rbc = (f_water_rbc + f_lipids_rbc * 10^LogMA + f_proteins_rbc * KProt) * fu with KProt = (0.81 + 0.11 * 10^LogMA) / 24.92 * 5, LogMA = Lipophilicity = 2.98577 (Table 1 rounds it to 2.99), f_water_rbc 0.625, f_lipids_rbc 0.005, f_proteins_rbc 0.325 and fu 0.02, all stored in the project. Independent check: the implied blood-to-plasma ratio krbc * hct + 1 - hct = 0.775 at hematocrit 0.30 matches the published midazolam value
     permrbc <- fixed(0.3004); label("Plasma to red-cell membrane permeability, P (dm/h)")       # NOT PRINTED IN THE PAPER. Evaluated from the deposited MoBi project's stored formula P = (MWEff * 1e9 / 336)^-6 * 10^LogMA / 5 * 1e-5 with effective molecular weight 286.78 g/mol (Table 1) and LogMA 2.98577, giving 5.0066e-3 dm/min = 0.3004 dm/h
     satovrbc <- fixed(1.002e6); label("Red-cell exchange area per unit red-cell volume (1/dm)") # NOT PRINTED IN THE PAPER. The deposited MoBi project computes the plasma / red-cell exchange area as HCT * A_to_V_bc * 0.6 * V with A_to_V_bc = 167000 1/cm = 1.67e6 1/dm (Organism "Surface/Volume ratio (blood cells)"); the constant carried here is A_to_V_bc * 0.6 = 1.002e6 1/dm and the hematocrit and volume factors are applied in model()
 
@@ -152,38 +152,38 @@ McKnite_2026_midazolam_crrt <- function() {
     # between-replicate variance is reported anywhere in the paper, the
     # supplement or the deposited project. Held at 0 rather than invented;
     # see the vignette Errata.
-    propSd <- fixed(0); label("Proportional residual error (fraction); magnitude not reported")
+    propSd <- fixed(0); label("Proportional residual error; magnitude not reported (fraction)")
   })
 
   model({
     # ---- 1. Derived circuit flows (Appendix S1, Equations 1-4) --------
-    qfil <- qpbp + qrep + qpfr                    # Eq 1: blood-to-dialysate filtration flow
+    qfil <- q_pre_blood_pump + qrep + qpfr                    # Eq 1: blood-to-dialysate filtration flow
     qeff <- qdia + qfil                           # Eq 2: effluent waste flow off the machine
-    qret <- qbfr - qrep - qpfr                    # Eq 4: return-line blood flow
+    qret <- q_blood_circuit - qrep - qpfr                    # Eq 4: return-line blood flow
     # Eq 3 (Q_PR, the total fluid removal rate) is a reporting quantity that
     # does not enter any mass transfer and is therefore not carried here.
 
     # ---- 2. Hematocrit across the filter (Equations 5-6) -------------
     # Dilution by the pre-blood pump lowers the hematocrit entering the
     # filter; removal of plasma water as filtrate raises it on the way out.
-    hctin <- hct * qbfr / (qbfr + qpbp)           # Eq 5: pre-filter hematocrit
-    hctout <- hct * qbfr / qret                   # Eq 6: post-filter hematocrit
+    hctin <- hct * q_blood_circuit / (q_blood_circuit + q_pre_blood_pump)           # Eq 5: pre-filter hematocrit
+    hctout <- hct * q_blood_circuit / qret                   # Eq 6: post-filter hematocrit
     # The deposited MoBi project splits the filter's plasma and red-cell
     # sub-compartment volumes on the mean of the two.
     hctfil <- (hctin + hctout) / 2
 
     # ---- 3. Sub-compartment volumes ----------------------------------
-    vrespls <- vreservoir * (1 - hct)
-    vresrbc <- vreservoir * hct
-    vfilpls <- vfilter * (1 - hctfil)
-    vfilrbc <- vfilter * hctfil
+    vrespls <- v_reservoir * (1 - hct)
+    vresrbc <- v_reservoir * hct
+    vfilpls <- v_filter * (1 - hctfil)
+    vfilrbc <- v_filter * hctfil
 
     # ---- 4. Concentrations -------------------------------------------
     crespls <- reservoir_plasma / vrespls
     cresrbc <- reservoir_rbc / vresrbc
     cfilpls <- circuit_plasma / vfilpls
     cfilrbc <- circuit_rbc / vfilrbc
-    cdia <- circuit_dialysate / vdialysate
+    cdia <- circuit_dialysate / v_dialysate
 
     # ---- 5. Plasma / red-cell exchange -------------------------------
     # Permeability-limited passive diffusion toward the red-cell to plasma
@@ -193,18 +193,18 @@ McKnite_2026_midazolam_crrt <- function() {
     # larger than the blood flow, so in practice the two phases stay at
     # equilibrium and the red-cell states act as a partition-scaled
     # extension of their plasma partners.
-    psres <- satovrbc * vreservoir * hct * fu * permrbc
-    psfil <- satovrbc * vfilter * hctfil * fu * permrbc
-    jresrbc <- psres * (crespls - cresrbc / krbc)
-    jfilrbc <- psfil * (cfilpls - cfilrbc / krbc)
+    psres <- satovrbc * v_reservoir * hct * fu * permrbc
+    psfil <- satovrbc * v_filter * hctfil * fu * permrbc
+    jresrbc <- psres * (crespls - cresrbc / kp_rbc)
+    jfilrbc <- psfil * (cfilpls - cfilrbc / kp_rbc)
 
     # ---- 6. Blood delivery to and return from the circuit ------------
     # Equations 7-8. The forward legs carry the whole blood flow split on
     # the systemic hematocrit; the return legs carry the return-line flow
     # split on the post-filter hematocrit, so the plasma volume lost as
     # filtrate is not returned while the red-cell flux balances exactly.
-    jinpls <- qbfr * (1 - hct) * crespls          # Eq 8, reservoir -> circuit
-    jinrbc <- qbfr * hct * cresrbc                # Eq 7, reservoir -> circuit
+    jinpls <- q_blood_circuit * (1 - hct) * crespls          # Eq 8, reservoir -> circuit
+    jinrbc <- q_blood_circuit * hct * cresrbc                # Eq 7, reservoir -> circuit
     joutpls <- qret * (1 - hctout) * cfilpls      # Eq 8, circuit -> reservoir
     joutrbc <- qret * hctout * cfilrbc            # Eq 7, circuit -> reservoir
 

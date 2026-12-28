@@ -129,7 +129,9 @@ make_arm <- function(n, label, total_cd_mg, id_offset = 0L) {
       CRCL = crcl_typical,
       evid = 0L,
       amt  = 0,
-      cmt  = 1L
+      # The model is purely algebraic (no ODE states), so observation rows
+      # name no compartment; rxode2 still returns every output column.
+      cmt  = NA_integer_
     )
 }
 

@@ -250,16 +250,16 @@ gate1 <- lapply(af_models, function(nm) {
   # Derived quantities come from the solve; ini() constants from the model.
   s <- c(as.list(solve_typical(nm, rxode2::et(amt = 1, cmt = "central"), 1)[1, ]),
          as.list(typical_model(nm)$theta))
-  sas <- if (!is.null(s$Q_SAS)) s$Q_SAS else s$Q_SAS_abs
-  a <- list(s$Q_CPBF, s$Q_ECF, s$kpuu_ecf, s$kpuu_lv, s$kpuu_cm, s$Q_CSF_ven_D,
-            s$Q_CSF_ven_U, s$Q_CSF_cis_D, s$Q_CSF_cis_U, sas, s$Qp_BCSFB, s$Qt_BCSFB,
+  sas <- if (!is.null(s$q_subarachnoid_space)) s$q_subarachnoid_space else s$q_subarachnoid_space_abs
+  a <- list(s$q_cpbf, s$q_ecf, s$kpuu_ecf, s$kpuu_lateral_ventricle, s$kpuu_cisterna_magna, s$q_csf_ven_d,
+            s$Q_CSF_ven_U, s$q_csf_cis_d, s$Q_CSF_cis_U, sas, s$Qp_BCSFB, s$Qt_BCSFB,
             s$PHF_MV, s$PHF_CSF, 1)
   if (s$kpuu_ecf < 1) {
-    bbb <- c(s$AF_BBB_ef, af_bbb_ef(s$Q_CBF, s$Q_ECF, s$kpuu_ecf, s$Qp_BBB, s$Qt_BBB, s$PHF_MV, s$PHF_ECF, 1))
+    bbb <- c(s$AF_BBB_ef, af_bbb_ef(s$q_brain, s$q_ecf, s$kpuu_ecf, s$Qp_BBB, s$Qt_BBB, s$PHF_MV, s$PHF_ECF, 1))
   } else {
-    bbb <- c(s$AF_BBB_in, af_bbb_in(s$Q_CBF, s$Q_ECF, s$kpuu_ecf, s$Qp_BBB, s$Qt_BBB, s$PHF_MV, s$PHF_ECF, 1))
+    bbb <- c(s$AF_BBB_in, af_bbb_in(s$q_brain, s$q_ecf, s$kpuu_ecf, s$Qp_BBB, s$Qt_BBB, s$PHF_MV, s$PHF_ECF, 1))
   }
-  if (s$kpuu_cm < 1) {
+  if (s$kpuu_cisterna_magna < 1) {
     lv <- c(s$AF_LV_ef, do.call(af_lv_ef, a))
     tfv <- c(s$AF_TFV_ef, do.call(af_tfv_ef, a))
   } else {
@@ -298,7 +298,7 @@ they do not reproduce the Table S2 values.
 
 ```{r gate2}
 kpuu_tab <- tibble::tribble(
-  ~molecule, ~kpuu_ecf, ~kpuu_cm,
+  ~molecule, ~kpuu_ecf, ~kpuu_cisterna_magna,
   "morphine-6-glucuronide", 0.36, 0.029,
   "morphine", 0.37, 0.20,
   "atenolol", 0.042, 0.51,
@@ -323,9 +323,9 @@ gate2 <- lapply(af_models, function(nm) {
   left_join(kpuu_tab, by = "molecule") |>
   mutate(variant = grepl("_bsc_|_periventricular_", model),
          `ECF err (%)` = 100 * (`ECF sim` / kpuu_ecf - 1),
-         `CM err (%)` = 100 * (`CM sim` / kpuu_cm - 1),
+         `CM err (%)` = 100 * (`CM sim` / kpuu_cisterna_magna - 1),
          model = sub("^Hirasawa_2022_(.*)_rat_pbpk$", "\\1", model)) |>
-  select(model, variant, kpuu_ecf, `ECF sim`, `ECF err (%)`, kpuu_cm, `LV sim`, `CM sim`, `CM err (%)`)
+  select(model, variant, kpuu_ecf, `ECF sim`, `ECF err (%)`, kpuu_cisterna_magna, `LV sim`, `CM sim`, `CM err (%)`)
 knitr::kable(gate2, digits = 4, caption = "Gate 2: steady-state unbound CNS-to-plasma ratios against Supplementary Table S2.")
 ```
 
@@ -334,7 +334,7 @@ base <- gate2[!gate2$variant, ]
 stopifnot(
   max(abs(base$`ECF err (%)`)) < 0.5,
   max(abs(base$`CM err (%)`)) < 0.5,
-  max(abs(base$`LV sim` / base$kpuu_cm - 1)) < 0.005
+  max(abs(base$`LV sim` / base$kpuu_cisterna_magna - 1)) < 0.005
 )
 ```
 
@@ -346,21 +346,36 @@ when `Kp,uu` is not reported directly (Section 2.1). An IV bolus for each Table 
 model, with both AUCs computed by `PKNCA`, must return the Table S2 values.
 
 ```{r gate3}
-grid <- sort(unique(c(0, exp(seq(log(0.01), log(4e6), length.out = 2500)))))
+# Each model is integrated to the first of these horizons (min) at which all
+# three concentrations have fallen below 1e-6 of their peak, so the AUC tail is
+# negligible. The slow models need up to 1e6 min; integrating a fast one that
+# long drives its states to the bottom of the double range (~1e-300, reached by
+# acetaminophen microdialysis at ~3e4 min), where the solver returns NaN.
+horizons <- c(1e4, 3e4, 1e5, 3e5, 1e6, 4e6)
+solve_bolus <- function(nm) {
+  mod <- typical_model(nm)
+  for (h in horizons) {
+    grid <- sort(unique(c(0, exp(seq(log(0.01), log(h), length.out = 2500)))))
+    s <- suppressWarnings(rxode2::rxSolve(mod,
+                                          rxode2::et(rxode2::et(amt = 1000, cmt = "central"), grid),
+                                          atol = 1e-14, rtol = 1e-11, maxsteps = 500000L,
+                                          returnType = "data.frame"))
+    y <- as.matrix(s[, c("Cc", "Cbrain_csf_cm", "Cbrain_ecf")])
+    stopifnot(all(is.finite(y)))
+    if (all(y[nrow(y), ] < 1e-6 * apply(y, 2, max))) return(s)
+  }
+  stop("no horizon brings every concentration of ", nm, " below 1e-6 of its peak")
+}
 base_models <- af_models[!grepl("_bsc_|_periventricular_", af_models)]
 auc_sims <- lapply(base_models, function(nm) {
-  s <- suppressWarnings(rxode2::rxSolve(typical_model(nm),
-                                        rxode2::et(rxode2::et(amt = 1000, cmt = "central"), grid),
-                                        atol = 1e-14, rtol = 1e-11, maxsteps = 500000L,
-                                        returnType = "data.frame"))
+  s <- solve_bolus(nm)
   tibble::tibble(model = nm, time = s$time, plasma = pmax(s$Cc, 0),
                  CM = pmax(s$Cbrain_csf_cm, 0), ECF = pmax(s$Cbrain_ecf, 0))
 }) |>
   bind_rows()
 
 conc_long <- auc_sims |>
-  pivot_longer(c(plasma, CM, ECF), names_to = "analyte", values_to = "conc") |>
-  filter(!is.na(conc))
+  pivot_longer(c(plasma, CM, ECF), names_to = "analyte", values_to = "conc")
 dose_long <- tidyr::expand_grid(model = base_models, analyte = c("plasma", "CM", "ECF")) |>
   mutate(time = 0, dose = 1000)
 o_conc <- PKNCA::PKNCAconc(as.data.frame(conc_long), conc ~ time | model + analyte)
@@ -377,9 +392,9 @@ gate3 <- as.data.frame(nca) |>
   left_join(kpuu_tab, by = "molecule") |>
   mutate(`AUC ratio ECF` = ECF / plasma, `AUC ratio CM` = CM / plasma,
          `ECF err (%)` = 100 * (`AUC ratio ECF` / kpuu_ecf - 1),
-         `CM err (%)` = 100 * (`AUC ratio CM` / kpuu_cm - 1),
+         `CM err (%)` = 100 * (`AUC ratio CM` / kpuu_cisterna_magna - 1),
          model = sub("^Hirasawa_2022_(.*)_rat_pbpk$", "\\1", model)) |>
-  select(model, kpuu_ecf, `AUC ratio ECF`, `ECF err (%)`, kpuu_cm, `AUC ratio CM`, `CM err (%)`)
+  select(model, kpuu_ecf, `AUC ratio ECF`, `ECF err (%)`, kpuu_cisterna_magna, `AUC ratio CM`, `CM err (%)`)
 knitr::kable(gate3, digits = 4, caption = "Gate 3: PKNCA AUC ratios after an IV bolus against Supplementary Table S2.")
 ```
 
@@ -553,10 +568,19 @@ this is a `PKNCA` summary of the simulated cisterna-magna profiles after each
 intra-CSF dose, by panel.
 
 ```{r nca-csf}
+# Saleh 2023's pattern: a non-finite value or a negative beyond solver
+# round-off (1e-9 of the profile's peak) is a defect, not a value to clip.
+clean_conc <- function(y) {
+  stopifnot(all(is.finite(y)), all(y >= -1e-9 * max(y)))
+  pmax(y, 0)
+}
+
 cm_long <- sims |>
   filter(grepl("^[34]", panel)) |>
-  transmute(panel = as.character(panel), time, conc = pmax(CM, 0)) |>
-  filter(!is.na(conc))
+  transmute(panel = as.character(panel), time, conc = CM) |>
+  group_by(panel) |>
+  mutate(conc = clean_conc(conc)) |>
+  ungroup()
 cm_dose <- scen |>
   filter(grepl("^[34]", panel)) |>
   transmute(panel, time = 0, dose = amt)

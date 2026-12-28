@@ -10,8 +10,10 @@ Chang_2011_PF04455242_rat <- function() {
   )
   vignette <- "Chang_2011_PF04455242_prolactin"
   paper_specific_compartments <- c("depot_spiradoline", "central_spiradoline")
+  paper_specific_parameters <- c("lki")
 
   units <- list(time = "h", dosing = "mg/kg", concentration = "ng/mL")
+  dosing <- c("depot", "depot_spiradoline")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the

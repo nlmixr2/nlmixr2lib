@@ -101,7 +101,7 @@ Ozawa_2007_docetaxel <- function() {
     lgamma1     <- log(0.196); label("gamma1: feedback exponent on (Circ0/Circ) (unitless)")                     # Table 3: theta_gamma1 = 0.196 (SE 0.013)
     lmit        <- log(35.5);  label("MIT: mean input time of the dexamethasone-induced ANC bump (h)")           # Table 3: theta_MIT    = 35.5  (SE 5.08)
     lip0        <- log(5.19);  label("IP0: initial input-compartment amount, dexamethasone-driven (10^9 cells/L)") # Table 3: theta_IP0  = 5.19  (SE 1.51)
-    e_aag_slope <- -1.38;      label("gamma2: AGP power-law exponent on SLOPE (unitless, negative)")             # Table 3: theta_gamma2 = -1.38 (SE 0.287)
+    e_aag_slope <- -1.38;      label("gamma2: AGP power-law exponent on SLOPE; negative (unitless)")             # Table 3: theta_gamma2 = -1.38 (SE 0.287)
 
     # PD IIV (Table 3). Reported as CV%; converted to log-eta variance via log(1 + CV^2).
     # Appendix I $OMEGA fixes ETA(3) on gamma1 and ETA(4) on MIT to 0, so no IIV on those.
@@ -113,7 +113,7 @@ Ozawa_2007_docetaxel <- function() {
     # Table 3 reports sigma as CV%; mapped to lnorm() addSd on the log scale via the
     # small-CV approximation addSd ~= CV/100 (paper's convention, since the source labels
     # the value 'CV%').
-    addSd_ANC <- 0.291; label("Lognormal residual SD on log(ANC) (unitless on log scale)")               # Table 3: sigma = 29.1% CV
+    addSd_ANC <- 0.291; label("Lognormal residual SD on log(ANC); unitless on log scale (unitless)")               # Table 3: sigma = 29.1% CV
   })
 
   model({

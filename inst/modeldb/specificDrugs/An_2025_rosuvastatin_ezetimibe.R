@@ -9,6 +9,7 @@ An_2025_rosuvastatin_ezetimibe <- function() {
   )
   vignette <- "An_2025_rosuvastatin_ezetimibe"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot_rosuvastatin", "depot_ezetimibe")
 
   # An 2025, "Covariate Analysis and Model Evaluation" and both Results
   # sections: age, weight, serum creatinine, albumin, ALP, ALT, AST and GGT
@@ -176,7 +177,7 @@ An_2025_rosuvastatin_ezetimibe <- function() {
     # follows from the drug-free steady-state identity baseline = kin / kout,
     # which model() applies per individual.
     # =====================================================================
-    lbase <- log(92.2); label("Typical baseline (drug-free) LDL-C (mg/dL)")                                  # An 2025 Table 2: Baseline LDL = 92.2 mg/dL, RSE 3.9%
+    lrbase <- log(92.2); label("Typical baseline (drug-free) LDL-C (mg/dL)")                                  # An 2025 Table 2: Baseline LDL = 92.2 mg/dL, RSE 3.9%
     lkin  <- log(1.9);  label("Zero-order LDL-C production rate kin (mg/dL/h)")                              # An 2025 Table 2: kin = 1.9 mg/dL*h, RSE 22.2%
     lic50_rosuvastatin <- log(4.6);  label("Rosuvastatin concentration giving 50% inhibition of LDL-C production IC50,R (ng/mL)")     # An 2025 Table 2: IC50,R = 4.6 ng/mL, RSE 7.8%
     lic50_ezetimibe    <- log(36.9); label("Total ezetimibe concentration giving 50% inhibition of LDL-C production IC50,E (ng/mL)")  # An 2025 Table 2: IC50,E = 36.9 ng/mL, RSE 11.8%
@@ -235,7 +236,7 @@ An_2025_rosuvastatin_ezetimibe <- function() {
     etalkbm_ezetimibe ~ 0.0141322
 
     # An 2025 Table 2: omega baseline LDL = 26.8 CV% (RSE 10.8%); log(1 + 0.268^2)
-    etalbase ~ 0.0693619
+    etalrbase ~ 0.0693619
     # An 2025 Table 2: omega kin = 45.2 CV% (RSE 48.8%); log(1 + 0.452^2)
     etalkin ~ 0.1859018
     # An 2025 Table 2: omega IC50,R = 38.4 CV% (RSE 22.6%); log(1 + 0.384^2)
@@ -280,9 +281,9 @@ An_2025_rosuvastatin_ezetimibe <- function() {
     #    Equation 1 (all C = 0, d(LDL-C)/dt = 0) gives baseline = kin / kout.
     #    Deriving it per individual keeps each subject's simulated profile
     #    starting at that subject's own baseline.
-    base <- exp(lbase + etalbase)
+    rbase <- exp(lrbase + etalrbase)
     kin  <- exp(lkin + etalkin)
-    kout <- kin / base
+    kout <- kin / rbase
     ic50_rosuvastatin <- exp(lic50_rosuvastatin + etalic50_rosuvastatin)
     ic50_ezetimibe    <- exp(lic50_ezetimibe + etalic50_ezetimibe)
 
@@ -344,7 +345,7 @@ An_2025_rosuvastatin_ezetimibe <- function() {
                    (1 - Cc_rosuvastatin / (ic50_rosuvastatin + Cc_rosuvastatin)) *
                    (1 - Cc_ezetimibe / (ic50_ezetimibe + Cc_ezetimibe)) -
                  kout * ldl
-    ldl(0) <- base
+    ldl(0) <- rbase
 
     # 9. Observations, An 2025 Equation 2.
     Cc_rosuvastatin ~ add(addSd_rosuvastatin) + prop(propSd_rosuvastatin)

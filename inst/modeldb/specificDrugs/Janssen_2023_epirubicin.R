@@ -77,14 +77,14 @@ Janssen_2023_epirubicin <- function() {
 
     # --- Drug-specific disposition constants --------------------------------
     fu_ref <- fixed(0.23); label("Unbound fraction in plasma at EGA = 0 (unitless)")               # Table 1: 77% protein binding (albumin; see vignette Errata)
-    f_renal <- fixed(0.10); label("Fraction of total clearance that is renal (unitless)")          # Table 1, epirubicin column, CL_R = 10%
+    fe <- fixed(0.10); label("Fraction of total clearance that is renal (unitless)")          # Table 1, epirubicin column, CL_R = 10%
 
     # --- IIV (Table 1 reports CV% for CL only) ------------------------------
     # omega^2 = log(CV^2 + 1)
     etalcl ~ fixed(log(1 + 0.15^2))  # Table 1: CL IIV 15% CV
 
     # --- Residual error -----------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)")  # Janssen 2023 reports predictions, never a residual-error model
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)")  # Janssen 2023 reports predictions, never a residual-error model
   })
 
   model({
@@ -124,7 +124,7 @@ Janssen_2023_epirubicin <- function() {
     # ---- Clearance during pregnancy (Eqs 5-13) -----------------------------
     # UGT2B7 glucuronidation also contributes but no gestational relation is
     # available, so its activity is held at the non-pregnant value (Sect. 2.1.2).
-    clr0 <- cl0 * f_renal
+    clr0 <- cl0 * fe
     clh0 <- cl0 - clr0
     clint0 <- -(clh0 * qhp0) / (clh0 * fu_ref - qhp0 * fu_ref)             # Eq 11, well-stirred rearrangement
     clint <- clint0 * cyp3a4 / 100                                         # Eq 12 with Eq 13

@@ -179,7 +179,7 @@ Marier_2014_dutogliptin <- function() {
     # named and present so the published structure stays visible and a user can
     # perturb it. Consequence: simulated Tmax is earlier than the published
     # model's by the (small) unreported lag. See the vignette Errata.
-    tlag <- fixed(0);       label("Absorption lag time (ALAG, h) at 0; value not reported in Marier 2014")  # NOT REPORTED anywhere in the paper or supplement; fixed at 0 by the maintainers' decision
+    tlag <- fixed(0);       label("Absorption lag time at 0; value not reported in Marier 2014 (h)")  # NOT REPORTED anywhere in the paper or supplement; fixed at 0 by the maintainers' decision
 
     # ---- Disposition ------------------------------------------------------
     lcl <- log(176);        label("Apparent clearance at CrCL 115.7 mL/min (L/h)")  # Table 2: CL/F = 176 * (CrCL/115.7)^0.848

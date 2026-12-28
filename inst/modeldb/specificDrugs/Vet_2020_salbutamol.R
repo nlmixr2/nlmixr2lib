@@ -104,8 +104,8 @@ Vet_2020_salbutamol <- function() {
     # Section 2.3), one value for both enantiomers (Table 2). nlmixr2 needs a
     # separate residual parameter per endpoint, so the shared value is carried
     # twice.
-    expSd_r_enant <- 0.351; label("Residual error SD on the log scale, R-salbutamol (shared value)") # Vet 2020 Table 2: residual error 0.351 (RSE 21.9%)
-    expSd_s_enant <- 0.351; label("Residual error SD on the log scale, S-salbutamol (shared value)") # Vet 2020 Table 2: residual error 0.351 (RSE 21.9%)
+    expSd_r_enant <- 0.351; label("Residual error SD on the log scale, R-salbutamol; shared value (unitless)") # Vet 2020 Table 2: residual error 0.351 (RSE 21.9%)
+    expSd_s_enant <- 0.351; label("Residual error SD on the log scale, S-salbutamol; shared value (unitless)") # Vet 2020 Table 2: residual error 0.351 (RSE 21.9%)
   })
 
   model({

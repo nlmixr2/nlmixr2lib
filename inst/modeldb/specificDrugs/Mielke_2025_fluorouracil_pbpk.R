@@ -29,6 +29,7 @@ Mielke_2025_fluorouracil_pbpk <- function() {
   )
   vignette <- "Mielke_2025_fluorouracil_pbpk"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- "infusion_rate"
 
   # Lumped muscle/skin, red marrow and skeleton have no registered amount-state
   # name; infusion_rate is the authors' rate-holder state; the two auc_* states
@@ -111,14 +112,14 @@ Mielke_2025_fluorouracil_pbpk <- function() {
     q_infusion <- fixed(1); label("Hypothetical infusate flow into arterial blood (L/h)") # S1 Qinf = 1, 'hypothetic infusion 1 l/h'
 
     # Tissue:blood partition coefficients, script 'according to Schmitt'
-    lkp_fat <- fixed(log(0.2)); label("Fat:blood partition coefficient (unitless)") # S1 PF = 0.2; Table 1 0.20
-    lkp_liver <- fixed(log(0.92)); label("Liver:blood partition coefficient (unitless)") # S1 PL = 0.92; Table 1 0.92
-    lkp_brain <- fixed(log(1.35)); label("Brain:blood partition coefficient (unitless)") # S1 PBr = 1.35; Table 1 1.35
-    lkp_kidney <- fixed(log(0.98)); label("Kidney:blood partition coefficient (unitless)") # S1 PK = 0.98; Table 1 0.98
-    lkp_muscle_skin <- fixed(log(2)); label("Muscle/skin:blood partition coefficient (unitless)") # S1 PMS = 2 (Table 1 muscle 2.19, skin 10.04; S1 comment 'Schmitt: muscle 2.19, skin 1.04')
-    lkp_rapidly_perfused <- fixed(log(0.92)); label("Vessel-rich tissue:blood partition coefficient (unitless)") # S1 PVR = 0.92, set equal to liver (Table 1 prints 0.98)
-    lkp_red_marrow <- fixed(log(0.9)); label("Red marrow:blood partition coefficient (unitless)") # S1 PRM = 0.9, from the Schmitt red-blood-cell value (Table 1 prints 0.92)
-    lkp_bone <- fixed(log(0.63)); label("Skeleton:blood partition coefficient (unitless)") # S1 PSkel = 0.63; Table 1 0.63
+    lpc_fat <- fixed(log(0.2)); label("Fat:blood partition coefficient (unitless)") # S1 PF = 0.2; Table 1 0.20
+    lpc_liver <- fixed(log(0.92)); label("Liver:blood partition coefficient (unitless)") # S1 PL = 0.92; Table 1 0.92
+    lpc_brain <- fixed(log(1.35)); label("Brain:blood partition coefficient (unitless)") # S1 PBr = 1.35; Table 1 1.35
+    lpc_kidney <- fixed(log(0.98)); label("Kidney:blood partition coefficient (unitless)") # S1 PK = 0.98; Table 1 0.98
+    lpc_muscle_skin <- fixed(log(2)); label("Muscle/skin:blood partition coefficient (unitless)") # S1 PMS = 2 (Table 1 muscle 2.19, skin 10.04; S1 comment 'Schmitt: muscle 2.19, skin 1.04')
+    lpc_rapidly_perfused <- fixed(log(0.92)); label("Vessel-rich tissue:blood partition coefficient (unitless)") # S1 PVR = 0.92, set equal to liver (Table 1 prints 0.98)
+    lpc_red_marrow <- fixed(log(0.9)); label("Red marrow:blood partition coefficient (unitless)") # S1 PRM = 0.9, from the Schmitt red-blood-cell value (Table 1 prints 0.92)
+    lpc_bone <- fixed(log(0.63)); label("Skeleton:blood partition coefficient (unitless)") # S1 PSkel = 0.63; Table 1 0.63
 
     # Hepatic Michaelis-Menten metabolism: means of three popPK estimates
     # (Terret 2000: 1390 mg/h, 5.57 mg/L; van Kuilenburg 2012: 1512, 4.55;
@@ -128,14 +129,14 @@ Mielke_2025_fluorouracil_pbpk <- function() {
   })
 
   model({
-    kp_fat <- exp(lkp_fat)
-    kp_liver <- exp(lkp_liver)
-    kp_brain <- exp(lkp_brain)
-    kp_kidney <- exp(lkp_kidney)
-    kp_muscle_skin <- exp(lkp_muscle_skin)
-    kp_rapidly_perfused <- exp(lkp_rapidly_perfused)
-    kp_red_marrow <- exp(lkp_red_marrow)
-    kp_bone <- exp(lkp_bone)
+    pc_fat <- exp(lpc_fat)
+    pc_liver <- exp(lpc_liver)
+    pc_brain <- exp(lpc_brain)
+    pc_kidney <- exp(lpc_kidney)
+    pc_muscle_skin <- exp(lpc_muscle_skin)
+    pc_rapidly_perfused <- exp(lpc_rapidly_perfused)
+    pc_red_marrow <- exp(lpc_red_marrow)
+    pc_bone <- exp(lpc_bone)
     vmax <- exp(lvmax)
     km <- exp(lkm)
 
@@ -155,14 +156,14 @@ Mielke_2025_fluorouracil_pbpk <- function() {
     c_bone <- a_bone / v_bone
     c_liver <- a_liver / v_liver
 
-    cv_fat <- c_fat / kp_fat
-    cv_brain <- c_brain / kp_brain
-    cv_kidney <- c_kidney / kp_kidney
-    cv_muscle_skin <- c_muscle_skin / kp_muscle_skin
-    cv_rapidly_perfused <- c_rapidly_perfused / kp_rapidly_perfused
-    cv_red_marrow <- c_red_marrow / kp_red_marrow
-    cv_bone <- c_bone / kp_bone
-    cv_liver <- c_liver / kp_liver
+    cv_fat <- c_fat / pc_fat
+    cv_brain <- c_brain / pc_brain
+    cv_kidney <- c_kidney / pc_kidney
+    cv_muscle_skin <- c_muscle_skin / pc_muscle_skin
+    cv_rapidly_perfused <- c_rapidly_perfused / pc_rapidly_perfused
+    cv_red_marrow <- c_red_marrow / pc_red_marrow
+    cv_bone <- c_bone / pc_bone
+    cv_liver <- c_liver / pc_liver
 
     # Mixed venous blood is the flow-weighted mean of the tissue effluents (S1 CV).
     c_venous <- (q_fat * cv_fat + q_brain * cv_brain + q_kidney * cv_kidney +

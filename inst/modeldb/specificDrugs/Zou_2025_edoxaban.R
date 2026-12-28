@@ -32,6 +32,7 @@ Zou_2025_edoxaban <- function() {
   )
   vignette <- "Zou_2025_edoxaban"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "edoxaban", units = "mg", specimen = "administration site", verified = TRUE),
@@ -246,8 +247,8 @@ Zou_2025_edoxaban <- function() {
     # were fixed as 47.7 weeks and 3.40, respectively.").
     # =====================================================================
     e_crcl_cl <- 0.268;      label("Exponent on (CRCL / 110) for CL/F (unitless)")                # Table 1: eGFR effect on clearance = 0.268 (RSE 16%)
-    tmat50    <- fixed(47.7); label("Postmenstrual age at 50% renal maturation, TM50 (weeks; Rhodin 2009)")  # Table 1: TM50 = 47.7 (Fixed); Rhodin 2009
-    hill_mat  <- fixed(3.40); label("Hill coefficient of the renal maturation function (unitless; Rhodin 2009)")  # Table 1: HILL = 3.40 (Fixed); Rhodin 2009
+    tmat50    <- fixed(47.7); label("Postmenstrual age at 50% renal maturation, TM50; Rhodin 2009 (week)")  # Table 1: TM50 = 47.7 (Fixed); Rhodin 2009
+    hill_mat  <- fixed(3.40); label("Hill coefficient of the renal maturation function; Rhodin 2009 (unitless)")  # Table 1: HILL = 3.40 (Fixed); Rhodin 2009
 
     # =====================================================================
     # PK inter-individual variability. Diagonal OMEGA (supplement NONMEM
@@ -303,7 +304,7 @@ Zou_2025_edoxaban <- function() {
     # Results 'PopPK/PD analyses').
     # =====================================================================
     lrbase_aPTT <- log(35.5);   label("Baseline activated partial thromboplastin time, E0 (s)")   # Table 1 PD (aPTT): Baseline = 35.5 s (RSE 2.30%)
-    lslope_aPTT <- log(0.0467); label("Slope of the edoxaban effect on aPTT (s per ng/mL)")       # Table 1 PD (aPTT): slope = 0.0467 s mL/ng (RSE 10.3%)
+    lslope_aPTT <- log(0.0467); label("Slope of the edoxaban effect on aPTT (s/(ng/mL))")       # Table 1 PD (aPTT): slope = 0.0467 s mL/ng (RSE 10.3%)
     etalrbase_aPTT ~ log(1 + 0.307^2)   # Table 1 PD (aPTT): IIV on baseline aPTT 30.7% (RSE 13.7%, shrinkage 13.9%)
     propSd_aPTT <- 0.197; label("Proportional residual error on aPTT (fraction)")                 # Table 1 PD (aPTT): Proportional error 19.7% CV (RSE 15.3%)
 
@@ -313,7 +314,7 @@ Zou_2025_edoxaban <- function() {
     # analyses').
     # =====================================================================
     lrbase_PT <- log(14.9);   label("Baseline prothrombin time, E0 (s)")                          # Table 1 PD (PT): Baseline = 14.9 s (RSE 1.47%)
-    lslope_PT <- log(0.0415); label("Slope of the edoxaban effect on prothrombin time (s per ng/mL)")  # Table 1 PD (PT): slope = 0.0415 s mL/ng (RSE 3.92%)
+    lslope_PT <- log(0.0415); label("Slope of the edoxaban effect on prothrombin time (s/(ng/mL))")  # Table 1 PD (PT): slope = 0.0415 s mL/ng (RSE 3.92%)
     etalrbase_PT ~ log(1 + 0.145^2)     # Table 1 PD (PT): IIV on baseline PT 14.5% (RSE 20.3%, shrinkage 29.8%)
     propSd_PT <- 0.159; label("Proportional residual error on prothrombin time (fraction)")       # Table 1 PD (PT): Proportional error 15.9% CV (RSE 28.1%)
   })

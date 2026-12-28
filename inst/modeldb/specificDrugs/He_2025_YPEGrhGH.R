@@ -138,12 +138,12 @@ He_2025_YPEGrhGH <- function() {
     # covariate terms in the Supplementary Material 'PopPK model
     # equations'. V1/F, V2/F and CL2/F are apparent parameters:
     # bioavailability was not estimated, so no f(depot) is applied.
-    lka   <- log(0.01086); label("First-order SC absorption rate Ka (1/h) at AGE = 35.5 years")   # Table 3 Ka = 0.01086 (RSE 8.49%)
-    lvc   <- log(2.387);   label("Apparent central volume V1/F (L) at AGE = 35.5 years")          # Table 3 V1/F = 2.387 (RSE 15.54%)
+    lka   <- log(0.01086); label("First-order SC absorption rate Ka at AGE = 35.5 years (1/h)")   # Table 3 Ka = 0.01086 (RSE 8.49%)
+    lvc   <- log(2.387);   label("Apparent central volume V1/F at AGE = 35.5 years (L)")          # Table 3 V1/F = 2.387 (RSE 15.54%)
     lvp   <- log(21.42);   label("Apparent peripheral volume V2/F (L)")                           # Table 3 V2/F = 21.42 (RSE 20.48%)
     lq    <- log(0.05575); label("Apparent intercompartmental clearance CL2/F (L/h)")             # Table 3 CL2/F = 0.05575 (RSE 10.15%)
-    lvmax <- log(80.13);   label("Michaelis-Menten maximum elimination rate Vmax (ug/h) at AGE = 35.5 years and WT = 70 kg") # Table 3 Vmax = 80.13 (RSE 7.82%)
-    lkm   <- log(70.08);   label("Michaelis-Menten constant Km (ug/L = ng/mL)")                   # Table 3 Km = 70.08 (RSE 13.78%)
+    lvmax <- log(80.13);   label("Michaelis-Menten maximum elimination rate Vmax at AGE = 35.5 years and WT = 70 kg (ug/h)") # Table 3 Vmax = 80.13 (RSE 7.82%)
+    lkm   <- log(70.08);   label("Michaelis-Menten constant Km (ug/L)")                   # Table 3 Km = 70.08 (RSE 13.78%)
 
     # Covariate effects - power model theta_i = theta_TV *
     # (Cov_i / Cov_median)^theta_x (Equation 1), with the centring
@@ -158,7 +158,7 @@ He_2025_YPEGrhGH <- function() {
     # ratio to baseline, elderly subjects (Table 4). The final PD
     # ODE is printed in the supplement:
     # dR/dt = 0.023 * (1 + 2.245 * C / (50.74 + C)) - 0.023 * R.
-    lkin  <- log(0.023);  label("IGF-1 zero-order production rate Kin (baseline-ratio units per h)") # Table 4 Kin = 0.023 (RSE 14.79%)
+    lkin  <- log(0.023);  label("IGF-1 zero-order production rate Kin; baseline-ratio units per h (1/h)") # Table 4 Kin = 0.023 (RSE 14.79%)
     lkout <- log(0.023);  label("IGF-1 first-order degradation rate Kout (1/h)")                     # Table 4 Kout = 0.023 (RSE 15.50%)
     lemax <- log(2.245);  label("Maximum fractional stimulation of IGF-1 production Emax (unitless)") # Table 4 Emax = 2.245 (RSE 21.80%)
     lec50 <- log(50.74);  label("YPEG-rhGH concentration giving half-maximal stimulation EC50 (ng/mL)") # Table 4 EC50 = 50.74 (RSE 37.68%)
@@ -182,7 +182,7 @@ He_2025_YPEGrhGH <- function() {
     # the same quantity as a fraction (PK 28.94 vs 0.2730-0.3057;
     # PD 13.20 vs 0.1161-0.1479), so both are entered as fractions.
     propSd            <- 0.2894; label("Proportional residual error on YPEG-rhGH serum concentration (fraction)") # Table 3 'Residual error sigma (prop), %' = 28.94 (RSE 2.88%)
-    addSd_IGF1ratio   <- 0.1320; label("Additive residual SD on the IGF-1 ratio to baseline (fraction of baseline)") # Table 4 'Residual error, sigma (add)' = 13.20 (RSE 6.13%)
+    addSd_IGF1ratio   <- 0.1320; label("Additive residual SD on the IGF-1 ratio to baseline; fraction of baseline (fraction)") # Table 4 'Residual error, sigma (add)' = 13.20 (RSE 6.13%)
   })
 
   model({

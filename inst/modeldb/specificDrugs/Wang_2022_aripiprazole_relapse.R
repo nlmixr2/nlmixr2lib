@@ -83,7 +83,7 @@ Wang_2022_aripiprazole_relapse <- function() {
     # labelled "Time to Relapse (days)" and run to about 365 days.
     # ==================================================================
 
-    lhaz_base  <- -6.256 ; label("Log baseline hazard of impending relapse when CMIN_ARI < 95 ng/mL (log(1/day))")       # Wang 2022 Table 2: intercept = 6.256 (SE 0.1474, 95% CI 5.97-6.55, P < .0001) on the AFT log-survival-time scale; negated to the log-hazard scale
+    lhaz_base  <- -6.256 ; label("Log baseline hazard of impending relapse when CMIN_ARI < 95 ng/mL (1/day)")       # Wang 2022 Table 2: intercept = 6.256 (SE 0.1474, 95% CI 5.97-6.55, P < .0001) on the AFT log-survival-time scale; negated to the log-hazard scale
     e_cmin_haz <- -1.484 ; label("Additive shift in the log hazard of impending relapse when CMIN_ARI >= 95 ng/mL (unitless)")  # Wang 2022 Table 2: predicted aripiprazole (Cmin >= 95 ng/mL) proximate to the event = 1.484 (SE 0.2177, 95% CI 1.06-1.91, P < .0001) on the AFT log-survival-time scale; negated to the log-hazard scale. exp(-e_cmin_haz) = exp(1.484) = 4.41 = the Table 2 hazard ratio (95% CI 2.89-6.75)
 
     # No interindividual variability and no residual error. Wang 2022

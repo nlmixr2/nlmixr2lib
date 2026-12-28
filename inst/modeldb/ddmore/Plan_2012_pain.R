@@ -48,43 +48,43 @@ Plan_2012_pain <- function() {
     # This is the DDMORE-source convention for MAXEVAL=0 runs.
 
     logitbas <- log(0.620667 / (1 - 0.620667))
-    label("Logit of typical baseline pain score / 10 (PHI in source; back-transforms via 10*expit() to typical baseline 6.21 on 0-10 scale)")
+    label("Logit of typical baseline pain score / 10; PHI in source; back-transforms via 10*expit() to typical baseline 6.21 on 0-10 scale (unitless)")
     # .mod $THETA(1) = 6.20667 (BASELINE, bounded 0-10); .lst final TH 1 = 6.21E+00.
 
     logitpef <- log(0.18986 / (1 - 0.18986))
-    label("Logit of maximum placebo effect (typical 0.190 fraction of baseline)")
+    label("Logit of maximum placebo effect; typical 0.190 fraction of baseline (unitless)")
     # .mod $THETA(2) = 0.18986 (PLACEBO_EFFECT, 0-1); .lst final TH 2 = 1.90E-01.
 
     lpha <- log(27.7045)
-    label("Log of placebo half-time (days)")
+    label("Log of placebo half-time (day)")
     # .mod $THETA(3) = 27.7045 (PLACEBO_HALF_TIME); .lst final TH 3 = 2.77E+01.
 
     logitpi00 <- log(0.554617 / (1 - 0.554617))
-    label("Logit of Markov stay-probability baseline (unitless logit), conditional on previous score = 0")
+    label("Logit of Markov stay-probability baseline (unitless logit), conditional on previous score = 0 (unitless)")
     # .mod $THETA(4) = 0.554617 (PROBABILITY_OF_INFLATION_0/0); .lst final TH 4.
 
     logitpi09 <- log(0.119517 / (1 - 0.119517))
-    label("Logit of Markov stay-probability baseline (unitless logit), conditional on previous score = 9")
+    label("Logit of Markov stay-probability baseline (unitless logit), conditional on previous score = 9 (unitless)")
     # .mod $THETA(5) = 0.119517 (PROBABILITY_OF_INFLATION_0/9); .lst final TH 5.
 
     logitpi10 <- log(0.443759 / (1 - 0.443759))
-    label("Logit of Markov stay-probability baseline (unitless logit), conditional on previous score = 10")
+    label("Logit of Markov stay-probability baseline (unitless logit), conditional on previous score = 10 (unitless)")
     # .mod $THETA(6) = 0.443759 (PROBABILITY_OF_INFLATION_0/10); .lst final TH 6.
 
     logitpi1 <- log(0.359302 / (1 - 0.359302))
-    label("Logit of Markov inflation probability (unitless logit) for |score - previous| = 1")
+    label("Logit of Markov inflation probability (unitless logit) for |score - previous| = 1 (unitless)")
     # .mod $THETA(7) = 0.359302 (PROBABILITY_OF_INFLATION_1); .lst final TH 7.
 
     logitpi2 <- log(0.00472972 / (1 - 0.00472972))
-    label("Logit of Markov inflation probability (unitless logit) for |score - previous| = 2")
+    label("Logit of Markov inflation probability (unitless logit) for |score - previous| = 2 (unitless)")
     # .mod $THETA(8) = 0.00472972 (PROBABILITY_OF_INFLATION_2); .lst final TH 8.
 
     logitpi3 <- log(0.000403033 / (1 - 0.000403033))
-    label("Logit of Markov inflation probability (unitless logit) for |score - previous| = 3")
+    label("Logit of Markov inflation probability (unitless logit) for |score - previous| = 3 (unitless)")
     # .mod $THETA(9) = 0.000403033 (PROBABILITY_OF_INFLATION_3); .lst final TH 9.
 
     logitdis <- log(0.99286 / (1 - 0.99286))
-    label("Logit of underdispersion parameter DIS (0-1)")
+    label("Logit of underdispersion parameter DIS; 0-1 (unitless)")
     # .mod $THETA(10) = 0.99286 (DIS); .lst final TH 10.
 
     lte0 <- log(0.00643534)
@@ -92,7 +92,7 @@ Plan_2012_pain <- function() {
     # .mod $THETA(11) = 0.00643534 (TE0); .lst final TH 11.
 
     e_conmed_para <- 0.36374
-    label("Additive shift on logit(lambda/10) when CONMED_PARA = 1")
+    label("Additive shift on logit(lambda/10) when CONMED_PARA = 1 (unitless)")
     # .mod $THETA(12) = 0.36374 (COV); .lst final TH 12.
 
     # IIV variances (parameter scale = transformed scale).

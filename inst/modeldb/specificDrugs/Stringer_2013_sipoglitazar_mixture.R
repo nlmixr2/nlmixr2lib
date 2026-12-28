@@ -15,7 +15,7 @@ Stringer_2013_sipoglitazar_mixture <- function() {
   # As in the companion genotype model, residual variability is stratified by
   # study population, so the canonical propSd consumed by the error model is
   # derived inside model() from two study-specific ini() magnitudes.
-  paper_specific_residual_sds <- c("propSdPhase1", "propSdPhase2")
+  paper_specific_residual_sds <- c("propSd_Cc_phase1", "propSd_Cc_phase2")
 
   compartmentData <- list(
     depot = list(analyte = "sipoglitazar", units = "mg", specimen = "administration site", verified = TRUE),
@@ -143,9 +143,9 @@ Stringer_2013_sipoglitazar_mixture <- function() {
     etalvc ~ log(1 + 0.345^2)  # Suppl. Table A1: IIV on V  = 34.50% CV (RSE 13.4%)
     etald1 ~ log(1 + 0.772^2)  # Suppl. Table A1: IIV on D1 = 77.20% CV (RSE 16.9%)
 
-    propSdPhase1 <- 0.234243; label("Proportional residual SD, phase I healthy volunteers (fraction)") # Suppl. Table A1: sigma^2 phase I = 0.05487 (RSE 9.23%); sqrt(0.05487)
-    propSdPhase2 <- 0.408656; label("Proportional residual SD, phase II patients (fraction)")          # Suppl. Table A1: sigma^2 phase II = 0.167 (RSE 10.2%); sqrt(0.167)
-    etapropSdPhase2 ~ log(1 + 0.7218^2)  # Suppl. Table A1: IIV on the phase II residual = 72.18% CV (RSE 15.6%)
+    propSd_Cc_phase1 <- 0.234243; label("Proportional residual SD, phase I healthy volunteers (fraction)") # Suppl. Table A1: sigma^2 phase I = 0.05487 (RSE 9.23%); sqrt(0.05487)
+    propSd_Cc_phase2 <- 0.408656; label("Proportional residual SD, phase II patients (fraction)")          # Suppl. Table A1: sigma^2 phase II = 0.167 (RSE 10.2%); sqrt(0.167)
+    etapropSd_Cc_phase2 ~ log(1 + 0.7218^2)  # Suppl. Table A1: IIV on the phase II residual = 72.18% CV (RSE 15.6%)
   })
 
   model({
@@ -179,8 +179,8 @@ Stringer_2013_sipoglitazar_mixture <- function() {
 
     # 5. Observation and error.
     Cc <- central / vc
-    propSd <- propSdPhase1 * (1 - STUDY_SIPO_PHASE2) +
-      propSdPhase2 * exp(etapropSdPhase2) * STUDY_SIPO_PHASE2
+    propSd <- propSd_Cc_phase1 * (1 - STUDY_SIPO_PHASE2) +
+      propSd_Cc_phase2 * exp(etapropSd_Cc_phase2) * STUDY_SIPO_PHASE2
     Cc ~ prop(propSd)
   })
 }

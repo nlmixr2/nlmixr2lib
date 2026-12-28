@@ -156,18 +156,18 @@ Crass_2024_pegcetacoplan_ldh <- function() {
     #   ilogit(2.40)   = 0.917
     #   ilogit(-1.39)  = 0.200
     #   exp(5.23)      =  187 ug/mL
-    lrbase <- 7.56; label("Log baseline LDH, eculizumab-naive (log U/L)")                  # ESM Table 5, theta 1 "Log BaseLDH" 7.56 (95% CI 7.46-7.67); transformed 1920 U/L (1740-2140); Table 2
-    lrbase_ecu_bl <- 5.52; label("Log baseline LDH, eculizumab-treated at baseline (log U/L)") # ESM Table 5, theta 2 "Log BaseLDH BECU" 5.52 (95% CI 5.42-5.61); transformed 249 U/L (226-273); Table 2
-    logitemax <- 2.40; label("Logit maximal fractional LDH suppression, eculizumab-naive (logit units)") # ESM Table 5, theta 3 "Logit Emax" 2.40 (95% CI 2.17-2.63); transformed 0.917 (0.898-0.933); Table 2 "-92 (-93 to -90)"
-    logitemax_ecu_bl <- -1.39; label("Logit maximal fractional LDH suppression, eculizumab-treated at baseline (logit units)") # ESM Table 5, theta 4 "Logit Emax BECU" -1.39 (95% CI -1.65 to -1.12); transformed 0.200 (0.161-0.246); Table 2 "-20 (-25 to -16)"
-    lec50 <- 5.23; label("Log pegcetacoplan concentration producing half the maximal LDH response (log ug/mL)") # ESM Table 5, theta 5 "Log EC50" 5.23 (95% CI 5.11-5.35); transformed 187 ug/mL (166-211); Table 2
+    lrbase <- 7.56; label("Log baseline LDH, eculizumab-naive (U/L)")                  # ESM Table 5, theta 1 "Log BaseLDH" 7.56 (95% CI 7.46-7.67); transformed 1920 U/L (1740-2140); Table 2
+    lrbase_ecu_bl <- 5.52; label("Log baseline LDH, eculizumab-treated at baseline (U/L)") # ESM Table 5, theta 2 "Log BaseLDH BECU" 5.52 (95% CI 5.42-5.61); transformed 249 U/L (226-273); Table 2
+    logitemax <- 2.40; label("Logit maximal fractional LDH suppression, eculizumab-naive (unitless)") # ESM Table 5, theta 3 "Logit Emax" 2.40 (95% CI 2.17-2.63); transformed 0.917 (0.898-0.933); Table 2 "-92 (-93 to -90)"
+    logitemax_ecu_bl <- -1.39; label("Logit maximal fractional LDH suppression, eculizumab-treated at baseline (unitless)") # ESM Table 5, theta 4 "Logit Emax BECU" -1.39 (95% CI -1.65 to -1.12); transformed 0.200 (0.161-0.246); Table 2 "-20 (-25 to -16)"
+    lec50 <- 5.23; label("Log pegcetacoplan concentration producing half the maximal LDH response (ug/mL)") # ESM Table 5, theta 5 "Log EC50" 5.23 (95% CI 5.11-5.35); transformed 187 ug/mL (166-211); Table 2
     lhill <- log(3.42); label("Hill sigmoidicity coefficient for the LDH response (unitless)") # ESM Table 5, theta 6 Hill 3.42 (95% CI 2.84-4.00), reported untransformed; Table 2
 
     # -----------------------------------------------------------------
     # Covariate effect: concurrent eculizumab co-treatment, applied
     # additively on the logit scale and only within the
     # baseline-eculizumab stratum.
-    e_conmed_eculizumab_emax <- 0.783; label("Additive shift in maximal LDH suppression during eculizumab co-treatment (logit units)") # ESM Table 5, theta 8 "Eculizumab Co-treatment on Logit Emax" 0.783 (95% CI 0.605-0.961)
+    e_conmed_eculizumab_emax <- 0.783; label("Additive shift in maximal LDH suppression during eculizumab co-treatment; logit scale (unitless)") # ESM Table 5, theta 8 "Eculizumab Co-treatment on Logit Emax" 0.783 (95% CI 0.605-0.961)
 
     # -----------------------------------------------------------------
     # Inter-individual variability, PK layer: carried forward from the
@@ -200,7 +200,7 @@ Crass_2024_pegcetacoplan_ldh <- function() {
     # log-transformed-both-sides (IPRED = LOG(EFF); Y = IPRED + W*ERR(1)
     # with $SIGMA 1 FIXED), so THETA(7) is a standard deviation on the
     # natural-log scale and maps to nlmixr2's lnorm() error model.
-    expSd <- 0.305; label("Log-scale residual SD on LDH")                                  # ESM Table 5, theta 7 "Log additive" 0.305 (95% CI 0.297-0.313), transformed 30.5% (29.7-31.3%)
+    expSd <- 0.305; label("Log-scale residual SD on LDH (unitless)")                                  # ESM Table 5, theta 7 "Log additive" 0.305 (95% CI 0.297-0.313), transformed 30.5% (29.7-31.3%)
   })
 
   model({

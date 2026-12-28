@@ -68,13 +68,13 @@ Almquist_2022_anifrolumab <- function() {
 
     # QSS-TMDD binding parameters (target = type I IFN receptor IFNAR1, in nmol/L)
     lkss   <- log(0.712);  label("Quasi-steady-state binding constant Kss = (koff + kint)/kon (nmol/L)")               # Table 1: Kss = 0.712 nmol/L
-    lrbase    <- log(0.0999); label("Baseline IFNAR1 concentration R0 (nmol/L)")                                          # Table 1: R0 = 0.0999 nmol/L
+    lrbase_target    <- log(0.0999); label("Baseline IFNAR1 concentration R0 (nmol/L)")                                          # Table 1: R0 = 0.0999 nmol/L
 
     # Receptor turnover: kdeg fixed from confocal-imaging studies (Wang 2013, supplement ref 1).
     # Supplement appendix (line 140) sets the internalisation rate kint equal to kdeg = 77.4 d^-1
     # so the drug-target complex is removed at the same rate as the unbound receptor.
     # supplement-derived (JCPH appendix; not in main paper's results table 1 except as the kint=kdeg constraint)
-    kdeg   <- fixed(77.4); label("Receptor degradation rate kdeg (1/day,; equals internalisation rate kint per supplement)")  # Supplement appendix: kdeg = kint = 77.4 d^-1 fixed
+    kdeg   <- fixed(77.4); label("Receptor degradation rate kdeg; equals internalisation rate kint per supplement (1/day)")  # Supplement appendix: kdeg = kint = 77.4 d^-1 fixed
 
     # Covariate effects on linear CL and Vc
     e_ifngslow_cl <- 0.793;  label("Multiplicative factor on CL for IFNGS-low subjects; 1 = high reference, below 1 = low (unitless)")  # Table 1: F_IFNGS-low = 0.793
@@ -83,18 +83,18 @@ Almquist_2022_anifrolumab <- function() {
 
     # Time-varying linear CL: empirical Emax-on-time multiplicative factor
     # F_emp(t) = exp((tmax + eta_tmax) * t / (tc50 + t))   per Almquist 2022 main-text Eq. for F_EMPIR (paper text reduces the supplement's Hill form to Hill power = 1)
-    tmax   <- -0.155;  label("Maximal change in log(CL) over time (asymptotic; unitless)")                              # Table 1: Tmax = -0.155
-    tc50   <- 380;     label("Time to reach half the maximal change in log(CL) (days)")                                 # Table 1: TC50 = 380 days
+    tmax   <- -0.155;  label("Maximal change in log(CL) over time; asymptotic (unitless)")                              # Table 1: Tmax = -0.155
+    tc50   <- 380;     label("Time to reach half the maximal change in log(CL) (day)")                                 # Table 1: TC50 = 380 days
 
     # IIV (variances; Tmax has additive eta on the linear scale, all others are exp-additive on log-scale)
     etalcl   ~ 0.109   # Table 1: omega^2 = 0.109 (CV ~33.0%) on lcl
     etalvc   ~ 0.0723  # Table 1: omega^2 = 0.0723 (CV ~26.9%) on lvc
-    etalrbase   ~ 0.0882  # Table 1: omega^2 = 0.0882 (CV ~29.7%) on lrbase
+    etalrbase_target   ~ 0.0882  # Table 1: omega^2 = 0.0882 (CV ~29.7%) on lrbase_target
     etatmax  ~ 0.146   # Table 1: omega^2 = 0.146 (CV ~38.2%) on tmax (additive eta, NONMEM ETA(4))
 
     # Residual error (paper Table 1 reports SDs in ng/mL; this implementation works in ug/mL so addSd is /1000)
     propSd <- 0.305;     label("Proportional residual error (fraction)")                                                # Table 1: proportional SD = 0.305
-    addSd  <- 0.0201;    label("Additive residual error (ug/mL); paper reports 20.1 ng/mL = 0.0201 ug/mL")              # Table 1: additive SD = 20.1 (ng/mL)
+    addSd  <- 0.0201;    label("Additive residual error; paper reports 20.1 ng/mL = 0.0201 ug/mL (ug/mL)")              # Table 1: additive SD = 20.1 (ng/mL)
   })
 
   model({
@@ -114,7 +114,7 @@ Almquist_2022_anifrolumab <- function() {
     q     <- exp(lq)
     vp    <- exp(lvp)
     kss   <- exp(lkss)                                        # nmol/L
-    rbase    <- exp(lrbase + etalrbase)                                # nmol/L
+    rbase_target    <- exp(lrbase_target + etalrbase_target)                                # nmol/L
     kint  <- kdeg                                             # supplement constraint: complex internalisation rate equals receptor degradation rate
 
     # Working concentrations (with explicit unit handling)
@@ -140,8 +140,8 @@ Almquist_2022_anifrolumab <- function() {
     # Receptor pool: dRtot/dt = kdeg * (R0*Vc - Rtot)  -- supplement appendix DADT(4) under kint = kdeg.
     d/dt(central)      <- -ab_total_loss / qss_denom
     d/dt(peripheral1)  <-  q * (cdrug_ugmL - cperi_ugmL)
-    d/dt(total_target) <-  kdeg * (rbase * vc - total_target)
-    total_target(0)    <-  rbase * vc                            # nmol; supplement appendix A0(4) = R0*V2
+    d/dt(total_target) <-  kdeg * (rbase_target * vc - total_target)
+    total_target(0)    <-  rbase_target * vc                            # nmol; supplement appendix A0(4) = R0*V2
 
     # Observation: free anifrolumab serum concentration in ug/mL
     Cc <- cdrug_ugmL

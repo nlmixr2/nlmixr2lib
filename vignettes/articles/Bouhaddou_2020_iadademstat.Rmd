@@ -96,7 +96,7 @@ collects them. "Code" refers to the deposited MATLAB files.
 | `lcl` | log(117.66) mL/h | Table S2 ('kCL'); code `CL = CLml/V` |
 | `lvc` | log(577.49) mL | Table S2 |
 | `lk12`, `lk21` | log(0.47004), log(0.25469) 1/h | Table S2 |
-| `ld50` | log(1123.9) ng | Table S2 |
+| `lfdepot_dose50` | log(1123.9) ng | Table S2 |
 | `fu` | 0.75 (measured) | Table S2; Results p. 424 |
 | `mw` | 230.4 g/mol | Code `rateconstants_vivo_BEST.txt` |
 | `ki` | 19 nM (measured) | Table S2 |
@@ -512,8 +512,8 @@ must return `CL = 117.66 mL/h` at every dose, while the apparent clearance
 itself falls steeply with dose.
 
 ```{r pknca}
+stopifnot(!anyNA(sim_pk$Cc))
 conc_pk <- sim_pk |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::mutate(treatment = paste(dose_ugkg, "ug/kg")) |>
   dplyr::select(id, time, Cc, treatment)
 dose_pk <- ev_pk |>

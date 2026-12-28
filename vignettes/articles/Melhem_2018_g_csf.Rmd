@@ -171,9 +171,9 @@ make_arm <- function(scenario, gcsf_form, disease_healthy, dose_peg_300ugkg,
     tibble::tibble(time = obs_grid_h)
   )
   obs_cc  <- obs_grid |>
-    dplyr::mutate(amt = NA_real_, cmt = "Cc",  evid = 0L, dvid = 1L)
+    dplyr::mutate(amt = NA_real_, cmt = "central", evid = 0L, dvid = 1L)
   obs_anc <- obs_grid |>
-    dplyr::mutate(amt = NA_real_, cmt = "ANC", evid = 0L, dvid = 2L)
+    dplyr::mutate(amt = NA_real_, cmt = "circ",    evid = 0L, dvid = 2L)
 
   dplyr::bind_rows(gcsf_rows, chemo_row, cort_row, obs_cc, obs_anc) |>
     dplyr::arrange(id, time, dplyr::desc(evid), dvid)
@@ -542,10 +542,10 @@ sim_summary |>
   ug-to-nmol conversion in Scenarios B and D.
 * **`useLinCmt` compatibility.** rxode2's default automatic
   ODE-to-linCmt conversion (`useLinCmt = TRUE`) does not corrupt the
-  dvid mapping in this model as tested; per-observation rows carry
-  `cmt = "Cc"` or `cmt = "ANC"` with matching `dvid = 1L` / `dvid = 2L`.
-  All algebraic observables land after the ODE states so the
-  compartment slot-injection bug does not fire.
+  dvid mapping in this model as tested; per-observation rows carry the
+  ODE state each output is computed from (`cmt = "central"` for Cc,
+  `cmt = "circ"` for ANC) with matching `dvid = 1L` / `dvid = 2L`, so no
+  compartment slots are injected for the algebraic observables.
 * **PKNCA validation is qualitative for Cmax / AUC.** Melhem 2018
   does not report per-drug per-dose NCA parameters as a validation
   table; it validates the model via prediction-corrected VPCs

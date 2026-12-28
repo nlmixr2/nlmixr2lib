@@ -1,0 +1,21 @@
+names:
+- FORM_LEVOFLOXACIN_NONDISPERSIBLE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = levofloxacin given as the 250 mg non-dispersible adult tablet, crushed
+  and mixed in a small volume of water; 0 = levofloxacin given as the 100 mg dispersible
+  paediatric tablet dispersed in water. Per-dose record.
+reference_category: 0 (100 mg dispersible tablet; bioavailability fixed to 1).
+example_models:
+- vanderLaan_2023_levofloxacin.R
+- White_2024_levofloxacin.R
+notes: Follows the auto-approved `FORM_<drug>_<formulation>` family. The reference
+  is the dispersible tablet, so the indicator flags the non-dispersible one, which
+  keeps the source's sign. Both arms used Macleods products prepared the same way
+  (tablet mixed in 2.5-5 mL water plus an equal rinse), so the contrast is the formulation,
+  not the vehicle. Distinct from `FORM_CRUSHED_TABLET`, which is a crushed tablet
+  swallowed dry, and from `ROUTE_NGT` (Denti 2018 levofloxacin), which is a route
+  of administration.
+gloss: canonical for the crushed levofloxacin non-dispersible adult-tablet indicator
+section: Formulation / assay / study

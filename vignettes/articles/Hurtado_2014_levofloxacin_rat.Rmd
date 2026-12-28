@@ -112,8 +112,8 @@ events <- cohort |>
         tibble(time = 0, evid = 1L, amt = unique(dose_mg), cmt = "central",
                DV = NA_real_),
         # observation rows -- rxode2 returns Cc and Cprostate on every row
-        tibble(time = obs_times, evid = 0L, amt = NA_real_, cmt = "Cc",
-               DV = NA_real_)
+        tibble(time = obs_times, evid = 0L, amt = NA_real_, cmt = "central",
+               dvid = 1L, DV = NA_real_)
       )
     )
   ) |>
@@ -153,7 +153,7 @@ events_typical <- cohort_typical |>
     rec = list(
       bind_rows(
         tibble(time = 0,                              evid = 1L, amt = unique(dose_mg), cmt = "central", DV = NA_real_),
-        tibble(time = seq(0, 12, length.out = 241L), evid = 0L, amt = NA_real_,        cmt = "Cc",       DV = NA_real_)
+        tibble(time = seq(0, 12, length.out = 241L), evid = 0L, amt = NA_real_,        cmt = "central",  dvid = 1L, DV = NA_real_)
       )
     )
   ) |>
@@ -388,7 +388,7 @@ prostate, matching the paper's narrative).
 * **Prostate apparent volume V3*.** Because the microdialysis probe measures
   unbound prostate concentrations, the paper can only estimate the apparent
   volume V3* = V_prostate / fu_prostate, not V_prostate directly. The model
-  file's `lveff` is this apparent volume (0.05 L); a downstream user wanting
+  file's `lv_prostate` is this apparent volume (0.05 L); a downstream user wanting
   to recover the physical prostate volume would need an independent estimate
   of fu_prostate (the paper hypothesises fu_prostate ~ 1 because Hurtado
   Discussion notes "the volume of the prostate tissue compartment (V3) was

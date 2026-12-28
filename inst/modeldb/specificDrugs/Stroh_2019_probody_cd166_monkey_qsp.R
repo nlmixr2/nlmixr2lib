@@ -32,10 +32,18 @@ Stroh_2019_probody_cd166_monkey_qsp <- function() {
   vignette <- "Stroh_2019_probody_cd166_qsp"
 
   units <- list(time = "s", dosing = "nmol", concentration = "nM")
+  dosing <- c("pb_m_m_central", "pb_c_c_central")
 
   covariateData <- list()
 
   paper_specific_compartment_pattern <- "^(pb_|target_)"
+
+  paper_specific_parameters <- c(
+    "lkcleave",
+    "lkoff1",
+    "lkon1",
+    "lkon2"
+  )
 
   compartmentData <- list(
     target_central = list(analyte = "CD166 (ALCAM)", units = "nmol", specimen = "plasma", verified = TRUE),

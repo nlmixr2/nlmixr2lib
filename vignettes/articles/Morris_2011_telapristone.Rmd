@@ -95,8 +95,10 @@ mg_to_nmol <- function(mg) mg * 1e6 / mw_tela
 
 # Helper: build a single-subject event table for a single oral dose followed
 # by dense sampling out to `t_end` hours. The dose record uses cmt='depot';
-# observation records are duplicated (one for each output Cc / Cc_cdb4453)
-# so rxSolve writes both columns at every observation time.
+# observation records are duplicated, one on each ODE state an output is
+# computed from (central for Cc, dvid 1; central_cdb4453 for Cc_cdb4453,
+# dvid 2, the order of the model's ~ lines). rxSolve writes both output
+# columns at every observation row.
 build_single_dose <- function(id, dose_mg, mix_fast, renalimp_mod,
                               t_end = 48, dt = 0.25,
                               cohort = "default", id_offset = 0L) {
@@ -108,8 +110,11 @@ build_single_dose <- function(id, dose_mg, mix_fast, renalimp_mod,
                       rep(0, length(obs_t)),
                       rep(0, length(obs_t))),
     cmt           = c("depot",
-                      rep("Cc",         length(obs_t)),
-                      rep("Cc_cdb4453", length(obs_t))),
+                      rep("central",         length(obs_t)),
+                      rep("central_cdb4453", length(obs_t))),
+    dvid          = c(NA_integer_,
+                      rep(1L, length(obs_t)),
+                      rep(2L, length(obs_t))),
     evid          = c(1L,
                       rep(0L, length(obs_t)),
                       rep(0L, length(obs_t))),
@@ -139,8 +144,11 @@ build_steady_state <- function(id, dose_mg, mix_fast, renalimp_mod,
                       rep(0, length(obs_t)),
                       rep(0, length(obs_t))),
     cmt           = c(rep("depot", n_dose),
-                      rep("Cc",         length(obs_t)),
-                      rep("Cc_cdb4453", length(obs_t))),
+                      rep("central",         length(obs_t)),
+                      rep("central_cdb4453", length(obs_t))),
+    dvid          = c(rep(NA_integer_, n_dose),
+                      rep(1L, length(obs_t)),
+                      rep(2L, length(obs_t))),
     evid          = c(rep(1L, n_dose),
                       rep(0L, length(obs_t)),
                       rep(0L, length(obs_t))),
@@ -237,9 +245,12 @@ build_pop_fast <- function(n, mix_fast, cohort, id_offset, dose_mg = 25) {
     amt  = c(rep(mg_to_nmol(dose_mg), length(dose_times)),
              rep(0, length(obs_t)),
              rep(0, length(obs_t))),
-    cmt  = c(rep("depot",       length(dose_times)),
-             rep("Cc",           length(obs_t)),
-             rep("Cc_cdb4453",   length(obs_t))),
+    cmt  = c(rep("depot",           length(dose_times)),
+             rep("central",         length(obs_t)),
+             rep("central_cdb4453", length(obs_t))),
+    dvid = c(rep(NA_integer_, length(dose_times)),
+             rep(1L, length(obs_t)),
+             rep(2L, length(obs_t))),
     evid = c(rep(1L, length(dose_times)),
              rep(0L, length(obs_t)),
              rep(0L, length(obs_t)))
@@ -249,6 +260,7 @@ build_pop_fast <- function(n, mix_fast, cohort, id_offset, dose_mg = 25) {
     time          = rep(one_subject$time,  times = n),
     amt           = rep(one_subject$amt,   times = n),
     cmt           = rep(one_subject$cmt,   times = n),
+    dvid          = rep(one_subject$dvid,  times = n),
     evid          = rep(one_subject$evid,  times = n),
     MIX_FAST_ELIM = mix_fast,
     RENALIMP_MOD  = 0L,    # Morris 2011 Methods 'Simulations' does not specify
@@ -271,7 +283,7 @@ stopifnot(!anyDuplicated(unique(events_ss[, c("id", "time", "evid")])))
 # Full-IIV simulation; the Table III spread is across the population, not
 # typical-value bands. rxSolve writes one output row per (id, time, CMT)
 # pair from the event table, so the same observation time appears twice
-# (once tagged Cc, once tagged Cc_cdb4453) -- both rows carry identical
+# (once with dvid 1 for Cc, once with dvid 2 for Cc_cdb4453) -- both rows carry identical
 # Cc and Cc_cdb4453 column values, so deduplicating on (id, time) before
 # computing the total avoids PKNCA's duplicate-row check.
 sim_ss <- rxode2::rxSolve(mod, events = events_ss,

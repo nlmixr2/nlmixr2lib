@@ -28,28 +28,25 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
   )
 
   covariateData <- list(
-    CONC_CAZ_MGL = list(
+    CONC_CEFTAZIDIME_MGL = list(
       description = "Static (time-invariant) ceftazidime concentration in the time-kill tube. Drives the sigmoidal Emax kill of both bacterial subpopulations and, as perpetrator, the GPDI shift of the fosfomycin EC50 on the resistant subpopulation.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the static time-kill experiments spanned 0.002-128 mg/L (Results, Static time-kill experiments; Fig. 1)",
-      notes = "Held constant for the 30-h experiment; the static model has no PK component. Ceftazidime MIC of the isolate was 16 mg/L alone and 0.125 mg/L in the presence of 4 mg/L avibactam (Results, Bacterial isolate and susceptibility).",
+      notes = "Held constant for the 30-h experiment; the static model has no PK component. Ceftazidime MIC of the isolate was 16 mg/L alone and 0.125 mg/L in the presence of 4 mg/L avibactam (Results, Bacterial isolate and susceptibility). Reference: n/a -- 0 mg/L is the drug-free growth control; the static time-kill experiments spanned 0.002-128 mg/L (Results, Static time-kill experiments; Fig. 1).",
       source_name = "CAZ"
     ),
-    CONC_AVI_MGL = list(
+    CONC_AVIBACTAM_MGL = list(
       description = "Static (time-invariant) avibactam concentration in the time-kill tube. Drives its own (weak) kill of both bacterial subpopulations and, as perpetrator, the GPDI shift of the ceftazidime EC50 on both subpopulations.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the avibactam-free arm; concentrations up to ~64 mg/L were applied (Text S5: the avibactam effect at the highest applied concentration was 0.294 1/h, which the power model slope_avi_r = 0.0787 and hill_avi_r = 0.317 reach at ~64 mg/L)",
-      notes = "Held constant for the 30-h experiment. The bioanalysis found no degradation of ceftazidime at the avibactam concentrations studied, so a permanent (rather than concentration-dependent) inhibition of the beta-lactamases was assumed and no PK drug interaction is modelled (Discussion; Text S5).",
+      notes = "Held constant for the 30-h experiment. The bioanalysis found no degradation of ceftazidime at the avibactam concentrations studied, so a permanent (rather than concentration-dependent) inhibition of the beta-lactamases was assumed and no PK drug interaction is modelled (Discussion; Text S5). Reference: n/a -- 0 mg/L is the avibactam-free arm; concentrations up to ~64 mg/L were applied (Text S5: the avibactam effect at the highest applied concentration was 0.294 1/h, which the power model slope_avi_r = 0.0787 and hill_avi_r = 0.317 reach at ~64 mg/L).",
       source_name = "AVI"
     ),
-    CONC_FOF_MGL = list(
+    CONC_FOSFOMYCIN_MGL = list(
       description = "Static (time-invariant) fosfomycin concentration in the time-kill tube. Drives a power-model kill of the susceptible subpopulation and a sigmoidal Emax kill of the resistant subpopulation.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the static time-kill experiments spanned 2-16 mg/L (Results, Static time-kill experiments; Fig. 1)",
-      notes = "Held constant for the 30-h experiment. Fosfomycin MIC of the isolate was 16/0.5 mg/L (microdilution/agar dilution). All fosfomycin-containing media were supplemented with 25 mg/L glucose-6-phosphate per EUCAST recommendations.",
+      notes = "Held constant for the 30-h experiment. Fosfomycin MIC of the isolate was 16/0.5 mg/L (microdilution/agar dilution). All fosfomycin-containing media were supplemented with 25 mg/L glucose-6-phosphate per EUCAST recommendations. Reference: n/a -- 0 mg/L is the drug-free growth control; the static time-kill experiments spanned 2-16 mg/L (Results, Static time-kill experiments; Fig. 1).",
       source_name = "FOF"
     )
   )
@@ -74,53 +71,53 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
 
   ini({
     # --- Structural growth model (Table S3, "Structural model parameters") ---
-    log10inoc_s <- 6.86; label("Inoculum of the susceptible subpopulation (log10 CFU/mL)")   # Table S3: 6.86 [6.74-6.96]
-    log10inoc_r <- 3.14; label("Inoculum of the resistant subpopulation (log10 CFU/mL)")     # Table S3: 3.14 [2.81-3.43]
-    log10bmax   <- 8.92; label("Maximum bacterial capacity Bmax (log10 CFU/mL)")             # Table S3: 8.92 [8.76-9.06]
-    kgs         <- 1.81; label("Growth rate of the susceptible subpopulation (1/h)")         # Table S3: 1.81 [1.61-2.15]
-    kgr         <- 0.45; label("Growth rate of the resistant subpopulation (1/h)")           # Table S3: 0.45 [0.41-0.52]
+    log10_cfu0_s <- 6.86; label("Inoculum of the susceptible subpopulation (log10 CFU/mL)")   # Table S3: 6.86 [6.74-6.96]
+    log10_cfu0_r <- 3.14; label("Inoculum of the resistant subpopulation (log10 CFU/mL)")     # Table S3: 3.14 [2.81-3.43]
+    log10_cfumax   <- 8.92; label("Maximum bacterial capacity Bmax (log10 CFU/mL)")             # Table S3: 8.92 [8.76-9.06]
+    kgrow_susceptible         <- 1.81; label("Growth rate of the susceptible subpopulation (1/h)")         # Table S3: 1.81 [1.61-2.15]
+    kgrow_resistant         <- 0.45; label("Growth rate of the resistant subpopulation (1/h)")           # Table S3: 0.45 [0.41-0.52]
 
     # --- Mono-drug PD, susceptible subpopulation (Table S3, "Mono drug PD parameters") ---
     # Ceftazidime and avibactam use the sigmoidal Emax form (Eq 3); fosfomycin uses the power form (Eq 4).
     emax_caz_s  <- 3.40;  label("Emax of ceftazidime on the susceptible subpopulation (1/h)")   # Table S3: 3.40 [3.08-3.87]
     ec50_caz_s  <- 5.31;  label("EC50 of ceftazidime on the susceptible subpopulation (mg/L)")  # Table S3: 5.31 [4.23-6.54]
-    hill_caz_s  <- 2.32;  label("Hill factor of ceftazidime on the susceptible subpopulation")  # Table S3: 2.32 [1.77-2.88]
+    hill_caz_s  <- 2.32;  label("Hill factor of ceftazidime on the susceptible subpopulation (unitless)")  # Table S3: 2.32 [1.77-2.88]
     emax_avi_s  <- 3.3;   label("Emax of avibactam on the susceptible subpopulation (1/h)")     # Table S3: 3.3 [2.76-3.98]
     ec50_avi_s  <- 22.3;  label("EC50 of avibactam on the susceptible subpopulation (mg/L)")    # Table S3: 22.3 [16.50-29.10]
-    hill_avi_s  <- 1.13;  label("Hill factor of avibactam on the susceptible subpopulation")    # Table S3: 1.13 [0.92-1.39]
+    hill_avi_s  <- 1.13;  label("Hill factor of avibactam on the susceptible subpopulation (unitless)")    # Table S3: 1.13 [0.92-1.39]
     slope_fof_s <- 2.71;  label("Power-model slope of fosfomycin on the susceptible subpopulation (L/(mg*h))") # Table S3: 2.71 [2.51-3.09]
-    hill_fof_s  <- 0.333; label("Power-model exponent of fosfomycin on the susceptible subpopulation")         # Table S3: 0.333 [0.292-0.377]
+    hill_fof_s  <- 0.333; label("Power-model exponent of fosfomycin on the susceptible subpopulation (unitless)")         # Table S3: 0.333 [0.292-0.377]
 
     # --- Mono-drug PD, resistant subpopulation (Table S3) ---
     emax_caz_r  <- 0.659;  label("Emax of ceftazidime on the resistant subpopulation (1/h)")   # Table S3: 0.659 [0.592-0.746]
     ec50_caz_r  <- 74.40;  label("EC50 of ceftazidime on the resistant subpopulation (mg/L)")  # Table S3: 74.40 [64.25-92.04]
-    hill_caz_r  <- 8.45;   label("Hill factor of ceftazidime on the resistant subpopulation")  # Table S3: 8.45 [5.98-10.95]
+    hill_caz_r  <- 8.45;   label("Hill factor of ceftazidime on the resistant subpopulation (unitless)")  # Table S3: 8.45 [5.98-10.95]
     emax_fof_r  <- 0.635;  label("Emax of fosfomycin on the resistant subpopulation (1/h)")    # Table S3: 0.635 [0.582-0.718]
     ec50_fof_r  <- 4.70;   label("EC50 of fosfomycin on the resistant subpopulation (mg/L)")   # Table S3: 4.70 [3.67-5.72]
-    hill_fof_r  <- 4.08;   label("Hill factor of fosfomycin on the resistant subpopulation")   # Table S3: 4.08 [2.76-5.79]
+    hill_fof_r  <- 4.08;   label("Hill factor of fosfomycin on the resistant subpopulation (unitless)")   # Table S3: 4.08 [2.76-5.79]
     slope_avi_r <- 0.0787; label("Power-model slope of avibactam on the resistant subpopulation (L/(mg*h))") # Table S3: 0.0787 [0.0554-0.1101]
-    hill_avi_r  <- 0.317;  label("Power-model exponent of avibactam on the resistant subpopulation")         # Table S3: 0.317 [0.194-0.420]
+    hill_avi_r  <- 0.317;  label("Power-model exponent of avibactam on the resistant subpopulation (unitless)")         # Table S3: 0.317 [0.194-0.420]
 
     # --- GPDI: avibactam shifts the ceftazidime EC50 (Table S3, "Interaction model: avibactam affecting ceftazidime") ---
     # Table S3 footnote 1: the INT parameters were estimated on a log scale, back-transformed as TV = exp(theta) - 1.
     # Table S3 footnote 2: the interaction EC50s were estimated on a log scale, back-transformed as TV = exp(theta).
-    lint_avi_caz_s     <- -6.70;  label("Log-scale INT: maximum change of the ceftazidime EC50 on (S) mediated by avibactam; INT = exp(theta) - 1")  # Table S3: -6.70 [-8.13 to -5.65]
-    lec50int_avi_caz_s <- -16.20; label("Log EC50 of avibactam in the interaction on the ceftazidime EC50 on (S) (log mg/L)")                        # Table S3: -16.20 [-18.93 to -13.99]
-    hillint_avi_caz_s  <- 0.266;  label("Hill factor of avibactam in the interaction on the ceftazidime EC50 on (S)")                                # Table S3: 0.266 [0.226-0.312]
-    lint_avi_caz_r     <- -13.50; label("Log-scale INT: maximum change of the ceftazidime EC50 on (R) mediated by avibactam; INT = exp(theta) - 1")  # Table S3: -13.50 [-19.43 to -9.69]
-    lec50int_avi_caz_r <- -5.23;  label("Log EC50 of avibactam in the interaction on the ceftazidime EC50 on (R) (log mg/L)")                        # Table S3: -5.23 [-5.53 to -5.04]
-    hillint_avi_caz_r  <- fixed(1); label("Hill factor of avibactam in the interaction on the ceftazidime EC50 on (R)")                      # Table S3: 1, footnote 3 "parameter was fixed to a constant"
+    lint_avi_caz_s     <- -6.70;  label("Log-scale INT: maximum change of the ceftazidime EC50 on (S) mediated by avibactam; INT = exp(theta) - 1 (unitless)")  # Table S3: -6.70 [-8.13 to -5.65]
+    lec50int_avi_caz_s <- -16.20; label("Log EC50 of avibactam in the interaction on the ceftazidime EC50 on (S) (mg/L)")                        # Table S3: -16.20 [-18.93 to -13.99]
+    hillint_avi_caz_s  <- 0.266;  label("Hill factor of avibactam in the interaction on the ceftazidime EC50 on; S (unitless)")                                # Table S3: 0.266 [0.226-0.312]
+    lint_avi_caz_r     <- -13.50; label("Log-scale INT: maximum change of the ceftazidime EC50 on (R) mediated by avibactam; INT = exp(theta) - 1 (unitless)")  # Table S3: -13.50 [-19.43 to -9.69]
+    lec50int_avi_caz_r <- -5.23;  label("Log EC50 of avibactam in the interaction on the ceftazidime EC50 on (R) (mg/L)")                        # Table S3: -5.23 [-5.53 to -5.04]
+    hillint_avi_caz_r  <- fixed(1); label("Hill factor of avibactam in the interaction on the ceftazidime EC50 on; R (unitless)")                      # Table S3: 1, footnote 3 "parameter was fixed to a constant"
 
     # --- GPDI: ceftazidime shifts the fosfomycin EC50 on (R) (Table S3, "Interaction model: ceftazidime affecting fosfomycin") ---
     # Text S5: a monodirectional interaction (ceftazidime affecting fosfomycin) was best (dAIC -271.991 vs Bliss independence).
-    lint_caz_fof_r     <- -7.85;  label("Log-scale INT: maximum change of the fosfomycin EC50 on (R) mediated by ceftazidime; INT = exp(theta) - 1") # Table S3: -7.85 [-10.08 to -5.58]
-    lec50int_caz_fof_r <- -12.40; label("Log EC50 of ceftazidime in the interaction on the fosfomycin EC50 on (R) (log mg/L)")                       # Table S3: -12.40 [-15.01 to -10.50]
-    hillint_caz_fof_r  <- 0.239;  label("Hill factor of ceftazidime in the interaction on the fosfomycin EC50 on (R)")                               # Table S3: 0.239 [0.179-0.311]
+    lint_caz_fof_r     <- -7.85;  label("Log-scale INT: maximum change of the fosfomycin EC50 on (R) mediated by ceftazidime; INT = exp(theta) - 1 (unitless)") # Table S3: -7.85 [-10.08 to -5.58]
+    lec50int_caz_fof_r <- -12.40; label("Log EC50 of ceftazidime in the interaction on the fosfomycin EC50 on (R) (mg/L)")                       # Table S3: -12.40 [-15.01 to -10.50]
+    hillint_caz_fof_r  <- 0.239;  label("Hill factor of ceftazidime in the interaction on the fosfomycin EC50 on; R (unitless)")                               # Table S3: 0.239 [0.179-0.311]
 
     # --- Variability model (Table S3, "Variability model") ---
     # Table S3 footnote 4: %CV = sqrt(exp(omega^2) - 1) * 100%, i.e. omega^2 = log(CV^2 + 1).
-    etalog10inoc_r ~ log(1 + 0.339^2)  # Table S3: inter-experimental variability on the inoculum of (R) = 33.9 %CV [27.8-38.9]
-    etakgr         ~ log(1 + 0.226^2)  # Table S3: inter-experimental variability on the growth rate of (R) = 22.6 %CV [19.9-25.8]
+    etalog10_cfu0_r ~ log(1 + 0.339^2)  # Table S3: inter-experimental variability on the inoculum of (R) = 33.9 %CV [27.8-38.9]
+    etakgrow_resistant         ~ log(1 + 0.226^2)  # Table S3: inter-experimental variability on the growth rate of (R) = 22.6 %CV [19.9-25.8]
 
     addSd <- 1.30; label("Additive residual SD on the log10 bacterial count (log10 CFU/mL)") # Table S3: additive residual variability sigma = 1.30 [1.20-1.38]
   })
@@ -138,10 +135,10 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
     # the linear CFU count; the log10-scale reading is used because only it
     # reproduces the ~24-h spread in the timing of resistance emergence that the
     # variability model was introduced to capture.
-    inoc_s <- 10^log10inoc_s                          # CFU/mL
-    inoc_r <- 10^(log10inoc_r * exp(etalog10inoc_r))  # CFU/mL
-    bmax   <- 10^log10bmax                            # CFU/mL
-    kgr_i  <- kgr * exp(etakgr)                       # 1/h
+    inoc_s <- 10^log10_cfu0_s                          # CFU/mL
+    inoc_r <- 10^(log10_cfu0_r * exp(etalog10_cfu0_r))  # CFU/mL
+    bmax   <- 10^log10_cfumax                            # CFU/mL
+    kgr_i  <- kgrow_resistant * exp(etakgrow_resistant)                       # 1/h
 
     # ---- 2. GPDI terms (Text S3 Eq 8) ----
     #   Theta_GPDI = Theta * (1 + INT * C^H_INT / (EC50_INT^H_INT + C^H_INT))
@@ -155,28 +152,28 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
 
     # Avibactam potentiates ceftazidime by shifting its EC50 on both subpopulations.
     ec50_caz_s_eff <- ec50_caz_s *
-      (1 + int_avi_caz_s * CONC_AVI_MGL^hillint_avi_caz_s /
-         (ec50int_avi_caz_s^hillint_avi_caz_s + CONC_AVI_MGL^hillint_avi_caz_s))
+      (1 + int_avi_caz_s * CONC_AVIBACTAM_MGL^hillint_avi_caz_s /
+         (ec50int_avi_caz_s^hillint_avi_caz_s + CONC_AVIBACTAM_MGL^hillint_avi_caz_s))
     ec50_caz_r_eff <- ec50_caz_r *
-      (1 + int_avi_caz_r * CONC_AVI_MGL^hillint_avi_caz_r /
-         (ec50int_avi_caz_r^hillint_avi_caz_r + CONC_AVI_MGL^hillint_avi_caz_r))
+      (1 + int_avi_caz_r * CONC_AVIBACTAM_MGL^hillint_avi_caz_r /
+         (ec50int_avi_caz_r^hillint_avi_caz_r + CONC_AVIBACTAM_MGL^hillint_avi_caz_r))
     # Ceftazidime potentiates fosfomycin by shifting its EC50 on the resistant subpopulation.
     ec50_fof_r_eff <- ec50_fof_r *
-      (1 + int_caz_fof_r * CONC_CAZ_MGL^hillint_caz_fof_r /
-         (ec50int_caz_fof_r^hillint_caz_fof_r + CONC_CAZ_MGL^hillint_caz_fof_r))
+      (1 + int_caz_fof_r * CONC_CEFTAZIDIME_MGL^hillint_caz_fof_r /
+         (ec50int_caz_fof_r^hillint_caz_fof_r + CONC_CEFTAZIDIME_MGL^hillint_caz_fof_r))
 
     # ---- 3. Mono-drug effects (Text S3 Eq 3 sigmoidal Emax, Eq 4 power) ----
-    e_caz_s <- emax_caz_s * CONC_CAZ_MGL^hill_caz_s /
-      (ec50_caz_s_eff^hill_caz_s + CONC_CAZ_MGL^hill_caz_s)
-    e_avi_s <- emax_avi_s * CONC_AVI_MGL^hill_avi_s /
-      (ec50_avi_s^hill_avi_s + CONC_AVI_MGL^hill_avi_s)
-    e_fof_s <- slope_fof_s * CONC_FOF_MGL^hill_fof_s
+    e_caz_s <- emax_caz_s * CONC_CEFTAZIDIME_MGL^hill_caz_s /
+      (ec50_caz_s_eff^hill_caz_s + CONC_CEFTAZIDIME_MGL^hill_caz_s)
+    e_avi_s <- emax_avi_s * CONC_AVIBACTAM_MGL^hill_avi_s /
+      (ec50_avi_s^hill_avi_s + CONC_AVIBACTAM_MGL^hill_avi_s)
+    e_fof_s <- slope_fof_s * CONC_FOSFOMYCIN_MGL^hill_fof_s
 
-    e_caz_r <- emax_caz_r * CONC_CAZ_MGL^hill_caz_r /
-      (ec50_caz_r_eff^hill_caz_r + CONC_CAZ_MGL^hill_caz_r)
-    e_fof_r <- emax_fof_r * CONC_FOF_MGL^hill_fof_r /
-      (ec50_fof_r_eff^hill_fof_r + CONC_FOF_MGL^hill_fof_r)
-    e_avi_r <- slope_avi_r * CONC_AVI_MGL^hill_avi_r
+    e_caz_r <- emax_caz_r * CONC_CEFTAZIDIME_MGL^hill_caz_r /
+      (ec50_caz_r_eff^hill_caz_r + CONC_CEFTAZIDIME_MGL^hill_caz_r)
+    e_fof_r <- emax_fof_r * CONC_FOSFOMYCIN_MGL^hill_fof_r /
+      (ec50_fof_r_eff^hill_fof_r + CONC_FOSFOMYCIN_MGL^hill_fof_r)
+    e_avi_r <- slope_avi_r * CONC_AVIBACTAM_MGL^hill_avi_r
 
     # ---- 4. Combined effects (Text S3 Eqs 5-7) ----
     # Susceptible subpopulation: fosfomycin is a power model, so the probabilistic
@@ -207,7 +204,7 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_tkc <- function() {
     # the supplement) is "- R * E_R". The typographical "S" is therefore read as
     # "R" here. Documented in the vignette Assumptions section.
     d/dt(bact_susceptible) <-
-      bact_susceptible * kgs *
+      bact_susceptible * kgrow_susceptible *
       (1 - (bact_susceptible + bact_resistant) / bmax) -
       bact_susceptible * e_s
     d/dt(bact_resistant) <-

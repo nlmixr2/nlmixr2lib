@@ -3,6 +3,7 @@ Yadav_2017_imipenem_tobramycin_PA022 <- function() {
   reference <- "Yadav R, Bulitta JB, Nation RL, Landersdorfer CB. Optimization of synergistic combination regimens against carbapenem- and aminoglycoside-resistant clinical Pseudomonas aeruginosa isolates via mechanism-based pharmacokinetic/pharmacodynamic modeling. Antimicrob Agents Chemother. 2017 Jan;61(1):e01011-16. doi:10.1128/AAC.01011-16. Model differential equations (Eqs 1-5) are in the main paper Methods; parameter estimates for FADDI-PA022 with tobramycin are Table 3 (FADDI-PA022 column). Amikacin combinations against FADDI-PA022 were not studied (Table 1 footnote 'NS'). Supplemental Text S1 (not available when this model was built) contains diagnostic plots only."
   vignette <- "Yadav_2017_imipenem_aminoglycoside_pseudomonas"
   units <- list(time = "h", dosing = "mg/L", concentration = "mg/L")
+  dosing <- c("cipm", "cags")
 
   paper_specific_compartments <- c("cipm", "cags", "csig")
 
@@ -71,26 +72,26 @@ Yadav_2017_imipenem_tobramycin_PA022 <- function() {
   )
 
   ini({
-    log10cfu0   <- 6.99;  label("Initial inoculum (log10 CFU/mL)")                                     # Table 3: Log CFU0 = 6.99 (SE 1.3%)
-    log10cfumax <- 9.54;  label("Maximum population size (log10 CFU/mL); PLAT half-saturation")        # Table 3: CFUmax = 9.54 (SE 2.9%)
+    log10_cfu0   <- 6.99;  label("Initial inoculum (log10 CFU/mL)")                                     # Table 3: Log CFU0 = 6.99 (SE 1.3%)
+    log10_cfumax <- 9.54;  label("Maximum population size; PLAT half-saturation (log10 CFU/mL)")        # Table 3: CFUmax = 9.54 (SE 2.9%)
     lk21        <- fixed(log(50.0)); label("Log replication rate constant k21 (1/h)")           # Table 3: k21 = 50 (fixed)
 
     mgt_ss <- 63.8; label("Mean generation time, SS subpop (min)")                                     # Table 3: k12,SS row = 63.8 (SE 10.8%)
     mgt_ri <- 565;  label("Mean generation time, IPM-resistant/TOB-intermediate (min)")                # Table 3: k12,RI row = 565 (SE 19.9%)
     mgt_ir <- 63.8; label("Mean generation time, IPM-intermediate/TOB-resistant (min)")                # Table 3: k12,IR row = 63.8 (SE 10.8%)
 
-    log10mf_ipm <- -3.90; label("Log10 imipenem mutation frequency (seeds RI subpopulation)")          # Table 3: Log MUT,IPM = -3.90 (SE 9.4%)
-    log10mf_ags <- -7.55; label("Log10 tobramycin mutation frequency (seeds IR subpopulation)")        # Table 3: Log MUT,AGS = -7.55 (SE 4.0%)
+    log10mf_ipm <- -3.90; label("Log10 imipenem mutation frequency; seeds RI subpopulation (unitless)")          # Table 3: Log MUT,IPM = -3.90 (SE 9.4%)
+    log10mf_ags <- -7.55; label("Log10 tobramycin mutation frequency; seeds IR subpopulation (unitless)")        # Table 3: Log MUT,AGS = -7.55 (SE 4.0%)
 
-    kmax_ipm    <- 2.23;  label("Maximum imipenem killing rate constant (1/h)")                        # Table 3: Kmax,IPM = 2.23 (SE 10%)
+    kkill_ipm    <- 2.23;  label("Maximum imipenem killing rate constant (1/h)")                        # Table 3: Kmax,IPM = 2.23 (SE 10%)
     kc50_ss_ipm <- 15.2;  label("Imipenem KC50, SS subpop (mg/L)")                                     # Table 3: KC50,SS,IPM = 15.2 (SE 25.7%)
     kc50_ri_ipm <- 67.3;  label("Imipenem KC50, RI subpop (mg/L)")                                     # Table 3: KC50,RI,IPM = 67.3 (SE 24.2%)
     kc50_ir_ipm <- 52.7;  label("Imipenem KC50, IR subpop (mg/L)")                                     # Table 3: KC50,IR,IPM = 52.7 (SE 33.8%)
     hill_ipm    <- 3.08;  label("Hill coefficient for imipenem killing (unitless)")                    # Table 3: Hill,IPM = 3.08 (SE 27.4%)
 
-    kmax_ss_ags <- 2.93;  label("Maximum tobramycin killing rate, SS subpop (1/h)")                    # Table 3: Kmax,SS,AGS = 2.93 (SE 11.8%)
-    kmax_ri_ags <- 2.80;  label("Maximum tobramycin killing rate, RI subpop (1/h)")                    # Table 3: Kmax,RI,AGS = 2.80 (SE 21.2%)
-    kmax_ir_ags <- 2.93;  label("Maximum tobramycin killing rate, IR subpop (1/h)")                    # Table 3: Kmax,IR,AGS = 2.93 (SE 11.8%)
+    kkill_ss_ags <- 2.93;  label("Maximum tobramycin killing rate, SS subpop (1/h)")                    # Table 3: Kmax,SS,AGS = 2.93 (SE 11.8%)
+    kkill_ri_ags <- 2.80;  label("Maximum tobramycin killing rate, RI subpop (1/h)")                    # Table 3: Kmax,RI,AGS = 2.80 (SE 21.2%)
+    kkill_ir_ags <- 2.93;  label("Maximum tobramycin killing rate, IR subpop (1/h)")                    # Table 3: Kmax,IR,AGS = 2.93 (SE 11.8%)
     kc50_ss_ags <- 54.9;  label("Tobramycin KC50, SS subpop (mg/L)")                                   # Table 3: KC50,SS,AGS = 54.9 (SE 8.1%)
     kc50_ri_ags <- 568;   label("Tobramycin KC50, RI subpop (mg/L)")                                   # Table 3: KC50,RI,AGS = 568 (SE 10.9%)
     kc50_ir_ags <- 159;   label("Tobramycin KC50, IR subpop (mg/L)")                                   # Table 3: KC50,IR,AGS = 159 (SE 34.7%)
@@ -110,8 +111,8 @@ Yadav_2017_imipenem_tobramycin_PA022 <- function() {
 
   model({
     k21     <- exp(lk21)
-    cfumax  <- 10^log10cfumax
-    cfu0    <- 10^log10cfu0
+    cfumax  <- 10^log10_cfumax
+    cfu0    <- 10^log10_cfu0
     ic50sig <- 10^log10ic50sig
     k12ss   <- 60 / mgt_ss
     k12ri   <- 60 / mgt_ri
@@ -126,17 +127,17 @@ Yadav_2017_imipenem_tobramycin_PA022 <- function() {
     inh_k12   <- imax_sig12 * csig / (csig + ic50sig)
     om_effect <- 1 - imax_om * cags / (cags + ic50_om)
 
-    kill_ss <- kmax_ipm * cipm^hill_ipm /
+    kill_ss <- kkill_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ss_ipm)^hill_ipm) +
-               kmax_ss_ags * cags^hill_ags /
+               kkill_ss_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ss_ags^hill_ags)
-    kill_ri <- kmax_ipm * cipm^hill_ipm /
+    kill_ri <- kkill_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ri_ipm)^hill_ipm) +
-               kmax_ri_ags * cags^hill_ags /
+               kkill_ri_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ri_ags^hill_ags)
-    kill_ir <- kmax_ipm * cipm^hill_ipm /
+    kill_ir <- kkill_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ir_ipm)^hill_ipm) +
-               kmax_ir_ags * cags^hill_ags /
+               kkill_ir_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ir_ags^hill_ags)
 
     d/dt(bact_susceptible_susceptible1) <-

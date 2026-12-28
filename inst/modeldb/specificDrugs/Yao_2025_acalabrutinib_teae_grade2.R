@@ -66,13 +66,13 @@ Yao_2025_acalabrutinib_teae_grade2 <- function() {
     # digitised from the figure image (135 pixel columns, AUC 195-7650
     # ng*h/mL) and fitted as a straight line on the logit scale, which
     # reproduces every digitised point within 0.003 in probability.
-    logit_ref <- 1.851; label("Logit of the probability of any grade >= 2 adverse event at zero acalabrutinib exposure (unitless logit)") # figure-derived: Figure 6 left panel fitted line; p = 0.864 at AUC 0
-    e_auc_logit <- 0.0003197; label("Log-odds of any grade >= 2 adverse event per 1 ng*h/mL increase in AUC_ACALABRUTINIB (unitless logit)") # figure-derived: Figure 6 left panel fitted line (no coefficient printed); panel annotates P = 0.12
+    logit_ref <- 1.851; label("Logit of the probability of any grade >= 2 adverse event at zero acalabrutinib exposure (unitless)") # figure-derived: Figure 6 left panel fitted line; p = 0.864 at AUC 0
+    e_auc_logit <- 0.0003197; label("Log-odds of any grade >= 2 adverse event per 1 ng*h/mL increase in AUC_ACALABRUTINIB (unitless)") # figure-derived: Figure 6 left panel fitted line (no coefficient printed); panel annotates P = 0.12
 
     # The source is a binomial logistic regression (no random effects, no
     # residual). The tiny additive residual exists only so rxode2 has an
     # error model to attach to the probability.
-    addSd_prob_teae_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_teae_grade2 <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

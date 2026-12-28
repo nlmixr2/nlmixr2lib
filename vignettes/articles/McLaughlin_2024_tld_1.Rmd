@@ -146,7 +146,7 @@ events <- cohort |>
       tibble(id = s$id, time = 0, amt = s$DOSE_MG, rate = s$RATE_MGH,
              evid = 1L, cmt = "entrapped"),
       tibble(id = s$id, time = obs_times, amt = NA_real_, rate = NA_real_,
-             evid = 0L, cmt = "Cc")
+             evid = 0L, cmt = "central", dvid = 2L)  # free drug state; Cc is the 2nd ~ line
     ) |>
       mutate(BSA = s$BSA, treatment = s$treatment,
              DOSE_MG = s$DOSE_MG, DOSE_MG_M2 = s$DOSE_MG_M2)

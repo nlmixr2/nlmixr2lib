@@ -66,27 +66,27 @@ Aksenov_2018_uricAcid <- function() {
 
   ini({
     # ----- UA disposition (mechanistic) -----
-    cl_i <- 0.27;   label("Intestinal clearance of UA (L/h)")           # Aksenov 2018 Table 1
+    cl_intestine <- 0.27;   label("Intestinal clearance of UA (L/h)")           # Aksenov 2018 Table 1
     v_ua <- 19;     label("Volume of distribution of UA (L)")           # Aksenov 2018 Table 1
 
     # Typical-value baseline production rate and fractional excretion (Appendix 2 Table 2;
     # used to derive the steady-state baseline serum UA via Eq. 5).
     kp0 <- 50.5;    label("Baseline UA production rate, typical 75-kg adult (mg/h)")  # Aksenov 2018 Appendix 2 Table 2
-    fe0 <- 0.07;    label("Baseline fractional excretion of UA in urine (dimensionless)")  # Aksenov 2018 Appendix 2 Table 2
+    fe0 <- 0.07;    label("Baseline fractional excretion of UA in urine (unitless)")  # Aksenov 2018 Appendix 2 Table 2
 
     # ----- Drug-effect parameters (Eq. 9 and 10) -----
     # XOI -- allopurinol (via oxypurinol).
-    rmax_oxy <- 0.84;   label("Max fractional decrease in UA production by oxypurinol (dimensionless)")  # Aksenov 2018 Table 1
+    rmax_oxy <- 0.84;   label("Max fractional decrease in UA production by oxypurinol (unitless)")  # Aksenov 2018 Table 1
     p50_oxy  <- 14000;  label("Oxypurinol concentration at half-maximal production inhibition (ng/mL)")  # Aksenov 2018 Table 1
 
     # XOI -- febuxostat.  Default p50_fbx is the hyperuricemia/gout estimate (Table 1);
     # for healthy/normouricemic subjects override to p50_fbx = 87 ng/mL.
-    rmax_fbx <- fixed(1);      label("Max fractional decrease in UA production by febuxostat")  # Aksenov 2018 Table 1; fixed at 1 per Bhattaram & Gobburu 2017
+    rmax_fbx <- fixed(1);      label("Max fractional decrease in UA production by febuxostat (unitless)")  # Aksenov 2018 Table 1; fixed at 1 per Bhattaram & Gobburu 2017
     p50_fbx  <- 120;    label("Febuxostat concentration at half-maximal production inhibition, hyperuricemic subjects (ng/mL)")  # Aksenov 2018 Table 1
 
     # Uricosuric -- lesinurad.  Default p50_lsn is the hyperuricemia/gout estimate (Table 1);
     # for healthy/normouricemic subjects override to p50_lsn = 11000 ng/mL.
-    fmax_lsn <- 0.56;   label("Max increase in fractional excretion by lesinurad (dimensionless)")  # Aksenov 2018 Table 1; fixed during estimation
+    fmax_lsn <- 0.56;   label("Max increase in fractional excretion by lesinurad (unitless)")  # Aksenov 2018 Table 1; fixed during estimation
     p50_lsn  <- 23000;  label("Lesinurad concentration at half-maximal increase in fractional excretion, hyperuricemic subjects (ng/mL)")  # Aksenov 2018 Table 1
 
     # ----- Residual error (Eq. 4: y = f + sqrt(a^2 + (b*f)^2) * eps) -----
@@ -118,11 +118,11 @@ Aksenov_2018_uricAcid <- function() {
     sUA <- sua_mgL / 10
 
     # ODE system (Eq. 1 and Eq. 2).
-    d/dt(serum) <- kp - cl_i * sua_mgL - gfr_lh * fe * sua_mgL
+    d/dt(serum) <- kp - cl_intestine * sua_mgL - gfr_lh * fe * sua_mgL
     d/dt(urine) <- gfr_lh * fe * sua_mgL
 
     # Drug-free steady-state baseline serum UA from Eq. 5 used as the initial condition.
-    bl_sua_mgL <- kp0 / (cl_i + gfr_lh * fe0)
+    bl_sua_mgL <- kp0 / (cl_intestine + gfr_lh * fe0)
     serum(0) <- bl_sua_mgL * v_ua
     urine(0) <- 0
 

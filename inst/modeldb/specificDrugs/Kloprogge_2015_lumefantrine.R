@@ -196,7 +196,7 @@ Kloprogge_2015_lumefantrine <- function() {
     # paper reports linear-scale values; log() is applied here for the
     # nlmixr2 internal log scale. -----
     lka     <- log(0.0577)                                                           # Table 2: ka                = 0.0577    (RSE  7.93%; 95% CI 0.0526-0.0655)
-    label("LF absorption rate constant ka (1/h, typical at GA = 22.8 wk)")
+    label("LF absorption rate constant ka; typical at GA = 22.8 wk (1/h)")
     ltlag   <- log(1.31)                                                             # Table 2: Lag time          = 1.31      (RSE 43.6%;  95% CI 0.0131-2.05)
     label("LF absorption lag time tlag (h)")
 
@@ -216,12 +216,12 @@ Kloprogge_2015_lumefantrine <- function() {
     lvc     <- log(28.4)                                                             # Table 2: VC_LF/F           = 28.4      (RSE 26.8%;  95% CI 17.3-46.8)
     label("LF apparent central volume of distribution Vc/F (L)")
     lq      <- log(1.55)                                                             # Table 2: Q_LF/F            = 1.55      (RSE 13.9%;  95% CI 1.17-2.00)
-    label("LF apparent intercompartmental clearance Q/F (L/h, typical at GA = 22.8 wk)")
+    label("LF apparent intercompartmental clearance Q/F; typical at GA = 22.8 wk (L/h)")
     lvp     <- log(147)                                                              # Table 2: VP_LF/F           = 147       (RSE 13.9%;  95% CI 110-187)
     label("LF apparent peripheral volume of distribution Vp/F (L)")
 
     lcl_dlf <- log(197)                                                              # Table 2: CL_DLF/F          = 197       (RSE 11.5%;  95% CI 156-245)
-    label("DLF apparent elimination clearance CL/F (L/h, typical at log10(PARA) = 3.513)")
+    label("DLF apparent elimination clearance CL/F; typical at log10(PARA) = 3.513 (L/h)")
     lvc_dlf <- log(6490)                                                             # Table 2: VC_DLF/F          = 6,490     (RSE 21.1%;  95% CI 3,460-8,970)
     label("DLF apparent central volume of distribution Vc/F (L)")
     lq_dlf  <- log(250)                                                              # Table 2: Q_DLF/F           = 250       (RSE 19.1%;  95% CI 183-369)
@@ -238,11 +238,11 @@ Kloprogge_2015_lumefantrine <- function() {
     # determined as 1 + {theta * [covariate - median(covariate)]}.'
     # See model() for the per-parameter application. -----
     e_ga_ka       <- -0.715                                                          # Table 2: EGA power^e on ka                = -0.715    (RSE 19.1%; 95% CI -0.972 to -0.474)
-    label("Power effect of GA on LF ka, centered at cohort median 22.8 wk: ka_indiv = TVka * (GA / 22.8)^e_ga_ka")
+    label("Power effect of GA on LF ka, centered at cohort median 22.8 wk: ka_indiv = TVka * (GA / 22.8)^e_ga_ka (unitless)")
     e_ga_q        <- -0.0271                                                         # Table 2: EGA linear^e on Q LF (%)         = -2.71     (RSE 22.8%; 95% CI -3.59 to -1.34) -- '(%)' suffix in source means percentage points, divided by 100 here to give the per-week fractional change (-2.71% per week == -0.0271 per week)
-    label("Linear-deviation effect of GA on LF Q/F per week from cohort median 22.8 wk: q_indiv = TVq * (1 + e_ga_q * (GA - 22.8))")
+    label("Linear-deviation effect of GA on LF Q/F per week from cohort median 22.8 wk: q_indiv = TVq * (1 + e_ga_q * (GA - 22.8)) (1/week)")
     e_para_cl_dlf <- 0.133                                                           # Table 2: Parasitemia exponentially^e on CL_DLF = 0.133  (RSE 31.8%; 95% CI 0.0455-0.210) -- log10 transform applied inside model() per same-author Kloprogge 2014 / 2018 lab convention (inst/references/covariate-columns.md PARA entry)
-    label("Exponential effect of log10(PARA) on DLF CL/F per log10 parasites/uL, centered at log10(3260) = 3.513")
+    label("Exponential effect of log10(PARA) on DLF CL/F per log10 parasites/uL, centered at log10(3260) = 3.513 (unitless)")
 
     # ----- Inter-individual variability (Kloprogge 2015 Table 2
     # 'IIV (%CV)' column). Table 2 footnote (b): the reported %CV
@@ -281,9 +281,9 @@ Kloprogge_2015_lumefantrine <- function() {
     # Errata but NOT encoded in this primary venous-only model file
     # (same simplification convention as Kloprogge_2013). -----
     propSd     <- sqrt(0.252)                                                        # Table 2: sigma_venous_LF  = 0.252 (RSE 54.0%; 95% CI 0.0208-0.550) -- variance on log scale; SD = sqrt(0.252) = 0.502
-    label("LF venous-plasma proportional residual SD (SD on log scale, applied as proportional error in linear space)")
+    label("LF venous-plasma proportional residual SD; SD on log scale; applied as proportional error in linear space (unitless)")
     propSd_dlf <- sqrt(0.335)                                                        # Table 2: sigma_venous_DLF = 0.335 (RSE 52.7%; 95% CI 0.0178-0.639) -- variance on log scale; SD = sqrt(0.335) = 0.579
-    label("DLF venous-plasma proportional residual SD (SD on log scale, applied as proportional error in linear space)")
+    label("DLF venous-plasma proportional residual SD; SD on log scale; applied as proportional error in linear space (unitless)")
   })
 
   model({

@@ -28,6 +28,7 @@ Nguyen_2020_ramatercept_qsp <- function() {
   )
   vignette <- "Nguyen_2020_myostatin_activin_dmd_qsp"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   # Every non-drug state is a paper-specific molecular species in a named
   # physiological space; none has a canonical compartment name. The drug in
@@ -201,8 +202,8 @@ Nguyen_2020_ramatercept_qsp <- function() {
 
   ini({
     # ---- System physiology (Table 1) --------------------------------------
-    vplasma <- fixed(3.126); label("Plasma volume (L)") # Table 1 V_plasma = 3.126 L (Shah 2012)
-    vmuscle <- fixed(3.91); label("Interstitial volume of muscle (L)") # Table 1 V_muscle = 3.91 L (Shah 2012)
+    v_plasma <- fixed(3.126); label("Plasma volume (L)") # Table 1 V_plasma = 3.126 L (Shah 2012)
+    v_muscle_interstitial <- fixed(3.91); label("Interstitial volume of muscle (L)") # Table 1 V_muscle = 3.91 L (Shah 2012)
     vpituitary <- fixed(5.4e-5); label("Interstitial volume of anterior pituitary (L)") # Table 1 V_pituitary = 5.4e-5 L
     lf_muscle <- fixed(0.33469); label("Lymph flow of muscle (L/h)") # Table 1 LF_muscle = 0.335 L/h; deposited code LF_muscle = 0.33469
     lf_pituitary <- fixed(1.34e-6); label("Lymph flow of pituitary (L/h)") # Table 1 LF_pituitary = 1.34e-6 L/h
@@ -242,7 +243,7 @@ Nguyen_2020_ramatercept_qsp <- function() {
     mw_drug <- fixed(100000); label("Molecular weight of ACE-031 (g/mol)") # Table 2, ACE-031 column MW_Drug = 100,000
     lka <- fixed(log(0.011)); label("Subcutaneous absorption rate constant (1/h)") # Table 2, ACE-031 column k_a = 0.011
     lfdepot <- fixed(log(0.7)); label("Subcutaneous bioavailability (fraction)") # Table 2, ACE-031 column F = 0.7 (footnote b: typical s.c. value for therapeutic proteins)
-    vother <- fixed(0.38); label("Volume of other tissues (L)") # Table 2, ACE-031 column V_other = 0.38 L
+    v_other <- fixed(0.38); label("Volume of other tissues (L)") # Table 2, ACE-031 column V_other = 0.38 L
     kdeg_drug <- fixed(0.0019); label("Degradation rate of free ACE-031, all spaces (1/h)") # Table 2, ACE-031 column k_deg_drug = 0.0019
     kdeg_md <- fixed(0.0019); label("Degradation rate of ACE-031-myostatin complex (1/h)") # Table 2, ACE-031 column k_deg_MD = 0.0019 (assumed ~ k_deg_drug)
     kdeg_ad <- fixed(0.0019); label("Degradation rate of ACE-031-activin A complex (1/h)") # Table 2, ACE-031 column k_deg_AD = 0.0019 (assumed ~ k_deg_drug)
@@ -283,32 +284,32 @@ Nguyen_2020_ramatercept_qsp <- function() {
     # and the plasma balance then gives X_p. The receptor then partitions by
     # equilibrium binding with the total receptor conserved.
     # Myostatin-propeptide complex (made in muscle; cleaved in muscle and plasma)
-    dd_ppmyo_m <- (kcleave_ppmyo_muscle + kdeg_ppmyo) * vmuscle + lf_muscle * (1 - sigma_is_myo)
-    dd_ppmyo_o <- kdeg_ppmyo * vother + lf_other * (1 - sigma_is_myo)
+    dd_ppmyo_m <- (kcleave_ppmyo_muscle + kdeg_ppmyo) * v_muscle_interstitial + lf_muscle * (1 - sigma_is_myo)
+    dd_ppmyo_o <- kdeg_ppmyo * v_other + lf_other * (1 - sigma_is_myo)
     ss_ppmyo_p <- (lf_muscle * (1 - sigma_is_myo) * ksyn_ppmyo / dd_ppmyo_m) /
-      ((kcleave_ppmyo_plasma + kdeg_ppmyo) * vplasma +
+      ((kcleave_ppmyo_plasma + kdeg_ppmyo) * v_plasma +
         lf_muscle * (1 - sigma_v_myo) * (1 - lf_muscle * (1 - sigma_is_myo) / dd_ppmyo_m) +
         lf_other * (1 - sigma_v_myo) * (1 - lf_other * (1 - sigma_is_myo) / dd_ppmyo_o))
     ss_ppmyo_m <- (ksyn_ppmyo + lf_muscle * (1 - sigma_v_myo) * ss_ppmyo_p) / dd_ppmyo_m
     ss_ppmyo_o <- lf_other * (1 - sigma_v_myo) * ss_ppmyo_p / dd_ppmyo_o
     # Mature myostatin
-    dd_myo_m <- kdeg_myo * vmuscle + lf_muscle * (1 - sigma_is_myo)
-    dd_myo_o <- kdeg_myo * vother + lf_other * (1 - sigma_is_myo)
-    ss_myo_p <- (kcleave_ppmyo_plasma * ss_ppmyo_p * vplasma +
-      lf_muscle * (1 - sigma_is_myo) * kcleave_ppmyo_muscle * ss_ppmyo_m * vmuscle / dd_myo_m) /
-      (kdeg_myo * vplasma +
+    dd_myo_m <- kdeg_myo * v_muscle_interstitial + lf_muscle * (1 - sigma_is_myo)
+    dd_myo_o <- kdeg_myo * v_other + lf_other * (1 - sigma_is_myo)
+    ss_myo_p <- (kcleave_ppmyo_plasma * ss_ppmyo_p * v_plasma +
+      lf_muscle * (1 - sigma_is_myo) * kcleave_ppmyo_muscle * ss_ppmyo_m * v_muscle_interstitial / dd_myo_m) /
+      (kdeg_myo * v_plasma +
         lf_muscle * (1 - sigma_v_myo) * (1 - lf_muscle * (1 - sigma_is_myo) / dd_myo_m) +
         lf_other * (1 - sigma_v_myo) * (1 - lf_other * (1 - sigma_is_myo) / dd_myo_o))
-    ss_myo_m <- (kcleave_ppmyo_muscle * ss_ppmyo_m * vmuscle + lf_muscle * (1 - sigma_v_myo) * ss_myo_p) / dd_myo_m
+    ss_myo_m <- (kcleave_ppmyo_muscle * ss_ppmyo_m * v_muscle_interstitial + lf_muscle * (1 - sigma_v_myo) * ss_myo_p) / dd_myo_m
     ss_myo_o <- lf_other * (1 - sigma_v_myo) * ss_myo_p / dd_myo_o
     # Activin A-propeptide complex (made in plasma, muscle and pituitary)
-    dd_ppact_m <- (kcleave_ppact + kdeg_ppact) * vmuscle + lf_muscle * (1 - sigma_is_act)
+    dd_ppact_m <- (kcleave_ppact + kdeg_ppact) * v_muscle_interstitial + lf_muscle * (1 - sigma_is_act)
     dd_ppact_t <- (kcleave_ppact + kdeg_ppact) * vpituitary + lf_pituitary * (1 - sigma_is_act)
-    dd_ppact_o <- kdeg_ppact * vother + lf_other * (1 - sigma_is_act)
+    dd_ppact_o <- kdeg_ppact * v_other + lf_other * (1 - sigma_is_act)
     ss_ppact_p <- (ksyn_ppact_plasma +
       lf_muscle * (1 - sigma_is_act) * ksyn_ppact_muscle / dd_ppact_m +
       lf_pituitary * (1 - sigma_is_act) * ksyn_ppact_pituitary / dd_ppact_t) /
-      ((kcleave_ppact + kdeg_ppact) * vplasma +
+      ((kcleave_ppact + kdeg_ppact) * v_plasma +
         lf_muscle * (1 - sigma_v_act) * (1 - lf_muscle * (1 - sigma_is_act) / dd_ppact_m) +
         lf_pituitary * (1 - sigma_v_act) * (1 - lf_pituitary * (1 - sigma_is_act) / dd_ppact_t) +
         lf_other * (1 - sigma_v_act) * (1 - lf_other * (1 - sigma_is_act) / dd_ppact_o))
@@ -316,17 +317,17 @@ Nguyen_2020_ramatercept_qsp <- function() {
     ss_ppact_t <- (ksyn_ppact_pituitary + lf_pituitary * (1 - sigma_v_act) * ss_ppact_p) / dd_ppact_t
     ss_ppact_o <- lf_other * (1 - sigma_v_act) * ss_ppact_p / dd_ppact_o
     # Mature activin A
-    dd_act_m <- kdeg_act * vmuscle + lf_muscle * (1 - sigma_is_act)
+    dd_act_m <- kdeg_act * v_muscle_interstitial + lf_muscle * (1 - sigma_is_act)
     dd_act_t <- kdeg_act * vpituitary + lf_pituitary * (1 - sigma_is_act)
-    dd_act_o <- kdeg_act * vother + lf_other * (1 - sigma_is_act)
-    ss_act_p <- (kcleave_ppact * ss_ppact_p * vplasma +
-      lf_muscle * (1 - sigma_is_act) * kcleave_ppact * ss_ppact_m * vmuscle / dd_act_m +
+    dd_act_o <- kdeg_act * v_other + lf_other * (1 - sigma_is_act)
+    ss_act_p <- (kcleave_ppact * ss_ppact_p * v_plasma +
+      lf_muscle * (1 - sigma_is_act) * kcleave_ppact * ss_ppact_m * v_muscle_interstitial / dd_act_m +
       lf_pituitary * (1 - sigma_is_act) * kcleave_ppact * ss_ppact_t * vpituitary / dd_act_t) /
-      (kdeg_act * vplasma +
+      (kdeg_act * v_plasma +
         lf_muscle * (1 - sigma_v_act) * (1 - lf_muscle * (1 - sigma_is_act) / dd_act_m) +
         lf_pituitary * (1 - sigma_v_act) * (1 - lf_pituitary * (1 - sigma_is_act) / dd_act_t) +
         lf_other * (1 - sigma_v_act) * (1 - lf_other * (1 - sigma_is_act) / dd_act_o))
-    ss_act_m <- (kcleave_ppact * ss_ppact_m * vmuscle + lf_muscle * (1 - sigma_v_act) * ss_act_p) / dd_act_m
+    ss_act_m <- (kcleave_ppact * ss_ppact_m * v_muscle_interstitial + lf_muscle * (1 - sigma_v_act) * ss_act_p) / dd_act_m
     ss_act_t <- (kcleave_ppact * ss_ppact_t * vpituitary + lf_pituitary * (1 - sigma_v_act) * ss_act_p) / dd_act_t
     ss_act_o <- lf_other * (1 - sigma_v_act) * ss_act_p / dd_act_o
     # Receptors at binding equilibrium, total conserved at bl_actriib
@@ -356,7 +357,7 @@ Nguyen_2020_ramatercept_qsp <- function() {
     fsh(0) <- vmax_fsh * ss_ro_t^h_fsh / (ss_ro_t^h_fsh + ro50_fsh^h_fsh) / kdeg_fsh
 
     # ---- Free drug concentration in plasma (nM) -------------------------------
-    drug_plasma <- central * 1e6 / mw_drug / vplasma
+    drug_plasma <- central * 1e6 / mw_drug / v_plasma
 
     # ---- Transport fluxes, plasma -> tissue interstitium (nmol/h) ------------
     f_drug_m <- lf_muscle * ((1 - sigma_v_drug) * drug_plasma - (1 - sigma_is_drug) * drug_muscle)
@@ -379,15 +380,15 @@ Nguyen_2020_ramatercept_qsp <- function() {
     f_act_o <- lf_other * ((1 - sigma_v_act) * act_plasma - (1 - sigma_is_act) * act_other)
 
     # ---- Net binding fluxes (nmol/h) ------------------------------------------
-    b_md_p <- (kon_drug_myo * drug_plasma * myo_plasma - koff_drug_myo * md_plasma) * vplasma
-    b_md_m <- (kon_drug_myo * drug_muscle * myo_muscle - koff_drug_myo * md_muscle) * vmuscle
-    b_md_o <- (kon_drug_myo * drug_other * myo_other - koff_drug_myo * md_other) * vother
-    b_ad_p <- (kon_drug_act * drug_plasma * act_plasma - koff_drug_act * ad_plasma) * vplasma
-    b_ad_m <- (kon_drug_act * drug_muscle * act_muscle - koff_drug_act * ad_muscle) * vmuscle
+    b_md_p <- (kon_drug_myo * drug_plasma * myo_plasma - koff_drug_myo * md_plasma) * v_plasma
+    b_md_m <- (kon_drug_myo * drug_muscle * myo_muscle - koff_drug_myo * md_muscle) * v_muscle_interstitial
+    b_md_o <- (kon_drug_myo * drug_other * myo_other - koff_drug_myo * md_other) * v_other
+    b_ad_p <- (kon_drug_act * drug_plasma * act_plasma - koff_drug_act * ad_plasma) * v_plasma
+    b_ad_m <- (kon_drug_act * drug_muscle * act_muscle - koff_drug_act * ad_muscle) * v_muscle_interstitial
     b_ad_t <- (kon_drug_act * drug_pituitary * act_pituitary - koff_drug_act * ad_pituitary) * vpituitary
-    b_ad_o <- (kon_drug_act * drug_other * act_other - koff_drug_act * ad_other) * vother
-    b_mr_m <- (kon_myo_actriib * actriib_muscle * myo_muscle - koff_myo_actriib * myo_actriib_muscle) * vmuscle
-    b_ar_m <- (kon_act_actriib * actriib_muscle * act_muscle - koff_act_actriib * act_actriib_muscle) * vmuscle
+    b_ad_o <- (kon_drug_act * drug_other * act_other - koff_drug_act * ad_other) * v_other
+    b_mr_m <- (kon_myo_actriib * actriib_muscle * myo_muscle - koff_myo_actriib * myo_actriib_muscle) * v_muscle_interstitial
+    b_ar_m <- (kon_act_actriib * actriib_muscle * act_muscle - koff_act_actriib * act_actriib_muscle) * v_muscle_interstitial
     b_ar_t <- (kon_act_actriib * actriib_pituitary * act_pituitary - koff_act_actriib * act_actriib_pituitary) * vpituitary
 
     # ---- Receptor occupancy (%) -----------------------------------------------
@@ -401,50 +402,50 @@ Nguyen_2020_ramatercept_qsp <- function() {
     d/dt(depot) <- -ka * depot
     f(depot) <- fdepot
     # Plasma drug balance in nmol/h, converted to mg/h for the amount state
-    d/dt(central) <- ka * depot - (kdeg_drug * drug_plasma * vplasma + f_drug_m + f_drug_t + f_drug_o +
+    d/dt(central) <- ka * depot - (kdeg_drug * drug_plasma * v_plasma + f_drug_m + f_drug_t + f_drug_o +
       b_md_p + b_ad_p) * mw_drug / 1e6
-    d/dt(drug_muscle) <- (f_drug_m - b_md_m - b_ad_m - kdeg_drug * drug_muscle * vmuscle) / vmuscle
+    d/dt(drug_muscle) <- (f_drug_m - b_md_m - b_ad_m - kdeg_drug * drug_muscle * v_muscle_interstitial) / v_muscle_interstitial
     d/dt(drug_pituitary) <- (f_drug_t - b_ad_t - kdeg_drug * drug_pituitary * vpituitary) / vpituitary
-    d/dt(drug_other) <- (f_drug_o - b_md_o - b_ad_o - kdeg_drug * drug_other * vother) / vother
+    d/dt(drug_other) <- (f_drug_o - b_md_o - b_ad_o - kdeg_drug * drug_other * v_other) / v_other
 
     # ---- Drug-ligand complexes --------------------------------------------------
-    d/dt(md_plasma) <- (b_md_p - kdeg_md * md_plasma * vplasma - f_md_m - f_md_o) / vplasma
-    d/dt(md_muscle) <- (b_md_m - kdeg_md * md_muscle * vmuscle + f_md_m) / vmuscle
-    d/dt(md_other) <- (b_md_o - kdeg_md * md_other * vother + f_md_o) / vother
-    d/dt(ad_plasma) <- (b_ad_p - kdeg_ad * ad_plasma * vplasma - f_ad_m - f_ad_t - f_ad_o) / vplasma
-    d/dt(ad_muscle) <- (b_ad_m - kdeg_ad * ad_muscle * vmuscle + f_ad_m) / vmuscle
+    d/dt(md_plasma) <- (b_md_p - kdeg_md * md_plasma * v_plasma - f_md_m - f_md_o) / v_plasma
+    d/dt(md_muscle) <- (b_md_m - kdeg_md * md_muscle * v_muscle_interstitial + f_md_m) / v_muscle_interstitial
+    d/dt(md_other) <- (b_md_o - kdeg_md * md_other * v_other + f_md_o) / v_other
+    d/dt(ad_plasma) <- (b_ad_p - kdeg_ad * ad_plasma * v_plasma - f_ad_m - f_ad_t - f_ad_o) / v_plasma
+    d/dt(ad_muscle) <- (b_ad_m - kdeg_ad * ad_muscle * v_muscle_interstitial + f_ad_m) / v_muscle_interstitial
     d/dt(ad_pituitary) <- (b_ad_t - kdeg_ad * ad_pituitary * vpituitary + f_ad_t) / vpituitary
-    d/dt(ad_other) <- (b_ad_o - kdeg_ad * ad_other * vother + f_ad_o) / vother
+    d/dt(ad_other) <- (b_ad_o - kdeg_ad * ad_other * v_other + f_ad_o) / v_other
 
     # ---- Myostatin ------------------------------------------------------------
-    d/dt(ppmyo_plasma) <- (-(kcleave_ppmyo_plasma + kdeg_ppmyo) * ppmyo_plasma * vplasma - f_ppmyo_m - f_ppmyo_o) / vplasma
-    d/dt(ppmyo_muscle) <- (ksyn_ppmyo - (kcleave_ppmyo_muscle + kdeg_ppmyo) * ppmyo_muscle * vmuscle + f_ppmyo_m) / vmuscle
-    d/dt(ppmyo_other) <- (-kdeg_ppmyo * ppmyo_other * vother + f_ppmyo_o) / vother
-    d/dt(myo_plasma) <- (kcleave_ppmyo_plasma * ppmyo_plasma * vplasma - kdeg_myo * myo_plasma * vplasma -
-      f_myo_m - f_myo_o - b_md_p) / vplasma
-    d/dt(myo_muscle) <- (kcleave_ppmyo_muscle * ppmyo_muscle * vmuscle - kdeg_myo * myo_muscle * vmuscle +
-      f_myo_m - b_md_m - b_mr_m) / vmuscle
-    d/dt(myo_other) <- (-kdeg_myo * myo_other * vother + f_myo_o - b_md_o) / vother
+    d/dt(ppmyo_plasma) <- (-(kcleave_ppmyo_plasma + kdeg_ppmyo) * ppmyo_plasma * v_plasma - f_ppmyo_m - f_ppmyo_o) / v_plasma
+    d/dt(ppmyo_muscle) <- (ksyn_ppmyo - (kcleave_ppmyo_muscle + kdeg_ppmyo) * ppmyo_muscle * v_muscle_interstitial + f_ppmyo_m) / v_muscle_interstitial
+    d/dt(ppmyo_other) <- (-kdeg_ppmyo * ppmyo_other * v_other + f_ppmyo_o) / v_other
+    d/dt(myo_plasma) <- (kcleave_ppmyo_plasma * ppmyo_plasma * v_plasma - kdeg_myo * myo_plasma * v_plasma -
+      f_myo_m - f_myo_o - b_md_p) / v_plasma
+    d/dt(myo_muscle) <- (kcleave_ppmyo_muscle * ppmyo_muscle * v_muscle_interstitial - kdeg_myo * myo_muscle * v_muscle_interstitial +
+      f_myo_m - b_md_m - b_mr_m) / v_muscle_interstitial
+    d/dt(myo_other) <- (-kdeg_myo * myo_other * v_other + f_myo_o - b_md_o) / v_other
 
     # ---- Activin A ------------------------------------------------------------
-    d/dt(ppact_plasma) <- (ksyn_ppact_plasma - (kcleave_ppact + kdeg_ppact) * ppact_plasma * vplasma -
-      f_ppact_m - f_ppact_t - f_ppact_o) / vplasma
-    d/dt(ppact_muscle) <- (ksyn_ppact_muscle - (kcleave_ppact + kdeg_ppact) * ppact_muscle * vmuscle + f_ppact_m) / vmuscle
+    d/dt(ppact_plasma) <- (ksyn_ppact_plasma - (kcleave_ppact + kdeg_ppact) * ppact_plasma * v_plasma -
+      f_ppact_m - f_ppact_t - f_ppact_o) / v_plasma
+    d/dt(ppact_muscle) <- (ksyn_ppact_muscle - (kcleave_ppact + kdeg_ppact) * ppact_muscle * v_muscle_interstitial + f_ppact_m) / v_muscle_interstitial
     d/dt(ppact_pituitary) <- (ksyn_ppact_pituitary - (kcleave_ppact + kdeg_ppact) * ppact_pituitary * vpituitary +
       f_ppact_t) / vpituitary
-    d/dt(ppact_other) <- (-kdeg_ppact * ppact_other * vother + f_ppact_o) / vother
-    d/dt(act_plasma) <- (kcleave_ppact * ppact_plasma * vplasma - kdeg_act * act_plasma * vplasma -
-      f_act_m - f_act_t - f_act_o - b_ad_p) / vplasma
-    d/dt(act_muscle) <- (kcleave_ppact * ppact_muscle * vmuscle - kdeg_act * act_muscle * vmuscle +
-      f_act_m - b_ad_m - b_ar_m) / vmuscle
+    d/dt(ppact_other) <- (-kdeg_ppact * ppact_other * v_other + f_ppact_o) / v_other
+    d/dt(act_plasma) <- (kcleave_ppact * ppact_plasma * v_plasma - kdeg_act * act_plasma * v_plasma -
+      f_act_m - f_act_t - f_act_o - b_ad_p) / v_plasma
+    d/dt(act_muscle) <- (kcleave_ppact * ppact_muscle * v_muscle_interstitial - kdeg_act * act_muscle * v_muscle_interstitial +
+      f_act_m - b_ad_m - b_ar_m) / v_muscle_interstitial
     d/dt(act_pituitary) <- (kcleave_ppact * ppact_pituitary * vpituitary - kdeg_act * act_pituitary * vpituitary +
       f_act_t - b_ad_t - b_ar_t) / vpituitary
-    d/dt(act_other) <- (-kdeg_act * act_other * vother + f_act_o - b_ad_o) / vother
+    d/dt(act_other) <- (-kdeg_act * act_other * v_other + f_act_o - b_ad_o) / v_other
 
     # ---- ActRIIB receptor in muscle and pituitary -------------------------------
-    d/dt(actriib_muscle) <- (-b_mr_m - b_ar_m) / vmuscle
-    d/dt(myo_actriib_muscle) <- b_mr_m / vmuscle
-    d/dt(act_actriib_muscle) <- b_ar_m / vmuscle
+    d/dt(actriib_muscle) <- (-b_mr_m - b_ar_m) / v_muscle_interstitial
+    d/dt(myo_actriib_muscle) <- b_mr_m / v_muscle_interstitial
+    d/dt(act_actriib_muscle) <- b_ar_m / v_muscle_interstitial
     d/dt(actriib_pituitary) <- -b_ar_t / vpituitary
     d/dt(act_actriib_pituitary) <- b_ar_t / vpituitary
 

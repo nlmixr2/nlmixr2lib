@@ -72,13 +72,13 @@ Li_2023_RC88_simeoni_h292_mouse_tgi <- function() {
     lvc <- fixed(log(67.1)); label("Central volume of distribution V1 (mL/kg)") # Table 2: V1 = 67.1 mL/kg
     lvp <- fixed(log(49.1)); label("Peripheral volume of distribution V2 (mL/kg)") # Table 2: V2 = 49.1 mL/kg
     lkm <- fixed(log(5.02)); label("Michaelis-Menten constant Km (ug/mL)") # Table 2: Km = 5.02 ug/mL
-    lvmax <- fixed(log(1.73)); label("Maximum Michaelis-Menten elimination rate Vmax (ug/h/kg; Table 2 prints ug/mL/h)") # Table 2: Vmax = 1.73
+    lvmax <- fixed(log(1.73)); label("Maximum Michaelis-Menten elimination rate Vmax; Table 2 prints ug/mL/h (ug/h/kg)") # Table 2: Vmax = 1.73
 
     # Simeoni model, Table S3 column 'H292-MSLN-9C8'.
-    ltumorExpGrowth <- log(0.007); label("Exponential tumor growth rate lambda0 (1/h)") # Table S3: lambda0 = 0.007 1/h (-)
-    ltumorLinGrowth <- log(3.00); label("Linear tumor growth rate lambda1 (mm^3/h)") # Table S3: lambda1 = 3.00 mm^3/h (-)
-    ldamageTransit <- log(0.0150); label("Transit rate constant of damaged cells K1 (1/h)") # Table S3: K1 = 0.0150 1/h (86.4%)
-    ldrugSlope <- log(0.00174); label("Linear drug potency K2 (mL/ug/h)") # Table S3: K2 = 0.00174 mL/ug/h (79.2%)
+    ltumor_exp_growth <- log(0.007); label("Exponential tumor growth rate lambda0 (1/h)") # Table S3: lambda0 = 0.007 1/h (-)
+    ltumor_lin_growth <- log(3.00); label("Linear tumor growth rate lambda1 (mm^3/h)") # Table S3: lambda1 = 3.00 mm^3/h (-)
+    ldamage_transit <- log(0.0150); label("Transit rate constant of damaged cells K1 (1/h)") # Table S3: K1 = 0.0150 1/h (86.4%)
+    ldrug_slope <- log(0.00174); label("Linear drug potency K2 (mL/ug/h)") # Table S3: K2 = 0.00174 mL/ug/h (79.2%)
     psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table S3: psi = 20 (fixed)
 
     # The measured initial tumor volume of each animal was the initial
@@ -88,7 +88,7 @@ Li_2023_RC88_simeoni_h292_mouse_tgi <- function() {
 
     # Residual and interindividual variability are not reported. Carried as
     # fixed(0) so the model simulates the typical-value trajectory.
-    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume (fraction; not reported in the source)")
+    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume; not reported in the source (fraction)")
   })
   model({
     cl <- exp(lcl)
@@ -97,10 +97,10 @@ Li_2023_RC88_simeoni_h292_mouse_tgi <- function() {
     vp <- exp(lvp)
     km <- exp(lkm)
     vmax <- exp(lvmax)
-    tumorExpGrowth <- exp(ltumorExpGrowth)
-    tumorLinGrowth <- exp(ltumorLinGrowth)
-    damageTransit <- exp(ldamageTransit)
-    drugSlope <- exp(ldrugSlope)
+    tumorExpGrowth <- exp(ltumor_exp_growth)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
+    damageTransit <- exp(ldamage_transit)
+    drugSlope <- exp(ldrug_slope)
     rbase_tumor <- exp(lrbase_tumor)
 
     # Mouse PK: doses mg/kg, volumes mL/kg; x1000 gives ug/mL. The

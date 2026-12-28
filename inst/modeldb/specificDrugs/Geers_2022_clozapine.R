@@ -90,7 +90,7 @@ Geers_2022_clozapine <- function() {
     # Bayesian-estimated value did not improve the model, probably due to
     # lack of data in the absorption phase' (Results).
     lka <- fixed(log(1.37))
-    label("Absorption rate constant (1/h; literature prior, not estimated)") # Table 3, Ka = 1.37 +/- 0.68 (fixed), identical to the default-model column
+    label("Absorption rate constant; literature prior, not estimated (1/h)") # Table 3, Ka = 1.37 +/- 0.68 (fixed), identical to the default-model column
 
     # Metabolic elimination rate constant. The published elimination model is
     # Kel = Kelm + Kelr * CLcr with Kelr 'set to zero' because renal
@@ -108,7 +108,7 @@ Geers_2022_clozapine <- function() {
     # Bioavailability. 'The bioavailabity (F) of clozapine was fixed at 1, so
     # volume of distribution (Vd) is expressed as Vd/F' (Methods).
     lfdepot <- fixed(log(1))
-    label("Oral bioavailability (fraction; F = 1, so V is apparent V/F)") # Methods; Table 3 footnote 'F was fixed at 1'
+    label("Oral bioavailability; F = 1, so V is apparent V/F (fraction)") # Methods; Table 3 footnote 'F was fixed at 1'
 
     # IIV, log-scale variances from the Table 3 natural-scale SDs:
     #   Kelm 0.0365 / 0.0641 -> CV 56.9 % -> log(1 + 0.569423^2) = 0.280841
@@ -127,9 +127,9 @@ Geers_2022_clozapine <- function() {
     # proportional terms is nlmixr2's combined1() form; both are assay
     # settings, not estimates, so both are fixed.
     addSd <- fixed(10)
-    label("Additive residual SD (ug/L; assay SD intercept, not estimated)") # Methods 'SD = 10 + 0.1 x C'
+    label("Additive residual SD; assay SD intercept, not estimated (ug/L)") # Methods 'SD = 10 + 0.1 x C'
     propSd <- fixed(0.1)
-    label("Proportional residual SD (fraction; assay SD slope, not estimated)") # Methods 'SD = 10 + 0.1 x C'
+    label("Proportional residual SD; assay SD slope, not estimated (fraction)") # Methods 'SD = 10 + 0.1 x C'
   })
 
   model({

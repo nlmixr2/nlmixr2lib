@@ -3,6 +3,7 @@ Djebli_2017_FV60165_rabbit <- function() {
   reference <- "Djebli N, Khier S, Griguer F, Coutant AL, Tavernier A, Fabre G, Leriche C, Fabre D. Ocular Drug Distribution After Topical Administration: Population Pharmacokinetic Model in Rabbits. Eur J Drug Metab Pharmacokinet. 2017;42(1):59-68. doi:10.1007/s13318-016-0319-4"
   vignette <- "Djebli_2017_FV60165_rabbit"
   units <- list(time = "h", dosing = "ug", concentration = "ng/uL")
+  dosing <- "tear"
 
   covariateData <- list(
     FORM_FV60165_NANOSUSP = list(
@@ -35,7 +36,7 @@ Djebli_2017_FV60165_rabbit <- function() {
   )
 
   ini({
-    lfdepot <- log(0.300); label("Relative bioavailability into the tears F1 (fraction of the dosed amount)") # Table 1 row 'F1' = 0.300
+    lfdepot <- log(0.300); label("Relative bioavailability into the tears F1; fraction of the dosed amount (fraction)") # Table 1 row 'F1' = 0.300
     lk_tear_nasolacrimal_duct_soln <- log(0.299); label("Tear-to-naso-lacrimal-duct rate constant k12, solution (1/h)") # Table 1 row 'k12 (h-1) solution' = 0.299
     lk_tear_nasolacrimal_duct_nanosusp <- log(0.259); label("Tear-to-naso-lacrimal-duct rate constant k12, nanosuspension (1/h)") # Table 1 row 'k12 (h-1) nanosuspensions' = 0.259
     lk_tear_cornea <- log(0.340); label("Tear-to-cornea rate constant k13 (1/h)") # Table 1 row 'k13 (h-1)' = 0.340

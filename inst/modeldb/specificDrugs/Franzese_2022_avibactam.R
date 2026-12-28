@@ -234,10 +234,10 @@ Franzese_2022_avibactam <- function() {
 
     # Renal function (AGE > 2 years, not ESRD), CRCL capped at 150.
     e_crcl_cl_lt80 <- 0.986; label("Avibactam CRCL power exponent on CL below 80 mL/min/1.73 m^2 (unitless)") # Table S3: theta7 = 0.986 (RSE 6.34%)
-    e_crcl_cl_ge80 <- 0.00344; label("Avibactam CRCL linear slope on CL at or above 80 mL/min/1.73 m^2 (per mL/min/1.73 m^2)") # Table S3: theta8 = 0.00344 (RSE 11.6%)
+    e_crcl_cl_ge80 <- 0.00344; label("Avibactam CRCL linear slope on CL at or above 80 mL/min/1.73 m^2 (1/(mL/min/1.73 m^2))") # Table S3: theta8 = 0.00344 (RSE 11.6%)
 
     # Renal maturation (AGE <= 2 years), Rhodin 2009 (paper reference 26).
-    tmat50 <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation (weeks)") # Results 'Avibactam'; control stream TH31 = 47.7
+    tmat50 <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation (week)") # Results 'Avibactam'; control stream TH31 = 47.7
     hill_mat <- fixed(3.4); label("Hill coefficient of renal maturation (unitless)") # Results 'Avibactam'; control stream TH32 = 3.4
 
     # Body size (Results 'Avibactam': 0.67 for CL and Q, 1 for volumes).
@@ -274,10 +274,10 @@ Franzese_2022_avibactam <- function() {
     # sqrt(add^2 + (prop * IPRED)^2); adult phase II and phase III strata:
     # proportional only. Additive SD 43.8 ng/mL = 0.0438 mg/L.
     # =====================================================================
-    propSdPhase1 <- 0.174; label("Proportional residual SD, phase I stratum including all pediatric records (fraction)") # Table S3: theta17 = 0.174
-    addSdPhase1 <- 0.0438; label("Additive residual SD, phase I stratum including all pediatric records (mg/L)") # Table S3: theta18 = 43.8 ng/mL
-    propSdPhase2 <- 0.498; label("Proportional residual SD, adult phase II stratum (fraction)") # Table S3: theta19 = 0.498
-    propSdPhase3 <- 0.364; label("Proportional residual SD, phase III stratum (fraction)") # Table S3: theta20 = 0.364
+    propSd_Cc_phase1 <- 0.174; label("Proportional residual SD, phase I stratum including all pediatric records (fraction)") # Table S3: theta17 = 0.174
+    addSd_Cc_phase1 <- 0.0438; label("Additive residual SD, phase I stratum including all pediatric records (mg/L)") # Table S3: theta18 = 43.8 ng/mL
+    propSd_Cc_phase2 <- 0.498; label("Proportional residual SD, adult phase II stratum (fraction)") # Table S3: theta19 = 0.498
+    propSd_Cc_phase3 <- 0.364; label("Proportional residual SD, phase III stratum (fraction)") # Table S3: theta20 = 0.364
   })
 
   model({
@@ -328,10 +328,10 @@ Franzese_2022_avibactam <- function() {
     Cc <- central / vc
 
     phase1 <- 1 - STUDY_CAZAVI_PHASE2 - STUDY_CAZAVI_PHASE3
-    propSd <- propSdPhase1 * phase1 +
-      propSdPhase2 * STUDY_CAZAVI_PHASE2 +
-      propSdPhase3 * STUDY_CAZAVI_PHASE3
-    addSd <- addSdPhase1 * phase1
+    propSd <- propSd_Cc_phase1 * phase1 +
+      propSd_Cc_phase2 * STUDY_CAZAVI_PHASE2 +
+      propSd_Cc_phase3 * STUDY_CAZAVI_PHASE3
+    addSd <- addSd_Cc_phase1 * phase1
 
     Cc ~ add(addSd) + prop(propSd)
   })

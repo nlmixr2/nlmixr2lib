@@ -270,7 +270,7 @@ Verrest_2023_paromomycin <- function() {
     # covariate retained beyond allometry. Sign is negative: clearance
     # FALLS as neutrophils recover.
     e_neut_cl <- -0.13
-    label("Fractional change in CL/F per 10^3 cells/uL rise in neutrophils above 0.98") # Table 3 'COV CL,neutr (fractional change/10^3 cells/uL)': -0.13 (95% CI -0.16 to -0.10); footnote c 'CL decreases by 13% per 1 x 10^3 cells/uL increase of neutrophils'; control stream $THETA(7)
+    label("Fractional change in CL/F per 10^3 cells/uL rise in neutrophils above 0.98 (1/(10^3 cells/uL))") # Table 3 'COV CL,neutr (fractional change/10^3 cells/uL)': -0.13 (95% CI -0.16 to -0.10); footnote c 'CL decreases by 13% per 1 x 10^3 cells/uL increase of neutrophils'; control stream $THETA(7)
 
     # ============================================================
     # Inter-individual variability -- Verrest 2023 Table 3

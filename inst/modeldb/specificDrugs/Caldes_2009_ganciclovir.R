@@ -3,6 +3,7 @@ Caldes_2009_ganciclovir <- function() {
   reference <- "Caldes A, Colom H, Armendariz Y, Garrido MJ, Troconiz IF, Gil-Vernet S, Lloberas N, Pou L, Peraire C, Grinyo JM. Population pharmacokinetics of ganciclovir after intravenous ganciclovir and oral valganciclovir administration in solid organ transplant patients infected with cytomegalovirus. Antimicrob Agents Chemother. 2009;53(11):4816-4824. doi:10.1128/AAC.00085-09"
   vignette <- "Caldes_2009_ganciclovir"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -54,12 +55,12 @@ Caldes_2009_ganciclovir <- function() {
 
     # Bioavailability is logit-transformed in NONMEM to keep F in [0,1].
     # logit(0.825) = log(0.825 / (1 - 0.825)) = 1.5505978...
-    logitfdepot <- logit(0.825); label("Logit of oral ganciclovir-equivalent bioavailability (F = 0.825)")  # Caldes 2009 Table 3 final F
+    logitfdepot <- logit(0.825); label("Logit of oral ganciclovir-equivalent bioavailability; F = 0.825 (unitless)")  # Caldes 2009 Table 3 final F
 
     # Linear CRCL effect on CL: CL = 7.49 * (CRCL / 57). Stored as a power exponent
     # of 1 on the (CRCL / 57) ratio so the covariate-effect parameter is identifiable
     # by checkModelConventions() and the form mirrors other CL ~ renal-function models.
-    e_crcl_cl <- fixed(1.0); label("Power exponent of CRCL on CL (unitless; reference 57 mL/min)")  # Caldes 2009 Table 3 footnote c (linear scaling: CL = 7.49 * (CLCR/57))
+    e_crcl_cl <- fixed(1.0); label("Power exponent of CRCL on CL; reference 57 mL/min (unitless)")  # Caldes 2009 Table 3 footnote c (linear scaling: CL = 7.49 * (CLCR/57))
 
     # Inter-individual variability. Caldes 2009 Table 3 reports the IIV variances
     # directly (omega^2 column, expressed as variance). NONMEM exponential-on-log-scale
@@ -73,7 +74,7 @@ Caldes_2009_ganciclovir <- function() {
     # Residual error: combined additive + proportional (Caldes 2009 Methods, "RE was
     # described by a combined error model"). Table 3 reports sigma_1 as the additive
     # SD (ug/mL) and sigma_2^2 as the proportional variance.
-    propSd <- sqrt(0.143); label("Proportional residual error SD (fraction; sqrt of variance 0.143 reported in Table 3)")  # Caldes 2009 Table 3 final sigma_2^2
+    propSd <- sqrt(0.143); label("Proportional residual error SD; sqrt of variance 0.143 reported in Table 3 (fraction)")  # Caldes 2009 Table 3 final sigma_2^2
     addSd  <- 0.465;        label("Additive residual error SD (ug/mL)")                                                     # Caldes 2009 Table 3 final sigma_1
   })
 

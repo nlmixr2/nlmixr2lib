@@ -123,7 +123,7 @@ Kim_2022_SCR430_rat_control_pbpk <- function() {
     # ------------------------------------------------------------------
     q_liver <- fixed(3.69)
     label("Hepatic blood flow Qh (L/h/kg)") # Table 3 Blood flow Liver 3.69 L/h/kg [ref 28]; Section 2.7 Qh 3.69 L/h/kg
-    v_is_liver <- fixed(0.01)
+    v_liver_extracellular <- fixed(0.01)
     label("Liver extracellular space volume Vhe, sum of five units (L/kg)") # Table 3 'Extracellular space in the liver' 0.01 L/kg [ref 44]
     v_int_liver <- fixed(0.027)
     label("Hepatocyte volume Vhc, sum of five units (L/kg)") # Table 3 'Hepatocytes' 0.027 L/kg [ref 44]; with Vhe sums to Table 3 Liver 0.037 L/kg
@@ -132,7 +132,7 @@ Kim_2022_SCR430_rat_control_pbpk <- function() {
     # Blood binding (Table 1, control group). Section 2.9: 'The fu,b was
     # calculated from the fu,p and the Rb'.
     # ------------------------------------------------------------------
-    fup <- fixed(0.0078)
+    fu <- fixed(0.0078)
     label("Fraction unbound in plasma fu,p (unitless)") # Table 1 control fu,p 0.0078 +/- 0.001
     bpr <- fixed(3.95)
     label("Blood-to-plasma concentration ratio Rb (unitless)") # Table 1 control Rb 3.95 +/- 0.64; Section 3.1
@@ -170,9 +170,9 @@ Kim_2022_SCR430_rat_control_pbpk <- function() {
     # No residual-error model is reported (the source compares Monte Carlo
     # percentiles with group means); fixed to zero rather than invented.
     propSd <- fixed(0)
-    label("Proportional residual error on plasma SCR430 (fraction; not reported in source)")
+    label("Proportional residual error on plasma SCR430; not reported in source (fraction)")
     propSd_Cliver <- fixed(0)
-    label("Proportional residual error on hepatocellular SCR430 (fraction; not reported in source)")
+    label("Proportional residual error on hepatocellular SCR430; not reported in source (fraction)")
   })
 
   model({
@@ -190,10 +190,10 @@ Kim_2022_SCR430_rat_control_pbpk <- function() {
     # (2.5 + 0.3 = 2.8 L/h/kg reproduces the unscaled Method 2 PSinf of
     # 46.2 mL/min/kg in Table 2). Uptake (influx) is active + passive,
     # efflux is passive only (Eqs. A1-A3).
-    fub <- fup / bpr
+    fub <- fu / bpr
     ps_upt <- sf_ps * (ps_inf_act + ps_dif)
     ps_eff <- sf_ps * ps_dif
-    v_is_seg <- v_is_liver / 5
+    v_is_seg <- v_liver_extracellular / 5
     v_int_seg <- v_int_liver / 5
 
     # 3. Concentrations (mg/L = ug/mL)

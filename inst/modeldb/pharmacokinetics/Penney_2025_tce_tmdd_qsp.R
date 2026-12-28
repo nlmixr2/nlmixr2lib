@@ -110,13 +110,13 @@ Penney_2025_tce_tmdd_qsp <- function() {
     # Figure 2. The authors state explicitly in the Table S2 caption that the
     # calibrated per-antigen TAA expression and turnover values are NOT
     # reported, so no non-zero default can be sourced; see the vignette Errata.
-    bl_taa <- fixed(0); label("Baseline free tumor-associated-antigen concentration (nM); zero disables the TAA arm")  # Section 2.4 (values not reported by the authors)
-    kint_taa <- fixed(1); label("TAA and drug-TAA dimer internalisation rate (1/day); placeholder, inert while bl_taa = 0")  # Section 2.4 (value not reported by the authors)
-    kd_taa <- fixed(1); label("Equilibrium dissociation constant of the TCE for the TAA (nM); placeholder, inert while bl_taa = 0")  # per-TCE values in Supporting Information Tables S1 and S2
+    bl_taa <- fixed(0); label("Baseline free tumor-associated-antigen concentration; zero disables the TAA arm (nM)")  # Section 2.4 (values not reported by the authors)
+    kint_taa <- fixed(1); label("TAA and drug-TAA dimer internalisation rate; placeholder, inert while bl_taa = 0 (1/day)")  # Section 2.4 (value not reported by the authors)
+    kd_taa <- fixed(1); label("Equilibrium dissociation constant of the TCE for the TAA; placeholder, inert while bl_taa = 0 (nM)")  # per-TCE values in Supporting Information Tables S1 and S2
 
     # The source is a deterministic prediction method and reports no residual
     # error model and no inter-individual variability.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")
   })
 
   model({

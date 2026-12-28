@@ -158,7 +158,7 @@ Tao_2025_meropenem <- function() {
     # implied by omega^2_Vd = 0.016 (asserted in the vignette). Under 0.29 the
     # two interval endpoints would instead correspond to ages 51.7 and 71.2 y,
     # which match no quantity reported anywhere in the paper.
-    e_age_vc <- 0.19; label("Power exponent on (AGE / 63.5) for central volume")  # Tao 2025 Table 2: theta Age,V = 0.19 (RSE 35.62%)
+    e_age_vc <- 0.19; label("Power exponent on (AGE / 63.5) for central volume (unitless)")  # Tao 2025 Table 2: theta Age,V = 0.19 (RSE 35.62%)
 
     # Inter-individual variability (Tao 2025 Table 2, "Between-subject
     # variation" block, reported directly as VARIANCES omega^2 on the

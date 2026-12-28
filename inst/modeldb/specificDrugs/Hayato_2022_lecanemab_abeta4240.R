@@ -22,6 +22,12 @@ Hayato_2022_lecanemab_abeta4240 <- function() {
     "CPT Pharmacometrics Syst Pharmacol 11(12):1578-1591.",
     "doi:10.1002/psp4.12862.",
     "PK driver: modellib('Hayato_2022_lecanemab') (same paper).",
+    "Also presented as Hayato S, Takenaka O, Sreerama Reddy SH, Reyderman L,",
+    "Koyama A, Swanson C, Yasuda S, Hussein Z. Population pharmacokinetics and",
+    "exposure-response analyses of amyloid PET SUVr and plasma biomarkers",
+    "Abeta42/40 ratio and p-tau181 for lecanemab in subjects with early",
+    "Alzheimer's disease. PAGE 30 (2022) Abstr 9960",
+    "[www.page-meeting.org/?abstract=9960].",
     sep = " "
   )
   vignette <- "Hayato_2022_lecanemab"
@@ -140,7 +146,7 @@ Hayato_2022_lecanemab_abeta4240 <- function() {
     e_japanese_vp <- fixed(0.455); label("V2 ratio for Japanese vs non-Japanese (unitless)") # Table 1
 
     # Plasma Abeta42/40 indirect-response model (Table 3; Model S3)
-    lrbase <- log(0.0842); label("Baseline plasma Abeta42/40 ratio (ratio)") # Table 3 'Baseline plasma Abeta42/40 ratio' = 0.0842 (%RSE 4.28)
+    lrbase <- log(0.0842); label("Baseline plasma Abeta42/40 ratio (unitless)") # Table 3 'Baseline plasma Abeta42/40 ratio' = 0.0842 (%RSE 4.28)
     lkout <- log(0.367); label("First-order degradation rate constant Kout (1/year)") # Table 3 'Kout (1/year)' = 0.367 (%RSE 1.97); Model S3 'ABOUT = THETA(2)/8760'
     lslope <- log(0.00155); label("Linear stimulation of production per unit serum lecanemab (1/(ug/mL))") # Table 3 'Slope (1/ug/ml)' = 0.00155 (%RSE 9.32)
 

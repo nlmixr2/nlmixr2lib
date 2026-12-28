@@ -105,7 +105,7 @@ Zhang_2025_cefiderocol <- function() {
     # No residual error model was reported: the disposition parameters come
     # from an individual WinNonlin curve fit summarised as mean (SD), not from
     # a likelihood-based population fit, so no sigma exists to transcribe.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported by the source)") # Zhang 2025 - no residual error model reported
+    propSd <- fixed(0); label("Proportional residual error; not reported by the source (fraction)") # Zhang 2025 - no residual error model reported
   })
 
   model({

@@ -248,7 +248,7 @@ Kay_2022_lumefantrine <- function() {
     # estimated theta_6 below; without F = 1 fixed, the model would be
     # non-identifiable.
     lfdepot <- fixed(log(1))
-    label("Relative bioavailability F (unitless; structural anchor)")
+    label("Relative bioavailability F; structural anchor (unitless)")
     # Kay 2022 Methods: structural anchor for apparent-PK parameterisation.
 
     # Power-form age effect on relative bioavailability:
@@ -269,30 +269,30 @@ Kay_2022_lumefantrine <- function() {
     # multipliers: EFV ~198.2% (= 1 + 0.982), LPV/r ~48.6% (= 1 - 0.514),
     # NVP ~102% (= 1 + 0.019; statistically not significant).
     e_efv_cl <- 0.982
-    label("Linear-deviation effect of efavirenz on lumefantrine CL/F (fractional)")
+    label("Linear-deviation effect of efavirenz on lumefantrine CL/F (fraction)")
     # Kay 2022 Table 2 theta_7: EFV_CL/F = 0.982 (95% CI 0.163, 1.80)
 
     e_lpv_cl <- -0.514
-    label("Linear-deviation effect of lopinavir/ritonavir on lumefantrine CL/F (fractional)")
+    label("Linear-deviation effect of lopinavir/ritonavir on lumefantrine CL/F (fraction)")
     # Kay 2022 Table 2 theta_8: LPV/r_CL/F = -0.514 (95% CI -0.696, -0.332)
 
     e_nvp_cl <- 0.0191
-    label("Linear-deviation effect of nevirapine on lumefantrine CL/F (fractional; ns)")
+    label("Linear-deviation effect of nevirapine on lumefantrine CL/F; ns (fraction)")
     # Kay 2022 Table 2 theta_9: NVP_CL/F = 0.0191 (95% CI -0.324, 0.362; not significant)
 
     # ART effects on first-order absorption rate constant ka. Same
     # linear-deviation form. Discussion: EFV ~148% (= 1 + 0.484), LPV/r
     # ~78.8% (= 1 - 0.212), NVP ~94% (= 1 - 0.059; not significant).
     e_efv_ka <- 0.484
-    label("Linear-deviation effect of efavirenz on absorption rate ka (fractional)")
+    label("Linear-deviation effect of efavirenz on absorption rate ka (fraction)")
     # Kay 2022 Table 2 theta_10: EFV_KA = 0.484 (95% CI 0.282, 0.685)
 
     e_lpv_ka <- -0.212
-    label("Linear-deviation effect of lopinavir/ritonavir on absorption rate ka (fractional)")
+    label("Linear-deviation effect of lopinavir/ritonavir on absorption rate ka (fraction)")
     # Kay 2022 Table 2 theta_11: LPV/r_KA = -0.212 (95% CI -0.305, -0.120)
 
     e_nvp_ka <- -0.0589
-    label("Linear-deviation effect of nevirapine on absorption rate ka (fractional; ns)")
+    label("Linear-deviation effect of nevirapine on absorption rate ka; ns (fraction)")
     # Kay 2022 Table 2 theta_12: NVP_KA = -0.0589 (95% CI -0.207, 0.0891; not significant)
 
     # IIV. Kay 2022 Table 2 footnote: "CV% of omegas = sqrt(exp(estimate)

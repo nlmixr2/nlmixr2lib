@@ -47,6 +47,7 @@ Bjornsson_2011_naproxcinod <- function() {
     ),
     concentration = "umol/L (both total and unbound naproxen)"
   )
+  dosing <- c("depot_naproxen", "depot_naproxcinod")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -153,7 +154,7 @@ Bjornsson_2011_naproxcinod <- function() {
     label("Mean transit time for naproxcinod absorption (h)")
     # Table 2 MTT_naproxcinod = 1.77 h (RSE 10.8%); IIV 58% (RSE 24%).
 
-    lnn_naproxcinod <- log(3.58)
+    lntr_naproxcinod <- log(3.58)
     label("Log of number of transit compartments for naproxcinod absorption (unitless)")
     # Table 2 NN_naproxcinod = 3.58 (RSE 9.9%); IIV 58% (RSE 26%).
     # Correlated with MTT_naproxcinod (rho = -52%).
@@ -162,7 +163,7 @@ Bjornsson_2011_naproxcinod <- function() {
     label("Mean transit time for naproxen absorption (h)")
     # Table 2 MTT_naproxen = 0.500 h (RSE 23.8%); IIV 100% (RSE 60%).
 
-    lnn_naproxen <- log(4.23)
+    lntr_naproxen <- log(4.23)
     label("Log of number of transit compartments for naproxen absorption (unitless)")
     # Table 2 NN_naproxen = 4.23 (RSE 24.8%); IIV 64% (RSE 68%).
 
@@ -199,7 +200,7 @@ Bjornsson_2011_naproxcinod <- function() {
 
     # Correlated IIV between MTT_naproxcinod and NN_naproxcinod (rho = -52%).
     # Off-diagonal covariance = rho * sqrt(var_mtt * var_nn).
-    etalmtt_naproxcinod + etalnn_naproxcinod ~ c(
+    etalmtt_naproxcinod + etalntr_naproxcinod ~ c(
       log(1 + 0.58^2),
       -0.52 * sqrt(log(1 + 0.58^2) * log(1 + 0.58^2)),
       log(1 + 0.58^2)
@@ -210,7 +211,7 @@ Bjornsson_2011_naproxcinod <- function() {
     etalmtt_naproxen ~ log(1 + 1.00^2)
     # Table 2 IIV MTT_naproxen = 100% CV (RSE 60%).
 
-    etalnn_naproxen ~ log(1 + 0.64^2)
+    etalntr_naproxen ~ log(1 + 0.64^2)
     # Table 2 IIV NN_naproxen = 64% CV (RSE 68%).
 
     # Residual error: total naproxen has combined additive + proportional;
@@ -239,14 +240,14 @@ Bjornsson_2011_naproxcinod <- function() {
     # Table 3 PI_baseline = 52.7 mm (RSE 13.4%); IIV 32% (RSE 27%).
 
     pmax <- 0.202
-    label("Maximum placebo effect (fractional decrease in PI)")
+    label("Maximum placebo effect; fractional decrease in PI (unitless)")
     # Table 3 P_max = 20.2% (RSE 12.2%); ADDITIVE IIV 120% (RSE 16%).
     # No log-transform because the additive eta allows Pmax to cross
     # zero (paper Methods: 'for Pmax where an additive model was used,
     # allowing for PI to either increase or decrease from the baseline
     # value').
 
-    lkpl <- log(0.237)
+    lkplacebo <- log(0.237)
     label("Placebo onset rate constant k_pl (1/h)")
     # Table 3 k_pl = 0.237 /h (RSE 68.8%); IIV 43% (RSE 39%).
 
@@ -261,7 +262,7 @@ Bjornsson_2011_naproxcinod <- function() {
     # Table 3 EC50 = 0.135 umol/L (RSE 10.4%); IIV 120% (RSE 21%).
 
     lhill <- log(1.61)
-    label("Sigmoid Emax shape factor (paper symbol gamma; unitless)")
+    label("Sigmoid Emax shape factor; paper symbol gamma (unitless)")
     # Table 3 gamma = 1.61 (RSE 12.4%); no IIV.
 
     etalrbase ~ log(1 + 0.32^2)
@@ -273,7 +274,7 @@ Bjornsson_2011_naproxcinod <- function() {
     etapmax ~ (1.20 * 0.202)^2
     # Table 3 IIV P_max = 120% (RSE 16%, additive).
 
-    etalkpl ~ log(1 + 0.43^2)
+    etalkplacebo ~ log(1 + 0.43^2)
     # Table 3 IIV k_pl = 43% CV (RSE 39%).
 
     etalec50 ~ log(1 + 1.20^2)
@@ -327,9 +328,9 @@ Bjornsson_2011_naproxcinod <- function() {
     vc <- exp(lvc + etalvc)
 
     mtt_naproxcinod <- exp(lmtt_naproxcinod + etalmtt_naproxcinod)
-    nn_naproxcinod  <- exp(lnn_naproxcinod  + etalnn_naproxcinod)
+    ntr_naproxcinod  <- exp(lntr_naproxcinod  + etalntr_naproxcinod)
     mtt_naproxen    <- exp(lmtt_naproxen    + etalmtt_naproxen)
-    nn_naproxen     <- exp(lnn_naproxen     + etalnn_naproxen)
+    ntr_naproxen     <- exp(lntr_naproxen     + etalntr_naproxen)
 
     bmax <- exp(lbmax + etalbmax)
     km   <- exp(lkm)
@@ -338,8 +339,8 @@ Bjornsson_2011_naproxcinod <- function() {
     fdepot_naproxen    <- 1
 
     # Savic depot-drain rate ktr = (NN + 1) / MTT for each chain.
-    ktr_naproxcinod <- (nn_naproxcinod + 1) / mtt_naproxcinod
-    ktr_naproxen    <- (nn_naproxen    + 1) / mtt_naproxen
+    ktr_naproxcinod <- (ntr_naproxcinod + 1) / mtt_naproxcinod
+    ktr_naproxen    <- (ntr_naproxen    + 1) / mtt_naproxen
 
     kel <- cl / vc
 
@@ -351,9 +352,9 @@ Bjornsson_2011_naproxcinod <- function() {
     # podo() / tad() for that compartment and produces the gamma-PDF
     # input rate, while f(depot_*) <- 0 suppresses the bolus.
     # ------------------------------------------------------------
-    d/dt(depot_naproxcinod) <- transit(nn_naproxcinod, mtt_naproxcinod, fdepot_naproxcinod) -
+    d/dt(depot_naproxcinod) <- transit(ntr_naproxcinod, mtt_naproxcinod, fdepot_naproxcinod) -
                                  ktr_naproxcinod * depot_naproxcinod
-    d/dt(depot_naproxen)    <- transit(nn_naproxen,    mtt_naproxen,    fdepot_naproxen) -
+    d/dt(depot_naproxen)    <- transit(ntr_naproxen,    mtt_naproxen,    fdepot_naproxen) -
                                  ktr_naproxen    * depot_naproxen
 
     d/dt(central) <- ktr_naproxcinod * depot_naproxcinod +
@@ -378,7 +379,7 @@ Bjornsson_2011_naproxcinod <- function() {
     # ------------------------------------------------------------
     pibase_i <- exp(lrbase + etalrbase)
     pmax_i   <- pmax + etapmax
-    kpl      <- exp(lkpl + etalkpl)
+    kplacebo      <- exp(lkplacebo + etalkplacebo)
     emax     <- exp(lemax)
     ec50     <- exp(lec50 + etalec50)
     hill     <- exp(lhill)
@@ -390,7 +391,7 @@ Bjornsson_2011_naproxcinod <- function() {
     # returns NaN and poisons the entire downstream PI / hazard /
     # survival chain.
     cu_pos   <- ifelse(Cc_unbound < 0, 0, Cc_unbound)
-    placebo  <- pmax_i * (1 - exp(-kpl * t))
+    placebo  <- pmax_i * (1 - exp(-kplacebo * t))
     drug_eff <- emax * (cu_pos^hill) / (ec50^hill + cu_pos^hill)
 
     pi_raw <- pibase_i * (1 - placebo) * (1 - drug_eff)

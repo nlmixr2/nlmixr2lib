@@ -140,9 +140,9 @@ Stillemans_2021_darunavir <- function() {
     # Covariate effects (Table 3 'Covariate model'); equation forms from
     # Methods 2.6 and ESM Online Resource 2.
     e_aag_cl <- -0.61
-    label("Exponential AAG coefficient on CL/F (per g/L)") # Table 3, 'AAG on CL' = -0.61; ESM Online Resource 2 'Exponential'
+    label("Exponential AAG coefficient on CL/F (1/(g/L))") # Table 3, 'AAG on CL' = -0.61; ESM Online Resource 2 'Exponential'
     e_aag_vc <- -0.68
-    label("Exponential AAG coefficient on V/F (per g/L)") # Table 3, 'AAG on V' = -0.68; ESM Online Resource 2 'Exponential'
+    label("Exponential AAG coefficient on V/F (1/(g/L))") # Table 3, 'AAG on V' = -0.68; ESM Online Resource 2 'Exponential'
     e_sexf_cl <- -0.21
     label("Exponential female-sex coefficient on CL/F (unitless)") # Table 3, 'Female sex on CL' = -0.21; ESM Online Resource 2 'Exponential'
     e_cyp3a5_cl <- -0.16

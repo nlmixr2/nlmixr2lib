@@ -190,7 +190,7 @@ Han_2025_fluoxetine <- function() {
     # to literature-derived values (0.3 h-1) from the model repository
     # to ensure model identifiability.' The 0.3 1/h value is the fixed
     # Ka of the Panchaud 2011 model tabulated in Table 2.
-    lka <- fixed(log(0.3)); label("Fluoxetine absorption rate constant Ka (1/h); from the Panchaud 2011 literature model, see Sect. 2.5")  # Han 2025 Table 4: Ka (fixed) = 0.3 1/h
+    lka <- fixed(log(0.3)); label("Fluoxetine absorption rate constant Ka; from the Panchaud 2011 literature model, see Sect. 2.5 (1/h)")  # Han 2025 Table 4: Ka (fixed) = 0.3 1/h
 
     # Fluoxetine apparent oral clearance and apparent volume of
     # distribution at the female reference.
@@ -204,7 +204,7 @@ Han_2025_fluoxetine <- function() {
     # feeds the metabolite compartment, so any true fraction < 1 and any
     # molar-mass correction (fluoxetine 309.33 vs norfluoxetine 295.31
     # g/mol) are absorbed into the apparent CLM/F and VM/F below.
-    fm <- fixed(1); label("Fraction of fluoxetine elimination forming norfluoxetine (unitless, in (0, 1])")  # Han 2025 Table 4: FM (fixed) = 1
+    fm <- fixed(1); label("Fraction of fluoxetine elimination forming norfluoxetine (unitless, in; 0, 1] (fraction)")  # Han 2025 Table 4: FM (fixed) = 1
 
     # Norfluoxetine apparent clearance and apparent volume of
     # distribution. Both are 'apparent' in the parent-bioavailability
@@ -219,7 +219,7 @@ Han_2025_fluoxetine <- function() {
     # (1 = female) column by applying it as (1 - SEXF); see
     # covariateData[[SEXF]]$notes. Sect. 3.5: 'clearance in males was
     # estimated to be 16.5% higher than in females'.
-    e_sex_cl <- 0.165; label("Male-sex effect on fluoxetine CLP/F (fraction; applied as (1 + e_sex_cl * (1 - SEXF)))")  # Han 2025 Table 4: Sex effects on CL/F = 16.50% (RSE 44%); bootstrap median 16.43 [6.64-27.21]
+    e_sex_cl <- 0.165; label("Male-sex effect on fluoxetine CLP/F; applied as (1 + e_sex_cl * (1 - SEXF)) (fraction)")  # Han 2025 Table 4: Sex effects on CL/F = 16.50% (RSE 44%); bootstrap median 16.43 [6.64-27.21]
 
     # ---- Inter-individual variability (Han 2025 Table 4) ----
     # Sect. 2.5: 'Inter-individual variability (IIV) was modeled using

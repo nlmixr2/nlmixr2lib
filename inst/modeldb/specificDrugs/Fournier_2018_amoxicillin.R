@@ -224,7 +224,7 @@ Fournier_2018_amoxicillin <- function() {
     # (inst/modeldb/specificDrugs/Delattre_2010_amikacin.R), where the same
     # absurd-as-printed centered-linear equation was resolved by the maintainers to
     # the divisively-centered form.
-    e_crcl_cl <- 0.57; label("Fractional CL slope per (CRCL/110 - 1)")                     # Table 3 row theta_CLCR_CL
+    e_crcl_cl <- 0.57; label("Fractional CL slope per (CRCL/110 - 1) (unitless)")                     # Table 3 row theta_CLCR_CL
 
     # Inter-individual variability on CL only. Fournier 2018 Table 3 row
     # "Random effect omega CL (% CV)" reports omega_CL = 37.3% CV under

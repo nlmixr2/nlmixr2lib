@@ -156,9 +156,9 @@ Krishnatry_2021_molibresib <- function() {
     label("Molibresib clearance CL/F at baseline enzyme amount (L/h)") # Table 3 'Molibresib clearance' CL/F 9.02 L/h (95% CI 8.34-9.76); Text S2 EH = CL*A(6)/QH
     lvc <- log(53.1)
     label("Molibresib central volume V1/F at 70 kg (L)") # Table 3 'Molibresib central volume of distribution' V1/F 53.1 L (95% CI 49.4-57)
-    lqh <- fixed(log(55.0))
+    lq_liver <- fixed(log(55.0))
     label("Liver plasma flow Qh (L/h)") # Table 3 'Liver plasma flow' Qh 55.0 L/h Fixed; Methods: hepatic blood flow 100 L/h x (1 - haematocrit 0.45); Text S2 $THETA 4.007333 FIX = log(55.0)
-    lvh <- fixed(log(1.50))
+    lv_liver <- fixed(log(1.50))
     label("Liver volume Vh (L)") # Table 3 'Liver volume' Vh/F 1.50 L Fixed; Text S2 $THETA 0.4054651 FIX = log(1.5)
     lq <- log(0.999)
     label("Molibresib intercompartmental clearance Q1 (L/h)") # Table 3 'Molibresib intercompartmental clearance' Q1 0.999 L/h (95% CI 0.774-1.29)
@@ -173,7 +173,7 @@ Krishnatry_2021_molibresib <- function() {
     #   DADT(6) = KIN*(1 + IND) - KOUT*A(6), KOUT = KIN/BASE, BASE = 1
     # ------------------------------------------------------------------
     lslope <- log(0.922)
-    label("Linear induction slope on enzyme production (L/umol, per umol/L of molibresib in the liver)") # Table 3 'Induction slope' Slope 0.922 (95% CI 0.687-1.24)
+    label("Linear induction slope on enzyme production; per umol/L of molibresib in the liver (L/umol)") # Table 3 'Induction slope' Slope 0.922 (95% CI 0.687-1.24)
     lkin <- fixed(log(0.00550))
     label("Enzyme production rate kin; also the enzyme turnover rate kout (1/h)") # Table 3 'Enzyme production rate' kin 0.00550 /h Fixed; Text S1: fixed to 0.0055/h, an enzyme half-life of 126 h; Text S2 $THETA -5.203 FIX
 
@@ -235,8 +235,8 @@ Krishnatry_2021_molibresib <- function() {
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)
     vc <- exp(lvc + etalvc) * cov_wt_vc
-    qh <- exp(lqh)
-    vh <- exp(lvh)
+    q_liver <- exp(lq_liver)
+    v_liver <- exp(lv_liver)
     q <- exp(lq)
     vp <- exp(lvp)
     tlag <- exp(ltlag)
@@ -266,12 +266,12 @@ Krishnatry_2021_molibresib <- function() {
     # GSK3529246, and systemic molibresib re-enters the liver at Qh / V1.
     # Text S2 adds 1E-9 to CH as a numerical guard; it shifts the enzyme
     # baseline by about 1e-9 and is omitted.
-    ch <- liver / vh
-    eh <- cl * enzyme / qh
+    ch <- liver / v_liver
+    eh <- cl * enzyme / q_liver
     fh <- 1 - eh
-    k_liver_central <- qh * fh / vh
-    k_liver_transit1 <- qh * eh / vh
-    k_central_liver <- qh / vc
+    k_liver_central <- q_liver * fh / v_liver
+    k_liver_transit1 <- q_liver * eh / v_liver
+    k_central_liver <- q_liver / vc
 
     enzyme(0) <- 1
 

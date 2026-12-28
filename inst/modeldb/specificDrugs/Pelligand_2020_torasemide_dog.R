@@ -101,7 +101,7 @@ Pelligand_2020_torasemide_dog <- function() {
     # Table 3, Baseline = 221 mL/day (RSE 4.0%)
 
     lslope <- -4.11 * log(10)
-    label("Natural log of the slope of the torasemide effect on diuresis (log mL/ug^alpha)")
+    label("Natural log of the slope of the torasemide effect on diuresis; mL/ug^alpha (not stated)")
     # Table 3, slope = -4.11 on the log10 scale (RSE 13%); Methods 'PK/PD modeling
     # of diuresis': '-4.11 corresponds to 10^-4.11 mL/ug or 0.0000776 mL/ug'.
     # Carried on the natural-log scale: -4.11 x ln(10) = -9.4636.

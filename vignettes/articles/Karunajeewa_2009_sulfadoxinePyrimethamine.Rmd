@@ -146,8 +146,9 @@ obs_times_h <- c(seq(0, 12, by = 0.5), 18, 24, 30, 48, 72,
 
 # n subjects per phase; rxSolve assigns IDs from id_offset+1..id_offset+n.
 # Each row in the table-row data frame is a (phase, dose-cmt, drug) combo;
-# observation rows expand to cover both Cc and Cc_nasdox for the SDOX
-# simulation and Cc for the PYR simulation.
+# observation rows expand to cover both the sulfadoxine central state (dvid 1,
+# Cc) and the NAS central state (dvid 2, Cc_nasdox) for the SDOX simulation,
+# and the pyrimethamine central state for the PYR simulation.
 make_cohort <- function(n, wt_med, preg, phase, id_offset = 0L) {
   ids <- id_offset + seq_len(n)
   out <- list()
@@ -160,14 +161,15 @@ make_cohort <- function(n, wt_med, preg, phase, id_offset = 0L) {
     WT = wt_med, PREG = as.integer(preg), phase = phase
   )
   out$obs_sdox <- tidyr::expand_grid(
-    id = ids, time = obs_times_h, cmt = c("Cc", "Cc_nasdox")
+    id = ids, time = obs_times_h, cmt = c("central", "central_nasdox")
   ) |>
     dplyr::mutate(
+      dvid = match(cmt, c("central", "central_nasdox")),
       amt = 0, evid = 0L,
       WT = wt_med, PREG = as.integer(preg), phase = phase
     )
   out$obs_pyra <- tidyr::expand_grid(
-    id = ids, time = obs_times_h, cmt = c("Cc")
+    id = ids, time = obs_times_h, cmt = "central"
   ) |>
     dplyr::mutate(
       amt = 0, evid = 0L,

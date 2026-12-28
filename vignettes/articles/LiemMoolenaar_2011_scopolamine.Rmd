@@ -114,13 +114,16 @@ PD sampling schedule.
 
 The model has eleven outputs (`Cc` for plasma scopolamine plus ten PD
 endpoints). For multi-output simulation, each output requires its own
-observation rows tagged with the corresponding `cmt` value; we build
+observation rows: `cmt` names the ODE state the output is computed from
+(`central` for `Cc`, `effect1` to `effect10` for the PD endpoints) and
+`dvid` gives the output's position among the model's `~` lines. We build
 the event table by combining one dose row with eleven sets of observation
 rows.
 
 ```{r cohort}
 endpoints <- c("Cc", "hr", "spv", "tracking", "vasext", "bodysway",
                "vasalert", "vasint", "smoothpursuit", "vashigh", "tapping")
+endpoint_state <- c("central", paste0("effect", 1:10))
 obs_times <- seq(0, 510, by = 5)
 
 build_events <- function(n = 1L) {
@@ -132,18 +135,19 @@ build_events <- function(n = 1L) {
     dur  = 15,
     evid = 1L
   )
+  dose_rows$dvid <- NA_integer_
   obs_rows <- expand.grid(
     id   = seq_len(n),
     time = obs_times,
-    cmt  = endpoints,
-    stringsAsFactors = FALSE
+    dvid = seq_along(endpoints)
   )
+  obs_rows$cmt  <- endpoint_state[obs_rows$dvid]
   obs_rows$amt  <- 0
   obs_rows$dur  <- NA_real_
   obs_rows$evid <- 0L
   rbind(
-    dose_rows[, c("id", "time", "amt", "cmt", "dur", "evid")],
-    obs_rows[,  c("id", "time", "amt", "cmt", "dur", "evid")]
+    dose_rows[, c("id", "time", "amt", "cmt", "dur", "evid", "dvid")],
+    obs_rows[,  c("id", "time", "amt", "cmt", "dur", "evid", "dvid")]
   )
 }
 

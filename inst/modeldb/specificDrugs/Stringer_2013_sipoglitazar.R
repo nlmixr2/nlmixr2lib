@@ -16,7 +16,7 @@ Stringer_2013_sipoglitazar <- function() {
   # consumed by the error model is derived inside model() from two
   # study-specific ini() magnitudes. Same construction as
   # Xie_2025_aztreonam_avibactam and Cammarata_2024_sulbactam_durlobactam.
-  paper_specific_residual_sds <- c("propSdPhase1", "propSdPhase2")
+  paper_specific_residual_sds <- c("propSd_Cc_phase1", "propSd_Cc_phase2")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Doses are oral tablets in mg; plasma concentrations
@@ -154,9 +154,9 @@ Stringer_2013_sipoglitazar <- function() {
     # Residual error: proportional, with a separate magnitude for the phase I
     # healthy-volunteer study and the phase II patient studies (equations 2
     # and 3). The phase II residual additionally carries IIV.
-    propSdPhase1 <- 0.234947; label("Proportional residual SD, phase I healthy volunteers (fraction)") # Table 2: sigma^2 phase I = 0.0552 (RSE 8.8%); sqrt(0.0552)
-    propSdPhase2 <- 0.408656; label("Proportional residual SD, phase II patients (fraction)")          # Table 2: sigma^2 phase II = 0.167 (RSE 10.2%); sqrt(0.167)
-    etapropSdPhase2 ~ log(1 + 0.7688^2)  # Table 2: IIV on the phase II residual = 76.88% CV (RSE 14.9%)
+    propSd_Cc_phase1 <- 0.234947; label("Proportional residual SD, phase I healthy volunteers (fraction)") # Table 2: sigma^2 phase I = 0.0552 (RSE 8.8%); sqrt(0.0552)
+    propSd_Cc_phase2 <- 0.408656; label("Proportional residual SD, phase II patients (fraction)")          # Table 2: sigma^2 phase II = 0.167 (RSE 10.2%); sqrt(0.167)
+    etapropSd_Cc_phase2 ~ log(1 + 0.7688^2)  # Table 2: IIV on the phase II residual = 76.88% CV (RSE 14.9%)
   })
 
   model({
@@ -195,8 +195,8 @@ Stringer_2013_sipoglitazar <- function() {
 
     # 5. Observation and error.
     Cc <- central / vc
-    propSd <- propSdPhase1 * (1 - STUDY_SIPO_PHASE2) +
-      propSdPhase2 * exp(etapropSdPhase2) * STUDY_SIPO_PHASE2
+    propSd <- propSd_Cc_phase1 * (1 - STUDY_SIPO_PHASE2) +
+      propSd_Cc_phase2 * exp(etapropSd_Cc_phase2) * STUDY_SIPO_PHASE2
     Cc ~ prop(propSd)
   })
 }

@@ -269,7 +269,7 @@ Yin_2023_soticlestat <- function() {
     # occupancy, with an effect compartment carrying the observed hysteresis.
     # ---------------------------------------------------------------------
     lke0     <- log(0.255)      ; label("Plasma-to-brain effect-site equilibration rate constant (1/h)")     # Table 2, Delay rate (kEO), TV
-    lemax    <- fixed(log(100)) ; label("Maximum brain CH24H enzyme occupancy (% occupancy)")               # Table 2, Maximum EO (Emax), TV, Fixed; Appendix S1 PK/EO $THETA 4 '(100) FIX'
+    lemax    <- fixed(log(100)) ; label("Maximum brain CH24H enzyme occupancy (%)")               # Table 2, Maximum EO (Emax), TV, Fixed; Appendix S1 PK/EO $THETA 4 '(100) FIX'
     lec50    <- log(5.86)       ; label("Effect-site concentration for 50% maximum CH24H occupancy (ng/mL)")  # Table 2, Effect-site concentration for 50% maximum effect (EC50), TV
     lhill_eo <- log(0.769)      ; label("Sigmoidicity of the CH24H enzyme-occupancy relationship (unitless)")     # Table 2, Shape parameter (gamma), TV
 
@@ -279,7 +279,7 @@ Yin_2023_soticlestat <- function() {
     # points of occupancy. Table 2 labels the row '(ng/mL)', which is a carried-over
     # header from the PK panel -- see the vignette Errata. The proportional
     # component was fixed to zero, so the EO residual is purely additive.
-    addSd_occ <- 2.88 ; label("Additive residual error for brain CH24H enzyme occupancy (% occupancy)")  # Table 2, EO Residual variability Additive 2.88; Proportional '0 Fixed'
+    addSd_occ <- 2.88 ; label("Additive residual error for brain CH24H enzyme occupancy (%)")  # Table 2, EO Residual variability Additive 2.88; Proportional '0 Fixed'
 
     # ---------------------------------------------------------------------
     # 24HC (PK/PD) model -- Table 2, '24HC (PK/PD) model' panel. A
@@ -291,7 +291,7 @@ Yin_2023_soticlestat <- function() {
     # ---------------------------------------------------------------------
     lrbase <- log(45.9)   ; label("Typical baseline plasma 24HC concentration (ng/mL)")            # Table 2, Baseline 24HC (BL24HC), TV
     lkout  <- log(0.0182) ; label("First-order 24HC degradation rate constant (1/h)")                # Table 2, 24HC degradation rate (kout), TV
-    limax  <- log(78.2)   ; label("Maximum inhibition of 24HC production (% of the production rate)")  # Table 2, Maximum 24HC inhibition (Imax), TV
+    limax  <- log(78.2)   ; label("Maximum inhibition of 24HC production; % of the production rate (%)")  # Table 2, Maximum 24HC inhibition (Imax), TV
     lic50  <- log(5.21)   ; label("Effect-site concentration for 50% of maximum 24HC inhibition (ng/mL)")  # Table 2, Effect-site concentration for 50% maximum effect (IC50), TV
 
     # The paper's printed 24HC equation carries a shape parameter on the

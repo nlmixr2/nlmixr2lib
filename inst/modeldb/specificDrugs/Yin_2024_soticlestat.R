@@ -348,7 +348,7 @@ Yin_2024_soticlestat <- function() {
 
     # ---- 24HC turnover, Table 1b 'Original estimate' column ----
     lrbase          <- log(50.5)   ; label("Typical baseline 24HC concentration (ng/mL)")                # Table 1b, Baseline 24HC (BL24HC), TV
-    e_age_bp_rbase  <- 17.5        ; label("Age breakpoint below which the age effect on baseline 24HC applies (years)")  # Table 1b, Age effect cutoff
+    e_age_bp_rbase  <- 17.5        ; label("Age breakpoint below which the age effect on baseline 24HC applies (year)")  # Table 1b, Age effect cutoff
     e_age_rbase     <- -0.511      ; label("Exponent on (AGE/17.5) for baseline 24HC below the breakpoint (unitless)")    # Table 1b, Age effect, exponent
     e_aag_rbase     <- 0.215       ; label("Exponent on (AAG/20) for baseline 24HC (unitless)")           # Table 1b, AGP effect, exponent
     e_wt_rbase      <- -0.256      ; label("Exponent on (WT/55.25) for baseline 24HC (unitless)")         # Table 1b, Body weight effect, exponent

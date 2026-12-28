@@ -127,7 +127,7 @@ Shahraz_2024_falbikitug <- function() {
     kint_gp130 <- fixed(4.158); label("Internalization rate of gp130 and LIF:gp130 (1/h)") # Table S4 kintgp130 4.158
     kint_lifr_slow <- fixed(0.42); label("Internalization rate of LIFR, LIF:LIFR and AZD0171:LIF:LIFR (1/h)") # Table S4 kintLIFRslow 0.42, Hilton and Nicola 1992
     kint_lifr_fast <- fixed(1.89); label("Internalization rate of the LIF:LIFR:gp130 complex (1/h)") # Table S4 kintLIFRfast 1.89, Hilton and Nicola 1992
-    r_cap <- fixed(8); label("Radius of tumor blood capillary (um)") # Table S4 Rcap 8
+    r_capillary <- fixed(8); label("Radius of tumor blood capillary (um)") # Table S4 Rcap 8
     r_krogh <- fixed(75); label("Average distance between two tumor capillaries (um)") # Table S4 RKrogh 75
     void_frac <- fixed(0.24); label("Tumor void fraction (unitless)") # Table S4 epsilon_tumor 0.24, Shah 2012
     mw_drug <- fixed(150); label("Molecular weight of AZD0171 (kDa)") # Table S4 MW_Drug 150
@@ -147,8 +147,8 @@ Shahraz_2024_falbikitug <- function() {
     etallifr_ss ~ fixed(0.0862) # Results, virtual patients: 30% CV
 
     # --- Residual error: not reported (individual SimBiology fits) ---
-    propSd <- fixed(0); label("Proportional residual error on serum AZD0171 (fraction; not reported in the source)") # not reported
-    propSd_Ctotal_target <- fixed(0); label("Proportional residual error on serum total LIF (fraction; not reported in the source)") # not reported
+    propSd <- fixed(0); label("Proportional residual error on serum AZD0171; not reported in the source (fraction)") # not reported
+    propSd_Ctotal_target <- fixed(0); label("Proportional residual error on serum total LIF; not reported in the source (fraction)") # not reported
   })
 
   model({
@@ -184,9 +184,9 @@ Shahraz_2024_falbikitug <- function() {
 
     # Krogh-cylinder exchange rate constants (1/h), Table S5 Reactions 13 and
     # 36-38, 44, 47: 2 * P * Rcap / RKrogh^2 + 6 * D / Rtumor^2
-    k_krogh_drug <- 2 * pcap_drug * r_cap / r_krogh^2 + 6 * diff_drug / r_tumor^2
-    k_krogh_lif <- 2 * pcap_lif * r_cap / r_krogh^2 + 6 * diff_lif / r_tumor^2
-    k_krogh_drug_lif <- 2 * pcap_drug_lif * r_cap / r_krogh^2 + 6 * diff_drug_lif / r_tumor^2
+    k_krogh_drug <- 2 * pcap_drug * r_capillary / r_krogh^2 + 6 * diff_drug / r_tumor^2
+    k_krogh_lif <- 2 * pcap_lif * r_capillary / r_krogh^2 + 6 * diff_lif / r_tumor^2
+    k_krogh_drug_lif <- 2 * pcap_drug_lif * r_capillary / r_krogh^2 + 6 * diff_drug_lif / r_tumor^2
 
     # Central concentrations (nM), Table S5 rules 12-14
     c_drug <- central * mg_to_nmol / vc

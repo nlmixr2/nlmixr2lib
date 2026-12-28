@@ -129,19 +129,19 @@ Fuhr_2020_dabigatran <- function() {
     lec50_aPTT <- log(0.04)
     label("Log of EC50 of the saturable aPTT component (umol/L)") # ESM Eq. 16 EC50 0.04
     lslope_aPTT <- log(61.67)
-    label("Log of the linear aPTT slope (s per umol/L)") # ESM Eq. 16 slope 61.67
+    label("Log of the linear aPTT slope (s/(umol/L))") # ESM Eq. 16 slope 61.67
 
     # dTT (ESM Equation 17)
     lrbase_dTT <- log(31.59)
     label("Log of baseline dTT at zero unbound sum dabigatran (s)") # ESM Eq. 17 intercept 31.59
     lslope_dTT <- log(88.30)
-    label("Log of the linear dTT slope (s per umol/L)") # ESM Eq. 17 slope 88.30
+    label("Log of the linear dTT slope (s/(umol/L))") # ESM Eq. 17 slope 88.30
 
     # ECT (ESM Equation 18)
     lrbase_ECT <- log(34.85)
     label("Log of baseline ECT at zero unbound sum dabigatran (s)") # ESM Eq. 18 intercept 34.85
     lslope_ECT <- log(209.70)
-    label("Log of the linear ECT slope (s per umol/L)") # ESM Eq. 18 slope 209.70
+    label("Log of the linear ECT slope (s/(umol/L))") # ESM Eq. 18 slope 209.70
 
     # TT (ESM Equation 19)
     lrbase_TT <- log(12.93)
@@ -151,19 +151,19 @@ Fuhr_2020_dabigatran <- function() {
     lec50_TT <- log(0.19)
     label("Log of EC50 of the saturable TT component (umol/L)") # ESM Eq. 19 EC50 0.19
     lslope_TT <- log(144.02)
-    label("Log of the linear TT slope (s per umol/L)") # ESM Eq. 19 slope 144.02
+    label("Log of the linear TT slope (s/(umol/L))") # ESM Eq. 19 slope 144.02
 
     # No residual-error model is reported (the fits are to digitised
     # study-arm means; model performance is summarised only as mean
     # relative deviation), so each additive SD is fixed at zero.
     addSd_aPTT <- fixed(0)
-    label("Additive residual SD on aPTT (s; zero, not reported by the source)")
+    label("Additive residual SD on aPTT; zero, not reported by the source (s)")
     addSd_dTT <- fixed(0)
-    label("Additive residual SD on dTT (s; zero, not reported by the source)")
+    label("Additive residual SD on dTT; zero, not reported by the source (s)")
     addSd_ECT <- fixed(0)
-    label("Additive residual SD on ECT (s; zero, not reported by the source)")
+    label("Additive residual SD on ECT; zero, not reported by the source (s)")
     addSd_TT <- fixed(0)
-    label("Additive residual SD on TT (s; zero, not reported by the source)")
+    label("Additive residual SD on TT; zero, not reported by the source (s)")
   })
 
   model({

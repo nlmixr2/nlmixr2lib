@@ -71,18 +71,18 @@ internal unit consistency.
 |------------------------|----------------------------|----------------------------------|
 | `lcl10`                | 13.8 +/- 1.0 mL/min        | Table I CL10                     |
 | `lq12`                 | 45.1 +/- 5.8 mL/min        | Table I Q12                      |
-| `lcl13`                | 165 +/- 39 uL/min          | Table I CL13                     |
-| `lcl31`                | 198 +/- 24 uL/min          | Table I CL31                     |
-| `lcl14`                | 2.9 +/- 1.3 uL/min         | Table I CL14                     |
-| `lcl41`                | 5.0 +/- 2.1 uL/min         | Table I CL41                     |
-| `lcl16`                | 0.8 +/- 0.4 uL/min         | Table I CL16                     |
-| `lcl61`                | 4.5 +/- 0.9 uL/min         | Table I CL61                     |
+| `lcl_plasma_brain_ecf`                | 165 +/- 39 uL/min          | Table I CL13                     |
+| `lcl_brain_ecf_plasma`                | 198 +/- 24 uL/min          | Table I CL31                     |
+| `lcl_plasma_lateral_ventricle`                | 2.9 +/- 1.3 uL/min         | Table I CL14                     |
+| `lcl_lateral_ventricle_plasma`                | 5.0 +/- 2.1 uL/min         | Table I CL41                     |
+| `lcl_plasma_cisterna_magna`                | 0.8 +/- 0.4 uL/min         | Table I CL16                     |
+| `lcl_cisterna_magna_plasma`                | 4.5 +/- 0.9 uL/min         | Table I CL61                     |
 | `lvp`                  | 188 +/- 11 mL              | Table I V_per                    |
 | `lfabs`                | 0.025 percent/min (SE NR)  | Table I F_abs, Results paragraph |
 | `etalcl10`             | 0.03 +/- 0.01              | Table I eta_CL10                 |
-| `etalcl13`             | 0.45 +/- 0.25              | Table I eta_CL13                 |
-| `etalcl14`             | 0.28 +/- 0.13              | Table I eta_CL14                 |
-| `etalcl16`             | 1.11 +/- 0.54              | Table I eta_CL16                 |
+| `etalcl_plasma_brain_ecf`             | 0.45 +/- 0.25              | Table I eta_CL13                 |
+| `etalcl_plasma_lateral_ventricle`             | 0.28 +/- 0.13              | Table I eta_CL14                 |
+| `etalcl_plasma_cisterna_magna`             | 1.11 +/- 0.54              | Table I eta_CL16                 |
 | `propSd` (Cc plasma)   | 0.08 +/- 0.02 (var)        | Table I epsilon_plasma           |
 | `propSd_Cbrain_ecf`    | 0.14 +/- 0.03 (var)        | Table I epsilon_brain_ECF        |
 | `propSd_Ccsf_lv`       | 0.19 +/- 0.05 (var)        | Table I epsilon_CSF_LV           |
@@ -97,8 +97,8 @@ internal unit consistency.
 | `V_SAS`                | 180 uL (fixed)             | Table I V_SAS (refs 24, 29)      |
 | `Q_ECF`                | 0.2 uL/min (fixed)         | Table I Q_ECF (refs 30, 31)      |
 | `Q_CSF`                | 2.2 uL/min (fixed)         | Table I Q_CSF (ref 13)           |
-| `cl15 = cl14`          | structural assumption      | Results paragraph 5              |
-| `cl51 = cl41`          | structural assumption      | Results paragraph 5              |
+| `cl15 = cl_plasma_lateral_ventricle`          | structural assumption      | Results paragraph 5              |
+| `cl51 = cl_lateral_ventricle_plasma`          | structural assumption      | Results paragraph 5              |
 | Plasma ODE             | full mass balance          | Appendix "Plasma:" page 551      |
 | Peripheral ODE         | k12*central - k21*peripheral1 | Appendix "Periphery:" page 551 |
 | Brain ECF ODE          | k13*central - k31*ECF - (Q_ECF/V_brain)*ECF | Appendix "Brain ECF:" page 551 |
@@ -134,21 +134,21 @@ rate_ng_min  <- dose_ng / infusion_min # zero-order infusion rate
 obs_times <- seq(0, 240, by = 2)
 
 # Multi-output observation pattern. The model declares four residual-
-# error outputs (Cc, Cbrain_ecf, Ccsf_lv, Ccsf_cm), each of which
-# rxode2 auto-injects as its own pseudo-compartment after the seven ODE
-# states. For rxSolve to fill the residual-perturbed sim column for
-# every output, each observation has to point at the matching output
-# name in its `cmt`. The algebraic concentration columns (Cc,
-# Cbrain_ecf, ...) are populated regardless of CMT, so plots that want
-# the deterministic algebraic outputs can filter to a single CMT slot
-# and read the C* columns directly.
-make_obs <- function(output_name) {
+# error outputs (Cc, Cbrain_ecf, Ccsf_lv, Ccsf_cm). Each observation row
+# sits on the ODE state its output is computed from, with `dvid` naming
+# the output in the order of the model's `~` lines, so rxSolve fills the
+# residual-perturbed sim column for that output. The algebraic
+# concentration columns (Cc, Cbrain_ecf, ...) are populated on every
+# row, so plots that want the deterministic algebraic outputs can filter
+# to a single output and read the C* columns directly.
+make_obs <- function(state, dvid) {
   tidyr::crossing(id = seq_len(n_rats), time = obs_times) |>
     dplyr::mutate(
       amt  = NA_real_,
       rate = NA_real_,
       evid = 0L,
-      cmt  = output_name,
+      cmt  = state,
+      dvid = dvid,
       DOSE = dose_ng,
       arm  = "rat 250 g, 15 mg/kg IV over 10 min"
     )
@@ -167,10 +167,10 @@ dose_rows <- tibble::tibble(
 
 events <- dplyr::bind_rows(
   dose_rows,
-  make_obs("Cc"),
-  make_obs("Cbrain_ecf"),
-  make_obs("Ccsf_lv"),
-  make_obs("Ccsf_cm")
+  make_obs("central",   1L),  # Cc
+  make_obs("brain_ecf", 2L),  # Cbrain_ecf
+  make_obs("csf_lv",    3L),  # Ccsf_lv
+  make_obs("csf_cm",    4L)   # Ccsf_cm
 ) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
@@ -196,8 +196,9 @@ mod_typical <- rxode2::zeroRe(mod)
 sim_typical <- rxode2::rxSolve(mod_typical, events = events,
                                keep = c("arm"), returnType = "data.frame")
 
-# Map CMT slot -> output name so downstream chunks can filter / group
-# without remembering the auto-assigned 8 / 9 / 10 / 11 indices.
+# Map the output CMT slot (rxSolve reports the endpoint slots 8 / 9 / 10
+# / 11, after the seven ODE states) -> output name so downstream chunks
+# can filter / group by name.
 cmt_to_output <- c(`8` = "Cc", `9` = "Cbrain_ecf",
                    `10` = "Ccsf_lv", `11` = "Ccsf_cm")
 sim_vpc$output     <- unname(cmt_to_output[as.character(sim_vpc$CMT)])
@@ -488,8 +489,8 @@ knitr::kable(
   was assumed to be equal to the transfer clearance between plasma and lateral
   ventricle" (CL15 = CL14, CL51 = CL41). The model file therefore does not
   carry separate `lcl15` / `lcl51` parameters; the bare names `cl15` and
-  `cl51` are aliased to `cl14` and `cl41` inside `model()`, and the IIV on
-  `lcl14` propagates implicitly to `cl15`.
+  `cl51` are aliased to `cl_plasma_lateral_ventricle` and `cl_lateral_ventricle_plasma` inside `model()`, and the IIV on
+  `lcl_plasma_lateral_ventricle` propagates implicitly to `cl15`.
 - **fu_p is documented but not structural.** Plasma protein binding
   (fu_p = 0.805 +/- 0.042) was measured experimentally by Centrifree
   ultrafiltration (Westerhout 2012 Methods + Results paragraph 1) and used to

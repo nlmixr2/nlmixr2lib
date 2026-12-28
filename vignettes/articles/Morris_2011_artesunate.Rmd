@@ -127,9 +127,10 @@ n_per_arm <- 100L
 #   1 = depot         (first-order absorption arm, with lag)
 #   2 = central       (AS central; also zero-order arm input target)
 #   3 = central_dihydroart   (DHA central)
-# rxSolve returns Cc and Cc_dihydroart as columns in the output regardless of
-# the observation-row cmt label, so a single observation row per (id,
-# time) is sufficient -- we pick cmt = "Cc" for traceability.
+# rxSolve returns Cc and Cc_dihydroart as columns in the output at every
+# observation row, so a single observation row per (id, time) is sufficient.
+# Observation rows sit on the AS central state with dvid 1 (Cc, the first of
+# the model's two ~ lines); dose rows carry dvid = NA.
 cmt_depot   <- 1L
 cmt_central <- 2L
 
@@ -146,17 +147,17 @@ build_events <- function(subjects, obs_times, dose_amt) {
     s <- subjects[i, ]
     dose_first_order <- data.frame(
       id = s$id, time = 0, evid = 1L, amt = dose_amt,
-      cmt = "depot",   rate = 0,
+      cmt = "depot",   rate = 0, dvid = NA_integer_,
       treatment = s$treatment, PREG = s$PREG
     )
     dose_zero_order <- data.frame(
       id = s$id, time = 0, evid = 1L, amt = dose_amt,
-      cmt = "central", rate = -2,
+      cmt = "central", rate = -2, dvid = NA_integer_,
       treatment = s$treatment, PREG = s$PREG
     )
     obs <- data.frame(
       id = s$id, time = obs_times, evid = 0L, amt = 0,
-      cmt = "Cc", rate = 0,
+      cmt = "central", rate = 0, dvid = 1L,
       treatment = s$treatment, PREG = s$PREG
     )
     out[[i]] <- rbind(dose_first_order, dose_zero_order, obs)

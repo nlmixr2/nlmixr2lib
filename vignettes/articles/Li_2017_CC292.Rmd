@@ -56,8 +56,8 @@ beside the value in the model file):
 | `etalcl` (var of eta on log CL/F) | 0.317 | Table 2 (omega^2 CL/F) |
 | `etalvc` (var of eta on log V2/F) | 0.755 | Table 2 (omega^2 V2/F) |
 | `eta` block covariance | 0.328 | Table 2 (omega(V2/F):omega(CL/F)) |
-| `propSd_hv` (HNP residual SD) | sqrt(0.234) | Table 2 (HNP variance row) |
-| `propSd_pt` (Patients residual SD) | sqrt(0.659) | Table 2 (Patients variance row) |
+| `propSd_Cc_hv` (HNP residual SD) | sqrt(0.234) | Table 2 (HNP variance row) |
+| `propSd_Cc_patient` (Patients residual SD) | sqrt(0.659) | Table 2 (Patients variance row) |
 | 2-compartment ODE with first-order absorption + lag | -- | Methods, Population Pharmacokinetic Model Building |
 | Stratified residual (HNP vs Patients) | -- | Methods, Population Pharmacokinetic Model Building |
 | Sex linear-deviation effect form | -- | Methods, Categorical covariates equation |

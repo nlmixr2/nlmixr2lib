@@ -9,6 +9,7 @@ Proctor_2026_durvalumab_pbpk <- function() {
   )
   vignette <- "Proctor_2026_durvalumab_cachexia"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
+  dosing <- "plasma"
 
   # Structural equations are Appendix S1 Eq S1-S30; every physiological constant
   # and initial condition below is transcribed from the complete SimBiology model
@@ -19,6 +20,8 @@ Proctor_2026_durvalumab_pbpk <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. verified = TRUE: every state below was checked against the
   # Appendix S3 Species sheet, which names each species and its compartment scope.
+  paper_specific_parameters <- c("lclup")
+
   compartmentData <- list(
     vp_lung = list(analyte = "durvalumab", units = "nmol", specimen = "tissue", verified = TRUE),
     vp_heart = list(analyte = "durvalumab", units = "nmol", specimen = "tissue", verified = TRUE),

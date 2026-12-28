@@ -97,7 +97,7 @@ is recorded as an in-file comment next to each `ini()` entry in
 | `lka` / `lka_fasted` | log(2)/(59.3 min), log(2)/(69.4 min) | Table 2, T_1/2,abs rows |
 | `lvmax_cza`, `lkm_cza`, `lkel_cza` | 802 mg/h, 0.960 mg, log(2)/(19.7 min) | Table 2, CZA rows |
 | `lcl_mrx1352`, `lcl_ss_mrx1352` | 1.46, 6.60 L/h | Table 2, CL_1352,0 and CL_1352,SS; equation 4 |
-| `lcl_t50_mrx1352`, `lcl_time_hill_mrx1352` | 116 h, 2.72 | Table 2, TC_50 and Ht; equation 3 |
+| `lcl_t50_mrx1352`, `cl_time_hill_mrx1352` | 116 h, 2.72 | Table 2, TC_50 and Ht; equation 3 |
 | `lemax_mrx1352`, `lec50_mrx1352`, `lhill_mrx1352` | 145, 64.9 mg/L, 7.01 | Table 2; equations 1, 2, 5 |
 | `lcl_loss_mrx1352`, `lemax_loss_mrx1352` | 0.00987 L/h, 29,400 | Table 2; equations 6, 7 |
 | `lq_mrx1352`, `lvc_mrx1352`, `lvp_mrx1352` | 10.2 L/h, 7.61 L, 13.0 L | Table 2 |

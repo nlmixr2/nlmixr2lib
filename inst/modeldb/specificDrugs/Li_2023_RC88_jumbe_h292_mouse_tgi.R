@@ -72,15 +72,15 @@ Li_2023_RC88_jumbe_h292_mouse_tgi <- function() {
     lvc <- fixed(log(67.1)); label("Central volume of distribution V1 (mL/kg)") # Table 2: V1 = 67.1 mL/kg
     lvp <- fixed(log(49.1)); label("Peripheral volume of distribution V2 (mL/kg)") # Table 2: V2 = 49.1 mL/kg
     lkm <- fixed(log(5.02)); label("Michaelis-Menten constant Km (ug/mL)") # Table 2: Km = 5.02 ug/mL
-    lvmax <- fixed(log(1.73)); label("Maximum Michaelis-Menten elimination rate Vmax (ug/h/kg; Table 2 prints ug/mL/h)") # Table 2: Vmax = 1.73
+    lvmax <- fixed(log(1.73)); label("Maximum Michaelis-Menten elimination rate Vmax; Table 2 prints ug/mL/h (ug/h/kg)") # Table 2: Vmax = 1.73
 
     # Jumbe model, Table S2 column 'H292-MSLN-9C8'.
-    lkgrow <- log(0.042); label("Net tumor growth rate Kgrow (1/h as printed; multiplies volume^(2/3))") # Table S2: Kgrow = 0.042 1/h (4.23%)
+    lkgrow <- log(0.042); label("Net tumor growth rate Kgrow; as printed; multiplies volume^(2/3) (1/h)") # Table S2: Kgrow = 0.042 1/h (4.23%)
     # Table S2 lists t as a 'Transit rate constant' with unit '(h)'. The
     # value enters Equation 3 wherever 1/t is printed: only then does the
     # paper's own TSC formula return Table 3's TSC (2.38 ug/mL here).
-    ldamageTransit <- log(0.027); label("Transit rate constant of dying cells 1/t (1/h)") # Table S2: t = 0.027 (38.1%)
-    lkmax <- log(21.6); label("Maximal tumor killing Kmax (unitless)") # Table S2: Kmax = 21.6 (-)
+    ldamage_transit <- log(0.027); label("Transit rate constant of dying cells 1/t (1/h)") # Table S2: t = 0.027 (38.1%)
+    lkkill <- log(21.6); label("Maximal tumor killing Kmax (unitless)") # Table S2: Kmax = 21.6 (-)
     lkc50 <- log(30.9); label("RC88 concentration giving half-maximal kill KC50 (ug/mL)") # Table S2: KC50 = 30.9 ug/mL (-)
 
     # The measured initial tumor volume of each animal was the initial
@@ -90,7 +90,7 @@ Li_2023_RC88_jumbe_h292_mouse_tgi <- function() {
 
     # Residual and interindividual variability are not reported. Carried as
     # fixed(0) so the model simulates the typical-value trajectory.
-    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume (fraction; not reported in the source)")
+    propSd_tumor_vol <- fixed(0); label("Proportional residual error on tumor volume; not reported in the source (fraction)")
   })
   model({
     cl <- exp(lcl)
@@ -100,8 +100,8 @@ Li_2023_RC88_jumbe_h292_mouse_tgi <- function() {
     km <- exp(lkm)
     vmax <- exp(lvmax)
     kgrow <- exp(lkgrow)
-    damageTransit <- exp(ldamageTransit)
-    kmax <- exp(lkmax)
+    damageTransit <- exp(ldamage_transit)
+    kmax <- exp(lkkill)
     kc50 <- exp(lkc50)
     rbase_tumor <- exp(lrbase_tumor)
 

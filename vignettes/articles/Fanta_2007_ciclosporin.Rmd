@@ -79,9 +79,9 @@ collects them in one place for review.
 | `etalvp` | log(1 + 0.42^2) = 0.1625 | Fanta 2007 Table 2 (IIV V3 CV = 42%) |
 | `etalka` | log(1 + 0.33^2) = 0.1034 | Fanta 2007 Table 2 (IIV Ka CV = 33%) |
 | `etalfdepot` | log(1 + 0.11^2) = 0.0120 | Fanta 2007 Table 2 (IIV F CV = 11%) |
-| `propSdPo` (oral arm proportional) | 0.20 | Fanta 2007 Table 2 |
-| `propSdIv` (IV arm proportional) | 0.089 | Fanta 2007 Table 2 |
-| `addSdIv` (IV arm additive, ug/L) | 1.5 | Fanta 2007 Table 2 |
+| `propSd_Cc_oral` (oral arm proportional) | 0.20 | Fanta 2007 Table 2 |
+| `propSd_Cc_iv` (IV arm proportional) | 0.089 | Fanta 2007 Table 2 |
+| `addSd_Cc_iv` (IV arm additive, ug/L) | 1.5 | Fanta 2007 Table 2 |
 | Three-compartment ODE system with first-order absorption from depot | n/a | Fanta 2007 Results "Structural and stochastic models" paragraph 1 (3-compartment model with first-order absorption without lag-time) |
 | Allometric scaling formula `(WT / 13)^A` with A = 3/4 on CL/Q and A = 1 on V | n/a | Fanta 2007 Table 2 footnote |
 | Shared linear-deviation covariate factor `(1 + e * (X - ref))` applied to every CL and every V parameter | n/a | Fanta 2007 Table 2 footnote and Results "Covariate model" paragraph 2 |

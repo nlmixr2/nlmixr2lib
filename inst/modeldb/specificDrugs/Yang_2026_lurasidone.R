@@ -120,7 +120,7 @@ Yang_2026_lurasidone <- function() {
 
     # Residual error -- exponential/log-normal (Section 2.5: "RUV was evaluated using exponential
     # error models"). Table 3 reports the SIGMA variance 0.0779; the SD is its square root.
-    expSd <- sqrt(0.0779); label("Log-normal residual error (log-scale SD)")                                           # Table 3 "Residual error 0.0779" (RSD 24%, epsilon-shrinkage 39%; bootstrap median 0.0757, 95% CI 0.0411-0.1220); sqrt(0.0779) = 0.2791
+    expSd <- sqrt(0.0779); label("Log-normal residual error (unitless)")                                           # Table 3 "Residual error 0.0779" (RSD 24%, epsilon-shrinkage 39%; bootstrap median 0.0757, 95% CI 0.0411-0.1220); sqrt(0.0779) = 0.2791
   })
 
   model({

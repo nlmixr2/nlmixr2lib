@@ -141,9 +141,9 @@ Dias_2022_tobramycin_rat <- function() {
     # microdialysate data" (Methods 2.5). The paper estimated ONE
     # microdialysis SD for lung and ELF together; nlmixr2 needs a separate
     # parameter per endpoint, so the single estimate is carried twice.
-    expSd <- 0.152; label("Log-additive residual SD, total plasma (log scale)") # Table 1: plasma log-additive error = 0.152 (RSE 5%)
-    expSd_Clung <- 0.313; label("Log-additive residual SD, lung microdialysate (log scale)") # Table 1: microdialysis log-additive error = 0.313 (RSE 3%), shared with ELF
-    expSd_Celf <- 0.313; label("Log-additive residual SD, ELF microdialysate (log scale)") # Table 1: microdialysis log-additive error = 0.313 (RSE 3%), shared with lung
+    expSd <- 0.152; label("Log-additive residual SD, total plasma; log scale (unitless)") # Table 1: plasma log-additive error = 0.152 (RSE 5%)
+    expSd_Clung <- 0.313; label("Log-additive residual SD, lung microdialysate; log scale (unitless)") # Table 1: microdialysis log-additive error = 0.313 (RSE 3%), shared with ELF
+    expSd_Celf <- 0.313; label("Log-additive residual SD, ELF microdialysate; log scale (unitless)") # Table 1: microdialysis log-additive error = 0.313 (RSE 3%), shared with lung
   })
 
   model({

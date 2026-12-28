@@ -40,10 +40,10 @@ Vinnard_2017_isoniazid <- function() {
     ),
     CD8_CD38DR_PCT = list(
       description = "Percentage of circulating CD8+ T cells co-expressing CD38 and HLA-DR (%CD38+DR+CD8+), the systemic immune-activation marker retained on apparent oral clearance in the final model.",
-      units = "% of CD8+ T cells",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
-      notes = "Vinnard 2017 Methods 'Immune activation markers': cryopreserved PBMCs stained for CD3, CD8, CD4, CD38 and HLA-DR and acquired on an LSR II flow cytometer. Enters CL/F as a power term normalised to 36.9%, the visit-1 cohort median (Table 1, journal page 805; IQR 27.7-45.7, n = 38); the visit-2 median was 24.8% (IQR 21.9-35.9, n = 23) and the individual values plotted in Figure 2B (journal page 808) span roughly 11% to 64%. The paper prints no covariate equation, so the median-normalised power form was recovered from the published anchors; see the vignette source-trace and Assumptions sections for the four independent checks that identify it.",
+      notes = "Vinnard 2017 Methods 'Immune activation markers': cryopreserved PBMCs stained for CD3, CD8, CD4, CD38 and HLA-DR and acquired on an LSR II flow cytometer. Enters CL/F as a power term normalised to 36.9%, the visit-1 cohort median (Table 1, journal page 805; IQR 27.7-45.7, n = 38); the visit-2 median was 24.8% (IQR 21.9-35.9, n = 23) and the individual values plotted in Figure 2B (journal page 808) span roughly 11% to 64%. The paper prints no covariate equation, so the median-normalised power form was recovered from the published anchors; see the vignette source-trace and Assumptions sections for the four independent checks that identify it. Units: % of CD8+ T cells.",
       source_name = "%CD38+DR+CD8+"
     ),
     OCC = list(
@@ -175,7 +175,7 @@ Vinnard_2017_isoniazid <- function() {
     # Combined additive plus proportional residual error (Table 2).
     # Concentrations are in mg/L (equivalently ug/mL).
     addSd  <- 0.06; label("Additive residual error (mg/L)")             # Table 2: additive error SD = 0.06 mg/L (RSE 16.68%); the assay LLOQ was 0.16 mg/L
-    propSd <- 0.25; label("Proportional residual error (fraction, CV)") # Table 2: proportional error = 0.25 (RSE 12.27%)
+    propSd <- 0.25; label("Proportional residual error; CV (fraction)") # Table 2: proportional error = 0.25 (RSE 12.27%)
   })
 
   model({

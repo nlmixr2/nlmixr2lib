@@ -1,0 +1,36 @@
+names:
+- CONMED_PLATIN_GT2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received more than two cycles of concomitant platinum-containing
+  chemotherapy during the analysis window; 0 = two or fewer cycles (including none).
+  Sibling binary to [[CONMED_PLATIN]] for platinum-cycle-count-tier covariate models;
+  the two binaries together encode a 3-level tier (none / 1-2 cycles / > 2 cycles).
+reference_category: 0 (at most two concomitant platinum cycles). The tier reference
+  (`CONMED_PLATIN_GT2 = 0` with `CONMED_PLATIN = 1`) is "1-2 cycles"; the absolute
+  reference (`CONMED_PLATIN_GT2 = 0` with `CONMED_PLATIN = 0`) is "no concomitant
+  platinum".
+source_aliases:
+- alias: PCNT
+  note: '`PCNT` (dichotomized at > 2) -- used in `Agoram_2006_darbepoetin_alfa_cia.R`
+    and `Agoram_2006_darbepoetin_alfa_cia_hemoglobin.R`. Agoram 2006 Equation 12 defines
+    `X = 1 if PCNT > 2, else X = 0`, stating this is the split at which "the greatest
+    difference in mean clearance was observed".'
+  from: bullet
+example_models:
+- Agoram_2006_darbepoetin_alfa_cia.R
+- Agoram_2006_darbepoetin_alfa_cia_hemoglobin.R
+notes: 'Specific scope; the binary is only meaningful in papers that distinguish a
+  > 2-cycle tier from a 1-2-cycle tier. Promote to general scope when a second platinum-cycle-count
+  paper ratifies the name. Mutual-consistency constraint: `CONMED_PLATIN_GT2 = 1`
+  MUST imply `CONMED_PLATIN = 1`; a record asserting the reverse is malformed. Structurally
+  parallel to the [[CONMED_AED]] / [[CONMED_AED_GE2]] pair, which decomposes a concomitant-antiepileptic
+  *count* into the same two-indicator shape for the same reason. Note that Agoram
+  2006 dichotomizes the identical underlying `PCNT` count at **two different thresholds**
+  in the same publication -- `> 2` for the PK model''s clearance effect and `> 0`
+  for the PD model''s S50 effect -- so a data set supporting both models must carry
+  both indicator columns. Ratified canonically on 2026-09-03 alongside the Agoram
+  2006 darbepoetin alfa CIA extraction.'
+gloss: canonical for > 2 cycles of concomitant platinum-containing chemotherapy
+section: Concomitant / prior medication

@@ -49,15 +49,15 @@ Yu_2022_crohns_cdai70_mbma <- function() {
   covariateData <- list(
     SCORE_CDAI = list(
       description = "Study-arm mean baseline Crohn's Disease Activity Index score.",
-      units = "(score, 0-600)",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "TRIAL-ARM-LEVEL, not subject-level. Enters as (SCORE_CDAI / 301.56)^e_score_cdai_emax on every drug effect (DataSheet 2 Equation 12). 301.56 is the mean of the arm baseline CDAI over the 'CDAI-70' sheet of the deposited analysis dataset, with missing arm values replaced by the median arm value as Methods 'Available Data' describes (the model code normalises by mean(<sheet>$CDAI)). The paper's typical simulated trial has a baseline CDAI of 306.75 (Results 'Model Simulation'; Table 1 'Total' row).",
+      notes = "TRIAL-ARM-LEVEL, not subject-level. Enters as (SCORE_CDAI / 301.56)^e_score_cdai_emax on every drug effect (DataSheet 2 Equation 12). 301.56 is the mean of the arm baseline CDAI over the 'CDAI-70' sheet of the deposited analysis dataset, with missing arm values replaced by the median arm value as Methods 'Available Data' describes (the model code normalises by mean(<sheet>$CDAI)). The paper's typical simulated trial has a baseline CDAI of 306.75 (Results 'Model Simulation'; Table 1 'Total' row). Units: 0-600.",
       source_name = "CDAI (DataSheet 1 column; DataSheet 2 model code)"
     ),
     CRP = list(
       description = "Study-arm mean baseline C-reactive protein, standard assay.",
-      units = "mg/dL (see notes)",
+      units = "mg/dL",
       type = "continuous",
       reference_category = NULL,
       notes = "TRIAL-ARM-LEVEL, baseline only. Enters as (CRP / 1.657)^e_crp_emax on every drug effect (DataSheet 2 Equation 12); 1.657 is the mean arm baseline CRP over the 'CDAI-70' sheet of the deposited analysis dataset with missing arm values replaced by the median arm value. UNITS: Methods 'Data Development' states CRP was standardised to mg/L, but every value in Table 1 (arm means 0.67-2.98) and in the dataset is on the mg/dL scale typical of moderate-to-severe Crohn's disease trials; supply CRP in the same unit as the reference value. The power form is scale-free only when column and reference share a unit. The paper's typical simulated trial has a baseline CRP of 1.67.",
@@ -263,7 +263,7 @@ Yu_2022_crohns_cdai70_mbma <- function() {
 
     # ---- Placebo (the source estimates it non-parametrically) --------------
     e0_cdai70 <- fixed(-0.4272)
-    label("Placebo response on the logit scale at the typical simulated trial, Week 12 (log-odds)")
+    label("Placebo response on the logit scale at the typical simulated trial, Week 12 (unitless)")
     # Results 'Model Simulation': 'For the response rate of CDAI-70 (Figure
     # 4C), the placebo effect was estimated as 39.48%'. logit(0.3948) =
     # -0.4272.
@@ -284,58 +284,58 @@ Yu_2022_crohns_cdai70_mbma <- function() {
 
     # ---- Drug effects (Supplementary Table 4, 'Emax' block) ----
     emax_infliximab <- 1.2
-    label("Effect of infliximab at any dose (log-odds)")
+    label("Effect of infliximab at any dose; logit scale (unitless)")
     # Supplementary Table 4, 'Infliximab' = 1.20 (95% CI 0.96, 1.44).
     emax_natalizumab <- 0.48
-    label("Effect of natalizumab at any dose (log-odds)")
+    label("Effect of natalizumab at any dose; logit scale (unitless)")
     # Supplementary Table 4, 'Natalizumab' = 0.48 (95% CI 0.33, 0.63).
     emax_cdp571 <- 0.41
-    label("Effect of CDP571 at any dose (log-odds)")
+    label("Effect of CDP571 at any dose; logit scale (unitless)")
     # Supplementary Table 4, 'CDP571' = 0.41 (95% CI 0.09, 0.72).
     emax_etanercept <- 0.31
-    label("Effect of etanercept at any dose (log-odds)")
+    label("Effect of etanercept at any dose; logit scale (unitless)")
     # Supplementary Table 4, 'Etanercept' = 0.31 (95% CI -0.58, 1.21).
     emax_certolizumab <- 0.49
-    label("Effect of certolizumab pegol at any dose (log-odds)")
+    label("Effect of certolizumab pegol at any dose; logit scale (unitless)")
     # Supplementary Table 4, 'Certolizumab pegol' = 0.49 (95% CI 0.26, 0.71).
     emax_adalimumab <- 0.87
-    label("Effect of adalimumab at any dose (log-odds)")
+    label("Effect of adalimumab at any dose; logit scale (unitless)")
     # Supplementary Table 4, 'Adalimumab' = 0.87 (95% CI 0.62, 1.11).
     emax_vedolizumab <- 0.34
-    label("Effect of vedolizumab at any dose (log-odds)")
+    label("Effect of vedolizumab at any dose; logit scale (unitless)")
     # Supplementary Table 4, 'Vedolizumab' = 0.34 (95% CI -0.06, 0.73).
     emax_ustekinumab <- 0.23
-    label("Effect of ustekinumab at any dose (log-odds)")
+    label("Effect of ustekinumab at any dose; logit scale (unitless)")
     # Supplementary Table 4, 'Ustekinumab' = 0.23 (95% CI -0.62, 1.08).
     emax_semapimod <- 0.04
-    label("Effect of semapimod at any dose (log-odds)")
+    label("Effect of semapimod at any dose; logit scale (unitless)")
     # Supplementary Table 4, 'Semapimod' = 0.04 (95% CI -0.51, 0.59).
     emax_tofacitinib <- 0.32
-    label("Effect of tofacitinib at any dose (log-odds)")
+    label("Effect of tofacitinib at any dose; logit scale (unitless)")
     # Supplementary Table 4, 'Tofacitinib' = 0.32 (95% CI -0.11, 0.75).
     emax_pf04236921 <- 0.71
-    label("Effect of PF-04236921 at any dose (log-odds)")
+    label("Effect of PF-04236921 at any dose; logit scale (unitless)")
     # Supplementary Table 4, 'PF-04236921' = 0.71 (95% CI 0.28, 1.15).
     emax_brazikumab <- 0.23
-    label("Effect of brazikumab at any dose (log-odds)")
+    label("Effect of brazikumab at any dose; logit scale (unitless)")
     # Supplementary Table 4, 'Brazikumab' = 0.23 (95% CI -0.48, 0.95).
     emax_upadacitinib <- 0.89
-    label("Maximum effect of upadacitinib in the Emax dose-response (log-odds)")
+    label("Maximum effect of upadacitinib in the Emax dose-response; logit scale (unitless)")
     # Supplementary Table 4 and main-text Table 2, 'Upadacitinib (Emax)' =
     # 0.89 (95% CI 0.09, 1.69).
     led50_upadacitinib <- log(3.91)
-    label("Log dose giving half the maximum effect of upadacitinib (log mg)")
+    label("Log dose giving half the maximum effect of upadacitinib (mg)")
     # Supplementary Table 4 and main-text Table 2, 'Upadacitinib (ED50)' =
     # 3.91 (95% CI 0.19, 79.30); the interval is symmetric on the log scale,
     # matching the code's exp(led50) parameterisation.
     emax_vercirnon <- 0.26
-    label("Effect of vercirnon at any dose (log-odds)")
+    label("Effect of vercirnon at any dose; logit scale (unitless)")
     # Supplementary Table 4, 'Vercirnon' = 0.26 (95% CI -0.06, 0.58).
     emax_laquinimod <- 0.37
-    label("Effect of laquinimod at any dose (log-odds)")
+    label("Effect of laquinimod at any dose; logit scale (unitless)")
     # Supplementary Table 4, 'Laquinimod' = 0.37 (95% CI -0.07, 0.80).
     emax_ontamalimab <- 0.11
-    label("Effect of ontamalimab (PF-00547659) at any dose (log-odds)")
+    label("Effect of ontamalimab (PF-00547659) at any dose; logit scale (unitless)")
     # Supplementary Table 4, 'Ontamalimab (PF-00547659)' = 0.11 (95% CI -0.32,
     # 0.54).
 

@@ -40,6 +40,7 @@ Fan_2025_ibalizumab_human <- function() {
   )
   vignette <- "Fan_2025_antiCD4_nanobody_HIV"
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("central", "depot_ip", "depot_sc")
 
   covariateData <- list(
     WT = list(
@@ -51,6 +52,8 @@ Fan_2025_ibalizumab_human <- function() {
       source_name = "Not a fitted covariate; the paper applies the scaling to a per-kilogram basis, and the validation regimens are themselves mg/kg."
     )
   )
+
+  paper_specific_parameters <- c("lkpv")
 
   compartmentData <- list(
     depot_ip = list(analyte = "ibalizumab", units = "mg", specimen = "administration site", verified = TRUE),

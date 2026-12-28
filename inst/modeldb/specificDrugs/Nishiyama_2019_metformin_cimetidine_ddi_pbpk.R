@@ -56,6 +56,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
   )
   vignette <- "Nishiyama_2019_metformin_cimetidine"
   units <- list(time = "h", dosing = "ug", concentration = "ug/L")
+  dosing <- c("transit1_met", "intestine_cim")
 
   covariateData <- list()
 
@@ -145,6 +146,12 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     "cd_c_met",
     "cd_u_met",
     "urine_met"
+  )
+  paper_specific_parameters <- c(
+    "qgfr",
+    "sa_u_cd",
+    "sa_u_dt",
+    "sa_u_pt"
   )
 
   compartmentData <- list(
@@ -313,39 +320,39 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     # Body physiology -- Table S2, the standard 70 kg adult of
     # Davies & Morris 1993.
     # ---------------------------------------------------------------
-    ht <- fixed(0.44)
+    hct <- fixed(0.44)
     label("Haematocrit (fraction)") # Table S2: Ht 0.44
-    vblood <- fixed(5.20)
+    v_blood <- fixed(5.20)
     label("Blood volume (L)") # Table S2: Vblood 5.20 L
-    vhc <- fixed(1.22)
+    v_hepatocyte <- fixed(1.22)
     label("Hepatocyte volume (L)") # Table S2: VHC 1.22 L
-    veh <- fixed(0.469)
+    v_liver_extracellular <- fixed(0.469)
     label("Hepatic extracellular volume (L)") # Table S2: VEH 0.469 L
-    vmuscle <- fixed(35.0)
+    v_muscle <- fixed(35.0)
     label("Muscle volume (L)") # Table S2: Vmuscle 35.0 L
-    vskin <- fixed(7.80)
+    v_skin <- fixed(7.80)
     label("Skin volume (L)") # Table S2: Vskin 7.80 L
-    vadipose <- fixed(10.0)
+    v_adipose <- fixed(10.0)
     label("Adipose volume (L)") # Table S2: Vadipose 10.0 L
-    vkidney <- fixed(0.28)
+    v_kidney <- fixed(0.28)
     label("Kidney volume (L)") # Table S2: Vr 0.28 L
-    qh <- fixed(87.0)
+    q_liver <- fixed(87.0)
     label("Hepatic blood flow (L/h)") # Table S2: Qh 87.0 L/h
-    qmuscle <- fixed(45.0)
+    q_muscle <- fixed(45.0)
     label("Muscle blood flow (L/h)") # Table S2: Qmuscle 45.0 L/h
-    qskin <- fixed(18.0)
+    q_skin <- fixed(18.0)
     label("Skin blood flow (L/h)") # Table S2: Qskin 18.0 L/h
-    qadipose <- fixed(15.6)
+    q_adipose <- fixed(15.6)
     label("Adipose blood flow (L/h)") # Table S2: Qadipose 15.6 L/h
 
     # ---------------------------------------------------------------
     # Kidney physiology -- Table S3.
     # ---------------------------------------------------------------
-    qr <- fixed(74.4)
+    q_kidney <- fixed(74.4)
     label("Renal blood flow (L/h)") # Table S3: Qr 74.4 L/h
     qgfr <- fixed(7.50)
     label("Glomerular filtration rate (L/h)") # Table S3: QGFR 7.50 L/h
-    qurine <- fixed(0.06)
+    q_urine <- fixed(0.06)
     label("Urine flow (L/h)") # Table S3: Qurine 0.06 L/h
     sa_r_pt <- fixed(0.81)
     label("Proximal-tubule basolateral surface area (m^2)") # Table S3: proximal tubule vessel 0.81 m^2
@@ -497,18 +504,18 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     nucd <- zval * volt_ucd / 1000 * fara / (rgas * tabs)
     enucd <- exp(nucd)
     qu1 <- qgfr
-    dqu <- (qgfr - qurine) / 5
+    dqu <- (qgfr - q_urine) / 5
     qu2 <- qu1 - dqu
     qu3 <- qu2 - dqu
     qu4 <- qu3 - dqu
     qu5 <- qu4 - dqu
-    qu6 <- qurine
-    qr1 <- qr - qgfr
+    qu6 <- q_urine
+    qr1 <- q_kidney - qgfr
     qr2 <- qr1 + dqu
     qr3 <- qr2 + dqu
     qr4 <- qr3 + dqu
     qr5 <- qr4 + dqu
-    qr6 <- qr - qu6
+    qr6 <- q_kidney - qu6
 
     # ============ CIMETIDINE (perpetrator) ============
 
@@ -568,9 +575,9 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     vmax_mate_cim <- vmax_mate_umol_cim * mw_cim
 
 
-    vr_b_cim <- 0.30 * vkidney
-    vr_cell_cim <- 0.24 * vkidney
-    vr_u_cim <- 0.46 * vkidney
+    vr_b_cim <- 0.30 * v_kidney
+    vr_cell_cim <- 0.24 * v_kidney
+    vr_u_cim <- 0.46 * v_kidney
     v_glom_b_cim <- 5 / 129 * vr_b_cim
     v_pt_b_cim <- 17 / 129 * vr_b_cim
     v_dt_b_cim <- 11 / 129 * vr_b_cim
@@ -583,12 +590,12 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     v_dt_c_cim <- 11 / 124 * vr_cell_cim
     v_cd_c_cim <- 62 / 124 * vr_cell_cim
 
-    c_blood_cim <- blood_cim / vblood
-    c_muscle_cim <- muscle_cim / vmuscle
-    c_skin_cim <- skin_cim / vskin
-    c_adipose_cim <- adipose_cim / vadipose
-    c_eh_cim <- is_liver_cim / veh
-    c_hc_cim <- int_liver_cim / vhc
+    c_blood_cim <- blood_cim / v_blood
+    c_muscle_cim <- muscle_cim / v_muscle
+    c_skin_cim <- skin_cim / v_skin
+    c_adipose_cim <- adipose_cim / v_adipose
+    c_eh_cim <- is_liver_cim / v_liver_extracellular
+    c_hc_cim <- int_liver_cim / v_hepatocyte
     c_glom_b_cim <- glom_b_cim / v_glom_b_cim
     c_glom_u_cim <- glom_u_cim / v_glom_u_cim
     c_pt1_b_cim <- pt1_b_cim / (v_pt_b_cim / 3)
@@ -627,21 +634,21 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     alag(intestine_cim) <- tlag_cim
     d/dt(a_feces_cim) <- ka_cim * (1 - fafg_cim) / fafg_cim * intestine_cim
 
-    d/dt(blood_cim) <- qh * c_eh_cim + qr6 * c_cd_b_cim - qh * c_blood_cim - qr * c_blood_cim -
-      qmuscle * (c_blood_cim - c_muscle_cim / kp_muscle_cim) -
-      qskin * (c_blood_cim - c_skin_cim / kp_skin_cim) -
-      qadipose * (c_blood_cim - c_adipose_cim / kp_adipose_cim)
-    d/dt(muscle_cim) <- qmuscle * (c_blood_cim - c_muscle_cim / kp_muscle_cim)
-    d/dt(skin_cim) <- qskin * (c_blood_cim - c_skin_cim / kp_skin_cim)
-    d/dt(adipose_cim) <- qadipose * (c_blood_cim - c_adipose_cim / kp_adipose_cim)
+    d/dt(blood_cim) <- q_liver * c_eh_cim + qr6 * c_cd_b_cim - q_liver * c_blood_cim - q_kidney * c_blood_cim -
+      q_muscle * (c_blood_cim - c_muscle_cim / kp_muscle_cim) -
+      q_skin * (c_blood_cim - c_skin_cim / kp_skin_cim) -
+      q_adipose * (c_blood_cim - c_adipose_cim / kp_adipose_cim)
+    d/dt(muscle_cim) <- q_muscle * (c_blood_cim - c_muscle_cim / kp_muscle_cim)
+    d/dt(skin_cim) <- q_skin * (c_blood_cim - c_skin_cim / kp_skin_cim)
+    d/dt(adipose_cim) <- q_adipose * (c_blood_cim - c_adipose_cim / kp_adipose_cim)
 
-    d/dt(is_liver_cim) <- ka_cim * intestine_cim + qh * (c_blood_cim - c_eh_cim) + ps_h_difeff_cim * c_hc_cim -
+    d/dt(is_liver_cim) <- ka_cim * intestine_cim + q_liver * (c_blood_cim - c_eh_cim) + ps_h_difeff_cim * c_hc_cim -
       fu_cim * (ps_h_difinf_cim + ps_act_cim) * c_eh_cim / rb_cim
     d/dt(int_liver_cim) <- fu_cim * (ps_h_difinf_cim + ps_act_cim) * c_eh_cim / rb_cim -
       ps_h_difeff_cim * c_hc_cim - cl_met_h_cim * c_hc_cim
     d/dt(a_metab_cim) <- cl_met_h_cim * c_hc_cim
 
-    d/dt(glom_b_cim) <- qr * c_blood_cim - qr1 * c_glom_b_cim - fu_cim * qu1 * c_glom_b_cim / rb_cim
+    d/dt(glom_b_cim) <- q_kidney * c_blood_cim - qr1 * c_glom_b_cim - fu_cim * qu1 * c_glom_b_cim / rb_cim
     d/dt(glom_u_cim) <- qgfr * (fu_cim * c_glom_b_cim / rb_cim - c_glom_u_cim)
 
     d/dt(pt1_b_cim) <- qr1 * c_glom_b_cim + ps_r_pt_difeff_cim / 3 * c_pt1_c_cim - jo2_1_cim - joat_1_cim -
@@ -745,43 +752,43 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     km_oct2_met <- km_oct2_um_met * mw_met
     vmax_oct2_met <- ps_oct2_met * km_oct2_met
 
-    qh_p_met <- qh * (1 - ht)
-    qh_e_met <- qh * ht
-    qmuscle_p_met <- qmuscle * (1 - ht)
-    qmuscle_e_met <- qmuscle * ht
-    qskin_p_met <- qskin * (1 - ht)
-    qskin_e_met <- qskin * ht
-    qadipose_p_met <- qadipose * (1 - ht)
-    qadipose_e_met <- qadipose * ht
-    qr_p_met <- qr * (1 - ht)
-    qr_e_met <- qr * ht
-    qr1_p_met <- qr1 * (1 - ht)
-    qr1_e_met <- qr1 * ht
-    qr2_p_met <- qr2 * (1 - ht)
-    qr2_e_met <- qr2 * ht
-    qr3_p_met <- qr3 * (1 - ht)
-    qr3_e_met <- qr3 * ht
-    qr4_p_met <- qr4 * (1 - ht)
-    qr4_e_met <- qr4 * ht
-    qr5_p_met <- qr5 * (1 - ht)
-    qr5_e_met <- qr5 * ht
-    qr6_p_met <- qr6 * (1 - ht)
-    qr6_e_met <- qr6 * ht
+    qh_p_met <- q_liver * (1 - hct)
+    qh_e_met <- q_liver * hct
+    qmuscle_p_met <- q_muscle * (1 - hct)
+    qmuscle_e_met <- q_muscle * hct
+    qskin_p_met <- q_skin * (1 - hct)
+    qskin_e_met <- q_skin * hct
+    qadipose_p_met <- q_adipose * (1 - hct)
+    qadipose_e_met <- q_adipose * hct
+    qr_p_met <- q_kidney * (1 - hct)
+    qr_e_met <- q_kidney * hct
+    qr1_p_met <- qr1 * (1 - hct)
+    qr1_e_met <- qr1 * hct
+    qr2_p_met <- qr2 * (1 - hct)
+    qr2_e_met <- qr2 * hct
+    qr3_p_met <- qr3 * (1 - hct)
+    qr3_e_met <- qr3 * hct
+    qr4_p_met <- qr4 * (1 - hct)
+    qr4_e_met <- qr4 * hct
+    qr5_p_met <- qr5 * (1 - hct)
+    qr5_e_met <- qr5 * hct
+    qr6_p_met <- qr6 * (1 - hct)
+    qr6_e_met <- qr6 * hct
 
-    v_plasma_met <- (1 - ht) * vblood
-    v_rbc_met <- ht * vblood
-    v_eh_p_met <- (1 - ht) * veh
-    v_eh_e_met <- ht * veh
-    v_muscle_p_met <- (1 - ht) * (0.026 + 0.12) * vmuscle + 0.854 * vmuscle
-    v_muscle_e_met <- ht * (0.026 + 0.12) * vmuscle
-    v_skin_p_met <- (1 - ht) * (0.019 + 0.302) * vskin + 0.679 * vskin
-    v_skin_e_met <- ht * (0.019 + 0.302) * vskin
-    v_adipose_p_met <- (1 - ht) * (0.01 + 0.135) * vadipose + 0.855 * vadipose
-    v_adipose_e_met <- ht * (0.01 + 0.135) * vadipose
-    vr_p_met <- 0.30 * (1 - ht) * vkidney
-    vr_e_met <- 0.30 * ht * vkidney
-    vr_cell_met <- 0.24 * vkidney
-    vr_u_met <- 0.46 * vkidney
+    v_plasma_met <- (1 - hct) * v_blood
+    v_rbc_met <- hct * v_blood
+    v_eh_p_met <- (1 - hct) * v_liver_extracellular
+    v_eh_e_met <- hct * v_liver_extracellular
+    v_muscle_p_met <- (1 - hct) * (0.026 + 0.12) * v_muscle + 0.854 * v_muscle
+    v_muscle_e_met <- hct * (0.026 + 0.12) * v_muscle
+    v_skin_p_met <- (1 - hct) * (0.019 + 0.302) * v_skin + 0.679 * v_skin
+    v_skin_e_met <- hct * (0.019 + 0.302) * v_skin
+    v_adipose_p_met <- (1 - hct) * (0.01 + 0.135) * v_adipose + 0.855 * v_adipose
+    v_adipose_e_met <- hct * (0.01 + 0.135) * v_adipose
+    vr_p_met <- 0.30 * (1 - hct) * v_kidney
+    vr_e_met <- 0.30 * hct * v_kidney
+    vr_cell_met <- 0.24 * v_kidney
+    vr_u_met <- 0.46 * v_kidney
     v_glom_p_met <- 5 / 129 * vr_p_met
     v_pt_p_met <- 17 / 129 * vr_p_met
     v_dt_p_met <- 11 / 129 * vr_p_met
@@ -816,11 +823,11 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     c_eh3_e_met <- is_liver3_e_met / (v_eh_e_met / 5)
     c_eh4_e_met <- is_liver4_e_met / (v_eh_e_met / 5)
     c_eh5_e_met <- is_liver5_e_met / (v_eh_e_met / 5)
-    c_hc1_met <- int_liver1_met / (vhc / 5)
-    c_hc2_met <- int_liver2_met / (vhc / 5)
-    c_hc3_met <- int_liver3_met / (vhc / 5)
-    c_hc4_met <- int_liver4_met / (vhc / 5)
-    c_hc5_met <- int_liver5_met / (vhc / 5)
+    c_hc1_met <- int_liver1_met / (v_hepatocyte / 5)
+    c_hc2_met <- int_liver2_met / (v_hepatocyte / 5)
+    c_hc3_met <- int_liver3_met / (v_hepatocyte / 5)
+    c_hc4_met <- int_liver4_met / (v_hepatocyte / 5)
+    c_hc5_met <- int_liver5_met / (v_hepatocyte / 5)
     c_glom_p_met <- glom_p_met / v_glom_p_met
     c_glom_e_met <- glom_e_met / v_glom_e_met
     c_glom_u_met <- glom_u_met / v_glom_u_met
@@ -962,7 +969,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     #     cimetidine in plasma, the perpetrator exposure driving the
     #     inhibition.
     Cc <- c_plasma_met
-    Cb <- (1 - ht) * c_plasma_met + ht * c_rbc_met
+    Cb <- (1 - hct) * c_plasma_met + hct * c_rbc_met
     Ccim <- c_blood_cim / rb_cim
     Cc ~ prop(propSd)
   })

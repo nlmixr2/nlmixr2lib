@@ -115,7 +115,7 @@ Blesch_2003_capecitabine <- function() {
     # development; literature value from Heggie 1987 [reference 2 in
     # source]). No ISV estimated for V2.
     lvc_5fu <- fixed(log(17.8))
-    label("Apparent 5-FU volume V2/F (L) -- Heggie 1987 literature value")  # Blesch 2003 Table 1: V2 fixed at 17.8 L; "TV fixed, no ISV"
+    label("Apparent 5-FU volume V2/F; Heggie 1987 literature value (L)")  # Blesch 2003 Table 1: V2 fixed at 17.8 L; "TV fixed, no ISV"
     lcl_5fu <- log(1190)
     label("Apparent 5-FU clearance CL2/F at ALP = 100 U/L (L/h)")  # Blesch 2003 Table 1: TV CL2 = 1190 L/h (SE 39.3)
 
@@ -172,11 +172,11 @@ Blesch_2003_capecitabine <- function() {
     # encoded as-is here.
     # ----------------------------------------------------------------------
     propSd_dfur <- 0.39
-    label("Proportional residual SD for 5'-DFUR (extensive sampling)")  # Blesch 2003 Table 1: Res. Error 5'-DFUR 39% extensive / 51% sparse
+    label("Proportional residual SD for 5'-DFUR; extensive sampling (fraction)")  # Blesch 2003 Table 1: Res. Error 5'-DFUR 39% extensive / 51% sparse
     propSd_5fu  <- 0.58
-    label("Proportional residual SD for 5-FU (extensive sampling)")    # Blesch 2003 Table 1: Res. Error 5-FU 58% extensive / 76% sparse
+    label("Proportional residual SD for 5-FU; extensive sampling (fraction)")    # Blesch 2003 Table 1: Res. Error 5-FU 58% extensive / 76% sparse
     propSd_fbal <- 0.34
-    label("Proportional residual SD for FBAL (extensive sampling)")    # Blesch 2003 Table 1: Res. Error FBAL 34% extensive / 44% sparse (derived from tau = 0.767 x sigma_DFUR)
+    label("Proportional residual SD for FBAL; extensive sampling (fraction)")    # Blesch 2003 Table 1: Res. Error FBAL 34% extensive / 44% sparse (derived from tau = 0.767 x sigma_DFUR)
   })
 
   model({

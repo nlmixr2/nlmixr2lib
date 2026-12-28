@@ -99,11 +99,11 @@ entry in both model files. The tables below collect them in one place.
 
 | Parameter | Value | Source location |
 |-----------|------:|-----------------|
-| `log10inoc_s` | 6.86 | Table S3, inoculum susceptible (S) |
-| `log10inoc_r` | 3.14 | Table S3, inoculum resistant (R) |
-| `log10bmax` | 8.92 | Table S3, maximum bacterial capacity |
-| `kgs` | 1.81 | Table S3, growth rate (S) |
-| `kgr` | 0.45 | Table S3, growth rate (R) |
+| `log10_cfu0_s` | 6.86 | Table S3, inoculum susceptible (S) |
+| `log10_cfu0_r` | 3.14 | Table S3, inoculum resistant (R) |
+| `log10_cfumax` | 8.92 | Table S3, maximum bacterial capacity |
+| `kgrow_susceptible` | 1.81 | Table S3, growth rate (S) |
+| `kgrow_resistant` | 0.45 | Table S3, growth rate (R) |
 | `emax_caz_s`, `ec50_caz_s`, `hill_caz_s` | 3.40, 5.31, 2.32 | Table S3, CAZ on (S) |
 | `emax_caz_r`, `ec50_caz_r`, `hill_caz_r` | 0.659, 74.40, 8.45 | Table S3, CAZ on (R) |
 | `emax_avi_s`, `ec50_avi_s`, `hill_avi_s` | 3.3, 22.3, 1.13 | Table S3, AVI on (S) |
@@ -113,8 +113,8 @@ entry in both model files. The tables below collect them in one place.
 | `lint_avi_caz_s`, `lec50int_avi_caz_s`, `hillint_avi_caz_s` | -6.70, -16.20, 0.266 | Table S3, AVI affecting CAZ on (S); footnotes 1-2 give the log-scale back-transforms |
 | `lint_avi_caz_r`, `lec50int_avi_caz_r`, `hillint_avi_caz_r` | -13.50, -5.23, 1 FIXED | Table S3, AVI affecting CAZ on (R); footnote 3 fixes the Hill factor |
 | `lint_caz_fof_r`, `lec50int_caz_fof_r`, `hillint_caz_fof_r` | -7.85, -12.40, 0.239 | Table S3, CAZ affecting FOF on (R) |
-| `etalog10inoc_r` | 0.108784 | Table S3, 33.9 %CV; footnote 4 gives omega^2 = log(CV^2 + 1) |
-| `etakgr` | 0.049814 | Table S3, 22.6 %CV; footnote 4 |
+| `etalog10_cfu0_r` | 0.108784 | Table S3, 33.9 %CV; footnote 4 gives omega^2 = log(CV^2 + 1) |
+| `etakgrow_resistant` | 0.049814 | Table S3, 22.6 %CV; footnote 4 |
 | `addSd` | 1.30 | Table S3, additive residual variability sigma |
 | Growth / kill ODEs | n/a | Text S3 Eqs 1-2 |
 | Sigmoidal Emax and power effect forms | n/a | Text S3 Eqs 3-4 |
@@ -129,19 +129,19 @@ rows below are what Table S4 adds or re-estimates.
 
 | Parameter | Value | Source location |
 |-----------|------:|-----------------|
-| `log10inoc_s` | 6.86 FIXED | Table S4, FIX to TKC parameter |
-| `log10inoc_r` | 2.89 | Table S4, re-estimated (lower than the static 3.14) |
-| `log10bmax` | 9.73 | Table S4, re-estimated |
-| `kgs`, `kgr` | 1.81, 0.45 FIXED | Table S4, FIX to TKC parameter |
-| `log10inoc_rcza` | -18 FIXED | Table S4, footnote 3 "fixed to final estimate" |
-| `log10inoc_rfof` | -2.15 | Table S4, inoculum FOF less susceptible |
+| `log10_cfu0_s` | 6.86 FIXED | Table S4, FIX to TKC parameter |
+| `log10_cfu0_r` | 2.89 | Table S4, re-estimated (lower than the static 3.14) |
+| `log10_cfumax` | 9.73 | Table S4, re-estimated |
+| `kgrow_susceptible`, `kgrow_resistant` | 1.81, 0.45 FIXED | Table S4, FIX to TKC parameter |
+| `log10_cfu0_rcza` | -18 FIXED | Table S4, footnote 3 "fixed to final estimate" |
+| `log10_cfu0_rfof` | -2.15 | Table S4, inoculum FOF less susceptible |
 | `kgr2` | 2.37 | Table S4, growth rate of both less susceptible subpopulations (merged to one parameter, Text S5) |
 | `ec50_cza_rcza`, `hill_cza_rcza` | 0.576, 1 FIXED | Table S4, CZA suppressing the CZA less susceptible subpopulation |
 | `ec50_fof_rcza`, `hill_fof_rcza` | 1.38, 20 FIXED | Table S4, FOF suppressing the CZA less susceptible subpopulation |
 | `ec50_fof_rfof`, `hill_fof_rfof` | 6.84, 20 FIXED | Table S4, FOF suppressing the FOF less susceptible subpopulation |
 | `ec50_cza_rfof`, `hill_cza_rfof` | 0.049, 2.49 | Table S4, CZA suppressing the FOF less susceptible subpopulation |
-| `etalog10inoc_r` | 0.208902 | Table S4, 48.2 %CV; footnote 5 |
-| `etalog10inoc_rcza` | 0.205003 | Table S4, 47.7 %CV; footnote 5 |
+| `etalog10_cfu0_r` | 0.208902 | Table S4, 48.2 %CV; footnote 5 |
+| `etalog10_cfu0_rcza` | 0.205003 | Table S4, 47.7 %CV; footnote 5 |
 | `addSd` | 3.28 | Table S4, additive residual variability on the total count |
 | `addSd_CFUrcza`, `addSd_CFUrfof` | 0.906, 0.906 | Table S4, one shared additive residual sigma on the less susceptible counts (Text S5); split into two identical entries because rxode2 needs one residual parameter per endpoint |
 | `thalf` | 1.81 FIXED | Main-text Table 1, modal simulated half-life (range 1.81-3.03 h); Discussion, "a then-joint elimination half-life of approximately 2 h" |
@@ -154,7 +154,7 @@ rows below are what Table S4 adds or re-estimates.
 |--------|---------|-------|
 | `bact_susceptible`, `bact_resistant`, `bact_resistant_cza`, `bact_resistant_fof` | bacterial counts | CFU/mL |
 | `conc_caz`, `conc_avi`, `conc_fof`, `CONC_*_MGL` | antibiotic concentrations | mg/L |
-| `kgs`, `kgr`, `kgr2`, `kel`, `emax_*`, `e_s`, `e_r` | rate constants | 1/h |
+| `kgrow_susceptible`, `kgrow_resistant`, `kgr2`, `kel`, `emax_*`, `e_s`, `e_r` | rate constants | 1/h |
 | `ec50_*`, `ec50int_*` | half-effect concentrations | mg/L |
 | `slope_fof_s`, `slope_avi_r` | power-model slopes | (L/mg)^H / h |
 | `hill_*`, `hillint_*`, `int_*`, `i_*`, `cap`, `ea`, `eb`, `ec` | dimensionless | -- |
@@ -191,10 +191,12 @@ data.frame(
 
 Four of the published exponents are below 1 (`hill_fof_s` = 0.333,
 `hill_avi_r` = 0.317, `hillint_avi_caz_s` = 0.266,
-`hillint_caz_fof_r` = 0.239). The analytic Jacobian of a `C^H` term carries a
-`C^(H-1)` factor that is singular at `C = 0` (i.e. in every drug-free arm), which
-the default BDF solver propagates. All simulations below therefore use the
-explicit Dormand-Prince solver, `method = "dop853"`, which needs no Jacobian.
+`hillint_caz_fof_r` = 0.239), so these `C^H` terms have an infinite slope at
+`C = 0`. In every drug-free arm, and once a drug washes out, the stiff solver's
+numerical Jacobian and integration noise step a concentration slightly below
+zero, where the non-integer power is NaN. The hollow fiber model evaluates
+every concentration-effect term on `max(C, 0)`, so `rxSolve()`'s default
+solver integrates it; the simulations below use it.
 
 The hollow fiber model additionally seeds `bact_resistant_cza` at
 10^-18 CFU/mL and lets it grow across twenty orders of magnitude, so the
@@ -210,7 +212,7 @@ hfim0 <- rxode2::zeroRe(hfim)
 
 SOLVE <- function(mod, ev) {
   rxode2::rxSolve(mod, ev, returnType = "data.frame", omega = NA,
-                  method = "dop853", useLinCmt = FALSE,
+                  useLinCmt = FALSE,
                   maxsteps = 1e7, atol = 1e-16, rtol = 1e-8)
 }
 ```
@@ -228,7 +230,7 @@ fiber system.
 tkc_ev_obs <- function(caz, avi, fof, times) {
   data.frame(id = 1L, time = times, evid = 0L, amt = NA_real_,
              cmt = "bact_susceptible",
-             CONC_CAZ_MGL = caz, CONC_AVI_MGL = avi, CONC_FOF_MGL = fof)
+             CONC_CEFTAZIDIME_MGL = caz, CONC_AVIBACTAM_MGL = avi, CONC_FOSFOMYCIN_MGL = fof)
 }
 
 gc_tkc  <- SOLVE(tkc0,  tkc_ev_obs(0, 0, 0, seq(0, 30, by = 0.5)))
@@ -326,7 +328,7 @@ tkc_scenarios <- tribble(
 tkc_ev <- tkc_scenarios |>
   tidyr::crossing(time = seq(0, 30, by = 0.5)) |>
   transmute(id, time, evid = 0L, amt = NA_real_, cmt = "bact_susceptible",
-            CONC_CAZ_MGL = caz, CONC_AVI_MGL = avi, CONC_FOF_MGL = fof)
+            CONC_CEFTAZIDIME_MGL = caz, CONC_AVIBACTAM_MGL = avi, CONC_FOSFOMYCIN_MGL = fof)
 
 tkc_sim <- SOLVE(tkc0, tkc_ev) |>
   left_join(select(tkc_scenarios, id, label), by = "id") |>
@@ -507,9 +509,11 @@ vpc_ev <- bind_rows(lapply(seq_len(nrow(vpc_arms)), function(k) {
   bind_rows(obs, doses) |> mutate(arm = arm$label)
 }))
 
+# Fixed seed: the draws below feed reported results.
+rxode2::rxSetSeed(2024)
 vpc_sim <- rxode2::rxSolve(
   hfim, select(vpc_ev, -arm), returnType = "data.frame",
-  omega = hfim$omega, method = "dop853", useLinCmt = FALSE,
+  omega = hfim$omega, useLinCmt = FALSE,
   maxsteps = 1e7, atol = 1e-16, rtol = 1e-8, keep = character()
 ) |>
   left_join(distinct(vpc_ev, id, arm), by = "id")

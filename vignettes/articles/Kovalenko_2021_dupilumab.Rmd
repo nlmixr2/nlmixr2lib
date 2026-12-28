@@ -129,8 +129,8 @@ derived <- bind_rows(lapply(names(models), function(nm) {
   th <- rxode2::rxode2(readModelDb(models[[nm]]))$theta
   vc <- exp(th[["lvc"]])
   ke <- exp(th[["lkel"]])
-  kcp <- exp(th[["lkcp"]])
-  kpc <- exp(th[["lkpc"]])
+  kcp <- exp(th[["lk12"]])
+  kpc <- exp(th[["lk21"]])
   tibble(
     model = nm,
     CL = vc * ke,

@@ -26,6 +26,7 @@ Oggianu_2023_trazodone_human <- function() {
     dosing = "mg (trazodone); unit stimulus (acetic acid)",
     concentration = "ng/mL"
   )
+  dosing <- c("depot", "stimulus")
 
   # The acetic-acid stimulus site and the writhing count are specific to
   # the writhing-test model; transit1-transit9 follow the registered
@@ -135,7 +136,7 @@ Oggianu_2023_trazodone_human <- function() {
     # The paper assumes the mouse PD parameters, including the trazodone
     # potency k2, hold in humans ('a similar k2 across species').
     lktr <- fixed(log(1.36)); label("Stimulus transit rate constant ktr (1/min)") # Table 2 ktr = 1.36 1/min (mouse)
-    lstim <- fixed(log(26.10)); label("Acetic-acid stimulus amplitude S at injection (writhings)") # Table 2 S = 26.10 (mouse)
+    lstim <- fixed(log(26.10)); label("Acetic-acid stimulus amplitude S at injection; writhings (count)") # Table 2 S = 26.10 (mouse)
     lkout <- fixed(log(0.104)); label("First-order loss rate constant k of the writhing compartment (1/min)") # Table 2 k = 0.104 1/min (mouse)
     lslope <- fixed(log(10.9)); label("Trazodone potency k2 on stimulus loss (L/umol/min)") # Table 4B trazodone k2 = 10.9 L/umol/min (mouse)
 

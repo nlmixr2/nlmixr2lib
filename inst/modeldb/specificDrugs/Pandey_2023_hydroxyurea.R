@@ -37,6 +37,10 @@ Pandey_2023_hydroxyurea <- function() {
   # Mean cell volume, the hydroxyurea-derived HbF-inducing intermediate and
   # mean cell fetal hemoglobin are states specific to this model.
   paper_specific_compartments <- c("mcv", "hbf_intermediate", "hbf_mc")
+  paper_specific_parameters <- c(
+    "lkdf",
+    "lkdi"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "hydroxyurea", units = "mg", specimen = "administration site", verified = TRUE),
@@ -168,7 +172,7 @@ Pandey_2023_hydroxyurea <- function() {
     # there). Hourly rates converted to 1/day (x 24).
     lfdepot <- log(0.12); label("Oral bioavailability F (fraction)") # Pandey 2022 Table 2: F = 0.12 (0.04)
     lktr <- log(5.02 * 24); label("Transit-absorption rate constant ktr (1/day)") # Pandey 2022 Table 2: ktr = 5.02 (2.61) 1/h
-    lnn <- log(1.14); label("Transit exponent Nt; the chain has Nt + 1 compartments (unitless)") # Pandey 2022 Table 2: Nt = 1.14 (1.08)
+    lntr <- log(1.14); label("Transit exponent Nt; the chain has Nt + 1 compartments (unitless)") # Pandey 2022 Table 2: Nt = 1.14 (1.08)
     lkel <- log(0.54 * 24); label("Plasma elimination rate constant ke (1/day)") # Pandey 2022 Table 2: ke = 0.54 (0.26) 1/h
 
     # Erythropoiesis and MCV (Pandey 2022 Table 3, 'Median' column;
@@ -180,7 +184,7 @@ Pandey_2023_hydroxyurea <- function() {
     lkte <- log(0.2); label("Erythroid maturation transit rate constant kte (1/day)") # Pandey 2022 Table 3: kte = 0.2 1/day
     lkdemax <- log(0.03); label("Red-cell death rate constant without drug kde,max (1/day)") # Pandey 2022 Table 3: kde,max = 0.03 1/day
     lkde50 <- log(310); label("Daily average concentration halving the red-cell death rate Kde,50 (umol/L)") # Pandey 2022 Table 3: Kde,50 = 310 uM
-    lalpha_mcv <- log(0.37); label("Slope of new-cell MCV on daily average concentration alpha (fL per umol/L)") # Pandey 2022 Table 3: alpha = 0.37 fL/uM
+    lalpha_mcv <- log(0.37); label("Slope of new-cell MCV on daily average concentration alpha (fL/(umol/L))") # Pandey 2022 Table 3: alpha = 0.37 fL/uM
 
     # Fetal hemoglobin (Pandey 2022 Table 5, 'Median' column;
     # per-participant values in Pandey 2023 Tables S3-S4).
@@ -195,16 +199,16 @@ Pandey_2023_hydroxyurea <- function() {
     # Baselines. The source sets the initial conditions from each
     # participant's own pre-treatment data; the typical values are the
     # HUSTLE cohort baseline means.
-    lbl_rbc <- log(2.777); label("Baseline red blood cell count Ne(0) (10^12 cells/L)") # Pandey 2022 Table 1: RBC at baseline 2.777 x 10^6 cells/uL
-    lbl_mcv <- log(85.34); label("Baseline mean cell volume Vm0 (fL)") # Pandey 2022 Table 1: MCV at baseline 85.34 fL
-    lbl_fm <- log(8.004 / 100 * 29.76); label("Baseline mean cell fetal hemoglobin Fm(0) (pg)") # Pandey 2022 Table 1 baseline HbF 8.004% x MCH 29.76 pg via Pandey 2023 Eq. S.1
+    lrbase_rbc <- log(2.777); label("Baseline red blood cell count Ne(0) (10^12 cells/L)") # Pandey 2022 Table 1: RBC at baseline 2.777 x 10^6 cells/uL
+    lrbase_mcv <- log(85.34); label("Baseline mean cell volume Vm0 (fL)") # Pandey 2022 Table 1: MCV at baseline 85.34 fL
+    lrbase_fm <- log(8.004 / 100 * 29.76); label("Baseline mean cell fetal hemoglobin Fm(0) (pg)") # Pandey 2022 Table 1 baseline HbF 8.004% x MCH 29.76 pg via Pandey 2023 Eq. S.1
   })
 
   model({
     # Individual parameters
     fdepot <- exp(lfdepot)
     ktr <- exp(lktr)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     kel <- exp(lkel)
 
     psi_rbc <- exp(lpsi_rbc)
@@ -224,9 +228,9 @@ Pandey_2023_hydroxyurea <- function() {
     hill_hbf <- exp(lhill_hbf)
     kdf <- exp(lkdf)
 
-    bl_rbc <- exp(lbl_rbc)
-    bl_mcv <- exp(lbl_mcv)
-    bl_fm <- exp(lbl_fm)
+    bl_rbc <- exp(lrbase_rbc)
+    bl_mcv <- exp(lrbase_mcv)
+    bl_fm <- exp(lrbase_fm)
 
     # Plasma volume (Text S2 Eqs. S.4-S.6); Nadler height term in metres.
     vb <- (1 - SEXF) * (0.3669 * (HT / 100)^3 + 0.03219 * WT + 0.6041) +
@@ -253,8 +257,8 @@ Pandey_2023_hydroxyurea <- function() {
     Cavg <- 0
     if (!is.na(tad_dose) && !is.na(dose_amt) && dose_amt > 0) {
       if (tad_dose > 0) {
-        transit_in <- exp(log(fdepot * dose_amt) + log(ktr) + nn * log(ktr * tad_dose) -
-          ktr * tad_dose - lgamma(nn + 1))
+        transit_in <- exp(log(fdepot * dose_amt) + log(ktr) + ntr * log(ktr * tad_dose) -
+          ktr * tad_dose - lgamma(ntr + 1))
       }
       # Daily average plasma concentration (Text S2: the PK model is
       # simulated each day with that day's dose and averaged). The day's

@@ -60,7 +60,7 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lmtt` (MTT)         | log(0.97) | Table 2 "MTT (h) = 0.97" (RSE 11.5%) |
 | `lka` (ka)           | log(0.12) | Table 2 "KA (1/h) = 0.12" (RSE 3.9%) |
-| `lnn` (NN)           | log(8.41) | Table 2 "NN = 8.41" (RSE 36.2%) |
+| `lntr` (NN)           | log(8.41) | Table 2 "NN = 8.41" (RSE 36.2%) |
 | `lcl` (CL/F BDQ)     | log(3.20) | Table 2 "CL/F = 3.20 L/h" (RSE 6.5%) |
 | `lvc` (V/F BDQ)      | log(16.2) | Table 2 "V/F = 16.2 L" (RSE 12.9%) |
 | `lq` (Q1/F BDQ)      | log(4.71) | Table 2 "Q1/F = 4.71 L/h" (RSE 5.6%) |
@@ -132,7 +132,8 @@ make_arm <- function(n, conmed_rif, conmed_rpt, treatment, id_offset = 0L) {
     dplyr::mutate(
       evid       = 0L,
       amt        = 0,
-      cmt        = "Cc",
+      cmt        = "central",
+      dvid       = 1L,  # dvid 1 = Cc
       CONMED_RIF = conmed_rif,
       CONMED_RPT = conmed_rpt,
       treatment  = treatment
@@ -419,7 +420,7 @@ print(m2_auc)
   of the paper).
 - **F = 1 anchor for the F-relative parameterisation.** The paper reports
   all clearances and volumes as apparent F-relative values (CL/F, V/F,
-  CLM2/(F*fm), V_M2/(F*fm)). Setting F = 1 inside `transit(nn, mtt, 1)`
+  CLM2/(F*fm), V_M2/(F*fm)). Setting F = 1 inside `transit(ntr, mtt, 1)`
   preserves these apparent values directly; the consequence is that
   simulated bedaquiline mass in the central compartment represents the
   F-apparent mass and concentrations represent F-apparent (= observed)

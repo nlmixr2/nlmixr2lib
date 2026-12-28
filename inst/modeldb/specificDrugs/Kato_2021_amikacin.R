@@ -66,9 +66,9 @@ Kato_2021_amikacin <- function() {
     # both terms are carried as fixed(0) rather than invented -- see the
     # vignette 'Assumptions and deviations'.
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction; 0 -- not reported in the source)")
+    label("Proportional residual SD; 0 -- not reported in the source (fraction)")
     addSd <- fixed(0)
-    label("Additive residual SD (mg/L; 0 -- not reported in the source)")
+    label("Additive residual SD; 0 -- not reported in the source (mg/L)")
   })
 
   model({

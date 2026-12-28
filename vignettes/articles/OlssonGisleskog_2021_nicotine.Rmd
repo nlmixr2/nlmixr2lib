@@ -456,7 +456,7 @@ oral_typ |>
 ```{r oral-mass-balance}
 # Study 93NNBT007 has no time effect; for 92NNBT005 the transient clearance
 # increase is switched off so that CL is constant and the identity applies.
-oral_off <- rxode2::ini(mods$oral, lcl_time_max = -50)
+oral_off <- rxode2::ini(mods$oral, cl_time_max = 0)
 for (st in 0:1) {
   s <- solve_typical(
     oral_off,
@@ -489,10 +489,10 @@ typ_eff <- function(k) {
     dur <- exp(th(m, "lfdepot_oral_time_dur"))
     pow <- th(m, "fdepot_oral_time_hill")
   } else {
-    emax <- exp(th(m, "lcl_time_max"))
+    emax <- th(m, "cl_time_max")
     start <- exp(th(m, "lcl_t50"))
     dur <- exp(th(m, "lcl_time_dur"))
-    pow <- exp(th(m, "lcl_time_hill"))
+    pow <- th(m, "cl_time_hill")
   }
   tibble(time = tt, change = 100 * emax * eq2(tt, start, dur, pow), model = k)
 }
@@ -560,7 +560,7 @@ the buccal share, whose release starts after the lag, and
 D <- 2
 f_or <- 0.395
 
-m <- rxode2::ini(mods$mouthspray, lcl_time_max = -50)
+m <- rxode2::ini(mods$mouthspray, cl_time_max = 0)
 fsw <- plogis(th(m, "logitfsw"))
 s <- solve_typical(m, tibble(time = 0, cmt = c("depot_buccal", "depot_oral"), amt = D, rate = NA_real_),
   list(WT = 70, OCC = 1, DOSE_NICOTINE_MG = D, ROUTE_SUBLINGUAL = 0))
@@ -574,13 +574,13 @@ s <- solve_typical(mods$gum, tibble(time = 0, cmt = c("depot", "depot_oral"), am
   list(WT = 70, OCC = 1, DOSE_NICOTINE_MG = D, DOSE_NICOTINE_RELEASED_MG = released_gum, FORM_NICOTINE_FRESHMINT = 0))
 mass_balance$gum <- mb_error(s, D * ((1 - fsw) * (1 - exp(-krel_gum * (0.5 - lag_gum))) + fsw * f_or * (1 - exp(-krel_gum * 0.5))))
 
-m <- rxode2::ini(mods$lozenge, lcl_time_max = -50)
+m <- rxode2::ini(mods$lozenge, cl_time_max = 0)
 fsw <- plogis(th(m, "logitfsw") + th(m, "e_form_nicotine_nicorette_lozenge_fsw") + th(m, "e_dose2mg_fsw"))
 s <- solve_typical(m, tibble(time = 0, cmt = c("depot", "depot_oral"), amt = D, rate = NA_real_),
   list(WT = 70, OCC = 1, DOSE_NICOTINE_MG = D, FORM_NICOTINE_NICORETTE_LOZENGE = 1))
 mass_balance$lozenge <- mb_error(s, D * ((1 - fsw) + fsw * f_or))
 
-m <- rxode2::ini(mods$inhaler, lcl_time_max = -50)
+m <- rxode2::ini(mods$inhaler, cl_time_max = 0)
 fsw <- plogis(th(m, "logitfsw"))
 for (st in 0:1) {
   s <- solve_typical(m, tibble(time = 0, cmt = c("depot_buccal", "depot_oral"), amt = D, rate = D * 3),
@@ -683,7 +683,7 @@ released; the zero-order pathway delivers `FTOT (1 - Fr1)` between 4.06 h and
 patch removal.
 
 ```{r td-mass-balance}
-m <- rxode2::ini(mods$transdermal, lcl_time_max = -50)
+m <- rxode2::ini(mods$transdermal, cl_time_max = 0)
 for (inv in 0:1) {
   sfx <- if (inv == 1) "invisipatch" else "nicorette"
   s <- solve_typical(m, tibble(time = 0, cmt = c("depot_td", "transit1"), amt = 25, rate = c(NA_real_, -2)),

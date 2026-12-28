@@ -3,6 +3,7 @@ Ferl_2018_mosunetuzumab_cyno <- function() {
   reference <- "Ferl GZ, Reyes A, Sun LL, Cheu M, Oldendorp A, Ramanujan S, Stefanich EG. A Preclinical Population Pharmacokinetic Model for Anti-CD20/CD3 T-Cell-Dependent Bispecific Antibodies. Clin Transl Sci. 2018;11(3):296-304. doi:10.1111/cts.12535"
   vignette <- "Ferl_2018_mosunetuzumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "central")
 
   covariateData <- list()
 
@@ -53,7 +54,7 @@ Ferl_2018_mosunetuzumab_cyno <- function() {
 
     # Supplement section B.9: NONMEM 7.3.0 with a proportional error model; its magnitude is not
     # reported anywhere in the paper or supplement.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported)")
+    propSd <- fixed(0); label("Proportional residual error; not reported (fraction)")
   })
   model({
     ka <- exp(lka)

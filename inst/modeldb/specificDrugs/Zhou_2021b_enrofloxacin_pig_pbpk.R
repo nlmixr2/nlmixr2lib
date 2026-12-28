@@ -134,7 +134,7 @@ Zhou_2021b_enrofloxacin_pig_pbpk <- function() {
     label("Gastric emptying rate constant Kst, stomach to intestine (1/h)")                           # Table S8 (Kst = 2.0 /h); File S2 `Kst = 2`
     lka <- log(0.55)
     label("Intestinal absorption rate constant Ka, intestine to liver (1/h)")                         # Table S8 (Ka = 0.55 /h); File S2 `Ka = 0.55`
-    lkfec <- fixed(log(0.01))
+    lkfeces <- fixed(log(0.01))
     label("Faecal elimination rate constant Kfeces, from the intestine (1/h)")                        # Table S8 (Kfeces = 0.01 /h); File S2 `Kfeces = 0.01`
 
     # ---------------------------------------------------------------
@@ -183,9 +183,9 @@ Zhou_2021b_enrofloxacin_pig_pbpk <- function() {
     # code uses them as `CAfree = CA*(1-PB)`. Encoded on the canonical
     # unbound scale.
     fu <- fixed(0.54)
-    label("Fraction of enrofloxacin unbound in plasma (unitless) = 1 - PB")                           # Table S8 (PB = 0.46 bound); File S2 `PB = 0.46`; fu = 1 - 0.46
+    label("Fraction of enrofloxacin unbound in plasma; = 1 - PB (unitless)")                           # Table S8 (PB = 0.46 bound); File S2 `PB = 0.46`; fu = 1 - 0.46
     fu_cipro <- fixed(0.81)
-    label("Fraction of ciprofloxacin unbound in plasma (unitless) = 1 - PB1")                         # Table S8 (PB1 = 0.19 bound); File S2 `PB1 = 0.19`; fu = 1 - 0.19
+    label("Fraction of ciprofloxacin unbound in plasma; = 1 - PB1 (unitless)")                         # Table S8 (PB1 = 0.19 bound); File S2 `PB1 = 0.19`; fu = 1 - 0.19
     lcl_renal <- fixed(log(0.12))
     label("Urinary elimination rate constant of enrofloxacin KurineC (L/h/kg)")                       # Table S8 (KurineC = 0.12 L/h/kg); File S2 `KurineC = 0.12`
     lcl_renal_cipro <- log(0.35)
@@ -282,7 +282,7 @@ Zhou_2021b_enrofloxacin_pig_pbpk <- function() {
     # =================================================================
     kst <- exp(lkst)
     ka <- exp(lka)
-    kfec <- exp(lkfec)
+    kfeces <- exp(lkfeces)
 
     pc_liver <- exp(lkp_liver) + etalkp_liver
     pc_kidney <- exp(lkp_kidney) + etalkp_kidney
@@ -322,7 +322,7 @@ Zhou_2021b_enrofloxacin_pig_pbpk <- function() {
     cv_other <- c_other / pc_other
 
     r_absorb <- ka * intestine        # File S2 `RAO = Ka*AI`
-    r_feces <- kfec * intestine       # File S2 `Rfeces = Kfeces*AI`
+    r_feces <- kfeces * intestine       # File S2 `Rfeces = Kfeces*AI`
     r_met <- k_hep * liver            # File S2 `Rmet = Km*CL*VL`
     r_urine <- cl_urine * cv_kidney   # File S2 `Rurine = Kurine*CVK`
 

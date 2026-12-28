@@ -129,7 +129,7 @@ cohorts <- tibble::tribble(
 make_subject <- function(cohort_label, WT, BSA, id) {
   ev <- rxode2::et(amt = dose_mg, rate = dose_mg / infusion_h,
                    time = 0, cmt = "central")
-  ev <- rxode2::et(ev, obs_grid, cmt = "Cc")
+  ev <- rxode2::et(ev, obs_grid, cmt = "central")
   df <- as.data.frame(ev)
   df$id     <- id
   df$WT     <- WT

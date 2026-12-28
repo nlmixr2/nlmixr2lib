@@ -21,6 +21,7 @@ DeBonis_2025_il12_ip_qsp <- function() {
   )
   vignette <- "DeBonis_2025_il12_qsp"
   units <- list(time = "day", dosing = "pmol", concentration = "pg/mL")
+  dosing <- "depot_ip"
 
   compartmentData <- list(
     depot_ip = list(analyte = "IL-12", units = "pmol", specimen = "administration site", verified = TRUE),
@@ -82,7 +83,7 @@ DeBonis_2025_il12_ip_qsp <- function() {
     label("Fraction of the nominal i.p. dose present in the peritoneal cavity at injection beta (fraction)") # Table S10 'beta'; Eq. S30
     lfdepot <- fixed(log(1))
     label("Absolute bioavailability F from the peritoneal cavity (fraction)") # Table S3 'F': 1 for the RB model; Eq. S29
-    lv_ip <- fixed(log(1020))
+    lv_peritoneal_cavity <- fixed(log(1020))
     label("Peritoneal cavity volume including the injection volume VP (mL)") # Not printed in the paper; authors' deposited code build_RB_Lenzi_model.m ('parameters.Vs = 1020', i.p. volume + injection volume)
     lv_lnode <- fixed(log(33))
     label("Volume of the lymphatic system IL-12 transits VL (mL)") # Table S3 'V_L' = 33 (Varkhede 2018)
@@ -103,7 +104,7 @@ DeBonis_2025_il12_ip_qsp <- function() {
     ic_pstat <- exp(lic_pstat)
     fdose_ip <- exp(lfdose_ip)
     fdepot <- exp(lfdepot)
-    v_ip <- exp(lv_ip)
+    v_peritoneal_cavity <- exp(lv_peritoneal_cavity)
     v_lnode <- exp(lv_lnode)
     vc <- exp(lvc)
 
@@ -134,6 +135,6 @@ DeBonis_2025_il12_ip_qsp <- function() {
 
     # Serum and peritoneal IL-12 in pg/mL (70000 pg/pmol).
     Cc <- central / vc * 70000
-    Cip <- depot_ip / v_ip * 70000
+    Cip <- depot_ip / v_peritoneal_cavity * 70000
   })
 }

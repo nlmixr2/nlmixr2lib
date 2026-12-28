@@ -22,6 +22,7 @@ Fediuk_2021_ertugliflozin <- function() {
   )
   vignette <- "Fediuk_2021_ertugliflozin"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "ertugliflozin", units = "mg", specimen = "administration site", verified = TRUE),
@@ -240,7 +241,7 @@ Fediuk_2021_ertugliflozin <- function() {
   # SDs; nlmixr2 takes one residual symbol per output, so they are combined
   # into expSdCc inside model() by the study-phase indicators (the
   # Rich_2026_momelotinib.R / Ooi_2026_elafibranor.R pattern).
-  paper_specific_residual_sds <- c("expSdPh1", "expSdPh23")
+  paper_specific_residual_sds <- c("expSd_Cc_phase1", "expSd_Cc_phase23")
 
   ini({
     # Structural parameters for the reference subject: healthy White male,
@@ -260,22 +261,22 @@ Fediuk_2021_ertugliflozin <- function() {
 
     # Covariate effects on CL/F (Supplementary Appendix Equation 8)
     e_crcl_cl <- 0.455; label("Power exponent of (eGFR/90) on CL/F (unitless)") # Table 2 CL/F 'Effect of eGFR' 0.455
-    e_dis_diab_cl <- 0.904; label("Multiplicative effect of T2DM on CL/F (ratio)") # Table 2 CL/F 'Effect of T2DM patient status' 0.904
-    e_sexf_cl <- 0.962; label("Multiplicative effect of female sex on CL/F (ratio)") # Table 2 CL/F 'Effect of female sex' 0.962
-    e_race_black_cl <- 0.985; label("Multiplicative effect of Black race on CL/F (ratio)") # Table 2 CL/F 'Effect of Black race' 0.985
-    e_race_asian_cl <- 1.08; label("Multiplicative effect of Asian race on CL/F (ratio)") # Table 2 CL/F 'Effect of Asian race' 1.08
-    e_race_other_cl <- 0.992; label("Multiplicative effect of other race on CL/F (ratio)") # Table 2 CL/F 'Effect of other race' 0.992
+    e_dis_diab_cl <- 0.904; label("Multiplicative effect of T2DM on CL/F (unitless)") # Table 2 CL/F 'Effect of T2DM patient status' 0.904
+    e_sexf_cl <- 0.962; label("Multiplicative effect of female sex on CL/F (unitless)") # Table 2 CL/F 'Effect of female sex' 0.962
+    e_race_black_cl <- 0.985; label("Multiplicative effect of Black race on CL/F (unitless)") # Table 2 CL/F 'Effect of Black race' 0.985
+    e_race_asian_cl <- 1.08; label("Multiplicative effect of Asian race on CL/F (unitless)") # Table 2 CL/F 'Effect of Asian race' 1.08
+    e_race_other_cl <- 0.992; label("Multiplicative effect of other race on CL/F (unitless)") # Table 2 CL/F 'Effect of other race' 0.992
 
     # Covariate effects on Vc/F (Supplementary Appendix Equation 8)
     e_age_vc <- -0.243; label("Power exponent of (AGE/65) on Vc/F (unitless)") # Table 2 Vc/F 'Effect of age' -0.243
-    e_sexf_vc <- 1.36; label("Multiplicative effect of female sex on Vc/F (ratio)") # Table 2 Vc/F 'Effect of female sex' 1.36
-    e_race_black_vc <- 0.917; label("Multiplicative effect of Black race on Vc/F (ratio)") # Table 2 Vc/F 'Effect of Black race' 0.917
-    e_race_asian_vc <- 2.12; label("Multiplicative effect of Asian race on Vc/F (ratio)") # Table 2 Vc/F 'Effect of Asian race' 2.12
-    e_race_other_vc <- 1.15; label("Multiplicative effect of other race on Vc/F (ratio)") # Table 2 Vc/F 'Effect of other race' 1.15
+    e_sexf_vc <- 1.36; label("Multiplicative effect of female sex on Vc/F (unitless)") # Table 2 Vc/F 'Effect of female sex' 1.36
+    e_race_black_vc <- 0.917; label("Multiplicative effect of Black race on Vc/F (unitless)") # Table 2 Vc/F 'Effect of Black race' 0.917
+    e_race_asian_vc <- 2.12; label("Multiplicative effect of Asian race on Vc/F (unitless)") # Table 2 Vc/F 'Effect of Asian race' 2.12
+    e_race_other_vc <- 1.15; label("Multiplicative effect of other race on Vc/F (unitless)") # Table 2 Vc/F 'Effect of other race' 1.15
 
     # Food effects on absorption (Supplementary Appendix Equations 6-8)
-    e_fed_ka <- 0.726; label("Multiplicative effect of fed state on ka (ratio)") # Table 2 ka 'Effect of food' 0.726
-    e_fed_missing_ka <- 0.663; label("Multiplicative effect of without-regard-to-food dosing on ka (ratio)") # Table 2 ka 'Effect of without regard to food' 0.663
+    e_fed_ka <- 0.726; label("Multiplicative effect of fed state on ka (unitless)") # Table 2 ka 'Effect of food' 0.726
+    e_fed_missing_ka <- 0.663; label("Multiplicative effect of without-regard-to-food dosing on ka (unitless)") # Table 2 ka 'Effect of without regard to food' 0.663
     e_fed_fdepot <- 0.0683; label("Fractional decrease in F1 with food (fraction)") # Table 2 F1 'Effect of food' 0.0683
     e_fed_missing_fdepot <- 0.0809; label("Fractional decrease in F1 with without-regard-to-food dosing (fraction)") # Table 2 F1 'Effect of without regard to food' 0.0809
 
@@ -284,8 +285,8 @@ Fediuk_2021_ertugliflozin <- function() {
 
     # Log-scale additive residual error (Supplementary Appendix Equation 4),
     # reported on the SD scale: Results give 38.7% and 83.6%.
-    expSdPh1 <- 0.387; label("Log-scale residual SD, phase 1 studies (unitless)") # Table 2 'Phase 1 residual error' 0.387
-    expSdPh23 <- 0.836; label("Log-scale residual SD, phase 2/3 studies (unitless)") # Table 2 'Phase 2/3 residual error' 0.836
+    expSd_Cc_phase1 <- 0.387; label("Log-scale residual SD, phase 1 studies (unitless)") # Table 2 'Phase 1 residual error' 0.387
+    expSd_Cc_phase23 <- 0.836; label("Log-scale residual SD, phase 2/3 studies (unitless)") # Table 2 'Phase 2/3 residual error' 0.836
   })
   model({
     # eGFR above 120 mL/min/1.73 m^2 was set to 120 in the analysis data set
@@ -319,7 +320,7 @@ Fediuk_2021_ertugliflozin <- function() {
     Cc <- 1000 * central / vc
 
     ph23 <- STUDY_PHASE2 + STUDY_PHASE3
-    expSdCc <- expSdPh1 * (1 - ph23) + expSdPh23 * ph23
+    expSdCc <- expSd_Cc_phase1 * (1 - ph23) + expSd_Cc_phase23 * ph23
     Cc ~ lnorm(expSdCc)
   })
 }

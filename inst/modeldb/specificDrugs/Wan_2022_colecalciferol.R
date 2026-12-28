@@ -154,7 +154,7 @@ Wan_2022_colecalciferol <- function() {
 
     # Residual error: NONMEM fitted ln(DV) with Y = log(IPRED) + EPS(1),
     # $SIGMA 0.145 (variance), i.e. log-normal error with SD sqrt(0.145).
-    expSd <- 0.381; label("Additive residual error on log 25(OH)D (SD, log scale)") # Supplement $SIGMA 0.145 -> sqrt = 0.381; Table 2 residual 38.1%
+    expSd <- 0.381; label("Additive residual error on log 25(OH)D (unitless)") # Supplement $SIGMA 0.145 -> sqrt = 0.381; Table 2 residual 38.1%
   })
 
   model({

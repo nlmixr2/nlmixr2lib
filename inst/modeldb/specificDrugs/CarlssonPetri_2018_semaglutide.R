@@ -157,18 +157,18 @@ CarlssonPetri_2018_semaglutide <- function() {
     # ratio as theta^INDICATOR (Methods 'Exponents used for categorical covariate relations are
     # indicator variables assigned the value 1 for the actual category and else 0'); the ratio
     # itself is what Table S3 reports.
-    e_sexm_cl        <- 1.04;  label("Male-vs-female CL/F ratio (theta^(1 - SEXF))")                     # Table S3 (Sex - male = 1.04, 95% CI 1.02-1.06)
-    e_age_65_74_cl   <- 0.988; label("Age 65-74 vs <65 CL/F ratio (theta^AGE_65_74)")                    # Table S3 (Age 65-74 y = 0.988, 95% CI 0.966-1.01)
-    e_age_ge_75_cl   <- 0.961; label("Age >=75 vs <65 CL/F ratio (theta^AGE_GE_75)")                     # Table S3 (Age >74 y = 0.961, 95% CI 0.916-1.01)
-    e_dose_low_cl    <- fixed(1.00); label("0.5 mg vs 1.0 mg maintenance dose CL/F ratio (theta^DOSE_LOW_MAINT)")  # Table S3 (Maintenance dose 0.5 mg = 1.00, 95% CI 0.984-1.02; encoded as fixed(1.00) to preserve fidelity to the published estimate and confirm dose proportionality)
-    e_race_black_cl  <- 0.974; label("Black-vs-White CL/F ratio (theta^RACE_BLACK)")                     # Table S3 (Race - black = 0.974, 95% CI 0.912-1.04)
-    e_race_asian_cl  <- 0.989; label("Asian-vs-White CL/F ratio (theta^RACE_ASIAN)")                     # Table S3 (Race - Asian = 0.989, 95% CI 0.965-1.01)
-    e_hisp_cl        <- 1.06;  label("Hispanic/Latino-vs-non-Hispanic CL/F ratio (theta^RACE_HISPANIC)") # Table S3 (Ethnicity - Hispanic or Latino = 1.06, 95% CI 1.03-1.10)
-    e_site_thigh_cl  <- 1.04;  label("Thigh-vs-abdomen CL/F ratio (theta^INJSITE_THIGH)")                # Table S3 (Injection site - thigh = 1.04, 95% CI 0.993-1.08)
-    e_site_arm_cl    <- 1.08;  label("Upper arm-vs-abdomen CL/F ratio (theta^INJSITE_ARM)")              # Table S3 (Injection site - upper arm = 1.08, 95% CI 1.03-1.12)
-    e_renal_mild_cl  <- 0.948; label("Mild renal impairment vs normal CL/F ratio (theta^RENALIMP_MILD)") # Table S3 (Renal - Mild impairment = 0.948, 95% CI 0.930-0.965)
-    e_renal_mod_cl   <- 0.955; label("Moderate renal impairment vs normal CL/F ratio (theta^RENALIMP_MOD)")  # Table S3 (Renal - Moderate impairment = 0.955, 95% CI 0.900-1.01)
-    e_renal_sev_cl   <- 0.920; label("Severe renal impairment vs normal CL/F ratio (theta^RENALIMP_SEV)")    # Table S3 (Renal - Severe impairment = 0.920, 95% CI 0.846-0.995)
+    e_sexm_cl        <- 1.04;  label("Male-vs-female CL/F ratio; theta^(1 - SEXF) (unitless)")                     # Table S3 (Sex - male = 1.04, 95% CI 1.02-1.06)
+    e_age_65_74_cl   <- 0.988; label("Age 65-74 vs <65 CL/F ratio; theta^AGE_65_74 (unitless)")                    # Table S3 (Age 65-74 y = 0.988, 95% CI 0.966-1.01)
+    e_age_ge_75_cl   <- 0.961; label("Age >=75 vs <65 CL/F ratio; theta^AGE_GE_75 (unitless)")                     # Table S3 (Age >74 y = 0.961, 95% CI 0.916-1.01)
+    e_dose_low_cl    <- fixed(1.00); label("0.5 mg vs 1.0 mg maintenance dose CL/F ratio; theta^DOSE_LOW_MAINT (unitless)")  # Table S3 (Maintenance dose 0.5 mg = 1.00, 95% CI 0.984-1.02; encoded as fixed(1.00) to preserve fidelity to the published estimate and confirm dose proportionality)
+    e_race_black_cl  <- 0.974; label("Black-vs-White CL/F ratio; theta^RACE_BLACK (unitless)")                     # Table S3 (Race - black = 0.974, 95% CI 0.912-1.04)
+    e_race_asian_cl  <- 0.989; label("Asian-vs-White CL/F ratio; theta^RACE_ASIAN (unitless)")                     # Table S3 (Race - Asian = 0.989, 95% CI 0.965-1.01)
+    e_hisp_cl        <- 1.06;  label("Hispanic/Latino-vs-non-Hispanic CL/F ratio; theta^RACE_HISPANIC (unitless)") # Table S3 (Ethnicity - Hispanic or Latino = 1.06, 95% CI 1.03-1.10)
+    e_site_thigh_cl  <- 1.04;  label("Thigh-vs-abdomen CL/F ratio; theta^INJSITE_THIGH (unitless)")                # Table S3 (Injection site - thigh = 1.04, 95% CI 0.993-1.08)
+    e_site_arm_cl    <- 1.08;  label("Upper arm-vs-abdomen CL/F ratio; theta^INJSITE_ARM (unitless)")              # Table S3 (Injection site - upper arm = 1.08, 95% CI 1.03-1.12)
+    e_renal_mild_cl  <- 0.948; label("Mild renal impairment vs normal CL/F ratio; theta^RENALIMP_MILD (unitless)") # Table S3 (Renal - Mild impairment = 0.948, 95% CI 0.930-0.965)
+    e_renal_mod_cl   <- 0.955; label("Moderate renal impairment vs normal CL/F ratio; theta^RENALIMP_MOD (unitless)")  # Table S3 (Renal - Moderate impairment = 0.955, 95% CI 0.900-1.01)
+    e_renal_sev_cl   <- 0.920; label("Severe renal impairment vs normal CL/F ratio; theta^RENALIMP_SEV (unitless)")    # Table S3 (Renal - Severe impairment = 0.920, 95% CI 0.846-0.995)
 
     # IIV as %CV (log-normal): omega^2 = log(1 + CV^2).  CL/F IIV 12.9% and V/F IIV 37.3% per
     # Table S3 (full model); paper does not report a CL-V covariance.

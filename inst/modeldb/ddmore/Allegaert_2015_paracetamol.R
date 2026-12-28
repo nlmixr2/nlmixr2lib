@@ -111,13 +111,13 @@ Allegaert_2015_paracetamol <- function() {
     lf_meta_renal <- log(4.62)   ; label("k35 / k17: ratio of plasma-metabolite-to-urine elimination rate to plasma-APAP-to-urine elimination rate (unitless)") # TH7 FINAL = 4.62E+00 -- used as K35 = THETA(7) * K17, applied identically to glucuronide (k35) and sulphate (k46)
 
     # Covariate effects -----------------------------------------------------
-    e_oc1_vc          <- 1.86   ; label("Multiplicative scalar on V_central for pregnancy (OCC = 1)") # TH1 FINAL = 1.86E+00
-    e_oc1_cl_gluc     <- 2.03   ; label("Multiplicative scalar on glucuronide-formation CL for pregnancy (OCC = 1)") # TH2 FINAL = 2.03E+00
-    e_oc2_cl_gluc     <- 0.547  ; label("Multiplicative scalar on glucuronide-formation CL for 2-weeks postpartum (OCC = 2)") # TH11 FINAL = 5.47E-01
-    e_birthcontrol_cl_gluc  <- 1.46   ; label("Multiplicative scalar on glucuronide-formation CL for oral-contraceptive use (CONMED_BIRTHCONTROL = 1, applied on top of the OCC effect)") # TH12 FINAL = 1.46E+00
-    e_term_birth_cl_sulf <- 5.61 ; label("Sulphate-formation CL for term-birth subjects (TERM_BIRTH = 1) (L/h, on the linear scale; selector parameter rather than a multiplicative ratio)") # TH3 FINAL = 5.61E+00
-    e_oc2_q2          <- 0.128  ; label("Multiplicative scalar on Q2 for 2-weeks postpartum (OCC = 2)") # TH15 FINAL = 1.28E-01
-    e_urineflow_cl_renal     <- 0.00535 ; label("Slope of urine-flow effect on renal CL of paracetamol (L/h per mL/h, centered at 100 mL/h)") # TH16 FINAL = 5.35E-03
+    e_oc1_vc          <- 1.86   ; label("Multiplicative scalar on V_central for pregnancy; OCC = 1 (unitless)") # TH1 FINAL = 1.86E+00
+    e_oc1_cl_gluc     <- 2.03   ; label("Multiplicative scalar on glucuronide-formation CL for pregnancy; OCC = 1 (unitless)") # TH2 FINAL = 2.03E+00
+    e_oc2_cl_gluc     <- 0.547  ; label("Multiplicative scalar on glucuronide-formation CL for 2-weeks postpartum; OCC = 2 (unitless)") # TH11 FINAL = 5.47E-01
+    e_birthcontrol_cl_gluc  <- 1.46   ; label("Multiplicative scalar on glucuronide-formation CL for oral-contraceptive use; CONMED_BIRTHCONTROL = 1, applied on top of the OCC effect (unitless)") # TH12 FINAL = 1.46E+00
+    e_term_birth_cl_sulf <- 5.61 ; label("Sulphate-formation CL for term-birth subjects (TERM_BIRTH = 1); on the linear scale; selector parameter rather than a multiplicative ratio (L/h)") # TH3 FINAL = 5.61E+00
+    e_oc2_q2          <- 0.128  ; label("Multiplicative scalar on Q2 for 2-weeks postpartum; OCC = 2 (unitless)") # TH15 FINAL = 1.28E-01
+    e_urineflow_cl_renal     <- 0.00535 ; label("Slope of urine-flow effect on renal CL of paracetamol; centered at 100 mL/h (L/h/(mL/h))") # TH16 FINAL = 5.35E-03
 
     # Inter-individual variability (IIV). NONMEM `$OMEGA` diagonal entries from
     # the FINAL PARAMETER ESTIMATE OMEGA block (lst lines 530-543). All etas
@@ -140,9 +140,9 @@ Allegaert_2015_paracetamol <- function() {
     # on the `oc5` indicator; there is no canonical `<output>_<segment>_propSd`
     # name, so the OCC = 5 sub-arm parameters are named `Cc_oc5_propSd` /
     # `Cc_oc5_addSd` and a free-text justification appears in the vignette.
-    CcpropSd        <- sqrt(0.0695)  ; label("Plasma APAP proportional residual SD at OCC != 5 (fraction)") # SIGMA(1,1) FINAL = 6.95E-02 -> SD 2.64E-01
-    Cc_oc5_propSd   <- sqrt(0.0169)  ; label("Plasma APAP proportional residual SD at OCC = 5 (fraction)")  # SIGMA(5,5) FINAL = 1.69E-02 -> SD 1.30E-01
-    Cc_oc5_addSd    <- sqrt(0.0160)  ; label("Plasma APAP additive residual SD at OCC = 5 (mg/L)")          # SIGMA(6,6) FINAL = 1.60E-02 -> SD 1.26E-01
+    ccprop_sd        <- sqrt(0.0695)  ; label("Plasma APAP proportional residual SD at OCC != 5 (fraction)") # SIGMA(1,1) FINAL = 6.95E-02 -> SD 2.64E-01
+    cc_oc5_prop_sd   <- sqrt(0.0169)  ; label("Plasma APAP proportional residual SD at OCC = 5 (fraction)")  # SIGMA(5,5) FINAL = 1.69E-02 -> SD 1.30E-01
+    cc_oc5_add_sd    <- sqrt(0.0160)  ; label("Plasma APAP additive residual SD at OCC = 5 (mg/L)")          # SIGMA(6,6) FINAL = 1.60E-02 -> SD 1.26E-01
     propSd_urineGluc <- sqrt(0.292)  ; label("Cumulative-urine APAP-glucuronide proportional residual SD (fraction)") # SIGMA(2,2) FINAL = 2.92E-01 -> SD 5.40E-01
     propSd_urineSulf <- sqrt(0.147)  ; label("Cumulative-urine APAP-sulphate proportional residual SD (fraction)")    # SIGMA(3,3) FINAL = 1.47E-01 -> SD 3.83E-01
     propSd_urineApap <- sqrt(0.152)  ; label("Cumulative-urine APAP proportional residual SD (fraction)")             # SIGMA(4,4) FINAL = 1.52E-01 -> SD 3.90E-01
@@ -253,8 +253,8 @@ Allegaert_2015_paracetamol <- function() {
     # multiplexes the two SD pairs based on `oc5`. The additive SD evaluates
     # to zero for OCC != 5, so add(addSd_eff) collapses to no additive
     # contribution at those occasions.
-    Cc_propSd_eff <- CcpropSd * (1 - oc5) + Cc_oc5_propSd * oc5
-    Cc_addSd_eff  <- Cc_oc5_addSd * oc5
+    Cc_propSd_eff <- ccprop_sd * (1 - oc5) + cc_oc5_prop_sd * oc5
+    Cc_addSd_eff  <- cc_oc5_add_sd * oc5
     Cc        ~ add(Cc_addSd_eff) + prop(Cc_propSd_eff)
     urineGluc ~ prop(propSd_urineGluc)
     urineSulf ~ prop(propSd_urineSulf)

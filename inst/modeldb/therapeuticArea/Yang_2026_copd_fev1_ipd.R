@@ -54,26 +54,24 @@ Yang_2026_copd_fev1_ipd <- function() {
     ),
     DIS_COPD_GOLD = list(
       description = "GOLD spirometric severity stage at screening, as an ordinal 1-4 category (1 = mild, 2 = moderate, 3 = severe, 4 = very severe).",
-      units = "(ordinal stage 1-4)",
+      units = "(categorical)",
       type = "ordinal",
       reference_category = "3 (severe), the pooled cohort median, used as the centring constant and as the knee of the hockey-stick relationships.",
-      notes = "Source column FL_COPD; Table S1 footnote 1 defines it as the '% predicted GOLD Stage Category at the screening phase'. The pooled IPD distribution is stage 1: 0.09%, stage 2: 46.5%, stage 3: 44.1%, stage 4: 8.66%, with 0.625% missing (imputed to the median, 3). Carried as a SINGLE ordinal column rather than pre-binned indicators because the source fits a piecewise-LINEAR (hockey-stick) effect in the raw stage number, with separate slopes below and above the median stage 3; indicator columns could not reproduce that form. This follows the single-ordinal-column rationale already recorded for SMOKE_TTFC_SCORE. The stage enters the baseline (two slopes), the vilanterol reference efficacy (two slopes) and the disease-progression slope (one slope).",
+      notes = "Source column FL_COPD; Table S1 footnote 1 defines it as the '% predicted GOLD Stage Category at the screening phase'. The pooled IPD distribution is stage 1: 0.09%, stage 2: 46.5%, stage 3: 44.1%, stage 4: 8.66%, with 0.625% missing (imputed to the median, 3). Carried as a SINGLE ordinal column rather than pre-binned indicators because the source fits a piecewise-LINEAR (hockey-stick) effect in the raw stage number, with separate slopes below and above the median stage 3; indicator columns could not reproduce that form. This follows the single-ordinal-column rationale already recorded for SMOKE_TTFC_SCORE. The stage enters the baseline (two slopes), the vilanterol reference efficacy (two slopes) and the disease-progression slope (one slope). Units: ordinal stage 1-4.",
       source_name = "FL_COPD"
     ),
     CONMED_VILANTEROL_DOSE = list(
       description = "Per-arm total daily vilanterol dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no vilanterol in this arm, which collapses the vilanterol Emax term to zero).",
-      notes = "Source column avdostotN for the slot whose drgNoN equals 25 (vilanterol). The reference dose against which the reported reference efficacy is quoted is 25 ug/day (control stream 'REFDVIL = 25'), i.e. vilanterol 25 ug q.d. Dose levels present in the two IPD studies are 0 and 25 ug/day. The unit must match the ED50 unit -- ED50_vilanterol = exp(0.709) = 2.03 ug/day.",
+      notes = "Source column avdostotN for the slot whose drgNoN equals 25 (vilanterol). The reference dose against which the reported reference efficacy is quoted is 25 ug/day (control stream 'REFDVIL = 25'), i.e. vilanterol 25 ug q.d. Dose levels present in the two IPD studies are 0 and 25 ug/day. The unit must match the ED50 unit -- ED50_vilanterol = exp(0.709) = 2.03 ug/day. Reference: 0 (no vilanterol in this arm, which collapses the vilanterol Emax term to zero).",
       source_name = "avdostot (drgNo = 25)"
     ),
     CONMED_FLUTICASONEFUROATE_DOSE = list(
       description = "Per-arm total daily fluticasone furoate dose.",
       units = "ug/day",
       type = "continuous",
-      reference_category = "0 (no fluticasone furoate in this arm, which collapses the fluticasone furoate Emax term to zero).",
-      notes = "Source column avdostotN for the slot whose drgNoN equals 32 (fluticasone furoate). The reference dose against which the reported reference efficacy is quoted is 100 ug/day (control stream 'REFDFF = 100'), i.e. fluticasone furoate 100 ug q.d. Dose levels present in the two IPD studies are 0, 50, 100 and 200 ug/day (Kerwin 2013 gave 50/25 and 100/25 ug FF/VI; Martinez 2013 gave 100/25 and 200/25 ug FF/VI). The unit must match the ED50 unit -- ED50_fluticasone furoate = exp(2.43) = 11.4 ug/day.",
+      notes = "Source column avdostotN for the slot whose drgNoN equals 32 (fluticasone furoate). The reference dose against which the reported reference efficacy is quoted is 100 ug/day (control stream 'REFDFF = 100'), i.e. fluticasone furoate 100 ug q.d. Dose levels present in the two IPD studies are 0, 50, 100 and 200 ug/day (Kerwin 2013 gave 50/25 and 100/25 ug FF/VI; Martinez 2013 gave 100/25 and 200/25 ug FF/VI). The unit must match the ED50 unit -- ED50_fluticasone furoate = exp(2.43) = 11.4 ug/day. Reference: 0 (no fluticasone furoate in this arm, which collapses the fluticasone furoate Emax term to zero).",
       source_name = "avdostot (drgNo = 32)"
     )
   )
@@ -110,7 +108,7 @@ Yang_2026_copd_fev1_ipd <- function() {
     # (e.g. 1.18 vs the final 1.17 for baseline).
     # ==================================================================
 
-    base <- 1.17    ; label("Typical baseline FEV1 at the reference covariate values (L)")           # Table S2 'Typical baseline FEV1 (L)' = 1.17 (RSE 1.10%)
+    rbase <- 1.17    ; label("Typical baseline FEV1 at the reference covariate values (L)")           # Table S2 'Typical baseline FEV1 (L)' = 1.17 (RSE 1.10%)
     dps  <- 0.0241  ; label("Typical disease-progression slope, a DECLINE in FEV1 (L/year)")         # Table S2 'Disease progression slope (L/year)' = 0.0241 (RSE 35.60%); enters model() with a minus sign, so a positive value is a decline
 
     # Placebo effect: the IPD model retained NO placebo effect (Section 3.3,
@@ -129,28 +127,28 @@ Yang_2026_copd_fev1_ipd <- function() {
 
     # Both ED50s were FIXED in the IPD model (Table S2 footnote 2: '*means the
     # parameter was fixed'); they are estimated in the sibling combined model.
-    led50_vi <- fixed(0.709) ; label("log ED50 for vilanterol (log ug/day)")           # Table S2 'Log of ED50 for vilanterol' = 0.709* (fixed); ED50 = exp(0.709) = 2.03 ug/day
-    led50_ff <- fixed(2.43)  ; label("log ED50 for fluticasone furoate (log ug/day)")  # Table S2 'Log of ED50 for fluticasone furoate q.d.' = 2.43* (fixed); ED50 = exp(2.43) = 11.4 ug/day
+    led50_vi <- fixed(0.709) ; label("log ED50 for vilanterol (ug/day)")           # Table S2 'Log of ED50 for vilanterol' = 0.709* (fixed); ED50 = exp(0.709) = 2.03 ug/day
+    led50_ff <- fixed(2.43)  ; label("log ED50 for fluticasone furoate (ug/day)")  # Table S2 'Log of ED50 for fluticasone furoate q.d.' = 2.43* (fixed); ED50 = exp(2.43) = 11.4 ug/day
 
     # ---- Covariate effects on baseline ---------------------------------
     # All are LINEAR-PROPORTIONAL deviations, i.e. (1 + theta * (cov - ref)).
-    e_age_base      <- -0.0144 ; label("Fractional change in baseline FEV1 per year of age above 62")                        # Table S2 'Covariate effect of age on baseline' = -0.0144 (RSE 4.10%); control stream 'BAGE = (1 + THETA(10)*(AGE - 62))'
-    e_gold_lo_base  <- -0.47   ; label("Fractional change in baseline FEV1 per GOLD stage above 3, for stages <= 3")         # Table S2 'Covariate effect of disease severity on baseline (first slope of hockey-stick model, cutoff value is the median of disease severity =3)' = -0.47 (RSE 3.30%)
-    e_gold_hi_base  <- -0.368  ; label("Fractional change in baseline FEV1 per GOLD stage above 3, for stages > 3")          # Table S2 'Covariate effect of disease severity on baseline (second slope of hockey-stick model ...)' = -0.368 (RSE 3.40%)
-    e_nonsmoke_base <- -0.0419 ; label("Fractional change in baseline FEV1 for a non-current smoker vs a current smoker")    # Table S2 'Covariate effect of non-smoke on baseline' = -0.0419 (RSE 24.60%)
-    e_sexf_base     <- -0.248  ; label("Fractional change in baseline FEV1 for a female vs a male subject")                  # Table S2 'Covariate effect of female on baseline' = -0.248 (RSE 3.30%)
+    e_age_rbase      <- -0.0144 ; label("Fractional change in baseline FEV1 per year of age above 62 (1/year)")                        # Table S2 'Covariate effect of age on baseline' = -0.0144 (RSE 4.10%); control stream 'BAGE = (1 + THETA(10)*(AGE - 62))'
+    e_gold_lo_rbase  <- -0.47   ; label("Fractional change in baseline FEV1 per GOLD stage above 3, for stages <= 3 (unitless)")         # Table S2 'Covariate effect of disease severity on baseline (first slope of hockey-stick model, cutoff value is the median of disease severity =3)' = -0.47 (RSE 3.30%)
+    e_gold_hi_rbase  <- -0.368  ; label("Fractional change in baseline FEV1 per GOLD stage above 3, for stages > 3 (unitless)")          # Table S2 'Covariate effect of disease severity on baseline (second slope of hockey-stick model ...)' = -0.368 (RSE 3.40%)
+    e_nonsmoke_rbase <- -0.0419 ; label("Fractional change in baseline FEV1 for a non-current smoker vs a current smoker (unitless)")    # Table S2 'Covariate effect of non-smoke on baseline' = -0.0419 (RSE 24.60%)
+    e_sexf_rbase     <- -0.248  ; label("Fractional change in baseline FEV1 for a female vs a male subject (unitless)")                  # Table S2 'Covariate effect of female on baseline' = -0.248 (RSE 3.30%)
 
     # ---- Covariate effects on the vilanterol reference efficacy --------
-    e_age_effref_vi     <- -0.0119 ; label("Fractional change in vilanterol efficacy per year of age above 62")              # Table S2 'Covariate effect of age on efficacy of vilanterol' = -0.0119 (RSE 33.60%)
-    e_gold_lo_effref_vi <- -0.163  ; label("Fractional change in vilanterol efficacy per GOLD stage above 3, stages <= 3")   # Table S2 'Covariate effect of disease severity on efficacy of vilanterol (first slope)' = -0.163 (RSE 56.40%)
-    e_gold_hi_effref_vi <- -0.533  ; label("Fractional change in vilanterol efficacy per GOLD stage above 3, stages > 3")    # Table S2 'Covariate effect of disease severity on efficacy of vilanterol (second slope)' = -0.533 (RSE 26.60%)
+    e_age_effref_vi     <- -0.0119 ; label("Fractional change in vilanterol efficacy per year of age above 62 (1/year)")              # Table S2 'Covariate effect of age on efficacy of vilanterol' = -0.0119 (RSE 33.60%)
+    e_gold_lo_effref_vi <- -0.163  ; label("Fractional change in vilanterol efficacy per GOLD stage above 3, stages <= 3 (unitless)")   # Table S2 'Covariate effect of disease severity on efficacy of vilanterol (first slope)' = -0.163 (RSE 56.40%)
+    e_gold_hi_effref_vi <- -0.533  ; label("Fractional change in vilanterol efficacy per GOLD stage above 3, stages > 3 (unitless)")    # Table S2 'Covariate effect of disease severity on efficacy of vilanterol (second slope)' = -0.533 (RSE 26.60%)
 
     # ---- Covariate effect on the disease-progression slope -------------
-    e_gold_dps <- -1.89 ; label("Fractional change in the disease-progression slope per GOLD stage above 3")                 # Table S2 'Covariate effect of disease severity on disease progression slope' = -1.89 (RSE 51%); a single slope, no hockey stick
+    e_gold_dps <- -1.89 ; label("Fractional change in the disease-progression slope per GOLD stage above 3 (unitless)")                 # Table S2 'Covariate effect of disease severity on disease progression slope' = -1.89 (RSE 51%); a single slope, no hockey stick
 
     # ---- Residual error: SD = powSd_FEV1 * FEV1^powExp_FEV1 * exp(etapowSd_FEV1) --------
     powExp_FEV1 <- 0.645 ; label("Power of the prediction in the residual-error model (unitless)")  # Table S2 'Power on prediction of residual error' = 0.645 (RSE 4.50%)
-    powSd_FEV1  <- sqrt(0.00603) ; label("Residual-error scale (SD of EPS1; L^(1-powExp_FEV1))")         # Table S2 'Variance of residual error' = 0.00603 (RSE 2.50%); NONMEM $SIGMA is a VARIANCE, so the SD nlmixr2 wants is sqrt(0.00603) = 0.0777
+    powSd_fev1  <- sqrt(0.00603) ; label("Residual-error scale; SD of EPS1; L^(1-powExp_FEV1) (not stated)")         # Table S2 'Variance of residual error' = 0.00603 (RSE 2.50%); NONMEM $SIGMA is a VARIANCE, so the SD nlmixr2 wants is sqrt(0.00603) = 0.0777
 
     # ==================================================================
     # Random effects. Table S2 reports every one of these on the VARIANCE
@@ -162,10 +160,10 @@ Yang_2026_copd_fev1_ipd <- function() {
     # the residual-error magnitude.
     # ==================================================================
 
-    etabase       ~ 0.0534   # Table S2 'IIV variance of baseline' = 0.0534 (RSE 3.50%)
+    etarbase       ~ 0.0534   # Table S2 'IIV variance of baseline' = 0.0534 (RSE 3.50%)
     etadps        ~ 0.0605   # Table S2 'IIV variance of disease progression slope' = 0.0605 (RSE 8.60%)
     etaeffref_vi  ~ 0.00698  # Table S2 'IIV variance of the efficacy of vilanterol' = 0.00698 (RSE 19.20%)
-    etapowSd_FEV1        ~ 0.128    # Table S2 'IIV variance of residual error' = 0.128 (RSE 6.10%)
+    etapowSd_fev1        ~ 0.128    # Table S2 'IIV variance of residual error' = 0.128 (RSE 6.10%)
   })
 
   model({
@@ -174,18 +172,18 @@ Yang_2026_copd_fev1_ipd <- function() {
     # stage 3: a separate slope below and above the knee. Both branches
     # pass through 1 at GOLD stage 3, so the function is continuous.
     gold_dev  <- DIS_COPD_GOLD - 3
-    b_gold    <- 1 + (e_gold_lo_base * (DIS_COPD_GOLD <= 3) +
-                        e_gold_hi_base * (DIS_COPD_GOLD > 3)) * gold_dev
-    b_age     <- 1 + e_age_base * (AGE - 62)
+    b_gold    <- 1 + (e_gold_lo_rbase * (DIS_COPD_GOLD <= 3) +
+                        e_gold_hi_rbase * (DIS_COPD_GOLD > 3)) * gold_dev
+    b_age     <- 1 + e_age_rbase * (AGE - 62)
     # The source codes the smoking coefficient on the NON-current-smoker
     # level with current smoker as the reference, hence (1 - SMOKE).
-    b_smoke   <- 1 + e_nonsmoke_base * (1 - SMOKE)
+    b_smoke   <- 1 + e_nonsmoke_rbase * (1 - SMOKE)
     # The source codes the sex coefficient on the FEMALE level with male as
     # the reference; SEXF is 1 for a female subject.
-    b_sexf    <- 1 + e_sexf_base * SEXF
+    b_sexf    <- 1 + e_sexf_rbase * SEXF
 
     # ---- 2. Baseline FEV1 with exponential IIV -------------------------
-    base_i <- base * b_age * b_gold * b_smoke * b_sexf * exp(etabase)
+    base_i <- rbase * b_age * b_gold * b_smoke * b_sexf * exp(etarbase)
 
     # ---- 3. Disease progression (a DECLINE; subtracted below) ----------
     # A single GOLD-stage slope, no hockey stick, and ADDITIVE IIV.
@@ -229,7 +227,7 @@ Yang_2026_copd_fev1_ipd <- function() {
 
     # Power residual error whose magnitude carries its own log-normal IIV
     # (source control stream: 'W = F**THETA(9)*EXP(ETA(4))', 'Y = F + EPS(1)*W').
-    ruvScale <- powSd_FEV1 * exp(etapowSd_FEV1)
+    ruvScale <- powSd_fev1 * exp(etapowSd_fev1)
     FEV1 ~ pow(ruvScale, powExp_FEV1)
   })
 }

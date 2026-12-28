@@ -435,7 +435,7 @@ Thakre_2025_venetoclax <- function() {
     fdiff <- fixed(0.01); label("Impaired-differentiation factor of MDS stem cells fdiff (unitless)") # control stream 'IMPDIFF = 0.01 ; impaired differentiation of MDS stem cells (fixed)'
     fnorm <- fixed(0.1); label("Initial normal stem cells as a fraction of initial MDS stem cells (unitless)") # control stream 'FNORM = 0.1'; 'A04 = FNORM*A05'
     n_bm <- fixed(1000); label("Mononuclear cells in the bone marrow (10^9 cells)") # control stream 'A05 = (PERBLA/100)*1E12/1E9 ; ... assuming 10^12 mononuclear cells in BM'
-    vblood <- fixed(5); label("Blood volume (L)") # control stream 'VPB = 5 ;blood volume'
+    v_blood <- fixed(5); label("Blood volume (L)") # control stream 'VPB = 5 ;blood volume'
     hb_plt <- fixed(300); label("Healthy reference platelet count HBP (10^9/L)") # control stream 'HBP = 300*VPB'
     hb_anc <- fixed(5.15); label("Healthy reference neutrophil count HBN (10^9/L)") # control stream 'HBN = 5.15*VPB'
     hb_rbc <- fixed(5400); label("Healthy reference red blood cell count HBR (10^9/L)") # control stream 'HBR = 5400*VPB'
@@ -478,9 +478,9 @@ Thakre_2025_venetoclax <- function() {
     # are additive on the logit scale; the three counts are additive on the
     # log10 scale, converted to the natural-log SD of lnorm() by x log(10).
     addSd_bmblast <- sqrt(0.859); label("Additive residual SD of bone-marrow blasts on the logit scale (unitless)") # Table 2 'RUV BM blasts' = 0.859 (variance)
-    expSd_ANC <- sqrt(0.0914) * log(10); label("Log-scale residual SD of the neutrophil count (natural-log units)") # Table 2 'RUV neutrophils' = 0.0914 (variance, log10 scale)
-    expSd_PLT <- sqrt(0.0424) * log(10); label("Log-scale residual SD of the platelet count (natural-log units)") # Table 2 'RUV platelets' = 0.0424 (variance, log10 scale)
-    expSd_RBC <- sqrt(0.00202) * log(10); label("Log-scale residual SD of the red blood cell count (natural-log units)") # Table 2 'RUV RBCs' = 0.00202 (variance, log10 scale)
+    expSd_ANC <- sqrt(0.0914) * log(10); label("Log-scale residual SD of the neutrophil count; natural-log units (unitless)") # Table 2 'RUV neutrophils' = 0.0914 (variance, log10 scale)
+    expSd_PLT <- sqrt(0.0424) * log(10); label("Log-scale residual SD of the platelet count; natural-log units (unitless)") # Table 2 'RUV platelets' = 0.0424 (variance, log10 scale)
+    expSd_RBC <- sqrt(0.00202) * log(10); label("Log-scale residual SD of the red blood cell count; natural-log units (unitless)") # Table 2 'RUV RBCs' = 0.00202 (variance, log10 scale)
   })
 
   model({
@@ -543,9 +543,9 @@ Thakre_2025_venetoclax <- function() {
     # ---- Pre-treatment (diseased) steady state, 10^9 cells ----
     a0_hsc_mds <- BMBLAST_PCT / 100 * n_bm
     a0_hsc <- fnorm * a0_hsc_mds
-    a0_circ_anc <- NEUT * vblood
-    a0_circ_plt <- PLT_BASE * vblood
-    a0_circ_rbc <- RBC_BASE * 1000 * vblood
+    a0_circ_anc <- NEUT * v_blood
+    a0_circ_plt <- PLT_BASE * v_blood
+    a0_circ_rbc <- RBC_BASE * 1000 * v_blood
     fb0_anc <- (hb_anc / NEUT)^gamma_anc
     fb0_plt <- (hb_plt / PLT_BASE)^gamma
     fb0_rbc <- (hb_rbc / (RBC_BASE * 1000))^gamma
@@ -603,9 +603,9 @@ Thakre_2025_venetoclax <- function() {
     crowd <- ((hsc + hsc_mds + prol_anc + prol_plt + prol_rbc) /
       (a0_hsc + a0_hsc_mds + a0_prol_anc + a0_prol_plt + a0_prol_rbc))^gamma
     # Feedback of low circulating counts relative to the healthy reference.
-    fb_anc <- (hb_anc * vblood / circ_anc + 1e-6)^gamma_anc
-    fb_plt <- (hb_plt * vblood / circ_plt + 1e-6)^gamma
-    fb_rbc <- (hb_rbc * vblood / circ_rbc + 1e-6)^gamma
+    fb_anc <- (hb_anc * v_blood / circ_anc + 1e-6)^gamma_anc
+    fb_plt <- (hb_plt * v_blood / circ_plt + 1e-6)^gamma
+    fb_rbc <- (hb_rbc * v_blood / circ_rbc + 1e-6)^gamma
     kmat_tot <- kmat_plt * fb_plt + kmat_anc * fb_anc + kmat_rbc * fb_rbc
 
     d/dt(hsc) <- faza_stem^CONMED_AZACITIDINE * kprol_stem * hsc - kmat_tot * hsc -
@@ -639,9 +639,9 @@ Thakre_2025_venetoclax <- function() {
 
     # ---- Observations ----
     bmblast <- 100 * hsc_mds / n_bm # percent blasts in the bone marrow
-    ANC <- circ_anc / vblood # 10^9 cells/L
-    PLT <- circ_plt / vblood # 10^9 cells/L
-    RBC <- circ_rbc / 1000 / vblood # 10^12 cells/L
+    ANC <- circ_anc / v_blood # 10^9 cells/L
+    PLT <- circ_plt / v_blood # 10^9 cells/L
+    RBC <- circ_rbc / 1000 / v_blood # 10^12 cells/L
 
     Cc ~ add(addSd) + prop(propSd)
     # Source: LOGIT = LOG((PBLA+0.1)/(100.1-PBLA)), additive on that scale,

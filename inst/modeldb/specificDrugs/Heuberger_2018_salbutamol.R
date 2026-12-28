@@ -17,11 +17,14 @@ Heuberger_2018_salbutamol <- function() {
   )
   vignette <- "Heuberger_2018_salbutamol"
   units <- list(time = "h", dosing = "ug", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("ratio_cl_renal_hepatic")
+
   compartmentData <- list(
     depot = list(analyte = "salbutamol", units = "ug", specimen = "administration site", verified = FALSE),
     central = list(analyte = "salbutamol", units = "ug", specimen = "plasma", verified = FALSE),
@@ -109,7 +112,7 @@ Heuberger_2018_salbutamol <- function() {
     fr_kid    <- fixed(0.21);   label("Fraction of cardiac output to kidneys (unitless)")          # Methods: 21 % of CO flows through the kidneys.
     fr_bow    <- fixed(0.19);   label("Fraction of plasma entering Bowman's capsule (unitless)")   # Methods: 19 % of plasma enters renal capsule.
     fr_elim   <- fixed(0.008);  label("Fraction of glomerular filtrate becoming urine (unitless)") # Methods: 99.2 % is reabsorbed, 0.8 % leaves as urine.
-    cl_hep_r  <- fixed(5.35);   label("Ratio CL_renal_salbutamol / CL_hepatic_salbutamol (unitless)") # Supplement: CL_HEP_SA = CL_REN_SA / 5.35, where 5.35 = 64.2 / 12 is the ratio of total exposure (SAL / S-SAL) after IV admin per Morgan 1986.
+    ratio_cl_renal_hepatic  <- fixed(5.35);   label("Ratio CL_renal_salbutamol / CL_hepatic_salbutamol (unitless)") # Supplement: CL_HEP_SA = CL_REN_SA / 5.35, where 5.35 = 64.2 / 12 is the ratio of total exposure (SAL / S-SAL) after IV admin per Morgan 1986.
 
     # --- Allometric exponents (canonical, fixed).
     e_wt_cl  <- fixed(0.75);    label("Allometric exponent on CL and Q (unitless)")                # Supplement: (WT/70)^0.75 on CL_REN_SA, CL_REN_SM, Q3.
@@ -167,7 +170,7 @@ Heuberger_2018_salbutamol <- function() {
     # Hepatic clearance of salbutamol (parent -> S-SAL in circulation),
     # derived from the renal clearance by the AUC-ratio constant 5.35
     # (supplement Parameter definitions).
-    cl_hep   <- cl / cl_hep_r
+    cl_hep   <- cl / ratio_cl_renal_hepatic
 
     # Micro-constants.
     kel_sal       <- cl       / vc

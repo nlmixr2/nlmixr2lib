@@ -178,8 +178,8 @@ draw_wt   <- function(n) {
   pmin(pmax(rlnorm(n, meanlog = log(8.05), sdlog = sdlog_wt), 4), 14)
 }
 
-# Observation grid: coarse over the accumulation phase, dense over the
-# final dosing interval where the NCA is computed.
+# Observation grid: coarse over the dosing period, dense over the final
+# dosing interval where the NCA is computed.
 obs_times <- sort(unique(c(
   seq(0, t_last, by = 24),
   seq(t_last, t_end, by = 0.25)
@@ -194,16 +194,21 @@ make_arm <- function(label, mg_per_kg = NA_real_, flat_mg = NA_real_,
   ) |>
     mutate(amt_dose = if (is.na(flat_mg)) mg_per_kg * WT else flat_mg)
 
+  # The first dose carries ss = 1 / ii = tau, which puts each subject at its
+  # steady state from the start. omega^2 = 0.674 on CL/F puts the slowest
+  # draws' half-lives in the hundreds of hours, so 40 days of explicit dosing
+  # alone leaves them short of steady state in the final interval.
   doses <- subj |>
     tidyr::crossing(time = seq(0, t_last, by = tau)) |>
-    mutate(evid = 1L, cmt = "depot", amt = amt_dose)
+    mutate(evid = 1L, cmt = "depot", amt = amt_dose,
+           ss = as.integer(time == 0), ii = ifelse(time == 0, tau, 0))
 
   obs <- subj |>
     tidyr::crossing(time = obs_times) |>
-    mutate(evid = 0L, cmt = "central", amt = NA_real_)
+    mutate(evid = 0L, cmt = "central", amt = NA_real_, ss = 0L, ii = 0)
 
   bind_rows(doses, obs) |>
-    select(id, time, evid, cmt, amt, WT, treatment) |>
+    select(id, time, evid, cmt, amt, ss, ii, WT, treatment) |>
     arrange(id, time, desc(evid))
 }
 
@@ -666,9 +671,10 @@ tibble::tibble(
   (approximately 7.1 and 9.2 kg) are slightly narrower on the low side than
   the published IQR because the observed weight distribution is not exactly
   log-normal.
-- **Simulated dosing duration.** Subjects are dosed for 40 days so that
-  every subject, including those in the low-clearance tail, is at true
-  steady state before the NCA window. The observed TDM samples were drawn
+- **Simulated dosing duration.** Subjects are dosed for 40 days, starting
+  from a steady-state dose (`ss = 1`) so that every subject, including those
+  in the low-clearance tail, is at true steady state in the NCA window. The
+  observed TDM samples were drawn
   after a median of 9.5 days of therapy (IQR 5.00-17.75), which the paper
   treats as steady state.
 - **Covariates screened but not retained.** Age, albumin, estimated

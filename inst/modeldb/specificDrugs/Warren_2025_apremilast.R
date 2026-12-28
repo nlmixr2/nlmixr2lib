@@ -78,7 +78,7 @@ Warren_2025_apremilast <- function() {
     # published IC50/IC90 pair inverts exactly to the hillslope:
     #   hill = ln(9) / ln(IC90 / IC50) = ln(9) / ln(163000 nM / 881 nM) = 0.4209
     # so this value reproduces BOTH published potency anchors by construction.
-    lhill <- fixed(log(0.4209)); label("Hill coefficient of the whole-blood IL-13 inhibition curve (unitless); derived from the published IC50/IC90 pair, not printed in the paper")  # derived from Warren 2025 Table 2: IC50 = 881 nM, IC90 = 163 uM
+    lhill <- fixed(log(0.4209)); label("Hill coefficient of the whole-blood IL-13 inhibition curve; derived from the published IC50/IC90 pair, not printed in the paper (unitless)")  # derived from Warren 2025 Table 2: IC50 = 881 nM, IC90 = 163 uM
   })
 
   model({
@@ -108,6 +108,9 @@ Warren_2025_apremilast <- function() {
 
     # Sigmoidal Imax inhibition of LPS-stimulated whole-blood IL-13 production,
     # expressed as the fraction of the maximum achievable inhibition (0-1).
-    il13Inhibition <- imax * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    il13Inhibition <- imax * cc_pos^hill / (ec50^hill + cc_pos^hill)
   })
 }

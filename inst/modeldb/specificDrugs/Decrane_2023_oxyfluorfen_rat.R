@@ -20,6 +20,7 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     amount = "mg",
     weight = "kg"
   )
+  dosing <- "stomach"
 
   covariateData <- list(
     WT = list(
@@ -44,6 +45,8 @@ Decrane_2023_oxyfluorfen_rat <- function() {
       source_name = "BW"
     )
   )
+
+  paper_specific_parameters <- c("nf1")
 
   compartmentData <- list(
     # --- oxyfluorfen (chemical PBPK layer), amounts in mg ---
@@ -108,18 +111,18 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     # et al. (1997)'s rat TOTAL BLOOD volume fraction and the PBPK equations
     # use it as the volume of the well-mixed blood pool that supplies Cart.
     # Carried verbatim; see the vignette Errata.
-    fv_plasma          <- fixed(0.074)     ; label("Blood-pool volume, fraction of body weight (Table 1 'Plasma')")  # Table 1
-    fv_thyroid_total   <- fixed(0.00005)   ; label("Total thyroid volume, fraction of body weight")            # Table 1, Thyroid Total
-    fv_thyroid_blood   <- fixed(0.18)      ; label("Thyroid blood sub-compartment, fraction of TOTAL THYROID volume")  # Table 1, Thyroid Blood
-    fv_fat             <- fixed(0.070)     ; label("Fat volume, fraction of body weight")                      # Table 1
-    fv_muscle          <- fixed(0.4043)    ; label("Muscle volume, fraction of body weight")                   # Table 1
-    fv_skin            <- fixed(0.1903)    ; label("Skin volume, fraction of body weight")                     # Table 1
-    fv_liver           <- fixed(0.05)      ; label("Liver volume, fraction of body weight")                    # Table 1
-    fv_gut             <- fixed(0.026925)  ; label("GI-tract tissue volume, fraction of body weight")          # Table 1, GI tract
-    fv_kidney          <- fixed(0.0073)    ; label("Kidney volume, fraction of body weight")                   # Table 1
-    fv_brain           <- fixed(0.0057)    ; label("Brain volume, fraction of body weight")                    # Table 1
-    fv_slowly_perfused <- fixed(0.073)     ; label("Slowly-perfused tissue volume, fraction of body weight")   # Table 1 (footnote 2: assumed mainly bone)
-    fv_rapidly_perfused <- fixed(0.122)    ; label("Rapidly-perfused tissue volume, fraction of body weight")  # Table 1 (footnote 3: remaining body weight)
+    fvol_plasma          <- fixed(0.074)     ; label("Blood-pool volume, fraction of body weight; Table 1 'Plasma' (fraction)")  # Table 1
+    fvol_thyroid_total   <- fixed(0.00005)   ; label("Total thyroid volume, fraction of body weight (fraction)")            # Table 1, Thyroid Total
+    fvol_thyroid_blood   <- fixed(0.18)      ; label("Thyroid blood sub-compartment, fraction of TOTAL THYROID volume (fraction)")  # Table 1, Thyroid Blood
+    fvol_fat             <- fixed(0.070)     ; label("Fat volume, fraction of body weight (fraction)")                      # Table 1
+    fvol_muscle          <- fixed(0.4043)    ; label("Muscle volume, fraction of body weight (fraction)")                   # Table 1
+    fvol_skin            <- fixed(0.1903)    ; label("Skin volume, fraction of body weight (fraction)")                     # Table 1
+    fvol_liver           <- fixed(0.05)      ; label("Liver volume, fraction of body weight (fraction)")                    # Table 1
+    fvol_gut             <- fixed(0.026925)  ; label("GI-tract tissue volume, fraction of body weight (fraction)")          # Table 1, GI tract
+    fvol_kidney          <- fixed(0.0073)    ; label("Kidney volume, fraction of body weight (fraction)")                   # Table 1
+    fvol_brain           <- fixed(0.0057)    ; label("Brain volume, fraction of body weight (fraction)")                    # Table 1
+    fvol_slowly_perfused <- fixed(0.073)     ; label("Slowly-perfused tissue volume, fraction of body weight (fraction)")   # Table 1 (footnote 2: assumed mainly bone)
+    fvol_rapidly_perfused <- fixed(0.122)    ; label("Rapidly-perfused tissue volume, fraction of body weight (fraction)")  # Table 1 (footnote 3: remaining body weight)
 
     # Blood flows, fraction of cardiac output.
     # Table 1's "Liver 0.174" is the TOTAL hepatic venous outflow and equals
@@ -128,16 +131,16 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     # flows from the portal-vein and hepatic-artery rows, and the redundant
     # Table 1 "Liver" row is deliberately NOT declared here: an ini()
     # parameter that model() never references is a build-time error.
-    fq_thyroid         <- fixed(0.0027)    ; label("Thyroid blood flow, fraction of cardiac output")           # Table 1
-    fq_fat             <- fixed(0.070)     ; label("Fat blood flow, fraction of cardiac output")               # Table 1
-    fq_muscle          <- fixed(0.278)     ; label("Muscle blood flow, fraction of cardiac output")            # Table 1
-    fq_skin            <- fixed(0.058)     ; label("Skin blood flow, fraction of cardiac output")              # Table 1
-    fq_portal_vein     <- fixed(0.153)     ; label("Portal-vein blood flow, fraction of cardiac output")       # Table 1, Portal Vein
-    fq_hepatic_artery  <- fixed(0.021)     ; label("Hepatic-artery blood flow, fraction of cardiac output")    # Table 1, Hepatic Artery
-    fq_kidney          <- fixed(0.141)     ; label("Kidney blood flow, fraction of cardiac output")            # Table 1
-    fq_brain           <- fixed(0.020)     ; label("Brain blood flow, fraction of cardiac output")             # Table 1
-    fq_slowly_perfused <- fixed(0.0823)    ; label("Slowly-perfused tissue blood flow, fraction of cardiac output")   # Table 1
-    fq_rapidly_perfused <- fixed(0.3453)   ; label("Rapidly-perfused tissue blood flow, fraction of cardiac output")  # Table 1
+    fq_thyroid         <- fixed(0.0027)    ; label("Thyroid blood flow, fraction of cardiac output (fraction)")           # Table 1
+    fq_fat             <- fixed(0.070)     ; label("Fat blood flow, fraction of cardiac output (fraction)")               # Table 1
+    fq_muscle          <- fixed(0.278)     ; label("Muscle blood flow, fraction of cardiac output (fraction)")            # Table 1
+    fq_skin            <- fixed(0.058)     ; label("Skin blood flow, fraction of cardiac output (fraction)")              # Table 1
+    fq_portal_vein     <- fixed(0.153)     ; label("Portal-vein blood flow, fraction of cardiac output (fraction)")       # Table 1, Portal Vein
+    fq_hepatic_artery  <- fixed(0.021)     ; label("Hepatic-artery blood flow, fraction of cardiac output (fraction)")    # Table 1, Hepatic Artery
+    fq_kidney          <- fixed(0.141)     ; label("Kidney blood flow, fraction of cardiac output (fraction)")            # Table 1
+    fq_brain           <- fixed(0.020)     ; label("Brain blood flow, fraction of cardiac output (fraction)")             # Table 1
+    fq_slowly_perfused <- fixed(0.0823)    ; label("Slowly-perfused tissue blood flow, fraction of cardiac output (fraction)")   # Table 1
+    fq_rapidly_perfused <- fixed(0.3453)   ; label("Rapidly-perfused tissue blood flow, fraction of cardiac output (fraction)")  # Table 1
 
     # =====================================================================
     # Tissue:blood partition coefficients -- Table 3 (GastroPlus 9.8).
@@ -160,7 +163,7 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     # ESTIMATED parameters in the rat chemical model, so they are NOT
     # wrapped in fixed(). frac and GFR are literature/software values.
     # =====================================================================
-    pa_thyroid         <- 0.005            ; label("Thyroid blood-to-tissue permeability-area product (L/h)")  # Table 4, PAThy rat (footnote 5: fit to rat data)
+    ps_thyroid         <- 0.005            ; label("Thyroid blood-to-tissue permeability-area product (L/h)")  # Table 4, PAThy rat (footnote 5: fit to rat data)
     clr_coef           <- 1.275            ; label("Hepatic metabolic clearance allometric coefficient (L/h/kg^0.75)")  # Table 4, CLR rat = 1.275*(Avg.BW)^0.75 (footnote 5: fit to rat data)
     lka                <- log(0.00375)     ; label("Log first-order oral absorption rate constant from gut lumen (1/h)")  # Table 4, Ka rat = 0.00375 (footnote 5: fit to rat data)
     frac               <- fixed(0.08)      ; label("Fraction of oxyfluorfen unbound in blood (unitless)")      # Table 4, frac (footnote 2: GastroPlus 9.8)
@@ -270,19 +273,19 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     #    Table 1's "Thyroid Blood 0.18" is a fraction of the TOTAL thyroid
     #    volume (0.00005 of body weight), not of body weight.
     # -------------------------------------------------------------------
-    v_blood            <- fv_plasma           * WT
-    v_thyroid_total    <- fv_thyroid_total    * WT
-    v_thyroid_blood    <- fv_thyroid_blood    * v_thyroid_total
+    v_blood            <- fvol_plasma           * WT
+    v_thyroid_total    <- fvol_thyroid_total    * WT
+    v_thyroid_blood    <- fvol_thyroid_blood    * v_thyroid_total
     v_thyroid_tissue   <- v_thyroid_total - v_thyroid_blood
-    v_fat              <- fv_fat              * WT
-    v_muscle           <- fv_muscle           * WT
-    v_skin             <- fv_skin             * WT
-    v_liver            <- fv_liver            * WT
-    v_gut              <- fv_gut              * WT
-    v_kidney           <- fv_kidney           * WT
-    v_brain            <- fv_brain            * WT
-    v_slowly_perfused  <- fv_slowly_perfused  * WT
-    v_rapidly_perfused <- fv_rapidly_perfused * WT
+    v_fat              <- fvol_fat              * WT
+    v_muscle           <- fvol_muscle           * WT
+    v_skin             <- fvol_skin             * WT
+    v_liver            <- fvol_liver            * WT
+    v_gut              <- fvol_gut              * WT
+    v_kidney           <- fvol_kidney           * WT
+    v_brain            <- fvol_brain            * WT
+    v_slowly_perfused  <- fvol_slowly_perfused  * WT
+    v_rapidly_perfused <- fvol_rapidly_perfused * WT
 
     # -------------------------------------------------------------------
     # 3. Hepatic clearance and renal filtration (L/h).
@@ -354,8 +357,8 @@ Decrane_2023_oxyfluorfen_rat <- function() {
     # dAthyblood/dt  = Qthy*(Cart - Cthyblood) + PAthy*(Cthytissue/pcthy - Cthyblood)
     # dAthytissue/dt = -PAthy*(Cthytissue/pcthy - Cthyblood)
     d/dt(a_thyroid_blood)    <- q_thyroid * (c_art - c_thyroid_blood) +
-                                pa_thyroid * (cv_thyroid_tissue - c_thyroid_blood)
-    d/dt(a_thyroid_tissue)   <- -pa_thyroid * (cv_thyroid_tissue - c_thyroid_blood)
+                                ps_thyroid * (cv_thyroid_tissue - c_thyroid_blood)
+    d/dt(a_thyroid_tissue)   <- -ps_thyroid * (cv_thyroid_tissue - c_thyroid_blood)
 
     # Single well-mixed blood pool. This is the ONE chemical ODE the paper
     # does not print. It is reconstructed by mass-balance closure of the ten

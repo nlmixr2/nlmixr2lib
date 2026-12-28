@@ -108,13 +108,13 @@ make_events <- function(amt_mgkg, route = c("SC", "IP", "IV"),
   times <- seq(0, tmax, by = dt)
   route_ip <- as.integer(route == "IP")
   obs_Cc     <- data.frame(id = id, time = times, evid = 0, amt = 0,
-                           rate = NA_real_, cmt = "Cc",
+                           rate = NA_real_, cmt = "central", dvid = 1L,
                            ROUTE_IP = route_ip)
   obs_Cbrain <- data.frame(id = id, time = times, evid = 0, amt = 0,
-                           rate = NA_real_, cmt = "Cbrain",
+                           rate = NA_real_, cmt = "brain_extravascular", dvid = 2L,
                            ROUTE_IP = route_ip)
   obs_D2RO   <- data.frame(id = id, time = times, evid = 0, amt = 0,
-                           rate = NA_real_, cmt = "D2RO",
+                           rate = NA_real_, cmt = "effect", dvid = 3L,
                            ROUTE_IP = route_ip)
   dose <- data.frame(id = id, time = 0, evid = 1, amt = amt_mgkg,
                      rate = NA_real_, cmt = "central",

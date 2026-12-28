@@ -152,7 +152,7 @@ Thakkar_2017_amifampridine <- function() {
     # =====================================================================
     logitemax <- log(0.816 / (1 - 0.816)); label("Logit of fractional Emax (unitless)")     # Table 3 Final: Fractional Emax = 0.816 (RSE 16%); logit(0.816) = 1.4895
     lec50     <- log(29.8);                label("3,4-DAP EC50 for 3TUG response (ng/mL)")  # Table 3 Final: EC50 = 29.8 ng/mL (RSE 36%; 273 nM equivalent)
-    le0       <- log(18.2);                label("Baseline 3TUG in absence of drug (sec)")  # Table 3 Final: E0 = 18.2 sec (RSE 11.5%)
+    le0       <- log(18.2);                label("Baseline 3TUG in absence of drug (s)")  # Table 3 Final: E0 = 18.2 sec (RSE 11.5%)
 
     # =====================================================================
     # PD IIV - logit-scale variance for Emax (paper reports the variance

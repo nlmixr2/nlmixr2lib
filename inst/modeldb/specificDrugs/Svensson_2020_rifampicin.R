@@ -51,6 +51,8 @@ Svensson_2020_rifampicin <- function() {
   # IPRED2 = A(4) with no volume division ("The relation was coded without
   # actual mass transfer in the model", supplement, Pharmacokinetic model).
   # Same convention as Abdelgawad_2025_rifampicin.R.
+  paper_specific_parameters <- c("ldur")
+
   compartmentData <- list(
     depot = list(
       analyte = "rifampicin",
@@ -227,7 +229,7 @@ Svensson_2020_rifampicin <- function() {
     lntr <- log(4.23047)
     label("Number of absorption transit compartments (unitless)")                                          # Table E1 number of transit compartments 4.23 (14%); $THETA (0,4.23047,100) ; 6 NN
     logitfdepot <- logit(0.77584)
-    label("Prehepatic oral bioavailability (logit scale)")                                                 # Table E1 bioavailability 77.6% (4.4%); $THETA (0,0.77584,1) ; 7 Bioavailability; $PK PHI = LOG(TVBIO/(1-TVBIO)) + IOVF
+    label("Prehepatic oral bioavailability; logit scale (unitless)")                                                 # Table E1 bioavailability 77.6% (4.4%); $THETA (0,0.77584,1) ; 7 Bioavailability; $PK PHI = LOG(TVBIO/(1-TVBIO)) + IOVF
     e_occ2_clint_max <- 0.480062
     label("Fractional increase in CLint,max on the second PK occasion (autoinduction) (fraction)")         # Table E1 induction 47.9% (22%), footnote a 'factor change after day 4'; $THETA (0,0.480062) ; 8 Induction
     # One estimated theta shared by V and Vp (the control stream applies
@@ -244,16 +246,16 @@ Svensson_2020_rifampicin <- function() {
     # (DADT(4) = LOG(2)/HLCSF*(...)); converted to the canonical rate
     # constant ke0 = log(2) / 2.06319 h = 0.33596 1/h.
     lke0 <- log(log(2) / 2.06319)
-    label("Plasma-to-CSF equilibration rate constant ke0 (1/h); equivalent to a half-life of 2.06 h")      # Table E1 half-life distribution 2.07 h (20%); $THETA (0,2.06319) ; 12 HL equilibrium CSF
-    lppc <- log(0.0544996)
+    label("Plasma-to-CSF equilibration rate constant ke0; equivalent to a half-life of 2.06 h (1/h)")      # Table E1 half-life distribution 2.07 h (20%); $THETA (0,2.06319) ; 12 HL equilibrium CSF
+    lkp_csf <- log(0.0544996)
     label("CSF partition coefficient at the median CSF protein of 165 mg/dL (fraction)")                   # Table E1 penetration coefficient 5.46% (9.2%); $THETA (0,0.0544996,1) ; 13 Penetration coefficent CSF (read as THETA(14) in $PK)
-    e_csf_tpro_ppc <- 0.630943
+    e_csf_tpro_kp_csf <- 0.630943
     label("Slope of the CSF partition coefficient on the relative deviation of log10 CSF protein from log10(165 mg/dL) (unitless)")  # Table E1 effect of protein 63.1% (46%); $THETA (-1,0.630943,10) ; 14 Effect of CSFPROT on PC linear (read as THETA(15) in $PK)
 
     # ----- Fixed hepatic physiology and dosing constants (control stream) --
-    lqh <- fixed(log(50))
+    lq_liver <- fixed(log(50))
     label("Hepatic plasma flow QH at FFM 44.55 kg (L/h)")                                                  # supplement 'Hepatic plasma flow and liver volume were fixed to 50 L/h and 1 L'; $PK QH = 50*ALLMCL
-    lvh <- fixed(log(1))
+    lv_liver <- fixed(log(1))
     label("Liver volume VH at FFM 44.55 kg (L)")                                                           # supplement 'liver volume ... fixed to ... 1 L'; $PK VH = 1*ALLMV
     fub <- fixed(0.2)
     label("Fraction of rifampicin unbound in plasma, fu (unitless)")                                       # supplement 'Rifampin protein binding was assumed to be 20%'; $PK FU = 0.2 ; proportion free unbound
@@ -267,13 +269,13 @@ Svensson_2020_rifampicin <- function() {
     label("Allometric exponent of fat-free mass on CLint,max (unitless)")  # $PK TVCLINTB = THETA(1)*ALLMCL*...
     e_ffm_q <- fixed(0.75)
     label("Allometric exponent of fat-free mass on Q (unitless)")          # $PK TVQ = THETA(10)*ALLMCL
-    e_ffm_qh <- fixed(0.75)
+    e_ffm_q_liver <- fixed(0.75)
     label("Allometric exponent of fat-free mass on QH (unitless)")         # $PK QH = 50*ALLMCL
     e_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on V (unitless)")          # $PK TVV = THETA(3)*ALLMV
     e_ffm_vp <- fixed(1)
     label("Allometric exponent of fat-free mass on Vp (unitless)")         # $PK TVVP = THETA(11)*ALLMV
-    e_ffm_vh <- fixed(1)
+    e_ffm_v_liver <- fixed(1)
     label("Allometric exponent of fat-free mass on VH (unitless)")         # $PK VH = 1*ALLMV
 
     # =======================================================================
@@ -291,7 +293,7 @@ Svensson_2020_rifampicin <- function() {
     etaiov_logitfdepot_1 ~ 1.0329     # Table E1 IOV bioavailability 134% (11%); $OMEGA BLOCK(1) 1.0329 ; 7 IOV in F (logit scale)
     etaiov_logitfdepot_2 ~ fixed(1.0329)  # $OMEGA BLOCK(1) SAME
     etalq ~ 0.94784                   # Table E1 IIV intercompartmental clearance 126% (23%); $OMEGA 0.94784 ; 9 IIV in Q
-    etalppc ~ 0.124736                # Table E1 IIV penetration coefficient 36.3% (14%); $OMEGA 0.124736 ; 10 IIV in PC
+    etalkp_csf ~ 0.124736                # Table E1 IIV penetration coefficient 36.3% (14%); $OMEGA 0.124736 ; 10 IIV in PC
 
     # =======================================================================
     # Residual error: $SIGMA variances converted to SDs.
@@ -319,7 +321,7 @@ Svensson_2020_rifampicin <- function() {
     #     $PK: PC = THETA(14)*(1 + (LCSFPROT - LOG10(165))/LOG10(165)*THETA(15))
     #     with CSFPROT in mg/dL; CSF_TPRO is carried in g/L.
     csf_tpro_mgdl <- CSF_TPRO * 100
-    ppc_prot <- 1 + (log10(csf_tpro_mgdl) - log10(165)) / log10(165) * e_csf_tpro_ppc
+    ppc_prot <- 1 + (log10(csf_tpro_mgdl) - log10(165)) / log10(165) * e_csf_tpro_kp_csf
 
     # --- 4. Individual parameters. -----------------------------------------
     #     Autoinduction and the volume change switch on at OCC == 2:
@@ -334,20 +336,20 @@ Svensson_2020_rifampicin <- function() {
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
     fdepot <- expit(logitfdepot + iov_logitfdepot)
-    qh <- exp(lqh) * (FFM / 44.55)^e_ffm_qh
-    vh <- exp(lvh) * (FFM / 44.55)^e_ffm_vh
+    q_liver <- exp(lq_liver) * (FFM / 44.55)^e_ffm_q_liver
+    v_liver <- exp(lv_liver) * (FFM / 44.55)^e_ffm_v_liver
     ke0 <- exp(lke0)
-    ppc <- exp(lppc + etalppc) * ppc_prot
+    kp_csf <- exp(lkp_csf + etalkp_csf) * ppc_prot
 
     # --- 5. Well-stirred liver with saturable intrinsic clearance. ---------
     #     $DES: CH = A(2)/VH; CLINT = CLINTB*KM/(CH + KM);
     #           EH = CLINT*FU/(CLINT*FU + QH); CLH = EH*QH*EXP(IOVCL)
     #     The between-occasion eta scales only the eliminated flux CLH, not
     #     the (1 - EH) outflow to plasma, exactly as in the control stream.
-    c_liver <- liver / vh
+    c_liver <- liver / v_liver
     clint <- clint_max * km / (c_liver + km)
-    eh <- clint * fub / (clint * fub + qh)
-    clh <- eh * qh * exp(iov_cl)
+    eh <- clint * fub / (clint * fub + q_liver)
+    clh <- eh * q_liver * exp(iov_cl)
 
     # --- 6. ODE system, $DES DADT(1)-DADT(5). ------------------------------
     #     transit() is rxode2's implementation of the Savic 2007 analytical
@@ -356,14 +358,14 @@ Svensson_2020_rifampicin <- function() {
     #     KTR = (NN + 1)/MTT, L = Stirling approximation of log(NN!).
     #     Bioavailability enters as the third argument, exactly as BIO does.
     d/dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
-    d/dt(liver) <- ka * depot - qh * (1 - eh) / vh * liver + qh / vc * central - clh / vh * liver
-    d/dt(central) <- qh * (1 - eh) / vh * liver - qh / vc * central - q / vc * central + q / vp * peripheral1
+    d/dt(liver) <- ka * depot - q_liver * (1 - eh) / v_liver * liver + q_liver / vc * central - clh / v_liver * liver
+    d/dt(central) <- q_liver * (1 - eh) / v_liver * liver - q_liver / vc * central - q / vc * central + q / vp * peripheral1
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
 
     Cc <- central / vc
 
     # CSF concentration state, no mass transfer: DADT(4) = LOG(2)/HLCSF*(PC*A(3)/V - A(4)).
-    d/dt(csf) <- ke0 * (ppc * Cc - csf)
+    d/dt(csf) <- ke0 * (kp_csf * Cc - csf)
 
     # F1 = 0 in the control stream: the oral dose enters only through the
     # analytical transit input, never as a bolus into the depot.

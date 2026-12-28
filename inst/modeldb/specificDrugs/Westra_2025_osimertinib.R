@@ -125,7 +125,7 @@ Westra_2025_osimertinib <- function() {
     # applied to BOTH observed analytes through the one shared theta.
     # The two nlmixr2 endpoints therefore carry the same numeric value.
     propSd        <- 0.178; label("Proportional residual error on osimertinib (fraction)")                                     # Table 2 row 'Proportional error' = 0.178 (RSE 10.6%); Part SI $THETA 1
-    propSd_az5104 <- 0.178; label("Proportional residual error on AZ5104 (fraction; the same shared theta as osimertinib)")    # Table 2 row 'Proportional error' = 0.178; Part SI $ERROR uses one W for both compartments
+    propSd_az5104 <- 0.178; label("Proportional residual error on AZ5104; the same shared theta as osimertinib (fraction)")    # Table 2 row 'Proportional error' = 0.178; Part SI $ERROR uses one W for both compartments
   })
 
   model({

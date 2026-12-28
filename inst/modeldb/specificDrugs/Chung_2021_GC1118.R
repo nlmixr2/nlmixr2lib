@@ -113,7 +113,7 @@ Chung_2021_GC1118 <- function() {
     ld1 <- log(2.2); label("Duration of the zero-order IV input into central, D1 (h)") # Table 2 D1 = 2.2 h
     lksyn <- log(2390); label("EGFR production rate in the peripheral compartment, RB (pmol/h)") # Table 2 RB = 2390.0 pmol/h
     lcl_complex <- log(63.4); label("Clearance of EGFR and of the GC1118-EGFR complex, CLB = CLC (mL/h)") # Table 2 'CLB and CLC' = 63.4 mL/h
-    lkd <- fixed(log(0.16)); label("GC1118-EGFR equilibrium dissociation constant, KD (nM = pmol/mL)") # Table 2 KD = 0.16 nM, fixed (in vitro value, Methods ref 6)
+    lkd <- fixed(log(0.16)); label("GC1118-EGFR equilibrium dissociation constant, KD (nM)") # Table 2 KD = 0.16 nM, fixed (in vitro value, Methods ref 6)
     e_wt_cl <- 0.8; label("Power exponent of (WT/70) on CLA (unitless)") # Table 2 power term of standardized body weight on CLA = 0.8
 
     # IIV: full 9 x 9 block in the order of the control stream $OMEGA

@@ -128,7 +128,7 @@ Setiawan_2022_levofloxacin <- function() {
     lcl <- log(0.358)
     label("Intercept of the linear CL ~ eGFR relationship (L/h)") # Results: CL = (0.044*eGFR) + 0.358
     e_crcl_cl <- 0.044
-    label("eGFR slope on CL (L/h per mL/min/1.73 m^2)") # Results: CL = (0.044*eGFR) + 0.358
+    label("eGFR slope on CL (L/h/(mL/min/1.73 m^2))") # Results: CL = (0.044*eGFR) + 0.358
 
     # Volumes and intercompartmental clearance: Table 2 MEAN of the NPAG
     # distribution (the values quoted in the Abstract; same convention as the
@@ -165,9 +165,9 @@ Setiawan_2022_levofloxacin <- function() {
     # Carried as fixed(0) rather than invented -- see vignette Errata.
     # ------------------------------------------------------------------------
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction; 0 -- not reported in the source)")
+    label("Proportional residual SD; 0 -- not reported in the source (fraction)")
     addSd <- fixed(0)
-    label("Additive residual SD (mg/L; 0 -- not reported in the source)")
+    label("Additive residual SD; 0 -- not reported in the source (mg/L)")
   })
 
   model({

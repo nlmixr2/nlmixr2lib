@@ -71,7 +71,7 @@ Nguyen_2022_gepotidacin <- function() {
 
     # Paediatric maturation of clearance (Section 2.2.2 equation), constants
     # fixed from the paracetamol population PK model of the paper's ref 22.
-    pma_tm50 <- fixed(52.2); label("Postmenstrual age at 50% of mature clearance TM50 (weeks)") # Section 2.2.2: TM50 52.2 weeks, fixed
+    tmat50 <- fixed(52.2); label("Postmenstrual age at 50% of mature clearance TM50 (week)") # Section 2.2.2: TM50 52.2 weeks, fixed
     pma_hill <- fixed(3.43); label("Hill coefficient of the postmenstrual-age maturation of clearance (unitless)") # Section 2.2.2: Hill coefficient 3.43, fixed
 
     # IIV reported as CV%; converted with omega^2 = log(1 + CV^2).
@@ -91,7 +91,7 @@ Nguyen_2022_gepotidacin <- function() {
     # Postmenstrual age (weeks) from postnatal age (months), full-term birth
     # assumed: 30.4375 days per month / 7 days per week, plus 40 weeks.
     pma_wk <- PNA * 30.4375 / 7 + 40
-    fmat <- pma_wk^pma_hill / (pma_tm50^pma_hill + pma_wk^pma_hill)
+    fmat <- pma_wk^pma_hill / (tmat50^pma_hill + pma_wk^pma_hill)
     # The maturation function was applied only below 2 years of age.
     if (PNA >= 24) {
       fmat <- 1

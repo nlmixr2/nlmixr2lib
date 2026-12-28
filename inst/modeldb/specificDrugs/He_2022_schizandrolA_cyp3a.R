@@ -69,14 +69,15 @@ He_2022_schizandrolA_cyp3a <- function() {
   covariateData <- list(
     CP_SZA_UM = list(
       description = "Concentration of schizandrol A (SZA) in the incubation, supplied as a covariate. This is the quantity the source calls I, the inhibitor concentration, in the mechanism-based inactivation-rate expression. In this in-vitro model the column carries an incubation-buffer concentration rather than a plasma concentration, but the quantity and units (uM) are identical; same reuse rationale as CP_STA_UM in He_2021_schisantherinA_cyp3a.R.",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "TDI assay, pooled CYP3A (Methods 4.4): SZA at 0, 10, 16, 20, 25, 32 uM.",
         "TDI assay, CYP3A4 (Methods 4.4): SZA at 0, 10, 16, 20, 25, 32 uM; CYP3A5: 0, 10, 20, 30, 40, 50 uM.",
         "Held CONSTANT over the preincubation by the assay design (no depletion correction), so a static covariate value is the faithful encoding.",
-        "Set to 0 for the no-inhibitor control, at which kobs = 0 and enzyme_3a4 stays at 1 for all time."
+        "Set to 0 for the no-inhibitor control, at which kobs = 0 and enzyme_3a4 stays at 1 for all time.",
+        "Units: uM."
       ),
       source_name = "I (inhibitor concentration)"
     )
@@ -132,7 +133,7 @@ He_2022_schizandrolA_cyp3a <- function() {
     # model returns the deterministic published curve. Vignette Errata.
     # =====================================================================
     addSd <- fixed(0)
-    label("Additive residual SD of the relative CYP3A4 activity, ZERO because the source reports no residual-error model (fraction of control)")
+    label("Additive residual SD of the relative CYP3A4 activity, ZERO because the source reports no residual-error model; fraction of control (fraction)")
   })
 
   model({

@@ -99,10 +99,10 @@ Chen_2025_methotrexate_das28_mbma <- function() {
     # ============================================================
 
     emax <- -54.90
-    label("Maximum percentage change from baseline in DAS28 under MTX monotherapy (paper: Emax-DAS28). Negative because DAS28 decreases (improves) from baseline. Not log-transformed because the value is negative.")  # Chen 2025 Table 2, Emax-DAS28 = -54.90% (RSE 13%); bootstrap median -52.78, 95% CI -59.43 to -41.85
+    label("Maximum percentage change from baseline in DAS28 under MTX monotherapy (paper: Emax-DAS28). Negative because DAS28 decreases (improves) from baseline. Not log-transformed because the value is negative. (%)")  # Chen 2025 Table 2, Emax-DAS28 = -54.90% (RSE 13%); bootstrap median -52.78, 95% CI -59.43 to -41.85
 
     let50 <- log(20.60)
-    label("Log time to half-maximal effect (paper: ET50-DAS28). Back-transformed value 20.60 weeks. Fitted in log space here to keep ET50 positive; the paper reports the value on the linear scale.")  # Chen 2025 Table 2, ET50-DAS28 = 20.60 weeks (RSE 26%); bootstrap median 19.16, 95% CI 11.47-26.02
+    label("Log time to half-maximal effect (paper: ET50-DAS28). Back-transformed value 20.60 weeks. Fitted in log space here to keep ET50 positive; the paper reports the value on the linear scale. (week)")  # Chen 2025 Table 2, ET50-DAS28 = 20.60 weeks (RSE 26%); bootstrap median 19.16, 95% CI 11.47-26.02
 
     # ============================================================
     # Inter-study variability (ISV). Chen 2025 Methods: "Inter-study
@@ -158,7 +158,7 @@ Chen_2025_methotrexate_das28_mbma <- function() {
     # precedent.
     # ============================================================
     propSd <- 0.0367423
-    label("Proportional residual SD on the study-arm mean DAS28 percentage change (paper: epsilon-DAS28). Per-observation SD is propSd / sqrt(N_arm) per the Methods weighting W = 1/sqrt(N); the N weighting is applied downstream, not here.")  # Chen 2025 Table 2, epsilon-DAS28 = 0.00135 (RSE 93%, shrinkage 10%); NONMEM variance -> SD = sqrt(0.00135) = 0.0367423
+    label("Proportional residual SD on the study-arm mean DAS28 percentage change (paper: epsilon-DAS28). Per-observation SD is propSd / sqrt(N_arm) per the Methods weighting W = 1/sqrt(N); the N weighting is applied downstream, not here. (fraction)")  # Chen 2025 Table 2, epsilon-DAS28 = 0.00135 (RSE 93%, shrinkage 10%); NONMEM variance -> SD = sqrt(0.00135) = 0.0367423
   })
 
   model({

@@ -14,6 +14,7 @@ Zhang_2020_immunoglobulin <- function() {
   )
   vignette <- "vanderZeeuw_2026_immunoglobulin"
   units <- list(time = "day", dosing = "g", concentration = "g/L")
+  dosing <- c("depot", "central")
 
   covariateData <- list(
     WT = list(
@@ -25,6 +26,8 @@ Zhang_2020_immunoglobulin <- function() {
       source_name = "BW"
     )
   )
+
+  paper_specific_parameters <- c("bl_igg")
 
   compartmentData <- list(
     depot = list(analyte = "immunoglobulin G", units = "g", specimen = "administration site", verified = TRUE),

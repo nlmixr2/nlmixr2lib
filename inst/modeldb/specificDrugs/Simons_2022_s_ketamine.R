@@ -10,6 +10,7 @@ Simons_2022_s_ketamine <- function() {
   )
   vignette <- "Simons_2022_s_ketamine"
   units <- list(time = "min", dosing = "mg", concentration = "nmol/mL")
+  dosing <- c("depot", "central", "depot2")
 
   covariateData <- list(
     WT = list(
@@ -29,6 +30,8 @@ Simons_2022_s_ketamine <- function() {
       source_name = "OCC"
     )
   )
+
+  paper_specific_parameters <- c("lfdepot2")
 
   compartmentData <- list(
     depot = list(analyte = "S-ketamine", units = "mg", specimen = "administration site", verified = TRUE),

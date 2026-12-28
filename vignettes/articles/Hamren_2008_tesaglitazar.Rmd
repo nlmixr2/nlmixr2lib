@@ -63,7 +63,7 @@ below collects them in one place for review.
 | `lvp` (Vpt)                      | `log(5.1)` L            | Table 2 Vpt = 5.1 L (RSE 3.2%) at WT 80 kg            |
 | `lvmax_gluc` (metabolite Vmax)   | `log(0.188)` umol/h     | Table 2 Vmax = 0.188 umol/h (RSE 23%) at CRCL 76      |
 | `lkm_gluc` (metabolite Km)       | `log(0.041)` umol/L     | Table 2 Km = 0.041 umol/L (RSE 29%)                   |
-| `lcl_nonren_gluc` (CLnrm)        | `log(1.2)` L/h          | Table 2 CLnrm = 1.2 L/h (RSE 11%)                     |
+| `lcl_nonrenal_gluc` (CLnrm)        | `log(1.2)` L/h          | Table 2 CLnrm = 1.2 L/h (RSE 11%)                     |
 | `lkbm` (biliary)                 | `log(11.7)` 1/h         | Table 2 kbm = 11.7 1/h (RSE 5.9%)                     |
 | `lkicv` (interconversion)        | `log(0.79)` 1/h         | Table 2 kint = 0.79 1/h (RSE 7.3%); renamed to kicv   |
 | `lvc_gluc` (Vcm)                 | `log(8.5)` L            | Table 2 Vcm = 8.5 L (RSE 17%)                         |
@@ -78,7 +78,7 @@ below collects them in one place for review.
 | `etalvc` (CV%)                   | `0.1416` (39% CV)       | Table 2 parametric Vct 39% CV                         |
 | `etalvp` (CV%)                   | `0.0253` (16% CV)       | Table 2 parametric Vpt 16% CV                         |
 | `etalkm_gluc` (CV%)              | `0.1283` (37% CV)       | Table 2 parametric Km 37% CV                          |
-| `etalcl_nonren_gluc` (CV%)       | `0.2559` (54% CV)       | Table 2 parametric CLnrm 54% CV                       |
+| `etalcl_nonrenal_gluc` (CV%)       | `0.2559` (54% CV)       | Table 2 parametric CLnrm 54% CV                       |
 | `propSd` (plasma tesaglitazar)   | `0.097` (9.7%)          | Table 2 tesaglitazar plasma 9.7% (RSE 7.9%)           |
 | `propSd_urineTesa`               | `0.37` (37%)            | Table 2 tesaglitazar urine 37% (RSE 6.1%)             |
 | `propSd_gluc` (plasma metabolite)| `0.18` (18%)            | Table 2 metabolite plasma 18% (RSE 5.9%)              |
@@ -145,7 +145,7 @@ make_cohort <- function(row, n_per_cohort) {
     )
   obs <- tidyr::expand_grid(id = ids, time = obs_times) |>
     dplyr::mutate(
-      cmt = "Cc", amt = NA_real_, evid = 0L
+      cmt = "central", dvid = 1L, amt = NA_real_, evid = 0L
     )
   dplyr::bind_rows(doses, obs) |>
     dplyr::mutate(
@@ -188,7 +188,7 @@ mod_typical <- rxode2::zeroRe(mod)
 events_typical <- cohorts |>
   dplyr::mutate(id = dplyr::row_number()) |>
   tidyr::expand_grid(time = obs_times) |>
-  dplyr::mutate(cmt = "Cc", amt = NA_real_, evid = 0L) |>
+  dplyr::mutate(cmt = "central", dvid = 1L, amt = NA_real_, evid = 0L) |>
   dplyr::bind_rows(
     cohorts |>
       dplyr::mutate(id = dplyr::row_number()) |>

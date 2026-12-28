@@ -304,7 +304,7 @@ Storgaard_2026_tetrahydrocannabinol <- function() {
     lcl_met <- log(765)
     label("Apparent formation clearance of THC to 11-OH-THC, CLF/F (L/h)")            # Table 2: CLF/F 765 (bootstrap mean 696, 95% CI 378-1158)
 
-    lcl_nonmet <- log(162)
+    lcl_other <- log(162)
     label("Apparent clearance of THC through other pathways, CLO/F (L/h)")            # Table 2: CLO/F 162 (bootstrap mean 39.6, 95% CI 1.24-647). Poorly estimated -- see the Discussion caveat recorded in population$notes. Results 3.2 confirms the sum: 'Based on the estimated CLF/F and CLO/F, the total apparent clearance (CL/F) of THC could be calculated as the sum of the two and had a value of 927 L h-1' (765 + 162 = 927).
 
     lvc <- log(1669)
@@ -338,7 +338,7 @@ Storgaard_2026_tetrahydrocannabinol <- function() {
     # ------------------------------------------------------------------
     etalvc         ~ 0.169658   # Table 2 IIVV     43.0% CV (bootstrap 42.1, 95% CI 11.0-60.0; shrinkage 32%); omega^2 = log(1 + 0.430^2)
     etalcl_11oh    ~ 0.329753   # Table 2 IIVCLMET 62.5% CV (bootstrap 101,  95% CI 50.8-1383; shrinkage 10%); omega^2 = log(1 + 0.625^2)
-    etalcl_nonmet  ~ 1.197069   # Table 2 IIVCLO   152%  CV (bootstrap 206,  95% CI 80.9-1682; shrinkage 12%); omega^2 = log(1 + 1.52^2). The Discussion quotes the same quantity to one more digit as 152.3% ('With IOV and IIV parameters estimated at 40.2-152.3% (CV%)'); Table 2 is used, and the difference is immaterial (omega^2 1.19707 vs 1.19919).
+    etalcl_other  ~ 1.197069   # Table 2 IIVCLO   152%  CV (bootstrap 206,  95% CI 80.9-1682; shrinkage 12%); omega^2 = log(1 + 1.52^2). The Discussion quotes the same quantity to one more digit as 152.3% ('With IOV and IIV parameters estimated at 40.2-152.3% (CV%)'); Table 2 is used, and the difference is immaterial (omega^2 1.19707 vs 1.19919).
 
     # ------------------------------------------------------------------
     # Inter-occasion variability. Methods 2.2: 'each dosing of Sativex
@@ -381,10 +381,10 @@ Storgaard_2026_tetrahydrocannabinol <- function() {
     # following the idiom of Wu_2024_gfr_maturation.R.
     # ------------------------------------------------------------------
     expSd <- sqrt(0.447)
-    label("Log-normal (exponential) residual error for THC, SD on the log scale")     # Table 2: ERRTHC 0.447 (bootstrap mean 0.431, 95% CI 0.333-0.509); sqrt(0.447) = 0.6686, i.e. 75.1% CV by the paper's equation (3)
+    label("Log-normal (exponential) residual error for THC, SD on the log scale (unitless)")     # Table 2: ERRTHC 0.447 (bootstrap mean 0.431, 95% CI 0.333-0.509); sqrt(0.447) = 0.6686, i.e. 75.1% CV by the paper's equation (3)
 
     expSd_11oh <- sqrt(0.315)
-    label("Log-normal (exponential) residual error for 11-OH-THC, SD on the log scale") # Table 2: ERRTHC-OH 0.315 (bootstrap mean 0.299, 95% CI 0.224-0.355); sqrt(0.315) = 0.5612, i.e. 60.8% CV by the paper's equation (3)
+    label("Log-normal (exponential) residual error for 11-OH-THC, SD on the log scale (unitless)") # Table 2: ERRTHC-OH 0.315 (bootstrap mean 0.299, 95% CI 0.224-0.355); sqrt(0.315) = 0.5612, i.e. 60.8% CV by the paper's equation (3)
   })
 
   model({
@@ -403,7 +403,7 @@ Storgaard_2026_tetrahydrocannabinol <- function() {
     # only; VMET, QMET and V2MET carry neither.
     mtt        <- exp(lmtt       + iov_mtt)
     cl_met     <- exp(lcl_met    + iov_cl_met)
-    cl_nonmet  <- exp(lcl_nonmet + etalcl_nonmet)
+    cl_other  <- exp(lcl_other + etalcl_other)
     vc         <- exp(lvc        + etalvc)
 
     cl_11oh    <- exp(lcl_11oh   + etalcl_11oh)
@@ -429,7 +429,7 @@ Storgaard_2026_tetrahydrocannabinol <- function() {
 
     # THC leaves central by both elimination arms; their sum is the CL/F
     # of 927 L/h that Results 3.2 reports.
-    kel <- (cl_met + cl_nonmet) / vc
+    kel <- (cl_met + cl_other) / vc
 
     kel_11oh <- cl_11oh / vc_11oh
     k12_11oh <- q_11oh  / vc_11oh

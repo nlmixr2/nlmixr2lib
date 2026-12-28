@@ -59,7 +59,7 @@ Hallik_2020_dobutamine_lvo <- function() {
     e_wt_cl <- fixed(0.75); label("Allometric exponent of birth weight on CL (unitless)")  # Equation 1 literal exponent 0.75
     # Methods 2.3: PKPD models used 'the final linear PK structural model with
     # Hill coefficient and PMA50 fixed to values estimated from PK data (Table 2)'.
-    ltmat50 <- fixed(log(37.4)); label("Postmenstrual age at 50% of mature CL (weeks)")  # Table 2 'PMA 50 (weeks)' = 37.4, fixed per Methods 2.3
+    ltmat50 <- fixed(log(37.4)); label("Postmenstrual age at 50% of mature CL (week)")  # Table 2 'PMA 50 (weeks)' = 37.4, fixed per Methods 2.3
     lhill_mat <- fixed(log(2.67)); label("Hill coefficient of the CL maturation function (unitless)")  # Table 2 'Hill' = 2.67, fixed per Methods 2.3
     vc_eta_scale <- 1.33; label("Scale factor applied to the shared CL random effect on V (unitless)")  # Table 4 LVO row 'Shared BSV scale factor' = 1.33 (SE 0.490)
 

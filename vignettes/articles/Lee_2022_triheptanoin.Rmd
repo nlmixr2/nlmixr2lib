@@ -74,7 +74,7 @@ table collects them.
 | `lcl` (CL/F0, LC-FAOD) | 471 L/h | Table 3 |
 | `e_healthy_cl` | 584 / 471 | Table 3 (CL/F0 healthy = 584 L/h) |
 | `e_wt_cl` (Expo_CL) | 1.07 | Table 3 |
-| `lcl_time_max` (MAX) | 0.450 | Table 3 |
+| `cl_time_max` (MAX) | 0.450 | Table 3 |
 | `lcl_t50` (T50) | 86.7 h | Table 3 |
 | `lvc` (V/F0) | 5.56 L | Table 3 |
 | `e_wt_vc` (Expo_V) | 1.13 | Table 3 |

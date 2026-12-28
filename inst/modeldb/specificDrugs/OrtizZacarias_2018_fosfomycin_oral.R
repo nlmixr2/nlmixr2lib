@@ -61,7 +61,7 @@ OrtizZacarias_2018_fosfomycin_oral <- function() {
     lq <- log(15.36); label("Intercompartmental clearance Q (L/h)") # Table 1 Q = 15.36 L/h (90% CI 9.12-21.6)
 
     lka <- log(1.69); label("Absorption rate constant out of the GI depot, paper k12 (1/h)") # Table 1 k12 = 1.69 +/- 0.62 1/h (Segre et al.)
-    lkfec <- log(1.24)
+    lkfeces <- log(1.24)
     label("Competing first-order loss of unabsorbed drug out of the GI depot, paper k10 (1/h)") # Table 1 k10 = 1.24 +/- 0.55 1/h (Segre et al.)
     lktr <- log(0.34); label("Transit rate constant from the transit compartment into central, paper k23 (1/h)") # Table 1 k23 = 0.34 +/- 0.10 1/h (Segre et al.)
     lkbile <- log(0.50); label("Apparent biliary elimination rate constant out of central, paper kb (1/h)") # Table 1 kb = 0.50 +/- 0.18 1/h (Segre et al.)
@@ -69,7 +69,7 @@ OrtizZacarias_2018_fosfomycin_oral <- function() {
     # Covariate effect. Equation 5 is additive and mean-centered at
     # 103 mL/min, so the slope carries units of L/h per mL/min.
     e_crcl_cl <- 0.0141
-    label("Slope of the mean-centered linear CLCR effect on CL (L/h per mL/min)") # Table 1 row 'COV CLCR-CL' = 0.0141; Equation 5
+    label("Slope of the mean-centered linear CLCR effect on CL (L/h/(mL/min))") # Table 1 row 'COV CLCR-CL' = 0.0141; Equation 5
 
     # Inter-individual variability. Sect. 2.1: 'IIV was reported to be
     # log-normally distributed for CL, Vc, and Vp, and incorporated as such
@@ -87,7 +87,7 @@ OrtizZacarias_2018_fosfomycin_oral <- function() {
     # and 3) are built from parameter uncertainty and IIV alone. Encoded as
     # fixed(0) rather than invented, per the library's unreported-RUV policy.
     addSd <- fixed(0)
-    label("Additive residual SD on Cc (mg/L); no residual-error model is reported by the source") # Sect. 2.3-2.4: simulation only, no estimation step
+    label("Additive residual SD on Cc; no residual-error model is reported by the source (mg/L)") # Sect. 2.3-2.4: simulation only, no estimation step
   })
 
   model({
@@ -99,7 +99,7 @@ OrtizZacarias_2018_fosfomycin_oral <- function() {
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
     ka <- exp(lka)
-    kfec <- exp(lkfec)
+    kfeces <- exp(lkfeces)
     ktr <- exp(lktr)
     kbile <- exp(lkbile)
 
@@ -113,7 +113,7 @@ OrtizZacarias_2018_fosfomycin_oral <- function() {
     # the dose input itself -- the dose lands in the depot and the depot then
     # drains by the two competing routes ka and kfec, so the bioavailable
     # fraction is ka / (ka + kfec) = 1.69 / 2.93 = 0.577.
-    d/dt(depot) <- -(ka + kfec) * depot
+    d/dt(depot) <- -(ka + kfeces) * depot
     d/dt(transit1) <- ka * depot - ktr * transit1
     d/dt(central) <- ktr * transit1 - kel * central - kbile * central -
       k12 * central + k21 * peripheral1

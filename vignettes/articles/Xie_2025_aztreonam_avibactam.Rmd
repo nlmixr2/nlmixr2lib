@@ -135,11 +135,10 @@ base_cov <- function(...) {
 }
 
 # Solve helper: doses cover the whole observation window, and observation rows
-# carry cmt = the OBSERVABLE name. This model declares two endpoints (Cc and
-# Cc_avi), so rxode2 maps them to modelled compartments 5 and 6 and REQUIRES the
-# observable name on observation rows; cmt = "central" errors with
-# "'dvid'->'cmt' ... on a undefined compartment". The four ODE states keep slots
-# 1-4, so no slot renumbering occurs. See the Errata.
+# sit on the ODE state each endpoint is computed from, with dvid naming the
+# endpoint in the order of the model's `~` lines (1 = Cc on `central`,
+# 2 = Cc_avi on `central_avi`). This model declares two endpoints, so the dvid
+# is required; without it rxSolve cannot tell which endpoint a row observes.
 solve_regimen <- function(model, cov, atm, avi, ii, t_start, t_end, by = 0.1) {
   dose_times <- seq(0, t_end - ii, by = ii)
   dose <- bind_rows(
@@ -150,9 +149,9 @@ solve_regimen <- function(model, cov, atm, avi, ii, t_start, t_end, by = 0.1) {
   )
   obs <- bind_rows(
     tidyr::expand_grid(cov, time = seq(t_start, t_end, by = by)) |>
-      mutate(amt = NA_real_, cmt = "Cc",     evid = 0L, dur = NA_real_),
+      mutate(amt = NA_real_, cmt = "central",     dvid = 1L, evid = 0L, dur = NA_real_),
     tidyr::expand_grid(cov, time = seq(t_start, t_end, by = by)) |>
-      mutate(amt = NA_real_, cmt = "Cc_avi", evid = 0L, dur = NA_real_)
+      mutate(amt = NA_real_, cmt = "central_avi", dvid = 2L, evid = 0L, dur = NA_real_)
   )
   ev <- bind_rows(dose, obs) |> arrange(id, time, desc(evid))
   out <- rxode2::rxSolve(model, ev,
@@ -187,7 +186,7 @@ interpretable as the typical values *at* nCrCL = 80.
 eps   <- 1e-6
 hinge <- lapply(c(80 - eps, 80, 80 + eps), function(cr) {
   s <- rxode2::rxSolve(typ, cbind(base_cov(CRCL = cr), id = 1L) |>
-                         mutate(time = 0, amt = 0, evid = 0L, cmt = "Cc"),
+                         mutate(time = 0, amt = 0, evid = 0L, cmt = "central", dvid = 1L),
                        returnType = "data.frame")
   c(cl = s$cl[1], cl_avi = s$cl_avi[1])
 })
@@ -661,12 +660,12 @@ paper, whose dose-selection simulations were all run in cIAI patients as the
 most conservative case. `STUDY_CIAI_PH2` is zero everywhere, as it is for every
 aztreonam-avibactam subject.
 
-**Observation rows use the observable name in `cmt`.** This model declares two
-endpoints, so rxode2 maps `Cc` and `Cc_avi` to modelled compartments 5 and 6 and
-requires those names on observation records; `cmt = "central"` fails with
-`'dvid'->'cmt' ... on a undefined compartment` regardless of `useLinCmt`. The
-four ODE states retain slots 1-4, so this does not trigger the slot-renumbering
-problem that the same syntax causes in single-endpoint models.
+**Observation rows name an ODE state plus a `dvid`.** This model declares two
+endpoints, so observation records sit on the ODE state each endpoint is
+computed from (`central` for `Cc`, `central_avi` for `Cc_avi`) with `dvid` 1 or
+2 in the order of the model's `~` lines. A state `cmt` without a `dvid` fails
+with `'dvid'->'cmt' ... on a undefined compartment`, because rxSolve cannot tell
+which endpoint the row observes.
 
 **Free concentrations use fixed unbound fractions.** The 0.616 (aztreonam) and
 0.92 (avibactam) unbound fractions are conversion constants applied downstream

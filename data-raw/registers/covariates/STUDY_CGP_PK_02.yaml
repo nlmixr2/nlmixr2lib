@@ -1,0 +1,35 @@
+names:
+- STUDY_CGP_PK_02
+- STUDY_CGP_MD_01
+- STUDY_ATOGEPANT_PHASE3
+type: binary
+scope: specific
+units: (binary)
+description: Mutually exclusive per-record study indicators selecting among the four
+  study-specific proportional residual error magnitudes of the Schlachter 2026 atogepant
+  Phase 3 Model. `STUDY_CGP_PK_02` = the 40-subject phase 1 single-dose itraconazole
+  DDI study, the only contributing study providing both plasma and dried-blood-sample
+  concentrations. `STUDY_CGP_MD_01` = the 463-subject phase 2b/3 dose-ranging efficacy
+  study in patients with episodic migraine, which contributed 1431 sparsely sampled
+  dried-blood-sample observations. `STUDY_ATOGEPANT_PHASE3` = either pivotal phase
+  3 study, ADVANCE (3101-301-002, episodic migraine, in the development dataset) or
+  PROGRESS (3101-303-002, chronic migraine, in the external-validation dataset); one
+  indicator covers both because the source reports a single shared estimate for them.
+  When all three are 0 the record falls in the reference stratum, "all phase 1 studies
+  except CGP-PK-02".
+reference_category: 0 for all three (any phase 1 study other than CGP-PK-02).
+source_aliases:
+- alias: Study
+  note: '`Study` -- the Schlachter 2026 Table 2 residual-error rows "sigma prop",
+    "sigma prop (study CGP-PK-02)", "sigma prop (study CGP-MD-01)" and "sigma prop
+    (ADVANCE and PROGRESS studies)".'
+  from: bullet
+example_models: Schlachter_2026_atogepant.R
+notes: Auto-approved members of the `STUDY_<id>` family, on the [[STUDY_EDELWEISS]]
+  and [[STUDY_POSA_PHASE3]] precedents. `STUDY_ATOGEPANT_PHASE3` is named for the
+  drug plus phase rather than for either trial acronym precisely because it spans
+  two trials; had the source reported separate estimates, `STUDY_ADVANCE` and `STUDY_PROGRESS`
+  would have been the right pair.
+gloss: canonical for the three non-reference residual-error study strata of the atogepant
+  population PK analysis
+section: Molecule-level physicochemical / developability attributes

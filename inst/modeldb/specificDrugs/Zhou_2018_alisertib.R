@@ -311,7 +311,7 @@ Zhou_2018_alisertib <- function() {
     # therefore 1 - 0.341 = 0.659, and 1/0.659 = 1.517 reproduces the
     # '51.7 percent (95 percent CI 36.5, 70.1) higher F' quoted in
     # Results.
-    e_region_eastasia_f <- -0.341; label("Fractional change in CL/F, V1/F, Q/F and V2/F for enrolment in East Asia versus the West (unitless); a negative value is higher relative bioavailability")  # Table 5, RGNF 0.341, SE 11 percent, sign from the Table 5 footnote and Supplementary Table S1
+    e_region_eastasia_f <- -0.341; label("Fractional change in CL/F, V1/F, Q/F and V2/F for enrolment in East Asia versus the West; a negative value is higher relative bioavailability (unitless)")  # Table 5, RGNF 0.341, SE 11 percent, sign from the Table 5 footnote and Supplementary Table S1
     e_bsa_vc <- 0.899; label("Power exponent for body surface area on the apparent central volume V1/F (unitless)")  # Table 5, BSAV1 0.899, SE 26.3 percent
 
     # ----- Between-subject variability -----
@@ -336,7 +336,7 @@ Zhou_2018_alisertib <- function() {
     # proportional; it is kept here at its reported value of zero so
     # the declared structure is not silently lost.
     propSd <- 0.491; label("Proportional residual error (fraction)")  # Table 5, CCV 0.491, SE 3.5 percent
-    addSd <- fixed(0); label("Additive residual error (nmol/L); driven to zero by the SAEM algorithm, per the Table 5 footnote")  # Table 5, ADD 0
+    addSd <- fixed(0); label("Additive residual error; driven to zero by the SAEM algorithm, per the Table 5 footnote (nmol/L)")  # Table 5, ADD 0
   })
 
   model({

@@ -57,12 +57,12 @@ Li_2023_RC88_mouse <- function() {
     # keep RC88 in serum for the 240 h of Figure 3a; read as a concentration
     # rate (amount rate Vmax*V1) RC88 is eliminated within a day. See the
     # vignette's Assumptions and deviations section.
-    lvmax <- log(1.73); label("Maximum Michaelis-Menten elimination rate Vmax (ug/h/kg; Table 2 prints ug/mL/h)") # Table 2: Vmax = 1.73 (131%)
+    lvmax <- log(1.73); label("Maximum Michaelis-Menten elimination rate Vmax; Table 2 prints ug/mL/h (ug/h/kg)") # Table 2: Vmax = 1.73 (131%)
 
     # Li 2023 reports neither interindividual nor residual variability for
     # this fit (Phoenix NLME, FOCE-ELS). Carried as fixed(0) so the model
     # simulates the published typical-value profile.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported in the source)")
+    propSd <- fixed(0); label("Proportional residual error; not reported in the source (fraction)")
   })
   model({
     cl <- exp(lcl)

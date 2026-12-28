@@ -33,6 +33,7 @@ Marcantonio_2022_amivantamab <- function() {
     dosing = "Amivantamab dose amount into Ab_00_c (IV bolus) in nmol; MW = 150000 Da so 1050 mg = 7000 nmol.",
     concentration = "Free amivantamab plasma concentration Cc = Ab_00_c / Vc in nM; central Vc = 3 L, peripheral Vp = 13 L."
   )
+  dosing <- c("depot", "Ab_00_c")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -83,62 +84,62 @@ Marcantonio_2022_amivantamab <- function() {
   )
 
   ini({
-    lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption placeholder rate constant (1/day; unused for IV dosing)")     # Assess default
-    lkclearAb <- fixed(log(log(2) / 11));          label("First-order amivantamab elimination rate constant (1/day; from t1/2 = 11 days)")        # Marcantonio 2022 Table 4 Amivantamab Half-Life (Rybrevant USPI)
+    lka       <- fixed(log(log(2) / 2.5));         label("First-order SC absorption placeholder rate constant; unused for IV dosing (1/day)")     # Assess default
+    lkclear_ab <- fixed(log(log(2) / 11));          label("First-order amivantamab elimination rate constant; from t1/2 = 11 days (1/day)")        # Marcantonio 2022 Table 4 Amivantamab Half-Life (Rybrevant USPI)
     kd_t1     <- fixed(1.4);                       label("Amivantamab-EGFR equilibrium dissociation constant (nM)")                                # Marcantonio 2022 Table 4 Amivantamab KD for EGFR (Jarantow 2015)
     kd_t2     <- fixed(0.04);                      label("Amivantamab-cMet equilibrium dissociation constant (nM)")                                # Marcantonio 2022 Table 4 Amivantamab KD for c-Met (Jarantow 2015)
 
-    R1_conc_c <- fixed(0.0152);                    label("EGFR receptor concentration in central compartment (nM)")                                # Marcantonio 2022 Table 3 EGFR expression central (bottom-up)
-    R1_conc_p <- fixed(1.13);                      label("EGFR receptor concentration in peripheral compartment (nM)")                             # Marcantonio 2022 Table 3 EGFR expression peripheral (bottom-up)
-    R2_conc_c <- fixed(0.011);                     label("c-Met receptor concentration in central compartment (nM)")                               # Marcantonio 2022 Table 3 Met expression central (bottom-up)
-    R2_conc_p <- fixed(0.45);                      label("c-Met receptor concentration in peripheral compartment (nM)")                            # Marcantonio 2022 Table 3 Met expression peripheral (bottom-up)
-    S2_conc_c <- fixed(5.9);                       label("Soluble c-Met concentration in central compartment (nM)")                                # Marcantonio 2022 Table 3 soluble Met concentration (Rosen 2017, Gao 2016)
-    S2_conc_p <- fixed(5.9);                       label("Soluble c-Met concentration in peripheral compartment (nM)")                             # Marcantonio 2022 Table 3 (assumed equal to central)
+    r1_conc_c <- fixed(0.0152);                    label("EGFR receptor concentration in central compartment (nM)")                                # Marcantonio 2022 Table 3 EGFR expression central (bottom-up)
+    r1_conc_p <- fixed(1.13);                      label("EGFR receptor concentration in peripheral compartment (nM)")                             # Marcantonio 2022 Table 3 EGFR expression peripheral (bottom-up)
+    r2_conc_c <- fixed(0.011);                     label("c-Met receptor concentration in central compartment (nM)")                               # Marcantonio 2022 Table 3 Met expression central (bottom-up)
+    r2_conc_p <- fixed(0.45);                      label("c-Met receptor concentration in peripheral compartment (nM)")                            # Marcantonio 2022 Table 3 Met expression peripheral (bottom-up)
+    s2_conc_c <- fixed(5.9);                       label("Soluble c-Met concentration in central compartment (nM)")                                # Marcantonio 2022 Table 3 soluble Met concentration (Rosen 2017, Gao 2016)
+    s2_conc_p <- fixed(5.9);                       label("Soluble c-Met concentration in peripheral compartment (nM)")                             # Marcantonio 2022 Table 3 (assumed equal to central)
 
-    lkclearR1 <- fixed(log(log(2) / (5 / 24)));    label("First-order EGFR membrane elimination rate constant (1/day; from t1/2 = 5 hr)")          # Marcantonio 2022 Table 3 EGFR receptor half-life (Sigismund 2008)
-    lkclearR2 <- fixed(log(log(2) / (4 / 24)));    label("First-order c-Met membrane elimination rate constant (1/day; from t1/2 = 4 hr)")        # Marcantonio 2022 Table 3 Met receptor half-life (Li 2008, DaSilva 2020)
-    lkclearS2 <- fixed(log(log(2) / (48 / 24)));   label("First-order soluble c-Met elimination rate constant (1/day; from t1/2 = 48 hr)")         # Marcantonio 2022 Table 3 soluble Met half-life (Li 2017 protein MW estimate)
+    lkclear_r1 <- fixed(log(log(2) / (5 / 24)));    label("First-order EGFR membrane elimination rate constant; from t1/2 = 5 hr (1/day)")          # Marcantonio 2022 Table 3 EGFR receptor half-life (Sigismund 2008)
+    lkclear_r2 <- fixed(log(log(2) / (4 / 24)));    label("First-order c-Met membrane elimination rate constant; from t1/2 = 4 hr (1/day)")        # Marcantonio 2022 Table 3 Met receptor half-life (Li 2008, DaSilva 2020)
+    lkclear_s2 <- fixed(log(log(2) / (48 / 24)));   label("First-order soluble c-Met elimination rate constant; from t1/2 = 48 hr (1/day)")         # Marcantonio 2022 Table 3 soluble Met half-life (Li 2017 protein MW estimate)
 
-    Vc          <- fixed(3);                       label("Central compartment volume (L)")                                                          # Marcantonio 2022 Table 3
-    Vp          <- fixed(13);                      label("Peripheral compartment volume (L)")                                                       # Marcantonio 2022 Table 3
-    Tdist_Ab_hr <- fixed(35);                      label("Drug distribution half-life to peripheral (hr)")                                          # Marcantonio 2022 Table 4 (Betts 2018)
-    Pdist_Ab    <- fixed(0.190625);                label("Drug partition coefficient (unitless)")                                                    # Marcantonio 2022 Table 4 (Betts 2018)
-    Tdist_S2_hr <- fixed(30);                      label("Soluble c-Met distribution half-life to peripheral (hr)")                                  # Marcantonio 2022 JSON default
+    vc          <- fixed(3);                       label("Central compartment volume (L)")                                                          # Marcantonio 2022 Table 3
+    vp          <- fixed(13);                      label("Peripheral compartment volume (L)")                                                       # Marcantonio 2022 Table 3
+    tdist_ab_hr <- fixed(35);                      label("Drug distribution half-life to peripheral (h)")                                          # Marcantonio 2022 Table 4 (Betts 2018)
+    pdist_ab    <- fixed(0.190625);                label("Drug partition coefficient (unitless)")                                                    # Marcantonio 2022 Table 4 (Betts 2018)
+    tdist_s2_hr <- fixed(30);                      label("Soluble c-Met distribution half-life to peripheral (h)")                                  # Marcantonio 2022 JSON default
 
     kon         <- fixed(0.001 * 86400);           label("Bimolecular association rate constant (L/nmol/day)")                                      # Assess default
 
-    propSd    <- fixed(0.01);                      label("Placeholder proportional residual error on Cc (not paper-derived)")                      # Placeholder
+    propSd    <- fixed(0.01);                      label("Placeholder proportional residual error on Cc; not paper-derived (fraction)")                      # Placeholder
   })
 
   model({
     ka         <- exp(lka)
-    kclearAb   <- exp(lkclearAb)
-    kclearR1   <- exp(lkclearR1)
-    kclearR2   <- exp(lkclearR2)
-    kclearS2   <- exp(lkclearS2)
+    kclearAb   <- exp(lkclear_ab)
+    kclearR1   <- exp(lkclear_r1)
+    kclearR2   <- exp(lkclear_r2)
+    kclearS2   <- exp(lkclear_s2)
 
     koff_T1    <- kon * kd_t1
     koff_T2    <- kon * kd_t2
 
     # Drug distribution
-    Tdist_Ab_d <- Tdist_Ab_hr / 24
-    kout_Ab    <- (log(2) / Tdist_Ab_d) * Pdist_Ab / (Pdist_Ab + Vc / Vp)
-    kin_Ab     <- (log(2) / Tdist_Ab_d) / (1 + Pdist_Ab * Vp / Vc)
+    Tdist_Ab_d <- tdist_ab_hr / 24
+    kout_Ab    <- (log(2) / Tdist_Ab_d) * pdist_ab / (pdist_ab + vc / vp)
+    kin_Ab     <- (log(2) / Tdist_Ab_d) / (1 + pdist_ab * vp / vc)
 
     # Soluble c-Met distribution (Pdist_S2 = 1 since S2 is at 5.9 nM in both compartments)
-    Tdist_S2_d <- Tdist_S2_hr / 24
+    Tdist_S2_d <- tdist_s2_hr / 24
     QS2        <- log(2) / Tdist_S2_d
-    Pdist_S2   <- S2_conc_p / (S2_conc_c + 1e-16)
-    kout_S2    <- QS2 * Pdist_S2 / (Pdist_S2 + Vc / Vp)
-    kin_S2     <- QS2 / (1 + Pdist_S2 * Vp / Vc)
+    Pdist_S2   <- s2_conc_p / (s2_conc_c + 1e-16)
+    kout_S2    <- QS2 * Pdist_S2 / (Pdist_S2 + vc / vp)
+    kin_S2     <- QS2 / (1 + Pdist_S2 * vp / vc)
 
     # Baseline steady-state amounts
-    total_R1_c <- R1_conc_c * Vc
-    total_R1_p <- R1_conc_p * Vp
-    total_R2_c <- R2_conc_c * Vc
-    total_R2_p <- R2_conc_p * Vp
-    S2_0_c     <- S2_conc_c * Vc
-    S2_0_p     <- S2_conc_p * Vp
+    total_R1_c <- r1_conc_c * vc
+    total_R1_p <- r1_conc_p * vp
+    total_R2_c <- r2_conc_c * vc
+    total_R2_p <- r2_conc_p * vp
+    S2_0_c     <- s2_conc_c * vc
+    S2_0_p     <- s2_conc_p * vp
 
     # Shedding rates (soluble c-Met arises from R2 shedding at SS)
     kshed_R2_c <- kclearS2 * S2_0_c / total_R2_c
@@ -152,93 +153,93 @@ Marcantonio_2022_amivantamab <- function() {
 
     # ---------- CENTRAL COMPARTMENT ----------
     d/dt(R1_c) <-  ksynth_R1_c - kclearR1 * R1_c -
-                    kon * R1_c * Ab_00_c / Vc + koff_T1 * Ab_R1_c -
-                    kon * R1_c * Ab_R2_c / Vc + koff_T1 * Ab_R1R2_c -
-                    kon * R1_c * Ab_S2_c / Vc + koff_T1 * Ab_R1S2_c +
+                    kon * R1_c * Ab_00_c / vc + koff_T1 * Ab_R1_c -
+                    kon * R1_c * Ab_R2_c / vc + koff_T1 * Ab_R1R2_c -
+                    kon * R1_c * Ab_S2_c / vc + koff_T1 * Ab_R1S2_c +
                     kclearR2 * Ab_R1R2_c
 
     d/dt(R2_c) <-  ksynth_R2_c - kclearR2 * R2_c - kshed_R2_c * R2_c -
-                    kon * R2_c * Ab_00_c / Vc + koff_T2 * Ab_R2_c -
-                    kon * R2_c * Ab_R1_c / Vc + koff_T2 * Ab_R1R2_c +
+                    kon * R2_c * Ab_00_c / vc + koff_T2 * Ab_R2_c -
+                    kon * R2_c * Ab_R1_c / vc + koff_T2 * Ab_R1R2_c +
                     kclearR1 * Ab_R1R2_c
 
     d/dt(S2_c) <-  kshed_R2_c * R2_c - kclearS2 * S2_c -
                     kout_S2 * S2_c + kin_S2 * S2_p -
-                    kon * S2_c * Ab_00_c / Vc + koff_T2 * Ab_S2_c -
-                    kon * S2_c * Ab_R1_c / Vc + koff_T2 * Ab_R1S2_c
+                    kon * S2_c * Ab_00_c / vc + koff_T2 * Ab_S2_c -
+                    kon * S2_c * Ab_R1_c / vc + koff_T2 * Ab_R1S2_c
 
     d/dt(Ab_00_c) <-  ka * depot -
                        kclearAb * Ab_00_c -
                        kout_Ab * Ab_00_c + kin_Ab * Ab_00_p -
-                       kon * R1_c * Ab_00_c / Vc + koff_T1 * Ab_R1_c -
-                       kon * R2_c * Ab_00_c / Vc + koff_T2 * Ab_R2_c -
-                       kon * S2_c * Ab_00_c / Vc + koff_T2 * Ab_S2_c
+                       kon * R1_c * Ab_00_c / vc + koff_T1 * Ab_R1_c -
+                       kon * R2_c * Ab_00_c / vc + koff_T2 * Ab_R2_c -
+                       kon * S2_c * Ab_00_c / vc + koff_T2 * Ab_S2_c
 
-    d/dt(Ab_R1_c) <-  kon * R1_c * Ab_00_c / Vc - koff_T1 * Ab_R1_c -
+    d/dt(Ab_R1_c) <-  kon * R1_c * Ab_00_c / vc - koff_T1 * Ab_R1_c -
                        kclearR1 * Ab_R1_c -
-                       kon * R2_c * Ab_R1_c / Vc + koff_T2 * Ab_R1R2_c -
-                       kon * S2_c * Ab_R1_c / Vc + koff_T2 * Ab_R1S2_c
+                       kon * R2_c * Ab_R1_c / vc + koff_T2 * Ab_R1R2_c -
+                       kon * S2_c * Ab_R1_c / vc + koff_T2 * Ab_R1S2_c
 
-    d/dt(Ab_R2_c) <-  kon * R2_c * Ab_00_c / Vc - koff_T2 * Ab_R2_c -
+    d/dt(Ab_R2_c) <-  kon * R2_c * Ab_00_c / vc - koff_T2 * Ab_R2_c -
                        kclearR2 * Ab_R2_c -
-                       kon * R1_c * Ab_R2_c / Vc + koff_T1 * Ab_R1R2_c
+                       kon * R1_c * Ab_R2_c / vc + koff_T1 * Ab_R1R2_c
 
-    d/dt(Ab_S2_c) <-  kon * S2_c * Ab_00_c / Vc - koff_T2 * Ab_S2_c -
+    d/dt(Ab_S2_c) <-  kon * S2_c * Ab_00_c / vc - koff_T2 * Ab_S2_c -
                        kclearAb * Ab_S2_c -
                        kout_Ab * Ab_S2_c + kin_Ab * Ab_S2_p -
-                       kon * R1_c * Ab_S2_c / Vc + koff_T1 * Ab_R1S2_c
+                       kon * R1_c * Ab_S2_c / vc + koff_T1 * Ab_R1S2_c
 
-    d/dt(Ab_R1R2_c) <- kon * R2_c * Ab_R1_c / Vc - koff_T2 * Ab_R1R2_c +
-                        kon * R1_c * Ab_R2_c / Vc - koff_T1 * Ab_R1R2_c -
+    d/dt(Ab_R1R2_c) <- kon * R2_c * Ab_R1_c / vc - koff_T2 * Ab_R1R2_c +
+                        kon * R1_c * Ab_R2_c / vc - koff_T1 * Ab_R1R2_c -
                         (kclearR1 + kclearR2) * Ab_R1R2_c
 
-    d/dt(Ab_R1S2_c) <- kon * S2_c * Ab_R1_c / Vc - koff_T2 * Ab_R1S2_c +
-                        kon * R1_c * Ab_S2_c / Vc - koff_T1 * Ab_R1S2_c -
+    d/dt(Ab_R1S2_c) <- kon * S2_c * Ab_R1_c / vc - koff_T2 * Ab_R1S2_c +
+                        kon * R1_c * Ab_S2_c / vc - koff_T1 * Ab_R1S2_c -
                         kclearR1 * Ab_R1S2_c
 
     # ---------- PERIPHERAL COMPARTMENT ----------
     d/dt(R1_p) <-  ksynth_R1_p - kclearR1 * R1_p -
-                    kon * R1_p * Ab_00_p / Vp + koff_T1 * Ab_R1_p -
-                    kon * R1_p * Ab_R2_p / Vp + koff_T1 * Ab_R1R2_p -
-                    kon * R1_p * Ab_S2_p / Vp + koff_T1 * Ab_R1S2_p +
+                    kon * R1_p * Ab_00_p / vp + koff_T1 * Ab_R1_p -
+                    kon * R1_p * Ab_R2_p / vp + koff_T1 * Ab_R1R2_p -
+                    kon * R1_p * Ab_S2_p / vp + koff_T1 * Ab_R1S2_p +
                     kclearR2 * Ab_R1R2_p
 
     d/dt(R2_p) <-  ksynth_R2_p - kclearR2 * R2_p - kshed_R2_p * R2_p -
-                    kon * R2_p * Ab_00_p / Vp + koff_T2 * Ab_R2_p -
-                    kon * R2_p * Ab_R1_p / Vp + koff_T2 * Ab_R1R2_p +
+                    kon * R2_p * Ab_00_p / vp + koff_T2 * Ab_R2_p -
+                    kon * R2_p * Ab_R1_p / vp + koff_T2 * Ab_R1R2_p +
                     kclearR1 * Ab_R1R2_p
 
     d/dt(S2_p) <-  kshed_R2_p * R2_p - kclearS2 * S2_p +
                     kout_S2 * S2_c - kin_S2 * S2_p -
-                    kon * S2_p * Ab_00_p / Vp + koff_T2 * Ab_S2_p -
-                    kon * S2_p * Ab_R1_p / Vp + koff_T2 * Ab_R1S2_p
+                    kon * S2_p * Ab_00_p / vp + koff_T2 * Ab_S2_p -
+                    kon * S2_p * Ab_R1_p / vp + koff_T2 * Ab_R1S2_p
 
     d/dt(Ab_00_p) <-  -kclearAb * Ab_00_p +
                        kout_Ab * Ab_00_c - kin_Ab * Ab_00_p -
-                       kon * R1_p * Ab_00_p / Vp + koff_T1 * Ab_R1_p -
-                       kon * R2_p * Ab_00_p / Vp + koff_T2 * Ab_R2_p -
-                       kon * S2_p * Ab_00_p / Vp + koff_T2 * Ab_S2_p
+                       kon * R1_p * Ab_00_p / vp + koff_T1 * Ab_R1_p -
+                       kon * R2_p * Ab_00_p / vp + koff_T2 * Ab_R2_p -
+                       kon * S2_p * Ab_00_p / vp + koff_T2 * Ab_S2_p
 
-    d/dt(Ab_R1_p) <-  kon * R1_p * Ab_00_p / Vp - koff_T1 * Ab_R1_p -
+    d/dt(Ab_R1_p) <-  kon * R1_p * Ab_00_p / vp - koff_T1 * Ab_R1_p -
                        kclearR1 * Ab_R1_p -
-                       kon * R2_p * Ab_R1_p / Vp + koff_T2 * Ab_R1R2_p -
-                       kon * S2_p * Ab_R1_p / Vp + koff_T2 * Ab_R1S2_p
+                       kon * R2_p * Ab_R1_p / vp + koff_T2 * Ab_R1R2_p -
+                       kon * S2_p * Ab_R1_p / vp + koff_T2 * Ab_R1S2_p
 
-    d/dt(Ab_R2_p) <-  kon * R2_p * Ab_00_p / Vp - koff_T2 * Ab_R2_p -
+    d/dt(Ab_R2_p) <-  kon * R2_p * Ab_00_p / vp - koff_T2 * Ab_R2_p -
                        kclearR2 * Ab_R2_p -
-                       kon * R1_p * Ab_R2_p / Vp + koff_T1 * Ab_R1R2_p
+                       kon * R1_p * Ab_R2_p / vp + koff_T1 * Ab_R1R2_p
 
-    d/dt(Ab_S2_p) <-  kon * S2_p * Ab_00_p / Vp - koff_T2 * Ab_S2_p -
+    d/dt(Ab_S2_p) <-  kon * S2_p * Ab_00_p / vp - koff_T2 * Ab_S2_p -
                        kclearAb * Ab_S2_p +
                        kout_Ab * Ab_S2_c - kin_Ab * Ab_S2_p -
-                       kon * R1_p * Ab_S2_p / Vp + koff_T1 * Ab_R1S2_p
+                       kon * R1_p * Ab_S2_p / vp + koff_T1 * Ab_R1S2_p
 
-    d/dt(Ab_R1R2_p) <- kon * R2_p * Ab_R1_p / Vp - koff_T2 * Ab_R1R2_p +
-                        kon * R1_p * Ab_R2_p / Vp - koff_T1 * Ab_R1R2_p -
+    d/dt(Ab_R1R2_p) <- kon * R2_p * Ab_R1_p / vp - koff_T2 * Ab_R1R2_p +
+                        kon * R1_p * Ab_R2_p / vp - koff_T1 * Ab_R1R2_p -
                         (kclearR1 + kclearR2) * Ab_R1R2_p
 
-    d/dt(Ab_R1S2_p) <- kon * S2_p * Ab_R1_p / Vp - koff_T2 * Ab_R1S2_p +
-                        kon * R1_p * Ab_S2_p / Vp - koff_T1 * Ab_R1S2_p -
+    d/dt(Ab_R1S2_p) <- kon * S2_p * Ab_R1_p / vp - koff_T2 * Ab_R1S2_p +
+                        kon * R1_p * Ab_S2_p / vp - koff_T1 * Ab_R1S2_p -
                         kclearR1 * Ab_R1S2_p
 
     d/dt(depot) <- -ka * depot
@@ -250,7 +251,7 @@ Marcantonio_2022_amivantamab <- function() {
     S2_c(0) <- S2_0_c
     S2_p(0) <- S2_0_p
 
-    Cc <- Ab_00_c / Vc
+    Cc <- Ab_00_c / vc
     Cc ~ prop(propSd)
   })
 }

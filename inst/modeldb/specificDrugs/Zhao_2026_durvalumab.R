@@ -160,7 +160,7 @@ Zhao_2026_durvalumab <- function() {
     # exp(-0.412) = 0.662, i.e. a 33.8% decrease -- matching the Discussion's
     # "clearance could decrease by a maximum of 34%" to the printed precision.
     cl_time_max <- -0.412; label("Asymptotic log-change in CL over time (unitless)")        # Table 3: Tmax change CL = -0.412 (RSE 4.91%, bootstrap median -0.414, 95% CI [-0.465; -0.360]); the Table 3 Unit column prints 'L/day' for this row, which is a misprint -- it is a unitless log-scale change (see vignette Errata)
-    cl_t50 <- 48.0; label("Time at which the change in CL is 50%% of its asymptote (days)") # Table 3: TC50 change CL = 48.0 days (RSE 10.9%, bootstrap median 47.4, 95% CI [32.8; 71.9])
+    cl_t50 <- 48.0; label("Time at which the change in CL is 50%% of its asymptote (day)") # Table 3: TC50 change CL = 48.0 days (RSE 10.9%, bootstrap median 47.4, 95% CI [32.8; 71.9])
     cl_time_hill <- fixed(1.00); label("Sigmoidicity exponent of time on CL (unitless)")    # Table 3: LAM change CL = 1.00, reported with no RSE, no bootstrap median and no confidence interval
 
     # ---- Covariate effects on CL -----------------------------------------

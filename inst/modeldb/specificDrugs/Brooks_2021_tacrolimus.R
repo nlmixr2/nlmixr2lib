@@ -144,8 +144,8 @@ Brooks_2021_tacrolimus <- function() {
     # CL/Q and 1.0 on V/V2 (Brooks 2021 Results: estimated exponents 0.73 and
     # 0.83 were close to the theoretic 0.75 and 1.0 and were fixed there).
     # Reference weight is 70 kg (final-model equation block following Figure 4).
-    lcl       <- log(4.2);   label("Clearance (CL, L/h) at reference weight 70 kg, no concomitant azole antifungal")  # Brooks 2021 Table 2 theta_CL = 4.2 L/h (RSE 2.95%)
-    lvc       <- log(61.9);  label("Central volume of distribution (V, L) at reference weight 70 kg")                  # Brooks 2021 Table 2 theta_V = 61.9 L (RSE 5.98%)
+    lcl       <- log(4.2);   label("Clearance at reference weight 70 kg, no concomitant azole antifungal (L/h)")  # Brooks 2021 Table 2 theta_CL = 4.2 L/h (RSE 2.95%)
+    lvc       <- log(61.9);  label("Central volume of distribution at reference weight 70 kg; V (L)")                  # Brooks 2021 Table 2 theta_V = 61.9 L (RSE 5.98%)
 
     # CYP3A4/5-inhibitor (voriconazole or posaconazole) multiplicative factor
     # on CL. The paper's final-model equation has the form
@@ -154,7 +154,7 @@ Brooks_2021_tacrolimus <- function() {
     # CONMED_AZOLE = 0 the factor is 1; when CONMED_AZOLE = 1 the factor is
     # theta_INH = 0.8 (20% reduction in CL, Results / Table 2 narrative
     # "estimate 20%, 95% CI 10-33%").
-    e_azole_cl <- 0.8;       label("Multiplicative effect of concomitant azole antifungal on CL (CL_typical * e_azole_cl^CONMED_AZOLE)")  # Brooks 2021 Table 2 theta_INH = 0.8 (RSE 6.97%); equivalently a 20% reduction in CL
+    e_azole_cl <- 0.8;       label("Multiplicative effect of concomitant azole antifungal on CL; CL_typical * e_azole_cl^CONMED_AZOLE (unitless)")  # Brooks 2021 Table 2 theta_INH = 0.8 (RSE 6.97%); equivalently a 20% reduction in CL
 
     # Structural ratio Fact: Q = Fact * CL and V2 = Fact * V. Brooks 2021
     # fixed Fact at 2.0 ("Fact was determined based on the average of several
@@ -162,13 +162,13 @@ Brooks_2021_tacrolimus <- function() {
     # both Q and V2", citing Xue 2011, Kassir 2014, Moes 2016, Andrews 2018,
     # Andrews 2020). Encoded as a unitless fixed parameter so the
     # provenance of the linked Q/V2 typical values is explicit in ini().
-    fact_q_vp <- fixed(2.0); label("Structural ratio linking Q to CL and V2 to V (Fact = Q/CL = V2/V; unitless)")  # Brooks 2021 Table 2 Fact = 2.0 (fixed)
+    fact_q_vp <- fixed(2.0); label("Structural ratio linking Q to CL and V2 to V; Fact = Q/CL = V2/V (unitless)")  # Brooks 2021 Table 2 Fact = 2.0 (fixed)
 
     # Allometric weight exponents (fixed at theoretic values). Reference 70 kg.
     # Shared exponent on CL and Q (Q = Fact * CL inherits the CL scaling) and
     # on V and V2 (V2 = Fact * V inherits the V scaling).
-    e_wt_cl_q  <- fixed(0.75); label("Allometric weight exponent on CL and Q (unitless, theoretic)")  # Brooks 2021 Results: theoretic 0.75; estimated 0.73 then fixed
-    e_wt_vc_vp <- fixed(1.00); label("Allometric weight exponent on V and V2 (unitless, theoretic)")  # Brooks 2021 Results: theoretic 1.0; estimated 0.83 then fixed
+    e_wt_cl_q  <- fixed(0.75); label("Allometric weight exponent on CL and Q; theoretic (unitless)")  # Brooks 2021 Results: theoretic 0.75; estimated 0.73 then fixed
+    e_wt_vc_vp <- fixed(1.00); label("Allometric weight exponent on V and V2; theoretic (unitless)")  # Brooks 2021 Results: theoretic 1.0; estimated 0.83 then fixed
 
     # ----- Inter-individual variability (Brooks 2021 Table 2) -----
     # IIV on CL only. Reported as 26.1% CV; omega^2 = log(CV^2 + 1)

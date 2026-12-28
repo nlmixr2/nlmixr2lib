@@ -206,102 +206,102 @@ Inoue_2025_valemetostat_teae_grade3 <- function() {
 
     # ----- Logit intercept (reference-subject event probability) -----
     logit_ref <- log(0.555 / (1 - 0.555))
-    label("Logit of the any CTCAE grade >= 3 treatment-emergent adverse event probability for the reference subject (unitless logit)")
+    label("Logit of the any CTCAE grade >= 3 treatment-emergent adverse event probability for the reference subject (unitless)")
     # Inoue 2025 Table S8, 'Population mean' 0.555 (0.370, 0.727); Rhat 1.00, ESS-bulk 14,417
 
     # ----- Exposure effect -----
     e_cssu_logit <- log(1.81)
-    label("Log-odds of any CTCAE grade >= 3 treatment-emergent adverse event per 13.7 ng/mL increase in unbound valemetostat Cavgtte (unitless logit)")
+    label("Log-odds of any CTCAE grade >= 3 treatment-emergent adverse event per 13.7 ng/mL increase in unbound valemetostat Cavgtte (unitless)")
     # Inoue 2025 Table S8, 'Unbound Cavg up to Grade >=3 TEAE (Cavgtte)' 1.81 (0.715, 4.94); Rhat 1.00, ESS-bulk 14,201
 
     # ----- Covariate effects on the logit intercept (b1) -----
     e_age_logit <- log(1.56)
-    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for a 11.85 years increase in age (unitless logit)")
+    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for a 11.85 years increase in age (unitless)")
     # Inoue 2025 Table S8 main effect, 'Age, years' OR 1.56 (1.13, 2.18); Rhat 1.00, ESS-bulk 21,169
     e_wt_logit <- log(0.962)
-    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for a 15.57 kg increase in body weight (unitless logit)")
+    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for a 15.57 kg increase in body weight (unitless)")
     # Inoue 2025 Table S8 main effect, 'Weight, kg' OR 0.962 (0.687, 1.34); Rhat 1.00, ESS-bulk 18,118
     e_aag_logit <- log(1.17)
-    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for a 62.16 mg/dL increase in AAG (unitless logit)")
+    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for a 62.16 mg/dL increase in AAG (unitless)")
     # Inoue 2025 Table S8 main effect, 'AAG, mg/dL' OR 1.17 (0.837, 1.64); Rhat 1.00, ESS-bulk 20,937
     e_ldh_logit <- log(1.44)
-    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for a 0.5803 log-unit increase in log baseline LDH (unitless logit)")
+    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for a 0.5803 log-unit increase in log baseline LDH (unitless)")
     # Inoue 2025 Table S8 main effect, 'log baseline LDH, log U/L' OR 1.44 (1.02, 2.07); Rhat 1.00, ESS-bulk 20,793
     e_sexf_logit <- log(0.848)
-    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for female sex vs male reference (unitless logit)")
+    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for female sex vs male reference (unitless)")
     # Inoue 2025 Table S8 main effect, 'Sex: Female' OR 0.848 (0.482, 1.49); Rhat 1.00, ESS-bulk 19,797
     e_race_asian_oth_logit <- log(1.11)
-    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for Asian non-Japanese vs Asian Japanese reference (unitless logit)")
+    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for Asian non-Japanese vs Asian Japanese reference (unitless)")
     # Inoue 2025 Table S8 main effect, 'Race/Country: Asian non-Japanese' OR 1.11 (0.525, 2.41); Rhat 1.00, ESS-bulk 21,584
     e_race_white_logit <- log(1.03)
-    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for White vs Asian Japanese reference (unitless logit)")
+    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for White vs Asian Japanese reference (unitless)")
     # Inoue 2025 Table S8 main effect, 'Race/Country: White' OR 1.03 (0.555, 1.86); Rhat 1.00, ESS-bulk 17,823
     e_race_other_logit <- log(0.963)
-    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for other race/country vs Asian Japanese reference (unitless logit)")
+    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for other race/country vs Asian Japanese reference (unitless)")
     # Inoue 2025 Table S8 main effect, 'Race/Country: Other' OR 0.963 (0.483, 1.91); Rhat 1.00, ESS-bulk 18,691
     e_hepimp_logit <- log(2.02)
-    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for mild or moderate hepatic impairment vs normal reference (unitless logit)")
+    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for mild or moderate hepatic impairment vs normal reference (unitless)")
     # Inoue 2025 Table S8 main effect, 'NCI-ODWG hepatic function: Mild or Moderate impairment' OR 2.02 (1.06, 4.36); Rhat 1.00, ESS-bulk 18,825
     e_ecog_ge1_logit <- log(1.39)
-    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for ECOG PS 1+ vs ECOG PS 0 reference (unitless logit)")
+    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for ECOG PS 1+ vs ECOG PS 0 reference (unitless)")
     # Inoue 2025 Table S8 main effect, 'ECOG PS: 1+' OR 1.39 (0.814, 2.37); Rhat 1.00, ESS-bulk 20,043
     e_tumtp_ptcl_logit <- log(0.729)
-    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for PTCL vs ATLL reference (unitless logit)")
+    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for PTCL vs ATLL reference (unitless)")
     # Inoue 2025 Table S8 main effect, 'Patient type: PTCL' OR 0.729 (0.376, 1.38); Rhat 1.00, ESS-bulk 18,624
     e_tx_hct_logit <- log(1.41)
-    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for prior transplant vs none (unitless logit)")
+    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for prior transplant vs none (unitless)")
     # Inoue 2025 Table S8 main effect, 'Prior transplants: Yes' OR 1.41 (0.781, 2.65); Rhat 1.00, ESS-bulk 22,222
     e_line_3l_logit <- log(1.01)
-    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for two prior regimens (third line) vs one prior regimen reference (unitless logit)")
+    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for two prior regimens (third line) vs one prior regimen reference (unitless)")
     # Inoue 2025 Table S8 main effect, 'Number of prior regimens: 2' OR 1.01 (0.547, 1.88); Rhat 1.00, ESS-bulk 19,746
     e_line_4l_plus_logit <- log(1.65)
-    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for more than two prior regimens (fourth line or later) vs one prior regimen reference (unitless logit)")
+    label("Log-odds shift on the any CTCAE grade >= 3 treatment-emergent adverse event logit for more than two prior regimens (fourth line or later) vs one prior regimen reference (unitless)")
     # Inoue 2025 Table S8 main effect, 'Number of prior regimens: >2' OR 1.65 (0.943, 2.94); Rhat 1.00, ESS-bulk 17,436
 
     # ----- Covariate effects on the exposure slope (b2) -----
     # These are printed on the logit scale already (null value 0), so
     # they are NOT wrapped in log().
     e_age_slope <- -0.140
-    label("Shift in the unbound-exposure slope for a 11.85 years increase in age (unitless logit)")
+    label("Shift in the unbound-exposure slope for a 11.85 years increase in age; logit scale (unitless)")
     # Inoue 2025 Table S8 interaction effect, 'Age, years' -0.140 (-0.532, 0.259); Rhat 1.00, ESS-bulk 20,047
     e_wt_slope <- -0.261
-    label("Shift in the unbound-exposure slope for a 15.57 kg increase in body weight (unitless logit)")
+    label("Shift in the unbound-exposure slope for a 15.57 kg increase in body weight; logit scale (unitless)")
     # Inoue 2025 Table S8 interaction effect, 'Weight, kg' -0.261 (-0.723, 0.191); Rhat 1.00, ESS-bulk 18,062
     e_aag_slope <- -0.156
-    label("Shift in the unbound-exposure slope for a 62.16 mg/dL increase in AAG (unitless logit)")
+    label("Shift in the unbound-exposure slope for a 62.16 mg/dL increase in AAG; logit scale (unitless)")
     # Inoue 2025 Table S8 interaction effect, 'AAG, mg/dL' -0.156 (-0.488, 0.167); Rhat 1.00, ESS-bulk 19,764
     e_ldh_slope <- 0.0327
-    label("Shift in the unbound-exposure slope for a 0.5803 log-unit increase in log baseline LDH (unitless logit)")
+    label("Shift in the unbound-exposure slope for a 0.5803 log-unit increase in log baseline LDH; logit scale (unitless)")
     # Inoue 2025 Table S8 interaction effect, 'log baseline LDH, log U/L' 0.0327 (-0.336, 0.435); Rhat 1.00, ESS-bulk 19,255
     e_sexf_slope <- 0.285
-    label("Shift in the unbound-exposure slope for female sex vs male reference (unitless logit)")
+    label("Shift in the unbound-exposure slope for female sex vs male reference; logit scale (unitless)")
     # Inoue 2025 Table S8 interaction effect, 'Sex: Female' 0.285 (-0.382, 0.968); Rhat 1.00, ESS-bulk 21,764
     e_race_asian_oth_slope <- -0.0549
-    label("Shift in the unbound-exposure slope for Asian non-Japanese vs Asian Japanese reference (unitless logit)")
+    label("Shift in the unbound-exposure slope for Asian non-Japanese vs Asian Japanese reference; logit scale (unitless)")
     # Inoue 2025 Table S8 interaction effect, 'Race/Country: Asian non-Japanese' -0.0549 (-0.878, 0.783); Rhat 1.00, ESS-bulk 23,544
     e_race_white_slope <- 0.133
-    label("Shift in the unbound-exposure slope for White vs Asian Japanese reference (unitless logit)")
+    label("Shift in the unbound-exposure slope for White vs Asian Japanese reference; logit scale (unitless)")
     # Inoue 2025 Table S8 interaction effect, 'Race/Country: White' 0.133 (-0.553, 0.849); Rhat 1.00, ESS-bulk 18,015
     e_race_other_slope <- -0.00745
-    label("Shift in the unbound-exposure slope for other race/country vs Asian Japanese reference (unitless logit)")
+    label("Shift in the unbound-exposure slope for other race/country vs Asian Japanese reference; logit scale (unitless)")
     # Inoue 2025 Table S8 interaction effect, 'Race/Country: Other' -0.00745 (-0.820, 0.805); Rhat 1.00, ESS-bulk 19,335
     e_hepimp_slope <- 0.184
-    label("Shift in the unbound-exposure slope for mild or moderate hepatic impairment vs normal reference (unitless logit)")
+    label("Shift in the unbound-exposure slope for mild or moderate hepatic impairment vs normal reference; logit scale (unitless)")
     # Inoue 2025 Table S8 interaction effect, 'NCI-ODWG hepatic function: Mild or Moderate impairment' 0.184 (-0.493, 0.869); Rhat 1.00, ESS-bulk 22,309
     e_ecog_ge1_slope <- 0.125
-    label("Shift in the unbound-exposure slope for ECOG PS 1+ vs ECOG PS 0 reference (unitless logit)")
+    label("Shift in the unbound-exposure slope for ECOG PS 1+ vs ECOG PS 0 reference; logit scale (unitless)")
     # Inoue 2025 Table S8 interaction effect, 'ECOG PS: 1+' 0.125 (-0.525, 0.757); Rhat 1.00, ESS-bulk 19,677
     e_tumtp_ptcl_slope <- -0.327
-    label("Shift in the unbound-exposure slope for PTCL vs ATLL reference (unitless logit)")
+    label("Shift in the unbound-exposure slope for PTCL vs ATLL reference; logit scale (unitless)")
     # Inoue 2025 Table S8 interaction effect, 'Patient type: PTCL' -0.327 (-1.11, 0.429); Rhat 1.00, ESS-bulk 18,297
     e_tx_hct_slope <- -0.144
-    label("Shift in the unbound-exposure slope for prior transplant vs none (unitless logit)")
+    label("Shift in the unbound-exposure slope for prior transplant vs none; logit scale (unitless)")
     # Inoue 2025 Table S8 interaction effect, 'Prior transplants: Yes' -0.144 (-0.800, 0.530); Rhat 1.00, ESS-bulk 20,269
     e_line_3l_slope <- 0.0680
-    label("Shift in the unbound-exposure slope for two prior regimens (third line) vs one prior regimen reference (unitless logit)")
+    label("Shift in the unbound-exposure slope for two prior regimens (third line) vs one prior regimen reference; logit scale (unitless)")
     # Inoue 2025 Table S8 interaction effect, 'Number of prior regimens: 2' 0.0680 (-0.647, 0.802); Rhat 1.00, ESS-bulk 21,503
     e_line_4l_plus_slope <- -0.113
-    label("Shift in the unbound-exposure slope for more than two prior regimens (fourth line or later) vs one prior regimen reference (unitless logit)")
+    label("Shift in the unbound-exposure slope for more than two prior regimens (fourth line or later) vs one prior regimen reference; logit scale (unitless)")
     # Inoue 2025 Table S8 interaction effect, 'Number of prior regimens: >2' -0.113 (-0.767, 0.534); Rhat 1.00, ESS-bulk 20,125
 
     # ----- No between-subject variability, no residual error -----
@@ -311,7 +311,7 @@ Inoue_2025_valemetostat_teae_grade3 <- function() {
     # only because rxode2 requires an endpoint definition; it is fixed
     # at a negligible value and is not from the source.
     addSd_prob_teae_grade3 <- fixed(0.001)
-    label("Placeholder additive residual SD on the typical-value probability; the source likelihood is Bernoulli (no source residual)")
+    label("Placeholder additive residual SD on the typical-value probability; the source likelihood is Bernoulli (no source residual) (fraction)")
   })
 
   model({

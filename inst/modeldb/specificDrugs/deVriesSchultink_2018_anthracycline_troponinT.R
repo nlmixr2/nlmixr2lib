@@ -23,6 +23,7 @@ deVriesSchultink_2018_anthracycline_troponinT <- function() {
   )
   vignette <- "deVriesSchultink_2018_cardiotoxicity"
   units <- list(time = "day", dosing = "mg", concentration = "ng/L")
+  dosing <- "depot_kpd"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -81,7 +82,7 @@ deVriesSchultink_2018_anthracycline_troponinT <- function() {
     # anthracycline-type effect on SLOPE", RSE 17.5%).
     ltrp0  <- log(4.72);    label("Baseline serum troponin T concentration (ng/L)")             # Table 2: TRP0 = 4.72 ng/L, RSE 3.5%
     lkel   <- log(8.49e-3); label("K-PD body-amount elimination rate constant (1/day)")          # Table 2: ke = 8.49e-3 /day, RSE 4.0%
-    lslope <- log(8.84e-3); label("Doxorubicin direct-effect SLOPE on troponin T (1 / mg of K-PD anthracycline amount)") # Table 2: SLOPE = 8.84e-3 (ng/L)^-1, but the equation reads TRP = TRP0 * (1 + SLOPE * Aant) so SLOPE has units 1/Aant = 1/mg
+    lslope <- log(8.84e-3); label("Doxorubicin direct-effect SLOPE on troponin T; 1 / mg of K-PD anthracycline amount (1/mg)") # Table 2: SLOPE = 8.84e-3 (ng/L)^-1, but the equation reads TRP = TRP0 * (1 + SLOPE * Aant) so SLOPE has units 1/Aant = 1/mg
 
     # Anthracycline-type covariate effect on SLOPE: encoded as the
     # epirubicin-vs-doxorubicin multiplicative ratio. Since the paper's
@@ -93,7 +94,7 @@ deVriesSchultink_2018_anthracycline_troponinT <- function() {
     # When CONMED_DOXORUBICIN = 1 (and CONMED_EPIRUBICIN = 0) the multiplier
     # is 1; when CONMED_EPIRUBICIN = 1 (and CONMED_DOXORUBICIN = 0) the
     # multiplier is 0.524.
-    e_epirubicin_slope <- 0.524; label("Epirubicin-vs-doxorubicin multiplicative ratio on SLOPE (unitless; doxorubicin is the reference)") # Table 2: anthracycline-type effect 0.524, RSE 17.5%
+    e_epirubicin_slope <- 0.524; label("Epirubicin-vs-doxorubicin multiplicative ratio on SLOPE; doxorubicin is the reference (unitless)") # Table 2: anthracycline-type effect 0.524, RSE 17.5%
 
     # Inter-individual variability (Table 2; CV%). Paper reports
     # log-normal IIV on SLOPE (57.7% CV, shrinkage 31.0%) and TRP0

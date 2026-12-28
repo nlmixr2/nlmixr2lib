@@ -51,6 +51,12 @@ Gall_2023_fluorouracil_mouse <- function() {
     "vapo",
     "citr"
   )
+  paper_specific_parameters <- c(
+    "b1",
+    "gam",
+    "kadj",
+    "kper"
+  )
 
   units <- list(
     time = "h",
@@ -118,7 +124,7 @@ Gall_2023_fluorouracil_mouse <- function() {
     # model() is kel = ke_fuplasma - kfump.
     # ==================================================================
     kadj <- 1123
-    label("Dose-to-concentration adjustment constant Ka (ng x kg/mg/mL)") # Table 2, Ka = 1123 +/- 122.9
+    label("Dose-to-concentration adjustment constant Ka (ng*kg/mg/mL)") # Table 2, Ka = 1123 +/- 122.9
     ke_fuplasma <- 5.625
     label("Combined 5-FU plasma loss rate Ke FUplasma + K FUMP (1/h)") # Table 2, KeFUplasma + KFUMP = 5.625 +/- 0.3919
     kper <- 2.160

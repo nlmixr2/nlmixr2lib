@@ -167,7 +167,7 @@ Bell_2026_pirtobrutinib <- function() {
     # Table 3 'Allometry on Vc and Vp / Body Weight (kg; Theta10)' = 0.785 (%SEE 6.31); footnote b
 
     e_crcl_cl <- 0.00329
-    label("Exponential eGFR coefficient on CL/F (per mL/min/1.73 m^2)")
+    label("Exponential eGFR coefficient on CL/F (1/(mL/min/1.73 m^2))")
     # Table 3 'Covariate effects on CL / eGFR (mL/min/1.73 m2; Theta12)' = 0.00329 (%SEE 31.0); footnote c
 
     e_alb_cl <- -0.677

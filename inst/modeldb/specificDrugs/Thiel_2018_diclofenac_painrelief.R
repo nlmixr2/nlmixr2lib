@@ -77,7 +77,7 @@ Thiel_2018_diclofenac_painrelief <- function() {
 
   ini({
     lemax <- log(2.8)
-    label("Maximal placebo-adjusted mean pain relief score (score units)")
+    label("Maximal placebo-adjusted mean pain relief score (unitless)")
     # Thiel 2018 Results, Hill fit 'DFN: a = 2.8 CI (2.0, 3.5)'.
     lhill <- log(4.4)
     label("Hill coefficient of the PGE2 decrease effect (unitless)")
@@ -87,7 +87,7 @@ Thiel_2018_diclofenac_painrelief <- function() {
     # Thiel 2018 Results, 'DFN: ... c = 37.2 CI (31.9, 42.5)'; units from Figure 5a x-axis.
 
     addSd <- 0.21
-    label("Additive residual SD on the placebo-adjusted mean pain relief score (score units)")
+    label("Additive residual SD on the placebo-adjusted mean pain relief score (unitless)")
     # Thiel 2018 Supplementary Table S4, row 'DFN (6h) Hill (3)' RMSE = 0.21 (SSE 1.30).
   })
 

@@ -51,7 +51,7 @@ Wu_2020_fedratinib <- function() {
 
     # SM3 names an additive residual-error model but prints no magnitude, and
     # the naive-pooled algorithm estimates no IIV, so none is encoded.
-    addSd <- fixed(0) ; label("Additive residual SD (ng/mL; ZERO - magnitude not reported in source)") # SM3: 'additive error model', value not reported
+    addSd <- fixed(0) ; label("Additive residual SD; ZERO - magnitude not reported in source (ng/mL)") # SM3: 'additive error model', value not reported
   })
 
   model({

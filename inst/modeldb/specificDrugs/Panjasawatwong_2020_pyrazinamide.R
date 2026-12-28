@@ -31,10 +31,10 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     ),
     WAZ = list(
       description = "Weight-for-age z-score",
-      units = "unitless (z-score)",
+      units = "(unitless)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear effects: CL/F * (1 + 0.0476 * WAZ) and Vc/F * (1 - 0.0465 * WAZ) (Table 4 'WAZ on CL/F (%)' = 4.76, 'WAZ on Vc/F (%)' = -4.65; Discussion: 'clearance decreased 4.76% per unit of WAZ decrease, while the central volume of distribution increased 4.65% per unit of WAZ decrease'). The paper does not print a centring value; the z-score's own reference (0, the growth-standard median) is used, so the Table 4 typical CL/F and Vc/F apply at WAZ = 0. Cohort median -1.93, range -5.52 to 1.99 (Table 1). The growth reference used to compute WAZ is not stated.",
+      notes = "Linear effects: CL/F * (1 + 0.0476 * WAZ) and Vc/F * (1 - 0.0465 * WAZ) (Table 4 'WAZ on CL/F (%)' = 4.76, 'WAZ on Vc/F (%)' = -4.65; Discussion: 'clearance decreased 4.76% per unit of WAZ decrease, while the central volume of distribution increased 4.65% per unit of WAZ decrease'). The paper does not print a centring value; the z-score's own reference (0, the growth-standard median) is used, so the Table 4 typical CL/F and Vc/F apply at WAZ = 0. Cohort median -1.93, range -5.52 to 1.99 (Table 1). The growth reference used to compute WAZ is not stated. Units: z-score.",
       source_name = "WAZ"
     ),
     OCC = list(
@@ -81,11 +81,11 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability F (unitless)") # Table 4 F = 1 (fixed)
 
     # Postmenstrual-age maturation of clearance (Methods Eq 4)
-    ltm50_cl <- log(12.1); label("Postmenstrual age at 50% maturation of clearance MAT50 (months)") # Table 4 MAT50 = 12.1 months (RSE 7.26%)
+    ltmat50 <- log(12.1); label("Postmenstrual age at 50% maturation of clearance MAT50 (month)") # Table 4 MAT50 = 12.1 months (RSE 7.26%)
     lhill_cl <- log(2.73); label("Hill coefficient of the clearance maturation function (unitless)") # Table 4 HILL = 2.73 (RSE 29.0%)
 
     # CSF distribution
-    lqcsf <- log(0.0964); label("Apparent intercompartmental clearance between central and CSF QCSF/F at 10.9 kg (L/h)") # Table 4 QCSF/F = 0.0964 L/h (RSE 13.6%)
+    lq_csf <- log(0.0964); label("Apparent intercompartmental clearance between central and CSF QCSF/F at 10.9 kg (L/h)") # Table 4 QCSF/F = 0.0964 L/h (RSE 13.6%)
     fu <- fixed(0.9); label("Fraction unbound in plasma (unitless)") # Table 4 fu = 0.9 (fixed); Results cite refs 25-26
     lpc <- log(1.02); label("Blood-brain penetration multiplier PC on the unbound central-to-CSF flux (unitless)") # Table 4 PC = 1.02 (RSE 1.70%)
 
@@ -120,7 +120,7 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     # Postmenstrual age in months (Methods: full-term gestation 9.33 months)
     pma <- AGE * 12 + 9.33
     hill_cl <- exp(lhill_cl)
-    tm50_cl <- exp(ltm50_cl)
+    tm50_cl <- exp(ltmat50)
     mf <- pma^hill_cl / (pma^hill_cl + tm50_cl^hill_cl)
     # Typical patient of Table 4 footnote b is 3 years old (PMA 45.33 months)
     mf_ref <- 45.33^hill_cl / (45.33^hill_cl + tm50_cl^hill_cl)
@@ -128,12 +128,12 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     # 150-mL adult volume (the equation as typeset has misplaced brackets and
     # no /100; see the vignette)
     agep <- AGE^1.071
-    vcsf <- 0.150 * (38.78 + agep * (102.6 - 38.78) / (agep + 1.297^1.071)) / 100
+    v_csf <- 0.150 * (38.78 + agep * (102.6 - 38.78) / (agep + 1.297^1.071)) / 100
 
     # 2. Individual parameters
     cl <- exp(lcl + etalcl) * (WT / 10.9)^e_wt_cl * (mf / mf_ref) * (1 + e_waz_cl * WAZ)
     vc <- exp(lvc + etalvc) * (WT / 10.9)^e_wt_vc * (1 + e_waz_vc * WAZ)
-    qcsf <- exp(lqcsf) * (WT / 10.9)^e_wt_cl
+    q_csf <- exp(lq_csf) * (WT / 10.9)^e_wt_cl
     pc <- exp(lpc)
     mtt <- exp(lmtt + etalmtt)
     # Depot plus three transit compartments, ka = ktr
@@ -142,13 +142,13 @@ Panjasawatwong_2020_pyrazinamide <- function() {
     # 3. ODE system (Fig 2 structure: central-to-CSF flux QCSF * fu * PC / Vc,
     # return QCSF / VCSF)
     Cc <- central / vc
-    Ccsf <- csf / vcsf
+    Ccsf <- csf / v_csf
     d/dt(depot) <- -ktr * depot
     d/dt(transit1) <- ktr * depot - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
     d/dt(transit3) <- ktr * transit2 - ktr * transit3
-    d/dt(central) <- ktr * transit3 - cl * Cc - qcsf * fu * pc * Cc + qcsf * Ccsf
-    d/dt(csf) <- qcsf * fu * pc * Cc - qcsf * Ccsf
+    d/dt(central) <- ktr * transit3 - cl * Cc - q_csf * fu * pc * Cc + q_csf * Ccsf
+    d/dt(csf) <- q_csf * fu * pc * Cc - q_csf * Ccsf
 
     # 4. Bioavailability with interoccasion variability
     f(depot) <- exp(lfdepot + iov_f)

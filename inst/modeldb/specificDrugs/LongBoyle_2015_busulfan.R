@@ -78,8 +78,8 @@ LongBoyle_2015_busulfan <- function() {
     # (peak). Above the breakpoint the multiplier is the peak times
     # (1 + SL>bp * (AGE - 12)), with SL>bp = -0.0138 per yr producing a slow
     # decline back toward the structural baseline.
-    e_age_le12 <-  0.032   ; label("Slope of AGE effect on CLin for AGE <= 12 yrs (1/yr)")  # Long-Boyle 2015 Table 3 (SL,bp; RSE 32 percent)
-    e_age_gt12 <- -0.0138  ; label("Slope of AGE effect on CLin for AGE >  12 yrs (1/yr)")  # Long-Boyle 2015 Table 3 (SL>bp; RSE 46 percent)
+    e_age_le12 <-  0.032   ; label("Slope of AGE effect on CLin for AGE <= 12 yrs (1/year)")  # Long-Boyle 2015 Table 3 (SL,bp; RSE 32 percent)
+    e_age_gt12 <- -0.0138  ; label("Slope of AGE effect on CLin for AGE >  12 yrs (1/year)")  # Long-Boyle 2015 Table 3 (SL>bp; RSE 46 percent)
 
     # Correlated IIV on CLin and Vc. Paper reports IIV as %CV (22 percent on
     # CLin, 29 percent on Vc) and correlation coefficient 0.42 between CLin

@@ -138,7 +138,7 @@ Valenzuela_2025_loperamide_QTcF_parent <- function() {
     etaiov_ld1_2 ~ fixed(0.426209) # same variance as occasion 1
 
     propSd <- 0.177
-    label("Residual error on log-concentration, loperamide (SD)") # Table 1 'Residual error' = 0.177, footnote b 'Additive in log scale'
+    label("Residual error on log-concentration, loperamide; SD (fraction)") # Table 1 'Residual error' = 0.177, footnote b 'Additive in log scale'
 
     # ---- Loperamide concentration-ddQTcF model (Table 2, 'Loperamide Model') ----
     lke0 <- log(0.024)
@@ -146,9 +146,9 @@ Valenzuela_2025_loperamide_QTcF_parent <- function() {
     e0 <- -1.76
     label("Intercept of the linear concentration-ddQTcF model (ms)") # Table 2 'Intercept (msec)' = -1.76 (RSE 35.2%)
     slope <- 2.91
-    label("Slope of ddQTcF on loperamide effect-compartment concentration (ms per ng/mL)") # Table 2 'Slope (msec/ng.mL)' = 2.91 (RSE 13.7%)
+    label("Slope of ddQTcF on loperamide effect-compartment concentration (ms/(ng/mL))") # Table 2 'Slope (msec/ng.mL)' = 2.91 (RSE 13.7%)
     e_qtc_bl_e0 <- -0.173
-    label("Effect of centered baseline QTcF on the intercept (ms per ms)") # Table 2 'Effect centered baseline (msec)' = -0.173 (RSE 31.8%)
+    label("Effect of centered baseline QTcF on the intercept (ms/ms)") # Table 2 'Effect centered baseline (msec)' = -0.173 (RSE 31.8%)
 
     etae0 ~ 17.7 # Table 2 'omega2 INT (add)' = 17.7 (variance, ms^2)
     etaslope ~ fixed(0.00001) # Table 2 'omega2 slope (add)' = 0.00001, no RSE reported (held at a negligible value)

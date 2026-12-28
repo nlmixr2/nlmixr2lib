@@ -137,8 +137,8 @@ Freriksen_2020_dolutegravir_pregnancy_pbpk <- function() {
     sf_liver <- fixed(65); label("Empirical liver clearance scaling factor, SF (unitless)") # Table S1 'SF 65, empirically determined'
 
     # Placental transfer (ex vivo cotyledon perfusion; Table 1)
-    clapp_cot_mf <- fixed(1.03); label("Apparent ex vivo maternal-to-fetal cotyledon clearance (mL/min/cotyledon)") # Table 1 'CL app cot mf 1.03 +/- 0.06'
-    clapp_cot_fm <- fixed(1.03); label("Apparent ex vivo fetal-to-maternal cotyledon clearance (mL/min/cotyledon)") # Table 1 'CL app cot fm 1.03 +/- 0.23'
+    clapp_cot_mf <- fixed(1.03); label("Apparent ex vivo maternal-to-fetal cotyledon clearance; per cotyledon (mL/min)") # Table 1 'CL app cot mf 1.03 +/- 0.06'
+    clapp_cot_fm <- fixed(1.03); label("Apparent ex vivo fetal-to-maternal cotyledon clearance; per cotyledon (mL/min)") # Table 1 'CL app cot fm 1.03 +/- 0.23'
     fu_perf_m <- fixed(0.048); label("Fraction unbound in maternal perfusion buffer (unitless)") # Table 1 'fu mf 0.048'
     fu_perf_f <- fixed(0.043); label("Fraction unbound in fetal perfusion buffer (unitless)") # Table 1 'fu fm 0.043'
     ncot <- fixed(30); label("Number of cotyledons per placenta (count)") # Table 1 'Ncot 30'

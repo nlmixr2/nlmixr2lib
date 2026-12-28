@@ -45,14 +45,15 @@ Kandala_2022_covid19Vaccine_clinical_mbma <- function() {
         "mean human convalescent serum (HCS) titre. Dimensionless; the sole ",
         "driver of the clinical sigmoid."
       ),
-      units = "(fold; dimensionless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste0(
         "Kandala 2022 Equation 12 and Figure 5 x-axis, computed from Table 3 ",
         "columns 'SN Titre (GM)' and 'HCS (GM)'. Observed clinical values ",
         "span roughly 0.045 to 3.9; predictions outside that range ",
-        "extrapolate beyond the calibration data."
+        "extrapolate beyond the calibration data.",
+        " Units: fold."
       ),
       source_name = "SN/HCS"
     )
@@ -96,14 +97,14 @@ Kandala_2022_covid19Vaccine_clinical_mbma <- function() {
     vemax <- 1.00
     label("Maximum vaccine efficacy (fraction)")  # Kandala 2022 Figure 5 table, row 'VEmax': 1.00, 95% CI [0.94, 1.07]
 
-    et50 <- 0.21
-    label("SN/HCS titre ratio for 50% clinical vaccine efficacy in humans (dimensionless)")  # Kandala 2022 Figure 5 table, row 'ET50,human': 0.21, 95% CI [0.15, 0.30]
+    titre_ratio_ve50 <- 0.21
+    label("SN/HCS titre ratio for 50% clinical vaccine efficacy in humans (unitless)")  # Kandala 2022 Figure 5 table, row 'ET50,human': 0.21, 95% CI [0.15, 0.30]
 
     hill <- fixed(1)
     label("Hill coefficient of the clinical-efficacy sigmoid (unitless)")  # Kandala 2022 Results: log-Hill 0.29, 95% CI [-0.88, 1.48] contained 0, so Hill fixed to exp(0) = 1
 
     addSd <- fixed(0.001)
-    label("Placeholder additive residual SD on VE (percent); NOT a published value")  # not from source -- clinical-model residual scale is unreported; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on VE; NOT a published value (%)")  # not from source -- clinical-model residual scale is unreported; see vignette Assumptions and deviations
   })
 
   model({
@@ -113,7 +114,7 @@ Kandala_2022_covid19Vaccine_clinical_mbma <- function() {
     # VEmax is a 0-1 fraction, so the factor of 100 puts VE on the percent
     # scale the paper plots (Figure 5).
     # ======================================================================
-    frac <- SN_HCS_RATIO^hill / (SN_HCS_RATIO^hill + et50^hill)
+    frac <- SN_HCS_RATIO^hill / (SN_HCS_RATIO^hill + titre_ratio_ve50^hill)
     ve <- 100 * vemax * frac
 
     ve ~ add(addSd)

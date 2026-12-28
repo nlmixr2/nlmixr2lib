@@ -210,7 +210,7 @@ Jeong_2022_nafamostat <- function() {
     # and reports no residual-error model. Rather than invent a variance,
     # the residual error is fixed at zero.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({

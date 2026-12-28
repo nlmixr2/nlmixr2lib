@@ -81,8 +81,8 @@ Fu_2021_vancomycin <- function() {
     # base model (Results 3.2.1), but no magnitude is reported anywhere in
     # the paper; both components are held at zero (typical/individual
     # predictions only).
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported in the source)") # Fu 2021 Methods 2.2 / Results 3.2.1: combined error, magnitude not reported
-    addSd <- fixed(0); label("Additive residual error (ug/mL; not reported in the source)")         # Fu 2021 Methods 2.2 / Results 3.2.1: combined error, magnitude not reported
+    propSd <- fixed(0); label("Proportional residual error; not reported in the source (fraction)") # Fu 2021 Methods 2.2 / Results 3.2.1: combined error, magnitude not reported
+    addSd <- fixed(0); label("Additive residual error; not reported in the source (ug/mL)")         # Fu 2021 Methods 2.2 / Results 3.2.1: combined error, magnitude not reported
   })
   model({
     # Individual PK parameters (Fu 2021 equations (6)-(9)).

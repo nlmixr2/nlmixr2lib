@@ -73,7 +73,7 @@ ElKhateeb_2023_tacrolimus_egfr <- function() {
       units = "(count)",
       type = "categorical",
       reference_category = "n/a -- nesting level of the inter-occasion random effect",
-      notes = "El-Khateeb 2023: 'Each Ctrough measurement was considered a separate occasion for each patient', so OCC increments with every trough (1167 occasions over 40 patients). Consumed by the ini() nesting syntax 'etaiov_lclint ~ ... | OCC', not by a model() expression. An event table needs at least two distinct OCC values.",
+      notes = "El-Khateeb 2023: 'Each Ctrough measurement was considered a separate occasion for each patient', so OCC increments with every trough (1167 occasions over 40 patients). Consumed by the ini() nesting syntax 'etaiov_lclint ~ ... | OCC', not by a model() expression. rxode2 draws the occasion effect per subject and occasion only when at least one subject has two or more OCC levels. If every subject has exactly one level, all subjects on a level share one draw; if the whole event table has a single level, rxSolve() fails with 'parameter(s) are required for solving: THETA[1]' (also with zeroRe()). When each subject has one occasion, add one evid = 2 record (no dose, no observation) that gives one subject a second OCC level.",
       source_name = "Occasion for each row"
     )
   )
@@ -110,7 +110,7 @@ ElKhateeb_2023_tacrolimus_egfr <- function() {
     # fall per halving of eGFR, and on the authors' dataset (Supplementary
     # File 1) a -2LL drop of 55 from the base model against the published 50;
     # the centred power form drops it by 2.
-    e_crcl_clint <- 0.11; label("Exponential effect of eGFR (L/h/1.73 m^2) on log CLint (per L/h/1.73 m^2)") # El-Khateeb 2023 Table 1, eGFR row: beta = 0.11 (SE 0.016)
+    e_crcl_clint <- 0.11; label("Exponential effect of eGFR (L/h/1.73 m^2) on log CLint (1/(L/h/1.73 m^2))") # El-Khateeb 2023 Table 1, eGFR row: beta = 0.11 (SE 0.016)
 
     fa <- fixed(1); label("Fraction of the oral dose absorbed (unitless)") # El-Khateeb 2023 Methods below Eq. 5: fa = 1, held constant; Monolix script fa = 1
     egut <- fixed(0.86); label("Gut-wall extraction ratio, 1 - fg (unitless)") # El-Khateeb 2023 Methods below Eq. 5: fg = 0.14, held constant; Monolix script fg = 0.14; egut = 1 - 0.14

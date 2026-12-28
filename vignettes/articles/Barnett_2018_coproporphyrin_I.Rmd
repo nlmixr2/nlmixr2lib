@@ -36,7 +36,7 @@ The same context is available programmatically via `readModelDb("Barnett_2018_co
 |----------------------|---------------|-------------------------------------------------------|
 | `lksyn`              | log(12.7)     | Barnett 2018 Table 1, CPI row 'k syn (nM/h)' = 12.7 (SE 6%) -- but see Errata below on the 'nM/h' label |
 | `lclb`               | log(12.3)     | Barnett 2018 Table 1, CPI row 'CL b,CPI (L/h)' = 12.3 |
-| `lclr`               | log(1.64)     | Barnett 2018 Table 1, CPI row 'CL R,CPI (L/h)' = 1.64 |
+| `lcl_renal`               | log(1.64)     | Barnett 2018 Table 1, CPI row 'CL R,CPI (L/h)' = 1.64 |
 | `lvc` (baseline)     | log(6.59)     | Barnett 2018 Table 1, CPI row 'V CPI (L)' = 6.59      |
 | `e_rif_vc`           | -0.4841       | Barnett 2018 Table 1, CPI row 'V CPI (L) (RIF)' = 3.4; derived as 3.4 / 6.59 - 1 |
 | `lki`                | log(1.15)     | Barnett 2018 Table 1, CPI row 'Ki CPI (uM) c' = 1.15 (footnote c: unbound Ki = 0.13 uM after RIF fu = 0.11) |
@@ -73,7 +73,9 @@ make_cpi_events <- function(t_end = 120, dt = 2, conmed_rif = 0, crif = 0, occ =
     time = seq(0, t_end, by = dt),
     evid = 0L,
     amt  = 0,
-    cmt  = "Cc",
+    # Two declared endpoints (Cc, Ucpi): the ODE state plus dvid = 1 (Cc).
+    cmt  = "central",
+    dvid = 1L,
     OCC  = occ,
     CONMED_RIF = conmed_rif,
     CP_RIF_UM  = crif
@@ -135,7 +137,7 @@ Barnett 2018 Figure 3 shows the VPC of CPI plasma data superimposed under the ri
 # Step 1: simulate the rifampicin typical-value PK over 24 h
 mod_rif <- rxode2::zeroRe(readModelDb("Barnett_2018_rifampicin"))
 ev_rif <- rxode2::et(amt = 600, cmt = "depot", time = 0) |>
-  rxode2::et(time = seq(0.05, 24, by = 0.05), cmt = "Cc") |>
+  rxode2::et(time = seq(0.05, 24, by = 0.05), cmt = "central") |>
   as.data.frame()
 ev_rif$OCC <- 1
 sim_rif <- rxode2::rxSolve(mod_rif, events = ev_rif) |> as.data.frame()
@@ -148,7 +150,8 @@ ev_cpi_rif <- data.frame(
   time = seq(0, 24, by = 0.1),
   evid = 0L,
   amt = 0,
-  cmt = "Cc",
+  cmt = "central",
+  dvid = 1L,
   OCC = 1,
   CONMED_RIF = 1
 )

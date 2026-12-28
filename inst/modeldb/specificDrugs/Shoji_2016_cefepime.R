@@ -117,9 +117,9 @@ Shoji_2016_cefepime <- function() {
   ini({
     # Structural PK -- Shoji 2016 Table 3 final-model expressions and
     # Table 5 bootstrap estimates (rows labeled theta_1 .. theta_9).
-    lcl <- log(0.395); label("Typical CL after maturation (L/h per kg^0.75)")              # Shoji 2016 Table 5: theta_1 = 0.395 +/- 0.049 (bootstrap 0.396 [0.315-0.550])
+    lcl <- log(0.395); label("Typical CL after maturation (L/h/kg^0.75)")              # Shoji 2016 Table 5: theta_1 = 0.395 +/- 0.049 (bootstrap 0.396 [0.315-0.550])
     lvss <- log(0.406); label("Typical Vss at WT = 1 kg (L/kg)")                            # Shoji 2016 Table 5: theta_2 = 0.406 +/- 0.023 (bootstrap 0.404 [0.361-0.451])
-    lq <- log(0.575); label("Typical intercompartmental clearance (L/h per kg^0.75)")      # Shoji 2016 Table 5: theta_4 = 0.575 +/- 0.049 (bootstrap 0.580 [0.488-2.570])
+    lq <- log(0.575); label("Typical intercompartmental clearance (L/h/kg^0.75)")      # Shoji 2016 Table 5: theta_4 = 0.575 +/- 0.049 (bootstrap 0.580 [0.488-2.570])
 
     # V (central) / Vss ratio (estimated, Shoji 2016 Table 5 theta_3).
     # V_central = ratio * Vss; V_peripheral = (1 - ratio) * Vss.
@@ -151,8 +151,8 @@ Shoji_2016_cefepime <- function() {
 
     # Reference covariate values for the centred power terms (Shoji 2016
     # Table 1 cohort medians and Table 3 reference values).
-    creat_ref <- 0.6; label("Reference serum creatinine (mg/dL, cohort median)")
-    ga_ref    <- 30;  label("Reference gestational age (weeks)")
+    creat_ref <- 0.6; label("Reference serum creatinine; cohort median (mg/dL)")
+    ga_ref    <- 30;  label("Reference gestational age (week)")
 
     # Inter-individual variability (Shoji 2016 Table 3 and Table 5 final-model CV%;
     # log-normal etas, so omega^2 = log(1 + CV^2)).

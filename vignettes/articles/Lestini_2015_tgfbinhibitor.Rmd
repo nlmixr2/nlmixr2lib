@@ -114,11 +114,17 @@ obs_times  <- c(0.1, 0.5, 1.5, 4, 6, 12)
 
 cohort <- tibble::tibble(id = seq_len(n_subjects))
 
+# Observation rows name the ODE state behind each endpoint (Cc <- central / vc,
+# E <- effect) and carry dvid = the endpoint's `~` position, which this
+# two-endpoint model needs to route a state-named observation row.
+endpoint_dvid <- c(central = 1L, effect = 2L)
+
 sim_one <- function(sub_id) {
   ev <- rxode2::et(amt = dose_amt, time = 0, cmt = "depot") |>
-    rxode2::et(obs_times, cmt = "Cc") |>
-    rxode2::et(obs_times, cmt = "E")
+    rxode2::et(obs_times, cmt = "central") |>
+    rxode2::et(obs_times, cmt = "effect")
   ev_df <- as.data.frame(ev)
+  ev_df$dvid <- unname(ifelse(ev_df$evid == 0L, endpoint_dvid[ev_df$cmt], NA_integer_))
   ev_df$id <- sub_id
   ev_df
 }
@@ -149,9 +155,10 @@ gradual rise in the biomarker `E` toward an asymptote shaped by `Cc / (Cc + C50)
 
 ```{r typical-trajectory, fig.height = 5}
 fine_ev <- rxode2::et(amt = dose_amt, time = 0, cmt = "depot") |>
-  rxode2::et(seq(0, 24, by = 0.1), cmt = "Cc") |>
-  rxode2::et(seq(0, 24, by = 0.1), cmt = "E")
+  rxode2::et(seq(0, 24, by = 0.1), cmt = "central") |>
+  rxode2::et(seq(0, 24, by = 0.1), cmt = "effect")
 fine_ev_df    <- as.data.frame(fine_ev)
+fine_ev_df$dvid <- unname(ifelse(fine_ev_df$evid == 0L, endpoint_dvid[fine_ev_df$cmt], NA_integer_))
 fine_ev_df$id <- 1L
 fine_sim <- rxode2::rxSolve(mod_tv, events = fine_ev_df, returnType = "data.frame")
 

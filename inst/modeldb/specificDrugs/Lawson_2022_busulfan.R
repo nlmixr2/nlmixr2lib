@@ -14,6 +14,8 @@ Lawson_2022_busulfan <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("tm50_mat")
+
   compartmentData <- list(
     central = list(analyte = "busulfan", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "busulfan", units = "mg", specimen = "plasma", verified = FALSE)
@@ -26,7 +28,8 @@ Lawson_2022_busulfan <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at baseline in the source analysis. Combined with FFM to compute parameter-specific normal fat mass (NFM = FFM + Ffat * (WT - FFM)) for allometric scaling. Reference adult TBW corresponds to 70 kg (Lawson 2022 Methods, Equation 2 and Table 3 footnote).",
-      source_name = "TBW"
+      source_name = "TBW",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     FFM = list(
       description = "Fat-free mass (Al-Sallami 2015 pediatric extension of the Janmahasatian 2005 semi-mechanistic model, derived from TBW, height, age, and sex)",
@@ -34,7 +37,8 @@ Lawson_2022_busulfan <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Time-fixed at baseline. Combined with WT to compute parameter-specific NFM. NFM reference values for a 70 kg TBW adult are 62 kg for CL (Ffat = 0.509), 59 kg for V1 and V2 (Ffat = 0.203), and 56.1 kg for Q (Ffat = 0); Ffat values are fixed a priori per McCune 2014 (Lawson 2022 Methods + Table 3).",
-      source_name = "FFM"
+      source_name = "FFM",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     PAGE = list(
       description = "Postmenstrual age",
@@ -85,7 +89,7 @@ Lawson_2022_busulfan <- function() {
 
     # Maturation parameters fixed a priori (Lawson 2022 Methods + Table 3).
     hill_mat <- fixed(2.3);   label("Hill coefficient for the CL maturation function (unitless)")   # Lawson 2022 Table 3 + Methods
-    tm50_mat <- fixed(45.6);  label("Postmenstrual age at 50% of adult CL via maturation (weeks)")  # Lawson 2022 Table 3 + Methods
+    tm50_mat <- fixed(45.6);  label("Postmenstrual age at 50% of adult CL via maturation (week)")  # Lawson 2022 Table 3 + Methods
 
     # Inter-individual variability on CL and V1 (block).
     # Per Lawson 2022 Table 3 footnote: 'CV% are calculated as the Square root of variance

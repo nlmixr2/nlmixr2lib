@@ -1,0 +1,319 @@
+---
+title: "Friberg-model stability and AZD5153 thrombocytopenia (Fornari 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Friberg-model stability and AZD5153 thrombocytopenia (Fornari 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Fornari_2020_azd5153_rat_stable"))$reference`
+* Article: [CPT Pharmacometrics Syst Pharmacol 2020;9(9):498](https://doi.org/10.1002/psp4.12514)
+* PK source: [Collins 2017, CPT Pharmacometrics Syst Pharmacol 6(6):357-364](https://doi.org/10.1002/psp4.12194)
+
+Fornari 2020 is a methods paper about the *stability* of the Friberg
+semi-mechanistic myelosuppression model. Its message is that the feedback
+exponent `gamma` controls whether the homeostatic equilibrium is stable: for the
+classical three-transit-compartment Friberg model the equilibrium is stable only
+when `gamma <= gamma* = -56 + 40 * sqrt(2) = 0.5685`, a supercritical Hopf
+bifurcation point. Above it, a perturbed system does not return to baseline but
+is drawn into a sustained limit cycle, which produces non-physiological
+predictions.
+
+The paper makes the point concrete with a real case study: the AZD5153 (a
+selective BRD4 inhibitor) rat thrombocytopenia model of Collins 2017, fitted two
+ways to the same platelet data by naive pooling:
+
+* **unconstrained** -- the optimiser was free to leave the stability region and
+  returned `gamma = 0.72 > gamma*`;
+* **stability-constrained** -- the optimiser was held inside the stability region
+  and returned `gamma = 0.4`.
+
+Both fits describe the observed data comparably (Fornari 2020 Figure 4a), but
+only the stable fit returns platelets to baseline after dosing stops, and only
+the stable fit behaves sensibly when extrapolated to untested repeated-dosing
+regimens. This package ships both fits so the comparison can be reproduced:
+
+* `Fornari_2020_azd5153_rat_stable` -- the stability-constrained fit;
+* `Fornari_2020_azd5153_rat_unstable` -- the unconstrained fit.
+
+# Population
+
+The platelet data come from the Collins 2017 rat study: nine female Han Wistar
+rats, aged 9-10 weeks, in three dosing groups of three (0.1 mg/kg once daily for
+10 days; 1.5 mg/kg once daily for 10 days; 1 mg/kg twice daily, 3 days on /
+4 days off / 3 days on), with 54 platelet observations in total. Samples were
+taken once before dosing, three times during dosing (days 1, 4, 7) and three
+times after (days 11, 14, 17). The small size of the study is exactly why
+Fornari 2020 uses it to illustrate how an under-determined fit can wander out of
+the stability region (Collins 2017 Methods; Fornari 2020 Results).
+
+The `population` metadata is available programmatically, e.g.
+`readModelDb("Fornari_2020_azd5153_rat_stable")()$population`.
+
+# Source trace
+
+The myelosuppression structure is the classical Friberg 2002 model (Fornari 2020
+Eq. 1-5): a proliferating pool `prol`, three transit compartments and a
+circulating-platelet pool `circ`, all sharing `ktr = 4 / MTT`, with a linear
+drug effect `edrug = slope * Cu` suppressing the proliferation rate and a
+feedback term `(circ0 / circ)^gamma`. The AZD5153 PK is the Collins 2017
+one-compartment oral model (Collins 2017 Supplement S4 control stream).
+
+| Parameter / equation | Stable fit | Unstable fit | Source |
+|----------------------|-----------|--------------|--------|
+| `lka` (ka)           | 1.7 1/h (fixed)   | 1.7 1/h (fixed)   | Collins 2017 Table 1 |
+| `lvc` (V)            | 0.39 L/kg (fixed) | 0.39 L/kg (fixed) | Collins 2017 Table 1 |
+| `lcl` (CL)           | 0.15 L/h/kg (fixed) | 0.15 L/h/kg (fixed) | Collins 2017 Table 1 |
+| `fu`                 | 0.05 (fixed)      | 0.05 (fixed)      | Collins 2017 Methods (rat plasma fu) |
+| `lcirc0` (Circ0)     | 562.4 10^9/L      | 549.3 10^9/L      | Fornari 2020 Table 2 |
+| `lmtt` (MTT)         | 57.1 h            | 66.3 h            | Fornari 2020 Table 2 |
+| `gamma`              | 0.4 (fixed)       | 0.72              | Fornari 2020 Table 2 / Figure 4 |
+| `lslope` (Slope)     | 1.7 L/umol        | 1.8 L/umol        | Fornari 2020 Table 2 |
+| `d/dt(prol)` etc.    | n/a               | n/a               | Fornari 2020 Eq. 1 |
+| `gamma* = 0.5685`    | n/a               | n/a               | Fornari 2020 Eq. 17 |
+
+# The stability threshold is a structural property
+
+Before touching the drug, reproduce the core result of the paper: for the
+classical Friberg model the homeostatic equilibrium is stable iff
+`gamma <= gamma*`, independent of the baseline, the transit time and the type of
+perturbation. Take a drug-free model (slope set to zero), start the circulating
+pool displaced to 20% of baseline -- the initial condition Fornari 2020 Figure 2
+uses -- and watch it recover (or not) for a range of `gamma`.
+
+```{r stability}
+gstar <- -56 + 40 * sqrt(2)
+mod0 <- readModelDb("Fornari_2020_azd5153_rat_stable") |>
+  rxode2::zeroRe()
+
+perturb_recover <- function(gamma, circ0 = 1, mtt = 125, days = 120) {
+  ev <- rxode2::et(amt = -0.8 * circ0, cmt = "circ", time = 0) |>
+    rxode2::et(seq(0, days * 24, by = 2))
+  s <- rxode2::rxSolve(
+    mod0, ev,
+    params = c(lcirc0 = log(circ0), lmtt = log(mtt), gamma = gamma, lslope = log(1e-12)),
+    returnType = "data.frame"
+  )
+  s$gamma <- gamma
+  s
+}
+
+stab <- bind_rows(lapply(c(0.3, gstar, 0.7), perturb_recover))
+stab$label <- factor(
+  round(stab$gamma, 4),
+  labels = c("gamma = 0.3 (stable)", "gamma = 0.5685 (gamma*)", "gamma = 0.7 (unstable)")
+)
+
+ggplot(stab, aes(time / 24, circ)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50") +
+  geom_line() +
+  facet_wrap(~label, scales = "free_y") +
+  labs(
+    x = "Time (d)", y = "Circulating cells (relative to baseline)",
+    title = "Perturbation recovery vs. the feedback exponent gamma",
+    caption = "Replicates the behaviour of Figure 2 of Fornari 2020."
+  )
+```
+
+Below `gamma*` the displaced system settles back to baseline; at `gamma*` it
+sits on the edge (a small limit cycle); above it the oscillations grow before
+being captured by a large-amplitude limit cycle. The numbers confirm it:
+
+```{r stability-check}
+settle <- stab |>
+  filter(time > 100 * 24) |>
+  group_by(gamma) |>
+  summarise(span = diff(range(circ)), .groups = "drop")
+settle
+
+stopifnot(
+  # Below gamma*: recovers to baseline (negligible residual oscillation).
+  settle$span[settle$gamma < gstar] < 0.02,
+  # Above gamma*: a sustained, large-amplitude limit cycle remains.
+  settle$span[settle$gamma > gstar] > 1
+)
+```
+
+# Replicate Figure 4: AZD5153 thrombocytopenia
+
+Now the case study. Simulate the two dosing regimens of Fornari 2020 Figure 4
+(1.5 mg/kg once daily for 10 days, and 1 mg/kg twice daily 3 on / 4 off / 3 on)
+with the stable and unstable fits, over the same ~18 days as panel (a) and over
+the longer 55-day window of panel (b) that reveals the divergence.
+
+```{r cohort}
+mw_azd5153 <- 479.6 # g/mol, PubChem CID 118693659
+
+dose_rows <- function(times, amt) {
+  data.frame(time = times, evid = 1L, amt = amt, cmt = "depot")
+}
+obs_rows <- function(end_day, by = 2) {
+  data.frame(time = seq(0, end_day * 24, by = by), evid = 0L, amt = 0, cmt = "central")
+}
+
+# 1.5 mg/kg QD for 10 days
+qd_doses <- dose_rows(seq(0, 9) * 24, 1.5)
+# 1 mg/kg BID, 3 days on / 4 off / 3 on
+bid_days <- c(0:2, 7:9)
+bid_doses <- dose_rows(sort(c(bid_days * 24, bid_days * 24 + 12)), 1)
+
+make_events <- function(doses, end_day) {
+  bind_rows(doses, obs_rows(end_day)) |> arrange(time, desc(evid))
+}
+```
+
+```{r figure-4}
+simulate_fit <- function(model_name, doses, regimen, end_day) {
+  mod <- readModelDb(model_name) |> rxode2::zeroRe()
+  s <- rxode2::rxSolve(mod, make_events(doses, end_day), returnType = "data.frame")
+  s$unstable <- grepl("unstable", model_name)
+  s$fit <- ifelse(s$unstable, "unstable (gamma = 0.72)", "stable (gamma = 0.4)")
+  s$regimen <- regimen
+  s
+}
+
+fig4 <- bind_rows(
+  simulate_fit("Fornari_2020_azd5153_rat_stable", qd_doses, "1.5 mg/kg QD", 55),
+  simulate_fit("Fornari_2020_azd5153_rat_unstable", qd_doses, "1.5 mg/kg QD", 55),
+  simulate_fit("Fornari_2020_azd5153_rat_stable", bid_doses, "1 mg/kg BID 3on/4off/3on", 55),
+  simulate_fit("Fornari_2020_azd5153_rat_unstable", bid_doses, "1 mg/kg BID 3on/4off/3on", 55)
+)
+
+ggplot(fig4, aes(time / 24, PLT, linetype = fit)) +
+  geom_line() +
+  facet_wrap(~regimen, scales = "free_y") +
+  labs(
+    x = "Time (d)", y = "Platelets (10^9 cells/L)", linetype = NULL,
+    title = "AZD5153-induced thrombocytopenia: stable vs. unstable fit",
+    caption = "Replicates Figure 4a-b of Fornari 2020."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+Over the sampled window both fits track the observed nadir and recovery (Fornari
+2020 Figure 4a). The two diverge once the simulation runs past the data: the
+stable fit returns platelets to baseline, while the unstable fit never settles --
+the BID regimen in particular drives growing oscillations whose peaks climb far
+above any physiological platelet count.
+
+```{r figure-4-divergence}
+late <- fig4 |>
+  filter(time > 40 * 24) |>
+  group_by(unstable, fit, regimen) |>
+  summarise(max_plt = max(PLT), min_plt = min(PLT), .groups = "drop")
+late
+
+stable_max <- max(late$max_plt[!late$unstable])
+unstable_max <- max(late$max_plt[late$unstable])
+stopifnot(
+  # The stable fit stays within a physiological band late in the simulation.
+  stable_max < 800,
+  # The unstable fit blows well past it (growing limit cycle).
+  unstable_max > 1500
+)
+```
+
+# Drug-free steady state
+
+A pure structural check: with no dose the platelet count must sit exactly at its
+baseline for both fits (Fornari 2020 Eq. 5, homeostatic initial conditions).
+
+```{r steady-state}
+for (nm in c("Fornari_2020_azd5153_rat_stable", "Fornari_2020_azd5153_rat_unstable")) {
+  mod <- readModelDb(nm) |> rxode2::zeroRe()
+  circ0 <- exp(mod$theta[["lcirc0"]])
+  s <- rxode2::rxSolve(mod, obs_rows(60, by = 6), returnType = "data.frame")
+  stopifnot(max(abs(s$PLT - circ0)) < 1e-6)
+}
+"both fits hold at baseline with no drug"
+```
+
+# AZD5153 PK sanity check (PKNCA)
+
+The paper reports no non-compartmental analysis, so there is no published NCA to
+compare against; this block only confirms that the inherited one-compartment PK
+layer produces a sensible single-dose exposure (dose * F / V units consistent
+with the umol/L concentration driving the effect). A single 1.5 mg/kg oral dose:
+
+```{r pknca}
+mod_pk <- readModelDb("Fornari_2020_azd5153_rat_stable") |> rxode2::zeroRe()
+pk_ev <- bind_rows(
+  dose_rows(0, 1.5),
+  data.frame(time = seq(0, 72, by = 0.25), evid = 0L, amt = 0, cmt = "central")
+) |> arrange(time, desc(evid))
+pk_sim <- rxode2::rxSolve(mod_pk, pk_ev, returnType = "data.frame")
+pk_sim$id <- 1L
+
+conc <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc)
+conc <- bind_rows(conc, data.frame(id = 1L, time = 0, Cc = 0)) |>
+  dplyr::distinct(id, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | id)
+dose_obj <- PKNCA::PKNCAdose(data.frame(id = 1L, time = 0, amt = 1.5), amt ~ time | id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_res |>
+  as.data.frame() |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  dplyr::rename("NCA parameter" = PPTESTCD, "Simulated value" = PPORRES) |>
+  knitr::kable(caption = "Single-dose AZD5153 NCA (PK sanity check; no published NCA to compare).")
+```
+
+The terminal half-life (`log(2) / (CL / V) = log(2) / (0.15 / 0.39)`, about
+1.8 h) and the Cmax in umol/L are consistent with the Collins 2017 PK
+parameters.
+
+# Assumptions and deviations
+
+* **Two fits, one paper.** Fornari 2020 reports the stability-constrained and
+  unconstrained fits of the same AZD5153 model side by side (Table 2), so they
+  are shipped as two model files per the "replicate the author's structure"
+  policy. The unstable fit is kept deliberately: it is the paper's cautionary
+  example and is not intended for prediction.
+* **PK layer inherited from Collins 2017.** Fornari 2020 Table 2 lists only the
+  four myelosuppression parameters (Circ0, MTT, gamma, Slope); it does not
+  restate the PK. The one-compartment oral PK (ka, V, CL) and the rat unbound
+  fraction (fu = 0.05) are taken from Collins 2017 (Table 1 and Methods) and
+  held fixed, reproduced inline so each model runs end to end. In Collins 2017
+  ka and CL were themselves fixed from a separate rat toxicology study and V was
+  estimated.
+* **Unbound-concentration drive and the slope scaling.** The Fornari 2020
+  slope (1.7-1.8 L/umol) acts on the unbound AZD5153 concentration, whereas the
+  Collins 2017 rat slope (0.09 L/umol) acts on the total concentration. The two
+  are consistent through the rat unbound fraction (0.09 / 0.05 = 1.8), and only
+  the unbound drive reproduces the platelet nadirs of Fornari 2020 Figure 4.
+  The model therefore computes `Cu = fu * Cc`.
+* **Molecular weight.** The mg/kg dose is converted to umol/L inside `model()`
+  with the AZD5153 molecular weight 479.6 g/mol (C25H33N7O3, PubChem CID
+  118693659). Neither source paper prints the molecular weight, but both drive
+  the drug effect in umol/L, so the conversion is required.
+* **gamma fixed in the stable fit.** Fornari 2020 Table 2 reports no CV for the
+  stable-fit gamma (0.4), consistent with it being held at a value inside the
+  stability region; it is encoded `fixed()`. The unstable-fit gamma (0.72) was
+  estimated and is left free.
+* **Typical-value model, no residual error.** The fits are naive-pooled and the
+  paper reports no between-subject variability and no residual-error estimate
+  (the Table 2 CVs are parameter uncertainty, not IIV). The model carries no
+  `eta` and no residual-error term; it is used for deterministic simulation. The
+  -2LL values in Table 2 (700 unstable, 720 stable) are reported for the fit
+  comparison and are not model parameters.
+* **Figure 4 digitised only qualitatively.** The observed platelet points of
+  Figure 4 are not reproduced here; the validation compares the two fitted
+  trajectories and the stability behaviour, which is the paper's actual claim.

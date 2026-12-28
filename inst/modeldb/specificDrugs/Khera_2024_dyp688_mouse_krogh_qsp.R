@@ -13,6 +13,9 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     dosing = "nmol (antibody; one record per ADC species, see description)",
     concentration = "nM for plasma ADC and for every tumour species (concentration per tumour volume as written in the Krogh equations)"
   )
+  dosing <- c("dar0_central", "dar1_central", "dar2_central")
+
+  paper_specific_parameters <- c("d_ab")
 
   compartmentData <- list(
     dar2_central = list(
@@ -981,19 +984,19 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
 
     # Krogh cylinder geometry and antibody transport (Supplementary
     # Table 1, printed units; converted to um and h in model()).
-    rkrogh <- 100
+    r_krogh <- 100
     label("Krogh cylinder radius, half the intercapillary distance R_Krogh (um)") # Supplementary Table 1, R_Krogh = 100 um
-    rcap <- 8
+    r_capillary <- 8
     label("Capillary radius R_capillary (um)") # Supplementary Table 1, R_capillary = 8 um
     p_ab <- 3e-9
     label("Vascular permeability of antibody / ADC P_ADC (m/s)") # Supplementary Table 1, P_ADC = 3 x 10^-9 m/s
     d_ab <- 10
     label("Antibody / ADC effective diffusivity in tumour, same for all ADC species D_ADC (um^2/s)") # Supplementary Table 1, D_ADC = 10 um^2/s
-    eps <- 0.24
+    void_frac <- 0.24
     label("Tumour void fraction available to antibody epsilon (fraction)") # Supplementary Table 1, epsilon = 0.24
 
     # PMEL17 binding and trafficking (Supplementary Table 1).
-    ag0 <- 83.3
+    rbase_target <- 83.3
     label("Initial cell-surface PMEL17 concentration [Ag]0, 100,000 receptors per cell (nM)") # Supplementary Table 1, [Ag]0 = 83.3 nM (estimated from IHC)
     kon_ab <- 4.07e5
     label("Antibody / ADC association rate constant k_on,Ab (1/(M*s))") # Supplementary Table 1, k_on,Ab = 4.07 x 10^5 M^-1 s^-1 (measured)
@@ -1077,7 +1080,7 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     # Antigen recycling keeps surface PMEL17 at [Ag]0 (R_s = k_e * [Ag]0)
     # and Galpha-q/11 synthesis keeps it at Int_Gq (k_syn,Gq =
     # k_deg,Gq * Int_Gq) (Supplementary Table 1).
-    rs <- ke_ag_h * ag0
+    rs <- ke_ag_h * rbase_target
     ksyn_gq <- kdeg_gq_h * gq0
     # Payload-Galpha-q binding enters as k_on,P / ((1 - epsilon_P) * R).
     kon_gq <- kon_pl * 1e-9 * 3600 / ((1 - eps_pl) * part_pl)
@@ -1099,50 +1102,50 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     # k_rel (linker cleavage) and 2 k_deg and k_deg (antibody degradation)
     # from the two- and one-active-payload species and escapes to the
     # cytoplasm at k_in,P.
-    dr <- (rkrogh - rcap) / 10
-    r_face1 <- rcap + 1 * dr
-    r_face2 <- rcap + 2 * dr
-    r_face3 <- rcap + 3 * dr
-    r_face4 <- rcap + 4 * dr
-    r_face5 <- rcap + 5 * dr
-    r_face6 <- rcap + 6 * dr
-    r_face7 <- rcap + 7 * dr
-    r_face8 <- rcap + 8 * dr
-    r_face9 <- rcap + 9 * dr
-    area_slab1 <- ((rcap + 1 * dr)^2 - (rcap + 0 * dr)^2) / 2
-    area_slab2 <- ((rcap + 2 * dr)^2 - (rcap + 1 * dr)^2) / 2
-    area_slab3 <- ((rcap + 3 * dr)^2 - (rcap + 2 * dr)^2) / 2
-    area_slab4 <- ((rcap + 4 * dr)^2 - (rcap + 3 * dr)^2) / 2
-    area_slab5 <- ((rcap + 5 * dr)^2 - (rcap + 4 * dr)^2) / 2
-    area_slab6 <- ((rcap + 6 * dr)^2 - (rcap + 5 * dr)^2) / 2
-    area_slab7 <- ((rcap + 7 * dr)^2 - (rcap + 6 * dr)^2) / 2
-    area_slab8 <- ((rcap + 8 * dr)^2 - (rcap + 7 * dr)^2) / 2
-    area_slab9 <- ((rcap + 9 * dr)^2 - (rcap + 8 * dr)^2) / 2
-    area_slab10 <- ((rcap + 10 * dr)^2 - (rcap + 9 * dr)^2) / 2
-    d/dt(adc_free_twoactive_slab1) <- (rcap * p_ab_h * (cp_dar2 - adc_free_twoactive_slab1 / eps) - (r_face1 * d_ab_h * (adc_free_twoactive_slab1 - adc_free_twoactive_slab2) / dr)) / area_slab1 - kon_ab_h * adc_free_twoactive_slab1 / eps * target_free_slab1 + koff_ab_h * adc_bound_twoactive_slab1
-    d/dt(adc_free_oneactive_slab1) <- (rcap * p_ab_h * (cp_dar1 - adc_free_oneactive_slab1 / eps) - (r_face1 * d_ab_h * (adc_free_oneactive_slab1 - adc_free_oneactive_slab2) / dr)) / area_slab1 - kon_ab_h * adc_free_oneactive_slab1 / eps * target_free_slab1 + koff_ab_h * adc_bound_oneactive_slab1
-    d/dt(adc_free_noactive_slab1) <- (rcap * p_ab_h * (cp_dar0 - adc_free_noactive_slab1 / eps) - (r_face1 * d_ab_h * (adc_free_noactive_slab1 - adc_free_noactive_slab2) / dr)) / area_slab1 - kon_ab_h * adc_free_noactive_slab1 / eps * target_free_slab1 + koff_ab_h * adc_bound_noactive_slab1
-    d/dt(target_free_slab1) <- rs - kon_ab_h * (adc_free_twoactive_slab1 + adc_free_oneactive_slab1 + adc_free_noactive_slab1) / eps * target_free_slab1 + koff_ab_h * (adc_bound_twoactive_slab1 + adc_bound_oneactive_slab1 + adc_bound_noactive_slab1) - ke_ag_h * target_free_slab1
-    d/dt(adc_bound_twoactive_slab1) <- kon_ab_h * adc_free_twoactive_slab1 / eps * target_free_slab1 - koff_ab_h * adc_bound_twoactive_slab1 - kint_h * adc_bound_twoactive_slab1
-    d/dt(adc_bound_oneactive_slab1) <- kon_ab_h * adc_free_oneactive_slab1 / eps * target_free_slab1 - koff_ab_h * adc_bound_oneactive_slab1 - kint_h * adc_bound_oneactive_slab1
-    d/dt(adc_bound_noactive_slab1) <- kon_ab_h * adc_free_noactive_slab1 / eps * target_free_slab1 - koff_ab_h * adc_bound_noactive_slab1 - kint_h * adc_bound_noactive_slab1
+    dr <- (r_krogh - r_capillary) / 10
+    r_face1 <- r_capillary + 1 * dr
+    r_face2 <- r_capillary + 2 * dr
+    r_face3 <- r_capillary + 3 * dr
+    r_face4 <- r_capillary + 4 * dr
+    r_face5 <- r_capillary + 5 * dr
+    r_face6 <- r_capillary + 6 * dr
+    r_face7 <- r_capillary + 7 * dr
+    r_face8 <- r_capillary + 8 * dr
+    r_face9 <- r_capillary + 9 * dr
+    area_slab1 <- ((r_capillary + 1 * dr)^2 - (r_capillary + 0 * dr)^2) / 2
+    area_slab2 <- ((r_capillary + 2 * dr)^2 - (r_capillary + 1 * dr)^2) / 2
+    area_slab3 <- ((r_capillary + 3 * dr)^2 - (r_capillary + 2 * dr)^2) / 2
+    area_slab4 <- ((r_capillary + 4 * dr)^2 - (r_capillary + 3 * dr)^2) / 2
+    area_slab5 <- ((r_capillary + 5 * dr)^2 - (r_capillary + 4 * dr)^2) / 2
+    area_slab6 <- ((r_capillary + 6 * dr)^2 - (r_capillary + 5 * dr)^2) / 2
+    area_slab7 <- ((r_capillary + 7 * dr)^2 - (r_capillary + 6 * dr)^2) / 2
+    area_slab8 <- ((r_capillary + 8 * dr)^2 - (r_capillary + 7 * dr)^2) / 2
+    area_slab9 <- ((r_capillary + 9 * dr)^2 - (r_capillary + 8 * dr)^2) / 2
+    area_slab10 <- ((r_capillary + 10 * dr)^2 - (r_capillary + 9 * dr)^2) / 2
+    d/dt(adc_free_twoactive_slab1) <- (r_capillary * p_ab_h * (cp_dar2 - adc_free_twoactive_slab1 / void_frac) - (r_face1 * d_ab_h * (adc_free_twoactive_slab1 - adc_free_twoactive_slab2) / dr)) / area_slab1 - kon_ab_h * adc_free_twoactive_slab1 / void_frac * target_free_slab1 + koff_ab_h * adc_bound_twoactive_slab1
+    d/dt(adc_free_oneactive_slab1) <- (r_capillary * p_ab_h * (cp_dar1 - adc_free_oneactive_slab1 / void_frac) - (r_face1 * d_ab_h * (adc_free_oneactive_slab1 - adc_free_oneactive_slab2) / dr)) / area_slab1 - kon_ab_h * adc_free_oneactive_slab1 / void_frac * target_free_slab1 + koff_ab_h * adc_bound_oneactive_slab1
+    d/dt(adc_free_noactive_slab1) <- (r_capillary * p_ab_h * (cp_dar0 - adc_free_noactive_slab1 / void_frac) - (r_face1 * d_ab_h * (adc_free_noactive_slab1 - adc_free_noactive_slab2) / dr)) / area_slab1 - kon_ab_h * adc_free_noactive_slab1 / void_frac * target_free_slab1 + koff_ab_h * adc_bound_noactive_slab1
+    d/dt(target_free_slab1) <- rs - kon_ab_h * (adc_free_twoactive_slab1 + adc_free_oneactive_slab1 + adc_free_noactive_slab1) / void_frac * target_free_slab1 + koff_ab_h * (adc_bound_twoactive_slab1 + adc_bound_oneactive_slab1 + adc_bound_noactive_slab1) - ke_ag_h * target_free_slab1
+    d/dt(adc_bound_twoactive_slab1) <- kon_ab_h * adc_free_twoactive_slab1 / void_frac * target_free_slab1 - koff_ab_h * adc_bound_twoactive_slab1 - kint_h * adc_bound_twoactive_slab1
+    d/dt(adc_bound_oneactive_slab1) <- kon_ab_h * adc_free_oneactive_slab1 / void_frac * target_free_slab1 - koff_ab_h * adc_bound_oneactive_slab1 - kint_h * adc_bound_oneactive_slab1
+    d/dt(adc_bound_noactive_slab1) <- kon_ab_h * adc_free_noactive_slab1 / void_frac * target_free_slab1 - koff_ab_h * adc_bound_noactive_slab1 - kint_h * adc_bound_noactive_slab1
     d/dt(adc_internal_twoactive_slab1) <- kint_h * adc_bound_twoactive_slab1 - 2 * krel_h * adc_internal_twoactive_slab1 - kdeg_lyso_h * adc_internal_twoactive_slab1
     d/dt(adc_internal_oneactive_slab1) <- kint_h * adc_bound_oneactive_slab1 + 2 * krel_h * adc_internal_twoactive_slab1 - krel_h * adc_internal_oneactive_slab1 - kdeg_lyso_h * adc_internal_oneactive_slab1
     d/dt(adc_internal_noactive_slab1) <- kint_h * adc_bound_noactive_slab1 + krel_h * adc_internal_oneactive_slab1 - kdeg_lyso_h * adc_internal_noactive_slab1
     d/dt(payload_lyso_slab1) <- 2 * kdeg_lyso_h * adc_internal_twoactive_slab1 + kdeg_lyso_h * adc_internal_oneactive_slab1 + 2 * krel_h * adc_internal_twoactive_slab1 + krel_h * adc_internal_oneactive_slab1 - kin_pl_h * payload_lyso_slab1
-    d/dt(payload_ext_slab1) <- (rcap * p_pl_h * (0 - payload_ext_slab1 / (eps * (1 + part_pl))) - (r_face1 * d_pl_h * (payload_ext_slab1 - payload_ext_slab2) / dr)) / area_slab1 - kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab1 + kout_pl_h * payload_int_slab1
+    d/dt(payload_ext_slab1) <- (r_capillary * p_pl_h * (0 - payload_ext_slab1 / (void_frac * (1 + part_pl))) - (r_face1 * d_pl_h * (payload_ext_slab1 - payload_ext_slab2) / dr)) / area_slab1 - kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab1 + kout_pl_h * payload_int_slab1
     d/dt(payload_int_slab1) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab1 - kout_pl_h * payload_int_slab1 - kon_gq * gq_free_slab1 * payload_int_slab1 + koff_pl_h * payload_bound_slab1 + kin_pl_h * payload_lyso_slab1
     d/dt(payload_bound_slab1) <- kon_gq * gq_free_slab1 * payload_int_slab1 - koff_pl_h * payload_bound_slab1
     d/dt(gq_free_slab1) <- ksyn_gq - kdeg_gq_h * gq_free_slab1 - kon_gq * gq_free_slab1 * payload_int_slab1 + koff_pl_h * payload_bound_slab1
-    target_free_slab1(0) <- ag0
+    target_free_slab1(0) <- rbase_target
     gq_free_slab1(0) <- gq0
-    d/dt(adc_free_twoactive_slab2) <- (r_face1 * d_ab_h * (adc_free_twoactive_slab1 - adc_free_twoactive_slab2) / dr - (r_face2 * d_ab_h * (adc_free_twoactive_slab2 - adc_free_twoactive_slab3) / dr)) / area_slab2 - kon_ab_h * adc_free_twoactive_slab2 / eps * target_free_slab2 + koff_ab_h * adc_bound_twoactive_slab2
-    d/dt(adc_free_oneactive_slab2) <- (r_face1 * d_ab_h * (adc_free_oneactive_slab1 - adc_free_oneactive_slab2) / dr - (r_face2 * d_ab_h * (adc_free_oneactive_slab2 - adc_free_oneactive_slab3) / dr)) / area_slab2 - kon_ab_h * adc_free_oneactive_slab2 / eps * target_free_slab2 + koff_ab_h * adc_bound_oneactive_slab2
-    d/dt(adc_free_noactive_slab2) <- (r_face1 * d_ab_h * (adc_free_noactive_slab1 - adc_free_noactive_slab2) / dr - (r_face2 * d_ab_h * (adc_free_noactive_slab2 - adc_free_noactive_slab3) / dr)) / area_slab2 - kon_ab_h * adc_free_noactive_slab2 / eps * target_free_slab2 + koff_ab_h * adc_bound_noactive_slab2
-    d/dt(target_free_slab2) <- rs - kon_ab_h * (adc_free_twoactive_slab2 + adc_free_oneactive_slab2 + adc_free_noactive_slab2) / eps * target_free_slab2 + koff_ab_h * (adc_bound_twoactive_slab2 + adc_bound_oneactive_slab2 + adc_bound_noactive_slab2) - ke_ag_h * target_free_slab2
-    d/dt(adc_bound_twoactive_slab2) <- kon_ab_h * adc_free_twoactive_slab2 / eps * target_free_slab2 - koff_ab_h * adc_bound_twoactive_slab2 - kint_h * adc_bound_twoactive_slab2
-    d/dt(adc_bound_oneactive_slab2) <- kon_ab_h * adc_free_oneactive_slab2 / eps * target_free_slab2 - koff_ab_h * adc_bound_oneactive_slab2 - kint_h * adc_bound_oneactive_slab2
-    d/dt(adc_bound_noactive_slab2) <- kon_ab_h * adc_free_noactive_slab2 / eps * target_free_slab2 - koff_ab_h * adc_bound_noactive_slab2 - kint_h * adc_bound_noactive_slab2
+    d/dt(adc_free_twoactive_slab2) <- (r_face1 * d_ab_h * (adc_free_twoactive_slab1 - adc_free_twoactive_slab2) / dr - (r_face2 * d_ab_h * (adc_free_twoactive_slab2 - adc_free_twoactive_slab3) / dr)) / area_slab2 - kon_ab_h * adc_free_twoactive_slab2 / void_frac * target_free_slab2 + koff_ab_h * adc_bound_twoactive_slab2
+    d/dt(adc_free_oneactive_slab2) <- (r_face1 * d_ab_h * (adc_free_oneactive_slab1 - adc_free_oneactive_slab2) / dr - (r_face2 * d_ab_h * (adc_free_oneactive_slab2 - adc_free_oneactive_slab3) / dr)) / area_slab2 - kon_ab_h * adc_free_oneactive_slab2 / void_frac * target_free_slab2 + koff_ab_h * adc_bound_oneactive_slab2
+    d/dt(adc_free_noactive_slab2) <- (r_face1 * d_ab_h * (adc_free_noactive_slab1 - adc_free_noactive_slab2) / dr - (r_face2 * d_ab_h * (adc_free_noactive_slab2 - adc_free_noactive_slab3) / dr)) / area_slab2 - kon_ab_h * adc_free_noactive_slab2 / void_frac * target_free_slab2 + koff_ab_h * adc_bound_noactive_slab2
+    d/dt(target_free_slab2) <- rs - kon_ab_h * (adc_free_twoactive_slab2 + adc_free_oneactive_slab2 + adc_free_noactive_slab2) / void_frac * target_free_slab2 + koff_ab_h * (adc_bound_twoactive_slab2 + adc_bound_oneactive_slab2 + adc_bound_noactive_slab2) - ke_ag_h * target_free_slab2
+    d/dt(adc_bound_twoactive_slab2) <- kon_ab_h * adc_free_twoactive_slab2 / void_frac * target_free_slab2 - koff_ab_h * adc_bound_twoactive_slab2 - kint_h * adc_bound_twoactive_slab2
+    d/dt(adc_bound_oneactive_slab2) <- kon_ab_h * adc_free_oneactive_slab2 / void_frac * target_free_slab2 - koff_ab_h * adc_bound_oneactive_slab2 - kint_h * adc_bound_oneactive_slab2
+    d/dt(adc_bound_noactive_slab2) <- kon_ab_h * adc_free_noactive_slab2 / void_frac * target_free_slab2 - koff_ab_h * adc_bound_noactive_slab2 - kint_h * adc_bound_noactive_slab2
     d/dt(adc_internal_twoactive_slab2) <- kint_h * adc_bound_twoactive_slab2 - 2 * krel_h * adc_internal_twoactive_slab2 - kdeg_lyso_h * adc_internal_twoactive_slab2
     d/dt(adc_internal_oneactive_slab2) <- kint_h * adc_bound_oneactive_slab2 + 2 * krel_h * adc_internal_twoactive_slab2 - krel_h * adc_internal_oneactive_slab2 - kdeg_lyso_h * adc_internal_oneactive_slab2
     d/dt(adc_internal_noactive_slab2) <- kint_h * adc_bound_noactive_slab2 + krel_h * adc_internal_oneactive_slab2 - kdeg_lyso_h * adc_internal_noactive_slab2
@@ -1151,15 +1154,15 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(payload_int_slab2) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab2 - kout_pl_h * payload_int_slab2 - kon_gq * gq_free_slab2 * payload_int_slab2 + koff_pl_h * payload_bound_slab2 + kin_pl_h * payload_lyso_slab2
     d/dt(payload_bound_slab2) <- kon_gq * gq_free_slab2 * payload_int_slab2 - koff_pl_h * payload_bound_slab2
     d/dt(gq_free_slab2) <- ksyn_gq - kdeg_gq_h * gq_free_slab2 - kon_gq * gq_free_slab2 * payload_int_slab2 + koff_pl_h * payload_bound_slab2
-    target_free_slab2(0) <- ag0
+    target_free_slab2(0) <- rbase_target
     gq_free_slab2(0) <- gq0
-    d/dt(adc_free_twoactive_slab3) <- (r_face2 * d_ab_h * (adc_free_twoactive_slab2 - adc_free_twoactive_slab3) / dr - (r_face3 * d_ab_h * (adc_free_twoactive_slab3 - adc_free_twoactive_slab4) / dr)) / area_slab3 - kon_ab_h * adc_free_twoactive_slab3 / eps * target_free_slab3 + koff_ab_h * adc_bound_twoactive_slab3
-    d/dt(adc_free_oneactive_slab3) <- (r_face2 * d_ab_h * (adc_free_oneactive_slab2 - adc_free_oneactive_slab3) / dr - (r_face3 * d_ab_h * (adc_free_oneactive_slab3 - adc_free_oneactive_slab4) / dr)) / area_slab3 - kon_ab_h * adc_free_oneactive_slab3 / eps * target_free_slab3 + koff_ab_h * adc_bound_oneactive_slab3
-    d/dt(adc_free_noactive_slab3) <- (r_face2 * d_ab_h * (adc_free_noactive_slab2 - adc_free_noactive_slab3) / dr - (r_face3 * d_ab_h * (adc_free_noactive_slab3 - adc_free_noactive_slab4) / dr)) / area_slab3 - kon_ab_h * adc_free_noactive_slab3 / eps * target_free_slab3 + koff_ab_h * adc_bound_noactive_slab3
-    d/dt(target_free_slab3) <- rs - kon_ab_h * (adc_free_twoactive_slab3 + adc_free_oneactive_slab3 + adc_free_noactive_slab3) / eps * target_free_slab3 + koff_ab_h * (adc_bound_twoactive_slab3 + adc_bound_oneactive_slab3 + adc_bound_noactive_slab3) - ke_ag_h * target_free_slab3
-    d/dt(adc_bound_twoactive_slab3) <- kon_ab_h * adc_free_twoactive_slab3 / eps * target_free_slab3 - koff_ab_h * adc_bound_twoactive_slab3 - kint_h * adc_bound_twoactive_slab3
-    d/dt(adc_bound_oneactive_slab3) <- kon_ab_h * adc_free_oneactive_slab3 / eps * target_free_slab3 - koff_ab_h * adc_bound_oneactive_slab3 - kint_h * adc_bound_oneactive_slab3
-    d/dt(adc_bound_noactive_slab3) <- kon_ab_h * adc_free_noactive_slab3 / eps * target_free_slab3 - koff_ab_h * adc_bound_noactive_slab3 - kint_h * adc_bound_noactive_slab3
+    d/dt(adc_free_twoactive_slab3) <- (r_face2 * d_ab_h * (adc_free_twoactive_slab2 - adc_free_twoactive_slab3) / dr - (r_face3 * d_ab_h * (adc_free_twoactive_slab3 - adc_free_twoactive_slab4) / dr)) / area_slab3 - kon_ab_h * adc_free_twoactive_slab3 / void_frac * target_free_slab3 + koff_ab_h * adc_bound_twoactive_slab3
+    d/dt(adc_free_oneactive_slab3) <- (r_face2 * d_ab_h * (adc_free_oneactive_slab2 - adc_free_oneactive_slab3) / dr - (r_face3 * d_ab_h * (adc_free_oneactive_slab3 - adc_free_oneactive_slab4) / dr)) / area_slab3 - kon_ab_h * adc_free_oneactive_slab3 / void_frac * target_free_slab3 + koff_ab_h * adc_bound_oneactive_slab3
+    d/dt(adc_free_noactive_slab3) <- (r_face2 * d_ab_h * (adc_free_noactive_slab2 - adc_free_noactive_slab3) / dr - (r_face3 * d_ab_h * (adc_free_noactive_slab3 - adc_free_noactive_slab4) / dr)) / area_slab3 - kon_ab_h * adc_free_noactive_slab3 / void_frac * target_free_slab3 + koff_ab_h * adc_bound_noactive_slab3
+    d/dt(target_free_slab3) <- rs - kon_ab_h * (adc_free_twoactive_slab3 + adc_free_oneactive_slab3 + adc_free_noactive_slab3) / void_frac * target_free_slab3 + koff_ab_h * (adc_bound_twoactive_slab3 + adc_bound_oneactive_slab3 + adc_bound_noactive_slab3) - ke_ag_h * target_free_slab3
+    d/dt(adc_bound_twoactive_slab3) <- kon_ab_h * adc_free_twoactive_slab3 / void_frac * target_free_slab3 - koff_ab_h * adc_bound_twoactive_slab3 - kint_h * adc_bound_twoactive_slab3
+    d/dt(adc_bound_oneactive_slab3) <- kon_ab_h * adc_free_oneactive_slab3 / void_frac * target_free_slab3 - koff_ab_h * adc_bound_oneactive_slab3 - kint_h * adc_bound_oneactive_slab3
+    d/dt(adc_bound_noactive_slab3) <- kon_ab_h * adc_free_noactive_slab3 / void_frac * target_free_slab3 - koff_ab_h * adc_bound_noactive_slab3 - kint_h * adc_bound_noactive_slab3
     d/dt(adc_internal_twoactive_slab3) <- kint_h * adc_bound_twoactive_slab3 - 2 * krel_h * adc_internal_twoactive_slab3 - kdeg_lyso_h * adc_internal_twoactive_slab3
     d/dt(adc_internal_oneactive_slab3) <- kint_h * adc_bound_oneactive_slab3 + 2 * krel_h * adc_internal_twoactive_slab3 - krel_h * adc_internal_oneactive_slab3 - kdeg_lyso_h * adc_internal_oneactive_slab3
     d/dt(adc_internal_noactive_slab3) <- kint_h * adc_bound_noactive_slab3 + krel_h * adc_internal_oneactive_slab3 - kdeg_lyso_h * adc_internal_noactive_slab3
@@ -1168,15 +1171,15 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(payload_int_slab3) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab3 - kout_pl_h * payload_int_slab3 - kon_gq * gq_free_slab3 * payload_int_slab3 + koff_pl_h * payload_bound_slab3 + kin_pl_h * payload_lyso_slab3
     d/dt(payload_bound_slab3) <- kon_gq * gq_free_slab3 * payload_int_slab3 - koff_pl_h * payload_bound_slab3
     d/dt(gq_free_slab3) <- ksyn_gq - kdeg_gq_h * gq_free_slab3 - kon_gq * gq_free_slab3 * payload_int_slab3 + koff_pl_h * payload_bound_slab3
-    target_free_slab3(0) <- ag0
+    target_free_slab3(0) <- rbase_target
     gq_free_slab3(0) <- gq0
-    d/dt(adc_free_twoactive_slab4) <- (r_face3 * d_ab_h * (adc_free_twoactive_slab3 - adc_free_twoactive_slab4) / dr - (r_face4 * d_ab_h * (adc_free_twoactive_slab4 - adc_free_twoactive_slab5) / dr)) / area_slab4 - kon_ab_h * adc_free_twoactive_slab4 / eps * target_free_slab4 + koff_ab_h * adc_bound_twoactive_slab4
-    d/dt(adc_free_oneactive_slab4) <- (r_face3 * d_ab_h * (adc_free_oneactive_slab3 - adc_free_oneactive_slab4) / dr - (r_face4 * d_ab_h * (adc_free_oneactive_slab4 - adc_free_oneactive_slab5) / dr)) / area_slab4 - kon_ab_h * adc_free_oneactive_slab4 / eps * target_free_slab4 + koff_ab_h * adc_bound_oneactive_slab4
-    d/dt(adc_free_noactive_slab4) <- (r_face3 * d_ab_h * (adc_free_noactive_slab3 - adc_free_noactive_slab4) / dr - (r_face4 * d_ab_h * (adc_free_noactive_slab4 - adc_free_noactive_slab5) / dr)) / area_slab4 - kon_ab_h * adc_free_noactive_slab4 / eps * target_free_slab4 + koff_ab_h * adc_bound_noactive_slab4
-    d/dt(target_free_slab4) <- rs - kon_ab_h * (adc_free_twoactive_slab4 + adc_free_oneactive_slab4 + adc_free_noactive_slab4) / eps * target_free_slab4 + koff_ab_h * (adc_bound_twoactive_slab4 + adc_bound_oneactive_slab4 + adc_bound_noactive_slab4) - ke_ag_h * target_free_slab4
-    d/dt(adc_bound_twoactive_slab4) <- kon_ab_h * adc_free_twoactive_slab4 / eps * target_free_slab4 - koff_ab_h * adc_bound_twoactive_slab4 - kint_h * adc_bound_twoactive_slab4
-    d/dt(adc_bound_oneactive_slab4) <- kon_ab_h * adc_free_oneactive_slab4 / eps * target_free_slab4 - koff_ab_h * adc_bound_oneactive_slab4 - kint_h * adc_bound_oneactive_slab4
-    d/dt(adc_bound_noactive_slab4) <- kon_ab_h * adc_free_noactive_slab4 / eps * target_free_slab4 - koff_ab_h * adc_bound_noactive_slab4 - kint_h * adc_bound_noactive_slab4
+    d/dt(adc_free_twoactive_slab4) <- (r_face3 * d_ab_h * (adc_free_twoactive_slab3 - adc_free_twoactive_slab4) / dr - (r_face4 * d_ab_h * (adc_free_twoactive_slab4 - adc_free_twoactive_slab5) / dr)) / area_slab4 - kon_ab_h * adc_free_twoactive_slab4 / void_frac * target_free_slab4 + koff_ab_h * adc_bound_twoactive_slab4
+    d/dt(adc_free_oneactive_slab4) <- (r_face3 * d_ab_h * (adc_free_oneactive_slab3 - adc_free_oneactive_slab4) / dr - (r_face4 * d_ab_h * (adc_free_oneactive_slab4 - adc_free_oneactive_slab5) / dr)) / area_slab4 - kon_ab_h * adc_free_oneactive_slab4 / void_frac * target_free_slab4 + koff_ab_h * adc_bound_oneactive_slab4
+    d/dt(adc_free_noactive_slab4) <- (r_face3 * d_ab_h * (adc_free_noactive_slab3 - adc_free_noactive_slab4) / dr - (r_face4 * d_ab_h * (adc_free_noactive_slab4 - adc_free_noactive_slab5) / dr)) / area_slab4 - kon_ab_h * adc_free_noactive_slab4 / void_frac * target_free_slab4 + koff_ab_h * adc_bound_noactive_slab4
+    d/dt(target_free_slab4) <- rs - kon_ab_h * (adc_free_twoactive_slab4 + adc_free_oneactive_slab4 + adc_free_noactive_slab4) / void_frac * target_free_slab4 + koff_ab_h * (adc_bound_twoactive_slab4 + adc_bound_oneactive_slab4 + adc_bound_noactive_slab4) - ke_ag_h * target_free_slab4
+    d/dt(adc_bound_twoactive_slab4) <- kon_ab_h * adc_free_twoactive_slab4 / void_frac * target_free_slab4 - koff_ab_h * adc_bound_twoactive_slab4 - kint_h * adc_bound_twoactive_slab4
+    d/dt(adc_bound_oneactive_slab4) <- kon_ab_h * adc_free_oneactive_slab4 / void_frac * target_free_slab4 - koff_ab_h * adc_bound_oneactive_slab4 - kint_h * adc_bound_oneactive_slab4
+    d/dt(adc_bound_noactive_slab4) <- kon_ab_h * adc_free_noactive_slab4 / void_frac * target_free_slab4 - koff_ab_h * adc_bound_noactive_slab4 - kint_h * adc_bound_noactive_slab4
     d/dt(adc_internal_twoactive_slab4) <- kint_h * adc_bound_twoactive_slab4 - 2 * krel_h * adc_internal_twoactive_slab4 - kdeg_lyso_h * adc_internal_twoactive_slab4
     d/dt(adc_internal_oneactive_slab4) <- kint_h * adc_bound_oneactive_slab4 + 2 * krel_h * adc_internal_twoactive_slab4 - krel_h * adc_internal_oneactive_slab4 - kdeg_lyso_h * adc_internal_oneactive_slab4
     d/dt(adc_internal_noactive_slab4) <- kint_h * adc_bound_noactive_slab4 + krel_h * adc_internal_oneactive_slab4 - kdeg_lyso_h * adc_internal_noactive_slab4
@@ -1185,15 +1188,15 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(payload_int_slab4) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab4 - kout_pl_h * payload_int_slab4 - kon_gq * gq_free_slab4 * payload_int_slab4 + koff_pl_h * payload_bound_slab4 + kin_pl_h * payload_lyso_slab4
     d/dt(payload_bound_slab4) <- kon_gq * gq_free_slab4 * payload_int_slab4 - koff_pl_h * payload_bound_slab4
     d/dt(gq_free_slab4) <- ksyn_gq - kdeg_gq_h * gq_free_slab4 - kon_gq * gq_free_slab4 * payload_int_slab4 + koff_pl_h * payload_bound_slab4
-    target_free_slab4(0) <- ag0
+    target_free_slab4(0) <- rbase_target
     gq_free_slab4(0) <- gq0
-    d/dt(adc_free_twoactive_slab5) <- (r_face4 * d_ab_h * (adc_free_twoactive_slab4 - adc_free_twoactive_slab5) / dr - (r_face5 * d_ab_h * (adc_free_twoactive_slab5 - adc_free_twoactive_slab6) / dr)) / area_slab5 - kon_ab_h * adc_free_twoactive_slab5 / eps * target_free_slab5 + koff_ab_h * adc_bound_twoactive_slab5
-    d/dt(adc_free_oneactive_slab5) <- (r_face4 * d_ab_h * (adc_free_oneactive_slab4 - adc_free_oneactive_slab5) / dr - (r_face5 * d_ab_h * (adc_free_oneactive_slab5 - adc_free_oneactive_slab6) / dr)) / area_slab5 - kon_ab_h * adc_free_oneactive_slab5 / eps * target_free_slab5 + koff_ab_h * adc_bound_oneactive_slab5
-    d/dt(adc_free_noactive_slab5) <- (r_face4 * d_ab_h * (adc_free_noactive_slab4 - adc_free_noactive_slab5) / dr - (r_face5 * d_ab_h * (adc_free_noactive_slab5 - adc_free_noactive_slab6) / dr)) / area_slab5 - kon_ab_h * adc_free_noactive_slab5 / eps * target_free_slab5 + koff_ab_h * adc_bound_noactive_slab5
-    d/dt(target_free_slab5) <- rs - kon_ab_h * (adc_free_twoactive_slab5 + adc_free_oneactive_slab5 + adc_free_noactive_slab5) / eps * target_free_slab5 + koff_ab_h * (adc_bound_twoactive_slab5 + adc_bound_oneactive_slab5 + adc_bound_noactive_slab5) - ke_ag_h * target_free_slab5
-    d/dt(adc_bound_twoactive_slab5) <- kon_ab_h * adc_free_twoactive_slab5 / eps * target_free_slab5 - koff_ab_h * adc_bound_twoactive_slab5 - kint_h * adc_bound_twoactive_slab5
-    d/dt(adc_bound_oneactive_slab5) <- kon_ab_h * adc_free_oneactive_slab5 / eps * target_free_slab5 - koff_ab_h * adc_bound_oneactive_slab5 - kint_h * adc_bound_oneactive_slab5
-    d/dt(adc_bound_noactive_slab5) <- kon_ab_h * adc_free_noactive_slab5 / eps * target_free_slab5 - koff_ab_h * adc_bound_noactive_slab5 - kint_h * adc_bound_noactive_slab5
+    d/dt(adc_free_twoactive_slab5) <- (r_face4 * d_ab_h * (adc_free_twoactive_slab4 - adc_free_twoactive_slab5) / dr - (r_face5 * d_ab_h * (adc_free_twoactive_slab5 - adc_free_twoactive_slab6) / dr)) / area_slab5 - kon_ab_h * adc_free_twoactive_slab5 / void_frac * target_free_slab5 + koff_ab_h * adc_bound_twoactive_slab5
+    d/dt(adc_free_oneactive_slab5) <- (r_face4 * d_ab_h * (adc_free_oneactive_slab4 - adc_free_oneactive_slab5) / dr - (r_face5 * d_ab_h * (adc_free_oneactive_slab5 - adc_free_oneactive_slab6) / dr)) / area_slab5 - kon_ab_h * adc_free_oneactive_slab5 / void_frac * target_free_slab5 + koff_ab_h * adc_bound_oneactive_slab5
+    d/dt(adc_free_noactive_slab5) <- (r_face4 * d_ab_h * (adc_free_noactive_slab4 - adc_free_noactive_slab5) / dr - (r_face5 * d_ab_h * (adc_free_noactive_slab5 - adc_free_noactive_slab6) / dr)) / area_slab5 - kon_ab_h * adc_free_noactive_slab5 / void_frac * target_free_slab5 + koff_ab_h * adc_bound_noactive_slab5
+    d/dt(target_free_slab5) <- rs - kon_ab_h * (adc_free_twoactive_slab5 + adc_free_oneactive_slab5 + adc_free_noactive_slab5) / void_frac * target_free_slab5 + koff_ab_h * (adc_bound_twoactive_slab5 + adc_bound_oneactive_slab5 + adc_bound_noactive_slab5) - ke_ag_h * target_free_slab5
+    d/dt(adc_bound_twoactive_slab5) <- kon_ab_h * adc_free_twoactive_slab5 / void_frac * target_free_slab5 - koff_ab_h * adc_bound_twoactive_slab5 - kint_h * adc_bound_twoactive_slab5
+    d/dt(adc_bound_oneactive_slab5) <- kon_ab_h * adc_free_oneactive_slab5 / void_frac * target_free_slab5 - koff_ab_h * adc_bound_oneactive_slab5 - kint_h * adc_bound_oneactive_slab5
+    d/dt(adc_bound_noactive_slab5) <- kon_ab_h * adc_free_noactive_slab5 / void_frac * target_free_slab5 - koff_ab_h * adc_bound_noactive_slab5 - kint_h * adc_bound_noactive_slab5
     d/dt(adc_internal_twoactive_slab5) <- kint_h * adc_bound_twoactive_slab5 - 2 * krel_h * adc_internal_twoactive_slab5 - kdeg_lyso_h * adc_internal_twoactive_slab5
     d/dt(adc_internal_oneactive_slab5) <- kint_h * adc_bound_oneactive_slab5 + 2 * krel_h * adc_internal_twoactive_slab5 - krel_h * adc_internal_oneactive_slab5 - kdeg_lyso_h * adc_internal_oneactive_slab5
     d/dt(adc_internal_noactive_slab5) <- kint_h * adc_bound_noactive_slab5 + krel_h * adc_internal_oneactive_slab5 - kdeg_lyso_h * adc_internal_noactive_slab5
@@ -1202,15 +1205,15 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(payload_int_slab5) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab5 - kout_pl_h * payload_int_slab5 - kon_gq * gq_free_slab5 * payload_int_slab5 + koff_pl_h * payload_bound_slab5 + kin_pl_h * payload_lyso_slab5
     d/dt(payload_bound_slab5) <- kon_gq * gq_free_slab5 * payload_int_slab5 - koff_pl_h * payload_bound_slab5
     d/dt(gq_free_slab5) <- ksyn_gq - kdeg_gq_h * gq_free_slab5 - kon_gq * gq_free_slab5 * payload_int_slab5 + koff_pl_h * payload_bound_slab5
-    target_free_slab5(0) <- ag0
+    target_free_slab5(0) <- rbase_target
     gq_free_slab5(0) <- gq0
-    d/dt(adc_free_twoactive_slab6) <- (r_face5 * d_ab_h * (adc_free_twoactive_slab5 - adc_free_twoactive_slab6) / dr - (r_face6 * d_ab_h * (adc_free_twoactive_slab6 - adc_free_twoactive_slab7) / dr)) / area_slab6 - kon_ab_h * adc_free_twoactive_slab6 / eps * target_free_slab6 + koff_ab_h * adc_bound_twoactive_slab6
-    d/dt(adc_free_oneactive_slab6) <- (r_face5 * d_ab_h * (adc_free_oneactive_slab5 - adc_free_oneactive_slab6) / dr - (r_face6 * d_ab_h * (adc_free_oneactive_slab6 - adc_free_oneactive_slab7) / dr)) / area_slab6 - kon_ab_h * adc_free_oneactive_slab6 / eps * target_free_slab6 + koff_ab_h * adc_bound_oneactive_slab6
-    d/dt(adc_free_noactive_slab6) <- (r_face5 * d_ab_h * (adc_free_noactive_slab5 - adc_free_noactive_slab6) / dr - (r_face6 * d_ab_h * (adc_free_noactive_slab6 - adc_free_noactive_slab7) / dr)) / area_slab6 - kon_ab_h * adc_free_noactive_slab6 / eps * target_free_slab6 + koff_ab_h * adc_bound_noactive_slab6
-    d/dt(target_free_slab6) <- rs - kon_ab_h * (adc_free_twoactive_slab6 + adc_free_oneactive_slab6 + adc_free_noactive_slab6) / eps * target_free_slab6 + koff_ab_h * (adc_bound_twoactive_slab6 + adc_bound_oneactive_slab6 + adc_bound_noactive_slab6) - ke_ag_h * target_free_slab6
-    d/dt(adc_bound_twoactive_slab6) <- kon_ab_h * adc_free_twoactive_slab6 / eps * target_free_slab6 - koff_ab_h * adc_bound_twoactive_slab6 - kint_h * adc_bound_twoactive_slab6
-    d/dt(adc_bound_oneactive_slab6) <- kon_ab_h * adc_free_oneactive_slab6 / eps * target_free_slab6 - koff_ab_h * adc_bound_oneactive_slab6 - kint_h * adc_bound_oneactive_slab6
-    d/dt(adc_bound_noactive_slab6) <- kon_ab_h * adc_free_noactive_slab6 / eps * target_free_slab6 - koff_ab_h * adc_bound_noactive_slab6 - kint_h * adc_bound_noactive_slab6
+    d/dt(adc_free_twoactive_slab6) <- (r_face5 * d_ab_h * (adc_free_twoactive_slab5 - adc_free_twoactive_slab6) / dr - (r_face6 * d_ab_h * (adc_free_twoactive_slab6 - adc_free_twoactive_slab7) / dr)) / area_slab6 - kon_ab_h * adc_free_twoactive_slab6 / void_frac * target_free_slab6 + koff_ab_h * adc_bound_twoactive_slab6
+    d/dt(adc_free_oneactive_slab6) <- (r_face5 * d_ab_h * (adc_free_oneactive_slab5 - adc_free_oneactive_slab6) / dr - (r_face6 * d_ab_h * (adc_free_oneactive_slab6 - adc_free_oneactive_slab7) / dr)) / area_slab6 - kon_ab_h * adc_free_oneactive_slab6 / void_frac * target_free_slab6 + koff_ab_h * adc_bound_oneactive_slab6
+    d/dt(adc_free_noactive_slab6) <- (r_face5 * d_ab_h * (adc_free_noactive_slab5 - adc_free_noactive_slab6) / dr - (r_face6 * d_ab_h * (adc_free_noactive_slab6 - adc_free_noactive_slab7) / dr)) / area_slab6 - kon_ab_h * adc_free_noactive_slab6 / void_frac * target_free_slab6 + koff_ab_h * adc_bound_noactive_slab6
+    d/dt(target_free_slab6) <- rs - kon_ab_h * (adc_free_twoactive_slab6 + adc_free_oneactive_slab6 + adc_free_noactive_slab6) / void_frac * target_free_slab6 + koff_ab_h * (adc_bound_twoactive_slab6 + adc_bound_oneactive_slab6 + adc_bound_noactive_slab6) - ke_ag_h * target_free_slab6
+    d/dt(adc_bound_twoactive_slab6) <- kon_ab_h * adc_free_twoactive_slab6 / void_frac * target_free_slab6 - koff_ab_h * adc_bound_twoactive_slab6 - kint_h * adc_bound_twoactive_slab6
+    d/dt(adc_bound_oneactive_slab6) <- kon_ab_h * adc_free_oneactive_slab6 / void_frac * target_free_slab6 - koff_ab_h * adc_bound_oneactive_slab6 - kint_h * adc_bound_oneactive_slab6
+    d/dt(adc_bound_noactive_slab6) <- kon_ab_h * adc_free_noactive_slab6 / void_frac * target_free_slab6 - koff_ab_h * adc_bound_noactive_slab6 - kint_h * adc_bound_noactive_slab6
     d/dt(adc_internal_twoactive_slab6) <- kint_h * adc_bound_twoactive_slab6 - 2 * krel_h * adc_internal_twoactive_slab6 - kdeg_lyso_h * adc_internal_twoactive_slab6
     d/dt(adc_internal_oneactive_slab6) <- kint_h * adc_bound_oneactive_slab6 + 2 * krel_h * adc_internal_twoactive_slab6 - krel_h * adc_internal_oneactive_slab6 - kdeg_lyso_h * adc_internal_oneactive_slab6
     d/dt(adc_internal_noactive_slab6) <- kint_h * adc_bound_noactive_slab6 + krel_h * adc_internal_oneactive_slab6 - kdeg_lyso_h * adc_internal_noactive_slab6
@@ -1219,15 +1222,15 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(payload_int_slab6) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab6 - kout_pl_h * payload_int_slab6 - kon_gq * gq_free_slab6 * payload_int_slab6 + koff_pl_h * payload_bound_slab6 + kin_pl_h * payload_lyso_slab6
     d/dt(payload_bound_slab6) <- kon_gq * gq_free_slab6 * payload_int_slab6 - koff_pl_h * payload_bound_slab6
     d/dt(gq_free_slab6) <- ksyn_gq - kdeg_gq_h * gq_free_slab6 - kon_gq * gq_free_slab6 * payload_int_slab6 + koff_pl_h * payload_bound_slab6
-    target_free_slab6(0) <- ag0
+    target_free_slab6(0) <- rbase_target
     gq_free_slab6(0) <- gq0
-    d/dt(adc_free_twoactive_slab7) <- (r_face6 * d_ab_h * (adc_free_twoactive_slab6 - adc_free_twoactive_slab7) / dr - (r_face7 * d_ab_h * (adc_free_twoactive_slab7 - adc_free_twoactive_slab8) / dr)) / area_slab7 - kon_ab_h * adc_free_twoactive_slab7 / eps * target_free_slab7 + koff_ab_h * adc_bound_twoactive_slab7
-    d/dt(adc_free_oneactive_slab7) <- (r_face6 * d_ab_h * (adc_free_oneactive_slab6 - adc_free_oneactive_slab7) / dr - (r_face7 * d_ab_h * (adc_free_oneactive_slab7 - adc_free_oneactive_slab8) / dr)) / area_slab7 - kon_ab_h * adc_free_oneactive_slab7 / eps * target_free_slab7 + koff_ab_h * adc_bound_oneactive_slab7
-    d/dt(adc_free_noactive_slab7) <- (r_face6 * d_ab_h * (adc_free_noactive_slab6 - adc_free_noactive_slab7) / dr - (r_face7 * d_ab_h * (adc_free_noactive_slab7 - adc_free_noactive_slab8) / dr)) / area_slab7 - kon_ab_h * adc_free_noactive_slab7 / eps * target_free_slab7 + koff_ab_h * adc_bound_noactive_slab7
-    d/dt(target_free_slab7) <- rs - kon_ab_h * (adc_free_twoactive_slab7 + adc_free_oneactive_slab7 + adc_free_noactive_slab7) / eps * target_free_slab7 + koff_ab_h * (adc_bound_twoactive_slab7 + adc_bound_oneactive_slab7 + adc_bound_noactive_slab7) - ke_ag_h * target_free_slab7
-    d/dt(adc_bound_twoactive_slab7) <- kon_ab_h * adc_free_twoactive_slab7 / eps * target_free_slab7 - koff_ab_h * adc_bound_twoactive_slab7 - kint_h * adc_bound_twoactive_slab7
-    d/dt(adc_bound_oneactive_slab7) <- kon_ab_h * adc_free_oneactive_slab7 / eps * target_free_slab7 - koff_ab_h * adc_bound_oneactive_slab7 - kint_h * adc_bound_oneactive_slab7
-    d/dt(adc_bound_noactive_slab7) <- kon_ab_h * adc_free_noactive_slab7 / eps * target_free_slab7 - koff_ab_h * adc_bound_noactive_slab7 - kint_h * adc_bound_noactive_slab7
+    d/dt(adc_free_twoactive_slab7) <- (r_face6 * d_ab_h * (adc_free_twoactive_slab6 - adc_free_twoactive_slab7) / dr - (r_face7 * d_ab_h * (adc_free_twoactive_slab7 - adc_free_twoactive_slab8) / dr)) / area_slab7 - kon_ab_h * adc_free_twoactive_slab7 / void_frac * target_free_slab7 + koff_ab_h * adc_bound_twoactive_slab7
+    d/dt(adc_free_oneactive_slab7) <- (r_face6 * d_ab_h * (adc_free_oneactive_slab6 - adc_free_oneactive_slab7) / dr - (r_face7 * d_ab_h * (adc_free_oneactive_slab7 - adc_free_oneactive_slab8) / dr)) / area_slab7 - kon_ab_h * adc_free_oneactive_slab7 / void_frac * target_free_slab7 + koff_ab_h * adc_bound_oneactive_slab7
+    d/dt(adc_free_noactive_slab7) <- (r_face6 * d_ab_h * (adc_free_noactive_slab6 - adc_free_noactive_slab7) / dr - (r_face7 * d_ab_h * (adc_free_noactive_slab7 - adc_free_noactive_slab8) / dr)) / area_slab7 - kon_ab_h * adc_free_noactive_slab7 / void_frac * target_free_slab7 + koff_ab_h * adc_bound_noactive_slab7
+    d/dt(target_free_slab7) <- rs - kon_ab_h * (adc_free_twoactive_slab7 + adc_free_oneactive_slab7 + adc_free_noactive_slab7) / void_frac * target_free_slab7 + koff_ab_h * (adc_bound_twoactive_slab7 + adc_bound_oneactive_slab7 + adc_bound_noactive_slab7) - ke_ag_h * target_free_slab7
+    d/dt(adc_bound_twoactive_slab7) <- kon_ab_h * adc_free_twoactive_slab7 / void_frac * target_free_slab7 - koff_ab_h * adc_bound_twoactive_slab7 - kint_h * adc_bound_twoactive_slab7
+    d/dt(adc_bound_oneactive_slab7) <- kon_ab_h * adc_free_oneactive_slab7 / void_frac * target_free_slab7 - koff_ab_h * adc_bound_oneactive_slab7 - kint_h * adc_bound_oneactive_slab7
+    d/dt(adc_bound_noactive_slab7) <- kon_ab_h * adc_free_noactive_slab7 / void_frac * target_free_slab7 - koff_ab_h * adc_bound_noactive_slab7 - kint_h * adc_bound_noactive_slab7
     d/dt(adc_internal_twoactive_slab7) <- kint_h * adc_bound_twoactive_slab7 - 2 * krel_h * adc_internal_twoactive_slab7 - kdeg_lyso_h * adc_internal_twoactive_slab7
     d/dt(adc_internal_oneactive_slab7) <- kint_h * adc_bound_oneactive_slab7 + 2 * krel_h * adc_internal_twoactive_slab7 - krel_h * adc_internal_oneactive_slab7 - kdeg_lyso_h * adc_internal_oneactive_slab7
     d/dt(adc_internal_noactive_slab7) <- kint_h * adc_bound_noactive_slab7 + krel_h * adc_internal_oneactive_slab7 - kdeg_lyso_h * adc_internal_noactive_slab7
@@ -1236,15 +1239,15 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(payload_int_slab7) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab7 - kout_pl_h * payload_int_slab7 - kon_gq * gq_free_slab7 * payload_int_slab7 + koff_pl_h * payload_bound_slab7 + kin_pl_h * payload_lyso_slab7
     d/dt(payload_bound_slab7) <- kon_gq * gq_free_slab7 * payload_int_slab7 - koff_pl_h * payload_bound_slab7
     d/dt(gq_free_slab7) <- ksyn_gq - kdeg_gq_h * gq_free_slab7 - kon_gq * gq_free_slab7 * payload_int_slab7 + koff_pl_h * payload_bound_slab7
-    target_free_slab7(0) <- ag0
+    target_free_slab7(0) <- rbase_target
     gq_free_slab7(0) <- gq0
-    d/dt(adc_free_twoactive_slab8) <- (r_face7 * d_ab_h * (adc_free_twoactive_slab7 - adc_free_twoactive_slab8) / dr - (r_face8 * d_ab_h * (adc_free_twoactive_slab8 - adc_free_twoactive_slab9) / dr)) / area_slab8 - kon_ab_h * adc_free_twoactive_slab8 / eps * target_free_slab8 + koff_ab_h * adc_bound_twoactive_slab8
-    d/dt(adc_free_oneactive_slab8) <- (r_face7 * d_ab_h * (adc_free_oneactive_slab7 - adc_free_oneactive_slab8) / dr - (r_face8 * d_ab_h * (adc_free_oneactive_slab8 - adc_free_oneactive_slab9) / dr)) / area_slab8 - kon_ab_h * adc_free_oneactive_slab8 / eps * target_free_slab8 + koff_ab_h * adc_bound_oneactive_slab8
-    d/dt(adc_free_noactive_slab8) <- (r_face7 * d_ab_h * (adc_free_noactive_slab7 - adc_free_noactive_slab8) / dr - (r_face8 * d_ab_h * (adc_free_noactive_slab8 - adc_free_noactive_slab9) / dr)) / area_slab8 - kon_ab_h * adc_free_noactive_slab8 / eps * target_free_slab8 + koff_ab_h * adc_bound_noactive_slab8
-    d/dt(target_free_slab8) <- rs - kon_ab_h * (adc_free_twoactive_slab8 + adc_free_oneactive_slab8 + adc_free_noactive_slab8) / eps * target_free_slab8 + koff_ab_h * (adc_bound_twoactive_slab8 + adc_bound_oneactive_slab8 + adc_bound_noactive_slab8) - ke_ag_h * target_free_slab8
-    d/dt(adc_bound_twoactive_slab8) <- kon_ab_h * adc_free_twoactive_slab8 / eps * target_free_slab8 - koff_ab_h * adc_bound_twoactive_slab8 - kint_h * adc_bound_twoactive_slab8
-    d/dt(adc_bound_oneactive_slab8) <- kon_ab_h * adc_free_oneactive_slab8 / eps * target_free_slab8 - koff_ab_h * adc_bound_oneactive_slab8 - kint_h * adc_bound_oneactive_slab8
-    d/dt(adc_bound_noactive_slab8) <- kon_ab_h * adc_free_noactive_slab8 / eps * target_free_slab8 - koff_ab_h * adc_bound_noactive_slab8 - kint_h * adc_bound_noactive_slab8
+    d/dt(adc_free_twoactive_slab8) <- (r_face7 * d_ab_h * (adc_free_twoactive_slab7 - adc_free_twoactive_slab8) / dr - (r_face8 * d_ab_h * (adc_free_twoactive_slab8 - adc_free_twoactive_slab9) / dr)) / area_slab8 - kon_ab_h * adc_free_twoactive_slab8 / void_frac * target_free_slab8 + koff_ab_h * adc_bound_twoactive_slab8
+    d/dt(adc_free_oneactive_slab8) <- (r_face7 * d_ab_h * (adc_free_oneactive_slab7 - adc_free_oneactive_slab8) / dr - (r_face8 * d_ab_h * (adc_free_oneactive_slab8 - adc_free_oneactive_slab9) / dr)) / area_slab8 - kon_ab_h * adc_free_oneactive_slab8 / void_frac * target_free_slab8 + koff_ab_h * adc_bound_oneactive_slab8
+    d/dt(adc_free_noactive_slab8) <- (r_face7 * d_ab_h * (adc_free_noactive_slab7 - adc_free_noactive_slab8) / dr - (r_face8 * d_ab_h * (adc_free_noactive_slab8 - adc_free_noactive_slab9) / dr)) / area_slab8 - kon_ab_h * adc_free_noactive_slab8 / void_frac * target_free_slab8 + koff_ab_h * adc_bound_noactive_slab8
+    d/dt(target_free_slab8) <- rs - kon_ab_h * (adc_free_twoactive_slab8 + adc_free_oneactive_slab8 + adc_free_noactive_slab8) / void_frac * target_free_slab8 + koff_ab_h * (adc_bound_twoactive_slab8 + adc_bound_oneactive_slab8 + adc_bound_noactive_slab8) - ke_ag_h * target_free_slab8
+    d/dt(adc_bound_twoactive_slab8) <- kon_ab_h * adc_free_twoactive_slab8 / void_frac * target_free_slab8 - koff_ab_h * adc_bound_twoactive_slab8 - kint_h * adc_bound_twoactive_slab8
+    d/dt(adc_bound_oneactive_slab8) <- kon_ab_h * adc_free_oneactive_slab8 / void_frac * target_free_slab8 - koff_ab_h * adc_bound_oneactive_slab8 - kint_h * adc_bound_oneactive_slab8
+    d/dt(adc_bound_noactive_slab8) <- kon_ab_h * adc_free_noactive_slab8 / void_frac * target_free_slab8 - koff_ab_h * adc_bound_noactive_slab8 - kint_h * adc_bound_noactive_slab8
     d/dt(adc_internal_twoactive_slab8) <- kint_h * adc_bound_twoactive_slab8 - 2 * krel_h * adc_internal_twoactive_slab8 - kdeg_lyso_h * adc_internal_twoactive_slab8
     d/dt(adc_internal_oneactive_slab8) <- kint_h * adc_bound_oneactive_slab8 + 2 * krel_h * adc_internal_twoactive_slab8 - krel_h * adc_internal_oneactive_slab8 - kdeg_lyso_h * adc_internal_oneactive_slab8
     d/dt(adc_internal_noactive_slab8) <- kint_h * adc_bound_noactive_slab8 + krel_h * adc_internal_oneactive_slab8 - kdeg_lyso_h * adc_internal_noactive_slab8
@@ -1253,15 +1256,15 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(payload_int_slab8) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab8 - kout_pl_h * payload_int_slab8 - kon_gq * gq_free_slab8 * payload_int_slab8 + koff_pl_h * payload_bound_slab8 + kin_pl_h * payload_lyso_slab8
     d/dt(payload_bound_slab8) <- kon_gq * gq_free_slab8 * payload_int_slab8 - koff_pl_h * payload_bound_slab8
     d/dt(gq_free_slab8) <- ksyn_gq - kdeg_gq_h * gq_free_slab8 - kon_gq * gq_free_slab8 * payload_int_slab8 + koff_pl_h * payload_bound_slab8
-    target_free_slab8(0) <- ag0
+    target_free_slab8(0) <- rbase_target
     gq_free_slab8(0) <- gq0
-    d/dt(adc_free_twoactive_slab9) <- (r_face8 * d_ab_h * (adc_free_twoactive_slab8 - adc_free_twoactive_slab9) / dr - (r_face9 * d_ab_h * (adc_free_twoactive_slab9 - adc_free_twoactive_slab10) / dr)) / area_slab9 - kon_ab_h * adc_free_twoactive_slab9 / eps * target_free_slab9 + koff_ab_h * adc_bound_twoactive_slab9
-    d/dt(adc_free_oneactive_slab9) <- (r_face8 * d_ab_h * (adc_free_oneactive_slab8 - adc_free_oneactive_slab9) / dr - (r_face9 * d_ab_h * (adc_free_oneactive_slab9 - adc_free_oneactive_slab10) / dr)) / area_slab9 - kon_ab_h * adc_free_oneactive_slab9 / eps * target_free_slab9 + koff_ab_h * adc_bound_oneactive_slab9
-    d/dt(adc_free_noactive_slab9) <- (r_face8 * d_ab_h * (adc_free_noactive_slab8 - adc_free_noactive_slab9) / dr - (r_face9 * d_ab_h * (adc_free_noactive_slab9 - adc_free_noactive_slab10) / dr)) / area_slab9 - kon_ab_h * adc_free_noactive_slab9 / eps * target_free_slab9 + koff_ab_h * adc_bound_noactive_slab9
-    d/dt(target_free_slab9) <- rs - kon_ab_h * (adc_free_twoactive_slab9 + adc_free_oneactive_slab9 + adc_free_noactive_slab9) / eps * target_free_slab9 + koff_ab_h * (adc_bound_twoactive_slab9 + adc_bound_oneactive_slab9 + adc_bound_noactive_slab9) - ke_ag_h * target_free_slab9
-    d/dt(adc_bound_twoactive_slab9) <- kon_ab_h * adc_free_twoactive_slab9 / eps * target_free_slab9 - koff_ab_h * adc_bound_twoactive_slab9 - kint_h * adc_bound_twoactive_slab9
-    d/dt(adc_bound_oneactive_slab9) <- kon_ab_h * adc_free_oneactive_slab9 / eps * target_free_slab9 - koff_ab_h * adc_bound_oneactive_slab9 - kint_h * adc_bound_oneactive_slab9
-    d/dt(adc_bound_noactive_slab9) <- kon_ab_h * adc_free_noactive_slab9 / eps * target_free_slab9 - koff_ab_h * adc_bound_noactive_slab9 - kint_h * adc_bound_noactive_slab9
+    d/dt(adc_free_twoactive_slab9) <- (r_face8 * d_ab_h * (adc_free_twoactive_slab8 - adc_free_twoactive_slab9) / dr - (r_face9 * d_ab_h * (adc_free_twoactive_slab9 - adc_free_twoactive_slab10) / dr)) / area_slab9 - kon_ab_h * adc_free_twoactive_slab9 / void_frac * target_free_slab9 + koff_ab_h * adc_bound_twoactive_slab9
+    d/dt(adc_free_oneactive_slab9) <- (r_face8 * d_ab_h * (adc_free_oneactive_slab8 - adc_free_oneactive_slab9) / dr - (r_face9 * d_ab_h * (adc_free_oneactive_slab9 - adc_free_oneactive_slab10) / dr)) / area_slab9 - kon_ab_h * adc_free_oneactive_slab9 / void_frac * target_free_slab9 + koff_ab_h * adc_bound_oneactive_slab9
+    d/dt(adc_free_noactive_slab9) <- (r_face8 * d_ab_h * (adc_free_noactive_slab8 - adc_free_noactive_slab9) / dr - (r_face9 * d_ab_h * (adc_free_noactive_slab9 - adc_free_noactive_slab10) / dr)) / area_slab9 - kon_ab_h * adc_free_noactive_slab9 / void_frac * target_free_slab9 + koff_ab_h * adc_bound_noactive_slab9
+    d/dt(target_free_slab9) <- rs - kon_ab_h * (adc_free_twoactive_slab9 + adc_free_oneactive_slab9 + adc_free_noactive_slab9) / void_frac * target_free_slab9 + koff_ab_h * (adc_bound_twoactive_slab9 + adc_bound_oneactive_slab9 + adc_bound_noactive_slab9) - ke_ag_h * target_free_slab9
+    d/dt(adc_bound_twoactive_slab9) <- kon_ab_h * adc_free_twoactive_slab9 / void_frac * target_free_slab9 - koff_ab_h * adc_bound_twoactive_slab9 - kint_h * adc_bound_twoactive_slab9
+    d/dt(adc_bound_oneactive_slab9) <- kon_ab_h * adc_free_oneactive_slab9 / void_frac * target_free_slab9 - koff_ab_h * adc_bound_oneactive_slab9 - kint_h * adc_bound_oneactive_slab9
+    d/dt(adc_bound_noactive_slab9) <- kon_ab_h * adc_free_noactive_slab9 / void_frac * target_free_slab9 - koff_ab_h * adc_bound_noactive_slab9 - kint_h * adc_bound_noactive_slab9
     d/dt(adc_internal_twoactive_slab9) <- kint_h * adc_bound_twoactive_slab9 - 2 * krel_h * adc_internal_twoactive_slab9 - kdeg_lyso_h * adc_internal_twoactive_slab9
     d/dt(adc_internal_oneactive_slab9) <- kint_h * adc_bound_oneactive_slab9 + 2 * krel_h * adc_internal_twoactive_slab9 - krel_h * adc_internal_oneactive_slab9 - kdeg_lyso_h * adc_internal_oneactive_slab9
     d/dt(adc_internal_noactive_slab9) <- kint_h * adc_bound_noactive_slab9 + krel_h * adc_internal_oneactive_slab9 - kdeg_lyso_h * adc_internal_noactive_slab9
@@ -1270,15 +1273,15 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(payload_int_slab9) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab9 - kout_pl_h * payload_int_slab9 - kon_gq * gq_free_slab9 * payload_int_slab9 + koff_pl_h * payload_bound_slab9 + kin_pl_h * payload_lyso_slab9
     d/dt(payload_bound_slab9) <- kon_gq * gq_free_slab9 * payload_int_slab9 - koff_pl_h * payload_bound_slab9
     d/dt(gq_free_slab9) <- ksyn_gq - kdeg_gq_h * gq_free_slab9 - kon_gq * gq_free_slab9 * payload_int_slab9 + koff_pl_h * payload_bound_slab9
-    target_free_slab9(0) <- ag0
+    target_free_slab9(0) <- rbase_target
     gq_free_slab9(0) <- gq0
-    d/dt(adc_free_twoactive_slab10) <- (r_face9 * d_ab_h * (adc_free_twoactive_slab9 - adc_free_twoactive_slab10) / dr - (0)) / area_slab10 - kon_ab_h * adc_free_twoactive_slab10 / eps * target_free_slab10 + koff_ab_h * adc_bound_twoactive_slab10
-    d/dt(adc_free_oneactive_slab10) <- (r_face9 * d_ab_h * (adc_free_oneactive_slab9 - adc_free_oneactive_slab10) / dr - (0)) / area_slab10 - kon_ab_h * adc_free_oneactive_slab10 / eps * target_free_slab10 + koff_ab_h * adc_bound_oneactive_slab10
-    d/dt(adc_free_noactive_slab10) <- (r_face9 * d_ab_h * (adc_free_noactive_slab9 - adc_free_noactive_slab10) / dr - (0)) / area_slab10 - kon_ab_h * adc_free_noactive_slab10 / eps * target_free_slab10 + koff_ab_h * adc_bound_noactive_slab10
-    d/dt(target_free_slab10) <- rs - kon_ab_h * (adc_free_twoactive_slab10 + adc_free_oneactive_slab10 + adc_free_noactive_slab10) / eps * target_free_slab10 + koff_ab_h * (adc_bound_twoactive_slab10 + adc_bound_oneactive_slab10 + adc_bound_noactive_slab10) - ke_ag_h * target_free_slab10
-    d/dt(adc_bound_twoactive_slab10) <- kon_ab_h * adc_free_twoactive_slab10 / eps * target_free_slab10 - koff_ab_h * adc_bound_twoactive_slab10 - kint_h * adc_bound_twoactive_slab10
-    d/dt(adc_bound_oneactive_slab10) <- kon_ab_h * adc_free_oneactive_slab10 / eps * target_free_slab10 - koff_ab_h * adc_bound_oneactive_slab10 - kint_h * adc_bound_oneactive_slab10
-    d/dt(adc_bound_noactive_slab10) <- kon_ab_h * adc_free_noactive_slab10 / eps * target_free_slab10 - koff_ab_h * adc_bound_noactive_slab10 - kint_h * adc_bound_noactive_slab10
+    d/dt(adc_free_twoactive_slab10) <- (r_face9 * d_ab_h * (adc_free_twoactive_slab9 - adc_free_twoactive_slab10) / dr - (0)) / area_slab10 - kon_ab_h * adc_free_twoactive_slab10 / void_frac * target_free_slab10 + koff_ab_h * adc_bound_twoactive_slab10
+    d/dt(adc_free_oneactive_slab10) <- (r_face9 * d_ab_h * (adc_free_oneactive_slab9 - adc_free_oneactive_slab10) / dr - (0)) / area_slab10 - kon_ab_h * adc_free_oneactive_slab10 / void_frac * target_free_slab10 + koff_ab_h * adc_bound_oneactive_slab10
+    d/dt(adc_free_noactive_slab10) <- (r_face9 * d_ab_h * (adc_free_noactive_slab9 - adc_free_noactive_slab10) / dr - (0)) / area_slab10 - kon_ab_h * adc_free_noactive_slab10 / void_frac * target_free_slab10 + koff_ab_h * adc_bound_noactive_slab10
+    d/dt(target_free_slab10) <- rs - kon_ab_h * (adc_free_twoactive_slab10 + adc_free_oneactive_slab10 + adc_free_noactive_slab10) / void_frac * target_free_slab10 + koff_ab_h * (adc_bound_twoactive_slab10 + adc_bound_oneactive_slab10 + adc_bound_noactive_slab10) - ke_ag_h * target_free_slab10
+    d/dt(adc_bound_twoactive_slab10) <- kon_ab_h * adc_free_twoactive_slab10 / void_frac * target_free_slab10 - koff_ab_h * adc_bound_twoactive_slab10 - kint_h * adc_bound_twoactive_slab10
+    d/dt(adc_bound_oneactive_slab10) <- kon_ab_h * adc_free_oneactive_slab10 / void_frac * target_free_slab10 - koff_ab_h * adc_bound_oneactive_slab10 - kint_h * adc_bound_oneactive_slab10
+    d/dt(adc_bound_noactive_slab10) <- kon_ab_h * adc_free_noactive_slab10 / void_frac * target_free_slab10 - koff_ab_h * adc_bound_noactive_slab10 - kint_h * adc_bound_noactive_slab10
     d/dt(adc_internal_twoactive_slab10) <- kint_h * adc_bound_twoactive_slab10 - 2 * krel_h * adc_internal_twoactive_slab10 - kdeg_lyso_h * adc_internal_twoactive_slab10
     d/dt(adc_internal_oneactive_slab10) <- kint_h * adc_bound_oneactive_slab10 + 2 * krel_h * adc_internal_twoactive_slab10 - krel_h * adc_internal_oneactive_slab10 - kdeg_lyso_h * adc_internal_oneactive_slab10
     d/dt(adc_internal_noactive_slab10) <- kint_h * adc_bound_noactive_slab10 + krel_h * adc_internal_oneactive_slab10 - kdeg_lyso_h * adc_internal_noactive_slab10
@@ -1287,7 +1290,7 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(payload_int_slab10) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab10 - kout_pl_h * payload_int_slab10 - kon_gq * gq_free_slab10 * payload_int_slab10 + koff_pl_h * payload_bound_slab10 + kin_pl_h * payload_lyso_slab10
     d/dt(payload_bound_slab10) <- kon_gq * gq_free_slab10 * payload_int_slab10 - koff_pl_h * payload_bound_slab10
     d/dt(gq_free_slab10) <- ksyn_gq - kdeg_gq_h * gq_free_slab10 - kon_gq * gq_free_slab10 * payload_int_slab10 + koff_pl_h * payload_bound_slab10
-    target_free_slab10(0) <- ag0
+    target_free_slab10(0) <- rbase_target
     gq_free_slab10(0) <- gq0
 
     # ---- Outputs ------------------------------------------------------------
@@ -1296,7 +1299,7 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     # PMEL17 occupancy by all ADC species as a fraction of [Ag]0, and total
     # intracellular active payload (free + Galpha-q-bound + lysosomal), nM.
     gq_free_frac <- (gq_free_slab1 + gq_free_slab2 + gq_free_slab3 + gq_free_slab4 + gq_free_slab5 + gq_free_slab6 + gq_free_slab7 + gq_free_slab8 + gq_free_slab9 + gq_free_slab10) / (10 * gq0)
-    pmel17_occupancy <- (adc_bound_twoactive_slab1 + adc_bound_twoactive_slab2 + adc_bound_twoactive_slab3 + adc_bound_twoactive_slab4 + adc_bound_twoactive_slab5 + adc_bound_twoactive_slab6 + adc_bound_twoactive_slab7 + adc_bound_twoactive_slab8 + adc_bound_twoactive_slab9 + adc_bound_twoactive_slab10 + adc_bound_oneactive_slab1 + adc_bound_oneactive_slab2 + adc_bound_oneactive_slab3 + adc_bound_oneactive_slab4 + adc_bound_oneactive_slab5 + adc_bound_oneactive_slab6 + adc_bound_oneactive_slab7 + adc_bound_oneactive_slab8 + adc_bound_oneactive_slab9 + adc_bound_oneactive_slab10 + adc_bound_noactive_slab1 + adc_bound_noactive_slab2 + adc_bound_noactive_slab3 + adc_bound_noactive_slab4 + adc_bound_noactive_slab5 + adc_bound_noactive_slab6 + adc_bound_noactive_slab7 + adc_bound_noactive_slab8 + adc_bound_noactive_slab9 + adc_bound_noactive_slab10) / (10 * ag0)
+    pmel17_occupancy <- (adc_bound_twoactive_slab1 + adc_bound_twoactive_slab2 + adc_bound_twoactive_slab3 + adc_bound_twoactive_slab4 + adc_bound_twoactive_slab5 + adc_bound_twoactive_slab6 + adc_bound_twoactive_slab7 + adc_bound_twoactive_slab8 + adc_bound_twoactive_slab9 + adc_bound_twoactive_slab10 + adc_bound_oneactive_slab1 + adc_bound_oneactive_slab2 + adc_bound_oneactive_slab3 + adc_bound_oneactive_slab4 + adc_bound_oneactive_slab5 + adc_bound_oneactive_slab6 + adc_bound_oneactive_slab7 + adc_bound_oneactive_slab8 + adc_bound_oneactive_slab9 + adc_bound_oneactive_slab10 + adc_bound_noactive_slab1 + adc_bound_noactive_slab2 + adc_bound_noactive_slab3 + adc_bound_noactive_slab4 + adc_bound_noactive_slab5 + adc_bound_noactive_slab6 + adc_bound_noactive_slab7 + adc_bound_noactive_slab8 + adc_bound_noactive_slab9 + adc_bound_noactive_slab10) / (10 * rbase_target)
     payload_cell <- (payload_int_slab1 + payload_int_slab2 + payload_int_slab3 + payload_int_slab4 + payload_int_slab5 + payload_int_slab6 + payload_int_slab7 + payload_int_slab8 + payload_int_slab9 + payload_int_slab10 + payload_bound_slab1 + payload_bound_slab2 + payload_bound_slab3 + payload_bound_slab4 + payload_bound_slab5 + payload_bound_slab6 + payload_bound_slab7 + payload_bound_slab8 + payload_bound_slab9 + payload_bound_slab10 + payload_lyso_slab1 + payload_lyso_slab2 + payload_lyso_slab3 + payload_lyso_slab4 + payload_lyso_slab5 + payload_lyso_slab6 + payload_lyso_slab7 + payload_lyso_slab8 + payload_lyso_slab9 + payload_lyso_slab10) / 10
   })
 }

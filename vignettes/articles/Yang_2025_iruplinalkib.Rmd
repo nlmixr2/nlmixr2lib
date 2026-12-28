@@ -78,8 +78,8 @@ they were recovered with `pdftotext -layout`.
 | `etalka` | 74.8% CV | Table 2 IIV; `log(1 + 0.748^2)` = 0.444368 |
 | `etalcl` | 24.8% CV | Table 2 IIV; `log(1 + 0.248^2)` = 0.059687 |
 | `etalvc` | 53.4% CV | Table 2 IIV; `log(1 + 0.534^2)` = 0.250880 |
-| `propSdPatient` | 35.7% | Table 2, studies WX-0593-001, -003, -004 |
-| `propSdHv` | 55.7% | Table 2, study WX-0593-002 |
+| `propSd_Cc_patient` | 35.7% | Table 2, studies WX-0593-001, -003, -004 |
+| `propSd_Cc_hv` | 55.7% | Table 2, study WX-0593-002 |
 | Reference covariate values | 63 kg, 43.89 g/L, 84.79 mL/min, 242.63 U/L | Results, "Typical subjects in this PopPK analysis had ..."; Eqs. 2-3 denominators |
 | Two-compartment structure, first-order absorption and elimination | n/a | Results "PopPK analysis"; Eqs. 2-5 |
 

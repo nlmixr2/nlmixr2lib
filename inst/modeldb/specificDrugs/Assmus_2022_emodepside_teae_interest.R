@@ -78,15 +78,15 @@ Assmus_2022_emodepside_teae_interest <- function() {
     # regression of the event on the individual Cmax, logit(p) = b0 + b1 * Cmax.
     # Check: Results: an increase in Cmax from 300 to 400 ng/mL raises the probability from 36% to 55%, and 500 ng/mL gives 73%.
     logit_ref <- -2.87
-    label("Logit of the probability of drug-related TEAE of interest (eye or nervous system disorder) at a Cmax of 0 ng/mL (unitless logit)") # S6 Table 'Intercept (StError)' -2.87 (0.40)
+    label("Logit of the probability of drug-related TEAE of interest (eye or nervous system disorder) at a Cmax of 0 ng/mL (unitless)") # S6 Table 'Intercept (StError)' -2.87 (0.40)
     e_cmax_teae_interest <- 0.0077
-    label("Log-odds of drug-related TEAE of interest (eye or nervous system disorder) per 1 ng/mL increase in Cmax (unitless logit per ng/mL)") # S6 Table 'LogOdds (StError)' 0.0077 (0.0015); odds increase 0.77 (95% CI 0.47-1.08)% per ng/mL
+    label("Log-odds of drug-related TEAE of interest (eye or nervous system disorder) per 1 ng/mL increase in Cmax (1/(ng/mL))") # S6 Table 'LogOdds (StError)' 0.0077 (0.0015); odds increase 0.77 (95% CI 0.47-1.08)% per ng/mL
 
     # No random effect and no residual error: Bernoulli likelihood. The tiny
     # fixed additive residual below exists only so rxode2 has an error model
     # to attach to the probability; it is not a published quantity.
     addSd_prob_teae_interest <- fixed(0.001)
-    label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

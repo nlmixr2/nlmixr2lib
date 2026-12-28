@@ -73,8 +73,8 @@ Diepstraten_2013_propofol <- function() {
 
     # Bilinear age slopes on CL with breakpoint at the cohort median age of
     # 41 years (Diepstraten 2013 Eq. 1 and Methods Eq. 5).
-    e_age_le41 <-  0.0103   ; label("Slope of (AGE - 41) on age factor for AGE <= 41 y (per year)")  # Diepstraten 2013 Table 3 final model: b = 0.0103 (CV% 13.5)
-    e_age_gt41 <- -0.00539  ; label("Slope of (AGE - 41) on age factor for AGE >  41 y (per year)")  # Diepstraten 2013 Table 3 final model: c = -0.00539 (CV% -33.8)
+    e_age_le41 <-  0.0103   ; label("Slope of (AGE - 41) on age factor for AGE <= 41 y (1/year)")  # Diepstraten 2013 Table 3 final model: b = 0.0103 (CV% 13.5)
+    e_age_gt41 <- -0.00539  ; label("Slope of (AGE - 41) on age factor for AGE >  41 y (1/year)")  # Diepstraten 2013 Table 3 final model: c = -0.00539 (CV% -33.8)
 
     # Inter-individual variability (log-normal eta on log-scale parameters).
     # Diepstraten 2013 Table 3 final model reports IIV as CV%; the internal

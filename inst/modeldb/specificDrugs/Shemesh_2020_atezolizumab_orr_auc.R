@@ -110,14 +110,14 @@ Shemesh_2020_atezolizumab_orr_auc <- function() {
     # differences in the linear predictor across the plotted range are
     # supported by the source.
     # ==================================================================
-    logit_ref <- -0.5972; label("Logit of the probability of objective response (CR + PR, investigator-assessed RECIST 1.1) at AUC_ATEZO = 0 ug*day/mL (unitless logit)")  # digitised from Figure 3A (exact curve end points; see comment block above)
-    e_auc_atezo_logit <- -0.09243; label("Log-odds of objective response (CR + PR, investigator-assessed RECIST 1.1) per 1000 ug*day/mL increase in Cycle-1 AUC (unitless logit)")  # digitised from Figure 3A; printed exploratory P = .751 (not significant)
+    logit_ref <- -0.5972; label("Logit of the probability of objective response (CR + PR, investigator-assessed RECIST 1.1) at AUC_ATEZO = 0 ug*day/mL (unitless)")  # digitised from Figure 3A (exact curve end points; see comment block above)
+    e_auc_atezo_logit <- -0.09243; label("Log-odds of objective response (CR + PR, investigator-assessed RECIST 1.1) per 1000 ug*day/mL increase in Cycle-1 AUC (unitless)")  # digitised from Figure 3A; printed exploratory P = .751 (not significant)
 
     # No between-subject variability and no residual error: the source is
     # a Bernoulli-likelihood logistic regression. The placeholder additive
     # term exists only because rxode2 requires an observation declaration;
     # see the vignette Assumptions and deviations.
-    addSd_prob_orr_investigator <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr_investigator <- fixed(0.001); label("Placeholder additive residual SD on the typical-value event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

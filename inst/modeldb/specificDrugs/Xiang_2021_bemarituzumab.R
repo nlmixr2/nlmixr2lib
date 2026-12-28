@@ -176,7 +176,7 @@ Xiang_2021_bemarituzumab <- function() {
     etalvmax ~ 0.948676 # 0.974^2; Table 2, IIV row 'V max' = 97.4 (6.84%)
 
     # Equation 4: additive error on log-transformed concentrations.
-    expSd <- 0.146; label("Additive residual error on the log scale (SD)") # Table 2, row 'Residual variability (%)' = 14.6 (5.19%)
+    expSd <- 0.146; label("Additive residual error on the log scale; SD (unitless)") # Table 2, row 'Residual variability (%)' = 14.6 (5.19%)
   })
   model({
     # Equations 7-8 (power form of Equation 5; indicator form of Equation 6).

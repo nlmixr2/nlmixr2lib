@@ -126,7 +126,7 @@ Edrich_2015_heparin <- function() {
     ),
     INR_BASE = list(
       description = "Last pre-procedural international normalized ratio",
-      units = "(unitless ratio; INR has no units)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -134,7 +134,8 @@ Edrich_2015_heparin <- function() {
         "(INR < 2) and COUMHI (INR >= 2) strata at the 2.0 cut point given in",
         "Methods; it carries no continuous effect of its own. Group means",
         "1.2 (dabigatran), 1.8 (warfarin INR < 2), 2.3 (warfarin INR >= 2),",
-        "1.0 (no anticoagulant) per Results and Table 1."
+        "1.0 (no anticoagulant) per Results and Table 1.",
+        "Units: INR has no units."
       ),
       source_name = "INR"
     )
@@ -219,9 +220,9 @@ Edrich_2015_heparin <- function() {
     # never reported. It is taken as 0 here, i.e. V1 is exactly the
     # per-kg blood volume times weight. Recorded in vignette Errata.
     # =================================================================
-    lvc_male <- fixed(log(0.075))
+    lfvol_blood_male <- fixed(log(0.075))
     label("Blood volume per kg body weight, males (L/kg)")                                    # Supplement $PK: V1 = (0.075 - 0.005*(M1F2-1))*WT; M1F2 = 1 for male
-    lvc_female <- fixed(log(0.070))
+    lfvol_blood_female <- fixed(log(0.070))
     label("Blood volume per kg body weight, females (L/kg)")                                  # Supplement $PK: same expression with M1F2 = 2 for female
 
     # =================================================================
@@ -272,7 +273,7 @@ Edrich_2015_heparin <- function() {
     propSd <- 0.153
     label("Proportional residual SD on ACT (fraction)")                                       # Results: final-model RMS error 51.1 ACT-seconds = 15.3% of the average ACT
     addSd <- fixed(0)
-    label("Additive residual SD on ACT (s; 0 -- the split between the two declared residual components is not reported)")   # Supplement $SIGMA(2) declares an additive component; its final value is not reported
+    label("Additive residual SD on ACT; 0 -- the split between the two declared residual components is not reported (s)")   # Supplement $SIGMA(2) declares an additive component; its final value is not reported
 
     # =================================================================
     # INTER-INDIVIDUAL VARIABILITY
@@ -313,7 +314,7 @@ Edrich_2015_heparin <- function() {
     # by sex, times body weight. Linear in WT by construction, not via
     # an estimated allometric exponent.
     cl <- exp(lcl)
-    vc <- (exp(lvc_male) * (1 - SEXF) + exp(lvc_female) * SEXF) * WT
+    vc <- (exp(lfvol_blood_male) * (1 - SEXF) + exp(lfvol_blood_female) * SEXF) * WT
     slope <- exp(lslope) * groupmod
 
     kel <- cl / vc

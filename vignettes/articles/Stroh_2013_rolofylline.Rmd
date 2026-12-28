@@ -124,9 +124,12 @@ make_cohort <- function(n, dose_mg, dur_h, regimen, id_offset = 0L) {
     rate  = dose_mg / dur_h,
     regimen = regimen
   )
-  obs_rows <- expand_grid(id = ids, time = obs_grid,
-                          cmt = c("Cc", "Cc_m1trans", "Cc_m1cis")) |>
-    mutate(evid = 0L,
+  # One observation row per analyte, on its central ODE state with its
+  # endpoint index (Cc 1, Cc_m1trans 2, Cc_m1cis 3).
+  obs_states <- c("central", "central_m1trans", "central_m1cis")
+  obs_rows <- expand_grid(id = ids, time = obs_grid, cmt = obs_states) |>
+    mutate(dvid = match(cmt, obs_states),
+           evid = 0L,
            amt  = NA_real_,
            rate = NA_real_,
            regimen = regimen)

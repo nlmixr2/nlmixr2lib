@@ -97,7 +97,7 @@ Cojutti_2020_meropenem <- function() {
     lcl <- log(0.27)
     label("Clearance intercept theta1 at CRCL = 0 (L/h)") # Table 2: theta1 mean 0.27, SD 0.13, CV 48.53%, median 0.20
     e_crcl_cl <- 0.12
-    label("Additive slope theta2 of CL on CRCL (L/h per mL/min/1.73 m^2)") # Table 2: theta2 mean 0.12, SD 0.03, CV 27.44%, median 0.13
+    label("Additive slope theta2 of CL on CRCL (L/h/(mL/min/1.73 m^2))") # Table 2: theta2 mean 0.12, SD 0.03, CV 27.44%, median 0.13
     lvc <- log(21.88)
     label("Volume of distribution V (L)") # Table 2: V mean 21.88, SD 5.85, CV 26.71%, median 20.00
 

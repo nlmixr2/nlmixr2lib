@@ -110,7 +110,7 @@ Clegg_2024_tixagevimab_cilgavimab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (intramuscular). NOTE: the non-IV reference in this paper is IM, not the SC reference given in the register's general ROUTE_IV description.",
-      notes = "Per-dose-record dosing-route indicator (1 = IV infusion, 0 = IM injection) used to switch the log-scale additive residual SD between the IV value (expSdIv = 0.104) and the IM value (expSdIm = 0.24) per Table 1 / supplementary Table S3 rows error_ADD2 and error_ADD1. Distinct from the rxode2 cmt event column, which routes the dose (cmt = central for IV, cmt = depot for IM); ROUTE_IV is the covariate that picks the residual-error term. 342 of 4,940 participants (6.9%) received IV infusions and 4,598 (93.1%) received IM injections (supplementary Table S1). Same role as in Zierhut_2008_osteoprotegerin.R and Wang_2021_pertuzumab.R.",
+      notes = "Per-dose-record dosing-route indicator (1 = IV infusion, 0 = IM injection) used to switch the log-scale additive residual SD between the IV value (expSd_Cc_iv = 0.104) and the IM value (expSd_Cc_im = 0.24) per Table 1 / supplementary Table S3 rows error_ADD2 and error_ADD1. Distinct from the rxode2 cmt event column, which routes the dose (cmt = central for IV, cmt = depot for IM); ROUTE_IV is the covariate that picks the residual-error term. 342 of 4,940 participants (6.9%) received IV infusions and 4,598 (93.1%) received IM injections (supplementary Table S1). Same role as in Zierhut_2008_osteoprotegerin.R and Wang_2021_pertuzumab.R.",
       source_name = "route of administration"
     )
   )
@@ -201,8 +201,8 @@ Clegg_2024_tixagevimab_cilgavimab <- function() {
     # both terms as log(ug/mL). An additive error on the natural-log scale is
     # exactly a log-normal residual on the linear scale, so these map onto
     # nlmixr2's `~ lnorm(...)` with the SD selected per record by ROUTE_IV.
-    expSdIm <- 0.24;  label("Log-scale additive residual SD for intramuscular records (log ug/mL)") # Clegg 2024 Table 1, error_ADD1
-    expSdIv <- 0.104; label("Log-scale additive residual SD for intravenous records (log ug/mL)")   # Clegg 2024 Table 1, error_ADD2
+    expSd_Cc_im <- 0.24;  label("Log-scale additive residual SD for intramuscular records; log ug/mL (unitless)") # Clegg 2024 Table 1, error_ADD1
+    expSd_Cc_iv <- 0.104; label("Log-scale additive residual SD for intravenous records; log ug/mL (unitless)")   # Clegg 2024 Table 1, error_ADD2
   })
 
   model({
@@ -250,7 +250,7 @@ Clegg_2024_tixagevimab_cilgavimab <- function() {
 
     # 6. Observation and route-specific log-scale residual error.
     Cc <- central / vc
-    expSd <- expSdIm + (expSdIv - expSdIm) * ROUTE_IV
+    expSd <- expSd_Cc_im + (expSd_Cc_iv - expSd_Cc_im) * ROUTE_IV
     Cc ~ lnorm(expSd)
   })
 }

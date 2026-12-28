@@ -33,7 +33,7 @@ Fratoni_2025_meropenem_plasma_mouse <- function() {
     lvc <- log(0.04); label("Apparent plasma volume of distribution V/F (L/kg)") # Table 2, Meropenem: V plasma = 0.04 L/kg
     fu <- fixed(0.92); label("Fraction of meropenem unbound in mouse plasma (unitless)") # Materials and methods: murine protein binding 8% (ref 18), so fu = 1 - 0.08
 
-    propSd <- fixed(0); label("Proportional residual SD (fraction); not reported for the least-squares fit") # Materials and methods: WinNonlin nonlinear least squares; weighting and residual model not reported
+    propSd <- fixed(0); label("Proportional residual SD; not reported for the least-squares fit (fraction)") # Materials and methods: WinNonlin nonlinear least squares; weighting and residual model not reported
   })
 
   model({

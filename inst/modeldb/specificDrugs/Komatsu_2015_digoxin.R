@@ -175,7 +175,7 @@ Komatsu_2015_digoxin <- function() {
     label("Apparent oral clearance intercept of the additive linear CL/F ~ CRCL model, at CRCL = 0 and with amiodarone present (L/h)")  # Komatsu 2015 Table 4 theta 1 = 1.21 +/- 0.21; same value in the Results final-model equation and Table 3
 
     e_crcl_cl <- 0.0532
-    label("CRCL slope on CL/F (L/h per mL/min)")  # Komatsu 2015 Table 4 theta 2 = 0.0532 +/- 0.0068; same value in the Results final-model equation and Table 3
+    label("CRCL slope on CL/F (L/h/(mL/min))")  # Komatsu 2015 Table 4 theta 2 = 0.0532 +/- 0.0068; same value in the Results final-model equation and Table 3
 
     e_amio_cl <- 0.787
     label("Fractional increase in CL/F when amiodarone is ABSENT, relative to the amiodarone-present reference (unitless)")  # Komatsu 2015 Table 4 theta 3 = 0.787 +/- 0.187; applied to the paper's AMD indicator, which is 1 when amiodarone is absent

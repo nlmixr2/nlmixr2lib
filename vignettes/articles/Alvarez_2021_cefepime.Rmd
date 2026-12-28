@@ -1,0 +1,573 @@
+---
+title: "Cefepime (Alvarez 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefepime (Alvarez 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Alvarez_2021_cefepime"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Alvarez_2021_cefepime"))$description`
+* Article: <https://doi.org/10.3390/antibiotics10050504> (open access, PMC8146514)
+
+Alvarez 2021 fitted a two-compartment population PK model to serum cefepime
+concentrations from adults with hematological malignancies and
+chemotherapy-induced febrile neutropenia, then used it to compute the
+probability of target attainment (PTA) for twelve intermittent, prolonged and
+continuous-infusion regimens. This vignette checks the structural model against
+closed-form results, replicates the visual predictive check, and re-runs the
+PTA analysis against the paper's Figures 2 and 3. No erratum or correction
+notice was listed for the article on Europe PMC as of 2026-12-02.
+
+# Population
+
+Fifteen adults were studied at the Instituto Nacional de Cancerologia in Bogota,
+Colombia, between June and December 2015 (Section 3, Table 1). Ten were men
+(33.3% female); age ranged from 21 to 60 years (median 39) and weight from 59 to
+90 kg (median 65). Seven had acute lymphoblastic leukemia, four myeloid
+leukemia, three non-Hodgkin lymphoma and one multiple myeloma. Renal function
+was preserved by design (eGFR below 60 mL/min/1.73 m^2 was an exclusion):
+median serum creatinine was 0.54 mg/dL (IQR 0.48-0.57) and median CKD-EPI eGFR
+129 mL/min/1.73 m^2. Neutropenia was profound (median ANC 30 /uL).
+
+Every patient received cefepime 2 g every 8 h as a 30-min infusion, and six
+serum samples were drawn at least 24 h into therapy: 5, 30 and 90 min and 3 and
+6 h after the end of the infusion, and 10 min before the next dose (Section
+2.3). Cefepime was measured by agar-diffusion microbiological assay (LLOQ
+3.125 mg/L), and values below it were handled with Beal's M4 method in
+Monolix 2019R2.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Alvarez_2021_cefepime")()$population`).
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment naming its origin in
+`inst/modeldb/specificDrugs/Alvarez_2021_cefepime.R`.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (theta0) | 20.6 L/h | Table 2, row theta0 (RSE 19.67%) |
+| `e_creat_cl` (theta1) | -0.415 | Table 2, row theta1 (RSE 44.08%) |
+| `lvc` (V1) | 23.8 L | Table 2, row V1 (RSE 9.47%) |
+| `lq` (Q) | 23.4 L/h, fixed | Table 2, row Q (no RSE); Section 3.1, "fixed at a value of 23.4 L/h" |
+| `lvp` (V2) | 13.3 L | Table 2, row V2 (RSE 28.38%) |
+| `etalcl` | 0.227^2 | Table 2, row omega CL = 22.70 (an SD x 100; see below) |
+| `etalvc` | 0.306^2 | Table 2, row omega V1 = 30.60 |
+| `etalq` | 1.203^2 | Table 2, row omega Q = 120.30 |
+| `etalvp` | 0.939^2 | Table 2, row omega V2 = 93.90 |
+| `addSd` | 1.86 mg/L | Table 2, row Additive (RSE 11.11%) |
+| `cl = exp(lcl + e_creat_cl * CREAT / 0.47 + etalcl)` | | Table 2, "TVCL = theta0 x exp(theta1 x SCR/0.47)" |
+| Log-normal IIV, `P_i = P_pop * exp(eta_i)` | | Section 2.5 |
+| Two-compartment linear disposition | | Sections 2.5 and 3.1 |
+| Additive residual error | | Section 3.1 |
+| Free fraction 0.80 (20% binding) for fT>MIC | | Section 2.6 (outside the model) |
+
+# Structural check: steady-state exposure and typical values
+
+At steady state the AUC over one dosing interval equals dose / CL, whatever the
+distribution kinetics. The typical-value model at the cohort median creatinine
+of 0.54 mg/dL is solved over one 8-h interval of 2 g q8h and checked against that
+identity.
+
+```{r typical}
+mod <- rxode2::rxode(readModelDb("Alvarez_2021_cefepime"))
+mod_typ <- rxode2::zeroRe(mod)
+
+creat_median <- 0.54 # mg/dL, Table 1
+cl_typ <- 20.6 * exp(-0.415 * creat_median / 0.47)
+
+ev_ss <- rxode2::et(amt = 2000, dur = 0.5, ii = 8, ss = 1, cmt = "central") |>
+  rxode2::et(seq(0, 8, by = 0.05), cmt = "central")
+sim_typ <- rxode2::rxSolve(mod_typ, ev_ss, params = c(CREAT = creat_median),
+                           returnType = "data.frame")
+
+auc_tau <- with(sim_typ, sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2))
+stopifnot(
+  # Same parameters on both sides, so only trapezoid error separates them.
+  abs(auc_tau / (2000 / cl_typ) - 1) < 0.005,
+  abs(sim_typ$cl[1] - cl_typ) < 1e-8
+)
+c(CL_typical = cl_typ, AUCtau_trapezoid = auc_tau, AUCtau_dose_over_CL = 2000 / cl_typ)
+```
+
+The Discussion quotes the cohort's mean individual estimates (CL 12.88 L/h,
+V1 26.43 L, k10 0.49 1/h). The typical values at the median creatinine sit
+close to them, as expected for population medians against arithmetic means of
+log-normal individual values.
+
+```{r typical-vs-discussion}
+tibble::tibble(
+  Quantity = c("CL (L/h)", "V1 (L)", "k10 (1/h)"),
+  `Model typical value, SCR 0.54 mg/dL` = signif(c(cl_typ, 23.8, cl_typ / 23.8), 3),
+  `Discussion, mean of individual estimates` = c(12.88, 26.43, 0.49)
+) |>
+  knitr::kable()
+```
+
+# Virtual cohort and visual predictive check
+
+Figure 1 of the paper is a prediction-corrected VPC over one steady-state
+dosing interval of 2 g q8h. Prediction correction removes the creatinine
+effect, so the virtual cohort below is simulated at the median creatinine
+(0.54 mg/dL). The red percentiles of the observed data were digitised by the
+maintainers from Figure 1.
+
+```{r vpc-sim}
+rxode2::rxSetSeed(20210504)
+n_vpc <- 200
+obs_times <- sort(unique(c(seq(0, 8, by = 0.25), 7.75)))
+ev_vpc <- rxode2::et(amt = 2000, dur = 0.5, ii = 8, ss = 1, cmt = "central") |>
+  rxode2::et(obs_times, cmt = "central") |>
+  as.data.frame()
+events_vpc <- dplyr::bind_rows(lapply(seq_len(n_vpc), function(i) {
+  dplyr::mutate(ev_vpc, id = i)
+})) |>
+  dplyr::mutate(CREAT = creat_median, treatment = "2 g q8h, 30-min infusion")
+
+sim_vpc <- rxode2::rxSolve(mod, events_vpc, keep = "treatment",
+                           returnType = "data.frame")
+```
+
+```{r figure-1}
+# Replicates Figure 1 of Alvarez 2021: VPC, 2 g q8h 30-min infusion at steady state.
+obs_fig1 <- tibble::tribble(
+  ~time, ~p10, ~p50, ~p90,
+  0.58, 46.3, 64.7, 81.3,
+  1.00, 32.3, 45.8, 59.2,
+  2.00, 20.3, 28.5, 41.0,
+  3.50, 10.8, 16.7, 24.5,
+  5.50,  3.1,  7.6, 12.3,
+  7.75,  1.6,  3.6,  8.7
+)
+vpc <- sim_vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p10 = quantile(sim, 0.10), p50 = quantile(sim, 0.50), p90 = quantile(sim, 0.90),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "grey80") +
+  geom_line(aes(y = p50), linetype = "dashed") +
+  geom_point(data = obs_fig1, aes(y = p50), colour = "red") +
+  geom_point(data = obs_fig1, aes(y = p10), colour = "red", shape = 1) +
+  geom_point(data = obs_fig1, aes(y = p90), colour = "red", shape = 1) +
+  labs(x = "Time after dose (h)", y = "Cefepime serum concentration (mg/L)",
+       caption = paste("Grey band and dashed line: simulated 10th-90th percentiles and median.",
+                       "Red: observed percentiles digitised from Figure 1 of Alvarez 2021."))
+```
+
+```{r vpc-check}
+vpc_at_obs <- vpc |>
+  dplyr::filter(time %in% c(0.5, 1, 2, 3.5, 5.5, 7.75)) |>
+  dplyr::mutate(obs_time = obs_fig1$time) |>
+  dplyr::left_join(obs_fig1, by = c("obs_time" = "time"), suffix = c("_sim", "_obs"))
+stopifnot(nrow(vpc_at_obs) == 6)
+knitr::kable(vpc_at_obs |>
+  dplyr::transmute(`Time (h)` = obs_time,
+                   `Simulated median` = signif(p50_sim, 3), `Observed median` = p50_obs,
+                   `Simulated p90` = signif(p90_sim, 3), `Observed p90` = p90_obs),
+  caption = "Simulated versus digitised observed percentiles (mg/L). The first observed bin is centred at 0.58 h and is compared with the simulated end-of-infusion value at 0.5 h.")
+stopifnot(
+  # Centre of the profile: a mis-transcribed CL or V1 moves every bin by tens of percent.
+  abs(median(log(vpc_at_obs$p50_sim / vpc_at_obs$p50_obs))) < log(1.25)
+)
+```
+
+# PKNCA validation
+
+Steady-state NCA over the 0-8 h interval for the VPC cohort. AUC over the
+interval must equal each subject's dose / CL, and Cmax is compared with the
+mean steady-state Cmax of 61.53 mg/L that the Discussion reports for these
+patients.
+
+```{r pknca}
+sim_nca <- sim_vpc |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events_vpc |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 8, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+auc_chk <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(sim_vpc |> dplyr::distinct(id, cl), by = "id") |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES / (2000 / cl) - 1))
+stopifnot(
+  nrow(auc_chk) == n_vpc,
+  # Same parameters on both sides; only trapezoid error on the 0.25-h grid separates them.
+  abs(median(auc_chk$pct_diff)) < 1,
+  quantile(abs(auc_chk$pct_diff), 0.9) < 2
+)
+summary(auc_chk$pct_diff)
+```
+
+```{r nca-compare}
+published <- tibble::tibble(treatment = "2 g q8h, 30-min infusion", cmax = 61.53)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "mg/L"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated steady-state Cmax versus the Discussion's mean CmaxSS. * differs by more than 20%.")
+```
+
+The paper does not say how its 61.53 mg/L was obtained (most likely the mean of
+the samples drawn 5 min after the end of infusion), so this row is a sanity
+check on scale rather than a like-for-like NCA comparison.
+
+# Probability of target attainment
+
+The paper's PK/PD target is the fraction of the dosing interval for which free
+cefepime (total x 0.80) exceeds the MIC, evaluated at steady state on 60% and
+100% fT>MIC (Section 2.6). The paper simulated 2500 individuals per scenario.
+To stay within this package's cohort limit, and to make the PTA tables below
+identical on every machine, the random effects here are drawn by quasi-Monte
+Carlo: 200 points of a four-dimensional Halton sequence, mapped through the
+normal quantile function and scaled by each omega, supplied explicitly to the
+typical-value model. The fraction of time above the MIC is the fraction of 96
+equally spaced points per interval above it.
+
+```{r pta-helpers}
+# The typical-value model carries the drawn etas as data columns, so rxode2's
+# notice that a multi-subject solve has no omega is expected here.
+solve_typical <- function(events) {
+  withCallingHandlers(
+    suppressMessages(rxode2::rxSolve(mod_typ, events, returnType = "data.frame")),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}
+
+radical_inverse <- function(i, base) {
+  f <- 1
+  r <- 0
+  while (i > 0) {
+    f <- f / base
+    r <- r + f * (i %% base)
+    i <- i %/% base
+  }
+  r
+}
+halton <- function(n, base) vapply(seq_len(n), radical_inverse, numeric(1), base = base)
+
+n_pta <- 200
+omega_sd <- sqrt(diag(mod$omega))[c("etalcl", "etalvc", "etalq", "etalvp")]
+z_qmc <- sapply(c(2, 3, 5, 7), function(b) qnorm(halton(n_pta, b)))
+colnames(z_qmc) <- names(omega_sd)
+
+mic_grid <- 2^seq(-3, 6)
+
+# Steady-state fT>MIC for every subject under one regimen. `eta_sd` scales the
+# standard normal draws; `creat` is the creatinine each subject carries.
+ft_above <- function(dose, tinf, tau, creat, eta_sd = omega_sd) {
+  etas <- sweep(z_qmc, 2, eta_sd, "*")
+  subj <- data.frame(id = seq_len(n_pta), etas, CREAT = creat)
+  ev <- rxode2::et(amt = dose, dur = tinf, ii = tau, ss = 1, cmt = "central") |>
+    rxode2::et(seq(0, tau, length.out = 97)[-97], cmt = "central") |>
+    as.data.frame() |>
+    dplyr::select(-dplyr::any_of("id"))
+  # The eta values ride on the event records as per-subject columns of the
+  # typical-value model, so no random numbers are drawn by rxode2.
+  events <- dplyr::cross_join(subj, ev)
+  s <- solve_typical(events)
+  stopifnot(length(unique(s$id)) == n_pta)
+  expand.grid(id = seq_len(n_pta), mic = mic_grid) |>
+    dplyr::left_join(s[, c("id", "Cc")], by = "id", relationship = "many-to-many") |>
+    dplyr::group_by(id, mic) |>
+    dplyr::summarise(ft = mean(0.8 * Cc > mic), .groups = "drop")
+}
+pta_table <- function(ft) {
+  ft |>
+    dplyr::group_by(mic) |>
+    dplyr::summarise(`100%fT>MIC` = mean(ft == 1), `60%fT>MIC` = mean(ft >= 0.6),
+                     .groups = "drop") |>
+    tidyr::pivot_longer(-mic, names_to = "target", values_to = "pta")
+}
+```
+
+## Figure 3: PTA versus MIC by serum creatinine
+
+Figure 3 evaluates 2 g q8h as a 30-min infusion at fixed creatinine levels of
+0.2 to 1.0 mg/dL. Its PTA values were digitised by the maintainers. The packaged
+model (the Table 2 equation, scaling creatinine by 0.47) is shown beside the same
+model with creatinine scaled by 0.54, the cohort median of Table 1. The second
+form is obtained without editing the model by supplying `CREAT * 0.47 / 0.54` as
+the covariate.
+
+```{r figure-3-sim}
+fig3_dig <- tibble::tribble(
+  ~creat, ~target, ~mic, ~pta_paper,
+  0.2, "100%fT>MIC", 0.5, 0.81, 0.2, "100%fT>MIC", 1, 0.65, 0.2, "100%fT>MIC", 2, 0.38,
+  0.2, "100%fT>MIC", 4, 0.12, 0.2, "100%fT>MIC", 8, 0.01,
+  0.4, "100%fT>MIC", 0.5, 0.91, 0.4, "100%fT>MIC", 1, 0.78, 0.4, "100%fT>MIC", 2, 0.56,
+  0.4, "100%fT>MIC", 4, 0.25, 0.4, "100%fT>MIC", 8, 0.04,
+  0.6, "100%fT>MIC", 0.5, 0.96, 0.6, "100%fT>MIC", 1, 0.90, 0.6, "100%fT>MIC", 2, 0.74,
+  0.6, "100%fT>MIC", 4, 0.41, 0.6, "100%fT>MIC", 8, 0.09,
+  0.8, "100%fT>MIC", 1, 0.95, 0.8, "100%fT>MIC", 2, 0.85, 0.8, "100%fT>MIC", 4, 0.62,
+  0.8, "100%fT>MIC", 8, 0.22,
+  1.0, "100%fT>MIC", 1, 0.99, 1.0, "100%fT>MIC", 2, 0.94, 1.0, "100%fT>MIC", 4, 0.80,
+  1.0, "100%fT>MIC", 8, 0.41, 1.0, "100%fT>MIC", 16, 0.04,
+  0.2, "60%fT>MIC", 2, 0.90, 0.2, "60%fT>MIC", 4, 0.62, 0.2, "60%fT>MIC", 8, 0.16,
+  0.4, "60%fT>MIC", 2, 0.96, 0.4, "60%fT>MIC", 4, 0.80, 0.4, "60%fT>MIC", 8, 0.35,
+  0.6, "60%fT>MIC", 4, 0.92, 0.6, "60%fT>MIC", 8, 0.57, 0.6, "60%fT>MIC", 16, 0.05,
+  0.8, "60%fT>MIC", 4, 0.97, 0.8, "60%fT>MIC", 8, 0.77, 0.8, "60%fT>MIC", 16, 0.17,
+  1.0, "60%fT>MIC", 4, 0.99, 1.0, "60%fT>MIC", 8, 0.91, 1.0, "60%fT>MIC", 16, 0.37
+)
+
+creat_levels <- c(0.2, 0.4, 0.6, 0.8, 1.0)
+fig3_sim <- dplyr::bind_rows(lapply(creat_levels, function(cr) {
+  dplyr::bind_rows(
+    pta_table(ft_above(2000, 0.5, 8, cr)) |>
+      dplyr::mutate(scaling = "Table 2 equation (SCR / 0.47)"),
+    pta_table(ft_above(2000, 0.5, 8, cr * 0.47 / 0.54)) |>
+      dplyr::mutate(scaling = "SCR / 0.54")
+  ) |>
+    dplyr::mutate(creat = cr)
+}))
+```
+
+```{r figure-3}
+# Replicates Figure 3 of Alvarez 2021: PTA versus MIC by serum creatinine.
+ggplot(fig3_sim, aes(mic, pta, colour = factor(creat))) +
+  geom_line(aes(linetype = scaling)) +
+  geom_point(data = fig3_dig, aes(y = pta_paper), shape = 4, size = 2) +
+  geom_hline(yintercept = 0.9, linetype = "dotted") +
+  scale_x_log10(breaks = mic_grid) +
+  facet_wrap(~target) +
+  labs(x = "MIC (mg/L)", y = "PTA", colour = "SCR (mg/dL)", linetype = NULL,
+       caption = "Crosses: digitised from Figure 3 of Alvarez 2021. 2 g q8h, 30-min infusion, steady state.") +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+```{r figure-3-check}
+fig3_cmp <- fig3_dig |>
+  dplyr::inner_join(fig3_sim, by = c("creat", "target", "mic")) |>
+  dplyr::mutate(diff = pta - pta_paper)
+stopifnot(nrow(fig3_cmp) == 2 * nrow(fig3_dig))
+
+fig3_summary <- fig3_cmp |>
+  dplyr::mutate(band = ifelse(creat <= 0.4, "SCR 0.2-0.4", "SCR 0.6-1.0")) |>
+  dplyr::group_by(scaling, band) |>
+  dplyr::summarise(`Mean |difference|` = round(mean(abs(diff)), 3),
+                   `Max |difference|` = round(max(abs(diff)), 3),
+                   `Mean signed difference` = round(mean(diff), 3), .groups = "drop")
+knitr::kable(fig3_summary, caption = "Simulated minus digitised PTA, Figure 3.")
+
+s47 <- dplyr::filter(fig3_cmp, scaling == "Table 2 equation (SCR / 0.47)")
+s54 <- dplyr::filter(fig3_cmp, scaling == "SCR / 0.54")
+stopifnot(
+  # At low creatinine the two scalings nearly coincide and both reproduce the figure.
+  mean(abs(s47$diff[s47$creat <= 0.4])) < 0.04,
+  # The /0.54 scaling reproduces the whole figure.
+  mean(abs(s54$diff)) < 0.04,
+  # The printed equation over-predicts PTA at higher creatinine (lower CL);
+  # pinned so a change in either the model or this explanation is noticed.
+  mean(s47$diff[s47$creat >= 0.8]) > 0.03
+)
+```
+
+The packaged model reproduces Figure 3 at creatinine 0.2-0.4 mg/dL, but at
+0.6-1.0 mg/dL it gives PTAs up to about 0.18 higher than the figure. Scaling
+creatinine by 0.54 instead of the printed 0.47 removes that gap across the
+whole figure. See Assumptions and deviations.
+
+## Scale of the variability terms
+
+Table 2 heads its variability rows "omega^2 (%)", but Monolix reports omega as
+the standard deviation of the log-scale random effect. The two readings make
+very different predictions at low creatinine, where the creatinine scaling
+question above does not matter. The packaged model uses the SD reading, which
+reproduces Figure 3 there; reading the printed numbers as variances does not.
+
+```{r omega-scale}
+omega_var_reading <- sqrt(omega_sd) # printed value / 100 taken as a variance
+low_creat <- dplyr::bind_rows(lapply(c(0.2, 0.4), function(cr) {
+  dplyr::bind_rows(
+    pta_table(ft_above(2000, 0.5, 8, cr)) |> dplyr::mutate(reading = "SD (packaged)"),
+    pta_table(ft_above(2000, 0.5, 8, cr, eta_sd = omega_var_reading)) |>
+      dplyr::mutate(reading = "variance")
+  ) |>
+    dplyr::mutate(creat = cr)
+})) |>
+  dplyr::inner_join(fig3_dig, by = c("creat", "target", "mic"))
+omega_cmp <- low_creat |>
+  dplyr::group_by(reading) |>
+  dplyr::summarise(mean_abs_diff = mean(abs(pta - pta_paper)), .groups = "drop")
+knitr::kable(omega_cmp, digits = 3,
+             caption = "Mean absolute PTA difference from Figure 3 at SCR 0.2 and 0.4 mg/dL.")
+stopifnot(
+  omega_cmp$mean_abs_diff[omega_cmp$reading == "SD (packaged)"] < 0.04,
+  omega_cmp$mean_abs_diff[omega_cmp$reading == "variance"] >
+    2 * omega_cmp$mean_abs_diff[omega_cmp$reading == "SD (packaged)"]
+)
+```
+
+## Figure 2: PTA for the twelve regimens
+
+Figure 2 compares twelve regimens at the median creatinine, grouped by total
+daily dose. Continuous infusions are simulated as a 24-h infusion repeated every
+24 h at steady state; the 2 g loading dose the paper gives before them does not
+affect the steady state.
+
+```{r figure-2}
+regimens <- tibble::tribble(
+  ~panel, ~label, ~dose, ~tinf, ~tau,
+  "4 g/day", "1 g q6h, 30 min", 1000, 0.5, 6,
+  "4 g/day", "2 g q12h, 30 min", 2000, 0.5, 12,
+  "4 g/day", "2 g q12h, 4 h", 2000, 4, 12,
+  "4 g/day", "4 g q24h, 24 h", 4000, 24, 24,
+  "6 g/day", "2 g q8h, 30 min", 2000, 0.5, 8,
+  "6 g/day", "2 g q8h, 2 h", 2000, 2, 8,
+  "6 g/day", "2 g q8h, 4 h", 2000, 4, 8,
+  "6 g/day", "6 g q24h, 24 h", 6000, 24, 24,
+  "8 g/day", "2 g q6h, 30 min", 2000, 0.5, 6,
+  "8 g/day", "4 g q12h, 30 min", 4000, 0.5, 12,
+  "8 g/day", "4 g q12h, 4 h", 4000, 4, 12,
+  "8 g/day", "8 g q24h, 24 h", 8000, 24, 24
+)
+fig2_sim <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  r <- regimens[i, ]
+  dplyr::bind_rows(
+    pta_table(ft_above(r$dose, r$tinf, r$tau, creat_median)) |>
+      dplyr::mutate(scaling = "Table 2 equation (SCR / 0.47)"),
+    pta_table(ft_above(r$dose, r$tinf, r$tau, creat_median * 0.47 / 0.54)) |>
+      dplyr::mutate(scaling = "SCR / 0.54")
+  ) |>
+    dplyr::mutate(panel = r$panel, label = r$label)
+}))
+
+# Replicates Figure 2 of Alvarez 2021: PTA versus MIC for the twelve regimens.
+ggplot(dplyr::filter(fig2_sim, scaling == "Table 2 equation (SCR / 0.47)"),
+       aes(mic, pta, colour = label)) +
+  geom_line() +
+  geom_point(size = 1) +
+  geom_hline(yintercept = 0.9, linetype = "dashed") +
+  scale_x_log10(breaks = mic_grid) +
+  facet_grid(panel ~ target) +
+  labs(x = "MIC (mg/L)", y = "PTA", colour = NULL,
+       caption = "Packaged model, SCR 0.54 mg/dL. Replicates Figure 2 of Alvarez 2021.") +
+  theme(legend.position = "bottom")
+```
+
+Section 3.2 lists the highest MIC with a PTA of at least 0.9 for the 6 g/day
+regimens. The table puts the simulated values next to them, for the packaged
+model and for creatinine scaled by 0.54.
+
+```{r cutoffs}
+cutoff <- fig2_sim |>
+  dplyr::filter(panel == "6 g/day") |>
+  dplyr::group_by(scaling, label, target) |>
+  dplyr::summarise(simulated = max(c(0, mic[pta >= 0.9])), .groups = "drop") |>
+  dplyr::left_join(
+    tibble::tribble(
+      ~label, ~target, ~published,
+      "2 g q8h, 30 min", "100%fT>MIC", 0.5, "2 g q8h, 30 min", "60%fT>MIC", 2,
+      "2 g q8h, 2 h", "100%fT>MIC", 1, "2 g q8h, 2 h", "60%fT>MIC", 4,
+      "2 g q8h, 4 h", "100%fT>MIC", 2, "2 g q8h, 4 h", "60%fT>MIC", 8,
+      "6 g q24h, 24 h", "100%fT>MIC", 8, "6 g q24h, 24 h", "60%fT>MIC", 8
+    ),
+    by = c("label", "target")
+  )
+cutoff |>
+  tidyr::pivot_wider(names_from = scaling, values_from = simulated) |>
+  dplyr::rename(Regimen = label, Target = target,
+                `Published cut-off MIC (mg/L)` = published) |>
+  knitr::kable(caption = "Highest MIC (mg/L) with PTA >= 0.9 at SCR 0.54 mg/dL.")
+stopifnot(
+  nrow(cutoff) == 16,
+  # A cut-off can only move in whole doubling dilutions; allow one.
+  all(abs(log2(cutoff$simulated / cutoff$published)) <= 1)
+)
+```
+
+The Discussion also gives the PTA at MIC 4 mg/L for 2 g q8h as a 30-min
+infusion: 0.347 (100%fT>MIC) and 0.887 (60%fT>MIC).
+
+```{r discussion-pta}
+fig2_sim |>
+  dplyr::filter(label == "2 g q8h, 30 min", mic == 4) |>
+  dplyr::mutate(published = ifelse(target == "100%fT>MIC", 0.347, 0.887)) |>
+  dplyr::select(scaling, target, pta, published) |>
+  tidyr::pivot_wider(names_from = scaling, values_from = pta) |>
+  dplyr::rename(Target = target, `Published PTA` = published) |>
+  knitr::kable(digits = 3)
+```
+
+The cumulative fraction of response in Table 3 needs the EUCAST MIC
+distributions for *E. coli*, *K. pneumoniae* and *P. aeruginosa* as accessed by
+the authors in June 2020. The paper does not print them, so Table 3 is not
+reproduced here.
+
+# Assumptions and deviations
+
+- **Creatinine scaling constant.** Table 2 prints the final covariate model as
+  `TVCL = theta0 x exp(theta1 x SCR/0.47)`, and the model file implements it
+  exactly. The paper's own simulations do not agree with that constant: Figure 3
+  (all five creatinine levels), all eight cut-off MICs of Section 3.2 and the
+  Discussion's PTAs at MIC 4 mg/L (0.347 and 0.887) are reproduced with
+  `SCR/0.54`, the cohort median creatinine of Table 1, which is also what
+  Section 2.5 says covariates were centred on ("centered with the sample
+  median"). With 0.47 the model matches Figure 3 at 0.2-0.4 mg/dL but
+  over-predicts PTA by up to about 0.18 at 0.8-1.0 mg/dL, and puts both 30-min
+  cut-off MICs one dilution higher than published. Either the table misprints the
+  constant or the simulations used a different one; the paper does not say which.
+  The maintainers kept the printed equation, because it is the
+  stated final model and the Discussion's mean individual clearance (12.88 L/h)
+  sits closer to its typical value at 0.54 mg/dL (12.8 L/h) than to the 0.54
+  form's (13.6 L/h). Users who want to reproduce the paper's simulations can
+  supply `CREAT * 0.47 / 0.54` as the covariate, as this vignette does.
+- **Variability terms are SDs.** Table 2 labels them "omega^2 (%)"; they are
+  treated as omega (SD of the log-scale random effect) x 100, the quantity
+  Monolix reports, and squared for `ini()`. The SD reading reproduces Figure 3 at
+  low creatinine and the variance reading does not (section "Scale of the
+  variability terms").
+- **The covariate coefficient is negative.** Higher creatinine lowers clearance.
+  This agrees with the equation and with the Results ("A higher serum creatinine
+  level was related to a higher PTA"). One Discussion sentence says the
+  opposite ("an increase in the serum creatinine level is related to an increase
+  in FEP clearance"); the equation and the PTA results are followed.
+- **The equation is not centred.** theta0 = 20.6 L/h is the clearance
+  extrapolated to zero creatinine. The typical clearance at the median of
+  0.54 mg/dL is 12.8 L/h.
+- **Q is fixed.** Section 3.1 reports that Q could not be estimated and was
+  fixed at 23.4 L/h, while its interindividual variability (omega 120.3%) was
+  estimated. Both are encoded as reported.
+- **No residual error in the PTA simulations.** The paper does not say whether
+  its PTA simulations added residual error. They are reproduced here from
+  individual predictions only; adding the 1.86 mg/L additive error would
+  change the 100%fT>MIC curves substantially and no longer match Figures 2 and 3.
+- **Free fraction.** fT>MIC uses 80% unbound cefepime, the literature value the
+  paper applies (Section 2.6). The model output `Cc` is total cefepime.
+- **Quasi-Monte Carlo.** The PTA sections draw the random effects from a Halton
+  sequence (200 points) instead of the paper's 2500 Monte Carlo individuals, so
+  their results are identical on every machine. Agreement with the digitised
+  figures is about 0.02 in mean absolute PTA, comparable to the digitisation error.
+- **Assay.** The LLOQ is printed as "3.125 mg/mL" in Section 2.4; the
+  calibration range (3.125-50 mg/L) shows it is 3.125 mg/L.
+- **Covariates screened but not retained** (sex, age, weight, height, BMI, body
+  surface area, eGFR, total protein, albumin, neutrophil and leukocyte counts)
+  are recorded in `covariatesDataExcluded`.

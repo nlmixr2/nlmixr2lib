@@ -125,8 +125,8 @@ Thoueille_2023_tenofovir_reduced <- function() {
     #   TVCL_TFV = CL_TFV * (1 + theta_CLCR * (CLCR - CLCR_ref) / CLCR_ref),
     #     with CLCR_ref = 100 mL/min
     #   TVF      = 1 + theta_Cobicistat
-    e_crcl_cl <- 0.827; label("Fractional CLCR effect on CL/F per unit relative deviation from 100 mL/min")  # Table S2 (theta_CLCR = 0.827)
-    e_cobi_fdepot <- 1.11; label("Fractional increase in F with cobicistat coadministration")                # Table S2 (theta_Cobicistat = 1.11)
+    e_crcl_cl <- 0.827; label("Fractional CLCR effect on CL/F per unit relative deviation from 100 mL/min (unitless)")  # Table S2 (theta_CLCR = 0.827)
+    e_cobi_fdepot <- 1.11; label("Fractional increase in F with cobicistat coadministration (unitless)")                # Table S2 (theta_Cobicistat = 1.11)
 
     # BSV was supported only on F; adding BSV on ka, CL or V gave dOFV > -1
     # (Results, "Structural, statistical and covariate models"). Table S2

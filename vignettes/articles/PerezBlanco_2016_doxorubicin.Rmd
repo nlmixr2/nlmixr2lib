@@ -131,7 +131,7 @@ events <- cohort |>
       tibble::tibble(id = s$id, time = 0,         amt = s$DOSE_MG,
                      dur  = s$INF_DUR_H, evid = 1L, cmt = "central"),
       tibble::tibble(id = s$id, time = obs_times, amt = NA_real_,
-                     dur  = NA_real_,    evid = 0L, cmt = "Cc")
+                     dur  = NA_real_,    evid = 0L, cmt = "central", dvid = 1L)
     ) |>
       dplyr::mutate(
         AGE = s$AGE, WT = s$WT, BSA = s$BSA, SEXF = s$SEXF,
@@ -168,11 +168,12 @@ sim_typical <- rxode2::rxSolve(
 
 ```{r simulate-vpc}
 # Stochastic VPC with the full IIV structure. Keep nSub small so the
-# vignette renders in under 5 minutes.
+# vignette renders in under 5 minutes. The single-subject data frame is
+# passed as is (no id column, so nSub replicates it); converting it with
+# rxode2::et() would drop the dvid column that picks the Cc endpoint.
 ev_one <- events |>
   dplyr::filter(id == 1L) |>
-  dplyr::select(time, amt, dur, evid, cmt) |>
-  rxode2::et()
+  dplyr::select(time, amt, dur, evid, cmt, dvid)
 
 sim_vpc <- rxode2::rxSolve(mod, events = ev_one, nSub = 200) |>
   as.data.frame()

@@ -49,6 +49,64 @@ test_that("conventional parameter names produce no naming issues", {
   expect_equal(nrow(naming), 0)
 })
 
+# A Hill coefficient sits in ini() on the scale its paper estimated it on
+# (maintainers' ruling 2026-12-01): bare `hill` by default, `lhill` only for a
+# log-scale estimate. Neither form may draw a naming issue, so a register edit
+# that typed `hill` as bare-pk ("should be log-transformed") would fail here.
+test_that("a Hill coefficient is accepted bare or log-transformed, with IIV", {
+  bareHill <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (CL, L/h)")
+      lvc <- 1; label("Central volume (Vc, L)")
+      lec50 <- 0; label("Concentration at half-maximal effect (EC50, mg/L)")
+      hill <- 2.1; label("Hill coefficient (unitless)")
+      etahill ~ 0.09
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      ec50 <- exp(lec50)
+      hill_i <- hill * exp(etahill)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      eff <- Cc^hill_i / (ec50^hill_i + Cc^hill_i)
+      Cc ~ prop(propSd)
+    })
+  }
+  logHill <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (CL, L/h)")
+      lvc <- 1; label("Central volume (Vc, L)")
+      lec50 <- 0; label("Concentration at half-maximal effect (EC50, mg/L)")
+      lhill <- 0.74; label("Hill coefficient (log scale, unitless)")
+      etalhill ~ 0.09
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      ec50 <- exp(lec50)
+      hill <- exp(lhill + etalhill)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      eff <- Cc^hill / (ec50^hill + Cc^hill)
+      Cc ~ prop(propSd)
+    })
+  }
+  for (fn in list(bareHill, logHill)) {
+    res <- suppressWarnings(checkModelConventions(fn, verbose = FALSE))
+    expect_equal(nrow(res[res$category == "parameter_naming", ]), 0)
+    expect_false(any(grepl("hill", res$name) & grepl("log-transformed", res$message)))
+  }
+})
+
 test_that("etacl on lcl is flagged with etalcl suggestion", {
   bad <- function() {
     description <- "A"
@@ -157,6 +215,141 @@ test_that("a covariate used but not in covariateData is an error", {
   res <- suppressWarnings(checkModelConventions(bad, verbose = FALSE))
   cov <- res[res$category == "covariates" & res$name == "WT", ]
   expect_true(any(cov$severity == "error"))
+})
+
+test_that("a template that reads a symbol it never defines is an error, even when depends lists it", {
+  # `ic50` where the template estimates `ec50`: the defect that `depends` hid
+  # in indirect_1cpt_stim_kin until the template check existed.
+  tmpl <- function() {
+    description <- "A"
+    reference <- "nlmixr2lib template"
+    depends <- c("ic50")
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lvc <- 1; label("b")
+      lkel <- 0; label("c")
+      lec50 <- 0; label("e")
+      propSd <- 0.1; label("d")
+    })
+    model({
+      vc <- exp(lvc)
+      kel <- exp(lkel)
+      ec50 <- exp(lec50)
+      d/dt(central) <- -kel * central
+      Cc <- central / vc
+      effect <- Cc / (Cc + ic50)
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(tmpl, verbose = FALSE))
+  hit <- res[res$category == "template_symbols", ]
+  expect_identical(hit$name, "ic50")
+  expect_identical(hit$severity, "error")
+  expect_identical(
+    hit$message,
+    "Template reads 'ic50', which it never defines: it is not assigned in model(), not a state and not an ini() parameter."
+  )
+
+  # The same model with a literature reference: there `depends` names an input
+  # an upstream model supplies, and the template check does not apply.
+  lit <- function() {
+    description <- "A"
+    reference <- "R"
+    depends <- c("ic50")
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lvc <- 1; label("b")
+      lkel <- 0; label("c")
+      lec50 <- 0; label("e")
+      propSd <- 0.1; label("d")
+    })
+    model({
+      vc <- exp(lvc)
+      kel <- exp(lkel)
+      ec50 <- exp(lec50)
+      d/dt(central) <- -kel * central
+      Cc <- central / vc
+      effect <- Cc / (Cc + ic50)
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(lit, verbose = FALSE))
+  expect_identical(nrow(res[res$category == "template_symbols", ]), 0L)
+
+  res <- suppressWarnings(checkModelConventions("indirect_1cpt_stim_kin", verbose = FALSE))
+  expect_identical(nrow(res[res$category == "template_symbols", ]), 0L)
+})
+
+test_that("no template in the library reads a symbol it never defines", {
+  # Every template, found by its reference line rather than listed by hand,
+  # so a template added later is checked too. The registry does not record
+  # references, and parsing all of it would take minutes, so the files are
+  # scanned as text and only the templates are parsed.
+  skip_on_cran()
+  root <- system.file("modeldb", package = "nlmixr2lib")
+  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
+  fileLines <- lapply(files, readLines, warn = FALSE)
+  isTemplate <- vapply(
+    fileLines,
+    function(x) any(grepl('^\\s*reference\\s*<-\\s*"nlmixr2lib template"', x)),
+    logical(1)
+  )
+  # A template whose reference line is written another way (single quotes,
+  # `=`, a line break) would fail the pattern and drop out of the loop below
+  # unnoticed, so every file that names the reference must have matched it.
+  mentions <- vapply(fileLines, function(x) any(grepl("nlmixr2lib template", x, fixed = TRUE)), logical(1))
+  expect_identical(basename(files[mentions & !isTemplate]), character(0))
+  templates <- sub("[.]R$", "", basename(files[isTemplate]))
+  # Update this count when a template is added or removed.
+  expect_identical(length(templates), 44L)
+  for (nm in templates) {
+    ui <- suppressMessages(rxode2::as.rxUi(readModelDb(nm)))
+    meta <- as.list(ui$meta)
+    expect_identical(meta$reference, "nlmixr2lib template", label = paste(nm, "reference"))
+    undeclared <- .checkTemplateUndeclaredSymbols(ui, NULL, nm)$name
+    expect_identical(undeclared, character(0), label = paste(nm, "undeclared symbols"))
+    # The check ignores `depends` for a template, so one declared there would
+    # be dead metadata that reads as if it supplied a symbol.
+    expect_null(meta$depends, label = paste(nm, "depends"))
+  }
+})
+
+test_that("an ini() random-effect nesting column counts as a used covariate", {
+  # `eta ~ var | OCC` reads OCC from the data without naming it in model(),
+  # so ui$covariates omits it; it must still satisfy covariateData.
+  iov <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    covariateData <- list(
+      OCC = list(description = "occasion", units = "(count)", type = "categorical")
+    )
+    ini({
+      lcl <- 1; label("a")
+      lvc <- 1; label("b")
+      etalcl ~ 0.1
+      etaiov_lcl ~ 0.05 | OCC
+      propSd <- 0.1; label("d")
+    })
+    model({
+      cl <- exp(lcl + etalcl + etaiov_lcl)
+      vc <- exp(lvc)
+      kel <- cl / vc
+      d/dt(central) <- -kel * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(iov, verbose = FALSE))
+  expect_equal(nrow(res[res$category == "covariates" & res$name == "OCC", ]), 0L)
+  # Residual rows carry the endpoint in `condition`; only eta rows are read.
+  expect_equal(.etaNestingColumns(rxode2::rxode2(iov)), "OCC")
+
+  # Without covariateData the nesting column is an undeclared covariate.
+  undeclared <- iov
+  body(undeclared)[[5]] <- NULL
+  res2 <- suppressWarnings(checkModelConventions(undeclared, verbose = FALSE))
+  expect_true(any(res2$category == "covariates" & res2$name == "OCC" & res2$severity == "error"))
 })
 
 test_that("DV read by an ll() likelihood is not treated as a covariate", {
@@ -457,7 +650,14 @@ test_that("canonical covariates are parsed from inst/references/covariate-column
   expect_true("Cirincione_2017_exenatide" %in% canon$STUDY1$example_models)
 })
 
-test_that("covariate alias map resolves document-order last-writes-win", {
+# An alias claimed by two canonicals belongs to whichever entry the register is
+# read LAST, and 284 covariate spellings are claimed more than once. The order
+# is computed from the entries -- category by size, then the readable form --
+# so the answer is deterministic, but it is deterministic rather than decided:
+# which canonical OWNS a contested spelling is still an open question about the
+# register, and these three are pinned because they are the ones a model has
+# actually been resolved through.
+test_that("covariate alias map resolves last-writes-win over the register order", {
   map <- nlmixr2lib:::.nlmixr2libCovariateAliasMap()
   expect_equal(map[["BLACK_OTH"]], "RACE_BLACK_OTH")
   expect_equal(map[["SEXM"]], "SEXF")
@@ -700,6 +900,34 @@ test_that("every blessed chain prefix accepts numbered members and the register 
   for (p in prefixes) {
     expect_true(grepl(paste0("`", p, "1`"), bullet, fixed = TRUE), info = p)
   }
+})
+
+test_that("vessel-branching generation pools are accepted and bounded", {
+  # `<organ>_vas_gen<n>` / `<organ>_ec_gen<n>` index the generations of a
+  # bifurcating vascular tree (Glass 2022 branched model). The `gen` token
+  # and one of the two pool suffixes are both required, so a bare numbered
+  # organ pool still fails.
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_true(nlmixr2lib:::.matchesCompartment("lung_vas_gen1", conv))
+  expect_true(nlmixr2lib:::.matchesCompartment("liver_ec_gen32", conv))
+  expect_true(nlmixr2lib:::.matchesCompartment("small_intestine_vas_gen7", conv))
+  expect_false(nlmixr2lib:::.matchesCompartment("lung_vas1", conv))
+  expect_false(nlmixr2lib:::.matchesCompartment("lung_ec1", conv))
+  expect_false(nlmixr2lib:::.matchesCompartment("lung_gen1", conv))
+  expect_false(nlmixr2lib:::.matchesCompartment("lung_vas_gen", conv))
+  # The single-pool `ec` suffix composes with a bare organ like `vas` does.
+  expect_true(nlmixr2lib:::.matchesCompartment("lung_ec", conv))
+
+  md <- readLines(nlmixr2lib:::.compartmentNamesPath(), warn = FALSE)
+  bullet <- grep("^- `vascularGenerationRegex = ", md, value = TRUE)
+  expect_length(bullet, 1L)
+  documented <- sub(
+    "^- `vascularGenerationRegex = \"(.*?)\"`.*$",
+    "\\1",
+    bullet,
+    perl = TRUE
+  )
+  expect_equal(documented, conv$vascularGenerationRegex)
 })
 
 test_that("the caseum<n> TB granuloma chain is accepted", {
@@ -1389,6 +1617,168 @@ test_that("the canonical time-varying clearance stems are accepted", {
   expect_equal(sum(res$category == "time_varying_clearance"), 0L)
 })
 
+# Maintainers' ruling 2026-12-01: the magnitude of a sigmoidal-in-time
+# clearance change sits in ini() on the scale its source estimated it on --
+# bare and signed as `cl_time_max`, or as the log of the positive magnitude
+# `lcl_time_emax` -- and so does the time Hill coefficient (`cl_time_hill` or
+# `lcl_time_hill`). None of these may draw a naming issue; a register edit
+# that typed `cl_time_max` or `cl_time_hill` as bare-pk again would bring back
+# "should be log-transformed" for the usually negative magnitude.
+test_that("a signed bare cl_time_max and a bare cl_time_hill draw no naming issue", {
+  bareTv <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (CL, L/day)")
+      lvc <- 1; label("Central volume (Vc, L)")
+      cl_time_max <- -0.3; label("Maximal change in log-CL over time (unitless)")
+      lcl_t50 <- log(50); label("Time of half-maximal change in CL (day)")
+      cl_time_hill <- 2.5; label("Sigmoidicity of the time effect on CL (unitless)")
+      etacl_time_max ~ 0.05
+      etacl_time_hill ~ 0.1
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl_time_max_i <- cl_time_max * exp(etacl_time_max)
+      cl_time_hill_i <- cl_time_hill * exp(etacl_time_hill)
+      cl_t50 <- exp(lcl_t50)
+      cl <- exp(lcl) *
+        exp(cl_time_max_i * t^cl_time_hill_i / (cl_t50^cl_time_hill_i + t^cl_time_hill_i))
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(bareTv, verbose = FALSE))
+  expect_equal(nrow(res[res$category %in% c("parameter_naming", "deprecated_names", "time_varying_clearance"), ]), 0L)
+  expect_false(any(grepl("log-transformed", res$message)))
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_equal(nlmixr2lib:::.classifyParam("cl_time_max", conv), "other")
+  expect_equal(nlmixr2lib:::.classifyParam("cl_time_hill", conv), "other")
+})
+
+test_that("a log-scale lcl_time_emax and lcl_time_hill draw no naming issue", {
+  logTv <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (CL, L/day)")
+      lvc <- 1; label("Central volume (Vc, L)")
+      lcl_time_emax <- -1.54; label("Log of the magnitude of the change in CL over time (unitless)")
+      lcl_t50 <- log(67.4); label("Time of half-maximal change in CL (day)")
+      lcl_time_hill <- log(5); label("Sigmoidicity of the time effect on CL (unitless)")
+      etalcl_time_emax ~ 0.5
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl_time_max_i <- -exp(lcl_time_emax + etalcl_time_emax)
+      cl_t50 <- exp(lcl_t50)
+      cl_time_hill <- exp(lcl_time_hill)
+      cl <- exp(lcl) *
+        (1 + cl_time_max_i * t^cl_time_hill / (cl_t50^cl_time_hill + t^cl_time_hill))
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(logTv, verbose = FALSE))
+  expect_equal(nrow(res[res$category %in% c("parameter_naming", "deprecated_names", "time_varying_clearance"), ]), 0L)
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_true("lcl_time_emax" %in% conv$pkParams)
+  expect_true(grepl(nlmixr2lib:::.timeVaryingClearanceAcceptPattern, "exp(lcl_time_emax)"))
+})
+
+# Maintainers' ruling 2026-12-02: an ADA-mediated clearance arm with a logistic
+# onset in time is the `lcl_ada` family (`lcl_ada`, `lcl_ada_t50`,
+# `lcl_ada_kslope`), and the `_exp_` family's transition may be given by its
+# half-life `lcl_exp_thalf`. Both must stay registered log-scale PK names, and
+# the ADA arm's onset midpoint must mark its clearance line as a registered
+# time-varying form, or Yoshida 2024 draws a time_varying_clearance warning.
+test_that("an ADA-mediated logistic-onset clearance arm draws no naming issue", {
+  adaArm <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (CL, L/day)")
+      lvc <- 1; label("Central volume (Vc, L)")
+      lcl_ada <- log(3.39); label("Maximum ADA-mediated clearance (L/day)")
+      lcl_ada_t50 <- log(46.6); label("Time of half-maximum ADA-mediated clearance (day)")
+      lcl_ada_kslope <- log(0.195); label("Rate of the logistic ADA onset (1/day)")
+      etalcl_ada ~ 5.21
+      etalcl_ada_t50 ~ 0.155
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl)
+      vc <- exp(lvc)
+      cl_ada_max <- exp(lcl_ada + etalcl_ada)
+      cl_ada_t50 <- exp(lcl_ada_t50 + etalcl_ada_t50)
+      cl_ada_kslope <- exp(lcl_ada_kslope)
+      cl_ada <- ADA_POS * cl_ada_max / (1 + exp(-cl_ada_kslope * (time - cl_ada_t50)))
+      d/dt(central) <- -(cl + cl_ada) / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(adaArm, verbose = FALSE))
+  expect_equal(nrow(res[res$category %in% c("parameter_naming", "deprecated_names", "time_varying_clearance"), ]), 0L)
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_true(all(c("lcl_ada", "lcl_ada_t50", "lcl_ada_kslope", "lcl_exp_thalf") %in% conv$pkParams))
+  expect_true(grepl(nlmixr2lib:::.timeVaryingClearanceAcceptPattern, "exp(-k * (time - cl_ada_t50))"))
+  # A clearance line using time with none of the ADA family's names still warns.
+  expect_false(grepl(nlmixr2lib:::.timeVaryingClearanceAcceptPattern, "exp(-k_ada * (time - t50_ada))"))
+})
+
+test_that("no model carries the retired lcl_time_max spelling", {
+  # Retired 2026-12-01 in favour of `cl_time_max` (signed, bare) or
+  # `lcl_time_emax` (log of the positive magnitude). Enumerates the model
+  # sources so a new extraction that copies the old spelling fails here.
+  root <- system.file("modeldb", package = "nlmixr2lib")
+  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
+  offenders <- character(0)
+  for (f in list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)) {
+    src <- readLines(f, warn = FALSE)
+    if (any(grepl("(^|[^A-Za-z0-9._])(eta)?lcl_time_max([^A-Za-z0-9._]|$)", src))) {
+      offenders <- c(offenders, basename(f))
+    }
+  }
+  expect_equal(offenders, character(0))
+})
+
+test_that("the retired lcl_time_max is an error that names both replacements", {
+  retired <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1; label("Clearance (CL, L/day)")
+      lvc <- 1; label("Central volume (Vc, L)")
+      lcl_time_max <- log(0.3); label("Log of the magnitude of the change in CL over time (unitless)")
+      lcl_t50 <- log(50); label("Time of half-maximal change in CL (day)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl_t50 <- exp(lcl_t50)
+      cl <- exp(lcl) * exp(-exp(lcl_time_max) * t / (cl_t50 + t))
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(retired, verbose = FALSE))
+  hit <- res[res$name == "lcl_time_max" & res$category == "deprecated_names", ]
+  expect_equal(nrow(hit), 1L)
+  expect_equal(hit$severity, "error")
+  expect_match(hit$suggestion, "cl_time_max (source estimated the signed magnitude)", fixed = TRUE)
+  expect_match(hit$suggestion, "lcl_time_emax", fixed = TRUE)
+})
+
 test_that("the piecewise-constant (step) time-varying clearance form is accepted", {
   # The step form is named asymmetrically: the early arm keeps the plain `cl`,
   # so no `cl_*` stem appears on the left of the switch. `tclchange` is what
@@ -1470,6 +1860,111 @@ test_that("the linear-in-time clearance form is accepted with cl_time_slope", {
   expect_equal(sum(res$category == "time_varying_clearance"), 0L)
 })
 
+test_that("the per-dosing-day compounded clearance form is accepted with cl_time_fday", {
+  # Founding example: Chang_2023_rifapentine_mouse,
+  # CL(day n) = CL(day 1) * (1 + Ind_Factor)^(n - 1).
+  dailyStyle <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "h", dosing = "mg/kg", concentration = "ug/mL")
+    ini({
+      lcl <- 1;              label("Clearance on dosing day 1 (CL, L/h/kg)")
+      lvc <- 1;              label("Central volume (Vc, L/kg)")
+      cl_time_fday <- 0.011; label("Fractional increase in CL per dosing day (fraction)")
+      propSd <- 0.1;         label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl) * (1 + cl_time_fday)^floor(t / 24)
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(dailyStyle, verbose = FALSE))
+  expect_equal(sum(res$category == "time_varying_clearance"), 0L)
+})
+
+test_that("the hyperbolic time-decline clearance form is accepted with cl_time_hyp", {
+  # Founding example: Liu_2026_sunitinib, CL/F = CL0/F / (1 + beta * week).
+  hypStyle <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+    ini({
+      lcl <- 1;             label("Clearance at the first dose (CL, L/h)")
+      lvc <- 1;             label("Central volume (Vc, L)")
+      cl_time_hyp <- 2e-5;  label("Rate of the hyperbolic decline of CL with time (1/h)")
+      propSd <- 0.1;        label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl) / (1 + cl_time_hyp * t)
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(hypStyle, verbose = FALSE))
+  expect_equal(sum(res$category == "time_varying_clearance"), 0L)
+})
+
+test_that("a hyperbolic time-decline clearance with a paper-style name is flagged", {
+  # The paper's `beta` hides the time-varying structure; the suggestion must
+  # name `cl_time_hyp`.
+  paperStyle <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+    ini({
+      lcl <- 1;         label("Clearance at the first dose (CL, L/h)")
+      lvc <- 1;         label("Central volume (Vc, L)")
+      betacl <- 2e-5;   label("Rate of the hyperbolic decline of CL with time (1/h)")
+      propSd <- 0.1;    label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl) / (1 + betacl * t)
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(paperStyle, verbose = FALSE))
+  hit <- res[res$category == "time_varying_clearance", ]
+  expect_equal(nrow(hit), 1L)
+  expect_equal(hit$name, "cl")
+  expect_match(hit$suggestion, "cl_time_hyp", fixed = TRUE)
+})
+
+test_that("a per-dosing-day compounded clearance with a paper-style name is flagged", {
+  # The paper's own `Ind_factor` hides the time-varying structure; the
+  # suggestion must point at `cl_time_fday`.
+  paperStyle <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "h", dosing = "mg/kg", concentration = "ug/mL")
+    ini({
+      lcl <- 1;            label("Clearance on dosing day 1 (CL, L/h/kg)")
+      lvc <- 1;            label("Central volume (Vc, L/kg)")
+      indfactor <- 0.011;  label("Fractional increase in CL per dosing day (fraction)")
+      propSd <- 0.1;       label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl) * (1 + indfactor)^floor(t / 24)
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(paperStyle, verbose = FALSE))
+  hit <- res[res$category == "time_varying_clearance", ]
+  expect_equal(nrow(hit), 1L)
+  expect_equal(hit$name, "cl")
+  expect_match(hit$suggestion, "cl_time_fday", fixed = TRUE)
+})
+
 test_that("a linear-in-time clearance with a covariate-style slope name is flagged", {
   # `e_t_cl` reads as a covariate effect of a column named `t`; the linear form
   # must use `cl_time_slope` so it can be found by name.
@@ -1528,13 +2023,15 @@ test_that("no model in the database still uses a pre-#481 time-varying clearance
       offenders <- c(offenders, basename(f))
     }
   }
-  # The four deliberate exclusions are a different structure (diurnal cosine,
-  # circadian clock offset, a lag state, ADA-gated logistic onset).
+  # The deliberate exclusions are a different structure (diurnal cosine,
+  # circadian clock offset, a lag state). The two lag-state files share
+  # `clag_p_b_co2 <- lagState(t, ...)`, the delayed brain-CO2 lookup of the
+  # Mann 2022 central chemoreflex.
   allowed <- c(
     "Bienczak_2016_nevirapine.R",
+    "Chakravartula_2024_fentanyl_pediatric.R",
     "Hayashi_1998_epoetinBeta.R",
-    "Mann_2022_respiratory_physiology.R",
-    "Yoshida_2024_fazpilodemab.R"
+    "Mann_2022_respiratory_physiology.R"
   )
   expect_equal(sort(unique(setdiff(offenders, allowed))), character(0))
 })
@@ -1641,8 +2138,8 @@ test_that("the extraction skill never teaches a name the rules reject", {
   # INSTRUCTIONS, so a retired name cannot survive in the guidance that new
   # models are written from -- which is how `allo_cl`, `logitfr`, `Km` and
   # `Vmax` were still being taught after the models themselves were migrated.
-  skillDir <- testthat::test_path("..", "..", ".claude", "skills", "extract-literature-model")
-  skip_if(!dir.exists(skillDir), "extraction skill not present (installed package)")
+  skillDir <- file.path(.sourceTreeRoot(), ".claude", "skills", "extract-literature-model")
+  .skipIfNoSourceTree(skillDir, "extraction skill")
   conv <- nlmixr2lib:::.nlmixr2libConventions()
   docs <- list.files(skillDir, pattern = "[.]md$", recursive = TRUE, full.names = TRUE)
   expect_true(length(docs) > 0L)
@@ -1659,8 +2156,8 @@ test_that("the extraction skill never teaches a name the rules reject", {
 })
 
 test_that("the extraction skill never shows fixed() repeated in a label", {
-  skillDir <- testthat::test_path("..", "..", ".claude", "skills", "extract-literature-model")
-  skip_if(!dir.exists(skillDir), "extraction skill not present (installed package)")
+  skillDir <- file.path(.sourceTreeRoot(), ".claude", "skills", "extract-literature-model")
+  .skipIfNoSourceTree(skillDir, "extraction skill")
   pat <- paste0("<-\\s*fixed\\(.*\\)\\s*;\\s*label\\(\"[^\"]*", "\\bfixed(?![- ](?:effects?|dose|dosing))\\b")
   offenders <- character(0)
   for (f in list.files(skillDir, pattern = "[.]md$", recursive = TRUE, full.names = TRUE)) {
@@ -2506,48 +3003,146 @@ test_that("a logistic DIVISOR is left alone even though it looks similar", {
 })
 
 test_that("no shipped model spells an inverse logit by hand", {
-  # Enumerating over the source text, like the sibling register sweeps: parse
-  # each model({}) block and walk it, which is seconds rather than the quarter
-  # hour instantiating ~2500 models would cost. Deliberately no skip_on_cran():
-  # a check that silently skips reports green over an unexamined library.
+  # Enumerating over the source text, like the sibling register sweeps.
+  # Deliberately no skip_on_cran(): a check that silently skips reports green
+  # over an unexamined library.
   root <- system.file("modeldb", package = "nlmixr2lib")
   skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
-  files <- list.files(root, pattern = "[.]R$", recursive = TRUE, full.names = TRUE)
-  expect_gt(length(files), 100L)
+  bodies <- .modelDbModelBodies(root)
+  expect_gt(length(bodies), 100L)
   offenders <- character(0)
-  for (f in files) {
-    txt <- paste(readLines(f, warn = FALSE), collapse = "\n")
-    m <- regexpr("model\\s*\\(\\s*\\{", txt)
-    if (m < 0) {
-      next
-    }
-    open <- m + attr(m, "match.length") - 1L
-    chars <- strsplit(substring(txt, open), "")[[1]]
-    depth <- 0L
-    close <- NA_integer_
-    for (i in seq_along(chars)) {
-      if (chars[[i]] == "{") {
-        depth <- depth + 1L
-      }
-      if (chars[[i]] == "}") {
-        depth <- depth - 1L
-        if (depth == 0L) {
-          close <- i
-          break
-        }
-      }
-    }
-    if (is.na(close)) {
-      next
-    }
-    body <- substring(txt, open, open + close - 1L)
-    e <- tryCatch(str2lang(body), error = function(e) NULL)
-    if (is.null(e)) {
-      next
-    }
-    hits <- nlmixr2lib:::.inverseLogitOffenders(e)
+  for (nm in names(bodies)) {
+    hits <- nlmixr2lib:::.inverseLogitOffenders(bodies[[nm]])
     if (length(hits)) {
-      offenders <- c(offenders, paste0(basename(f), ": ", unique(hits)))
+      offenders <- c(offenders, paste0(nm, ": ", unique(hits)))
+    }
+  }
+  expect_equal(offenders, character(0))
+})
+
+# Covariate exponent with a numeric offset ----------------------------------
+#
+# `e_<cov>_<param>` must be the exponent on the parameter itself. The negative
+# cases matter as much as the positive ones: the Redhi form
+# `WT * (WT / ref)^(e - 1)` equals `ref * (WT / ref)^e`, and a covariate effect
+# used as a BASE, `e_sexm_cl^(1 - SEXF)`, is not an exponent at all.
+
+.offsetExponentParams <- function(txt) {
+  vapply(nlmixr2lib:::.offsetExponentOffenders(str2lang(txt)), function(h) h$param, character(1))
+}
+
+test_that("offset exponents on a covariate effect are detected", {
+  cases <- c(
+    "cl <- exp(lcl) * (WT / 65)^(1 + e_wt_cl)" = "e_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^(e_wt_cl + 1)" = "e_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^(1 - e_wt_cl)" = "e_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^(0.75 + e_wt_cl)" = "e_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^(-1 + e_wt_cl)" = "e_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)^((1 + e_wt_cl))" = "e_wt_cl",
+    "cl <- exp(lcl) * (WT / 65)**(1 + e_wt_cl)" = "e_wt_cl",
+    "vc <- (WT / 65)^(1 + e_wt_vc)" = "e_wt_vc",
+    # the -1 form WITHOUT the compensating covariate factor
+    "cl <- exp(lcl) * (WT / 72.4)^(e_wt_cl - 1)" = "e_wt_cl",
+    # a different covariate as the factor does not cancel the offset
+    "cl <- exp(lcl) * AGE * (WT / 72.4)^(e_wt_cl - 1)" = "e_wt_cl",
+    # the +1 form is not cancelled by a covariate factor
+    "cl <- exp(lcl) * WT * (WT / 72.4)^(e_wt_cl + 1)" = "e_wt_cl",
+    # nested inside another call
+    "cl <- exp(lcl + etalcl) * exp(log(WT / 65) * 1) * ((WT / 65)^(1 + e_wt_cl))" = "e_wt_cl"
+  )
+  for (txt in names(cases)) {
+    expect_equal(.offsetExponentParams(txt), cases[[txt]], info = txt)
+  }
+})
+
+test_that("covariate power terms that are not offset exponents are NOT detected", {
+  cases <- c(
+    # ordinary power on the parameter
+    "cl <- exp(lcl) * (WT / 65)^e_wt_cl",
+    # Redhi 2026 berzosertib: WT * (WT / ref)^(e - 1) == ref * (WT / ref)^e
+    "cl <- exp(lcl + etalcl) * WT * (WT / 72.4)^(e_wt_cl - 1)",
+    "cl <- WT * (WT / 72.4)^(e_wt_cl - 1) * exp(lcl + etalcl)",
+    "cl <- exp(lcl) * (WT * (WT / 72.4)^(e_wt_cl - 1))",
+    "cl <- exp(lcl) * WT * (WT / 72.4)^(-1 + e_wt_cl)",
+    # a covariate effect as the BASE of a power (Gibiansky 2022, Yao 2018)
+    "cl <- exp(lcl) * e_sexm_cl^(1 - SEXF)",
+    "cl <- exp(lcl) * e_race_cl^(1 - RACE_WHITE)",
+    # an offset on something that is not a covariate effect
+    "x <- (WT / 65)^(1 + hill)",
+    "x <- 1.2^(1 - alpha)",
+    # an exponent that is a sum of two effects, or a slope on a covariate
+    "cl <- exp(lcl) * (WT / 65)^(e_wt_cl + e_wt_cl_ped)",
+    "cl <- exp(lcl) * (WT / 65)^(1 + e_wt_cl * PED)"
+  )
+  for (txt in cases) {
+    expect_equal(.offsetExponentParams(txt), character(0), info = txt)
+  }
+})
+
+test_that("a model with an offset covariate exponent is an error", {
+  bad <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1;   label("Clearance (CL, L/day)")
+      lvc <- 1;   label("Central volume (Vc, L)")
+      e_wt_cl <- -0.313; label("Power exponent of body weight on per-kg CL (unitless)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl) * (WT / 65)^(1 + e_wt_cl)
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(bad, verbose = FALSE))
+  hit <- res[res$category == "offset_covariate_exponent", ]
+  expect_equal(nrow(hit), 1L)
+  expect_equal(hit$severity[[1]], "error")
+  expect_equal(hit$name[[1]], "e_wt_cl")
+  expect_true(grepl("(WT/65)^(1 + e_wt_cl)", hit$message[[1]], fixed = TRUE))
+  expect_true(grepl("e_wt_cl <- 1 + (-0.313)", hit$suggestion[[1]], fixed = TRUE))
+})
+
+test_that("the Redhi form and a plain exponent raise no offset issue", {
+  ok <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1;   label("Clearance (CL, L/day)")
+      lvc <- 1;   label("Central volume (Vc, L)")
+      e_wt_cl <- 0.75; label("Power exponent of body weight on CL (unitless)")
+      e_wt_vc <- 1 + (-0.233); label("Power exponent of body weight on Vc (unitless)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl) * WT * (WT / 72.4)^(e_wt_cl - 1)
+      vc <- exp(lvc) * (WT / 65)^e_wt_vc
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  res <- suppressWarnings(checkModelConventions(ok, verbose = FALSE))
+  expect_equal(nrow(res[res$category == "offset_covariate_exponent", ]), 0L)
+})
+
+test_that("no shipped model offsets a covariate exponent", {
+  root <- system.file("modeldb", package = "nlmixr2lib")
+  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
+  bodies <- .modelDbModelBodies(root)
+  expect_gt(length(bodies), 100L)
+  # The Redhi form must be in the walked set, or the negative case above is
+  # not what keeps it out of the offenders.
+  expect_true("Redhi_2026_berzosertib_human.R" %in% names(bodies))
+  offenders <- character(0)
+  for (nm in names(bodies)) {
+    for (h in nlmixr2lib:::.offsetExponentOffenders(bodies[[nm]])) {
+      offenders <- c(offenders, paste0(nm, ": ", h$expr))
     }
   }
   expect_equal(offenders, character(0))
@@ -2753,4 +3348,1113 @@ test_that("the model column names the model by how it was supplied", {
   expect_null(ui$modelName)
   res <- suppressWarnings(checkModelConventions(ui, verbose = FALSE))
   expect_equal(unique(res$model), "<rxUi>")
+})
+
+# Bare expression statements -------------------------------------------------
+#
+# A continuation line that starts with an operator is its own statement to R
+# but part of the equation above to rxode2. The fixture models are in
+# helper-bareStatementModels.R.
+
+test_that(".isBareStatement() tells a value from a statement", {
+  expect_true(nlmixr2lib:::.isBareStatement(quote(+k21 * peripheral1)))
+  expect_true(nlmixr2lib:::.isBareStatement(quote(-6.1 * rmp80 - 2.4 * rmp90)))
+  expect_true(nlmixr2lib:::.isBareStatement(quote(x)))
+  expect_true(nlmixr2lib:::.isBareStatement(5))
+  expect_true(nlmixr2lib:::.isBareStatement("a"))
+  expect_true(nlmixr2lib:::.isBareStatement(TRUE))
+  expect_true(nlmixr2lib:::.isBareStatement(NULL))
+  expect_false(nlmixr2lib:::.isBareStatement(quote(x <- 1)))
+  expect_false(nlmixr2lib:::.isBareStatement(quote(Cc ~ prop(propSd))))
+  expect_false(nlmixr2lib:::.isBareStatement(quote(if (a > 1) b <- 2)))
+  # rxode2 declarations are statements.
+  expect_false(nlmixr2lib:::.isBareStatement(quote(linear(INS))))
+  expect_false(nlmixr2lib:::.isBareStatement(quote(cmt(depot))))
+})
+
+test_that("an operator-led continuation line is an error", {
+  res <- suppressWarnings(checkModelConventions(.bsContinuationModel, verbose = FALSE))
+  hit <- res[res$category == "bare_statement", , drop = FALSE]
+  expect_identical(nrow(hit), 1L)
+  expect_identical(hit$severity, "error")
+  expect_identical(hit$name, "+q/vc * central")
+  expect_true(startsWith(hit$message, "`+q/vc * central` is a statement of its own in model(): a value,"))
+})
+
+test_that(".bareStatementsIn() looks inside braces, if/else, for and while bodies", {
+  # Built from text: the mix of braced and unbraced bodies is the point, and
+  # the style linter would reject it as code.
+  stmts <- as.list(str2lang(paste(
+    "{",
+    "a <- 1",
+    "if (x > 1) { b <- 2; +c } else if (x > 0) -d else { e <- 3 }",
+    "for (i in 1:2) { f }",
+    "while (FALSE) g <- 1",
+    "{ 7 }",
+    "}",
+    sep = "\n"
+  )))[-1]
+  found <- vapply(nlmixr2lib:::.bareStatementsIn(stmts), deparse, character(1))
+  expect_identical(found, c("+c", "-d", "f", "7"))
+})
+
+test_that("an operator-led continuation line inside an if block is an error", {
+  res <- suppressWarnings(checkModelConventions(.bsIfBlockModel, verbose = FALSE))
+  hit <- res[res$category == "bare_statement", , drop = FALSE]
+  expect_identical(nrow(hit), 1L)
+  expect_identical(hit$name, "+0.01")
+})
+
+test_that("the operator at the end of the line above passes, and compiles the same", {
+  res <- suppressWarnings(checkModelConventions(.bsJoinedModel, verbose = FALSE))
+  expect_identical(sum(res$category == "bare_statement"), 0L)
+  norm <- function(m) rxode2::rxModelVars(suppressMessages(nlmixr2est::nlmixr(m)))$model[["normModel"]]
+  expect_identical(norm(.bsContinuationModel), norm(.bsJoinedModel))
+})
+
+# Dose-history compartments -------------------------------------------------
+#
+# `tad(cmt)`, `podo(cmt)` and their siblings read the doses given into `cmt`.
+# When the registry's dosing compartments leave `cmt` out, nothing doses it,
+# the function is NA for every subject and every derivative that uses it is
+# NaN. The fixture models are in helper-doseTimingModels.R.
+
+.dtCategory <- function(model) {
+  res <- suppressWarnings(checkModelConventions(model, verbose = FALSE))
+  res[res$category == "dose_timing_compartment", , drop = FALSE]
+}
+
+test_that("every dose-history function takes a compartment in the installed rxode2", {
+  # The list is rxode2's syntax table, not something rxode2 exports. Parsing
+  # each one with a compartment argument fails as soon as rxode2 drops or
+  # renames one, and the dosenum() control shows the parser does refuse a
+  # compartment where the function takes none. The parser's message for that
+  # refusal depends on what it parsed before in the session, as in the test
+  # below.
+  for (fn in nlmixr2lib:::.doseTimingFunctions) {
+    mv <- tryCatch(
+      suppressMessages(rxode2::rxModelVars(paste0("d/dt(depot) <- -depot; x <- ", fn, "(depot)"))),
+      error = function(e) e
+    )
+    expect_false(inherits(mv, "error"), info = fn)
+  }
+  expect_error(
+    suppressMessages(utils::capture.output(
+      rxode2::rxModelVars("d/dt(depot) <- -depot; x <- dosenum(depot)")
+    )),
+    "syntax error|string segment too long"
+  )
+})
+
+test_that(".doseTimingCalls collects named-compartment calls at any depth", {
+  e <- quote({
+    a <- podo(stomach) * exp(-k * tad(stomach))
+    if (tafd("depot2") > 1) b <- tad() else b <- tlast0(central)
+    x[, 1] <- dosenum()
+  })
+  hits <- nlmixr2lib:::.doseTimingCalls(e)
+  expect_equal(
+    vapply(hits, paste, character(1), collapse = ":"),
+    c("podo:stomach", "tad:stomach", "tafd:depot2", "tlast0:central")
+  )
+  expect_equal(nlmixr2lib:::.doseTimingCalls(quote(tad())), list())
+  expect_equal(nlmixr2lib:::.doseTimingCalls(quote(central)), list())
+})
+
+test_that(".doseTimingCalls reads a list of statements, such as ui$lstExpr, in order", {
+  stmts <- list(
+    quote(a <- tad(depot2)),
+    quote(b <- 1),
+    quote(if (podo(stomach) > 0) c <- tlast(central))
+  )
+  expected <- c("tad:depot2", "podo:stomach", "tlast:central")
+  hits <- nlmixr2lib:::.doseTimingCalls(stmts)
+  expect_identical(vapply(hits, paste, character(1), collapse = ":"), expected)
+  # An expression vector is read the same way.
+  hits <- nlmixr2lib:::.doseTimingCalls(as.expression(stmts))
+  expect_identical(vapply(hits, paste, character(1), collapse = ":"), expected)
+  expect_identical(nlmixr2lib:::.doseTimingCalls(list()), list())
+  expect_identical(nlmixr2lib:::.doseTimingCalls(NULL), list())
+})
+
+test_that(".doseTimingCalls skips an empty first argument and a namespaced call", {
+  expect_equal(nlmixr2lib:::.doseTimingCalls(quote(tad(, depot))), list())
+  expect_equal(nlmixr2lib:::.doseTimingCalls(quote(rxode2::tad(depot))), list())
+  # rxode2 rejects all three spellings in a model, so a model-level fixture
+  # cannot carry them; the walker is pinned on bare expressions above. The
+  # parser's message depends on what it parsed before in the session:
+  # "syntax error" on its own, "string segment too long in rc_dup_str" after
+  # some earlier parses. Either way the model is refused.
+  for (code in c("x <- rxode2::tad(depot)", "x <- tad(\"depot\")")) {
+    expect_error(
+      suppressMessages(utils::capture.output(rxode2::rxModelVars(paste0("d/dt(depot) <- -depot; ", code)))),
+      "syntax error|string segment too long",
+      info = code
+    )
+  }
+  expect_error(
+    suppressMessages(utils::capture.output(rxode2::rxModelVars("d/dt(depot) <- -depot; x <- tad(, depot)")))
+  )
+})
+
+test_that("a model() block that cannot be read is reported, not passed", {
+  ui <- new.env()
+  makeActiveBinding("lstExpr", function() stop("unparseable"), ui)
+  hit <- nlmixr2lib:::.checkDoseTimingCompartments(ui, NULL)
+  expect_identical(nrow(hit), 1L)
+  expect_identical(hit$category, "dose_timing_compartment")
+  expect_identical(hit$severity, "error")
+  expect_identical(
+    hit$message,
+    "The model() block could not be read to check dose-history compartments: unparseable"
+  )
+})
+
+test_that("a timing read inside an if/else is checked like any other", {
+  hit <- .dtCategory(.dtIfElseModel)
+  expect_identical(hit$name, "stomach")
+  expect_identical(
+    hit$message,
+    paste0(
+      "`tad(stomach)` reads the doses given into 'stomach', which is not a ",
+      "dosing compartment (`dosing` declares: depot)."
+    )
+  )
+})
+
+test_that("variables named tad or dose are not dose-history reads", {
+  expect_identical(nrow(.dtCategory(.dtShadowNamesModel)), 0L)
+})
+
+test_that("a timing read of an undosed compartment is an error (fallback case)", {
+  hit <- .dtCategory(.dtStomachModel)
+  expect_equal(nrow(hit), 1L)
+  expect_equal(hit$severity, "error")
+  expect_equal(hit$name, "stomach")
+  expect_equal(
+    hit$message,
+    paste0(
+      "`podo(stomach)`, `tad(stomach)` read the doses given into 'stomach', ",
+      "which is not a dosing compartment (no `dosing` metadata, so the ",
+      "depot/central fallback gives: central)."
+    )
+  )
+  expect_true(grepl("dosing <- c(\"stomach\"", hit$suggestion, fixed = TRUE))
+})
+
+test_that("declaring the read compartment in `dosing` clears the error", {
+  expect_equal(nrow(.dtCategory(.dtStomachDosedModel)), 0L)
+})
+
+test_that("a timing read of depot is covered by the depot/central fallback", {
+  ui <- suppressMessages(nlmixr2est::nlmixr(.dtFallbackDepotModel))
+  expect_null(ui$meta$dosing)
+  expect_equal(nrow(.dtCategory(.dtFallbackDepotModel)), 0L)
+})
+
+test_that("bare tad() and podo() name no compartment and are not flagged", {
+  expect_equal(nrow(.dtCategory(.dtBareTimingModel)), 0L)
+})
+
+test_that("with several dosing compartments only the undeclared one is flagged", {
+  hit <- .dtCategory(.dtTwoDepotModel)
+  expect_equal(nrow(hit), 1L)
+  expect_equal(hit$name, "depot3")
+  expect_equal(
+    hit$message,
+    paste0(
+      "`tafd(depot3)` reads the doses given into 'depot3', which is not a ",
+      "dosing compartment (`dosing` declares: depot, depot2)."
+    )
+  )
+})
+
+test_that("the message says when `dosing` is empty or there is no fallback", {
+  hit <- .dtCategory(.dtEmptyDosingModel)
+  expect_equal(hit$name, "stomach")
+  expect_true(grepl("(`dosing` is declared empty)", hit$message, fixed = TRUE))
+
+  hit2 <- .dtCategory(.dtNoFallbackModel)
+  expect_equal(hit2$name, "stomach")
+  expect_true(grepl("no depot or central compartment to fall back to", hit2$message, fixed = TRUE))
+})
+
+# Expression walkers ---------------------------------------------------------
+#
+# An empty argument, as in `x[, 1]`, is a name whose text is "". Bound to a
+# variable it errors as soon as the variable is read, so every walker must test
+# `e[[i]]` in place. rxode2 model blocks do not carry one today; the walkers
+# also run on expressions built outside a model.
+
+test_that("the expression walkers handle an empty argument such as x[, 1]", {
+  e <- quote({
+    y <- 1 / (1 + exp(-x[, 1]))
+    z <- (x[, 1])
+  })
+  expect_identical(nlmixr2lib:::.assignedNamesIn(e), c("y", "z"))
+  expect_identical(nlmixr2lib:::.inverseLogitOffenders(e), "1/(1 + exp(-x[, 1]))")
+  # The empty argument is not a symbol.
+  expect_identical(nlmixr2lib:::.symbolsIn(quote(x[, 1] + y)), c("+", "[", "x", "y"))
+  expect_identical(nlmixr2lib:::.stripParens(quote((x[, 1]))), quote(x[, 1]))
+  expect_identical(nlmixr2lib:::.stripParens(quote(f((a), x[, 1]))), quote(f(a, x[, 1])))
+})
+
+# Dead states ---------------------------------------------------------------
+#
+# An ODE state with no input term, no initial condition and no `dosing` entry
+# stays at 0 in every simulation. The fixture models are in
+# helper-deadStateModels.R.
+
+.dsCategory <- function(model) {
+  res <- suppressWarnings(checkModelConventions(model, verbose = FALSE))
+  res[res$category == "dead_state", , drop = FALSE]
+}
+
+test_that(".additiveTerms and .hasStateFactor split and classify d/dt() terms", {
+  terms <- nlmixr2lib:::.additiveTerms(quote(-ka * depot + kin * (1 + e) - (k * (a - depot))))
+  expect_identical(terms, list(quote(-ka * depot), quote(kin * (1 + e)), quote(k * (a - depot))))
+  expect_true(nlmixr2lib:::.hasStateFactor(quote(-ka * depot), "depot"))
+  expect_true(nlmixr2lib:::.hasStateFactor(quote(vmax * depot / (km + depot)), "depot"))
+  expect_true(nlmixr2lib:::.hasStateFactor(quote(depot), "depot"))
+  # The state inside a difference is not a factor: other - depot can be
+  # non-zero when depot is 0.
+  expect_false(nlmixr2lib:::.hasStateFactor(quote(k * (other - depot)), "depot"))
+  expect_false(nlmixr2lib:::.hasStateFactor(quote(km / depot), "depot"))
+  expect_false(nlmixr2lib:::.isInputTerm(quote(-ka * depot), "depot"))
+  expect_false(nlmixr2lib:::.isInputTerm(0, "depot"))
+  expect_true(nlmixr2lib:::.isInputTerm(quote(ka * other), "depot"))
+})
+
+# The signs .signedAdditiveTerms() gives the terms of `e`, in order.
+.termSigns <- function(e, aliases = list()) {
+  vapply(nlmixr2lib:::.signedAdditiveTerms(e, aliases = aliases), `[[`, integer(1), "sign")
+}
+
+test_that(".signedAdditiveTerms gives each term the sign it enters with", {
+  # Binary and unary minus down the sum.
+  expect_identical(.termSigns(quote(a - b + c)), c(1L, -1L, 1L))
+  expect_identical(.termSigns(quote(-(a - b))), c(-1L, 1L))
+  # A negated factor inside a product: -ka * depot parses as (-ka) * depot.
+  expect_identical(.termSigns(quote(-ka * depot - cl / vc * central)), c(-1L, -1L))
+  expect_identical(.termSigns(quote(x + ka * depot * -1)), c(1L, -1L))
+  expect_identical(.termSigns(quote(x - ka * depot / (-v))), c(1L, 1L))
+  expect_identical(.termSigns(quote(-2 * -ka * depot)), 1L)
+  # A sum inside a product shows no sign.
+  expect_identical(.termSigns(quote(ka * (a - b))), 1L)
+  # A variable assigned once is followed.
+  expect_identical(.termSigns(quote(x + loss), list(loss = quote(-ka * depot))), c(1L, -1L))
+  expect_identical(
+    nlmixr2lib:::.signedAdditiveTerms(quote(a - b))[[2]],
+    list(term = quote(b), sign = -1L)
+  )
+})
+
+test_that("an undeclared second depot of a split dose is a dead state", {
+  hit <- .dsCategory(.dsSplitDoseModel)
+  expect_identical(hit$name, "depot2")
+  expect_identical(hit$severity, "warning")
+  expect_identical(
+    hit$message,
+    paste0(
+      "State 'depot2' can never leave 0: every term of its d/dt() vanishes ",
+      "when it is 0, it has no non-zero initial condition, and it is not a dosing compartment."
+    )
+  )
+  expect_identical(nrow(.dsCategory(.dsSplitDoseDeclaredModel)), 0L)
+})
+
+test_that("an initial condition, an inflow or a production term keeps a state alive", {
+  expect_identical(nrow(.dsCategory(.dsAliveModel)), 0L)
+})
+
+test_that("an operator-led continuation line counts, as rxode2 compiles it", {
+  # R parses `+ q / vc * central` as its own statement; rxode2 joins it to
+  # d/dt(peripheral1), which is then fed.
+  expect_identical(nrow(.dsCategory(.dsContinuationModel)), 0L)
+})
+
+test_that("a constant state that is never dosed is dead", {
+  hit <- .dsCategory(.dsConstantZeroModel)
+  expect_identical(hit$name, "c2")
+})
+
+test_that("powers, zero-at-zero functions, aliases and a zero start do not feed a state", {
+  hit <- .dsCategory(.dsFactorFormsModel)
+  expect_identical(sort(hit$name), c("aux_alias", "aux_pow", "aux_sqrt", "aux_zero"))
+})
+
+test_that(".hasStateFactor() reads powers, zero-at-zero functions and aliases", {
+  expect_true(nlmixr2lib:::.hasStateFactor(quote(-ka * aux^2), "aux"))
+  expect_true(nlmixr2lib:::.hasStateFactor(quote(aux^gam), "aux"))
+  # 0^0 is 1 and 0^-1 is infinite: not factors.
+  expect_false(nlmixr2lib:::.hasStateFactor(quote(aux^0), "aux"))
+  expect_false(nlmixr2lib:::.hasStateFactor(quote(aux^-1), "aux"))
+  for (fn in c("sqrt", "abs", "sin", "tan", "sinh", "tanh", "asin", "atan", "asinh", "atanh", "log1p", "expm1")) {
+    expect_true(nlmixr2lib:::.hasStateFactor(call(fn, quote(k * aux)), "aux"), info = fn)
+  }
+  expect_false(nlmixr2lib:::.hasStateFactor(quote(exp(aux)), "aux"))
+  expect_false(nlmixr2lib:::.hasStateFactor(quote(cos(aux)), "aux"))
+  aliases <- list(cc2 = quote(ka * aux), cc3 = quote(2 * cc2), other = quote(ka * b))
+  expect_true(nlmixr2lib:::.hasStateFactor(quote(-cc2), "aux", aliases))
+  expect_true(nlmixr2lib:::.hasStateFactor(quote(cc3), "aux", aliases))
+  expect_false(nlmixr2lib:::.hasStateFactor(quote(other), "aux", aliases))
+  # Without the alias table the variable is an input.
+  expect_false(nlmixr2lib:::.hasStateFactor(quote(-cc2), "aux"))
+})
+
+test_that("a model with no compiled equations is reported by the dead-state check", {
+  ui <- new.env()
+  local_mocked_bindings(rxModelVars = function(...) list(model = c(normModel = "")), .package = "rxode2")
+  hit <- nlmixr2lib:::.checkDeadStates(ui, NULL)
+  expect_identical(hit$severity, "error")
+  expect_identical(
+    hit$message,
+    "The model could not be read to check for dead states: rxode2 returned no compiled equations"
+  )
+})
+
+test_that("a model that cannot be read is reported by the dead-state check", {
+  hit <- nlmixr2lib:::.checkDeadStates(new.env(), NULL)
+  expect_identical(nrow(hit), 1L)
+  expect_identical(hit$category, "dead_state")
+  expect_identical(hit$severity, "error")
+  expect_true(startsWith(hit$message, "The model could not be read to check for dead states: "))
+})
+
+# A one-compartment model whose clearance is `clLine`, with an ADA_TITER entry
+# carrying `negativeValue` (NULL omits the field).
+.crCheckModel <- function(clLine, negativeValue, extraIni = NULL, extraModel = NULL) {
+  ada <- list(description = "ADA titre", units = "(reciprocal dilution)", type = "continuous")
+  if (!is.null(negativeValue)) {
+    ada$negative_value <- negativeValue
+  }
+  iniLines <- c(
+    list(quote(lcl <- 1), quote(lvc <- 3), quote(e_ada_cl <- 0.03)),
+    extraIni,
+    list(quote(etalcl ~ 0.1), quote(propSd <- 0.1))
+  )
+  modelLines <- c(
+    extraModel,
+    list(
+      clLine,
+      quote(vc <- exp(lvc)),
+      quote(d / dt(central) <- -cl / vc * central),
+      quote(Cc <- central / vc),
+      quote(Cc ~ prop(propSd))
+    )
+  )
+  fbody <- call(
+    "{",
+    quote(description <- "test"),
+    quote(reference <- "test"),
+    quote(units <- list(time = "day", dosing = "mg", concentration = "mg/L")),
+    call("<-", as.name("covariateData"), call("list", ADA_TITER = as.call(c(as.name("list"), ada)))),
+    call("ini", as.call(c(as.name("{"), iniLines))),
+    call("model", as.call(c(as.name("{"), modelLines)))
+  )
+  eval(call("function", as.pairlist(alist()), fbody))
+}
+
+.crRefIssues <- function(f) {
+  res <- suppressWarnings(checkModelConventions(f, verbose = FALSE))
+  res[res$category == "covariate-reference", , drop = FALSE]
+}
+
+test_that("a titre effect must be neutral at its negative_value", {
+  logForm <- quote(cl <- exp(lcl + etalcl) * (1 + e_ada_cl * log(ADA_TITER)))
+  expect_equal(nrow(.crRefIssues(.crCheckModel(logForm, 1))), 0L)
+
+  wrong <- .crRefIssues(.crCheckModel(logForm, 0))
+  expect_equal(nrow(wrong), 1L)
+  expect_equal(wrong$severity, "error")
+  expect_match(wrong$message, "not neutral at its negative_value 0")
+
+  missing <- .crRefIssues(.crCheckModel(logForm, NULL))
+  expect_equal(nrow(missing), 1L)
+  expect_match(missing$message, "no numeric `negative_value`")
+
+  threshold <- quote(cl <- exp(lcl + etalcl) * (1 + e_ada_cl * (ADA_TITER >= 128)))
+  expect_equal(nrow(.crRefIssues(.crCheckModel(threshold, 0))), 0L)
+  expect_equal(nrow(.crRefIssues(.crCheckModel(threshold, 256))), 1L)
+})
+
+test_that("a titre effect switched off by a gate passes at negative_value", {
+  # The rate constant is centred at a titre of 4 but only acts through a pool
+  # that the ADA_TITER > 3 gate empties.
+  gated <- .crCheckModel(
+    quote(cl <- exp(lcl + etalcl) * (1 + pool * koff)),
+    0,
+    extraIni = list(quote(lkdec <- -1)),
+    extraModel = list(
+      quote(adaOn <- (ADA_TITER > 3)),
+      quote(pool <- adaOn * (3^ADA_TITER / 81)^e_ada_cl),
+      quote(koff <- exp(-exp(lkdec) * (ADA_TITER - 4)))
+    )
+  )
+  expect_equal(nrow(.crRefIssues(gated)), 0L)
+})
+
+test_that("an effect whose reference cannot be read is an error", {
+  f <- .crCheckModel(quote(cl <- exp(lcl + etalcl) * lgamma(ADA_TITER) * e_ada_cl), 0)
+  res <- .crRefIssues(f)
+  expect_true(any(res$severity == "error" & grepl("cannot be read from the equation", res$message)))
+})
+
+# ---- covariateData units hold the unit alone ----------------------------------
+
+test_that(".covariateUnitsProblem() accepts units and tokens and rejects prose", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  f <- function(x, register = FALSE) {
+    nlmixr2lib:::.covariateUnitsProblem(x, conv, register = register)
+  }
+  # Controls: a unit alone, or a registered token, is left alone. These are
+  # the shapes the library really carries, including the awkward ones a
+  # looser rule would break: a space inside the unit, a range-like hyphen
+  # inside a chemical formula or an exponent, grouping parentheses, `per`.
+  accepted <- c(
+    "kg",
+    "mL/min/1.73 m^2",
+    "10^9 cells/L",
+    "ng*h/mL",
+    "%",
+    "% predicted",
+    "10^-3/day",
+    "10^-2/day/(mol*day/10^6 cells)",
+    "g MgSO4-7H2O",
+    "mg/(ng/mL)",
+    "log(parasites/uL)",
+    "L/h per 70 kg",
+    "(binary)",
+    "(categorical)",
+    "(count)",
+    "(score)",
+    "(ratio)",
+    "(fraction)",
+    "(reciprocal dilution)",
+    "(unitless)",
+    "(not stated)"
+  )
+  for (u in accepted) {
+    expect_identical(f(u), NA_character_, info = u)
+  }
+  # Strings the library carried before the units were cleaned, each with the
+  # reason the rule gives for it.
+  rejected <- c(
+    "mm (0-100 VAS)" = "a parenthetical after the unit",
+    "(count, 0/1/2)" = "parenthesised text that is not a registered token",
+    "(SCORE_MMSE units, 0-30 score)" = "parenthesised text that is not a registered token",
+    "g/dL as reported by Jang 2019 Table 1 (register canonical unit is g/L)" = "a parenthetical after the unit",
+    "reciprocal dilution titre" = "the word 'titre'",
+    "titer" = "the word 'titer'",
+    "unitless" = "the word 'unitless'",
+    "count" = "the word 'count'",
+    "points" = "the word 'points'",
+    "thoracic segment number" = "the word 'number'",
+    "count 0-28" = "a numeric range",
+    "mg/dL; see notes" = "punctuation that marks prose",
+    "umol/L = uM" = "punctuation that marks prose",
+    "mg." = "punctuation that marks prose",
+    "mL/min as labelled" = "the word 'as'",
+    "1/day in founding models" = "the word 'in'",
+    "assay-specific arbitrary scale on the founding assay" = "more than four words",
+    " kg" = "leading or trailing whitespace"
+  )
+  for (u in names(rejected)) {
+    expect_identical(f(u), rejected[[u]], info = u)
+  }
+  expect_identical(f(""), "empty")
+  expect_identical(f(NA_character_), "not a single string")
+  expect_identical(f(c("kg", "mg")), "not a single string")
+  expect_identical(f(70), "not a single string")
+  expect_identical(f(NULL), "not a single string")
+  # `(model-specific)` is for register entries only: a model knows its unit.
+  expect_identical(f("(model-specific)"), "parenthesised text that is not a registered token")
+  expect_identical(f("(model-specific)", register = TRUE), NA_character_)
+})
+
+test_that("a covariate whose units carry prose is an error, and the bare unit clears it", {
+  mk <- function(u) {
+    body <- substitute(
+      {
+        description <- "A"
+        reference <- "R"
+        units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+        covariateData <- list(
+          PAIN = list(description = "Pain score", units = U, type = "continuous")
+        )
+        ini({
+          lcl <- 1
+          label("Clearance (CL, L/day)")
+          lvc <- 1
+          label("Volume (V, L)")
+          e_pain_cl <- 0.1
+          label("Effect of pain on CL (unitless)")
+          propSd <- 0.1
+          label("Proportional residual error (fraction)")
+        })
+        model({
+          cl <- exp(lcl) * (PAIN / 50)^e_pain_cl
+          vc <- exp(lvc)
+          kel <- cl / vc
+          d / dt(central) <- -kel * central
+          Cc <- central / vc
+          Cc ~ prop(propSd)
+        })
+      },
+      list(U = u)
+    )
+    f <- function() NULL
+    body(f) <- body
+    f
+  }
+  unitsIssues <- function(u) {
+    res <- suppressWarnings(checkModelConventions(mk(u), verbose = FALSE))
+    res[res$category == "covariates" & res$name == "PAIN" & grepl("not a unit alone", res$message), ]
+  }
+  bad <- unitsIssues("mm (0-100 VAS)")
+  expect_equal(nrow(bad), 1L)
+  expect_equal(bad$severity, "error")
+  expect_match(bad$message, "a parenthetical after the unit", fixed = TRUE)
+  expect_equal(nrow(unitsIssues("mm")), 0L)
+  expect_equal(nrow(unitsIssues("(score)")), 0L)
+  # NA passed the old "is units missing" test, because nzchar(NA) is TRUE.
+  expect_equal(nrow(unitsIssues(NA_character_)), 1L)
+})
+
+# nolint start: semicolon_linter, infix_spaces_linter
+.stratifiedFixture <- function(extraIni, errorLine) {
+  # A sex- and route-stratified one-compartment model; `extraIni` (lines of
+  # ini()) and `errorLine` supply the residual-error parameters under test.
+  txt <- c(
+    "function() {",
+    "  description <- 'A'",
+    "  reference <- 'R'",
+    "  units <- list(time = 'day', dosing = 'mg', concentration = 'mg/L')",
+    "  covariateData <- list(",
+    "    ROUTE_IV = list(description = '1 = IV, 0 = SC', units = '(binary)', type = 'binary'),",
+    "    SEXF = list(description = '1 = female', units = '(binary)', type = 'binary')",
+    "  )",
+    "  ini({",
+    "    lcl_female <- 1; label('Clearance, females (L/day)')",
+    "    lcl_male <- 1.2; label('Clearance, males (L/day)')",
+    "    lvc_iv <- 1; label('Central volume, IV (L)')",
+    "    lvc_sc <- 1.1; label('Central volume, SC (L)')",
+    "    etalcl_female ~ 0.09",
+    paste0("    ", extraIni),
+    "  })",
+    "  model({",
+    "    cl <- exp(lcl_female * SEXF + lcl_male * (1 - SEXF) + etalcl_female)",
+    "    vc <- exp(lvc_iv * ROUTE_IV + lvc_sc * (1 - ROUTE_IV))",
+    "    d/dt(central) <- -cl / vc * central",
+    "    Cc <- central / vc",
+    paste0("    ", errorLine),
+    "  })",
+    "}"
+  )
+  eval(parse(text = txt))
+}
+
+test_that("stratum-suffixed fixed effects are classified as stratified", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_equal(nlmixr2lib:::.classifyParam("lcl_female", conv), "stratified")
+  expect_equal(nlmixr2lib:::.classifyParam("lvc_iv", conv), "stratified")
+  expect_equal(nlmixr2lib:::.classifyParam("cl_time_max_mono", conv), "stratified")
+  expect_equal(nlmixr2lib:::.classifyParam("lcl_xyz", conv), "log_transformed")
+  expect_equal(nlmixr2lib:::.classifyParam("lcl", conv), "canonical_pk")
+})
+
+test_that("a stratum-suffixed residual error with a registered level passes", {
+  # Both forms: an `err` row used directly, and fixed effects that model()
+  # switches into the canonical bare name.
+  direct <- .stratifiedFixture(
+    "propSd_Cc_iv <- 0.1; label('Proportional SD, IV (fraction)')",
+    "Cc ~ prop(propSd_Cc_iv)"
+  )
+  res <- suppressWarnings(checkModelConventions(direct, verbose = FALSE))
+  expect_equal(nrow(res[res$category == "parameter_naming", ]), 0L)
+
+  switched <- .stratifiedFixture(
+    c(
+      "propSd_Cc_iv <- 0.1; label('Proportional SD (fraction)')",
+      "propSd_Cc_sc <- 0.1; label('Proportional SD (fraction)')"
+    ),
+    c("propSd <- propSd_Cc_iv * ROUTE_IV + propSd_Cc_sc * (1 - ROUTE_IV)", "Cc ~ prop(propSd)")
+  )
+  res <- suppressWarnings(checkModelConventions(switched, verbose = FALSE))
+  expect_equal(nrow(res[res$category == "parameter_naming", ]), 0L)
+})
+
+test_that("switched residual SDs pass for every ratified stratifier", {
+  # One level pair per stratifier, each switched into the canonical bare SD;
+  # a stratifier whose vocabulary stops loading turns its pair into an
+  # info-level report.
+  pairs <- list(
+    sex = c("female", "male"),
+    ada = c("ada_pos", "ada_neg"),
+    regimen = c("mono", "combo"),
+    route = c("iv", "sc"),
+    tumour = c("nsclc_squam", "nsclc_nonsquam"),
+    study = c("phase1", "phase3"),
+    population = c("hv", "patient"),
+    assay = c("immuno", "lcms"),
+    sampling = c("intensive", "sparse"),
+    window = c("early", "late"),
+    mixture = c("mix1", "mix2"),
+    cycle = c("cycle1", "cycle2")
+  )
+  for (nm in names(pairs)) {
+    p <- paste0("propSd_Cc_", pairs[[nm]])
+    fn <- .stratifiedFixture(
+      paste0(p, " <- 0.1; label('Proportional SD (fraction)')"),
+      c(paste0("propSd <- ", p[1], " * SEXF + ", p[2], " * (1 - SEXF)"), "Cc ~ prop(propSd)")
+    )
+    res <- suppressWarnings(checkModelConventions(fn, verbose = FALSE))
+    expect_equal(res$name[res$category == "parameter_naming"], character(), label = nm)
+  }
+  # The unratified spelling of a ratified stratifier is still reported.
+  fn <- .stratifiedFixture(
+    "propSd_Cc_healthy <- 0.1; label('Proportional SD (fraction)')",
+    c("propSd <- propSd_Cc_healthy", "Cc ~ prop(propSd)")
+  )
+  res <- suppressWarnings(checkModelConventions(fn, verbose = FALSE))
+  expect_equal(res$severity[res$category == "parameter_naming"], "info")
+})
+
+test_that("a residual error with an unregistered level is reported", {
+  # As an err row it is a non-canonical residual name (warning); as a
+  # switched fixed effect it is reported at severity info.
+  direct <- .stratifiedFixture(
+    "propSd_Cc_xyz <- 0.1; label('Proportional SD (fraction)')",
+    "Cc ~ prop(propSd_Cc_xyz)"
+  )
+  res <- suppressWarnings(checkModelConventions(direct, verbose = FALSE))
+  hit <- res[res$category == "parameter_naming", ]
+  expect_equal(hit$name, "propSd_Cc_xyz")
+  expect_equal(hit$severity, "warning")
+
+  switched <- .stratifiedFixture(
+    c(
+      "propSd_Cc_xyz <- 0.1; label('Proportional SD (fraction)')"
+    ),
+    c("propSd <- propSd_Cc_xyz", "Cc ~ prop(propSd)")
+  )
+  res <- suppressWarnings(checkModelConventions(switched, verbose = FALSE))
+  hit <- res[res$category == "parameter_naming", ]
+  expect_equal(hit$name, "propSd_Cc_xyz")
+  expect_equal(hit$severity, "info")
+  expect_match(hit$message, "registered level", fixed = TRUE)
+
+  # The output token must be one of the model's outputs.
+  wrongOutput <- .stratifiedFixture(
+    c(
+      "propSd_m1_iv <- 0.1; label('Proportional SD (fraction)')"
+    ),
+    c("propSd <- propSd_m1_iv", "Cc ~ prop(propSd)")
+  )
+  res <- suppressWarnings(checkModelConventions(wrongOutput, verbose = FALSE))
+  expect_equal(res$name[res$category == "parameter_naming"], "propSd_m1_iv")
+})
+
+# ---- Parameter registration ---------------------------------------------------
+
+# Every ini() fixed effect must be registered in parameter-names.md, by name or
+# by a registered stem. Names that shipped before the rule are listed in
+# unregistered-parameter-names.txt and reported at info severity; anything else
+# is an error, so a new stem cannot reach the library unregistered.
+.registrationFixture <- function(extra) {
+  f <- function() {
+    description <- "A"
+    reference <- "R"
+    units <- list(time = "day", dosing = "mg", concentration = "mg/L")
+    ini({
+      lcl <- 1;   label("Clearance (CL, L/day)")
+      lvc <- 1;   label("Central volume (Vc, L)")
+      EXTRA <- 0.5; label("Extra parameter under test (unitless)")
+      propSd <- 0.1; label("Proportional residual error (fraction)")
+    })
+    model({
+      cl <- exp(lcl) * exp(EXTRA - EXTRA)
+      vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  body(f) <- do.call(substitute, list(body(f), list(EXTRA = as.name(extra))))
+  f
+}
+
+.registrationIssues <- function(extra) {
+  res <- suppressWarnings(checkModelConventions(.registrationFixture(extra), verbose = FALSE))
+  # Both categories are registration findings: `parameter_collision` is the one
+  # a name gets when it is a differently-spelled version of a registered
+  # concept, `unregistered_parameter` the one it gets otherwise. A helper that
+  # saw only the second reported no issue at all for every colliding name.
+  res[res$category %in% c("unregistered_parameter", "parameter_collision"), , drop = FALSE]
+}
+
+test_that("registered names and members of registered families pass the registration check", {
+  # An exact name, a family member of each kind, a placeholder-heading member,
+  # a covariate effect and a stratum-suffixed name.
+  for (nm in c(
+    "lkkill",
+    "lkkill_docetaxel",
+    "lhaz_base_os",
+    "llam_haz",
+    "lk0",
+    "lrbase_vegf",
+    "lauc50_pbtk",
+    "ltime_haz",
+    "lkkill_max",
+    "lkdeath_lung",
+    "lkin_cd4t_pre",
+    "lemax_bmax",
+    "lhaz_base_measurable",
+    "lhaz_base_nonmeasurable",
+    "lrbase_target_cd3_bonemarrow",
+    "rpg0_os",
+    "lclin_liver",
+    "e_wt_cl",
+    "lcl_female"
+  )) {
+    expect_equal(nrow(.registrationIssues(nm)), 0L, info = nm)
+  }
+})
+
+test_that("an unregistered name that is not grandfathered is an error", {
+  hit <- .registrationIssues("lzqx_rate")
+  expect_equal(hit$name, "lzqx_rate")
+  expect_equal(hit$severity, "error")
+  expect_match(hit$suggestion, "parameter-names.md", fixed = TRUE)
+})
+
+test_that("a deprecated legacy stem is an error once no model uses it", {
+  # `lbl` was migrated to `lrbase`; nothing grandfathers it any more.
+  expect_false("lbl" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
+  hit <- .registrationIssues("lbl")
+  expect_equal(hit$severity, "error")
+  # `lkkillmax` was unified to `lkkill_max`; the run-together spelling is not
+  # a member of the `lkkill` family, so it is unregistered.
+  expect_false("lkkillmax" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
+  hit <- .registrationIssues("lkkillmax")
+  expect_equal(hit$severity, "error")
+})
+
+test_that("a model-family name is registered exactly, never as a stem", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  stems <- nlmixr2lib:::.registeredParameterStems()
+  expect_true("k_t1_act" %in% stems$exact)
+  expect_true(nlmixr2lib:::.isRegisteredParameterName("k_t1_act", conv, stems))
+  expect_false(nlmixr2lib:::.isRegisteredParameterName("k_t1_act_zqx", conv, stems))
+  # Another paper's spelling is not compared with a lineage's private name.
+  expect_identical(nlmixr2lib:::.parameterNearMiss("kt1act", conv, stems), NA_character_)
+  # The two kinds of entry never hold the same name.
+  expect_identical(intersect(stems$exact, stems$names), character())
+})
+
+test_that("an abbreviated place or a numbered depot is spelled out by the check", {
+  spelled <- c(
+    vbc = "v_blood or v_brain",
+    qbr = "q_brain",
+    lka2 = "lka_depot2",
+    lka2_sulfadiazine = "lka_depot2_sulfadiazine",
+    QKC = "q_kidney",
+    vbrain = "v_brain",
+    lvliverc = "lv_liver",
+    kp_bm = "kp_bone_marrow",
+    lkpu_li = "lkpu_liver or lkpu_large_intestine",
+    fvki = "fvol_kidney",
+    pliv = "kp_liver",
+    k_liv_spl = "k_liver_spleen",
+    lcl_nonren = "lcl_nonrenal"
+  )
+  expect_identical(
+    vapply(names(spelled), nlmixr2lib:::.spelledOutParameterName, character(1)),
+    spelled
+  )
+})
+
+test_that("a conforming name, or another short form, is not taken for an abbreviated place", {
+  # Conforming spellings, accepted short forms, registered numbered names, and
+  # the short forms that stand for something other than a place.
+  ok <- c(
+    "v_blood",
+    "lkp_bone_marrow",
+    "fvol_kidney",
+    "fq_brain",
+    "lka_depot2",
+    "v_csf",
+    "ps_bbb",
+    "kp_rbc",
+    "v_isf",
+    "lcl",
+    "lvc",
+    "lvp2",
+    "lq2",
+    "ld1",
+    "qgut",
+    "psi_max",
+    "pbc",
+    "k_int",
+    "lcl_int",
+    "lcl_col",
+    "lcl_tfv",
+    "k_mu_at2",
+    "k_recovery_te",
+    "kmu",
+    "propSd",
+    "e_wt_cl"
+  )
+  expect_identical(
+    vapply(ok, nlmixr2lib:::.spelledOutParameterName, character(1), USE.NAMES = FALSE),
+    rep(NA_character_, length(ok))
+  )
+})
+
+test_that("every spelled-out form the check proposes passes the check", {
+  # Both vocabularies in full, so that an entry added later cannot propose a
+  # name that the check then rejects.
+  proposals <- vapply(
+    c(
+      paste0("v_", names(nlmixr2lib:::.abbreviatedPlaces)),
+      paste0("v", names(nlmixr2lib:::.abbreviatedPlaceLetters), "c")
+    ),
+    nlmixr2lib:::.spelledOutParameterName,
+    character(1)
+  )
+  expect_false(anyNA(proposals))
+  each <- unlist(strsplit(proposals, " or ", fixed = TRUE), use.names = FALSE)
+  expect_identical(
+    vapply(each, nlmixr2lib:::.spelledOutParameterName, character(1), USE.NAMES = FALSE),
+    rep(NA_character_, length(each))
+  )
+})
+
+test_that("a new abbreviated name is an error that a declaration does not lift", {
+  abbreviated <- function(f) {
+    res <- suppressWarnings(checkModelConventions(f, verbose = FALSE))
+    res[res$category == "abbreviated_parameter", , drop = FALSE]
+  }
+  for (nm in c("vbc", "qbr", "lka2_zqx", "kp_bm")) {
+    hit <- abbreviated(.registrationFixture(nm))
+    expect_identical(hit$name, nm)
+    expect_identical(hit$severity, "error")
+    expect_match(hit$message, nlmixr2lib:::.spelledOutParameterName(nm), fixed = TRUE)
+  }
+  declared <- .registrationFixture("vbc")
+  body(declared) <- as.call(append(
+    as.list(body(declared)),
+    quote(paper_specific_parameters <- "vbc"),
+    after = 1L
+  ))
+  expect_identical(abbreviated(declared)$severity, "error")
+  # `lka2` shipped before the rule.
+  expect_true("lka2" %in% nlmixr2lib:::.loadUnregisteredParameterNames())
+  expect_identical(abbreviated(.registrationFixture("lka2"))$severity, "warning")
+  expect_identical(nrow(abbreviated(.registrationFixture("v_blood"))), 0L)
+})
+
+test_that("the RECIST measurability levels are registered stratum levels", {
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  expect_identical(
+    unname(conv$stratumLevels[c("measurable", "nonmeasurable")]),
+    c("measurability", "measurability")
+  )
+})
+
+test_that("a grandfathered unregistered name is reported at info severity", {
+  known <- nlmixr2lib:::.loadUnregisteredParameterNames()
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  stems <- nlmixr2lib:::.registeredParameterStems()
+  # A grandfathered name that also collides with a registered concept is
+  # reported at warning, by the collision rule, so it cannot stand in for the
+  # info severity this test is about.
+  cand <- known[grepl("^l[a-z]+$", known)]
+  cand <- cand[vapply(
+    cand,
+    function(x) is.na(nlmixr2lib:::.parameterNearMiss(x, conv, stems)),
+    logical(1)
+  )]
+  nm <- cand[[1L]]
+  hit <- .registrationIssues(nm)
+  expect_equal(hit$name, nm)
+  expect_equal(hit$severity, "info")
+})
+
+test_that("an unregistered name that is a source alias names the canonical", {
+  # `K0C` is the source alias of `lk0`; `lK0C` is its log form.
+  hit <- .registrationIssues("lK0C")
+  expect_equal(hit$severity, "error")
+  expect_match(hit$message, "'lk0'", fixed = TRUE)
+})
+
+test_that("thetas rxode2 generates for a likelihood are not checked for registration", {
+  # A `~ binom()` endpoint adds a theta named `rx.<endpoint>.binom` to iniDf.
+  res <- suppressWarnings(checkModelConventions("Riggs_2012_albinterferon_svr_gt1", verbose = FALSE))
+  hit <- res[res$category == "unregistered_parameter", , drop = FALSE]
+  expect_false(any(startsWith(hit$name, "rx.")))
+  expect_false(any(hit$severity == "error"))
+})
+
+test_that("placeholder headings register exactly the members they admit", {
+  pat <- nlmixr2lib:::.parameterPlaceholderPattern
+  expect_true(grepl(pat("rpg0_<sub>"), "rpg0_os"))
+  expect_false(grepl(pat("rpg0_<sub>"), "rpg0"))
+  expect_true(grepl(pat("kpu<n>"), "kpu12"))
+  expect_false(grepl(pat("kpu<n>"), "kpux"))
+  expect_true(grepl(pat("lk_<organ>_central"), "lk_liver_central"))
+  expect_false(grepl(pat("lk_<organ>_central"), "lk_central"))
+  # A placeholder glued to letters would admit nearly anything; it registers nothing.
+  expect_identical(pat("f<analyte>"), NA_character_)
+  expect_identical(pat("fdar0 ... fdar8"), NA_character_)
+  expect_identical(pat("lcl"), NA_character_)
+})
+
+test_that("unregistered-parameter-names.txt is sorted, unique and lists no registered name", {
+  known <- nlmixr2lib:::.loadUnregisteredParameterNames(force = TRUE)
+  expect_gt(length(known), 0L)
+  expect_identical(known, sort(unique(known), method = "radix"))
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  stems <- nlmixr2lib:::.registeredParameterStems()
+  registered <- known[vapply(known, nlmixr2lib:::.isRegisteredParameterName, logical(1), conv = conv, stems = stems)]
+  # A name registered since it was listed must leave the list.
+  expect_identical(registered, character(0))
+})
+
+test_that("no model file abbreviates a place in a parameter name, apart from the names that predate the rule", {
+  # Reads every model file, so it stays out of CRAN runs.
+  skip_on_cran()
+  root <- system.file("modeldb", package = "nlmixr2lib")
+  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
+  used <- setdiff(
+    unique(nlmixr2lib:::.iniAssignedNamesOnDisk(root)$name),
+    nlmixr2lib:::.loadUnregisteredParameterNames()
+  )
+  spelled <- vapply(
+    used,
+    nlmixr2lib:::.spelledOutParameterName,
+    character(1),
+    stems = nlmixr2lib:::.registeredParameterStems()
+  )
+  expect_identical(spelled[!is.na(spelled)], stats::setNames(character(0), character(0)))
+})
+
+test_that("unregistered-parameter-names.txt matches the unregistered names the model files use", {
+  # Reads every model file, so it stays out of CRAN runs.
+  skip_on_cran()
+  root <- system.file("modeldb", package = "nlmixr2lib")
+  skip_if(!nzchar(root) || !dir.exists(root), "modeldb sources not installed")
+  conv <- nlmixr2lib:::.nlmixr2libConventions()
+  stems <- nlmixr2lib:::.registeredParameterStems()
+  onDisk <- nlmixr2lib:::.iniAssignedNamesOnDisk(root)
+  used <- unique(onDisk$name)
+  unregistered <- used[!vapply(used, nlmixr2lib:::.isRegisteredParameterName, logical(1), conv = conv, stems = stems)]
+  unregistered <- setdiff(unregistered, names(conv$renamedParameters))
+  known <- nlmixr2lib:::.loadUnregisteredParameterNames()
+  # A model may instead declare a name as its own mechanism's, which the check
+  # accepts at info severity. Declarations are per model, so this works on
+  # (model, name) pairs: a name declared by one model is still a finding when
+  # another uses it bare.
+  decl <- nlmixr2lib:::.paperSpecificDeclarationsOnDisk(root)
+  declared <- paste(decl$names$model, decl$names$name, sep = "\r")
+  pairs <- onDisk[onDisk$name %in% unregistered, , drop = FALSE]
+  pairs <- pairs[!(paste(pairs$model, pairs$name, sep = "\r") %in% declared), , drop = FALSE]
+  if (nrow(decl$patterns) && nrow(pairs)) {
+    byModel <- split(decl$patterns$pattern, decl$patterns$model)
+    keep <- !vapply(
+      seq_len(nrow(pairs)),
+      function(i) {
+        pats <- byModel[[pairs$model[[i]]]]
+        length(pats) > 0L && any(vapply(pats, function(p) grepl(p, pairs$name[[i]]), logical(1)))
+      },
+      logical(1)
+    )
+    pairs <- pairs[keep, , drop = FALSE]
+  }
+  # New in a model, unregistered and undeclared: register the stem, declare it
+  # in the model, or rename it. Do not list the name.
+  newNames <- sort(setdiff(unique(pairs$name), known))
+  expect_identical(
+    newNames,
+    character(0),
+    info = paste(
+      "Unregistered:",
+      paste(unique(pairs$model[pairs$name %in% newNames]), collapse = ", ")
+    )
+  )
+  # Listed but no longer used anywhere: delete the line.
+  expect_identical(sort(setdiff(known, used)), character(0))
+})
+# nolint end
+
+# A one-compartment model whose clearance is `clLine`, with one covariateData
+# entry `entry` for covariate `cov`.
+.crEntryModel <- function(clLine, cov, entry, extraIni = list(quote(e_cov <- 0.5))) {
+  iniLines <- c(list(quote(lcl <- 1), quote(lvc <- 3)), extraIni, list(quote(etalcl ~ 0.1), quote(propSd <- 0.1)))
+  modelLines <- list(
+    clLine,
+    quote(vc <- exp(lvc)),
+    quote(d / dt(central) <- -cl / vc * central),
+    quote(Cc <- central / vc),
+    quote(Cc ~ prop(propSd))
+  )
+  cd <- call("list")
+  cd[[cov]] <- as.call(c(as.name("list"), entry))
+  fbody <- call(
+    "{",
+    quote(description <- "test"),
+    quote(reference <- "test"),
+    quote(units <- list(time = "day", dosing = "mg", concentration = "mg/L")),
+    call("<-", as.name("covariateData"), cd),
+    call("ini", as.call(c(as.name("{"), iniLines))),
+    call("model", as.call(c(as.name("{"), modelLines)))
+  )
+  eval(call("function", as.pairlist(alist()), fbody))
+}
+
+.crWt <- list(description = "Body weight", units = "kg", type = "continuous")
+
+test_that("an unreadable effect passes only with a no_reference reason, and a readable one must not carry it", {
+  odd <- quote(cl <- exp(lcl + etalcl) * lgamma(WT) * e_cov)
+  expect_equal(nrow(.crRefIssues(.crEntryModel(odd, "WT", .crWt))), 1L)
+  declared <- c(.crWt, list(no_reference = "Physiological input with no reference."))
+  expect_equal(nrow(.crRefIssues(.crEntryModel(odd, "WT", declared))), 0L)
+
+  readable <- quote(cl <- exp(lcl + etalcl) * (WT / 70)^e_cov)
+  expect_equal(nrow(.crRefIssues(.crEntryModel(readable, "WT", .crWt))), 0L)
+  stale <- .crRefIssues(.crEntryModel(readable, "WT", declared))
+  expect_equal(nrow(stale), 1L)
+  expect_match(stale$message, "declares `no_reference`, but every effect")
+
+  empty <- .crRefIssues(.crEntryModel(odd, "WT", c(.crWt, list(no_reference = " "))))
+  expect_true(any(grepl("non-empty reason string", empty$message)))
+})
+
+test_that("covariateData entries hold only known fields and no stored continuous reference", {
+  readable <- quote(cl <- exp(lcl + etalcl) * (WT / 70)^e_cov)
+  legacy <- .crRefIssues(.crEntryModel(readable, "WT", c(.crWt, list(reference_value = 70))))
+  expect_equal(nrow(legacy), 1L)
+  expect_match(legacy$message, "unknown field `reference_value`")
+  expect_match(legacy$suggestion, "default_value")
+
+  refcat <- .crRefIssues(.crEntryModel(readable, "WT", c(.crWt, list(reference_category = "70 kg"))))
+  expect_equal(nrow(refcat), 1L)
+  expect_match(refcat$message, "has a `reference_category`")
+
+  expect_equal(nrow(.crRefIssues(.crEntryModel(readable, "WT", c(.crWt, list(default_value = 70))))), 0L)
+  badDefault <- .crRefIssues(.crEntryModel(readable, "WT", c(.crWt, list(default_value = "70 kg"))))
+  expect_match(badDefault$message, "default_value must be one finite number")
+
+  notTitre <- .crRefIssues(.crEntryModel(readable, "WT", c(.crWt, list(negative_value = 0))))
+  expect_match(notTitre$message, "is not a titre covariate")
+})
+
+test_that("a covariate that is neither canonical nor an alias does not break the reference check", {
+  f <- .crEntryModel(
+    quote(cl <- exp(lcl + etalcl) * (ZZ_NOT_REGISTERED / 70)^e_cov),
+    "ZZ_NOT_REGISTERED",
+    list(description = "Unregistered", units = "kg", type = "continuous")
+  )
+  expect_no_error(res <- .crRefIssues(f))
+  expect_equal(nrow(res), 0L)
 })

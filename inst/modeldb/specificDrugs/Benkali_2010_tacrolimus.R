@@ -83,13 +83,13 @@ Benkali_2010_tacrolimus <- function() {
     # Multiplicative CYP3A5 expresser fold-effect on CL/F. Stored as the
     # full multiplier (1 + theta2) so the model() body can use the
     # `multiplier^CYP3A5_EXPR` form (matching `Bergmann_2014_tacrolimus`).
-    e_cyp3a5_expr_cl <- 2.15; label("CYP3A5 expresser multiplicative factor on CL/F (1 + theta2; expressers have ~2.15-fold higher CL/F)")  # Table II whole-dataset theta2 = 1.15 -> multiplier 2.15
+    e_cyp3a5_expr_cl <- 2.15; label("CYP3A5 expresser multiplicative factor on CL/F; 1 + theta2; expressers have ~2.15-fold higher CL/F (unitless)")  # Table II whole-dataset theta2 = 1.15 -> multiplier 2.15
 
     # Central <-> peripheral rate constants (paper's k56 / k65). Carried as
     # log-rate-constant parameters because the source estimated them
     # directly rather than as Q/F and V2/F.
-    lkcp <- log(0.09); label("Central -> peripheral rate constant k56 (1/h)")                                   # Table II whole-dataset k56 = 0.09 1/h
-    lkpc <- log(0.13); label("Peripheral -> central rate constant k65 (1/h)")                                   # Table II whole-dataset k65 = 0.13 1/h
+    lk12 <- log(0.09); label("Central -> peripheral rate constant k56 (1/h)")                                   # Table II whole-dataset k56 = 0.09 1/h
+    lk21 <- log(0.13); label("Peripheral -> central rate constant k65 (1/h)")                                   # Table II whole-dataset k65 = 0.13 1/h
 
     # Inter-individual variability. Benkali 2010 used exponential IIV models
     # (Methods, Population Pharmacokinetic Analysis: "Interindividual
@@ -104,7 +104,7 @@ Benkali_2010_tacrolimus <- function() {
     etalktr ~ 0.2393                                                                                            # Table II whole-dataset IIV ktr = 52% CV
     etalvc  ~ log(1 + 0.53^2)  # Table II whole-dataset IIV V1/F = 53% CV
     etalcl  ~ 0.1156                                                                                            # Table II whole-dataset IIV CL/F = 35% CV
-    etalkcp ~ log(1 + 0.54^2)  # Table II whole-dataset IIV k56 = 54% CV
+    etalk12 ~ log(1 + 0.54^2)  # Table II whole-dataset IIV k56 = 54% CV
 
     # Combined additive + proportional residual error (Table II foot of
     # column "Final model obtained with the whole dataset"; corroborated in
@@ -121,8 +121,8 @@ Benkali_2010_tacrolimus <- function() {
     ktr <- exp(lktr + etalktr)
     vc  <- exp(lvc  + etalvc)
     cl  <- exp(lcl  + etalcl) * e_cyp3a5_expr_cl^CYP3A5_EXPR
-    kcp <- exp(lkcp + etalkcp)
-    kpc <- exp(lkpc)
+    k12 <- exp(lk12 + etalk12)
+    k21 <- exp(lk21)
 
     kel <- cl / vc
 
@@ -134,8 +134,8 @@ Benkali_2010_tacrolimus <- function() {
     d/dt(depot)       <- -ktr * depot
     d/dt(transit1)    <-  ktr * depot     - ktr * transit1
     d/dt(transit2)    <-  ktr * transit1  - ktr * transit2
-    d/dt(central)     <-  ktr * transit2  - kel * central - kcp * central + kpc * peripheral1
-    d/dt(peripheral1) <-  kcp * central   - kpc * peripheral1
+    d/dt(central)     <-  ktr * transit2  - kel * central - k12 * central + k21 * peripheral1
+    d/dt(peripheral1) <-  k12 * central   - k21 * peripheral1
 
     # Tacrolimus is reported in whole blood in ng/mL. Dose units mg,
     # volumes L -> central / vc returns mg/L; multiply by 1000 to express

@@ -62,18 +62,18 @@ the bracketed ranges are that table's 2.5th-97.5th bootstrap percentiles.
 | `lvc` (V1) | `log(17.9)` L | Table 2, V1 17.9 [16.1-19.5] |
 | `lq` (Q2) | `log(1.79)` L/h | Table 2, Q2 1.79 [1.21-2.99] |
 | `lvp` (V3) | `log(3.84)` L | Table 2, V3 3.84 [3.04-4.95] |
-| `lvcsf` (V2) | `fixed(log(0.13))` L | Table 2, V2 0.13 (no interval); Results: "the CSF compartment volume was fixed to 0.13 liter" |
-| `lqcsf` (Q1) | `log(0.010)` L/h | Table 2, Q1 0.010 [0.010-0.010]; units from the Abstract ("intercentral/CSF compartment clearances were ... 0.01 liter/h") |
+| `lv_csf` (V2) | `fixed(log(0.13))` L | Table 2, V2 0.13 (no interval); Results: "the CSF compartment volume was fixed to 0.13 liter" |
+| `lq_csf` (Q1) | `log(0.010)` L/h | Table 2, Q1 0.010 [0.010-0.010]; units from the Abstract ("intercentral/CSF compartment clearances were ... 0.01 liter/h") |
 | `lkp_csf` (PC) | `log(0.172)` | Table 2, PC 0.172 [0.140-0.220]; Results: "PC is defined as transfer multiplier between the central and CSF compartments" |
 | `etalcl` | `0.048958` | Table 2 BSV CL1 22.4% [17.3-26.5], via `log(CV^2 + 1)` |
 | `etalvc` | `0.017274` | Table 2 BSV V1 13.2% [0-20.0] |
-| `etalvcsf` | `0.130919` | Table 2 BSV V2 37.4% [0-71.4] |
-| `etalqcsf` | `0.537859` | Table 2 BSV Q1 84.4% [50.0-104] |
+| `etalv_csf` | `0.130919` | Table 2 BSV V2 37.4% [0-71.4] |
+| `etalq_csf` | `0.537859` | Table 2 BSV Q1 84.4% [50.0-104] |
 | `etalkp_csf` | `0.144305` | Table 2 BSV PC 39.4% [20.0-48.0] |
 | `propSd`, `propSd_Ccsf` | `0.349` each | Table 2, single pooled "Residual error (%)" 34.9 [31.6-38.7] |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Fig. 1 structural schematic (two-compartment plasma disposition, elimination from central) |
-| `k12csf <- qcsf * kp_csf / vc` | n/a | Results: "K12 = Q1 x PC/V1" |
-| `k21csf <- qcsf / vcsf` | n/a | Results: "K21 = Q1/V2" |
+| `k12csf <- q_csf * kp_csf / vc` | n/a | Results: "K12 = Q1 x PC/V1" |
+| `k21csf <- q_csf / v_csf` | n/a | Results: "K21 = Q1/V2" |
 | `clcsf <- CSF_DRAIN_VOL_24H / 1000 / 24` | n/a | Results: "k20 = daily CSF drainage volume/24", read as CL2 with k20 = CL2/V2 (Fig. 1 names both). See Errata. |
 | `CSF_DRAIN_VOL_24H` cohort distribution | 126 +/- 81 mL (0-350) | Table 1, "CSF daily drainage vol" |
 | Plasma unbound fraction 0.98 | n/a | Methods, PK/PD analysis: "corrected by a protein binding rate of 2%" |
@@ -164,7 +164,9 @@ solve_arms <- function(events, ...) {
   out <- rxode2::rxSolve(
     mod, events = events,
     keep = c("treatment", "CSF_DRAIN_VOL_24H"),
-    useLinCmt = FALSE, sigma = NA, ...
+    useLinCmt = FALSE, sigma = NA,
+    # steady-state searches for long-half-life subjects exceed the default step budget
+    maxsteps = 1e6, ...
   ) |>
     as.data.frame()
   # A subject whose ODEs fail to reach steady state comes back all-NA and would
@@ -563,8 +565,8 @@ Jensen-inequality effect, not a transcription error.
 - **V2 is fixed yet carries an estimated between-subject variability.** Results
   says the CSF compartment volume "was fixed to 0.13 liter", and Table 2's V2
   row nonetheless reports 37.4% BSV with a 0-71.4% bootstrap range. This is the
-  paper as published; the model ships `lvcsf <- fixed(log(0.13))` with
-  `etalvcsf` estimated, which reproduces it exactly.
+  paper as published; the model ships `lv_csf <- fixed(log(0.13))` with
+  `etalv_csf` estimated, which reproduces it exactly.
 - **The between-subject variability convention is a near-tie.** Table 2's second
   block is headed "Between-subject variability (%)", so the entries are read as
   CV% and converted with the house convention `omega^2 = log(CV^2 + 1)`. The

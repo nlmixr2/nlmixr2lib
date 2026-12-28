@@ -76,14 +76,14 @@ Samineni_2022_venetoclax_petcr <- function() {
     # Samineni 2022 Figure 4a fitted line(s), digitised by the maintainers from the
     # 300-dpi figure image and fitted logit-linear in AUC (residual RMSE
     # under 0.006 on the logit scale). The paper prints no coefficients.
-    logit_ref <- 1.125; label("Logit of the PET-CR probability at zero venetoclax exposure (unitless logit)") # Figure 4a fitted curve, digitised; p(0) = 0.755
-    e_auc_logit <- -0.616; label("Log-odds of PET-CR per 1 ug*day/mL of venetoclax AUCss nominal (unitless logit)") # Figure 4a fitted curve, digitised; figure p = 0.368
+    logit_ref <- 1.125; label("Logit of the PET-CR probability at zero venetoclax exposure (unitless)") # Figure 4a fitted curve, digitised; p(0) = 0.755
+    e_auc_logit <- -0.616; label("Log-odds of PET-CR per 1 ug*day/mL of venetoclax AUCss nominal (unitless)") # Figure 4a fitted curve, digitised; figure p = 0.368
 
     # Logistic regression (glm, logit link): Bernoulli likelihood, no random
     # effects and no residual error. The tiny additive residual below exists
     # only so rxode2 has an error model to attach to the probability; it is
     # not a published quantity.
-    addSd_prob_pet_cr <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual)") # not from source; see vignette Assumptions and deviations
+    addSd_prob_pet_cr <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli (no source residual) (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

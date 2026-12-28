@@ -214,19 +214,19 @@ Hoglund_2015_lumefantrine <- function() {
     # numeric coefficient is the fractional change (e.g. +72.6 % -> e =
     # +0.726, -62.1 % -> e = -0.621).
     e_efv_cl <- 0.726
-    label("Linear-deviation effect of efavirenz on lumefantrine CL/F (fractional)")
+    label("Linear-deviation effect of efavirenz on lumefantrine CL/F (fraction)")
     # Hoglund 2015 Table 2: EFZ CL/F = +72.6 % (RSE 17.2 %; 95 % CI 51.5-100)
 
     e_lpv_cl <- -0.621
-    label("Linear-deviation effect of lopinavir/ritonavir on lumefantrine CL/F (fractional)")
+    label("Linear-deviation effect of lopinavir/ritonavir on lumefantrine CL/F (fraction)")
     # Hoglund 2015 Table 2: LOP CL/F = -62.1 % (RSE 8.48 %; 95 % CI -72.1 to -51.8)
 
     e_nvp_fdepot <- -0.248
-    label("Linear-deviation effect of nevirapine on relative bioavailability F (fractional)")
+    label("Linear-deviation effect of nevirapine on relative bioavailability F (fraction)")
     # Hoglund 2015 Table 2: NEV F = -24.8 % (RSE 38.6 %; 95 % CI -42.4 to -4.66)
 
     e_lpv_cl_desbutlum <- 3.92
-    label("Linear-deviation effect of lopinavir/ritonavir on desbutyl-lumefantrine CL/F (fractional)")
+    label("Linear-deviation effect of lopinavir/ritonavir on desbutyl-lumefantrine CL/F (fraction)")
     # Hoglund 2015 Table 2: LOP CL/F = +392 % on desbutyl-lumefantrine (RSE 17.6 %; 95 % CI 239-488)
 
     # IIV. Hoglund 2015 Table 2 footnote: "Coefficients of variation
@@ -262,11 +262,11 @@ Hoglund_2015_lumefantrine <- function() {
     #   Lumefantrine          RUV = 0.566 -> SD = sqrt(0.566) = 0.7523
     #   Desbutyl-lumefantrine RUV = 0.465 -> SD = sqrt(0.465) = 0.6819
     propSd <- sqrt(0.566)
-    label("Proportional residual SD for lumefantrine plasma concentration (SD on log scale)")
+    label("Proportional residual SD for lumefantrine plasma concentration; SD on log scale (unitless)")
     # Hoglund 2015 Table 2: RUV (LF) = 0.566 (variance on log scale, RSE 7.83 %; 95 % CI 0.479-0.643; epsilon shrinkage 4.05 %)
 
     propSd_desbutlum <- sqrt(0.465)
-    label("Proportional residual SD for desbutyl-lumefantrine plasma concentration (SD on log scale)")
+    label("Proportional residual SD for desbutyl-lumefantrine plasma concentration; SD on log scale (unitless)")
     # Hoglund 2015 Table 2: RUV (desbutyl-lumefantrine) = 0.465 (variance on log scale, RSE 13.3 %; 95 % CI 0.357-0.591; epsilon shrinkage 6.05 %)
   })
 

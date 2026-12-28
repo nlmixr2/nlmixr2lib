@@ -242,27 +242,27 @@ Wojciechowski_2022_abrocitinib <- function() {
     lvp <- log(8.25); label("Peripheral volume of distribution (L)") # Table 2 'Vp, L' = 8.25
 
     # Absorption
-    lr1 <- log(75.3); label("Zero-order input rate into central (mg/h)") # Table 2 'k0, mg/h' = 75.3
+    lr_central <- log(75.3); label("Zero-order input rate into central (mg/h)") # Table 2 'k0, mg/h' = 75.3
     lamt_fo <- log(121); label("Maximum amount of a dose absorbed by the first-order process (mg)") # Table 2 'AK1, mg' = 121
     lka <- log(4.01); label("First-order absorption rate constant (1/h)") # Table 2 'ka, h-1' = 4.01
     ltlag <- log(0.183); label("Absorption lag time for tablet formulations (h)") # Table 2 'Effect of tablet formulations on ALAG1' = 0.183; base ALAG1 = 0 (Online Resource 2)
 
     # Absolute oral bioavailability, logit scale. Anchored at the 14C
     # microtracer value for the oral solution, assumed equal for the suspension.
-    logitfdepot <- fixed(logit(0.5977)); label("Logit of absolute oral bioavailability, suspension and phase II 100 mg tablet (logit)") # Methods 2.4.2 and Online Resource 2 'POPF = 0.5977'
+    logitfdepot <- fixed(logit(0.5977)); label("Logit of absolute oral bioavailability, suspension and phase II 100 mg tablet (unitless)") # Methods 2.4.2 and Online Resource 2 'POPF = 0.5977'
 
     # Covariate effects on logit F (additive on the logit scale)
-    e_rif_f <- -2.08; label("Rifampicin shift on logit F (logit)") # Table 2 'Effect of rifampin on F' = -2.08
-    e_cypinh_f <- 1.31; label("Fluconazole or fluvoxamine shift on logit F (logit)") # Table 2 'Effect of fluconazole or fluvoxamine on F' = 1.31
-    e_ph2b_f <- -1.02; label("Phase IIb tablet shift on logit F (logit)") # Table 2 'Effect of phase IIb tablets on F' = -1.02
-    e_ph3_f <- -0.766; label("Phase III tablet shift on logit F (logit)") # Table 2 'Effect of phase III tablet on F' = -0.766
-    e_multidose_f <- 0.241; label("Repeated-dosing shift on logit F (logit)") # Table 2 'Effect of multiple dosing on F' = 0.241
-    e_race_f <- 0.815; label("Asian or other race shift on logit F (logit)") # Table 2 'Effect of Asian/other race on F' = 0.815
-    e_dis_f <- 0.489; label("Psoriasis or atopic dermatitis shift on logit F (logit)") # Table 2 'Combined effect of psoriasis and AD on F' = 0.489
-    e_hepimp_f <- 1.3; label("Mild or moderate hepatic impairment shift on logit F (logit)") # Table 2 'Combined effect of mild and moderate hepatic impairment on F' = 1.3
-    e_adol_f <- -0.589; label("Adolescent shift on logit F (logit)") # Table 2 'Effect of adolescent age on F' = -0.589
-    e_dose800_f <- -0.778; label("800 mg dose shift on logit F (logit)") # Table 2 'Effect of abrocitinib 800-mg dose on F' = -0.778
-    e_sexf_f <- 0.353; label("Female sex shift on logit F (logit)") # Table 2 'Effect of female sex on F' = 0.353
+    e_rif_f <- -2.08; label("Rifampicin shift on logit F (unitless)") # Table 2 'Effect of rifampin on F' = -2.08
+    e_cypinh_f <- 1.31; label("Fluconazole or fluvoxamine shift on logit F (unitless)") # Table 2 'Effect of fluconazole or fluvoxamine on F' = 1.31
+    e_ph2b_f <- -1.02; label("Phase IIb tablet shift on logit F (unitless)") # Table 2 'Effect of phase IIb tablets on F' = -1.02
+    e_ph3_f <- -0.766; label("Phase III tablet shift on logit F (unitless)") # Table 2 'Effect of phase III tablet on F' = -0.766
+    e_multidose_f <- 0.241; label("Repeated-dosing shift on logit F (unitless)") # Table 2 'Effect of multiple dosing on F' = 0.241
+    e_race_f <- 0.815; label("Asian or other race shift on logit F (unitless)") # Table 2 'Effect of Asian/other race on F' = 0.815
+    e_dis_f <- 0.489; label("Psoriasis or atopic dermatitis shift on logit F (unitless)") # Table 2 'Combined effect of psoriasis and AD on F' = 0.489
+    e_hepimp_f <- 1.3; label("Mild or moderate hepatic impairment shift on logit F (unitless)") # Table 2 'Combined effect of mild and moderate hepatic impairment on F' = 1.3
+    e_adol_f <- -0.589; label("Adolescent shift on logit F (unitless)") # Table 2 'Effect of adolescent age on F' = -0.589
+    e_dose800_f <- -0.778; label("800 mg dose shift on logit F (unitless)") # Table 2 'Effect of abrocitinib 800-mg dose on F' = -0.778
+    e_sexf_f <- 0.353; label("Female sex shift on logit F (unitless)") # Table 2 'Effect of female sex on F' = 0.353
 
     # Covariate effects on the first-order amount cap (proportional)
     e_highfat_amt_fo <- fixed(-1); label("High-fat meal fractional change in the first-order amount cap (fraction)") # Table 2 'Effect of high-fat meal on Ak1' = -1, held constant (Online Resource 3 run 133)
@@ -314,7 +314,7 @@ Wojciechowski_2022_abrocitinib <- function() {
     fi <- expit(logit_fi)
 
     # Split of the bioavailable dose: up to amt_fo mg goes first-order into
-    # the depot, the remainder zero-order into central at rate r1.
+    # the depot, the remainder zero-order into central at rate r_central.
     amt_fo <- exp(lamt_fo) *
       (1 + e_highfat_amt_fo * FED_HIGHFAT) *
       (1 + e_susp_amt_fo * FORM_ABROCITINIB_SUSP + e_ph2b_amt_fo * FORM_ABROCITINIB_TAB_PH2B)
@@ -333,7 +333,7 @@ Wojciechowski_2022_abrocitinib <- function() {
     q <- exp(lq) * (WT / 70)^e_wt_cl
     vp <- exp(lvp) * (WT / 70)^e_wt_vc
     ka <- exp(lka)
-    r1 <- exp(lr1)
+    r_central <- exp(lr_central)
     tlag <- exp(ltlag) * (1 - FORM_ABROCITINIB_SUSP)
 
     kel <- cl / vc
@@ -346,10 +346,10 @@ Wojciechowski_2022_abrocitinib <- function() {
 
     # Each administration is two dose records with the same amt: one into
     # depot (rate 0) and one into central with rate = -1, so rxode2 applies
-    # rate(central) and the infusion lasts fi * (1 - ffo) * amt / r1.
+    # rate(central) and the infusion lasts fi * (1 - ffo) * amt / r_central.
     f(depot) <- fi * ffo
     f(central) <- fi * (1 - ffo)
-    rate(central) <- r1
+    rate(central) <- r_central
     alag(depot) <- tlag
     # The central record carries no drug when the whole dose fits under
     # amt_fo (ffo = 1, e.g. any tablet dose <= 121 mg). Its lag is then

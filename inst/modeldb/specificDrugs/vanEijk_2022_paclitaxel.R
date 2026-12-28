@@ -15,11 +15,16 @@ vanEijk_2022_paclitaxel <- function() {
     sep = " "
   )
   vignette <- "vanEijk_2022_paclitaxel"
+  # Paclitaxel and ritonavir, morning (depot1, depot1_rtv) and 7 h later
+  # (depot2, depot2_rtv).
+  dosing <- c("depot1", "depot1_rtv", "depot2", "depot2_rtv")
+
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   # TSP-1 is a turnover biomarker state of this paper only (thrombospondin-1
   # quantified relative to platelet count); it is not a reusable compartment.
   paper_specific_compartments <- c("tsp1")
+  paper_specific_parameters <- c("lki")
 
   covariateData <- list(
     FORM_TABLET = list(
@@ -149,8 +154,8 @@ vanEijk_2022_paclitaxel <- function() {
     lclint <- log(746); label("Uninhibited intrinsic clearance CLint0 of paclitaxel (L/h)") # Table 1 'CL int0' = 746 L/h (95% CI 585-937)
     limax <- log(570); label("Maximum ritonavir-induced reduction of paclitaxel intrinsic clearance Imax (L/h)") # Table 1 'I max' = 570 L/h (95% CI 400-776)
     lki <- log(375); label("Ritonavir plasma concentration giving half of Imax, KI (ng/mL)") # Table 1 'KI' = 375 ng/mL (95% CI 135-906)
-    qh <- fixed(80); label("Hepatic blood flow QH (L/h)") # Methods 'Pharmacokinetic model': QH fixed at 80 L/h (ref [31])
-    vh <- fixed(1); label("Liver compartment volume VH (L)") # Methods 'Pharmacokinetic model': VH fixed to 1 L (ref [32])
+    q_liver <- fixed(80); label("Hepatic blood flow QH (L/h)") # Methods 'Pharmacokinetic model': QH fixed at 80 L/h (ref [31])
+    v_liver <- fixed(1); label("Liver compartment volume VH (L)") # Methods 'Pharmacokinetic model': VH fixed to 1 L (ref [32])
     fu <- fixed(0.13); label("Fraction of paclitaxel unbound in plasma, literature value (fraction)") # Methods 'Pharmacokinetic model': literature fu of 13% (ref [33])
 
     # ---- Paclitaxel systemic disposition (Table 1) ---------------------------
@@ -159,7 +164,7 @@ vanEijk_2022_paclitaxel <- function() {
     lvp <- log(375); label("Peripheral volume of distribution Vp (L)") # Table 1 'Vp' = 375 L (95% CI 311-465)
 
     # ---- TSP-1 turnover model (Eqs. 4-6, Table 2) ----------------------------
-    lrbase <- log(43.8); label("Baseline TSP-1 concentration E_BASE (ng/mL/10^6 platelets)") # Table 2 'E BASE' = 43.8 (95% CI 39.7-48.5)
+    lrbase <- log(43.8); label("Baseline TSP-1 concentration E_BASE; platelets (ng/mL/10^6 cells)") # Table 2 'E BASE' = 43.8 (95% CI 39.7-48.5)
     lkout <- fixed(log(1 / 233)); label("TSP-1 first-order elimination rate kout = 1/Turnover, literature platelet survival (1/h)") # Table 2 'Turnover' = 233 h FIX (Results: platelet survival 9.7 days, ref [46]); Eq. 5 kout = 1/Turnover
     lec50 <- log(284); label("Paclitaxel plasma concentration giving half-maximal stimulation of TSP-1 formation EC50 (ng/mL)") # Table 2 'EC50' = 284 ng/mL (95% CI 122-724)
 
@@ -281,7 +286,7 @@ vanEijk_2022_paclitaxel <- function() {
     #    (Eqs. 1-3); ritonavir plasma concentration in ng/mL (mg/L * 1000).
     Cc_rtv <- central_rtv / vc_rtv * 1000
     clint <- clint0 - imax * Cc_rtv / (ki + Cc_rtv)
-    eh <- clint * fu / (qh + clint * fu)
+    eh <- clint * fu / (q_liver + clint * fu)
 
     # 7. TSP-1 turnover (Eqs. 4-6)
     rbase <- exp(lrbase + etalrbase)
@@ -294,8 +299,8 @@ vanEijk_2022_paclitaxel <- function() {
     #    (1 - EH) returns to the central compartment (Fig. 1).
     d/dt(depot1) <- -ka1 * depot1
     d/dt(depot2) <- -ka2 * depot2
-    d/dt(liver) <- ka1 * depot1 + ka2 * depot2 + qh * central / vc - qh * liver / vh
-    d/dt(central) <- qh * (1 - eh) * liver / vh - qh * central / vc -
+    d/dt(liver) <- ka1 * depot1 + ka2 * depot2 + q_liver * central / vc - q_liver * liver / v_liver
+    d/dt(central) <- q_liver * (1 - eh) * liver / v_liver - q_liver * central / vc -
       q * central / vc + q * peripheral1 / vp
     d/dt(peripheral1) <- q * central / vc - q * peripheral1 / vp
     d/dt(depot1_rtv) <- -hz_r1 * depot1_rtv

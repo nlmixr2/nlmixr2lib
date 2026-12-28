@@ -70,7 +70,7 @@ rules).
 | `gp130_ss` | 25 nM, fixed | Table S4 |
 | `kint_gp130` | 4.158 1/h, fixed | Table S4 |
 | `kint_lifr_slow`, `kint_lifr_fast` | 0.42, 1.89 1/h, fixed | Table S4 (Hilton and Nicola 1992) |
-| `r_cap`, `r_krogh`, `void_frac` | 8 um, 75 um, 0.24, fixed | Table S4; Appendix S3 |
+| `r_capillary`, `r_krogh`, `void_frac` | 8 um, 75 um, 0.24, fixed | Table S4; Appendix S3 |
 | `mw_drug`, `mw_lif`, `mw_drug_lif` | 150, 25, 175 kDa, fixed | Table S4 |
 | `gamma_qlif`, `mu_qlif` | 2.25 L/h, 2.48, fixed | Table S4 (Li 2017); Q_LIF by rule 7 |
 | Diffusion and permeability | derived | Table S5 rules 1-6 (Li 2019) |
@@ -143,6 +143,9 @@ make_events <- function(ids, amt, tau, n_dose, grid, label) {
   dose$dur <- 1
   dose$evid <- 1L
   dose$dvid <- NA_integer_
+  # A zero dose gets no dose record: rxode2 5.1.8.9000 fails the subject on a
+  # zero-amount infusion with a duration.
+  if (amt == 0) dose <- dose[0, ]
   obs <- expand.grid(id = ids, time = grid)
   obs$amt <- 0
   obs$dur <- 0

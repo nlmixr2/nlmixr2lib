@@ -205,7 +205,7 @@ Xia_2025_sertraline <- function() {
     # (steady-state tmax and steady-state trough) that these values pass.
     # ----------------------------------------------------------------------
     lka <- fixed(log(0.5))
-    label("First-order absorption rate constant ka (1/h); literature value taken from Poweleit 2023")  # Xia 2025 Table 2 'Ka (h-1) = 0.5 fixed'; Methods, Model Development fixes ka to the value of reference 25 because no sample was drawn in the absorption phase
+    label("First-order absorption rate constant ka; literature value taken from Poweleit 2023 (1/h)")  # Xia 2025 Table 2 'Ka (h-1) = 0.5 fixed'; Methods, Model Development fixes ka to the value of reference 25 because no sample was drawn in the absorption phase
     lcl <- log(65.8)
     label("Apparent oral clearance CL/F (L/h)")  # Xia 2025 Table 2: CL/F = 65.8, RSE 6%; bootstrap median 65.96 (95% CI 59.11-72.82)
     lvc <- log(1570)

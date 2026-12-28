@@ -7,6 +7,13 @@ Jeon_2025_efineptakin_alfa <- function() {
     dosing = "pmol (of rhIL-7-hyFc; f(abs_site) = 2 converts to pmol IL-7)",
     concentration = "pmol/L (IL-7)"
   )
+  dosing <- "abs_site"
+
+  paper_specific_parameters <- c(
+    "lc_il7r_t",
+    "lkrec",
+    "lkup"
+  )
 
   compartmentData <- list(
     abs_site = list(

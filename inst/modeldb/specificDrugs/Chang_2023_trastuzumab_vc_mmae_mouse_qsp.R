@@ -9,6 +9,7 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
   )
   vignette <- "Chang_2023_trastuzumab_vc_mmae"
   units <- list(time = "h", dosing = "nmol", concentration = "nM")
+  dosing <- c("depot_adc", "depot_acpl", "adc_central", "acpl_central")
 
   # What each ODE state holds, in what amount units, in which matrix. Amounts in
   # nmol throughout; the tumor pools track the same analytes in the tumor
@@ -154,6 +155,11 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     "tumor3",
     "tumor4"
   )
+  paper_specific_parameters <- c(
+    "leps_ab",
+    "lfsc",
+    "lkgl"
+  )
 
   ini({
     # --------------------------------------------------------------------- #
@@ -187,8 +193,8 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     lp_mmae <- fixed(log(0.0875)); label("Tumor vascular permeability of MMAE PMMAE (mm/h)") # Table 1: 0.0875 [41]
     ld_ab <- fixed(log(0.00054)); label("Diffusion rate of ADC DADC (mm^2/h)") # Table 1: 0.00054 [42]
     ld_mmae <- fixed(log(1.04)); label("Diffusion rate of MMAE DMMAE (mm^2/h)") # Table 1: 1.04 [41]
-    lrcap <- fixed(log(0.008)); label("Tumor blood-capillary radius Rcap (mm)") # Table 1: 0.008 [43]
-    lrkrogh <- fixed(log(0.075)); label("Average inter-capillary (Krogh) distance Rkrough (mm)") # Table 1: 0.075 [43]
+    lr_capillary <- fixed(log(0.008)); label("Tumor blood-capillary radius Rcap (mm)") # Table 1: 0.008 [43]
+    lr_krogh <- fixed(log(0.075)); label("Average inter-capillary (Krogh) distance Rkrough (mm)") # Table 1: 0.075 [43]
     leps_ab <- fixed(log(0.24)); label("Tumor void fraction for ADC epsilon_ADC (unitless)") # Table 1: 0.24 [41]
     leps_mmae <- fixed(log(0.44)); label("Tumor void fraction for MMAE epsilon_MMAE (unitless)") # Table 1: 0.44 [41]
 
@@ -211,7 +217,7 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     lfit <- log(0.75); label("Fraction of IT dose retained in tumor FIT (fraction)") # Table 1: 75.0% (4.61%)
     lfsc <- log(0.476); label("SC bioavailability F (fraction)") # Table 1: 47.6% (0.836%)
     lka <- log(0.0498); label("SC first-order absorption rate ka (1/h)") # Table 1: 0.0498 (1.96%)
-    ldar0 <- fixed(log(3.5)); label("Characterized drug-to-antibody ratio DAR0 (unitless)") # Results 3.1 / Figure S1: average DAR ~3.5
+    lmdar <- fixed(log(3.5)); label("Characterized drug-to-antibody ratio DAR0 (unitless)") # Results 3.1 / Figure S1: average DAR ~3.5
 
     # --------------------------------------------------------------------- #
     # Tumor growth / kill (PD; Table 1).  Growth estimated from untreated    #
@@ -219,20 +225,20 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     # --------------------------------------------------------------------- #
     lkgl <- log(3.08); label("Zero-order (linear-phase) tumor growth kgl (mm^3/h)") # Table 1: 3.08 (24.7%)
     lkge <- log(0.0018); label("First-order (exponential-phase) tumor growth kge (1/h)") # Table 1: 0.0018 (3.21%)
-    lkmax <- log(0.00673); label("Maximum cell-killing rate Kmax (1/h)") # Table 1: 0.00673 (6.18%)
+    lkkill <- log(0.00673); label("Maximum cell-killing rate Kmax (1/h)") # Table 1: 0.00673 (6.18%)
     lec50 <- log(17.9); label("Percent tubulin engagement giving 50% kill EC50 (%)") # Table 1: 17.9 (1.17%)
     ltau <- log(19.3); label("Mean transit time of the cell-death chain tau (h)") # Table 1: 19.3 (21.6%)
 
     # Between-mouse variability (Monolix SAEM population variability, Table 1,
     # reported as CV%); omega^2 = log(1 + CV^2) for the log-normal random effect.
     etalkgl ~ log(1 + 0.538^2); label("IIV on kgl (Table 1 Var_kgl 53.8%)") # 0.254
-    etalkmax ~ log(1 + 0.432^2); label("IIV on Kmax (Table 1 Var_Kmax 43.2%)") # 0.171
+    etalkkill ~ log(1 + 0.432^2); label("IIV on Kmax (Table 1 Var_Kmax 43.2%)") # 0.171
     etaltau ~ log(1 + 1.31^2); label("IIV on tau (Table 1 Var_tau 131%)") # 0.999
 
     # Residual error. Per-analyte residual magnitudes are NOT reported in the
     # paper (PK: ADAPT additive + proportional variance; PD: Monolix); a nominal
     # proportional error is supplied for simulation only (see vignette Errata).
-    propSd <- 0.15; label("Proportional residual SD on plasma total antibody (simulation default; not from paper)")
+    propSd <- 0.15; label("Proportional residual SD on plasma total antibody; simulation default; not from paper (fraction)")
   })
 
   model({
@@ -253,8 +259,8 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     p_mmae <- exp(lp_mmae)
     d_adc <- exp(ld_ab)
     d_mmae <- exp(ld_mmae)
-    rcap <- exp(lrcap)
-    rkrogh <- exp(lrkrogh)
+    r_capillary <- exp(lr_capillary)
+    r_krogh <- exp(lr_krogh)
     eps_adc <- exp(leps_ab)
     eps_mmae <- exp(leps_mmae)
     kon_ag <- exp(lkon_ag)
@@ -272,11 +278,11 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     fit <- exp(lfit)
     fsc <- exp(lfsc)
     ka <- exp(lka)
-    dar0 <- exp(ldar0)
+    mdar <- exp(lmdar)
 
     kgl <- exp(lkgl + etalkgl)
     kge <- exp(lkge)
-    kmax <- exp(lkmax + etalkmax)
+    kmax <- exp(lkkill + etalkkill)
     ec50 <- exp(lec50)
     tau <- exp(ltau + etaltau)
 
@@ -287,8 +293,8 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     rtumor <- (3 * tv_mm3 / (4 * 3.141592653589793))^(1 / 3) # mm, from spherical volume
 
     # ---- vascular (2*P*Rcap/Rkrogh^2) + surface (6*D/Rtumor^2) exchange, 1/h ----
-    kx_adc <- 2 * p_adc * rcap / rkrogh^2 + 6 * d_adc / rtumor^2
-    kx_mmae <- 2 * p_mmae * rcap / rkrogh^2 + 6 * d_mmae / rtumor^2
+    kx_adc <- 2 * p_adc * r_capillary / r_krogh^2 + 6 * d_adc / rtumor^2
+    kx_mmae <- 2 * p_mmae * r_capillary / r_krogh^2 + 6 * d_mmae / rtumor^2
 
     # ---- plasma concentrations (nM) ----
     c_adc <- adc_central / vc_mab

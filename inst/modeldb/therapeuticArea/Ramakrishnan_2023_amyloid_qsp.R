@@ -271,15 +271,15 @@ Ramakrishnan_2023_amyloid_qsp <- function() {
     bl_c99 <- fixed(5.05); label("Initial C99 concentration in neurons (umol/L)") # Table S1 'C99' 5.05 uM
     bl_ab40_brain <- fixed(1.37e-09 * 1e12); label("Initial A-beta40 monomer amount in brain (pmol)") # Table S1 'Abeta40_M' 1.37E-09 moles
     bl_ab42_brain <- fixed(1.98e-09 * 1e12); label("Initial A-beta42 monomer amount in brain (pmol)") # Table S1 'Abeta42_M' 1.98E-09 moles
-    bl_olig_brain <- fixed(1.09e-09 * 1e12); label("Initial A-beta oligomer amount in brain (pmol oligomer units)") # Table S1 'AbetaAll_O' 1.09E-09 moles
-    bl_fibril_brain <- fixed(1.46e-08 * 1e12); label("Initial A-beta fibril amount in brain (pmol oligomer units)") # Table S1 'AbetaAll_F' 1.46E-08 moles
-    bl_plaque_brain <- fixed(5.89e-08 * 1e12); label("Initial A-beta plaque amount in brain (pmol oligomer units)") # Table S1 'AbetaAll_P' 5.89E-08 moles
+    bl_olig_brain <- fixed(1.09e-09 * 1e12); label("Initial A-beta oligomer amount in brain; oligomer units (pmol)") # Table S1 'AbetaAll_O' 1.09E-09 moles
+    bl_fibril_brain <- fixed(1.46e-08 * 1e12); label("Initial A-beta fibril amount in brain; oligomer units (pmol)") # Table S1 'AbetaAll_F' 1.46E-08 moles
+    bl_plaque_brain <- fixed(5.89e-08 * 1e12); label("Initial A-beta plaque amount in brain; oligomer units (pmol)") # Table S1 'AbetaAll_P' 5.89E-08 moles
     bl_ab40_csf <- fixed(1.38e-10 * 1e12); label("Initial A-beta40 monomer amount in CSF (pmol)") # Table S1 'Abeta40_M_CSF' 1.38E-10 moles
     bl_ab42_csf <- fixed(1.24e-11 * 1e12); label("Initial A-beta42 monomer amount in CSF (pmol)") # Table S1 'Abeta42_M_CSF' 1.24E-11 moles
-    bl_olig_csf <- fixed(2.69e-14 * 1e12); label("Initial A-beta oligomer amount in CSF (pmol oligomer units)") # Table S1 'AbetaAll_O_CSF' 2.69E-14 moles
+    bl_olig_csf <- fixed(2.69e-14 * 1e12); label("Initial A-beta oligomer amount in CSF; oligomer units (pmol)") # Table S1 'AbetaAll_O_CSF' 2.69E-14 moles
     bl_ab40_plasma <- fixed(4.95e-10 * 1e12); label("Initial A-beta40 monomer amount in plasma (pmol)") # Table S1 'Abeta40_M_Pl' 4.95E-10 moles
     bl_ab42_plasma <- fixed(3.23e-11 * 1e12); label("Initial A-beta42 monomer amount in plasma (pmol)") # Table S1 'Abeta42_M_Pl' 3.23E-11 moles
-    bl_olig_plasma <- fixed(2.81e-14 * 1e12); label("Initial A-beta oligomer amount in plasma (pmol oligomer units)") # Table S1 'AbetaAll_O_Pl' 2.81E-14 moles
+    bl_olig_plasma <- fixed(2.81e-14 * 1e12); label("Initial A-beta oligomer amount in plasma; oligomer units (pmol)") # Table S1 'AbetaAll_O_Pl' 2.81E-14 moles
   })
   model({
     # ---- APOE-epsilon4 virtual patient (main-text Table 3) ----

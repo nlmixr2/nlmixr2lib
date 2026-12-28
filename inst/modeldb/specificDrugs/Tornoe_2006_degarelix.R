@@ -29,8 +29,16 @@ Tornoe_2006_degarelix <- function() {
   )
   vignette <- "Tornoe_2006_HPG_axis"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "depot2")
 
   paper_specific_compartments <- c("feedback", "lhpool", "lh", "testosterone")
+  paper_specific_parameters <- c(
+    "lkappa",
+    "lkef",
+    "llambda",
+    "logitfburst"
+  )
+
   paper_specific_etas <- c(
     "etalkaslow",
     "etalogitfburst",
@@ -114,15 +122,15 @@ Tornoe_2006_degarelix <- function() {
 
     # ka,fast = ln(2) / (1.98 d * 24 h/d) = 0.01459 1/h
     # ka,slow,40 = ln(2) / (73.7 d * 24 h/d) = 3.919e-4 1/h
-    lkafast   <- log(0.01459)                    ; label("Fast absorption rate ka,fast (1/h)")                          # Table 3: t_1/2,fast = 1.98 d (RSE 6.17%)
-    lkaslow   <- log(3.919e-4)                   ; label("Slow absorption rate ka,slow at 40 mg/mL (1/h)")              # Table 3: t_1/2,slow,40 = 73.7 d (RSE 4.74%)
+    lka_fast   <- log(0.01459)                    ; label("Fast absorption rate ka,fast (1/h)")                          # Table 3: t_1/2,fast = 1.98 d (RSE 6.17%)
+    lka_slow   <- log(3.919e-4)                   ; label("Slow absorption rate ka,slow at 40 mg/mL (1/h)")              # Table 3: t_1/2,slow,40 = 73.7 d (RSE 4.74%)
 
     # Fr and F are reported on the natural (0, 1) scale with IIVs
     # given as logit-transformed approximations (CV(q) = (1-q) * w_q).
     # logit(0.0573) = log(0.0573 / (1 - 0.0573)) = -2.798.
     # logit(0.240)  = log(0.240  / (1 - 0.240))  = -1.153.
-    logitfburst   <- log(0.0573 / (1 - 0.0573))      ; label("Logit-transformed rapid-release fraction Fr at 40 mg/mL (logit units)") # Table 3: Fr_40 = 0.0573 (RSE 6.30%)
-    logitfdeg <- log(0.240  / (1 - 0.240))       ; label("Logit-transformed bioavailability F at 40 mg/mL (logit units)")         # Table 3: F_40  = 0.240  (RSE 6.83%)
+    logitfburst   <- log(0.0573 / (1 - 0.0573))      ; label("Logit-transformed rapid-release fraction Fr at 40 mg/mL (unitless)") # Table 3: Fr_40 = 0.0573 (RSE 6.30%)
+    logitfdeg <- log(0.240  / (1 - 0.240))       ; label("Logit-transformed bioavailability F at 40 mg/mL (unitless)")         # Table 3: F_40  = 0.240  (RSE 6.83%)
 
     # ----------------------------------------------------------------
     # HPG-axis PD -- Table 4. Degarelix-study-specific values are
@@ -132,22 +140,22 @@ Tornoe_2006_degarelix <- function() {
     # modulated by the feedback compartment for the GnRH receptor
     # blocker via H5(F) = H6(F) = F.
     # ----------------------------------------------------------------
-    lkelh     <- log(0.535)                      ; label("LH elimination rate ke,LH (1/h; degarelix-specific)")         # Table 4: ke,LH^# = 0.535 (RSE 4.14%)
+    lkelh     <- log(0.535)                      ; label("LH elimination rate ke,LH; degarelix-specific (1/h)")         # Table 4: ke,LH^# = 0.535 (RSE 4.14%)
     lkrel     <- log(0.00241)                    ; label("LH pool release rate krel,LH (1/h)")                          # Table 4: krel,LH = 0.00241 (RSE 6.36%)
     limax     <- log(0.942)                      ; label("Maximal degarelix inhibition of LH pool release Imax (unitless)") # Table 4: Imax = 0.942 (RSE 0.155%)
     lic50     <- log(1.49)                       ; label("Potency of degarelix inhibition IC50 (ng/mL)")                # Table 4: IC50 = 1.49 (RSE 5.04%)
     ldeltapd  <- log(1.97)                       ; label("Sigmoidicity of degarelix inhibition delta (unitless)")       # Table 4: delta = 1.97 (RSE 3.45%)
 
-    lkef      <- log(0.00497)                    ; label("Feedback elimination ke,F (1/h; degarelix-specific)")          # Table 4: ke,F^# = 0.00497 (RSE 4.87%)
-    llambda   <- log(0.56)                       ; label("Feedback-stimulation exponent lambda (unitless; degarelix-specific)") # Table 4: lambda^# = 0.56 (RSE 1.00%)
+    lkef      <- log(0.00497)                    ; label("Feedback elimination ke,F; degarelix-specific (1/h)")          # Table 4: ke,F^# = 0.00497 (RSE 4.87%)
+    llambda   <- log(0.56)                       ; label("Feedback-stimulation exponent lambda; degarelix-specific (unitless)") # Table 4: lambda^# = 0.56 (RSE 1.00%)
 
     lketet    <- log(0.0901)                     ; label("Testosterone elimination rate ke,Te (1/h)")                   # Table 4: ke,Te = 0.0901 (RSE 2.72%)
     llmax     <- log(77.5)                       ; label("Maximal LH stimulation of Te secretion Lmax (unitless)")      # Table 4: Lmax = 77.5 (RSE 3.51%)
     ll50      <- log(5.18)                       ; label("LH producing half-maximal Te stimulation L50 (IU/L)")         # Table 4: L50 = 5.18 (RSE 2.98%)
     lkappa    <- log(1.9)                        ; label("Sigmoidicity of LH-to-Te stimulation kappa (unitless)")       # Table 4: kappa = 1.9 (RSE 0.836%)
 
-    lhbase    <- log(6.98)                       ; label("Baseline LH LH_base (IU/L; degarelix-specific)")              # Table 4: LH_base^# = 6.98 (RSE 1.34%)
-    ltbase    <- log(3.21)                       ; label("Baseline testosterone Te_base (ng/mL; degarelix-specific)")   # Table 4: Te_base^# = 3.21 (RSE 1.47%)
+    lhbase    <- log(6.98)                       ; label("Baseline LH LH_base; degarelix-specific (IU/L)")              # Table 4: LH_base^# = 6.98 (RSE 1.34%)
+    ltbase    <- log(3.21)                       ; label("Baseline testosterone Te_base; degarelix-specific (ng/mL)")   # Table 4: Te_base^# = 3.21 (RSE 1.47%)
 
     # ----------------------------------------------------------------
     # Inter-individual variability -- omega^2 = log(CV^2 + 1) for
@@ -156,7 +164,7 @@ Tornoe_2006_degarelix <- function() {
     # ----------------------------------------------------------------
     etalcl       ~ log(1 + 0.281^2)              # Table 3 IIV CL    CV 28.1% (RSE 9.61)
     etalvc       ~ log(1 + 0.246^2)              # Table 3 IIV Vc    CV 24.6% (RSE 32.3)
-    etalkaslow   ~ log(1 + 0.444^2)              # Table 3 IIV t_1/2,slow,40 CV 44.4% (RSE 7.30); same on log-rate
+    etalka_slow   ~ log(1 + 0.444^2)              # Table 3 IIV t_1/2,slow,40 CV 44.4% (RSE 7.30); same on log-rate
     etalogitfburst   ~ (0.378 / (1 - 0.0573))^2      # Table 3 IIV Fr_40 CV 37.8% (RSE 10.5) on logit scale
     etalogitfdeg ~ (0.232 / (1 - 0.240))^2       # Table 3 IIV F_40  CV 23.2% (RSE 13.4) on logit scale
 
@@ -185,8 +193,8 @@ Tornoe_2006_degarelix <- function() {
     vc     <- exp(lvc + etalvc)
     q      <- exp(lq)
     vp     <- exp(lvp)
-    kafast <- exp(lkafast)
-    kaslow <- exp(lkaslow + etalkaslow)
+    ka_fast <- exp(lka_fast)
+    ka_slow <- exp(lka_slow + etalka_slow)
     fr     <- expit(logitfburst   + etalogitfburst)
     fdeg   <- expit(logitfdeg + etalogitfdeg)
 
@@ -231,9 +239,9 @@ Tornoe_2006_degarelix <- function() {
     #    - depot  (rapid): receives bolus Dose with f(depot)  = Fr * F
     #    - depot2 (slow):  receives bolus Dose with f(depot2) = (1 - Fr) * F
     # ----------------------------------------------------------------
-    d/dt(depot)       <- -kafast * depot
-    d/dt(depot2)      <- -kaslow * depot2
-    d/dt(central)     <-  kafast * depot + kaslow * depot2 -
+    d/dt(depot)       <- -ka_fast * depot
+    d/dt(depot2)      <- -ka_slow * depot2
+    d/dt(central)     <-  ka_fast * depot + ka_slow * depot2 -
                           kel * central -
                           k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1

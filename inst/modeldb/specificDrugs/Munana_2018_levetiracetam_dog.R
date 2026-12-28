@@ -214,7 +214,7 @@ Munana_2018_levetiracetam_dog <- function() {
     # and it acts on V alone.
 
     e_conmed_pb_vc <- log(0.39 / 0.151)
-    label("Effect of concomitant phenobarbital on log apparent volume of distribution")
+    label("Effect of concomitant phenobarbital on log apparent volume of distribution (unitless)")
     # Table 1, row 'theta V', 'LEV-XR + phenobarbital' Value = 0.39 L/kg against
     # the 0.151 L/kg reference, so the coefficient is log(0.39 / 0.151) = 0.949
     # and V/F is 2.58-fold higher on phenobarbital. Corroborated independently by
@@ -223,7 +223,7 @@ Munana_2018_levetiracetam_dog <- function() {
     # AUC ratio is 352.95 / 134.86 = 2.62, bracketing 2.58.
 
     e_conmed_zns_vc <- 0
-    label("Effect of concomitant zonisamide on log apparent volume of distribution")
+    label("Effect of concomitant zonisamide on log apparent volume of distribution (unitless)")
     # Table 1, row 'theta V', 'LEV-XR + Zonisamide' Value = 0.15 L/kg, the same
     # as the 'LEV-XR alone' column, so the zonisamide contrast is
     # log(0.15 / 0.15) = 0 at the printed precision. Retained at zero rather than
@@ -244,7 +244,7 @@ Munana_2018_levetiracetam_dog <- function() {
 
     # ---- Residual error ------------------------------------------------------
     propSd <- fixed(0)
-    label("Proportional residual SD (fraction); magnitude not reported by the source")
+    label("Proportional residual SD; magnitude not reported by the source (fraction)")
     # Supporting Information Equation 3 specifies a multiplicative residual error
     # model, C_obs,ij = C_pred,ij * (1 + eps_ij) with eps ~ N(0, sigma^2), chosen
     # over additive, log-additive, power and mixed alternatives. The form is

@@ -39,10 +39,12 @@ VanWart_2025_telavancin <- function() {
   # antibacterial popPK paper with a phase-stratified sigma) and
   # vanIersel_2018_posaconazole.
   paper_specific_residual_sds <- c(
-    "propSdPhase14",
-    "propSdPhase2",
-    "propSdPhase3"
+    "propSd_Cc_phase14",
+    "propSd_Cc_phase2",
+    "propSd_Cc_phase3"
   )
+
+  paper_specific_parameters <- c("ldur")
 
   compartmentData <- list(
     central = list(analyte = "telavancin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -369,7 +371,7 @@ VanWart_2025_telavancin <- function() {
     # fit and allowed the relationship between CL_R and CLcr to be relatively
     # flat across the range of normal renal function."
     # =====================================================================
-    lcl_nonren <- log(0.407); label("Non-renal clearance CL_NR (L/h)")         # Table 2 CL, CL_NR = 0.407 L/h (%SEM 2.50; bootstrap median 0.402, 90% CI 0.374-0.414)
+    lcl_nonrenal <- log(0.407); label("Non-renal clearance CL_NR (L/h)")         # Table 2 CL, CL_NR = 0.407 L/h (%SEM 2.50; bootstrap median 0.402, 90% CI 0.374-0.414)
     lcl_renal  <- log(1.04);  label("Maximum renal clearance CL_R,max (L/h)")  # Table 2 CL, CL_R,max = 1.04 L/h (%SEM 2.59; bootstrap median 1.04, 90% CI 0.982-1.08)
 
     crcl50_cl_renal <- 68.3; label("Creatinine clearance giving half-maximal renal clearance (mL/min/1.73 m^2)") # Table 2 CL, Baseline CLcr50 = 68.3 (%SEM 3.00; bootstrap median 67.8, 90% CI 61.9-69.5)
@@ -541,9 +543,9 @@ VanWart_2025_telavancin <- function() {
     # =====================================================================
     addSd <- sqrt(0.326); label("Additive residual SD, plasma, all phases (mg/L)") # Table 2 Residual variability (sigma^2), Additive component = 0.326 (%SEM 3.55; bootstrap median 0.330, 90% CI 0.277-0.453) -> SD 0.571 mg/L
 
-    propSdPhase14 <- sqrt(0.00984); label("Proportional residual SD, plasma, Phase 1 and 4 studies (fraction)") # Table 2 Residual variability, CCV component for Phase 1 and 4 studies = 0.00984 (%SEM 0.86; bootstrap median 0.00983, 90% CI 0.00833-0.0116) -> 9.92% CV
-    propSdPhase2  <- sqrt(0.0169);  label("Proportional residual SD, plasma, Phase 2 studies (fraction)")        # Table 2 Residual variability, CCV component for Phase 2 studies = 0.0169 (%SEM 3.25; bootstrap median 0.0170, 90% CI 0.0134-0.0228) -> 13.0% CV
-    propSdPhase3  <- sqrt(0.0441);  label("Proportional residual SD, plasma, Phase 3 studies (fraction)")        # Table 2 Residual variability, CCV component for Phase 3 studies = 0.0441 (%SEM 2.04; bootstrap median 0.0439, 90% CI 0.0347-0.0535) -> 21.0% CV
+    propSd_Cc_phase14 <- sqrt(0.00984); label("Proportional residual SD, plasma, Phase 1 and 4 studies (fraction)") # Table 2 Residual variability, CCV component for Phase 1 and 4 studies = 0.00984 (%SEM 0.86; bootstrap median 0.00983, 90% CI 0.00833-0.0116) -> 9.92% CV
+    propSd_Cc_phase2  <- sqrt(0.0169);  label("Proportional residual SD, plasma, Phase 2 studies (fraction)")        # Table 2 Residual variability, CCV component for Phase 2 studies = 0.0169 (%SEM 3.25; bootstrap median 0.0170, 90% CI 0.0134-0.0228) -> 13.0% CV
+    propSd_Cc_phase3  <- sqrt(0.0441);  label("Proportional residual SD, plasma, Phase 3 studies (fraction)")        # Table 2 Residual variability, CCV component for Phase 3 studies = 0.0441 (%SEM 2.04; bootstrap median 0.0439, 90% CI 0.0347-0.0535) -> 21.0% CV
 
     # ELF residual variability was held at the plasma Phase 1 / 4 values:
     # "In order to allow for the estimation of IIV in k30, since only one ELF
@@ -591,11 +593,11 @@ VanWart_2025_telavancin <- function() {
     # ------------------------------------------------------------------
     # 2. Individual PK parameters.
     # ------------------------------------------------------------------
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal  <- exp(lcl_renal) *
       CRCL^hill_cl_renal / (crcl50_cl_renal^hill_cl_renal + CRCL^hill_cl_renal)
 
-    cl <- (cl_nonren + cl_renal) *
+    cl <- (cl_nonrenal + cl_renal) *
       wtn^e_wt_cl *
       agen^e_age_cl *
       infect_cl *
@@ -664,9 +666,9 @@ VanWart_2025_telavancin <- function() {
     Celf <- effect
 
     phase14 <- 1 - STUDY_TLV_PHASE2 - STUDY_TLV_PHASE3
-    propSd  <- propSdPhase14 * phase14 +
-               propSdPhase2  * STUDY_TLV_PHASE2 +
-               propSdPhase3  * STUDY_TLV_PHASE3
+    propSd  <- propSd_Cc_phase14 * phase14 +
+               propSd_Cc_phase2  * STUDY_TLV_PHASE2 +
+               propSd_Cc_phase3  * STUDY_TLV_PHASE3
 
     Cc   ~ add(addSd)      + prop(propSd)
     Celf ~ add(addSd_Celf) + prop(propSd_Celf)

@@ -41,7 +41,7 @@ Yoneyama_2017_emicizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (NAb-negative)",
-      notes = "Time-fixed per subject in this implementation. The NAb effect on CL/F is gated on time-since-first-dose >= 33.4 days via the structural parameter tNab (Yoneyama 2017 Table 2: 'Onset time of the effect of NAb positivity on CL/F following a single SC administration of emicizumab'; parameterised as MTIME in NONMEM). Of the 60 subjects in the analysis dataset only 1 Caucasian healthy volunteer developed NAbs (Table 1); the NAb effect estimate exp(2.01) = ~7.5x increase on CL/F therefore comes from one positive subject and should be interpreted with the wide 95% CI (1.26-2.74) reported in Table 2.",
+      notes = "Time-fixed per subject in this implementation. The NAb effect on CL/F is gated on time-since-first-dose >= 33.4 days via the structural parameter ltclchange (Yoneyama 2017 Table 2: 'Onset time of the effect of NAb positivity on CL/F following a single SC administration of emicizumab'; parameterised as MTIME in NONMEM). Of the 60 subjects in the analysis dataset only 1 Caucasian healthy volunteer developed NAbs (Table 1); the NAb effect estimate exp(2.01) = ~7.5x increase on CL/F therefore comes from one positive subject and should be interpreted with the wide 95% CI (1.26-2.74) reported in Table 2.",
       source_name = "NAb"
     )
   )
@@ -80,9 +80,9 @@ Yoneyama_2017_emicizumab <- function() {
     # Half-life of absorption t_(1/2),abs = 1.56 days -> ka = ln(2) / 1.56
     #   = 0.4443 1/day; lka = log(0.4443).
     # ----------------------------------------------------------------------
-    lka <- log(log(2) / 1.56)         ; label("First-order SC absorption rate ka (1/day); derived from t_(1/2),abs = 1.56 days")  # Yoneyama 2017 Table 2: t_(1/2),abs = 1.56 days
-    lcl <- log(0.222) + 0.232         ; label("Apparent clearance CL/F (L/day); patient typical at WT = 70 kg, ADA-negative")     # Yoneyama 2017 Table 2: CL/F = 0.222 L/day (HV-typical) + log of paper's PATIENT effect 0.232
-    lvc <- log(10.2) + 0.175          ; label("Apparent central volume Vd/F (L); patient typical at WT = 70 kg")                   # Yoneyama 2017 Table 2: Vd/F = 10.2 L (HV-typical) + log of paper's PATIENT effect 0.175
+    lka <- log(log(2) / 1.56)         ; label("First-order SC absorption rate ka; derived from t_(1/2),abs = 1.56 days (1/day)")  # Yoneyama 2017 Table 2: t_(1/2),abs = 1.56 days
+    lcl <- log(0.222) + 0.232         ; label("Apparent clearance CL/F; patient typical at WT = 70 kg, ADA-negative (L/day)")     # Yoneyama 2017 Table 2: CL/F = 0.222 L/day (HV-typical) + log of paper's PATIENT effect 0.232
+    lvc <- log(10.2) + 0.175          ; label("Apparent central volume Vd/F; patient typical at WT = 70 kg (L)")                   # Yoneyama 2017 Table 2: Vd/F = 10.2 L (HV-typical) + log of paper's PATIENT effect 0.175
 
     # Allometric body-weight scaling - exponents fixed at theoretical values.
     e_wt_cl <- fixed(0.75)            ; label("Allometric exponent on CL/F (unitless)")                                            # Yoneyama 2017 Table 2: Effect of BW on CL/F = 0.75 (fixed)
@@ -90,14 +90,14 @@ Yoneyama_2017_emicizumab <- function() {
 
     # Categorical covariate effects (paper Eq. 2 form: P_i = P_TV * exp(Cov * theta)).
     # Coefficients are negated relative to the paper because DIS_HEALTHY = 1 - paper's PATIENT.
-    e_dis_healthy_cl <- -0.232        ; label("Effect of DIS_HEALTHY = 1 on log-CL/F (unitless); -1 * paper PATIENT effect")        # Yoneyama 2017 Table 2: Effect of patient on CL/F = 0.232 (PATIENT flag = 1 - DIS_HEALTHY)
-    e_dis_healthy_vc <- -0.175        ; label("Effect of DIS_HEALTHY = 1 on log-Vd/F (unitless); -1 * paper PATIENT effect")        # Yoneyama 2017 Table 2: Effect of patient on Vd/F = 0.175 (PATIENT flag = 1 - DIS_HEALTHY)
+    e_dis_healthy_cl <- -0.232        ; label("Effect of DIS_HEALTHY = 1 on log-CL/F; 1 * paper PATIENT effect (unitless)")        # Yoneyama 2017 Table 2: Effect of patient on CL/F = 0.232 (PATIENT flag = 1 - DIS_HEALTHY)
+    e_dis_healthy_vc <- -0.175        ; label("Effect of DIS_HEALTHY = 1 on log-Vd/F; 1 * paper PATIENT effect (unitless)")        # Yoneyama 2017 Table 2: Effect of patient on Vd/F = 0.175 (PATIENT flag = 1 - DIS_HEALTHY)
 
     # Anti-emicizumab NAb effect on CL/F - exponential form per paper Eq. 2,
-    # with onset time tNab post the first SC dose (MTIME parameterisation in
+    # with onset time tclchange (paper tNab) post the first SC dose (MTIME parameterisation in
     # NONMEM; see Yoneyama 2017 Methods 'PopPK Modeling').
     e_ada_pos_cl <- 2.01              ; label("Effect of ADA_POS = 1 (NAb-positive) on log-CL/F once the NAb effect is active (unitless)")  # Yoneyama 2017 Table 2: Effect of NAb positivity on CL/F = 2.01
-    tNab         <- 33.4              ; label("Onset time (days) of the NAb effect on CL/F after the first SC dose of emicizumab")          # Yoneyama 2017 Table 2: Onset time of NAb effect = 33.4 days
+    ltclchange   <- log(33.4)         ; label("Onset time of the NAb effect on CL/F after the first SC dose of emicizumab (day)")          # Yoneyama 2017 Table 2: Onset time of NAb effect = 33.4 days
 
     # ----------------------------------------------------------------------
     # Inter-individual variability - Yoneyama 2017 Table 2 (variances on a
@@ -124,10 +124,11 @@ Yoneyama_2017_emicizumab <- function() {
   model({
     # NAb effect activation flag - 1 if subject is ADA_POS AND time since
     # simulation start (= time since first dose for a t = 0 first dose)
-    # exceeds the estimated onset time tNab. This reproduces the NONMEM
+    # exceeds the estimated onset time tclchange. This reproduces the NONMEM
     # MTIME/MPAST step that switches on the NAb effect 33.4 days after the
     # first SC administration (Yoneyama 2017 Methods 'PopPK Modeling').
-    nab_active <- ADA_POS * (t > tNab)
+    tclchange <- exp(ltclchange)
+    nab_active <- ADA_POS * (t > tclchange)
 
     # Individual PK parameters - paper Eq. 1 (continuous covariate, power
     # form) and Eq. 2 (categorical covariate, exponential form) combined

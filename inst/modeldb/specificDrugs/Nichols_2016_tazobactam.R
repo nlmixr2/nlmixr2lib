@@ -99,7 +99,7 @@ Nichols_2016_tazobactam <- function() {
     e_wt_cl   <- 0.0676;    label("Linear-additive effect of WT on CL (L/h/kg)")  # Nichols 2016 Table 2: theta4 = 0.0676 (%SE 38.6)
 
     # Reference covariate values (Nichols 2016 Results final-model paragraph)
-    bw_ref    <- 18;        label("Reference body weight (kg, cohort centering value)")
+    bw_ref    <- 18;        label("Reference body weight; cohort centering value (kg)")
 
     # ===== IIV (Nichols 2016 Table 2; IIV on V was not estimated) =====
     # Exponential (log-normal) IIV; CV%-to-variance: omega^2 = log(1 + CV^2)

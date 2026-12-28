@@ -13,6 +13,7 @@ Stevens_2012_remoxipride <- function() {
   )
   vignette <- "Stevens_2012_remoxipride"
   units <- list(time = "h", dosing = "mg", concentration = "ug/L (prolactin)")
+  dosing <- c("depot", "central", "depot_brain")
 
   ddmore_id <- "DDMODEL00000268"
   replicate_of <- NULL
@@ -22,6 +23,8 @@ Stevens_2012_remoxipride <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lk_release")
+
   compartmentData <- list(
     depot = list(analyte = "remoxipride", units = "mg", specimen = "administration site", verified = FALSE),
     depot_brain = list(analyte = "remoxipride", units = "mg", specimen = "administration site", verified = FALSE),
@@ -67,31 +70,31 @@ Stevens_2012_remoxipride <- function() {
     lcl       <- fixed(log(1.12));      label("Plasma clearance CL3 (L/h)")                                 # TH3 FIX, .lst L1283
     lvc       <- fixed(log(0.0881));    label("Central (plasma) volume V3 (L/kg)")                          # TH4 FIX
     lq_brain  <- fixed(log(0.700));     label("Plasma <-> brain-ECF intercompartmental clearance Q4 (L/h)") # TH5 FIX
-    lvbrain   <- fixed(log(0.873));     label("Brain-ECF (microdialysis) volume V4 (L/kg)")                 # TH6 FIX
+    lv_brain   <- fixed(log(0.873));     label("Brain-ECF (microdialysis) volume V4 (L/kg)")                 # TH6 FIX
     lq        <- fixed(log(1.20));      label("Plasma <-> peripheral intercompartmental clearance Q5 (L/h)") # TH7 FIX
     lvp       <- fixed(log(0.417));     label("Peripheral volume V5 (L/kg)")                                # TH8 FIX
-    lfk40     <- fixed(log(0.302));     label("FK40 = K40/K30 ratio (brain-ECF outflow rate as a fraction of plasma elimination rate, unitless)") # TH9 FIX
+    lfk40     <- fixed(log(0.302));     label("FK40 = K40/K30 ratio; brain-ECF outflow rate as a fraction of plasma elimination rate (unitless)") # TH9 FIX
     lka       <- fixed(log(1.54));      label("Intranasal absorption rate KA into plasma (1/h)")            # TH10 FIX
     lftot     <- fixed(log(0.892));     label("Total intranasal bioavailability FTOT (unitless)")           # TH11 FIX
-    f_systemic <- fixed(0.249);         label("Fraction of FTOT delivered via the systemic absorption depot (depot -> central); the remaining 1 - f_systemic is delivered via the direct nose-to-brain depot (depot_brain -> brain_csf)") # TH12 FIX
-    lk24      <- fixed(log(33.1 / 1000)); label("Direct nose-to-brain absorption rate K24 (1/h); the .mod stores K24 * 1000 in THETA(13) and divides by 1000 inside $PK") # TH13 FIX
+    f_systemic <- fixed(0.249);         label("Fraction of FTOT delivered via the systemic absorption depot (depot -> central); the remaining 1 - f_systemic is delivered via the direct nose-to-brain depot; depot_brain -> brain_csf (fraction)") # TH12 FIX
+    lk24      <- fixed(log(33.1 / 1000)); label("Direct nose-to-brain absorption rate K24; the .mod stores K24 * 1000 in THETA(13) and divides by 1000 inside $PK (1/h)") # TH13 FIX
 
     # PD parameters (TH1, TH2, TH14..TH19); estimated under an NWPRI prior on
     # TH1 (kel_prl) and TH2 (ec50_prl). Final-estimate values from .lst.
 
     lkel_prl    <- log(5.20);   label("Prolactin elimination rate kel_prl = K70 (1/h)")                            # TH1, .lst L1283
-    lec50_prl   <- log(0.0510); label("Remoxipride brain-ECF EC50 for stimulation of prolactin release ec50_prl (mg.kg/L; the source's brain-ECF 'concentration' is amount/V_brain with V_brain in L/kg, so the unit carries a kg)") # TH2, .lst L1283
-    lbsl        <- log(6.64);   label("Typical baseline plasma prolactin BSL (ug/L)")                              # TH14, .lst L1284
-    lemax_prl   <- log(17.5);   label("Maximum stimulation factor of prolactin release Emax_prl (unitless multiplier on the lactotroph release rate)") # TH15, .lst L1284
+    lec50_prl   <- log(0.0510); label("Remoxipride brain-ECF EC50 for stimulation of prolactin release ec50_prl; the source's brain-ECF 'concentration' is amount/V_brain with V_brain in L/kg, so the unit carries a kg (mg*kg/L)") # TH2, .lst L1283
+    lrbase        <- log(6.64);   label("Typical baseline plasma prolactin BSL (ug/L)")                              # TH14, .lst L1284
+    lemax_prl   <- log(17.5);   label("Maximum stimulation factor of prolactin release Emax_prl; multiplier on the lactotroph release rate (unitless)") # TH15, .lst L1284
     lstdm       <- log(0.125);  label("Positive-feedback synthesis-stimulation slope stdm (1/(ug/L))")             # TH16, .lst L1284
-    e_studydd_bsl <- -0.290;    label("Double-dosing-study effect on the typical baseline prolactin (additive on (1 + e * STUDY_DD); reference is single-dose)") # TH17, .lst L1284
+    e_studydd_bsl <- -0.290;    label("Double-dosing-study effect on the typical baseline prolactin; additive on (1 + e * STUDY_DD); reference is single-dose (unitless)") # TH17, .lst L1284
     lk_release  <- log(0.740);  label("Lactotroph -> plasma prolactin release rate k_release = K67 (1/h)")         # TH18, .lst L1284
-    gamma_prl   <- fixed(1.00); label("Hill coefficient on the remoxipride brain-ECF stimulation of prolactin release (FIX 1 -> hyperbolic Emax)") # TH19 FIX, .lst L1284
+    gamma_prl   <- fixed(1.00); label("Hill coefficient on the remoxipride brain-ECF stimulation of prolactin release; FIX 1 -> hyperbolic Emax (unitless)") # TH19 FIX, .lst L1284
 
     # IIV. The .mod fits ETA(1..3) but $OMEGA fixes ETA(2) and ETA(3) to 0
     # in the production run (only the BSL eta is non-zero). Variance from
     # the .lst OMEGA block, line 1294.
-    etalbsl ~ 0.0465  # OMEGA(1,1), .lst L1294: log-scale variance on baseline prolactin
+    etalrbase ~ 0.0465  # OMEGA(1,1), .lst L1294: log-scale variance on baseline prolactin
 
     # Residual error. NONMEM .mod $ERROR is
     #   Y = IPRED * (1 + EPS(1)) + EPS(2)
@@ -119,7 +122,7 @@ Stevens_2012_remoxipride <- function() {
     cl       <- exp(lcl)
     vc       <- exp(lvc)
     q_brain  <- exp(lq_brain)
-    vbrain   <- exp(lvbrain)
+    vbrain   <- exp(lv_brain)
     q        <- exp(lq)
     vp       <- exp(lvp)
     fk40     <- exp(lfk40)
@@ -128,8 +131,8 @@ Stevens_2012_remoxipride <- function() {
     ftot     <- exp(lftot)
 
     # Individual PD parameters; etalbsl is the only non-FIX random effect.
-    bsl_typ  <- exp(lbsl) * (1 + e_studydd_bsl * STUDY_DD)        # .mod L56: TBSL = THETA(14) * (1 + THETA(17) * STDY)
-    bsl_i    <- bsl_typ * exp(etalbsl)                            # .mod L57: BSL = TBSL * EXP(ETA(1))
+    bsl_typ  <- exp(lrbase) * (1 + e_studydd_bsl * STUDY_DD)        # .mod L56: TBSL = THETA(14) * (1 + THETA(17) * STDY)
+    bsl_i    <- bsl_typ * exp(etalrbase)                            # .mod L57: BSL = TBSL * EXP(ETA(1))
     kel_prl  <- exp(lkel_prl)                                     # .mod L60: K70 = THETA(1)
     ec50_prl <- exp(lec50_prl)                                    # .mod L62
     emax_prl <- exp(lemax_prl)                                    # .mod L61

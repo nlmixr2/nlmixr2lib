@@ -28,7 +28,8 @@ For full details see `vignettes/create-model-library.Rmd` and `.claude/skills/ex
 - Compartments: `depot`, `central`, `peripheral1`, `peripheral2`, `effect`. Observation: `Cc`.
 - PK parameters (log-scale): `lka`, `lcl`, `lvc`, `lvp`, `lq`, `lfdepot`; derived `ka`, `cl`, `vc`, `vp`, `q`, `kel`, `k12`, etc.
 - IIV: `eta` + transformed name (`etalcl`, `etalvc`). Use `etalcl` even when the paper used `etacl`.
-- Residual error: `propSd`, `addSd`; multi-output prefixes with the output (`CcpropSd`).
+- Residual error: `propSd`, `addSd`; other outputs suffix the output (`propSd_m1`); a subgroup-stratified SD is `<err>_<output>_<level>` (`propSd_Cc_iv`).
+- Subgroup-stratified typical values: `<name>_<level>` (`lcl_female`, `lvc_iv`, `lcl_hcc`) with a registered level; see "Stratum-suffixed parameters" in `inst/references/parameter-names.md`.
 - Covariate columns: canonical names in `inst/references/covariate-columns.md`. Standardized choices include `SEXF` (1 = female), `ADA_POS` (1 = ADA-positive), and a `RACE_<GROUP>` prefix for race indicators.
 
 ## Git workflow

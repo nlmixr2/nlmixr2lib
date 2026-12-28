@@ -7,6 +7,7 @@ Baverel_2015_tralokinumab <- function() {
   )
   vignette <- "Baverel_2015_tralokinumab"
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
+  dosing <- c("depot", "depot2")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -71,7 +72,7 @@ Baverel_2015_tralokinumab <- function() {
     # entire SC dose; IV dosing implicitly carries F = 1. Fr is logit-transformed
     # in Baverel 2015 Equations 2 and 3 to constrain it in (0, 1).
     lka      <- log(0.34);             label("First-order absorption rate constant (1/day)")   # Table 3: Ka 0.34 /day
-    ld0      <- log(5.7);              label("Zero-order absorption duration (day)")           # Table 3: D0 5.7 days
+    ld1      <- log(5.7);              label("Zero-order absorption duration (day)")           # Table 3: D0 5.7 days
     ltlag    <- log(0.8);              label("First-order absorption lag time (day)")        # Table 3: Tlag 0.8 day
     lfdepot  <- log(0.8);              label("Subcutaneous bioavailability (fraction)")       # Table 3: Fsc 0.8
     logitffo  <- log(0.7 / (1 - 0.7));  label("Logit of fraction of SC dose absorbed first-order (unitless)")  # Table 3: Fr 0.7 (logit-transformed per Eqs. 2-3)
@@ -139,7 +140,7 @@ Baverel_2015_tralokinumab <- function() {
     # (0, 1); 1-fr is the zero-order share. fdepot is the SC bioavailability that
     # scales the entire SC dose.
     ka     <- exp(lka)
-    d0     <- exp(ld0)
+    d1     <- exp(ld1)
     tlag   <- exp(ltlag)
     fdepot <- exp(lfdepot)
     fr     <- expit(logitffo + etalogitffo)
@@ -174,7 +175,7 @@ Baverel_2015_tralokinumab <- function() {
     # Zero-order SC route: bioavailable fraction Fsc * (1-Fr), infused into
     # depot2 over duration D0.
     f(depot2)   <- fdepot * (1 - fr)
-    dur(depot2) <- d0
+    dur(depot2) <- d1
 
     # Concentration: dose in mg, volume in L -> mg/L = ug/mL (matches Baverel
     # 2015 reporting in ug/mL on the y-axis of Figures 3 and 5).

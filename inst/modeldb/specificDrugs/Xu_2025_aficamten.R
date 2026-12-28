@@ -184,7 +184,7 @@ Xu_2025_aficamten <- function() {
     # Residual error: additive on the natural-log-transformed concentration
     # (NONMEM Y = LOG(F) + EPS(1)), i.e. log-normal on the linear scale.
     # expSd = sqrt(0.0414) = 0.2035, which the source reports as 20.3% CV.
-    expSd <- 0.2035; label("Log-normal residual error SD (log ng/mL)")  # Xu 2025 Table 1
+    expSd <- 0.2035; label("Log-normal residual error SD; log ng/mL (unitless)")  # Xu 2025 Table 1
   })
   model({
     # 1. Derived covariate multipliers (proportional form, Xu 2025 Figure S1/S3)

@@ -92,15 +92,15 @@ Johnson_2024_osimertinib_ild_az5104 <- function() {
     # Johnson 2024 Table S7, Model 3 (final AZ5104 ILD model); same
     # functional form as the osimertinib model of Table 1, with C_i the
     # natural log of the AZ5104 AUCss in nM*h.
-    logit_ref           <- -7.46;  label("Logit of the ILD probability for a non-Asian patient at AUC_AZ5104 = 1 nmol*h/L (unitless logit)")    # Johnson 2024 Table S7, Model 3: Intercept -7.46 (95% CI -10.6, -4.33)
-    e_auc_ild           <- 0.559;  label("Log-odds of ILD per e-fold increase in AZ5104 AUCss (unitless logit)")                                 # Johnson 2024 Table S7, Model 3: Exposure 0.559 (95% CI 0.135, 0.969)
-    e_race_japanese_ild <- 1.17;   label("Log-odds of ILD for Japanese vs non-Asian patients (unitless logit)")                                  # Johnson 2024 Table S7, Model 3: Japanese 1.17 (95% CI 0.541, 1.83)
-    e_race_asian_ild    <- -0.551; label("Log-odds of ILD for Asian non-Japanese vs non-Asian patients (unitless logit)")                        # Johnson 2024 Table S7, Model 3: Asian (non-Japanese) -0.551 (95% CI -1.37, 0.223)
+    logit_ref           <- -7.46;  label("Logit of the ILD probability for a non-Asian patient at AUC_AZ5104 = 1 nmol*h/L (unitless)")    # Johnson 2024 Table S7, Model 3: Intercept -7.46 (95% CI -10.6, -4.33)
+    e_auc_ild           <- 0.559;  label("Log-odds of ILD per e-fold increase in AZ5104 AUCss (unitless)")                                 # Johnson 2024 Table S7, Model 3: Exposure 0.559 (95% CI 0.135, 0.969)
+    e_race_japanese_ild <- 1.17;   label("Log-odds of ILD for Japanese vs non-Asian patients (unitless)")                                  # Johnson 2024 Table S7, Model 3: Japanese 1.17 (95% CI 0.541, 1.83)
+    e_race_asian_ild    <- -0.551; label("Log-odds of ILD for Asian non-Japanese vs non-Asian patients (unitless)")                        # Johnson 2024 Table S7, Model 3: Asian (non-Japanese) -0.551 (95% CI -1.37, 0.223)
 
     # Binary landmark endpoint with a penalized Bernoulli likelihood and no
     # random effect. The placeholder additive residual exists only so that
     # rxode2 accepts an observation declaration.
-    addSd_prob_ild <- fixed(0.001); label("Placeholder additive residual SD on the ILD probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_ild <- fixed(0.001); label("Placeholder additive residual SD on the ILD probability; the source likelihood is Bernoulli (no source residual) (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

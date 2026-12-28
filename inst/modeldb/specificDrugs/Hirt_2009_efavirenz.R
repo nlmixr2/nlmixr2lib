@@ -124,7 +124,7 @@ Hirt_2009_efavirenz <- function() {
     # equivalent and the deterministic form avoids the singular-covariance
     # numerical issue that a 1-correlation block would otherwise trigger
     # (same encoding choice as Prytula 2016 tacrolimus).
-    vc_eta_scale <- 0.64     ; label("Scaling factor K relating eta_V/F to eta_CL/F (correlation fixed to 1; eta_V/F = vc_eta_scale * etalcl)")  # Table 2 final K = 0.64 (RSE 10%)
+    vc_eta_scale <- 0.64     ; label("Scaling factor K relating eta_V/F to eta_CL/F; correlation fixed to 1; eta_V/F = vc_eta_scale * etalcl (unitless)")  # Table 2 final K = 0.64 (RSE 10%)
 
     # IIV on CL/F. The paper reports omega(CL/F) as 61% CV; converting to
     # log-scale variance: omega^2 = log(1 + CV^2) = log(1 + 0.61^2) = 0.31634.

@@ -110,8 +110,8 @@ Franke_2015_acetaminophen_food <- function() {
     # compartment is not quantitatively coherent with the rest of this model;
     # the early profile that the food-effect analysis is about (Cmax, tmax,
     # AUC) is governed entirely by the paper-sourced CL/F, V2/F and Ka.
-    lq <- fixed(log(29.9)); label("Apparent intercompartmental clearance Q (L/h); carried from Table 4, not a food-effect estimate")  # Table 4 final model, 'Q (L/hour)' = 29.9 -- borrowed within paper, see vignette Errata
-    lvp <- fixed(log(99.7)); label("Apparent peripheral volume of distribution V3/F (L); carried from Table 4, not a food-effect estimate")  # Table 4 final model, 'V3/F (L)' = 99.7 -- borrowed within paper, see vignette Errata
+    lq <- fixed(log(29.9)); label("Apparent intercompartmental clearance Q; carried from Table 4, not a food-effect estimate (L/h)")  # Table 4 final model, 'Q (L/hour)' = 29.9 -- borrowed within paper, see vignette Errata
+    lvp <- fixed(log(99.7)); label("Apparent peripheral volume of distribution V3/F; carried from Table 4, not a food-effect estimate (L)")  # Table 4 final model, 'V3/F (L)' = 99.7 -- borrowed within paper, see vignette Errata
 
     # Body-weight power exponent, printed as '**0.75' inside the CL/F equation
     # with no standard error or confidence interval. V2/F carries an exponent
@@ -156,8 +156,8 @@ Franke_2015_acetaminophen_food <- function() {
     # column, not in the final model column, and not in the equations. The
     # structure is therefore declared with both magnitudes held at zero rather
     # than carrying over the unrelated 151-subject pooled-fasted estimates.
-    addSd <- fixed(0); label("Additive residual error (ng/mL); magnitude not reported for the food-effect analysis")
-    propSd <- fixed(0); label("Proportional residual error (fraction); magnitude not reported for the food-effect analysis")
+    addSd <- fixed(0); label("Additive residual error; magnitude not reported for the food-effect analysis (ng/mL)")
+    propSd <- fixed(0); label("Proportional residual error; magnitude not reported for the food-effect analysis (fraction)")
   })
 
   model({

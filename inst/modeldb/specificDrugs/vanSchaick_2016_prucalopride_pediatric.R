@@ -89,11 +89,11 @@ vanSchaick_2016_prucalopride_pediatric <- function() {
     # -------- Structural disposition (van Schaick 2016 Table 3, upper
     # block; all population estimates are scaled to a body weight of
     # 70 kg per the Table 3 footnote). --------
-    lcl_pru <- log(22.9); label("Apparent clearance CL/F standardised to 70 kg, PRU-USA-12 (L/h/70 kg)")     # Table 3: CL_PRU-USA-12 = 22.9 L/h (RSE 2.4%, 95% CI 21.9-24)
-    lcl_spd <- log(20.1); label("Apparent clearance CL/F standardised to 70 kg, SPD555-303 (L/h/70 kg)")     # Table 3: CL_SPD555-303 = 20.1 L/h (RSE 3.6%, 95% CI 18.6-21.5)
-    lvc     <- log(446);  label("Apparent central volume Vc/F standardised to 70 kg (L/70 kg)")              # Table 3: V2 = 446 L (RSE 3.3%, 95% CI 417-475)
-    lq      <- log(16.9); label("Apparent intercompartmental clearance Q/F standardised to 70 kg (L/h/70 kg)") # Table 3: Q = 16.9 L/h (RSE 15%, 95% CI 11.7-22)
-    lvp     <- log(248);  label("Apparent peripheral volume Vp/F standardised to 70 kg (L/70 kg)")           # Table 3: V3 = 248 L (RSE 7.9%, 95% CI 210-286)
+    lcl_pru <- log(22.9); label("Apparent clearance CL/F standardised to 70 kg, PRU-USA-12 (L/h)")     # Table 3: CL_PRU-USA-12 = 22.9 L/h (RSE 2.4%, 95% CI 21.9-24)
+    lcl_spd <- log(20.1); label("Apparent clearance CL/F standardised to 70 kg, SPD555-303 (L/h)")     # Table 3: CL_SPD555-303 = 20.1 L/h (RSE 3.6%, 95% CI 18.6-21.5)
+    lvc     <- log(446);  label("Apparent central volume Vc/F standardised to 70 kg (L)")              # Table 3: V2 = 446 L (RSE 3.3%, 95% CI 417-475)
+    lq      <- log(16.9); label("Apparent intercompartmental clearance Q/F standardised to 70 kg (L/h)") # Table 3: Q = 16.9 L/h (RSE 15%, 95% CI 11.7-22)
+    lvp     <- log(248);  label("Apparent peripheral volume Vp/F standardised to 70 kg (L)")           # Table 3: V3 = 248 L (RSE 7.9%, 95% CI 210-286)
 
     # -------- Dual sequential first-order absorption. van Schaick 2016
     # Methods 'Structural model components': "one absorption rate (Ka1)
@@ -125,7 +125,7 @@ vanSchaick_2016_prucalopride_pediatric <- function() {
     # in the paper: "the fractional GFR is expected to be over 97.5% for
     # a 24-month-old child" -- at PMA = 24 months postnatal + 40 weeks
     # gestational = 144.3 weeks, equation 4 gives 97.7%. --------
-    tmat50   <- fixed(47.7); label("Postmenstrual age at 50% renal maturation (weeks)")   # Equation 4 (Rhodin et al. 2009)
+    tmat50   <- fixed(47.7); label("Postmenstrual age at 50% renal maturation (week)")   # Equation 4 (Rhodin et al. 2009)
     hill_mat <- fixed(3.4);  label("Hill coefficient for renal maturation (unitless)")    # Equation 4 (Rhodin et al. 2009)
 
     # -------- Interindividual variability (van Schaick 2016 Table 3,
@@ -160,8 +160,8 @@ vanSchaick_2016_prucalopride_pediatric <- function() {
     # PRU-USA-12)". A variance reading would give sqrt(0.142) = 37.7%
     # and sqrt(0.35) = 59.2%, contradicting both the table's own
     # parentheticals and the prose. --------
-    expSdPRU <- 0.142; label("Log-scale residual SD, PRU-USA-12 (unitless)")  # Table 3: Residual error PRU-USA-12 = 0.142 (14%), RSE 9.8%
-    expSdSPD <- 0.35;  label("Log-scale residual SD, SPD555-303 (unitless)")  # Table 3: Residual error SPD555-303 = 0.35 (35%), RSE 16%
+    expSd_pru <- 0.142; label("Log-scale residual SD, PRU-USA-12 (unitless)")  # Table 3: Residual error PRU-USA-12 = 0.142 (14%), RSE 9.8%
+    expSd_spd <- 0.35;  label("Log-scale residual SD, SPD555-303 (unitless)")  # Table 3: Residual error SPD555-303 = 0.35 (35%), RSE 16%
   })
 
   model({
@@ -224,7 +224,7 @@ vanSchaick_2016_prucalopride_pediatric <- function() {
 
     # Study-specific log-scale residual SD (Table 3), switched on the
     # same study indicator as clearance.
-    expSd <- expSdSPD * STUDY_SPD555303 + expSdPRU * (1 - STUDY_SPD555303)
+    expSd <- expSd_spd * STUDY_SPD555303 + expSd_pru * (1 - STUDY_SPD555303)
     Cc ~ lnorm(expSd)
   })
 }

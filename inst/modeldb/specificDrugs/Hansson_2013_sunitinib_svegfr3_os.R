@@ -113,10 +113,10 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
 
     # Weibull baseline-hazard scale (paper Table 3: lambda = 0.00596/week).
     # 0.00596 / 24 / 7 = 3.5476e-5 / h.
-    llam_haz  <- log(0.00596 / 24 / 7); label("Weibull OS baseline-hazard scale lambda (1/h; paper Table 3 = 0.00596/week, RSE 49%)")  # Table 3 Survival "lambda (per week)" = 0.00596
+    llam_haz  <- log(0.00596 / 24 / 7); label("Weibull OS baseline-hazard scale lambda; paper Table 3 = 0.00596/week, RSE 49% (1/h)")  # Table 3 Survival "lambda (per week)" = 0.00596
 
     # Weibull baseline-hazard shape (paper Table 3: alpha = 1.23, unitless).
-    lalfa_haz <- log(1.23);             label("Weibull OS baseline-hazard shape alpha (unitless; paper Table 3 = 1.23, RSE 6.9%)")     # Table 3 Survival "alpha" = 1.23
+    lalfa_haz <- log(1.23);             label("Weibull OS baseline-hazard shape alpha; paper Table 3 = 1.23, RSE 6.9% (unitless)")     # Table 3 Survival "alpha" = 1.23
 
     # Hazard log-linear coefficient on the relative change in sVEGFR-3 from
     # individual baseline (paper Eq. 6: hazard ~ exp(beta1 * sVEGFR-3_REL +
@@ -125,14 +125,14 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     # hazard, i.e., worse survival -- consistent with the paper's
     # observation that "smaller decreases in sVEGFR-3 ... were associated
     # with an increased risk of death".
-    e_svegfr3_haz <- 3.77;              label("Hazard log-linear coefficient on relative change in sVEGFR-3 (unitless; paper Table 3 = 3.77, RSE 16%)")  # Table 3 Survival "beta1 sVEGFR-3" = 3.77
+    e_svegfr3_haz <- 3.77;              label("Hazard log-linear coefficient on relative change in sVEGFR-3; paper Table 3 = 3.77, RSE 16% (unitless)")  # Table 3 Survival "beta1 sVEGFR-3" = 3.77
 
     # Hazard log-linear coefficient on baseline tumor size (paper units:
     # 1/mm). Positive sign means that larger baseline tumor size
     # corresponds to higher hazard / worse survival -- consistent with the
     # paper's observation that "... larger baseline tumor size were
     # associated with an increased risk of death".
-    e_tumbase_haz <- 0.00237;           label("Hazard log-linear coefficient on baseline tumor size (1/mm; paper Table 3 = 0.00237, RSE 28%)")        # Table 3 Survival "beta2 Tumor base (/mm)" = 0.00237
+    e_tumbase_haz <- 0.00237;           label("Hazard log-linear coefficient on baseline tumor size; paper Table 3 = 0.00237, RSE 28% (1/mm)")        # Table 3 Survival "beta2 Tumor base (/mm)" = 0.00237
 
     # ----------------------------------------------------------------------
     # Censoring Weibull (paper Figure 4 caption: "Censoring was described
@@ -141,8 +141,8 @@ Hansson_2013_sunitinib_svegfr3_os <- function() {
     # reported in 1/week and converted to 1/h via /24/7. No covariate
     # effects on the censoring hazard.
     # ----------------------------------------------------------------------
-    llam_cens  <- log(0.0017 / 24 / 7); label("Weibull censoring-hazard scale lambda_cens (1/h; paper Table 3 = 0.0017/week, RSE 46%)") # Table 3 Survival "lambda_cens (per week)" = 0.0017
-    lalfa_cens <- log(1.27);            label("Weibull censoring-hazard shape alpha_cens (unitless; paper Table 3 = 1.27, RSE 6.6%)")   # Table 3 Survival "alpha_cens" = 1.27
+    llam_cens  <- log(0.0017 / 24 / 7); label("Weibull censoring-hazard scale lambda_cens; paper Table 3 = 0.0017/week, RSE 46% (1/h)") # Table 3 Survival "lambda_cens (per week)" = 0.0017
+    lalfa_cens <- log(1.27);            label("Weibull censoring-hazard shape alpha_cens; paper Table 3 = 1.27, RSE 6.6% (unitless)")   # Table 3 Survival "alpha_cens" = 1.27
 
     # No IIV reported in the source for any of the OS or censoring
     # parameters (Table 3 Survival column has no IIV cV(%) row entries).

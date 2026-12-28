@@ -1,0 +1,446 @@
+---
+title: "Ganfeborole (Tenero 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ganfeborole (Tenero 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tenero_2019_ganfeborole"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Tenero_2019_ganfeborole"))$description`
+* Article: <https://doi.org/10.1128/AAC.00240-19> (open access, PMC6658769)
+
+Ganfeborole (GSK3036656) is a benzoxaborole inhibitor of the
+*Mycobacterium tuberculosis* leucyl-tRNA synthetase. Tenero et al. report the
+first-time-in-human (FTIH) study and the population PK model built from all of
+its concentration-time data once the study was complete (Table 10). The same
+table also lists the parameters of a two-state (fast- and slow-growing
+bacteria) disease model with mouse-derived drug effects, which the authors used
+to predict the 14-day early bactericidal activity (EBA0-14) in patients
+(Figure 3). Only the population PK model is packaged here; the section
+"Assumptions and deviations" explains why the bacterial-growth layer is not.
+
+# Population
+
+Healthy adults aged 18-55 years with body weight of at least 60 kg and a BMI of
+19-29.9 kg/m^2 took part in a randomized, double-blind, placebo-controlled
+study in Northern Ireland (NCT03075410). Women of childbearing potential were
+excluded. In Part A (single ascending dose, crossover) one cohort received 5,
+15 and 25 mg fasted and 5 mg with a high-fat meal, with six subjects on active
+drug per period (11 subjects randomized in total, including two
+replacements). In Part B, 7 subjects received 5 mg and 8 subjects received
+15 mg once daily for 14 days. The paper gives no demographics table and does
+not state how many subjects contributed to the population PK fit. No
+covariates were tested ("no covariates were available").
+
+The same information is available programmatically via
+`readModelDb("Tenero_2019_ganfeborole")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (Ka) | log(0.925) 1/h | Table 10, Ka 0.925 (23% SE) |
+| `ltlag` (absorption lag time) | log(0.235) h | Table 10, absorption lag time 0.235 (3% SE) |
+| `lcl` (CL/F) | log(3.69) L/h | Table 10, CL/F 3.69 (3% SE) |
+| `lvc` (V2/F) | log(14.9) L | Table 10, V2/F 14.9 (30% SE) |
+| `lq` (Q/F) | log(63) L/h | Table 10, Q/F 63 (15% SE) |
+| `lvp` (V3/F) | log(150) L | Table 10, V3/F 150 (6% SE) |
+| `etalcl` | 0.025591 | Table 10, IIV CL/F 16.1%, as log(1 + CV^2) |
+| `etalvc` | 0.80294 | Table 10, IIV V2/F 111%, as log(1 + CV^2) |
+| `etalq` | 0.071882 | Table 10, IIV Q/F 27.3%, as log(1 + CV^2) |
+| `etalvp` | 0.052867 | Table 10, IIV V3/F 23.3%, as log(1 + CV^2) |
+| `propSd` | 0.129 | Table 10, residual variability (Prop) 12.9% |
+| Two compartments, first-order absorption with lag | n/a | Results, "Population pharmacokinetic modeling and simulations" ("2-compartment model with first-order absorption"); Table 10 lag-time row |
+| `Cc = 1000 * central / vc` | n/a | Dose in mg, volumes in L; concentrations reported in ng/mL (Tables 3-4) |
+
+# Virtual cohort
+
+Two study designs are simulated, each with 150 virtual subjects per dose
+group: the Part A single fasted doses of 5, 15 and 25 mg sampled to 144 h,
+and the Part B once-daily regimens of 5 and 15 mg for 14 days with rich
+sampling after the day 1 and day 14 doses (to 72 h after the last dose). The
+model has no covariates, so subjects differ only by their random effects.
+
+```{r cohort}
+rxode2::rxSetSeed(20190610)
+
+n_per_group <- 150L
+pk_times <- c(0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 15, 24, 36, 48, 72)
+
+make_single <- function(dose, id_offset) {
+  ids <- id_offset + seq_len(n_per_group)
+  obs_t <- c(0, pk_times, 96, 120, 144)
+  dplyr::bind_rows(
+    tibble(id = ids, time = 0, amt = dose, evid = 1L),
+    tidyr::expand_grid(id = ids, time = obs_t) |>
+      mutate(amt = 0, evid = 0L)
+  ) |>
+    mutate(cmt = "depot", dose = dose, treatment = paste0(dose, " mg single"))
+}
+
+make_repeat <- function(dose, id_offset) {
+  ids <- id_offset + seq_len(n_per_group)
+  day14 <- 13 * 24
+  obs_t <- sort(unique(c(
+    0, pk_times[pk_times <= 24],
+    11 * 24, 12 * 24,
+    day14, day14 + pk_times
+  )))
+  dplyr::bind_rows(
+    tidyr::expand_grid(id = ids, time = seq(0, day14, by = 24)) |>
+      mutate(amt = dose, evid = 1L),
+    tidyr::expand_grid(id = ids, time = obs_t) |>
+      mutate(amt = 0, evid = 0L)
+  ) |>
+    mutate(cmt = "depot", dose = dose, treatment = paste0(dose, " mg QD"))
+}
+
+events <- dplyr::bind_rows(
+  make_single(5, 0L),
+  make_single(15, n_per_group),
+  make_single(25, 2L * n_per_group),
+  make_repeat(5, 3L * n_per_group),
+  make_repeat(15, 4L * n_per_group)
+) |>
+  arrange(id, time, desc(evid))
+# Observation rows sit on the central ODE state (never on the observable
+# name); rxode2 returns Cc at every row.
+events$cmt[events$evid == 0L] <- "central"
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Tenero_2019_ganfeborole")
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "dose"),
+  returnType = "data.frame"
+)
+sim <- sim |> mutate(treatment = as.character(treatment))
+```
+
+# Replicate published figures
+
+The paper's Figures 1 and 2 show the arithmetic-mean observed profiles after
+the single doses and after the day 14 dose. The plots below show the mean and
+the 5th-95th percentiles of the simulated individual predictions, with the
+assay's lower limit of quantification (10 ng/mL) marked.
+
+```{r figure-1, fig.width = 7, fig.height = 4}
+# Replicates Figure 1 of Tenero 2019: Part A single-dose profiles (semilog).
+sim |>
+  filter(grepl("single", treatment), time > 0) |>
+  group_by(treatment, time) |>
+  summarise(
+    mean = mean(Cc), Q05 = quantile(Cc, 0.05), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, mean, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)", y = "Ganfeborole (ng/mL)",
+    colour = NULL, fill = NULL,
+    caption = "Replicates Figure 1 of Tenero 2019 (dashed line: LLQ 10 ng/mL)."
+  )
+```
+
+```{r figure-2, fig.width = 7, fig.height = 4}
+# Replicates Figure 2 of Tenero 2019: Part B day 14 profiles (semilog).
+sim |>
+  filter(grepl("QD", treatment), time >= 13 * 24) |>
+  mutate(tad = time - 13 * 24) |>
+  group_by(treatment, tad) |>
+  summarise(
+    mean = mean(Cc), Q05 = quantile(Cc, 0.05), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, mean, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time after day 14 dose (h)", y = "Ganfeborole (ng/mL)",
+    colour = NULL, fill = NULL,
+    caption = "Replicates Figure 2 of Tenero 2019 (dashed line: LLQ 10 ng/mL)."
+  )
+```
+
+# PKNCA validation
+
+The paper's NCA (WinNonlin, linear-up log-down) excluded concentrations below
+the 10 ng/mL limit of quantification, which is why its single-dose AUC0-t is
+much smaller than AUC0-inf at 5 mg. The same censoring is applied to the
+simulated individual predictions before NCA, keeping the pre-dose zero.
+
+```{r nca-data}
+blq <- 10
+nca_conc <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment) |>
+  filter(time == 0 | Cc >= blq)
+nca_conc <- dplyr::bind_rows(
+  nca_conc,
+  nca_conc |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_df <- events |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+```
+
+## Single doses (Part A, Table 3)
+
+```{r nca-single}
+int_single <- data.frame(
+  treatment = c("5 mg single", "15 mg single", "25 mg single"),
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_single <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = int_single)
+)
+
+# Table 3: geometric means (Cmax, AUC) and arithmetic means (t1/2, Tmax).
+published_single <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~auclast, ~aucinf.obs, ~half.life,
+  "5 mg single", 49.06, 1.1, 771.0, 1404.5, 40.9,
+  "15 mg single", 177.61, 1.1, 3252.9, 3796.1, 28.4,
+  "25 mg single", 207.38, 1.1, 5686.4, 6557.8, 49.9
+)
+
+cmp_single <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_single,
+  reference = published_single,
+  by = "treatment",
+  units = c(
+    cmax = "ng/mL", tmax = "h", auclast = "h*ng/mL",
+    aucinf.obs = "h*ng/mL", half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp_single,
+  caption = paste(
+    "Simulated (median) vs. published (Table 3) single-dose NCA.",
+    "* differs from the reference by more than 20%."
+  )
+)
+```
+
+## Repeat doses (Part B, Table 4)
+
+```{r nca-repeat}
+d14 <- 13 * 24
+int_repeat <- dplyr::bind_rows(
+  data.frame(
+    treatment = c("5 mg QD", "15 mg QD"),
+    start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE
+  ),
+  data.frame(
+    treatment = c("5 mg QD", "15 mg QD"),
+    start = d14, end = d14 + 24, cmax = TRUE, tmax = TRUE, auclast = TRUE
+  ),
+  data.frame(
+    treatment = c("5 mg QD", "15 mg QD"),
+    start = d14, end = d14 + 72, half.life = TRUE
+  )
+)
+int_repeat[is.na(int_repeat)] <- FALSE
+nca_repeat <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = int_repeat)
+)
+
+rep_res <- as.data.frame(nca_repeat) |>
+  mutate(interval = dplyr::case_when(
+    start == 0 ~ "Day 1",
+    end == d14 + 24 ~ "Day 14",
+    TRUE ~ "Day 14 terminal"
+  )) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+  group_by(treatment, interval, PPTESTCD) |>
+  summarise(Simulated = median(PPORRES, na.rm = TRUE), .groups = "drop")
+
+# Table 4 (Cmax and AUC geometric means; t1/2 and Tmax arithmetic means).
+published_repeat <- tibble::tribble(
+  ~treatment, ~interval, ~PPTESTCD, ~Reference,
+  "5 mg QD", "Day 1", "auclast", 485.6,
+  "15 mg QD", "Day 1", "auclast", 1891.0,
+  "5 mg QD", "Day 14", "auclast", 1392.2,
+  "15 mg QD", "Day 14", "auclast", 4461.3,
+  "5 mg QD", "Day 1", "cmax", 48.4,
+  "5 mg QD", "Day 14", "cmax", 97.0,
+  "15 mg QD", "Day 1", "cmax", 178.8,
+  "15 mg QD", "Day 14", "cmax", 309.6,
+  "5 mg QD", "Day 14 terminal", "half.life", 44.0,
+  "15 mg QD", "Day 14 terminal", "half.life", 37.0,
+  "5 mg QD", "Day 1", "tmax", 1.3,
+  "5 mg QD", "Day 14", "tmax", 0.8,
+  "15 mg QD", "Day 1", "tmax", 0.8,
+  "15 mg QD", "Day 14", "tmax", 0.8
+)
+
+cmp_repeat <- published_repeat |>
+  left_join(rep_res, by = c("treatment", "interval", "PPTESTCD")) |>
+  mutate(
+    pct_diff = 100 * (Simulated - Reference) / Reference,
+    Simulated = signif(Simulated, 3),
+    flag = ifelse(abs(pct_diff) > 20, "*", ""),
+    pct_diff = round(pct_diff, 1)
+  )
+cmp_repeat |>
+  dplyr::rename(
+    "Regimen" = treatment, "Interval" = interval,
+    "NCA parameter" = PPTESTCD, "Published" = Reference,
+    "Simulated (median)" = Simulated, "% difference" = pct_diff,
+    " " = flag
+  ) |>
+  knitr::kable(caption = paste(
+    "Simulated vs. published (Table 4) repeat-dose NCA. Day 1 and day 14 AUC",
+    "are AUC0-24 (AUC0-tau). * differs from the reference by more than 20%."
+  ))
+
+# Accumulation ratios (Table 6): day 14 AUC0-tau / day 1 AUC0-24 and the Cmax
+# ratio, per subject, summarised by the geometric mean.
+acc <- as.data.frame(nca_repeat) |>
+  filter(PPTESTCD %in% c("auclast", "cmax"), end <= d14 + 24) |>
+  mutate(day = ifelse(start == 0, "d1", "d14")) |>
+  select(id, treatment, PPTESTCD, day, PPORRES) |>
+  tidyr::pivot_wider(names_from = day, values_from = PPORRES) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(ratio = exp(mean(log(d14 / d1))), .groups = "drop") |>
+  mutate(published = dplyr::case_when(
+    treatment == "5 mg QD" & PPTESTCD == "auclast" ~ 2.87,
+    treatment == "15 mg QD" & PPTESTCD == "auclast" ~ 2.36,
+    treatment == "5 mg QD" & PPTESTCD == "cmax" ~ 2.01,
+    treatment == "15 mg QD" & PPTESTCD == "cmax" ~ 1.73
+  ))
+acc |>
+  mutate(ratio = round(ratio, 2)) |>
+  dplyr::rename(
+    "Regimen" = treatment, "Ratio of" = PPTESTCD,
+    "Simulated (geometric mean)" = ratio, "Published (Table 6)" = published
+  ) |>
+  knitr::kable(caption = "Day 14 / day 1 accumulation ratios.")
+```
+
+```{r nca-assertions}
+pct_single <- function(param, trt) {
+  sim_med <- median(
+    as.data.frame(nca_single)$PPORRES[
+      as.data.frame(nca_single)$PPTESTCD == param &
+        as.data.frame(nca_single)$treatment == trt
+    ],
+    na.rm = TRUE
+  )
+  ref <- published_single[[param]][published_single$treatment == trt]
+  100 * (sim_med - ref) / ref
+}
+# Structural gate: dose / (CL/F) sets AUC0-inf and the day 14 AUC0-tau, so a
+# mistranscribed clearance or a mg -> ng/mL slip moves these by far more than
+# 15%. Cmax depends on Ka, the lag and V2/F, all of which are imprecise in
+# the source (V2/F carries 111% IIV), so it is held to the 20% tolerance of
+# the comparison tables.
+stopifnot(
+  all(abs(sapply(
+    c("5 mg single", "15 mg single", "25 mg single"),
+    function(t) pct_single("aucinf.obs", t)
+  )) < 15),
+  all(abs(cmp_repeat$pct_diff[cmp_repeat$PPTESTCD == "auclast" &
+    cmp_repeat$interval == "Day 14"]) < 15)
+)
+```
+
+The model reproduces the published single-dose AUC0-inf and the day 14
+AUC0-tau within about 10% at every dose: apparent clearance (3.69 L/h) gives
+AUC = dose / (CL/F) of 1355, 4065 and 6775 h*ng/mL for 5, 15 and 25 mg,
+against the observed geometric means of 1404.5, 3796.1 and 6557.8
+h*ng/mL. Rows flagged with a star above are discussed in the next section.
+
+# Assumptions and deviations
+
+- **The bacterial-growth / EBA layer is not packaged.** Table 10 lists the
+  fixed parameters of the two-state disease model (net growth rates
+  `knetF = 0.0272 1/h` and `knetS = 0.00068 1/h`, carrying capacity 6.2 log10
+  CFU, inoculum 2 log10 CFU) and the mouse-derived drug effects
+  (`Emax-F = 0.052 1/h`, `Emax-S = 0.0037 1/h`, `EC50-F = 0.0147 mg/L`,
+  `EC50-S = 0.03 mg/L`), but the paper does not print the model's equations
+  and refers to a conference presentation for them (Muliaditan and
+  Della Pasqua, PAGE 26 (2017) Abstr 7272). The equations in that
+  presentation (logistic growth of each population towards a shared carrying
+  capacity, density-dependent transfer `kFS = knetF (F + S) / BMAX` and
+  `kSF = knetS (F + S) / BMAX`, and an Emax kill term on each population)
+  combined with the Table 10 values give an EBA0-14 of about 0.024-0.034
+  log10 CFU/day for 5-25 mg once daily, against the 0.086-0.098 the paper
+  reports in Figure 3. The maintainers checked the readings they could
+  identify: instantaneous plasma concentration or the steady-state average
+  concentration as the driver, any fast-growing fraction at the start of
+  treatment, any time from infection to treatment, and natural-log rather than
+  log10 counts. None reproduces both the level and the flat dose-response of
+  Figure 3, because with `Emax-S = 0.0037 1/h` the slow-growing population
+  cannot fall by more than about 0.04 log10 CFU/day. The human scaling of the
+  disease model ("ratio between F and S M. tuberculosis populations and
+  baseline CFU levels") is not reported, so the layer is held until the
+  authors can say how the Figure 3 simulation was set up.
+- **IIV read as %CV.** The Table 10 random-effect rows ("IIV CL/F" 16.1,
+  "IIV V2/F" 111, "IIV Q/F" 27.3, "IIV V3/F" 23.3) carry no unit and an
+  undefined footnote marker. They are read as percent coefficients of
+  variation of log-normal distributions and converted with
+  omega^2 = log(1 + CV^2), consistent with the Results text ("Interindividual
+  variability ... was typically <30%, except for Ka (77 to 101%)"). If the
+  table instead reports sqrt(omega^2) x 100, the V2/F variance would be 1.23
+  rather than 0.80; the other three change by less than 3%.
+- **No IIV on Ka or lag time.** The Results text says that the interim
+  dose-escalation models estimated IIV on up to four parameters including Ka;
+  the final model in Table 10 has IIV on CL/F, V2/F, Q/F and V3/F only, and
+  that is what is packaged.
+- **Interim dose-escalation models are not packaged.** Table 9 reports
+  clinical trial simulations from fit-for-purpose models refitted after each
+  cohort; their parameters are not printed.
+- **Food.** The 5 mg fed and fasted exposures did not differ (Table 5,
+  AUC0-inf ratio 0.94, 90% CI 0.71-1.26), and the model has no food effect.
+- **NCA comparison.** Simulated values are medians of the individual
+  predictions (no residual error) with concentrations below 10 ng/mL removed;
+  the published values are geometric means (Cmax, AUC) or arithmetic means
+  (t1/2, Tmax) of six to eight subjects. Single-dose AUC0-t in the paper
+  depends on how long each subject stayed above the limit of quantification
+  and on the extension of sampling from 72 to 144 h at the higher doses
+  ("could be attributed partly to extended PK sampling for higher doses");
+  the simulation samples every subject to 144 h, so AUC0-t differences are
+  expected and are not used as a gate.
+- **Tmax and half-life.** Tmax is a discrete-grid statistic: the simulated
+  median lands on the 0.75 h sampling node while the published median is
+  1.1 h (single dose) or 0.8 h (repeat), one grid step away. The reported
+  single-dose half-life ranges from 28.4 to 49.9 h across the three doses
+  despite a shared disposition, reflecting how much terminal data each small
+  cohort retained above the limit of quantification; the model's terminal
+  half-life (about 33-35 h) sits inside that band. Neither is used as a
+  structural gate.
+- **Errata.** Europe PMC lists no correction notice for this article as of
+  2026-12-25.

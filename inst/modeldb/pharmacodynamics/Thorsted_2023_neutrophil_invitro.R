@@ -39,6 +39,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
     dosing = "CFU/mL (bacterial inoculum); cells/mL (neutrophils)",
     concentration = "log10 CFU/mL (observations); CFU/mL and cells/mL (states)"
   )
+  dosing <- c("neut_tube", "bact_lag", "bact_phagocytosed", "bact_susceptible")
 
   covariateData <- list()
 
@@ -58,6 +59,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
     "log_cfu_extracellular",
     "log_cfu_intracellular"
   )
+  paper_specific_parameters <- c("lklag")
 
   compartmentData <- list(
     neut_tube = list(
@@ -111,7 +113,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
 
   ini({
     # ---- Bacterial dynamics, in vitro (Table 2, Final model) ---------------
-    lkgrowth <- log(1.84); label("Bacterial first-order growth rate constant, in vitro (1/h)") # Table 2: kgrowth (in vitro) = 1.84 1/h, RSE 15%
+    lkgrow <- log(1.84); label("Bacterial first-order growth rate constant, in vitro (1/h)") # Table 2: kgrowth (in vitro) = 1.84 1/h, RSE 15%
     lkdeath <- fixed(log(0.179)); label("Bacterial first-order natural death rate constant (1/h)") # Table 2: kdeath = 0.179 1/h, Fixed (from Nielsen 2007)
     lklag <- log(0.290); label("Bacterial first-order growth-lag rate constant, L to S (1/h)") # Table 2: klag = 0.290 1/h, RSE 40%
     lbmax <- fixed(log(2.5e9)); label("Maximum system bacterial capacity (CFU/mL)") # Table 2: Bmax = 2.5 x 10^9 CFU/mL, Fixed (highest digitized CFU)
@@ -133,12 +135,12 @@ Thorsted_2023_neutrophil_invitro <- function() {
     # LOCA 1, 2 and 3). nlmixr2 needs one residual parameter per endpoint, so
     # the single estimate is carried three times with the same value.
     addSd_log_cfu <- 0.279; label("Additive residual SD on log10 total viable in vitro CFU (log10 CFU/mL)") # Table 2: ERR (in vitro CFU) = 0.279, RSE 8.0%
-    addSd_log_cfu_extracellular <- 0.279; label("Additive residual SD on log10 extracellular in vitro CFU (log10 CFU/mL; same estimate as addSd_log_cfu)") # Table 2: ERR (in vitro CFU) = 0.279, single shared SIGMA
-    addSd_log_cfu_intracellular <- 0.279; label("Additive residual SD on log10 intracellular in vitro CFU (log10 CFU/mL; same estimate as addSd_log_cfu)") # Table 2: ERR (in vitro CFU) = 0.279, single shared SIGMA
+    addSd_log_cfu_extracellular <- 0.279; label("Additive residual SD on log10 extracellular in vitro CFU; same estimate as addSd_log_cfu (log10 CFU/mL)") # Table 2: ERR (in vitro CFU) = 0.279, single shared SIGMA
+    addSd_log_cfu_intracellular <- 0.279; label("Additive residual SD on log10 intracellular in vitro CFU; same estimate as addSd_log_cfu (log10 CFU/mL)") # Table 2: ERR (in vitro CFU) = 0.279, single shared SIGMA
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     klag <- exp(lklag)
     bmax <- exp(lbmax)

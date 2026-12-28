@@ -101,19 +101,19 @@ Willemin_2024_interleukin6_cyp_pbpk <- function() {
     # All ten constants are fixed inputs, not estimates: they are in vitro
     # potencies carried over from Dickmann 2011 and Jiang 2016.
     # -----------------------------------------------------------------------
-    emax_1a2 <- fixed(0.34); label("Maximal fractional change in CYP1A2 synthesis rate (unitless; net INDUCTION)")  # Table 1: Indmax 1.34, so emax = 1.34 - 1 = 0.34; Jiang 2016, to account for the net induction observed with caffeine; CV = 30 percent
+    emax_1a2 <- fixed(0.34); label("Maximal fractional change in CYP1A2 synthesis rate; net INDUCTION (unitless)")  # Table 1: Indmax 1.34, so emax = 1.34 - 1 = 0.34; Jiang 2016, to account for the net induction observed with caffeine; CV = 30 percent
     ec50_1a2 <- fixed(8); label("IL-6 concentration producing half-maximal CYP1A2 induction (pg/mL)")  # Table 1: IndC50 3.81e-7 uM, which the table itself states "Corresponds to 8 pg/mL"; Jiang 2016; CV = 30 percent
     kdeg_1a2 <- fixed(0.0151); label("Hepatic CYP1A2 degradation rate constant (1/h)")  # NOT REPORTED by Willemin; back-solved from the Table 3 CYP1A2 activity extrema (118 and 128 percent) -- see vignette Errata. Implies a turnover half-life of 45.9 h
 
-    emax_2c9 <- fixed(-0.947); label("Maximal fractional change in CYP2C9 synthesis rate (unitless; SUPPRESSION)")  # Table 1: Indmax 0.053, so emax = 0.053 - 1 = -0.947; Dickmann 2011; CV = 30 percent
+    emax_2c9 <- fixed(-0.947); label("Maximal fractional change in CYP2C9 synthesis rate; SUPPRESSION (unitless)")  # Table 1: Indmax 0.053, so emax = 0.053 - 1 = -0.947; Dickmann 2011; CV = 30 percent
     ec50_2c9 <- fixed(121); label("IL-6 concentration producing half-maximal CYP2C9 suppression (pg/mL)")  # Table 1: IndC50 5.76e-6 uM, which the table itself states "Corresponds to 121 pg/mL"; Dickmann 2011; CV = 30 percent
     kdeg_2c9 <- fixed(0.0059); label("Hepatic CYP2C9 degradation rate constant (1/h)")  # NOT REPORTED by Willemin; back-solved from the Table 3 CYP2C9 activity minima (95 and 77 percent) -- see vignette Errata. Implies a turnover half-life of 116.5 h
 
-    emax_2c19 <- fixed(-0.786); label("Maximal fractional change in CYP2C19 synthesis rate (unitless; SUPPRESSION)")  # Table 1: Indmax 0.214, so emax = 0.214 - 1 = -0.786; Dickmann 2011; CV set to 50 percent to account for the variability observed by Jiang 2016
+    emax_2c19 <- fixed(-0.786); label("Maximal fractional change in CYP2C19 synthesis rate; SUPPRESSION (unitless)")  # Table 1: Indmax 0.214, so emax = 0.214 - 1 = -0.786; Dickmann 2011; CV set to 50 percent to account for the variability observed by Jiang 2016
     ec50_2c19 <- fixed(71.3); label("IL-6 concentration producing half-maximal CYP2C19 suppression (pg/mL)")  # Table 1: IndC50 3.40e-6 uM, which the table itself states "Corresponds to 71.3 pg/mL"; Dickmann 2011; CV set to 50 percent
     kdeg_2c19 <- fixed(0.0233); label("Hepatic CYP2C19 degradation rate constant (1/h)")  # NOT REPORTED by Willemin; back-solved from the Table 3 CYP2C19 activity minima (87 and 56 percent) -- see vignette Errata. Implies a turnover half-life of 29.7 h
 
-    emax_3a4 <- fixed(-0.76); label("Maximal fractional change in CYP3A4 synthesis rate (unitless; SUPPRESSION)")  # Table 1: Indmax 0.24, so emax = 0.24 - 1 = -0.76; Dickmann 2011; CV set to 50 percent to account for the variability observed by Jiang 2016
+    emax_3a4 <- fixed(-0.76); label("Maximal fractional change in CYP3A4 synthesis rate; SUPPRESSION (unitless)")  # Table 1: Indmax 0.24, so emax = 0.24 - 1 = -0.76; Dickmann 2011; CV set to 50 percent to account for the variability observed by Jiang 2016
     ec50_3a4 <- fixed(73.2); label("IL-6 concentration producing half-maximal CYP3A4 suppression (pg/mL)")  # Table 1: IndC50 3.48e-6 uM, which the table itself states "Corresponds to 73.2 pg/mL"; Dickmann 2011; CV set to 50 percent
     kdeg_3a4 <- fixed(0.0153); label("Hepatic CYP3A4 degradation rate constant (1/h)")  # NOT REPORTED by Willemin; back-solved from the Table 3 CYP3A4 activity minima (89 and 63 percent) -- see vignette Errata. Implies a turnover half-life of 45.4 h
 
@@ -123,7 +123,7 @@ Willemin_2024_interleukin6_cyp_pbpk <- function() {
     # and a separate compartment because the two enzymes drive different
     # victim drugs (midazolam/simvastatin vs cyclosporine) and a user may want
     # to break the assumption.
-    emax_3a5 <- fixed(-0.76); label("Maximal fractional change in CYP3A5 synthesis rate (unitless; SUPPRESSION)")  # Table 1: Indmax 0.24, "Same as CYP3A4 (Machavaram et al. 2019)"; CV set to 50 percent
+    emax_3a5 <- fixed(-0.76); label("Maximal fractional change in CYP3A5 synthesis rate; SUPPRESSION (unitless)")  # Table 1: Indmax 0.24, "Same as CYP3A4 (Machavaram et al. 2019)"; CV set to 50 percent
     ec50_3a5 <- fixed(73.2); label("IL-6 concentration producing half-maximal CYP3A5 suppression (pg/mL)")  # Table 1: IndC50 3.48e-6 uM = 73.2 pg/mL, "Same as CYP3A4 (Machavaram et al. 2019)"; CV set to 50 percent
     kdeg_3a5 <- fixed(0.0153); label("Hepatic CYP3A5 degradation rate constant (1/h)")  # NOT REPORTED by Willemin; back-solved from the Table 3 CYP3A5 activity minima (89 and 63 percent), which are identical to CYP3A4 -- see vignette Errata. Implies a turnover half-life of 45.4 h
 
@@ -147,7 +147,7 @@ Willemin_2024_interleukin6_cyp_pbpk <- function() {
     # population model, and reports no residual error model for IL-6. Fixed
     # to zero rather than invented; see the vignette Errata.
     # -----------------------------------------------------------------------
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")  # not reported: the source performs simulation only
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")  # not reported: the source performs simulation only
   })
 
   model({

@@ -111,7 +111,7 @@ Fratoni_2023_funobactam_mouse <- function() {
     # as naive-pooled means in Phoenix WinNonlin and the paper reports no
     # error model. Fixed at zero; see the vignette Errata.
     propSd <- fixed(0)
-    label("Proportional residual error on total plasma concentration (fraction; ZERO - not reported in source)")
+    label("Proportional residual error on total plasma concentration; ZERO - not reported in source (fraction)")
   })
 
   model({

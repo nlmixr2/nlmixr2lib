@@ -3,6 +3,7 @@ Lindemalm_2005_cladribine <- function() {
   reference <- "Lindemalm S, Savic RM, Karlsson MO, Juliusson G, Liliemark J, Albertioni F. Application of population pharmacokinetics to cladribine. BMC Pharmacol. 2005;5:4. doi:10.1186/1471-2210-5-4. PMID: 15757511; PMCID: PMC1079880."
   vignette <- "Lindemalm_2005_cladribine"
   units <- list(time = "h", dosing = "mg", concentration = "nmol/L")
+  dosing <- c("depot_oral", "central", "depot_sc")
 
   compartmentData <- list(
     depot_oral = list(analyte = "cladribine", units = "mg", specimen = "administration site", verified = TRUE),
@@ -118,9 +119,9 @@ Lindemalm_2005_cladribine <- function() {
 
     # Residual error: proportional, separate per route (Table 3, footnote 2),
     # with IIV on the residual magnitude (Table 3 footnote 3; Methods ref 19)
-    propSdIv <- 0.191; label("Proportional residual error after IV infusion (fraction)") # Table 3 Residual error, Infusion 0.191 (RSE 8.2%)
-    propSdOral <- 0.232; label("Proportional residual error after oral dosing (fraction)") # Table 3 Residual error, Oral 0.232 (RSE 9.8%)
-    propSdSc <- 0.162; label("Proportional residual error after SC injection (fraction)") # Table 3 Residual error, Subcutaneous 0.162 (RSE 8.8%)
+    propSd_Cc_iv <- 0.191; label("Proportional residual error after IV infusion (fraction)") # Table 3 Residual error, Infusion 0.191 (RSE 8.2%)
+    propSd_Cc_oral <- 0.232; label("Proportional residual error after oral dosing (fraction)") # Table 3 Residual error, Oral 0.232 (RSE 9.8%)
+    propSd_Cc_sc <- 0.162; label("Proportional residual error after SC injection (fraction)") # Table 3 Residual error, Subcutaneous 0.162 (RSE 8.8%)
     etapropSd ~ log(1 + 0.24^2) # Table 3 IIV in residual variability 24% (RSE 28%)
   })
 
@@ -155,7 +156,7 @@ Lindemalm_2005_cladribine <- function() {
     # g/mol) -> nmol/L, the unit of the paper's assay and figures.
     Cc <- central / vc * 1e6 / 285.69
 
-    propSdRoute <- ROUTE_ORAL * propSdOral + (1 - ROUTE_ORAL) * (ROUTE_IV * propSdIv + (1 - ROUTE_IV) * propSdSc)
+    propSdRoute <- ROUTE_ORAL * propSd_Cc_oral + (1 - ROUTE_ORAL) * (ROUTE_IV * propSd_Cc_iv + (1 - ROUTE_IV) * propSd_Cc_sc)
     propSdi <- propSdRoute * exp(etapropSd)
     Cc ~ prop(propSdi)
   })

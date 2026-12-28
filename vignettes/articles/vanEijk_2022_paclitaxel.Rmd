@@ -74,7 +74,7 @@ re-estimating it.
 | `lclint` | 746 L/h | Table 1, CL int0 |
 | `limax` | 570 L/h | Table 1, I max |
 | `lki` | 375 ng/mL | Table 1, KI |
-| `qh`, `vh`, `fu` | 80 L/h, 1 L, 0.13 (fixed) | Methods, Pharmacokinetic model (refs 31-33) |
+| `q_liver`, `v_liver`, `fu` | 80 L/h, 1 L, 0.13 (fixed) | Methods, Pharmacokinetic model (refs 31-33) |
 | `lvc`, `lq`, `lvp` | 128 L, 33.4 L/h, 375 L | Table 1 |
 | `lrbase` | 43.8 ng/mL/10^6 platelets | Table 2, E BASE |
 | `lkout` = log(1/Turnover) | Turnover 233 h (fixed) | Table 2; Results (platelet survival 9.7 days) |
@@ -88,7 +88,7 @@ re-estimating it.
 | ritonavir BSV and within-subject etas | 12.8-93.5 CV% | Yu 2020 Table 2 |
 | `propSd`, `propSd_tsp1`, `propSd_rtv` | 0.258, 0.138, 0.352 | Table 1, Table 2, Yu 2020 Table 2 |
 | `clint <- clint0 - imax * Cc_rtv / (ki + Cc_rtv)` | | Eq. 1 |
-| `eh <- clint * fu / (qh + clint * fu)`, F_H = 1 - E_H | | Eqs. 2-3; Fig. 1 flows |
+| `eh <- clint * fu / (q_liver + clint * fu)`, F_H = 1 - E_H | | Eqs. 2-3; Fig. 1 flows |
 | Weibull `ka(t)` | | Eq. 9 |
 | ritonavir inverse Gaussian input | | Yu 2020 Eq. 3 |
 | `d/dt(tsp1) <- kin - kout * tsp1`, `kin <- kin0 * (1 + Cc / (ec50 + Cc))` | | Eqs. 4-6 |
@@ -468,13 +468,14 @@ stopifnot(abs(ratio / (0.97 / 0.46) - 1) < 0.25)
 * **Occasions.** "Each dose administration was considered an occasion", and
   in the analysis data no subject had more than two PK occasions. Two
   occasion slots are therefore encoded through `OCC` (1 or 2; any other value
-  switches the occasion etas off). This is used for the paclitaxel BOV on
-  rF and for the Yu 2020 within-subject variability on the ritonavir MAT and
-  absorption-time dispersion. rxode2 has no native occasion level, so these
-  etas are multiplexed with indicators. rxode2 therefore warns that they are
-  not mu-referenced. This only affects the speed of a future estimation run
-  and does not change simulation. For multi-week stochastic simulations, draw
-  a new occasion eta per dose (supply the eta columns on the dose rows).
+  switches the occasion etas off). This is used for the paclitaxel BOV on rF
+  and for the Yu 2020 within-subject variability on the ritonavir MAT and
+  absorption-time dispersion. rxode2's `| occ` level shares one draw per
+  occasion when no subject has two or more occasions, so these etas are
+  multiplexed with indicators. rxode2 therefore warns that they are not
+  mu-referenced. This only affects the speed of a future estimation run and
+  does not change simulation. For multi-week stochastic simulations, draw a
+  new occasion eta per dose (supply the eta columns on the dose rows).
   Otherwise doses beyond the second share the occasion-1 and occasion-2
   draws.
 * **Ritonavir variability.** van Eijk 2022 fitted paclitaxel on each

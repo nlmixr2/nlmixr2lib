@@ -81,10 +81,10 @@ Bulitta_2010_ceftazidime <- function() {
     # (Table 4 row 5; the three volumes in Table 3 share a single
     # estimated scale factor). On the DIS_HEALTHY orientation the
     # log-effects are the inverse: e_healthy_<param> = log(1 / FCYF).
-    e_healthy_cl  <- log(1 / 1.17); label("Log effect of DIS_HEALTHY on total CL (= log(1 / FCYFCL))")                 # Bulitta 2010 Table 4 FFM allometric row, FCYFCL = 1.17
-    e_healthy_vc  <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V1 (= log(1 / FCYFVSS))")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
-    e_healthy_vp  <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V2 (= log(1 / FCYFVSS))")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
-    e_healthy_vp2 <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V3 (= log(1 / FCYFVSS))")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
+    e_healthy_cl  <- log(1 / 1.17); label("Log effect of DIS_HEALTHY on total CL; = log(1 / FCYFCL) (unitless)")                 # Bulitta 2010 Table 4 FFM allometric row, FCYFCL = 1.17
+    e_healthy_vc  <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V1; = log(1 / FCYFVSS) (unitless)")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
+    e_healthy_vp  <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V2; = log(1 / FCYFVSS) (unitless)")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
+    e_healthy_vp2 <- log(1 / 1.01); label("Log effect of DIS_HEALTHY on V3; = log(1 / FCYFVSS) (unitless)")                      # Bulitta 2010 Table 4 FFM allometric row, FCYFVSS = 1.01
 
     # Between-subject variability (Bulitta 2010 Table 3 NONMEM column).
     # The published apparent CV%s describe an exponential-IIV model; the

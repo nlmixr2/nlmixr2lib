@@ -98,7 +98,7 @@ Gupta_2006_peginterferon_alfa_2b <- function() {
     lcl <- log(44.1)               # Gupta 2006 Table 3: theta_CL0 = 44.1 L/day at CLcr = 120 mL/min
     label("Typical baseline (maximal) apparent clearance CL0 at CLcr 120 mL/min (L/day)")
     lcl_t50 <- log(23.8 * 28)         # Gupta 2006 Table 3: theta_T50 = 23.8 reported in units of 28 days -> 666.4 days
-    label("Typical time at which apparent clearance has declined to half of CL0, T50 (days)")
+    label("Typical time at which apparent clearance has declined to half of CL0, T50 (day)")
     lvc <- log(149)                # Gupta 2006 Table 3: V = 149 L
     label("Typical apparent central volume V (L)")
     lka <- fixed(log(1.9))         # Gupta 2006 Table 3: Ka = 1.9 /day, FIXED at mean of Phase I CHC data (refs 9-10)

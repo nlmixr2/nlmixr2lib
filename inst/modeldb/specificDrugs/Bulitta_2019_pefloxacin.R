@@ -9,6 +9,7 @@ Bulitta_2019_pefloxacin <- function() {
   )
   vignette <- "Bulitta_2019_pefloxacin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "pefloxacin", units = "mg", specimen = "administration site", verified = TRUE),
@@ -129,7 +130,7 @@ Bulitta_2019_pefloxacin <- function() {
     label("Central volume of distribution V1 (L)") # Table 3, row 'Volume of distribution for central compartment', healthy: 40.8 L (SE 12.9%)
     lvp <- log(65.4)
     label("Peripheral volume of distribution V2 (L)") # Table 3, row 'Volume of distribution for peripheral compartment', healthy: 65.4 L (SE 5%)
-    lcl_nonren <- log(8.56)
+    lcl_nonrenal <- log(8.56)
     label("Non-renal clearance CL_NR (L/h)") # Table 3, row 'Non-renal clearance', healthy: 8.56 L/h (SE 7.70%)
     lcl_renal <- log(0.705)
     label("Renal clearance CL_R (L/h)") # Table 3, row 'Renal clearance', healthy: 0.705 L/h (SE 6.50%)
@@ -139,7 +140,7 @@ Bulitta_2019_pefloxacin <- function() {
     # ---- Saturable intestinal exsorption (Bulitta 2019 eq. 4) --------------
     # CLEX = VmaxEX / (KmEX + C1) with VmaxEX = CLGUT * KmEX, i.e.
     # CLEX = CLGUT * KmEX / (KmEX + C1) as coded in Figure S3 line 21.
-    lclgut <- fixed(log(66))
+    lcl_gut_exsorption <- fixed(log(66))
     label("Maximum exsorption clearance CL_GUT, set to blood flow to gut (L/h)") # Table 3, row 'Gut clearance for enterohepatic circulation': 66 L/h (fixed); Results 'Population Pharmacokinetic Modeling' explains the fixing to gut blood flow
     lkm <- log(1.44)
     label("Plasma concentration at half-maximal exsorption clearance Km_EX (mg/L)") # Table 3, row 'Plasma concentration associated with half-maximal CL GUT': 1.44 mg/L (SE 12.0%)
@@ -150,20 +151,20 @@ Bulitta_2019_pefloxacin <- function() {
     # individual subject estimates for each group. The logit values below are
     # log(fm / (1 - fm)) of those medians.
     logitfm_norflox <- -1.557539
-    label("Logit of the non-renal clearance fraction forming norfloxacin, healthy volunteers (logit scale, unitless)") # Table 3, row 'Norfloxacin / Formation fraction', healthy: fm_NOR = 0.174; logit(0.174) = -1.5575
+    label("Logit of the non-renal clearance fraction forming norfloxacin, healthy volunteers (unitless)") # Table 3, row 'Norfloxacin / Formation fraction', healthy: fm_NOR = 0.174; logit(0.174) = -1.5575
     logitfm_norflox_cf <- -1.380056
-    label("Logit of the non-renal clearance fraction forming norfloxacin, patients with CF (logit scale, unitless)") # Table 3, row 'Norfloxacin / Formation fraction', CF: fm_NOR = 0.201; logit(0.201) = -1.3801
+    label("Logit of the non-renal clearance fraction forming norfloxacin, patients with CF (unitless)") # Table 3, row 'Norfloxacin / Formation fraction', CF: fm_NOR = 0.201; logit(0.201) = -1.3801
     logitfm_noxpeflox <- -1.529957
-    label("Logit of the non-renal clearance fraction forming pefloxacin N-oxide, healthy volunteers (logit scale, unitless)") # Table 3, row 'Pefloxacin N-oxide / Formation fraction', healthy: fm_NOX = 0.178; logit(0.178) = -1.5300
+    label("Logit of the non-renal clearance fraction forming pefloxacin N-oxide, healthy volunteers (unitless)") # Table 3, row 'Pefloxacin N-oxide / Formation fraction', healthy: fm_NOX = 0.178; logit(0.178) = -1.5300
     logitfm_noxpeflox_cf <- -1.130873
-    label("Logit of the non-renal clearance fraction forming pefloxacin N-oxide, patients with CF (logit scale, unitless)") # Table 3, row 'Pefloxacin N-oxide / Formation fraction', CF: fm_NOX = 0.244; logit(0.244) = -1.1309
+    label("Logit of the non-renal clearance fraction forming pefloxacin N-oxide, patients with CF (unitless)") # Table 3, row 'Pefloxacin N-oxide / Formation fraction', CF: fm_NOX = 0.244; logit(0.244) = -1.1309
 
     # ---- Disease-state scale factors (Bulitta 2019 Table 4, FFM-allometric row)
     fcyf_clr <- 1.53
     label("CF / healthy ratio on renal clearance (unitless)") # Table 4, 'FFM allometric' row, F_CYF,CLR = 1.53 (SE 12.5%); Table S1 bootstrap median 1.53 (95% CI 1.21-1.78)
     fcyf_clnr <- 0.861
     label("CF / healthy ratio on non-renal clearance (unitless)") # Table 4, 'FFM allometric' row, F_CYF,CLNR = 0.861 (SE 12.3%); Table S1 bootstrap median 0.850 (95% CI 0.694-1.07)
-    fcyf_vss <- 0.916
+    f_cystic_fibrosis_vss <- 0.916
     label("CF / healthy ratio on both volumes of distribution (unitless)") # Table 4, 'FFM allometric' row, F_CYF,VSS = 0.916 (SE 14.7%); Table S1 bootstrap median 0.931 (95% CI 0.739-1.15)
 
     # ---- Allometric scaling by fat-free mass (Bulitta 2019 eqs. 9 and 10) --
@@ -201,7 +202,7 @@ Bulitta_2019_pefloxacin <- function() {
     etalkr_cf ~ 0.111556 # Table 3, 'Reabsorption half-life from intestine' CF BSV 0.334 -> 0.334^2
     etalvc ~ 0.189225 # Table 3, 'Volume of distribution for central compartment' BSV 0.435 -> 0.435^2 (shared)
     etalvp ~ 0.017161 # Table 3, 'Volume of distribution for peripheral compartment' BSV 0.131 -> 0.131^2 (shared)
-    etalcl_nonren ~ 0.056644 # Table 3, 'Non-renal clearance' BSV 0.238 -> 0.238^2 (shared)
+    etalcl_nonrenal ~ 0.056644 # Table 3, 'Non-renal clearance' BSV 0.238 -> 0.238^2 (shared)
     etalcl_renal ~ 0.028224 # Table 3, 'Renal clearance' BSV 0.168 -> 0.168^2 (shared)
     etalq ~ 1.4161 # Table 3, 'Distribution clearance' BSV 1.19 -> 1.19^2 (shared)
     etalkm ~ fixed(0.01) # Table 3, 'Plasma concentration associated with half-maximal CL GUT', BSV of 0.1 held constant by the authors -> 0.1^2
@@ -245,11 +246,11 @@ Bulitta_2019_pefloxacin <- function() {
 
     # ---- Individual disposition parameters (Figure S3 lines 79-84) ---------
     cl_renal <- exp(lcl_renal + etalcl_renal) * size_cl * fcyf_clr^DIS_CF
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * size_cl * fcyf_clnr^DIS_CF
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * size_cl * fcyf_clnr^DIS_CF
     q <- exp(lq + etalq) * size_cl
-    clgut <- exp(lclgut) * size_cl
-    vc <- exp(lvc + etalvc) * size_vc * fcyf_vss^DIS_CF
-    vp <- exp(lvp + etalvp) * size_vp * fcyf_vss^DIS_CF
+    cl_gut_exsorption <- exp(lcl_gut_exsorption) * size_cl
+    vc <- exp(lvc + etalvc) * size_vc * f_cystic_fibrosis_vss^DIS_CF
+    vp <- exp(lvp + etalvp) * size_vp * f_cystic_fibrosis_vss^DIS_CF
     km <- exp(lkm + etalkm)
 
     # ---- Metabolite formation fractions (Figure S3 lines 65-71) ------------
@@ -265,7 +266,7 @@ Bulitta_2019_pefloxacin <- function() {
     Cp <- peripheral1 / vp
 
     # ---- Saturable exsorption clearance into the gut lumen (eq. 4) ---------
-    cl_exs <- clgut * km / (km + Cc)
+    cl_exs <- cl_gut_exsorption * km / (km + Cc)
 
     # ---- ODE system (Bulitta 2019 eqs. 1-3, 5-8; Figure S3 lines 23-31) ----
     # The intravenous infusion enters `central` directly (the R(1) term of
@@ -274,14 +275,14 @@ Bulitta_2019_pefloxacin <- function() {
     # `gut_lumen` is a distribution site with no elimination arm of its own.
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot -
-      (cl_renal + cl_nonren + cl_exs) * Cc -
+      (cl_renal + cl_nonrenal + cl_exs) * Cc -
       q * (Cc - Cp) +
       kr * gut_lumen
     d/dt(peripheral1) <- q * (Cc - Cp)
     d/dt(gut_lumen) <- cl_exs * Cc - kr * gut_lumen
     d/dt(urine) <- cl_renal * Cc
-    d/dt(urine_norflox) <- fm_norflox * cl_nonren * Cc
-    d/dt(urine_noxpeflox) <- fm_noxpeflox * cl_nonren * Cc
+    d/dt(urine_norflox) <- fm_norflox * cl_nonrenal * Cc
+    d/dt(urine_noxpeflox) <- fm_noxpeflox * cl_nonrenal * Cc
 
     # Oral bioavailability and lag time act on the depot (Figure S3 line 63
     # BOLUSF(1) = FBIO, and lines 15-19 which withhold absorption until the

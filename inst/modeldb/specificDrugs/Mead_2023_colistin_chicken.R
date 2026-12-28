@@ -34,8 +34,8 @@ Mead_2023_colistin_chicken <- function() {
 
   ini({
     lka <- log(0.221); label("Crop-to-small-intestine transit rate constant ka (1/h)") # Table 1, ka = 0.221 1/h
-    lvc <- log(5.14); label("Apparent small-intestine content volume V (g intestinal content/kg BW)") # Table 1, V = 5.14 g intestinal content/kg BW
-    lcl <- log(29.1); label("Intestinal clearance (luminal outflow) Cl (g intestinal content/kg BW/h)") # Table 1, Cl = 29.1 g intestinal content/kg BW/h
+    lvc <- log(5.14); label("Apparent small-intestine content volume V; intestinal content, BW (g/kg)") # Table 1, V = 5.14 g intestinal content/kg BW
+    lcl <- log(29.1); label("Intestinal clearance (luminal outflow) Cl; intestinal content, BW (g/kg/h)") # Table 1, Cl = 29.1 g intestinal content/kg BW/h
     lfdepot <- fixed(log(1)); label("Fraction of the crop dose reaching the small intestine (unitless)") # Results Eq. 1 text, F = 100% for the gut compartment (no absorption)
 
     etalcl ~ 0.1519 # Table 1, Cl BSV 40.5% CV; omega^2 = log(1 + 0.405^2) per Methods CV equation

@@ -80,8 +80,8 @@ comment naming its origin. They are collected here for review.
 | `var(etalcl)` | 0.6084 = 0.780^2 | Table 3, "omega CL/F (% CV)" = 78.0 (57.5-98.5) |
 | `var(etalvc)` | 0.366025 = 0.605^2 | Table 3, "omega Vc/F (%CV)" = 60.5 (27.3-93.5) |
 | `cov(etalcl, etalvc)` | 0.358644 = 0.760 x 0.780 x 0.605 | Table 3, "rho CL/F-Vc/F" = 0.760 (0.403-1.12) |
-| `expSdHv` | 0.527 (0.444-0.610) | Table 3, "Proportional RUV (phase 1;CV)"; Equation 2 |
-| `expSdPat` | 0.875 (0.812-0.938) | Table 3, "Proportional RUV (phase 2;CV)"; Equation 2 |
+| `expSd_Cc_hv` | 0.527 (0.444-0.610) | Table 3, "Proportional RUV (phase 1;CV)"; Equation 2 |
+| `expSd_Cc_patient` | 0.875 (0.812-0.938) | Table 3, "Proportional RUV (phase 2;CV)"; Equation 2 |
 | Categorical covariate form `P * (1 + theta * COV)` | n/a | Equation 4 |
 | Continuous covariate form `P * (COV/COVref)^theta` | n/a | Equation 5 |
 | One-compartment ODE with first-order absorption | n/a | Base Model and Discussion; Equations 6-10 |

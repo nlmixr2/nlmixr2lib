@@ -72,7 +72,7 @@ Koele_2025_bedaquiline_QTcTBT <- function() {
     e_age_rbase <- 0.367
     label("Additive effect of age on the baseline QTcTBT, per year from 34 (ms/year)") # Table 2 'Effect of age (ms/year)' = 0.367 (RSE 26%); Text S1 THETA(5)
     e_auc_bedaquiline_m2_emax <- 0.783
-    label("Additive effect of M2 AUC0-24 on the QTcTBT increase, per mg*h/L from 10.54 (ms per mg*h/L)") # Table 2 'Effect of M2 exposure (ms/mg/L*h)' = 0.783 (RSE 30%); Text S1 THETA(4)
+    label("Additive effect of M2 AUC0-24 on the QTcTBT increase, per mg*h/L from 10.54 (ms/(mg*h/L))") # Table 2 'Effect of M2 exposure (ms/mg/L*h)' = 0.783 (RSE 30%); Text S1 THETA(4)
 
     # Text S1 $OMEGA BLOCK(2): variance 0.00162 (baseline, exponential) and
     # 0.481 (increase, TV * (1 + ETA)), covariance -0.0136. Table 2 prints
@@ -86,7 +86,7 @@ Koele_2025_bedaquiline_QTcTBT <- function() {
 
     addSd <- 8.775
     label("Additive residual error SD, per ECG timepoint (ms)") # Text S1 $SIGMA 77 -> sqrt(77) = 8.775; Table 2 'Additive error (ms)' = 8.77 (RSE 9.5%)
-    addSdRepl <- 4.919
+    addSd_repl <- 4.919
     label("Additive residual error SD, per ECG replicate (ms)") # Text S1 $SIGMA BLOCK(1) 24.2 -> sqrt(24.2) = 4.919; Table 2 'Replicate additive error (ms)' = 4.92 (RSE 13%)
   })
 
@@ -108,7 +108,7 @@ Koele_2025_bedaquiline_QTcTBT <- function() {
     # epsilons are independent, so a single reading has this marginal SD.
     # NONMEM shares ERR(1) across the triplicate readings of one timepoint
     # (L2 data item); that within-timepoint correlation is not represented.
-    sd_qtc <- sqrt((addSd * exp(eta_re_add))^2 + (addSdRepl * exp(eta_re_repl))^2)
+    sd_qtc <- sqrt((addSd * exp(eta_re_add))^2 + (addSd_repl * exp(eta_re_repl))^2)
     QTcTBT ~ add(sd_qtc)
   })
 }

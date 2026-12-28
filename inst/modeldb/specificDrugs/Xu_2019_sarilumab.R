@@ -48,7 +48,7 @@ Xu_2019_sarilumab <- function() {
     ),
     ALBR = list(
       description = "Serum albumin normalized to the laboratory upper limit of normal",
-      units = "(unitless ratio)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = "Applied as (ALBR / 0.78)^e_albr_vmax on Vmax. Reference 0.78 corresponds to a median serum albumin of 38 g/L at a typical ULN of ~48.7 g/L per Xu 2019 final-model narrative.",

@@ -116,19 +116,19 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
   ini({
     # ---- Disposition (Supplementary Table S3) --------------------------------
     lcl <- log(1.98)
-    label("Apparent clearance of aripiprazole (CL/F, L/h)")
+    label("Apparent clearance of aripiprazole; CL/F (L/h)")
     # Supplementary Table S3 row 'CL/F (L/h)' = 1.98 (%RSE 2.54; 95% CI 1.88, 2.07)
 
     lvc <- log(327)
-    label("Apparent central volume of distribution at 70 kg (VC/F, L)")
+    label("Apparent central volume of distribution at 70 kg; VC/F (L)")
     # Supplementary Table S3 row 'VC/F (L)' = 327 (%RSE 4.51; 95% CI 298, 356)
 
     lvp <- log(1720)
-    label("Apparent peripheral volume of distribution (VP/F, L)")
+    label("Apparent peripheral volume of distribution; VP/F (L)")
     # Supplementary Table S3 row 'VP/F (L)' = 1720 (%RSE 13.9; 95% CI 1251, 2188)
 
     lq <- log(0.102)
-    label("Apparent inter-compartmental clearance (Q/F, L/h)")
+    label("Apparent inter-compartmental clearance; Q/F (L/h)")
     # Supplementary Table S3 row 'Q/F (L/h)' = 0.102 (%RSE 10.9; 95% CI 0.080, 0.124)
 
     # ---- Oral aripiprazole input ---------------------------------------------
@@ -137,31 +137,31 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
     # Supplementary Table S3 row 'Ka PO ARI (h-1)' = 0.47 (%RSE 14.2; 95% CI 0.339, 0.601)
 
     lfdepot <- fixed(log(1))
-    label("Bioavailability of oral aripiprazole, the reference route (FPO, unitless)")
+    label("Bioavailability of oral aripiprazole, the reference route; FPO (unitless)")
     # Supplementary Table S3 row 'FPO ARI' = 1, footnote 'a' 'Fixed at 1.00'. Online
     # Resource 2 adds that its inter-individual variability was also fixed to zero,
     # so no eta is carried on this parameter.
 
     # ---- Aripiprazole lauroxil (AL) intramuscular input -----------------------
     ld1 <- log(934)
-    label("Duration of the zero-order aripiprazole input after an intramuscular aripiprazole lauroxil injection (D AL, h)")
+    label("Duration of the zero-order aripiprazole input after an intramuscular aripiprazole lauroxil injection; D AL (h)")
     # Supplementary Table S3 row 'D AL (h)' = 934 (%RSE 3.86; 95% CI 864, 1005);
     # 934 h = 38.9 days.
 
     ltlag <- log(106)
-    label("Lag time before aripiprazole appears in the central compartment after an intramuscular aripiprazole lauroxil injection (ALAG AL, h)")
+    label("Lag time before aripiprazole appears in the central compartment after an intramuscular aripiprazole lauroxil injection; ALAG AL (h)")
     # Supplementary Table S3 row 'ALAG AL (h)' = 106 (%RSE 7.85; 95% CI 89.4, 122);
     # 106 h = 4.4 days.
 
     lfdepot_im <- fixed(log(0.571))
-    label("Bioavailability of intramuscular aripiprazole lauroxil relative to oral aripiprazole (FIM AL, unitless)")
+    label("Bioavailability of intramuscular aripiprazole lauroxil relative to oral aripiprazole; FIM AL (unitless)")
     # Supplementary Table S3 row 'FIM AL' = 0.571, footnote 'b' 'Fixed at 57.1% from
     # previous analysis'; that analysis is Hard 2017 CNS Drugs, whose Supplemental
     # Table 7 estimated FIM = 0.571 (95% CI 0.542, 0.599).
 
     # ---- ALNCD intramuscular input: double Weibull dissolution ----------------
     lfdepot_ncd <- log(1.12)
-    label("Bioavailability of the intramuscular nanocrystal dispersion relative to intramuscular aripiprazole lauroxil (FIM ALNCD, unitless)")
+    label("Bioavailability of the intramuscular nanocrystal dispersion relative to intramuscular aripiprazole lauroxil; FIM ALNCD (unitless)")
     # Supplementary Table S3 row 'FIM ALNCD' = 1.12 (%RSE 3.56; 95% CI 1.04, 1.20),
     # footnote 'c' 'ALNCD F estimated relative to AL'. Multiplying by FIM AL gives the
     # bioavailability relative to oral that the table reports on the next row as 0.638
@@ -169,25 +169,25 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
     # used in calculation than presented'.
 
     lwa1 <- log(596)
-    label("Scale of the slow-dissolving Weibull for the nanocrystal dispersion (MDT1, h)")
+    label("Scale of the slow-dissolving Weibull for the nanocrystal dispersion; MDT1 (h)")
     # Supplementary Table S3 row 'MDT1 (h)' = 596 (%RSE 3.29; 95% CI 557, 634);
     # 596 h = 24.8 days.
 
     wb1 <- 2.2
-    label("Shape of the slow-dissolving Weibull for the nanocrystal dispersion (GAM1, unitless)")
+    label("Shape of the slow-dissolving Weibull for the nanocrystal dispersion; GAM1 (unitless)")
     # Supplementary Table S3 row 'GAM1' = 2.2 (%RSE 2.85; 95% CI 2.08, 2.32)
 
     lwa2 <- log(76.7)
-    label("Scale of the fast-dissolving Weibull for the nanocrystal dispersion (MDT2, h)")
+    label("Scale of the fast-dissolving Weibull for the nanocrystal dispersion; MDT2 (h)")
     # Supplementary Table S3 row 'MDT2 (h)' = 76.7 (%RSE 4.47; 95% CI 70.0, 83.4);
     # 76.7 h = 3.2 days.
 
     wb2 <- 2.09
-    label("Shape of the fast-dissolving Weibull for the nanocrystal dispersion (GAM2, unitless)")
+    label("Shape of the fast-dissolving Weibull for the nanocrystal dispersion; GAM2 (unitless)")
     # Supplementary Table S3 row 'GAM2' = 2.09 (%RSE 2.36; 95% CI 1.99, 2.19)
 
     logitfrac <- 2.02
-    label("Logit of the nanocrystal-dispersion dose fraction routed through the slow-dissolving Weibull (FRAC, unitless)")
+    label("Logit of the nanocrystal-dispersion dose fraction routed through the slow-dissolving Weibull; FRAC (unitless)")
     # Supplementary Table S3 row 'FRAC' = 2.02 (%RSE 3.88; 95% CI 1.87, 2.17).
     # The paper never writes the double-Weibull equation, and 2.02 cannot be a bare
     # fraction, so the transform is inferred: expit(2.02) = 0.883 of the dose through
@@ -197,7 +197,7 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
 
     # ---- Baseline -------------------------------------------------------------
     lc0 <- log(0.378)
-    label("Pre-first-dose aripiprazole plasma concentration (ARI(0), ng/mL)")
+    label("Pre-first-dose aripiprazole plasma concentration; ARI(0) (ng/mL)")
     # Supplementary Table S3 row 'ARI(0) (ng/mL)' = 0.378 (%RSE 14.8; 95% CI 0.269,
     # 0.488). Well below the 1 ng/mL lower limit of quantitation, reflecting the few
     # patients with quantifiable pre-dose aripiprazole (Online Resource 2).
@@ -234,12 +234,12 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
     etalc0 ~ 4.34 # Supplementary Table S3 Ari(0) IIV variance 4.34 (95% CI 3.44, 5.24); estimated outside the Omega block
 
     # ---- Residual error --------------------------------------------------------
-    propSdStdyAlncd <- 0.18947
+    propSd_study_alncd <- 0.18947
     label("Proportional residual SD for the three nanocrystal-dispersion studies (fraction)")
     # Supplementary Table S3 'sigma2 prop Studies 1, 2, and 3' = 0.0359 (%RSE 3.93;
     # 95% CI 0.0331, 0.0387); sqrt(0.0359) = 0.18947, matching its 18.9% CV column.
 
-    propSdStdyA105 <- 0.14387
+    propSd_study_a105 <- 0.14387
     label("Proportional residual SD for phase I study ALK9072-A105 (fraction)")
     # Supplementary Table S3 'sigma2 prop Study 4' = 0.0207 (%RSE 2.70; 95% CI 0.0196,
     # 0.0218); sqrt(0.0207) = 0.14387, matching its 14.4% CV column.
@@ -331,7 +331,7 @@ Hard_2018_aripiprazole_lauroxil_nanocrystal <- function() {
     # ---- 6. Observation and error -------------------------------------------------
     # central is in mg and vc in L, so central/vc is ug/mL; *1000 gives ng/mL.
     Cc <- 1000 * central / vc
-    propSdStudy <- propSdStdyA105 * STUDY_A105 + propSdStdyAlncd * (1 - STUDY_A105)
+    propSdStudy <- propSd_study_a105 * STUDY_A105 + propSd_study_alncd * (1 - STUDY_A105)
     Cc ~ prop(propSdStudy)
   })
 }

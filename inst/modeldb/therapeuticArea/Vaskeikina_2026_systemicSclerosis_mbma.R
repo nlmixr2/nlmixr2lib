@@ -180,46 +180,46 @@ Vaskeikina_2026_systemicSclerosis_mbma <- function() {
     # ================================================================
 
     emax_mrss <- -5.29
-    label("Maximum change from baseline in mRSS on the comparator (standard-of-care) arm, Emaxpop_mRSS (points)") # Table 1 'Maximum change in mRSS of the comparator' = -5.29 (RSE 22.2%)
+    label("Maximum change from baseline in mRSS on the comparator (standard-of-care) arm, Emaxpop_mRSS (unitless)") # Table 1 'Maximum change in mRSS of the comparator' = -5.29 (RSE 22.2%)
 
     e_trt_abatacept_emax_mrss <- -5.41
-    label("Additive effect of abatacept on the mRSS Emax, beta_mRSS_Abatacept (points)") # Table 1 'Effect of abatacept on mRSS reduction' = -5.41 (RSE 44.6%)
+    label("Additive effect of abatacept on the mRSS Emax, beta_mRSS_Abatacept (unitless)") # Table 1 'Effect of abatacept on mRSS reduction' = -5.41 (RSE 44.6%)
 
     e_trt_baricitinib_emax_mrss <- -13.87
-    label("Additive effect of baricitinib on the mRSS Emax, beta_mRSS_Baricitinib (points)") # Table 1 'Effect of baricitinib on mRSS reduction' = -13.87 (RSE 35.4%)
+    label("Additive effect of baricitinib on the mRSS Emax, beta_mRSS_Baricitinib (unitless)") # Table 1 'Effect of baricitinib on mRSS reduction' = -13.87 (RSE 35.4%)
 
     e_trt_guselkumab_emax_mrss <- -23.55
-    label("Additive effect of guselkumab on the mRSS Emax, beta_mRSS_Guselkumab (points)") # Table 1 'Effect of guselkumab on mRSS reduction' = -23.55 (RSE 16.7%)
+    label("Additive effect of guselkumab on the mRSS Emax, beta_mRSS_Guselkumab (unitless)") # Table 1 'Effect of guselkumab on mRSS reduction' = -23.55 (RSE 16.7%)
 
     e_trt_inebilizumab_emax_mrss <- -13.45
-    label("Additive effect of inebilizumab on the mRSS Emax, beta_mRSS_Inebilizumab (points)") # Table 1 'Effect of inebilizumab on mRSS reduction' = -13.45 (RSE 38.0%)
+    label("Additive effect of inebilizumab on the mRSS Emax, beta_mRSS_Inebilizumab (unitless)") # Table 1 'Effect of inebilizumab on mRSS reduction' = -13.45 (RSE 38.0%)
 
     e_trt_rituximab_emax_mrss <- -8.03
-    label("Additive effect of rituximab on the mRSS Emax, beta_mRSS_Rituximab (points)") # Table 1 'Effect of rituximab on mRSS reduction' = -8.03 (RSE 26.3%)
+    label("Additive effect of rituximab on the mRSS Emax, beta_mRSS_Rituximab (unitless)") # Table 1 'Effect of rituximab on mRSS reduction' = -8.03 (RSE 26.3%)
 
     e_trt_tofacitinib_emax_mrss <- -14.35
-    label("Additive effect of tofacitinib on the mRSS Emax, beta_mRSS_Tofacitinib (points)") # Table 1 'Effect of tofacitinib on mRSS reduction' = -14.35 (RSE 18.4%)
+    label("Additive effect of tofacitinib on the mRSS Emax, beta_mRSS_Tofacitinib (unitless)") # Table 1 'Effect of tofacitinib on mRSS reduction' = -14.35 (RSE 18.4%)
 
     emax_fvc <- -2.29
-    label("Maximum change from baseline in percent-predicted FVC on the comparator arm, Emaxpop_FVC (% predicted)") # Table 1 'Maximum change in FVC of the comparator in %' = -2.29 (RSE 35.3%)
+    label("Maximum change from baseline in percent-predicted FVC on the comparator arm, Emaxpop_FVC (%)") # Table 1 'Maximum change in FVC of the comparator in %' = -2.29 (RSE 35.3%)
 
     e_trt_nintedanib_emax_fvc <- 2.06
-    label("Additive effect of nintedanib on the FVC Emax, beta_FVC_Nintedanib (% predicted)") # Table 1 'Effect of nintedanib on FVC improvement' = 2.06 (RSE 45.5%)
+    label("Additive effect of nintedanib on the FVC Emax, beta_FVC_Nintedanib; % predicted (%)") # Table 1 'Effect of nintedanib on FVC improvement' = 2.06 (RSE 45.5%)
 
     e_trt_rituximab_emax_fvc <- 9.81
-    label("Additive effect of rituximab on the FVC Emax, beta_FVC_Rituximab (% predicted)") # Table 1 'Effect of rituximab on FVC improvement' = 9.81 (RSE 20.1%)
+    label("Additive effect of rituximab on the FVC Emax, beta_FVC_Rituximab; % predicted (%)") # Table 1 'Effect of rituximab on FVC improvement' = 9.81 (RSE 20.1%)
 
     e_trt_tocilizumab_emax_fvc <- 4.49
-    label("Additive effect of tocilizumab on the FVC Emax, beta_FVC_Tocilizumab (% predicted)") # Table 1 'Effect of tocilizumab on FVC improvement' = 4.49 (RSE 31.7%)
+    label("Additive effect of tocilizumab on the FVC Emax, beta_FVC_Tocilizumab; % predicted (%)") # Table 1 'Effect of tocilizumab on FVC improvement' = 4.49 (RSE 31.7%)
 
     e_trt_belimumab_emax_fvc <- 10.38
-    label("Additive effect of belimumab on the FVC Emax, beta_FVC_Belimumab (% predicted)") # Table 1 'Effect of belimumab on FVC improvement' = 10.38 (RSE 43.0%)
+    label("Additive effect of belimumab on the FVC Emax, beta_FVC_Belimumab; % predicted (%)") # Table 1 'Effect of belimumab on FVC improvement' = 10.38 (RSE 43.0%)
 
     # One ET50 shared by both endpoints; the Discussion reports that an
     # FVC-specific ET50 drifted to an implausible 77.61 weeks, so the
     # authors kept the single shared value. No random effect on ET50.
     let50 <- log(27.49)
-    label("Time to 50% of the maximum change from baseline, shared by mRSS and FVC, ET50 (log week)") # Table 1 'Time to 50% maximum change in mRSS and FVC in weeks' = 27.49 (RSE 16.6%)
+    label("Time to 50% of the maximum change from baseline, shared by mRSS and FVC, ET50 (week)") # Table 1 'Time to 50% maximum change in mRSS and FVC in weeks' = 27.49 (RSE 16.6%)
 
     # ================================================================
     # Two-level random effects on Emax (Equation 10). Table 1 labels
@@ -240,10 +240,10 @@ Vaskeikina_2026_systemicSclerosis_mbma <- function() {
     # so the per-observation SD is addSd / sqrt(N_ARM).
     # ================================================================
     addSd_mrsscfb <- 4.12
-    label("Additive residual SD of the mRSS change from baseline for an arm of one participant; the per-observation SD is addSd_mrsscfb / sqrt(N_ARM) (points)") # Table 1 'Standard deviation of residual error for change in mRSS' sigma = 4.12 (RSE 10.0%)
+    label("Additive residual SD of the mRSS change from baseline for an arm of one participant; the per-observation SD is addSd_mrsscfb / sqrt(N_ARM) (unitless)") # Table 1 'Standard deviation of residual error for change in mRSS' sigma = 4.12 (RSE 10.0%)
 
     addSd_fvcppcfb <- 4.42
-    label("Additive residual SD of the percent-predicted FVC change from baseline for an arm of one participant; the per-observation SD is addSd_fvcppcfb / sqrt(N_ARM) (% predicted)") # Table 1 'Standard deviation of residual error for change in FVC' sigma = 4.42 (RSE 12.0%)
+    label("Additive residual SD of the percent-predicted FVC change from baseline for an arm of one participant; the per-observation SD is addSd_fvcppcfb / sqrt(N_ARM) (%)") # Table 1 'Standard deviation of residual error for change in FVC' sigma = 4.42 (RSE 12.0%)
   })
 
   model({

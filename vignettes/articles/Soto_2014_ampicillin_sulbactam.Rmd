@@ -154,17 +154,16 @@ make_subject <- function(row) {
     id   = row$id, time = dose_times,
     cmt  = "central_sbt", amt = SBT_MG, rate = SBT_MG / T_INF, evid = 1L
   )
-  # Observation rows: explicit per-output (Cc for ampicillin, Cc_sbt for
-  # sulbactam) so the multi-output simulation knows which algebraic
-  # observable to emit at each time -- same pattern as the deKock 2017
-  # vignette's two-drug event table.
+  # Observation rows: one per analyte, on that analyte's central ODE state
+  # with its endpoint index (Cc for ampicillin = dvid 1, Cc_sbt for
+  # sulbactam = dvid 2).
   obs_amp <- data.frame(
     id   = row$id, time = obs_times,
-    cmt  = "Cc",     amt = 0, rate = 0, evid = 0L
+    cmt  = "central",     dvid = 1L, amt = 0, rate = 0, evid = 0L
   )
   obs_sbt <- data.frame(
     id   = row$id, time = obs_times,
-    cmt  = "Cc_sbt", amt = 0, rate = 0, evid = 0L
+    cmt  = "central_sbt", dvid = 2L, amt = 0, rate = 0, evid = 0L
   )
   df <- dplyr::bind_rows(dose_amp, dose_sbt, obs_amp, obs_sbt) |>
     dplyr::arrange(id, time, evid)

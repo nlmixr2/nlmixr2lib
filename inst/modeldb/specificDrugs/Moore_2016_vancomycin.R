@@ -63,9 +63,9 @@ Moore_2016_vancomycin <- function() {
     #   Vc_typ = exp(lvc) + e_wt_vc   * (WT   - 95)
     #   Vp_typ = exp(lvp) + e_wt_vp   * (WT   - 95)
     # Q has no covariates (Moore 2016 Table 2; not listed).
-    e_crcl_cl <- 0.0154 ; label("Additive slope of CL on (CRCL - 84) (L/h per mL/min)")  # Moore 2016 Table 2: CLCRCL = 0.0154, RSE 21.3%
-    e_wt_vc   <- 0.00638; label("Additive slope of Vc on (WT - 95) (L per kg)")          # Moore 2016 Table 2: V1WT   = 0.00638, RSE 98%
-    e_wt_vp   <- 0.0169 ; label("Additive slope of Vp on (WT - 95) (L per kg)")          # Moore 2016 Table 2: V2WT   = 0.0169, RSE 14.6%
+    e_crcl_cl <- 0.0154 ; label("Additive slope of CL on (CRCL - 84) (L/h/(mL/min))")  # Moore 2016 Table 2: CLCRCL = 0.0154, RSE 21.3%
+    e_wt_vc   <- 0.00638; label("Additive slope of Vc on (WT - 95) (L/kg)")          # Moore 2016 Table 2: V1WT   = 0.00638, RSE 98%
+    e_wt_vp   <- 0.0169 ; label("Additive slope of Vp on (WT - 95) (L/kg)")          # Moore 2016 Table 2: V2WT   = 0.0169, RSE 14.6%
 
     # Inter-individual variability (Moore 2016 Table 2 "Intersubject
     # variability" column reports apparent %CV computed as

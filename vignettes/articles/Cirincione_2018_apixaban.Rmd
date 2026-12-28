@@ -91,15 +91,15 @@ in the model-file comments).
 | Renal / nonrenal clearance split, cCrCL breakpoint at 150 mL/min | Eq. 1; `IF(D_CCRCLB.GE.150) FLG=1` in Suppl. File S2 |
 | Covariate functional forms (power for continuous, fractional for categorical) | Eq. 3; Table S2 Eqs. [1a]-[1k] |
 | Dose-dependent relative bioavailability (power form) | Eq. 4; Table S2 Eqs. [1l]-[1n] |
-| `lka`, `lcl_renal`, `lcl_nonren`, `lvc`, `lq`, `lvp` | Table 3, thetas 1, 2, 6, 3, 4, 5 |
+| `lka`, `lcl_renal`, `lcl_nonrenal`, `lvc`, `lq`, `lvp` | Table 3, thetas 1, 2, 6, 3, 4, 5 |
 | `e_dosetime_evening_ka` (theta10), `e_crcl_cl_renal` (theta7, 1 FIXED) | Table 3 |
-| `e_age_cl_nonren` (theta14), `e_sexf_cl_nonren` (theta15) | Table 3 |
+| `e_age_cl_nonrenal` (theta14), `e_sexf_cl_nonrenal` (theta15) | Table 3 |
 | `e_race_asian_cl` (theta16); ad hoc `e_race_japanese_cl` (theta24), `e_race_korean_cl` (theta25), `e_race_asian_oth_cl` (theta16) | Table 3 |
 | `e_dis_nvaf_cl` (theta17), `e_dis_acs_cl` (theta18), `e_conmed_cyp3a4_pgp_inh_cl` (theta19) | Table 3 |
 | `e_wt_vc` (theta11), `e_dis_nvaf_vc` (theta12), `e_dis_acs_vc` (theta13) | Table 3 |
 | `lgamma` (theta8), `logitifdepot50` (theta9, the paper's `I50`) | Table 3 |
 | `etalka`, `etalkel`, `etalvc`, `etalk21`, `etalk12` | Table 3 IIV block (`omega2-ka`, `omega2-k`, `omega2-Vc/F`, `omega2-k21`, `omega2-k12`) |
-| `expSdHvJapan` (theta21), `expSdAppraise1` (theta22), `expSdAristotle` (theta23) | Table 3 residual block |
+| `expSd_hv_japan` (theta21), `expSd_appraise1` (theta22), `expSd_aristotle` (theta23) | Table 3 residual block |
 | Reference covariate values 65 y, 70 kg, 80 mL/min | Results "PPK model development"; Table S2 Eqs. [1b], [1c], [1e] |
 
 Note on the `omega2-k` row: text extraction from the PDF collapses it into the
@@ -420,7 +420,8 @@ ssEvents <- do.call(rbind, lapply(seq_len(nrow(cohort)), function(i) {
   )
 }))
 
-ssSim <- rxode2::rxSolve(mod, ssEvents, returnType = "data.frame") |>
+# steady-state searches for long-half-life subjects exceed the default step budget
+ssSim <- rxode2::rxSolve(mod, ssEvents, returnType = "data.frame", maxsteps = 1e6) |>
   dplyr::mutate(id = as.integer(as.character(id))) |>
   dplyr::left_join(cohort[, c("id", "arm")], by = "id")
 
@@ -452,6 +453,8 @@ ggplot(ssSim, aes(x = time, y = Cc, group = id)) +
 # PKNCA validation
 
 ```{r pknca}
+# A subject that fails to solve comes back NA; stop rather than drop it.
+stopifnot(!anyNA(ssSim$Cc))
 concData <- ssSim |>
   dplyr::filter(!is.na(Cc)) |>
   dplyr::select(id, time, Cc, arm)

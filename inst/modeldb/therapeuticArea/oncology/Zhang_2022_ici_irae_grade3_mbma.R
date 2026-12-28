@@ -94,7 +94,7 @@ Zhang_2022_ici_irae_grade3_mbma <- function() {
     # Zhang 2022 Table 3 ('Parameter estimates of the final model'), grade >= 3
     # irAE block; Equation 5.
     logit_ref <- -3.1445
-    label("Logit of the grade >= 3 irAE rate for first-line anti-PD-1 monotherapy (unitless logit)") # Table 3, grade >= 3, beta0 (intercept) = -3.1445 (SE 0.1271)
+    label("Logit of the grade >= 3 irAE rate for first-line anti-PD-1 monotherapy (unitless)") # Table 3, grade >= 3, beta0 (intercept) = -3.1445 (SE 0.1271)
 
     e_antipdl1_logit <- -0.6271
     label("Additive logit shift for an anti-PD-L1 antibody in the regimen (unitless)") # Table 3, grade >= 3, beta1 (on Factor_PD-L1) = -0.6271 (SE 0.1651; OR 0.5341)
@@ -119,7 +119,7 @@ Zhang_2022_ici_irae_grade3_mbma <- function() {
     # only so rxode2 has an error model to attach to the typical-value
     # probability; it is NOT a published quantity.
     addSd_prob_irae_grade3 <- fixed(0.001)
-    label("Placeholder additive residual SD on the typical-value cohort grade >= 3 irAE proportion; no source residual") # not from source; see vignette Assumptions and deviations
+    label("Placeholder additive residual SD on the typical-value cohort grade >= 3 irAE proportion; no source residual (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({

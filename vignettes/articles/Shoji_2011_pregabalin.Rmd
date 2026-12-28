@@ -91,10 +91,10 @@ from Shoji 2011 Table 3 final-model column unless otherwise noted.
 | `etalcl ~ 0.02167`                                    | `log(1 + 0.148^2)`   | Table 3 CV%(CL/F) final model 14.8% |
 | `etalvc ~ 0.00727`                                    | `log(1 + 0.0854^2)`  | Table 3 CV%(V/F) final model 8.54% |
 | `etalka ~ 0.62520`                                    | `log(1 + 0.932^2)`   | Table 3 CV%(ka) final model 93.2% |
-| `propSdHealthy <- 0.220`                              | 0.220                | Table 3 CV%(healthy) final model 22.0% |
-| `addSdHealthy  <- 0.0239`                             | 0.0239 ug/mL         | Table 3 SD(healthy) final model |
-| `propSdPatient <- 0.285`                              | 0.285                | Table 3 CV%(patient) final model 28.5% |
-| `addSdPatient  <- 0.236`                              | 0.236 ug/mL          | Table 3 SD(patient) final model |
+| `propSd_Cc_hv <- 0.220`                              | 0.220                | Table 3 CV%(healthy) final model 22.0% |
+| `addSd_Cc_hv  <- 0.0239`                             | 0.0239 ug/mL         | Table 3 SD(healthy) final model |
+| `propSd_Cc_patient <- 0.285`                              | 0.285                | Table 3 CV%(patient) final model 28.5% |
+| `addSd_Cc_patient  <- 0.236`                              | 0.236 ug/mL          | Table 3 SD(patient) final model |
 | CL/F = `exp(lcl) * (min(CRCL, th_bp) / 86) * (IBW / 62)^e_ibw_cl * exp(etalcl)` | n/a | Final-model equation, reformulated from the paper's slope form (see model file header) |
 | V/F = `exp(lvc) * (IBW/62)^e_ibw_vc * (BMI/25)^e_bmi_vc * (AGE/59)^e_age_vc * e_sexf_vc^SEXF * exp(etalvc)` | n/a | Final-model equation, Results "Final model development" |
 | ka = `exp(lka + etalka) * (1 + e_food_ka * FED)`      | n/a                  | Final-model equation, paper's NONMEM (1 + theta * FED) form |

@@ -109,14 +109,14 @@ Chauzy_2022_ceftaroline <- function() {
     # Ceftaroline fosamil (prodrug), one compartment. Doses are mg of
     # ceftaroline fosamil infused into central.
     lcl <- log(668);  label("Ceftaroline fosamil clearance, entirely conversion to ceftaroline (L/h)")  # Table S2 CLfosamil = 668 L/h (RSE 14%)
-    lvc <- log(44.9); label("Ceftaroline fosamil volume of distribution (V1, L)")                     # Table S2 V1 = 44.9 L (RSE 29%)
+    lvc <- log(44.9); label("Ceftaroline fosamil volume of distribution; V1 (L)")                     # Table S2 V1 = 44.9 L (RSE 29%)
 
     # Ceftaroline, two compartments.
     lcl_ceftaroline <- log(10.6); label("Ceftaroline clearance at CLCR = 180 mL/min (L/h)")          # Table S2 CLceftaroline,pop = 10.6 L/h (RSE 4.4%)
     e_crcl_cl_ceftaroline <- 0.328; label("Exponent of (CRCL/180) on ceftaroline clearance (unitless)") # Table S2 CLCR,cov1 = 0.328 (RSE 47%)
-    lvc_ceftaroline <- log(13.2); label("Ceftaroline central volume (V2, L)")                         # Table S2 V2 = 13.2 L (RSE 10%)
-    lq_ceftaroline <- log(6.79);  label("Ceftaroline intercompartmental clearance (Q1, L/h)")         # Table S2 Q1 = 6.79 L/h (RSE 14%)
-    lvp_ceftaroline <- log(12);   label("Ceftaroline peripheral volume (V3, L)")                      # Table S2 V3 = 12 L (RSE 9.7%)
+    lvc_ceftaroline <- log(13.2); label("Ceftaroline central volume; V2 (L)")                         # Table S2 V2 = 13.2 L (RSE 10%)
+    lq_ceftaroline <- log(6.79);  label("Ceftaroline intercompartmental clearance; Q1 (L/h)")         # Table S2 Q1 = 6.79 L/h (RSE 14%)
+    lvp_ceftaroline <- log(12);   label("Ceftaroline peripheral volume; V3 (L)")                      # Table S2 V3 = 12 L (RSE 9.7%)
 
     # Ceftaroline M-1, two compartments, apparent parameters (divided by fm).
     lcl_m1 <- log(65.1); label("Ceftaroline M-1 apparent clearance CL/fm at CLCR = 180 mL/min (L/h)") # Table S2 CLM-1,pop = 65.1 L/h (RSE 10%)

@@ -18,6 +18,7 @@ Dua_2015_tmdd_fcrn_recycling <- function() {
   # whole-body PBPK sub-compartments that require an organ suffix, whereas this
   # model has a single lumped endosomal space shared by free drug and complex.
   paper_specific_compartments <- c("endosome", "endosome_fcrn", "complex_endosome", "complex_endosome_fcrn")
+  paper_specific_parameters <- c("lkup")
 
   # Time is days and every state is a concentration in nM. Supplement Model 7
   # carries no volume: transfers between compartments are symmetric first-order
@@ -96,7 +97,7 @@ Dua_2015_tmdd_fcrn_recycling <- function() {
 
     # The source is a deterministic teaching implementation with no residual
     # error; fixed(0) keeps the model simulable without inventing a value.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - none in the source)")
+    propSd <- fixed(0); label("Proportional residual error; ZERO - none in the source (fraction)")
   })
 
   model({

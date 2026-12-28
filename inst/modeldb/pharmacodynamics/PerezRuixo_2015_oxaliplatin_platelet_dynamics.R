@@ -207,10 +207,10 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     label("Baseline circulating platelet count PLT0 (10^9 cells/L)")           # Perez-Ruixo 2015 Table I: PLT0 = 237 x 10^9/L (RSE 3.72%)
 
     lktr <- log(7.09e-3)
-    label("Platelet-progenitor maturation / first-order transit rate constant ktr (1/h). At steady state kprol equals ktr per the paper's balance for dProl/dt = 0.")   # Perez-Ruixo 2015 Table I: ktr = 7.09e-3 /h (RSE 35.5%)
+    label("Platelet-progenitor maturation / first-order transit rate constant ktr; At steady state kprol equals ktr per the paper's balance for dProl/dt = 0 (1/h)")   # Perez-Ruixo 2015 Table I: ktr = 7.09e-3 /h (RSE 35.5%)
 
     lks <- log(8.86e-3)
-    label("First-order random destruction rate constant ks (1/h) for circulating platelets in patients with an intact spleen")                                   # Perez-Ruixo 2015 Table I: ks = 8.86e-3 /h (RSE 16.8%)
+    label("First-order random destruction rate constant ks for circulating platelets in patients with an intact spleen (1/h)")                                   # Perez-Ruixo 2015 Table I: ks = 8.86e-3 /h (RSE 16.8%)
 
     lgamma <- log(0.621)
     label("Feedback exponent gamma on (PLT0 / PLT_total) driving compensatory megakaryocyte-progenitor proliferation (unitless)")                                # Perez-Ruixo 2015 Table I: gamma = 0.621 (RSE 45.9%)
@@ -223,10 +223,10 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # ------------------------------------------------------------------
 
     lspmax <- log(2.09)
-    label("Maximum surgical-stress stimulation of megakaryocyte-progenitor proliferation SPmax (unitless additive multiplier; kprol_i = ktr * (1 + SPmax * exp(-kp * t)))")   # Perez-Ruixo 2015 Table I: SPmax = 2.09 (RSE 49.6%)
+    label("Maximum surgical-stress stimulation of megakaryocyte-progenitor proliferation SPmax; additive multiplier; kprol_i = ktr * (1 + SPmax * exp(-kp * t)) (unitless)")   # Perez-Ruixo 2015 Table I: SPmax = 2.09 (RSE 49.6%)
 
     lkp <- log(3.43e-3)
-    label("First-order attenuation rate constant kp (1/h) for the surgical-stress effect on kprol; corresponds to a half-life of 8.42 days per the paper's Results")           # Perez-Ruixo 2015 Table I: kp = 3.43e-3 /h (RSE 44.9%)
+    label("First-order attenuation rate constant kp for the surgical-stress effect on kprol; corresponds to a half-life of 8.42 days per the paper's Results (1/h)")           # Perez-Ruixo 2015 Table I: kp = 3.43e-3 /h (RSE 44.9%)
 
     # ------------------------------------------------------------------
     # DRUG (oxaliplatin) EFFECT PARAMETERS - Perez-Ruixo 2015 Table I 'Drug-related parameter'.
@@ -247,7 +247,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # ------------------------------------------------------------------
 
     lphi_splen <- log(0.475)
-    label("Log-multiplicative splenectomy factor Phi on ks; ks_i = ks * exp(lphi_splen * PRIOR_SPLEN) so splenectomized patients (PRIOR_SPLEN = 1) have ks_i = 0.475 * ks")                                                          # Perez-Ruixo 2015 Table I: Phi = 0.475 (RSE 26.2%)
+    label("Log-multiplicative splenectomy factor Phi on ks; ks_i = ks * exp(lphi_splen * PRIOR_SPLEN) so splenectomized patients (PRIOR_SPLEN = 1) have ks_i = 0.475 * ks (unitless)")                                                          # Perez-Ruixo 2015 Table I: Phi = 0.475 (RSE 26.2%)
 
     # ------------------------------------------------------------------
     # TRANSFUSION-RELATED PARAMETERS - Perez-Ruixo 2015 Table I 'Transfusion-related parameters'.
@@ -287,7 +287,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # ------------------------------------------------------------------
 
     propSd <- 0.255
-    label("Proportional residual error on observed platelet count (fraction; equivalent to the paper's 'additive on log-scale' 25.5% CV epsilon)")                                                                       # Perez-Ruixo 2015 Table I: residual epsilon = 25.5% (RSE 9.98%)
+    label("Proportional residual error on observed platelet count; equivalent to the paper's 'additive on log-scale' 25.5% CV epsilon (fraction)")                                                                       # Perez-Ruixo 2015 Table I: residual epsilon = 25.5% (RSE 9.98%)
   })
 
   model({

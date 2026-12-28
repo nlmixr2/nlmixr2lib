@@ -35,6 +35,7 @@ Kim_2020_CKD_519 <- function() {
     hdl = "mg/dL",
     ldl = "mg/dL"
   )
+  dosing <- "transit1"
 
   covariateData <- list(
     DOSE = list(
@@ -122,7 +123,7 @@ Kim_2020_CKD_519 <- function() {
     lka <- log(1.09); label("Absorption rate constant Ka (1/h)") # Table 2: Ka = 1.09 1/h (RSE 3.5%)
     lktr <- log(1.10); label("Transit rate constant Ktr (1/h)") # Table 2: Ktr = 1.10 1/h (RSE 3.4%)
     lfdepot_max <- log(1.6); label("Bmax: relative bioavailability extrapolated to zero dose (unitless)") # Table 2: Bmax = 1.6 (RSE 30.7%)
-    ld50_fdepot <- log(90.1); label("BA50: dose halving the relative bioavailability (mg)") # Table 2: BA50 = 90.1 mg (RSE 24.5%)
+    lfdepot_dose50 <- log(90.1); label("BA50: dose halving the relative bioavailability (mg)") # Table 2: BA50 = 90.1 mg (RSE 24.5%)
     alpha_fdepot <- 0.002; label("alpha1: decay rate of relative bioavailability with time, 50-200 mg cohorts (1/h)") # Table 2: alpha1 = 0.002 (RSE 14.4%)
     alpha_fdepot_high <- fixed(0); label("alpha2: decay rate of relative bioavailability with time, 400 mg cohort (1/h)") # Table 2: alpha2 = 0 FIX
 
@@ -193,7 +194,7 @@ Kim_2020_CKD_519 <- function() {
     # TIME is time since the first dose (h); alpha is alpha1 for the
     # 50-200 mg cohorts and alpha2 (fixed 0) for the 400 mg cohort.
     fdepot_max <- exp(lfdepot_max + etalfdepot_max)
-    d50_fdepot <- exp(ld50_fdepot)
+    d50_fdepot <- exp(lfdepot_dose50)
     ba <- fdepot_max * (1 - DOSE / (d50_fdepot + DOSE))
     alpha <- alpha_fdepot * (1 - DOSE_HIGH) + alpha_fdepot_high * DOSE_HIGH
     ft <- exp(-alpha * t)

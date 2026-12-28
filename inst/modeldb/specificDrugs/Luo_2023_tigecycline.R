@@ -11,7 +11,7 @@ Luo_2023_tigecycline <- function() {
   covariateData <- list(
     APACHE_II = list(
       description = "Acute Physiology and Chronic Health Evaluation II score at ICU admission",
-      units = "points",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -21,7 +21,8 @@ Luo_2023_tigecycline <- function() {
         "but that uncentred reading is falsified by three of the paper's own outputs -- see the",
         "ini() comment on e_apache_cl and the vignette 'Assumptions and deviations' section.",
         "The centred additive-linear form used here matches the published ICU precedent",
-        "Swart_2004_midazolam.R (Q = 40.8 - (APACHE - 26) x 2.75)."
+        "Swart_2004_midazolam.R (Q = 40.8 - (APACHE - 26) x 2.75).",
+        "Units: points."
       ),
       source_name = "APACHE II"
     ),
@@ -139,8 +140,8 @@ Luo_2023_tigecycline <- function() {
     # precedent Swart_2004_midazolam.R, whose published APACHE II effect is
     # written with the cohort mean subtracted: Q = 40.8 - (APACHE - 26) * 2.75.
     # ------------------------------------------------------------------
-    e_apache_cl <- 0.14;   label("Additive linear slope of (APACHE_II - 22.5) on CL (L/h per point, subtractive)")  # Luo 2023 Table 2 Theta3 = 0.14 (bootstrap median 0.13, 95% CI 0.03-0.21); coefficient of eq. 1
-    e_age_vc    <- 0.0059; label("Fractional linear slope of (AGE - 72) on Vc (per year, subtractive)")             # Luo 2023 Table 2 Theta4 = 0.0059 (bootstrap median 0.0049, 95% CI 0.0033-0.0079); coefficient of eq. 2
+    e_apache_cl <- 0.14;   label("Additive linear slope of (APACHE_II - 22.5) on CL; per point, subtractive (L/h)")  # Luo 2023 Table 2 Theta3 = 0.14 (bootstrap median 0.13, 95% CI 0.03-0.21); coefficient of eq. 1
+    e_age_vc    <- 0.0059; label("Fractional linear slope of (AGE - 72) on Vc; subtractive (1/year)")             # Luo 2023 Table 2 Theta4 = 0.0059 (bootstrap median 0.0049, 95% CI 0.0033-0.0079); coefficient of eq. 2
 
     # ------------------------------------------------------------------
     # Inter-individual variability. Results 3.2: "The index model was the
@@ -161,7 +162,7 @@ Luo_2023_tigecycline <- function() {
     # log scale (17.8% CV). Read as an SD instead of a variance it would be
     # 3.16%, below the assay's own 4.15% intra-day RSD, which rules that
     # reading out.
-    expSd <- 0.17776; label("Log-normal residual SD on Cc (log-scale SD)")  # Luo 2023 Table 2 Sigma1 = 0.0316 variance; sqrt(0.0316) = 0.17776
+    expSd <- 0.17776; label("Log-normal residual SD on Cc (unitless)")  # Luo 2023 Table 2 Sigma1 = 0.0316 variance; sqrt(0.0316) = 0.17776
   })
 
   model({

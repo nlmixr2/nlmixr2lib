@@ -139,17 +139,17 @@ Zhou_2021_remimazolam <- function() {
     # Q3/V3).
     # ---------------------------------------------------------------------
     lcl <- log(1.18)
-    label("Clearance, CL (L/min/70 kg)") # Table 2: CL = 1.18 L/minute/70 kg (2%); THETA(1)
+    label("Clearance, CL; for a 70 kg reference (L/min)") # Table 2: CL = 1.18 L/minute/70 kg (2%); THETA(1)
     lvc <- fixed(log(4.83))
-    label("Central volume, V1 (L/70 kg)") # Table 2: V1 = 4.83 L/70 kg Fixed (pilot-model estimate, Table S2 4.83 (7.9%)); Figure S3 '4.83 FIX'
+    label("Central volume, V1; for a 70 kg reference (L)") # Table 2: V1 = 4.83 L/70 kg Fixed (pilot-model estimate, Table S2 4.83 (7.9%)); Figure S3 '4.83 FIX'
     lq <- log(0.284)
-    label("Intercompartmental clearance to peripheral1, Q2 (L/min/70 kg)") # Table 2: Q2 = 0.284 L/minute/70 kg (2.7%); THETA(3)
+    label("Intercompartmental clearance to peripheral1, Q2; for a 70 kg reference (L/min)") # Table 2: Q2 = 0.284 L/minute/70 kg (2.7%); THETA(3)
     lvp <- log(18.7)
-    label("Peripheral1 volume, V2 (L/70 kg)") # Table 2: V2 = 18.7 L/70 kg (2.8%); THETA(4)
+    label("Peripheral1 volume, V2; for a 70 kg reference (L)") # Table 2: V2 = 18.7 L/70 kg (2.8%); THETA(4)
     lq2 <- log(1.92)
-    label("Intercompartmental clearance to peripheral2, Q3 (L/min/70 kg)") # Table 2: Q3 = 1.92 L/minute/70 kg (6%); THETA(5)
+    label("Intercompartmental clearance to peripheral2, Q3; for a 70 kg reference (L/min)") # Table 2: Q3 = 1.92 L/minute/70 kg (6%); THETA(5)
     lvp2 <- log(18)
-    label("Peripheral2 volume, V3 (L/70 kg)") # Table 2: V3 = 18 L/70 kg (5.3%); THETA(6)
+    label("Peripheral2 volume, V3; for a 70 kg reference (L)") # Table 2: V3 = 18 L/70 kg (5.3%); THETA(6)
 
     # Allometric exponents, fixed (Methods Eq. 1: 'fixed to 0.75 for CL and
     # intercompartmental clearances, Q2 and Q3, and 1.0 for V1 and volumes of

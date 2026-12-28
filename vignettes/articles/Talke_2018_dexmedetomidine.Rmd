@@ -126,14 +126,14 @@ dose_rows <- cohort |>
 
 obs_cc <- cohort |>
   tidyr::crossing(time = dense_grid) |>
-  dplyr::mutate(amt = 0, dur = NA_real_, cmt = "Cc", evid = 0L)
+  dplyr::mutate(amt = 0, dur = NA_real_, cmt = "central", dvid = 1L, evid = 0L)
 
 obs_vasocon <- cohort |>
   tidyr::crossing(time = dense_grid) |>
-  dplyr::mutate(amt = 0, dur = NA_real_, cmt = "vasocon", evid = 0L)
+  dplyr::mutate(amt = 0, dur = NA_real_, cmt = "effect", dvid = 2L, evid = 0L)
 
 events <- dplyr::bind_rows(dose_rows, obs_cc, obs_vasocon) |>
-  dplyr::select(id, time, amt, dur, cmt, evid, WT, treatment) |>
+  dplyr::select(id, time, amt, dur, cmt, dvid, evid, WT, treatment) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
 stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
@@ -152,8 +152,9 @@ sim <- rxode2::rxSolve(
 
 # Multi-output: filter the simulated data by observation compartment so each
 # time point contributes exactly one row per output. CMT 5 = Cc observations,
-# CMT 6 = vasocon observations (compartment ordering follows the d/dt() and
-# observation-equation declaration order in model()).
+# CMT 6 = vasocon observations: the output CMT is the endpoint slot, numbered
+# after the four ODE states in the order of the ~ lines, which is what the
+# dvid on each observation row selects.
 sim_cc      <- sim |> dplyr::filter(CMT == 5)
 sim_vasocon <- sim |> dplyr::filter(CMT == 6)
 ```
@@ -185,12 +186,12 @@ typical_dose <- typical_cohort |>
                 cmt = "central", evid = 1L)
 typical_obs_cc <- typical_cohort |>
   tidyr::crossing(time = dense_grid) |>
-  dplyr::mutate(amt = 0, dur = NA_real_, cmt = "Cc", evid = 0L)
+  dplyr::mutate(amt = 0, dur = NA_real_, cmt = "central", dvid = 1L, evid = 0L)
 typical_obs_vasocon <- typical_cohort |>
   tidyr::crossing(time = dense_grid) |>
-  dplyr::mutate(amt = 0, dur = NA_real_, cmt = "vasocon", evid = 0L)
+  dplyr::mutate(amt = 0, dur = NA_real_, cmt = "effect", dvid = 2L, evid = 0L)
 typical_events <- dplyr::bind_rows(typical_dose, typical_obs_cc, typical_obs_vasocon) |>
-  dplyr::select(id, time, amt, dur, cmt, evid, WT, treatment) |>
+  dplyr::select(id, time, amt, dur, cmt, dvid, evid, WT, treatment) |>
   dplyr::arrange(id, time, dplyr::desc(evid))
 
 sim_typical <- rxode2::rxSolve(

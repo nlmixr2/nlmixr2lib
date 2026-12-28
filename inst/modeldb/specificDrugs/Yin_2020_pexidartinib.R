@@ -114,13 +114,13 @@ Yin_2020_pexidartinib <- function() {
     # exponentiated and are reported in the table" -- so the linear-scale
     # reference values are taken directly from Table 2 and re-logged here for the
     # `l` (log) prefix convention.
-    lcl   <- log(5.83) ; label("Apparent oral clearance CL/F (L/h) at the reference subject")              # Yin 2020 Table 2: CL/F exp(theta1) = 5.83 L/h (95% CI 5.43-6.27)
-    lvc   <- log(98.0) ; label("Apparent central volume Vc/F (L) at WT = 80 kg")                            # Yin 2020 Table 2: Vc/F exp(theta2) = 98.0 L (95% CI 90.0-107)
-    lvp   <- log(116)  ; label("Apparent peripheral volume Vp/F (L) at WT = 80 kg")                         # Yin 2020 Table 2: Vp/F exp(theta3) = 116 L (95% CI 106-128)
-    lq    <- log(20.7) ; label("Apparent inter-compartmental clearance Q/F (L/h) at WT = 80 kg")           # Yin 2020 Table 2: Q/F exp(theta4) = 20.7 L/h (95% CI 17.9-23.8)
+    lcl   <- log(5.83) ; label("Apparent oral clearance CL/F at the reference subject (L/h)")              # Yin 2020 Table 2: CL/F exp(theta1) = 5.83 L/h (95% CI 5.43-6.27)
+    lvc   <- log(98.0) ; label("Apparent central volume Vc/F at WT = 80 kg (L)")                            # Yin 2020 Table 2: Vc/F exp(theta2) = 98.0 L (95% CI 90.0-107)
+    lvp   <- log(116)  ; label("Apparent peripheral volume Vp/F at WT = 80 kg (L)")                         # Yin 2020 Table 2: Vp/F exp(theta3) = 116 L (95% CI 106-128)
+    lq    <- log(20.7) ; label("Apparent inter-compartmental clearance Q/F at WT = 80 kg (L/h)")           # Yin 2020 Table 2: Q/F exp(theta4) = 20.7 L/h (95% CI 17.9-23.8)
     lka   <- log(6.82) ; label("First-order absorption rate constant KA (1/h)")                            # Yin 2020 Table 2: KA exp(theta5) = 6.82 1/h (95% CI 5.09-9.14)
-    ltlag <- log(0.387); label("Absorption lag time ALAG1 (hr)")                                            # Yin 2020 Table 2: ALAG1 exp(theta6) = 0.387 hr (95% CI 0.385-0.390)
-    ld1   <- log(1.22) ; label("Duration of zero-order deposition D1 (hr)")                                 # Yin 2020 Table 2: D1 exp(theta7) = 1.22 hr (95% CI 1.20-1.25)
+    ltlag <- log(0.387); label("Absorption lag time ALAG1 (h)")                                            # Yin 2020 Table 2: ALAG1 exp(theta6) = 0.387 hr (95% CI 0.385-0.390)
+    ld1   <- log(1.22) ; label("Duration of zero-order deposition D1 (h)")                                 # Yin 2020 Table 2: D1 exp(theta7) = 1.22 hr (95% CI 1.20-1.25)
 
     # Phase 1 formulation bioavailability anchor (Phase 3 = 1.0 reference).
     # Yin 2020 Results: "A formulation effect on F1 was fixed in the model to
@@ -132,21 +132,21 @@ Yin_2020_pexidartinib <- function() {
     # fixed exponents 0.75 on clearances and 1 on volumes, identical to the
     # standard size-scaling convention; reported in the table as the trailing
     # superscripts in the parameter equations).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/80) on CL/F (unitless; theory value)")  # Yin 2020 Table 2 row 1 trailing exponent
-    e_wt_vc <- fixed(1)   ; label("Allometric exponent of (WT/80) on Vc/F (unitless; theory value)")  # Yin 2020 Table 2 row 8 trailing exponent
-    e_wt_vp <- fixed(1)   ; label("Allometric exponent of (WT/80) on Vp/F (unitless; theory value)")  # Yin 2020 Table 2 row 9 trailing exponent
-    e_wt_q  <- fixed(0.75); label("Allometric exponent of (WT/80) on Q/F (unitless; theory value)")   # Yin 2020 Table 2 row 10 trailing exponent
+    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/80) on CL/F; theory value (unitless)")  # Yin 2020 Table 2 row 1 trailing exponent
+    e_wt_vc <- fixed(1)   ; label("Allometric exponent of (WT/80) on Vc/F; theory value (unitless)")  # Yin 2020 Table 2 row 8 trailing exponent
+    e_wt_vp <- fixed(1)   ; label("Allometric exponent of (WT/80) on Vp/F; theory value (unitless)")  # Yin 2020 Table 2 row 9 trailing exponent
+    e_wt_q  <- fixed(0.75); label("Allometric exponent of (WT/80) on Q/F; theory value (unitless)")   # Yin 2020 Table 2 row 10 trailing exponent
 
     # Covariate effects on CL/F. The table reports raw power-exponent estimates
     # for the continuous-covariate piecewise effects (CRCL, AST, TBILI) and
     # already-exponentiated multiplicative estimates for the binary-covariate
     # effects (Asian, StHT/healthy, Female).
-    e_crcl_cl   <- -0.0941; label("Piecewise power exponent of (CRCL/90) on CL/F, active only when CRCL < 90 mL/min")             # Yin 2020 Table 2: theta9 = -0.0941 (95% CI -0.402, 0.214)
-    e_asian_cl  <-  1.27  ; label("Multiplicative effect on CL/F for Asian race (RACE_ASIAN = 1)")                                  # Yin 2020 Table 2: exp(theta10) = 1.27 (95% CI 1.05-1.54)
-    e_ast_cl    <-  0.0709; label("Piecewise power exponent of (AST/80) on CL/F, active only when AST > 80 U/L")                    # Yin 2020 Table 2: theta11 = 0.0709 (95% CI -0.180, 0.322)
-    e_tbili_cl  <-  0.244 ; label("Piecewise power exponent of (TBILI/20.5) on CL/F, active only when TBILI > 20.5 umol/L")         # Yin 2020 Table 2: theta12 = 0.244 (95% CI 0.183-0.306)
-    e_healthy_cl<-  1.26  ; label("Multiplicative effect on CL/F for healthy-subject cohort (DIS_HEALTHY = 1)")                    # Yin 2020 Table 2: exp(theta13) = 1.26 (95% CI 1.16-1.36)
-    e_female_cl <-  0.869 ; label("Multiplicative effect on CL/F for female sex (SEXF = 1)")                                       # Yin 2020 Table 2: exp(theta14) = 0.869 (95% CI 0.808-0.934)
+    e_crcl_cl   <- -0.0941; label("Piecewise power exponent of (CRCL/90) on CL/F, active only when CRCL < 90 mL/min (unitless)")             # Yin 2020 Table 2: theta9 = -0.0941 (95% CI -0.402, 0.214)
+    e_asian_cl  <-  1.27  ; label("Multiplicative effect on CL/F for Asian race; RACE_ASIAN = 1 (unitless)")                                  # Yin 2020 Table 2: exp(theta10) = 1.27 (95% CI 1.05-1.54)
+    e_ast_cl    <-  0.0709; label("Piecewise power exponent of (AST/80) on CL/F, active only when AST > 80 U/L (unitless)")                    # Yin 2020 Table 2: theta11 = 0.0709 (95% CI -0.180, 0.322)
+    e_tbili_cl  <-  0.244 ; label("Piecewise power exponent of (TBILI/20.5) on CL/F, active only when TBILI > 20.5 umol/L (unitless)")         # Yin 2020 Table 2: theta12 = 0.244 (95% CI 0.183-0.306)
+    e_healthy_cl<-  1.26  ; label("Multiplicative effect on CL/F for healthy-subject cohort; DIS_HEALTHY = 1 (unitless)")                    # Yin 2020 Table 2: exp(theta13) = 1.26 (95% CI 1.16-1.36)
+    e_female_cl <-  0.869 ; label("Multiplicative effect on CL/F for female sex; SEXF = 1 (unitless)")                                       # Yin 2020 Table 2: exp(theta14) = 0.869 (95% CI 0.808-0.934)
 
     # Inter-individual variability. Yin 2020 Table 2 reports the Omega matrix
     # entries directly (variances on the log-eta scale; off-diagonal covariances
@@ -172,8 +172,8 @@ Yin_2020_pexidartinib <- function() {
     # switched per-subject by DIS_HEALTHY.
     #   Sigma 1.1 prop pat = 0.0883 (%CV = 29.7) -> propSd = sqrt(0.0883) = 0.297
     #   Sigma 2.2 prop ht  = 0.0384 (%CV = 19.6) -> propSd = sqrt(0.0384) = 0.196
-    propSd_patient <- 0.297; label("Proportional residual SD for patient samples (fraction)")    # Yin 2020 Table 2: Sigma 1.1 prop pat = 0.0883 (%CV 29.7)
-    propSd_healthy <- 0.196; label("Proportional residual SD for healthy-subject samples (fraction)")  # Yin 2020 Table 2: Sigma 2.2 prop ht = 0.0384 (%CV 19.6)
+    propSd_Cc_patient <- 0.297; label("Proportional residual SD for patient samples (fraction)")    # Yin 2020 Table 2: Sigma 1.1 prop pat = 0.0883 (%CV 29.7)
+    propSd_Cc_hv <- 0.196; label("Proportional residual SD for healthy-subject samples (fraction)")  # Yin 2020 Table 2: Sigma 2.2 prop ht = 0.0384 (%CV 19.6)
   })
 
   model({
@@ -246,7 +246,7 @@ Yin_2020_pexidartinib <- function() {
 
     # Per-subject population-conditional proportional residual error switched
     # by DIS_HEALTHY.
-    propSd <- propSd_patient * (1 - DIS_HEALTHY) + propSd_healthy * DIS_HEALTHY
+    propSd <- propSd_Cc_patient * (1 - DIS_HEALTHY) + propSd_Cc_hv * DIS_HEALTHY
     Cc ~ prop(propSd)
   })
 }

@@ -3,6 +3,7 @@ Williams_2012_valproic_acid_pediatric <- function() {
   reference <- "Williams JH, Jayaraman B, Swoboda KJ, Barrett JS. Population pharmacokinetics of valproic acid in pediatric patients with epilepsy: considerations for dosing spinal muscular atrophy patients. J Clin Pharmacol. 2012;52(11):1676-1688. doi:10.1177/0091270011428138. PMID 22167565."
   vignette <- "Williams_2012_valproic_acid_pediatric"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -111,7 +112,7 @@ Williams_2012_valproic_acid_pediatric <- function() {
     # here for users replicating Figure 2A or simulating prospective
     # IV clinical-trial scenarios.
     # ----------------------------------------------------------------
-    propSd <- 0.348; label("Proportional residual SD, TDM subset (fraction; CV 34.8%)")           # Williams 2012 Table I (sigma^2_prop[TDM] = 0.121, sqrt = 0.348)
+    propSd <- 0.348; label("Proportional residual SD, TDM subset; CV 34.8% (fraction)")           # Williams 2012 Table I (sigma^2_prop[TDM] = 0.121, sqrt = 0.348)
     # TRIAL-subset propSd = sqrt(0.00214) = 0.0463 (CV 4.6%)
   })
 

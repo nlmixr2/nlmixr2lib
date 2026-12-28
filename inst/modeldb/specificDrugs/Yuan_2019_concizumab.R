@@ -37,8 +37,21 @@ Yuan_2019_concizumab <- function() {
     "a_lm",
     "astfpi_lm"
   )
+  paper_specific_parameters <- c(
+    "clup",
+    "fsc",
+    "kdegm",
+    "kdegs",
+    "krec",
+    "ltot",
+    "mtfpi_b",
+    "stfpi_b",
+    "ve1",
+    "ve2"
+  )
 
   units <- list(time = "day", dosing = "nmol", concentration = "nM")
+  dosing <- c("depot", "a_p")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -132,11 +145,11 @@ Yuan_2019_concizumab <- function() {
     # Physiological parameters (Yuan 2019 Table 2, human column)
     lvp    <- fixed(log(2.6)); label("Plasma volume (L)")                                                                       # Yuan 2019 Table 2 (Cao 2013)
     visf   <- fixed(15.6);    label("Total interstitial fluid volume (L)")                                                      # Yuan 2019 Table 2 (Cao 2013)
-    vlymph <- fixed(5.2);     label("Lymph volume (L)")                                                                         # Yuan 2019 Table 2 (Cao 2013)
+    v_lymph <- fixed(5.2);     label("Lymph volume (L)")                                                                         # Yuan 2019 Table 2 (Cao 2013)
     ltot   <- fixed(2.904);   label("Total lymph flow (L/day)")                                                                 # Yuan 2019 Table 2 (Cao 2013)
     sigma_tight <- fixed(0.945);   label("Vascular reflection coefficient for tight tissues (unitless)")                             # Yuan 2019 Table 2 (Cao 2013)
     sigma_leaky <- fixed(0.697);   label("Vascular reflection coefficient for leaky tissues (unitless)")                             # Yuan 2019 Table 2 (Cao 2013)
-    sigmal <- fixed(0.2);     label("Lymphatic vascular reflection coefficient (unitless)")                                     # Yuan 2019 Table 2 (Cao 2013)
+    sigma_l <- fixed(0.2);     label("Lymphatic vascular reflection coefficient (unitless)")                                     # Yuan 2019 Table 2 (Cao 2013)
     kp     <- fixed(0.4);     label("Fraction of interstitial space available for IgG4 antibody distribution (unitless)")       # Yuan 2019 Table 2 (Cao 2013); 0.4 for IgG4, 0.8 for IgG1
 
     # Target (mTFPI / sTFPI) parameters (Yuan 2019 Tables 1-2, human)
@@ -216,8 +229,8 @@ Yuan_2019_concizumab <- function() {
     c_astfpi_t   <- astfpi_t / v1eff
     c_a_lk        <- a_lk / v2eff
     c_astfpi_lk  <- astfpi_lk / v2eff
-    c_a_lm        <- a_lm / vlymph
-    c_astfpi_lm  <- astfpi_lm / vlymph
+    c_a_lm        <- a_lm / v_lymph
+    c_astfpi_lm  <- astfpi_lm / v_lymph
 
     # Plasma binding fluxes (nmol/day): rate * concentration * concentration * volume
     rsp_bind_plasma <- kon_per_nm_day * c_ap * c_stfpi_p * vp - koff_per_day * astfpi_p
@@ -328,28 +341,28 @@ Yuan_2019_concizumab <- function() {
 
     # Eq. (18) Free antibody in tight tissue
     d/dt(a_t) <- (1 - sigma_tight) * l1 * c_ap -
-                 (1 - sigmal) * l1 * c_a_t
+                 (1 - sigma_l) * l1 * c_a_t
 
     # Eq. (19) Antibody-sTFPI complex in tight tissue
     d/dt(astfpi_t) <- (1 - sigma_tight) * l1 * c_astfpi_p -
-                      (1 - sigmal) * l1 * c_astfpi_t
+                      (1 - sigma_l) * l1 * c_astfpi_t
 
     # Eq. (20) Free antibody in leaky tissue
     d/dt(a_lk) <- (1 - sigma_leaky) * l2 * c_ap -
-                  (1 - sigmal) * l2 * c_a_lk
+                  (1 - sigma_l) * l2 * c_a_lk
 
     # Eq. (21) Antibody-sTFPI complex in leaky tissue
     d/dt(astfpi_lk) <- (1 - sigma_leaky) * l2 * c_astfpi_p -
-                       (1 - sigmal) * l2 * c_astfpi_lk
+                       (1 - sigma_l) * l2 * c_astfpi_lk
 
     # Eq. (22) Free antibody in lymph
-    d/dt(a_lm) <- (1 - sigmal) * l1 * c_a_t +
-                  (1 - sigmal) * l2 * c_a_lk -
+    d/dt(a_lm) <- (1 - sigma_l) * l1 * c_a_t +
+                  (1 - sigma_l) * l2 * c_a_lk -
                   ltot * c_a_lm
 
     # Eq. (23) Antibody-sTFPI complex in lymph
-    d/dt(astfpi_lm) <- (1 - sigmal) * l1 * c_astfpi_t +
-                       (1 - sigmal) * l2 * c_astfpi_lk -
+    d/dt(astfpi_lm) <- (1 - sigma_l) * l1 * c_astfpi_t +
+                       (1 - sigma_l) * l2 * c_astfpi_lk -
                        ltot * c_astfpi_lm
 
     # SC bioavailability (applied to dose amounts targeting depot)

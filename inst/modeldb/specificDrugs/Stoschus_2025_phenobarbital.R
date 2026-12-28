@@ -23,6 +23,7 @@ Stoschus_2025_phenobarbital <- function() {
   )
   vignette <- "Stoschus_2025_phenobarbital"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(
@@ -230,7 +231,7 @@ Stoschus_2025_phenobarbital <- function() {
     # paragraph 2 notes this was previously unreported in adult ICU patients.
 
     lka <- fixed(log(1.9))
-    label("First-order absorption rate constant from depot to central (1/h), literature value from Viswanathan 1979")
+    label("First-order absorption rate constant from depot to central; literature value from Viswanathan 1979 (1/h)")
     # Table 2 row 'k a, h-1 = 1.9' with footnote 'a k a was fixed according
     # to literature values.' Methods 2.2: 'As the majority of the TDMs were
     # taken after the absorption phase of oral medication, estimation of the

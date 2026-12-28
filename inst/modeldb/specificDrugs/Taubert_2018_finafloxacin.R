@@ -31,6 +31,7 @@ Taubert_2018_finafloxacin <- function() {
   )
   vignette <- "Taubert_2018_finafloxacin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
+  dosing <- c("depot", "central", "depot2")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -151,9 +152,9 @@ Taubert_2018_finafloxacin <- function() {
     # log scale is the log of the ratio healthy / patient.
     # ------------------------------------------------------------------------
 
-    lcl_renal  <- log(3.12) ;    label("Renal CL at DIS_HEALTHY = 0 (patient typical, L/h)")
+    lcl_renal  <- log(3.12) ;    label("Renal CL at DIS_HEALTHY = 0; patient typical (L/h)")
     # Paper Table 3: CL_total_patient (14.84 = 20.9 * 0.71) x FER2 (0.21) = 3.12 L/h
-    lcl_nonren <- log(11.72) ;   label("Non-renal CL at DIS_HEALTHY = 0 (patient typical, L/h)")
+    lcl_nonrenal <- log(11.72) ;   label("Non-renal CL at DIS_HEALTHY = 0; patient typical (L/h)")
     # Paper Table 3: CL_total_patient (14.84) x (1 - FER2) (0.79) = 11.72 L/h
     lvc        <- log(46.9) ;    label("Central volume of distribution at BSA reference 1.829 m^2 (L)")
     # Paper Table 3: Vc = 46.9 L (IIV 20%, IOV 8%)
@@ -168,7 +169,7 @@ Taubert_2018_finafloxacin <- function() {
     e_dis_healthy_cl_renal  <- 0.985 ;         label("Log-scale effect of healthy status on CL_renal (unitless)")
     # = log(8.36 / 3.12) = log(2.679) = 0.985; re-derived from paper Table 3
     # CL_total_healthy (20.9) x FER1 (0.40) / (CL_total_patient (14.84) x FER2 (0.21))
-    e_dis_healthy_cl_nonren <- 0.068 ;         label("Log-scale effect of healthy status on CL_nonren (unitless)")
+    e_dis_healthy_cl_nonrenal <- 0.068 ;         label("Log-scale effect of healthy status on CL_nonren (unitless)")
     # = log(12.54 / 11.72) = log(1.070) = 0.068; re-derived from paper Table 3
     # CL_total_healthy (20.9) x (1 - FER1) (0.60) / (CL_total_patient (14.84) x (1 - FER2) (0.79))
 
@@ -182,15 +183,15 @@ Taubert_2018_finafloxacin <- function() {
     # bioavailability F applies to the sum of the two arms; each arm has its
     # own absorption lag time.
     # ------------------------------------------------------------------------
-    lfdepot   <- log(0.75) ;     label("Oral bioavailability F (unitless, log-scale)")
+    lfdepot   <- log(0.75) ;     label("Oral bioavailability F (unitless)")
     # Paper Table 3 oral: F = 0.75 (IIV 33%, IOV 32%)
-    logitffo <- logit(0.77) ;   label("Logit fraction of oral dose entering first-order arm (f1st)")
+    logitffo <- logit(0.77) ;   label("Logit fraction of oral dose entering first-order arm; f1st (unitless)")
     # Paper Table 3 oral: f1st = 0.77 (IIV 39%, IOV 36%)
     lka       <- log(6.61) ;     label("First-order oral absorption rate constant Ka (1/h)")
     # Paper Table 3 oral: Ka = 6.61 1/h (IIV 33%, IOV 168%)
-    ltlag1    <- log(0.22) ;     label("First-order absorption lag time LAG1 (h)")
+    ltlag    <- log(0.22) ;     label("First-order absorption lag time LAG1 (h)")
     # Paper Table 3 oral: LAG1 = 0.22 h (IIV 30%, IOV 28%)
-    ld0       <- log(7.77) ;     label("Zero-order absorption duration D0 (h)")
+    ld1       <- log(7.77) ;     label("Zero-order absorption duration D0 (h)")
     # Paper Table 3 oral: D0 = 7.77 h (IIV 31%, IOV 31%)
     ltlag2    <- log(0.54) ;     label("Zero-order absorption lag time LAG2 (h)")
     # Paper Table 3 oral: LAG2 = 0.54 h (IIV 33%, IOV 32%)
@@ -219,7 +220,7 @@ Taubert_2018_finafloxacin <- function() {
     # (1 - FER) varies modestly (60% healthy vs 79% patient); use it directly.
     # ------------------------------------------------------------------------
     etalcl_renal  ~ log(1 + 0.57 ^ 2)    # combined CL_total (54%) + FER1 (19%) IIV, healthy-derived
-    etalcl_nonren ~ log(1 + 0.54 ^ 2)    # paper Table 3: IIV on total CL (cl_nonren-dominated)
+    etalcl_nonrenal ~ log(1 + 0.54 ^ 2)    # paper Table 3: IIV on total CL (cl_nonren-dominated)
     etalvc        ~ log(1 + 0.20 ^ 2)    # paper Table 3: Vc IIV = 20%
     etalq         ~ log(1 + 0.57 ^ 2)    # paper Table 3: Q IIV = 57%
     etalvp        ~ log(1 + 0.67 ^ 2)    # paper Table 3: Vp IIV = 67%
@@ -228,8 +229,8 @@ Taubert_2018_finafloxacin <- function() {
     etalfdepot    ~ log(1 + 0.33 ^ 2)    # paper Table 3 oral: F IIV = 33%
     etalogitffo  ~ log(1 + 0.39 ^ 2)    # paper Table 3 oral: f1st IIV = 39%
     etalka        ~ log(1 + 0.33 ^ 2)    # paper Table 3 oral: Ka IIV = 33%
-    etaltlag1     ~ log(1 + 0.30 ^ 2)    # paper Table 3 oral: LAG1 IIV = 30%
-    etald0        ~ log(1 + 0.31 ^ 2)    # paper Table 3 oral: D0 IIV = 31%
+    etaltlag     ~ log(1 + 0.30 ^ 2)    # paper Table 3 oral: LAG1 IIV = 30%
+    etald1        ~ log(1 + 0.31 ^ 2)    # paper Table 3 oral: D0 IIV = 31%
     etaltlag2     ~ log(1 + 0.33 ^ 2)    # paper Table 3 oral: LAG2 IIV = 33%
 
     # ------------------------------------------------------------------------
@@ -265,8 +266,8 @@ Taubert_2018_finafloxacin <- function() {
     # Individual PK parameters with covariate effects.
     # ---------------------------------------------------------------------
     cl_renal  <- exp(lcl_renal  + etalcl_renal  + e_dis_healthy_cl_renal  * DIS_HEALTHY)
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren + e_dis_healthy_cl_nonren * DIS_HEALTHY)
-    cl        <- cl_renal + cl_nonren
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal + e_dis_healthy_cl_nonrenal * DIS_HEALTHY)
+    cl        <- cl_renal + cl_nonrenal
     vc        <- exp(lvc + etalvc) * (BSA / bsa_ref) ^ e_bsa_vc
     q         <- exp(lq  + etalq)
     vp        <- exp(lvp + etalvp)
@@ -275,8 +276,8 @@ Taubert_2018_finafloxacin <- function() {
     fdepot <- exp(lfdepot + etalfdepot)
     f1st   <- expit(logitffo + etalogitffo)
     ka     <- exp(lka + etalka)
-    tlag1  <- exp(ltlag1 + etaltlag1)
-    d0     <- exp(ld0 + etald0)
+    tlag  <- exp(ltlag + etaltlag)
+    d1     <- exp(ld1 + etald1)
     tlag2  <- exp(ltlag2 + etaltlag2)
 
     # Micro-constants
@@ -320,11 +321,11 @@ Taubert_2018_finafloxacin <- function() {
 
     # Bioavailability and timing for the two oral absorption arms.
     f(depot)     <- fdepot * f1st
-    alag(depot)  <- tlag1
+    alag(depot)  <- tlag
 
     f(depot2)    <- fdepot * (1 - f1st)
     alag(depot2) <- tlag2
-    dur(depot2)  <- d0
+    dur(depot2)  <- d1
 
     # ---------------------------------------------------------------------
     # Observations.

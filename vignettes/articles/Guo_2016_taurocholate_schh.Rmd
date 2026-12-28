@@ -118,7 +118,7 @@ tibble::tribble(
   knitr::kable(caption = "Units of every symbol in the ODE system.")
 ```
 
-Checking one line: `cluptake * ctBuffer` has units
+Checking one line: `cl_uptake * ctBuffer` has units
 (uL/min) x (pmol/uL) = pmol/min, which is `d/dt(cells)` in pmol per minute. The
 same holds for every other term, and the inhibition factors are dimensionless
 ratios, so the system is dimensionally consistent.
@@ -296,7 +296,7 @@ are `fixed()` `ini()` entries, so they are overridden through `params`.
 
 ```{r figure-2}
 frac_to_ratio <- function(f) f / (1 - f)
-unit_ic50 <- c(ic50NtcpTel = 1, ic50Oatp1b1Tel = 1, ic50BsepTel = 1, ic50Mrp3Tel = 1)
+unit_ic50 <- c(ic50_ntcp_tel = 1, ic50_oatp1b1_tel = 1, ic50_bsep_tel = 1, ic50_mrp3_tel = 1)
 
 fractions <- seq(0, 0.99, length.out = 12)
 design <- tidyr::expand_grid(f_uptake = fractions, f_efflux = fractions) |>
@@ -424,8 +424,8 @@ set.seed(20160527)
 N_IND <- 40L
 N_REP <- 10L
 
-TAB2 <- list(cluptake = c(0.63, 0.12), clbl = c(0.034, 0.011),
-             clbile   = c(0.074, 0.030), kflux = c(0.018, 0.0015))
+TAB2 <- list(cl_uptake = c(0.63, 0.12), clbl = c(0.034, 0.011),
+             cl_bile   = c(0.074, 0.030), kflux = c(0.018, 0.0015))
 
 # CL was "assumed to be normally distributed" (Methods). A normal draw can go
 # non-positive at CV 32-36%; those draws are resampled, which the paper does not
@@ -438,9 +438,9 @@ rnorm_pos <- function(n, mean, sd) {
 
 draws <- lapply(seq_len(N_REP), function(rep) {
   data.frame(
-    lcluptake = log(rnorm_pos(N_IND, TAB2$cluptake[1], TAB2$cluptake[2])),
+    lcl_uptake = log(rnorm_pos(N_IND, TAB2$cl_uptake[1], TAB2$cl_uptake[2])),
     lclbl     = log(rnorm_pos(N_IND, TAB2$clbl[1],     TAB2$clbl[2])),
-    lclbile   = log(rnorm_pos(N_IND, TAB2$clbile[1],   TAB2$clbile[2])),
+    lcl_bile   = log(rnorm_pos(N_IND, TAB2$cl_bile[1],   TAB2$cl_bile[2])),
     lkflux    = log(rnorm_pos(N_IND, TAB2$kflux[1],    TAB2$kflux[2]))
   )
 })
@@ -603,3 +603,8 @@ knitr::kable(afe_cmp, caption = "Average fold error (eq. 11) versus Table 4 of G
   to "the mean of best-fit parameter estimates from three SCHH datasets", and a
   mean-of-parameters simulation is not the mean of three simulations, so the two
   need not agree.
+- **Covariate interpolation.** Each record carries the `WASH_ACTIVE` value in
+  force from that record until the next, so the solves in which it changes
+  within a subject state `covsInterpolation = "locf"`, the `rxSolve()` default;
+  solving the same tables with `"nocb"`, NONMEM's rule, moves the median
+  subject's AUC by up to 1.1% (measured on rxode2 5.1.8.9000).

@@ -114,8 +114,8 @@ Babel_2026_telisotuzumab_orr <- function() {
     # Solving for the intercept, the implied median CavgADC is
     # 6.30 ug/mL at 1.9 mg/kg, inside the Figure 2 observed range.
     # ==================================================================
-    logit_ref  <- -5.292; label("Logit of the response probability at CavgADC = 1 ug/mL (unitless logit)")                           # digitised from Babel 2026 Figure 2; no printed value exists
-    e_cav_orr  <- 2.450;  label("Log-odds of overall response per e-fold increase in conjugate CavgADC (unitless logit)")             # digitised from Babel 2026 Figure 2; no printed value exists
+    logit_ref  <- -5.292; label("Logit of the response probability at CavgADC = 1 ug/mL (unitless)")                           # digitised from Babel 2026 Figure 2; no printed value exists
+    e_cav_orr  <- 2.450;  label("Log-odds of overall response per e-fold increase in conjugate CavgADC (unitless)")             # digitised from Babel 2026 Figure 2; no printed value exists
 
     # ==================================================================
     # The source fits a binomial logistic regression with an exact
@@ -125,7 +125,7 @@ Babel_2026_telisotuzumab_orr <- function() {
     # tiny placeholder additive residual, mirroring
     # Oniki_2018_nafld_risk.R and the Fukae_2024_valemetostat_* family.
     # ==================================================================
-    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli (no source residual)")  # not from source; see vignette Assumptions and deviations
+    addSd_prob_orr_central <- fixed(0.001); label("Placeholder additive residual SD on the typical-value response probability; the source likelihood is Bernoulli (no source residual) (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({

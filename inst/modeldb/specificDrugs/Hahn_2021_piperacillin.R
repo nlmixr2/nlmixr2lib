@@ -282,7 +282,7 @@ Hahn_2021_piperacillin <- function() {
     label("Fractional change in the CL intercept on ECMO (unitless)")
     # Table 2 Theta_ECMO = -0.092 (RSE 33%; bootstrap median -0.099, 95% CI -0.170 to -0.020)
     e_crcl_cl <- 0.115
-    label("Additive CL slope per mL/min of CrCL above 54.7 mL/min (L/h per mL/min)")
+    label("Additive CL slope per mL/min of CrCL above 54.7 mL/min (L/h/(mL/min))")
     # Table 2 Theta_CrCL = 0.115 (RSE 17%; bootstrap median 0.120, 95% CI 0.051-0.166)
     e_crrt_vc <- 1.46
     label("Fractional increase in V1 on CVVHDF (unitless)")

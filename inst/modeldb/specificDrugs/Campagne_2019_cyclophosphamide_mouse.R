@@ -21,6 +21,8 @@ Campagne_2019_cyclophosphamide_mouse <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lvecf")
+
   compartmentData <- list(
     central = list(analyte = "cyclophosphamide (CTX)", units = "umol", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "cyclophosphamide (CTX)", units = "umol", specimen = "plasma", verified = FALSE),
@@ -123,7 +125,7 @@ Campagne_2019_cyclophosphamide_mouse <- function() {
 
     # ECF volume fixed -- shared across the three compounds; Stewart
     # 2010 reference 26 of the source paper.
-    lvecf <- fixed(log(0.001)); label("ECF central volume Vecf (L/kg), per Campagne 2019 ref 26 (Stewart 2010)") # Methods 'Tumor and brain ECF pharmacokinetic modeling'
+    lvecf <- fixed(log(0.001)); label("ECF central volume Vecf, per Campagne 2019 ref 26; Stewart 2010 (L/kg)") # Methods 'Tumor and brain ECF pharmacokinetic modeling'
 
     # ============================================================
     # Plasma protein binding (fraction unbound) -- fixed to median

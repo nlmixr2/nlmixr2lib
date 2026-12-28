@@ -126,8 +126,8 @@ Ganesan_2022_epetraborole <- function() {
     e_wt_vc <- fixed(1); label("Allometric exponent on Vc, Vp and Vp2 (unitless)") # Results 'allometric scaling approach'; exponent not reported
 
     # Oral absorption: depot -> transit1 -> transit2 -> central, every step at ka.
-    lka_fasted <- log(2.89); label("Absorption rate constant ka in the fasted state (1/h, FED = 0)") # Table 2 'Ka, fast (1/h)' = 2.89 (%SEM 5.33)
-    lka_fed <- log(1.34); label("Absorption rate constant ka in the fed state (1/h, FED = 1)") # Table 2 'Ka, fed (1/h)' = 1.34 (%SEM 9.18)
+    lka_fasted <- log(2.89); label("Absorption rate constant ka in the fasted state; FED = 0 (1/h)") # Table 2 'Ka, fast (1/h)' = 2.89 (%SEM 5.33)
+    lka_fed <- log(1.34); label("Absorption rate constant ka in the fed state; FED = 1 (1/h)") # Table 2 'Ka, fed (1/h)' = 1.34 (%SEM 9.18)
     logitfdepot <- log(0.565 / (1 - 0.565)); label("Logit of absolute oral bioavailability F (unitless)") # Table 2 'F' = 0.565 (%SEM 3.07)
 
     # Epithelial lining fluid compartment (compartment 4 in the source numbering).

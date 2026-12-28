@@ -76,8 +76,8 @@ Rodjun_2023_colistin <- function() {
     # "total intrinsic clearance for CMS"; it is not tabulated separately
     # because it is the sum CLR * CrCL + CLNR,CMS, which is what Eq. 1
     # uses. Only the non-renal arm forms colistin (Eq. 3).
-    lcl_renal  <- log(0.0340); label("CMS renal clearance slope CLR (L/h per mL/min of CrCL)")  # Rodjun 2023 Table 1: CMS CLR = 0.0340 L/h/CrCL (%SE 6.85; %IIV 75.2)
-    lcl_nonren <- log(2.52);   label("CMS non-renal clearance CLNR,CMS (L/h); the colistin formation pathway")  # Rodjun 2023 Table 1: CMS CLNR CMS = 2.52 L/h (%SE 3.71; %IIV 39.8)
+    lcl_renal  <- log(0.0340); label("CMS renal clearance slope CLR; per unit of CrCL (L/h/(mL/min))")  # Rodjun 2023 Table 1: CMS CLR = 0.0340 L/h/CrCL (%SE 6.85; %IIV 75.2)
+    lcl_nonrenal <- log(2.52);   label("CMS non-renal clearance CLNR,CMS; the colistin formation pathway (L/h)")  # Rodjun 2023 Table 1: CMS CLNR CMS = 2.52 L/h (%SE 3.71; %IIV 39.8)
 
     # Formed colistin disposition (one compartment, Eq. 3).
     lvc_col <- log(57.2); label("Colistin volume of distribution V3 (L)")              # Rodjun 2023 Table 1: Colistin V3 = 57.2 L (%SE 5.13; %IIV 43.5)
@@ -96,8 +96,8 @@ Rodjun_2023_colistin <- function() {
     # concentration flat (CV 3.1%) across the four reference regimens
     # Rodjun 2023 attributes to Nation et al., whereas holding CLTC fixed
     # at 3.59 L/h does not (CV 7.3%).
-    lcl_renal_col  <- log(0.00834); label("Colistin renal clearance slope CLRC (L/h per mL/min of CrCL)")  # Rodjun 2023 Table 1: Colistin CLR C = 0.00834 L/h/CrCL (%SE 27.7; no %IIV reported)
-    lcl_nonren_col <- log(3.11);    label("Colistin non-renal clearance CLNRC (L/h)")                      # Rodjun 2023 Table 1: Colistin CLNR C = 3.11 L/h (%SE 4.38; no %IIV reported)
+    lcl_renal_col  <- log(0.00834); label("Colistin renal clearance slope CLRC; per unit of CrCL (L/h/(mL/min))")  # Rodjun 2023 Table 1: Colistin CLR C = 0.00834 L/h/CrCL (%SE 27.7; no %IIV reported)
+    lcl_nonrenal_col <- log(3.11);    label("Colistin non-renal clearance CLNRC (L/h)")                      # Rodjun 2023 Table 1: Colistin CLNR C = 3.11 L/h (%SE 4.38; no %IIV reported)
 
     # Unbound fraction of colistin in plasma, used to convert total
     # colistin concentration to the unbound concentration that drives the
@@ -120,7 +120,7 @@ Rodjun_2023_colistin <- function() {
     etalvp        ~ 0.40725  # log(0.709^2 + 1); Rodjun 2023 Table 1 CMS V2 %IIV = 70.9
     etalq         ~ 0.49567  # log(0.801^2 + 1); Rodjun 2023 Table 1 CMS CLD1 %IIV = 80.1
     etalcl_renal  ~ log(1 + 0.752^2)  # Rodjun 2023 Table 1 CMS CLR %IIV = 75.2
-    etalcl_nonren ~ log(1 + 0.398^2)  # Rodjun 2023 Table 1 CMS CLNR CMS %IIV = 39.8
+    etalcl_nonrenal ~ log(1 + 0.398^2)  # Rodjun 2023 Table 1 CMS CLNR CMS %IIV = 39.8
     etalvc_col    ~ 0.17330  # log(0.435^2 + 1); Rodjun 2023 Table 1 Colistin V3 %IIV = 43.5
 
     # Colistin clearance IIV. Table 1 reports a single 37.9% IIV on the
@@ -131,7 +131,7 @@ Rodjun_2023_colistin <- function() {
     # tabulated 37.9% IIV on the reconstructed total. It is named for the
     # non-renal arm to satisfy the eta / fixed-effect pairing convention;
     # the same shared-eta device is used in Karaiskos_2015_colistin.R.
-    etalcl_nonren_col ~ log(1 + 0.379^2)  # Rodjun 2023 Table 1 Colistin CLT C %IIV = 37.9 (shared across both colistin clearance arms)
+    etalcl_nonrenal_col ~ log(1 + 0.379^2)  # Rodjun 2023 Table 1 Colistin CLT C %IIV = 37.9 (shared across both colistin clearance arms)
 
     # ------------------------------------------------------------------
     # Residual error. Rodjun 2023 reports none: the Monte Carlo
@@ -141,8 +141,8 @@ Rodjun_2023_colistin <- function() {
     # fixed at 0 so the packaged model reproduces the paper's noise-free
     # simulation; a user fitting real data should re-estimate them.
     # ------------------------------------------------------------------
-    propSd     <- fixed(0); label("CMS proportional residual error (fraction; 0 - not reported)")       # Rodjun 2023 Materials and methods (no residual error model reported)
-    propSd_col <- fixed(0); label("Colistin proportional residual error (fraction; 0 - not reported)")  # Rodjun 2023 Materials and methods (no residual error model reported)
+    propSd     <- fixed(0); label("CMS proportional residual error; 0 - not reported (fraction)")       # Rodjun 2023 Materials and methods (no residual error model reported)
+    propSd_col <- fixed(0); label("Colistin proportional residual error; 0 - not reported (fraction)")  # Rodjun 2023 Materials and methods (no residual error model reported)
   })
 
   model({
@@ -155,15 +155,15 @@ Rodjun_2023_colistin <- function() {
     q  <- exp(lq + etalq)
 
     cl_renal  <- exp(lcl_renal + etalcl_renal) * CRCL
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
-    cl_cms    <- cl_renal + cl_nonren   # CLTCMS, the total intrinsic CMS clearance of Eq. 1
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
+    cl_cms    <- cl_renal + cl_nonrenal   # CLTCMS, the total intrinsic CMS clearance of Eq. 1
 
     # 2. Individual colistin parameters. The tabulated 37.9% IIV on total
     #    colistin clearance is applied to the reconstructed
     #    CrCL-dependent total (see the ini() comment on lcl_renal_col).
     vc_col <- exp(lvc_col + etalvc_col)
-    cl_col <- (exp(lcl_nonren_col + etalcl_nonren_col) +
-                 exp(lcl_renal_col + etalcl_nonren_col) * CRCL)
+    cl_col <- (exp(lcl_nonrenal_col + etalcl_nonrenal_col) +
+                 exp(lcl_renal_col + etalcl_nonrenal_col) * CRCL)
 
     # 3. ODE system - Rodjun 2023 Eqs. 1-3 verbatim.
     #    central       = CMS in the central compartment (Eq. 1, CMSc)
@@ -173,7 +173,7 @@ Rodjun_2023_colistin <- function() {
     #    component leaves the system as unchanged CMS.
     d/dt(central)     <- -q * (central / vc - peripheral1 / vp) - cl_cms * (central / vc)
     d/dt(peripheral1) <-  q * (central / vc - peripheral1 / vp)
-    d/dt(central_col) <-  cl_nonren * (central / vc) - cl_col * (central_col / vc_col)
+    d/dt(central_col) <-  cl_nonrenal * (central / vc) - cl_col * (central_col / vc_col)
 
     # 4. Observations. Cc is the CMS concentration in the central
     #    compartment, Cc_col the total formed-colistin concentration, and

@@ -43,8 +43,8 @@ Shen_2013_belatacept <- function() {
     # vascular volume and that exposure is approximately dose-proportional
     # between 5 and 10 mg/kg (Section 3.1, Results).
     # ------------------------------------------------------------------
-    lcl <- log(0.79); label("Belatacept clearance CL (L/day) for typical 70 kg adult")   # Shen 2013 Table 1, 10 mg/kg column (0.47 mL/h/kg)
-    lvc <- log(7.7);  label("Belatacept central volume Vc (L) for typical 70 kg adult")  # Shen 2013 Table 1, 10 mg/kg column (Vss = 0.11 L/kg)
+    lcl <- log(0.79); label("Belatacept clearance CL for typical 70 kg adult (L/day)")   # Shen 2013 Table 1, 10 mg/kg column (0.47 mL/h/kg)
+    lvc <- log(7.7);  label("Belatacept central volume Vc for typical 70 kg adult (L)")  # Shen 2013 Table 1, 10 mg/kg column (Vss = 0.11 L/kg)
 
     # ------------------------------------------------------------------
     # PD parameters from the inhibitory Emax model of Shen 2013 Eq. 2
@@ -52,8 +52,8 @@ Shen_2013_belatacept <- function() {
     #   R(C) = E0 - Emax * C / (EC50 + C)
     # Point estimates (with 95% CI) reported in Section 3.2.
     # ------------------------------------------------------------------
-    le0   <- log(9820); label("Baseline free CD86 receptor level E0 (MESF)")                     # Shen 2013 Section 3.2 (95% CI 8319-11320)
-    lemax <- log(9144); label("Maximal decrease in free CD86 receptors Emax (MESF)")             # Shen 2013 Section 3.2 (95% CI 7662-10619)
+    le0   <- log(9820); label("Baseline free CD86 receptor level E0; MESF (unitless)")                     # Shen 2013 Section 3.2 (95% CI 8319-11320)
+    lemax <- log(9144); label("Maximal decrease in free CD86 receptors Emax; MESF (unitless)")             # Shen 2013 Section 3.2 (95% CI 7662-10619)
     lec50 <- log(2.4);  label("Belatacept concentration for 50% of Emax on CD86 EC50 (ug/mL)")   # Shen 2013 Section 3.2 (95% CI 1.2-3.5)
 
     # ------------------------------------------------------------------

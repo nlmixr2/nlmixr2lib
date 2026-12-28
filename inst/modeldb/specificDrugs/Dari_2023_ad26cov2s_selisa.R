@@ -14,6 +14,7 @@ Dari_2023_ad26cov2s_selisa <- function() {
     dosing = "1e8 viral particles",
     concentration = "EU/mL"
   )
+  dosing <- "antigen"
 
   # Mechanistic immune-response states of the Dari 2023 Figure 1 schematic;
   # none has a canonical compartment name.
@@ -24,6 +25,12 @@ Dari_2023_ad26cov2s_selisa <- function() {
     "plasma_long",
     "antibody",
     "antibody_periph"
+  )
+  paper_specific_parameters <- c(
+    "k_ag",
+    "ke_s",
+    "lkab_s",
+    "lkdiff_plasma_cell"
   )
 
   compartmentData <- list(
@@ -124,7 +131,7 @@ Dari_2023_ad26cov2s_selisa <- function() {
 
     # Memory B cells
     kp_ag <- fixed(1)
-    label("Antigen-dependent memory-B-cell production rate (cells per antigen unit per day)") # Table 2 'kpAg' = 1, fixed for nonidentifiability
+    label("Antigen-dependent memory-B-cell production rate; cells per antigen unit per day (cells/(antigen*day))") # Table 2 'kpAg' = 1, fixed for nonidentifiability
     lkp_m <- log(0.523)
     label("Antigen-independent memory-B-cell growth rate kpM, age < 60 years (1/day)") # Table 2 'kpM for age < 60 years' = 0.523 (95% CI 0.381-0.665)
     ke_m <- fixed(0)
@@ -133,8 +140,8 @@ Dari_2023_ad26cov2s_selisa <- function() {
     label("Maximum memory-B-cell count for logistic growth (cells)") # Table 2 'Maximum mem B produced (N)' = 3.019 x 10^4, fixed (Goel 2021)
 
     # Plasma-cell differentiation and loss
-    lkp_spl <- log(0.691e-5)
-    label("Sum of short- and long-lived plasma-cell differentiation rates kpS + kpL (1/day per antigen unit)") # Table 2 'kpSpL = kpS + kpL' = 0.691 x 10^-5 (95% CI 0.517-0.865 x 10^-5)
+    lkdiff_plasma_cell <- log(0.691e-5)
+    label("Sum of short- and long-lived plasma-cell differentiation rates kpS + kpL; 1/day per antigen unit (1/(antigen*day))") # Table 2 'kpSpL = kpS + kpL' = 0.691 x 10^-5 (95% CI 0.517-0.865 x 10^-5)
     r_kp_s_l <- fixed(2.5 / 0.011)
     label("Ratio of short- to long-lived plasma-cell differentiation rates kpS/kpL (unitless)") # Table 2 'kpS/kpL' = 2.5/0.011, fixed (Balelli 2020)
     ke_s <- fixed(0.578)
@@ -144,9 +151,9 @@ Dari_2023_ad26cov2s_selisa <- function() {
 
     # Antibody production and disposition
     lkab_s <- log(0.530)
-    label("Antibody production rate per short-lived plasma cell kAbS ((EU/mL)/cell/day)") # Table 2 'kAbS' S-ELISA = 0.530 (95% CI 0.377-0.683)
+    label("Antibody production rate per short-lived plasma cell kAbS; (EU/mL)/cell/day (not stated)") # Table 2 'kAbS' S-ELISA = 0.530 (95% CI 0.377-0.683)
     lkab_l <- log(4.43)
-    label("Antibody production rate per long-lived plasma cell kAbL, males ((EU/mL)/cell/day)") # Table 2 'kAbL for males' S-ELISA = 4.43 (95% CI 3.70-5.16)
+    label("Antibody production rate per long-lived plasma cell kAbL, males; (EU/mL)/cell/day (not stated)") # Table 2 'kAbL for males' S-ELISA = 4.43 (95% CI 3.70-5.16)
     kab_p <- fixed(0.2075)
     label("Serum-to-peripheral antibody distribution rate kAbP (1/day)") # Table 2 'kAbP' = 0.2075, fixed (Davda 2014)
     kp_ab <- fixed(0.2716)
@@ -171,7 +178,7 @@ Dari_2023_ad26cov2s_selisa <- function() {
     # the original scale (natural-log SD 0.117) leaves the simulated 24-month
     # persistence of Table 3 too flat; see the vignette.
     expSd <- 0.2694
-    label("Log-scale residual SD for S-ELISA titers (natural-log units)") # Table 2 'Proportional error' S-ELISA final updated 11.7 (log10 SD 0.117; 8.28 in the day-85 final model)
+    label("Log-scale residual SD for S-ELISA titers; natural-log units (unitless)") # Table 2 'Proportional error' S-ELISA final updated 11.7 (log10 SD 0.117; 8.28 in the day-85 final model)
   })
 
   model({
@@ -182,9 +189,9 @@ Dari_2023_ad26cov2s_selisa <- function() {
     ke_l <- exp(lke_l)
 
     # kpS and kpL from their estimated sum and fixed ratio (Table 2 'Derived' rows)
-    kp_spl <- exp(lkp_spl)
-    kp_s <- kp_spl / (1 + 1 / r_kp_s_l)
-    kp_l <- kp_spl - kp_s
+    kdiff_plasma_cell <- exp(lkdiff_plasma_cell)
+    kp_s <- kdiff_plasma_cell / (1 + 1 / r_kp_s_l)
+    kp_l <- kdiff_plasma_cell - kp_s
 
     # Eq. 1-6. Seronegative participants: every state starts at zero and the
     # vaccine dose is a bolus into antigen.

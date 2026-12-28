@@ -36,12 +36,14 @@ Bauer_2023_vonicogAlfa <- function() {
   # production / removal balance rather than an abstract effect site, so it is
   # declared as a paper-specific compartment rather than reusing `effect`.
   paper_specific_compartments <- c("fviii")
+  paper_specific_parameters <- c("bl_vwf")
 
   units <- list(
     time = "h",
     dosing = "IU (VWF:RCo activity)",
     concentration = "IU/dL (VWF:RCo activity; FVIII:C activity)"
   )
+  dosing <- c("central", "fviii")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -80,7 +82,7 @@ Bauer_2023_vonicogAlfa <- function() {
     ),
     HCT = list(
       description = "Hematocrit -- packed red blood cell volume fraction.",
-      units = "% (volume fraction x 100)",
+      units = "%",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -98,7 +100,8 @@ Bauer_2023_vonicogAlfa <- function() {
         "numerically identical under either unit as long as the supplied HCT",
         "column and the reference share a unit. Median (range) in the",
         "VWF:RCo PK analysis population was 0.417 (0.310-0.480) L/L, i.e.",
-        "41.7 (31.0-48.0) % (Bauer 2023 Table 2)."
+        "41.7 (31.0-48.0) % (Bauer 2023 Table 2).",
+        "Units: volume fraction x 100."
       ),
       source_name = "Hematocrit"
     )

@@ -161,11 +161,11 @@ build_events <- function(pop, mgkg, dose_times, regimen_label) {
                   treatment = regimen_label)
   d_obs_cc <- pop |>
     tidyr::crossing(time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "Cc", dur = NA_real_,
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L, dur = NA_real_,
                   treatment = regimen_label)
   d_obs_cv <- pop |>
     tidyr::crossing(time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "freeVegf", dur = NA_real_,
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "total_target", dvid = 2L, dur = NA_real_,
                   treatment = regimen_label)
   dplyr::bind_rows(d_dose, d_obs_cc, d_obs_cv) |>
     dplyr::rename(id = ID) |>
@@ -185,7 +185,8 @@ sim <- rxode2::rxSolve(mod, events = events,
                        keep = c("treatment"),
                        returnType = "data.frame")
 
-# Endpoint compartments: Cc -> CMT 4, freeVegf -> CMT 5 (after the 3 ODE states)
+# Output CMT is the endpoint slot: Cc (dvid 1) -> 4, freeVegf (dvid 2) -> 5,
+# after the 3 ODE states
 sim_cc <- sim |> dplyr::filter(CMT == 4)
 sim_cv <- sim |> dplyr::filter(CMT == 5)
 ```
@@ -273,10 +274,10 @@ build_typ_events <- function(grid, mgkg, dose_times, obs_times) {
     dplyr::mutate(evid = 1L, cmt = "central", dur = inf_dur)
   d_obs_cc <- grid |>
     tidyr::crossing(time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "Cc", dur = NA_real_)
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "central", dvid = 1L, dur = NA_real_)
   d_obs_cv <- grid |>
     tidyr::crossing(time = obs_times) |>
-    dplyr::mutate(amt = 0, evid = 0L, cmt = "freeVegf", dur = NA_real_)
+    dplyr::mutate(amt = 0, evid = 0L, cmt = "total_target", dvid = 2L, dur = NA_real_)
   dplyr::bind_rows(d_dose, d_obs_cc, d_obs_cv) |>
     dplyr::arrange(id, time, dplyr::desc(evid)) |>
     as.data.frame()

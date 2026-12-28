@@ -226,7 +226,7 @@ Stillemans_2022_atorvastatin <- function() {
     # variance-scale RSE of 11%, giving 0.085 +/- 1.96 * 0.0094 = 0.067-0.103,
     # which is the printed CI; reading 0.085 as the SD gives 0.076-0.094.
     # ini() takes the SD, so expSd = sqrt(0.085).
-    expSd <- 0.291548; label("Exponential (log-normal) residual error SD (log scale)") # sqrt(0.085); Table 3: sigma = 0.085 (RSE 5.5%, 95% CI 0.067-0.103, shrinkage 13.9%)
+    expSd <- 0.291548; label("Exponential (log-normal) residual error SD; log scale (unitless)") # sqrt(0.085); Table 3: sigma = 0.085 (RSE 5.5%, 95% CI 0.067-0.103, shrinkage 13.9%)
   })
 
   model({

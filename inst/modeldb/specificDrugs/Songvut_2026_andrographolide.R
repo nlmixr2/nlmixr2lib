@@ -49,8 +49,7 @@ Songvut_2026_andrographolide <- function() {
       description = "Per-subject andrographolide (AP1) plasma AUC over the 0-4 h post-dose window on day 5 of q8h dosing, consumed directly as the pharmacodynamic driver of the sigmoidal Emax exposure-response curve. Time-fixed per subject: the source analysis pairs one AUC value with one day-1-to-day-5 viral-load reduction, so this is a cross-sectional covariate rather than a time-varying one.",
       units = "ug*h/L",
       type = "continuous",
-      reference_category = "n/a -- enters via the sigmoid AUC^hill / (auc50^hill + AUC^hill). AUC_ANDRO = 0 makes the sigmoid vanish exactly and recovers the baseline reduction e0. Reference values: the cohort mean day-5 AUC(0-4 h) is 30.12 +/- 15.83 ug*h/L (paper Table 2), which the paper notes approaches the estimated auc50 of 29.80 ug*h/L; the observed range spans roughly 8-57 ug*h/L (paper Figure 5).",
-      notes = "Computed in the source analysis by non-compartmental analysis (PK Solutions 2.0, linear trapezoidal rule) on LC-MS/MS plasma andrographolide concentrations sampled pre-dose and at 0.5, 0.75, 1, 1.5, 2 and 4 h after the day-5 morning dose (paper Sections 2.3.2.2 and 2.3.6). Andrographolide, not the more highly exposed AP3, was chosen as the exposure metric because it is the Thai FDA reference compound for standardized A. paniculata preparations and the most extensively characterised diterpenoid (paper Section 4.3). No population PK model exists for this drug in the source, so downstream users must supply AUC_ANDRO from observed concentrations or from an external andrographolide PK model. Member of the AUC_<DRUG> canonical family.",
+      notes = "Computed in the source analysis by non-compartmental analysis (PK Solutions 2.0, linear trapezoidal rule) on LC-MS/MS plasma andrographolide concentrations sampled pre-dose and at 0.5, 0.75, 1, 1.5, 2 and 4 h after the day-5 morning dose (paper Sections 2.3.2.2 and 2.3.6). Andrographolide, not the more highly exposed AP3, was chosen as the exposure metric because it is the Thai FDA reference compound for standardized A. paniculata preparations and the most extensively characterised diterpenoid (paper Section 4.3). No population PK model exists for this drug in the source, so downstream users must supply AUC_ANDRO from observed concentrations or from an external andrographolide PK model. Member of the AUC_<DRUG> canonical family. Reference: n/a -- enters via the sigmoid AUC^hill / (auc50^hill + AUC^hill). AUC_ANDRO = 0 makes the sigmoid vanish exactly and recovers the baseline reduction e0. Reference values: the cohort mean day-5 AUC(0-4 h) is 30.12 +/- 15.83 ug*h/L (paper Table 2), which the paper notes approaches the estimated auc50 of 29.80 ug*h/L; the observed range spans roughly 8-57 ug*h/L (paper Figure 5).",
       source_name = "AUC(0-4h, day 5)"
     )
   )
@@ -115,9 +114,9 @@ Songvut_2026_andrographolide <- function() {
     # 30.12 +/- 15.83 ug*h/L (Table 2) as 30.33 +/- 15.79 without having
     # been fitted to it. Recovered value 1.809, encoded as 1.81; it is
     # also the value read directly off the Figure 5 lower asymptote.
-    le0    <- log(1.81);  label("Log baseline log10 viral-load reduction at zero andrographolide exposure (-log10 copies/uL)")
+    le0    <- log(1.81);  label("Log baseline log10 viral-load reduction at zero andrographolide exposure (log10 copies/uL)")
 
-    lemax  <- log(2.24);  label("Log maximum andrographolide-attributable increment in log10 viral-load reduction (-log10 copies/uL)")
+    lemax  <- log(2.24);  label("Log maximum andrographolide-attributable increment in log10 viral-load reduction (log10 copies/uL)")
     # Section 3.3.2: "Emax = 2.24 log10 copies/mL". Note the paper writes
     # copies/mL here while Table 3 tabulates the viral loads and the
     # log10 reductions in copies/uL; a log10 ratio is unit-free, so the
@@ -152,7 +151,7 @@ Songvut_2026_andrographolide <- function() {
     # r2 is printed to one significant figure ("an r2 of 0.4"), so this
     # SD is only determined to about +/- 0.05.
     # ------------------------------------------------------------------
-    addSd  <- 1.245;      label("Additive residual error on the log10 viral-load reduction (-log10 copies/uL)")
+    addSd  <- 1.245;      label("Additive residual error on the log10 viral-load reduction; -log10 copies/uL (unitless)")
 
     # No between-subject variability: the source fitted a single typical-
     # value curve to the pooled 12-patient cohort by nonlinear

@@ -144,7 +144,7 @@ Rubino_2021_rezafungin <- function() {
     # Covariate effects (Rubino 2021 Table 2 and footnote a equations).
     e_alb_cl <- -0.844; label("Exponent of (albumin / 4.2 g/dL) on CL (unitless)") # Rubino 2021 Table 2 'CL-albumin power' = -0.844 (9.34 %SEM)
     e_sexf_cl <- -0.133; label("Proportional change in CL for females (fraction)") # Rubino 2021 Table 2 'Proportional change in females' = -0.133 (24.3 %SEM)
-    e_bsa_vc <- 7.54; label("Linear slope of Vc on (BSA - 1.83 m^2) (L per m^2)") # Rubino 2021 Table 2 'Vc-BSA slope' = 7.54 (23.6 %SEM)
+    e_bsa_vc <- 7.54; label("Linear slope of Vc on (BSA - 1.83 m^2) (L/m^2)") # Rubino 2021 Table 2 'Vc-BSA slope' = 7.54 (23.6 %SEM)
     e_infect_vc <- 0.478; label("Proportional change in Vc for infected patients (fraction)") # Rubino 2021 Table 2 'Proportional change in infected patients' (Vc block) = 0.478 (27.7 %SEM)
     e_alb_vp <- -0.829; label("Exponent of (albumin / 4.2 g/dL) on Vp1 (unitless)") # Rubino 2021 Table 2 'Vp1-albumin power' = -0.829 (10.6 %SEM)
     e_bsa_vp <- 1.14; label("Exponent of (BSA / 1.83 m^2) on Vp1 (unitless)") # Rubino 2021 Table 2 'Vp1-BSA power' = 1.14 (15.6 %SEM)

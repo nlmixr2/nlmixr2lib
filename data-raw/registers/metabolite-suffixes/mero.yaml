@@ -1,0 +1,7 @@
+names:
+- mero
+role: Meropenem long-form drug suffix in combination antibiotic models.
+example_models: Mohamed_2016_colistin_meropenem.R
+notes: Same token as the bare `mero` drug-state compartment.
+gloss: canonical meropenem long-form drug suffix
+section: Antibiotic combination drug suffixes

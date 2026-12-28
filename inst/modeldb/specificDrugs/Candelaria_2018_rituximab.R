@@ -48,8 +48,8 @@ Candelaria_2018_rituximab <- function() {
     # CL and Q in mL/h, V1 and V2 in mL. Internal time unit here is days, so
     # clearances are converted: L/h * 24 = L/day. Volumes converted from mL
     # to L by /1000.
-    lcl <- log(12.5 * 24 / 1000); label("Typical clearance (CL, L/day) at reference BSA 1.72 m^2")               # Candelaria 2018 Table 2 CL = 12.5 mL/h (RSE 2.35%)
-    lvc <- log(3191 / 1000);      label("Typical central volume of distribution (V1, L) at reference BSA 1.72 m^2") # Candelaria 2018 Table 2 V1 = 3191 mL (RSE 1.36%)
+    lcl <- log(12.5 * 24 / 1000); label("Typical clearance at reference BSA 1.72 m^2 (L/day)")               # Candelaria 2018 Table 2 CL = 12.5 mL/h (RSE 2.35%)
+    lvc <- log(3191 / 1000);      label("Typical central volume of distribution at reference BSA 1.72 m^2 (L)") # Candelaria 2018 Table 2 V1 = 3191 mL (RSE 1.36%)
     lq  <- log(18.6 * 24 / 1000); label("Typical inter-compartmental clearance (L/day)")                       # Candelaria 2018 Table 2 Q = 18.6 mL/h (RSE 6.40%)
     lvp <- log(4154 / 1000);      label("Typical peripheral volume of distribution (L)")                      # Candelaria 2018 Table 2 V2 = 4154 mL (RSE 2.77%)
 
@@ -59,7 +59,7 @@ Candelaria_2018_rituximab <- function() {
     # finally included as the contribution to the effect was limited with an
     # exponent estimated to be 1"). BSA inclusion on V1 reduced IIV from 39%
     # to 14% (Results paragraph following Table 1).
-    e_bsa_vc <- 1.11; label("Power exponent of BSA on V1 (unitless; V1 = V1_typ * (BSA/1.72)^e_bsa_vc)")           # Candelaria 2018 Table 2 V1-BSA = 1.11 (RSE 9.91%)
+    e_bsa_vc <- 1.11; label("Power exponent of BSA on V1; V1 = V1_typ * (BSA/1.72)^e_bsa_vc (unitless)")           # Candelaria 2018 Table 2 V1-BSA = 1.11 (RSE 9.91%)
 
     # Inter-individual variability (Candelaria 2018 Table 2 "Random-effect
     # parameters (CV, %)"). The paper's footnote (b) explicitly gives the

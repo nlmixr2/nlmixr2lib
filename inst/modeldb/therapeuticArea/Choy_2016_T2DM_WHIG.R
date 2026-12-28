@@ -97,15 +97,15 @@ Choy_2016_T2DM_WHIG <- function() {
   ini({
     # ----- Weight model (Choy 2016 Eq. 1-4; Table 1) -----
     t_half_wgt <- 96.9     ; label("Half-life of the weight compartment (day)")  # Choy 2016 Table 1
-    lblwt      <- log(104) ; label("Typical baseline weight (kg)")               # Choy 2016 Table 1
+    lrbase_wt      <- log(104) ; label("Typical baseline weight (kg)")               # Choy 2016 Table 1
 
     # ----- Insulin sensitivity (Choy 2016 Eq. 5-6) -----
-    is0         <- 1.1         ; label("Baseline insulin sensitivity, logit scale (unitless); IS_baseline = expit(-is0)")  # Choy 2016 Table 1; 1.1 -> 25% of normal
+    is0         <- 1.1         ; label("Baseline insulin sensitivity, logit scale; IS_baseline = expit(-is0) (unitless)")  # Choy 2016 Table 1; 1.1 -> 25% of normal
     lscaleefs   <- log(0.0514) ; label("Log scaling factor of change in weight on insulin sensitivity (1/kg)")                # Choy 2016 Table 1
 
     # ----- beta-cell function and natural disease progression (Choy 2016 Eq. 7) -----
-    b0 <- -0.446 ; label("Baseline beta-cell function, logit scale (unitless); B_baseline = expit(-b0)")  # Choy 2016 Table 1; -0.446 -> 61% of normal
-    rb <-  0.209 ; label("Rate of baseline beta-cell function decrease (logits per year)")                   # Choy 2016 Table 1
+    b0 <- -0.446 ; label("Baseline beta-cell function, logit scale; B_baseline = expit(-b0) (unitless)")  # Choy 2016 Table 1; -0.446 -> 61% of normal
+    rb <-  0.209 ; label("Rate of baseline beta-cell function decrease; logits (1/year)")                   # Choy 2016 Table 1
 
     # ----- Treatment effect on beta-cell function (Choy 2016 Eq. 8-9) -----
     lefbmax <- log(0.171) ; label("Log maximal relative increase of beta-cell function during the EFB peak (unitless)")  # Choy 2016 Table 1
@@ -114,18 +114,18 @@ Choy_2016_T2DM_WHIG <- function() {
     lefb50  <- log(190)   ; label("Log time at half of the EFB logistic decline (day)")                                       # Choy 2016 Table 1
 
     # ----- Weight-input treatment effects (Choy 2016 text under Weight change) -----
-    efde <- 4.08 ; label("Effect of diet+exercise on weight input, % reduction (active from t = 0)")     # Choy 2016 Table 1
-    efp  <- 2.28 ; label("Effect of placebo on weight input, % reduction (active from t = tTRT)")        # Choy 2016 Table 1
-    efup <- 2.99 ; label("Counter-effect on weight input, % increase per year (grows linearly with t)")  # Choy 2016 Table 1
+    efde <- 4.08 ; label("Effect of diet+exercise on weight input, % reduction; active from t = 0 (%)")     # Choy 2016 Table 1
+    efp  <- 2.28 ; label("Effect of placebo on weight input, % reduction; active from t = tTRT (%)")        # Choy 2016 Table 1
+    efup <- 2.99 ; label("Counter-effect on weight input, increase; grows linearly with t (%/year)")  # Choy 2016 Table 1
 
     # ----- HbA1c model (Choy 2016 Eq. 13-17) -----
-    lkin_hba1c <- log(0.0129) ; label("Log rate constant for HbA1c-compartment production from FPG (%/d per mmol/L)")  # Choy 2016 Table 1
-    lppg       <- log(0.0709) ; label("Log residual HbA1c production rate independent of FPG (%/d)")                   # Choy 2016 Table 1
+    lkin_hba1c <- log(0.0129) ; label("Log rate constant for HbA1c-compartment production from FPG (%/day/(mmol/L))")  # Choy 2016 Table 1
+    lppg       <- log(0.0709) ; label("Log residual HbA1c production rate independent of FPG (%/day)")                   # Choy 2016 Table 1
     scaleppg   <- 0.963       ; label("Scaling factor on PPG for t > 0 (unitless)")                                    # Choy 2016 Table 1
     lmtt       <- log(38.9)   ; label("Log mean transit time of the HbA1c transit chain (day)")                        # Choy 2016 Table 1
 
     # ----- IIV (diagonal OMEGA; S2 correlation matrix not available) -----
-    etalblwt     ~ 0.02109   # Choy 2016 Table 1; log-normal, CV 14.6% -> log(1 + 0.146^2)
+    etalrbase_wt     ~ 0.02109   # Choy 2016 Table 1; log-normal, CV 14.6% -> log(1 + 0.146^2)
     etais0       ~ 0.09303   # Choy 2016 Table 1; normal SD 0.305 on the logit scale (footnote b)
     etalscaleefs ~ log(1 + 0.67^2)  # Choy 2016 Table 1; log-normal, CV 67%
     etab0        ~ 1.96000   # Choy 2016 Table 1; normal SD 1.4 on the logit scale (footnote b)
@@ -169,7 +169,7 @@ Choy_2016_T2DM_WHIG <- function() {
     FPG_floor <- 3.5  # mmol/L
 
     # ===== Individual parameters =====
-    blwt_i       <- exp(lblwt + etalblwt)
+    blwt_i       <- exp(lrbase_wt + etalrbase_wt)
     is0_i        <- is0 + etais0
     scaleefs_i   <- exp(lscaleefs + etalscaleefs)
     b0_i         <- b0 + etab0

@@ -53,6 +53,7 @@ Lu_2014_sglt_qsp <- function() {
     "drug_bladder",
     "drug_urine"
   )
+  paper_specific_parameters <- c("lvmax1")
 
   units <- list(
     time = "h",
@@ -212,10 +213,10 @@ Lu_2014_sglt_qsp <- function() {
     # typical values so downstream users can refit if needed.
     # =====================================================================
 
-    lvctx  <- log(0.216) ; label("Renal cortex volume VCTX (L)")                                        # Lu 2014 Table 2, Thelwall et al. 2011
-    fvptc  <- 0.3        ; label("Proximal tubule volume as fraction of renal cortex VPTC (unitless)")  # Lu 2014 Table 2, Moller and Skriver 1985
-    fvpctc <- 0.7        ; label("PCT volume as fraction of proximal tubules VPCTC (unitless)")         # Lu 2014 Table 2, assumed
-    lvx    <- log(0.2)   ; label("Urinary bladder volume VX (L)")                                       # Lu 2014 Table 2, Brown et al. 2011
+    lv_renal_cortex  <- log(0.216) ; label("Renal cortex volume VCTX (L)")                                        # Lu 2014 Table 2, Thelwall et al. 2011
+    fvol_proximal_tubule  <- 0.3        ; label("Proximal tubule volume as fraction of renal cortex VPTC (unitless)")  # Lu 2014 Table 2, Moller and Skriver 1985
+    fvol_proximal_convoluted_tubule <- 0.7        ; label("PCT volume as fraction of proximal tubules VPCTC (unitless)")         # Lu 2014 Table 2, assumed
+    lv_bladder    <- log(0.2)   ; label("Urinary bladder volume VX (L)")                                       # Lu 2014 Table 2, Brown et al. 2011
 
     lgfr <- log(6.65)    ; label("Glomerular filtration rate GFR (L/h)")  # Lu 2014 Table 2 DeFronzo et al. 2013 healthy baseline range 5.66-7.38; midpoint 6.52
     lkx  <- log(0.83)    ; label("Urinary bladder voiding rate KX (L/h)") # Lu 2014 Table 2 DeFronzo et al. 2013 healthy baseline range 0.63-1.20; midpoint 0.92
@@ -229,7 +230,7 @@ Lu_2014_sglt_qsp <- function() {
     lvmax1 <- log(20.0)  ; label("SGLT1 maximum reabsorption rate Vmax1 (mmol/h)")                                  # Lu 2014 Table 2 calibrated value (PST1-3, SGLT1-mediated)
     lvmax2 <- log(93.5)  ; label("SGLT2 maximum reabsorption rate Vmax2 in healthy subjects (mmol/h)")              # Lu 2014 Table 2 calibrated value (PCT1-6, SGLT2-mediated)
     lkm1   <- log(0.5)   ; label("Glucose Michaelis-Menten constant Km1 for SGLT1 (mmol/L)")                        # Lu 2014 Table 2 calibrated value
-    lkm2   <- log(4.0)   ; label("Glucose Michaelis-Menten constant Km2 for SGLT2 (mmol/L)")                        # Lu 2014 Table 2 calibrated value
+    lkm_sglt2   <- log(4.0)   ; label("Glucose Michaelis-Menten constant Km2 for SGLT2 (mmol/L)")                        # Lu 2014 Table 2 calibrated value
 
     # =====================================================================
     # T2DM-vs-healthy adjustment for Vmax2. The paper reports Vmax2 = 110
@@ -245,9 +246,9 @@ Lu_2014_sglt_qsp <- function() {
     # noted in the labels and can be substituted by the user.
     # =====================================================================
 
-    lki1 <- log(400)     ; label("SGLT1 affinity Ki1 of inhibitor (nmol/L; dapagliflozin default = 400, canagliflozin = 200)")  # Lu 2014 Table 3 dapagliflozin from Hummel et al. 2011; canagliflozin from Grempler et al. 2012
-    lki2 <- log(0.3)     ; label("SGLT2 affinity Ki2 of inhibitor (nmol/L; dapagliflozin default = 0.3, canagliflozin = 0.6)")  # Lu 2014 Table 3 dapagliflozin calibrated (Hummel et al. 2011 starting point 6 nM); canagliflozin from Grempler et al. 2012
-    lfup <- log(0.07)    ; label("Unbound fraction in plasma fup of inhibitor (unitless; dapagliflozin default = 0.07, canagliflozin = 0.01)")  # Lu 2014 Table 3 dapagliflozin (asterisked literature value); canagliflozin from Devineni et al. 2013
+    lki1 <- log(400)     ; label("SGLT1 affinity Ki1 of inhibitor; dapagliflozin default = 400, canagliflozin = 200 (nmol/L)")  # Lu 2014 Table 3 dapagliflozin from Hummel et al. 2011; canagliflozin from Grempler et al. 2012
+    lki2 <- log(0.3)     ; label("SGLT2 affinity Ki2 of inhibitor; dapagliflozin default = 0.3, canagliflozin = 0.6 (nmol/L)")  # Lu 2014 Table 3 dapagliflozin calibrated (Hummel et al. 2011 starting point 6 nM); canagliflozin from Grempler et al. 2012
+    lfu <- log(0.07)    ; label("Unbound fraction in plasma fup of inhibitor; dapagliflozin default = 0.07, canagliflozin = 0.01 (unitless)")  # Lu 2014 Table 3 dapagliflozin (asterisked literature value); canagliflozin from Devineni et al. 2013
   })
 
   model({
@@ -265,11 +266,11 @@ Lu_2014_sglt_qsp <- function() {
     # is split equally among 6 PCT and 3 PST sub-segments per the Lu 2014
     # Methods 'Model Structure' paragraph.
     # ---------------------------------------------------------------------
-    vctx          <- exp(lvctx)
-    vx            <- exp(lvx)
-    v_pt          <- fvptc * vctx
-    v_pct         <- fvpctc * v_pt
-    v_pst         <- (1 - fvpctc) * v_pt
+    v_renal_cortex          <- exp(lv_renal_cortex)
+    v_bladder            <- exp(lv_bladder)
+    v_pt          <- fvol_proximal_tubule * v_renal_cortex
+    v_pct         <- fvol_proximal_convoluted_tubule * v_pt
+    v_pst         <- (1 - fvol_proximal_convoluted_tubule) * v_pt
     v_pct_subseg  <- v_pct / 6
     v_pst_subseg  <- v_pst / 3
 
@@ -304,10 +305,10 @@ Lu_2014_sglt_qsp <- function() {
     vmax2_typ <- exp(lvmax2)
     vmax2     <- vmax2_typ * (1 + e_t2dm_vmax2 * DIS_DIAB)
     km1       <- exp(lkm1)
-    km2       <- exp(lkm2)
+    km_sglt2       <- exp(lkm_sglt2)
     ki1       <- exp(lki1)
     ki2       <- exp(lki2)
-    fup       <- exp(lfup)
+    fu       <- exp(lfu)
 
     vmax2_sub <- vmax2 / 6
     vmax1_sub <- vmax1 / 3
@@ -326,7 +327,7 @@ Lu_2014_sglt_qsp <- function() {
     cglu_pst1    <- glu_pst1    / v_pst_subseg
     cglu_pst2    <- glu_pst2    / v_pst_subseg
     cglu_pst3    <- glu_pst3    / v_pst_subseg
-    cglu_bladder <- glu_bladder / vx
+    cglu_bladder <- glu_bladder / v_bladder
 
     cdrug_pct1    <- drug_pct1    / v_pct_subseg
     cdrug_pct2    <- drug_pct2    / v_pct_subseg
@@ -337,7 +338,7 @@ Lu_2014_sglt_qsp <- function() {
     cdrug_pst1    <- drug_pst1    / v_pst_subseg
     cdrug_pst2    <- drug_pst2    / v_pst_subseg
     cdrug_pst3    <- drug_pst3    / v_pst_subseg
-    cdrug_bladder <- drug_bladder / vx
+    cdrug_bladder <- drug_bladder / v_bladder
 
     # ---------------------------------------------------------------------
     # Per-sub-segment glucose reabsorption rates (Lu 2014 Eq. 2,
@@ -347,12 +348,12 @@ Lu_2014_sglt_qsp <- function() {
     #   PST1-3 (SGLT1-mediated): Vmax1_sub, Km1, Ki1
     # Units: mmol/h.
     # ---------------------------------------------------------------------
-    r_pct1 <- vmax2_sub * cglu_pct1 / (km2 * (1 + cdrug_pct1 / ki2) + cglu_pct1)
-    r_pct2 <- vmax2_sub * cglu_pct2 / (km2 * (1 + cdrug_pct2 / ki2) + cglu_pct2)
-    r_pct3 <- vmax2_sub * cglu_pct3 / (km2 * (1 + cdrug_pct3 / ki2) + cglu_pct3)
-    r_pct4 <- vmax2_sub * cglu_pct4 / (km2 * (1 + cdrug_pct4 / ki2) + cglu_pct4)
-    r_pct5 <- vmax2_sub * cglu_pct5 / (km2 * (1 + cdrug_pct5 / ki2) + cglu_pct5)
-    r_pct6 <- vmax2_sub * cglu_pct6 / (km2 * (1 + cdrug_pct6 / ki2) + cglu_pct6)
+    r_pct1 <- vmax2_sub * cglu_pct1 / (km_sglt2 * (1 + cdrug_pct1 / ki2) + cglu_pct1)
+    r_pct2 <- vmax2_sub * cglu_pct2 / (km_sglt2 * (1 + cdrug_pct2 / ki2) + cglu_pct2)
+    r_pct3 <- vmax2_sub * cglu_pct3 / (km_sglt2 * (1 + cdrug_pct3 / ki2) + cglu_pct3)
+    r_pct4 <- vmax2_sub * cglu_pct4 / (km_sglt2 * (1 + cdrug_pct4 / ki2) + cglu_pct4)
+    r_pct5 <- vmax2_sub * cglu_pct5 / (km_sglt2 * (1 + cdrug_pct5 / ki2) + cglu_pct5)
+    r_pct6 <- vmax2_sub * cglu_pct6 / (km_sglt2 * (1 + cdrug_pct6 / ki2) + cglu_pct6)
     r_pst1 <- vmax1_sub * cglu_pst1 / (km1 * (1 + cdrug_pst1 / ki1) + cglu_pst1)
     r_pst2 <- vmax1_sub * cglu_pst2 / (km1 * (1 + cdrug_pst2 / ki1) + cglu_pst2)
     r_pst3 <- vmax1_sub * cglu_pst3 / (km1 * (1 + cdrug_pst3 / ki1) + cglu_pst3)
@@ -388,7 +389,7 @@ Lu_2014_sglt_qsp <- function() {
     # tubular reabsorption') and flows through the sub-segments to the
     # bladder and out to urine.
     # ---------------------------------------------------------------------
-    d/dt(drug_pct1) <- gfr * fup * CINH   - kpc1 * cdrug_pct1
+    d/dt(drug_pct1) <- gfr * fu * CINH   - kpc1 * cdrug_pct1
     d/dt(drug_pct2) <- kpc1 * cdrug_pct1  - kpc2 * cdrug_pct2
     d/dt(drug_pct3) <- kpc2 * cdrug_pct2  - kpc3 * cdrug_pct3
     d/dt(drug_pct4) <- kpc3 * cdrug_pct3  - kpc4 * cdrug_pct4

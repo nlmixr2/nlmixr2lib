@@ -1,0 +1,20 @@
+names:
+- prob_alt_increase
+role: Probability (0..1) that a patient experiences a treatment-related adverse event
+  of increased ALANINE AMINOTRANSFERASE, as an investigator-reported adverse-event
+  term, in a static landmark exposure-safety logistic model.
+example_models:
+- Qin_2025_ropeginterferon_alt_increase.R
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Paired
+  with `prob_ast_increase`; keep the two distinct rather than pooling them into a
+  single transaminase canonical, because papers routinely fit them as separate endpoints
+  with different intercepts and slopes -- in the founding paper the AST slope is steeper
+  and the AST intercept lower, so the two fitted curves cross. **The CTCAE severity
+  threshold is NOT part of the name** and must be recorded in the model's `description`;
+  the founding model pools all grades, of which only one event reached grade 3. Distinct
+  from the covariate `ALT`, which carries a measured baseline aminotransferase activity
+  in U/L as a model input rather than a predicted event probability.
+gloss: canonical alanine-aminotransferase-increase probability output
+section: Paper-specific PD-endpoint output states

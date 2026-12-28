@@ -53,13 +53,14 @@ Almond_2016_efavirenz_invitro <- function() {
   covariateData <- list(
     CP_EFAVIRENZ_UM = list(
       description = "Nominal efavirenz concentration in the hepatocyte culture medium, supplied as a covariate. In this in-vitro model the column carries a culture-medium concentration rather than a plasma concentration, but the quantity and units (uM) are identical.",
-      units = "umol/L (uM)",
+      units = "umol/L",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
         "Almond 2016 Table 1: efavirenz was assayed at seven final concentrations in culture medium containing 0.1 percent dimethyl sulfoxide (v/v) -- 0.1, 0.3, 1, 2, 3, 10 and 30 uM. This is the only inducer whose ladder is not a clean half-log series; the paper packs three of the seven points (1, 2, 3 uM) around the fitted activity IndC50 of 4.9 uM.",
         "Efavirenz is NOT a perpetrator in the paper's Simcyp DDI simulations, so no efavirenz compound file appears in Supplemental Table 2 and no molecular weight is reported in any available source. No uM-to-mass unit conversion is given here for that reason.",
-        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction."
+        "Set to 0 for the vehicle-control condition, at which the model returns fold = 1 by construction.",
+        "Units: uM."
       ),
       source_name = "concentration of the inducer"
     )
@@ -95,7 +96,7 @@ Almond_2016_efavirenz_invitro <- function() {
     # =====================================================================
 
     lemax_activity <- log(12.5)
-    label("Log maximal FRACTIONAL increase in CYP3A4 activity over vehicle control (dimensionless; Emax = Indmax - 1)")
+    label("Log maximal FRACTIONAL increase in CYP3A4 activity over vehicle control; Emax = Indmax - 1 (unitless)")
     # Table 2: Indmax (activity) = 13.5 fold, so emax = 13.5 - 1 = 12.5.
     # The paper defines Indmax as the maximum fold induction, "equal to
     # Emax + 1" (Materials and Methods, 'In Vitro Data Analysis').
@@ -111,7 +112,7 @@ Almond_2016_efavirenz_invitro <- function() {
     # =====================================================================
 
     lemax_mrna <- log(17.1)
-    label("Log maximal FRACTIONAL increase in CYP3A4 mRNA over vehicle control (dimensionless; Emax = Indmax - 1)")
+    label("Log maximal FRACTIONAL increase in CYP3A4 mRNA over vehicle control; Emax = Indmax - 1 (unitless)")
     # Table 2: Indmax (mRNA) = 18.1 fold, so emax = 18.1 - 1 = 17.1.
     # Narrative check (Results, 'Induction Parameters Determined In Vitro'):
     # mRNA efficacy was 1.3- to 2.0-fold higher than activity efficacy; here
@@ -160,9 +161,9 @@ Almond_2016_efavirenz_invitro <- function() {
     # fixed at 0 so the model returns the deterministic curve per donor.
     # =====================================================================
     addSd_foldActivity <- fixed(0)
-    label("Additive residual error on fold CYP3A4 activity induction (ZERO - not reported in source)")
+    label("Additive residual error on fold CYP3A4 activity induction; ZERO - not reported in source (unitless)")
     addSd_foldMrna <- fixed(0)
-    label("Additive residual error on fold CYP3A4 mRNA induction (ZERO - not reported in source)")
+    label("Additive residual error on fold CYP3A4 mRNA induction; ZERO - not reported in source (unitless)")
   })
 
   model({

@@ -43,6 +43,8 @@ Aston_2017_omalizumab_qsp <- function() {
   # first-order delay driven by a system state (here the free receptor) with NO
   # mass transfer, whose value scales the production rate it modulates (here
   # ksyn). It is Aston's F, which is dimensionless with baseline F = 1.
+  paper_specific_parameters <- c("bl_target")
+
   compartmentData <- list(
     central = list(analyte = "omalizumab (free)", units = "nM", specimen = "plasma", verified = TRUE),
     target = list(analyte = "IgE receptor / antigen (free)", units = "nM", specimen = "plasma", verified = TRUE),
@@ -129,7 +131,7 @@ Aston_2017_omalizumab_qsp <- function() {
 
     # The source is a deterministic mathematical analysis and reports no
     # residual-error model and no inter-individual variability.
-    propSd <- fixed(0); label("Proportional residual error (fraction; ZERO - not reported in source)")
+    propSd <- fixed(0); label("Proportional residual error; ZERO - not reported in source (fraction)")
   })
 
   model({

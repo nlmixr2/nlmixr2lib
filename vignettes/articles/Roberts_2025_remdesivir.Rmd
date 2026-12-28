@@ -122,8 +122,9 @@ umol <- function(mg) mg / MW_REMDESIVIR * 1000
 ```
 
 The model declares two observation endpoints (`Cc` for remdesivir and
-`Cc_gs441524` for the metabolite), so observation records must name the endpoint
-in `cmt` and carry a `dvid`. Dosing records name the ODE state `central`.
+`Cc_gs441524` for the metabolite), so observation records name the ODE state
+each endpoint is computed from in `cmt` and carry a `dvid` that picks the
+endpoint. Dosing records name the ODE state `central`.
 
 ```{r event-helpers}
 # Build dose records (all doses are 1-hour intravenous infusions).
@@ -140,13 +141,15 @@ dose_records <- function(times, mg) {
 
 # Build observation records for one or both endpoints.
 obs_records <- function(times, endpoints = c("Cc", "Cc_gs441524")) {
-  tidyr::expand_grid(time = times, cmt = endpoints) |>
+  tidyr::expand_grid(time = times, endpoint = endpoints) |>
     mutate(
+      cmt  = c("central", "central_gs441524")[match(endpoint, c("Cc", "Cc_gs441524"))],
       amt  = NA_real_,
       rate = NA_real_,
       evid = 0,
-      dvid = match(cmt, c("Cc", "Cc_gs441524"))
-    )
+      dvid = match(endpoint, c("Cc", "Cc_gs441524"))
+    ) |>
+    select(-endpoint)
 }
 ```
 

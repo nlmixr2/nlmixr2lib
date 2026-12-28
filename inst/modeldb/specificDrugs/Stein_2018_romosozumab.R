@@ -42,10 +42,10 @@ Stein_2018_romosozumab <- function() {
     lq    <- fixed(log(0.54)); label("Intercompartmental clearance (L/day)")                 # Stein and Peletier 2018 Table 1: Q = 0.54 L/d
 
     # Target turnover and binding (QSS approximation; paper Eq. 7)
-    lksyn <- fixed(log(6.1));  label("Target synthesis rate (ksyn = Vmax/Vc, nM/day)")          # Stein and Peletier 2018 Table 1: ksyn = Vmax/Vc = 6.1 nM/d
-    lkss  <- fixed(log(12));   label("QSS binding constant (Kss = KM, nM)")                     # Stein and Peletier 2018 Table 1: Kss = KM = 12 nM
-    lkdeg <- fixed(log(860));  label("Free target elimination rate (ke(R), 1/day)")             # Stein and Peletier 2018 Table 1: ke(R) = 860 1/d (practically unidentifiable; Stein and Peletier 2018 page 672)
-    lkint <- fixed(log(860));  label("Drug-target complex internalization rate (ke(CR), 1/day)") # Stein and Peletier 2018 Table 1: ke(CR) = 860 1/d (assumed equal to ke(R); Stein and Peletier 2018 page 672)
+    lksyn <- fixed(log(6.1));  label("Target synthesis rate; ksyn = Vmax/Vc (nM/day)")          # Stein and Peletier 2018 Table 1: ksyn = Vmax/Vc = 6.1 nM/d
+    lkss  <- fixed(log(12));   label("QSS binding constant; Kss = KM (nM)")                     # Stein and Peletier 2018 Table 1: Kss = KM = 12 nM
+    lkdeg <- fixed(log(860));  label("Free target elimination rate; ke(R) (1/day)")             # Stein and Peletier 2018 Table 1: ke(R) = 860 1/d (practically unidentifiable; Stein and Peletier 2018 page 672)
+    lkint <- fixed(log(860));  label("Drug-target complex internalization rate; ke(CR) (1/day)") # Stein and Peletier 2018 Table 1: ke(CR) = 860 1/d (assumed equal to ke(R); Stein and Peletier 2018 page 672)
   })
 
   model({

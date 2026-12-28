@@ -47,7 +47,7 @@ Protzenko_2025_busulfan <- function() {
     # model (Methods) but its magnitude, and the error model of the Bayesian
     # step, are not reported. Held at zero so simulations return individual
     # predictions; see the vignette.
-    propSd <- fixed(0); label("Proportional residual error (fraction); magnitude not reported") # Methods: proportional error variance model, value not reported
+    propSd <- fixed(0); label("Proportional residual error; magnitude not reported (fraction)") # Methods: proportional error variance model, value not reported
   })
   model({
     # Individual parameters on the paper's Gaussian scale

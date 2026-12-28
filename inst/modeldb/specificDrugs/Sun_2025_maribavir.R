@@ -29,7 +29,7 @@ Sun_2025_maribavir <- function() {
     sep = " "
   )
   vignette <- "Sun_2025_maribavir"
-  paper_specific_residual_sds <- c("propSdPhase1", "propSdPhase23")
+  paper_specific_residual_sds <- c("propSd_Cc_phase1", "propSd_Cc_phase23")
 
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
@@ -357,8 +357,8 @@ Sun_2025_maribavir <- function() {
     # by STUDY_MARIBAVIR_PHASE1, following the Cirincione_2017_exenatide_er
     # precedent for a study-specific residual magnitude.
     addSd         <- sqrt(0.000112); label("Additive residual error, all studies (ug/mL)")            # Table 2 'sigma^2 add' = 0.000112 (%RSE 33.8) -> SD 0.0105830; control stream $SIGMA EPS(2)
-    propSdPhase1  <- sqrt(0.0705);   label("Proportional residual error, phase 1 studies (fraction)")  # Table 2 'sigma^2 prop Phase 1' = 0.0705 (%RSE 2.5) -> SD 0.265518; control stream $SIGMA EPS(1)
-    propSdPhase23 <- sqrt(0.158);    label("Proportional residual error, phase 2/3 studies (fraction)") # Table 2 'sigma^2 prop Phase 2 & 3' = 0.158 (%RSE 3.2) -> SD 0.397492; control stream $SIGMA EPS(3)
+    propSd_Cc_phase1  <- sqrt(0.0705);   label("Proportional residual error, phase 1 studies (fraction)")  # Table 2 'sigma^2 prop Phase 1' = 0.0705 (%RSE 2.5) -> SD 0.265518; control stream $SIGMA EPS(1)
+    propSd_Cc_phase23 <- sqrt(0.158);    label("Proportional residual error, phase 2/3 studies (fraction)") # Table 2 'sigma^2 prop Phase 2 & 3' = 0.158 (%RSE 3.2) -> SD 0.397492; control stream $SIGMA EPS(3)
   })
 
   model({
@@ -399,8 +399,8 @@ Sun_2025_maribavir <- function() {
     Cc <- central / vc
 
     # Study-phase-specific proportional term plus the shared additive term.
-    propSd <- propSdPhase1 * STUDY_MARIBAVIR_PHASE1 +
-      propSdPhase23 * (1 - STUDY_MARIBAVIR_PHASE1)
+    propSd <- propSd_Cc_phase1 * STUDY_MARIBAVIR_PHASE1 +
+      propSd_Cc_phase23 * (1 - STUDY_MARIBAVIR_PHASE1)
     Cc ~ prop(propSd) + add(addSd)
   })
 }

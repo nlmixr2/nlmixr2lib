@@ -62,9 +62,9 @@ theta <- function(ui, nm) {
 }
 p6 <- vapply(
   c("lcl", "lvc", "lq", "lvp", "lka_fast", "lka_slow", "lka_slope",
-    "logitfrel", "lfdepot", "agonist_kd_ratio", "ldr50", "lhill_dr", "lkd",
+    "logitfrel", "lfdepot", "agonist_kd_ratio", "ldr50", "hill_dr", "lkd",
     "lkout_tt", "lrbase_tt", "lrbase_rt", "lcpa", "lrbase_psa", "lkout_psa",
-    "lemax", "lec50", "lhill_psa", "boxcox_lrbase_psa"),
+    "lemax", "lec50", "hill_psa", "boxcox_lrbase_psa"),
   function(nm) theta(ui_6m, nm), numeric(1)
 )
 ```
@@ -130,7 +130,7 @@ its source location. The tables below collect them.
 |---|---|---|
 | `agonist_kd_ratio` | 1, fixed | Methods 2.5 (GnRH "arbitrarily fixed to 1") |
 | `ldr50` | 0.0486 | Table 3, DR50 (RSE 22.6%) |
-| `lhill_dr` | 2.05 | Table 3, nHT (RSE 9.90%) |
+| `hill_dr` | 2.05 | Table 3, nHT (RSE 9.90%) |
 | `lkd` | 4.36 pg/mL | Table 3, Kd (RSE 36.5%) |
 | `lkout_tt` | 0.0164 1/h | Table 3, KoutT (RSE 4.02%) |
 | `lrbase_tt` | 449 ng/dL | Table 3, BSLT (RSE 4.68%) |
@@ -150,7 +150,7 @@ its source location. The tables below collect them.
 | `lkout_psa` | 0.00241 1/h | Table 4, KoutP (RSE 5.81%) |
 | `lemax` | 57.3 | Table 4, Emax (RSE 20.4%) |
 | `lec50` | 596 ng/dL | Table 4, EC50 (RSE 13.9%) |
-| `lhill_psa` | 2.49 | Table 4, nHP (RSE 13.8%) |
+| `hill_psa` | 2.49 | Table 4, nHP (RSE 13.8%) |
 | `boxcox_lrbase_psa` | 0.642 | Table 4, Box-Cox shape (RSE 7.29%) |
 | 3x3 IIV block (KoutP, Emax, EC50) + nHP fixed + BSLP | Table 4 | Table 4, random effects |
 | `propSd_PSA` | sqrt(0.0658) = 0.2565 | Table 4, sigma^2 prop |
@@ -193,7 +193,7 @@ bslt   <- exp(p6[["lrbase_tt"]])
 bslp   <- exp(p6[["lrbase_psa"]])
 emax   <- exp(p6[["lemax"]])
 ec50   <- exp(p6[["lec50"]])
-nhp    <- exp(p6[["lhill_psa"]])
+nhp    <- p6[["hill_psa"]]
 frel   <- plogis(p6[["logitfrel"]])
 
 # Baseline receptor activation, Equation 1: FRAC_0 = GnRH / (1 + GnRH).
@@ -280,7 +280,10 @@ falls at 168 h and the CPA effect is in force over `[0, 336)` h - the window
 Supplement 4's `$DES` block encodes.
 
 ```{r ec403-helpers}
-ec403_outputs <- c("Cc", "TT", "PSA")
+# One observation row per endpoint, each on an ODE state with its endpoint
+# index: Cc (dvid 1) on central, TT (dvid 2) and PSA (dvid 3) on their own
+# states. Rows are in the order Cc, PSA, TT.
+ec403_obs <- tibble::tibble(cmt = c("central", "PSA", "TT"), dvid = c(1L, 3L, 2L))
 T_DOSE   <- 168    # h; leuprorelin dose, 7 days after the CPA window opens
 CPA_DUR  <- 336    # h; assumed duration of the CPA effect (Methods 2.5)
 
@@ -289,7 +292,7 @@ CPA_DUR  <- 336    # h; assumed duration of the CPA effect (Methods 2.5)
 make_ec403_events <- function(subj, obs_times) {
   dose <- tidyr::crossing(subj, cmt = c("depot", "depot2")) |>
     dplyr::mutate(time = T_DOSE, evid = 1L, amt = dose_mg, rate = NA_real_)
-  obs <- tidyr::crossing(subj, time = obs_times, cmt = ec403_outputs) |>
+  obs <- tidyr::expand_grid(subj, time = obs_times, ec403_obs) |>
     dplyr::mutate(evid = 0L, amt = 0, rate = NA_real_)
   dplyr::bind_rows(dose, obs) |>
     dplyr::mutate(
@@ -655,7 +658,7 @@ subj_nca <- tidyr::crossing(dose_mg = c(22.5, 30), MIX_RAMP_REL = c(0, 1)) |>
 ev_nca <- tidyr::crossing(subj_nca, cmt = c("depot", "depot2")) |>
   dplyr::mutate(time = 0, evid = 1L, amt = dose_mg, rate = NA_real_) |>
   dplyr::bind_rows(
-    tidyr::crossing(subj_nca, time = nca_times, cmt = ec403_outputs) |>
+    tidyr::expand_grid(subj_nca, time = nca_times, ec403_obs) |>
       dplyr::mutate(evid = 0L, amt = 0, rate = NA_real_)
   ) |>
   dplyr::mutate(CONMED_CYPROTERONE = 0) |>
@@ -962,13 +965,11 @@ stopifnot(
   exponential, so the 1-month model uses `lfrel` with a log-normal eta while the
   other two use `logitfrel` with a logit-scale eta.
 
-* **Multi-endpoint observation rows carry `cmt = "Cc"`.** The EC403 model has
-  three endpoints, so rxode2 requires each observation row to name its DV
-  compartment. `TT` and `PSA` are genuine ODE states; `Cc` is an algebraic
-  observable, for which rxode2 appends a compartment slot *after* all seven ODE
-  states (`depot`, `depot2`, `central`, `peripheral1`, `RT`, `TT`, `PSA`, then
-  `Cc`). No ODE state is renumbered, so the usual hazard of naming an
-  observable in `cmt` does not arise here.
+* **Multi-endpoint observation rows carry `dvid`.** The EC403 model has three
+  endpoints, so each observation row names its endpoint with `dvid` (1 = `Cc`,
+  2 = `TT`, 3 = `PSA`) and sits on an ODE state: `TT` and `PSA` are ODE states
+  themselves, and the algebraic `Cc` is observed on `central`, the state it is
+  computed from.
 
 * **No published NCA to compare against.** Snelder 2019 reports visual
   predictive checks rather than a non-compartmental table for leuprorelin, so

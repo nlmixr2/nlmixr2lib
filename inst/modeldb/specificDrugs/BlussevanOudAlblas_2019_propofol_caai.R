@@ -191,7 +191,7 @@ BlussevanOudAlblas_2019_propofol_caai <- function() {
     # scale' (63.4 - 49.83 = 13.57).
     # -----------------------------------------------------------------
     le0 <- log(63.4)
-    label("Baseline (drug-free) cAAI, E0 (cAAI units)") # Table 3: E0 = 63.4 (CV 14.9%)
+    label("Baseline (drug-free) cAAI, E0 (unitless)") # Table 3: E0 = 63.4 (CV 14.9%)
     limax <- log(0.786)
     label("Maximum reduction in cAAI attributable to propofol, expressed as a fraction of E0 (unitless)") # Table 3: Emax (fraction of E0) = 0.786 (CV 6.1%)
     lec50 <- log(2.14)
@@ -232,7 +232,7 @@ BlussevanOudAlblas_2019_propofol_caai <- function() {
     propSd <- 0.19
     label("Proportional residual error on whole-blood propofol (fraction)") # Table 2: sigma^2 = 19.0% (CV 11.9%)
     addSd_cAAI <- 11.532563
-    label("Additive residual error on cAAI (cAAI units)") # Table 3: sigma^2 cAAI = 133 (CV 18.9%); SD = sqrt(133)
+    label("Additive residual error on cAAI (unitless)") # Table 3: sigma^2 cAAI = 133 (CV 18.9%); SD = sqrt(133)
   })
 
   model({
@@ -272,7 +272,10 @@ BlussevanOudAlblas_2019_propofol_caai <- function() {
     #    is e0 * imax * Ce^gamma / (EC50^gamma + Ce^gamma) and cAAI falls
     #    from 63.4 toward 63.4 * (1 - 0.786) = 13.57 at saturating
     #    effect-site concentrations.
-    cAAI <- e0 * (1 - imax * effect^hill / (ec50^hill + effect^hill))
+    # max(effect, 0): past washout, integration noise can take the effect-site
+    # concentration slightly negative, where the non-integer Hill power is NaN.
+    effect_pos <- max(effect, 0)
+    cAAI <- e0 * (1 - imax * effect_pos^hill / (ec50^hill + effect_pos^hill))
 
     Cc ~ prop(propSd)
     cAAI ~ add(addSd_cAAI)

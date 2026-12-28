@@ -136,9 +136,11 @@ make_cohort <- function(n, PREG, GA, WT, AGE, ALB,
     tibble(id = ids, time = 0, amt = 1500, cmt = "depot",      evid = 1L),
     tibble(id = ids, time = 0, amt = 75,   cmt = "depot_pyra", evid = 1L)
   )
+  # Observation rows sit on each drug's central state; dvid names the output
+  # (1 = Cc sulfadoxine, 2 = Cc_pyra pyrimethamine, the model's ~ order).
   obs_rows <- expand_grid(id = ids, time = obs_times_h,
-                          cmt = c("Cc", "Cc_pyra")) |>
-    mutate(amt = 0, evid = 0L)
+                          cmt = c("central", "central_pyra")) |>
+    mutate(amt = 0, evid = 0L, dvid = match(cmt, c("central", "central_pyra")))
   ev <- bind_rows(dose_rows, obs_rows) |> arrange(id, time, evid)
   ev$WT     <- WT
   ev$AGE    <- AGE

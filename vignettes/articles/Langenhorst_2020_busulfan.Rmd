@@ -1,0 +1,460 @@
+---
+title: "Busulfan (Langenhorst 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Busulfan (Langenhorst 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Langenhorst 2020 analysed routine busulfan therapeutic-drug-monitoring data from
+children and adults conditioned for allogeneic hematopoietic cell
+transplantation, looking for the reason busulfan clearance falls within a patient
+over a 4-day course. It reports two models, both with full parameter estimates
+in Table 2, and both are packaged:
+
+* `Langenhorst_2020_busulfan` -- the final **semi-mechanistic** model. A
+  baseline-normalised glutathione (GSH) pool multiplies busulfan elimination and
+  is depleted in proportion to busulfan metabolism, so clearance falls gradually
+  with each dose; the depletion is stronger above 40 years of age.
+* `Langenhorst_2020_busulfan_empirical` -- the expanded Bartelink 2012
+  **empirical** model, re-estimated on the same data as the comparator, with a
+  stepwise 6.8% lower clearance from conditioning day 2 onwards.
+
+* Citation: `r rxode2::rxode(readModelDb("Langenhorst_2020_busulfan"))$reference`
+* Description (final model): `r rxode2::rxode(readModelDb("Langenhorst_2020_busulfan"))$description`
+* Description (empirical model): `r rxode2::rxode(readModelDb("Langenhorst_2020_busulfan_empirical"))$description`
+* Article: <https://doi.org/10.1111/bcp.14256> (open access, PMC7373715)
+
+# Population
+
+385 patients (Table 1 counts 387 patient-transplantation combinations; one
+patient was transplanted twice) conditioned at UMC Utrecht between September
+2005 and January 2017 contributed 3994 busulfan plasma concentrations, a median
+of 15 per patient (range 5-24). Median age was 14 years (range 0.16-73): 41%
+were 0-12 years, 24% 12-20 years, 9% 20-40 years, 15% 40-60 years and 11% over
+60 years. Median weight was 50 kg (range 3.7-130) and 40% were female. Busulfan
+was given as a once-daily 3-h intravenous infusion on four consecutive days,
+dosed by a weight-based algorithm and then by TDM (samples on day 1 and/or 2,
+and day 4) to a cumulative 4-day AUC of 90 mg*h/L (current target), 80, 60
+(reduced intensity) or 30 mg*h/L (Fanconi anaemia). It was combined with
+fludarabine (+/- clofarabine) or cyclophosphamide, and 78% received rATG.
+Diagnoses were leukemia (46%), benign disorders (34%), MDS (8.5%), plasma cell
+disorders (6.2%) and lymphoma (4.9%). Samples from children treated before
+September 2008 were assayed by HPLC-UV, all others by LC-MS.
+
+The same information is in `population` in both model files.
+
+# Source trace
+
+| Element | Source | Value / form |
+|---|---|---|
+| Two-compartment structure, central V1, peripheral V2, Q | Methods, Figure 1 | -- |
+| CL weight model | Equation 2 | `CL = CL43 * (WT/43)^(l * WT^p)` |
+| V1 | Methods ('constant empirically estimated exponent') | `V1 = V1_43 * (WT/43)^e` |
+| V2, Q allometry | Methods | fixed exponents 1 and 0.75 |
+| GSH pool and its effect on elimination | Equations 3, 4, 6; Figure 1 | `dA1/dt = -A1 (k10 * GSH + k12) + A2 k21`; GSH(0) = 1 |
+| GSH depletion | Equation 6 and Results text | `dGSH/dt = -(S_GSH/V1) * GSH * k10 * A1` (sign: see Assumptions) |
+| Age on S_GSH | Equation 7 | `S_GSH,i = S_GSH,pop * (1 + (AGE - 40) * slope)`, slope 0 at age <= 40 |
+| Empirical time effect | Methods; Table 2 | `CL * (1 - 0.0676)` from day 2 |
+| Semi-mechanistic `lcl`, `lvc`, `lvp`, `lq` | Table 2 | 7.61 L/h, 23.3 L, 4.73 L, 5.9 L/h (43 kg) |
+| Semi-mechanistic `e_wt_cl_bdecoef`, `e_wt_cl_bdeexp`, `e_wt_vc` | Table 2 | 1.04, -0.14, 0.863 |
+| `sdep_gsh`, `e_age_sdep_gsh` | Table 2 | 0.00259, 0.0419 per year |
+| Semi-mechanistic IIV CL / V1 / V2, correlation | Table 2 | 19.5% / 13.8% / 28.6%, 68.4% |
+| Semi-mechanistic IOV CL / V1 | Table 2 | 12.1% / 11.5% |
+| Semi-mechanistic proportional error HPLC / LC-MS | Table 2 | 9.1% / 6.6% |
+| Empirical `lcl`, `lvc`, `lvp`, `lq` | Table 2 | 7.58 L/h, 23.4 L, 4.83 L, 5.6 L/h (43 kg) |
+| Empirical `e_wt_cl_bdecoef`, `e_wt_cl_bdeexp`, `e_wt_vc` | Table 2 | 1.03, -0.138, 0.869 |
+| Empirical `e_day2_cl` | Table 2; Results | 0.0676 ('7% (95% CI: 5-8%) lower than day 1') |
+| Empirical IIV CL / V1 / V2, correlation | Table 2 | 19.4% / 13.8% / 27.4%, 74.9% |
+| Empirical IOV CL / V1 | Table 2 | 12.4% / 12% |
+| Empirical proportional error HPLC / LC-MS | Table 2 | 9% / 6.6% |
+
+# Virtual cohort
+
+The paper does not tabulate a joint age-weight distribution, so the cohort
+draws age categories in the Table 1 proportions, age uniformly within each
+category, and weight from a smooth approximate median weight-for-age curve with
+15% log-normal scatter, clamped to the observed 3.7-130 kg range. 150 subjects
+are simulated under each model. Busulfan is dosed once daily as a 3-h infusion
+on four days. To isolate the model's own behaviour from the clinical TDM loop,
+every dose equals 22.5 mg*h/L (a quarter of the 90 mg*h/L target) times the
+subject's *typical* day-1 clearance from Equation 2; all samples are LC-MS.
+
+```{r cohort}
+set.seed(2020)
+rxode2::rxSetSeed(2020)
+n_sub <- 150
+
+age_cat <- sample(
+  c("0-12", "12-20", "20-40", "40-60", "60+"),
+  n_sub,
+  replace = TRUE,
+  prob = c(0.41, 0.24, 0.09, 0.15, 0.11)
+)
+age_lo <- c("0-12" = 0.16, "12-20" = 12, "20-40" = 20, "40-60" = 40, "60+" = 60)
+age_hi <- c("0-12" = 12, "12-20" = 20, "20-40" = 40, "40-60" = 60, "60+" = 73)
+age <- runif(n_sub, age_lo[age_cat], age_hi[age_cat])
+
+wt_median <- approx(
+  x = c(0, 1, 2, 5, 10, 12, 15, 18, 25, 73),
+  y = c(3.5, 10, 12.5, 18, 32, 40, 55, 65, 75, 75),
+  xout = age
+)$y
+wt <- pmin(pmax(wt_median * exp(rnorm(n_sub, 0, 0.15)), 3.7), 130)
+
+cohort <- data.frame(id = seq_len(n_sub), AGE = age, WT = wt, age_cat = age_cat)
+
+# Typical day-1 clearance (Equation 2, semi-mechanistic Table 2 estimates)
+cl_typ <- function(WT) 7.61 * (WT / 43)^(1.04 * WT^-0.14)
+cohort$dose <- 22.5 * cl_typ(cohort$WT)
+
+summary(cohort[, c("AGE", "WT", "dose")])
+```
+
+```{r events}
+obs_times <- sort(unique(c(seq(0, 100, by = 0.5), 3.083, 24 + 3.083, 72 + 3.083)))
+make_events <- function(cohort) {
+  doses <- cohort |>
+    tidyr::crossing(day = 1:4) |>
+    dplyr::mutate(
+      time = (day - 1) * 24,
+      evid = 1L,
+      amt = dose,
+      rate = dose / 3
+    )
+  obs <- cohort |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(evid = 0L, amt = 0, rate = 0)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(
+      cmt = "central",
+      day = pmin(floor(time / 24) + 1, 4),
+      OCC = day,
+      DAY2 = as.integer(day >= 2),
+      ASSAY_LCMSMS = 1L
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::select(id, time, evid, amt, rate, cmt, OCC, DAY2, ASSAY_LCMSMS, WT, AGE)
+}
+events <- make_events(cohort)
+```
+
+# Simulation
+
+```{r simulate}
+mod_semi <- readModelDb("Langenhorst_2020_busulfan")
+mod_emp <- readModelDb("Langenhorst_2020_busulfan_empirical")
+
+# In the semi-mechanistic model `cl` is the clearance at time zero; the
+# clearance actually acting at time t is cl * gsh_pool (Equation 3).
+sim_semi <- rxode2::rxSolve(mod_semi, events, returnType = "data.frame") |>
+  dplyr::mutate(cl = cl * gsh_pool, treatment = "Semi-mechanistic")
+sim_emp <- rxode2::rxSolve(mod_emp, events, returnType = "data.frame") |>
+  dplyr::mutate(treatment = "Empirical")
+
+sim <- dplyr::bind_rows(
+  dplyr::select(sim_semi, id, time, Cc, cl, treatment),
+  dplyr::select(sim_emp, id, time, Cc, cl, treatment)
+)
+```
+
+```{r vpc, fig.cap = "Simulated busulfan plasma concentrations (median and 5th-95th percentiles) over the 4-day course under both models, 150 virtual subjects each."}
+sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    p05 = quantile(Cc, 0.05),
+    p50 = median(Cc),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(x = "Time after first dose (h)", y = "Busulfan (mg/L)", colour = NULL, fill = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+# Replicating the published figures
+
+## Figure 3 -- the time course of clearance
+
+Figure 3 plots clearance relative to day 1 for individuals drawn from tertiles of
+relative clearance. Here three 43 kg, 14-year-old subjects are given a
+clearance one between-subject SD below, at, and above the typical value, and,
+as under TDM, each receives a daily dose proportional to their own clearance.
+The random effects are otherwise switched off.
+
+```{r figure3}
+sd_cl <- sqrt(0.037320)
+fig3_subj <- data.frame(
+  id = 1:3,
+  panel = factor(
+    c("Relative low clearance", "Relative normal clearance", "Relative high clearance"),
+    levels = c("Relative low clearance", "Relative normal clearance", "Relative high clearance")
+  ),
+  WT = 43,
+  AGE = 14,
+  shift = c(-sd_cl, 0, sd_cl)
+) |>
+  dplyr::mutate(dose = 22.5 * 7.61 * exp(shift))
+
+fig3_events <- make_events(dplyr::select(fig3_subj, id, WT, AGE, dose))
+
+effective_cl <- function(s) {
+  if ("gsh_pool" %in% names(s)) s$cl <- s$cl * s$gsh_pool
+  s
+}
+fig3_sim <- function(mod, lcl_typ, label) {
+  ui <- rxode2::zeroRe(rxode2::rxode(mod))
+  pars <- data.frame(id = fig3_subj$id, lcl = lcl_typ + fig3_subj$shift)
+  rxode2::rxSolve(ui, params = pars, events = fig3_events, returnType = "data.frame") |>
+    effective_cl() |>
+    dplyr::group_by(id) |>
+    dplyr::mutate(cl_rel = 100 * cl / cl[time == 0][1], model = label) |>
+    dplyr::ungroup() |>
+    dplyr::select(id, time, cl_rel, model)
+}
+fig3 <- dplyr::bind_rows(
+  fig3_sim(mod_semi, log(7.61), "Semi-mechanistic"),
+  fig3_sim(mod_emp, log(7.58), "Empirical")
+) |>
+  dplyr::left_join(dplyr::select(fig3_subj, id, panel), by = "id")
+```
+
+```{r figure3-plot, fig.cap = "Replicates Figure 3 of Langenhorst 2020: clearance relative to day 1 for a low-, normal- and high-clearance subject under the empirical (solid) and semi-mechanistic (dashed) models."}
+ggplot(fig3, aes(time, cl_rel, linetype = model)) +
+  geom_line() +
+  facet_wrap(~panel) +
+  scale_linetype_manual(values = c(Empirical = "solid", `Semi-mechanistic` = "dashed")) +
+  labs(x = "Time after first dose (hours)", y = "CL relative (% of day 1)", linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure3-check}
+fig3_end <- fig3 |>
+  dplyr::filter(time == 100) |>
+  dplyr::select(panel, model, cl_rel) |>
+  tidyr::pivot_wider(names_from = model, values_from = cl_rel)
+knitr::kable(fig3_end, digits = 2)
+
+semi_end <- fig3_end$`Semi-mechanistic`
+stopifnot(
+  # Figure 3 ends between about 93% and 94% of day 1 under the semi-mechanistic
+  # model; a positive (accumulating) GSH term would end above 100%.
+  all(semi_end > 90 & semi_end < 96),
+  # Higher clearance -> higher TDM dose -> more metabolism -> more depletion,
+  # the 'proportional to busulfan metabolism' finding.
+  semi_end[1] > semi_end[3],
+  # Empirical model: an exact step to 1 - 0.0676 from day 2.
+  all(abs(fig3_end$Empirical - 100 * (1 - 0.0676)) < 1e-6)
+)
+```
+
+The semi-mechanistic curves fall in a staircase, by roughly 1.5-2.5% with each
+dose, and end between about 91% and 94% of day 1, with the high-clearance
+subject depleting the most. Figure 3's randomly drawn patients end between about
+93% and 94%; the shape, the per-dose step and the ordering agree, and the exact
+end-points depend on each patient's weight, dose and clearance.
+The empirical model steps to 93.2% from day 2; Figure 3 draws that step at about
+94.5%, which does not match the Table 2 estimate (see Assumptions).
+
+## Figure 4B -- the age effect on the depletion scaling factor
+
+```{r figure4b, fig.cap = "Replicates Figure 4B of Langenhorst 2020: the depletion scaling factor S_GSH relative to its value at age 40 years or less."}
+fig4b <- data.frame(age = seq(0, 73, by = 0.5)) |>
+  dplyr::mutate(rel = 100 * (1 + 0.0419 * pmax(age - 40, 0)))
+ggplot(fig4b, aes(age, rel)) +
+  geom_line() +
+  labs(x = "Age at HCT (years)", y = "Relative change in S_GSH (%)") +
+  theme_classic()
+rel73 <- 1 + 0.0419 * (73 - 40)
+rel73
+stopifnot(rel73 > 2, rel73 < 2.5) # Results: 'a more than 2-fold increase of the effect from 40 to 73 years'
+```
+
+## Figure 4A -- day-1 and day-4 clearance by age category
+
+```{r figure4a, fig.cap = "Compare with Figure 4A of Langenhorst 2020: simulated individual clearance on day 1 and day 4 (semi-mechanistic model), by age category. The figure in the paper shows empirical Bayes estimates for the observed patients."}
+cl_days <- sim_semi |>
+  dplyr::filter(time %in% c(1.5, 72 + 1.5)) |>
+  dplyr::mutate(day = ifelse(time < 24, "Day 1", "Day 4")) |>
+  dplyr::left_join(dplyr::select(cohort, id, age_cat), by = "id") |>
+  dplyr::mutate(age_cat = factor(age_cat, levels = c("0-12", "12-20", "20-40", "40-60", "60+")))
+ggplot(cl_days, aes(age_cat, cl, fill = day)) +
+  geom_boxplot() +
+  labs(x = "Age category (years)", y = "Individual clearance (L/h)", fill = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure4a-table}
+cl_days |>
+  dplyr::group_by(age_cat, day) |>
+  dplyr::summarise(median_cl = median(cl), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = day, values_from = median_cl) |>
+  dplyr::rename("Age category (years)" = age_cat) |>
+  knitr::kable(digits = 1)
+```
+
+The simulated medians rise with age category as in Figure 4A (children under 12
+lowest, adults highest). Between-occasion variability (about 12% on CL) is as
+large as the decline itself, so in a cohort of this size the day-4 medians move
+a few percent either way in the younger groups; the drop is clearest in the
+over-60 group, where the age effect on S_GSH is largest, as in Figure 4A.
+
+# Overall clearance decline
+
+The abstract reports a "similar clearance decrease of 7%" in both models. Over
+the virtual cohort, the day-4 clearance (mid-infusion) relative to day 1, with
+the between-occasion noise removed by comparing the population-level ratios:
+
+```{r decline}
+decline <- function(mod) {
+  ui <- rxode2::zeroRe(rxode2::rxode(mod))
+  rxode2::rxSolve(ui, events, returnType = "data.frame") |>
+    effective_cl() |>
+    dplyr::filter(time %in% c(1.5, 72 + 1.5)) |>
+    dplyr::group_by(id) |>
+    dplyr::summarise(rel = cl[time > 24] / cl[time < 24])
+}
+dec <- dplyr::bind_rows(
+  dplyr::mutate(decline(mod_semi), treatment = "Semi-mechanistic"),
+  dplyr::mutate(decline(mod_emp), treatment = "Empirical")
+)
+dec_summary <- dec |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    median_decrease_pct = 100 * (1 - median(rel)),
+    p10 = 100 * (1 - quantile(rel, 0.9)),
+    p90 = 100 * (1 - quantile(rel, 0.1))
+  )
+dec_summary |>
+  dplyr::rename(
+    Model = treatment,
+    "Median CL decrease day 1 -> 4 (%)" = median_decrease_pct,
+    "10th pct (%)" = p10,
+    "90th pct (%)" = p90
+  ) |>
+  knitr::kable(digits = 1)
+
+semi_dec <- dec_summary$median_decrease_pct[dec_summary$treatment == "Semi-mechanistic"]
+stopifnot(
+  semi_dec > 3,
+  semi_dec < 10
+)
+```
+
+The semi-mechanistic decrease by day 4 is of the same size as the empirical
+model's fixed 6.8%, and larger in the older adults, as the paper reports.
+
+# PKNCA validation
+
+Per-day AUC and Cmax on day 1 (0-24 h) and day 4 (72-96 h). Because every dose is
+22.5 times the typical day-1 clearance, the median day-1 AUC0-24 should be close
+to 22.5 mg*h/L, and day 4 higher by the clearance decline.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt) |>
+  tidyr::crossing(treatment = c("Semi-mechanistic", "Empirical"))
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, doseu = "mg")
+intervals <- data.frame(
+  start = c(0, 72),
+  end = c(24, 96),
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+```{r pknca-check}
+nca_df <- as.data.frame(nca_res)
+auc_day <- nca_df |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::group_by(treatment, start) |>
+  dplyr::summarise(median_auc = median(PPORRES), .groups = "drop")
+auc_day |>
+  dplyr::mutate(day = ifelse(start == 0, "Day 1", "Day 4")) |>
+  dplyr::select(treatment, day, median_auc) |>
+  dplyr::rename(Model = treatment, Day = day, "Median AUC0-24 (mg*h/L)" = median_auc) |>
+  knitr::kable(digits = 2)
+
+day1 <- auc_day$median_auc[auc_day$start == 0]
+stopifnot(
+  # Structural check: dose / typical CL gives 22.5 mg*h/L on day 1; a
+  # mis-transcribed CL, exponent or reference weight moves this by >10%.
+  all(abs(day1 / 22.5 - 1) < 0.08)
+)
+```
+
+The paper reports no NCA parameters (its exposure metric is the cumulative
+4-day AUC used for TDM), so there is no published NCA table to compare against.
+Day-4 exposure exceeds day 1 by several percent under both models: the
+over-exposure the clearance decline causes when day-1 clearance is assumed to
+hold for the whole course, which is what the paper's TDM simulation corrects.
+
+# Assumptions and deviations
+
+* **Sign of the GSH depletion term.** Equation 6 is typeset as
+  `dA_GSH/dt = (S_GSH/V1) * A_GSH * k10 * A_bu1` without a minus sign. Every
+  other statement in the paper requires depletion: the model "assumed a
+  zero-order synthesis and first-order elimination" with busulfan-dependent
+  *depletion*, S_GSH implies "a net relevant GSH *reduction* of 0.26% per hour",
+  and Figure 3 shows clearance falling with each dose. Only the negative sign
+  reproduces Figure 3 (checked above), so the pool equation is encoded as
+  `d/dt(gsh_pool) <- -(sdep / vc) * gsh_pool * kel * central`. (Cao 2025, which
+  re-used Langenhorst's S_GSH value, kept the positive sign of its own control
+  stream; that is a property of that model and is packaged as
+  `Cao_2025_busulfan`.)
+* **Units of S_GSH.** Table 2 prints h/mg. For the term to have units of 1/h
+  with a dimensionless pool, V1 in L and a metabolic flux in mg/h, S_GSH must be
+  in L/mg; the value is used unchanged and labelled L/mg.
+* **GSH synthesis and turnover are neglected**, as in the paper's own
+  simplification from Equation 5 to Equation 6, so the pool does not recover
+  between doses.
+* **Between-subject and between-occasion variability.** Table 2 gives
+  percentages; they are converted as `omega^2 = log(CV^2 + 1)` and the CL-V1
+  covariance as `rho * sqrt(omega2_CL * omega2_V1)`. The Results text of the
+  empirical model quotes slightly different values (IIV CL 14%, V1 19%, V2 28%,
+  correlation 71%, IOV 11% on each) that do not match Table 2 and swap CL and
+  V1; the Table 2 values are used for both models.
+* **Occasions.** One occasion per conditioning day (OCC 1-4), with a single
+  magnitude shared by all occasions. The paper does not print the occasion
+  definition explicitly; it stratifies its diagnostics by "days (occasions)",
+  and doses are once daily.
+* **Empirical time effect.** Encoded as `cl * (1 - 0.0676 * DAY2)`, the
+  printed positive decrement. Figure 3 draws the empirical step at about 94.5%
+  of day 1 rather than the 93.2% implied by Table 2; the Table 2 estimate is
+  used.
+* **Equation 2** is typeset ambiguously in the article. It is implemented as
+  `(WT/43)^(l * WT^p)` with the inner WT in kg, the only reading that gives the
+  Table 2 clearance at 43 kg and adult clearances near 10 L/h (Figure 4A).
+* **Assay.** The LC-MS / HPLC-UV residual split is carried by `ASSAY_LCMSMS`
+  (1 = LC-MS). All simulations here use LC-MS.
+* **Virtual cohort and dosing.** The age-weight relationship is an
+  approximation, and dosing is model-based without the TDM loop; the paper's
+  TDM target-attainment analysis (Figure 6) needs the observed day-1 samples and
+  is not reproduced.

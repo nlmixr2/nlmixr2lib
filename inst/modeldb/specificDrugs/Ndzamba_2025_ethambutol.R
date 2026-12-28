@@ -265,7 +265,7 @@ Ndzamba_2025_ethambutol <- function() {
     label("Absorption rate constant ka from the absorption compartment (1/h)") # Table 2 Absorption rate constant 0.877 1/h (0.755-1.02); THETA 3
     lmtt <- log(0.717)
     label("Mean transit time MTT with e-275 Rifafour (h)") # Table 2 Mean transit time 0.717 h (0.641-0.788); THETA 7
-    lnn <- fixed(log(3))
+    lntr <- fixed(log(3))
     label("Number of transit compartments NN; the chain has NN + 1 compartments (unitless)") # Table 2 Transit compartments (NN) 3 (FIXED); THETA 12
     lfdepot <- fixed(log(1))
     label("Oral bioavailability F with e-275 Rifafour (unitless)") # Table 2 Bioavailability (F) 1 (FIXED); THETA 4
@@ -278,7 +278,7 @@ Ndzamba_2025_ethambutol <- function() {
     label("Fractional change in MTT with Antib-4 vs e-275 Rifafour (unitless)") # Table 2 Antib-4 formulation effect on mean transit time +37.1% (10.7-76.5); THETA 15
 
     e_selfadmin_iov <- 2.20
-    label("Multiplier on the between-occasion etas of ka, F and MTT for an unobserved dose (-fold)") # Table 2 Scaling factor for BOV of unobserved doses 2.20 (1.92-2.49); THETA 13
+    label("Multiplier on the between-occasion etas of ka, F and MTT for an unobserved dose (unitless)") # Table 2 Scaling factor for BOV of unobserved doses 2.20 (1.92-2.49); THETA 13
 
     # Random effects. Table 2 footnote e prints 'CV% = omega2 x 100', but the
     # control stream $OMEGA initials reproduce the tabulated percentages as
@@ -371,10 +371,10 @@ Ndzamba_2025_ethambutol <- function() {
     vp <- exp(lvp) * (WT / 57)^e_wt_vp
     ka <- exp(lka + iov_ka * iov_scale)
     mtt <- exp(lmtt + iov_mtt * iov_scale) * mtt_form
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + iov_fdepot * iov_scale) * f_form
 
-    ktr <- (nn + 1) / mtt
+    ktr <- (ntr + 1) / mtt
     kel <- cl / vc
     k12 <- q / vc
     k21 <- q / vp

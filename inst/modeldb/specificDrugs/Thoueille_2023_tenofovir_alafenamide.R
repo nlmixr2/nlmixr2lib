@@ -230,11 +230,11 @@ Thoueille_2023_tenofovir_alafenamide <- function() {
     #                     * (1 + theta_Potent_P_gp_inhibitors)
     #     with CLCR_ref = 100 mL/min and Age_median = 51 years
     #   TVF      = 1 + theta_Cobicistat
-    e_crcl_cl_tfv <- 0.707; label("Fractional CLCR effect on tenofovir CL/F per unit relative deviation from 100 mL/min")  # Table S3 (theta_CLCR = 0.707)
-    e_age_cl_tfv <- -0.250; label("Fractional age effect on tenofovir CL/F per unit relative deviation from 51 years")     # Table S3 (theta_Age = -0.250)
-    e_race_black_hispanic_cl_tfv <- 0.122; label("Fractional change in tenofovir CL/F for Black or Hispanic American vs White or Asian")  # Table S3 (theta_Black or Hispano American = 0.122)
-    e_conmed_pgp_inh_cl_tfv <- -0.116; label("Fractional change in tenofovir CL/F with potent P-glycoprotein-inhibitor comedication")     # Table S3 (theta_Potent P-gp inhibitors = -0.116)
-    e_cobi_fdepot <- 1.15; label("Fractional increase in F with cobicistat coadministration")                              # Table S3 (theta_Cobicistat = 1.15)
+    e_crcl_cl_tfv <- 0.707; label("Fractional CLCR effect on tenofovir CL/F per unit relative deviation from 100 mL/min (unitless)")  # Table S3 (theta_CLCR = 0.707)
+    e_age_cl_tfv <- -0.250; label("Fractional age effect on tenofovir CL/F per unit relative deviation from 51 years (unitless)")     # Table S3 (theta_Age = -0.250)
+    e_race_black_hispanic_cl_tfv <- 0.122; label("Fractional change in tenofovir CL/F for Black or Hispanic American vs White or Asian (unitless)")  # Table S3 (theta_Black or Hispano American = 0.122)
+    e_conmed_pgp_inh_cl_tfv <- -0.116; label("Fractional change in tenofovir CL/F with potent P-glycoprotein-inhibitor comedication (unitless)")     # Table S3 (theta_Potent P-gp inhibitors = -0.116)
+    e_cobi_fdepot <- 1.15; label("Fractional increase in F with cobicistat coadministration (unitless)")                              # Table S3 (theta_Cobicistat = 1.15)
 
     # BSV was significant on F (dOFV = -420) and on tenofovir alafenamide
     # clearance (dOFV = -130); adding BSV on k12, CL_TFV, V_TFV or V_TAF did

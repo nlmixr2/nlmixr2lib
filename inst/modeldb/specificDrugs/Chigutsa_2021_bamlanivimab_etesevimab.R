@@ -40,6 +40,7 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
       "log10_viral_load"
     )
   )
+  dosing <- c("central", "central_ete")
 
   compartmentData <- list(
     central = list(
@@ -180,8 +181,8 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     # target-cell pool). The Table 1 rate constants are the stream's THETAs
     # and are used on that scale.
     ltarget0 <- fixed(log(400)); label("Uninfected target-cell pool at symptom onset (1e6 cells)")                  # Table 1: 4 x 10^8 (Fixed, Baccam 2006); stream THETA(1) = 400 FIX
-    lvirus0  <- log(10^(7.60 - 6)); label("Viral load at symptom onset (1e6 copies/mL; log10 copies/mL = 7.60)")    # Table 1: log10 viral load at onset of symptoms = 7.60 (%RSE 9.05)
-    lbeta    <- log(5.23e-7);    label("Infection rate constant beta ((1e6 copies/mL)^-1 day^-1, stream scale)")    # Table 1: beta = 5.23 x 10^-7 (%RSE 31.2)
+    lvirus0  <- log(10^(7.60 - 6)); label("Viral load at symptom onset; log10 copies/mL = 7.60 (1e6 copies/mL)")    # Table 1: log10 viral load at onset of symptoms = 7.60 (%RSE 9.05)
+    lbeta    <- log(5.23e-7);    label("Infection rate constant beta; stream scale ((1e6*copies/mL)^-1*day^-1)")    # Table 1: beta = 5.23 x 10^-7 (%RSE 31.2)
     lp       <- log(0.0844);     label("Virus production rate PV (day^-1)")                                       # Table 1: PV = 0.0844 day^-1 (%RSE 26.1)
     lc       <- log(1.42);       label("Virus elimination rate CV (day^-1)")                                      # Table 1: CV = 1.42 day^-1 (%RSE 2.30)
     ldelta   <- log(0.290);      label("Death rate of infected cells DI (day^-1)")                                # Table 1: DI = 0.290 day^-1 (%RSE 3.04)
@@ -212,7 +213,7 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     # ---- Residual error ----
     propSd     <- 0.190; label("Proportional residual error, bamlanivimab (fraction)") # Table S2: 19.0% (%SEE 2.86)
     propSd_ete <- 0.183; label("Proportional residual error, etesevimab (fraction)")   # Table S2: 18.3% (%SEE 2.42)
-    addSd_log10_viral_load <- 0.939; label("Additive residual error on log10 viral load") # Table 1: additive error 0.939 (%RSE 0.656); stream Y = IPRED + THETA(7) * ERR(1), SIGMA 1 FIX
+    addSd_log10_viral_load <- 0.939; label("Additive residual error on log10 viral load (unitless)") # Table 1: additive error 0.939 (%RSE 0.656); stream Y = IPRED + THETA(7) * ERR(1), SIGMA 1 FIX
   })
 
   model({

@@ -23,10 +23,10 @@ Swart_2004_midazolam <- function() {
     ),
     APACHE_II = list(
       description = "Acute Physiology and Chronic Health Evaluation II score at ICU admission",
-      units = "points",
+      units = "(score)",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed per subject; captured within the first 24 h of ICU admission per Knaus 1985. Learning-group cohort mean 26 +/- 9 points (range 6-34). Reference / centring value = 26 points (the paper's expression is Q = 40.8 - (APACHE - 26) * 2.75).",
+      notes = "Time-fixed per subject; captured within the first 24 h of ICU admission per Knaus 1985. Learning-group cohort mean 26 +/- 9 points (range 6-34). Reference / centring value = 26 points (the paper's expression is Q = 40.8 - (APACHE - 26) * 2.75). Units: points.",
       source_name = "APACHE"
     ),
     ALCOHOL_ABUSE = list(
@@ -81,8 +81,8 @@ Swart_2004_midazolam <- function() {
     lq        <- log(40.8);  label("Intercompartmental clearance Q at APACHE_II = 26 (L/h)")  # Swart 2004 Table 5 Model-with-covariates: 40.8
 
     # Covariate effects (linear-scale slopes; Swart 2004 Table 5 Model-with-covariates).
-    e_age_cl     <- 0.145; label("Additive linear slope of (AGE - 57) on CL (L/h per year, subtractive; same slope in both alcohol strata)")  # Swart 2004 Table 5: coefficient 0.145 in CL formulas for both alcohol strata
-    e_apache_q   <- 2.75;  label("Additive linear slope of (APACHE_II - 26) on Q (L/h per point, subtractive)")                              # Swart 2004 Table 5: coefficient in Q = 40.8 - (APACHE - 26) * 2.75
+    e_age_cl     <- 0.145; label("Additive linear slope of (AGE - 57) on CL; subtractive; same slope in both alcohol strata (L/h/year)")  # Swart 2004 Table 5: coefficient 0.145 in CL formulas for both alcohol strata
+    e_apache_q   <- 2.75;  label("Additive linear slope of (APACHE_II - 26) on Q; per point, subtractive (L/h)")                              # Swart 2004 Table 5: coefficient in Q = 40.8 - (APACHE - 26) * 2.75
 
     # Inter-individual variability (Swart 2004 Table 5 Model-with-covariates CV %).
     # The paper assumes a proportional, log-normal distribution for IIV (Methods,

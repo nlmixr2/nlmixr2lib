@@ -3,6 +3,7 @@ Kathman_2022_bentracimab <- function() {
   reference <- "Kathman SJ, Wheeler JJ, Bhatt DL, Arnold SE, Lee JS. Population pharmacokinetic-pharmacodynamic modeling of PB2452, a monoclonal antibody fragment being developed as a ticagrelor reversal agent, in healthy volunteers. CPT Pharmacometrics Syst Pharmacol. 2022;11(1):68-81. doi:10.1002/psp4.12734"
   vignette <- "Kathman_2022_bentracimab"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
+  dosing <- c("depot", "target")
 
   covariateData <- list(
     WT = list(
@@ -73,6 +74,8 @@ Kathman_2022_bentracimab <- function() {
       notes = "Screened but not retained; cohort range 74.75-162.80 mL/min/1.73 m^2 (Kathman 2022 Discussion; source column EGFR)."
     )
   )
+
+  paper_specific_parameters <- c("lkd2")
 
   compartmentData <- list(
     depot = list(analyte = "ticagrelor", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -190,7 +193,7 @@ Kathman_2022_bentracimab <- function() {
     propSd_Cc_target <- 0.282; label("Proportional residual error, uncomplexed PB2452 (fraction)") # Kathman 2022 Table 3, 'Uncomplexed PB2452: 28.2%'
     propSd_Ctotal_target <- 0.137; label("Proportional residual error, total PB2452 (fraction)") # Kathman 2022 Table 3, 'Total PB2452: 13.7%'
     addSd_Ctotal_target <- 504; label("Additive residual error, total PB2452 (nmol/L)") # Kathman 2022 Table 3, 'Total PB2452: Additive SD = 504'
-    addSd_PRU <- 20.3; label("Additive residual error, PRU (PRU)") # Kathman 2022 Table 3, 'PRU: Additive SD = 20.3'
+    addSd_PRU <- 20.3; label("Additive residual error, PRU (unitless)") # Kathman 2022 Table 3, 'PRU: Additive SD = 20.3'
   })
 
   model({

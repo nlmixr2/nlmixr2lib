@@ -46,6 +46,7 @@ Braniff_2025_lorlatinib_qsp <- function() {
   # is used by Minucci_2024_CART_qsp.R for its CAR T-cell phenotype states.
   # cycling_cells and damaged_cells1..damaged_cells5 are canonical.
   paper_specific_compartments <- c("palk", "ras", "perk", "pakt", "ps6")
+  paper_specific_parameters <- c("lkg0")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. The signaling species are normalised to their
@@ -212,7 +213,7 @@ Braniff_2025_lorlatinib_qsp <- function() {
     lvc          <- fixed(log(120.51))  ; label("Central volume of distribution Vc (L)")                                        # Braniff 2025 Table S2 Vc = 120.51 L (= Chen 2021 Table 4 V2 120.511 L)
     lvp          <- fixed(log(154.91))  ; label("Peripheral volume of distribution Vp (L)")                                     # Braniff 2025 Table S2 Vp = 154.91 L (= Chen 2021 Table 4 V3 154.905 L)
     lq           <- fixed(log(528.05))  ; label("Inter-compartmental clearance Q (L/day)")                                      # Braniff 2025 Table S2 Q = 528.05 L/day (= Chen 2021 Table 4 Q 22.002 L/h x 24)
-    lfdepot      <- fixed(log(0.759))   ; label("Oral bioavailability F (fraction, unitless)")                                  # Braniff 2025 Table S2 F = 0.759 (= Chen 2021 Table 4 theta_F 0.759)
+    lfdepot      <- fixed(log(0.759))   ; label("Oral bioavailability F (fraction)")                                  # Braniff 2025 Table S2 F = 0.759 (= Chen 2021 Table 4 theta_F 0.759)
     ld1          <- fixed(log(0.047833)); label("Zero-order absorption input duration D1 (day)")                                # NOT in Braniff Table S2; inherited from the cited PK source Chen 2021 Table 4 theta_D1 = 1.148 h = 0.047833 day, as extracted in inst/modeldb/specificDrugs/Chen_2021_lorlatinib.R. Braniff Supplement S1 describes "sequential zero and first order absorption" but tabulates no D1. See vignette Errata.
 
     # ---------------------------------------------------------------------
@@ -220,7 +221,7 @@ Braniff_2025_lorlatinib_qsp <- function() {
     # that the untreated steady state is 1. Braniff 2025 Supplement S1.
     # ---------------------------------------------------------------------
     lkout        <- fixed(log(115.2))   ; label("Signal-transduction (de-phosphorylation) rate kout (1/day)")                   # Braniff 2025 Table S2 kout = 115.2 1/day, sourced there to Yamazaki 2014 (supplement reference [2])
-    imax         <- fixed(1.0)          ; label("Maximal pALK inhibition by the ALK inhibitor Imax (fraction, unitless)")       # Braniff 2025 Table S2 Imax = 1.0, "Fitted*" (prior model fitting with preclinical data)
+    imax         <- fixed(1.0)          ; label("Maximal pALK inhibition by the ALK inhibitor Imax (fraction)")       # Braniff 2025 Table S2 Imax = 1.0, "Fitted*" (prior model fitting with preclinical data)
     lgfr_act     <- fixed(log(3.4149))  ; label("Basal growth-factor-receptor activation of RAS (unitless)")                    # Braniff 2025 Table S1 range 0.018 to 20; reference value = 17% of the range, digitised from Figure 6a (responder median ~12%, non-responder median ~27%)
     lic50_drug   <- fixed(log(16.870))  ; label("ALK inhibitor concentration for half-maximal pALK inhibition IC50 (nM)")       # Braniff 2025 Table S1 range 1.5 to 32.24 nM; reference value = 50% of the range (Figure S2 marginal is approximately uniform)
     lhill_drug   <- fixed(log(0.73))    ; label("Hill coefficient for ALK inhibitor effect on pALK (unitless)")                 # Braniff 2025 Table S1 range 0.70 to 0.76; reference value = 50% of the range (Figure S2 marginal is approximately uniform). The range is narrow, so the reference value is close to exact.
@@ -251,7 +252,7 @@ Braniff_2025_lorlatinib_qsp <- function() {
     # Fixed structural constants.
     # ---------------------------------------------------------------------
     eps_bifurc  <- fixed(0.015)   ; label("Offset of the necrotic fraction below its stasis value (unitless)")                  # Braniff 2025 Supplement S2: "We thus require that (1 - epsilon) * phi_n^SS = phi_n to ensure a positive growth rate; here we use epsilon = 0.015."
-    cell_vol    <- fixed(1e-5)    ; label("Volume of a single tumor cell (mm^3)")                                               # Braniff 2025 Supplement S1: "can be converted to a volume by assuming 1e5 cells per uL", i.e. 1 cell = 1e-5 uL = 1e-5 mm^3
+    v_tumor_cell    <- fixed(1e-5)    ; label("Volume of a single tumor cell (mm^3)")                                               # Braniff 2025 Supplement S1: "can be converted to a volume by assuming 1e5 cells per uL", i.e. 1 cell = 1e-5 uL = 1e-5 mm^3
     mw_drug     <- fixed(406.41)  ; label("Molar mass of lorlatinib (g/mol)")                                                   # Physical constant for lorlatinib (C21H19FN6O2); required because Braniff Table S1 reports IC50 in nM while the PK model returns mg/L. Not a Braniff parameter - see vignette Errata.
 
     # ---------------------------------------------------------------------
@@ -262,8 +263,8 @@ Braniff_2025_lorlatinib_qsp <- function() {
     # with rxode2::rxSolve(mod, ..., omega = NA) for the deterministic
     # typical-value trajectories the paper works with.
     # ---------------------------------------------------------------------
-    propSd     <- fixed(0) ; label("Proportional residual SD for plasma lorlatinib (fraction) - not reported by Braniff 2025")  # Braniff 2025 reports no residual-error model; fixed at 0 rather than invented
-    addSd_sld  <- fixed(0) ; label("Additive residual SD for the sum of longest diameters (mm) - not reported by Braniff 2025") # Braniff 2025 reports no residual-error model; fixed at 0 rather than invented
+    propSd     <- fixed(0) ; label("Proportional residual SD for plasma lorlatinib; not reported by Braniff 2025 (fraction)")  # Braniff 2025 reports no residual-error model; fixed at 0 rather than invented
+    addSd_sld  <- fixed(0) ; label("Additive residual SD for the sum of longest diameters; not reported by Braniff 2025 (mm)") # Braniff 2025 reports no residual-error model; fixed at 0 rather than invented
   })
 
   model({
@@ -311,7 +312,7 @@ Braniff_2025_lorlatinib_qsp <- function() {
     #    constant is recovered from the supplement's own statement that
     #    there are 1e5 cells per microlitre. See vignette Errata.
     # =====================================================================
-    rad_const <- (3 * cell_vol / (4 * pi)) ^ (1 / 3)
+    rad_const <- (3 * v_tumor_cell / (4 * pi)) ^ (1 / 3)
 
     # Proliferating-cell count implied by the shell thickness and the
     # core-shell ratio (Braniff Supplement S2, "Initial condition
@@ -359,8 +360,11 @@ Braniff_2025_lorlatinib_qsp <- function() {
     #    Each species relaxes toward its input with the common rate kout.
     #    All are normalised so that the untreated steady state is 1.
     # =====================================================================
-    inh <- imax * conc_nm ^ hill_drug /
-           (ic50_drug ^ hill_drug + conc_nm ^ hill_drug)
+    # max(conc_nm, 0): past washout, integration noise can take conc_nm
+    # slightly negative, where the non-integer power is NaN.
+    conc_nm_pos <- max(conc_nm, 0)
+    inh <- imax * conc_nm_pos ^ hill_drug /
+           (ic50_drug ^ hill_drug + conc_nm_pos ^ hill_drug)
 
     d/dt(palk) <- kout * ((1 - inh) - palk)
     d/dt(ras)  <- kout * ((palk + gfr_act) / (1 + gfr_act) - ras)

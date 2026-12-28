@@ -204,7 +204,7 @@ Guidi_2019_mefloquine <- function() {
     # before multivariate refinement, and the final Table 3 estimate is
     # the one encoded here.
     e_age_ka <- -0.67
-    label("Effect of age on mefloquine Ka (fractional deviation from 2.6 years)") # Guidi 2019 Table 3: theta_AGE Ka = -0.67 (RSE 18%)
+    label("Effect of age on mefloquine Ka; fractional deviation from 2.6 years (unitless)") # Guidi 2019 Table 3: theta_AGE Ka = -0.67 (RSE 18%)
 
     # Allometric exponents, both FIXED by the authors rather than estimated
     # (Methods 'Covariate analysis', citing Holford 1996 [19]). One shared

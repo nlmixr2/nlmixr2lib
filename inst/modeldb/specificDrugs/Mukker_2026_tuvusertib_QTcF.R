@@ -188,7 +188,7 @@ Mukker_2026_tuvusertib_QTcF <- function() {
     # Same encoding decision as Darpo_2014_racSotalol_QTcF.R.
 
     slope <- 0.00244
-    label("Concentration-DeltaQTcF slope theta1 (ms per ng/mL)")
+    label("Concentration-DeltaQTcF slope theta1 (ms/(ng/mL))")
     # Mukker 2026 Table 2 'Tuvusertib plasma concentration slope,
     # ms/(ng/mL)' = 0.00244 (95% CI 0.000708, 0.00417). The CI excludes
     # zero, which the authors cite as evidence of assay sensitivity in
@@ -239,7 +239,7 @@ Mukker_2026_tuvusertib_QTcF <- function() {
     # (95% CI -1.69, 0.884).
 
     e_qtc_bl_e0 <- -0.0980
-    label("Effect of centered baseline QTcF on e0 (additive, ms per ms)")
+    label("Effect of centered baseline QTcF on e0; additive (ms/ms)")
     # Mukker 2026 Table 2 'Baseline QTcF, ms' = -0.0980 (95% CI -0.176,
     # -0.0196). Negative: patients whose baseline QTcF is above the
     # cohort mean show a smaller change from that baseline (regression

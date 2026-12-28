@@ -74,7 +74,7 @@ Yukawa_1990_phenytoin <- function() {
   ini({
     # Structural Michaelis-Menten parameters - Yukawa 1990 Table III Model 2 column.
     # Reference covariates: 60 kg adult on PHT alone with tablet formulation.
-    lvmax <- log(325);  label("Maximum elimination rate Vmax at reference covariates (mg/d)")  # Table III Model 2: Vm = 325 mg/d (SEM 9.18)
+    lvmax <- log(325);  label("Maximum elimination rate Vmax at reference covariates (mg/day)")  # Table III Model 2: Vm = 325 mg/d (SEM 9.18)
     lkm   <- log(2.41); label("Michaelis-Menten constant Km at reference covariates (mg/L)")  # Table III Model 2: Km = 2.41 ug/mL (SEM 0.25); 1 ug/mL = 1 mg/L
 
     # Structural ODE constants - NOT estimated by Yukawa 1990. The paper's published
@@ -82,8 +82,8 @@ Yukawa_1990_phenytoin <- function() {
     # which does not require Vc or ka; both are needed only as ODE structural
     # constants for time-resolved simulation. Steady-state Cpss is independent of
     # Vc and ka. Values are phenytoin-typical literature constants for total drug.
-    lvc <- fixed(log(36));      label("Volume of distribution Vc (L; not from Yukawa 1990; phenytoin literature 0.6 L/kg x 60 kg)")
-    lka <- fixed(log(1.5 * 24)); label("First-order oral absorption rate ka (1/day; not from Yukawa 1990; phenytoin tablet literature 1.5 1/h)")
+    lvc <- fixed(log(36));      label("Volume of distribution Vc; not from Yukawa 1990; phenytoin literature 0.6 L/kg x 60 kg (L)")
+    lka <- fixed(log(1.5 * 24)); label("First-order oral absorption rate ka; not from Yukawa 1990; phenytoin tablet literature 1.5 1/h (1/day)")
 
     # Covariate effects - Yukawa 1990 Table III Model 2; all fixed since the paper
     # reports point estimates that fully specify the covariate model without IIV
@@ -92,7 +92,7 @@ Yukawa_1990_phenytoin <- function() {
     e_child_km        <- fixed(0.752); label("Multiplicative factor on Km when CHILD = 1 (unitless)")  # Table III Model 2: theta_AGE = 0.752 (SEM 0.073)
     e_conmed_aed_vmax <- fixed(1.08);  label("Multiplicative factor on Vmax when CONMED_AED = 1 (unitless)")  # Table III Model 2: theta_coVm = 1.08 (SEM 0.039)
     e_conmed_aed_km   <- fixed(1.32);  label("Multiplicative factor on Km when CONMED_AED = 1 (unitless)")  # Table III Model 2: theta_coKm = 1.32 (SEM 0.165)
-    e_form_powder_f   <- fixed(9.92);  label("Powder bioavailability parameter (F_powder = 1 - exp(-theta/DOSE_PHT_MGKGD)) (mg/kg/d)")  # Table III Model 2: theta_BA2 = 9.92 (SEM 0.52)
+    e_form_powder_f   <- fixed(9.92);  label("Powder bioavailability parameter (F_powder = 1 - exp(-theta/DOSE_PHT_MGKGD)) (mg/kg/day)")  # Table III Model 2: theta_BA2 = 9.92 (SEM 0.52)
 
     # IIV - Yukawa 1990 Table III Model 2 reports CV percent for inter-individual
     # variability on Vm and Km. Following the squared-fractional-CV approximation

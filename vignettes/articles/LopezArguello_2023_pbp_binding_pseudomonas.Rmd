@@ -57,7 +57,7 @@ vignette for the paper.
 
 `MIC` and `Conc` (the studied extracellular concentration, `2x MIC` for the
 beta-lactams and a fixed 4 mg/L for the BLIs) are columns 3 and 4 of Table 1.
-`Conc` is the value supplied to each model's `CONC_<CODE>_MGL` covariate below.
+`Conc` is the value supplied to each model's `CONC_<DRUG>_MGL` covariate below.
 
 ```{r model-list}
 pbp_drugs <- tibble::tribble(
@@ -80,7 +80,12 @@ pbp_drugs <- tibble::tribble(
 ) |>
   mutate(
     Model    = paste0("LopezArguello_2023_", Drug, "_qsp"),
-    ConcCol  = paste0("CONC_", Code, "_MGL")
+    # Each model's concentration covariate, read from the model itself: the
+    # register spells some drugs out (CONC_MEROPENEM_MGL) and abbreviates others.
+    ConcCol  = vapply(Model, function(m) {
+      cov <- names(rxode2::rxode2(readModelDb(m))$covariateData)
+      cov[grepl("^CONC_.+_MGL$", cov)]
+    }, character(1), USE.NAMES = FALSE)
   )
 
 knitr::kable(
@@ -176,10 +181,11 @@ solve_one <- function(i, times, intact_value) {
   # The two covariates ride on the event table: CELLS_INTACT selects the assay
   # arm, and the drug-specific CONC_<CODE>_MGL column supplies the studied
   # extracellular concentration.
-  # A multi-endpoint model needs an endpoint on each observation record; PBP1a
-  # is used here and rxSolve returns all six endpoints as columns.
+  # A multi-endpoint model needs an endpoint on each observation record: the
+  # rows name npbp1a, the ODE state behind PBP1a, and dvid = 1 selects the
+  # PBP1a endpoint. rxSolve returns all six endpoints as columns.
   ev <- data.frame(
-    id = 1L, time = times, amt = 0, evid = 0L, cmt = "PBP1a",
+    id = 1L, time = times, amt = 0, evid = 0L, cmt = "npbp1a", dvid = 1L,
     CELLS_INTACT = intact_value
   )
   ev[[pbp_drugs$ConcCol[i]]] <- pbp_drugs$Conc[i]
@@ -632,7 +638,7 @@ sim_peri |>
   It is structural rather than a coefficient multiplier: it gates both the influx
   term and the periplasmic initial condition, so it has no `e_<cov>_<param>`
   coefficient. The concentration covariates are well-formed members of the
-  existing `CONC_<DRUG>_MGL` family (`CONC_IPM_MGL` was already registered for
+  existing `CONC_<DRUG>_MGL` family (`CONC_IMIPENEM_MGL` was already registered for
   Landersdorfer 2018); the other fourteen were added alongside this extraction.
 * **Shared parameters for relebactam.** Table 1 footnote c and Table S1 footnote
   b state that relebactam's rate of net influx and its PBP2 acylation constant

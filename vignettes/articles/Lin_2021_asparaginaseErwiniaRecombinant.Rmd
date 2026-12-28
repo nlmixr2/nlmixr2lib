@@ -68,7 +68,7 @@ an in-file comment naming its origin. They are collected here for review.
 | `lvc` (Vd) | 3030 mL | Lin 2021 Table 2 (95% CI 2655-3405, RSE 6.32%) |
 | `lfdepot` (F, IM) | 0.365 | Lin 2021 Table 2 (95% CI 0.3074-0.4226, RSE 8.05%); Results "bioavailability at 36.5%" |
 | `lka` (ka) | 0.0348 1/h | Lin 2021 Table 2 (95% CI 0.02942-0.04018, RSE 7.89%) |
-| `lr1` (zero-order input) | 4000 IU/h | Lin 2021 Table 2 (95% CI 1569-6431, RSE 31.01%) |
+| `lr_depot` (zero-order input) | 4000 IU/h | Lin 2021 Table 2 (95% CI 1569-6431, RSE 31.01%) |
 | `etalcl` | 0.03502 (BSV 18.88%) | Lin 2021 Table 2 BSV% column, `log(1 + 0.1888^2)` |
 | `etalvc` | 0.09784 (BSV 32.06%) | Lin 2021 Table 2 BSV% column, `log(1 + 0.3206^2)` |
 | `propSd` | 0.206 | Lin 2021 Table 2 "Error model proportional 20.6%" |
@@ -107,7 +107,7 @@ cl70 <- exp(theta[["lcl"]])
 v_i <- exp(theta[["lvc"]])
 f_i <- exp(theta[["lfdepot"]])
 ka_i <- exp(theta[["lka"]])
-r1_i <- exp(theta[["lr1"]])
+r1_i <- exp(theta[["lr_depot"]])
 
 # Typical-value single-dose solve. route = "IM" doses the depot with the
 # modelled zero-order rate; route = "IV" is a 2-hour infusion into central.

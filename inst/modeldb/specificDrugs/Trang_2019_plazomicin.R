@@ -339,7 +339,7 @@ Trang_2019_plazomicin <- function() {
     # (paper: 4.08) and total CL = 0.491 + 4.06 = 4.56 liters/h (paper:
     # 4.57), with the weight factor equal to 1 at the 75 kg reference.
     # -----------------------------------------------------------------
-    lcl_nonren <- log(0.491)
+    lcl_nonrenal <- log(0.491)
     label("Non-renal clearance (L/h)") # Table 2, 'Nonrenal CL (liters/h)' = 0.491 (%SEE 24.9)
     lcl_renal_max <- log(4.80)
     label("Maximum (asymptotic) renal clearance (L/h)") # Table 2, 'CLR maximum (liters/h)' = 4.80 (%SEE 7.39)
@@ -376,7 +376,7 @@ Trang_2019_plazomicin <- function() {
     e_bsa_vp <- 1.17
     label("Body-surface-area power on the first peripheral volume (unitless)") # Table 2, 'Vp1-BSA power' = 1.17 (%SEE 22.2)
     e_age_vp <- 0.00954
-    label("Linear age slope on the first peripheral volume (fraction per year)") # Table 2, 'Vp1-age slope' = 0.00954 (%SEE 11.1)
+    label("Linear age slope on the first peripheral volume (1/year)") # Table 2, 'Vp1-age slope' = 0.00954 (%SEE 11.1)
     e_cutiap_vp <- -0.437
     label("Proportional change in the first peripheral volume for cUTI and AP patients (fraction)") # Table 2, Vp1 'Proportional increase for cUTI and AP patients' = -0.437 (%SEE 14.6)
 
@@ -399,7 +399,7 @@ Trang_2019_plazomicin <- function() {
     label("Proportional change in the second peripheral volume for vasopressor use (fraction)") # Table 2, Vp2 'Proportional increase for vasopressor use' = 3.90 (%SEE 36.0)
 
     # Continuous renal replacement therapy
-    sc_crrt <- 0.734
+    sieving <- 0.734
     label("Plazomicin sieving coefficient across the CRRT membrane (unitless)") # Table 2, CLCRRT 'Sieving coefficient' = 0.734 (%SEE 94.7); re-estimated during final refinement from the base-model value of 0.926
 
     # -----------------------------------------------------------------
@@ -442,11 +442,11 @@ Trang_2019_plazomicin <- function() {
     # -----------------------------------------------------------------
     addSd <- sqrt(0.0000414)
     label("Additive residual error (mg/L)") # Table 2, sigma-squared 'Additive component' = 0.0000414 (%SEE 51.5); sqrt = 0.006434 mg/L
-    propSdPhase1 <- sqrt(0.0297)
+    propSd_phase1 <- sqrt(0.0297)
     label("Proportional residual error, phase 1 studies (fraction)") # Table 2, 'CCV component for phase 1 studies' = 0.0297 (%SEE 8.99); sqrt = 0.1723
-    propSdPhase2 <- sqrt(0.168)
+    propSd_phase2 <- sqrt(0.168)
     label("Proportional residual error, phase 2 study (fraction)") # Table 2, 'CCV component for phase 2 studies' = 0.168 (%SEE 14.9); sqrt = 0.4099
-    propSdPhase3 <- sqrt(0.0846)
+    propSd_phase3 <- sqrt(0.0846)
     label("Proportional residual error, phase 3 studies (fraction)") # Table 2, 'CCV component for phase 3 studies' = 0.0846 (%SEE 8.78); sqrt = 0.2909
   })
 
@@ -475,7 +475,7 @@ Trang_2019_plazomicin <- function() {
     # creatinine clearance.
     hill <- exp(lhill)
     crcl50 <- exp(lcrcl50)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal <- exp(lcl_renal_max) * CRCL^hill / (crcl50^hill + CRCL^hill)
 
     # Clearance contributed by the extracorporeal circuit while CRRT is
@@ -484,10 +484,10 @@ Trang_2019_plazomicin <- function() {
     # arm is additive on top of the individual clearance and carries no
     # IIV of its own. The effluent-flow column is in mL/h and clearance
     # in L/h, hence the division by 1000.
-    cl_crrt <- sc_crrt * (RRT_CRRT_EFFLUENT_FLOW / 1000) * RRT_CRRT_ACTIVE
+    cl_crrt <- sieving * (RRT_CRRT_EFFLUENT_FLOW / 1000) * RRT_CRRT_ACTIVE
 
     # 2. Individual PK parameters.
-    cl <- (cl_nonren + cl_renal) *
+    cl <- (cl_nonrenal + cl_renal) *
       (WT / 75)^e_wt_cl *
       (1 + e_ap_cl * DIS_AP + e_bsi_cl * DIS_BACTEREMIA) *
       exp(etalcl + iov_cl) +
@@ -526,9 +526,9 @@ Trang_2019_plazomicin <- function() {
     # 5. Observation and residual error. The proportional component is
     # selected by study phase; phase 1 is the reference stratum.
     Cc <- central / vc
-    propSdSel <- propSdPhase1 * (1 - STUDY_PHASE2 - STUDY_PHASE3) +
-      propSdPhase2 * STUDY_PHASE2 +
-      propSdPhase3 * STUDY_PHASE3
+    propSdSel <- propSd_phase1 * (1 - STUDY_PHASE2 - STUDY_PHASE3) +
+      propSd_phase2 * STUDY_PHASE2 +
+      propSd_phase3 * STUDY_PHASE3
     Cc ~ add(addSd) + prop(propSdSel)
   })
 }

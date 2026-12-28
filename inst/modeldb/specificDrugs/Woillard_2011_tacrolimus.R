@@ -87,7 +87,7 @@ Woillard_2011_tacrolimus <- function() {
     lktr <- log(3.34); label("Erlang transit absorption rate constant Ktr for the Advagraf reference (1/h)")          # Table 4 whole-dataset theta1 = 3.34 1/h
 
     # Formulation multiplier on Ktr: Prograf Ktr = 3.34 * 1.53 = 5.11 1/h.
-    e_form_tac_ir_ktr <- 1.53; label("Formulation multiplier on Ktr for Prograf vs Advagraf (theta2)")                  # Table 4 whole-dataset theta2 = 1.53
+    e_form_tac_ir_ktr <- 1.53; label("Formulation multiplier on Ktr for Prograf vs Advagraf; theta2 (unitless)")                  # Table 4 whole-dataset theta2 = 1.53
 
     # Apparent oral clearance reference (CYP3A5 nonexpresser at HCT = 35 %).
     lcl <- log(21.2); label("Apparent oral clearance CL/F at HCT = 35 %, CYP3A5 nonexpresser (L/h)")                    # Table 4 whole-dataset theta3 = 21.2 L/h
@@ -95,11 +95,11 @@ Woillard_2011_tacrolimus <- function() {
     # Haematocrit power-law exponent on CL/F (negative -> CL/F drops as HCT
     # rises; low HCT lowers the red-blood-cell-bound tacrolimus fraction and
     # raises the free plasma fraction available to the liver).
-    e_hct_cl <- -1.14; label("Haematocrit power-law exponent on CL/F (theta4; reference HCT = 35 %)")                   # Table 4 whole-dataset theta4 = -1.14
+    e_hct_cl <- -1.14; label("Haematocrit power-law exponent on CL/F; theta4; reference HCT = 35 % (unitless)")                   # Table 4 whole-dataset theta4 = -1.14
 
     # CYP3A5 expresser multiplicative factor on CL/F. Expressers (*1 carriers)
     # have ~2-fold higher CL/F than nonexpressers (*3/*3): 42 vs 21 L/h.
-    e_cyp3a5_expr_cl <- 2.00; label("CYP3A5 expresser multiplicative factor on CL/F (theta5)")                          # Table 4 whole-dataset theta5 = 2.00
+    e_cyp3a5_expr_cl <- 2.00; label("CYP3A5 expresser multiplicative factor on CL/F; theta5 (unitless)")                          # Table 4 whole-dataset theta5 = 2.00
 
     # Apparent inter-compartmental clearance.
     lq <- log(79); label("Apparent inter-compartmental clearance Q/F (L/h)")                                            # Table 4 whole-dataset Q/F = 79 L/h
@@ -113,7 +113,7 @@ Woillard_2011_tacrolimus <- function() {
     lvc <- log(486); label("Apparent central volume Vc/F for the Advagraf reference (L)")                               # Table 4 whole-dataset theta6 = 486 L
 
     # Formulation multiplier on Vc/F (Prograf relative to Advagraf reference).
-    e_form_tac_ir_vc <- 0.29; label("Formulation multiplier on Vc/F for Prograf vs Advagraf (theta7)")                  # Table 4 whole-dataset theta7 = 0.29
+    e_form_tac_ir_vc <- 0.29; label("Formulation multiplier on Vc/F for Prograf vs Advagraf; theta7 (unitless)")                  # Table 4 whole-dataset theta7 = 0.29
 
     # Apparent peripheral volume of distribution. Note: in the covariate-free
     # model (Table 2) Vp/F was held fixed at 500 L, but in the final

@@ -234,7 +234,7 @@ Foster_2023_enrofloxacin_totalFluoroquinolone_cat <- function() {
     # choice on AIC. The magnitude of sigma is not reported anywhere, so
     # it is fixed(0) on the same policy as the etas above; simulations are
     # noise-free typical-value profiles.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not published)")  # Methods paragraph 7 states the multiplicative form; no sigma value is given
+    propSd <- fixed(0); label("Proportional residual error; not published (fraction)")  # Methods paragraph 7 states the multiplicative form; no sigma value is given
   })
 
   model({

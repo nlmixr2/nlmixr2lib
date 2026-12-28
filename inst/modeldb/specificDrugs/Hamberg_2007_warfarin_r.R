@@ -55,14 +55,14 @@ Hamberg_2007_warfarin_r <- function() {
     # ============================================================
     # R-warfarin 1-cmt PK -- Hamberg 2007 Table 3 + Appendix
     # ============================================================
-    lcl       <- log(0.139)        ; label("Apparent oral CL_R typical (L/h), age 71 y")    # Table 3 (estimated, RSE 3.13%)
+    lcl       <- log(0.139)        ; label("Apparent oral CL_R typical; age 71 y (L/h)")    # Table 3 (estimated, RSE 3.13%)
     lvc       <- log(12.8)         ; label("Apparent volume of distribution V (L)")         # Table 3 (estimated, RSE 4.08%)
     lka       <- fixed(log(2))     ; label("R-warfarin absorption rate Ka_R (1/h)")          # Table 3 (fixed, sensitivity confirmed across 0.5-5; Methods)
 
     # Age effect: CL_R decreases ~0.98% per year of age above 71; Table 3 reports magnitude only,
     # prose ("CLR was reduced with increasing age, decreasing by approximately 10% per decade")
     # establishes the negative sign.
-    e_age_cl  <- -0.00980          ; label("Age effect on CL_R (fractional change per year, ref 71 y)")  # Table 3 magnitude 0.98 (% change/year), RSE 25.4% (sign from prose)
+    e_age_cl  <- -0.00980          ; label("Age effect on CL_R; ref 71 y (1/year)")  # Table 3 magnitude 0.98 (% change/year), RSE 25.4% (sign from prose)
 
     # ============================================================
     # IIV block: omega(CL_R) 25.5%, omega(V) 26.8%, with covariance term between CL_R and V.
@@ -77,7 +77,7 @@ Hamberg_2007_warfarin_r <- function() {
     # single-dose (0.0865, RSE 17.3%) and steady-state (0.289, RSE 8.10%). Encoded as the larger
     # (steady-state) value; see vignette Errata.
     # ============================================================
-    propSd <- 0.289                ; label("R-warfarin proportional residual SD (fraction; Hamberg 2007 steady-state value 0.289; single-dose was 0.0865)")  # Table 3 (estimated, RSE 8.10%)
+    propSd <- 0.289                ; label("R-warfarin proportional residual SD; Hamberg 2007 steady-state value 0.289; single-dose was 0.0865 (fraction)")  # Table 3 (estimated, RSE 8.10%)
   })
 
   model({

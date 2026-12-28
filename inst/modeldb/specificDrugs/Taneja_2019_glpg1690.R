@@ -68,7 +68,7 @@ Taneja_2019_glpg1690 <- function() {
     ),
     LPAC182_BL = list(
       description = "Baseline plasma lysophosphatidic acid C18:2",
-      units = "peak-area ratio (LPA C18:2 / LPA C17:0 internal standard)",
+      units = "(ratio)",
       type = "continuous",
       reference_category = NULL,
       notes = paste(
@@ -78,7 +78,8 @@ Taneja_2019_glpg1690 <- function() {
         "Sets the PD model's baseline AND enters as a covariate on both IC50",
         "(power form) and Imax (linear on the probit scale), each centred on the",
         "typical value 0.36 used for the Sect. 2.3.9 typical-patient",
-        "simulations. Observed range 0.104-1.305 across studies (Table 2)."
+        "simulations. Observed range 0.104-1.305 across studies (Table 2).",
+        "Units: peak-area ratio (LPA C18:2 / LPA C17:0 internal standard)."
       ),
       source_name = "LPA C18:2 BL"
     ),
@@ -193,17 +194,17 @@ Taneja_2019_glpg1690 <- function() {
 
   ini({
     # -- Structural PK (Table 3, 'Estimate (%RSE)' column; footnote a = log-transformed) --
-    lcl <- 3.15; label("Apparent clearance (CL/F, L/h)") # Table 3 CL: exp(3.15) = 23.3 L/h
-    lvc <- 2.65; label("Apparent central volume of distribution (VP2/F, L)") # Table 3 VP2: exp(2.65) = 14.1 L
-    lka <- -1.51; label("Absorption rate constant (KA, 1/h)") # Table 3 KA: exp(-1.51) = 0.222 /h
-    lq <- 0.130; label("Apparent inter-compartmental clearance (Q23/F, L/h)") # Table 3 Q23: exp(0.130) = 1.14 L/h
-    lvp <- 2.53; label("Apparent peripheral volume of distribution (VP3/F, L)") # Table 3 VP3: exp(2.53) = 12.5 L
+    lcl <- 3.15; label("Apparent clearance; CL/F (L/h)") # Table 3 CL: exp(3.15) = 23.3 L/h
+    lvc <- 2.65; label("Apparent central volume of distribution; VP2/F (L)") # Table 3 VP2: exp(2.65) = 14.1 L
+    lka <- -1.51; label("Absorption rate constant; KA (1/h)") # Table 3 KA: exp(-1.51) = 0.222 /h
+    lq <- 0.130; label("Apparent inter-compartmental clearance; Q23/F (L/h)") # Table 3 Q23: exp(0.130) = 1.14 L/h
+    lvp <- 2.53; label("Apparent peripheral volume of distribution; VP3/F (L)") # Table 3 VP3: exp(2.53) = 12.5 L
 
     # -- Structural PD (Table 3) --
-    probitimax <- 1.33; label("Maximal fractional reduction of plasma LPA C18:2 (Imax, probit scale)") # Table 3 Imax, footnote b probit-transformed: pnorm(1.33) = 0.908
-    lic50 <- 4.74; label("Effective concentration producing half-maximal LPA C18:2 reduction (IC50, ng/mL)") # Table 3 IC50: exp(4.74) = 114 ng/mL
-    lke0 <- -2.32; label("Effect-compartment equilibration rate constant (KEO, 1/h)") # Table 3 KEO: exp(-2.32) = 0.0982 /h
-    lcprel <- -1.20; label("Weighting of effect-site relative to plasma concentration in the effective concentration (CPREL, unitless)") # Table 3 CPREL: exp(-1.20) = 0.301 (paper prints 0.303)
+    probitimax <- 1.33; label("Maximal fractional reduction of plasma LPA C18:2; probit scale; Imax (unitless)") # Table 3 Imax, footnote b probit-transformed: pnorm(1.33) = 0.908
+    lic50 <- 4.74; label("Effective concentration producing half-maximal LPA C18:2 reduction; IC50 (ng/mL)") # Table 3 IC50: exp(4.74) = 114 ng/mL
+    lke0 <- -2.32; label("Effect-compartment equilibration rate constant; KEO (1/h)") # Table 3 KEO: exp(-2.32) = 0.0982 /h
+    lcprel <- -1.20; label("Weighting of effect-site relative to plasma concentration in the effective concentration; CPREL (unitless)") # Table 3 CPREL: exp(-1.20) = 0.301 (paper prints 0.303)
 
     # -- Covariate effects (Table 3) --
     e_dose_glpg1690_mgd_cl <- 0.000415; label("Fractional decrease in apparent clearance per mg of total daily dose (1/mg)") # Table 3 CL(DOSE): -0.0415% change/mg, i.e. -4.15% per 100 mg
@@ -212,7 +213,7 @@ Taneja_2019_glpg1690 <- function() {
     e_conmed_rifampicin_ka <- 1.17; label("Fractional increase in absorption rate with concomitant rifampicin (unitless)") # Table 3 'KA with DDI': 117% change
     e_conmed_rifampicin_fdepot <- -2.31; label("Log relative bioavailability with concomitant rifampicin (unitless)") # Table 3 'Relative bioavailability F1 with DDI', footnote a: exp(-2.31) = 0.0993
     e_lpac182_bl_ic50 <- -0.473; label("Power exponent of baseline LPA C18:2 on IC50 (unitless)") # Table 3 'IC50 (LPA C18:2 BL)', footnote c: 1.1^-0.473 - 1 = -4.41% per +10%
-    e_lpac182_bl_imax <- 0.5805; label("Linear effect of baseline LPA C18:2 on Imax, probit scale (per unit peak-area ratio)") # Table 3 'Imax (LPA C18:2 BL)', footnote d: pnorm(1.33 + 0.5805*0.1) = 91.7% at baseline +0.1
+    e_lpac182_bl_imax <- 0.5805; label("Linear effect of baseline LPA C18:2 on Imax, probit scale; per unit peak-area ratio (unitless)") # Table 3 'Imax (LPA C18:2 BL)', footnote d: pnorm(1.33 + 0.5805*0.1) = 91.7% at baseline +0.1
     e_occ2_imax <- -0.36; label("Shift in Imax on the second single-ascending-dose occasion, probit scale (unitless)") # Table 3 'Imax at occasion 2 of the FIH study, SAD part': pnorm(1.33 - 0.36) = 83.3%
     e_occ3_imax <- -0.4504; label("Shift in Imax on the third single-ascending-dose occasion, probit scale (unitless)") # Table 3 'Imax at occasion 3 of the FIH study, SAD part': pnorm(1.33 - 0.4504) = 81.0%
     e_day14_imax <- 0.2043; label("Shift in Imax from day 14 of the multiple-ascending-dose study part, probit scale (unitless)") # Table 3 'Imax at day 14 and later of the FIH study, MAD part': pnorm(1.33 + 0.2043) = 93.7%

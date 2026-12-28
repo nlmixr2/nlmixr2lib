@@ -27,6 +27,7 @@ Borghardt_2016_olodaterol <- function() {
   )
   vignette <- "Borghardt_2016_olodaterol"
   units <- list(time = "h", dosing = "ug", concentration = "pg/mL")
+  dosing <- c("depot", "central", "depot2", "depot3")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
@@ -107,7 +108,7 @@ Borghardt_2016_olodaterol <- function() {
     lq2        <- log(65.7);  label("Inter-compartmental clearance Q3 (L/h)")                      # Borghardt 2016 Table 2 (Q3 = 65.7 L/h, 5.28% RSE)
     lq3        <- log(22.5);  label("Inter-compartmental clearance Q4 (L/h)")                      # Borghardt 2016 Table 2 (Q4 = 22.5 L/h, 8.06% RSE)
     lcl_renal  <- log(10.5);  label("Renal clearance CL_R (L/h)")                                  # Borghardt 2016 Table 2 (CL_R = 10.5 L/h, 4.55% RSE)
-    lcl_nonren <- log(63.7);  label("Nonrenal clearance CL_NR (L/h)")                              # Borghardt 2016 Table 2 (CL_NR = 63.7 L/h, 8.49% RSE)
+    lcl_nonrenal <- log(63.7);  label("Nonrenal clearance CL_NR (L/h)")                              # Borghardt 2016 Table 2 (CL_NR = 63.7 L/h, 8.49% RSE)
 
     # ============================================================
     # Pulmonary absorption model parameters (Borghardt 2016 Table 2;
@@ -144,9 +145,9 @@ Borghardt_2016_olodaterol <- function() {
     #   slow         = ff1            = 70.1%  (Borghardt 2016 Table 2/3)
     #   intermediate = (1 - ff1)*ff2  = 26.6%
     #   fast         = (1 - ff1)*(1 - ff2) = 3.32%
-    logitpbio <- log(0.494 / (1 - 0.494));   label("Logit of pulmonary bioavailable fraction (PBIO; fraction of nominal ex-mouthpiece dose; unitless)")  # Borghardt 2016 Table 2 (PBIO = 49.4% of ND, 3.32% RSE)
-    logitff1  <- log(0.701 / (1 - 0.701));   label("Logit of first proportionality parameter FF1 (slow-absorption fraction of pulmonary bioavailable dose; unitless)")  # Borghardt 2016 Table 2 (FF1 = 70.1%, 2.33% RSE)
-    logitff2  <- log(0.889 / (1 - 0.889));   label("Logit of second proportionality parameter FF2 (intermediate fraction within the non-slow remainder; unitless)")  # Borghardt 2016 Table 2 (FF2 = 88.9%, 1.89% RSE)
+    logitpbio <- log(0.494 / (1 - 0.494));   label("Logit of pulmonary bioavailable fraction; PBIO; fraction of nominal ex-mouthpiece dose; unitless (unitless)")  # Borghardt 2016 Table 2 (PBIO = 49.4% of ND, 3.32% RSE)
+    logitff1  <- log(0.701 / (1 - 0.701));   label("Logit of first proportionality parameter FF1; slow-absorption fraction of pulmonary bioavailable dose (unitless)")  # Borghardt 2016 Table 2 (FF1 = 70.1%, 2.33% RSE)
+    logitff2  <- log(0.889 / (1 - 0.889));   label("Logit of second proportionality parameter FF2; intermediate fraction within the non-slow remainder (unitless)")  # Borghardt 2016 Table 2 (FF2 = 88.9%, 1.89% RSE)
 
     # ============================================================
     # Smoking covariate effects on the slow and fast absorption rate
@@ -162,8 +163,8 @@ Borghardt_2016_olodaterol <- function() {
     #   2.59   * (1 + ( 1.08 )) = 5.387
     # Ex-smokers and never-smokers are pooled (SMOKE = 0) per Results.
     # ============================================================
-    e_smoke_ka_slow <- -0.380;  label("Smoking effect on slow absorption rate constant (relative change; unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_slow = -0.380, 10.2% RSE)
-    e_smoke_ka_fast <-  1.08;   label("Smoking effect on fast absorption rate constant (relative change; unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_fast =  1.08,  18.0% RSE)
+    e_smoke_ka_slow <- -0.380;  label("Smoking effect on slow absorption rate constant; relative change (unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_slow = -0.380, 10.2% RSE)
+    e_smoke_ka_fast <-  1.08;   label("Smoking effect on fast absorption rate constant; relative change (unitless)")  # Borghardt 2016 Table 2 (Impact of active smoking on ka_fast =  1.08,  18.0% RSE)
 
     # ============================================================
     # Between-subject variability (BSV; Borghardt 2016 Table 2,
@@ -190,7 +191,7 @@ Borghardt_2016_olodaterol <- function() {
     etalvc          ~ log(1 + 0.262^2)  # Borghardt 2016 Table 2 (BSV VC      26.2% CV)
     etalq           ~ log(1 + 0.257^2)  # Borghardt 2016 Table 2 (BSV Q2      25.7% CV)
     etalq2          ~ log(1 + 0.168^2)  # Borghardt 2016 Table 2 (BSV Q3      16.8% CV)
-    etalcl_nonren   ~ log(1 + 0.268^2)  # Borghardt 2016 Table 2 (BSV CL_NR   26.8% CV)
+    etalcl_nonrenal   ~ log(1 + 0.268^2)  # Borghardt 2016 Table 2 (BSV CL_NR   26.8% CV)
     etalogitff1     ~ 0.0129   # Borghardt 2016 Table 2 (BSV FF1     11.4% CV -> log(1 + 0.114^2)  = 0.0129; applied on the logit scale)
     etalogitff2     ~ log(1 + 0.0933^2)  # Borghardt 2016 Table 2 (BSV FF2      9.33% CV; applied on the logit scale)
     etalogitpbio    ~ 0.0987   # Borghardt 2016 Table 2 (BOV PBIO    32.2% CV -> log(1 + 0.322^2)  = 0.0987; encoded as IIV here; see Errata)
@@ -225,7 +226,7 @@ Borghardt_2016_olodaterol <- function() {
     q2        <- exp(lq2        + etalq2)
     q3        <- exp(lq3)
     cl_renal  <- exp(lcl_renal)
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal)
 
     # Smoker-modified absorption rate constants. SMOKE = 1 selects the
     # smoker rate; SMOKE = 0 leaves the rate at the typical value.
@@ -255,7 +256,7 @@ Borghardt_2016_olodaterol <- function() {
     #    nonrenal) from the central compartment.
     # ------------------------------------------------------------
     kel_renal  <- cl_renal  / vc
-    kel_nonren <- cl_nonren / vc
+    kel_nonren <- cl_nonrenal / vc
     kel        <- kel_renal + kel_nonren
     k12        <- q  / vc
     k21        <- q  / vp

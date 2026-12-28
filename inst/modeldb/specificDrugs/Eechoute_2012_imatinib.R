@@ -36,6 +36,7 @@ Eechoute_2012_imatinib <- function() {
   )
   vignette <- "Yang_2025_imatinib_external_evaluation"
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
+  dosing <- c("depot", "central")
 
   compartmentData <- list(
     depot = list(analyte = "imatinib", units = "mg", specimen = "administration site", verified = FALSE),
@@ -148,7 +149,7 @@ Eechoute_2012_imatinib <- function() {
     # ----- Liver-metastasis effect on clearance (LINEAR, not power) -----
     # Coefficient is per cm^3 as published; the model divides the canonical
     # mm^3 column by 1000 at the call site.
-    e_tumvol_cl <- 0.000381; label("Linear coefficient of liver-metastasis volume on CL, per cm^3 (unitless per cm^3)")  # Yang 2025 Table 1: (1 - 0.000381 x LIVM)
+    e_tumvol_cl <- 0.000381; label("Linear coefficient of liver-metastasis volume on CL, per cm^3 (1/cm^3)")  # Yang 2025 Table 1: (1 - 0.000381 x LIVM)
 
     # ----- Absorption -----
     # Five-compartment transit chain plus a first-order step into the
@@ -191,7 +192,7 @@ Eechoute_2012_imatinib <- function() {
     # residual in linear space, and the secondary source reports the
     # magnitude as a PERCENT, i.e. already on the coefficient-of-variation
     # scale, so it is encoded as prop().
-    propSd <- 0.35; label("Proportional residual error (fraction; log-scale additive in the source)")  # Yang 2025 Table 1: log-scale add 35%
+    propSd <- 0.35; label("Proportional residual error; log-scale additive in the source (fraction)")  # Yang 2025 Table 1: log-scale add 35%
   })
 
   model({

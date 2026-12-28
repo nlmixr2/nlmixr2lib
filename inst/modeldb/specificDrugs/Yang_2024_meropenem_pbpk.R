@@ -138,7 +138,7 @@ Yang_2024_meropenem_pbpk <- function() {
     # No residual error model was reported: the PBPK model is a forward
     # simulation evaluated by MFE / GMFE against literature means, not a
     # likelihood-based popPK fit, so no sigma exists to transcribe.
-    propSd <- fixed(0); label("Proportional residual error (fraction; not reported by the source)")   # Yang 2024 - no residual error model reported
+    propSd <- fixed(0); label("Proportional residual error; not reported by the source (fraction)")   # Yang 2024 - no residual error model reported
   })
 
   model({

@@ -238,14 +238,14 @@ Franzese_2022_ceftazidime <- function() {
     # from an earlier model iteration (Table S2 rows 'Slope 1' / 'Slope 2'
     # and footnote; control stream constants SLOPE1 / SLOPE2).
     # =====================================================================
-    e_crcl_cl_lt100 <- fixed(0.0103036); label("Ceftazidime CRCL linear slope on CL below 100 mL/min/1.73 m^2 (per mL/min/1.73 m^2)") # Table S2 'Slope 1' = 0.01030360; control stream SLOPE1
-    e_crcl_cl_ge100 <- fixed(0.00125182); label("Ceftazidime CRCL linear slope on CL at or above 100 mL/min/1.73 m^2 (per mL/min/1.73 m^2)") # Table S2 'Slope 2' = 0.00125182; control stream SLOPE2
+    e_crcl_cl_lt100 <- fixed(0.0103036); label("Ceftazidime CRCL linear slope on CL below 100 mL/min/1.73 m^2 (1/(mL/min/1.73 m^2))") # Table S2 'Slope 1' = 0.01030360; control stream SLOPE1
+    e_crcl_cl_ge100 <- fixed(0.00125182); label("Ceftazidime CRCL linear slope on CL at or above 100 mL/min/1.73 m^2 (1/(mL/min/1.73 m^2))") # Table S2 'Slope 2' = 0.00125182; control stream SLOPE2
 
     # =====================================================================
     # Renal maturation (AGE <= 2 years), Rhodin 2009 (paper reference 26):
     # PAGE^hill / (tmat50^hill + PAGE^hill), PAGE in weeks.
     # =====================================================================
-    tmat50 <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation (weeks)") # Methods 'Model development'; control stream TH7 = 4.77E+01, Rhodin 2009
+    tmat50 <- fixed(47.7); label("Postmenstrual age at 50 percent renal maturation (week)") # Methods 'Model development'; control stream TH7 = 4.77E+01, Rhodin 2009
     hill_mat <- fixed(3.4); label("Hill coefficient of renal maturation (unitless)") # Methods 'Model development'; control stream TH6 = 3.4E+00, Rhodin 2009
 
     # =====================================================================
@@ -292,10 +292,10 @@ Franzese_2022_ceftazidime <- function() {
     # for residuals are Standard Deviations'). Additive terms are in ng/mL
     # in the source and are divided by 1000 here for mg/L.
     # =====================================================================
-    propSdPhase1 <- 0.172; label("Proportional residual SD, phase I stratum (fraction)") # Table S2: theta8 = 0.172
-    addSdPhase1 <- 0.125; label("Additive residual SD, phase I stratum (mg/L)") # Table S2: theta9 = 125 ng/mL
-    propSdPhase23 <- 0.374; label("Proportional residual SD, phase II/III stratum (fraction)") # Table S2: theta10 = 0.374
-    addSdPhase23 <- 2.56; label("Additive residual SD, phase II/III stratum (mg/L)") # Table S2: theta11 = 2560 ng/mL
+    propSd_Cc_phase1 <- 0.172; label("Proportional residual SD, phase I stratum (fraction)") # Table S2: theta8 = 0.172
+    addSd_Cc_phase1 <- 0.125; label("Additive residual SD, phase I stratum (mg/L)") # Table S2: theta9 = 125 ng/mL
+    propSd_Cc_phase23 <- 0.374; label("Proportional residual SD, phase II/III stratum (fraction)") # Table S2: theta10 = 0.374
+    addSd_Cc_phase23 <- 2.56; label("Additive residual SD, phase II/III stratum (mg/L)") # Table S2: theta11 = 2560 ng/mL
   })
 
   model({
@@ -342,8 +342,8 @@ Franzese_2022_ceftazidime <- function() {
     Cc <- central / vc
 
     phase23 <- STUDY_CAZAVI_PHASE2 + STUDY_CAZAVI_PHASE3 + STUDY_CAZAVI_PED_PHASE2
-    propSd <- propSdPhase1 * (1 - phase23) + propSdPhase23 * phase23
-    addSd <- addSdPhase1 * (1 - phase23) + addSdPhase23 * phase23
+    propSd <- propSd_Cc_phase1 * (1 - phase23) + propSd_Cc_phase23 * phase23
+    addSd <- addSd_Cc_phase1 * (1 - phase23) + addSd_Cc_phase23 * phase23
 
     Cc ~ add(addSd) + prop(propSd)
   })

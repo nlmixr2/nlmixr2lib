@@ -63,7 +63,7 @@ Chen_2021_luspatercept_hb_change <- function() {
     # digitized scatter points gives 0.01069 and -0.303 with R = 0.722
     # (printed R = 0.72). See the vignette source trace.
     d_hb_ref <- -0.327; label("Average change from baseline in hemoglobin over weeks 1-3 extrapolated to zero luspatercept exposure (g/dL)")  # digitized from Figure 2A fitted line (not printed); see vignette
-    e_auc_d_hb <- 0.011; label("Slope of the average hemoglobin change over weeks 1-3 on luspatercept AUCss (g/dL per ug*day/mL)")  # Figure 2A panel annotation: 'Slope = 0.011; R = 0.72; P < 0.0001'
+    e_auc_d_hb <- 0.011; label("Slope of the average hemoglobin change over weeks 1-3 on luspatercept AUCss (g/dL/(ug*day/mL))")  # Figure 2A panel annotation: 'Slope = 0.011; R = 0.72; P < 0.0001'
 
     # Residual SD of the regression is not printed. The value below is the
     # residual standard error of an OLS refit to the 33 scatter points

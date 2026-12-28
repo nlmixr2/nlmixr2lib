@@ -87,7 +87,7 @@ collects them in one place for review.
 | `lvc` (Vd at 2.8 kg) | `log(2.12)` L | Table 2, `V_pop` = 2.12 (S.E. 0.286, R.S.E. 13.5%, CI 1.63-2.75); Results 3.2 Vd equation |
 | `e_wt_cl` | `fixed(0.75)` | Results 3.2, "the power exponent fixed at 1 for Vd and 0.75 for CL" -- absent from Table 2 because it was not estimated |
 | `e_wt_vc` | `fixed(1)` | Results 3.2, same sentence |
-| `pma_tm50` | 42.6 weeks | Table 2, `PMA_T50` = 42.6 (S.E. 3.57, R.S.E. 8.38%, CI 36.2-50.2) |
+| `tmat50` | 42.6 weeks | Table 2, `PMA_T50` = 42.6 (S.E. 3.57, R.S.E. 8.38%, CI 36.2-50.2) |
 | `pma_hill` | 2.24 | Table 2, `PMA_Hill` = 2.24 (S.E. 0.0354, R.S.E. 1.58%, CI 2.17-2.31) |
 | `e_creat_cl` | 0.543 | Table 2, `SCr_pop` = 0.543 (S.E. 0.0746, R.S.E. 13.7%, CI 0.417-0.708); Results 3.2 CL equation |
 | `etalcl` | 0.195^2 = 0.038025 | Table 2, `omega_Cl` = 0.195 (C.V. 19.6%, R.S.E. 21.8%, CI 0.129-0.294) |
@@ -592,10 +592,11 @@ stopifnot(max(mb_tab$`Rel. error (%)`) < 1e-2)
 ## Interoccasion variability is wired up
 
 `gamma_Cl` is implemented as seven per-occasion etas selected by the `OCC`
-column, because rxode2 parses but cannot simulate the `eta ~ var | OCC`
-multi-level form from an `rxUi`. The check below gives 100 replicate subjects
-seven occasions each and confirms clearance really does move between occasions
-within a subject, at roughly the reported 16.2% coefficient of variation.
+column, because the `eta ~ var | OCC` multi-level form shares one draw per
+occasion when no subject has two or more occasions. The check below gives 100
+replicate subjects seven occasions each and confirms clearance really does
+move between occasions within a subject, at roughly the reported 16.2%
+coefficient of variation.
 
 ```{r iov}
 iov_one <- tibble::tibble(OCC = 1:7) |>

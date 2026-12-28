@@ -85,6 +85,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     "a_metabolized_gut",
     "auc_blood"
   )
+  paper_specific_parameters <- c("gamma_ent")
 
   # Time in hours. The deposited code works in molar units: the blood,
   # tissue, liver, lumen and enterocyte states hold concentrations in
@@ -95,6 +96,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
   # 238,238 nmol), i.e. a molecular weight of 784.9 g/mol, the
   # monohydrate; the vignette uses the same factor.
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
+  dosing <- "stomach"
 
   covariateData <- list(
     SNP_SLCO1B1_RS4149056_HOM = list(
@@ -181,7 +183,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     # =================================================================
     beta_hep <- 0.658
     label("Fraction of hepatocyte disposition that is elimination rather than sinusoidal efflux (unitless)") # Table 2 beta, median 0.658
-    lcl_int_all <- log(12900)
+    lclint_hepatic_overall <- log(12900)
     label("Overall hepatic intrinsic clearance, unbound (L/h)") # Table 2 CLint,all, median 12,900
     f_bile <- 0.882
     label("Fraction of hepatocyte elimination that is P-gp biliary excretion rather than CYP3A metabolism (unitless)") # Table 2 fbile, median 0.882
@@ -197,7 +199,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     label("Lumen-to-enterocyte relative to basolateral passive diffusion clearance, PSdif,ent,LE/PSdif,ent,BE (unitless)") # Table 2 LR, median 0.668
     lps_dif_ent_be <- log(3.86)
     label("Passive diffusion clearance across the enterocyte basolateral membrane, blood to enterocyte (L/h)") # Table 2 PSdif,ent,BE, median 3.86
-    lkpuu <- log(71.4)
+    lkpuu_liver <- log(71.4)
     label("Liver-to-blood unbound concentration ratio Kp,uu (unitless)") # Table 2 Kp,uu, median 71.4
 
     # =================================================================
@@ -218,17 +220,17 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     label("Unbound fraction of grazoprevir in hepatocytes (unitless)") # Table S1A fh 0.0173, measured in plated hepatocytes
     fu_gut <- fixed(0.0197)
     label("Unbound fraction of grazoprevir in enterocytes (unitless)") # Table S1A fgut 0.0197
-    lkp_adipose <- fixed(log(0.126))
+    lpc_adipose <- fixed(log(0.126))
     label("Adipose-to-blood partition coefficient (unitless)") # Table S1A Kp,adipose 0.126
-    lkp_gut <- fixed(log(0.26))
+    lpc_gut <- fixed(log(0.26))
     label("Gut-serosa-to-blood partition coefficient (unitless)") # Table S1A Kp,gut 0.26
-    lkp_muscle <- fixed(log(0.107))
+    lpc_muscle <- fixed(log(0.107))
     label("Muscle-to-blood partition coefficient (unitless)") # Table S1A Kp,muscle 0.107
-    lkp_skin <- fixed(log(0.446))
+    lpc_skin <- fixed(log(0.446))
     label("Skin-to-blood partition coefficient (unitless)") # Table S1A Kp,skin 0.446
     sf_kp <- fixed(1)
     label("Scaling factor applied to every tissue-to-blood partition coefficient (unitless)") # Table S1A SF_Kp 1
-    cl_r <- fixed(0)
+    cl_renal <- fixed(0)
     label("Renal clearance of grazoprevir from blood (L/h)") # Table S1A CLr 0
     ra_oatp1b1_mt <- fixed(0.344)
     label("OATP1B1 activity of the c.521C variant relative to wild type (unitless)") # Table S1A RA OATP1B1_mt/wt 0.344
@@ -284,7 +286,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     label("Body weight (kg)") # Table S1A BW 70, assumed
     v_central_kg <- fixed(0.0743)
     label("Central (blood) volume per kg (L/kg)") # deposited code 0.0743*BW
-    v_is_liver_kg <- fixed(0.0067)
+    fvol_liver_extracellular <- fixed(0.0067)
     label("Hepatic extracellular volume per kg (L/kg)") # deposited code 0.0067*BW, split over 5 segments
     v_int_liver_kg <- fixed(0.0174)
     label("Hepatocyte volume per kg (L/kg)") # deposited code 0.0174*BW, split over 5 segments
@@ -302,11 +304,11 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     label("Jejunal lumen volume per kg (L/kg)") # deposited code 0.00331*BW
     v_ileum_lumen_kg <- fixed(0.00395)
     label("Ileal lumen volume per kg (L/kg)") # deposited code 0.00395*BW
-    v_duodenum_ent_kg <- fixed(0.00084)
+    v_duodenum_enterocyte_kg <- fixed(0.00084)
     label("Duodenal enterocyte volume per kg (L/kg)") # deposited code 0.00084*BW
-    v_jejunum_ent_kg <- fixed(0.00299)
+    v_jejunum_enterocyte_kg <- fixed(0.00299)
     label("Jejunal enterocyte volume per kg (L/kg)") # deposited code 0.00299*BW
-    v_ileum_ent_kg <- fixed(0.00357)
+    v_ileum_enterocyte_kg <- fixed(0.00357)
     label("Ileal enterocyte volume per kg (L/kg)") # deposited code 0.00357*BW
     v_duodenum_muc_kg <- fixed(0.000113)
     label("Duodenal mucosal blood volume per kg (L/kg)") # deposited code 0.000113*BW
@@ -346,19 +348,19 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     # -----------------------------------------------------------------
     # 1. Back-transform and scale to the 70 kg body.
     # -----------------------------------------------------------------
-    cl_int_all <- exp(lcl_int_all)
+    clint_hepatic_overall <- exp(lclint_hepatic_overall)
     km_oatp1b1 <- exp(lkm_oatp1b1)
     km_cyp3a <- exp(lkm_cyp3a)
     km_pgp <- exp(lkm_pgp)
     ps_dif_ent_be <- exp(lps_dif_ent_be)
-    kpuu <- exp(lkpuu)
-    kp_adipose <- exp(lkp_adipose)
-    kp_gut <- exp(lkp_gut)
-    kp_muscle <- exp(lkp_muscle)
-    kp_skin <- exp(lkp_skin)
+    kpuu_liver <- exp(lkpuu_liver)
+    pc_adipose <- exp(lpc_adipose)
+    pc_gut <- exp(lpc_gut)
+    pc_muscle <- exp(lpc_muscle)
+    pc_skin <- exp(lpc_skin)
 
     v_central <- v_central_kg * bw
-    v_is_seg <- 0.2 * v_is_liver_kg * bw
+    v_is_seg <- 0.2 * fvol_liver_extracellular * bw
     v_int_seg <- 0.2 * v_int_liver_kg * bw
     v_muscle <- v_muscle_kg * bw
     v_skin <- v_skin_kg * bw
@@ -367,9 +369,9 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     v_duodenum_lumen <- v_duodenum_lumen_kg * bw
     v_jejunum_lumen <- v_jejunum_lumen_kg * bw
     v_ileum_lumen <- v_ileum_lumen_kg * bw
-    v_duodenum_ent <- v_duodenum_ent_kg * bw
-    v_jejunum_ent <- v_jejunum_ent_kg * bw
-    v_ileum_ent <- v_ileum_ent_kg * bw
+    v_duodenum_ent <- v_duodenum_enterocyte_kg * bw
+    v_jejunum_ent <- v_jejunum_enterocyte_kg * bw
+    v_ileum_ent <- v_ileum_enterocyte_kg * bw
     v_duodenum_muc <- v_duodenum_muc_kg * bw
     v_jejunum_muc <- v_jejunum_muc_kg * bw
     v_ileum_muc <- v_ileum_muc_kg * bw
@@ -391,11 +393,11 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     #    Rdif = PSdif,inf / PSact,inf follows from Kp,uu, gamma and beta;
     #    CLint,all = (PSact,inf + PSdif,inf) * beta.
     # -----------------------------------------------------------------
-    r_dif <- gamma_hep * (1 - beta_hep) / (kpuu - gamma_hep * (1 - beta_hep))
-    ps_act_inf <- cl_int_all / beta_hep / (1 + r_dif)
-    ps_dif_inf <- r_dif / (1 + r_dif) * cl_int_all / beta_hep
+    r_dif <- gamma_hep * (1 - beta_hep) / (kpuu_liver - gamma_hep * (1 - beta_hep))
+    ps_act_inf <- clint_hepatic_overall / beta_hep / (1 + r_dif)
+    ps_dif_inf <- r_dif / (1 + r_dif) * clint_hepatic_overall / beta_hep
     ps_dif_eff <- ps_dif_inf / gamma_hep
-    cl_int_elim <- cl_int_all / (1 - beta_hep) * r_dif / (1 + r_dif) / gamma_hep
+    cl_int_elim <- clint_hepatic_overall / (1 - beta_hep) * r_dif / (1 + r_dif) / gamma_hep
 
     # OATP1B1 activity is reduced in c.521 CC subjects (the deposited
     # code's MT_GZR states multiply only this term by RA_mt).
@@ -410,10 +412,10 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     ps_dif_ent_eb <- ps_dif_ent_be / gamma_ent
 
     # Blood concentrations leaving the perfusion-limited tissues.
-    cb_muscle <- muscle / kp_muscle / sf_kp
-    cb_skin <- skin / kp_skin / sf_kp
-    cb_adipose <- adipose / kp_adipose / sf_kp
-    cb_serosa <- serosa / kp_gut / sf_kp
+    cb_muscle <- muscle / pc_muscle / sf_kp
+    cb_skin <- skin / pc_skin / sf_kp
+    cb_adipose <- adipose / pc_adipose / sf_kp
+    cb_serosa <- serosa / pc_gut / sf_kp
 
     # -----------------------------------------------------------------
     # 3. Hepatic transport and elimination per dispersion segment (each
@@ -466,7 +468,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     # 5. ODEs -- deposited code; the code's state name ends every line.
     # -----------------------------------------------------------------
     d/dt(central) <- 1 / v_central *
-      (q_hepatic * (is_liver5 - central) - cl_r * central -
+      (q_hepatic * (is_liver5 - central) - cl_renal * central -
         q_muscle * (central - cb_muscle) -
         q_skin * (central - cb_skin) -
         q_adipose * (central - cb_adipose)) # GZR_1

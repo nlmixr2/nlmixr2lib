@@ -202,7 +202,7 @@ Simpson_2006_artesunate <- function() {
     lcl <- log(2.03)
     label("Apparent DHA clearance for a female (L/kg/h)")  # Simpson 2006 Table 5: "CL/F (l/kg/h) for a: Female" = 2.03
     e_male_cl <- 1.14
-    label("Additive increase in apparent DHA clearance for a male (CL/F, L/kg/h; applied as (1 - SEXF))")  # Simpson 2006 Table 5: "Increase in CL/F (l/kg/h) for a male" = 1.14 (SE 0.40); Abstract 95% CI 0.36-1.92
+    label("Additive increase in apparent DHA clearance for a male; CL/F, applied as (1 - SEXF) (L/kg/h)")  # Simpson 2006 Table 5: "Increase in CL/F (l/kg/h) for a male" = 1.14 (SE 0.40); Abstract 95% CI 0.36-1.92
 
     # ---- Apparent volume of distribution (per kg) ------------------------
     # V/F (L/kg) = intercept + slope * (WT/70). Both terms come straight from
@@ -237,7 +237,7 @@ Simpson_2006_artesunate <- function() {
     # by the square root of the variance estimate (Methods), i.e. the SD on the
     # log scale.
     expSd <- 0.93
-    label("Log-normal residual SD for DHA plasma concentration (SD on the log scale)")  # Simpson 2006 Table 5: "Intra-individual variability" = 93 %CV
+    label("Log-normal residual SD for DHA plasma concentration (unitless)")  # Simpson 2006 Table 5: "Intra-individual variability" = 93 %CV
   })
 
   model({

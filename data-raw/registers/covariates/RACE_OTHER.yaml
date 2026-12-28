@@ -1,0 +1,16 @@
+names:
+- RACE_OTHER
+type: binary
+scope: general
+units: (binary)
+description: 1 = race category "Other," 0 = not.
+source_aliases:
+- alias: OTHER
+  note: '`OTHER` -- used in `Robbie_2012_palivizumab.R`.'
+  from: bullet
+example_models:
+- Zhu_2017_lebrikizumab.R
+- Robbie_2012_palivizumab.R
+- Tang_2026_datopotamab_sae.R
+gloss: canonical for race-category 'Other' indicator
+section: Race / ethnicity

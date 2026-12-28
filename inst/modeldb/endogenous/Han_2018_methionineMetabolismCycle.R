@@ -3,11 +3,19 @@ Han_2018_methionineMetabolismCycle <- function() {
   reference <- "Han N, Chae JW, Jeon J, Lee J, Back HM, Song B, Kwon KI, Kim SK, Yun HY. Prediction of Methionine and Homocysteine levels in Zucker diabetic fatty (ZDF) rats as a DIS_DIAB animal model after consumption of a Methionine-rich diet. Nutr Metab (Lond). 2018;15:14. doi:10.1186/s12986-018-0247-1"
   vignette <- "Han_2018_methionineMetabolismCycle"
   units <- list(time = "h", dosing = "mmol/kg", concentration = "mmol/L")
+  dosing <- "met"
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lkhc",
+    "lkhp",
+    "lkms",
+    "lksh"
+  )
+
   compartmentData <- list(
     met = list(analyte = "methionine", units = NA_character_, specimen = "plasma", verified = FALSE),
     methep = list(analyte = "methionine", units = NA_character_, specimen = "lymph", verified = FALSE),
@@ -52,7 +60,7 @@ Han_2018_methionineMetabolismCycle <- function() {
     lkhm <- log(30.7);          label("Rate constant: homocysteine -> methionine via BHMT (1/h)")# Han 2018 Table 1 control (point estimate 30.7, RSE 31.1 %)
     lkhc <- log(11.1);          label("Rate constant: homocysteine -> cysteine via CBS (1/h)") # Han 2018 Table 1 control (point estimate 11.1, RSE 4.8 %)
     lkhp <- log(142);           label("Rate constant: homocysteine hepatic -> plasma (1/h)")    # Han 2018 Table 1 control (point estimate 142, RSE 18.5 %)
-    lkph <- log(5.13);          label("Rate constant: homocysteine plasma -> hepatic (1/h)")    # Han 2018 Table 1 control (point estimate 5.13, RSE 10.4 %)
+    lk_homocysteine_plasma_liver <- log(5.13);          label("Rate constant: homocysteine plasma -> hepatic (1/h)")    # Han 2018 Table 1 control (point estimate 5.13, RSE 10.4 %)
 
     # DIS_DIAB (ZDF) covariate effects (multiplicative on log scale, Han 2018 Eqs 8-11).
     # Coefficient = log(K_ZDF / K_control); ZDF cohort recovers when DIS_DIAB = 1.
@@ -61,11 +69,11 @@ Han_2018_methionineMetabolismCycle <- function() {
     # Eq 11 is reproduced for the last cohort-different rate constant in Table 1.
     # The five coefficients below correspond, one-for-one, to the five Table 1 rate
     # constants whose point estimates differ between cohorts.
-    e_t2dm_ksh <- fixed(log(13.5 / 11.6));  label("DIS_DIAB (ZDF) log-scale effect on K_SH")  # log(13.5/11.6) = +0.1519; Han 2018 Table 1
-    e_t2dm_khm <- fixed(log(2.54 / 30.7));  label("DIS_DIAB (ZDF) log-scale effect on K_HM (Eq 8)")  # log(2.54/30.7) = -2.4910; Han 2018 Table 1
-    e_t2dm_khc <- fixed(log(0.52 / 11.1));  label("DIS_DIAB (ZDF) log-scale effect on K_HC (Eq 10)") # log(0.52/11.1) = -3.0606; Han 2018 Table 1
-    e_t2dm_khp <- fixed(log(20.4 / 142));   label("DIS_DIAB (ZDF) log-scale effect on K_HP (Eq 9)")  # log(20.4/142)  = -1.9405; Han 2018 Table 1
-    e_t2dm_kph <- fixed(log(0.032 / 5.13)); label("DIS_DIAB (ZDF) log-scale effect on K_PH")         # log(0.032/5.13)= -5.0760; Han 2018 Table 1
+    e_t2dm_ksh <- fixed(log(13.5 / 11.6));  label("DIS_DIAB (ZDF) log-scale effect on K_SH (unitless)")  # log(13.5/11.6) = +0.1519; Han 2018 Table 1
+    e_t2dm_khm <- fixed(log(2.54 / 30.7));  label("DIS_DIAB (ZDF) log-scale effect on K_HM; Eq 8 (unitless)")  # log(2.54/30.7) = -2.4910; Han 2018 Table 1
+    e_t2dm_khc <- fixed(log(0.52 / 11.1));  label("DIS_DIAB (ZDF) log-scale effect on K_HC; Eq 10 (unitless)") # log(0.52/11.1) = -3.0606; Han 2018 Table 1
+    e_t2dm_khp <- fixed(log(20.4 / 142));   label("DIS_DIAB (ZDF) log-scale effect on K_HP; Eq 9 (unitless)")  # log(20.4/142)  = -1.9405; Han 2018 Table 1
+    e_t2dm_k_homocysteine_plasma_liver <- fixed(log(0.032 / 5.13)); label("DIS_DIAB (ZDF) log-scale effect on K_PH (unitless)")         # log(0.032/5.13)= -5.0760; Han 2018 Table 1
 
     # Inter-individual variability (Han 2018 Table 1 reports IIV as %; interpreted as CV%).
     # variance = log((CV/100)^2 + 1) for a log-normal random effect on the underlying rate constant.
@@ -92,7 +100,7 @@ Han_2018_methionineMetabolismCycle <- function() {
     khm <- exp(lkhm + etalkhm + e_t2dm_khm * DIS_DIAB)
     khc <- exp(lkhc           + e_t2dm_khc * DIS_DIAB)
     khp <- exp(lkhp + etalkhp + e_t2dm_khp * DIS_DIAB)
-    kph <- exp(lkph           + e_t2dm_kph * DIS_DIAB)
+    k_homocysteine_plasma_liver <- exp(lk_homocysteine_plasma_liver           + e_t2dm_k_homocysteine_plasma_liver * DIS_DIAB)
 
     # ODE system (Han 2018 Eqs 1-7). Compartment paper-mapping:
     #   met    = A(1) methionine systemic circulation (plasma; observed)
@@ -112,9 +120,9 @@ Han_2018_methionineMetabolismCycle <- function() {
     d/dt(methep) <-  kcm * met    - kmc * methep - kms * methep - kel * methep + khm * hcyhep
     d/dt(sam)    <-  kms * methep - kss * sam
     d/dt(sah)    <-  kss * sam    - ksh * sah
-    d/dt(hcyhep) <-  ksh * sah    - khm * hcyhep - khc * hcyhep - khp * hcyhep + kph * hcy
+    d/dt(hcyhep) <-  ksh * sah    - khm * hcyhep - khc * hcyhep - khp * hcyhep + k_homocysteine_plasma_liver * hcy
     d/dt(cys)    <-  khc * hcyhep
-    d/dt(hcy)    <-  khp * hcyhep - kph * hcy
+    d/dt(hcy)    <-  khp * hcyhep - k_homocysteine_plasma_liver * hcy
 
     # Observation variables (plasma concentrations in mmol/L = mM).
     Cmet <- met / vc

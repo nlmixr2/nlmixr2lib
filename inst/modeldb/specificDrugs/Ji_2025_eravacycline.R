@@ -15,7 +15,11 @@ Ji_2025_eravacycline <- function() {
     "Ji X-w, Mak WY, Xue F, Yang W-y, Kuan IH-S, Xiang X-q, Li Y, Zhu X.",
     "Population pharmacokinetics and pulmonary modeling of eravacycline and the determination of",
     "microbiological breakpoint and cutoff of PK/PD. Antimicrob Agents Chemother. 2025;69(3):e01065-24.",
-    "doi:10.1128/aac.01065-24",
+    "doi:10.1128/aac.01065-24.",
+    "Also presented as Ji X, Mak W, Xiang X, Li Y, Zhu X. Population",
+    "pharmacokinetics and pharmacodynamics of eravacycline against pulmonary",
+    "infections. PAGE 31 (2023) Abstr 10320",
+    "[www.page-meeting.org/?abstract=10320].",
     sep = " "
   )
   vignette <- "Ji_2025_eravacycline"
@@ -137,7 +141,7 @@ Ji_2025_eravacycline <- function() {
     lvp2 <- log(122); label("Second peripheral volume of distribution (L)")       # Table 1: Vp2 = 122 L (RSE 15%; bootstrap 121, 109.9-134.9)
 
     # ELF:plasma unbound concentration ratio, Ratio = Cfree,ELF / Cfree,central
-    lfelf <- log(8.26); label("ELF:plasma unbound concentration ratio (unitless)")  # Table 1: Ratio = 8.26 (RSE 12%; bootstrap 8.3, 6.8-9.8); supplement eq. 12
+    lkpu_elf <- log(8.26); label("ELF:plasma unbound concentration ratio (unitless)")  # Table 1: Ratio = 8.26 (RSE 12%; bootstrap 8.3, 6.8-9.8); supplement eq. 12
 
     # Nonlinear plasma protein binding, Cu = 0.141 * Ctot^0.873 with Ctot and Cu
     # in mg/L, carried from published binding data (supplement refs 1-2) and
@@ -175,7 +179,7 @@ Ji_2025_eravacycline <- function() {
     vp <- exp(lvp + etalvp) * (WT / wt_ref)^e_wt_vp
     q2 <- exp(lq2) * (WT / wt_ref)^e_wt_q2
     vp2 <- exp(lvp2) * (WT / wt_ref)^e_wt_vp2
-    felf <- exp(lfelf)
+    kpu_elf <- exp(lkpu_elf)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -193,12 +197,15 @@ Ji_2025_eravacycline <- function() {
     Cc <- central / vc
 
     # Unbound plasma concentration, supplement eq. 1 / 9 (mg/L)
-    Cu <- fucoef * Cc^fupow
+    # max(Cc, 0): past washout, integration noise can take Cc slightly
+    # negative, where the non-integer power is NaN.
+    cc_pos <- max(Cc, 0)
+    Cu <- fucoef * cc_pos^fupow
 
     # Unbound ELF concentration, supplement eq. 12. Observed ELF concentrations
     # are urea-corrected BAL concentrations, taken as unbound (supplement
     # 'ELF concentration determined from BAL').
-    Celf <- felf * Cu
+    Celf <- kpu_elf * Cu
 
     Cc ~ add(addSd) + prop(propSd)
     Celf ~ prop(propSd_Celf)

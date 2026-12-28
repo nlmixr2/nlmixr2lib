@@ -205,7 +205,7 @@ Tian_2025_pirtobrutinib <- function() {
     # Tian 2025 Table 1: t_lag = 0.25 h, fitted alongside ka in the same
     # sensitivity analysis. Data S3 row "lag time (h)" confirms 0.25.
 
-    lcl_3a4 <- fixed(log(0.676))
+    lcl_cyp3a4 <- fixed(log(0.676))
     label("CYP3A4-mediated systemic plasma clearance cl_3a4 (L/h)")
     # Derived from Tian 2025 Figure 2: f_m,CYP3A4 = 0.40 times the
     # systemic clearance CL = 1.69 L/h gives 0.676 L/h. f_m,CYP3A4 was
@@ -263,14 +263,14 @@ Tian_2025_pirtobrutinib <- function() {
     # (28.7049 * 0.1240204 / 0.2594761 = 13.72 L), because both rate
     # constants share the same Q.
     lk12 <- fixed(log(0.1240204))
-    label("Systemic-to-SAC transfer rate constant k12 (Simcyp kin, 1/h)")
+    label("Systemic-to-SAC transfer rate constant k12; Simcyp kin (1/h)")
     # Data S3 row "SAC kin (1/h)" = 0.12402043422142926. Table 1 records
     # that Q and V_SAC were "estimated from intravenous geometric mean
     # concentration-time profile using the Parameter Estimation module
     # within Simcyp".
 
     lk21 <- fixed(log(0.2594761))
-    label("SAC-to-systemic transfer rate constant k21 (Simcyp kout, 1/h)")
+    label("SAC-to-systemic transfer rate constant k21; Simcyp kout (1/h)")
     # Data S3 row "SAC kout (1/h)" = 0.2594761264470896, equivalently
     # Q / V_SAC = 3.56 / (0.17 L/kg * 80.7 kg).
 
@@ -286,7 +286,7 @@ Tian_2025_pirtobrutinib <- function() {
     # the residual error is fixed at zero, which makes this a
     # deterministic typical-value simulation model.
     propSd <- fixed(0)
-    label("Proportional residual error SD (fraction; zero, no error model reported by the source)")
+    label("Proportional residual error SD; zero, no error model reported by the source (fraction)")
   })
 
   model({
@@ -295,7 +295,7 @@ Tian_2025_pirtobrutinib <- function() {
     # ------------------------------------------------------------------
     ka        <- exp(lka)
     tlag      <- exp(ltlag)
-    cl_3a4    <- exp(lcl_3a4)
+    cl_cyp3a4    <- exp(lcl_cyp3a4)
     cl_other  <- exp(lcl_other)
     cl_renal  <- exp(lcl_renal)
     vc        <- exp(lvc)
@@ -312,7 +312,7 @@ Tian_2025_pirtobrutinib <- function() {
     # rate and, through fh below, the oral bioavailability, which is how
     # a CYP3A4 inhibitor or inducer acts in this model.
     # ------------------------------------------------------------------
-    cl_h <- cl_3a4 + cl_other
+    cl_h <- cl_cyp3a4 + cl_other
     cl   <- cl_h + cl_renal
     kel  <- cl / vc
 

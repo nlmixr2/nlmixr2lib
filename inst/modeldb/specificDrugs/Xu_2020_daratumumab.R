@@ -98,7 +98,7 @@ Xu_2020_daratumumab <- function() {
     # (Online Resource 6 footnote): TVCL formula and TVV1 formula.
     e_wt_cl  <- 0.451;  label("Power exponent of WT/78.6 on linear CL (unitless)")              # Xu 2020 Online Resource 6: WT on CL, RSE 50.1%
     e_alb_cl <- -1.149; label("Power exponent of ALB/37.0 on linear CL (unitless)")             # Xu 2020 Online Resource 6: serum albumin on CL, RSE 27.2%
-    e_igg_cl <- 0.806;  label("Additive shift on CL for IgG MM (vs non-IgG MM reference)")       # Xu 2020 Online Resource 6: Type of MM (IgG vs non-IgG) on CL, RSE 29.8%
+    e_igg_cl <- 0.806;  label("Additive shift on CL for IgG MM; vs non-IgG MM reference (unitless)")       # Xu 2020 Online Resource 6: Type of MM (IgG vs non-IgG) on CL, RSE 29.8%
     e_wt_vc  <- 0.375;  label("Power exponent of WT/78.6 on V1 (unitless)")                     # Xu 2020 Online Resource 6: WT on V1, RSE 38.1%
     e_sexf_vc <- -0.205; label("Additive fractional shift on V1 for female sex vs the male reference, applied as 1 + e_sexf_vc * SEXF (fraction)")       # Xu 2020 Online Resource 6: Sex on V1, RSE 22.2%
 
