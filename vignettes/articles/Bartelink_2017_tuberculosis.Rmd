@@ -1,0 +1,316 @@
+---
+title: "Translational tuberculosis PK/PD: rifampicin and rifapentine in mice (Bartelink 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Translational tuberculosis PK/PD: rifampicin and rifapentine in mice (Bartelink 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Bartelink et al. (2017) built a mouse-to-human translational PK/PD model of
+tuberculosis chemotherapy from a rich murine database (2,187 BALB/c and nude
+mice infected with *Mycobacterium tuberculosis* H37Rv). The mouse layer couples
+drug-specific pharmacokinetics to a semi-mechanistic model of bacterial growth,
+a time-varying adaptive-immune killing effect, and a concentration-driven
+bacterial-killing effect for each drug. This article packages the **mouse
+rifampicin and rifapentine PK/PD models** and the shared **growth / immune
+sub-model**:
+
+* `Bartelink_2017_tuberculosis_mouse` - bacterial growth and adaptive-immune
+  killing in untreated mice (Eq. 1-2; Supplement Table S1b).
+* `Bartelink_2017_rifampicin_mouse` - rifampicin mouse PK (2-compartment,
+  saturable absorption) driving a sigmoidal Emax killing effect.
+* `Bartelink_2017_rifapentine_mouse` - rifapentine mouse PK (1-compartment,
+  saturable clearance) driving a sigmoidal Emax killing effect.
+
+* Citation: `r rxode2::rxode(readModelDb("Bartelink_2017_tuberculosis_mouse"))$reference`
+* Article: [Clin Transl Sci 2017;10(5):366-379](https://doi.org/10.1111/cts.12472)
+
+The discordant mouse moxifloxacin PK/PD layer and the human translational layer
+of the paper are **not** packaged here; see *Assumptions and deviations* below.
+
+# Population
+
+The mouse database pooled published and unpublished PK/PD data from 2,187 BALB/c
+(immune-competent) and athymic nude (immune-deficient) mice, aerosol-infected
+with *M. tuberculosis* H37Rv at an infectious dose of 2-5 log10 CFU and treated
+3-61 days after infection (Bartelink 2017, Materials and Methods and Table 1).
+Rifampicin PK used 66 steady-state samples over 10-40 mg/kg; rifapentine PK used
+69 samples over 5-20 mg/kg; moxifloxacin PK used single-dose data. Lung CFU
+counts were followed up to 12 weeks for treated animals and 15 weeks for
+untreated controls. Models were fitted in NONMEM VII (FOCE with interaction).
+
+```{r population}
+readModelDb("Bartelink_2017_tuberculosis_mouse")()$population[c("species", "disease_state")]
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source location.
+The table collects the main entries.
+
+| Equation / parameter | Value | Source |
+|----------------------|-------|--------|
+| Growth rate `kgrowth` (Kg) | 0.78 /day | S1b; adapted from Gill et al. |
+| Natural death `kdeath` (Kd) | 0.13 /day | Kd = Kg - Knet = 0.78 - 0.65 (Methods Eq. 3-5) |
+| Carrying capacity `lbmax` (Bmax) | 7.91 log10 CFU | S1b |
+| Inoculum (`lbaseline`) | 3.78 log10 CFU | S1b |
+| Immune max `kimmune_max` (thetaKIND) | 0.58 /day | S1b |
+| Immune time `it50` (IT50) | 46 day | S1b |
+| Immune Hill `hill_immune` | 10.16 | S1b |
+| Treated immune `kdoi` (thetaKDOI.0) | 0.042 /day | S1b |
+| Rifampicin CL / V1 / Q / V2 | 0.084 / 0.16 / 0.00615 / 0.19 (per kg, per h) | S1a |
+| Rifampicin KAmax / KA50 | 5.45 mg/kg/h / 11.05 mg/kg | S1a (109 ug/h, 221 ug for a 20 g mouse) |
+| Rifampicin EC50 / Emax / gamma | 1.77 mg/L / 1.64 /day / 0.23 | S1c |
+| Rifapentine Vmax / KM / V1 / KA | 1.29 mg/kg/h / 54.1 mg/L / 0.675 L/kg / 0.525 /h | S1a |
+| Rifapentine EC50 / Emax / gamma | 0.50 mg/L / 1.00 /day / 0.86 | S1c |
+
+# Bacterial growth and the adaptive immune response (Figures 2b, 3a-b)
+
+The untreated growth model is capacity-limited logistic growth minus a natural
+death rate and a time-varying adaptive-immune killing rate that is present only
+in immune-competent BALB/c mice (`IMMUNE_STATE = 2`), not in athymic nude mice
+(`IMMUNE_STATE = 0`).
+
+```{r growth-typical}
+tb <- readModelDb("Bartelink_2017_tuberculosis_mouse") |> rxode2::zeroRe()
+
+growth_events <- function(immune) {
+  ev <- data.frame(id = 1L, time = seq(0, 105, by = 1), evid = 0, IMMUNE_STATE = immune)
+  ev
+}
+
+growth <- dplyr::bind_rows(
+  rxode2::rxSolve(tb, growth_events(2), returnType = "data.frame") |>
+    dplyr::mutate(strain = "immune-competent (BALB/c)"),
+  rxode2::rxSolve(tb, growth_events(0), returnType = "data.frame") |>
+    dplyr::mutate(strain = "immune-deficient (nude)")
+)
+
+ggplot(growth, aes(time / 7, log_cfu, colour = strain)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Time after inoculation (weeks)", y = "log10 CFU",
+       colour = NULL, title = "Figures 3a-b / 2b: untreated growth and immune control",
+       caption = "Replicates Figures 3a, 3b and 2b of Bartelink 2017.") +
+  theme(legend.position = "bottom")
+```
+
+Nude mice grow to and hold the carrying capacity (~7.8 log10 CFU), while in
+BALB/c mice the adaptive immune response, rising sigmoidally with a half-maximal
+time of 46 days, drives the burden back down after ~5 weeks - reproducing the
+black vs. green (Figure 2b) and blue vs. red (Figure 3b) contrasts.
+
+A small virtual cohort illustrates the between-study variability on the inoculum
+and carrying capacity (Supplement Table S1c), which produces the spread of
+individual predictions in Figure 2b.
+
+```{r growth-vpc}
+set.seed(74)
+tb_iiv <- readModelDb("Bartelink_2017_tuberculosis_mouse")
+vpc_ev <- data.frame(id = rep(1:100, each = 16),
+                     time = rep(seq(0, 105, by = 7), times = 100),
+                     evid = 0, IMMUNE_STATE = 2)
+vpc <- rxode2::rxSolve(tb_iiv, vpc_ev, returnType = "data.frame")
+vpc |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(Q05 = quantile(log_cfu, 0.05), Q50 = quantile(log_cfu, 0.5),
+                   Q95 = quantile(log_cfu, 0.95), .groups = "drop") |>
+  ggplot(aes(time / 7, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line(linewidth = 1) +
+  labs(x = "Time after inoculation (weeks)", y = "log10 CFU",
+       title = "Between-study variability (immune-competent mice)",
+       caption = "90% prediction interval, 100 virtual mice.")
+```
+
+# Mouse pharmacokinetics (Figure 2a)
+
+Steady-state concentration-time profiles after the last once-daily dose
+(5 days/week for 3 weeks). Rifampicin shows saturable absorption and
+two-compartment disposition; rifapentine shows saturable clearance (higher
+relative exposure at higher doses).
+
+```{r pk-fig2a}
+set_dvid <- function(ev, dv) { ev$dvid <- ifelse(ev$evid == 0, dv, NA); ev }
+
+# Rifampicin steady-state profile at 10 and 40 mg/kg
+rif <- readModelDb("Bartelink_2017_rifampicin_mouse") |> rxode2::zeroRe()
+pk_profile <- function(mod, dose, span, label) {
+  dd <- (0:20)[(0:20) %% 7 < 5]; last <- max(dd)
+  ev <- rxode2::et(amt = dose, cmt = "depot", time = dd) |>
+    rxode2::et(seq(last, last + span, by = 0.1))
+  ev <- as.data.frame(ev); ev$IMMUNE_STATE <- 2; ev <- set_dvid(ev, 1)
+  s <- rxode2::rxSolve(mod, ev, hmax = 0.05, returnType = "data.frame")
+  s <- s[s$time >= last & !is.na(s$Cc), ]
+  data.frame(tad = s$time - last, Cc = s$Cc, dose = paste(dose, "mg/kg"), drug = label)
+}
+pk_rif <- dplyr::bind_rows(pk_profile(rif, 10, 2, "rifampicin"),
+                           pk_profile(rif, 40, 2, "rifampicin"))
+
+rpt <- readModelDb("Bartelink_2017_rifapentine_mouse") |> rxode2::zeroRe()
+pk_rpt <- dplyr::bind_rows(pk_profile(rpt, 5, 7, "rifapentine"),
+                           pk_profile(rpt, 10, 7, "rifapentine"),
+                           pk_profile(rpt, 20, 7, "rifapentine"))
+
+dplyr::bind_rows(pk_rif, pk_rpt) |>
+  ggplot(aes(tad * 24, Cc, colour = dose)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~drug, scales = "free") +
+  labs(x = "Time after last dose (h)", y = "Concentration (mg/L)", colour = NULL,
+       title = "Figure 2a: mouse steady-state PK",
+       caption = "Replicates Figure 2a of Bartelink 2017 (moxifloxacin panel not packaged).") +
+  theme(legend.position = "bottom")
+```
+
+# Concentration-response in mice (Figures 3d-e)
+
+Each drug given alone to BALB/c mice with an established infection
+(~7.5 log10 CFU) at a range of once-daily (5 days/week) dose levels. Higher
+doses kill faster; the high rifampicin doses converge because of saturable
+absorption and the fixed maximum effect.
+
+```{r pd-doseresponse}
+pd_curve <- function(mod, dose, drug, weeks = 12) {
+  days <- 0:(weeks * 7 - 1); dd <- days[days %% 7 < 5]
+  ev <- rxode2::et(amt = dose, cmt = "depot", time = dd) |>
+    rxode2::et(seq(0, weeks * 7, by = 3.5))
+  ev <- as.data.frame(ev); ev$IMMUNE_STATE <- 2; ev <- set_dvid(ev, 2)
+  s <- rxode2::rxSolve(mod, ev, hmax = 0.1, returnType = "data.frame")
+  s <- s[!is.na(s$log_cfu), ]
+  data.frame(week = s$time / 7, log_cfu = s$log_cfu, dose = factor(dose), drug = drug)
+}
+
+pd <- dplyr::bind_rows(
+  do.call(rbind, lapply(c(2.5, 10, 40, 160, 640), function(d) pd_curve(rif, d, "rifampicin"))),
+  do.call(rbind, lapply(c(2.5, 5, 10, 20), function(d) pd_curve(rpt, d, "rifapentine")))
+)
+
+ggplot(pd, aes(week, log_cfu, colour = dose)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~drug) +
+  labs(x = "Time after start of treatment (weeks)", y = "log10 CFU",
+       colour = "mg/kg", title = "Figures 3d-e: concentration-response of the rifamycins alone",
+       caption = "Replicates Figures 3d (rifampicin) and 3e (rifapentine) of Bartelink 2017.")
+```
+
+The role of the adaptive immune response in treated mice is seen by giving the
+same regimen to immune-competent vs. immune-deficient animals (Figure 2b, blue
+vs. red): rifampicin 10 mg/kg clears the infection faster in BALB/c mice.
+
+```{r pd-immune}
+pd_immune <- function(immune, strain) {
+  days <- 0:(12 * 7 - 1); dd <- days[days %% 7 < 5]
+  ev <- rxode2::et(amt = 10, cmt = "depot", time = dd) |> rxode2::et(seq(0, 84, by = 3.5))
+  ev <- as.data.frame(ev); ev$IMMUNE_STATE <- immune; ev <- set_dvid(ev, 2)
+  s <- rxode2::rxSolve(rif, ev, hmax = 0.1, returnType = "data.frame")
+  s <- s[!is.na(s$log_cfu), ]
+  data.frame(week = s$time / 7, log_cfu = s$log_cfu, strain = strain)
+}
+dplyr::bind_rows(pd_immune(2, "immune-competent (BALB/c)"),
+                 pd_immune(0, "immune-deficient (nude)")) |>
+  ggplot(aes(week, log_cfu, colour = strain)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Time after start of treatment (weeks)", y = "log10 CFU", colour = NULL,
+       title = "Figure 2b: rifampicin 10 mg/kg by immune status",
+       caption = "Replicates the ImmC,R (blue) and ImmD,R (red) arms of Figure 2b.") +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA check of the mouse drug PK
+
+Bartelink 2017 reports mouse-to-patient exposure *ratios* (Supplement Figure S2)
+rather than an absolute mouse NCA table, so this block confirms the shape of the
+packaged PK (dose-dependent exposure) rather than matching published NCA
+numbers. Non-compartmental exposure is computed per rifampicin dose level from a
+single-dose simulation.
+
+```{r pknca}
+nca_sim <- function(dose) {
+  ev <- rxode2::et(amt = dose, cmt = "depot", time = 0) |> rxode2::et(seq(0, 2, by = 0.05))
+  ev <- as.data.frame(ev); ev$IMMUNE_STATE <- 2; ev$dvid <- ifelse(ev$evid == 0, 1, NA)
+  s <- rxode2::rxSolve(rif, ev, hmax = 0.02, returnType = "data.frame")
+  data.frame(id = dose, time = s$time, Cc = s$Cc, treatment = paste(dose, "mg/kg"))
+}
+sim_nca <- do.call(rbind, lapply(c(10, 40, 160), nca_sim)) |>
+  dplyr::filter(!is.na(Cc))
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- data.frame(id = c(10, 40, 160), time = 0, amt = c(10, 40, 160),
+                      treatment = paste(c(10, 40, 160), "mg/kg"))
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_res$result |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::rename("Dose" = treatment, "Cmax (mg/L)" = cmax, "AUClast (mg*h/L)" = auclast) |>
+  knitr::kable(digits = 1, caption = "Simulated rifampicin exposure rises with dose (saturable absorption).")
+```
+
+# Assumptions and deviations
+
+- **Moxifloxacin layer not packaged.** The mouse moxifloxacin PK reported in
+  Supplement Table S1a (CL 0.2865 L/kg/h, V1 0.313 L/kg, Q 0.2895 L/kg/h,
+  V2 0.62 L/kg, no absorption constant) predicts an AUC near 700 mg*h/L at
+  200 mg/kg, whereas the main text, Supplement Figure S2 and Figure 2a all place
+  the 200 mg/kg AUC at 40-45 mg*h/L - a ~16-fold internal discrepancy that
+  recurs in the linear PD slope (Theta_conc = 3.2797 g/L). Because the
+  discrepancy cannot be resolved from any source on disk, the moxifloxacin PK/PD
+  model is held pending author clarification and is not distributed.
+- **Human translational layer not packaged.** The human layer (Table 2) prints
+  an immune killing rate Kimmune = 1.22e-3 /day that is ~100-fold too small to
+  reproduce the immune-competent vs. immune-deficient divergence shown in
+  Supplement Figure S6, and omits the rifapentine V1 / Q and the human PK
+  between-subject variability needed for the trial simulations. It is held
+  pending author clarification.
+- **Natural death rate `kdeath` is derived.** The paper reports the growth rate
+  Kg = 0.78/day (adapted from Gill et al.) and the net growth rate Knet = 0.65/day;
+  the natural death rate Kd = Kg - Knet = 0.13/day is the difference, as the
+  drug-effect equations (Eq. 3-5) make explicit. The baseline growth equation
+  (Eq. 1) is written with Knet, but Supplement Table S1b reports Kgrowth = 0.78,
+  so the growth / death decomposition is used throughout for consistency; the
+  resulting untreated carrying-capacity plateau is Bmax * (1 - Kd/Kg) approx  7.83
+  log10 CFU, within figure resolution of the reported Bmax of 7.91.
+- **Treated-animal immune increment omitted.** In treated animals the immune
+  killing (Eq. 2 right) is thetaKDOI.0 + (incubation_time / mean) * thetaKDOI.t.
+  The mean incubation time in the denominator is reported nowhere in the paper or
+  supplements (only the 3-61 day range is given), so the incubation-dependent
+  increment thetaKDOI.t is omitted and the constant thetaKDOI.0 = 0.042/day
+  (immune killing at average incubation time) is used. This reproduces the
+  average-incubation drug-alone figures (3d, 3e) but not the incubation-period
+  contrast of Figure 3c, which is held pending author clarification.
+- **PK time base and absorption scaling.** Mouse PK was fitted in hours and is
+  converted to per-day here (x24). The rifampicin absorption parameters were
+  reported as absolute amounts for a ~20 g mouse (KAmax 109 ug/h, KA50 221 ug)
+  and are expressed per kg (5.45 mg/kg/h, 11.05 mg/kg) so that mg/kg dosing and
+  per-kg volumes keep the concentration in mg/L.
+- **Rifapentine steady-state exposure.** The verbatim saturable-clearance
+  parameters reproduce the single-dose rifapentine peak of Figure 2a; at steady
+  state the model accumulates somewhat above the figure, a property of the
+  published parameters that has not been tuned.
+- **Variability conventions.** Supplement Table S1c reports CV%; log-normal
+  variances are taken as omega^2 = ln(1 + CV^2). The split residual on CFU
+  (shared 41% and replicate-specific 77% CV) is combined as an additive error on
+  log10 CFU (0.342 log10 CFU).
+- No correction notice for this article was found as of 2026-12-26.

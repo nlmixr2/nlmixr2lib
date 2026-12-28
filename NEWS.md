@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shah 2017 BAY 81-8973 vs rAHF-PFM ([doi:10.1007/s40262-016-0492-2](https://doi.org/10.1007/s40262-016-0492-2)) -- adult males with severe hemophilia A (registers the covariate `FORM_FVIII_RAHFPFM`).
+- Add Bartelink 2017 translational tuberculosis mouse PK/PD: rifampicin, rifapentine and the bacterial-growth / adaptive-immune sub-model ([doi:10.1111/cts.12472](https://doi.org/10.1111/cts.12472)) -- BALB/c and nude mice infected with *Mycobacterium tuberculosis* H37Rv.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
