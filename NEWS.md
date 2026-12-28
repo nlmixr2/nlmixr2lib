@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Hirabatake 2022 everolimus ([doi:10.3389/fphar.2022.984002](https://doi.org/10.3389/fphar.2022.984002)) -- Japanese adults with advanced or metastatic breast cancer.
+- Add Minuto 2022 lidocaine ([doi:10.3389/fvets.2022.984108](https://doi.org/10.3389/fvets.2022.984108)) -- healthy adult horses.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

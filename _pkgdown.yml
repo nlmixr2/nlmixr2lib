@@ -9210,6 +9210,8 @@ navbar:
         href: articles/Choquette_2017_lidocaine_dog.html
       - text: "Lidocaine horse (Knych 2023)"
         href: articles/Knych_2023_lidocaine_horse.html
+      - text: "Lidocaine horse (Minuto 2022)"
+        href: articles/Minuto_2022_lidocaine_horse.html
       - text: "Lidocaine rat (Kim 2021)"
         href: articles/Kim_2021_lidocaine_rat.html
       - text: "Ligelizumab (Bienczak 2025)"
@@ -21232,6 +21234,7 @@ articles:
   - articles/Minichmayr_2025_nafld_histology
   - articles/Minocha_2019_placebo_cardiovascular
   - articles/Minucci_2024_CART_qsp
+  - articles/Minuto_2022_lidocaine_horse
   - articles/Miranda_2026_intracameral_implant_rabbit
   - articles/Mirochnick_2001_dapsone
   - articles/Miroshnichenko_2025_covid19_immune
