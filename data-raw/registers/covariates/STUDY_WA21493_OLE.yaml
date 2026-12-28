@@ -1,0 +1,18 @@
+names:
+- STUDY_WA21493_OLE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the open-label-extension (OLE, "Part 2") period of the
+  ocrelizumab Phase II dose-finding study WA21493 in relapsing-remitting multiple
+  sclerosis, which followed a variable treatment-free period with partial B-cell recovery;
+  0 = record from any other study or period (OPERA I / II including their OLEs, WA21493
+  Part 1). Subject-level within the period.
+reference_category: 0 (all other records).
+example_models: Gibiansky_2021_ocrelizumab.R
+notes: Member of the `STUDY_<id>` auto-approve family. The source data set reset time
+  to zero at the start of the OLE, so a model using it needs the OLE simulated with
+  its own time origin. Set 0 when simulating treatment-naive patients.
+gloss: canonical for the ocrelizumab Phase II WA21493 open-label-extension period
+  indicator
+section: In-vitro signaling-network perturbation inputs

@@ -1,0 +1,17 @@
+names:
+- CONC_BEPRIDIL_UM
+type: continuous
+scope: specific
+units: uM
+description: Static in-vitro bepridil concentration in the culture medium (assumed
+  downstream drug) distinct from `Cc` and from the `CP_<drug>` family.
+example_models:
+- Xu_2024_bepridilUp_sertralineDown.R
+- Xu_2024_sertralineUp_bepridilDown.R
+notes: 'Reference: continuous; the reference is read from the model equations Tested
+  0, 0.63, 1.25, 2.5, 5 and 10 uM (Xu 2024 Figure 2A). Drives the bepridil monotherapy
+  effect and, through min(CONC_BEPRIDIL_UM, 5), the sertraline IC50 and Hill functions.
+  Set to 0 for sertraline alone. Member of the in-vitro applied-drug-concentration
+  `CONC_<DRUG>_<UNITS>` family.'
+gloss: canonical for static in-vitro bepridil concentration in the culture medium
+section: Drug exposure metrics

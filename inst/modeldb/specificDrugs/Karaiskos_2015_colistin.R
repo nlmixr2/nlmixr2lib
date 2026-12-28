@@ -62,7 +62,7 @@ Karaiskos_2015_colistin <- function() {
     # central and peripheral, and CMS2 -> colistin in central) at first-order
     # rate constant CL_NR / Vc (the "same rate constant" reported for both
     # central and peripheral conversion). Reported as CL_NR,CMS in the paper.
-    lcl_nonren <- log(5.84);    label("CMS nonrenal / hydrolysis clearance CL_NR,CMS (L/h)") # Karaiskos 2015 Table 2: CL_NR,CMS = 5.84 L/h (11% RSE)
+    lcl_nonrenal <- log(5.84);    label("CMS nonrenal / hydrolysis clearance CL_NR,CMS (L/h)") # Karaiskos 2015 Table 2: CL_NR,CMS = 5.84 L/h (11% RSE)
 
     # Renal CL slope on creatinine clearance for CMS1 and CMS2 (same slope
     # applied to both central compartments). The paper formula
@@ -95,7 +95,7 @@ Karaiskos_2015_colistin <- function() {
     # independent etalcl_col with the same marginal variance (71% CV) and
     # documents the loss of correlation in the vignette Assumptions section.
     # omega^2 = log(CV^2 + 1) for log-normal etas.
-    etalcl_nonren ~ 0.02528  # log(0.16^2 + 1); 16% CV on CMS CL (shared with Sl_CRCL via model())
+    etalcl_nonrenal ~ 0.02528  # log(0.16^2 + 1); 16% CV on CMS CL (shared with Sl_CRCL via model())
     etalcl_col    ~ log(1 + 0.71^2)  # 71% CV on colistin CL/fm
 
     # Residual error. Source applies separate additive + proportional errors
@@ -122,8 +122,8 @@ Karaiskos_2015_colistin <- function() {
     # reproduces the Karaiskos 2015 Table 2 finding that both parameters
     # carry the same 16% IIV (and 40% IOV in the source; IOV is omitted in
     # this extraction).
-    cl_nonren     <- exp(lcl_nonren + etalcl_nonren)
-    sl_crcl_i     <- e_crcl_cl_renal * exp(etalcl_nonren)
+    cl_nonrenal     <- exp(lcl_nonrenal + etalcl_nonrenal)
+    sl_crcl_i     <- e_crcl_cl_renal * exp(etalcl_nonrenal)
     cl_renal_cms  <- sl_crcl_i * crcl_lph
     vc            <- exp(lvc)
     vp            <- exp(lvp)
@@ -140,7 +140,7 @@ Karaiskos_2015_colistin <- function() {
     # is applied to the CMS2 central -> colistin step; CMS2 peripheral does
     # not contribute to colistin formation (Figure 2 caption / labels show
     # the CL_NR,CMS/Vc arrow only from CMS2,c to colistin).
-    k_hyd        <- cl_nonren / vc
+    k_hyd        <- cl_nonrenal / vc
     k_ren_cms    <- cl_renal_cms / vc
     k12_cms1     <- q1 / vc
     k21_cms1     <- q1 / vp

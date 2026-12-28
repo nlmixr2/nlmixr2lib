@@ -1,0 +1,37 @@
+names:
+- FORM_DTG_DT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = dolutegravir given as the pediatric dispersible tablet or as granules
+  for oral suspension; 0 = dolutegravir given as the film-coated tablet (FCT). The
+  dispersible tablet and the granules share a single set of absorption and bioavailability
+  estimates in the source model, so one indicator covers both.
+reference_category: 0 (film-coated tablet; the typical-value Ka and relative-bioavailability
+  reference in Chandasana 2023 Table 2).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- used in `Chandasana_2023_dolutegravir.R`; the source NONMEM control
+    stream (Chandasana 2023 ESM Supplementary Text 1) codes `FORM = 1` for the film-coated
+    tablet and `FORM = 2` / `FORM = 3` for the dispersible tablet and granules, and
+    collapses them with `IF(FORM.GE.2) FORMK=1`.'
+  from: bullet
+- alias: formulation
+  note: '`formulation` -- used in `Chandasana_2024b_dolutegravir.R`; Chandasana 2024
+    Table 2 names the levels "FCT" and "DT and granules".'
+  from: bullet
+example_models:
+- Chandasana_2023_dolutegravir.R
+- Chandasana_2024b_dolutegravir.R
+notes: 'A dispersible tablet is a solid dosage form dispersed in water immediately
+  before administration, so it is pharmaceutically distinct from the bedside-improvised
+  `FORM_SUSPENSION` (crushed tablets), from `FORM_SOLUTION` (a manufactured oral liquid),
+  and from `FORM_GRANULE` (sachet granules alone) -- but the source model pools the
+  dispersible tablet with the granules against the film-coated tablet, which is why
+  this is a single drug-scoped indicator rather than a combination of the general
+  siblings. Dispersible tablets are ubiquitous in pediatric antiretroviral, antimalarial
+  and antitubercular development, so a general `FORM_DISPERSIBLE_TABLET` canonical
+  is the natural promotion target: promote when a second paper ratifies a dispersible-tablet-vs-solid
+  contrast that is not pooled with granules.'
+gloss: canonical for the dolutegravir dispersible-tablet / granule formulation indicator
+section: Formulation / assay / study

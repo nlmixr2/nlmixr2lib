@@ -63,7 +63,7 @@ The same information is available programmatically via
 | `etalcl` | 0.04039 (20.3% CV) | Table 1, 'IIV CL' |
 | `propSd` (plasma) | 0.05, held constant | Table 1; Section 2.4 (QC variability) |
 | `lv_brain_hemi` | log(25 mL/kg), held constant | Table 1, 'Vb,R and Vb,L' (2.5% of body weight) |
-| `lqspec_brain` | log(0.54 mL/min/g), held constant | Table 1, 'Qb,R and Qb,L' (54 mL/min/100 g brain) |
+| `lq_brain_density` | log(0.54 mL/min/g), held constant | Table 1, 'Qb,R and Qb,L' (54 mL/min/100 g brain) |
 | `lkp_brain_right` (Kp,R) | log(0.086) | Table 1, 'Kp,R' |
 | `lrkp` (Rkp) | log(1.158) | Table 1, 'Rkp'; footnote c (Kp,L = 0.099) |
 | `etalkp_brain_right` | 0.19271 (46.1% CV) | Table 1, 'IIV Kp,R' |

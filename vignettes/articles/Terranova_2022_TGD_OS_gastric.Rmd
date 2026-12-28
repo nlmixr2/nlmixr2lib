@@ -352,7 +352,7 @@ within +/- 30 days; the closer the ratio is to 1.00, the better.
 * **No IIV on Kd separately.** The paper's Kd inherits its interindividual
   variability from Kg through the linear relationship `Kd = slope * Kg + intercept`
   (Vaghi 2020 reformulation). The library encodes this as a single random
-  effect `etalKg` on `Kg`; Kd is deterministic given the individual Kg.
+  effect `etalkgrow` on `Kg`; Kd is deterministic given the individual Kg.
   The IIV-Kd row of Table 1 (Omega_1 * theta_3^2) is a derived quantity and is
   not a separate estimated parameter --- it is automatically produced by
   the single-eta formulation.

@@ -1,0 +1,20 @@
+names:
+- lstim_food
+- stim_food
+type: paper-named-param
+role: Scaling factor applied to the amount in a `food` compartment in a stimulus term,
+  `stim_meal <- stim_food * food^pow_food`, summed with any drug stimulus before the
+  bounded effect. Units are `1 / (meal amount)^pow_food`, so its numeric meaning depends
+  on the amount a meal record doses into `food`. Inside `model()` the bare name is
+  `stim_food`; `lstim_food` is used in `ini()` because the value is strictly positive.
+  The `food` member of the `stim_<driver>` family founded by `stim_central`.
+source_aliases:
+- alias: Sf
+  note: '`Sf`, `SFOOD` -- Jung 2026 Table 2 No. 13 and the Data S2 control stream
+    (`SPH = SFOOD*A(4)`).'
+  from: bullet
+example_models: Jung_2026_pcab_mbma.R
+notes: A model using this parameter must state, in its `units` metadata or vignette,
+  what amount one meal record doses into `food`.
+gloss: canonical scaling factor of a food stimulus driven by a food compartment
+section: Paper-named mechanistic parameters

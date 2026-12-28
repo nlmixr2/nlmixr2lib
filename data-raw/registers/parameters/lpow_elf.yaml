@@ -1,0 +1,31 @@
+names:
+- lpow_elf
+- pow_elf
+type: paper-named-param
+role: Dimensionless exponent applied to the total plasma concentration in a power-function
+  direct-response plasma-to-ELF link, `Celf <- relf * Cc^pow_elf`, where `relf` is
+  the ELF:plasma penetration ratio at a plasma concentration of 1 unit. `pow_elf =
+  1` reduces the link to the proportional form; `pow_elf < 1` makes the penetration
+  ratio *fall* as plasma concentration rises, which is the concentration-dependent
+  penetration these analyses are written to characterise. Inside `model()` the bare
+  name is `pow_elf`; `lpow_elf` is used in `ini()` because the exponent is strictly
+  positive and its between-subject variability is reported as a log-normal %CV. The
+  power link is one of the three standard plasma-to-tissue link functions (proportional
+  / power / saturable) enumerated by Dimelow 2018 Sect. 2.2.1.1, so a `pow_<destination>`
+  sibling is expected for other matrices.
+source_aliases:
+- alias: POW
+  note: '`POW` -- Dimelow 2018 Sect. 2.2.1.1 and Table 2.'
+  from: bullet
+example_models: Dimelow_2018_avibactam.R
+notes: 'Registered 2026-09-19 with the Dimelow 2018 extraction. Deliberately **not**
+  named `hill_elf` or `h_elf`: `hill` is the shape coefficient of a *sigmoid* Emax
+  relationship and `h_<process>` is the fractal-kinetics heterogeneity exponent, whereas
+  this is a plain power law with no half-saturation term and no saturating plateau.
+  Also distinct from a covariate exponent such as an allometric `e_wt_cl` -- the exponent
+  here applies to the model''s own predicted concentration, not to a data column.
+  Pairs one-to-one with `lrelf`; neither is interpretable without the other, because
+  `relf` carries the units `(concentration)^(1 - pow_elf)` and is a bare penetration
+  ratio only at the reference concentration.'
+gloss: canonical power exponent of a plasma-to-ELF link function
+section: Paper-named mechanistic parameters

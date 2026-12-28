@@ -1,0 +1,285 @@
+---
+title: "Pharmaceutical bioconcentration in Gammarus pulex (Miller 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Pharmaceutical bioconcentration in Gammarus pulex (Miller 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Miller, McEneff, Stott, Owen, Bury and Barron (2016) measured the uptake and
+elimination kinetics of eight pharmaceuticals in the freshwater amphipod
+*Gammarus pulex*, and used them to ask how reliable the standard OECD 305
+one-compartment model is for estimating bioconcentration factors (BCFs). Each
+compound was studied over a 96 h experiment: a 48 h uptake phase in spiked
+artificial freshwater, then a 48 h depuration phase in clean water. The
+radiolabelled whole-body residue was measured at 2, 5, 18, 24 and 48 h in each
+phase. The eight per-compound simultaneous fits are packaged here.
+
+* Citation: `r rxode2::rxode(readModelDb("Miller_2016_propranolol"))$reference`
+* Article: <https://doi.org/10.1016/j.scitotenv.2015.12.145> (open access)
+
+All eight models share one structure. The state `central` is the whole-body
+concentration `Corganism` (ug/kg wet weight, equivalently ng/g), which starts
+at zero and follows the OECD 305 first-order one-compartment equation (Miller
+2016 Eq. 1)
+
+`d/dt(central) = k1 * Cwater - k2 * central`
+
+where `k1` (`kassim`) is the uptake rate constant (L/kg/day), `k2` (`kel`) is
+the elimination rate constant (1/day) and `Cwater` is the water concentration.
+There is no dose. Exposure enters through `Cwater`, which holds the nominal
+exposure concentration during the uptake phase and steps to zero when the
+animals are moved to clean water at `te` (`tdepur`, 2 days). The water
+concentration and the end of the uptake phase are fixed scenario inputs in
+`ini()` that a user can override to simulate another exposure. The kinetic
+bioconcentration factor is `BCF = k1 / k2` (Eq. 4).
+
+Two compounds (diclofenac, ibuprofen) were exposed at a nominal 10 ug/L rather
+than 1 ug/L because of low radiolabel activity; because the model is linear in
+`Cwater`, the exposure level scales the whole residue profile but leaves `k1`,
+`k2` and the BCF unchanged.
+
+# Population
+
+The animals were adult *G. pulex* (> 5 mg wet weight, both sexes,
+non-parasitised), collected from the River Cray (London, UK) and acclimatised
+to the laboratory. Each toxicokinetic experiment used 33 organisms, sampled
+`n = 3` per time point, at 15 C and pH 8.2. Residues were quantified by liquid
+scintillation counting of 3H- or 14C-labelled compound. The `k1` and `k2`
+values were estimated simultaneously by Levenberg-Marquardt curve fitting
+(Minitab) on the mean concentration at each time (OECD 305 simultaneous
+method). The paper reports no between-animal variability or residual-error
+model, so the packaged models are deterministic typical-value curves with
+`addSd = fixed(0)` and no random effects.
+
+# Source trace
+
+Every packaged value is the simultaneous-method estimate from Miller 2016
+Table 1 (`k1`, `k2`), together with the exposure design from the Methods
+("Toxicokinetic exposure and conditions"). `Cwater` is 1 ug/L for all compounds
+except diclofenac and ibuprofen (10 ug/L). The structural equation is Eq. 1 and
+`BCF = k1 / k2` is Eq. 4.
+
+```{r source-trace}
+compounds <- c(
+  "propranolol", "formoterol", "imipramine", "metoprolol",
+  "terbutaline", "ranitidine", "diclofenac", "ibuprofen"
+)
+
+# Miller 2016 Table 1, simultaneous method (k1, k1 SE, k2, k2 SE, reported BCF)
+# and the Methods exposure concentration (ug/L).
+tab1 <- tibble::tribble(
+  ~compound,      ~k1,    ~k1_se, ~k2,    ~k2_se, ~bcf_reported, ~cwater,
+  "propranolol",  0.538,  0.068,  0.017,  0.004,  32,            1,
+  "formoterol",   0.408,  0.093,  0.029,  0.009,  14,            1,
+  "imipramine",   1.408,  0.205,  0.007,  0.004,  212,           1,
+  "metoprolol",   0.076,  0.022,  0.005,  0.008,  16,            1,
+  "terbutaline",  0.136,  0.020,  0.011,  0.004,  12,            1,
+  "ranitidine",   0.479,  0.126,  0.028,  0.011,  17,            1,
+  "diclofenac",   0.273,  0.037,  0.020,  0.005,  14,            10,
+  "ibuprofen",    0.338,  0.094,  0.012,  0.008,  27,            10
+)
+
+tab1 |>
+  dplyr::transmute(
+    Compound = compound,
+    `k1 (L/kg/day)` = k1, `k1 SE` = k1_se,
+    `k2 (1/day)` = k2, `k2 SE` = k2_se,
+    `BCF (Table 1)` = bcf_reported,
+    `Cwater (ug/L)` = cwater
+  ) |>
+  knitr::kable(caption = "Miller 2016 Table 1, simultaneous curve-fitting method.")
+```
+
+# Simulation
+
+There is no virtual cohort. Each fit is a deterministic typical-value curve, so
+every model is solved once. The observation grid includes the transfer time
+`te = 2` days exactly, so the solver restarts at the step change in `Cwater`.
+
+```{r solve}
+solve_one <- function(nm) {
+  mod <- rxode2::rxode2(readModelDb(paste0("Miller_2016_", nm)))
+  times <- sort(unique(c(seq(0, 4, by = 0.02), 2)))
+  ev <- rxode2::et(time = times, cmt = "central")
+  sim <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame")
+  data.frame(compound = nm, time = sim$time, Cc = sim$Cc)
+}
+
+sim <- dplyr::bind_rows(lapply(compounds, solve_one))
+sim$compound <- factor(sim$compound, levels = compounds)
+```
+
+## Figure 1 (uptake and elimination)
+
+```{r fig1, fig.width = 8, fig.height = 5}
+ggplot(sim, aes(time, Cc)) +
+  geom_line() +
+  geom_vline(xintercept = 2, linetype = "dashed") +
+  facet_wrap(~compound, scales = "free_y") +
+  labs(
+    x = "Time (days)",
+    y = "Concentration in G. pulex (ug/kg = ng/g wet weight)",
+    caption = paste(
+      "Replicates the model curves of Figure 1 of Miller 2016 (uptake 0-2 days,",
+      "depuration 2-4 days; dashed line = transfer to clean water)."
+    )
+  )
+```
+
+The residues peak at the end of the 48 h uptake phase and then decline slowly,
+reflecting the small fitted elimination constants (`k2` of 0.005-0.029 /day,
+i.e. elimination half-lives of weeks). The 10 ug/L compounds (diclofenac,
+ibuprofen) reach the highest absolute residues, as reported.
+
+# Validation
+
+PKNCA does not apply: there is no dose, and the quantity of interest is a
+body concentration driven by a water concentration. The checks below follow
+the closed-form and steady-state patterns used for mechanistic models.
+
+## Agreement with the paper's exact solution
+
+Miller 2016 integrates Eq. 1 into Eqs. 2 and 3 for the uptake and depuration
+phases. The closed form below is written straight from those equations, with no
+reference to the model file, and is evaluated with the same parameters as the
+ODE solve, so any difference is numerical error and a tight bound applies.
+
+```{r closed-form}
+# Miller 2016 Eq. 2 (0 < t <= te) and Eq. 3 (t > te), with central(0) = 0.
+corg_closed <- function(t, cw, k1, k2, te) {
+  ratio <- cw * k1 / k2
+  ifelse(
+    t <= te,
+    ratio * (1 - exp(-k2 * t)),
+    ratio * (exp(-k2 * (t - te)) - exp(-k2 * t))
+  )
+}
+
+cf <- sim |>
+  dplyr::left_join(tab1, by = "compound") |>
+  dplyr::mutate(ref = corg_closed(time, cwater, k1, k2, te = 2))
+
+cf_check <- cf |>
+  dplyr::group_by(compound) |>
+  dplyr::summarise(
+    max_rel_error = max(abs(Cc - ref) / pmax(abs(ref), 1e-6)),
+    .groups = "drop"
+  )
+
+knitr::kable(cf_check, digits = 9, caption = "ODE vs closed-form solution.")
+stopifnot(all(cf_check$max_rel_error < 1e-4))
+```
+
+## Bioconcentration factor
+
+The BCF is `k1 / k2` (Eq. 4). It is read here from the packaged model
+parameters (back-transformed `lkassim` and `lkel`) rather than from the table,
+so this row tests the packaged structure. The small residual against the
+published BCF is the 3-decimal rounding of `k2` in Table 1 (e.g. the reported
+imipramine BCF of 212 implies `k2 ~ 0.00664`, which Table 1 prints as 0.007).
+
+```{r bcf}
+model_bcf <- function(nm) {
+  mod <- rxode2::rxode2(readModelDb(paste0("Miller_2016_", nm)))
+  th <- mod$theta
+  exp(th[["lkassim"]]) / exp(th[["lkel"]])
+}
+
+bcf <- tab1 |>
+  dplyr::mutate(
+    bcf_model = vapply(compound, model_bcf, numeric(1)),
+    pct_diff = 100 * (bcf_model - bcf_reported) / bcf_reported
+  )
+
+bcf |>
+  dplyr::transmute(
+    Compound = compound,
+    `BCF (model k1/k2)` = bcf_model,
+    `BCF (Table 1)` = bcf_reported,
+    `% difference` = pct_diff
+  ) |>
+  knitr::kable(digits = 2)
+
+# All within the rounding tolerance of the 3-dp k2 column.
+stopifnot(all(abs(bcf$pct_diff) < 7))
+```
+
+## Structural steady state
+
+At a long, constant exposure the body concentration must approach
+`BCF * Cwater = (k1 / k2) * Cwater` (Eq. 4). Pushing the transfer time out of
+range and solving to a long horizon reads the steady state from the ODE, which
+must match `k1 / k2` (per unit `Cwater`) to numerical tolerance.
+
+```{r steady-state}
+ss_ratio <- function(nm) {
+  mod <- rxode2::rxode2(readModelDb(paste0("Miller_2016_", nm)))
+  cw <- mod$theta[["cwater_uptake"]]
+  mod <- mod |> rxode2::ini(tdepur = fixed(1e5))
+  ev <- rxode2::et(time = c(0, 5000), cmt = "central")
+  css <- rxode2::rxSolve(mod, events = ev, returnType = "data.frame")$Cc[2]
+  css / cw
+}
+
+ss <- bcf |>
+  dplyr::mutate(
+    bcf_steady_state = vapply(compound, ss_ratio, numeric(1)),
+    pct_diff = 100 * (bcf_steady_state - bcf_model) / bcf_model
+  )
+
+ss |>
+  dplyr::transmute(
+    Compound = compound,
+    `Steady-state Corg / Cwater` = bcf_steady_state,
+    `k1 / k2` = bcf_model,
+    `% difference` = pct_diff
+  ) |>
+  knitr::kable(digits = 3)
+
+stopifnot(all(abs(ss$pct_diff) < 0.5))
+```
+
+# Assumptions and deviations
+
+* **No residual error or between-animal variability.** The paper fits the mean
+  concentration at each time by least squares (Minitab) and reports neither.
+  All eight models carry `addSd = fixed(0)` and have no random effects. The
+  standard errors of `k1` and `k2` (Table 1) are recorded in the source-trace
+  comments but not encoded as a variability model.
+* **Simultaneous method only.** The paper also reports two sequential methods
+  (a depuration-only linear regression for `k2`, then `k1` back-calculated;
+  and a curve-fit `k2` variant), which give much larger BCFs for some compounds
+  (imipramine rises to ~4200, ranitidine ~4-fold). The paper presents these as
+  a reliability check rather than as the primary estimates, and highlights
+  several statistically significant lack-of-fits in both methods. Only the
+  OECD 305 simultaneous fits (Table 1, first block) are packaged; the sequential
+  estimates can be reproduced by overriding `lkassim` / `lkel`.
+* **Metoprolol sequential k2 not estimable.** The sequential method could not
+  estimate `k2` for metoprolol (a flat-to-increasing depuration slope), which
+  is a further reason only the simultaneous fit is packaged.
+* **Constant water concentration.** The OECD 305 model assumes `Cwater` is
+  constant during uptake. Measured water fell about 52% over 48 h for
+  imipramine (27% within 2 h, partly sorption) and about 15% for formoterol;
+  the other compounds changed by < 10% (Table S1). The packaged models use the
+  nominal exposure concentration, as the authors' simultaneous fits did, and do
+  not encode the measured water depletion. This is one of the limitations the
+  paper raises (a decreasing apparent `k1` over time).
+* **Initial body concentration is zero.** The organisms were acclimatised in
+  clean water and exposed to a single compound, so `central(0) = 0`.
+* **Observed data not reproduced.** The figures above reproduce only the model
+  curves. Miller 2016 Figure 1 also shows the observed means with 95% confidence
+  bands, but these are not tabulated in the paper and were not digitised.
+```
