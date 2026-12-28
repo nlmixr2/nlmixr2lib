@@ -164,10 +164,10 @@ Suri_2018_brentuximab <- function() {
 
     # Residual variability. Suri 2018 supplement 1 specifies the LTBS (log
     # transform both sides) residual model — a homoscedastic additive error
-    # on the log scale, which equals proportional error on the linear scale
-    # in nlmixr2. %CV from Tables S1 and S3 maps directly to propSd.
-    propSd        <- 0.291; label("Proportional residual error on ADC Cc (fraction)")                       # Suri 2018 Table S1: 29.1% CV (0.3% RSE)
-    propSd_mmae     <- 0.423; label("Proportional residual error on MMAE Cc_mmae (fraction)")                 # Suri 2018 Table S3: 42.3% CV (0.3% RSE)
+    # on the log scale. The %CV values of Tables S1 and S3 are used as the
+    # SDs on the log scale.
+    expSd        <- 0.291; label("Residual SD on the log scale, ADC (unitless)")                       # Suri 2018 Table S1: 29.1% CV (0.3% RSE)
+    expSd_mmae     <- 0.423; label("Residual SD on the log scale, MMAE (unitless)")                 # Suri 2018 Table S3: 42.3% CV (0.3% RSE)
   })
 
   model({
@@ -251,7 +251,7 @@ Suri_2018_brentuximab <- function() {
     Cc      <- central      / v1_adc
     Cc_mmae <- central_mmae / vc_mmae
 
-    Cc      ~ prop(propSd)
-    Cc_mmae ~ prop(propSd_mmae)
+    Cc      ~ lnorm(expSd)
+    Cc_mmae ~ lnorm(expSd_mmae)
   })
 }

@@ -91,15 +91,15 @@ supplementary information.
 | `etalvc` | 0.273^2 = 0.074529 | Table 3, row `IIV V2, %CV` = 27.3 |
 | `etalka` | 0.607^2 = 0.368449 | Table 3, row `IIV ka, %CV` = 60.7 |
 | `etalvp` | 0.587^2 = 0.344569 | Table 3, row `V3 IIV, %CV` = 58.7 |
-| `propSd_Cc_phase1` | 0.324 | Table 3, row `Proportional error phase I, %` = 32.4 |
-| `propSd_Cc_phase23` | 1.39 | Table 3, row `error phase II/III, %` = 139 |
+| `expSd_Cc_phase1` | 0.324 | Table 3, row `Proportional error phase I, %` = 32.4 |
+| `expSd_Cc_phase23` | 1.39 | Table 3, row `error phase II/III, %` = 139 |
 | `addSd` | 10 ng/mL, fixed | Table 3 Note "additive error = 10 ng/ml"; Data S1 `$THETA 10 FIX ;Add_Err ;Fix to LLOQ` |
 | Two-compartment disposition with first-order absorption | n/a | Data S1 `$SUBROUTINES ADVAN4 TRANS4`; Methods "Model development" |
 | `clCov` fractional comedication / disease multipliers | n/a | Data S1 `CLDRUG = 1; IF(DRUG.EQ.3) CLDRUG = 1+THETA(13); IF(DRUG.EQ.4) CLDRUG = 1+THETA(14)` and `CLPTST = 1; IF(PTST.EQ.1) CLPTST = 1+THETA(17)` |
 | `crclCl` breakpoint model | n/a | Data S1 `CLR = TVCL; IF (NCLCR.LT.THETA(8)) CLR = TVCL*(NCLCR/THETA(8))**THETA(9)` |
 | `fdepot` dose power + formulation effect | n/a | Data S1 `F1FFORM = 1; IF(FFORM.EQ.2) F1FFORM = 1+THETA(15)` and `F1 = TVF1*(DOSE/300)**THETA(11)` |
 | `Cc = central / vc * 1000` (mg/L to ng/mL) | n/a | Data S1 `S2 = V2/1000` with AMT in mg and DV in ng/mL |
-| Combined additive + proportional residual, study-switched | n/a | Data S1 `$ERROR`: `W = SQRT(THETA(6)**2 + THETA(7)**2/IPRED**2)`, `IF (PROT.EQ.1005) W = SQRT(THETA(12)**2 + THETA(7)**2/IPRED**2)`, `Y = LPRED+EPS(1)*W` with `$SIGMA 1 FIX` |
+| Log-scale residual `lnorm(expSd) + pow(addSd, powExp)`, study-switched | n/a | Data S1 `$ERROR`: `W = SQRT(THETA(6)**2 + THETA(7)**2/IPRED**2)`, `IF (PROT.EQ.1005) W = SQRT(THETA(12)**2 + THETA(7)**2/IPRED**2)`, `Y = LPRED+EPS(1)*W` with `$SIGMA 1 FIX` |
 
 Note that the `$THETA` / `$OMEGA` values printed in the Data S1 control stream
 are **initial** estimates (for example `Pop_CL` starts at 9.874 L/h and
@@ -547,11 +547,10 @@ publishedT4 |>
   which is what the model file encodes. Residual error is not applied in the
   simulations above, matching the paper's simulation design.
 * **Log-domain residual error.** The source fits log-transformed concentrations
-  with `W = sqrt(prop^2 + add^2 / IPRED^2)` and `EPS(1)` fixed to 1. On the
-  linear scale this is `IPRED * W = sqrt(prop^2 * IPRED^2 + add^2)`, i.e.
-  exactly a combined proportional plus additive error, so it is encoded as
-  `Cc ~ add(addSd) + prop(propSd)` rather than as a log-normal error.
-* **Study-dependent residual error.** The two proportional residual magnitudes
+  with `W = sqrt(a^2 + b^2 / IPRED^2)` and `EPS(1)` fixed to 1. This is encoded
+  as `Cc ~ lnorm(expSd) + pow(addSd, powExp)` with `powExp` fixed to -1, where
+  `expSd` is `a` and `addSd` is `b` (ng/mL).
+* **Study-dependent residual error.** The two log-scale residual magnitudes
   (32.4% for phase I, 139% for phase II/III) are selected inside `model()` by
   the `STUDY_NMV_PHASE23` covariate, mirroring the `IF (PROT.EQ.1005)` switch in
   the source `$ERROR` block. Set `STUDY_NMV_PHASE23 = 0` to obtain the phase I

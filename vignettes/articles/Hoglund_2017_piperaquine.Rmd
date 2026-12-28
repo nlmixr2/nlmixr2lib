@@ -67,13 +67,13 @@ Every parameter and equation traces back to the Hoglund 2017 publication; the fu
 | `etalvp2 ~ 0.113694` (var, log-scale)          | CV 34.7% (IIV) | Table 3 IIV Vp2 (RSE 7.21%); variance = log(0.347^2 + 1) |
 | `etalmtt ~ 0.134880` (var, log-scale)          | CV 38.0% (IIV) | Table 3 IIV MTT (RSE 15.8%); variance = log(0.380^2 + 1) |
 | `etalfdepot ~ 0.158196` (var, log-scale)       | CV 41.4% (IIV) | Table 3 IIV F (RSE 8.65%); variance = log(0.414^2 + 1) |
-| `propSd = sqrt(0.115)` ~= 0.339                | RUV = 0.115 (variance, log-scale) | Table 3 RUV (RSE 3.43%; 95% CI 0.108-0.123; epsilon shrinkage 14.6%) |
+| `expSd = sqrt(0.115)` ~= 0.339                 | RUV = 0.115 (variance, log-scale) | Table 3 RUV (RSE 3.43%; 95% CI 0.108-0.123; epsilon shrinkage 14.6%) |
 | 2 transit compartments fixed; `ktr = 3 / MTT`  | --            | Table 3 'Number of transit compartments = 2 fix'; Methods page 5 + Results page 6 'kA and kTR were assumed equal'; Savic 2007 convention |
 | Three-compartment disposition (`central`, `peripheral1`, `peripheral2`) | -- | Results page 6: 'A three-compartment disposition model proved superior to a two-compartment disposition model'; Figure 2 schematic |
 | Allometric WT scaling, exponents 0.75 / 1.00 fixed, reference 54 kg | -- | Methods page 5 (exponents); Table 3 footnote: 'a typical adult patient weighting 54 kg' |
 | Maturation `CL_i = theta_CL * AGE^Hill / (AGE^Hill + MF50^Hill)` | -- | Equation 3 (Methods page 5); kept in the final model 'to reflect the known changes in biotransformation pathways' (Results page 7) |
 | Dose-occasion additive F multiplier `F_OCC = 1 + 0.237 * (OCC - 1)` | -- | Methods page 5 + Results page 7: '24% increase ... in relative bioavailability was observed between dose occasions' |
-| Additive error on log-transformed concentration -> proportional in nlmixr2 linear space | -- | Methods page 5: 'additive error on the individually predicted logarithmic concentrations (i.e., equivalent to an exponential error on non-transformed concentrations)' |
+| Additive error on log-transformed concentration -> `Cc ~ lnorm(expSd)` | -- | Methods page 5: 'additive error on the individually predicted logarithmic concentrations (i.e., equivalent to an exponential error on non-transformed concentrations)' |
 
 # Virtual cohort
 
@@ -403,6 +403,6 @@ knitr::kable(landmark_typical,
 
 - **AGE = 30 y in the adult band, AGE = 0.5 y in the smallest infant band, intermediate values otherwise.** Hoglund 2017 does not provide a per-band AGE-vs-WT table; the maturation factor on CL is only material for AGE below ~2 y (the Hill = 5.51 sigmoid is steep), and the band midpoints used here (0.5 / 2 / 8 / 16 / 30 / 35 y) span the realistic AGE distribution implied by the cohort summaries in Table 1. A user simulating a specific clinical study should supply per-subject AGE from the trial demographics rather than the band midpoint.
 
-- **Single residual error term.** The paper used an additive residual error model on the natural logarithm of the observed concentration, which maps to proportional residual error in the linear concentration space. The package model encodes this as `propSd <- sqrt(0.115) ~= 0.339`; the SD applies on the log scale and equals the proportional CV in linear space to first order.
+- **Single residual error term.** The paper used an additive residual error model on the natural logarithm of the observed concentration. The package model encodes this as `Cc ~ lnorm(expSd)` with `expSd <- sqrt(0.115) ~= 0.339`, the SD on the log scale.
 
 - **Bioavailability anchor.** Relative bioavailability F is structurally fixed at 1 in the source paper (Methods page 5: 'The bioavailability was fixed to unity for the population'), so reported CL, Vc, Q1, Vp1, Q2, Vp2 are apparent values (CL/F, Vc/F, etc.). The model file labels match.

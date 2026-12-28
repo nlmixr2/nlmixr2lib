@@ -1,5 +1,5 @@
 Majid_2014_eribulin <- function() {
-  description <- "Three-compartment population PK model for intravenous eribulin with linear elimination from the central compartment in adults with advanced solid tumors and locally advanced or metastatic breast cancer (Majid 2014; pooled phase 1, phase 2 and phase 3 data). Clearance and both intercompartmental clearances scale allometrically with body weight (exponent 0.75) and all three volumes linearly; clearance also rises with serum albumin and falls with alkaline phosphatase and total bilirubin. Exponential IIV on CL, V1, Q2, Q3 and V3; proportional residual error (fitted on log-transformed concentrations). Doses are in mg of eribulin free base."
+  description <- "Three-compartment population PK model for intravenous eribulin with linear elimination from the central compartment in adults with advanced solid tumors and locally advanced or metastatic breast cancer (Majid 2014; pooled phase 1, phase 2 and phase 3 data). Clearance and both intercompartmental clearances scale allometrically with body weight (exponent 0.75) and all three volumes linearly; clearance also rises with serum albumin and falls with alkaline phosphatase and total bilirubin. Exponential IIV on CL, V1, Q2, Q3 and V3; additive residual error on log-transformed concentrations (lognormal). Doses are in mg of eribulin free base."
   reference <- paste(
     "Majid O, Gupta A, Reyderman L, Olivo M, Hussein Z.",
     "Population pharmacometric analyses of eribulin in patients with locally",
@@ -102,7 +102,7 @@ Majid_2014_eribulin <- function() {
     etalq2 ~ 0.254016  # Table 1: omega2 Q3 = 0.25 (RSE 10.90%), CV 50.4% -> 0.504^2
     etalvp2 ~ 0.133956  # Table 1: omega2 V3 = 0.13 (RSE 13.10%), CV 36.6% -> 0.366^2
 
-    propSd <- 0.240; label("Proportional residual error (fraction)")                                     # Table 1: sigma2 prop = 0.06 (RSE 13.30%), CV 24.0% -> SD 0.240
+    expSd <- 0.240; label("Residual SD on the log scale (unitless)")                                     # Table 1: sigma2 prop = 0.06 (RSE 13.30%), CV 24.0% -> SD 0.240; fitted to log-transformed concentrations
   })
 
   model({
@@ -132,6 +132,6 @@ Majid_2014_eribulin <- function() {
 
     # mg / L = ug/mL; x 1000 gives ng/mL (the 0.2 ng/mL LLOQ scale).
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

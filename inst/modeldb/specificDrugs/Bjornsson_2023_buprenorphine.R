@@ -28,7 +28,7 @@ Bjornsson_2023_buprenorphine <- function() {
     "opioid-use-disorder status and female sex on the CAM2038 Q1W fast-pathway",
     "dose fraction; a thigh injection site routes the entire CAM2038 Q1W dose",
     "through the slow pathway. Residual error is additive on log-transformed",
-    "concentrations, i.e. proportional on the linear scale.",
+    "concentrations (lognormal).",
     sep = " "
   )
   reference <- paste(
@@ -412,9 +412,9 @@ Bjornsson_2023_buprenorphine <- function() {
     # unexplained variability (RUV) for BPN was best described by an
     # additive error model on the log-transformed data (approximately
     # proportional on untransformed data)', and Table 3 reports it directly
-    # as sigma_prop = 27.7%.
+    # as sigma_prop = 27.7%, the SD on the log scale.
     # ---------------------------------------------------------------------
-    propSd <- 0.277; label("Proportional residual error on BPN plasma concentration (fraction)") # Table 3: sigma_prop = 27.7% (RSE 30.3%)
+    expSd <- 0.277; label("Residual SD on the log scale, BPN plasma concentration (unitless)") # Table 3: sigma_prop = 27.7% (RSE 30.3%)
   })
 
   model({
@@ -528,6 +528,6 @@ Bjornsson_2023_buprenorphine <- function() {
     # ng/mL units of the published concentrations (Methods 2.1: calibration
     # range 0.0250-10.0 ng/mL).
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

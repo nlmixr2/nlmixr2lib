@@ -139,15 +139,13 @@ Morris_2011_artesunate <- function() {
     # Residual error. Morris 2011 modelled the natural-log-transformed AS
     # and DHA plasma concentrations with additive residual error on the
     # log scale (Methods: "Residual variability (RV) was modelled with an
-    # additive model for log-transformed data"). NONMEM additive-on-log-
-    # scale residual error maps to proportional residual error in
-    # nlmixr2's linear space (per the sibling Hendriksen_2013_artesunate
-    # and Birgersson_2019_artesunate models); the propSd values here are the SD on the log scale
+    # additive model for log-transformed data"). The values here are the SDs
+    # on the log scale.
     # (sqrt of the variance reported in Table 2).
-    propSd     <- sqrt(0.696)
-    label("Proportional residual SD for artesunate plasma concentration; SD on the log scale (unitless)")  # Morris 2011 Table 2: var_RV(AS) = 0.696 (%RSE 11.6); SD = sqrt(0.696) ~= 0.834
-    propSd_dihydroart <- sqrt(0.174)
-    label("Proportional residual SD for DHA plasma concentration; SD on the log scale (unitless)")  # Morris 2011 Table 2: var_RV(DHA) = 0.174 (%RSE 9.94); SD = sqrt(0.174) ~= 0.417
+    expSd     <- sqrt(0.696)
+    label("Residual SD on the log scale, artesunate (unitless)")  # Morris 2011 Table 2: var_RV(AS) = 0.696 (%RSE 11.6); SD = sqrt(0.696) ~= 0.834
+    expSd_dihydroart <- sqrt(0.174)
+    label("Residual SD on the log scale, dihydroartemisinin (unitless)")  # Morris 2011 Table 2: var_RV(DHA) = 0.174 (%RSE 9.94); SD = sqrt(0.174) ~= 0.417
   })
 
   model({
@@ -204,7 +202,7 @@ Morris_2011_artesunate <- function() {
     Cc     <- central     / vc
     Cc_dihydroart <- central_dihydroart / vc_dihydroart
 
-    Cc     ~ prop(propSd)
-    Cc_dihydroart ~ prop(propSd_dihydroart)
+    Cc     ~ lnorm(expSd)
+    Cc_dihydroart ~ lnorm(expSd_dihydroart)
   })
 }

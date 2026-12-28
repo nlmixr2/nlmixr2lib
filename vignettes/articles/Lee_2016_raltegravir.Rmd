@@ -73,8 +73,8 @@ collects them in one place for review.
 | `etalfdepot`             | 0.9283    | Table 2: CV(F) = 123.7% |
 | `etalkmet_gluc`          | 0.1329    | Table 2: CV(FMET) = 37.7% |
 | `etalcl_gluc`            | 0.0183    | Table 2: CV(CL_GLU) = 13.6% |
-| `propSd` (sigma_RAL)     | 0.15      | Table 2: sigma_RAL = 0.15 (RSE 3.2%) |
-| `propSd_gluc` (sigma_GLU)| 0.18      | Table 2: sigma_GLU = 0.18 (RSE 2.6%) |
+| `expSd` (sigma_RAL)     | 0.15      | Table 2: sigma_RAL = 0.15 (RSE 3.2%) |
+| `expSd_gluc` (sigma_GLU)| 0.18      | Table 2: sigma_GLU = 0.18 (RSE 2.6%) |
 | Transit chain (ka, ktr, NN approx 1) | --        | Fig 2; Methods page 5; Savic 2007 (reference [19] of source) |
 | `d/dt(central_gluc) = kmet * V_GLU * C_RAL - CL_GLU/V_GLU * central_gluc` | -- | Fig 2 caption; Methods page 5 |
 | Residual model: additive on log-transformed observations | -- | Results "Population pharmacokinetic analyses" paragraph 1 |
@@ -126,7 +126,7 @@ head(events, 4)
 mod <- rxode2::rxode(readModelDb("Lee_2016_raltegravir"))
 
 # Stochastic simulation including IIV. nlmixr2lib models declare the
-# residual via `~ prop(...)`; rxode2 returns `Cc` / `Cc_gluc` as the
+# residual via `~ lnorm(...)`; rxode2 returns `Cc` / `Cc_gluc` as the
 # model predictions and `sim` / `ipredSim` as the residual-augmented
 # samples (only `sim` corresponds to the first declared endpoint, so
 # `Cc` and `Cc_gluc` are used directly below).

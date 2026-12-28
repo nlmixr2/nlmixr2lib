@@ -110,10 +110,12 @@ Yu_2020_inotersen <- function() {
     # error' on log-transformed concentrations -> lnorm SD = sqrt(0.168).
     expSd <- 0.4099; label("Log-scale residual SD on plasma inotersen Cc (unitless)") # Yu 2020 Table 2 sigma2 = 0.168 (log additive) -> sqrt(0.168) = 0.4099
     # PD: Table 3 'Residual variability (log space), (SD)' reports a
-    # proportional and an additive component for log-transformed TTR; encoded
-    # as combined proportional + additive error on linear-scale TTR.
-    propSd_ttr <- 0.13; label("Proportional residual SD on serum TTR (fraction)") # Yu 2020 Table 3 'Proportional error' = 0.13
-    addSd_ttr  <- 1.35; label("Additive residual SD on serum TTR (mg/dL)")       # Yu 2020 Table 3 'Additive error' = 1.35
+    # proportional and an additive component for log-transformed TTR. No
+    # weighting is printed; the additive SD is read in mg/dL, giving a
+    # log-scale SD of sqrt(0.13^2 + (1.35/ttr)^2).
+    expSd_ttr <- 0.13; label("Residual SD on the log scale, serum TTR (unitless)") # Yu 2020 Table 3 'Proportional error' = 0.13
+    addSd_ttr <- 1.35; label("Additive arm of the log-scale residual SD on serum TTR (mg/dL)") # Yu 2020 Table 3 'Additive error' = 1.35
+    powExp_ttr <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
   })
 
   model({
@@ -152,6 +154,6 @@ Yu_2020_inotersen <- function() {
 
     # ---- 5. Observations ----
     Cc  ~ lnorm(expSd)
-    ttr ~ add(addSd_ttr) + prop(propSd_ttr)
+    ttr ~ lnorm(expSd_ttr) + pow(addSd_ttr, powExp_ttr)
   })
 }

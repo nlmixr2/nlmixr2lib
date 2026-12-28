@@ -145,10 +145,11 @@ Abuhelwa_2015_itraconazole <- function() {
     etalcl_ohi ~ log(1 + 0.279^2)  # Abuhelwa 2015 Table 4 BSV CL_m/F_m = 27.9%
 
     # ========================================================================
-    # Residual error: the source uses a log-transform-both-sides (LTBS)
-    # combined additive + proportional model (Methods Eq. 2 and Appendix S1),
-    # which is equivalent in linear space to add() + prop() for the
-    # concentration magnitudes used in this trial. The source reports
+    # Residual error: log-transform-both-sides combined additive +
+    # proportional model (Methods Eq. 2 and Appendix S1). The Appendix S1
+    # code gives the SD of log(concentration) as
+    # W = sqrt(prop^2 + add^2 / IPRED^2), encoded as lnorm() for the
+    # proportional part plus pow(addSd, -1). The source reports
     # different residual-error magnitudes for single-dose fasted vs
     # single-dose fed vs multidose; this model uses the single-dose fasted
     # values for the parent (the primary bioequivalence-simulation scenario
@@ -156,9 +157,11 @@ Abuhelwa_2015_itraconazole <- function() {
     # The single-dose fed and multidose values are documented as deviations
     # in the vignette Assumptions and deviations section.
     # ========================================================================
-    propSd     <- 0.293;   label("Itraconazole proportional residual error, single-dose fasted (fraction)")   # Abuhelwa 2015 Table 3 row 'Proportional error-fasted (%CV) = 29.3'
+    expSd     <- 0.293;   label("Residual SD on the log scale, proportional part, itraconazole, single-dose fasted (unitless)")   # Abuhelwa 2015 Table 3 row 'Proportional error-fasted (%CV) = 29.3'
     addSd      <- 0.168;   label("Itraconazole additive residual error, single-dose fasted (ng/mL)")            # Abuhelwa 2015 Table 3 row 'Additive error-fasted (ng/ml) = 0.168'
-    propSd_ohi <- 0.387;   label("Hydroxy-itraconazole proportional residual error, single-dose (fraction)")    # Abuhelwa 2015 Table 4 row 'Single-dose studies / Proportional error (%CV) = 38.7'
+    expSd_ohi <- 0.387;   label("Residual SD on the log scale, proportional part, hydroxy-itraconazole, single-dose (unitless)")    # Abuhelwa 2015 Table 4 row 'Single-dose studies / Proportional error (%CV) = 38.7'
+    powExp     <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
+    powExp_ohi <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD, hydroxy-itraconazole (unitless)")
     addSd_ohi  <- 0.329;   label("Hydroxy-itraconazole additive residual error, single-dose (ng/mL)")           # Abuhelwa 2015 Table 4 row 'Single-dose studies / Additive error (ng/ml) = 0.329'
   })
 
@@ -233,7 +236,7 @@ Abuhelwa_2015_itraconazole <- function() {
     Cc     <- central     / vc      # ug / L = ng/mL
     Cc_ohi <- central_ohi / vc_ohi  # ug / L = ng/mL
 
-    Cc     ~ add(addSd)     + prop(propSd)
-    Cc_ohi ~ add(addSd_ohi) + prop(propSd_ohi)
+    Cc     ~ lnorm(expSd)     + pow(addSd, powExp)
+    Cc_ohi ~ lnorm(expSd_ohi) + pow(addSd_ohi, powExp_ohi)
   })
 }

@@ -158,12 +158,12 @@ Onyamboko_2020_lumefantrine <- function() {
     etalvp2_desbutlum ~ log(1 + 0.637^2) # Table 7 desbutyl-lumefantrine 'Vp2/F' BSV = 63.7% CV (shrinkage 18.4%)
 
     # Additive error on log-transformed concentrations (supplement PK methods),
-    # encoded as proportional error on the linear scale. Table 7 'RUV is the
+    # i.e. a lognormal residual. Table 7 'RUV is the
     # variance of the unexplained residual variability', so SD = sqrt(RUV).
-    propSd <- sqrt(0.159)
-    label("Lumefantrine residual error, SD on the log scale (fraction)") # Table 7 lumefantrine 'RUV' = 0.159 (variance)
-    propSd_desbutlum <- sqrt(0.0398)
-    label("Desbutyl-lumefantrine residual error, SD on the log scale (fraction)") # Table 7 desbutyl-lumefantrine 'RUV' = 0.0398 (variance)
+    expSd <- sqrt(0.159)
+    label("Lumefantrine residual error, SD on the log scale (unitless)") # Table 7 lumefantrine 'RUV' = 0.159 (variance)
+    expSd_desbutlum <- sqrt(0.0398)
+    label("Desbutyl-lumefantrine residual error, SD on the log scale (unitless)") # Table 7 desbutyl-lumefantrine 'RUV' = 0.0398 (variance)
   })
   model({
     # Molecular weights (g/mol): lumefantrine C30H32Cl3NO = 528.94,
@@ -226,7 +226,7 @@ Onyamboko_2020_lumefantrine <- function() {
     Cc <- 1000 * central / vc
     Cc_desbutlum <- 1000 * central_desbutlum / vc_desbutlum
 
-    Cc ~ prop(propSd)
-    Cc_desbutlum ~ prop(propSd_desbutlum)
+    Cc ~ lnorm(expSd)
+    Cc_desbutlum ~ lnorm(expSd_desbutlum)
   })
 }

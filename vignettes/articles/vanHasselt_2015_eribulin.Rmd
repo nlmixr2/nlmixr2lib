@@ -56,7 +56,7 @@ Equations from van Hasselt 2015 Methods Eq. 1 (K-PD depot decay), Eq. 2 (PSA tur
 | Correlation `xPSA0*xk`  | `-0.094` | Table 2 footnote c |
 | Correlation `xPSA0*xKG` | `-0.032` | Table 2 footnote c |
 | Correlation `xPSA0*xKD0` | `0` (fixed) | Results "Statistical model": "the correlation between the drug effect parameter KD and PSA0, which approached zero in the final obtained estimate." |
-| `propSd` | `0.342` | Table 2: rprop = 34.2 CV% (RSE 27.5%, shrinkage 14%) |
+| `expSd` | `0.342` | Table 2: rprop = 34.2 CV% (RSE 27.5%, shrinkage 14%) |
 | Typical per-dose eribulin AUC | `200 ng*h/mL` | Approximation for 1.4 mg/m^2 IV eribulin from the upstream popPK literature; the modelling paper does not tabulate individual AUC values in the main text (Supporting Table S1 is referenced but was not available when this model was built). Used for the vignette demonstrations only; users with patient-specific AUC values should supply them per dose event. |
 
 # Virtual cohort and dosing schedule
@@ -231,7 +231,7 @@ knitr::kable(
 
 # Stochastic VPC
 
-Including the correlated lognormal IIV on KD0, k_res, KG, and PSA0 (paper Table 2; the KD0-vs-PSA0 covariance is fixed at zero) and the 34.2 CV% proportional residual error, the stochastic VPC across the 100-subject virtual cohort gives the percentile bands of PSA over time.
+Including the correlated lognormal IIV on KD0, k_res, KG, and PSA0 (paper Table 2; the KD0-vs-PSA0 covariance is fixed at zero) and the 34.2 CV% lognormal residual error, the stochastic VPC across the 100-subject virtual cohort gives the percentile bands of PSA over time.
 
 ```{r vpc}
 sim_iiv <- rxode2::rxSolve(
@@ -362,9 +362,9 @@ The depot_kpd ODE reduces to `(ng*h/mL)/day`, consistent with `depot_kpd` having
 
 * **K-PD `depot_kpd` compartment naming.** The paper's "drug effect compartment D" is a K-PD construct that receives the per-dose predicted AUC as a bolus and decays at `KP = 6000 /day`. The compartment is named `depot_kpd` per the canonical K-PD register in `inst/references/compartment-names.md`; standard rxode2 dosing routing applies (`amt` on an `evid = 1` row with `cmt = "depot_kpd"` deposits AUC into the K-PD state).
 
-* **Observation variable named `PSA` rather than `Cc`.** `Cc` is canonical for drug concentrations in plasma; here the observation is endogenous serum PSA, not a drug concentration. Following the pattern used by `tumorSize` in `Ouerdani_2015_pazopanib.R` and `phenylalanine_charbonneau_2021.R`'s mechanistic-species naming, the observation variable is `PSA` (paper-native) with bare-suffix `propSd` for the proportional residual error. `checkModelConventions()` flags the non-`Cc` output as a warning; the deviation is intentional.
+* **Observation variable named `PSA` rather than `Cc`.** `Cc` is canonical for drug concentrations in plasma; here the observation is endogenous serum PSA, not a drug concentration. Following the pattern used by `tumorSize` in `Ouerdani_2015_pazopanib.R` and `phenylalanine_charbonneau_2021.R`'s mechanistic-species naming, the observation variable is `PSA` (paper-native) with bare-suffix `expSd` for the proportional residual error. `checkModelConventions()` flags the non-`Cc` output as a warning; the deviation is intentional.
 
-* **LTBS proportional residual error mapping.** The paper's Methods (Structural model) states the PSA observations were log-transformed prior to fitting and analysed log-transform-both-sides (LTBS). The Table 2 residual-error CV% of 34.2 percent is mapped here to a linear-space proportional error `PSA ~ prop(0.342)`. For CV% in this range the linear-space proportional form and the strict log-normal `lnorm()` form differ by less than 5 percent at the percentile tails; the `prop()` mapping matches the convention used by other LTBS models in `nlmixr2lib` (e.g., `BuilBruna_2015_lanreotide.R`).
+* **LTBS residual error.** The paper's Methods (Structural model) states the PSA observations were log-transformed prior to fitting and analysed log-transform-both-sides (LTBS). The Table 2 residual-error CV% of 34.2 percent is used as the log-scale SD of `PSA ~ lnorm(expSd)`.
 
 * **Per-dose AUC placeholder.** For demonstration the vignette uses a single representative per-dose AUC of 200 ng*h/mL across all subjects and all cycles. Real per-subject AUC would vary with body size, hepatic function (albumin, ALP, bilirubin), and dose adjustments per the trial protocol. Supporting Table S1 of van Hasselt 2015 is referenced in the paper as the source of cohort-level AUC summaries but was not available when this model was built.
 

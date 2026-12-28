@@ -582,7 +582,7 @@ corresponds to 73.9 days).
 * **Time-after-last-dose effect on residual error.** Sathe 2025 Tables 2 and 3
   report a TALD effect that scales the residual variance for SG (`+0.00497`
   per hour on `W^2`) and free SN-38 (`+0.00898` per hour). These effects are
-  dropped from the simulation residual model so that the proportional SD is
+  dropped from the simulation residual model so that the log-scale SD is
   constant at the baseline values 0.198 (SG) and 0.344 (SN-38). Including them
   would primarily widen the prediction envelope at late post-dose times.
 * **Study-indicator effect on residual error.** Sathe 2025 Tables 3 and 4

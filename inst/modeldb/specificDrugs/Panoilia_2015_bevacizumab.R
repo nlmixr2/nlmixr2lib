@@ -75,10 +75,10 @@ Panoilia_2015_bevacizumab <- function() {
     etalbm0 ~ log(1 + 0.24^2)
 
     # Residual error: paper Methods page 796 ("Modeling was performed on log-transformed data ...
-    # an additive error model on log-transformed data"). NONMEM additive on log scale is
-    # proportional in linear space; Table 3 reports the resulting CV % directly.
-    propSd          <- 0.28; label("Proportional residual error for total bevacizumab (fraction)")  # Table 3 row Prop. error_bev
-    propSd_freeVegf <- 0.32; label("Proportional residual error for free VEGF165 (fraction)")        # Table 3 row Prop. error_VEGF165
+    # an additive error model on log-transformed data"). Table 3 reports the
+    # residual errors as CV %.
+    expSd          <- 0.28; label("Residual SD on the log scale, total bevacizumab (unitless)")  # Table 3 row Prop. error_bev
+    expSd_freeVegf <- 0.32; label("Residual SD on the log scale, free VEGF165 (unitless)")        # Table 3 row Prop. error_VEGF165
   })
   model({
     # ---- Unit-conversion constants ----
@@ -150,7 +150,7 @@ Panoilia_2015_bevacizumab <- function() {
     # Free VEGF165 in ng/L: 1 nM = MW (g/mol) ng/L.
     freeVegf <- tfree * mw_vegf165
 
-    Cc       ~ prop(propSd)
-    freeVegf ~ prop(propSd_freeVegf)
+    Cc       ~ lnorm(expSd)
+    freeVegf ~ lnorm(expSd_freeVegf)
   })
 }

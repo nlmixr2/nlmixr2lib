@@ -76,7 +76,7 @@ PK parameters: Caucasian (`RACE_WHITE = 1`), 70 kg standardized body weight.
 | BSV(Vc) = 33.0 → ω²(Vc) = (0.330)²                  | 0.108900 | Hu 2014 Table 2 (reduced model) and footnote |
 | corr(η_CL, η_Vc)                                   | 0.494   | Hu 2014 Table 2, "Correlation between BSV of Vc and CL" (reduced model) |
 | Off-diagonal cov(η_CL, η_Vc) = r·√(ω²(CL)·ω²(Vc))  | 0.045809 | derived from BSV values and correlation above |
-| `propSd` (residual error)                          | 0.413   | Hu 2014 Table 2, "Residual error (additive error in the log domain)" (reduced model) |
+| `expSd` (residual error)                          | 0.413   | Hu 2014 Table 2, "Residual error (additive error in the log domain)" (reduced model) |
 
 The structural model is a linear two-compartment model with first-order
 elimination from the central compartment (Hu 2014 Methods, *Base Model*
@@ -84,8 +84,8 @@ paragraph and *Base Model* in Results: "a two-compartment model with
 first-order elimination parameterized in terms of CL, Vc, Q, and Vp"). The
 log-transform-both-sides residual-error specification (Methods, last
 paragraph: "log-transform-both-sides approach for all model runs", Eq.
-`Y_ij = C_ij · exp(ε_ij)`) maps to a proportional error in nlmixr2 with
-the same numerical estimate.
+`Y_ij = C_ij · exp(ε_ij)`) is encoded as `Cc ~ lnorm(expSd)` with the same
+numerical estimate.
 
 # Errata / paper-internal observations
 

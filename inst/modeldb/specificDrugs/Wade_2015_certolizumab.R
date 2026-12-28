@@ -152,10 +152,9 @@ Wade_2015_certolizumab <- function() {
     etalvc       ~ log(1 + 0.167^2)  # Wade 2015 Table 3: IIV V/F CV = 16.7%
     etalbaseline ~ log(1 + 0.951^2)  # Wade 2015 Table 3: IIV baseline (ADA-) CV = 95.1% (ADA+ CV = 72.3%)
 
-    # Residual error. Wade 2015 used a proportional error model described as
-    # "additive on the Ln scale" with theta6 = 34.6%; this maps to a
-    # proportional error in linear concentration space for nlmixr2.
-    propSd <- 0.346;  label("Proportional residual error (fraction)")   # Wade 2015 Table 3 (theta6)
+    # Residual error. Wade 2015 log-transformed the data; Table 3 reports
+    # 'Proportional error (%) (additive on Ln scale)' theta6 = 34.6.
+    expSd <- 0.346;  label("Residual SD on the log scale (unitless)")   # Wade 2015 Table 3 (theta6)
   })
 
   model({
@@ -193,6 +192,6 @@ Wade_2015_certolizumab <- function() {
     # 5. Observation: predicted concentration = central/V + baseline.
     # Dose in mg / V in L -> mg/L = ug/mL.
     Cc <- central / vc + baseline
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

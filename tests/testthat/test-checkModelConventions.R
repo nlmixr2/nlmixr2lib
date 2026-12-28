@@ -4458,3 +4458,68 @@ test_that("a covariate that is neither canonical nor an alias does not break the
   expect_no_error(res <- .crRefIssues(f))
   expect_equal(nrow(res), 0L)
 })
+
+.logScaleResidualIssues <- function(mod) {
+  nlmixr2lib:::.checkLogScaleResidual(
+    nlmixr2est::nlmixr(mod),
+    nlmixr2lib:::.nlmixr2libConventions()
+  )
+}
+
+test_that("a residual SD labelled as log-scale is an error in prop()", {
+  mod <- function() {
+    ini({
+      lcl <- 1
+      lvc <- 3
+      propSd <- 0.3; label("Residual SD, additive on log-transformed concentrations (unitless)")
+    })
+    model({
+      cl <- exp(lcl); vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ prop(propSd)
+    })
+  }
+  iss <- .logScaleResidualIssues(mod)
+  expect_equal(iss$name, "propSd")
+  expect_equal(iss$category, "log_scale_residual")
+  expect_equal(iss$severity, "error")
+})
+
+test_that("a log-scale residual SD is accepted in lnorm() and propT()", {
+  mod <- function() {
+    ini({
+      lcl <- 1
+      lvc <- 3
+      expSd <- 0.3; label("Residual SD on the log scale (unitless)")
+      propSd <- 0.1; label("Residual SD proportional to the log-transformed prediction (unitless)")
+    })
+    model({
+      cl <- exp(lcl); vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc ~ lnorm(expSd) + propT(propSd)
+    })
+  }
+  expect_equal(nrow(.logScaleResidualIssues(mod)), 0L)
+})
+
+test_that("a plain proportional residual SD, labelled or not, is not reported", {
+  mod <- function() {
+    ini({
+      lcl <- 1
+      lvc <- 3
+      propSd <- 0.3; label("Proportional residual error (fraction)")
+      propSd_m1 <- 0.2
+    })
+    model({
+      cl <- exp(lcl); vc <- exp(lvc)
+      d/dt(central) <- -cl / vc * central
+      Cc <- central / vc
+      Cc_m1 <- 0.5 * Cc
+      Cc ~ prop(propSd)
+      Cc_m1 ~ prop(propSd_m1)
+    })
+  }
+  expect_equal(nrow(.logScaleResidualIssues(mod)), 0L)
+})

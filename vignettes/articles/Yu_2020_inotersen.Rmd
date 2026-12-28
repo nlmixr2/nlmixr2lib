@@ -456,8 +456,9 @@ curve makes the mean sensitive to the tail of the wide IC50 distribution
   (1.35) SDs 'in log space' for log-transformed TTR. An additive SD of 1.35 on
   the log scale is implausible, so the pair is read as the usual
   log-transform-both-sides form of a combined error,
-  `W = sqrt(prop^2 + (add / IPRED)^2)`, and encoded as combined proportional +
-  additive error on linear TTR in mg/dL.
+  `W = sqrt(prop^2 + (add / IPRED)^2)`, and encoded as
+  `ttr ~ lnorm(expSd_ttr) + pow(addSd_ttr, powExp_ttr)` with `powExp_ttr = -1`
+  and `addSd_ttr` in mg/dL.
 - **Unreported covariance.** Table 2 reports covariances between Vc and CL
   and between CL and Vp but not between Vc and Vp; it is set to 0. The
   resulting 3 x 3 matrix is positive definite.

@@ -308,19 +308,18 @@ Ding_2026_artemether <- function() {
     # unexplained variability, assumed to be normally distributed with a
     # zero mean and variance sigma^2, was modelled as an additive error on
     # log-transformed concentrations, which is approximately equivalent to
-    # an exponential residual error on an arithmetic scale." That
-    # additive-on-log-scale residual maps to a proportional residual in
-    # linear concentration space. The Table 2 footnote states "RUV is the
+    # an exponential residual error on an arithmetic scale."
+    # The Table 2 footnote states "RUV is the
     # residual error variance", so the tabulated number is a variance and
     # the SD is its square root -- the same convention as the sibling
     # Ding_2024_amodiaquine.R and Hoglund_2017_piperaquine.R.
-    propSd <- sqrt(0.229)
-    label("Proportional residual SD for artemether plasma concentration; SD on log scale (unitless)")
+    expSd <- sqrt(0.229)
+    label("Residual SD on the log scale, artemether plasma concentration (unitless)")
     # Ding 2026 Table 2: RUV ARM = 0.229 (variance; %RSE 3.8; SIR median
     # 0.230, 95% CI 0.198-0.265; epsilon shrinkage 14.7%)
 
-    propSd_dihydroart <- sqrt(0.262)
-    label("Proportional residual SD for dihydroartemisinin plasma concentration; SD on log scale (unitless)")
+    expSd_dihydroart <- sqrt(0.262)
+    label("Residual SD on the log scale, dihydroartemisinin plasma concentration (unitless)")
     # Ding 2026 Table 2: RUV DHA = 0.262 (variance; %RSE 4.0; SIR median
     # 0.261, 95% CI 0.226-0.306; epsilon shrinkage 14.3%)
   })
@@ -418,9 +417,8 @@ Ding_2026_artemether <- function() {
     Cc     <- 1000 * central     / vc
     Cc_dihydroart <- 1000 * central_dihydroart / vc_dihydroart
 
-    # Proportional residual error on the linear-concentration scale, the
-    # linear-space equivalent of the paper's additive-on-log-scale error.
-    Cc     ~ prop(propSd)
-    Cc_dihydroart ~ prop(propSd_dihydroart)
+    # Additive residual error on log-transformed concentrations.
+    Cc     ~ lnorm(expSd)
+    Cc_dihydroart ~ lnorm(expSd_dihydroart)
   })
 }

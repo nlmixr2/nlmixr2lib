@@ -180,8 +180,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # =========================================================================
     # Residual error. The PK residual is reported as 60% CV on the LTBS
     # (log-transform-both-sides) scale (Wagh 2021 Table 1, RUV infected
-    # column), which corresponds to a proportional residual on the linear
-    # concentration scale in rxode2 / nlmixr2. The PD residuals are
+    # column), i.e. a lognormal residual. The PD residuals are
     # additive on the log10 CFU scale (Wagh 2021 Methods 'PK/PD modeling
     # with PAE estimation': "the CFU data were log transformed by taking
     # the decadic logarithm to CFU... RUV was characterized using an
@@ -190,8 +189,8 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # alternate parameter; users can swap between the two for stochastic
     # VPC simulation of either cohort.
     # =========================================================================
-    propSd  <- 0.600
-    label("Proportional residual SD on plasma Cc; LTBS scale, infected animals (fraction)")
+    expSd   <- 0.600
+    label("Residual SD on the log scale, plasma Cc, infected animals (unitless)")
     # Wagh 2021 Table 1: RUV (infected) = 60.0% CV (RSE 8%, shrinkage 4%).
 
     addSd_log_cfu <- 0.284
@@ -291,9 +290,8 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
 
     # -----------------------------------------------------------------------
     # 9. Observations.
-    #    - Cc: plasma spectinamide 1810 concentration (mg/L), proportional
-    #          residual on the LTBS scale (Wagh 2021 Table 1, infected
-    #          animals).
+    #    - Cc: plasma spectinamide 1810 concentration (mg/L), lognormal
+    #          residual (LTBS; Wagh 2021 Table 1, infected animals).
     #    - log_cfu: log10 of bacterial count per lung (the paper's PD
     #          observation, "the CFU data were log transformed by taking
     #          the decadic logarithm"). Additive residual on the log10
@@ -303,7 +301,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     #          stochastic VPCs.
     # -----------------------------------------------------------------------
     log_cfu <- log10(bacteria)
-    Cc       ~ prop(propSd)
+    Cc       ~ lnorm(expSd)
     log_cfu  ~ add(addSd_log_cfu)
   })
 }

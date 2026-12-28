@@ -97,11 +97,11 @@ Okada_2025_rocatinlimab <- function() {
     etalkdes ~ 0.13356  # 37.8% CV
     etalka   ~ 0.16319  # 42.1% CV
 
-    # Residual error: NONMEM additive on log scale -> proportional in nlmixr2 (linear scale).
+    # Residual error: NONMEM additive on log scale.
     # Table S3 reports two additive-on-log-scale SDs (SIGMA fixed at 1; SD switched by patient/healthy):
     #   ADD ERR1 = 9.3 %CV (healthy), ADD ERR2 = 16.4 %CV (patients).
-    # Population PK target is the AD patient cohort, so the patient SD is used as the single propSd.
-    propSd <- 0.164; label("Proportional residual error for patients; ADD ERR2 from Table S3 = 16.4% CV (fraction)")
+    # Population PK target is the AD patient cohort, so the patient SD is used as the single expSd.
+    expSd <- 0.164; label("Residual SD on the log scale, patients; ADD ERR2 from Table S3 = 16.4% CV (unitless)")
   })
 
   model({
@@ -139,6 +139,6 @@ Okada_2025_rocatinlimab <- function() {
     # entered into `central` bypass it.
     f(depot) <- exp(lfdepot)
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -95,8 +95,8 @@ Hua_2015_anrukinzumab <- function() {
     etalka ~ log(1 + 0.540^2)  # Hua 2015 Table 3: CV_Ka=54.0%
 
     # Residual error -- additive on log-transformed concentrations per Hua 2015
-    # Methods, which corresponds to proportional error in nlmixr2 linear-space syntax.
-    propSd <- 0.235; label("Proportional residual error (fraction)")                                           # Hua 2015 Table 3: residual variability = 23.5%
+    # Methods.
+    expSd <- 0.235; label("Residual SD on the log scale (unitless)")                                           # Hua 2015 Table 3: residual variability = 23.5%
   })
   model({
     # SI -> US-convention unit conversion (canonical ALB is in SI g/L per the
@@ -131,6 +131,6 @@ Hua_2015_anrukinzumab <- function() {
     f(depot) <- exp(lfdepot) * (1 + e_sa_f * DIS_SASTHMA)
 
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

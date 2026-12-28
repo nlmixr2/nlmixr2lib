@@ -478,7 +478,7 @@ of drug exposure, because the loss-of-effect term was estimated in static
   equation. As printed, the growth rate is -theta_net before the lag time, so
   the count falls by about 0.3 log10 in the first 0.35 h.
 * **Broth model residual error.** The paper does not report the residual
-  error of the concentration model; `propSd` is held at zero, so the broth
+  error of the concentration model; `expSd` is held at zero, so the broth
   model simulates the typical profile only. Fusidic acid, which was stable,
   has no model of its own.
 * **Below the limit of quantification.** The fit used the M3 method for

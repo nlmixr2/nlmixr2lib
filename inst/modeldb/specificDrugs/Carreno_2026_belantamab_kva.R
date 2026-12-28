@@ -302,7 +302,7 @@ Carreno_2026_belantamab_kva <- function() {
     etallambda32 ~ 1.08 # Table S6: omega2 K32 = 1.08
     etalgnu ~ 0.584 # Table S6: omega2 GNu = 0.584
 
-    propSd <- 0.2516; label("PK proportional residual error (fraction)") # carried from Papathanasiou_2025_belantamab (Papathanasiou 2025 Table 2: sqrt(0.0633))
+    expSd <- 0.2516; label("Residual SD on the log scale, PK (unitless)") # carried from Papathanasiou_2025_belantamab (Papathanasiou 2025 Table 2: sqrt(0.0633))
   })
 
   model({
@@ -376,7 +376,7 @@ Carreno_2026_belantamab_kva <- function() {
     p_kva2 <- s_kva2 / p_total
     p_kva34 <- s_kva34 / p_total
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
     kva_grade ~ c(p_kva0, p_kva1, p_kva2)
   })
 }

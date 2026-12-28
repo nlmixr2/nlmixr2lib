@@ -10,8 +10,8 @@ Maggs_2026_fusidicAcid <- function() {
     "(CL/F x (1 - 0.756)) and a rifampicin-mediated induction step from 7",
     "days after the first dose (CL/F x (1 + 1.33)), which act together, so",
     "the net steady-state clearance is 0.57 times the Day-1 value.",
-    "Inter-individual variability on ka and CL/F; proportional residual",
-    "error on log-transformed concentrations."
+    "Inter-individual variability on ka and CL/F; additive residual",
+    "error on log-transformed concentrations (reported as proportional)."
   )
   reference <- paste(
     "Maggs C, Manning L, Yoo O, Salman S, Page-Sharp M, Aboltins C. (2026).",
@@ -159,8 +159,8 @@ Maggs_2026_fusidicAcid <- function() {
     etalka ~ 0.962361 # Table 2 'IIV in Ka' = 98.1% (shrinkage 21%); 0.981^2
     etalcl ~ 0.605284 # Table 2 'IIV in CL/F' = 77.8% (shrinkage 9%); 0.778^2
 
-    propSd <- 0.722
-    label("Proportional residual error SD (fraction)") # Table 2 'Proportional error (%)' = 72.2 (shrinkage 8%)
+    expSd <- 0.722
+    label("Residual SD on the log scale (unitless)") # Fitted to log-transformed concentrations; Table 2 'Proportional error (%)' = 72.2 (shrinkage 8%)
   })
   model({
     ka <- exp(lka + etalka)
@@ -175,6 +175,6 @@ Maggs_2026_fusidicAcid <- function() {
     d/dt(central) <- ka * depot - kel * central
 
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

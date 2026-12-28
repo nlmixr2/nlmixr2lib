@@ -9,7 +9,7 @@ Li_2020_voclosporin_0p4mgkg_day10 <- function() {
     "(Li_2020_voclosporin_0p4mgkg_day1). One of 12 independent dose- and",
     "day-specific fits comparing voclosporin and cyclosporine disposition.",
     "Deterministic typical-value model: no between-subject variability was",
-    "estimated and residual error magnitude was not reported (propSd set to 0)."
+    "estimated and residual error magnitude was not reported (expSd set to 0)."
   )
   reference <- paste(
     "Li Y, Palmisano M, Sun D, Zhou S. Pharmacokinetic Disposition Difference",
@@ -68,7 +68,7 @@ Li_2020_voclosporin_0p4mgkg_day10 <- function() {
     ltlag <- log(0.458); label("Absorption lag time (h)")                                     # Table 3, PK from Day 10: Tlag = 0.458 h
 
     # Residual error: Methods reports ln-transformed concentration data; magnitude not reported.
-    propSd <- fixed(0); label("Proportional residual error; not published (fraction)")        # Not reported in Li 2020 (mean-profile fit)
+    expSd <- fixed(0); label("Residual SD on the log scale; not published (unitless)")        # Methods: concentrations ln-transformed before modeling; magnitude not reported in Li 2020 (mean-profile fit)
   })
 
   model({
@@ -91,6 +91,6 @@ Li_2020_voclosporin_0p4mgkg_day10 <- function() {
 
     # Dose in mg and volume in L give mg/L = ug/mL; x1000 yields ng/mL.
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

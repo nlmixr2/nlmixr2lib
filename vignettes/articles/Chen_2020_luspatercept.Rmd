@@ -68,7 +68,7 @@ below collects them for review.
 | Final V1/F equation    | `9.22*(WT/70)^0.877*(ALB/44)^-0.610` | Results, "The final covariate model for V1/F" |
 | `etalcl` (IIV CL/F)    | variance `0.1325` (sqrt = 36.4%) | Table 2, "Interindividual variability of CL/F"  |
 | `etalvc` (IIV V1/F)    | variance `0.0506` (sqrt = 22.5%) | Table 2, "Interindividual variability of V1/F"  |
-| `propSd` (residual)    | `0.224`                     | Table 2, "Residual variability" (log-additive in NONMEM, 22.4%) |
+| `expSd` (residual)    | `0.224`                     | Table 2, "Residual variability" (log-additive in NONMEM, 22.4%) |
 | Mean t1/2              | ~13 days                    | Results, "The mean elimination half-life of luspatercept was ~ 13 days" |
 | Mean AUC_ss (1.0-1.75 mg/kg) | 151-264 day*ug/mL     | Results, end of "Exposure-response of efficacy" paragraph 2 |
 | AUC_ss IIV             | 38.0%                       | Results, "The IIV for AUC ss was 38.0%"             |
@@ -311,9 +311,8 @@ dplyr::left_join(published, nca_tbl, by = "treatment") |>
   by the model: race was tested as a candidate covariate in Chen 2020
   and was not retained.
 - Chen 2020 fitted log-transformed luspatercept concentrations with an
-  additive residual error model in NONMEM. This is equivalent to a
-  proportional residual error in linear (concentration) space; the
-  reported 22.4% maps directly to `propSd = 0.224` in nlmixr2.
+  additive residual error model in NONMEM. The model uses `lnorm()` with
+  the reported 22.4% as the SD on the log scale (`expSd = 0.224`).
 - IIV was reported as the square root of `omega^2` expressed as a
   percentage (the standard NONMEM exponential-IIV reporting). The
   cross-check is the AUC_ss IIV of 38.0% reported in Results: with

@@ -57,7 +57,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | IIV Vc = 15.4% CV -> omega^2 = log(1 + 0.154^2) = 0.023439 | 0.023439 | Table 4, IIV (% CV) column for Vc |
 | Cov(eta_CL, eta_Vc) | 0.0172 | Table 4 footnote ("A covariance of 0.0172 was found between CL and Vc") |
 | IIV ka = 37.9% CV -> omega^2 = log(1 + 0.379^2) = 0.134217 | 0.134217 | Table 4, IIV (% CV) column for ka |
-| `propSd` (additive on log scale ~ proportional in linear) | 0.103 | Table 4, row "Residual error" + Methods page 654 ("residual error model was additive for log-transformed observations") |
+| `expSd` (additive on log scale) | 0.103 | Table 4, row "Residual error" + Methods page 654 ("residual error model was additive for log-transformed observations") |
 
 Covariate-effect parameterization (Methods page 653, equations on page 653-654):
 
@@ -277,4 +277,4 @@ Overgaard 2019 Results page 656 reports that for a typical 85 kg T2D subject on 
 - **Dose units in the packaged model are nmol, not mg.** The model carries `units$dosing = "nmol"` so that the dimensional balance with `concentration = "nmol/L"` is exact. Convert mg doses with the molecular weight: 1 mg semaglutide = 1000 / 4113.6 umol = 243.1 nmol. The vignette dose-event tables apply the conversion explicitly via `dose_mg * 1000 / mw_semaglutide * 1000`.
 - **Body weight is treated as time-fixed at baseline.** The paper's covariate model uses baseline body weight (`covariateData[[WT]]$notes`); time-varying weight changes during the trial are not propagated into CL/Q/Vc/Vp. For long simulations where weight loss from semaglutide therapy might matter, this assumption breaks down; that scenario was not in scope for the population-PK paper.
 - **Virtual cohort weight distribution.** The 200-subject cohort uses `rnorm(mean = 81.9, sd = 15.1)` clipped to 50-130 kg, which approximates the demographics in Table 3 (mean 81.9, SD 15.1, range 51.9-121.2). The population is approximately weight-symmetric in the source; a Gaussian draw is reasonable. The T2D fraction is set to 76/353 = 21.5% (Table 3), not the marketed-population prevalence.
-- **Residual-error form mapping.** Overgaard 2019 reports an additive residual error on log-transformed concentrations. In nlmixr2 linear space this maps to a proportional model (`Cc ~ prop(propSd)`) with `propSd = 0.103`. No additive (linear-scale) component is reported.
+- **Residual-error form.** Overgaard 2019 reports an additive residual error on log-transformed concentrations, encoded as `Cc ~ lnorm(expSd)` with `expSd = 0.103`. No additive (linear-scale) component is reported.

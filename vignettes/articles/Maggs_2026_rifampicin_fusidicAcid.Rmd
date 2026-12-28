@@ -65,7 +65,7 @@ models use for allometric scaling, is not reported.
 | FA autoinhibition INT, from 24 h | -0.756 | Table 2 |
 | FA rifampicin induction rIND, from 7 days | 1.33 | Table 2 |
 | FA IIV ka / CL/F | 98.1% / 77.8% | Table 2 (100% x sqrt(variance)) |
-| FA proportional error | 72.2% | Table 2 |
+| FA log-scale residual SD | 72.2% | Table 2 |
 | Allometric exponents 0.75 (CL), 1 (V), 70 kg | fixed | Methods; Table 2 and 3 units |
 | Two step factors multiply | -- | Results: 4.09-fold Day-2 and 1.76-fold steady-state AUC ratios |
 | RIF ALAG | 0.512 h | Table 3 |
@@ -77,7 +77,7 @@ models use for allometric scaling, is not reported.
 | FA effect on CLM/F, (1 - INT) | INT = 0.392 | Table 3; Results ('decreased by nearly 40%') |
 | RIF IIV ka / CLM/F; IOV CLM/F | 110% / 30%; 71.2% | Table 3 |
 | Occasions: Day 1, Day 2, Days 7-21, Day 28 | 4 | Methods; Table S1 |
-| RIF / DesRIF proportional error | 66.0% / 35.1% | Table 3 |
+| RIF / DesRIF log-scale residual SD | 66.0% / 35.1% | Table 3 |
 
 # Virtual cohort and dosing
 
@@ -292,7 +292,7 @@ is close to it and the observed range lies inside the simulated 5th-95th
 percentile interval. Three features of the comparison push the simulated
 steady-state mean up, and none of them points to a transcription error. The
 observed mean comes from nine evaluable participants whose Cmax spans a
-34-fold range. A proportional residual error of 72% on log-transformed data,
+34-fold range. A residual SD of 0.722 on log-transformed data,
 together with 78% inter-individual variability on CL/F, gives the simulated
 maximum a long right tail that the arithmetic mean picks up (the residual
 error's lognormal mean factor alone is `exp(0.722^2 / 2) = 1.30`). And the
@@ -487,9 +487,9 @@ stopifnot(all(abs(check_tab$Simulated / check_tab$Expected - 1) < 0.01))
 * **Absorption lag.** Table 3 prints an RSE of 0% for ALAG but a bootstrap
   95% CI of 0.487-0.582 h, so it is carried as estimated, not fixed.
 * **Residual error.** Concentrations were log-transformed and the residual
-  variability is reported as a proportional error; it is encoded as
-  `prop()`, the linear-scale equivalent of an additive error on log
-  concentrations.
+  variability is reported as a proportional error; it is encoded as `lnorm()`,
+  an additive error on log concentrations.
+
 * **Text inconsistency.** The Results quote "IIV on Ka and CL/F ... 110% and
   78%" for the rifampicin model, but Table 3 has no IIV on rifampicin CL/F
   and gives 30% on metabolite CLM/F; 77.8% is the fusidic acid CL/F value of

@@ -24,8 +24,8 @@ Gong_2023_pemigatinib <- function() {
     "block (log-scale variances 0.201 and 0.191, covariance 0.129,",
     "correlation 0.659) plus independent terms on ka (1.69) and D1",
     "(0.371); IIV on Q/F and Vp/F was fixed to zero in the final model.",
-    "Residual error is additive on the log scale (approximately",
-    "proportional in linear space) at 32.3%. Concentrations are",
+    "Residual error is additive on the log scale with SD 0.323.",
+    "Concentrations are",
     "expressed in nM using the pemigatinib molecular weight of",
     "487.5 g/mol, matching the h*nM exposure units used throughout the",
     "paper's exposure-response analyses.",
@@ -347,12 +347,11 @@ Gong_2023_pemigatinib <- function() {
     # ---------------------------------------------------------------------
     # Residual error. Appendix S1 $ERROR fits the log-transformed
     # prediction with a single additive term on the log scale
-    # (IPRED = LOG(F); Y = IPRED + EPS(1)), which is equivalent to
-    # proportional error in linear space. Table 2 reports RUV as 32.3%,
+    # (IPRED = LOG(F); Y = IPRED + EPS(1)). Table 2 reports RUV as 32.3%,
     # i.e. sqrt(sigma^2); the $SIGMA initial 0.102961 -> sqrt = 0.3209
     # corroborates the same SD-scale reading used for the IIV terms.
     # ---------------------------------------------------------------------
-    propSd <- 0.323 ; label("Proportional residual SD; log-scale additive in Gong 2023 (fraction)")                   # Gong 2023 Table 2: RUV 32.3%, %RSE 3.0, 95% CI 30.4-34.1; Appendix S1 $SIGMA initial 0.102961
+    expSd <- 0.323 ; label("Residual SD on the log scale (unitless)")                   # Gong 2023 Table 2: RUV 32.3%, %RSE 3.0, 95% CI 30.4-34.1; Appendix S1 $SIGMA initial 0.102961
   })
 
   model({
@@ -409,7 +408,7 @@ Gong_2023_pemigatinib <- function() {
     #      C[nM] = A[mg] / V2[L] * 1e6 / 487.5.
     Cc <- central / vc * 1e6 / 487.5
 
-    # 7. Residual error: log-scale additive in NONMEM == proportional here.
-    Cc ~ prop(propSd)
+    # 7. Residual error: additive on the log scale.
+    Cc ~ lnorm(expSd)
   })
 }

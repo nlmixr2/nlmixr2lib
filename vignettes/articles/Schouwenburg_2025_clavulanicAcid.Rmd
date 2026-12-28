@@ -79,7 +79,7 @@ table below collects them in one place for review.
 | `e_wt_vc` | 1, fixed | Table 2 V equation `TVV * (BW/3.9)` (exponent implicit); made explicit by the same Methods sentence. |
 | `e_pna_cl` (theta_PNA) | 0.207 (RSE 24%) | Table 2, "theta_PNA" under "Covariate relationships"; bootstrap 0.211 (0.124-0.290). Retained with dOFV -14.0, P < 0.05. |
 | `etalcl` | omega^2 = 0.142129 (37.7 %CV) | Table 2, "Inter-individual variability (IIV) / Clearance (%CV)" = 37.7 (RSE 15%) [shrinkage 27%]; bootstrap 35.9 (24.5-46.0), a CV-scale interval. |
-| `propSd` | 0.778 | Table 2, "Proportional error (%)" = 77.8 (RSE 7%); bootstrap 77.5 (68.0-87.0). Methods and Table 2 footnote: log-transform both sides, log-scale additive error. |
+| `expSd` | 0.778 | Table 2, "Proportional error (%)" = 77.8 (RSE 7%); bootstrap 77.5 (68.0-87.0). Methods and Table 2 footnote: log-transform both sides, log-scale additive error. |
 | Reference weight 3.9 kg, reference PNA 55.5 d | n/a | Table 2 footnote: "Current bodyweight and postnatal age are scaled to the dataset median (3.9 kg and 55.5 days)". |
 | `CL = TVCL * (BW/3.9)^0.75 * (PNA/55.5)^theta_PNA` | n/a | Table 2, row "CLclav (L/hour)". |
 | `V = TVV * (BW/3.9)` | n/a | Table 2, row "Vclav (L)". |
@@ -776,9 +776,9 @@ to Table 2 and is validated by the gates above.
   `log(CV^2 + 1) = 0.1329` (36.5 %CV) is an equally defensible reading; the
   difference is 3% on the SD scale.
 
-- **Residual error is proportional at 77.8%.** The paper used
-  log-transform-both-sides with a log-scale additive error, which is
-  proportional error in nlmixr2's linear space. The magnitude is unusually large
+- **Residual error has a log-scale SD of 0.778.** The paper used
+  log-transform-both-sides with a log-scale additive error, encoded as
+  `lnorm(expSd)`. The magnitude is unusually large
   but the Discussion independently accounts for it: clavulanic acid is
   chemically unstable in stored samples, and a group of Dhont-cohort peak
   samples showed CWRES <= -2.5, which the authors attribute to "inaccurate

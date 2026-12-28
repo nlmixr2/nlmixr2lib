@@ -422,7 +422,7 @@ deterministic AUC0-tau = Dose/CL gate above pins the structural PK exactly.
   exponential-model variability as a %CV equal to the square root of the
   variance (the residual `variance was 0.35 (59% CV)`, and `sqrt(0.352) =
   0.593`). Each variance in `ini()` is therefore `(%CV / 100)^2`, and the PK
-  residual proportional SD is `sqrt(0.352) = 0.5933`.
+  residual SD on the log scale is `expSd = sqrt(0.352) = 0.5933`.
 * **IIV on the PT exponent (Table 3 vs Results p. 89).** Table 3 prints the
   6.61% CV interindividual variability on the row for `n` (the declining-exponent
   slope), but the Results text (p. 89) describes it as variability `in the

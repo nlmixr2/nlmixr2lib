@@ -56,10 +56,10 @@ Every parameter and equation traces back to the Kloprogge 2014 publication; the 
 | `etalcl     ~ 0.005896`         | CV  7.69%| Table 2 IIV CL (RSE 65.4%; 95% CI 1.16-47.4%) |
 | `etalvp     ~ 0.406307`         | CV 70.8% | Table 2 IIV Vp (RSE 65.3%; 95% CI 8.00-128%) |
 | `etalfdepot ~ 0.015016`         | CV 12.3% | Table 2 IIV F (RSE 77.0%; 95% CI 0.170-48.8%); IOV component (CV 21.4%) omitted -- see Errata |
-| `propSd = sqrt(0.0158)` ~= 0.126| sigma = 0.0158 (variance, log-scale) | Table 2 'Additive residual error 0.0158' (RSE 41.6%; 95% CI 0.0129-0.156) + footnote 'additive error variance will essentially be exponential on normal scale data' |
+| `expSd = sqrt(0.0158)` ~= 0.126| sigma = 0.0158 (variance, log-scale) | Table 2 'Additive residual error 0.0158' (RSE 41.6%; 95% CI 0.0129-0.156) + footnote 'additive error variance will essentially be exponential on normal scale data' |
 | First-order absorption (no lag, no transit) | -- | Results para 1: 'A first-order absorption model ... accurately described the quinine data' |
 | Two-compartment disposition (`central`, `peripheral1`) | -- | Results para 1: 'first-order absorption model followed by a two-compartment disposition model' |
-| Additive error on log-transformed concentration -> proportional in nlmixr2 linear space | -- | Methods 'modelled in their natural logarithms'; convention rule from `inst/references/parameter-names.md` |
+| Additive error on log-transformed concentration -> `lnorm()` | -- | Methods 'modelled in their natural logarithms'; convention rule from `inst/references/parameter-names.md` |
 
 # Virtual cohort
 

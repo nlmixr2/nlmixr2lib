@@ -145,11 +145,8 @@ Sidhu_1998_artemisinin <- function() {
 
     # Residual variability. The paper reports a 'essentially proportional'
     # residual error model with sigma = 47% (CV; rel. s.e. 41%), expressed
-    # in Methods as ln(C_obs) = ln(C_pred) + epsilon, which maps to a
-    # proportional residual error on the linear (mg/L = ug/L * 1000) scale
-    # in nlmixr2 (see the sibling Birgersson_2016_artemisinin.R for the
-    # same convention).
-    propSd <- 0.47 ; label("Proportional residual error (fraction)")                                       # Sidhu 1998 Table 2: sigma = 47% (rel. s.e. 41%)
+    # in Methods as ln(C_obs) = ln(C_pred) + epsilon (lognormal residual).
+    expSd <- 0.47 ; label("Residual SD on the log scale (unitless)")                                       # Sidhu 1998 Table 2: sigma = 47% (rel. s.e. 41%)
   })
 
   model({
@@ -193,6 +190,6 @@ Sidhu_1998_artemisinin <- function() {
     # units of mg/L = 1000 ug/L. The multiplicative 1000 converts to the
     # ug/L units reported in Figure 1 of the paper.
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

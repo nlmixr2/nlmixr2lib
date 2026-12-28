@@ -69,7 +69,7 @@ The same information is available programmatically via each model's
 | `e_dis_arf_cl_nonren` (fixed) | 2 | 2 | Sections 2.5 and 2.6 (1): CLNR doubled to 7.4 / 9.4 L/h in acute kidney injury |
 | `fu` (fixed) | 0.915 | 0.915 | Section 2.2.2: protein binding 8.5% |
 | `etalcl_nonren`, `etalvc`, `etalq`, `etalvp` | 0.14842 each | same | Section 2.5: 40% CV, `log(0.4^2 + 1)` |
-| `propSd` (fixed 0) | 0 | 0 | Section 2.4 (log-additive form); 2.6 (8): not used in simulations |
+| `expSd` (fixed 0) | 0 | 0 | Section 2.4 (log-additive form); 2.6 (8): not used in simulations |
 | `cl = cl_nonren + cl_renal + cl_crrt` | | | Section 2.4 (`CL = CLNR + CLCRRT`) and Section 2.5 (renal arm added for residual function) |
 | `cl_crrt = sc_crrt * QCRRT` | | | Supplementary Table 1 (QCRRT and Sc as the two fixed CRRT parameters) |
 | `cl_renal = max(0, 13.6 (CRCL/98)^0.659 - 3.7)` | | | Section 2.5: 2.5 L/h at CrCL = 30 mL/min from Nandy [6] and Cirillo [5] |
@@ -411,7 +411,7 @@ either. No value was tuned to close the gap.
   periods.
 - **Residual error** was log-additive in the fits (Section 2.4) with no
   reported magnitude and was not used in the paper's simulations; it is
-  encoded as `propSd = fixed(0)`.
+  encoded as `expSd = fixed(0)`.
 - **Unbound concentration** `Cu = 0.915 Cc` uses the 8.5% protein binding the
   paper applied (Section 2.2.2) and is the concentration compared with the MIC.
 - **Supplement text.** The supplement is a Word 97 document; Supplementary

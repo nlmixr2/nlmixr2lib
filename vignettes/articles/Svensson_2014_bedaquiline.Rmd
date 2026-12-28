@@ -80,8 +80,8 @@ collects them in one place for review.
 | `etalq` (BSV Q1)     | 0.04356 | Table 2 BSV Q1 = 21.1% CV (RSE 13.2%) |
 | `etalvc_m2` (BSV VM2)| 0.12442 | Table 2 BSV VM2 = 36.4% CV (RSE 12.3%) |
 | `etalvp_m2` (BSV VP1M2) | 0.04316 | Table 2 BSV VP1M2 = 21.0% CV (RSE 22.4%) |
-| `propSd` (BDQ residual) | 0.157 | Table 2 "Prop err BDQ = 15.7% CV" (RSE 4.4%) |
-| `propSd_m2` (M2 residual) | 0.122 | Table 2 "Prop err M2 = 12.2% CV" (RSE 5.0%) |
+| `expSd` (BDQ residual) | 0.157 | Table 2 "Prop err BDQ = 15.7% CV" (RSE 4.4%) |
+| `expSd_m2` (M2 residual) | 0.122 | Table 2 "Prop err M2 = 12.2% CV" (RSE 5.0%) |
 | Transit-absorption chain via Savic 2007 input feeding depot at rate (NN+1)/MTT, then first-order ka into central | n/a | Methods "absorption through a dynamic transit compartment model" + structural inheritance from the previously developed bedaquiline + M2 model (Svensson 2014 reference 19) |
 | Three-compartment BDQ + two-compartment M2 ODEs | n/a | Methods "three disposition compartments for bedaquiline and two for M2" |
 | Allometric scaling on CL, Q, V, VM2, VP1M2 at 70 kg | n/a | Methods "Allometric scaling was applied to CL and V" |
@@ -370,10 +370,10 @@ print(m2_auc)
 # Assumptions and deviations
 
 - **Cross-output residual correlation dropped.** Svensson 2014 Table 2
-  reports a 55% correlation between the proportional residual errors on
+  reports a 55% correlation between the log-scale residual errors on
   bedaquiline and M2 (`Prop err M2 = 55.4` is a correlation rather than a
   CV per the table's footnote). nlmixr2lib has no idiomatic encoding for
-  cross-output residual correlation, so the BDQ and M2 residual proportions
+  cross-output residual correlation, so the BDQ and M2 residual errors
   are encoded as independent.
 - **Early-sample residual weighting dropped.** Svensson 2014 Table 2
   reports a 2.19-fold weighting on the residual SD for samples taken

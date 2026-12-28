@@ -84,7 +84,7 @@ centered vs power).
 | IIV block CL/F | var 0.030, cov -0.006, var 0.022 | Table 4 `omega^2 CL / omega_F omega_CL / omega^2 F`; ListS1 `$OMEGA BLOCK(2)` line 102-104 |
 | IIV block V2/V3 | var 0.086, cov -0.017, var 0.101 | Table 4 `omega^2 V2 / omega_V2 omega_V3 / omega^2 V3`; ListS1 `$OMEGA BLOCK(2)` line 105-107 |
 | IIV ka | var 2.329 | Table 4 `omega^2 ka` |
-| `propSd` (oral residual) | 0.438 | Table 4 `theta_Res_Error_for_PO = 0.438`; ListS1 line 11 |
+| `expSd` (oral residual) | 0.438 | Table 4 `theta_Res_Error_for_PO = 0.438`; ListS1 line 11 |
 | Auto-induction ODE | `CL(t) = CLI + (CLMX - CLI) * (1 - exp(-cl_exp_kdes * t))` | Methods "Lorlatinib clearance estimation" (continuous canonical form; see Assumptions) |
 | CL covariate composite | `CLCOV = CLBALB * CLTDOSE * CLWNCL`, applied to both CLI and CLMX | NONMEM ListS1 line 38 |
 | ka covariate multiplier | `ka * (1 + e_ppi_ka * CONMED_PPI)` | NONMEM ListS1 line 14-15 (KAPPI) |
@@ -393,7 +393,7 @@ knitr::kable(
   (`theta = 0.438`) via a NONMEM `IF(ROUT.EQ.28)` branch (ListS1 line 77-81).
   Because the labelled lorlatinib route of administration is oral and the
   simulation library targets clinical q.d. tablet dosing, this file encodes
-  only the oral residual SD as `propSd = 0.438`. The IV residual SD is
+  only the oral residual SD as `expSd = 0.438`. The IV residual SD is
   documented here for reviewers examining absolute-bioavailability scenarios;
   a future model file could add a route indicator if IV simulation becomes a
   priority use case.

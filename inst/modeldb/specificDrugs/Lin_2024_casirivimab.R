@@ -188,10 +188,9 @@ Lin_2024_casirivimab <- function() {
     etalka ~ log(1 + 0.7828^2)  # 78.28 percent CV, Lin 2024 Table 2 IIV in KA narrative plus 95 percent CI midpoint 78.05 to 78.51; the printed table point estimate 72.28 lies outside its own CI and is treated as a typesetting typo
 
     # Residual variability. NONMEM "additive on log-transformed data" with
-    # estimate 23.52 corresponds to a proportional error in linear space
-    # with sigma ~= 0.2352 (Lin 2024 page 1939 narrative + Methods Eq. for
-    # ln(Y_ij) = ln(C_ij) + e_ij).
-    propSd <- 0.2352; label("Casirivimab proportional residual error (fraction)")  # Lin 2024 Table 2: residual variability 23.52
+    # estimate 23.52, i.e. SD 0.2352 on the log scale (Lin 2024 page 1939
+    # narrative + Methods Eq. for ln(Y_ij) = ln(C_ij) + e_ij).
+    expSd <- 0.2352; label("Residual SD on the log scale, casirivimab (unitless)")  # Lin 2024 Table 2: residual variability 23.52
   })
   model({
     # Pediatric switch: subjects < 6 years use the fixed allometric exponents
@@ -237,6 +236,6 @@ Lin_2024_casirivimab <- function() {
     # Concentration: dose in mg, volume in L -> mg/L (the bioanalytical assay
     # in Lin 2024 reports mg/L; LLOQ 0.156 mg/L for both mAbs).
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

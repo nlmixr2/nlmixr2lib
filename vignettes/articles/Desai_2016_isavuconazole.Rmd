@@ -88,7 +88,7 @@ nlmixr2lib units convention (time = h, concentration = mg/L).
 | omega^2 (GAM1)       | `etalgam1`          | 38.07% CV -> 0.13535  | Table 4 Variability section |
 | omega^2 (V3)         | `etalvp`            | 27.05% CV -> 0.07062  | Table 4 Variability section |
 | omega^2 (Q)          | `etalq`             | 36.46% CV -> 0.12481  | Table 4 Variability section |
-| sigma (residual)     | `propSd`            | 17.88% CV / 0.1788    | Table 4 'Residual error sigma^2 = 17.88' |
+| sigma (residual)     | `expSd`            | 17.88% CV / 0.1788    | Table 4 'Residual error sigma^2 = 17.88' |
 | Best covariate model | `cl`, `q` log-additive shifts, `vp` linear-deviation BMI | (see equation) | Best-covariate model equation on p. 3028 |
 | Weibull ka(t) form   | `ka <- kamax * (1 - exp(-(ra * tad)^gam1))` | Piotrovskij saturating-ka | Maintainer-approved interpretation; paper text names the three parameters but does not write the equation |
 

@@ -106,7 +106,7 @@ convention (`x_per_day = x_per_h * 24`, `V_L = V_mL / 1000`).
 | IIV on ka / CLOMA / VOMA | `etalka`, `etalcl`, `etalvc` | CV 0.40 / 0.20 / 0.13 | Appendix 1 Table 1A, footnote b |
 | IIV on CLIGE / ksyn | `etalcl_ige`, `etalksyn` | CV 0.25 / 0.23 | Appendix 1 Table 1A, footnote b |
 | IIV on CLcomp / Vcomp | `etalcl_complex`, `etalvc_complex` | CV 0.35 / 0.25 | Appendix 1 Table 1A, footnote b |
-| Residual error, 3 analytes | `propSd`, `propSd_totalIgE`, `propSd_freeIgE` | CV 0.17 / 0.21 / 0.22 | Appendix 1 Table 1A, footnote c |
+| Residual error, 3 analytes | `expSd`, `expSd_totalIgE`, `expSd_freeIgE` | CV 0.17 / 0.21 / 0.22 | Appendix 1 Table 1A, footnote c |
 | Depot ODE | `d/dt(depot)` | equation 1 | Appendix 1 |
 | Total omalizumab ODE | `d/dt(central)` | equation 2 | Appendix 1 |
 | Total IgE ODE | `d/dt(total_target)` | equation 3 | Appendix 1 |

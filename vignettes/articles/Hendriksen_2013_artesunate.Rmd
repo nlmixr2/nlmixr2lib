@@ -92,8 +92,8 @@ collects them in one place for review.
 | Correlation `corr(etalcl, etalvc)` | 0.497 | Table 2 (eta CL/F ARS ~ eta V/F ARS, %RSE 52.3; footnote: "correlation of random effects on CL/F and V/F") |
 | Resulting covariance `cov(etalcl, etalvc)` | 0.2640 | derived: 0.497 * sqrt(0.415 * 0.680) |
 | IIV `var(etalcl_dihydroart)` | 0.306 | Table 2 (eta CL/F DHA, %RSE 37.9) |
-| Residual `propSd` (ARS) | sqrt(0.0942) = 0.307 | Table 2 (sigma ARS = 0.0942 variance on log scale, %RSE 29.2; concentrations modeled as natural logarithms per Methods p.447) |
-| Residual `propSd_dihydroart` | sqrt(0.211) = 0.459 | Table 2 (sigma DHA = 0.211 variance on log scale, %RSE 12.5) |
+| Residual `expSd` (ARS) | sqrt(0.0942) = 0.307 | Table 2 (sigma ARS = 0.0942 variance on log scale, %RSE 29.2; concentrations modeled as natural logarithms per Methods p.447) |
+| Residual `expSd_dihydroart` | sqrt(0.211) = 0.459 | Table 2 (sigma DHA = 0.211 variance on log scale, %RSE 12.5) |
 
 # Virtual cohort
 
@@ -469,13 +469,8 @@ itself (rounding in the published estimates and the use of the band midpoint
 * **Residual-error mapping.** Hendriksen 2013 fits ARS and DHA plasma
   concentrations as natural logarithms of molar concentration with additive
   residual on the log scale; the reported `sigma_ARS = 0.0942` and `sigma_DHA =
-  0.211` are variances on that log scale. By the package's standing
-  convention, NONMEM additive-on-log-scale residual
-  maps to nlmixr2 proportional residual in linear space, with
-  `propSd = sqrt(omega^2)` (the SD on the log scale equals the CV in linear
-  space to first order). The slight bias relative to the more accurate
-  `propSd = sqrt(exp(omega^2) - 1)` mapping is < 1.5% for both species and is
-  smaller than the published Table 2 RSE on sigma.
+  0.211` are variances on that log scale. The model uses `lnorm()` for both
+  species, with `expSd = sqrt(variance)` as the SD on the log scale.
 
 * **Unit choice.** The packaged model carries dose in mg, volume in L, and
   concentration in mg/L (numerically equal to ug/mL). The paper modeled both

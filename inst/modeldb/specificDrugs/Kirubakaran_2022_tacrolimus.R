@@ -171,10 +171,10 @@ Kirubakaran_2022_tacrolimus <- function() {
     etalcl_azole ~ 0.58836   # log(0.895^2 + 1) = 0.58836; 89.5% CV with azole; Kirubakaran 2022 Table 3 BSV CL/F (with azole) (RSE 11%; shrinkage 3%)
 
     # ----- Residual error -----
-    # Log-transform-both-sides proportional residual error (Section 2.5.1 /
-    # Section 3.3.3). NONMEM "additive on log scale" maps to nlmixr2 prop()
-    # (linear-space proportional). The reported 41% CV maps to propSd = 0.41.
-    propSd <- 0.41;  label("Proportional residual error (fraction)")  # Kirubakaran 2022 Table 3 final-model proportional RUV = 41% (RSE 2%)
+    # Log-transform-both-sides residual error with one term (Section 2.5.1 /
+    # Section 3.3.3, called 'proportional' by the paper): additive on the log
+    # scale. The reported 41% CV is used as the log-scale SD 0.41.
+    expSd <- 0.41;  label("Residual SD on the log scale (unitless)")  # Kirubakaran 2022 Table 3 final-model proportional RUV = 41% (RSE 2%)
   })
 
   model({
@@ -220,6 +220,6 @@ Kirubakaran_2022_tacrolimus <- function() {
     # the bioanalytical assay output and the published concentration unit
     # (Methods 2.3, Figure 2).
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

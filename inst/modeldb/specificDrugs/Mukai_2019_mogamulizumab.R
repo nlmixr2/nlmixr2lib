@@ -109,8 +109,8 @@ Mukai_2019_mogamulizumab <- function() {
     etalvc ~ log(1 + 0.205^2)  # 20.5% CV
     etalvp ~ 0.424  # 72.7% CV
 
-    # Residual error (log-additive, equivalent to proportional on back-transform)
-    propSd <- 0.261; label("Proportional residual error SD, CV (fraction)") # Table 5, residual error
+    # Residual error: additive on log-transformed concentrations
+    expSd <- 0.261; label("Residual SD on the log scale (unitless)") # Table 5, residual error
   })
 
   model({
@@ -149,6 +149,6 @@ Mukai_2019_mogamulizumab <- function() {
 
     # Concentration (dose in mg, volume in L -> mg/L = ug/mL)
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

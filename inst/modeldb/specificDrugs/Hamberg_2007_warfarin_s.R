@@ -181,8 +181,8 @@ Hamberg_2007_warfarin_s <- function() {
     # residual magnitudes per observation. See vignette Errata for the deviation note.
     # PD: single log-additive residual on INR.
     # ============================================================
-    propSd     <- 0.301              ; label("S-warfarin proportional residual SD; Hamberg 2007 steady-state value 0.301; single-dose was 0.0908 (fraction)")    # Table 2 (estimated, RSE 9.93%)
-    propSd_INR <- 0.0325             ; label("INR proportional residual SD (fraction)")                              # Table 4 (estimated, RSE 11.2%)
+    expSd     <- 0.301              ; label("Residual SD on the log scale, S-warfarin, steady-state value; single-dose was 0.0908 (unitless)")    # Table 2 (estimated, RSE 9.93%)
+    expSd_INR <- 0.0325             ; label("Residual SD on the log scale, INR (unitless)")                              # Table 4 (estimated, RSE 11.2%)
   })
 
   model({
@@ -281,7 +281,7 @@ Hamberg_2007_warfarin_s <- function() {
     INR <- INR_BASE + inrmax * anticoag_frac_pos^lambda
 
     # ---- Residual error ----
-    Cc  ~ prop(propSd)
-    INR ~ prop(propSd_INR)
+    Cc  ~ lnorm(expSd)
+    INR ~ lnorm(expSd_INR)
   })
 }

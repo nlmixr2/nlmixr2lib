@@ -191,10 +191,10 @@ Retlich_2015_linagliptin <- function() {
     etalbmaxc ~ log(1 + 0.15^2)  # (CV 15.0%)   Table 4 row xBmax,C
 
     # ---- PK residual error (Retlich 2015 Table 4 row r_prop,phase 2a; footnote h: coded as additive on log-transformed data) ----
-    # For SD = 0.136 the additive-on-log error is approximately equivalent to a proportional CV of 13.6 % in linear space.
+    # The printed 13.6 % is used as the log-scale SD.
     # The paper reports a higher phase-2b residual SD (0.383); only the phase-1 (controlled-clinical-pharmacology) value is encoded here.
     # The phase-2b value is documented in the vignette's Assumptions section as a deviation.
-    propSd <- 0.136;  label("Proportional residual error for linagliptin plasma concentration; phase 1 value (fraction)")  # Table 4 row r_prop,phase 2a
+    expSd <- 0.136; label("Residual SD on the log scale, linagliptin plasma concentration, phase 1 value (unitless)") # Table 4 row r_prop,phase 2a
 
     # ---- PD structural parameters (Retlich 2015 Table 5) ----
     lrbase  <- log(10700);    label("Typical baseline plasma DPP-4 activity for males; BSL_male, RFU (unitless)")  # Table 5 row BSL_male
@@ -309,7 +309,7 @@ Retlich_2015_linagliptin <- function() {
     # Conversion: c_nmolL * MW_linag (g/mol) / 1000 = ng/mL
     #   1 nmol/L * MW (g/mol) = MW * 1e-9 g/L = MW ng/L = MW / 1000 ng/mL.
     Cc <- ctot_c * mw_linag / 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
 
     # ---- PD: sigmoid Emax of plasma DPP-4 activity vs total plasma linagliptin (Retlich 2015 Table 5) ----
     # Piecewise GGT effect on BSL: linear deviation below the threshold, constant +21.3 % above.

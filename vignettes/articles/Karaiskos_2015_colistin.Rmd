@@ -73,9 +73,9 @@ below collects them in one place for review.
 | `lvc_col` = log(V/fm)        | log(80.4) L     | Karaiskos 2015 Table 2 colistin column (11% RSE) |
 | `etalcl_nonrenal` (IIV CMS CL) | 0.02528 (16% CV)| Karaiskos 2015 Table 2 IIV column (37% RSE)     |
 | `etalcl_col`    (IIV col CL) | 0.40819 (71% CV)| Karaiskos 2015 Table 2 footnote b: derived as 4.52 * eta_CMS scaling factor |
-| `propSd`  (CMS prop SD)      | 0.157           | Karaiskos 2015 Table 2 CMS (6.7% RSE)            |
+| `expSd`  (CMS log-scale SD) | 0.157           | Karaiskos 2015 Table 2 CMS (6.7% RSE)            |
 | `addSd`   (CMS add SD)       | 0.159 umol/L    | Karaiskos 2015 Table 2 CMS (10% RSE)             |
-| `propSd_col` (col prop SD)   | 0.0884          | Karaiskos 2015 Table 2 colistin (13% RSE)        |
+| `expSd_col` (col log SD)    | 0.0884          | Karaiskos 2015 Table 2 colistin (13% RSE)        |
 | `addSd_col`  (col add SD)    | 0.0629 umol/L   | Karaiskos 2015 Table 2 colistin (14% RSE)        |
 | ODE: `d/dt(central)`         | n/a             | Karaiskos 2015 Figure 2 (CMS1 central)           |
 | ODE: `d/dt(peripheral1)`     | n/a             | Karaiskos 2015 Figure 2 (CMS1 peripheral); hydrolysis in peripheral at "same rate constant" per Results page 7243 |
@@ -361,7 +361,7 @@ both inter-patient variability and the residual error).
   Materials and Methods notes that "Colistimethate and colistin were
   allowed to share one component of the residual error, since both
   compounds were determined from the same sample." The packaged model
-  declares independent additive + proportional errors per output
+  declares an independent combined log-scale error per output
   (`Cc` vs. `Cc_col`); the shared component is dropped.
 * **Bioavailability defaults to F1 = 1 (current study).** Karaiskos 2015
   estimates `F_study1and2 = 0.610` and `F1_study1and2 = 0.892` for the

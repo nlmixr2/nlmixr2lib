@@ -94,7 +94,7 @@ for review:
 | IIV form | `P_i = P_POP*exp(eta_i)`, magnitude as %CV | Methods, same section |
 | `etalfdepot` / `etaltlag` / `etalka` / `etalvc` / `etalcl_met` / `etalcl_pyrazol` | 39 / 68 / 101 / 94 / 49 / 31 %CV | Table 1 "IIV" columns |
 | Residual error form | `ln(C_ij) = ln(C_pred,ij) + eps_ij` | Methods, same section |
-| `propSd` / `propSd_pyrazol` | 34% / 20% | Table 1 "Residual variability" rows |
+| `expSd` / `expSd_pyrazol` | 34% / 20% | Table 1 "Residual variability" rows |
 | Parent structure (2-cmt, 1st-order absorption + lag) | n/a | Methods, "Established pop PK model in healthy Beagle dogs" |
 | Metabolite structure (3-cmt, 1st-order elimination) | n/a | Methods, same section |
 
@@ -753,12 +753,11 @@ prediction to better than one part in a thousand.
   mean of 491.7, and the Results and Discussion text both give the value as
   491.7 / 492 ng/mL. The vignette uses 491.7.
 
-- **Residual error encoded as proportional.** The paper's residual model is
-  additive on the natural-log scale (`ln C = ln C_pred + eps`), which is
-  proportional error on the linear scale in nlmixr2, and its magnitude is
-  reported as a %CV. The %CV is carried directly as `propSd`; for these
-  magnitudes the exact log-scale SD differs by under 3%
-  (`sqrt(log(1 + 0.34^2)) = 0.331` vs 0.34).
+- **Residual error encoded as lognormal.** The paper's residual model is
+  additive on the natural-log scale (`ln C = ln C_pred + eps`), and its
+  magnitude is reported as a %CV. The %CV is carried directly as `expSd`; for
+  these magnitudes the log-scale SD from `sqrt(log(1 + CV^2))` differs by
+  under 3% (`sqrt(log(1 + 0.34^2)) = 0.331` vs 0.34).
 
 - **Omega matrix assumed diagonal.** Table 1 reports a single %CV per parameter
   and no correlations or covariances between random effects, so no off-diagonal

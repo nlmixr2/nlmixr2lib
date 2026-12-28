@@ -183,11 +183,11 @@ Zhou_2025_brentuximab <- function() {
     etalkd_mmae   ~ 1.151      # Zhou 2025 Table S2: Kd 147% CV;   omega^2 = log(1.47^2 + 1)  = 1.151
     etalalfm_mmae ~ log(1 + 0.888^2)  # Zhou 2025 Table S2: ALFM 88.8% CV
 
-    # Residual variability (LTBS in NONMEM = proportional in linear space for
-    # nlmixr2; %CV from Tables S1 and S2 is the proportional SD on the linear
-    # concentration scale).
-    propSd       <- 0.321; label("Proportional residual error on ADC Cc (fraction)")    # Zhou 2025 Table S1: 32.1% CV (0.7% RSE)
-    propSd_mmae    <- 0.375; label("Proportional residual error on MMAE Cc_mmae (fraction)") # Zhou 2025 Table S2: 37.5% CV (1.2% RSE)
+    # Residual variability: log-transform-both-sides fit in NONMEM, so the
+    # residual is lognormal; the %CV values of Tables S1 and S2 are used as the
+    # log-scale SDs.
+    expSd <- 0.321; label("Residual SD on the log scale, ADC Cc (unitless)") # Zhou 2025 Table S1: 32.1% CV (0.7% RSE)
+    expSd_mmae <- 0.375; label("Residual SD on the log scale, MMAE Cc_mmae (unitless)") # Zhou 2025 Table S2: 37.5% CV (1.2% RSE)
   })
 
   model({
@@ -268,7 +268,7 @@ Zhou_2025_brentuximab <- function() {
     Cc      <- central      / v1_adc
     Cc_mmae <- central_mmae / vc_mmae
 
-    Cc      ~ prop(propSd)
-    Cc_mmae ~ prop(propSd_mmae)
+    Cc      ~ lnorm(expSd)
+    Cc_mmae ~ lnorm(expSd_mmae)
   })
 }

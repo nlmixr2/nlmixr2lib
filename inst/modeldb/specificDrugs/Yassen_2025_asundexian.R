@@ -113,9 +113,9 @@ Yassen_2025_asundexian <- function() {
       -0.0385, -0.00496, 0.2168
     )                                                                                 # Table 4
 
-    # Residual error: NONMEM "additive on log scale" with sigma^2 = 0.0619 maps
-    # to proportional error in nlmixr2 linear space; propSd = sqrt(0.0619) ~ 0.2488.
-    propSd <- 0.2488; label("Proportional residual error (fraction)")               # Table 4
+    # Residual error: NONMEM "additive on log scale" with sigma^2 = 0.0619, so
+    # expSd = sqrt(0.0619) ~ 0.2488.
+    expSd <- 0.2488; label("Residual SD on the log scale (unitless)")               # Table 4
   })
   model({
     # Reference values for the typical participant (Table 4 footnote / section 3.2)
@@ -152,6 +152,6 @@ Yassen_2025_asundexian <- function() {
     # Concentration: dose in mg, volumes in L -> central / vc gives mg/L;
     # multiply by 1000 to express asundexian concentration in ug/L per the source paper.
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

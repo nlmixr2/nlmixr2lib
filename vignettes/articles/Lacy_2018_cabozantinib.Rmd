@@ -550,11 +550,8 @@ because they are computed directly from the in-file `ini()` coefficients.
   estimate IOV; no deviation from the published model.
 * **Residual error encoding.** Lacy 2018 Methods describes the residual
   error as "log-transformed additive" (NONMEM LTBS convention,
-  Y_log = log(C_pred) + eps with `sigma^2 = 0.118`). nlmixr2lib convention
-  is to encode LTBS as `prop(propSd)` with `propSd = sqrt(sigma^2)`
-  (consistent with Tarning 2012 artemether and the rest of the LTBS-
-  reporting models in the library). The proportional and log-normal
-  residual forms agree to within ~6% at this CV magnitude.
+  Y_log = log(C_pred) + eps with `sigma^2 = 0.118`), encoded as
+  `lnorm(expSd)` with `expSd = sqrt(sigma^2)`.
 * **Race indicator decomposition.** Lacy 2018 reports race as a four-level
   categorical (White, Black, Asian, Other) plus a "missing / not reported"
   pool (8.1% of cohort). The packaged model decomposes the four-level

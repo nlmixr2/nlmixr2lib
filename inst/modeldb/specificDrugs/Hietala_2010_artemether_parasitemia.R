@@ -245,7 +245,7 @@ Hietala_2010_artemether_parasitemia <- function() {
     # observation (the visual predictive check in Fig. 7 plots log-
     # transformed parasitemia). In nlmixr2's linear-concentration space the
     # equivalent error model is proportional with propSd = 1.38.
-    propSd_visibleParasitemia <- 1.38                                                                  ; label("Proportional residual SD for visible parasitemia; log-scale sigma (fraction)") # Hietala 2010 Table 3: sigma_PD = 138% (95% CI 125-258)
+    propSd_visibleParasitemia <- 1.38                                                                  ; label("Proportional residual SD for visible parasitemia (fraction)") # Hietala 2010 Table 3: sigma_PD = 138% (95% CI 125-258)
   })
 
   model({

@@ -111,7 +111,7 @@ naming its source. They are collected here for review.
 | `etalvc`, `etalka1`, `etalka2`, `etalvmax` | 27.1, 42.1, 27.6, 35.3 %CV | Table 1 |
 | `etalogitffo` | 0.35 (additive) | Table 1 -- see "Recovering the variability scale" |
 | `etalrbase`, `etalic50`, `etalogitimax` | 31.7, 86, 29.4 %CV | Table 2 |
-| `propSd` | 27.70% | Table 1; Results 3.2 ("additive on the log-scale ... equates to a proportional RUV on the normal scale") |
+| `expSd` | 27.70% | Table 1; Results 3.2 ("an additive error model on the log-scale") |
 | `addSd_uox` | 205 umol/24 h SD | Table 2 |
 | Absorption chain lengths (2 slow, 4 fast) | n/a | **Figure 3 only** -- absent from the text and both tables |
 | `Eff = Imax * Ceff^gamma / (Ceff^gamma + IC50^gamma)` | n/a | Figure 3 (inset equation) |

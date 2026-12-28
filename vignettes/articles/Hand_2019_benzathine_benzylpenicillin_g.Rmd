@@ -99,7 +99,7 @@ in-file comment naming its source location. They are collected here for review.
 | corr(`t1/2,abs-1`, `t1/2,abs-2`) | -1, fixed -> encoded as -0.99 | Table 3, "r (t1/2, abs-1, t1/2, abs-2)" = -1, bootstrap "fixed"; see Assumptions |
 | corr(`t1/2,abs-2`, `V`) | -0.746 | Table 3, "r (t1/2, abs-2, V)"; bootstrap -0.808 (-1.00 to -0.316) |
 | corr(`t1/2,abs-1`, `V`) | +0.746 (derived) | Forced by r = -1 above; see Assumptions |
-| `propSd` | 0.35 | Table 3, "RV (%)" = 35 (shrinkage 13%); bootstrap 34 (30-38). Additive on the natural-log scale = proportional on the linear scale |
+| `expSd` | 0.35 | Table 3, "RV (%)" = 35 (shrinkage 13%); bootstrap 34 (30-38). Additive on the natural-log scale |
 | `d/dt(depot)`, `d/dt(transit1)`, `d/dt(central)` | n/a | Figure 1: Bolus ->`k_a-1`-> Absorption ->`k_a-2`-> V ->`k_el`-> |
 | `FFM` as the size descriptor | reference 70 kg | Results: "Fat-free mass was the best size parameter for allometric scaling on V"; Table 3 column headings "per 70 kg" |
 | `BMI` >= 25 kg/m^2 threshold | 25 kg/m^2 | Results: "BMI as a categorical variable, with a threshold of >= 25 kg/m^2, resulted in the best fit" |

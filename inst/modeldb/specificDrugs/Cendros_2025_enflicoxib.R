@@ -229,15 +229,12 @@ Cendros_2025_enflicoxib <- function() {
 
     # ------------------------------------------------------------------
     # Residual error. Cendros 2025 Methods gives the residual model as
-    # ln(C_ij) = ln(C_pred,ij) + eps_ij (additive on the natural-log scale),
-    # which is proportional error on the linear concentration scale in
-    # nlmixr2, and reports its magnitude as a percent CV in the Table 1
-    # "Residual variability" rows. The CV is carried directly as the
-    # proportional SD (for these magnitudes the log-scale SD differs by
-    # <3%: sqrt(log(1 + 0.34^2)) = 0.331 and sqrt(log(1 + 0.20^2)) = 0.198).
+    # ln(C_ij) = ln(C_pred,ij) + eps_ij (additive on the natural-log scale)
+    # and reports its magnitude as a percent CV in the Table 1 "Residual
+    # variability" rows. The CV is used directly as the log-scale SD.
     # ------------------------------------------------------------------
-    propSd         <- 0.34    ; label("Proportional residual error on enflicoxib plasma concentration (fraction)")           # Cendros 2025 Table 1 (enflicoxib): Residual variability = 34%
-    propSd_pyrazol <- 0.20    ; label("Proportional residual error on pyrazol metabolite plasma concentration (fraction)")   # Cendros 2025 Table 1 (pyrazol metabolite): Residual variability = 20%
+    expSd         <- 0.34    ; label("Residual SD on the log scale, enflicoxib (unitless)")           # Cendros 2025 Table 1 (enflicoxib): Residual variability = 34%
+    expSd_pyrazol <- 0.20    ; label("Residual SD on the log scale, pyrazol metabolite (unitless)")   # Cendros 2025 Table 1 (pyrazol metabolite): Residual variability = 20%
   })
 
   model({
@@ -303,7 +300,7 @@ Cendros_2025_enflicoxib <- function() {
     Cc         <- central         / vc         * 1000
     Cc_pyrazol <- central_pyrazol / vc_pyrazol * 1000
 
-    Cc         ~ prop(propSd)
-    Cc_pyrazol ~ prop(propSd_pyrazol)
+    Cc         ~ lnorm(expSd)
+    Cc_pyrazol ~ lnorm(expSd_pyrazol)
   })
 }

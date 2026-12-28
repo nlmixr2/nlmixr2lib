@@ -21,9 +21,8 @@ Hoglund_2015_lumefantrine <- function() {
     "lopinavir/ritonavir decreases LF CL/F by 62.1 % and increases",
     "desbutyl-lumefantrine CL/F by 392 %, nevirapine decreases relative",
     "bioavailability by 24.8 %. IIV is retained on LF CL, the mean transit",
-    "time, and the relative bioavailability F. NONMEM additive residual",
-    "error on log-transformed concentrations is encoded as a proportional",
-    "residual in linear concentration space for both parent and metabolite.",
+    "time, and the relative bioavailability F. Additive residual error on",
+    "log-transformed concentrations (lognormal) for parent and metabolite.",
     sep = " "
   )
   reference <- paste(
@@ -254,19 +253,16 @@ Hoglund_2015_lumefantrine <- function() {
     # concentrations were converted into their natural logarithms ...
     # An additive residual error on log-transformed data (essentially
     # equivalent to an exponential error on normal scale data) was
-    # used." This NONMEM additive-on-log-scale residual maps to a
-    # nlmixr2 proportional residual in linear concentration space (see
-    # the matching comment in Hoglund_2018_mefloquine.R / Hoglund_2017_piperaquine.R).
-    # Table 2 reports the log-scale variance as "RUV"; the SD is
-    # sqrt(RUV), which equals the proportional CV to first order.
+    # used." Table 2 reports the log-scale variance as "RUV"; the SD is
+    # sqrt(RUV).
     #   Lumefantrine          RUV = 0.566 -> SD = sqrt(0.566) = 0.7523
     #   Desbutyl-lumefantrine RUV = 0.465 -> SD = sqrt(0.465) = 0.6819
-    propSd <- sqrt(0.566)
-    label("Proportional residual SD for lumefantrine plasma concentration; SD on log scale (unitless)")
+    expSd <- sqrt(0.566)
+    label("Residual SD on the log scale, lumefantrine (unitless)")
     # Hoglund 2015 Table 2: RUV (LF) = 0.566 (variance on log scale, RSE 7.83 %; 95 % CI 0.479-0.643; epsilon shrinkage 4.05 %)
 
-    propSd_desbutlum <- sqrt(0.465)
-    label("Proportional residual SD for desbutyl-lumefantrine plasma concentration; SD on log scale (unitless)")
+    expSd_desbutlum <- sqrt(0.465)
+    label("Residual SD on the log scale, desbutyl-lumefantrine (unitless)")
     # Hoglund 2015 Table 2: RUV (desbutyl-lumefantrine) = 0.465 (variance on log scale, RSE 13.3 %; 95 % CI 0.357-0.591; epsilon shrinkage 6.05 %)
   })
 
@@ -342,10 +338,8 @@ Hoglund_2015_lumefantrine <- function() {
     Cc            <- 1000 * central            / vc
     Cc_desbutlum  <- 1000 * central_desbutlum  / vc_desbutlum
 
-    # Proportional residual error on the linear-concentration scale
-    # (NONMEM additive-on-log-scale -> nlmixr2 proportional; see ini()
-    # comment on propSd / propSd_desbutlum).
-    Cc           ~ prop(propSd)
-    Cc_desbutlum ~ prop(propSd_desbutlum)
+    # Lognormal residual (additive on log-transformed data).
+    Cc           ~ lnorm(expSd)
+    Cc_desbutlum ~ lnorm(expSd_desbutlum)
   })
 }

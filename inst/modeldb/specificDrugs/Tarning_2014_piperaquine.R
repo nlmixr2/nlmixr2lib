@@ -281,14 +281,10 @@ Tarning_2014_piperaquine <- function() {
     # logarithms ... The random residual variability was assumed to be
     # additive, since data were modeled as natural logarithms (i.e.,
     # essentially equivalent to an exponential error model for
-    # untransformed data)'. This NONMEM additive-on-log-scale residual
-    # maps to a proportional residual in linear concentration space (see
-    # the matching comment in Hoglund_2012_piperaquine.R). Table 2 reports
-    # sigma = 30.7% (% CV); for the log-additive parameterisation this
-    # value is the SD on the log scale, which equals the proportional
-    # CV to first order.
-    propSd <- 0.307
-    label("Proportional residual SD for piperaquine plasma concentration; SD on log scale (unitless)")
+    # untransformed data)'. Table 2 reports
+    # sigma = 30.7% (% CV), used as the SD on the log scale.
+    expSd <- 0.307
+    label("Residual SD on the log scale for piperaquine plasma concentration (unitless)")
     # Tarning 2014 Table 2: sigma (% CV) = 30.7 (RSE 4.42%; 95% CI 27.8-33.5)
   })
 
@@ -371,9 +367,6 @@ Tarning_2014_piperaquine <- function() {
     # concentrations all in ng/mL).
     Cc <- 1000 * central / vc
 
-    # Proportional residual error on the linear-concentration scale
-    # (NONMEM additive-on-log-scale -> nlmixr2 proportional; see
-    # ini() comment on propSd).
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

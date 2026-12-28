@@ -65,8 +65,8 @@ Per-parameter source locations are recorded inline next to each `ini()` entry in
 | `etalcl ~ log(0.148^2 + 1)` (CL/F IIV)                              | CV 14.8 % | Table 2 (RSE 50.7 %; 95 % CI 5.68-22.7) |
 | `etalmtt ~ log(0.314^2 + 1)` (MTT IIV)                              | CV 31.4 % | Table 2 (RSE 106 %; 95 % CI 15.1-94.6) |
 | `etalfdepot ~ log(0.474^2 + 1)` (F IIV)                             | CV 47.4 % | Table 2 (RSE 18.3 %; 95 % CI 38.2-57.4) |
-| `propSd <- sqrt(0.566)` (LF residual SD on log scale)               | sqrt(0.566) | Table 2 (RUV variance = 0.566; RSE 7.83 %) |
-| `propSd_desbutlum <- sqrt(0.465)` (desbutyl-LF residual SD on log scale) | sqrt(0.465) | Table 2 (RUV variance = 0.465; RSE 13.3 %) |
+| `expSd <- sqrt(0.566)` (LF residual SD on log scale)               | sqrt(0.566) | Table 2 (RUV variance = 0.566; RSE 7.83 %) |
+| `expSd_desbutlum <- sqrt(0.465)` (desbutyl-LF residual SD on log scale) | sqrt(0.465) | Table 2 (RUV variance = 0.465; RSE 13.3 %) |
 | 2-cmt LF disposition with 1 transit cmt (ka = ktr); full LF -> desbutyl-LF molar conversion; MW_LF 528.94, MW_desbutlum 472.83 | -- | Methods + Results "lumefantrine and desbutyl-lumefantrine pharmacokinetics" |
 
 ## Artemether and dihydroartemisinin (Hoglund_2015_artemether)
@@ -91,8 +91,8 @@ Per-parameter source locations are recorded inline next to each `ini()` entry in
 | `etalmtt ~ log(0.516^2 + 1)` (MTT IIV)                              | CV 51.6 % | Table 3 (RSE 18.6 %; 95 % CI 41.1-61.6) |
 | `etalfdepot ~ log(0.586^2 + 1)` (F IIV)                             | CV 58.6 % | Table 3 (RSE 27.6 %; 95 % CI 39.9-76.6) |
 | `etalcl_dha ~ log(0.539^2 + 1)` (DHA CL/F IIV)                      | CV 53.9 % | Table 3 (RSE 31.5 %; 95 % CI 33.4-70.4) |
-| `propSd <- sqrt(0.724)` (AM residual SD on log scale)               | sqrt(0.724) | Table 3 (RUV variance = 0.724; RSE 5.60 %) |
-| `propSd_dha <- sqrt(0.707)` (DHA residual SD on log scale)          | sqrt(0.707) | Table 3 (RUV variance = 0.707; RSE 4.40 %) |
+| `expSd <- sqrt(0.724)` (AM residual SD on log scale)               | sqrt(0.724) | Table 3 (RUV variance = 0.724; RSE 5.60 %) |
+| `expSd_dha <- sqrt(0.707)` (DHA residual SD on log scale)          | sqrt(0.707) | Table 3 (RUV variance = 0.707; RSE 4.40 %) |
 | 1-cmt AM disposition with 3 transit cmts (ka = ktr); full AM -> DHA molar conversion; MW_AM 298.37, MW_DHA 284.35 | -- | Methods + Results "artemether and dihydroartemisinin pharmacokinetics" |
 | Auto-induction: CL_AM(t) = TVCL * (1 + MMAX * t^Hill / (MF50^Hill + t^Hill)) | -- | Methods (auto-induction paragraph) + Table 3 caption |
 

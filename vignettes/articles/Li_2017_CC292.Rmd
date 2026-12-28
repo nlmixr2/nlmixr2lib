@@ -56,8 +56,8 @@ beside the value in the model file):
 | `etalcl` (var of eta on log CL/F) | 0.317 | Table 2 (omega^2 CL/F) |
 | `etalvc` (var of eta on log V2/F) | 0.755 | Table 2 (omega^2 V2/F) |
 | `eta` block covariance | 0.328 | Table 2 (omega(V2/F):omega(CL/F)) |
-| `propSd_Cc_hv` (HNP residual SD) | sqrt(0.234) | Table 2 (HNP variance row) |
-| `propSd_Cc_patient` (Patients residual SD) | sqrt(0.659) | Table 2 (Patients variance row) |
+| `expSd_Cc_hv` (HNP residual SD) | sqrt(0.234) | Table 2 (HNP variance row) |
+| `expSd_Cc_patient` (Patients residual SD) | sqrt(0.659) | Table 2 (Patients variance row) |
 | 2-compartment ODE with first-order absorption + lag | -- | Methods, Population Pharmacokinetic Model Building |
 | Stratified residual (HNP vs Patients) | -- | Methods, Population Pharmacokinetic Model Building |
 | Sex linear-deviation effect form | -- | Methods, Categorical covariates equation |
@@ -332,7 +332,7 @@ knitr::kable(th_summary, digits = 2,
 
 - **Single residual error stratifier.** Li 2017 reports a single residual
   variance per study population (HNP versus Patients) rather than a
-  parameter-dependent residual structure. The `propSdEff` switch in the
+  parameter-dependent residual structure. The `expSdEff` switch in the
   model file uses the `DIS_HEALTHY` covariate to select between the two
   SDs; downstream consumers must supply `DIS_HEALTHY` for every record.
 - **Female sex effect sign.** Li 2017 Table 2 reports the magnitude
@@ -362,11 +362,6 @@ knitr::kable(th_summary, digits = 2,
   cohort reference covariates and so reproduce the deterministic
   expectation rather than an empirical mean. The Li 2017 reported
   6.6 h (QD) vs 10.4 h (BID) durations are the comparison target.
-- **Log-vs-linear residual.** The source data were ln-transformed before
-  fitting, so the residuals are reported as variance on the log scale.
-  The proportional-error parameterisation used here applies
-  `propSd = sqrt(variance)` to the linear-scale prop() form, which is the
-  small-residual linearisation of additive-on-log-scale. At the patient
-  cohort's sigma_log ~ 0.81 this approximation overstates the linear-
-  scale CV moderately; consumers preferring the exact lognormal-residual
-  form should refit with `~ lnorm()`.
+- **Log-scale residual.** The source data were ln-transformed before
+  fitting, so the residuals are reported as variances on the log scale.
+  The model applies `expSd = sqrt(variance)` in `lnorm()`.

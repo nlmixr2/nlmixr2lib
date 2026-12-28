@@ -16,7 +16,7 @@ Tarning_2008_piperaquine <- function() {
     "of 48 kg. The combined three-dose and four-dose Artekin regimens",
     "were pooled; no treatment-regimen effect was retained. Exponential",
     "IIV on all five disposition / absorption parameters. Residual error",
-    "is proportional in linear concentration space (the source paper fit",
+    "is lognormal (the source paper fit",
     "an additive error on natural-log-transformed concentrations).",
     sep = " "
   )
@@ -192,10 +192,9 @@ Tarning_2008_piperaquine <- function() {
     # before modelling; the Discussion (page 1055) clarifies that
     # "the effective random residual error model should be considered
     # multiplicative, since the modeled data was log transformed."
-    # Table 2 reports sigma = 31.4% CV, i.e. the proportional CV in
-    # linear concentration space; mapped directly to nlmixr2 propSd.
-    propSd <- 0.314
-    label("Proportional residual SD for piperaquine plasma concentration (fraction)")
+    # Table 2 reports sigma = 31.4% CV, used as the SD on the log scale.
+    expSd <- 0.314
+    label("Residual SD on the log scale, piperaquine plasma concentration (unitless)")
     # Tarning 2008 Table 2: sigma = 31.4% CV (% RSE 29)
   })
 
@@ -234,8 +233,7 @@ Tarning_2008_piperaquine <- function() {
     # concentrations reported in Methods (page 1053).
     Cc <- 1000 * central / vc
 
-    # Proportional residual error on the linear-concentration scale
-    # (see ini() comment on propSd).
-    Cc ~ prop(propSd)
+    # Additive residual error on log-transformed concentrations.
+    Cc ~ lnorm(expSd)
   })
 }

@@ -78,7 +78,7 @@ variability; see "Assumptions and deviations".
 | `lec50_lowaff` (X50,1, ppm) | -- | log(300.6) | Table 2, two-pathway 'X50,1 (ppm)' |
 | `lemax_highaff` (Ymax,2, uM) | -- | log(80.06) | Table 2, two-pathway 'Ymax,2 (uM)' |
 | `lec50_highaff` (X50,2, ppm) | -- | log(0.5938) | Table 2, two-pathway 'X50,2 (ppm)' |
-| `propSd` (placeholder) | 0.3, fixed | 0.3, fixed | NOT REPORTED in source (placeholder; see Assumptions and deviations) |
+| `expSd` (placeholder) | 0.3, fixed | 0.3, fixed | NOT REPORTED in source (placeholder; see Assumptions and deviations) |
 | Equation form | `Y = Y0 + Ymax*X/(X50+X)` | `Y = Y0 + Ymax,1*X/(X50,1+X) + Ymax,2*X/(X50,2+X)` | Methods, "Michaelis-Menten-like models" (Equations 1 and 2) |
 
 # Mechanistic structure
@@ -317,7 +317,7 @@ stopifnot(
   bootstrap 2.5th/97.5th percentiles, not an observation-level residual-error
   structure. The text notes a "roughly 5-fold range of metabolite levels among
   nonsmoking females at a given air concentration" (Results, Figure 2). The
-  packaged models carry a placeholder proportional residual `propSd <-
+  packaged models carry a placeholder log-scale residual SD `expSd <-
   fixed(0.3)` so they are nlmixr2-fit-compatible; the value is not a source
   estimate. Downstream users refitting to their own data should replace it.
 * **No IIV / between-subject variability.** The model is a pooled (typical-value)

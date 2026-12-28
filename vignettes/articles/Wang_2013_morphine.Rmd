@@ -66,7 +66,7 @@ blocks.
 | `lq`                 | `log(1.90)` L/min @ 70 kg, non-adolescent | `Output_real_ModelI_Morphine.lst` THETA TH 6 |
 | `lvc`                | `log(81.2)` L @ 70 kg, non-adolescent | `Output_real_ModelI_Morphine.lst` THETA TH 7 |
 | `lvp`                | `log(128)` L @ 70 kg | `Output_real_ModelI_Morphine.lst` THETA TH 8 |
-| `propSd`             | `0.432` (NONMEM log-transform-both-sides residual SD; equivalent to proportional in linear nlmixr2 space) | `Output_real_ModelI_Morphine.lst` THETA TH 9 |
+| `expSd`             | `0.432` (NONMEM log-transform-both-sides residual SD) | `Output_real_ModelI_Morphine.lst` THETA TH 9 |
 | `lq_adolescent`      | `log(0.500)` L/min, NOT BW-scaled | `Output_real_ModelI_Morphine.lst` THETA TH10 |
 | `lvc_adolescent`     | `log(46.0)` L @ 70 kg, BW-scaled | `Output_real_ModelI_Morphine.lst` THETA TH11 |
 | `e_age_adult_f`      | `0.88` (adult-stratum F1) | `Executable_ModelI1_Morphine.mod` `$PK` `IF (POP.EQ.3) F1 = 0.88` |
@@ -477,9 +477,8 @@ miscoded equation.
   model file's `covariateData$CHILD$notes` and `covariateData$ADOLESCENT$notes`.
 - **NONMEM log-transform-both-sides residual error.** The `.mod` `$ERROR`
   block sets `Y = LOG(F) + ERR(1) * W` with `$SIGMA EPS1 FIXED = 1` and
-  `W = THETA(9) = 0.432`. NONMEM "additive on log-scale with SIGMA fixed at
-  1" maps to proportional residual error in nlmixr2's linear space with
-  `propSd = 0.432`.
+  `W = THETA(9) = 0.432`. This is an additive error on the log scale,
+  encoded as `Cc ~ lnorm(expSd)` with `expSd = 0.432`.
 - **Real vs simulated executable.** The `Output_real_*.lst` reports an
   additional `EPS(2)` term gated by `IF (TIME.GT.1900.AND.FLAG.EQ.{1,2})`
   to handle a study-specific assay artefact after a 1900-min cutoff

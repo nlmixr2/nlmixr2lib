@@ -67,18 +67,19 @@ Every `ini()` value carries an in-file comment naming its source. Collected:
 | `lkin_il18`, `lkout_il18` | Rin 23.0 pg/mL/day, kout 0.106 1/day | Table 1, IL-18 model |
 | `lrbase_il18_pool`, `lslope_il18`, `lke0` | Pool0 499 pg/mL, Slope 0.168 mL/ug, ke0 4.36e-3 1/day | Table 1, IL-18 model |
 | `etalkout_il18`, `etalrbase_il18_pool`, `etalslope_il18` | IIV 47%, 78%, 80% | Table 1, IL-18 model |
-| `propSd_il18` | 22.3% | Table 1, IL-18 model |
+| `expSd_il18` | 22.3% | Table 1, IL-18 model |
 | `lkin_itac`, `lkout_itac` | Rin 3.07 pg/mL/day, kout 7.91e-3 1/day | Table 1, ITAC model |
 | `lrbase_itac_pool`, `lslope_itac` | Pool0 271 pg/mL, Slope 0.0599 mL/ug | Table 1, ITAC model |
 | `etalkin_itac`, `etalrbase_itac_pool` | IIV 48%, 115% | Table 1, ITAC model |
-| `propSd_itac`, `addSd_itac` | 28.3%, 51.8 pg/mL | Table 1, ITAC model |
+| `expSd_itac`, `addSd_itac` | 28.3%, 51.8 pg/mL | Table 1, ITAC model |
+| `powExp_itac` | -1 fixed | log-scale form of the combined error |
 | `lrbase_tumor_size`, `lrgrowth` | SLD0 4.75 cm, RGrowth 0.0169 cm/week | Table 1, TGI model |
 | `lkshr_drug`, `llambda_drug` | KShr,Drug 2.75e-6 L/mg/day/week, lambdaDrug 0.0609 1/week | Table 1, TGI model |
 | `lkshr_il18` | KShr,IL-18 0.00282 1/week | Table 1, TGI model |
 | `e_lmet_rgrowth`, `e_met_ge3_rbase_tumor_size` | 8.48, 0.927 (as 1 + theta) | Table 1; Results quote 0.16 vs 0.017 cm/week and 9.1 vs 4.8 cm |
 | `kshr_drug_smoke_never` | 0 fixed | Table 1; Results "set to 0 in the final model" |
 | `etalrbase_tumor_size`, `etalrgrowth`, `etalkshr_drug`, `etalkshr_il18` | IIV 62%, 93%, 124%, 181% | Table 1, TGI model |
-| `propSd_tumor_size` | 13.4% | Table 1, TGI model |
+| `expSd_tumor_size` | 13.4% | Table 1, TGI model |
 | `lhaz_base`, `e_tumor_size_rcfb_hazard` | h0 0.0306 1/week, beta 1.56 | Table 1, dropout model |
 | Pool indirect-response ODEs, `krel = kout * BioM0 / Pool0` | -- | Eq. 3 |
 | Effect compartment, `ke1 = ke0`, CE(0) = 0 | -- | Eq. 4 and Methods |
@@ -558,10 +559,13 @@ value is 1,200 / 0.233 = 5,150 `mg*day/L`.
   the percentages were instead `100 * omega`, the wide rows would change
   materially (KShr,IL-18 181%: 1.45 vs 3.28; KShr,Drug 124%: 0.93 vs 1.54).
   The paper does not say which convention its table uses.
-* **Residual error.** The data were log-transformed with additive error on the
-  log scale (proportional for PK, IL-18 and tumor size; additive plus
-  proportional for ITAC). These are encoded as proportional and combined
-  additive + proportional error on the linear scale.
+* **Residual error.** The IL-18, ITAC and tumor size data were
+  log-transformed with the error on the log scale, so IL-18 and tumor size use
+  `lnorm()`, and ITAC uses `lnorm(expSd_itac) + pow(addSd_itac, powExp_itac)`
+  with `powExp_itac = -1`, a log-scale SD of
+  `sqrt(expSd_itac^2 + (addSd_itac / itac)^2)`. The paper states no
+  transformation for the atezolizumab PK residual, which is encoded as
+  `prop(propSd)`.
 * **Cycle dose as a data column.** `AUCcycle,n = Dose_n / CL_i` reads the
   cycle dose from the column `DOSE_ATEZOLIZUMAB_MG`, which must match the
   `amt` of the dosing records. Inside the ODE right-hand side rxode2's

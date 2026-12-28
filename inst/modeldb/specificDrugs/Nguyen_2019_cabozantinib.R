@@ -314,11 +314,9 @@ Nguyen_2019_cabozantinib <- function() {
 
     # ---- Residual error ----
     # Methods: 'The residual variability was modeled using the log-transformed
-    # additive-error model.' An additive residual on log-transformed
-    # concentration is equivalent to a proportional residual in the linear
-    # concentration space nlmixr2 works in. sqrt(0.127) = 0.35637.
-    propSd <- 0.35637
-    label("Proportional residual error; sqrt of the log-scale additive variance (fraction)") # Nguyen 2019 Table 3 col 1 sigma^2 = 0.127 (90% CI 0.123, 0.131)
+    # additive-error model' (lognormal residual).
+    expSd <- 0.35637
+    label("Residual SD on the log scale (unitless)") # Nguyen 2019 Table 3 col 1 sigma^2 = 0.127 (90% CI 0.123, 0.131)
   })
 
   model({
@@ -407,6 +405,6 @@ Nguyen_2019_cabozantinib <- function() {
     # central is in mg and vc in L, giving mg/L; the factor 1000 converts to
     # ng/mL, the unit of the 0.5 ng/mL assay lower limit of quantification.
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -33,8 +33,8 @@ Perlstein_2025_risperidone_tv46000 <- function() {
     "indirect route), a larger injection volume slows the direct route, and",
     "upper-arm rather than abdominal injection raises ka1 by 33 percent.",
     "Interindividual variability is exponential on ka1, ka2 (correlated with",
-    "ka1), CL and CLMO, and the log-transformed-both-sides residual error is",
-    "proportional on each analyte. The total active moiety TAM = risperidone +",
+    "ka1), CL and CLMO, and the residual error is additive on",
+    "log-transformed concentrations for each analyte. The total active moiety TAM = risperidone +",
     "9-hydroxyrisperidone is the clinically reported quantity, and dopamine",
     "D2-receptor occupancy D2RO is derived from it with the literature Emax",
     "model the authors applied in their simulations (Emax 100 percent, kd 10.1",
@@ -337,12 +337,11 @@ Perlstein_2025_risperidone_tv46000 <- function() {
     # ------------------------- Residual error -----------------------------
     # Perlstein 2025 Methods: "The 'log-transformed, both-sides' approach was
     # applied, using an additive residual error to describe the residual
-    # variability in the data" -- an additive error on the log scale is a
-    # proportional error in linear space, and Table 3's footnote names the
-    # reported quantity "EP proportional residual error", so the printed
-    # percentages are linear-space CVs and map directly onto propSd.
-    propSd     <- 0.405;  label("Proportional residual error on risperidone plasma concentration (fraction)")            # Table 3, parent: EP = 40.5% (%RSE 2.3, shrinkage 5.8%)
-    propSd_9oh <- 0.383;  label("Proportional residual error on 9-hydroxyrisperidone plasma concentration (fraction)")   # Table 3, metabolite: EP = 38.3% (%RSE 2.0, shrinkage 2.7%)
+    # variability in the data". Table 3's footnote names the reported quantity
+    # "EP proportional residual error"; the printed percentages are used as the
+    # log-scale SDs.
+    expSd     <- 0.405;  label("Residual SD on the log scale, risperidone (unitless)")            # Table 3, parent: EP = 40.5% (%RSE 2.3, shrinkage 5.8%)
+    expSd_9oh <- 0.383;  label("Residual SD on the log scale, 9-hydroxyrisperidone (unitless)")   # Table 3, metabolite: EP = 38.3% (%RSE 2.0, shrinkage 2.7%)
 
     # ------------- Dopamine D2-receptor occupancy (D2RO) ------------------
     # Perlstein 2025 Methods, "Prediction of Individual Exposure Parameters
@@ -424,7 +423,7 @@ Perlstein_2025_risperidone_tv46000 <- function() {
     TAM  <- Cc + Cc_9oh * mw_ratio_9oh
     D2RO <- exp(lemax) * TAM / (kd + TAM)
 
-    Cc     ~ prop(propSd)
-    Cc_9oh ~ prop(propSd_9oh)
+    Cc     ~ lnorm(expSd)
+    Cc_9oh ~ lnorm(expSd_9oh)
   })
 }

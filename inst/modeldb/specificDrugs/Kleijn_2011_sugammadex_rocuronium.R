@@ -354,9 +354,8 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
 
     # ============================================================
     # Residual error (Table 4 'Residual error' rows). The paper used
-    # log-additive residual on plasma concentrations -- in nlmixr2
-    # the proportional form ~ prop(propSd) reproduces this for the
-    # CV range reported. Cc (parent / sugammadex) and Cc_roc are
+    # log-additive residual on plasma concentrations (lognormal). Cc (parent /
+    # sugammadex) and Cc_roc are
     # both total drug (free + complex; the assays did not
     # discriminate). The NMB readout uses an additive residual on
     # the T4/T1 x 100 scale; the paper reports two PD residuals,
@@ -366,8 +365,8 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     # primary use of this model is forward simulation of reversal
     # scenarios under both drugs.
     # ============================================================
-    propSd     <- 0.363;  label("Sugammadex (parent) total-plasma proportional residual SD (fraction)")          # Table 4 sug: residual error 36.3% (log-additive), shrinkage 3%
-    propSd_roc <- 0.200;  label("Rocuronium total-plasma proportional residual SD (fraction)")                   # Table 4 roc: residual error 20.0% (log-additive), shrinkage 14%
+    expSd     <- 0.363;  label("Sugammadex (parent) total-plasma residual SD on the log scale (unitless)")          # Table 4 sug: residual error 36.3% (log-additive), shrinkage 3%
+    expSd_roc <- 0.200;  label("Rocuronium total-plasma residual SD on the log scale (unitless)")                   # Table 4 roc: residual error 20.0% (log-additive), shrinkage 14%
     addSd_NMB  <- 3.24;   label("NMB T4/T1 x 100 additive residual SD; sugammadex-PD-fit residual per Table 4 (unitless)")  # Table 4 sug PD: residual error 3.24 (T4/T1 x 100 scale), shrinkage 0%; rocuronium-PD-fit residual 2.70 (Table 4) applies to the placebo subset that fitted the rocuronium spontaneous-recovery PD stage
   })
 
@@ -521,8 +520,8 @@ Kleijn_2011_sugammadex_rocuronium <- function() {
     NMB <- e0 * (1 - effect_roc^hill_i / (ec50^hill_i + effect_roc^hill_i))
 
     # Residual error.
-    Cc     ~ prop(propSd)
-    Cc_roc ~ prop(propSd_roc)
+    Cc     ~ lnorm(expSd)
+    Cc_roc ~ lnorm(expSd_roc)
     NMB    ~ add(addSd_NMB)
   })
 }

@@ -331,10 +331,12 @@ FernandezTeruel_2024_capivasertib <- function() {
 
     # --- Residual unexplained variability ----------------------------------
     # Fitted on log-transformed data with a combined proportional + additive
-    # error (Sect. 3.2); rendered here on the linear concentration scale, which
-    # is nlmixr2's `prop() + add()` form.
-    propSd <- 0.439;  label("Proportional residual error SD (fraction)")        # Fernandez-Teruel 2024 Table 3: RUV proportional CV = 43.9% (RSE 1.39%, bootstrap 95% CI 39.7-48.3)
+    # error (Sect. 3.2). The source does not print the weight function; the
+    # usual form is used, log-scale SD = sqrt(expSd^2 + addSd^2 / Cc^2), with
+    # addSd in concentration units.
+    expSd <- 0.439;  label("Residual SD on the log scale, proportional part (unitless)")  # Fernandez-Teruel 2024 Table 3: RUV proportional CV = 43.9% (RSE 1.39%, bootstrap 95% CI 39.7-48.3)
     addSd  <- 0.504;  label("Additive residual error SD (ng/mL)")               # Fernandez-Teruel 2024 Table 3: RUV additive = 0.504 ug/L (RSE 15.3%, bootstrap 95% CI 0.177-0.721); 1 ug/L = 1 ng/mL
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
   })
 
   model({
@@ -418,6 +420,6 @@ FernandezTeruel_2024_capivasertib <- function() {
     # Dose is in mg and vc in L, so central/vc is mg/L; x 1000 gives ng/mL
     # (= ug/L), the unit Fernandez-Teruel 2024 reports concentrations in.
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd) + add(addSd)
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

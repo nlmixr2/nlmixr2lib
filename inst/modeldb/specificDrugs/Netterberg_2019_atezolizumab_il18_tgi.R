@@ -194,14 +194,13 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     etalkshr_drug ~ 0.931219 # Table 1: IIV KShr,Drug 124% -> log(1 + 1.24^2)
     etalkshr_il18 ~ 1.453117 # Table 1: IIV KShr,IL-18 181% -> log(1 + 1.81^2)
 
-    # Residual error: log-transformed data with additive error on the log
-    # scale, encoded as proportional error.
+    # Residual error. The IL-18 and tumor size data were log-transformed with the
+    # residual error on the log scale (Methods, 'Model development'). The source
+    # states no transformation for the atezolizumab PK residual.
     propSd <- 0.187
     label("Proportional residual error, atezolizumab serum concentration (fraction)") # Supplementary Table S3: residual error 18.7% (RSE 6.6%)
-    propSd_il18 <- 0.223
-    label("Proportional residual error, plasma IL-18 (fraction)") # Table 1: IL-18 residual error 22.3% (RSE 2.5%)
-    propSd_tumor_size <- 0.134
-    label("Proportional residual error, tumor size SLD (fraction)") # Table 1: TGI residual error 13.4% (RSE 2.1%)
+    expSd_il18 <- 0.223; label("Residual SD on the log scale, IL-18 (unitless)") # Table 1: IL-18 residual error 22.3% (RSE 2.5%)
+    expSd_tumor_size <- 0.134; label("Residual SD on the log scale, tumor size SLD (unitless)") # Table 1: TGI residual error 13.4% (RSE 2.1%)
   })
   model({
     # Individual PK parameters
@@ -279,7 +278,7 @@ Netterberg_2019_atezolizumab_il18_tgi <- function() {
     surv_dropout <- exp(-cumhaz)
 
     Cc ~ prop(propSd)
-    il18 ~ prop(propSd_il18)
-    tumor_size ~ prop(propSd_tumor_size)
+    il18 ~ lnorm(expSd_il18)
+    tumor_size ~ lnorm(expSd_tumor_size)
   })
 }

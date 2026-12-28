@@ -151,16 +151,17 @@ Svensson_2014_bedaquiline <- function() {
     etalvc_m2   ~ log(1 + 0.364^2)  # Svensson 2014 Table 2 BSV VM2 = 36.4% CV
     etalvp_m2   ~ log(1 + 0.21^2)  # Svensson 2014 Table 2 BSV VP1M2 = 21.0% CV
 
-    # Residual error. The paper reports proportional residual errors on both
-    # bedaquiline (15.7% CV) and M2 (12.2% CV) plus a 55% correlation between
+    # Residual error: additive on log-transformed concentrations ('additive
+    # on a logarithmic scale (rendering it proportional on a normal scale)'),
+    # for both bedaquiline (15.7% CV) and M2 (12.2% CV) plus a 55% correlation between
     # the two residuals and a 2.19-fold weighting of the residual SD on
     # observations between 0 and 6 h after dose (Svensson 2014 Table 2
     # 'Weighting of samples 0-6 h = 2.19'). The cross-output residual
     # correlation and the early-sample weighting are dropped here because
     # nlmixr2lib has no idiomatic encoding for either; see vignette
     # Assumptions and deviations.
-    propSd     <- 0.157  ; label("Bedaquiline residual error; proportional SD (fraction)")  # Svensson 2014 Table 2 'Prop err BDQ = 15.7% CV' (RSE 4.4%)
-    propSd_m2  <- 0.122  ; label("M2 metabolite residual error; proportional SD (fraction)") # Svensson 2014 Table 2 'Prop err M2 = 12.2% CV' (RSE 5.0%)
+    expSd     <- 0.157  ; label("Residual SD on the log scale, bedaquiline (unitless)")  # Svensson 2014 Table 2 'Prop err BDQ = 15.7% CV' (RSE 4.4%)
+    expSd_m2  <- 0.122  ; label("Residual SD on the log scale, M2 metabolite (unitless)") # Svensson 2014 Table 2 'Prop err M2 = 12.2% CV' (RSE 5.0%)
   })
 
   model({
@@ -230,7 +231,7 @@ Svensson_2014_bedaquiline <- function() {
     Cc    <- central    / vc
     Cc_m2 <- central_m2 / vc_m2
 
-    Cc    ~ prop(propSd)
-    Cc_m2 ~ prop(propSd_m2)
+    Cc    ~ lnorm(expSd)
+    Cc_m2 ~ lnorm(expSd_m2)
   })
 }

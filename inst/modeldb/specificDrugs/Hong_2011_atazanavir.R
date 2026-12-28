@@ -121,7 +121,7 @@ Hong_2011_atazanavir <- function() {
     # require a single residual SD per output; the value below is the ATV + RTV CV%
     # (the regimen used in the recommended pediatric doses targeted by this paper). The
     # ATV-alone residual CV% (55.2%) is documented in the vignette Errata.
-    propSd                <- 0.353;  label("Proportional residual error at ATV + RTV regimen (fraction)")     # Table 4: Residual error (%CV), ATV + RTV = 35.3%
+    expSd                <- 0.353;  label("Residual SD on the log scale, ATV + RTV regimen (unitless)")     # Table 4: Residual error (%CV), ATV + RTV = 35.3%
   })
 
   model({
@@ -163,6 +163,6 @@ Hong_2011_atazanavir <- function() {
     # 2011 Methods page 5747 reports: "ATV plasma concentration was determined ... HPLC-MS/MS"
     # and Table 4 lists C_0 values in ng/mL).
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

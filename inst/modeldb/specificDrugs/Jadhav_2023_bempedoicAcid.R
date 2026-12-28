@@ -108,7 +108,7 @@ Jadhav_2023_bempedoicAcid <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (sparse PK sampling)",
-      notes = "Record-level indicator that switches the proportional residual-error magnitude: 31.9% for serial PK sampling and 54.3% for sparse PK sampling (Jadhav 2023 Table 2). Methods: 'separate log-additive residual error terms were estimated for serial and sparse sampling conditions'. Set SAMPLE_INTENSIVE = 1 on observations drawn from a rich post-dose profile (the phase 1 and several phase 2 studies in Online Resource 1) and 0 on pre-dose trough observations (the phase 3 studies).",
+      notes = "Record-level indicator that switches the log-scale residual SD: 31.9% for serial PK sampling and 54.3% for sparse PK sampling (Jadhav 2023 Table 2). Methods: 'separate log-additive residual error terms were estimated for serial and sparse sampling conditions'. Set SAMPLE_INTENSIVE = 1 on observations drawn from a rich post-dose profile (the phase 1 and several phase 2 studies in Online Resource 1) and 0 on pre-dose trough observations (the phase 3 studies).",
       source_name = "SAMPLE_INTENSIVE"
     )
   )
@@ -186,12 +186,11 @@ Jadhav_2023_bempedoicAcid <- function() {
 
     # ---- Residual error (Table 2, "Residual error, %") ----
     # Methods: "separate log-additive residual error terms were estimated for
-    # serial and sparse sampling conditions". A NONMEM log-additive residual is
-    # proportional in nlmixr2's linear space, so both magnitudes enter as prop().
+    # serial and sparse sampling conditions".
     # Table 2 footnote a: residual error values are reported as positive numbers
     # via sqrt(estimate^2).
-    propSd_Cc_intensive <- 0.319; label("Proportional residual error, serial (intensive) PK sampling (fraction)")   # Table 2: Serial PK sampling = 31.9% (%RSE 1.1; 95% CI 31.2, 32.6)
-    propSd_Cc_sparse <- 0.543; label("Proportional residual error, sparse PK sampling (fraction)")               # Table 2: Sparse PK sampling = 54.3% (%RSE 1.3; 95% CI 52.9, 55.7)
+    expSd_Cc_intensive <- 0.319; label("Residual SD on the log scale, serial (intensive) PK sampling (unitless)")   # Table 2: Serial PK sampling = 31.9% (%RSE 1.1; 95% CI 31.2, 32.6)
+    expSd_Cc_sparse <- 0.543; label("Residual SD on the log scale, sparse PK sampling (unitless)")               # Table 2: Sparse PK sampling = 54.3% (%RSE 1.3; 95% CI 52.9, 55.7)
   })
 
   model({
@@ -239,7 +238,7 @@ Jadhav_2023_bempedoicAcid <- function() {
     # Residual-error magnitude switched per observation by SAMPLE_INTENSIVE:
     #   SAMPLE_INTENSIVE = 1 -> serial (intensive) sampling, 31.9%
     #   SAMPLE_INTENSIVE = 0 -> sparse sampling,             54.3%
-    propSd <- propSd_Cc_intensive * SAMPLE_INTENSIVE + propSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
-    Cc ~ prop(propSd)
+    expSd <- expSd_Cc_intensive * SAMPLE_INTENSIVE + expSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
+    Cc ~ lnorm(expSd)
   })
 }

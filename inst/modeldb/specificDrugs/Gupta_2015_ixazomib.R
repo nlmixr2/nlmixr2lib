@@ -159,15 +159,9 @@ Gupta_2015_ixazomib <- function() {
     # ------------------------------------------------------------------
     # Residual error: additive on log-transformed concentration
     # (NONMEM $ERROR Y = LOG(F) + ERR(1); $SIGMA 0.61 was the initial
-    # value, final variance from Table 3 = 0.3). Per the NONMEM
-    # default convention, the value 0.3 in Table 3 row "Additive
-    # (Mean)" is interpreted as the variance of EPS(1) on the
-    # log-concentration scale; the corresponding SD is sqrt(0.3)
-    # which is passed to nlmixr2 `prop()` (additive-on-log maps to
-    # proportional in linear space; see the Assumptions section of the
-    # validation vignette for the variance-vs-SD reading).
-    # ------------------------------------------------------------------
-    propSd     <- sqrt(0.3); label("Proportional residual error SD; additive on log-concentration; ~CV in linear space (fraction)") # Gupta 2015 Table 3 Additive variance = 0.3 (RSE 6.1%) -> SD = sqrt(0.3) ~ 0.5477
+    # estimate). The value 0.3 in Table 3 row "Additive (Mean)" is
+    # interpreted as the variance of EPS(1) on the log scale.
+    expSd     <- sqrt(0.3); label("Residual SD on the log scale (unitless)") # Gupta 2015 Table 3 Additive variance = 0.3 (RSE 6.1%) -> SD = sqrt(0.3) ~ 0.5477
   })
 
   model({
@@ -219,10 +213,8 @@ Gupta_2015_ixazomib <- function() {
     Cc <- (central / vc) * 1000
 
     # ------------------------------------------------------------------
-    # 5. Proportional residual error. NONMEM additive-on-log-scale
-    # error (Y = LOG(F) + ERR(1)) maps to nlmixr2 prop() in linear
-    # concentration space.
-    # ------------------------------------------------------------------
-    Cc ~ prop(propSd)
+    # 5. Additive residual error on log-transformed concentration
+    # (NONMEM Y = LOG(F) + ERR(1)).
+    Cc ~ lnorm(expSd)
   })
 }

@@ -97,7 +97,7 @@ below collects them in one place.
 | BSV Vmax (80.7% CV)  | omega² = 0.50151 | Supplement Table S3 |
 | BSV Kdes (37.8% CV)  | omega² = 0.13356 | Supplement Table S3 |
 | BSV ka (42.1% CV)    | omega² = 0.16319 | Supplement Table S3 |
-| `propSd` (16.4% CV)  | 0.164 | Supplement Table S3 (ADD ERR2, patients) |
+| `expSd` (16.4% CV)  | 0.164 | Supplement Table S3 (ADD ERR2, patients) |
 | Two-compartment ODEs | n/a | Supplement §1.3 and S2 NONMEM control stream |
 | TDVM = Vmax · exp(-Kdes·t) | n/a | Supplement Equation 1 |
 | Logit-transformed F3 | n/a | Supplement Equations 2-5 |
@@ -414,7 +414,7 @@ ggplot(typ_check, aes(x = time_d, y = nl_pct)) +
   ADD ERR2 = 16.4% CV for patients. The packaged model uses the patient
   value (ADD ERR2 = 0.164) since the target indication is moderate-to-
   severe atopic dermatitis. Users simulating the healthy-volunteer
-  cohort can replace `propSd` with 0.093 manually.
+  cohort can replace `expSd` with 0.093 manually.
 * Disease-state covariate decomposition: the source NONMEM `DIS` column
   is a 4-level categorical (0 = healthy, 1 = psoriasis, 2 = UC,
   3 = AD). Only two effects survived backward elimination (psoriasis

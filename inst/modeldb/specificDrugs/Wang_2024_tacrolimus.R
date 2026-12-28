@@ -11,8 +11,7 @@ Wang_2024_tacrolimus <- function() {
     "hematocrit expressed as a volume fraction (coefficient -0.122). Apparent ",
     "central volume V/F carries no covariate. Inter-individual variability is ",
     "exponential and diagonal on CL/F and V/F. Residual error is additive on ",
-    "log-transformed concentrations, which is proportional error on the ",
-    "linear concentration scale. Wang 2024 also builds MLP, SVR, and XGBoost ",
+    "log-transformed concentrations. Wang 2024 also builds MLP, SVR, and XGBoost ",
     "machine-learning predictors on top of this model's post hoc individual ",
     "predictions; those are not ODE models and are outside the scope of this ",
     "model file."
@@ -297,9 +296,8 @@ Wang_2024_tacrolimus <- function() {
     # ----- Residual error (Wang 2024 Table 2, "Final model") -----
     # Wang 2024 Methods 2.3, equation 2: ln(Cobs) = ln(Cpred) + epsilon, i.e.
     # additive residual error on the log-transformed concentration scale.
-    # Additive-on-log is proportional error in nlmixr2's linear concentration
-    # space, so the 35.6% of Table 2 becomes propSd = 0.356.
-    propSd <- 0.356; label("Proportional residual error (fraction)")  # Wang 2024 Table 2, final model delta = 35.6%, RSE 12.0%
+    # The 35.6% of Table 2 is the log-scale SD, 0.356.
+    expSd <- 0.356; label("Residual SD on the log scale (unitless)")  # Wang 2024 Table 2, final model delta = 35.6%, RSE 12.0%
   })
 
   model({
@@ -338,6 +336,6 @@ Wang_2024_tacrolimus <- function() {
     # Doses are in mg and V/F is in L, so central / vc is mg/L. Wang 2024
     # reports concentrations in ng/mL; 1 mg/L = 1 ug/mL = 1000 ng/mL.
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

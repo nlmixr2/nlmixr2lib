@@ -97,7 +97,7 @@ table below collects them in one place for review.
 | `etaldur` | omega^2 = 0.22^2 | Table 2, "IIV in DUR" = 22% (shrinkage 14%) |
 | `etalthalf_abs` | omega^2 = 0.12^2 | Table 2, "IIV in t 1/2, abs" = 12% (shrinkage 26%) |
 | `etalrat_bolus` | omega^2 = 0.88^2 | Table 2, "IIV in RAT" = 88% (shrinkage 16%) |
-| `propSd` | 0.24 | Table 2, "RV (%)" = 24% (shrinkage 10%); Methods: additive error on log-transformed data |
+| `expSd` | 0.24 | Table 2, "RV (%)" = 24% (shrinkage 10%); Methods: additive error on log-transformed data |
 | Dual-input depot, transit, `V/F`, `k el` topology | n/a | Figure 2, "Structure of the pharmacokinetic model" |
 | Power covariate form `theta_i = theta_POP * (x_i / x_tilde)^theta_POWER` | n/a | Supplemental Information, "Population pharmacokinetic analysis" |
 | IIV reported as `100% * sqrt(variability estimate)` | n/a | Table 2, footnote b |

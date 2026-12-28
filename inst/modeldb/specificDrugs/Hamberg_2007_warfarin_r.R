@@ -77,7 +77,7 @@ Hamberg_2007_warfarin_r <- function() {
     # single-dose (0.0865, RSE 17.3%) and steady-state (0.289, RSE 8.10%). Encoded as the larger
     # (steady-state) value; see vignette Errata.
     # ============================================================
-    propSd <- 0.289                ; label("R-warfarin proportional residual SD; Hamberg 2007 steady-state value 0.289; single-dose was 0.0865 (fraction)")  # Table 3 (estimated, RSE 8.10%)
+    expSd <- 0.289; label("Residual SD on the log scale, R-warfarin steady-state value (single-dose was 0.0865) (unitless)") # Table 3 (estimated, RSE 8.10%)
   })
 
   model({
@@ -95,6 +95,6 @@ Hamberg_2007_warfarin_r <- function() {
 
     # ---- Observation ----
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

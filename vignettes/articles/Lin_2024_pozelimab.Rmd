@@ -113,7 +113,7 @@ table below collects the equation and parameter provenance in one place.
 | IIV Vp (80.37 % CV → ω² = 0.49831)                         | 80.37 %CV                                                | Table 2                          |
 | IIV ksyn (16.48 % CV → ω² = 0.02680)                       | 16.48 %CV                                                | Table 2                          |
 | IIV kint1 (21.10 % CV → ω² = 0.04356)                      | 21.10 %CV                                                | Table 2                          |
-| Residual variability — pozelimab (adults)                  | 37.22 %CV (proportional)                                 | Table 2                          |
+| Residual variability — pozelimab (adults)                  | 37.22 %CV (additive on log scale)                        | Table 2                          |
 | Residual variability — total C5 (adults)                   | 10.72 %CV (proportional)                                 | Table 2                          |
 | Drug depot ODE   `dA_d/dt = -ka·A_d`                       | (Eq. S1)                                                 | Supplemental Text 1              |
 | Drug central ODE `dC_tot/dt`                               | (Eq. S2)                                                 | Supplemental Text 1              |
@@ -504,7 +504,7 @@ published comparator and is replicated graphically above.
   which is biologically implausible.
 
 * **Adult residual variability used for all simulations.** Table 2
-  reports separate proportional residual error terms for adults vs.
+  reports separate residual error terms for adults vs.
   children with CHAPLE disease (pozelimab: 37.22 % vs 23.17 %; total C5:
   10.72 % vs 14.83 %). The model file applies the adult values as the
   canonical residual variability. Children-with-CHAPLE simulations using

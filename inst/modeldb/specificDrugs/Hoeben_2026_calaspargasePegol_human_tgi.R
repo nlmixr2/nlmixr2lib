@@ -172,10 +172,10 @@ Hoeben_2026_calaspargasePegol_human_tgi <- function() {
     etaldrug_slope ~ fixed(0.128881) # Table 1 Mice PKPD TGI: IIV SD slp = 0.359
     etalrbase_tumor ~ fixed(0.012996) # Table 1 Mice PKPD TGI: IIV SD W0 = 0.114
 
-    # Residual error. The PK model's proportional error (additive on the log
+    # Residual error. The PK model's error ("proportional", additive on the log
     # scale) is named in Methods but its magnitude is not reported, so it is
     # carried as fixed(0). The tumor-volume error is the xenograft fit's.
-    propSd <- fixed(0); label("Proportional residual error on PAA; ZERO -- not reported in the source (fraction)")
+    expSd <- fixed(0); label("Residual SD on the log scale, PAA; ZERO -- not reported in the source (unitless)")
     addSd_tumor_vol <- fixed(0.827); label("Additive residual error on tumor volume (mm^3)") # Table 1 Mice PKPD TGI: RUV1 SD additive component = 0.827
     propSd_tumor_vol <- fixed(0.437); label("Proportional residual error on tumor volume (fraction)") # Table 1 Mice PKPD TGI: RUV2 SD proportional component = 0.437
   })
@@ -222,7 +222,7 @@ Hoeben_2026_calaspargasePegol_human_tgi <- function() {
 
     tumor_vol <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
     tumor_vol ~ add(addSd_tumor_vol) + prop(propSd_tumor_vol)
   })
 }

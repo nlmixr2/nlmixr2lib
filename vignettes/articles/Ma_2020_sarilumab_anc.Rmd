@@ -71,7 +71,7 @@ The table below collects them in one place for review.
 | Q/F (L/day) | 0.156 | Xu 2019 Table 3 |
 | Vp/F (L) | 5.23 | Xu 2019 Table 3 |
 | PK IIV (CV% on Vm, CLO, Vc, Ka; block Vm/CLO r=-0.566) | 32.4 / 55.3 / 37.3 / 32.1 | Xu 2019 Table 3 |
-| PK residual error (log-scale variance → proportional) | σ² = 0.395 → propSd ≈ 0.629 | Xu 2019 Table 3 |
+| PK residual error (log-scale variance) | σ² = 0.395 → expSd ≈ 0.629 | Xu 2019 Table 3 |
 | PD structure (indirect response, stim on Kout) | Eff = Emax·C^γ/(EC50^γ+C^γ); dANC/dt = Kin − Kout·(1+Eff)·ANC | Ma 2020 Fig. 1 + methods text |
 | Baseline ANC BASE (10⁹/L) | 5.38 | Ma 2020 Table 4 |
 | Emax (unitless) | 1.50 | Ma 2020 Table 4 |

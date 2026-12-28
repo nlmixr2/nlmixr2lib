@@ -67,7 +67,7 @@ collects them for review.
 | Plasma PK | FSC | 1 (fixed) | Results / Population Plasma PK; encoded as ROUTE_IP=0 collapsing to F=1 |
 | Plasma PK | IAV-CL | 56% CV | Table III, RSE 19% (omega^2 = 0.3136 via paper's omega^2 = (CV/100)^2 convention) |
 | Plasma PK | IAV-F1 | 87% CV | Table III, RSE 18% (omega^2 = 0.7569; applied to FIP only via ROUTE_IP indicator) |
-| Plasma PK | Proportional error | 0.141 | Table III, RSE 7% (log-additive; mapped to nlmixr2 prop()) |
+| Plasma PK | Log-scale residual SD | 0.141 | Table III, RSE 7% (additive on log-transformed data; `lnorm()`) |
 | Brain physiology (fixed) | Vbv | 0.00024 L/kg | Methods, ref. 18 |
 | Brain physiology (fixed) | Vbev | 0.00656 L/kg | Methods, ref. 18 |
 | Brain physiology (fixed) | CLbv | 0.312 L/h/kg | Methods, ref. 18 (rat cerebral blood flow) |
@@ -77,7 +77,7 @@ collects them for review.
 | Receptor binding | Kd | 14.7 nM | Table V, RSE 8% |
 | Receptor binding | koff | 2.62 1/h | Table V, RSE 24% |
 | Receptor binding | kon (derived) | 0.178 nM^-1 h^-1 | koff / Kd (Methods) |
-| Residual | Brain proportional | 0.479 | Table V, RSE 6% (matches Discussion "48% residual variability for brain") |
+| Residual | Brain log-scale SD | 0.479 | Table V, RSE 6% (matches Discussion "48% residual variability for brain") |
 | Residual | D2RO additive | 0.136 | Table V, RSE 5% |
 | ODEs | central, peripheral1, brain_vascular, brain_extravascular, effect | n/a | Appendix 1 reduced model |
 | Final-model rationale | Bmax dropped from full model | n/a | Results, Hybrid Physiology-Based PK-PD Model + Discussion |

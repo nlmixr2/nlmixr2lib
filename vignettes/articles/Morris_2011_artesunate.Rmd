@@ -103,8 +103,8 @@ collects them in one place for review.
 | IIV `var(etalcl_dihydroart)` | 0.0802 | Table 2 (%RSE 24.9; 28.3 %CV) |
 | IIV `var(etalvc_dihydroart)` | 0.0790 | Table 2 (%RSE 34.7; 28.1 %CV) |
 | IIV on CL/F (AS) and F1: removed from final model | 0 (fixed) | Results, Model development ("the IIV values associated with CL/F and F1 were fixed after conclusion of covariate model building due to poor precision in omega estimates") |
-| Residual `propSd` (AS) | sqrt(0.696) = 0.834 | Table 2 (%RSE 11.6); residual error modelled as additive on the log scale per Methods ("Residual variability (RV) was modelled with an additive model for log-transformed data") |
-| Residual `propSd_dihydroart` | sqrt(0.174) = 0.417 | Table 2 (%RSE 9.94) |
+| Residual `expSd` (AS) | sqrt(0.696) = 0.834 | Table 2 (%RSE 11.6); residual error modelled as additive on the log scale per Methods ("Residual variability (RV) was modelled with an additive model for log-transformed data") |
+| Residual `expSd_dihydroart` | sqrt(0.174) = 0.417 | Table 2 (%RSE 9.94) |
 | Dose units: nmol; concentration units: nmol/L (200 mg AS = ~520,264 nmol via MW = 384.42 g/mol) | -- | Methods, Population pharmacokinetic analysis ("Prior to modelling, AS and DHA concentrations were converted from ng/mL to nmol/L values using the compounds respective molecular weights; the concentrations were then natural log-transformed. The 200 mg AS dose was similarly converted to the appropriate value in nmols") |
 
 # Virtual cohort
@@ -488,15 +488,12 @@ AUCinf ratio reproduces the 1/1.423 = 0.703 pregnancy effect exactly.
   full molar amount; `f()` splits the absorbed fraction between the
   two arms. This mirrors the source NONMEM ADVAN5 implementation
   (Methods, Base model development).
-* **NONMEM additive-on-log-scale residual error -> nlmixr2 proportional
-  error.** Morris 2011 modelled the natural-log-transformed AS and DHA
+* **Residual error.** Morris 2011 modelled the natural-log-transformed AS and DHA
   plasma concentrations with additive residual error on the log scale
   (Methods, "Residual variability (RV) was modelled with an additive
-  model for log-transformed data"). This maps to proportional residual
-  error in nlmixr2's linear space per the package convention; `propSd`
-  and `propSd_dihydroart` are the SD on the log scale (sqrt of the variances
-  in Table 2). Sibling models `Hendriksen_2013_artesunate` and
-  `Birgersson_2019_artesunate` apply the same translation.
+  model for log-transformed data"). Both outputs use `lnorm()`; `expSd`
+  and `expSd_dihydroart` are the SD on the log scale (sqrt of the variances
+  in Table 2).
 * **Molar simulation; no MW conversion at AS to DHA step.** The source
   paper modelled both AS and DHA on a molar basis (nmol dose, nmol/L
   concentration). The packaged model preserves this convention, so the

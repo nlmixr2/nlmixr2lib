@@ -62,9 +62,10 @@ Bogason_2011_daunorubicin <- function() {
     etalcl + etalvc ~ c(log(1 + 0.51^2),
                         0.65 * sqrt(log(1 + 0.51^2) * 0.89200), 0.89200)  # Bogason 2011 Table 2 (51% CV CL, 120% CV Vc, 65% correlation)
 
-    # Residual error - proportional only, applied on log-transformed concentrations
-    # (Methods: "plasma concentrations were log-transformed ... proportional error model").
-    propSd <- 0.517; label("Proportional residual error (fraction)")        # Bogason 2011 Table 2
+    # Residual error: a single term fitted to log-transformed concentrations
+    # (Methods: "plasma concentrations were log-transformed ... proportional
+    # error model"). Table 2 proportional residual error = 51.7 %.
+    expSd <- 0.517; label("Residual SD on the log scale (unitless)")        # Bogason 2011 Table 2
   })
   model({
     # Individual structural parameters.
@@ -89,6 +90,6 @@ Bogason_2011_daunorubicin <- function() {
     # paper's published nM concentrations, multiply by 1 / MW(DNR) where
     # MW(DNR) = 563.99 g/mol (i.e., 1 mg/L = 1773 nM).
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

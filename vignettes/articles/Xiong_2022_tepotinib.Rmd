@@ -92,7 +92,7 @@ categorical covariate), the same forms ESM 13 uses for the parent.
 | IIV ka, D1 | 0.653, 0.652 | Table 3 |
 | IIV F (patients / CF1 doses / healthy) | 0.283 / 0.713 / 0.188 | Table 3 |
 | IIV CLmet (patients / healthy), Vc,met, Qmet, Vp,met | 0.536 / 0.255, 0.859, 0.791, 0.248 | Table 3 |
-| `propSd`, `propSd_msc2571109a` | 0.337, 0.298 | Table 3 |
+| `expSd`, `expSd_msc2571109a` | 0.337, 0.298 | Table 3 |
 
 # Units: free base versus labelled dose
 
@@ -505,9 +505,9 @@ stopifnot(typ_table3$Cc_msc2571109a[1] == 0, met_end > 0)
 - **No correlations between etas** are reported, so the omega matrix is
   diagonal.
 - **Residual error.** The paper used an additive error on log-transformed
-  concentrations; it is encoded as the equivalent proportional error in
-  linear space, with the tabulated SDs 0.337 (tepotinib) and 0.298
-  (MSC2571109A).
+  concentrations (stated for the tepotinib model; the metabolite model
+  extends it on the same data). Both outputs use `lnorm()`, with the
+  tabulated SDs 0.337 (tepotinib) and 0.298 (MSC2571109A).
 - **Metabolite covariate forms.** ESM 13 covers only the parent. The metabolite
   covariates follow the Methods' Formula 1 (power, normalised to the
   reference participant's eGFR 97.28 and weight 72 kg) and Formula 2

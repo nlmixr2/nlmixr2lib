@@ -234,11 +234,10 @@ Press_2010_ciclosporin <- function() {
     # "log(Cij) = log(Cpred_ij) + epsilon_ij ... epsilon_ij ... mean of
     # zero and variance sigma^2". Table 4 sigma^2 = 0.07 (Variability
     # 26%, CV 10%); 95% bootstrap CI 0.06 - 0.09. Additive error on the
-    # log scale is equivalent to a proportional error on the linear
-    # scale, encoded here as Cc ~ prop(propSd) with propSd = sqrt(0.07).
+    # log scale is a lognormal residual, with expSd = sqrt(0.07).
     # ============================================================
-    propSd <- 0.2646
-    label("Proportional residual error (fraction)")
+    expSd <- 0.2646
+    label("Residual SD on the log scale (unitless)")
     # sqrt(0.07) = 0.26458; reported as Table 4 sigma^2 = 0.07
     # (Variability 26%).
   })
@@ -298,6 +297,6 @@ Press_2010_ciclosporin <- function() {
     # reporting unit and the assay's calibration unit).
     # ------------------------------------------------------------
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

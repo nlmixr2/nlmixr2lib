@@ -167,25 +167,23 @@ Knibbe_2009_morphine <- function() {
     #   Y1 = IPRE + ERR(1)        # morphine
     #   Y2 = IPRE + ERR(2)        # M3G
     #   Y3 = IPRE + ERR(3)        # M6G
-    # Per the package's NONMEM-to-nlmixr2 translation convention,
-    # NONMEM "additive on log-scale" maps to proportional residual error
-    # in nlmixr2's linear concentration space. For small SIGMA, the
-    # proportional SD equals sqrt(SIGMA). The fourth $SIGMA slot in the
+    # i.e. lognormal residuals with log-scale SD sqrt(SIGMA). The fourth
+    # $SIGMA slot in the
     # .mod (NKOD-conditional 24h additive error) is run-summary-only; the
     # `Output_real_run4.lst` $SIGMA SIG4 = 9.36E+00 corresponds to the
     # `Y_i = IPRE + ERR(i) + TEH * ERR(4)` term that is gated by an
     # NKOD/TIME>1900 indicator (see source `.mod`); it is dropped here
     # because the gate column NKOD is study-specific to the `Combined`
     # dataset and not part of the canonical-public model.
-    propSd <- sqrt(0.371)
-    label("Proportional residual SD for morphine plasma concentration (fraction)")
-    # Output_real_run4.lst FINAL SIGMA: EPS1|EPS1 = 3.71E-01; propSd = sqrt(SIGMA).
-    propSd_m3g <- sqrt(0.206)
-    label("Proportional residual SD for M3G plasma concentration (fraction)")
-    # Output_real_run4.lst FINAL SIGMA: EPS2|EPS2 = 2.06E-01; propSd = sqrt(SIGMA).
-    propSd_m6g <- sqrt(0.0967)
-    label("Proportional residual SD for M6G plasma concentration (fraction)")
-    # Output_real_run4.lst FINAL SIGMA: EPS3|EPS3 = 9.67E-02; propSd = sqrt(SIGMA).
+    expSd <- sqrt(0.371)
+    label("Residual SD on the log scale, morphine (unitless)")
+    # Output_real_run4.lst FINAL SIGMA: EPS1|EPS1 = 3.71E-01; expSd = sqrt(SIGMA).
+    expSd_m3g <- sqrt(0.206)
+    label("Residual SD on the log scale, M3G (unitless)")
+    # Output_real_run4.lst FINAL SIGMA: EPS2|EPS2 = 2.06E-01; expSd = sqrt(SIGMA).
+    expSd_m6g <- sqrt(0.0967)
+    label("Residual SD on the log scale, M6G (unitless)")
+    # Output_real_run4.lst FINAL SIGMA: EPS3|EPS3 = 9.67E-02; expSd = sqrt(SIGMA).
   })
 
   model({
@@ -258,8 +256,8 @@ Knibbe_2009_morphine <- function() {
     Cc_m3g <- central_m3g / vc_m3g
     Cc_m6g <- central_m6g / vc_m6g
 
-    Cc ~ prop(propSd)
-    Cc_m3g ~ prop(propSd_m3g)
-    Cc_m6g ~ prop(propSd_m6g)
+    Cc ~ lnorm(expSd)
+    Cc_m3g ~ lnorm(expSd_m3g)
+    Cc_m6g ~ lnorm(expSd_m6g)
   })
 }

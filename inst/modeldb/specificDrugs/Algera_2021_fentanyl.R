@@ -204,8 +204,8 @@ Algera_2021_fentanyl <- function() {
     # shared occasion variance (NONMEM SAME)
 
     # --- Residual error ---
-    propSd <- 0.15
-    label("Proportional residual error on fentanyl plasma concentration (fraction)") # Table 2: PK sigma = 0.15 (additive on log scale = proportional)
+    expSd <- 0.15
+    label("Residual SD on the log scale, fentanyl plasma concentration (unitless)") # Table 2: PK sigma = 0.15, additive residual on log-transformed concentrations
     addSd_vent <- 2.54
     label("Additive residual error on minute ventilation (L/min)") # Table 2: PD sigma = 2.54 L/min
   })
@@ -257,7 +257,7 @@ Algera_2021_fentanyl <- function() {
     vent_raw <- e0 * (1 - imax * rf)
     vent <- vent_raw * (vent_raw > 0)
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
     vent ~ add(addSd_vent)
   })
 }

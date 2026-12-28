@@ -147,7 +147,7 @@ Kovalenko_2016_dupilumab_ddmore <- function() {
     # mg/L.  Translated to nlmixr2 via the small-SD linearization
     # exp(SD1*ERR1) ~ 1 + SD1*ERR1, which is exact to within ~0.1% for SD1 of
     # the magnitude reported here.  .lst final TH 9 = 0.0377.
-    propSd   <- 0.0377   ; label("Proportional residual SD on log scale (fraction)")                      # .lst FINAL TH 9 (POPSD1)
+    propSd   <- 0.0377   ; label("Proportional residual SD; exponential term of the source (fraction)")                      # .lst FINAL TH 9 (POPSD1)
     addSd    <- fixed(0.03); label("Additive residual SD; from .ctl (mg/L)")               # .ctl $ERROR SD2 = 0.03
   })
 

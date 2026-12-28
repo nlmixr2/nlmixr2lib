@@ -125,9 +125,9 @@ trace <- tibble::tribble(
   "e_ggt_cl_sn38",   "-0.26",    "Table 2, Covariates row GGT; Equation 3, (GGT/32)^theta",
   "etalcl_sn38",     "37.9 CV%", "Table 2, IIV row CL_M; variance = log(1 + 0.379^2)",
   "etalvc_sn38",     "84.6 CV%", "Table 2, IIV row V4; variance = log(1 + 0.846^2)",
-  "propSd",          "0.427",    "Table 2, row Add ERR CMT 2 (irinotecan plasma)",
-  "propSd_sn38",     "0.247",    "Table 2, row Add ERR CMT 4 (SN-38 plasma)",
-  "propSd_Cip_sn38", "0.587",    "Table 2, row Add ERR CMT 5 (SN-38 peritoneal fluid)"
+  "expSd",          "0.427",    "Table 2, row Add ERR CMT 2 (irinotecan plasma)",
+  "expSd_sn38",     "0.247",    "Table 2, row Add ERR CMT 4 (SN-38 plasma)",
+  "expSd_Cip_sn38", "0.587",    "Table 2, row Add ERR CMT 5 (SN-38 peritoneal fluid)"
 )
 knitr::kable(trace, caption = "Provenance of every model parameter.")
 ```
@@ -464,8 +464,8 @@ round(pct, 1)
   60-100 kg, and the virtual cohort respects that.
 * **Residual error read as a log-scale SD.** Table 2 reports the three
   `Add ERR CMT` rows without a scale label. They are taken here as
-  standard deviations on the natural-log scale, i.e. proportional errors
-  in linear space, consistent with the same table reporting the two IIV
+  standard deviations on the natural-log scale (`lnorm()`), consistent with
+  the same table reporting the two IIV
   terms as CV%. If they were instead NONMEM `$SIGMA` variances, the
   corresponding SDs would be 0.653, 0.497 and 0.766. This affects only
   the width of the simulated prediction intervals, not any typical-value

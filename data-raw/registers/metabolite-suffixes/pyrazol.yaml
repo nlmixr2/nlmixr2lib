@@ -8,7 +8,7 @@ role: 'The pyrazol metabolite of enflicoxib -- the long-lived active moiety form
   four-fold the parent''s. Used as a metabolite suffix for the compartment, parameter
   and residual-SD names of parent-plus-metabolite enflicoxib popPK models (`central_pyrazol`,
   `peripheral1_pyrazol`, `peripheral2_pyrazol`, `lvc_pyrazol`, `lcl_pyrazol`, `Cc_pyrazol`,
-  `propSd_pyrazol`).'
+  `expSd_pyrazol`).'
 source_aliases:
 - alias: M
   note: '`M` / `M2` / `MP` -- the `CLM`, `VM`, `VM2`, `VMP`, `CLMP`, `CLM2` parameter-symbol

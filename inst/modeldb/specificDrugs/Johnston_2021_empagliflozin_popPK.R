@@ -240,7 +240,7 @@ Johnston_2021_empagliflozin_popPK <- function() {
     # vignette Assumptions and deviations section. No EASE-2 residual was
     # reported (EASE-2 was originally the external-eval dataset; the final
     # combined re-estimation re-used the EASE-3 residual).
-    propSd <- 0.370; label("Proportional residual error on Cc; 37.0% CV, sqrt(omega^2 = 0.128) from log-normal convention (fraction)")  # Table S2 sigma^2_EASE3 = 0.128 -> CV = sqrt(exp(0.128)-1) = 37.0%
+    propSd <- 0.370; label("Proportional residual error on Cc; 37.0% CV (fraction)")  # Table S2 sigma^2_EASE3 = 0.128 -> CV = sqrt(exp(0.128)-1) = 37.0%
   })
 
   model({

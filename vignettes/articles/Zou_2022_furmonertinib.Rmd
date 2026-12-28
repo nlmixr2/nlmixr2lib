@@ -100,8 +100,8 @@ are from Zou 2022 Table 2 "Estimate" column.
 | `etalka` variance                           | 0.161                          | Table 2 omega^2 ka, shrinkage 1.11%                      |
 | `etalcl_ast5902` variance                   | 0.0485                         | Table 2 omega^2 Clm/(F*Fm), shrinkage 3.25%              |
 | `etalvc_ast5902` variance                   | 0.0970                         | Table 2 omega^2 Vcm/(F*Fm), shrinkage 11.4%              |
-| `propSd` (parent)                           | 0.336                          | Table 2 delta_ADD_ERR = 33.6% CV                         |
-| `propSd_ast5902` (metabolite)               | 0.275                          | Table 2 delta_ADD_ERR_AST5902 = 27.5% CV                 |
+| `expSd` (parent)                           | 0.336                          | Table 2 delta_ADD_ERR = 33.6% CV                         |
+| `expSd_ast5902` (metabolite)               | 0.275                          | Table 2 delta_ADD_ERR_AST5902 = 27.5% CV                 |
 | ALP median (reference)                      | 77.2 U/L                       | Table 1 baseline demographics                             |
 | Body weight median (reference)              | 65 kg                          | Table 1 baseline demographics                             |
 | ODE `d/dt(depot)`                           | `-ka * depot`                  | Methods "Structural model building" para 1               |
@@ -555,11 +555,9 @@ knitr::kable(
 - **Residual error implementation.** Zou 2022 fit an additive residual error
   on log-transformed data; Table 2 reports each `delta` as a coefficient of
   variation (33.6% parent, 27.5% metabolite). The packaged model encodes
-  these as proportional residuals on the linear-scale plasma concentration
-  (`Cc ~ prop(propSd)` and `Cc_ast5902 ~ prop(propSd_ast5902)`), which is
-  the equivalent linear-space representation of the paper's log-scale
-  additive form for small residual SDs. For larger SDs an additive-on-log
-  or lognormal parameterisation would be a closer match.
+  these as lognormal residuals (`Cc ~ lnorm(expSd)` and
+  `Cc_ast5902 ~ lnorm(expSd_ast5902)`), with each `delta` used as the SD on
+  the log scale.
 - **Covariate coefficient fixing.** The five covariate exponents
   (`e_alp_cl_base`, `e_alp_cl_ast5902`, `e_wt_cl_ast5902`, `e_fed_f`,
   `e_fed_fm`) are encoded as `fixed()` in the packaged model. Zou 2022

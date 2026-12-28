@@ -81,7 +81,7 @@ entry. The table below collects equations and key values for review.
 | Pelevation,IL-6 | 63.4% (RSE 10%) | Table 2 |
 | Pelevation,CRP | 44.3% (RSE 20%) | Table 2 |
 | Proportional error IL-6 | 54.7% (RSE 4.7%) | Table 2 |
-| Proportional error CRP (additive on log) | 53.0% (RSE 4.1%) | Table 2 |
+| Error CRP (additive on log) | 53.0% (RSE 4.1%) | Table 2 |
 | TTE Eq. 3a `h(t) = h0 * exp(beta1 * (AGE - 54))` | h0 = 5.70e-3 / h; beta1 = 0.0754 / yr | Eq. 3a, Table 2 |
 | TTE Eq. 3b `h(t) = h0 * exp(beta2 * CE_LN_IL6(t) + beta3 * (ANC0 - 3.53))` | h0 = 3.30e-4; ke0 = 0.491 / h; beta2 = 3.13; beta3 = -1.07 | Eq. 3b, Table 2 |
 | TTE Eq. 3c `h(t) = h0 * exp(beta4 * LN_CRP(t))` | h0 = 7.61e-5; beta4 = 2.33 | Eq. 3c, Table 2 |
@@ -397,11 +397,8 @@ The following implementation choices warrant explicit documentation.
   short-horizon simulated survival probabilities.
 
 - **Biomarker observation errors.** The CRP residual error is "proportional
-  53.0%" on the log-transformed scale per the paper Methods; in this
-  rxode2 / nlmixr2 forward-simulation translation that is encoded as
-  `Cc_crp ~ prop(propSd_Cc_crp)` with `propSd_Cc_crp = 0.530`. This is
-  the standard equivalence (proportional residual on linear scale ~=
-  additive residual on log scale for small noise).
+  53.0%" on the log-transformed scale per the paper Methods, encoded as
+  `Cc_crp ~ lnorm(expSd_Cc_crp)` with `expSd_Cc_crp = 0.530`.
 
 - **NEUT canonical mapping.** Netterberg 2018 reports `ANC0,i` (the
   subject-level posterior baseline ANC from the upstream Friberg /

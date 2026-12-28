@@ -273,15 +273,15 @@ Fukae_2024_valemetostat <- function() {
     etald1     ~ 1.41    # Table 2, Omega(5,5) IIV-D1 = 1.41 [CV% = 175], RSE 23.0%
 
     # ----- Residual error (PK) -----
-    # Table 2 reports 'Log-additive' SIGMA VARIANCES; NONMEM log-additive
-    # error is proportional error in nlmixr2's linear space and the
-    # residual SD is sqrt(variance). The printed CV% are sqrt(variance)
+    # Table 2 reports 'Log-additive' SIGMA VARIANCES (additive error on
+    # log-transformed concentrations), so the log-scale SD is
+    # sqrt(variance). The printed CV% are sqrt(variance)
     # (0.328 -> 57.3%, 0.341 -> 58.4%). The J101-only unbound residual
     # (Sigma(3,3) = 0.417) and the J101 assay factor (0.671) are
     # study-specific nuisance terms and are NOT carried into this
     # forward-simulation model (see the vignette Errata).
-    propSd    <- sqrt(0.328) ; label("Proportional residual error for TOTAL valemetostat (fraction)")                         # Table 2, 'Log-additive - Total', Sigma(1,1) = 0.328 [CV% = 57.3], RSE 1.96%
-    propSd_Cu <- sqrt(0.341) ; label("Proportional residual error for UNBOUND valemetostat, standard assay (fraction)")       # Table 2, 'Log-additive - Unbound/non-J101', Sigma(2,2) = 0.341 [CV% = 58.4], RSE 2.89%
+    expSd    <- sqrt(0.328) ; label("Residual SD on the log scale, total valemetostat (unitless)")                         # Table 2, 'Log-additive - Total', Sigma(1,1) = 0.328 [CV% = 57.3], RSE 1.96%
+    expSd_Cu <- sqrt(0.341) ; label("Residual SD on the log scale, unbound valemetostat, standard assay (unitless)")       # Table 2, 'Log-additive - Unbound/non-J101', Sigma(2,2) = 0.341 [CV% = 58.4], RSE 2.89%
 
     # ==================================================================
     # PLATELET (PKPD) LAYER -- Fukae 2024 Table 2 'Structural model
@@ -446,8 +446,8 @@ Fukae_2024_valemetostat <- function() {
     Cc <- cp
     Cu <- cfree
 
-    Cc ~ prop(propSd)
-    Cu ~ prop(propSd_Cu)
+    Cc ~ lnorm(expSd)
+    Cu ~ lnorm(expSd_Cu)
     circ ~ prop(propSd_circ)
   })
 }

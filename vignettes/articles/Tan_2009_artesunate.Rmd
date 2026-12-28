@@ -102,8 +102,8 @@ collects them in one place for review.
 | IIV `var(etalvc_dihydroart)` | 0.0901 (CV 30.0%) | Table 2 (eta_V3_DHA, %RSE 36.0) |
 | No IIV on Q/F or V4/F | n/a | Results p.7 ("Fixing the variance of the random effects for Q/F and V4/F to zero had little influence on the OFV") |
 | Diagonal Omega (no IIV correlations) | n/a | Methods p.4 ("A diagonal covariance matrix was modelled, as the data did not support the implementation of a full variance-covariance matrix") |
-| Residual `propSd` (AS) | 0.375 | Table 2 (RV AS = 37.5% CV, %RSE 9.73; log-additive in source -> proportional in linear nlmixr2) |
-| Residual `propSd_dihydroart` | 0.282 | Table 2 (RV DHA = 28.2% CV, %RSE 11.2) |
+| Residual `expSd` (AS) | 0.375 | Table 2 (RV AS = 37.5% CV, %RSE 9.73; additive on log-transformed data; `lnorm()`) |
+| Residual `expSd_dihydroart` | 0.282 | Table 2 (RV DHA = 28.2% CV, %RSE 11.2) |
 
 # Virtual cohort
 
@@ -472,13 +472,9 @@ narrative checks exactly.
   C_pred,ij + eps_ij" applied to the natural-log-transformed data of
   the immediately preceding paragraph). Table 2 reports residual
   variability as %CV (37.5% AS, 28.2% DHA), with corresponding
-  log-scale variances 0.141 and 0.080. By the standing convention in
-  `inst/references/parameter-names.md`, NONMEM additive-on-log-scale
-  residual maps to nlmixr2 proportional residual in linear space, with
-  `propSd = sqrt(omega^2)` (the SD on the log scale equals the CV in
-  linear space to first order). The slight bias relative to the more
-  accurate `propSd = sqrt(exp(omega^2) - 1)` mapping is < 2% for both
-  species and is smaller than the published Table 2 RSE on sigma.
+  log-scale variances 0.141 and 0.080. The additive error on
+  log-transformed data is encoded as `lnorm()` with
+  `expSd = sqrt(sigma^2)`.
 
 * **No IIV on Q/F or V4/F.** The source paper held the IIV variances
   on the DHA inter-compartmental clearance (Q/F) and the DHA

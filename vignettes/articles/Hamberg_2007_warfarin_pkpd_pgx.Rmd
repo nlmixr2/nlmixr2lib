@@ -509,7 +509,7 @@ ggplot(fig3, aes(time_d, INR, colour = label)) +
   EC50 values per Table 4) implemented via diplotype indicators derived from
   the canonical `VKORC1_1639G_COUNT` covariate column.
 - **PK residual error** uses the larger Hamberg 2007 steady-state value
-  (S-warfarin propSd = 0.301, R-warfarin propSd = 0.289) as a single
+  (S-warfarin expSd = 0.301, R-warfarin expSd = 0.289) as a single
   constant. The original paper used two residual error magnitudes per
   enantiomer keyed off a single-dose-vs-steady-state observation indicator;
   rxode2's reserved `SS` variable refers to steady-state DOSING, not

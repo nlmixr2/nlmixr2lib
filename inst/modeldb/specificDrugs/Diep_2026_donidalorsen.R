@@ -164,13 +164,10 @@ Diep_2026_donidalorsen <- function() {
     # ---- Residual error ----
     # PK: Diep 2026 Table 1 reports sigma_logadd = 0.296 as the additive
     # component of the residual error on log-transformed plasma donidalorsen
-    # concentrations. NONMEM/Phoenix "additive on log scale" maps to a
-    # proportional residual in nlmixr2's linear space (see
-    # the library's NONMEM error-block translation:
-    # Y = LOG(F) + EPS(1) -> Cc ~ prop(propSd)).
+    # concentrations.
     # PD: Diep 2026 Table 2 reports sigma_prop = 0.159 as the proportional
     # component on linear PKK concentrations.
-    propSd  <- 0.296; label("Proportional residual error on plasma donidalorsen Cc (fraction)") # Diep 2026 Table 1 sigma_logadd = 0.296
+    expSd  <- 0.296; label("Residual SD on the log scale, plasma donidalorsen Cc (unitless)") # Diep 2026 Table 1 sigma_logadd = 0.296
     propSd_pkk <- 0.159; label("Proportional residual error on plasma prekallikrein pkk (fraction)") # Diep 2026 Table 2 sigma_prop  = 0.159
   })
 
@@ -227,7 +224,7 @@ Diep_2026_donidalorsen <- function() {
     pkk <- effect
 
     # ---- 5. Observations ----
-    Cc  ~ prop(propSd)
+    Cc  ~ lnorm(expSd)
     pkk ~ prop(propSd_pkk)
   })
 }

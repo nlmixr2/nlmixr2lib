@@ -465,15 +465,14 @@ Chotsiri_2019_lumefantrine <- function() {
     # (supplementary methods: 'Residual unexplained variability was
     # modelled as an additive error on the log-transformed observed
     # concentrations (equivalent to an exponential error on an arithmetic
-    # scale)'), which maps to proportional error in nlmixr2's linear
-    # concentration space. Table 2's footnote defines the tabulated
+    # scale)'). Table 2's footnote defines the tabulated
     # quantity as 'sigma, residual error VARIANCE of lumefantrine
     # concentrations', so the reported 0.339 is squared units and the
     # log-scale SD is sqrt(0.339) = 0.582237. See vignette Errata: the
     # sibling Kloprogge 2018 reports a numerically similar sigma = 0.323
     # that its own footnote calls an 'additive residual error on log
     # scale' (i.e. an SD), so the two papers' conventions differ.
-    propSd <- 0.582237 ; label("Proportional residual SD on the linear concentration scale; = additive SD on the log scale (fraction)") # Chotsiri 2019 Table 2: sigma = 0.339 (RSE 5.20; bootstrap median 0.339, 95% CI 0.265-0.426), reported as a VARIANCE -> SD = sqrt(0.339)
+    expSd <- 0.582237 ; label("Residual SD on the log scale (unitless)") # Chotsiri 2019 Table 2: sigma = 0.339 (RSE 5.20; bootstrap median 0.339, 95% CI 0.265-0.426), reported as a VARIANCE -> SD = sqrt(0.339)
 
     # Placeholder additive residual on the survivor-function output. The
     # source model is an interval-censored time-to-event likelihood, not
@@ -576,11 +575,10 @@ Chotsiri_2019_lumefantrine <- function() {
     cumhaz(0)    <- 0
     sur          <- exp(-cumhaz)
 
-    # Proportional residual error on the linear concentration scale
-    # (NONMEM additive-on-log-scale maps to proportional here) plus the
+    # Additive residual error on log-transformed concentrations, plus the
     # placeholder residual that exposes the survivor function as a second
     # endpoint (see ini()).
-    Cc  ~ prop(propSd)
+    Cc  ~ lnorm(expSd)
     sur ~ add(addSd)
   })
 }

@@ -101,7 +101,7 @@ Samtani_2012_doripenem_cvvhdf <- function() {
 
     # Residual error: 'additive error model with log-transformed data'
     # (Section 2.4); magnitude not reported and 'found to be insignificant'.
-    propSd <- fixed(0); label("Proportional (log-additive) residual SD; not reported (fraction)") # Section 2.4 (form); Sections 2.5 and 2.6 (8): residual variability not introduced in simulations
+    expSd <- fixed(0); label("Residual SD on the log scale, not reported (unitless)") # Section 2.4 (form); Sections 2.5 and 2.6 (8): residual variability not introduced in simulations
   })
 
   model({
@@ -124,6 +124,6 @@ Samtani_2012_doripenem_cvvhdf <- function() {
     Cc <- central / vc
     # Unbound plasma doripenem, the concentration compared with the MIC.
     Cu <- fu * Cc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

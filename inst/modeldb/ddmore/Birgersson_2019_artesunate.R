@@ -117,16 +117,11 @@ Birgersson_2019_artesunate <- function() {
 
     # Residual error. The source $ERROR block evaluates the M3 BQL
     # likelihood on the log-transformed observation: when not BQL,
-    # Y = log(IPRED) + ERR(i), i.e., additive on the log scale. By the
-    # package's NONMEM-to-nlmixr2 translation convention, NONMEM
-    # additive-on-log-scale residual error maps to proportional residual
-    # error in nlmixr2's linear space. The propSd value is the SD on log
-    # scale, sqrt(variance). The M3 likelihood for BQL data is not
-    # reproduced here -- the nlmixr2lib model is intended for
-    # forward-simulation / typical-value use, where the BQL handling does
-    # not affect the trajectory.
-    propSd     <- sqrt(0.892) ; label("Proportional residual SD for artesunate plasma concentration; SD on log scale (unitless)")  # Executable_run1.mod $SIGMA(1,1) (RUV_ARS) = 0.892 (variance); SD = sqrt(0.892) ~= 0.945
-    propSd_dihydroart <- sqrt(0.66)  ; label("Proportional residual SD for dihydroartemisinin plasma concentration; SD on log scale (unitless)")  # Executable_run1.mod $SIGMA(2,2) (RUV_DHA) = 0.66 (variance); SD = sqrt(0.66) ~= 0.812
+    # Y = log(IPRED) + ERR(i), i.e. additive on the log scale (lognormal
+    # residual). Each expSd is the SD on the log scale, sqrt of the $SIGMA
+    # variance.
+    expSd     <- sqrt(0.892) ; label("Residual SD on the log scale, artesunate plasma concentration (unitless)")  # Executable_run1.mod $SIGMA(1,1) (RUV_ARS) = 0.892 (variance); SD = sqrt(0.892) ~= 0.945
+    expSd_dihydroart <- sqrt(0.66)  ; label("Residual SD on the log scale, dihydroartemisinin plasma concentration (unitless)")  # Executable_run1.mod $SIGMA(2,2) (RUV_DHA) = 0.66 (variance); SD = sqrt(0.66) ~= 0.812
   })
 
   model({
@@ -184,9 +179,8 @@ Birgersson_2019_artesunate <- function() {
     Cc     <- central     / vc
     Cc_dihydroart <- central_dihydroart / vc_dihydroart
 
-    # Residual error. NONMEM "additive on log scale" maps to proportional
-    # error in linear space (the package's NONMEM-to-nlmixr2 translation convention).
-    Cc     ~ prop(propSd)
-    Cc_dihydroart ~ prop(propSd_dihydroart)
+    # Residual error: additive on the log scale in the source (lognormal).
+    Cc     ~ lnorm(expSd)
+    Cc_dihydroart ~ lnorm(expSd_dihydroart)
   })
 }

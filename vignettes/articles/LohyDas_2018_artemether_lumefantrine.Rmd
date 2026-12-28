@@ -86,7 +86,7 @@ knitr::kable(
     "etalvc", "BSV Vc 48.7% CV -> var 0.2372", "Table 2 BSV column (%RSE 56.8); footnote a scale",
     "etaiov_fdepot_*", "BOV F 144% CV -> var 2.0736", "Table 2 BOV column, footnote b (%RSE 19.7)",
     "etaiov_mtt_*", "BOV MTT 46.0% CV -> var 0.2116", "Table 2 BOV column, footnote b (%RSE 43.6)",
-    "propSd", "RUV 48.7% -> 0.487", "Table 2, row 'RUV (%)' (%RSE 4.82); Methods: additive on the log scale"
+    "expSd", "RUV 48.7% -> 0.487", "Table 2, row 'RUV (%)' (%RSE 4.82); Methods: additive on the log scale"
   ),
   caption = "Source trace for LohyDas_2018_lumefantrine."
 )
@@ -111,7 +111,7 @@ knitr::kable(
     "etalcl / etalvc", "BSV 27.9% / 20.5% CV -> var 0.0778 / 0.0420", "Table 2 BSV column (%RSE 44.1 / 43.1)",
     "etalcl_dihydroart / etalvc_dihydroart", "BSV 20.7% / 40.5% CV -> var 0.0428 / 0.1640", "Table 2 BSV column (%RSE 50.2 / 48.9)",
     "etaiov_fdepot_* / etaiov_mtt_*", "BOV 48.2% / 53.2% CV -> var 0.2323 / 0.2830", "Table 2 BOV column, footnote b",
-    "propSd / propSd_dihydroart", "RUV 98.4% / 113% -> 0.984 / 1.13", "Table 2 'RUV (%)' rows (%RSE 5.54 / 6.01)"
+    "expSd / expSd_dihydroart", "RUV 98.4% / 113% -> 0.984 / 1.13", "Table 2 'RUV (%)' rows (%RSE 5.54 / 6.01)"
   ),
   caption = "Source trace for LohyDas_2018_artemether."
 )

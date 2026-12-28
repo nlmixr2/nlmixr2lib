@@ -95,8 +95,8 @@ Hu_2014_bapineuzumab <- function() {
     # approach for all model runs"; Methods Eq. for residual error is
     # Y_ij = C_ij * exp(e_ij) with e_ij ~ N(0, sigma^2). The reduced model
     # value 0.413 (Table 2 footnote: "additive error in the log domain")
-    # maps to a proportional error in linear space with propSd = 0.413.
-    propSd <- 0.413; label("Bapineuzumab proportional residual error (fraction)")  # Hu 2014 Table 2: residual error reduced model estimate 0.413
+    # is the log-scale SD.
+    expSd <- 0.413; label("Residual SD on the log scale, bapineuzumab (unitless)")  # Hu 2014 Table 2: residual error reduced model estimate 0.413
   })
   model({
     # Multiplicative race effect on CL relative to Caucasian reference
@@ -119,6 +119,6 @@ Hu_2014_bapineuzumab <- function() {
     # Hu 2014 ELISA assay range 1.98-147.2 ng/mL with 1:4 minimum dilution
     # and the y-axis scale on Figure 2).
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

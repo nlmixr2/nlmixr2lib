@@ -112,7 +112,7 @@ control-stream `$THETA` index); they are collected here for review.
 | `lvp_luaa37208` (V6) | 12.2 L | Table 2 |
 | IIV variances | see Table 2 | Table 2 'IIV (%RSE)' column, omega^2 = (CV/100)^2 |
 | `cov(CL,V3)` / `cov(CLmet,V5)` | 0.079 / 0.372 | Table 2 covariance rows |
-| Residual (proportional, shared) | 23.6% | Table 2 'Residual error' |
+| Residual (log scale, shared) | 23.6% | Table 2 'Residual error' |
 
 # Units
 
@@ -448,14 +448,13 @@ sim |>
   the depot-branching pre-systemic formation rate
   `k_precursor_luaa37208_form` and the 0.0972 /h rate is the
   precursor-to-metabolite conversion rate `k_luaa37208_form`.
-- **Residual error is log-additive in the source, encoded as proportional.** The
-  control stream `$ERROR` uses `Y = LOG(F + 0.001) + ERR(1)`, i.e. additive
-  error on the log scale; Table 2 reports it as a proportional error of 23.6%.
-  For the concentrations of interest the `+0.001` offset is negligible and the
-  two forms coincide, so the canonical proportional form is used. A **single**
-  sigma was estimated and applied to both analytes; nlmixr2 requires one
-  residual parameter per endpoint, so `propSd` and `propSd_luaa37208` both carry
-  the same 0.236 estimate.
+- **Residual error is log-additive.** The control stream `$ERROR` uses
+  `Y = LOG(F + 0.001) + ERR(1)`, i.e. additive error on the log scale; Table 2
+  reports it as a proportional error of 23.6%. It is encoded as `lnorm()`,
+  without the `+0.001` offset, which is negligible for the concentrations of
+  interest. A **single** sigma was estimated and applied to both analytes;
+  nlmixr2 requires one residual parameter per endpoint, so `expSd` and
+  `expSd_luaa37208` both carry the same 0.236 estimate.
 - **All parameters are apparent (per unknown bioavailability).** No intravenous
   data were available, so clearances and volumes are apparent (`/F`). The
   parent-to-metabolite split is modelled explicitly by the competing depot rate

@@ -159,7 +159,7 @@ Jadhav_2023_bempedoicAcid_ldlc <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (sparse PK sampling)",
-      notes = "Record-level indicator that switches the PK proportional residual-error magnitude between 31.9% (serial) and 54.3% (sparse), Jadhav 2023 Table 2. Applies only to the Cc endpoint; the LDL-C endpoint has a single additive-plus-proportional residual (Table 3).",
+      notes = "Record-level indicator that switches the PK log-scale residual SD between 31.9% (serial) and 54.3% (sparse), Jadhav 2023 Table 2. Applies only to the Cc endpoint; the LDL-C endpoint has a single additive-plus-proportional residual (Table 3).",
       source_name = "SAMPLE_INTENSIVE"
     )
   )
@@ -226,10 +226,10 @@ Jadhav_2023_bempedoicAcid_ldlc <- function() {
     etalvc ~ 0.693147   # Table 2: IIV Vc/F = 100  %CV -> log(1 + 1.000^2)
     etalka ~ 0.435749   # Table 2: IIV Ka   = 73.9 %CV -> log(1 + 0.739^2)
 
-    # PK residual error (Table 2, "Residual error, %"); log-additive in NONMEM
-    # is proportional in nlmixr2's linear space.
-    propSd_Cc_intensive <- 0.319; label("Proportional PK residual error, serial (intensive) sampling (fraction)")   # Table 2: Serial PK sampling = 31.9% (%RSE 1.1)
-    propSd_Cc_sparse <- 0.543; label("Proportional PK residual error, sparse sampling (fraction)")               # Table 2: Sparse PK sampling = 54.3% (%RSE 1.3)
+    # PK residual error (Table 2, "Residual error, %"): separate log-additive
+    # terms for serial and sparse sampling (Methods).
+    expSd_Cc_intensive <- 0.319; label("PK residual SD on the log scale, serial (intensive) sampling (unitless)") # Table 2: Serial PK sampling = 31.9% (%RSE 1.1)
+    expSd_Cc_sparse <- 0.543; label("PK residual SD on the log scale, sparse sampling (unitless)") # Table 2: Sparse PK sampling = 54.3% (%RSE 1.3)
 
     # =========================================================================
     # PD layer -- Jadhav 2023 Table 3 (Final popPK/PD model parameters)
@@ -352,8 +352,8 @@ Jadhav_2023_bempedoicAcid_ldlc <- function() {
     # Cc in ug/mL; LDL in mg/dL. The PK residual magnitude is switched per
     # observation by SAMPLE_INTENSIVE (Table 2); the LDL-C endpoint carries a
     # single combined additive + proportional residual (Table 3).
-    propSd <- propSd_Cc_intensive * SAMPLE_INTENSIVE + propSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
-    Cc  ~ prop(propSd)
+    expSd <- expSd_Cc_intensive * SAMPLE_INTENSIVE + expSd_Cc_sparse * (1 - SAMPLE_INTENSIVE)
+    Cc  ~ lnorm(expSd)
     LDL ~ add(addSd_LDL) + prop(propSd_LDL)
   })
 }

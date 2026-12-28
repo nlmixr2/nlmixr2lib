@@ -170,17 +170,13 @@ LohyDas_2018_artesunate <- function() {
     # Residual error. Lohy Das 2018 Methods p.4: 'unexplained residual
     # variability (RUV) was estimated by separate additive error models
     # for log-transformed ARS and DHA concentrations (i.e. equal to
-    # exponential error models on an arithmetic scale).' By the standing
-    # nlmixr2lib convention (see the sibling Tan_2009_artesunate,
-    # Birgersson_2019_artesunate models),
-    # NONMEM additive-on-log-scale residual maps to nlmixr2 proportional
-    # residual in linear space, with propSd = SD on the log scale ~= CV
-    # in linear space to first order. Table 2 reports RUV as a CV%; the
-    # value is used here directly as propSd on the decimal scale.
-    propSd     <- 0.732
-    label("Proportional residual SD for artesunate plasma concentration; CV in linear space, equivalent to SD on log scale (fraction)")  # Lohy Das 2018 Table 2: RUV ARS = 73.2% (%RSE 3.95)
-    propSd_dihydroart <- 0.585
-    label("Proportional residual SD for dihydroartemisinin plasma concentration; CV in linear space, equivalent to SD on log scale (fraction)")  # Lohy Das 2018 Table 2: RUV DHA = 58.5% (%RSE 3.34)
+    # exponential error models on an arithmetic scale).' Table 2 reports
+    # RUV as a CV%; the value is used directly as the log-scale SD on the
+    # decimal scale.
+    expSd     <- 0.732
+    label("Residual SD on the log scale, artesunate (unitless)")  # Lohy Das 2018 Table 2: RUV ARS = 73.2% (%RSE 3.95)
+    expSd_dihydroart <- 0.585
+    label("Residual SD on the log scale, dihydroartemisinin (unitless)")  # Lohy Das 2018 Table 2: RUV DHA = 58.5% (%RSE 3.34)
   })
 
   model({
@@ -236,9 +232,8 @@ LohyDas_2018_artesunate <- function() {
     Cc     <- central     / vc
     Cc_dihydroart <- central_dihydroart / vc_dihydroart
 
-    # Residual error: NONMEM additive-on-log-scale maps to nlmixr2
-    # proportional in linear space (see ini() comments).
-    Cc     ~ prop(propSd)
-    Cc_dihydroart ~ prop(propSd_dihydroart)
+    # Additive residual on log-transformed concentrations (see ini()).
+    Cc     ~ lnorm(expSd)
+    Cc_dihydroart ~ lnorm(expSd_dihydroart)
   })
 }

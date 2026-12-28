@@ -79,7 +79,7 @@ collects the equation and parameter origins in one place.
 | omega(V1)   | 21.8% CV | Online Resource 6, RSE 10.3% |
 | omega(Vmax) | 71.3% CV | Online Resource 6, RSE 23.8% |
 | omega(KDES) | 43.4% CV | Online Resource 6, RSE 45.6% |
-| Residual error (proportional) | 13.8% CV | Online Resource 6: additive on log-scale |
+| Residual error (additive on log scale) | 13.8% CV | Online Resource 6: additive on log-scale |
 | `d/dt(central)`, `d/dt(peripheral1)` | n/a | Main text Methods (Population PK Analysis) + Online Resource 6 footnote equations |
 | TVCL = 0.00485 * (WT/78.6)^0.451 * (ALB/37.0)^-1.149 * TPMMCL | n/a | Online Resource 6 footnote |
 | TVV1 = 4.09 * (WT/78.6)^0.375 * SEXV1 | n/a | Online Resource 6 footnote |
@@ -410,9 +410,7 @@ knitr::kable(
   not available when this model was built; the parameter values used here are
   exclusively from Xu 2020 Online Resource 6.
 * **Residual error.** Xu 2020 reports "Additive error term on the log-scale
-  13.8% CV". An additive error on the log-transformed observation in NONMEM
-  is equivalent to a proportional error in linear space; we encode it as
-  `propSd = 0.138`.
+  13.8% CV". This is encoded as `Cc ~ lnorm(expSd)` with `expSd = 0.138`.
 * **Albumin units.** The Online Resource 6 footnote uses ALB reference 37.0
   without an explicit unit. A value of 37 is consistent with g/L (typical
   adult median 35-50 g/L); g/dL would yield a reference of ~3.7. The model

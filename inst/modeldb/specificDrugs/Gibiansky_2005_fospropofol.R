@@ -159,17 +159,19 @@ Gibiansky_2005_fospropofol <- function() {
 
     # ---------------- Residual error (combined add+prop, per output) ----------
     # Poster Error Models section: Ln(Y) = Ln(F) + W * eps with W^2 =
-    # theta1 / F^2 + theta2, which expands in linear space to Var(Y - F)
-    # = theta1 + theta2 * F^2 (standard add+prop). Table 2 reports the
-    # variance parameters theta1 (..._ADD) and theta2 (..._PROP); the SDs
-    # carried below are the square roots and match the SD column of
-    # Table 2. Per-output residual-error parameters follow the
-    # nlmixr2lib multi-output convention (parent suffix-free, metabolite
-    # suffixed by _ppf).
-    propSd     <- 0.4;    label("GPI 15715 proportional residual SD (fraction)")          # Table 2: sigma^2_GPI_PROP = 0.16, RSE 20%, CV 40.0% -> SD = sqrt(0.16) = 0.4
+    # theta1 / F^2 + theta2, so the SD of log(Y) is
+    # sqrt(theta2 + theta1 / F^2): lnorm(expSd) + pow(addSd, powExp) with
+    # expSd = sqrt(theta2), addSd = sqrt(theta1) and powExp = -1. Table 2
+    # reports theta1 (..._ADD) and theta2 (..._PROP) as variances; the values
+    # below are their square roots and match the SD column of Table 2.
+    # Per-output residual-error parameters follow the nlmixr2lib multi-output
+    # convention (parent suffix-free, metabolite suffixed by _ppf).
+    expSd      <- 0.4;    label("Residual SD on the log scale, GPI 15715 (unitless)")          # Table 2: sigma^2_GPI_PROP = 0.16, RSE 20%, CV 40.0% -> SD = sqrt(0.16) = 0.4
     addSd      <- 2.74;   label("GPI 15715 additive residual SD (ug/mL)")                 # Table 2: sigma^2_GPI_ADD = 7.52, RSE 44%, SD = 2.74 ug/mL
-    propSd_ppf <- 0.378;  label("Propofol proportional residual SD (fraction)")           # Table 2: sigma^2_PR_PROP = 0.143, RSE 12%, CV 37.8% -> SD = sqrt(0.143) = 0.378
+    powExp     <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")  # Poster: W^2 = theta1 / F^2 + theta2
+    expSd_ppf <- 0.378;  label("Residual SD on the log scale, propofol (unitless)")           # Table 2: sigma^2_PR_PROP = 0.143, RSE 12%, CV 37.8% -> SD = sqrt(0.143) = 0.378
     addSd_ppf  <- 0.104;  label("Propofol additive residual SD (ug/mL)")                  # Table 2: sigma^2_PR_ADD = 0.0109, RSE 33%, SD = 0.104 ug/mL
+    powExp_ppf <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")  # Poster: W^2 = theta1 / F^2 + theta2
   })
 
   model({
@@ -216,7 +218,7 @@ Gibiansky_2005_fospropofol <- function() {
     Cc     <- central     / vc
     Cc_ppf <- central_ppf / vc_ppf
 
-    Cc     ~ add(addSd)     + prop(propSd)
-    Cc_ppf ~ add(addSd_ppf) + prop(propSd_ppf)
+    Cc     ~ lnorm(expSd)     + pow(addSd, powExp)
+    Cc_ppf ~ lnorm(expSd_ppf) + pow(addSd_ppf, powExp_ppf)
   })
 }

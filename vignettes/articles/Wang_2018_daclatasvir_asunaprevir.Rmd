@@ -71,7 +71,7 @@ below summarises the source for each model equation and key parameter group.
 | DCV 2-compartment first-order absorption (`Cc`) | Wang 2018 Methods 'PK models' paragraph; Table 3 DCV columns (CL, Vc, Q, Vp, Ka). |
 | ASV 2-compartment simultaneous zero plus first-order absorption (`Cc_asv`) | Wang 2018 Methods 'PK models' paragraph; Figure 1 (schematic); Table 3 ASV columns (CL, Vc, Q, Vp, Ka, D, FK_Cap/Tab, FK_Sus/Sol). FK definition: see Errata below. |
 | Inter-arm variability (`eta_study_*`) | Wang 2018 Eq 1 (log-normal IAV across study arms) plus Table 3 IAV CV percentages. |
-| PK residual error (Eq 2; `propSd`, `propSd_asv`, `addSd_asv`) | Wang 2018 Eq 2 (sample-size-weighted additive error on natural-log-transformed concentration); Table 3 sigma^2_Prop and sigma^2_Add. |
+| PK residual error (Eq 2; `expSd`, `expSd_asv`, `addSd_asv`) | Wang 2018 Eq 2 (sample-size-weighted additive error on natural-log-transformed concentration); Table 3 sigma^2_Prop and sigma^2_Add; DCV is `lnorm()`, ASV is `lnorm() + pow(addSd_asv, -1)` (assumed log-scale SD `sqrt(prop^2 + add^2 / Cc^2)`; the source gives no weight expression). |
 | Viral-dynamics ODE system (`target`, `infected`, `virus`) | Wang 2018 Eqs 3-5; Figure 1 schematic. |
 | Steady-state initial conditions (`target(0)`, `infected(0)`, `virus(0)`) | Wang 2018 Eqs 6-8. |
 | Effect compartments (`effect`, `effect_asv`) | Wang 2018 Eq 9; Table 4 Kce,DCV and Kce,ASV. |

@@ -96,11 +96,10 @@ Lowe_2009_omalizumab <- function() {
 
     # Residual error - log-transformed both sides (LTBS): observations and outputs were
     # natural-log transformed and additive residuals fit on the log scale (Lowe 2009 page
-    # 65). For small sigma, Y = F * exp(eps) is well approximated by a proportional
-    # model with propSd = sigma; encoded with prop() per nlmixr2 convention.
-    propSd            <- sqrt(0.0568); label("Proportional residual error on total omalizumab (fraction)")   # Lowe 2009 Table 3 (omalizumab variance 0.0568 +/- 0.00429; CV 24%)
-    propSd_totalIgE   <- sqrt(0.0671); label("Proportional residual error on total IgE (fraction)")          # Lowe 2009 Table 3 (total IgE variance 0.0671 +/- 0.00324; CV 26%)
-    propSd_freeIgE    <- sqrt(0.0600); label("Proportional residual error on free IgE (fraction)")           # Lowe 2009 Table 3 (free IgE variance 0.0600 +/- 0.00352; CV 24%)
+    # 65). Table 3 gives variances, so each log-scale SD is sqrt(variance).
+    expSd            <- sqrt(0.0568); label("Residual SD on the log scale, total omalizumab (unitless)")   # Lowe 2009 Table 3 (omalizumab variance 0.0568 +/- 0.00429; CV 24%)
+    expSd_totalIgE   <- sqrt(0.0671); label("Residual SD on the log scale, total IgE (unitless)")          # Lowe 2009 Table 3 (total IgE variance 0.0671 +/- 0.00324; CV 26%)
+    expSd_freeIgE    <- sqrt(0.0600); label("Residual SD on the log scale, free IgE (unitless)")           # Lowe 2009 Table 3 (free IgE variance 0.0600 +/- 0.00352; CV 24%)
   })
 
   model({
@@ -180,8 +179,8 @@ Lowe_2009_omalizumab <- function() {
     totalIgE  <- (C_fE + C_C) * MWE
     freeIgE   <-  C_fE        * MWE
 
-    Cc        ~ prop(propSd)
-    totalIgE  ~ prop(propSd_totalIgE)
-    freeIgE   ~ prop(propSd_freeIgE)
+    Cc        ~ lnorm(expSd)
+    totalIgE  ~ lnorm(expSd_totalIgE)
+    freeIgE   ~ lnorm(expSd_freeIgE)
   })
 }

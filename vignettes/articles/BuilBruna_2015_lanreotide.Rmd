@@ -86,7 +86,7 @@ below collects them in one place for review.
 | IPV Vd/F                         | Table 2                                      | 150% CV (variance log(1 + 1.50^2) = 1.17865) |
 | IPV ka                           | Table 2                                      | 61% CV (variance log(1 + 0.61^2) = 0.31634) |
 | IPV F1                           | Table 2                                      | 1.05% CV (variance log(1 + 0.0105^2) = 0.0001102) |
-| Residual error (LTBS)            | Table 2; Methods Sect. 2.4                   | sigma_log = 0.275 in log(ng/mL); maps to proportional in linear-space nlmixr2 |
+| Residual error (LTBS)            | Table 2; Methods Sect. 2.4                   | sigma_log = 0.275 in log(ng/mL); encoded as `lnorm(expSd)` |
 | Bioavailability F (absolute)     | Fig. 2 caption                               | Not identifiable; structurally anchored at 1 (F1 + F2 = 1) |
 
 ## Virtual cohort

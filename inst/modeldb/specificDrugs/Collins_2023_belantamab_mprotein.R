@@ -340,9 +340,7 @@ Collins_2023_belantamab_mprotein <- function() {
     # proportional term of 0.0633 (a fraction, i.e. 6.33%).
     #
     # ADC concentration: Collins 2023 Table S1 reports "RES ERR, additive
-    # sigma on log scale" = 0.026. Additive on the natural-log scale is
-    # equivalent to proportional in linear space for small errors, so it
-    # is encoded as a proportional SD of 0.026. (Note that Table S1
+    # sigma on log scale" = 0.026, a lognormal residual. (Note that Table S1
     # reports sigma directly rather than sigma^2; the companion
     # Papathanasiou 2025 model reports the variance 0.0633 for the same
     # log-additive form, i.e. an SD of 0.252, so the two publications
@@ -350,7 +348,7 @@ Collins_2023_belantamab_mprotein <- function() {
     # The Collins 2023 value is used here because it is the value published
     # with this paper. See vignette Errata.)
     # ------------------------------------------------------------------
-    propSd       <- 0.026;  label("ADC proportional residual error; additive on the log scale (fraction)")  # Collins 2023 Table S1: RES ERR, additive sigma on log scale = 0.026
+    expSd        <- 0.026;  label("Residual SD on the log scale, ADC (unitless)")  # Collins 2023 Table S1: RES ERR, additive sigma on log scale = 0.026
     propSd_tumor <- 0.0633; label("M-protein proportional residual error (fraction)")                  # Collins 2023 Table 1: %RES ERR, proportional = 0.0633 (%RSE 6.2)
     addSd_tumor  <- 0.832;  label("M-protein additive residual error (g/L)")                           # Collins 2023 Table 1: %RES ERR, additive SD = 0.832 (%RSE 3.8)
   })
@@ -436,7 +434,7 @@ Collins_2023_belantamab_mprotein <- function() {
     # ------------------------------------------------------------------
     # 5. Observations and residual error.
     # ------------------------------------------------------------------
-    Cc    ~ prop(propSd)
+    Cc    ~ lnorm(expSd)
     tumor ~ prop(propSd_tumor) + add(addSd_tumor)
   })
 }

@@ -113,7 +113,7 @@ indices to `theta5` and `theta4` / `omega4`.)
 | Reference WT for power-form effect | 77 kg | 77 kg | Rogers 2016 Methods equation; Tortorici 2017 Methods |
 | Reference Cbase for power-form effect | 5.5 umol/L | 5.5 umol/L | Rogers 2016 Methods equation; Tortorici 2017 Methods |
 | `etalc_pbo` (IIV log-scale SD on placebo-arm exposure) | 0.0662 (var 0.00438244) | 0.07 (var 0.0049) | Rogers 2016 Table 2 omega1 (95% CI 0.0155-0.2831); Tortorici 2017 Table 2 omega1 |
-| `propSd` (residual log-scale SD on Cc) | 0.1480 | 0.15 | Rogers 2016 Table 2 sigma (95% CI 0.1308-0.1675); Tortorici 2017 Table 2 sigma |
+| `expSd` (residual log-scale SD on Cc)  | 0.1480 | 0.15 | Rogers 2016 Table 2 sigma (95% CI 0.1308-0.1675); Tortorici 2017 Table 2 sigma |
 | Exposure-response structural form | n/a | n/a | Tortorici 2017 Eqs. 7-10 (pp. 2389-2390); Rogers 2016 Methods |
 | `bld` (pre-treatment lung density intercept) | 46.8898 g/L | 46.89 g/L | Rogers 2016 Table 3 theta1 (95% CI 44.5295-49.2501); Tortorici 2017 Table 3 theta1 |
 | `dpr_pbo` (placebo-arm lung-density decline rate) | -2.1789 g/L/year | -2.18 g/L/year | Rogers 2016 Table 3 theta2 (95% CI -2.6142 to -1.7436); Tortorici 2017 Table 3 theta2 |

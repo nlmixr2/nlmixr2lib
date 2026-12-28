@@ -186,9 +186,9 @@ Kleideiter_2017_cebranopadol <- function() {
     # NOT reported in Kleideiter 2017: the paper states (Eq. 2) that the residual error
     # is additive on log-transformed concentration with variance sigma^2, but the
     # numerical sigma value is not given in Table 13 or anywhere in the main text or
-    # 2018 correction. Set to 0.20 (~20% CV in linear space) as a documented placeholder;
+    # 2018 correction. Set to 0.20 (log-scale SD, ~20% CV) as a documented placeholder;
     # see vignette Errata and tracking/operator_followups.md for the gap.
-    propSd   <- 0.20 ; label("Proportional residual error; placeholder; sigma not reported in Kleideiter 2017 - see vignette Errata (fraction)")
+    expSd <- 0.20; label("Residual SD on the log scale; placeholder, sigma not reported in Kleideiter 2017 - see vignette Errata (unitless)")
   })
 
   model({
@@ -248,6 +248,6 @@ Kleideiter_2017_cebranopadol <- function() {
     # Dose is in ug, volumes are in L: central/vc gives ug/L = ng/mL.
     # The paper reports concentrations in pg/mL, so multiply by 1000 to match.
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -217,21 +217,14 @@ deWinter_2009_mycophenolic_acid <- function() {
     # Residual variability. Source paper reports 'Residual variability
     # between observed and predicted MPA plasma concentrations was described
     # using an additional error model for logarithmically transformed data',
-    # which is the NONMEM LTBS pattern: an additive error on log-scale
-    # corresponds to a proportional error on the linear scale with CV ~ the
-    # log-scale SD. The Table 2 values labelled 'Additive error ... (mmol/l)'
-    # for the four observed analytes are therefore interpreted here as
-    # proportional residual SDs (unitless fractions); the unit annotation in
-    # Table 2 is preserved verbatim in the source-trace comment but does not
-    # apply to the linear-space proportional residual encoded here. The
-    # ordering of magnitudes (tMPAG smallest, tMPA next, fMPAG next, fMPA
-    # largest) is consistent with the relative difficulty of measuring the
-    # four analytes (the highly-bound species are easier to measure than the
-    # free fractions). See vignette Assumptions and deviations.
-    propSd          <- 0.520;     label("Proportional residual error on tMPA (fraction)")                                    # Table 2 Additive error tMPA  = 0.52 (source units mmol/l; interpreted as log-scale additive ~ linear-space proportional)
-    propSd_fMPA     <- 0.993;     label("Proportional residual error on fMPA (fraction)")                                    # Table 2 Additive error fMPA  = 0.993
-    propSd_mpag     <- 0.186;     label("Proportional residual error on tMPAG (fraction)")                                   # Table 2 Additive error tMPAG = 0.186
-    propSd_fMPAG    <- 0.551;     label("Proportional residual error on fMPAG (fraction)")                                   # Table 2 Additive error fMPAG = 0.551
+    # i.e. additive error on log-transformed concentrations. The Table 2 values
+    # labelled 'Additive error ... (mmol/l)' for the four observed analytes are
+    # SDs on the log scale (unitless); the printed unit does not apply to a
+    # log-scale SD.
+    expSd          <- 0.520;     label("Residual SD on the log scale, tMPA (unitless)")                                    # Table 2 Additive error tMPA  = 0.52 (printed units mmol/l)
+    expSd_fMPA     <- 0.993;     label("Residual SD on the log scale, fMPA (unitless)")                                    # Table 2 Additive error fMPA  = 0.993
+    expSd_mpag     <- 0.186;     label("Residual SD on the log scale, tMPAG (unitless)")                                   # Table 2 Additive error tMPAG = 0.186
+    expSd_fMPAG    <- 0.551;     label("Residual SD on the log scale, fMPAG (unitless)")                                   # Table 2 Additive error fMPAG = 0.551
   })
 
   model({
@@ -354,9 +347,9 @@ deWinter_2009_mycophenolic_acid <- function() {
     Cc_mpag   <- fMPAG_conc + complex_mpag       # tMPAG (total MPAG in umol/L)
     fMPAG     <- fMPAG_conc                      # fMPAG (free  MPAG in umol/L)
 
-    Cc        ~ prop(propSd)
-    fMPA      ~ prop(propSd_fMPA)
-    Cc_mpag   ~ prop(propSd_mpag)
-    fMPAG     ~ prop(propSd_fMPAG)
+    Cc        ~ lnorm(expSd)
+    fMPA      ~ lnorm(expSd_fMPA)
+    Cc_mpag   ~ lnorm(expSd_mpag)
+    fMPAG     ~ lnorm(expSd_fMPAG)
   })
 }

@@ -1,5 +1,5 @@
 Soraluce_2020_linezolid <- function() {
-  description <- "Two-compartment IV population PK model for linezolid in 40 critically ill adults, 23 of them on continuous renal replacement therapy (Soraluce 2020). Total clearance is the sum of an estimated non-renal clearance (2.62 L/h), a renal clearance proportional to urine-measured creatinine clearance (4.35 L/h at 44 mL/min), and the individually measured extracorporeal clearance (sieving coefficient times effluent flow) supplied as the data column QEFF; a single exponential random effect scales the whole sum. Central volume 16.2 L, peripheral volume 29.0 L, intercompartmental clearance 71.7 L/h, with IIV on clearance and central volume and a combined additive + proportional residual error."
+  description <- "Two-compartment IV population PK model for linezolid in 40 critically ill adults, 23 of them on continuous renal replacement therapy (Soraluce 2020). Total clearance is the sum of an estimated non-renal clearance (2.62 L/h), a renal clearance proportional to urine-measured creatinine clearance (4.35 L/h at 44 mL/min), and the individually measured extracorporeal clearance (sieving coefficient times effluent flow) supplied as the data column QEFF; a single exponential random effect scales the whole sum. Central volume 16.2 L, peripheral volume 29.0 L, intercompartmental clearance 71.7 L/h, with IIV on clearance and central volume and a combined additive + proportional residual error on log-transformed concentrations."
   reference <- "Soraluce A, Barrasa H, Asin-Prieto E, Sanchez-Izquierdo JA, Maynar J, Isla A, Rodriguez-Gascon A. Novel Population Pharmacokinetic Model for Linezolid in Critically Ill Patients and Evaluation of the Adequacy of the Current Dosing Recommendation. Pharmaceutics. 2020;12(1):54. doi:10.3390/pharmaceutics12010054"
   vignette <- "Soraluce_2020_linezolid"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
@@ -124,11 +124,14 @@ Soraluce_2020_linezolid <- function() {
     etalvc ~ log(1 + 0.659^2)
 
     # Combined residual error (Results 3.1.1). NONMEM fitted log-transformed
-    # concentrations; encoded as additive + proportional on the linear scale.
+    # concentrations; no log-scale weight is printed, and the additive term is
+    # in mg/L, so the SD of log(Cc) is taken as sqrt(expSd^2 + (addSd / F)^2):
+    # lnorm(expSd) + pow(addSd, powExp) with powExp = -1.
     # Table 3 row 'Residual error_additive (mg/L)': 0.266 (RSE 24%; bootstrap 0.267)
     addSd <- 0.266; label("Additive residual error (mg/L)")
     # Table 3 row 'Residual error_proportional (%)': 0.159 (RSE 19%; bootstrap 0.157)
-    propSd <- 0.159; label("Proportional residual error (fraction)")
+    expSd <- 0.159; label("Residual SD on the log scale, proportional arm (unitless)")
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
   })
   model({
     # Total clearance, Table 3 footnote b. The renal arm is the through-origin
@@ -156,6 +159,6 @@ Soraluce_2020_linezolid <- function() {
     # Dose in mg and vc in L give mg/L (ug/mL), the units of the HPLC-UV plasma
     # assay the model was fitted to.
     Cc <- central / vc
-    Cc ~ add(addSd) + prop(propSd)
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

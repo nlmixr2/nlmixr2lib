@@ -9,8 +9,7 @@ JacoboCabral_2015_tacrolimus <- function() {
     "vs Limustin generic vs unrecorded), an exponential per-dose effect on F ",
     "centred at 2 mg, exponential inter-patient variability on Ka, V/F and F, ",
     "and a residual error described in the paper as additive on the natural-log ",
-    "concentration scale (encoded as proportional residual error in linear ",
-    "space, which is the standard nlmixr2 equivalent for SD <= 0.15)."
+    "concentration scale (lognormal residual)."
   )
   reference <- paste0(
     "Jacobo-Cabral CO, Garcia-Roca P, Romero-Tejeda EM, Reyes H, Medeiros M, ",
@@ -249,13 +248,8 @@ JacoboCabral_2015_tacrolimus <- function() {
     # 0.12 on the natural-log concentration scale ('Residual error
     # [ln(ng/mL)] 0.12, RSE 8%'). The paper's Methods state 'residual error
     # was described using an additive error model on the logarithmic
-    # scale'. For sigma <= 0.15 the additive-on-log form is numerically
-    # equivalent to a proportional residual error in linear space with
-    # propSd ~ sigma; using prop() here matches the convention used by the
-    # other tacrolimus models in nlmixr2lib (Storset 2014 propSd = 0.149;
-    # Bergmann 2014 propSd = 0.183) and reproduces the observed-vs-
-    # predicted spread in Jacobo-Cabral 2015 Figure 2.
-    propSd <- 0.12; label("Proportional residual error; encoded from the paper's additive-on-log SD = 0.12 (fraction)")  # Jacobo-Cabral 2015 Table 2, residual SD = 0.12 on ln scale
+    # scale'.
+    expSd <- 0.12; label("Residual SD on the log scale (unitless)")  # Jacobo-Cabral 2015 Table 2, residual SD = 0.12 on ln scale
   })
 
   model({
@@ -322,6 +316,6 @@ JacoboCabral_2015_tacrolimus <- function() {
     # Tacrolimus whole-blood concentration in ng/mL. central / vc gives
     # mg/L; multiply by 1000 to convert to ng/mL (= ug/L).
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

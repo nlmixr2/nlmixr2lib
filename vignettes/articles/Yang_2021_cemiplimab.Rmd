@@ -106,7 +106,7 @@ The table below collects them in one place for review.
 | IIV block `etalcl + etalvc`          | c(0.0870, 0.0422, 0.0432) | Yang 2021 Table 3, IIV_CLQ, IIV_CLQ:VSS, IIV_VSS        |
 | `etacl_time_max`                            | 0.228           | Yang 2021 Table 3, IIV_Emax                                       |
 | `etalcl_t50`                            | 0.610           | Yang 2021 Table 3, IIV_T50                                        |
-| `propSd`                             | 0.188           | Yang 2021 Table 3, RUVCV                                          |
+| `expSd`                             | 0.188           | Yang 2021 Table 3, RUVCV                                          |
 | `addSd` (mg/L)                       | 1.48            | Yang 2021 Table 3, RUVSD                                          |
 
 Equations: structural two-compartment micro-constant form. The
@@ -379,14 +379,11 @@ weight equals the population median (76.2 kg).
   reported by quartile.)
 - **Residual error parameterization.** Yang 2021 reports residual
   variability as `Y = F + F * ERR(1) + ERR(2)` with "log-transformation
-  of the error model". The packaged model implements this as
-  `Cc ~ add(addSd) + prop(propSd)`, the standard combined
-  additive-plus-proportional residual error in nlmixr2's linear-space
-  formulation. For VPC-style simulation the difference between the
-  log-transformed and linear-space combined-error forms is
-  immaterial; for likelihood-based estimation against new data, users
-  who require a strict log-transform residual-error model should
-  adapt the model accordingly.
+  of the error model" and describes it as additive and proportional on the log
+  scale. The packaged model implements this as
+  `Cc ~ lnorm(expSd) + pow(addSd, powExp)` with `powExp = -1`, a log-scale SD
+  of `sqrt(expSd^2 + (addSd / Cc)^2)`. The paper prints no weighting; this form
+  is used because `RUVSD` is reported in mg/L.
 - **IV infusion duration.** Yang 2021 administered cemiplimab as
   30-min IV infusions across all dose groups. The vignette
   simulations use `DUR = 0.5 / 24` day to match.

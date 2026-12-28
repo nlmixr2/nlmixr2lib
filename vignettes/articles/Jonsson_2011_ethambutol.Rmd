@@ -91,12 +91,13 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `etalmtt`            | omega^2 = 0.8649 | Table 2 row 'IIV on MTT (% CV)' = 93; omega^2 = 0.93^2 = 0.8649. Eta shrinkage 22% (Table 2 footnote e). |
 | `etalcl`             | omega^2 = 0.0400 | Table 2 row 'IIV on CL/F (% CV)' = 20; omega^2 = 0.20^2 = 0.0400. Eta shrinkage 49% (Table 2 footnote f). |
 | `etaiov_cl_1..4`     | omega^2 = 0.1296 (each) | Table 2 row 'IOV on CL/F (% CV)' = 36; omega^2 = 0.36^2 = 0.1296. Single value applied to all four occasions. |
-| `propSd`             | 0.318      | Table 2 row 'Proportional residual error (% CV)' Estimate = 31.8; reported on the linear scale (proportion). |
-| `addSd`              | 0.107      | Table 2 row 'Additive residual error (mg/liter)' Estimate = 0.107; reported on the linear scale (mg/L). |
+| `expSd`             | 0.318      | Table 2 row 'Proportional residual error (% CV)' Estimate = 31.8; residual SD on the log scale. |
+| `addSd`              | 0.107      | Table 2 row 'Additive residual error (mg/liter)' Estimate = 0.107 (mg/L), divided by the prediction on the log scale. |
+| `powExp`             | -1 (fixed) | Exponent of the `addSd` arm of the log-scale SD. |
 | `d/dt(transit1)` -> `d/dt(depot)` -> `d/dt(central)` -> `d/dt(peripheral1)` | n/a | Results 'Population pharmacokinetics' paragraph: 'a two-compartment model with one transit compartment prior to first-order absorption'; Methods 'Pharmacokinetic analysis' paragraph: 'Single-compartment and multicompartment models with first-order absorption and elimination were fitted'. |
 | `f(transit1) = 1 + e_hiv_pos_f * HIV_POS` | n/a | Table 2 footnote a closed form: F = 1 - 0.154 x HIV, applied to the dosing compartment. |
 | `Cc = central / vc`  | n/a   | Dose units mg, vc units L -> Cc in mg/L (equal to ug/mL). Concentration units stated in Methods 'Drug quantification' paragraph. |
-| `Cc ~ add(addSd) + prop(propSd)` | n/a | Methods 'Pharmacokinetic analysis' paragraph: 'Residual variability was described with both additive and proportional error terms', back-transformed from log-transformed observation space. |
+| `Cc ~ lnorm(expSd) + pow(addSd, powExp)` | n/a | Methods 'Pharmacokinetic analysis' paragraph: models were fitted to log-transformed data; 'Residual variability was described with both additive and proportional error terms'. |
 | `(WT / 50)^0.75` on `cl`, `q` | n/a | Table 2 footnote a closed forms for CL/F and Q. |
 | `(WT / 50)^1` on `vc`, `vp` | n/a | Table 2 footnote a closed forms for V1/F and V2/F. |
 
@@ -435,12 +436,11 @@ ggplot(iov_summary, aes(tad, Q50, colour = factor(OCC))) +
   2011's South African TB cohort had a median WT of 47 kg; the model
   uses 50 kg as the allometric reference (paper Table 2 footnote a's
   closed-form covariate equations).
-- **Combined-error parameterisation is `combined2` (default
-  Pythagorean SD).** The paper used log-transformed observations
-  with combined additive + proportional error terms; on the
-  back-transformed linear scale this is the nlmixr2 default
-  Pythagorean-SD form, so `Cc ~ add(addSd) + prop(propSd)` preserves
-  it without an explicit `combined1()` / `combined2()` qualifier.
+- **Combined error on log-transformed data.** The paper used
+  log-transformed observations with combined additive + proportional
+  error terms. The model reads this as the usual log-scale SD
+  `sqrt(expSd^2 + (addSd/Cc)^2)`, written
+  `Cc ~ lnorm(expSd) + pow(addSd, powExp)` with `powExp` fixed at -1.
 - **Cohort condensed from 189 to 60.** The full 189-subject paper
   cohort would double the vignette wall-clock under `rxode2::rxSolve`
   with IIV / IOV / EPS layered on; the condensed 60-subject cohort

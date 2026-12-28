@@ -37,12 +37,12 @@ Schindler_2017_imatinib <- function() {
     "density_l2"
   )
   paper_specific_residual_sds <- c(
-    "propSd_vact_l1",
-    "propSd_vact_l2",
-    "propSd_vell_l1",
-    "propSd_vell_l2",
-    "propSd_dens_l1",
-    "propSd_dens_l2"
+    "expSd_vact_l1",
+    "expSd_vact_l2",
+    "expSd_vell_l1",
+    "expSd_vell_l2",
+    "expSd_dens_l1",
+    "expSd_dens_l2"
   )
 
   units <- list(
@@ -277,24 +277,22 @@ Schindler_2017_imatinib <- function() {
     lkdrug_dens      <- log(0.154);   label("Density drug-effect slope Kdrug,D per (DOSE / 400); multiplier on kout (unitless)") # Table 3 row 'Kdrug,D'
 
     # =====================================================================
-    # Residual unexplained variability (LTBS in source -> proportional)
+    # Residual unexplained variability (additive on the log scale)
     # =====================================================================
-    # NONMEM "additive on log-scale" residual model maps to nlmixr2's prop()
-    # (proportional in linear space) per Methods 'Residual unexplained
-    # variability was described by additive models on a logarithmic scale.'
-    # RUV % from Tables 2 and 3 are CV %; entered directly as SD on the
-    # fractional proportional scale. The source reports one RUV per size
-    # metric (shared across the two lesions); nlmixr2 requires one
-    # residual-error parameter per observed compartment, so the per-lesion
-    # propSd values are declared separately with identical numeric values.
-    propSd_mtd_l1   <- 0.140; label("MTD lesion 1 proportional residual SD (fraction)")        # Table 2 row 'RUV (%)' MTD = 14.0 % (shared across lesions)
-    propSd_mtd_l2   <- 0.140; label("MTD lesion 2 proportional residual SD (fraction)")        # Table 2 row 'RUV (%)' MTD = 14.0 % (shared across lesions)
-    propSd_vact_l1  <- 0.368; label("Vactual lesion 1 proportional residual SD (fraction)")    # Table 2 row 'RUV (%)' Vactual = 36.8 % (shared across lesions)
-    propSd_vact_l2  <- 0.368; label("Vactual lesion 2 proportional residual SD (fraction)")    # Table 2 row 'RUV (%)' Vactual = 36.8 % (shared across lesions)
-    propSd_vell_l1  <- 0.433; label("Vellipsoid lesion 1 proportional residual SD (fraction)") # Table 2 row 'RUV (%)' Vellipsoid = 43.3 % (shared across lesions)
-    propSd_vell_l2  <- 0.433; label("Vellipsoid lesion 2 proportional residual SD (fraction)") # Table 2 row 'RUV (%)' Vellipsoid = 43.3 % (shared across lesions)
-    propSd_dens_l1  <- 0.206; label("Density lesion 1 proportional residual SD (fraction)")    # Table 3 row 'RUV (%)' = 20.6 % (shared across lesions)
-    propSd_dens_l2  <- 0.206; label("Density lesion 2 proportional residual SD (fraction)")    # Table 3 row 'RUV (%)' = 20.6 % (shared across lesions)
+    # Methods: 'Residual unexplained variability was described by additive
+    # models on a logarithmic scale.' RUV % from Tables 2 and 3 are CV %,
+    # used as the log-scale SD. The source reports one RUV per size metric
+    # (shared across the two lesions); nlmixr2 requires one residual-error
+    # parameter per observed compartment, so the per-lesion expSd values are
+    # declared separately with identical numeric values.
+    expSd_mtd_l1   <- 0.140; label("Residual SD on the log scale, MTD lesion 1 (unitless)")        # Table 2 row 'RUV (%)' MTD = 14.0 % (shared across lesions)
+    expSd_mtd_l2   <- 0.140; label("Residual SD on the log scale, MTD lesion 2 (unitless)")        # Table 2 row 'RUV (%)' MTD = 14.0 % (shared across lesions)
+    expSd_vact_l1  <- 0.368; label("Residual SD on the log scale, Vactual lesion 1 (unitless)")    # Table 2 row 'RUV (%)' Vactual = 36.8 % (shared across lesions)
+    expSd_vact_l2  <- 0.368; label("Residual SD on the log scale, Vactual lesion 2 (unitless)")    # Table 2 row 'RUV (%)' Vactual = 36.8 % (shared across lesions)
+    expSd_vell_l1  <- 0.433; label("Residual SD on the log scale, Vellipsoid lesion 1 (unitless)") # Table 2 row 'RUV (%)' Vellipsoid = 43.3 % (shared across lesions)
+    expSd_vell_l2  <- 0.433; label("Residual SD on the log scale, Vellipsoid lesion 2 (unitless)") # Table 2 row 'RUV (%)' Vellipsoid = 43.3 % (shared across lesions)
+    expSd_dens_l1  <- 0.206; label("Residual SD on the log scale, density lesion 1 (unitless)")    # Table 3 row 'RUV (%)' = 20.6 % (shared across lesions)
+    expSd_dens_l2  <- 0.206; label("Residual SD on the log scale, density lesion 2 (unitless)")    # Table 3 row 'RUV (%)' = 20.6 % (shared across lesions)
 
     # =====================================================================
     # Inter-individual variability (IIV)
@@ -472,16 +470,16 @@ Schindler_2017_imatinib <- function() {
                         kout_dens * (1 + Kdrug_dens_l2 * ddose) * density_l2
 
     # ============================================================
-    # 7. Observation models (proportional residual error per metric;
+    # 7. Observation models (log-scale additive residual error per metric;
     #    shared across the subject's two lesions, per the source)
     # ============================================================
-    mtd_l1        ~ prop(propSd_mtd_l1)
-    mtd_l2        ~ prop(propSd_mtd_l2)
-    vactual_l1    ~ prop(propSd_vact_l1)
-    vactual_l2    ~ prop(propSd_vact_l2)
-    vellipsoid_l1 ~ prop(propSd_vell_l1)
-    vellipsoid_l2 ~ prop(propSd_vell_l2)
-    density_l1    ~ prop(propSd_dens_l1)
-    density_l2    ~ prop(propSd_dens_l2)
+    mtd_l1        ~ lnorm(expSd_mtd_l1)
+    mtd_l2        ~ lnorm(expSd_mtd_l2)
+    vactual_l1    ~ lnorm(expSd_vact_l1)
+    vactual_l2    ~ lnorm(expSd_vact_l2)
+    vellipsoid_l1 ~ lnorm(expSd_vell_l1)
+    vellipsoid_l2 ~ lnorm(expSd_vell_l2)
+    density_l1    ~ lnorm(expSd_dens_l1)
+    density_l2    ~ lnorm(expSd_dens_l2)
   })
 }

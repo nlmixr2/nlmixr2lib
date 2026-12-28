@@ -72,7 +72,7 @@ The same information is available programmatically via
 | IOV F (%CV) | 12.2 | 7.1 | Table 2 |
 | IOV MTT (%CV) | 39.2 | 40.8 | Table 2 |
 | IOV F-MTT correlation | 0.37 | none | Table 2; ESM 2 `$OMEGA BLOCK(2)`, ESM 3 `BLOCK(1)` |
-| `propSd` | 0.08 | 0.208 | Table 2, proportional error |
+| `propSd` (rifapentine), `expSd` (isoniazid) | 0.08 | 0.208 | Table 2, proportional error |
 | `addSd` (mg/L) | 1.7 | 0.11 | Table 2, additive error |
 
 Variances are `omega^2 = log(1 + CV^2)`, the inverse of Table 2 footnote c.
@@ -334,9 +334,8 @@ stopifnot(all(abs(chk$pct_diff) < 35))
   1 - 0.659 = 0.341, as done here. The model did not separate fast from
   intermediate acetylators.
 - **Isoniazid residual error.** ESM 3 fits log-transformed concentrations
-  with `SD = sqrt(0.208^2 + (0.11 / C)^2)` on the log scale. To first order
-  this is a combined proportional (20.8%) and additive (0.11 mg/L) error on
-  the linear scale, which is how it is encoded.
+  with `SD = sqrt(0.208^2 + (0.11 / C)^2)` on the log scale, encoded as
+  `lnorm(expSd) + pow(addSd, powExp)` with `powExp` fixed to -1.
 - **Formulation and brand on bioavailability.** The final models share one
   bioavailability across products and forms. The relative bioavailabilities
   in the Results and Figure 5 (e.g. rifapentine suspension 110.1% for

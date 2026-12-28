@@ -263,19 +263,18 @@ Ding_2024_amodiaquine <- function() {
     # Ding 2024 Methods ('Population PK analysis'): "Residual unexplained
     # variability was modeled with an additive error on the
     # log-transformed concentrations, which is essentially equivalent to
-    # an exponential residual error on an arithmetic scale." That NONMEM
-    # additive-on-log-scale residual maps to a proportional residual in
-    # linear concentration space. The Table 2 footnote states "RUV is the
+    # an exponential residual error on an arithmetic scale." The residual is
+    # therefore log-normal. The Table 2 footnote states "RUV is the
     # residual error variance", so the tabulated number is a variance and
     # the SD is its square root -- the same convention as the sibling
     # Hoglund_2017_piperaquine.R.
-    propSd <- sqrt(0.267)
-    label("Proportional residual SD for amodiaquine plasma concentration; SD on log scale (unitless)")
+    expSd <- sqrt(0.267)
+    label("Residual SD on the log scale, amodiaquine (unitless)")
     # Ding 2024 Table 2: RUV AQ = 0.267 (variance; %RSE 13.9; bootstrap
     # median 0.262, 95% CI 0.200-0.338; epsilon shrinkage 4.6%)
 
-    propSd_deaq <- sqrt(0.122)
-    label("Proportional residual SD for desethylamodiaquine plasma concentration; SD on log scale (unitless)")
+    expSd_deaq <- sqrt(0.122)
+    label("Residual SD on the log scale, desethylamodiaquine (unitless)")
     # Ding 2024 Table 2: RUV DEAQ = 0.122 (variance; %RSE 10.7; bootstrap
     # median 0.122, 95% CI 0.096-0.148; epsilon shrinkage 22.4%)
   })
@@ -359,9 +358,8 @@ Ding_2024_amodiaquine <- function() {
     Cc      <- 1000 * central      / vc
     Cc_deaq <- 1000 * central_deaq / vc_deaq
 
-    # Proportional residual error on the linear-concentration scale, the
-    # linear-space equivalent of the paper's additive-on-log-scale error.
-    Cc      ~ prop(propSd)
-    Cc_deaq ~ prop(propSd_deaq)
+    # Additive error on log-transformed concentrations.
+    Cc      ~ lnorm(expSd)
+    Cc_deaq ~ lnorm(expSd_deaq)
   })
 }

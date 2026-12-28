@@ -353,9 +353,9 @@ Xiong_2022_tepotinib <- function() {
     etalvp_msc2571109a ~ 0.061504 # Table 3 'IIV Vp,met (CV)' = 0.248 -> 0.248^2
     etalfm ~ fixed(0) # Results: IIV on FM was estimated but its value is not reported in Table 3
 
-    # ---- Residual error (additive on the log scale = proportional) ----
-    propSd <- 0.337; label("Proportional residual error, tepotinib (fraction)") # Table 3 'Prop. RUV (CV)' = 0.337 (tepotinib); Discussion 'residual variability was 33.7%'
-    propSd_msc2571109a <- 0.298; label("Proportional residual error, MSC2571109A (fraction)") # Table 3 (continued) 'Pro. RUV (CV)' = 0.298 (MSC2571109A)
+    # ---- Residual error (additive on log-transformed concentrations) ----
+    expSd <- 0.337; label("Residual SD on the log scale, tepotinib (unitless)") # Table 3 'Prop. RUV (CV)' = 0.337 (tepotinib); Discussion 'residual variability was 33.7%'
+    expSd_msc2571109a <- 0.298; label("Residual SD on the log scale, MSC2571109A (unitless)") # Table 3 (continued) 'Pro. RUV (CV)' = 0.298 (MSC2571109A)
   })
 
   model({
@@ -436,7 +436,7 @@ Xiong_2022_tepotinib <- function() {
     #    metabolite, since fm is fixed to 1), volumes in L -> x1000 for ng/mL.
     Cc <- 1000 * central / vc
     Cc_msc2571109a <- 1000 * central_msc2571109a / vc_msc2571109a
-    Cc ~ prop(propSd)
-    Cc_msc2571109a ~ prop(propSd_msc2571109a)
+    Cc ~ lnorm(expSd)
+    Cc_msc2571109a ~ lnorm(expSd_msc2571109a)
   })
 }

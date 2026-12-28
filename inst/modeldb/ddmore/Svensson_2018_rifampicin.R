@@ -112,13 +112,11 @@ Svensson_2018_rifampicin <- function() {
     etaiov_ka_2  ~ fix(0.0985)   # OMEGA(14,14) equal to OMEGA(13,13) per $OMEGA BLOCK(1) SAME
 
     # Residual error. The .mod uses log-transformed observations with $ERROR Y = IPRED + EPS(1)
-    # where IPRED = LOG(A(2)/S2 + 1e-5); on the back-transformed linear scale this is
-    # proportional with proportional-SD = sqrt(SIGMA(1,1)) = sqrt(0.0555) = 0.2356 (NONMEM
-    # 'additive on log-scale' == proportional in nlmixr2's linear space -- the package's
-    # NONMEM-to-nlmixr2 translation convention). The .mod additionally implements the Beal M3 method for BLOQ data
+    # where IPRED = LOG(A(2)/S2 + 1e-5), i.e. additive error on the log scale with
+    # SD = sqrt(SIGMA(1,1)) = sqrt(0.0555) = 0.2356. The .mod additionally implements the Beal M3 method for BLOQ data
     # (LLOQ = log(0.13 mg/L), F_FLAG = 1 / Y = PHI((LLOQ - IPRED)/SD)); M3 is an estimation-time
     # construct, not part of the structural model, so it is not carried into the nlmixr2 model.
-    propSd <- 0.2356  ; label("Proportional residual error; SD on log-Cc scale == fraction in linear space (fraction)") # SIGMA(1,1) FINAL = 5.55E-02 = 0.2356^2
+    expSd <- 0.2356  ; label("Residual SD on the log scale (unitless)") # SIGMA(1,1) FINAL = 5.55E-02 = 0.2356^2
   })
 
   model({
@@ -175,8 +173,7 @@ Svensson_2018_rifampicin <- function() {
     # directly; the transit() closed form is the only depot input. f(depot) <- 0 enforces this.
     f(depot) <- 0
 
-    # Proportional residual error (NONMEM 'additive on log-scale' Y = LOG(F) + EPS(1) maps to
-    # nlmixr2's prop() in linear space).
-    Cc ~ prop(propSd)
+    # Additive residual on the log scale (NONMEM Y = LOG(F) + EPS(1)).
+    Cc ~ lnorm(expSd)
   })
 }

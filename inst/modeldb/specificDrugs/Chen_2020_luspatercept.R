@@ -85,10 +85,9 @@ Chen_2020_luspatercept <- function() {
 
     # Residual error - Chen 2020 Table 2 reports 22.4% for "Residual
     # variability". Methods state luspatercept concentrations were natural-
-    # log-transformed prior to analysis with an additive error model, which
-    # is equivalent to a proportional error in linear space; the reported
-    # 22.4% is sigma on the log scale (= proportional SD in nlmixr2).
-    propSd <- 0.224; label("Proportional residual error (fraction)")                            # Chen 2020 Table 2: residual = 22.4% (log-additive)
+    # log-transformed prior to analysis with an additive error model; the
+    # reported 22.4% is the SD on the log scale.
+    expSd <- 0.224; label("Residual SD on the log scale (unitless)")                            # Chen 2020 Table 2: residual = 22.4% (log-additive)
   })
 
   model({
@@ -122,6 +121,6 @@ Chen_2020_luspatercept <- function() {
     # 0.05-0.6 ug/mL. Steady-state mean AUC_ss values predicted for the
     # 1.0-1.75 mg/kg dose range are 151-264 day*ug/mL per Results.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

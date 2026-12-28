@@ -95,7 +95,7 @@ place for review; numeric values are reproduced verbatim from the source.
 | `e_trig_ec50`               | -0.0153 %/(mg/dL) | Table 5 row TRIG_EC50 (footnote c) |
 | omega_BSL (CV 16.9%)        | n/a       | Table 5 row xBSL                         |
 | omega_EC50 (CV 15.4%)       | n/a       | Table 5 row xEC50                        |
-| Cc proportional residual    | 0.136     | Table 4 row r_prop,phase 2a (footnote h, LTBS) |
+| Cc log-scale residual SD    | 0.136     | Table 4 row r_prop,phase 2a (footnote h, LTBS) |
 | Dpp4Act proportional residual | 0.148   | Table 5 row r_prop                       |
 
 # Virtual cohort
@@ -453,11 +453,9 @@ range the paper analysed; metformin co-administration adds approximately
   residual; the higher phase-2b residual reflects sampling- and
   timing-error variability that is not part of the structural model.
   Both are reported in the source-trace comment in the model file.
-- **PK residual coded as proportional on linear concentration.** The
-  paper footnote h marks the residual as "additive error for log
-  transformed data". For SD = 0.136, additive-on-log is approximately
-  equivalent to proportional CV = 13.6% in linear space (relative error
-  about 0.5% for the linearised approximation at SD < 0.2).
+- **PK residual is lognormal.** Paper footnote h marks the residual as
+  "additive error for log transformed data", so the model uses
+  `Cc ~ lnorm(expSd)` with the printed 13.6% as the log-scale SD.
 - **DOSE as a per-subject covariate.** The empirical dose-on-Ka and
   dose-on-Bmax,C effects (Table 4 footnotes c and g) reference the
   prescribed dose at each event. The model uses the `DOSE` covariate

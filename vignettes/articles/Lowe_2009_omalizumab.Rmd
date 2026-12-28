@@ -107,7 +107,7 @@ consolidates them.
 | `etalcl_complex` + `etalp_ige` block                                   | 0.0649; -0.0101; 0.0701  | identical                | Table 3 |
 | `etalvc_complex` (variance)                                            | 0.0519                   | 0.0519                   | Table 3 |
 | `etalkd0` (variance)                                                   | 0.0991                   | 0.0991                   | Table 3 |
-| `propSd` / `propSd_totalIgE` / `propSd_freeIgE` (LTBS sigma)           | sqrt(0.0568 / 0.0671 / 0.0600) | identical          | Table 3 |
+| `expSd` / `expSd_totalIgE` / `expSd_freeIgE` (LTBS sigma)           | sqrt(0.0568 / 0.0671 / 0.0600) | identical          | Table 3 |
 | MW(omalizumab) = 150 kDa, MW(IgE) = 190.07 kDa                         | implicit (mass-to-mole)  | 150, 190.07              | Hayashi 2007 page 552 (paper reference [22]) |
 
 # Virtual cohort
@@ -406,14 +406,9 @@ reproduced.
   190.07 kDa are inherited from the Hayashi 2007 model file (paper
   reference [22]); Lowe 2009 does not restate explicit MWs but
   acknowledges using the same Hayashi-2007 mass-to-mole conversions.
-- **Residual error written as proportional rather than exact
-  log-normal.** Lowe 2009 page 65 describes log-transform-both-sides
-  with additive residual error on the log scale. For sigma in the
-  0.24-0.26 range encountered here, Y = F * exp(eps) is well
-  approximated by Y = F * (1 + eps), so a proportional error model
-  with propSd = sqrt(sigma^2) is faithful to within third-order eps
-  terms. The exact log-normal form could be used in future revisions
-  via `lnorm()`.
+- **Residual error.** Lowe 2009 page 65 describes log-transform-both-sides
+  with additive residual error on the log scale, encoded as `lnorm()` for
+  each output with log-scale SD `sqrt(sigma^2)` from the Table 3 variances.
 - **V_E/f shared with V_X/f.** Lowe 2009 Table 3 lists "Volume,
   omalizumab and IgE, V_X/f & V_E/f" on a single row with a single
   variance estimate. The model file enforces this by setting

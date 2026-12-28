@@ -134,14 +134,11 @@ Zou_2022_furmonertinib <- function() {
     # =========================================================================
     # Residual error. Zou 2022 Methods 'Stochastic model building' paragraph
     # 2: "an additive model of residual error was applied to log-transformed
-    # data", i.e. Y_ij = ln(C_ij) + eps_ij, eps_ij ~ N(0, delta^2), which is
-    # the additive-on-log <-> proportional-on-linear equivalence. Table 2
-    # reports both delta values with "(CV%)" units, i.e. delta_parent = 0.336
-    # (SD on log scale, ~ CV in linear space) and delta_metab = 0.275. Encoded
-    # here as proportional residuals on the linear-scale plasma concentration.
+    # data" (lognormal). Table 2 reports delta = 33.6% (parent) and 27.5%
+    # (metabolite), used as SDs on the log scale.
     # =========================================================================
-    propSd         <- 0.336   ; label("Proportional residual error on furmonertinib plasma concentration; additive-on-log-scale ~ CV in linear space (fraction)")   # Zou 2022 Table 2: delta_ADD_ERR = 33.6% (%RSE 8.05)
-    propSd_ast5902 <- 0.275   ; label("Proportional residual error on AST5902 plasma concentration; additive-on-log-scale ~ CV in linear space (fraction)")         # Zou 2022 Table 2: delta_ADD_ERR_AST5902 = 27.5% (%RSE 8.54)
+    expSd          <- 0.336   ; label("Residual SD on the log scale, furmonertinib plasma concentration (unitless)")   # Zou 2022 Table 2: delta_ADD_ERR = 33.6% (%RSE 8.05)
+    expSd_ast5902 <- 0.275   ; label("Residual SD on the log scale, AST5902 plasma concentration (unitless)")         # Zou 2022 Table 2: delta_ADD_ERR_AST5902 = 27.5% (%RSE 8.54)
   })
 
   model({
@@ -226,10 +223,9 @@ Zou_2022_furmonertinib <- function() {
     # ------------------------------------------------------------------------
     # 6. Observation model. Zou 2022 fit additive residual error on
     #    log-transformed data (Methods 'Stochastic model building' paragraph
-    #    2); the CV% form reported in Table 2 corresponds to a proportional
-    #    residual on linear-scale plasma concentration.
+    #    2), a lognormal residual on the plasma concentration.
     # ------------------------------------------------------------------------
-    Cc         ~ prop(propSd)
-    Cc_ast5902 ~ prop(propSd_ast5902)
+    Cc         ~ lnorm(expSd)
+    Cc_ast5902 ~ lnorm(expSd_ast5902)
   })
 }

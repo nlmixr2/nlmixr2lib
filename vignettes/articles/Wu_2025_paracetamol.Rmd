@@ -72,7 +72,7 @@ collects the structural equations and key fixed / estimated parameters.
 | `lfrn_pcm`, `lfrn_gluc`, `lf_gluc_adult`, `lfrn_sulf`, `lfrn_cysmer` | 0.08486 / 0.4475 / 1.663 / 0.3059 / 0.7393 | Table 3 renal-elimination block |
 | PCM-SULF secretion (simplified PTNA, Hill = 1, CL_birth = 0): `lclmax_secr_sulf`, `lpna50_secr_sulf`, `e_ga_pna50_secr_sulf` | 11.92 mL/min, 80.03 d, -5.849 | Table 3 secretion sub-block (mL/min unit convention inherited from GFR) |
 | Metabolite volume fractions: `lf_vol_gluc`, `lf_vol_sulf`, `lf_vol_cysmer` | 0.3299 / 0.3476 / 0.7048 | Table 3 "Volume of distribution" block (V_G, V_S, V_O = fraction x V_P) |
-| Plasma residual SDs: `propSd`, `propSd_gluc`, `propSd_sulf`, `propSd_cysmer` | 0.2657 / 0.5101 / 0.2866 / 0.3947 | Table 3 residual-variance rows (variance reported -- SD = sqrt(variance)) |
+| Plasma residual SDs: `expSd`, `expSd_gluc`, `expSd_sulf`, `expSd_cysmer` | 0.2657 / 0.5101 / 0.2866 / 0.3947 | Table 3 residual-variance rows (variance reported -- SD = sqrt(variance)) |
 
 # Virtual cohort: four typical individuals
 

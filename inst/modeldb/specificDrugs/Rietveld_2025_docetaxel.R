@@ -21,8 +21,8 @@ Rietveld_2025_docetaxel <- function() {
     "share the same tumour distribution volume VcT (paper Methods 2.7).",
     "Inter-individual variability on CL (released-DTX clearance), Vcpc",
     "(CPC634 central volume), and K122 (first-window release rate).",
-    "Additive-on-log residual error (equivalent to proportional in",
-    "linear space) estimated separately for the four therapeutically",
+    "Additive-on-log residual error (lognormal),",
+    "estimated separately for the four therapeutically",
     "relevant observation streams (released-DTX plasma, unreleased-DTX",
     "plasma, released-DTX tumour, total-DTX tumour). Pragmatic",
     "deviations from the published model: (1) the $MIXTURE on Qcpc",
@@ -202,19 +202,19 @@ Rietveld_2025_docetaxel <- function() {
 
     # ================================================================
     # Residual error. Supplement $ERROR carries IPRED = log(C) and
-    # Y = IPRED + EPS, so the additive-on-log-scale error is
-    # proportional in nlmixr2's linear space. SD = sqrt($SIGMA value).
+    # Y = IPRED + EPS, so the error is additive on the log scale.
+    # SD = sqrt($SIGMA value).
     # Table 2 reports the $SIGMA variance entries as 'Add ERR CMT n';
-    # propSd_<output> = sqrt(variance).
+    # expSd_<output> = sqrt(variance).
     # ================================================================
-    propSd                <- sqrt(0.251)
-    label("Released DTX plasma proportional residual SD (fraction)")                                   # supplement $SIGMA row 1 (CMT 2) = 0.251, RSE 5%; Table 2 Add ERR CMT 2
-    propSd_Cc_entrapped   <- sqrt(0.247)
-    label("Unreleased DTX (CPC634) plasma proportional residual SD (fraction)")                        # supplement $SIGMA row 2 (CMT 1) = 0.247, RSE 6%; Table 2 Add ERR CMT 1
-    propSd_Cc_tumor_total <- sqrt(0.54)
-    label("Total DTX (released + unreleased) tumour proportional residual SD (fraction)")              # supplement $SIGMA row 4 (CMT 7) = 0.54, RSE 35%; Table 2 Add ERR CMT 7
-    propSd_Cc_tumor       <- sqrt(0.432)
-    label("Released / conventional DTX tumour proportional residual SD (fraction)")                    # supplement $SIGMA row 5 (CMT 5) = 0.432, RSE 31%; Table 2 Add ERR CMT 5
+    expSd                <- sqrt(0.251)
+    label("Residual SD on the log scale, released DTX plasma (unitless)")                                   # supplement $SIGMA row 1 (CMT 2) = 0.251, RSE 5%; Table 2 Add ERR CMT 2
+    expSd_Cc_entrapped   <- sqrt(0.247)
+    label("Residual SD on the log scale, unreleased DTX (CPC634) plasma (unitless)")                        # supplement $SIGMA row 2 (CMT 1) = 0.247, RSE 6%; Table 2 Add ERR CMT 1
+    expSd_Cc_tumor_total <- sqrt(0.54)
+    label("Residual SD on the log scale, total DTX (released + unreleased) tumour (unitless)")              # supplement $SIGMA row 4 (CMT 7) = 0.54, RSE 35%; Table 2 Add ERR CMT 7
+    expSd_Cc_tumor       <- sqrt(0.432)
+    label("Residual SD on the log scale, released / conventional DTX tumour (unitless)")                    # supplement $SIGMA row 5 (CMT 5) = 0.432, RSE 31%; Table 2 Add ERR CMT 5
   })
 
   model({
@@ -329,9 +329,9 @@ Rietveld_2025_docetaxel <- function() {
     Cc_tumor        <- 1000 * tumor_released / v_tumor                  # released / conventional DTX tumour (ng/mg DTX-equivalent)
     Cc_tumor_total  <- 1000 * (tumor_entrapped + tumor_released) / v_tumor # total DTX tumour (ng/mg DTX-equivalent)
 
-    Cc              ~ prop(propSd)
-    Cc_entrapped    ~ prop(propSd_Cc_entrapped)
-    Cc_tumor        ~ prop(propSd_Cc_tumor)
-    Cc_tumor_total  ~ prop(propSd_Cc_tumor_total)
+    Cc              ~ lnorm(expSd)
+    Cc_entrapped    ~ lnorm(expSd_Cc_entrapped)
+    Cc_tumor        ~ lnorm(expSd_Cc_tumor)
+    Cc_tumor_total  ~ lnorm(expSd_Cc_tumor_total)
   })
 }

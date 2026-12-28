@@ -98,7 +98,7 @@ equation.
 | `cov(etalcl, etalvc)` | `0.04988069` (`0.67 * sqrt(var_cl * var_vc)`) | Dittrich 2007 Table 5, row 'Correlation coefficient rho CL~V1' = 0.67 |
 | `etalq` variance | `0.07704318` (`log(1 + 0.283^2)`, IIV 28.3%, %SE 39) | Dittrich 2007 Table 5, Q IIV% column |
 | `etalvp` variance | `0.03845507` (`log(1 + 0.198^2)`, IIV 19.8%, %SE 41) | Dittrich 2007 Table 5, V2 IIV% column |
-| `propSd` | `0.095` (9.50%, %SE 11) | Dittrich 2007 Table 5, row 'Proportional residual error (%)'; NONMEM V log-transformed data |
+| `expSd` | `0.095` (9.50%, %SE 11) | Dittrich 2007 Table 5, row 'Proportional residual error (%)'; NONMEM V log-transformed data |
 | Linear 2-cmt IV ODEs (`central`, `peripheral1`) | `d/dt(central)`, `d/dt(peripheral1)` | Dittrich 2007 Methods, 'Population pharmacokinetic analysis', p. 560 |
 
 ## Combination thrombocytopenia exposure-response (`Dittrich_2007_indisulam_carboplatin_thrombocytopenia`)
@@ -185,7 +185,7 @@ stopifnot(!anyDuplicated(unique(events_pk[, c("id", "time", "evid")])))
 ## Carboplatin population PK
 
 We run both a stochastic population simulation (with full IIV including the
-CL-V1 correlation `rho = 0.67`, plus proportional residual error) and a
+CL-V1 correlation `rho = 0.67`, plus log-normal residual error) and a
 deterministic typical-value simulation (`rxode2::zeroRe()`) with tight numeric
 integrator tolerances for exact closed-form checks.
 

@@ -101,15 +101,14 @@ Gupta_2017_ixazomib <- function() {
 
     # ------------------------------------------------------------------
     # Residual error: additive on log-transformed concentration
-    # (Eq. 2 of Gupta 2017), which maps to a proportional error in
-    # linear concentration space for nlmixr2. The residual standard
+    # (Eq. 2 of Gupta 2017), i.e. lognormal. The residual standard
     # deviation is itself a function of time after dose (Eq. 3,
     # Karlsson 1995 model 3) declining exponentially from SD1 at
     # t = 0 toward the plateau SD0:
     #   sd(eps) = SD0 + (SD1 - SD0) * exp(-KSD * tad)
     # The decay half-life log(2)/KSD = log(2)/0.84 = 0.825 h (~50 min)
     # is quoted in Table 3 as "t1/2 = 50 min". The derived residual
-    # SD (`errSd`) is computed in `model()` and passed to `prop()`.
+    # SD (`errSd`) is computed in `model()` and passed to `lnorm()`.
     # All three components are estimated.
     # ------------------------------------------------------------------
     sd0  <- 0.46 ; label("Steady-state residual SD on log-concentration; Karlsson 1995 SD0 (unitless)")  # Gupta 2017 Table 3 SD0 = 0.46 (RSE 3%)
@@ -171,12 +170,9 @@ Gupta_2017_ixazomib <- function() {
     # the time since the most recent dose; the source paper says the
     # residual SD "decreases over the first 2-4 h post-dose towards a
     # plateau" so the time-after-dose interpretation is consistent
-    # with the paper's text. NONMEM additive-on-log-scale residual
-    # error maps to nlmixr2 `prop()` in linear concentration space
-    # (per the library's NONMEM -> nlmixr2 syntax
-    # convention).
+    # with the paper's text.
     # ------------------------------------------------------------------
     errSd <- sd0 + (sd1 - sd0) * exp(-ksd * tad())
-    Cc ~ prop(errSd)
+    Cc ~ lnorm(errSd)
   })
 }

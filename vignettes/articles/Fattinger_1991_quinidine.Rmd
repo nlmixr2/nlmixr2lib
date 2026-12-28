@@ -67,7 +67,7 @@ below collects them in one place for review.
 | `etalcl` (omega^2 on total CL) | log(1 + 0.402^2) | Fattinger 1991 Table 1: IIV on CL = 40.2% CV |
 | `etalvc` (omega^2 on V1) | log(1 + 0.756^2) | Fattinger 1991 Table 1: IIV on V1 = 75.6% CV |
 | `etaldur_qs` (omega^2 on QS duration) | log(1 + 0.494^2) | Fattinger 1991 Table 1: IIV on t_max,QS = 49.4% CV |
-| `propSd` (proportional residual error) | 0.22 | Fattinger 1991 Table 1: sigma = 22% CV |
+| `expSd` (residual SD on the log scale) | 0.22 | Fattinger 1991 Table 1: sigma = 22% CV |
 | Two-compartment zero-order absorption ODE | n/a | Fattinger 1991 Results, page 282: "A two compartment model with zero order absorption from the gastrointestinal tract was found to describe the data better than a one compartment model" |
 | Salt-to-base stoichiometric factors | 0.829 (QS), 0.663 (QBS) | Fattinger 1991 Methods, page 280, citing Windholz 1983 |
 | Modified Cockcroft-Gault for CRCL | CLcr = (150 - age) * WT / Scr (+10% males, -10% females) | Fattinger 1991 Methods, page 281, citing Cockcroft & Gault 1976 and Dettli 1983 |
@@ -443,9 +443,8 @@ knitr::kable(
   encode this as `etalcl` acting multiplicatively on the covariate-driven
   typical-value total CL (renal + non-renal arms), matching the standard
   NONMEM-stepwise convention.
-* **Residual error mapping.** The paper's "log-additive error distribution"
-  (Methods page 281) is conventionally encoded as proportional residual
-  error in linear space (nlmixr2's `propSd`).
+* **Residual error.** The paper's "log-additive error distribution"
+  (Methods page 281) is encoded as `Cc ~ lnorm(expSd)`.
 * **Validation reproduction.** The Figure 5 VPCs are reproduced for panels
   a (CRCL >100, no severe HF/LF, BID), c (CRCL ~50, no severe HF/LF, BID),
   and e (CRCL ~60, severe HF or LF, BID) using the abstract item 5 regimen

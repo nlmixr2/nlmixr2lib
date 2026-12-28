@@ -21,9 +21,7 @@ Kay_2020_lumefantrine <- function() {
     "deviation effects on apparent oral clearance CL/F and on first-order",
     "absorption KA: efavirenz, lopinavir/ritonavir, and nevirapine.",
     "Diagonal IIV is retained on CL/F, V2/F, Q/F, V3/F, and KA. The",
-    "NONMEM additive-on-log-scale residual is encoded as a proportional",
-    "residual in linear concentration space (consistent with the related",
-    "Hoglund 2015 Ugandan-adult lumefantrine model).",
+    "The residual error is proportional, as labelled in the poster's Table 1.",
     sep = " "
   )
   reference <- paste(

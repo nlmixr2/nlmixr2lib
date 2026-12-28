@@ -72,9 +72,9 @@ collects them in one place.
 | `etalkeo`  (shared IIV on Kint, M3G + M6G)  | 0.27 | Table II IIV column |
 | `etalemax` (shared IIV on Mmax, M3G + M6G)  | 0.23 | Table II IIV column |
 | `etalec50` (shared IIV on Cint50, M3G + M6G) | 1.26 | Table II IIV column |
-| `propSd`     (morphine prop residual SD) | sqrt(0.32) | Table II sigma^2(morphine) |
-| `propSd_m3g` (M3G prop residual SD)      | sqrt(0.32) | Table II sigma^2(M3G) |
-| `propSd_m6g` (M6G prop residual SD)      | sqrt(0.39) | Table II sigma^2(M6G) |
+| `expSd`     (morphine log-scale residual SD) | sqrt(0.32) | Table II sigma^2(morphine) |
+| `expSd_m3g` (M3G log-scale residual SD)      | sqrt(0.32) | Table II sigma^2(M3G) |
+| `expSd_m6g` (M6G log-scale residual SD)      | sqrt(0.39) | Table II sigma^2(M6G) |
 | Equation: morphine 2-cmt IV PK           | n/a | Methods para 1; Fig. 1 schematic |
 | Equation: dCint/dt = Kint * (Cc - Cint)  | Eq. 1 | Methods para 2 |
 | Equation: M = Mmax * Cint / (Cint50 + Cint) | Eq. 2 | Methods para 2 |
@@ -488,13 +488,10 @@ asymptote.
   both `lkeo_m3g` / `lkeo_m6g`, `lemax_m3g` / `lemax_m6g`, and
   `lec50_m3g` / `lec50_m6g`. Per Table II this matches the paper's
   Final-model column (one IIV row per group rather than per metabolite).
-- **Log-additive residual error -> proportional on linear scale.** Paper
-  Methods para 1: concentrations were log-transformed and an additive
-  residual error model was used. This is equivalent to a proportional
-  error model on the linear concentration scale with `propSd ~=
-  sqrt(sigma^2)`. The packaged model
-  declares `Cc ~ prop(propSd)`, `Cc_m3g ~ prop(propSd_m3g)`, and
-  `Cc_m6g ~ prop(propSd_m6g)`.
+- **Log-additive residual error.** Paper Methods para 1: concentrations were
+  log-transformed and an additive residual error model was used. The packaged
+  model declares `Cc ~ lnorm(expSd)`, `Cc_m3g ~ lnorm(expSd_m3g)`, and
+  `Cc_m6g ~ lnorm(expSd_m6g)` with each SD equal to `sqrt(sigma^2)`.
 - **Effect-compartment ODE form for the "intermediate" compartment.**
   Paper Eq. 1 reads `dCint/dt = Kint * (C - Cint)`, identical to the
   Sheiner / Holford effect-compartment ODE form (canonical compartment

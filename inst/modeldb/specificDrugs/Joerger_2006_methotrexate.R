@@ -192,13 +192,9 @@ Joerger_2006_methotrexate <- function() {
 
     # Residual error. Joerger 2006 Methods page 73 specifies an additive
     # error model on the log-scale: log(C_ij) = log(C_ij_pred) + eps_ij.
-    # In the linear-space convention used by nlmixr2lib this corresponds
-    # to a proportional residual model y = ypred * (1 + eps); for small
-    # eps the standard deviation on the log-scale approximates the
-    # proportional CV in the linear scale (see vignette Assumptions and
-    # deviations for the equivalence note).
-    propSd           <- 0.523; label("MTX plasma concentration proportional residual error (fraction)")      # Joerger 2006 Table 2: 52.3 percent residual variability on MTX plasma concentration
-    propSd_7ohmtx <- 0.571; label("7-OH-MTX plasma concentration proportional residual error (fraction)") # Joerger 2006 Table 2: 57.1 percent residual variability on 7-OH-MTX plasma concentration
+    # The Table 2 percentages are used as the SDs on the log scale.
+    expSd           <- 0.523; label("Residual SD on the log scale, MTX (unitless)")      # Joerger 2006 Table 2: 52.3 percent residual variability on MTX plasma concentration
+    expSd_7ohmtx <- 0.571; label("Residual SD on the log scale, 7-OH-MTX (unitless)") # Joerger 2006 Table 2: 57.1 percent residual variability on 7-OH-MTX plasma concentration
   })
 
   model({
@@ -266,7 +262,7 @@ Joerger_2006_methotrexate <- function() {
     Cc        <- central        / vc
     Cc_7ohmtx <- central_7ohmtx / vc_7ohmtx
 
-    Cc        ~ prop(propSd)
-    Cc_7ohmtx ~ prop(propSd_7ohmtx)
+    Cc        ~ lnorm(expSd)
+    Cc_7ohmtx ~ lnorm(expSd_7ohmtx)
   })
 }

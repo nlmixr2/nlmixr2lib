@@ -91,8 +91,8 @@ Overgaard_2019_semaglutide <- function() {
 
     # Residual error: additive on log-transformed observations (Overgaard 2019 Methods page 652
     # "An additive residual error model on log-transformed concentration values was assessed to
-    # adequately describe the data"); maps to proportional in nlmixr2 linear space.
-    propSd <- 0.103; label("Proportional residual error (fraction)")                              # Overgaard 2019 Table 4 (residual error = 0.103, additive on log scale)
+    # adequately describe the data").
+    expSd <- 0.103; label("Residual SD on the log scale (unitless)")                              # Overgaard 2019 Table 4 (residual error = 0.103, additive on log scale)
   })
 
   model({
@@ -132,7 +132,7 @@ Overgaard_2019_semaglutide <- function() {
     # mg-scale doses convert via 1 mg = 1000 / 4113.6 = 0.2431 umol = 243.1 nmol.
     Cc <- central / vc
 
-    # Additive on log scale ~ proportional in linear space
-    Cc ~ prop(propSd)
+    # Additive residual on log-transformed concentrations
+    Cc ~ lnorm(expSd)
   })
 }

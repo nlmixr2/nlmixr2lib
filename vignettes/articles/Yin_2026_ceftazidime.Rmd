@@ -72,12 +72,12 @@ collects them in one place for review.
 | `hill_mat` (maturation Hill coefficient) | `fixed(3.40)` | Methods "PopPK modeling" and Discussion; Rhodin et al. 2009 (source reference 25) |
 | `etalcl` (IIV on CL) | `0.0760` | Table 2, IIV CL = 28.1% CV; footnote c gives CV% = sqrt(exp(omega^2) - 1) x 100, so omega^2 = log(1 + 0.281^2) |
 | `etalvc` (IIV on V) | `0.1653` | Table 2, IIV V = 42.4% CV; same inversion, omega^2 = log(1 + 0.424^2) |
-| `propSd` (residual error) | `0.223` | Table 2, "Proportional error (%)" = 22.3 (RSE 45%; bootstrap 22.2, 95% CI 13.1-32.1) |
+| `expSd` (residual error) | `0.223` | Table 2, "Proportional error (%)" = 22.3 (RSE 45%; bootstrap 22.2, 95% CI 13.1-32.1) |
 | `fmat <- PAGE^hill_mat / (PAGE^hill_mat + tmat50^hill_mat)` | n/a | Equation 1 (sigmoidal maturation term) |
 | `cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat` | n/a | Equation 1 |
 | `vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | n/a | Equation 2 |
 | `d/dt(central) <- -kel * central` | n/a | Results "PopPK model building": "The concentration-time data were best described by a one-compartment model" |
-| `Cc ~ prop(propSd)` | n/a | Table 2 footnote a (exponential error, reported and interpreted as proportional in the normal domain) |
+| `Cc ~ lnorm(expSd)` | n/a | Table 2 footnote a (exponential error, additive in the log-transformed domain) |
 | Reference weight 70 kg | n/a | Equations 1-2, "WT / 70 kg"; Table 2 parameter units |
 
 The two blood-to-plasma conversion constants that appear in the paper's
@@ -682,16 +682,12 @@ stopifnot(all(trend$lo > trend$hi), all(trend$lo >= 0.85), all(trend$hi < 0.50))
     stopifnot(abs(derived$`Implied extra factor`[2] - 2.30) < 0.02)
     ```
 
-* **Residual error encoded as proportional, not log-normal.** The Methods say
-  residual variability "was also modeled exponentially", but Table 2 reports the
-  estimate on a row labelled "Proportional error (%)" and its footnote a states
-  that the exponential (log-additive) form "approximates to a proportional error
-  in the normal domain". The model therefore uses `Cc ~ prop(propSd)` with
-  `propSd = 0.223`, matching the units and interpretation the paper itself
-  assigns. At a 22.3% CV the difference from a strict `lnorm()` encoding is
-  small (a log-normal with SD 0.223 on the log scale has a CV of
-  `r sprintf("%.1f%%", 100 * sqrt(exp(0.223^2) - 1))`), but it is not zero, and a
-  re-fit would not land on exactly the published number.
+* **Residual error is log-normal.** The Methods say residual variability "was
+  also modeled exponentially", and Table 2 footnote a describes an additive
+  error in the log-transformed domain that "approximates to a proportional
+  error in the normal domain", which is why Table 2 labels the row
+  "Proportional error (%)". The model uses `Cc ~ lnorm(expSd)` with
+  `expSd = 0.223`.
 
 * **IIV variances back-transformed from the reported CV%.** Table 2 reports IIV
   as percent CV and its footnote c gives the conversion

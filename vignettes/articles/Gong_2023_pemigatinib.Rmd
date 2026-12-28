@@ -99,7 +99,7 @@ collected here for review.
 | `etalka` | 1.69 | Table 2 IIV Ka 130 %CV |
 | `etald1` | 0.370881 | Table 2 IIV D1 60.9 %CV |
 | IIV on Q/F, Vp/F | fixed to 0 | Table 2 "Fixed to 0"; Appendix S1 `$OMEGA 0 FIX` |
-| `propSd` | 0.323 | Table 2 RUV 32.3%; Appendix S1 `$ERROR` log-additive |
+| `expSd` | 0.323 | Table 2 RUV 32.3%; Appendix S1 `$ERROR` log-additive |
 | Absorption structure | sequential zero-order D1 then first-order ka | Appendix S1 `$SUBROUTINE ADVAN4 TRANS4` with `D1=TVD1*EXP(ETA(6))`; Results paragraph 2 |
 | `Cc` unit conversion | `x 1e6 / 487.5` | Appendix S1 `S2 = V2/1000000*487.5 ;nM` (pemigatinib MW 487.5 g/mol) |
 

@@ -340,16 +340,15 @@ Inoue_2025_valemetostat <- function() {
     etalfdepot ~ 0.485                   # Table 2, Omega(6,6) 0.485 [CV% = 79.0], RSE 12.7%; the paper's IIV-F1
 
     # ----- Residual error -----
-    # Table 2 reports three 'log-additive' SIGMA VARIANCES. NONMEM
-    # log-additive error is proportional error in nlmixr2's linear
-    # space, and the residual SD is sqrt(variance). Note that the
+    # Table 2 reports three 'log-additive' SIGMA VARIANCES, i.e. additive
+    # error on log-transformed concentrations; the SD is sqrt(variance). The
     # SIGMA rows use a DIFFERENT derived-column convention from the
     # OMEGA rows above: here the printed CV% is simply sqrt(variance)
     # (0.388 -> 62.3%, 0.404 -> 63.6%, 0.327 -> 57.2%), not
     # sqrt(exp(var) - 1), which would give 68.9%, 70.4% and 62.2%.
-    propSd      <- sqrt(0.388) ; label("Proportional residual error for TOTAL valemetostat (fraction)")                       # Table 2, 'Log-additive - Total', Sigma(1,1) = 0.388 [CV% = 62.3], RSE 1.69%
-    propSd_Cu      <- sqrt(0.404) ; label("Proportional residual error for UNBOUND valemetostat outside DS3201-A-J101 (fraction)") # Table 2, 'Log-additive - Unbound/non-DS3201-A-J101', Sigma(2,2) = 0.404 [CV% = 63.6], RSE 2.20%
-    propSd_Cu_j101 <- sqrt(0.327) ; label("Proportional residual error for UNBOUND valemetostat within DS3201-A-J101 (fraction)")  # Table 2, 'Log-additive - Unbound/DS3201-A-J101', Sigma(3,3) = 0.327 [CV% = 57.2], RSE 14.7%
+    expSd      <- sqrt(0.388) ; label("Residual SD on the log scale, total valemetostat (unitless)")                       # Table 2, 'Log-additive - Total', Sigma(1,1) = 0.388 [CV% = 62.3], RSE 1.69%
+    expSd_Cu      <- sqrt(0.404) ; label("Residual SD on the log scale, unbound valemetostat outside DS3201-A-J101 (unitless)") # Table 2, 'Log-additive - Unbound/non-DS3201-A-J101', Sigma(2,2) = 0.404 [CV% = 63.6], RSE 2.20%
+    expSd_Cu_j101 <- sqrt(0.327) ; label("Residual SD on the log scale, unbound valemetostat within DS3201-A-J101 (unitless)")  # Table 2, 'Log-additive - Unbound/DS3201-A-J101', Sigma(3,3) = 0.327 [CV% = 57.2], RSE 14.7%
   })
 
   model({
@@ -433,9 +432,9 @@ Inoue_2025_valemetostat <- function() {
     Cc <- ctot
     Cu <- cufree * (1 - STUDY_J101 + e_study_j101_cu * STUDY_J101)
 
-    sdCu <- propSd_Cu * (1 - STUDY_J101) + propSd_Cu_j101 * STUDY_J101
+    sdCu <- expSd_Cu * (1 - STUDY_J101) + expSd_Cu_j101 * STUDY_J101
 
-    Cc ~ prop(propSd)
-    Cu ~ prop(sdCu)
+    Cc ~ lnorm(expSd)
+    Cu ~ lnorm(sdCu)
   })
 }

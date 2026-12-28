@@ -250,11 +250,10 @@ TerHeine_2018_everolimus <- function() {
     # Residual error -- Table 2 Final 'Residual variability', CV 17.9%.
     # Methods 'Statistics' state 'The residual error was modelled with
     # an additive error on the log scale, thus approximating a
-    # proportional error' -- this maps directly onto nlmixr2's prop()
-    # error on the linear scale.
+    # proportional error'.
     # ============================================================
-    propSd <- 0.179
-    label("Proportional residual error (fraction)")
+    expSd <- 0.179
+    label("Residual SD on the log scale (unitless)")
     # Table 2 Final residual variability = 17.9% (95% CI 17.0 - 18.7%)
   })
 
@@ -339,6 +338,6 @@ TerHeine_2018_everolimus <- function() {
     Crb <- 964 * Cc / (92 + Cc) + 0.153 * Cc
     Cwb <- HCT * Crb + (1 - HCT) * Cc
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

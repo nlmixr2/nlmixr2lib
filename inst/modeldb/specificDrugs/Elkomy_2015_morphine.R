@@ -192,13 +192,12 @@ Elkomy_2015_morphine <- function() {
     # ================================================================
     # Residual error -- log-additive in NONMEM (paper Methods:
     # "Concentrations were logarithmically transformed, and an
-    # additive residual error model was used") is equivalent to a
-    # proportional error model on the linear concentration scale,
-    # with proportional-SD ~ sqrt(sigma^2 on log-scale).
+    # additive residual error model was used"), so each residual is lognormal
+    # with log-scale SD = sqrt(sigma^2).
     # ================================================================
-    propSd     <- sqrt(0.32); label("Proportional residual SD for morphine (fraction)") # Table II: sigma^2(morphine) = 0.32 (%SE 57; bootstrap 0.32 [0.21, 0.50]) -> propSd approx 0.566
-    propSd_m3g <- sqrt(0.32); label("Proportional residual SD for M3G (fraction)")      # Table II: sigma^2(M3G) = 0.32 (%SE 57; bootstrap 0.32 [0.19, 0.49]) -> propSd approx 0.566
-    propSd_m6g <- sqrt(0.39); label("Proportional residual SD for M6G (fraction)")      # Table II: sigma^2(M6G) = 0.39 (%SE 62; bootstrap 0.38 [0.18, 0.72]) -> propSd approx 0.624
+    expSd <- sqrt(0.32); label("Residual SD on the log scale, morphine (unitless)") # Table II: sigma^2(morphine) = 0.32 (%SE 57; bootstrap 0.32 [0.21, 0.50])
+    expSd_m3g <- sqrt(0.32); label("Residual SD on the log scale, M3G (unitless)") # Table II: sigma^2(M3G) = 0.32 (%SE 57; bootstrap 0.32 [0.19, 0.49])
+    expSd_m6g <- sqrt(0.39); label("Residual SD on the log scale, M6G (unitless)") # Table II: sigma^2(M6G) = 0.39 (%SE 62; bootstrap 0.38 [0.18, 0.72])
   })
 
   model({
@@ -260,8 +259,8 @@ Elkomy_2015_morphine <- function() {
     Cc_m3g <- emax_m3g * effect_m3g / (ec50_m3g + effect_m3g)
     Cc_m6g <- emax_m6g * effect_m6g / (ec50_m6g + effect_m6g)
 
-    Cc     ~ prop(propSd)
-    Cc_m3g ~ prop(propSd_m3g)
-    Cc_m6g ~ prop(propSd_m6g)
+    Cc     ~ lnorm(expSd)
+    Cc_m3g ~ lnorm(expSd_m3g)
+    Cc_m6g ~ lnorm(expSd_m6g)
   })
 }

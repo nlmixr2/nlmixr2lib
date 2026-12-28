@@ -16,7 +16,7 @@ Thomaseth_1998_tcdd <- function() {
     "veterans and used to estimate occupational exposure in a NIOSH cohort",
     "of chemical-plant workers. Deterministic structure with additive",
     "between-subject variability on the hepatic elimination constant and",
-    "proportional residual error on log-transformed concentrations."
+    "additive residual error on log-transformed concentrations (lognormal)."
   )
   reference <- paste(
     "Thomaseth K, Salvan A. Estimation of occupational exposure to",
@@ -167,10 +167,10 @@ Thomaseth_1998_tcdd <- function() {
 
     # -------------------------------------------------------------------
     # Residual error: additive on the log-transformed concentration
-    # (Equation 19), equivalent to proportional in linear space.
+    # (Equation 19), i.e. lognormal.
     # -------------------------------------------------------------------
-    propSd <- 0.259
-    label("Proportional residual error (fraction)") # Table 4 footnote: 'sigma2_eps = 0.0671' on log scale; sqrt = 0.259 (25.9% CV, stated page 749)
+    expSd <- 0.259
+    label("Residual SD on the log scale (unitless)") # Table 4 footnote: 'sigma2_eps = 0.0671' on log scale; sqrt = 0.259 (25.9% CV, stated page 749)
   })
 
   model({
@@ -209,6 +209,6 @@ Thomaseth_1998_tcdd <- function() {
     TLV <- tlv * bw
     ladj <- tcdd / TLV
     Cc <- ladj
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

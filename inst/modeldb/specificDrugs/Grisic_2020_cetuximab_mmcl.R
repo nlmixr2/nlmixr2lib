@@ -55,7 +55,8 @@ Grisic_2020_cetuximab_mmcl <- function() {
     # (supplement NONMEM $ERROR), the log-scale form of a combined additive +
     # proportional error summed in quadrature.
     addSd <- 8.14; label("Additive residual error (mg/L)") # Table 2 column 'MMCL': additive RUV 8.14 mg/L (RSE 13%)
-    propSd <- 0.234; label("Proportional residual error (fraction)") # Table 2 column 'MMCL': proportional RUV 23.4 CV% (RSE 5%)
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
+    expSd <- 0.234; label("Residual SD on the log scale, proportional part (unitless)") # Table 2 column 'MMCL': proportional RUV 23.4 CV% (RSE 5%)
 
   })
   model({
@@ -71,6 +72,6 @@ Grisic_2020_cetuximab_mmcl <- function() {
     d/dt(central) <- -q / vc * central + q / vp * peripheral1 - vmax * Cc / (km + Cc)
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
 
-    Cc ~ add(addSd) + prop(propSd) + combined2()
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

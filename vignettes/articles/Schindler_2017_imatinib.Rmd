@@ -68,7 +68,7 @@ estimates in one place for review.
 | `Ppop1` (mixture probability, common to size models)   | 0.348                  | Table 2 row "Ppop1" (recorded in `covariateData[[MIX_LARGE_BASE]]$notes`) |
 | `lD0`, `lkout_dens`, `lkdrug_dens`                     | log(59.0), log(0.0935), log(0.154) | Table 3 rows "D0 / kout / Kdrug,D" |
 | Box-Cox D0 shape                                       | -1.06 (CI -2.01 to -0.397) | Table 3 footnote a (not encoded; see Assumptions below) |
-| `propSd_mtd_*`, `propSd_vact_*`, `propSd_vell_*`, `propSd_dens_*` | 0.140 / 0.368 / 0.433 / 0.206 | Table 2 / Table 3 rows "RUV (%)" |
+| `expSd_mtd_*`, `expSd_vact_*`, `expSd_vell_*`, `expSd_dens_*` | 0.140 / 0.368 / 0.433 / 0.206 | Table 2 / Table 3 rows "RUV (%)" |
 | Per-subpopulation IIV on `S0` (per metric)             | CV % per subpop        | Table 2 column "IIV, CV% (RSE%)" |
 | IIV on KG, Kdrug,S (per size metric)                   | CV %                   | Table 2 column "IIV, CV% (RSE%)" |
 | IIV / ILV on D0 and Kdrug,D                            | CV %                   | Table 3 columns "IIV / ILV CV% (RSE%)" |

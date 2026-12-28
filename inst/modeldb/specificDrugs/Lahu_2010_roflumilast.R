@@ -17,8 +17,8 @@ Lahu_2010_roflumilast <- function() {
     "Inter-individual variability is reported on parent tlag, ka, CL,",
     "V1, Q, V2 (with a Q-V2 covariance) and on N-oxide D1, CL, Vd",
     "(with a full 3x3 covariance block); no IIV is reported on N-oxide",
-    "tlag or on Frel. Residual error is proportional on the linear-",
-    "concentration scale (additive on the log-transformed observation)",
+    "tlag or on Frel. Residual error is additive on the log-",
+    "transformed concentration (lognormal)",
     "for both observed analytes, fitted on the phase I dataset (the more",
     "data-rich layer)."
   )
@@ -223,8 +223,8 @@ Lahu_2010_roflumilast <- function() {
     # phase I (richer-data) residual; the COPD-specific value is
     # discussed in the vignette Errata.
 
-    propSd <- 0.251
-    label("Roflumilast proportional residual SD on linear concentration (fraction)")  # Lahu 2010 Table I 'Final with race': theta_7 CV{sigma} = 25.1%; equivalent to log-additive SD on log-Cc
+    expSd <- 0.251
+    label("Residual SD on the log scale, roflumilast (unitless)")  # Lahu 2010 Table I 'Final with race': theta_7 CV{sigma} = 25.1%; Methods: additive error on log-transformed concentration
 
     # ------------------------------------------------------------------
     # METABOLITE (roflumilast N-oxide) STRUCTURAL PARAMETERS
@@ -314,8 +314,8 @@ Lahu_2010_roflumilast <- function() {
     # to the parent which increased to 54.5%). The model file carries
     # the phase I residual.
 
-    propSd_noxide <- 0.241
-    label("Roflumilast N-oxide proportional residual SD on linear concentration (fraction)")  # Lahu 2010 Table I 'Final with race': theta_5 CV{sigma} = 24.1%; equivalent to log-additive SD on log-Cc_noxide
+    expSd_noxide <- 0.241
+    label("Residual SD on the log scale, roflumilast N-oxide (unitless)")  # Lahu 2010 Table I 'Final with race': theta_5 CV{sigma} = 24.1%; Methods: additive error on log-transformed concentration
   })
 
   model({
@@ -396,7 +396,7 @@ Lahu_2010_roflumilast <- function() {
     Cc        <- central        / vc
     Cc_noxide <- central_noxide / vd_noxide
 
-    Cc        ~ prop(propSd)
-    Cc_noxide ~ prop(propSd_noxide)
+    Cc        ~ lnorm(expSd)
+    Cc_noxide ~ lnorm(expSd_noxide)
   })
 }

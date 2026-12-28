@@ -442,9 +442,10 @@ Table 2 simulations; see Assumptions and deviations.
   lower. The chunk below makes the comparison on a paired cohort.
 * **Sex effect.** "Female on Vc = -0.0928" is encoded as
   `Vc * (1 - 0.0928 * SEXF)`; an exponential form differs by less than 0.5%.
-* **Residual error not reported.** The proportional residual error of both
-  PK models is named but not quantified, so `propSd` is `fixed(0)` in both
-  files; the tumor-volume error (additive 0.827 mm^3, proportional 0.437) is
+* **Residual error not reported.** The residual error of both PK models is
+  named but not quantified, so it is `fixed(0)` in both files (`expSd` in the
+  human model, whose error is additive on the log scale; `propSd` in the mouse
+  model); the tumor-volume error (additive 0.827 mm^3, proportional 0.437) is
   that of the xenograft fit and is carried unchanged into the human file.
 * **Tumor volume = replicating + dying cells.** Equation 1 uses the
   replicating cells TS in the exponential-to-linear switch, as printed; the

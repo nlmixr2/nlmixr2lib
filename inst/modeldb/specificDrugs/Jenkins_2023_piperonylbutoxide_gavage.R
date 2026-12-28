@@ -85,10 +85,10 @@ Jenkins_2023_piperonylbutoxide_gavage <- function() {
     etalcl ~ 0.7611 # Table 2 'IIV CL' 106.8% CV (gavage); log(1 + 1.068^2) = 0.7611
     etalvc ~ 0.66015 # Table 2 'IIV V' 96.7% CV (gavage); log(1 + 0.967^2) = 0.66015
 
-    # Residual error modelled as additive on the log scale, i.e. proportional
-    # on the linear scale (Jenkins 2023 Base model development).
-    propSd <- 0.58
-    label("Proportional residual error (fraction)") # Table 2 'Proportional Residual Error' 58.0% (gavage)
+    # Residual error was additive on the log scale (Jenkins 2023 Base model
+    # development).
+    expSd <- 0.58
+    label("Residual SD on the log scale (unitless)") # Table 2 'Proportional Residual Error' 58.0% (gavage)
   })
   model({
     cl <- exp(lcl + etalcl)
@@ -102,6 +102,6 @@ Jenkins_2023_piperonylbutoxide_gavage <- function() {
 
     # Amount in mg, volume in mL -> mg/mL; x1e6 gives ng/mL (assay units).
     Cc <- 1e6 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

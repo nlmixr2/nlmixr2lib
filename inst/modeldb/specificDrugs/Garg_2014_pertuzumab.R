@@ -83,10 +83,9 @@ Garg_2014_pertuzumab <- function() {
                                  -0.0416,  0.000179, 0.1912) # Garg 2014 Table 1 + footnote
 
     # Residual error: Garg 2014 Table 1 reports an additive residual on
-    # log-transformed concentrations (NONMEM "additive on log scale"), which
-    # maps to nlmixr2's proportional residual on the linear scale. The
-    # tabulated value is 18.1%.
-    propSd <- 0.181; label("Proportional residual error (fraction)") # Garg 2014 Table 1, proportional residual error
+    # log-transformed concentrations (lognormal residual). Table 1 tabulates
+    # it as 18.1%, used as the SD on the log scale.
+    expSd <- 0.181; label("Residual SD on the log scale (unitless)") # Garg 2014 Table 1, residual error 18.1%
   })
 
   model({
@@ -107,6 +106,6 @@ Garg_2014_pertuzumab <- function() {
     # with first-order elimination from the central compartment"). Dose is
     # delivered directly into central; no depot or absorption process.
     Cc <- linCmt()
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

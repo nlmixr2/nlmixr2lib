@@ -131,12 +131,10 @@ Wattanakul_2016_paracetamol <- function() {
     # with additive residual on the log scale (Methods, Population
     # pharmacokinetic and pharmacodynamic analysis: "The residual unexplained
     # variability was assumed to be additive on a logarithmic scale, essentially
-    # equivalent to an exponential error on an arithmetic scale."). In nlmixr2
-    # conventions this maps to proportional residual error in linear space;
-    # propSd is the SD on the log scale, which equals the proportional CV to
-    # first order.
-    propSd <- sqrt(0.376)
-    label("Proportional residual SD; SD on log scale (unitless)")  # Table 2: sigma = 0.376 (variance, 95% CI 0.316-0.436; 7.8% RSE); SD = sqrt(0.376) = 0.613
+    # equivalent to an exponential error on an arithmetic scale."). Table 2
+    # reports the variance, so the SD on the log scale is its square root.
+    expSd <- sqrt(0.376)
+    label("Residual SD on the log scale (unitless)")  # Table 2: sigma = 0.376 (variance, 95% CI 0.316-0.436; 7.8% RSE); SD = sqrt(0.376) = 0.613
   })
 
   model({
@@ -167,6 +165,6 @@ Wattanakul_2016_paracetamol <- function() {
 
     # Plasma concentration: dose in mg, volume in L -> mg/L.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

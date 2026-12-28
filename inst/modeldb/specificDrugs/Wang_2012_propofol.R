@@ -109,10 +109,9 @@ Wang_2012_propofol <- function() {
     # log-transformed concentrations (Methods, Statistical Model Eq.
     # following Eq. for log-normal IIV): log(C_ij) = log(C_pred,ij) +
     # eps_ij with eps ~ N(0, sigma^2). The text explicitly notes that
-    # this 'corresponds to proportional error on untransformed data',
-    # so the equivalent linear-scale proportional SD is sqrt(sigma^2) =
-    # sqrt(0.06) = 0.2449.
-    propSd  <- sqrt(0.06);  label("Proportional residual error on linear concentration (fraction)")  # Wang 2012 Table IV Final model: sigma^2 = 0.06 (CV% 10.3); propSd = sqrt(0.06) = 0.2449
+    # this 'corresponds to proportional error on untransformed data'. The SD
+    # on the log scale is sqrt(sigma^2).
+    expSd  <- sqrt(0.06);  label("Residual SD on the log scale (unitless)")  # Wang 2012 Table IV Final model: sigma^2 = 0.06 (CV% 10.3); expSd = sqrt(0.06) = 0.2449
   })
 
   model({
@@ -153,6 +152,6 @@ Wang_2012_propofol <- function() {
     # Propofol plasma / whole-blood concentration in the central
     # compartment. Dose units mg, vc units L -> Cc units mg/L (= ug/mL).
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

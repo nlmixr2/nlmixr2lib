@@ -129,14 +129,15 @@ PerezRuixo_2006_tipifarnib <- function() {
     etalka         ~ log(1 + 0.861^2)  # Perez-Ruixo 2006 Table 4 IIV Ka 86.1 percent CV
     etalogitfdepot ~ 0.54760   # Perez-Ruixo 2006 Table 4 IIV Fabs SD = 0.74 (logit domain; variance = 0.74^2)
 
-    # Residual error. Perez-Ruixo 2006 reports a stratified residual model:
+    # Residual error. Perez-Ruixo 2006 uses an additive error after natural
+    # log transformation (lognormal residual), stratified by sample type:
     # 24.5 percent CV for full PK profiles (Table 4 footnote h), with larger
     # magnitudes for isolated samples in phase 1 (43.8 percent CV) and
     # phase 2/3 (72.3 percent CV) studies. The library uses the full-profile
     # value as the representative analytical-method residual error; the
     # vignette Assumptions and deviations section documents the alternative
     # arms.
-    propSd <- 0.245; label("Proportional residual error; full PK profile (fraction)")                          # Perez-Ruixo 2006 Table 4 footnote h: full PK profiles = 24.5 percent CV
+    expSd <- 0.245; label("Residual SD on the log scale, full PK profile (unitless)")                          # Perez-Ruixo 2006 Table 4 footnote h: full PK profiles = 24.5 percent CV
   })
 
   model({
@@ -207,6 +208,6 @@ PerezRuixo_2006_tipifarnib <- function() {
     # Multiply by 1000 to express Cc in ng/mL to match Perez-Ruixo 2006
     # Methods (LC-MS/MS LLOQ 0.5 ng/mL; HPLC-UV LLOQ 1.0 ng/mL).
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

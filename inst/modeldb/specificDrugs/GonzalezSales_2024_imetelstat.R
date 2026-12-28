@@ -204,13 +204,14 @@ GonzalezSales_2024_imetelstat <- function() {
                         0.0602, 0.0655)                              # Table 2: IIV CL 43.7% CV, IIV Vc 25.7% CV, r(CL,Vc) = 0.545
     etalbmax ~ 0.181                                                  # Table 2: IIV Bmax 45.8% CV -> omega^2 = log(1+0.458^2) = 0.190, or omega = 0.425 if reported as SD-on-log-scale; supplement S1 OMEGA = 0.181
 
-    # Residual error -- log-additive in NONMEM (Eq. 3): Ln(Yobs) = Ln(Ypred) + epsilon,
-    # W = THETA(8) * exp(ETA(8)). Linear-space equivalent is proportional with propSd = sqrt(THETA(8)^2)
-    # at the typical-value level. Published 'Residual variability' CV% = 21.8%; THETA(8) = 0.224
-    # in the supplement gives CV = sqrt(exp(0.224^2) - 1) = 22.7% (close to 21.8%). The published
-    # 'IIV residual variability' (omega^2 = 0.302 on log(W)) inflates the marginal residual variance
-    # but is not encoded here -- see vignette Assumptions and deviations.
-    propSd <- 0.218; label("Proportional residual error; log-additive in source NONMEM (fraction)") # Table 2: 'Residual variability' CV% = 21.8%
+    # Residual error -- additive on log-transformed data (Eq. 3):
+    # Ln(Yobs) = Ln(Ypred) + epsilon. The paper reports the residual as
+    # CV% = sqrt(exp(sigma^2) - 1) * 100 = 21.8%, so sigma =
+    # sqrt(log(1 + 0.218^2)). The supplement gives THETA(8) = 0.224 for
+    # W = THETA(8) * exp(ETA(8)). The published 'IIV residual variability'
+    # (omega^2 = 0.302 on log(W)) is not encoded -- see vignette Assumptions
+    # and deviations.
+    expSd <- sqrt(log(1 + 0.218^2)); label("Residual SD on the log scale (unitless)") # Table 2: 'Residual variability' CV% = 21.8%
   })
   model({
     # ---- Disease-state indicators derived from MTYPE (covariate column) ----
@@ -282,8 +283,7 @@ GonzalezSales_2024_imetelstat <- function() {
     d/dt(complex)     <-                         kon * Cc * free_target - koff * complex                       - kint * complex
 
     # ---- Observation and error ----
-    # Proportional residual on the linear scale, which approximates the source NONMEM log-additive
-    # form for small CV (here ~22%).
-    Cc ~ prop(propSd)
+    # Lognormal residual (additive on log-transformed data in the source).
+    Cc ~ lnorm(expSd)
   })
 }

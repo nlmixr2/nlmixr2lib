@@ -97,7 +97,7 @@ Taylor_2020_methotrexate <- function() {
     # who need a realistic stochastic prediction interval should substitute
     # a paper-class typical value (e.g. 20-30% CV) and document the choice.
     # Precedent: Jelliffe_2014_digoxin.R applies the same placeholder pattern.
-    propSd <- fixed(0.01); label("Proportional residual error; placeholder; not reported in source (fraction)")   # not reported in Taylor 2020 -- see vignette Assumptions and deviations
+    expSd <- fixed(0.01); label("Residual SD on the log scale, placeholder; not reported in source (unitless)")   # not reported in Taylor 2020 -- see vignette Assumptions and deviations
   })
 
   model({
@@ -126,9 +126,7 @@ Taylor_2020_methotrexate <- function() {
     # 1000 / 454.44 (methotrexate MW, g/mol) to obtain umol/L.
     Cc <- central / vc
 
-    # Proportional residual error on the linear concentration scale; in the
-    # source paper the exponential residual model maps to a log-additive form
-    # under log-transformation of both sides.
-    Cc ~ prop(propSd)
+    # Exponential residual model with log-transformation of both sides.
+    Cc ~ lnorm(expSd)
   })
 }

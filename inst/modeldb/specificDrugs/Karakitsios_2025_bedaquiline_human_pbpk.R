@@ -253,7 +253,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     # 7. Residual error. Only the plasma layer has one; the lung layer was
     #    never fitted to human data.
     # =====================================================================
-    propSd <- sqrt(0.05182) ; label("Plasma proportional residual error (fraction)")  # inherited from Svensson 2016: proportional residual error BDQ = 23.1 %CV
+    expSd <- sqrt(0.05182) ; label("Residual SD on the log scale, plasma (unitless)")  # inherited from Svensson 2016: additive on log-transformed concentrations, reported as 23.1 %CV
   })
 
   model({
@@ -419,6 +419,6 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
 
     cu_plasma <- Cc * fu_plasma
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

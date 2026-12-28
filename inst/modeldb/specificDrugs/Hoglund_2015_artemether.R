@@ -24,9 +24,8 @@ Hoglund_2015_artemether <- function() {
     "32.8 % and DHA CL/F by 143 %; efavirenz and nevirapine decrease",
     "relative bioavailability by 71.5 % and 66.3 % respectively; nevirapine",
     "additionally decreases DHA CL/F by 44.5 %. IIV is retained on AM CL,",
-    "DHA CL, the mean transit time, and F. NONMEM additive residual error",
-    "on log-transformed concentrations is encoded as a proportional",
-    "residual in linear concentration space for both parent and metabolite.",
+    "DHA CL, the mean transit time, and F. Additive residual error on",
+    "log-transformed concentrations (lognormal) for parent and metabolite.",
     sep = " "
   )
   reference <- paste(
@@ -283,19 +282,16 @@ Hoglund_2015_artemether <- function() {
     # concentrations were converted into their natural logarithms ...
     # An additive residual error on log-transformed data (essentially
     # equivalent to an exponential error on normal scale data) was
-    # used." This NONMEM additive-on-log-scale residual maps to a
-    # nlmixr2 proportional residual in linear concentration space (see
-    # the matching comment in the companion Hoglund_2015_lumefantrine.R). Table 3
-    # reports the log-scale variance as "RUV"; the SD is sqrt(RUV),
-    # which equals the proportional CV to first order.
+    # used." Table 3 reports the log-scale variance as "RUV"; the SD is
+    # sqrt(RUV).
     #   Artemether         RUV = 0.724 -> SD = sqrt(0.724) = 0.8509
     #   Dihydroartemisinin RUV = 0.707 -> SD = sqrt(0.707) = 0.8408
-    propSd <- sqrt(0.724)
-    label("Proportional residual SD for artemether plasma concentration; SD on log scale (unitless)")
+    expSd <- sqrt(0.724)
+    label("Residual SD on the log scale, artemether (unitless)")
     # Hoglund 2015 Table 3: RUV (AM) = 0.724 (variance on log scale, RSE 5.60 %; 95 % CI 0.644-0.803; epsilon shrinkage 7.25 %)
 
-    propSd_dha <- sqrt(0.707)
-    label("Proportional residual SD for dihydroartemisinin plasma concentration; SD on log scale (unitless)")
+    expSd_dha <- sqrt(0.707)
+    label("Residual SD on the log scale, dihydroartemisinin (unitless)")
     # Hoglund 2015 Table 3: RUV (DHA) = 0.707 (variance on log scale, RSE 4.40 %; 95 % CI 0.645-0.764; epsilon shrinkage 8.28 %)
   })
 
@@ -372,10 +368,8 @@ Hoglund_2015_artemether <- function() {
     Cc     <- 1000 * central     / vc
     Cc_dha <- 1000 * central_dha / vc_dha
 
-    # Proportional residual error on the linear-concentration scale
-    # (NONMEM additive-on-log-scale -> nlmixr2 proportional; see ini()
-    # comment on propSd / propSd_dha).
-    Cc     ~ prop(propSd)
-    Cc_dha ~ prop(propSd_dha)
+    # Lognormal residual (additive on log-transformed data).
+    Cc     ~ lnorm(expSd)
+    Cc_dha ~ lnorm(expSd_dha)
   })
 }

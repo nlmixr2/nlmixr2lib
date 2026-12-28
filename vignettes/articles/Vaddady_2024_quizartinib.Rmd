@@ -97,7 +97,7 @@ from **Vaddady 2024 Table 3**; the closed-form covariate relationships come from
 | IIV Frel, AML / non-AML | 0.444 / 0.256 (as SD) | Table 3 |
 | IIV CL AC886, AML / non-AML | 0.740 / 0.516 (as SD) | Table 3 |
 | IIV Vc AC886 | 1.36 (as SD) | Table 3 |
-| `propSd`, `propSd_ac886` | 0.440, 0.452 | Table 3 (AML patients) |
+| `expSd`, `expSd_ac886` | 0.440, 0.452 | Table 3 (AML patients) |
 | Reference subject (75 kg, 47 years, male, R/R AML, no CYP3A, not Black) | n/a | Eq 6, Eq 13, Figure 4 caption |
 | Molecular weights 560.68 / 576.67 g/mol | n/a | Methods |
 | ODE structure | n/a | Figure 1a/1b; Supporting Information NONMEM streams |

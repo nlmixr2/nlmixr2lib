@@ -507,7 +507,7 @@ with exposure.
   0.0735. The 36% descriptive CV of AUCss is consistent with either, so the
   choice has little practical effect.
 * **Residual error.** The additive error on log-transformed concentrations
-  is encoded as a proportional error of 20.8% in linear space.
+  is encoded as `lnorm(expSd)` with `expSd = 0.208`.
 * **Covariate centring.** The transfusion-burden terms are centred at 14
   units/24 weeks exactly as printed in the Results equations (the Table 1
   median is 14.1).

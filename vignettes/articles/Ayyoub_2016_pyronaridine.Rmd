@@ -114,7 +114,7 @@ below collects them in one place for review.
 | IIV `var(etalka)` | 0.433 (CV 65.8%) | Table 2 (%RSE 26.6) |
 | No IIV on Q/F | n/a | Results p. 1454 ("The IIV on Q/F was fixed to zero, as the estimates could not be obtained with good precision") |
 | Diagonal Omega (no IIV correlations) | n/a | Methods p. 1453 ("Attempts were made to incorporate a full variance-covariance matrix; however, successful convergence with plausible parameter estimates could not be attained") |
-| Residual `propSd` | sqrt(0.195) = 0.4416 | Table 2 (RV variance = 0.195, %RSE 12.1; log-additive in source -> proportional in linear nlmixr2) |
+| Residual `expSd` | sqrt(0.195) = 0.4416 | Table 2 (RV variance = 0.195, %RSE 12.1; log-additive, `lnorm()`) |
 | Mean elimination half-life | 12.3 days | Results p. 1454 |
 
 # Virtual cohort
@@ -495,20 +495,14 @@ half-life and the formulation Ka ratio.
   in Ayyoub 2016 Table 2 and are wrapped in `fixed()` in the packaged
   `ini()`.
 
-* **Residual-error mapping.** Ayyoub 2016 fits blood pyronaridine
+* **Residual error.** Ayyoub 2016 fits blood pyronaridine
   concentrations as natural logarithms with additive residual on the
   log scale (Methods p. 1453: model "ln Cij = ln Cpred,ij + eps_ij"
   applied to the natural-log-transformed data of the immediately
   preceding paragraph). Table 2 reports residual variability as a
-  log-scale variance sigma^2 = 0.195 (no %CV column). By the standing
-  convention in `inst/references/parameter-names.md`, NONMEM
-  additive-on-log-scale residual maps to nlmixr2 proportional residual
-  in linear space, with `propSd = sqrt(sigma^2) = sqrt(0.195) = 0.4416`
-  (the SD on the log scale equals the CV in linear space to first
-  order). The exact mapping `propSd = sqrt(exp(0.195) - 1) = 0.464` is
-  about 5% larger than the linear approximation; the published Table 2
-  RSE on sigma is 12.1%, so the approximation is within the published
-  precision.
+  log-scale variance sigma^2 = 0.195 (no %CV column), encoded as
+  `Cc ~ lnorm(expSd)` with `expSd = sqrt(0.195) = 0.4416`.
+
 
 * **No IIV on Q/F.** The source paper held the IIV variance on the
   intercompartmental clearance Q/F to zero, on the grounds that "the

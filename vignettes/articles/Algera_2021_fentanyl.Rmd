@@ -70,7 +70,7 @@ them in one place.
 | `e_opioid_ec50` | log(1.82/0.42) | Table 2: C50 chronic = 1.82 ng/mL |
 | `limax` (alpha) | 1 (FIX) | Table 2, PK/PD block |
 | C50/alpha covariance | 0.17 (rho = 0.74) | Table 2 footnote |
-| `propSd` (PK sigma) | 0.15 | Table 2 (additive on log scale) |
+| `expSd` (PK sigma) | 0.15 | Table 2 (additive on log scale, lognormal) |
 | `addSd_vent` (PD sigma) | 2.54 L/min | Table 2, PK/PD block |
 | RF = CE/(CE + C50) | n/a | Equation 1 |
 | V = VB * (1 - alpha * RF) | n/a | Equation 2 |

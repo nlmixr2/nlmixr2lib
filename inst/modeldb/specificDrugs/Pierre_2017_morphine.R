@@ -237,22 +237,22 @@ Pierre_2017_morphine <- function() {
     # ============================================================
     # Residual variability -- paper Table 2 'Residual variability (%)'.
     # The paper modeled log-transformed serum concentrations with an
-    # exponential residual error model; the reported %CV values are
-    # interpreted as proportional residual SDs in linear space
-    # (propSd = value / 100). Urine residual errors (62.1% and 66.5%
+    # exponential residual error model, i.e. additive on the log scale;
+    # the reported %CV values are used as log-scale SDs
+    # (value / 100).
     # for morphine and M3G respectively) are documented in the
     # vignette source-trace but not declared here because this model
     # file does not emit urine-concentration observations; urinary
     # recovery is exposed only as the cumulative-amount compartments
     # urine_morphine and urine_m3g.
     # ============================================================
-    propSd <- 0.272
-    label("Proportional residual SD for morphine in serum (fraction)")
+    expSd <- 0.272
+    label("Residual SD on the log scale, morphine in serum (unitless)")
     # Table 2: sigma^2_M = 27.2% (RSE 6) for proportional residual error
     # of morphine in serum.
 
-    propSd_m3g <- 0.384
-    label("Proportional residual SD for M3G in serum (fraction)")
+    expSd_m3g <- 0.384
+    label("Residual SD on the log scale, M3G in serum (unitless)")
     # Table 2: sigma^2_M3G = 38.4% (RSE 10) for proportional residual
     # error of M3G in serum.
   })
@@ -362,7 +362,7 @@ Pierre_2017_morphine <- function() {
     Cc     <- central     / vc
     Cc_m3g <- central_m3g / vc_m3g
 
-    Cc     ~ prop(propSd)
-    Cc_m3g ~ prop(propSd_m3g)
+    Cc     ~ lnorm(expSd)
+    Cc_m3g ~ lnorm(expSd_m3g)
   })
 }

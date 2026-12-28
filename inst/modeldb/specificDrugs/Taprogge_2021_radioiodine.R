@@ -329,16 +329,17 @@ Taprogge_2021_radioiodine <- function() {
     # --------------------------------------------------------------------------
     # Residual unexplained variability. Section 2.2 (p. 1036) states a combined
     # error model with log-normal residual distribution was used in Monolix,
-    # without reporting parameter values; carried as fixed(0).
+    # i.e. a lognormal observation with log-scale SD a + b * log(prediction);
+    # a and b are not reported and are carried as fixed(0).
     # --------------------------------------------------------------------------
-    addSd_Awb <- fixed(0); label("Additive residual SD, whole-body activity; not reported (MBq)") # Section 2.2 p. 1036 combined error model, magnitude not reported
-    propSd_Awb <- fixed(0); label("Proportional residual SD, whole-body activity; not reported (fraction)") # Section 2.2 p. 1036 combined error model, magnitude not reported
-    addSd_Athyroid <- fixed(0); label("Additive residual SD, thyroid remnant activity; not reported (MBq)") # Section 2.2 p. 1036 combined error model, magnitude not reported
-    propSd_Athyroid <- fixed(0); label("Proportional residual SD, thyroid remnant activity; not reported (fraction)") # Section 2.2 p. 1036 combined error model, magnitude not reported
-    addSd_Ablood <- fixed(0); label("Additive residual SD, blood activity; not reported (MBq)") # Section 2.2 p. 1036 combined error model, magnitude not reported
-    propSd_Ablood <- fixed(0); label("Proportional residual SD, blood activity; not reported (fraction)") # Section 2.2 p. 1036 combined error model, magnitude not reported
-    addSd_Apbi <- fixed(0); label("Additive residual SD, protein-bound iodine activity; not reported (MBq)") # Section 2.2 p. 1036 combined error model, magnitude not reported
-    propSd_Apbi <- fixed(0); label("Proportional residual SD, protein-bound iodine activity; not reported (fraction)") # Section 2.2 p. 1036 combined error model, magnitude not reported
+    expSd_Awb <- fixed(0); label("Residual SD on the log scale, whole-body activity; not reported (unitless)") # Section 2.2 p. 1036 combined error model, magnitude not reported
+    propSd_Awb <- fixed(0); label("Residual SD slope on log(prediction), whole-body activity; not reported (unitless)") # Section 2.2 p. 1036 combined error model, magnitude not reported
+    expSd_Athyroid <- fixed(0); label("Residual SD on the log scale, thyroid remnant activity; not reported (unitless)") # Section 2.2 p. 1036 combined error model, magnitude not reported
+    propSd_Athyroid <- fixed(0); label("Residual SD slope on log(prediction), thyroid remnant activity; not reported (unitless)") # Section 2.2 p. 1036 combined error model, magnitude not reported
+    expSd_Ablood <- fixed(0); label("Residual SD on the log scale, blood activity; not reported (unitless)") # Section 2.2 p. 1036 combined error model, magnitude not reported
+    propSd_Ablood <- fixed(0); label("Residual SD slope on log(prediction), blood activity; not reported (unitless)") # Section 2.2 p. 1036 combined error model, magnitude not reported
+    expSd_Apbi <- fixed(0); label("Residual SD on the log scale, protein-bound iodine activity; not reported (unitless)") # Section 2.2 p. 1036 combined error model, magnitude not reported
+    propSd_Apbi <- fixed(0); label("Residual SD slope on log(prediction), protein-bound iodine activity; not reported (unitless)") # Section 2.2 p. 1036 combined error model, magnitude not reported
   })
 
   model({
@@ -447,9 +448,9 @@ Taprogge_2021_radioiodine <- function() {
     Ablood_inorg <- blood1
     Apbi <- blood2
 
-    Awb ~ add(addSd_Awb) + prop(propSd_Awb)
-    Athyroid ~ add(addSd_Athyroid) + prop(propSd_Athyroid)
-    Ablood ~ add(addSd_Ablood) + prop(propSd_Ablood)
-    Apbi ~ add(addSd_Apbi) + prop(propSd_Apbi)
+    Awb ~ lnorm(expSd_Awb) + propT(propSd_Awb) + combined1()
+    Athyroid ~ lnorm(expSd_Athyroid) + propT(propSd_Athyroid) + combined1()
+    Ablood ~ lnorm(expSd_Ablood) + propT(propSd_Ablood) + combined1()
+    Apbi ~ lnorm(expSd_Apbi) + propT(propSd_Apbi) + combined1()
   })
 }

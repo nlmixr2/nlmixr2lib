@@ -88,7 +88,7 @@ collects them in one place for review.
 | `cov(CL, Vc)`               |  0.015    | Table 4, "omega CL/F x Vc/F" |
 | `cov(CL, Ka)`               | -0.0385   | Table 4, "omega CL/F x Ka" |
 | `cov(Vc, Ka)`               | -0.00496  | Table 4, "omega Vc/F x Ka" |
-| `propSd` (sigma)            |  0.2488   | Table 4, sigma^2 = 0.0619 (additive on log scale -> proportional in linear space) |
+| `expSd` (sigma)            |  0.2488   | Table 4, sigma^2 = 0.0619 (additive on log scale) |
 | Reference participant       | 79 kg, 68 y, 77 mL/min/1.73 m^2, male | Section 3.2 |
 | Two-cmt + 2 transit + 1st-order absorption | structure | Section 3.2 narrative |
 
@@ -441,8 +441,8 @@ model.
   overparameterisation from imbalanced sampling across studies; this
   constraint is reproduced verbatim in the model file (`vp <- vc`).
 * **Residual error encoding.** NONMEM "additive on log scale" with sigma^2 =
-  0.0619 maps to nlmixr2's `Cc ~ prop(propSd)` with propSd = sqrt(0.0619)
-  ~ 0.2488 in the linear-concentration space.
+  0.0619 maps to nlmixr2's `Cc ~ lnorm(expSd)` with expSd = sqrt(0.0619)
+  ~ 0.2488.
 * **CONMED_CYP3A4_INH canonical proposal.** The covariate column `CONMED_CYP3A4_INH` is
   proposed in this extraction as a new canonical for binary CYP3A4-inhibitor
   coadministration; see `inst/references/covariate-columns.md`.

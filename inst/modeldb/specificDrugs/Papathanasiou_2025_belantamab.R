@@ -164,10 +164,9 @@ Papathanasiou_2025_belantamab <- function() {
     etalcl_t50 ~ 0.39236                                    # Papathanasiou 2025 Table 2: TI50 CV 69.3%
 
     # Residual error (Papathanasiou 2025 Table 2): "Y = ln(IPRED) + eps"
-    # with Var(eps) = 0.0633 (log(ng/mL))^2. Additive on the natural-log
-    # scale is equivalent to proportional in linear space for small
-    # errors, with proportional SD = sqrt(0.0633) ~ 0.2516.
-    propSd <- 0.2516; label("Proportional residual error SD; equivalent to additive-on-log-scale SD (fraction)")    # Papathanasiou 2025 Table 2: sqrt(0.0633) = 0.2516
+    # (lognormal residual). The log-scale variance is 0.0633, so
+    # SD = sqrt(0.0633) ~ 0.2516.
+    expSd <- 0.2516; label("Residual SD on the log scale (unitless)")    # Papathanasiou 2025 Table 2: sqrt(0.0633) = 0.2516
   })
 
   model({
@@ -234,6 +233,6 @@ Papathanasiou_2025_belantamab <- function() {
 
     Cc <- central / vc
 
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

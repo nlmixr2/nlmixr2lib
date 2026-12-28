@@ -180,19 +180,16 @@ Asimus_2007_artemisinin <- function() {
     # precedent for IOV -> IIV mapping in nlmixr2lib).
 
     # ---------------------------------------------------------------------
-    # Residual variability. Asimus 2007 Table 2 reports the proportional
-    # residual error value 0.54 (RSE 4.7%); the paper used a proportional
-    # residual error component on log-transformed plasma concentrations
-    # ('NONMEM additive-on-log == proportional in nlmixr2 linear space').
-    # Interpreting the table value as the NONMEM SIGMA variance gives the
-    # log-scale SD propSd = sqrt(0.54) = 0.7348, consistent with the
-    # similarly small Gordi 2005 saliva value (0.5; Gordi 2005 Table 1)
-    # for the plasma cohort having modestly higher residual.
+    # Residual variability. The paper fitted log-transformed plasma
+    # concentrations with a residual error it calls proportional (Methods);
+    # Table 2 reports 0.54 (RSE 4.7%). Reading that value as the NONMEM SIGMA
+    # variance gives the log-scale SD sqrt(0.54) = 0.7348, in line with the
+    # Gordi 2005 saliva value (0.5; Gordi 2005 Table 1).
     # ---------------------------------------------------------------------
-    propSd <- sqrt(0.54)
-    label("Proportional residual error SD on log scale; sqrt of NONMEM SIGMA (fraction)")
+    expSd <- sqrt(0.54)
+    label("Residual SD on the log scale (unitless)")
     # Asimus 2007 Table 2: residual error sigma^2 = 0.54 (RSE 4.7%);
-    # propSd = sqrt(0.54) ~ 0.7348.
+    # expSd = sqrt(0.54) ~ 0.7348.
   })
 
   model({
@@ -261,9 +258,9 @@ Asimus_2007_artemisinin <- function() {
     # ---------------------------------------------------------------------
     # Observation: plasma artemisinin concentration sampled from the
     # sampling compartment. central / vc is mg/L; multiply by 1000 to get
-    # ng/mL declared in `units`. Proportional residual error on log scale.
+    # ng/mL declared in `units`. Residual error is on the log scale.
     # ---------------------------------------------------------------------
     Cc <- central / vc * 1000
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

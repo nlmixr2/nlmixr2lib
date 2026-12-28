@@ -435,14 +435,9 @@ within ~5%, confirming the parameter encoding reproduces the publication.
 
 # Assumptions and deviations
 
-- **Residual error encoded as `prop(propSd)`.** Jacobo-Cabral 2015 Methods
-  state 'residual error was described using an additive error model on the
-  logarithmic scale' with SD = 0.12. For sigma <= 0.15 the additive-on-log
-  form is numerically indistinguishable from a proportional residual error in
-  linear space with `propSd = sigma`. This is the convention used by other
-  tacrolimus models in nlmixr2lib (Storset 2014 `propSd = 0.149`, Bergmann
-  2014 `propSd = 0.183`). For a fully literal additive-on-log encoding,
-  switch to `lnorm(expSd)` with `expSd = 0.12`.
+- **Residual error.** Jacobo-Cabral 2015 Methods state 'residual error was
+  described using an additive error model on the logarithmic scale' with
+  SD = 0.12, encoded as `lnorm(expSd)` with `expSd = 0.12`.
 - **IPV on CL/F omitted.** The Results section reports that 'the inclusion of
   the effect of CYP3A5 genotype on CL/F made the estimate of the IPV on CL/F
   negligible'. The model file therefore does not carry an `etalcl`; the

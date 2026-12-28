@@ -128,12 +128,9 @@ Harrold_2020_radiation_neutropenia <- function() {
     etalkout    ~ log(1 + 0.368^2)  ; label("IIV variance on lkout (log-normal; CV 36.8%)")  # Table II: omega_kc %CV = 36.8
 
     # ----------------------------------------------------------------------
-    # Residual error (Eq. 13). The paper reports an exponential error model
-    # additive on the log scale; in nlmixr2 / rxode2 this is equivalent to
-    # a proportional residual on the linear scale with SD equal to the
-    # paper's reported CV fraction.
-    # ----------------------------------------------------------------------
-    propSd <- 0.620        ; label("Proportional residual error on ANC; 62% CV (fraction)")  # Table II: sigma_PE %CV = 62 (95% CI 59.1, 64.8; RSE 4.64%)
+    # Residual error (Eq. 13): exponential error model, stated by the paper
+    # to be additive in the log domain.
+    expSd <- 0.620        ; label("Residual SD on the log scale, ANC (unitless)")  # Table II: sigma_PE %CV = 62 (95% CI 59.1, 64.8; RSE 4.64%)
   })
 
   model({
@@ -226,13 +223,10 @@ Harrold_2020_radiation_neutropenia <- function() {
     sur <- exp(-cumhaz)
 
     # ------------------------------------------------------------------
-    # Observation variable and residual error (Eq. 13).
-    # ANC is the observed circulating neutrophil count (10^9 cells/L);
-    # the paper's "exponential error additive on the log scale" maps
-    # one-to-one onto rxode2's `prop(propSd)` linear-space proportional
-    # error.
+    # Observation variable and residual error (Eq. 13): additive in the log
+    # domain. ANC is the observed circulating neutrophil count (10^9 cells/L).
     # ------------------------------------------------------------------
     ANC <- circ
-    ANC ~ prop(propSd)
+    ANC ~ lnorm(expSd)
   })
 }

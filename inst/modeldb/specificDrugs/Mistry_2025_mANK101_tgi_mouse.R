@@ -115,7 +115,7 @@ Mistry_2025_mANK101_tgi_mouse <- function() {
 
     # Deterministic nonlinear least-squares fit (minpack.lm): no IIV and no
     # residual error SD reported in the paper.
-    propSd_ifng <- fixed(0); label("Proportional residual error on plasma IFN-gamma; not published for NLS fit (fraction)") # Methods: fitted to log-transformed IFN-gamma via minpack.lm; residual SD not reported
+    expSd_ifng <- fixed(0); label("Residual SD on the log scale, plasma IFN-gamma; not published for NLS fit (unitless)") # Methods: fitted to log-transformed IFN-gamma via minpack.lm; residual SD not reported
     addSd_tumor_size <- fixed(0); label("Additive residual error on tumor radius; not published for NLS fit (mm)") # Methods: fitted to tumor radius via minpack.lm; residual SD not reported
   })
 
@@ -159,7 +159,7 @@ Mistry_2025_mANK101_tgi_mouse <- function() {
     d/dt(tumor_size) <- kgrow - (effect - 1) * tumor_size
     tumor_size(0) <- rbase
 
-    ifng ~ prop(propSd_ifng)
+    ifng ~ lnorm(expSd_ifng)
     tumor_size ~ add(addSd_tumor_size)
   })
 }

@@ -135,18 +135,17 @@ Hansson_2013a_sunitinib <- function() {
 
     # ----------------------------------------------------------------------
     # Residual error — Output_real .lst FINAL THETA block, slots 14–18.
-    # The .mod uses log-transform-both-sides residuals (Y = LOG(A) + W*EPS),
-    # which maps to proportional residual error on the linear scale in
-    # nlmixr2 (per the package's NONMEM-to-nlmixr2 translation convention).
+    # The .mod uses log-transform-both-sides residuals (Y = LOG(A) + W*EPS,
+    # $SIGMA 1 FIX), so each THETA is an SD on the log scale.
     # ----------------------------------------------------------------------
-    propSd_vegf       <- 0.445;  label("Proportional residual error on VEGF (fraction)")                       # Output_real .lst TH14
-    propSd_svegfr2    <- 0.12;   label("Proportional residual error on sVEGFR-2 (fraction)")                   # Output_real .lst TH15
-    # The .mod's W = sqrt(THETA(15)^2 + (THETA(16)/A(2))^2) is mathematically
-    # equivalent to nlmixr2 `prop(p) + add(a)` with p = THETA(15), a = THETA(16);
-    # see vignette Source trace for the algebraic identity.
+    expSd_vegf       <- 0.445;  label("Residual SD on the log scale, VEGF (unitless)")                       # Output_real .lst TH14
+    expSd_svegfr2    <- 0.12;   label("Residual SD on the log scale, sVEGFR-2 (unitless)")                   # Output_real .lst TH15
+    # sVEGFR-2: W = sqrt(THETA(15)^2 + (THETA(16)/A(2))^2), i.e. the log-scale
+    # term THETA(15) plus THETA(16) (pg/mL) divided by the prediction.
     addSd_svegfr2     <- 583;    label("Additive residual error on sVEGFR-2 (pg/mL)")                          # Output_real .lst TH16
-    propSd_svegfr3    <- 0.22;   label("Proportional residual error on sVEGFR-3 (fraction)")                   # Output_real .lst TH17
-    propSd_skit       <- 0.224;  label("Proportional residual error on sKIT (fraction)")                       # Output_real .lst TH18
+    powExp_svegfr2    <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)") # .mod W: THETA(16)/A(2)
+    expSd_svegfr3    <- 0.22;   label("Residual SD on the log scale, sVEGFR-3 (unitless)")                   # Output_real .lst TH17
+    expSd_skit       <- 0.224;  label("Residual SD on the log scale, sKIT (unitless)")                       # Output_real .lst TH18
   })
 
   model({
@@ -221,12 +220,11 @@ Hansson_2013a_sunitinib <- function() {
     d/dt(svegfr3) <- kin_svegfr3 * (1 - eff_svegfr3) - kout_svegfr3 * svegfr3
     d/dt(skit)    <- kin_skit    * (1 - eff_skit)    - kout_skit    * skit
 
-    # Residual error — log-transform-both-sides on the .mod side translates
-    # to proportional on the linear scale in nlmixr2; sVEGFR-2 has an
-    # additional additive component (see ini() comment for the algebra).
-    vegf    ~ prop(propSd_vegf)
-    svegfr2 ~ add(addSd_svegfr2) + prop(propSd_svegfr2)
-    svegfr3 ~ prop(propSd_svegfr3)
-    skit    ~ prop(propSd_skit)
+    # Residual error: log-transform-both-sides in the .mod; sVEGFR-2 adds a
+    # concentration-unit term divided by the prediction (see ini()).
+    vegf    ~ lnorm(expSd_vegf)
+    svegfr2 ~ lnorm(expSd_svegfr2) + pow(addSd_svegfr2, powExp_svegfr2)
+    svegfr3 ~ lnorm(expSd_svegfr3)
+    skit    ~ lnorm(expSd_skit)
   })
 }

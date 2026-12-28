@@ -113,11 +113,12 @@ Yang_2021_cemiplimab <- function() {
     etacl_time_max ~ 0.228                                                                                        # Yang 2021 Table 3: omega^2_Emax = 0.228 (Emax_i = EMAX_REF * exp(eta))
     etalcl_t50 ~ 0.610                                                                                        # Yang 2021 Table 3: omega^2_T50  = 0.610 (T50_i  = T50_REF  * exp(eta))
 
-    # Residual error (Yang 2021 Final PopPK model: log-transformed
-    # additive-plus-proportional, Y = F + F*ERR(1) + ERR(2)). RUVCV maps
-    # to nlmixr2 propSd; RUVSD maps to addSd in the same units as Cc.
-    propSd <- 0.188;  label("Proportional residual error (fraction)")                                       # Yang 2021 Table 3: RUVCV = 0.188
-    addSd  <- 1.48;   label("Additive residual error (mg/L)")                                               # Yang 2021 Table 3: RUVSD = 1.48 mg/L
+    # Residual error (Yang 2021 Final PopPK model: additive and proportional
+    # residual error on the log scale). The source prints no weighting; RUVSD is
+    # in mg/L, so the log-scale SD is sqrt(RUVCV^2 + (RUVSD/Cc)^2).
+    expSd <- 0.188; label("Residual SD on the log scale (unitless)") # Yang 2021 Table 3: RUVCV = 0.188
+    addSd <- 1.48; label("Additive arm of the log-scale residual SD (mg/L)") # Yang 2021 Table 3: RUVSD = 1.48 mg/L
+    powExp <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)")
   })
   model({
     # Individual baseline parameters with covariate adjustments (Yang 2021
@@ -162,6 +163,6 @@ Yang_2021_cemiplimab <- function() {
 
     # Dose in mg and volumes in L -> central/vc has units mg/L.
     Cc <- central / vc
-    Cc ~ add(addSd) + prop(propSd)
+    Cc ~ lnorm(expSd) + pow(addSd, powExp)
   })
 }

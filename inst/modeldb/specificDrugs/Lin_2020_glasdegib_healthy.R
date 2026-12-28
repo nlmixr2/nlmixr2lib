@@ -7,7 +7,8 @@ Lin_2020_glasdegib_healthy <- function() {
     "scaling (assumed exponents 0.75 on CL/F and Q/F and 1 on Vc/F and",
     "Vp/F, 70 kg reference, as in the patient model). Exponential IIV on",
     "CL/F, Vc/F and ka, with IIV on Vp/F and Q/F fixed at 3.2%;",
-    "proportional residual error. The paper's empirical linear food effect",
+    "lognormal residual error (proportional-error model on log-transformed",
+    "concentrations). The paper's empirical linear food effect",
     "on ka is not quantified in the source and is omitted.",
     sep = " "
   )
@@ -98,7 +99,7 @@ Lin_2020_glasdegib_healthy <- function() {
     etalq ~ fixed(0.00102348) # Table 3 HV IIV 'Q/F' = 3.2%, not estimated
     etalka ~ 0.25088 # Table 3 HV IIV 'ka' = 53.4% (10.6%)
 
-    propSd <- 0.586; label("Proportional residual error (fraction)") # Table 3 HV 'Residual error, proportional error' = 58.6%; footnote b 'proportional error model of all subjects'
+    expSd <- 0.586; label("Residual SD on the log scale (unitless)") # Table 3 HV 'Residual error, proportional error' = 58.6%; Methods: proportional error model with log-transformed concentrations
   })
   model({
     cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
@@ -117,6 +118,6 @@ Lin_2020_glasdegib_healthy <- function() {
 
     # mg / L = ug/mL; x 1000 gives ng/mL
     Cc <- 1000 * central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

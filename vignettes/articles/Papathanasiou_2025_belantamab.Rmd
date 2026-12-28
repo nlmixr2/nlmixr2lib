@@ -135,7 +135,7 @@ table below collects them in one place for review.
 | `etalvp`                      | 0.08945           | Table 2, Vp CV 30.6%                 |
 | `etacl_time_max` (additive)          | 0.01366           | Table 2, Imax CV 29.0% (normal-distribution form, theta = -0.403) |
 | `etalcl_t50`                    | 0.39236           | Table 2, TI50 CV 69.3%               |
-| `propSd`                      | 0.2516            | Table 2, additive-on-log-scale variance 0.0633 (sqrt) |
+| `expSd`                       | 0.2516            | Table 2, additive-on-log-scale variance 0.0633 (sqrt) |
 
 Equations: structural two-compartment micro-constant form with
 time-varying CL; the per-parameter covariate equations and the
@@ -456,10 +456,8 @@ parameter values are faithful to Table 2.
   same pooling convention; per-backbone effects are not modeled.
 - **Residual error model.** Papathanasiou 2025 reports the residual
   error as additive on the natural-log scale with variance 0.0633
-  (log(ng/mL))^2 (Y = ln(IPRED) + ε). This is operationally equivalent
-  to a proportional residual on the linear scale with SD =
-  sqrt(0.0633) = 0.2516 for small errors, which is how the packaged
-  model encodes it (`Cc ~ prop(propSd)`).
+  (log(ng/mL))^2 (Y = ln(IPRED) + eps), encoded as `Cc ~ lnorm(expSd)` with
+  `expSd = sqrt(0.0633) = 0.2516`.
 - **IIV on Imax.** Papathanasiou 2025 footnote: "normal distribution
   CV% = SQRT(Ω) / θ × 100", indicating an *additive* IIV on the linear
   Imax scale with omega computed from the reported 29.0% CV around the

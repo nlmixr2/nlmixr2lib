@@ -87,7 +87,7 @@ below collects the structural-equation and parameter-table origins in one place.
 | Eq. 10 (log-hazard) | `log(lambda(t)) = lambda_ANC * (ANCe^lambda_BC - 1) / lambda_BC` | Methods, page 3 |
 | Eq. 11 (effect compartment) | `dANCe/dt = k_e0 * (ANC(t) - ANCe)` | Methods, page 3 |
 | Eq. 12 (IIV) | `P_i = P * exp(eta_i)` (log-normal) | Methods, page 4 |
-| Eq. 13 (residual error) | `ln(Y_obs) = ln(Y_pred) + eps` (log-additive = linear-proportional) | Methods, page 4 |
+| Eq. 13 (residual error) | `ln(Y_obs) = ln(Y_pred) + eps` (log-additive, `lnorm()`) | Methods, page 4 |
 | Eq. 14 (covariate effect) | `P_i = P * exp(eta_i) * (cov_i / cov_r)^theta_cov` | Methods, page 5 |
 | `ANC_IC` = 1.71 x 10^9 cells/L | typical baseline | Table II row 1 |
 | `k_tr` = 0.628 1/day | precursor maturation | Table II row 2 |

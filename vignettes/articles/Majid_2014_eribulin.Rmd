@@ -80,15 +80,15 @@ The same information is available as
 | `e_tbili_cl` | -0.180 | Results text (Table 1: -0.18) |
 | Covariate medians WT 68.7 kg, ALB 4.0 g/dL, ALP 132 U/L, BILI 0.5 mg/dL | n/a | Kawamura 2018 section 2.3 |
 | `etalcl`, `etalvc`, `etalq`, `etalq2`, `etalvp2` | 0.520^2, 0.382^2, 0.373^2, 0.504^2, 0.366^2 | Table 1 IIV CV% (52.0, 38.2, 37.3, 50.4, 36.6) |
-| `propSd` | 0.240 | Table 1 sigma2 prop 0.06, CV 24.0% |
+| `expSd` | 0.240 | Table 1 sigma2 prop 0.06, CV 24.0% |
 | dy/dt = KG y - KD Exposure exp(-lambda t) y, y(0) = y0 | n/a | Methods, tumor growth-inhibition equation |
 | Exposure = Dose (mg) at time of assessment / individual CL | n/a | Methods, exposure equation |
 | `lp` (KG) | 0.0022 /week | Table 2 |
 | `lkkill` (KD) | 0.000017 mL/(ng h week) | Table 2 |
 | `lres` (lambda) | 0.025 /week | Table 2 |
 | `etalp`, `etalkkill` | 3.31, 2.46 | Table 2 IIV (CV 182%, 157%) |
-| `propSd_tumor_size` | 0.188 | Table 2 sigma2 0.04, CV 18.8% (tumor > 0 mm) |
-| `propSd_tumor_size_zero` | 2.20 | Table 2 sigma2 4.85, CV 220% (tumor = 0 mm) |
+| `expSd_tumor_size` | 0.188 | Table 2 sigma2 0.04, CV 18.8% (tumor > 0 mm) |
+| `expSd_tumor_size_zero` | 2.20 | Table 2 sigma2 4.85, CV 220% (tumor = 0 mm) |
 
 # Population PK
 
@@ -406,7 +406,7 @@ parameters were not adjusted.
   decimals; the residual SDs are the printed CVs.
 - **Residual error.** Both models were fitted to log-transformed data with an
   additive error on the log scale, reported as a proportional error; it is
-  encoded as `prop()`.
+  encoded as `lnorm()`.
 - **Exposure in the tumor model.** The Methods give the exposure as
   "Dose (mg) at time of assessment / Individual clearance (L/h)". The packaged
   model takes that dose as the eribulin mesylate dose, because the paper's median
@@ -419,7 +419,9 @@ parameters were not adjusted.
   (`etalcl`, fixed at 0.520^2), which gives the same distribution in simulation.
 - **Zero-length measurements.** Only the first zero-length measurement per
   patient was modelled, with its own residual error (CV 220%). Such records
-  select the second endpoint `tumor_size_zero` (`dvid = 2`); all other
+  select the second endpoint `tumor_size_zero` (`dvid = 2`). The paper does not
+  say what value replaced zero before log transformation; `lnorm()` needs a
+  positive `DV` on these records. All other
   measurements use `dvid = 1`.
 - **Virtual cohorts.** Covariate spreads, the fixed 1.74 m^2 body surface area
   and the absence of dose reductions are assumptions made by the maintainers;

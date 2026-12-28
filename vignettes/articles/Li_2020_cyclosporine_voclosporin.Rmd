@@ -100,7 +100,7 @@ Every model shares the same two-compartment linear oral disposition structure
 | `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | Methods, Compartmental PK Analyses (`ADVAN4 TRANS4`) |
 | `alag(depot)` | `tlag` (4 models with printed `Tlag`) | Table 1 (CsA 300 and 400 mg); Table 3 (VCS 0.4 mg/kg Day 1 and Day 10) |
 | `Cc` | `central / vc * 1000` (mg/L to ng/mL) | Units in Tables 1-3 (`ng/mL`, doses in `mg`, volumes in `L`) |
-| `propSd` | `fixed(0)` | Methods (ln-transformed concentrations -> proportional in linear space; residual magnitude not reported) |
+| `expSd` | `fixed(0)` | Methods (ln-transformed concentrations -> log-scale residual; magnitude not reported) |
 
 The table below collects all primary `ini()` parameter values across the 12
 model files and pairs each with its exact table and column in Li et al. (2020):
@@ -785,9 +785,8 @@ compartmental fit rather than a transcription error:
 * **No between-subject variability and unreported residual error:** Because
   each model was fitted to a single digitized mean curve, no IIV (`$OMEGA`) was
   estimated. Methods notes that concentrations were natural-log transformed
-  prior to fitting in NONMEM (additive on the log scale maps to proportional
-  residual error in linear space), but no residual error magnitude was printed;
-  `propSd` is therefore encoded as `fixed(0)`.
+  prior to fitting in NONMEM, so the residual is encoded as `lnorm()`, but no
+  residual error magnitude was printed; `expSd` is therefore `fixed(0)`.
 * **Reference body weight scaling for voclosporin:** Voclosporin doses were
   administered in `mg/kg`, and Li et al. (2020) multiplied the per-kg volumes
   and clearances by a nominal adult weight: 70 kg in Table 2 (footnote a) and

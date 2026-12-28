@@ -154,7 +154,7 @@ the paper's prose, because the prose does not state them:
 | camizestrant | `e_dose_cl`, `e_dose_vc` | -0.17, -0.34 | Suppl Table 3 THETA3, THETA4 |
 | camizestrant | IIV CL, Vc, ktr | 40%, 41%, 56% CV | Suppl Table 3 OMEGA(1,1)-(3,3) |
 | camizestrant | IIV Vp, Q | 15% CV FIX | Suppl Table 3 OMEGA(4,4), (5,5) |
-| camizestrant | `addSd`, `propSd` | 1.01 ng/mL, 0.32 | Suppl Table 3 THETA6, THETA7 |
+| camizestrant | `addSd`, `expSd` | 1.01 ng/mL, 0.32 | Suppl Table 3 THETA6, THETA7 |
 | osimertinib | `lcl` | 13.84 L/h | Suppl Table 4 THETA1 |
 | osimertinib | `lvc` | 1101.20 L | Suppl Table 4 THETA2 |
 | osimertinib | `lktr` | 1.70 1/h | Suppl Table 4 THETA3 |
@@ -651,13 +651,13 @@ value.
    antibody, and its additive error is fixed to zero so the scale is
    unconstrained).
 
-3. **Camizestrant's log-scale error is encoded on the linear scale.** The
-   camizestrant data were fitted on the log scale (Table 1) with a "combined
-   error model in log scale" (Table 4). The search space's linear-scale form is
+3. **Camizestrant's error is on the log scale.** The camizestrant data were
+   fitted on the log scale (Table 1) with a "combined error model in log
+   scale" (Table 4). The search space's linear-scale form is
    `W = SQRT(add^2 + (prop * IPRED)^2)`; its log-scale counterpart is that same
-   `W` divided by `IPRED`, so the two are the same error model to first order.
-   The packaged model uses `Cc ~ add(addSd) + prop(propSd)` on the linear scale
-   with the tabulated 1.01 and 0.32.
+   `W` divided by `IPRED`, packaged as
+   `Cc ~ lnorm(expSd) + pow(addSd, powExp)` with `powExp` fixed to -1,
+   `expSd` = 0.32 and `addSd` = 1.01 ng/mL.
 
 4. **The ribociclib depot compartment is omitted.** For the zero-order
    absorption option the search space still declares a depot but fixes its

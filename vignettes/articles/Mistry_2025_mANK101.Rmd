@@ -120,7 +120,7 @@ source location in `inst/modeldb/specificDrugs/Mistry_2025_mANK101_mouse.R` and
 | `hill` (`h`) | `fixed(3)` (unitless) | Appears in Methods `dI/dt` equation; omitted from Table S4; reconstructed from Supplement 5 `Figure6_data.csv` `PRED` |
 | `lrbase` (`R(0)`) | `log(2.86)` mm (9% RSE) | Supplementary Table S4, row `R(0) [mm]` |
 | `lkgrow` (`g`) | `log(0.43)` mm/day (3% RSE) | Supplementary Table S4, row `g [mm/day]` |
-| `propSd_ifng`, `addSd_tumor_size` | `fixed(0)` | Deterministic `minpack.lm` NLS fit; no residual SD reported |
+| `expSd_ifng`, `addSd_tumor_size` | `fixed(0)` | Deterministic `minpack.lm` NLS fit; no residual SD reported |
 | IFN-gamma transit ODEs (`depot -> transit1 -> transit2 -> ifng`) | n/a | Methods "Plasma biomarkers" + endogenous steady-state production `kel * c0` |
 | Immune activation ODE (`d/dt(effect)`) | `effect(0) = 1`, driven by `max(ifng - c0, 0)` | Methods "Plasma biomarkers" |
 | Tumor radius ODE (`d/dt(tumor_size)`) | `kgrow - (effect - 1) * tumor_size` | Methods "Plasma biomarkers" corrected from printed `g - (CD8 - 1)` per Supplement 5 `Figure6_data.csv` `PRED` |

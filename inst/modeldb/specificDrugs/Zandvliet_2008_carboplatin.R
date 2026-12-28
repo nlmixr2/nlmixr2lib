@@ -91,10 +91,9 @@ Zandvliet_2008_carboplatin <- function() {
     etalvp ~ log(1 + 0.31^2)  # IIV V2 = 31% CV (Zandvliet 2008 Table 2 row 4 IIV)
 
     # Residual error. NONMEM was run with FOCE-INTER on log-transformed data,
-    # ln(OBS) = ln(PRED) + eps, which is equivalent to a proportional error
-    # in linear space with SD = sigma_log (8.2% here). The 'Residual error (%)'
+    # ln(OBS) = ln(PRED) + eps, with log-scale SD 8.2%.
     # row of Table 2 reports the percentage directly.
-    propSd <- 0.082; label("Proportional residual error (fraction)") # Zandvliet 2008 Table 2 row 5 (residual error = 8.2%, RSE 0.11)
+    expSd <- 0.082; label("Residual SD on the log scale (unitless)") # Zandvliet 2008 Table 2 row 5 (residual error = 8.2%, RSE 0.11)
   })
 
   model({
@@ -126,6 +125,6 @@ Zandvliet_2008_carboplatin <- function() {
     # via the carboplatin / platinum molar mass (371.25 g/mol),
     # 1 mg/L = 2.694 umol/L.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }
