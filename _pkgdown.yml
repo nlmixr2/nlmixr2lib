@@ -11064,6 +11064,8 @@ navbar:
         href: articles/Landersdorfer_2013_nisin_amikacin_linezolid.html
       - text: "Nisin linezolid (Landersdorfer 2013)"
         href: articles/Landersdorfer_2013_nisin_amikacin_linezolid.html
+      - text: "Nitazoxanide (Walker 2022)"
+        href: articles/Walker_2022_nitazoxanide.html
       - text: "NitazoxanideUp remdesivirDown (Xu 2024)"
         href: articles/Xu_2024_twpd_antiviral_combinations.html
       - text: "NitazoxanideUp umifenovirDown (Xu 2024)"
@@ -22292,6 +22294,7 @@ articles:
   - articles/Wahlby_2004_time_varying_covariates
   - articles/Wahlquist_2024_propofol
   - articles/Wald_2022_brexanolone
+  - articles/Walker_2022_nitazoxanide
   - articles/Walker_2023_efzofitimod
   - articles/Walle_2025_cumyl5FP7AICA
   - articles/Wallenburg_2021_flucloxacillin

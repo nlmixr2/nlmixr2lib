@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Ogasawara 2021 lisocabtagene maraleucel ([doi:10.1007/s40262-021-01039-5](https://doi.org/10.1007/s40262-021-01039-5)) -- adults with relapsed/refractory large B-cell lymphoma.
+- Add Walker 2022 nitazoxanide / tizoxanide ([doi:10.1002/cpt.2463](https://doi.org/10.1002/cpt.2463)) -- healthy adults in a phase I SARS-CoV-2 repurposing trial.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
