@@ -1,0 +1,587 @@
+---
+title: "Molibresib thrombocytopenia, QTcF and GI adverse events (Krishnatry 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Molibresib thrombocytopenia, QTcF and GI adverse events (Krishnatry 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Krishnatry et al. (2022) analysed three adverse-event classes of the BET
+bromodomain inhibitor molibresib (GSK525762) in the first-time-in-human study
+BET115521, all driven by exposures from the Krishnatry 2021 population PK model
+of molibresib and its active metabolite composite GSK3529246 (packaged as
+`Krishnatry_2021_molibresib`). Six models are packaged from the paper:
+
+| Model | Endpoint | Form |
+|-------|----------|------|
+| `Krishnatry_2022_molibresib_platelets` | Platelet count | Friberg myelosuppression model driven by total active moiety (TAM), with the 2021 PK layer embedded |
+| `Krishnatry_2022_molibresib_QTcF` | Change from baseline in QTcF | Power function of GSK3529246 concentration, occasion-specific exponents |
+| `Krishnatry_2022_molibresib_nausea_grade2` | First Grade 2+ nausea | Logistic regression on molibresib Cmin |
+| `Krishnatry_2022_molibresib_dysgeusia_grade2` | First Grade 2+ dysgeusia | Logistic regression on GSK3529246 Cmax |
+| `Krishnatry_2022_molibresib_diarrhea_grade2` | First Grade 2+ diarrhea | Logistic regression on molibresib Cmin |
+| `Krishnatry_2022_molibresib_vomiting_grade2` | First Grade 2+ vomiting | Logistic regression on molibresib Cmin |
+
+* Citation: `r rxode2::rxode(readModelDb("Krishnatry_2022_molibresib_platelets"))$reference`
+* Article: <https://doi.org/10.1002/psp4.12724> (open access, PMC9124358)
+* Upstream PK model: <https://doi.org/10.1002/psp4.12639>
+
+```{r models}
+mod_plt <- readModelDb("Krishnatry_2022_molibresib_platelets")
+mod_qt <- readModelDb("Krishnatry_2022_molibresib_QTcF")
+gi_models <- c(
+  nausea = "Krishnatry_2022_molibresib_nausea_grade2",
+  dysgeusia = "Krishnatry_2022_molibresib_dysgeusia_grade2",
+  diarrhea = "Krishnatry_2022_molibresib_diarrhea_grade2",
+  vomiting = "Krishnatry_2022_molibresib_vomiting_grade2"
+)
+mw_mol <- 424 # g/mol, molibresib (Krishnatry 2021 Methods)
+mw_gsk <- 396 # g/mol, GSK3529246
+```
+
+# Population
+
+The analysis population was 193 adults (one 16-year-old) with advanced solid
+tumours in BET115521 (Table S1): median age 58 years (16-86), median weight
+69.9 kg (34-120), 53% female, 83% White. Tumour types were breast (23%),
+colorectal (23%), prostate (18%), NUT carcinoma (16%), lung (12%),
+gastrointestinal stromal tumour (GIST, 7%), neuroblastoma and multiple
+myeloma. Part 1 escalated 2-100 mg once daily and 20-40 mg twice daily of the
+amorphous free base; a besylate substudy gave 80 mg once daily; Part 2 gave
+the recommended phase II dose, 75 mg once daily of the besylate salt (Table 1).
+The platelet model used 2526 counts from all 193 patients; the dQTcF model used
+2706 ECG-derived values from the 94 Part 1 patients; the GI models used the
+first Grade 2+ event (101 in total) for all 193 patients (Table S2).
+
+The same information is available programmatically, e.g.
+`readModelDb("Krishnatry_2022_molibresib_platelets")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Platelet PK layer (all PK `ini()` values, fixed) | as `Krishnatry_2021_molibresib` | Krishnatry 2021 Table 3; Krishnatry 2022 Supplementary Text S1 ('PK from run 32', `POWAST=-0.194`) |
+| `lrbase` | log(257) 10^9/L | Table 3b 'Baseline platelets' |
+| `lktr` | log(0.0347) 1/h | Table 3b 'Maturation rate' |
+| `lgamma` | log(0.157) | Table 3b 'Feedback power term' |
+| `lec50` | log(4.85) umol/L TAM | Table 3b 'Drug effect EC50' |
+| `lemax` | fixed(-0.001) | Supplementary Text S1 `$THETA -0.001 FIX ; EMAX; LOG`; Table 2a Run 209 |
+| `e_tumtp_gist_gamma` | 0.370 | Table 3b 'Feedback GIST'; Text S1 `IF(CANCER.EQ.3)` |
+| `e_tumtp_nut_hrpc_gamma` | -0.306 | Table 3b 'Feedback NC, prostate'; Text S1 `IF(CANCER.GE.7)` |
+| `etalrbase`, `etalktr`, `etalgamma`, `etalec50` | 0.121, 0.0171, 0.218, 0.383 | Table 3b omega^2 rows |
+| `expSd` | sqrt(0.0763) | Table 3b sigma; Text S1 `$ERROR Y = LOG(A(13)) + EPS(1)` |
+| Platelet ODEs | n/a | Figure 1b; Text S1 `$DES` `DADT(9)`-`DADT(13)` |
+| `e0` (INT) | -4.00 ms | Table 4a (CI midpoint) |
+| `e_qtc_bl_e0` (DM) | -0.221 ms/ms | Table 4a (CI midpoint of -0.318, -0.124) |
+| `pow_gsk3529246_occ145`, `_occ2`, `_occ3` | 0.2545, 0.3945, 0.3335 | Table 4a P145 / P2 / P3 (CI midpoints) |
+| `etae0`, `etaiov_e0`, `addSd` | 7.84^2, 7.12^2, 9.18 ms | Table 4a IIV / IOV / RUV (SDs) |
+| dQTcF equation | n/a | Figure S1b |
+| GI `logit_ref`, `e_conc_logit` | see each file | Table S3, rows named in each file |
+
+# Platelets (thrombocytopenia)
+
+## Typical-value profiles by tumour type (Figure S3)
+
+Figure S3 shows typical platelet profiles for 75 mg once daily, with dosing
+ending at about day 72 and recovery thereafter.
+
+```{r fig-s3}
+mod_plt_typ <- rxode2::zeroRe(mod_plt)
+dose_umol <- function(mg) mg / mw_mol * 1000
+
+tum_groups <- tibble(
+  id = 1:3,
+  group = c("GIST", "NUT carcinoma and prostate", "Others"),
+  TUMTP_GIST = c(1, 0, 0), TUMTP_NUT = c(0, 1, 0), TUMTP_HRPC = 0,
+  WT = 70, AST = 28
+)
+ev_s3 <- tum_groups |>
+  tidyr::crossing(bind_rows(
+    tibble(time = seq(0, 71 * 24, by = 24), evid = 1L, amt = dose_umol(75), cmt = "depot"),
+    tibble(time = seq(0, 84 * 24, by = 12), evid = 0L, amt = 0, cmt = "circ")
+  )) |>
+  arrange(id, time, desc(evid))
+sim_s3 <- rxode2::rxSolve(mod_plt_typ, ev_s3, keep = "group", returnType = "data.frame") |>
+  mutate(day = time / 24)
+
+ggplot(sim_s3, aes(day, circ, colour = group)) +
+  geom_line(linewidth = 1) +
+  labs(x = "Time (days)", y = "Platelet count (10^9/L)", colour = NULL,
+       title = "Typical platelet count, molibresib 75 mg once daily",
+       caption = "Replicates Figure S3 of Krishnatry 2022.") +
+  theme(legend.position = "bottom")
+```
+
+The nadir and the on-treatment plateau read from Figure S3 are compared below.
+
+```{r fig-s3-check}
+s3_pub <- tribble(
+  ~group,                        ~nadir_pub, ~nadir_day_pub, ~plateau_pub,
+  "GIST",                         93,         17,             119,
+  "NUT carcinoma and prostate",   53,         28,             56,
+  "Others",                       76,         20,             89
+)
+s3_sim <- sim_s3 |>
+  group_by(group) |>
+  summarise(
+    nadir_sim = min(circ[day <= 40]),
+    nadir_day_sim = day[day <= 40][which.min(circ[day <= 40])],
+    plateau_sim = circ[day == 60],
+    .groups = "drop"
+  ) |>
+  left_join(s3_pub, by = "group")
+s3_sim |>
+  dplyr::rename(
+    "Tumour group" = group, "Nadir sim" = nadir_sim, "Nadir day sim" = nadir_day_sim,
+    "Plateau (day 60) sim" = plateau_sim, "Nadir Fig. S3" = nadir_pub,
+    "Nadir day Fig. S3" = nadir_day_pub, "Plateau Fig. S3" = plateau_pub
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical-value nadir and plateau against values read from Figure S3.")
+# Deterministic solve against digitised curves: a mis-transcribed gamma,
+# ktr or tumour effect moves these by well over 10%.
+stopifnot(
+  all(abs(s3_sim$nadir_sim / s3_sim$nadir_pub - 1) < 0.08),
+  all(abs(s3_sim$plateau_sim / s3_sim$plateau_pub - 1) < 0.08)
+)
+```
+
+## Grade 3 or 4 thrombocytopenia by dose (Figure S5)
+
+The authors simulated 100 studies of 100 patients per dose with parameter
+uncertainty and reported the median incidence of Grade 3 or 4
+thrombocytopenia (platelets below 50 x 10^9/L): about 12%, 38%, 46% and 52%
+at 20, 60, 80 and 100 mg once daily. The paper states neither the simulated
+duration nor the covariate distribution; here 200 virtual patients per dose
+receive 12 weeks of uninterrupted dosing, with tumour types in the Table S1
+proportions, and parameter uncertainty is not sampled.
+
+```{r cohort}
+rxode2::rxSetSeed(2022)
+set.seed(2022)
+make_cohort <- function(n, dose_mg, id_offset) {
+  tum <- sample(c("GIST", "NUT", "HRPC", "other"), n, replace = TRUE,
+                prob = c(0.07, 0.16, 0.18, 0.59))
+  tibble(
+    id = id_offset + seq_len(n),
+    dose_mg = dose_mg,
+    WT = pmin(pmax(rlnorm(n, log(70), 0.22), 34), 120),
+    AST = pmin(pmax(rlnorm(n, log(29), 0.45), 8), 150),
+    TUMTP_GIST = as.integer(tum == "GIST"),
+    TUMTP_NUT = as.integer(tum == "NUT"),
+    TUMTP_HRPC = as.integer(tum == "HRPC")
+  )
+}
+n_arm <- 200
+doses_s5 <- c(20, 60, 80, 100)
+cohort_s5 <- bind_rows(lapply(seq_along(doses_s5), function(i) {
+  make_cohort(n_arm, doses_s5[i], id_offset = (i - 1L) * n_arm)
+}))
+ev_s5 <- cohort_s5 |>
+  tidyr::crossing(tibble(k = 0:84)) |>
+  mutate(time = k * 24) |>
+  select(-k)
+ev_s5 <- bind_rows(
+  ev_s5 |> filter(time < 84 * 24) |> mutate(evid = 1L, amt = dose_umol(dose_mg), cmt = "depot"),
+  ev_s5 |> mutate(evid = 0L, amt = 0, cmt = "circ")
+) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(unique(ev_s5[, c("id", "time", "evid")])))
+```
+
+```{r fig-s5}
+sim_s5 <- rxode2::rxSolve(mod_plt, ev_s5, keep = "dose_mg", returnType = "data.frame")
+inc <- sim_s5 |>
+  group_by(dose_mg, id) |>
+  summarise(g34 = any(circ < 50), .groups = "drop") |>
+  group_by(dose_mg) |>
+  summarise(pct_sim = 100 * mean(g34), .groups = "drop") |>
+  left_join(tibble(dose_mg = doses_s5, pct_pub = c(12, 38, 46, 52.5)), by = "dose_mg")
+
+ggplot(inc, aes(dose_mg)) +
+  geom_line(aes(y = pct_sim, colour = "Simulated (this package)"), linewidth = 1) +
+  geom_point(aes(y = pct_pub, colour = "Figure S5 median"), size = 2.5) +
+  geom_hline(yintercept = 43, linetype = "dashed") +
+  labs(x = "Dose (mg once daily)", y = "% with Grade 3 or 4 thrombocytopenia", colour = NULL,
+       title = "Simulated Grade 3/4 thrombocytopenia incidence",
+       caption = "Replicates Figure S5 of Krishnatry 2022; dashed line: observed 43% at 75 mg (Part 2).") +
+  theme(legend.position = "bottom")
+
+inc |>
+  dplyr::rename("Dose (mg QD)" = dose_mg, "Simulated (%)" = pct_sim, "Figure S5 median (%)" = pct_pub) |>
+  knitr::kable(digits = 1)
+# Centre of the dose range (60-80 mg, the clinically relevant doses) against
+# Figure S5, and the dose trend. A binomial proportion of 200 has SE <= 3.5
+# points, so 15 points is > 4 SE.
+stopifnot(
+  all(abs(inc$pct_sim[inc$dose_mg %in% c(60, 80)] - inc$pct_pub[inc$dose_mg %in% c(60, 80)]) < 15),
+  inc$pct_sim[inc$dose_mg == 100] - inc$pct_sim[inc$dose_mg == 20] > 25
+)
+```
+
+From 60 to 100 mg the simulation is within about 10 percentage points of
+the Figure S5 medians. At 20 mg it is lower (about 5% against 12%, just below
+the published 90% interval of roughly 6-20%). The
+published simulation sampled parameter uncertainty, which widens the
+between-patient spread and so raises the incidence at a low dose, and its
+duration and covariates are not reported.
+
+# Exposure from the PK layer (PKNCA)
+
+The dQTcF and GI models consume exposures from the 2021 PK model. The PK layer
+embedded in the platelet model is used here to derive them with PKNCA, for 60,
+75, 80 and 100 mg once daily on day 1 and day 14.
+
+```{r pk-sim}
+doses_pk <- c(60, 75, 80, 100)
+cohort_pk <- bind_rows(lapply(seq_along(doses_pk), function(i) {
+  make_cohort(n_arm, doses_pk[i], id_offset = 10000L + (i - 1L) * n_arm)
+}))
+obs_times <- c(seq(0, 24, by = 1), seq(312, 336, by = 1))
+ev_pk <- bind_rows(
+  cohort_pk |> tidyr::crossing(time = seq(0, 13 * 24, by = 24)) |>
+    mutate(evid = 1L, amt = dose_umol(dose_mg), cmt = "depot"),
+  cohort_pk |> tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+) |>
+  mutate(treatment = paste(dose_mg, "mg QD")) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(unique(ev_pk[, c("id", "time", "evid")])))
+sim_pk <- rxode2::rxSolve(mod_plt, ev_pk, keep = c("treatment", "dose_mg"), returnType = "data.frame") |>
+  mutate(
+    Cc_mol_ngml = Cc * mw_mol,
+    Cc_gsk_ngml = Cc_gsk3529246 * mw_gsk
+  )
+```
+
+```{r pknca}
+dose_df <- ev_pk |>
+  filter(evid == 1) |>
+  mutate(amt_mg = dose_mg) |>
+  select(id, time, amt_mg, treatment)
+nca_one <- function(conc_col) {
+  d <- sim_pk |>
+    filter(!is.na(.data[[conc_col]])) |>
+    select(id, time, treatment, conc = all_of(conc_col))
+  conc_obj <- PKNCA::PKNCAconc(d, conc ~ time | treatment + id)
+  dose_obj <- PKNCA::PKNCAdose(dose_df, amt_mg ~ time | treatment + id)
+  intervals <- data.frame(start = c(0, 312), end = c(24, 336), cmax = TRUE, cmin = TRUE, auclast = TRUE)
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+nca_gsk <- nca_one("Cc_gsk_ngml")
+nca_mol <- nca_one("Cc_mol_ngml")
+```
+
+Table 4b of the paper lists the mean GSK3529246 Cmax across subjects at 60,
+80 and 100 mg as 347, 380 and 402 ng/mL (the occasion is not stated). The
+comparison uses the day-14 interval.
+
+```{r nca-compare}
+nca_gsk_day14 <- nca_gsk
+nca_gsk_day14$result <- dplyr::filter(nca_gsk$result, start == 312)
+published_gsk <- tibble::tribble(
+  ~treatment,  ~cmax,
+  "60 mg QD",  347,
+  "80 mg QD",  380,
+  "100 mg QD", 402
+)
+cmp_gsk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_gsk_day14,
+  reference = published_gsk,
+  by = "treatment",
+  units = c(cmax = "ng/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_gsk, caption = "GSK3529246 Cmax, day 14, simulated vs Table 4b. * differs by > 20%.")
+```
+
+At 60 mg the simulated Cmax matches Table 4b. At 80 and 100 mg it is higher
+(starred): the PK model is close to dose-proportional, whereas the published
+means across the observed 80 and 100 mg patients rise only from 347 to 402
+ng/mL. Those means are post hoc predictions for real patients, whose dose
+interruptions and reductions (allowed for Grade 3-4 thrombocytopenia) the
+uninterrupted virtual regimen does not reproduce. The dQTcF check below
+therefore uses the published concentrations directly.
+
+# QTcF
+
+## Mean predicted dQTcF by occasion and dose (Table 4b)
+
+dQTcF = INT + DM x (baseline QTcF - population mean) + C^P, with C the
+GSK3529246 concentration in nM (Figure S1b). The Table 4b predictions are at
+the mean Cmax of each dose, printed in ng/mL; converted to nM at 396 g/mol, the
+typical model reproduces them.
+
+```{r table-4b}
+mod_qt_typ <- rxode2::zeroRe(mod_qt)
+tab4b <- tidyr::expand_grid(dose_mg = c(60, 80, 100), OCC = 1:5) |>
+  mutate(
+    cmax_ngml = c(`60` = 347, `80` = 380, `100` = 402)[as.character(dose_mg)],
+    id = row_number(), time = 0,
+    CONC_GSK3529246_NM = cmax_ngml / mw_gsk * 1000,
+    QTC_BL = 400
+  )
+pred_4b <- rxode2::rxSolve(mod_qt_typ, tab4b, keep = c("dose_mg", "OCC", "cmax_ngml"), returnType = "data.frame") |>
+  select(dose_mg, OCC, cmax_ngml, QTcF) |>
+  mutate(pub = c(
+    1.76, 10.6, 5.74, 1.76, 1.76,
+    1.89, 11.1, 6.04, 1.89, 1.89,
+    1.98, 11.4, 6.23, 1.98, 1.98
+  ))
+# The same prediction with the 2-decimal exponents printed in Table 4a
+pow_printed <- c(0.25, 0.39, 0.33, 0.25, 0.25)
+pred_4b <- pred_4b |>
+  mutate(QTcF_printed_exponents = -4.00 + (cmax_ngml / mw_gsk * 1000)^pow_printed[OCC])
+pred_4b |>
+  dplyr::rename(
+    "Dose (mg)" = dose_mg, "Occasion" = OCC, "Mean Cmax (ng/mL)" = cmax_ngml,
+    "dQTcF, packaged model (ms)" = QTcF, "dQTcF, Table 4b (ms)" = pub,
+    "dQTcF, 2-decimal exponents (ms)" = QTcF_printed_exponents
+  ) |>
+  knitr::kable(digits = 2)
+# Deterministic: the power model is steep in the exponent, so a wrong
+# exponent or concentration unit misses by > 1 ms (ng/mL instead of nM gives
+# 1.3-4.6 ms too low).
+stopifnot(all(abs(pred_4b$QTcF - pred_4b$pub) < 0.3))
+```
+
+The packaged values are within 0.2 ms of every Table 4b entry. The exponents
+printed to two decimals in Table 4a (0.25, 0.39, 0.33) miss by 0.3-0.6 ms;
+the CI midpoints used here are the same Wald estimates to a third digit.
+
+## Concentration-dQTcF relationship (Figure 3)
+
+```{r fig-3}
+grid_qt <- tidyr::expand_grid(OCC = c(1, 2, 3), CONC_GSK3529246_NM = seq(0, 3000, by = 25)) |>
+  mutate(id = row_number(), time = 0, QTC_BL = 400)
+pred_qt <- rxode2::rxSolve(mod_qt_typ, grid_qt, keep = c("OCC", "CONC_GSK3529246_NM"), returnType = "data.frame") |>
+  mutate(occasion = factor(OCC, labels = c("W1D1-W1D3 (and W3 onward)", "W1D3-W2D1", "W2D1-W3D1")))
+ggplot(pred_qt, aes(CONC_GSK3529246_NM, QTcF, colour = occasion)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = c(10, 20), linetype = c("dashed", "solid")) +
+  labs(x = "GSK3529246 concentration (nM)", y = "Predicted dQTcF (ms)", colour = NULL,
+       title = "Typical predicted dQTcF by occasion",
+       caption = "Replicates the model lines of Figure 3 of Krishnatry 2022.") +
+  theme(legend.position = "bottom")
+```
+
+## Stochastic check of the inter-occasion structure
+
+```{r qt-stochastic}
+rxode2::rxSetSeed(2023)
+n_qt <- 200
+ev_qt <- tidyr::expand_grid(id = seq_len(n_qt), OCC = 1:5, rep = 1:3) |>
+  mutate(time = (OCC - 1) * 168 + rep, CONC_GSK3529246_NM = 900, QTC_BL = 400) |>
+  arrange(id, time)
+sim_qt <- rxode2::rxSolve(mod_qt, ev_qt, keep = "OCC", returnType = "data.frame")
+# rxode2 draws the `| OCC` eta once per occasion of each subject; confirm it
+# did, since it silently shares one draw when no subject spans two occasions.
+nlmixr2lib:::assertDrawsPerLevel(sim_qt, eta = "etaiov_e0", by = "OCC")
+qt_typ_900 <- -4.00 + 900^c(0.2545, 0.3945, 0.3335, 0.2545, 0.2545)
+qt_sum <- sim_qt |>
+  group_by(OCC) |>
+  summarise(mean_sim = mean(sim), sd_sim = sd(sim), .groups = "drop") |>
+  mutate(typical = qt_typ_900[OCC])
+knitr::kable(qt_sum, digits = 2,
+             caption = "Simulated dQTcF at 900 nM by occasion; total SD should be near sqrt(7.84^2 + 7.12^2 + 9.18^2) = 14.0 ms.")
+# Mean of 200 subjects x 3 records: SE about 0.8 ms; total SD of 600 draws
+# has SE about 0.4 ms.
+stopifnot(
+  all(abs(qt_sum$mean_sim - qt_sum$typical) < 3.5),
+  all(abs(qt_sum$sd_sim - 14.0) < 2.5)
+)
+```
+
+# Grade 2+ gastrointestinal adverse events
+
+## Exposure units of Table S3
+
+Table S3 prints intercepts and slopes without units. Figure S8 plots the TAM
+rows against exposures in nM. For a logistic regression with an intercept the
+mean fitted probability equals the observed incidence, so each row implies a
+typical exposure x* at which the logit equals the intercept-only logit,
+x* ~ (logit0 - intercept) / slope. For the same metric, the molibresib and
+GSK3529246 values must add up to the TAM value. They do only if the
+single-analyte rows are in ng/mL (ng*h/mL for AUC) and TAM is in nM:
+
+```{r units}
+s3 <- tribble(
+  ~endpoint,   ~metric, ~analyte,     ~intercept, ~slope,
+  "nausea",    "Cmax",  "molibresib", -0.958,  -0.000496,
+  "nausea",    "Cmax",  "GSK3529246", -0.699,  -0.00154,
+  "nausea",    "Cmax",  "TAM",        -0.816,  -0.000194,
+  "nausea",    "Cmin",  "molibresib", -1.460,   0.00619,
+  "nausea",    "Cmin",  "GSK3529246", -1.190,  -0.00144,
+  "nausea",    "Cmin",  "TAM",        -1.420,   0.000404,
+  "nausea",    "AUC",   "molibresib", -1.640,   0.0000768,
+  "nausea",    "AUC",   "GSK3529246", -0.848,  -0.0000951,
+  "nausea",    "AUC",   "TAM",        -1.260,  -0.00000208,
+  "dysgeusia", "Cmax",  "molibresib", -1.390,  -0.00131,
+  "dysgeusia", "Cmax",  "GSK3529246", -1.340,  -0.00238,
+  "dysgeusia", "Cmax",  "TAM",        -1.260,  -0.000411,
+  "diarrhea",  "Cmax",  "molibresib", -2.540,   0.000573,
+  "diarrhea",  "Cmax",  "GSK3529246", -2.040,  -0.000146,
+  "diarrhea",  "Cmax",  "TAM",        -2.360,   0.0000956,
+  "diarrhea",  "Cmin",  "molibresib", -2.400,   0.0104,
+  "diarrhea",  "Cmin",  "GSK3529246", -2.480,   0.00382,
+  "diarrhea",  "Cmin",  "TAM",        -2.560,   0.00142,
+  "diarrhea",  "AUC",   "molibresib", -2.970,   0.000186,
+  "diarrhea",  "AUC",   "GSK3529246", -2.540,   0.000078,
+  "diarrhea",  "AUC",   "TAM",        -2.900,   0.0000316,
+  "vomiting",  "Cmax",  "molibresib", -1.880,  -0.000305,
+  "vomiting",  "Cmax",  "GSK3529246", -2.020,  -0.000186,
+  "vomiting",  "Cmax",  "TAM",        -1.930,  -0.0000659,
+  "vomiting",  "Cmin",  "molibresib", -2.380,   0.00938,
+  "vomiting",  "Cmin",  "GSK3529246", -2.420,   0.00347,
+  "vomiting",  "Cmin",  "TAM",        -2.620,   0.00166
+)
+# Intercept-only logits (Table S3 'none' rows)
+logit0 <- c(nausea = -1.310, dysgeusia = -2.270, diarrhea = -2.100, vomiting = -2.100)
+implied <- s3 |>
+  mutate(x_star = (logit0[endpoint] - intercept) / slope) |>
+  select(endpoint, metric, analyte, x_star) |>
+  tidyr::pivot_wider(names_from = analyte, values_from = x_star) |>
+  mutate(
+    sum_if_ngml = molibresib / mw_mol * 1000 + GSK3529246 / mw_gsk * 1000,
+    sum_if_nM = molibresib + GSK3529246,
+    ratio_ngml = sum_if_ngml / TAM,
+    ratio_nM = sum_if_nM / TAM
+  )
+implied |>
+  dplyr::rename(
+    "Endpoint" = endpoint, "Metric" = metric,
+    "Molibresib x*" = molibresib, "GSK3529246 x*" = GSK3529246, "TAM x* (nM)" = TAM,
+    "Sum in nM, if ng/mL" = sum_if_ngml, "Sum, if nM" = sum_if_nM,
+    "Ratio to TAM, if ng/mL" = ratio_ngml, "Ratio to TAM, if nM" = ratio_nM
+  ) |>
+  knitr::kable(digits = c(0, 0, 0, 0, 0, 0, 0, 2, 2))
+# Deterministic arithmetic on printed coefficients. Rows with a near-zero
+# slope make x* unstable, so the median ratio is used.
+stopifnot(
+  abs(median(implied$ratio_ngml) - 1) < 0.15,
+  median(implied$ratio_nM) < 0.6
+)
+```
+
+The ng/mL reading gives a median ratio near 1; the nM reading gives sums
+less than half of TAM. The packaged GI models therefore take molibresib Cmin
+and GSK3529246 Cmax in ng/mL. This identity holds exactly only for the mean
+of the fitted probabilities, not for the probability at the mean exposure, so
+individual rows scatter; rows whose slope is near zero (for example the TAM
+AUC row for nausea) are the least informative.
+
+## Predicted incidence at 75 mg once daily
+
+Exposures on day 14 from the PKNCA results above feed the four packaged
+models. Table S2 reports the observed Grade 2+ incidences in the 99 Part 2
+patients at 75 mg once daily.
+
+```{r gi-75}
+exp75 <- bind_rows(
+  as.data.frame(nca_mol) |> filter(start == 312, PPTESTCD == "cmin") |> mutate(var = "CMIN_MOLIBRESIB"),
+  as.data.frame(nca_gsk) |> filter(start == 312, PPTESTCD == "cmax") |> mutate(var = "CMAX_GSK3529246")
+) |>
+  filter(treatment == "75 mg QD") |>
+  select(id, var, PPORRES) |>
+  tidyr::pivot_wider(names_from = var, values_from = PPORRES) |>
+  mutate(time = 0)
+gi_pred <- bind_rows(lapply(names(gi_models), function(ep) {
+  m <- rxode2::zeroRe(readModelDb(gi_models[[ep]]))
+  out <- rxode2::rxSolve(m, exp75, returnType = "data.frame")
+  tibble(endpoint = ep, pct_pred = 100 * mean(out[[paste0("prob_", ep, "_grade2")]]))
+})) |>
+  left_join(tibble(endpoint = names(gi_models), pct_obs_75mg = c(24, 9, 9, 14)), by = "endpoint")
+gi_pred |>
+  dplyr::rename("Endpoint" = endpoint, "Predicted, 75 mg (%)" = pct_pred, "Observed, 75 mg (%), Table S2" = pct_obs_75mg) |>
+  knitr::kable(digits = 1)
+# Mean of model probabilities (no Bernoulli noise); exposures vary by cohort
+# but the slopes are shallow, so the mean moves little.
+stopifnot(all(abs(gi_pred$pct_pred - gi_pred$pct_obs_75mg) < 10))
+```
+
+## Probability-exposure curves
+
+```{r gi-curves}
+curve_grid <- function(var, upper) {
+  g <- data.frame(id = 1:101, time = 0, x = seq(0, upper, length.out = 101))
+  names(g)[names(g) == "x"] <- var
+  g
+}
+gi_curves <- bind_rows(lapply(names(gi_models), function(ep) {
+  m <- rxode2::zeroRe(readModelDb(gi_models[[ep]]))
+  var <- if (ep == "dysgeusia") "CMAX_GSK3529246" else "CMIN_MOLIBRESIB"
+  upper <- if (ep == "dysgeusia") 1500 else 150
+  out <- rxode2::rxSolve(m, curve_grid(var, upper), keep = var, returnType = "data.frame")
+  tibble(endpoint = ep, metric = paste(var, "(ng/mL)"), x = out[[var]], p = out[[paste0("prob_", ep, "_grade2")]])
+}))
+ggplot(gi_curves, aes(x, p)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~ endpoint + metric, scales = "free_x") +
+  labs(x = "Exposure (ng/mL)", y = "Probability of Grade 2+ event",
+       title = "Packaged Grade 2+ GI adverse-event models",
+       caption = "Best-fitting metric per endpoint from Table S3 of Krishnatry 2022.")
+```
+
+# Assumptions and deviations
+
+- **PK layer of the platelet model.** The authors fitted the platelet model on
+  individual post hoc PK parameters from the Krishnatry 2021 model (Run 32).
+  The packaged file embeds that PK model with all its typical values and its
+  IIV fixed at the 2021 estimates, so a dose generates the TAM concentration.
+  It repeats `Krishnatry_2021_molibresib`; the 1E-9 guard on the liver
+  concentration in the control stream is omitted, as in that file.
+- **Platelet estimates.** The $THETA and $OMEGA values printed in
+  Supplementary Text S1 are the final structural-model values (Table 3a). The
+  packaged model uses the final-model estimates of Table 3b, which add the
+  tumour-type effects on gamma.
+- **Emax.** The text says Emax was fixed to 1; the control stream fixes
+  log(Emax) = -0.001 (Emax = 0.999). The control stream's value is used.
+- **EC50 unit.** The control stream labels the EC50 THETA 'nM'; Table 3 and
+  the Results give 4.85 uM, and the PK runs in umol/L. umol/L is used.
+- **Residual error.** Table 3 calls sigma 'proportional'; the control stream
+  adds it to log platelet count, so it is coded as `lnorm()` with SD
+  sqrt(0.0763).
+- **Tumour types.** CANCER level 3 (GIST) and levels 7-8 (NUT carcinoma,
+  prostate) are decomposed into `TUMTP_GIST`, `TUMTP_NUT` and `TUMTP_HRPC`;
+  the prostate cohort of BET115521 was castration-resistant.
+- **Figure S5 settings.** Duration, covariates and the inclusion of
+  parameter uncertainty in the published simulation are not reported; the
+  12-week uninterrupted regimen and the cohort above are the maintainers'
+  choices.
+- **dQTcF exponents and coefficients.** Table 4a prints two decimals; the
+  packaged values are the midpoints of the symmetric 95% CIs (estimate +/-
+  1.96 SE), which reproduce Table 4b to within 0.2 ms.
+- **dQTcF concentration unit.** Not printed in Table 4a. nM is used because
+  the model reproduces Table 4b only when its ng/mL concentrations are
+  converted to nM; in ng/mL it would predict 1.3-4.6 ms less.
+- **Population mean baseline QTcF.** DMQTCF is baseline QTcF minus the
+  population mean, which is not reported. 400 ms is assumed; with DM =
+  -0.22 a 10 ms error in that constant shifts predictions by 2.2 ms.
+- **dQTcF occasions.** Occasions 4 and 5 (from week 3 day 1) share the
+  occasion-1 exponent, as Figure S1b and Table 4b show; IOV on the intercept
+  is coded with `| OCC`.
+- **GI model selection.** Table S3 lists 14 candidate regressions per
+  endpoint. The packaged models are the ones the Results name as best: molibresib
+  Cmin for nausea, diarrhea and vomiting, GSK3529246 Cmax for dysgeusia. The
+  paper concludes that nausea and dysgeusia are not associated with exposure
+  (slope p = 0.074 and 0.073); those two models are packaged for completeness.
+- **GI exposure units.** Table S3 prints no units; ng/mL for the molibresib
+  and GSK3529246 metrics is inferred from the internal consistency shown
+  above. The exposure was taken on the date of the event, or for patients
+  without an event on the last day of their highest dose; the 75 mg check
+  uses day 14 instead.
+- **GI residual error.** The binomial GLMs have no residual error; each file
+  carries a fixed 0.001 additive placeholder so rxode2 has an error model.
+- **Errata.** No correction notice was found for the article (checked
+  2026-12-07).

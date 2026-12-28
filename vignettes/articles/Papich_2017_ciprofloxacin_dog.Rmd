@@ -1,0 +1,661 @@
+---
+title: "Ciprofloxacin in dogs (Papich 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ciprofloxacin in dogs (Papich 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Papich_2017_ciprofloxacin_dog"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Papich_2017_ciprofloxacin_dog"))$description`
+* Article: [J Vet Intern Med 2017;31(5):1508-1513](https://doi.org/10.1111/jvim.14788) (open access: [PMC5598882](https://pmc.ncbi.nlm.nih.gov/articles/PMC5598882/))
+
+# Population
+
+Papich (2017) prospectively enrolled 34 client-owned clinical canine patients
+receiving oral generic human-label ciprofloxacin tablets (intact 250, 500, or
+750 mg tablets; target approximately 25 mg/kg once daily) at the North Carolina
+State University Veterinary Hospital (Table 1 and Methods, *Patient Population
+and Blood Sampling*). Body weight averaged 22.95 kg (SD 10.52 kg, range
+4.6-57.0 kg), age averaged 5.89 years (SD 3.41 years, range 1.0-16.0 years),
+and administered oral dose averaged 23.46 mg/kg (SD 4.75 mg/kg, range
+11.57-33.33 mg/kg). Dogs with intestinal disease that could affect oral
+absorption, known bleeding disorders, or post-dose vomiting were excluded;
+breed and sex counts were recorded by clinical staff but not tabulated.
+
+Each dog contributed 3 to 4 sparse blood samples collected after at least 1 day
+of oral ciprofloxacin administration (to approximate steady state). Total
+plasma ciprofloxacin concentrations were quantified by HPLC, and population PK
+modeling was performed in Phoenix NLME using FOCE-ELS.
+
+The same population metadata are available programmatically from the model
+object (`readModelDb("Papich_2017_ciprofloxacin_dog")()$population`):
+
+```{r population-meta}
+ui <- rxode2::rxode(readModelDb("Papich_2017_ciprofloxacin_dog"))
+str(ui$population)
+```
+
+# Source trace
+
+Every parameter and equation in
+`inst/modeldb/specificDrugs/Papich_2017_ciprofloxacin_dog.R` is traced below to
+its location in Papich (2017).
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structural 1-cmt oral PK (`d/dt(depot)`, `d/dt(central)`, `Cc = central / vc`) | Analytic form in `Ka`, `Ke`, `V/F` | Methods, Equation (1), p. 1509 |
+| Exponential IIV structure (`P_i = P_pop * exp(eta_iP)`) | Independent normal `eta ~ N(0, omega^2)` | Methods, Equation (2), p. 1509; Figure 1 (`nKa`, `nKe`, `nV`), p. 1510 |
+| Multiplicative residual error (`Cobs = Cpred * (1 + eps)`) | Proportional error `Cc ~ prop(propSd)` | Methods, Equation (3), p. 1509 |
+| Weight covariate on `V/F` (`vc = theta_V * (WT / 22.95)^dVdWeight * exp(eta_V)`) | Power model centred on cohort mean weight | Results, Equation (4), p. 1510; Table 1 (`Mean Weight = 22.95 kg`) |
+| `lka` (`theta Ka`) | `log(0.39)` (`0.39 1/h`; SE 0.08, RSE 20.28%) | Table 2, row `theta Ka`, p. 1510 |
+| `lvc` (`theta V/F`) | `log(10.70)` (`10.70 L/kg`; SE 1.26, RSE 11.72%) | Table 2, row `theta V/F`, p. 1510 |
+| `lkel` (`theta Ke`) | `log(0.16)` (`0.16 1/h`; SE 0.01, RSE 7.62%) | Table 2, row `theta Ke`, p. 1510 |
+| `e_wt_vc` (`dVdWeight`) | `0.55` (SE 0.13, RSE 23.08%) | Table 2, row `dVdWeight`, p. 1510; Results text, p. 1510 |
+| `ref_wt` (mean weight) | `22.95 kg` | Abstract, p. 1508; Table 1, p. 1510; Results, Equation (4) |
+| `etalka`, `etalkel`, `etalvc` | `fixed(0)` (variances not reported) | Equation (2) and Figure 1 show random effects, but Table 2 prints fixed-effect RSE% only; omega^2 values are not published |
+| `propSd` | `fixed(0)` (magnitude not reported) | Equation (3) specifies multiplicative error, but sigma is not published in Table 2 or the text |
+| Screened & excluded covariates (`AGE`, `DOSE`) | Not retained (`covariatesDataExcluded`) | Methods, p. 1509 ('dog weight, dose (mg), and age'); Results, p. 1510 ('Other covariates tested were not significant') |
+
+# Virtual cohort
+
+Original individual dog data are not publicly available. We construct three
+disjoint virtual event tables (each well below 200 subjects per arm):
+
+1. **Table 2 typical reference dog (single dose and steady state)**: a single
+   typical dog at the cohort mean body weight (`WT = 22.95 kg`) receiving the
+   cohort mean oral dose (`23.46 mg/kg`, Table 1), evaluated both after a
+   single oral dose (0-48 h, matching Phoenix NLME's secondary parameter
+   definitions in Table 2) and at Day 5 of once-daily dosing (96-120 h, matching
+   the clinical steady-state sampling design).
+2. **Body-weight covariate profiles at 25 mg/kg**: three representative dog
+   weights spanning the enrolled range (`5 kg`, `22.95 kg`, and `55 kg`) given
+   the recommended `25 mg/kg` oral dose once daily, to illustrate the
+   weight-dependent exposure drop driven by `dVdWeight = 0.55`.
+3. **Simulated 34-dog clinical cohort (Figure 2B illustration)**: 34 virtual
+   dogs whose body weights are sampled from a truncated normal distribution
+   matching Table 1 (mean 22.95 kg, SD 10.52 kg, bounds 4.6-57.0 kg) and dosed
+   with the closest intact human tablet combination (multiples of 250 mg: 250,
+   500, 750, 1000, or 1250 mg; minimum 250 mg) targeting 25 mg/kg once daily,
+   sampled across a 24 h dosing interval at steady state (Day 2, 24-48 h).
+
+```{r cohort}
+set.seed(20170803)
+
+# Helper: build dose + observation rows for one cohort with disjoint IDs.
+# Observation rows always target the ODE state `central` (never `Cc`).
+build_events <- function(subj_df, dose_times, obs_times, treatment_label, id_offset = 0L) {
+  subj_df <- subj_df |>
+    dplyr::mutate(
+      id = id_offset + seq_len(dplyr::n()),
+      treatment = treatment_label
+    )
+
+  doses <- subj_df |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt = dose_mgkg,
+      evid = 1L,
+      cmt = "depot"
+    )
+
+  obs <- subj_df |>
+    tidyr::crossing(time = obs_times) |>
+    dplyr::mutate(
+      amt = NA_real_,
+      evid = 0L,
+      cmt = "central"
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::select(id, time, amt, evid, cmt, WT, dose_mgkg, treatment)
+}
+
+obs_sd <- sort(unique(c(
+  seq(0, 8, by = 0.1),
+  seq(8, 24, by = 0.5),
+  seq(24, 48, by = 1)
+)))
+
+# 1a. Typical dog (22.95 kg) single dose at mean 23.46 mg/kg (Table 2 comparison)
+ev_typ_sd <- build_events(
+  subj_df = tibble::tibble(WT = 22.95, dose_mgkg = 23.46),
+  dose_times = 0,
+  obs_times = obs_sd,
+  treatment_label = "Typical 22.95 kg, 23.46 mg/kg single dose",
+  id_offset = 0L
+)
+
+# 1b. Typical dog (22.95 kg) steady state q24h (Day 5: 96-120 h) at 23.46 mg/kg
+obs_ss <- sort(unique(c(
+  seq(96, 104, by = 0.1),
+  seq(104, 120, by = 0.5)
+)))
+ev_typ_ss <- build_events(
+  subj_df = tibble::tibble(WT = 22.95, dose_mgkg = 23.46),
+  dose_times = seq(0, 96, by = 24),
+  obs_times = obs_ss,
+  treatment_label = "Typical 22.95 kg, 23.46 mg/kg q24h (SS)",
+  id_offset = 10L
+)
+
+# 2. Body-weight stratification at 25 mg/kg single dose (5, 22.95, 55 kg)
+ev_wt_small <- build_events(
+  subj_df = tibble::tibble(WT = 5.0, dose_mgkg = 25.0),
+  dose_times = 0,
+  obs_times = obs_sd,
+  treatment_label = "5 kg dog, 25 mg/kg",
+  id_offset = 20L
+)
+ev_wt_mean <- build_events(
+  subj_df = tibble::tibble(WT = 22.95, dose_mgkg = 25.0),
+  dose_times = 0,
+  obs_times = obs_sd,
+  treatment_label = "22.95 kg dog, 25 mg/kg",
+  id_offset = 30L
+)
+ev_wt_large <- build_events(
+  subj_df = tibble::tibble(WT = 55.0, dose_mgkg = 25.0),
+  dose_times = 0,
+  obs_times = obs_sd,
+  treatment_label = "55 kg dog, 25 mg/kg",
+  id_offset = 40L
+)
+
+# 3. 34-dog virtual clinical cohort approximating Table 1 (Figure 2B)
+draw_trunc_norm <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    cand <- rnorm(n * 2L, mean = mean, sd = sd)
+    cand <- cand[cand >= lo & cand <= hi]
+    out <- c(out, cand)
+  }
+  out[seq_len(n)]
+}
+
+wt_34 <- sort(draw_trunc_norm(34L, mean = 22.95, sd = 10.52, lo = 4.6, hi = 57.0))
+# Intact human-label tablets (250, 500, 750 mg, or combinations for giant breeds)
+# approximating 25 mg/kg q24h, capped to the Table 1 mg/kg range (11.57-33.33).
+tablet_choices <- c(250, 500, 750, 1000, 1250)
+dose_mg_34 <- vapply(
+  wt_34,
+  function(w) {
+    target <- 25 * w
+    # Match Papich Methods: intact 250/500/750 mg tablets where feasible
+    candidates <- tablet_choices[tablet_choices / w >= 11.57 & tablet_choices / w <= 33.33]
+    if (length(candidates) == 0L) candidates <- tablet_choices
+    candidates[which.min(abs(candidates - target))]
+  },
+  numeric(1)
+)
+subj_34 <- tibble::tibble(
+  WT = wt_34,
+  dose_mg = dose_mg_34,
+  dose_mgkg = dose_mg_34 / wt_34
+)
+
+obs_fig2 <- sort(unique(c(seq(24, 32, by = 0.25), seq(32, 48, by = 0.5))))
+ev_cohort34 <- build_events(
+  subj_df = subj_34,
+  dose_times = c(0, 24),
+  obs_times = obs_fig2,
+  treatment_label = "Clinical cohort (n = 34, Day 2)",
+  id_offset = 100L
+)
+
+events_all <- dplyr::bind_rows(
+  ev_typ_sd,
+  ev_typ_ss,
+  ev_wt_small,
+  ev_wt_mean,
+  ev_wt_large,
+  ev_cohort34
+)
+
+stopifnot(!anyDuplicated(unique(events_all[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve the packaged model across all virtual cohorts using `rxode2::rxSolve()`
+with tight numeric ODE tolerances (`rtol = 1e-10`, `atol = 1e-12`). Because
+`omega^2` and `propSd` are held at `fixed(0)`, each dog's trajectory is the
+exact typical-value prediction for its body weight and mg/kg dose.
+
+```{r simulate}
+mod <- readModelDb("Papich_2017_ciprofloxacin_dog")
+
+sim_all <- rxode2::rxSolve(
+  mod,
+  events = events_all,
+  keep = c("WT", "dose_mgkg", "treatment"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Verify no NaN and no material negative undershoot (numeric ODE guard)
+stopifnot(!anyNA(sim_all$Cc))
+stopifnot(all(sim_all$Cc >= -1e-6 * max(sim_all$Cc, na.rm = TRUE)))
+```
+
+We also verify that the ODE solution reproduces Equation (1) of Papich (2017)
+to high numeric accuracy for the typical 22.95 kg single-dose profile:
+
+```{r verify-eq1}
+sim_eq1 <- sim_all |>
+  dplyr::filter(treatment == "Typical 22.95 kg, 23.46 mg/kg single dose")
+
+ka_val <- 0.39
+ke_val <- 0.16
+vf_val <- 10.70
+d_val  <- 23.46
+
+cc_analytic <- (ka_val * d_val) / (vf_val * (ka_val - ke_val)) *
+  (exp(-ke_val * sim_eq1$time) - exp(-ka_val * sim_eq1$time))
+
+pos_idx <- sim_eq1$time >= 0.1
+rel_err_eq1 <- max(abs(sim_eq1$Cc[pos_idx] / cc_analytic[pos_idx] - 1))
+# Numeric ODE with rtol = 1e-10 / atol = 1e-12 matches Equation (1) within ~1e-8
+stopifnot(rel_err_eq1 < 1e-6)
+```
+
+Maximum relative difference between the ODE solution and Equation (1) across
+0.1-48 h is `r sprintf("%.2e", rel_err_eq1)`.
+
+# Replicate published figures
+
+## Figure 2B -- Population concentration-time profiles across 34 dogs
+
+Figure 2B of Papich (2017) plots individual population-model predictions over a
+24 h interval on a logarithmic concentration axis (0.01 to 10 ug/mL) for 34
+clinical canine patients (mean dose 23.5 mg/kg). Because the paper does not
+publish `omega^2` or `sigma`, the curves below reflect only the body-weight
+covariate `(WT / 22.95)^0.55` and the discrete intact-tablet mg/kg dose spread
+(rather than full inter-individual variability).
+
+```{r figure-2b, fig.cap = "Replicates Figure 2B of Papich (2017): typical population model predictions over a 24 h dosing interval at Day 2 for 34 virtual dogs (4.6-57 kg) receiving intact tablets targeting 25 mg/kg q24h, coloured by body weight."}
+sim_fig2 <- sim_all |>
+  dplyr::filter(treatment == "Clinical cohort (n = 34, Day 2)") |>
+  dplyr::mutate(
+    time_post_dose = time - 24,
+    Cc_plot = pmax(Cc, 1e-4)
+  ) |>
+  dplyr::filter(time_post_dose >= 0.25)
+
+ggplot(sim_fig2, aes(x = time_post_dose, y = Cc_plot, group = id, colour = WT)) +
+  geom_line(alpha = 0.75, linewidth = 0.6) +
+  scale_y_log10(limits = c(0.01, 10), breaks = c(0.01, 0.1, 1, 10)) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  scale_colour_viridis_c(name = "Weight (kg)", end = 0.9) +
+  labs(
+    x = "Time post-dose (h)",
+    y = "Plasma ciprofloxacin concentration (ug/mL)",
+    title = "Population model profiles across 34 virtual dogs (weight covariate only)",
+    caption = "Replicates Figure 2B of Papich (2017); IIV and residual error omitted because omega^2 and sigma are unreported."
+  ) +
+  theme_minimal()
+```
+
+## Equation 4 / Figure 1C -- Effect of dog body weight at a fixed 25 mg/kg dose
+
+Papich (2017) highlights body weight as the sole significant covariate
+(`dVdWeight = 0.55`, Figure 1C and Equation 4): larger dogs have a higher
+per-kg apparent volume `V/F` and therefore achieve substantially lower plasma
+drug concentrations despite receiving the same 25 mg/kg oral dose.
+
+```{r figure-weight-effect, fig.cap = "Effect of body weight on plasma ciprofloxacin concentrations after a single 25 mg/kg oral dose (Equation 4 of Papich 2017)."}
+wt_levels <- c(
+  "5 kg dog, 25 mg/kg",
+  "22.95 kg dog, 25 mg/kg",
+  "55 kg dog, 25 mg/kg"
+)
+
+sim_wt <- sim_all |>
+  dplyr::filter(treatment %in% wt_levels, time <= 24) |>
+  dplyr::mutate(treatment = factor(treatment, levels = wt_levels))
+
+ggplot(sim_wt, aes(x = time, y = Cc, colour = treatment)) +
+  geom_line(linewidth = 0.9) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time (h)",
+    y = "Plasma ciprofloxacin concentration (ug/mL)",
+    colour = "Body weight & dose",
+    title = "Heavier dogs achieve lower plasma concentrations at the same mg/kg dose",
+    caption = "Typical-value predictions from Equation 4 of Papich (2017): V/F = 10.70 * (WT / 22.95)^0.55 L/kg."
+  ) +
+  theme_minimal()
+```
+
+## Figure 3 / Table 3 context -- Typical free-drug exposure vs. `fAUC24/MIC >= 100`
+
+Papich (2017) evaluated probability of target attainment (PTA) in Crystal Ball
+for free-drug `fAUC24 / MIC >= 100` across oral doses of 10, 25, and 50 mg/kg
+q24h using external canine plasma protein binding of 18.48% (`fu = 0.8152`,
+Bidgood and Papich 2005) and an unreported log-normal `CL/F` dispersion. Because
+the model file holds `omega^2 = 0`, we cannot reproduce the stochastic PTA
+curves of Figure 3 without inventing random-effect variances; instead, the plot
+below shows the deterministic typical-value `fAUC24 / MIC` ratio across MICs
+and body weights (5, 22.95, and 55 kg) at 10, 25, and 50 mg/kg q24h, illustrating
+why even the typical 22.95 kg dog falls below `fAUC24 / MIC = 100` above
+MIC = 0.12 ug/mL at 25 mg/kg q24h (and a 55 kg dog falls below 100 above
+MIC = 0.06 ug/mL).
+
+```{r figure-3-context, fig.cap = "Typical-value free-drug fAUC24/MIC across MIC values and body weights at 10, 25, and 50 mg/kg q24h (context for Figure 3 and Table 3 of Papich 2017; fu = 0.8152 from Bidgood and Papich 2005)."}
+fu_dog <- 1 - 0.1848
+mic_grid <- c(0.03, 0.06, 0.12, 0.25, 0.5, 1)
+
+pkpd_grid <- tidyr::crossing(
+  dose_mgkg = c(10, 25, 50),
+  WT = c(5, 22.95, 55),
+  MIC = mic_grid
+) |>
+  dplyr::mutate(
+    cl_f = 0.16 * 10.70 * (WT / 22.95)^0.55,
+    fauc24 = fu_dog * dose_mgkg / cl_f,
+    fauc_mic = fauc24 / MIC,
+    dose_label = factor(
+      paste0(dose_mgkg, " mg/kg q24h"),
+      levels = c("10 mg/kg q24h", "25 mg/kg q24h", "50 mg/kg q24h")
+    ),
+    wt_label = factor(
+      paste0(WT, " kg"),
+      levels = c("5 kg", "22.95 kg", "55 kg")
+    )
+  )
+
+ggplot(pkpd_grid, aes(x = MIC, y = fauc_mic, colour = dose_label)) +
+  geom_hline(yintercept = 100, linetype = "dashed", colour = "grey30") +
+  geom_line(linewidth = 0.85) +
+  geom_point(size = 1.8) +
+  facet_wrap(~wt_label) +
+  scale_x_log10(breaks = mic_grid, labels = as.character(mic_grid)) +
+  scale_y_log10() +
+  labs(
+    x = "MIC (ug/mL)",
+    y = "Typical fAUC24 / MIC (h)",
+    colour = "Regimen",
+    title = "Typical-value fAUC24/MIC vs. target of 100 across dog body weights",
+    caption = "Context for Figure 3 / Table 3 of Papich (2017). Dashed line: fluoroquinolone target fAUC24/MIC = 100 (fu = 0.8152)."
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+# PKNCA validation
+
+We compute non-compartmental parameters with `PKNCA` for:
+
+1. the single-dose typical 22.95 kg dog (`23.46 mg/kg`) and the three
+   body-weight strata (`5`, `22.95`, `55 kg` at `25 mg/kg`), over `0` to `Inf`;
+2. the steady-state q24h dosing interval (Day 5, `96` to `120 h`) for the
+   typical 22.95 kg dog (`23.46 mg/kg`).
+
+```{r pknca}
+# Single-dose groups
+sd_treatments <- c(
+  "Typical 22.95 kg, 23.46 mg/kg single dose",
+  "5 kg dog, 25 mg/kg",
+  "22.95 kg dog, 25 mg/kg",
+  "55 kg dog, 25 mg/kg"
+)
+
+sim_nca_sd <- sim_all |>
+  dplyr::filter(treatment %in% sd_treatments, !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 guarantee (extravascular pre-dose Cc = 0)
+sim_nca_sd <- dplyr::bind_rows(
+  sim_nca_sd,
+  sim_nca_sd |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df_sd <- events_all |>
+  dplyr::filter(treatment %in% sd_treatments, evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_sd <- PKNCA::PKNCAconc(
+  sim_nca_sd,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj_sd <- PKNCA::PKNCAdose(
+  dose_df_sd,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_sd, dose_obj_sd, intervals = intervals_sd))
+
+# Steady-state group (Day 5: 96-120 h)
+ss_treatment <- "Typical 22.95 kg, 23.46 mg/kg q24h (SS)"
+
+sim_nca_ss <- sim_all |>
+  dplyr::filter(treatment == ss_treatment, !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_df_ss <- events_all |>
+  dplyr::filter(treatment == ss_treatment, evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj_ss <- PKNCA::PKNCAconc(
+  sim_nca_ss,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj_ss <- PKNCA::PKNCAdose(
+  dose_df_ss,
+  amt ~ time | treatment + id,
+  doseu = "mg/kg"
+)
+
+intervals_ss <- data.frame(
+  start   = 96,
+  end     = 120,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE
+)
+
+nca_ss <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj_ss, dose_obj_ss, intervals = intervals_ss))
+```
+
+## Comparison against published NCA
+
+Papich (2017) Table 2 reports the secondary population estimates for the
+typical 22.95 kg dog at the study mean dose (23.46 mg/kg; Abstract and Figure 2
+round to 23.5 mg/kg): `Cmax = 1.19 ug/mL`, `Tmax = 3.88 h`,
+`AUC = 13.82 ug*h/mL`, and elimination `t1/2 = 4.35 h`.
+
+```{r nca_compare}
+published <- tibble::tribble(
+  ~treatment,                                 ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "Typical 22.95 kg, 23.46 mg/kg single dose", 1.19,  3.88,  13.82,       4.35
+)
+
+nca_typ_only <- as.data.frame(nca_sd$result) |>
+  dplyr::filter(treatment == "Typical 22.95 kg, 23.46 mg/kg single dose")
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ_only,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ug/mL",
+    tmax = "h",
+    aucinf.obs = "ug*h/mL",
+    half.life = "h"
+  ),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated typical-dog NCA vs. Papich (2017) Table 2. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Deterministic verification: every Table 2 metric matches within 2%
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp[["% diff"]]))
+stopifnot(length(pct_vals) == 4L)
+stopifnot(all(abs(pct_vals) < 2))
+```
+
+All four secondary PK metrics from Table 2 (`Cmax`, `Tmax`, `AUC0-inf`, and
+elimination `t1/2`) are reproduced within 1% by the packaged model. The tiny
+(<1%) residual differences arise purely from 2-decimal rounding of the printed
+rate constants (`Ke = 0.16 1/h` vs. `log(2) / 4.35 = 0.1593 1/h`) and the
+difference between `23.46` and `23.5 mg/kg`.
+
+### Steady-state accumulation and body-weight scaling summary
+
+With `t1/2 = 4.35 h` and a 24 h dosing interval (`tau / t1/2 = 5.5`
+half-lives), steady-state accumulation is minimal: `AUC0-24,ss` (`13.70 ug*h/mL`)
+equals single-dose `AUC0-inf` (`13.70 ug*h/mL`), and `Cmax,ss` (`1.22 ug/mL`) is
+within 4% of single-dose `Cmax` (`1.18 ug/mL`), with a pre-dose trough `Cmin,ss`
+of `0.08 ug/mL`. Across body weights at 25 mg/kg, `AUC0-inf` and `Cmax` scale
+inversely with `(WT / 22.95)^0.55`.
+
+```{r nca_strata_table}
+# PKNCA reports tmax relative to the interval start (96 h), so no offset is subtracted.
+ss_wide <- as.data.frame(nca_ss$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "cmin")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+stopifnot(ss_wide$tmax > 0, ss_wide$tmax < 24)
+
+wt_wide <- as.data.frame(nca_sd$result) |>
+  dplyr::filter(
+    treatment %in% c("5 kg dog, 25 mg/kg", "22.95 kg dog, 25 mg/kg", "55 kg dog, 25 mg/kg"),
+    PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")
+  ) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+wt_wide |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("5 kg dog, 25 mg/kg", "22.95 kg dog, 25 mg/kg", "55 kg dog, 25 mg/kg")
+    )
+  ) |>
+  dplyr::arrange(treatment) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Group" = treatment,
+    "Cmax (ug/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf (ug*h/mL)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated single-dose PKNCA parameters across dog body weights at 25 mg/kg PO."
+  )
+
+# Verify exact inverse weight-scaling ratio (55 kg vs 5 kg)
+auc_5  <- wt_wide$aucinf.obs[wt_wide$treatment == "5 kg dog, 25 mg/kg"]
+auc_55 <- wt_wide$aucinf.obs[wt_wide$treatment == "55 kg dog, 25 mg/kg"]
+expected_ratio <- (55 / 5)^0.55
+stopifnot(abs((auc_5 / auc_55) / expected_ratio - 1) < 0.01)
+
+ss_wide |>
+  dplyr::select(treatment, cmax, tmax, cmin, auclast) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax,ss (ug/mL)" = cmax,
+    "Tmax,ss (h post-dose)" = tmax,
+    "Cmin,ss (ug/mL)" = cmin,
+    "AUC0-24,ss (ug*h/mL)" = auclast
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated Day-5 steady-state PKNCA parameters for a typical 22.95 kg dog at 23.46 mg/kg q24h."
+  )
+```
+
+# Assumptions and deviations
+
+- **Unreported random-effect variances (`omega^2`) and residual error (`sigma`)**:
+  Papich (2017) defines exponential inter-individual variability on `Ka`, `Ke`,
+  and `V/F` (Equation 2; Figure 1 panels A-C) and a multiplicative
+  (proportional) residual error model (Equation 3). However, Table 2 reports
+  only fixed-effect and secondary estimates with their standard errors and
+  relative standard errors (`CV% = 100 * Std Err / Estimate`, the Phoenix NLME
+  Theta-table column) and omits all `omega^2` variances and the residual SD
+  `sigma`. Following library policy, the maintainers encoded `etalka`,
+  `etalkel`, `etalvc`, and `propSd` as `fixed(0)` rather than inventing
+  unreported variance values. Simulations from this model are therefore
+  typical-value predictions conditioned on body weight; users wishing to run
+  stochastic VPCs or PTA simulations must supply `omega^2` and `propSd` via
+  `ini()`.
+- **Abstract `Cmax` typographical error**: The Abstract prints peak
+  concentration as `1.9 ug/mL (11.66%)`, whereas Table 2, the Results text
+  (p. 1510), and the Discussion (p. 1511) all report `1.19 ug/mL (11.66%)`. The
+  structural parameters reproduce `1.19 ug/mL`, confirming `1.9` in the Abstract
+  is a typographical error.
+- **Per-kg dosing parameterisation**: All disposition parameters in Table 2 are
+  normalised per kg body weight (`V/F = 10.70 L/kg`, `CL/F = 1.71 L/kg/h`), and
+  all dosing regimens in Table 1 and Table 3 are stated in `mg/kg`. The model
+  therefore carries `units$dosing = "mg/kg"` and `units$concentration = "ug/mL"`
+  so Equation (4) (`V/F = 10.70 * (WT / 22.95)^0.55`) enters directly without
+  reparameterisation.
+- **Single-dose vs. steady-state comparison**: Although clinical blood samples
+  were drawn after at least 1 day of once-daily therapy, Phoenix NLME's
+  secondary parameters in Table 2 (`Tmax`, `Cmax`, `AUC`) correspond to the
+  standard single-dose equations (`Tmax = log(Ka/Ke)/(Ka - Ke)`,
+  `AUC = Dose / (V/F * Ke)`). Because `t1/2 = 4.35 h` is short relative to the
+  24 h interval, accumulation is modest (`Cmax,ss = 1.22 ug/mL` vs.
+  single-dose `1.18 ug/mL`, and `AUC0-24,ss = AUC0-inf = 13.70 ug*h/mL`), and
+  both are reported above.
+- **Plasma protein binding excluded from PK model**: Canine plasma protein
+  binding (`18.48 +/- 2.98%`, `fu = 0.8152`) was taken from Bidgood and Papich
+  (2005) solely for the external PK/PD `fAUC24/MIC` calculation and was not part
+  of the Phoenix NLME fit; it is therefore applied in the vignette rather than
+  added as a PK model parameter.
+- **Virtual cohort demographics**: Because individual dog weights, tablet
+  strengths, breeds, and sex were not published, the 34-dog cohort used for the
+  Figure 2B illustration draws weights from a truncated normal distribution
+  matching Table 1 (mean 22.95, SD 10.52, range 4.6-57.0 kg) with discrete
+  250 mg-increment intact tablet dosing targeting 25 mg/kg.
+- **Errata and supplements**: No supplementary files or errata notices were
+  present in the PMC full-text record (PMC5598882) as of 2026-12-25.

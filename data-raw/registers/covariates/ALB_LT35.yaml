@@ -1,0 +1,33 @@
+names:
+- ALB_LT35
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator dichotomising serum albumin at 35 g/L (equivalently
+  3.5 g/dL), 1 = albumin below 35 g/L (hypoalbuminaemia; the poor-prognosis category),
+  0 = albumin at or above 35 g/L. Time-fixed per subject when derived from a baseline
+  albumin measurement. Distinct from the continuous canonical `ALB` (g/L), which captures
+  albumin magnitude and is used with power or linear-centred scaling; `ALB_LT35` is
+  the dichotomised form used by source papers whose published coefficient is defined
+  only on the binary contrast, so the continuous value cannot reconstruct the reported
+  effect.
+reference_category: 0 (serum albumin >= 35 g/L, i.e. >= 3.5 g/dL -- normal albumin,
+  the better-prognosis category).
+source_aliases:
+- alias: ALBLOW
+  note: '`ALBLOW` / `HYPOALB` -- common NONMEM column-name variants for a baseline
+    hypoalbuminaemia flag dichotomised at the same clinical threshold.'
+  from: bullet
+example_models: Claret_2014_DCR_OS_nsclc.R
+notes: Derive from a continuous albumin column with `ALB_LT35 = as.integer(ALB < 35)`
+  when `ALB` is in canonical SI g/L, or `as.integer(ALB_gdL < 3.5)` when the source
+  column is in US-convention g/dL. Register both `ALB` and `ALB_LT35` in a dataset
+  when downstream users may want either form; a model file should declare only the
+  one its published coefficient is defined on. 3.5 g/dL is the conventional clinical-chemistry
+  lower limit of normal for serum albumin and is the threshold used across the oncology-prognosis
+  literature, so this canonical is expected to be reused rather than re-thresholded;
+  a paper dichotomising at a different cut-point should register a sibling (`ALB_LT30`,
+  `ALB_LT40`) following the `AGE_GE70` / `AGE_GT65` and `MET_GE3` / `MET_GE4` precedent
+  for co-existing thresholds on one underlying continuous variable.
+gloss: canonical for serum albumin below 35 g/L (3.5 g/dL) indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

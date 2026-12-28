@@ -1,0 +1,26 @@
+names:
+- TUMTP_MEL_ADJUVANT
+type: binary
+scope: general
+units: (binary)
+description: 1 = melanoma treated in the adjuvant setting (completely resected stage
+  III or IV disease, no measurable tumor), 0 = otherwise. A sub-level of melanoma
+  for analyses that split melanoma by treatment setting, with advanced (unresectable
+  or metastatic) melanoma as the usual reference.
+reference_category: '0 = advanced melanoma when every other `TUMTP_<type>` indicator
+  in the same model is also 0 (Du 2024: advanced melanoma, with `TUMTP_OTHER` as the
+  third level).'
+source_aliases:
+- alias: TTYPEFM
+  note: '`TTYPEFM` (Du 2024; factor with levels `MEL` (advanced, reference), `adjMEL`,
+    `others`) -- decompose into `TUMTP_MEL_ADJUVANT = as.integer(TTYPEFM == "adjMEL")`.
+    Du 2024 Table 1 calls the factor "Treatment setting", Figure 1 "Tumor Type".'
+  from: bullet
+example_models: Du_2024_nivolumab_ipilimumab_imae.R
+notes: 'Member of the `TUMTP_<type>` decomposition family. Do not combine with `TUMTP_MEL`
+  in one model as two independent indicators: `TUMTP_MEL_ADJUVANT = 1` implies melanoma,
+  so a model that also carries `TUMTP_MEL` must define which melanoma setting `TUMTP_MEL`
+  refers to. Adjuvant patients have no tumor burden, which is why the setting can
+  shift clearance-related and safety endpoints independently of the drug.'
+gloss: canonical for adjuvant (resected) melanoma tumor-type indicator
+section: Oncology

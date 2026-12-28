@@ -1,0 +1,584 @@
+---
+title: "Bevacizumab, CT-P16 biosimilar, EU-Avastin and US-Avastin (Kim 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bevacizumab, CT-P16 biosimilar, EU-Avastin and US-Avastin (Kim 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kim_2026_bevacizumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kim_2026_bevacizumab"))$description`
+* Article (open access): <https://doi.org/10.1007/s40259-026-00800-1>
+
+Kim 2026 pooled serum bevacizumab concentrations from two phase I studies in
+healthy adult males (CT-P16 1.1, NCT03247673, a three-arm comparison of CT-P16,
+EU-Avastin and US-Avastin; CT-P16 1.2, a two-arm study), each giving a single
+5 mg/kg IV dose with rich sampling, and from the phase III study CT-P16 3.1
+(NCT03676192) in patients with non-squamous non-small cell lung cancer (NSCLC),
+who received 15 mg/kg every 3 weeks with paclitaxel and carboplatin and then as
+maintenance, with pre-dose trough sampling. One two-compartment model with
+linear elimination was fitted in NONMEM 7.4 (FOCE-I). Drug product was tested
+as a covariate and was not retained.
+
+# Population
+
+The final analysis included 834 subjects (Table 1): 187 healthy males from the
+phase I studies and 649 NSCLC patients (64% female) from phase III, giving
+about 50% female overall. Median age was 50 years (range 19-82); median body
+weight 70 kg (Table 1 range 35-131 kg) and median baseline serum albumin
+42.3 g/L (the covariate reference values in the Table 2 footnote). The cohort
+was 60% White and 35% Asian (all phase I subjects were Asian). A total of
+8058 serum concentrations were analysed. The same information is available as
+`readModelDb("Kim_2026_bevacizumab")$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` | CL = 6.43 mL/h (0.00643 L/h), healthy female, 70.9 kg | Table 2; Eq. 5 |
+| `lvc` | V1 = 1870 mL (1.870 L), healthy female, albumin 42.3 g/L | Table 2; Eq. 6 |
+| `lvp` | V2 = 2160 mL | Table 2 |
+| `lq` | Q = 27.4 mL/h | Table 2 |
+| `e_wt_cl` | 0.369, power on (WT/70.9) | Table 2; Eq. 5 |
+| `e_alb_vc` | 0.078, power on (ALBU/42.3) | Table 2; Eq. 6 |
+| `e_male_cl` | 0.308, exp(theta x SEX), SEX = 1 male | Table 2; Eq. 5 |
+| `e_male_vc` | 0.553, exp(theta x SEX) | Table 2; Eq. 6 |
+| `e_cancer_cl` | 0.226, exp(theta x LC), LC = 1 NSCLC | Table 2; Eq. 5 |
+| `e_cancer_vc` | 0.632, exp(theta x LC) | Table 2; Eq. 6 |
+| `etalcl`, `etalvc`, `etalvp` | omega^2 0.102, 0.0828, 0.0805; covariances 0.0795 (CL-V1), 0.0677 (CL-V2), 0.0727 (V1-V2) | Table 2; OMEGA BLOCK(3) per Table S3 footnote c |
+| `propSd`, `addSd` | combined error; values not reported (held at 0 here) | Methods "PopPK Model Development" |
+| Two-compartment ODEs, K10 = CL/V1, K12 = Q/V1, K21 = Q/V2 | -- | Eqs. 3-4 |
+| Reference weight 70.9 kg, albumin 42.3 g/L | analysis-population medians | Table 2 footnote |
+
+# Typical-value checks
+
+The Results give the CL of a typical 71-kg male NSCLC patient as about
+11.0 mL/h. That is a closed-form calculation from Eq. 5, so a tight bound is
+used. The same sentence gives V1 for that patient as "approximately 3.27 L";
+Eq. 6 with the Table 2 values gives 1.870 L x exp(0.553 + 0.632) = 6.12 L.
+3.27 is the value of the multiplier exp(0.553 + 0.632) itself, so the sentence
+appears to have omitted the 1.87 L typical value; Supplementary Table S2 repeats
+the 3.27 L figure. The model follows Eq. 6 and Table 2, and the stochastic
+replication of Supplementary Table S4 below confirms that choice.
+
+```{r typical}
+mod <- readModelDb("Kim_2026_bevacizumab")
+typ <- rxode2::zeroRe(mod)
+
+typ_ev <- data.frame(
+  id = 1:4,
+  time = 0,
+  evid = 0,
+  amt = 0,
+  cmt = "central",
+  WT = 71,
+  ALB = 42.3,
+  SEXF = c(1, 0, 0, 1),
+  DIS_CANCER = c(0, 0, 1, 1)
+)
+# zeroRe() removes all IIV, so the four rows are four typical subjects; the
+# "multi-subject simulation without 'omega'" warning is expected here.
+typ_out <- suppressWarnings(rxode2::rxSolve(
+  typ,
+  typ_ev,
+  keep = c("SEXF", "DIS_CANCER"),
+  returnType = "data.frame"
+))
+typ_tab <- typ_out |>
+  dplyr::transmute(
+    sex = ifelse(SEXF == 1, "female", "male"),
+    group = ifelse(DIS_CANCER == 1, "NSCLC", "healthy"),
+    cl_mlh = cl * 1000,
+    vc,
+    thalf_beta_day = log(2) /
+      (0.5 * ((kel + k12 + k21) - sqrt((kel + k12 + k21)^2 - 4 * kel * k21))) /
+      24
+  )
+typ_tab |>
+  dplyr::rename(
+    "Sex" = sex,
+    "Population" = group,
+    "CL (mL/h)" = cl_mlh,
+    "V1 (L)" = vc,
+    "Terminal t1/2 (day)" = thalf_beta_day
+  ) |>
+  knitr::kable(digits = 2)
+
+male_nsclc <- typ_tab[typ_tab$sex == "male" & typ_tab$group == "NSCLC", ]
+stopifnot(
+  nrow(male_nsclc) == 1,
+  # Results: 'model-derived CL was approximately 11.0 mL/h' for a 71-kg male NSCLC patient
+  abs(male_nsclc$cl_mlh - 11.0) < 0.05,
+  # Eq. 6 evaluated with Table 2 values
+  abs(male_nsclc$vc - 1.870 * exp(0.553 + 0.632)) < 1e-6
+)
+```
+
+# Replicating Figures 4 and 5: cumulative AUC by sex and body weight
+
+Figures 4 and 5 plot a simulated "AUC" in ug x day/mL for typical NSCLC
+patients (no IIV) on 15 mg/kg every 3 weeks for seven cycles. The axis label
+reads AUC0-24, but the plotted magnitudes (about 31,000 ug x day/mL for a
+70-kg female) are the cumulative AUC from the first dose to the end of the
+seventh cycle (day 147); an AUC over one 24-h or 21-day interval is roughly
+200 or 5,400 ug x day/mL. Figure 5 shows two lines of typical subjects (female
+above, male below) at 5-kg steps from 40 to 110 kg; the values below were
+digitised by the maintainers from Figure 5 at 40, 70 and 110 kg.
+
+```{r fig5}
+tau <- 21 * 24
+n_cycles <- 7
+dose_times <- (seq_len(n_cycles) - 1) * tau
+t_end <- n_cycles * tau
+inf_dur <- 1.5
+
+fig5_cov <- expand.grid(WT = c(40, 55, 70, 85, 100, 110), SEXF = c(1, 0)) |>
+  dplyr::mutate(id = dplyr::row_number(), ALB = 42.3, DIS_CANCER = 1)
+fig5_dose <- fig5_cov |>
+  dplyr::cross_join(data.frame(time = dose_times)) |>
+  dplyr::mutate(amt = 15 * WT, rate = amt / inf_dur, evid = 1, cmt = "central")
+fig5_obs <- fig5_cov |>
+  dplyr::cross_join(data.frame(time = sort(unique(c(
+    seq(0, t_end, by = 2),
+    dose_times + inf_dur
+  ))))) |>
+  dplyr::mutate(amt = 0, rate = 0, evid = 0, cmt = "central")
+fig5_ev <- dplyr::bind_rows(fig5_dose, fig5_obs) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+fig5_sim <- suppressWarnings(rxode2::rxSolve(
+  typ,
+  fig5_ev,
+  keep = c("WT", "SEXF"),
+  returnType = "data.frame"
+)) |>
+  dplyr::mutate(treatment = ifelse(SEXF == 1, "Female", "Male"))
+
+fig5_conc <- fig5_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, treatment, WT, time, Cc)
+fig5_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(fig5_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(
+    dplyr::select(fig5_dose, id, time, amt) |>
+      dplyr::left_join(dplyr::distinct(fig5_conc, id, treatment), by = "id"),
+    amt ~ time | treatment + id
+  ),
+  intervals = data.frame(start = 0, end = t_end, auclast = TRUE)
+))
+fig5_auc <- as.data.frame(fig5_nca$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::left_join(dplyr::distinct(fig5_conc, id, WT), by = "id") |>
+  # h x mg/L -> day x ug/mL
+  dplyr::mutate(auc_day = PPORRES / 24)
+
+ggplot(fig5_auc, aes(WT, auc_day, colour = treatment)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    x = "Body weight (kg)",
+    y = "Cumulative AUC, day 0-147 (ug x day/mL)",
+    colour = NULL,
+    caption = "Replicates Figure 5 of Kim 2026 (typical NSCLC patients, albumin 42.3 g/L)."
+  ) +
+  theme_bw()
+
+fig5_digitised <- data.frame(
+  treatment = rep(c("Female", "Male"), each = 3),
+  WT = rep(c(40, 70, 110), 2),
+  published = c(21000, 30900, 45200, 15500, 22800, 32900)
+)
+fig5_cmp <- fig5_auc |>
+  dplyr::select(treatment, WT, simulated = auc_day) |>
+  dplyr::inner_join(fig5_digitised, by = c("treatment", "WT")) |>
+  dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
+fig5_cmp |>
+  dplyr::rename(
+    "Sex" = treatment,
+    "Weight (kg)" = WT,
+    "Simulated (ug x day/mL)" = simulated,
+    "Figure 5 (ug x day/mL)" = published,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  nrow(fig5_cmp) == 6,
+  abs(median(fig5_cmp$pct_diff)) < 5,
+  max(abs(fig5_cmp$pct_diff)) < 10
+)
+```
+
+These are typical-value (deterministic) solves, so the bound reflects only the
+figure-reading error. The model reproduces Figure 5 to within 0.3% at 110 kg,
+2-5% at 40 kg and 4-6% at 70 kg, where the published points bend
+slightly upward instead of following the concave (WT/70.9)^0.631 shape that a
+dose proportional to weight and a CL exponent of 0.369 imply. The female/male
+ratio, exp(0.308) = 1.36, matches the figure at every weight. The Figure 4 box
+plots (medians about 32,400 and 23,900 ug x day/mL for females and males) agree
+with the 70-kg values above.
+
+# Virtual phase III cohort
+
+The phase III covariate distribution is approximated from Table 1: weight
+log-normal around 70 kg truncated to 35-131 kg, baseline albumin normal around
+42 g/L (SD 5) truncated to 18-56 g/L, 64% female, all with NSCLC. The joint
+distributions were not published, so the covariates are drawn independently.
+One cohort of 200 patients is reused for each of the three IIV scenarios of
+Supplementary Table S4.
+
+```{r cohort}
+set.seed(20260802)
+n_pt <- 200
+cohort <- data.frame(id = seq_len(n_pt)) |>
+  dplyr::mutate(
+    WT = pmin(pmax(exp(rnorm(n_pt, log(70), 0.2)), 35), 131),
+    ALB = pmin(pmax(rnorm(n_pt, 42, 5), 18), 56),
+    SEXF = rbinom(n_pt, 1, 0.64),
+    DIS_CANCER = 1
+  )
+```
+
+# Replicating Supplementary Table S4: Cmin,ss with IIV
+
+Supplementary Table S4 simulates the 649 phase III covariate profiles (200
+replicates each) on 15 mg/kg every 3 weeks for seven cycles and reports the
+distribution of the trough after the seventh cycle (the pre-dose level at the
+start of cycle 8) under the final OMEGA and with OMEGA inflated 1.5- and
+2.0-fold. Each scenario here uses the same 200 patients and the same random
+seed, so the inflated scenarios scale the same standard-normal draws. The
+first infusion runs over 90 min, the second over 60 min and later ones over
+30 min, as in the bevacizumab label; Kim 2026 does not state the durations.
+
+```{r tables4}
+inf_sched <- c(1.5, 1, rep(0.5, n_cycles - 2))
+s4_dose <- cohort |>
+  dplyr::cross_join(data.frame(cycle = seq_len(n_cycles))) |>
+  dplyr::mutate(
+    time = dose_times[cycle],
+    amt = 15 * WT,
+    rate = amt / inf_sched[cycle],
+    evid = 1,
+    cmt = "central"
+  )
+s4_obs_times <- sort(unique(c(
+  0,
+  seq(0, tau, by = 6),
+  dose_times[n_cycles] + c(0, 0.5, seq(1, tau, by = 6), tau)
+)))
+s4_obs <- cohort |>
+  dplyr::cross_join(data.frame(time = s4_obs_times)) |>
+  dplyr::mutate(amt = 0, rate = 0, evid = 0, cmt = "central")
+s4_ev <- dplyr::bind_rows(
+  dplyr::select(s4_dose, id, time, amt, rate, evid, cmt, WT, ALB, SEXF, DIS_CANCER),
+  dplyr::select(s4_obs, id, time, amt, rate, evid, cmt, WT, ALB, SEXF, DIS_CANCER)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+omega_ref <- rxode2::rxode2(mod)$omega
+scenarios <- c("Reference IIV" = 1, "IIV x1.5" = 1.5, "IIV x2.0" = 2)
+s4_sim <- dplyr::bind_rows(lapply(names(scenarios), function(sc) {
+  rxode2::rxSetSeed(20260802)
+  rxode2::rxSolve(
+    mod,
+    s4_ev,
+    omega = omega_ref * scenarios[[sc]],
+    keep = "SEXF",
+    returnType = "data.frame"
+  ) |>
+    dplyr::mutate(scenario = sc)
+}))
+
+cmin_ss <- s4_sim |>
+  dplyr::filter(time == t_end) |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(
+    median = median(Cc),
+    p05 = quantile(Cc, 0.05),
+    pct_below = 100 * mean(Cc < 89.1),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    data.frame(
+      scenario = names(scenarios),
+      pub_median = c(151.8, 151.2, 150.6),
+      pub_p05 = c(77.4, 68.2, 61.0),
+      pub_pct_below = c(9.5, 13.6, 16.8)
+    ),
+    by = "scenario"
+  ) |>
+  dplyr::arrange(match(scenario, names(scenarios)))
+cmin_ss |>
+  dplyr::rename(
+    "IIV scenario" = scenario,
+    "Median (ug/mL)" = median,
+    "Table S4 median" = pub_median,
+    "5th percentile (ug/mL)" = p05,
+    "Table S4 5th pct" = pub_p05,
+    "Below 89.1 ug/mL (%)" = pct_below,
+    "Table S4 below (%)" = pub_pct_below
+  ) |>
+  knitr::kable(digits = 1)
+
+stopifnot(
+  nrow(cmin_ss) == 3,
+  # Structural check on cohort medians: a mis-transcribed CL, V1 or covariate
+  # effect moves the median trough by tens of percent.
+  all(abs(cmin_ss$median - cmin_ss$pub_median) / cmin_ss$pub_median < 0.10)
+)
+```
+
+The simulated median troughs agree with Supplementary Table S4 within a few
+percent in all three scenarios. The 5th percentiles and the share of patients
+below the 89.1 ug/mL exposure-response reference move in the same direction as
+the published values as the IIV is inflated, with a somewhat narrower lower
+tail (5th percentiles about 10-15% higher, a few percentage points fewer
+patients below the reference). Those tail statistics come from 200 virtual
+patients with independently drawn covariates rather than the 649 observed
+covariate profiles x 200 replicates, so they are reported, not asserted.
+
+```{r vpc}
+s4_sim |>
+  dplyr::filter(scenario == "Reference IIV", time != 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    q05 = quantile(Cc, 0.05),
+    q50 = median(Cc),
+    q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / 24, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2) +
+  geom_point(size = 0.6) +
+  geom_hline(yintercept = 89.1, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)",
+    y = "Bevacizumab concentration (ug/mL)",
+    caption = paste(
+      "Cycle 1 and cycle 7 of 15 mg/kg every 3 weeks, phase III-like cohort;",
+      "median and 90% interval. Dashed line: 89.1 ug/mL reference."
+    )
+  ) +
+  theme_bw()
+```
+
+# Figure 3: typical Cmin,ss by sex, weight and albumin
+
+Figure 3 shows the typical (no IIV) steady-state trough after seven cycles in
+NSCLC patients by sex, weight bin and albumin group (at most 30 g/L vs above
+30 g/L). The digitised bar heights for the albumin > 30 g/L group are compared
+below with typical patients at the bin midpoints (45 kg for "< 50" and 85 kg
+for ">= 80") and albumin 40 g/L.
+
+```{r fig3}
+fig3_cov <- expand.grid(WT = c(45, 55, 65, 75, 85), SEXF = c(1, 0)) |>
+  dplyr::mutate(id = dplyr::row_number(), ALB = 40, DIS_CANCER = 1)
+fig3_ev <- dplyr::bind_rows(
+  fig3_cov |>
+    dplyr::cross_join(data.frame(time = dose_times)) |>
+    dplyr::mutate(amt = 15 * WT, rate = amt / inf_dur, evid = 1, cmt = "central"),
+  fig3_cov |>
+    dplyr::mutate(time = t_end, amt = 0, rate = 0, evid = 0, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+fig3_sim <- suppressWarnings(rxode2::rxSolve(
+  typ,
+  fig3_ev,
+  keep = c("WT", "SEXF"),
+  returnType = "data.frame"
+)) |>
+  dplyr::filter(time == t_end) |>
+  dplyr::mutate(sex = ifelse(SEXF == 1, "Female", "Male"))
+
+fig3_cmp <- fig3_sim |>
+  dplyr::select(sex, WT, simulated = Cc) |>
+  dplyr::inner_join(
+    data.frame(
+      sex = rep(c("Female", "Male"), each = 5),
+      WT = rep(c(45, 55, 65, 75, 85), 2),
+      published = c(166, 192, 211, 229, 264, 123, 142, 156, 170, 195)
+    ),
+    by = c("sex", "WT")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (simulated - published) / published)
+fig3_cmp |>
+  dplyr::rename(
+    "Sex" = sex,
+    "Weight (kg)" = WT,
+    "Simulated Cmin,ss (ug/mL)" = simulated,
+    "Figure 3 (ug/mL)" = published,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+The model gives typical troughs about 16-29% below the Figure 3 bars, and a
+shallower rise with weight. This could not be reconciled with the paper's own
+numbers: the same equations reproduce Figures 4-5 and the median troughs of
+Supplementary Table S4 (151.8 ug/mL for the phase III covariate mix, whereas
+Figure 3 puts every typical female subgroup above 160 ug/mL). The Figure 3
+values therefore appear to come from a different simulation set-up than the one
+described, and no parameter was changed to match them. The direction of every
+effect agrees: troughs rise with weight, are about 1.35-fold higher in females,
+and barely differ between the albumin groups.
+
+# PKNCA: single 5 mg/kg dose in healthy males (phase I)
+
+The phase I design is reproduced with 200 healthy adult males (weight
+log-normal around 72 kg truncated to 52-95 kg, albumin 46 g/L) receiving one
+5 mg/kg infusion over 90 min and sampled at the 17 protocol times to 2352 h
+(Table 1 footnote d) plus a denser early grid. Kim 2026 does not report NCA
+results, so the NCA summary is a check of internal consistency: AUC0-inf should
+equal dose / CL.
+
+```{r pknca}
+set.seed(20170814)
+n_hv <- 200
+hv <- data.frame(id = seq_len(n_hv)) |>
+  dplyr::mutate(
+    WT = pmin(pmax(exp(rnorm(n_hv, log(72), 0.12)), 52), 95),
+    ALB = 46,
+    SEXF = 0,
+    DIS_CANCER = 0,
+    treatment = "Healthy male, 5 mg/kg single dose"
+  )
+hv_dose <- hv |>
+  dplyr::mutate(time = 0, amt = 5 * WT, rate = amt / 1.5, evid = 1, cmt = "central")
+protocol_h <- c(0, 1.5, 2.5, 5.5, 9.5, 13.5, 25.5, 49.5, 73.5, 168, 336, 672, 1008, 1344, 1680, 2016, 2352)
+hv_obs <- hv |>
+  dplyr::cross_join(data.frame(time = sort(unique(c(protocol_h, seq(0, 48, by = 3)))))) |>
+  dplyr::mutate(amt = 0, rate = 0, evid = 0, cmt = "central")
+hv_ev <- dplyr::bind_rows(
+  dplyr::select(hv_dose, id, time, amt, rate, evid, cmt, WT, ALB, SEXF, DIS_CANCER),
+  dplyr::select(hv_obs, id, time, amt, rate, evid, cmt, WT, ALB, SEXF, DIS_CANCER)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+rxode2::rxSetSeed(20170814)
+hv_sim <- rxode2::rxSolve(mod, hv_ev, returnType = "data.frame") |>
+  dplyr::left_join(dplyr::select(hv, id, treatment), by = "id")
+
+hv_conc <- hv_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, treatment, time, Cc)
+hv_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(hv_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dplyr::select(hv_dose, id, treatment, time, amt), amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = 0,
+    end = Inf,
+    cmax = TRUE,
+    tmax = TRUE,
+    aucinf.obs = TRUE,
+    half.life = TRUE
+  )
+))
+hv_res <- as.data.frame(hv_nca$result)
+hv_res |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(
+    median = median(PPORRES),
+    p05 = quantile(PPORRES, 0.05),
+    p95 = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "NCA parameter" = PPTESTCD,
+    "Median" = median,
+    "5th percentile" = p05,
+    "95th percentile" = p95
+  ) |>
+  knitr::kable(digits = 1)
+
+# AUC0-inf against the exact dose / CL of each subject
+auc_chk <- hv_res |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(
+    hv_sim |> dplyr::filter(time == 0) |> dplyr::distinct(id, cl),
+    by = "id"
+  ) |>
+  dplyr::left_join(dplyr::select(hv_dose, id, amt), by = "id") |>
+  dplyr::mutate(pct_diff = 100 * (PPORRES - amt / cl) / (amt / cl))
+stopifnot(
+  nrow(auc_chk) == n_hv,
+  !anyNA(auc_chk$pct_diff),
+  abs(median(auc_chk$pct_diff)) < 3,
+  quantile(abs(auc_chk$pct_diff), 0.9) < 6
+)
+```
+
+Median Cmax is about 105 ug/mL at the end of the infusion and the median
+terminal half-life about 460 h (19 days). AUC0-inf from NCA matches dose / CL within a few
+percent; the residual difference is the log-linear extrapolation of the last
+interval (1680-2352 h) and the trapezoidal error over the sparse late grid.
+
+```{r hv-profile}
+hv_sim |>
+  # drop the zero pre-dose record, which has no place on a log axis
+  dplyr::filter(time != 0) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    q05 = quantile(Cc, 0.05),
+    q50 = median(Cc),
+    q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (h)",
+    y = "Bevacizumab concentration (ug/mL)",
+    caption = "Single 5 mg/kg dose in healthy males; median and 90% interval (compare Figure 2)."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Residual error not reported.** The Methods describe a combined additive plus
+  proportional error with the additive part held at 10% of the lower limit of
+  quantification, but neither the proportional estimate nor the LLOQ is given
+  in the article or the supplement. Both `propSd` and `addSd` are therefore held
+  at 0, so `rxSolve()` returns individual predictions without residual noise.
+  Supply values with `ini()` if residual variability is needed.
+* **V1 for the typical male NSCLC patient.** The Results and Supplementary
+  Table S2 quote about 3.27 L, but Eq. 6 with the Table 2 estimates gives
+  6.12 L; 3.27 is the multiplier exp(0.553 + 0.632) alone. The model follows
+  Eq. 6 and Table 2, which reproduce Supplementary Table S4 and Figures 4-5.
+* **Albumin effect size.** Supplementary Table S2 describes the albumin effect
+  on V1 as "+8% per g/L"; with the Eq. 6 power form and exponent 0.078 the
+  effect is about 0.2% per g/L near 42.3 g/L. The model uses Eq. 6.
+* **Figure 3** could not be reproduced (typical troughs 16-29% lower than the
+  bars, see above); Figures 4-5 and Table S4 were reproduced.
+* **IIV.** The Methods mention IIV on CL, V1, V2 and Q, but Table 2 and the
+  Table S3 footnote ("full OMEGA BLOCK(3)") give a 3 x 3 block on CL, V1 and V2
+  only; Q has no IIV. Table 2 labels the off-diagonal elements "omega^2"; they
+  are covariances (implied correlations 0.87, 0.75 and 0.89), and the matrix is
+  positive definite.
+* **Covariate coding.** SEX (1 = male) is expressed through the canonical `SEXF`
+  as male = 1 - SEXF, keeping the paper's female reference. LC (1 = NSCLC) is the
+  canonical `DIS_CANCER`; it is fully confounded with study phase, which the
+  authors note.
+* **Infusion durations** are not given in the article; 90 min is used for the
+  phase I dose and the Figure 3-5 replications, and 90/60/30 min for the
+  Table S4 replication.
+* **Virtual cohorts.** Covariates were drawn independently from the Table 1
+  medians and ranges because joint distributions were not published. Figure 3
+  and Figure 5 values were read by eye from the published figures.
+* No erratum to Kim 2026 was found (checked 2026-12-23).

@@ -1,0 +1,17 @@
+names:
+- CONC_ERAVACYCLINE_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Static (time-invariant) eravacycline concentration in the growth medium
+  of an in-vitro concentration-effect experiment, supplied as an exogenous covariate.
+  Applied experimental concentration in the in-vitro matrix; distinct from `Cc` and
+  from the hollow-fiber exposure index `AUC_ERAVACYCLINE`.
+example_models: Singh_2026_eravacycline_static.R
+notes: 'Reference: set to 0 for drug-free controls. Member of the in-vitro applied-drug-concentration
+  `CONC_<DRUG>_MGL` family. Unlike the `CONC_AMIKACIN_MGL` founding models, the founding
+  model uses the absolute concentration directly, because the source fitted and printed
+  its EC50 in mg/L rather than as a multiple of the MIC.'
+gloss: canonical for static in-vitro eravacycline concentration driving an antibacterial
+  PD model
+section: Drug exposure metrics

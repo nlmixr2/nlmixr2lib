@@ -1,0 +1,32 @@
+names:
+- HEPIMP_MOD
+type: binary
+scope: general
+units: (binary)
+description: '1 = moderate hepatic impairment, 0 = normal hepatic function or any
+  other (non-moderate) category. The classification scheme that defines "moderate"
+  is paper-specific and must be documented in per-model `covariateData[[HEPIMP_MOD]]$notes`.
+  Two schemes are commonly encountered:'
+reference_category: '0 (any non-moderate category: normal, mild, or severe; the model
+  typically uses HEPIMP_MOD alongside HEPIMP_MILD and/or HEPIMP_SEV to partition the
+  non-moderate pool further).'
+source_aliases:
+- alias: HEP2
+  note: '`HEP2` -- used in `Desai_2016_isavuconazole.R` (paper''s liver-function index
+    HEP2 for moderate Child-Pugh B; same orientation as the canonical).'
+  from: bullet
+example_models:
+- Desai_2016_isavuconazole.R
+- Comisar_2025_rimegepant.R
+- Yun_2025_voriconazole.R
+notes: 'Use this column when a model dichotomizes moderate hepatic impairment as a
+  separate indicator from milder or more-severe categories. The classification scheme
+  (NCI ODWG vs Child-Pugh vs other) is paper-specific and must be documented per-model.
+  Companion to `HEPIMP_MILD` (mild only) and `HEPIMP_SEV` (severe only). Distinct
+  from `HEPIMP_MOD_OR_MISSING` (pools moderate cases with missing-data cases) and
+  `HEPIMP_MODSEV` (pools moderate with severe). Anticipated by the `HEPIMP_MILD` entry''s
+  Notes: "For models that test moderate or severe as separate categories, register
+  additional canonicals HEPIMP_MOD / HEPIMP_SEV rather than overloading this entry."
+  HEPIMP_SEV was registered separately; HEPIMP_MOD completes the parallel.'
+gloss: canonical for moderate hepatic impairment indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

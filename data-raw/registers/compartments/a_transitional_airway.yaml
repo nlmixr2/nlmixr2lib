@@ -1,0 +1,13 @@
+names:
+- a_transitional_airway
+role: Perfused submucosal tissue of the transitional (bronchiolar) airways, between
+  the conducting airways and the alveolar region. Flow-limited against arterial blood
+  on its own fractional blood flow `fq_transitional_airway`.
+source_aliases:
+- alias: ATAS
+  note: '`ATAS` / `CVTAS` -- Salehi 2025 and Rostami 2022 nicotine PBPK MCSim listings.'
+  from: bullet
+example_models: Salehi_2025_nicotine_pbpk.R
+notes: Volume is `SATA * WTTA`. Paired with `a_conducting_airway`.
+gloss: canonical PBPK transitional-airway submucosa compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)
