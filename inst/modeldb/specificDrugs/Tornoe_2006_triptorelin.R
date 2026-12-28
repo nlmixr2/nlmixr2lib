@@ -28,6 +28,13 @@ Tornoe_2006_triptorelin <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   paper_specific_compartments <- c("feedback", "lhpool", "lh", "testosterone")
+  paper_specific_parameters <- c(
+    "lkappa",
+    "lkef",
+    "llambda",
+    "logitfburst"
+  )
+
   paper_specific_etas <- c(
     "etalksc1",
     "etalksc2",
@@ -109,7 +116,7 @@ Tornoe_2006_triptorelin <- function() {
     logitfburst <- 0.4263      ; label("Logit-transformed burst fraction Fr (unitless)")             # Table 3: Fr = 0.605 (RSE 2.08%)
     ltrel   <- log(1.77)   ; label("Duration of zero-order burst infusion t (h)")                    # Table 3: t = 1.77 h (RSE 4.45%)
 
-    base_trip <- fixed(0.0107) ; label("Triptorelin baseline plasma concentration (ng/mL)")          # Table 3: Base = 0.0107 (RSE 5.02%); used as additive offset on Cc
+    rbase_trip <- fixed(0.0107) ; label("Triptorelin baseline plasma concentration (ng/mL)")          # Table 3: Base = 0.0107 (RSE 5.02%); used as additive offset on Cc
 
     # ----------------------------------------------------------------
     # HPG-axis PD -- Table 4. Triptorelin-study-specific values are
@@ -271,7 +278,7 @@ Tornoe_2006_triptorelin <- function() {
     # Cc = triptorelin plasma concentration with additive baseline
     # offset Base; LH and Te are paper-named outputs.
     # ----------------------------------------------------------------
-    Cc <- cp_trip + base_trip
+    Cc <- cp_trip + rbase_trip
     LH <- lh
     Te <- testosterone
 

@@ -1,0 +1,15 @@
+names:
+- esrcfb
+role: 'Percent reduction from baseline in the erythrocyte sedimentation rate (ESR,
+  mm/h), an acute-phase inflammation endpoint. **Sign convention: POSITIVE for improvement**
+  (a lower ESR). Algebraic output in the founding model (no ODE state).'
+source_aliases:
+- alias: ESR
+  note: '`ESR` (% change from baseline) -- Breedveld 2018 Tables 4 and 5.'
+  from: bullet
+example_models: Breedveld_2018_etanercept_esr.R
+notes: Named under the `<state>cfb` convention. A model of the absolute ESR (mm/h)
+  should register an `esr` state rather than overload this name.
+gloss: canonical percent reduction from baseline in erythrocyte sedimentation rate
+  output
+section: Rheumatoid-arthritis joint-count and inflammatory-marker percent-change outputs

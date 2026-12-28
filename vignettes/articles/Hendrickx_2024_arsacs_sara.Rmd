@@ -1,0 +1,380 @@
+---
+title: "ARSACS SARA disease progression (Hendrickx 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{ARSACS SARA disease progression (Hendrickx 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hendrickx_2024_arsacs_sara"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hendrickx_2024_arsacs_sara"))$description`
+* Article: <https://doi.org/10.1208/s12248-024-00925-7>
+* Correction: <https://doi.org/10.1208/s12248-024-00932-8>
+* Model code and simulated data (saemix): <https://doi.org/10.5281/zenodo.10958731>
+
+# Population
+
+The model was fitted to 173 patients with autosomal-recessive spastic ataxia
+of Charlevoix-Saguenay (ARSACS) enrolled in the prospective, real-world
+Autosomal Recessive Cerebellar Ataxia (ARCA) registry between 2013 and 2022
+at more than 30 centres in 15 countries. The data set held 349 SARA total
+scores (range 3 to 40 points, median 20.5); 81 patients had one visit, 44 had
+two and 48 had more than two, over 0 to 6 years of follow-up. The median time
+since onset of symptoms (TSO) at inclusion was 35 years (Q1-Q3 24-48).
+Table I of the paper gives the covariates at inclusion: 92 women (52%); age
+at onset median 2 years (range 0-40), with 82% at 0-4 years, 10% at 5-14
+years and 8% at 15 years or more; body mass index median 24.4 kg/m^2;
+Inventory of Non-Ataxia Signs median 7; 82% with a loss-of-function SACS
+genotype among those genotyped.
+
+The same information is available programmatically via
+`readModelDb("Hendrickx_2024_arsacs_sara")()$population`.
+
+# Source trace
+
+The model is a four-parameter logistic function of TSO (Eq. 3 of the paper):
+
+$$
+f(t) = S_{max} + (S_0 - S_{max}) \times
+\frac{1}{1 + \frac{e^{k t} - 1}{e^{k T_{50}} - 1}}
+$$
+
+so that $f(0) = S_0$ and $f(T_{50}) = (S_0 + S_{max})/2$. Each individual
+parameter is $\psi_i = \mu_\psi \exp(Cov \cdot \beta_{Cov,\psi} + \eta_{\psi,i})$
+(Eq. 2 and the Table II footnote), and the observation is
+$y_{ij} = f(t_{ij}, \psi_i) + \sigma \epsilon_{ij}$ (Eq. 1, additive error).
+
+| Equation / parameter | Value | Source location |
+|----------------------|------:|-----------------|
+| `lrbase` ($\mu_{S_0}$, women) | log(8.1) | Table II, with covariates |
+| `lrmax_sara` ($\mu_{S_{max}}$, women) | log(34.3) | Table II, with covariates |
+| `lkprog` ($\mu_k$) | log(0.12 /year) | Table II, with covariates |
+| `lt50max` ($\mu_{T_{50}}$, onset before 15 years) | log(38.1 years) | Table II, with covariates |
+| `e_male_rbase` ($\beta_{men,S_0}$) | -0.28 | Table II |
+| `e_male_rmax_sara` ($\beta_{men,S_{max}}$) | 0.08 | Table II |
+| `e_age_onset_ge15_t50max` ($\beta_{AOO>15,T_{50}}$) | -0.43 | Table II |
+| `etalrbase` ($\omega_{S_0}^2$) | 0.19^2 = 0.0361 | Table II (SD 0.19) |
+| `etalkprog` ($\omega_k^2$) | 0.58^2 = 0.3364 | Table II (SD 0.58) |
+| `etalt50max` ($\omega_{T_{50}}^2$) | 0.16^2 = 0.0256 | Table II (SD 0.16) |
+| `addSd` ($\sigma$) | 1.86 points | Table II |
+| Four-parameter logistic | -- | Eq. 3, page 3; Zenodo `growth.log_param` |
+| Log-normal parameters with exponential covariate effects | -- | Eq. 2; Table II footnote; Zenodo `transform.par = c(1,1,1,1)` |
+| No random effect on $S_{max}$; diagonal $\Omega$ | -- | Table II (no $\omega_{S_{max}}$); Results ("we did not find significant correlations"); Discussion ("We could not identify individual variability for $S_{max}$") |
+| Additive residual error | -- | Results, Model Selection; Zenodo `error.model = "constant"` |
+| Sex coding (0 = women, reference) | -- | Results ("women (class of reference in the modelling)"); Zenodo data column `SEX` |
+| Late-onset threshold (age at onset >= 15 years) | -- | Results ("reference class: AOO < 15"); Zenodo `AOO_15_ = between(ONSET, 15, 100)`; final covariate matrix `cov_matrix_model.RData` (SEX on S0 and Smax, AOO_15_ on T50) |
+
+# Errata
+
+A correction was published (AAPS J 2024;26(4):62). The PDF used for this
+extraction is the corrected version of record ("corrected publication 2024"
+on page 1), so any change it made is already reflected here. Checked
+2026-12-23.
+
+# Typical-value trajectories by covariate group
+
+The four covariate groups of the paper's Figure 4 are women or men crossed
+with age at onset before 15 years or at 15 years or more. `zeroRe()` removes
+the random effects and the residual error, so the output is the typical
+trajectory.
+
+```{r typical}
+mod <- readModelDb("Hendrickx_2024_arsacs_sara")
+mod_typ <- rxode2::zeroRe(mod)
+
+groups <- tibble::tribble(
+  ~group,                         ~SEXF, ~AGE_ONSET_GE15,
+  "Women, onset < 15 years",          1,              0,
+  "Women, onset >= 15 years",         1,              1,
+  "Men, onset < 15 years",            0,              0,
+  "Men, onset >= 15 years",           0,              1
+) |>
+  mutate(id = row_number())
+
+tso_grid <- seq(0, 70, by = 0.1)
+ev_typ <- tidyr::crossing(groups, time = tso_grid) |>
+  mutate(evid = 0L, amt = 0) |>
+  arrange(id, time)
+
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, keep = "group") |>
+  as.data.frame()
+
+ggplot(sim_typ, aes(time, sara, colour = group)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_continuous(limits = c(0, 40)) +
+  labs(
+    x = "Time since onset of symptoms (years)",
+    y = "SARA total score (points)",
+    colour = NULL,
+    title = "Typical SARA trajectories by covariate group",
+    caption = "Typical values (no random effects); compare with the medians of Figure 4."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Check against the closed form
+
+The packaged model is compared with Eq. 3 evaluated directly from the Table II
+values. Both sides use the same parameters, so the difference is numerical
+error only and a tight bound applies.
+
+```{r closed-form}
+eq3 <- function(t, s0, smax, k, t50) {
+  smax + (s0 - smax) / (1 + (exp(k * t) - 1) / (exp(k * t50) - 1))
+}
+typ_par <- groups |>
+  mutate(
+    s0 = 8.1 * exp(-0.28 * (1 - SEXF)),
+    smax = 34.3 * exp(0.08 * (1 - SEXF)),
+    k = 0.12,
+    t50 = 38.1 * exp(-0.43 * AGE_ONSET_GE15)
+  )
+
+chk <- sim_typ |>
+  left_join(typ_par |> select(group, s0, smax, k, t50), by = "group") |>
+  mutate(ref = eq3(time, s0, smax, k, t50))
+stopifnot(max(abs(chk$sara - chk$ref)) < 1e-6)
+
+landmarks <- typ_par |>
+  rowwise() |>
+  mutate(
+    `S0 (model)` = sim_typ$sara[sim_typ$group == group & sim_typ$time == 0],
+    `f(T50) (model)` = eq3(t50, s0, smax, k, t50),
+    `(S0 + Smax)/2` = (s0 + smax) / 2
+  ) |>
+  ungroup() |>
+  select(group, S0 = s0, Smax = smax, T50 = t50, `S0 (model)`, `f(T50) (model)`, `(S0 + Smax)/2`)
+stopifnot(
+  isTRUE(all.equal(landmarks$`S0 (model)`, landmarks$S0)),
+  isTRUE(all.equal(landmarks$`f(T50) (model)`, landmarks$`(S0 + Smax)/2`))
+)
+knitr::kable(landmarks, digits = 2,
+  caption = "Typical parameters by group; f(0) = S0 and f(T50) = (S0 + Smax)/2 as Eq. 3 requires.")
+```
+
+## Check against the values quoted in the text
+
+The paper states several quantities derived from the final model. The slope of
+the trajectory (points per year) is taken by finite difference of the
+packaged model's typical output.
+
+```{r text-checks}
+slope_at <- function(grp, t, h = 1e-3) {
+  p <- typ_par[typ_par$group == grp, ]
+  (eq3(t + h, p$s0, p$smax, p$k, p$t50) - eq3(t - h, p$s0, p$smax, p$k, p$t50)) / (2 * h)
+}
+# Packaged-model slopes from the simulated typical curves (0.1-year grid).
+sim_slope <- function(grp, t) {
+  d <- sim_typ[sim_typ$group == grp, ]
+  i <- which.min(abs(d$time - t))
+  (d$sara[i + 1] - d$sara[i - 1]) / (d$time[i + 1] - d$time[i - 1])
+}
+t50_late <- typ_par$t50[typ_par$group == "Women, onset >= 15 years"]
+t50_early <- typ_par$t50[typ_par$group == "Women, onset < 15 years"]
+max_slope <- function(grp) {
+  d <- sim_typ[sim_typ$group == grp, ]
+  max(diff(d$sara) / diff(d$time))
+}
+
+text_chk <- tibble::tribble(
+  ~quantity, ~paper, ~unit, ~model,
+  "S0 lower in men (%)", 25, 1,
+    100 * (1 - exp(-0.28)),
+  "Smax higher in men (%)", 8, 1,
+    100 * (exp(0.08) - 1),
+  "T50 lower with onset >= 15 years (%)", 35, 1,
+    100 * (1 - exp(-0.43)),
+  "Typical T50 with onset >= 15 years (years)", 24.8, 0.1,
+    t50_late,
+  "T50 difference, early minus late onset (years)", 13, 1,
+    t50_early - t50_late,
+  "Slope, women, late onset, TSO = 5 years (points/year)", 0.28, 0.01,
+    sim_slope("Women, onset >= 15 years", 5),
+  "Slope, women, late onset, TSO = T50 (points/year)", 0.82, 0.01,
+    sim_slope("Women, onset >= 15 years", t50_late),
+  "Slope, women, early onset, TSO = 5 years (points/year)", 0.05, 0.01,
+    sim_slope("Women, onset < 15 years", 5),
+  "Slope, women, early onset, TSO = T50 (points/year)", 0.75, 0.01,
+    sim_slope("Women, onset < 15 years", t50_early),
+  "Maximum slope over TSO 0-70 years, all groups (points/year)", 0.98, 0.01,
+    max(sapply(groups$group, max_slope)),
+  "Faster progression in men at every stage (%)", 18, 1,
+    100 * ((34.3 * exp(0.08) - 8.1 * exp(-0.28)) / (34.3 - 8.1) - 1)
+) |>
+  mutate(within_unit = abs(model - paper) <= unit)
+
+knitr::kable(text_chk, digits = 3,
+  caption = paste(
+    "Quantities stated in the Results and Discussion versus the packaged model;",
+    "'unit' is the last digit the paper reports."
+  ))
+
+# Each value must agree with the text to within one unit of the last digit the
+# paper prints, except the early-onset slope at T50 discussed below.
+gated <- text_chk |>
+  filter(quantity != "Slope, women, early onset, TSO = T50 (points/year)")
+stopifnot(all(gated$within_unit))
+```
+
+Every quantity agrees with the text to within the precision the paper prints
+except one: the Discussion gives 0.75 points/year as the slope at T50 for
+women with early onset, where Table II gives 0.794 (the maximum slope of
+that curve, $(S_{max} - S_0) k / 4 \cdot c/(c-1)$ with $c = e^{k T_{50}} - 1$,
+is also 0.79). The late-onset slopes in the same sentence (0.28 and 0.82)
+and the overall maximum of 0.98 points/year reproduce from the same Table II
+values, and the closed-form check above shows the packaged model is Eq. 3
+exactly, so the 0.75 is taken to be a rounding or arithmetic slip in the
+text; no parameter was changed to match it.
+
+## Base-model check of the structural form
+
+The Abstract describes the model without covariates: the progression rate
+"started slowly at 0.1 points per year peaking to a maximum of 0.8 points per
+year (at 36.8 years since onset of symptoms)". Setting the covariate effects
+to zero and the typical values to the Table II "without covariates" column
+reproduces this with the packaged structural model. The base model is not
+packaged; this only checks the function.
+
+```{r base-model}
+mod_base <- mod |>
+  rxode2::ini(
+    lrbase = log(6.9), lrmax_sara = log(35.8), lkprog = log(0.11),
+    lt50max = log(36.8), e_male_rbase = 0, e_male_rmax_sara = 0,
+    e_age_onset_ge15_t50max = 0
+  ) |>
+  rxode2::zeroRe()
+sim_base <- rxode2::rxSolve(
+  mod_base,
+  events = data.frame(id = 1L, time = tso_grid, evid = 0L, amt = 0, SEXF = 1, AGE_ONSET_GE15 = 0)
+) |>
+  as.data.frame()
+slope_base <- diff(sim_base$sara) / diff(sim_base$time)
+mid_t <- head(sim_base$time, -1) + diff(sim_base$time) / 2
+base_chk <- c(
+  initial_slope = slope_base[1],
+  peak_slope = max(slope_base),
+  slope_at_36.8 = slope_base[which.min(abs(mid_t - 36.8))]
+)
+print(round(base_chk, 3))
+stopifnot(
+  round(base_chk[["initial_slope"]], 1) == 0.1,
+  round(base_chk[["peak_slope"]], 1) == 0.8,
+  round(base_chk[["slope_at_36.8"]], 1) == 0.8
+)
+```
+
+# Prediction bands by covariate group (Figure 4)
+
+Figure 4 shows 90% prediction bands for each covariate group over TSO 0 to 70
+years, from random effects drawn from the population distribution, with the
+observed scores overlaid. The observations are not public, so only the bands
+are reproduced. The paper's bands describe individual trajectories, so they
+are summarised here from the individual prediction `sara`, without residual
+error.
+
+```{r fig4}
+rxode2::rxSetSeed(20261223)
+n_per_group <- 200
+tso_vpc <- seq(0, 70, by = 1)
+ev_vpc <- groups |>
+  select(group, SEXF, AGE_ONSET_GE15) |>
+  tidyr::crossing(rep = seq_len(n_per_group)) |>
+  mutate(id = row_number()) |>
+  tidyr::crossing(time = tso_vpc) |>
+  mutate(evid = 0L, amt = 0) |>
+  arrange(id, time)
+
+sim_vpc <- rxode2::rxSolve(mod, events = ev_vpc, keep = "group") |>
+  as.data.frame()
+
+bands <- sim_vpc |>
+  group_by(group, time) |>
+  summarise(
+    q05 = quantile(sara, 0.05),
+    q50 = median(sara),
+    q95 = quantile(sara, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(bands, aes(time)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = q50), colour = "steelblue4", linewidth = 0.8) +
+  facet_wrap(~group) +
+  scale_y_continuous(limits = c(0, 40)) +
+  labs(
+    x = "Time since onset of symptoms (years)",
+    y = "SARA total score (points)",
+    title = "Replicates Figure 4 of Hendrickx 2024 (bands only)",
+    caption = paste(n_per_group, "simulated patients per group; median and 5th-95th percentiles of individual predictions.")
+  ) +
+  theme_bw()
+```
+
+The bands match Figure 4 qualitatively: a narrow band at onset around 6 to 8
+points, the steepest rise near TSO 25 years for late onset and near 38 years
+for early onset, and convergence towards the 34 to 37 point plateau, with men
+plateauing slightly higher. Because the random effect on the score at onset
+is small (SD 0.19) and there is none on $S_{max}$, the spread comes almost
+entirely from the progression rate and the half-progression time.
+
+```{r fig4-checks}
+# The cross-subject median of a monotone transform of independent log-normal
+# parameters sits near the typical curve at onset and on the plateau. Only the
+# onset is gated: the median of 200 draws of S0 has a standard error of about
+# 1.7%, so the 8% bound is about 5 standard errors and holds across rxode2
+# builds whatever cohort is drawn.
+med_chk <- bands |>
+  filter(time %in% c(0, 70)) |>
+  left_join(typ_par |> select(group, s0, smax), by = "group") |>
+  mutate(target = ifelse(time == 0, s0, smax), rel = q50 / target - 1)
+knitr::kable(med_chk |> select(group, time, q50, target, rel), digits = 3,
+  caption = "Simulated median at onset and at TSO 70 years versus the typical S0 and Smax.")
+stopifnot(all(abs(med_chk$rel[med_chk$time == 0]) < 0.08))
+```
+
+# Assumptions and deviations
+
+* **Model time.** Model time is TSO in years (current age minus age at onset).
+  A user supplies TSO in the `time` column; there are no doses.
+* **Sex coding.** The source codes `SEX` = 0 for women (the reference class)
+  and 1 for men. The packaged model takes the canonical `SEXF` (1 = female)
+  and applies the Table II male effects as `e_male_* * (1 - SEXF)`, so the
+  printed typical values and coefficients are used unchanged.
+* **Late onset.** `AGE_ONSET_GE15` = 1 when the age at onset is 15 years or
+  more, following the authors' code (`between(ONSET, 15, 100)`); the text
+  writes the class as "AOO > 15" and Table I as "15 + yr". The paper merged
+  the 0-7 and 8-14 year categories into the reference because their
+  parameters did not differ. The 22 patients with missing age at onset were
+  imputed to the median (2 years) and so sit in the reference group.
+* **Random effects.** Table II gives standard deviations; the `ini()` block
+  holds their squares. $\Omega$ is diagonal and there is no random effect on
+  $S_{max}$, as in the final model.
+* **Final model only.** The Table II model without covariates is not packaged;
+  it is used above only to check the structural function against the Abstract.
+* **Bounded scale.** The SARA score runs from 0 to 40. The logistic stays
+  inside that range for plausible parameters, but the additive residual error
+  (1.86 points) can put a simulated observation slightly outside it, as in the
+  original model; truncate in post-processing if needed.
+* **Covariates screened but not retained.** Body mass index, the Inventory of
+  Non-Ataxia Signs and the SACS genotype were tested with multiple imputation
+  and a pooled likelihood-ratio test but were not selected. They are listed
+  in the model's `covariatesDataExcluded` metadata and do not enter the model.
+* **Individual predictions.** The paper's individual 5-year predictions (Figures
+  5 to 7) need each patient's data and conditional distribution, so they are
+  not reproduced.
+* **Early-onset slope in the Discussion.** See the text-check section: the
+  slope at T50 for early-onset women is 0.75 points/year in the text and 0.79
+  from the Table II values, while every other derived quantity matches.

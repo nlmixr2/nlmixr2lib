@@ -1,0 +1,26 @@
+names:
+- lkm_peripheral1
+- km_peripheral1
+type: log-transformed-pk
+role: Michaelis-Menten half-saturation concentration (or amount) in the central compartment
+  at which saturable distribution into `peripheral1` reaches half of `vmax_peripheral1`.
+  Paired with `lvmax_peripheral1`; both are meaningless alone.
+source_aliases:
+- alias: Tm
+  note: '`Tm` -- Oostenbrink 2024 Table 1 and Online Supplementary Appendix p. 33
+    (`$DES`: `(TMAX*C1)/(TM+C1)`, "Michaelis-Menten constant saturable distribution
+    towards peripheral compartment").'
+  from: bullet
+- alias: KMTR
+  note: '`KMTR` -- Chen 2014 and Salem 2023 (`lkmtr` in pre-existing paclitaxel models).'
+  from: bullet
+- alias: Kmt
+  note: '`Kmt` -- Ibrahim 2026 (`lkmt` in pre-existing paclitaxel model).'
+  from: bullet
+example_models: Oostenbrink_2024_atlg.R
+notes: Paired with `lvmax_peripheral1`. Distinct from bare `lkm` (Michaelis-Menten
+  elimination from central) and `lkt_abs` (saturable absorption from depot). Because
+  `Tm` can lie well above typical peak concentrations when saturation is weak, check
+  parameter RSE and bootstrap stability.
+gloss: canonical half-saturation constant for saturable central-to-peripheral1 distribution
+section: Paper-named mechanistic parameters

@@ -1,0 +1,24 @@
+names:
+- YOUNG_MANIA_RATING_SCALE_BL
+type: continuous
+scope: general
+units: (score)
+description: 'Subject''s observed Young Mania Rating Scale (YMRS) total score at the
+  baseline / randomisation visit (11 items, total 0-60; higher is more severe mania),
+  a time-fixed per-subject covariate on PD parameters. Distinct from the model''s
+  own estimated baseline parameter for the same endpoint, which predicts the score
+  rather than recording it. Units: YMRS points (0-60).'
+source_aliases:
+- alias: TOTBASE
+  note: '`TOTBASE` -- the baseline column of the Periclou 2020 YMRS control stream
+    (`BASEC = TOTBASE - 32`); ''DisSev'' in Table 2; `YMRS_BL`, `BLYMRS`.'
+  from: bullet
+example_models: Periclou_2020_cariprazine_ymrs.R
+notes: 'Reference: centred linear additive term `e_young_mania_rating_scale_bl_<param>
+  * (YOUNG_MANIA_RATING_SCALE_BL - 32)` in the founding model (32 points, the placebo-arm
+  median). Member of the `_BL` per-subject-baseline instrument-readout family. Spelled
+  out rather than `YMRS_BL` under the spelled-out preference for new covariate columns;
+  the model output on the same instrument keeps the lowercase run-together form `ymrs`
+  (compartment-names.md), like `panss` beside `PANSS_BL`.'
+gloss: canonical for per-subject baseline Young Mania Rating Scale total score
+section: Molecule-level physicochemical / developability attributes

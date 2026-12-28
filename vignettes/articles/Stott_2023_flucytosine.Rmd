@@ -95,7 +95,7 @@ Stott 2023 Table 1; every IIV variance is `log(1 + CV^2)` computed from the
 | `lk_csf_central` (paper's K32)                          | log(9.02)        | Table 1 row "K32 (h-1)", Mean = 9.02                                       |
 | `lk12` (paper's K24)                                    | log(5.68)        | Table 1 row "K24 (h-1)", Mean = 5.68                                       |
 | `lk21` (paper's K42)                                    | log(1.38)        | Table 1 row "K42 (h-1)", Mean = 1.38                                       |
-| `lvcsf` (Vcns/F)                                        | log(41.73)       | Table 1 row "Vcns/F (L)", Mean = 41.73                                     |
+| `lv_csf` (Vcns/F)                                        | log(41.73)       | Table 1 row "Vcns/F (L)", Mean = 41.73                                     |
 | `etalka`                                                | 0.71375          | Table 1 CV% = 102.06 -> log(1 + 1.0206^2)                                  |
 | `etalcl`                                                | 0.28073          | Table 1 CV% = 56.93 -> log(1 + 0.5693^2)                                   |
 | `etalvc`                                                | 0.28185          | Table 1 CV% = 57.06 -> log(1 + 0.5706^2)                                   |
@@ -103,13 +103,13 @@ Stott 2023 Table 1; every IIV variance is `log(1 + CV^2)` computed from the
 | `etalk_csf_central`                                     | 0.30934          | Table 1 CV% = 60.21 -> log(1 + 0.6021^2)                                   |
 | `etalk12`                                               | 1.02584          | Table 1 CV% = 133.77 -> log(1 + 1.3377^2)                                  |
 | `etalk21`                                               | 1.34430          | Table 1 CV% = 168.39 -> log(1 + 1.6839^2)                                  |
-| `etalvcsf`                                              | 0.10183          | Table 1 CV% = 32.74 -> log(1 + 0.3274^2)                                   |
+| `etalv_csf`                                              | 0.10183          | Table 1 CV% = 32.74 -> log(1 + 0.3274^2)                                   |
 | `d/dt(depot)`                                           | n/a              | Equation 1: dX(1)/dt = -Ka * X(1)                                          |
 | `d/dt(central)`                                         | n/a              | Equation 2: dX(2)/dt = Ka*X(1) - (K23 + K24 + CL/V)*X(2) + K32*X(3) + K42*X(4) |
 | `d/dt(csf)`                                             | n/a              | Equation 3: dX(3)/dt = K23*X(2) - K32*X(3)                                 |
 | `d/dt(peripheral1)`                                     | n/a              | Equation 4: dX(4)/dt = K24*X(2) - K42*X(4)                                 |
 | `Cc <- central / vc`                                    | n/a              | Equation 5: Y(1) = X(2)/V                                                  |
-| `Ccsf <- csf / vcsf`                                    | n/a              | Equation 6: Y(2) = X(3)/Vcns                                               |
+| `Ccsf <- csf / v_csf`                                    | n/a              | Equation 6: Y(2) = X(3)/Vcns                                               |
 | `propSd`, `addSd`, `propSd_Ccsf`, `addSd_Ccsf`          | fixed(0)         | Methods "Population PK modelling": error-model form assessed, no estimate published |
 
 # Virtual cohort
@@ -722,7 +722,7 @@ stopifnot(frac_over < 20)
   already carries `k_central_elf` / `k_elf_central` and `k_central_milk` /
   `k_milk_central`. The paper's own `K23` / `K32` subscripts index its own
   state numbering and are not portable, and `k13` / `k31` are reserved for
-  `central` <-> `peripheral2`. `lvcsf` was already in use in
+  `central` <-> `peripheral2`. `lv_csf` was already in use in
   `Luu_2017_nusinersen.R` and cited as precedent in the `lvelf` register entry
   but had no heading of its own; it now does. `lk12` / `lk21` / `lk13` / `lk31`
   were likewise in use (`Marier_2002_tobramycin_rat_*`) and carried in the

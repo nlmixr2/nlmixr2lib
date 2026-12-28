@@ -1,0 +1,10 @@
+names:
+- lfsen
+type: paper-named-param
+role: Log-transformed counterpart of `fsen` for use in `ini`. Individual fraction
+  `fsen_i = exp(lfsen + etalfsen)`.
+example_models: Hien_2017_cipargamin.R
+notes: See `fsen` for the full role description and the caveat on the log-transform-on-a-bounded-fraction
+  encoding choice.
+gloss: canonical log-transformed drug-sensitive fraction
+section: Paper-named mechanistic parameters

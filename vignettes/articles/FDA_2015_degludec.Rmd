@@ -1,0 +1,703 @@
+---
+title: "Insulin degludec (FDA 2015)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Insulin degludec (FDA 2015)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-meta, include = FALSE}
+mod_fn <- readModelDb("FDA_2015_degludec")
+ui <- rxode2::rxode(mod_fn)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Regulatory review: [FDA Pediatric Clinical Pharmacology Review (NDA 203314/S-03 / BLA 203314)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/203314-Insulin-degludec-clinpharm-prea.pdf)
+
+This population pharmacokinetic (PK) model of subcutaneous insulin degludec
+(IDeg; Tresiba) was developed and fitted by the sponsor (**Novo Nordisk Inc.**,
+NDA 203314, Module 5.3.3.5, Modelling Report for Tresiba) using first-order
+conditional estimation with interaction (FOCE+I) in NONMEM, and independently
+confirmed by the FDA pharmacometrics reviewer using NONMEM 7.3 (Appendix
+Sections 4.1 and 4.2, pages 15--22).
+
+The review also tabulates summary parameter columns from three prior models in
+Table 2 (page 9) for cross-study context: a pediatric Ryzodeg model (NDA 203313)
+and two adult Tresiba models (Trials NN1250-3586 and NN1250-1996 from the
+original NDA 203314 submission). Those three comparator columns omit residual
+error parameters, reference body weights, and race-effect equations, and are
+therefore not packaged here. An exploratory exposure-response analysis linking
+pre-breakfast self-measured plasma glucose (SMPG) to 24-hour steady-state AUC
+was noted by the reviewer on page 10 without printed parameter estimates and is
+likewise not packaged. Other subcutaneous and inhaled insulin models in
+`nlmixr2lib` (`Tham_2017_insulin`, `Ruppel_2017_insulin`) do not include
+insulin degludec.
+
+# Population
+
+The final population PK analysis pooled 205 subjects with type 1 diabetes
+mellitus (T1DM) across two clinical trials (Tables 3 and 4, pages 16--17):
+
+* **Trial NN1250-1995** ($N = 36$ in the popPK dataset): randomized,
+  double-blind, two-period crossover, single-dose trial (0.4 U/kg subcutaneous
+  IDeg) with rich serum PK sampling at 0, 1, 4, 7, 9, 11, 13, 15, 18, 21, 24,
+  36, 48, and 72 hours post-dose in children (6--11 years), adolescents
+  (12--17 years), and adults (18--65 years). Mean age was 16.8 years (SD 9.4,
+  range 8.0--57.0 years) and mean body weight was 61.0 kg (SD 16, range
+  30.0--92.8 kg).
+* **Trial NN1250-3561** ($N = 169$ in the popPK dataset): 26-week
+  multinational, randomized, open-label parallel-group efficacy and safety
+  trial in children and adolescents (1 to <18 years) receiving once-daily
+  titrated subcutaneous IDeg with mealtime insulin aspart. Sparse steady-state
+  serum samples were collected at weeks 2, 12, and 26. Mean age was 10.0 years
+  (SD 4.4, range 1.5--18.4 years; one German subject had a derived age of
+  18.4 years because date of birth was anonymized to January 1) and mean body
+  weight was 37.9 kg (SD 18.6, range 11.2--102 kg). Week-26 mean daily basal
+  IDeg doses were 0.25 U/kg (1--5 years), 0.37 U/kg (6--11 years), and
+  0.46 U/kg (12--17 years) (Section 2.3.2, page 10).
+
+Across the combined 205 subjects, mean age was 11.2 years (SD 6.1, range
+1.5--57.0 years), mean body weight was 42.0 kg (SD 20.2, range 11.2--102.0 kg),
+mean BMI was 19.3 kg/m^2 (SD 3.8, range 12.9--34.5 kg/m^2), and mean BMI
+z-score was 0.55 (SD 1.06, range -2.97 to 3.51). Forty-five percent (93/205)
+were female; racial distribution was 81% White, 11% Asian Non-Indian, 4% Other,
+2% Black or African American, 1% Missing, and <1% Native Hawaiian or other
+Pacific Islander (3% Hispanic or Latino). Note that the Executive Summary
+(page 4) references 37 and 174 enrolled subjects across the two studies, while
+the final popPK dataset tabulated in Tables 3 and 4 contains 36 and 169
+evaluable subjects ($N = 205$).
+
+The same demographics are stored programmatically in the model metadata via
+`readModelDb("FDA_2015_degludec")()$population`.
+
+# Source trace
+
+Every parameter in `inst/modeldb/specificDrugs/FDA_2015_degludec.R` carries an
+inline comment pointing to its source in the review. The table below gathers
+all parameters and structural equations in one place.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`KA`) | `log(0.0386)` (0.0386 1/h; RSE 8.86%, 95% CI [0.0319; 0.0453]) | Table 5, page 18 |
+| `lktr` (`KT`) | `log(0.923)` (0.923 1/h; RSE 20.2%, 95% CI [0.557; 1.29]) | Table 5, page 18 |
+| `lcl` (`CL/F`) | `log(1.77)` (1.77 L/h at 75 kg; RSE 5.56%, 95% CI [1.58; 1.96]) | Table 5, page 18; Section 4.1, page 16 |
+| `lvc` (`V/F`) | `log(10.4)` (10.4 L at 75 kg; RSE 16%, 95% CI [7.16; 13.7]) | Table 5, page 18; Section 4.1, page 16 |
+| `e_wt_cl` (`theta_wt,CL`) | `0.977` (RSE 8.44%, 95% CI [0.815; 1.14]) | Table 5, page 18; Section 4.1, page 16 |
+| `e_wt_vc` (`theta_wt,V`) | `1.01` (RSE 26%, 95% CI [0.493; 1.52]) | Table 5, page 18; Section 4.1, page 16 |
+| `etalcl` (`IIV - CL/F`) | `0.2660` (`log(0.552^2 + 1)`; 55.2% CV, shrinkage 2.79%) | Table 5, page 18 |
+| `etalvc` (`IIV - V/F`) | `0.1369` (`log(0.383^2 + 1)`; 38.3% CV, shrinkage 60%) | Table 5, page 18 |
+| `propSd` (`Sigma1`) | `0.21` (21% CV, shrinkage 13.1%) | Table 5, page 18 |
+| `addSd` (`Sigma2`) | `108` pmol/L (SD, shrinkage 12.5%) | Table 5, page 18 |
+| Reference body weight (`75` kg) | `75` kg | Verified to <0.4% MAPE against Figure 9 (page 19) and Figure 4 (page 10); not printed in Table 5 text |
+| Unit conversion (`u_to_pmol`) | `6000` pmol/U (1 U = 6 nmol) | Standard insulin degludec potency (Tresiba labeling; verified vs Figures 4 and 9) |
+| `cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl` | n/a | Section 4.1, pages 15--16; Table 5, page 18 |
+| `vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc` | n/a | Section 4.1, pages 15--16; Table 5, page 18 |
+| `d/dt(depot) <- -ktr * depot` | n/a | Section 4.1, page 15 (one-compartment with single transit compartment) |
+| `d/dt(transit1) <- ktr * depot - ka * transit1` | n/a | Section 4.1, page 15 |
+| `d/dt(central) <- ka * transit1 - kel * central` | n/a | Section 4.1, page 15 |
+| `Cc <- u_to_pmol * central / vc` | n/a | Section 2.4.1, page 13 (serum ELISA, pmol/L) |
+| `Cc ~ add(addSd) + prop(propSd)` | n/a | Table 5, page 18 |
+
+# Virtual cohort
+
+Individual clinical trial data are not publicly available. Below we construct
+four event tables to replicate the review's published simulations and
+diagnostic plots while keeping every stochastic arm at or below 100 subjects:
+
+1. **Figure 4 (typical steady-state profiles)**: four typical subjects at the
+   exact median body weights printed in the Figure 4 legend (17.7, 34.2, 58.0,
+   and 78.5 kg) receiving 0.4 U/kg once daily for 10 days (steady state is
+   reached after 3--4 days per Section 2.1, page 5).
+2. **Figure 9 (steady-state exposure vs body weight)**: typical subjects from
+   10 to 100 kg receiving once-daily 10 U (fixed dose) or 0.4 U/kg
+   (weight-based dose) for 10 days.
+3. **Figure 2 (single-dose Trial 1995 profiles and single-dose PKNCA)**:
+   100 virtual subjects per age group (children 6--11 y, adolescents 12--17 y,
+   adults 18--65 y) receiving a single 0.4 U/kg subcutaneous dose with dense
+   sampling to 120 h (0--72 h plotted for Figure 2; 0--120 h used for terminal
+   half-life and AUC0-inf in PKNCA).
+4. **Figure 8 (steady-state simplified VPC for Trial 3561)**: 100 virtual
+   subjects per pediatric age group (1--5 y, 6--11 y, 12--17 y) dosed once
+   daily at the week-26 mean basal doses reported in Section 2.3.2 (0.25, 0.37,
+   and 0.46 U/kg).
+
+```{r cohort}
+set.seed(20150925)
+
+# Helper: build an explicit once-daily multi-dose event table with disjoint IDs
+make_od_cohort <- function(subj_df, n_days = 10L, obs_times_last_day,
+                           id_offset = 0L) {
+  subj_df <- subj_df |>
+    dplyr::mutate(id = id_offset + dplyr::row_number())
+  dose_times <- seq(0, (n_days - 1L) * 24, by = 24)
+  start_ss <- (n_days - 1L) * 24
+
+  doses <- subj_df |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      evid = 1L,
+      cmt = "depot",
+      amt = dose_u
+    )
+
+  obs <- subj_df |>
+    tidyr::crossing(time = start_ss + obs_times_last_day) |>
+    dplyr::mutate(
+      evid = 0L,
+      cmt = "central",
+      amt = NA_real_
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+# 1. Figure 4 typical subjects (median body weights from Figure 4 legend, p. 10)
+fig4_subj <- tibble::tribble(
+  ~age_group,    ~WT,
+  "1-5 years",   17.7,
+  "6-11 years",  34.2,
+  "12-17 years", 58.0,
+  "18-65 years", 78.5
+) |>
+  dplyr::mutate(
+    dose_u = 0.4 * WT,
+    treatment = paste0(age_group, " (WT = ", WT, " kg)")
+  )
+
+ev_fig4 <- make_od_cohort(
+  fig4_subj,
+  n_days = 10L,
+  obs_times_last_day = seq(0, 24, by = 0.25),
+  id_offset = 0L
+)
+stopifnot(!anyDuplicated(unique(ev_fig4[, c("id", "time", "evid")])))
+
+# 2. Figure 9 typical weight grid (10-100 kg), 10 U fixed and 0.4 U/kg
+wt_grid <- seq(10, 100, by = 5)
+fig9_subj_10u <- tibble::tibble(
+  WT = wt_grid,
+  dose_u = 10,
+  regimen = "10 U OD",
+  treatment = paste0("10 U | ", WT, " kg")
+)
+fig9_subj_04 <- tibble::tibble(
+  WT = wt_grid,
+  dose_u = 0.4 * wt_grid,
+  regimen = "0.4 U/kg OD",
+  treatment = paste0("0.4 U/kg | ", WT, " kg")
+)
+
+ev_fig9 <- dplyr::bind_rows(
+  make_od_cohort(fig9_subj_10u, n_days = 10L,
+                 obs_times_last_day = seq(0, 24, by = 0.25), id_offset = 0L),
+  make_od_cohort(fig9_subj_04, n_days = 10L,
+                 obs_times_last_day = seq(0, 24, by = 0.25), id_offset = 100L)
+)
+stopifnot(!anyDuplicated(unique(ev_fig9[, c("id", "time", "evid")])))
+
+# 3. Figure 2 single-dose Trial 1995 virtual cohort (100/arm, 0.4 U/kg SC)
+make_sd_cohort <- function(n, wt_mean, wt_sd, wt_min, wt_max, label,
+                           id_offset = 0L) {
+  wt <- pmin(pmax(rnorm(n, mean = wt_mean, sd = wt_sd), wt_min), wt_max)
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = wt,
+    dose_u = 0.4 * wt,
+    treatment = label
+  )
+  doses <- subj |>
+    dplyr::mutate(time = 0, evid = 1L, cmt = "depot", amt = dose_u)
+  obs_grid <- sort(unique(c(
+    0, 1, 2, 4, 6, 7, 8, 9, 10, 11, 12, 13, 15, 18, 21, 24,
+    30, 36, 48, 60, 72, 96, 120
+  )))
+  obs <- subj |>
+    tidyr::crossing(time = obs_grid) |>
+    dplyr::mutate(evid = 0L, cmt = "central", amt = NA_real_)
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_fig2 <- dplyr::bind_rows(
+  make_sd_cohort(100L, 34.2, 8.0, 20.0, 55.0, "Children (6-11 y)", id_offset = 0L),
+  make_sd_cohort(100L, 58.0, 11.0, 35.0, 85.0, "Adolescents (12-17 y)", id_offset = 100L),
+  make_sd_cohort(100L, 78.5, 11.0, 55.0, 102.0, "Adults (18-65 y)", id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(ev_fig2[, c("id", "time", "evid")])))
+
+# 4. Figure 8 steady-state VPC cohort (Trial 3561 week-26 mean doses, 100/arm)
+make_vpc_group <- function(n, wt_mean, wt_sd, wt_min, wt_max, dose_per_kg,
+                           label, id_offset = 0L) {
+  wt <- pmin(pmax(rnorm(n, mean = wt_mean, sd = wt_sd), wt_min), wt_max)
+  subj <- tibble::tibble(
+    WT = wt,
+    dose_u = dose_per_kg * wt,
+    treatment = label
+  )
+  make_od_cohort(
+    subj,
+    n_days = 10L,
+    obs_times_last_day = seq(0, 24, by = 1),
+    id_offset = id_offset
+  )
+}
+
+ev_fig8 <- dplyr::bind_rows(
+  make_vpc_group(100L, 17.7, 3.5, 11.2, 26.0, 0.25, "1-5 years (0.25 U/kg)", id_offset = 0L),
+  make_vpc_group(100L, 34.2, 8.0, 20.0, 55.0, 0.37, "6-11 years (0.37 U/kg)", id_offset = 100L),
+  make_vpc_group(100L, 58.0, 12.0, 35.0, 95.0, 0.46, "12-17 years (0.46 U/kg)", id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(ev_fig8[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("FDA_2015_degludec")
+mod_typ <- mod |> rxode2::zeroRe()
+
+# Deterministic typical-value solves (Figures 4 and 9)
+sim_fig4 <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_fig4,
+  keep = c("age_group", "treatment", "WT"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(tad = time - 216)
+
+sim_fig9 <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_fig9,
+  keep = c("regimen", "treatment", "WT"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(tad = time - 216)
+
+# Stochastic IIV solves (Figures 2 and 8; IPRED without residual error for clean NCA/profiles)
+mod_iiv <- mod |> rxode2::zeroRe(which = "sigma")
+
+sim_fig2 <- rxode2::rxSolve(
+  mod_iiv,
+  events = ev_fig2,
+  keep = c("treatment", "WT"),
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+sim_fig8 <- rxode2::rxSolve(
+  mod_iiv,
+  events = ev_fig8,
+  keep = c("treatment", "WT"),
+  maxsteps = 1e6
+) |>
+  as.data.frame() |>
+  dplyr::mutate(tad = time - 216)
+
+# Non-negativity check allowing numeric integrator noise (pattern 13)
+stopifnot(
+  all(sim_fig4$Cc >= -1e-6 * max(sim_fig4$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_fig9$Cc >= -1e-6 * max(sim_fig9$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_fig2$Cc >= -1e-6 * max(sim_fig2$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_fig8$Cc >= -1e-6 * max(sim_fig8$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+```
+
+# Replicate published figures
+
+## Figure 4 (and Figure 1): Steady-state 24-hour profiles at 0.4 U/kg OD
+
+```{r figure-4, fig.width = 7, fig.height = 4.5}
+# Replicates Figure 1 (page 4) and Figure 4 (page 10) of FDA Review NDA 203314/S-03
+sim_fig4 |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = fig4_subj$treatment
+    )
+  ) |>
+  ggplot(aes(x = tad, y = Cc, colour = treatment, linetype = treatment)) +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(xlim = c(0, 24), ylim = c(0, 10000)) +
+  labs(
+    x = "Time After Latest Dose (h)",
+    y = "IDeg Concentration (pmol/L)",
+    colour = "Age group (median BW)",
+    linetype = "Age group (median BW)",
+    title = "Figure 4 -- Steady-state 24 h profiles after 0.4 U/kg OD",
+    caption = "Replicates Figure 1 (page 4) and Figure 4 (page 10) of FDA Review NDA 203314/S-03 (typical subjects)."
+  ) +
+  theme_bw()
+```
+
+Consistent with Figure 4 of the FDA review, typical steady-state curves for
+0.4 U/kg once daily nearly superimpose across all four age groups, rising from
+troughs of 3,230--3,370 pmol/L to peaks of 4,695--4,834 pmol/L at 8.7--8.8 h
+post-dose because the allometric clearance exponent (0.977) is close to 1.
+
+## Figure 9: Steady-state AUC0-24h and Cmax versus body weight
+
+```{r figure-9-nca}
+# Compute steady-state AUC0-24h and Cmax across the 10-100 kg grid via PKNCA
+sim_fig9_nca <- sim_fig9 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment, regimen, WT)
+
+dose_fig9_nca <- ev_fig9 |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment, regimen, WT)
+
+conc_fig9 <- PKNCA::PKNCAconc(
+  sim_fig9_nca,
+  Cc ~ time | regimen + WT + treatment + id,
+  concu = "pmol/L",
+  timeu = "h"
+)
+dose_fig9 <- PKNCA::PKNCAdose(
+  dose_fig9_nca,
+  amt ~ time | regimen + WT + treatment + id,
+  doseu = "U"
+)
+int_fig9 <- data.frame(
+  start = 216,
+  end = 240,
+  cmax = TRUE,
+  tmax = TRUE,
+  cmin = TRUE,
+  auclast = TRUE,
+  cav = TRUE
+)
+nca_fig9 <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_fig9, dose_fig9, intervals = int_fig9))
+nca_fig9_wide <- as.data.frame(nca_fig9$result) |>
+  dplyr::select(regimen, WT, treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+```
+
+```{r figure-9, fig.width = 7.5, fig.height = 5.5}
+# Replicates Figure 9 (page 19) of FDA Review NDA 203314/S-03
+fig9_long <- nca_fig9_wide |>
+  dplyr::select(regimen, WT, auclast, cmax) |>
+  tidyr::pivot_longer(
+    cols = c(auclast, cmax),
+    names_to = "metric",
+    values_to = "value"
+  ) |>
+  dplyr::mutate(
+    regimen = factor(regimen, levels = c("10 U OD", "0.4 U/kg OD")),
+    metric_label = dplyr::recode(
+      metric,
+      auclast = "Steady-State IDeg AUC0-24h ((pmol/L)*h)",
+      cmax = "Steady-State IDeg Cmax (pmol/L)"
+    )
+  )
+
+ggplot(fig9_long, aes(x = WT, y = value)) +
+  geom_line(linewidth = 0.9, colour = "#1f4e79") +
+  facet_grid(regimen ~ metric_label, scales = "free_y") +
+  labs(
+    x = "Body Weight (kg)",
+    y = NULL,
+    title = "Figure 9 -- Steady-state AUC0-24h and Cmax vs body weight",
+    caption = "Replicates Figure 9 (page 19) of FDA Review NDA 203314/S-03 (typical subjects, 10-100 kg)."
+  ) +
+  theme_bw()
+```
+
+For a fixed 10 U daily dose, steady-state exposure falls steeply with body
+weight (AUC0-24h from ~243,000 (pmol/L)*h at 10 kg to ~25,600 (pmol/L)*h at
+100 kg), whereas weight-based dosing at 0.4 U/kg yields virtually flat
+steady-state AUC0-24h (~98,000--102,000 (pmol/L)*h) and Cmax (~4,640--4,860
+pmol/L) across 10--100 kg, reproducing all four panels of Figure 9.
+
+## Figure 2: Single-dose 0.4 U/kg profiles in children, adolescents, and adults
+
+```{r figure-2, fig.width = 8, fig.height = 3.8}
+# Replicates Figure 2 (page 8) of FDA Review NDA 203314/S-03 (Trial NN1250-1995)
+sim_fig2_72 <- sim_fig2 |>
+  dplyr::filter(time <= 72) |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c("Children (6-11 y)", "Adolescents (12-17 y)", "Adults (18-65 y)")
+    )
+  )
+
+# Plot 20 representative virtual individuals per panel (matching Trial 1995 density) + group mean
+sub_ids <- sim_fig2_72 |>
+  dplyr::distinct(treatment, id) |>
+  dplyr::group_by(treatment) |>
+  dplyr::slice_head(n = 20L) |>
+  dplyr::ungroup()
+
+mean_fig2 <- sim_fig2_72 |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(mean_Cc = mean(Cc, na.rm = TRUE), .groups = "drop")
+
+ggplot() +
+  geom_line(
+    data = dplyr::semi_join(sim_fig2_72, sub_ids, by = c("treatment", "id")),
+    aes(x = time, y = Cc, group = id),
+    colour = "#4c72b0", alpha = 0.35, linewidth = 0.4
+  ) +
+  geom_line(
+    data = mean_fig2,
+    aes(x = time, y = mean_Cc),
+    colour = "black", linewidth = 1.0
+  ) +
+  facet_wrap(~treatment, nrow = 1) +
+  coord_cartesian(xlim = c(0, 72), ylim = c(0, 10000)) +
+  labs(
+    x = "Time since injection (h)",
+    y = "Insulin degludec serum conc. (pmol/L)",
+    title = "Figure 2 -- Single-dose 0.4 U/kg profiles (Trial 1995)",
+    caption = "Replicates Figure 2 (page 8) of FDA Review NDA 203314/S-03: 20 virtual individuals (blue) and 100-subject mean (black)."
+  ) +
+  theme_bw()
+```
+
+## Figure 8: Simplified steady-state VPC in pediatric age groups (Trial 3561)
+
+```{r figure-8, fig.width = 8, fig.height = 3.8}
+# Replicates Figure 8 (page 18) of FDA Review NDA 203314/S-03 (Trial NN1250-3561)
+vpc_fig8 <- sim_fig8 |>
+  dplyr::mutate(
+    treatment = factor(
+      treatment,
+      levels = c(
+        "1-5 years (0.25 U/kg)",
+        "6-11 years (0.37 U/kg)",
+        "12-17 years (0.46 U/kg)"
+      )
+    )
+  ) |>
+  dplyr::group_by(treatment, tad) |>
+  dplyr::summarise(
+    gmean = exp(mean(log(pmax(Cc, 1e-6)), na.rm = TRUE)),
+    q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_fig8, aes(x = tad, y = gmean)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "#87ceeb", alpha = 0.45) +
+  geom_line(colour = "#08306b", linewidth = 0.9) +
+  facet_wrap(~treatment, nrow = 1) +
+  coord_cartesian(xlim = c(0, 24), ylim = c(0, 12000)) +
+  labs(
+    x = "Time After Latest Dose (h)",
+    y = "IDeg Concentration (pmol/L)",
+    title = "Figure 8 -- Steady-state VPC by pediatric age group (Trial 3561)",
+    caption = "Replicates Figure 8 (page 18) of FDA Review NDA 203314/S-03: geometric mean (line) and 5th-95th percentiles (ribbon) at week-26 mean doses."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Steady-state NCA comparison against Figure 9
+
+The FDA review does not tabulate numerical steady-state NCA summaries, but
+Figure 9 (page 19) plots the exact model-derived steady-state `AUC0-24h` and
+`Cmax` medians versus body weight for both 10 U and 0.4 U/kg once daily. The
+table below compares PKNCA steady-state `auclast` (`AUC0-24h`) and `cmax` from
+the packaged model against values digitized by the maintainers from Figure 9
+across representative body weights (10, 20, 40, 70, and 100 kg).
+
+```{r nca_compare}
+# Reference values digitized from Figure 9 (page 19) median curves
+ref_fig9 <- tibble::tribble(
+  ~treatment,        ~auclast, ~cmax,
+  "10 U | 10 kg",    239626,   11465,
+  "10 U | 20 kg",    124025,    5914,
+  "10 U | 40 kg",     63049,    3007,
+  "10 U | 70 kg",     36505,    1745,
+  "0.4 U/kg | 20 kg", 99034,    4704,
+  "0.4 U/kg | 40 kg",100000,    4750,
+  "0.4 U/kg | 60 kg",100966,    4797,
+  "0.4 U/kg | 80 kg",101449,    4821,
+  "0.4 U/kg | 100 kg",101932,   4821
+)
+
+# Restrict PKNCA result to the treatments in the digitized reference table
+sim_fig9_sub <- sim_fig9_nca |>
+  dplyr::filter(treatment %in% ref_fig9$treatment)
+dose_fig9_sub <- dose_fig9_nca |>
+  dplyr::filter(treatment %in% ref_fig9$treatment)
+
+nca_fig9_sub <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_fig9_sub, Cc ~ time | treatment + id,
+                     concu = "pmol/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_fig9_sub, amt ~ time | treatment + id,
+                     doseu = "U"),
+    intervals = data.frame(start = 216, end = 240, cmax = TRUE, auclast = TRUE)
+  )
+)
+
+cmp_fig9 <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_fig9_sub,
+  reference = ref_fig9,
+  by = "treatment",
+  units = c(auclast = "(pmol/L)*h", cmax = "pmol/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_fig9,
+  caption = "Simulated steady-state NCA vs. Figure 9 median curves (page 19). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify deterministic AUC0-24h = Dose(pmol) / (CL/F) identity (<1% numerical tolerance)
+ss_check <- nca_fig9_wide |>
+  dplyr::mutate(
+    dose_pmol = ifelse(regimen == "10 U OD", 10 * 6000, 0.4 * WT * 6000),
+    cl_analytic = 1.77 * (WT / 75)^0.977,
+    auc_analytic = dose_pmol / cl_analytic,
+    rel_err = abs(auclast / auc_analytic - 1)
+  )
+stopifnot(max(ss_check$rel_err) < 0.01)
+```
+
+Every steady-state `AUC0-24h` and `Cmax` matches the digitized Figure 9 median
+curves within ~2% (zero rows flagged outside the 20% tolerance), and the
+numeric ODE steady-state `AUC0-24h` matches the closed-form identity
+`Dose (pmol) / (CL/F)` within 1% across the full 10--100 kg range.
+
+## Single-dose PKNCA (Trial 1995, 0.4 U/kg SC)
+
+```{r pknca-single-dose}
+# Concentrations for single-dose PKNCA (keep !is.na(Cc) only; floor numeric noise)
+sim_sd_nca <- sim_fig2 |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (extravascular pre-dose Cc = 0)
+sim_sd_nca <- dplyr::bind_rows(
+  sim_sd_nca,
+  sim_sd_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_sd_nca <- ev_fig2 |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_sd <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | treatment + id,
+  concu = "pmol/L",
+  timeu = "h"
+)
+dose_sd <- PKNCA::PKNCAdose(
+  dose_sd_nca,
+  amt ~ time | treatment + id,
+  doseu = "U"
+)
+
+int_sd <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_sd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_sd, dose_sd, intervals = int_sd))
+
+sd_summary <- as.data.frame(nca_sd$result) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median_val = median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, half.life) |>
+  dplyr::rename(
+    "Age group (0.4 U/kg SD)" = treatment,
+    "Cmax (pmol/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUC0-inf ((pmol/L)*h)" = aucinf.obs,
+    "Terminal half-life (h)" = half.life
+  )
+
+knitr::kable(
+  sd_summary,
+  digits = c(0, 0, 1, 0, 1),
+  caption = "Simulated single-dose (0.4 U/kg SC) median PKNCA metrics across Trial 1995 age groups (N = 100/group)."
+)
+```
+
+In this flip-flop model (`KA = 0.0386 1/h` vs. typical `kel = 1.77 / 10.4 = 0.170 1/h`),
+the terminal phase is governed by subcutaneous absorption with an apparent
+half-life of `log(2) / 0.0386 = 18.0 h` (vs. the ~25 h terminal half-life
+summarized from adult single-dose studies in Section 2.1, page 5). Simulated
+single-dose `AUC0-inf` (~100,000 (pmol/L)*h) equals steady-state `AUC0-24h` as
+expected for a linear pharmacokinetic model, and the absence of an age effect
+after weight-based dosing matches the FDA review's primary clinical
+pharmacology conclusion.
+
+# Assumptions and deviations
+
+* **Reference body weight (`75 kg`)**: Table 5 (page 18) and Section 4.1
+  (pages 15--16) report typical `CL/F = 1.77 L/h`, `V/F = 10.4 L`, and
+  allometric exponents `0.977` and `1.01`, without printing the reference body
+  weight explicitly. The maintainers verified `WT_ref = 75 kg` directly against
+  all four panels of Figure 9 (page 19) and Figure 4 (page 10), where `75 kg`
+  reproduces the published `0.4 U/kg` steady-state `AUC0-24h` and `Cmax` curves
+  to `<0.4%` mean absolute percentage error (whereas `70 kg` under-predicts
+  every panel by 6--7%).
+* **Dose-to-concentration unit conversion**: Doses are entered in international
+  units (`U`) of insulin degludec and converted inside `model()` via
+  `u_to_pmol = 6000` (`1 U = 6 nmol = 6,000 pmol`, per FDA Tresiba prescribing
+  information), matching the `pmol/L` serum ELISA concentrations and `108 pmol/L`
+  additive residual error SD in Table 5.
+* **Transit-compartment ordering**: Section 4.1 describes a one-compartment
+  model with first-order absorption through a single transit compartment
+  (`KA = 0.0386 1/h`, `KT = 0.923 1/h`). The model routes doses into `depot`,
+  transfers to `transit1` at rate `ktr`, and absorbs into `central` at rate
+  `ka`. Because the two linear first-order stages are in series with zero
+  initial mass in `transit1`, central concentrations are mathematically
+  invariant to reversing the order of `ktr` and `ka`.
+* **IIV parameterization**: Table 5 prints `IIV - CL/F = 55.2% CV` and
+  `IIV - V/F = 38.3% CV` with no off-diagonal covariance reported. Variances
+  are encoded on the log-normal scale via `omega^2 = log(CV^2 + 1)` (`0.2660`
+  and `0.1369`) as a diagonal OMEGA block.
+* **Virtual cohorts**: Individual trial records are not public; body-weight
+  distributions in Figures 2 and 8 are simulated from truncated normal
+  distributions centered on the Figure 4 age-group medians within the Table 4
+  cohort weight ranges.
+* **Comparator models omitted**: Table 2 (page 9) summarizes parameter estimates
+  from three earlier analyses (pediatric Ryzodeg NDA 203313 and adult Tresiba
+  Trials 3586 and 1996) without residual error, covariate reference weights, or
+  race-effect equations; those models cannot be reconstructed from this review
+  alone.
+* **Errata check**: No subsequent errata or corrigenda to FDA Clinical
+  Pharmacology Review NDA 203314/S-03 (Reference ID 4012821) were identified as
+  of 2026-12-25.

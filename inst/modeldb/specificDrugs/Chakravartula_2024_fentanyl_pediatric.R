@@ -44,6 +44,11 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     concentration = "L/min (primary output Venti is minute ventilation; the model has no plasma-concentration analyte and the canonical Cc observation is not used)"
   )
 
+  paper_specific_parameters <- c(
+    "p2",
+    "w_baseline"
+  )
+
   compartmentData <- list(
     palv_co2 = list(
       analyte = "CO2 partial pressure in alveoli",
@@ -261,13 +266,13 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     label("Spencer CO2-asymptote C2Spencer (not stated)")                                               # Mann 2022 / FDA delaypars.R: C2Spencer = 86.11
 
     # ===== Brain and tissue physiology (age-varying; Tables S1, S2) =====
-    qb0_lmin    <- fixed(0.900)
+    q_brain    <- fixed(0.900)
     label("Baseline cerebral blood flow Qb0 (L/min)")                                       # Table S1 age 10: Qb0 = 0.900 (adult 0.750)
     qt0_lmin    <- fixed(3.700)
     label("Baseline non-brain (peripheral tissue) blood flow Qt0 (L/min)")                  # Table S1 age 10: Qt0 = 3.700 (adult 4.250)
     rou_factor  <- fixed(0.32)
     label("Tissue blood-flow O2-sensitivity coefficient rou (unitless)")                    # Mann 2022 / FDA delaypars.R: rou = 0.32
-    v_b         <- fixed(1.205)
+    v_brain         <- fixed(1.205)
     label("Brain volume V_B (L)")                                                           # Table S1 age 10: brain volume = 1.205 L (adult 1.320)
     v_t         <- fixed(19.165)
     label("Peripheral-tissue (other tissue) volume V_T (L)")                                # Table S1 age 10: other tissue volume = 19.165 L (adult 38.680)
@@ -457,7 +462,7 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     # tissue CBF keeps the adult O2 response (yo2, eqs 5-6). At adult
     # parameter values y_child_o2 collapses onto yo2 and this reduces to the
     # Mann adult qb = qb0 * (1 + yco2 + yo2).
-    qb <- qb0_lmin * (1 + (yco2 + y_child_o2)) * im_arrest
+    qb <- q_brain * (1 + (yco2 + y_child_o2)) * im_arrest
     qt <- qt0_lmin * (1 + rou_factor * yo2) * im_arrest
     q_total <- qb + qt
 
@@ -496,7 +501,7 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     # adult 1500 g; here brain_weight_g is age-specific). psai_co2 is the
     # fractional CBF change at the current arterial CO2.
     psai_co2 <- ((aco2_drive + bco2_drive / (1 + exp(-(p_a_co2 - cco2_drive) / dco2_drive))) *
-                 brain_weight_g / 100 / 1000 + qb0_lmin) / qb0_lmin - 1
+                 brain_weight_g / 100 / 1000 + q_brain) / q_brain - 1
 
     # Tissue O2 CBF response (adult parameters; eq 6), capped as in Mann.
     psai_o2_raw <- c1o2_drive * (exp(-p_a_o2 / c2o2_drive) -
@@ -550,8 +555,8 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     d/dt(palv_o2)  <- (venti_alveolar * (p_i_o2_init - palv_o2) +
                       lumbda * q_total * (1 - s1_shunt) * (c_v_o2 - c_e_o2)) / v_a
 
-    d/dt(cb_co2) <- (qb * (c_a_co2 - c_vb_co2) + m_b_co2_real * m_o2_safety_brain) / v_b
-    d/dt(cb_o2)  <- (qb * (c_a_o2  - c_vb_o2 ) + m_b_o2_real  * m_o2_safety_brain) / v_b
+    d/dt(cb_co2) <- (qb * (c_a_co2 - c_vb_co2) + m_b_co2_real * m_o2_safety_brain) / v_brain
+    d/dt(cb_o2)  <- (qb * (c_a_o2  - c_vb_o2 ) + m_b_o2_real  * m_o2_safety_brain) / v_brain
 
     d/dt(ct_co2) <- (qt * (c_a_co2 - c_vt_co2) + m_t_co2_real * m_o2_safety_tissue) / v_t
     d/dt(ct_o2)  <- (qt * (c_a_o2  - c_vt_o2 ) + m_t_o2_real  * m_o2_safety_tissue) / v_t

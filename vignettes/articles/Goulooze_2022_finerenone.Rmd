@@ -79,7 +79,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | nlmixr2 parameter | Final estimate | Source location (Goulooze 2022) |
 |-------------------|----------------|---------------------------------|
 | `lcl` (fixed)     | log(28.0)      | Fig 5 caption: "typical finerenone clearance of 28.0 L/h" (upstream van den Berg 2022 popPK) |
-| `lbaseK`          | log(4.50)      | Table 1 `theta_pop,BSL` = 4.50 mmol/L (RSE 0.140%) |
+| `lbasek`          | log(4.50)      | Table 1 `theta_pop,BSL` = 4.50 mmol/L (RSE 0.140%) |
 | `lkin`            | log(0.00981)   | Table 1 `theta_pop,Kin` = 0.00981 mmol/L/h (RSE 14.2%) |
 | `lemax`           | log(0.0905)    | Table 1 `theta_pop,EMAX` = 0.0905 (RSE 16.2%) |
 | `lec50`           | log(0.512)     | Table 1 `theta_pop,EC50` = 0.512 mg*h/L (RSE 33.3%) |
@@ -94,10 +94,10 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | `e_sexf_emax`     | -0.143         | Table 1 `theta_SEX,EMAX`  = -0.143 (RSE 20.1%) |
 | `e_uacr_tslope`   | 1.14e-3 g/mg   | Table 1 `theta_UACR,TSLOPE` (RSE 19.6%) |
 | `e_baseK_tslope`  | 1.60 L/mmol    | Table 1 `theta_BSL,TSLOPE` (RSE 10.8%) |
-| `bxpar_baseK`     | -1.61          | Table 1 `theta_boxcox,IIV,BSL` (RSE 17.4%) |
-| `etalbaseK` (var) | 0.00717        | Table 1 `omega^2` exponential BSL (RSE 2.43%) |
+| `bxpar_basek`     | -1.61          | Table 1 `theta_boxcox,IIV,BSL` (RSE 17.4%) |
+| `etalbasek` (var) | 0.00717        | Table 1 `omega^2` exponential BSL (RSE 2.43%) |
 | `etalemax` (var)  | 1.49           | Table 1 `omega^2` proportional Emax (RSE 10.2%) |
-| `cov(etalbaseK, etalemax)` | -0.0385 | Table 1 `omega^2` covariance BSL/Emax (RSE 10.8%) |
+| `cov(etalbasek, etalemax)` | -0.0385 | Table 1 `omega^2` covariance BSL/Emax (RSE 10.8%) |
 | `propSd`          | sqrt(0.00447)  | Table 1 `sigma^2` = 0.00447 (RSE 0.986%); paper df = 6.60 (RSE 1.81%) |
 | Structural ODE    | n/a            | Supplement final-model `$DES`: `dA1/dt = Kin - Kout*(1-EFF)*(1-TEFF)*A1` |
 | AUCss formula     | n/a            | Supplement final-model `$DES`: `AUC = F1 * DOSE / CL` |
