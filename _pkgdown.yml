@@ -1988,6 +1988,10 @@ navbar:
         href: articles/Clements_2020_blinatumomab.html
       - text: "Blinatumomab qsp (Besbassi 2026)"
         href: articles/Besbassi_2026_cytokine_release_syndrome.html
+      - text: "Bms869780 mouse (Toyn 2014)"
+        href: articles/Toyn_2014_bms869780.html
+      - text: "Bms869780 rat (Toyn 2014)"
+        href: articles/Toyn_2014_bms869780.html
       - text: "Bms911543 cyp1a2 tdi (Zhou 2015)"
         href: articles/Zhou_2015_bms911543_invitro.html
       - text: "Bms911543 hlm (Zhou 2015)"
@@ -21352,6 +21356,7 @@ articles:
   - articles/Toukam_2025_biib107
   - articles/Toutain_2010_ehslc_withdrawal
   - articles/Toutain_2025_doxycycline_pig
+  - articles/Toyn_2014_bms869780
   - articles/Toyoshima_2021_peficitinib
   - articles/Toyoshima_2021_peficitinib_exposure_response
   - articles/Tran_2020_acetaminophen

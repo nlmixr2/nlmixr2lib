@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Drusano 2014 linezolid + rifampicin hollow-fiber infection model QSP/PK-PD model with in-ODE Greco URSA root-finding ([doi:10.1371/journal.pone.0101311](https://doi.org/10.1371/journal.pone.0101311)) -- in vitro log-phase *Mycobacterium tuberculosis* H37Rv across 16 monotherapy and combination regimens.
+- Add Toyn 2014 BMS-869780 ([doi:10.1155/2014/431858](https://doi.org/10.1155/2014/431858)) — preclinical gamma-secretase-modulator PK/PD of brain Abeta1-42 lowering in 3xTg mice and Sprague-Dawley rats (two models).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
