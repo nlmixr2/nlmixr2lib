@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Wang 2022 doripenem ([doi:10.3390/antibiotics11070958](https://doi.org/10.3390/antibiotics11070958)) -- healthy Chinese adult volunteers.
+- Add Usach 2022 nortriptyline ([doi:10.3390/pharmaceutics14071457](https://doi.org/10.3390/pharmaceutics14071457)) -- male Wistar rats (in vitro skin permeation, IV, and transdermal gel).
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
